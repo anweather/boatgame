@@ -10,6 +10,7 @@ public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gou
 public sealed class PersonAct
 {
     public string name, move;
+    public PersonAct moves;
     public Posture posture;
     public HandJob hands;
     public PersonThing thing, other;
@@ -38,7 +39,7 @@ public static class PersonActs
 
     public static PersonAct Gravely(PersonAct a) => a == null ? null : graver.GetOrAdd(a, w => new PersonAct
     {
-        name = w.name, move = w.move, posture = w.posture, hands = w.hands, thing = w.thing, other = w.other, seconds = w.seconds, movesSeat = w.movesSeat, speaks = w.speaks, atWork = w.atWork, child = w.child, once = w.once,
+        moves = w, name = w.name, move = w.move, posture = w.posture, hands = w.hands, thing = w.thing, other = w.other, seconds = w.seconds, movesSeat = w.movesSeat, speaks = w.speaks, atWork = w.atWork, child = w.child, once = w.once,
         look = w.look is FaceShape.Effort or FaceShape.Squint or FaceShape.SayMm ? w.look : FaceShape.Tired, much = w.look is FaceShape.Effort or FaceShape.Squint or FaceShape.SayMm ? w.much : 0.35f,
     });
 

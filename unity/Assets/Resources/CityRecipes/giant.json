@@ -1,0 +1,346 @@
+{
+ "kind": "giant",
+ "theme": "giant",
+ "name": "Per",
+ "seed": 9,
+ "land": {
+  "biome": "giant",
+  "form": "dome",
+  "scale": "large",
+  "leastPeak": 46,
+  "mostPeak": 46,
+  "leastRadius": 440,
+  "years": 0,
+  "leastStream": 1000000,
+  "body": true
+ },
+ "read": {
+  "shipDeep": 3.4,
+  "longestDredge": 60,
+  "seaFlood": 1.7,
+  "steep": 0.42,
+  "highest": 40
+ },
+ "landing": {},
+ "market": {
+  "square": {},
+  "middle": "blowhole well-house",
+  "radius": 19,
+  "hall": false
+ },
+ "great": {
+  "square": {},
+  "type": "brow house",
+  "court": "the brow",
+  "alone": true,
+  "wide": 10,
+  "deeps": [
+   30
+  ],
+  "radius": 9,
+  "faces": 8
+ },
+ "ground": {
+  "by": "ropes",
+  "rows": "both",
+  "wallHigh": 1.5,
+  "coreWallHigh": 1.5,
+  "corePad": 1.5,
+  "densePad": 1.5,
+  "greenPad": 1.7,
+  "houseDeep": 9,
+  "leastDeep": 5,
+  "worth": 0.2,
+  "cartGrade": 0.5,
+  "sideGrade": 0.5,
+  "terraceGrade": 0.3,
+  "stairGrade": 0.6
+ },
+ "terraces": {
+  "oneRow": 22,
+  "twoRows": 22,
+  "coreRow": 22,
+  "steepest": 0.4,
+  "coreSteepest": 0.4,
+  "least": 24,
+  "longest": 230,
+  "word": "Girth",
+  "why": "a rope from the back down the flank, for a row of houses to be lashed to on each side"
+ },
+ "streets": {
+  "mainHalf": 2.2,
+  "sideHalf": 1.7,
+  "rowHalf": 1.5,
+  "laneHalf": 1.0,
+  "crossEvery": 40,
+  "crossApart": 26,
+  "crossMost": 34,
+  "crossLeast": 8,
+  "waterWithin": 80,
+  "corners": [
+   "shrine",
+   "bench"
+  ],
+  "unevenCorner": "bench"
+ },
+ "districts": [
+  {
+   "kind": "quay",
+   "before": 0,
+   "reach": 36,
+   "wants": 2200,
+   "paint": [
+    0.3,
+    0.5,
+    0.6
+   ],
+   "why": "where the floating pontoon lies in deep water, {deep} m off, {shut} in 100 of the open sea shut out, nearest the well"
+  },
+  {
+   "kind": "market",
+   "before": 0,
+   "reach": 40,
+   "wants": 3400,
+   "paint": [
+    0.93,
+    0.72,
+    0.3
+   ],
+   "why": "round the well, for all the water there is comes up here"
+  },
+  {
+   "kind": "old core",
+   "homes": 110,
+   "before": 2,
+   "reach": 110,
+   "wants": 19000,
+   "paint": [
+    0.72,
+    0.36,
+    0.26
+   ],
+   "why": "the first ropes, between the ships and the water"
+  },
+  {
+   "kind": "great house",
+   "before": 0,
+   "reach": 30,
+   "wants": 2400,
+   "paint": [
+    0.55,
+    0.35,
+    0.6
+   ],
+   "why": "alone on the brow, {over} m over the market, seen from {seen}"
+  },
+  {
+   "kind": "works",
+   "homes": 6,
+   "before": 0,
+   "reach": 50,
+   "apart": 2,
+   "wants": 5000,
+   "paint": [
+    0.42,
+    0.36,
+    0.3
+   ],
+   "why": "racks and pens low on the wet flank, {wind}"
+  },
+  {
+   "kind": "poor rows",
+   "homes": 36,
+   "before": 8,
+   "reach": 70,
+   "apart": 1.2,
+   "wants": 12000,
+   "paint": [
+    0.55,
+    0.53,
+    0.42
+   ],
+   "why": "low on the flank, where the ropes are wet"
+  },
+  {
+   "kind": "upper town",
+   "homes": 50,
+   "before": 6,
+   "reach": 90,
+   "apart": 1.5,
+   "wants": 17000,
+   "paint": [
+    0.5,
+    0.65,
+    0.6
+   ],
+   "why": "on the dry back where the ground is warm underfoot"
+  },
+  {
+   "kind": "new town",
+   "homes": 36,
+   "before": 14,
+   "reach": 90,
+   "apart": 1.5,
+   "wants": 17000,
+   "paint": [
+    0.66,
+    0.62,
+    0.4
+   ],
+   "why": "later ropes toward the meadow"
+  }
+ ],
+ "ways": [
+  {
+   "name": "Rope Walk",
+   "from": "quay",
+   "to": "market",
+   "main": true,
+   "why": "from the ships up the flank to the water"
+  },
+  {
+   "name": "The Spine Walk",
+   "from": "market",
+   "to": "great house",
+   "by": "spine",
+   "main": true,
+   "why": "along the dry line of the back, up to the brow"
+  },
+  {
+   "name": "Long Walk",
+   "from": "market",
+   "to": "fields",
+   "by": "spine",
+   "main": true,
+   "why": "along the dry line of the back, out to the weed meadow"
+  },
+  {
+   "name": "Rack Way",
+   "from": "works",
+   "to": "market",
+   "why": "from the racks and pens to the market"
+  }
+ ],
+ "trades": [
+  {
+   "type": "inn",
+   "near": "market"
+  },
+  {
+   "type": "scale seller",
+   "near": "market"
+  },
+  {
+   "type": "pearl seller",
+   "near": "market"
+  },
+  {
+   "type": "rope maker",
+   "near": "market"
+  },
+  {
+   "type": "fishmonger",
+   "near": "quay"
+  },
+  {
+   "type": "pontoon store",
+   "near": "quay",
+   "wide": 10,
+   "deep": 16
+  },
+  {
+   "type": "scale-curing racks",
+   "near": "works"
+  },
+  {
+   "type": "goat pen",
+   "near": "works"
+  },
+  {
+   "type": "workshop",
+   "near": "works"
+  },
+  {
+   "type": "sea-burial stair",
+   "near": "new town",
+   "wide": 18,
+   "deep": 24
+  }
+ ],
+ "houses": {
+  "kinds": [
+   {
+    "type": "girth house",
+    "wide": 4,
+    "deep": 7
+   },
+   {
+    "type": "flank hut",
+    "wide": 3.5,
+    "deep": 5,
+    "poor": true
+   }
+  ],
+  "above": 2.4,
+  "poorIn": [
+   "poor rows"
+  ],
+  "greens": [],
+  "gapEvery": 4
+ },
+ "things": {
+  "poor": [
+   "lashing frame",
+   "water skin",
+   "turning drum",
+   "weed stool"
+  ],
+  "doors": [
+   "lashed chest",
+   "weed stool",
+   "hanging table",
+   "water skin",
+   "girth post"
+  ],
+  "shore": [
+   "girth post",
+   "lashing frame",
+   "lashed chest",
+   "turning drum"
+  ],
+  "shrine": "girth post",
+  "garden": 0,
+  "field": 0
+ },
+ "evening": {
+  "lampMain": 9,
+  "lampSide": 13,
+  "hour": 18.2
+ },
+ "rowNames": [
+  "Fadu",
+  "Zetas",
+  "Fahok",
+  "Sumi",
+  "Lorin",
+  "Mar",
+  "Pesh",
+  "Tamu",
+  "Hudin",
+  "Kelas",
+  "Oru",
+  "Banit",
+  "Sefa",
+  "Wadu",
+  "Nahok",
+  "Ilin",
+  "Ture",
+  "Goma",
+  "Rasu",
+  "Dehin",
+  "Yano",
+  "Cufa",
+  "Emus",
+  "Vatik"
+ ]
+}

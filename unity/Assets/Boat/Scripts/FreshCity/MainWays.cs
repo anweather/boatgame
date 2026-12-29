@@ -9,8 +9,8 @@ public sealed class FreshWay
     public RoadRank rank;
     public CityStreetKind kind = CityStreetKind.Street;
     public float half;
-    public bool main, bridge, terrace, outward, stair;
-    public readonly List<Vector3> line = new();
+    public bool main, bridge, terrace, outward, stair, ring;
+    public readonly WayLine line = new();
 
     public float Length
     {
@@ -22,22 +22,17 @@ public sealed class FreshWay
         }
     }
 
-    public Vector2 Flat(int k) => new(line[k].x, line[k].z);
+    public Vector2 Flat(int k) => line.Flat(k);
 
     public float Nearest(Vector2 p, out float y, out int at, out float share)
     {
-        float best = float.MaxValue;
-        (y, at, share) = (0f, 0, 0f);
-        for (int k = 1; k < line.Count; k++)
-        {
-            Vector2 a = Flat(k - 1), ab = Flat(k) - a;
-            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), d = (a + ab * t - p).sqrMagnitude;
-            if (d >= best) continue;
-            best = d;
-            (y, at, share) = (Mathf.Lerp(line[k - 1].y, line[k].y, t), k, t);
-        }
+        float best = line.Nearest(p, out int stretch, out share);
+        at = stretch + 1;
+        y = stretch < 0 ? 0f : Mathf.Lerp(line[stretch].y, line[stretch + 1].y, share);
         return Mathf.Sqrt(best);
     }
+
+    public bool Within(Vector2 p, float reach) => line.Within(p, reach);
 
     public float Nearest(Vector2 p, out float y) => Nearest(p, out y, out _, out _);
 }
@@ -56,21 +51,40 @@ public sealed class MainWays
     public readonly Districts districts;
     public readonly List<FreshWay> all = new();
     public readonly List<FreshBridge> bridges = new();
-    public static readonly string[] Places = { "quay", "market", "great house", "ford", "fields", "works" };
+    public static readonly string[] Places = { "quay", "market", "great house", "ford", "fields", "works", "thing", "city" };
 
     public CityRecipe Recipe => districts.read.Recipe;
     readonly LandField trodden;
+    readonly bool[] byAStem;
 
     public MainWays(Districts d)
     {
         districts = d;
         trodden = d.read.land.worn.Like();
+        byAStem = ByAStem(d.read);
         foreach (var w in Recipe.ways)
         {
             if ((w.from == "ford" || w.to == "ford") && !d.hasFord) continue;
-            if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Nearest(d.market, out _) < 30f) all[all.Count - 1].why = w.whyByMarket;
+            if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Within(d.market, 30f)) all[all.Count - 1].why = w.whyByMarket;
         }
         Bridges();
+    }
+
+    static bool[] ByAStem(LandRead read)
+    {
+        var g = read.land.worn;
+        var by = new bool[g.v.Length];
+        foreach (var c in read.caps)
+        {
+            float off = c.Round + GreatCap.KeepsWays;
+            int low = g.CellOf(c.At - new Vector2(off, off)), wide = Mathf.CeilToInt(off * 2f / g.cell) + 1;
+            for (int k = 0; k < wide * wide; k++)
+            {
+                int x = low % g.wide + k % wide, y = low / g.wide + k / wide;
+                if (x < g.wide && y < g.wide && (g.At(y * g.wide + x) - c.At).magnitude - c.Round < GreatCap.KeepsWays) by[y * g.wide + x] = true;
+            }
+        }
+        return by;
     }
 
     float Cost(int a, int b, float step)
@@ -78,14 +92,20 @@ public sealed class MainWays
         var read = districts.read;
         float own = districts.Cost(a, b, step);
         if (own == float.MaxValue) return own;
+        foreach (var w in read.land.whales)
+            if (w.OnAFoot(read.land.worn.At(b), 3f)) own += step * StreamDear;
+        if (byAStem[b]) own += step * StreamDear;
         if (read.toStream.v[b] < 2f) own += step * StreamDear / 4f;
         return trodden.v[b] > 0.5f && trodden.v[a] > 0.5f ? own * Trodden : own;
     }
 
-    Vector2 Place(string name) => name switch { "quay" => districts.quay, "market" => districts.market, "great house" => districts.great, "ford" => districts.ford, "fields" => districts.fields, _ => districts.works };
+    Vector2 Place(string name) => name switch { "quay" => districts.quay, "market" => districts.market, "great house" => districts.great, "ford" => districts.ford, "fields" => districts.fields, "thing" => districts.thing, "city" => districts.joins, _ => districts.works };
 
     bool Lay(WayRecipe asked, Vector2 from, Vector2 to)
     {
+        if (DikeGrid.Of(Recipe)) return Straight(asked, DikeGrid.Path(districts, from, to));
+        if (asked.by == WayBy.Spine && districts.whale != null) return Straight(asked, RibRows.Spine(districts));
+        if (asked.by == WayBy.Spine && districts.body != null) return Straight(asked, districts.body.AlongTheBack(from, to));
         var h = districts.read.land.worn;
         var came = new int[h.v.Length];
         int start = h.CellOf(from), end = h.CellOf(to);
@@ -105,12 +125,31 @@ public sealed class MainWays
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
-        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
+        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to is "fields" or "city" or "thing", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
         all.Add(way);
-        foreach (var p in way.line)
+        Trod(way);
+        return true;
+    }
+
+    void Trod(FreshWay way)
+    {
+        var h = districts.read.land.worn;
+        foreach (var p in way.line.Points)
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++) trodden.v[h.CellOf(new Vector2(p.x + dx * h.cell, p.z + dy * h.cell))] = 1f;
+    }
+
+    bool Straight(WayRecipe asked, List<Vector2> line)
+    {
+        bool On(Vector2 p) => all.Exists(w => w.Within(p, 1f));
+        while (line.Count > 1 && On(line[0]) && On(line[1])) line.RemoveAt(0);
+        while (line.Count > 1 && On(line[line.Count - 1]) && On(line[line.Count - 2])) line.RemoveAt(line.Count - 1);
+        if (line.Count < 3) return false;
+        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", kind = CityStreetKind.Street };
+        foreach (var p in line) way.line.Add(new Vector3(p.x, districts.read.land.worn[p], p.y));
+        all.Add(way);
+        Trod(way);
         return true;
     }
 
@@ -119,7 +158,7 @@ public sealed class MainWays
         var best = p;
         float least = 14f;
         foreach (var w in all)
-            foreach (var q in w.line)
+            foreach (var q in w.line.Points)
             {
                 float d = (new Vector2(q.x, q.z) - p).magnitude;
                 if (d < least) (least, best) = (d, new Vector2(q.x, q.z));

@@ -65,7 +65,7 @@ public static class CityTrodden
             }
         }
         foreach (var a in plan.areas)
-            if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a)) && ground(a.at) > 0f && CityFloors.Of(plan, a) == CityFloor.Worn) Place(site, a.at, a.radius * PlaceShare, CityFloors.Wear(upkeep.Square(a, a.at).upkeep));
+            if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a)) && ground(a.at) > 0f && CityFloors.Of(plan, a) == CityFloor.Worn && !Formed(site, a, CityFloors.Wear(upkeep.Square(a, a.at).upkeep))) Place(site, a.at, a.radius * PlaceShare, CityFloors.Wear(upkeep.Square(a, a.at).upkeep));
         if (plan.marketRadius > 0f && ground(plan.market) > 0f) Market(site, plan, ground);
         foreach (var p in plan.plots)
         {
@@ -86,7 +86,7 @@ public static class CityTrodden
     static void Market(TroddenSite site, CityPlan plan, System.Func<Vector2, float> ground)
     {
         float round = plan.marketRadius;
-        Place(site, plan.market, round, MarketWear);
+        if (plan.marketForm == null) Place(site, plan.market, round, MarketWear);
         var mouths = new List<Vector2>();
         foreach (var s in plan.streets)
             foreach (var end in new[] { s.way.points[0], s.way.points[^1] })
@@ -107,6 +107,15 @@ public static class CityTrodden
             var at = plan.market + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * off;
             if (ground(at) > 0.2f) site.Mark(Works[k % Works.Length], at, new Vector2(Mathf.Cos(a * 1.7f), Mathf.Sin(a * 1.7f)), 0.5f + 0.9f * Seeded.Unit(site.seed, k, 2), 0.4f + HeapEvery * 0.25f * Seeded.Unit(site.seed, k, 3));
         }
+    }
+
+    static bool Formed(TroddenSite site, CityArea a, float wear)
+    {
+        if (a.form == null) return false;
+        float half = a.form.Within, to = Mathf.Max(0.05f, Mathf.Min(a.form.Reach(a.form.axis), a.form.Reach(-a.form.axis)) - half), across = Mathf.Max(0.05f, a.form.Reach(a.form.Across) - half);
+        if (across > to) site.ways.Add(new TroddenWay(new[] { a.at - a.form.Across * across, a.at + a.form.Across * across }, half, wear, false, true));
+        else site.ways.Add(new TroddenWay(new[] { a.at - a.form.axis * to, a.at + a.form.axis * to }, half, wear, false, true));
+        return true;
     }
 
     static void Place(TroddenSite site, Vector2 at, float radius, float wear) => site.ways.Add(new TroddenWay(new[] { at - new Vector2(0.05f, 0f), at + new Vector2(0.05f, 0f) }, radius, wear, false, true));

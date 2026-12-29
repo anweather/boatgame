@@ -70,7 +70,7 @@ public sealed class Earthwork
 
     float Channelled(Vector2 p, float h)
     {
-        if (h >= 0f) return h;
+        if (h >= 0f || Beside(p)) return h;
         var ab = to - at;
         float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
         float across = (at + ab * t - p).magnitude, along = t * ab.magnitude;
@@ -90,9 +90,15 @@ public sealed class Earthwork
         return Mathf.Lerp(y, h, Mathf.Clamp01((across - radius) / SlipEdge));
     }
 
+    bool Beside(Vector2 p)
+    {
+        float r = radius + LineBox.Slack;
+        return p.x < Mathf.Min(at.x, to.x) - r || p.x > Mathf.Max(at.x, to.x) + r || p.y < Mathf.Min(at.y, to.y) - r || p.y > Mathf.Max(at.y, to.y) + r;
+    }
+
     float Dredged(Vector2 p, float h)
     {
-        if (h >= 0f) return h;
+        if (h >= 0f || Beside(p)) return h;
         var ab = to - at;
         float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
         float across = (at + ab * t - p).magnitude;

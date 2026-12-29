@@ -48,6 +48,8 @@ public sealed class CityWork
 
     public float H(Vector2 p, out bool lake) => cells.H(p, out lake);
 
+    public bool Even(Vector2 p, Vector2[] ways, float most) => cells.Even(p, ways, most);
+
     public byte State(Vector2 p) => cells.State(p);
 
     public void Mark(Vector2 a, Vector2 b, float half, byte state) => cells.Mark(a, b, half, state);

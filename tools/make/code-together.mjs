@@ -16,7 +16,7 @@ const run = (what, ...args) => execFileSync('xcrun', [what, ...args], { encoding
 
 export const appIn = (folder) => path.join(folder, 'Boat.app');
 export const whyNot = (e) => (e.stderr?.toString().trim() || e.message);
-export const entrySource = (version) => path.join(path.dirname(editorPath(version, 'darwin')), '../PlaybackEngines/MacStandaloneSupport/Source/Player/MacPlayer/MacPlayerEntryPoint');
+export const entrySource = (version) => path.posix.join(path.posix.dirname(editorPath(version, 'darwin')), '../PlaybackEngines/MacStandaloneSupport/Source/Player/MacPlayer/MacPlayerEntryPoint');
 export const entryKnown = (main) => /int main\(int argc, const char \*argv\[\]\)\s*\{\s*#if UNITY_ASAN\s*unity_asan_configure\(\);\s*#endif\s*return PlayerMain\(argc, argv\);\s*\}/.test(main);
 export const madeFor = (shown) => ({ least: /minos ([\d.]+)/.exec(shown)?.[1], sdk: /sdk ([\d.]+)/.exec(shown)?.[1] });
 

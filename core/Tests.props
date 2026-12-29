@@ -31,9 +31,24 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GrassByStonesTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/LowSunThinTests.cs" Project="light" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/FreshCityTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LandFirstTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/MeasuredInPartsTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LandFirstSeaTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CityRecipeTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CityPromisesTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CityKindsApartTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/SquareFormTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/TownTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LashedCityTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CapsAboveTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Hulkcity/HulkCityTests.cs" Project="hulkcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FolkStandWellTests.cs" Project="integration.islands" Why="the people (talk) of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SightsStandWellTests.cs" Project="integration.islands" Why="the boards, walls and signs of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/OneFloorTests.cs" Project="integration.islands" Why="the paving (city) of cities laid by their recipes (freshcity) on the islands of a whole world (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PageOfStartsTests.cs" Project="integration.islands" Why="the great cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityFirstTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityLivedInTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityWalkedTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FarNoiseTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/LeafLightTests.cs" Project="light" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Leaves/CutLeavesTests.cs" Project="leaves" />
@@ -473,6 +488,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HulkTownTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GiantLandingTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GiantTownTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GirthRopesTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PeakHangingTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/RookeryLandingTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/RookeryFacePaintTests.cs" Project="islandmaker" />
@@ -788,6 +804,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legendshown/RocShownTests.cs" Project="legendshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legendshown/TracksShownTests.cs" Project="legendshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/UnicornTests.cs" Project="legend" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/UnicornGroundTests.cs" Project="integration.islands" Why="the unicorn's ground (legend, legendshown) on a made island (islandmaker) planted, raised and let go (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/PackRushTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurIsleTests.cs" Project="legend" />
@@ -1097,6 +1114,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HomeSpraysTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitShapesTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/GablesReachTheRoofTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/SprayPaintTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/IslandSprayPaintTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitLookFormsTests.cs" Project="kit" />

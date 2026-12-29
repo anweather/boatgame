@@ -14,7 +14,7 @@ public sealed class FreshCorner
 
 public sealed class SideStreets
 {
-    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f;
+    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f;
     public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
     public static readonly string[] CornerReasons = { "tree", "bench", "shop", "shrine", "well" };
 
@@ -36,10 +36,11 @@ public sealed class SideStreets
     public SideStreets(Levelled level)
     {
         this.level = level;
-        LooseEnds();
-        Crossed();
+        bool grid = DikeGrid.Of(level.Recipe) || StemRows.Of(level);
+        if (!grid) LooseEnds();
+        if (!grid) Crossed();
         JoinedUp();
-        LooseEnds();
+        if (!grid) LooseEnds();
         EndsHeld();
         Corners();
         Reasons();
@@ -47,7 +48,7 @@ public sealed class SideStreets
         level.Again();
     }
 
-    bool Clear(Vector2 a, Vector2 b, params FreshWay[] but)
+    public bool Clear(Vector2 a, Vector2 b, params FreshWay[] but)
     {
         float far = (b - a).magnitude;
         for (float t = 2f; t < far - 2f; t += 2f)
@@ -56,13 +57,13 @@ public sealed class SideStreets
             if (!level.read.Dry(p) || !level.OnBoards && level.read.toStream[p] < 4f || level.before[p] < level.read.WavesReach) return false;
             if (level.ByTheHall(p, LaneHalf + 1.5f)) return false;
             foreach (var w in level.ways)
-                if (System.Array.IndexOf(but, w) < 0 && w.Nearest(p, out _) < w.half + LaneHalf + 2f) return false;
-            if (level.courts.Exists(c => (c.at - p).magnitude < c.radius)) return false;
+                if (System.Array.IndexOf(but, w) < 0 && w.Within(p, w.half + LaneHalf + 2f)) return false;
+            if (level.courts.Exists(c => c.Off(p) < 0f)) return false;
         }
         return true;
     }
 
-    FreshWay Lane(Vector2 a, float ya, Vector2 b, float yb, string why)
+    public FreshWay Lane(Vector2 a, float ya, Vector2 b, float yb, string why)
     {
         float far = (b - a).magnitude;
         bool steep = Mathf.Abs(ya - yb) / Mathf.Max(1f, far) > StairsFrom;
@@ -72,15 +73,39 @@ public sealed class SideStreets
         var side = new Vector2((b - a).y, -(b - a).x) / Mathf.Max(far, 1f);
         float bend = far > 24f ? (Seeded.Unit(1792, Mathf.RoundToInt(a.x), Mathf.RoundToInt(b.y)) - 0.5f) * 5f : 0f;
         for (int k = 1; k <= n; k++) line.Add(Vector2.Lerp(a, b, k / (float)n) + side * (bend * Mathf.Sin(k * Mathf.PI / n)));
-        for (int k = 0; k < line.Count; k++) w.line.Add(new Vector3(line[k].x, Mathf.Lerp(ya, yb, k / (float)n), line[k].y));
+        float from = 0f, to = 1f;
+        if (steep && level.Recipe.ground.rock) (from, to) = (Mathf.Min(0.4f, OnTheStreet(a) / far), Mathf.Max(0.6f, 1f - OnTheStreet(b) / far));
+        for (int k = 0; k < line.Count; k++)
+        {
+            float t = k / (float)n, before = (k - 1) / (float)n;
+            foreach (float turns in new[] { from, to })
+                if (k > 0 && turns > before && turns < t && turns is > 0f and < 1f) At(turns, Vector2.Lerp(line[k - 1], line[k], (turns - before) * n));
+            At(t, line[k]);
+        }
+        void At(float t, Vector2 p) => w.line.Add(new Vector3(p.x, Mathf.Lerp(ya, yb, Mathf.Clamp01((t - from) / (to - from))), p.y));
         return w;
+    }
+
+    static float Grade(FreshWay w)
+    {
+        float most = 0f;
+        for (int k = 1; k < w.line.Count; k++) most = Mathf.Max(most, Mathf.Abs(w.line[k].y - w.line[k - 1].y) / Mathf.Max(0.05f, (w.Flat(k) - w.Flat(k - 1)).magnitude));
+        return most;
+    }
+
+    float OnTheStreet(Vector2 p)
+    {
+        float half = 0f;
+        foreach (var w in level.ways)
+            if (w.Within(p, 1f) && (w.Flat(0) - p).magnitude > 1f && (w.Flat(w.line.Count - 1) - p).magnitude > 1f) half = Mathf.Max(half, w.half + PastTheEdge);
+        return half;
     }
 
     bool Meets(FreshWay w, Vector2 p)
     {
         if (level.CourtAt(p, 2f) != null) return true;
         foreach (var o in level.ways)
-            if (o != w && o.Nearest(p, out _) < o.half + 1.6f) return true;
+            if (o != w && o.Nearest(p, out float y) < o.half + 1.6f && (!level.Recipe.ground.rock || !w.terrace || w.Nearest(p, out float own) > 1f || Mathf.Abs(own - y) < OneStep)) return true;
         return false;
     }
 
@@ -101,12 +126,13 @@ public sealed class SideStreets
                     float a = turn * 10f * Mathf.Deg2Rad;
                     var way = new Vector2(on.x * Mathf.Cos(a) - on.y * Mathf.Sin(a), on.x * Mathf.Sin(a) + on.y * Mathf.Cos(a));
                     if (!Hit(w, end, way, EndSees, out var at, out float high, out var other)) continue;
-                    float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
+                    float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, level.Recipe.ground.rock ? far - other.half - PastTheEdge : far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
                     if (climbs > Steepest || cost >= least || !Clear(end, at, w, other)) continue;
                     (least, to, y) = (cost, at, high);
                 }
                 if (least == float.MaxValue) continue;
                 var more = Lane(end, w.line[k].y, to, y, "goes on to the next street");
+                if (level.Recipe.ground.rock && Grade(more) > SteepestStair) continue;
                 more.half = Mathf.Min(w.half, (to - end).magnitude > 30f ? LaneHalf : w.half);
                 more.kind = more.half > 1.5f && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
                 more.rank = more.kind == CityStreetKind.Lane ? RoadRank.Lane : w.rank;
@@ -133,8 +159,15 @@ public sealed class SideStreets
         return other != null;
     }
 
+    bool Storeyed => level.Recipe.terraces.storey > 0f;
+
     void Crossed()
     {
+        if (Storeyed)
+        {
+            LedgeStairs.Climb(this);
+            return;
+        }
         var made = new List<(Vector2 a, Vector2 b)>();
         foreach (var w in level.ways.ToArray())
         {
@@ -152,7 +185,7 @@ public sealed class SideStreets
                     float far = (to - w.Flat(k)).magnitude;
                     if (far < CrossLeast || Mathf.Abs(y - w.line[k].y) / far > Steepest || !Clear(w.Flat(k), to, w, other)) continue;
                     var mid = (w.Flat(k) + to) * 0.5f;
-                    if (made.Exists(m => ((m.a + m.b) * 0.5f - mid).magnitude < CrossApart) || level.ways.Exists(o => o != w && o != other && o.Nearest(mid, out _) < CrossApart * 0.7f)) continue;
+                    if (made.Exists(m => ((m.a + m.b) * 0.5f - mid).magnitude < CrossApart) || level.ways.Exists(o => o != w && o != other && o.Within(mid, CrossApart * 0.7f))) continue;
                     level.ways.Add(Lane(w.Flat(k), w.line[k].y, to, y, "a way through between the rows"));
                     made.Add((w.Flat(k), to));
                     any = true;
@@ -162,26 +195,7 @@ public sealed class SideStreets
         }
     }
 
-    public int[] Pieces()
-    {
-        var piece = Enumerable.Range(0, level.ways.Count).ToArray();
-        int Of(int k)
-        {
-            while (piece[k] != k) k = piece[k];
-            return k;
-        }
-        for (int i = 0; i < piece.Length; i++)
-            for (int j = 0; j < i; j++)
-            {
-                var (a, b) = (level.ways[i], level.ways[j]);
-                bool touch = Touches(a, b) || Touches(b, a) || level.courts.Exists(c => a.Nearest(c.at, out _) < c.radius + 1f && b.Nearest(c.at, out _) < c.radius + 1f);
-                if (touch) piece[Of(i)] = Of(j);
-            }
-        for (int k = 0; k < piece.Length; k++) piece[k] = Of(k);
-        return piece;
-    }
-
-    static bool Touches(FreshWay a, FreshWay b) => b.Nearest(a.Flat(0), out _) < b.half + 1.6f || b.Nearest(a.Flat(a.line.Count - 1), out _) < b.half + 1.6f;
+    public int[] Pieces() => StreetPieces.Of(level);
 
     void JoinedUp()
     {
@@ -194,7 +208,7 @@ public sealed class SideStreets
             int which = piece[apart[0]];
             var mine = apart.Where(k => piece[k] == which).Select(k => level.ways[k]).ToList();
             var rest = Enumerable.Range(0, piece.Length).Where(k => piece[k] == main).Select(k => level.ways[k]).ToList();
-            var link = Walked(mine, rest);
+            var link = (Storeyed ? LedgeStairs.Between(this, mine, rest) : null) ?? Walked(mine, rest);
             if (link == null) foreach (var w in mine) level.ways.Remove(w);
             else level.ways.Add(link);
         }
@@ -210,7 +224,7 @@ public sealed class SideStreets
             for (int k = 0; k < w.line.Count; k++) ends.Add(h.CellOf(w.Flat(k)));
         int reached = -1;
         var starts = from.SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => (h.CellOf(w.Flat(k)), 0f))).ToList();
-        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) ? float.MaxValue : d.Cost(a, b, step), came, 420f, c =>
+        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
         {
             if (!ends.Contains(c)) return false;
             reached = c;
@@ -248,7 +262,7 @@ public sealed class SideStreets
             {
                 int k = first ? 0 : w.line.Count - 1;
                 var end = w.Flat(k);
-                if (Meets(w, end) || Mathf.Abs(end.x) + Mathf.Abs(end.y) < 1f) continue;
+                if (w.ring || Meets(w, end) || Mathf.Abs(end.x) + Mathf.Abs(end.y) < 1f) continue;
                 if (w.outward)
                 {
                     ends.Add((end, ToTheFields));
@@ -284,6 +298,7 @@ public sealed class SideStreets
             level.corners.Add(new FreshCourt { kind = c.reason, name = c.ways[0].name + " corner", at = c.at, radius = CornerRound, y = c.y });
             foreach (var w in level.ways) Flat(w, c);
         }
+        foreach (var w in level.ways) Eased(w);
     }
 
     static void Flat(FreshWay w, FreshCorner c)
@@ -292,14 +307,55 @@ public sealed class SideStreets
             if ((w.Flat(k) - c.at).magnitude < CornerRound + 1.5f) w.line[k] = new Vector3(w.line[k].x, c.y, w.line[k].z);
     }
 
+    void Eased(FreshWay w)
+    {
+        int n = w.line.Count;
+        var held = new bool[n];
+        bool any = false;
+        for (int k = 0; k < n; k++)
+        {
+            bool flat = level.corners.Exists(c => (w.Flat(k) - c.at).magnitude < CornerRound + 1.5f);
+            any |= flat;
+            held[k] = flat || k == 0 || k == n - 1 || level.CourtAt(w.Flat(k), 1.5f) != null || level.ways.Exists(o => o != w && ((o.Flat(0) - w.Flat(k)).magnitude < o.half + 2.5f || (o.Flat(o.line.Count - 1) - w.Flat(k)).magnitude < o.half + 2.5f)) || level.main.bridges.Exists(b => FreshLines.Off(w.Flat(k), b.from, b.to) < w.half + 1f);
+        }
+        if (!any) return;
+        for (int from = 0; from < n - 1;)
+        {
+            int to = from + 1;
+            while (!held[to]) to++;
+            Between(w, from, to);
+            from = to;
+        }
+    }
+
+    static void Between(FreshWay w, int from, int to)
+    {
+        float all = 0f, steepest = 0f;
+        for (int k = from + 1; k <= to; k++)
+        {
+            float run = Mathf.Max(0.1f, (w.Flat(k) - w.Flat(k - 1)).magnitude);
+            all += run;
+            steepest = Mathf.Max(steepest, Mathf.Abs(w.line[k].y - w.line[k - 1].y) / run);
+        }
+        float rise = w.line[to].y - w.line[from].y, even = Mathf.Abs(rise) / all;
+        if (steepest < even * 1.15f + 0.02f || steepest < StreetGrades.StepsFrom * 0.5f) return;
+        float gone = 0f, start = w.line[from].y;
+        for (int k = from + 1; k < to; k++)
+        {
+            gone += (w.Flat(k) - w.Flat(k - 1)).magnitude;
+            w.line[k] = new Vector3(w.line[k].x, start + rise * gone / all, w.line[k].z);
+        }
+    }
+
     void Corners()
     {
         foreach (var w in level.ways)
             foreach (int k in new[] { 0, w.line.Count - 1 })
             {
+                if (w.ring) break;
                 var p = w.Flat(k);
                 if (level.CourtAt(p, 4f) != null) continue;
-                var by = level.ways.Where(o => o != w && o.Nearest(p, out _) < o.half + 1.6f).ToList();
+                var by = level.ways.Where(o => o != w && o.Within(p, o.half + 1.6f)).ToList();
                 if (by.Count == 0) continue;
                 var c = corners.Find(o => (o.at - p).magnitude < 7f);
                 if (c == null) corners.Add(c = new FreshCorner { at = p, y = w.line[k].y });

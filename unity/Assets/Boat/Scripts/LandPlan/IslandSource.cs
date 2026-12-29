@@ -67,6 +67,11 @@ public readonly struct IslandSmoke
     public bool Any => top > 0f;
 }
 
+public interface IBareRock
+{
+    bool Bare(MadeLook look);
+}
+
 public interface IDarkFromAfar
 {
     Color Darkened(Vector2 local, Color look);
@@ -114,7 +119,7 @@ public static class MadeLooks
         var look = ground.UnderAt(local, out float sand);
         water = Water(look);
         var colour = ground.Look(look, local);
-        bool grained = Grained(look, colour);
+        bool grained = Grained(look, colour) && !Bare(ground, look);
         var c = grained ? Toned(colour) : colour.linear;
         c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
         var way = ground.WayAt(local);
@@ -122,6 +127,8 @@ public static class MadeLooks
         over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
         return c;
     }
+
+    static bool Bare(IMadeGround ground, MadeLook look) => ground is IBareRock rock && rock.Bare(look);
 
     public static bool Turf(IMadeGround ground, Vector2 local)
     {
@@ -133,7 +140,7 @@ public static class MadeLooks
     {
         var look = ground.GroundAt(local);
         var colour = ground.Look(look, local);
-        var c = Grained(look, colour) ? Turfed(Toned(colour)) : colour.linear;
+        var c = Grained(look, colour) && !Bare(ground, look) ? Turfed(Toned(colour)) : colour.linear;
         if (ground is IDarkFromAfar dark && !Water(look) && look != MadeLook.Sea) c = dark.Darkened(local, c);
         c *= FarShade * mottle;
         c.a = 1f;

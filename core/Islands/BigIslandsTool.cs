@@ -184,7 +184,7 @@ public static class BigIslandsTool
         island.Of<GroundLookStep.Made>().villageMap = null;
         island.Of<PathStonesStep.Made>().pieces = null;
         island.Of<IslandPlantsStep.Made>().planting = null;
-        island.Of<IslandPlantsStep.Made>().low?.Raised();
+        island.Of<IslandPlantsStep.Made>().low?.Raised(island.standing);
         island.standing.Clear();
         island.standing.TrimExcess();
     }

@@ -30,25 +30,76 @@ public static class CityBoardwalks
         return laid;
     }
 
-    public const float StripGap = 0.06f;
+    public const float StripGap = 0.02f, PastTheEdge = 0.12f;
 
-    public static bool OnBoards(CityPlan plan, Vector2 p) => plan.areas.Exists(a => a.radius > 0f && (a.at - p).magnitude < a.radius) || plan.streets.Exists(s => s.way.Nearest(p, out _) < s.way.halfWidth);
+    public static bool OnBoards(CityPlan plan, Vector2 p) => plan.areas.Exists(a => a.radius > 0f && a.Off(p) < 0f && !(a.form?.InTheWater(p) ?? false)) || plan.streets.Exists(s => s.way.Nearest(p, out _) < s.way.halfWidth);
 
     static void Place(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, CityArea a, System.Func<Vector2, float> ground, float sea)
     {
         float round = a.radius > 0f ? a.radius : a.depth * 0.5f;
         if (round < 1f || ground(a.at) > sea + OverTheSea) return;
+        if (a.form != null)
+        {
+            Shaped(laid, kit, blocks, underfoot, a.form, ground, sea);
+            return;
+        }
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
         int strips = Mathf.CeilToInt(round * 2f / WideMost);
         float wide = round * 2f / strips;
         for (int k = 0; k < strips; k++)
         {
-            float v = -round + wide * (k + 0.5f), half = a.radius > 0f ? Mathf.Sqrt(Mathf.Max(0f, round * round - v * v)) : a.width * 0.5f;
+            float v = -round + wide * (k + 0.5f), inner = Mathf.Max(0f, Mathf.Abs(v) - wide * 0.5f), half = a.radius > 0f ? Mathf.Sqrt(round * round - inner * inner) : a.width * 0.5f;
             if (half < 1.2f) continue;
             Vector2 from = a.at + front * v - side * half, to = a.at + front * v + side * half;
             Walk(laid, kit, blocks, underfoot, new List<Vector3> { new(from.x, 0f, from.y), new(to.x, 0f, to.y) }, wide - StripGap, ground, sea);
         }
+    }
+
+    static void Shaped(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, SquareForm f, System.Func<Vector2, float> ground, float sea)
+    {
+        float half = f.Reach(f.axis), far = f.Reach(-f.axis), whole = half + far;
+        int strips = Mathf.CeilToInt(whole / WideMost);
+        float wide = whole / strips;
+        for (int k = 0; k < strips; k++)
+        {
+            var mid = f.at + f.axis * (-far + wide * (k + 0.5f));
+            Vector2? from = null;
+            for (float x = -f.Widest; x <= f.Widest + 0.5f; x += 0.25f)
+            {
+                var p = mid + f.Across * x;
+                bool on = Holds(f, p, wide);
+                if (on) from ??= p;
+                if (on || from == null) continue;
+                var to = mid + f.Across * (x - 0.25f);
+                Vector2 start = ToTheEdge(f, from.Value, -f.Across, wide), end = ToTheEdge(f, to, f.Across, wide);
+                if ((end - start).magnitude > 1.2f) Walk(laid, kit, blocks, underfoot, new List<Vector3> { new(start.x, 0f, start.y), new(end.x, 0f, end.y) }, wide - StripGap, ground, sea);
+                from = null;
+            }
+        }
+    }
+
+    static bool Holds(SquareForm f, Vector2 p, float wide)
+    {
+        bool any = false;
+        for (int k = -2; k <= 2; k++)
+        {
+            var at = p + f.axis * (wide * 0.24f * k);
+            any |= f.Off(at) < 0f && !f.InTheWater(at);
+        }
+        return any;
+    }
+
+    static Vector2 ToTheEdge(SquareForm f, Vector2 inside, Vector2 way, float wide)
+    {
+        float on = 0f, off = 0.25f;
+        for (int k = 0; k < 5; k++)
+        {
+            float mid = (on + off) * 0.5f;
+            if (Holds(f, inside + way * mid, wide)) on = mid;
+            else off = mid;
+        }
+        return inside + way * (on + PastTheEdge);
     }
 
     static List<Vector2> Paced(List<Vector3> line)
@@ -108,7 +159,7 @@ public static class CityBoardwalks
             foreach (float x in new[] { -0.5f, 0.5f }) low = Mathf.Min(low, ground(a + way * (run * t) + side * (wide * x)));
         float foot = low - Into;
         int seed = Mathf.FloorToInt(Seeded.Unit(5031, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
-        var r = Made(kit, run, wide, y - foot, before - y, after - y, seed, z => underfoot.On(a + way * z, out float known) && Mathf.Abs(known - y) < Same, out var solid);
+        var r = Made(kit, run, wide, y - foot, before - y, after - y, seed, (x, z) => underfoot.On(a + way * z + side * (x - wide * 0.5f), out float known) && Mathf.Abs(known - y) < Same, out var solid);
         var corner = a - side * (wide * 0.5f);
         blocks.kits.Add(new CityBlocks.Laid(r, new Vector3(corner.x, foot, corner.y), CityBlocks.Facing(-way), false));
         blocks.held[blocks.kits.Count - 1] = solid;
@@ -128,7 +179,7 @@ public static class CityBoardwalks
         }
     }
 
-    static KitRecipe Made(KitCity kit, float run, float wide, float high, float before, float after, int seed, System.Func<float, bool> covered, out List<(Vector3 centre, Vector3 size, Quaternion turn)> solid)
+    static KitRecipe Made(KitCity kit, float run, float wide, float high, float before, float after, int seed, System.Func<float, float, bool> covered, out List<(Vector3 centre, Vector3 size, Quaternion turn)> solid)
     {
         var looks = kit.earthwork;
         string post = looks.boarded ?? CityLooks.Log;
@@ -143,10 +194,11 @@ public static class CityBoardwalks
         float each = (run + Laps) / planks;
         for (int k = 0; k < planks; k++)
         {
-            if (covered(-Laps * 0.5f + (k + 0.5f) * each)) continue;
+            var (x0, x1) = Bare(covered, wide, -Laps * 0.5f + k * each, each);
+            if (x1 <= x0) continue;
             float past = 0.06f * U(k), short_ = 0.06f * U(k + 60);
             string look = U(k + 120) < 0.5f ? looks.old : U(k + 120) < 0.6f ? looks.mossed : looks.stone;
-            r.Add(SolidShape.Box, look, new Vector3(wide * 0.5f + (past - short_) * 0.5f, high - PlankThick * 0.5f + 0.008f * (U(k + 180) - 0.7f), -Laps * 0.5f + (k + 0.5f) * each), new Vector3(wide + past + short_ - 0.06f, PlankThick, each - 0.018f), Quaternion.Euler(0f, 1.1f * (U(k + 240) - 0.5f), 0f));
+            r.Add(SolidShape.Box, look, new Vector3((x0 + x1 + past - short_) * 0.5f, high - PlankThick * 0.5f + 0.008f * (U(k + 180) - 0.7f), -Laps * 0.5f + (k + 0.5f) * each), new Vector3(x1 - x0 + past + short_ - 0.06f, PlankThick, each - 0.018f), Quaternion.Euler(0f, 1.1f * (U(k + 240) - 0.5f), 0f));
         }
         r.FineTo();
         foreach (float x in new[] { wide * 0.14f, wide * 0.86f })
@@ -159,6 +211,21 @@ public static class CityBoardwalks
         Steps(r, looks, wide, high, after, run, -1f, solid);
         r.Shut("a walk of boards: walked on, not entered");
         return r;
+    }
+
+    const int AcrossAPlank = 12;
+
+    static (float from, float to) Bare(System.Func<float, float, bool> covered, float wide, float z, float each)
+    {
+        float from = wide, to = 0f;
+        for (int i = 0; i <= AcrossAPlank; i++)
+        {
+            float x = wide * i / AcrossAPlank;
+            if (covered(x, z + each * 0.1f) && covered(x, z + each * 0.5f) && covered(x, z + each * 0.9f)) continue;
+            from = Mathf.Min(from, x - wide / AcrossAPlank);
+            to = Mathf.Max(to, x + wide / AcrossAPlank);
+        }
+        return (Mathf.Max(0f, from), Mathf.Min(wide, to));
     }
 
     static void Steps(KitRecipe r, EarthworkLooks looks, float wide, float high, float rise, float end, float into, List<(Vector3 centre, Vector3 size, Quaternion turn)> solid)

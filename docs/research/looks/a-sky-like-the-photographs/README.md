@@ -88,6 +88,10 @@ The sheet has no ripples now, and its smoke is carried a little over half as far
 - **The hard disc in [sheet-day](kinds/sheet-day.jpg)** is not a fault to mend: the sun stands in the thin gap between two banks there, and hiding the disc ten times as fast did not take it away. Half an hour earlier, behind the thick of the same bank, it is a soft bright place with no disc: [the sheet](kinds/sun-behind-a-bank.jpg); [today's sky](kinds/sun-behind-a-bank-today.jpg) draws the disc there too.
 - **The small tuft that is a ring with a hole** (`ripples-day`, `threads-day`, x 1240, y 670) is not mended. It is one of the old small tufts at 5 km (`SkyTufts.hlsl`), in today's sky as well and outside these switches; why it has a hole was not found out.
 
+### Joined with land-first
+
+`batch/land-first` is merged in. With neither switch, 44 of the sky's 45 programs are its own to the byte and its picture by day is the same to the dot; the 45th is the low sun's rays, where the specks were mended without a switch. To see it in the game: `-high-clouds -clear-evening` (and `-land-first` for the land). Not yet seen in the running game.
+
 ## The clear evening (`-clear-evening`, off), beside today's violet one
 
 The torn sheet is held in the clear pictures. The violet evening is not touched: both can be had.
@@ -151,7 +155,7 @@ Sums and texture reads a dot of the whole sky (`bench.mjs --sums`), against toda
 
 Only the emptiest sky goes over, by 3.6 % with threads alone and 9.4 % where two kinds meet: 265 sums, in a sky that costs a quarter of the dearest.
 **Off costs nothing:** with neither switch all 45 of the sky's programs compile to the same bytes as before this work, and the pictures are the same to the dot; the violet sea too.
-The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch is on. Every shader compiles for D3D11 and Metal. The older compiler took the sky's too, before the last touches to the light at dusk; under Wine it needs some five minutes for the longest, with or without these switches.
+The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch is on. Every shader compiles for D3D11 and Metal. The older compiler took the sky's too; under Wine it needs some five minutes for the longest, with or without these switches.
 
 ### The clear evening's colours, of 255
 

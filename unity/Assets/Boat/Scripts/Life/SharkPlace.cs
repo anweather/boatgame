@@ -41,7 +41,7 @@ public static class SharkPlace
         return best ?? shark;
     }
 
-    static bool Holds(IslandPlan plan, Vector3 at) => plan.Height(new Vector2(at.x, at.z)) < at.y - Clear;
+    static bool Holds(IslandPlan plan, Vector3 at) => plan.HeightOrShips(new Vector2(at.x, at.z)) < at.y - Clear;
 
     static bool CircleClear(IslandPlan plan, Shoal shark)
     {

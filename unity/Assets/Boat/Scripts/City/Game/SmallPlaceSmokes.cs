@@ -4,7 +4,7 @@ using UnityEngine;
 // The thin smokes of a small place's homes (SmallPlace.smokes), one from each hearth, seen by day from three kilometres off, before its island is raised near: one particle system and one draw for a whole place, a few slow puffs a home that the wind leans over, thicker when the fires are made up in the morning and at dusk (Drawn), in the village's own smoke (FireLooks.Smoke), which the dark all but hides.
 public sealed class SmallPlaceSmokes : MonoBehaviour
 {
-    public const float Lasts = 20f, PuffsAHome = 0.55f, Rises = 1.7f, Carried = 0.55f, CarriedMost = 4.5f, From = 0.5f, Spreads = 7f, WindEvery = 5f;
+    public const float Lasts = 13f, PuffsAHome = 1.5f, Rises = 1.7f, Carried = 0.55f, CarriedMost = 3f, From = 0.5f, Spreads = 12f, WindEvery = 5f;
 
     readonly List<Vector3> hearths = new();
     ParticleSystem smoke;
@@ -48,7 +48,7 @@ public sealed class SmallPlaceSmokes : MonoBehaviour
         var fade = smoke.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(0.6f, 0.58f, 0.56f), 0f), new GradientColorKey(new Color(0.86f, 0.86f, 0.85f), 0.3f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.42f, 0.05f), new GradientAlphaKey(0.26f, 0.4f), new GradientAlphaKey(0f, 1f) });
+        g.SetKeys(new[] { new GradientColorKey(new Color(0.6f, 0.58f, 0.56f), 0f), new GradientColorKey(new Color(0.86f, 0.86f, 0.85f), 0.3f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.26f, 0.05f), new GradientAlphaKey(0.13f, 0.4f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
         var renderer = smoke.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = look;

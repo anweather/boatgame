@@ -29,14 +29,13 @@ float4 CastAsked(float2 xz, out float2 storms)
 {
     float4 broad = RegionAt(xz, CastMip), round = RegionAt(xz, RoundMip);
     RoundIs(RoundOf(round));
-    float stormy = max(round.g, round.b);
+    storms = float2(StormKept(xz), max(round.g, round.b));
+    float4 asked = (float4(broad.a, round.a, storms.y, broad.a) - CastReadFrom) / (CastReadFull - CastReadFrom);
 #ifdef SKY_STORM_ALOFT
-    storms = float2(1.0, stormy);
-    stormy = 0.0;
-#else
-    storms = float2(StormKept(xz), stormy);
+    storms.x = 1.0;
+    asked.z = 0.0;
 #endif
-    return (float4(broad.a, round.a, stormy, broad.a) - CastReadFrom) / (CastReadFull - CastReadFrom);
+    return asked;
 }
 
 float CastEased(float along)

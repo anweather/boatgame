@@ -4,13 +4,13 @@ using UnityEngine;
 // The last work on a fresh city's ground (#1792): where a levelled strip ends or grows narrower and no wall stands, the step is spread into a bank of turf no steeper than people leave it, as far as the ways, the squares, the houses and the walls beside it give room. A hillside that was steep before anybody dug stays as it was.
 public sealed class FreshBanks
 {
-    public const float Steepest = 0.8f, WallKeeps = 1.1f, HouseKeeps = 0.7f, Enough = 0.02f;
+    public const float Steepest = 0.8f, ByASquare = 0.42f, SquareKeeps = 6f, WallKeeps = 1.1f, HouseKeeps = 0.7f, Enough = 0.02f;
     public const int MostTurns = 3000000;
 
     readonly Levelled level;
     readonly LandField ground;
     readonly float rise;
-    readonly bool[] kept;
+    readonly bool[] kept, gentle;
     readonly bool[] waits;
     readonly Queue<int> next = new();
 
@@ -21,6 +21,9 @@ public sealed class FreshBanks
         rise = Steepest * ground.cell;
         kept = new bool[ground.v.Length];
         waits = new bool[ground.v.Length];
+        gentle = new bool[ground.v.Length];
+        foreach (var c in level.corners)
+            foreach (int o in level.Round(c.at, c.radius + SquareKeeps)) gentle[o] = true;
         Keep(plots);
         for (int o = 0; o < kept.Length; o++)
             if (Mathf.Abs(ground.v[o] - level.before.v[o]) > Enough) Asked(o);
@@ -66,7 +69,7 @@ public sealed class FreshBanks
         for (int side = 0; side < 4; side++)
         {
             int by = Beside(o, side);
-            float natural = Mathf.Max(rise, Mathf.Abs(level.before.v[o] - level.before.v[by]));
+            float natural = Mathf.Max(gentle[o] ? rise * ByASquare / Steepest : rise, Mathf.Abs(level.before.v[o] - level.before.v[by]));
             low = Mathf.Min(low, ground.v[by] + natural);
             high = Mathf.Max(high, ground.v[by] - natural);
         }

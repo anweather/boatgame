@@ -1,0 +1,46 @@
+{
+  "kind": "chalk-ford",
+  "name": "Withyford",
+  "town": {"by": "ford", "least": 280, "most": 800, "room": 60, "thing": "sarsen trough"},
+  "landing": {"shape": "round"},
+  "market": {"square": {"shape": "oblong", "length": 38, "wide": 15}, "hall": false, "radius": 10},
+  "great": {
+    "square": {"shape": "round"},
+    "type": "tithe barn",
+    "court": "the barn's yard",
+    "wide": 10,
+    "deeps": [24],
+    "radius": 8,
+    "least": 36,
+    "most": 95,
+    "height": 0.05
+  },
+  "districts": [
+    {"kind": "market", "reach": 34, "wants": 2200, "paint": [0.93, 0.72, 0.3], "why": "a green beside the ford, where droves are watered before the last hill"},
+    {"kind": "old core", "homes": 30, "before": 4, "reach": 52, "wants": 9000, "paint": [0.75, 0.38, 0.28], "why": "both sides of the road down to the water, the first houses"},
+    {"kind": "works", "homes": 14, "before": 10, "reach": 44, "apart": 1.5, "wants": 7000, "paint": [0.45, 0.4, 0.42], "why": "by the stream, for fulling and tanning want running water"}
+  ],
+  "streets": {"mainHalf": 2.3, "sideHalf": 1.7, "rowHalf": 1.5},
+  "ways": [
+    {"name": "Wether Road", "from": "quay", "to": "market", "main": true, "why": "the road from the city, down to the ford"},
+    {"name": "Drove", "from": "market", "to": "fields", "main": true, "why": "over the water and up to the sheep on the downs"},
+    {"name": "Barn Lane", "from": "market", "to": "great house", "why": "to the barn where the tithe is kept dry"},
+    {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the road to the city"}
+  ],
+  "trades": [
+    {"type": "inn", "near": "market", "wide": 12, "deep": 14},
+    {"type": "smithy", "near": "market", "wide": 9, "deep": 12},
+    {"type": "tannery", "near": "works", "wide": 10, "deep": 13},
+    {"type": "workshop", "near": "works", "wide": 7, "deep": 12}
+  ],
+  "houses": {
+    "kinds": [
+      {"type": "flint house", "wide": 7, "deep": 10},
+      {"type": "flint house", "wide": 6, "deep": 9},
+      {"type": "lean-to cottage", "wide": 5, "deep": 7, "poor": true}
+    ],
+    "poorIn": [],
+    "greens": ["old core"]
+  },
+  "rowNames": ["Withy", "Fuller", "Drover", "Trout", "Alder", "Heron", "Otter", "Mint", "Cress", "Stone"]
+}

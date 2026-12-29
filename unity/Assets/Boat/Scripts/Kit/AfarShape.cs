@@ -148,17 +148,24 @@ public sealed class AfarShape
     {
         var s = new AfarShape();
         foreach (var k in mesh.skins)
-            for (int i = 0; i < k.triangles.Count;)
-            {
-                int first = k.triangles[i];
-                var at = new List<Vector3> { k.vertices[first], k.vertices[k.triangles[i + 1]] };
-                bool turned = k.triangles[i + 1] > k.triangles[i + 2];
-                if (turned) at[1] = k.vertices[k.triangles[i + 2]];
-                for (; i < k.triangles.Count && k.triangles[i] == first; i += 3) at.Add(k.vertices[k.triangles[i + (turned ? 1 : 2)]]);
-                if (turned) at.Reverse();
-                s.Add(Hard, at.ToArray());
-            }
+            for (int i = 0; i < k.triangles.Count;) s.Add(Hard, Fan(k.triangles, ref i).ConvertAll(v => k.vertices[v]).ToArray());
         return s;
+    }
+
+    static List<int> Fan(List<int> triangles, ref int i)
+    {
+        int first = triangles[i], second = triangles[i + 1], last = triangles[i + 2];
+        bool turned = second > last;
+        var fan = new List<int> { second, last };
+        for (i += 3; i < triangles.Count && triangles[i] == first; i += 3)
+        {
+            int b = triangles[i + 1], c = triangles[i + 2];
+            if (b == last) fan.Add(last = c);
+            else if (c == second) fan.Insert(0, second = b);
+            else break;
+        }
+        fan.Insert(turned ? fan.Count : 0, first);
+        return fan;
     }
 
     public void Take(AfarShape other)

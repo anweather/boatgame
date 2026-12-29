@@ -73,5 +73,11 @@ public sealed class HulkHousehold
 
     static readonly Dictionary<string, string> formerly = new() { ["the rope walker's hull"] = "the head pumper's hull", ["the cook's hull"] = "the fish hull", ["the caulker's hull"] = "the hatch keeper's hull", ["the pump mender's half hull"] = "the pump mender's hull" };
 
-    public static HulkHousehold Of(string home) => Array.Find(All, h => h.home == home || formerly.TryGetValue(h.home, out var was) && was == home);
+    public const char Another = '#';
+
+    public static HulkHousehold Of(string named)
+    {
+        string home = named.Split(Another)[0];
+        return Array.Find(All, h => h.home == home || formerly.TryGetValue(h.home, out var was) && was == home);
+    }
 }

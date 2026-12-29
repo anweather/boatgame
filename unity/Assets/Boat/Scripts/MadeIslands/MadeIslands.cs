@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
+public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
 {
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 
@@ -42,6 +42,8 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
     }
 
     public int TilesMade => System.Threading.Volatile.Read(ref tilesMade);
+
+    public bool Bare(MadeLook look) => look == MadeLook.Cliff && (SeaFace.Is(shape.recipe) || SleepingBody.Is(shape.recipe));
 
     public float Peak => Mathf.Max(shape.recipe.peak, 1f);
 
@@ -123,11 +125,11 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
 
     public System.Func<MadeLook, Vector2, Color, Color> covers;
 
-    public Color Look(MadeLook look, Vector2 local) => covers == null ? Worked(look, local) : covers(look, local, Worked(look, local));
+    public Color Look(MadeLook look, Vector2 local) => covers == null || Bare(look) ? Worked(look, local) : covers(look, local, Worked(look, local));
 
-    Color Worked(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
+    Color Worked(MadeLook look, Vector2 local) => look == MadeLook.Cliff && SleepingBody.Is(shape.recipe) ? SleepingBody.Painted(shape.recipe, local) : look == MadeLook.Cliff && SeaFace.Is(shape.recipe) ? SeaFace.Painted(shape.recipe, local, shape.Height(local)) : shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
 
-    public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
+    public Color LookAt(Vector2 local) => shape.GroundAt(local) is var g && g == IslandGround.Cliff && SleepingBody.Is(shape.recipe) ? SleepingBody.Painted(shape.recipe, local) : g == IslandGround.Cliff && SeaFace.Is(shape.recipe) ? SeaFace.Painted(shape.recipe, local, shape.Height(local)) : shape.recipe.biome.Look(g).colour;
 
     public Color Stone(IslandRocks.Kind kind)
     {
@@ -355,7 +357,9 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
                 {
                     float gx = heights[c + 1] - heights[c - 1], gz = heights[c + Wide] - heights[c - Wide];
                     g = shape.LandAt(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * cell), beaches[y * Tile + x]);
-                    if (g == IslandGround.Cliff && shape.Worked)
+                    bool faced = SeaFace.Is(shape.recipe) && SeaFace.Bare(shape.recipe, p, inland, h);
+                    if (faced && g != IslandGround.Road) g = IslandGround.Cliff;
+                    else if (g == IslandGround.Cliff && shape.Worked)
                     {
                         float bare = shape.UnworkedSlope(p, cell);
                         if (bare <= IslandShape.CliffSlope) g = shape.LandAt(p, h, bare, beaches[y * Tile + x]);
@@ -364,7 +368,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
                 kinds[y * Tile + x] = (byte)g;
                 float gu = heights[c + 1] - heights[c - 1], gv = heights[c + Wide] - heights[c - Wide];
                 var drawn = g;
-                if (g == IslandGround.Cliff)
+                if (g == IslandGround.Cliff && !(SeaFace.Is(shape.recipe) && SeaFace.Bare(shape.recipe, p, inland, h)))
                 {
                     float face = FaceSlope(heights, c, Wide, cell);
                     if (face <= CliffDrawnFrom) drawn = shape.LandAt(p, h, Mathf.Min(face, IslandShape.CliffSlope), beaches[y * Tile + x]);
@@ -1021,6 +1025,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         IslandPlan seen;
         lock (w) w.outlines.TryGetValue(p.key, out seen);
         var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
+        plan.taken = ShipsTaken.Of(city.sites?.city);
         plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p);
         lock (w)
         {
@@ -1086,6 +1091,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
+            living = SleepingBody.Is(r),
             smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null, VillageOf(sites)),
             birdsWheel = r.biome.birdsWheel,
         };
@@ -1095,6 +1101,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             var bare = new CityBare(sites.city, plan.half);
             plan.bare = bare.Bare;
             plan.built = bare.built;
+            plan.taken = ShipsTaken.Of(sites.city);
         }
         double t3 = Clock();
         var ground = new MadeGround(shape, plan.half, step);

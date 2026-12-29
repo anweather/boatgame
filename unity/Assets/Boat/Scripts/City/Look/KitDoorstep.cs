@@ -107,13 +107,13 @@ public static class KitDoorstep
         return most;
     }
 
-    public static int Steps(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    public static int Steps(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, string poles = null)
     {
         int laid = 0;
         foreach (var d in r.doors.ToArray())
             for (int flight = 0; flight < Flights; flight++)
             {
-                int steps = Flight(r, d, Underfoot(r, d, corner, front, mirrored, ground));
+                int steps = Flight(r, d, Underfoot(r, d, corner, front, mirrored, ground), poles);
                 if (steps == 0) break;
                 laid += steps;
             }
@@ -178,6 +178,8 @@ public static class KitDoorstep
         r.near.Add(new KitSolid(SolidShape.Box, look, r.parts.Count - 1, new Vector3(x, -0.06f, (CausewayIn - away - CausewayOver) * 0.5f), new Vector3(wide + Beside * 4f, 0.12f, away + CausewayIn + CausewayOver), Quaternion.identity, 0, 0f, BoneForm.Plain));
     }
 
+    public const float Rung = 0.12f;
+
     static string LookOf(KitRecipe r, List<(float z, float high, float ground, string look)> way, int where)
     {
         for (int i = where - 1; i >= 0; i--)
@@ -185,7 +187,7 @@ public static class KitDoorstep
         return r.near[0].look;
     }
 
-    static int Flight(KitRecipe r, KitDoor d, List<(float z, float high, float ground, string look)> way)
+    static int Flight(KitRecipe r, KitDoor d, List<(float z, float high, float ground, string look)> way, string poles)
     {
         float drop = Drop(way, d.at.y, out int where);
         if (drop <= Stride || drop > DeepestSteps) return 0;
@@ -195,7 +197,12 @@ public static class KitDoorstep
         {
             float top = from - k * Rise, near = z - (k - 1) * Tread, bare = way[Mathf.Clamp(Mathf.RoundToInt((d.at.z - near + Tread) / Every), 0, way.Count - 1)].ground;
             if (top <= bare + 0.03f || k * Rise > DeepestSteps + 1f) return k - 1;
-            r.Begin(KitPart.Stair, look);
+            r.Begin(KitPart.Stair, poles ?? look);
+            if (poles != null)
+            {
+                foreach (float off in new[] { 0.28f, 0.72f }) r.near.Add(new KitSolid(SolidShape.Round, poles, r.parts.Count - 1, new Vector3(d.at.x, top - Rung * 0.5f, near - Tread * off), new Vector3(Rung, wide, Rung), Quaternion.Euler(0f, 0f, 90f), 0, 0f, BoneForm.Plain));
+                continue;
+            }
             r.near.Add(new KitSolid(SolidShape.Box, look, r.parts.Count - 1, new Vector3(d.at.x, (top + bare) * 0.5f - 0.1f, near - Tread * 0.5f), new Vector3(wide, top - bare + 0.2f, Tread + 0.02f), Quaternion.identity, 0, 0f, BoneForm.Plain));
         }
     }

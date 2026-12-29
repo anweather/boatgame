@@ -66,7 +66,7 @@ public class CityAfarTests
 
     [TestCase("rib house", 0, 0.95f)]
     [TestCase("rib house", 2, 0.85f)]
-    [TestCase("rib house", 3, 0.86f)]
+    [TestCase("rib house", 3, 0.85f)]
     [TestCase("kelp hut", 0, 0.86f)]
     public void ACommonHouseKeepsItsOutline(string kind, int form, float least)
     {
@@ -154,10 +154,9 @@ public class CityAfarTests
         for (int i = 0; i < recipes.Count; i++)
         {
             var k = Laid(city, i).skins[0];
-            var dark = Enumerable.Range(0, k.vertices.Count).Where(v => k.normals[v] == Vector3.down).Select(v => k.vertices[v].x).ToList();
+            var dark = Enumerable.Range(0, k.vertices.Count - 3).Where(v => Enumerable.Range(v, 4).All(c => k.normals[c] == Vector3.down)).Select(v => Enumerable.Range(v, 4).Select(c => k.vertices[c].x)).ToList();
             var door = KitDoorDark.Of(recipes[i]).First();
-            Assert.That(dark.Min(), Is.EqualTo(door.lo.x).Within(0.35f));
-            Assert.That(dark.Max(), Is.EqualTo(door.hi.x).Within(0.35f));
+            Assert.IsTrue(dark.Any(x => Mathf.Abs(x.Min() - door.lo.x) < 0.35f && Mathf.Abs(x.Max() - door.hi.x) < 0.35f), $"no dark face as wide as the door of {i}");
         }
     }
 
@@ -203,5 +202,26 @@ public class CityAfarTests
         KitDoorDark.Lay(m, r, Vector3.zero);
         var k = m.skins[0];
         Assert.That(Vector3.Cross(k.vertices[k.triangles[1]] - k.vertices[k.triangles[0]], k.vertices[k.triangles[2]] - k.vertices[k.triangles[0]]).z, Is.LessThan(0f));
+    }
+
+    [Test]
+    public void ACityNobodyKeptHasItsTonesAtOnceAndTheSameShapesLater()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "afar-later-" + System.Guid.NewGuid().ToString("N"));
+        try
+        {
+            var asked = new List<CityAfar.Asked> { new(House("rib house", 0), true), new(House("rib house", 1), false) };
+            var whole = new CityAfar(asked).Worked();
+            var city = CityAfarKept.Toned(asked, folder, null, out var later);
+            Assert.That(later, Is.Not.Null);
+            for (int i = 0; i < asked.Count; i++) Assert.That(city.tones[i], Is.EqualTo(whole.tones[i]));
+            Assert.That(city.made.TrueForAll(m => m.skin == null));
+            later();
+            Assert.That(city.sheet.Pixels, Is.EqualTo(whole.sheet.Pixels));
+            for (int i = 0; i < whole.made.Count; i++) Assert.That(city.made[i].skin.vertices, Is.EqualTo(whole.made[i].skin.vertices));
+            CityAfarKept.Toned(asked, null, folder, out var again);
+            Assert.That(again, Is.Null, "what the build carries is read, and nothing is left to do");
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
     }
 }

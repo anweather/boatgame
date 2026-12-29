@@ -59,11 +59,15 @@ public sealed class CityAfar
         Array.Fill(tones, Array.Empty<KitAfar.Toning>());
     }
 
-    public CityAfar Worked()
+    List<Form> shapes;
+
+    public CityAfar Worked() => Toned().Shaped();
+
+    public CityAfar Toned()
     {
         var known = new Dictionary<string, int>();
         var forms = new Dictionary<string, Form>();
-        var shapes = new List<Form>();
+        shapes = new List<Form>();
         for (int i = 0; i < all.Count; i++)
         {
             var r = all[i].recipe;
@@ -77,11 +81,16 @@ public sealed class CityAfar
             }
             else if (Lowest(r) > Lowest(made[madeOf[i]].recipe)) made[madeOf[i]].recipe = r;
         }
-        LowWork.For(0, shapes.Count, i => Shape(shapes[i]));
-        LowWork.For(0, made.Count, i => Paint(made[i]));
         LowWork.For(0, all.Count, i => tones[i] = Boxed(i) ? null : Toned(all[i].recipe));
         LowWork.For(0, made.Count, i => made[i].tones = made[i].recipe.block.Count == 0 ? Toned(made[i].recipe) : null);
         LowWork.For(0, all.Count, i => tones[i] ??= made[madeOf[i]].tones.Length == Parts(all[i].recipe).faces.Count ? made[madeOf[i]].tones : Toned(all[i].recipe));
+        return this;
+    }
+
+    public CityAfar Shaped()
+    {
+        LowWork.For(0, shapes.Count, i => Shape(shapes[i]));
+        LowWork.For(0, made.Count, i => Paint(made[i]));
         foreach (var m in made) sheet.Take(m.sheet);
         sheet.Pack();
         return this;

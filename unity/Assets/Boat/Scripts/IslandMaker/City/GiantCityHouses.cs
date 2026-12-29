@@ -138,7 +138,10 @@ public static class GiantCityHouses
         Pole(r, new Vector3(c - 1f, 0f, cz - reach), 2.4f);
         Pole(r, new Vector3(c + 1f, 0f, cz - reach), 2.4f);
         KitParts.Pitch(r, Weed, new Vector3(c, 2.4f, cz), reach * 2f + 0.6f, reach * 2f + 0.6f, 1.4f, true);
-        KitParts.ShingleRoof(r, Scale, null, new Vector3(c - 1.2f, 3.6f, cz - 1.2f), 2.4f, 2.4f, 0.6f, true, 1f, 2);
+        foreach (float x in new[] { c - 0.95f, c + 0.95f })
+            foreach (float z in new[] { cz - 0.95f, cz + 0.95f })
+                r.Box(Thicket, new Vector3(x - 0.05f, 2.6f, z - 0.05f), new Vector3(x + 0.05f, 3.62f, z + 0.05f));
+        KitParts.ShingleRoof(r, Scale, Weed, new Vector3(c - 1.2f, 3.6f, cz - 1.2f), 2.4f, 2.4f, 0.6f, true, 1f, 2);
         r.Door(c, 1.8f, 2.2f, cz - reach, 0f);
         r.Inside = true;
         KitParts.Footing(r, Barnacle, new Vector3(c, 0f, cz), 0.9f, 0.3f, 3, 10);

@@ -169,7 +169,7 @@ public class CitiesInWorld : MonoBehaviour
         skylineOf = plan.name;
         skylineFrom = GameClock.WorkerSeconds;
         float sea = theSea.Level;
-        var night = skylineNight = NightOf(plan.theme);
+        var night = skylineNight = CityNights.In(plan, NightOf(plan.theme));
         skylineMaking = System.Threading.Tasks.Task.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea, !CityWindowsShown.Off, night));
     }
 
@@ -559,7 +559,7 @@ public class CitiesInWorld : MonoBehaviour
         var island = near.Find(p => (p.centre - centre).sqrMagnitude < 1f && p.made is MadeGround);
         var shape = island != null ? ((MadeGround)island.made).shape : null;
         var quayEnd = centre + plan.quayEnd;
-        System.Func<Vector2, float> height = p => shape != null ? shape.Height(p - centre) : 0f;
+        System.Func<Vector2, float> height = p => shape == null ? 0f : island.Taken(p) ? IslandPlan.ShipsOver : shape.Height(p - centre);
         float metres = PaceOf(boat) * SailInSeconds;
         bool deep = CityApproach.Fair(quayEnd, plan.seaward, metres, height, out var at, out var heading, out var wind);
         QuayEnd = new Vector3(quayEnd.x, 0f, quayEnd.y);

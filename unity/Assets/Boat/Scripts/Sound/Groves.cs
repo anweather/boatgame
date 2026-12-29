@@ -7,7 +7,7 @@ public sealed class Groves
     public enum Kind { Palm, Leaf, Reed, Grass, Needle }
 
     public const int Kinds = 5, Most = 6;
-    public const float Wide = 20f, Within = 170f, Near = 7f, Fills = 16f, Full = 12f, Keeps = 1.35f, Rises = 0.25f, Dies = 1.3f;
+    public const float Wide = WoodVoices.StoodWide, Within = 170f, Near = 7f, Fills = 16f, Full = 12f, Keeps = 1.35f, Rises = 0.25f, Dies = 1.3f;
 
     public sealed class Stand
     {
@@ -53,13 +53,13 @@ public sealed class Groves
         s.at += (at - s.at) * (amount / s.amount);
     }
 
-    public static Groves From(List<PlantedPiece> pieces)
+    public static Groves From(WoodVoices wood)
     {
         var g = new Groves();
-        foreach (var p in pieces)
+        foreach (var s in wood.stood)
         {
-            var (voice, amount) = WoodVoices.Of(p.kind);
-            g.Add(Of(p.kind, voice), new Vector2(p.at.x, p.at.z), amount * p.size);
+            var (voice, _) = WoodVoices.Of(s.kind);
+            g.Add(Of(s.kind, voice), s.at, s.amount);
         }
         return g;
     }

@@ -42,9 +42,9 @@ public static class FarSights
     public static bool On => Shown == FarSightsShown.All;
     public static bool SmokeShown => Shown != FarSightsShown.None;
 
-    public const int Puffs = 96, FewestKnots = 50, MostKnots = 180;
+    public const int Puffs = 160, FewestKnots = 50, MostKnots = 180;
     public const float SmokeLeast = 60f, SmokeWide = 0.22f, SmokeLives = 3.8f, SmokeClimbs = 45f, SmokeRises = 9f, SmokeThick = 0.5f, WindCarries = 0.8f, FootLit = 0.05f;
-    public const float CookedHigh = 50f, CookedClimbs = 13f, CookedLives = 34f, CookedFoot = 1.3f, CookedSpreads = 9f, CookedThick = 0.4f, CookedAsSeen = 2500f, SignShare = 0.6f, CookedGathers = 0.035f;
+    public const float CookedHigh = 50f, CookedClimbs = 13f, CookedLives = 34f, CookedFoot = 1.3f, CookedSpreads = 9f, CookedThick = 0.4f, CookedAsSeen = 2500f, SignShare = 0.6f, CookedGathers = 0.035f, FootThickTo = 0.12f, FootThins = 0.12f;
     public const float BirdsLowest = 18f, BirdsHigh = 0.9f, BirdsHighest = 160f, BirdsHighLeast = 70f, RingShare = 0.5f, RingLeast = 90f, RingMost = 320f, TurnSeconds = 48f, KnotRadius = 4.5f, KnotThick = 0.75f, GrainRadius = 16f, GrainThick = 0.06f, BirdWide = 1.8f;
     public const int Singles = 420;
     public const float TopShare = 0.85f, LeastWind = 1.5f, BirdsStormHides = 0.45f;
@@ -157,8 +157,8 @@ public static class FarSights
             float a = Seeded.Unit(s.seed, which, 1) - 0.5f, b = Seeded.Unit(s.seed, which, 2) - 0.5f, c = Seeded.Unit(s.seed, which, 3) - 0.5f;
             var at = s.at + new Vector3(drift.x + a * r, s.high * climbed + b * r * 0.7f, drift.y + c * r);
             float opacity = thick * Mathf.Clamp01(t * 30f) * Mathf.Pow(1f - t, 1.3f);
-            float foot = s.burns ? Mathf.Clamp01(1f - t / FootLit) : 0f;
-            into.Add(new FarSpeck { at = at, radius = r, opacity = opacity, colour = Ash, glow = foot * (1f - day) });
+            float foot = s.burns ? Mathf.Clamp01(1f - t / FootLit) : 0f, kept = which % 2 == 0 ? 1f : Mathf.Clamp01(1f - (t - FootThickTo) / FootThins);
+            into.Add(new FarSpeck { at = at, radius = kept > 0f ? r : 0f, opacity = opacity * kept, colour = Ash, glow = foot * foot * (0.2f + 0.5f * Seeded.Unit(s.seed, which, 5)) * (1f - day), frays = 0.05f + 0.95f * Seeded.Unit(s.seed, which, 4) });
         }
         into.Add(new FarSpeck { at = s.at, radius = s.wide * 0.35f, opacity = 0f, colour = Ash, glow = s.burns ? 1f - day : 0f });
     }

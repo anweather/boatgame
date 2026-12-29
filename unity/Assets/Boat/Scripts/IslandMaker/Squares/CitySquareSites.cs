@@ -15,11 +15,11 @@ public static class CitySquareSites
         foreach (var a in plan.areas)
         {
             bool market = a.kind == "market";
-            if (!market && !CityPlaces.IsPlace(a)) continue;
+            if (market ? plan.above != null : !CityPlaces.IsPlace(a)) continue;
             float radius = market && a.radius <= 0f ? plan.marketRadius : a.radius;
-            if (radius < 4f || ground(a.at) < OnLand) continue;
-            var s = new SquareSite { name = a.name ?? "the market", at = a.at, radius = radius, rows = kit.rows, without = kit.without, seed = Seed(a.at), level = Level(a, ground), uphill = Uphill(a.at, radius, ground) };
-            if (market || CitySquares.IsSquare(a)) s.stones.Add((a.at, StoneRound));
+            if (radius < 4f || (a.form?.poolLong > 0f ? a.top : ground(a.at)) < OnLand) continue;
+            var s = new SquareSite { name = a.name ?? "the market", at = a.at, radius = radius, form = a.form, rows = kit.rows, without = kit.without, seed = Seed(a.at), level = Level(a, ground), uphill = Uphill(a.at, radius, ground) };
+            if ((market || CitySquares.IsSquare(a)) && a.form == null) s.stones.Add((a.at, StoneRound));
             Mouths(plan, s);
             foreach (var b in buildings)
             {
@@ -39,6 +39,7 @@ public static class CitySquareSites
 
     static Func<Vector2, bool> Level(CityArea a, Func<Vector2, float> ground)
     {
+        if (a.form != null) return p => !a.form.OnAnEdge(p) && !a.form.InTheWater(p, a.form.poolLong > 0f ? 0.2f : 0f) && Mathf.Abs(ground(p) - a.form.YAt(p)) < LevelBy;
         float high = ground(a.at);
         var shelf = a.shelf;
         return p => (shelf == null || shelf.Off(p) <= 0.4f) && Mathf.Abs(ground(p) - high) < LevelBy;
@@ -78,13 +79,13 @@ public static class CitySquareSites
         for (int k = 1; k < line.Count; k++)
         {
             Vector2 a = line[k - 1], b = line[k];
-            bool inA = (a - s.at).magnitude < s.radius, inB = (b - s.at).magnitude < s.radius;
+            bool inA = s.Off(a) < 0f, inB = s.Off(b) < 0f;
             if (inA == inB) continue;
             float lo = 0f, hi = 1f;
             for (int n = 0; n < 16; n++)
             {
                 float mid = (lo + hi) * 0.5f;
-                bool before = (Vector2.Lerp(a, b, mid) - s.at).magnitude < s.radius == inA;
+                bool before = s.Off(Vector2.Lerp(a, b, mid)) < 0f == inA;
                 (lo, hi) = before ? (mid, hi) : (lo, mid);
             }
             Mouth(s, street, Vector2.Lerp(a, b, lo), (inB ? b - a : a - b).normalized);
@@ -95,7 +96,7 @@ public static class CitySquareSites
 
     static void EndsOn(SquareSite s, CityStreet street, Vector2 end, Vector2 next)
     {
-        if (Mathf.Abs((end - s.at).magnitude - s.radius) < Across && (end - next).sqrMagnitude > 1e-6f) Mouth(s, street, s.at + (end - s.at).normalized * s.radius, (end - next).normalized);
+        if (Mathf.Abs(s.Off(end)) < Across && (end - next).sqrMagnitude > 1e-6f) Mouth(s, street, s.Rim(Mathf.Atan2(end.y - s.at.y, end.x - s.at.x), 0f), (end - next).normalized);
     }
 
     static void Mouth(SquareSite s, CityStreet street, Vector2 at, Vector2 inward)

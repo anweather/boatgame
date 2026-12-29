@@ -54,7 +54,7 @@ public sealed partial class PlantsStep : RaisingStep
         if (IslandPlantsStep.Plants(plan))
         {
             g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
-            g.beach = BeachPlants.Build(plan, island.heights, island.n, island.step, island.standing).FindAll(p => BeachPlants.IsWrack(p.kind) || plan.palms > 0f);
+            g.beach = BeachPlants.Build(plan, island.heights, island.n, island.step, island.standing).FindAll(p => !plan.living && (BeachPlants.IsWrack(p.kind) || plan.palms > 0f));
             g.inland = new List<InlandPlants.Piece>();
             PlantStand.Prepare();
             return;

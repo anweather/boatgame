@@ -23,6 +23,7 @@ public sealed class IslandShape
     public KeptLand kept;
     public IslandMark mark;
     public WindClipped clipped;
+    public FirstGround worn;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -99,12 +100,15 @@ public sealed class IslandShape
     public float Noise(Vector2 p)
     {
         p += noiseAt;
-        int ix = Mathf.FloorToInt(p.x), iy = Mathf.FloorToInt(p.y);
+        int ix = (int)p.x, iy = (int)p.y, seed = recipe.seed;
+        if (p.x < ix) ix--;
+        if (p.y < iy) iy--;
         float tx = p.x - ix, ty = p.y - iy;
         tx = tx * tx * (3f - 2f * tx);
         ty = ty * ty * (3f - 2f * ty);
-        float V(int a, int b) => Seeded.Grain(recipe.seed, a, b) * 2f - 1f;
-        return Mathf.LerpUnclamped(Mathf.LerpUnclamped(V(ix, iy), V(ix + 1, iy), tx), Mathf.LerpUnclamped(V(ix, iy + 1), V(ix + 1, iy + 1), tx), ty);
+        float a = Seeded.Grain(seed, ix, iy) * 2f - 1f, b = Seeded.Grain(seed, ix + 1, iy) * 2f - 1f, c = Seeded.Grain(seed, ix, iy + 1) * 2f - 1f, d = Seeded.Grain(seed, ix + 1, iy + 1) * 2f - 1f;
+        float low = a + (b - a) * tx, high = c + (d - c) * tx;
+        return low + (high - low) * ty;
     }
 
     float Fbm(Vector2 p) => Noise(p) * 0.6f + Noise(p * 2.03f + new Vector2(17f, 5f)) * 0.3f + Noise(p * 4.1f + new Vector2(3f, 41f)) * 0.1f;
@@ -126,6 +130,8 @@ public sealed class IslandShape
 
     public float Inland(Vector2 p, out float size)
     {
+        size = recipe.radius;
+        if (SleepingBody.Is(recipe)) return SleepingBody.Inland(recipe, p);
         var q = Local(p);
         float R = recipe.radius;
         size = R;
@@ -319,7 +325,7 @@ public sealed class IslandShape
 
     public bool InsideReef(float inland) => recipe.reef != ReefKind.None && -inland < recipe.reefOut;
 
-    public float Height(Vector2 p) => Height(p, out _, out _);
+    public float Height(Vector2 p) => site == null || !site.Reaches(p) ? OwnHeight(p, out _, out _, false) : Height(p, out _, out _);
 
     public readonly List<Earthwork> works = new();
     public readonly List<Way> ways = new();
@@ -349,28 +355,43 @@ public sealed class IslandShape
 
     public const float SiteShore = 0.01f;
 
-    float OwnHeight(Vector2 p, out float inland, out bool lake)
+    float OwnHeight(Vector2 p, out float inland, out bool lake, bool saysInland = true)
     {
-        float h = WorkedHeight(p, out inland, out lake);
+        float h = WorkedHeight(p, out inland, out lake, true, saysInland);
         return mark == null || lake ? h : mark.Apply(p, h);
     }
 
-    public float Hill(Vector2 p) => WorkedHeight(p, out _, out _, false);
+    public float HeightBySide(Vector2 p, out float side, out bool lake) => site == null && recipe.reef == ReefKind.None ? OwnHeight(p, out side, out lake, false) : Height(p, out side, out lake);
 
-    float WorkedHeight(Vector2 p, out float inland, out bool lake, bool bedded = true)
+    public float Hill(Vector2 p) => WorkedHeight(p, out _, out _, false, false);
+
+    float WorkedHeight(Vector2 p, out float inland, out bool lake, bool bedded = true, bool saysInland = true)
     {
-        float h = Natural(p, out inland, out lake);
+        float h = Natural(p, out inland, out lake, saysInland);
+        return WorkedOver(p, h, ref lake, bedded);
+    }
+
+    public bool OnlyGiven => given != null && site == null && mark == null;
+
+    public float GivenHeight(Vector2 p)
+    {
+        bool lake = false;
+        return WorkedOver(p, given(p), ref lake, true);
+    }
+
+    float WorkedOver(Vector2 p, float h, ref bool lake, bool bedded)
+    {
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
         float own = h;
-        foreach (var w in works) h = w.Apply(p, h);
+        for (int k = 0; k < works.Count; k++) h = works[k].Apply(p, h);
         if (lake && own > 0f)
         {
             if (h <= own) return own;
             lake = false;
         }
-        foreach (var r in rivers) h = r.Apply(p, h);
+        for (int k = 0; k < rivers.Count; k++) h = rivers[k].Apply(p, h);
         h = banks.Apply(p, h);
-        foreach (var w in ways) h = w.Apply(p, h);
+        for (int k = 0; k < ways.Count && h > 0f; k++) h = ways[k].Apply(p, h);
         if (bedded) h = beds.Apply(p, h);
         if (water != null) h = water.Banked(p, own, h);
         if (h >= LandFloor) lake = false;
@@ -379,11 +400,11 @@ public sealed class IslandShape
 
     public bool IsLand(Vector2 p) => Inland(p, out _) > 0f || (grown != null && grown.Inland(p - grownAt, out _) > 0f && Kept(p) < 0.03f);
 
-    public float Natural(Vector2 p) => Natural(p, out _, out _);
+    public float Natural(Vector2 p) => Natural(p, out _, out _, false);
 
     public float WithoutRivers(Vector2 p)
     {
-        float h = Natural(p, out _, out bool lake), own = h;
+        float h = Natural(p, out _, out bool lake, false), own = h;
         foreach (var w in works) h = w.Apply(p, h);
         if (lake && own > 0f && h <= own) return own;
         h = banks.Apply(p, h);
@@ -394,19 +415,20 @@ public sealed class IslandShape
     public System.Func<Vector2, float> given;
     public System.Func<Vector2, bool> givenWet;
 
-    float Given(Vector2 p, out float inland, out bool lake)
+    float Given(Vector2 p, out float inland, out bool lake, bool saysInland)
     {
         float h = given(p);
+        (inland, lake) = (h < 0f ? -SiteShore : SiteShore, false);
+        if (!saysInland) return h;
         inland = Inland(p, out _);
         inland = h < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
-        lake = false;
         return h;
     }
 
-    public float Natural(Vector2 p, out float inland, out bool lake)
+    public float Natural(Vector2 p, out float inland, out bool lake, bool saysInland = true)
     {
-        if (given != null) return Given(p, out inland, out lake);
-        float own = OwnNatural(p, out inland, out lake);
+        if (given != null) return Given(p, out inland, out lake, saysInland);
+        float own = Faced(p, out inland, out lake, saysInland);
         float dry = own;
         if (water != null)
         {
@@ -427,7 +449,24 @@ public sealed class IslandShape
         return h;
     }
 
-    public float Dry(Vector2 p) => OwnNatural(p, out _, out _);
+    public float NaturalFrom(Vector2 p, out float ownInland)
+    {
+        if (given != null || worn != null || water != null)
+        {
+            ownInland = Inland(p, out _);
+            return Natural(p);
+        }
+        float own = Faced(p, out ownInland, out _, true);
+        return grown == null ? own : Mathf.Max(own, GrownNatural(p, out _, out _));
+    }
+
+    public float Dry(Vector2 p) => Faced(p, out _, out _, false);
+
+    float Faced(Vector2 p, out float inland, out bool lake, bool saysInland)
+    {
+        float own = OwnNatural(p, out inland, out lake, saysInland);
+        return recipe.face > 0f && worn?.Holds(p) != true ? SeaFace.On(recipe, p, own, inland) : own;
+    }
 
     public float LakeBed(Vector2 p) => water == null ? Dry(p) : water.Raised(p, Dry(p));
 
@@ -450,7 +489,7 @@ public sealed class IslandShape
     public bool GrownWins(Vector2 p)
     {
         if (grown == null) return false;
-        if (asked.shape != this || asked.keep != keep || asked.at.x != p.x || asked.at.y != p.y) asked = new Asked { shape = this, keep = keep, at = p, wins = GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _) };
+        if (asked.shape != this || asked.keep != keep || asked.at.x != p.x || asked.at.y != p.y) asked = new Asked { shape = this, keep = keep, at = p, wins = GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _, false) };
         return asked.wins;
     }
 
@@ -481,10 +520,23 @@ public sealed class IslandShape
         return h;
     }
 
-    float OwnNatural(Vector2 p, out float inland, out bool lake)
+    float OwnNatural(Vector2 p, out float inland, out bool lake, bool saysInland)
     {
+        (inland, lake) = (0f, false);
+        if (!saysInland && worn != null && worn.Holds(p))
+        {
+            float laid = worn.Height(p);
+            inland = laid < 0f ? -SiteShore : SiteShore;
+            return laid;
+        }
         inland = Inland(p, out float size);
-        lake = false;
+        if (worn != null && worn.Holds(p))
+        {
+            float was = worn.Height(p);
+            inland = was < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
+            return was;
+        }
+        if (SleepingBody.Is(recipe)) return SleepingBody.Height(recipe, p);
         if (-inland >= SeaFlatFrom && recipe.deep <= SeaFlatDeep && recipe.reefOut + recipe.reefWidth < SeaFlatFrom) return -recipe.deep;
         if (inland > 0f)
         {
@@ -545,9 +597,10 @@ public sealed class IslandShape
         if (lake) return IslandGround.Lake;
         float gx = Height(p + new Vector2(step, 0f)) - Height(p - new Vector2(step, 0f));
         float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
-        float slope = Mathf.Sqrt(gx * gx + gz * gz) / (2f * step);
-        return LandAt(p, h, slope, slope <= CliffSlope && h < BeachBelow ? BeachAt(p) : 0f, hinterlandWays);
+        return GroundOnLand(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * step), hinterlandWays);
     }
+
+    public IslandGround GroundOnLand(Vector2 p, float h, float slope, bool hinterlandWays) => LandAt(p, h, slope, slope <= CliffSlope && h < BeachBelow ? BeachAt(p) : 0f, hinterlandWays);
 
     public bool OnACliff(Vector2 p, float step = 2f)
     {
@@ -575,6 +628,7 @@ public sealed class IslandShape
         gorge = from.gorge;
         site = from.site;
         water = from.water;
+        worn = from.worn;
     }
 
     public bool BehindABank(Vector2 p)
@@ -600,7 +654,7 @@ public sealed class IslandShape
 
     public float Unworked(Vector2 p)
     {
-        float own = Natural(p, out _, out bool lake), h = own;
+        float own = Natural(p, out _, out bool lake, false), h = own;
         if (lake && own > 0f) return own;
         foreach (var r in rivers) h = r.Apply(p, h);
         return water == null ? h : water.Banked(p, own, h);
@@ -616,7 +670,7 @@ public sealed class IslandShape
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
         if (slope > CliffSlope) return IslandGround.Cliff;
-        if (site != null && site.Wet(p) || givenWet != null && givenWet(p)) return IslandGround.River;
+        if (site != null && site.Wet(p) || givenWet != null && givenWet(p) || worn != null && worn.Wet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)
@@ -630,7 +684,7 @@ public sealed class IslandShape
     {
         foreach (var patch in fields)
             if ((kept == null || !kept.Holds(p)) && (patch.only != null || slope < FieldPatch.SteepestField) && patch.Holds(p)) return IslandGround.Field;
-        var own = Rise(h, recipe.peak);
+        var own = SleepingBody.Is(recipe) && SleepingBody.Bare(recipe, p, slope) ? IslandGround.Cliff : Rise(h, recipe.peak);
         if (grown == null) return own;
         var grownRise = Rise(h, grown.recipe.peak);
         return own != grownRise && GrownWins(p) ? grownRise : own;

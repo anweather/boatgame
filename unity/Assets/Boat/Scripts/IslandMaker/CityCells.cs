@@ -28,7 +28,7 @@ public sealed class CityCells
 
     int Index(Vector2 p)
     {
-        int i = Mathf.RoundToInt((p.x - origin.x) / CityPlans.Cell), j = Mathf.RoundToInt((p.y - origin.y) / CityPlans.Cell);
+        int i = LandField.Nearest((p.x - origin.x) / CityPlans.Cell), j = LandField.Nearest((p.y - origin.y) / CityPlans.Cell);
         return i < 0 || j < 0 || i >= n || j >= n ? -1 : j * n + i;
     }
 
@@ -45,6 +45,25 @@ public sealed class CityCells
         }
         lake = lakes[c];
         return heights[c];
+    }
+
+    byte[] even;
+    float evenTo = -1f;
+
+    public bool Even(Vector2 p, Vector2[] ways, float most)
+    {
+        int c = Index(p);
+        if (c < 0 || !At(c).Equals(p)) return Falls(p, ways) <= most;
+        if (evenTo != most) (even, evenTo) = (new byte[n * n], most);
+        if (even[c] == 0) even[c] = (byte)(Falls(p, ways) <= most ? 1 : 2);
+        return even[c] == 1;
+    }
+
+    float Falls(Vector2 p, Vector2[] ways)
+    {
+        float worst = 0f;
+        foreach (var d in ways) worst = Mathf.Max(worst, Mathf.Abs(H(p + d * CityPlans.Cell, out _) - H(p - d * CityPlans.Cell, out _)));
+        return worst;
     }
 
     public byte State(Vector2 p)

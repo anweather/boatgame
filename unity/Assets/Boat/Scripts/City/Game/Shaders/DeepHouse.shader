@@ -87,8 +87,8 @@ Shader "Boat/Deep House"
             #pragma fragment Frag
             #pragma target 3.5
             #pragma shader_feature_local_fragment _ALPHATEST_ON
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+            #define _SHADOWS_SOFT 1
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../../Air/Shaders/Air.hlsl"

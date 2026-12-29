@@ -456,7 +456,7 @@ public sealed class CityPaving
 
     public void Earth(CityArea area, System.Func<Vector2, float> ground, float[] reach)
     {
-        if (worn != null || !Paved(area) || reach == null || area.radius <= 0f) return;
+        if (worn != null || !Paved(area) || reach == null || area.radius <= 0f || area.form != null) return;
         Grid(area, ground, reach, Surface.Bare, Above + EarthUnder, SoftStep, SoftBand * 1.5f);
         int n = reach.Length;
         for (int i = 0; i < n; i++) earthArea += 0.5f * reach[i] * reach[(i + 1) % n] * Mathf.Sin(Mathf.PI * 2f / n);
