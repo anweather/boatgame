@@ -3,7 +3,7 @@ Shader "Boat/Footprint"
 {
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "Queue" = "Geometry+50" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "RenderType" = "Transparent" "Queue" = "AlphaTest+30" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {
