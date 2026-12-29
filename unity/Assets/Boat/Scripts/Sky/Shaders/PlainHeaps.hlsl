@@ -3,9 +3,10 @@
 #ifndef BOAT_PLAIN_HEAPS
 #define BOAT_PLAIN_HEAPS
 
-static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, LightLeastSoft = 0.008, CastShareEvery = 1500.0;
+static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, LightLeastSoft = 0.008, CastShareEvery = 2500.0;
 static bool PlainHere = false, HeapsClear = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
+static bool CastNowhere = true, CastEverywhere = false;
 static float DampMost = 1.0;
 static bool SheetAlone = false, TuftsShade = false;
 
