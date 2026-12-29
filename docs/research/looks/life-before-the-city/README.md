@@ -136,9 +136,18 @@ Any other kind (cone, cliff, stilt, salt, the giant) needs its table of growth a
 
 ## Found on the way
 
-- **The green downs' oaks have no form of their own for the middle distance**, on every island of today's game and with this switch off: from some 35 m the bench draws them as a cut stump with the crown floating over it. `Look/PlantAfarKept.cs` has a line for the oak's farthest form only (`own Oak 0 2`), none for the middle one (`own Oak 0 1`). Not touched here, for it is on every island; `node tools/ashore-bench/afar.mjs --only "own Oak"` would make it. Whether the game shows the same is the PC's to see.
+- **The green downs' oaks have no form of their own for the middle distance**, on every island of today's game and with this switch off: from some 35 m the bench draws them as a cut stump with the crown floating over it. `Look/PlantAfarKept.cs` has a line for the oak's farthest form only (`own Oak 0 2`), none for the middle one (`own Oak 0 1`). Not touched here, for it is on every island; `node tools/ashore-bench/afar.mjs --only "own Oak"` would make it. The game showed the same; mended on 29 December (`Look/LeafedWood.cs`): the cause was not the missing line but that a tree's bark lies on the leaves' sheet and was taken for a leaf, in every tree with drawn leaves on every island.
 - The ashore bench did not compile on `batch/land-first` (a constant that had become a property); mended here.
 
 ## Run
 
 `Tests.Freshcity` 241, `Hulkcity` 18, `World` 96, `Crossing` 57, the plants, wind and ages of `Landplan` 69, and of the islands of a whole world 110 (raised the same, plants, signs, floors, starts, this step): all green. Of the island maker's kept prints 97 of 98: the one red, `EveryOtherPlaceIsReadAgain...("cap-landing")`, is red on `develop` too (`docs/work/land-first-in-the-world.md`). `unity-compile`: 79 of 79 assemblies. No Unity was run.
+
+## In the game, on the PC (29 December)
+
+`chalk:1` with the switch and without, a Windows build, 2560x1440, 14 places by day, dusk and night. Pictures in [in-the-game](in-the-game).
+
+- The line of 120 a second holds everywhere: the dearest place is along a hedge, 6.8 ms a frame (147 a second); the square under the oak 5.3 (190), the fields 5.2 (190), an orchard 5.2 to 6.2 (160 to 190), the wood's edge 5.4 (185). The same places on the ground without it: 3.1 to 5.7. So the fields, hedges and orchards cost 1 to 3 ms, the streets nothing.
+- One walks through the hedges: the thorns stand 1.2 m apart and only a stem 16 cm across stops one, so there is room between any two, gap or not.
+- The first start is about 6 s longer than without.
+- Seen and not mended: where a terrace has no wall, the step of the ground shows a bare grey face (between the market and the fields, and behind the wall above Oak Street).

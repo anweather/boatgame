@@ -344,3 +344,11 @@ The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch
 | dusk-heaps-3-away | sky low | 194, 198, 194 | 36, 19, 41 | 164 |
 | dusk-heaps-3-away | clouds | 227, 192, 188 | 134, 94, 113 | 89 |
 | dusk-heaps-3-away | the band at the bottom | 128, 122, 128 | 65, 51, 75 | 63 |
+
+## In the game, on the PC (29 December)
+
+Seen in a Windows build, all five kinds by day, against a low sun and straight up, over the sea and over home, a front coming in, and a clear evening beside the violet one: no even and no wavy lines anywhere. Pictures in [in-the-game](in-the-game): the sheet, threads and veil, ripples, the evening (left the violet one, right the clear one), a front in six steps.
+
+A small thing left: the sky grows a little brighter just after the sun is down, as in today's sky.
+
+The frame at 2560x1440 (an RTX 4080 SUPER, the salt city, two eyes mostly sky and one level, milliseconds, day and dusk and night together, nine places): without 2.85 and 2.77 in two runs, threads 2.83, sheet 2.85, veil 2.79, ripples 2.77, plume 2.79. No cost that can be told from chance.
