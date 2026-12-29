@@ -60,7 +60,6 @@ public partial class PauseMenu
         var save = new SaveGame
         {
             game = Application.version, when = Dated(), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, firstDayWaits = sky != null && FirstDayWaits.Waiting(Sky.FirstDayWaiting, sky.HourShift), pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
-            raftThere = raft != null && !raft.Stowed,
             castaway = cast != null ? cast.Save() : null,
             chart = chart,
             islandsSeed = GroundHere.Now?.Seed ?? 0,
@@ -82,59 +81,17 @@ public partial class PauseMenu
             farTowns = KeptText.FarTowns.Saved,
             chafedLines = ChafedSheets.Lines.Saved(),
         };
-        if (raft != null)
-        {
-            save.raftAt = raft.transform.position;
-            save.raftTurn = raft.transform.rotation;
-            if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
-            if (raft.Rudder != null) save.rudder = raft.Rudder.set;
-            save.mastBroken = raft.Rig.NeedsAMast;
-            save.raftCloth = (int)raft.Rig.Cloth;
-            save.spareGone = !raft.Gear.HasSpare;
-        }
-        var mast = VillageMast.Instance;
-        if (mast != null)
-        {
-            save.newMastUsed = mast.Used;
-            save.newMastMoved = mast.Moved;
-            save.newMastAt = mast.transform.position;
-            save.newMastTurn = mast.Turn;
-        }
+        if (raft != null) RaftSaved.Into(save, raft);
+        VillageSaved.Into(save);
         if (LooseThings.Instance != null)
         {
             save.loose = LooseThings.Instance.Save(raft, b => BoatKey((Boat)b));
             save.pulls = new List<FlaxPull>(Flax.Pulls);
         }
-        if (Loom.Instance != null)
-        {
-            save.loomSince = Loom.Instance.Since;
-            save.loomWoven = Loom.Instance.Woven;
-        }
-        if (CanoeYard.Instance != null)
-        {
-            var yard = CanoeYard.Instance;
-            save.canoeLogs = yard.LogsIn;
-            save.canoeLumps = yard.LumpsIn;
-            save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? SaveGame.NoTime : yard.LogsAt;
-            save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? SaveGame.NoTime : yard.LumpsAt;
-        }
         if (OwnRafts.Instance is { } rafts)
         {
             save.ownRafts = rafts.Saved();
             rafts.SaveShip(save);
-        }
-        if (raft != null)
-        {
-            save.tiedTo = OwnRafts.PostNumber(raft.Afloat.TiedTo);
-            save.tieLength = raft.Afloat.TieLength;
-        }
-        if (raft != null) save.raftSand = raft.OnSand.Told;
-        if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
-        if (raft != null && raft.Anchor != null)
-        {
-            save.anchorOut = raft.Anchor.Out;
-            save.anchorStone = raft.Anchor.Stone;
-            save.anchorOnBed = raft.Anchor.OnBed;
         }
         if (s != null)
         {

@@ -177,22 +177,11 @@ public partial class PauseMenu
                 raft.Gear.TakeInAnchors();
                 raft.Afloat.Jumped();
             }
-            raft.Sharing.ShowMast(save.mastBroken);
-            raft.Rig.Fit((SailCloth)save.raftCloth);
-            raft.Gear.Spare(!save.spareGone);
-            if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
-            if (raft.Rudder != null) raft.Rudder.set = raft.Rudder.angle = save.rudder;
-            if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
-            raft.Afloat.Flood(save.raftWater);
-            raft.Afloat.ShowTie(save.tiedTo == OwnRafts.TiedToHerMooring ? null : OwnRafts.PostNumbered(save.tiedTo), save.tieLength);
-            raft.OnSand.LayAsSaved(save.raftSand, save.raftAt, save.raftTurn);
+            RaftSaved.FitsOut(save, raft);
         }
-        if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         foreach (var why in PatchThings.Load(name => save.PatchesOf(name) is { } p ? new PatchThings.Saved(p.thing, p.state, p.dials) : null)) Debug.Log("SAVE patches read as new, " + why);
         Debug.Log($"SAVE patches read for {PatchThings.All.Count} things");
-        if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
-        if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
-        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt == SaveGame.NoTime ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt == SaveGame.NoTime ? double.NaN : save.canoeLumpsAt);
+        VillageSaved.From(save);
         if (OwnRafts.Instance is { } rafts)
         {
             rafts.Load(save.ownRafts, save.BoatsSaved);

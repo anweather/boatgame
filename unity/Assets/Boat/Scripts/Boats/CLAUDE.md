@@ -13,6 +13,7 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
 - **Is:** `Boat.Boats` (R21): the boats in play and the ship's own files: `Boat`, the hull, sail, oars, rudder, anchor, the
   bilge, the lashing, the own rafts, the ship's parts, walk, climb, oars and look. Not their plain plans (`../BoatPlan/`), the
   land (`../Land/`, which meets every boat through `LandFaces`) or the player (the boats ask the crew's face, below).
+- **Asked from outside (#1789):** `OwnRafts.TheShip`, `ShipAfloat`, `TheStory`, `LaidNow` (null when there is none), `BoatAfloat.LayAt` (any boat laid on the sea at a place), `RaftSaved` (what a save keeps of the raft).
 - **Faces:** it wears the land's (`ILandBoat`); its own for the crew are `ICrew`, `ICrewMember`, `IBoards`, and `Crews` in
   `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.People`, `Boat.Frame`, `Boat.Chances`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`,
   `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Patches`, `BoatPlan`, `Kit` and `KitDrawn` (the parts every boat is drawn from: `BuiltParts`, `PartsMesh`, `PartsDrawn`, R41); no package (its `.asmdef`, held to
