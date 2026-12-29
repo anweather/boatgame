@@ -602,7 +602,7 @@ public class CitiesInWorld : MonoBehaviour
 
         public bool Made => island.plan.made != null;
 
-        public bool Raised => island.root != null && island.raising == null && island.solid;
+        public bool Raised => island.Stands;
 
         public float Height(Vector2 world) => island.plan.Height(world);
 

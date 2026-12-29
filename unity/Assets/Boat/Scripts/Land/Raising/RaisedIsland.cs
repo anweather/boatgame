@@ -21,6 +21,8 @@ public sealed partial class RaisedIsland
     public bool shown = true, comesUnseen;
     public IEnumerator later, raising, colliding;
 
+    public bool Stands => root != null && raising == null && solid;
+
     public int WorkDone => madeSteps.Count + raisedSteps + collided;
     public static int WorkInAll => RaisingStep.ByMake.Length + 2 * RaisingStep.ByRaise.Length;
 
