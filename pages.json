@@ -12,8 +12,9 @@
   "slug": "0bae7900-27ac-411d-92d4-bc1f403ad652",
   "shelf": "Far places",
   "issue": 1824,
-  "says": "A walled medieval town round Chambord to walk in",
-  "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV"
+  "says": "Walk in the castle town: over the cliff, through its streets and into its rooms, by three hours of the day.",
+  "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV",
+  "branch": "feature/1824-the-castle-town"
  },
  "challenges-for-two": {
   "title": "Challenges for two",
