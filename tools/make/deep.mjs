@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { here, root, oldGame, playing } from '../lib/machine.mjs';
+import { here, root, oldGame, playing, runGame } from '../lib/machine.mjs';
 
 const usage = 'node tools/make/deep.mjs file | play <folder> | third <folder> | eyes <folder> [-- <more of the game\'s own flags>]';
 const args = process.argv.slice(2);
@@ -28,16 +28,14 @@ if (what === 'file') process.exit(0);
 const into = path.resolve(folder);
 mkdirSync(path.join(into, 'save'), { recursive: true });
 const unless = (flag, usual) => (more.includes(flag) ? [] : [flag, usual]);
+const own = ['-save-folder', path.join(into, 'save')], logged = (name) => ['-logFile', path.join(into, name)];
 const flags = playing(oldGame, ['-aboard', '-the-deep', '-the-deep-start', ...(what === 'third' ? ['-the-third-note'] : []), '-new-game', ...unless('-start-hour', '12'), ...unless('-day-minutes', '96'), ...more], []);
 if (what === 'eyes') {
-  const saw = spawnSync(here.game, [...flags, '-the-deep-try', into, '-save-folder', path.join(into, 'save'), '-logFile', path.join(into, 'eyes.log')], { stdio: 'inherit' });
+  const saw = await runGame(playing(oldGame, [...flags, '-the-deep-try', into, ...own, ...logged('eyes.log')]));
   console.log(`${into}: the ten pictures and eyes.log`);
-  process.exit(saw.status ?? 1);
+  process.exit(saw ?? 1);
 }
-if (mac) {
-  const swum = spawnSync(here.game, [...flags, '-save-folder', path.join(into, 'save'), '-logFile', path.join(into, 'walk.log')], { stdio: 'inherit' });
-  process.exit(swum.status ?? 1);
-}
+if (mac) process.exit((await runGame(playing(oldGame, [...flags, ...own, ...logged('walk.log')]))) ?? 1);
 const named = what === 'third' ? 'Hum the third note.cmd' : 'Swim in the deep.cmd';
 const start = `@echo off
 cd /d "%~dp0"
