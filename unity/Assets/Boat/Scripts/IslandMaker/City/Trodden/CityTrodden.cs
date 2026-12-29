@@ -66,7 +66,7 @@ public static class CityTrodden
         }
         foreach (var a in plan.areas)
             if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a)) && ground(a.at) > 0f && CityFloors.Of(plan, a) == CityFloor.Worn && !Formed(site, a, CityFloors.Wear(upkeep.Square(a, a.at).upkeep))) Place(site, a.at, a.radius * PlaceShare, CityFloors.Wear(upkeep.Square(a, a.at).upkeep));
-        if (plan.marketRadius > 0f && ground(plan.market) > 0f) Market(site, plan, ground);
+        if (plan.marketRadius > 0f && ground(plan.market) > 0f && !plan.areas.Exists(a => a.kind == CityYard.Square && a.at == plan.market && CityFloors.Of(plan, a) == CityFloor.Flags)) Market(site, plan, ground);
         foreach (var p in plan.plots)
         {
             if (!CityClear.Drawn(p) || p.street == null) continue;

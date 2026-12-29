@@ -32,7 +32,7 @@ public sealed class FloorsRead
         var paths = new CityPaving(plan);
         paths.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         paths.DoorPaths(plan, blocks, ground);
-        paved = new PavedStreets(plan, ground, blocks.made.ToList(), paths.paths);
+        paved = new PavedStreets(plan, ground, blocks.StopPaving(), paths.paths);
         foreach (var cut in paved.cuts)
             for (int t = 0; t < cut.triangles.Count; t += 3) Put(cut.corners[cut.triangles[t]].at, cut.corners[cut.triangles[t + 1]].at, cut.corners[cut.triangles[t + 2]].at);
         Corners();

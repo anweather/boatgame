@@ -136,7 +136,7 @@ public class WornCityTests
             CityDecks.Lay(plan, blocks, underfoot, Ground, sea);
             paving.DoorPaths(plan, blocks.Doors(undressed: true), Ground);
             paving.DoorPaths(plan, blocks, Ground);
-            if (PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, Ground, blocks.made, paving.paths));
+            if (PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, Ground, blocks.StopPaving(), paving.paths));
             works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, Ground);
             steps = StreetSteps.Lay(plan, blocks, underfoot.At);
             boards = CityBoardwalks.Lay(plan, blocks, underfoot, Ground, sea);

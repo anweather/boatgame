@@ -1,4 +1,4 @@
-// Experiment #1794, cities made land first in the game's world. `choices <world> ...` writes the islands handed out with the game (Resources/CityRecipes/chosen.txt), with the kind that takes the city nearest home on its first line as it stands; `takes <kind> <seeds> [winds]` says which islands take a city, by seed and the way the weather comes; `stands <kind> <seeds>` lays each seed as the game's own world would, under its wind and with its slip, so that a recipe's seed is one the game can use; `ships <from> <to>` says which worlds have a city of old ships, the island it takes and what turned the others down; `floors <kind>:<world> -paved-streets` says where its paving lies twice or not at all; `folk <kind>:<world>` says who stands in the water, in a crowd or at the market; `where <from> <to>` says which kinds of city a world has and how far from home; `starts <kind>:<world>` says where each start of the page for the PC stands and how its places lie from there; `towns <kind> <town,town> <seed,seed>` lays a city's towns and says how each fares. dotnet run --project core/Experiments/E1794 -c Release -- choices 1
+// Experiment #1794, cities made land first in the game's world. `choices <world> ...` writes the islands handed out with the game (Resources/CityRecipes/chosen.txt), with the kind that takes the city nearest home on its first line as it stands; `takes <kind> <seeds> [winds]` says which islands take a city, by seed and the way the weather comes; `stands <kind> <seeds>` lays each seed as the game's own world would, under its wind and with its slip, so that a recipe's seed is one the game can use; `ships <from> <to>` says which worlds have a city of old ships, the island it takes and what turned the others down; `floors <kind>:<world> -paved-streets` says where its paving lies twice or not at all; `ground <kind>:<world>` says which steps in the ground neither a wall holds nor grass can keep, `squares <kind>:<world> -paved-streets` which squares are not one floor; `folk <kind>:<world>` says who stands in the water, in a crowd or at the market; `where <from> <to>` says which kinds of city a world has and how far from home; `starts <kind>:<world>` says where each start of the page for the PC stands and how its places lie from there; `towns <kind> <town,town> <seed,seed>` lays a city's towns and says how each fares. dotnet run --project core/Experiments/E1794 -c Release -- choices 1
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -21,6 +21,8 @@ public static class Program
         if (args[0] == "folk") Folks(args[1].Split(':'));
         if (args[0] == "sights") Sights(args[1].Split(':'));
         if (args[0] == "floors") Floors(args[1].Split(':'));
+        if (args[0] == "squares") Squares(args[1].Split(':'));
+        if (args[0] == "ground") Ground(args[1].Split(':'));
         if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
 
@@ -69,6 +71,20 @@ public static class Program
         LandFirstStands.HandIn();
         var s = new LandFirstStands(at[0], int.Parse(at[1]));
         Console.WriteLine($"{at[0]}: {(new FloorsRead(s.plan, s.shape) is { paved: not null } read ? read.Said() : "of earth")}");
+    }
+
+    static void Squares(string[] at)
+    {
+        LandFirstStands.HandIn();
+        var s = new LandFirstStands(at[0], int.Parse(at[1]));
+        Console.WriteLine($"{at[0]}: {new SquaresRead(s.plan, s.shape).Said()}");
+    }
+
+    static void Ground(string[] at)
+    {
+        LandFirstStands.HandIn();
+        var s = new LandFirstStands(at[0], int.Parse(at[1]));
+        Console.WriteLine($"{at[0]}: {new GroundRead(s.plan, s.shape).Said()}");
     }
 
     static void Where(int from, int to)

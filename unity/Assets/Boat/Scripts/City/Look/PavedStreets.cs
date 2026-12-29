@@ -95,7 +95,7 @@ public sealed partial class PavedStreets
         foreach (var b in buildings) Walled(b);
         partly = CityFloors.Earthen(plan);
         foreach (var a in plan.areas)
-            if (!partly && a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
+            if (CityFloors.Paved(plan, a) && a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
         foreach (var s in plan.streets)
             if (s.way.points.Count > 1 && (!partly || CityFloors.Flagged(plan, s))) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level, (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), upkeep.Along(s));
         foreach (var e in plan.waterfront)

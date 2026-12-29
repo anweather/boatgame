@@ -125,7 +125,7 @@ public sealed class CitySums
 
     void Pave()
     {
-        paved = new PavedStreets(plan, ground, blocks.made, paving.paths);
+        paved = new PavedStreets(plan, ground, blocks.StopPaving(), paving.paths);
         paved.Replaces(paving);
         underfoot.Paved(paved);
         weedsPaved = new List<(PavingGrowth, Vector3, Vector2)>(paved.Growths());
