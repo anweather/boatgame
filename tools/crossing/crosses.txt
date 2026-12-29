@@ -1917,6 +1917,7 @@ Sky/CloudRim.cs
 Sky/CloudSea.cs
 Sky/CloudWilds.cs
 Sky/CloudsBeforeLand.cs
+Sky/CloudsSpread.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs
