@@ -416,7 +416,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   is held in front within reach of the shoulder, the hand on its top. The robot's shoulders are where they were
   last laid, from the eyes (`RobotBody.Shoulder`: read before the figure is laid each frame, its bones are in
   its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
-  shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
+  shared hold (`NetSailor`), and carries a carried thing in its hands; drawn a tenth of a second late, it steps after a grip that
+  has gone out of its reach on the watcher's machine alone (`Grips.Followed`, #1741: a boom that swings over). `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
   canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 160 local hands` with two
   players (the host watches the joiner work each hold and pictures it), once in the game of before and once as players

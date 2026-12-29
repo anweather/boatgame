@@ -80,6 +80,19 @@ public static class Grips
         return (at - shoulder).magnitude <= most ? at : Hand(kind, a, b, shoulder, worked, most, true);
     }
 
+    public const float MostFollowed = 0.35f;
+
+    public static Vector3 Followed(Vector3 shoulder, Vector3 hand, float reach)
+    {
+        var d = hand - shoulder;
+        if (d.sqrMagnitude <= reach * reach) return Vector3.zero;
+        var flat = new Vector3(d.x, 0f, d.z);
+        float f = flat.magnitude;
+        if (f < 1e-4f) return Vector3.zero;
+        float within = Mathf.Sqrt(Mathf.Max(0f, reach * reach - d.y * d.y));
+        return flat / f * Mathf.Min(f - within, MostFollowed);
+    }
+
     public static Vector3 Step(Vector3 shoulder, Vector3 hand, float reach = Reach)
     {
         var d = hand - shoulder;
