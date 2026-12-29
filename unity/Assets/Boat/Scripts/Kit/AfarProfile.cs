@@ -22,9 +22,6 @@ public sealed class AfarProfile
 
         public Reach With(Reach o) => new(Mathf.Min(x0, o.x0), Mathf.Max(x1, o.x1), Mathf.Min(z0, o.z0), Mathf.Max(z1, o.z1));
 
-        public static Reach Between(Reach a, Reach b, float t) => new(Mathf.Lerp(a.x0, b.x0, t), Mathf.Lerp(a.x1, b.x1, t), Mathf.Lerp(a.z0, b.z0, t), Mathf.Lerp(a.z1, b.z1, t));
-
-        public float Off(Reach o) => Mathf.Abs(x0 - o.x0) + Mathf.Abs(x1 - o.x1) + Mathf.Abs(z0 - o.z0) + Mathf.Abs(z1 - o.z1);
     }
 
     public sealed class Levels
@@ -153,7 +150,13 @@ public sealed class AfarProfile
     float Off(int i, int j)
     {
         float off = 0f;
-        for (int k = i + 1; k < j; k++) off += Reach.Between(rows[i], rows[j], (k - i) / (float)(j - i)).Off(rows[k]);
+        Reach a = rows[i], b = rows[j];
+        for (int k = i + 1; k < j; k++)
+        {
+            float t = (k - i) / (float)(j - i);
+            var o = rows[k];
+            off += Math.Abs(a.x0 + (b.x0 - a.x0) * t - o.x0) + Math.Abs(a.x1 + (b.x1 - a.x1) * t - o.x1) + Math.Abs(a.z0 + (b.z0 - a.z0) * t - o.z0) + Math.Abs(a.z1 + (b.z1 - a.z1) * t - o.z1);
+        }
         return off;
     }
 

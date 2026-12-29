@@ -698,6 +698,7 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightRow.cs"                          Module="citykindfaces" />
     <GameModuleFile Include="$(Game)Kit/AboardPaint.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarDots.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarFitted.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarGleam.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarLight.cs"                                     Module="kit" />
