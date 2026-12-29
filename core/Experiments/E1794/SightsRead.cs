@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed class SightsRead
 {
-    const float Grain = 0.05f, Hole = 0.2f, Beside = 0.25f, Heaped = 0.5f, Company = CitySigns.Company;
+    const float Grain = 0.05f, Hole = 0.2f, Beside = 0.25f, Heaped = 0.5f, Company = CitySigns.SharedWithin;
 
     public int boardsAsked, holes, seamsAsked, seams, walls, heaped, posts, names, inSquares, together, mostNames, leftOut;
     public readonly List<Vector2> holesAt = new(), seamsAt = new(), heapedAt = new(), togetherAt = new();

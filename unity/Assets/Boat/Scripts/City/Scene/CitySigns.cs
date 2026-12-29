@@ -18,7 +18,7 @@ public sealed class SignPost
     public static SignPost Shared(List<SignPost> posts, Vector2 at, string name)
     {
         foreach (var p in posts)
-            if ((p.at - at).magnitude < CitySigns.Company && (p.boards.Count < CitySigns.BoardsMost || p.boards.Exists(b => b.name == name))) return p;
+            if ((p.at - at).magnitude < CitySigns.SharedWithin && (p.boards.Count < CitySigns.BoardsMost || p.boards.Exists(b => b.name == name))) return p;
         return null;
     }
 
@@ -30,7 +30,7 @@ public sealed class SignPost
 
 public static class CitySigns
 {
-    public const float Company = 7f, OffASquare = 0.5f, OffAHouse = 0.25f, FarthestOut = 30f;
+    public const float SharedWithin = 7f, OffASquare = 0.5f, OffAHouse = 0.25f, FarthestOut = 30f;
     public const int BoardsMost = 4;
 
     public const float SignBeside = 0.6f, SignIn = 2f, SignClear = 0.4f, SignFarthestIn = 12f;
@@ -146,7 +146,7 @@ public static class CitySigns
                 var at = on + new Vector2(way.y, -way.x) * (hand * beside);
                 if (InASquare(plan, at) || OnAStreet(plan, bounds, at) || InAHouse(plan, at) || ground(at) < 0f && CityDecks.Afloat(plan)) continue;
                 if (SignPost.Shared(posts, at, street.name) is { } shared) shared.Board(street.name, way);
-                else if (posts.Exists(p => (p.at - at).magnitude < Company)) continue;
+                else if (posts.Exists(p => (p.at - at).magnitude < SharedWithin)) continue;
                 else posts.Add(new SignPost(at, ground(at), street.name, way));
                 if (t > SignIn) SignsMoved++;
                 return true;
