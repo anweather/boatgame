@@ -46,7 +46,7 @@ public sealed class CapTownInWorld : MonoBehaviour
         if (StartsHere && File.Exists(file)) CapTownLaid.CookAhead(making.Result);
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the town in the caps", () => Instance.StartCoroutine(Instance.ToTheQuay()));
+            if (Instance != null && Crews.Here != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the town in the caps", () => Instance.StartCoroutine(Instance.ToTheQuay()));
         });
     }
 
@@ -139,7 +139,7 @@ public sealed class CapTownInWorld : MonoBehaviour
         if (!StartsHere) yield break;
         Arriving = true;
         float hour = Pace.Settings.startHour;
-        while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
+        while (Crews.Here == null || !SeaInScene.Handed.Here) yield return null;
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
@@ -190,7 +190,7 @@ public sealed class CapTownInWorld : MonoBehaviour
     {
         Arriving = true;
         var stand = Corner + QuayStand;
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         float from = GameClock.RealFrameTime, stood = 0f, settling = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
@@ -211,7 +211,7 @@ public sealed class CapTownInWorld : MonoBehaviour
     void Footing()
     {
         nextFooting = GameClock.Next(LooksEvery);
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null || !InTown(s.transform.position)) return;
         Sounds.LandBetween ??= LandBetween;
         if (s.Aboard) return;

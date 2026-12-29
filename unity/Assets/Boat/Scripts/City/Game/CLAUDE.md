@@ -167,7 +167,7 @@ it is, shows it and says what is not proved.
 - **The plan:** `CarryPlan` (who sits where by day, by night and below, in her frame; what each saves; what it weighs), `DeckWays`
   (the ways between, by the player's own walking, round `Lumber`), `AshoreWay` (the beach, the pier, where a ship can land them).
   Move something that lies on her decks in `Boats/ShipMade*.cs` and `CarryPlanTests` says who now sits in it.
-- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `Faces/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
+- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `Faces/KeptText`) and sent (`Shared.Send.AboardText`). One machine decides
   (`AboardInPlay`: raised hands, the gangway, `DeckFelt` for the sea, the land about her); every machine makes the same people of it
   (`AboardAlive`, `CrossingSong`, `CrossingFaces`, the rope `ShoreLine`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
 - **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the

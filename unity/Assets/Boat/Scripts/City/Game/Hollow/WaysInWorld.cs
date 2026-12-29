@@ -76,7 +76,7 @@ public sealed class WaysInWorld : MonoBehaviour
         if (!StartPlace.OnTheHillsBeach) Reads();
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance == null || LandCrew.Mine == null) return;
+            if (Instance == null || Crews.Here == null) return;
             add("Go to the way in on foot", () => Instance.StartCoroutine(Instance.OnFoot()));
             add("Go to the black river on the raft", () => Instance.StartCoroutine(Instance.Aboard()));
         });
@@ -156,7 +156,7 @@ public sealed class WaysInWorld : MonoBehaviour
 
     IEnumerator Start()
     {
-        while (LandCrew.Mine == null) yield return null;
+        while (Crews.Here == null) yield return null;
         if (BeginsThere && !StartPlace.OnTheHillsBeach) yield return CommandLine.After(Flag) == River ? Aboard() : OnFoot();
         Arriving = false;
     }
@@ -178,7 +178,7 @@ public sealed class WaysInWorld : MonoBehaviour
     IEnumerator OnFoot()
     {
         var stand = Middle + HollowWays.ToHall(WaysPlace.OnFoot);
-        yield return Until(() => LandCrew.Mine.Strand(stand + Vector3.up * 0.2f, WaysPlace.YawInTheHall(WaysPlace.FootYaw)), stand);
+        yield return Until(() => Crews.Here.Strand(stand + Vector3.up * 0.2f, WaysPlace.YawInTheHall(WaysPlace.FootYaw)), stand);
     }
 
     IEnumerator Aboard()
@@ -191,7 +191,7 @@ public sealed class WaysInWorld : MonoBehaviour
             yield break;
         }
         yield return Until(() => Castaway.Instance.Place(raft, at, turned), at);
-        LandCrew.Mine.BoardAt(raft.Deck, at);
+        Crews.Here.BoardAt(raft.Deck, at);
     }
 
     static ILandBoat Raft() => LandFaces.Boats.All.FirstOrDefault(b => !LandFaces.Gone(b) && b.IsTheRaft && !b.Stowed);
@@ -252,7 +252,7 @@ public sealed class WaysInWorld : MonoBehaviour
 
     void OnTheRaft()
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null || s.Deck == null || s.Deck.GetComponentInParent<Boat>() is not { } boat || boat.remote || !Within(boat.transform.position)) return;
         Mast(s, boat);
         bool left = s.Down(0) && !s.Holds(0), right = s.Down(1) && !s.Holds(1);
@@ -262,7 +262,7 @@ public sealed class WaysInWorld : MonoBehaviour
         boat.Afloat.Shove(this, HollowWays.TurnedToHall(push), s.transform.position);
     }
 
-    void Mast(ILandCrew s, Boat boat)
+    void Mast(IHere s, Boat boat)
     {
         if (boat.Rig.MastBroken) return;
         var foot = boat.Rig.MastFoot;

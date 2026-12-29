@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Crossing`: what a crew meets on the way to a shore somebody told it of. Not the words (`../Talk/`), not the rules
   (`../Goals/`: `ShoreSigns`, `HalfWay`, `KnownShores`), not the whales (`../Life/Whales/`).
-- **Faces:** it fills `KnownHere` (the talk's), `ViewSeats`, `ShoresKept`, `Shared.ShoresTold` and `ShoreDone` (the world's). Named by none.
+- **Faces:** it fills `KnownHere` (the talk's), `ViewSeats`, `KeptText.Shores`, `Shared.ShoresTold` and `ShoreDone` (the world's). Named by none.
   **May reference:** its `.asmdef`, held to `tools/work/modules.txt` by the lint.
 - **Shaders:** `Shaders/ShoreSign.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
   `KnownShoresTests`), the words' in `core/Tests.Islandmaker/` (`TalesTests`, `TalkRoundTests`), the arm's in `HomesAliveTests`. **Scene part:**

@@ -121,7 +121,7 @@ public sealed class TownInWorld : MonoBehaviour
         if (StartsHere) TownLaid.CookAhead(opening.Result.town);
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the " + called, () => Instance.StartCoroutine(Instance.ToTheQuay()));
+            if (Instance != null && Crews.Here != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the " + called, () => Instance.StartCoroutine(Instance.ToTheQuay()));
         });
     }
 
@@ -243,7 +243,7 @@ public sealed class TownInWorld : MonoBehaviour
     void Footing()
     {
         nextFooting = GameClock.Next(LooksEvery);
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null || WingHeld.Aloft || !InTown(s.transform.position)) return;
         Sounds.LandBetween ??= LandBetween;
         if (s.Aboard) return;
@@ -259,7 +259,7 @@ public sealed class TownInWorld : MonoBehaviour
     void Edge()
     {
         if (WingHeld.Aloft || wings != null && wings.Falls) return;
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s != null && !Arriving) TownUpon.Edge(s);
         if (s == null || Arriving || lift != null && lift.Bears(s.transform.position) || wayUp != null && !edge.Falls && wayUp.Bears(s.transform.position) || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
         if (!edge.Step(s.transform.position.y - Corner.y, GameClock.FrameTookSeconds)) return;
@@ -309,11 +309,11 @@ public sealed class TownInWorld : MonoBehaviour
         if (!StartsHere) yield break;
         Arriving = true;
         float hour = Pace.Settings.startHour;
-        while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
+        while (Crews.Here == null || !SeaInScene.Handed.Here) yield return null;
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
-        if (lift != null && !RopeInPlay.BeginsThere && TownUpon.Stand(Corner) == null) lift.Take(LandCrew.Mine);
+        if (lift != null && !RopeInPlay.BeginsThere && TownUpon.Stand(Corner) == null) lift.Take(Crews.Here);
         Moor();
         if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
     }
@@ -353,7 +353,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         Arriving = true;
         var (stand, yaw) = StartsHere && TownUpon.Stand(Corner) is { } upon ? upon : (Corner + start.stand, start.yaw);
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         float from = GameClock.RealFrameTime, stood = 0f, settling = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {

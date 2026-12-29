@@ -6,6 +6,8 @@ using UnityEngine;
 // The village's people carried over the sea in the sailing world (#1627, #1631; behind -everybody-aboard, off: without it nothing here is made, loaded or sent). From when the great storm is past over home they are on the beach; the machine that decides looks five times a second at the raised hands, the ship's gangway, how she rolls, the hour and the land about her, and PeopleCarried makes of it what it makes; what is told goes to the others whenever it changes and every few seconds besides, and is saved. AboardShown draws them, and their weight is the ship's (Boat.Passengers). The Debug page sets each moment: the beach with the ship at her pier, everybody aboard, and everybody aboard off the new home.
 public sealed partial class AboardInPlay : MonoBehaviour
 {
+    public const string Flag = "-everybody-aboard";
+
     public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f, Unraised = -50f, RopeStays = 330f;
     public const int Rows = 716;
 
@@ -40,7 +42,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!CommandLine.Has(AboardKept.Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || GroundHere.Now == null) return;
+        if (!CommandLine.Has(Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || GroundHere.Now == null) return;
         Instance = new GameObject("Everybody aboard").AddComponent<AboardInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(Rows, true, add =>
@@ -54,13 +56,13 @@ public sealed partial class AboardInPlay : MonoBehaviour
 
     void Awake()
     {
-        AboardKept.Text = () => Told.Text();
-        AboardKept.Told += Arrived;
+        KeptText.Aboard.Text = () => Told.Text();
+        KeptText.Aboard.Told += Arrived;
     }
 
     void OnDestroy()
     {
-        AboardKept.Told -= Arrived;
+        KeptText.Aboard.Told -= Arrived;
         VillagePeople.Elsewhere = false;
         if (Instance == this) Instance = null;
     }
@@ -110,13 +112,12 @@ public sealed partial class AboardInPlay : MonoBehaviour
             }
             making = null;
         }
-        if (AboardKept.Loaded != null)
+        if (KeptText.Aboard.Take(out string text))
         {
-            if (!PeopleCarried.TryRead(AboardKept.Loaded, out var loaded)) Debug.Log("SAVE where the village's people were would not read: they are at home");
+            if (!PeopleCarried.TryRead(text, out var loaded)) Debug.Log("SAVE where the village's people were would not read: they are at home");
             loaded.BeginsAgain();
             if (!EmberPot.On) loaded.WithoutThePot();
             Told = loaded;
-            AboardKept.Loaded = null;
             changed = true;
         }
         if (!Shared.Keeper && arrived != null && PeopleCarried.TryRead(arrived, out var told)) Told = told;

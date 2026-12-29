@@ -21,7 +21,7 @@ public partial class PauseMenu
         }
         try
         {
-            var save = Gathered(AsksKept.Saved, CrewChart.SaveText());
+            var save = Gathered(KeptText.Asks.Saved, CrewChart.SaveText());
             Patched(save, StillOfEveryThing());
             SaveGame.Write(Store, SaveName, save, Format);
             notice = updateLine;
@@ -71,15 +71,15 @@ public partial class PauseMenu
             freakWaves = ChancesInPlay.Freaks.Saved(),
             rogues = FreakWaves.Running(),
             handsLearnt = HandsLearnt.Mine.Bits,
-            spoken = WordsKept.Saved,
+            spoken = KeptText.Words.Saved,
             asks = asks,
-            song = SongKept.Saved,
-            newHome = NewHomeKept.Saved,
-            carried = AboardKept.Saved,
-            ruin = RuinKept.Saved,
+            song = KeptText.Song.Saved,
+            newHome = KeptText.NewHomeDeeds.Saved,
+            carried = KeptText.Aboard.Saved,
+            ruin = KeptText.Ruin.Saved,
             wings = WingHeld.Saved,
-            shores = ShoresKept.Saved,
-            farTowns = FarTownsKept.Saved,
+            shores = KeptText.Shores.Saved,
+            farTowns = KeptText.FarTowns.Saved,
             chafedLines = ChafedSheets.Lines.Saved(),
         };
         if (raft != null)

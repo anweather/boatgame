@@ -90,7 +90,7 @@ public sealed class TradeInPlay : MonoBehaviour
         VillageTalk.Also = Knows;
         Shared.AsksTold += Told;
         Shared.TradeAsked += Asked;
-        AsksKept.Text = () => Asks != null ? AsksSaved.Write(Asks) : "";
+        KeptText.Asks.Text = () => Asks != null ? AsksSaved.Write(Asks) : "";
     }
 
     void OnDestroy()
@@ -105,7 +105,7 @@ public sealed class TradeInPlay : MonoBehaviour
         LooseThings.CameAshore = null;
         VillagePeople.Watches = null;
         VillageTalk.Also = null;
-        AsksKept.Text = null;
+        KeptText.Asks.Text = null;
         CrewBook.Here.Asks = null;
     }
 
@@ -128,7 +128,7 @@ public sealed class TradeInPlay : MonoBehaviour
     {
         using var cost = Cost.Of("TradeInPlay.Update");
         if (GroundHere.Now == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
-        if (AsksKept.Loaded != null) Load(AsksKept.Loaded);
+        if (KeptText.Asks.Loaded != null) Load(KeptText.Asks.Loaded);
         if (told != null) Follow();
         if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));
         if (Asks == null) return;
@@ -288,7 +288,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Load(string saved)
     {
-        AsksKept.Loaded = null;
+        KeptText.Asks.Loaded = null;
         var read = CrewBook.Here.Read(saved, Seed, sea, out var asks);
         Take(asks);
         stillSince.Clear();

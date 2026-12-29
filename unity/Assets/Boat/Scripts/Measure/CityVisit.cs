@@ -38,7 +38,7 @@ public class CityVisit : MonoBehaviour
         if (s != null) s.Fly(false);
         float sea = SeaInScene.Handed.Level;
         CityBoats.LayRaft(new Vector3(at.x, sea, at.z), Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.z)));
-        LandCrew.Mine?.BoardAt(raft, raft.transform.position);
+        Crews.Here?.BoardAt(raft, raft.transform.position);
     }
 
     IEnumerator Start()
@@ -186,7 +186,7 @@ public class CityVisit : MonoBehaviour
     static IEnumerator Walk(CityScene city)
     {
         if (Sailor.Mine == null) yield break;
-        LandCrew.Mine?.Strand(city.QuayMiddle(), city.FacingInland);
+        Crews.Here?.Strand(city.QuayMiddle(), city.FacingInland);
         yield return MeasurerWait.Game(2f);
         var walk = CityWalk.Logged(CityWalk.RouteOf(city));
         float wait = GameClock.Time + WalkWithin;

@@ -280,7 +280,6 @@ Dark/LaidLight.cs
 Dark/LaidSum.cs
 Dark/RayTree.cs
 Dark/SunBeam.cs
-Faces/AboardKept.cs
 Faces/CavesHere.cs
 Faces/ClimbLine.cs
 Faces/FacesNear.cs
@@ -293,6 +292,7 @@ Faces/Hums.cs
 Faces/IslandsSent.cs
 Faces/KeepSoon.cs
 Faces/KeptDoors.cs
+Faces/KeptText.cs
 Faces/LaddersLaid.cs
 Faces/LandOverhead.cs
 Faces/LaneFaces.cs
@@ -307,13 +307,11 @@ Faces/SeatsLaid.cs
 Faces/SharedRoles.cs
 Faces/ShutIn.cs
 Faces/Sleepers.cs
-Faces/SongKept.cs
 Faces/Sounds.cs
 Faces/SungHere.cs
 Faces/TownHeard.cs
 Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
-Faces/WordsKept.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarSightRules.cs

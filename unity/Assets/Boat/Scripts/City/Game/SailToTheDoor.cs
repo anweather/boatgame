@@ -58,7 +58,7 @@ public sealed class SailToTheDoor : MonoBehaviour
     {
         if (!StartsHere) yield break;
         float until = GameClock.RealFrameTime + WaitsFor;
-        while (GameClock.RealFrameTime < until && (Castaway.Instance == null || LandCrew.Mine == null || !theSea.Here || !theSky.Here)) yield return null;
+        while (GameClock.RealFrameTime < until && (Castaway.Instance == null || Crews.Here == null || !theSea.Here || !theSky.Here)) yield return null;
         var cast = Castaway.Instance;
         if (cast != null && !cast.Begun) cast.Begin();
         while (GameClock.RealFrameTime < until && (cast == null || !cast.CanSkip)) yield return null;
@@ -75,7 +75,7 @@ public sealed class SailToTheDoor : MonoBehaviour
             cast.SkipToRaft();
             berth.ShipForMe();
             float boarded = GameClock.Time + BoardsWithin;
-            while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != berth.ship) yield return null;
+            while (GameClock.Time < boarded && CitiesInWorld.Aboard(Crews.Here) != berth.ship) yield return null;
             var at = EveningDoorPlace.Centre + Vector2.left * Off;
             var boat = CitiesInWorld.Jump(cast, berth.ship, new Vector3(at.x, 0f, at.y), Quaternion.Euler(0f, 90f + Aside, 0f), true);
             HoldTheAfternoon();

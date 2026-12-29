@@ -66,7 +66,7 @@ public sealed class SomebodyKnows : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        ShoresKept.Text = book.Text;
+        KeptText.Shores.Text = book.Text;
         Shared.ShoresTold = text =>
         {
             if (!Shared.Keeper) book.Take(text);
@@ -87,7 +87,7 @@ public sealed class SomebodyKnows : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        ShoresKept.Text = null;
+        KeptText.Shores.Text = null;
         Shared.ShoresTold = null;
         Shared.ShoreDone = null;
         KnownHere.Reset();
@@ -117,10 +117,9 @@ public sealed class SomebodyKnows : MonoBehaviour
             return;
         }
         if (!Shared.Keeper) return;
-        if (ShoresKept.Loaded != null)
+        if (KeptText.Shores.Take(out string loaded))
         {
-            var read = book.Take(ShoresKept.Loaded);
-            ShoresKept.Loaded = null;
+            var read = book.Take(loaded);
             if (read is KnownShores.ReadAs.Newer or KnownShores.ReadAs.WillNotRead) Debug.Log($"SAVE the shores told would not read ({read}): forgotten");
         }
         if (GameClock.Reached(nextLook))

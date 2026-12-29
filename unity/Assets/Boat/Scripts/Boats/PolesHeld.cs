@@ -42,7 +42,7 @@ public class PolesHeld : MonoBehaviour
         using var cost = Cost.Of("PolesHeld.FixedUpdate");
         var things = LooseThings.Instance;
         if (things == null) return;
-        var crew = LandCrew.Mine;
+        var crew = Crews.Here;
         var me = crew as Component;
         var holder = crew != null && crew.Deck != null ? crew.Deck.GetComponentInParent<Boat>() : null;
         foreach (var x in things.All)

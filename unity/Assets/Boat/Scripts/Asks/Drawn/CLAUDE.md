@@ -5,7 +5,7 @@
 - **Is:** `Boat.Trade`: the hands on the ask board, the stalls and fallen coins, what is drawn of them, the host's one book of it, the gull. Not the rules,
   the places or the looks (`../`, `Boat.Asks`: `TradeRound`, `TradePlaces`, `TradeThings`), not the village (`../../City/Game/`).
 - **Faces:** none filled; it hangs itself on `LooseThings.Others`, `SpokenFor` and `CameAshore`, `VillagePeople.Watches`, `VillageTalk.Also` and `SpeaksUp`,
-  `Shared.AsksTold` and `TradeAsked`, `AsksKept`. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.People`, `LandPlan`, `Goals`, `Kit`, `KitDrawn`, `Materials`, `Asks`, `IslandMaker`,
+  `Shared.AsksTold` and `TradeAsked`, `KeptText.Asks`. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.People`, `LandPlan`, `Goals`, `Kit`, `KitDrawn`, `Materials`, `Asks`, `IslandMaker`,
   `Sky`, `Land`, `Boats`, `Talk`, `City`.
 - **Shaders:** none. **Scene part:** none (everything is made at run time). **Tests:** `core/Tests.Integration.Islands/VillageTradeTests` (`VillageTrade`),
   `core/Tests.Asks/TradeRoundTests` (what it calls).

@@ -41,8 +41,8 @@ public sealed class HomeStormInPlay : MonoBehaviour
     void Awake()
     {
         seed = GroundHere.Now.Seed;
-        RuinKept.Text = () => Storm != null && Since >= 0f ? Storm.ruin.Text : text ?? "";
-        RuinKept.Told += Arrived;
+        KeptText.Ruin.Text = () => Storm != null && Since >= 0f ? Storm.ruin.Text : text ?? "";
+        KeptText.Ruin.Told += Arrived;
         VillagePeople.Storm = () => Storm;
         Village.FireBurns = lit => Storm == null ? lit ? 1f : 0f : Storm.Fire(Since, 0f, Pace.Settings.DaySeconds, lit);
         Village.HearthBurns = at => Storm == null || Storm.HearthBurns(InWorld(at), Since);
@@ -61,7 +61,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     void OnDestroy()
     {
-        RuinKept.Told -= Arrived;
+        KeptText.Ruin.Told -= Arrived;
         VillagePeople.Storm = null;
         Village.FireBurns = null;
         Village.HearthBurns = null;
@@ -188,10 +188,8 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     void Reads()
     {
-        if (RuinKept.Loaded != null)
+        if (KeptText.Ruin.Take(out string loaded))
         {
-            string loaded = RuinKept.Loaded;
-            RuinKept.Loaded = null;
             Again();
             text = loaded.Length > 0 ? loaded : null;
         }

@@ -33,7 +33,7 @@ public sealed class BroughtInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!FarTownsKept.Asked || Instance != null) return;
+        if (!StartPlace.FarTowns || Instance != null) return;
         var go = new GameObject("Brought by hand");
         DontDestroyOnLoad(go);
         go.AddComponent<BroughtInPlay>();
@@ -54,7 +54,7 @@ public sealed class BroughtInPlay : MonoBehaviour
         points = new RimPoints(transform);
         lamps = new LampsRound(transform);
         known = System.Array.ConvertAll(stands, s => new KnownAgain(s));
-        FarTownsKept.Text = () => CityBookText.Of(book);
+        KeptText.FarTowns.Text = () => CityBookText.Of(book);
         Shared.FarTownsTold = text =>
         {
             if (Shared.Keeper) return;
@@ -69,7 +69,7 @@ public sealed class BroughtInPlay : MonoBehaviour
         };
         MenuRows.Place(Rows, true, add =>
         {
-            if (!Shared.Keeper || LandCrew.Mine is not { } me || LooseThings.Instance == null) return;
+            if (!Shared.Keeper || Crews.Here is not { } me || LooseThings.Instance == null) return;
             foreach (var kind in new[] { LooseKind.Fish, LooseKind.SaltCake, LooseKind.Coconut, LooseKind.Timber, LooseKind.LidLamp, LooseKind.BlueKite })
                 add($"At my feet: {kind}", () => LooseThings.Instance.MakeNew(kind, me.transform.position + me.transform.forward + Vector3.up * 0.6f, Quaternion.identity));
         });
@@ -79,7 +79,7 @@ public sealed class BroughtInPlay : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        FarTownsKept.Text = null;
+        KeptText.FarTowns.Text = null;
         Shared.FarTownsTold = null;
         Shared.FarTownHeard = null;
         LidLampsFar.Others.Clear();
@@ -96,10 +96,9 @@ public sealed class BroughtInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("BroughtInPlay.Update");
-        if (Shared.Keeper && FarTownsKept.Loaded != null)
+        if (Shared.Keeper && KeptText.FarTowns.Take(out string loaded))
         {
-            var read = CityBookText.Into(book, FarTownsKept.Loaded);
-            FarTownsKept.Loaded = null;
+            var read = CityBookText.Into(book, loaded);
             if (read is CityBookText.ReadAs.Newer or CityBookText.ReadAs.WillNotRead) Debug.Log($"SAVE what was brought to the far towns would not read ({read}): forgotten");
         }
         var cam = Camera.main;
@@ -230,7 +229,7 @@ public sealed class BroughtInPlay : MonoBehaviour
         var cay = IslandPlan.Wreck(Seed).centre;
         lost.Add(new LostThere { key = 1, x = cay.x, z = cay.y });
         var shores = new KnownShores();
-        if (shores.Take(ShoresKept.Saved) == KnownShores.ReadAs.Read && shores.Thing(System.Array.IndexOf(HalfWay.Things, HalfWay.Mast)) is { } mast) lost.Add(new LostThere { key = 2, x = mast.at.x, z = mast.at.y });
+        if (shores.Take(KeptText.Shores.Saved) == KnownShores.ReadAs.Read && shores.Thing(System.Array.IndexOf(HalfWay.Things, HalfWay.Mast)) is { } mast) lost.Add(new LostThere { key = 2, x = mast.at.x, z = mast.at.y });
     }
 
     void GivesBack(DeepStand deep)
@@ -255,7 +254,7 @@ public sealed class BroughtInPlay : MonoBehaviour
 
     void Rim()
     {
-        var me = LandCrew.Mine;
+        var me = Crews.Here;
         bool on = false;
         var deep = Bell();
         if (me != null && deep is { AtTheTown: true } && DeepInWorld.Instance.Body.InTheRide)

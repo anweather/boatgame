@@ -63,12 +63,12 @@ public class CityPassage : MonoBehaviour
         if (CommandLine.Has(ShipFlag) && OwnRafts.Instance != null)
         {
             for (var boards = BoardTheShip(cast); boards.MoveNext();) yield return boards.Current;
-            boat = CitiesInWorld.Aboard(LandCrew.Mine);
+            boat = CitiesInWorld.Aboard(Crews.Here);
         }
         bool rate = CommandLine.Has(RateFlag), film = CommandLine.Has(FilmFlag);
         CitiesInWorld.Jump(cast, boat, rate || film ? from + toCity.normalized * RateOut : from, Quaternion.LookRotation(toCity.normalized), true);
         yield return MeasurerWait.Real(3f);
-        boat = CitiesInWorld.Aboard(LandCrew.Mine);
+        boat = CitiesInWorld.Aboard(Crews.Here);
         if (boat == null)
         {
             failed("not aboard after the jump");
@@ -93,7 +93,7 @@ public class CityPassage : MonoBehaviour
         cast.SkipToRaft();
         OwnRafts.Instance.ShipForMe();
         float boarded = GameClock.Time + BoardsWithin;
-        while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != OwnRafts.Instance.ship) yield return null;
+        while (GameClock.Time < boarded && CitiesInWorld.Aboard(Crews.Here) != OwnRafts.Instance.ship) yield return null;
     }
 
     static Autopilot Pilot(Boat boat)

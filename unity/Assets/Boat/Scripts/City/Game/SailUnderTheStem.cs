@@ -42,7 +42,7 @@ public sealed class SailUnderTheStem : MonoBehaviour
         if (!StemSwitch.Starts) yield break;
         arriving = true;
         float until = GameClock.RealFrameTime + WaitsFor;
-        while (GameClock.RealFrameTime < until && (Castaway.Instance == null || LandCrew.Mine == null || !theSea.Here || !theSky.Here)) yield return null;
+        while (GameClock.RealFrameTime < until && (Castaway.Instance == null || Crews.Here == null || !theSea.Here || !theSky.Here)) yield return null;
         var cast = Castaway.Instance;
         if (cast != null && !cast.Begun) cast.Begin();
         while (GameClock.RealFrameTime < until && (cast == null || !cast.CanSkip)) yield return null;
@@ -59,7 +59,7 @@ public sealed class SailUnderTheStem : MonoBehaviour
             cast.SkipToRaft();
             berth.ShipForMe();
             float boarded = GameClock.Time + BoardsWithin;
-            while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != berth.ship) yield return null;
+            while (GameClock.Time < boarded && CitiesInWorld.Aboard(Crews.Here) != berth.ship) yield return null;
             int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? GroundHere.FirstSeed : IslandPlan.FocusSeed;
             var asked = LowWork.Run(() =>
             {

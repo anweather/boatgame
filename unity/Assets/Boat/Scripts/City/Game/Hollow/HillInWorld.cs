@@ -43,7 +43,7 @@ public sealed class HillInWorld : MonoBehaviour
         if (!Stands) return;
         MenuRows.Place(Rows, true, add =>
         {
-            if (Here is not { } here || LandCrew.Mine == null) return;
+            if (Here is not { } here || Crews.Here == null) return;
             void Row(string words, System.Func<SleepingHill, Vector2> where, float yaw) => add(words, () => here.StartCoroutine(here.Goes(where(hill), yaw)));
             Row("Go to the sleeping hill's beach", SleepingHillStands.Beach, SleepingHillStands.BeachYaw(hill));
             Row("Go to the sleeping hill's cove", _ => SleepingHillStands.Cove, SleepingHillStands.CoveYaw);
@@ -75,7 +75,7 @@ public sealed class HillInWorld : MonoBehaviour
 
     IEnumerator Start()
     {
-        while (LandCrew.Mine == null) yield return null;
+        while (Crews.Here == null) yield return null;
         if (!StartPlace.OnTheHillsBeach) yield break;
         yield return Goes(SleepingHillStands.Beach(hill), SleepingHillStands.BeachYaw(hill));
         StartPlace.Eye = null;
@@ -87,7 +87,7 @@ public sealed class HillInWorld : MonoBehaviour
         float from = GameClock.RealFrameTime, stood = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
-            LandCrew.Mine.Strand(stand, yaw);
+            Crews.Here.Strand(stand, yaw);
             stood = Physics.Raycast(stand + Vector3.up * 2f, Vector3.down, 6f) ? stood + GameClock.FrameTookSeconds : 0f;
             yield return null;
         }

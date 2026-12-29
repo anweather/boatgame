@@ -96,7 +96,7 @@ public sealed class WingsInPlay : MonoBehaviour
         using var cost = Cost.Of("WingsInPlay.Update");
         if (Place == null) return;
         Reads();
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
         if (s == null) return;
@@ -128,7 +128,7 @@ public sealed class WingsInPlay : MonoBehaviour
 
     static bool Here(int who) => who == Shared.Me || Crews.Shared.Any(c => Crews.Alive(c) && c.IsSpawned && c.Who == who);
 
-    void Afoot(ILandCrew s)
+    void Afoot(IHere s)
     {
         var feet = s.transform.position - transform.position;
         carry.Goes(GameClock.Step, feet.y < Place.low.y - PlaceWings.Town || Place.Opens(feet));
@@ -148,7 +148,7 @@ public sealed class WingsInPlay : MonoBehaviour
 
     bool Strays(Vector3 feet) => feet.y > Place.low.y - PlaceWings.Town && !Place.Allowed(feet);
 
-    void Reaches(ILandCrew s, bool both)
+    void Reaches(IHere s, bool both)
     {
         if (s.Aboard || s.Carrying != 0 || s.Laden[0] || s.Laden[1] || Camera.main is not { } eye) return;
         int found = -1;
@@ -178,7 +178,7 @@ public sealed class WingsInPlay : MonoBehaviour
         return under;
     }
 
-    void Leaps(ILandCrew s)
+    void Leaps(IHere s)
     {
         Weather();
         float faces = s.Yaw * Mathf.Deg2Rad, pace = Mathf.Clamp(Vector3.Dot(went, new Vector3(Mathf.Sin(faces), 0f, Mathf.Cos(faces))), 0f, ClothWing.RunMost);
@@ -195,7 +195,7 @@ public sealed class WingsInPlay : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("WingsInPlay.LateUpdate");
-        if (LandCrew.Mine is not { } s || GameClock.Step <= 0f) return;
+        if (Crews.Here is not { } s || GameClock.Step <= 0f) return;
         went = Vector3.Lerp(went, (s.transform.position - wasAt) / GameClock.Step, 1f - Mathf.Exp(-GameClock.Step / 0.12f));
         wasAt = s.transform.position;
     }
@@ -230,7 +230,7 @@ public sealed class WingsInPlay : MonoBehaviour
         day.storm = theSky.StormAt(WingHeld.Mine != null ? Flat(WingHeld.Mine.At) : middle);
     }
 
-    void Flown(ILandCrew s)
+    void Flown(IHere s)
     {
         var w = WingHeld.Mine;
         if (GameClock.Reached(nextWeather))
@@ -256,7 +256,7 @@ public sealed class WingsInPlay : MonoBehaviour
         s.Strand(caught, s.Yaw);
     }
 
-    void Netted(ILandCrew s)
+    void Netted(IHere s)
     {
         if (nets.Step(false, GameClock.FrameTookSeconds))
         {

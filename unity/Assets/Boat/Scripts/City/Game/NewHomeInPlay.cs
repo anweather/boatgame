@@ -70,8 +70,8 @@ public sealed class NewHomeInPlay : MonoBehaviour
     {
         Instance = this;
         Laid = NewHomeLaid.Handed;
-        NewHomeKept.Text = () => Deeds.ashore.Count == 0 && Deeds.timber.Count == 0 ? "" : Deeds.Text;
-        NewHomeKept.Told += Arrived;
+        KeptText.NewHomeDeeds.Text = () => Deeds.ashore.Count == 0 && Deeds.timber.Count == 0 ? "" : Deeds.Text;
+        KeptText.NewHomeDeeds.Told += Arrived;
         NewHomeKept.Lands += Land;
         Shared.SailAsked = TakesBack;
         NewHomeLaid.Now = () => Rising;
@@ -82,7 +82,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        NewHomeKept.Told -= Arrived;
+        KeptText.NewHomeDeeds.Told -= Arrived;
         NewHomeKept.Lands -= Land;
         Shared.SailAsked = null;
         NewHomeLaid.Now = null;
@@ -216,10 +216,8 @@ public sealed class NewHomeInPlay : MonoBehaviour
 
     void Hears()
     {
-        if (NewHomeKept.Loaded != null)
+        if (KeptText.NewHomeDeeds.Take(out string loaded))
         {
-            string loaded = NewHomeKept.Loaded;
-            NewHomeKept.Loaded = null;
             if (!RisingDeeds.TryRead(loaded, out var read)) Debug.Log("SAVE the new home's deeds would not read: nobody has landed there");
             Deeds = read;
             changed = true;

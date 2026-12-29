@@ -84,7 +84,6 @@
     <GameModuleFile Include="$(Game)Frame/ThinShade.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/TrueSize.cs"                                    Module="frame" />
     <GameModuleFile Include="$(Game)Frame/TurnsAhead.cs"                                  Module="frame" />
-    <GameModuleFile Include="$(Game)Faces/AboardKept.cs"                                  Module="faces" />
     <GameModuleFile Include="$(Game)Faces/CavesHere.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/ClimbLine.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/FacesNear.cs"                                   Module="faces" />
@@ -97,6 +96,7 @@
     <GameModuleFile Include="$(Game)Faces/IslandsSent.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/KeepSoon.cs"                                    Module="faces" />
     <GameModuleFile Include="$(Game)Faces/KeptDoors.cs"                                   Module="faces" />
+    <GameModuleFile Include="$(Game)Faces/KeptText.cs"                                    Module="faces" />
     <GameModuleFile Include="$(Game)Faces/LaddersLaid.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/LandOverhead.cs"                                Module="faces" />
     <GameModuleFile Include="$(Game)Faces/LaneFaces.cs"                                   Module="faces" />
@@ -111,13 +111,11 @@
     <GameModuleFile Include="$(Game)Faces/SharedRoles.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/ShutIn.cs"                                      Module="faces" />
     <GameModuleFile Include="$(Game)Faces/Sleepers.cs"                                    Module="faces" />
-    <GameModuleFile Include="$(Game)Faces/SongKept.cs"                                    Module="faces" />
     <GameModuleFile Include="$(Game)Faces/Sounds.cs"                                      Module="faces" />
     <GameModuleFile Include="$(Game)Faces/SungHere.cs"                                    Module="faces" />
     <GameModuleFile Include="$(Game)Faces/TownHeard.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/WaterFaces.cs"                                  Module="faces" />
     <GameModuleFile Include="$(Game)Faces/WhaleHeard.cs"                                  Module="faces" />
-    <GameModuleFile Include="$(Game)Faces/WordsKept.cs"                                   Module="faces" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/WingPilot.cs"               Module="wing" />
     <GameModuleFile Include="$(Game)Wing/ClothWing.cs"                                    Module="wing" />
     <GameModuleFile Include="$(Game)Wing/WingAir.cs"                                      Module="wing" />

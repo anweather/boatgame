@@ -60,7 +60,7 @@ public sealed class BasketsInPlay : MonoBehaviour
         Shared.BasketTold = null;
         Shared.Rides = null;
         FairPlace.Forgets(Fair);
-        if (pointed && LandCrew.Mine is { } me) me.LooseAt = null;
+        if (pointed && Crews.Here is { } me) me.LooseAt = null;
         foreach (var o in made) if (o != null) Destroy(o);
     }
 
@@ -141,9 +141,9 @@ public sealed class BasketsInPlay : MonoBehaviour
         return null;
     }
 
-    static bool Afoot(ILandCrew s) => s != null && !s.Aboard && !s.Swimming && !s.Diving && !s.Hanging;
+    static bool Afoot(IHere s) => s != null && !s.Aboard && !s.Swimming && !s.Diving && !s.Hanging;
 
-    void Hands(ILandCrew s)
+    void Hands(IHere s)
     {
         if (s == null) return;
         if (pointed) s.LooseAt = null;
@@ -169,7 +169,7 @@ public sealed class BasketsInPlay : MonoBehaviour
         Shared.Send.BasketHand(mine, held);
     }
 
-    void Crew(ILandCrew s)
+    void Crew(IHere s)
     {
         crew.Clear();
         if (Afoot(s)) crew.Add(new BasketOne { who = Shared.Me, basket = mine, hands = held, feet = s.transform.position - Corner });
@@ -185,7 +185,7 @@ public sealed class BasketsInPlay : MonoBehaviour
     {
         using var cost = Cost.Of("BasketsInPlay.Update");
         if (TownInWorld.Instance == null) return;
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         float dt = GameClock.Step;
         mine = Afoot(s) ? rides.In(s.transform.position - Corner) : -1;
         var was = mine >= 0 ? drawn[mine].basket.position : Vector3.zero;

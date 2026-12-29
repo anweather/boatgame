@@ -129,9 +129,7 @@
     <Compile Include="$(Game)Faces/Frights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Finds.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Faces/WordsKept.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Faces/SongKept.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Faces/AboardKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Faces/KeptText.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/RuinKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Fire/FirstFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/SungHere.cs" Link="Game/%(Filename)%(Extension)" />

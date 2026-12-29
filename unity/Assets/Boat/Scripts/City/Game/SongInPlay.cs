@@ -48,13 +48,13 @@ public sealed class SongInPlay : MonoBehaviour
 
     void Awake()
     {
-        SongKept.Text = () => Told?.story.Text() ?? "";
-        SongKept.Told += Arrived;
+        KeptText.Song.Text = () => Told?.story.Text() ?? "";
+        KeptText.Song.Told += Arrived;
     }
 
     void OnDestroy()
     {
-        SongKept.Told -= Arrived;
+        KeptText.Song.Told -= Arrived;
         if (Instance == this) Instance = null;
     }
 
@@ -83,10 +83,8 @@ public sealed class SongInPlay : MonoBehaviour
             else Begins(null);
         }
         if (Cities == null) return;
-        if (SongKept.Loaded != null)
+        if (KeptText.Song.Take(out string loaded))
         {
-            string loaded = SongKept.Loaded;
-            SongKept.Loaded = null;
             Begins(loaded);
         }
         if (GameClock.Reached(nextSingers))

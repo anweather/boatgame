@@ -435,7 +435,7 @@ public class CitiesInWorld : MonoBehaviour
             Castaway.Instance.SkipToRaft();
             OwnRafts.Instance.ShipForMe();
             float boarded = GameClock.Time + 10f;
-            while (GameClock.Time < boarded && Aboard(LandCrew.Mine) != OwnRafts.Instance.ship) yield return null;
+            while (GameClock.Time < boarded && Aboard(Crews.Here) != OwnRafts.Instance.ship) yield return null;
         }
         SailIn();
     }
@@ -462,7 +462,7 @@ public class CitiesInWorld : MonoBehaviour
         StartCoroutine(SailingInTo());
     }
 
-    public static Boat Aboard(ILandCrew s)
+    public static Boat Aboard(IHere s)
     {
         var deck = s?.Deck;
         var b = deck != null ? deck.GetComponentInParent<Boat>() : null;
@@ -475,7 +475,7 @@ public class CitiesInWorld : MonoBehaviour
         if (!own)
         {
             cast.SkipTo(at, turned, sailSet);
-            return Aboard(LandCrew.Mine);
+            return Aboard(Crews.Here);
         }
         if (!cast.ReadyToJump()) return null;
         var sea = SeaInScene.Handed;
@@ -484,7 +484,7 @@ public class CitiesInWorld : MonoBehaviour
         var floating = boat.Afloat.Floating(sea, at);
         cast.Place(boat, floating, boat.Afloat.Level(sea, floating, turned));
         boat.Afloat.LayOnSeaAgain();
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s != null && s.Deck != boat) s.BoardAt(boat, boat.transform.position);
         if (sailSet) boat.SetSails(1f);
         return boat;
@@ -500,7 +500,7 @@ public class CitiesInWorld : MonoBehaviour
         var isles = Islands.Instance;
         var made = IslandPlan.Source as MadeIslands;
         var cast = Castaway.Instance;
-        var boat = Aboard(LandCrew.Mine);
+        var boat = Aboard(Crews.Here);
         if (cast != null && !cast.Begun)
         {
             cast.Begin();
