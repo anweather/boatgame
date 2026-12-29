@@ -10,6 +10,24 @@ game (whether an update of the game empties them is not known). **Kept**: the sa
 - At a great city one stop is left, of **0.97 and 1.04 s**: the ice wall coming in sight, 3 km off, in no list yet. It is the next stage's.
 - With a kept store nothing is slower: starts of 11.8, 11.8, 11.2 s against develop's 11.7, 12.0, 11.8, and the same frame rates to 0.2 a second.
 
+## Since the low haze, 28 and 29 December
+
+develop as of 50c58787b, an empty store, the longest stop, ms. The recording was made before the low haze, which is now on in all the game draws, so home and the way out went back.
+**Trial**: a copy of the build whose recording had the haze's word written into its forms by hand. It is no recording; it was made only to see what one will do.
+
+| story | develop, one run each but the cities, two | the trial |
+|---|---|---|
+| dock | 10 stops, 3108 in all, *1059* | 1 stop, *101* |
+| trip | 13 stops, 8429 in all, *2868* | 3 stops, *159* |
+| Mawas | *1348*, *1326* | *953*, *937* (two runs) |
+| Rik (`bone:1`) | *2872*, *2796* | *1184* (one run) |
+
+- **The ice wall's stop at Mawas is proved**, 0.9 to 1.0 s: of 916 ms given to the driver 409 were the wall's, 351 its reflection's, 82 the surge's and 51 the mist's; and after a minute at sea
+  looking at the ice it was gone in two runs of two, while after a minute looking the other way it was there.
+- **Rik's two stops of 1.2 s** are the layered cliffs (`Boat/Broken Cliff`), 1.7 s of the driver's, and the same rock drawn many at once, 1.6 s: by the code its fallen stones. Home has no such rock.
+- The haze's own: one form of the sea, 1.9 s, and one of the land, 4.2 s.
+- With the store kept no stop at either city was over 0.4 s.
+
 ## Every run
 
 All of develop as of dfb23a0da and this branch's tools. **develop**: with the PC's list (the branch built without the Mac's recording, so that the trip can be led the same way; code that is off is all it

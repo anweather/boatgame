@@ -59,6 +59,7 @@ paintings' colours and touches no shader. The dark screen (`StartHold`) waits fo
 | `Measure/FormsCrossed` | the weather's words (sand that runs, wet, low sun, a flash) turned over all that was drawn at home |
 | `tools/make/driver-texts.mjs`, `Play/DriverTextsTaken`, `Play/DriverTextsFed` | on the Mac: the shaders' texts of this very build, put in it after it is made, and given to the driver by threads of our own before Unity asks (below) |
 | `tools/check/guards/forms-met.mjs` | how many texts of a first walk to the dock no list held |
+| `tools/check/guards/forms-fresh.mjs` (`tools/lib/always-on.mjs`) | red when a recording was made without a word the game has on all the time (below) |
 | `Play/StopsSaid`, `StopLines` | a `STOP` line for each stop over 100 ms, always on in a build |
 | `tools/check/first-met.mjs` | which forms a scene can ask for that are in no list, without Unity |
 
@@ -85,6 +86,13 @@ not kept by Unity (the Mac's shadows), and a listed form its shader has no more 
 each. A shader with many keywords is tried in pairs of them, so its count is not the count of all its forms, and some
 listed forms no scene ever draws. Compute shaders are in no list.
 
+**A recording grows old in silence** when a new word is on in all the game draws: each form recorded without it is made ready for nothing, and each one drawn is met first
+in play. The low haze (`LOW_HAZE`) did that; what it cost is in `first-visits.md`. So `first-met.mjs` and the guard `forms-fresh` (no build, no Editor, seconds) read
+from the code which words are always on: some line turns the word on for the whole game under a condition that always holds (a switch `AllNew` has on, a define
+`WindowsBuild` gives the plain build), and no line can turn it off again. What the code alone does not settle counts as sometimes on, so a word turned on by a value worked out
+in play is not caught. A chapter whose forms could have such a word and never do is old, and the line names it. A machine with no recording has none to be old; the list the
+PC's build has instead, `ShadersMet`, is said and not counted.
+
 **The `STOP` line** tells the rest from a playtest: how long, when, where, the hour, what the frame did (`FramePhases`), and
 the shaders with their keywords newly in sight since the last look. In a development build also what Unity gave the driver,
 with its ms. What is drawn with no renderer (the sea, the sky, grass drawn by numbers) is not in the list of what is new.
@@ -94,10 +102,12 @@ An ordinary frame costs a comparison.
 
 **The Mac**, when a shader's keywords change (step 3 says so), a new look is drawn at home or a new place is made (its view goes in `FormChapters`):
 
-1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record`: 9 minutes, a window open, hands off. **Right when** each
-   chapter says `kept` with more than 0 forms and states. `--played` adds a chapter you play yourself; `--only home,walk,weather` takes some.
+1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record`: home, the walk, the weather, the city and the far places, a window open, hands off (9 minutes for the first three alone; with the city and the places not timed yet). **Right when** each
+   chapter says `kept` with more than 0 forms and states. `--played` adds a chapter you play yourself; `--only home,walk` takes some.
+   The city's view `rik-cliffs` (the layered cliffs and their fallen stones, seen from the water by Rik) has not been tried in a build. The rocks of the peak, the stem and the pool
+   islands have no view: those islands are off in a plain game (`-three-cities`, `-stem-isles`, `-pool-isles`).
 2. Commit `unity/Assets/StreamingAssets/FirstMet`, then `node tools/make/build.mjs` and `node tools/make/island-files.mjs`, which says how many texts it put in the build.
-3. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0. Read what is in no list.
+3. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0 (`forms-fresh` asks one part of it, and is among the guards). Read what is in no list.
 4. `node tools/check/guards.mjs forms-met`, and `node tools/measure/play/first-visits.mjs <folder>`: with the driver's store put aside and with it kept. The store is put back at the end (after a kill: `forms.mjs put-back`).
 
 **The PC**, once: step 1 is the one command that makes its own list (`node tools/measure/play/forms.mjs record`, in a development build). `without pipeline states` is as it should be
