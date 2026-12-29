@@ -24,7 +24,7 @@ In the write-up's folder, written anew before each push that says READY:
  "brief": 525,
  "branch": "feature/...",
  "ready": true,
- "page": { "name": "castle-island", "slug": "...", "version": "...", "make": "node tools/.../make.mjs", "says": "one plain line on what one does there" },
+ "page": { "name": "castle-island", "slug": "...", "url": "...", "version": "...", "make": "node tools/.../make.mjs", "says": "one plain line on what one does there" },
  "look": ["the three pictures to look at first"],
  "wrong": ["what is not right yet, worst first"],
  "next": ["what the game or the next round needs"],
