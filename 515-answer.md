@@ -14,3 +14,18 @@ So the sheet does not take the threads' place. **High cloud comes in kinds, and 
 SHEET becomes **KINDS**: one picture of each kind at full size, by day and with a low sun, and one front coming in, six stills from the first threads to the grey.
 
 **The evenings the same way:** the violet one stays, the clear blue one stands beside it, the weather chooses. BESIDE is as it was.
+
+# 19:30: READY (2cf9541e8) judged at full size beside the photographs. Go on: the user's word above, then these
+
+**Yes:** the sky of the clear evening, toward and away; the orange at the sun's place alone; the specks' cause and mend; the rule from the weather; the cost. The blue between pink clouds is what the photographs have. The sheet is far nearer than the hairs.
+
+**Not yet, in this order, within KINDS:**
+
+1. **The sheet is too solid.** By day (`sheet/day-far-toward`, `grows-4`) it reads as low broken cloud: closed white patches with an outline, each one tone inside, sky between. In the photographs hardly any place is wholly clear or wholly closed: the thickness runs on and on, thin smoke between the thick places, edges that go out over a long way on one side and are crisp on the other. Blue is felt through most of it. Fewer outlines, more in between.
+2. **Its size and lie.** The photographs have two or three great banks across the whole sky, lying aslant, and small things only inside them. Ours is evenly strewn with patches of one size from top to bottom. Give it one large order, and let the bands lie along the wind aloft.
+3. **The ripples** look like a fingerprint (top left of `grows-4`, top of `dusk-heaps-1-away`): even lines, evenly apart. Break them: shorter, of uneven distance, fading, in few places; or leave them out of the sheet and give them to the kind that is ripples.
+4. **At sunset the sheet is one flat pink.** The photograph's clouds glow at one edge (222,167,164 and up to 253,203,183), go to grey-mauve in the thick and nearly to nothing in the thin. The light must follow the thickness.
+5. **Low heaps in a clear evening** (`dusk-heaps-1-away`, right) are smooth pink plastic: no lumps, no shade. Beside today's violet ones they lose their body. Give them back light side, dark side and their billows.
+6. **The sea** under it (`sea-clear-toward`) is plum brown under a blue sky. You named it: let the sea's own dusk colours ask which evening it is.
+
+A new READY when KINDS and these stand, each beside today's. Two hours more than the first eight if you need them.
