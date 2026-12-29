@@ -238,7 +238,9 @@ public static class CityGround
                     if (len < 0.05f) continue;
                     var mid = (a + b) * 0.5f;
                     float foot = Mathf.Min(Mathf.Min(Mathf.Min(ground(a), ground(b)), ground(mid)) - FillUnder, seaLevel - WallUnder);
-                    Built(front, "Quay fill", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, plan.theme.id, looks, k);
+                    var back = Back(e, k, ground);
+                    mid += back * 0.5f;
+                    Built(front, "Quay fill", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f + back.magnitude, plan.theme.id, looks, k);
                     fillMetres += len;
                 }
                 for (int k = 1; k + 1 < e.line.Count; k++) Corner(front, e, k, seaLevel - WallUnder, ground, plan.theme.id, looks);
@@ -314,11 +316,28 @@ public static class CityGround
         Built(front, "Quay corner", new Vector3(at.x, e.top - CornerLower, at.y), along, 2f * half * Mathf.Sin(turn), e.top - CornerLower - foot, 2f * half * Mathf.Cos(turn), theme, looks, k);
     }
 
-    public static void QuaysUnderfoot(CityPlan plan, CityUnderfoot underfoot)
+    public static void QuaysUnderfoot(CityPlan plan, CityUnderfoot underfoot, System.Func<Vector2, float> ground)
     {
         foreach (var e in plan.waterfront)
             if (e.kind == CityEdgeKind.Quay)
-                for (int k = 1; k < e.line.Count; k++) underfoot.Add(e.line[k - 1], e.line[k], e.half + CityShore.FillPad, e.top);
+                for (int k = 1; k < e.line.Count; k++)
+                {
+                    var back = Back(e, k, ground);
+                    underfoot.Add(e.line[k - 1] + back * 0.5f, e.line[k] + back * 0.5f, e.half + CityShore.FillPad + back.magnitude * 0.5f, e.top);
+                }
+    }
+
+    const float BackMost = 7f, BackStep = 0.5f, BackLevel = 0.3f;
+
+    static Vector2 Back(CityEdge e, int k, System.Func<Vector2, float> ground)
+    {
+        Vector2 along = e.line[k] - e.line[k - 1], mid = (e.line[k] + e.line[k - 1]) * 0.5f, inland = new Vector2(along.y, -along.x).normalized;
+        if (e.edge.Count != e.line.Count) return Vector2.zero;
+        if (Vector2.Dot(inland, e.line[k] - e.edge[k]) < 0f) inland = -inland;
+        float half = e.half + CityShore.FillPad;
+        for (float d = 0f; d <= BackMost; d += BackStep)
+            if (ground(mid + inland * (half + d)) >= e.top - BackLevel) return inland * d;
+        return Vector2.zero;
     }
 
     static void Built(Transform parent, string name, Vector3 top, Vector2 along, float length, float high, float wide, string theme, Looks? looks, int which)
