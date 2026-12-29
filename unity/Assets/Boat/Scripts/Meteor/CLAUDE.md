@@ -75,7 +75,7 @@ point below.
   codes and times, the wind rounded for its legs, a boat's ends, a strike's closing speed and bounce, the strike's line and
   the deck watched for a sudden stop; from `Icebergs`), `CalvingSlab` and `CalvingShown` (a calving's near list with the
   bites, its slab's span, drop and front; `CalvingBlockFaces`, each block's facets; from `IceCalvings`, which keeps the pieces, sounds and looks),
-  `MeteorRules` (the rules read and warmed, the casts' methods compiled ahead, a running rogue's line, the landings due;
+  `MeteorRules` (the rules read and warmed, one cast of each kind played through out of sight so that the first in play compiles nothing, `PlayedOnce`, #1796, a running rogue's line, the landings due;
   from `Meteors`), `CharmHeld` (a charm's name, colour, aim ring, rest, the charm looked at, the rumble, the icon's disc and
   the glow's sizes; from `SpellCharm`, `CharmHands`, `CharmGlow` and `MeteorLooks`), `StormsInPlay` (the rogues' watch,
   reach and way, the boats' drift, the bolt's knock at the mast, the flash, the mast's glow and the gunwale's points; from

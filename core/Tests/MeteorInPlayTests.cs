@@ -84,6 +84,36 @@ public class MeteorInPlayTests
         Assert.AreEqual(609L, CalvingSlab.RingTick(s, Tps), "its ring at four fifths of its fall");
     }
 
+    static long CompiledBy(System.Action play)
+    {
+        long before = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true);
+        play();
+        return System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true) - before;
+    }
+
+    [TestCase(StrikeOn.Sea)]
+    [TestCase(StrikeOn.Boat)]
+    [TestCase(StrikeOn.Cells)]
+    public void TheFirstCastInPlayFindsItsMethodsCompiled(StrikeOn on)
+    {
+        var r = Read();
+        MeteorRules.Warmed(r);
+        MeteorStrike strike = null;
+        long compiled = CompiledBy(() => strike = MeteorRules.PlayedOnce(r, on));
+        TestContext.Out?.WriteLine($"a cast on {on} after the warming compiled {compiled} methods");
+        Assert.AreEqual(on, strike.On);
+        Assert.That(on != StrikeOn.Sea || strike.Wave != null, "a ring wave");
+        Assert.That(on != StrikeOn.Boat || strike.Boats[0].Torn.Count > 0 && strike.Boats[0].Heat.Count > 0, "the deck torn and heated");
+        Assert.LessOrEqual(compiled, 1, "its own call at most");
+    }
+
+    [Test]
+    public void NothingAsksForAMethodToBeCompiledWithoutCallingIt()
+    {
+        string scripts = Path.Combine(ChemistryTests.RulesFolder(), "..", "..", "Boat", "Scripts");
+        Assert.IsEmpty(Directory.GetFiles(scripts, "*.cs", SearchOption.AllDirectories).Where(f => File.ReadAllText(f).Contains("RuntimeHelpers.PrepareMethod")), "Unity's Mono compiles nothing for it");
+    }
+
     [Test]
     public void TheRulesReadAreWarmedAndARunningRoguesLineReadsBackToTheBit()
     {
