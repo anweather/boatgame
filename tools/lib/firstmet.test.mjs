@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { root } from './machine.mjs';
-import { askedBy, compared, metaFor, readForms, recordedChapters, saidWhen, startIn, stopsIn, told, visitIn } from './firstmet.mjs';
+import { askedBy, compared, metaFor, newSwitches, readForms, recordedChapters, saidWhen, startIn, stopsIn, told, visitIn } from './firstmet.mjs';
 
 const forms = readForms('# WindowsPlayer-Direct3D11, 01-home\nBoat/Land | FORWARDLIT | A B | kept\nBoat/Land | FORWARDLIT | - | kept\nBoat/Land | SHADOWCASTER | - | heard\nBoat/Land | FORWARDLIT | GONE | kept\n');
 const v = (pass, on) => ({ pass, on, declared: ['A', 'B', 'C'], whole: true });
@@ -62,5 +62,9 @@ test('what is recorded when no chapter is named is chapters the game has, in its
   const chapters = [...readFileSync(path.join(root, 'unity/Assets/Boat/Scripts/Measure/FormChapters.cs'), 'utf8').matchAll(/new FormChapter\((?:"([^"]+)"|(\w+)),([^\n]*)/g)].map((m) => ({ name: m[1] ?? m[2].toLowerCase(), views: m[3] }));
   assert.deepEqual(chapters.map((c) => c.name).filter((n) => recordedChapters.includes(n)), recordedChapters);
   assert.match(chapters.find((c) => c.name === 'places').views, /"ice-wall"/);
-  assert.match(chapters.find((c) => c.name === 'city').views, /"rik-cliffs"/);
+});
+
+test('each switch of the second pass is one the game knows', () => {
+  const known = readFileSync(path.join(root, 'unity/Assets/Boat/Scripts/World/CommandLine.cs'), 'utf8');
+  assert.deepEqual(newSwitches.filter((s) => !known.includes(`new("${s}",`)), []);
 });

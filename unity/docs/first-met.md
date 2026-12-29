@@ -54,6 +54,7 @@ paintings' colours and touches no shader. The dark screen (`StartHold`) waits fo
 |---|---|
 | `Measure/FormsRecorded` (`-record-forms <folder>`) | records in a development build: a `.graphicsstate` a chapter and a `.forms.txt` beside it, the forms by name, the ten dearest on top |
 | `Measure/FormChapters` | the chapters in the order they are made ready: home's views, a walk at home, home in every weather, then those not recorded yet: far (a city's skyline), dusk, storm, night, the near village, city, under water, places, ship and spells; the bench's views of each |
+| `Measure/CitiesTried` (a scripted player's `cities <seconds>`) | every great city of the world stood in, for the recording |
 | `Play/WarmAhead` (`-warm-ahead`) | reads this machine's files as the game starts, one a frame, then makes them ready chapter by chapter |
 | `Play/WarmPace` | how many in a frame |
 | `Measure/FormsCrossed` | the weather's words (sand that runs, wet, low sun, a flash) turned over all that was drawn at home |
@@ -86,6 +87,11 @@ not kept by Unity (the Mac's shadows), and a listed form its shader has no more 
 each. A shader with many keywords is tried in pairs of them, so its count is not the count of all its forms, and some
 listed forms no scene ever draws. Compute shaders are in no list.
 
+**Two passes, one recording** (`tools/lib/forms-joined.mjs`). A chapter's file holds only the pipeline states no earlier chapter has: of the 546 of 28 December 275 were left. What the
+new switches ask for besides lies in files of its own that come last (`21-home-new` and on). So a plain game makes its own forms ready first, and with a switch off the others cost
+the driver's threads some time and no frame. They are not old for it: the check below asks only for words that are always on. When a switch goes on for everybody, take it out of
+`newSwitches` and record again, and its forms move to the front. The rocks of the peak, the stem and the pool islands are in no chapter: those islands are off in both passes.
+
 **A recording grows old in silence** when a new word is on in all the game draws: each form recorded without it is made ready for nothing, and each one drawn is met first
 in play. The low haze (`LOW_HAZE`) did that; what it cost is in `first-visits.md`. So `first-met.mjs` and the guard `forms-fresh` (no build, no Editor, seconds) read
 from the code which words are always on: some line turns the word on for the whole game under a condition that always holds (a switch `AllNew` has on, a define
@@ -102,15 +108,15 @@ An ordinary frame costs a comparison.
 
 **The Mac**, when a shader's keywords change (step 3 says so), a new look is drawn at home or a new place is made (its view goes in `FormChapters`):
 
-1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record`: home, the walk, the weather, the city and the far places, a window open, hands off (9 minutes for the first three alone; with the city and the places not timed yet). **Right when** each
-   chapter says `kept` with more than 0 forms and states. `--played` adds a chapter you play yourself; `--only home,walk` takes some.
-   The city's view `rik-cliffs` (the layered cliffs and their fallen stones, seen from the water by Rik) has not been tried in a build. The rocks of the peak, the stem and the pool
-   islands have no view: those islands are off in a plain game (`-three-cities`, `-stem-isles`, `-pool-isles`).
+1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record --fresh`: something over an hour by reckoning, not timed yet, a window open, hands off. It plays
+   everything twice, once as everybody has the game and once with the switches that are still off (`newSwitches`, `tools/lib/firstmet.mjs`): home, the walk, the weather, the nearest great city from the
+   sea, every great city of the world stood in by day, dusk, night and in rain (`CitiesTried`), and the far places. **Right when** each chapter says `kept`, each city `stood in` and the last line `kept in`.
+   `--only home,walk` and `--pass plain` or `new` take some again and join them with what this machine recorded before; `--played` adds a chapter you play yourself.
 2. Commit `unity/Assets/StreamingAssets/FirstMet`, then `node tools/make/build.mjs` and `node tools/make/island-files.mjs`, which says how many texts it put in the build.
 3. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0 (`forms-fresh` asks one part of it, and is among the guards). Read what is in no list.
 4. `node tools/check/guards.mjs forms-met`, and `node tools/measure/play/first-visits.mjs <folder>`: with the driver's store put aside and with it kept. The store is put back at the end (after a kill: `forms.mjs put-back`).
 
-**The PC**, once: step 1 is the one command that makes its own list (`node tools/measure/play/forms.mjs record`, in a development build). `without pipeline states` is as it should be
+**The PC**, once: `ShadersMet` is a list the Editor gathered there on 25 December, by hand, before the low haze; no tool makes it and the Mac's recording does not reach it, for a recording is one machine's kind of drawing. Step 1, without `--fresh`, makes the PC's own (in a Windows development build). `without pipeline states` is as it should be
 there. The next build then leaves `ShadersMet` out and makes the recorded forms ready instead. **That has not been tried:** on Direct3D 11 the shaders are made on the frame, one
 at a time, with no texts given ahead, so compare the start and the `STOP` lines without the recording and with it before it is merged. The driver's own files are the user's to clear, by hand.
 
