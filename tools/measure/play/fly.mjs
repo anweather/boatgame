@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
-import { rowChosen } from '../../lib/menu-rows.mjs';
+import { pressTaken, rowChosen } from '../../lib/menu-rows.mjs';
 
 const usage = `node tools/measure/play/fly.mjs [--film <folder>] [--third]
     --third: in third person (the flying pose seen), the setting put back after
@@ -57,14 +57,15 @@ async function keys(list) {
 
 const downTo = (label) => rowChosen(label, { state, down: () => press('DpadDown') });
 
+const taken = (button) => pressTaken(button, { state, press });
+
 async function debugRow(label) {
-  await press('Start');
+  await taken('Start');
   await downTo('Debug');
-  await press('South');
+  await taken('South');
   const s = await downTo(label);
   check(s.chosen === label, `the Debug page: d-pad down to "${s.chosen}"`);
-  await press('South');
-  return state();
+  return taken('South');
 }
 
 const where = async () => (await ev('var p = s.transform.position; var ss = UnityEngine.Object.FindFirstObjectByType<SeaSound>(); var w = ss != null ? (Voice)typeof(SeaSound).GetField("wind", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(ss) : null; return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3} {4} {5} {6:0.00} {7:0.000} {8:0.00}", p.x, p.y, p.z, s.Flying ? 1 : 0, s.Swimming ? 1 : 0, s.InAir ? 1 : 0, SeaInScene.Handed.InScene.HeightAt(p), w != null ? w.source.volume : -1f, GameClock.Time);')).split(' ').map(Number);

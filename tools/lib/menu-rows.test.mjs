@@ -1,7 +1,7 @@
 // A row of the menu found by its name (menu-rows.mjs), on a page that goes round
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rowChosen } from './menu-rows.mjs';
+import { pressTaken, rowChosen } from './menu-rows.mjs';
 
 function pageOf(rows, at = 0) {
   const page = { downs: 0, state: async () => ({ page: 'Debug', chosen: rows[at] }), down: async () => { page.downs++; at = (at + 1) % rows.length; } };
@@ -43,3 +43,23 @@ test('a menu that no press moves ends the check', async () => {
   await assert.rejects(rowChosen('Debug', { state: async () => ({ page: 'Main', chosen: 'Resume' }), down: async () => { presses++; } }), /no row "Debug"/);
   assert.equal(presses, 6);
 });
+
+const opened = (losing) => {
+  const menu = { open: false, page: 'Main', chosen: 'Resume' }, said = [];
+  let presses = 0;
+  return { said, presses: () => presses, state: async () => ({ ...menu }), press: async () => { if (++presses > losing) menu.open = !menu.open; }, say: (l) => said.push(l) };
+};
+
+test('a press that opened the menu is made once', async () => {
+  const m = opened(0);
+  assert.equal((await pressTaken('Start', m)).open, true);
+  assert.deepEqual([m.presses(), m.said.length], [1, 0]);
+});
+
+test('a press the game lost is made again, and said', async () => {
+  const m = opened(2);
+  assert.equal((await pressTaken('Start', m)).open, true);
+  assert.deepEqual([m.presses(), m.said.length], [3, 2]);
+});
+
+test('a button that never does anything ends the check', async () => assert.rejects(pressTaken('Start', opened(99)), /4 presses of Start changed nothing/));
