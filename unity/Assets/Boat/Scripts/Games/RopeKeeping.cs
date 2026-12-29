@@ -1,5 +1,6 @@
-// Hold the rope kept for a whole crew (brief 389): RopeRound is the rule of the rope; here is who of the crew has it in the hands, who is tied on in her stead, what a hand that closes means where it closes, how one's feet go with a rope in the hands, who wears the thread, what happens when somebody goes away or nobody comes, and what the next days are. Metres are counted from the kerb where the beam begins: aside along the street, back away from the drop. The machine that decides steps it and tells it as numbers; the others go by what they are told and step only what cannot wait: their own feet, and a fall under way.
+// Hold the rope kept for a whole crew (brief 389): RopeRound is the rule of the rope; here is who of the crew has it in the hands, who is tied on in her stead, what a hand that closes means where it closes, how one's feet go with a rope in the hands, who wears the thread, what happens when somebody goes away or nobody comes, and what the next days are. A thread is a player's for good and is known again by the player's lasting key; it and the day the gutter was hung are in the save (Saved), a rope in the hands is not. Metres are counted from the kerb where the beam begins: aside along the street, back away from the drop. The machine that decides steps it and tells it as numbers; the others go by what they are told and step only what cannot wait: their own feet, and a fall under way.
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 public struct RopeOne
@@ -22,6 +23,8 @@ public enum RopeHands { None = 0, Left = 1, Right = 2, Leans = 4, Sits = 8, Crou
 public sealed class RopeKeeping
 {
     public const int Format = 1, Runs = 3, Nobody = -1;
+    const string BetweenWords = "|";
+    const string NeverHung = "-";
     public const float Near = 5.5f, Comes = 9f, HandsTo = 2.7f, ByAHolder = 2.2f, ToHer = 2.4f, ToTheLoop = 2.2f, Before = 0.55f, LetsGoAt = 8f, From = 6.5f, To = 18.5f, LoopFrom = 6.2f, AsksFrom = 7.2f, TiesFor = 4f, GoesHome = 30f, RunsOn = 400f, LongStep = 0.05f, MostSteps = 40f;
     public const float Taut = 0.05f, Pulls = 25f, StaysDown = 60f, WithIt = 0.7f, BackWithIt = 0.55f, Backs = 0.25f, RoomBehind = 3.2f, Kerb = 0.38f, TugsTo = 3.8f;
 
@@ -31,6 +34,7 @@ public sealed class RopeKeeping
     public float falls = 1f;
     public readonly HashSet<int> threads = new();
     readonly HashSet<int> had = new();
+    readonly SortedSet<string> wear = new(System.StringComparer.Ordinal);
     readonly Dictionary<int, RopeHands> hands = new(), was = new();
     readonly RopeHolder feet = new();
     readonly List<int> gone = new();
@@ -172,6 +176,43 @@ public sealed class RopeKeeping
         hands.Clear();
         was.Clear();
         if (held) hands[now] = was[now] = closed;
+    }
+
+    public void Knows(int who, string key)
+    {
+        if (string.IsNullOrEmpty(key)) return;
+        if (threads.Contains(who)) wear.Add(key);
+        else if (wear.Contains(key)) threads.Add(who);
+    }
+
+    public void GoesOnFrom(RopeKeeping before)
+    {
+        Hears(before.Told());
+        foreach (string key in before.wear) wear.Add(key);
+    }
+
+    public string Saved()
+    {
+        if (!Hung && wear.Count == 0) return "";
+        var words = new List<string> { Hung ? hungOn.ToString(CultureInfo.InvariantCulture) : NeverHung };
+        foreach (string key in wear) words.Add(key);
+        return string.Join(BetweenWords, words.ToArray());
+    }
+
+    public void Opens(string saved, int today)
+    {
+        threads.Clear();
+        wear.Clear();
+        hands.Clear();
+        hungOn = int.MinValue;
+        Anew();
+        day = today;
+        if (string.IsNullOrEmpty(saved)) return;
+        var words = saved.Split('|');
+        for (int i = 1; i < words.Length; i++) wear.Add(words[i]);
+        if (!int.TryParse(words[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int hung)) return;
+        hungOn = hung;
+        Morning(today);
     }
 
     static void Only(HashSet<int> of, int me, int now)

@@ -241,4 +241,22 @@ public class CityBookTests
             Assert.AreEqual("towns 1\n", CityBookText.Of(b));
         }
     }
+
+    [Test]
+    public void HowFarADaysDeedHadComeIsInTheSaveAndNotToldToFriends()
+    {
+        var b = new CityBook();
+        Assert.AreEqual(CityBookText.Of(b), CityBookText.Of(b, true), "with none the text is as before");
+        b.Keeps("rope", "4|host|player 77");
+        b.Keeps("chair", "1 4 -1 0.5");
+        Assert.AreEqual("towns 1\n", CityBookText.Of(b));
+        var read = new CityBook();
+        Assert.AreEqual(CityBookText.ReadAs.Read, CityBookText.Into(read, CityBookText.Of(b, true)));
+        Assert.AreEqual("4|host|player 77", read.days["rope"]);
+        Assert.AreEqual("1 4 -1 0.5", read.days["chair"]);
+        b.Keeps("rope", "");
+        Assert.AreEqual(1, b.days.Count);
+        CityBookText.Into(b, "");
+        Assert.IsEmpty(b.days);
+    }
 }

@@ -62,7 +62,7 @@ public sealed class TownInWorld : MonoBehaviour
     IMadeGround isle;
     readonly CityNear near = new();
     RopeInPlay rope;
-    float[] ropeKept;
+    RopeKeeping ropeKept;
     TownHandsInWorld hands;
     bool stale = !StartsHere;
     Task<Opened> again;
@@ -433,7 +433,7 @@ public sealed class TownInWorld : MonoBehaviour
         if (Shared.Together && Shared.Keeper && AFriendIsThere()) Ropes();
         else if (rope != null)
         {
-            ropeKept = rope.Keeping.Told();
+            ropeKept = rope.Keeping;
             Destroy(rope.gameObject);
             rope = null;
         }
@@ -441,7 +441,15 @@ public sealed class TownInWorld : MonoBehaviour
 
     void Ropes()
     {
-        if (rope == null && RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept);
+        if (rope == null && RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept, BroughtInPlay.Kept(RopeInPlay.Kept));
+    }
+
+    public string RopeSaved => (rope != null ? rope.Keeping : ropeKept)?.Saved();
+
+    public void RopeOpens(string saved)
+    {
+        ropeKept = null;
+        if (rope != null) rope.Opens(saved);
     }
 
     bool AFriendIsThere()

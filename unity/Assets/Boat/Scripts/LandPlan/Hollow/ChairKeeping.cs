@@ -1,4 +1,4 @@
-// The chair in the hollow's Light kept for a whole crew (brief 373): whose sleeve the old one holds, who has the chair in both hands, who two lift it with them in it, who sits in the last seat; what a hand that closes or opens means; what happens when somebody lets go, goes away or was never there; and that the old one is at the quay again for the next day. The machine that decides steps it and tells it as a line of numbers; the others step it between two lines, so that what is in their own hands does not lag. HollowChair and ChairForTwo are the rule of one and of two.
+// The chair in the hollow's Light kept for a whole crew (brief 373): whose sleeve the old one holds, who has the chair in both hands, who two lift it with them in it, who sits in the last seat; what a hand that closes or opens means; what happens when somebody lets go, goes away or was never there; and that the old one is at the quay again for the next day. The machine that decides steps it and tells it as a line of numbers; the others step it between two lines, so that what is in their own hands does not lag. In the save the day is kept as it stands, with nothing in anybody's hands (Saved). HollowChair and ChairForTwo are the rule of one and of two.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -16,7 +16,7 @@ public struct ChairOne
 
 public sealed class ChairKeeping
 {
-    public const int Nobody = -1, Neighbour = -2, Format = 1;
+    public const int Nobody = -1, Neighbour = -2, NoneOfUs = -3, Format = 1;
     public const float QuayX = -31.3f, QuayZ = 27.7f, QuayFaces = -1.36f, AtHome = 1.2f;
     public const float LiftsWithin = 1f, NearChair = 1.8f, SlipsApart = 3.2f, WaitsFrom = 1.8f, WaitsMost = 2.5f, LeastPace = 0.25f, CarriesFrom = 0.86f, Between = 1.52f, FallsIn = 1.2f, SmoothsOver = 0.15f, Rocks = 0.16f;
     public const float LongStep = 0.05f, MostSteps = 200f, Seen = 45f, Ready = 30f, SeatWithin = 0.7f, Seated = 0.25f, StepsUp = 0.4f, Dry = 0.4f, Far = 1e4f;
@@ -116,6 +116,20 @@ public sealed class ChairKeeping
         (bearer, other, sleeve, asked, sitter) = (Mine(bearer), Mine(other), Mine(sleeve), Mine(asked), Mine(sitter));
     }
 
+    public string Saved()
+    {
+        var left = new ChairKeeping(day);
+        left.Read(Text());
+        left.Becomes(NoneOfUs, NoneOfUs);
+        return left.Text();
+    }
+
+    public void Opens(string saved, int today)
+    {
+        Begins(today);
+        if (!string.IsNullOrEmpty(saved)) Read(saved);
+    }
+
     void PutDown()
     {
         if (cleared) (chair.x, chair.z, chair.yaw) = (clear.x, clear.z, clearYaw);
@@ -181,17 +195,20 @@ public sealed class ChairKeeping
         return false;
     }
 
+    void Begins(int today)
+    {
+        day = today;
+        chair = Fresh();
+        two = null;
+        neighbour = new ChairNeighbour();
+        sleeve = bearer = other = sitter = asked = Nobody;
+        cleared = false;
+    }
+
     public void Step(float dt, int today, float seconds, IReadOnlyList<ChairOne> crew)
     {
         if (today != day && (Home || !Watched() || seconds > -Ready))
-        {
-            day = today;
-            chair = Fresh();
-            two = null;
-            neighbour = new ChairNeighbour();
-            sleeve = bearer = other = sitter = asked = Nobody;
-            cleared = false;
-        }
+            Begins(today);
         float minutes = HollowChair.Minutes(seconds);
         int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Min(dt / LongStep, MostSteps)));
         dt = Mathf.Min(dt, LongStep * MostSteps) / steps;

@@ -158,6 +158,23 @@ public sealed class HollowInWorld : MonoBehaviour
         Debug.Log("HOLLOW let go: everybody is far from it");
     }
 
+    public string ChairSaved
+    {
+        get
+        {
+            if (chair != null) return chair.Keeping.Saved();
+            if (chairTold == null) return null;
+            var left = new ChairKeeping(0);
+            return left.Read(chairTold) ? left.Saved() : null;
+        }
+    }
+
+    public void ChairOpens(string saved)
+    {
+        chairTold = null;
+        if (chair != null) chair.Opens(saved);
+    }
+
     static bool Within(Vector3 at) => Instance != null && Instance.laid != null && (at - Middle).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
 
     static float Under(Vector3 at) => Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var hit, Falls) ? hit.point.y : at.y - Falls;
@@ -253,7 +270,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Chair()
     {
-        chair = ChairInPlay.Begin(transform, chairTold);
+        chair = ChairInPlay.Begin(transform, chairTold, BroughtInPlay.Kept(ChairInPlay.Kept));
         dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 
