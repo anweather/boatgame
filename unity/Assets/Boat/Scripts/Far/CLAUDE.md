@@ -27,6 +27,7 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   `ForestFarTests`, `IslandFarTests`, `ReachTests`, `WorldShapeTests`, the Editor's too until #1548); none in Unity.
 - **Prove a change:** `picked.mjs --run`, the lint (the world's bend written once), the golden views and the horizon set's
   guards; the far films (`tools/views/far/`) for anything that moves.
-- **Gotchas:** the horizon's dip and the world's drop are `Air.hlsl`'s alone, never copied into a shader (the lint); a far
+- **Gotchas:** what every look asks of every island must be cheap: an island moved to stand near the eye is a new plan with nothing
+  kept, so home's whole village was laid at each look only to say how high its smoke stands (3.9 s; `SmokeTop`, #1818); the horizon's dip and the world's drop are `Air.hlsl`'s alone, never copied into a shader (the lint); a far
   island's pixels over the horizon are `Reach.PixelsOver`'s; the far view may not name the sky or the sea, only its faces.
 - **Doc:** `../../../../docs/sky-and-light.md`.

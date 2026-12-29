@@ -52,7 +52,7 @@ public static class FarSights
 
     public static float DayAt(float hour) => FarSightRules.DayAt(hour);
 
-    public static float MostOver(IslandSeen plan) => Mathf.Max(plan.Smoke.top - plan.Extent.peak, On && plan.BirdsWheel ? BirdsHighest : 0f, 0f);
+    public static float MostOver(IslandSeen plan) => Mathf.Max(plan.SmokeTop - plan.Extent.peak, On && plan.BirdsWheel ? BirdsHighest : 0f, 0f);
 
     public static bool Idle(FarSight sight, float day) => FarSightRules.Idle(sight.kind == FarSightKind.Smoke, sight.burns, day);
 

@@ -56,6 +56,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public int FarPoints => Plan.FarPoints(this);
     public int FarDetail => Plan.FarDetail(this);
     public FarSmoke Smoke => Plan.Smoke(this);
+    public float SmokeTop => Plan.SmokeTop(this);
     public bool BirdsWheel => Plan.BirdsWheel(this);
     public IslandSeen AsSeenFromAfar => Plan.AsSeenFromAfar(this);
     public bool Made => Plan.Made(this);
@@ -164,6 +165,7 @@ public interface IIslandsSeen
     int FarPoints(IslandSeen island);
     int FarDetail(IslandSeen island);
     FarSmoke Smoke(IslandSeen island);
+    float SmokeTop(IslandSeen island) => Smoke(island).top;
     bool BirdsWheel(IslandSeen island);
     IslandSeen AsSeenFromAfar(IslandSeen island);
     bool Made(IslandSeen island);
