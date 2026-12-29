@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle island's running water (#1823): each stream the long ages left, its bed cut a little into the ground and its surface never rising on the way down; the greatest one led through the pond, in over a fall and out by the weir; the channel from the western stream along the top of the fields. Before people the streams run where they always did.
+// The castle island's running water (#1823): each stream the long ages left, its bed cut into the ground, its water standing in small pools that step down over low falls where stones hold them, never rising on the way; the greatest one led through the pond, in over a fall and out by the weir; the channel from the western stream along the top of the fields, between set stones. Before people the streams run where they always did.
 public sealed class CastleWaters
 {
     public readonly CastleShape shown = new(), edge = new();
+    public readonly float[] bed = new float[CastleIsleLand.Wide * CastleIsleLand.Wide];
+    public readonly List<(Vector3 at, float size)> stones = new();
     public readonly List<(Vector2 at, Vector2 along, float high, CastleIsleWay way, int station)> crossings = new();
     readonly CastleIsleLand land;
     readonly List<StreamBed> shownStreams = new();
@@ -17,6 +19,7 @@ public sealed class CastleWaters
             if (s.many < 40) continue;
             var line = new List<Vector2>();
             for (int k = 0; k < s.many; k++) line.Add(land.worn.Station(s, k));
+            line = Finer(line);
             Cut(land.before, line, false);
             var runs = new List<List<Vector2>> { new() };
             foreach (var p in line)
@@ -32,6 +35,24 @@ public sealed class CastleWaters
         Pond();
     }
 
+    static List<Vector2> Finer(List<Vector2> line)
+    {
+        var fine = new List<Vector2> { line[0] };
+        for (int k = 0; k + 1 < line.Count; k++)
+        {
+            Vector2 a = line[Mathf.Max(k - 1, 0)], b = line[k], c = line[k + 1], d = line[Mathf.Min(k + 2, line.Count - 1)];
+            int many = Mathf.Max(1, Mathf.RoundToInt((c - b).magnitude));
+            for (int i = 1; i <= many; i++)
+            {
+                float t = i / (float)many;
+                fine.Add(b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a))));
+            }
+        }
+        return fine;
+    }
+
+    static float Half(int k, int n) => Mathf.Lerp(0.5f, 1.1f, k / (float)n) * (1f + 0.3f * Mathf.Sin(k * 0.37f) + 0.16f * Mathf.Sin(k * 0.91f));
+
     void Cut(float[] ground, List<Vector2> line, bool drawn)
     {
         int n = line.Count;
@@ -41,21 +62,55 @@ public sealed class CastleWaters
         {
             float low = 1e9f;
             foreach (float r in new[] { -1.2f, 0f, 1.2f }) low = Mathf.Min(low, CastleIsleLand.Read(ground, line[k] + Side(line, k) * r));
-            was = high[k] = Mathf.Min(was - 0.004f, Mathf.Max(low - 0.22f, -0.6f));
-            if (drawn && CastlePond.Off(line[k]) < 1.6f) was = high[k] = k < 3 ? CastlePond.Water : Mathf.Max(CastlePond.Water + 0.02f, high[k]);
+            was = high[k] = Mathf.Min(was - 0.001f, Mathf.Max(low - 0.3f, -0.6f));
+            if (drawn && CastlePond.Off(line[k]) < 1.6f) was = high[k] = k < 6 ? CastlePond.Water : Mathf.Max(CastlePond.Water + 0.02f, high[k]);
         }
-        for (int k = 0; k < n; k++)
+        var falls = Pools(line, high);
+        for (int k = 0; k < n * 121; k++) Dig(ground, line[k / 121], k % 11 - 5, k / 11 % 11 - 5, Half(k / 121, n), high[k / 121], drawn);
+        if (!drawn) return;
+        Ribbon(line, high, 1.1f, 2f);
+        Stones(line, high, falls);
+    }
+
+    void Dig(float[] ground, Vector2 at, int i, int j, float half, float high, bool drawn)
+    {
+        int x = Mathf.RoundToInt(at.x) + i + CastleIsleLand.Wide / 2, y = Mathf.RoundToInt(at.y) + j + CastleIsleLand.Wide / 2, c = y * CastleIsleLand.Wide + x;
+        float off = (CastleIsleLand.At(x, y) - at).magnitude - half, out_ = Mathf.Max(0f, off);
+        ground[c] = Mathf.Min(ground[c], high - 0.26f + out_ * out_ * 0.30f + out_ * 0.34f);
+        if (drawn) bed[c] = Mathf.Max(bed[c], CastleIsleRock.Smooth(1.5f, 0.3f, off));
+    }
+
+    static List<int> Pools(List<Vector2> line, float[] high)
+    {
+        var falls = new List<int>();
+        for (int k = 0; k < high.Length;)
         {
-            float half = Mathf.Lerp(0.55f, 1.35f, k / (float)n);
-            for (int j = -5; j <= 5; j++)
-                for (int i = -5; i <= 5; i++)
-                {
-                    int x = Mathf.RoundToInt(line[k].x) + i + CastleIsleLand.Wide / 2, y = Mathf.RoundToInt(line[k].y) + j + CastleIsleLand.Wide / 2, c = y * CastleIsleLand.Wide + x;
-                    float off = (CastleIsleLand.At(x, y) - line[k]).magnitude - half;
-                    ground[c] = Mathf.Min(ground[c], high[k] - 0.34f + Mathf.Max(0f, off) * Mathf.Max(0f, off) * 0.42f + Mathf.Max(0f, off) * 0.12f);
-                }
+            float drop = 0.22f + 0.5f * Seeded.Unit(CastleIsleRock.Seed, k + (int)(line[0].x * 3f), 331);
+            int till = k + 1;
+            while (till < high.Length && high[k] - high[till] < drop && till - k < 9) till++;
+            for (int i = k; i < till; i++) high[i] = high[till - 1];
+            if (k > 0 && high[k - 1] - high[k] > 0.12f) falls.Add(k);
+            k = till;
         }
-        if (drawn) Ribbon(line, high, 0.75f, 1.75f);
+        return falls;
+    }
+
+    void Stones(List<Vector2> line, float[] high, List<int> falls)
+    {
+        float U(int n, int salt) => Seeded.Unit(CastleIsleRock.Seed, n + (int)(line[0].x * 31f) + 9000, salt);
+        void Put(int k, float off, float size, float up)
+        {
+            var p = line[k] + Side(line, k) * off;
+            if (CastlePond.Off(p) > 1.5f && size > 0.1f) stones.Add((new Vector3(p.x, high[k] + up, p.y), size));
+        }
+        foreach (int k in falls)
+            for (int i = 0; i < 5; i++) Put(k - 1, Half(k, line.Count) * (i - 2f) * 0.62f + 0.3f * (U(k * 7 + i, 332) - 0.5f), 0.35f + 0.75f * U(k * 7 + i, 333) * (i == 2 ? 0.45f : 1f), i is 0 or 4 ? 0f : -0.14f);
+        for (int k = 1; k < line.Count - 1; k++)
+            for (int i = 0; i < 3; i++)
+            {
+                int n = k * 5 + i;
+                if (U(n, 334) < 0.62f) Put(k, i == 1 ? (U(n, 335) - 0.5f) * Half(k, line.Count) : (i - 1f) * (Half(k, line.Count) + 0.15f + 0.6f * U(n, 335)), 0.16f + 0.75f * Mathf.Pow(U(n, 336), 2.4f), i == 1 ? -0.2f : 0.0f);
+            }
     }
 
     static Vector2 Side(List<Vector2> line, int k)

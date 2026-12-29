@@ -123,6 +123,7 @@ CastleIsle/CastleFar.cs
 CastleIsle/CastleFieldEdges.cs
 CastleIsle/CastleFields.cs
 CastleIsle/CastleGates.cs
+CastleIsle/CastleGranite.cs
 CastleIsle/CastleHouses.cs
 CastleIsle/CastleIsle.cs
 CastleIsle/CastleIsleLand.cs

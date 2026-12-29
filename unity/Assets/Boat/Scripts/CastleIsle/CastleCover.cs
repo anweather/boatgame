@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// What covers the castle island's ground (#1823), a corner each metre, four shares: trodden, leaf litter under trees, sand, and moss or tended turf; before people and after; and where petals lie. CastleIsle asks it once everything stands.
+// What covers the castle island's ground (#1823), a corner each metre, four shares: trodden, leaf litter under trees, sand, and moss or tended turf; before people and after. And in `more`: where petals lie, where a stream's bed is, and how far a place in the sea is from the shore, up to forty metres. CastleIsle asks it once everything stands.
 public sealed class CastleCover
 {
     const int Wide = CastleIsleLand.Wide;
@@ -22,6 +22,7 @@ public sealed class CastleCover
             if (s.when == CastleWoods.After && s.tree is CastleTree.Cherry or CastleTree.OldCherry) Round(petals, s.at, r * 1.5f, 0.85f);
             if (s.when == CastleWoods.After && s.tree == CastleTree.CherryTall) Round(petals, s.at, r * 1.2f, 0.28f);
         }
+        var shore = FromShore(land.high);
         var plan = land.plan;
         var quay = plan.Of("the landing");
         Parallel.For(0, Wide, j =>
@@ -42,10 +43,26 @@ public sealed class CastleCover
                 after[c * 4] = Share(Trodden(land, p, c));
                 after[c * 4 + 3] = Share(Tended(plan, p));
                 more[c * 4] = Share(petals[c]);
+                more[c * 4 + 1] = Share(land.waters.bed[c]);
                 if (CastlePond.Off(p) < 0.1f) (after[c * 4 + 1], after[c * 4 + 3], more[c * 4]) = (255, 0, 0);
+                more[c * 4 + 2] = Share(shore[c] / 40f);
                 more[c * 4 + 3] = 255;
             }
         });
+    }
+
+    static float[] FromShore(float[] high)
+    {
+        var off = new float[Wide * Wide];
+        for (int c = 0; c < off.Length; c++) off[c] = high[c] > 0f ? 0f : 99f;
+        void Pass(int c, int back)
+        {
+            if (off[c] <= 0f) return;
+            off[c] = Mathf.Min(off[c], Mathf.Min(off[c + back] + 1f, Mathf.Min(off[c + back * Wide] + 1f, Mathf.Min(off[c + back * (Wide + 1)], off[c + back * (Wide - 1)]) + 1.414f)));
+        }
+        for (int c = Wide + 1; c < off.Length - Wide - 1; c++) if (c % Wide is > 0 and < Wide - 1) Pass(c, -1);
+        for (int c = off.Length - Wide - 2; c > Wide; c--) if (c % Wide is > 0 and < Wide - 1) Pass(c, 1);
+        return off;
     }
 
     static byte Share(float v) => (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);

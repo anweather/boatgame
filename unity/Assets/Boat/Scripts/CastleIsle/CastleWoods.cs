@@ -31,6 +31,7 @@ public sealed class CastleWoods
         Clipped();
         Scrub();
         foreach (var p in land.fields.seedlings) all.Add(new Stand(CastleTree.Reed, 0, p, U(0f, 6.283f), U(0.16f, 0.22f), 0.9f, After));
+        foreach (var (at, size) in land.waters.stones) all.Add(new Stand(CastleTree.Stone, all.Count % 3, at, U(0f, 6.283f), size, U(-0.5f, 0.6f), After));
         CastleFieldEdges.Dress(land.fields, (tree, at, turned, size, form) => all.Add(new Stand(tree, form, at, turned, size, U(-0.5f, 0.6f), After)));
     }
 

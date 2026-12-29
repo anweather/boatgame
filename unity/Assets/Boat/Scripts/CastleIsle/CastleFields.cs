@@ -191,7 +191,7 @@ public sealed class CastleFields
         if (on.Count < 3) return;
         var to = (near ? banks : far)[RowOf(all[0].p)];
         if (near) Wetted(to, all, on, k);
-        else Flat(to, on, s => Eased(s.p, s.inside, y + Rim * 0.6f), CastleStuff.Bank, s => Green(s.p));
+        else Flat(to, on, s => Eased(s.p, s.inside, y + Wet - 0.09f), CastleStuff.Bank, s => Green(s.p));
         for (int q = 0; q < on.Count; q++)
         {
             Spot s = on[q], t = on[(q + 1) % on.Count];

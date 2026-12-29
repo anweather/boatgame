@@ -18,7 +18,7 @@ public sealed class CastleIsleLand
         plan = new CastleIslePlan(worn);
         Parallel.For(0, Wide, j =>
         {
-            for (int i = 0; i < Wide; i++) before[j * Wide + i] = Flat(At(i, j), worn.Height(At(i, j)));
+            for (int i = 0; i < Wide; i++) before[j * Wide + i] = Broken(At(i, j), Flat(At(i, j), worn.Height(At(i, j))));
         });
         System.Array.Copy(before, high, high.Length);
         var by = new float[Wide * Wide];
@@ -48,6 +48,13 @@ public sealed class CastleIsleLand
         Gate();
         feet = new float[Wide * Wide];
         for (int c = 0; c < feet.Length; c++) feet[c] = fields.Feet(At(c % Wide, c / Wide), high[c]);
+    }
+
+    float Broken(Vector2 p, float h)
+    {
+        if (h < 4f) return h;
+        float x = worn.Height(p + new Vector2(3f, 0f)) - worn.Height(p - new Vector2(3f, 0f)), y = worn.Height(p + new Vector2(0f, 3f)) - worn.Height(p - new Vector2(0f, 3f)), bare = CastleGranite.Bare(h, Mathf.Sqrt(x * x + y * y) / 6f, p);
+        return bare > 0f ? h + bare * CastleGranite.Lifted(p) : h;
     }
 
     static (float, float) Near(CastleIsleWay w, Vector2 p, int from, int till)

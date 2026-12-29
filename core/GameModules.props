@@ -1827,6 +1827,7 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleFieldEdges.cs"                       Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFields.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleGates.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleGranite.cs"                          Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleHouses.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleIsle.cs"                             Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleIsleLand.cs"                         Module="castleisle" />

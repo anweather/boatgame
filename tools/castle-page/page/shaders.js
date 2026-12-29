@@ -66,10 +66,10 @@ vec3 lampsAt(vec3 p, vec3 n) {
   return sum * night;
 }
 vec3 lightOn(vec3 p, vec3 n, float open) {
-  float d = max(dot(n, sun), 0.0);
-  if (d > 0.0) d *= sunlit(p, n);
+  float d = max(dot(n, sun), 0.0), lit = d > 0.0 ? sunlit(p, n) : 0.0;
+  d *= lit;
   vec3 bounce = sunColour * max(sun.y, 0.0) * 0.07;
-  return sunColour * d + mix(fromGround + bounce, fromSky, n.y * 0.5 + 0.5) * open + lampsAt(p, n);
+  return sunColour * (d + vec3(0.062, 0.066, 0.046) * max(sun.y, 0.0) * (1.0 - lit) * open) + mix(fromGround + bounce, fromSky, n.y * 0.5 + 0.5) * open + lampsAt(p, n);
 }
 `;
 const Heights = `
@@ -106,6 +106,21 @@ float petals(vec2 p, float much) {
 }
 `;
 
+const Pebbles = `
+vec4 pebbled(vec2 g, float loose1) {
+  vec2 i = floor(g), f = g - i, near = vec2(0.0);
+  float one = 9.0, two = 9.0, which = 0.0;
+  for (int y = -1; y <= 1; y++)
+    for (int x = -1; x <= 1; x++) {
+      vec2 o = vec2(float(x), float(y)), q = o + 0.5 + loose1 * (vec2(grain(i + o), grain(i + o + 71.0)) - 0.5) - f;
+      float d = length(q);
+      if (d < one) { two = one; one = d; near = q; which = grain(i + o + 13.0); }
+      else if (d < two) two = d;
+    }
+  return vec4(near, two - one, which);
+}
+`;
+
 export const Ground = {
   vert: `${Head}${Heights}
 layout(location = 0) in vec3 place;
@@ -117,7 +132,7 @@ void main() {
   at = vec3(p.x, highAt(p) - place.z * tile.w, p.y);
   gl_Position = view * vec4(at, 1.0);
 }`,
-  frag: `${Head}${Air}${Heights}${Petals}
+  frag: `${Head}${Air}${Heights}${Petals}${Pebbles}
 uniform sampler2D cover, cover2, normals;
 uniform float people;
 in vec3 at;
@@ -130,21 +145,38 @@ void main() {
   k.a *= people;
   float far = length(at - eye), close = clamp(1.0 - far / 45.0, 0.0, 1.0), big = cloudy(p / 41.0), mid = cloudy(p / 6.0), fine = mix(0.5, cloudy(p * 1.9), clamp(1.0 - far / 260.0, 0.0, 1.0)), tiny = mix(0.5, noise(p * 17.0) * 0.6 + noise(p * 43.0) * 0.4, close);
   float steep = 1.0 - n.y;
-  vec3 grass = mix(vec3(0.062, 0.096, 0.028), vec3(0.155, 0.170, 0.064), clamp(big * 0.9 + (mid - 0.5) * 0.9, 0.0, 1.0)) * (0.72 + 0.35 * fine + 0.5 * (tiny - 0.4));
-  vec3 litter = mix(vec3(0.085, 0.058, 0.034), vec3(0.16, 0.115, 0.068), fine) * (0.65 + 0.75 * tiny);
-  litter = mix(litter, vec3(0.05, 0.085, 0.024), smoothstep(0.55, 0.75, mid) * 0.7);
+  float clump = cloudy(p / 1.7 + 3.0), blade = mix(0.5, noise(vec2(p.x * 9.0 + p.y * 3.0, p.y * 27.0 - p.x * 5.0)), close);
+  vec3 grass = mix(vec3(0.045, 0.070, 0.020), vec3(0.120, 0.135, 0.046), clamp(big * 0.8 + (mid - 0.5) * 0.9, 0.0, 1.0)) * (0.66 + 0.36 * fine + 0.40 * (blade - 0.4));
+  grass = mix(grass, vec3(0.175, 0.150, 0.075) * (0.7 + 0.5 * blade), smoothstep(0.52, 0.74, cloudy(p / 3.1 + 40.0)) * 0.55);
+  grass *= mix(0.62, 1.12, smoothstep(0.30, 0.60, clump));
+  vec3 litter = mix(vec3(0.060, 0.042, 0.026), vec3(0.135, 0.098, 0.060), fine) * (0.6 + 0.8 * tiny);
+  litter = mix(litter, vec3(0.036, 0.060, 0.018) * (0.7 + 0.8 * blade), smoothstep(0.42, 0.62, mid * 0.6 + clump * 0.4) * 0.8);
   vec3 c = mix(grass, litter, clamp(k.g * 1.25 - 0.1 + (mid - 0.5) * 0.35, 0.0, 1.0));
-  vec3 rock = mix(vec3(0.175, 0.160, 0.145), vec3(0.36, 0.335, 0.30), cloudy(vec2(p.x + p.y, at.y * 1.4) / 5.0)) * 1.0 * (0.75 + 0.5 * noise(vec2(p.x - p.y, at.y * 2.0) * 1.3) * mix(1.0, 0.7 + 0.6 * tiny, close));
-  rock = mix(rock, vec3(0.10, 0.115, 0.055), smoothstep(0.52, 0.72, cloudy(p / 3.0 + 9.0)) * n.y * 0.55);
-  float bare = smoothstep(0.31, 0.44, steep + (mid - 0.5) * 0.26 + (fine - 0.5) * 0.12);
-  vec2 split = vec2(p.x * 0.7 + p.y * 0.6 + at.y * 0.25, at.y * 1.5 + p.x * 0.2);
-  float sw = noise(split * vec2(0.55, 1.1)), nearRock = clamp(1.2 - far / 110.0, 0.0, 1.0), crack = smoothstep(0.0, 0.055, abs(noise(split * vec2(0.35, 0.9) + 31.0) - 0.5)) * smoothstep(0.0, 0.04, abs(noise(split.yx * vec2(0.28, 0.42) + 77.0) - 0.5));
-  rock *= mix(1.0, (0.78 + 0.4 * sw) * mix(0.62, 1.0, crack), nearRock);
+  vec2 onRock = p + at.y * vec2(0.23, 0.41);
+  float nearRock = clamp(1.3 - far / 240.0, 0.0, 1.0), stain = cloudy(vec2(onRock.x * 0.31 + onRock.y * 0.1, onRock.y * 0.13 - onRock.x * 0.05) + 3.0), speck = mix(0.5, noise(onRock * 58.0), close);
+  vec3 rock = mix(vec3(0.120, 0.112, 0.102), vec3(0.262, 0.240, 0.208), cloudy(onRock / 7.0)) * (0.78 + 0.44 * cloudy(onRock * 0.9 + 9.0));
+  rock = mix(rock, vec3(0.235, 0.165, 0.105), smoothstep(0.55, 0.80, cloudy(onRock / 4.3 + 60.0)) * 0.45);
+  rock = mix(rock, vec3(0.058, 0.057, 0.052), smoothstep(0.48, 0.70, stain) * 0.62);
+  rock *= mix(1.0, 0.74 + 0.52 * speck, close);
+  vec2 bent = onRock + 0.9 * vec2(noise(onRock * 0.16), noise(onRock * 0.16 + 50.0)) + 0.12 * vec2(noise(onRock * 1.7), noise(onRock * 1.7 + 50.0));
+  float one = abs(fract(dot(bent, vec2(0.93, 0.36)) / 5.3) - 0.5) * 5.3, two = abs(fract(dot(bent, vec2(-0.31, 0.95)) / 2.9 + 0.3) - 0.5) * 2.9;
+  one += 1.4 * smoothstep(0.50, 0.60, noise(bent * 0.17 + 5.0));
+  two += 1.4 * smoothstep(0.44, 0.54, noise(bent * 0.21 + 77.0));
+  float thick1 = 0.035 + far * 0.0011, crack = smoothstep(thick1 * 0.3, thick1 + 0.05, min(one, two));
+  rock *= mix(1.0, mix(0.42 + 0.4 * smoothstep(0.35, 0.65, noise(onRock * 0.6 + 21.0)), 1.0, crack), nearRock);
+  vec3 moss1 = mix(vec3(0.060, 0.074, 0.026), vec3(0.150, 0.142, 0.062), fine);
+  rock = mix(rock, moss1 * (0.6 + 0.8 * tiny), smoothstep(0.50, 0.66, cloudy(p / 2.3 + 9.0) + 0.16 * (1.0 - crack)) * smoothstep(0.72, 0.93, n.y) * 0.8);
+  float bare = smoothstep(0.24, 0.36, steep + (mid - 0.5) * 0.24 + (clump - 0.5) * 0.10 + 0.05 * smoothstep(70.0, 100.0, at.y));
   c = mix(c, rock, bare);
   vec3 sand = mix(vec3(0.58, 0.53, 0.43), vec3(0.74, 0.70, 0.60), fine) * (0.88 + 0.22 * tiny);
   c = mix(c, sand, k.b);
   float wet = smoothstep(sea + 0.55, sea + 0.05, at.y + (noise(p * 0.35) - 0.5) * 0.25);
   c *= mix(1.0, 0.56, wet);
+  if (at.y < sea - 0.05) {
+    vec2 q1 = p * 0.75 + time * vec2(0.10, 0.06);
+    float web = 1.0 - abs(noise(q1 + 0.7 * noise(q1 * 1.9 - time * 0.13)) - noise(q1 * 1.31 + 9.0 - time * vec2(0.08, -0.05))) * 3.2;
+    c *= 1.0 + 1.1 * pow(clamp(web, 0.0, 1.0), 5.0) * smoothstep(sea - 0.05, sea - 0.6, at.y) * smoothstep(sea - 6.0, sea - 1.5, at.y) * clamp(1.0 - far / 120.0, 0.0, 1.0);
+  }
   float bared = smoothstep(0.55, -0.15, at.y) * k.b, bar = sin(p.y * 7.5 + p.x * 1.6 + 5.0 * noise(p * 0.35)) * 0.5 + 0.5, pool = smoothstep(0.60, 0.68, cloudy(p / 13.0 + 3.0)) * smoothstep(0.0, -0.3, at.y);
   c *= mix(1.0, mix(0.50, 0.66, mix(0.5, bar, close)), bared);
   vec3 way = mix(vec3(0.27, 0.215, 0.150), vec3(0.37, 0.305, 0.215), fine) * (0.80 + 0.28 * tiny);
@@ -156,12 +188,19 @@ void main() {
   c = mix(c, way, smoothstep(0.35, 0.62, edge));
   vec3 moss = mix(vec3(0.062, 0.094, 0.026), vec3(0.128, 0.155, 0.052), fine) * (0.8 + 0.4 * tiny);
   c = mix(c, moss, smoothstep(0.3, 0.7, k.a + (mid - 0.5) * 0.2) * (1.0 - smoothstep(0.35, 0.62, edge)));
+  float brook = texture(cover2, uv).g * people;
+  if (brook > 0.02) {
+    vec4 g2 = pebbled(p * 4.3, 0.8), g3 = pebbled(p * 1.7 + 30.0, 0.8);
+    float big2 = step(0.62, g3.w), edge2 = mix(g2.z, g3.z, big2), which = mix(g2.w, fract(g3.w * 9.0), big2);
+    vec3 stone2 = mix(vec3(0.085, 0.080, 0.070), vec3(0.235, 0.215, 0.180), which) * mix(0.25, 1.0, smoothstep(0.0, 0.22, edge2)) * (0.8 + 0.4 * tiny);
+    c = mix(c, mix(stone2, vec3(0.13, 0.115, 0.085), 0.25 * fine), smoothstep(0.25, 0.6, brook + (tiny - 0.5) * 0.3) * (1.0 - smoothstep(0.35, 0.62, edge)));
+  }
   float fallen = texture(cover2, uv).r * people * smoothstep(0.30, 0.72, cloudy(p * 0.55 + 4.0)) * mix(0.75, 0.42, smoothstep(0.3, 0.8, k.r)), bits = mix(fallen * 0.5, max(petals(p, fallen * 0.75), petals(p.yx * 1.13 + 9.0, fallen * 0.6)), clamp(1.4 - far / 16.0, 0.0, 1.0));
   c = mix(c, vec3(0.78, 0.52, 0.55) * (0.8 + 0.3 * tiny), clamp(bits, 0.0, 1.0) * 0.9);
   float tilt = 0.5 * close;
   vec2 q = p * 5.0;
-  n = normalize(n + vec3(noise(q) - noise(q + vec2(0.4, 0.0)), 0.0, noise(q) - noise(q + vec2(0.0, 0.4))) * tilt + vec3(sw - 0.5, (sw - 0.5) * 0.6, noise(split.yx * 0.8 + 53.0) - 0.5) * bare * nearRock * 0.55);
-  float under = clamp(1.0 - k.g * 0.42, 0.4, 1.0);
+  n = normalize(n + vec3(noise(q) - noise(q + vec2(0.4, 0.0)), 0.0, noise(q) - noise(q + vec2(0.0, 0.4))) * tilt + vec3(noise(onRock * 1.3) - 0.5, 0.0, noise(onRock * 1.3 + 53.0) - 0.5) * bare * nearRock * 0.6);
+  float under = clamp(1.0 - k.g * 0.20, 0.4, 1.0);
   vec3 lit = c * lightOn(at, n, under), way1 = normalize(at - eye);
   float glint = (pool * 0.9 + 0.10) * bared * (0.10 + 0.9 * pow(1.0 - max(-way1.y, 0.0), 4.0));
   lit = mix(lit, skyAt(vec3(way1.x, abs(way1.y), way1.z)), clamp(glint, 0.0, 0.85));
@@ -423,7 +462,7 @@ void main() {
   float sky = open * open, pale = leaf ? smoothstep(0.25, 0.75, dot(t.rgb, vec3(0.3333))) : 0.0;
   vec3 around = mix(fromGround, fromSky, n.y * 0.5 + 0.5), even = vec3(dot(around, vec3(0.3333)));
   around = leaf ? mix(around, even * vec3(1.08, 0.99, 0.93), 0.35 + 0.45 * pale) : around;
-  vec3 all = sunColour * lit * (wrap * mix(0.45, 1.0, open) + through * open + pale * 0.22) + around * (0.24 + 0.9 * sky + pale * 1.05) + sunColour * max(sun.y, 0.0) * (0.05 + 0.26 * pale) + lampsAt(at, vec3(0.0, 1.0, 0.0));
+  vec3 all = sunColour * lit * (wrap * mix(0.45, 1.0, open) + through * open + pale * 0.22) + around * (0.40 + 0.8 * sky + pale * 1.05) + sunColour * max(sun.y, 0.0) * (0.09 + 0.26 * pale) + lampsAt(at, vec3(0.0, 1.0, 0.0));
   colour = vec4(toned(hazed(c * all, at)), leaf ? sharp : 1.0);
 }`,
 };
@@ -452,39 +491,82 @@ vec2 ripple(vec2 q, float t) {
 }
 `;
 
+const LongWaves = `
+  WAVE(vec2(0.7712, 0.6365), 0.2027, 0.22320, 1.4101, 0.00);
+  WAVE(vec2(0.9713, 0.2377), 0.2992, 0.15120, 1.7132, 1.70);
+  WAVE(vec2(0.5319, 0.8468), 0.4394, 0.10296, 2.0761, 3.40);
+  WAVE(vec2(0.8916, 0.4529), 0.6478, 0.08730, 2.5208, 5.10);
+`, AllWaves = `
+  WAVE(vec2(0.7712, 0.6365), 0.2027, 0.22320, 1.4101, 0.00);
+  WAVE(vec2(0.9713, 0.2377), 0.2992, 0.15120, 1.7132, 1.70);
+  WAVE(vec2(0.5319, 0.8468), 0.4394, 0.10296, 2.0761, 3.40);
+  WAVE(vec2(0.8916, 0.4529), 0.6478, 0.08730, 2.5208, 5.10);
+  WAVE(vec2(0.3153, 0.9490), 0.9817, 0.05760, 3.1034, 6.80);
+  WAVE(vec2(1.0000, -0.0100), 1.4612, 0.05418, 3.7861, 8.50);
+  WAVE(vec2(0.6675, 0.7446), 2.1666, 0.04314, 4.6103, 10.20);
+  WAVE(vec2(0.9664, -0.2571), 3.2555, 0.02870, 5.6513, 11.90);
+  WAVE(vec2(0.0308, 0.9995), 4.9474, 0.01890, 6.9666, 13.60);
+  WAVE(vec2(0.9249, 0.3802), 7.5701, 0.01236, 8.6176, 15.30);
+  WAVE(vec2(0.4176, 0.9086), 11.4240, 0.00819, 10.5863, 17.00);
+`;
+const Swell = `
+#define WAVE(D, K, A, W, P) { float fade1 = smoothstep(2.4, 0.8, dot1 * K), f1 = dot(D, q) * K - time * W + P; high1 += A * fade1 * sin(f1); lean1 += D * (A * K * fade1 * cos(f1)); lost1 += A * K * A * K * (1.0 - fade1 * fade1); }
+vec4 swell(vec2 at2, float dot1) {
+  vec2 q = at2 + 2.6 * (vec2(noise(at2 / 23.0), noise(at2 / 23.0 + 40.0)) - 0.5) + 0.35 * (vec2(noise(at2 / 3.1), noise(at2 / 3.1 + 40.0)) - 0.5), lean1 = vec2(0.0);
+  float high1 = 0.0, lost1 = 0.0;
+WAVES
+  return vec4(high1, lean1, lost1);
+}
+`;
+
 export const Sea = {
   vert: `${Head}
 layout(location = 0) in vec2 place;
 uniform mat4 view;
 uniform vec3 eye;
-uniform float sea, time;
+uniform float time, sea;
+${Noise}
+${Swell.replace('WAVES', LongWaves)}
+${Heights.replace('uniform float half1, sea;', 'uniform float half1;')}
 out vec3 at;
 void main() {
   at = vec3(eye.x + place.x, sea, eye.z + place.y);
-  float far = length(place);
-  at.y += (sin(at.x * 0.21 + time * 0.9) + sin(at.z * 0.27 + at.x * 0.09 + time * 1.1)) * 0.045 * smoothstep(400.0, 40.0, far);
+  float far = length(place), deep = max(abs(at.x), abs(at.z)) < half1 - 1.0 ? max(sea - highAt(at.xz), 0.0) : 20.0;
+  at.y += swell(at.xz, 0.0).x * smoothstep(0.0, 9.0, deep) * smoothstep(260.0, 60.0, far);
   gl_Position = view * vec4(at, 1.0);
 }`,
   frag: `${Head}${Air}${Heights}${Ripple}
+${Swell.replace('WAVES', AllWaves)}
+uniform sampler2D cover2;
 in vec3 at;
 out vec4 colour;
 void main() {
   vec3 way = normalize(at - eye);
-  float far = length(at - eye), calm = clamp(1.0 - far / 900.0, 0.05, 1.0), floor1 = max(abs(at.x), abs(at.z)) < half1 - 1.0 ? highAt(at.xz) : -26.0, deep = max(at.y - floor1, 0.0);
-  float gust = 0.65 + 0.5 * noise(at.xz * 0.011 + time * 0.02);
-  float close = clamp(1.0 - far / 70.0, 0.0, 1.0);
-  vec2 tilt = ripple(at.xz * 0.42, time) * (0.5 + 0.5 * smoothstep(0.1, 2.0, deep)) + ripple(at.xz * 0.09, time * 0.5) * 0.45 + ripple(at.xz * 1.7, time * 1.6) * 0.7 * close;
-  vec3 n = normalize(vec3(tilt.x * calm * 0.42 * gust, 1.0, tilt.y * calm * 0.42 * gust)), back = reflect(way, n);
-  back.y = abs(back.y);
-  float away = 1.0 - max(dot(-way, n), 0.0), mirror = 0.02 + 0.98 * pow(away, 5.0) * mix(1.0, 0.72, clamp(far / 1500.0, 0.0, 1.0));
+  float far = length(at - eye), floor1 = max(abs(at.x), abs(at.z)) < half1 - 1.0 ? highAt(at.xz) : -26.0, outer = smoothstep(half1 - 90.0, half1 - 4.0, max(abs(at.x), abs(at.z)));
+  float deep = max(at.y - mix(floor1, -26.0, outer), 0.0), pixel = far * 0.0011 / max(abs(way.y), 0.05), lee = mix(0.30, 1.0, smoothstep(0.5, 14.0, deep)), gust = 0.55 + 0.75 * smoothstep(0.25, 0.75, noise(at.xz * 0.013 + time * 0.03) * 0.6 + noise(at.xz * 0.041 - time * 0.02) * 0.4);
+  vec4 w = swell(at.xz, pixel);
+  vec2 small = ripple(at.xz * 2.6, time * 2.2) * 0.16 * clamp(1.0 - far / 45.0, 0.0, 1.0);
+  vec3 n = normalize(vec3(-w.yz * lee * gust + small * gust, 1.0).xzy);
+  float rough1 = sqrt(w.w) * lee * gust, away = 1.0 - max(dot(-way, n), 0.0);
+  vec3 back = reflect(way, n);
+  back.y = abs(back.y) + rough1 * 0.55;
+  back = normalize(back);
+  float mirror = 0.02 + 0.98 * pow(away, 5.0) / (1.0 + 9.0 * rough1);
   float light1 = clamp(dot(sunColour, vec3(0.33)) * max(sun.y, 0.05) + dot(fromSky, vec3(0.33)), 0.0, 3.0);
-  vec3 body = mix(vec3(0.075, 0.19, 0.175), mix(vec3(0.018, 0.090, 0.110), vec3(0.008, 0.045, 0.075), smoothstep(3.0, 16.0, deep)), smoothstep(0.0, 4.5, deep)) * light1 * 0.8;
+  vec3 deepest = mix(vec3(0.012, 0.072, 0.092), vec3(0.005, 0.034, 0.060), smoothstep(5.0, 22.0, deep));
+  vec3 body = mix(vec3(0.060, 0.200, 0.180), deepest, 1.0 - exp(-deep * 0.30)) * light1 * 0.8;
+  float crest = smoothstep(-0.05, 0.45, w.x) * lee;
+  body += vec3(0.02, 0.10, 0.09) * light1 * crest * (0.35 + 0.65 * pow(max(dot(way.xz, sun.xz), 0.0), 2.0));
   vec3 c = mix(body, skyAt(back), mirror);
   float road = max(dot(back, sun), 0.0);
-  c += sunColour * (pow(road, 420.0) * 2.4 + pow(road, 60.0) * 0.06) * mix(0.5, 1.0, calm);
-  float lap = sin(deep * 7.0 - time * 0.9 + noise(at.xz * 0.12) * 6.0), foam = smoothstep(0.42, 0.0, deep) * (0.35 + 0.65 * noise(at.xz * 1.9 + time * 0.25)) + smoothstep(0.86, 1.0, lap) * smoothstep(1.5, 0.3, deep) * noise(at.xz * 1.3) * 0.8;
-  c = mix(c, vec3(0.78) * light1 * 0.75, clamp(foam, 0.0, 0.85));
-  colour = vec4(toned(hazed(c, at)), clamp(0.12 + (1.0 - exp(-deep * 0.62)) + mirror + foam * 0.7, 0.0, 1.0) * smoothstep(0.0, 0.05, deep));
+  c += sunColour * (pow(road, 520.0) * 3.0 * (1.0 - clamp(rough1 * 4.0, 0.0, 0.8)) + pow(road, 48.0) * 0.10) * sunlit(at, vec3(0.0, 1.0, 0.0));
+  vec2 uv = (at.xz + half1 + 0.5) / (2.0 * half1 + 1.0);
+  float off = (outer > 0.0 ? 1.0 : texture(cover2, uv).b) * 40.0, bent = off + 5.0 * (noise(at.xz * 0.045) - 0.5) + 1.6 * (noise(at.xz * 0.31) - 0.5), beat = fract(bent / 9.5 + time * 0.07 + 0.8 * noise(at.xz * 0.017));
+  float lace = noise(at.xz * 2.3 + vec2(time * 0.15, 0.0)) * 0.6 + noise(at.xz * 6.1 - vec2(0.0, time * 0.2)) * 0.4, broken = smoothstep(0.34, 0.62, noise(at.xz * 0.05 + time * 0.02));
+  float line2 = smoothstep(0.0, 0.04, beat) * smoothstep(0.34, 0.05, beat) * smoothstep(20.0, 8.0, bent) * broken, wash = smoothstep(2.6, 0.4, off + 0.8 * sin(time * 0.6 + at.x * 0.07) + 1.4 * (lace - 0.5));
+  float foam = clamp(line2 * smoothstep(0.80 - 0.5 * line2, 0.86, lace + 0.12) + wash * smoothstep(0.34, 0.62, lace) * 0.8, 0.0, 1.0);
+  c = mix(c, vec3(0.80, 0.82, 0.80) * light1 * 0.72, foam * 0.85);
+  colour = vec4(toned(hazed(c, at)), clamp(0.10 + (1.0 - exp(-deep * 0.50)) + mirror + foam * 0.7, 0.0, 1.0) * smoothstep(0.0, 0.05, deep));
 }`,
 };
 

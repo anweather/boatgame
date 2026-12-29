@@ -82,7 +82,7 @@ function groundPatch(n) {
 }
 
 function seaPlane() {
-  const v = [], t = [], rings = [0, 3, 7, 12, 19, 28, 40, 56, 78, 110, 160, 240, 380, 640, 1200, 2600, 6000, 16000], n = 64;
+  const v = [], t = [], rings = [0, 2, 4, 6.5, 9, 12, 15.5, 19.5, 24, 29, 35, 42, 51, 62, 76, 94, 118, 150, 200, 280, 420, 700, 1300, 2700, 6000, 16000], n = 72;
   for (const r of rings) for (let k = 0; k < n; k++) v.push(r * Math.cos((k * 2 * Math.PI) / n), r * Math.sin((k * 2 * Math.PI) / n));
   for (let r = 0; r + 1 < rings.length; r++) for (let k = 0; k < n; k++) { const a = r * n + k, b = r * n + ((k + 1) % n); t.push(a, b, b + n, a, b + n, a + n); }
   const vao = gl.createVertexArray();
@@ -399,7 +399,7 @@ export function draw() {
   scene(view, frame, eye, look, common, { aspect });
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  progs.Sea.use({ ...common, view, ground: land().high, half1: Half });
+  progs.Sea.use({ ...common, view, ground: land().high, half1: Half, cover2: lay.cover2 });
   gl.bindVertexArray(lay.sea.vao);
   gl.drawElements(gl.TRIANGLES, lay.sea.many, gl.UNSIGNED_SHORT, 0);
   count(lay.sea.many);
