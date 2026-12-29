@@ -2707,6 +2707,7 @@
     <GameModuleFile Include="$(Game)City/Look/KitDoorstep.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/PavedStreetsEnds.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsMesh.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsPacked.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquareEdges.cs"                             Module="city" />

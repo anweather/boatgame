@@ -174,6 +174,7 @@ public sealed class CitySums
         underfoot = new CityUnderfoot(ground);
         blocks.Walkways(plan, ground, sea, underfoot);
         decks = CityDecks.Lay(plan, blocks, underfoot, ground, sea);
+        CityGround.QuaysUnderfoot(plan, underfoot);
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();
