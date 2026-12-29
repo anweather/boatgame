@@ -1200,6 +1200,7 @@ Land/DockPlan.cs
 Land/DoorFar.cs
 Land/EmberPot.cs
 Land/FarFlame.cs
+Land/FireHeld.cs
 Land/FloraStandShapes.cs
 Land/FlotsamFloat.cs
 Land/FootprintBook.cs
