@@ -1745,6 +1745,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/IslandPlantsHanded.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/KindsApart.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/LitHomes.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/MadeGroundShored.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeGroundWorked.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearIsleHanded.cs"                        Module="islandmaker" />

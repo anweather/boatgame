@@ -248,6 +248,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Erosion** (#1770, `Erosion/`, joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
   minute a step (`StormHours` from `RunOff`), `BankKept` holds a town's bank. **Gotcha:** every height and sum is a whole number, in `double` under 2^53; a plain `float` there
   breaks the promise that all machines agree. After a change: `node tools/erosion-page/make.mjs`, `docs/research/looks/erosion/README.md`.
-  With `-dirt-stays` (#1819, off) what is cut lies down again as boulders, gravel and mud (`LongAgesDirt`, `SeaFilled`); `IslandShape.Left.At` (`WaterLeft`) says what lies at a place, null when off; a storm given it moves the same three (`StormGroundDirt`) and lets boulders go (`StormStones`): `docs/research/looks/dirt-stays/README.md`.
+  With `-dirt-stays` (#1819, off) what is cut lies down again as boulders, gravel, mud and sand (`LongAgesDirt`, `SeaFilled`, `SeaSorted`, `DirtShore`); `IslandShape.Left.At` (`WaterLeft`) says what lies at a place, null when off; a storm given it moves the same three (`StormGroundDirt`) and lets boulders go (`StormStones`): `docs/research/looks/dirt-stays/README.md`.
   `MudRunnels` traces the runnels in the open mud (a tree from the water up, so none closes; read by `Land/Shaders/WaterLeft.hlsl`), `SeaFloorLies` is
-  what lies on the sea's floor for the sea to take its colour; `docs/research/looks/dirt-and-life/README.md`.
+  what lies on the sea's floor for the sea to take its colour; `docs/research/looks/dirt-and-life/README.md`. `LeftFine` is what lies open and where a stream's water
+  is, by the metre, for the near ground's edges. **Gotcha:** a change of these sums is a change of the islands handed out with the game: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26`,
+  or the game plans whole cities at its start only to choose them (`docs/research/looks/dirt-after-the-game/README.md`).

@@ -185,6 +185,32 @@ public sealed class WaterLeftTests
     }
 
     [Test]
+    public void TheSeasEdgeOverGravelIsDrawnByTheMetreAndNowhereElse()
+    {
+        MadeGround Of(bool stays)
+        {
+            var land = Land(stays);
+            land.shape.given = p => land.worn[p];
+            land.shape.left = land.left;
+            return new MadeGround(land.shape, 700f, 4f);
+        }
+        Assert.That(Of(false).Fine(Vector2.zero), Is.Empty);
+        var made = Of(true);
+        var areas = made.Fine(Vector2.zero);
+        Assert.That(areas.Count, Is.InRange(100, 4000));
+        int moved = 0;
+        foreach (var a in areas)
+        {
+            Vector2 low = a.centre - Vector2.one * 2f, on = a.centre + new Vector2(1f, 0f);
+            foreach (var corner in new[] { low, low + new Vector2(4f, 0f), low + new Vector2(0f, 4f) }) Assert.That(made.Shape(corner, out _, out _, out _), Is.EqualTo(Kept.Value.worn[corner]).Within(0.12f), $"{corner}");
+            float h = made.Shape(on, out _, out _, out _), was = IslandPlan.Between(made.Shape(low, out _, out _, out _), made.Shape(low + new Vector2(4f, 0f), out _, out _, out _), made.Shape(low + new Vector2(0f, 4f), out _, out _, out _), made.Shape(low + Vector2.one * 4f, out _, out _, out _), 0.75f, 0.5f);
+            Assert.That(h, Is.EqualTo(was).Within(0.8f), $"{on}");
+            if (Mathf.Abs(h - was) > 0.02f) moved++;
+        }
+        Assert.That(moved, Is.GreaterThan(areas.Count / 5));
+    }
+
+    [Test]
     public void TheFinerReadingFollowsAStreamsOwnBanks()
     {
         var land = Kept.Value;

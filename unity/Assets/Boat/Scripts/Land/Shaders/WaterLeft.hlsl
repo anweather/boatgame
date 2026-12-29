@@ -66,8 +66,8 @@ LeftHere LeftAt(float2 q, float pixel)
     float2 dots = floor(slot.xy * 255.0 + 0.5) * (LeftDots + 2.0) + 1.0 + (on - tile) * LeftDots;
     float4 there = SAMPLE_TEXTURE2D_LOD(_LeftFine, sampler_LinearClamp, dots * _LeftFineSize.zw, 0);
     float ragged = (LeftNoise(q * 0.37 + 11.0) - 0.5) * 0.45 + (LeftNoise(q * 1.3 + 47.0) - 0.5) * 0.3 + (LeftNoise(q * 4.7 + 5.0) - 0.5) * 0.18 * saturate(1.5 - pixel * 5.0);
-    float gravel = there.x * 2.0, soft = 0.13 + pixel;
-    here.lies = smoothstep(0.4 - soft, 0.4 + soft, float2(gravel, there.y) + ragged * smoothstep(0.0, 0.15, float2(gravel, there.y)));
+    float gravel = there.x * 2.0, mud = there.y - 0.35 * saturate(gravel), soft = 0.13 + pixel;
+    here.lies = smoothstep(0.4 - soft, 0.4 + soft, float2(gravel, mud) + ragged * smoothstep(0.0, 0.15, float2(gravel, mud)));
     here.lies.x = here.lies.x * (1.0 - here.lies.y) * max(1.0, gravel);
     here.deep = (there.z - 0.5) * 2.0 * LeftBank + ragged * 0.55;
     here.water = smoothstep(-0.05 - pixel, 0.05 + pixel, here.deep) * step(0.01, there.z);

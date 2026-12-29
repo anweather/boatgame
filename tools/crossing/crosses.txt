@@ -1675,6 +1675,7 @@ MadeIslands/DoorFallWater.cs
 MadeIslands/Gullies.cs
 MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/MadeGroundShored.cs
 MadeIslands/MadeGroundWorked.cs
 MadeIslands/PlannedSettlementGround.cs
 MadeIslands/RunOffAnswered.cs

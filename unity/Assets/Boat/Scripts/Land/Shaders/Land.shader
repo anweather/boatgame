@@ -686,6 +686,9 @@ Shader "Boat/Land"
                 float walkedOver = 0.0;
                 #endif
                 worn *= 1.0 - stone;
+                #if defined(LAND_LEFT)
+                worn *= 1.0 - water;
+                #endif
                 float ownPath = 0.0;
                 [branch] if (worn > 0.0)
                 {

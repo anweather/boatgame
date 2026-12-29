@@ -115,3 +115,4 @@ node tools/ashore-bench/bench.mjs film 1 538116080 beach out/ --name beach --fro
 - One 4096 shadow map round the eye in place of four cascades, ended at 50 m as the game's; no cloud shadows; each pixel drawn 2 x 2 in place of 4x MSAA.
 - The levels change at a thing's own distance, not a square's, and do not cross-fade. The far shape past the raised island is not drawn.
 - `--rained <minutes>` (#1748) lays the island's run-off after so long a rain; `--rained-side <bearing>` lets it fall on that half only; `--since <minutes>` after its end: -1000 (before), -2, 0, 2, 5, 10, 20, 30, 60 or 90.
+- `ashorelaid.dll dirt-wait <kind>:<world> -land-first [-life-first]` (#1819): what `-dirt-stays` adds to the wait until a city stands, part by part, twice each; `BENCH_GAME_STREAMS=1` draws a fresh island's streams as the game does, by the ground alone.

@@ -1,5 +1,7 @@
 # What the water left and what grows on it, together (#1819 with #1807, brief 520)
 
+**After its first sight in the game (brief 522):** the beaches, the streams, the edges, the mud and the wait: `../dirt-after-the-game/README.md`.
+
 Behind `-dirt-stays` and `-life-first`, both off, with `-land-first`. No Unity was here: everything is from the benches, and nobody has seen it in the game.
 
 | Look at | |

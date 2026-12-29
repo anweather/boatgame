@@ -4,7 +4,7 @@ using UnityEngine;
 // What the water left on an island made land first, as its ground keeps it (#1819, -dirt-stays): at every cell how much of the boulders, the gravel, the mud and the sand in steps of five centimetres, which cells a stream keeps bare or are new land in the sea, and the few boulders that stand as stones, picked where the sum laid most of them, each its place and its breadth, with cobbles strewn in the bare beds; how near the streams' own water is (Wet: one in it, nought WetTo metres off); and the channels themselves, where nothing grows (their half breadth, nought where one begins). At asks what lies at a place; Painted gives the ground as drawn there (its colour linear, how it is grained in its alpha) the colour of it, and says how much of it is open gravel (over one where it is coarse) and how much open mud.
 public sealed class WaterLeft
 {
-    public const float Step = 0.05f, Seen = 0.15f, StonesEvery = 17f, Fewest = 0.1f, Certain = 2.4f, Boulder = 0.8f, Cobbles = 0.05f, MudOpens = 0.7f, Strand = 1f, SandGoes = -1.5f, OnABeach = 0.35f, BeachUnder = 5f, WetFrom = 1f, WetTo = 5f, InIt = 0.93f;
+    public const float Step = 0.05f, Seen = 0.15f, StonesEvery = 17f, Fewest = 0.1f, Certain = 2.4f, Boulder = 0.8f, Cobbles = 0.05f, MudOpens = 0.7f, Strand = 1f, SandGoes = -1.5f, OnABeach = 0.35f, BeachUnder = 5f, WetFrom = 1f, WetTo = 5f, InIt = 0.93f, ByIt = 0.4f;
     public const int ChannelEvery = 3;
 
     public int wide;
@@ -197,5 +197,5 @@ public sealed class WaterLeft
         return Mathf.Clamp01((mud - MudOpens) * 2f) * Mathf.Clamp01((open - 0.46f) * 8f);
     }
 
-    static readonly Color Shingle = new(0.66f, 0.6f, 0.5f), Silt = new(0.41f, 0.36f, 0.295f), Lush = new(0.03f, 0.075f, 0.018f);
+    static readonly Color Shingle = new(0.66f, 0.6f, 0.5f), Silt = new(0.395f, 0.36f, 0.31f), Lush = new(0.03f, 0.075f, 0.018f);
 }

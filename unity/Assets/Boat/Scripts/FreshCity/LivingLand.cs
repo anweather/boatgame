@@ -143,6 +143,7 @@ public sealed class LivingLand
             var p = land.At(c);
             if (Marsh(c, p)) return Grows.Reed;
             if (left.Bare(p) > BedFrom) return Grows.Bed;
+            if (land.v[c] < IslandShape.BeachBelow && read.land.shape.BeachAt(p) > IslandShape.BeachFrom) return Grows.Strand;
         }
         if (land.v[c] < StrandHigh && toSea.v[c] < StrandWithin) return Grows.Strand;
         if (slope > BareSlope || soil.v[c] < ThinSoil && slope > ThinSlope) return Grows.Bare;

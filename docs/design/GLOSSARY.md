@@ -81,9 +81,9 @@ and the sailing word follows once in brackets.
   A storm works by the same rule, in minutes and in the soil only (`StormGround`).
 
 **What the water left**
-: The **boulders**, **gravel** and **mud** that the long ages carried off and laid down again (`DirtLaid`, #1819, behind `-dirt-stays`, off):
-  boulders below steep ground, gravel in **fans** where a valley opens and in the shelf before a mouth, mud on flats and in the lee. The part
-  the sea takes for good is gone to **deep water**.
+: The **boulders**, **gravel**, **mud** and **sand** that the long ages carried off and laid down again (`DirtLaid`, #1819, behind `-dirt-stays`, off):
+  boulders below steep ground, gravel in **fans** where a valley opens and before a stream's mouth, mud on flats and where land shuts the water in,
+  sand (what the streams ground small, brought back by the waves) on the rest of the shore. The part the sea takes for good is gone to **deep water**.
   Mud is drained by **runnels**, thin where they begin, joining and widening to the water (`MudRunnels`).
 
 **Night look**

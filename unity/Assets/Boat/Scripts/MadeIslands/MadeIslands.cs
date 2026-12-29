@@ -15,7 +15,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
 
     public float OpenMud(Vector2 local) => shape.Left.Mud(local);
 
-    public float KeptBare(Vector2 local) => Mathf.Max(shape.Left.Bare(local), shape.Left.Wet(local));
+    public float KeptBare(Vector2 local) => Mathf.Max(shape.Left.Bare(local), Mathf.Clamp01(shape.Left.Wet(local) * 3f));
 
     public bool InWater(Vector2 local) => shape.Left.Wet(local) > WaterLeft.InIt;
 

@@ -1,5 +1,7 @@
 # What the water carries off ends up somewhere (#1819, brief 519)
 
+**After its first sight in the game (brief 522):** the beaches, the streams, the edges, the mud and the wait: `../dirt-after-the-game/README.md`.
+
 **Since then (brief 520):** life before the city reads this, the runnels are drainage that never closes, and the sea takes its floor's colour: `../dirt-and-life/README.md`.
 
 Behind `-dirt-stays` (beside `-land-first`), off. On the benches only; nobody has seen it in the game.
