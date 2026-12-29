@@ -95,7 +95,7 @@ public static class ConeSquares
         {
             float z0 = eave + each * row, z1 = Mathf.Min(back, z0 + each * 1.25f), lift = 0.1f + 0.03f * (row % 2);
             float Up(float z) => top + 0.62f * (z + 0.65f) / (d + 0.9f) + lift;
-            new Grown(r).Leaf(12, 2, (i, j) => new Vector3(Mathf.Lerp(-side, w + side, i / 12f), Up(Mathf.Lerp(z0, z1, j / 2f)) + 0.05f * (1f - j / 2f) - (i % 2 == 0 ? 0f : 0.025f), Mathf.Lerp(z0, z1, j / 2f) - (j == 0 && i % 2 == 0 ? 0.07f : 0f)), row % 3 == 1 ? CityLooks.CombedOld : Fern);
+            new Grown(r).Leaf(12, 2, (i, j) => new Vector3(Mathf.Lerp(-side, w + side, i / 12f), Up(Mathf.Lerp(z0, z1, j / 2f)) + 0.05f * (1f - j / 2f) - (i % 2 == 0 ? 0f : 0.025f), Mathf.Lerp(z0, z1, j / 2f) - (j == 0 && i % 2 == 0 ? 0.07f : 0f)), Fern);
         }
     }
 }

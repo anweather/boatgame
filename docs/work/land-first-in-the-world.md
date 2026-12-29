@@ -142,13 +142,39 @@ In plain code (`BENCH_CITY_FAULTS=1` on the ashore bench, which now also says wh
 | Seen today | In the new cities |
 |---|---|
 | chalk: a deep open pit beside the paving | none seen in six pictures |
-| chalk: wedges in the paving | **fewer, not gone.** Ground stands through 30 m of its 3,560 m of street, 0.9 m at the worst (today's Tonos: 139 m of 12,900). The cause: a lane is laid sloping to the middle of the street it meets and then cut at that street's edge, so its foot hangs over it by half the street's width of slope. The place to look at is in the table above, start A. The cliff city has the mend for it; given to every kind it took chalk to 13 m, but the cone city got two first steps too high (0.49 m) and a corner square of a chalk island was no longer level, so it is not in. In the cliff city's market a bare three-cornered patch lies in the paving beside the fountain |
-| chalk, cone, old ships: strong orange earth | not in the bench's pictures of chalk and cone, where it is brown; the game's own light must say |
+| chalk: wedges in the paving | **nearly gone.** Strips of a street no longer lie over a square's floor and no spot is left bare (below). What stays: ground stands through 30 m of its 3,560 m of street, 0.9 m at the worst (today's Tonos: 139 m of 12,900), at the feet of lanes; the place to look at is in the table above, start A. The cliff city's mend for it was tried on all kinds: it took chalk to 13 m and gave the cone two steps too high to take, so it was taken out again |
+| chalk, cone, old ships: strong orange earth | not in the bench's pictures of chalk and cone, where it is brown. The PC then saw it in the game, in the **cliff** city: that is its rock's painting, and the PC's |
 | cliff: egg sellers inside their stall's wall | **mended,** for today's cliff city too: the stall had a stone wall where its keeper is stood |
 | cone: stray stair ends, first steps too high | none: of 192 flights the highest first step is 0.20 m (24 cm is the most a foot takes); chalk 0.18, cliff 0.22 |
 | giant: a hut on stilts over a hollow | not found: no street hangs over a dip, houses stand on their pads; two stores by the landing lie 1.8 and 2.1 m under the way beside them |
 | bone: smoke like balls, round trees | not asked: the bench draws no smoke, and its three pictures show no tree |
 | not on the list: cliff | pale three-cornered slivers of rock beside a gallery's foot, as at a wall's end in chalk |
+
+## What the PC saw in the new cities, one by one
+
+The pictures and their list: `docs/research/looks/land-first-in-the-game/`. This is the part plain code can find; the cliff's rock, the flat slabs, the volcano's stair, the smoke, the black dashes and the lamps are the PC's. Counted in all eight kinds, each in its own world, before and after. **None of it was seen in the game again.**
+
+| Seen | Now | Held by |
+|---|---|---|
+| paving laid twice, pieces missing | every spot of a street or a square belongs to one of them. Bare spots: up to 1,364 in a city, now 0. A second floor over the first: 0.6 % of the chalk city, 0.2 % or less elsewhere | `OneFloorTests` |
+| paving that ends in the air | it runs down into the ground where it ends: none left but one in chalk. The humps at `chalk-main0` and `bone-market1` are the backs of small stone bridges, and stay | `OneFloorTests` |
+| people | in the water: 134 in the stilt city through a day, now 1 to 3; shoulder to shoulder: 165 in the giant's city, now 37, and 151 among the ships, now 108. The market on the great ship's deck has 21 people at noon, 14 of them at its stalls; it had 3. No keeper stands in a stall's wall | `FolkStandWellTests` |
+| the slip | see below: **not mended, the PC must look** | |
+| gables short of the roof | the wall follows the bent roof up to its underside, in every roof made that way: the giant's houses, a works in the chalk city, a shop on stilts | `GablesReachTheRoofTests` |
+| the small top roof that floats | on four short posts, its ends closed | seen on the bench |
+| the stall's ragged roof boards | five even courses of fern, one edge | seen on the bench |
+| gaps in the decks | a plank was left out wherever another deck lay under its middle, though not under its ends. Holes a foot could go through: 2,795 spots in the stilt city, now 0; the squares' boards now reach the walks beside them | `SightsStandWellTests` |
+| sand on house walls | **not found in the plain ground:** nowhere in the salt city is it higher than a house's floor within 25 cm of a wall. A house stands on the top of a dike and the ground falls away from it; if the game shows more, its drawn ground differs from the ground that is reckoned with | counted, not held |
+| signs in the eye, three in one place | a post stands past the edge of any square, never in a house, and streets that meet within 7 m share one post, a board for each. Posts close by another, before: cone 63, stilt 50, cliff 34, salt 22, chalk 21, giant 4, bone 4; now 0 everywhere. In a square: up to 9, now 0. A few street ends have no room and no sign: chalk 4, cone 3, salt 2 | `SightsStandWellTests` |
+
+The roof's gables, the giant's well roof and the volcano's stall are kits today's cities use too, so these three show **without** `-land-first` as well; the rest is behind the switch or `-paved-streets`.
+
+**The slip.** Before a ship is ordered there is, in the plan and in the pieces of every city, a yard of about 17 by 41 m at the slip's head, with the way down into the water: chalk a long thatched shed with a cradle and stacks of timber, bone great ribs over a way of keels, cliff a cave with a way, cone a shed on black sand, salt an open frame. On the bench, from the PC's own standing place, it reads as a slip at once (pictures below). In `bone-slip.jpg` from the game it is **not drawn at all**. It is there after an island is written and read back. So it is lost between the city's sums and the screen, which needs Unity to see. In bone and cliff the yard is the only building in its 64 m tile, in chalk, cone and salt it is not. To look at: the object "Tile" at the yard, its `LODGroup`, whether its whole skins are enabled, and an exception in a job "a tile's whole skin" (`CityLaying.Tile`).
+
+![the bone city's slip, and the chalk city's under it](../research/looks/land-first-in-the-game/after/slips-on-the-bench.jpg)
+![the stilt city's boards, the volcano city's stall, the giant's house and well](../research/looks/land-first-in-the-game/after/shapes-on-the-bench.jpg)
+
+![one floor at each place](../research/looks/land-first-in-the-game/after/one-floor-on-the-bench.jpg)
 
 ## What is red on this branch, and why
 

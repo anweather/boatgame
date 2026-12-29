@@ -967,9 +967,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   4 m, the players within 5.3 m; the pennants up to 42.7 degrees apart (the limit 10; not looked into, likely the world put on another seed
   under a running game, the sea's wind on the joiner taking it a moment later).
 - **The walk in Mawas stuck** at (100714, 24704), point 1,162 of 1,405 (2,256 m), in its own scene and in the world
-  alike (C68 found it): a street sign's post (`CityHouses.Signs`, a 0.1 m pole with a collider) stood on Saval Street,
+  alike (C68 found it): a street sign's post (`CitySigns, drawn by CityHouses.Sign`, a 0.1 m pole with a collider) stood on Saval Street,
   the main street, at the corner where the street it named ended. Since C71 a sign is never laid on another street
-  (`CityHouses.SignSpot`, `OnAStreet`: `SignClear` off every street's edge; the other side, then farther in, else left
+  (`CitySigns.SignSpot`, `OnAStreet`: `SignClear` off every street's edge; the other side, then farther in, else left
   out; `CITY laid` says how many moved): Mawas 101 of the plan's 102, 22 moved, 1 left out, and the walk reaches its end dry (2,695 m, 14 of 1,671 half-seconds off the streets, none in the water; `city.mjs --walk`); Rik 106 of 106, 18 moved.
 - **The fair wind and the crew's own boat (C71):** the sail-in jump brings the boat the host is aboard (`Jump`, `Aboard`;
   the raft by `Castaway.SkipTo` when aboard none) `SailInSeconds` (300 s) of its pace (`BoatPace`'s fair-weather pace: the raft
@@ -1112,7 +1112,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
     touches no Unity object runs on a worker in the order the lay took them before, so the same plan lays the same
     city: the paving (streets, squares, door quays, open ground), the plots' buildings, the market and its floor, the door
     paths, the fronts, the buildings' tiles and their vertices (`CityHouses.TilesOf`: since C79 the tiles side by side,
-    each kit's recipe in one tile only and its leaves never read there), the signs' spots (`CityHouses.SignSpots`), the
+    each kit's recipe in one tile only and its leaves never read there), the signs' spots (`CitySigns.SignSpots`), the
     furniture and its tiles, the bone cobbles' pixels (`CityGround.CobblesWorked`, alongside the rest, handed over by
     `CityGround.Worked`), and the ground's skins cut into 64 m tiles with their normals summed (`CityGround.CutUp`,
     C79). The island's ground is read through its own locked tiles (`MadeGround`). `CITY sums on a worker` says what each
