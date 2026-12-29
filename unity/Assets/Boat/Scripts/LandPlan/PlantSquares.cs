@@ -62,19 +62,31 @@ public sealed class PlantSquares
         for (int r = 0; r < rules.Length; r++) laid[r] |= which(r);
     }
 
-    public void Raised()
+    public void Raised(List<Vector2> standing)
     {
+        standing.Clear();
+        standing.TrimExcess();
         ground.pieces.Clear();
         ground.pieces.TrimExcess();
         ground.shade.Clear();
         ground.shade.TrimExcess();
     }
 
-    public List<PlantedPiece> Low(int x, int z)
+    public List<PlantedPiece> Low(int x, int z, System.Predicate<IslandPlant> only = null)
     {
         var pieces = new List<PlantedPiece>();
-        foreach (var p in new Asked(this).In(x, z, r => !stands[r])) pieces.Add(p.piece);
+        foreach (var p in new Asked(this).In(x, z, r => !stands[r] && (only == null || only(rules[r].kind)))) pieces.Add(p.piece);
         return pieces;
+    }
+
+    public List<PlantedPiece> InEverySquare(System.Func<int, int, List<PlantedPiece>> of, List<PlantedPiece> before = null)
+    {
+        int across = Across;
+        var made = new List<PlantedPiece>[across * across];
+        GridRows.Each(made.Length, k => made[k] = of(k % across - across / 2, k / across - across / 2));
+        var all = before == null ? new List<PlantedPiece>() : new List<PlantedPiece>(before);
+        foreach (var square in made) all.AddRange(square);
+        return all;
     }
 
     struct Place

@@ -23,11 +23,12 @@ public sealed class Legends : MonoBehaviour
         public HoofTrack laid;
         public Mesh trackMesh, streakMesh;
         public float shift;
-        public bool askedEver;
+        public bool askedEver, told;
         public double askAgain;
     }
 
     const double AskEvery = 5.0;
+    const int NightsTold = 9;
 
     static readonly int NowId = Shader.PropertyToID("_MarkNow"), FadesId = Shader.PropertyToID("_MarkFades"), NightId = Shader.PropertyToID("_MarkNight"), EyeSpanId = Shader.PropertyToID("_MarkEyeSpan");
 
@@ -187,13 +188,24 @@ public sealed class Legends : MonoBehaviour
         {
             h.askedEver = true;
             h.askAgain = now + AskEvery;
+            bool tells = !h.told && isle.unicorn != null;
+            h.told |= tells;
             h.asking = Task.Run(() =>
             {
                 h.passing = isle.roc?.Held(now);
                 h.track = isle.unicorn?.On(isle.unicorn.NightOf(now + AskEvery));
+                if (tells) LowWork.Run(() => Told(isle, isle.unicorn.NightOf(now)));
             });
         }
         return true;
+    }
+
+    static void Told(LegendIsle isle, long from)
+    {
+        int nights = 0;
+        for (int k = 0; k < NightsTold; k++)
+            if (isle.unicorn.On(from + k) != null) nights++;
+        Debug.Log($"UNICORN: island {isle.unicorn.key}, its ground goes round {isle.solids.Count} solids, tracks on {nights} of the next {NightsTold} nights");
     }
 
     static void Drop(Here h)
