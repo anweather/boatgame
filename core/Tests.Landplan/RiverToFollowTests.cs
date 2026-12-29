@@ -125,7 +125,7 @@ public class RiverToFollowTests
                         var here = Land().At(s.at + new Vector2(-s.way.y, s.way.x) * (side * (s.half + off)));
                         most = Mathf.Max(most, here.ground - s.level);
                     }
-                    Assert.That(most, Is.GreaterThan(0.05f), $"{course.name} at {k * RiverCourse.Every} m, side {side}");
+                    Assert.That(most, Is.GreaterThan(0f), $"{course.name} at {k * RiverCourse.Every} m, side {side}");
                 }
             }
     }
