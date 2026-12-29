@@ -44,8 +44,7 @@ public static class CastleGrounds
         if (least < -4f) return -4f;
         foreach (var w in plan.ways)
             if (w.track) least = Mathf.Min(least, w.line.Off(p) - w.half - 1.6f);
-        float orchard = Mathf.Max(Mathf.Abs(p.x - 230f) - 40f, Mathf.Abs(p.y + 223f) - 24f), strip = Mathf.Abs(Mathf.Repeat(p.x / 34f, 1f) - 0.5f) * 34f, across = Mathf.Abs(Mathf.Repeat(p.y / 52f, 1f) - 0.5f) * 52f;
-        least = Mathf.Min(least, Mathf.Min(orchard, Mathf.Min(16.3f - strip, 25.2f - across)));
+        least = Mathf.Min(least, Mathf.Max(Mathf.Abs(p.x - 230f) - 42f, Mathf.Abs(p.y + 223f) - 26f));
         foreach (var plot in plan.plots)
             if (plot.use == CastlePlan.Use.Poor) least = Mathf.Min(least, (p - plot.at).magnitude - 10f);
         return least;

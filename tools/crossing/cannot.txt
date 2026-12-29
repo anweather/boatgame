@@ -202,6 +202,7 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+CastleTown/CastleRock.cs lays the land plan's broken cliffs, whose code does not cross (BrokenCliffs, a ref handed back); a page is given the rock already laid
 CastleTown/CastleRecipe.cs finds a recipe's file on the disk and lays its values by their names (reflection, RecipeFields); a page is given the town already laid
 FreshCity/RecipeFields.cs lays a recipe's values on an object by their names (reflection), which the turner has not got
 FreshCity/RecipeMistake.cs is an exception of its own, which the turner has not got; only the recipes' readers throw it

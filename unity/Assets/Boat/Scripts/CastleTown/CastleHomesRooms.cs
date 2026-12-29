@@ -1,0 +1,222 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Behind the doors of the castle town (#1824): a ground floor that is a room and not a block, for the inn, the baker, the smith and one noble house, and the shops' shallow insides one looks into over the counter.
+public sealed partial class CastleHomes
+{
+    const float Thick = 0.42f;
+
+    static readonly Color32 Lime = new(222, 210, 184, 255), Boarded = new(128, 96, 64, 255);
+
+    void Hollow(float x0, float x1, float z0, float z1, float low, float high, CastleStuff stuff, Color32 stone, List<CastleHole> front, List<CastleHole> rear)
+    {
+        const CastleMason.Side hid = CastleMason.Side.Under | CastleMason.Side.Top;
+        float t = Thick * 0.5f;
+        m.Use(stuff, stone);
+        m.Box(x0, x1, low, 0.001f, z0, z1, hid);
+        m.insideDark = true;
+        front.Sort((a, b) => a.mid.CompareTo(b.mid));
+        rear.Sort((a, b) => a.mid.CompareTo(b.mid));
+        void Side(Vector2 a, Vector2 b, List<CastleHole> holes)
+        {
+            m.Use(stuff, stone);
+            m.Wall(a, b, 0f, high, Thick, holes, hid | CastleMason.Side.Ends);
+        }
+        Side(new Vector2(x1, z1 - t), new Vector2(x0, z1 - t), front);
+        Side(new Vector2(x0, z0 + t), new Vector2(x1, z0 + t), rear);
+        Side(new Vector2(x1 - t, z0), new Vector2(x1 - t, z1), null);
+        Side(new Vector2(x0 + t, z1), new Vector2(x0 + t, z0), null);
+        m.insideDark = false;
+        m.indoors = true;
+        m.solid = false;
+        m.Use(CastleStuff.Plaster, Lime, CastleSeen.Close);
+        m.Quad(new Vector3(x1 - Thick - 0.01f, 0f, z0 + Thick), new Vector3(x1 - Thick - 0.01f, high, z0 + Thick), new Vector3(x1 - Thick - 0.01f, high, z1 - Thick), new Vector3(x1 - Thick - 0.01f, 0f, z1 - Thick));
+        m.Quad(new Vector3(x0 + Thick + 0.01f, 0f, z1 - Thick), new Vector3(x0 + Thick + 0.01f, high, z1 - Thick), new Vector3(x0 + Thick + 0.01f, high, z0 + Thick), new Vector3(x0 + Thick + 0.01f, 0f, z0 + Thick));
+        m.solid = true;
+        m.Use(CastleStuff.Boards, Boarded, CastleSeen.Wide);
+        m.Quad(new Vector3(x0, 0f, z0), new Vector3(x0, 0f, z1), new Vector3(x1, 0f, z1), new Vector3(x1, 0f, z0));
+        m.Use(CastleStuff.Planks, new Color32(150, 118, 82, 255), CastleSeen.Close);
+        m.Quad(new Vector3(x0, high, z0), new Vector3(x1, high, z0), new Vector3(x1, high, z1), new Vector3(x0, high, z1));
+        m.Use(CastleStuff.Timber, Pick(Timbers, 16), CastleSeen.Close);
+        for (float x = x0 + 0.9f; x < x1 - 0.5f; x += 1.15f) m.Box(x - 0.09f, x + 0.09f, high - 0.22f, high, z0 + Thick, z1 - Thick, CastleMason.Side.Top | CastleMason.Side.Back | CastleMason.Side.Front);
+        m.indoors = false;
+    }
+
+    static CastleHole Gap(float mid, float wide, float sill, float high) => new(mid, wide, sill, high, CastleHoleFill.Open, false, true);
+
+    void OpenDoor(CastleFront face, float u, float wide, float high, Color32 leaf, bool stone)
+    {
+        bool was = m.solid;
+        float half = wide * 0.5f;
+        m.solid = false;
+        m.Use(CastleStuff.Planks, leaf, CastleSeen.Close);
+        Vector3 hinge = face.P(u - half + 0.04f, 0.02f, -Thick), tip = face.P(u - half + 0.18f, 0.02f, -Thick - wide * 0.94f);
+        m.Beam(new Vector3(hinge.x, high * 0.5f, hinge.z), new Vector3(tip.x, high * 0.5f, tip.z), 0.06f, high - 0.04f);
+        m.Use(stone ? CastleStuff.Ashlar : CastleStuff.Timber, stone ? new Color32(214, 204, 184, 255) : new Color32(78, 58, 42, 255), CastleSeen.Close);
+        face.Proud(u - half - 0.15f, u - half, 0f, high, 0f, 0.1f);
+        face.Proud(u + half, u + half + 0.15f, 0f, high, 0f, 0.1f);
+        face.Proud(u - half - 0.2f, u + half + 0.2f, high, high + 0.2f, 0f, 0.13f);
+        m.solid = was;
+        m.Use(CastleStuff.Ashlar, new Color32(176, 168, 150, 255), CastleSeen.Close);
+        face.Proud(u - half - 0.1f, u + half + 0.1f, -0.5f, 0f, 0f, 0.38f);
+    }
+
+    void Recess(CastleFront face, float from, float to, float low, float high, CastleTrade trade)
+    {
+        const float deep = 1.5f;
+        bool was = m.solid;
+        m.solid = false;
+        m.indoors = true;
+        m.Use(CastleStuff.Plaster, new Color32(178, 158, 128, 255), CastleSeen.Close);
+        m.Quad(face.P(from, low, -deep), face.P(to, low, -deep), face.P(to, high, -deep), face.P(from, high, -deep));
+        foreach (float u in new[] { from, to }) m.Quad(face.P(u, low, 0f), face.P(u, low, -deep), face.P(u, high, -deep), face.P(u, high, 0f));
+        m.Use(CastleStuff.Planks, new Color32(120, 92, 62, 255), CastleSeen.Close);
+        m.Quad(face.P(from, high, 0f), face.P(from, high, -deep), face.P(to, high, -deep), face.P(to, high, 0f));
+        m.Quad(face.P(from, low, 0f), face.P(to, low, 0f), face.P(to, low, -deep), face.P(from, low, -deep));
+        var goods = new CastleGoods(m, plot.seed + 3);
+        Vector3 along = (face.P(1f, 0f, 0f) - face.P(0f, 0f, 0f)).normalized;
+        for (int shelf = 0; shelf < 2; shelf++)
+        {
+            float y = low + 0.42f + shelf * 0.52f;
+            m.Use(CastleStuff.Planks, new Color32(132, 102, 70, 255), CastleSeen.Close);
+            face.Proud(from, to, y - 0.04f, y, -deep, -deep + 0.34f);
+            int k = 0;
+            for (float u = from + 0.28f; u < to - 0.2f; u += 0.44f)
+                if (Seeded.Unit(plot.seed, k++, 40 + shelf) < 0.86f) goods.One(trade, face.P(u, y, -deep + 0.18f), along, k + shelf * 20);
+        }
+        m.indoors = false;
+        m.solid = was;
+    }
+
+    void Table(float x, float z, float half, bool cups = true)
+    {
+        m.Use(CastleStuff.Planks, new Color32(124, 90, 58, 255), CastleSeen.Close);
+        m.Cube(x, 0.7f, z, half * 2f, 0.07f, 0.85f);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            m.Cube(x + s * (half - 0.25f), 0f, z, 0.1f, 0.7f, 0.6f, CastleMason.Side.Under | CastleMason.Side.Top);
+            m.Cube(x, 0.4f, z + s * 0.72f, half * 1.9f, 0.05f, 0.28f);
+            for (int e = -1; e <= 1; e += 2) m.Cube(x + e * (half - 0.3f), 0f, z + s * 0.72f, 0.08f, 0.4f, 0.24f, CastleMason.Side.Under | CastleMason.Side.Top);
+        }
+        if (!cups) return;
+        m.solid = false;
+        for (int k = 0; k < 4; k++)
+        {
+            m.Use(CastleStuff.Hide, k % 2 == 0 ? new Color32(150, 112, 70, 255) : new Color32(168, 98, 66, 255), CastleSeen.Near);
+            m.Drum(x - half + 0.4f + k * (half * 2f - 0.8f) / 3f, z + 0.18f * (k % 2 * 2 - 1), 0.045f, 0.05f, 0.77f, 0.89f, 7);
+        }
+        m.solid = true;
+    }
+
+    void Fire(float x, float z, float high, bool oven)
+    {
+        m.Use(CastleStuff.Rubble, new Color32(150, 128, 106, 255), CastleSeen.Close);
+        for (int s = -1; s <= 1; s += 2) m.Box(x + s * 1.05f - 0.22f, x + s * 1.05f + 0.22f, 0f, 1.35f, z, z + 0.9f, CastleMason.Side.Under);
+        m.Box(x - 1.4f, x + 1.4f, 1.35f, 1.62f, z, z + 1f);
+        m.Pavilion(x - 1.3f, x + 1.3f, z, z + 0.95f, 1.62f, high, 0.45f, 0.3f);
+        m.Box(x - 0.83f, x + 0.83f, 0f, oven ? 0.75f : 0.16f, z, z + 0.86f, CastleMason.Side.Under);
+        m.solid = false;
+        m.Use(CastleStuff.Iron, new Color32(24, 20, 18, 255), CastleSeen.Close);
+        m.Quad(new Vector3(x - 0.83f, 0.1f, z + 0.12f), new Vector3(x - 0.83f, 1.35f, z + 0.12f), new Vector3(x + 0.83f, 1.35f, z + 0.12f), new Vector3(x + 0.83f, 0.1f, z + 0.12f));
+        float y = oven ? 0.78f : 0.2f;
+        for (int k = 0; k < 6; k++)
+        {
+            m.Use(CastleStuff.Lamp, new Color32(255, (byte)(104 + 50 * (k % 3)), 40, 255), CastleSeen.Close);
+            m.Drum(x - 0.4f + k * 0.16f, z + 0.42f + 0.08f * (k % 2), 0.08f, 0f, y, y + 0.25f + 0.2f * Seeded.Unit(k, 9), 5, k * 23f, false);
+        }
+        m.solid = true;
+    }
+
+    void Lantern(float x, float y, float z)
+    {
+        m.solid = false;
+        m.Use(CastleStuff.Iron, new Color32(44, 40, 38, 255), CastleSeen.Near);
+        m.Beam(new Vector3(x, y + 0.9f, z), new Vector3(x, y + 0.25f, z), 0.02f, 0.02f);
+        m.Use(CastleStuff.Lamp, new Color32(255, 200, 118, 255), CastleSeen.Close);
+        m.Drum(x, z, 0.07f, 0.1f, y, y + 0.24f, 7, 0f, true, true);
+        m.solid = true;
+    }
+
+    void Racked(float x, float z, float turn, int many)
+    {
+        var was = m.Within(x, 0f, z, turn);
+        for (int k = 0; k < many; k++)
+            for (int row = 0; row < 2; row++)
+            {
+                float u = (k + 0.5f - many * 0.5f) * 0.82f, y = 0.42f + row * 0.76f;
+                m.Use(CastleStuff.Planks, new Color32(140, 104, 66, 255), CastleSeen.Close);
+                m.Loft(new[] { new Vector3(u, y, 0.05f), new Vector3(u, y, 0.45f), new Vector3(u, y, 0.85f) }, new[] { new Vector2(0.28f, 0.28f), new Vector2(0.36f, 0.36f), new Vector2(0.28f, 0.28f) }, 10);
+                m.Use(CastleStuff.Timber, new Color32(92, 70, 48, 255), CastleSeen.Near);
+                m.Box(u - 0.4f, u + 0.4f, y - 0.42f, y - 0.3f, 0.1f, 0.8f);
+            }
+        m.Set(was);
+    }
+
+    void InnRoom(float w, float back, float d, float high)
+    {
+        m.indoors = true;
+        Table(-w * 0.45f, d - 2.2f, 1.3f);
+        Table(w * 0.42f, d - 2.6f, 1.2f);
+        Table(-w * 0.5f, -back + 3.4f, 1.2f);
+        Fire(w * 0.05f, -back + Thick, high, false);
+        Racked(w - 2.6f, -back + Thick, 0f, 3);
+        m.Use(CastleStuff.Planks, new Color32(112, 80, 52, 255), CastleSeen.Close);
+        m.Box(w - 4.2f, w - 0.9f, 0f, 1.05f, -back + 2.5f, -back + 3f, CastleMason.Side.Under);
+        m.Box(w - 4.3f, w - 0.8f, 1.05f, 1.12f, -back + 2.4f, -back + 3.1f);
+        var pots = new CastleGoods(m, plot.seed);
+        for (int k = 0; k < 4; k++) pots.One(CastleTrade.Pots, new Vector3(w - 4f + k * 0.8f, 1.12f, -back + 2.75f), Vector3.right, k);
+        Lantern(-w * 0.45f, high - 1f, d - 2.2f);
+        Lantern(w * 0.42f, high - 1f, d - 2.6f);
+        Lantern(w - 2.6f, high - 1f, -back + 3.4f);
+        m.indoors = false;
+    }
+
+    void BakeRoom(float w, float back, float d, float high)
+    {
+        m.indoors = true;
+        Fire(-w * 0.2f, -back + Thick, high, true);
+        Table(-w * 0.3f, -back + 3.6f, 1.1f, false);
+        var goods = new CastleGoods(m, plot.seed + 1);
+        for (int k = 0; k < 4; k++) goods.One(CastleTrade.Baker, new Vector3(-w * 0.3f - 0.8f + k * 0.5f, 0.77f, -back + 3.6f), Vector3.right, k);
+        m.Use(CastleStuff.Cloth, new Color32(204, 190, 158, 255), CastleSeen.Close);
+        foreach (var (x, z) in new[] { (w - 0.9f, -back + 0.95f), (w - 1.5f, -back + 0.9f), (w - 0.95f, -back + 1.6f) }) m.Loft(new[] { new Vector3(x, 0.02f, z), new Vector3(x, 0.3f, z), new Vector3(x, 0.62f, z), new Vector3(x, 0.78f, z) }, new[] { new Vector2(0.26f, 0.22f), new Vector2(0.3f, 0.26f), new Vector2(0.24f, 0.2f), new Vector2(0.08f, 0.07f) }, 8);
+        Lantern(0f, high - 1f, d - 1.8f);
+        m.indoors = false;
+    }
+
+    void NobleRoom(float w, float z0, float z1, float high)
+    {
+        m.indoors = true;
+        float mid = (z0 + z1) * 0.5f;
+        Fire(-w * 0.45f, z0 + Thick, high, false);
+        Table(w * 0.35f, mid, 1.5f);
+        m.solid = false;
+        m.Use(CastleStuff.Cloth, new Color32(126, 40, 38, 255), CastleSeen.Close);
+        m.Box(-w * 0.45f - 1.3f, -w * 0.45f + 1.3f, 0f, 0.015f, z0 + 1.9f, z0 + 3.4f);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            m.Use(CastleStuff.Cloth, s < 0 ? new Color32(44, 66, 104, 255) : new Color32(120, 92, 40, 255), CastleSeen.Close);
+            m.Box(s * w * 0.62f - 0.7f + 0.3f, s * w * 0.62f + 0.7f + 0.3f, 1f, 2.9f, z0 + Thick + 0.02f, z0 + Thick + 0.05f);
+        }
+        m.solid = true;
+        m.Use(CastleStuff.Planks, new Color32(92, 62, 40, 255), CastleSeen.Close);
+        m.Box(w - Thick - 0.6f, w - Thick, 0f, 1f, mid - 0.9f, mid + 0.9f, CastleMason.Side.Under);
+        m.Cube(-w * 0.45f + 1.9f, 0f, z0 + 2.3f, 0.6f, 0.46f, 0.6f);
+        m.Cube(-w * 0.45f + 2.17f, 0.46f, z0 + 2.3f, 0.08f, 0.8f, 0.6f);
+        new CastleGoods(m, plot.seed).One(CastleTrade.Pots, new Vector3(w - Thick - 0.3f, 1f, mid), Vector3.right, 2);
+        Lantern(w * 0.35f, high - 1f, mid);
+        m.indoors = false;
+    }
+
+    void SmithRoom(float x0, float x1, float z0, float z1, float high)
+    {
+        m.indoors = true;
+        m.Use(CastleStuff.Planks, new Color32(104, 76, 50, 255), CastleSeen.Close);
+        m.Box(x0 + Thick + 0.05f, x0 + Thick + 2f, 0f, 0.42f, z0 + Thick, z0 + Thick + 1f, CastleMason.Side.Under);
+        m.Use(CastleStuff.Cloth, new Color32(126, 104, 76, 255), CastleSeen.Close);
+        m.Box(x0 + Thick + 0.1f, x0 + Thick + 1.95f, 0.42f, 0.54f, z0 + Thick + 0.04f, z0 + Thick + 0.96f, CastleMason.Side.Under);
+        Table((x0 + x1) * 0.5f + 1f, (z0 + z1) * 0.5f - 0.2f, 0.7f);
+        Lantern((x0 + x1) * 0.5f, high - 1f, (z0 + z1) * 0.5f);
+        m.indoors = false;
+    }
+}

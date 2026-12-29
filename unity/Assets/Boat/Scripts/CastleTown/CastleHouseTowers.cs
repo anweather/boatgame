@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class CastleHouse
 {
     const int Sides = 24;
-    const float Each = 360f / Sides, TowerIn = TowerOut - TowerThick, Belvedere = 5.6f;
+    const float Each = 360f / Sides, TowerIn = TowerOut - TowerThick, Belvedere = 5.6f, ConeHigh = 25.5f;
 
     void Tower(int storey, int quarter)
     {
@@ -69,20 +69,26 @@ public sealed partial class CastleHouse
         m.Use(CastleStuff.Timber, Oak, CastleSeen.Close);
         m.Drum(TowerAt, TowerAt, TowerOut - 1f, TowerOut - 1f, y + Belvedere + 0.3f, y + Belvedere + 0.5f, Sides, 0f, false, true);
         m.Use(CastleStuff.Slate, Roof);
-        m.Drum(TowerAt, TowerAt, TowerOut + 0.6f, 9.6f, eave, eave + 5.2f, Sides, 0f, false);
-        m.Drum(TowerAt, TowerAt, 9.6f, 2f, eave + 5.2f, eave + 17f, Sides, 0f, true);
-        for (int k = 0; k < 6; k++) Dormer(k * 60f + 15f, eave + 1.2f);
+        m.Drum(TowerAt, TowerAt, TowerOut + 0.6f, 10.8f, eave, eave + 5.4f, Sides, 0f, false);
+        m.Drum(TowerAt, TowerAt, 10.8f, 2f, eave + 5.4f, eave + ConeHigh, Sides, 0f, true);
+        for (int k = 0; k < 6; k++) Dormer(k * 60f + 15f, eave + 0.6f, 12.6f, 1.3f, 4f, 2.4f);
+        for (int k = 0; k < 6; k++) Dormer(k * 60f + 45f, eave + 9f, 9.3f, 0.75f, 2.2f, 1.4f);
+        foreach (float turn in new[] { 0f, 105f, 225f, 330f })
+        {
+            Vector2 at = V(TowerAt, TowerAt) + CastleMason.Round(9.4f, turn);
+            Chimney(at.x, at.y, eave + 4f, eave + ConeHigh * 0.86f);
+        }
         m.Use(CastleStuff.Ashlar, Trim);
-        m.Drum(TowerAt, TowerAt, 2.1f, 2.1f, eave + 16.6f, eave + 17.4f, 12, 0f, true);
+        m.Drum(TowerAt, TowerAt, 2.1f, 2.1f, eave + ConeHigh - 0.4f, eave + ConeHigh + 0.4f, 12, 0f, true);
         for (int k = 0; k < 6; k++)
         {
             Vector2 at = V(TowerAt, TowerAt) + CastleMason.Round(1.6f, k * 60f);
-            m.Drum(at.x, at.y, 0.2f, 0.2f, eave + 17.4f, eave + 19.8f, 6, 0f, false);
+            m.Drum(at.x, at.y, 0.2f, 0.2f, eave + ConeHigh + 0.4f, eave + ConeHigh + 3.4f, 6, 0f, false);
         }
-        m.Drum(TowerAt, TowerAt, 2f, 2.1f, eave + 19.8f, eave + 20.3f, 12);
+        m.Drum(TowerAt, TowerAt, 2f, 2.1f, eave + ConeHigh + 3.4f, eave + ConeHigh + 3.9f, 12);
         m.Use(CastleStuff.Slate, Roof);
-        m.Drum(TowerAt, TowerAt, 2f, 0f, eave + 20.3f, eave + 24.6f, 12);
-        Finial(TowerAt, TowerAt, eave + 24.2f, 1.9f);
+        m.Drum(TowerAt, TowerAt, 2f, 0f, eave + ConeHigh + 3.9f, eave + ConeHigh + 10.4f, 12);
+        Finial(TowerAt, TowerAt, eave + ConeHigh + 10f, 1.9f);
     }
 
     void Finial(float x, float z, float y, float high)
@@ -93,11 +99,11 @@ public sealed partial class CastleHouse
         m.Drum(x, z, 0.36f, 0.05f, y + high * 0.55f, y + high * 0.72f, 6, 0f, false);
     }
 
-    void Dormer(float turn, float y)
+    void Dormer(float turn, float y, float out_, float half, float high, float back)
     {
-        Vector2 at = V(TowerAt, TowerAt) + CastleMason.Round(12.1f, turn);
+        Vector2 at = V(TowerAt, TowerAt) + CastleMason.Round(out_, turn);
         var was = m.Within(at.x, y, at.y, turn - 90f);
-        Lucarne(1f, 2.6f, 1.5f);
+        Lucarne(half, high, back);
         m.Set(was);
     }
 
@@ -109,14 +115,14 @@ public sealed partial class CastleHouse
         m.Box(-half, -half + 0.3f, -0.9f, high, -back, 0.6f, CastleMason.Side.Under | CastleMason.Side.Back);
         m.Box(half - 0.3f, half, -0.9f, high, -back, 0.6f, CastleMason.Side.Under | CastleMason.Side.Back);
         m.Use(CastleStuff.Slate, Roof, CastleSeen.Wide);
-        m.Gable(-half - 0.15f, half + 0.15f, -back - 0.8f, 0.7f, high, half * 1.5f, 0f, 0.15f, true);
+        m.Gable(-half - 0.15f, half + 0.15f, -back - 0.8f, 0.7f, high, half * 2f, 0f, 0.15f, true);
         m.Use(CastleStuff.Ashlar, Trim, CastleSeen.Wide);
-        m.GableEnd(-half - 0.3f, half + 0.3f, high, half * 1.9f, 1.05f, true);
-        m.GableEnd(-half - 0.3f, half + 0.3f, high, half * 1.9f, 0.75f, false);
+        m.GableEnd(-half - 0.3f, half + 0.3f, high, half * 2.4f, 1.05f, true);
+        m.GableEnd(-half - 0.3f, half + 0.3f, high, half * 2.4f, 0.75f, false);
         m.seen = CastleSeen.Close;
-        m.Drum(0f, 0.9f, 0.16f, 0.02f, high + half * 1.8f, high + half * 1.8f + 1.1f, 4, 45f, false);
-        m.Drum(-half - 0.1f, 0.9f, 0.2f, 0.03f, high, high + 1.2f, 4, 45f, false);
-        m.Drum(half + 0.1f, 0.9f, 0.2f, 0.03f, high, high + 1.2f, 4, 45f, false);
+        m.Drum(0f, 0.9f, 0.16f, 0.02f, high + half * 2.3f, high + half * 2.3f + 1.4f, 4, 45f, false);
+        m.Drum(-half - 0.1f, 0.9f, 0.2f, 0.03f, high, high + half * 1.6f, 4, 45f, false);
+        m.Drum(half + 0.1f, 0.9f, 0.2f, 0.03f, high, high + half * 1.6f, 4, 45f, false);
     }
 
     void Foot(int quarter)

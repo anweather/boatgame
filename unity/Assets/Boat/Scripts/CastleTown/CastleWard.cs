@@ -10,12 +10,14 @@ public sealed class CastleWard
 
     readonly CastlePlan plan;
     readonly CastleMason m;
+    readonly CastleBeasts beasts;
     readonly CastleThings things;
 
     public CastleWard(CastlePlan plan, CastleMason mason)
     {
         this.plan = plan;
         m = mason;
+        beasts = new CastleBeasts(plan, mason);
         things = new CastleThings(plan, mason);
     }
 
@@ -73,9 +75,9 @@ public sealed class CastleWard
         things.At(StableYard.x + 9.6f, StableYard.y - 5.5f, 200f);
         things.Cart(true);
         things.At(StableYard.x - 1f, StableYard.y + 5f, 100f);
-        Horse(new Color32(112, 74, 48, 255));
+        beasts.Horse(null, 0f, 0, false, true);
         things.At(StableYard.x + 7f, StableYard.y + 1.6f, 250f);
-        Horse(new Color32(70, 56, 48, 255));
+        beasts.Horse(null, 0f, 1);
         things.Fence(StableYard + new Vector2(-wing + 0.4f, -yard - 1f), StableYard + new Vector2(-3f, -yard - 1f));
         things.Fence(StableYard + new Vector2(3f, -yard - 1f), StableYard + new Vector2(wing - 0.4f, -yard - 1f));
     }
@@ -104,7 +106,7 @@ public sealed class CastleWard
             m.Box(mid - 0.6f, mid + 0.6f, 1.05f, 1.22f, -d + 0.52f, -d + 0.98f, CastleMason.Side.Under);
             if (k % 3 != 1) continue;
             var was = m.Within(mid, 0.02f, -0.5f, 172f);
-            Horse(k % 2 == 0 ? new Color32(126, 88, 58, 255) : new Color32(178, 160, 132, 255));
+            beasts.Horse(null, 0f, k + 2, k % 2 == 0);
             m.Set(was);
         }
         m.Use(CastleStuff.Timber, Oak, CastleSeen.Close);
@@ -116,27 +118,6 @@ public sealed class CastleWard
         m.GableEnd(-d, d, high, d * 0.95f, w, true);
         m.GableEnd(-d, d, high, d * 0.95f, -w, false);
         m.Set(turned);
-    }
-
-    void Horse(Color32 coat)
-    {
-        bool was = m.solid;
-        m.solid = false;
-        var mane = new Color32((byte)(coat.r * 0.45f), (byte)(coat.g * 0.45f), (byte)(coat.b * 0.45f), 255);
-        m.Use(CastleStuff.Skin, coat, CastleSeen.Close);
-        m.Eight(i => new Vector3((i & 1) == 0 ? -0.29f : 0.29f, (i & 2) == 0 ? 0.92f : (i & 4) == 0 ? 1.52f : 1.56f, (i & 4) == 0 ? -0.85f : 0.7f));
-        foreach (var (x, z) in new[] { (-0.18f, -0.72f), (0.18f, -0.72f), (-0.18f, 0.56f), (0.18f, 0.56f) })
-        {
-            m.Drum(x, z, 0.055f, 0.12f, 0.08f, 1f, 6, 0f, false);
-            m.Drum(x, z, 0.08f, 0.06f, 0f, 0.1f, 6, 0f, false);
-        }
-        m.Beam(new Vector3(0f, 1.36f, 0.55f), new Vector3(0f, 2.02f, 1.12f), 0.24f, 0.42f);
-        m.Beam(new Vector3(0f, 2.08f, 1.02f), new Vector3(0f, 1.74f, 1.62f), 0.2f, 0.26f);
-        m.Use(CastleStuff.Skin, mane, CastleSeen.Close);
-        m.Beam(new Vector3(0f, 1.66f, 0.5f), new Vector3(0f, 2.22f, 0.98f), 0.07f, 0.2f);
-        m.Beam(new Vector3(0f, 1.46f, -0.86f), new Vector3(0f, 0.7f, -1.06f), 0.12f, 0.14f);
-        foreach (float s in new[] { -0.07f, 0.07f }) m.Drum(s, 1.02f, 0.045f, 0.01f, 2.14f, 2.3f, 4, 0f, false);
-        m.solid = was;
     }
 
     void Range()
@@ -376,12 +357,12 @@ public sealed class CastleWard
         {
             float x = -455f;
             while (x < -400f && plan.ground.High(new Vector2(x, z)) < plan.recipe.castle.ground - 0.5f) x += 0.5f;
-            var p = new Vector2(x + 1.6f, z);
+            var p = new Vector2(x + 2.8f, z);
             if (last is { } q)
             {
                 float y = plan.recipe.castle.ground;
                 m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
-                m.Wall(q, p, y - 1.5f, y + 1.05f, 0.5f);
+                m.Wall(q, p, y - 4f, y + 1.05f, 0.5f);
                 m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
                 m.Wall(q, p, y + 1.05f, y + 1.2f, 0.7f);
             }

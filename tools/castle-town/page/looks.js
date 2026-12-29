@@ -109,7 +109,8 @@ void main() {
   gl_Position = view * vec4(at, 1.0);
 }`,
   frag: `${Head}${Air}${Laying}${Heights}
-uniform sampler2D laid;
+uniform sampler2D laid, holes, crops;
+uniform vec4 holesAt;
 uniform vec4 laidAt, hole;
 uniform vec2 laidWide;
 uniform vec4 shows;
@@ -118,6 +119,8 @@ out vec4 colour;
 void main() {
   vec2 q = vec2(at.x, -at.z);
   bool gone = q.x > hole.x && q.y > hole.y && q.x < hole.z && q.y < hole.w;
+  ivec2 rock2 = ivec2(floor((q - holesAt.xy) / holesAt.z)), all2 = textureSize(holes, 0);
+  if (rock2.x >= 0 && rock2.y >= 0 && rock2.x < all2.x && rock2.y < all2.y && texelFetch(holes, rock2, 0).r > 0.5 && grown > 0.5) gone = true;
   if (gone) discard;
   float far = length(at - eye), e = heightsAt.z * 0.75;
   vec3 n = normalize(vec3(highAt(q - vec2(e, 0.0)) - highAt(q + vec2(e, 0.0)), 2.0 * e, highAt(q + vec2(0.0, e)) - highAt(q - vec2(0.0, e))));
@@ -141,10 +144,19 @@ void main() {
   c = mix(c, sand, smoothstep(1.9, 1.1, at.y + (mid - 0.5) * 1.2));
   float ploughed = smoothstep(-0.25, 0.25, t.w + edge) * shows.z;
   if (ploughed > 0.01) {
-    float which = grain(floor(q / vec2(34.0, 52.0)) + 5.0), turn = which > 0.5 ? q.x : q.y, row = 0.5 + 0.5 * cos(turn * 6.2832 / 1.1);
-    vec3 corn = mix(vec3(0.42, 0.33, 0.10), vec3(0.56, 0.45, 0.17), fine), kale = vec3(0.09, 0.17, 0.05) * (0.7 + 0.6 * fine), bare = mud * 1.05;
-    vec3 crop = which < 0.34 ? corn : which < 0.62 ? kale : which < 0.8 ? bare : grass * 1.15;
-    c = mix(c, mix(crop, mud * 0.8, (1.0 - row) * 0.6 * clamp(1.0 - far / 420.0, 0.15, 1.0) * step(which, 0.8)), ploughed);
+    ivec2 dot0 = clamp(ivec2(l), ivec2(0), ivec2(laidWide) - 1);
+    vec4 here = texelFetch(crops, dot0, 0), soft = textureLod(crops, clamp(u, 0.0, 1.0), 0.0);
+    int crop = int(here.r * 255.0 / 32.0 + 0.5);
+    vec2 e2 = vec2(0.9) / laidWide;
+    float w0 = soft.g, wx = textureLod(crops, u + vec2(e2.x, 0.0), 0.0).g, wy = textureLod(crops, u + vec2(0.0, e2.y), 0.0).g, slope0 = sin(w0 * 12.5664), rise0 = 0.5 - 0.5 * cos(w0 * 12.5664), gx = abs(wx - w0) < 0.4 ? wx - w0 : 0.0, gy = abs(wy - w0) < 0.4 ? wy - w0 : 0.0, border = (soft.b * 255.0 - 128.0) / 32.0;
+    vec2 down = vec2(gx, gy) * 9.0 * slope0;
+    n = normalize(n + vec3(-down.x, 0.0, down.y) * 0.55 * ploughed * clamp(1.0 - far / 900.0, 0.2, 1.0));
+    float furrow = 0.5 + 0.5 * cos(w0 * 6.2832 * 14.0);
+    vec3 straw2 = mix(vec3(0.34, 0.26, 0.11), vec3(0.47, 0.37, 0.17), fine), turned = mix(vec3(0.115, 0.080, 0.050), vec3(0.20, 0.145, 0.092), fine) * mix(1.0, 0.72 + 0.5 * furrow, close);
+    vec3 crop1 = crop == 1 ? straw2 * 0.55 : crop == 2 ? straw2 * vec3(0.62, 0.64, 0.6) : crop == 3 ? mix(turned, straw2 * 1.05, 0.62 + 0.38 * step(0.45, furrow) * close) : crop == 4 ? mix(turned * 0.8, mix(vec3(0.052, 0.105, 0.028), vec3(0.10, 0.17, 0.045), fine), smoothstep(0.30, 0.55, noise(q * 1.7) + 0.25 * furrow)) : crop == 5 ? turned : mix(grass, vec3(0.19, 0.185, 0.075), 0.45);
+    if (crop < 3) crop1 = mix(crop1, straw2 * (crop == 1 ? vec3(1.02, 0.92, 0.72) : vec3(1.08, 1.02, 0.86)), smoothstep(150.0, 210.0, far));
+    crop1 *= (0.84 + 0.30 * here.a) * (0.80 + 0.30 * rise0);
+    c = mix(c, mix(grass * 0.95, crop1, smoothstep(-0.25, 0.15, border + edge * 0.4)), ploughed);
   }
   c = mix(c, mud, smoothstep(-0.7, 0.35, t.z + edge) * 0.92 * shows.y);
   float wear = 0.0;
@@ -157,6 +169,12 @@ void main() {
     gap = g1;
     vec3 k = mix(vec3(0.235, 0.215, 0.18), vec3(0.34, 0.315, 0.265), mix(0.5, s.x, clamp(1.0 - far / 42.0, 0.0, 1.0))) * (0.76 + 0.46 * mid) * mix(0.62, 1.0, gap);
     k = mix(k, mud * 0.9, smoothstep(0.55, 0.8, cloudy(q / 3.1 + 4.0)) * 0.55 + (1.0 - smoothstep(0.0, 1.1, t.x)) * 0.35);
+    float drain = smoothstep(0.13, 0.05, abs(t.x - 0.42 - 0.10 * noise(q * 0.4))) * clamp(1.0 - far / 70.0, 0.0, 1.0);
+    k = mix(k, vec3(0.085, 0.080, 0.068), drain * 0.6);
+    vec2 blade = vec2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6), other = vec2(q.x * 0.5 - q.y * 0.87, q.y * 0.5 + q.x * 0.87);
+    float straw = max(step(0.80, noise(blade * vec2(5.0, 61.0))), step(0.82, noise(other * vec2(6.0, 57.0)))) * smoothstep(0.50, 0.68, cloudy(q / 2.7 + 33.0)) * close;
+    k = mix(k, vec3(0.42, 0.33, 0.15), straw * 0.8);
+    k = mix(k, mud * 0.55, smoothstep(0.64, 0.80, cloudy(q / 1.6 + 71.0)) * 0.6);
     c = mix(c, k, laidSetts);
     wear = laidSetts;
   }
@@ -179,19 +197,37 @@ layout(location = 0) in vec4 place;
 layout(location = 1) in vec4 facing;
 layout(location = 2) in vec4 paint;
 uniform mat4 view;
-uniform vec3 corner;
+uniform vec3 corner, hub, axle;
+uniform vec3 travel;
+uniform float time, spun;
+out float worn;
 out vec3 at;
 out vec3 up;
 out vec3 own;
 flat out int stuff;
 flat out float indoors;
+flat out vec3 facet;
 void main() {
   vec3 p = place.xyz * 0.005 + corner;
+  vec3 way1 = facing.xyz / 127.0;
+  if (abs(spun) > 0.0) {
+    vec3 r0 = p - hub;
+    float co = cos(spun), si = sin(spun);
+    p = hub + r0 * co + cross(axle, r0) * si + axle * dot(axle, r0) * (1.0 - co);
+    way1 = way1 * co + cross(axle, way1) * si + axle * dot(axle, way1) * (1.0 - co);
+  }
+  p += travel;
+  stuff = int(place.w) & 255;
+  worn = paint.a * 2.0 - 1.0039;
+  if (stuff == 10 && worn > 0.01) {
+    float swing = sin(time * 2.1 + p.x * 0.7 + p.z * 0.9 + p.y * 0.8) * 0.6 + sin(time * 3.7 + p.y * 1.7 + p.x) * 0.3;
+    p += vec3(0.55, 0.12, 0.45) * worn * worn * (0.35 + 0.55 * swing);
+  }
   at = vec3(p.x, p.y, -p.z);
-  up = vec3(facing.x, facing.y, -facing.z) / 127.0;
+  up = vec3(way1.x, way1.y, -way1.z);
+  facet = up;
   own = paint.rgb * paint.rgb;
   int bits = int(place.w);
-  stuff = bits & 255;
   indoors = float((bits >> 8) & 1);
   gl_Position = view * vec4(at, 1.0);
 }`,
@@ -201,30 +237,41 @@ uniform vec3 heart;
 in vec3 at;
 in vec3 up;
 in vec3 own;
+in float worn;
 flat in int stuff;
 flat in float indoors;
+flat in vec3 facet;
 out vec4 colour;
 void main() {
   vec3 n = normalize(up);
   n *= dot(n, eye - at) < 0.0 ? -1.0 : 1.0;
   float far = length(at - eye), near = clamp(1.0 - far / 38.0, 0.0, 1.0), middle = clamp(1.0 - far / 170.0, 0.0, 1.0);
-  vec2 flat1 = normalize(vec2(-n.z, n.x) + vec2(1e-4, 0.0));
+  vec2 flat1 = normalize(vec2(-facet.z, facet.x) + vec2(1e-4, 0.0));
   float along = dot(at.xz, flat1);
-  vec2 uv = abs(n.y) > 0.75 ? at.xz : vec2(along, at.y / max(0.35, sqrt(max(0.0, 1.0 - n.y * n.y))));
+  vec2 uv = abs(facet.y) > 0.75 ? at.xz : vec2(along, at.y / max(0.35, sqrt(max(0.0, 1.0 - facet.y * facet.y))));
   vec3 c = own, more = vec3(0.0);
   float shine = 0.0, gap = 1.0, big = cloudy(uv / 5.7), fine = noise(uv * 11.0);
   vec2 bump = vec2(0.0);
   if (stuff == 0) {
     vec3 s = coursed(uv, vec2(1.05, 0.46), 0.5, clamp(1.0 - far / 75.0, 0.0, 1.0), gap);
-    c *= (0.86 + 0.20 * mix(0.5, s.x, middle)) * mix(0.74, 1.0, gap) * (0.80 + 0.36 * big) * (0.95 + 0.10 * fine * near);
-    bump = (vec2(s.x, s.y) - 0.5) * 0.10 * near;
-    if (abs(n.y) < 0.4) c *= mix(vec3(1.0), vec3(0.80, 0.77, 0.70), smoothstep(0.52, 0.78, cloudy(vec2(uv.x * 0.9, uv.y * 0.13))) * 0.75);
+    c *= (0.84 + 0.24 * mix(0.5, s.x, middle)) * mix(0.70, 1.0, gap) * (0.80 + 0.36 * big) * (0.94 + 0.12 * fine * near);
+    c *= mix(vec3(1.0), vec3(1.05, 0.97, 0.86), step(0.72, s.y) * middle);
+    bump = (vec2(s.x, s.y) - 0.5) * 0.12 * near;
+    if (abs(n.y) < 0.4) c *= mix(vec3(1.0), vec3(0.76, 0.73, 0.66), smoothstep(0.50, 0.76, cloudy(vec2(uv.x * 0.9, uv.y * 0.13))) * 0.8);
   } else if (stuff == 1) {
-    vec2 bent = uv + vec2(noise(uv * 2.3) - 0.5, (noise(uv * 1.7 + 5.0) - 0.5) * 0.7) * 0.16;
-    vec3 s = coursed(bent, vec2(0.50, 0.27), 0.5, clamp(1.0 - far / 60.0, 0.0, 1.0), gap);
-    c *= mix(0.66, 1.0, gap) * (0.80 + 0.36 * mix(0.5, s.x, middle)) * (0.78 + 0.40 * big) * (0.90 + 0.20 * fine * near);
-    c = mix(c, c * vec3(0.80, 0.90, 0.66), smoothstep(0.55, 0.85, cloudy(uv / 3.3 + 40.0)) * 0.6);
-    bump = (vec2(s.x, s.y) - 0.5) * 0.24 * near;
+    float tall = uv.y + 0.22 * noise(vec2(3.0, uv.y * 0.9)) + 0.05 * noise(uv * vec2(0.7, 0.4));
+    float row = floor(tall / 0.24), run = uv.x / 0.42 + grain(vec2(row, 3.0)) * 7.0;
+    run += 0.55 * noise(vec2(run * 0.9, row * 3.1));
+    vec2 g = vec2(fract(run), fract(tall / 0.24)), cell = vec2(floor(run), row);
+    float hold = clamp(1.0 - far / 55.0, 0.0, 1.0), one = grain(cell), two = grain(cell + 41.0);
+    float inset = gapOf(g, vec2(0.42, 0.24)) - 0.012 * noise(uv * 19.0) - 0.010 * two;
+    gap = mix(1.0, smoothstep(0.0, 0.028, inset), hold);
+    vec3 stone = c * (0.70 + 0.46 * mix(0.5, one, middle)) * mix(vec3(1.0), mix(vec3(1.07, 0.98, 0.85), vec3(0.90, 0.95, 1.0), step(0.5, two)), 0.8 * middle) * (0.84 + 0.30 * fine * near + 0.08 * (1.0 - near));
+    c = mix(c * 0.86, stone, gap) * (0.76 + 0.42 * big);
+    float patched = smoothstep(0.66, 0.70, cloudy(uv / 4.3 + 90.0));
+    c = mix(c, own * vec3(1.05, 0.98, 0.86) * (0.8 + 0.25 * fine), patched * 0.35);
+    c = mix(c, c * vec3(0.70, 0.76, 0.58), smoothstep(0.56, 0.82, cloudy(uv / 3.3 + 40.0)) * 0.6);
+    bump = ((vec2(one, two) - 0.5) * 0.30 + (smoothstep(vec2(0.0), vec2(0.16), g) - smoothstep(vec2(0.84), vec2(1.0), g) - vec2(0.0)) * vec2(-0.0, 0.0) + vec2(smoothstep(0.86, 1.0, g.x) - smoothstep(0.14, 0.0, g.x), smoothstep(0.80, 1.0, g.y) - smoothstep(0.20, 0.0, g.y)) * 0.45) * near;
   } else if (stuff == 2) {
     c *= 0.86 + 0.24 * big + 0.08 * (fine - 0.5) * near;
     c = mix(c, c * vec3(0.72, 0.64, 0.52), smoothstep(0.58, 0.86, cloudy(vec2(uv.x * 1.3, uv.y * 0.35) + 3.0)) * 0.5);
@@ -291,8 +338,39 @@ void main() {
     shine = 1.4;
   } else if (stuff == 19) {
     c *= 0.70 + 0.35 * noise(uv * 3.0) + 0.9 * near * (noise(uv * vec2(47.0, 39.0)) - 0.45);
+  } else if (stuff == 23) {
+    vec2 r1 = abs(n.y) > 0.75 ? at.xz : vec2(along, at.y);
+    float bed = noise(vec2(r1.x * 0.035, r1.y * 1.25)) * 0.6 + noise(vec2(r1.x * 0.11 + 4.0, r1.y * 3.7)) * 0.4, rough0 = cloudy(r1 * vec2(0.45, 0.6)), close = clamp(1.0 - far / 240.0, 0.0, 1.0);
+    float leaf = floor(r1.y / 1.9 + noise(vec2(r1.x * 0.05, 2.0)) * 2.0), split = fract(r1.x / 3.1 + grain(vec2(leaf, 5.0)) + r1.y * 0.02), crack = smoothstep(0.0, 0.018, min(split, 1.0 - split)) * smoothstep(0.0, 0.06, abs(fract(r1.y / 1.9 + noise(vec2(r1.x * 0.05, 2.0)) * 2.0) - 0.5) * 2.0 * 0.9 + 0.1 * rough0);
+    c *= mix(vec3(0.62, 0.58, 0.53), vec3(1.0, 0.99, 0.95), smoothstep(0.30, 0.66, noise(vec2(at.x * 0.006 + at.z * 0.008, at.y * 0.17 + 0.011 * at.x)))) * (0.50 + 0.42 * bed + 0.34 * rough0) * mix(1.0, 0.62 + 0.38 * crack, close) * (0.92 + 0.16 * fine * near);
+    c = mix(c, c * vec3(0.50, 0.47, 0.43), smoothstep(0.54, 0.74, cloudy(vec2(r1.x * 0.32, r1.y * 0.035) + 21.0)) * step(abs(n.y), 0.5) * 0.7);
+    c = mix(c, vec3(0.45, 0.42, 0.30), smoothstep(0.62, 0.80, cloudy(r1 * 0.7 + 55.0)) * 0.30);
+    float ledge = smoothstep(0.62, 0.86, n.y + (rough0 - 0.5) * 0.4) * smoothstep(7.0, 13.0, at.y);
+    c = mix(c, mix(vec3(0.088, 0.112, 0.036), vec3(0.17, 0.165, 0.065), rough0) * (0.7 + 0.6 * fine), ledge * 0.9);
+    c = mix(c, c * vec3(0.36, 0.38, 0.36), smoothstep(3.6, 1.2, at.y + rough0 * 1.2));
+    c = mix(c, vec3(0.035, 0.05, 0.02), smoothstep(1.1, 0.1, at.y) * 0.6);
+    float wash = smoothstep(1.5, 0.2, at.y - 1.3 * noise(at.xz * 0.21 + time * 0.22)) * smoothstep(0.35, 0.8, noise(at.xz * 1.9 + time * 0.3) * 0.6 + noise(at.xz * 5.3) * 0.4);
+    c = mix(c, vec3(0.72, 0.76, 0.78), wash * 0.75);
+    bump = (vec2(noise(r1 * vec2(1.3, 2.1)), noise(r1 * vec2(1.1, 3.3) + 9.0)) - 0.5) * 0.55 * mix(0.3, 1.0, close);
+  } else if (stuff == 24) {
+    float up2 = worn * 0.5 + 0.5, stalk = noise(vec2(along * 27.0, at.y * 1.3)), ears = noise(vec2(along * 13.0, 4.0)), top2 = 0.72 + 0.28 * ears;
+    bool gone = abs(worn) > 0.02 && (up2 > top2 || (stalk < 0.42 && up2 > 0.12));
+    if (gone && far < 190.0) discard;
+    c *= mix(0.60, 1.12, smoothstep(0.0, 0.7, abs(worn) > 0.02 ? up2 : 0.9)) * (0.72 + 0.5 * stalk) * (0.86 + 0.28 * cloudy(at.xz * 0.35));
+    c = mix(c, c * vec3(1.18, 1.05, 0.72), smoothstep(0.55, 0.85, up2));
+  } else if (stuff == 25) {
+    c *= 0.80 + 0.26 * noise(vec2(at.x + at.z, at.y) * vec2(9.0, 5.0)) + 0.14 * big;
+    shine = 0.10;
+  } else if (stuff == 26) {
+    c *= 0.58 + 0.62 * noise(uv * 17.0) * near + 0.31 * (1.0 - near) + 0.22 * big;
   } else if (stuff == 21) {
     more = own * mix(0.7, 2.4, max(late, indoors)) * (0.92 + 0.08 * sin(time * 9.0 + at.x * 3.0));
+  }
+  if (stuff < 2 && abs(worn) > 0.02) {
+    float streak = noise(vec2(uv.x * 2.6, uv.y * 0.22)), ragged = cloudy(uv * vec2(1.1, 0.8) + 11.0);
+    float damp = smoothstep(0.30, 0.95, max(worn, 0.0) * 1.25 + (streak - 0.5) * 0.9), moss = smoothstep(0.25, 0.85, max(-worn, 0.0) * 1.25 + (ragged - 0.5) * 1.1);
+    c = mix(c, c * vec3(0.42, 0.40, 0.37), damp * 0.85);
+    c = mix(c, mix(vec3(0.075, 0.095, 0.035), vec3(0.15, 0.17, 0.06), fine) * mix(0.7, 1.0, gap), moss * 0.78);
   }
   vec3 side = vec3(flat1.x, 0.0, flat1.y), lift = cross(side, n);
   vec3 m = normalize(n + side * bump.x + lift * bump.y);
@@ -311,43 +389,138 @@ void main() {
 }`,
 };
 
-export const Trees = {
-  vert: `${Head}
+const Leaved = `
 layout(location = 0) in vec4 place;
 layout(location = 1) in vec4 facing;
-layout(location = 2) in vec4 tree;
-layout(location = 3) in vec2 kind;
+layout(location = 2) in vec4 paint;
+layout(location = 3) in vec4 tree;
+layout(location = 4) in vec2 kind;
 uniform mat4 view;
-uniform float time;
+uniform float time, whole;
 out vec3 at;
 out vec3 up;
 out vec4 own;
+out vec3 leaf;
 void main() {
-  float a = tree.x * 7.13 + tree.y * 3.77, c = cos(a), s = sin(a), wide = kind.x * (0.86 + 0.28 * fract(a * 1.7));
-  vec3 p = place.xyz * vec3(wide, kind.x, wide);
-  vec2 turned = vec2(c * p.x - s * p.z, s * p.x + c * p.z);
-  float sway = place.y * place.y * 0.0022 * kind.x * sin(time * 1.1 + a * 5.0);
-  at = vec3(tree.x + turned.x + sway, tree.z + p.y, -tree.y + turned.y);
-  up = vec3(c * facing.x - s * facing.z, facing.y, s * facing.x + c * facing.z);
-  own = vec4(place.w, fract(a * 3.1), facing.w, kind.y);
+  float a = tree.x * 7.13 + tree.y * 3.77, c = cos(a), s = sin(a), tall = kind.x / whole, wide = tall * (0.88 + 0.26 * fract(a * 1.7));
+  vec3 p = place.xyz / 500.0 * vec3(wide, tall, wide), n = vec3(place.w, facing.xy) / 500.0;
+  float high = clamp(place.y / 500.0 / whole, 0.0, 1.0), loose = paint.w / 500.0;
+  vec3 blown = vec3(0.7, 0.0, 0.45) * (sin(time * 0.9 + a * 5.0) * high * high * 0.10 * sqrt(kind.x) + loose * 0.05 * sin(time * 3.1 + p.x * 2.0 + p.y * 3.0 + a));
+  at = vec3(tree.x + c * p.x - s * p.z, tree.z + p.y, -tree.y + s * p.x + c * p.z) + blown;
+  up = vec3(c * n.x - s * n.z, n.y, s * n.x + c * n.z);
+  own = vec4(facing.zw, paint.x, fract(a * 3.1)) / vec4(500.0, 500.0, 500.0, 1.0);
+  leaf = vec3(paint.yz / 500.0, high);
   gl_Position = view * vec4(at, 1.0);
-}`,
+}`;
+export const Trees = {
+  vert: `${Head}${Leaved}`,
   frag: `${Head}${Air}
+uniform sampler2D sheet;
+uniform float broad;
 in vec3 at;
 in vec3 up;
 in vec4 own;
+in vec3 leaf;
 out vec4 colour;
 void main() {
+  bool cut = leaf.x > -0.5;
+  vec4 t = texture(sheet, clamp(leaf.xy, 0.0, 1.0));
+  bool gone = cut && t.a < 0.42;
+  if (gone) discard;
   vec3 n = normalize(up);
-  float far = length(at - eye), near = clamp(1.0 - far / 60.0, 0.0, 1.0);
-  vec2 g = vec2(at.x + at.z, at.y);
-  float leafy = noise(g * 2.6) * 0.6 + noise(g * 9.0 + 5.0) * 0.4;
-  vec3 pine = mix(vec3(0.030, 0.062, 0.026), vec3(0.070, 0.105, 0.040), own.y), broad = mix(vec3(0.085, 0.145, 0.035), vec3(0.15, 0.19, 0.055), own.y);
-  vec3 c = own.x < 0.5 ? vec3(0.13, 0.085, 0.055) * (0.6 + 0.7 * noise(vec2(g.x * 14.0, g.y * 2.0))) : mix(pine, broad, own.w) * (0.55 + 0.9 * mix(0.5, leafy, max(near, 0.35)));
-  c *= mix(0.42, 1.18, own.z);
-  float lit = sunlit(at, n), through = own.x < 0.5 ? 0.0 : 0.22 * pow(max(dot(normalize(at - eye), sun), 0.0), 3.0);
+  float far = length(at - eye);
+  vec3 c = own.rgb * (cut ? t.rgb * t.rgb : vec3(1.0));
+  c *= (cut ? 1.55 : 1.9) * mix(vec3(0.88, 1.0, 1.04), vec3(1.16, 1.0, 0.80), own.w) * (0.86 + 0.28 * fract(own.w * 7.3)) * (cut ? 1.0 : 0.72 + 0.56 * noise(vec2(at.x + at.z, at.y) * 3.1));
+  c *= broad > 0.5 ? vec3(0.40, 0.58, 0.42) : cut || own.r > own.g ? vec3(1.0) : vec3(1.30, 1.06, 0.62);
+  c *= mix(0.62, 1.12, smoothstep(0.0, 0.8, leaf.z));
+  float lit = sunlit(at, n), through = cut ? 0.55 * pow(max(dot(normalize(at - eye), sun), 0.0), 2.0) + 0.10 : 0.0;
   vec3 r = c * (light(n, lit) + sunColour * through * lit);
   colour = vec4(toned(hazed(r, at)), 1.0);
+}`,
+};
+
+const Bodied = `
+precision highp isampler2D;
+layout(location = 0) in vec4 place;
+layout(location = 1) in vec4 facing;
+layout(location = 2) in vec4 hung;
+layout(location = 3) in vec4 seat;
+layout(location = 4) in vec4 stands;
+layout(location = 5) in vec4 doing;
+layout(location = 6) in vec4 holds;
+uniform mat4 view;
+uniform isampler2D bones;
+out vec3 at;
+out vec3 up;
+flat out ivec2 dab;
+vec3 turned(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void laid(int row, vec3 p, vec3 n, out vec3 q, out vec3 m) {
+  int a = int(hung.x), b = int(hung.y);
+  float much = hung.z / 255.0;
+  p += seat.xyz / 400.0 * float(texelFetch(bones, ivec2(1, row), 0).w) / 4096.0;
+  vec4 ta = vec4(texelFetch(bones, ivec2(a * 2, row), 0)) / 32767.0, tb = vec4(texelFetch(bones, ivec2(b * 2, row), 0)) / 32767.0;
+  q = mix(turned(tb, p) + vec3(texelFetch(bones, ivec2(b * 2 + 1, row), 0).xyz) / 4096.0, turned(ta, p) + vec3(texelFetch(bones, ivec2(a * 2 + 1, row), 0).xyz) / 4096.0, much);
+  m = mix(turned(tb, n), turned(ta, n), much);
+}
+void main() {
+  vec3 p = place.xyz / 8192.0, n = facing.xyz / 127.0, a, b, na, nb;
+  int thing = int(place.w), first = int(doing.x), many = int(doing.y), now = int(floor(doing.z)) % many;
+  laid(first + now, p, n, a, na);
+  laid(first + (now + 1) % many, p, n, b, nb);
+  float f = fract(doing.z), c = cos(stands.w), s = sin(stands.w);
+  p = mix(a, b, f);
+  n = mix(na, nb, f);
+  bool has = thing == 0 || thing == int(holds.x) || thing == int(holds.y) || thing == int(holds.z);
+  if (!has) p = vec3(0.0);
+  at = vec3(stands.x + c * p.x + s * p.z, stands.z + p.y, -(stands.y - s * p.x + c * p.z));
+  up = vec3(c * n.x + s * n.z, n.y, -(-s * n.x + c * n.z));
+  dab = ivec2(int(facing.w) & 255, int(doing.w));
+  gl_Position = view * vec4(at, 1.0);
+}`;
+export const Folk = {
+  vert: `${Head}${Bodied}`,
+  frag: `${Head}${Air}
+uniform sampler2D paints;
+in vec3 at;
+in vec3 up;
+flat in ivec2 dab;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(up), c = texelFetch(paints, dab, 0).rgb;
+  c = c * c * (0.90 + 0.16 * noise(vec2(at.x + at.z, at.y) * 70.0) * clamp(1.0 - length(at - eye) / 14.0, 0.0, 1.0));
+  float lit = sunlit(at, n), rim = pow(1.0 - abs(dot(normalize(eye - at), n)), 3.0);
+  colour = vec4(toned(hazed(c * (light(n, lit) + skyLow * rim * 0.25), at)), 1.0);
+}`,
+};
+export const Smoke = {
+  vert: `${Head}
+layout(location = 0) in vec3 place;
+uniform mat4 view;
+uniform vec3 aside, high;
+uniform float time;
+out vec2 uv;
+out vec3 at;
+out vec2 age;
+void main() {
+  int k = gl_VertexID % 6, puff = gl_VertexID / 6;
+  vec2 q = vec2(k == 1 || k == 2 || k == 4 ? 1.0 : -1.0, k == 2 || k == 4 || k == 5 ? 1.0 : -1.0);
+  float own = fract(place.x * 0.37 + place.z * 0.71), t = fract(float(puff) / 12.0 + time * 0.045 + own), wide = 0.22 + 2.1 * pow(t, 0.8);
+  vec3 p = vec3(place.x, place.y, -place.z) + vec3(5.2 * t * t + 0.5 * sin(t * 9.0 + own * 20.0) * t, 7.5 * pow(t, 0.75), -3.4 * t * t);
+  at = p + (aside * q.x + high * q.y) * wide;
+  uv = q;
+  age = vec2(t, own * 17.0 + float(puff) * 3.1);
+  gl_Position = view * vec4(at, 1.0);
+}`,
+  frag: `${Head}${Air}
+in vec2 uv;
+in vec3 at;
+in vec2 age;
+out vec4 colour;
+void main() {
+  float r = dot(uv, uv), torn = cloudy(uv * 1.7 + age.y);
+  float much = smoothstep(1.0, 0.1, r + (torn - 0.5) * 1.3) * smoothstep(0.0, 0.06, age.x) * pow(1.0 - age.x, 1.5) * 0.34;
+  vec3 c = mix(skyLow * 0.72, sunColour * 0.30 + skyLow * 0.4, clamp(0.5 + dot(uv, vec2(0.3, 0.4)) , 0.0, 1.0));
+  colour = vec4(toned(hazed(c, at)), much);
 }`,
 };
 
@@ -384,7 +557,8 @@ void main() {
   vec3 body = mix(vec3(0.085, 0.19, 0.17), vec3(0.012, 0.055, 0.085), clamp(deep / 9.0, 0.0, 1.0)) * (0.45 + 0.55 * lit) * mix(1.0, 0.6, late);
   if (runs > 0.5) body = vec3(0.05, 0.075, 0.05) * (0.5 + 0.5 * lit);
   vec3 c = mix(body, skyAt(back) * mix(0.6, 1.0, lit), mirror) + sunColour * pow(max(dot(back, sun), 0.0), 260.0) * calm * lit * 1.6;
-  float shore = smoothstep(0.9 + 1.6 * open, 0.0, deep), foam = shore * (0.35 + 0.65 * smoothstep(0.35, 0.65, noise(at.xz * 0.9 + time * 0.25))) + open * smoothstep(0.72, 0.80, noise(at.xz * vec2(0.05, 0.16) + time * 0.09)) * 0.5 * smoothstep(0.35, 0.7, noise(at.xz * 0.8));
+  float shore = smoothstep(0.9 + 6.5 * open, 0.0, deep), swirl = noise(at.xz * 0.31 + vec2(time * 0.12, -time * 0.07)), lace = abs(noise(at.xz * 0.55 + swirl * 2.4 + time * 0.08) - 0.5) + abs(noise(at.xz * 1.35 - swirl * 1.7) - 0.5) * 0.6;
+  float foam = shore * mix(1.0 - smoothstep(0.05, 0.34, lace), 1.0, smoothstep(0.45, 0.95, shore + (swirl - 0.5) * 0.7)) + open * smoothstep(0.66, 0.80, noise(at.xz * vec2(0.045, 0.021) + time * 0.03)) * (1.0 - smoothstep(0.03, 0.16, lace)) * 0.7;
   if (runs > 1.5) foam = max(foam, smoothstep(0.35, 0.75, noise(vec2(at.x + at.z, time * 2.0) * vec2(1.4, 1.0) + at.xz)) * 0.8);
   c = mix(c, (sunColour * 0.32 * lit + skyLow * 0.5) * 0.9, clamp(foam, 0.0, 1.0) * 0.72);
   colour = vec4(toned(hazed(c, at)), clamp(0.40 + deep * 0.22 + mirror + foam * 0.5, 0.0, 1.0));
@@ -487,7 +661,34 @@ void main() {
 };
 
 const Only = `${Head}out vec4 colour;\nvoid main() { colour = vec4(1.0); }`;
-export const ShadeLand = { vert: Land.vert, frag: Only };
+export const ShadeLand = {
+  vert: Land.vert,
+  frag: `${Head}
+uniform sampler2D holes;
+uniform vec4 holesAt;
+uniform float grown;
+in vec3 at;
+out vec4 colour;
+void main() {
+  ivec2 rock2 = ivec2(floor((vec2(at.x, -at.z) - holesAt.xy) / holesAt.z)), all2 = textureSize(holes, 0);
+  bool gone = rock2.x >= 0 && rock2.y >= 0 && rock2.x < all2.x && rock2.y < all2.y && texelFetch(holes, clamp(rock2, ivec2(0), all2 - 1), 0).r > 0.5 && grown > 0.5;
+  if (gone) discard;
+  colour = vec4(1.0);
+}`,
+};
 export const ShadeShapes = { vert: Shapes.vert, frag: Only };
-export const ShadeTrees = { vert: Trees.vert, frag: Only };
-export const All = { Land, Shapes, Trees, Water, Sky, Corners, Last, ShadeLand, ShadeShapes, ShadeTrees };
+export const ShadeTrees = {
+  vert: Trees.vert,
+  frag: `${Head}
+uniform sampler2D sheet;
+in vec3 leaf;
+out vec4 colour;
+void main() {
+  float a = textureLod(sheet, clamp(leaf.xy, 0.0, 1.0), 1.0).a;
+  bool gone = leaf.x > -0.5 && a < 0.42;
+  if (gone) discard;
+  colour = vec4(1.0);
+}`,
+};
+export const ShadeFolk = { vert: Folk.vert, frag: Only };
+export const All = { Folk, Smoke, ShadeFolk, Land, Shapes, Trees, Water, Sky, Corners, Last, ShadeLand, ShadeShapes, ShadeTrees };

@@ -8,22 +8,28 @@ using UnityEngine;
 // Packs a castle town for its page (#1824): town.json says what lies where in town.bin, whose parts are the shapes by piece of ground, how near they are seen and in which step they were built, then the heights and what the ground is laid with.
 static class PagePacked
 {
-    public const float Piece = 64f, Unit = 0.005f;
+    public const float Unit = 0.005f;
 
     sealed class Batch
     {
         public int x, z, seen, step, quads, triangles;
+        public float size;
         public readonly MemoryStream bytes = new();
     }
 
-    public static void Write(CastleTown town, string folder, object more)
+    public static void Write(CastleTown town, string folder, object more, bool quick)
     {
+        var rock = new CastleRock(town.plan, town.mason).Lay();
         var batches = new Dictionary<(int, int, int, int), Batch>();
+        int at = -1;
         foreach (var f in town.Faces)
         {
+            at++;
+            int spins = town.plan.turning.FindIndex(t => at >= t.first && at < t.last);
             Vector3 mid = (f.a + f.c) * 0.5f;
-            var key = (Mathf.FloorToInt(mid.x / Piece), Mathf.FloorToInt(mid.z / Piece), (int)f.seen, (int)f.step);
-            if (!batches.TryGetValue(key, out var b)) batches[key] = b = new Batch { x = key.Item1, z = key.Item2, seen = key.Item3, step = key.Item4 };
+            float size = CastleWeight.Size(f.seen);
+            var key = (Mathf.FloorToInt(mid.x / size), Mathf.FloorToInt(mid.z / size), (int)f.seen, spins >= 0 ? 200 + spins : (int)f.step);
+            if (!batches.TryGetValue(key, out var b)) batches[key] = b = new Batch { x = key.Item1, z = key.Item2, seen = key.Item3, step = key.Item4, size = size };
             Lay(b, f);
         }
         using var bin = File.Create(Path.Combine(folder, "town.bin"));
@@ -38,7 +44,7 @@ static class PagePacked
         var list = new List<object>();
         foreach (var b in batches.Values.OrderBy(b => b.seen).ThenBy(b => b.step))
         {
-            list.Add(new[] { b.x, b.z, b.seen, b.step, (int)(all.Position / 64), b.quads, b.triangles });
+            list.Add(new[] { (int)(b.x * b.size), (int)(b.z * b.size), b.seen, b.step, (int)(all.Position / 64), b.quads, b.triangles });
             b.bytes.WriteTo(all);
         }
         Part("shapes", all.ToArray(), list);
@@ -47,6 +53,7 @@ static class PagePacked
         const float coarse = 8f;
         const int across = 201;
         Part("land", Shorts(from j in Enumerable.Range(0, across) from i in Enumerable.Range(0, across) select town.plan.land.High(new Vector2(CastleLand.Low + i * coarse, CastleLand.Low + j * coarse))), new { cell = coarse, wide = across, deep = across, at = new[] { CastleLand.Low, CastleLand.Low } });
+        Part("holes", rock.Holes(), new { cell = CastleRock.Step, wide = CastleRock.HolesWide, deep = CastleRock.HolesDeep, at = new[] { CastleRock.HoleWest, CastleRock.HoleSouth } });
         foreach (var (name, bytes, told) in Ground.Parts(town.plan)) Part(name, bytes, told);
         var walk = new CastleWalk(town.plan, town.Faces, new Vector2(478f, -22f));
         var starts = new MemoryStream();
@@ -67,14 +74,16 @@ static class PagePacked
         start.Write(kept);
         Part("walk", starts.ToArray(), new { cell = CastleWalk.Cell, wide = CastleWalk.Wide, deep = CastleWalk.Deep, at = new[] { CastleWalk.West, CastleWalk.South } });
         Part("walkHigh", highs.ToArray(), null);
-        Promises.Write(town, walk, folder);
+        if (!quick) Promises.Write(town, walk, folder);
         Console.WriteLine($"{kept} of {walk.floors.Count} floors reached from the quay");
         var trees = new MemoryStream();
         var tree = new BinaryWriter(trees);
         foreach (var t in CastleTrees.Of(town.plan))
-            foreach (float v in new[] { t.at.x, t.at.y, t.foot, t.high, t.kind, t.step }) tree.Write(v);
+            foreach (float v in new[] { t.at.x, t.at.y, t.foot, t.high, (float)t.kind, t.step }) tree.Write(v);
         Part("trees", trees.ToArray(), null);
-        File.WriteAllText(Path.Combine(folder, "town.json"), JsonSerializer.Serialize(new { plan = PlanTold.Told(town.plan), parts, more }));
+        foreach (var (name, bytes, told) in FolkTold.Parts(town.plan)) Part(name, bytes, told);
+        foreach (var (name, bytes, told) in WoodTold.Parts()) Part(name, bytes, told);
+        File.WriteAllText(Path.Combine(folder, "town.json"), JsonSerializer.Serialize(new { plan = PlanTold.Told(town.plan), parts, more, turning = town.plan.turning.Select(t => new { at = new[] { t.at.x, t.at.y, t.at.z }, axis = new[] { t.axis.x, t.axis.y, t.axis.z }, t.pace, travel = new[] { t.travel.x, t.travel.y, t.travel.z }, t.every, t.phase }), smokes = town.plan.smokes.SelectMany(p => new[] { p.x, p.y, p.z }) }));
         Console.WriteLine($"{town.Faces.Count} faces, {batches.Count} pieces, {bin.Position / 1e6:F1} MB");
     }
 
@@ -95,26 +104,26 @@ static class PagePacked
     static void Lay(Batch b, CastleFace f)
     {
         var w = new BinaryWriter(b.bytes);
-        void Corner(Vector3 p)
+        void Corner(Vector3 p, Vector3 n, byte worn)
         {
-            w.Write((short)Mathf.RoundToInt((p.x - b.x * Piece) / Unit));
+            w.Write((short)Mathf.RoundToInt((p.x - b.x * b.size) / Unit));
             w.Write((short)Mathf.RoundToInt((p.y - 60f) / Unit));
-            w.Write((short)Mathf.RoundToInt((p.z - b.z * Piece) / Unit));
+            w.Write((short)Mathf.RoundToInt((p.z - b.z * b.size) / Unit));
             w.Write((byte)f.stuff);
             w.Write((byte)(f.indoors ? 1 : 0));
-            w.Write((sbyte)Mathf.RoundToInt(f.normal.x * 127f));
-            w.Write((sbyte)Mathf.RoundToInt(f.normal.y * 127f));
-            w.Write((sbyte)Mathf.RoundToInt(f.normal.z * 127f));
+            w.Write((sbyte)Mathf.RoundToInt(n.x * 127f));
+            w.Write((sbyte)Mathf.RoundToInt(n.y * 127f));
+            w.Write((sbyte)Mathf.RoundToInt(n.z * 127f));
             w.Write((sbyte)0);
             w.Write(f.tint.r);
             w.Write(f.tint.g);
             w.Write(f.tint.b);
-            w.Write((byte)255);
+            w.Write(worn);
         }
-        Corner(f.a);
-        Corner(f.b);
-        Corner(f.c);
-        Corner(f.d);
+        Corner(f.a, f.na, f.wa);
+        Corner(f.b, f.nb, f.wb);
+        Corner(f.c, f.nc, f.wc);
+        Corner(f.d, f.nd, f.wd);
         b.quads++;
         b.triangles += f.triangle ? 1 : 2;
     }

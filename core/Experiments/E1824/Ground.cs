@@ -5,12 +5,13 @@ using UnityEngine;
 // What the castle town's ground is laid with (#1824), a picture of 0.75 m a dot for its page: how far each place is from setts, from flags, from trodden earth and from ploughed land, 128 at the edge and 32 a metre, more inside.
 static class Ground
 {
-    public const float Dot = 0.75f, West = -450f, South = -300f;
-    public const int Wide = 1340, Deep = 800;
+    public const float Dot = 0.75f, West = -450f, South = -410f;
+    public const int Wide = 1340, Deep = 947;
 
     public static IEnumerable<(string, byte[], object)> Parts(CastlePlan plan)
     {
         var bytes = new byte[Wide * Deep * 4];
+        var crops = new byte[Wide * Deep * 4];
         System.Threading.Tasks.Parallel.For(0, Deep, j =>
         {
             for (int i = 0; i < Wide; i++)
@@ -35,9 +36,15 @@ static class Ground
                 bytes[k + 1] = Told(flags);
                 bytes[k + 2] = Told(earth);
                 bytes[k + 3] = Told(field);
+                var at = CastleFields.At(plan, p);
+                crops[k] = (byte)((int)at.crop * 32);
+                crops[k + 1] = (byte)(at.within * 255f);
+                crops[k + 2] = Told(at.edge);
+                crops[k + 3] = (byte)(at.tone * 255f);
             }
         });
         yield return ("laid", bytes, new { cell = Dot, wide = Wide, deep = Deep, at = new[] { West, South } });
+        yield return ("crops", crops, null);
     }
 
     static byte Told(float metres) => (byte)Mathf.Clamp(Mathf.RoundToInt(128f + metres * 32f), 0, 255);

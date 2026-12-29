@@ -6,12 +6,19 @@ public sealed partial class CastleHomes
 {
     void Works(float w, float d)
     {
-        float low = Lowest(w, d), high = 3.6f, back = -d + 2.6f;
+        float low = Lowest(w, d), high = 3.6f, back = -d + (plot.use == CastlePlan.Use.Smithy ? 3.7f : 2.6f);
         var timber = Timbers[1];
         bool smith = plot.use == CastlePlan.Use.Smithy;
         m.Use(CastleStuff.Rubble, FootStone);
         m.Box(-w, w, low, -0.02f, -d, d, CastleMason.Side.Under);
-        m.Box(-w, w, 0f, high, -d, back, CastleMason.Side.Under | CastleMason.Side.Top);
+        if (smith)
+        {
+            Hollow(-w, w, -d, back, low, high, CastleStuff.Rubble, FootStone, new List<CastleHole> { Gap(w - 1.2f, 1f, 0f, 2.05f) }, new List<CastleHole> { Gap(w, 0.9f, 1.1f, 0.9f) });
+            OpenDoor(new CastleFront(m, new Vector2(w, back), new Vector2(-w, back)), w - 1.2f, 1f, 2.05f, Paints[4], false);
+            SmithRoom(-w, w, -d, back, high);
+            m.Use(CastleStuff.Rubble, FootStone);
+        }
+        else m.Box(-w, w, 0f, high, -d, back, CastleMason.Side.Under | CastleMason.Side.Top);
         m.Box(-w, -w + 0.5f, 0f, high, back, d, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Back);
         m.Use(CastleStuff.Timber, timber, CastleSeen.Wide);
         foreach (float x in new[] { 0f, w - 0.2f }) m.Cube(x, 0f, d - 0.25f, 0.3f, high, 0.3f, CastleMason.Side.Under);

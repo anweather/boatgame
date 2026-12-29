@@ -28,6 +28,7 @@ static class PlanTold
         holdWall = Pairs(plan.holdWall.points),
         stream = Pairs(plan.land.stream.points),
         middle = Pair(plan.middle),
+        hold = plan.recipe.castle.ground,
         docks = new { wall = plan.recipe.docks.wall, plan.recipe.docks.south, plan.recipe.docks.basin, plan.recipe.docks.watergate, plan.recipe.docks.quay },
         gates = plan.gates.Select(g => new { g.name, g.why, at = Pair(g.at), outward = Pair(g.outward), g.wet, g.level }),
         ways = plan.ways.Select(w => new { w.name, w.why, w.half, w.main, w.alley, line = Pairs(w.line.points), high = w.line.points.Select(p => plan.ground.High(p)) }),

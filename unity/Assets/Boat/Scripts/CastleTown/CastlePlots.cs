@@ -69,7 +69,7 @@ public sealed class CastlePlots
                 }
                 float laid = Try(way, side, t + wide * 0.5f, wide, false);
                 if (laid <= 0f && !Noble(way.line.At(t))) laid = Try(way, side, t + 3f, 6f, false);
-                t += laid > 0f ? laid + (Seeded.Unit(plan.recipe.seed, count, 77) < 0.12f ? 0.9f : 0.02f) : 0.8f;
+                t += laid > 0f ? laid + (Seeded.Unit(plan.recipe.seed, count, 77) < 0.05f ? 0.9f : 0.02f) : 0.8f;
             }
         }
     }
@@ -79,7 +79,7 @@ public sealed class CastlePlots
     static bool Noble(Vector2 p) => p.x < -6f;
     static bool Dock(Vector2 p) => p.x > 345f;
 
-    float Garden(CastlePlan.Way way, float t) => way.main ? 0f : way.alley ? Core(way.line.At(t)) ? 0.34f : 0.72f : Noble(way.line.At(t)) ? 0.25f : Dock(way.line.At(t)) ? 0.2f : 0.3f;
+    float Garden(CastlePlan.Way way, float t) => way.main ? 0f : way.alley ? Core(way.line.At(t)) ? 0.5f : 0.93f : Noble(way.line.At(t)) ? 0.2f : Dock(way.line.At(t)) ? 0.15f : 0.12f;
 
     float Width(CastlePlan.Way way, float t)
     {
@@ -162,7 +162,7 @@ public sealed class CastlePlots
             foreach (var s in plan.squares)
                 if (CastleLine.Holds(s.ring, e)) return false;
         }
-        if (Buried(p) > (p.on != null && p.on.alley ? 0.75f : 1.9f)) return false;
+        if (Buried(p, true) > (p.on != null && p.on.alley ? 0.75f : 1.5f) || Buried(p, false) > (p.on != null && p.on.alley ? 1.6f : 3.1f)) return false;
         p.passage = null;
         foreach (var way in plan.ways)
         {
@@ -176,10 +176,11 @@ public sealed class CastlePlots
         return !mustPass || p.passage != null;
     }
 
-    float Buried(CastlePlan.Plot p)
+    float Buried(CastlePlan.Plot p, bool front)
     {
         float floor = plan.ground.High(p.Front + p.facing * 0.8f) + 0.16f, most = 0f;
-        foreach (Vector2 e in p.Edge(0.4f)) most = Mathf.Max(most, plan.ground.High(e) - floor);
+        foreach (Vector2 e in p.Edge(0.4f))
+            if (Vector2.Dot(e - p.at, p.facing) > 0f == front) most = Mathf.Max(most, plan.ground.High(e) - floor);
         return most;
     }
 

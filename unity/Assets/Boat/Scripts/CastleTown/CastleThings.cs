@@ -121,14 +121,17 @@ public sealed class CastleThings
     public void Wall(Vector2 a, Vector2 b, float high)
     {
         m.Set(CastleMason.Flat);
-        int many = Mathf.Max(1, Mathf.RoundToInt((b - a).magnitude / 3f));
-        Vector2 n = CastleLine.Left((b - a).normalized) * 0.17f;
+        int many = Mathf.Max(1, Mathf.RoundToInt((b - a).magnitude / 2.3f));
+        Vector2 way = (b - a).normalized, n = CastleLine.Left(way);
         for (int k = 0; k < many; k++)
         {
             Vector2 p = Vector2.Lerp(a, b, k / (float)many), q = Vector2.Lerp(a, b, (k + 1f) / many);
-            float y = plan.ground.High(p), z = plan.ground.High(q);
+            float y = plan.ground.High(p), z = plan.ground.High(q), top = Mathf.Max(y, z) + high - 0.2f, low = Mathf.Min(y, z) - 0.5f;
+            void Course(float half, float from, float to, float over) => m.Eight(i => new Vector3(((i & 1) == 0 ? p.x - way.x * over : q.x + way.x * over) + n.x * ((i & 4) == 0 ? -half : half), (i & 2) == 0 ? from : to, ((i & 1) == 0 ? p.y - way.y * over : q.y + way.y * over) + n.y * ((i & 4) == 0 ? -half : half)), CastleMason.Side.Under);
             m.Use(CastleStuff.Rubble, Quarried, CastleSeen.Wide);
-            m.Eight(i => new Vector3(((i & 1) == 0 ? p.x : q.x) + ((i & 4) == 0 ? -n.x : n.x), ((i & 1) == 0 ? y : z) + ((i & 2) == 0 ? -0.5f : high), ((i & 1) == 0 ? p.y : q.y) + ((i & 4) == 0 ? -n.y : n.y)), CastleMason.Side.Under);
+            Course(0.18f, low, top, 0f);
+            m.Use(CastleStuff.Rubble, new Color32(164, 154, 136, 255), CastleSeen.Close);
+            Course(0.24f, top, top + 0.14f, 0.03f);
         }
     }
 
@@ -163,7 +166,9 @@ public sealed class CastleThings
             float wide = 0.4f + 0.5f * Seeded.Unit(seed, (int)(u * 10f), 1), fall = 0.5f + 0.7f * Seeded.Unit(seed, (int)(u * 10f), 3);
             Vector3 p = On(u / length), q = On(Mathf.Min(1f, (u + wide) / length)), blown = new Vector3(0.08f, 0f, 0.06f);
             m.Use(CastleStuff.Cloth, Washes[(int)(Seeded.Unit(seed, (int)(u * 10f), 4) * 5f) % 5], CastleSeen.Close);
+            m.wear = CastleWalls.Blown(p, fall * 1.7f);
             m.Quad(p, q, q + Vector3.down * fall + blown, p + Vector3.down * fall + blown);
+            m.wear = null;
             u += wide;
         }
         m.solid = was;

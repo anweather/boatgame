@@ -6,9 +6,9 @@ public sealed partial class CastleHouse
 {
     public const float Half = 39f, Hall = 6.5f, Storey = 8f, TowerAt = 41f, TowerOut = 14f, TowerThick = 1.3f, Outer = 1.3f, Inner = 0.8f, Octagon = 15f, Chamfer = 21.5f, Gallery = 5.2f, GalleryHalf = 25.4f, Floor = 0.45f;
     public const int Storeys = 4;
-    public const float Terrace = Storey * Storeys, Tip = 77f, Base = 1.35f;
+    public const float Terrace = Storey * Storeys, Tip = 98.5f, Base = 1.35f;
 
-    static readonly Color32 Stone = new(226, 218, 198, 255), Trim = new(238, 232, 216, 255), Shade = new(204, 194, 172, 255), Roof = new(74, 82, 98, 255), Oak = new(112, 82, 54, 255), Plaster = new(222, 212, 190, 255);
+    static readonly Color32 Stone = new(204, 193, 166, 255), Trim = new(236, 229, 210, 255), Shade = new(204, 194, 172, 255), Roof = new(80, 90, 108, 255), Oak = new(112, 82, 54, 255), Plaster = new(222, 212, 190, 255);
     static readonly float[] RoomBays = { 10.6f, 16.2f, 21.8f };
 
     readonly CastleMason m;
@@ -221,9 +221,9 @@ public sealed partial class CastleHouse
                     m.seen = when;
                     m.Eight(i => Lift(p + way * ((i & 1) == 0 ? -half : half) + outward * ((i & 4) == 0 ? proud : -0.02f), (i & 2) == 0 ? low : high), CastleMason.Side.Under | CastleMason.Side.Front);
                 }
-                Stub(y, top - 0.8f, 0.42f, 0.22f, CastleSeen.Wide);
-                Stub(y, y + 0.55f, 0.55f, 0.34f, CastleSeen.Close);
-                Stub(top - 1.35f, top - 0.8f, 0.58f, 0.36f, CastleSeen.Close);
+                Stub(y, top - 0.8f, 0.62f, 0.42f, CastleSeen.Wide);
+                Stub(y, y + 0.7f, 0.8f, 0.56f, CastleSeen.Close);
+                Stub(top - 1.35f, top - 0.8f, 0.84f, 0.6f, CastleSeen.Wide);
             }
     }
 
@@ -231,8 +231,8 @@ public sealed partial class CastleHouse
 
     void Courses(Vector2 a, Vector2 b, float y, float top)
     {
-        m.Moulding(a, b, top - 0.8f, 0.42f, 0.34f);
-        m.Moulding(a, b, top - 0.3f, 0.36f, 0.55f);
+        m.Moulding(a, b, top - 0.95f, 0.55f, 0.55f);
+        m.Moulding(a, b, top - 0.4f, 0.5f, 0.9f);
         m.Moulding(a, b, y + 0.85f, 0.18f, 0.16f, CastleSeen.Close);
         if (top < Terrace - 0.1f) return;
         float length = (b - a).magnitude;
@@ -274,8 +274,8 @@ public sealed partial class CastleHouse
             m.Drum(face, z, 0.3f, 0.52f, top - 1.55f, top - 1.15f, 8, 22.5f, false);
             m.Cube(face, top - 1.15f, z, 1.05f, 0.3f, 1.05f);
         }
-        m.Moulding(a, b, top - 0.86f, 0.4f, 0.3f);
-        m.Moulding(a, b, top - 0.36f, 0.36f, 0.5f);
+        m.Moulding(a, b, top - 0.95f, 0.5f, 0.45f);
+        m.Moulding(a, b, top - 0.42f, 0.42f, 0.8f);
         for (int k = 0; k < bays; k++)
         {
             float z = -GalleryHalf + (k + 0.5f) * each;

@@ -6,8 +6,7 @@
     <ServerGarbageCollector>false</ServerGarbageCollector>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/*.cs" Link="CastleTown/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/Seeded.cs;$(Game)FreshCity/RecipeFields.cs;$(Game)FreshCity/RecipeMistake.cs;$(Game)FreshCity/RecipeText.cs;$(Game)FreshCity/HeldAttribute.cs" Link="Given/%(Filename)%(Extension)" />
+    <ProjectReference Include="../../World/World.csproj" />
   </ItemGroup>
 </Project>

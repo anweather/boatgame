@@ -35,7 +35,7 @@ for (const [k, p] of places.entries()) {
   const name = `${String(k + 1).padStart(2, '0')}-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   writeFileSync(join(to, `${name}.jpg`), Buffer.from(r.png.split(',')[1], 'base64'));
   told.push({ name: p.name, ...r.weight, feet: r.feet });
-  console.log(`${name}: ${(r.weight.triangles / 1000).toFixed(0)} thousand in shapes, ${(r.weight.trees / 1000).toFixed(0)} in trees, ${r.weight.calls} draws${p.fly ? '' : `, feet at ${r.feet.toFixed(1)}`}`);
+  console.log(`${name}: ${(r.weight.triangles / 1000).toFixed(0)} thousand in shapes, ${(r.weight.trees / 1000).toFixed(0)} in trees, ${(r.weight.folk / 1000).toFixed(0)} in people, ${r.weight.calls} draws${p.fly ? '' : `, feet at ${r.feet.toFixed(1)}`}`);
 }
 writeFileSync(join(to, 'weights.json'), JSON.stringify(told, null, 1));
 await browser.close();

@@ -6,7 +6,7 @@ public sealed partial class CastleWalls
 {
     public const float Parapet = 1f, Merlon = 1.9f, WalkIn = 0.55f;
 
-    static readonly Color32 Stone = new(188, 178, 158, 255), Dressed = new(212, 202, 182, 255), Roof = new(84, 84, 92, 255), Oak = new(104, 76, 50, 255);
+    static readonly Color32 Stone = new(158, 149, 131, 255), Dressed = new(186, 176, 155, 255), Roof = new(84, 84, 92, 255), Oak = new(104, 76, 50, 255);
 
     readonly CastlePlan plan;
     readonly CastleMason m;
@@ -130,30 +130,39 @@ public sealed partial class CastleWalls
             float lowU = Mathf.Min(plan.ground.High(a + way * u + outward * (half + 4f)), plan.ground.High(a + way * u + outward * half)) - 0.8f, lowV = Mathf.Min(plan.ground.High(a + way * v + outward * (half + 4f)), plan.ground.High(a + way * v + outward * half)) - 0.8f;
             float inU = plan.ground.High(a + way * u - outward * (half + 0.4f)) - 1.2f, inV = plan.ground.High(a + way * v - outward * (half + 0.4f)) - 1.2f;
             m.Use(CastleStuff.Rubble, Stone);
-            float footU = Mathf.Min(Y(u) - 3f, lowU + 4.5f), footV = Mathf.Min(Y(v) - 3f, lowV + 4.5f);
+            float footU = Mathf.Min(Y(u) - 3f, lowU + 4.5f), footV = Mathf.Min(Y(v) - 3f, lowV + 4.5f), bandU = Mathf.Max(footU, Y(u) - Damp), bandV = Mathf.Max(footV, Y(v) - Damp);
+            Weathers(lowU, Y(u));
             Face(P(u, lowU, half + 1.1f), P(v, lowV, half + 1.1f), P(v, footV, half), P(u, footU, half));
-            Face(P(u, footU, half), P(v, footV, half), P(v, Y(v), half), P(u, Y(u), half));
-            Face(P(v, inV, -half), P(u, inU, -half), P(u, Y(u), -half), P(v, Y(v), -half));
+            Face(P(u, footU, half), P(v, footV, half), P(v, bandV, half), P(u, bandU, half));
+            Face(P(u, bandU, half), P(v, bandV, half), P(v, Y(v), half), P(u, Y(u), half));
+            Weathers(inU, Y(u) + 1.2f);
+            float midU = Mathf.Min(inU + 3.2f, Y(u) - 0.5f), midV = Mathf.Min(inV + 3.2f, Y(v) - 0.5f);
+            Face(P(v, inV, -half), P(u, inU, -half), P(u, midU, -half), P(v, midV, -half));
+            Face(P(v, midV, -half), P(u, midU, -half), P(u, Y(u), -half), P(v, Y(v), -half));
+            m.wear = null;
             m.Use(CastleStuff.Flags, Dressed, CastleSeen.Wide);
             Face(P(u, Y(u), half), P(v, Y(v), half), P(v, Y(v), -half), P(u, Y(u), -half));
-            float c = Mathf.Clamp(u, open0, open1), d = Mathf.Clamp(v, open0, open1);
-            m.Use(CastleStuff.Rubble, Stone);
-            Face(P(c, Y(c), half + 0.25f), P(d, Y(d), half + 0.25f), P(d, Y(d) + Parapet, half + 0.25f), P(c, Y(c) + Parapet, half + 0.25f));
-            Face(P(d, Y(d), half - WalkIn), P(c, Y(c), half - WalkIn), P(c, Y(c) + Parapet, half - WalkIn), P(d, Y(d) + Parapet, half - WalkIn));
-            Face(P(c, Y(c) + Parapet, half + 0.25f), P(d, Y(d) + Parapet, half + 0.25f), P(d, Y(d) + Parapet, half - WalkIn), P(c, Y(c) + Parapet, half - WalkIn));
             m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Wide);
             Face(P(u, Y(u) - 0.55f, half), P(v, Y(v) - 0.55f, half), P(v, Y(v), half + 0.25f), P(u, Y(u), half + 0.25f));
+            Holes(P, turned, u, v, x => Mathf.Lerp(footU, footV, (x - u) / (v - u)), Y, half);
         }
         int many = Mathf.Max(1, Mathf.RoundToInt((open1 - open0) / 2.3f));
         for (int k = 0; k < many; k++)
         {
-            float u = Mathf.Lerp(open0, open1, (k + 0.5f) / many), y = Y(u);
+            float u = Mathf.Lerp(open0, open1, (k + 0.5f) / many), y = Y(u), c = Mathf.Lerp(open0, open1, k / (float)many), d = Mathf.Lerp(open0, open1, (k + 1f) / many), low = Mathf.Min(Y(c), Y(d)) - 0.05f;
+            m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
+            Weathers(y - 9f, y + Parapet + 0.6f);
+            Block(P, turned, c, d, low, y + Parapet, half - WalkIn, half + 0.25f);
+            m.wear = null;
             m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
             Block(P, turned, u - 0.62f, u + 0.62f, y + Parapet - 0.1f, y + Merlon, half - WalkIn, half + 0.25f);
+            m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
+            Block(P, turned, u - 0.7f, u + 0.7f, y + Merlon, y + Merlon + 0.12f, half - WalkIn - 0.07f, half + 0.33f);
             if (k % 3 != 1) continue;
-            m.Use(CastleStuff.Iron, new Color32(26, 24, 22, 255), CastleSeen.Close);
-            Face(P(u - 0.09f, y - 4.4f, half + 0.02f), P(u + 0.09f, y - 4.4f, half + 0.02f), P(u + 0.09f, y - 3f, half + 0.02f), P(u - 0.09f, y - 3f, half + 0.02f));
+            Slit(P, turned, u, y - 4.6f, half);
         }
+        if (Seeded.Unit(61, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y)) < 0.45f) Ivy(P, turned, Mathf.Lerp(from, to, 0.25f + 0.5f * Seeded.Unit(62, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y))), u => plan.ground.High(a + way * u + outward * (half + 1.3f)), Y, half);
+        if (Seeded.Unit(63, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y)) < 0.16f && open1 - open0 > 14f) Brattice(P, turned, Mathf.Lerp(open0, open1, 0.3f), Mathf.Lerp(open0, open1, 0.7f), Y, half);
     }
 
     void Block(System.Func<float, float, float, Vector3> p, bool turned, float u0, float u1, float y0, float y1, float n0, float n1)
@@ -175,8 +184,12 @@ public sealed partial class CastleWalls
         m.Stand(at, 0f, -into);
         const int sides = 16;
         m.Use(CastleStuff.Rubble, Stone);
-        m.Drum(0f, 0f, r + 1.3f, r, low, Mathf.Min(low + 5f, y - 2.5f), sides, 0f, false);
-        m.Drum(0f, 0f, r, r, Mathf.Min(low + 5f, y - 2.5f), y - 0.7f, sides, 0f, false);
+        float skirt = Mathf.Min(low + 5f, y - 2.5f), band = Mathf.Max(skirt, y - 0.7f - Damp);
+        Weathers(low, y);
+        m.Drum(0f, 0f, r + 1.3f, r, low, skirt, sides, 0f, false);
+        m.Drum(0f, 0f, r, r, skirt, band, sides, 0f, false);
+        m.Drum(0f, 0f, r, r, band, y - 0.7f, sides, 0f, false);
+        m.wear = null;
         m.Use(CastleStuff.Ashlar, Dressed);
         m.Drum(0f, 0f, r, r + 0.35f, y - 0.7f, y, sides, 0f, false);
         m.Use(CastleStuff.Flags, Dressed, CastleSeen.Wide);
@@ -191,13 +204,12 @@ public sealed partial class CastleWalls
             m.seen = CastleSeen.Wide;
             m.Slice(0f, 0f, r - 0.35f, r + 0.35f, k * 360f / sides + 5f, (k + 1f) * 360f / sides - 5f, y + Parapet, y + Merlon, CastleMason.Side.Under);
         }
-        for (int k = 1; k < sides; k += 5)
-        {
-            Vector2 p = CastleMason.Round(r + 0.03f, k * 360f / sides + 9f), q = CastleMason.Round(r + 0.03f, k * 360f / sides + 13.5f);
-            m.Use(CastleStuff.Iron, new Color32(24, 22, 20, 255), CastleSeen.Close);
-            m.Quad(new Vector3(p.x, y - 4.8f, p.y), new Vector3(p.x, y - 3.3f, p.y), new Vector3(q.x, y - 3.3f, q.y), new Vector3(q.x, y - 4.8f, q.y));
-        }
-        if (ofCastle ? corner % 2 == 0 : corner % 3 == 1) Hat(r, y);
+        for (int k = 1; k < sides; k += 3)
+            for (float h = y - 4.8f; h > low + 5.5f; h -= 4.2f) RoundSlit(r, (k + (int)(h * 0.5f) % 3) * 360f / sides + 11f, h);
+        bool boards = ofCastle ? corner % 4 == 2 : corner % 5 == 3;
+        if (boards) Hoarding(r, y, p => CrossedByWalk(wall, corner, at + Turned(p)));
+        if (Seeded.Unit(64, corner, ofCastle ? 1 : 0) < 0.3f) TowerIvy(r, low, y, 200f + 90f * Seeded.Unit(65, corner));
+        if (boards || (ofCastle ? corner % 2 == 0 : corner % 3 == 1)) Hat(boards ? r + 1.25f : r, y, r);
     }
 
     Vector2 Turned(Vector2 p) => m.OnGround(p.x, p.y) - m.OnGround(0f, 0f);
@@ -213,11 +225,11 @@ public sealed partial class CastleWalls
         return false;
     }
 
-    void Hat(float r, float y)
+    void Hat(float r, float y, float stands)
     {
         for (int k = 0; k < 8; k++)
         {
-            Vector2 at = CastleMason.Round(r, k * 45f + 11f);
+            Vector2 at = CastleMason.Round(stands, k * 45f + 11f);
             m.Use(CastleStuff.Timber, Oak, CastleSeen.Close);
             m.Cube(at.x, y + Parapet, at.y, 0.24f, 2.3f, 0.24f, CastleMason.Side.Under);
         }
@@ -230,7 +242,7 @@ public sealed partial class CastleWalls
         m.Use(CastleStuff.Iron, new Color32(60, 58, 54, 255), CastleSeen.Close);
         m.Drum(0f, 0f, 0.06f, 0.04f, y + 10.2f, y + 13f, 5);
         m.Use(CastleStuff.Cloth, new Color32(150, 38, 34, 255), CastleSeen.Wide);
-        m.Three(new Vector3(0.05f, y + 12.9f, 0f), new Vector3(1.7f, y + 12.4f, 0.3f), new Vector3(0.05f, y + 11.9f, 0f));
+        Pennant(y + 11.9f, y + 12.9f, 2.4f);
         m.solid = true;
     }
 

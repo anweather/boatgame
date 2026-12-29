@@ -28,12 +28,38 @@ public sealed class CastleLand
                 var p = new Vector2(Low + i * Cell, Low + j * Cell);
                 float rough = 1f - Bay(p), off = coast.Off(p + Wander(p) * (rough * Mathf.Lerp(1f, 0.35f, Cliff(p))));
                 float inland = CastleLine.Holds(coast.points, p + Wander(p) * (rough * Mathf.Lerp(1f, 0.35f, Cliff(p)))) ? off : -off;
+                inland += Cliff(p) * Bulge(p);
                 shore[j * Wide + i] = inland;
-                high[j * Wide + i] = Made(p, inland);
+                high[j * Wide + i] = Mathf.Max(Made(p, inland), Stack(p));
             }
     }
 
     Vector2 Wander(Vector2 p) => new((CastleNoise.Rolling(p, 90f, recipe.seed) - 0.5f) * 46f + (CastleNoise.Rolling(p, 24f, recipe.seed + 3) - 0.5f) * 13f, (CastleNoise.Rolling(p, 90f, recipe.seed + 1) - 0.5f) * 46f + (CastleNoise.Rolling(p, 24f, recipe.seed + 4) - 0.5f) * 13f);
+
+    float Bulge(Vector2 p)
+    {
+        float beside = Mathf.Clamp01((Mathf.Abs(p.y) - 128f) / 40f), headland = Mathf.Max(0f, CastleNoise.Rolling(new Vector2(p.y, 0f), 74f, recipe.seed + 41) - 0.36f), rib = Mathf.Max(0f, CastleNoise.Rolling(new Vector2(p.y, 50f), 23f, recipe.seed + 42) - 0.4f);
+        return headland * Mathf.Lerp(26f, 92f, beside) + rib * Mathf.Lerp(16f, 30f, beside);
+    }
+
+    static readonly (float x, float y, float wide, float deep, float tall)[] Stacks = { (-522f, -226f, 11f, 8f, 41f), (-538f, -205f, 7f, 6f, 17f), (-506f, 214f, 9f, 12f, 33f), (-497f, -52f, 6f, 8f, 9f) };
+
+    float Stack(Vector2 p)
+    {
+        float most = -99f;
+        foreach (var s in Stacks)
+        {
+            float u = (p.x - s.x) / s.wide, v = (p.y - s.y) / s.deep, off = Mathf.Sqrt(u * u + v * v) + (CastleNoise.Rolling(p, 9f, recipe.seed + 43) - 0.5f) * 0.5f;
+            most = Mathf.Max(most, off < 1f ? s.tall * (1f - 0.25f * off * off) : Mathf.Lerp(0.4f, -14f, (off - 1f) * 0.9f));
+        }
+        return most;
+    }
+
+    float Shelf(Vector2 p, float out_)
+    {
+        float wide = 9f + 22f * CastleNoise.Rolling(p, 48f, recipe.seed + 44), rough = CastleNoise.Rolling(p, 12f, recipe.seed + 45) * 3.4f - 1.9f;
+        return Mathf.Lerp(rough, -30f, Mathf.Clamp01((out_ - wide) / 24f)) - 0.02f * out_;
+    }
 
     public static float Bay(Vector2 p) => Mathf.Clamp01((p.x - 380f) / 60f) * Mathf.Clamp01((150f - Mathf.Abs(p.y)) / 45f);
 
@@ -65,7 +91,7 @@ public sealed class CastleLand
         if (inland < 0f)
         {
             float drop = Mathf.Lerp(Mathf.Lerp(0.32f, 1.6f, cliff), 0.1f, bay);
-            return Mathf.Max(-24f, inland * drop - 0.15f);
+            return Mathf.Max(-24f, Mathf.Lerp(inland * drop - 0.15f, Shelf(p, -inland), cliff * cliff));
         }
         float up = Mathf.Clamp01(inland / wide);
         up = Mathf.Lerp(Mathf.Lerp(up * (1.6f - 0.6f * up), 1f - (1f - up) * (1f - up) * (1f - up), cliff), up, bay);

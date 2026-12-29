@@ -113,7 +113,7 @@ public sealed class CastleGround
             if (off > w.half + Shoulder(w)) continue;
             float much = Ease(w.half + Shoulder(w), w.half - 0.2f, off);
             if (much <= 0f) continue;
-            float strong = much * much * (w.main ? 3f : w.alley ? 0.4f : 1f);
+            float strong = much * much * (w.main ? 9f : w.alley ? 0.4f : 1f);
             float level = Graded(w, metres);
             sum += level * strong;
             weight += strong;
@@ -134,7 +134,7 @@ public sealed class CastleGround
     float[] Grade(CastlePlan.Way w)
     {
         int many = Mathf.Max(2, Mathf.CeilToInt(w.line.Length / GradeStep) + 1);
-        float step = w.line.Length / (many - 1), most = w.main ? 0.115f : 0.17f;
+        float step = w.line.Length / (many - 1), most = w.main ? 0.115f : w.track ? 0.27f : 0.17f;
         var made = new float[many];
         for (int k = 0; k < many; k++) made[k] = Along(w.line.At(Mathf.Min(k * GradeStep, w.line.Length)));
         for (int turn = 0; turn < 4000 && (turn < 30 || Steepest(made) > most * step); turn++)

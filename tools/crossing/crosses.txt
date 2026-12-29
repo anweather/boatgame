@@ -118,15 +118,19 @@ Boats/SmallBoatParts.cs
 Boats/SoftShapes.cs
 Boats/SplitMasts.cs
 Boats/WheelOrders.cs
-CastleTown/CastleCliff.cs
+CastleTown/CastleBeasts.cs
 CastleTown/CastleDocks.cs
+CastleTown/CastleFields.cs
 CastleTown/CastleFolk.cs
 CastleTown/CastleFront.cs
 CastleTown/CastleGatehouse.cs
+CastleTown/CastleGoods.cs
 CastleTown/CastleGround.cs
 CastleTown/CastleGrounds.cs
 CastleTown/CastleHomes.cs
 CastleTown/CastleHomesFine.cs
+CastleTown/CastleHomesRooms.cs
+CastleTown/CastleHomesShops.cs
 CastleTown/CastleHomesWork.cs
 CastleTown/CastleHouse.cs
 CastleTown/CastleHouseRoof.cs
@@ -135,6 +139,7 @@ CastleTown/CastleHouseStair.cs
 CastleTown/CastleHouseTowers.cs
 CastleTown/CastleLand.cs
 CastleTown/CastleLife.cs
+CastleTown/CastleLifeStreets.cs
 CastleTown/CastleLine.cs
 CastleTown/CastleMason.cs
 CastleTown/CastleMasonWalls.cs
@@ -146,6 +151,7 @@ CastleTown/CastleTown.cs
 CastleTown/CastleTrees.cs
 CastleTown/CastleWalk.cs
 CastleTown/CastleWalls.cs
+CastleTown/CastleWallsWorn.cs
 CastleTown/CastleWard.cs
 CastleTown/CastleWeight.cs
 Chances/ChanceBag.cs

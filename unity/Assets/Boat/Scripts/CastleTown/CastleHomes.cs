@@ -55,6 +55,8 @@ public sealed partial class CastleHomes
         }
     }
 
+    bool Open(float x, float z) => plan.ground.High(m.OnGround(x, z - 0.7f)) - plot.floor < 0.35f;
+
     float Lowest(float w, float d)
     {
         float low = 0f;
@@ -66,18 +68,19 @@ public sealed partial class CastleHomes
     {
         bool big = plot.use == CastlePlan.Use.Inn, front = plot.on == null || plot.on.main || big, shop = plot.use is CastlePlan.Use.Shop or CastlePlan.Use.Bakery or CastlePlan.Use.Cooper;
         int storeys = big ? 2 : front ? Dice(11) < 0.62f ? 2 : Dice(12) < 0.25f ? 3 : 1 : Dice(11) < 0.42f ? 2 : 1;
-        float low = Lowest(w, d), first = big || front ? 3.3f : 2.9f, each = 2.65f, lean = 0.34f + 0.2f * Dice(13);
-        bool climbs = plot.passage == null && Dice(14) < 0.55f, street = Dice(15) < 0.68f;
+        float low = Lowest(w, d), first = big || front ? 3.3f : 2.9f, each = 2.65f, lean = 0.42f + 0.26f * Dice(13);
+        bool climbs = plot.passage == null && Dice(14) < 0.55f && Open(0f, -d), street = Dice(15) < 0.68f;
         float back = climbs ? d - 1.55f : d;
         var timber = Pick(Timbers, 16);
         var plaster = Pick(Plasters, 17);
         var paint = Pick(Paints, 18);
-        GroundFloor(w, d, back, low, first, shop, paint);
+        if (plot.use is CastlePlan.Use.Inn or CastlePlan.Use.Bakery) RoomFloor(w, d, back, low, first, paint);
+        else GroundFloor(w, d, back, low, first, shop, paint);
         float f = d - 0.02f, b = back, y = first;
         for (int s = 0; s < storeys; s++)
         {
             float was = f;
-            f = Mathf.Min(f + (s == 0 ? lean : lean * 0.7f), d + 0.95f);
+            f = Mathf.Min(f + (s == 0 ? lean : lean * 0.75f), d + 1.2f);
             Under(w, was, f, y, timber);
             Storey(w, f, b, y, y + each, s, plaster, timber, paint);
             y += each;
@@ -87,94 +90,7 @@ public sealed partial class CastleHomes
         if (shop || big) Sign(w, d + 0.05f, first, paint);
     }
 
-    void GroundFloor(float w, float d, float back, float low, float first, bool shop, Color32 paint)
-    {
-        void Walls(float x0, float x1)
-        {
-            m.Use(CastleStuff.Rubble, FootStone);
-            m.Box(x0, x1, low, first, -back, d, CastleMason.Side.Under | CastleMason.Side.Top);
-        }
-        float left = -w, right = w;
-        if (plot.passage is { } way)
-        {
-            const float half = 1.35f, high = 2.75f;
-            Walls(-w, way - half);
-            Walls(way + half, w);
-            m.indoors = true;
-            m.Use(CastleStuff.Planks, new Color32(98, 74, 52, 255), CastleSeen.Wide);
-            m.Box(way - half, way + half, high, high + 0.2f, -back, d);
-            m.Use(CastleStuff.Timber, Pick(Timbers, 16), CastleSeen.Close);
-            for (float z = -back + 0.4f; z < d; z += 1.1f) m.Box(way - half, way + half, high - 0.2f, high, z - 0.1f, z + 0.1f, CastleMason.Side.Top | CastleMason.Side.Ends);
-            m.indoors = false;
-            m.Use(CastleStuff.Rubble, FootStone);
-            m.Box(way - half, way + half, high + 0.02f, first, d - 0.25f, d, CastleMason.Side.Ends | CastleMason.Side.Top);
-            m.Box(way - half, way + half, high + 0.02f, first, -back, -back + 0.25f, CastleMason.Side.Ends | CastleMason.Side.Top);
-            m.Use(CastleStuff.Timber, Pick(Timbers, 16), CastleSeen.Close);
-            foreach (float z in new[] { d + 0.02f, -back - 0.02f })
-                for (int s = -1; s <= 1; s += 2) m.Beam(new Vector3(way + s * half, high - 0.75f, z), new Vector3(way + s * (half - 0.7f), high - 0.02f, z), 0.16f, 0.16f);
-            if (way < 0f) left = way + half;
-            else right = way - half;
-        }
-        else Walls(-w, w);
-        var face = new CastleFront(m, new Vector2(right, d), new Vector2(left, d));
-        float wide = right - left;
-        bool doorFirst = Dice(21) < 0.5f;
-        float door = doorFirst ? 0.95f : wide - 0.95f;
-        if (wide > 2f) face.Door(door, 0f, 1.05f, 2.15f, paint, true);
-        if (shop && wide > 4f) Stall(face, doorFirst ? 1.9f : 0.5f, doorFirst ? wide - 0.5f : wide - 1.9f, first);
-        else if (wide > 3.4f) face.Window(doorFirst ? wide - 1.4f : 1.4f, 1f, 2.2f, 1.15f, paint, true, true);
-        var rear = new CastleFront(m, new Vector2(-w, -back), new Vector2(w, -back));
-        if (plot.passage == null)
-        {
-            rear.Door(w * 0.55f, 0f, 1f, 2.05f, paint, true);
-            rear.Window(w * 1.45f, 1f, 2.1f, 0.9f, paint, true, true);
-        }
-    }
-
-    void Stall(CastleFront face, float from, float to, float first)
-    {
-        bool was = m.solid;
-        m.Use(CastleStuff.Iron, new Color32(46, 38, 32, 255), CastleSeen.Wide);
-        m.solid = false;
-        face.Flat(from, to, 0.85f, 2.45f, 0.02f);
-        m.Use(CastleStuff.Timber, Pick(Timbers, 16), CastleSeen.Close);
-        face.Proud(from - 0.12f, to + 0.12f, 2.45f, 2.68f, 0f, 0.12f);
-        face.Proud(from - 0.14f, from, 0.8f, 2.45f, 0f, 0.1f);
-        face.Proud(to, to + 0.14f, 0.8f, 2.45f, 0f, 0.1f);
-        m.solid = was;
-        m.Use(CastleStuff.Planks, new Color32(124, 96, 64, 255), CastleSeen.Close);
-        face.Proud(from, to, 0.78f, 0.86f, 0f, 0.55f);
-        m.solid = false;
-        for (float u = from + 0.15f; u < to; u += to - from - 0.3f) m.Beam(face.P(u, 0.05f, 0.05f), face.P(u, 0.78f, 0.5f), 0.08f, 0.08f);
-        Goods(face, from, to);
-        Color32 one = Pick(Awnings, 23), two = new(226, 214, 190, 255);
-        int stripes = Mathf.Max(3, Mathf.RoundToInt((to - from) / 0.5f));
-        for (int k = 0; k < stripes; k++)
-        {
-            float u = Mathf.Lerp(from - 0.1f, to + 0.1f, k / (float)stripes), v = Mathf.Lerp(from - 0.1f, to + 0.1f, (k + 1f) / stripes);
-            m.Use(CastleStuff.Cloth, k % 2 == 0 ? one : two, CastleSeen.Wide);
-            m.Quad(face.P(u, first - 0.2f, 0.06f), face.P(v, first - 0.2f, 0.06f), face.P(v, 2.35f, 1.15f), face.P(u, 2.35f, 1.15f));
-            m.seen = CastleSeen.Close;
-            m.Quad(face.P(u, 2.35f, 1.15f), face.P(v, 2.35f, 1.15f), face.P(v, 2.14f, 1.15f), face.P(u, 2.14f, 1.15f));
-        }
-        m.solid = was;
-    }
-
     static readonly Color32[] Awnings = { new(150, 58, 46, 255), new(64, 86, 118, 255), new(98, 112, 72, 255), new(178, 134, 62, 255) };
-    static readonly Color32[] Wares = { new(196, 148, 86, 255), new(160, 64, 48, 255), new(120, 134, 70, 255), new(206, 190, 152, 255), new(120, 96, 78, 255) };
-
-    void Goods(CastleFront face, float from, float to)
-    {
-        for (float u = from + 0.3f; u < to - 0.2f; u += 0.42f)
-        {
-            float dice = Seeded.Unit(plot.seed, (int)(u * 10f), 5);
-            m.Use(dice < 0.4f ? CastleStuff.Cloth : dice < 0.7f ? CastleStuff.Thatch : CastleStuff.Leaf, Pick(Wares, 60 + (int)(u * 7f)), CastleSeen.Near);
-            Vector3 low = face.P(u, 0.87f, 0.28f);
-            if (dice < 0.5f) m.Drum(low.x, low.z, 0.15f, 0.18f, 0.87f, 0.99f + dice * 0.2f, 6);
-            else m.Beam(face.P(u - 0.14f, 0.95f, 0.28f), face.P(u + 0.14f, 0.95f, 0.28f), 0.3f, 0.16f);
-        }
-    }
-
     void Under(float w, float was, float f, float y, Color32 timber)
     {
         if (f - was < 0.02f) return;
@@ -275,6 +191,7 @@ public sealed partial class CastleHomes
 
     void Stack(float x, float z, float y0, float y1)
     {
+        if (Seeded.Unit(plot.seed, 90) < 0.36f) plan.smokes.Add(m.At(x, y1 + 0.45f, z));
         m.Use(CastleStuff.Rubble, new Color32(158, 138, 118, 255), CastleSeen.Wide);
         m.Cube(x, y0, z, 0.8f, y1 - y0, 0.62f, CastleMason.Side.Under);
         m.seen = CastleSeen.Close;
@@ -310,21 +227,6 @@ public sealed partial class CastleHomes
         new CastleFront(m, new Vector2(-w, -back), new Vector2(w, -back)).Door(topAt + w + 0.75f, first, 0.9f, 1.95f, Pick(Paints, 19), false);
     }
 
-    void Sign(float w, float z, float first, Color32 paint)
-    {
-        bool was = m.solid;
-        m.solid = false;
-        float x = w * (Dice(51) < 0.5f ? -0.8f : 0.8f);
-        m.Use(CastleStuff.Iron, new Color32(44, 40, 38, 255), CastleSeen.Close);
-        m.Beam(new Vector3(x, first + 0.1f, z), new Vector3(x, first + 0.1f, z + 1.5f), 0.05f, 0.05f);
-        m.Beam(new Vector3(x, first - 0.5f, z + 0.03f), new Vector3(x, first + 0.1f, z + 0.8f), 0.04f, 0.04f);
-        m.Use(CastleStuff.Planks, paint, CastleSeen.Close);
-        m.Box(x - 0.03f, x + 0.03f, first - 0.72f, first + 0.02f, z + 0.75f, z + 1.45f);
-        m.Use(CastleStuff.Gilt, new Color32(220, 186, 104, 255), CastleSeen.Near);
-        m.Box(x - 0.045f, x + 0.045f, first - 0.5f, first - 0.2f, z + 0.95f, z + 1.25f);
-        m.solid = was;
-    }
-
     void Cottage(float w, float d, bool poor)
     {
         float low = Lowest(w, d), high = poor ? 2.1f : 2.5f, rise = w * 1.2f;
@@ -346,8 +248,8 @@ public sealed partial class CastleHomes
         if (!poor) face.Frame(0.55f, high, timber, 0, plot.seed, null, 0f, 0f, 0f);
         face.Door(w * 0.7f, 0f, 0.95f, 1.95f, paint, false);
         face.Window(w * 1.45f, 0.95f, 1.8f, 0.8f, paint, true, false, Dice(20) < 0.4f);
-        rear.Door(w * 1.3f, 0f, 0.95f, 1.95f, paint, false);
-        rear.Window(w * 0.6f, 0.95f, 1.8f, 0.7f, paint, true, false);
+        if (Open(w * 0.3f, -d)) rear.Door(w * 1.3f, 0f, 0.95f, 1.95f, paint, false);
+        if (Open(-w * 0.4f, -d)) rear.Window(w * 0.6f, 0.95f, 1.8f, 0.7f, paint, true, false);
         float f = d, y = high;
         if (upper)
         {

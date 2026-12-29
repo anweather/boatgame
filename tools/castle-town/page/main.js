@@ -43,13 +43,13 @@ function program({ vert, frag }) {
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const at = {};
-  for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p, k); at[u.name] = { where: gl.getUniformLocation(p, u.name), type: u.type }; }
+  let units = 0;
+  for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p, k); at[u.name] = { where: gl.getUniformLocation(p, u.name), type: u.type, unit: [gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.INT_SAMPLER_2D].includes(u.type) ? units++ : 0 }; }
   const set = (values) => {
-    let unit_ = 0;
     for (const [name, u] of Object.entries(at)) {
       const v = values[name];
       if (v === undefined) { if (values.part) continue; throw new Error(`${name} not given`); }
-      if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW) { gl.activeTexture(gl.TEXTURE0 + unit_); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.where, unit_++); }
+      if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW || u.type === gl.INT_SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + u.unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.where, u.unit); }
       else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
       else if (u.type === gl.INT) gl.uniform1i(u.where, v);
       else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.where, v);
@@ -86,12 +86,24 @@ const shadeMap = (size) => {
 async function inflated(source) {
   return new Response(source.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
 }
+function unplaned(raw, { from, bytes }) {
+  const many = bytes / 64, planes = new Uint8Array(raw, from, bytes).slice(), to = new Uint8Array(raw, from, bytes), v = new Int16Array(raw, from, bytes / 2);
+  for (let k = 0; k < 64; k++) for (let q = 0; q < many; q++) to[q * 64 + k] = planes[k * many + q];
+  for (let q = 0; q < many; q++)
+    for (let c = 0; c < 4; c++)
+      for (let k = 0; k < 8; k++) {
+        const i = q * 32 + c * 8 + k, before = c ? i - 8 : k < 3 && q ? i - 32 : -1;
+        if (before >= 0) v[i] = k < 3 ? v[i] + v[before] : v[i] ^ v[before];
+      }
+  return raw;
+}
 async function fetched() {
   const here = document.getElementById('town-bin');
   if (!here) { const [j, b] = await Promise.all([fetch('town.json'), fetch('town.bin')]); return [await j.json(), await b.arrayBuffer()]; }
   const text = here.textContent, raw = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
   here.remove();
-  return [JSON.parse(document.getElementById('town-json').textContent), await inflated(new Blob([raw]).stream())];
+  const told = JSON.parse(document.getElementById('town-json').textContent);
+  return [told, unplaned(await inflated(new Blob([raw]).stream()), told.parts.shapes)];
 }
 
 let town, raw, draws, pieces, grounds, cells, waters, maps, target, protos, indices;
@@ -127,59 +139,143 @@ function shapesOf() {
     let lo = 1e9, hi = -1e9;
     const s = new Int16Array(raw, town.parts.shapes.from + o, quads * 32);
     for (let k = 1; k < s.length; k += 8) { lo = Math.min(lo, s[k]); hi = Math.max(hi, s[k]); }
-    return { v, seen, step, quads, triangles, corner: [x * 64, 60, z * 64], mid: [x * 64 + 32, lo * 0.0025 + hi * 0.0025 + 60, z * 64 + 32], reach: Math.hypot(48, 48, (hi - lo) * 0.0025 + 4) };
+    return { v, seen, step, quads, triangles, corner: [x, 60, z], mid: [x + (seen === 16 ? 8 : 32), lo * 0.0025 + hi * 0.0025 + 60, z + (seen === 16 ? 8 : 32)], reach: Math.hypot(seen === 16 ? 12 : 48, seen === 16 ? 12 : 48, (hi - lo) * 0.0025 + 4) };
   });
   gl.bindVertexArray(null);
 }
 
+const Low = new Set([5, 6, 7]);
 function treeShapes() {
-  const made = [];
-  const start = () => { const o = []; made.push(o); return (p, n, stuff, light) => o.push(...p, stuff, ...n, light); };
-  const cone = (add, sides, r, y0, y1, low, high, ragged, turn = 0, top = 0) => {
-    for (let k = 0; k < sides; k++) {
-      const p = (j, rr, y) => { const a = ((j + turn) / sides) * 6.2832; return [Math.cos(a) * rr, y, Math.sin(a) * rr]; }, edge = (j) => r * (1 - ragged * ((j % sides) % 2)), sag = (j) => y0 - ragged * 0.05 * ((j % sides) % 2 ? -1 : 1), a = ((k + 0.5 + turn) / sides) * 6.2832, n = unit([Math.cos(a), 0.62, Math.sin(a)]);
-      const A = p(k, edge(k), sag(k)), B = p(k + 1, edge(k + 1), sag(k + 1)), C = p(k + 0.5, top, y1);
-      add(A, n, 1, low); add(B, n, 1, low); add(C, n, 1, high);
-    }
-  };
-  const trunk = (add, r, h) => { for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.2832, b = ((k + 1) / 5) * 6.2832, n = [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)], A = [Math.cos(a) * r, -0.06, Math.sin(a) * r], B = [Math.cos(b) * r, -0.06, Math.sin(b) * r], C = [0, h, 0]; add(A, n, 0, 0.5); add(B, n, 0, 0.5); add(C, n, 0, 0.7); } };
-  const pine = (tiers, sides, ragged) => { const add = start(); if (tiers > 1) trunk(add, 0.024, 0.8); for (let t = 0; t < tiers; t++) { const f = t / tiers, r = 0.185 * (1 - f * 0.86), y = 0.17 + 0.78 * f; cone(add, sides, r, y, Math.min(1, y + (tiers > 3 ? 0.26 : 1.15 / tiers) * (1 - f * 0.35)), 0.10 + 0.25 * f, 0.62 + 0.38 * f, ragged, t * 0.37); } };
-  pine(9, 9, 0.34); pine(4, 6, 0.25); pine(1, 4, 0);
-  const crown = (lumps, rings, sides) => {
-    const add = start();
-    trunk(add, 0.04, 0.62);
-    if (lumps.length > 1) for (const [x, y, z] of lumps.slice(1)) { const n = unit([-z, 0.2, x]); add([0, 0.3, 0], n, 0, 0.5); add([0.02, 0.38, 0], n, 0, 0.5); add([x * 0.8, y, z * 0.8], n, 0, 0.5); }
-    lumps.forEach(([x, y, z, r], q) => {
-      const p = (i, j) => { const a = (i / rings) * Math.PI, b = (((j % sides) + (i % 2) * 0.5) / sides) * 6.2832, w = r * (1 + 0.16 * Math.sin(i * 2.7 + (j % sides) * 1.9 + q * 2.1)); return [x + Math.sin(a) * Math.cos(b) * w, y - Math.cos(a) * r * 0.82, z + Math.sin(a) * Math.sin(b) * w]; };
-      for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j]], [[i + 1, j], [i, j + 1], [i + 1, j + 1]]]) for (const [a, b] of t) { const v = p(a, b), n = unit([v[0] - x * 0.4, (v[1] - y) * 1.1 + (y - 0.6) * 0.5 + 0.05, v[2] - z * 0.4]); add(v, n, 1, Math.max(0.05, 0.1 + (v[1] - 0.32) * 1.35)); }
-    });
-  };
-  crown([[0, 0.78, 0, 0.2], [0.19, 0.6, 0.05, 0.19], [-0.15, 0.62, 0.13, 0.18], [-0.08, 0.56, -0.19, 0.19], [0.1, 0.68, -0.14, 0.16], [0.07, 0.58, 0.2, 0.16]], 4, 7);
-  crown([[0, 0.72, 0, 0.24], [0.15, 0.56, 0.08, 0.2], [-0.14, 0.58, -0.06, 0.21]], 3, 5);
-  crown([[0, 0.64, 0, 0.32]], 2, 5);
-  protos = made.map((o) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW); return { b, corners: o.length / 8 }; });
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, part('wood', Int16Array), gl.STATIC_DRAW);
+  protos = { b, kinds: town.parts.wood.told };
+}
+function sheetOf(name) {
+  const { wide, high, mips } = town.parts[name].told, all = part(name, Uint8Array), t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  let from = 0;
+  for (let k = 0; k < mips; k++) { const w = Math.max(1, wide >> k), h = Math.max(1, high >> k); gl.texImage2D(gl.TEXTURE_2D, k, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, all.subarray(from, from + w * h * 4)); from += w * h * 4; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, mips - 1);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return t;
 }
 function treesOf() {
-  const all = part('trees', Float32Array), by = new Map();
-  for (let k = 0; k < all.length; k += 6) { const key = `${Math.floor(all[k] / 80)},${Math.floor(all[k + 1] / 80)},${all[k + 4]},${all[k + 5]}`; (by.get(key) ?? by.set(key, []).get(key)).push(all[k], all[k + 1], all[k + 2], 0, all[k + 3], all[k + 4]); }
+  const all = part('trees', Float32Array), by = new Map(), Cell = 64;
+  for (let k = 0; k < all.length; k += 6) { const key = `${Math.floor(all[k] / Cell)},${Math.floor(all[k + 1] / Cell)},${all[k + 4]},${all[k + 5]}`; (by.get(key) ?? by.set(key, []).get(key)).push(all[k], all[k + 1], all[k + 2], 0, all[k + 3], all[k + 4]); }
   cells = [...by].map(([key, list]) => {
-    const [x, z, kind, step] = key.split(',').map(Number), b = gl.createBuffer(), hs = list.filter((_, k) => k % 6 === 2), y = hs.reduce((a, h) => a + h, 0) / hs.length + 7;
+    const [x, z, kind, step] = key.split(',').map(Number), b = gl.createBuffer(), hs = list.filter((_, k) => k % 6 === 2), y = hs.reduce((a, h) => a + h, 0) / hs.length + 7, own = protos.kinds.find((k) => k.kind === kind);
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STATIC_DRAW);
-    const vaos = [0, 1, 2].map((level) => {
-      const v = gl.createVertexArray(), p = protos[(kind > 0 ? 3 : 0) + level];
+    const vaos = own.levels.map(([first, corners]) => {
+      const v = gl.createVertexArray();
       gl.bindVertexArray(v);
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.b);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+      gl.bindBuffer(gl.ARRAY_BUFFER, protos.b);
+      for (let k = 0; k < 3; k++) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.SHORT, false, 24, first * 24 + k * 8); }
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(2, 1);
-      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(3, 1);
-      return { v, corners: p.corners };
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(3, 1);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(4, 1);
+      return { v, corners };
     });
     gl.bindVertexArray(null);
-    return { vaos, many: list.length / 6, step, mid: [x * 80 + 40, y, z * 80 + 40], reach: 75 };
+    return { vaos, kind, whole: own.high, sheet: own.sheet, many: list.length / 6, step, mid: [x * Cell + Cell / 2, y, z * Cell + Cell / 2], reach: 60 };
+  }).sort((a, b) => a.sheet - b.sheet || a.kind - b.kind);
+}
+const flight = (t) => {
+  if (!t.every) return [0, 0, 0];
+  const u = (state.time / t.every + t.phase) % 1, gone = ((u - 0.607) * t.every) / (Math.hypot(...t.travel) / 46), s = Math.min(1, gone);
+  return gone < 0 || u > 0.97 ? [0, -400, 0] : [t.travel[0] * s, t.travel[1] * s + 4 * s * (1 - s) * Math.hypot(...t.travel) * 0.012, t.travel[2] * s];
+};
+let folk, smoke;
+function folkOf() {
+  const told = town.parts.folk.told, { bones, rows } = town.parts.bones.told, all = gl.createBuffer(), t = gl.createTexture();
+  gl.bindBuffer(gl.ARRAY_BUFFER, all);
+  gl.bufferData(gl.ARRAY_BUFFER, part('folk', Uint8Array), gl.STATIC_DRAW);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16I, bones * 2, rows, 0, gl.RGBA_INTEGER, gl.SHORT, part('bones', Int16Array));
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  const p = town.parts.paints.told, people = told.people.map((q) => {
+    const f = told.figures[q.figure], [row, many, seconds] = f.acts[q.act], held = told.things[q.act];
+    let long = 0;
+    const along = [0];
+    if (q.route) for (let k = 2; k < q.route.length; k += 2) along.push((long += Math.hypot(q.route[k] - q.route[k - 2], q.route[k + 1] - q.route[k - 1])));
+    return { ...q, row, many, seconds, held: [held[0] ?? 0, held[1] ?? 0], long, along, x: q.at[0], z: q.at[1], y: q.at[2], yaw: (q.turn * Math.PI) / 180, frame: 0 };
   });
+  folk = { bones: t, paints: texture(p.wide, p.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('paints', Uint8Array)), people, sets: told.figures.map((f, k) => {
+    const v = gl.createVertexArray(), b = gl.createBuffer(), mine = people.filter((q) => q.figure === k), data = new Float32Array(mine.length * 12);
+    gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ARRAY_BUFFER, all);
+    const o = f.first * 20;
+    [[0, gl.SHORT, 0], [1, gl.BYTE, 8], [2, gl.UNSIGNED_BYTE, 12], [3, gl.BYTE, 16]].forEach(([at, kind, off]) => { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, kind, false, 20, o + off); });
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    [4, 5, 6].forEach((at, j) => { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 48, j * 16); gl.vertexAttribDivisor(at, 1); });
+    gl.bindVertexArray(null);
+    return { v, b, mine, data, corners: f.corners, plain: f.plain };
+  }) };
+  const v = gl.createVertexArray(), b = gl.createBuffer();
+  gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(town.smokes), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+  gl.vertexAttribDivisor(0, 1);
+  gl.bindVertexArray(null);
+  smoke = { v, many: town.smokes.length / 3 };
+}
+function walkOn(q) {
+  const whole = q.long * 2, d = (q.phase * whole + state.time * q.pace) % whole, back = d > q.long, m = back ? whole - d : d;
+  let k = 1;
+  while (k < q.along.length - 1 && q.along[k] < m) k++;
+  const s = (m - q.along[k - 1]) / (q.along[k] - q.along[k - 1] || 1), r = q.route, i = k * 2 - 2, dx = r[i + 2] - r[i], dz = r[i + 3] - r[i + 1], side = back ? 0.7 : 0, l = Math.hypot(dx, dz) || 1;
+  q.x = r[i] + dx * s - (dz / l) * side;
+  q.z = r[i + 1] + dz * s + (dx / l) * side;
+  const want = Math.atan2(back ? -dx : dx, back ? -dz : dz);
+  q.yaw += Math.atan2(Math.sin(want - q.yaw), Math.cos(want - q.yaw)) * (page.still ? 1 : 0.15);
+  const f = walk && floors(q.x, q.z), g = ground(q.x, q.z);
+  let best = g;
+  if (f?.length) { best = f[0] / 100; for (const v of f) if (Math.abs(v / 100 - g) < Math.abs(best - g)) best = v / 100; }
+  const bridge = town.plan.gates.find((e) => { const u = q.x - e.at[0], w = q.z - e.at[1], a = u * e.outward[0] + w * e.outward[1]; return a > 0 && a < 16 && Math.abs(u * e.outward[1] - w * e.outward[0]) < 3; });
+  if (bridge && f?.length) best = Math.max(...f) / 100 < bridge.level + 3 ? Math.max(...f) / 100 : best;
+  q.y += (best - q.y) * (page.still || Math.abs(best - q.y) > 1 ? 1 : 0.2);
+}
+const Whole = 32;
+function folkMoved(eye) {
+  for (const s of folk.sets) {
+    const near = [], far = [];
+    for (const q of s.mine) {
+      if (q.route && (page.still || !q.walked || Math.hypot(q.x - eye[0], q.z + eye[2]) < 220)) { walkOn(q); q.walked = true; }
+      const d = Math.hypot(q.x - eye[0], q.y - eye[1], q.z + eye[2]);
+      if (d < 150) (d < Whole ? near : far).push(q);
+    }
+    [...near, ...far].forEach((q, n) => {
+      const u = q.act === 'loosing an arrow' ? state.time / 6 + q.phase : (state.time * (q.route ? q.pace / 1.2 : 1)) / q.seconds + q.phase * 7;
+      s.data.set([q.x, q.z, q.y, q.yaw, q.row, q.many, (u % 1) * q.many, q.variant, q.held[0], q.held[1], q.gear, 0], n * 12);
+    });
+    [s.near, s.far] = [near.length, far.length];
+    gl.bindBuffer(gl.ARRAY_BUFFER, s.b);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.data.subarray(0, (near.length + far.length) * 12));
+  }
+}
+function folkDrawn(view, set, shade, n) {
+  if (state.step < 3) return;
+  draws[shade ? 'ShadeFolk' : 'Folk'].use({ ...set, view, bones: folk.bones, paints: folk.paints });
+  const some = (s, first, corners, from, many) => {
+    if (!many) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, s.b);
+    [4, 5, 6].forEach((at, j) => gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 48, from * 48 + j * 16));
+    gl.drawArraysInstanced(gl.TRIANGLES, first, corners, many);
+    n.folk += (corners / 3) * many;
+    n.calls++;
+  };
+  for (const s of folk.sets) {
+    gl.bindVertexArray(s.v);
+    some(s, 0, s.corners, 0, s.near);
+    some(s, s.corners, s.plain, s.near, s.far);
+  }
 }
 function watersOf() {
   const o = [], S = 9000, cuts = 26, f = (v) => Math.sign(v) * (Math.abs(v) / cuts) ** 2.4 * S;
@@ -262,6 +358,7 @@ function stand(x, z, yaw, pitch = 2, high = null) {
   Object.assign(state, { at: [x, z], feet, up: feet, yaw, pitch, flies: null });
 }
 page.stand = stand;
+page.move = move;
 page.fly = (x, y, z, yaw, pitch) => Object.assign(state, { flies: [x, y, z], yaw, pitch });
 
 const visible = (m, p, r) => {
@@ -272,36 +369,44 @@ const visible = (m, p, r) => {
   }
   return true;
 };
-const shown = (p) => p.step < 100 ? p.step <= state.step : state.step >= 4 && p.step === (state.up2 ? 101 : 100);
+const shown = (p) => p.step >= 200 ? state.step >= 5 : p.step < 100 ? p.step <= state.step : state.step >= 4 && p.step === (state.up2 ? 101 : 100);
 const levelOf = (eye, p) => { const d = Math.max(0, Math.hypot(p.mid[0] - eye[0], p.mid[1] - eye[1], p.mid[2] + eye[2]) - p.reach * 0.62); return d < Dists[0] ? Near : d < Dists[1] ? Mid : d < Dists[2] ? Far : Sky; };
 
 function scene(view, eye, set, shade) {
   const S = shade ? 'Shade' : '';
-  const n = { triangles: 0, ground: 0, trees: 0, calls: 0 };
+  const n = { triangles: 0, ground: 0, trees: 0, folk: 0, calls: 0 };
   if (!shade) {
-    const g = grounds[0], hole = [g.at[0] + 0.01, g.at[1] + 0.01, g.at[0] + (g.wide - 1) * g.cell - 0.01, g.at[1] + (g.deep - 1) * g.cell - 0.01], shows = [state.step >= 1 ? 1 : 0, state.step >= 2 ? 1 : 0, state.step >= 5 ? 1 : 0, state.step >= 3 ? 1 : state.step * 0.25], land = { ...set, view, laid: maps.laid, laidAt: [...town.parts.laid.told.at, town.parts.laid.told.cell, 0], laidWide: [town.parts.laid.told.wide, town.parts.laid.told.deep], shows, grown: state.step >= 1 ? 1 : 0 };
+    const g = grounds[0], hole = [g.at[0] + 0.01, g.at[1] + 0.01, g.at[0] + (g.wide - 1) * g.cell - 0.01, g.at[1] + (g.deep - 1) * g.cell - 0.01], shows = [state.step >= 1 ? 1 : 0, state.step >= 2 ? 1 : 0, state.step >= 5 ? 1 : 0, state.step >= 3 ? 1 : state.step * 0.25], land = { ...set, view, holes: maps.holes, holesAt: [...town.parts.holes.told.at, town.parts.holes.told.cell, 0], laid: maps.laid, crops: maps.crops, laidAt: [...town.parts.laid.told.at, town.parts.laid.told.cell, 0], laidWide: [town.parts.laid.told.wide, town.parts.laid.told.deep], shows, grown: state.step >= 1 ? 1 : 0 };
     draws.Land.use({ ...land, ...grounds[0].set, hole: [0, 0, 0, 0] });
     grounds[0].draw();
     draws.Land.use({ ...land, ...grounds[1].set, hole });
     grounds[1].draw();
-  } else { draws.ShadeLand.use({ view, ...grounds[0].set, grown: state.step >= 1 ? 1 : 0, part: true }); grounds[0].draw(); }
+  } else { draws.ShadeLand.use({ view, holes: maps.holes, holesAt: [...town.parts.holes.told.at, town.parts.holes.told.cell, 0], ...grounds[0].set, grown: state.step >= 1 ? 1 : 0, part: true }); grounds[0].draw(); }
   const p = draws[`${S}Shapes`];
-  p.use({ ...set, view, corner: [0, 0, 0], time: state.time, heart: [town.plan.middle[0], 71, -town.plan.middle[1]] });
+  p.use({ ...set, view, hub: [0, 0, 0], axle: [0, 0, 1], spun: 0, travel: [0, 0, 0], corner: [0, 0, 0], time: state.time, heart: [town.plan.middle[0], town.plan.hold + 1, -town.plan.middle[1]] });
   for (const b of pieces) {
     if (!shown(b) || !visible(view, b.mid, b.reach)) continue;
     const level = shade ? shade : levelOf(eye, b);
-    if (!(b.seen & level)) continue;
-    p.more({ corner: b.corner, part: true });
+    if (b.seen === 16 ? shade || Math.hypot(b.mid[0] - eye[0], b.mid[1] - eye[1], b.mid[2] + eye[2]) > 24 + b.reach : !(b.seen & level)) continue;
+    const t = b.step >= 200 ? town.turning[b.step - 200] : null;
+    p.more({ corner: b.corner, part: true, ...(t ? { hub: t.at, axle: unit(t.axis), spun: t.every ? 0 : (state.time * t.pace * Math.PI) / 180 + 1e-4, travel: flight(t) } : {}) });
     gl.bindVertexArray(b.v);
     gl.drawElements(gl.TRIANGLES, b.quads * 6, gl.UNSIGNED_INT, 0);
     n.triangles += b.triangles;
     n.calls++;
+    if (t) p.more({ spun: 0, travel: [0, 0, 0], part: true });
   }
-  draws[`${S}Trees`].use({ ...set, view, time: state.time });
+  if (shade !== Far) folkDrawn(view, set, shade, n);
+  const wood = draws[`${S}Trees`];
+  wood.use({ ...set, view, time: state.time, whole: 1, broad: 0, sheet: maps.sheets[0] });
+  let sheet = 0, kind = -1;
   for (const c of cells) {
     if (c.step < 90 ? state.step >= c.step && c.step > 0 : state.step < c.step - 90) continue;
     if (!visible(view, c.mid, c.reach)) continue;
-    const d = Math.hypot(c.mid[0] - eye[0], c.mid[1] - eye[1], c.mid[2] + eye[2]), level = shade ? (shade === Mid ? 1 : 2) : d < 105 ? 0 : d < 330 ? 1 : 2, v = c.vaos[level];
+    const d = Math.hypot(c.mid[0] - eye[0], c.mid[1] - eye[1], c.mid[2] + eye[2]), low = Low.has(c.kind);
+    if (low && d > (shade === Far ? 0 : 130)) continue;
+    const level = shade ? (shade === Mid ? (d < 90 ? 0 : 1) : 2) : d < (low ? 90 : 95) ? 0 : d < 260 ? 1 : 2, v = c.vaos[level];
+    if (sheet !== c.sheet || kind !== c.kind) { wood.more({ part: true, broad: c.sheet, whole: c.whole, sheet: maps.sheets[c.sheet] }); [sheet, kind] = [c.sheet, c.kind]; }
     gl.bindVertexArray(v.v);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, v.corners, c.many);
     n.trees += (v.corners / 3) * c.many;
@@ -312,19 +417,19 @@ function scene(view, eye, set, shade) {
 
 let shadeFor = ['', ''];
 function shades(eye, sun) {
-  const key = `${state.hour} ${state.step} ${state.up2}`, high = eye[1] - ground(eye[0], -eye[2]);
+  const key = `${state.hour} ${state.step} ${state.up2} ${Math.floor(state.time * 20)}`, high = eye[1] - ground(eye[0], -eye[2]);
   return [[maps.near, high > 60 ? 170 : 72, 10, Mid], [maps.far, Math.abs(eye[0]) > 700 || high > 60 ? 640 : 460, 60, Far]].map(([to, reach, snap, level], k) => {
     let mid = [eye[0], ground(eye[0], -eye[2]), eye[2]];
     if (k === 1) mid = [Math.max(-160, Math.min(200, eye[0])), 30, Math.max(-60, Math.min(60, eye[2]))];
     else { const a = (state.yaw * Math.PI) / 180, ahead = reach * 0.55; mid = [mid[0] + Math.sin(a) * ahead, Math.max(0, high > 60 ? 40 : eye[1] - Eye), mid[2] - Math.cos(a) * ahead]; }
     mid = mid.map((v) => Math.round(v / snap) * snap);
-    const view = mul(boxed(reach, 900), looking(mid, sun.map((v) => -v))), now = `${key} ${mid} ${reach}`;
+    const view = mul(boxed(reach, 900), looking(mid, sun.map((v) => -v))), now = `${k === 1 ? key.replace(/ [^ ]*$/, '') : key} ${mid} ${reach}`;
     if (now !== shadeFor[k]) {
       shadeFor[k] = now;
       gl.bindFramebuffer(gl.FRAMEBUFFER, to.to);
       gl.viewport(0, 0, to.size, to.size);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      scene(view, eye, {}, level);
+      scene(view, eye, { time: state.time }, level);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     return view;
@@ -341,6 +446,7 @@ function draw() {
   gl.enable(gl.DEPTH_TEST);
   gl.disable(gl.BLEND);
   gl.depthFunc(gl.LEQUAL);
+  folkMoved(eye);
   const [shadeNearView, shadeFarView] = shades(eye, sun);
   const set = { eye, sun, sunColour: hour.colour, skyHigh: hour.high, skyLow: hour.low, glow: hour.glow, bounce: hour.bounce, late: hour.late, shadeNear: maps.near.depth, shadeFar: maps.far.depth, shadeNearView, shadeFarView }, t = targetOf(wide, tall);
   gl.bindFramebuffer(gl.FRAMEBUFFER, t.many);
@@ -354,6 +460,14 @@ function draw() {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   draws.Water.use({ ...set, ...grounds[0].set, view, time: state.time, grown: state.step >= 1 ? 1 : 0 });
   waters.draw();
+  if (state.step >= 3) {
+    gl.depthMask(false);
+    const side = unit(cross(way, [0, 1, 0]));
+    draws.Smoke.use({ ...set, view, time: state.time, aside: side, high: cross(side, way) });
+    gl.bindVertexArray(smoke.v);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 72, smoke.many);
+    gl.depthMask(true);
+  }
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.many);
   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.one);
@@ -405,8 +519,10 @@ async function begin() {
   treeShapes();
   treesOf();
   watersOf();
+  folkOf();
   const l = town.parts.laid.told;
-  maps = { laid: texture(l.wide, l.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('laid', Uint8Array), true), near: shadeMap(2048), far: shadeMap(4096) };
+  const h = town.parts.holes.told;
+  maps = { crops: texture(town.parts.laid.told.wide, town.parts.laid.told.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('crops', Uint8Array), true), sheets: [sheetOf('sheetForest'), sheetOf('sheetDowns')], holes: texture(h.wide, h.deep, gl.R8, gl.RED, gl.UNSIGNED_BYTE, part('holes', Uint8Array)), laid: texture(l.wide, l.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('laid', Uint8Array), true), near: shadeMap(2048), far: shadeMap(4096) };
   draws = Object.fromEntries(Object.entries(looks.All).map(([k, v]) => [k, program(v)]));
   tools();
   page.see(town.more.places[0].name);

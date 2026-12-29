@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // What the castle town's life leaves about (#1824): stalls in the market, lamps along the streets, washing over the alleys, woodpiles and gardens behind the houses, people at the side of every way, hay in the fields, and at the forest's edge stumps, a sawpit and the charcoal burners' mounds.
-public sealed class CastleLife
+public sealed partial class CastleLife
 {
     static readonly Color32[] Awnings = { new(158, 60, 46, 255), new(66, 90, 124, 255), new(106, 120, 74, 255), new(190, 142, 64, 255) };
     static readonly Color32[] Wares = { new(178, 60, 44, 255), new(200, 150, 70, 255), new(112, 132, 62, 255), new(206, 188, 150, 255), new(142, 108, 80, 255) };
@@ -12,13 +12,17 @@ public sealed class CastleLife
     readonly CastleMason m;
     readonly CastleThings things;
     readonly CastleFolk folk;
+    readonly CastleBeasts beasts;
+    public readonly CastleFields fields;
 
     public CastleLife(CastlePlan plan, CastleMason mason)
     {
         this.plan = plan;
         m = mason;
         things = new CastleThings(plan, mason);
-        folk = new CastleFolk(plan, mason);
+        folk = new CastleFolk(plan);
+        beasts = new CastleBeasts(plan, mason);
+        fields = new CastleFields(plan, mason);
     }
 
     public void Lay()
@@ -43,9 +47,16 @@ public sealed class CastleLife
 
     void Market()
     {
-        for (int i = 0; i < 5; i++)
-            for (int j = 0; j < 2; j++)
-                if (i + j > 0) Stall(new Vector2(150f + i * 9.4f, 1.6f - j * 7.4f - i * 0.25f), j == 0 ? 0f : 180f, i * 2 + j);
+        int n = 0;
+        foreach (var (x, z, turn) in new[] { (152f, 1.2f, 8f), (158.4f, 0.4f, 8f), (164.8f, -0.4f, 4f), (171.2f, 0f, -4f), (177.6f, 0.6f, -6f), (153.4f, -4.6f, 186f), (165f, -5.6f, 184f), (171.4f, -5.2f, 178f), (147.4f, 9.6f, 98f), (147f, 15.4f, 92f), (186f, 8f, -78f), (187f, 14f, -84f), (156f, 12.6f, 188f), (162.6f, 12f, 184f), (175.8f, 12f, 174f) }) Stall(new Vector2(x, z), turn, n++);
+        foreach (var (x, z) in new[] { (160.2f, 6.2f), (173.5f, 6.6f), (151.6f, 6f), (181f, 5.2f), (166.8f, 5.4f), (178.4f, 16.4f), (156.4f, 7.4f) })
+        {
+            float t = 360f * Seeded.Unit(31, (int)(x * 5f), (int)(z * 5f));
+            folk.One(new Vector2(x, z), t);
+            if (n++ % 2 == 0) folk.One(new Vector2(x, z) + CastleMason.Round(0.95f, 90f - t), t + 180f);
+        }
+        foreach (var (x, z, t) in new[] { (168.6f, 7.8f, 40f), (154.2f, 14.6f, 200f) }) beasts.Dog(new Vector2(x, z), t, (int)x, z > 10f);
+        for (int k = 0; k < 7; k++) beasts.Hen(new Vector2(183.6f + 2.4f * Seeded.Unit(32, k), 18f + 2.4f * Seeded.Unit(33, k)), 360f * Seeded.Unit(34, k), k, k % 2 == 0);
         things.At(148f, 24.4f);
         things.Well();
         things.At(194f, 24.5f, 60f);
@@ -87,132 +98,18 @@ public sealed class CastleLife
             m.Quad(new Vector3(x, 2.05f, 1.45f), new Vector3(x, 2.72f, -1.1f), new Vector3(y, 2.72f, -1.1f), new Vector3(y, 2.05f, 1.45f));
             m.Quad(new Vector3(x, 1.8f, 1.46f), new Vector3(x, 2.05f, 1.45f), new Vector3(y, 2.05f, 1.45f), new Vector3(y, 1.8f, 1.46f));
         }
-        for (int k = 0; k < 8; k++)
-        {
-            var ware = Wares[(seed + k / 2) % 5];
-            float x = -1.45f + k * 0.41f;
-            m.Use(CastleStuff.Straw, new Color32(170, 136, 88, 255), CastleSeen.Close);
-            m.Drum(x, 0.38f, 0.15f, 0.19f, 0.9f, 1.02f, 6, 0f, false);
-            m.Use(CastleStuff.Leaf, ware, CastleSeen.Close);
-            m.Drum(x, 0.38f, 0.18f, 0.06f, 1f, 1.12f, 6);
-        }
+        var goods = new CastleGoods(m, seed * 7 + 400);
+        var trade = (CastleTrade)(seed * 4 % 9);
+        for (int row = 0; row < 2; row++)
+            for (int k = 0; k < 7; k++) goods.One(trade, new Vector3(-1.4f + k * 0.46f, 0.9f, 0.62f - row * 0.42f), Vector3.right, row * 9 + k);
+        if (seed % 2 == 0)
+            for (int k = 0; k < 6; k++) goods.Hung(trade, new Vector3(-1.4f + k * 0.55f, 2.02f, 1f), k);
         m.solid = true;
-        things.Barrel(-2.3f, -0.4f);
-        folk.One(at + new Vector2(0f, turn > 90f ? 0.8f : -0.8f), turn);
-        if (seed % 3 != 1) folk.One(at + new Vector2(0.7f * (seed % 2 * 2 - 1), turn > 90f ? -1.7f : 1.7f), turn + 180f);
-    }
-
-    void Streets()
-    {
-        int n = 0;
-        foreach (var w in plan.ways.Where(w => !w.alley && !w.track))
-            for (float t = 9f; t < w.line.Length - 6f; t += 11f) Kerb(w, t, n++);
-    }
-
-    void Kerb(CastlePlan.Way w, float t, int n)
-    {
-        int side = n++ % 2 * 2 - 1;
-        Vector2 way = w.line.WayAbout(t, 3f), out_ = CastleLine.Left(way) * side, p = w.line.At(t) + out_ * (w.half - 0.1f);
-        float turn = Mathf.Atan2(-out_.x, -out_.y) * Mathf.Rad2Deg;
-        bool gate = plan.gates.Any(g => (g.at - p).magnitude < 15f), square = plan.squares.Any(s => CastleLine.Holds(s.ring, p));
-        if (gate || square) return;
-        if (n % 3 == 0 && Free(p, 0.25f))
-        {
-            things.At(p.x, p.y, turn);
-            things.Lamp();
-        }
-        Vector2 q = w.line.At(t + 4f) + CastleLine.Left(w.line.WayAbout(t + 4f, 3f)) * side * (w.half - 0.7f);
-        if (n % 5 < (w.main ? 4 : 2) && Free(q, 0.3f))
-        {
-            folk.One(q, turn + 70f * Seeded.Unit(3, n) - 20f);
-            if (n % 4 == 0) folk.One(q + way * 0.95f, turn - 80f);
-        }
-        Vector2 r = w.line.At(t + 7f) + CastleLine.Left(w.line.WayAbout(t + 7f, 3f)) * side * (w.half + 0.15f);
-        if (n % 4 == 1 && Free(r, 0.4f))
-        {
-            things.At(r.x, r.y, turn);
-            if (n % 8 == 1) things.Bench();
-            else things.Barrel();
-        }
-    }
-
-    void Alleys()
-    {
-        int n = 0;
-        foreach (var w in plan.ways.Where(w => w.alley))
-            for (float t = 4f; t < w.line.Length - 3f; t += 4.6f) Behind(w, t, ++n);
-    }
-
-    void Behind(CastlePlan.Way w, float t, int n)
-    {
-        Vector2 at = w.line.At(t), out_ = CastleLine.Left(w.line.WayAbout(t, 2f));
-        if (Hit(at, out_, 5.4f) is { } l && Hit(at, -out_, 5.4f) is { } r && l + r > 2f)
-        {
-            float y = plan.ground.High(at) + 3.5f + 0.8f * Seeded.Unit(4, n);
-            Vector2 a = at + out_ * l, b = at - out_ * r;
-            if (l + r < 5.6f && n % 3 == 0 && !w.line.points.Any(q => plan.plots.Any(p => p.passage != null && p.Holds(q) && (q - at).magnitude < 7f))) Across(a, b);
-            else things.Washing(new Vector3(a.x, y, a.y), new Vector3(b.x, y - 0.1f, b.y), n);
-        }
-        for (int side = -1; side <= 1; side += 2) Beside(w, t, n, at, out_, side);
-    }
-
-    void Beside(CastlePlan.Way w, float t, int n, Vector2 at, Vector2 out_, int side)
-    {
-        float dice = Seeded.Unit(5, n, side + 1);
-        Vector2 p = at + out_ * side * (w.half + 0.55f);
-        float turn = Mathf.Atan2(-out_.x * side, -out_.y * side) * Mathf.Rad2Deg;
-        if (Clear(p, 0.6f) && Hit(at, out_ * side, 9f) == null)
-        {
-            Vector2 next = w.line.At(t + 4.6f) + CastleLine.Left(w.line.WayAbout(t + 4.6f, 2f)) * side * (w.half + 0.45f), here = at + out_ * side * (w.half + 0.45f);
-            bool core = CastlePlots.Core(at);
-            if (core && dice < 0.9f && Clear((here + next) * 0.5f, 0.3f) && Clear(next, 0.3f)) YardWall(here, next, n);
-            else if (!core && dice < 0.62f && Clear((here + next) * 0.5f, 0.5f) && Clear(next, 0.5f)) things.Fence(here, next, 1.25f, dice < 0.3f);
-            return;
-        }
-        if (!Clear(p, 0.35f)) return;
-        things.At(p.x, p.y, turn);
-        if (dice < 0.16f) things.Woodpile(0.9f);
-        else if (dice < 0.34f) things.Barrel();
-        else if (dice < 0.42f) things.Crate();
-        else if (dice < 0.5f) folk.One(p, turn + 40f);
-    }
-
-    void YardWall(Vector2 a, Vector2 b, int n)
-    {
-        things.Wall(a, b, 2.1f);
-        bool gate = n % 3 == 0;
-        m.Set(CastleMason.Flat);
-        if (!gate) return;
-        Vector2 mid = (a + b) * 0.5f, way = (b - a).normalized, side = CastleLine.Left(way);
-        for (int s = -1; s <= 1; s += 2)
-        {
-            m.Stand(mid + side * s * 0.17f, plan.ground.High(mid), side * s);
-            var face = new CastleFront(m, new Vector2(1f, 0f), new Vector2(-1f, 0f));
-            face.Door(1f, 0f, 1f, 1.85f, new Color32(98, 72, 50, 255), true);
-        }
-    }
-
-    void Across(Vector2 a, Vector2 b)
-    {
-        Vector2 mid = (a + b) * 0.5f, way = (b - a).normalized;
-        float half = (b - a).magnitude * 0.5f + 0.1f, y = plan.ground.High(mid);
-        m.Stand(mid, y, CastleLine.Left(way));
-        const float low = 2.75f, high = 5.2f, deep = 1.7f;
-        m.Use(CastleStuff.Plaster, new Color32(222, 206, 174, 255), CastleSeen.Wide);
-        m.Box(-half, half, low, high, -deep, deep, CastleMason.Side.Ends | CastleMason.Side.Under | CastleMason.Side.Top);
-        m.Use(CastleStuff.Planks, new Color32(92, 68, 48, 255), CastleSeen.Close);
-        m.Box(-half, half, low - 0.12f, low, -deep, deep, CastleMason.Side.Ends);
-        m.Use(CastleStuff.Timber, new Color32(76, 56, 42, 255), CastleSeen.Close);
-        for (int s = -1; s <= 1; s += 2)
-        {
-            var face = new CastleFront(m, new Vector2(half * s, deep * s), new Vector2(-half * s, deep * s));
-            face.Frame(low, high, new Color32(76, 56, 42, 255), 1, 3, new[] { half }, 1f, low + 0.85f, low + 1.9f);
-            face.Window(half, low + 0.85f, low + 1.9f, 1f, new Color32(120, 58, 46, 255), false, false, true);
-            m.Use(CastleStuff.Timber, new Color32(76, 56, 42, 255), CastleSeen.Close);
-            for (int e = -1; e <= 1; e += 2) m.Beam(new Vector3(e * (half - 0.08f), low - 0.95f, s * (deep - 0.2f)), new Vector3(e * (half - 0.85f), low - 0.1f, s * (deep - 0.2f)), 0.16f, 0.16f);
-        }
-        m.Use(CastleStuff.Tile, new Color32(142, 80, 58, 255), CastleSeen.Wide);
-        m.Gable(-half, half, -deep, deep, high, 1.7f, 0.3f, 0.14f, false);
+        if (seed % 3 == 0) things.Barrel(-2.2f, -0.6f);
+        else goods.Basket(new Vector3(-2.1f, 0f, 0.3f), 0.26f, 0.34f);
+        Vector2 back = m.OnGround(0.2f, -0.75f), fore = m.OnGround(0.7f * (seed % 2 * 2 - 1), 1.75f);
+        folk.Doing(back, turn, seed % 3 == 0 ? CastleRole.Man : CastleRole.Woman, seed % 2 == 0 ? "talking, standing" : "hands on the hips, standing");
+        if (seed % 4 != 1) folk.One(fore, turn + 180f);
     }
 
     bool Clear(Vector2 p, float room) => Free(p, room) && plan.ways.All(w => w.line.Off(p) > w.half + room * 0.6f) && plan.squares.All(s => !CastleLine.Holds(s.ring, p));
@@ -272,20 +169,53 @@ public sealed class CastleLife
             Vector2 side = CastleLine.Left(g.outward);
             for (int s = -1; s <= 1; s += 2) folk.One(g.at - g.outward * 5f + side * s * 3.2f, turn + 180f, true);
         }
-        foreach (var (x, z, t) in new[] { (-316f, 5.4f, 90f), (-316f, -5.4f, 90f), (-171.2f, -80.5f, -90f), (-171.2f, -65.6f, -90f), (-219f, 74f, 40f), (-233f, 80f, 200f), (-184f, 45f, -60f), (-280f, 108f, 180f) }) folk.One(new Vector2(x, z), t, x < -300f || z > 100f);
+        foreach (var (x, z, t) in new[] { (-316f, 5.4f, 90f), (-316f, -5.4f, 90f), (-219f, 74f, 40f), (-233f, 80f, 200f), (-184f, 45f, -60f), (-280f, 108f, 180f) }) folk.One(new Vector2(x, z), t, x < -300f || z > 100f);
+        Archers();
+        WallGuards();
         foreach (var (x, z, t) in new[] { (480f, -37f, 100f), (481f, -52f, 60f), (478f, -60f, 200f), (446f, 9f, 180f), (440f, 63.4f, 180f), (455f, 63.6f, 170f), (505f, -40.8f, 200f), (512f, -71f, 10f), (468f, -9f, 190f) }) folk.One(new Vector2(x, z), t, false, x > 489f ? CastleGround.QuayTop : null);
+    }
+
+    void Archers()
+    {
+        for (int k = 0; k < CastleWard.Butts.Length; k++)
+        {
+            Vector2 at = CastleWard.RangeLine + new Vector2(0.1f, 13f - k * 13f), butt = new(CastleWard.RangeLine.x - CastleWard.Butts[k], at.y);
+            float ground = plan.recipe.castle.ground;
+            folk.Doing(at, -90f, CastleRole.Archer, CastleFolk.Loosing);
+            plan.folk[^1].phase = k * 0.31f;
+            Vector3 from = new(at.x - 0.9f, ground + 1.45f, at.y), to = new(butt.x + 0.5f, ground + 1.3f + 0.2f * k - 0.2f, butt.y + 0.1f);
+            var arrow = new CastleTurning { at = from, axis = Vector3.up, travel = to - from, every = 6f, phase = k * 0.31f, first = m.faces.Count };
+            m.Set(CastleMason.Flat);
+            m.solid = false;
+            m.Use(CastleStuff.Timber, new Color32(206, 180, 132, 255), CastleSeen.Close);
+            m.Beam(from + new Vector3(0.38f, 0f, 0f), from - new Vector3(0.38f, 0f, 0f), 0.018f, 0.018f);
+            m.Use(CastleStuff.Cloth, new Color32(226, 220, 204, 255), CastleSeen.Close);
+            m.Beam(from + new Vector3(0.38f, 0f, 0f), from + new Vector3(0.24f, 0f, 0f), 0.07f, 0.012f);
+            m.solid = true;
+            arrow.last = m.faces.Count;
+            plan.turning.Add(arrow);
+        }
+        folk.Doing(CastleWard.RangeLine + new Vector2(3f, 6f), -80f, CastleRole.Archer, "talking, standing");
+        folk.Doing(CastleWard.RangeLine + new Vector2(3f, 7f), 200f, CastleRole.Man, "nodding, standing");
+    }
+
+    void WallGuards()
+    {
+        foreach (bool castle in new[] { true, false })
+        {
+            var wall = castle ? plan.holdWall : plan.townWall;
+            for (int k = 1; k + 1 < wall.points.Length; k += 2)
+            {
+                if (castle && k == plan.recipe.castle.gate) continue;
+                Vector2 out_ = CastlePlan.Outward(wall, k);
+                folk.One(wall.points[k] + out_ * 1.6f, Mathf.Atan2(out_.x, out_.y) * Mathf.Rad2Deg, true, CastleWalls.WalkHigh(plan, castle, k));
+            }
+        }
     }
 
     void Fields()
     {
-        for (int i = 0; i < 12; i++)
-            for (int j = 0; j < 5; j++)
-            {
-                var p = new Vector2(-120f + i * 40f + 16f * Seeded.Unit(21, i, j), -190f - j * 40f - 14f * Seeded.Unit(22, i, j));
-                if (CastleTrees.Cleared(plan, p) < 20f || Seeded.Unit(23, i, j) > 0.3f || CastleGrounds.Field(plan, p) < 1f) continue;
-                things.At(p.x, p.y);
-                things.Hayrick(1.8f, 3.6f);
-            }
+        fields.Lay();
         foreach (var w in plan.ways.Where(w => w.track && w.name != "the Timber Track"))
             for (float t = 14f; t < w.line.Length - 8f; t += 8f) Hurdles(w, t);
         foreach (var (x, z, t) in new[] { (103f, -226f, 200f), (91f, -240f, 40f), (330f, -181f, 280f), (402f, -146f, 90f) }) folk.One(new Vector2(x, z), t);

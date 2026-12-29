@@ -14,7 +14,9 @@ public sealed partial class CastleHomes
         var paint = Pick(Paints, 18);
         bool right = Dice(12) < 0.5f;
         float wx0 = right ? w - wing * 2f : -w + 0.02f, wx1 = right ? w - 0.02f : -w + wing * 2f;
-        Block(-w, w, -d, front, low, high, stone);
+        bool open = plot == Shown;
+        if (open) NobleHall(w, d, front, low, high, stone, right, wing);
+        else Block(-w, w, -d, front, low, high, stone);
         Block(wx0, wx1, front - 0.02f, d - 0.9f, low, high - 0.6f, stone);
         var face = new CastleFront(m, new Vector2(w, front), new Vector2(-w, front));
         float open0 = right ? wing * 2f : 0f, open1 = right ? w * 2f : w * 2f - wing * 2f;
@@ -22,7 +24,8 @@ public sealed partial class CastleHomes
         for (int k = 0; k < bays; k++)
         {
             float u = Mathf.Lerp(open0, open1, (k + 0.5f) / bays);
-            if (k == bays / 2) face.Door(u, 0f, 1.35f, 2.5f, paint, true);
+            if (k == bays / 2 && open) OpenDoor(face, u, 1.35f, 2.5f, paint, true);
+            else if (k == bays / 2) face.Door(u, 0f, 1.35f, 2.5f, paint, true);
             else face.Window(u, 1f, 2.7f, 1.15f, paint, false, true);
             face.Window(u, 4.5f, 6.4f, 1.15f, paint, false, true);
         }
@@ -49,6 +52,35 @@ public sealed partial class CastleHomes
         m.Set(gablet);
         if (Dice(13) < 0.6f) StairTurret(right ? -w + 0.5f : w - 0.5f, front, low, high + 2.6f, stone);
         Court(w, d, front, low, right ? -w : wx1, right ? wx0 : w, stone);
+    }
+
+    CastlePlan.Plot shown;
+
+    CastlePlan.Plot Shown => shown ??= plan.plots.FindAll(p => p.use == CastlePlan.Use.Noble && p.deep > 14f).ConvertAll(p => ((p.at - new Vector2(-70f, 28f)).magnitude, p)) is { Count: > 0 } all ? Nearest(all) : null;
+
+    static CastlePlan.Plot Nearest(List<(float off, CastlePlan.Plot plot)> all)
+    {
+        var best = all[0];
+        foreach (var one in all)
+            if (one.off < best.off) best = one;
+        return best.plot;
+    }
+
+    void NobleHall(float w, float d, float front, float low, float high, Color32 stone, bool right, float wing)
+    {
+        const float first = 3.6f;
+        float open0 = right ? wing * 2f : 0f, open1 = right ? w * 2f : w * 2f - wing * 2f;
+        int bays = Mathf.Max(2, Mathf.RoundToInt((open1 - open0) / 2.7f));
+        var holes = new List<CastleHole>();
+        for (int k = 0; k < bays; k++)
+        {
+            float u = Mathf.Lerp(open0, open1, (k + 0.5f) / bays);
+            holes.Add(k == bays / 2 ? Gap(u, 1.35f, 0f, 2.5f) : Gap(u, 1.15f, 1f, 1.7f));
+        }
+        Hollow(-w, w, -d, front, low, first, CastleStuff.Ashlar, stone, holes, new List<CastleHole>());
+        m.Use(CastleStuff.Ashlar, stone);
+        m.Box(-w, w, first, high, -d, front, CastleMason.Side.Under | CastleMason.Side.Top);
+        NobleRoom(w, -d, front, first);
     }
 
     void Block(float x0, float x1, float z0, float z1, float low, float high, Color32 stone)
@@ -227,8 +259,10 @@ public sealed partial class CastleHomes
             m.Set(was);
         }
         m.Use(CastleStuff.Slate, SlateRoof);
+        m.facets = true;
         m.Drum(0f, z, half * 1.12f, half * 0.8f, high, high + 2.6f, 8, 22.5f, false);
         m.Drum(0f, z, half * 0.8f, 0.05f, high + 2.6f, high + 19f, 8, 22.5f, false);
+        m.facets = false;
         m.Use(CastleStuff.Gilt, new Color32(220, 178, 88, 255), CastleSeen.Wide);
         m.Drum(0f, z, 0.09f, 0.06f, high + 18.6f, high + 21.4f, 5);
         m.Box(-0.7f, 0.7f, high + 20.1f, high + 20.3f, z - 0.07f, z + 0.07f);

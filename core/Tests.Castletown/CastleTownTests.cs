@@ -10,7 +10,15 @@ public class CastleTownTests
     static CastleTown kept;
     static CastleWalk walked;
 
-    static CastleTown Town => kept ??= new CastleTown(new CastlePlan(CastleRecipe.Kept("castle")));
+    static CastleTown Town => kept ??= Whole();
+
+    static CastleTown Whole()
+    {
+        var town = new CastleTown(new CastlePlan(CastleRecipe.Kept("castle")));
+        new CastleRock(town.plan, town.mason).Lay();
+        return town;
+    }
+
     static CastlePlan Plan => Town.plan;
     static CastleWalk Walk => walked ??= new CastleWalk(Plan, Town.Faces, new Vector2(478f, -22f));
 
@@ -127,7 +135,7 @@ public class CastleTownTests
     public void TheLanternStandsAsHighAsAskedAndTheTownStaysBelowIt()
     {
         float ground = Plan.recipe.castle.ground, castle = Town.Faces.Where(f => f.step == 1 && (new Vector2(f.a.x, f.a.z) - Plan.middle).magnitude < 60f).Max(f => f.a.y);
-        Assert.That(castle - ground, Is.InRange(75f, 80f));
+        Assert.That(castle - ground, Is.InRange(95f, 102f));
         var house = Town.Faces.Where(f => f.step == 1 && f.a.y > ground + 20f && (new Vector2(f.a.x, f.a.z) - Plan.middle).magnitude < 80f).ToList();
         Assert.That(house.Max(f => f.a.x) - house.Min(f => f.a.x), Is.InRange(105f, 115f));
         Assert.That(Town.Faces.Where(f => f.step == 3).Max(f => f.a.y), Is.LessThan(castle - 30f));
@@ -151,6 +159,6 @@ public class CastleTownTests
             for (int k = 0; k < 8; k++) Ask(Plan.middle + CastleMason.Round(20f, k * 45f), Plan.recipe.castle.ground + CastleHouse.Base + y);
         TestContext.Out?.WriteLine($"the most is {most} triangles all round, at {where}; from 5 km {weight.From(new Vector3(-5400f, 4f, 0f))}");
         Assert.That(most, Is.LessThan(dearest));
-        Assert.That(weight.From(new Vector3(-5400f, 4f, 0f)), Is.LessThan(40000));
+        Assert.That(weight.From(new Vector3(-5400f, 4f, 0f)), Is.LessThan(60000));
     }
 }

@@ -89,6 +89,10 @@ public sealed class CastlePlan
     public readonly List<Way> ways = new();
     public readonly List<Square> squares = new();
     public readonly List<Plot> plots = new();
+    public readonly List<CastleTurning> turning = new();
+    public readonly List<CastlePerson> folk = new();
+    public readonly List<Vector3> smokes = new();
+    public readonly List<(Vector2 at, float high)> bushes = new();
     public readonly CastleGround ground;
     public readonly Vector2 middle;
 
@@ -102,7 +106,7 @@ public sealed class CastlePlan
         townRing = townWall.points;
         holdRing = holdWall.points;
         foreach (var w in recipe.ways) ways.Add(new Way { name = w.name, why = w.why, half = w.half, main = w.rank == "main", track = w.rank == "track", line = CastleLine.Bent(CastleLine.Pairs(w.line), 4f) });
-        foreach (float[] a in recipe.alleys) ways.Add(new Way { name = "an alley", why = "to the doors behind the shops", half = 1.25f, alley = true, line = CastleLine.Bent(CastleLine.Pairs(a), 4f) });
+        foreach (float[] a in recipe.alleys) ways.Add(new Way { name = "an alley", why = "to the doors behind the shops", half = 0.95f, alley = true, line = CastleLine.Bent(CastleLine.Pairs(a), 4f) });
         foreach (var s in recipe.squares) squares.Add(new Square { name = s.name, paving = s.paving, ring = CastleLine.Pairs(s.ring) });
         foreach (var g in recipe.town.gates) gates.Add(OnSide(g));
         gates.Add(OfCastle());

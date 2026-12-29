@@ -6,7 +6,7 @@ public sealed class CastleGatehouse
     public const float HalfBody = 5.4f, PassHalf = 2.2f, PassHigh = 5.4f, Depth = 7f, TowerR = 3.7f;
     public const byte Down = 100, Up = 101;
 
-    static readonly Color32 Stone = new(188, 178, 158, 255), Dressed = new(214, 204, 184, 255), Roof = new(84, 84, 92, 255), Oak = new(104, 76, 50, 255), Black = new(38, 36, 34, 255);
+    static readonly Color32 Stone = new(158, 149, 131, 255), Dressed = new(188, 178, 157, 255), Roof = new(84, 84, 92, 255), Oak = new(104, 76, 50, 255), Black = new(38, 36, 34, 255);
 
     readonly CastlePlan plan;
     readonly CastleMason m;
@@ -104,8 +104,12 @@ public sealed class CastleGatehouse
         const int sides = 14;
         float x = s * (PassHalf + TowerR + 0.35f), z = face + 0.7f, top = walk + (gate.ofCastle ? 7.6f : 5.6f);
         m.Use(CastleStuff.Rubble, Stone);
+        m.wear = p => (byte)Mathf.Clamp(Mathf.RoundToInt(CastleMason.Plain + 120f * Mathf.Clamp01(1f - (top - p.y) / CastleWalls.Damp) - 120f * Mathf.Clamp01(1f - (p.y - low - 0.8f) / CastleWalls.Moss)), 1, 255);
         m.Drum(x, z, TowerR + 1f, TowerR, low - 0.5f, low + 5f, sides, 0f, false);
-        m.Drum(x, z, TowerR, TowerR, low + 5f, top - 0.8f, sides, 0f, false);
+        m.Drum(x, z, TowerR, TowerR, low + 5f, top - 0.8f - CastleWalls.Damp, sides, 0f, false);
+        m.Drum(x, z, TowerR, TowerR, top - 0.8f - CastleWalls.Damp, top - 0.8f, sides, 0f, false);
+        m.wear = null;
+        CastleWalls.Banner(m, x, walk + 1.6f, z + TowerR + 0.3f, 0.75f, 5.6f, gate.ofCastle ? new Color32(40, 62, 116, 255) : new Color32(146, 40, 36, 255), new Color32(222, 190, 110, 255));
         m.Use(CastleStuff.Ashlar, Dressed);
         m.Drum(x, z, TowerR, TowerR + 0.5f, top - 0.8f, top, sides, 0f, true);
         m.Ring(x, z, TowerR - 0.5f, TowerR + 0.5f, top, top + 0.9f, sides, 0f, 0f, 360f, CastleMason.Side.Under);
