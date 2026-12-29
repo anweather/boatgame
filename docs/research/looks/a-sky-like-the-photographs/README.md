@@ -1,5 +1,12 @@
 # A sky like the photographs (#1814)
 
+**To judge**, each off until the user says otherwise:
+1. The high thin cloud as a sheet, `-cirrus-sheet`: [today](today/day-far-toward.jpg), [the sheet](sheet/day-far-toward.jpg).
+2. The clear evening, `-clear-evening`: [today](today/dusk-high-1-toward.jpg), [clear](evening/dusk-high-1-toward.jpg), [half way](evening/half-2-toward.jpg). Its place beside the violet one, and the rule for which evening is which.
+
+Mended with no switch: the dark specks low in a sunset sky.
+Not seen in the running game: all of it is drawn without Unity.
+
 The user sent five photographs of real skies on 28 December 2026. They are private and are not here; what they show is in the brief and, as measured colours, in `tools/sky-bench/photographs.json`.
 All pictures here are drawn without Unity on `tools/sky-bench`, every look on, 1600 by 900, out at sea (no island in view). The flat floor under the line is the haze; the bench draws no sea there.
 `node tools/sky-bench/photographs.mjs take <folder>` draws them all again and prints the table (about three minutes for all 18; `--only day`, `--only dusk-high` or `--only dusk-heaps` for a part).
