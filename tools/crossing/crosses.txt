@@ -1466,6 +1466,17 @@ LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
 LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
+LandPlan/Rivers/RiverCourse.cs
+LandPlan/Rivers/RiverGround.cs
+LandPlan/Rivers/RiverGrowth.cs
+LandPlan/Rivers/RiverLand.cs
+LandPlan/Rivers/RiverNoise.cs
+LandPlan/Rivers/RiverStoneShape.cs
+LandPlan/Rivers/RiverSwitch.cs
+LandPlan/Rivers/RiverThings.cs
+LandPlan/Rivers/RiverWading.cs
+LandPlan/Rivers/RiverWater.cs
+LandPlan/Rivers/ValleyRiver.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
 LandPlan/RockClearance.cs

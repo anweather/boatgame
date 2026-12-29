@@ -57,7 +57,12 @@ public static class Stands
 
     static void Own(List<Stand> all, RaisedIsland island)
     {
-        var laid = IslandPlantsStep.WholeLaid(island);
+        Own(all, IslandPlantsStep.WholeLaid(island), Vector2.zero);
+        Own(all, island.Of<RiverRaisingStep.Made>().stood, island.plan.centre);
+    }
+
+    static void Own(List<Stand> all, IslandPlantStand.Laid laid, Vector2 off)
+    {
         if (laid == null) return;
         foreach (int slot in laid.slots)
         {
@@ -68,6 +73,13 @@ public static class Stands
             var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], leafed != null ? IslandPlantShapes.LeafedTo(to) : to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, by = StandBy.Own, barked = IslandPlantShapes.Barked(kind), leaves = LeafGrowth.Of(kind), leafed = leafed != null };
             foreach (var patch in laid.patches)
                 if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(leafed != null ? IslandPlantStand.Leafed(slot, Sheet.Value, list) : list);
+            if (off != Vector2.zero)
+                for (int k = 0; k < stand.places.Count; k++)
+                {
+                    var place = stand.places[k];
+                    (place.m03, place.m23) = (place.m03 - off.x, place.m23 - off.y);
+                    stand.places[k] = place;
+                }
             all.Add(stand);
         }
     }

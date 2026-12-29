@@ -310,7 +310,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare, plan.made is RiverGround ? island.fine : null);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {
@@ -342,6 +342,7 @@ public static class Scene
             foreach (var (name, piece) in new[] { ("sheet", falls.sheet), ("pool", falls.pool), ("stream", falls.stream) }) GorgeLaid.Written(folder, "falls", name, piece);
             Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
+        if (RiverLaid.Write(folder, island, asked.Select(a => FarScene.Eye(a, plan, of.eyes).Item1).ToList()) is { } river) Field("river", river);
         if (roads != null) Field("paving", roads.Said);
         if (city != null) Field("paving", city.Said);
         else if (ships != null) Field("paving", "[]");

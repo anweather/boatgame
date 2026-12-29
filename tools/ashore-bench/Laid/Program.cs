@@ -146,6 +146,7 @@ public static class Program
             return 0;
         }
         GorgeSwitch.On = args.Contains("--gorge");
+        PlaceScene.River = args.Contains("--river");
         GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
@@ -175,7 +176,7 @@ public static class Program
         UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {
-            var own = args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : args[3].StartsWith("hulks") ? IslandLeaves.Of(HulkScene.RecipeOf(Word(args, "recipe")).land.biome) : DirtScene.Is(args[3]) ? IslandLeaves.Of(DirtScene.Biome(args[3])) : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
+            var own = args[3] == "valley" && PlaceScene.River ? IslandLeaves.Of("downs") : args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : args[3].StartsWith("hulks") ? IslandLeaves.Of(HulkScene.RecipeOf(Word(args, "recipe")).land.biome) : DirtScene.Is(args[3]) ? IslandLeaves.Of(DirtScene.Biome(args[3])) : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
             Stands.Sheet = own;
             if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
             for (int k = 0; k < CutLeaves.Sheets; k++) SheetTo(Path.Combine(folder, $"sprays{k}.f32"), SprayPaint.Sheet(k));

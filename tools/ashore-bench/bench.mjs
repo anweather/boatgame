@@ -55,6 +55,10 @@ const passes = [
   ['falls', 'Land/Shaders/GorgeFalls.shader', 0, []],
   ['fallswater', 'Land/Shaders/FallsWater.shader', 0, []],
   ['fallsmist', 'Land/Shaders/FallsMist.shader', 0, []],
+  ['riverthings', 'Land/Shaders/RiverThings.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['riverthingsshadow', 'Land/Shaders/RiverThings.shader', 1, []],
+  ['riverwater', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['riverfall', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_FALL']],
   ['runoff', 'Land/Shaders/RunOff.shader', 0, []],
   ['fallrock', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['fallbed', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_BED']],
@@ -130,7 +134,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.lifeFirst ? ['-life-first'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.lifeFirst ? ['-life-first'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (String(o.key).startsWith('dirt') || o.beasts || o.gorge || o.city || o.paving || String(o.key).startsWith('hulks')) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
@@ -261,6 +265,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
+  if (scene.river) for (const [name, layout] of [['water', '3,4,4,2'], ['falls', '3,4,4,2'], ['things', '3,3,4,4']]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3,2');
@@ -346,6 +351,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       return [part(false, 0, s.cutFrom), part(true, s.cutFrom, s.tris - s.cutFrom)].filter((x) => x.draw.count > 0);
     });
     if (!e.far) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
+    if (scene.river && !e.far) seq.step('riverthingsshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: 'river-things', count: scene.river.things } });
     const rocks = e.gorge ?? [];
     if (scene.gorge && !e.far) seq.step('thingsshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
@@ -371,6 +377,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
+    if (scene.river && !e.far) seq.step('riverthings', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
       if (g.rock) seq.step(pass(scene.gorge ? 'gorge' : 'cliff'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
@@ -400,6 +407,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       const running = { ...eye, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], _FallsFoot: scene.falls.foot, _Kind: kind === 2 && scene.stuffs ? 3 : kind };
       seq.step('fallswater', reflects, { globals: running, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `falls-${name}`, count: scene.falls[name] } });
     });
+    if (scene.river && !e.far) {
+      const wet = { ...eye, _RiverClock: o.clock, _SunDirection: [...sky.sun, 0] };
+      for (const [pass, name] of [['riverwater', 'water'], ['riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `river-${name}`, count: scene.river[name] } });
+    }
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };
       seq.step('gorgewater', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'gorge-stream', count: scene.gorge.stream } });

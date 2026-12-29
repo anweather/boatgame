@@ -108,6 +108,7 @@ public partial class Sailor
         Vector3 flow = Vector3.zero;
         if (sea.Here) (water, flow) = sea.Sample(at);
         if (GorgeSwitch.On && GorgeRaisingStep.Water(at, out float fresh, out var draws) && fresh > water) (water, flow) = (fresh, draws);
+        if (RiverRaisingStep.Water(at, out float river, out var runs) && river > water) (water, flow) = (river, runs);
         if (PoolWaterStep.Water(at, out float pooled) && pooled > water) (water, flow) = (pooled, Vector3.zero);
         float depth = water - ground;
         var now = OwnSwim.Judges(Numbers, own, water, ground, InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f, dt);

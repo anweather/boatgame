@@ -45,6 +45,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
+        new("river-to-follow", "the valley isle's river and its beaches"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -128,7 +129,6 @@ public static class SameWorld
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
-
     public static readonly string[] ToolOwners = { "measure", "net" };
 
     public const string MadeIslands = "-made-islands";
