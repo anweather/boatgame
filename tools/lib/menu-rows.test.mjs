@@ -20,10 +20,10 @@ test('the row already chosen is taken without a step', async () => {
   assert.equal(page.downs, 0);
 });
 
-test('a page without the row ends the check, once round, with the row wanted and the one it stands on', async () => {
+test('a page without the row ends the check, three times round, with the row wanted and the one it stands on', async () => {
   const page = pageOf(long, 40);
   await assert.rejects(rowChosen('Fly', page), /no row "Fly".*"Row 40"/);
-  assert.equal(page.downs, long.length);
+  assert.equal(page.downs, 3 * long.length);
 });
 
 test('a longer name is taken only where a beginning is asked for', async () => {
@@ -63,3 +63,10 @@ test('a press the game lost is made again, and said', async () => {
 });
 
 test('a button that never does anything ends the check', async () => assert.rejects(pressTaken('Start', opened(99)), /4 presses of Start changed nothing/));
+
+test('a row stepped over on the first round is found on the next', async () => {
+  const page = pageOf(['Resume', 'Keys', 'Debug', 'Quit']);
+  let presses = 0;
+  const down = async () => { await page.down(); if (++presses === 2) await page.down(); };
+  assert.equal((await rowChosen('Debug', { state: page.state, down })).chosen, 'Debug');
+});

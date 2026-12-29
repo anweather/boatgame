@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
-import { pressTaken, rowChosen } from '../../lib/menu-rows.mjs';
+import { pressTaken, rowChosen, twoFrames } from '../../lib/menu-rows.mjs';
 
 const usage = `node tools/measure/play/fly.mjs [--film <folder>] [--third]
     --third: in third person (the flying pose seen), the setting put back after
@@ -43,10 +43,8 @@ async function pad(buttons = [], stick = null) {
 }
 
 async function press(button) {
-  const from = Number(await ev(`UnityEngine.InputSystem.InputSystem.QueueStateEvent(Pad(), ${padState([button])}); return UnityEngine.Time.frameCount;`));
-  while (Number(await ev('return UnityEngine.Time.frameCount;')) < from + 2) await wait(15);
-  await pad();
-  await editor.frames(2);
+  await ev(twoFrames(button));
+  await editor.frames(4);
   await wait(250);
 }
 
