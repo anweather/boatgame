@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh) the material that has the ground's own word on, the rest the one without.
+// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh) the material that has the ground's own word on, the rest the one without. An island with mud the water left hands the shader its runnels (MudRunnels) while the eye is on it.
 public sealed partial class UnderfootStep : RaisingStep
 {
     public sealed partial class Made
@@ -14,6 +14,8 @@ public sealed partial class UnderfootStep : RaisingStep
         public Vector2 layingAt;
         public GraphicsBuffer place;
         public MaterialPropertyBlock block;
+        public Texture2D runs, runsAt;
+        public Vector4 runsRect, runsSize;
         public bool cut, solid, asked, wet;
         public Vector3 looked = Vector3.one * float.MaxValue;
         public readonly List<Piece> pieces = new();
@@ -25,20 +27,25 @@ public sealed partial class UnderfootStep : RaisingStep
         public Renderer drawn;
         public Mesh mesh;
         public UnderfootCells cells;
-        public bool near;
+        public bool near, left;
     }
 
-    const string Word = "LAND_UNDERFOOT";
-    static readonly Dictionary<Material, Material> nears = new();
+    const string Word = "LAND_UNDERFOOT", WordLeft = "LAND_LEFT";
+    static readonly Dictionary<Material, Material> nears = new(), nearsLeft = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Begins() => nears.Clear();
-
-    static Material NearOf(Material land)
+    static void Begins()
     {
+        nears.Clear();
+        nearsLeft.Clear();
+    }
+
+    static Material NearOf(Material land, bool left)
+    {
+        var nears = left ? nearsLeft : UnderfootStep.nears;
         if (nears.TryGetValue(land, out var known) && known != null) return known;
         var near = new Material(land) { name = land.name + ", near", hideFlags = HideFlags.DontSave };
-        near.EnableKeyword(Word);
+        near.EnableKeyword(left ? WordLeft : Word);
         return nears[land] = near;
     }
 
@@ -56,7 +63,7 @@ public sealed partial class UnderfootStep : RaisingStep
         var g = island.Of<Made>();
         if (!g.known.Add(drawn)) return;
         if (cells != null) MeshCopies.Rewritten(mesh);
-        g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells });
+        g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells, left = island.plan.made is ILeftByWater { Left: true } });
         g.looked = Vector3.one * float.MaxValue;
     }
 
@@ -78,7 +85,7 @@ public sealed partial class UnderfootStep : RaisingStep
         bool near = shows && UnderfootNear.At(UnderfootNear.Away(eye, bounds.min, bounds.max), p.near);
         if (near == p.near) return;
         p.near = near;
-        p.drawn.sharedMaterial = near ? NearOf(land) : land;
+        p.drawn.sharedMaterial = near ? NearOf(land, p.left) : land;
     }
 
     static readonly List<Material> looks = new();
@@ -100,12 +107,44 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         if (!p.cells.Look(eye, shows, wet)) return;
         looks.Clear();
-        foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land) : land);
+        foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land, p.left) : land);
         InRuns(p.mesh, p.cells.Runs);
         p.drawn.SetSharedMaterials(looks);
     }
 
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
+
+    static readonly int RunnelsId = Shader.PropertyToID("_MudRunnels"), RunnelsAtId = Shader.PropertyToID("_MudRunnelsAt"), RunnelsRectId = Shader.PropertyToID("_MudRunnelsRect"), RunnelsSizeId = Shader.PropertyToID("_MudRunnelsSize");
+
+    sealed class RunsShown
+    {
+        public Made of;
+    }
+
+    public override System.Collections.IEnumerable RaiseInParts(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        if (g.runnels is not { } runnels) yield break;
+        var turn = InParts.Turn();
+        g.runs = RaisedIsland.Map("Runnels in the mud", MudRunnels.Across * MudRunnels.Side, runnels.rows * MudRunnels.Side, TextureFormat.RGBA32);
+        foreach (var _ in InParts.Filled(g.runs, runnels.dots, turn)) yield return null;
+        g.runsAt = RaisedIsland.Map("Where the mud has runnels", runnels.wide, runnels.deep, TextureFormat.RGBA32);
+        foreach (var _ in InParts.Filled(g.runsAt, runnels.at, turn)) yield return null;
+        (g.runsRect, g.runsSize) = (runnels.Rect, runnels.Size);
+        g.runnels = null;
+    }
+
+    static void Runs(Islands islands, Made g)
+    {
+        var runs = islands.Kept<RunsShown>();
+        if (runs.of == g) return;
+        runs.of = g;
+        Shader.SetGlobalVector(RunnelsRectId, g?.runsRect ?? Vector4.zero);
+        if (g == null) return;
+        Shader.SetGlobalTexture(RunnelsId, g.runs);
+        Shader.SetGlobalTexture(RunnelsAtId, g.runsAt);
+        Shader.SetGlobalVector(RunnelsSizeId, g.runsSize);
+    }
 
     public override void EveryFrame(Islands islands) => LooksCompiled.Underfoot(UnderfootLook.Drawn(Settings.Detail));
 
@@ -120,6 +159,7 @@ public sealed partial class UnderfootStep : RaisingStep
         var origin = island.root.transform.position;
         var at = eye.transform.position - origin;
         var here = new Vector2(at.x, at.z);
+        if (g.runs != null && Mathf.Abs(here.x) < island.plan.half + UnderfootNear.Till && Mathf.Abs(here.y) < island.plan.half + UnderfootNear.Till) Runs(island.owner, g);
         float edge = island.plan.half + UnderfootBits.Reach;
         if (Mathf.Abs(here.x) > edge || Mathf.Abs(here.y) > edge || at.y > GrassPlan.HighestEye) return;
         if (g.laying is { IsCompleted: true }) Taken(g, origin);
@@ -162,6 +202,10 @@ public sealed partial class UnderfootStep : RaisingStep
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
+        if (island.owner != null && island.owner.Kept<RunsShown>().of == g) Runs(island.owner, null);
+        RaisedIsland.Destroy(g.runs);
+        RaisedIsland.Destroy(g.runsAt);
+        g.runs = g.runsAt = null;
         g.pieces.Clear();
         g.known.Clear();
         g.laying?.Wait();

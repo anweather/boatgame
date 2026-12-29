@@ -8,6 +8,10 @@
     <ProjectReference Include="../../World/World.csproj" />
     <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
     <Compile Include="../E1116/Relief.cs" Link="Relief.cs" />
+    <Compile Include="../E1280/Mathematics.cs" Link="Mathematics.cs" />
+    <Compile Include="$(Game)Sea/ShoreField.cs" Link="Game/ShoreField.cs" />
+    <Compile Include="$(Game)Sea/Surf.cs" Link="Game/Surf.cs" />
+    <Compile Include="../../../tools/ashore-bench/Laid/DirtPlaces.cs" Link="DirtPlaces.cs" />
     <Compile Include="../E1118/Flood.cs" Link="Flood.cs" />
     <Compile Include="../E1118/Streams.cs" Link="Streams.cs" />
   </ItemGroup>

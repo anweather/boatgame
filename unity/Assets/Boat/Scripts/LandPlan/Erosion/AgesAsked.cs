@@ -7,6 +7,8 @@ public sealed class AgesAsked
 
     public int seed, wide, cell, levels = 4, years = 25000, soft = 60000, soil = 150000, slack = 200, creep = 5200, wanders = 3000, uneven = 230;
     public int[] ground, holds, rain;
+    public bool dirtStays;
+    public int fromEast = 1, fromNorth;
     static readonly int[] Steps = { 24, 14, 9, 6 }, Share = { 48, 26, 18, 8 };
 
     public int StepsOf(int level) => Steps[Math.Min(level + 4 - levels, 3)];
@@ -32,6 +34,7 @@ public sealed class AgesAsked
 
     public void RainFrom(int east, int north)
     {
+        (fromEast, fromNorth) = (east, north);
         rain = new int[wide * wide];
         double half = wide / 2, longest = WaterCuts.Root((double)east * east + (double)north * north);
         for (int c = 0; c < rain.Length; c++)

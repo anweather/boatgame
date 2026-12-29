@@ -44,6 +44,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
   and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
   fine each way and halves the picture.
+- `--over-dirt` is the form of the sea that takes the colour of what lies on its floor (in `SEA_MET`, #1819), over a `--land` written by `core/Experiments/E1770`'s `e1770 dirt-sea <folder> jungle|chalk <name>=<eye> ...`; without it the same land under the sea as it was.
 - `--looks` is `all` of itself, every look of the sky and the sea as the game draws them (D65); `none` draws them as they were before (`-not all-looks`), or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow,under-clear` (the last only with `--depth`); the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
 - With `sea-blue` and an eye over 9 m the sea is drawn by its `SEA_FROM_HIGH` variant, as in the game. `python3 corduroy.py a.png b.png` says how striped each picture's water is: the share of its pattern in one wave, and in one way (0.11 is no way at all).

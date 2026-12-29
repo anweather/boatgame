@@ -156,17 +156,20 @@ float StormRaised(float was, float storms)
 
 float StormShaded(float cloud, StormSea s)
 {
+    [branch] if (_SeaStorm.x <= 0.0) return cloud;
     return min(cloud, s.sunLeft / max(_CloudShadowHere, 0.1));
 }
 
 half3 StormInWater(half3 sky, float met, float lit, StormSea s)
 {
+    [branch] if (_SeaStorm.x <= 0.0) return sky;
     sky = lerp(sky, dot(sky, StormGreys) * StormSlate, GreysMirrored * met * BlueUp);
     return sky * (1.0 - lerp(MirrorDarkSmooth, MirrorDark, s.front) * met * (1.0 - saturate(_StormMurk))) + FlashTint * (FlashMirrored * lit);
 }
 
 half3 StormFoot(half3 color, float3 p, StormSea s, half3 light, float turned)
 {
+    [branch] if (_SeaStorm.x <= 0.0) return color;
     float away = length(p.xz - _WorldSpaceCameraPos.xz);
     float foot = s.rain * smoothstep(0.0, RainFootWithin, away) * (1.0 - saturate(_StormMurk));
     half3 atTheLine = FarHaze(p - _WorldSpaceCameraPos);

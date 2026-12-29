@@ -74,7 +74,7 @@ public static class RockLump
         _ => new Form(6, 2, 0.3f, 0.04f, 0.2f, 0.5f, 0.3f),
     };
 
-    internal static bool Lay(int seed, IslandRocks.Kind kind, Vector2 local, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, out IslandRocks.Rock rock)
+    internal static bool Lay(int seed, IslandRocks.Kind kind, Vector2 local, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, out IslandRocks.Rock rock, float deeper = 0f)
     {
         rock = default;
         var rng = new System.Random(seed);
@@ -108,6 +108,7 @@ public static class RockLump
         if (Placed(bottom).y < lowest.y) lowest = Placed(bottom);
         if (Mathf.Abs(at.y + lowest.y - GroundUnder(lowest)) > Lowest) return false;
 
+        at.y -= size.y * deeper;
         int first = verts.Count;
         void Face(Vector3 p0, Vector3 p1, Vector3 p2)
         {

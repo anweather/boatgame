@@ -114,6 +114,7 @@ public static class CommandLine
         new("-dark-places", "world", "off: the cave behind the falls, a home and the ship's hold are lit as before; on, the sky's light, the sun and the haze go down by how much of the sky a place sees, the eye opens slowly, and a torch throws a shadow"),
         new("-deck-voice", "boats", "on (D66); -not deck-voice: a voice gone at 26 m everywhere"),
         new("-detail", "world", "unset: the saved detail, and at the middle one the clouds the graphics card can draw (given, the same picture on every machine)"),
+        new("-dirt-stays", "freshcity", "off: what water wears off an island made land first is carried to the sea and gone (on, with -land-first: boulders, gravel and mud lie where the water left them, on land and in the sea)", "#1819"),
         new("-door-start", "city", "off: a new game begins wrecked on the small island (on, with -evening-door-rock: aboard the ship a few minutes west of the Evening Door)"),
         new("-ears", "sound", "on (D66); -not ears: the sounds, their levels and their forty voices as before (on, -sound-2 and -sound-3 with it, but for the levels, the voices and the ceiling, which are its own: Truly; speakers after it: no lag between the two ears)"),
         new("-everybody-aboard", "city", "on (D66); -not everybody-aboard: the village's people stay ashore (with -people and the made village: a raised hand brings a household aboard the ship, #1627, #1631)"),

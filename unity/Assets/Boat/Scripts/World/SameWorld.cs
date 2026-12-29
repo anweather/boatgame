@@ -71,6 +71,7 @@ public static class SameWorld
         new("the-third-note", "the third note of the city under the sea"),
         new("land-first", "the great cities made land first, and their islands"),
         new("life-first", "what grew on a city's island before its city"),
+        new("dirt-stays", "what the water carried off the great cities' islands, on land and in the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("paved-streets", "the ground of the great cities' streets"),

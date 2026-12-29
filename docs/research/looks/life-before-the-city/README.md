@@ -1,5 +1,7 @@
 # What grows and lives on an island before its city (#1807)
 
+With the dirt that stays (#1819) it reads what lies at a place: `../dirt-and-life/README.md`.
+
 Behind `-life-first` (off), with `-land-first`; the chalk city's island alone. **No Unity was here:** everything below is plain sums and the ashore bench. The pictures are drawn with `--whole` (every plant in its full form; why is under "Found on the way").
 
 ## 1. Life: what the land grows, with nobody on it
