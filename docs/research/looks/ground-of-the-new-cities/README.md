@@ -53,3 +53,15 @@ The cliff city is left out: its steps are cut in living rock, which is its look,
 **Cause:** the game breaks the steep ground of every made island into rock (`-broken-cliffs`), and nobody told it that this one is alive.
 **Mend:** an island whose city is roped to a living back (`CityPlan.lashed`) asks for no broken cliffs (`CliffsAnswered`); its flank is drawn as the rest of its hide. The small black specks on that slope were loose bits of the same rock and are gone with it; the green crosses are left as asked.
 **Held by** `CityGroundTests.OnlyALivingBackIsNeverBrokenRock`, all nine (the cliff city has a sea face of its own instead). Today's giants and those without a city are as they were.
+
+## The five tests that were red on develop
+
+None of them is a new city's.
+
+| Test | Whose fault | Now |
+|---|---|---|
+| `NoGroundDrawnOverTheSea...` (bone) | **the ground's:** the foot of a bank is painted as beach down to 3 m under the sea, and this one went steeply to 3.2 m, so its slope over the water looked like sea bed | mended: a steep bank that rises from the sea beside its foot is beach to 4 m (`MadeGround.RisesBeside`). The look of a few dozen shore points changes in 17 of today's 20 kept cities, and nothing else in them (in the city of world 5, compared number by number, only looks differ); their prints are taken again |
+| `TheRowStandsUnderAWall...(90210)` | **the ground's:** the row was put by the height of a pool's rim, and nobody asked for the wall behind it | mended: it stands only where a wall of 1.3 m is behind it (`PoolDrip`) |
+| `FewStreetsSeeNoLandmark...` (cliff, world 1) | today's planner's: 45 of 252 looks along the streets see no landmark (18 in 100, 15 allowed); its houses and landmarks stand so | left red: no ground hides it that may be moved, and today's planner gets no more mending (#1794) |
+| `TonosMarketTerraces...` | today's planner's: 78 in 100 of the terrace's lanes have a house beside them, 80 asked; one gap of 29 m in Wovak Lane | left red, for the same reason |
+| `EveryOtherPlaceIsReadAgain...("cap-landing")` | no ground's: the file is 63.6 MB, 60 allowed, and 62 of it are the houses' own shapes; it was 41.7 when the limit was new | left red: the houses lose detail or the limit goes up, which is the curator's to say |
