@@ -259,6 +259,11 @@ public static class KitParts
                 r.Add(SolidShape.Box, look, c, s, q, tris, ShingleCourse);
             }
         if (gable == null) return;
+        if (curve > 0f)
+        {
+            CurvedGables(r, gable, lo, span, run, rise, ridgeAlongZ, curve, bends);
+            return;
+        }
         for (int end = 0; end < 2; end++)
         {
             float t = 0.12f;
@@ -273,6 +278,17 @@ public static class KitParts
                 r.Add(SolidShape.Prism, gable, new Vector3(x, lo.y + rise * 0.5f, lo.z + deep * 0.5f), new Vector3(deep - 0.3f, rise - 0.05f, t), Quaternion.Euler(0f, 90f, 0f));
             }
         }
+    }
+
+    static void CurvedGables(KitRecipe r, string look, Vector3 lo, float span, float run, float rise, bool ridgeAlongZ, float curve, int bends)
+    {
+        const float in_ = 0.06f, narrower = 0.02f;
+        foreach (float along in new[] { in_, run - in_ })
+            new Grown(r).Leaf(bends * 2, 1, (i, j) =>
+            {
+                float t = i <= bends ? (float)i / bends : (2f * bends - i) / bends, x = Mathf.Lerp(narrower, span - narrower, i / (2f * bends)), y = j == 0 ? 0f : rise * Height(t, curve) + RoofThick * 0.5f;
+                return lo + (ridgeAlongZ ? new Vector3(x, y, along) : new Vector3(along, y, x));
+            }, look);
     }
 
     static float Height(float t, float curve) => Mathf.Lerp(t, Mathf.Sin(t * Mathf.PI * 0.5f), curve);

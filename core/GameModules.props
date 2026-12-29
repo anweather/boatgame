@@ -2711,6 +2711,7 @@
     <GameModuleFile Include="$(Game)City/Scene/CapTownLot.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownNear.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CitySigns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/LaidKept.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/ShipSigns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/ShipsLaid.cs"                              Module="city" />

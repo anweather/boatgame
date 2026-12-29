@@ -89,11 +89,13 @@ public static class ConeSquares
             }
         });
         for (int k = 0; k < 7; k++) ChalkParts.Bar(r, Ohia, new Vector3(0.05f + (w - 0.1f) * k / 6f, top + 0.62f, d + 0.25f), new Vector3(0.05f + (w - 0.1f) * k / 6f, top, -0.65f), 0.07f);
-        for (int row = 0; row < 4; row++)
-            for (int k = 0; k < 6; k++)
-            {
-                float x = w * (k + 0.5f * (row % 2)) / 5f - 0.1f, z = Mathf.Lerp(-0.75f, d * 0.85f, row / 3.4f), y = top + 0.12f + 0.68f * (z + 0.65f) / (d + 0.9f);
-                new Grown(r).Leaf(2, 3, (i, j) => new Vector3(x + (i - 1f) * 0.42f * Mathf.Sin(Mathf.PI * (0.2f + 0.26f * j)), y + 0.3f * j / 3f - Mathf.Abs(i - 1f) * 0.08f, z + 0.95f * j / 3f), (k + row) % 3 == 0 ? CityLooks.CombedOld : Fern);
-            }
+        const int rows = 5;
+        float eave = -0.8f, back = d + 0.32f, each = (back - eave) / rows, side = 0.16f;
+        for (int row = 0; row < rows; row++)
+        {
+            float z0 = eave + each * row, z1 = Mathf.Min(back, z0 + each * 1.25f), lift = 0.1f + 0.03f * (row % 2);
+            float Up(float z) => top + 0.62f * (z + 0.65f) / (d + 0.9f) + lift;
+            new Grown(r).Leaf(12, 2, (i, j) => new Vector3(Mathf.Lerp(-side, w + side, i / 12f), Up(Mathf.Lerp(z0, z1, j / 2f)) + 0.05f * (1f - j / 2f) - (i % 2 == 0 ? 0f : 0.025f), Mathf.Lerp(z0, z1, j / 2f) - (j == 0 && i % 2 == 0 ? 0.07f : 0f)), row % 3 == 1 ? CityLooks.CombedOld : Fern);
+        }
     }
 }

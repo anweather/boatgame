@@ -152,7 +152,8 @@ public sealed class CityLaying
     void Signs()
     {
         var named = new System.Text.StringBuilder();
-        foreach (var s in sums.signs) named.Append(s.name);
+        foreach (var s in sums.signs)
+            foreach (var b in s.boards) named.Append(b.name);
         string signNames = named.ToString();
         jobs.First(CityScene.LaySigns, () => CityHouses.WarmLetters(signNames));
         foreach (var s in sums.signs)

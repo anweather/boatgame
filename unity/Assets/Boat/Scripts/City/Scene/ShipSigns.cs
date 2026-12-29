@@ -6,15 +6,19 @@ public static class ShipSigns
 {
     public const float From = 1.4f, To = 9f, Every = 0.8f, InFromEdge = 0.22f, Clear = 1.3f;
 
-    public static List<(string name, Vector2 at, Vector2 along, float foot)> Spots(CityPlan plan, ShipsMade made)
+    public static List<SignPost> Spots(CityPlan plan, ShipsMade made)
     {
-        var spots = new List<(string name, Vector2 at, Vector2 along, float foot)>();
+        var spots = new List<SignPost>();
         var said = new HashSet<(string, int)>();
         foreach (var s in plan.streets)
         {
             if (s.name == null || s.borrowed || !plan.signs.Exists(g => g.on == "street corner" && g.words == s.name)) continue;
             for (int end = 0; end < 2; end++)
-                if (said.Add((s.name, end)) && Spot(plan, made, s, end == 0) is { } spot) spots.Add(spot);
+            {
+                if (!said.Add((s.name, end)) || Spot(plan, made, s, end == 0) is not { } spot) continue;
+                if (SignPost.Shared(spots, spot.at, s.name) is { } shared) shared.Board(s.name, spot.along);
+                else spots.Add(new SignPost(spot.at, spot.foot, spot.name, spot.along));
+            }
         }
         return spots;
     }

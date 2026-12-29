@@ -5,7 +5,7 @@ using UnityEngine;
 public static class CityHouses
 {
     public const float BonesTile = 64f;
-    public const float SignBeside = 0.6f, SignIn = 2f, SignHigh = 2.4f, BoardLeast = 1.2f, LetterWide = 0.17f, BoardHigh = 0.45f, Letters = 0.045f, BoardThick = 0.05f, LettersOff = 0.03f;
+    public const float SignHigh = 2.4f, BoardLeast = 1.2f, LetterWide = 0.17f, BoardHigh = 0.45f, Letters = 0.045f, BoardThick = 0.05f, BoardEvery = 0.5f, LettersOff = 0.03f;
 
     static readonly int PictureId = Shader.PropertyToID("_BaseMap");
 
@@ -197,115 +197,36 @@ public static class CityHouses
         return lettered;
     }
 
-    public const float SignClear = 0.4f, SignFarthestIn = 12f;
-
-    public static int SignsMoved, SignsLeftOut;
-
-    public static Rect[] StreetBounds(CityPlan plan)
-    {
-        var b = new Rect[plan.streets.Count];
-        for (int i = 0; i < b.Length; i++)
-        {
-            var w = plan.streets[i].way;
-            float lx = float.MaxValue, lz = float.MaxValue, hx = float.MinValue, hz = float.MinValue;
-            foreach (var q in w.points)
-            {
-                lx = Mathf.Min(lx, q.x);
-                lz = Mathf.Min(lz, q.z);
-                hx = Mathf.Max(hx, q.x);
-                hz = Mathf.Max(hz, q.z);
-            }
-            float pad = w.halfWidth + SignClear;
-            b[i] = Rect.MinMaxRect(lx - pad, lz - pad, hx + pad, hz + pad);
-        }
-        return b;
-    }
-
-    public static bool SignSpot(CityPlan plan, Rect[] bounds, Vector2 end, Vector2 along, Vector2 side, float beside, out Vector2 at)
-    {
-        for (float back = SignIn; back <= SignFarthestIn; back += SignIn)
-            foreach (float hand in new[] { 1f, -1f })
-            {
-                at = end + along * back + side * (beside * hand);
-                if (!OnAStreet(plan, bounds, at)) return true;
-                if (back == SignIn && hand > 0f) SignsMoved++;
-            }
-        at = default;
-        return false;
-    }
-
-    public static bool OnAStreet(CityPlan plan, Rect[] bounds, Vector2 at)
-    {
-        for (int i = 0; i < plan.streets.Count; i++)
-        {
-            if (!bounds[i].Contains(at)) continue;
-            var w = plan.streets[i].way;
-            if (w.Nearest(at, out _) < w.halfWidth + SignClear) return true;
-        }
-        return false;
-    }
-
-    public readonly struct SignAt
-    {
-        public readonly string name;
-        public readonly Vector2 at, along;
-        public readonly float foot;
-
-        public SignAt(string name, Vector2 at, Vector2 along, float foot)
-        {
-            this.name = name;
-            this.at = at;
-            this.along = along;
-            this.foot = foot;
-        }
-    }
-
-    public static List<SignAt> SignSpots(CityPlan plan, System.Func<Vector2, float> ground)
-    {
-        SignsMoved = SignsLeftOut = 0;
-        var spots = new List<SignAt>();
-        var bounds = StreetBounds(plan);
-        var byName = new Dictionary<string, CityStreet>();
-        foreach (var s in plan.streets)
-            if (s.name != null && !byName.ContainsKey(s.name)) byName[s.name] = s;
-        foreach (var sign in plan.signs)
-        {
-            if (sign.on != "street corner" || !byName.TryGetValue(sign.words, out var street)) continue;
-            var pts = street.way.points;
-            if (pts.Count < 2) continue;
-            bool first = (new Vector2(pts[0].x, pts[0].z) - sign.at).sqrMagnitude < (new Vector2(pts[pts.Count - 1].x, pts[pts.Count - 1].z) - sign.at).sqrMagnitude;
-            var end = first ? pts[0] : pts[pts.Count - 1];
-            var next = first ? pts[1] : pts[pts.Count - 2];
-            var along = new Vector2(next.x - end.x, next.z - end.z);
-            if (along.sqrMagnitude < 1e-6f) continue;
-            along.Normalize();
-            var side = new Vector2(along.y, -along.x);
-            if (!SignSpot(plan, bounds, new Vector2(end.x, end.z), along, side, Mathf.Max(0.6f, street.way.halfWidth) + SignBeside, out var at))
-            {
-                SignsLeftOut++;
-                continue;
-            }
-            if (ground(at) < 0f && CityDecks.Afloat(plan))
-            {
-                SignsLeftOut++;
-                continue;
-            }
-            spots.Add(new SignAt(street.name, at, along, ground(at)));
-        }
-        return spots;
-    }
-
     public static Transform SignsRoot(Transform root) => Child(root, "Street signs");
 
-    public static void Sign(Transform signs, SignAt s, Material letters)
+    public static void Sign(Transform signs, SignPost s, Material letters)
     {
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        var post = new GameObject("Sign, " + s.name).transform;
+        var post = new GameObject("Sign, " + s.boards[0].name).transform;
         post.SetParent(signs, false);
         post.localPosition = new Vector3(s.at.x, s.foot, s.at.y);
-        post.localRotation = Quaternion.LookRotation(new Vector3(s.along.x, 0f, s.along.y));
-        KitDrawn.Post(post, post.position, post.position + Vector3.up * (SignHigh + BoardHigh * 0.5f), 0.1f, KitDrawn.Paint(KitLook.Pole));
-        float wide = Mathf.Max(BoardLeast, s.name.Length * LetterWide + 0.3f);
+        post.localRotation = Turned(s.boards[0].along);
+        KitDrawn.Post(post, post.position, post.position + Vector3.up * (SignHigh + BoardEvery * (s.boards.Count - 1) + BoardHigh * 0.5f), 0.1f, KitDrawn.Paint(KitLook.Pole));
+        for (int k = 0; k < s.boards.Count; k++)
+        {
+            var on = post;
+            if (k > 0)
+            {
+                on = new GameObject("Board, " + s.boards[k].name).transform;
+                on.SetParent(post, false);
+                on.localPosition = Vector3.up * (BoardEvery * k);
+                on.rotation = post.parent.rotation * Turned(s.boards[k].along);
+            }
+            Board(on, s.boards[k].name, letters);
+        }
+        KitLevels.Set(post.gameObject.AddComponent<LODGroup>(), new[] { post.GetComponentsInChildren<Renderer>() }, new[] { StandIns.CityWhole });
+    }
+
+    static Quaternion Turned(Vector2 along) => Quaternion.LookRotation(new Vector3(along.x, 0f, along.y));
+
+    static void Board(Transform post, string name, Material letters)
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        float wide = Mathf.Max(BoardLeast, name.Length * LetterWide + 0.3f);
         var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
         board.name = "Board";
         Object.Destroy(board.GetComponent<Collider>());
@@ -326,10 +247,9 @@ public static class CityHouses
             t.anchor = TextAnchor.MiddleCenter;
             t.alignment = TextAlignment.Center;
             t.color = new Color(0.08f, 0.06f, 0.04f);
-            t.text = s.name;
+            t.text = name;
             t.GetComponent<MeshRenderer>().sharedMaterial = Lettered(font, letters);
         }
-        KitLevels.Set(post.gameObject.AddComponent<LODGroup>(), new[] { post.GetComponentsInChildren<Renderer>() }, new[] { StandIns.CityWhole });
     }
 
     public const string SignLetters = " '-.,0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
