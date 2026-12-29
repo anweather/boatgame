@@ -66,9 +66,9 @@ public sealed class CastleIsleLand
 
     static float Flat(Vector2 p, float h)
     {
-        float from = CastleIsleRock.OffLine(p, bay, out _, out _), much = CastleIsleRock.Smooth(118f, 62f, from);
+        float from = CastleIsleRock.OffLine(p, bay, out _, out _), much = CastleIsleRock.Smooth(134f, 58f, from + 30f * CastleIsleRock.Rough(p, 74f, 57)), ends = 326f + 24f * CastleIsleRock.Rough(p, 58f, 61);
         if (h > 0.4f || much <= 0f) return h;
-        float shallow = Mathf.Max(h, -0.25f - 0.0115f * Mathf.Max(0f, -p.y - 226f) - Mathf.Pow(Mathf.Max(0f, -p.y - 322f) / 26f, 2f) + 0.07f * CastleIsleRock.Noise(p, 13f, 51));
+        float shallow = Mathf.Max(h, -0.25f - 0.0115f * Mathf.Max(0f, -p.y - 226f) - Mathf.Pow(Mathf.Max(0f, -p.y - ends) / 26f, 2f) + 0.07f * CastleIsleRock.Noise(p, 13f, 51));
         return Mathf.Lerp(h, Mathf.Min(shallow, 0.4f), much);
     }
 

@@ -1,4 +1,4 @@
-// Pictures of the castle island's page (#1823) in Chromium with no graphics card. Usage: node tools/castle-page/look.mjs <page.html> <folder> <key[,key ...] | {"eye":[x,y,z],"yaw":0,...} ...> [--size 1280x720] [--sharp 1] [--lanes 3]. A key is one of the page's own places (its stops); a view may be given whole, with a name.
+// Pictures of the castle island's page (#1823) in Chromium with no graphics card. Usage: node tools/castle-page/look.mjs <page.html> <folder> <key[,key ...] | {"eye":[x,y,z],"yaw":0,...} ...> [--size 1280x720] [--sharp 1] [--lanes 3]. A key is one of the page's own places (its stops); a view may be given whole, with a name; "people":0 is the island before anybody came, "tide":-1.9 low water.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -27,7 +27,7 @@ if (process.argv[1]?.endsWith('look.mjs') && import.meta.url === pathToFileURL(r
       const told = await page.evaluate((view) => {
         const c = window.castle, from = performance.now();
         c.see(view.key ? { ...c.views[view.key], ...view } : view);
-        c.state.time = view.time ?? 12;
+        Object.assign(c.state, { time: view.time ?? 12, people: view.people ?? 1, tide: view.tide ?? 0 });
         for (let i = 0; i < (view.wait ?? 20) * 10; i++) c.swim(0.1);
         c.draw();
         c.draw();

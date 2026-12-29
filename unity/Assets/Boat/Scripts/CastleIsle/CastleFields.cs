@@ -97,24 +97,28 @@ public sealed class CastleFields
             }
     }
 
-    static float Bank(Vector2 p, int k)
-    {
-        float wide = Mathf.Lerp(9f, 19f, Seeded.Unit(CastleIsleRock.Seed, k, 141)), u = (p.y * 0.86f - p.x * 0.28f + 1.6f * CastleIsleRock.Noise(p, 14f, 143)) / wide + Seeded.Unit(CastleIsleRock.Seed, k, 142);
-        return Mathf.Min(u - Mathf.Floor(u), 1f - (u - Mathf.Floor(u))) * wide;
-    }
+    const float Half = 0.36f;
+
+    static float Wide(int k) => Mathf.Lerp(9f, 19f, Seeded.Unit(CastleIsleRock.Seed, k, 141));
+
+    static float Along(Vector2 p, int k) => p.y * 0.86f - p.x * 0.28f + 1.6f * CastleIsleRock.Noise(p, 14f, 143) + Seeded.Unit(CastleIsleRock.Seed, k, 142) * Wide(k);
+
+    static float Edge(int which, int k, float h, float fall, float inside) => which == 0 ? (h - Level(k)) / fall - 0.62f : which == 1 ? (Level(k + 1) - h) / fall - 0.28f : inside - 0.6f;
+
+    static float Edges(int k, float h, float fall, float inside) => Mathf.Min(Mathf.Min(Edge(0, k, h, fall, inside), Edge(1, k, h, fall, inside)), Edge(2, k, h, fall, inside));
 
     static float Parts(Vector2 p, int k, float h, float fall, float inside)
     {
-        float lower = (h - Level(k)) / fall - 0.62f, upper = (Level(k + 1) - h) / fall - 0.28f;
-        return Mathf.Min(Mathf.Min(lower, upper), Mathf.Min(Bank(p, k) - 0.36f, inside - 0.6f));
+        float wide = Wide(k), along = Along(p, k);
+        return Mathf.Min(Edges(k, h, fall, inside), Mathf.Abs(along - Mathf.Round(along / wide) * wide) - Half);
     }
 
     readonly struct Spot
     {
         public readonly Vector2 p;
-        public readonly float h, inside, wet, fall;
-        public Spot(Vector2 p, float h, float inside, float wet, float fall) => (this.p, this.h, this.inside, this.wet, this.fall) = (p, h, inside, wet, fall);
-        public static Spot Mix(Spot a, Spot b, float t) => new(Vector2.Lerp(a.p, b.p, t), Mathf.Lerp(a.h, b.h, t), Mathf.Lerp(a.inside, b.inside, t), Mathf.Lerp(a.wet, b.wet, t), Mathf.Lerp(a.fall, b.fall, t));
+        public readonly float h, inside, fall;
+        public Spot(Vector2 p, float h, float inside, float fall) => (this.p, this.h, this.inside, this.fall) = (p, h, inside, fall);
+        public static Spot Mix(Spot a, Spot b, float t) => new(Vector2.Lerp(a.p, b.p, t), Mathf.Lerp(a.h, b.h, t), Mathf.Lerp(a.inside, b.inside, t), Mathf.Lerp(a.fall, b.fall, t));
     }
 
     static List<Spot> Cut(List<Spot> all, System.Func<Spot, float> keeps)
@@ -147,37 +151,49 @@ public sealed class CastleFields
 
     void Face(int a, int b, int c)
     {
-        Spot Of(int i) => new(At(i), lies[i], within[i], 0f, falls[i]);
+        Spot Of(int i) => new(At(i), lies[i], within[i], falls[i]);
         Spot[] all = { Of(a), Of(b), Of(c) };
         float low = Mathf.Min(lies[a], Mathf.Min(lies[b], lies[c])), high = Mathf.Max(lies[a], Mathf.Max(lies[b], lies[c]));
-        for (int k = LevelOf(low); k <= LevelOf(high); k++)
-        {
-            float near = 9f;
-            foreach (var s in all) near = Mathf.Min(near, Bank(s.p, k));
-            Laid(all, k, near < 1.05f);
-        }
+        for (int k = LevelOf(low); k <= LevelOf(high); k++) Laid(all, k);
     }
 
-    void Laid(Spot[] all, int k, bool finer)
+    void Laid(Spot[] all, int k)
     {
-        if (finer)
-        {
-            Spot p = Spot.Mix(all[0], all[1], 0.5f), q = Spot.Mix(all[1], all[2], 0.5f), r = Spot.Mix(all[2], all[0], 0.5f);
-            foreach (var part in new[] { new[] { all[0], p, r }, new[] { p, all[1], q }, new[] { r, q, all[2] }, new[] { p, q, r } }) Laid(part, k, false);
-            return;
-        }
         float y = Level(k), top = Level(k + 1);
-        var corners = new List<Spot>();
-        foreach (var s in all) corners.Add(new Spot(s.p, s.h, s.inside, Parts(s.p, k, s.h, s.fall, s.inside), s.fall));
-        var on = Cut(Cut(Cut(corners, s => s.h - y), s => top - s.h), s => s.inside);
+        var on = Cut(Cut(Cut(new List<Spot>(all), s => s.h - y), s => top - s.h), s => s.inside);
         if (on.Count < 3) return;
-        Flat(water, Cut(on, s => s.wet + 0.08f), s => y + Wet, CastleStuff.Water, new Color(0.40f, 0.37f, 0.28f));
-        Flat(banks, Cut(on, s => -s.wet), s => Eased(s.p, s.inside, y + Mathf.Lerp(Wet - 0.06f, Rim, Mathf.Clamp01(-s.wet / 0.3f))), CastleStuff.Moss, Green(on[0].p));
+        Wetted(all, on, k);
         for (int q = 0; q < on.Count; q++)
         {
             Spot s = on[q], t = on[(q + 1) % on.Count];
             if ((s.p - t.p).sqrMagnitude < 1e-5f) continue;
             if (Mathf.Abs(s.h - y) < 0.002f && Mathf.Abs(t.h - y) < 0.002f) Wall(s.p, t.p, y - Step - 0.35f, y + Rim, lies, CastleIsleRock.Noise((s.p + t.p) * 0.5f, 21f, 151) > -0.15f);
+        }
+    }
+
+    void Wetted(Spot[] all, List<Spot> on, int k)
+    {
+        float y = Level(k), wide = Wide(k), a = Along(all[0].p, k), b = Along(all[1].p, k), c = Along(all[2].p, k), line = Mathf.Round((a + b + c) / 3f / wide) * wide;
+        Vector2 o = all[0].p, u = all[1].p - o, v = all[2].p - o;
+        float across = u.x * v.y - u.y * v.x;
+        float Off(Spot s)
+        {
+            Vector2 d = s.p - o;
+            return a - line + (b - a) * (d.x * v.y - d.y * v.x) / across + (c - a) * (u.x * d.y - u.y * d.x) / across;
+        }
+        List<Spot> wet = on, dry = on;
+        for (int e = 0; e < 3; e++)
+        {
+            int which = e;
+            Flat(banks, Cut(dry, s => -Edge(which, k, s.h, s.fall, s.inside)), s => Eased(s.p, s.inside, y + Mathf.Lerp(Wet - 0.06f, Rim, Mathf.Clamp01(-Edges(k, s.h, s.fall, s.inside) / 0.3f))), CastleStuff.Moss, Green(on[0].p));
+            dry = Cut(dry, s => Edge(which, k, s.h, s.fall, s.inside));
+            wet = Cut(wet, s => Edge(which, k, s.h, s.fall, s.inside) + 0.08f);
+        }
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Flat(water, Cut(wet, s => side * Off(s) - Half + 0.08f), s => y + Wet, CastleStuff.Water, new Color(0.40f, 0.37f, 0.28f));
+            var ridge = Cut(Cut(dry, s => side * Off(s)), s => Half - side * Off(s));
+            Flat(banks, ridge, s => Eased(s.p, s.inside, y + Mathf.Lerp(Wet - 0.06f, Rim, Mathf.Clamp01((Half - side * Off(s)) / 0.3f))), CastleStuff.Moss, Green(on[0].p));
         }
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CastleKoi
 {
     public const int Many = 22;
-    public const float Waits = 2.5f, Sees = 15f, Slow = 0.34f, Quick = 0.95f;
+    public const float Waits = 2.5f, Sees = 15f, Slow = 0.34f, Quick = 0.95f, Room = 0.85f;
     public readonly float[] x = new float[Many], z = new float[Many], way = new float[Many], pace = new float[Many];
     float clock;
 
@@ -50,7 +50,7 @@ public sealed class CastleKoi
         }
         for (int k = 0; k < Many; k++)
         {
-            float gx = toX + 1.5f * (Part(k, 3) - 0.5f) * 2f, gz = toZ + 1.3f * (Part(k, 4) - 0.5f) * 2f, far = (float)Math.Sqrt((gx - x[k]) * (gx - x[k]) + (gz - z[k]) * (gz - z[k]));
+            float gx = toX + 2.1f * (Part(k, 3) - 0.5f) * 2f, gz = toZ + 2.1f * (Part(k, 4) - 0.5f) * 2f, far = (float)Math.Sqrt((gx - x[k]) * (gx - x[k]) + (gz - z[k]) * (gz - z[k]));
             bool comes = called && far < Sees;
             float wish = comes ? (float)Math.Atan2(gz - z[k], gx - x[k]) : way[k] + 0.5f * (float)Math.Sin(clock * (0.23f + 0.1f * Part(k, 5)) + k * 1.7f), quick = comes ? Math.Min(Quick, 0.05f + far * 0.55f) : Slow * (0.7f + 0.6f * Part(k, 6)), most = 1.5f;
             float ahead = Off(x[k] + 0.9f * (float)Math.Cos(way[k]), z[k] + 0.9f * (float)Math.Sin(way[k]));
@@ -63,9 +63,9 @@ public sealed class CastleKoi
             for (int j = 0; comes && j < Many; j++)
             {
                 float dx = x[k] - x[j], dz = z[k] - z[j], d = dx * dx + dz * dz;
-                if (j == k || d > 0.36f || d < 0.0001f) continue;
-                x[k] += dx * (0.6f - (float)Math.Sqrt(d)) * seconds * 1.4f;
-                z[k] += dz * (0.6f - (float)Math.Sqrt(d)) * seconds * 1.4f;
+                if (j == k || d > Room * Room || d < 0.0001f) continue;
+                x[k] += dx * (Room - (float)Math.Sqrt(d)) * seconds * 4f;
+                z[k] += dz * (Room - (float)Math.Sqrt(d)) * seconds * 4f;
             }
             way[k] = Turn(way[k], wish, most * seconds);
             pace[k] += (quick - pace[k]) * Math.Min(1f, seconds * 1.6f);

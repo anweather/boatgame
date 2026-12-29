@@ -23,20 +23,21 @@ public sealed class CastleCover
             if (s.when == CastleWoods.After && s.tree == CastleTree.CherryTall) Round(petals, s.at, r * 1.2f, 0.28f);
         }
         var plan = land.plan;
+        var quay = plan.Of("the landing");
         Parallel.For(0, Wide, j =>
         {
             for (int i = 0; i < Wide; i++)
             {
                 int c = j * Wide + i;
                 var p = CastleIsleLand.At(i, j);
-                float wavy = CastleIsleRock.Noise(p, 7f, 101) * 0.35f;
+                float wavy = CastleIsleRock.Noise(p, 7f, 101) * 0.35f, washed = CastleIsleRock.Smooth(quay.radius + 9f, quay.radius + 6f, (p - quay.at).magnitude);
                 for (int k = 0; k < 2; k++)
                 {
                     float[] g = k == 0 ? land.before : land.high;
                     float h = g[c], steep = i > 0 && j > 0 && i < Wide - 1 && j < Wide - 1 ? new Vector2(g[c + 1] - g[c - 1], g[c + Wide] - g[c - Wide]).magnitude * 0.5f : 0f;
                     var to = k == 0 ? before : after;
                     to[c * 4 + 1] = Share(shade[k][c]);
-                    to[c * 4 + 2] = Share(CastleIsleRock.Smooth(2.9f, 1.7f, h + wavy) * CastleIsleRock.Smooth(0.5f, 0.3f, steep));
+                    to[c * 4 + 2] = Share(CastleIsleRock.Smooth(2.9f, 1.7f, h + wavy) * Mathf.Max(washed * k, CastleIsleRock.Smooth(0.5f, 0.3f, steep)));
                 }
                 after[c * 4] = Share(Trodden(land, p, c));
                 after[c * 4 + 3] = Share(Tended(plan, p));

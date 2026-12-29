@@ -10,7 +10,7 @@ public static class CastleSmall
         s.Frame(foot, degrees);
         var c = CastleColours.Granite * 0.92f;
         s.Tube(new[] { V(0f, -0.3f, 0f), V(0f, 0.12f, 0f) }, new[] { 0.34f, 0.3f }, 6, CastleStuff.Rock, c, true);
-        s.Tube(new[] { V(0f, 0.12f, 0f), V(0f, 0.5f, 0f), V(0f, 0.95f, 0f) }, new[] { 0.14f, 0.11f, 0.15f }, 8, CastleStuff.Rock, c);
+        s.Tube(new[] { V(0f, 0.12f, 0f), V(0f, 0.5f, 0f), V(0f, 0.95f, 0f) }, new[] { 0.135f, 0.125f, 0.135f }, 8, CastleStuff.Rock, c);
         s.Tube(new[] { V(0f, 0.95f, 0f), V(0f, 1.08f, 0f) }, new[] { 0.2f, 0.3f }, 6, CastleStuff.Rock, c, true);
         s.Tube(new[] { V(0f, 1.08f, 0f), V(0f, 1.4f, 0f) }, new[] { 0.18f, 0.18f }, 6, CastleStuff.Paper, CastleColours.Paper);
         s.Tube(new[] { V(0f, 1.4f, 0f), V(0f, 1.46f, 0f), V(0f, 1.66f, 0f), V(0f, 1.8f, 0f), V(0f, 1.95f, 0f) }, new[] { 0.42f, 0.44f, 0.15f, 0.1f, 0.02f }, 6, CastleStuff.Rock, c, true);
@@ -106,7 +106,7 @@ public static class CastleSmall
         for (int j = 0; j <= high; j++)
             for (int i = 0; i <= round; i++)
             {
-                float a = i * 2f * Mathf.PI / round, b = Mathf.Lerp(-0.7f, 1.55f, j / (float)high);
+                float a = i * 2f * Mathf.PI / round, b = Mathf.Lerp(-0.7f, 0.5f * Mathf.PI, j / (float)high);
                 Vector3 p = P(a, b), n = Vector3.Cross(P(a, Mathf.Min(b + 0.12f, 1.5f)) - P(a, Mathf.Min(b, 1.38f) - 0.12f), P(a + 0.12f, Mathf.Min(b, 1.4f)) - P(a - 0.12f, Mathf.Min(b, 1.4f)));
                 if (Vector3.Dot(n, p) < 0f) n = -n;
                 if (j == high) n = V(0.1f * Mathf.Sin(turned), 1f, 0.1f * Mathf.Cos(turned));
