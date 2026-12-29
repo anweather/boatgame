@@ -84,7 +84,7 @@ public sealed partial class DirtLaid
     {
         var led = new List<StreamBed>();
         foreach (var s in beds.all) led.Add(s.into >= 0 ? s : Led(s, beds));
-        return new StreamBeds(beds, led);
+        return new StreamBeds(ages, 0.0, led);
     }
 
     StreamBed Led(StreamBed s, StreamBeds beds)
