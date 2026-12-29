@@ -185,7 +185,7 @@ public class ChartSheet : MonoBehaviour
     {
         if (village == null && Village.Instance != null)
         {
-            var plan = IslandPlan.Home(Islands.Instance != null ? Islands.Instance.seed : 1);
+            var plan = IslandPlan.Home(GroundHere.Seed);
             var foot = ChartSheetPlan.VillageLectern(plan, VillageTurn, VillageOut, out var facing);
             village = Lectern("Village chart", Village.Instance.transform, Village.Instance.transform.InverseTransformPoint(foot), Quaternion.Inverse(Village.Instance.transform.rotation) * Quaternion.LookRotation(facing));
         }

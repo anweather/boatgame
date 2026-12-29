@@ -8,6 +8,6 @@ public static class CutWindInPlay
     {
         if (!CutSwitch.On || CutIslesHanded.Current is not { } isles) return;
         var winds = new CutWinds(isles);
-        WindTurned.By = (at, open, here) => Islands.Instance == null ? here : winds.At(Islands.Instance.seed, at, open, here, GameClock.Now);
+        WindTurned.By = (at, open, here) => GroundHere.Now == null ? here : winds.At(GroundHere.Now.Seed, at, open, here, GameClock.Now);
     }
 }

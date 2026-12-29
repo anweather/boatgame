@@ -35,7 +35,7 @@ public class CityPassage : MonoBehaviour
         MeasuredEnd.Quit();
     }
 
-    static bool Started => Sailor.Mine != null && Castaway.Instance != null && Islands.Instance != null && Village.Instance != null && Hurrying.Instance != null && SeaInScene.Handed.Here;
+    static bool Started => Sailor.Mine != null && Castaway.Instance != null && GroundHere.Now != null && Village.Instance != null && Hurrying.Instance != null && SeaInScene.Handed.Here;
 
     IEnumerator Passage(System.Action<string> failed)
     {
@@ -50,7 +50,7 @@ public class CityPassage : MonoBehaviour
         }
         if (!cast.Begun) cast.Begin();
         while (GameClock.Time < wait && !cast.CanSkip) yield return null;
-        int seed = Islands.Instance.seed, nth = SwitchValue.Whole(ToFlag, out int asked) ? asked : 1;
+        int seed = GroundHere.Now.Seed, nth = SwitchValue.Whole(ToFlag, out int asked) ? asked : 1;
         if (!new NearestCity().Nth(seed, World.HomeCentre, nth, out var nearest) || made.CityAt(seed, nearest, out string theme) is not { } placed)
         {
             failed("no great city " + nth + " on seed " + seed);

@@ -97,7 +97,7 @@ public sealed class CrewSeated
             var at = new Vector2(f.x, f.z);
             if (!places.Exists(p => World.Distance(p, at) < OnePlace)) places.Add(at);
         }
-        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        int seed = GroundHere.Seed;
         stormSigns = places.Exists(p => PassingTime.StormSigns(seed, p, world, Pace.Settings, theSky.Here ? theSky.HourShift : 0f));
         return stormSigns;
     }

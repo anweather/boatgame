@@ -58,7 +58,7 @@ public sealed class TrailsInWorld : MonoBehaviour
     {
         gone.Clear();
         foreach (var b in isles.Keys)
-            if (b.root == null || !Holds(raised, b)) gone.Add(b);
+            if (b.root == null) gone.Add(b);
         foreach (var b in gone)
         {
             foreach (var shown in new[] { isles[b].shown, isles[b].shownLeft })
@@ -93,13 +93,6 @@ public sealed class TrailsInWorld : MonoBehaviour
         if (!NearIsleLaid.On) return;
         var site = NearIsle.Isle.site;
         Watch(IslandPlan.NearIsleCentre + site.ToIsland(NearIsleTrail.Seat), IslandPlan.NearIsleCentre + site.ToIsland(NearIsleTrail.RaftAt), SeenFar.Mast, ref nearStayed, ref nearSeen);
-    }
-
-    static bool Holds(Islands raised, RaisedIsland which)
-    {
-        foreach (var b in raised.Raised)
-            if (b == which) return true;
-        return false;
     }
 
     static void Watch(Vector2 seat, Vector2 at, SeenFar what, ref float stayed, ref bool seen)

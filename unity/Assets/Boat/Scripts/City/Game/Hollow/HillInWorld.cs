@@ -28,10 +28,10 @@ public sealed class HillInWorld : MonoBehaviour
         if (!On) return;
         double began = GameClock.WorkerSeconds;
         var lines = KindsApart.HillLines;
-        var handed = HillsHanded.HandIn(IslandWorld.Current, lines, MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept), Islands.FirstSeed);
-        foreach (var stands in handed.In(Islands.FirstSeed))
+        var handed = HillsHanded.HandIn(IslandWorld.Current, lines, MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept), GroundHere.FirstSeed);
+        foreach (var stands in handed.In(GroundHere.FirstSeed))
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} at {1:0} {2:0}, {3:0.0} km from home", stands.key, stands.centre.x, stands.centre.y, World.Distance(stands.centre, World.HomeCentre) / 1000f));
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} hills placed in {1:0.00} s", handed.In(Islands.FirstSeed).Count, GameClock.WorkerSeconds - began));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} hills placed in {1:0.00} s", handed.In(GroundHere.FirstSeed).Count, GameClock.WorkerSeconds - began));
         if (!Stands || !StartPlace.OnTheHillsBeach) return;
         StartPlace.Eye = isle.centre + SleepingHillStands.Beach(hill);
         StartPlace.FairHeld = true;
@@ -63,7 +63,7 @@ public sealed class HillInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Here != null || Islands.Instance == null) return;
+        if (Here != null || GroundHere.Now == null) return;
         var go = new GameObject("The sleeping hill");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<HillInWorld>();

@@ -29,7 +29,7 @@ public class CrewBookInPlay : MonoBehaviour
         instance = go.AddComponent<CrewBookInPlay>();
     }
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     void OnEnable()
     {
@@ -46,7 +46,7 @@ public class CrewBookInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CrewBookInPlay.Update");
-        if (Islands.Instance == null || !GameClock.Reached(next)) return;
+        if (GroundHere.Now == null || !GameClock.Reached(next)) return;
         next = GameClock.Next(LooksEvery);
         int seed = Seed;
         if (!Found(seed) || !KeepsIt) return;

@@ -31,7 +31,7 @@ public sealed class SailUnderTheStem : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!StemSwitch.On || Here != null || Islands.Instance == null) return;
+        if (!StemSwitch.On || Here != null || GroundHere.Now == null) return;
         var go = new GameObject("Sail under the stem");
         SceneManager.MoveGameObjectToScene(go, SceneManager.GetActiveScene());
         go.AddComponent<SailUnderTheStem>();
@@ -60,7 +60,7 @@ public sealed class SailUnderTheStem : MonoBehaviour
             berth.ShipForMe();
             float boarded = GameClock.Time + BoardsWithin;
             while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != berth.ship) yield return null;
-            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed;
+            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? GroundHere.FirstSeed : IslandPlan.FocusSeed;
             var asked = LowWork.Run(() =>
             {
                 var isle = StemIslesHanded.Current.Nearest(seed, World.HomeCentre);

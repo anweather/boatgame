@@ -72,7 +72,7 @@ public class CrewChart : MonoBehaviour
         return at => has.Contains(Chart.KeyOf(at));
     }
 
-    int Seed => Islands.Instance != null ? Islands.Instance.seed : 1;
+    int Seed => GroundHere.Seed;
 
     void OnEnable()
     {

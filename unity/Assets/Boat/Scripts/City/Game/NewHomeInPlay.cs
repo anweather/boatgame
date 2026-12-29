@@ -50,7 +50,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!NewHomeLaid.On || NewHomeLaid.Handed == null || Instance != null || Islands.Instance == null) return;
+        if (!NewHomeLaid.On || NewHomeLaid.Handed == null || Instance != null || GroundHere.Now == null) return;
         var go = new GameObject("The new home");
         DontDestroyOnLoad(go);
         go.AddComponent<NewHomeInPlay>();
@@ -191,7 +191,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         }
         Hears();
         HandOnASail();
-        if (Shown != null) Shown.ShowAll(Islands.Instance != null && raised != null && Islands.Instance.ShowsNear(raised.plan));
+        if (Shown != null) Shown.ShowAll(GroundHere.Now != null && raised != null && GroundHere.Now.ShowsNear(raised.plan));
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
         if (Shared.Keeper) Take();

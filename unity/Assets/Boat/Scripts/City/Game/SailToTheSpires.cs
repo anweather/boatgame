@@ -21,7 +21,7 @@ public sealed class SailToTheSpires : MonoBehaviour
 
     static SailToTheSpires Here => FindAnyObjectByType<SailToTheSpires>();
 
-    public static SpireIslesHanded.Isle SeatOn(TownSpot spot) => spot.key == PeakHanging.Key && SpireSwitch.On ? SpireIslesHanded.Current?.Nearest(IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed, SpireSize.Great, World.HomeCentre) : null;
+    public static SpireIslesHanded.Isle SeatOn(TownSpot spot) => spot.key == PeakHanging.Key && SpireSwitch.On ? SpireIslesHanded.Current?.Nearest(IslandPlan.FocusSeed == IslandWorld.AnySeed ? GroundHere.FirstSeed : IslandPlan.FocusSeed, SpireSize.Great, World.HomeCentre) : null;
 
     public static void StandsAlone(TownSpot spot, IMadeGround ground)
     {
@@ -53,7 +53,7 @@ public sealed class SailToTheSpires : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!Stands || Here != null || Islands.Instance == null) return;
+        if (!Stands || Here != null || GroundHere.Now == null) return;
         var go = new GameObject("Sail to the spires");
         SceneManager.MoveGameObjectToScene(go, SceneManager.GetActiveScene());
         go.AddComponent<SailToTheSpires>();
@@ -87,7 +87,7 @@ public sealed class SailToTheSpires : MonoBehaviour
             berth.ShipForMe();
             float boarded = GameClock.Time + BoardsWithin;
             while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != berth.ship) yield return null;
-            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed;
+            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? GroundHere.FirstSeed : IslandPlan.FocusSeed;
             var asked = LowWork.Run(() =>
             {
                 var isle = SpireIslesHanded.Current.Nearest(seed, size, World.HomeCentre);

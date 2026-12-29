@@ -27,7 +27,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!StormOverHome.On || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
+        if (!StormOverHome.On || !HomeVillageLaid.Made || Instance != null || GroundHere.Now == null) return;
         Instance = new GameObject("The great storm over home").AddComponent<HomeStormInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(BeginsRow, false, add => add("The great storm: its signs begin", () => TheSignsBegin()));
@@ -40,7 +40,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     void Awake()
     {
-        seed = Islands.Instance.seed;
+        seed = GroundHere.Now.Seed;
         RuinKept.Text = () => Storm != null && Since >= 0f ? Storm.ruin.Text : text ?? "";
         RuinKept.Told += Arrived;
         VillagePeople.Storm = () => Storm;
@@ -101,7 +101,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     static PaceSettings TheSignsBegin()
     {
-        var pace = StormOverHome.Timed(RuiningStorm.BeginAfterAny(Islands.Instance.seed, RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(Islands.Instance.seed));
+        var pace = StormOverHome.Timed(RuiningStorm.BeginAfterAny(GroundHere.Now.Seed, RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(GroundHere.Now.Seed));
         Instance?.Again();
         Pace.Use(pace);
         return pace;
@@ -126,13 +126,13 @@ public sealed class HomeStormInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("HomeStormInPlay.Update");
-        if (Islands.Instance == null) return;
+        if (GroundHere.Now == null) return;
         var pace = Pace.Settings;
-        if (seed != Islands.Instance.seed || !RuiningStorm.Begun(pace) || day != 0f && day != pace[RuiningStorm.RuinDay])
+        if (seed != GroundHere.Now.Seed || !RuiningStorm.Begun(pace) || day != 0f && day != pace[RuiningStorm.RuinDay])
         {
             if (Storm != null || making != null || shown != null) Again();
             timed = false;
-            seed = Islands.Instance.seed;
+            seed = GroundHere.Now.Seed;
         }
         Reads();
         if (!RuiningStorm.Begun(pace)) return;

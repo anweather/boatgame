@@ -60,7 +60,7 @@ public sealed class PassageSailing
         drift = Mathf.Clamp(drift, -DriftMost, DriftMost);
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         float look = PassageHelm.Look(speed);
-        IslandPlan.Near(Islands.Instance != null ? Islands.Instance.seed : 1, at, look + IslandsPast, near);
+        IslandPlan.Near(GroundHere.Seed, at, look + IslandsPast, near);
         kept = float.NaN;
         if (near.Count == 0) return;
         if (beating && PassageHelm.TackAway(Highest, at, windFrom, beat, tack, look, drift))

@@ -1360,6 +1360,7 @@ LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
+LandPlan/GroundHere.cs
 LandPlan/GroundLayers.cs
 LandPlan/GroundPalette.cs
 LandPlan/GroundPatch.cs

@@ -20,7 +20,7 @@ public partial class Sailor
     {
         get
         {
-            int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+            int seed = GroundHere.Seed;
             var homes = VillageHomes.Laid;
             if (villagePlaces != null && seed == placesSeed && placesHomes == homes) return villagePlaces;
             if (placesMaking == null || makingSeed != seed || makingHomes != homes)

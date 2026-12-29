@@ -188,7 +188,7 @@ public class DeedSound : MonoBehaviour
         else if (!NewSounds.Ears && !inAir && s.HangingOn == null)
         {
             float depth = sea.HeightAt(feet) - feet.y;
-            var isles = Islands.Instance;
+            var isles = GroundHere.Now;
             float ground = TownWalk.GroundOr(feet, isles != null ? isles.HeightAt(new Vector2(feet.x, feet.z)) : -100f);
             bool wading = depth > 0.05f && !aboard;
             var kind = wading ? WadeAt(depth) : aboard || feet.y > ground + 0.2f ? boards : sand;

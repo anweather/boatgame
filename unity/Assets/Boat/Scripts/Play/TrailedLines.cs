@@ -55,7 +55,7 @@ public class TrailedLines : MonoBehaviour
 
     public static long PlaceOf(string key) => TrailedLinePlan.PlaceOf(key);
 
-    int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    int Seed => GroundHere.Seed;
 
     public Line LineOf(Boat boat)
     {

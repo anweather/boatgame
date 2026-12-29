@@ -43,7 +43,7 @@ public sealed class BroughtInPlay : MonoBehaviour
 
     static float Seas => SeaInScene.Handed.InScene is { } sea ? sea.Waves.SignificantHeight : 0f;
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     void Awake()
     {

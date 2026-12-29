@@ -290,6 +290,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Gorge/RopeBridge.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundFar.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GroundHere.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundLayers.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundPalette.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundPatch.cs"                              Module="landplan" />

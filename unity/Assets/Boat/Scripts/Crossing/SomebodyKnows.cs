@@ -101,7 +101,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         return canoe is { stage: ThingMet.Done } && World.Distance(world, World.HomeCentre) < 900f ? RumasCanoe : null;
     }
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     void Update()
     {

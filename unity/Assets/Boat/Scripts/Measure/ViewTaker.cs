@@ -86,7 +86,7 @@ public class ViewTaker : MonoBehaviour
             yield break;
         }
         float waitFrom = GameClock.Time;
-        while ((!PlaceReady || Islands.Instance == null || !theSky.Here || !theSea.Here || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
+        while ((!PlaceReady || GroundHere.Now == null || !theSky.Here || !theSea.Here || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
         var hud = FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
         var meter = FindFirstObjectByType<FrameMeter>();
@@ -227,8 +227,8 @@ public class ViewTaker : MonoBehaviour
         while (FarShapes.Instance != null && !FarShapes.Instance.Ready && GameClock.Time < until) yield return null;
         bool farMade = FarShapes.Instance == null || FarShapes.Instance.Ready;
         until = GameClock.Time + 60f;
-        while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
-        bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
+        while (GroundHere.Now != null && !GroundHere.Now.Ready && GameClock.Time < until) yield return null;
+        bool islandsMade = GroundHere.Now == null || GroundHere.Now.Ready;
         if (theSea.InScene != null) theSea.InScene.LookAfresh();
         if (w.held != null) w.held.Again();
         if (SeaFoam.Instance != null && v.storm) yield return FoamRunUp(held);

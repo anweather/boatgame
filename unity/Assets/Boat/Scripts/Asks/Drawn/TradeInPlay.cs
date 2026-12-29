@@ -76,7 +76,7 @@ public sealed class TradeInPlay : MonoBehaviour
         go.AddComponent<TradeInPlay>();
     }
 
-    int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    int Seed => GroundHere.Seed;
 
     void Awake()
     {
@@ -127,7 +127,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TradeInPlay.Update");
-        if (Islands.Instance == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
+        if (GroundHere.Now == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
         if (AsksKept.Loaded != null) Load(AsksKept.Loaded);
         if (told != null) Follow();
         if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));

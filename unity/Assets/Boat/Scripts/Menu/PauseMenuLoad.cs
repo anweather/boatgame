@@ -105,7 +105,7 @@ public partial class PauseMenu
     public static (Vector3 at, Quaternion turned) OnTheSeaNow(Boat raft, Vector3 at, Quaternion turned)
     {
         var sea = SeaInScene.Handed;
-        var islands = Islands.Instance;
+        var islands = GroundHere.Now;
         if (!sea.Here || CavesHere.Awaited(at)) return (at, turned);
         float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
@@ -115,10 +115,10 @@ public partial class PauseMenu
 
     static void LiftOntoTheHome(SaveGame save)
     {
-        if (Islands.Instance == null) return;
-        var old = OldWorld.For(save.version, Islands.Instance.seed, IslandWorld.Current);
+        if (GroundHere.Now == null) return;
+        var old = OldWorld.For(save.version, GroundHere.Now.Seed, IslandWorld.Current);
         if (old != null) Debug.Log("SAVE from before the forest island moved: " + save.Lifted(old.Person, old.Afloat) + " places carried over");
-        var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
+        var lift = HomeLift.For(GroundHere.Now.Seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
         Debug.Log("SAVE made on the smaller home island: " + moved + " places lifted onto the ground");

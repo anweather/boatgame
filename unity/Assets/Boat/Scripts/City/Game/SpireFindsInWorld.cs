@@ -62,7 +62,7 @@ public sealed class SpireFindsInWorld : MonoBehaviour
     {
         gone.Clear();
         foreach (var b in found.Keys)
-            if (b.root == null || !raised.Raised.Contains(b)) gone.Add(b);
+            if (b.root == null) gone.Add(b);
         foreach (var b in gone)
         {
             if (found[b].shown != null) Destroy(found[b].shown.gameObject);

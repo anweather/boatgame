@@ -4,17 +4,24 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 [ExecuteAlways]
-public partial class Islands : MonoBehaviour
+public partial class Islands : MonoBehaviour, IGroundHere
 {
     public Material material;
     public Material grass;
     [Tooltip("The palms' trunk and fronds, and the flax's leaves.")]
     public Material palmTrunk, palmLeaf, palmFrond;
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
-    public const int FirstSeed = 1;
-    public int seed = FirstSeed;
+    public int seed = GroundHere.FirstSeed;
 
-    public static Islands Instance { get; private set; }
+    public int Seed => seed;
+
+    static Islands instance;
+
+    public static Islands Instance
+    {
+        get => instance;
+        private set => GroundHere.Now = instance = value;
+    }
 
     public static System.Func<IslandPlan, bool> Unlaid, UnlaidIsle;
 
@@ -179,7 +186,7 @@ public partial class Islands : MonoBehaviour
 
     RaisedIsland Under(Vector2 xz) => IslandPlan.GroundUnder(built.Values, b => b.plan, xz);
 
-    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Standing(xz) ?? -100f;
+    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Standing(xz) ?? GroundHere.NoGround;
 
     public Renderer GroundPartAt(Vector2 xz) => Under(xz)?.ground;
 

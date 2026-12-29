@@ -360,7 +360,7 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static readonly (int, int, int, int, int)[] Prices = SlipTallies.Of(System.Array.ConvertAll(ShipPieces.Of(ShipPrice.Default), p => (p.coins, p.timber, p.resin, p.sails)));
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     public static SlipTold Lies() => SlipTold.Heard(Shared.Places, Seed);
 

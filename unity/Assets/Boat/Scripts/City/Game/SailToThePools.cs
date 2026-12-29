@@ -38,7 +38,7 @@ public sealed class SailToThePools : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!Stands || Here != null || Islands.Instance == null) return;
+        if (!Stands || Here != null || GroundHere.Now == null) return;
         var go = new GameObject("Sail to the pools");
         SceneManager.MoveGameObjectToScene(go, SceneManager.GetActiveScene());
         go.AddComponent<SailToThePools>();
@@ -72,7 +72,7 @@ public sealed class SailToThePools : MonoBehaviour
             berth.ShipForMe();
             float boarded = GameClock.Time + BoardsWithin;
             while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != berth.ship) yield return null;
-            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed;
+            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? GroundHere.FirstSeed : IslandPlan.FocusSeed;
             var asked = LowWork.Run(() =>
             {
                 var isle = PoolIslesHanded.Current.Nearest(seed, World.HomeCentre);

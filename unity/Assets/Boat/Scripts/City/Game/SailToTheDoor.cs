@@ -36,7 +36,7 @@ public sealed class SailToTheDoor : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!Stands || here != null || Islands.Instance == null) return;
+        if (!Stands || here != null || GroundHere.Now == null) return;
         var go = new GameObject("Sail to the Door");
         SceneManager.MoveGameObjectToScene(go, SceneManager.GetActiveScene());
         go.AddComponent<SailToTheDoor>();

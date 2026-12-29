@@ -190,7 +190,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Instance != null || Islands.Instance == null) return;
+        if (Instance != null || GroundHere.Now == null) return;
         var go = new GameObject("The town: " + called);
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<TownInWorld>();
@@ -358,7 +358,7 @@ public sealed class TownInWorld : MonoBehaviour
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
             s.Strand(stand, yaw);
-            bool there = Laid && TownUpon.Laid && Islands.Instance.Ready && Physics.Raycast(stand + Vector3.up, Vector3.down, 1.5f);
+            bool there = Laid && TownUpon.Laid && GroundHere.Now.Ready && Physics.Raycast(stand + Vector3.up, Vector3.down, 1.5f);
             if (there) settling += GameClock.FrameTookSeconds;
             stood = there && (GameClock.FrameTookSeconds < Smooth || settling > SettlesFor) ? stood + GameClock.FrameTookSeconds : 0f;
             yield return null;
@@ -371,7 +371,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         if (Islands.Instance == null) return false;
         foreach (var b in Islands.Instance.Raised)
-            if (b.plan.made == isle) return b.root != null && b.raising == null && b.solid;
+            if (b.plan.made == isle) return b.Stands;
         return false;
     }
 

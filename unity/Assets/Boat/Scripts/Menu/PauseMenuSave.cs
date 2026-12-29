@@ -63,7 +63,7 @@ public partial class PauseMenu
             raftThere = raft != null && !raft.Stowed,
             castaway = cast != null ? cast.Save() : null,
             chart = chart,
-            islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
+            islandsSeed = GroundHere.Now?.Seed ?? 0,
             cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
             homeGrown = true,
             ice = IceBreaks.Text(),

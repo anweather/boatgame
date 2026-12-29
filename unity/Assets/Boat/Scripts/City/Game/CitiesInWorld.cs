@@ -50,16 +50,16 @@ public class CitiesInWorld : MonoBehaviour
             CityHouses.WarmLetters();
             KitDrawn.WarmLooks();
         }
-        Shared.IslandsHere = () => IslandsSent.Pack(MadeIslandsInPlay.On, Islands.Instance != null ? Islands.Instance.seed : 0);
+        Shared.IslandsHere = () => IslandsSent.Pack(MadeIslandsInPlay.On, GroundHere.Now?.Seed ?? 0);
         Shared.IslandsFollow = asked => FollowTheHost(IslandsSent.Made(asked), IslandsSent.Seed(asked));
         Islands.Unlaid = Unlaid;
     }
 
     bool Unlaid(IslandPlan plan)
     {
-        if (!enabled || !(IslandPlan.Source is MadeIslands made) || Islands.Instance == null) return false;
+        if (!enabled || !(IslandPlan.Source is MadeIslands made) || GroundHere.Now == null) return false;
         if (Laid != null && raised != null && raised.plan == plan) return !Laid.Laid || showing.Count > 0;
-        return made.CityAt(Islands.Instance.seed, plan.centre, out _) != null;
+        return made.CityAt(GroundHere.Now.Seed, plan.centre, out _) != null;
     }
 
     public static bool Drawn(bool laid, bool islandShown) => laid && islandShown;
@@ -147,11 +147,11 @@ public class CitiesInWorld : MonoBehaviour
             var done = skylineMaking;
             skylineMaking = null;
             if (done.IsFaulted) Debug.LogException(done.Exception);
-            else if (Islands.Instance != null && Islands.Instance.seed == skylineSeed) Hand(done.Result);
+            else if (GroundHere.Now != null && GroundHere.Now.Seed == skylineSeed) Hand(done.Result);
         }
-        if (skylineOff || !GameClock.Reached(nextSkylineLook) || !(IslandPlan.Source is MadeIslands made) || Islands.Instance == null || Camera.main == null) return;
+        if (skylineOff || !GameClock.Reached(nextSkylineLook) || !(IslandPlan.Source is MadeIslands made) || GroundHere.Now == null || Camera.main == null) return;
         nextSkylineLook = GameClock.Next(LookEvery);
-        int seed = Islands.Instance.seed;
+        int seed = GroundHere.Now.Seed;
         var eye = new Vector2(Camera.main.transform.position.x, Camera.main.transform.position.z);
         if (skylineKey >= 0 && (seed != skylineSeed || World.Distance(skylineAt, eye) > SkylineLetGoPast))
         {
@@ -264,7 +264,7 @@ public class CitiesInWorld : MonoBehaviour
         if (Laid != null)
         {
             Laid.Quickly = Waited;
-            if (!StillRaised(isles)) LetGo();
+            if (raised == null || raised.root == null) LetGo();
             else if (Laid.Laid && !PostsLaid) LayPosts();
             return;
         }
@@ -278,14 +278,6 @@ public class CitiesInWorld : MonoBehaviour
             Lay(b, made, placed, theme, isles.seed);
             return;
         }
-    }
-
-    bool StillRaised(Islands isles)
-    {
-        if (isles == null || raised == null || raised.root == null) return false;
-        foreach (var b in isles.Raised)
-            if (b == raised) return true;
-        return false;
     }
 
     void Lay(RaisedIsland b, MadeIslands made, PlacedIsland placed, string theme, int worldSeed)

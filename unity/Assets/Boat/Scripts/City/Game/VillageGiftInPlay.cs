@@ -75,7 +75,7 @@ public sealed class VillageGiftInPlay : MonoBehaviour
         Hand();
     }
 
-    static IslandPlan Home => IslandPlan.Home(Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed);
+    static IslandPlan Home => IslandPlan.Home(GroundHere.Seed);
 
     void Draw()
     {

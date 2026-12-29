@@ -207,7 +207,7 @@ public sealed class WingsInPlay : MonoBehaviour
         var p = new Vector2(x, z);
         var off = p - middle;
         if (Mathf.Abs(off.x) < half + Beyond && Mathf.Abs(off.y) < half + Beyond) return float.MinValue;
-        float isles = Islands.Instance != null ? Islands.Instance.HeightAt(p) : -100f;
+        float isles = GroundHere.Now?.HeightAt(p) ?? GroundHere.NoGround;
         return mountain != null && (off - mountain.off).magnitude < mountain.reach ? Mathf.Max(isles, mountain.high(off - mountain.off)) : isles;
     }
 

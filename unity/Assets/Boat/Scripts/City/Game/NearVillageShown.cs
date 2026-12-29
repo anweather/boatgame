@@ -59,7 +59,7 @@ public sealed class NearVillageShown : MonoBehaviour
         people = NearPeople.Begin(transform, made.plan, new Vector2(at.x, at.z), bodies);
         if (!VillageDay.On) return;
         var (plan, off) = (made.plan, people.at);
-        VillageWetShown.Begin(transform, Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, plan.site.middle + off, (x, z) => plan.Ground(new Vector2(x, z) - off), System.Array.Empty<(Vector3, float)>());
+        VillageWetShown.Begin(transform, GroundHere.Seed, plan.site.middle + off, (x, z) => plan.Ground(new Vector2(x, z) - off), System.Array.Empty<(Vector3, float)>());
     }
 
     void Posts()

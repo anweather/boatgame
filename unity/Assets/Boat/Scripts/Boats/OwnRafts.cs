@@ -86,7 +86,7 @@ public class OwnRafts : MonoBehaviour
             }
         bool leftAlone = !afloat && !swims && raft.Afloat.TiedTo == null && !raft.Anchor.Holding && !raft.OnSand.Still && GroundAt(new Vector2(at.x, at.z)) < -RaftAshore.DeepUnder;
         if (!ashore.Step(leftAlone, nearest, GameClock.Step)) return;
-        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        int seed = GroundHere.Seed;
         IslandPlan.Near(seed, new Vector2(ear.x, ear.z), 50f, near);
         var island = IslandPlan.GroundUnder(near, p => p, new Vector2(ear.x, ear.z));
         if (island == null || RaftAshore.Where(island, new Vector2(at.x, at.z), raft.design.depth, TakenBy(raft)) is not { } lies) return;
@@ -376,7 +376,7 @@ public class OwnRafts : MonoBehaviour
 
     public float GroundAt(Vector2 at)
     {
-        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        int seed = GroundHere.Seed;
         IslandPlan.Near(seed, at, 50f, near);
         float ground = -100f;
         foreach (var p in near) ground = Mathf.Max(ground, p.Height(at));

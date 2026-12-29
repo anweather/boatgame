@@ -115,7 +115,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Instance != null || Islands.Instance == null) return;
+        if (Instance != null || GroundHere.Now == null) return;
         var go = new GameObject("The city in the cave");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<HollowInWorld>();

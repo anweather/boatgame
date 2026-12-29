@@ -97,7 +97,7 @@ public partial class PauseMenu
             overboardFar = wash != null && wash.Adrift > 0f || AMateIsAdrift(),
             underWater = me.Diving,
             freakWaveComing = ChancesInPlay.Book is { IsWaiting: true } book && book.Waiting.Kind == ChanceKind.BigSea,
-            landRaised = Islands.Instance != null && !Islands.Instance.Standing,
+            landRaised = GroundHere.Now != null && !GroundHere.Now.Standing,
             waveOver = theSea.Here ? theSea.InScene.BreakingAt(at) : 0f,
             squall = sky != null ? WeatherCells.Squall(World.Of(theSky.PlaceHere), sky.Systems) : 0f,
             sinceGust = sky != null ? GameClock.World - sky.gustStrikes : double.NaN,

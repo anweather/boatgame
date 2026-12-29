@@ -40,7 +40,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!CommandLine.Has(AboardKept.Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
+        if (!CommandLine.Has(AboardKept.Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || GroundHere.Now == null) return;
         Instance = new GameObject("Everybody aboard").AddComponent<AboardInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(Rows, true, add =>
@@ -98,8 +98,8 @@ public sealed partial class AboardInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("AboardInPlay.Update");
-        if (Islands.Instance == null) return;
-        if (seed != Islands.Instance.seed) Lay(Islands.Instance.seed);
+        if (GroundHere.Now == null) return;
+        if (seed != GroundHere.Now.Seed) Lay(GroundHere.Now.Seed);
         if (making is { IsCompleted: true })
         {
             if (making.IsFaulted) Debug.LogException(making.Exception);
@@ -146,7 +146,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
 
     static float Heel(Transform ship) => DeckSway.Lean(ship.rotation).y * Mathf.Rad2Deg;
 
-    static float Height(Vector2 xz) => Islands.Instance != null ? Islands.Instance.HeightAt(xz) : -100f;
+    static float Height(Vector2 xz) => GroundHere.Now?.HeightAt(xz) ?? GroundHere.NoGround;
 
     void Lay(int world)
     {
@@ -320,7 +320,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
     {
         var here = World.Of(new Vector2(ship.transform.position.x, ship.transform.position.z));
         if (Sees(here, EveningDoorPlace.Centre, EveningDoorIsle.Peak)) return EveningDoorPlace.Centre;
-        foreach (var p in Islands.Instance.Plans)
+        foreach (var p in GroundHere.Now.Plans)
             if (Sees(here, p.centre, 60f)) return p.centre;
         return null;
     }
