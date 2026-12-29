@@ -27,6 +27,10 @@ static const float GlowTopShare = 2.2, GlowWestShare = 1.6, GlowEyeOpens = 1.7, 
 static const float3 GlowLast = float3(1.0, 0.36, 0.27), GlowDeepBlue = float3(0.5, 0.95, 3.3), GlowShadowAloft = float3(0.072, 0.078, 0.150), GlowNightBlue = float3(0.014, 0.022, 0.050);
 static const float GlowAloftFrom = 1500.0, GlowAloftWhole = 2200.0, GlowAloftSoft = 4.0;
 
+#ifdef SKY_CLEAR_EVENING
+#include "ClearEvening.hlsl"
+#endif
+
 float GlowLeaves()
 {
     float left = 1.0 - _Afterglow.x;
@@ -37,6 +41,9 @@ float3 GlowComesIn(float3 before, float3 glow)
 {
     float share = _Afterglow.x * _Afterglow.x;
     before *= pow(1.0 + 2.0 * max(before.r, max(before.g, before.b)), -share);
+#ifdef SKY_CLEAR_EVENING
+    share = lerp(share, _Afterglow.x, _Afterglow.w);
+#endif
     return exp(lerp(log(max(before, 1e-5)), log(max(glow, 1e-5)), share));
 }
 
@@ -79,7 +86,11 @@ float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float h
     float x = (1.0 - GlowStormDark * storm) * lit * lobe * faces * GlowReaches(p.y, dist, toward);
     float3 body = lerp(GlowPlum, GlowViolet, 0.6 * (1.0 - toward)) * lerp(0.8, 1.6, seen);
     body += GlowBreath * ((1.0 - toward) * (GlowBreathLeast + lit * lit) * smoothstep(6.5, 4.0, _Afterglow.y));
-    return (lerp(body, GlowViolet, 0.13 * min(_Afterglow.y, 5.0)) * (exp2(-0.10 * _Afterglow.y) * (1.0 - GlowClears * smoothstep(0.02, 0.2, x))) + GlowTint(x)) * _Afterglow.z;
+    float3 violet = (lerp(body, GlowViolet, 0.13 * min(_Afterglow.y, 5.0)) * (exp2(-0.10 * _Afterglow.y) * (1.0 - GlowClears * smoothstep(0.02, 0.2, x))) + GlowTint(x)) * _Afterglow.z;
+#ifdef SKY_CLEAR_EVENING
+    violet = lerp(violet, ClearOnCloud(d, toward, exp(-ClearSkin * od), seen, GlowReaches(p.y, dist, toward), storm), _Afterglow.w);
+#endif
+    return violet;
 }
 
 float3 GlowOnHigh(float3 d, float3 sun, float height)
@@ -87,7 +98,11 @@ float3 GlowOnHigh(float3 d, float3 sun, float height)
     float toward = GlowToward(d, sun), till = GlowHighTill * saturate(height / 9000.0) + GlowHighToward * toward;
     float3 lit = lerp(GlowPink, GlowCoral, smoothstep(0.1, 0.8, toward)) * smoothstep(-GlowHighSoft, GlowHighSoft, till - _Afterglow.y)
         * lerp(GlowSheetTint, 1.0, saturate((height - 4500.0) / 3000.0));
-    return (GlowDull * exp2(-0.2 * _Afterglow.y) + lit) * _Afterglow.z;
+    float3 violet = (GlowDull * exp2(-0.2 * _Afterglow.y) + lit) * _Afterglow.z;
+#ifdef SKY_CLEAR_EVENING
+    violet = lerp(violet, ClearOnHigh(d, toward, smoothstep(-GlowHighSoft, GlowHighSoft, till - _Afterglow.y)), _Afterglow.w);
+#endif
+    return violet;
 }
 
 float GlowSkyShare()
@@ -102,9 +117,18 @@ float GlowHaze(float haze, float far)
     return lerp(haze, 1.0, _Afterglow.x * smoothstep(GlowGoneFrom, GlowGoneBy, far));
 }
 
+float VioletShare()
+{
+#ifdef SKY_CLEAR_EVENING
+    return 1.0 - _Afterglow.w;
+#else
+    return 1.0;
+#endif
+}
+
 float3 GlowMelts(float3 behind, float haze)
 {
-    return behind * lerp(1.0, GlowMeltTint, _Afterglow.x * (1.0 - haze));
+    return behind * lerp(1.0, GlowMeltTint, _Afterglow.x * VioletShare() * (1.0 - haze));
 }
 
 float3 GlowSky(float3 air, float3 sun)
@@ -121,7 +145,11 @@ float3 GlowSky(float3 air, float3 sun)
     float3 away = lerp(lerp(GlowSlate, GlowShadowAloft, aloft), GlowBand, smoothstep(shadow - 2.0 - GlowAloftSoft * aloft, shadow + 4.0 + GlowAloftSoft * aloft, up));
     away = lerp(away, top, smoothstep(shadow + 4.0, shadow + 24.0, up));
     float3 sky = lerp(away, sunward, smoothstep(0.12, 0.62, toward)) * exp2(-0.04 * under - 0.6 * max(under - 3.0, 0.0));
-    return lerp(sky, GlowStrip * exp2(-0.15 * under), GlowStripShare * pow(toward, 4.0) * exp(-pow(up / GlowStripRise, 2.0))) * _Afterglow.z;
+    sky = lerp(sky, GlowStrip * exp2(-0.15 * under), GlowStripShare * pow(toward, 4.0) * exp(-pow(up / GlowStripRise, 2.0))) * _Afterglow.z;
+#ifdef SKY_CLEAR_EVENING
+    sky = lerp(sky, ClearSky(air, toward, up), _Afterglow.w);
+#endif
+    return sky;
 }
 
 struct GlowRound

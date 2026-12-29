@@ -528,7 +528,7 @@ function drawn(args) {
   const given = JSON.parse(readFileSync(join(folder, 'inputs.json'), 'utf8'));
   const summed = args.includes('--sums');
   const compiling = Date.now();
-  const { folder: spv, reflects } = compiledOnce(t, { defines: [...all(args, 'define'), given.keyword ?? ''].filter(Boolean), count, more: summed ? shadedOver : [] });
+  const { folder: spv, reflects } = compiledOnce(t, { defines: [...all(args, 'define'), given.keyword ?? '', ...(given.asked ?? [])].filter(Boolean), count, more: summed ? shadedOver : [] });
   const asked = summed ? countersFor(t, spv, reflects) : null;
   const compiled = (Date.now() - compiling) / 1000;
   const sets = parseSets(all(args, 'set'));

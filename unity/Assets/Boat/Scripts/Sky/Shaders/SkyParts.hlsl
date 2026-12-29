@@ -7,6 +7,7 @@
 // picture gives no more light than the stars do, and what they lent a moonlit night laid evenly over it instead.
 // Two more stand in passes of their own: SKY_COAST, the floor of cloud meeting a mountain (CloudPass.shader Over), and SKY_POUR, the cloud falling over a saddle (PeakCap.shader).
 // SKY_STORM_ALOFT, in the clouds' Trace alone, is a storm seen from over the clouds (StormAloft.hlsl).
+// SKY_CIRRUS_SHEET (CirrusSheet.hlsl) is the high thin cloud as one soft sheet, SKY_CLEAR_EVENING (ClearEvening.hlsl) the evening whose sky stays blue; both only with SKY_ALL or SKY_MIXED.
 #ifndef BOAT_SKY_PARTS
 #define BOAT_SKY_PARTS
 

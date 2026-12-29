@@ -1675,9 +1675,15 @@ float4 Rain(float3 d, float jitter, float3 air)
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
 #include "CombedCirrus.hlsl"
+#ifdef SKY_CIRRUS_SHEET
+#include "CirrusSheet.hlsl"
+#endif
 
 float CirrusCover(float3 d, bool fine = true)
 {
+#ifdef SKY_CIRRUS_SHEET
+    return SheetCover(d, fine);
+#endif
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     if (_CirrusCombed > 0.0) return CombedCirrus(d, fine);
@@ -1695,6 +1701,9 @@ float3 CirrusSunlight(float3 d, float3 sun)
 
 float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
+#ifdef SKY_CIRRUS_SHEET
+    return SheetSeen(d, sun, sky);
+#endif
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
     float3 lit = CirrusSunlight(d, sun) + _AmbientTop * 0.5;

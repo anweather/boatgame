@@ -14,11 +14,11 @@ public static class CommandLine
 
     public static bool BeginsThere(string name) => Has(name) && After(name) != CitySwitches.InTheCity;
 
-    public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
+    public static float Strength(string[] args, string flag, float off, float most = float.MaxValue, float bare = 1f)
     {
         int at = System.Array.IndexOf(args, flag);
         if (at < 0) return off;
-        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return 1f;
+        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return bare;
         return System.Math.Min(System.Math.Max(0f, s), most);
     }
 
@@ -71,6 +71,7 @@ public static class CommandLine
         new("-chalk-houses", "city", "off: most of the chalk city's buildings are plain dark blocks (on: every kind in its own shape, its people in cream beside the greys, KitBuildings.Waits)"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
+        new("-cirrus-sheet", "sky", "off: the high thin cloud as combed threads (on: one soft sheet with holes, folds and torn edges)", "#1814"),
         new("-city", "city", "off"),
         new("-city-houses-whole", "city", "off: in the stilt, cap, cone, cliff, giant, hulk and salt cities most buildings are plain blocks (on: every kind in its own shape, KitBuildings.Waits; the chalk city has -chalk-houses)"),
         new("-city-above", "measure", "off"),
@@ -102,6 +103,7 @@ public static class CommandLine
         new("-cloud-gold", "sky", "on (D65); -not cloud-gold: the clouds lit in a low sun as the air gives it (a number after it: the strength)"),
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
+        new("-clear-evening", "sky", "off: every evening is the violet afterglow (on: dry clear air keeps the sky blue at sunset and only the clouds take the colour; a number after it: that much of it whatever the weather)", "#1814"),
         new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
         new("-clouds-everywhere", "measure", "off: the full clouds are not worked out behind land and walls (CloudsBehindLand)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),

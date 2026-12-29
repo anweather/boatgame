@@ -1,0 +1,135 @@
+using System;
+using System.Threading.Tasks;
+
+// What the high thin cloud is made of when it is drawn as a sheet (-cirrus-sheet, #1814): one square tile that meets itself, of four parts. The smoke: soft patches of every size run into one another, their edges torn and curled, for each dot is carried back along a slow turning flow before it is read; it is evened out so that any share of the sky can be asked for. The ripples: fine waves in a few places, two ways. The folds: long soft swells of the sheet's thickness. The torn streaks: few and short. From fixed seeds, so every player sees the same; CirrusSheetShown makes the texture and CirrusSheet.hlsl lays it across the sky, twice, turned and sized so that no repeat is seen.
+public static class CirrusSmoke
+{
+    public const int Side = 1024, Channels = 4;
+
+    const int Flows = 9, Octaves = 6, SmokeCells = 4, Ranks = 4096;
+    const float FlowStep = 0.0021f;
+
+    struct Slope
+    {
+        public float value, x, y;
+    }
+
+    static uint Mixed(uint h)
+    {
+        h ^= h >> 16;
+        h *= 0x7feb352d;
+        h ^= h >> 15;
+        h *= 0x846ca68b;
+        return h ^ (h >> 16);
+    }
+
+    static (float x, float y) Lean(int i, int j, int cellsX, int cellsY, int salt)
+    {
+        i = (i % cellsX + cellsX) % cellsX;
+        j = (j % cellsY + cellsY) % cellsY;
+        float way = Mixed((uint)(i * 73856093) ^ (uint)(j * 19349663) ^ (uint)(salt * 83492791)) * (2f * MathF.PI / 4294967296f);
+        return (MathF.Cos(way), MathF.Sin(way));
+    }
+
+    static Slope Rolls(float u, float v, int cellsX, int cellsY, int salt)
+    {
+        float x = u * cellsX, y = v * cellsY, left = MathF.Floor(x), low = MathF.Floor(y), f = x - left, g = y - low;
+        int i = (int)left, j = (int)low;
+        var a = Lean(i, j, cellsX, cellsY, salt);
+        var b = Lean(i + 1, j, cellsX, cellsY, salt);
+        var c = Lean(i, j + 1, cellsX, cellsY, salt);
+        var d = Lean(i + 1, j + 1, cellsX, cellsY, salt);
+        float pa = a.x * f + a.y * g, pb = b.x * (f - 1f) + b.y * g, pc = c.x * f + c.y * (g - 1f), pd = d.x * (f - 1f) + d.y * (g - 1f);
+        float s = f * f * f * (f * (f * 6f - 15f) + 10f), t = g * g * g * (g * (g * 6f - 15f) + 10f);
+        float ds = 30f * f * f * (f * (f - 2f) + 1f), dt = 30f * g * g * (g * (g - 2f) + 1f), k = pa - pb - pc + pd;
+        return new Slope
+        {
+            value = pa + s * (pb - pa) + t * (pc - pa) + s * t * k,
+            x = a.x + s * (b.x - a.x) + t * (c.x - a.x) + s * t * (a.x - b.x - c.x + d.x) + ds * (pb - pa + t * k),
+            y = a.y + s * (b.y - a.y) + t * (c.y - a.y) + s * t * (a.y - b.y - c.y + d.y) + dt * (pc - pa + s * k),
+        };
+    }
+
+    static float Eased(float from, float to, float x)
+    {
+        float t = Math.Clamp((x - from) / (to - from), 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    static (float u, float v) Carried(float u, float v)
+    {
+        for (int n = 0; n < Flows; n++)
+        {
+            Slope broad = Rolls(u, v, 4, 4, 11), middle = Rolls(u, v, 11, 11, 12), fine = Rolls(u, v, 29, 29, 13);
+            float x = broad.y * 1.4f + middle.y * 0.8f + fine.y * 0.34f, y = -(broad.x * 1.4f + middle.x * 0.8f + fine.x * 0.34f);
+            u -= x * FlowStep;
+            v -= y * FlowStep;
+        }
+        return (u, v);
+    }
+
+    static float Smoke(float u, float v)
+    {
+        float sum = 0f, share = 1f;
+        for (int k = 0, cells = SmokeCells; k < Octaves; k++, cells *= 2, share *= 0.56f) sum += share * Rolls(u, v, cells, cells, 21 + k).value;
+        return sum;
+    }
+
+    static float Ripples(float u, float v, float bent)
+    {
+        float one = MathF.Sin(2f * MathF.PI * (58f * u + 23f * v) + 14f * bent + 5f * Rolls(u, v, 14, 14, 31).value), two = MathF.Sin(2f * MathF.PI * (-19f * u + 66f * v) + 13f * bent + 5f * Rolls(u, v, 13, 13, 32).value);
+        float where = Rolls(u, v, 5, 5, 33).value + 0.6f * Rolls(u, v, 17, 17, 34).value;
+        return 0.5f + 0.5f * (one * Eased(0.2f, 0.7f, where) + two * Eased(0.2f, 0.7f, -where));
+    }
+
+    static float Folds(float u, float v, float bent)
+    {
+        float along = Rolls(u + 0.05f * bent, v + 0.03f * bent, 3, 7, 41).value + 0.45f * Rolls(u, v + 0.04f * bent, 5, 15, 42).value;
+        return Math.Clamp(0.5f + 0.85f * along, 0f, 1f);
+    }
+
+    static float Streaks(float u, float v, float bent)
+    {
+        float fine = Rolls(u + 0.02f * bent, v + 0.03f * bent, 9, 74, 51).value + 0.5f * Rolls(u, v + 0.03f * bent, 17, 150, 52).value;
+        return Eased(0.1f, 0.62f, fine) * Eased(0.18f, 0.5f, Rolls(u, v, 6, 8, 53).value);
+    }
+
+    public static byte[] Texture()
+    {
+        var parts = new float[Side * Side * Channels];
+        Parallel.For(0, Side, j =>
+        {
+            for (int i = 0; i < Side; i++)
+            {
+                float u = (i + 0.5f) / Side, v = (j + 0.5f) / Side;
+                var from = Carried(u, v);
+                float bent = Rolls(u, v, 6, 6, 61).value;
+                int at = (j * Side + i) * Channels;
+                parts[at] = Smoke(from.u, from.v);
+                parts[at + 1] = Ripples(u, v, bent);
+                parts[at + 2] = Folds(u, v, bent);
+                parts[at + 3] = Streaks(0.5f * (u + from.u), 0.5f * (v + from.v), bent);
+            }
+        });
+        EvenedOut(parts);
+        var texture = new byte[parts.Length];
+        for (int i = 0; i < parts.Length; i++) texture[i] = (byte)(Math.Clamp(parts[i], 0f, 1f) * 255f + 0.5f);
+        return texture;
+    }
+
+    static void EvenedOut(float[] parts)
+    {
+        float least = float.MaxValue, most = float.MinValue;
+        for (int i = 0; i < parts.Length; i += Channels) (least, most) = (Math.Min(least, parts[i]), Math.Max(most, parts[i]));
+        var below = new int[Ranks + 1];
+        float scale = (Ranks - 1) / (most - least);
+        for (int i = 0; i < parts.Length; i += Channels) below[(int)((parts[i] - least) * scale) + 1]++;
+        for (int k = 0; k < Ranks; k++) below[k + 1] += below[k];
+        for (int i = 0; i < parts.Length; i += Channels)
+        {
+            float at = (parts[i] - least) * scale;
+            int k = (int)at;
+            parts[i] = (below[k] + (below[k + 1] - below[k]) * (at - k)) / (Side * Side);
+        }
+    }
+}

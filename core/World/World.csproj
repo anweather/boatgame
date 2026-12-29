@@ -721,6 +721,9 @@
     <Compile Include="$(Game)Sky/FogAloft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogDrifts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusCombed.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/CirrusSheet.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/CirrusSmoke.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/ClearEvening.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusGrid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusWisps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogWallLook.cs" Link="Game/%(Filename)%(Extension)" />

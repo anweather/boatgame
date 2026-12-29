@@ -5,7 +5,7 @@ public static class SkyParts
 {
     public const string Rays = "SKY_RAYS", Flash = "SKY_FLASH", Kept = "SKY_KEPT", KeptRays = "SKY_KEPT_RAYS", KeptStars = "SKY_KEPT_STARS", KeptRaysStars = "SKY_KEPT_RAYS_STARS", StarsHeld = "SKY_STARS_HELD", Storm = "SKY_STORM", Coast = "SKY_COAST", Pour = "SKY_POUR", Aloft = "SKY_STORM_ALOFT";
 
-    public static readonly string[] Every = { Rays, Flash, Kept, KeptRays, KeptStars, KeptRaysStars, StarsHeld, Storm, Coast, Pour, Aloft };
+    public static readonly string[] Every = { Rays, Flash, Kept, KeptRays, KeptStars, KeptRaysStars, StarsHeld, Storm, Coast, Pour, Aloft, CirrusSheet.Keyword, ClearEvening.Keyword };
 
     public const float RaysFromUnder = 8f, RaysTillOver = 22f;
 

@@ -19,7 +19,53 @@ All pictures here are drawn without Unity on `tools/sky-bench`, every look on, 1
 
 Where they agree: away from the sun by day our bright bands are a dull grey (80 and 47 off) where the photograph's are nearly white; at sunset every place in the sky between the clouds is too red and too dark, the low sky away from the sun most of all (81 to 118 off), and the band at the bottom is dark plum where the photograph's is a quiet grey-violet (63 to 68 off).
 
-### The colours, of 255
+## The high thin cloud as a sheet (`-cirrus-sheet`, off)
+
+Today on the left, the sheet on the right; the same moment, place and weather.
+
+| | today | the sheet |
+|---|---|---|
+| the front far, toward the sun | [today](today/day-far-toward.jpg) | [the sheet](sheet/day-far-toward.jpg) |
+| the front far, across | [today](today/day-far-across.jpg) | [the sheet](sheet/day-far-across.jpg) |
+| the front far, away | [today](today/day-far-away.jpg) | [the sheet](sheet/day-far-away.jpg) |
+| the front near, toward the sun | [today](today/day-near-toward.jpg) | [the sheet](sheet/day-near-toward.jpg) |
+| the front near, across | [today](today/day-near-across.jpg) | [the sheet](sheet/day-near-across.jpg) |
+| the front near, away | [today](today/day-near-away.jpg) | [the sheet](sheet/day-near-away.jpg) |
+
+How it thickens as the front comes (`cirrus` 0.2, 0.45, 0.7, 1), 60 degrees aside from the sun: [first](sheet/grows-1.jpg), [then](sheet/grows-2.jpg), [then](sheet/grows-3.jpg), [last](sheet/grows-4.jpg). How often it comes is not touched.
+
+- **What it is:** one tile of smoke (`CirrusSmoke`: patches of every size carried back along a slow turning flow, so their edges are torn and curl), with fine ripples in a few places, long folds and a few short streaks. It is laid twice, turned and sized differently, the fine one pushed about by the broad one. No repeat was seen straight up over 130 degrees of sky.
+- **Its light:** thin ice throws the light on, so it is nearly white round the sun, a cool white away from it, and grey where it is thick.
+- **It drifts as now** and is as steady as today's while one turns at 6 degrees a second: no patch of the film stands more than 0.33 off its neighbours (today's threads: 0.46; 2 is just seen).
+- **Where numbers and eye disagree:** toward the sun the thin veil measures 49 to 73 brighter than the photograph's (109, 116, 134). The photograph is exposed for the sun and so darker all over; ours holds the picture's brightness. Side by side the shapes and the grey folds read alike. Away from the sun the bright bands are 27 short of the photograph's near white (today 47 to 80).
+- With the front near and the sun behind one, the fine ripples show most: [here](sheet/day-near-away.jpg), top right. They are the first thing to weaken if they look too neat (`SheetRipples`).
+
+Every measured place:
+
+| view | place | photograph | ours | off |
+|---|---|---|---|---|
+| day-far-toward | blue in the gaps | 85, 97, 129 | 85, 106, 139 | 8 |
+| day-far-toward | thin veil | 109, 116, 134 | 155, 165, 186 | 49 |
+| day-far-toward | lit cloud | 193, 200, 207 | 233, 237, 247 | 39 |
+| day-far-toward | by the sun | 254, 254, 245 | 253, 253, 254 | 5 |
+| day-far-across | blue in the gaps | 85, 97, 129 | 79, 97, 127 | 4 |
+| day-far-across | thin veil | 109, 116, 134 | 120, 131, 154 | 16 |
+| day-far-across | lit cloud | 193, 200, 207 | 181, 191, 212 | 9 |
+| day-far-away | gap | 85, 101, 150 | 87, 99, 125 | 14 |
+| day-far-away | veil | 138, 149, 177 | 152, 160, 179 | 11 |
+| day-far-away | bright band | 187, 202, 229 | 165, 175, 196 | 28 |
+| day-near-toward | blue in the gaps | 85, 97, 129 | 129, 143, 169 | 43 |
+| day-near-toward | thin veil | 109, 116, 134 | 181, 189, 208 | 73 |
+| day-near-toward | lit cloud | 193, 200, 207 | 236, 240, 249 | 41 |
+| day-near-toward | by the sun | 254, 254, 245 | 250, 251, 254 | 6 |
+| day-near-across | blue in the gaps | 85, 97, 129 | 114, 126, 149 | 26 |
+| day-near-across | thin veil | 109, 116, 134 | 163, 172, 192 | 56 |
+| day-near-across | lit cloud | 193, 200, 207 | 204, 212, 229 | 16 |
+| day-near-away | gap | 85, 101, 150 | 139, 153, 180 | 46 |
+| day-near-away | veil | 138, 149, 177 | 159, 169, 191 | 19 |
+| day-near-away | bright band | 187, 202, 229 | 166, 176, 197 | 27 |
+
+## Today's colours, of 255
 
 "Off" is the root of the mean square over the three colours. A gap is the bluest tenth of the dots at that height, a cloud the warmest or the brightest tenth.
 

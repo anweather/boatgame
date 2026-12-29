@@ -136,7 +136,8 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
-        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Channels);
+        if (Look("cirrus-sheet") > 0f) Wisps("_CirrusSmoke", CirrusSmoke.Texture(), CirrusSmoke.Side, CirrusSmoke.Side, CirrusSmoke.Channels);
+        else if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Channels);
         AirTables();
         keptIn = folder;
         keptTextures = textures.Count;
@@ -235,8 +236,9 @@ public static class Program
         Global("_FogDrifts", Look("fog-drifts"));
         Four("_CloudGold", CloudGold.Shown(Look("cloud-gold"), trueSun.y));
         Four("_CloudRim", CloudRim.Shown(Look("cloud-rim"), trueSun.y));
-        Global("_SunsetBlue", untinted, SunsetBlue.Deepened(Look("sunset-blue"), trueSun.y) * Afterglow.DarksLeft(Look("afterglow"), trueSun.y), SunsetBlue.Pivot, SunsetBlue.Least);
-        Four("_Afterglow", Afterglow.Shown(Look("afterglow"), trueSun.y, 1f));
+        float clear = ClearEvening.Shown(here, 0f, Look("clear-evening") > 0f, Environment.GetEnvironmentVariable("BENCH_CLEAR_EVENING") is { Length: > 0 } held ? Number(held) : ClearEvening.ByTheWeather);
+        Global("_SunsetBlue", untinted, SunsetBlue.Deepened(Look("sunset-blue"), trueSun.y) * Afterglow.DarksLeft(Look("afterglow"), trueSun.y, clear), SunsetBlue.Pivot, SunsetBlue.Least);
+        Four("_Afterglow", Afterglow.Shown(Look("afterglow"), trueSun.y, 1f, clear));
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Vector4[] storms = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
@@ -685,6 +687,7 @@ public static class Program
         sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
         sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
         sb.Append($"  \"keyword\": \"{SkyLooks.For(LooksAsked, duskSteady)}\",\n");
+        sb.Append($"  \"asked\": [{string.Join(", ", new[] { Look("cirrus-sheet") > 0f ? CirrusSheet.Keyword : null, Look("clear-evening") > 0f ? ClearEvening.Keyword : null }.Where(k => k != null).Select(k => $"\"{k}\""))}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         return sb.ToString();
