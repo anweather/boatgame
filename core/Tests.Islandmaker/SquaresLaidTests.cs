@@ -406,4 +406,34 @@ public class SquaresLaidTests
         Assert.AreEqual(0, folk.Answered);
         Assert.IsTrue(folk.people.TrueForAll(p => folk.CallsOf(p).Count == 0));
     }
+
+    sealed class Asked
+    {
+        readonly byte[] sums = new byte[1 << 20];
+
+        public float Ground(Vector2 at) => sums[0] + 3f;
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static (SquaresLaid laid, WeakReference asked) LaidOn(CityPlan plan)
+    {
+        var asked = new Asked();
+        return (SquaresLaid.Lay(plan, new CityBlocks(), asked.Ground), new WeakReference(asked));
+    }
+
+    [Test]
+    public void ALaidSquareLetsGoOfWhatItAskedTheGroundOf()
+    {
+        var plan = new CityPlan { theme = CityThemes.Find("chalk"), market = new Vector2(40f, -12f), marketRadius = 30f, quay = new Vector2(0f, 300f) };
+        plan.areas.Add(new CityArea { kind = "market", at = plan.market, radius = 30f });
+        var (laid, asked) = LaidOn(plan);
+        Assert.Greater(laid.squares.Single().laid.things.Count, 0);
+        for (int k = 0; k < 3; k++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        Assert.IsFalse(asked.IsAlive, "the squares, kept as long as their city stands, keep all of the city's sums with them");
+        GC.KeepAlive(laid);
+    }
 }
