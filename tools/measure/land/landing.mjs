@@ -269,7 +269,7 @@ async function ship() {
     if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
     await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && Village.Instance != null' });
     await editor.until('return Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
-    await ev('var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; o.Lay(sh, Village.Instance.DockHead + way * 400f, UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x))); sh.SailOf(0).set = 1f; sh.SailOf(1).set = 0.5f; sh.SailOf(2).set = 0f; s.Board(sh); return 1;');
+    await ev('var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; sh.Afloat.LayAt(Village.Instance.DockHead + way * 400f, UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x))); sh.SailOf(0).set = 1f; sh.SailOf(1).set = 0.5f; sh.SailOf(2).set = 0f; s.Board(sh); return 1;');
     await editor.seconds(5);
     const atSea = await read();
     await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
@@ -298,7 +298,7 @@ async function ship() {
     const times = Number(flag('--times', 1));
     let worst = 0, worstUnder = Infinity;
     for (let n = 1; n <= times; n++) {
-      await ev('o.Lay(sh, sh.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), sh.transform.rotation); return 1;');
+      await ev('sh.Afloat.LayAt(sh.transform.position + new UnityEngine.Vector3(100f, 0f, 0f), sh.transform.rotation); return 1;');
       await wait(1500);
       if (n === 1) console.log(`moved away: ${JSON.stringify(await read())}`);
       await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
@@ -370,7 +370,7 @@ async function shippost() {
     await editor.seconds(3);
     await ev(`var post = o.ShipMooring; var off = UnityEngine.Vector3.Cross(UnityEngine.Vector3.up, (post.Top - o.ship.transform.position).normalized); off.y = 0f;
       var own = o.Laid(0) ?? o.Laid(1) ?? o.Laid(2); int n = 0;
-      foreach (var b in new[] { own, raft }) { if (b == null) continue; n++; var at = post.Top + off * (5f + 5f * n); at.y = 0.2f; o.Lay(b, at, UnityEngine.Quaternion.LookRotation(-off)); b.Afloat.ShowTie(post, (post.Top - at).magnitude + 1.5f); }
+      foreach (var b in new[] { own, raft }) { if (b == null) continue; n++; var at = post.Top + off * (5f + 5f * n); at.y = 0.2f; b.Afloat.LayAt(at, UnityEngine.Quaternion.LookRotation(-off)); b.Afloat.ShowTie(post, (post.Top - at).magnitude + 1.5f); }
       return n;`);
     await editor.seconds(5);
     const before = await read();

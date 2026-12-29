@@ -59,7 +59,7 @@ public static class SeaFacesFilled
 
     sealed class CrewFace : ISeaCrew
     {
-        public ISwimmer Mine => Sailor.Mine;
+        public ISwimmer Mine => Sailor.Mine != null ? Sailor.Mine : null;
         public IReadOnlyList<ISwimmer> All => Every<Sailor>.All;
         public bool DrawsFromBehind(Camera camera) => ThirdPersonView.Draws(camera);
     }
