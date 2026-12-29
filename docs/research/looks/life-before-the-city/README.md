@@ -148,6 +148,6 @@ Any other kind (cone, cliff, stilt, salt, the giant) needs its table of growth a
 `chalk:1` with the switch and without, a Windows build, 2560x1440, 14 places by day, dusk and night. Pictures in [in-the-game](in-the-game).
 
 - The line of 120 a second holds everywhere: the dearest place is along a hedge, 6.8 ms a frame (147 a second); the square under the oak 5.3 (190), the fields 5.2 (190), an orchard 5.2 to 6.2 (160 to 190), the wood's edge 5.4 (185). The same places on the ground without it: 3.1 to 5.7. So the fields, hedges and orchards cost 1 to 3 ms, the streets nothing.
-- One walks through the hedges: the thorns stand 1.2 m apart and only a stem 16 cm across stops one, so there is room between any two, gap or not.
+- One walks through the hedges: the thorns stand 1.2 m apart and only a stem 16 cm across stops one, so there is room between any two, gap or not. (Mended 29 December: `LandPlan/HedgeRuns` joins the thorns into a hedge that stops a walker.)
 - The first start is about 6 s longer than without.
 - Seen and not mended: where a terrace has no wall, the step of the ground shows a bare grey face (between the market and the fields, and behind the wall above Oak Street).

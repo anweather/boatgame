@@ -37,10 +37,18 @@ public sealed partial class IslandPlantsStep : RaisingStep
     {
         foreach (var p in pieces)
         {
-            if (p.stem <= 0f) continue;
+            if (p.stem <= 0f || p.hedge) continue;
             var foot = island.Centre + p.at;
             SolidTrunks.Add(owner, SolidIslandTrees, foot, foot + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, NameOf(p.kind));
         }
+    }
+
+    public static Vector3 PastHedges(Vector3 from, Vector3 to)
+    {
+        if (Islands.Instance is not { } islands) return to;
+        foreach (var island in islands.Raised)
+            if (island.Of<Made>().walkedRound?.hedges is { } hedges) to = hedges.Past(from - island.Centre, to - island.Centre, SolidTrunks.Room, SolidTrunks.Low, SolidTrunks.High) + island.Centre;
+        return to;
     }
 
     static readonly Dictionary<IslandPlant, string> names = new();
