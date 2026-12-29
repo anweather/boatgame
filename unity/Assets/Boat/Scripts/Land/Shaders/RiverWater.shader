@@ -147,6 +147,9 @@ Shader "Boat/River Water"
                     (1.0 - slack) * 0.07;
                 white = saturate(white + drift * (1.0 - quick));
                 white *= smoothstep(0.0, 0.035, deep);
+                float holes = lerp(1.0, smoothstep(0.34, 0.56, lace + 0.3 * (shreds - 0.5) + 0.34 * (white - 0.45) + 0.12 * churn), fine);
+                white *= lerp(0.22, 1.0, holes);
+                foam *= lerp(1.0, 0.72 + 0.62 * lace + 0.5 * (h - 0.5), fine);
 
                 float web = 0.45 * abs(h - 0.5) + abs(Noise(q * 3.1 + leaned * 2.0 + t * 0.31) - 0.5) + abs(Noise(q * 5.3 - t * 0.37 + 11.0) - 0.5);
                 float danced = pow(saturate(1.0 - web * 1.8), 4.0) * exp(-deep * 1.1) * smoothstep(0.02, 0.12, deep) * lit * middling * (1.0 - 0.7 * quick) * 0.3;

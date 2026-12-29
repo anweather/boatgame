@@ -8,9 +8,11 @@ public readonly struct FineArea
     public readonly float wide, deep, turn;
     public readonly bool grassy;
     public readonly int every;
+    public readonly bool alongBanks;
 
-    public FineArea(Vector2 centre, float wide, float deep, float turn, bool grassy = false, int every = 1)
+    public FineArea(Vector2 centre, float wide, float deep, float turn, bool grassy = false, int every = 1, bool alongBanks = false)
     {
+        this.alongBanks = alongBanks;
         this.every = every;
         this.grassy = grassy;
         this.centre = centre;
@@ -47,7 +49,7 @@ public sealed class FineGround
     readonly Dictionary<long, int> index = new();
     int side;
     float s;
-    bool turfed;
+    bool turfed, alongBanks;
 
     FineGround(int n, float step, float half)
     {
@@ -86,7 +88,7 @@ public sealed class FineGround
                     if ((!g.cells.Contains(j * n + i) || g.Every(j * n + i) > a.every) && a.Outside(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step)) - inside <= margin) g.Take(j * n + i, g.k % a.every == 0 ? a.every : 1);
         }
         g.turfed = true;
-        foreach (var a in areas) g.turfed &= a.grassy;
+        foreach (var a in areas) (g.turfed, g.alongBanks) = (g.turfed && a.grassy, g.alongBanks || a.alongBanks);
         g.Make(heights, coarse, centre, truth);
         g.Grassless(areas, centre);
         return g;
@@ -138,8 +140,9 @@ public sealed class FineGround
                 for (int a = 0; a < k; a += every)
                 {
                     int p = at[b * (k + 1) + a], q = at[b * (k + 1) + a + every], r = at[(b + every) * (k + 1) + a], d = at[(b + every) * (k + 1) + a + every];
-                    t.Add(p); t.Add(r); t.Add(q);
-                    t.Add(q); t.Add(r); t.Add(d);
+                    bool level = alongBanks && Mathf.Abs(v[p].y - v[d].y) < Mathf.Abs(v[q].y - v[r].y);
+                    t.Add(p); t.Add(r); t.Add(level ? d : q);
+                    t.Add(level ? p : q); t.Add(level ? d : r); t.Add(level ? q : d);
                 }
         }
         Joined(v);

@@ -188,7 +188,7 @@ public sealed partial class RiverLand
         {
             float torn = 0.45f * RiverNoise.Along(seed + 23 + p.course, p.along / 2.3f) + 0.3f * RiverNoise.Along(seed + 24 + p.course, p.along / 0.9f), e = Mathf.Max(beyond - 0.35f + torn * 0.6f, 0f), slump = Slumped(p.course, p.along);
             float sheer = e * 2.6f, fallen = Mathf.Min(e * 1.5f, 0.5f) + Mathf.Max(e - 1.9f, 0f) * 2.2f - 0.12f * RiverNoise.Ease(0.5f, 1.2f, e) * (1f - RiverNoise.Ease(1.4f, 1.9f, e));
-            cut = Mathf.Lerp(sheer, fallen, slump);
+            cut = LaidBack(Mathf.Lerp(sheer, fallen, slump), 1.75f + 0.55f * RiverNoise.Along(seed + 25 + p.course, p.along / 6.1f));
         }
         else
         {
@@ -201,6 +201,8 @@ public sealed partial class RiverLand
         rise = Mathf.Lerp(rise, beyond * 0.5f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * 0.85f;
         return Mathf.Lerp(rise, beyond * 0.06f + Dune(p.along, beyond) + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
     }
+
+    static float LaidBack(float rise, float stands) => RiverNoise.Least(rise, stands + Mathf.Max(rise - stands, 0f) * 0.24f, 0.4f);
 
     float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.1f * RiverNoise.At(seed + 40, p.x / 3.7f, p.y / 3.7f) + 0.06f * RiverNoise.At(seed + 41, p.x / 1.1f, p.y / 1.1f));
 

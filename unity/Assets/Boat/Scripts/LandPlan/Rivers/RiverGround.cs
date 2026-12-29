@@ -134,7 +134,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
                 var ahead = to.at - from.at;
                 float turn = Turn(ahead), wide = 2f * middle.half;
                 var at = centre + (from.at + to.at) * 0.5f;
-                areas.Add(new FineArea(at, wide * 0.8f, ahead.magnitude, turn, false, every));
+                areas.Add(new FineArea(at, wide * 0.8f, ahead.magnitude, turn, false, every, true));
                 areas.Add(new FineArea(at, wide + 2f * (FineBeyond + 2.5f * Mathf.Abs(middle.bend)), ahead.magnitude + 5f, turn, true, every));
             }
         }
