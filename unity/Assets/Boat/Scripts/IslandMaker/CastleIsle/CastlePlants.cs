@@ -9,7 +9,7 @@ public enum CastleTree { BlackPine, RedPine, Glossy, Oak, WildCherry, Cherry, Ch
 public static class CastlePlants
 {
     public const int Shapes = 2;
-    static readonly Color bark = new(1f, 1f, 1f), dark = new(0.62f, 0.62f, 0.62f), leaf = new(1f, 1f, 1f), fresh = new(1.75f, 1.55f, 1.3f);
+    static readonly Color bark = new(1f, 1f, 1f), dark = new(0.95f, 0.92f, 0.92f), leaf = new(1f, 1f, 1f), fresh = new(1.75f, 1.5f, 1.35f);
 
     public static readonly float[][] Upto =
     {

@@ -48,19 +48,19 @@ public static partial class IslandSprayPaint
         if (which == 1)
             foreach (var q in at)
                 for (int i = 0; i < 2; i++) p.Leaf(q, p.U(0.3f, 2.8f), p.U(17f, 30f), p.U(5f, 8f), Color.Lerp(new Color(0.24f, 0.10f, 0.045f), new Color(0.30f, 0.22f, 0.06f), p.U()), new Color(0.42f, 0.2f, 0.1f));
-        int turns = which == 0 ? 9 : which == 1 ? 5 : 3;
+        int turns = which == 0 ? 15 : which == 1 ? 9 : 4;
         for (int turn = 0; turn < turns; turn++)
             foreach (var q in at)
             {
-                float lit = (turn + p.U()) / turns, r = which == 2 ? p.U(4f, 7f) : p.U(10f, 14.5f);
+                float lit = (turn + p.U()) / turns, r = which == 2 ? p.U(4f, 7f) : p.U(7.5f, 10.5f);
                 var o = q + new Vector2(p.U(-1f, 1f), p.U(-1f, 1f)) * (which == 2 ? 11f : 21f);
                 if (o.x < T * 0.05f || o.x > T * 0.95f || o.y < T * 0.05f || o.y > T * 0.95f) continue;
                 if (which == 2) p.Dab(o, r * 0.55f, r, p.U(0f, 3.1f), Color.Lerp(new Color(0.36f, 0.09f, 0.13f), new Color(0.74f, 0.32f, 0.38f), lit));
-                else p.Flower(o, r, 5, 0.42f, (which == 0 ? Color.Lerp(new Color(0.66f, 0.38f, 0.43f), new Color(1f, 0.83f, 0.85f), lit) : Color.Lerp(new Color(0.70f, 0.54f, 0.53f), new Color(1f, 0.94f, 0.92f), lit)) * p.U(0.92f, 1.05f), new Color(0.62f, 0.22f, 0.27f), p.U(0.6f, 1f));
+                else p.Flower(o, r, 5, 0.42f, (which == 0 ? Color.Lerp(new Color(0.74f, 0.36f, 0.43f), new Color(1f, 0.76f, 0.80f), lit) : Color.Lerp(new Color(0.70f, 0.54f, 0.53f), new Color(1f, 0.94f, 0.92f), lit)) * p.U(0.92f, 1.05f), new Color(0.62f, 0.22f, 0.27f), p.U(0.6f, 1f));
             }
     }
 
-    static void Glossy(IslandSprayCanvas p) => Branch(p, new Color(0.032f, 0.078f, 0.018f), new Color(0.10f, 0.19f, 0.040f), new Color(0.24f, 0.32f, 0.08f), new Color(0.12f, 0.09f, 0.06f), 44f, 14f, 1.5f, 0.1f);
+    static void Glossy(IslandSprayCanvas p) => Branch(p, new Color(0.022f, 0.052f, 0.015f), new Color(0.070f, 0.118f, 0.030f), new Color(0.19f, 0.22f, 0.07f), new Color(0.12f, 0.09f, 0.06f), 27f, 8.5f, 2.6f, 0.1f);
 
     static void Bamboo(IslandSprayCanvas p)
     {

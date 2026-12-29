@@ -244,6 +244,12 @@ public sealed partial class CastleShape
         else Solid(x1, x0, open ? low - 0.4f : low - 1f, high, z0, z1, low - high);
     }
 
+    public void Doorsteps(float x, float half, float z0, float z1, float low, float high)
+    {
+        int n = Mathf.Max(1, Mathf.CeilToInt((high - low) / 0.22f));
+        for (int k = 0; k < n; k++) Box(x - half, x + half, low - 0.6f, low + (high - low) * (k + 1f) / n, Mathf.Lerp(z0, z1, k / (float)n), z1, CastleStuff.Rock, CastleColours.Granite, Sides.Top | Sides.South | Sides.East | Sides.West);
+    }
+
     public void Rail(Vector3 from, Vector3 to, float high, CastleStuff s, Color c, float each = 1.1f, float thick = 0.05f)
     {
         float l = (to - from).magnitude;

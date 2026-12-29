@@ -70,14 +70,16 @@ public static class Program
         var p = new Packed();
         p.Heights("before", isle.land.before, CastleIsleLand.Wide);
         p.Heights("ground", isle.land.high, CastleIsleLand.Wide);
-        foreach (var (name, shape) in isle.built) p.Shape(name, shape);
+        p.Heights("feet", isle.land.feet, CastleIsleLand.Wide);
+        foreach (var (name, shape) in isle.built.Concat(isle.waters)) p.Shape(name, shape);
         p.Part("cover", isle.cover.after);
         p.Part("coverbefore", isle.cover.before);
         p.Part("cover2", isle.cover.more);
+        p.Floats("lamps", isle.lamps.SelectMany(l => new[] { l.at.x, l.at.y, l.at.z, l.reach }));
         string kinds = Kinds(p, isle.woods);
         p.Solids(isle.built.SelectMany(b => b.shape.solids));
         string ways = string.Join(",", isle.land.plan.ways.Select(w => $"{{\"name\":\"{w.name}\",\"half\":{Packed.N(w.half)},\"line\":[{string.Join(",", w.at.Select((v, k) => $"[{Packed.N(v.x)},{Packed.N(v.y)},{Packed.N(w.high[k])}]"))}]}}"));
         string places = string.Join(",", isle.land.plan.places.Select(q => $"{{\"name\":\"{q.name}\",\"why\":\"{q.why}\",\"at\":[{Packed.N(q.at.x)},{Packed.N(q.at.y)},{Packed.N(q.high)}]}}"));
-        p.Save(folder, $"\"kinds\":[{kinds}],\"low\":{Packed.N(CastleIslePlan.Low)},\"built\":[{string.Join(",", isle.built.Select(b => $"\"{b.name}\""))}],\"ways\":[{ways}],\"places\":[{places}]");
+        p.Save(folder, $"\"waters\":[{string.Join(",", isle.waters.Select(b => $"\"{b.name}\""))}],\"pond\":[{Packed.N(CastleIslePlan.PondAt.x)},{Packed.N(CastleIslePlan.WaterHigh)},{Packed.N(CastleIslePlan.PondAt.y)}],\"kinds\":[{kinds}],\"low\":{Packed.N(CastleIslePlan.Low)},\"built\":[{string.Join(",", isle.built.Select(b => $"\"{b.name}\""))}],\"ways\":[{ways}],\"places\":[{places}]");
     }
 }

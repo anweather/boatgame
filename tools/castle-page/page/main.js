@@ -41,7 +41,7 @@ function shape(name) {
   gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 20, 16);
   for (let k = 0; k < 4; k++) gl.enableVertexAttribArray(k);
   buffer(gl.ELEMENT_ARRAY_BUFFER, part(`${name}-tris`));
-  return { name, vao, many: isle.parts[`${name}-tris`].many, middle: [...p.middle, p.scale], reach: p.reach, from: p.near ?? 0, till: p.till ?? 1e9 };
+  return { name, vao, many: isle.parts[`${name}-tris`].many, middle: [...p.middle, p.scale], reach: p.reach, from: p.near ?? -1e9, till: p.till ?? 1e9 };
 }
 
 function plant(name) {
@@ -102,7 +102,7 @@ function blades(many) {
   const roots = new Float32Array(many * 3);
   let seed = 7;
   const u = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < many; k++) roots.set([u() * 44, u() * 44, u()], k * 3);
+  for (let k = 0; k < many; k++) roots.set([u() * 30, u() * 30, u()], k * 3);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   buffer(gl.ARRAY_BUFFER, new Float32Array(v));
@@ -421,7 +421,11 @@ export function stand(x, z, y) {
 
 function see(v) {
   Object.assign(state, { yaw: (v.yaw * Math.PI) / 180, pitch: ((v.pitch ?? 0) * Math.PI) / 180, wide: v.wide ?? 62, flying: !v.on });
-  if (v.on) stand(v.on[0], v.on[1], v.on[2]);
+  if (v.way) {
+    const line = isle.ways.find((w) => w.name === v.way).line, k = Math.round(v.at * (line.length - 1)), a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)];
+    stand(line[k][0], line[k][1], line[k][2] + 0.2);
+    Object.assign(state, { flying: false, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) + ((v.yaw ?? 0) * Math.PI) / 180 });
+  } else if (v.on) stand(v.on[0], v.on[1], v.on[2]);
   else state.eye = [...v.eye];
   if (v.hour) state.hour = v.hour;
   if (v.tide !== undefined) state.tide = v.tide;
@@ -458,7 +462,7 @@ export async function begin() {
   laid();
   const rules = window.CastleRules;
   if (rules && part('solids')) {
-    walker = new rules.CastleWalker(lay.ground.h, new Float32Array(part('solids').slice().buffer));
+    walker = rules.CastleWalker$.make(heights(part('feet'), Wide), new Float32Array(part('solids').slice().buffer));
     state.walker = walker;
   }
   const picture = $('sheet');

@@ -11,12 +11,28 @@ public sealed class CastleIslePlan
         public float radius, high;
     }
 
+    public sealed class Plot
+    {
+        public Vector2 at;
+        public float degrees, halfX, halfZ, high;
+        public int seed;
+        public bool retainer;
+
+        public float Off(Vector2 p)
+        {
+            float c = Mathf.Cos(degrees * Mathf.Deg2Rad), s = Mathf.Sin(degrees * Mathf.Deg2Rad), x = p.x - at.x, y = p.y - at.y;
+            var d = new Vector2(Mathf.Abs(x * c + y * s) - halfX, Mathf.Abs(y * c - x * s) - halfZ);
+            return Mathf.Max(d.x, d.y) > 0f ? new Vector2(Mathf.Max(d.x, 0f), Mathf.Max(d.y, 0f)).magnitude : Mathf.Max(d.x, d.y);
+        }
+    }
+
     public const float Low = -1.9f, CourtHigh = 42f, PondHigh = 22.4f, WaterHigh = 21.9f;
     public static readonly Vector2 SeaGate = new(-113f, -314f), Keep = new(66f, -36f), PondAt = new(-41f, 22f), Islet = new(-41f, 21f);
     public static readonly Vector2 CourtMin = new(31f, -70f), CourtMax = new(97f, -2f);
 
     public readonly List<Place> places = new();
     public readonly List<CastleIsleWay> ways = new();
+    public readonly List<Plot> plots = new();
 
     readonly CastleIsleWorn worn;
 
@@ -46,6 +62,35 @@ public sealed class CastleIslePlan
         Lay("the channel path", "the temple", "the pond", 1.2f, 0.16f, "beside the channel that waters the top field; whoever opens the notches walks it", -61, 20);
         Lay("the ridge way", "the shrine", "the lookout", 1.1f, 0.34f, "the monks' round of the ridge");
         Lay("the mountain way", "the lookout", "the back gate", 1.1f, 0.4f, "and down again to the castle's back gate");
+        Plots();
+    }
+
+    void Plots()
+    {
+        var street = Way("the village street");
+        int seed = 0;
+        void Try(int k, int side, float a, float b, bool retainer, float gap)
+        {
+            var left = street.Left(k) * side;
+            var p = new Plot { at = street.at[k] + left * (street.half + gap + b), degrees = Mathf.Atan2(left.y, left.x) * Mathf.Rad2Deg - 90f, halfX = a, halfZ = b, high = street.high[k] + 0.05f, seed = ++seed, retainer = retainer };
+            for (int j = -2; j <= 2; j++)
+                for (int i = -2; i <= 2; i++)
+                {
+                    float c = Mathf.Cos(p.degrees * Mathf.Deg2Rad), s = Mathf.Sin(p.degrees * Mathf.Deg2Rad), x = i * a * 0.5f, y = j * b * 0.5f;
+                    var q = p.at + new Vector2(x * c - y * s, x * s + y * c);
+                    if (Mathf.Abs(worn.Height(q) - p.high) > (retainer ? 6.5f : 4.5f) || worn.Height(q) < 1.2f) return;
+                    foreach (var w in ways) if (w.Off(q, out _) < w.half + (w == street ? gap - 0.6f : 1.2f)) return;
+                    foreach (var o in plots) if (o.Off(q) < 1f) return;
+                    foreach (var o in places) if ((o.at - q).magnitude < o.radius + 0.5f) return;
+                    foreach (var st in worn.streams.all) if (st.many > 40) for (int n = 0; n < st.many; n += 3) if ((worn.Station(st, n) - q).magnitude < 3f) return;
+                    if (q.x > CourtMin.x - 12f && q.y > CourtMin.y - 12f) return;
+                }
+            plots.Add(p);
+        }
+        for (int k = 14; k < 98; k++)
+            foreach (int side in new[] { 1, -1 }) Try(k, side, 3.2f + 0.9f * Seeded.Unit(CastleIsleRock.Seed, k, 221), 3.4f, false, 1.1f);
+        for (int k = 100; k < street.at.Length - 12; k++)
+            foreach (int side in new[] { 1, -1 }) Try(k, side, 7.6f, 7.4f, true, 1.3f);
     }
 
     void Put(string name, float x, float y, float radius, float high, string why) => places.Add(new Place { name = name, at = new Vector2(x, y), radius = radius, high = high, why = why });

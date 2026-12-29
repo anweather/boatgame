@@ -20,6 +20,7 @@ export function seen(eye, { ahead, right, up }, high, aspect, near, far, mirrore
     for (let c = 0; c < 3; c++) m[c * 4 + r] = v[c];
     m[12 + r] = last;
   }
+  if (mirrored !== null) [0, 1, 0, 0.02 - mirrored].forEach((v, c) => { m[c * 4 + 2] = v - m[c * 4 + 3]; });
   return m;
 }
 

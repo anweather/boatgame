@@ -4,6 +4,7 @@ using UnityEngine;
 // The roofs that make a Japanese castle look like one (#1823), copied from the user's tenshu.py: eaves that sweep down flat and rise at their corners, with a tiled hip over each corner and white boards beneath; the hipped roof with a gable in its top; the small gables on a long side, straight or curved like a brow; the gilded fish on the ridge.
 public sealed partial class CastleShape
 {
+    public CastleStuff roofing = CastleStuff.Tile;
     static readonly float[] across = { -1f, -0.93f, -0.82f, -0.66f, -0.4f, 0f, 0.4f, 0.66f, 0.82f, 0.93f, 1f };
     static readonly float[] down = { 0f, 0.24f, 0.55f, 1f };
 
@@ -28,7 +29,7 @@ public sealed partial class CastleShape
                 {
                     Vector3 p = P(u, v), n = Vector3.Cross(P(Mathf.Min(1f, u + 0.02f), v) - P(Mathf.Max(-1f, u - 0.02f), v), P(u, Mathf.Min(1f, v + 0.02f)) - P(u, Mathf.Max(0f, v - 0.02f)));
                     if (n.y < 0f) n = -n;
-                    Corner(p, n, new Vector2(u * (ob + (ib - ob) * v), v * slope), CastleStuff.Tile, tiles);
+                    Corner(p, n, new Vector2(u * (ob + (ib - ob) * v), v * slope), roofing, tiles);
                 }
             int wide = across.Length;
             for (int r = 0; r + 1 < down.Length; r++)
@@ -79,7 +80,7 @@ public sealed partial class CastleShape
             int first = at.Count;
             var n = Vector3.Cross(P(b, 0f, 0f) - P(a, 0f, 0f), d);
             if (n.y < 0f) n = -n;
-            foreach (var (u, back, along) in new[] { (a, -o, run), (b, -o, run + step), (b, deep, run + step), (a, deep, run) }) Corner(P(u, back, 0.12f), n, new Vector2(back, along), CastleStuff.Tile, tiles);
+            foreach (var (u, back, along) in new[] { (a, -o, run), (b, -o, run + step), (b, deep, run + step), (a, deep, run) }) Corner(P(u, back, 0.12f), n, new Vector2(back, along), roofing, tiles);
             Tri(first, first + 1, first + 2);
             Tri(first, first + 2, first + 3);
             run += step;
@@ -114,7 +115,7 @@ public sealed partial class CastleShape
                 float t = k / (float)Many, rise = High(t) - High(Mathf.Max(0f, t - 1f / Many));
                 if (k > 0) run += Mathf.Sqrt(inB * inB / (Many * Many) + rise * rise);
                 var n = V(0f, inB, s * (high - step) * 1.18f * Mathf.Pow(Mathf.Max(t, 0.05f), 0.18f));
-                foreach (float x in new[] { -end, end }) Corner(V(cx + x, High(t) + 0.06f, cz + s * inB * 1.03f * (1f - t)), n, new Vector2(x, run), CastleStuff.Tile, tiles);
+                foreach (float x in new[] { -end, end }) Corner(V(cx + x, High(t) + 0.06f, cz + s * inB * 1.03f * (1f - t)), n, new Vector2(x, run), roofing, tiles);
             }
             for (int k = 0; k < Many; k++)
             {

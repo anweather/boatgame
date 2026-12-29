@@ -1,13 +1,15 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The castle island's ground as people left it (#1823), a height each metre: the worn land, then each place levelled, each way cut into its slope or carried on a bank, the pond dug, the tidal flat before the landing. Cut and fill run out at the slope earth keeps. CastleIsleFields lowers what lies under the terraces.
+// The castle island's ground as people left it (#1823), a height each metre: the worn land, then each place levelled, each way cut into its slope or carried on a bank, the pond dug, the tidal flat before the landing. Cut and fill run out at the slope earth keeps. CastleFields lowers what lies under the terraces, CastleWaters cuts the streams; `feet` is the ground as feet find it, the terraces' levels in it.
 public sealed class CastleIsleLand
 {
     public const int Wide = 897;
     public readonly CastleIsleWorn worn;
     public readonly CastleIslePlan plan;
-    public readonly CastleIsleFields fields;
+    public readonly CastleFields fields;
+    public readonly CastleWaters waters;
+    public readonly float[] feet;
     public readonly float[] before = new float[Wide * Wide], high = new float[Wide * Wide], trodden = new float[Wide * Wide];
 
     public CastleIsleLand()
@@ -23,6 +25,7 @@ public sealed class CastleIsleLand
         for (int c = 0; c < by.Length; c++) by[c] = 1e9f;
         foreach (var q in plan.places)
             if (q.radius > 0f) Level(by, q.at, q.radius + 26f, p => ((p - q.at).magnitude - q.radius, q.high));
+        foreach (var q in plan.plots) Level(by, q.at, q.halfX + q.halfZ + 26f, p => (q.Off(p) - 1f, q.high));
         Vector2 mid = (CastleIslePlan.CourtMin + CastleIslePlan.CourtMax) * 0.5f, size = (CastleIslePlan.CourtMax - CastleIslePlan.CourtMin) * 0.5f;
         Level(by, mid, 62f, p =>
         {
@@ -38,7 +41,11 @@ public sealed class CastleIsleLand
             }
         Pond();
         for (int c = 0; c < by.Length; c++) trodden[c] = by[c];
-        fields = new CastleIsleFields(this);
+        fields = new CastleFields(this);
+        waters = new CastleWaters(this);
+        waters.Cross();
+        feet = new float[Wide * Wide];
+        for (int c = 0; c < feet.Length; c++) feet[c] = fields.Feet(At(c % Wide, c / Wide), high[c]);
     }
 
     static (float, float) Near(CastleIsleWay w, Vector2 p, int from, int till)

@@ -8,14 +8,66 @@ public sealed class CastleIsle
     public readonly CastleKeep keep;
     public readonly CastleWoods woods;
     public readonly CastleCover cover;
-    public readonly List<(string name, CastleShape shape)> built = new();
+    public readonly List<(string name, CastleShape shape)> built = new(), waters = new();
 
     public CastleIsle()
     {
         keep = new CastleKeep(land.Height);
         built.Add(("castle", keep.near));
+        built.Add(("terraces", land.fields.banks));
+        waters.Add(("paddies", land.fields.water));
+        waters.Add(("notches", land.fields.notches));
+        waters.Add(("streams", land.waters.shown));
+        Settle();
         woods = new CastleWoods(land, Taken);
         cover = new CastleCover(land, woods);
+    }
+
+    public readonly List<(Vector3 at, float reach)> lamps = new();
+
+    CastleShape Of(string name)
+    {
+        foreach (var b in built) if (b.name == name) return b.shape;
+        built.Add((name, new CastleShape()));
+        return built[^1].shape;
+    }
+
+    void Settle()
+    {
+        var plan = land.plan;
+        var houses = new CastleHouses(land, lamps);
+        foreach (var p in plan.plots)
+            if (p.retainer) houses.Retainer(Of($"retainers{p.seed % 2}"), p);
+            else houses.Town(Of($"village{Mathf.FloorToInt((p.at.y + 230f) / 28f)}"), p);
+        var toShrine = plan.Of("the shrine").at - CastleIslePlan.SeaGate;
+        built.Add(("seagate", CastleGates.Sea(land.Height(CastleIslePlan.SeaGate), Mathf.Atan2(toShrine.y, toShrine.x) * Mathf.Rad2Deg - 90f)));
+        var gates = CastleGates.Tunnel(land, lamps, Crossed);
+        for (int k = 0; k < gates.Count; k++) if (gates[k].at.Count > 0) built.Add(($"gates{k}", gates[k]));
+        foreach (var w in plan.ways)
+            if (w.name != "the ridge way" && w.name != "the mountain way") CastleSmall.Steps(Of("steps"), w, k => Crossed(w.at[k]));
+            else CastleSmall.Steps(Of("hillsteps"), w, k => Crossed(w.at[k]));
+        foreach (var c in land.waters.crossings) CastleSmall.Planks(Of("bridges"), new Vector3(c.at.x, c.high + 0.02f, c.at.y), Mathf.Atan2(c.along.y, c.along.x) * Mathf.Rad2Deg, c.way.half + 0.1f, 2.9f);
+        var toWest = CastleSites.Free(plan, "the shrine", new Vector2(-1f, 0.2f));
+        houses.Shrine(Of("shrine"), CastleSites.Foot(plan, "the shrine", toWest, 8.2f), CastleSites.Faces(-toWest));
+        var up = CastleSites.Free(plan, "the temple", new Vector2(-1f, -0.4f));
+        houses.Temple(Of("temple"), CastleSites.Foot(plan, "the temple", up, 7.4f), CastleSites.Faces(-up));
+        var aside = new Vector2(-up.y, up.x);
+        houses.Tower(Of("temple"), CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f), CastleSites.Faces(-up));
+        var over = CastleIslePlan.PondAt - plan.Of("the tea room").at;
+        houses.TeaRoom(Of("tea"), CastleSites.Foot(plan, "the tea room", -over.normalized, 0.6f), CastleSites.Faces(over.normalized));
+        CastleSites.Pond(Of("pond"), land, lamps);
+        CastleSites.Landing(Of("landing"), land, lamps);
+        CastleSites.Lights(Of("lanterns"), this);
+        CastleSites.Rocks(Of("rocks"), land, Taken);
+        CastleSites.Court(Of("court"), lamps);
+        keep.near.Frame(new Vector3(CastleKeep.Middle.x + CastleKeep.KeepAt.x, CastleIslePlan.CourtHigh, CastleKeep.Middle.y + CastleKeep.KeepAt.z));
+        CastleRooms.Furnish(keep.near, lamps);
+    }
+
+    public bool Crossed(Vector2 p)
+    {
+        foreach (var c in land.waters.crossings) if ((c.at - p).magnitude < 3.2f) return true;
+        return false;
     }
 
     public bool Taken(Vector2 p, float round)
@@ -27,6 +79,7 @@ public sealed class CastleIsle
             if ((p - q.at).magnitude < q.radius + round - 0.8f && q.name != "the pond") return true;
         foreach (var w in plan.ways)
             if (w.Off(p, out _) < w.half + round * 0.62f + 0.35f) return true;
+        foreach (var q in plan.plots) if (q.Off(p) < round * 0.8f) return true;
         return land.fields.Holds(p, round);
     }
 }

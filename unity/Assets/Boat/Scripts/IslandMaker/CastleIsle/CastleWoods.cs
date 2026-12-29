@@ -29,6 +29,7 @@ public sealed class CastleWoods
         Groves();
         Bamboo();
         Clipped();
+        foreach (var p in land.fields.seedlings) all.Add(new Stand(CastleTree.Reed, 0, p, U(0f, 6.283f), U(0.16f, 0.22f), 0.9f, After));
     }
 
     float U() => Seeded.Unit(CastleIsleRock.Seed, 9, turn++);
