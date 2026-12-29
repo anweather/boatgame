@@ -3,6 +3,8 @@ import json,sys,textwrap,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 folder=sys.argv[1];pictures='--pictures' in sys.argv
 c=json.load(open(folder+'/city.json'));j=json.load(open(folder+'/step7.json'));t=json.load(open(folder+'/table.json'))
+import os
+up=json.load(open(folder+'/above.json')) if os.path.exists(folder+'/above.json') else None
 def font(s,bold=False):
     for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf'%('-Bold' if bold else ''),'arialbd.ttf' if bold else 'arial.ttf','/System/Library/Fonts/Supplemental/Arial.ttf'):
         try:return ImageFont.truetype(f,s)
@@ -33,12 +35,21 @@ def drawn(grey):
             continue
         x,y=P(w['at']);r=w['radius']*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff' if grey else '#fff0c0',outline='#777')
     for r in j['runs']:L(r['line'],.7,'#444')
+    for a,b,r,far in j.get('stems',[]):
+        x,y=P((a,b));far*=S;r=max(r*S,3);d.ellipse([x-far,y-far,x+far,y+far],fill=(90,90,90,46) if grey else (176,74,44,40),outline=(60,60,60,130) if grey else (150,50,30,130),width=2);d.ellipse([x-r,y-r,x+r,y+r],fill='#222' if grey else '#f6ead0',outline='#222',width=2)
     for f in j['feet']:x,y=P(f);r=1.3*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff',outline='#222',width=3)
     paint={x['kind']:tuple(int(255*a) for a in x['paint']) for x in c['districts']}
     def near(at):return min(c['districts'],key=lambda x:(x['at'][0]-at[0])**2+(x['at'][1]-at[1])**2)['kind']
     for p in j['plots']:
         f=np.array(p['front'])/100;sd=np.array([f[1],-f[0]]);a=np.array(p['at']);w,dp=p['wide']/2,p['deep']/2
         d.polygon([P(a+sd*x*w+f*y*dp) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],fill='#333' if grey else paint.get(near(p['at']),(150,90,70)),outline='#111')
+    if up:
+        q=up['queen'];x,y=P(q);r=up['reach']*S;d.ellipse([x-r,y-r,x+r,y+r],outline='#111' if grey else '#7a1020',width=4)
+        for a,b in up['spans']:d.line([P(a),P(b)],fill='#111' if grey else '#3a1c08',width=max(3,int(1.9*S)));d.line([P(a),P(b)],fill='#ddd' if grey else '#e8b070',width=max(1,int(.9*S)))
+        for a,b,r,st,h in up['decks']:
+            x,y=P((a,b));r*=S;d.ellipse([x-r,y-r,x+r,y+r],outline='#111' if grey else '#3a1c08',width=max(3,int(1.6*S)))
+            if st:d.ellipse([x-r*.5,y-r*.5,x+r*.5,y+r*.5],fill='#111' if grey else '#ffd040',outline='#111')
+        for q in up['rooms']:x,y=P(q);r=1.75*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#666' if grey else '#c84a78',outline='#111')
     if grey:
         d.line([(30,W-30),(30+100*S,W-30)],fill='#111',width=6);d.text((34,W-76),'100 m',font=font(30),fill='#111');return im
     for q in j['corners']:
@@ -71,8 +82,9 @@ if not pictures:
 names={'f1':'from a boat 300 m out','f2':'on the landing','f3':'the market','f4':'the narrowest lane','f5':'where families live','f6':'first sight of the great house','f7':'out over it, from the highest street','f8':'a street along the slope'}
 if t.get('pans'):names['f8']='a pan between four dikes'
 if t.get('rock'):names.update({'f8':'a gallery over the drop','f9':'from a boat 100 m out','f0':'down over the rail of the highest gallery'})
+if t.get('above'):names.update({'f9':'over a bridge from cap to cap','f0':"out from the queen's gallery"})
 if t.get('town'):names.update({'f1':'first sight, from the road','f2':'where it came to be','f6':'its chief building','f9':'from above'})
-cells=[('noon',f'f{k}') for k in range(1,10)]+[('dusk',e) for e in ('f1','f3','f5')] if t.get('town') else [('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')]+([('noon','f9'),('noon','f0'),('dusk','f1'),('dusk','f9')] if t.get('rock') else []);cw=(wide-20)//3;ch=cw*9//16
+cells=[('noon',f'f{k}') for k in range(1,10)]+[('dusk',e) for e in ('f1','f3','f5')] if t.get('town') else [('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')]+([('noon','f9'),('noon','f0'),('dusk','f1'),('dusk','f9')] if t.get('rock') or t.get('above') else []);cw=(wide-20)//3;ch=cw*9//16
 im=Image.new('RGB',(wide,W+20+(ch+10)*((len(cells)+2)//3)),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
 for i,(when,e) in enumerate(cells):
     x,y=(i%3)*(cw+10),W+20+(i//3)*(ch+10);im.paste(Image.open(f'{folder}/{when}/{when}-{e}.png').convert('RGB').resize((cw,ch),Image.LANCZOS),(x,y));d.text((x+14,y+10),names[e]+(', at dusk' if when=='dusk' else ''),font=font(24),fill='#fff',stroke_width=3,stroke_fill='#000')

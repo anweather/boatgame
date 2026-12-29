@@ -177,6 +177,11 @@ public sealed class Grown
                     u = p[after, inner] - p[before, inner];
                 }
                 var v = p[i, Mathf.Min(rows - 1, j + 1)] - p[i, Mathf.Max(0, j - 1)];
+                if (v.sqrMagnitude < 1e-8f && !closed)
+                {
+                    int beside = i == columns - 1 ? Mathf.Max(0, i - 1) : i + 1;
+                    v = p[beside, Mathf.Min(rows - 1, j + 1)] - p[beside, Mathf.Max(0, j - 1)];
+                }
                 n[i, j] = Vector3.Cross(v, u) * (turned ? -1f : 1f);
             }
         foreach (int j in new[] { 0, rows - 1 })

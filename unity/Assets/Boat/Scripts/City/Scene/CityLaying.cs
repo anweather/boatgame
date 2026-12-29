@@ -72,6 +72,13 @@ public sealed class CityLaying
         jobs.First(CityScene.LayBuildings, () => afar = AfarWorn.On(all, sums.houses.afar.sheet), "the houses' picture from far off");
     }
 
+    static Renderer[] Painted(Transform tile, string level, KitMesh mesh)
+    {
+        var root = KitDrawn.Root(tile, level);
+        KitDrawn.Paletted(root, level, mesh);
+        return root.GetComponentsInChildren<Renderer>();
+    }
+
     void Tile(CityHouses.HouseTile t)
     {
         Transform tile = null, wholeRoot = null;
@@ -82,12 +89,12 @@ public sealed class CityLaying
         {
             tile = CityHouses.Child(all, "Tile");
             wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
-            block = CityHouses.One(t.works ? KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block) : AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
+            block = t.works ? Painted(tile, CityHouses.BlockLevel, t.block) : CityHouses.One(AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
             CityHouses.Lods(tile, null, null, block, t.works);
         }, "a tile's block shape");
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
         {
-            plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
+            plain = Painted(tile, CityHouses.PlainLevel, t.plain);
             CityHouses.Lods(tile, null, plain, block, t.works);
         }, "a tile's plain shape");
         for (int s = 0; s < wholeSkins.Count; s++)

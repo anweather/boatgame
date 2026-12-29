@@ -1,4 +1,4 @@
-// The eight views a fresh city is judged by (#1792), fixed before it was drawn and found the same way in either plan, so the two ways can be set beside each other: f1 from a boat 300 m out, f2 on the landing, f3 the market, f4 the narrowest lane, f5 where families live, f6 the first sight of the great house, f7 out over it all from the highest street, f8 a street along the slope with its wall, f9 from a boat 100 m out, f0 down over the rail of the highest gallery; and fw and fs a corner with its well and one with its shrine, fa to fe the dead ends in turn from the market out.
+// The eight views a fresh city is judged by (#1792), fixed before it was drawn and found the same way in either plan, so the two ways can be set beside each other: f1 from a boat 300 m out, f2 on the landing, f3 the market, f4 the narrowest lane, f5 where families live, f6 the first sight of the great house, f7 out over it all from the highest street, f8 a street along the slope with its wall, f9 from a boat 100 m out, f0 down over the rail of the highest gallery (in a city with a second level: f9 along a bridge, f0 out from the great building's gallery); and fw and fs a corner with its well and one with its shrine, fa to fe the dead ends in turn from the market out.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -95,6 +95,7 @@ public static class FreshEyes
                     }
             return best;
         }
+        if (plan.above is { } above && name[1] is '9' or '0') return Above(name[1], plan);
         switch (name[1])
         {
             case '1':
@@ -138,6 +139,23 @@ public static class FreshEyes
                 var w = Best(s => !StreetUpkeep.Lane(s), (s, at, way) => ((at - other).magnitude < 60f ? -20f : 0f) + Held(at, way) * 0.6f + Mathf.Min(3f, Mathf.Abs(ground(at + new Vector2(way.y, -way.x) * 17f) - ground(at - new Vector2(way.y, -way.x) * 17f))) + Ahead(at, way) * 0.3f);
                 return Along(w.s, w.k, w.on);
         }
+    }
+
+    static (Vector3, Vector3) Above(char which, CityPlan plan)
+    {
+        var c = plan.above;
+        var quay = plan.quay;
+        if (which == '0')
+        {
+            var (hers, wide) = c.Stem(CityAbove.Queen, CityAbove.Gallery);
+            var way = new Vector3(quay.x - hers.x, 0f, quay.y - hers.z).normalized;
+            var rail = hers + way * (wide + CityAbove.GalleryWide - 0.45f) + Vector3.up * Up;
+            return (rail, new Vector3(quay.x, 4f, quay.y));
+        }
+        var deck = c.Decks().Where(k => k != CityAbove.Queen && c.Ways(k).Length > 1).OrderByDescending(k => c.RoomsOf(k).Count() + c.Ways(k).Length * 2f - (new Vector2(c.Deck(k).at.x, c.Deck(k).at.z) - plan.market).magnitude * 0.03f).First();
+        var span = c.spans.Where(s => s.from == deck || s.to == deck).OrderByDescending(s => c.RoomsOf(s.from == deck ? s.to : s.from).Count()).First();
+        Vector3 a = span.from == deck ? span.a : span.b, b = span.from == deck ? span.b : span.a, along = (b - a).normalized;
+        return (span.At(span.from == deck ? 0.12f : 0.88f) + Vector3.up * Up + Vector3.Cross(Vector3.up, along) * 0.25f, b + Vector3.up * 1.2f);
     }
 
     static bool Seen(Func<Vector2, float> ground, Vector3 eye, Vector3 at)

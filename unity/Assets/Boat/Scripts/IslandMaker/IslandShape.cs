@@ -465,7 +465,7 @@ public sealed class IslandShape
     float Faced(Vector2 p, out float inland, out bool lake, bool saysInland)
     {
         float own = OwnNatural(p, out inland, out lake, saysInland);
-        return recipe.face > 0f ? SeaFace.On(recipe, p, own, worn == null ? inland : Inland(p, out _)) : own;
+        return recipe.face > 0f && worn?.Holds(p) != true ? SeaFace.On(recipe, p, own, inland) : own;
     }
 
     public float LakeBed(Vector2 p) => water == null ? Dry(p) : water.Raised(p, Dry(p));

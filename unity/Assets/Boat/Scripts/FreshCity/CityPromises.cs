@@ -14,8 +14,9 @@ public sealed class CityPromise
 
 public sealed class CityPromises
 {
+    public const string ToAbove = "decks, rooms and the gallery walked to from the landing", IntoTheAir = "nowhere above that one walks off into the air";
     public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f, BoatOff = 300f, BoatEye = 2.4f, RoofHigh = 5f, HungLeast = 0.8f;
-    public const int GalleriesLeast = 5;
+    public const int GalleriesLeast = 5, StairsLeast = 3, MostSaid = 12;
 
     public readonly FreshCity city;
     public readonly List<CityPromise> all = new();
@@ -25,7 +26,7 @@ public sealed class CityPromises
     readonly CityPlan plan;
     readonly CityTheme theme;
 
-    public CityPromises(FreshCity city)
+    public CityPromises(FreshCity city, IReadOnlyCollection<string> refusedBy = null)
     {
         this.city = city;
         level = city.level;
@@ -40,6 +41,8 @@ public sealed class CityPromises
         DoorsReached();
         NothingInAWall();
         TradesFound();
+        bool refused = refusedBy != null && all.Exists(p => !p.Kept && refusedBy.Contains(p.name));
+        if (plan.above != null && !refused) Above();
         if (level.walls != null) all.Add(new CityPromise { name = $"walls over {SteppedWalls.Highest:0} m stepped back", found = $"{level.walls.tall:0} m stand higher, of {level.WallMetres(false) + level.WallMetres(true):0} m" });
         if (SeaFace.Is(city.land.shape.recipe)) Hung();
         full = Full();
@@ -71,9 +74,9 @@ public sealed class CityPromises
     void Homes()
     {
         var p = Add("homes");
-        int wanted = level.Recipe.Homes;
-        p.found = $"{city.plots.Houses} of {wanted}";
-        if (city.plots.Houses < wanted * HomesLeast) p.wrong.Add("too few homes find ground: let people build steeper, or terraces lie closer");
+        int rooms = plan.above?.rooms.Count ?? 0, wanted = level.Recipe.Homes + (plan.above != null ? level.Recipe.above.rooms : 0), found = city.plots.Houses + rooms;
+        p.found = $"{found} of {wanted}{(rooms > 0 ? $", {rooms} of them rooms under the caps" : "")}";
+        if (found < wanted * HomesLeast) p.wrong.Add("too few homes find ground: let people build steeper, or terraces lie closer");
     }
 
     void AtTheirStreets()
@@ -151,7 +154,7 @@ public sealed class CityPromises
         foreach (var h in city.plots.all)
         {
             if ((h.at - p).sqrMagnitude > (h.wide + h.deep) * (h.wide + h.deep)) continue;
-            var type = theme.buildings.First(b => b.name == h.type);
+            var type = CityRecipes.TypeOf(theme, h.type);
             if (type.role == BuildingRole.Sacred || type.wades) continue;
             float wide = Mathf.Min(type.width, h.wide), deep = Mathf.Min(type.depth, h.deep);
             var off = p - (h.at + h.front * (h.deep - deep) * 0.5f);
@@ -177,6 +180,24 @@ public sealed class CityPromises
         p.found = $"{Percent(hung.high)} over {HungInTheFace.Foot:0} m, from {hung.lowest:0} to {hung.highest:0} m; {hung.galleries} galleries one over another; {Percent(hung.bare)} of the face between them bare rock";
         if (hung.high < HungLeast) p.wrong.Add($"only {Percent(hung.high)} of the homes hang higher than {HungInTheFace.Foot:0} m");
         if (hung.galleries < GalleriesLeast) p.wrong.Add($"only {hung.galleries} galleries lie one over another before the landing");
+    }
+
+    void Above()
+    {
+        var c = plan.above;
+        var walked = new AboveWalked(c, level, city.plots);
+        int decks = c.Decks().Count(), stairs = c.Decks().Count(c.Stair);
+        var reached = Add(ToAbove);
+        foreach (string s in walked.unreached) reached.wrong.Add(s);
+        reached.found = $"{decks} decks, {c.rooms.Count} rooms and the queen's gallery, by {stairs} stairs and {c.spans.Count} bridges, {walked.cells * AboveWalked.Cell * AboveWalked.Cell:0} m2 trodden above the ground";
+        var falls = Add(IntoTheAir);
+        foreach (var (at, drop) in walked.falls.Take(MostSaid)) falls.wrong.Add($"one falls {drop:0.0} m {Where(new Vector2(at.x, at.z))} at {at.x:0.0}, {at.y:0.0}, {at.z:0.0}");
+        falls.found = walked.falls.Count == 0 ? "none" : $"{walked.falls.Count} places";
+        var ends = Add("two ways off every deck");
+        foreach (int k in c.Decks())
+            if (c.Ways(k).Length + (c.Stair(k) ? 1 : 0) < (k == CityAbove.Queen ? 1 : 2)) ends.wrong.Add($"{(k == CityAbove.Queen ? "the queen's deck" : c.caps[k].name + "'s deck")} has one way off it");
+        if (stairs < StairsLeast) ends.wrong.Add($"only {stairs} stairs go up");
+        ends.found = $"{decks - ends.wrong.Count} of {decks}";
     }
 
     void DoorsReached()

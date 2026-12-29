@@ -604,6 +604,10 @@ and the sailing word follows once in brackets.
   the hill beyond (C89, `StreetBeds.SetDown`): where a street's bed is cut deep into a hill and leaves the house beside
   it on a face over the street, the house is set down to the street. Not a **street bed**.
 
+**Second level** (a great city's)
+: What the mushroom city has over its streets: a deck round each great stem, rope bridges between them, stairs round
+  the stems, and rooms hung under the caps (`CityAbove`, #1794). The ground stays one height at a place; this lies over it.
+
 **Terrace stair** (a great city's)
 : Where a street on a terrace runs to the terrace's edge over the quay, the street ends at the edge and a stair goes
   down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and

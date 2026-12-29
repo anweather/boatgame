@@ -12,15 +12,69 @@ public static class CapStreetKit
         KitType.Street(Stem, 0.6f, 0.6f, CutStem, "a cap's stem cut off at the hip on a tuff foot, a shelf fungus grown round it that keeps the rope from slipping", "along the quay"),
     };
 
+    static readonly KitType[] AmongCaps =
+    {
+        KitType.Street("lantern stalk", 0.6f, 0.6f, LanternStalk, "a bent stalk as high as a door with a lantern cap hung from its tip, amber after dark", "along the streets and round the market"),
+        KitType.Street("goods in a heap", 1.8f, 1.2f, Heap, "sacks, puffballs and two baskets of small caps, set down where they are sold", "in the market"),
+        KitType.Street("spore stall", 2.4f, 1.8f, SporeStall, "a thick plate of shelf fungus on two heaps of tuff under a young cap on its stalk, its goods laid out by kind, sacks behind it, two lantern caps hung from the rim", "in the market"),
+        KitType.Street("young cap", 0.9f, 0.9f, YoungCap, "a cap no older than the market, twice a person's height: its shade is a stall's roof", "in the market"),
+        KitType.Street("little caps", 1.4f, 1.4f, LittleCaps, "what comes up of itself where it is damp: small caps in a crowd, knee high to breast high, one or two of them alight", "by the doors"),
+    };
+
     static readonly Dictionary<string, string> Named = new()
     {
         ["lamp post"] = "glow post", ["lantern"] = "glow post", ["inn lamp"] = "lantern cap", ["bench"] = "shelf bench", ["bollard"] = Stem, ["stall"] = "parasol stall", ["trough"] = "tuff basin",
         ["well-head"] = "tuff basin", ["inn table"] = "mushroom table", ["inn bench"] = "puffball pouffe",
     };
 
-    static readonly Dictionary<string, Vector3> Flames = new() { ["glow post"] = new Vector3(0.25f, 2.24f, 0.25f), ["lantern cap"] = new Vector3(0.2f, 1.46f, 0.22f), ["mushroom table"] = new Vector3(0.5f, 0.88f, 0.5f) };
+    static readonly Dictionary<string, Vector3> Flames = new() { ["glow post"] = new Vector3(0.25f, 2.24f, 0.25f), ["lantern stalk"] = new Vector3(0.3f, 2.2f, -0.12f), ["lantern cap"] = new Vector3(0.2f, 1.46f, 0.22f), ["mushroom table"] = new Vector3(0.5f, 0.88f, 0.5f) };
 
-    public static KitCity Filled(KitCity c) => c.InTheStreet(Pieces, Named, Flames);
+    public static KitCity Filled(KitCity c)
+    {
+        c.grownFurniture = AmongCaps;
+        return c.InTheStreet(Pieces, Named, Flames);
+    }
+
+    static void LanternStalk(KitRecipe r)
+    {
+        var g = new Grown(r) { at = new Vector3(0.3f, 0f, 0.3f), thrifty = true };
+        g.Tube(new[] { new Vector3(0f, -0.15f, 0f), new Vector3(0.03f, 1.3f, 0.04f), new Vector3(0f, 2.3f, -0.06f), new Vector3(0f, 2.62f, -0.4f) }, t => 0.1f - 0.05f * t, 6, (_, k) => k < 2 ? CityLooks.CapFoot : Flesh);
+        g.thrifty = false;
+        CapCityBark.Lantern(r, new Grown(r), new Vector3(0.3f, 2.62f, -0.12f), 0.32f, 0.27f);
+        r.Begin(KitPart.Tub, CapGrowth.Lantern);
+        r.Add(SolidShape.Dome, CapGrowth.Lantern, new Vector3(0.3f, 2.24f, -0.12f), Vector3.one * 0.2f, Quaternion.identity);
+    }
+
+    static void Heap(KitRecipe r)
+    {
+        var g = new Grown(r) { at = new Vector3(0.9f, 0f, 0.6f) };
+        bool dyed = CapGrowth.U(r.seed, 1, 8641) < 0.3f;
+        for (int k = 0; k < 4; k++) CapCityBark.Sack(g, new Vector3(-0.62f + 0.42f * k, k == 3 ? 0.45f : -0.03f, 0.24f - 0.12f * (k % 2)), 0.26f + 0.06f * CapGrowth.U(r.seed, k, 8642), k, dyed && k % 2 == 0 ? CapGrowth.Dye : CapGrowth.Puff);
+        for (int k = 0; k < 7; k++) CapGrowth.Boulder(g, new Vector3(-0.5f + 0.17f * k, 0.1f + 0.13f * (k % 3 == 1 ? 1f : 0f), -0.34f - 0.1f * (k % 2)), new Vector3(0.13f, 0.11f, 0.12f), 40f * k, k, k % 3 == 0 ? CityLooks.CapSkin : CapGrowth.Puff, 7, 3);
+    }
+
+    static void SporeStall(KitRecipe r)
+    {
+        var mid = new Vector3(1.2f, 0f, 0.9f);
+        CapCityBark.Stall(r, new Grown(r) { at = mid }, r.seed % 64);
+    }
+
+    static void YoungCap(KitRecipe r)
+    {
+        float U(int k) => CapGrowth.U(r.seed, k, 8621);
+        var g = new Grown(r) { at = new Vector3(0.45f, 0f, 0.45f) };
+        float high = 4.6f + 2.4f * U(1), reach = 2.7f + 1.1f * U(2);
+        var lean = new Vector3(0.7f * (U(3) - 0.5f), 0f, 0.7f * (U(4) - 0.5f));
+        g.Tube(new[] { new Vector3(0f, -0.4f, 0f), new Vector3(0f, 0.3f, 0f), lean * 0.3f + Vector3.up * high * 0.5f, lean + Vector3.up * (high + 0.3f) }, t => 0.36f - 0.17f * t, 11, (_, k) => k < 1 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.06f * CapGrowth.Wave(a, r.seed, 3, 7));
+        CapGrowth.Cap(g, new CapForm { at = lean + Vector3.up * high, reach = reach, high = reach * (0.42f + 0.14f * U(5)), droop = 0.12f * reach, inner = 0.2f, tilt = new Vector2(0.25f * (U(6) - 0.5f), 0.25f * (U(7) - 0.5f)), number = r.seed, sides = 24, rings = 8, gills = 28 });
+        CapGrowth.Crowd(g, new Vector3(0.1f, 0f, 0.1f), 1f, 0.6f, 3, r.seed, (_, _) => 0f, 0.3f);
+    }
+
+    static void LittleCaps(KitRecipe r)
+    {
+        var g = new Grown(r) { at = new Vector3(0.7f, 0f, 0.7f) };
+        CapGrowth.Crowd(g, Vector3.zero, 0.75f, 0.75f + 0.75f * CapGrowth.U(r.seed, 1, 8631), 6, r.seed, (_, _) => 0f, 0.3f);
+    }
 
     static void CutStem(KitRecipe r)
     {

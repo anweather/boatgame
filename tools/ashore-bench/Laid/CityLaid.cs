@@ -60,6 +60,7 @@ public sealed class CityLaid
         Console.WriteLine($"{BrinePans.Lay(plan, blocks, ground)} salt pans");
         SquareFlights.Lay(plan, blocks, underfoot);
         Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");
+        Console.WriteLine(CapsAbove.Lay(plan, blocks, ground));
         Console.WriteLine(GirthRopes.Lay(plan, blocks, ground).Said());
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
@@ -133,6 +134,8 @@ public sealed class CityLaid
             Console.WriteLine(CityFolkFree.Said(crowd, plan, shape.beds.runs, 3, view.hour));
             var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried);
             if (people != null) of.stands.Add(people);
+            if (plan.above != null) standing.AddRange(new AboveFolk(plan.above).At(view.hour, 400.0).Select(f => f.at));
+            if (CityFolkStood.StoodAbove(plan, view.hour, eyes, KitBuildings.People(plan.theme.kit)) is { } above) of.stands.Add(above);
         }
         if (view.recipe != null) Console.WriteLine(new CityWeighed(blocks, furniture, squares, standing, view.sunWay).Said(asked.Zip(looks, (name, e) => (name, e.eye, e.at)), plan, underfoot.At) + "\n" + CityWeighed.Kinds(blocks));
         foreach (var type in (Environment.GetEnvironmentVariable("BENCH_MADE_OF") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) Console.WriteLine(CityWeighed.Made(blocks, type));

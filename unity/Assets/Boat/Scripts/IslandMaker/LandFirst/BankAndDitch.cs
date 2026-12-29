@@ -82,15 +82,18 @@ public sealed class WallNear
 
     public WallNear(CityWall wall, float reach)
     {
-        float r = reach + LineBox.Slack;
         foreach (var run in wall.runs)
-            foreach (var (a, b) in run.Segments())
-                for (int j = Of(Mathf.Min(a.y, b.y) - r); j <= Of(Mathf.Max(a.y, b.y) + r); j++)
-                    for (int i = Of(Mathf.Min(a.x, b.x) - r); i <= Of(Mathf.Max(a.x, b.x) + r); i++)
-                    {
-                        if (!cells.TryGetValue(Key(i, j), out var here)) cells[Key(i, j)] = here = new List<(Vector2, Vector2)>();
-                        here.Add((a, b));
-                    }
+            foreach (var (a, b) in run.Segments()) Put(a, b, reach + LineBox.Slack);
+    }
+
+    void Put(Vector2 a, Vector2 b, float r)
+    {
+        for (int j = Of(Mathf.Min(a.y, b.y) - r); j <= Of(Mathf.Max(a.y, b.y) + r); j++)
+            for (int i = Of(Mathf.Min(a.x, b.x) - r); i <= Of(Mathf.Max(a.x, b.x) + r); i++)
+            {
+                if (!cells.TryGetValue(Key(i, j), out var here)) cells[Key(i, j)] = here = new List<(Vector2, Vector2)>();
+                here.Add((a, b));
+            }
     }
 
     static int Of(float v) => Mathf.FloorToInt(v / Side);

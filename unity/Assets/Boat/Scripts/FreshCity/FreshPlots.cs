@@ -17,7 +17,7 @@ public sealed class FreshPlot
 
 public sealed class FreshPlots
 {
-    public const float Off = 0.35f, OffLevel = 0.45f, RowBreak = 2.2f, RoundEvery = 0.5f, NextTo = 0.03f, Keeps = 0.6f, StepApart = 1f, StepLeast = 0.5f;
+    public const float Off = 0.35f, OffLevel = 0.45f, RowBreak = 2.2f, RoundEvery = 0.5f, NextTo = 0.03f, Keeps = 0.6f, StepApart = 1f, StepLeast = 0.5f, OnARing = 0.82f;
 
     CityRecipe Recipe => level.Recipe;
     float GreenPad => Recipe.ground.greenPad;
@@ -65,7 +65,7 @@ public sealed class FreshPlots
 
     void Hall()
     {
-        var hall = new FreshPlot { type = Recipe.great.type, role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = level.HallWide, deep = level.hallDeep, y = level.courts[2].y, district = districts.Kind(Districts.Great) };
+        var hall = new FreshPlot { type = Recipe.great.type, role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = level.HallWide, deep = level.hallDeep, y = districts.queen == null ? level.courts[2].y : level.before[level.hallAt + level.hallFront * (level.hallDeep * 0.5f + 0.4f)], district = districts.Kind(Districts.Great) };
         Pad(hall);
         all.Add(hall);
     }
@@ -157,6 +157,9 @@ public sealed class FreshPlots
         foreach (var w in level.read.land.whales)
             foreach (var r in w.ribs)
                 if (box.Off(r.Foot(1)) < GreatWhale.FootRound || box.Off(r.Foot(-1)) < GreatWhale.FootRound) return false;
+        if (p.role != BuildingRole.Great)
+            foreach (var c in level.read.caps)
+                if (box.Off(c.At) < c.Round * GreatCap.Foot + GreatCap.OffAFoot) return false;
         if (hard != null && BoatHard.Keeps(hard, lane, box)) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
@@ -204,7 +207,7 @@ public sealed class FreshPlots
                 float share = t / far;
                 var way = Vector2.Lerp(Levelled.Side(w, k - 1, side), Levelled.Side(w, k, side), share).normalized;
                 var at = Vector2.Lerp(w.Flat(k - 1), w.Flat(k), share);
-                yield return (new FreshPlot { front = -way, at = at + way * (w.half + (LashedGround.Of(Recipe) ? LashedGround.SetBack : Off) + deep * 0.5f), wide = wide, deep = deep, y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share), on = w }, along + t);
+                yield return (new FreshPlot { front = -way, at = at + way * (w.half + (LashedGround.Ropes(Recipe) ? LashedGround.SetBack : Off) + deep * 0.5f), wide = wide, deep = deep, y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share), on = w }, along + t);
             }
             along += far;
         }
@@ -290,7 +293,7 @@ public sealed class FreshPlots
             if (!Levelled.Dense(d) || Alone(d) || Full(d)) continue;
             foreach (var kind in Recipe.houses.kinds)
             {
-                if (Mathf.Min(from, left) < kind.wide * 0.5f) continue;
+                if (Mathf.Min(from, left) < kind.wide * 0.5f || !Fits(kind, PoorIn(d))) continue;
                 var p = new FreshPlot { type = kind.type, role = kind.poor ? BuildingRole.PoorHouse : BuildingRole.House, front = -way, at = on + way * (0.6f + kind.deep * 0.5f), wide = kind.wide, deep = kind.deep, y = c.YAt(on), district = d };
                 if (!Stood(p)) continue;
                 all.Add(p);
@@ -304,6 +307,7 @@ public sealed class FreshPlots
     {
         foreach (var kind in Recipe.houses.kinds)
         {
+            if (!Fits(kind, d != null && PoorIn(d))) continue;
             var (wide, deep, small) = (kind.wide, kind.deep, kind.poor);
             var p = new FreshPlot { type = kind.type, role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = -way, at = c.at + way * (c.radius + 0.6f + deep * 0.5f + wide * wide / (8f * c.radius)), wide = wide, deep = deep, y = c.y, district = d };
             if (Stood(p)) return p;
@@ -330,7 +334,7 @@ public sealed class FreshPlots
                 foreach (var (tried, along) in Fronts(w, side, Recipe.houses.kinds[0].wide, Recipe.houses.kinds[0].deep, 0.5f))
                 {
                     if (along < free) continue;
-                    var d = districts.At(tried.at) ?? districts.At(tried.at + tried.front * 8f);
+                    var d = StemRows.Of(level, w, tried.at) ?? districts.At(tried.at) ?? districts.At(tried.at + tried.front * 8f);
                     if (d == null || d.kind is Districts.Gardens || Alone(d) || Levelled.Dense(d) != dense || Full(d)) continue;
                     var home = Sized(tried, d);
                     if (home == null) continue;
@@ -338,18 +342,22 @@ public sealed class FreshPlots
                     row++;
                     float gap = d.apart <= 0f ? 0.12f : d.apart * (0.5f + Seeded.Unit(1793, all.Count));
                     if (row % Recipe.houses.gapEvery == 0) gap = Mathf.Max(gap, RowBreak);
-                    free = along + (home.wide + Recipe.houses.kinds[0].wide) * 0.5f + gap;
+                    free = along + (home.wide + Recipe.houses.kinds[0].wide) * 0.5f * (w.ring ? OnARing : 1f) + gap;
                 }
             }
     }
 
+    bool PoorIn(District d) => Array.IndexOf(Recipe.houses.poorIn, d.kind) >= 0;
+
+    bool Fits(HomeRecipe kind, bool poorHere) => !kind.poor || poorHere || !Recipe.houses.poorApart;
+
     FreshPlot Sized(FreshPlot at, District d)
     {
-        bool poor = Array.IndexOf(Recipe.houses.poorIn, d.kind) >= 0;
+        bool poor = PoorIn(d);
         var best = Recipe.houses.kinds[0];
         foreach (var kind in Recipe.houses.kinds)
         {
-            if (poor && !kind.poor) continue;
+            if (poor && !kind.poor || !Fits(kind, poor)) continue;
             var (wide, deep, small) = (kind.wide, kind.deep, kind.poor);
             var p = new FreshPlot { type = kind.type, role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = at.front, wide = wide, deep = deep, y = at.y, on = at.on, district = d };
             p.at = at.at + at.front * (best.deep * 0.5f - deep * 0.5f);
@@ -363,7 +371,7 @@ public sealed class FreshPlots
 
     bool Alone(District d) => Recipe.great.alone && d.kind == Districts.Great;
 
-    bool Full(District d) => all.Count(p => p.Home && FreshTerraces.Shared(p.district.kind) == FreshTerraces.Shared(d.kind)) >= Recipe.HomesIn(FreshTerraces.Shared(d.kind));
+    bool Full(District d) => StemRows.Of(level) ? Houses >= Recipe.Homes : all.Count(p => p.Home && FreshTerraces.Shared(p.district.kind) == FreshTerraces.Shared(d.kind)) >= Recipe.HomesIn(FreshTerraces.Shared(d.kind));
 
     public int Houses => all.Count(p => p.Home);
 }

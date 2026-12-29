@@ -33,7 +33,7 @@ public struct CrowdFigure
 public sealed class CrowdSettings
 {
     public float cellMetres = 0.5f, bodyMetres = 0.4f, sideShare = 0.5f, sideGive = 0.3f, standSearchMetres = 30f;
-    public float doorStepMetres = 1.3f, doorSpreadMetres = 1.8f, workOutMetres = 1.8f, workSpreadMetres = 6f, stallMetres = 1.2f, keeperMetres = 1f;
+    public float doorStepMetres = 1.3f, doorSpreadMetres = 1.8f, workOutMetres = 1.8f, workSpreadMetres = 6f, worksWideMetres = 15f, stallMetres = 1.2f, keeperMetres = 1f;
     public float thingMetres = 0.15f, fireLean = 2.5f, innMetres = 25f, cupFromMetres = 1.2f, cupSpreadMetres = 2.5f;
     public int tableSeats = 3;
     public float benchSeatMetres = 0.55f, benchMetres = 30f, indexMetres = 32f, bucketHours = 0.25f, indexPadMetres = 4f;
@@ -319,7 +319,7 @@ public sealed class CityCrowd
             float r = Mathf.Sqrt(b.width * b.width + b.depth * b.depth) * 0.5f + pad;
             Box(b.at - Vector2.one * r, b.at + Vector2.one * r, (c, p) =>
             {
-                if (b.Holds(p, pad) && (g.boards == null || !g.boards(p))) free[c] = false;
+                if (b.Holds(p, pad) && (g.boards == null || g.decks.Count > 0 || !g.boards(p))) free[c] = false;
             });
         }
         float past = settings.thingMetres + settings.cellMetres * 0.7072f;
@@ -612,6 +612,19 @@ public sealed class CityCrowd
         return Snap(spot.door + f * settings.doorStepMetres + side * ((U(p, salt) - 0.5f) * settings.doorSpreadMetres));
     }
 
+    const int WorksTries = 10;
+
+    Vector2 AboutTheWorks(Person p, Vector2 from)
+    {
+        for (int k = 0; k < WorksTries; k++)
+        {
+            float a = U(p, 60 + k) * Mathf.PI * 2f, r = settings.worksWideMetres * Mathf.Sqrt(0.04f + 0.96f * U(p, 80 + k));
+            var at = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            if (Free(at) && (town.ground?.Dry(at) ?? true)) return at;
+        }
+        return Snap(from);
+    }
+
     Vector2 Snap(Vector2 p)
     {
         if (Free(p)) return p;
@@ -803,6 +816,12 @@ public sealed class CityCrowd
         {
             want = DoorStep(p, p.owedBy.home, part.at, 43);
             toward = p.owedBy.home.door;
+        }
+        else if (spot != null && town.kind == SettlementKind.City && part.doing == Doing.Work && Townsfolk.BigWorks(spot))
+        {
+            var from = spot.front.sqrMagnitude > 1e-6f ? spot.door + spot.front.normalized * s.workOutMetres : spot.at;
+            want = AboutTheWorks(p, from);
+            toward = from;
         }
         else if (spot != null && spot.front.sqrMagnitude > 1e-6f && (part.doing == Doing.Work || part.doing == Doing.Rest || part.doing == Doing.Linger || part.doing == Doing.Great || part.doing == Doing.Gather || part.doing == Doing.Hold || part.doing == Doing.Watch || part.doing == Doing.Market))
         {

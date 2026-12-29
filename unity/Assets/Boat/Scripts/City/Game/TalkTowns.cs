@@ -91,6 +91,7 @@ public static partial class TalkTowns
                 t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, byYard = p.byYard, dwellers = sizes[h], flat = sizes.Length > 1 ? h + 1 : 0, zone = ZoneOf(p.zone) });
         }
         t.ground = GroundOf(plan);
+        if (plan.ships != null || plan.furniture.Exists(f => f.kind == StallUnderACap)) SquareCalls.AtTheStalls(t);
         return t;
     }
 
@@ -98,7 +99,7 @@ public static partial class TalkTowns
 
     public static TownGround GroundOf(CityPlan plan)
     {
-        var g = new TownGround { marketRadius = plan.marketRadius, boards = plan.ships != null ? OnHerWays(plan) : null };
+        var g = new TownGround { marketRadius = plan.marketRadius, boards = plan.ships != null ? OnHerWays(plan) : plan.boarded ? OnTheWalks(plan) : null };
         foreach (var p in plan.plots)
             if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
         foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
@@ -120,7 +121,7 @@ public static partial class TalkTowns
         {
             var thing = new TalkThing { at = f.at, facing = f.facing.sqrMagnitude > 1e-6f ? f.facing.normalized : Vector2.up };
             if (f.kind == "bench") g.benches.Add(thing);
-            else if (f.kind == "stall" || f.kind == "raft stall") g.stalls.Add(thing);
+            else if (f.kind is "stall" or "raft stall" or StallUnderACap) g.stalls.Add(thing);
             else if (f.kind == "well-head") g.wells.Add(thing);
             else if (f.kind == "inn table") g.tables.Add(thing);
             else if (f.kind == "inn bench") g.tableBenches.Add(thing);
@@ -129,6 +130,8 @@ public static partial class TalkTowns
         }
         return g;
     }
+
+    const string StallUnderACap = "spore stall";
 
     static void Decks(TownGround g, CityArea a)
     {
@@ -200,6 +203,20 @@ public static partial class TalkTowns
 
     public const float FromAnEnd = 0.4f, WaysTouch = 0.6f, ADeckIsWider = 4.5f, StepsOver = 0.5f, HerWaysMeet = 4.2f;
 
+    const float FromTheEdge = 0.25f, InOnADeck = 0.7f;
+
+    static System.Predicate<Vector2> OnTheWalks(CityPlan plan)
+    {
+        var boards = new CityUnderfoot(null);
+        foreach (var s in plan.streets)
+            for (int k = 1; k < s.way.points.Count; k++)
+                boards.Add(new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z), new Vector2(s.way.points[k].x, s.way.points[k].z), Mathf.Min(s.way.halfWidth, CityBoardwalks.WideMost * 0.5f) - FromTheEdge, 0f);
+        var decks = plan.areas.FindAll(a => a.radius > 0f);
+        return p => boards.OnBoards(p) != null || decks.Exists(a => a.form != null ? a.form.Off(p) < -InOnADeck && !a.form.InTheWater(p, InOnADeck) : (a.at - p).magnitude < a.radius - InOnADeck);
+    }
+
+    const float BehindAStall = 1.4f, BeforeAStall = 3.6f, AStallsHalf = 1.5f;
+
     static System.Predicate<Vector2> OnHerWays(CityPlan plan)
     {
         var boards = new CityUnderfoot(null);
@@ -216,6 +233,8 @@ public static partial class TalkTowns
             Vector2 first = End(w[0], w[1]), last = End(w[w.Count - 1], w[w.Count - 2]);
             for (int k = 1; k < w.Count; k++) boards.Add(k == 1 ? first : w[k - 1], k == w.Count - 1 ? last : w[k], plan.streets[s].way.halfWidth, 0f);
         }
+        foreach (var f in plan.furniture)
+            if (f.kind == "stall") boards.Add(f.at - f.facing.normalized * BehindAStall, f.at + f.facing.normalized * BeforeAStall, AStallsHalf, 0f);
         return p => boards.OnBoards(p) != null;
     }
 

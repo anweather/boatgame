@@ -10,7 +10,7 @@ marked *proposed* is this writer's, for the owner to keep or change.
 A town that lives inside a mushroom wood. Its houses ring the pale stems of giant caps and climb up into them; the cap
 itself is the roof, a red-brown dome 15 to 40 m over the ground. Rope bridges of shelf-fungus boards run from cap to cap
 high in the canopy, and the poor live below in the low roots. No other city is roofed by something that grows, and no
-other city glows: at dusk the glow moss on every stem lights, and the town shines out over the sea.
+other city glows: at dusk the lantern caps light amber, the moss a little green low on the stems, and the town shines out over the sea.
 
 It is the only great city with no earthwork (`caps.levels = false`): nothing is levelled, the town takes the wood as it
 stands. Its one yard, the root slip, lies among the low roots by the water.
@@ -21,7 +21,7 @@ By day: domes of red caps over the wood, rope bridges strung between them (`caps
 lilac sand at the waterline and puffball hills on the high ground. The queen cap stands over all, its hall seeing open
 sea on every one of the 16 bearings at seed 4's Vidukin.
 
-By night: the whole town glowing at dusk; two lanterns at each end of every rope bridge (80 lanterns at Vidukin, over
+By night: the whole town glowing amber at dusk, on people, ground and gills (amber leads, the user, 28 December 2026); two lanterns at each end of every rope bridge (80 lanterns at Vidukin, over
 2,001 m of bridges), glow posts along the ring road, and the field guide's own signs of the wood: spores glowing on the
 water at night, clouds of spore moths rising from the caps at dusk.
 

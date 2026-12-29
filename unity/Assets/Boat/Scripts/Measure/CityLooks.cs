@@ -9,7 +9,7 @@ using UnityEngine;
 public static class CityLooks
 {
     public const string Flag = "-city-looks";
-    const float Noon = 12f, Dusk = 18.3f, Settles = 6f, ReadyWithin = 120f, Back = 24f, OverTheSea = 3f;
+    const float AfterDark = 21f, Noon = 12f, Dusk = 18.3f, Settles = 6f, ReadyWithin = 120f, Back = 24f, OverTheSea = 3f;
     const int NamedMost = 9;
 
     static readonly string[] AtDusk = { "quay", "sea-300m", "market1", "main0" };
@@ -23,7 +23,7 @@ public static class CityLooks
         float until = GameClock.Time + ReadyWithin;
         while (GameClock.Time < until && (CityFaces.People == null || !CityFaces.People.Ready || CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
         var eyes = Eyes(c);
-        foreach (var (hour, of, when) in new[] { (Noon, eyes, ""), (Dusk, eyes.Where(e => AtDusk.Contains(e.name)).ToList(), "dusk ") })
+        foreach (var (hour, of, when) in new[] { (Noon, eyes, ""), (Dusk, eyes.Where(e => AtDusk.Contains(e.name)).ToList(), "dusk "), (AfterDark, eyes.Where(e => AtDusk.Contains(e.name)).ToList(), "night ") })
             foreach (var (name, eye, at) in of)
             {
                 if (Sailor.Mine == null) yield break;

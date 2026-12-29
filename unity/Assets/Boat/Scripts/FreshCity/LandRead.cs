@@ -4,7 +4,7 @@ using UnityEngine;
 // Step 2 of a fresh city (#1792): what the worn land offers, a map of each and no plan yet: how steep it is, where the streams run and what they flood, where the ground is dry and level, the ridges, the shelter from the weather, where a ship finds deep water, and the best harbour of the whole shore with the reasons in numbers.
 public sealed class LandRead
 {
-    public const float FloodOver = 1.3f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, WhaleWorth = 1.2f, WhaleOff = 34f, WhaleWithin = 70f, Surely = 1.0001f;
+    public const float FloodOver = 1.3f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, WhaleWorth = 1.2f, CapsBehind = 120f, CapsWithin = 160f, CapsEnough = 9f, CapsWorth = 2.2f, WhaleOff = 34f, WhaleWithin = 70f, Surely = 1.0001f;
 
     public CityRecipe Recipe => land.recipe;
     public float ShipDeep => Recipe.read.shipDeep;
@@ -17,6 +17,7 @@ public sealed class LandRead
     public readonly LandField slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth, alongWater;
     public readonly int[] streamAt;
     public readonly List<Vector2> springs = new();
+    public readonly List<GreatCap> caps = new();
     public Harbour harbour;
 
     public sealed class Harbour
@@ -43,6 +44,7 @@ public sealed class LandRead
         ridge = h.Like();
         for (int c = 0; c < h.v.Length; c++) ridge.v[c] = h.v[c] > 0f ? h.v[c] - broad.v[c] : 0f;
         shelter = LandField.Of(h.wide, h.cell, h.from, Sheltered);
+        caps = land.recipe.land.caps > 0 ? GreatCap.Grown(this, land.recipe.land.caps) : new();
         toDeep = Deep();
         harbour = BestHarbour();
     }
@@ -55,6 +57,7 @@ public sealed class LandRead
         this.town = town;
         (slope, toStream, overStream, ridge, shelter, toDeep, smooth, alongWater, streamAt) = (over.slope, over.toStream, over.overStream, over.ridge, over.shelter, over.toDeep, over.smooth, over.alongWater, over.streamAt);
         springs = over.springs;
+        caps = over.caps;
         flood = over.flood.Like();
         for (int c = 0; c < flood.v.Length; c++) flood.v[c] = town.taken[c] ? 1f : over.flood.v[c];
         harbour = new Harbour { shore = town.gate, seaward = town.toTheCity, deepOff = 0f };
@@ -191,6 +194,7 @@ public sealed class LandRead
         float bank = Mathf.Max(0f, h[at - o.seaward * 30f] - 4f);
         o.score = o.sheltered * 1f + o.ground * 1.6f + o.water * 1.1f - o.deepOff / LongestDredge * 0.5f - bank * 0.12f;
         o.score += GirthRows.AsAQuay(this, at);
+        if (caps.Count > 0) o.score += Mathf.Min(1f, GreatCap.Shade(caps, at - o.seaward * CapsBehind, CapsWithin) / CapsEnough) * CapsWorth;
         foreach (var w in land.whales) o.score += WhaleWorth * Mathf.Clamp01(1f - Mathf.Abs((w.Tail - at).magnitude - WhaleOff) / WhaleWithin) / land.whales.Count * 3f;
         return o;
     }

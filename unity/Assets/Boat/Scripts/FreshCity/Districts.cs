@@ -27,6 +27,7 @@ public sealed class Districts
     public Vector2 quay, seaward, market, great, ford, inland, works, fields, thing, joins;
     public bool hasFord;
     public GreatWhale whale;
+    public readonly GreatCap queen;
     public readonly GirthRows body;
 
     public Districts(LandRead read)
@@ -48,9 +49,13 @@ public sealed class Districts
         var fromFord = Walk(ford);
         var fromFields = Walk(fields);
         var (m, g) = (Recipe.market, Recipe.great);
-        market = Best(p => InReach(fromQuay, quay, p, m.least, m.most), p => fromQuay[p] + (hasFord ? fromFord[p] * 0.8f : 0f) + fromFields[p] * 0.8f + Level(p, 26f) * m.level + Flooded(p, 24f) * m.dry + (m.water > 0f ? Mathf.Abs(read.toStream[p] - m.radius - 3f) * m.water : Mathf.Max(0f, 45f - read.toStream[p]) * 4f));
+        market = Best(p => InReach(fromQuay, quay, p, m.least, m.most), p => fromQuay[p] + (hasFord ? fromFord[p] * 0.8f : 0f) + fromFields[p] * 0.8f + Level(p, 26f) * m.level + Flooded(p, 24f) * m.dry + (m.water > 0f ? Mathf.Abs(read.toStream[p] - m.radius - 3f) * m.water : Mathf.Max(0f, 45f - read.toStream[p]) * 4f) + StemRows.AsAMarket(read, p, m.radius));
         fromMarket = WalkedFromMarket();
-        great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.ridge[p], -2f, 8f) * g.ridge + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 24f) * g.level - fromMarket[p] * g.near - Flooded(p, 24f) * 5f));
+        bool MayBeGreat(Vector2 p) => InReach(fromMarket, market, p, g.least, g.most);
+        float AsTheGreat(Vector2 p) => -(Sees(p) * g.seen + Mathf.Clamp(read.ridge[p], -2f, 8f) * g.ridge + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 24f) * g.level - fromMarket[p] * g.near - Flooded(p, 24f) * 5f);
+        queen = StemRows.TheQueen(this, MayBeGreat, AsTheGreat);
+        great = queen != null ? queen.At + (market - queen.At).normalized * (g.wide * 0.5f + StemRows.BeforeHer + g.radius) : Best(MayBeGreat, AsTheGreat);
+        if (queen != null) read.caps.RemoveAll(c => (c.At - queen.At).magnitude < StemRows.HerGround || StemRows.HidesHer(quay, queen, c));
         works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f);
         if (DikeGrid.Of(Recipe))
         {

@@ -174,6 +174,7 @@ public sealed class CitySums
         underfoot = new CityUnderfoot(ground);
         blocks.Walkways(plan, ground, sea, underfoot);
         decks = CityDecks.Lay(plan, blocks, underfoot, ground, sea);
+        CityGround.QuaysUnderfoot(plan, underfoot);
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();
@@ -185,6 +186,7 @@ public sealed class CitySums
         earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
         steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         GreatBones.Lay(plan, blocks, ground);
+        CapsAbove.Lay(plan, blocks, ground);
         BrinePans.Lay(plan, blocks, ground);
         SquareFlights.Lay(plan, blocks, underfoot);
         if (shape != null) SquareEdges.Lay(plan, blocks, shape.beds.runs, ground);

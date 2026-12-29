@@ -41,7 +41,7 @@ public struct WallForm
 public static class CapGrowth
 {
     public const string Flesh = "cap.capflesh", Shelf = "cap.shelf", Puff = "cap.puffball", Moss = "cap.glowmoss", Tuff = "cap.tuff", Lilac = "cap.lilac", Dye = "cap.dye", Lantern = "cap.lantern";
-    public const string WornTuff = Tuff + KitMesh.Worn, WornShelf = Shelf + KitMesh.Worn, WornFlesh = Flesh + KitMesh.Worn;
+    public const string WornTuff = Tuff + KitMesh.Worn, WornShelf = Shelf + KitMesh.Worn, WornFlesh = Flesh + KitMesh.Worn, WornMoss = Moss + KitMesh.Worn;
     const float Round = 2f * Mathf.PI;
 
     public static float U(int number, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(number, k, salt);

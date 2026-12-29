@@ -27,7 +27,7 @@ public sealed class FreshStrip
 public sealed class Levelled
 {
     public const float Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, InFront = 0.2f, AtTheRim = 1.4f, OnDryGround = 0.3f, InTheShallows = -2f, BesideTheHard = 2.2f, HeldFrom = 0.45f, Shows = 1f, BankRound = 1.5f, FootAt = 0.9f, Shoulder = 0.7f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
-    public const float ForTheHouse = 0.6f, QuayRadius = 14f, GateRadius = 6f, TownReach = 300f, WallThick = 0.3f;
+    public const float ForTheHouse = 0.6f, QuayRadius = 14f, GateRadius = 6f, TownReach = 300f, WallThick = 0.3f, FelledBy = 1.2f;
 
     public CityRecipe Recipe => read.Recipe;
     public bool Inland => Recipe.town != null;
@@ -53,6 +53,7 @@ public sealed class Levelled
     public LandField ground;
     public readonly List<FreshCourt> courts = new(), corners = new();
     public readonly List<FreshWay> ways = new();
+    public readonly List<(GreatCap cap, FreshWay ring)> stems = new();
     public readonly List<FreshStrip> strips = new();
     public readonly List<EarthRun> runs = new();
     public int[] owner;
@@ -70,6 +71,7 @@ public sealed class Levelled
         Court("landing", Inland ? "where the road comes in" : "the landing", d.quay - d.seaward * 6f, Inland ? GateRadius : QuayRadius, 3f, Recipe.landing);
         Court("market", "the market", d.market, MarketRadius, 9f, Recipe.market.square);
         Court("great", Recipe.great.court, d.great, GreatRadius, 5f, Recipe.great.square);
+        if (read.caps.Count > 0) read.caps.RemoveAll(c => courts.Exists(o => o.Off(c.At) < c.Round + FelledBy) || BeforeTheShips(c.At) || main.all.Exists(w => w.Nearest(c.At, out _) < w.half + c.Round + FelledBy));
         hard = new FreshWay { name = Inland ? "Town's End" : "The Hard", why = Inland ? "where the road comes in" : "from the ships to the landing", main = true, rank = RoadRank.Major, half = Inland ? Recipe.streets.mainHalf : 4f };
         float low = Inland ? Mathf.Max(OverSea, before[d.read.harbour.shore]) : OverDeck;
         var to = courts[0].at - d.read.harbour.shore;
@@ -138,6 +140,12 @@ public sealed class Levelled
     void HallGround()
     {
         var c = courts[2];
+        if (main.districts.queen is { } queen)
+        {
+            (hallAt, hallFront, hallDeep) = (queen.At, (c.at - queen.At).normalized, Recipe.great.deeps[0]);
+            if (StemRows.HerRing(this) is { } ring) ways.Add(ring);
+            return;
+        }
         float best = float.MaxValue;
         foreach (float deep in Recipe.great.deeps)
             for (int k = 0; k < 48; k++)

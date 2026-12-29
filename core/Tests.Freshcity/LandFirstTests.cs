@@ -10,7 +10,7 @@ using NUnit.Framework;
 [TestFixture, NonParallelizable]
 public sealed class LandFirstTests
 {
-    public static readonly string[] Kinds = { "chalk", "cone", "stilt", "salt", "bone", "cliff" };
+    public static readonly string[] Kinds = { "chalk", "cone", "stilt", "salt", "bone", "cliff", "caps" };
 
     static string Folder()
     {
@@ -91,6 +91,7 @@ public sealed class LandFirstTests
         CityPlan was = sites.city, now = back.sites.city;
         Assert.That((now.pans.Count, now.bones.Count, now.planted.Count, now.hall), Is.EqualTo((was.pans.Count, was.bones.Count, was.planted.Count, was.hall)));
         Assert.That(now.marketForm?.shape, Is.EqualTo(was.marketForm?.shape));
+        Assert.That((now.uncut, now.above?.caps.Count, now.above?.spans.Count, now.above?.rooms.Count, now.above?.queenHead), Is.EqualTo((was.uncut, was.above?.caps.Count, was.above?.spans.Count, was.above?.rooms.Count, was.above?.queenHead)));
         Assert.That(now.OffTheMarket(was.quay), Is.EqualTo(was.OffTheMarket(was.quay)));
         for (float x = -600f; x <= 600f; x += 23f)
             for (float y = -600f; y <= 600f; y += 23f)
