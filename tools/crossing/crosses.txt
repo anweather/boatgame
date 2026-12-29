@@ -1626,6 +1626,7 @@ Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
+Look/LeafedWood.cs
 Look/PalmCut.cs
 Look/PlantAfar.cs
 Look/PlantAfarKept.cs

@@ -2197,6 +2197,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafBrush.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/LeafedWood.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PalmCut.cs"                                      Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantAfar.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantAfarKept.cs"                                Module="look" />

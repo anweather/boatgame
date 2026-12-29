@@ -88,4 +88,22 @@ public class IslandPlantShapesLeafedTests
                 if (PlantAfarKept.Has($"own {kind} {shape} 2", out _)) Assert.AreEqual(IslandPlantShapes.Make(kind, shape, IslandPlantShapes.Level.Whole).verts.Max(v => v.y), high, 0.03f * high, $"{kind} {shape}, beside the plant itself");
             }
     }
+
+    [TestCase(IslandPlant.Oak, LeafSheet.Downs)]
+    [TestCase(IslandPlant.ButtressTree, LeafSheet.Jungle)]
+    [TestCase(IslandPlant.RedPine, LeafSheet.Fells)]
+    [TestCase(IslandPlant.UmbrellaThorn, LeafSheet.Dry)]
+    public void ATreeFartherOffStandsOnATrunkThatReachesItsCrown(IslandPlant kind, LeafSheet sheet)
+    {
+        foreach (var level in new[] { IslandPlantShapes.Level.Low, IslandPlantShapes.Level.Far })
+        {
+            var tree = IslandPlantShapes.Leafed(kind, 0, level, sheet);
+            var crown = LeafedWood.Without(sheet, tree);
+            var wood = tree.verts.Except(crown.verts).ToList();
+            float tall = tree.verts.Max(v => v.y);
+            Assert.That(wood.Min(v => v.y), Is.LessThan(0.05f * tall), $"{kind} {level}");
+            Assert.That(wood.Max(v => v.y), Is.GreaterThan(crown.verts.Min(v => v.y)), $"{kind} {level}");
+            Assert.That(wood.Where(v => v.y < 0.2f * tall).Max(v => new Vector2(v.x, v.z).magnitude), Is.LessThan(0.35f * tall), $"{kind} {level}");
+        }
+    }
 }
