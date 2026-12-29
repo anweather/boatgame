@@ -20,6 +20,8 @@ public struct LivingStood
     public Vector2 at;
     public float size, high, turn, stem, crown, sunk;
     public bool old;
+
+    public bool Hedge => !old && kind == IslandPlant.Hawthorn;
 }
 
 public interface ILivingGround
