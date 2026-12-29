@@ -10,6 +10,7 @@ float _SunDim;
 static float BlueBehind = 0.0, BlueShut = 0.0, BlueUp = 1.0;
 float4 _Afterglow;
 float4 _SunsetBlue;
+half4 _SeaDusk;
 
 static const half3 BlueLum = half3(0.2126, 0.7152, 0.0722);
 static const half3 BlueDeep = half3(0.0125, 0.074, 0.172), BlueDull = half3(0.0155, 0.059, 0.14), BlueDullStirred = half3(0.0135, 0.059, 0.112);
@@ -25,7 +26,7 @@ static const half3 BlueIntoTurn = half3(0.3, 0.1, 0.0), BlueStirred = half3(0.00
 static const float BlueLiftLow = 0.35, BlueLiftAway = 0.9, BlueLiftBehind = 0.42, BlueLiftHigh = 0.2;
 static const half3 BlueSkyTint = half3(0.5, 1.01, 1.68), BlueSkyWarm = half3(2.3, 0.86, 0.36);
 static const float BlueBehindFrom = 0.62, BlueBehindWhole = -0.55, BlueGreyFrom = 0.25, BlueGreyWhole = 0.5, BlueGreyHides = 0.88;
-static const float BlueSkyGain = 1.75, BlueSkyFalls = 0.35, BlueWarmed = 0.7, BlueWarmGain = 2.0, BlueWarmFrom = 0.8, BlueWarmWhole = 0.98;
+static const float BlueSkyGain = 1.75, BlueSkyFalls = 0.35, BlueWarmed = 0.7, BlueWarmFrom = 0.8, BlueWarmWhole = 0.98;
 static const float BlueLowMirrors = 0.6, BlueBehindMirrors = 0.85, BlueRosy = 0.7, BlueLowGrazing = 0.3, BlueLowSunward = 0.06, BlueLowFrom = 0.2, BlueLowFull = 0.5, BlueGrazingMore = 1.55;
 static const float BlueDarkFrom = 0.55, BlueDarkTaken = 0.5, BlueShoalKept = 0.8, BlueShoal = 2.0, BlueOpen = 14.0;
 static const float BlueSkyTinted = 0.88, BlueDuskMirrors = 0.9, BlueDuskBacks = 0.6;
@@ -126,7 +127,7 @@ half3 BlueSky(half3 sky, half3 light, float sunY, float sunward)
     float dusk = saturate(_Afterglow.x);
     half3 day = lerp(sky, level * BlueSkyTint, BlueSkyTinted) * lerp(gain, 1.0, saturate(_Night.x));
     sky = lerp(sky, level * BlueRose, BlueRosy * BlueBehind * (1.0 - dusk) * (1.0 - saturate(_Night.x)));
-    half3 low = lerp(sky, lerp(lerp(sky, level * BlueSkyWarm, BlueWarmed * sunward), sky, dusk) * BlueWarmGain, max(smoothstep(-0.05, 0.03, sunY), dusk));
+    half3 low = lerp(sky, lerp(lerp(sky, level * BlueSkyWarm, BlueWarmed * sunward), sky, dusk) * _SeaDusk.rgb, max(smoothstep(-0.05, 0.03, sunY), dusk));
     return lerp(lerp(low, day, BlueUp), grey, BlueShut);
 }
 

@@ -28,5 +28,11 @@ public static class ClearEvening
 
     public static float Shown(WeatherCells.Local here, float fog, bool on, float held) => !on ? 0f : held >= 0f ? Mathf.Clamp01(held) : Of(here, fog);
 
+    public const float SeaMirrorsLow = 2f;
+
+    public static readonly Vector3 SeaTint = new(0.66f, 0.97f, 1.32f);
+
+    public static Vector4 Sea(float clear, float glow) => Vector3.Lerp(Vector3.one, SeaTint, Mathf.Clamp01(clear) * Mathf.Clamp01(glow)) * SeaMirrorsLow;
+
     public static bool Drawn(string looks, float afterglow) => On && afterglow > 0f && (looks == SkyLooks.All || looks == SkyLooks.Mixed);
 }

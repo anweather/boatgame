@@ -53,4 +53,12 @@ public class ClearEveningTests
         for (float up = 3f; up > -12f; up -= 0.5f) Assert.That(Afterglow.Shown(1f, Up(up), 1f, 0f), Is.EqualTo(Afterglow.Shown(1f, Up(up), 1f)));
         Assert.That(Afterglow.Shown(1f, Up(-2f), 1f).w, Is.Zero);
     }
+
+    [Test]
+    public void TheSeaKeepsItsDuskButInAClearEvening()
+    {
+        Assert.That((Vector3)ClearEvening.Sea(0f, 1f), Is.EqualTo(Vector3.one * ClearEvening.SeaMirrorsLow));
+        Assert.That((Vector3)ClearEvening.Sea(1f, 0f), Is.EqualTo(Vector3.one * ClearEvening.SeaMirrorsLow));
+        Assert.That(ClearEvening.Sea(1f, 1f).z, Is.GreaterThan(ClearEvening.Sea(1f, 1f).x * 1.5f));
+    }
 }

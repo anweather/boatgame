@@ -304,6 +304,7 @@ public static class Program
         float clear = ClearEvening.Shown(here, 0f, Look("clear-evening") > 0f, Environment.GetEnvironmentVariable("BENCH_CLEAR_EVENING") is { Length: > 0 } held ? Number(held) : ClearEvening.ByTheWeather);
         Global("_SunsetBlue", untinted, SunsetBlue.Deepened(Look("sunset-blue"), trueSun.y) * Afterglow.DarksLeft(Look("afterglow"), trueSun.y, clear), SunsetBlue.Pivot, SunsetBlue.Least);
         Four("_Afterglow", Afterglow.Shown(Look("afterglow"), trueSun.y, 1f, clear));
+        Four("_SeaDusk", ClearEvening.Sea(clear, Afterglow.Shown(Look("afterglow"), trueSun.y, 1f, clear).x));
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Vector4[] storms = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];

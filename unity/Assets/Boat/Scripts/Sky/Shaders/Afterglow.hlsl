@@ -88,7 +88,7 @@ float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float h
     body += GlowBreath * ((1.0 - toward) * (GlowBreathLeast + lit * lit) * smoothstep(6.5, 4.0, _Afterglow.y));
     float3 violet = (lerp(body, GlowViolet, 0.13 * min(_Afterglow.y, 5.0)) * (exp2(-0.10 * _Afterglow.y) * (1.0 - GlowClears * smoothstep(0.02, 0.2, x))) + GlowTint(x)) * _Afterglow.z;
 #ifdef SKY_CLEAR_EVENING
-    violet = lerp(violet, ClearOnCloud(d, toward, exp(-ClearSkin * od), seen, GlowReaches(p.y, dist, toward), storm), _Afterglow.w);
+    violet = lerp(violet, ClearOnCloud(d, sun, p, dist, toward, exp(-ClearSkin * od), seen, GlowReaches(p.y, dist, toward), storm), _Afterglow.w);
 #endif
     return violet;
 }

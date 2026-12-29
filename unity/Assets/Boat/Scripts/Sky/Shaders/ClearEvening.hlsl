@@ -24,6 +24,7 @@ static const float3 ClearMauveAway = float3(0.4508, 0.2789, 0.2831);
 static const float3 ClearDull = float3(0.1620, 0.1590, 0.2232);
 static const float ClearFades = 0.1, ClearFadesFrom = 1.0, ClearGoes = 0.42, ClearGoesFrom = 3.5, ClearSkin = 0.9, ClearPlaceRise = 2.6, ClearPlaceWide = 40.0;
 static const float ClearBand = 1.4, ClearBandClimbs = 1.1, ClearPlaceGoes = 0.6, ClearPlaceGoesFrom = 2.5;
+static const float ClearLumpSize = 4800.0, ClearLumpStep = 220.0, ClearLumpRise = 0.45, ClearLumpSoft = 0.0001, ClearReliefShown = 1.5, ClearUnderKept = 0.1, ClearUnderTill = 0.6;
 
 float ClearDims()
 {
@@ -57,12 +58,26 @@ float3 ClearOnHighThick(float3 d, float toward, float reached, float thin, float
     return lerp(ClearDull, seen, reached) * ClearDims();
 }
 
-float3 ClearOnCloud(float3 d, float toward, float open, float highIn, float reached, float storm)
+float ClearLumps(float3 q, float lod)
+{
+    return SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / ClearLumpSize, lod).r;
+}
+
+float ClearRelief(float3 p, float3 sun, float dist)
+{
+    float3 q = float3(p.x + _CloudWind.x + _CloudBy.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z);
+    float3 way = float3(sun.x, ClearLumpRise, sun.z) * ClearLumpStep;
+    float lod = max(log2(dist * ClearLumpSoft), 0.0);
+    return ClearLumps(q, lod) - ClearLumps(q + way, lod);
+}
+
+float3 ClearOnCloud(float3 d, float3 sun, float3 p, float dist, float toward, float open, float highIn, float reached, float storm)
 {
     float3 body = lerp(ClearMauveAway, ClearMauve, smoothstep(0.1, 0.8, toward)) * lerp(0.8, 1.1, highIn);
     float3 lit = lerp(ClearPale, ClearPeach, smoothstep(0.2, 0.9, toward));
     body = lerp(ClearDull, body, 0.35 + 0.65 * reached);
-    return lerp(body, lit, saturate(open * 1.25) * reached) * (1.0 - 0.5 * storm) * ClearDims();
+    float faces = saturate(open * 1.25) * lerp(ClearUnderKept, 1.0, smoothstep(0.0, ClearUnderTill, highIn)) + ClearReliefShown * ClearRelief(p, sun, dist);
+    return lerp(body, lit, saturate(faces) * reached) * (1.0 - 0.5 * storm) * ClearDims();
 }
 
 #endif

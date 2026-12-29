@@ -6,17 +6,19 @@
 #ifndef BOAT_HIGH_CLOUDS
 #define BOAT_HIGH_CLOUDS
 
-static const float2 SheetBroad = float2(6.0, 1.0), SheetFine = float2(9.0, -14.0), SheetSwept = float2(7.0, 2.0), RipplesNear = float2(15.0, 5.0), BankTurns = float2(3.0, 10.0);
+static const float2 SheetBroad = float2(6.0, 1.0), SheetFine = float2(9.0, -14.0), RipplesNear = float2(15.0, 5.0), BankTurns = float2(3.0, 10.0);
 static const float ThreadsFull = 19.0, SheetNearer = 16.0, SheetPast = 11.5, VeilFull = 9.0, FrontLies = 0.2, FrontFarthest = 26000.0, FrontFrays = 2.4;
 static const float2 FrontPatch = float2(45000.0, 30000.0), StormPatch = float2(40000.0, 30000.0);
 static const float2 BankPatch = float2(60000.0, 40000.0), BankBend = float2(90000.0, 60000.0), RipplePatch = float2(18000.0, 15000.0);
 static const float2 ThreadBend = float2(45000.0, 36000.0), ThreadCurl = float2(18000.0, 15000.0);
-static const float ThreadBends = 7000.0, ThreadCurls = 1500.0;
+static const float2 ThreadLeans = float2(0.35, 1.0);
+static const float ThreadBends = 7000.0, ThreadCurls = 1500.0, ThreadSoft = 2.4;
 static const float HighForward = 0.8, HighForwardShare = 0.075, HighWideLobe = 0.35, HighWideShare = 0.18;
-static const float HighAround = 0.52, HighThrough = 0.75, HighBounced = 0.1, HighSky = 0.8, HighDims = 0.3, HighSunward = 500.0, HighEdge = 1.1, VeilTuftsKept = 0.3;
+static const float HighAround = 0.52, HighThrough = 0.75, HighBounced = 0.1, HighSky = 0.8, HighDims = 0.3, HighSunward = 1100.0, HighFarSoft = 2.1, HighEdge = 1.1;
+static const float VeilTuftsKept = 0.3, HighNight = -0.15, HighDusk = -0.07, HighDuskThick = 1.7, EdgeFrom = 0.1, EdgeWhole = 0.75;
 static const float SheetPushed = 0.045, BankShare = 0.62, SheetPower = 3.0, SheetDeep = 1.25, HighDeepest = 2.2;
 
-static const float GlowThick = 0.75, GlowEdgeFrom = 0.3, GlowEdge = 4.0, GlowEdgeThick = 0.35, GlowBodyKept = 0.55, GlowEdgeMore = 0.5;
+static const float GlowThick = 0.5, GlowEdgeFrom = 0.42, GlowEdge = 3.0, GlowEdgeThick = 0.22, GlowBodyKept = 0.55, GlowEdgeMore = 0.5;
 static const float2 PlumeTile = float2(48000.0, 26000.0);
 static const float PlumeWide = 1.9, PlumeWidens = 0.4, PlumeFans = 26000.0, PlumeEnds = 44000.0, PlumeWhole = 3000.0, PlumeDeep = 1.7;
 
@@ -53,13 +55,13 @@ float HighEased(float depth)
 float2 ThreadsThere(HighLook k)
 {
     float2 p = k.p;
-    p += float2(HighNoise(p.yx + 71000.0, ThreadBend.yx), HighNoise(p, ThreadBend)) * float2(0.5, 1.0) * ThreadBends * 2.0;
+    p += HighNoise(p, ThreadBend) * ThreadLeans * ThreadBends * 2.0;
     p.y += HighNoise(p, ThreadCurl) * ThreadCurls * 2.0;
     float patches = HighNoise(p, PatchSize) + 0.5, band = HighNoise(p + (patches - 0.5) * BandFrays, BandSize) + 0.5;
     band = band * (1.0 - PatchShare) + patches * PatchShare;
     float edge = lerp(BandFew, 0.3, k.thick), here = smoothstep(edge - BandSoft * 0.5, edge + BandSoft, band);
     [branch] if (here <= 0.0) return 0.0;
-    float2 one = Threads(p, ThreadTile, k.x, k.y), two = k.fine ? Threads(p + ThreadOverAt * ThreadOver, ThreadOver, k.x, k.y) : one;
+    float2 x = k.x * ThreadSoft, y = k.y * ThreadSoft, one = Threads(p, ThreadTile, x, y), two = k.fine ? Threads(p + ThreadOverAt * ThreadOver, ThreadOver, x, y) : one;
     return float2(here * (one.r * 0.62 + two.r * 0.42), one.r - two.r);
 }
 
@@ -71,19 +73,17 @@ float2 SheetThere(HighLook k)
     float phase = dot(k.p, BankTurns) / CirrusGridPeriod + HighNoise(k.p, BankBend) * 1.3 + (broad.r - 0.5) * 0.36 + (near.r - 0.5) * 0.1;
     float f = frac(phase), bank = smoothstep(0.0, 0.22, f) * pow(1.0 - f, 0.9);
     bank *= 0.8 + 0.9 * HighNoise(k.p, BankPatch);
-    float swept = HighRead(k, HighTurned(k.p, SheetSwept) + pushed * 0.5, SheetSwept).a;
-    float much = bank * 1.05 + (broad.r - 0.5) * 0.62 + (near.r - 0.5) * 0.34 + (swept - 0.5) * 0.15 + (broad.b - 0.5) * 0.3 + lerp(-0.2, 0.06, k.thick);
+    float much = bank * 1.05 + (broad.r - 0.5) * 0.62 + (near.r - 0.5) * 0.34 + (broad.b - 0.5) * 0.3 + lerp(-0.2, 0.06, k.thick);
     float depth = HighEased(SheetDeep * max(exp(SheetPower * (much - 1.0)) - 0.02, 0.0));
     float toSun = 0.0;
-    float2 ahead = k.p + k.sunward * HighSunward;
-    [branch] if (k.fine) toSun = 0.5 * (near.r + broad.r - HighRead(k, HighTurned(ahead, SheetFine) + pushed, SheetFine).r - HighRead(k, HighTurned(ahead, SheetBroad), SheetBroad).r);
+    [branch] if (k.fine) toSun = broad.r - HighRead(k, HighTurned(k.p + k.sunward * HighSunward, SheetBroad), SheetBroad).r;
     return float2(depth, toSun);
 }
 
 float2 VeilThere(HighLook k)
 {
     float4 broad = HighRead(k, HighTurned(k.p, SheetBroad), SheetBroad);
-    return float2(k.thick * (0.42 + 0.3 * (broad.b - 0.5) + 0.1 * (broad.r - 0.5) + 0.05 * (broad.a - 0.5)), 0.0);
+    return float2(k.thick * (0.42 + 0.3 * (broad.b - 0.5) + 0.1 * (broad.r - 0.5)), 0.0);
 }
 
 float2 RipplesThere(HighLook k)
@@ -124,16 +124,22 @@ float2 HighDepth(float3 d, bool fine)
     float2 away = d.xz / max(length(d.xz), 1e-4), sunward = _SunDirection.xz / max(length(_SunDirection.xz), 1e-4);
     float spread = high / d.y * SkyPixelSpread * (fine ? 1.0 : 4.0);
     k.xz = _WorldSpaceCameraPos.xz + reach;
-    k.wx = away * (spread / d.y);
+    k.wx = away * (spread * HighFarSoft / d.y);
     k.wy = float2(-away.y, away.x) * spread;
     k.p = float2(dot(k.xz, along), dot(k.xz, side)) + _CirrusGrid.xy;
     k.x = float2(dot(k.wx, along), dot(k.wx, side));
     k.y = float2(dot(k.wy, along), dot(k.wy, side));
     k.sunward = float2(dot(sunward, along), dot(sunward, side));
-    float km = _HighFront.x + clamp(dot(reach, _HighFront.yz), -FrontFarthest, FrontFarthest) * FrontLies * 0.001 + HighNoise(k.p, FrontPatch) * FrontFrays;
-    float threads = smoothstep(SheetNearer, ThreadsFull, km), veil = smoothstep(SheetPast, VeilFull, km);
-    float patches = saturate(HighNoise(k.p, StormPatch) * 1.4 + 0.5), edge = _HighShares.x * 1.3 - 0.15;
-    float ripples = 1.0 - smoothstep(edge - 0.15, edge + 0.15, patches), front = (1.0 - ripples) * saturate(_HighFront.w / max(_HighFront.w + _HighShares.y, 1e-4));
+    float km = _HighFront.x + clamp(dot(reach, _HighFront.yz), -FrontFarthest, FrontFarthest) * FrontLies * 0.001, frays = FrontFrays * 0.5;
+    bool first = abs(km - 0.5 * (SheetNearer + ThreadsFull)) < 0.5 * (ThreadsFull - SheetNearer) + frays, last = abs(km - 0.5 * (VeilFull + SheetPast)) < 0.5 * (SheetPast - VeilFull) + frays;
+    [branch] if (_HighFront.w > 0.0 && (first || last)) km += HighNoise(k.p, FrontPatch) * FrontFrays;
+    float threads = smoothstep(SheetNearer, ThreadsFull, km), veil = smoothstep(SheetPast, VeilFull, km), ripples = step(1.0, _HighShares.x);
+    [branch] if (_HighShares.x > 0.0 && _HighShares.x < 1.0)
+    {
+        float patches = saturate(HighNoise(k.p, StormPatch) * 1.4 + 0.5), edge = _HighShares.x * 1.3 - 0.15;
+        ripples = 1.0 - smoothstep(edge - 0.15, edge + 0.15, patches);
+    }
+    float front = (1.0 - ripples) * saturate(_HighFront.w / max(_HighFront.w + _HighShares.y, 1e-4));
     float plume = (1.0 - ripples) - front;
     float3 fronts = front * float3(threads, 1.0 - threads - veil, veil);
     float2 all = 0.0;
@@ -142,7 +148,7 @@ float2 HighDepth(float3 d, bool fine)
     [branch] if (fronts.z > 0.0) all += fronts.z * VeilThere(k);
     [branch] if (ripples > 0.0) all += ripples * RipplesThere(k);
     [branch] if (plume > 0.0) all += plume * PlumeThere(k);
-    return float2(all.x * smoothstep(StrandsFrom, StrandsWhole, k.thick) * smoothstep(LineGone, LineWhole, d.y), all.y);
+    return float2(all.x * smoothstep(StrandsFrom, StrandsWhole, k.thick) * smoothstep(LineGone, LineWhole, d.y), all.y * smoothstep(EdgeFrom, EdgeWhole, d.y));
 }
 
 float HighCover(float3 d, bool fine)
@@ -168,10 +174,15 @@ float3 HighSeen(float3 d, float3 sun, float3 sky)
     [branch] if (depth <= 0.0) return sky;
     float left = exp(-depth), cover = 1.0 - left, mu = dot(d, sun), high = smoothstep(CombedWhiteFrom, CombedWhiteWhole, sun.y), edge = clamp(1.0 + HighEdge * there.y, 0.55, 1.6);
     float3 above = float3(sun.x, sun.y < 0.0 ? sun.y * CombedLingers : sun.y, sun.z), light = SunAt(CirrusHeight, above);
-    light = lerp(light, dot(light, Lum), high);
+    light = lerp(light, dot(light, Lum), high) * smoothstep(HighNight, HighDusk, sun.y);
     float thrown = HighAround + HighForwardShare * Phase(mu, HighForward) + HighWideShare * Phase(mu, HighWideLobe);
     float3 lit = light * edge * (thrown * depth * exp(-HighThrough * depth) + HighBounced * cover * exp(-HighDims * depth)) + _AmbientTop * (HighSky * cover);
-    [branch] if (_Afterglow.x > 0.0) lit = lerp(lit, HighGlow(d, sun, there) * cover, _Afterglow.x);
+    [branch] if (_Afterglow.x > 0.0)
+    {
+        cover = lerp(cover, 1.0 - exp(-HighDuskThick * depth), _Afterglow.x);
+        lit = lerp(lit, HighGlow(d, sun, there) * cover, _Afterglow.x);
+        left = 1.0 - cover;
+    }
     return sky * left + lit;
 }
 

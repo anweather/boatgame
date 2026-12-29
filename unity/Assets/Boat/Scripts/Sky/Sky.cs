@@ -270,7 +270,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"), SeaDuskId = Shader.PropertyToID("_SeaDusk"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -636,7 +636,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float untinted = SunsetBlue.Untinted(SunsetBlueStrength, sunUp);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(new Vector3(sunLight.x, sunLight.y, sunLight.z), untinted))) * exposure * adapt * FireDim, 0f));
         SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, sunUp) * Afterglow.DarksLeft(AfterglowStrength, sunUp, clearEvening.Now), SunsetBlue.Pivot, SunsetBlue.Least));
-        SetV(AfterglowId, Afterglow.Shown(AfterglowStrength, sunUp, FireDim, clearEvening.Now));
+        var glow = Afterglow.Shown(AfterglowStrength, sunUp, FireDim, clearEvening.Now);
+        SetV(AfterglowId, glow);
+        SetV(SeaDuskId, ClearEvening.Sea(clearEvening.Now, glow.x));
         SetF(LandOverId, SkyFaces.SeaLevel);
         SetV(CloudGoldId, CloudGold.Shown(GoldStrength, sunUp));
         SetV(CloudRimId, CloudRim.Shown(RimStrength, sunUp));
