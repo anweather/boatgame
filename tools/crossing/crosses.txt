@@ -346,6 +346,7 @@ FreshCity/CityWalked.cs
 FreshCity/CourtForms.cs
 FreshCity/DikeGrid.cs
 FreshCity/DikesAndPans.cs
+FreshCity/DirtStays.cs
 FreshCity/Districts.cs
 FreshCity/FloatingYard.cs
 FreshCity/FreshBanks.cs
@@ -1317,8 +1318,11 @@ LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
 LandPlan/Erosion/AgesAsked.cs
 LandPlan/Erosion/BankKept.cs
+LandPlan/Erosion/DirtLaid.cs
 LandPlan/Erosion/LongAges.cs
+LandPlan/Erosion/LongAgesDirt.cs
 LandPlan/Erosion/LowestFirst.cs
+LandPlan/Erosion/SeaFilled.cs
 LandPlan/Erosion/StormGround.cs
 LandPlan/Erosion/StormHours.cs
 LandPlan/Erosion/StreamBed.cs

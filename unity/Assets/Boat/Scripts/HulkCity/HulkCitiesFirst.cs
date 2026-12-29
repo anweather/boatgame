@@ -15,15 +15,16 @@ public sealed class HulkCitiesFirst : ILandFirst
         foreach (var (file, text) in recipes)
         {
             var recipe = HulkRecipe.Of(text, file);
+            recipe.land.DirtStays = land.dirtStays;
             byTheme[recipe.kind] = (recipe, IslandsKept.Short(code + text), IslandsKept.Short(text.Replace("\r", "")));
         }
     }
 
     public string Shipped => land.Shipped;
 
-    public string WordsOf(CityTheme theme) => byTheme.TryGetValue(theme.id, out var known) ? known.words : land.WordsOf(theme);
+    public string WordsOf(CityTheme theme) => byTheme.TryGetValue(theme.id, out var known) ? known.words + DirtStays.Said(land.dirtStays) : land.WordsOf(theme);
 
-    public string PrintOf(CityTheme theme) => byTheme.TryGetValue(theme.id, out var known) ? known.print : land.PrintOf(theme);
+    public string PrintOf(CityTheme theme) => byTheme.TryGetValue(theme.id, out var known) ? known.print + DirtStays.Said(land.dirtStays) : land.PrintOf(theme);
 
     public IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn)
     {

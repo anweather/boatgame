@@ -251,8 +251,11 @@
     <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/AgesAsked.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/BankKept.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Erosion/DirtLaid.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/LongAges.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Erosion/LongAgesDirt.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/LowestFirst.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Erosion/SeaFilled.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StormGround.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StormHours.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StreamBed.cs"                        Module="landplan" />
@@ -1771,6 +1774,7 @@
     <GameModuleFile Include="$(Game)FreshCity/DikeGrid.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/DikesAndPans.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/DirtStays.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FloatingYard.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshBanks.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                               Module="freshcity" />
