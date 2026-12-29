@@ -2,13 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The whole castle island (#1823): its land, what grows on it, what people built, and every firm thing on it. One is made for all who ask; it takes a few seconds.
-public sealed class CastleIsle
+public sealed class CastleIsle : ICastleBuilt
 {
     public readonly CastleIsleLand land = new();
     public readonly CastleKeep keep;
     public readonly CastleWoods woods;
     public readonly CastleCover cover;
     public readonly List<(string name, CastleShape shape)> built = new(), waters = new();
+
+    public IReadOnlyList<(string name, CastleShape shape)> Built => built;
+    public IReadOnlyList<(string name, CastleShape shape)> Waters => waters;
 
     public CastleIsle()
     {

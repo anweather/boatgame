@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using static IslandPlantPalette;
 
-// The castle island's sheet of leaf pictures (#1823), painted as the other islands' are. Most are puffs: a round, ragged cluster of many small shoots seen from outside a crown, which may be turned any way, so that a crown made of them is round and has no blades: black and red pine, the planted cherry in flower, the wild one paler with its bronze young leaves, one in bud, the two evergreen trees of the warm coast, the oak in fresh leaf, low scrub, azalea. The rest hang or stand: strands of weeping blossom, bamboo, tufts of grass, rice just planted, grass over a wall's edge, and two barks. Sixteen cells, four across; CastlePlants says which plant is cut from which.
+// The castle island's sheet of leaf pictures (#1823), painted as the other islands' are. Most are puffs: a round, ragged cluster of many small shoots seen from outside a crown, which may be turned any way, so that a crown made of them is round and has no blades: black and red pine, the planted cherry in flower, the wild one paler with its bronze young leaves, one in bud, the two evergreen trees of the warm coast, the oak in fresh leaf, low scrub, azalea. The rest hang or stand: strands of weeping blossom, bamboo, tufts of grass, rice just planted, grass over a wall's edge, and two barks. Sixteen cells, four across, so ordered that those which stand alone (bark, grass, seedlings, what hangs over a wall) are the ones the leaf shader takes for such (_CutAloneFrom 6); CastlePlants says which plant is cut from which.
 public static partial class IslandSprayPaint
 {
     public const int CastleHigh = 4 * T;
@@ -24,9 +24,9 @@ public static partial class IslandSprayPaint
             (p => Rosettes(p, new Color(0.050f, 0.075f, 0.016f), new Color(0.145f, 0.190f, 0.055f), new Color(0.29f, 0.27f, 0.10f), 29f, 8f, 160), new Color(0.05f, 0.08f, 0.02f)),
             (Bamboo, new Color(0.05f, 0.08f, 0.02f)),
             (Barks, new Color(0.12f, 0.09f, 0.07f)),
+            (p => Blades(p, 78, 0.92f, 3.6f, new Color(0.050f, 0.080f, 0.020f), new Color(0.170f, 0.195f, 0.066f), 0.5f), new Color(0.06f, 0.09f, 0.026f)),
             (p => Rosettes(p, new Color(0.030f, 0.045f, 0.016f), new Color(0.120f, 0.135f, 0.050f), new Color(0.20f, 0.13f, 0.06f), 15f, 5f, 420), new Color(0.03f, 0.05f, 0.016f)),
             (Azalea, new Color(0.03f, 0.05f, 0.016f)),
-            (p => Blades(p, 78, 0.92f, 3.6f, new Color(0.050f, 0.080f, 0.020f), new Color(0.170f, 0.195f, 0.066f), 0.5f), new Color(0.06f, 0.09f, 0.026f)),
             (p => Blades(p, 17, 0.9f, 5.6f, new Color(0.090f, 0.160f, 0.030f), new Color(0.240f, 0.340f, 0.080f), 0.32f), new Color(0.14f, 0.22f, 0.05f)),
             (Hanging, new Color(0.06f, 0.09f, 0.026f)),
         };
@@ -39,6 +39,8 @@ public static partial class IslandSprayPaint
         });
         return all;
     }
+
+    public static Color[][] CastleSheet() => Smaller(CastleIsle(), CastleHigh);
 
     static void Fuller(IslandSprayCanvas p, Color light)
     {

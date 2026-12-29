@@ -202,3 +202,5 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+CastleIsle/Shown/CastleIslesHanded.cs makes the isle once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
+MadeIslands/CastleStandsIn.cs asks the island maker's layout and its sites for a free place (KindsApart, SpirePlaces.Free), which have not crossed

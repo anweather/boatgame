@@ -119,6 +119,7 @@ Boats/SoftShapes.cs
 Boats/SplitMasts.cs
 Boats/WheelOrders.cs
 CastleIsle/CastleCover.cs
+CastleIsle/CastleFaces.cs
 CastleIsle/CastleFar.cs
 CastleIsle/CastleFieldEdges.cs
 CastleIsle/CastleFields.cs
@@ -151,6 +152,11 @@ CastleIsle/CastleWalker.cs
 CastleIsle/CastleWaters.cs
 CastleIsle/CastleWild.cs
 CastleIsle/CastleWoods.cs
+CastleIsle/Shown/CastleFirm.cs
+CastleIsle/Shown/CastleLand.cs
+CastleIsle/Shown/CastlePieces.cs
+CastleIsle/Shown/CastleStands.cs
+CastleIsle/Shown/CastleWears.cs
 Chances/ChanceBag.cs
 Chances/ChanceBook.cs
 Chances/ChanceMoment.cs
@@ -507,6 +513,8 @@ Ice/IceWallMake.cs
 IslandMaker/Biome.cs
 IslandMaker/BiomeChoice.cs
 IslandMaker/Biomes.cs
+IslandMaker/Castle/CastlePlaces.cs
+IslandMaker/Castle/CastleSwitch.cs
 IslandMaker/CaveMouth.cs
 IslandMaker/City/AboveFolk.cs
 IslandMaker/City/BoneCityCandidates.cs

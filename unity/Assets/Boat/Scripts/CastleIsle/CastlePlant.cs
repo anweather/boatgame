@@ -4,7 +4,7 @@ using UnityEngine;
 // The strokes of a plant cut from the castle island's sheet (#1823, Kit/IslandSprayCastle): crowns out of round clouds, each cloud covered with small puffs of leaves that face away from it in every direction and are left out where another cloud hides them; single cards that stand or hang; trunks and boughs wrapped in the sheet's bark. A corner holds its place on the sheet, how much sky reaches it, how loosely it hangs, whether it is leaf (cut by the picture), bark or plain colour. Metres, y up, the foot at 0.
 public sealed class CastlePlant
 {
-    public enum Cell { Pine, RedPine, Blossom, Weeping, Wild, Bud, Glossy, Camphor, Oak, Bamboo, Bark, Scrub, Azalea, Grass, Seedling, Hanging }
+    public enum Cell { Pine, RedPine, Blossom, Weeping, Wild, Bud, Glossy, Camphor, Oak, Bamboo, Bark, Grass, Scrub, Azalea, Seedling, Hanging }
     public const float Leaf = 1f, Wood = 0.35f, Plain0 = 0f;
 
     public readonly List<Vector3> at = new(), up = new();

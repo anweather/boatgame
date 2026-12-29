@@ -789,6 +789,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biomes.cs"                                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Castle/CastlePlaces.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Castle/CastleSwitch.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CaveMouth.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/AboveFolk.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityCandidates.cs"               Module="islandmaker" />
@@ -1708,6 +1710,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Way.cs"                                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/WorldSites.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CapTownIsle.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CastleStandsIn.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CliffsAnswered.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CliffsKept.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutCliffs.cs"                             Module="islandmaker" />
@@ -1823,6 +1826,7 @@
     <GameModuleFile Include="$(Game)FreshCity/TownSite.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/WayLine.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleCover.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleFaces.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFar.cs"                              Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFieldEdges.cs"                       Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFields.cs"                           Module="castleisle" />
@@ -1855,6 +1859,12 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleWaters.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWild.cs"                             Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWoods.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFirm.cs"                       Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleIslesHanded.cs"                Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleLand.cs"                       Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastlePieces.cs"                     Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleStands.cs"                     Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleWears.cs"                      Module="castleshown" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkCitiesFirst.cs"                          Module="hulkcity" />

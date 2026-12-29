@@ -39,7 +39,7 @@ public static class SameWorld
         new("cliffs-in-layers", "the cliffs in the layers of their own rock"),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),
-        new("spire-isles", "the islands of spires"),
+        new("spire-isles", "the islands of spires"), new("castle-isle", "the island with the Japanese castle"),
         new("stem-isles", "the islands on a stem"),
         new("cut-isles", "the islands cut in two"),
         new("raft-made", "the raft as a home"),
@@ -123,7 +123,7 @@ public static class SameWorld
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "pool-start",
+        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
