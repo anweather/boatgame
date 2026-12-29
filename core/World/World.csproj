@@ -78,6 +78,9 @@
     <Compile Include="$(Game)Faces/IslandsSent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Throwing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/StandIns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IslandPlantingStood.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LivingGround.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/PlantRulesLiving.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/KeepSoon.cs" Link="Game/%(Filename)%(Extension)" />

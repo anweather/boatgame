@@ -25,6 +25,7 @@ public struct PlantPlace
     public Vector2 p;
     public float height, slope, ashore, high, sheltered, exposed, hollow, wet, shade, wide, glade, bed, way, round, within, weather, heart, fromTop;
     public HomeShares home;
+    public LivingHere living;
     public MadeLook look;
 
     public float Drift(int salt, float metres) => PlantFields.At(seed, salt, p, metres);

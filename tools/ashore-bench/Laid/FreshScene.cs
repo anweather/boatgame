@@ -9,9 +9,10 @@ public static class FreshScene
     public const int Key = 1792;
     public static readonly Vector2 Centre = new(24000f, 6000f);
 
-    public static bool Is(string word) => word is "fresh" or "freshtoday";
+    public static bool Is(string word) => word is "fresh" or "freshtoday" or "freshlife";
 
     public static List<FreshTown> towns = new();
+    public static LivingLand living;
 
     static IEnumerable<CityRecipe> TownsAsked(string kind) => (Environment.GetEnvironmentVariable("BENCH_TOWNS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => CityRecipes.KeptTown(kind, t));
 
@@ -22,11 +23,20 @@ public static class FreshScene
         recipe ??= RecipeOf(null);
         var shape = FreshIsland.Shape(recipe.land, seed);
         var from = GroundLayers.WeatherFrom(seed);
+        if (word == "freshlife")
+        {
+            var alone = new LandRead(new FreshLand(shape, from, recipe));
+            shape.given = p => alone.land.worn[p];
+            shape.givenWet = p => alone.land.worn.Holds(p) && alone.toStream[p] < 0.8f && alone.overStream[p] < 1f;
+            shape.lived = LivingTold.Of(living = new LivingLand(alone));
+            return (shape, new IslandSites(), null);
+        }
         if (word == "fresh")
         {
             var city = new FreshCity(shape, from, seed, recipe);
             towns = CityTowns.Lay(city, TownsAsked(recipe.kind), seed);
             city.life.Give(shape);
+            shape.lived = LivingChanged.Of(city);
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);
         }
@@ -54,19 +64,22 @@ public static class FreshScene
         MadeIslands.Use();
         var recipe = RecipeOf(view.recipe);
         var (shape, sites, fresh) = Laid(seed, word, recipe);
-        Console.WriteLine($"{word}: laid in {clock.Elapsed.TotalSeconds:0.0} s; {sites.city.Houses} homes, {sites.city.streets.Count} streets; wall {sites.city.wall?.none ?? $"{sites.city.wall?.Length:0} m, {sites.city.wall?.gates.Count} gates"}");
-        Console.WriteLine($"quay {sites.city.quay}, market {sites.city.market}, great {sites.city.great?.at}");
+        if (sites.city != null) Console.WriteLine($"{word}: laid in {clock.Elapsed.TotalSeconds:0.0} s; {sites.city.Houses} homes, {sites.city.streets.Count} streets; wall {sites.city.wall?.none ?? $"{sites.city.wall?.Length:0} m, {sites.city.wall?.gates.Count} gates"}");
+        if (sites.city != null) Console.WriteLine($"quay {sites.city.quay}, market {sites.city.market}, great {sites.city.great?.at}");
         if (fresh != null) Console.WriteLine("without: " + string.Join(", ", fresh.plots.without));
         var r = shape.recipe;
         var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel, palms = 0f, rocks = 0, living = SleepingBody.Is(r) };
         plan.GridPoints(out float step);
-        var bare = new CityBare(sites.city, plan.half);
-        plan.bare = bare.Bare;
-        plan.built = bare.built;
+        if (sites.city != null)
+        {
+            var bare = new CityBare(sites.city, plan.half);
+            plan.bare = bare.Bare;
+            plan.built = bare.built;
+        }
         var ground = new MadeGround(shape, plan.half, step);
         plan.made = ground;
-        plan.streetsByTheMetre = CityFloors.On;
-        if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
+        plan.streetsByTheMetre = sites.city != null && CityFloors.On;
+        if (sites.city != null && CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
         IslandPlantsHanded.Fill(plan, shape, sites, seed, ground);
         var island = new RaisedIsland(plan, seed);
         foreach (var make in RaisingStep.ByMake) make.Make(island);

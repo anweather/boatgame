@@ -20,6 +20,8 @@ public static class CitySquareSites
             if (radius < 4f || (a.form?.poolLong > 0f ? a.top : ground(a.at)) < OnLand) continue;
             var s = new SquareSite { name = a.name ?? "the market", at = a.at, radius = radius, form = a.form, rows = kit.rows, without = kit.without, seed = Seed(a.at), level = Level(a, ground), uphill = Uphill(a.at, radius, ground) };
             if ((market || CitySquares.IsSquare(a)) && a.form == null) s.stones.Add((a.at, StoneRound));
+            foreach (var t in plan.oldTrees)
+                if ((new Vector2(t.x, t.y) - a.at).magnitude < radius + t.z) s.stones.Add((new Vector2(t.x, t.y), t.z));
             Mouths(plan, s);
             foreach (var b in buildings)
             {

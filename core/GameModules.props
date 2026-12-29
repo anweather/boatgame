@@ -358,6 +358,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandPlant.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlanting.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlantingRoofed.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IslandPlantingStood.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRests.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                             Module="landplan" />
@@ -376,6 +377,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LivingGround.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseParts.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseStones.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/MadeAhead.cs"                                Module="landplan" />
@@ -398,6 +400,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesDowns.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHeat.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHome.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesLiving.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesPines.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesShade.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesStone.cs"                          Module="landplan" />
@@ -1595,6 +1598,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FirstGround.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FirstIslands.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FittedOut.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/GrownLand.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LandFirst.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LevelledTiles.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/RoundTheCity.cs"                Module="islandmaker" />
@@ -1783,6 +1787,7 @@
     <GameModuleFile Include="$(Game)FreshCity/GirthRows.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/GreatCaps.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/GreatWhale.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/GrownPatches.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/HeldAttribute.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/HungInTheFace.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandFirstCities.cs"                         Module="freshcity" />
@@ -1790,6 +1795,12 @@
     <GameModuleFile Include="$(Game)FreshCity/LashedGround.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeFirst.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingAsked.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingChanged.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingHerds.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingLand.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingTold.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MarketStood.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />

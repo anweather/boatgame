@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, JawHalf = 5.4f, JawHigh = 12f, CanoesCrowd = 42f, CanoesNear = 26f, EmptyShare = 0.5f, RailOff = 0.1f, RailEvery = 2.4f, DropWithin = 2.2f, DropFrom = 1.2f, LiftLeast = 60f, LiftIn = 0.4f, LiftFrom = 5f;
+    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, JawHalf = 5.4f, JawHigh = 12f, CanoesCrowd = 42f, CanoesNear = 26f, EmptyShare = 0.5f, RailOff = 0.1f, RailEvery = 2.4f, DropWithin = 2.2f, DropFrom = 1.2f, LiftLeast = 60f, LiftIn = 0.4f, LiftFrom = 5f, TrunkRoom = 1.7f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -40,6 +40,7 @@ public sealed class FreshLife
         if (level.walls != null) plan.planted.AddRange(level.walls.planted);
         plan.anchorage = plan.quayEnd + harbour.seaward * 40f;
         plan.materials = theme.own;
+        plan.oldTrees.AddRange(level.read.living.trees.ConvertAll(t => new Vector3(t.at.x, t.at.y, t.stem * TrunkRoom)));
         Streets();
         Places();
         Greens();
@@ -144,7 +145,7 @@ public sealed class FreshLife
     void Places()
     {
         foreach (var c in level.courts)
-            plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, form = Stood(c.form), front = c.form != null ? c.form.Across : Vector2.up, width = c.radius * 2f, depth = c.radius * 2f, top = AsStood(c.at, c.y), whole = true, use = c.kind == "market" ? null : CityPlaces.Sarsen });
+            plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, form = Stood(c.form), front = c.form != null ? c.form.Across : Vector2.up, width = c.radius * 2f, depth = c.radius * 2f, top = AsStood(c.at, c.y), whole = true, use = c.kind == "market" ? null : c.kind == Levelled.UnderATree ? CityPlaces.Yard : CityPlaces.Sarsen });
         foreach (var c in plots.streets.corners)
             if (SideStreets.Square(c)) plan.areas.Add(new CityArea { kind = CityPlaces.Kind, name = $"{c.ways[0].name} corner", at = c.at, radius = SideStreets.CornerRound, width = SideStreets.CornerRound * 2f, depth = SideStreets.CornerRound * 2f, top = AsStood(c.at, c.y), whole = true, use = c.reason == "well" ? CityPlaces.Well : CityPlaces.Yard });
     }
@@ -393,8 +394,6 @@ public sealed class FreshLife
             shape.beds.Ran(r);
         }
         plan.wall = CityTowns.Without(plan, towns, () => CityWalls.Lay(shape, plan));
-        var garden = districts.all.Find(d => d.kind == Districts.Gardens);
-        if (garden != null && Recipe.things.garden > 0f) shape.fields.Add(new FieldPatch { at = garden.at, radius = Recipe.things.garden, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = shape.recipe.seed });
-        if (Recipe.things.field > 0f) shape.fields.Add(new FieldPatch { at = districts.fields, radius = Recipe.things.field, turn = 1.1f, seed = shape.recipe.seed + 1 });
+        shape.fields.AddRange(districts.FieldPatches(shape.recipe.seed));
     }
 }

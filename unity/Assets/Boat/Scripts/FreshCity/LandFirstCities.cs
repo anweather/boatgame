@@ -28,7 +28,8 @@ public sealed class LandFirstCities : ILandFirst
                 its.Add(RecipeRead.Town(text, said, named));
                 itsTowns += said;
             }
-            byTheme[recipe.theme] = (recipe, IslandsKept.Short(code + text + itsTowns), IslandsKept.Short(text.Replace("\r", "")));
+            string life = LifeFirst.Of(recipe) ? LifeFirst.Flag : "";
+            byTheme[recipe.theme] = (recipe, IslandsKept.Short(code + text + itsTowns + life), IslandsKept.Short(text.Replace("\r", "") + life));
         }
     }
 
@@ -61,7 +62,7 @@ public sealed class LandFirstCities : ILandFirst
         var on = new IslandShape(shape.recipe);
         city.life.Give(on);
         var ground = GroundOf(city);
-        return new LaidFirst { townsBehind = CityTowns.Behind(city), plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
+        return new LaidFirst { lived = LivingChanged.Of(city), townsBehind = CityTowns.Behind(city), plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
     }
 
     public ShipsMade Ships(CityPlan plan) => null;

@@ -26,6 +26,11 @@ public static class Program
             for (float y = 9f; y >= -9f; y -= 1f) Console.WriteLine(string.Join(" ", Enumerable.Range(-9, 19).Select(x => $"{city.level.ground[at + new Vector2(x, y)]:0.0}/{city.level.owner[city.level.ground.CellOf(at + new Vector2(x, y))]}".PadLeft(9))));
         }
         if (what == "map") Map(folder, int.Parse(args[2]));
+        if (what == "near-life") Near.Say(int.Parse(args[2]), new Vector2(float.Parse(args[3]), float.Parse(args[4])), args.Length > 5 ? new Vector2(float.Parse(args[5]), float.Parse(args[6])) : WorldSites.WeatherFrom(WorldSites.GameSeed));
+        if (what == "life-pair")
+            foreach (int s in args.Skip(2).Select(int.Parse)) LifePair.Write(Path.Combine(folder, s.ToString()), s);
+        if (what == "living")
+            foreach (int s in args.Skip(2).Select(int.Parse)) Living.Write(Directory.CreateDirectory(Path.Combine(folder, s.ToString())).FullName, s);
     }
 
     public static double Spent() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;

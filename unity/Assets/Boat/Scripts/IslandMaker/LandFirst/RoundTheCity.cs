@@ -12,6 +12,7 @@ public static class RoundTheCity
         if (first == null) return null;
         var city = first.plan;
         shape.worn = first.ground;
+        shape.lived = first.lived;
         shape.beds = first.beds;
         var sites = SitePlanner.Plan(shape, SiteGrant.City, city);
         sites.order = order;

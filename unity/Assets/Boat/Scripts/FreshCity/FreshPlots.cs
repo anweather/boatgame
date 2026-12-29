@@ -106,7 +106,7 @@ public sealed class FreshPlots
     {
         var d = districts.Kind(near);
         FreshPlot best = null;
-        float least = 130f;
+        float least = level.read.living.Any ? 175f : 130f;
         foreach (var w in level.ways)
             if (w.kind != CityStreetKind.Lane && !w.main)
                 for (int side = 0; side < 2; side++)
@@ -116,6 +116,7 @@ public sealed class FreshPlots
                         if (cost >= least || Uneven(p, p.y) > GreenPad || !Free(p, false)) continue;
                         (least, best) = (cost, p);
                     }
+        if (best == null && level.courts.Exists(c => c.kind == Levelled.UnderATree && districts.At(c.at) == d)) return;
         if (best == null) without.Add("a green in the " + near);
         else
         {
@@ -160,6 +161,7 @@ public sealed class FreshPlots
         if (p.role != BuildingRole.Great)
             foreach (var c in level.read.caps)
                 if (box.Off(c.At) < c.Round * GreatCap.Foot + GreatCap.OffAFoot) return false;
+        if (level.read.living.Roofed(box)) return false;
         if (hard != null && BoatHard.Keeps(hard, lane, box)) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
@@ -272,7 +274,7 @@ public sealed class FreshPlots
                 float a = along / c.radius;
                 var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                 var d = districts.At(c.at + way * (c.radius + 5f)) ?? districts.At(c.at);
-                if (!Levelled.Dense(d) || Alone(d) || Full(d)) continue;
+                if (d == null || !Levelled.Dense(d) && c.kind != Levelled.UnderATree || Alone(d) || Full(d)) continue;
                 var home = Facing(c, way, d);
                 if (home == null) continue;
                 all.Add(home);

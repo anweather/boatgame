@@ -16,7 +16,7 @@ public sealed class Districts
 {
     public const string Quay = "quay", MarketPlace = "market", Core = "old core", Great = "great house", Works = "works", Poor = "poor rows", Upper = "upper town", Later = "new town", Gardens = "gardens";
     public static readonly string[] Kinds = { Quay, MarketPlace, Core, Great, Works, Poor, Upper, Later, Gardens };
-    public const float CityReach = 330f, FordOff = 60f, UpTheFace = 0.7f, InTheFace = 0.8f, NearItsReason = 45f;
+    public const float CityReach = 330f, FordOff = 60f, UpTheFace = 0.7f, InTheFace = 0.8f, NearItsReason = 45f, OffAnOldTree = 4f, InItsWay = 60f, GoodSoil = 0.8f, OffTheFields = 135f;
 
     public CityRecipe Recipe => read.Recipe;
     public readonly LandRead read;
@@ -126,7 +126,7 @@ public sealed class Districts
         {
             var p = h.At(c);
             if (h.v[c] < read.WavesReach || (p - quay).magnitude > CityReach || !may(p)) continue;
-            float s = cost(p);
+            float s = cost(p) + (read.living.OnRoots(p, OffAnOldTree) ? InItsWay : 0f);
             if (s >= least) continue;
             least = s;
             best = p;
@@ -180,14 +180,14 @@ public sealed class Districts
     {
         var h = read.land.worn;
         var good = h.Like();
-        for (int c = 0; c < h.v.Length; c++) good.v[c] = read.Builds(c) && read.slope.v[c] < 0.13f && h.v[c] < 40f ? 1f : 0f;
+        for (int c = 0; c < h.v.Length; c++) good.v[c] = read.Builds(c) && read.slope.v[c] < 0.13f && h.v[c] < 40f ? read.living.Soil(c) : 0f;
         good = good.Blurred(60f);
         float most = float.MinValue;
         for (int c = 0; c < h.v.Length; c++)
         {
             var p = h.At(c);
             float d = (p - quay).magnitude;
-            if (d < 260f || d > 560f || fromQuay.v[c] > 1500f) continue;
+            if (d < 260f || d > 560f || fromQuay.v[c] > 1500f || read.living.Soil(c) < 1f) continue;
             float s = good.v[c] - fromQuay.v[c] / 1600f;
             if (s <= most) continue;
             most = s;
@@ -259,7 +259,7 @@ public sealed class Districts
 
     Vector2 Upwards() => body != null ? body.WhereItIsWarm() : Best(p => InReach(fromMarket, market, p, 60f, 190f) && (p - great).magnitude is > 52f and < 130f && (p - works).magnitude > 110f, p => Level(p, 28f) * 1.2f - Mathf.Clamp(Vector2.Dot(p - market, read.land.weatherFrom) / 120f, -1f, 1f) + Flooded(p, 20f) * 4f + fromMarket[p] * 0.006f - (Recipe.terraces.climbs > 0f && SeenByShips(p) ? 1.5f + read.Height(p) * 0.04f : 0f));
 
-    Vector2 Garden() => Best(p => InReach(fromMarket, market, p, 70f, 230f) && (p - works).magnitude > 80f, p => Level(p, 30f) * 1.5f + Mathf.Abs(read.toStream[p] - 26f) * 0.02f - Flooded(p, 20f) * 0.8f + fromMarket[p] * 0.002f);
+    Vector2 Garden() => Best(p => InReach(fromMarket, market, p, 70f, 230f) && (p - works).magnitude > 80f, p => Level(p, 30f) * 1.5f + Mathf.Abs(read.toStream[p] - 26f) * 0.02f - Flooded(p, 20f) * 0.8f + fromMarket[p] * 0.002f + (1f - read.living.Soil(read.land.worn.CellOf(p))) * GoodSoil + (read.living.Any && (p - fields).magnitude < OffTheFields ? 3f : 0f));
 
     bool Faced => Recipe.land.face > 0f;
 
@@ -297,4 +297,11 @@ public sealed class Districts
     public District At(Vector2 p) => of[read.land.worn.CellOf(p)] is var d && d >= 0 && read.land.worn.Holds(p) ? all[d] : null;
 
     public District Kind(string kind) => all.Find(d => d.kind == kind) ?? all.First(d => d.kind == Core);
+
+    public IEnumerable<FieldPatch> FieldPatches(int seed)
+    {
+        var garden = all.Find(d => d.kind == Districts.Gardens);
+        if (garden != null && Recipe.things.garden > 0f) yield return new FieldPatch { at = garden.at, radius = Recipe.things.garden, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = seed };
+        if (Recipe.things.field > 0f) yield return new FieldPatch { at = fields, radius = Recipe.things.field, turn = 1.1f, seed = seed + 1 };
+    }
 }

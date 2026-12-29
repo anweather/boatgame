@@ -14,7 +14,7 @@ public sealed class FreshCorner
 
 public sealed class SideStreets
 {
-    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f;
+    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f, OverTheRim = 1.2f;
     public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
     public static readonly string[] CornerReasons = { "tree", "bench", "shop", "shrine", "well" };
 
@@ -55,10 +55,10 @@ public sealed class SideStreets
         {
             var p = Vector2.Lerp(a, b, t / far);
             if (!level.read.Dry(p) || !level.OnBoards && level.read.toStream[p] < 4f || level.before[p] < level.read.WavesReach) return false;
-            if (level.ByTheHall(p, LaneHalf + 1.5f)) return false;
+            if (level.ByTheHall(p, LaneHalf + 1.5f) || level.read.living.OnRoots(p)) return false;
             foreach (var w in level.ways)
                 if (System.Array.IndexOf(but, w) < 0 && w.Within(p, w.half + LaneHalf + 2f)) return false;
-            if (level.courts.Exists(c => c.Off(p) < 0f)) return false;
+            if (level.courts.Exists(c => c.Off(p) < (level.read.living.Any && Mathf.Abs(level.before[p] - c.YAt(p)) > OverTheRim ? LaneHalf + 2f : 0f))) return false;
         }
         return true;
     }
@@ -224,7 +224,7 @@ public sealed class SideStreets
             for (int k = 0; k < w.line.Count; k++) ends.Add(h.CellOf(w.Flat(k)));
         int reached = -1;
         var starts = from.SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => (h.CellOf(w.Flat(k)), 0f))).ToList();
-        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
+        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) || level.read.living.OnRoots(h.At(b)) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
         {
             if (!ends.Contains(c)) return false;
             reached = c;
@@ -287,7 +287,7 @@ public sealed class SideStreets
             var p = c.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * CornerRound;
             if (Mathf.Abs(level.before[p] - c.y) > level.WallHigh || level.read.toStream[p] < 5f || level.ByTheHall(p, 1f)) return false;
         }
-        return level.CourtAt(c.at, CornerRound + 2f) == null;
+        return level.CourtAt(c.at, CornerRound + 2f) == null && !(level.read.living.Any && corners.Exists(o => o != c && Square(o) && (o.at - c.at).magnitude < CornerRound * 2f + 0.5f));
     }
 
     void Squared()
