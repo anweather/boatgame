@@ -127,7 +127,7 @@ public sealed partial class CastleHouse
         m.Drum(x, z, 1.9f, 1.8f, y, y + tall - 0.3f, 10, 0f, false);
         m.Use(CastleStuff.Ashlar, Trim, CastleSeen.Wide);
         m.Drum(x, z, 1.8f, 2.35f, y + tall - 0.7f, y + tall, 10, 0f, true);
-        m.Use(CastleStuff.Slate, new Color32(66, 72, 86, 255), CastleSeen.Close);
+        m.Use(CastleStuff.Slate, new Color32(74, 77, 84, 255), CastleSeen.Close);
         for (int k = 0; k < 10; k += 2)
         {
             Vector2 a = V(x, z) + CastleMason.Round(1.9f, k * 36f), b = V(x, z) + CastleMason.Round(1.9f, (k + 1) * 36f);

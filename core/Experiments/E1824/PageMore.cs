@@ -11,7 +11,7 @@ static class PageMore
 
     static Place Fly(string name, float x, float y, float z, float yaw, float pitch, int hour, float fov = 62f) => new(name, new[] { x, y, z }, yaw, pitch, true, hour, fov);
 
-    public static object Of(CastlePlan plan) => new { waters = Waters(plan), places = Places(plan), steps = Steps };
+    public static object Of(CastlePlan plan) => new { lamps = plan.lamps.SelectMany(l => new[] { l.x, l.y, l.z }).Select(v => System.MathF.Round(v, 2)), waters = Waters(plan), places = Places(plan), steps = Steps };
 
     static readonly string[] Steps =
     {
@@ -23,21 +23,36 @@ static class PageMore
         "Fields to the south, where the haul was short. The forest starts where the slope or the haul grew too much.",
     };
 
+    static Place Room(string name, CastlePlan.Plot plot, Vector2 from, Vector2 to, int hour, float pitch = -4f)
+    {
+        Vector2 at = plot.Spot(from.x, from.y), way = plot.Spot(to.x, to.y) - at;
+        return Stand(name, at.x, at.y, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, pitch, hour, plot.floor);
+    }
+
+    static CastlePlan.Plot One(CastlePlan plan, CastlePlan.Use use) => plan.plots.Where(p => p.use == use).OrderBy(p => (p.at - new Vector2(160f, 20f)).sqrMagnitude).First();
+
     static Place[] Places(CastlePlan plan)
     {
+        CastlePlan.Plot inn = One(plan, CastlePlan.Use.Inn), smith = One(plan, CastlePlan.Use.Smithy), baker = One(plan, CastlePlan.Use.Bakery), noble = CastleHomes.OpenedNoble(plan);
+        float back = noble.deep * 0.5f, front = back - Mathf.Min(7f, back * 0.72f);
         return new[]
         {
+            Room("In the inn", inn, new Vector2(5.8f, 3.6f), new Vector2(-2f, -2.4f), 1),
+            Room("In the smithy", smith, new Vector2(1.6f, 2.6f), new Vector2(-3f, -1.2f), 1),
+            Room("In the bakery", baker, new Vector2(1.7f, baker.deep * 0.5f - 1.5f), new Vector2(-0.9f, -3f), 1),
+            Room("In a noble house", noble, new Vector2(noble.wide * 0.5f - 2.2f, front - 1.3f), new Vector2(-noble.wide * 0.2f, -back), 1),
+            Room("Out of the noble house", noble, new Vector2(-0.5f, -back + 1.8f), new Vector2(0f, back), 1),
             Fly("From the ocean", -690f, 3f, -250f, 57f, 11f, 2, 52f),
-            Fly("From the bay", 742f, 2.4f, 96f, -99f, 5f, 0, 42f),
+            Fly("From the bay", 700f, 3f, 118f, -100.5f, 4.6f, 0, 27f),
             Fly("From above", 330f, 300f, -480f, -32f, -31f, 1, 50f),
-            Stand("The quay", 485.6f, -24f, 164f, 5f, 0),
+            Stand("The quay", 486.8f, -22f, 172f, 3f, 0),
             Stand("The dock gate", 357f, -35f, -52f, 10f, 0),
             Stand("The market", 192f, 6f, -80f, 3f, 1),
             Stand("The High Street", 60.6f, -39.8f, -122f, 5f, 0),
             Stand("An alley", 47f, -59.5f, -114f, 5f, 1),
             Stand("Before the castle", -92f, 27f, -106f, 9f, 1),
             Stand("The castle's court", -168f, -3f, -90f, 11f, 1),
-            Stand("The archers' line", -168.6f, -67.5f, -122f, 1f, 1),
+            Stand("The archers' line", -162.8f, -62.5f, -118f, 2f, 1),
             Stand("The stables", -224f, 60f, 4f, 4f, 1),
             Stand("The double stair", -357.4f, 1f, -91f, 16f, 1, 87.35f),
             Stand("The roof", -338f, 5f, -78f, 14f, 1, 119.35f),

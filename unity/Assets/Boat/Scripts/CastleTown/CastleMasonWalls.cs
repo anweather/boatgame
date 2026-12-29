@@ -73,9 +73,14 @@ public sealed partial class CastleMason
         if (v - u < 0.005f || y1 - y0 < 0.005f) return;
         Quad(w.P(u, y0, -w.half), w.P(u, y1, -w.half), w.P(v, y1, -w.half), w.P(v, y0, -w.half));
         if (!insideSeen) return;
+        Inner(w.P(v, y0, w.half), w.P(v, y1, w.half), w.P(u, y1, w.half), w.P(u, y0, w.half));
+    }
+
+    void Inner(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
         bool was = indoors;
         indoors = indoors || insideDark;
-        Quad(w.P(v, y0, w.half), w.P(v, y1, w.half), w.P(u, y1, w.half), w.P(u, y0, w.half));
+        Quad(a, b, c, d);
         indoors = was;
     }
 
@@ -97,7 +102,7 @@ public sealed partial class CastleMason
         {
             Vector2 p = On(k, 0f), q = On(k + 1, 0f);
             Quad(w.P(p.x, p.y, -w.half), w.P(p.x, y1, -w.half), w.P(q.x, y1, -w.half), w.P(q.x, q.y, -w.half));
-            if (insideSeen) Quad(w.P(q.x, q.y, w.half), w.P(q.x, y1, w.half), w.P(p.x, y1, w.half), w.P(p.x, p.y, w.half));
+            if (insideSeen) Inner(w.P(q.x, q.y, w.half), w.P(q.x, y1, w.half), w.P(p.x, y1, w.half), w.P(p.x, p.y, w.half));
             Quad(w.P(p.x, p.y, -w.half), w.P(q.x, q.y, -w.half), w.P(q.x, q.y, w.half), w.P(p.x, p.y, w.half));
         }
         if (!h.plain) Framed(w, h, low, spring, cuts, On);
@@ -272,7 +277,7 @@ public sealed partial class CastleMason
     public void Lozenge(Vector2 a, Vector2 b, float along, float y, float wide, float high, float proud, CastleSeen when = CastleSeen.Close)
     {
         var w = new WallLine(a, b, 0f);
-        (stuff, tint, seen) = (CastleStuff.Slate, new Color32(66, 72, 86, 255), when);
+        (stuff, tint, seen) = (CastleStuff.Slate, new Color32(74, 77, 84, 255), when);
         Quad(w.P(along, y, -proud), w.P(along - wide * 0.5f, y + high * 0.5f, -proud), w.P(along, y + high, -proud), w.P(along + wide * 0.5f, y + high * 0.5f, -proud));
     }
 }

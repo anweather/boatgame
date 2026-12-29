@@ -1873,6 +1873,7 @@
     <GameModuleFile Include="$(Game)CastleTown/CastlePlots.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleRecipe.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleRock.cs"                             Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleShips.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleThings.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleTown.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleTrees.cs"                            Module="castletown" />

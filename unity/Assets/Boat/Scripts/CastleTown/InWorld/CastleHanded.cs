@@ -12,22 +12,26 @@ public sealed class CastleHanded : ISpiresStood
         public readonly Vector2 centre;
         readonly Lazy<CastlePlan> plan;
         readonly Lazy<MadeGround> ground;
+        readonly Lazy<(CastleFar far, List<CastleTree> trees)> laid;
 
         public Isle(int world, Vector2 centre, Func<CastlePlan> planned)
         {
             (this.world, this.centre) = (world, centre);
             plan = new Lazy<CastlePlan>(planned);
             ground = new Lazy<MadeGround>(() => new MadeGround(CastleIsleLand.Shape(Plan), CastleIsleLand.Half, CastleIsleLand.Step));
+            laid = new Lazy<(CastleFar, List<CastleTree>)>(() => (CastleFar.Of(new CastleTown(Plan).Faces), CastleTrees.Of(Plan)));
         }
 
         public CastlePlan Plan => plan.Value;
+        public CastleFar Far => laid.Value.far;
+        public List<CastleTree> Trees => laid.Value.trees;
         public MadeGround Ground => ground.Value;
         public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public RockHanded Rock => new(Ground, (heights, n, step, half) => new CastleShore(Plan, heights, n, step, half), Look) { far = () => CastleFar.Rock(Plan) };
 
         public PlantedIsland Wood()
         {
-            var planted = new PlantedIsland { biome = CastleIsleLand.BiomeId, seed = unchecked(Plan.recipe.seed * 31 + world * 7919), weatherFrom = GroundLayers.WeatherFrom(world), peak = Ground.Peak, bySquares = true, wild = (_, gone) => new CastleWoods(Plan, gone) };
+            var planted = new PlantedIsland { biome = CastleIsleLand.BiomeId, seed = unchecked(Plan.recipe.seed * 31 + world * 7919), weatherFrom = GroundLayers.WeatherFrom(world), peak = Ground.Peak, bySquares = true, wild = (_, gone) => new CastleWoods(Plan, Trees, gone) };
             foreach (var w in Plan.ways) planted.streets.Add(new PlantedIsland.Street { line = new List<Vector2>(w.line.points), half = w.half, wear = 1f });
             Ground.covers = (look, at, colour) => IslandGroundCovers.Cover(planted.biome, planted.seed, MadeGround.GroundOf(look), colour, at);
             Ground.trodden = IslandGroundCovers.Trodden(planted.biome);

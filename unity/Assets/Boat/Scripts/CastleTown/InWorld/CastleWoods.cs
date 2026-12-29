@@ -8,9 +8,10 @@ public sealed class CastleWoods : IWildWood
     public const float PlainTall = 8f, OakStem = 0.42f, OtherStem = 0.16f, Beside = 2f;
 
     readonly CastlePlan plan;
+    readonly List<CastleTree> trees;
     readonly Func<Vector2, bool> gone;
 
-    public CastleWoods(CastlePlan plan, Func<Vector2, bool> gone) => (this.plan, this.gone) = (plan, gone);
+    public CastleWoods(CastlePlan plan, List<CastleTree> trees, Func<Vector2, bool> gone) => (this.plan, this.trees, this.gone) = (plan, trees, gone);
 
     public void Clear(PlantedIsland planted)
     {
@@ -27,7 +28,7 @@ public sealed class CastleWoods : IWildWood
     public void Grown(List<PlantedPiece> pieces, Func<Vector2, float> height)
     {
         pieces.RemoveAll(p => Bare(p.Local));
-        foreach (var t in CastleTrees.Of(plan))
+        foreach (var t in trees)
             if (t.step >= CastleTrees.Stands && !(gone != null && gone(t.at)) && !plan.ways.Exists(w => w.line.Off(t.at) < w.half)) pieces.Add(Piece(t, pieces.Count));
     }
 

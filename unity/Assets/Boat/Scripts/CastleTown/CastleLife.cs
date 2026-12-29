@@ -98,6 +98,7 @@ public sealed partial class CastleLife
             m.Quad(new Vector3(x, 2.05f, 1.45f), new Vector3(x, 2.72f, -1.1f), new Vector3(y, 2.72f, -1.1f), new Vector3(y, 2.05f, 1.45f));
             m.Quad(new Vector3(x, 1.8f, 1.46f), new Vector3(x, 2.05f, 1.45f), new Vector3(y, 2.05f, 1.45f), new Vector3(y, 1.8f, 1.46f));
         }
+        things.Lantern(new Vector3(0.9f * (seed % 2 * 2 - 1), 1.98f, 0.5f));
         var goods = new CastleGoods(m, seed * 7 + 400);
         var trade = (CastleTrade)(seed * 4 % 9);
         for (int row = 0; row < 2; row++)
@@ -172,7 +173,7 @@ public sealed partial class CastleLife
         foreach (var (x, z, t) in new[] { (-316f, 5.4f, 90f), (-316f, -5.4f, 90f), (-219f, 74f, 40f), (-233f, 80f, 200f), (-184f, 45f, -60f), (-280f, 108f, 180f) }) folk.One(new Vector2(x, z), t, x < -300f || z > 100f);
         Archers();
         WallGuards();
-        foreach (var (x, z, t) in new[] { (480f, -37f, 100f), (481f, -52f, 60f), (478f, -60f, 200f), (446f, 9f, 180f), (440f, 63.4f, 180f), (455f, 63.6f, 170f), (505f, -40.8f, 200f), (512f, -71f, 10f), (468f, -9f, 190f) }) folk.One(new Vector2(x, z), t, false, x > 489f ? CastleGround.QuayTop : null);
+        foreach (var (x, z, t) in new[] { (485.4f, -36.6f, 260f), (484.6f, -58.4f, 60f), (485.2f, -57.6f, 230f), (446f, 9f, 180f), (440f, 63.4f, 180f), (455f, 63.6f, 170f), (505f, -40.8f, 200f), (512f, -71f, 10f), (468f, -9f, 190f), (485f, -31.5f, 30f), (485.6f, -30.4f, 210f), (486.6f, -50.5f, 300f), (485f, -71f, 250f), (486.2f, -77.6f, 160f), (485.6f, -88f, 20f), (501f, -39f, 90f), (520f, -41.4f, 270f), (508f, -69.4f, 90f) }) folk.One(new Vector2(x, z), t, false, x > 489f ? CastleGround.QuayTop : null);
     }
 
     void Archers()

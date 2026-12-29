@@ -36,8 +36,9 @@ public sealed partial class CastleHomes
             m.Box(-3.9f, -1.7f, 0f, 1f, back, back + 1.5f, CastleMason.Side.Under);
             m.Pavilion(-3.9f, -1.7f, back, back + 1.5f, 2.3f, high + 0.4f, 0.6f, 0.4f);
             m.Box(-3.3f, -2.3f, high + 0.3f, high + d * 0.95f + 2f, back + 0.2f, back + 1.1f);
-            m.Use(CastleStuff.Lamp, new Color32(255, 122, 40, 255), CastleSeen.Wide);
-            m.Drum(-2.8f, back + 0.8f, 0.55f, 0.25f, 1f, 1.3f, 7);
+            m.solid = false;
+            Burning(-2.8f, 0.96f, back + 0.8f);
+            m.solid = true;
             m.Use(CastleStuff.Iron, new Color32(62, 60, 60, 255), CastleSeen.Close);
             m.Cube(-0.9f, 0f, back + 2f, 0.42f, 0.62f, 0.42f);
             m.Cube(-0.9f, 0.62f, back + 2f, 0.9f, 0.2f, 0.26f);

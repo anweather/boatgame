@@ -12,17 +12,20 @@ public sealed partial class CastleHomes
 
     readonly CastlePlan plan;
     readonly CastleMason m;
+    readonly CastleThings things;
     CastlePlan.Plot plot;
 
     public CastleHomes(CastlePlan plan, CastleMason mason)
     {
         this.plan = plan;
         m = mason;
+        things = new CastleThings(plan, mason);
     }
 
     public void Lay()
     {
         m.trim = new Color32(214, 204, 184, 255);
+        m.ground = plan.ground.High;
         foreach (var p in plan.plots)
         {
             plot = p;
@@ -30,8 +33,19 @@ public sealed partial class CastleHomes
             m.Stand(p.at, p.floor, p.facing);
             One(p.wide * 0.5f, p.deep * 0.5f);
         }
+        m.ground = null;
         m.step = 3;
     }
+
+    public static CastlePlan.Plot OpenedNoble(CastlePlan plan)
+    {
+        CastlePlan.Plot best = null;
+        foreach (var p in plan.plots)
+            if (p.use == CastlePlan.Use.Noble && p.deep > 14f && (best == null || (p.at - NobleBy).sqrMagnitude < (best.at - NobleBy).sqrMagnitude)) best = p;
+        return best;
+    }
+
+    static readonly Vector2 NobleBy = new(-70f, 28f);
 
     float Dice(int which) => Seeded.Unit(plot.seed, which);
 

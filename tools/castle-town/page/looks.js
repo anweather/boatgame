@@ -55,6 +55,17 @@ float sunlit(vec3 p, vec3 n) {
   float inNear = 1.0 - smoothstep(0.86, 0.97, max(e.x, e.y)), inFar = 1.0 - smoothstep(0.9, 0.98, max(f.x, f.y));
   return mix(mix(1.0, far, inFar), near, inNear);
 }
+uniform vec4 lamps[16];
+vec3 lamped(vec3 p, vec3 n) {
+  if (late < 0.1) return vec3(0.0);
+  float sum = 0.0;
+  for (int k = 0; k < 16; k++) {
+    vec3 d = lamps[k].xyz - p;
+    float l = dot(d, d), edge = max(0.0, 1.0 - l / 170.0);
+    sum += lamps[k].w * edge * edge * (0.3 + 0.7 * max(dot(n, d) / sqrt(l + 0.01), 0.0)) / (0.5 + 0.55 * l);
+  }
+  return vec3(1.0, 0.52, 0.2) * min(sum * 5.5, 3.2) * late;
+}
 vec3 light(vec3 n, float lit) {
   float up = n.y * 0.5 + 0.5;
   return sunColour * max(dot(n, sun), 0.0) * lit + mix(bounce, mix(skyLow, skyHigh, 0.45) * 1.05, up);
@@ -187,7 +198,7 @@ void main() {
   }
   if (wear > 0.0) n = normalize(n + vec3((noise(q * 9.0) - 0.5) * 0.28, 0.0, (noise(q * 9.0 + 31.0) - 0.5) * 0.28) * close);
   if (at.y < 0.5) c *= mix(0.5, 1.0, smoothstep(-0.4, 0.5, at.y));
-  colour = vec4(toned(hazed(c * light(n, sunlit(at, n)), at)), 1.0);
+  colour = vec4(toned(hazed(c * (light(n, sunlit(at, n)) + lamped(at, n)), at)), 1.0);
 }`,
 };
 
@@ -380,7 +391,7 @@ void main() {
   float well = exp(-dot(off, off) / 190.0) * step(heart.y - 1.0, at.y), rise = clamp((at.y - heart.y) / 32.0, 0.0, 1.0);
   vec3 within = sunColour * max(dot(m, sun), 0.0) * lit + (mix(bounce, skyLow, 0.55) * 0.80 + vec3(0.24, 0.17, 0.10)) * (0.80 + 0.36 * m.y + 0.13 * m.x + 0.07 * m.z);
   within += skyLow * well * (0.35 + 0.65 * rise) * (0.75 + 0.45 * m.y - 0.35 * dot(normalize(off + 0.001), m.xz)) * mix(1.0, 0.45, late);
-  vec3 r = c * mix(falls, within, indoors) + more;
+  vec3 r = c * (mix(falls, within, indoors) + lamped(at, m)) + more;
   if (shine > 0.0) {
     vec3 way = normalize(eye - at), half_ = normalize(way + sun);
     r += (sunColour * lit * pow(max(dot(m, half_), 0.0), 38.0) * 0.55 + skyLow * 0.16 * pow(1.0 - max(dot(way, m), 0.0), 3.0) * (1.0 - indoors)) * shine * mix(vec3(1.0), own * 1.8, step(1.0, shine));
@@ -489,7 +500,7 @@ void main() {
   vec3 n = normalize(up), c = texelFetch(paints, dab, 0).rgb;
   c = c * c * (0.90 + 0.16 * noise(vec2(at.x + at.z, at.y) * 70.0) * clamp(1.0 - length(at - eye) / 14.0, 0.0, 1.0));
   float lit = sunlit(at, n), rim = pow(1.0 - abs(dot(normalize(eye - at), n)), 3.0);
-  colour = vec4(toned(hazed(c * (light(n, lit) + skyLow * rim * 0.25), at)), 1.0);
+  colour = vec4(toned(hazed(c * (light(n, lit) + lamped(at, n) + skyLow * rim * 0.25), at)), 1.0);
 }`,
 };
 export const Smoke = {

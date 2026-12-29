@@ -31,7 +31,17 @@ public sealed class CastleThings
         m.Drum(0f, 0.55f, 0.15f, 0.02f, 2.5f, 2.62f, 6, 0f, false);
         m.Use(CastleStuff.Lamp, new Color32(255, 200, 120, 255), CastleSeen.Close);
         m.Drum(0f, 0.55f, 0.08f, 0.12f, 2.2f, 2.5f, 6, 0f, false, true);
+        plan.lamps.Add(m.At(0f, 2.3f, 0.75f));
         m.solid = true;
+    }
+
+    public void Lantern(Vector3 at)
+    {
+        m.Use(CastleStuff.Iron, Iron, CastleSeen.Near);
+        m.Beam(at + Vector3.up * 0.4f, at + Vector3.up * 0.18f, 0.02f, 0.02f);
+        m.Use(CastleStuff.Lamp, new Color32(255, 190, 110, 255), CastleSeen.Close);
+        m.Drum(at.x, at.z, 0.06f, 0.09f, at.y - 0.02f, at.y + 0.18f, 6, 0f, true, true);
+        plan.lamps.Add(m.At(at + Vector3.down * 0.1f));
     }
 
     public void Barrel(float x = 0f, float z = 0f)

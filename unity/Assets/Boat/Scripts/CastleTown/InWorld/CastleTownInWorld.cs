@@ -85,7 +85,7 @@ public sealed class CastleTownInWorld : MonoBehaviour
         if (isle == null) return;
         float away = World.Distance(isle.centre, new Vector2(eye.x, eye.z)) - CastleIsleLand.Reach;
         if (away > SeenFrom) NotBeside();
-        else if (far == null) seeing ??= LowWork.OutOfSight(() => CastleFar.Of(new CastleTown(isle.Plan).Faces));
+        else if (far == null) seeing ??= LowWork.OutOfSight(() => isle.Far);
         else if (!beside) beside = FarShapes.Beside(isle.centre, CastleDrawn.Far(far), null, null, SeenFrom, FadesOver, far.highest);
         if (raised != null && !StillRaised()) LetGo();
         if (away > LetGoPast && raised == null) pieces = null;
@@ -105,6 +105,7 @@ public sealed class CastleTownInWorld : MonoBehaviour
 
     CastlePieces Whole()
     {
+        far ??= isle.Far;
         var town = new CastleTown(isle.Plan);
         new CastlePaving(isle.Plan, town.mason).Lay();
         return new CastlePieces(town.Faces);

@@ -30,6 +30,7 @@ public sealed partial class CastleMason
     public bool solid = true, indoors;
     public const byte Plain = 128;
     public System.Func<Vector3, byte> wear;
+    public System.Func<Vector2, float> ground;
 
     Vector3 origin;
     Vector2 across = new(1f, 0f), ahead = new(0f, 1f);

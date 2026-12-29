@@ -142,7 +142,36 @@ public readonly struct CastleFront
         Proud(u + half, u + half + 0.15f, y0, y0 + high, 0f, 0.1f);
         Proud(u - half - 0.2f, u + half + 0.2f, y0 + high, y0 + high + 0.2f, 0f, 0.13f);
         m.solid = was;
-        m.Use(CastleStuff.Ashlar, new Color32(176, 168, 150, 255), CastleSeen.Close);
-        Proud(u - half - 0.1f, u + half + 0.1f, y0 - 0.5f, y0, 0f, 0.38f);
+        m.Use(CastleStuff.Ashlar, new Color32(158, 150, 132, 255), CastleSeen.Close);
+        Threshold(u, half + 0.1f, y0);
+    }
+
+    public const float Tread = 0.27f, Riser = 0.19f, Sill = 0.38f, Landing = 0.85f, OutMost = 2.2f * Riser;
+
+    float Down(float u, float y0, float n)
+    {
+        Vector3 at = m.At(P(u, y0, n));
+        return at.y - m.ground(new Vector2(at.x, at.z));
+    }
+
+    public void Threshold(float u, float half, float y0)
+    {
+        float drop = m.ground == null ? 0f : Down(u, y0, Sill + Tread);
+        if (drop > OutMost) Aside(u, half, y0);
+        else Proud(u - half, u + half, y0 - 0.5f, y0, 0f, Sill);
+        for (int k = 1; drop <= OutMost && k * Riser + 0.04f < drop; k++) Proud(u - half, u + half, y0 - drop - 0.3f, y0 - k * Riser, 0f, Sill + k * Tread);
+    }
+
+    void Aside(float u, float half, float y0)
+    {
+        int way = Down(u - half - 1f, y0, Landing * 0.5f) < Down(u + half + 1f, y0, Landing * 0.5f) ? -1 : 1;
+        Proud(u - half, u + half, y0 - Down(u, y0, Landing) - 0.5f, y0, 0f, Landing);
+        for (int k = 1; k < 14; k++)
+        {
+            float near = u + way * (half + (k - 1) * Tread), far = near + way * Tread, down = Down(far, y0, Landing * 0.5f);
+            if (k * Riser + 0.04f > down) return;
+            near -= way * 0.01f;
+            Proud(Mathf.Min(near, far), Mathf.Max(near, far), y0 - down - 0.5f, y0 - k * Riser, 0f, Landing);
+        }
     }
 }

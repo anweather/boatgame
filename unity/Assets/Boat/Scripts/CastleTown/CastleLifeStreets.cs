@@ -32,7 +32,7 @@ public sealed partial class CastleLife
         Vector2 way = w.line.WayAbout(t, 3f), out_ = CastleLine.Left(way) * side, wall = w.line.At(t) + out_ * (w.half + 0.05f), p = wall - out_ * 0.12f;
         float turn = Mathf.Atan2(-out_.x, -out_.y) * Mathf.Rad2Deg, dice = Seeded.Unit(37, n), more = Seeded.Unit(38, n);
         if (plan.gates.Any(g => (g.at - p).magnitude < 13f) || plan.squares.Any(s => CastleLine.Holds(s.ring, p)) || !Free(p, 0.16f) || plan.ways.Any(o => o.alley && o.line.Off(p) < 1.9f)) return;
-        bool shop = InFront(p, out_);
+        bool shop = InFront(p, out_) || plan.plots.Any(o => o.use == CastlePlan.Use.Noble && o.Holds(p, 2.6f));
         if (n % 9 == 0 && !shop)
         {
             things.At(wall.x, wall.y, turn);

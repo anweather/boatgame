@@ -118,6 +118,15 @@ public class CastleTownTests
     }
 
     [Test]
+    public void TheRoomsOfTheInnTheSmithyTheBakersAndOneNobleHouseAreWalkedInto()
+    {
+        foreach (var use in new[] { CastlePlan.Use.Inn, CastlePlan.Use.Smithy, CastlePlan.Use.Bakery })
+            foreach (var plot in Plan.plots.Where(p => p.use == use)) Reaches($"the room of the {use}", plot.Spot(0f, use == CastlePlan.Use.Smithy ? -plot.deep * 0.5f + 2.4f : 0f), plot.floor, 2f);
+        var noble = CastleHomes.OpenedNoble(Plan);
+        Reaches("the noble house's hall", noble.Spot(0f, -noble.deep * 0.5f + 3.4f), noble.floor, 2f);
+    }
+
+    [Test]
     public void TheRaftFitsTheWaterGate()
     {
         const float half = 1.6f, mast = 5f;

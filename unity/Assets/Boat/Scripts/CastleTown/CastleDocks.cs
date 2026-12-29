@@ -146,8 +146,9 @@ public sealed class CastleDocks
 
     void Ships()
     {
-        Cog(new Vector2(Front + 21f, -47.6f), 90f, new Color32(116, 84, 56, 255), new Color32(214, 204, 180, 255));
-        Cog(new Vector2(Front + 19f, -62.4f), 270f, new Color32(98, 70, 50, 255), new Color32(168, 72, 58, 255));
+        var ships = new CastleShips(m);
+        ships.Cog(new Vector2(Front + 21f, -47.6f), 90f, new Color32(116, 84, 56, 255), new Color32(214, 204, 180, 255));
+        ships.Cog(new Vector2(Front + 19f, -62.4f), 270f, new Color32(98, 70, 50, 255), new Color32(168, 72, 58, 255));
         foreach (var (x, z, turn, half, tint) in new[] { (450f, 53f, 84f, 2.8f, new Color32(92, 116, 128, 255)), (459f, 55.4f, 95f, 2.5f, new Color32(150, 84, 62, 255)), (470f, 54.6f, 88f, 3f, new Color32(134, 118, 82, 255)), (496f, -14f, 4f, 3f, new Color32(110, 126, 96, 255)), (524f, -30f, 66f, 2.6f, new Color32(150, 128, 92, 255)) })
         {
             m.Stand(new Vector2(x, z), 0.12f, new Vector2(Mathf.Sin(turn * Mathf.Deg2Rad), Mathf.Cos(turn * Mathf.Deg2Rad)));
@@ -169,29 +170,6 @@ public sealed class CastleDocks
         m.Eight(i => new Vector3((i & 1) == 0 ? -1.4f : 1.4f, (i & 2) == 0 ? 3.2f : 3.62f, (i & 4) == 0 ? 0.98f : 1.22f));
     }
 
-    void Cog(Vector2 at, float turn, Color32 hull, Color32 sail)
-    {
-        m.Stand(at, 0.55f, new Vector2(Mathf.Sin(turn * Mathf.Deg2Rad), Mathf.Cos(turn * Mathf.Deg2Rad)));
-        m.solid = false;
-        things.Boat(10f, 3.2f, 3.6f, hull, 0.72f);
-        m.Use(CastleStuff.Planks, hull, CastleSeen.Wide);
-        m.Eight(i => new Vector3(((i & 1) == 0 ? -1f : 1f) * ((i & 4) == 0 ? 1.5f : 2.35f) * ((i & 2) == 0 ? 0.9f : 1.08f), (i & 2) == 0 ? 2.3f : 4.1f, (i & 4) == 0 ? -10.2f : -5.8f), CastleMason.Side.Top);
-        m.Eight(i => new Vector3(((i & 1) == 0 ? -1f : 1f) * ((i & 4) == 0 ? 1.9f : 0.7f) * ((i & 2) == 0 ? 0.8f : 1f), (i & 2) == 0 ? 2.6f : 3.9f, (i & 4) == 0 ? 6.6f : 10.2f), CastleMason.Side.Top);
-        m.Use(CastleStuff.Planks, CastleThings.Pale, CastleSeen.Close);
-        m.Box(-1.9f, 1.9f, 3f, 3.1f, -9.4f, -5.9f);
-        m.Box(-1.2f, 1.2f, 3f, 3.1f, 6.7f, 9f);
-        m.Use(CastleStuff.Timber, CastleThings.Oak, CastleSeen.Wide);
-        m.Drum(0f, 0.4f, 0.26f, 0.15f, 1f, 17f, 8);
-        m.Beam(new Vector3(-5.2f, 14.4f, 0.7f), new Vector3(5.2f, 14.4f, 0.7f), 0.22f, 0.22f);
-        m.Use(CastleStuff.Cloth, sail, CastleSeen.Wide);
-        for (int k = 0; k < 6; k++) m.Eight(i => new Vector3(Mathf.Lerp(-5f, 5f, (k + ((i & 1) == 0 ? 0.03f : 0.97f)) / 6f), (i & 2) == 0 ? 13.5f : 14.4f, (i & 4) == 0 ? 0.55f : 1.2f));
-        m.Use(CastleStuff.Straw, new Color32(120, 100, 74, 255), CastleSeen.Close);
-        foreach (var (x, z) in new[] { (-2.9f, -1.6f), (2.9f, -1.6f), (-2.9f, -0.4f), (2.9f, -0.4f), (0f, 9.4f), (0f, -9f) }) m.Beam(new Vector3(0f, 16.4f, 0.4f), new Vector3(x, 2.6f, z), 0.05f, 0.05f, CastleMason.Side.Ends);
-        m.Use(CastleStuff.Cloth, new Color32(150, 44, 38, 255), CastleSeen.Wide);
-        m.Three(new Vector3(0f, 17f, 0.4f), new Vector3(0.3f, 16.6f, -1.6f), new Vector3(0f, 16.2f, 0.4f));
-        m.solid = true;
-    }
-
     void OnTheQuay()
     {
         things.At(482f, -33f, 20f);
@@ -200,6 +178,7 @@ public sealed class CastleDocks
         foreach (var (x, z, y) in new[] { (0f, 0f, 0f), (0.95f, 0.1f, 0f), (0.4f, 0.05f, 0.64f), (-0.2f, 1.1f, 0f) }) things.Crate(x, z, y);
         things.At(484f, -78f, 40f);
         foreach (var (x, z, y) in new[] { (0f, 0f, 0f), (0.9f, 0.2f, 0f), (1.8f, -0.1f, 0f) }) things.Crate(x, z, y);
+        Heaps();
         things.At(470f, -28.6f, 88f);
         things.Cart(true);
         foreach (var (x, z, t) in new[] { (485.5f, -12f, -90f), (485.5f, -34f, -90f), (485.5f, -64f, -90f), (433.5f, 24f, 90f), (433.5f, 52f, 90f), (452f, 11.5f, 0f) })
@@ -219,6 +198,32 @@ public sealed class CastleDocks
             for (int k = 0; k < 6; k++) m.Quad(new Vector3(-2.5f + k * 0.84f, 2.1f, 0f), new Vector3(-1.7f + k * 0.84f, 2.1f, 0f), new Vector3(-1.7f + k * 0.84f, 0.5f + 0.35f * (k % 3), 0.2f), new Vector3(-2.5f + k * 0.84f, 0.7f, 0.2f));
         }
         m.solid = true;
+    }
+
+    void Heaps()
+    {
+        foreach (var (x, z, t, kind) in new[] { (483.6f, -29f, 90f, 0), (483.9f, -38f, 88f, 1), (483.7f, -61.5f, 90f, 0), (484.2f, -67f, 90f, 2), (483.6f, -73f, 92f, 1), (483.9f, -84f, 0f, 3), (483.4f, -14.6f, 90f, 2), (497f, -41.2f, 0f, 1), (508f, -39f, 90f, 2) })
+        {
+            things.At(x, z, t);
+            if (x > Front) m.Stand(new Vector2(x, z), CastleGround.QuayTop + 0.02f, new Vector2(Mathf.Sin(t * Mathf.Deg2Rad), Mathf.Cos(t * Mathf.Deg2Rad)));
+            if (kind == 0)
+                for (int k = 0; k < 6; k++) Sack(k % 3 * 0.62f - 0.6f, k / 3 * 0.55f, k * 40f);
+            if (kind == 1)
+                for (int k = 0; k < 6; k++) things.Crate(k % 3 * 0.88f, k / 3 * 0.3f, k / 3 * 0.64f, 0.8f);
+            if (kind == 2)
+                for (int k = 0; k < 5; k++) things.Barrel(k % 3 * 0.72f, k / 3 * 0.7f);
+            if (kind != 3) continue;
+            m.Use(CastleStuff.Timber, new Color32(150, 116, 80, 255), CastleSeen.Wide);
+            for (int k = 0; k < 9; k++) m.Beam(new Vector3(k % 5 * 0.34f + (k > 4 ? 0.17f : 0f), k > 4 ? 0.46f : 0.16f, -2.4f), new Vector3(k % 5 * 0.34f + (k > 4 ? 0.17f : 0f), k > 4 ? 0.46f : 0.16f, 2.4f), 0.3f, 0.3f);
+        }
+    }
+
+    void Sack(float x, float z, float turn)
+    {
+        var was = m.Within(x, 0f, z, turn);
+        m.Use(CastleStuff.Cloth, new Color32(190, 172, 134, 255), CastleSeen.Close);
+        m.Loft(new[] { new Vector3(0f, 0.02f, 0f), new Vector3(0f, 0.32f, 0f), new Vector3(0.03f, 0.62f, 0f), new Vector3(0.05f, 0.76f, 0f) }, new[] { new Vector2(0.27f, 0.24f), new Vector2(0.31f, 0.27f), new Vector2(0.2f, 0.17f), new Vector2(0.09f, 0.08f) }, 8);
+        m.Set(was);
     }
 
     void Crane(Vector2 at)

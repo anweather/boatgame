@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class CastleHomes
 {
     static readonly Color32[] Stones = { new(212, 200, 174, 255), new(202, 188, 166, 255), new(218, 206, 186, 255) };
-    static readonly Color32 SlateRoof = new(78, 84, 98, 255), Dressed = new(222, 212, 192, 255);
+    static readonly Color32 SlateRoof = new(86, 88, 95, 255), Dressed = new(222, 212, 192, 255);
 
     void Noble(float w, float d)
     {
@@ -56,15 +56,7 @@ public sealed partial class CastleHomes
 
     CastlePlan.Plot shown;
 
-    CastlePlan.Plot Shown => shown ??= plan.plots.FindAll(p => p.use == CastlePlan.Use.Noble && p.deep > 14f).ConvertAll(p => ((p.at - new Vector2(-70f, 28f)).magnitude, p)) is { Count: > 0 } all ? Nearest(all) : null;
-
-    static CastlePlan.Plot Nearest(List<(float off, CastlePlan.Plot plot)> all)
-    {
-        var best = all[0];
-        foreach (var one in all)
-            if (one.off < best.off) best = one;
-        return best.plot;
-    }
+    CastlePlan.Plot Shown => shown ??= OpenedNoble(plan);
 
     void NobleHall(float w, float d, float front, float low, float high, Color32 stone, bool right, float wing)
     {
@@ -81,6 +73,9 @@ public sealed partial class CastleHomes
         m.Use(CastleStuff.Ashlar, stone);
         m.Box(-w, w, first, high, -d, front, CastleMason.Side.Under | CastleMason.Side.Top);
         NobleRoom(w, -d, front, first);
+        var face = new CastleFront(m, new Vector2(w, front), new Vector2(-w, front));
+        for (int k = 0; k < bays; k++)
+            if (k != bays / 2) Daylit(face, Mathf.Lerp(open0, open1, (k + 0.5f) / bays), 1.15f, 1f, 1.7f);
     }
 
     void Block(float x0, float x1, float z0, float z1, float low, float high, Color32 stone)
@@ -146,7 +141,7 @@ public sealed partial class CastleHomes
         {
             float from = s < 0 ? x0 + 0.7f : mid + 1.3f, to = s < 0 ? mid - 1.3f : x1 - 0.7f;
             if (to - from < 0.8f) continue;
-            m.Box(from, to, -0.3f, 0.55f, front + 1.5f, front + 1.95f, CastleMason.Side.Under);
+            if (plot != Shown) m.Box(from, to, -0.3f, 0.55f, front + 1.5f, front + 1.95f, CastleMason.Side.Under);
             m.Box(from, to, -0.3f, 0.55f, z - 1.4f, z - 0.95f, CastleMason.Side.Under);
             m.Drum((from + to) * 0.5f, (front + z) * 0.5f, 0.55f, 0.1f, 0f, 2.6f, 7);
         }

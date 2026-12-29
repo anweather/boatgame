@@ -10,6 +10,11 @@ public sealed class CastleTown
     {
         this.plan = plan;
         var m = mason;
+        plan.folk.Clear();
+        plan.turning.Clear();
+        plan.smokes.Clear();
+        plan.lamps.Clear();
+        plan.bushes.Clear();
         m.step = 1;
         m.Stand(plan.middle, plan.recipe.castle.ground + CastleHouse.Base, new UnityEngine.Vector2(0f, 1f));
         new CastleHouse(m).Lay();

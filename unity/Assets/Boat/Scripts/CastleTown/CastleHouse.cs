@@ -8,7 +8,7 @@ public sealed partial class CastleHouse
     public const int Storeys = 4;
     public const float Terrace = Storey * Storeys, Tip = 98.5f, Base = 1.35f;
 
-    static readonly Color32 Stone = new(204, 193, 166, 255), Trim = new(236, 229, 210, 255), Shade = new(204, 194, 172, 255), Roof = new(80, 90, 108, 255), Oak = new(112, 82, 54, 255), Plaster = new(222, 212, 190, 255);
+    static readonly Color32 Stone = new(204, 193, 166, 255), Trim = new(236, 229, 210, 255), Shade = new(204, 194, 172, 255), Roof = new(88, 92, 100, 255), Oak = new(112, 82, 54, 255), Plaster = new(222, 212, 190, 255);
     static readonly float[] RoomBays = { 10.6f, 16.2f, 21.8f };
 
     readonly CastleMason m;

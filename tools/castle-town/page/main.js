@@ -47,7 +47,7 @@ function program({ vert, frag }) {
   for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p, k); at[u.name] = { where: gl.getUniformLocation(p, u.name), type: u.type, unit: [gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.INT_SAMPLER_2D].includes(u.type) ? units++ : 0 }; }
   const set = (values) => {
     for (const [name, u] of Object.entries(at)) {
-      const v = values[name];
+      const v = values[name.replace('[0]', '')];
       if (v === undefined) { if (values.part) continue; throw new Error(`${name} not given`); }
       if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW || u.type === gl.INT_SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + u.unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.where, u.unit); }
       else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
@@ -277,6 +277,14 @@ function folkDrawn(view, set, shade, n) {
     some(s, s.corners, s.plain, s.near, s.far);
   }
 }
+function lampsBy(eye) {
+  const all = town.more.lamps, near = [], to = new Float32Array(64);
+  for (let k = 0; k < all.length; k += 3) near.push([(all[k] - eye[0]) ** 2 + (all[k + 1] - eye[1]) ** 2 + (all[k + 2] + eye[2]) ** 2, k]);
+  near.sort((a, b) => a[0] - b[0]);
+  const last = near[16]?.[0] ?? 1e9;
+  near.slice(0, 16).forEach(([off, k], i) => to.set([all[k], all[k + 1], -all[k + 2], state.step >= 3 ? Math.min(1, Math.max(0, (Math.sqrt(last) - Math.sqrt(off)) / 3)) : 0], i * 4));
+  return to;
+}
 function watersOf() {
   const o = [], S = 9000, cuts = 26, f = (v) => Math.sign(v) * (Math.abs(v) / cuts) ** 2.4 * S;
   for (let j = -cuts; j < cuts; j++) for (let i = -cuts; i < cuts; i++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) o.push(f(i + a), f(j + b), 0, 0);
@@ -448,7 +456,7 @@ function draw() {
   gl.depthFunc(gl.LEQUAL);
   folkMoved(eye);
   const [shadeNearView, shadeFarView] = shades(eye, sun);
-  const set = { eye, sun, sunColour: hour.colour, skyHigh: hour.high, skyLow: hour.low, glow: hour.glow, bounce: hour.bounce, late: hour.late, shadeNear: maps.near.depth, shadeFar: maps.far.depth, shadeNearView, shadeFarView }, t = targetOf(wide, tall);
+  const set = { eye, sun, sunColour: hour.colour, skyHigh: hour.high, skyLow: hour.low, glow: hour.glow, bounce: hour.bounce, late: hour.late, shadeNear: maps.near.depth, shadeFar: maps.far.depth, shadeNearView, shadeFarView, lamps: lampsBy(eye) }, t = targetOf(wide, tall);
   gl.bindFramebuffer(gl.FRAMEBUFFER, t.many);
   gl.viewport(0, 0, wide, tall);
   gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);

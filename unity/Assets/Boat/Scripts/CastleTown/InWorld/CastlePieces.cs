@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle town cut into what the game draws and stands on (#1824): squares of ground of 64 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. Plain arrays, made on a worker.
+// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. Plain arrays, made on a worker.
 public sealed class CastlePieces
 {
-    public const float Wide = CastleWeight.Piece;
+    public const float Wide = 40f;
     public const int Near = 0, Mid = 1, Far = 2, Sky = 3, Hand = 4, Levels = 5;
     public const int FewestInMid = 120;
 

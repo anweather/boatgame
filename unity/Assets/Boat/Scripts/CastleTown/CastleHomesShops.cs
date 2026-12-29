@@ -127,7 +127,11 @@ public sealed partial class CastleHomes
         Hollow(-w, w, -back, d, low, first, CastleStuff.Rubble, FootStone, front, rear);
         var face = new CastleFront(m, new Vector2(w, d), new Vector2(-w, d));
         OpenDoor(face, door, 1.1f, 2.15f, paint, true);
-        foreach (float u in panes) face.Window(u, 1f, 2.2f, 1.15f, paint, true, true);
+        foreach (float u in panes)
+        {
+            face.Window(u, 1f, 2.2f, 1.15f, paint, true, true);
+            Daylit(face, u, 1.15f, 1f, 1.2f);
+        }
         if (out_) OpenDoor(new CastleFront(m, new Vector2(-w, -back), new Vector2(w, -back)), w * 0.45f, 1f, 2.05f, paint, true);
         if (inn) InnRoom(w, back, d, first);
         else
