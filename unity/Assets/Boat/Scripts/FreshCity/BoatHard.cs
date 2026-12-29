@@ -52,5 +52,5 @@ public static class BoatHard
             for (float y = -1f; y <= 1f; y += 0.2f) yield return box.At(x, y);
     }
 
-    static bool Crossed(Levelled l, Vector2 q) => l.CourtAt(q, 0f) != null || l.ways.Exists(w => w.Nearest(q, out _) < w.half + 1f);
+    static bool Crossed(Levelled l, Vector2 q) => l.CourtAt(q, 0f) != null || l.ways.Exists(w => w.Within(q, w.half + 1f));
 }

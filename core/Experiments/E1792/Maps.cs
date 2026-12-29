@@ -40,12 +40,12 @@ public static class Maps
         o.Append(",\"streams\":[" + string.Join(",", read.land.streams.all.Select(s => $"{{\"half\":{N(FreshLand.Half(s, s.many - 1))},\"line\":[{string.Join(",", Enumerable.Range(0, s.many).Where(k => k % 3 == 0 || k == s.many - 1).Select(k => P(read.land.Station(s, k))))}]}}")) + "]");
         o.Append(",\"creeks\":[" + (read.land.flats == null ? "" : string.Join(",", read.land.flats.creeks.Select(s => $"{{\"half\":[{string.Join(",", s.half.Select(N))}],\"line\":[{string.Join(",", s.line.Select(P))}]}}"))) + "]");
         o.Append(",\"districts\":[" + string.Join(",", d.all.Select(x => $"{{\"kind\":\"{x.kind}\",\"why\":\"{x.why}\",\"at\":{P(x.at)},\"paint\":[{N(x.paint.r)},{N(x.paint.g)},{N(x.paint.b)}],\"cells\":{x.cells}}}")) + "]");
-        o.Append(",\"ways\":[" + string.Join(",", ways.all.Select(w => $"{{\"name\":\"{w.name}\",\"why\":\"{w.why}\",\"main\":{(w.main ? 1 : 0)},\"half\":{N(w.half)},\"line\":[{string.Join(",", w.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]");
+        o.Append(",\"ways\":[" + string.Join(",", ways.all.Select(w => $"{{\"name\":\"{w.name}\",\"why\":\"{w.why}\",\"main\":{(w.main ? 1 : 0)},\"half\":{N(w.half)},\"line\":[{string.Join(",", w.line.Points.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]");
         o.Append(",\"bridges\":[" + string.Join(",", ways.bridges.Select(b => $"[{P(b.from)},{P(b.to)}]")) + "]}");
         File.WriteAllText(folder + "/city.json", o.ToString());
     }
 
-    static string Ways(IEnumerable<FreshWay> ways) => "[" + string.Join(",", ways.Select(w => $"{{\"name\":\"{w.name}\",\"main\":{(w.main ? 1 : 0)},\"kind\":\"{w.kind}\",\"half\":{N(w.half)},\"y\":[{string.Join(",", w.line.Select(p => N(p.y)))}],\"line\":[{string.Join(",", w.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]";
+    static string Ways(IEnumerable<FreshWay> ways) => "[" + string.Join(",", ways.Select(w => $"{{\"name\":\"{w.name}\",\"main\":{(w.main ? 1 : 0)},\"kind\":\"{w.kind}\",\"half\":{N(w.half)},\"y\":[{string.Join(",", w.line.Points.Select(p => N(p.y)))}],\"line\":[{string.Join(",", w.line.Points.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]";
 
     public static void Level(string folder, string step, Levelled l, SideStreets side = null, FreshPlots plots = null)
     {

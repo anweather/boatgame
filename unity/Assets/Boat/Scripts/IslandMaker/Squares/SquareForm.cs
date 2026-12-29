@@ -13,6 +13,7 @@ public sealed class SquareForm
     public readonly List<Vector2> rim = new();
     public float y, fall, rise, tread;
     public float poolLong, poolWide;
+    [System.NonSerialized] float[] edges;
 
     public Vector2 Across => new(axis.y, -axis.x);
 
@@ -76,17 +77,47 @@ public sealed class SquareForm
         return Vector2.Dot(side, rim[edge] - at) < 0f ? -side : side;
     }
 
-    public float Off(Vector2 p)
+    const int PerEdge = 7;
+
+    float[] Edges()
     {
-        float within = float.MinValue, near = float.MaxValue;
+        var made = new float[rim.Count * PerEdge];
         for (int k = 0; k < rim.Count; k++)
         {
-            Vector2 a = rim[k], ab = rim[(k + 1) % rim.Count] - a;
-            within = Mathf.Max(within, Vector2.Dot(p - a, Outward(k)));
-            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
-            near = Mathf.Min(near, (a + ab * t - p).magnitude);
+            Vector2 a = rim[k], ab = rim[(k + 1) % rim.Count] - a, n = Outward(k);
+            int e = k * PerEdge;
+            (made[e], made[e + 1], made[e + 2], made[e + 3], made[e + 4], made[e + 5], made[e + 6]) = (a.x, a.y, ab.x, ab.y, Mathf.Max(ab.sqrMagnitude, 1e-6f), n.x, n.y);
         }
-        return within <= 0f ? within : near;
+        return made;
+    }
+
+    public float Off(Vector2 p)
+    {
+        var e = edges ??= Edges();
+        float within = float.MinValue, near = float.MaxValue, x = p.x, y = p.y;
+        for (int k = 0; k < e.Length; k += PerEdge)
+        {
+            float off = (x - e[k]) * e[k + 5] + (y - e[k + 1]) * e[k + 6];
+            if (off > within) within = off;
+        }
+        if (within <= 0f) return within;
+        for (int k = 0; k < e.Length; k += PerEdge)
+        {
+            float ax = e[k], ay = e[k + 1], bx = e[k + 2], by = e[k + 3], t = ((x - ax) * bx + (y - ay) * by) / e[k + 4];
+            if (t < 0f) t = 0f;
+            else if (t > 1f) t = 1f;
+            float dx = ax + bx * t - x, dy = ay + by * t - y, d = dx * dx + dy * dy;
+            if (d < near) near = d;
+        }
+        return Mathf.Sqrt(near);
+    }
+
+    public bool Holds(Vector2 p, float inset)
+    {
+        var e = edges ??= Edges();
+        for (int k = 0; k < e.Length; k += PerEdge)
+            if ((p.x - e[k]) * e[k + 5] + (p.y - e[k + 1]) * e[k + 6] >= -inset) return false;
+        return true;
     }
 
     public float Reach(Vector2 way, float inset = 0f)

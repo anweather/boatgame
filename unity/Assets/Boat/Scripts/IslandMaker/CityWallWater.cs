@@ -7,6 +7,9 @@ public static class CityWallWater
     public const float ShoreClear = 10f;
     public const float ShoreReach = 120f, ShoreStep = 0.5f, WaterfrontClear = 15f;
 
+    const int MostBearings = 256;
+    static readonly Vector2[][] ways = new Vector2[MostBearings + 1][];
+
     public static bool NearTheWaterfront(CityPlan plan, Vector2 p)
     {
         foreach (var e in plan.waterfront)
@@ -29,10 +32,8 @@ public static class CityWallWater
         if (Wet(shape, p, sea)) return 0f;
         for (float r = ShoreStep * 0.5f; r <= most; r += ShoreStep * 0.5f)
         {
-            int bearings = Mathf.Clamp(Mathf.CeilToInt(r * 8f), 16, 256);
-            for (int k = 0; k < bearings; k++)
+            foreach (var d in Ways(Mathf.Clamp(Mathf.CeilToInt(r * 8f), 16, MostBearings)))
             {
-                var d = IslandShape.Compass(k * 360f / bearings);
                 if (Wet(shape, p + d * r, sea))
                 {
                     way = d;
@@ -43,8 +44,17 @@ public static class CityWallWater
         return float.MaxValue;
     }
 
+    static Vector2[] Ways(int bearings)
+    {
+        if (ways[bearings] is { } known) return known;
+        var made = new Vector2[bearings];
+        for (int k = 0; k < bearings; k++) made[k] = IslandShape.Compass(k * 360f / bearings);
+        return ways[bearings] = made;
+    }
+
     public static bool Wet(IslandShape shape, Vector2 p, float sea)
     {
+        if (shape.OnlyGiven) return shape.GivenHeight(p) < sea;
         float h = shape.Height(p, out _, out bool lake);
         return h < sea || lake;
     }

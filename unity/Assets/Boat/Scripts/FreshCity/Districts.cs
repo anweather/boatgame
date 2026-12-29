@@ -49,29 +49,30 @@ public sealed class Districts
         var fromFields = Walk(fields);
         var (m, g) = (Recipe.market, Recipe.great);
         market = Best(p => InReach(fromQuay, quay, p, m.least, m.most), p => fromQuay[p] + (hasFord ? fromFord[p] * 0.8f : 0f) + fromFields[p] * 0.8f + Level(p, 26f) * m.level + Flooded(p, 24f) * m.dry + (m.water > 0f ? Mathf.Abs(read.toStream[p] - m.radius - 3f) * m.water : Mathf.Max(0f, 45f - read.toStream[p]) * 4f));
-        fromMarket = Walk(market);
+        fromMarket = WalkedFromMarket();
         great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.ridge[p], -2f, 8f) * g.ridge + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 24f) * g.level - fromMarket[p] * g.near - Flooded(p, 24f) * 5f));
         works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f);
         if (DikeGrid.Of(Recipe))
         {
             DikeGrid.Moved(this);
-            fromMarket = Walk(market);
+            fromMarket = WalkedFromMarket();
         }
         whale = RibRows.Main(read.land, quay);
         if (whale != null)
         {
             market = whale.At(GreatWhale.WidestAt);
             great = whale.At(1f) + whale.Way(1f) * (g.radius + RibRows.HeadOff);
-            fromMarket = Walk(market);
+            fromMarket = WalkedFromMarket();
         }
         body = GirthRows.Of(this);
         if (body != null)
         {
             (market, great, fields) = (body.Market, body.Brow, body.Meadow);
             works = body.TheWetFlank();
-            fromMarket = Walk(market);
+            fromMarket = WalkedFromMarket();
         }
         inland = Along(fields);
+        cameFromMarket = null;
         Named();
         of = Grown();
     }
@@ -92,13 +93,22 @@ public sealed class Districts
 
     public float Cost(int a, int b, float step)
     {
-        var h = read.land.worn;
-        if (h.v[b] < 0.5f) return float.MaxValue;
-        float grade = Mathf.Abs(h.v[b] - h.v[a]) / step;
+        float[] h = read.land.worn.v;
+        float at = h[b];
+        if (at < 0.5f) return float.MaxValue;
+        float grade = Mathf.Abs(at - h[a]) / step;
         return step * (Easy(grade) + read.slope.v[b] * 1.5f + (read.toStream.v[b] < 2f ? 9f : 0f) + read.flood.v[b] * 0.6f);
     }
 
     public LandField Walk(Vector2 from) => read.land.worn.Walked(new[] { (read.land.worn.CellOf(from), 0f) }, Cost);
+
+    int[] cameFromMarket;
+
+    LandField WalkedFromMarket()
+    {
+        cameFromMarket = new int[read.land.worn.v.Length];
+        return read.land.worn.Walked(new[] { (read.land.worn.CellOf(market), 0f) }, Cost, cameFromMarket);
+    }
 
     static bool InReach(LandField far, Vector2 from, Vector2 p, float least, float most) => (p - from).magnitude is var d && d >= least && d <= most && far[p] <= most * 3f;
 
@@ -206,8 +216,7 @@ public sealed class Districts
 
     Vector2 Along(Vector2 to)
     {
-        var came = new int[read.land.worn.v.Length];
-        read.land.worn.Walked(new[] { (read.land.worn.CellOf(market), 0f) }, Cost, came);
+        var came = cameFromMarket;
         var way = new List<int>();
         int end = read.land.worn.CellOf(to), start = read.land.worn.CellOf(market);
         for (int c = end; c != start && way.Count < 4000; c = came[c]) way.Add(c);

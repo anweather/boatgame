@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a city sets into its island's ground, piece by piece (StreetBeds keeps them): a street's bed (StreetBed), its line at the heights it is laid at with the line as it was before, and an open place's level ground (LevelGround, brief 489): a disc at one height, the ground beyond it held within a bank that rises and falls at StreetBeds.Bank from its edge and steepens past SteepFrom, so a deep cut closes within BankReach; a place with a shelf (SquareShelf) keeps that level to the shelf's edge and steps beyond it.
+// What a city sets into its island's ground, piece by piece (StreetBeds keeps them): a street's bed (StreetBed), its line at the heights it is laid at with the line as it was before, and an open place's level ground (LevelGround, brief 489): a disc at one height, the ground beyond it held within a bank that rises and falls at StreetBeds.Bank from its edge and steepens past SteepFrom, so a deep cut closes within BankReach; a bed's stretches lie ready as plain numbers (Flat) from when it is added, for its path stays as it is from then on; a place with a shelf (SquareShelf) keeps that level to the shelf's edge and steps beyond it.
 public sealed class StreetBed
 {
     public float half;
@@ -28,6 +28,7 @@ public sealed class StreetBed
 
     public void Measured()
     {
+        flat = null;
         along = new float[path.Count];
         for (int k = 1; k < path.Count; k++) along[k] = along[k - 1] + new Vector2(path[k].x - path[k - 1].x, path[k].z - path[k - 1].z).magnitude;
     }
@@ -44,15 +45,37 @@ public sealed class StreetBed
         return Mathf.Lerp(on[i], on[Mathf.Min(i + 1, on.Length - 1)], at - i);
     }
 
-    public void Nearest(int k, Vector2 p, out float off, out float y)
+    const int PerSegment = 7;
+    [System.NonSerialized] float[] flat;
+
+    float[] Flat()
     {
-        var a3 = path[Mathf.Min(k, path.Count - 1)];
-        var b3 = path[Mathf.Min(k + 1, path.Count - 1)];
-        var a = new Vector2(a3.x, a3.z);
-        var ab = new Vector2(b3.x, b3.z) - a;
-        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
-        off = (a + ab * t - p).magnitude - half;
-        y = Mathf.Lerp(a3.y, b3.y, t);
+        var made = new float[Segments * PerSegment];
+        for (int k = 0; k < Segments; k++)
+        {
+            Vector3 a = path[Mathf.Min(k, path.Count - 1)], b = path[Mathf.Min(k + 1, path.Count - 1)];
+            var ab = new Vector2(b.x, b.z) - new Vector2(a.x, a.z);
+            int s = k * PerSegment;
+            (made[s], made[s + 1], made[s + 2], made[s + 3], made[s + 4], made[s + 5], made[s + 6]) = (a.x, a.z, ab.x, ab.y, Mathf.Max(ab.sqrMagnitude, 1e-6f), a.y, b.y);
+        }
+        return made;
+    }
+
+    public void Nearest(int k, Vector2 p, out float off, out float y) => NearestWithin(k, p, float.MaxValue, out off, out y);
+
+    public bool NearestWithin(int k, Vector2 p, float reach, out float off, out float y)
+    {
+        var f = flat ??= Flat();
+        int s = k * PerSegment;
+        float ax = f[s], ay = f[s + 1], bx = f[s + 2], by = f[s + 3], t = ((p.x - ax) * bx + (p.y - ay) * by) / f[s + 4];
+        if (t < 0f) t = 0f;
+        else if (t > 1f) t = 1f;
+        float x = ax + bx * t - p.x, z = ay + by * t - p.y, d = x * x + z * z, most = reach + half + LineBox.Slack;
+        (off, y) = (float.MaxValue, 0f);
+        if (d > most * most) return false;
+        off = Mathf.Sqrt(d) - half;
+        y = f[s + 5] + (f[s + 6] - f[s + 5]) * t;
+        return true;
     }
 
     public void Bounds(int k, out Vector2 low, out Vector2 high)

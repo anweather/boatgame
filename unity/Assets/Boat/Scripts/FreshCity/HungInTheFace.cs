@@ -62,7 +62,7 @@ public sealed class HungInTheFace
         }
         foreach (var p in city.plots.all) Take(along(p.at), p.wide * 0.5f - Column * 0.5f, p.y, p.y + RoofHigh);
         foreach (var w in city.level.ways)
-            foreach (var q in w.line) Take(along(new Vector2(q.x, q.z)), Column, q.y, q.y + GalleryHigh);
+            foreach (var q in w.line.Points) Take(along(new Vector2(q.x, q.z)), Column, q.y, q.y + GalleryHigh);
         return taken.Count(t => !t) / (float)taken.Length;
     }
 }

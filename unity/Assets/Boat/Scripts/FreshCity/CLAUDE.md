@@ -29,5 +29,6 @@ anything that lays today's plan.
 - **Tests:** `core/Tests.Freshcity/`, one promise a step on three islands.
 - **Gotchas:** an `EarthRun`'s stone stands to the right of its line's direction, so a line walked the other way builds the wall inside out. Pads are laid after the walls: give `Pad` what is taken.
 - **A new value of a kind** goes in `CityRecipe` with its `Held` words, never a constant in a step. A change to a step is held against the city before by `node tools/cities/alike.mjs <commit>`.
+- **Fast under Unity's Mono, the plan the same to the bit:** a sum of vectors asked for every cell of every street is what costs, not the fields. Ask `FreshWay.Within(p, reach)`, never `Nearest(...) < reach`; `SquareForm.Holds` for "in the square"; `IslandShape.Height(p)` when nobody wants how far inland it is. A box may turn a question away only when it is farther than `LineBox.Slack`. `Levelled` digs its ground when `Again` is called, which `SideStreets` does last. `MeasuredInPartsTests` holds the short ways to the plain sums.
 - **On boards** the planner's ground (`FreshLand.worn`) is the deck, one level over all the mud; the mud itself is `bed`, and only `bed` is drawn.
 - **What it found:** `docs/research/looks/city-recipes/README.md`, `docs/research/looks/fresh-city/README.md`.

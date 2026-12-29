@@ -253,7 +253,7 @@ public static class HulkLandingWorks
         Vector2 at = new(door.x, door.z), to = w.line[^1], way = (to - at).normalized;
         float length = Vector2.Distance(at, to), reach = length;
         for (float s = 0f; s < length; s += 0.05f)
-            if (p.ways.Any(o => o.Afloat && o.Off(at + way * s) <= 0f))
+            if (Decked(p, at + way * s))
             {
                 reach = Mathf.Min(length, s + 0.35f);
                 break;
@@ -268,6 +268,13 @@ public static class HulkLandingWorks
         var street = Lands(reach);
         while (reach < length && Mathf.Abs(door.y - street.y) > EasyBrow * reach) street = Lands(reach = Mathf.Min(length, reach + 0.1f));
         return (door, street);
+    }
+
+    static bool Decked(HulkLandingPlan p, Vector2 at)
+    {
+        foreach (var o in p.ways)
+            if (o.Afloat && o.Under(at)) return true;
+        return false;
     }
 
     public static void Brow(HulkLandingPlan p, HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put)

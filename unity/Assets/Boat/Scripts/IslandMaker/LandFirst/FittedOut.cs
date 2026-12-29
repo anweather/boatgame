@@ -131,9 +131,10 @@ public static class FittedOut
         bool Pass(Vector2 p)
         {
             if (w.H(p, out bool lake) < (w.plan.boarded ? MudLowest : LaneLowest) || lake) return false;
+            if (w.State(p) == CityWork.Plot || !w.Even(p, Round, LaneGrade * CityPlans.Cell * 2f)) return false;
             foreach (var d in Round)
-                if (w.State(p + d * clear) == CityWork.Plot || Mathf.Abs(w.H(p + d * CityPlans.Cell) - w.H(p - d * CityPlans.Cell)) > LaneGrade * CityPlans.Cell * 2f) return false;
-            return w.State(p) != CityWork.Plot;
+                if (w.State(p + d * clear) == CityWork.Plot) return false;
+            return true;
         }
         var route = w.Route(new List<Vector2> { from }, p => w.State(p) == CityWork.Road, Pass, Mathf.CeilToInt(LaneMost * LaneMost / (CityPlans.Cell * CityPlans.Cell)));
         if (route == null || route.Count < 2) return false;

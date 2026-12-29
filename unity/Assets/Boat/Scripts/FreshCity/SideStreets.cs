@@ -57,7 +57,7 @@ public sealed class SideStreets
             if (!level.read.Dry(p) || !level.OnBoards && level.read.toStream[p] < 4f || level.before[p] < level.read.WavesReach) return false;
             if (level.ByTheHall(p, LaneHalf + 1.5f)) return false;
             foreach (var w in level.ways)
-                if (System.Array.IndexOf(but, w) < 0 && w.Nearest(p, out _) < w.half + LaneHalf + 2f) return false;
+                if (System.Array.IndexOf(but, w) < 0 && w.Within(p, w.half + LaneHalf + 2f)) return false;
             if (level.courts.Exists(c => c.Off(p) < 0f)) return false;
         }
         return true;
@@ -97,7 +97,7 @@ public sealed class SideStreets
     {
         float half = 0f;
         foreach (var w in level.ways)
-            if (w.Nearest(p, out _) < 1f && (w.Flat(0) - p).magnitude > 1f && (w.Flat(w.line.Count - 1) - p).magnitude > 1f) half = Mathf.Max(half, w.half + PastTheEdge);
+            if (w.Within(p, 1f) && (w.Flat(0) - p).magnitude > 1f && (w.Flat(w.line.Count - 1) - p).magnitude > 1f) half = Mathf.Max(half, w.half + PastTheEdge);
         return half;
     }
 
@@ -185,7 +185,7 @@ public sealed class SideStreets
                     float far = (to - w.Flat(k)).magnitude;
                     if (far < CrossLeast || Mathf.Abs(y - w.line[k].y) / far > Steepest || !Clear(w.Flat(k), to, w, other)) continue;
                     var mid = (w.Flat(k) + to) * 0.5f;
-                    if (made.Exists(m => ((m.a + m.b) * 0.5f - mid).magnitude < CrossApart) || level.ways.Exists(o => o != w && o != other && o.Nearest(mid, out _) < CrossApart * 0.7f)) continue;
+                    if (made.Exists(m => ((m.a + m.b) * 0.5f - mid).magnitude < CrossApart) || level.ways.Exists(o => o != w && o != other && o.Within(mid, CrossApart * 0.7f))) continue;
                     level.ways.Add(Lane(w.Flat(k), w.line[k].y, to, y, "a way through between the rows"));
                     made.Add((w.Flat(k), to));
                     any = true;
@@ -354,7 +354,7 @@ public sealed class SideStreets
             {
                 var p = w.Flat(k);
                 if (level.CourtAt(p, 4f) != null) continue;
-                var by = level.ways.Where(o => o != w && o.Nearest(p, out _) < o.half + 1.6f).ToList();
+                var by = level.ways.Where(o => o != w && o.Within(p, o.half + 1.6f)).ToList();
                 if (by.Count == 0) continue;
                 var c = corners.Find(o => (o.at - p).magnitude < 7f);
                 if (c == null) corners.Add(c = new FreshCorner { at = p, y = w.line[k].y });

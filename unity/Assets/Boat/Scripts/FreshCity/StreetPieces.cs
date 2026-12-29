@@ -25,7 +25,7 @@ public static class StreetPieces
 
     static bool Reaches(FreshWay w, FreshCourt c)
     {
-        if (c.form == null) return w.Nearest(c.at, out _) < c.radius + 1f;
+        if (c.form == null) return w.Within(c.at, c.radius + 1f);
         for (int k = 0; k < w.line.Count; k++)
             if (c.Off(w.Flat(k)) < 1f) return true;
         return false;

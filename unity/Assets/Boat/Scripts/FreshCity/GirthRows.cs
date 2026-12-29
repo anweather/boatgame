@@ -134,7 +134,7 @@ public sealed class GirthRows
             var p = at + outward * off;
             var kind = d.At(p)?.kind;
             bool may = kind != null && FreshTerraces.Lives(kind) && !(l.Recipe.great.alone && kind == Districts.Great) && l.before[p] >= l.Recipe.houses.above && d.read.smooth.Uphill(p, 8f).magnitude < l.Recipe.terraces.steepest && l.CourtAt(p, line.Count == 0 ? PastTheCourt : HeadOff) == null && !l.ByTheHall(p, 4f);
-            bool crowded = off > KeepsOff && (l.ways.Exists(w => w.Nearest(p, out _) < KeepsOff) || rows.Exists(w => w.Nearest(p, out _) < KeepsOff));
+            bool crowded = off > KeepsOff && (l.ways.Exists(w => w.Within(p, KeepsOff)) || rows.Exists(w => w.Within(p, KeepsOff)));
             if (may && !crowded) line.Add(p);
             else if (line.Count > 0) break;
         }

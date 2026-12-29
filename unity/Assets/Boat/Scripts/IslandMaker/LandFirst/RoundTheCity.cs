@@ -15,7 +15,14 @@ public static class RoundTheCity
         shape.beds = first.beds;
         var sites = SitePlanner.Plan(shape, SiteGrant.City, city);
         sites.order = order;
-        sites.sites.RemoveAll(s => s.type.work != SiteWork.City && (In(city, s.at, s.type.radius) || city.lashed && s.type.kind == SiteKind.Underground));
+        var streets = Streets(city);
+        sites.sites.RemoveAll(s => s.type.work != SiteWork.City && (In(city, streets, s.at, s.type.radius) || city.lashed && s.type.kind == SiteKind.Underground));
+        return IslandCheck.WhileItsStreetsStand(shape, () => Settled(shape, first, sites));
+    }
+
+    static IslandSites Settled(IslandShape shape, LaidFirst first, IslandSites sites)
+    {
+        var city = first.plan;
         IslandMaker.Work(shape, sites);
         shape.works.AddRange(first.works);
         var streets = city.ships != null ? new List<Way>() : city.streets.ConvertAll(s => s.way);
@@ -26,12 +33,16 @@ public static class RoundTheCity
         return sites;
     }
 
-    public static bool In(CityPlan city, Vector2 at, float past)
+    static List<(Way way, LineBox box)> Streets(CityPlan city) => city.streets.ConvertAll(s => (s.way, new LineBox(s.way.points)));
+
+    public static bool In(CityPlan city, Vector2 at, float past) => In(city, Streets(city), at, past);
+
+    static bool In(CityPlan city, List<(Way way, LineBox box)> streets, Vector2 at, float past)
     {
         foreach (var p in city.plots)
             if ((p.at - at).magnitude < past + Clear + 0.5f * Mathf.Max(p.width, p.depth)) return true;
-        foreach (var s in city.streets)
-            if (s.way.Nearest(at, out _) < past + s.way.halfWidth) return true;
+        foreach (var (way, box) in streets)
+            if (!box.Beyond(at, past + way.halfWidth) && way.Nearest(at, out _) < past + way.halfWidth) return true;
         return false;
     }
 

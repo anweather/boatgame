@@ -127,19 +127,25 @@ public sealed class FreshPlots
 
     void Pad(FreshPlot p) => level.Pad(p.at, p.front, p.wide + 2f, p.deep + 2f, p.y, p.type, q => all.Exists(o => o != p && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < NextTo));
 
-    static IEnumerable<Vector2> Within(FreshPlot p, float past)
+    Vector2[] spots = new Vector2[1024];
+
+    int Within(FreshPlot p)
     {
         var side = new Vector2(p.front.y, -p.front.x);
-        float wide = p.wide + past * 2f, deep = p.deep + past * 2f;
-        int across = Mathf.CeilToInt(wide / 0.7f), back = Mathf.CeilToInt(deep / 0.7f);
+        int across = Mathf.CeilToInt(p.wide / 0.7f), back = Mathf.CeilToInt(p.deep / 0.7f), n = 0;
+        if (spots.Length < (across + 1) * (back + 1)) spots = new Vector2[(across + 1) * (back + 1)];
         for (int j = 0; j <= back; j++)
-            for (int i = 0; i <= across; i++) yield return p.at + p.front * (deep * (j / (float)back - 0.5f)) + side * (wide * (i / (float)across - 0.5f));
+        {
+            var on = p.at + p.front * (p.deep * (j / (float)back - 0.5f));
+            for (int i = 0; i <= across; i++) spots[n++] = on + side * (p.wide * (i / (float)across - 0.5f));
+        }
+        return n;
     }
 
     float Uneven(FreshPlot p, float y)
     {
         float most = 0f;
-        foreach (var q in Within(p, 0f)) most = Mathf.Max(most, Mathf.Abs(level.ground[q] - y));
+        for (int k = 0, n = Within(p); k < n; k++) most = Mathf.Max(most, Mathf.Abs(level.ground[spots[k]] - y));
         return most;
     }
 
@@ -160,8 +166,9 @@ public sealed class FreshPlots
             if (c.form == null ? box.Off(c.at) < c.radius + 0.3f : InTheCourt(p, c)) return false;
         foreach (var c in streets.corners)
             if (SideStreets.Square(c) && box.Off(c.at) < 4.4f) return false;
-        foreach (var q in Within(p, 0f))
+        for (int k = 0, n = Within(p); k < n; k++)
         {
+            var q = spots[k];
             if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > level.read.WavesReach) return false;
             if (p.role != BuildingRole.Great && level.OnALedge(q)) return false;
             if (levelled && Mathf.Abs(level.ground[q] - p.y) > OffLevel) return false;
@@ -177,11 +184,11 @@ public sealed class FreshPlots
         return true;
     }
 
-    static bool InTheCourt(FreshPlot p, FreshCourt c)
+    bool InTheCourt(FreshPlot p, FreshCourt c)
     {
         if ((p.at - c.at).magnitude > c.radius + p.wide + p.deep) return false;
-        foreach (var q in Within(p, 0f))
-            if (c.Off(q) < 0.3f) return true;
+        for (int k = 0, n = Within(p); k < n; k++)
+            if (c.Reaches(spots[k], 0.3f) && c.Off(spots[k]) < 0.3f) return true;
         return false;
     }
 
@@ -314,7 +321,7 @@ public sealed class FreshPlots
 
     void Homes(bool dense)
     {
-        var order = level.ways.Where(w => w.half > 1.8f || w.kind != CityStreetKind.Lane).OrderBy(w => w.outward ? 1 : 0).ThenBy(w => w.line.Min(q => districts.fromMarket[new Vector2(q.x, q.z)])).ToList();
+        var order = level.ways.Where(w => w.half > 1.8f || w.kind != CityStreetKind.Lane).OrderBy(w => w.outward ? 1 : 0).ThenBy(w => w.line.Points.Min(q => districts.fromMarket[new Vector2(q.x, q.z)])).ToList();
         foreach (var w in order)
             for (int side = 0; side < 2; side++)
             {

@@ -55,7 +55,7 @@ public static class CityTowns
         float most = 0f;
         foreach (var t in city.life.towns)
             foreach (var w in t.level.ways)
-                foreach (var q in w.line) most = Mathf.Max(most, Vector2.Dot(city.districts.quay - new Vector2(q.x, q.z), city.districts.seaward) + PastATown);
+                foreach (var q in w.line.Points) most = Mathf.Max(most, Vector2.Dot(city.districts.quay - new Vector2(q.x, q.z), city.districts.seaward) + PastATown);
         return most;
     }
 
