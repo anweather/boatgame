@@ -73,6 +73,7 @@ A change to the people, their clothes or a painting needs no new light: `islands
 ## Gotchas
 
 - **A kept file from before 29 December 2026 shows black from the ledge:** the way in's rock stood like a lid 6 m before it (`HollowWays.Laid`). Make `hollow-ways.town` again (`--again`); `hollow.town` need not be.
+- **"Rubble" is laid stone** (`GrainPaint.Laid`), as on the page; it was bare lime, and the wall by the lamp house a white slab.
 - **The sun in the hall is not the sun outside:** it weighs `HollowLaying.SunWeighs` times as much while the eye is in there, and the bench takes its sun from the same two numbers. Turn it there, not in the shaders.
 - **A mesh without laid light:** Windows hands it its first texture coordinates instead of nothing. `DarkNoneLaid` tells them apart; without it people shine green and white.
 - **Never `Shader.Find` here.** A build holds only the forms of a shader that a material kept as a file asks for, and the Editor shows all; `HollowCityTests` holds the rock, the lake and the beam to their files. Nothing of the city is drawn many at once (instanced), so nothing else can go missing that way.
