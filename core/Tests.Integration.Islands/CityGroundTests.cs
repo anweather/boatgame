@@ -1,7 +1,9 @@
-// The ground of the nine great cities made land first, where people walk (#1794), each laid in the world the game hands it out in with its main streets paved: a square is one floor, a step is walled or a bank grass can keep, a street goes level over its stream, and no ship yard stands in one. The cliff city's steps are cut in living rock and stay bare.
+// The ground of the nine great cities made land first, where people walk (#1794), each laid in the world the game hands it out in with its main streets paved: a square is one floor, a step is walled or a bank grass can keep, a street goes level over its stream, no ship yard stands in one, and a living back is not broken into rock. The cliff city's steps are cut in living rock and stay bare.
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEngine;
 
 [TestFixture, NonParallelizable, Property("Alone", "gives the game a command line of its own while it runs")]
 public sealed class CityGroundTests
@@ -82,5 +84,27 @@ public sealed class CityGroundTests
         Assert.That(read.underTheYard, Is.Zero, read.Said());
         if (kind is "chalk" or "cliff" or "bone" or "caps") Assert.That(read.comes, "a stream comes by the yard");
         if (read.comes) Assert.That(read.reaches, read.Said());
+    }
+
+    [TestCaseSource(nameof(Nine))]
+    public void OnlyALivingBackIsNeverBrokenRock(string kind, int world)
+    {
+        IslandWorld.Use(new IslandWorld());
+        var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+        var sites = WorldSites.Make(world, all);
+        var placed = all.First(p => sites.cityKeys.Contains(p.key) && sites.ThemeOf(p.key).id == kind);
+        var source = MadeIslands.Use();
+        source.Only = placed.key;
+        var into = new List<IslandPlan>();
+        source.In(world, placed.i, placed.j, into);
+        try
+        {
+            var asked = CliffsAnswered.For(into[0], world, null, 2, 4f, new List<Vector2>(), new List<Vector2>());
+            Assert.That(asked == null, Is.EqualTo(kind == "giant" || SeaFace.Is(placed.recipe)), "its steep ground is broken into rock");
+        }
+        finally
+        {
+            MadeIslands.Stop();
+        }
     }
 }

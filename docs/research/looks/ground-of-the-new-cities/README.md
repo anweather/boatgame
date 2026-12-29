@@ -44,3 +44,12 @@ The cliff city is left out: its steps are cut in living rock, which is its look,
 **Cause:** the yard is found after the streams have run, and nothing asks for them: the stream ran in under the shed's wall and came out against it. Four cities have it: cliff, chalk, bone and caps.
 **Mend:** the yard stays; the stream and its bed bend round it and join themselves again, and the yard's floor is filled as its dry side lies (`StreamRound`).
 **Held by** `CityGroundTests.AStreamRunsRoundTheShipYardAndNotUnderIt`, all nine: no stream under the yard, and it reaches the sea unbroken. Before, a sixth of the yard's floor was stream in the bone city, a seventh in the cliff city.
+
+## A living back is not broken rock
+
+![giant](giant.jpg)
+
+**Seen:** a stretch of broken rock crossed the giant's side.
+**Cause:** the game breaks the steep ground of every made island into rock (`-broken-cliffs`), and nobody told it that this one is alive.
+**Mend:** an island whose city is roped to a living back (`CityPlan.lashed`) asks for no broken cliffs (`CliffsAnswered`); its flank is drawn as the rest of its hide. The small black specks on that slope were loose bits of the same rock and are gone with it; the green crosses are left as asked.
+**Held by** `CityGroundTests.OnlyALivingBackIsNeverBrokenRock`, all nine (the cliff city has a sea face of its own instead). Today's giants and those without a city are as they were.
