@@ -15,8 +15,8 @@ public static class CapStreetKit
     static readonly KitType[] AmongCaps =
     {
         KitType.Street("lantern stalk", 0.6f, 0.6f, LanternStalk, "a bent stalk as high as a door with a lantern cap hung from its tip, amber after dark", "along the streets and round the market"),
-        KitType.Street("goods in a heap", 1.8f, 1.2f, Heap, "sacks, puffballs and two baskets of small caps, set down where they are sold", "in the market"),
-        KitType.Street("spore stall", 2.4f, 1.8f, SporeStall, "a thick plate of shelf fungus on two heaps of tuff under a young cap on its stalk, its goods laid out by kind, sacks behind it, two lantern caps hung from the rim", "in the market"),
+        KitType.Street("goods in a heap", 1.8f, 1.2f, Heap, "three baskets of small caps, a sack and loose puffballs, set down where they are sold", "in the market"),
+        KitType.Street("spore stall", 2.4f, 1.8f, SporeStall, "a thick plate of shelf fungus on two heaps of tuff under a young cap on its stalk, its goods laid out by kind, a basket or two and at most one small sack beside it, two lantern caps hung from the rim", "in the market"),
         KitType.Street("young cap", 0.9f, 0.9f, YoungCap, "a cap no older than the market, twice a person's height: its shade is a stall's roof", "in the market"),
         KitType.Street("little caps", 1.4f, 1.4f, LittleCaps, "what comes up of itself where it is damp: small caps in a crowd, knee high to breast high, one or two of them alight", "by the doors"),
     };
@@ -49,7 +49,8 @@ public static class CapStreetKit
     {
         var g = new Grown(r) { at = new Vector3(0.9f, 0f, 0.6f) };
         bool dyed = CapGrowth.U(r.seed, 1, 8641) < 0.3f;
-        for (int k = 0; k < 4; k++) CapCityBark.Sack(g, new Vector3(-0.62f + 0.42f * k, k == 3 ? 0.45f : -0.03f, 0.24f - 0.12f * (k % 2)), 0.26f + 0.06f * CapGrowth.U(r.seed, k, 8642), k, dyed && k % 2 == 0 ? CapGrowth.Dye : CapGrowth.Puff);
+        for (int k = 0; k < 3; k++) CapCityBark.Basket(g, new Vector3(-0.62f + 0.62f * k, -0.03f, 0.22f - 0.1f * (k % 2)), 0.23f + 0.06f * CapGrowth.U(r.seed, k, 8642), r.seed % 32 + k);
+        CapCityBark.Sack(g, new Vector3(-0.3f, -0.03f, 0.5f), 0.2f, r.seed % 32, dyed ? CapGrowth.Dye : CapGrowth.Puff);
         for (int k = 0; k < 7; k++) CapGrowth.Boulder(g, new Vector3(-0.5f + 0.17f * k, 0.1f + 0.13f * (k % 3 == 1 ? 1f : 0f), -0.34f - 0.1f * (k % 2)), new Vector3(0.13f, 0.11f, 0.12f), 40f * k, k, k % 3 == 0 ? CityLooks.CapSkin : CapGrowth.Puff, 7, 3);
     }
 

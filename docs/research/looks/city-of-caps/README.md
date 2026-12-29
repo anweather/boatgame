@@ -36,7 +36,7 @@ Written before anything was made, and held beside every sheet since.
 | decks, bridges, stairs | none | 29, 29, 12 |
 | walked above the ground | nothing | 2,800 m² |
 | places above where one walks off into the air | no such places | none |
-| worst view of 343 street places | not counted | 825 thousand triangles of 900 allowed |
+| worst view of 343 street places | not counted | 853 thousand triangles of 900 allowed |
 | islands of 40 the game can use | not counted | 18, under its own wind |
 
 **What stops the other 22 islands:** on 14 too few homes find ground; on 3 one door on a steep bank cannot be reached; on 3 some deck or the queen's hall cannot; on 2 no ship's slip fits or the pier would stand on a beach. The first count was 8 of 40: the queen was chosen for her size alone and often stood on a slope nobody could climb to her door from.
@@ -51,9 +51,11 @@ Written before anything was made, and held beside every sheet since.
 | black slits at the rims | each gill's last face ended in a point, and a point has no direction to be lit from. Mended in the shapes' own code, which the town made by hand uses too (its pictures were not taken again) |
 | moss | spots of two hands at the most, broken at the edge, lying on the bark |
 | the queen | she alone is pale, with red spots; the wood leaves an open ride from the landing to her, and more room. It cost some homes, so the city asks for ten fewer |
-| the stem's foot | its edge wanders, bites and breaks up into spots |
+| the stem's foot | knee high, its edge soft, thinning out in a few small spots (the first try was torn triangles from an arm's length) |
+| the sacks | hip high ones are gone: baskets heaped with small caps, and at most one small sack to a stall |
+| the people | none in a block on the pier; keepers and buyers at the stalls |
 
-**What pays for it:** the round first took the worst place from 888 to 1,022 thousand triangles. Lanterns, sacks, stalls and puffballs of fewer faces, in the same shapes, brought it to 807; with what the joined branch brought since, it is 825. Nothing near was thinned out.
+**What pays for it:** the round first took the worst place from 888 to 1,022 thousand triangles. Lanterns, sacks, stalls and puffballs of fewer faces, in the same shapes, brought it to 807; with what the joined branch brought since, and the second round's baskets, it is 853. Nothing near was thinned out.
 
 ## In the game's world
 

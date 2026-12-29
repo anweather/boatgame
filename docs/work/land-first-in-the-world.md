@@ -72,7 +72,7 @@ How the places are told: metres straight from where you stand at the start, on a
 | H | **market**, 131 m at 12 o'clock, 1 m up | twelve cloths with goods on the ground | the frame |
 | H | **Well Dike**, 280 m at 1 o'clock, 1 m up | pans with brine, rakes, heaps, wind pumps. The brine is a flat colour as yet | |
 | H | **slip**, 37 m at 8 o'clock | on a hard of earth beside the landing | |
-| I | **market**, 104 m at 1 o'clock, 4 m up | one great cap over the whole market, stalls so close one squeezes between them; go into a round shop by its door | the frame: the bench counts 825 thousand triangles at its worst place |
+| I | **market**, 104 m at 1 o'clock, 4 m up | one great cap over the whole market, stalls so close one squeezes between them; go into a round shop by its door | the frame: the bench counts 853 thousand triangles at its worst place |
 | I | **Puffball Yard**, 123 m at 1 o'clock, 7 m up | a lane round one great stem, houses facing in. Look for a stem with steps round it, go up, cross a bridge, come down by another stair: does anything catch the feet, can one step through a rail? | the frame, on a bridge |
 | I | **great house**, 263 m at 2 o'clock, 5 m up | the queen, the one pale cap in the wood, seen from the landing down an open ride: in by her door, up her stair to the deck and on to the gallery, and look out | |
 | I | **slip**, 99 m at 3 o'clock | order the ship there | |
