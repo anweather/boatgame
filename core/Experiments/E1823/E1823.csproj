@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1823</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436;CA2255</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Quick)' == ''">
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Quick)' != ''">
+    <Reference Include="../../World/bin/Release/net8.0/Boat.World.dll" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/IslandMaker/CastleIsle/*.cs" Link="Quick/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Quick)' != ''">
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Kit/Island*Pictures.cs;../../../unity/Assets/Boat/Scripts/Kit/IslandSprayC*.cs;../../../unity/Assets/Boat/Scripts/Kit/IslandSprayForest.cs;../../../unity/Assets/Boat/Scripts/Kit/IslandSprayPaint.cs" Link="Quick/%(Filename)%(Extension)" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Kit/KitNoise.cs" Link="Quick/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+  </ItemGroup>
+</Project>
