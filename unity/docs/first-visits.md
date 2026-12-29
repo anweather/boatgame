@@ -10,6 +10,25 @@ game (whether an update of the game empties them is not known). **Kept**: the sa
 - At a great city one stop is left, of **0.97 and 1.04 s**: the ice wall coming in sight, 3 km off, in no list yet. It is the next stage's.
 - With a kept store nothing is slower: starts of 11.8, 11.8, 11.2 s against develop's 11.7, 12.0, 11.8, and the same frame rates to 0.2 a second.
 
+## The recording made again, 29 December (#1816)
+
+One plain build of 737868cfb, twice: with the old recording, and a copy with only the new one and its texts put in. Every run with an empty store, all stops over 100 ms: how many, ms in all, *the longest*.
+Each number is one run.
+
+| story | the old recording | the new one |
+|---|---|---|
+| dock | 7: 3078, *1194*; 9: 3305, *1199*; 8: 3226, *1208*; 10: 3439, *1190* | 3: 334, *117*; 3: 1131, *914*; 1: *100*; 1: *110*; 1: *122*; 2: 235, *135* |
+| one can move, s (dock) | 37.2, 35.5, 36.7, 35.2 | 32.7, 30.2, 34.1, 31.5, 31.3, 32.1 |
+| trip | 17: 12253, *2850* | 1: *106* |
+| Mawas (`bone:13`) | 19: 6172, *1315*; 16: 5842, *1312* | 10: 2239, *764*; 12: 2238, *454* |
+| Rik (`bone:1`) | 21: 11496, *2905*; 22: 11620, *2884* | 6: 865, *255*; 7: 1132, *249* |
+| `chalk:1`, the eight switches on | 28: 12860, *2852*; 25: 12609, *2861* | 9: 1396, *226*; 11: 1602, *252* |
+
+- With a kept store: moving after 25.7 and 26.3 s, now 26.5 and 25.7; at the dock the longest 136 and 111, now 128 and 114.
+- **The bounds** hold but one: a stop of 0.9 s at the start in one run of the dock's six. The dark ended while a worker still had the last of home's chapter in hand, a form of the land, and the
+  drawing waited for it: 641 ms in one more run of three with the driver traced. Nobody has moved yet when it comes. The dark waiting for that chapter would end it; not done.
+- Mawas is jumped to as soon as one can move, before the ice's chapter is ready: hence its 764 and 454. A player who sails there has it ready long before.
+
 ## Since the low haze, 28 and 29 December
 
 develop as of 50c58787b, an empty store, the longest stop, ms. The recording was made before the low haze, which is now on in all the game draws, so home and the way out went back.
