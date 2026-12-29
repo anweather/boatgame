@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Steps, compiled, material_, seaPlainBuilt, seaKeywordOf, seaProgram, smallWaves, spvOf, vec4Picture } from './bench.mjs';
 import { cloudsLaidOver, hazeLine, lookOf, meanOfLooks, skyBegun, skyPasses, skyReady } from '../sky-bench/bench.mjs';
-import { camera, cameraPush, toneNumbers } from '../sky-bench/lib.mjs';
+import { camera, cameraPush, skyForm, toneNumbers } from '../sky-bench/lib.mjs';
 import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, meanColour, shadowOver, shadowRect, skyLight } from './lib.mjs';
 
 const toneCurve = resolve(dirname(fileURLToPath(import.meta.url)), '../../unity/Assets/Boat/Scripts/Sky/ToneCurve.cs');
@@ -70,7 +70,7 @@ function namedApart(seq, tag, lay) {
 }
 
 export function skiesBehind(t, plan, folder, moments) {
-  const { width, height } = plan, keyword = moments[0].sky.keyword, reflects = compiled(t, keyword), spv = spvOf(keyword), side = plan.faceSide;
+  const { width, height } = plan, keyword = skyForm(moments[0].sky), reflects = compiled(t, keyword), spv = spvOf(keyword), side = plan.faceSide;
   const cam = camera({ yaw: plan.yaw, pitch: plan.pitch, fov: plan.fov, width, height }), rect = shadowRect(Number(plan.x), Number(plan.z)), sets = plan.sets;
   const bases = moments.map((m) => ({ ...m.sky.globals, ...Object.fromEntries(fromTheSea.map((k) => [k, m.sea.globals[k]])) }));
   const begun = (name) => skyBegun(new Steps(join(folder, name), spv, moments[0].sky.textures), moments[0].sky.textures, moments[0].skyFolder);

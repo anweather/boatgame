@@ -21,7 +21,8 @@ static const float3 ClearPale = float3(0.9734, 0.6308, 0.5647);
 static const float3 ClearMauve = float3(0.3419, 0.2232, 0.2542);
 static const float3 ClearMauveAway = float3(0.4508, 0.2789, 0.2831);
 static const float3 ClearDull = float3(0.1620, 0.1590, 0.2232);
-static const float ClearFades = 0.1, ClearFadesFrom = 1.0, ClearGoes = 0.42, ClearGoesFrom = 3.5, ClearSkin = 0.9, ClearPlaceRise = 2.6, ClearPlaceWide = 40.0, ClearBand = 1.4, ClearBandClimbs = 1.1;
+static const float ClearFades = 0.1, ClearFadesFrom = 1.0, ClearGoes = 0.42, ClearGoesFrom = 3.5, ClearSkin = 0.9, ClearPlaceRise = 2.6, ClearPlaceWide = 40.0;
+static const float ClearBand = 1.4, ClearBandClimbs = 1.1, ClearPlaceGoes = 0.6, ClearPlaceGoesFrom = 2.5;
 
 float ClearDims()
 {
@@ -37,6 +38,7 @@ float3 ClearSky(float3 air, float toward, float up)
     away = lerp(lerp(lerp(away, ClearAwayLow, smoothstep(shadow, shadow + 5.0, up)), ClearAwayMiddle, middle), ClearAwayHigh, high);
     float3 sky = lerp(lerp(away, sunward, smoothstep(0.1, 0.75, toward)), ClearTop, top);
     float place = pow(toward, ClearPlaceWide) * exp(-up * up / (ClearPlaceRise * ClearPlaceRise));
+    place *= exp2(-ClearPlaceGoes * max(_Afterglow.y - ClearPlaceGoesFrom, 0.0));
     return lerp(sky, ClearSunsPlace, place) * ClearDims();
 }
 

@@ -4,7 +4,7 @@ import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync,
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools, widths, drawnWide } from '../sky-bench/bench.mjs';
-import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, toneNumbers } from '../sky-bench/lib.mjs';
+import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, skyForm, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, benchStands, compileBeach, keptIn, standing } from './beach.mjs';
 import { sandFilmed, sandIn, sandKept } from './sand.mjs';
@@ -437,7 +437,7 @@ export function draw(v) {
     const lampRests = v.craft && lampAtRest(v.craft);
     if (lampRests) process.env.BENCH_USED_TO_THE_DARK = String(Number(process.env.BENCH_USED_TO_THE_DARK ?? 1) * lampRests.used);
     const skyFolder = skyInputs(t, { ...v, ...(v.darkNights !== undefined && { looks: `${v.looks},evening-light` }), ...(v.skyStill && { world: v.skyStill, eye: 1.7 }), weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
-    const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), keywords = [sky.keyword, v.mountain && 'SKY_MOUNTAIN'].filter(Boolean).join('+'), spv = spvOf(keywords);
+    const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), keywords = [skyForm(sky), v.mountain && 'SKY_MOUNTAIN'].filter(Boolean).join('+'), spv = spvOf(keywords);
     if (v.mountain) {
       sky.textures._MountainGround = { dims: 2, width: v.mountain.side, height: v.mountain.side, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', file: 'mountain-ground.f32' };
       writeFileSync(join(skyFolder, 'mountain-ground.f32'), readFileSync(v.mountain.ground));

@@ -65,6 +65,146 @@ Every measured place:
 | day-near-away | veil | 138, 149, 177 | 159, 169, 191 | 19 |
 | day-near-away | bright band | 187, 202, 229 | 166, 176, 197 | 27 |
 
+## The clear evening (`-clear-evening`, off), beside today's violet one
+
+The sheet is on in the clear pictures. The violet evening is not touched: both can be had.
+
+| | today | the clear evening |
+|---|---|---|
+| high cloud, the sun 1 under, toward | [today](today/dusk-high-1-toward.jpg) | [clear](evening/dusk-high-1-toward.jpg) |
+| high cloud, the sun 1 under, away | [today](today/dusk-high-1-away.jpg) | [clear](evening/dusk-high-1-away.jpg) |
+| high cloud, the sun 2 under, toward | [today](today/dusk-high-2-toward.jpg) | [clear](evening/dusk-high-2-toward.jpg) |
+| high cloud, the sun 2 under, away | [today](today/dusk-high-2-away.jpg) | [clear](evening/dusk-high-2-away.jpg) |
+| high cloud, the sun 3 under, toward | [today](today/dusk-high-3-toward.jpg) | [clear](evening/dusk-high-3-toward.jpg) |
+| high cloud, the sun 3 under, away | [today](today/dusk-high-3-away.jpg) | [clear](evening/dusk-high-3-away.jpg) |
+| low heaps, the sun 1 under, toward | [today](today/dusk-heaps-1-toward.jpg) | [clear](evening/dusk-heaps-1-toward.jpg) |
+| low heaps, the sun 1 under, away | [today](today/dusk-heaps-1-away.jpg) | [clear](evening/dusk-heaps-1-away.jpg) |
+| low heaps, the sun 2 under, toward | [today](today/dusk-heaps-2-toward.jpg) | [clear](evening/dusk-heaps-2-toward.jpg) |
+| low heaps, the sun 2 under, away | [today](today/dusk-heaps-2-away.jpg) | [clear](evening/dusk-heaps-2-away.jpg) |
+| low heaps, the sun 3 under, toward | [today](today/dusk-heaps-3-toward.jpg) | [clear](evening/dusk-heaps-3-toward.jpg) |
+| low heaps, the sun 3 under, away | [today](today/dusk-heaps-3-away.jpg) | [clear](evening/dusk-heaps-3-away.jpg) |
+
+- **The whole dusk**, toward the sun: [1.4 degrees up](evening/clear-up-1.4.jpg), where it is only beginning; [on the line](evening/clear-up-0.jpg); [5 under](evening/clear-under-5.jpg); [7 under](evening/clear-under-7.jpg), going into the night.
+- **Half way between the two evenings**, the sun 2 under: [toward](evening/half-2-toward.jpg), [away](evening/half-2-away.jpg).
+- **Over the sea and home's island**, the sun 2 under: toward, [clear](evening/sea-clear-toward.jpg) and [violet](evening/sea-violet-toward.jpg); away, [clear](evening/sea-clear-away.jpg) and [violet](evening/sea-violet-away.jpg). (The island is its far shape in the bench's own plain colours.)
+
+**No jump** (`tools/sea-bench/steady.mjs`, from 17:00 to 19:30, every look on): nothing over 6 in half a second of the even sun. The quickest: today 2.5, half way 3.6, the clear evening 4.6 (1.1 degrees up, where the orange over the line gives way to the pale sky).
+
+**What the sea, the land and the haze take their light from:** the haze over the line is the sky's own sum drawn round the line, the sea mirrors a small picture of the drawn sky, and the light on the land and the boats in the shade is taken from the same picture. So all three follow the clear evening by themselves; nothing was set by hand. Two things do not ask which evening it is: the last direct sunlight, and the sea's own dusk colours (`SeaBlue.hlsl`), made for the violet one. Under a clear evening the near water is a little browner than a blue sky would make it.
+
+### Which evening is which kind: a proposal
+
+From the weather alone, never by chance (`ClearEvening.Of`): blue in dry clear air; violet when the air is damp (from 0.5 to 0.68 of the weather's own number), in fog, or once the white and grey veils of a front are over one; mixed between, with no step. High thin cloud alone, a day before the front, leaves the evening blue: it is what takes the colour in the photographs.
+Over 240 dusks (30 worlds, 2 places): blue 52 in a hundred, between 6, violet 42. Of the evenings with high cloud 19 in a hundred are blue, for in this game that cloud mostly comes with damp air under it. `-clear-evening 1` makes every evening blue, `-clear-evening 0.5` half and half.
+
+### Where the numbers and the eye disagree
+
+- "The sky high up" is 12 to 45 off under a near-whole sheet: hardly any clear sky is there to measure, so the bluest tenth still holds veil. Where a gap shows it is right to the eye.
+- The lit high clouds are 12 to 23 off the photograph's at 1 and 2 degrees under, a little darker, and away from the sun at 3 under 42 (the heaps 53), where the earth's shadow has reached them. The photographs were taken with the sun just under the line; 1 degree is the one to compare.
+
+## The specks low in the sunset sky
+
+They were a fault, and not clouds: shadows. The low sun's rays ask what cloud stands between each place in the sky and the sun, and read the small high clouds' layer at one single point, taking it for up to 20 km of cloud. That is right for a wide sheet and wrong for a cloud 200 m across, so each hit stamped a dark dot on the sky.
+The rays no longer ask those small clouds. No switch: today's look is mended. Before: [toward](today/dusk-high-1-toward.jpg), [away](today/dusk-high-1-away.jpg); now, all else the same: [toward](evening/specks-gone-toward.jpg), [away](evening/specks-gone-away.jpg). `tools/sky-bench/no-specks.test.mjs` holds it (11 of 255 darker than the sky round it before, under 3 now). A few true small clouds are left low on the left of the second picture; under the clear evening they are pink.
+
+## The cost
+
+Sums and texture reads a dot of the whole sky (`bench.mjs --sums`), each switch by itself against today; the limit was 3 per cent more.
+
+| | sums | reads |
+|---|---|---|
+| the sheet, high cloud alone, half past three | 2,828 to 2,612 (7.6 % less) | 27.0 to 26.0 |
+| the sheet, over fair heaps, half past three | 0.9 % less | 0.3 % less |
+| the sheet, at sunset over heaps | 1.2 % less | 0.5 % less |
+| the clear evening, at sunset over heaps | 0.5 % more | 2.4 % less |
+
+By Mesa's compiler for an AMD card (`cost.mjs table --evenings`, cycles): the skybox 9,237 today, 9,284 with the sheet (0.5 % more), 9,364 with the clear evening (1.4 % more); the clouds' trace 108,979 today, the same with the sheet, 109,281 with the clear evening (0.3 % more).
+**Off costs nothing:** with neither switch every sky shader compiles to the same bytes as before this branch, but for the rays' pass, which does less. The sheet's tile is 5.6 MB, the threads' is as large; both are held while the sheet is on.
+A build holds more forms of the sky's shaders: each switch doubles those with every look in them, and `FormsNeverMet` leaves the rest out.
+
+### The clear evening's colours, of 255
+
+| view | place | photograph | ours | off |
+|---|---|---|---|---|
+| dusk-high-1-toward | sky high up | 82, 93, 123 | 108, 104, 130 | 17 |
+| dusk-high-1-toward | sky half way | 133, 145, 167 | 143, 145, 164 | 6 |
+| dusk-high-1-toward | sky low | 196, 200, 203 | 194, 195, 199 | 4 |
+| dusk-high-1-toward | just over the line | 221, 213, 201 | 220, 212, 200 | 1 |
+| dusk-high-1-toward | cloud high | 203, 160, 161 | 196, 147, 146 | 12 |
+| dusk-high-1-toward | cloud bright | 222, 167, 164 | 198, 152, 152 | 18 |
+| dusk-high-1-toward | cloud low | 227, 151, 133 | 206, 158, 152 | 17 |
+| dusk-high-1-toward | the sun's place | 252, 182, 112 | 241, 197, 158 | 29 |
+| dusk-high-1-away | sky high | 103, 121, 138 | 152, 144, 153 | 33 |
+| dusk-high-1-away | sky half way | 142, 159, 175 | 150, 159, 173 | 5 |
+| dusk-high-1-away | sky low | 194, 198, 194 | 193, 194, 194 | 2 |
+| dusk-high-1-away | clouds | 227, 192, 188 | 211, 177, 171 | 16 |
+| dusk-high-1-away | the band at the bottom | 128, 122, 128 | 133, 126, 132 | 4 |
+| dusk-high-2-toward | sky high up | 82, 93, 123 | 105, 101, 126 | 14 |
+| dusk-high-2-toward | sky half way | 133, 145, 167 | 138, 140, 159 | 6 |
+| dusk-high-2-toward | sky low | 196, 200, 203 | 188, 189, 193 | 10 |
+| dusk-high-2-toward | just over the line | 221, 213, 201 | 214, 205, 194 | 7 |
+| dusk-high-2-toward | cloud high | 203, 160, 161 | 190, 143, 141 | 17 |
+| dusk-high-2-toward | cloud bright | 222, 167, 164 | 192, 147, 147 | 23 |
+| dusk-high-2-toward | cloud low | 227, 151, 133 | 200, 153, 148 | 18 |
+| dusk-high-2-toward | the sun's place | 252, 182, 112 | 237, 188, 142 | 19 |
+| dusk-high-2-away | sky high | 103, 121, 138 | 148, 139, 148 | 28 |
+| dusk-high-2-away | sky half way | 142, 159, 175 | 145, 154, 168 | 5 |
+| dusk-high-2-away | sky low | 194, 198, 194 | 187, 187, 187 | 8 |
+| dusk-high-2-away | clouds | 227, 192, 188 | 205, 171, 165 | 22 |
+| dusk-high-2-away | the band at the bottom | 128, 122, 128 | 124, 118, 124 | 4 |
+| dusk-high-3-toward | sky high up | 82, 93, 123 | 102, 97, 122 | 12 |
+| dusk-high-3-toward | sky half way | 133, 145, 167 | 134, 136, 154 | 9 |
+| dusk-high-3-toward | sky low | 196, 200, 203 | 182, 183, 187 | 16 |
+| dusk-high-3-toward | just over the line | 221, 213, 201 | 207, 199, 188 | 14 |
+| dusk-high-3-toward | cloud high | 203, 160, 161 | 185, 138, 137 | 22 |
+| dusk-high-3-toward | cloud bright | 222, 167, 164 | 186, 142, 142 | 28 |
+| dusk-high-3-toward | cloud low | 227, 151, 133 | 193, 149, 143 | 20 |
+| dusk-high-3-toward | the sun's place | 252, 182, 112 | 227, 186, 149 | 26 |
+| dusk-high-3-away | sky high | 103, 121, 138 | 129, 127, 138 | 16 |
+| dusk-high-3-away | sky half way | 142, 159, 175 | 137, 147, 162 | 11 |
+| dusk-high-3-away | sky low | 194, 198, 194 | 177, 178, 179 | 17 |
+| dusk-high-3-away | clouds | 227, 192, 188 | 178, 152, 150 | 42 |
+| dusk-high-3-away | the band at the bottom | 128, 122, 128 | 120, 115, 120 | 8 |
+| dusk-heaps-1-toward | sky high up | 82, 93, 123 | 151, 124, 138 | 45 |
+| dusk-heaps-1-toward | sky half way | 133, 145, 167 | 139, 143, 163 | 4 |
+| dusk-heaps-1-toward | sky low | 196, 200, 203 | 192, 195, 199 | 4 |
+| dusk-heaps-1-toward | just over the line | 221, 213, 201 | 213, 205, 193 | 8 |
+| dusk-heaps-1-toward | cloud high | 203, 160, 161 | 183, 135, 132 | 25 |
+| dusk-heaps-1-toward | cloud bright | 222, 167, 164 | 206, 145, 135 | 23 |
+| dusk-heaps-1-toward | cloud low | 227, 151, 133 | 232, 157, 137 | 5 |
+| dusk-heaps-1-toward | the sun's place | 252, 182, 112 | 240, 193, 147 | 22 |
+| dusk-heaps-1-away | sky high | 103, 121, 138 | 116, 125, 142 | 8 |
+| dusk-heaps-1-away | sky half way | 142, 159, 175 | 139, 153, 170 | 5 |
+| dusk-heaps-1-away | sky low | 194, 198, 194 | 185, 189, 190 | 8 |
+| dusk-heaps-1-away | clouds | 227, 192, 188 | 221, 182, 176 | 10 |
+| dusk-heaps-1-away | the band at the bottom | 128, 122, 128 | 133, 126, 132 | 4 |
+| dusk-heaps-2-toward | sky high up | 82, 93, 123 | 137, 116, 129 | 35 |
+| dusk-heaps-2-toward | sky half way | 133, 145, 167 | 135, 139, 159 | 6 |
+| dusk-heaps-2-toward | sky low | 196, 200, 203 | 186, 189, 193 | 10 |
+| dusk-heaps-2-toward | just over the line | 221, 213, 201 | 207, 198, 187 | 14 |
+| dusk-heaps-2-toward | cloud high | 203, 160, 161 | 165, 129, 133 | 33 |
+| dusk-heaps-2-toward | cloud bright | 222, 167, 164 | 170, 129, 129 | 42 |
+| dusk-heaps-2-toward | cloud low | 227, 151, 133 | 185, 136, 131 | 26 |
+| dusk-heaps-2-toward | the sun's place | 252, 182, 112 | 231, 183, 139 | 19 |
+| dusk-heaps-2-away | sky high | 103, 121, 138 | 112, 121, 137 | 5 |
+| dusk-heaps-2-away | sky half way | 142, 159, 175 | 135, 149, 165 | 9 |
+| dusk-heaps-2-away | sky low | 194, 198, 194 | 182, 186, 187 | 11 |
+| dusk-heaps-2-away | clouds | 227, 192, 188 | 193, 160, 158 | 32 |
+| dusk-heaps-2-away | the band at the bottom | 128, 122, 128 | 124, 118, 124 | 4 |
+| dusk-heaps-3-toward | sky high up | 82, 93, 123 | 120, 108, 122 | 24 |
+| dusk-heaps-3-toward | sky half way | 133, 145, 167 | 131, 135, 154 | 9 |
+| dusk-heaps-3-toward | sky low | 196, 200, 203 | 181, 184, 188 | 16 |
+| dusk-heaps-3-toward | just over the line | 221, 213, 201 | 203, 195, 184 | 18 |
+| dusk-heaps-3-toward | cloud high | 203, 160, 161 | 163, 128, 136 | 33 |
+| dusk-heaps-3-toward | cloud bright | 222, 167, 164 | 167, 139, 147 | 37 |
+| dusk-heaps-3-toward | cloud low | 227, 151, 133 | 172, 144, 146 | 33 |
+| dusk-heaps-3-toward | the sun's place | 252, 182, 112 | 228, 185, 147 | 24 |
+| dusk-heaps-3-away | sky high | 103, 121, 138 | 103, 114, 131 | 6 |
+| dusk-heaps-3-away | sky half way | 142, 159, 175 | 130, 144, 160 | 14 |
+| dusk-heaps-3-away | sky low | 194, 198, 194 | 174, 178, 179 | 19 |
+| dusk-heaps-3-away | clouds | 227, 192, 188 | 163, 142, 146 | 53 |
+| dusk-heaps-3-away | the band at the bottom | 128, 122, 128 | 120, 114, 120 | 8 |
+
 ## Today's colours, of 255
 
 "Off" is the root of the mean square over the three colours. A gap is the bluest tenth of the dots at that height, a cloud the warmest or the brightest tenth.

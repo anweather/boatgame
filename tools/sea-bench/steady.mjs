@@ -7,7 +7,7 @@ import { options } from './bench.mjs';
 import { FaceSide } from './lib.mjs';
 import { drawn, seasMade, skiesBehind } from './moments.mjs';
 import { plainBuilt, tools } from '../sky-bench/bench.mjs';
-import { linearToRgb, png } from '../sky-bench/lib.mjs';
+import { linearToRgb, png, skyForm } from '../sky-bench/lib.mjs';
 import { HalfSecond, apart, bands, between, parts, steps } from './steadiness.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -47,7 +47,7 @@ export function steady(folder, name, when, args) {
     seasMade(t, v, jobs, join(folder, 'many-sea.txt'));
     const read = jobs.map((j) => ({ skyFolder: j.sky, sky: JSON.parse(readFileSync(join(j.sky, 'inputs.json'), 'utf8')), sea: JSON.parse(readFileSync(join(j.into, 'sea.json'), 'utf8')) }));
     for (const turn of ['_StarTurnX', '_StarTurnY', '_StarTurnZ']) for (const r of read) r.sky.globals[turn] = stars[turn] ??= r.sky.globals[turn];
-    const moments = skiesBehind(t, v, join(folder, 'run'), read).map((b, n) => ({ into: jobs[n].into, keyword: read[n].sky.keyword, regions: read[n].sky.textures, regionsIn: jobs[n].sky, globals: read[n].sky.globals, seen: b.globals, pictures: b.pictures }));
+    const moments = skiesBehind(t, v, join(folder, 'run'), read).map((b, n) => ({ into: jobs[n].into, keyword: skyForm(read[n].sky), regions: read[n].sky.textures, regionsIn: jobs[n].sky, globals: read[n].sky.globals, seen: b.globals, pictures: b.pictures }));
     if (process.env.STEADY_SAYS) moments.forEach((m, n) => writeFileSync(join(folder, `given-${jobs[n].hour.toFixed(3)}.json`), JSON.stringify({ ...m.globals, ...read[n].sea.globals, ...m.seen })));
     drawn(t, v, join(folder, 'run'), moments).forEach((toned, n) => {
       const rgb = linearToRgb(toned, v.width, v.height);

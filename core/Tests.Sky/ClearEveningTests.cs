@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The clear evening (ClearEvening, #1814): off unless asked for; which evening is which kind is the weather's word alone, dry clear air blue, damp air, a veil, a front close by or fog violet, with no step between; whole a little after the sun is gone, and gone into the night with the afterglow, never in a jump.
+// The clear evening (ClearEvening, #1814): off unless asked for; which evening is which kind is the weather's word alone, dry clear air blue, damp air, fog, or the veils of a front close by violet; high thin cloud alone leaves it blue, with no step between; whole a little after the sun is gone, and gone into the night with the afterglow, never in a jump.
 public class ClearEveningTests
 {
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
@@ -24,13 +24,12 @@ public class ClearEveningTests
     public void DryClearAirIsBlueAndDampAirAVeilAFrontOrFogIsViolet()
     {
         Assert.That(ClearEvening.Of(Air(), 0f), Is.EqualTo(1f));
-        Assert.That(ClearEvening.Of(Air(cirrus: 0.6f), 0f), Is.EqualTo(1f), "high cloud a while before the front takes the colour in a blue sky");
+        Assert.That(ClearEvening.Of(Air(cirrus: 1f), 0f), Is.EqualTo(1f), "high cloud a day before the front takes the colour in a blue sky");
         Assert.That(ClearEvening.Of(Air(damp: 0.7f), 0f), Is.Zero);
-        Assert.That(ClearEvening.Of(Air(cirrus: 1f), 0f), Is.Zero);
-        Assert.That(ClearEvening.Of(Air(high: 0.6f), 0f), Is.Zero);
-        Assert.That(ClearEvening.Of(Air(overcast: 0.6f), 0f), Is.Zero);
+        Assert.That(ClearEvening.Of(Air(high: 0.7f), 0f), Is.Zero);
+        Assert.That(ClearEvening.Of(Air(overcast: 0.7f), 0f), Is.Zero);
         Assert.That(ClearEvening.Of(Air(), 0.5f), Is.Zero);
-        Assert.That(ClearEvening.Of(Air(damp: 0.51f), 0f), Is.InRange(0.4f, 0.6f), "an evening half way between");
+        Assert.That(ClearEvening.Of(Air(damp: 0.59f), 0f), Is.InRange(0.4f, 0.6f), "an evening half way between");
     }
 
     [Test]

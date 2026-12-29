@@ -89,7 +89,7 @@ public static class Program
                         if (dark > darkest + 0.05f) (darkest, km) = (dark, ring * 4f);
                     }
                 var seen = here.Seen;
-                Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2} damp {3:0.00} overcast {4:0.00} mid {5:0.00} high {6:0.00} stratus {7:0.00} rain {8:0.00} dark {9:0.00} fog {10:0.00} storm {11:0.00} at {12} km", seed, world, half % 2 == 0 ? "dusk" : "dawn", seen.humidity, seen.overcast, seen.mid, seen.high, seen.stratus, seen.rainSheet, seen.Dark, fog.fog, darkest, km));
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2} damp {3:0.00} overcast {4:0.00} mid {5:0.00} high {6:0.00} stratus {7:0.00} rain {8:0.00} dark {9:0.00} fog {10:0.00} storm {11:0.00} at {12} km cirrus {13:0.00} clear {14:0.00}", seed, world, half % 2 == 0 ? "dusk" : "dawn", seen.humidity, seen.overcast, seen.mid, seen.high, seen.stratus, seen.rainSheet, seen.Dark, fog.fog, darkest, km, here.cirrus, ClearEvening.Of(here, fog.fog)));
             }
         }
         return 0;

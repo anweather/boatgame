@@ -49,11 +49,11 @@ async function programs(from, looks, sea, stars = '') {
   process.env.SEA_BENCH_SHADERS = join(from, scripts, 'Sea/Shaders');
   process.env.SEA_BENCH_BUILD = join(out, 'sea');
   const sky = await import('./bench.mjs'), seaBench = await import('../sea-bench/bench.mjs'), t = sky.tools();
-  sky.compile(t, out, { defines: looks ? [looks] : [], reuse: false });
+  sky.compile(t, out, { defines: looks ? looks.split('+') : [], reuse: false });
   const drawnBy = seaBench.seaProgram(t, out, sea);
   const of = {};
   for (const [when, parts] of Object.entries(times)) {
-    const trace = partsName('trace', { flash: parts.flash }), skybox = partsName('sky', { rays: parts.rays, stars: Boolean(stars) });
+    const trace = partsName('trace', { flash: parts.flash }), skybox = partsName('sky', { rays: parts.rays, stars: stars === '-stars' });
     of[when] = { "the clouds' trace": measured(t, out, `${trace}.frag.spv`, 'trace.vert.spv', 2), ...(parts.rays ? { "the rays' own pass": measured(t, out, 'rays.frag.spv', 'rays.vert.spv', 2) } : {}), "the player's skybox": measured(t, out, `${skybox}.frag.spv`, 'camera.vert.spv', 1),
       "the reflection's skybox": measured(t, out, 'skymarch.frag.spv', 'camera.vert.spv', 1), 'the sea': measured(t, out, `${drawnBy.name}.frag.spv`, drawnBy.vert, 1, true) };
   }
@@ -75,7 +75,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else if (what === 'table') {
     const older = rest[0] === '--before' ? resolve(rest[1]) : null;
     console.log(`| looks | when | what draws | instructions | texture reads | registers (of 256; fewer, more pixels at once) | spilled | cycles |\n|---|---|---|---|---|---|---|---|`);
-    const asked = [['today, no look', '', ''], ['every look', 'SKY_ALL', 'SEA_ALL'], ['every look and the many stars', 'SKY_ALL', 'SEA_ALL_STARS', '-stars']];
+    const asked = [['today, no look', '', ''], ['every look', 'SKY_ALL', 'SEA_ALL'], ['every look and the many stars', 'SKY_ALL', 'SEA_ALL_STARS', '-stars'], ...(rest.includes('--evenings') ? [['every look and the sheet', 'SKY_ALL+SKY_CIRRUS_SHEET', 'SEA_ALL', '-sheet'], ['every look and the clear evening', 'SKY_ALL+SKY_CLEAR_EVENING', 'SEA_ALL', '-evening']] : [])];
     const taken = await Promise.all(asked.map(([, looks, sea, stars]) => Promise.all([older && !stars && child(older, looks, sea), child(root, looks, sea, stars)])));
     for (const [i, [name]] of asked.entries()) {
       const [before, now] = taken[i];

@@ -56,6 +56,8 @@ export const seaKeyword = (blue, torn, glow, silver, beach = 0, steady = 0) => {
   return asked.length > 1 ? 'SEA_ALL' : asked[0]?.[1] ?? '';
 };
 
+export const skyForm = (sky) => [sky.keyword, ...(sky.asked ?? [])].filter(Boolean).join('+');
+
 export function looksOf(text) {
   const asked = text.split(',').filter((l) => l && l !== 'none').flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, ...byNameAlone].includes(l));
   if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, none, ${[...skyLooks, ...seaLooks, ...byNameAlone].join(', ')}`);
