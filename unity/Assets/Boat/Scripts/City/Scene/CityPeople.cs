@@ -88,6 +88,7 @@ public class CityPeople : MonoBehaviour
         scene = city;
         ground = null;
         var plan = city.Plan;
+        above = AboveFigures.Of(plan);
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
         Materials(KitBuildings.People(plan?.theme?.kit));
         if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
@@ -160,7 +161,7 @@ public class CityPeople : MonoBehaviour
         int n = 0;
         foreach (var f in figures)
         {
-            var w = scene.World(new Vector3(f.at.x, GroundAt(f.at) + f.tall * 0.6f, f.at.y));
+            var w = scene.World(new Vector3(f.at.x, (f.up > 0f ? f.up : GroundAt(f.at)) + f.tall * 0.6f, f.at.y));
             var v = cam.WorldToViewportPoint(w);
             if (v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f) n++;
         }
@@ -187,6 +188,7 @@ public class CityPeople : MonoBehaviour
         var eye = new Vector2(eye3.x, eye3.z);
         var player = eye;
         people.Seen(eye, Reach, Most, figures);
+        above?.Into(figures, eye3, Reach, CityFaces.Hour, people.World);
         Say(people);
         foreach (var l in batches.Values) l.Clear();
         shown = figures.Count;
@@ -261,11 +263,13 @@ public class CityPeople : MonoBehaviour
     static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
 
     LampsCarried lamps;
+    AboveFigures above;
 
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
-        var at = Aside(f.at, player);
-        float y = FootAt(at) + Over;
+        bool up = f.up > 0f;
+        var at = up ? f.at : Aside(f.at, player);
+        float y = (up ? f.up : FootAt(at)) + Over;
         float dist = (at - eye).magnitude;
         float w = WholeOf(f.who, dist);
         int near = Band(SmallLevels.Whole(shownBy, w)), plain = Band(SmallLevels.Plain(shownBy, w));

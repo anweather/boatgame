@@ -65,6 +65,10 @@ public sealed class CityWalked
         open.Enqueue(c);
     }
 
+    public bool Came(Vector2 p) => g.Holds(p) && reached[g.CellOf(p)];
+
+    public float High(Vector2 p) => high[g.CellOf(p)];
+
     public bool ToTheDoor(FreshPlot h)
     {
         var door = h.at + h.front * (h.deep * 0.5f + 0.4f);

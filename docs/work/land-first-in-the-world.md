@@ -2,7 +2,7 @@
 
 Branch `batch/land-first`. All of it is behind `-land-first`, off. **No Unity was here: nothing below was built, walked or timed in the game.** Pictures from the bench are at the foot.
 
-Everybody in one game needs the same five switches. Paste a whole line. `A` to `H` stand you on the quay of one city with nothing else in the sea, your face to the city; `A2` to `H2`, below, bring you in from the sea in the real world.
+Everybody in one game needs the same five switches. Paste a whole line. `A` to `I` stand you on the quay of one city with nothing else in the sea, your face to the city; `A2` to `I2`, below, bring you in from the sea in the real world.
 
 ```
 A  Boat.exe -city -city-at chalk:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
@@ -13,6 +13,7 @@ E  Boat.exe -city -city-at hulks:1 -land-first -paved-streets -squares-lived-in 
 F  Boat.exe -city -city-at stilt:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
 G  Boat.exe -city -city-at bone:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
 H  Boat.exe -city -city-at grid:8 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+I  Boat.exe -city -city-at caps:12 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
 ```
 
 How the places are told: metres straight from where you stand at the start, on a clock whose twelve is straight ahead, and how much higher it lies. The way there by the streets is longer. `PageOfStartsTests` lays every city as the game does and holds each number of this page.
@@ -29,8 +30,9 @@ How the places are told: metres straight from where you stand at the start, on a
 | F, stilt | **market**, 152 m at 11 o'clock | boards and water under everything, no bank of earth |
 | G, bone | **The Spine**, 169 m at 12 o'clock, 17 m up | the main street goes up between the ribs of a whale, houses on both sides |
 | H, salt | **market**, 131 m at 12 o'clock, 1 m up | salt heaped in the middle, cloths round it; straight dikes with a pan between every four |
+| I, mushrooms | **market**, 104 m at 1 o'clock, 4 m up | look up on the way: gills for a sky, rope bridges and hung rooms overhead, people crossing. Is it the town you love, grown to a city? |
 
-`grid` is what the game calls the salt city. World 8's islands are not handed out with the game as those of worlds 1 and 26 are: its first start looks for them, some 6 to 8 s longer, once.
+`grid` is what the game calls the salt city. World 8's islands are not handed out with the game as those of worlds 1, 12 and 26 are: its first start looks for them, some 6 to 8 s longer, once.
 
 ## Everything, city by city
 
@@ -70,6 +72,11 @@ How the places are told: metres straight from where you stand at the start, on a
 | H | **market**, 131 m at 12 o'clock, 1 m up | twelve cloths with goods on the ground | the frame |
 | H | **Well Dike**, 280 m at 1 o'clock, 1 m up | pans with brine, rakes, heaps, wind pumps. The brine is a flat colour as yet | |
 | H | **slip**, 37 m at 8 o'clock | on a hard of earth beside the landing | |
+| I | **market**, 104 m at 1 o'clock, 4 m up | one great cap over the whole market, stalls so close one squeezes between them; go into a round shop by its door | the frame: the bench counts 825 thousand triangles at its worst place |
+| I | **Puffball Yard**, 123 m at 1 o'clock, 7 m up | a lane round one great stem, houses facing in. Look for a stem with steps round it, go up, cross a bridge, come down by another stair: does anything catch the feet, can one step through a rail? | the frame, on a bridge |
+| I | **great house**, 263 m at 2 o'clock, 5 m up | the queen, the one pale cap in the wood, seen from the landing down an open ride: in by her door, up her stair to the deck and on to the gallery, and look out | |
+| I | **slip**, 99 m at 3 o'clock | order the ship there | |
+| I | anywhere, with ` -start-hour 19.5` | amber everywhere: lanterns on lines over the market, on stalls, posts, rooms and bridges; only a little moss, green, low on the stems; people with lamps overhead | the frame |
 
 Known and not mended: the sheets under `docs/research/looks/last-city-kinds/` and `more-city-kinds/` say what is not right yet in each.
 
@@ -86,6 +93,7 @@ E2 Boat.exe -sail-in hulks:1 -land-first -paved-streets -squares-lived-in -chalk
 F2 Boat.exe -sail-in stilt:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
 G2 Boat.exe -sail-in bone:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
 H2 Boat.exe -sail-in grid:8 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+I2 Boat.exe -sail-in caps:12 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
 ```
 
 | Start | Look for | Time |
@@ -98,16 +106,17 @@ H2 Boat.exe -sail-in grid:8 -land-first -paved-streets -squares-lived-in -chalk-
 | F2 | the sea grows shallow long before the houses | |
 | G2 | whales with their ribs, whole from far off | |
 | H2 | a low town on straight lines | |
+| I2 | from 500 m a wood of red caps on pale stems, the queen pale among them; no cap may stand in the air | the frame |
 | any of them with ` -start-hour 19.5` | lit windows; E2's lanterns and ports red-gold | the frame |
 
 More on the city of old ships, point by point: [ships-in-the-world.md](ships-in-the-world.md).
 
 ## What the switch does
 
-- **The nearest city to home in world 1 becomes the chalk city.** Without the switch it is the bone city. The other seven kinds with a recipe are made land first wherever a world has them; the city of caps has none yet and keeps today's planner. Any kind that gets a recipe joins by itself.
+- **The nearest city to home in world 1 becomes the chalk city.** Without the switch it is the bone city. The other eight kinds are made land first wherever a world has them; the city of caps is the ninth and the last (`docs/research/looks/city-of-caps/README.md`). Any kind that gets a recipe joins by itself.
 - The island is made for its city, worn by water and read; the city is planned on it; then come paths, sites, farms, villages and field walls, round it and never through it.
 - If an island takes no city, the next of a fixed list is tried, in the same order for everybody. An island is passed over when people could not live there, when its pier would stand on a beach, or when no shore takes a slip. (The planner puts the landing well inland on about one island in ten, where a low beach is wide.)
-- The islands chosen for worlds 1 and 26 are handed out with the game (`Resources/CityRecipes/chosen.txt`). In another world the first start finds them, 6 to 8 s longer here, and keeps them. After a recipe or the planner is changed: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 26`; a test says when it is due.
+- The islands chosen for worlds 1, 12 and 26 are handed out with the game (`Resources/CityRecipes/chosen.txt`). In another world the first start finds them, 6 to 8 s longer here, and keeps them. After a recipe or the planner is changed: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26`; a test says when it is due.
 
 ## What was missing and is there now
 
@@ -224,3 +233,4 @@ These are red on `develop` (23de77597) as well, each run there, and were left:
 ![the salt city in world 8](../research/looks/more-city-kinds/salt-in-the-world.jpg)
 ![the bone city in world 26](../research/looks/more-city-kinds/bone-in-the-world.jpg)
 ![the city of old ships from 300 m](../research/looks/ships-in-the-world/from-300-by-day.jpg)
+![the mushroom city in world 12](../research/looks/city-of-caps/in-the-world.jpg)

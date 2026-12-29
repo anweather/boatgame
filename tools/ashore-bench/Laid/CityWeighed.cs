@@ -160,19 +160,27 @@ public sealed class CityWeighed
         }
         (long most, string where, Dictionary<string, long> of) worst = (-1, "", null);
         int places = 0;
+        void Weighed(Vector3 eye)
+        {
+            places++;
+            for (int k = 0; k < Ways; k++)
+            {
+                var of = From(eye, Quaternion.Euler(0f, k * 360f / Ways, 0f) * Vector3.forward);
+                long n = of.Values.Sum();
+                if (n > worst.most) worst = (n, string.Format(Inv, "{0:0}:{1:0} looking {2:0} degrees, {3:0} m over the ground", eye.x, eye.z, k * 360f / Ways, eye.y - ground(new Vector2(eye.x, eye.z))), of);
+            }
+        }
         foreach (var s in plan.streets)
             for (float along = 0f; along <= s.way.Length; along += EveryMetres)
             {
                 var p = CityLines.Along(s.way, along, out _);
-                var eye = new Vector3(p.x, ground(p) + EyesUp, p.y);
-                places++;
-                for (int k = 0; k < Ways; k++)
-                {
-                    var of = From(eye, Quaternion.Euler(0f, k * 360f / Ways, 0f) * Vector3.forward);
-                    long n = of.Values.Sum();
-                    if (n > worst.most) worst = (n, string.Format(Inv, "{0:0}:{1:0} looking {2:0} degrees", eye.x, eye.z, k * 360f / Ways), of);
-                }
+                Weighed(new Vector3(p.x, ground(p) + EyesUp, p.y));
             }
+        if (plan.above is { } c)
+        {
+            foreach (int k in c.Decks()) Weighed(c.Deck(k).at + Vector3.forward * (c.Deck(k).round + 1f) + Vector3.up * EyesUp);
+            foreach (var s in c.spans) Weighed(s.At(0.5f) + Vector3.up * EyesUp);
+        }
         lines.Add(string.Format(Inv, "weighed as the game draws it, worst of {0} street places: {1:0.0} thousand: {2} (at {3})", places, worst.most / 1000f, Told(worst.of), worst.where));
         return string.Join("\n", lines);
     }

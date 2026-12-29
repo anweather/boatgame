@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The kerbs of a great city's paved streets (Kerb: which side of which piece has one, and across which mouths), and every piece and kerb given a place of its own in the one map of stones (Pack), a kerb a single course whose first and last stones end where it does (Seated); a place in that map is turned back into a place in the city (World), so that each stone, and each weed, knows where it lies.
+// The kerbs of a great city's paved streets (Kerb: which side of which piece has one, and across which mouths), and every piece and kerb given a place of its own in the one map of stones (Pack), a kerb a single course whose first and last stones end where it does (Seated); a place in that map is turned back into a place in the city (World), so that each stone, and each weed, knows where it lies. And how high the paving stands at a place, and where two pieces meet (Top, Meetings).
 public sealed partial class PavedStreets
 {
     void Kept(Block b)
@@ -263,5 +263,49 @@ public sealed partial class PavedStreets
             grown.Add((g, new Vector3(p.x, high - laid.DropAt(g.at) - Rooted, p.y), slope));
         }
         return grown;
+    }
+
+    public const float Within = 0.05f;
+
+    public bool Top(Vector2 p, out float y)
+    {
+        y = 0f;
+        var best = Owner(About(p));
+        if (best.piece == null || FromWalls(p) < WallClear || !drawnOn.TryGetValue(best.piece, out var on)) return false;
+        y = Drawn(on, Off(best, p), out _);
+        return true;
+    }
+
+    public IEnumerable<(Vector2 at, float apart)> Meetings()
+    {
+        var of = blocks.Where(b => b.kerb == null).ToDictionary(b => b.piece);
+        foreach (var b in of.Values.Where(b => !b.piece.square))
+            for (int r = 0; r < b.sets.GetLength(0); r++)
+                for (int c = 2; c < b.sets.GetLength(1) - 2; c++)
+                {
+                    var at = b.sets[r, c].at;
+                    var p = new Vector2(at.x, at.z);
+                    float along = b.piece.along[b.piece.rows[r]];
+                    var over = Above(b.piece, p, along);
+                    if (over.piece == null || over.edge < -0.3f || over.edge > 0.1f || FromWalls(p) < 0f || b.piece.level == null) continue;
+                    yield return (p, at.y - Drawn(of[over.piece], Off(over, p), out _));
+                }
+    }
+
+    Hit Above(Piece piece, Vector2 p, float along)
+    {
+        var mine = new Hit { piece = piece, along = along };
+        var most = new Hit { edge = -9f };
+        foreach (var h in About(p))
+            if (h.piece != piece && h.edge > most.edge && Wins(h, mine)) most = h;
+        return most;
+    }
+
+    static Vector2 Off(in Hit h, Vector2 p)
+    {
+        var o = h.piece;
+        if (o.square) return new Vector2(Vector2.Dot(p - o.line[0], new Vector2(o.way[0].y, -o.way[0].x)), Vector2.Dot(p - o.line[0], o.way[0]));
+        int k = Mathf.Max(1, SetAt(o.along, h.along));
+        return new Vector2(Vector2.Dot(p - o.line[k], o.Side(k)), h.along);
     }
 }

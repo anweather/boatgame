@@ -595,9 +595,8 @@ public static partial class CapLandingKit
         Landing(g, r, c, round, wide, number, gallery ? null : Array.Empty<float>(), opening);
     }
 
-    public static void Landing(Grown g, KitRecipe r, Vector3 c, float round, float wide, int number, float[] ways, (float from, float to)? opening = null)
+    public static void Landing(Grown g, KitRecipe r, Vector3 c, float round, float wide, int number, float[] ways, (float from, float to)? opening = null, int sides = 88)
     {
-        const int sides = 88;
         float inner = (StepOut + 0.35f) / (wide + 0.3f);
         bool Open(float a) => opening is { } o && Mathf.Repeat(a - o.from, Round) < o.to - o.from;
         bool Cut(int i) => Open(Round * (i + 0.5f) / sides);

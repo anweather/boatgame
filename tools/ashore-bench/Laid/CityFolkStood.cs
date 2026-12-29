@@ -37,6 +37,24 @@ public static class CityFolkStood
         return $"people out at {hour:0.0}: {all.Count}; {string.Join("; ", said)}";
     }
 
+    public static Stand StoodAbove(CityPlan plan, float hour, List<Vector3> eyes, KitPeople looks)
+    {
+        if (plan.above == null) return null;
+        var s = new ForestShapes.Shape();
+        var all = new AboveFolk(plan.above).At(hour, 400.0);
+        foreach (var f in all)
+        {
+            if (eyes.All(e => (e - f.at).magnitude > Reach)) continue;
+            float u = Seeded.Unit(1861, f.who, 20);
+            var mesh = PeopleShapes.Figure(f.pace <= 0f ? PeopleShapes.Frame.Stand : f.carries ? PeopleShapes.Frame.Carry : PeopleShapes.Frame.Walk, u, false, "person above");
+            var at = Matrix4x4.TRS(f.at + Vector3.up * 0.02f, Quaternion.LookRotation(new Vector3(f.heading.x, 0f, f.heading.y)), Vector3.one * Mathf.Lerp(1.55f, 1.84f, u));
+            var cloth = looks.clothes[looks.ClothOf(Seeded.Unit(1861, f.who, 21))];
+            Color[] colours = { Swatches.Of(Substance.Skin).colour, cloth.dyed ?? (cloth.look == CityLooks.Missing ? Undrawn : KitMesh.ColourOf(cloth.look) * cloth.shade), Swatches.Of(Substance.Hair).colour, Swatches.Of(Substance.Bone).colour };
+            foreach (var part in mesh.triangles) Drawn(s, mesh, part.Value, at, colours[Mathf.Clamp(part.Key, 0, 3)].linear, Vector3.zero);
+        }
+        return AsAStand(s, "People above");
+    }
+
     public static Stand Stood(CityCrowd crowd, int day, float hour, List<Vector3> eyes, Func<Vector2, float> ground, KitPeople looks, List<Vector3> lamps)
     {
         var s = new ForestShapes.Shape();
@@ -62,19 +80,29 @@ public static class CityFolkStood
             foreach (var part in shape.triangles)
             {
                 var c = colours[Mathf.Clamp(part.Key, 0, 3)].linear;
-                c.a = 0f;
-                foreach (int k in part.Value)
-                {
-                    s.tris.Add(s.verts.Count);
-                    s.verts.Add(at.MultiplyPoint3x4(shape.vertices[k] + moved));
-                    s.normals.Add(at.MultiplyVector(shape.normals[k]).normalized);
-                    s.colors.Add(c);
-                    s.sway.Add(Vector4.zero);
-                }
+                Drawn(s, shape, part.Value, at, c, moved);
             }
         }
+        return AsAStand(s, "People");
+    }
+
+    static void Drawn(ForestShapes.Shape s, Mesh shape, List<int> triangles, Matrix4x4 at, Color c, Vector3 moved)
+    {
+        c.a = 0f;
+        foreach (int k in triangles)
+        {
+            s.tris.Add(s.verts.Count);
+            s.verts.Add(at.MultiplyPoint3x4(shape.vertices[k] + moved));
+            s.normals.Add(at.MultiplyVector(shape.normals[k]).normalized);
+            s.colors.Add(c);
+            s.sway.Add(Vector4.zero);
+        }
+    }
+
+    static Stand AsAStand(ForestShapes.Shape s, string name)
+    {
         if (s.verts.Count == 0) return null;
-        var stand = new Stand("People", (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), by = StandBy.Own, shadow = true };
+        var stand = new Stand(name, (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), by = StandBy.Own, shadow = true };
         stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
         return stand;
     }

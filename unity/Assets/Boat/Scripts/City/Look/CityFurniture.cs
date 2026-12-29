@@ -23,6 +23,7 @@ public sealed class CityFurniture
     }
 
     public readonly List<Placed> placed = new();
+    public readonly List<(KitRecipe recipe, Vector3 corner, Quaternion turn)> burning = new();
     public readonly Dictionary<string, int> counts = new(), blockers = new();
     public readonly Dictionary<(long tile, int size), KitMesh> tiles = new();
     public int onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, byTower;
@@ -161,6 +162,7 @@ public sealed class CityFurniture
             if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))
                 foreach (var k in mesh.skins) surfaces.Add(k.look);
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
+            if (plan.above != null && p.piece != null) CityLanterns.Into(burning, KitBuildings.Furniture(city.id, p.piece, SeedAt(p.at)), new Vector3(p.at.x, y, p.at.y), Turned(p.facing));
             var flame = KitBuildings.FlameOf(city, p.piece);
             if (flame == null && onThePier && p.kind == LampPost) flame = Vector3.up * PostHigh;
             placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value + Vector3.up * (onThePier ? y - ground(p.at) : 0f)));
@@ -229,7 +231,7 @@ public sealed class CityFurniture
     {
         var all = new List<Placed>();
         foreach (var f in plan.furniture)
-            if (f.kind != "bollard" || !OnTheQuay(plan, f.at)) all.Add(new Placed(f.kind, PieceOf(plan.theme.id, f.kind), f.at, f.facing));
+            if (f.kind != "bollard" || !OnTheQuay(plan, f.at)) all.Add(new Placed(f.kind, CityLanterns.PieceIn(plan, f.kind) ?? PieceOf(plan.theme.id, f.kind), f.at, f.facing));
         foreach (var (at, facing) in QuayBollards(plan)) all.Add(new Placed("bollard", PieceOf(plan.theme.id, "bollard"), at, facing));
         foreach (var e in plan.waterfront)
             if (e.kind == CityEdgeKind.Quay)

@@ -36,7 +36,7 @@ public sealed class SideStreets
     public SideStreets(Levelled level)
     {
         this.level = level;
-        bool grid = DikeGrid.Of(level.Recipe);
+        bool grid = DikeGrid.Of(level.Recipe) || StemRows.Of(level);
         if (!grid) LooseEnds();
         if (!grid) Crossed();
         JoinedUp();
@@ -262,7 +262,7 @@ public sealed class SideStreets
             {
                 int k = first ? 0 : w.line.Count - 1;
                 var end = w.Flat(k);
-                if (Meets(w, end) || Mathf.Abs(end.x) + Mathf.Abs(end.y) < 1f) continue;
+                if (w.ring || Meets(w, end) || Mathf.Abs(end.x) + Mathf.Abs(end.y) < 1f) continue;
                 if (w.outward)
                 {
                     ends.Add((end, ToTheFields));
@@ -352,6 +352,7 @@ public sealed class SideStreets
         foreach (var w in level.ways)
             foreach (int k in new[] { 0, w.line.Count - 1 })
             {
+                if (w.ring) break;
                 var p = w.Flat(k);
                 if (level.CourtAt(p, 4f) != null) continue;
                 var by = level.ways.Where(o => o != w && o.Nearest(p, out _) < o.half + 1.6f).ToList();

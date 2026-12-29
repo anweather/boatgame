@@ -25,7 +25,7 @@ public sealed class SightsStandWellTests
         LandFirst.By = null;
     }
 
-    [TestCase("chalk", 1), TestCase("cone", 1), TestCase("cliff", 1), TestCase("bone", 26), TestCase("grid", 8), TestCase("giant", 1), TestCase("stilt", 26), TestCase("hulks", 1)]
+    [TestCase("chalk", 1), TestCase("cone", 1), TestCase("cliff", 1), TestCase("bone", 26), TestCase("grid", 8), TestCase("giant", 1), TestCase("stilt", 26), TestCase("hulks", 1), TestCase("caps", 12)]
     public void NothingOpensUnderfootAndNoSignStandsInTheEye(string kind, int world)
     {
         var s = new LandFirstStands(kind, world);

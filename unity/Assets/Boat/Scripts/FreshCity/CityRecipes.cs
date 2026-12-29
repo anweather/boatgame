@@ -7,6 +7,13 @@ public static class CityRecipes
 {
     public const string Folder = "CityRecipes";
 
+    public static BuildingType TypeOf(CityTheme theme, string name)
+    {
+        foreach (var b in theme.buildings)
+            if (b.name == name) return b;
+        return CityThemes.Second(theme) is { } mark && mark.name == name ? mark : null;
+    }
+
     public static CityTheme ThemeOf(CityRecipe recipe) => CityThemes.Find(recipe.theme);
 
     public static bool HasThing(CityTheme theme, string kind)

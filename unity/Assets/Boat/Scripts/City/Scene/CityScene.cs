@@ -378,7 +378,7 @@ public class CityScene : MonoBehaviour
 
     CityNight night;
 
-    public CityNight Night => night ?? (Plan?.theme == null ? CityNights.Unlit : night = CityFaces.Nights?.Of(Plan.theme) ?? CityNights.Unlit);
+    public CityNight Night => night ?? (Plan?.theme == null ? CityNights.Unlit : night = CityNights.In(Plan, CityFaces.Nights?.Of(Plan.theme) ?? CityNights.Unlit));
     public CityPeople People { get; private set; }
 
     public int Smokes { get; private set; }
