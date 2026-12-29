@@ -91,7 +91,7 @@ public static partial class TalkTowns
                 t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, byYard = p.byYard, dwellers = sizes[h], flat = sizes.Length > 1 ? h + 1 : 0, zone = ZoneOf(p.zone) });
         }
         t.ground = GroundOf(plan);
-        if (plan.ships != null) SquareCalls.AtHerStalls(t);
+        if (plan.ships != null || plan.furniture.Exists(f => f.kind == StallUnderACap)) SquareCalls.AtTheStalls(t);
         return t;
     }
 
@@ -121,7 +121,7 @@ public static partial class TalkTowns
         {
             var thing = new TalkThing { at = f.at, facing = f.facing.sqrMagnitude > 1e-6f ? f.facing.normalized : Vector2.up };
             if (f.kind == "bench") g.benches.Add(thing);
-            else if (f.kind is "stall" or "raft stall" or "spore stall") g.stalls.Add(thing);
+            else if (f.kind is "stall" or "raft stall" or StallUnderACap) g.stalls.Add(thing);
             else if (f.kind == "well-head") g.wells.Add(thing);
             else if (f.kind == "inn table") g.tables.Add(thing);
             else if (f.kind == "inn bench") g.tableBenches.Add(thing);
@@ -130,6 +130,8 @@ public static partial class TalkTowns
         }
         return g;
     }
+
+    const string StallUnderACap = "spore stall";
 
     static void Decks(TownGround g, CityArea a)
     {

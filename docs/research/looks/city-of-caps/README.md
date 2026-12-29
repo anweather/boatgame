@@ -95,6 +95,8 @@ Behind `-land-first` (off). **World 12 has it as the city nearest home, 19 km ou
 
 - **With the switch off nothing moves:** the home island, the isle near it and a great city of seeds 1 to 20 have the prints they had, all sixty, and the chalk city is the same to the bit.
 - **The city's own tests** (`core/Tests.Freshcity/CapsAboveTests.cs`): the stems are older than the streets, the ground is not cut, every deck and room is walked to, nobody falls, those above keep to the boards, the same city comes twice. Two faults are planted, a rail taken off a bridge and the steps of the queen's stair, and both are found.
+- **The market has its people:** 4 stood there at noon of world 12's third day, for the crowd knew the stalls of the great ship and of the squares but not these; now a keeper and buyers are called to each stall, and 30 do (`FolkStandWellTests`). Nobody stands in the water or in a crowd.
+- **Red before this work too:** the stilt city's people in `FolkStandWellTests`, 59 shoulder to shoulder where 47 are allowed, the same number on `batch/land-first` at dc1e0e6f6.
 - **Two tests of `Tests.Islandmaker` are red, and are red on `batch/land-first` without this work:** the bone city's shore (`NoGroundDrawnOverTheSea...`) and the ground round the eye on one chalk island (`WhatStandsRoundTheEye...((24, chalk))`, 230 thousand triangles where 150 are allowed).
 - **Not run to its end:** the whole of `Tests.Islandmaker`. It ran out of this machine's memory after 2,032 tests that passed.
 - Every assembly compiles for Unity. No shader was touched.
