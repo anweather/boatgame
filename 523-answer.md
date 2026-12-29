@@ -1,3 +1,3 @@
-# 523, 29 December 12:50
+# 523, 29 December 13:00
 
-The user wants this island developed right as well: its geography after Japan's own, natural cherry trees that people cleared round and tended, rice. The curator is reading up on it; the findings come into this file within the hour. Until then make the shapes of castle, gates and roofs in C# first and leave the land for after.
+The research on the land is in: read `523.md` again (`git show origin/chore/cloud-briefs:523.md`), the part "The island, land first". It comes before the ways, the castle and everything else: a granite island of pines and evergreen forest with wild mountain cherries in it, tended into groves along the shrine's way; contour terraces fed from a spring; the castle on a spur over the valley. The first picture to push is the island before people beside the island after, from the same place.
