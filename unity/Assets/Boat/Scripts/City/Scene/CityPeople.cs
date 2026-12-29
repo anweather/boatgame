@@ -143,7 +143,7 @@ public class CityPeople : MonoBehaviour
     {
         var key = (frame, step, stooped);
         if (meshes.TryGetValue(key, out var m)) return m;
-        int steps = frame == PeopleShapes.Frame.Walk || frame == PeopleShapes.Frame.Carry ? PeopleShapes.WalkFrames : frame == PeopleShapes.Frame.Play ? PeopleShapes.PlayFrames : frame == PeopleShapes.Frame.Work ? PeopleShapes.WorkFrames * 2 : 1;
+        int steps = PeopleShapes.StepsOf(frame);
         m = PeopleShapes.Figure(frame, (float)step / steps, stooped, "Person " + frame + " " + step + (stooped ? " old" : ""));
         meshes[key] = m;
         return m;
@@ -265,6 +265,16 @@ public class CityPeople : MonoBehaviour
     LampsCarried lamps;
     AboveFigures above;
 
+    const int WorkSalt = 5047;
+
+    static (PeopleShapes.Frame, PeopleShapes.Thing) WorksWith(int who) => Seeded.Unit(who, WorkSalt) switch
+    {
+        < 0.35f => (PeopleShapes.Frame.Sweep, PeopleShapes.Thing.Rake),
+        < 0.6f => (PeopleShapes.Frame.Lean, PeopleShapes.Thing.Staff),
+        < 0.85f => (PeopleShapes.Frame.Hold, PeopleShapes.Thing.Tub),
+        _ => (PeopleShapes.Frame.Stand, PeopleShapes.Thing.None),
+    };
+
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
         bool up = f.up > 0f;
@@ -280,6 +290,7 @@ public class CityPeople : MonoBehaviour
         var frame = PeopleShapes.Frame.Stand;
         int step = 0;
         float hop = 0f;
+        var held = PeopleShapes.Thing.None;
         switch (f.pose)
         {
             case CityPose.Walking:
@@ -291,8 +302,9 @@ public class CityPeople : MonoBehaviour
                 }
                 break;
             case CityPose.AtWork:
-                frame = PeopleShapes.Frame.Work;
-                step = Mathf.FloorToInt(Mathf.Repeat(now * 0.7f + f.phase, 1f) * PeopleShapes.WorkFrames * 2) % (PeopleShapes.WorkFrames * 2);
+                (frame, held) = WorksWith(f.who);
+                int turns = PeopleShapes.StepsOf(frame);
+                step = Mathf.FloorToInt(Mathf.Repeat(now * 0.7f + f.phase, 1f) * turns) % turns;
                 break;
             case CityPose.Sitting:
                 frame = f.onBench ? PeopleShapes.Frame.SitBench : PeopleShapes.Frame.SitGround;
@@ -325,10 +337,10 @@ public class CityPeople : MonoBehaviour
         if (!Drawn(near)) return;
         this.near++;
         Add(MeshOf(frame, step, old), variant, near, m);
-        var thing = f.pose == CityPose.Carrying || frame == PeopleShapes.Frame.Buy && f.pose == CityPose.Standing ? PeopleShapes.ThingOf(f.thing) : PeopleShapes.Thing.None;
+        var thing = f.pose == CityPose.Carrying || frame == PeopleShapes.Frame.Buy && f.pose == CityPose.Standing ? PeopleShapes.ThingOf(f.thing) : held;
         if (thing != PeopleShapes.Thing.None)
         {
-            var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.WalkFrames, old);
+            var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.StepsOf(frame), old);
             Add(ThingOf(thing), variant, near, m * Matrix4x4.Translate(hand));
             if (thing == PeopleShapes.Thing.Lamp) lamps?.Put(m.MultiplyPoint3x4(hand + PeopleShapes.LampFlame), dist);
         }

@@ -1759,6 +1759,7 @@ People/MovePlayer.cs
 People/OpenPalm.cs
 People/OverTheEdge.cs
 People/PeoplePicked.cs
+People/PeoplePoses.cs
 People/PersonActing.cs
 People/PersonActs.cs
 People/PersonBones.cs
@@ -1898,7 +1899,6 @@ Sky/Afterglow.cs
 Sky/BoltShape.cs
 Sky/CirrusCombed.cs
 Sky/CirrusGrid.cs
-Sky/HighClouds.cs
 Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
@@ -1923,6 +1923,7 @@ Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
+Sky/HighClouds.cs
 Sky/KiteFlown.cs
 Sky/LandCloud.cs
 Sky/ManyStars.cs

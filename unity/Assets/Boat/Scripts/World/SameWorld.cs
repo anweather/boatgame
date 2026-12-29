@@ -242,8 +242,7 @@ public static class SameWorld
     public static (string said, string hosts) Told(string reason)
     {
         int at = (reason ?? "").IndexOf(Joins, StringComparison.Ordinal);
-        if (at < 0) return (reason, null);
-        return (reason.Substring(0, at), StartedBy(reason.Substring(at + Joins.Length)));
+        return at < 0 ? (reason, null) : (reason.Substring(0, at), StartedBy(reason.Substring(at + Joins.Length)));
     }
 
     public static List<string> StartedLike(string[] given, string hosts, string joining, bool byAddress)
@@ -256,8 +255,7 @@ public static class SameWorld
             if (!goes.Contains(given[i])) args.Add(given[i]);
             else if (valued.Contains(given[i]) && i + 1 < given.Length && !given[i + 1].StartsWith("-")) i++;
         }
-        args.Add(AllNew.Nothing);
-        args.AddRange(Words(StartedBy(hosts)));
+        args.AddRange(Words(StartedBy(hosts)).Prepend(AllNew.Nothing));
         if (Plain(joining)) args.AddRange(new[] { byAddress ? "-join-address" : "-join-code", joining });
         return args;
     }

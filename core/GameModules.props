@@ -604,6 +604,7 @@
     <GameModuleFile Include="$(Game)People/OverTheEdge.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleMakeWay.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/PeoplePicked.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PeoplePoses.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleRead.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleRows.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PersonActing.cs"                               Module="people" />

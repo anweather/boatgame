@@ -241,7 +241,7 @@ public static class CityGround
                     Built(front, "Quay fill", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, plan.theme.id, looks, k);
                     fillMetres += len;
                 }
-                foreach (var (a, b, half, k) in Backs(e, ground))
+                foreach (var (a, b, half, k) in QuayBacks.Of(e, ground))
                 {
                     var mid = (a + b) * 0.5f;
                     float foot = Mathf.Min(Mathf.Min(ground(a), Mathf.Min(ground(b), ground(mid))) - FillUnder, seaLevel - WallUnder);
@@ -326,44 +326,8 @@ public static class CityGround
             if (e.kind == CityEdgeKind.Quay)
             {
                 for (int k = 1; k < e.line.Count; k++) underfoot.Add(e.line[k - 1], e.line[k], e.half + CityShore.FillPad, e.top);
-                foreach (var (a, b, half, _) in Backs(e, ground)) underfoot.Add(a, b, half, e.top);
+                foreach (var (a, b, half, _) in QuayBacks.Of(e, ground)) underfoot.Add(a, b, half, e.top);
             }
-    }
-
-    const float BackMost = 13.5f, BackStep = 0.5f, BackLevel = 0.3f, BackIn = 1f;
-
-    static float Back(CityEdge e, int k, System.Func<Vector2, float> ground)
-    {
-        var from = (e.line[k] + e.line[k - 1]) * 0.5f + Inland(e, k) * (e.half + CityShore.FillPad);
-        for (float d = 0f; d <= BackMost; d += BackStep)
-            if (ground(from + Inland(e, k) * d) >= e.top - BackLevel) return d;
-        return -1f;
-    }
-
-    static Vector2 Inland(CityEdge e, int k)
-    {
-        var along = e.line[k] - e.line[k - 1];
-        var inland = new Vector2(along.y, -along.x).normalized;
-        return Vector2.Dot(inland, e.line[k] - e.edge[k]) < 0f ? -inland : inland;
-    }
-
-    static List<(Vector2 a, Vector2 b, float half, int k)> Backs(CityEdge e, System.Func<Vector2, float> ground)
-    {
-        var laid = new List<(Vector2, Vector2, float, int)>();
-        if (e.edge.Count != e.line.Count) return laid;
-        int n = e.line.Count;
-        var deep = new float[n];
-        for (int k = 1; k < n; k++) deep[k] = Back(e, k, ground);
-        for (int k = 1; k < n; k++)
-        {
-            float before = k > 1 ? deep[k - 1] : -1f, after = k + 1 < n ? deep[k + 1] : -1f, d = deep[k] >= 0f ? deep[k] : before > 0f && after > 0f ? Mathf.Max(before, after) : 0f;
-            if (d <= 0f) continue;
-            var on = (e.line[k] - e.line[k - 1]).normalized;
-            float Past(int other) => 0.1f + (d + e.half + CityShore.FillPad) * Mathf.Tan(Mathf.Min(60f, Vector2.Angle(on, e.line[other] - e.line[other - 1])) * 0.5f * Mathf.Deg2Rad);
-            var shift = Inland(e, k) * (e.half + CityShore.FillPad - BackIn * 0.5f + d * 0.5f);
-            laid.Add((e.line[k - 1] - on * (k > 1 ? Past(k - 1) : 0f) + shift, e.line[k] + on * (k + 1 < n ? Past(k + 1) : 0f) + shift, (d + BackIn) * 0.5f, k));
-        }
-        return laid;
     }
 
     static void Built(Transform parent, string name, Vector3 top, Vector2 along, float length, float high, float wide, string theme, Looks? looks, int which)
