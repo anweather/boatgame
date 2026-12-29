@@ -1330,10 +1330,12 @@ LandPlan/DrawnGround.cs
 LandPlan/Erosion/AgesAsked.cs
 LandPlan/Erosion/BankKept.cs
 LandPlan/Erosion/DirtLaid.cs
+LandPlan/Erosion/DirtShore.cs
 LandPlan/Erosion/LongAges.cs
 LandPlan/Erosion/LongAgesDirt.cs
 LandPlan/Erosion/LowestFirst.cs
 LandPlan/Erosion/SeaFilled.cs
+LandPlan/Erosion/SeaSorted.cs
 LandPlan/Erosion/StormGround.cs
 LandPlan/Erosion/StormGroundDirt.cs
 LandPlan/Erosion/StormHours.cs
@@ -1432,6 +1434,7 @@ LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
 LandPlan/LayerPage.cs
 LandPlan/Laying.cs
+LandPlan/LeftFine.cs
 LandPlan/LightSkin.cs
 LandPlan/LineRuns.cs
 LandPlan/LivingGround.cs

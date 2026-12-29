@@ -1,12 +1,12 @@
 using System;
 
-// What the long ages are asked (#1770): an island's ground on a square grid, how much of it may be worn, where the rain falls, for how many years, and how hard its rock is. A cell is in 256ths of a metre, a height in WaterCuts.One to a metre, shares in 256ths. Its rock lies in tilted beds, one hard in three, as lava and ash do.
+// What the long ages are asked (#1770): an island's ground on a square grid, how much of it may be worn, where the rain falls, for how many years, and how hard its rock is. A cell is in 256ths of a metre, a height in WaterCuts.One to a metre, shares in 256ths; strand is how much of a beach each place belongs to, asked only where the dirt stays. Its rock lies in tilted beds, one hard in three, as lava and ash do.
 public sealed class AgesAsked
 {
     public const int FirstSoil = WaterCuts.One, LeastLand = WaterCuts.One / 2, LiesTo = 16, HardStands = 370, SoftStands = 235, Bed = 15 * WaterCuts.One, Across = 110;
 
     public int seed, wide, cell, levels = 4, years = 25000, soft = 60000, soil = 150000, slack = 200, creep = 5200, wanders = 3000, uneven = 230;
-    public int[] ground, holds, rain;
+    public int[] ground, holds, rain, strand;
     public bool dirtStays;
     public int fromEast = 1, fromNorth;
     static readonly int[] Steps = { 24, 14, 9, 6 }, Share = { 48, 26, 18, 8 };

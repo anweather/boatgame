@@ -7,6 +7,14 @@ public sealed class SeaFloorLiesTests
 {
     sealed class Ground : ILeftByWater
     {
+        public bool InWater(Vector2 local) => false;
+
+        public Vector2 Open(Vector2 local) => Vector2.zero;
+
+        public System.Collections.Generic.IReadOnlyList<Vector3> Channels => System.Array.Empty<Vector3>();
+
+        public void OpenLooks(out Color gravel, out Color mud, out Color water) => gravel = mud = water = default;
+
         public WaterLeft left;
 
         public bool Left => left != null;

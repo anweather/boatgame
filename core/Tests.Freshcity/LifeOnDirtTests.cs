@@ -79,7 +79,7 @@ public sealed class LifeOnDirtTests
             var p = Living.Land.At(c);
             var here = kept.At(p);
             Assert.That(here.stony, Is.EqualTo(Left.At(p).Stony));
-            if (here.grows != Grows.Reed) Assert.That(here.bare, Is.EqualTo(Left.Bare(p)));
+            if (here.grows != Grows.Reed) Assert.That(here.bare, Is.EqualTo(Left.Wet(p) > WaterLeft.InIt ? 1f : Left.Bare(p)));
             if (here.bedside > 0f) Assert.That(here.bare, Is.LessThanOrEqualTo(GrownOnLeft.BedsideBare));
             stony += here.stony > 0.5f ? 1 : 0;
             bare += here.bare > 0.5f ? 1 : 0;

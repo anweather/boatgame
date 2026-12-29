@@ -157,6 +157,18 @@ public static class Scene
             Global("_MudRunnelsSize", runnels.Size.x, runnels.Size.y, runnels.Size.z, runnels.Size.w);
             Console.WriteLine($"runnels: {runnels.lines.Count} stretches, {(runnels.dots.Length + runnels.at.Length) / 1024} KB");
         }
+        if (island.Of<UnderfootStep.Made>().leftFine is { } fine)
+        {
+            Map("_LeftFine", LeftFine.Across * LeftFine.Side, fine.rows * LeftFine.Side, fine.dots, 4);
+            Map("_LeftFineAt", fine.wide, fine.wide, fine.at, 4, "nearest");
+            Global("_LeftFineRect", fine.Rect.x, fine.Rect.y, fine.Rect.z, 0f);
+            Global("_LeftFineSize", fine.Size.x, fine.Size.y, fine.Size.z, fine.Size.w);
+            ((ILeftByWater)plan.made).OpenLooks(out var gravel, out var mud, out var water);
+            Global("_LeftGravel", gravel.r, gravel.g, gravel.b, 1f);
+            Global("_LeftMud", mud.r, mud.g, mud.b, 1f);
+            Global("_LeftWater", water.r, water.g, water.b, 1f);
+            Console.WriteLine($"what the water left, finely: {(fine.dots.Length + fine.at.Length) / 1024} KB");
+        }
         if (TroddenLook.Shown) Global("_TroddenWet", 0f, 0f, 0f, 1f);
         var village = island.Of<GroundLookStep.Made>().villageMap;
         if (village != null)
@@ -371,7 +383,7 @@ public static class Scene
         var near = new bool[all.Length / 3];
         foreach (var eye in eyes)
         {
-            cells.Look(eye, true);
+            cells.Look(eye, true, false, island.plan.made is ILeftByWater { Left: true } ? UnderfootNear.LeftFurther : 0f);
             foreach (var run in cells.Runs.Where(r => r.near)) Array.Fill(near, true, run.first / 3, run.count / 3);
         }
         var order = Enumerable.Range(0, near.Length).ToLookup(t => near[t]);

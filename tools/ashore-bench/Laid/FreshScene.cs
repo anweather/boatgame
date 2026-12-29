@@ -1,4 +1,4 @@
-// A fresh city on worn land for the ashore bench (#1792): `draw <seed> fresh <folder> --city lived --houses` lays the chalk island of that seed, wears it and plans a city on it land first (FreshCity); `draw <seed> freshtoday <folder>` lays today's way on the same worn island by the same harbour. The rest of the scene is as any made island's. BENCH_DIRT_STAYS=1 is -dirt-stays, BENCH_GAME_WIND=1 the wind of world 1, under which the game lays its own chalk city.
+// A fresh city on worn land for the ashore bench (#1792): `draw <seed> fresh <folder> --city lived --houses` lays the chalk island of that seed, wears it and plans a city on it land first (FreshCity); `draw <seed> freshtoday <folder>` lays today's way on the same worn island by the same harbour. The rest of the scene is as any made island's. BENCH_DIRT_STAYS=1 is -dirt-stays, BENCH_GAME_STREAMS=1 draws a stream as the game does, by the ground alone and not by the bench's own sheet of water, BENCH_GAME_WIND=1 the wind of world 1, under which the game lays its own chalk city.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -103,7 +103,10 @@ public static class FreshScene
         Scene.Written(folder, seed, of, asked, view, clock, made);
     }
 
-    static void Streams(Scene.Subject of, FreshLand land) => Streams(of, land.streams, land.hills.from);
+    static void Streams(Scene.Subject of, FreshLand land)
+    {
+        if (Environment.GetEnvironmentVariable("BENCH_GAME_STREAMS") != "1") Streams(of, land.streams, land.hills.from);
+    }
 
     public static void Streams(Scene.Subject of, StreamBeds beds, Vector2 from, Func<Vector2, float> ground = null)
     {

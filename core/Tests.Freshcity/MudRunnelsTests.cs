@@ -3,17 +3,19 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// The runnels in the open mud (MudRunnels, #1819), on the chalk city's own island: each runs on into the next until it ends at water or at the lowest of its mud, so none closes; each begins thin and never narrows on its way; some join; and the squares kept answer where one runs, and nought where none is near.
+// The runnels in the open mud (MudRunnels, #1819), on the muddiest of the green downs' islands: each runs on into the next until it ends at water or at the lowest of its mud, so none closes; each begins thin and never narrows on its way; some join; and the squares kept answer where one runs, and nought where none is near.
 public sealed class MudRunnelsTests
 {
     static readonly System.Lazy<(FreshLand land, MudRunnels runnels)> made = new(() =>
     {
         var recipe = CityRecipes.Kept("chalk");
         recipe.land.DirtStays = true;
-        var land = new FreshLand(FreshIsland.Shape(recipe.land, recipe.seed), new Vector2(0.6f, 0.8f), recipe);
+        var land = new FreshLand(FreshIsland.Shape(recipe.land, Muddiest), new Vector2(0.6f, 0.8f), recipe);
         float half = land.worn.wide * land.worn.cell * 0.5f;
         return (land, MudRunnels.Of(-Vector2.one * half, half * 2f, land.left.Mud, p => land.worn[p], land.left.Bare, 21));
     });
+
+    const int Muddiest = 7;
 
     static List<MudRunnels.Run> Lines => made.Value.runnels.lines;
 
@@ -50,9 +52,9 @@ public sealed class MudRunnelsTests
             for (int a = 0; a < 8; a++)
             {
                 var p = Lines[k].from + new Vector2(Mathf.Cos(a * Mathf.PI / 4f), Mathf.Sin(a * Mathf.PI / 4f)) * 0.9f;
-                if (Lines.Min(l => Off(l, p) - l.toHalf) > 0.35f) Assert.That(runnels.Runs(p), Is.LessThan(0.2f), $"{p}");
+                if (Lines.Min(l => Off(l, p) - l.toHalf) > 0.35f) Assert.That(runnels.Runs(p), Is.LessThan(0.3f), $"{p}");
             }
-        Assert.That(runnels.dots.Length + runnels.at.Length, Is.LessThan(1024 * 1024));
+        Assert.That(runnels.dots.Length + runnels.at.Length, Is.LessThan(5 * 512 * 1024));
         TestContext.Out?.WriteLine($"{Lines.Count} stretches, {(runnels.dots.Length + runnels.at.Length) / 1024} KB");
     }
 

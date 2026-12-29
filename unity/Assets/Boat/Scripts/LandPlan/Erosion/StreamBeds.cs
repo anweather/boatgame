@@ -35,6 +35,15 @@ public sealed class StreamBeds
         foreach (int foot in heads) Lead(foot, main, each, leastWater);
     }
 
+    public StreamBeds(StreamBeds over, List<StreamBed> led)
+    {
+        ages = over.ages;
+        buckets = over.buckets;
+        near = new List<int>[buckets * buckets];
+        all.AddRange(led);
+        for (int k = 0; k < all.Count; k++) Note(k);
+    }
+
     void Lead(int foot, int[] main, double each, double leastWater)
     {
         var up = new List<int>();

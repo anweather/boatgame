@@ -138,7 +138,7 @@ public static class IslandRocks
         }
     }
 
-    public const float SunkLeast = 0.12f, SunkMost = 0.38f;
+    public const float SunkLeast = 0.12f, SunkMost = 0.38f, InTheStreamLeast = 1.1f, StreamDeep = 0.3f;
 
     static void LeftByWater(IslandPlan plan, Made made, IReadOnlyList<Vector3> stones, WithinReach<Vector2> stems, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
@@ -147,10 +147,11 @@ public static class IslandRocks
             int index = 980000 + k;
             var local = new Vector2(stones[k].x, stones[k].y);
             float wide = stones[k].z;
-            if (!RockGround.Clear(plan, local, stems) || !RockGround.OffThePath(plan, local, wide) || !Apart(made, local, wide)) continue;
+            bool wet = ((ILeftByWater)plan.made).InWater(local);
+            if (wet && wide < InTheStreamLeast || !RockGround.Clear(plan, local, stems, wet) || !RockGround.OffThePath(plan, local, wide) || !Apart(made, local, wide)) continue;
             var size = new Vector3(wide, wide * Mathf.Lerp(0.55f, 0.85f, U(plan, index, 5)), wide * Mathf.Lerp(0.7f, 1f, U(plan, index, 6)));
             var turn = Quaternion.FromToRotation(Vector3.up, Vector3.Lerp(Vector3.up, NormalAt(ground, local), 0.6f).normalized) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
-            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, Mathf.Lerp(SunkLeast, SunkMost, U(plan, index, 8)))) made.rocks.Add(rock);
+            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, Mathf.Lerp(SunkLeast, SunkMost, U(plan, index, 8)) + (wet ? StreamDeep / size.y : 0f))) made.rocks.Add(rock);
         }
     }
 

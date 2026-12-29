@@ -19,7 +19,7 @@ public sealed class GrownOnLeft : ILivingGround
     {
         var here = grown.At(p);
         var lies = left.At(p);
-        (here.stony, here.muddy, here.bare) = (lies.Stony, lies.Muddy, here.grows == Grows.Reed ? 0f : left.Bare(p));
+        (here.stony, here.muddy, here.bare) = (lies.Stony, lies.Muddy, left.Wet(p) > WaterLeft.InIt ? 1f : here.grows == Grows.Reed ? 0f : left.Bare(p));
         here.bedside = Bedside(p, here.bare);
         return here;
     }

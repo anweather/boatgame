@@ -14,8 +14,8 @@ public sealed partial class UnderfootStep : RaisingStep
         public Vector2 layingAt;
         public GraphicsBuffer place;
         public MaterialPropertyBlock block;
-        public Texture2D runs, runsAt;
-        public Vector4 runsRect, runsSize;
+        public Texture2D runs, runsAt, fine, fineAt;
+        public Vector4 runsRect, runsSize, fineRect, fineSize;
         public bool cut, solid, asked, wet;
         public Vector3 looked = Vector3.one * float.MaxValue;
         public readonly List<Piece> pieces = new();
@@ -28,6 +28,8 @@ public sealed partial class UnderfootStep : RaisingStep
         public Mesh mesh;
         public UnderfootCells cells;
         public bool near, left;
+
+        public float Further => left ? UnderfootNear.LeftFurther : 0f;
     }
 
     const string Word = "LAND_UNDERFOOT", WordLeft = "LAND_LEFT";
@@ -82,7 +84,7 @@ public sealed partial class UnderfootStep : RaisingStep
     static void Whole(Piece p, Vector3 eye, bool shows, Material land)
     {
         var bounds = p.drawn.bounds;
-        bool near = shows && UnderfootNear.At(UnderfootNear.Away(eye, bounds.min, bounds.max), p.near);
+        bool near = shows && UnderfootNear.At(UnderfootNear.Away(eye, bounds.min, bounds.max), p.near, p.Further);
         if (near == p.near) return;
         p.near = near;
         p.drawn.sharedMaterial = near ? NearOf(land, p.left) : land;
@@ -105,7 +107,7 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land)
     {
-        if (!p.cells.Look(eye, shows, wet)) return;
+        if (!p.cells.Look(eye, shows, wet, p.Further)) return;
         looks.Clear();
         foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land, p.left) : land);
         InRuns(p.mesh, p.cells.Runs);
@@ -124,8 +126,17 @@ public sealed partial class UnderfootStep : RaisingStep
     public override System.Collections.IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.runnels is not { } runnels) yield break;
         var turn = InParts.Turn();
+        if (g.leftFine is { } fine)
+        {
+            g.fine = RaisedIsland.Map("What the water left, finely", LeftFine.Across * LeftFine.Side, fine.rows * LeftFine.Side, TextureFormat.RGBA32);
+            foreach (var _ in InParts.Filled(g.fine, fine.dots, turn)) yield return null;
+            g.fineAt = RaisedIsland.Map("Where the water left it", fine.wide, fine.wide, TextureFormat.RGBA32);
+            foreach (var _ in InParts.Filled(g.fineAt, fine.at, turn)) yield return null;
+            (g.fineRect, g.fineSize) = (fine.Rect, fine.Size);
+            g.leftFine = null;
+        }
+        if (g.runnels is not { } runnels) yield break;
         g.runs = RaisedIsland.Map("Runnels in the mud", MudRunnels.Across * MudRunnels.Side, runnels.rows * MudRunnels.Side, TextureFormat.RGBA32);
         foreach (var _ in InParts.Filled(g.runs, runnels.dots, turn)) yield return null;
         g.runsAt = RaisedIsland.Map("Where the mud has runnels", runnels.wide, runnels.deep, TextureFormat.RGBA32);
@@ -134,16 +145,29 @@ public sealed partial class UnderfootStep : RaisingStep
         g.runnels = null;
     }
 
-    static void Runs(Islands islands, Made g)
+    static readonly int FineId = Shader.PropertyToID("_LeftFine"), FineAtId = Shader.PropertyToID("_LeftFineAt"), FineRectId = Shader.PropertyToID("_LeftFineRect"), FineSizeId = Shader.PropertyToID("_LeftFineSize"), GravelId = Shader.PropertyToID("_LeftGravel"), MudId = Shader.PropertyToID("_LeftMud"), WaterId = Shader.PropertyToID("_LeftWater");
+
+    static void Runs(Islands islands, Made g, ILeftByWater left = null)
     {
         var runs = islands.Kept<RunsShown>();
         if (runs.of == g) return;
         runs.of = g;
         Shader.SetGlobalVector(RunnelsRectId, g?.runsRect ?? Vector4.zero);
+        Shader.SetGlobalVector(FineRectId, g?.fineRect ?? Vector4.zero);
         if (g == null) return;
-        Shader.SetGlobalTexture(RunnelsId, g.runs);
-        Shader.SetGlobalTexture(RunnelsAtId, g.runsAt);
-        Shader.SetGlobalVector(RunnelsSizeId, g.runsSize);
+        if (g.runs != null)
+        {
+            Shader.SetGlobalTexture(RunnelsId, g.runs);
+            Shader.SetGlobalTexture(RunnelsAtId, g.runsAt);
+            Shader.SetGlobalVector(RunnelsSizeId, g.runsSize);
+        }
+        Shader.SetGlobalTexture(FineId, g.fine);
+        Shader.SetGlobalTexture(FineAtId, g.fineAt);
+        Shader.SetGlobalVector(FineSizeId, g.fineSize);
+        left.OpenLooks(out var gravel, out var mud, out var water);
+        Shader.SetGlobalVector(GravelId, gravel);
+        Shader.SetGlobalVector(MudId, mud);
+        Shader.SetGlobalVector(WaterId, water);
     }
 
     public override void EveryFrame(Islands islands) => LooksCompiled.Underfoot(UnderfootLook.Drawn(Settings.Detail));
@@ -159,7 +183,8 @@ public sealed partial class UnderfootStep : RaisingStep
         var origin = island.root.transform.position;
         var at = eye.transform.position - origin;
         var here = new Vector2(at.x, at.z);
-        if (g.runs != null && Mathf.Abs(here.x) < island.plan.half + UnderfootNear.Till && Mathf.Abs(here.y) < island.plan.half + UnderfootNear.Till) Runs(island.owner, g);
+        float seen = island.plan.half + UnderfootNear.Till + UnderfootNear.LeftFurther;
+        if (g.fine != null && Mathf.Abs(here.x) < seen && Mathf.Abs(here.y) < seen) Runs(island.owner, g, (ILeftByWater)island.plan.made);
         float edge = island.plan.half + UnderfootBits.Reach;
         if (Mathf.Abs(here.x) > edge || Mathf.Abs(here.y) > edge || at.y > GrassPlan.HighestEye) return;
         if (g.laying is { IsCompleted: true }) Taken(g, origin);
@@ -205,7 +230,9 @@ public sealed partial class UnderfootStep : RaisingStep
         if (island.owner != null && island.owner.Kept<RunsShown>().of == g) Runs(island.owner, null);
         RaisedIsland.Destroy(g.runs);
         RaisedIsland.Destroy(g.runsAt);
-        g.runs = g.runsAt = null;
+        RaisedIsland.Destroy(g.fine);
+        RaisedIsland.Destroy(g.fineAt);
+        g.runs = g.runsAt = g.fine = g.fineAt = null;
         g.pieces.Clear();
         g.known.Clear();
         g.laying?.Wait();

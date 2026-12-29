@@ -58,7 +58,7 @@ public static class DirtLife
         rows.Add(("streets", $"{city.Plan.streets.Count}, {city.Plan.streets.Sum(s => s.Length):0} m"));
         rows.Add(("square under a tree", city.level.courts.Exists(c => c.kind == Levelled.UnderATree) ? "yes" : "no"));
         var said = new CityPromises(city);
-        rows.Add(("promises broken", string.Join("; ", said.all.Where(p => !p.Kept).Select(p => p.name + (LandFirstCities.CannotDoWithout.Contains(p.name) ? " (CANNOT DO WITHOUT)" : ""))) is { Length: > 0 } s ? s : "none"));
+        rows.Add(("promises broken", string.Join("; ", said.all.Where(p => !p.Kept).Select(p => p.name + $" ({string.Join(", ", p.wrong.Take(2))})" + (LandFirstCities.CannotDoWithout.Contains(p.name) ? " (CANNOT DO WITHOUT)" : ""))) is { Length: > 0 } s ? s : "none"));
         rows.Add(("the pier's dry part", $"{LandFirstCities.DryPier(p => land.bed[p], city.Plan):0} m"));
         rows.Add(("a ship gets out of the yard", Settled(city, dirt, life, seed)));
         rows.Add(("landing at", $"{city.Plan.quay.x:0}:{city.Plan.quay.y:0}"));

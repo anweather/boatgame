@@ -110,6 +110,7 @@ public static class Program
             FreshMeasured.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "dirt-wait") return DirtWait.Said(args[1], CitiesFirst);
         if (args[0] == "land-first")
         {
             LandFirstMeasured.Said(int.Parse(args[1]), args[2]);
@@ -188,11 +189,11 @@ public static class Program
         return 0;
     }
 
-    static HulkCitiesFirst CitiesFirst()
+    static HulkCitiesFirst CitiesFirst(bool dirtStays = false)
     {
         string folder = Path.Combine("unity/Assets/Resources", CityRecipes.Folder), chosen = Path.Combine(folder, LandFirstCities.Chosen + ".txt");
         IEnumerable<(string file, string text)> Of(string kept) => Directory.GetFiles(kept, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
-        return new HulkCitiesFirst(new LandFirstCities(Of(folder), File.ReadAllText(chosen), CityRecipes.TownsKept()), Of(Path.Combine("unity/Assets/Resources", HulkRecipe.Folder)));
+        return new HulkCitiesFirst(new LandFirstCities(Of(folder), File.ReadAllText(chosen), CityRecipes.TownsKept(), dirtStays), Of(Path.Combine("unity/Assets/Resources", HulkRecipe.Folder)));
     }
 
     static void SheetTo(string file, Color[][] mips)

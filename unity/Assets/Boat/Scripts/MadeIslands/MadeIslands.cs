@@ -15,7 +15,15 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
 
     public float OpenMud(Vector2 local) => shape.Left.Mud(local);
 
-    public float KeptBare(Vector2 local) => shape.Left.Bare(local);
+    public float KeptBare(Vector2 local) => Mathf.Max(shape.Left.Bare(local), shape.Left.Wet(local));
+
+    public bool InWater(Vector2 local) => shape.Left.Wet(local) > WaterLeft.InIt;
+
+    public IReadOnlyList<Vector3> Channels => shape.Left?.channels ?? NoStones;
+
+    public Vector2 Open(Vector2 local) => shape.Left.Open(local, UnderAt(local, out _));
+
+    public void OpenLooks(out Color gravel, out Color mud, out Color water) => (gravel, mud, water) = (WaterLeft.ShingleOf(Look(MadeLook.Cliff), false), WaterLeft.SiltOf(Look(MadeLook.Road)), Look(MadeLook.River).linear);
 
     public Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand, out Vector2 lies) => shape.Left.Painted(local, look, drawn, Look(MadeLook.Cliff), Look(MadeLook.Road), ref sand, out lies);
 

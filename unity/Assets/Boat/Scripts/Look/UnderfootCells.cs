@@ -125,12 +125,12 @@ public sealed class UnderfootCells
         return d;
     }
 
-    public bool Look(Vector3 eye, bool shows, bool wet = false)
+    public bool Look(Vector3 eye, bool shows, bool wet = false, float further = 0f)
     {
         bool changed = false;
         for (int k = 0; k < near.Length; k++)
         {
-            bool now = shows && (wet || k < rain) && UnderfootNear.At(UnderfootNear.Away(eye, lo[k], hi[k]), near[k]);
+            bool now = shows && (wet || k < rain) && UnderfootNear.At(UnderfootNear.Away(eye, lo[k], hi[k]), near[k], further);
             changed |= now != near[k];
             near[k] = now;
         }

@@ -1,5 +1,6 @@
-// What the water left, near the eye (#1819, -dirt-stays, LAND_LEFT): gravel as stones, mud dark and wet with the runnels that drain it
+// What the water left, near the eye (#1819, -dirt-stays, LAND_LEFT): gravel as stones, mud wet and paler where it dries, with the runnels that drain it
 // (MudRunnels.cs: squares of ground, each dot how far off and which way the nearest one lies, how broad it is there).
+// LeftAt is what the water left read finer than the ground's triangles (LeftFine.cs: a metre between dots), its edges broken up as real ones are.
 // On Underfoot.hlsl and TroddenGround.hlsl.
 #ifndef BOAT_WATER_LEFT
 #define BOAT_WATER_LEFT
@@ -36,6 +37,54 @@ float3 LeftRunnels(float2 q, float pixel)
     return float3(smoothstep(0.0, 0.85, in01), way / max(off, 0.02) * wall) * seen;
 }
 
+TEXTURE2D(_LeftFine);
+TEXTURE2D(_LeftFineAt);
+float4 _LeftFineRect, _LeftFineSize, _LeftGravel, _LeftMud, _LeftWater;
+
+static const float LeftDots = 16.0, LeftBank = 4.0;
+
+struct LeftHere
+{
+    float2 lies;
+    float water, deep, said;
+};
+
+float LeftNoise(float2 p)
+{
+    float2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(TroddenHash(i), TroddenHash(i + float2(1.0, 0.0)), u.x), lerp(TroddenHash(i + float2(0.0, 1.0)), TroddenHash(i + 1.0), u.x), u.y);
+}
+
+LeftHere LeftAt(float2 q, float pixel)
+{
+    LeftHere here = (LeftHere)0;
+    float2 on = (q - _LeftFineRect.xy) * _LeftFineRect.z, tile = floor(on);
+    [branch] if (_LeftFineRect.z <= 0.0 || any(tile < 0.0) || any(tile >= _LeftFineSize.xy)) return here;
+    float4 slot = LOAD_TEXTURE2D(_LeftFineAt, int2(tile));
+    [branch] if (slot.a < 0.5) return here;
+    here.said = 1.0;
+    float2 dots = floor(slot.xy * 255.0 + 0.5) * (LeftDots + 2.0) + 1.0 + (on - tile) * LeftDots;
+    float4 there = SAMPLE_TEXTURE2D_LOD(_LeftFine, sampler_LinearClamp, dots * _LeftFineSize.zw, 0);
+    float ragged = (LeftNoise(q * 0.37 + 11.0) - 0.5) * 0.45 + (LeftNoise(q * 1.3 + 47.0) - 0.5) * 0.3 + (LeftNoise(q * 4.7 + 5.0) - 0.5) * 0.18 * saturate(1.5 - pixel * 5.0);
+    float gravel = there.x * 2.0, soft = 0.13 + pixel;
+    here.lies = smoothstep(0.4 - soft, 0.4 + soft, float2(gravel, there.y) + ragged * smoothstep(0.0, 0.15, float2(gravel, there.y)));
+    here.lies.x = here.lies.x * (1.0 - here.lies.y) * max(1.0, gravel);
+    here.deep = (there.z - 0.5) * 2.0 * LeftBank + ragged * 0.55;
+    here.water = smoothstep(-0.05 - pixel, 0.05 + pixel, here.deep) * step(0.01, there.z);
+    return here;
+}
+
+void LeftUnder(LeftHere left, inout float4 made, inout float4 over)
+{
+    float cover = saturate(left.lies.x + left.lies.y);
+    made.rgb = lerp(made.rgb, lerp(_LeftGravel.rgb, _LeftMud.rgb, left.lies.y / max(left.lies.x + left.lies.y, 0.001)), cover);
+    made.a = lerp(made.a, min(made.a, 1.0), cover);
+    over.w = min(over.w, lerp(16.0, 6.5, smoothstep(0.3, 0.6, cover)));
+    if (over.z < 0.5) over.xy = left.lies;
+    made.rgb = lerp(made.rgb, lerp(_LeftGravel.rgb * 0.45, _LeftWater.rgb, smoothstep(0.0, 1.5, left.deep)), left.water);
+    made.a = lerp(made.a, 1.0, left.water);
+}
+
 FloorHere FloorLeft(float2 q, float2 map, half3 ground, float2 lies, FloorSums s)
 {
     FloorHere here;
@@ -55,11 +104,12 @@ FloorHere FloorLeft(float2 q, float2 map, half3 ground, float2 lies, FloorSums s
     {
         float3 way = LeftRunnels(map, s.pixel);
         float runs = way.x;
-        half3 slick = ground * lerp(0.8, 1.06, s.broad.x) * lerp(1.0, 0.5, runs);
+        float dries = smoothstep(0.42, 0.68, s.broad.x + (s.high - 0.5) * 0.25) * (1.0 - runs);
+        half3 slick = ground * lerp(half3(0.82, 0.82, 0.84), half3(1.32, 1.29, 1.22), dries) * lerp(1.0, 0.62, runs);
         float share = smoothstep(0.38, 0.6, mud / max(mud + gravel, 0.01) + (s.high - 0.5) * 0.5);
         here.color = lerp(here.color, slick, share);
         here.lean = lerp(here.lean, s.broad.yz * -0.04 + way.yz, share);
-        here.gloss = lerp(0.34, 0.68, runs) * share;
+        here.gloss = lerp(lerp(0.3, 0.05, dries), 0.6, runs) * share;
     }
     return here;
 }

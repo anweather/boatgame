@@ -80,6 +80,14 @@ public interface ILeftByWater
     float OpenMud(Vector2 local);
 
     float KeptBare(Vector2 local);
+
+    bool InWater(Vector2 local);
+
+    Vector2 Open(Vector2 local);
+
+    IReadOnlyList<Vector3> Channels { get; }
+
+    void OpenLooks(out Color gravel, out Color mud, out Color water);
 }
 
 public interface IBareRock

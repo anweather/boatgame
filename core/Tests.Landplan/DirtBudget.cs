@@ -8,7 +8,7 @@ public static class DirtBudget
     {
         double gone = 0.0, raised = 0.0, onLand = 0.0, inSea = 0.0;
         for (int c = 0; c < d.ground.Length; c++) gone += d.ages.start[c] - (double)d.ground[c];
-        for (int k = 0; k < LongAges.Sizes; k++)
+        for (int k = 0; k < DirtLaid.Dirts; k++)
         {
             double lies = d.lying[k].Sum(v => (double)v);
             Assert.That(d.lying[k].Min(), Is.GreaterThanOrEqualTo(0));

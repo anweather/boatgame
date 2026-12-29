@@ -34,17 +34,28 @@ public sealed class FreshLand
             a.ground[c] = Mathf.RoundToInt(hills.v[c] * 100f) * 655;
             a.holds[c] = inland.v[c] <= 0f ? 0 : Mathf.RoundToInt(IslandShape.Edge(HeldTo, WornFrom, inland.v[c]) * 256f);
         }
+        if (a.dirtStays) a.strand = StrandOf(shape, hills);
         a.RainFrom(Mathf.RoundToInt(this.weatherFrom.x * 100f), Mathf.RoundToInt(this.weatherFrom.y * 100f));
         ages = new LongAges(a);
-        streams = new StreamBeds(ages, recipe.land.leastStream);
+        var beds = new StreamBeds(ages, recipe.land.leastStream);
         worn = hills.Like();
-        dirt = recipe.land.DirtStays ? new DirtLaid(streams) : null;
+        dirt = recipe.land.DirtStays ? new DirtLaid(beds) : null;
+        streams = dirt?.streams ?? beds;
         left = dirt == null ? null : WaterLeft.Of(dirt, streams, from);
         var laid = dirt?.ground ?? streams.Whole();
         for (int c = 0; c < laid.Length; c++) worn.v[c] = dirt == null && hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
         if (recipe.ground.by is LevelledBy.Boards or LevelledBy.Dikes) worn = BoardedGround.Over(bed, recipe.land);
         whales = recipe.land.whales > 0 ? GreatWhale.Stranded(worn, shape, recipe.land.whales) : new();
+    }
+
+    public const float StrandHigh = 40f;
+
+    public static int[] StrandOf(IslandShape shape, LandField hills)
+    {
+        var to = new int[hills.v.Length];
+        for (int c = 0; c < to.Length; c++) if (hills.v[c] is > 0f and < StrandHigh) to[c] = Mathf.RoundToInt(256f * shape.BeachAt(hills.At(c)));
+        return to;
     }
 
     public FreshLand(FreshLand under, TownSite site, CityRecipe recipe)
