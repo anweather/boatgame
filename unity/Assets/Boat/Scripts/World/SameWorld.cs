@@ -62,7 +62,7 @@ public static class SameWorld
         new("town-storm", "the storm held beside a town", true),
         new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
-        new("sleeping-hill", "the sleeping hills"),
+        new("sleeping-hill", "the sleeping hills", true),
         new("hollow", "the city in the cave"),
         new("the-deep", "the city under the sea"),
         new("the-chair", "the chair in the Light"),
@@ -142,7 +142,7 @@ public static class SameWorld
         return n + (ToolOwners.Contains(owner) ? 1 : 0);
     }
 
-    static bool Plain(string value) => !string.IsNullOrEmpty(value) && value.Length <= 40 && value[0] != '-' && value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or ':' or '-');
+    static bool Plain(string value) => !string.IsNullOrEmpty(value) && value.Length <= 40 && value[0] != '-' && value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or ':' or '@' or '-');
 
     static readonly SharedSwitch[] Starts = Same.Append(new SharedSwitch("made-islands", "the made islands")).ToArray();
 
