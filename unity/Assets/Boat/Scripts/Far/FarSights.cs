@@ -158,7 +158,7 @@ public static class FarSights
             var at = s.at + new Vector3(drift.x + a * r, s.high * climbed + b * r * 0.7f, drift.y + c * r);
             float opacity = thick * Mathf.Clamp01(t * 30f) * Mathf.Pow(1f - t, 1.3f);
             float foot = s.burns ? Mathf.Clamp01(1f - t / FootLit) : 0f, kept = which % 2 == 0 ? 1f : Mathf.Clamp01(1f - (t - FootThickTo) / FootThins);
-            into.Add(new FarSpeck { at = at, radius = kept > 0f ? r : 0f, opacity = opacity * kept, colour = Ash, glow = foot * (1f - day), frays = 0.05f + 0.95f * Seeded.Unit(s.seed, which, 4) });
+            into.Add(new FarSpeck { at = at, radius = kept > 0f ? r : 0f, opacity = opacity * kept, colour = Ash, glow = foot * foot * (0.2f + 0.5f * Seeded.Unit(s.seed, which, 5)) * (1f - day), frays = 0.05f + 0.95f * Seeded.Unit(s.seed, which, 4) });
         }
         into.Add(new FarSpeck { at = s.at, radius = s.wide * 0.35f, opacity = 0f, colour = Ash, glow = s.burns ? 1f - day : 0f });
     }
