@@ -2,7 +2,7 @@
 
 **Beside the town made by hand: [by day](beside-by-day.jpg), [in the evening](beside-by-evening.jpg), [at dusk](beside-by-dusk.jpg).** [Its sheet](caps-sheet.jpg), [beside today's city](caps-pairs.jpg), [its grey plan](plan-grey.jpg), both levels from above, [in world 12](in-the-world.jpg).
 
-All pictures are the bench's. Nobody has seen any of this in Unity, and nobody has walked it but a program.
+All pictures are the bench's. Nobody has seen this city in Unity, and nobody has walked it but a program.
 
 ## What the town made by hand is
 
@@ -36,7 +36,7 @@ Written before anything was made, and held beside every sheet since.
 | decks, bridges, stairs | none | 29, 29, 12 |
 | walked above the ground | nothing | 2,800 m² |
 | places above where one walks off into the air | no such places | none |
-| worst view of 343 street places | not counted | 807 thousand triangles of 900 allowed |
+| worst view of 343 street places | not counted | 825 thousand triangles of 900 allowed |
 | islands of 40 the game can use | not counted | 18, under its own wind |
 
 **What stops the other 22 islands:** on 14 too few homes find ground; on 3 one door on a steep bank cannot be reached; on 3 some deck or the queen's hall cannot; on 2 no ship's slip fits or the pier would stand on a beach. The first count was 8 of 40: the queen was chosen for her size alone and often stood on a slope nobody could climb to her door from.
@@ -53,7 +53,7 @@ Written before anything was made, and held beside every sheet since.
 | the queen | she alone is pale, with red spots; the wood leaves an open ride from the landing to her, and more room. It cost some homes, so the city asks for ten fewer |
 | the stem's foot | its edge wanders, bites and breaks up into spots |
 
-**What pays for it:** the round first took the worst place from 888 to 1,022 thousand triangles. Lanterns, sacks, stalls and puffballs of fewer faces, in the same shapes, brought it to 807. Nothing near was thinned out.
+**What pays for it:** the round first took the worst place from 888 to 1,022 thousand triangles. Lanterns, sacks, stalls and puffballs of fewer faces, in the same shapes, brought it to 807; with what the joined branch brought since, it is 825. Nothing near was thinned out.
 
 ## In the game's world
 
@@ -65,6 +65,7 @@ Behind `-land-first` (off). **World 12 has it as the city nearest home, 19 km ou
 
 ## Not right yet
 
+- **The upper town has no green for its children:** the one line of the bench's table that is not ok.
 - **The shade under a cap** is the sun's shadow only; the hand-made town's pictures also dim the sky's light there.
 - **Along the core's streets houses stand on both sides for only 5 in 100.** They stand round stems instead. That is the plan's nature, but Stem Street has long bare stretches.
 - **The queen's gallery has one way up,** her own stair. The reason to go is the view.
@@ -94,5 +95,6 @@ Behind `-land-first` (off). **World 12 has it as the city nearest home, 19 km ou
 
 - **With the switch off nothing moves:** the home island, the isle near it and a great city of seeds 1 to 20 have the prints they had, all sixty, and the chalk city is the same to the bit.
 - **The city's own tests** (`core/Tests.Freshcity/CapsAboveTests.cs`): the stems are older than the streets, the ground is not cut, every deck and room is walked to, nobody falls, those above keep to the boards, the same city comes twice. Two faults are planted, a rail taken off a bridge and the steps of the queen's stair, and both are found.
-- **Three tests of `Tests.Islandmaker` are red and were red before this work,** on `batch/land-first` as it came: two on the salt city's pieces (`AnOpenBuildingsInsideIsWalked...`, `EveryPartLiesWithinItsPlot...`), one on the bone city's shore (`NoGroundDrawnOverTheSea...`).
+- **Two tests of `Tests.Islandmaker` are red, and are red on `batch/land-first` without this work:** the bone city's shore (`NoGroundDrawnOverTheSea...`) and the ground round the eye on one chalk island (`WhatStandsRoundTheEye...((24, chalk))`, 230 thousand triangles where 150 are allowed).
+- **Not run to its end:** the whole of `Tests.Islandmaker`. It ran out of this machine's memory after 2,032 tests that passed.
 - Every assembly compiles for Unity. No shader was touched.

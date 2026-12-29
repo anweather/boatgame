@@ -13,5 +13,10 @@ public static class CityLanterns
 
     public static bool AlwaysLit(KitRecipe r) => r.role is BuildingRole.Street or BuildingRole.Furniture;
 
+    public static void Into(List<(KitRecipe recipe, Vector3 corner, Quaternion turn)> burning, KitRecipe piece, Vector3 at, Quaternion turn)
+    {
+        if (piece != null && piece.glows.Count > 0) burning.Add((piece, at - turn * new Vector3(piece.frontage * 0.5f, 0f, piece.depth * 0.5f), turn));
+    }
+
     public static string PieceIn(CityPlan plan, string kind) => plan.above != null && KitBuildings.Own(plan.theme.kit, c => c.grownPieces) is { } own && own.TryGetValue(kind, out var piece) ? piece : null;
 }

@@ -78,6 +78,8 @@ public sealed class CityFurniture
     public int heldBy, givenWay;
     public SquaresLaid squares;
 
+    public const string LampPost = "lamp post";
+    public const float PostHigh = 0.92f;
     public const float BollardOverSea = 0.1f, BollardHighest = 2f, BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 0.5f, BollardOffEnd = 0.3f, QuayEndBeyond = 2f;
 
     public static bool OnTheQuay(CityPlan plan, Vector2 at)
@@ -141,7 +143,8 @@ public sealed class CityFurniture
             }
             var p = asked;
             if (!Spotted(ref p, plan, ways, kept)) continue;
-            float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
+            bool onThePier = p.kind is "bollard" or LampPost && OnTheQuay(plan, p.at);
+            float y = onThePier ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
             if (plan.boarded && y < sea && !CityBoardwalks.OnBoards(plan, p.at)) y = sea - Draught;
             if (y < sea && CityDecks.Afloat(plan))
@@ -151,7 +154,7 @@ public sealed class CityFurniture
             }
             var mesh = followed && city.following.TryGetValue(p.piece ?? "", out var along) ? Following(p, y, ground, along) : Shaped(p, y, city, FootingOf(plan.theme.id));
             if (mesh == null || mesh.skins.Count == 0) continue;
-            if (p.kind != "bollard" && p.kind != "jaw gate" && Floats(mesh, ground))
+            if (!onThePier && p.kind != "bollard" && p.kind != "jaw gate" && Floats(mesh, ground))
             {
                 tooSteep++;
                 continue;
@@ -159,9 +162,10 @@ public sealed class CityFurniture
             if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))
                 foreach (var k in mesh.skins) surfaces.Add(k.look);
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
-            if (plan.above != null && p.piece != null) Lanterned(p, y, city);
+            if (plan.above != null && p.piece != null) CityLanterns.Into(burning, KitBuildings.Furniture(city.id, p.piece, SeedAt(p.at)), new Vector3(p.at.x, y, p.at.y), Turned(p.facing));
             var flame = KitBuildings.FlameOf(city, p.piece);
-            placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value));
+            if (flame == null && onThePier && p.kind == LampPost) flame = Vector3.up * PostHigh;
+            placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value + Vector3.up * (onThePier ? y - ground(p.at) : 0f)));
             counts[p.kind] = counts.TryGetValue(p.kind, out int n) ? n + 1 : 1;
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
@@ -295,13 +299,6 @@ public sealed class CityFurniture
         return Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y), Vector3.up);
     }
 
-    void Lanterned(in Placed p, float y, KitCity city)
-    {
-        if (KitBuildings.Furniture(city.id, p.piece, SeedAt(p.at)) is not { glows: { Count: > 0 } } recipe) return;
-        var turn = Turned(p.facing);
-        burning.Add((recipe, new Vector3(p.at.x, y, p.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn));
-    }
-
     static KitMesh Shaped(in Placed p, float y, KitCity city, string footing)
     {
         var recipe = city != null && p.piece != null ? KitBuildings.Furniture(city.id, p.piece, SeedAt(p.at)) : null;
@@ -311,7 +308,7 @@ public sealed class CityFurniture
         if (recipe == null && KitBuildings.DrawsPlain(city, p.kind) && Plain(mesh, p.kind, foot, turn, footing)) return mesh;
         recipe ??= city != null ? KitBuildings.Missing(city.id, p.kind) : null;
         if (recipe == null) return null;
-        mesh.Add(recipe, foot - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+        mesh.Add(recipe, foot - Vector3.up * recipe.sunk - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
         return mesh;
     }
 

@@ -84,14 +84,15 @@ public static class RookeryFurniture
 
     internal static void Stall(KitRecipe r)
     {
-        KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(0f, 0f, 0.9f), new Vector3(2f, 2.4f, 1.2f));
+        KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(0f, 0f, 0.25f), new Vector3(0.55f, 2.25f, 1.2f));
+        KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(1.76f, 0f, 0.3f), new Vector3(2f, 2.25f, 0.8f));
         KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 0.75f, 0.2f), new Vector3(2f, 0.88f, 0.9f));
-        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 2.25f, 0.1f), new Vector3(2f, 2.4f, 0.9f));
-        KitParts.Tub(r, Scrub, new Vector3(0.5f, 0.88f, 0.55f), 0.4f, 0.2f);
-        KitParts.Tub(r, Scrub, new Vector3(1.5f, 0.88f, 0.55f), 0.4f, 0.2f);
+        KitBuildings.Slab(r, KitPart.Plank, Basalt, new Vector3(0f, 2.25f, 0f), new Vector3(2f, 2.4f, 1.2f));
+        KitParts.Tub(r, Scrub, new Vector3(0.85f, 0.88f, 0.5f), 0.4f, 0.2f);
+        KitParts.Tub(r, Scrub, new Vector3(1.45f, 0.88f, 0.5f), 0.4f, 0.2f);
         r.Begin(KitPart.Panel, Egg);
-        r.Add(SolidShape.Dome, Egg, new Vector3(0.5f, 1.1f, 0.55f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
-        r.Add(SolidShape.Dome, Egg, new Vector3(1.5f, 1.1f, 0.55f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
+        r.Add(SolidShape.Dome, Egg, new Vector3(0.85f, 1.1f, 0.5f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
+        r.Add(SolidShape.Dome, Egg, new Vector3(1.45f, 1.1f, 0.5f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
     }
 
     internal static void Windlass(KitRecipe r)

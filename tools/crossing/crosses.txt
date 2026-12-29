@@ -364,6 +364,7 @@ FreshCity/Levelled.cs
 FreshCity/MainWays.cs
 FreshCity/MarketStood.cs
 FreshCity/PanWork.cs
+FreshCity/PierLamps.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
 FreshCity/Stairways.cs

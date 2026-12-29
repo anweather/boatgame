@@ -37,7 +37,7 @@ public static class CityNights
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 
-    static readonly Color Tallow = new(1f, 0.93f, 0.84f), ThroughHorn = new(1f, 0.52f, 0.2f), Torchlight = new(1f, 0.2f, 0.04f), Amber = new(1f, 0.4f, 0.04f), WhaleOil = new(1f, 0.7f, 0.33f), Pearl = new(0.5f, 0.76f, 1.15f),
+    static readonly Color Tallow = new(1f, 0.93f, 0.84f), ThroughHorn = new(1f, 0.52f, 0.2f), Torchlight = new(1f, 0.2f, 0.04f), Amber = new(1f, 0.4f, 0.04f), WhaleOil = new(1f, 0.7f, 0.33f), Pearl = new(1f, 0.8f, 0.56f),
         Honey = new(1f, 0.62f, 0.12f), Moss = new(0.2f, 1f, 0.34f), BirdOil = new(1f, 0.86f, 0.06f), MastLantern = new(1f, 0.24f, 0.045f), Red = new(1f, 0.08f, 0.05f);
 
     static readonly NightLook AmongCaps = Lit("among caps", Honey, new Color(1f, 0.55f, 0.2f), HomeLamp, 0.4f,

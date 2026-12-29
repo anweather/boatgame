@@ -213,9 +213,10 @@ public sealed class StreetSteps
         float run = 0f, longest = 0f;
         foreach (float t in treads) (run, longest) = (run + t, Mathf.Max(longest, t));
         var r = new KitRecipe(kit, Name, BuildingRole.Street, false, wide, run, seed) { Bones = BoneForm.Plain };
-        r.Begin(KitPart.Stair, looks.coping);
+        string trodden = looks.tread ?? looks.coping;
+        r.Begin(KitPart.Stair, trodden);
         float up = rise / count, skirt = Thick + (longest > LeastTread * 3f ? longest * rise / run : 0f), front = 0f;
-        r.block.Add(new KitSolid(SolidShape.Box, looks.coping, -1, new Vector3(wide * 0.5f, rise * 0.5f - 0.1f, run * 0.5f), new Vector3(wide, 0.2f, Mathf.Sqrt(run * run + rise * rise)), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f), 0, 0f, BoneForm.Plain));
+        r.block.Add(new KitSolid(SolidShape.Box, trodden, -1, new Vector3(wide * 0.5f, rise * 0.5f - 0.1f, run * 0.5f), new Vector3(wide, 0.2f, Mathf.Sqrt(run * run + rise * rise)), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f), 0, 0f, BoneForm.Plain));
         var skins = new Dictionary<string, GrownSkin>();
         GrownSkin Skin(string look, GrownShown shown)
         {
@@ -232,7 +233,7 @@ public sealed class StreetSteps
             {
                 int salt = 49300 + k * 17 + j * 3;
                 float to = j == slabs - 1 ? wide : wide * (j + 1 + (Seeded.Unit(seed, salt) - 0.5f) * 0.5f) / slabs, y = top - (1f - wear.upkeep) * 0.05f * Seeded.Unit(seed, salt + 1), end = to - (j == slabs - 1 ? 0f : 0.015f);
-                string look = !looks.onEarth && Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.onEarth ? looks.old : looks.stone : looks.coping;
+                string look = !looks.onEarth && Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.onEarth ? looks.old : looks.tread != null ? trodden : looks.stone : trodden;
                 if (looks.step != null) look = looks.step;
                 if (looks.step != null)
                 {
@@ -243,6 +244,7 @@ public sealed class StreetSteps
                 }
                 var g = Skin(look, GrownShown.Whole);
                 EarthworkFace.Quad(g, new Vector3(x, y - Thick, front), new Vector3(x, y, front), new Vector3(end, y, front), new Vector3(end, y - Thick, front));
+                if (looks.nose != null) Nosed(Skin(looks.nose, GrownShown.Whole), x, end, y, front);
                 EarthworkFace.Quad(g, new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(end, y, back), new Vector3(end, y, front));
                 if (j == 0) EarthworkFace.Quad(g, new Vector3(0f, y - skirt, back), new Vector3(0f, y, back), new Vector3(0f, y, front), new Vector3(0f, y - skirt, front));
                 if (j == slabs - 1) EarthworkFace.Quad(g, new Vector3(end, y - skirt, front), new Vector3(end, y, front), new Vector3(end, y, back), new Vector3(end, y - skirt, back));
@@ -254,13 +256,23 @@ public sealed class StreetSteps
             else
             {
                 EarthworkFace.Quad(Skin(looks.old, GrownShown.Plain), new Vector3(0f, low - 0.05f, front), new Vector3(0f, high, front), new Vector3(wide, high, front), new Vector3(wide, low - 0.05f, front));
-                EarthworkFace.Quad(Skin(looks.coping, GrownShown.Plain), new Vector3(0f, high, front), new Vector3(0f, high, deep), new Vector3(wide, high, deep), new Vector3(wide, high, front));
+                if (looks.nose != null) Nosed(Skin(looks.nose, GrownShown.Plain), 0f, wide, high, front);
+                EarthworkFace.Quad(Skin(trodden, GrownShown.Plain), new Vector3(0f, high, front), new Vector3(0f, high, deep), new Vector3(wide, high, deep), new Vector3(wide, high, front));
             }
             front = deep;
         }
         if (sided) Railed(r, looks, wide, run, rise, seed);
         r.Shut("steps up a street: walked on, not entered");
         return r;
+    }
+
+    public const float NoseDeep = 0.07f, NoseHigh = 0.035f, NoseProud = 0.004f;
+
+    static void Nosed(GrownSkin g, float from, float to, float y, float front)
+    {
+        float top = y + NoseProud, z = front - NoseProud;
+        EarthworkFace.Quad(g, new Vector3(from, y - NoseHigh, z), new Vector3(from, top, z), new Vector3(to, top, z), new Vector3(to, y - NoseHigh, z));
+        EarthworkFace.Quad(g, new Vector3(from, top, z), new Vector3(from, top, front + NoseDeep), new Vector3(to, top, front + NoseDeep), new Vector3(to, top, z));
     }
 
     public static List<(Vector3 centre, Vector3 size, Quaternion turn)> Underfoot(float wide, float rise, float[] treads)

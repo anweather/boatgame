@@ -7,7 +7,7 @@ public static class HeapMarket
     const int Bays = 4, Goods = 5;
     const float High = 3f, Lower = 0.45f, Sag = 0.22f, FloorUp = 0.08f, PostThick = 0.17f, Edge = 0.5f;
     const string Deep = "salt.deeppink", Rose = "salt.roseblock";
-    static readonly string[] cloths = { Pink, CityLooks.Linen, Deep, Bush };
+    static readonly string[] cloths = { Pink, CityLooks.Linen, Deep, CityLooks.BushMat };
 
     static float U(int seed, int k) => Seeded.Unit(seed, k, 1820);
 
@@ -30,7 +30,9 @@ public static class HeapMarket
                 if (Middle(i, j)) continue;
                 int own = i * Bays + j;
                 Cloth(g, P(i, j), P(i + 1, j), P(i, j + 1), P(i + 1, j + 1), cloths[(own * 3 + i) % cloths.Length]);
+                r.Inside = true;
                 Spread(r, new Vector3(Edge + bw * (i + 0.5f), FloorUp, Edge + bd * (j + 0.5f)), (own * 2 + j) % Goods, own);
+                r.Inside = false;
             }
         Heaps(r, new Vector3(Edge + w * 0.5f, FloorUp, Edge + d * 0.5f));
         r.Block(SolidShape.Box, Pink, new Vector3(Edge, High - Lower, Edge), new Vector3(Edge + w, High - Lower + 0.1f, Edge + d * 0.25f));
@@ -49,7 +51,7 @@ public static class HeapMarket
     static void Spread(KitRecipe r, Vector3 at, int goods, int seed)
     {
         const float half = 1.05f, deep = 0.75f;
-        KitBuildings.Slab(r, KitPart.Floor, seed % 3 == 0 ? CityLooks.Linen : Bush, at + new Vector3(-half, 0f, -deep), at + new Vector3(half, 0.025f, deep));
+        KitBuildings.Slab(r, KitPart.Floor, seed % 3 == 0 ? CityLooks.Linen : CityLooks.BushMat, at + new Vector3(-half, 0f, -deep), at + new Vector3(half, 0.025f, deep));
         var g = new Grown(r) { shown = GrownShown.Whole };
         r.Begin(KitPart.Tub, Sand);
         for (int k = 0; k < 6; k++)
@@ -57,8 +59,8 @@ public static class HeapMarket
             var p = at + new Vector3(-0.72f + 0.72f * (k % 3), 0.025f, k < 3 ? -0.36f : 0.36f);
             float own = U(seed, 3 + k);
             if (goods == 0) r.Add(SolidShape.Cone, k == 4 ? Rose : Sand, p + Vector3.up * 0.16f, new Vector3(0.48f, 0.32f + 0.08f * own, 0.48f), Quaternion.identity);
-            else if (goods == 1) SmallThings.Basket(g, p, 0.5f, 0.24f + 0.12f * own, Bush, Palm, k % 2 == 0 ? CityLooks.Saffron : Rose);
-            else if (goods == 2) SmallThings.Jar(g, p, 0.34f, 0.36f + 0.26f * own, k % 2 == 0 ? Rose : Pillar, k == 2 ? Palm : null);
+            else if (goods == 1) SmallThings.Basket(g, p, 0.5f, 0.24f + 0.12f * own, CityLooks.BushMat, Palm, k % 2 == 0 ? CityLooks.Saffron : Rose);
+            else if (goods == 2) SmallThings.Jar(g, p, 0.34f, 0.36f + 0.26f * own, k % 2 == 0 ? Rose : Pillar, k % 2 == 0 ? Palm : CityLooks.BushMat);
             else if (goods == 3) for (int n = 0; n < 2 + (int)(own * 3f); n++) r.Add(SolidShape.Box, cloths[(k + n) % 3], p + Vector3.up * (0.045f + 0.09f * n), new Vector3(0.56f, 0.085f, 0.4f), Quaternion.Euler(0f, 8f * (U(seed, 20 + k + n) - 0.5f), 0f));
             else r.Add(SolidShape.Prism, Pillar, p + Vector3.up * 0.05f, new Vector3(0.16f, 0.08f, 0.52f), Quaternion.Euler(0f, 24f * (own - 0.5f), 0f));
         }

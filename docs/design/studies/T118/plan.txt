@@ -29,6 +29,7 @@ assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.Kit        Scripts/Kit/          kit
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.FreshCity  Scripts/FreshCity/    freshcity
+assembly Boat.HulkCity   Scripts/HulkCity/     hulkcity
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.Asks        Scripts/Asks/         asks

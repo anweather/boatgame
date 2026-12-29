@@ -22,6 +22,7 @@ public static class BoneFace
             new KitPlaceThing("ambergris censer", KitPlace.BesideMarketWay),
             new KitPlaceThing("harpoon rack", KitPlace.QuayLanding),
         };
+        c.grained = true;
         c.footing = "bone.vertebra";
         c.paving = new PavingSubstance(SubstanceKind.BladeBone, PavingLaying.Flags);
         c.floors = KitFloors.FlaggedMain;

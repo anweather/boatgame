@@ -1791,6 +1791,7 @@
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MarketStood.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/PierLamps.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeRead.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />

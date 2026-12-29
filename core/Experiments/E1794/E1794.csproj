@@ -5,7 +5,6 @@
     <NoWarn>$(NoWarn);CS0436</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Islands/LandFirstStands.cs" Link="LandFirstStands.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityApproach.cs" Link="CityApproach.cs" />
     <ProjectReference Include="../../World/World.csproj" />
   </ItemGroup>

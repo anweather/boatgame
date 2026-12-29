@@ -141,4 +141,13 @@ public class HomeCapTests
         Assert.AreEqual(Number(heaps, "CottonToe"), Number(form, "CapSolidToe"), 1e-5f);
         Assert.AreEqual(Number(heaps, "CottonLightDense") * 2f, Number(form, "CapSolidDense"), 1e-5f);
     }
+
+    [Test]
+    public void ItsStreamerIsTornAwayBeforeItsBoxEnds()
+    {
+        string shape = Shader("../../Air/Shaders/PeakShape.hlsl");
+        const float thickestEver = 1.15f;
+        Assert.That(float.Parse(Regex.Match(shape, @"\bCapGone = ([\d.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Is.GreaterThanOrEqualTo(thickestEver), "else the cloud ends in a straight cut in the sky");
+        Assert.That(shape, Does.Contain("CapGone * smoothstep(CapGoneFrom, 1.0, tail)"));
+    }
 }
