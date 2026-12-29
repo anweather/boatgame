@@ -21,6 +21,9 @@ public static class Program
         if (args[0] == "folk") Folks(args[1].Split(':'));
         if (args[0] == "sights") Sights(args[1].Split(':'));
         if (args[0] == "floors") Floors(args[1].Split(':'));
+        if (args[0] == "stream") Stream(args[1].Split(':'));
+        if (args[0] == "squares") Squares(args[1].Split(':'));
+        if (args[0] == "ground") Ground(args[1].Split(':'));
         if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
 
@@ -69,6 +72,27 @@ public static class Program
         LandFirstStands.HandIn();
         var s = new LandFirstStands(at[0], int.Parse(at[1]));
         Console.WriteLine($"{at[0]}: {(new FloorsRead(s.plan, s.shape) is { paved: not null } read ? read.Said() : "of earth")}");
+    }
+
+    static void Stream(string[] at)
+    {
+        LandFirstStands.HandIn();
+        var s = new LandFirstStands(at[0], int.Parse(at[1]));
+        Console.WriteLine($"{at[0]}: {new YardStream(s.plan, s.shape).Said()}");
+    }
+
+    static void Squares(string[] at)
+    {
+        LandFirstStands.HandIn();
+        var s = new LandFirstStands(at[0], int.Parse(at[1]));
+        Console.WriteLine($"{at[0]}: {new SquaresRead(s.plan, s.shape).Said()}");
+    }
+
+    static void Ground(string[] at)
+    {
+        LandFirstStands.HandIn();
+        var s = new LandFirstStands(at[0], int.Parse(at[1]));
+        Console.WriteLine($"{at[0]}: {new GroundRead(s.plan, s.shape).Said()}");
     }
 
     static void Where(int from, int to)

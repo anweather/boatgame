@@ -43,6 +43,7 @@ public sealed class FreshLife
         plan.oldTrees.AddRange(level.read.living.trees.ConvertAll(t => new Vector3(t.at.x, t.at.y, t.stem * TrunkRoom)));
         Streets();
         Places();
+        SunkSquares.Of(level, plan);
         Greens();
         foreach (var p in plots.all) plan.plots.Add(PlotOf(p));
         foreach (var d in districts.all) plan.quarters.Add(new CityQuarter { name = d.kind, kind = QuarterOf(d.kind), at = d.at });
@@ -362,7 +363,7 @@ public sealed class FreshLife
         float along = Vector2.Dot(off, plan.seaward);
         if (!level.Inland && along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
         foreach (var c in level.courts)
-            if (c.Holds(p, 0.2f) && !LashedGround.Of(Recipe)) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
+            if (c.sunk && c.Holds(p, 0.2f) && !LashedGround.Of(Recipe)) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
         return h;
     }
 

@@ -204,7 +204,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
         return best;
     }
 
-    public const float WayDrawnWithin = 2f, BankToe = 3f, CliffDrawnFrom = 1.4f;
+    public const float WayDrawnWithin = 2f, BankToe = 3f, SteepToe = 4f, OutOfTheSea = 0.2f, CliffDrawnFrom = 1.4f;
 
     public static float FaceSlope(float[] heights, int c, int wide, float cell)
     {
@@ -223,6 +223,14 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
                 int n = c + dy * wide + dx;
                 if ((dx != 0 || dy != 0) && heights[n] >= 0f) return true;
             }
+        return false;
+    }
+
+    bool RisesBeside(Vector2 p)
+    {
+        for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
+                if (Finely(p + new Vector2(x, y) * (cell * 0.5f)) > OutOfTheSea) return true;
         return false;
     }
 
@@ -350,7 +358,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
                 int c = (y + 1) * Wide + x + 1;
                 float h = heights[c], inland = made.inlands[y * Tile + x];
                 IslandGround g;
-                if (h < 0f && inland <= 0f && h > -BankToe && shape.banks.Count > 0 && BesideLand(heights, c, Wide)) g = IslandGround.Beach;
+                if (h < 0f && inland <= 0f && h > -SteepToe && shape.banks.Count > 0 && BesideLand(heights, c, Wide) && (h > -BankToe || RisesBeside(p))) g = IslandGround.Beach;
                 else if (h < 0f && inland <= 0f) g = shape.ReefAt(p, inland) > 0.5f ? IslandGround.Reef : h > -4f ? IslandGround.Shallows : IslandGround.Deep;
                 else if (lakes[y * Tile + x]) g = IslandGround.Lake;
                 else
