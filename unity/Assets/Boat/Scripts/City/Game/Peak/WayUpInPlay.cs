@@ -110,7 +110,7 @@ public sealed class WayUpInPlay : MonoBehaviour
             stops.Add(new Stop { of = s, reads = read, root = root });
         }
         baskets = BasketsInPlay.Begin(transform);
-        Sounds.Stillness = Stillness;
+        Sounds.Stills(Stillness);
         middle = new Vector3(PeakMountain.Middle.x, 0f, PeakMountain.Middle.y);
         MenuRows.Place(Rows, true, add =>
         {
@@ -214,7 +214,7 @@ public sealed class WayUpInPlay : MonoBehaviour
     {
         ghost.Forget();
         grey.Forget();
-        Sounds.Stillness = null;
+        Sounds.StillsNoMore(Stillness);
         if (theSky.Here && theSky.InScene is { } sky) (sky.overTheClouds, sky.heldFog) = (null, null);
     }
 

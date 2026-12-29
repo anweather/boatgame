@@ -94,6 +94,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/PlayerHarmTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chances/ChanceMomentsInPlayTests.cs" Project="chances" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Faces/SharedRolesTests.cs" Project="faces" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Faces/StillnessTests.cs" Project="faces" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PicturePaceTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ComesAndGoesTests.cs" Project="integration.islands" Why="the great cities' coming and going (city) and every module's row of the Debug page" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SameWorldTests.cs" Project="world" />

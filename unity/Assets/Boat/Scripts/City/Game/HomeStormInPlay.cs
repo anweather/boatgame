@@ -49,7 +49,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
         RuinKept.BirdsHome = (roost, clock) => (World.Of(roost) - IslandPlan.Home(seed).centre).magnitude < IslandPlan.Home(seed).half * 1.5f ? RuiningStorm.BirdsHome(Pace.Settings, clock) : 1f;
         RuinKept.Blows = at => Storm == null || (at - Storm.plan.site.middle).magnitude > IslandPlan.Home(seed).half * 1.5f ? Vector2.zero : Storm.Blows(at, Blowing());
         RuinKept.SeaOver = at => Storm == null ? 0f : Storm.SeaOver(at, Since);
-        Sounds.Stillness = () => Storm == null ? 0f : HomeRuinHeard.Still(Since - Storm.ruin.storm.Over, Storm.ruin.storm.shape.Blow(Since) * Storm.ruin.storm.wind);
+        Sounds.Stills(Stillness);
         RuinKept.ComesTo = () => Storm == null ? null : (InScene(Storm.UnderTheHill.at), Storm.UnderTheHill.facing);
     }
 
@@ -69,9 +69,11 @@ public sealed class HomeStormInPlay : MonoBehaviour
         RuinKept.Blows = null;
         RuinKept.SeaOver = null;
         RuinKept.ComesTo = null;
-        Sounds.Stillness = null;
+        Sounds.StillsNoMore(Stillness);
         if (Instance == this) Instance = null;
     }
+
+    float Stillness() => Storm == null ? 0f : HomeRuinHeard.Still(Since - Storm.ruin.storm.Over, Storm.ruin.storm.shape.Blow(Since) * Storm.ruin.storm.wind);
 
     static float Since => RuiningStorm.Since(Pace.Settings, GameClock.World);
 
