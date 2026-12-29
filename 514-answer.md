@@ -21,3 +21,7 @@ Pictures and a line on each: `docs/research/looks/land-first-in-the-game/` on `b
 6. Signs that stand in the eye at a square, or three in one place (giant-market1): one post with several boards.
 
 Then READY. If the hours are over before, push what stands and name the rest.
+
+# 17:05: the user's build is made TONIGHT, from what is on `batch/land-first` at 19:00 local (02:00 UTC)
+
+Push to `batch/land-first` only what is whole and tested, by 18:50 local (01:50 UTC). After that push to your own branch alone (514: make `feature/land-first-after-the-build` for it) until the curator says otherwise; nothing on `batch/land-first` may change under the PC's build.
