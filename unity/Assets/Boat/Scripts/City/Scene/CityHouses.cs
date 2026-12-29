@@ -45,6 +45,7 @@ public static class CityHouses
     {
         public readonly List<HouseTile> tiles = new();
         public CityAfar afar;
+        public System.Action shapedLater;
         public int thinned;
     }
 
@@ -80,34 +81,48 @@ public static class CityHouses
             if (nearOnly) made.thinned += works || OwnShape(k.recipe) ? 0 : k.recipe.near.Count;
             else asked.Add(new CityAfar.Asked(k.recipe, k.plot != null || k.recipe.type == BoneFieldWall.Name));
         }
-        made.afar = CityAfarKept.Laid(asked, AfarWorn.Folder);
+        made.afar = CityAfarKept.Toned(asked, AfarWorn.Folder, AfarWorn.Shipped, out var shaped);
+        void Afar(int i)
+        {
+            foreach (var (k, afar) in kitsOf[i])
+                if (afar >= 0) made.afar.Lay(afar, made.tiles[i].block, k.corner, k.turn, k.mirrored);
+        }
+        if (shaped != null) made.shapedLater = () =>
+        {
+            shaped();
+            LowWork.For(0, made.tiles.Count, Afar);
+        };
         LowWork.For(0, made.tiles.Count, i =>
         {
-            var t = made.tiles[i];
-            foreach (var (k, afar) in kitsOf[i])
-            {
-                if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                if (t.works || OwnShape(k.recipe))
-                {
-                    t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                    t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
-                }
-                if (afar < 0) continue;
-                made.afar.Plain(afar, t.plain, k.corner, k.turn, k.mirrored);
-                made.afar.Lay(afar, t.block, k.corner, k.turn, k.mirrored);
-            }
-            t.at /= Mathf.Max(1, t.kits);
-            if (!grained) return;
-            if (t.works)
-            {
-                GrainWidest.Laid(t.plain.skins, WorksLeast, WorksPainted);
-                GrainWidest.Laid(t.block.skins, WorksLeast, 1);
-            }
-            KitGrain.LaidAll(t.whole);
-            KitGrain.LaidAll(t.walkedInto);
+            if (shaped == null) Afar(i);
+            Fill(made, made.tiles[i], kitsOf[i], grained);
         });
         return made;
+    }
+
+    static void Fill(Tiled made, HouseTile t, List<(CityBlocks.Laid laid, int afar)> kits, bool grained)
+    {
+        foreach (var (k, afar) in kits)
+        {
+            if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            if (t.works || OwnShape(k.recipe))
+            {
+                t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
+            }
+            if (afar < 0) continue;
+            made.afar.Plain(afar, t.plain, k.corner, k.turn, k.mirrored);
+        }
+        t.at /= Mathf.Max(1, t.kits);
+        if (!grained) return;
+        if (t.works)
+        {
+            GrainWidest.Laid(t.plain.skins, WorksLeast, WorksPainted);
+            GrainWidest.Laid(t.block.skins, WorksLeast, 1);
+        }
+        KitGrain.LaidAll(t.whole);
+        KitGrain.LaidAll(t.walkedInto);
     }
 
     public static Transform Houses(Transform root) => Child(root, "Buildings");

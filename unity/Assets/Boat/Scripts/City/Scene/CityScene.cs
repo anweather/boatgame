@@ -331,6 +331,31 @@ public class CityScene : MonoBehaviour
         jobs.PartDone();
         if (!Quickly) yield return null;
         Said();
+        if (sums.houses.shapedLater != null) yield return FromAfar(sums, laying);
+    }
+
+    IEnumerator FromAfar(CitySums sums, CityLaying laying)
+    {
+        double from = GameClock.WorkerSeconds;
+        var work = LowWork.Run(sums.houses.shapedLater);
+        while (!work.IsCompleted) yield return null;
+        if (work.IsFaulted)
+        {
+            Debug.LogError("CITY its far-off shapes failed on the worker, so it stays plain all the way: " + work.Exception);
+            yield break;
+        }
+        jobs.Begin(EyeLocal());
+        laying.QueueLater();
+        jobs.Sort();
+        while (jobs.Left)
+        {
+            jobs.MakeSome(Budget);
+            yield return null;
+        }
+        jobs.Clear();
+        while (letting != null) yield return null;
+        letting = new MeshCopies.Letting(transform);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY its far-off shapes came {0:0.0} s after it stood", GameClock.WorkerSeconds - from));
     }
 
     void SumsSaid(CitySums sums)

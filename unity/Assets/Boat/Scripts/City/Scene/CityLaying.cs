@@ -15,6 +15,7 @@ public sealed class CityLaying
     readonly (Color worn, Color lush) earth;
     Transform houses, all, solid, signs, street;
     Material afar;
+    readonly List<(CityHouses.HouseTile tile, System.Action drawn)> later = new();
 
     public string Waterfront { get; private set; } = "";
 
@@ -69,8 +70,19 @@ public sealed class CityLaying
             signs = CityHouses.SignsRoot(root);
             street = CityHouses.Child(root, "Street furniture");
         }, "the houses' roots and the plain houses");
-        jobs.First(CityScene.LayBuildings, () => afar = AfarWorn.On(all, sums.houses.afar.sheet), "the houses' picture from far off");
+        if (sums.houses.shapedLater == null) Pictured();
     }
+
+    void Pictured() => jobs.First(CityScene.LayBuildings, () => afar = AfarWorn.On(all, sums.houses.afar.sheet), "the houses' picture from far off");
+
+    public void QueueLater()
+    {
+        Pictured();
+        foreach (var (tile, drawn) in later) jobs.Add(0, tile.at, CityScene.LayBuildings, drawn, "a tile's block shape, come later");
+        later.Clear();
+    }
+
+    Renderer[] Block(CityHouses.HouseTile t, Transform tile) => t.works ? Painted(tile, CityHouses.BlockLevel, t.block) : CityHouses.One(AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
 
     static Renderer[] Painted(Transform tile, string level, KitMesh mesh)
     {
@@ -84,14 +96,21 @@ public sealed class CityLaying
         Transform tile = null, wholeRoot = null;
         Renderer[] plain = null, block = null;
         var whole = new List<Renderer>();
+        bool waits = !t.works && sums.houses.shapedLater != null;
         var wholeSkins = KitTogether.Shared(t.whole.skins);
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
         {
             tile = CityHouses.Child(all, "Tile");
             wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
-            block = t.works ? Painted(tile, CityHouses.BlockLevel, t.block) : CityHouses.One(AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
+            if (waits) return;
+            block = Block(t, tile);
             CityHouses.Lods(tile, null, null, block, t.works);
         }, "a tile's block shape");
+        if (waits) later.Add((t, () =>
+        {
+            block = Block(t, tile);
+            CityHouses.Lods(tile, whole.Count > 0 ? whole.ToArray() : null, plain, block);
+        }));
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
         {
             plain = Painted(tile, CityHouses.PlainLevel, t.plain);
