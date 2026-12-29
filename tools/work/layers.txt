@@ -122,13 +122,13 @@ Scripts/Chances/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CloudsBehindLand.cs  sky
 Scripts/Sky/CirrusCombed.cs       sky
-Scripts/Sky/CirrusSheet.cs       sky
+Scripts/Sky/HighClouds.cs       sky
 Scripts/Sky/CirrusSmoke.cs       sky
 Scripts/Sky/ClearEvening.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky
 Scripts/Sky/CirrusWisps.cs       sky
 Scripts/Sky/CirrusWispsShown.cs                  sky
-Scripts/Sky/CirrusSheetShown.cs                  sky
+Scripts/Sky/HighCloudsShown.cs                  sky
 Scripts/Sky/ClearEveningShown.cs                  sky
 Scripts/Sky/CloudsChoice.cs                      sky
 Scripts/Sky/CloudsWatched.cs                     sky
@@ -379,7 +379,7 @@ Scripts/Sky/Shaders/ClearAir.hlsl            sky
 Scripts/Sky/Shaders/CloudBakes.hlsl          sky
 Scripts/Sky/Shaders/CloudGold.hlsl           sky
 Scripts/Sky/Shaders/CombedCirrus.hlsl        sky
-Scripts/Sky/Shaders/CirrusSheet.hlsl        sky
+Scripts/Sky/Shaders/HighClouds.hlsl        sky
 Scripts/Sky/Shaders/ClearEvening.hlsl        sky
 Scripts/Sky/Shaders/FarHeaps.hlsl            sky
 Scripts/Sky/Shaders/HeapShapes.hlsl          sky

@@ -1830,7 +1830,7 @@ Sky/Afterglow.cs
 Sky/BoltShape.cs
 Sky/CirrusCombed.cs
 Sky/CirrusGrid.cs
-Sky/CirrusSheet.cs
+Sky/HighClouds.cs
 Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs

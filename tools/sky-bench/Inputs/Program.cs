@@ -95,6 +95,60 @@ public static class Program
         return 0;
     }
 
+    static int HighCloudKinds(int seeds, string stills)
+    {
+        PlanFacesFilled.Fill();
+        var pace = PaceSettings.Default;
+        var systems = new WeatherCells.Systems();
+        var places = new[] { new Vector2(0f, 0f), new Vector2(30455f, 372f), new Vector2(-24000f, 41000f) };
+        int kinds = HighClouds.Names.Length, skies = 0, none = 0, hidden = 0, two = 0;
+        var most = new int[places.Length, kinds];
+        var any = new int[kinds];
+        var open = new int[kinds];
+        HashSet<(int, int, int)>[] days = new HashSet<(int, int, int)>[kinds], between = new HashSet<(int, int, int)>[kinds];
+        for (int k = 0; k < kinds; k++) (days[k], between[k]) = (new(), new());
+        for (int seed = 1; seed <= seeds; seed++)
+        {
+            IslandPlan.FocusSeed = seed;
+            var toward = WeatherCells.Steering(seed) * 8f;
+            for (int p = 0; p < places.Length; p++)
+                for (int hour = 0; hour < 240; hour++)
+                {
+                    double world = hour * pace.DaySeconds / 24.0, now = pace.Weather(world);
+                    WeatherCells.Now(seed, now, pace, places[p], systems);
+                    var here = WeatherCells.At(seed, places[p], new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now)), systems);
+                    skies++;
+                    if (here.cirrus <= 0.06f)
+                    {
+                        none++;
+                        continue;
+                    }
+                    var told = HighClouds.At(seed, places[p], here, systems);
+                    var seen = here.Seen;
+                    bool closed = Mathf.Max(Mathf.Max(seen.overcast, seen.stratus), Mathf.Max(seen.mid, Mathf.Max(seen.rainSheet, seen.storm))) > 0.5f, shut = closed || seen.humidity > 0.55f;
+                    if (shut) hidden++;
+                    int first = (int)told.Most, stand = 0;
+                    if (stills == "all" || stills == HighClouds.Names[first] && !shut)
+                        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} place {1} hour {2} world {3} {4} km {5:0.0} cirrus {6:0.00} high {7:0.00} mid {8:0.00} damp {9:0.00} overcast {10:0.00} tops {11:0.00} front {12:0.00} ripples {13:0.00} plume {14:0.00}", seed, p, hour, world, HighClouds.Names[first], told.ahead, here.cirrus, seen.high, seen.mid, seen.humidity, seen.overcast, seen.tops, told.front, told.ripples, told.plume));
+                    most[p, first]++;
+                    if (!shut) open[first]++;
+                    for (int k = 0; k < kinds; k++)
+                    {
+                        if (told.Of((HighClouds.Kind)k) < 0.15f) continue;
+                        any[k]++;
+                        stand++;
+                        if (!shut) days[k].Add((seed, p, hour / 24));
+                        if (!closed) between[k].Add((seed, p, hour / 24));
+                    }
+                    if (stand > 1) two++;
+                }
+        }
+        Console.WriteLine($"{skies} skies: none {100.0 * none / skies:0.0} per cent, there but behind lower cloud {100.0 * hidden / skies:0.0}, two kinds in one sky {100.0 * two / skies:0.0}");
+        for (int k = 0; k < kinds; k++)
+            Console.WriteLine($"{HighClouds.Names[k]}: the most of the sky {100.0 * Enumerable.Range(0, places.Length).Sum(p => most[p, k]) / skies:0.0} per cent (by place {string.Join(", ", Enumerable.Range(0, places.Length).Select(p => $"{100.0 * most[p, k] * places.Length / skies:0.0}"))}), with nothing lower before it {100.0 * open[k] / skies:0.0}, there at all {100.0 * any[k] / skies:0.0}; seen between lower clouds or better on {between[k].Count}, under an open sky on {days[k].Count} of {seeds * places.Length * 10} days (by place {string.Join(", ", Enumerable.Range(0, places.Length).Select(p => days[k].Count(d => d.Item2 == p)))})");
+        return 0;
+    }
+
     static float veilsClearOver;
     static string mapOf, mapIn;
     static readonly List<string> mapTextures = new(), mapGlobals = new();
@@ -136,8 +190,8 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
-        if (Look("cirrus-sheet") > 0f) Wisps("_CirrusSmoke", CirrusSmoke.Texture(), CirrusSmoke.Side, CirrusSmoke.Side, CirrusSmoke.Channels);
-        else if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Channels);
+        if (Look("high-clouds") > 0f) Wisps("_CirrusSmoke", CirrusSmoke.Texture(), CirrusSmoke.Side, CirrusSmoke.Side, CirrusSmoke.Channels);
+        if (Look("cirrus-combed") > 0f) Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Channels);
         AirTables();
         keptIn = folder;
         keptTextures = textures.Count;
@@ -164,6 +218,7 @@ public static class Program
         }
         if (args.Length == 6 && args[0] == "strikes") return Strikes(args[1], int.Parse(args[2], CultureInfo.InvariantCulture), Number(args[3]), args[4], args[5]);
         if (args.Length == 4 && args[0] == "evenings") return Evenings(int.Parse(args[1], CultureInfo.InvariantCulture), new Vector2(Number(args[2]), Number(args[3])));
+        if (args.Length >= 2 && args[0] == "high-clouds") return HighCloudKinds(int.Parse(args[1], CultureInfo.InvariantCulture), args.Length > 2 ? args[2] : "");
         if (args.Length < 1)
         {
             Console.Error.WriteLine("usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [weather] [looks] [month]");
@@ -233,6 +288,16 @@ public static class Program
         Global("_CloudFluff", Look("cloud-fluff"));
         Global("_CloudSea", Look("cloud-sea"));
         Global("_CirrusCombed", Look("cirrus-combed"));
+        if (Look("high-clouds") > 0f)
+        {
+            string asked = Environment.GetEnvironmentVariable("BENCH_HIGH_CLOUDS") ?? "";
+            var kind = HighClouds.Named(asked);
+            var told = float.TryParse(asked, NumberStyles.Float, CultureInfo.InvariantCulture, out float km) ? HighClouds.Still(km, seed, at) : kind != HighClouds.Kind.None ? HighClouds.Still(kind, seed, at) : weather.Everywhere != null ? HighClouds.ByLook(seed, at, here) : HighClouds.At(seed, at, here, systems);
+            Four("_HighFront", told.ForFront);
+            Four("_HighStorm", told.ForStorm(Vector2.zero));
+            Four("_HighShares", told.ForShares);
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: high cloud {0}, km {1:0.0}, front {2:0.00} ripples {3:0.00} plume {4:0.00}", told.Most, told.ahead, told.front, told.ripples, told.plume));
+        }
         Global("_FogDrifts", Look("fog-drifts"));
         Four("_CloudGold", CloudGold.Shown(Look("cloud-gold"), trueSun.y));
         Four("_CloudRim", CloudRim.Shown(Look("cloud-rim"), trueSun.y));
@@ -687,7 +752,7 @@ public static class Program
         sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
         sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
         sb.Append($"  \"keyword\": \"{SkyLooks.For(LooksAsked, duskSteady)}\",\n");
-        sb.Append($"  \"asked\": [{string.Join(", ", new[] { Look("cirrus-sheet") > 0f ? CirrusSheet.Keyword : null, Look("clear-evening") > 0f ? ClearEvening.Keyword : null }.Where(k => k != null).Select(k => $"\"{k}\""))}],\n");
+        sb.Append($"  \"asked\": [{string.Join(", ", new[] { Look("high-clouds") > 0f ? HighClouds.Keyword : null, Look("clear-evening") > 0f ? ClearEvening.Keyword : null }.Where(k => k != null).Select(k => $"\"{k}\""))}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         return sb.ToString();

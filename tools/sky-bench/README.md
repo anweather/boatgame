@@ -85,7 +85,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
 - The shaders are read by the language's rules of 2018, as Unity reads them: both sides of `a ? b : f()` are worked out (until 2026-12-23 the bench read them by newer rules, which leave one out).
-- `--looks all,cirrus-sheet,clear-evening` draws the two looks of #1814 that are still off; `BENCH_CLEAR_EVENING=0.5` holds how clear the evening is (without it the weather says). The sea bench takes both; `cost.mjs table --evenings` counts them.
+- `--looks all,high-clouds,clear-evening` draws the two looks of #1814 that are still off; `BENCH_HIGH_CLOUDS=sheet` (or another kind, or the km to a front) holds the kind of high cloud, `BENCH_CLEAR_EVENING=0.5` how clear the evening is (without it the weather says). The sea bench takes both; `cost.mjs table --evenings` counts them.
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
@@ -170,3 +170,4 @@ The bench's weather is the one the golden views were taken in: no fair start (`f
 
 `node tools/sky-bench/halves.mjs <folder> [march|light|none]` writes a copy of the sky's shaders with 16-bit numbers in the clouds' march; draw it with `SKY_BENCH_HALF=1 SKY_BENCH_SHADERS=<folder>/Sky/Shaders`.
 `SKY_BENCH_HALF=1` makes every `half` of the sky's and the sea's shaders a true 16-bit number, as Unity's Unified precision model would. The answer: `docs/research/looks/look-only-what-is-there/README.md`.
+`dotnet tools/sky-bench/build/skyinputs/skyinputs.dll high-clouds 12 [all|threads|...]` counts how often each kind of high cloud stands, over 12 worlds, 3 places and 10 days (40 s), and lists the skies asked for.

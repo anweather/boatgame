@@ -39,7 +39,7 @@ export const endedTrace = (cloudTraced) => swapped(swapped(cloudTraced, /return 
 
 export const marchEnds = ['no cloud layer', 'the end of the layer', 'full', 'out of looks', 'out of turns'];
 
-export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun', 'cirrus-sheet', 'clear-evening'];
+export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun', 'high-clouds', 'clear-evening'];
 
 export function skyParts(skyPartsCs) {
   const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f[,;]`).exec(skyPartsCs)?.[1] ?? NaN);

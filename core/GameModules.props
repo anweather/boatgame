@@ -1899,7 +1899,7 @@
     <GameModuleFile Include="$(Game)Sky/BoltShape.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusCombed.cs"                                  Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/CirrusSheet.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/HighClouds.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusSmoke.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ClearEvening.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                    Module="sky" />

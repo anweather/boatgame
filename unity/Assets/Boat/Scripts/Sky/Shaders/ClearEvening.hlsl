@@ -16,6 +16,7 @@ static const float3 ClearAwayMiddle = float3(0.2705, 0.3467, 0.4342);
 static const float3 ClearAwayHigh = float3(0.1119, 0.1714, 0.2462);
 static const float3 ClearSunsPlace = float3(0.9734, 0.4678, 0.1620);
 static const float3 ClearRose = float3(0.8388, 0.4342, 0.4125);
+static const float3 ClearRoseAway = float3(0.7682, 0.5029, 0.4793);
 static const float3 ClearPeach = float3(0.8714, 0.3515, 0.2542);
 static const float3 ClearPale = float3(0.9734, 0.6308, 0.5647);
 static const float3 ClearMauve = float3(0.3419, 0.2232, 0.2542);
@@ -46,6 +47,14 @@ float3 ClearOnHigh(float3 d, float toward, float reached)
 {
     float3 lit = lerp(ClearPale, lerp(ClearRose, ClearPeach, 1.0 - smoothstep(0.08, 0.35, d.y)), smoothstep(0.15, 0.7, toward));
     return lerp(ClearDull, lit, reached) * ClearDims();
+}
+
+float3 ClearOnHighThick(float3 d, float toward, float reached, float thin, float glows)
+{
+    float low = 1.0 - smoothstep(0.08, 0.35, d.y), near = smoothstep(0.15, 0.7, toward);
+    float3 lit = lerp(lerp(ClearRoseAway, ClearRose, near), ClearPeach, low * near), body = lerp(ClearMauveAway, ClearMauve, near);
+    float3 seen = lerp(lerp(body, lit, thin), ClearPale, glows);
+    return lerp(ClearDull, seen, reached) * ClearDims();
 }
 
 float3 ClearOnCloud(float3 d, float toward, float open, float highIn, float reached, float storm)

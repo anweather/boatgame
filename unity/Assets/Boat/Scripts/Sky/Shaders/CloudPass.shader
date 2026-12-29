@@ -431,7 +431,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Rays
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
-            #pragma multi_compile_fragment _ SKY_CIRRUS_SHEET
+            #pragma multi_compile_fragment _ SKY_HIGH_CLOUDS
 
             struct Rayed
             {

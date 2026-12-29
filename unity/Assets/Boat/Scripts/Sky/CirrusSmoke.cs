@@ -1,13 +1,14 @@
 using System;
 using System.Threading.Tasks;
 
-// What the high thin cloud is made of when it is drawn as a sheet (-cirrus-sheet, #1814): one square tile that meets itself, of four parts. The smoke: soft patches of every size run into one another, their edges torn and curled, for each dot is carried back along a slow turning flow before it is read; it is evened out so that any share of the sky can be asked for. The ripples: fine waves in a few places, two ways. The folds: long soft swells of the sheet's thickness. The torn streaks: few and short. From fixed seeds, so every player sees the same; CirrusSheetShown makes the texture and CirrusSheet.hlsl lays it across the sky, twice, turned and sized so that no repeat is seen.
+// What the high thin cloud is made of when it is drawn as a sheet (-high-clouds, #1814): one square tile that meets itself, of four parts. The smoke: soft patches of every size run into one another, their edges torn and curled, for each dot is carried back along a slow turning flow before it is read; it is evened out so that any share of the sky can be asked for. The ripples: fine waves in a few places, two ways. The folds: long soft swells of the sheet's thickness. The torn streaks: few and short. From fixed seeds, so every player sees the same; HighCloudsShown makes the texture and HighClouds.hlsl lays it across the sky, twice, turned and sized so that no repeat is seen.
 public static class CirrusSmoke
 {
     public const int Side = 1024, Channels = 4;
 
     const int Flows = 9, Octaves = 6, SmokeCells = 4, Ranks = 4096;
-    const float FlowStep = 0.0021f;
+    const int FibreSteps = 18;
+    const float FlowStep = 0.0021f, FibreStep = 0.0026f;
 
     struct Slope
     {
@@ -77,9 +78,10 @@ public static class CirrusSmoke
 
     static float Ripples(float u, float v, float bent)
     {
-        float one = MathF.Sin(2f * MathF.PI * (58f * u + 23f * v) + 14f * bent + 5f * Rolls(u, v, 14, 14, 31).value), two = MathF.Sin(2f * MathF.PI * (-19f * u + 66f * v) + 13f * bent + 5f * Rolls(u, v, 13, 13, 32).value);
-        float where = Rolls(u, v, 5, 5, 33).value + 0.6f * Rolls(u, v, 17, 17, 34).value;
-        return 0.5f + 0.5f * (one * Eased(0.2f, 0.7f, where) + two * Eased(0.2f, 0.7f, -where));
+        float su = u + 0.012f * bent + 0.004f * Rolls(u, v, 23, 23, 35).value, sv = v + 0.016f * bent + 0.006f * Rolls(u, v, 19, 19, 36).value;
+        float rows = Rolls(su, sv, 22, 58, 31).value + 0.3f * Rolls(su, sv, 58, 110, 32).value, tufts = Rolls(su, sv, 50, 54, 37).value + 0.4f * Rolls(su, sv, 128, 128, 38).value;
+        float kind = Eased(-0.2f, 0.25f, Rolls(u, v, 6, 6, 34).value), few = Eased(-0.35f, 0.3f, Rolls(u, v, 5, 5, 33).value + 0.5f * Rolls(u, v, 13, 13, 39).value);
+        return Eased(-0.4f, 0.5f, rows + (tufts - rows) * kind) * few;
     }
 
     static float Folds(float u, float v, float bent)
@@ -88,11 +90,25 @@ public static class CirrusSmoke
         return Math.Clamp(0.5f + 0.85f * along, 0f, 1f);
     }
 
-    static float Streaks(float u, float v, float bent)
+    static float Fibres(float u, float v)
     {
-        float fine = Rolls(u + 0.02f * bent, v + 0.03f * bent, 9, 74, 51).value + 0.5f * Rolls(u, v + 0.03f * bent, 17, 150, 52).value;
-        return Eased(0.1f, 0.62f, fine) * Eased(0.18f, 0.5f, Rolls(u, v, 6, 8, 53).value);
+        float fine = Grain(u, v), all = 1f;
+        for (int way = -1; way <= 1; way += 2)
+        {
+            float x = u, y = v;
+            for (int n = 1; n <= FibreSteps; n++)
+            {
+                float turned = 1.5f * Rolls(x, y, 3, 3, 51).value + 1.1f * Rolls(x, y, 8, 8, 52).value + 0.5f * Rolls(x, y, 21, 21, 53).value, share = 1f - n / (FibreSteps + 1f);
+                x += way * FibreStep * MathF.Cos(turned);
+                y += way * FibreStep * MathF.Sin(turned);
+                fine += share * Grain(x, y);
+                all += share;
+            }
+        }
+        return Math.Clamp(0.5f + 2.6f * fine / all, 0f, 1f);
     }
+
+    static float Grain(float u, float v) => Rolls(u, v, 64, 64, 54).value + 0.8f * Rolls(u, v, 170, 170, 55).value;
 
     public static byte[] Texture()
     {
@@ -108,7 +124,7 @@ public static class CirrusSmoke
                 parts[at] = Smoke(from.u, from.v);
                 parts[at + 1] = Ripples(u, v, bent);
                 parts[at + 2] = Folds(u, v, bent);
-                parts[at + 3] = Streaks(0.5f * (u + from.u), 0.5f * (v + from.v), bent);
+                parts[at + 3] = Fibres(u, v);
             }
         });
         EvenedOut(parts);

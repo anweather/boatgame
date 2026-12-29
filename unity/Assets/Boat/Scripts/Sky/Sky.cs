@@ -563,6 +563,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Here"))
             {
                 Here = AboveTheClouds.Left(force ?? WeatherCells.At(seed, at, unwrapped, systems), OverClouds());
+                highClouds.Weather(seed, at, Here, systems, force == null);
                 BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, World.InScene(at)), Pace.Settings, Here.overcast);
                 OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
             }
@@ -588,6 +589,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         GradeNow = StormGradeHere;
         Shader.SetGlobalFloat(StormGradeId, StormGradeHere);
         clearEvening.Follow(Here, FogHere, hereLookKnown && bakeSmooth, 1f - Mathf.Exp(-GameClock.Step / HereFollows));
+        highClouds.Follow(hereLookKnown && bakeSmooth, GameClock.Step);
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
@@ -603,7 +605,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
-        cirrusSheet.Set(SkyLooks.Shown);
+        highClouds.Set(SkyLooks.Shown);
         clearEvening.Set(SkyLooks.Shown, AfterglowStrength);
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
@@ -901,7 +903,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
     readonly StormOnTheSeaShown stormOnTheSea = new();
-    readonly CirrusSheetShown cirrusSheet = new();
+    readonly HighCloudsShown highClouds = new();
     readonly ClearEveningShown clearEvening = new();
     readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 

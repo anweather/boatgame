@@ -71,7 +71,7 @@ public static class CommandLine
         new("-chalk-houses", "city", "off: most of the chalk city's buildings are plain dark blocks (on: every kind in its own shape, its people in cream beside the greys, KitBuildings.Waits)"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
-        new("-cirrus-sheet", "sky", "off: the high thin cloud as combed threads (on: one soft sheet with holes, folds and torn edges)", "#1814"),
+        new("-high-clouds", "sky", "off: the high thin cloud always as combed threads (on: in five kinds by the weather, threads, sheet, veil, ripples, plume; a kind's name after it holds that one)", "#1814"),
         new("-city", "city", "off"),
         new("-city-houses-whole", "city", "off: in the stilt, cap, cone, cliff, giant, hulk and salt cities most buildings are plain blocks (on: every kind in its own shape, KitBuildings.Waits; the chalk city has -chalk-houses)"),
         new("-city-above", "measure", "off"),

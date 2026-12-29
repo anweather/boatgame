@@ -1,7 +1,7 @@
 # A sky like the photographs (#1814)
 
 **To judge**, each off until the user says otherwise:
-1. The high thin cloud as a sheet, `-cirrus-sheet`: [today](today/day-far-toward.jpg), [the sheet](sheet/day-far-toward.jpg).
+1. The high cloud in five kinds, `-high-clouds`: [today](today/day-far-toward.jpg), [the torn sheet](kinds/sheet-day.jpg), [threads](kinds/threads-day.jpg), [a veil](kinds/veil-day.jpg), [ripples](kinds/ripples-day.jpg), [a storm's plume](kinds/plume-day.jpg).
 2. The clear evening, `-clear-evening`: [today](today/dusk-high-1-toward.jpg), [clear](evening/dusk-high-1-toward.jpg), [half way](evening/half-2-toward.jpg). Its place beside the violet one, and the rule for which evening is which.
 
 Mended with no switch: the dark specks low in a sunset sky.
@@ -26,51 +26,41 @@ All pictures here are drawn without Unity on `tools/sky-bench`, every look on, 1
 
 Where they agree: away from the sun by day our bright bands are a dull grey (80 and 47 off) where the photograph's are nearly white; at sunset every place in the sky between the clouds is too red and too dark, the low sky away from the sun most of all (81 to 118 off), and the band at the bottom is dark plum where the photograph's is a quiet grey-violet (63 to 68 off).
 
-## The high thin cloud as a sheet (`-cirrus-sheet`, off)
+## The high cloud in kinds, by the weather (`-high-clouds`, off)
 
-Today on the left, the sheet on the right; the same moment, place and weather.
+The user, 28 December: "Let's keep multiple flavors of the high clouds based on the weather patterns that we have. Don't replace one with the other; each one shows up." None is a roll: the same weather gives the same kind (`HighClouds.cs`).
 
-| | today | the sheet |
-|---|---|---|
-| the front far, toward the sun | [today](today/day-far-toward.jpg) | [the sheet](sheet/day-far-toward.jpg) |
-| the front far, across | [today](today/day-far-across.jpg) | [the sheet](sheet/day-far-across.jpg) |
-| the front far, away | [today](today/day-far-away.jpg) | [the sheet](sheet/day-far-away.jpg) |
-| the front near, toward the sun | [today](today/day-near-toward.jpg) | [the sheet](sheet/day-near-toward.jpg) |
-| the front near, across | [today](today/day-near-across.jpg) | [the sheet](sheet/day-near-across.jpg) |
-| the front near, away | [today](today/day-near-away.jpg) | [the sheet](sheet/day-near-away.jpg) |
-
-How it thickens as the front comes (`cirrus` 0.2, 0.45, 0.7, 1), 60 degrees aside from the sun: [first](sheet/grows-1.jpg), [then](sheet/grows-2.jpg), [then](sheet/grows-3.jpg), [last](sheet/grows-4.jpg). How often it comes is not touched.
-
-- **What it is:** one tile of smoke (`CirrusSmoke`: patches of every size carried back along a slow turning flow, so their edges are torn and curl), with fine ripples in a few places, long folds and a few short streaks. It is laid twice, turned and sized differently, the fine one pushed about by the broad one. No repeat was seen straight up over 130 degrees of sky.
-- **Its light:** thin ice throws the light on, so it is nearly white round the sun, a cool white away from it, and grey where it is thick.
-- **It drifts as now** and is as steady as today's while one turns at 6 degrees a second: no patch of the film stands more than 0.33 off its neighbours (today's threads: 0.46; 2 is just seen).
-- **Where numbers and eye disagree:** toward the sun the thin veil measures 49 to 73 brighter than the photograph's (109, 116, 134). The photograph is exposed for the sun and so darker all over; ours holds the picture's brightness. Side by side the shapes and the grey folds read alike. Away from the sun the bright bands are 27 short of the photograph's near white (today 47 to 80).
-- With the front near and the sun behind one, the fine ripples show most: [here](sheet/day-near-away.jpg), top right. They are the first thing to weaken if they look too neat (`SheetRipples`).
-
-Every measured place:
-
-| view | place | photograph | ours | off |
+| the kind | what brings it | what a sailor may read | by day | a low sun |
 |---|---|---|---|---|
-| day-far-toward | blue in the gaps | 85, 97, 129 | 85, 106, 139 | 8 |
-| day-far-toward | thin veil | 109, 116, 134 | 155, 165, 186 | 49 |
-| day-far-toward | lit cloud | 193, 200, 207 | 233, 237, 247 | 39 |
-| day-far-toward | by the sun | 254, 254, 245 | 253, 253, 254 | 5 |
-| day-far-across | blue in the gaps | 85, 97, 129 | 79, 97, 127 | 4 |
-| day-far-across | thin veil | 109, 116, 134 | 120, 131, 154 | 16 |
-| day-far-across | lit cloud | 193, 200, 207 | 181, 191, 212 | 9 |
-| day-far-away | gap | 85, 101, 150 | 87, 99, 125 | 14 |
-| day-far-away | veil | 138, 149, 177 | 152, 160, 179 | 11 |
-| day-far-away | bright band | 187, 202, 229 | 165, 175, 196 | 28 |
-| day-near-toward | blue in the gaps | 85, 97, 129 | 129, 143, 169 | 43 |
-| day-near-toward | thin veil | 109, 116, 134 | 181, 189, 208 | 73 |
-| day-near-toward | lit cloud | 193, 200, 207 | 236, 240, 249 | 41 |
-| day-near-toward | by the sun | 254, 254, 245 | 250, 251, 254 | 6 |
-| day-near-across | blue in the gaps | 85, 97, 129 | 114, 126, 149 | 26 |
-| day-near-across | thin veil | 109, 116, 134 | 163, 172, 192 | 56 |
-| day-near-across | lit cloud | 193, 200, 207 | 204, 212, 229 | 16 |
-| day-near-away | gap | 85, 101, 150 | 139, 153, 180 | 46 |
-| day-near-away | veil | 138, 149, 177 | 159, 169, 191 | 19 |
-| day-near-away | bright band | 187, 202, 229 | 166, 176, 197 | 27 |
+| **threads** | the first cloud of any front or storm: a front over some 17 km off, a storm that is most of a day away | something is coming, a day off; what they turn into says what | [day](kinds/threads-day.jpg) | [low sun](kinds/threads-low-sun.jpg) |
+| **the torn sheet** | the same front some 16 to 11 km off, or a storm of some size nearer | it is large and it holds its course: half a day | [toward the sun](kinds/sheet-day.jpg), [across](kinds/sheet-day-across.jpg), [away](kinds/sheet-day-away.jpg) | [toward](kinds/sheet-low-sun.jpg), [away](kinds/sheet-low-sun-away.jpg) |
+| **the smooth veil** | the same front within some 10 km, before the grey | rain within hours | [day](kinds/veil-day.jpg) | [low sun](kinds/veil-low-sun.jpg) |
+| **ripples and small tufts** | the threads of a small storm or a shower, as it nears | the high air is unsettled: a shower, short and small | [day](kinds/ripples-day.jpg) | [low sun](kinds/ripples-low-sun.jpg) |
+| **the plume** | a storm that has passed: its own top, streaming back from where it is now | the worst is over, and that is the way it went | [day](kinds/plume-day.jpg) | [low sun](kinds/plume-low-sun.jpg) |
+
+**One front coming in**, in dry air with nothing lower before it, by the weather's own numbers at 20, 17.5, 14.5, 12, 8 and 3 km (a kilometre is about an hour of the game): [1](kinds/front-1.jpg), [2](kinds/front-2.jpg), [3](kinds/front-3.jpg), [4](kinds/front-4.jpg), [5](kinds/front-5.jpg), [6](kinds/front-6.jpg).
+**The same in a sky as the seed gives it** (seed 8, two hours apart), low heaps and all: [1](kinds/real-front-1.jpg), [2](kinds/real-front-2.jpg), [3](kinds/real-front-3.jpg), [4](kinds/real-front-4.jpg), [5](kinds/real-front-5.jpg), [6](kinds/real-front-6.jpg).
+
+What the code said against the first table:
+- **The wind aloft** has one strength in this game, always the same, so it cannot choose. How far off the front is does.
+- **Most high cloud comes with storms, not fronts.** By fronts alone threads, sheet and veil would each be seen on about one day in thirty. So a storm of some size sends the same three in the same order, and a small one goes from threads to ripples.
+- **Two in one sky:** a front's kinds lie side by side along its way (front-3: threads low, the sheet above); a storm's lie in patches among them. A change takes some three game hours, and nothing jumps, not even where the weather itself drops one storm for another (`HighCloudsTests`).
+- **None goes:** the old high veil and the small tufts at 5 km are drawn as before beside these. With the switch the veil's own tufts are fainter and white, for they stood cream beside the new cloud.
+
+**How often** (12 worlds, 3 places, 10 days, an hour apart: 8,640 skies and 360 days; `skyinputs.dll high-clouds 12`). How much high cloud there is was not touched.
+
+| the kind | the most of the sky, of all hours | days it is seen, between lower clouds or better | days under an open sky |
+|---|---|---|---|
+| threads | 4.4 % | 87 of 360 | 38 |
+| the sheet | 3.4 % | 59 | 19 |
+| the veil | 12.2 % | 59 | 19 |
+| ripples | 10.7 % | 56 | 20 |
+| the plume | 9.3 % | 67 | 17 |
+
+The rarest is met about once in six and a half days, and once in some twenty with nothing low in the way. (These places are not those of the feathers' count, so its 68 % without high cloud is 60 % here.)
+**Where one never comes: at home.** No ripples and no plume are ever seen over the home island, for no storm comes overhead there: `homeShare` is 0 within `homeKm` 6. I propose nothing in the weather: with `-storms-at-home` (off) its storms bring them. Threads, sheet and veil do come there, but only with a front: 0.8, 1.5 and 1.6 % of the hours, nearly always behind low cloud.
+
+`-high-clouds` alone lets the weather choose; `-high-clouds threads`, `sheet`, `veil`, `ripples` or `plume` holds one for a picture.
 
 ## The clear evening (`-clear-evening`, off), beside today's violet one
 

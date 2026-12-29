@@ -3,7 +3,7 @@
 #pragma use_dxc metal
 #pragma kernel Rays
 #pragma multi_compile SKY_ALL SKY_MIXED
-#pragma multi_compile _ SKY_CIRRUS_SHEET
+#pragma multi_compile _ SKY_HIGH_CLOUDS
 
 #include "Assets/Boat/Scripts/Sky/Shaders/SkyCommon.hlsl"
 #include "Assets/Boat/Scripts/Sky/Shaders/CloudTraced.hlsl"
