@@ -2736,6 +2736,7 @@
     <GameModuleFile Include="$(Game)City/Look/SquareFlights.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquareWater.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquaresLaid.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StreetBridges.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSides.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSteps.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetWeeds.cs"                             Module="city" />

@@ -183,6 +183,7 @@ public sealed class CitySums
         Took(DoorPaths);
         Begin();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
+        StreetBridges.Lay(plan, blocks, underfoot, ground);
         earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
         steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         GreatBones.Lay(plan, blocks, ground);

@@ -1,4 +1,4 @@
-// The ground of the nine great cities made land first, where people walk (#1794), each laid in the world the game hands it out in with its main streets paved: a square is one floor, and a step is walled or a bank grass can keep. The cliff city's steps are cut in living rock and stay bare.
+// The ground of the nine great cities made land first, where people walk (#1794), each laid in the world the game hands it out in with its main streets paved: a square is one floor, a step is walled or a bank grass can keep, and a street goes level over its stream. The cliff city's steps are cut in living rock and stay bare.
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -52,5 +52,24 @@ public sealed class CityGroundTests
         Assert.That(read.bare, Is.LessThanOrEqualTo(read.dug * BareMost), read.Said());
         Assert.That(read.bareSteps.Select(b => b.cells).DefaultIfEmpty(0).Max(), Is.LessThanOrEqualTo(LargestPatch), read.Said());
         Assert.That(read.hollow.Count, Is.LessThanOrEqualTo(read.asked * HollowMost), read.Said());
+    }
+
+    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 2 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 1 }, new object[] { "grid", 8, 0 } };
+
+    [TestCaseSource(nameof(Paved))]
+    public void AStreetGoesLevelOverItsStream(string kind, int world, int bridges)
+    {
+        var s = new LandFirstStands(kind, world);
+        var read = new FloorsRead(s.plan, s.shape);
+        TestContext.Out.WriteLine(read.Said());
+        Assert.That(read.bridges, Is.EqualTo(bridges), "bridges");
+        Assert.That(read.fallen, Is.Empty, read.Said());
+    }
+
+    [Test]
+    public void OnlyTheCapsHaveABridgeBesidesTheFiveThatPave([Values("giant", "hulks", "stilt", "caps")] string kind)
+    {
+        int bridges = new LandFirstStands(kind, kind == "stilt" ? 26 : kind == "caps" ? 12 : 1).plan.streets.FindAll(s => s.kind == CityStreetKind.Bridge).Count;
+        Assert.That(bridges, Is.EqualTo(kind == "caps" ? 1 : 0));
     }
 }

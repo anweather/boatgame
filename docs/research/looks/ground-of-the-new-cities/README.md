@@ -26,3 +26,12 @@ What the PC saw in the nine cities made land first, each with its picture before
 | now | 149, 8 | 464, 15 | 73, 6 | 12, 6 | none is dug |
 
 The cliff city is left out: its steps are cut in living rock, which is its look, and the PC has its rock.
+
+## A street goes level over its stream
+
+![bridges](bridges.jpg)
+
+**Seen:** in the chalk city the paving bulged in one side street, Tan Street, by the tanners.
+**Cause:** the plan carries a street over a stream (`CityStreetKind.Bridge`), but nothing on land ever built the bridge: a paved street lay down into the stream's bed and up again, up to 1.3 m, and one of earth just ended at the water. Six bridges in four cities: two in the chalk, two in the cone, one in the bone and one in the caps city.
+**Mend:** slabs of the city's own stone from pier to pier at the way's own height (`StreetBridges`), and the street's flags over them.
+**Held by** `CityGroundTests.AStreetGoesLevelOverItsStream` in the five that pave, and a count of the bridges in the other four; without the mend 44 spots of the chalk's two bridges and 31 of the bone's lie in the water.
