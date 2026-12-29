@@ -343,6 +343,7 @@ Shader "Boat/Sea"
             #include "UnderClear.hlsl"
             #include "SeaShallows.hlsl"
             #include "SeaChalkMilk.hlsl"
+            #include "SeaFloor.hlsl"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
             #include "SeaFromHigh.hlsl"
@@ -604,8 +605,11 @@ Shader "Boat/Sea"
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
                 float blue = saturate(_SeaBlue) * (1.0 - FogTakesBlue * saturate(_FogDrifts * _FogLook.x)), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
                 #ifdef SEA_MET
-                blue *= 1.0 - milk;
-                blueOpen *= 1.0 - milk;
+                [branch] if (milk > 0.0)
+                {
+                    blue *= 1.0 - milk;
+                    blueOpen *= 1.0 - milk;
+                }
                 #endif
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
                 float sunward = blue > 0.0 ? BlueSunward(-v, light.direction) : 0.0;
@@ -623,15 +627,16 @@ Shader "Boat/Sea"
 
                 #ifdef SEA_MET
                 float fanFootprint = length(fwidth(near));
-                half3 fanLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
                 float2 fan = 0.0;
+                float muddied = 0.0;
                 [branch] if (_SeaFans[0].z > 0.0)
                 {
                     fan = FanAt(p.xz, near, fanFootprint);
+                    half3 fanLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
                     color = FanOver(color, fan, fanLight, absorbed);
+                    muddied = FanHides(fan, depth);
                 }
                 half3 muddy = color;
-                float muddied = FanHides(fan, depth);
                 #else
                 const float muddied = 0.0;
                 #endif
@@ -642,7 +647,8 @@ Shader "Boat/Sea"
                 [branch] if (nearWater > 0.0 && !hidden && muddied < 1.0)
                     color = lerp(color, SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, max(depth, 0.0), soft, along), SeaBedHandedOver(p.xz));
                 #ifdef SEA_MET
-                color = lerp(color, muddy, muddied);
+                [branch] if (!hidden) color = SeaOverFloor(color, _SeaLevel - bedHere.x, input.surf.z, absorbed, blueLight);
+                [branch] if (muddied > 0.0) color = lerp(color, muddy, muddied);
                 #endif
 
                 float faceSteep = length(input.normalWS.xz);
@@ -724,7 +730,7 @@ Shader "Boat/Sea"
                 [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)),
                     sunward) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 #ifdef SEA_MET
-                mirrorShare *= FanDulls(fan);
+                [branch] if (_SeaFans[0].z > 0.0) mirrorShare *= FanDulls(fan);
                 #endif
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0))), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), p - _WorldSpaceCameraPos), blue * (1.0 - stormMet));
@@ -956,9 +962,9 @@ Shader "Boat/Sea"
                 foam = max(foam, pooled);
                 #ifdef SEA_MET
                 float warned = _SeaSquallCrests * saturate(squall);
-                color *= 1.0 - 0.45 * warned;
                 [branch] if (warned > 0.0)
                 {
+                    color *= 1.0 - 0.45 * warned;
                     [branch] if (!detailed)
                     {
                         a0 = DetailFrom(near, calmDx, calmDy, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);

@@ -808,7 +808,7 @@ Shader "Boat/Land"
                     float2 lies = input.over.z < 0.5 ? max(input.over.xy, 0.0) : float2(0.0, 0.0);
                     [branch] if (max(lies.x, lies.y) > 0.01)
                     {
-                        FloorHere f = FloorLeft(floorAt, input.made.rgb, lies, n.xz, floorSums);
+                        FloorHere f = FloorLeft(floorAt, qm, input.made.rgb, lies, floorSums);
                         float share = saturate(lies.x + lies.y) * (1.0 - worn) * floorSums.fade;
                         color = lerp(color, f.color, share);
                         floorLean = lerp(floorLean, f.lean, share);

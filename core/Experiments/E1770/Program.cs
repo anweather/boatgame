@@ -15,6 +15,7 @@ public static class Program
         if (what == "dirt") Dirt.Run(folder, args[2..]);
         if (what == "city") DirtCity.Run(folder, args[2..]);
         if (what == "dirt-storm") DirtStorm.Run(folder);
+        if (what == "dirt-sea") DirtSea.Run(folder, args[2..]);
         if (what == "why") DirtWhy.Run(args[2..]);
         if (what == "look") Look(folder, args);
         if (what == "measure") Measured.Run(folder, args[2]);

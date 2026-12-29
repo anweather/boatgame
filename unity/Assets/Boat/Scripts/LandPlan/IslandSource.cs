@@ -74,6 +74,12 @@ public interface ILeftByWater
     Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand, out Vector2 lies);
 
     IReadOnlyList<Vector3> StonesLeft { get; }
+
+    DirtAt Lies(Vector2 local);
+
+    float OpenMud(Vector2 local);
+
+    float KeptBare(Vector2 local);
 }
 
 public interface IBareRock
@@ -147,7 +153,7 @@ public static class MadeLooks
         if (ground is not ILeftByWater { Left: true } left) return 1f;
         var look = ground.UnderAt(local, out float sand);
         left.LeftOver(local, look, new Color(0f, 0f, 0f, 2f), ref sand, out var lies);
-        return 1f - Mathf.Clamp01(Mathf.Min(lies.x, 1f) * (1f - GrassOnStones) + lies.y);
+        return (1f - Mathf.Clamp01(Mathf.Min(lies.x, 1f) * (1f - GrassOnStones) + lies.y)) * (1f - Mathf.Clamp01(left.KeptBare(local) * 1.6f));
     }
 
     static bool Bare(IMadeGround ground, MadeLook look) => ground is IBareRock rock && rock.Bare(look);

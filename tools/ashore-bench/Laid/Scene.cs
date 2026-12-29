@@ -149,6 +149,14 @@ public static class Scene
             Map("_PathKinds", PathNear.Kinds, PathEarthLook.Rows, PathEarthLook.Bytes(), 4, "nearest");
             Global("_PathFarLook", PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft);
         }
+        if (island.Of<UnderfootStep.Made>().runnels is { } runnels)
+        {
+            Map("_MudRunnels", MudRunnels.Across * MudRunnels.Side, runnels.rows * MudRunnels.Side, runnels.dots, 4);
+            Map("_MudRunnelsAt", runnels.wide, runnels.deep, runnels.at, 4, "nearest");
+            Global("_MudRunnelsRect", runnels.Rect.x, runnels.Rect.y, runnels.Rect.z, 0f);
+            Global("_MudRunnelsSize", runnels.Size.x, runnels.Size.y, runnels.Size.z, runnels.Size.w);
+            Console.WriteLine($"runnels: {runnels.lines.Count} stretches, {(runnels.dots.Length + runnels.at.Length) / 1024} KB");
+        }
         if (TroddenLook.Shown) Global("_TroddenWet", 0f, 0f, 0f, 1f);
         var village = island.Of<GroundLookStep.Made>().villageMap;
         if (village != null)
@@ -358,7 +366,8 @@ public static class Scene
         if (!UnderfootLook.On) return 0;
         if (Environment.GetEnvironmentVariable("BENCH_ALL_NEAR") == "1") return tris.Count;
         var all = tris.ToArray();
-        var cells = UnderfootCells.Sort(island.verts, all);
+        var skin = island.Of<GroundStep.Made>().skin;
+        var cells = UnderfootCells.Sort(skin == null ? island.verts : island.verts.Concat(skin.verts).ToArray(), all);
         var near = new bool[all.Length / 3];
         foreach (var eye in eyes)
         {

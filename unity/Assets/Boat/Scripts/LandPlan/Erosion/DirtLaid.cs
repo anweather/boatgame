@@ -147,5 +147,13 @@ public readonly struct DirtAt
 
     public DirtAt(float boulders, float gravel, float mud) => (this.boulders, this.gravel, this.mud) = (boulders, gravel, mud);
 
+    public const float LiesFrom = 0.05f, LiesWhole = 0.45f;
+
     public float Deep => boulders + gravel + mud;
+
+    public float Lies => System.Math.Clamp((Deep - LiesFrom) / (LiesWhole - LiesFrom), 0f, 1f);
+
+    public float Stony => Deep <= 0f ? 0f : Lies * System.Math.Clamp((boulders + gravel) / Deep * 1.6f - 0.3f, 0f, 1f);
+
+    public float Muddy => Lies - Stony;
 }

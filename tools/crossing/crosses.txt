@@ -1034,6 +1034,7 @@ IslandMaker/LandFirst/BankAndDitch.cs
 IslandMaker/LandFirst/BedsOnLand.cs
 IslandMaker/LandFirst/FirstGround.cs
 IslandMaker/LandFirst/GrownLand.cs
+IslandMaker/LandFirst/GrownOnLeft.cs
 IslandMaker/LandFirst/LandFirst.cs
 IslandMaker/LandFirst/LevelledTiles.cs
 IslandMaker/LandFirst/ShipsAt.cs
@@ -1437,6 +1438,7 @@ LandPlan/LivingGround.cs
 LandPlan/LooseStones.cs
 LandPlan/MadeAhead.cs
 LandPlan/MilkyFall.cs
+LandPlan/MudRunnels.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
@@ -1481,6 +1483,7 @@ LandPlan/RunOffHeard.cs
 LandPlan/RunOffNow.cs
 LandPlan/RunOffShape.cs
 LandPlan/ScarFalls.cs
+LandPlan/SeaFloorLies.cs
 LandPlan/SeatStone.cs
 LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs

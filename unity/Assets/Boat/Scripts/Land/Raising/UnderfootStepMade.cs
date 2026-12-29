@@ -1,11 +1,12 @@
 using UnityEngine;
 
-// The loose things near the eye on an island (#1709, -ground-underfoot), the half the core holds: what the laying asks of the island's ground (its height, the crowns over it, its sand, its ways and trodden ground), gathered once off the main thread; laying them round the eye and drawing them is UnderfootStep.cs.
+// The loose things near the eye on an island (#1709, -ground-underfoot), the half the core holds: what the laying asks of the island's ground (its height, the crowns over it, its sand, its ways and trodden ground), gathered once off the main thread, and the runnels in the mud the water left (MudRunnels); laying them round the eye and drawing them is UnderfootStep.cs.
 public sealed partial class UnderfootStep : RaisingStep
 {
     public sealed partial class Made
     {
         public UnderfootBits bits;
+        public MudRunnels runnels;
     }
 
     public const float SandUnder = 2.6f;
@@ -18,15 +19,12 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         if (!UnderfootLook.On) return;
         var plan = island.plan;
-        float[] heights = island.heights;
-        int n = island.n;
-        float step = island.step;
-        var fine = island.fine;
-        var shade = island.shade;
-        var made = plan.made;
+        var (heights, n, step) = (island.heights, island.n, island.step);
+        var (fine, shade, made) = (island.fine, island.shade, plan.made);
         var look = island.Of<GroundLookStep.Made>();
         var path = look.pathNear;
         var village = look.villageMap;
+        island.Of<Made>().runnels = MudRunnels.On(made as ILeftByWater, heights, n, step, plan.half, plan.seed);
         bool Sand(Vector2 at)
         {
             if (made == null) return IslandRocks.GroundAt(heights, n, step, plan.half, at) < SandUnder;

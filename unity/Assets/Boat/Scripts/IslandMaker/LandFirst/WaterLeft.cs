@@ -136,6 +136,12 @@ public sealed class WaterLeft
         return c;
     }
 
+    public float Mud(Vector2 p)
+    {
+        var lies = At(p);
+        return lies.mud <= 0f ? 0f : lies.Muddy * Mathf.Max(Bare(p), OpenMud(p, lies.mud));
+    }
+
     static Color Greyer(Color c)
     {
         float grey = 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;

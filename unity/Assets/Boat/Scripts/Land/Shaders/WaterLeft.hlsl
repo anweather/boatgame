@@ -1,4 +1,6 @@
-// What the water left, near the eye (#1819, -dirt-stays, LAND_LEFT): gravel as stones, mud dark and wet with runnels. On Underfoot.hlsl and TroddenGround.hlsl.
+// What the water left, near the eye (#1819, -dirt-stays, LAND_LEFT): gravel as stones, mud dark and wet with the runnels that drain it
+// (MudRunnels.cs: squares of ground, each dot how far off and which way the nearest one lies, how broad it is there).
+// On Underfoot.hlsl and TroddenGround.hlsl.
 #ifndef BOAT_WATER_LEFT
 #define BOAT_WATER_LEFT
 
@@ -12,27 +14,29 @@ void LeftStones(inout FloorHere here, float2 q, half3 stone, float size, float s
     here.lean = lerp(here.lean, on.zw * 1.35, on.x);
 }
 
-float3 LeftRunnel(float2 q, float2 often, float wide)
+TEXTURE2D(_MudRunnels);
+TEXTURE2D(_MudRunnelsAt);
+float4 _MudRunnelsRect, _MudRunnelsSize;
+
+static const float RunnelDots = 32.0, RunnelReach = 1.6, RunnelHalf = 0.5, RunnelSlack = 0.26, RunnelSteep = 0.32;
+
+float3 LeftRunnels(float2 q, float pixel)
 {
-    float3 way = TroddenNoise(q * often);
-    float2 rise = way.yz * often;
-    float steep = max(length(rise), 0.02);
-    float off = (way.x - 0.5) / steep / wide;
-    float in01 = saturate(1.0 - abs(off));
-    float wall = smoothstep(0.0, 0.3, in01) * smoothstep(1.0, 0.5, in01) * sign(off) * -0.32;
-    return float3(smoothstep(0.0, 0.85, in01), rise / steep * wall);
+    float2 on = (q - _MudRunnelsRect.xy) * _MudRunnelsRect.z, tile = floor(on);
+    [branch] if (_MudRunnelsRect.z <= 0.0 || any(tile < 0.0) || any(tile >= _MudRunnelsSize.xy)) return 0.0;
+    float4 slot = LOAD_TEXTURE2D(_MudRunnelsAt, int2(tile));
+    [branch] if (slot.a < 0.5) return 0.0;
+    float2 dots = floor(slot.xy * 255.0 + 0.5) * (RunnelDots + 2.0) + 1.0 + (on - tile) * RunnelDots;
+    float4 there = SAMPLE_TEXTURE2D_LOD(_MudRunnels, sampler_LinearClamp, dots * _MudRunnelsSize.zw, 0);
+    float2 way = (there.xy - 0.5) * 2.0 * RunnelReach;
+    float off = max(length(way), there.w * RunnelReach - RunnelSlack), own = there.z * RunnelHalf, wide = max(own, pixel);
+    float in01 = saturate(1.0 - off / max(wide, 0.001)) * step(0.002, own);
+    float wall = smoothstep(0.0, 0.3, in01) * smoothstep(1.0, 0.5, in01) * RunnelSteep;
+    float seen = saturate(own / max(wide, 0.001));
+    return float3(smoothstep(0.0, 0.85, in01), way / max(off, 0.02) * wall) * seen;
 }
 
-float3 LeftRunnels(float2 q)
-{
-    float2 bent = q + (TroddenNoise(q * 0.42 + 71.0).yz + 0.4 * TroddenNoise(q * 1.3 + 11.0).yz) * float2(0.1, 0.22);
-    float wide = TroddenNoise(q * 0.31 + 29.0).x, deep = smoothstep(0.25, 0.5, TroddenNoise(q * 0.23 + 43.0).x);
-    float3 main = LeftRunnel(bent + 17.0, float2(0.07, 0.4), lerp(0.05, 0.17, wide)) * lerp(0.35, 1.0, deep);
-    float3 small = LeftRunnel(bent + 53.0, float2(0.21, 0.95), lerp(0.03, 0.07, wide)) * smoothstep(0.7, 0.4, wide);
-    return main.x > small.x * 0.7 ? main : small * 0.7;
-}
-
-FloorHere FloorLeft(float2 q, half3 ground, float2 lies, float2 fall, FloorSums s)
+FloorHere FloorLeft(float2 q, float2 map, half3 ground, float2 lies, FloorSums s)
 {
     FloorHere here;
     float gravel = saturate(lies.x), coarse = saturate(lies.x - 1.0), mud = saturate(lies.y);
@@ -49,9 +53,7 @@ FloorHere FloorLeft(float2 q, half3 ground, float2 lies, float2 fall, FloorSums 
     }
     [branch] if (mud > 0.01)
     {
-        float turned = saturate(0.5 + 2.5 * (abs(fall.y) - abs(fall.x)) / max(abs(fall.x) + abs(fall.y), 0.001));
-        float3 along = turned < 0.99 ? LeftRunnels(q) : 0.0, across = turned > 0.01 ? LeftRunnels(q.yx) : 0.0;
-        float3 way = lerp(along, float3(across.x, across.z, across.y), turned);
+        float3 way = LeftRunnels(map, s.pixel);
         float runs = way.x;
         half3 slick = ground * lerp(0.8, 1.06, s.broad.x) * lerp(1.0, 0.5, runs);
         float share = smoothstep(0.38, 0.6, mud / max(mud + gravel, 0.01) + (s.high - 0.5) * 0.5);
