@@ -19,7 +19,7 @@ float noise(vec2 p) {
 vec3 aired(vec3 c, vec3 at) {
   vec3 way = at - eye;
   float far = length(way);
-  return mix(c, heaven(normalize(vec3(way.x, abs(way.y) * 0.3 + 0.001, way.z))), 1.0 - exp(-far * 0.0055));
+  return mix(c, heaven(normalize(vec3(way.x, abs(way.y) * 0.3 + 0.001, way.z))), 1.0 - exp(-far * 0.003));
 }
 vec3 toned(vec3 c) { c = max(c * 0.78, vec3(0.0)); c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(0.4545)); }
 `, Lit = `
@@ -85,7 +85,7 @@ void main() {
   vec3 n = normalize(facing);
   vec2 g = where.xz + vec2(0.0, drift);
   float big = noise(g * 0.35), small = noise(g * 5.0), fine = noise(g * 23.0), h = where.y;
-  vec3 sand = mix(vec3(0.70, 0.56, 0.34), vec3(0.83, 0.70, 0.46), big) * (0.88 + 0.12 * small + 0.08 * fine);
+  vec3 sand = mix(vec3(0.66, 0.50, 0.28), vec3(0.78, 0.63, 0.38), big) * (0.88 + 0.12 * small + 0.08 * fine);
   float ripple = sin(g.y * 9.0 + sin(g.x * 1.3) * 1.6 + big * 7.0) * 0.5 + 0.5;
   sand *= 0.95 + 0.06 * ripple;
   sand = mix(sand * vec3(0.62, 0.60, 0.60), sand, smoothstep(0.02, 0.22, h));

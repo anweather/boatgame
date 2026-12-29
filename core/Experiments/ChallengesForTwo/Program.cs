@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Plays the fifteen by two scripted friends and counts: `dotnet run -c Release -- count [which] [runs]` says how often each was done, how long it took, how often it stuck; `alone [which]` with one of the two standing still; `run <which> <seed>` tells one run a line a second.
+// Plays the fifteen by two scripted friends and counts: `dotnet run -c Release -- count [which] [runs]` says how often each was done, how long it took, how often it stuck; `alone [which]` with one of the two standing still; `keys [which] [runs]` the same with nothing but the page's keys for two; `run <which> <seed>` tells one run a line a second.
 public static class Program
 {
     const float Most = 240f, Still = 45f;
@@ -16,13 +16,50 @@ public static class Program
         public int slips;
     }
 
+    sealed class Keys
+    {
+        float tilt, decided = -1f;
+        Wish kept;
+        int turns;
+
+        public Wish Presses(Challenge c, int who, Wish w)
+        {
+            Body b = c.two[who];
+            if (c.clock - decided > 0.12f)
+            {
+                decided = c.clock;
+                Vector3 to = b.Ahead * w.ahead + b.Aside * w.aside;
+                float much = to.magnitude, aim = much > 0.15f && (Mathf.Abs(w.aside) > 0.03f || w.ahead < 0f || Mathf.Abs(w.turn) < 0.005f) ? Mathf.Atan2(to.x, to.z) : b.yaw + w.turn * 12f, off = Mathf.Repeat(aim - b.yaw + Mathf.PI, 2f * Mathf.PI) - Mathf.PI;
+                bool back = much > 0.15f && Mathf.Abs(off) > 2f && Mathf.Abs(w.turn) < 0.03f;
+                if (back) off = Mathf.Repeat(off + 2f * Mathf.PI, 2f * Mathf.PI) - Mathf.PI;
+                turns = Mathf.Abs(off) < 0.12f ? 0 : off > 0f ? 1 : -1;
+                kept = w;
+                bool taps = much > 0.6f || Mathf.Repeat(c.clock, 0.4f) < 0.4f * much + 0.1f;
+                kept.ahead = much > 0.15f && taps && Mathf.Abs(off) < 0.7f ? (back ? -1f : 1f) : 0f;
+                kept.aside = 0f;
+            }
+            tilt += (turns - tilt) * 0.22f;
+            kept.turn = tilt * 2.3f * Challenge.Tick;
+            kept.look = (c.Restful(who) - b.pitch) * 0.06f;
+            kept.jump = w.jump;
+            kept.left = w.left;
+            kept.right = w.right;
+            return kept;
+        }
+    }
+
+    static bool keyed;
+
     static Told Plays(int which, int seed, int idle)
     {
         Challenge c = AllFifteen.Begins(which, seed);
         float best = 0f, since = 0f, longest = 0f;
+        Keys left = new Keys(), right = new Keys();
         while (!c.done && c.clock < Most)
         {
-            c.Steps(idle == 0 ? new Wish() : c.Wants(0), idle == 1 ? new Wish() : c.Wants(1));
+            Wish a = idle == 0 ? new Wish() : c.Wants(0), b = idle == 1 ? new Wish() : c.Wants(1);
+            if (keyed) (a, b) = (left.Presses(c, 0, a), right.Presses(c, 1, b));
+            c.Steps(a, b);
             c.sounds.Clear();
             if (c.Along > best + 0.01f)
             {
@@ -51,10 +88,11 @@ public static class Program
     {
         Challenge c = AllFifteen.Begins(which, seed);
         int next = 0;
+        Keys left = new Keys(), right = new Keys();
         int[] heard = { 0, 0 };
         while (!c.done && c.clock < Most)
         {
-            c.Steps(c.Wants(0), c.Wants(1));
+            c.Steps(keyed ? left.Presses(c, 0, c.Wants(0)) : c.Wants(0), keyed ? right.Presses(c, 1, c.Wants(1)) : c.Wants(1));
             c.sounds.Clear();
             if (c.clock < next * every) continue;
             next++;
@@ -69,6 +107,8 @@ public static class Program
     public static int Main(string[] args)
     {
         string what = args.Length > 0 ? args[0] : "count";
+        keyed = what.StartsWith("keys");
+        if (what == "keysrun") what = "run";
         int which = args.Length > 1 ? int.Parse(args[1]) : -1, n = args.Length > 2 ? int.Parse(args[2]) : what == "run" ? 1 : 100;
         int[] those = which >= 0 ? new[] { which } : Enumerable.Range(0, AllFifteen.Many).ToArray();
         if (what == "run") Runs(which, n, args.Length > 3 ? float.Parse(args[3], CultureInfo.InvariantCulture) : 1f);

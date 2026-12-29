@@ -13,8 +13,10 @@ h1 { margin: 0; font-weight: 700; font-size: 22px; line-height: 1.15; }
 #told p { margin: 3px 0 0; max-width: 78ch; text-wrap: pretty; }
 #keys { color: var(--soft); font-size: 13.5px; }
 #keys b { color: var(--ink); font-weight: 600; }
+#what { flex: 1; }
 #how { display: flex; gap: 8px; flex: none; }
 button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 5px; padding: 7px 12px; cursor: pointer; }
+button[hidden] { display: none; }
 button:hover { border-color: var(--deep); }
 button:focus-visible, canvas:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 canvas:focus-visible { outline-offset: -3px; }

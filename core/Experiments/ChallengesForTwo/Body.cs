@@ -26,8 +26,8 @@ public sealed class Body
     public const float Walks = 3.4f, Swims = 1.7f, Leap = 4.6f, Pull = 9.81f, Wide = 0.28f, StepUp = 0.38f, EyesAt = 1.58f, Afloat = -1.2f, TurnsBy = 3.4f;
 
     public Vector3 at, goes;
-    public float yaw, pitch, stride, lies, pace = 1f;
-    public bool stands, swims, seated, left, right, leftNow, rightNow, leftTook, rightTook;
+    public float yaw, pitch, stride, lies, pace = 1f, swings = 99f;
+    public bool stands, swims, seated, left, right, leftNow, rightNow, leftTook, rightTook, leftSore, rightSore;
     public float landedAt;
 
     public Vector3 Ahead => new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
@@ -64,7 +64,7 @@ public sealed class Body
         rightNow = w.right && !right && Able;
         left = w.left && Able;
         right = w.right && Able;
-        yaw = Mathf.Repeat(yaw + w.turn, Mathf.PI * 2f);
+        yaw = Mathf.Repeat(yaw + Mathf.Clamp(w.turn, -swings * Challenge.Tick, swings * Challenge.Tick), Mathf.PI * 2f);
         pitch = Mathf.Clamp(pitch + w.look, -1.35f, 1.35f);
     }
 }

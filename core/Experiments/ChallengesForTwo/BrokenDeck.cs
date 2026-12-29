@@ -12,7 +12,7 @@ public sealed class BrokenDeck : Challenge
     public BrokenDeck()
     {
         Block(-4f, 3.2f, 3.3f, Deck, Edge, 10f, Wood);
-        Block(-4f, 3.2f, -1f, 3.3f, Edge + 0.25f, Edge + 0.6f, new Color(0.4f, 0.28f, 0.18f));
+        Block(-4f, 3.2f, -1f, 3.3f, Edge + 0.25f, 10f, new Color(0.4f, 0.28f, 0.18f));
         Block(-1.2f, 1.2f, -1f, 2.1f, -2.2f, -0.35f, Rock);
         Block(-1.5f, 1.3f, -1f, 1.4f, -3.3f, -2.2f, Rock);
         Block(-1.7f, 1.5f, -1f, 0.75f, -4.4f, -3.3f, Rock);
@@ -166,7 +166,17 @@ public sealed class BrokenDeck : Challenge
         s.Bar(new Vector3(-0.6f, 8.2f, 8.8f), new Vector3(4.2f, 8.9f, 9.4f), 0.2f, Wood);
         s.Puts(Shown.Box, new Vector3(1.2f, 7.4f, 9.1f), new Vector3(1.6f, 0.2f, 0f), new Vector3(0.2f, 1.5f, 0.3f), new Vector3(0f, 0f, 0.04f), Straw);
         s.Boxed(new Vector3(-2.8f, Deck + 0.3f, 7.4f), new Vector3(1f, 0.6f, 0.7f), 0.3f, new Color(0.62f, 0.4f, 0.18f));
-        s.Boxed(new Vector3(-2.8f, Deck + 0.62f, 7.4f), new Vector3(1.06f, 0.1f, 0.76f), 0.3f, Straw);
+        float lid = done ? Mathf.Min(1f, (clock - doneAt) * 1.5f) : 0f;
+        s.Turned(Shown.Box, new Vector3(-2.8f, Deck + 0.62f + 0.35f * lid, 7.4f + 0.35f * lid), new Vector3(1.06f, 0.1f, 0.76f), 0.3f, 1.25f * lid, 0f, Straw);
+        if (done) s.Long(Shown.Post, new Vector3(-3.1f, Deck + 0.55f + 0.3f * lid, 7.3f), new Vector3(-2.5f, Deck + 0.55f + 0.3f * lid, 7.45f), 0.3f, Red);
+        for (int i = 0; i < 5; i++)
+        {
+            float x = 4f + i * 1.1f, high = 2.9f - i * 0.45f;
+            s.Bar(new Vector3(x, -0.6f, Edge + 0.6f + i * 0.25f), new Vector3(x + 0.2f, high * 0.55f, Edge - 0.1f + i * 0.3f), 0.24f, Wood);
+            s.Bar(new Vector3(x + 0.2f, high * 0.55f, Edge - 0.1f + i * 0.3f), new Vector3(x + 0.35f, high, Edge + 0.3f + i * 0.3f), 0.2f, Wood);
+        }
+        s.Bar(new Vector3(3f, 0.1f, Edge + 0.5f), new Vector3(9.4f, -0.1f, Edge + 1.6f), 0.4f, Wood);
+        s.Bar(new Vector3(9.2f, -0.4f, Edge + 1.6f), new Vector3(10.6f, 3.4f, Edge + 1.9f), 0.34f, Wood);
         if (!ladder) s.Bar(new Vector3(LadderX - 0.35f, Deck + 0.2f, Edge + 0.35f), new Vector3(LadderX + 0.35f, Deck + 0.2f, Edge + 0.35f), 0.4f, Hemp);
         else
         {

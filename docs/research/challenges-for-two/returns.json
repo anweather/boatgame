@@ -1,0 +1,26 @@
+{
+ "brief": 527,
+ "branch": "feature/1782-fifteen-for-two",
+ "ready": true,
+ "page": {
+  "name": "challenges-for-two",
+  "slug": "6474b025-30b6-471d-9e89-faa0549209f7",
+  "url": "https://claude.ai/artifact/DQUTB2TzE3SHVUXcNdx8Az",
+  "version": "1798583116-405d",
+  "make": "node tools/challenges-page/make.mjs <index.html>",
+  "says": "Play seven small challenges with a made friend, or two at one keyboard; the eight that went are there too."
+ },
+ "look": ["docs/research/challenges-for-two/coal.jpg", "docs/research/challenges-for-two/bundle.jpg", "docs/research/challenges-for-two/sea-lion.jpg"],
+ "wrong": [
+  "No two people have tried them: how funny they are is a guess, scripts only say they can be done and where they stick",
+  "At one keyboard each sees the other's half, which spoils the three that need the other's eyes",
+  "The long mast is hardly ever knocked by the scripts; the big bundle sticks in one run of four when played by keys alone",
+  "Not measured on a graphics card, and the sounds were heard by nobody"
+ ],
+ "next": [
+  "Two friends on two machines play the seven for an evening; the ones that go quiet go too",
+  "Into the game first: In line, then The hot coal",
+  "Build once what most of them share: a thing held or thrown between two players over the network"
+ ],
+ "ask": "Which of the seven made you and a friend laugh or shout, and which went quiet?"
+}

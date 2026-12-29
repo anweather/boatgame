@@ -3,7 +3,7 @@ using UnityEngine;
 // The hot coal: from the fire to the beacon with nothing to carry it in. A hand holds it two breaths, wet sand puts it out; so it goes from hand to hand, and from friend to friend.
 public sealed class HotCoal : Challenge
 {
-    public const float Burns = 0.44f, Cools = 0.17f, Dies = 2.4f;
+    public const float Burns = 0.44f, Cools = 0.135f, Dies = 1.8f;
     const float Beacon = 58f, Tossed = 4.6f, Arc = 3.4f;
     static readonly Vector3 Fire = new Vector3(0f, 0f, -2f);
 
@@ -18,7 +18,7 @@ public sealed class HotCoal : Challenge
     public HotCoal()
     {
         Starts(0, -1.3f, -3.4f, 0.3f);
-        Starts(1, 1.8f, -1.2f, 0.2f);
+        Starts(1, 1.7f, -4f, -0.4f);
         Block(-3.2f, -1.6f, -1f, 0.9f, 17f, 18.4f, Rock);
         Block(1.4f, 3f, -1f, 0.8f, 26f, 27.2f, Rock);
         Block(-0.8f, 0.7f, -1f, 0.7f, 34f, 35f, Rock);
@@ -65,6 +65,8 @@ public sealed class HotCoal : Challenge
         for (int who = 0; who < 2; who++)
         {
             Body b = two[who];
+            b.leftSore = heat[who, 0] > 0.3f;
+            b.rightSore = heat[who, 1] > 0.3f;
             for (int k = 0; k < 2; k++)
             {
                 bool now = k == 0 ? b.leftNow : b.rightNow;
@@ -92,7 +94,6 @@ public sealed class HotCoal : Challenge
         {
             Body b = two[with];
             coal = b.Hand(hand == 1, false) + new Vector3(0f, 0.08f, 0f);
-            aglow = Mathf.Min(1f, aglow + 0.3f * dt);
             if (heat[with, hand] >= 1f)
             {
                 Says(with, "Ow! Hot! Hot!", 0.6f);
@@ -216,6 +217,8 @@ public sealed class HotCoal : Challenge
         Vector3 top = new Vector3(Path(Beacon), Ground(Path(Beacon), Beacon), Beacon);
         for (int i = 0; i < 9; i++) s.Bar(top + new Vector3(Mathf.Sin(i * 0.7f) * 1f, 0f, Mathf.Cos(i * 0.7f) * 1f), top + new Vector3(Mathf.Sin(i * 0.7f + 0.5f) * 0.15f, 3f, Mathf.Cos(i * 0.7f + 0.5f) * 0.15f), 0.17f, i % 2 == 0 ? Wood : Pale);
         s.Turned(Shown.Cone, top + new Vector3(0f, 0.6f, 0f), new Vector3(1.6f, 1.6f, 1.6f), 0f, 0f, 0f, Straw);
+        Smoke(s, Fire + new Vector3(0f, 1.4f, 0f), 0.6f);
+        if (done) Smoke(s, top + new Vector3(0f, 3.4f, 0f), Mathf.Min(2.2f, 0.4f + (clock - doneAt) * 0.7f));
         s.glow = 1f;
         Flames(s, Fire + new Vector3(0f, 0.5f, 0f), 0.8f);
         if (done) Flames(s, top + new Vector3(0f, 1f, 0f), Mathf.Min(3f, 0.6f + (clock - doneAt) * 1.5f));
@@ -228,12 +231,21 @@ public sealed class HotCoal : Challenge
         for (int who = 0; who < 2; who++)
             for (int k = 0; k < 2; k++)
             {
-                if (heat[who, k] < 0.12f) continue;
+                if (heat[who, k] < 0.3f) continue;
                 s.glow = heat[who, k];
                 s.Balled(who == viewer ? People.Seen(two[who], k == 1, false) : two[who].Hand(k == 1, false), who == viewer ? 0.13f : 0.155f, new Color(0.95f, 0.55f - 0.4f * heat[who, k], 0.35f - 0.25f * heat[who, k]));
             }
         s.glow = 0f;
         for (int i = 0; i < 8; i++) Palm(s, new Vector3(Path(i * 8f) + 5.5f + (i % 2) * 1.5f, 0.5f, i * 8f), i * 1.3f, 0f, true);
+    }
+
+    void Smoke(Shown s, Vector3 at, float wide)
+    {
+        for (int i = 0; i < 30; i++)
+        {
+            float t = Mathf.Repeat(clock * 0.09f + i / 30f, 1f);
+            s.Balled(at + new Vector3(Mathf.Sin(i * 2.3f) * 0.3f + t * t * 5f, t * 13f * (0.5f + wide * 0.5f), t * 2f), wide * (0.45f + 2f * t) * Mathf.Min(1f, 6f * (1f - t)), new Color(0.72f, 0.73f, 0.75f));
+        }
     }
 
     void Flames(Shown s, Vector3 at, float high)

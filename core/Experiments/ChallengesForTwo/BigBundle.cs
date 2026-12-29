@@ -3,7 +3,7 @@ using UnityEngine;
 // The big bundle: the wreck's whole sail in one pair of arms, and a crooked beam to carry it over. Who carries sees nothing; who goes along sees for both.
 public sealed class BigBundle : Challenge
 {
-    const float High = 1.35f, Wide = 0.55f, Slow = 0.42f;
+    const float High = 1.35f, Wide = 0.62f, Slow = 0.4f, Swings = 0.95f;
     static readonly Vector2[] Turns = { new Vector2(0f, 0f), new Vector2(0f, 5f), new Vector2(2.6f, 9f), new Vector2(2.6f, 13f), new Vector2(-1.4f, 17f), new Vector2(-1.4f, 21f) };
 
     int carrier = -1;
@@ -15,8 +15,12 @@ public sealed class BigBundle : Challenge
     {
         Block(-2.6f, 2.6f, -2f, High, -5f, 0f, Wood);
         Block(-3.6f, 0.9f, -2f, High, 21f, 26f, Wood);
-        Block(-4f, -2.6f, -2f, 0.1f, -5f, -2f, Rock);
-        Block(-3.6f, -2.6f, -2f, 0.75f, -4.4f, -2.6f, Rock);
+        Block(1.2f, 4f, -2f, High, 9.5f, 12.5f, Wood);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Stairs(side * 2.6f, side, -5f, -2.2f);
+            Stairs(side > 0 ? 4f : 1.2f, side, 10.2f, 11.8f);
+        }
         Starts(0, 1f, -3.2f, 0f);
         Starts(1, -1.4f, -3.6f, 0.2f);
     }
@@ -75,13 +79,14 @@ public sealed class BigBundle : Challenge
         {
             Body b = two[who];
             b.pace = carrier == who ? Slow : 1f;
+            b.swings = carrier == who ? Swings : 99f;
             if (carrier == who && (b.at.y < High - 0.6f || !b.Able))
             {
                 carrier = -1;
                 b.leftTook = b.rightTook = false;
                 slips++;
                 fell[who]++;
-                bundle = new Vector3(0.6f, High + 0.7f, -1.4f);
+                bundle = Lies;
                 Says(1 - who, "Oh no!", 1f);
                 continue;
             }
@@ -105,13 +110,25 @@ public sealed class BigBundle : Challenge
         Ends();
     }
 
+    bool Half => far > 0.43f;
+    Vector3 Lies => Half ? new Vector3(2.6f, High + 0.7f, 11.6f) : new Vector3(0.6f, High + 0.7f, -1.4f);
+
+    void Stairs(float edge, float side, float back, float front)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            float near = edge + side * i * 0.4f, far0 = near + side * 0.4f;
+            Block(Mathf.Min(near, far0), Mathf.Max(near, far0), -2f, High - 0.36f * (i + 1), back, front, i % 2 == 0 ? Pale : Hemp);
+        }
+    }
+
     bool Climbs(int who, ref Wish w)
     {
         Body b = two[who];
         if (b.at.y > High - 0.35f) return false;
-        if (b.at.y < -0.2f && b.at.z > -5.2f && b.at.x > -4.2f) Friend.Walks(ref w, b, new Vector3(-5f, 0f, b.at.z > 0f && b.at.x > -4f ? b.at.z - 1f : -3.5f), 0.2f);
-        else Friend.Walks(ref w, b, new Vector3(-1.6f, 0f, -3.5f), 0.2f);
-        w.jump = b.stands && b.at.x < -2.4f && b.at.x > -5.2f;
+        float middle = Half ? 2.6f : 0f, line = Half ? 11f : -3.6f, side = b.at.x < middle ? -1f : 1f, edge = Half ? 1.4f : 2.6f, off = Mathf.Abs(b.at.x - middle), foot = edge + 2.9f;
+        Vector3 to = Mathf.Abs(b.at.z - line) < 0.6f && off > edge - 0.3f ? new Vector3(middle + side * (edge - 0.8f), 0f, line) : off < foot - 0.3f ? new Vector3(middle + side * (foot + 0.3f), 0f, Half || b.at.z < -6f || b.at.z > 1f ? b.at.z : 1.2f) : new Vector3(middle + side * (foot + 0.2f), 0f, line);
+        Friend.Walks(ref w, b, to, 0.05f);
         return true;
     }
 
@@ -133,10 +150,10 @@ public sealed class BigBundle : Challenge
             bool mine = who == 1;
             if (!mine)
             {
-                Friend.Walks(ref w, b, new Vector3(1.6f, 0f, -0.8f), 0.3f);
+                Friend.Walks(ref w, b, Half ? new Vector3(3.5f, 0f, 12f) : new Vector3(1.6f, 0f, -0.8f), 0.3f);
                 return;
             }
-            Friend.Walks(ref w, b, bundle - new Vector3(0f, 0f, 1.1f), 0.2f);
+            Friend.Walks(ref w, b, bundle - new Vector3(0f, 0f, Half ? 0.9f : 1.1f), 0.2f);
             Friend.Looks(ref w, b, bundle);
             w.right = b.Reaches(bundle, 1.7f) && Mathf.Repeat(clock, 0.4f) < 0.2f;
             return;

@@ -29,12 +29,13 @@ function told() {
   document.querySelector('h1').textContent = c.name;
   at('try').textContent = c.try;
   at('keys').innerHTML = s.pair
-    ? `Left, ${role[0]}: ${k('W A S D')} walk and turn, ${k('Q')} and ${k('E')} hands, ${k('Space')} jump. Right, ${role[1]}: ${k('arrows')}, ${k(',')} and ${k('.')} hands, ${k('/')} or ${k('right Shift')} jump. Hands: ${c.hands}.`
-    : touches ? `You are ${role[s.me]}. Left half walks, right half looks. Hands: ${c.hands}.`
-      : `You are ${role[s.me]}. ${k('W A S D')} walk, drag to look, ${k('Q')} and ${k('E')} your hands, ${k('Space')} jump. Hands: ${c.hands}.`;
+    ? `Left${role[0] && `, ${role[0]}`}: ${k('W A S D')} walk and turn, ${k('Q')} and ${k('E')} hands, ${k('Space')} jump. Right${role[1] && `, ${role[1]}`}: ${k('arrows')}, ${k(',')} and ${k('.')} hands, ${k('/')} or ${k('right Shift')} jump. Hands: ${c.hands}.`
+    : touches ? `${role[s.me] && `You are ${role[s.me]}. `}Left half walks, right half looks. Hands: ${c.hands}.`
+      : `${role[s.me] && `You are ${role[s.me]}. `}${k('W A S D')} walk, drag to look, ${k('Q')} and ${k('E')} your hands, ${k('Space')} jump. Hands: ${c.hands}.`;
   at('many').textContent = s.pair ? 'One plays, with a made friend' : 'Two play at this keyboard';
   at('swap').textContent = 'Change places';
   at('swap').hidden = s.pair;
+  at('many').hidden = touches;
   document.body.classList.toggle('pair', s.pair);
   for (const b of document.querySelectorAll('#places button')) {
     const mine = Number(b.dataset.which) === s.which;

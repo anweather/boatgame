@@ -3,7 +3,7 @@ using UnityEngine;
 // The sea lion: it sleeps on your oar. It minds whoever is loudest and comes for them; while it does, the other is behind it.
 public sealed class SeaLion : Challenge
 {
-    const float Fast = 2.95f, Leash = 9f, Under0 = 2.3f, Sees = 11f;
+    const float Fast = 2.95f, Leash = 9f, Under0 = 2.3f, Sees = 11f, Big = 1.35f;
     static readonly Vector3 Bed = new Vector3(0f, 0f, 6f), Raft = new Vector3(0f, 0f, -9.5f);
 
     Vector3 lion = Bed;
@@ -65,7 +65,7 @@ public sealed class SeaLion : Challenge
             Body b = two[who];
             Vector3 d = b.at - lion;
             d.y = 0f;
-            if (d.magnitude < 1.15f && b.Able && b.at.y < lion.y + 0.9f && clock - shoved[who] > 1.5f)
+            if (d.magnitude < 1.4f && b.Able && b.at.y < lion.y + 0.9f && clock - shoved[who] > 1.5f)
             {
                 if (awake < 0.5f)
                 {
@@ -76,7 +76,7 @@ public sealed class SeaLion : Challenge
                 b.goes = d.normalized * 6.5f + new Vector3(0f, 4f, 0f);
                 b.stands = false;
                 b.Falls(1.5f);
-                minds[who] = 0f;
+                minds[0] = minds[1] = 0f;
                 slips++;
                 Heard(Yelp);
                 if (with == who) with = -1;
@@ -139,7 +139,7 @@ public sealed class SeaLion : Challenge
             {
                 bool slow = f.Wrong((int)(clock / 5f));
                 if (far < (slow ? 1.5f : 3f)) Friend.Walks(ref w, b, (b.at - side).magnitude < 1f ? b.at + d.normalized * 3f : side, 0.4f);
-                else if ((lion - oar).magnitude < Under0 + 1f) Friend.Walks(ref w, b, side, 0.4f);
+                else if ((lion - oar).magnitude < Under0 + 1f) Friend.Walks(ref w, b, far > 5.5f ? lion : side, 0.4f);
                 else
                 {
                     Friend.Looks(ref w, b, lion);
@@ -173,6 +173,7 @@ public sealed class SeaLion : Challenge
         Color hide = new Color(0.36f, 0.26f, 0.2f), chest = new Color(0.47f, 0.35f, 0.26f);
         Vector3 ahead = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)), aside = new Vector3(ahead.z, 0f, -ahead.x), at = lion;
         float hop = awake > 0.9f ? Mathf.Abs(Mathf.Sin(clock * 7f)) * 0.14f : 0.03f * Mathf.Sin(clock * 1.6f), rear = awake * 0.75f;
+        int balls = s.many[Shown.Ball], bars = s.many[Shown.Post];
         s.Turned(Shown.Ball, at + new Vector3(0f, 0.42f + hop, 0f) - ahead * 0.35f, new Vector3(1.1f, 0.85f, 1.9f), yaw, 0f, 0f, hide);
         Vector3 neck = at + ahead * 0.5f + new Vector3(0f, 0.55f + rear * 0.55f + hop, 0f), head = at + ahead * (1.15f - rear * 0.35f) + new Vector3(0f, 0.32f + rear * 1.25f + hop, 0f);
         s.Long(Shown.Ball, neck - ahead * 0.5f - new Vector3(0f, 0.4f, 0f), head + new Vector3(0f, 0.1f, 0f), 0.8f, chest);
@@ -187,6 +188,8 @@ public sealed class SeaLion : Challenge
             s.Turned(Shown.Ball, at + ahead * 0.35f + aside * (0.62f * side) + new Vector3(0f, 0.12f + hop, 0f), new Vector3(0.75f, 0.14f, 0.4f), yaw + 0.5f * side, 0f, 0f, hide);
         }
         s.Turned(Shown.Ball, at - ahead * 1.4f + new Vector3(0f, 0.18f, 0f), new Vector3(0.9f, 0.16f, 0.55f), yaw, 0f, 0f, hide);
+        s.Grows(Shown.Ball, balls, at, Big);
+        s.Grows(Shown.Post, bars, at, Big);
         for (int i = 0; i < 2; i++)
         {
             Vector3 along = with >= 0 && i == now ? two[with].Aside : i < now || done ? new Vector3(0f, 0f, 1f) : new Vector3(0.94f, 0f, 0.34f - 0.7f * i), oar = oars[i];

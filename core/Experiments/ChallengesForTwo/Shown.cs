@@ -43,6 +43,18 @@ public sealed class Shown
         a[n + 15] = glow;
     }
 
+    public void Grows(int kind, int from, Vector3 about, float by)
+    {
+        float[] a = shapes[kind];
+        for (int n = from * Numbers; n < many[kind] * Numbers; n += Numbers)
+        {
+            a[n] = about.x + (a[n] - about.x) * by;
+            a[n + 1] = about.y + (a[n + 1] - about.y) * by;
+            a[n + 2] = about.z + (a[n + 2] - about.z) * by;
+            for (int k = 3; k < 12; k++) a[n + k] *= by;
+        }
+    }
+
     public void Turned(int kind, Vector3 at, Vector3 size, float yaw, float pitch, float roll, Color c)
     {
         float sy = Mathf.Sin(yaw), cy = Mathf.Cos(yaw), sp = Mathf.Sin(pitch), cp = Mathf.Cos(pitch), sr = Mathf.Sin(roll), cr = Mathf.Cos(roll);

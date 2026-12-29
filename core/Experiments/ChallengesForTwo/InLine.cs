@@ -51,14 +51,14 @@ public sealed class InLine : Challenge
             held = false;
             planted = true;
             carrier.leftTook = carrier.rightTook = false;
-            pole = carrier.at + carrier.Ahead * 0.5f;
+            pole = carrier.at + new Vector3(0f, 0f, 0.5f);
             pole.y = Ground(pole.x, pole.z);
             Heard(Thud);
         }
         if (held)
         {
             carrier.at.z = Mathf.Clamp(carrier.at.z, 14.8f, 20f);
-            pole = carrier.at + carrier.Ahead * 0.5f;
+            pole = carrier.at + new Vector3(0f, 0f, 0.5f);
             sway = Mathf.Sin(clock * 2.3f) * 0.03f;
             carrier.pace = 0.6f;
         }
@@ -74,7 +74,7 @@ public sealed class InLine : Challenge
             tries++;
             Heard(Click);
         }
-        if (sails)
+        if (sails && !done)
         {
             raft.z += Pace0 * Mathf.Clamp01((raft.z - StartZ) / 3f + 0.3f) * dt;
             raft.x += Mathf.Clamp(Aim(raft.z + 2.5f) - raft.x, -1.3f, 1.3f) * 1.4f * dt;
@@ -90,7 +90,7 @@ public sealed class InLine : Challenge
             }
             if (raft.z > -5.5f) Ends();
         }
-        else if (raft.z > StartZ + 0.05f && !done && clock - struck > 1.5f)
+        else if (!sails && raft.z > StartZ + 0.05f && !done && clock - struck > 1.5f)
         {
             raft.z = Mathf.MoveTowards(raft.z, StartZ, 5f * dt);
             raft.x = Mathf.MoveTowards(raft.x, 0f, 2f * dt);
@@ -161,16 +161,15 @@ public sealed class InLine : Challenge
             step = -step;
             Says(who, "That is left!", 5f);
         }
-        w.ahead = (b.at.z - PoleZ) * 0.6f * -Mathf.Cos(b.yaw);
-        w.aside = -step;
-        if (b.at.x < -10f && step < 0f || b.at.x > 16f && step > 0f) w.aside = 0f;
+        if (step == 0f || b.at.x < -10f && step < 0f || b.at.x > 16f && step > 0f) return;
+        Friend.Goes(ref w, b, new Vector3(b.at.x + 2f * step, 0f, PoleZ), 0.1f);
     }
 
     protected override void Things(Shown s, int viewer)
     {
         Vector3 foot = pole + new Vector3(0f, held ? 0.7f : -0.3f, 0f), top = foot + new Vector3(sway * 7f, 7.2f, 0f);
-        s.Bar(foot, top, 0.14f, Wood);
-        s.Turned(Shown.Cone, top - new Vector3(0f, 0.55f, 0f), new Vector3(2.4f, 2.6f, 2.4f), 0f, 0f, 0f, Red);
+        s.Bar(foot, top, 0.2f, Red);
+        s.Turned(Shown.Cone, top - new Vector3(0f, 0.55f, 0f), new Vector3(3.2f, 3.2f, 3.2f), 0f, 0f, 0f, Red);
         s.Turned(Shown.Ball, new Vector3(Stone, 0.7f, StoneZ), new Vector3(1.3f, 4.4f, 1.1f), 0f, 0f, 0f, Foam);
         s.Turned(Shown.Ball, new Vector3(Stone, 0.3f, StoneZ), new Vector3(1.9f, 1.1f, 1.5f), 0f, 0f, 0f, Rock);
         for (int i = 0; i < 26; i++)
@@ -182,8 +181,8 @@ public sealed class InLine : Challenge
             s.Turned(Shown.Ball, new Vector3(x + 0.2f, 0.06f, ReefZ - 0.5f + 0.5f * Mathf.Sin(i * 2.3f)), new Vector3(1.5f, 0.2f + 0.3f * b, 0.8f), i, 0f, 0f, Foam);
         }
         for (int i = 0; i < 6; i++) s.Bar(raft + new Vector3(-1.35f + i * 0.54f, Deck - 0.25f, -1.8f), raft + new Vector3(-1.35f + i * 0.54f, Deck - 0.25f, 1.8f), 0.5f, i % 2 == 0 ? Wood : Pale);
-        s.Bar(raft + new Vector3(-1.2f, Deck, -1.4f), raft + new Vector3(-1.2f, 3.6f, -1.4f), 0.14f, Wood);
-        s.Puts(Shown.Box, raft + new Vector3(-0.3f, 2.6f, -1.4f), new Vector3(1.7f, 0f, 0f), new Vector3(0f, sails ? 1.7f : 0.3f, 0f), new Vector3(0f, 0f, 0.05f), Straw);
+        s.Bar(raft + new Vector3(-1.2f, Deck, -1.4f), raft + new Vector3(-1.2f, 4.6f, -1.4f), 0.14f, Wood);
+        s.Puts(Shown.Box, raft + new Vector3(-0.3f, 3.6f, -1.4f), new Vector3(1.7f, 0f, 0f), new Vector3(0f, sails ? 1.7f : 0.3f, 0f), new Vector3(0f, 0f, 0.05f), Straw);
         s.Bar(new Vector3(0.9f, -3f, StartZ + 2.6f), new Vector3(0.9f, 0.9f, StartZ + 2.6f), 0.24f, Wood);
         if (!sails && !done) s.Rope(new Vector3(0.9f, 0.7f, StartZ + 2.6f), raft + new Vector3(0.7f, Deck, 1.7f), 0.1f, 0.06f, Hemp);
         for (int i = 0; i < 5; i++) Palm(s, new Vector3(-12f + i * 7f, 1.2f, 25f + 2f * (i % 2)), i * 1.7f, 0f, false);
