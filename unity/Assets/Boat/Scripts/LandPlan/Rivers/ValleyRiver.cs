@@ -70,7 +70,7 @@ public static class ValleyRiver
         return RockFoot + RockHigh * (1f - 0.55f * u * u * u);
     }
 
-    static float Seaward(Vector2 p) => RiverNoise.Ease(SeawardFrom - 22f, SeawardFrom + 4f, p.x - p.y);
+    static float Seaward(Vector2 p) => p.y < -330f || p.x > 420f ? 0f : RiverNoise.Ease(SeawardFrom - 22f, SeawardFrom + 4f, p.x - p.y);
 
     static readonly Vector2 RockAt = new(127f, 259f), RockHalf = new(35f, 19f);
     public const float RockFoot = 41f, RockHigh = 35f;

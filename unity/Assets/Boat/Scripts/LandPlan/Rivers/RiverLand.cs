@@ -125,10 +125,10 @@ public sealed partial class RiverLand
     {
         var all = new List<RiverSource>();
         foreach (var c in courses)
-            for (int k = 0; k < c.steps.Length; k += 10)
+            for (int k = 0; k < c.steps.Length; k += 6)
             {
                 var s = c.steps[k];
-                if (s.sand > 0.4f) continue;
+                if (s.sand > 0.4f && s.level < 0.8f) continue;
                 float steep = 0f;
                 for (int o = -8; o <= 8; o++) steep = Mathf.Max(steep, c.steps[Mathf.Clamp(k + o * 6, 0, c.steps.Length - 1)].steep);
                 all.Add(new RiverSource { at = s.at, high = s.level + Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(s.half - 0.8f)), slope = Mathf.Lerp(0.055f * Mathf.Clamp(2.4f / s.half, 1f, 3f), 0.8f, RiverNoise.Ease(0.08f, 0.15f, steep)) });
