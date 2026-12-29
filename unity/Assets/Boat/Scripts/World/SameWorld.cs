@@ -30,7 +30,7 @@ public static class SameWorld
         new("home-planted", "home's own woods"),
         new("trade", "the asks and the stall"),
         new("near-isle", "the near isle and its village"),
-        new("near-village-made", "the near village made again"),
+        new("near-village-made", "the near village made again"), new("valley-coast", "the valley isle's bays and capes"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"),

@@ -380,7 +380,7 @@ public static class CommandLine
         new("-hear-of-the-cities", "crossing", "off: nobody at home has a sign of the three far cities; on, each has a first sign in home's waters, one on the islands half way and one within sight, worked out from where it stands (it needs -made-islands and -somebody-knows; the words need -talk)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
-        new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),
+        new("-valley-coast", "landplan", "off: the valley isle nearly a square, as its file has it (on: its shore in bays and capes; the valley and its places stay where they are, #1720)"), new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),
         new("-tour-from", "measure", "unset: 0"),
         new("-tour-lower-sail", "measure", "unset: the sail kept up"),
         new("-tour-post", "measure", "unset: the tour's own post"),
