@@ -46,6 +46,9 @@ public class SameWorldTests
         Assert.AreNotEqual(World("-town", "bone"), World("-town", "salt"), "another town is another world");
     }
 
+    [Test]
+    public void SquaresWithOtherStallsAndOtherPeopleAreAnotherWorld() => StringAssert.Contains("squares", SameWorld.Differs(World("-squares-lived-in"), World()) ?? "nothing differs");
+
     [TestCase("-sleeping-hill", "near", "")]
     [TestCase("-sleeping-hill", "near", "beach")]
     [TestCase("-town-storm", "8@200:0.5", "3@90:1")]

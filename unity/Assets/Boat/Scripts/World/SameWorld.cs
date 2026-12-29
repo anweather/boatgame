@@ -73,7 +73,7 @@ public static class SameWorld
         new("life-first", "what grew on a city's island before its city"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
-        new("paved-streets", "the ground of the great cities' streets"),
+        new("paved-streets", "the ground of the great cities' streets"), new("squares-lived-in", "the great cities' squares and who is there"),
         new("aboard", "a start aboard the raft"),
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
@@ -116,7 +116,7 @@ public static class SameWorld
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
