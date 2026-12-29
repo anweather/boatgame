@@ -113,9 +113,10 @@ public sealed class GrassShells
             receiveShadows = true,
             worldBounds = new Bounds(toWorld.MultiplyPoint3x4(bounds.center), bounds.size + Vector3.one),
         };
-        foreach (var shell in Few ? few : shells)
+        var standing = Few ? few : shells;
+        for (int s = standing.Length - 1; s >= 0; s--)
         {
-            rp.matProps = shell;
+            rp.matProps = standing[s];
             DrawsTold.Tell("grass", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, toWorld);
         }

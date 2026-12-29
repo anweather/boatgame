@@ -74,7 +74,7 @@ Shader "Boat/Land"
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+        Tags { "RenderType" = "Opaque" "Queue" = "AlphaTest+20" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1

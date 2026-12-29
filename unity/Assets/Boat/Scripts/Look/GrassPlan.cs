@@ -112,6 +112,10 @@ public static class GrassPlan
         public readonly List<Vector4> looks = new();
         public readonly List<int> tris = new();
         public Vector2 centre;
+        const int Rings = 64;
+        readonly int[] starts = new int[Rings + 1];
+        readonly List<int> ring = new();
+        int[] sorted = new int[0];
         readonly Dictionary<int, int> index = new();
         readonly Dictionary<int, float> clear = new();
         IslandPlan plan;
@@ -162,6 +166,29 @@ public static class GrassPlan
                     Grows(b, c, d);
                 }
             if (fine != null) Fine(fine, local, reach + step);
+            NearestFirst(local, reach + 2f * step);
+        }
+
+        void NearestFirst(Vector2 local, float farthest)
+        {
+            System.Array.Clear(starts, 0, starts.Length);
+            ring.Clear();
+            for (int t = 0; t < tris.Count; t += 3)
+            {
+                var middle = (verts[tris[t]] + verts[tris[t + 1]] + verts[tris[t + 2]]) / 3f;
+                int at = Mathf.Min(Rings - 1, (int)((new Vector2(middle.x, middle.z) - local).magnitude / farthest * Rings));
+                ring.Add(at);
+                starts[at + 1] += 3;
+            }
+            for (int r = 1; r <= Rings; r++) starts[r] += starts[r - 1];
+            if (sorted.Length < tris.Count) sorted = new int[tris.Count * 2];
+            for (int t = 0; t < tris.Count; t += 3)
+            {
+                int to = starts[ring[t / 3]];
+                starts[ring[t / 3]] = to + 3;
+                for (int c = 0; c < 3; c++) sorted[to + c] = tris[t + c];
+            }
+            for (int k = 0; k < tris.Count; k++) tris[k] = sorted[k];
         }
 
         void Fine(FineGround fine, Vector2 local, float within)
