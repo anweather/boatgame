@@ -30,7 +30,7 @@ public static class ClearEvening
 
     public const float SeaMirrorsLow = 2f;
 
-    public static readonly Vector3 SeaTint = new(0.57f, 0.98f, 1.42f);
+    public static readonly Vector3 SeaTint = new(0.66f, 0.97f, 1.32f);
 
     public static Vector4 Sea(float clear, float glow) => Vector3.Lerp(Vector3.one, SeaTint, Mathf.Clamp01(clear) * Mathf.Clamp01(glow)) * SeaMirrorsLow;
 

@@ -10,12 +10,12 @@ static const float2 SheetBroad = float2(6.0, 1.0), SheetFine = float2(9.0, -14.0
 static const float ThreadsFull = 19.0, SheetNearer = 16.0, SheetPast = 11.5, VeilFull = 9.0, FrontLies = 0.2, FrontFarthest = 26000.0, FrontFrays = 2.4;
 static const float2 FrontPatch = float2(45000.0, 30000.0), StormPatch = float2(40000.0, 30000.0);
 static const float2 BankPatch = float2(60000.0, 40000.0), BankBend = float2(90000.0, 60000.0), RipplePatch = float2(18000.0, 15000.0);
-static const float2 ThreadBend = float2(45000.0, 36000.0);
+static const float2 ThreadBend = float2(45000.0, 36000.0), ThreadCurl = float2(18000.0, 15000.0);
 static const float2 ThreadLeans = float2(0.35, 1.0);
-static const float ThreadBends = 7000.0, ThreadCurls = 1500.0, ThreadSoft = 2.3;
+static const float ThreadBends = 7000.0, ThreadCurls = 1500.0, ThreadSoft = 2.4;
 static const float HighForward = 0.8, HighForwardShare = 0.075, HighWideLobe = 0.35, HighWideShare = 0.18;
-static const float HighAround = 0.52, HighThrough = 0.75, HighBounced = 0.1, HighSky = 0.8, HighDims = 0.3, HighSunward = 1100.0, HighFarSoft = 1.8, HighEdge = 1.1;
-static const float VeilTuftsKept = 0.3, HighNight = -0.15, HighDusk = -0.07, HighDuskThick = 1.7, EdgeFrom = 0.1, EdgeWhole = 0.75, DiscHides = 9.0, DiscLeaves = 0.6, DiscNear = 0.985;
+static const float HighAround = 0.52, HighThrough = 0.75, HighBounced = 0.1, HighSky = 0.8, HighDims = 0.3, HighSunward = 1100.0, HighFarSoft = 2.1, HighEdge = 1.1;
+static const float VeilTuftsKept = 0.3, HighNight = -0.15, HighDusk = -0.07, HighDuskThick = 1.7, EdgeFrom = 0.1, EdgeWhole = 0.75;
 static const float SheetPushed = 0.045, BankShare = 0.62, SheetPower = 3.0, SheetDeep = 1.25, HighDeepest = 2.2;
 
 static const float GlowThick = 0.5, GlowEdgeFrom = 0.42, GlowEdge = 3.0, GlowEdgeThick = 0.22, GlowBodyKept = 0.55, GlowEdgeMore = 0.5;
@@ -56,9 +56,8 @@ float2 ThreadsThere(HighLook k)
 {
     float2 p = k.p;
     p += HighNoise(p, ThreadBend) * ThreadLeans * ThreadBends * 2.0;
-    float patches = HighNoise(p, PatchSize) + 0.5;
-    p.y += (patches - 0.5) * ThreadCurls * 2.0;
-    float band = HighNoise(p + (patches - 0.5) * BandFrays, BandSize) + 0.5;
+    p.y += HighNoise(p, ThreadCurl) * ThreadCurls * 2.0;
+    float patches = HighNoise(p, PatchSize) + 0.5, band = HighNoise(p + (patches - 0.5) * BandFrays, BandSize) + 0.5;
     band = band * (1.0 - PatchShare) + patches * PatchShare;
     float edge = lerp(BandFew, 0.3, k.thick), here = smoothstep(edge - BandSoft * 0.5, edge + BandSoft, band);
     [branch] if (here <= 0.0) return 0.0;
@@ -89,11 +88,11 @@ float2 VeilThere(HighLook k)
 
 float2 RipplesThere(HighLook k)
 {
-    float patches = HighNoise(k.p, RipplePatch) + 0.5 * HighNoise(k.p + 9000.0, RipplePatch * 0.5), here = smoothstep(0.1, -0.28, patches - 0.08 * k.thick);
+    float patches = HighNoise(k.p, RipplePatch) + 0.5 * HighNoise(k.p + 9000.0, RipplePatch * 0.5), here = smoothstep(0.22, -0.2, patches - 0.12 * k.thick);
     [branch] if (here <= 0.0) return 0.0;
     float4 near = HighRead(k, HighTurned(k.p, RipplesNear), RipplesNear);
     float g = near.g, ahead = k.fine ? HighRead(k, HighTurned(k.p + k.sunward * 160.0, RipplesNear), RipplesNear).g : g;
-    return float2(here * (0.03 + 0.16 * near.r + 0.42 * g * (0.25 + near.r)), (g - ahead) * 0.2);
+    return float2(here * (0.04 + 0.2 * near.r + 0.5 * g * (0.3 + near.r)), (g - ahead) * 0.35);
 }
 
 float2 PlumeOver(float2 v, float2 way, float spread)
@@ -168,12 +167,6 @@ float3 HighGlow(float3 d, float3 sun, float2 there)
     return violet;
 }
 
-float3 SunSoftened(float3 sky, float depth)
-{
-    float bright = max(max(sky.r, max(sky.g, sky.b)), 1e-4);
-    return sky * (lerp(min(bright, DiscLeaves), bright, exp(-DiscHides * depth)) / bright);
-}
-
 float3 HighSeen(float3 d, float3 sun, float3 sky)
 {
     float2 there = HighDepth(d, true);
@@ -190,7 +183,6 @@ float3 HighSeen(float3 d, float3 sun, float3 sky)
         lit = lerp(lit, HighGlow(d, sun, there) * cover, _Afterglow.x);
         left = 1.0 - cover;
     }
-    [branch] if (mu > DiscNear) sky = SunSoftened(sky, depth);
     return sky * left + lit;
 }
 

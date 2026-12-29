@@ -83,13 +83,10 @@ The sheet has no ripples now, and its smoke is carried a little over half as far
 5. **Low heaps:** a light side, billows, and a mauve underside. [today](today/dusk-heaps-1-away.jpg), [clear](evening/dusk-heaps-1-away.jpg)
 6. **The sea:** its dusk colours ask which evening it is. [clear](evening/sea-clear-toward.jpg), [violet](evening/sea-violet-toward.jpg). Before it was plum brown.
 
-### What the judgement of the kinds asked (59df5260e)
+### Left
 
-1. **The ripples** are small soft puffs in short broken rows, fainter against the sky, and whole patches have none. [day](kinds/ripples-day.jpg), [straight up](kinds/ripples-straight-up.jpg)
-2. **The count** and the cause: above, "The wavy lines the user ringed". **The approved sheet and threads are softer than they were judged:** with their fine fibres the count was 15 on `sheet-day`, 40 on `sheet-low-sun` and 10 on `threads-day`, and the limit is 6. The banks, their places and their gaps are the same.
-3. **The sun behind thick high cloud** is a soft bright place. Today's sky drew a hard disc through any of it: [today](kinds/sun-behind-high-cloud-today.jpg), [now](kinds/sun-behind-high-cloud.jpg), three in the afternoon. In `sheet-day` the sun stands in the thin gap between two banks, so there it is a disc still.
-4. **The small tuft that is a ring with a hole** (`threads-day`, `ripples-day`, x 1240, y 670) is not mended. It is one of the old small tufts at 5 km (`SkyTufts.hlsl`), in today's sky too and outside this switch.
-5. **The cost** of `-high-clouds` as a whole: below. It holds the limit in the dearest sky and with each kind alone; where two kinds meet in an otherwise empty sky it does not.
+- **The hard disc in [sheet-day](kinds/sheet-day.jpg)** is not a fault to mend: the sun stands in the thin gap between two banks there, and hiding the disc ten times as fast did not take it away. Half an hour earlier, behind the thick of the same bank, it is a soft bright place with no disc: [the sheet](kinds/sun-behind-a-bank.jpg); [today's sky](kinds/sun-behind-a-bank-today.jpg) draws the disc there too.
+- **The small tuft that is a ring with a hole** (`ripples-day`, `threads-day`, x 1240, y 670) is not mended. It is one of the old small tufts at 5 km (`SkyTufts.hlsl`), in today's sky as well and outside these switches; why it has a hole was not found out.
 
 ## The clear evening (`-clear-evening`, off), beside today's violet one
 
@@ -126,7 +123,7 @@ Over 240 dusks (30 worlds, 2 places): blue 52 in a hundred, between 6, violet 42
 
 ### Where the numbers and the eye disagree
 
-- With the sun 1 under, the sky is 1 to 5 off toward it and 4 to 11 away, the high clouds 4 to 12. Two places are not: the low cloud toward the sun (33), where ours thins into the pale sky and the photograph has flat solid bars, and the sun's own place (29), a little less orange than theirs.
+- With the sun 1 under, the sky is 1 to 5 off toward it and 4 to 11 away, the high clouds 4 to 12. Two places are not: the low cloud toward the sun (34), where ours thins into the pale sky and the photograph has flat solid bars, and the sun's own place (29), a little less orange than theirs.
 - At 2 and 3 under all of it is darker than the photographs, which were taken with the sun just under the line; 1 degree is the one to compare.
 - Under low heaps "cloud" is mostly heap: read those rows from the pictures.
 
@@ -141,20 +138,20 @@ Sums and texture reads a dot of the whole sky (`bench.mjs --sums`), against toda
 
 | | today's sums | sums | reads |
 |---|---|---|---|
-| the dearest: sunset over heaps, both switches on, two kinds in the sky | 11,426 | 0.5 % less | 3.6 % less |
-| half past three over fair heaps, two kinds | 9,397 | 0.7 % more | the same |
+| the dearest: sunset over heaps, both switches on, two kinds in the sky | 11,426 | 0.2 % less | 3.6 % less |
+| half past three over fair heaps, two kinds | 9,397 | 1.0 % more | the same |
 | a sky empty but for high cloud, today's threads | 2,812 | | |
-| ... threads | | 0.4 % more | 3.2 % less |
+| ... threads | | 3.6 % more | 3.2 % less |
 | ... the sheet | | 0.9 % less | the same |
-| ... the veil | | 9.7 % less | 6.3 % less |
-| ... ripples | | 4.6 % less | 7.2 % less |
+| ... the veil | | 9.8 % less | 6.3 % less |
+| ... ripples | | 3.0 % less | 4.1 % less |
 | ... the plume | | 5.3 % less | 9.6 % less |
-| ... threads and sheet side by side | | 7.3 % more | 1.9 % more |
+| ... threads and sheet side by side | | 9.4 % more | 1.9 % more |
 | no high cloud | 2,319 | the same | the same |
 
-Only one sky goes over: two kinds meeting with nothing else about, some 200 sums more in a sky that costs a quarter of the dearest.
+Only the emptiest sky goes over, by 3.6 % with threads alone and 9.4 % where two kinds meet: 265 sums, in a sky that costs a quarter of the dearest.
 **Off costs nothing:** with neither switch all 45 of the sky's programs compile to the same bytes as before this work, and the pictures are the same to the dot; the violet sea too.
-The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch is on. Every shader compiles for D3D11 and Metal. The older compiler takes the sky's too (under Wine, some five minutes for the longest, with or without these switches).
+The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch is on. Every shader compiles for D3D11 and Metal. The older compiler took the sky's too, before the last touches to the light at dusk; under Wine it needs some five minutes for the longest, with or without these switches.
 
 ### The clear evening's colours, of 255
 
@@ -166,7 +163,7 @@ The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch
 | dusk-high-1-toward | just over the line | 221, 213, 201 | 220, 212, 200 | 1 |
 | dusk-high-1-toward | cloud high | 203, 160, 161 | 197, 160, 163 | 4 |
 | dusk-high-1-toward | cloud bright | 222, 167, 164 | 207, 169, 170 | 9 |
-| dusk-high-1-toward | cloud low | 227, 151, 133 | 210, 181, 180 | 33 |
+| dusk-high-1-toward | cloud low | 227, 151, 133 | 210, 181, 180 | 34 |
 | dusk-high-1-toward | the sun's place | 252, 182, 112 | 241, 197, 158 | 29 |
 | dusk-high-1-away | sky high | 103, 121, 138 | 121, 126, 142 | 11 |
 | dusk-high-1-away | sky half way | 142, 159, 175 | 137, 153, 170 | 5 |
@@ -196,10 +193,10 @@ The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch
 | dusk-high-3-toward | the sun's place | 252, 182, 112 | 227, 186, 149 | 26 |
 | dusk-high-3-away | sky high | 103, 121, 138 | 107, 115, 131 | 6 |
 | dusk-high-3-away | sky half way | 142, 159, 175 | 128, 143, 160 | 15 |
-| dusk-high-3-away | sky low | 194, 198, 194 | 173, 177, 179 | 19 |
+| dusk-high-3-away | sky low | 194, 198, 194 | 174, 177, 179 | 19 |
 | dusk-high-3-away | clouds | 227, 192, 188 | 183, 157, 159 | 37 |
 | dusk-high-3-away | the band at the bottom | 128, 122, 128 | 120, 115, 120 | 8 |
-| dusk-heaps-1-toward | sky high up | 82, 93, 123 | 145, 127, 142 | 43 |
+| dusk-heaps-1-toward | sky high up | 82, 93, 123 | 145, 128, 142 | 43 |
 | dusk-heaps-1-toward | sky half way | 133, 145, 167 | 160, 156, 171 | 17 |
 | dusk-heaps-1-toward | sky low | 196, 200, 203 | 193, 196, 200 | 3 |
 | dusk-heaps-1-toward | just over the line | 221, 213, 201 | 212, 204, 192 | 9 |
@@ -212,12 +209,12 @@ The kinds' tile is 5.6 MB, the threads' as large; both are held while the switch
 | dusk-heaps-1-away | sky low | 194, 198, 194 | 185, 187, 188 | 9 |
 | dusk-heaps-1-away | clouds | 227, 192, 188 | 213, 175, 170 | 17 |
 | dusk-heaps-1-away | the band at the bottom | 128, 122, 128 | 133, 126, 132 | 4 |
-| dusk-heaps-2-toward | sky high up | 82, 93, 123 | 136, 120, 135 | 35 |
-| dusk-heaps-2-toward | sky half way | 133, 145, 167 | 154, 150, 165 | 12 |
+| dusk-heaps-2-toward | sky high up | 82, 93, 123 | 136, 120, 135 | 36 |
+| dusk-heaps-2-toward | sky half way | 133, 145, 167 | 154, 150, 165 | 13 |
 | dusk-heaps-2-toward | sky low | 196, 200, 203 | 187, 190, 194 | 9 |
 | dusk-heaps-2-toward | just over the line | 221, 213, 201 | 208, 199, 188 | 13 |
 | dusk-heaps-2-toward | cloud high | 203, 160, 161 | 153, 121, 126 | 42 |
-| dusk-heaps-2-toward | cloud bright | 222, 167, 164 | 165, 132, 136 | 41 |
+| dusk-heaps-2-toward | cloud bright | 222, 167, 164 | 165, 132, 136 | 42 |
 | dusk-heaps-2-toward | cloud low | 227, 151, 133 | 169, 132, 134 | 35 |
 | dusk-heaps-2-toward | the sun's place | 252, 182, 112 | 232, 183, 139 | 19 |
 | dusk-heaps-2-away | sky high | 103, 121, 138 | 110, 118, 136 | 4 |
