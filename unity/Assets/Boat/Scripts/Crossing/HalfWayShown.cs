@@ -65,7 +65,7 @@ public sealed class HalfWayShown : MonoBehaviour
         }
         foreach (int k in gone)
         {
-            Destroy(shown[k].root.gameObject);
+            KitDrawn.Gone(shown[k].root);
             shown.Remove(k);
         }
         if (me != null) wasClosed = me.HandClosed;

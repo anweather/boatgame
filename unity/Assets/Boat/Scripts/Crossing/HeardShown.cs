@@ -167,7 +167,7 @@ public sealed class HeardShown : MonoBehaviour
             if (!wanted.Contains(k.Key) || k.Value == null) gone.Add(k.Key);
         foreach (string k in gone)
         {
-            if (laid[k] != null) Destroy(laid[k]);
+            if (laid[k] != null) KitDrawn.Gone(laid[k].transform);
             laid.Remove(k);
         }
         Goers(here);
