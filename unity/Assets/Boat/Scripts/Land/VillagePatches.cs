@@ -11,7 +11,7 @@ public class VillagePatches : MonoBehaviour
     public const float MassWide = 0.9f, MassHigh = 1.3f, MassLife = 1.2f;
     public const int FlamesMost = 300;
     const int Salt = 5;
-    public const float TorchReach = 0.6f, ThatchGoneAt = VillagePatchesPlan.ThatchGoneAt, ChecksCharEvery = 1f, EmitsEvery = 0.1f, WindFull = 8f;
+    public const float TorchReach = 0.6f, ThatchGoneAt = VillagePatchesPlan.ThatchGoneAt, ChecksCharEvery = 1f, EmitsEvery = 0.1f;
     public const int StepsAFrame = 8, MassesAtOnce = 20, SmokesAtOnce = 50;
 
     public static VillagePatches Instance { get; private set; }
@@ -260,15 +260,14 @@ public class VillagePatches : MonoBehaviour
         using var cost = Cost.Of("VillagePatches.FireStep");
         var sky = theSky;
         var sea = theSea;
-        float rain = 0f, sun = 0f, wind = 0f;
+        float rain = 0f, sun = 0f;
         if (sky.Here)
         {
             var l = sky.WeatherAt(new Vector2(b.middle.x, b.middle.z));
             rain = Mathf.Max(l.Rain, l.rainSheet);
             sun = sky.Hour > 6f && sky.Hour < 18f ? Mathf.Clamp01(sky.SunThroughHere) : 0f;
         }
-        if (sea.Here) wind = Mathf.Clamp01(sea.WindAt(b.middle).magnitude / WindFull);
-        b.fire.Step(rain, sun, wind);
+        b.fire.Step(new PatchAir(rain, sun, sea.Here ? sea.WindAt(b.middle) : Vector3.zero));
         Show(b, false);
     }
 

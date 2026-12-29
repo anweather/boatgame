@@ -89,7 +89,7 @@ public class BoatFireTests
             var sea = BoatFire.StillSea(a.Level, heel);
             bool quiet = !float.IsNaN(run.fireOut) && t - run.fireOut > harm.HarmAfter;
             if (quiet) harm.Harm(sea);
-            else harm.Step(0f, Sun, Wind, heel, sea, spray);
+            else harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), heel, sea, spray);
             bilge.Step(a.body, a.hull, set.StepSeconds);
             t += set.StepSeconds;
             k++;
@@ -169,7 +169,7 @@ public class BoatFireTests
         var areas = a.step.Sails.Select(s => s.area).ToArray();
         for (int s = 0; s < 4 * 60; s++)
         {
-            a.harm.Step(0f, Sun, Wind, Heel(s * 0.25f, Rolling), BoatFire.StillSea(a.Level, Heel(s * 0.25f, Rolling)));
+            a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), Heel(s * 0.25f, Rolling), BoatFire.StillSea(a.Level, Heel(s * 0.25f, Rolling)));
             a.Bilge.Step(a.body, a.hull, 0.25f);
         }
         Assert.AreEqual(-1.0, a.harm.FirstSmoke, "no smoke");
@@ -198,7 +198,7 @@ public class BoatFireTests
             for (int i = sail.first; i < sail.End; i++) set.Light(i);
             for (int s = 0; s < 4 * 300 && float.IsNaN(lost); s++)
             {
-                a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+                a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, BoatFire.StillSea(a.Level, 0f), 0f);
                 if (float.IsNaN(burnt) && set.CountOf(set.BurntThrough, sail) == sail.Count) burnt = a.harm.Seconds;
                 if (a.step.Sail.area < whole) lost = a.harm.Seconds;
             }
@@ -224,7 +224,7 @@ public class BoatFireTests
             if (i != top) set.Wet(i, Wetness.Soaked);
         set.Light(top);
         var calm = BoatFire.StillSea(a.Level, 0f);
-        for (int s = 0; s < 4 * 120; s++) a.harm.Step(0f, Sun, Wind, 0f, calm, 0f);
+        for (int s = 0; s < 4 * 120; s++) a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, calm, 0f);
         var p = set.PlaceOf(top);
         TestContext.Out?.WriteLine($"the dugout's top strake amidships at {p}, the calm sea at {a.Level:0.00}: burnt through {set.BurntThrough(top)}, {a.harm.Holes} holes, {a.harm.Leaks} under, holed {a.Bilge.holed:0.0} L/s");
         Assert.IsTrue(a.harm.Harms(top), "burnt through and past harmAfter");
@@ -253,7 +253,7 @@ public class BoatFireTests
             if (i != top) set.Wet(i, Wetness.Soaked);
         set.Light(top);
         var calm = BoatFire.StillSea(a.Level, 0f);
-        for (int s = 0; s < 4 * 120; s++) a.harm.Step(0f, Sun, Wind, 0f, calm, 0f);
+        for (int s = 0; s < 4 * 120; s++) a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, calm, 0f);
         var p = set.PlaceOf(top);
         float under = Mathf.Atan2(p.y - a.Level + 0.05f, Mathf.Abs(p.x)) * Mathf.Rad2Deg * Mathf.Sign(p.x);
         var heeled = BoatFire.StillSea(a.Level, under);
@@ -277,7 +277,7 @@ public class BoatFireTests
         float down = float.NaN, burnt = float.NaN;
         for (int s = 0; s < 4 * 1500 && float.IsNaN(down); s++)
         {
-            a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+            a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, BoatFire.StillSea(a.Level, 0f), 0f);
             if (float.IsNaN(burnt) && set.BurntThrough(foot)) burnt = a.harm.Seconds;
             if (a.harm.MastDown(0)) down = a.harm.Seconds;
         }
@@ -298,7 +298,7 @@ public class BoatFireTests
         float keeperDown = float.NaN, guestDown = float.NaN;
         for (int s = 0; s < 4 * 1500 && (float.IsNaN(keeperDown) || float.IsNaN(guestDown)); s++)
         {
-            a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+            a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, BoatFire.StillSea(a.Level, 0f), 0f);
             guest.Watch();
             guest.Rig();
             if (float.IsNaN(keeperDown) && a.harm.MastDown(0)) keeperDown = a.harm.Seconds;
@@ -323,7 +323,7 @@ public class BoatFireTests
             if (!lit.Contains(i)) set.Wet(i, Wetness.Soaked);
         foreach (int i in lit) set.Light(i);
         var sea = BoatFire.StillSea(-3f, 0f);
-        for (int s = 0; s < 4 * 600 && !lit.All(harm.Harms); s++) harm.Step(0f, Sun, Wind, 0f, sea, 0f);
+        for (int s = 0; s < 4 * 600 && !lit.All(harm.Harms); s++) harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, sea, 0f);
         int middle = lit[0], below = harm.Beneath(middle);
         TestContext.Out?.WriteLine($"a disc of {lit.Count} main deck patches burnt through by {harm.Seconds:0} s: under its middle {(below < 0 ? "nothing" : set.SkinOf(below).name)}; a thing 0.3 m across drops {harm.Drops(set.PlaceOf(middle), 0.3f)}, 1.5 m across {harm.Drops(set.PlaceOf(middle), 1.5f)}");
         Assert.IsTrue(lit.All(harm.Harms), "burnt through and past harmAfter");
@@ -353,7 +353,7 @@ public class BoatFireTests
     static void StepFor(Afloat a, float seconds)
     {
         var calm = BoatFire.StillSea(a.Level, 0f);
-        for (int s = 0; s < Mathf.RoundToInt(seconds * 4f); s++) a.harm.Step(0f, Sun, Wind, 0f, calm, 0f);
+        for (int s = 0; s < Mathf.RoundToInt(seconds * 4f); s++) a.harm.Step(new PatchAir(0f, Sun, Vector3.right * Wind), 0f, calm, 0f);
     }
 
     static int AboveTheDeck(Patches set, Patches.Skin mast) => Enumerable.Range(0, mast.rows).Count(r => set.PlaceOf(mast.At(0, r)).y >= ShipPlan.MainDeck);

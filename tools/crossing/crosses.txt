@@ -1726,6 +1726,7 @@ Net/HostClockFollow.cs
 Net/JoinWait.cs
 Net/NetNumber.cs
 Net/TalkPacked.cs
+Patches/PatchAir.cs
 Patches/PatchChanges.cs
 Patches/PatchFire.cs
 Patches/PatchGrip.cs

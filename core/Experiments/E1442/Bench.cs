@@ -89,7 +89,7 @@ public static class Bench
             float t = (s + 1) * step;
             if (torch != null && t < TorchBurns) foreach (int i in torch) torched.fire.HoldFlame(i);
             FireCrossTrial.GiveAll(things, wind, d);
-            foreach (var a in things) a.fire.Step(0f, Sun, wind.magnitude);
+            foreach (var a in things) a.fire.Step(new PatchAir(0f, Sun, wind));
             if (float.IsNaN(told.lit) && things.Any(a => a != taker && a.set.BurningCount > 0)) told.lit = t;
             int smoking = 0, caught = 0;
             for (int i = 0; i < taker.set.Count; i++)
@@ -124,7 +124,7 @@ public static class Bench
         var ship = Ship();
         var raft = Raft();
         LightRaft(raft);
-        for (int s = 0; s < burnt / raft.set.StepSeconds; s++) raft.fire.Step(0f, Sun, wind.magnitude);
+        for (int s = 0; s < burnt / raft.set.StepSeconds; s++) raft.fire.Step(new PatchAir(0f, Sun, wind));
         Beside(ship, raft, gap);
         return Run(new[] { ship, raft }, ship, wind, d, 15f);
     }
@@ -133,7 +133,7 @@ public static class Bench
     {
         var (up, down) = TwoHuts(gap);
         int rain = Mathf.RoundToInt(rained * 60f / down.set.StepSeconds);
-        for (int s = 0; s < rain; s++) down.fire.Step(1f, 0f, wind.magnitude);
+        for (int s = 0; s < rain; s++) down.fire.Step(new PatchAir(1f, 0f, wind));
         return Run(new[] { up, down }, down, wind, d, minutes, TorchOn(up, Vector3.left), up);
     }
 }

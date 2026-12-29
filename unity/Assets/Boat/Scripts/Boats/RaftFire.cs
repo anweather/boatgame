@@ -199,7 +199,7 @@ public sealed class RaftFire : BurningThing
         else
         {
             rained = 0f;
-            if (SailWet && (dried += set.Rules.Drying(air.sun, air.Dries) * seconds) >= PatchMaterial.Canvas.soakedDries + PatchMaterial.Canvas.dampDries) SailWet = false;
+            if (SailWet && (dried += set.Rules.Drying(air.sun, air.OnPatches.wind) * seconds) >= PatchMaterial.Canvas.soakedDries + PatchMaterial.Canvas.dampDries) SailWet = false;
         }
     }
 
@@ -228,7 +228,7 @@ public sealed class RaftFire : BurningThing
         }
         KeepSoaked();
         FireAcross.AmongParts(this, air.wind);
-        fire.Step(air.rain, air.sun, air.Dries);
+        fire.Step(air.OnPatches);
         bool hot = false;
         for (int i = 0; i < set.Count; i++)
         {
