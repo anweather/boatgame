@@ -248,4 +248,4 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Erosion** (#1770, `Erosion/`, joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
   minute a step (`StormHours` from `RunOff`), `BankKept` holds a town's bank. **Gotcha:** every height and sum is a whole number, in `double` under 2^53; a plain `float` there
   breaks the promise that all machines agree. After a change: `node tools/erosion-page/make.mjs`, `docs/research/looks/erosion/README.md`.
-  With `-dirt-stays` (#1819, off) what is cut lies down again as boulders, gravel and mud (`LongAgesDirt`, `SeaFilled`); `DirtLaid.At` says what lies at a place: `docs/research/looks/dirt-stays/README.md`.
+  With `-dirt-stays` (#1819, off) what is cut lies down again as boulders, gravel and mud (`LongAgesDirt`, `SeaFilled`); `IslandShape.Left.At` (`WaterLeft`) says what lies at a place, null when off: `docs/research/looks/dirt-stays/README.md`.

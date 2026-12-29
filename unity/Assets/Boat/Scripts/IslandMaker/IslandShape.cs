@@ -24,6 +24,9 @@ public sealed class IslandShape
     public IslandMark mark;
     public WindClipped clipped;
     public FirstGround worn;
+    public WaterLeft left;
+
+    public WaterLeft Left => worn?.left ?? left;
 
     public IslandShape(IslandRecipe recipe)
     {

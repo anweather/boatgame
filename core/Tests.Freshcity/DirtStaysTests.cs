@@ -59,4 +59,37 @@ public sealed class DirtStaysTests
         a.RainFrom(87, 50);
         DirtBudget.Closes(new DirtLaid(new StreamBeds(new LongAges(a), 12000.0)));
     }
+
+    [Test]
+    public void NoLandingIsLostAndAShipGetsOutOfTheCitysYard()
+    {
+        int Landings(bool on, out int anchorages)
+        {
+            var land = Chalk(on);
+            land.shape.given = p => land.worn[p];
+            var found = IslandCheck.Landings(land.shape);
+            anchorages = ShipAccess.All(land.shape, found).Count;
+            return found.Count;
+        }
+        int was = Landings(false, out int lay), now = Landings(true, out int lie);
+        TestContext.Out?.WriteLine($"landings {was} and {now}, places a ship can lie {lay} and {lie}");
+        Assert.That(now, Is.GreaterThanOrEqualTo(was));
+        Assert.That(lie, Is.GreaterThanOrEqualTo(lay));
+        var recipe = CityRecipes.Kept("chalk");
+        LandFirst.By = new LandFirstCities(new[] { ("chalk.json", CityRecipes.TextOfCity("chalk")) }, dirtStays: true);
+        try
+        {
+            var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = "Tonos", key = 536674352, weatherFrom = WorldSites.WeatherFrom(WorldSites.GameSeed) };
+            var shape = new IslandShape(LandFirst.By.Island(order.theme, WorldSites.GameSeed, order.key, 0));
+            var sites = IslandMaker.Settle(shape, SiteGrant.City, order);
+            Assert.That(shape.worn, Is.Not.Null, "the island takes the city");
+            Assert.That(sites.city.slip.Holds, "a ship gets out");
+            Assert.That(shape.Left.stones, Is.Not.Empty);
+            var bytes = IslandsKept.Bytes("kept", shape, sites);
+            Assert.That(IslandsKept.FromBytes("kept", bytes, out var back), IslandsKept.LastRefusal);
+            Assert.That(back.shape.Left.stones, Is.EqualTo(shape.Left.stones));
+            Assert.That(back.shape.Left.mud, Is.EqualTo(shape.Left.mud));
+        }
+        finally { LandFirst.By = null; }
+    }
 }

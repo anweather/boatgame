@@ -15,7 +15,12 @@ public static class FreshScene
 
     static IEnumerable<CityRecipe> TownsAsked(string kind) => (Environment.GetEnvironmentVariable("BENCH_TOWNS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => CityRecipes.KeptTown(kind, t));
 
-    public static CityRecipe RecipeOf(string file) => file == null ? CityRecipes.Kept("chalk") : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
+    public static CityRecipe RecipeOf(string file)
+    {
+        var recipe = file == null ? CityRecipes.Kept("chalk") : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
+        recipe.land.DirtStays = Environment.GetEnvironmentVariable("BENCH_DIRT_STAYS") == "1";
+        return recipe;
+    }
 
     public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word, CityRecipe recipe = null)
     {
@@ -27,6 +32,7 @@ public static class FreshScene
             var city = new FreshCity(shape, from, seed, recipe);
             towns = CityTowns.Lay(city, TownsAsked(recipe.kind), seed);
             city.life.Give(shape);
+            shape.left = city.land.left;
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);
         }
@@ -81,19 +87,23 @@ public static class FreshScene
         Scene.Written(folder, seed, of, asked, view, clock, made);
     }
 
-    static void Streams(Scene.Subject of, FreshLand land)
+    static void Streams(Scene.Subject of, FreshLand land) => Streams(of, land.streams, land.hills.from);
+
+    public static void Streams(Scene.Subject of, StreamBeds beds, Vector2 from, Func<Vector2, float> ground = null)
     {
         of.falls ??= new FallsShape();
         var to = of.falls.stream;
-        foreach (var s in land.streams.all)
+        Vector2 Station(StreamBed s, int k) => from + new Vector2(s.x[k], s.y[k]) / 256f;
+        foreach (var s in beds.all)
         {
             float along = 0f;
             for (int k = 0; k < s.many; k++)
             {
-                var at = land.Station(s, k);
-                var way = (land.Station(s, Math.Min(k + 1, s.many - 1)) - land.Station(s, Math.Max(0, k - 1))).normalized;
+                var at = Station(s, k);
+                var way = (Station(s, Math.Min(k + 1, s.many - 1)) - Station(s, Math.Max(0, k - 1))).normalized;
                 Vector2 side = new(way.y, -way.x);
                 float half = FreshLand.Half(s, k) + 0.5f, y = Mathf.Max(FreshLand.Bed(s, k) + s.bank[k] / (float)WaterCuts.One * 0.45f, 0.02f), swift = Mathf.Clamp01(s.slope[k] / 40f);
+                if (ground != null) (y, half) = (Mathf.Max(FreshLand.Bed(s, k) + s.bank[k] / (float)WaterCuts.One * 0.3f, ground(at) + 0.07f), FreshLand.Half(s, k) * 0.72f);
                 int n = to.at.Count;
                 for (int c = 0; c <= 4; c++)
                 {

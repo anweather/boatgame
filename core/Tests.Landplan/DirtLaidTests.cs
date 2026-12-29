@@ -30,7 +30,7 @@ public class DirtLaidTests
         Assert.That(sum, Is.EqualTo(Kept));
     }
 
-    const uint Kept = 3605276475;
+    const uint Kept = 251372127;
 
     [Test]
     public void TheBudgetClosesForEachSize() => DirtBudget.Closes(Worn.Value);

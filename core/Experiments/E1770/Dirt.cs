@@ -55,6 +55,7 @@ public static class Dirt
             Said(i);
             Clocked(i);
             Relief.Row(new List<Picture> { Map(i, i.today, null, 1100), Map(i, i.dirt.ground, i.dirt.lying, 1100) }).Save(Path.Combine(folder, name + "-sizes.png"));
+            Relief.Row(new List<Picture> { Map(i, i.today, null, 1100, true), Map(i, i.dirt.ground, i.dirt.lying, 1100, true) }).Save(Path.Combine(folder, name + "-lit.png"));
         }
     }
 
@@ -97,7 +98,7 @@ public static class Dirt
 
     public static readonly Color[] Paints = { new(0.72f, 0.2f, 0.16f), new(0.95f, 0.72f, 0.18f), new(0.42f, 0.28f, 0.5f) };
 
-    static Picture Map(Isle i, int[] ground, int[][] lying, int size)
+    public static Picture Map(Isle i, int[] ground, int[][] lying, int size, bool lit = false)
     {
         var r = Program.Grid(i.asked, ground);
         int w = i.asked.wide, x0 = w, x1 = 0, y0 = w, y1 = 0;
@@ -118,11 +119,17 @@ public static class Dirt
                 float h = Smooth(ground, w, fx, fy) / 65536f, gx = (Smooth(ground, w, fx + 0.7f, fy) - Smooth(ground, w, fx - 0.7f, fy)) / 65536f / (1.4f * i.asked.cell / 256f), gy = (Smooth(ground, w, fx, fy + 0.7f) - Smooth(ground, w, fx, fy - 0.7f)) / 65536f / (1.4f * i.asked.cell / 256f);
                 bool wet = h <= 0f;
                 float light = Mathf.Clamp01((0.72f + gx * 0.62f - gy * 0.5f) / Mathf.Sqrt(1f + gx * gx + gy * gy)) * 1.15f + 0.1f;
-                Color col = wet ? Color.Lerp(new Color(0.62f, 0.8f, 0.86f), new Color(0.16f, 0.3f, 0.5f), Mathf.Pow(Mathf.Clamp01(-h / 16f), 0.6f)) : new Color(0.72f, 0.75f, 0.68f);
+                Color col = wet ? Color.Lerp(new Color(0.62f, 0.8f, 0.86f), new Color(0.16f, 0.3f, 0.5f), Mathf.Pow(Mathf.Clamp01(-h / 16f), 0.6f)) : lit ? Grown(h, r.peak, Mathf.Sqrt(gx * gx + gy * gy)) : new Color(0.72f, 0.75f, 0.68f);
                 if (lying != null)
                 {
                     float a = Smooth(lying[0], w, fx, fy) / 65536f, b = Smooth(lying[1], w, fx, fy) / 65536f, m = Smooth(lying[2], w, fx, fy) / 65536f, all = a + b + m;
-                    if (all > (wet ? 0.12f : 0.3f))
+                    if (all > (wet ? 0.12f : 0.3f) && lit)
+                    {
+                        float coarse = Mathf.Clamp01((a * 1.5f + b) / all * 1.5f - 0.25f);
+                        var open = Color.Lerp(wet ? new Color(0.42f, 0.42f, 0.34f) : new Color(0.38f, 0.5f, 0.24f), new Color(0.74f, 0.69f, 0.58f), coarse);
+                        col = Color.Lerp(col, open, Mathf.Clamp01(all * 0.8f) * (wet ? 0.8f * Mathf.Clamp01(1.15f + h / 9f) : 0.6f));
+                    }
+                    else if (all > (wet ? 0.12f : 0.3f))
                     {
                         var of = a * 1.6f > b + m ? Paints[0] : b > m * 0.8f ? Paints[1] : Paints[2];
                         col = Color.Lerp(col, of, Mathf.Clamp01(0.25f + all * 0.9f) * (wet ? 0.72f : 0.85f));
@@ -131,6 +138,12 @@ public static class Dirt
                 p.Set(px, py, col.r * light, col.g * light, col.b * light);
             }
         return p;
+    }
+
+    static Color Grown(float h, float peak, float steep)
+    {
+        var c = h < 1.5f ? new Color(0.85f, 0.76f, 0.55f) : Color.Lerp(new Color(0.5f, 0.64f, 0.34f), new Color(0.72f, 0.66f, 0.48f), Mathf.Clamp01(h / peak));
+        return Color.Lerp(c, new Color(0.66f, 0.6f, 0.54f), Mathf.Clamp01((steep - 0.7f) * 2f));
     }
 
     public static float Smooth(int[] g, int w, float fx, float fy)

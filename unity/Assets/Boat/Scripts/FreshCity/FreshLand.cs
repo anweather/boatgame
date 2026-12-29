@@ -13,6 +13,7 @@ public sealed class FreshLand
     public readonly StreamBeds streams;
     public readonly LongAges ages;
     public readonly DirtLaid dirt;
+    public readonly WaterLeft left;
     public readonly Vector2 weatherFrom;
 
     public FreshLand(IslandShape shape, Vector2 weatherFrom, CityRecipe recipe)
@@ -38,6 +39,7 @@ public sealed class FreshLand
         streams = new StreamBeds(ages, recipe.land.leastStream);
         worn = hills.Like();
         dirt = recipe.land.DirtStays ? new DirtLaid(streams) : null;
+        left = dirt == null ? null : WaterLeft.Of(dirt, streams, from);
         var laid = dirt?.ground ?? streams.Whole();
         for (int c = 0; c < laid.Length; c++) worn.v[c] = dirt == null && hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
@@ -48,7 +50,7 @@ public sealed class FreshLand
     public FreshLand(FreshLand under, TownSite site, CityRecipe recipe)
     {
         this.recipe = recipe;
-        (shape, hills, worn, bed, flats, whales, streams, ages, dirt, weatherFrom) = (under.shape, under.hills, site.quarried ?? under.worn, under.bed, under.flats, new(), under.streams, under.ages, under.dirt, under.weatherFrom);
+        (shape, hills, worn, bed, flats, whales, streams, ages, dirt, left, weatherFrom) = (under.shape, under.hills, site.quarried ?? under.worn, under.bed, under.flats, new(), under.streams, under.ages, under.dirt, under.left, under.weatherFrom);
     }
 
     public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;

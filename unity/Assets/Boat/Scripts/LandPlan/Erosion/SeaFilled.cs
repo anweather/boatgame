@@ -1,11 +1,12 @@
 using System;
 
-// What a worn island's streams bring to the sea, laid before their mouths and along its shore (#1819, -dirt-stays), on cells twice as wide as the land's: the load leaves each mouth a little at a time and goes from cell to cell, by ways of its own so that a mouth's fan has arms, outward, and along the shore the way the waves drive it where they come in. Boulders lie at the mouth, gravel builds a shelf that shallows to it, mud goes on to the lee and lies there in flats; what comes past the shelf's edge lies on its foot, far under any keel, and the rest is gone to deep water. Whole numbers only (WaterCuts).
+// What a worn island's streams bring to the sea, laid before their mouths and along its shore (#1819, -dirt-stays), on cells twice as wide as the land's: the load leaves each mouth a little at a time and goes from cell to cell, by ways of its own so that a mouth's fan has arms, outward, and along the shore the way the waves drive it where they come in. Boulders come first and lie by the mouth, gravel builds a shelf that shallows to it, with bars between the arms the stream keeps open, mud goes on to the lee and lies there in flats; what comes past the shelf's edge lies on its foot, far under any keel, and the rest is gone to deep water. Whole numbers only (WaterCuts).
 public sealed class SeaFilled
 {
-    public const double Metre = WaterCuts.One, OpenEdge = 13.0 * Metre, ReefEdge = 6.0 * Metre, Never = -1e9;
-    const int Passes = 84, Brings = 56, Way8 = 8;
+    public const double Metre = WaterCuts.One, OpenEdge = 13.0 * Metre, ReefEdge = 11.0 * Metre, Never = -1e9;
+    const int Passes = 84, Way8 = 8;
     static readonly int[] StepX = { 1, 0, -1, 0, 1, -1, -1, 1 }, StepY = { 0, 1, 0, -1, 1, 1, -1, -1 };
+    static readonly int[] Brings = { 12, 56, 56 };
     static readonly double[] Lies = { 900.0, 74.0, 15.0 }, LiesInLee = { 900.0, 96.0, 52.0 };
 
     readonly LongAges ages;
@@ -13,7 +14,7 @@ public sealed class SeaFilled
     public readonly double[] bed, top;
     readonly double[] was, foot, brink;
     public readonly double[][] laid, cap;
-    public readonly int[] lee, toShore, toMouth;
+    public readonly int[] lee, toShore, toMouth, toArm;
     readonly int[] shares;
     readonly double edge;
 
@@ -33,6 +34,7 @@ public sealed class SeaFilled
         lee = new int[many];
         toShore = new int[many];
         toMouth = new int[many];
+        toArm = new int[many];
         shares = new int[many * Way8];
         var mouths = Mouths(brought);
         Far(toShore, c => bed[c] > 0.0 ? 0 : int.MaxValue / 2);
@@ -42,10 +44,14 @@ public sealed class SeaFilled
         double most = 1.0;
         for (int c = 0; c < many; c++) most = Math.Max(most, mouths[1][c]);
         Far(toMouth, c => mouths[1][c] <= 0.0 ? int.MaxValue / 2 : (int)Math.Floor(26.0 * (256.0 - WaterCuts.Root(Math.Floor(mouths[1][c] * 65536.0 / most))) / 256.0) * 10);
+        var arms = new bool[many];
+        for (int c = 0; c < many; c++) if (mouths[1][c] > most / 14.0) Arms(c, arms, mouths[1][c] > most / 5.0 ? 4 : 3);
+        Far(toArm, c => arms[c] ? 0 : int.MaxValue / 2);
         Caps(keptDeep);
         Shares();
         Brought(mouths);
-        for (int pass = 0; pass < 12; pass++) Slid();
+        for (int pass = 0; pass < 10; pass++) Slid(62.0);
+        for (int pass = 0; pass < 10; pass++) Slid(26.0);
         Shorewards();
     }
 
@@ -140,18 +146,46 @@ public sealed class SeaFilled
 
     int Of(int i, int j, int salt) => (int)(Seeded.Grain(ages.asked.seed + salt, i, j) * 256f);
 
+    void Arms(int mouth, bool[] arms, int many1)
+    {
+        double outX = 0.0, outY = 0.0;
+        for (int n = 0; n < 81; n++)
+        {
+            int i = n % 9 - 4, j = n / 9 - 4, c = mouth + j * wide + i;
+            if (c < 0 || c >= many || !Sea(c)) continue;
+            outX += i;
+            outY += j;
+        }
+        double length = WaterCuts.Root(Math.Max(1.0, outX * outX + outY * outY));
+        for (int a = 0; a < many1; a++)
+        {
+            double turn = Math.Floor((a - (many1 - 1) * 0.5) * 210.0 + Seeded.Grain(ages.asked.seed + 76, mouth, a) * 120.0 - 60.0);
+            double x = mouth % wide * 256.0, y = mouth / wide * 256.0, goes = 9.0 + Math.Floor(Seeded.Grain(ages.asked.seed + 77, mouth, a) * 8f);
+            for (int step = 0; step < goes * 2.0; step++)
+            {
+                turn += Math.Floor(Seeded.Grain(ages.asked.seed + 78, mouth, a * 64 + step) * 90f) - 45.0;
+                x += Math.Floor((outX * 256.0 - outY * turn) * 128.0 / (length * 256.0));
+                y += Math.Floor((outY * 256.0 + outX * turn) * 128.0 / (length * 256.0));
+                int i = (int)Math.Floor(x / 256.0), j = (int)Math.Floor(y / 256.0), c = j * wide + i;
+                if (i < 1 || j < 1 || i >= wide - 1 || j >= wide - 1 || !Sea(c)) break;
+                arms[c] = true;
+            }
+        }
+    }
+
     void Caps(bool[] keptDeep)
     {
         for (int c = 0; c < many; c++)
         {
             int x = c % wide, y = c / wide;
             if (!Sea(c)) continue;
-            double rough = Math.Floor((Rough(x, y, 9, 71) * 2.0 + Rough(x, y, 4, 72)) / 3.0), open = 256.0 - lee[c], off = toShore[c] * 0.8, mouth = Math.Min(toMouth[c] * 0.8, 4000.0);
-            double near = Math.Max(0.0, 256.0 - Math.Floor(mouth * 256.0 / 110.0)), shelf = Math.Floor((90.0 + off * 4.6 + Math.Max(0.0, Math.Min(mouth, 330.0) - 60.0) * 3.2 + open * 0.42 - rough * 1.1) * Metre / 256.0);
-            double bars = Math.Floor(near * (rough + 74.0 - open * 0.1) * Metre / 65536.0 * 1.1);
-            cap[LongAges.Gravel][c] = Math.Min(Math.Floor(Metre * 0.45), Math.Max(bars, 0.0) - (bars > 0.0 ? 0.0 : shelf));
-            cap[LongAges.Mud][c] = Math.Min(Math.Floor(Metre * 0.12), Math.Floor((lee[c] * 0.55 - 150.0 - open * 3.0 - off * 4.2 + rough * 1.3) * Metre / 256.0));
-            cap[LongAges.Boulders][c] = -Math.Floor((210.0 + off * 1.4 + Math.Min(mouth, 300.0)) * Metre / 256.0);
+            double rough = Math.Floor((Rough(x, y, 9, 71) * 2.0 + Rough(x, y, 4, 72)) / 3.0), open = 256.0 - lee[c], off = toShore[c] * 0.8, mouth = Math.Max(0.0, Math.Min(toMouth[c] * 0.8, 4000.0) + Rough(x, y, 11, 79) * 0.6 + rough * 0.15);
+            double near = Math.Max(0.0, 256.0 - Math.Floor(mouth * 256.0 / 165.0)), shelf = Math.Floor((90.0 + off * 4.6 + Math.Max(0.0, Math.Min(mouth, 330.0) - 60.0) * 3.2 + open * 0.42 - rough * 1.1) * Metre / 256.0);
+            double front = Math.Floor(near * (rough * 1.7 + Rough(x, y, 3, 81) * 0.7 + 104.0 - open * 0.06) * Metre / 65536.0 * 1.5 - (256.0 - near) * Metre / 330.0), arm = Math.Min(256.0, toArm[c] * 11.0);
+            double bars = Math.Floor((front * arm - Metre * 0.75 * (256.0 - arm)) / 256.0);
+            cap[LongAges.Gravel][c] = Math.Min(Math.Floor(Metre * 0.9), Math.Max(bars, arm < 256.0 && near > 0.0 ? Math.Min(-shelf, bars) : -shelf));
+            cap[LongAges.Mud][c] = arm < 128.0 && near > 40.0 ? bars : Math.Min(Math.Floor(Metre * 0.12), Math.Floor((lee[c] * 0.55 - 150.0 - open * 3.0 - off * 4.2 + rough * 1.3) * Metre / 256.0));
+            cap[LongAges.Boulders][c] = cap[LongAges.Gravel][c];
             if (Reef(c) || keptDeep != null && keptDeep[Fine(c)]) cap[0][c] = cap[1][c] = cap[2][c] = Never;
             brink[c] = Math.Floor(edge * (216.0 + Rough(x, y, 13, 75) * 1.1 + rough * 0.4) / 256.0);
             foot[c] = -edge - Math.Floor((1500.0 + off * 9.0 - rough * 6.0) * Metre / 256.0);
@@ -166,7 +200,7 @@ public sealed class SeaFilled
         for (int c = 0; c < many; c++)
         {
             if (!Sea(c) || !Inside(c)) continue;
-            double all = 0.0, here = Leads(c);
+            double all = 0.0, here = Leads(c), wave = Math.Max(20.0, 150.0 + Rough(c % wide, c / wide, 6, 80) * 1.3);
             int first = -1;
             for (int k = 0; k < Way8; k++)
             {
@@ -177,7 +211,7 @@ public sealed class SeaFilled
                 double drives = Math.Floor((StepX[k] * e + StepY[k] * n) * (k < 4 ? 256.0 : 181.0) / big), surf = Math.Max(0.0, 256.0 - toShore[c] * 3.0);
                 if (Reef(o)) w0 = 40.0;
                 double leads = Leads(o) - here;
-                double w = 26.0 + Math.Floor(grain * grain / 1024.0) + Math.Max(-24.0, Math.Min(90.0, leads * 3.0)) + Math.Max(-20.0, out1 * (toShore[c] > 60 ? 22.0 : 9.0)) + Math.Floor(Math.Max(0.0, drives) * (256.0 - lee[c]) * (60.0 + surf) / 60000.0);
+                double w = 26.0 + Math.Floor(grain * grain / 1024.0) + Math.Max(-24.0, Math.Min(90.0, leads * 3.0)) + Math.Max(-20.0, out1 * (toShore[c] > 60 ? 22.0 : 9.0)) + Math.Floor(Math.Max(0.0, drives) * (256.0 - lee[c]) * (60.0 + surf) * wave / 15360000.0);
                 weighs[k] = Reef(o) ? w0 : Math.Max(4.0, w);
                 all += weighs[k];
                 if (first < 0) first = k;
@@ -213,7 +247,7 @@ public sealed class SeaFilled
         double all = 0.0;
         for (int k = 0; k < LongAges.Sizes; k++)
         {
-            if (pass < Brings) goes[k][c] += Math.Floor(mouths[k][c] / Brings);
+            if (pass < Brings[k]) goes[k][c] += Math.Floor(mouths[k][c] / Brings[k]);
             all += goes[k][c];
         }
         return all;
@@ -228,7 +262,7 @@ public sealed class SeaFilled
         {
             double here = goes[k][c];
             if (here < 64.0) continue;
-            double shelf = Math.Max(0.0, Math.Min(256.0, Math.Floor((brink[c] + was[c]) * 300.0 / brink[c]))), room = Math.Floor(Math.Max(0.0, was[c] + Math.Floor((cap[k][c] - was[c]) * shelf / 256.0) - bed[c])), settles = Math.Floor((Lies[k] * (256.0 - lee[c]) + LiesInLee[k] * lee[c]) / 256.0);
+            double shelf = Math.Max(0.0, Math.Min(256.0, Math.Floor((brink[c] + was[c]) * 460.0 / brink[c]))), room = Math.Floor(Math.Max(0.0, was[c] + Math.Floor((cap[k][c] - was[c]) * shelf / 256.0) - bed[c])), settles = Math.Floor((Lies[k] * (256.0 - lee[c]) + LiesInLee[k] * lee[c]) / 256.0);
             if (apron) (room, settles) = (Math.Max(0.0, foot[c] - bed[c]), Math.Max(settles, 260.0));
             double lies = Math.Min(Math.Min(Math.Floor(here * settles / 1024.0), Math.Floor(room / 2.0)), Math.Floor(Metre * 0.4));
             bed[c] += lies;
@@ -244,9 +278,9 @@ public sealed class SeaFilled
 
     double All(int c) => laid[0][c] + laid[1][c] + laid[2][c];
 
-    void Slid()
+    void Slid(double steep)
     {
-        double rests = Math.Floor(ages.cell * 2.0 * 256.0 * 0.24), restsAcross = Math.Floor(rests * 1.4);
+        double rests = Math.Floor(ages.cell * 2.0 * steep), restsAcross = Math.Floor(rests * 1.4);
         for (int c = 0; c < many; c++)
         {
             double lies = All(c);
