@@ -282,13 +282,32 @@ public static class KitParts
 
     static void CurvedGables(KitRecipe r, string look, Vector3 lo, float span, float run, float rise, bool ridgeAlongZ, float curve, int bends)
     {
-        const float in_ = 0.06f, narrower = 0.02f;
-        foreach (float along in new[] { in_, run - in_ })
-            new Grown(r).Leaf(bends * 2, 1, (i, j) =>
+        const float thick = 0.12f, apart = 0.002f;
+        const int eaveSteps = 5;
+        float half = span * 0.5f;
+        Vector2 On(int b) => new(half * b / bends, rise * Height((float)b / bends, curve));
+        for (int end = 0; end < 2; end++)
+        {
+            int laid = 0;
+            void Put(SolidShape shape, Vector2 at, float wide, float high, float tilt)
             {
-                float t = i <= bends ? (float)i / bends : (2f * bends - i) / bends, x = Mathf.Lerp(narrower, span - narrower, i / (2f * bends)), y = j == 0 ? 0f : rise * Height(t, curve) + RoofThick * 0.5f;
-                return lo + (ridgeAlongZ ? new Vector3(x, y, along) : new Vector3(along, y, x));
-            }, look);
+                float into = thick * 0.5f + apart * laid++, along = end == 0 ? into : run - into;
+                r.Add(shape, look, lo + (ridgeAlongZ ? new Vector3(at.x, at.y, along) : new Vector3(along, at.y, at.x)), new Vector3(wide, high, thick), ridgeAlongZ ? Quaternion.Euler(0f, 0f, tilt) : Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(0f, 0f, -tilt));
+            }
+            var last = On(bends - 1);
+            Put(SolidShape.Prism, new Vector2(half, (last.y + rise) * 0.5f), span - last.x * 2f, rise - last.y, 0f);
+            for (int b = 1; b < bends; b++)
+            {
+                Vector2 from = On(b - 1), to = On(b), way = (to - from).normalized, down = new(way.y, -way.x);
+                Put(SolidShape.Box, new Vector2(half, to.y * 0.5f), span - to.x * 2f, to.y, 0f);
+                int steps = b == 1 ? eaveSteps : 1;
+                for (int k = 1; k < steps; k++) Put(SolidShape.Box, new Vector2(half, to.y * k / steps * 0.5f), span - to.x * 2f * k / steps, to.y * k / steps, 0f);
+                float length = (to - from).magnitude, deep = (to.x - from.x) * (to.y - from.y) / length / steps, tilt = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg;
+                var mid = (from + to) * 0.5f + down * (deep * 0.5f);
+                Put(SolidShape.Box, mid, length, deep, tilt);
+                Put(SolidShape.Box, new Vector2(span - mid.x, mid.y), length, deep, -tilt);
+            }
+        }
     }
 
     static float Height(float t, float curve) => Mathf.Lerp(t, Mathf.Sin(t * Mathf.PI * 0.5f), curve);
