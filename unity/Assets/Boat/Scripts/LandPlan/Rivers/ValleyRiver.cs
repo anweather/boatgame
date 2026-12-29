@@ -1,4 +1,4 @@
-// The valley isle's river (#1756): what the 5e game's file has as a painted stripe from the walled rock to the lake, made a river from its spring under that rock to the sea: down the slope in steps and over two falls, across the stones it has filled the valley with, in bends through the meadow, into the lake and out of it through the ridge, and along behind a spit of sand to its mouth; a brook to the lake from the west, a rill to the river from the east. The rock over the spring stands as a wall of its own (RiverWall), with a hollow where the water comes out.
+// The valley isle's river (#1756): what the 5e game's file has as a painted stripe from the walled rock to the lake, made a river from its spring under that rock to the sea: down the slope in steps and over two falls, across the stones it has filled the valley with, in bends through the meadow, into the lake and out of it through the ridge, and along behind a spit of sand to its mouth; a brook to the lake from the west, a rill to the river from the east. The isle's two other stripes, on the high ground in the south and the east, are made rivers by the rules alone (RiverRules). The rock over the spring stands as a wall of its own (RiverWall), with a hollow where the water comes out.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,18 +25,28 @@ public static class ValleyRiver
 
     static readonly RiverAsked[] West = { new(-196f, 24f, 14f, 0.5f, 0.6f), new(-170f, 12f, 8.2f, 0.6f, 0.7f), new(-134f, -18f, 5.6f, 0.8f, 1.2f), new(-98f, -52f, 4.4f, 0.9f, 1.3f), new(-72f, -92f, 3.5f, 1f, 1.1f), new(-44f, -122f, 2.72f, 1.1f, 0.3f), new(-28f, -136f, 2.7f, 1.3f, 0f) };
 
-    public static RiverLand Of(Func<Vector2, float> before)
+    public static readonly Vector2 ReedLake = new(806f, 88f);
+
+    static readonly (string name, Vector2[] line, float come)[] Others =
+    {
+        ("south river", new Vector2[] { new(3f, -556f), new(9f, -579f), new(3f, -609f), new(-40f, -669f), new(-75f, -729f), new(-81f, -774f), new(-63f, -849f), new(-31f, -909f), new(-6f, -969f), new(2f, -1005f), new(0f, -1044f), new(-6f, -1080f), new(-8f, -1096f) }, 160f),
+        ("cove brook", new Vector2[] { new(2f, -540f), new(1f, -515f), new(3f, -489f), new(0f, -459f), new(1f, -440f), new(3f, -428f) }, 0f),
+        ("east river", new Vector2[] { new(778f, 70f), new(759f, 57f), new(699f, 49f), new(639f, 30f), new(579f, 18f), new(530f, 10f), new(496f, 5f), new(466f, 1f), new(446f, -8f), new(434f, -18f) }, 120f),
+    };
+
+    public static RiverLand Of(Func<Vector2, float> before, Func<Vector2, bool> sea = null)
     {
         var main = new RiverCourse("river", Seed, Down);
-        var falls = main.falls;
         var courses = new List<RiverCourse> { main, new("outlet", Seed + 100, Out), new("rill", Seed + 200, East), new("brook", Seed + 300, West) };
+        foreach (var (name, line, come) in Others) courses.Add(new RiverCourse(name, Seed + 100 + 100 * courses.Count, RiverRules.Down(line, before, come)) { plain = true });
         var stills = new List<RiverStill>
         {
             new() { name = "spring", kind = RiverStill.Kind.Spring, at = Spring, half = new Vector2(9.5f, 8f), level = SpringLevel, deep = 6f, shelf = 0.3f, ragged = 1.2f, seed = Seed + 1 },
-            Under(falls[0], 2.6f, 1.3f, 2),
-            Under(falls[1], 5.2f, 2.3f, 4),
             new() { name = "lake", kind = RiverStill.Kind.Lake, at = Lake, half = LakeHalf, level = LakeLevel, deep = 4.2f, shelf = 0.075f, ragged = 4.5f, seed = Seed + 6 },
+            new() { name = "reed lake", kind = RiverStill.Kind.Lake, at = ReedLake, half = new Vector2(33f, 30f), level = before(ReedLake + new Vector2(-42f, 0f)) - 0.75f, deep = 2.6f, shelf = 0.09f, ragged = 3.5f, seed = Seed + 8 },
         };
+        stills.Add(RiverRules.Head(courses[4]));
+        stills.Add(RiverRules.Head(courses[5]));
         var more = new List<RiverSource>();
         for (int k = 0; k < 28; k++)
         {
@@ -45,41 +55,19 @@ public static class ValleyRiver
             var rim = Lake + new Vector2(way.x * (LakeHalf.x + 6f), way.y * (LakeHalf.y + 6f));
             more.Add(new RiverSource { at = rim, high = LakeLevel + 0.75f, slope = 0.03f });
         }
-        var land = new RiverLand(Seed, before, courses, stills, more, Worked) { seaward = Seaward };
+        var land = new RiverLand(Seed, before, courses, stills, more, Worked) { seaward = Seaward, sea = sea };
         var rock = new RiverWall { foot = RockFoot - 3f, top = p => RockTop(p) + 3.2f * RiverNoise.At(Seed + 46, p.x / 13f, p.y / 13f) + 1.6f * RiverNoise.At(Seed + 47, p.x / 4.1f, p.y / 4.1f), hollow = Spring + new Vector2(0f, 14f), hollowWide = 6.5f, hollowHigh = 11f, hollowDeep = 5f, seed = Seed + 50 };
         foreach (var (e, n) in new[] { (-1f, 1f), (-1f, 0.2f), (-1f, -0.55f), (-0.86f, -0.92f), (-0.5f, -1.02f), (-0.1f, -0.92f), (0.3f, -1.0f), (0.75f, -1.03f), (0.97f, -0.8f), (1.02f, -0.3f), (1f, 0.4f), (1f, 1f) }) rock.line.Add(RockAt + new Vector2(e * RockHalf.x, n * RockHalf.y));
         land.walls.Add(rock);
-        for (int k = 0; k < falls.Count; k++) land.walls.Add(Horseshoe(land, falls[k], stills[k + 1], Seed + 70 + k * 20));
-        foreach (var wall in land.walls) wall.under = p => land.At(p).ground;
+        foreach (var course in courses) RiverRules.WithFalls(land, course);
+        rock.under = p => land.At(p).ground;
         return land;
     }
-
-    static RiverStill Under(RiverFall fall, float round, float deep, int salt) => new() { name = "under a fall", kind = RiverStill.Kind.UnderAFall, at = fall.at + fall.way * (round * 0.72f), half = new Vector2(round, round), level = fall.foot, deep = deep, shelf = 0.55f, ragged = 0.35f, seed = Seed + salt };
 
     static float RockTop(Vector2 p)
     {
         float u = Mathf.Clamp01(Mathf.Abs(p.x - RockAt.x + 4f) / (RockHalf.x + 6f));
         return RockFoot + RockHigh * (1f - 0.55f * u * u * u);
-    }
-
-    static RiverWall Horseshoe(RiverLand land, RiverFall fall, RiverStill pool, int seed)
-    {
-        const int Parts = 26;
-        var wall = new RiverWall { foot = fall.foot - 0.7f, blocks = 0.42f, leans = 0.35f, seed = seed };
-        var left = new Vector2(-fall.way.y, fall.way.x);
-        for (int k = 0; k <= Parts; k++)
-        {
-            float turn = (0.5f - k / (float)Parts) * 0.68f;
-            var way = left * -RiverNoise.Wave(turn) - fall.way * RiverNoise.Wave(turn + 0.25f);
-            wall.line.Add(pool.at + way.normalized * (pool.half.x + 0.55f));
-        }
-        wall.top = p =>
-        {
-            var off = p - fall.at;
-            float aside = Mathf.Abs(off.x * left.x + off.y * left.y), behind = land.At(p + (p - pool.at).normalized * 2.4f).ground;
-            return Mathf.Lerp(fall.top - 0.16f, Mathf.Max(behind + 0.12f, fall.foot + 0.2f), RiverNoise.Ease(fall.half * 0.75f, fall.half + 0.9f, aside));
-        };
-        return wall;
     }
 
     static float Seaward(Vector2 p) => RiverNoise.Ease(SeawardFrom - 22f, SeawardFrom + 4f, p.x - p.y);

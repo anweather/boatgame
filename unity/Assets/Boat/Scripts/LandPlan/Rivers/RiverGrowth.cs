@@ -38,6 +38,8 @@ public static class RiverGrowth
 
     static float U(RiverLand land, int i, int j, int what) => RiverNoise.Hash(land.seed + 80 + what, i, j);
 
+    static bool Sheer(RiverLand land, Vector2 p, float ground) => Mathf.Max(Mathf.Abs(land.At(p + new Vector2(0.5f, 0f)).ground - ground), Mathf.Abs(land.At(p + new Vector2(0f, 0.5f)).ground - ground)) > 0.42f;
+
     static bool Kept(RiverLand land, RiverThings things, Vector2 p, float more)
     {
         foreach (var k in things.kept)
@@ -71,7 +73,7 @@ public static class RiverGrowth
             if (drift * 0.7f + clump * 0.3f > 0.05f - 0.12f * lake && pick < 0.95f * lake && beyond > 1.2f) Put(IslandPlant.SwordGrass, 3, 0.8f + 0.5f * grown, 1.25f + 0.2f * drift);
             return;
         }
-        if (up < 0.04f || Kept(land, things, p, 0f)) return;
+        if (up < 0.04f || Kept(land, things, p, 0f) || Sheer(land, p, here.ground)) return;
         if (sand > 0.5f)
         {
             if (up > 0.6f && pick < 0.7f * Mathf.Clamp01(0.25f + 1.6f * drift + 0.5f * (up - 0.9f))) Put(IslandPlant.Marram, 2, 0.7f + 0.5f * grown, 1f, 0.05f);

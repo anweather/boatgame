@@ -111,7 +111,7 @@ public sealed class ValleyIsleDress
         return dress;
     }
 
-    public static RiverGround Rivered(IsleFileGround ground) => new RiverGround(ground, ValleyRiver.Of(ground.HeightAt));
+    public static RiverGround Rivered(IsleFileGround ground) => new RiverGround(ground, ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea));
 
     ValleyPlace Lay(int c, HashSet<string> used)
     {

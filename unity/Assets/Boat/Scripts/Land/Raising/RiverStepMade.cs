@@ -24,9 +24,10 @@ public sealed partial class RiverRaisingStep : RaisingStep
         g.land = ground.land;
         var water = LowWork.Run(() => new RiverWater(ground.land));
         g.things = new RiverThings(ground.land, ground.Look(MadeLook.Cliff));
+        var growing = LowWork.Run(() => RiverGrowth.Grow(ground.land, g.things));
         g.laid = new List<RiverThings.Piece>[3];
         LowWork.For(0, g.laid.Length, k => g.laid[k] = g.things.Made(k));
-        g.grown = RiverGrowth.Grow(ground.land, g.things);
+        g.grown = growing.Result;
         g.stood = new[] { Stood(g.grown.FindAll(p => p.kind != IslandPlant.Birch), "downs"), Stood(g.grown.FindAll(p => p.kind == IslandPlant.Birch), "pines") };
 
         IslandPlantStand.Laid Stood(List<PlantedPiece> pieces, string biome)

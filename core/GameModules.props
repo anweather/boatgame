@@ -427,6 +427,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverGrowth.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverLand.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverNoise.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverRules.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverStoneShape.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverThings.cs"                       Module="landplan" />

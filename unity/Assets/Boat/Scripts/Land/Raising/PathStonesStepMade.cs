@@ -43,7 +43,7 @@ public sealed partial class PathStonesStep : RaisingStep
         if (fine != null)
         {
             stones ??= new PathStones();
-            fine.Bank(stones);
+            if (island.plan.made is not RiverGround) fine.Bank(stones);
         }
         var g = island.Of<Made>();
         g.pieces = stones == null || stones.verts.Count == 0 ? null : Cut(stones);

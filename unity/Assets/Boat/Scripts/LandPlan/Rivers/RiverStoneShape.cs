@@ -92,7 +92,7 @@ public static class RiverStoneShape
 
     public static void Into(RiverThings.Piece piece, RiverWall wall, Color rock, int level)
     {
-        float every = (level == 0 ? 0.55f : level == 1 ? 1.1f : 3f) * Mathf.Max(wall.blocks, level == 0 ? 0.45f : 0.6f), one = wall.blocks, tallest = 0f;
+        float every = (level == 0 ? 0.55f : level == 1 ? 1.1f : 1.9f) * Mathf.Max(wall.blocks, level == 0 ? 0.45f : 0.6f), one = wall.blocks, tallest = 0f;
         var line = new List<Vector2>();
         for (int k = 1; k < wall.line.Count; k++)
         {

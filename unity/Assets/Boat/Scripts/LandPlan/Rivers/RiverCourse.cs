@@ -40,6 +40,7 @@ public sealed class RiverCourse
 
     public readonly int seed;
     public readonly string name;
+    public bool plain;
     public readonly RiverStep[] steps;
     public readonly List<RiverFall> falls = new();
 
@@ -194,7 +195,7 @@ public sealed class RiverCourse
             s.quick = Mathf.Clamp01(here / 0.05f) * 0.35f + Mathf.Clamp01(here / 0.3f) * 0.65f;
             float riffle = (1f - s.pool) * (1f - s.fall);
             s.half *= 1f + 0.22f * riffle - 0.1f * s.pool * (1f - s.fall) + 0.14f * RiverNoise.Along(seed + 4, k / 11f);
-            s.deep = Mathf.Lerp(Mathf.Lerp(0.17f, 0.36f + 0.2f * s.half, s.pool), Mathf.Lerp(0.2f, 0.75f, s.pool), s.fall) * Mathf.Lerp(1f, 0.75f, s.sand);
+            s.deep = Mathf.Lerp(Mathf.Lerp(0.22f, 0.42f + 0.22f * s.half, s.pool), Mathf.Lerp(0.2f, 0.75f, s.pool), s.fall) * Mathf.Lerp(1f, 0.75f, s.sand);
             s.stone = Mathf.Lerp(Mathf.Lerp(0.05f, 0.24f, RiverNoise.Ease(0.004f, 0.05f, s.steep)) * Mathf.Lerp(1.35f, 0.7f, s.pool), 0.62f, s.fall) * (1f - 0.9f * s.sand);
         }
         Smoothed(to);

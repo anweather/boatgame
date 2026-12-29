@@ -127,14 +127,15 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         var areas = new List<FineArea>();
         foreach (var course in land.courses)
         {
+            int every = course.plain ? 2 : 1;
             for (float s = 0f; s < course.Length; s += FineEvery)
             {
                 RiverStep from = course.At(s), to = course.At(Mathf.Min(s + FineEvery, course.Length)), middle = course.At(Mathf.Min(s + FineEvery * 0.5f, course.Length));
                 var ahead = to.at - from.at;
                 float turn = Turn(ahead), wide = 2f * middle.half;
                 var at = centre + (from.at + to.at) * 0.5f;
-                areas.Add(new FineArea(at, wide * 0.8f, ahead.magnitude, turn));
-                areas.Add(new FineArea(at, wide + 2f * (FineBeyond + 2.5f * Mathf.Abs(middle.bend)), ahead.magnitude + 5f, turn, true));
+                areas.Add(new FineArea(at, wide * 0.8f, ahead.magnitude, turn, false, every));
+                areas.Add(new FineArea(at, wide + 2f * (FineBeyond + 2.5f * Mathf.Abs(middle.bend)), ahead.magnitude + 5f, turn, true, every));
             }
         }
         foreach (var still in land.stills)

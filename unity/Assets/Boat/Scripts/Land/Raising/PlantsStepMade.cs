@@ -82,6 +82,12 @@ public sealed partial class PlantsStep : RaisingStep
             plan.cay.OffThePlaces(g.inland, p => new Vector2(p.at.x, p.at.z), p => p.Reach);
             plan.cay.OffThePlaces(g.fallen, f => f.Middle, f => f.length * 0.5f);
         }
+        if (plan.made is RiverGround river)
+        {
+            g.beach.RemoveAll(p => river.land.Grows(p.Local, BeachPlants.IsWrack(p.kind) ? 0.5f : RiverGrowth.Wide));
+            g.flora.RemoveAll(p => river.land.Grows(p.Local, RiverGrowth.Wide));
+            g.inland.RemoveAll(p => river.land.Grows(p.Local, RiverGrowth.Wide));
+        }
         if (plan.Grown == null) return;
         var zones = new GrownForest.Zones(plan);
         GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));

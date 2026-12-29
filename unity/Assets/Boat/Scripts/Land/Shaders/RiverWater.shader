@@ -100,7 +100,7 @@ Shader "Boat/River Water"
                 float gone = lerp(0.55, 2.3, quick) * (1.0 - 0.75 * slack) * 2.38;
                 float2 a0 = still - float2(0.0, gone * flow.first), b0 = still - float2(0.0, gone * flow.second) + 31.7;
                 float stirred = saturate(churn * 1.2);
-                float rough = lerp(lerp(0.05, 0.022, slack), 0.13, quick) + 0.12 * stirred;
+                float rough = lerp(lerp(0.085, 0.026, slack), 0.15, quick) + 0.12 * stirred;
                 float2 e = float2(0.045 + footprint * 0.5, 0.0);
                 float h = lerp(Swell(a0, q, slack), Swell(b0, q, slack), flow.share);
                 float hx = lerp(Swell(a0 + e.xy, q + e.xy, slack), Swell(b0 + e.xy, q + e.xy, slack), flow.share);
@@ -116,17 +116,18 @@ Shader "Boat/River Water"
                 half3 pool = lerp(half3(0.034, 0.05, 0.024), half3(0.012, 0.03, 0.022), saturate(deep * 0.75)), blue = lerp(half3(0.09, 0.21, 0.2), half3(0.008, 0.075, 0.12), saturate(deep * 0.3));
                 half3 body = lerp(pool, blue, saturate(sandy * 1.2)) * day;
                 float hides = 1.0 - exp(-through * lerp(1.05, 0.55, sandy));
-                float wet = 0.3 * smoothstep(0.0, 0.05, deep) * (1.0 - 0.6 * sandy);
+                float bent = (h - 0.5) * 1.5 * middling * (1.0 - 0.6 * slack);
+                float wet = (0.5 + 0.55 * bent) * smoothstep(0.0, 0.05, deep) * (1.0 - 0.6 * sandy);
                 hides = max(hides, wet);
 
                 float3 bounced = reflect(view, n);
                 bounced.y = max(abs(bounced.y), 0.02);
                 bounced = normalize(bounced);
-                float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(-view, n)), 5.0);
+                float fresnel = 0.035 + 0.965 * pow(1.0 - saturate(dot(-view, n)), 5.0);
                 fresnel = min(fresnel, lerp(0.62, 0.42, quick)) * (1.0 - 0.35 * quick);
                 float overBank = smoothstep(0.04, 0.42 - 0.24 * slack, bounced.y + 0.12 * (hump - 0.5));
-                half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 0.92, overBank);
-                float gleam = pow(saturate(dot(bounced, sun)), lerp(420.0, 160.0, quick)) * lit * lerp(2.4, 1.6, quick);
+                half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 1.1, overBank);
+                float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick);
 
                 float2 stretch = float2(2.7, 1.05);
                 float tearA = Noise(a0 * stretch) * 0.5 + Noise(a0 * stretch * 2.7 + 5.0) * 0.3 + Noise(a0 * stretch * 6.9 + 9.0) * 0.2;
@@ -144,8 +145,8 @@ Shader "Boat/River Water"
                 white = saturate(white + drift * (1.0 - quick));
                 white *= smoothstep(0.0, 0.035, deep);
 
-                float web = abs(Noise(q * 3.1 + leaned * 2.0 + t * 0.31) - 0.5) + abs(Noise(q * 5.3 - t * 0.37 + 11.0) - 0.5);
-                float danced = pow(saturate(1.0 - web * 2.1), 4.0) * exp(-deep * 1.1) * smoothstep(0.03, 0.2, deep) * lit * fine * (1.0 - quick) * 0.16;
+                float web = 0.45 * abs(h - 0.5) + abs(Noise(q * 3.1 + leaned * 2.0 + t * 0.31) - 0.5) + abs(Noise(q * 5.3 - t * 0.37 + 11.0) - 0.5);
+                float danced = pow(saturate(1.0 - web * 1.8), 4.0) * exp(-deep * 1.1) * smoothstep(0.02, 0.12, deep) * lit * middling * (1.0 - 0.7 * quick) * 0.3;
 
                 float f = saturate(fresnel) * smoothstep(0.0, 0.06, deep);
                 float a = 1.0 - (1.0 - hides) * (1.0 - f);

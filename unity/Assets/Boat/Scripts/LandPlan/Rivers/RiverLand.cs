@@ -79,6 +79,7 @@ public sealed partial class RiverLand
     readonly float[] fill;
     public readonly Vector2 low, high;
     public Func<Vector2, float> seaward;
+    public Func<Vector2, bool> sea;
 
     public RiverLand(int seed, Func<Vector2, float> before, List<RiverCourse> courses, List<RiverStill> stills, List<RiverSource> more = null, Func<Vector2, float, float> worked = null)
     {
@@ -155,6 +156,7 @@ public sealed partial class RiverLand
     {
         float was = before(p), filled = FillAt(p);
         if (seaward != null && filled > was) filled -= 40f * seaward(p);
+        if (filled > was - 1.5f && sea != null && sea(p)) filled = -1000f;
         if (filled > was - 1.5f)
         {
             float rolls = 0.22f * RiverNoise.At(seed + 11, p.x / 19f, p.y / 19f) + 0.09f * RiverNoise.At(seed + 12, p.x / 6f, p.y / 6f);
@@ -166,7 +168,12 @@ public sealed partial class RiverLand
     public bool Beside(Vector2 p, int course, out RiverSpot place)
     {
         place = default;
-        if (!index.TryGetValue(Key(Down(p.x / Cell), Down(p.y / Cell)), out var here)) return false;
+        return index.TryGetValue(Key(Down(p.x / Cell), Down(p.y / Cell)), out var here) && Beside(p, course, here, out place);
+    }
+
+    bool Beside(Vector2 p, int course, List<(int course, int station)> here, out RiverSpot place)
+    {
+        place = default;
         float best = Reach * Reach;
         int found = -1;
         foreach (var (c, k) in here)
@@ -231,7 +238,8 @@ public sealed partial class RiverLand
         {
             float wide = 1.6f + 1.7f * s.half * sharp;
             bar = sharp * (1f - RiverNoise.Ease(wide * 0.8f, wide * 1.35f, beyond));
-            cut = beyond * 0.1f + 0.06f * RiverNoise.Wave(beyond / 3.1f) * Mathf.Clamp01(beyond) + Mathf.Max(beyond - wide, 0f) * 0.45f;
+            float focus = s.half * 5.2f / Mathf.Max(Mathf.Abs(s.bend), 0.05f);
+            cut = beyond * 0.1f + 0.06f * RiverNoise.Wave(beyond / 3.1f) * Mathf.Clamp01(beyond) + Mathf.Max(beyond - wide, 0f) * 0.45f + Mathf.Max(beyond + s.half - focus * 0.6f, 0f) * 1.1f;
         }
         float rise = Mathf.Lerp(plain, cut, sharp);
         rise = Mathf.Lerp(rise, beyond * 0.5f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * 0.85f;
@@ -241,6 +249,15 @@ public sealed partial class RiverLand
     float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.3f * RiverNoise.At(seed + 40, p.x / 3.7f, p.y / 3.7f) + 0.14f * RiverNoise.At(seed + 41, p.x / 1.1f, p.y / 1.1f));
 
     float Dune(float place, float beyond) => RiverNoise.Ease(4f, 9f, beyond) * (0.45f + 0.45f * RiverNoise.At(seed + 38, place / 5.3f, beyond / 4.1f) + 0.2f * RiverNoise.At(seed + 39, place / 1.9f, beyond / 1.7f));
+
+    public bool Grows(Vector2 p, float within)
+    {
+        for (int c = 0; c < courses.Count; c++)
+            if (Beside(p, c, out var place) && Mathf.Abs(place.aside) < place.step.half + (place.step.half < 1.4f ? within * 0.35f : within)) return true;
+        foreach (var still in stills)
+            if (still.Out(p) < within * 0.5f) return true;
+        return false;
+    }
 
     public bool WaterNear(Vector2 p)
     {
@@ -277,8 +294,9 @@ public sealed partial class RiverLand
     {
         var here = new RiverHere { ground = Base(p), level = -1000f };
         float top = here.ground;
-        for (int c = 0; c < courses.Count; c++)
-            if (Beside(p, c, out var place)) Run(p, place, top, ref here);
+        if (index.TryGetValue(Key(Down(p.x / Cell), Down(p.y / Cell)), out var beside))
+            for (int c = 0; c < courses.Count; c++)
+                if (Beside(p, c, beside, out var place)) Run(p, place, top, ref here);
         foreach (var still in stills) Stand(p, still, top, ref here);
         return here;
     }
