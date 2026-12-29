@@ -201,15 +201,15 @@ public static partial class PeopleShapes
                 }
                 break;
             case Thing.Rake:
-                b.Tube(Bone, new Vector3(0f, 0.13f, -0.04f), new Vector3(0f, -0.64f, 0.2f), 0.012f, 0.012f, 5);
+                b.Tube(Skin, new Vector3(0f, 0.13f, -0.04f), new Vector3(0f, -0.64f, 0.2f), 0.012f, 0.012f, 5);
                 b.Tube(Dark, new Vector3(-0.1f, -0.64f, 0.2f), new Vector3(0.1f, -0.64f, 0.2f), 0.016f, 0.016f, 4);
                 for (int k = -2; k <= 2; k++) b.Tube(Dark, new Vector3(k * 0.045f, -0.64f, 0.2f), new Vector3(k * 0.045f, -0.69f, 0.19f), 0.007f, 0.005f, 3);
                 break;
             case Thing.Staff:
-                b.Tube(Bone, new Vector3(0f, 0.05f, 0f), new Vector3(0f, -0.69f, 0.06f), 0.014f, 0.012f, 5);
+                b.Tube(Skin, new Vector3(0f, 0.05f, 0f), new Vector3(0f, -0.69f, 0.06f), 0.014f, 0.012f, 5);
                 break;
             case Thing.Tub:
-                b.Tube(Bone, new Vector3(-ShoulderSide, -0.06f, 0.05f), new Vector3(-ShoulderSide, 0.06f, 0.05f), 0.08f, 0.098f, 8);
+                b.Tube(Skin, new Vector3(-ShoulderSide, -0.06f, 0.05f), new Vector3(-ShoulderSide, 0.06f, 0.05f), 0.08f, 0.098f, 8);
                 b.Ball(Dark, new Vector3(-ShoulderSide, 0.055f, 0.05f), 0.08f, 3, 7, 0.5f);
                 break;
             case Thing.BoneStick:
