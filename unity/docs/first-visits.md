@@ -26,7 +26,9 @@ Each number is one run.
 
 - With a kept store: moving after 25.7 and 26.3 s, now 26.5 and 25.7; at the dock the longest 136 and 111, now 128 and 114.
 - **The bounds** hold but one: a stop of 0.9 s at the start in one run of the dock's six. The dark ended while a worker still had the last of home's chapter in hand, a form of the land, and the
-  drawing waited for it: 641 ms in one more run of three with the driver traced. Nobody has moved yet when it comes. The dark waiting for that chapter would end it; not done.
+  drawing waited for it: 641 ms in one more run of three with the driver traced. Mended the same day: home's two chapters are made ready side by side and the dark waits for both (`first-met.md`).
+  Ten more empty starts, the same build with the two changed parts put in: every stop at most 116 ms, moving after 30.4 to 34.1 s, the dark kept for them once, 0.04 s, and in two more after them 0.3 and 0.4 s, at most 110 ms; three beside them without the mend 32.3 to 33.8 s.
+  Three with a kept store: 25.5 to 25.8 s, nothing waited for.
 - Mawas is jumped to as soon as one can move, before the ice's chapter is ready: hence its 764 and 454. A player who sails there has it ready long before.
 
 ## Since the low haze, 28 and 29 December

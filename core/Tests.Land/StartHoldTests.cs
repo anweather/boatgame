@@ -1,4 +1,4 @@
-// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then once what one sees from there stands, or once a far shape stands in for it, or a while after with neither; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
+// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then once what one sees from there stands, or once a far shape stands in for it, or a while after with neither, and once the shaders the first sight is drawn with are ready, waited for a few seconds at most; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
 using NUnit.Framework;
 
 public class StartHoldTests
@@ -33,6 +33,40 @@ public class StartHoldTests
         Assert.AreEqual(8f, LetGoAfter(new StartHold(), 2f, 8f, standsInAt: 9f), "the island itself is let in as soon as it stands");
         Assert.AreEqual(18f, LetGoAfter(new StartHold(), 2f, 40f, standsInAt: 18f), "with nothing drawn there one would see it come out of an empty sea");
         Assert.AreEqual(25f, LetGoAfter(new StartHold(), 25f, 40f, standsInAt: 3f), "and never before the ground");
+    }
+
+    static float LetGoWithForms(float groundAt, float formsAt, float step = 0.5f)
+    {
+        var hold = new StartHold();
+        for (float t = step; t < 2000f; t += step)
+        {
+            hold.FormsInHand = t < formsAt;
+            if (!hold.Step(step, t >= groundAt, t >= groundAt, false, false)) return t;
+        }
+        return float.PositiveInfinity;
+    }
+
+    [Test, Category("Smoke")]
+    public void TheDarkEndsWithTheFirstSightsShadersReadyButWaitsForThemOnlyAWhile()
+    {
+        Assert.AreEqual(21.5f, LetGoWithForms(20f, 21.5f), "the last form came a moment after the ground");
+        Assert.AreEqual(20f, LetGoWithForms(20f, 12f), "nothing is waited for where they are ready before it");
+        Assert.AreEqual(20f, LetGoWithForms(20f, 0f), "nor where a build makes none ready");
+        Assert.AreEqual(20f + StartHold.FormsFor, LetGoWithForms(20f, float.PositiveInfinity), "and never for long");
+        Assert.AreEqual(90f, LetGoWithForms(90f, 60f), "nor instead of the ground");
+    }
+
+    [Test]
+    public void OnlyTheTimeTheFormsAloneHeldIsTheirs()
+    {
+        var hold = new StartHold { FormsInHand = true };
+        hold.Step(10f, false, false, false, false);
+        Assert.AreEqual((0f, true), (hold.WaitedForForms, hold.Holds));
+        hold.Step(8f, true, true, false, false);
+        Assert.AreEqual((0f, true), (hold.WaitedForForms, hold.Holds), "the long frame the ground came in is not theirs");
+        hold.FormsInHand = false;
+        Assert.IsFalse(hold.Step(1f, true, true, false, false));
+        Assert.AreEqual(1f, hold.WaitedForForms);
     }
 
     [Test, Category("Smoke")]

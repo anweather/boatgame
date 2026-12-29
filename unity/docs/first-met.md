@@ -46,7 +46,7 @@ On 2026-12-24 nothing was made ready: no collection, `m_PreloadedShaders` empty.
 (161 forms, no states): on a Mac with no kept shaders it took 51 s before the first scene, and held none of the forms that stop the game
 (`first-visits.md`). A build for a machine with a recording of its own leaves that list out (`Editor/ShadersMetLeftOut`); the PC has none, so its
 build has the list as before. `KitDrawn.WarmLooks` still stands and is still called (`CitiesInWorld.Awake`, `CityScene`), but it reads the
-paintings' colours and touches no shader. The dark screen (`StartHold`) waits for the ground alone, never for the shaders.
+paintings' colours and touches no shader. The dark screen (`StartHold`) waited for the ground alone, never for the shaders; since 29 December also for home's two chapters, below.
 
 ## What is built
 
@@ -72,7 +72,8 @@ paintings' colours and touches no shader. The dark screen (`StartHold`) waits fo
   without them makes nothing ready, for without them each form holds the game as long as its first drawing would.
 - **The pace:** behind the dark home's first two chapters are made ready whole; after them, and while one plays, 3 ms a frame and at most 4 forms, as
   many as fit by the dearest of late; time taken over is paid back by frames that make none. On the Mac the states are made on Unity's workers, a quarter of them
-  at most. No frame waits for them but one: a step of the bodies waits for whatever a worker is in the middle of. With a third chapter
+  at most. **The dark waits for home's two chapters** (`StartHold.FormsInHand`, told by `WarmAhead`): once the ground lets the player go it stays until both are ready, five seconds at most, for else
+  the first picture stood still for the last of them (0.6 and 0.9 s, 2 of 9 starts). Waiting for the first alone was tried and is not enough: 1.1 s in 1 start of 11. The two are made side by side, for one after the other took 1.6 s longer. With a kept store, or with no recording, there is nothing to wait for. No frame waits for them but one: a step of the bodies waits for whatever a worker is in the middle of. With a third chapter
   whole behind the dark that was 1.4 s, once, so only two are.
 - **A list older than the build** does no harm: a form its shader has no more is skipped by Unity, a text no longer asked for is compiled for nothing.
 - **What it cannot promise:** a form cannot be cut in two. On Direct3D 11 one that takes 40 ms holds a frame 40 ms; it goes
