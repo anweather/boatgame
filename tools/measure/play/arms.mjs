@@ -49,7 +49,11 @@ try {
   await editor.seconds(1.5);
   const aims = await ev('return (s.AimsAtSomething ? "aims at something" : "aims at nothing") + ", hands " + (s.Holding[0] == null && s.Holding[1] == null ? "empty" : "holding") + (s.Robot != null ? ", the robot body" : ", plain arms");');
   console.log(`aboard the raft, looking up: ${aims}`);
-  if (/aims at something|holding/.test(aims)) ok = false;
+  if (/aims at something|holding/.test(aims)) {
+    ok = false;
+    const at = await ev('return "a rope to tie " + s.TieAt.HasValue + ", a thing held fast " + (s.LookingAt != null ? s.LookingAt.name : "none") + ", a hand to help " + (s.CouldHelp != null) + ", a loose thing " + s.LooseAt.HasValue + ", a boat to board " + (s.CouldBoard != null);');
+    console.log(`NOT  the arms can only be tried with nothing to take: ${at}`);
+  }
   for (const [name, side, fields, button] of held) {
     await hold(null, null);
     const rest = await wrists();
