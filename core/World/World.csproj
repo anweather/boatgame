@@ -85,6 +85,17 @@
     <Compile Include="$(Game)Faces/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/KeepSoon.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/ClimbLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/SharedThing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/HandsOnThings.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/LongCarry.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/BetweenTwo.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/BetweenSaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/HandsBetween.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/CoalByHand.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/MastByTwo.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/BetweenSites.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/BetweenSwitch.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/HandsAt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/ClothWing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/WingDay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/WingText.cs" Link="Game/%(Filename)%(Extension)" />

@@ -44,15 +44,13 @@ public static class World
     public static float Toward(float from, float to)
     {
         float d = to - from;
-        if (d >= -Half && d < Half) return d;
-        return d - Around * Mathf.Floor((d + Half) / Around);
+        return d >= -Half && d < Half ? d : d - Around * Mathf.Floor((d + Half) / Around);
     }
 
     public static float Near(float x, float to)
     {
         float d = x - to;
-        if (d >= -Half && d < Half) return x;
-        return x - Around * Mathf.Floor((d + Half) / Around);
+        return d >= -Half && d < Half ? x : x - Around * Mathf.Floor((d + Half) / Around);
     }
 
     public static Vector2 Near(Vector2 at, Vector2 to) => new Vector2(Near(at.x, to.x), at.y);

@@ -146,6 +146,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void RopeHand(int hands) => RopeHandRpc(hands);
     public void ThirdText(string text) => ThirdTextRpc(text);
     public void ThirdHummed(int hand, float ratio, float loud, double since) => ThirdHummedRpc(hand, ratio, loud, since);
+    public void Between(float[] said)
+    {
+        if (IsServer) BetweenToldRpc(said);
+        else BetweenAskedRpc(said);
+    }
+
     public void BasketSaid(float[] told) => BasketSaidRpc(told);
     public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
     public void DeepBellSaid(float[] told) => DeepBellSaidRpc(told);
@@ -243,6 +249,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
+
+    [Rpc(SendTo.NotServer)]
+    public void BetweenToldRpc(float[] said) => Shared.Between.heard?.Invoke(0, said);
+
+    [Rpc(SendTo.Server)]
+    public void BetweenAskedRpc(float[] said, RpcParams rpc = default) => Shared.Between.heard?.Invoke((int)rpc.Receive.SenderClientId, said);
 
     [Rpc(SendTo.NotServer)]
     public void BasketSaidRpc(float[] told) => Shared.BasketTold?.Invoke(told);

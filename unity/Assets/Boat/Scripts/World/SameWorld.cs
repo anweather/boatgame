@@ -88,6 +88,7 @@ public static class SameWorld
         new("chance-bag", "chances dealt in turn"),
         new("glow-held", "a rarer glow on the mast"),
         new("beach-fire", "fires on the beach"),
+        new("between-two", "the hot coal and the long mast at home"),
         new("fire-in-a-pot", "the village's fire in the crew's hands"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("a-lamp-with-a-lid", "the lamps with a lid"),
