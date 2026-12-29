@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 
 export const keptFolder = 'unity/Assets/StreamingAssets/FirstMet';
+export const recordedChapters = ['home', 'walk', 'weather', 'city', 'places'];
 export const kinds = { Windows: 'WindowsPlayer-Direct3D11', Mac: 'OSXPlayer-Metal' };
 
 const passOf = (said) => said.toUpperCase().replace(/^<UNNAMED PASS (\d+)>$/, (_, n) => `PASS ${Number(n) + 1}`);

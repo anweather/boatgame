@@ -3,14 +3,14 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { bundleId, here, normalGame, playing, root, runGame, startGame, stopGames } from '../../lib/machine.mjs';
-import { keptFolder, metaFor, startIn, stopsIn } from '../../lib/firstmet.mjs';
+import { keptFolder, metaFor, recordedChapters, startIn, stopsIn } from '../../lib/firstmet.mjs';
 import { driverStore, driverStoreOf, restoreLeft } from '../../lib/driver-store.mjs';
 import { median } from '../../lib/frames.mjs';
 import { readStamp } from '../../lib/release-guards.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/forms.mjs record [--only home,walk,weather] [--played]     in a development build (node tools/make/build.mjs --development): home's
-      views, a scripted walk at home and home in every weather, or the chapters named (FormChapters), a file a chapter kept with the build's files (${keptFolder}); --played: you play, and quit when done
+const usage = `node tools/measure/play/forms.mjs record [--only home,walk] [--played]     in a development build (node tools/make/build.mjs --development): home's
+      views, a scripted walk at home, home in every weather, a great city and the far places (the ice among them), or only the chapters named (FormChapters), a file a chapter kept with the build's files (${keptFolder}); --played: you play, and quit when done
 node tools/measure/play/forms.mjs stops [--rounds 1] [--fresh]     toward a great city, first without, then with -warm-ahead: the stops over 100 ms
 node tools/measure/play/forms.mjs start [--rounds 3] [--fresh]     the seconds from the click until one can move, without and with -warm-ahead
 node tools/measure/play/forms.mjs put-back                     the driver's kept shaders put back, after a --fresh run that was killed
@@ -34,7 +34,7 @@ function putAside() {
 
 async function record() {
   if (!readStamp(here.folder)?.development) { console.log('the build is not a development build, and Unity traces shaders in no other: node tools/make/build.mjs --development'); return 1; }
-  const made = path.join(out, 'made'), played = has('--played'), chapters = played ? ['played'] : (has('--only') ? args[args.indexOf('--only') + 1] : 'home,walk,weather').split(',');
+  const made = path.join(out, 'made'), played = has('--played'), chapters = played ? ['played'] : has('--only') ? args[args.indexOf('--only') + 1].split(',') : recordedChapters;
   rmSync(made, { recursive: true, force: true });
   mkdirSync(made, { recursive: true });
   const walk = path.join(out, 'walk.txt'), looked = chapters.filter((c) => c !== 'walk' && c !== 'played');

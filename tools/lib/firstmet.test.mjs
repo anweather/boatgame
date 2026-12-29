@@ -1,7 +1,10 @@
 // The recorded shaders' forms against what a scene can ask for, and a run's log read (tools/lib/firstmet.mjs).
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
-import { askedBy, compared, metaFor, readForms, saidWhen, startIn, stopsIn, told, visitIn } from './firstmet.mjs';
+import { root } from './machine.mjs';
+import { askedBy, compared, metaFor, readForms, recordedChapters, saidWhen, startIn, stopsIn, told, visitIn } from './firstmet.mjs';
 
 const forms = readForms('# WindowsPlayer-Direct3D11, 01-home\nBoat/Land | FORWARDLIT | A B | kept\nBoat/Land | FORWARDLIT | - | kept\nBoat/Land | SHADOWCASTER | - | heard\nBoat/Land | FORWARDLIT | GONE | kept\n');
 const v = (pass, on) => ({ pass, on, declared: ['A', 'B', 'C'], whole: true });
@@ -53,4 +56,11 @@ test('each stop of a visit is told with what was being done, where, and how much
   const said = saidWhen('38.7 s, 546.00 1.60 877.36: begins\n39.0 s, 1.00 1.60 2.00 swimming: go d:0,-14\n');
   assert.deepEqual(said, [{ at: 38.7, words: 'begins' }, { at: 39, words: 'go d:0,-14' }]);
   assert.deepEqual(visitIn(log, { said }).stops.map((s) => s.during), ['before it began', 'go d:0,-14']);
+});
+
+test('what is recorded when no chapter is named is chapters the game has, in its own order, the ice and a city among them', () => {
+  const chapters = [...readFileSync(path.join(root, 'unity/Assets/Boat/Scripts/Measure/FormChapters.cs'), 'utf8').matchAll(/new FormChapter\((?:"([^"]+)"|(\w+)),([^\n]*)/g)].map((m) => ({ name: m[1] ?? m[2].toLowerCase(), views: m[3] }));
+  assert.deepEqual(chapters.map((c) => c.name).filter((n) => recordedChapters.includes(n)), recordedChapters);
+  assert.match(chapters.find((c) => c.name === 'places').views, /"ice-wall"/);
+  assert.match(chapters.find((c) => c.name === 'city').views, /"rik-cliffs"/);
 });

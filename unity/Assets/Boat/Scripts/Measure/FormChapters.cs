@@ -24,7 +24,7 @@ public static class FormChapters
         new FormChapter("storm", new[] { "deck", "storm-near", "great-storm", "hurricane", "the-storm", "cliff-storm", "fog-sea", "fog-island" }),
         new FormChapter("night", new[] { "village-night", "dock-night", "torch-night", "midnight-sea", "glass-night", "fog-night", "city-8km-h22" }),
         new FormChapter("near-village", new[] { "near-isle", "near-isle-ashore" }),
-        new FormChapter("city", new[] { "city-2.4km-h12", "city-1km-h12", "city-0.4km-h12", "city-1km-h18.3", "city-1km-h22" }),
+        new FormChapter("city", new[] { "city-2.4km-h12", "city-1km-h12", "city-0.4km-h12", "city-1km-h18.3", "city-1km-h22", "rik-cliffs" }),
         new FormChapter("under", new[] { "reef-under", "looking-down" }),
         new FormChapter("places", new[] { "forest-under", "falls-pool", "falls-sea", "shrine", "ridge-flank", "cliff-foot", "gorge-pool", "door-bay", "door-arch", "ice-wall", "ice-close", "valley-meadow", "valley-fire" }),
         new FormChapter("ship-and-spells", new[] { "ship-wheel", "ship-side", "ship-fire", "castles", "cast-meteor", "cast-wave", "cast-bolt", "cast-berg" }),
