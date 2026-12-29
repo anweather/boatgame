@@ -119,7 +119,7 @@ public sealed class WaterLeft
     public Color Painted(Vector2 p, MadeLook look, Color drawn, Color stone, Color earth, ref float sand, out Vector2 kinds)
     {
         kinds = Vector2.zero;
-        if (look is MadeLook.Road or MadeLook.Cliff or MadeLook.Field or MadeLook.Lake) return drawn;
+        if (look is MadeLook.Road or MadeLook.Cliff or MadeLook.Field or MadeLook.Lake or MadeLook.River) return drawn;
         var lies = At(p);
         bool sea = look == MadeLook.Sea;
         float bed = Mathf.Max(Bare(p), sea ? 0f : OpenMud(p, lies.mud)), shown = Mathf.Clamp01((lies.Deep - Seen * 0.3f) / 0.4f);
