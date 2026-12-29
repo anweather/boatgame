@@ -63,7 +63,7 @@ All of it is `Scripts/CastleTown/InWorld/` (its `CLAUDE.md` says which file does
 
 ## Checked
 
-- `core/Tests.Castletown` 18 of 18, `core/Tests.Castleinworld` 13 of 13. The lint: no errors. `unity-compile.mjs`: all 81 assemblies.
+- `core/Tests.Castletown` 18 of 18, `core/Tests.Castleinworld` 13 of 13, `core/Tests.World` 96 of 96 (a crew must be started alike with `-castle-town`: `SameWorld`). The lint: no errors. `unity-compile.mjs`: all 81 assemblies.
 - `walked.mjs`: over the bridge that is down, not over the one that is up, stopped by a wall, up the stair to the roof, nothing thrown.
 - `windows.mjs`: all 13 shaders draw by Direct3D 11. For the people's shader the checker (`tools/walk-page/windows/Host.c`, on `feature/walk-page-third`, not in this branch) had to be told of one more kind of picture, whole numbers (`0x8DCA`), or it lays two kinds on one unit, which the page does not. That one line is worth taking there.
 - The [grey plan](grey-plan.jpg).

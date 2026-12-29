@@ -70,6 +70,7 @@ public static class SameWorld
         new("hollow-ways", "the two ways to the city in the cave"),
         new("the-third-note", "the third note of the city under the sea"),
         new("land-first", "the great cities made land first, and their islands"),
+        new("castle-town", "the castle town and its island"),
         new("life-first", "what grew on a city's island before its city"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
@@ -105,7 +106,6 @@ public static class SameWorld
         new("first-day-waits", "the first day that waits for the raft"),
         new("undrawn", "the marks for what no city has drawn yet"),
     };
-
     public static readonly string[] TheHosts =
     {
         "made-islands", "slow-sun", "storms-at-home", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
