@@ -30,3 +30,16 @@ test('a longer name is taken only where a beginning is asked for', async () => {
   await assert.rejects(rowChosen('Time x', pageOf(['Back', 'Time x8'])));
   assert.equal((await rowChosen('Time x', { ...pageOf(['Back', 'Time x8'], 1), starts: true })).chosen, 'Time x8');
 });
+
+test('a press the game lost is made again, and is not taken for a whole round', async () => {
+  const page = pageOf(['Resume', 'Settings', 'Debug']);
+  let presses = 0;
+  const down = async () => { if (++presses % 2 === 0) await page.down(); };
+  assert.equal((await rowChosen('Debug', { state: page.state, down })).chosen, 'Debug');
+});
+
+test('a menu that no press moves ends the check', async () => {
+  let presses = 0;
+  await assert.rejects(rowChosen('Debug', { state: async () => ({ page: 'Main', chosen: 'Resume' }), down: async () => { presses++; } }), /no row "Debug"/);
+  assert.equal(presses, 6);
+});
