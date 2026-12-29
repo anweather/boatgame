@@ -2639,6 +2639,11 @@ and the sailing word follows once in brackets.
 : Where a bird spends the night on its island, in trees or on open ground by
   its kind. Flying to it at dusk, a bird shows the way to land (D14).
 
+**Rail mark** (proposed, brief 535)
+: A peg set in a cut in the raft's rail, from the helm's own place, under whatever is steady while the bow is right: the low sun, the
+  **pole star**, home astern. Kept under it, the bow stays right; it says nothing once that thing is gone. Not the **notch** of the
+  **sun board**, which keeps for days.
+
 **Rudder** and **steering oar**
 : What steers a moving boat: a blade in the water at the back, turned by the
   tiller. Blade and tiller turn on one post, so the blade's back edge swings

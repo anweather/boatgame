@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1a22;color:#f4e9d0;
 #foot{position:fixed;left:0;right:0;bottom:0;padding:26px max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(#0000,#06121ae0 55%);display:grid;gap:7px;pointer-events:none}
 #foot>*{pointer-events:auto}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-button{font:inherit;font-size:15px;min-height:44px;padding:7px 13px;border-radius:4px;border:1px solid #e9d8ae55;background:#0c222dcc;color:#f4e9d0;white-space:nowrap;cursor:pointer}
+button{font:inherit;font-size:15px;min-height:44px;padding:7px 13px;border-radius:4px;border:1px solid #e9d8ae55;background:#0c222dcc;color:#f4e9d0;white-space:nowrap;cursor:pointer;flex:none}
 button:hover,button:focus-visible{background:#1d4656;outline:2px solid #e9d8ae;outline-offset:-2px}
 button[aria-pressed=true]{background:#e2c98f;color:#22180c;border-color:#e2c98f}
 #go{background:#a5391c;border-color:#d9704f}
@@ -35,8 +35,9 @@ button[aria-pressed=true]{background:#e2c98f;color:#22180c;border-color:#e2c98f}
 <canvas id="see" tabindex="0" aria-label="The sea from a raft's deck"></canvas>
 <div id="steer"><button id="left" aria-label="turn left">◀</button><button id="right" aria-label="turn right">▶</button></div>
 <div id="foot">
-<div class="row" id="hands"><button id="go">Cast off</button><button id="board" aria-pressed="false">Sun board (B)</button><button id="cut">Set a peg (P)</button><button id="friend" aria-pressed="false">Friend at the helm (F)</button><button id="point" hidden>That way! (G)</button><button id="sit" aria-pressed="false">Let time run (space)</button><button id="over">Where was I?</button></div>
+<div class="row" id="hands"><button id="go">Cast off</button><button id="board" aria-pressed="false">Sun board (B)</button><button id="cut">Set a peg (P)</button><button id="friend" aria-pressed="false">Friend at the helm (F)</button><button id="point" hidden>That way! (G)</button><button id="sit" aria-pressed="false">Let time run (space)</button><button id="helm" hidden>Take the helm (T)</button><button id="over">Where was I?</button></div>
 <div class="row" id="places"></div>
+<div class="row" id="two" hidden><button id="together">Meet a friend on this raft</button><span id="met" role="status" style="align-self:center;font-size:15px"></span></div>
 <p id="round"><span class="long">W A S D walk, drag to look, arrow keys turn the helm or the board in your hand, H hides this. </span>Round 1, 29 December 2026.</p>
 </div>
 <div id="end" role="dialog" aria-labelledby="how" hidden><h1 id="how"></h1><p id="told"></p><canvas id="sheet"></canvas><div class="row" style="margin-top:12px"><button id="again">The same sea again</button><button id="other">Another island</button></div></div>

@@ -1,9 +1,10 @@
 // The page: it hands the game's rules the hands and the clock, and draws what they answer. No rule of the passage is decided here; what is the page's own is how fast time runs, the eye on the deck and the drawing.
 import { cross3, drawn, eyeMatrix, mesh, program, refilled, told } from './gl.js';
 import { FarFrag, FarVert, SeaFrag, SeaVert, SkyFrag, SkyVert, SolidFrag, SolidVert, StarFrag, StarVert } from './shaders.js';
-import { Helm, Rail, board, hand, homeLand, lowIsland, peg, raft, tiller } from './shapes.js';
+import { Helm, Rail, arm, board, hand, homeLand, lowIsland, mate, peg, raft, tiller } from './shapes.js';
 import { Sound } from './sound.js';
 import { chart } from './chart.js';
+import { Aboard } from './friends.js';
 
 const Deg = Math.PI / 180, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.min(Math.max(v, a), b), by = PassageSigns_Settings$.Usual, sails = WayRaft_Settings$.Usual, at2 = (x, y) => Vector2$.make(x, y), at3 = (x, y, z) => Object.assign(Vector3$.fresh(), { x, y, z });
 const Paces = { slip: 3, hand: 5, sails: 20, runs: 60 }, TurnsSeen = 16, Arrives = 900, Gravity = 9.81, FeltTilt = 1.7, canvas = $('see'), gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
@@ -18,15 +19,15 @@ const seaMesh = (() => {
   for (let r = 0; r < rings; r++) for (let i = 0; i < round; i++) { const a = r * round + i, b = r * round + ((i + 1) % round), c = a + round, d = b + round; index.push(a, b, d, a, d, c); }
   return mesh(gl, [2], new Float32Array(at), new Uint32Array(index));
 })();
-const raftMesh = mesh(gl, solids, raft()), tillerMesh = mesh(gl, solids, tiller()), pegMesh = mesh(gl, solids, peg(Helm[1] - Rail.high)), handMesh = mesh(gl, solids, hand()), boardMesh = mesh(gl, solids, new Float32Array(10), null, true), shadeMesh = mesh(gl, solids, new Float32Array(10), null, true), farMesh = mesh(gl, [3, 4], new Float32Array(7), null, true), starMesh = mesh(gl, [3, 4], new Float32Array(7), null, true);
+const raftMesh = mesh(gl, solids, raft()), tillerMesh = mesh(gl, solids, tiller()), pegMesh = mesh(gl, solids, peg(Helm[1] - Rail.high)), handMesh = mesh(gl, solids, hand()), mateMesh = mesh(gl, solids, mate()), armMesh = mesh(gl, solids, arm()), boardMesh = mesh(gl, solids, new Float32Array(10), null, true), shadeMesh = mesh(gl, solids, new Float32Array(10), null, true), farMesh = mesh(gl, [3, 4], new Float32Array(7), null, true), starMesh = mesh(gl, [3, 4], new Float32Array(7), null, true);
 
-let p, s, signs, home, isleShape, homeShape, track, moored, ended = false, place = Places[0], clock = 0, wide = 1, tall = 1, reckoned = 0;
-const me = { x: 0, z: Helm[2], yaw: 0, pitch: -0.05 }, held = { board: false, turn: 40, notches: [], pegs: [], sits: false };
+let friends = null, p, s, signs, home, isleShape, homeShape, track, moored, ended = false, place = Places[0], clock = 0, wide = 1, tall = 1, reckoned = 0;
+const me = { x: 0, z: Helm[2], yaw: 0, pitch: -0.05 }, held = { board: false, turn: 40, notches: [], pegs: [], sits: false, cut: 0 };
 const scroll = [0, 0], drift = [0, 0], phases = Array.from({ length: 6 }, () => [0, 0]), heaps = [];
 let laid = '';
 
 const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180, lerp = (a, b, t) => a + (b - a) * t, soft = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const atHelm = () => Math.hypot(me.x, me.z - Helm[2]) < 0.75;
+const follows = () => !!friends?.follows, pegsNow = () => [...held.pegs, ...(friends?.other?.pegs ?? [])], notchesNow = () => (friends?.other && friends.other.cut > held.cut ? friends.other.notches : held.notches), atHelm = () => Math.hypot(me.x, me.z - Helm[2]) < 0.75;
 
 function starsOf(seed) {
   const all = [], put = (v, tint, shine) => all.push(v.x, v.y, v.z, tint[0], tint[1], tint[2], shine);
@@ -50,7 +51,7 @@ function opens(to) {
   if (to.at) { s.at = at2(...to.at); s.seconds = to.seconds; s.heading = s.shown = to.heading; }
   moored = !!to.moored; track = [at2(s.at.x, s.at.y)]; reckoned = 0;
   Object.assign(me, { x: 0, z: Helm[2], yaw: wrap((to.look ?? s.heading) - s.heading), pitch: to.pitch ?? 0.02 });
-  Object.assign(held, { board: false, notches: [], pegs: [], sits: false, turn: 40 });
+  Object.assign(held, { board: false, notches: [], pegs: [], sits: false, turn: 40, cut: 0 });
   heaps.length = 0;
   for (let i = 0; i < 8; i++) { const u = (k) => { const v = Math.sin((to.seed * 31 + i * 7 + k) * 127.1) * 43758.5; return v - Math.floor(v); }; heaps.push({ x: (u(1) - 0.5) * 15000, y: (u(2) - 0.5) * 15000, wide: 900 + 900 * u(3), high: 420 + 620 * u(4), seed: u(5) }); }
   sees(); shows();
@@ -59,21 +60,22 @@ function opens(to) {
 function sees() { signs = PassageSigns$.At(p, s.at, s.seconds, by); home = PassageSigns$.OfHome(p, s.at, s.seconds, by); }
 
 function shows() {
-  $('go').hidden = !moored; $('point').hidden = !s.friend; $('cut').textContent = held.board ? 'Cut a notch to the bow (P)' : 'Set a peg (P)';
+  $('go').hidden = !moored || follows(); $('point').hidden = !s.friend && !friends?.other; $('friend').hidden = !!friends?.other; $('helm').hidden = !follows(); $('sit').hidden = follows(); $('cut').textContent = held.board ? 'Cut a notch to the bow (P)' : 'Set a peg (P)';
   for (const [id, on] of [['board', held.board], ['friend', s.friend], ['sit', held.sits]]) $(id).setAttribute('aria-pressed', on);
   for (const b of $('places').children) b.setAttribute('aria-pressed', b.dataset.id === place.id);
 }
 
 const does = {
-  go() { moored = false; shows(); },
+  go() { if (follows()) return; moored = false; shows(); },
   board() { held.board = !held.board; held.sits = false; if (held.board) { me.pitch = -0.62; } else me.pitch = Math.max(me.pitch, -0.05); shows(); },
   cut() {
-    if (held.board) held.notches = [wrap(-held.turn)];
+    if (held.board) { held.notches = [wrap(-held.turn)]; held.cut = Date.now(); }
     else held.pegs = [...held.pegs.slice(-5), wrap(me.yaw)];
     shows();
   },
-  friend() { s.friend = !s.friend; s.shown = s.heading; shows(); },
-  point() { if (s.friend) s.shown = (((s.heading + me.yaw) % 360) + 360) % 360; },
+  friend() { if (friends?.other) return; s.friend = !s.friend; s.shown = s.heading; shows(); },
+  helm() { if (!follows()) return; friends.takes(); s.friend = false; Object.assign(me, { x: 0, z: Helm[2] }); shows(); },
+  point() { if (friends?.other) friends.points = 3; else if (s.friend) s.shown = (((s.heading + me.yaw) % 360) + 360) % 360; },
   sit() { held.sits = !held.sits; if (held.sits) held.board = false; shows(); },
   over() { ends(false); },
 };
@@ -86,21 +88,40 @@ function ends(arrived) {
   chart($('sheet'), { WayPassage$, at2 }, p, track, arrived);
 }
 
+let was2 = '';
+function meets() {
+  was2 = `${!!friends.other} ${follows()} ${moored}`;
+  if (follows() && Math.hypot(me.x, me.z - Helm[2]) < 0.9) Object.assign(me, { x: -0.75, z: -0.5 });
+  $('met').textContent = !friends.other ? 'Waiting for a friend: they open this same page and press the same button.' : follows() ? 'Your friend steers. You look about, read the board, set pegs and point.' : 'You steer. Your friend looks about and points.';
+  shows();
+}
+
+function followed(dt) {
+  const [seed, number, x, y, heading, seconds, run, still] = friends.other.raft;
+  if (seed !== p.seed || number !== p.number || Math.abs(seconds - s.seconds) > 600) { opens({ id: '', name: '', seed, number, seconds, at: [x, y], heading, look: heading + me.yaw, moored: still === 1 }); Object.assign(me, { x: -0.75, z: -0.5 }); }
+  const near = Math.min(1, dt * 5);
+  moored = still === 1;
+  s.at = at2(lerp(s.at.x, x, near), lerp(s.at.y, y, near)); s.heading = (((s.heading + wrap(heading - s.heading) * near) % 360) + 360) % 360; s.seconds = lerp(s.seconds, seconds, near); s.run = run; s.friend = false;
+}
+
 function steps(dt) {
   clock += dt;
+  friends?.step(dt);
+  if (friends && was2 !== `${!!friends.other} ${follows()} ${moored}`) meets();
   const turn = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0), walk = [(keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0), (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0)];
   if (walk[0] || walk[1]) {
     const c = Math.cos(me.yaw * Deg), n = Math.sin(me.yaw * Deg), l = Math.hypot(...walk), v = (1.5 * dt) / l;
     me.x = clamp(me.x + (walk[0] * c + walk[1] * n) * v, -1.5, 1.5); me.z = clamp(me.z + (walk[1] * c - walk[0] * n) * v, -2.45, 2.45);
-  } else if (atHelm() && !s.friend) { me.x += (0 - me.x) * Math.min(1, dt * 3); me.z += (Helm[2] - me.z) * Math.min(1, dt * 3); }
-  const pace = moored ? Paces.slip : held.board ? Paces.hand : held.sits ? Paces.runs : place.slow && !keys.size ? Paces.sails : Paces.sails, world = dt * pace;
+  } else if (atHelm() && !s.friend && !follows()) { me.x += (0 - me.x) * Math.min(1, dt * 3); me.z += (Helm[2] - me.z) * Math.min(1, dt * 3); }
+  const pace = moored ? Paces.slip : held.board || (friends?.other?.board ?? null) !== null ? Paces.hand : held.sits && !follows() ? Paces.runs : Paces.sails, world = dt * pace;
   if (held.board) held.turn = wrap(held.turn + turn * 42 * dt);
   const was = s.heading, hands = WayRaft_Hands$.fresh();
   hands.busy = !atHelm() || held.board;
-  const helms = !held.board && atHelm() && turn !== 0;
+  const helms = !held.board && atHelm() && turn !== 0 && !follows();
   if (helms && s.friend) { s.friend = false; shows(); }
   hands.helm = helms ? (turn * TurnsSeen * dt) / (sails.turns * world) : 0;
-  if (moored) s.seconds += world;
+  if (follows()) followed(dt);
+  else if (moored) s.seconds += world;
   else for (let left = world; left > 1e-6; left -= 2) s = WayRaft$.Step(s, hands, p, sails, Math.min(left, 2));
   held.helm = lerp(held.helm ?? 0, helms ? turn : 0, Math.min(1, dt * 6));
   if (!held.board) me.yaw = wrap(me.yaw);
@@ -191,10 +212,15 @@ function draws() {
   gl.clear(gl.DEPTH_BUFFER_BIT);
   put(raftMesh, lay);
   const t = -held.helm * 0.42 + Math.sin(clock * 0.7) * 0.02; put(tillerMesh, on([Math.cos(t), 0, -Math.sin(t)], [0, 1, 0], [Math.sin(t), 0, Math.cos(t)], [0, 0.98, Rail.stern + 0.05]));
-  for (const deg of held.pegs) { const a = deg * Deg, dx = Math.sin(a), dz = Math.cos(a), far1 = Math.min(Math.abs(dx) > 1e-4 ? Rail.side / Math.abs(dx) : 99, dz > 1e-4 ? (Rail.bow - Helm[2]) / dz : dz < -1e-4 ? (Rail.stern - Helm[2]) / dz : 99); put(pegMesh, on([dz, 0, -dx], [0, 1, 0], [dx, 0, dz], [dx * far1, Rail.high + 0.035, Helm[2] + dz * far1])); }
+  for (const deg of pegsNow()) { const a = deg * Deg, dx = Math.sin(a), dz = Math.cos(a), far1 = Math.min(Math.abs(dx) > 1e-4 ? Rail.side / Math.abs(dx) : 99, dz > 1e-4 ? (Rail.bow - Helm[2]) / dz : dz < -1e-4 ? (Rail.stern - Helm[2]) / dz : 99); put(pegMesh, on([dz, 0, -dx], [0, 1, 0], [dx, 0, dz], [dx * far1, Rail.high + 0.035, Helm[2] + dz * far1])); }
+  const o = friends?.other;
+  if (o) {
+    const [x, z] = o.stands, t = o.body[2] * Deg, r = [Math.cos(t), 0, -Math.sin(t)], a = [Math.sin(t), 0, Math.cos(t)], at = [x, 0.05, z], tip = o.points ? Math.max(o.body[3], 0.3) : -1.35, c = Math.cos(tip), n = Math.sin(tip), turn = (v) => [r[0] * v[0] + a[0] * v[2], v[1], r[2] * v[0] + a[2] * v[2]], hold = turn([0.21, 1.33, 0.02]);
+    put(mateMesh, on(r, [0, 1, 0], a, at)); put(armMesh, on(r, turn([0, c, -n]), turn([0, n, c]), [x + hold[0], hold[1] + 0.05, z + hold[2]]));
+  }
   if (held.board) {
     const flat = Math.atan2(ahead[0], ahead[2]), at = [eye[0] + Math.sin(flat) * 0.40, eye[1] - 0.285, eye[2] + Math.cos(flat) * 0.40], north = (s.heading + held.turn) * Deg, r = [Math.cos(north), 0, -Math.sin(north)], a = [Math.sin(north), 0, Math.cos(north)];
-    refilled(gl, boardMesh, board(WayTools$.Pin, WayTools$.Rim, WayTools$.DayLine(NightStars$.HomeLatitude, WayTools$.Pin), held.notches)); gl.clear(gl.DEPTH_BUFFER_BIT);
+    refilled(gl, boardMesh, board(WayTools$.Pin, WayTools$.Rim, WayTools$.DayLine(NightStars$.HomeLatitude, WayTools$.Pin), notchesNow())); gl.clear(gl.DEPTH_BUFFER_BIT);
     put(boardMesh, laidAt(r, [0, 1, 0], a, at)); put(handMesh, laidAt([Math.cos(flat), 0, -Math.sin(flat)], [0, 1, 0], [Math.sin(flat), 0, Math.cos(flat)], [at[0] - Math.sin(flat) * 0.10, at[1] - 0.012, at[2] - Math.cos(flat) * 0.10]));
     if (signs.sun > 0.15 && sun[1] > 0.03) {
       const end = WayTools$.ShadowEnd(sunWay, WayTools$.Pin), l = Math.hypot(end.x, end.y), reach = Math.min(l, WayTools$.Rim * 0.985), d = [end.x / l, end.y / l], n = [d[1], -d[0]], y = 0.0022, dark = lerp(0.24, 0.05, signs.sun), hue = [0.66 * dark, 0.5 * dark, 0.36 * dark, 0], v = (f, q) => [d[0] * f + n[0] * q, y, d[1] * f + n[1] * q, 0, 1, 0, ...hue];
@@ -217,10 +243,13 @@ function frame(now) {
 }
 
 for (const at of Places) { const b = document.createElement('button'); b.textContent = at.name; b.dataset.id = at.id; b.onclick = () => { opens(at); canvas.focus(); }; $('places').append(b); }
+$('together').onclick = async () => { sound.begin(); if (friends || !rooms) return; const room = await rooms.join('finding-the-way').catch(() => null); if (!room) { $('met').textContent = 'The page could not reach anybody just now.'; return; } friends = new Aboard(room, () => ({ body: [me.x, me.z, me.yaw, me.pitch], raft: [p.seed, p.number, s.at.x, s.at.y, s.heading, s.seconds, s.run, moored ? 1 : 0], pegs: held.pegs, notches: held.notches, cut: held.cut, board: held.board ? held.turn : null })); $('together').hidden = true; meets(); canvas.focus(); };
+let rooms = null;
+window.claude?.use?.('room').then((found) => { rooms = found; $('two').hidden = !found; }).catch(() => {});
 for (const id in does) $(id).onclick = () => { sound.begin(); does[id](); canvas.focus(); };
 $('again').onclick = () => opens({ ...Places[0], seed: p.seed, number: p.number, at: null, look: p.bearing });
 $('other').onclick = () => { const next = WayPassage$.make(p.seed + 1, (p.number + 3) % 6); opens({ ...Places[0], seed: next.seed, number: next.number, at: null, look: next.bearing }); };
-const Said = { KeyB: 'board', KeyP: 'cut', KeyF: 'friend', KeyG: 'point', Space: 'sit' };
+const Said = { KeyB: 'board', KeyP: 'cut', KeyF: 'friend', KeyG: 'point', KeyT: 'helm', Space: 'sit' };
 addEventListener('keydown', (e) => {
   if (ended || e.ctrlKey || e.metaKey || e.altKey) return;
   if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
@@ -237,7 +266,7 @@ for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () =>
 for (const [id, key] of [['left', 'ArrowLeft'], ['right', 'ArrowRight']]) { $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); keys.add(key); }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) $(id).addEventListener(n, () => keys.delete(key)); }
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 
-window.way = { line: () => lineNow(),
+window.way = { line: () => lineNow(), get friends() { return friends; }, follows,
   still(on = true) { still = on; }, opens(id) { opens(typeof id === 'string' ? Places.find((q) => q.id === id) : id); }, does, me, held, keys, draws,
   runs(seconds, each = 1 / 30) { for (let t = 0; t < seconds && !ended; t += each) steps(each); draws(); },
   get now() { return { heading: s.heading, at: [s.at.x, s.at.y], seconds: s.seconds, run: s.run, signs, home, ended, length: p.length, bearing: p.bearing, moored }; },

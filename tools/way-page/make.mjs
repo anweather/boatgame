@@ -11,7 +11,7 @@ export const Asked = [
   'WayTools:ShadowEnd,DayLine,ShadowOnBoard,BoardSettles,OffTheLine,Pin,Rim', 'NightStars:All,Plan,ToWorld,HomeLatitude,PoleStands', 'NightStars+Star:Shine', 'StarCompass:Groups,Tint', 'SeaBirds:Home', 'SeaCurrents:StreamShare', 'WindBelts:Across,Edge,width',
   'SkyFaces:FillPlan', 'WeatherSteering:Of', 'UnityEngine.Vector2:x,new2', 'UnityEngine.Vector3:x,new3',
 ];
-const Names = Asked.map((a) => `${a.split(':')[0].replace('UnityEngine.', '').replace('+', '_')}$`), Files = ['gl.js', 'shaders.js', 'shapes.js', 'sound.js', 'chart.js', 'main.js'];
+const Names = Asked.map((a) => `${a.split(':')[0].replace('UnityEngine.', '').replace('+', '_')}$`), Files = ['gl.js', 'shaders.js', 'shapes.js', 'sound.js', 'chart.js', 'friends.js', 'main.js'];
 
 export const Filled = `SkyFaces$.FillPlan({ Steering: (seed) => WeatherSteering$.Of(seed) });\n`;
 const bare = (text) => text.replace(/^import .*$/gm, '').replace(/^export (?=const|function|class|let)/gm, '');

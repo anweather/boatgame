@@ -36,7 +36,7 @@ void main() {
   if (d.y > 0.015) {
     vec2 p = d.xz / (d.y + 0.05) * 1.5 + uDrift;
     float n = rough(p * vec2(0.9, 1.4)), cover = smoothstep(0.66 - 0.42 * uOver, 0.92 - 0.34 * uOver, n);
-    float north = smoothstep(0.75, 0.97, d.z / max(length(d.xz), 0.001)) * smoothstep(0.62, 0.30, d.y) * smoothstep(0.52, 0.72, uBank);
+    float north = smoothstep(0.45, 1.0, d.z / max(length(d.xz), 0.001) + (n - 0.5) * 0.5) * smoothstep(0.62, 0.30, d.y) * smoothstep(0.52, 0.72, uBank);
     cover = max(cover, north * smoothstep(0.25, 0.5, n + north * 0.3));
     veil = cover * smoothstep(0.015, 0.12, d.y);
     vec3 lit = mix(vec3(0.022, 0.028, 0.042), vec3(0.93, 0.94, 0.95), day) * (0.72 + 0.34 * noise(p * 3.0)), warm = vec3(1.1, 0.55, 0.30) * smoothstep(-0.2, 0.05, uSun.y);

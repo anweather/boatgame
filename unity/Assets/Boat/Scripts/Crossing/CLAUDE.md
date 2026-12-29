@@ -35,6 +35,14 @@
    Nothing is sent or saved: it is a sum of the seed and the clock. No city stands at those places yet; who raises one hands its place to `CitiesHeard.Of` and the signs follow. The words: `../Talk/CityHeardWords`.
    Tests: `HeardPlacedTests` here, `CitiesHeardTests` (Goals), `CityHeardWordsTests` (Islandmaker). The log: `HEARD ...`.
 
+## Finding the way (`Way/`, #129, brief 535; only on a page, nothing of it in play)
+
+- `WayPassage` is one passage from home to a low island 8 to 12 km off, `PassageSigns` what sea and sky say at a place and a moment of it (and
+  what home says of itself), `WayTools` the sun board, `WayRaft` the raft whose bow wanders and the friend who holds it. Plain C#.
+- Seen and played: `node tools/way-page/make.mjs`, then `tools/way-page/out/finding-the-way.html`. Tried by scripted sailors:
+  `dotnet run -c Release --project core/Experiments/FindingTheWay`. Why each number is what it is: `docs/research/finding-the-way/README.md`.
+- Tests: `core/Tests.Crossing/FindingTheWayTests.cs`.
+
 ## Gotchas
 
 - Both players must start with the same switches, `-whales` too: the keeper's chooses.

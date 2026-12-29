@@ -54,6 +54,26 @@ public static class Program
             Head(two ? "The six but one, two who share" : "The six but one, alone");
             foreach (Knows k in Enum.GetValues(typeof(Knows))) if ((Six & k) != 0) Say($"without {k}", Six & ~k, two);
         }
+        passages = passages.Select(p => new WayPassage(p.seed + 1000, p.number)).ToList();
+        Head("Other worlds, never tuned on");
+        Say("guesses", Knows.Nothing, false);
+        Say("only Star", Knows.Star, false);
+        Say("only Swell", Knows.Swell, false);
+        Say("board and star", Knows.Board | Knows.Star, false);
+        Say("the six", Six, false);
+        Say("the six, two who share", Six, true);
+        passages = passages.Select(p => new WayPassage(p.seed - 1000, p.number)).ToList();
+        Head("If the game stays as it is, or a number is another");
+        PassageSigns.Settings With(Func<PassageSigns.Settings, PassageSigns.Settings> of) => of(by);
+        var birds = With(b => { b.birdsOut = 1500f; return b; });
+        var cloud = With(b => { b.cloudSeen = 21000f; return b; });
+        var far = With(b => { b.birdsOut = 6000f; return b; });
+        Say("birds seen 1.5 km out, as in the game today: the six", Six, false, birds);
+        Say("the same, two who share", Six, true, birds);
+        Say("birds 6 km out: the six", Six, false, far);
+        Say("an island's cloud from 21 km, as in the game today: guesses", Knows.Nothing, false, cloud);
+        Say("the same: only the cloud", Knows.Cloud, false, cloud);
+        Say("the same: the six", Six, false, cloud);
         Console.Write(said);
         Console.WriteLine($"\nof {passages.Count}: cloud {passages.Count(p => p.cloud)}, lagoon {passages.Count(p => p.lagoon)}, lived in {passages.Count(p => p.lived)}; land seen by day {passages.Average(p => PassageSigns.LandSeen(p, 0f, by)):0} m, by night {passages.Average(p => PassageSigns.LandSeen(p, 1f, by)):0} m; a stream crossed {passages.Count(p => Enumerable.Range(0, 20).Any(i => p.currents.StreamShare(Vector2.Lerp(p.start, p.isle, i / 19f)) > 0.5f))}");
         if (args.Length > 0) File.WriteAllText(args[0], said.ToString());

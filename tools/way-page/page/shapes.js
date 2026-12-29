@@ -37,7 +37,7 @@ export function raft() {
   s.rod([0, 0, Rail.bow + 0.42], [0, 1.18, Rail.bow + 0.56], 0.07, 0.045, Dark, 8); s.rod([0, 1.18, Rail.bow + 0.56], [0, 1.34, Rail.bow + 0.58], 0.075, 0.03, Rope, 8);
   s.rod([0.42, 0, Mast], [0.46, 5.3, Mast - 0.1], 0.085, 0.05, Pale, 10); s.rod([-1.45, 4.75, Mast + 0.12], [2.15, 4.95, Mast + 0.02], 0.05, 0.04, Pale, 8); s.rod([-1.4, 2.35, Mast + 0.2], [2.05, 2.42, Mast + 0.1], 0.04, 0.034, Pale, 8);
   const at = (u, v) => { const b = Math.sin(Math.PI * u) * Math.sin(Math.PI * (0.12 + v * 0.8)) * 0.52; return [-1.36 + u * 3.38, 2.38 + v * 2.42 + u * 0.12, Mast + 0.16 + b]; };
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { const a = at(i / 12, j / 8), b = at((i + 1) / 12, j / 8), c = at((i + 1) / 12, (j + 1) / 8), d = at(i / 12, (j + 1) / 8), t = (i % 3 === 0 ? 0.9 : 1) * (j === 3 ? 0.93 : 1); s.quad(a, b, c, d, [Cloth[0] * t, Cloth[1] * t, Cloth[2] * t, 2]); }
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { const a = at(i / 12, j / 8), b = at((i + 1) / 12, j / 8), c = at((i + 1) / 12, (j + 1) / 8), d = at(i / 12, (j + 1) / 8), t = (i % 3 === 0 ? 0.9 : 1) * (j === 3 ? 0.93 : 1); s.quad(a, b, c, d, [Cloth[0] * t, Cloth[1] * t, Cloth[2] * t, 2], unit3([(0.5 - (i + 0.5) / 12) * 0.5, 0.12, -1])); }
   for (const [x, z] of [[-1.78, -2.6], [1.78, -2.6]]) s.rod([x < 0 ? -1.4 : 2.05, 2.38, Mast + 0.2], [x, 0.84, z], 0.012, 0.012, Rope, 5, false);
   for (const x of [-1.7, 1.7]) s.rod([0.45, 4.9, Mast - 0.08], [x, 0.84, 0.3], 0.012, 0.012, Rope, 5, false);
   s.box(-1.15, 0.24, 0.55, 0.72, 0.36, 0.46, Dark); s.box(-1.15, 0.44, 0.55, 0.76, 0.05, 0.5, Pale);
@@ -70,12 +70,32 @@ export function board(pin, rim, line, notches) {
   const wide = Math.sqrt(rim * rim * 0.84 - line * line);
   s.quad([-wide, 0.0012, line - 0.0023], [wide, 0.0012, line - 0.0023], [wide, 0.0012, line + 0.0023], [-wide, 0.0012, line + 0.0023], [0.93, 0.88, 0.74, 0], [0, 1, 0]);
   for (let k = -5; k <= 5; k++) if (k) { const x = k * 0.0245; if (Math.abs(x) < wide) s.quad([x - 0.0008, 0.0012, line - 0.005], [x + 0.0008, 0.0012, line - 0.005], [x + 0.0008, 0.0012, line + 0.005], [x - 0.0008, 0.0012, line + 0.005], [0.93, 0.88, 0.74, 0], [0, 1, 0]); }
+  for (const [x, hue] of [[-0.098, [0.96, 0.84, 0.42, 0]], [0.098, [0.42, 0.09, 0.05, 0]]]) for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * 6.2832, b = ((i + 1) / 16) * 6.2832, on = (t, r) => [x + Math.sin(t) * r, 0.0018, line + Math.cos(t) * r];
+    s.tri([x, 0.0018, line], on(a, 0.011), on(b, 0.011), hue, [0, 1, 0]);
+    if (i % 2 === 0) s.tri(on(a, 0.013), on(b, 0.013), on((a + b) / 2, 0.021), hue, [0, 1, 0]);
+  }
   for (const deg of notches) {
     const t = (deg * Math.PI) / 180, w = 0.075, red = [0.80, 0.12, 0.05, 0];
     s.tri(at(t - w, rim * 1.004, 0.002), at(t + w, rim * 1.004, 0.002), at(t, rim * 0.80, 0.002), [0.05, 0.03, 0.02, 0], [0, 1, 0]);
     s.quad(at(t - 0.03, rim * 0.79, 0.0016), at(t + 0.03, rim * 0.79, 0.0016), at(t + 0.12, rim * 0.18, 0.0016), at(t - 0.12, rim * 0.18, 0.0016), red, [0, 1, 0]);
   }
   s.rod([0, 0, 0], [0, pin, 0], 0.0036, 0.0022, [0.90, 0.86, 0.76, 0], 8);
+  return s.corners;
+}
+
+export function mate() {
+  const s = new Shape(), skin = [0.42, 0.25, 0.16, 0], shirt = [0.52, 0.20, 0.11, 1], cloth = [0.22, 0.24, 0.27, 1], hair = [0.07, 0.05, 0.04, 0];
+  for (const x of [-0.1, 0.1]) { s.rod([x * 1.25, 0.03, 0], [x, 0.84, 0], 0.062, 0.088, cloth, 9); s.box(x * 1.25, 0.03, 0.05, 0.1, 0.06, 0.24, skin); }
+  s.rod([0, 0.80, 0], [0, 1.12, 0], 0.155, 0.15, shirt, 12); s.rod([0, 1.12, 0], [0, 1.40, 0], 0.15, 0.19, shirt, 12); s.rod([0, 1.40, 0], [0, 1.47, 0], 0.19, 0.06, shirt, 12); s.rod([0, 1.45, 0], [0, 1.53, 0], 0.052, 0.05, skin, 9);
+  s.rod([0, 1.51, 0.012], [0, 1.62, 0.012], 0.066, 0.092, skin, 12); s.rod([0, 1.62, 0.012], [0, 1.71, 0.005], 0.092, 0.08, skin, 12); s.rod([0, 1.655, -0.018], [0, 1.755, -0.012], 0.103, 0.055, hair, 12); s.box(0, 1.615, 0.105, 0.022, 0.035, 0.03, skin);
+  s.rod([-0.20, 1.38, 0], [-0.25, 1.08, 0.02], 0.052, 0.042, shirt, 8); s.rod([-0.25, 1.08, 0.02], [-0.24, 0.82, 0.07], 0.038, 0.03, skin, 8);
+  return s.corners;
+}
+
+export function arm() {
+  const s = new Shape(), skin = [0.42, 0.25, 0.16, 0];
+  s.rod([0, 0, 0], [0, 0, 0.30], 0.052, 0.042, [0.52, 0.20, 0.11, 1], 8); s.rod([0, 0, 0.30], [0, 0, 0.58], 0.038, 0.030, skin, 8); s.rod([0, 0, 0.58], [0, 0, 0.76], 0.022, 0.012, skin, 7);
   return s.corners;
 }
 
@@ -90,7 +110,7 @@ export function hand() {
 const steady = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
 export function lowIsland(radius, top, seed) {
-  const out = [], sand = [0.80, 0.74, 0.58], leaf = [0.10, 0.17, 0.085], trunk = [0.22, 0.17, 0.12], put = (x, y, z, hue) => out.push([x, y, z, hue]), tri = (a, b, c, hue) => { put(...a, hue); put(...b, hue); put(...c, hue); };
+  const out = [], sand = [0.86, 0.80, 0.62], leaf = [0.055, 0.105, 0.05], trunk = [0.22, 0.17, 0.12], put = (x, y, z, hue) => out.push([x, y, z, hue]), tri = (a, b, c, hue) => { put(...a, hue); put(...b, hue); put(...c, hue); };
   const n = 90, ground = (u) => Math.max(0, 1 - Math.pow(Math.abs(u), 3.2)) * (1.5 + 1.1 * Math.sin(u * 5 + seed) * Math.sin(u * 3 + 1)), at = (u) => u * radius;
   for (let i = 0; i < n; i++) {
     const u = (i / n) * 2 - 1, v = ((i + 1) / n) * 2 - 1, a = ground(u), b = ground(v), ha = a + Math.max(0, 1 - Math.abs(u * 1.12)) ** 0.5 * top * 0.36 * (0.55 + 0.6 * steady(i + seed)), hb = b + Math.max(0, 1 - Math.abs(v * 1.12)) ** 0.5 * top * 0.36 * (0.55 + 0.6 * steady(i + 1 + seed));
