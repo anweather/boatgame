@@ -4,14 +4,16 @@
   "slug": "ddf507e0-b617-430f-b1f0-9cb44f39e145",
   "shelf": "Far places",
   "issue": 1823,
-  "says": "A Japanese castle island to walk in: sea gate, cherry way, rice, koi pond, castle"
+  "says": "A Japanese castle island to walk in: sea gate, cherry way, rice, koi pond, castle",
+  "url": "https://claude.ai/artifact/UQgEhzMPS9McWMkeG1PWH2"
  },
  "castle-town": {
   "title": "Pinehold, the castle town",
   "slug": "0bae7900-27ac-411d-92d4-bc1f403ad652",
   "shelf": "Far places",
   "issue": 1824,
-  "says": "A walled medieval town round Chambord to walk in"
+  "says": "A walled medieval town round Chambord to walk in",
+  "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV"
  },
  "challenges-for-two": {
   "title": "Challenges for two",
@@ -39,48 +41,95 @@
   "slug": "59ff90ac-5f15-4de7-8040-de31b88ab23d",
   "shelf": "Land and water",
   "issue": 1770,
-  "says": "What years of water do to an island"
+  "says": "What years of water do to an island",
+  "url": "https://claude.ai/artifact/C7aPcb3mMXzaA9eLarNeHr"
  },
  "city-from-the-land": {
   "title": "A city from the land",
   "slug": "c21660d7-90a0-420e-8e10-1162d5066de1",
   "shelf": "Cities",
   "issue": 1794,
-  "says": "How a city grows out of its ground"
+  "says": "How a city grows out of its ground",
+  "url": "https://claude.ai/artifact/Qy57rwnnGs5vNjkFQPX9di"
  },
  "three-cities": {
   "title": "Three cities",
   "slug": "481cefec-b8b0-4a40-a49c-cc3fd3c5b65c",
   "shelf": "Cities",
   "issue": 1735,
-  "says": "Above the clouds, in the cave, under the sea: leads to all their pages"
+  "says": "Above the clouds, in the cave, under the sea: leads to all their pages",
+  "url": "https://claude.ai/artifact/9uUqEnvXtqKV1sDsuKk2wd"
  },
  "ice-cave": {
   "title": "An ice cave a raft can row into",
   "slug": "ed20da1c-7222-422f-af2b-bdea68b09e79",
   "shelf": "Land and water",
   "issue": null,
-  "says": ""
+  "says": "Row in and look up",
+  "url": "https://claude.ai/artifact/WHLMqP7u62kYEY9BU85MKe"
  },
  "sand-bank-and-spires": {
   "title": "A sand bank and spires in the sea",
   "slug": "5fc726f1-33bf-4b9e-b93b-b9beabc4ebdc",
   "shelf": "Land and water",
   "issue": null,
-  "says": ""
+  "says": "Two shapes for the open sea",
+  "url": "https://claude.ai/artifact/CpyFusnAWrA1Y8mimz77yM"
  },
  "rocks": {
   "title": "One good rock and its family",
   "slug": "797493a0-0bad-4159-acb4-20a2755d28a4",
   "shelf": "Land and water",
   "issue": null,
-  "says": ""
+  "says": "The one good rock, its smoother brothers and the moss",
+  "url": "https://claude.ai/artifact/FzshBVDZeACrpcYDiXCJRR"
  },
  "hearing-people-talk": {
   "title": "Three ways to hear people talk",
   "slug": "421b4e8b-a805-409e-be58-192648e788ae",
   "shelf": "Things to do",
   "issue": null,
-  "says": "Four ways of showing speech; one is to be chosen"
+  "says": "Four ways of showing speech; one is to be chosen",
+  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
+ },
+ "the-voyage": {
+  "title": "From the Cay to the Evening Door",
+  "slug": "631df1b0-c729-488f-b0f8-aefa3121a024",
+  "shelf": "The voyage",
+  "issue": null,
+  "says": "Some fifteen places of the voyage to walk in; open to your friend",
+  "url": "https://claude.ai/artifact/DEtJ4guzGgcSHCn4VNk1iK"
+ },
+ "raft-sail": {
+  "title": "To the Smoke",
+  "slug": "c809f217-6302-4add-958d-1e09cd5bb61e",
+  "shelf": "The voyage",
+  "issue": null,
+  "says": "Sail the raft from the cay to home",
+  "url": "https://claude.ai/artifact/RhhMLuPghc3F5p9wbrWgrq"
+ },
+ "worlds-chart": {
+  "title": "The world's chart",
+  "slug": "cc2940ac-c2e9-4253-8aac-dc19ed662bdd",
+  "shelf": "The voyage",
+  "issue": null,
+  "says": "A whole world as a sea chart, with sailing times",
+  "url": "https://claude.ai/artifact/SDDkpirNKycbtxPBy5FRek"
+ },
+ "where-we-are-going": {
+  "title": "Where we are going",
+  "slug": "b143daa8-51f2-4356-95aa-37037c81224f",
+  "shelf": "Where the work stands",
+  "issue": null,
+  "says": "The goals in lanes",
+  "url": "https://claude.ai/artifact/Ntb6LpB41vvNkkR3XyBCo8"
+ },
+ "week-in-features": {
+  "title": "The week in features",
+  "slug": "90a2a54d-7bb9-44f8-b958-f5e4c7311f4d",
+  "shelf": "Where the work stands",
+  "issue": null,
+  "says": "What came in, with pictures",
+  "url": "https://claude.ai/artifact/JrtfxK1ZghoiUscxxmVSqi"
  }
 }
