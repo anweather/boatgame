@@ -46,9 +46,9 @@ if (d.GetData("b294.drifting") == null) { d.SetData("b294.drifting", true); Syst
 d.SetData("b294.wind", true); return 1;`);
   await r(`var feet = End() - ToSea() * 0.45f; s.Strand(feet, Yaw(ToSea())); ${fend ? 'var eyeAt = feet + up * 1.6f; s.TestLookAndHold(() => { var c = Canoe(); var near = c.GetComponentInChildren<UnityEngine.Collider>().ClosestPoint(eyeAt); return near - up * 0.1f; });' : 's.TestLookAndHold(() => End() - ToSea() * 6f + up * 1.5f);'} return 1;`);
   const rows = [];
-  const fendsBefore = Number(await r('return PolesHeld.Fends.ToString();'));
+  const fendsBefore = Number(await r('return PolesHeld.Here.Fends.ToString();'));
   for (let t = 0; t <= 20; t++) {
-    rows.push(await r(`var c = Canoe(); float gap = UnityEngine.Vector3.Dot(c.transform.position - End(), ToSea()); float toward = -UnityEngine.Vector3.Dot(c.Body.linearVelocity, ToSea()); var h = Hook(); var along = h.transform.forward; var grip = h.transform.position - along * (h.Pole.length * 0.5f - Poles.GripFromButt - h.Back); var hs = UnityEngine.Physics.SphereCastAll(grip, Poles.Thick * 0.5f, along, h.Pole.length - Poles.GripFromButt, ~0, UnityEngine.QueryTriggerInteraction.Ignore); var said = ""; foreach (var x in hs) said += x.collider.name + string.Format(inv, " {0:0.00}, ", x.distance); return string.Format(inv, "| {0} | {1:0.00} | {2:0.00} | {3} | {4:0} | {5} {6:0.00} | {7} pitch {8:0} |", ${t}, gap, toward, PolesHeld.Fends - ${fendsBefore}, PolesHeld.MostPush, h.State, h.Back, said, UnityEngine.Mathf.Asin(-along.y) * UnityEngine.Mathf.Rad2Deg);`));
+    rows.push(await r(`var c = Canoe(); float gap = UnityEngine.Vector3.Dot(c.transform.position - End(), ToSea()); float toward = -UnityEngine.Vector3.Dot(c.Body.linearVelocity, ToSea()); var h = Hook(); var along = h.transform.forward; var grip = h.transform.position - along * (h.Pole.length * 0.5f - Poles.GripFromButt - h.Back); var hs = UnityEngine.Physics.SphereCastAll(grip, Poles.Thick * 0.5f, along, h.Pole.length - Poles.GripFromButt, ~0, UnityEngine.QueryTriggerInteraction.Ignore); var said = ""; foreach (var x in hs) said += x.collider.name + string.Format(inv, " {0:0.00}, ", x.distance); return string.Format(inv, "| {0} | {1:0.00} | {2:0.00} | {3} | {4:0} | {5} {6:0.00} | {7} pitch {8:0} |", ${t}, gap, toward, PolesHeld.Here.Fends - ${fendsBefore}, PolesHeld.Here.MostPush, h.State, h.Back, said, UnityEngine.Mathf.Asin(-along.y) * UnityEngine.Mathf.Rad2Deg);`));
     if (t < 12) await gameSeconds(1);
   }
   await r('d.SetData("b294.wind", false); return 1;');
@@ -89,17 +89,17 @@ try {
   for (const [name, degreesPerSecond] of [['slow', 20], ['fast', 600]]) {
     const aim = (down) => `var c = Canoe(); var col = c.GetComponentInChildren<UnityEngine.Collider>(); var near = col.ClosestPoint(feet + up * 1.6f); near.y = col.bounds.max.y; return near + up * (1.2f - ${down} * 1.3f);`;
     await r(`var feet = End() - ToSea() * 0.45f; s.Strand(feet, Yaw(ToSea())); s.TestLookAndHold(() => { ${aim('0f')} }); return 1;`);
-    const settleFrom = await r('return PolesHeld.Strikes.ToString();');
+    const settleFrom = await r('return PolesHeld.Here.Strikes.ToString();');
     await gameSeconds(1);
     await r(`var c = Canoe(); var at = End() + ToSea() * 1.0f; at = c.Afloat.Floating(SeaInScene.Handed, at); Castaway.Instance.Place(c, at, UnityEngine.Quaternion.LookRotation(UnityEngine.Vector3.Cross(up, ToSea()).normalized, up)); c.Afloat.Stir(); c.Body.linearVelocity = UnityEngine.Vector3.zero; c.Body.angularVelocity = UnityEngine.Vector3.zero; return 1;`);
     await gameSeconds(0.3);
-    const before = await r('return PolesHeld.Strikes.ToString();');
-    const fendsBefore = await r('return PolesHeld.Fends.ToString();');
+    const before = await r('return PolesHeld.Here.Strikes.ToString();');
+    const fendsBefore = await r('return PolesHeld.Here.Fends.ToString();');
     console.log(`  raising the hook before the ${name} chop: ${Number(before) - Number(settleFrom)} strikes`);
     await r(`var feet = End() - ToSea() * 0.45f; double t0 = GameClock.Time;
 s.TestLookAndHold(() => { float down = ${degreesPerSecond} > 100 ? 1f : UnityEngine.Mathf.Clamp01((float)(GameClock.Time - t0) * ${degreesPerSecond}f / 40f); ${aim('down')} }); return 1;`);
     await gameSeconds(degreesPerSecond < 100 ? 8 : 3);
-    console.log(await r(`return string.Format(inv, "${name} chop onto her gunwale at ${degreesPerSecond} degrees a second: {0} strikes{1} (a knock from {2:0} J), {3} fends, the look {4:0} deg down, she lies {5:0.00} m out, top {6:0.00}, kinematic {7}", PolesHeld.Strikes - ${before}, PolesHeld.Strikes > ${before} ? string.Format(inv, ", the blow {0:0.0} J", PolesHeld.LastBlow) : "", HeldPole.KnocksFrom, PolesHeld.Fends - ${fendsBefore}, UnityEngine.Camera.main.transform.eulerAngles.x, UnityEngine.Vector3.Dot(Canoe().transform.position - End(), ToSea()), Canoe().GetComponentInChildren<UnityEngine.Collider>().bounds.max.y, Canoe().Body.isKinematic);`));
+    console.log(await r(`return string.Format(inv, "${name} chop onto her gunwale at ${degreesPerSecond} degrees a second: {0} strikes{1} (a knock from {2:0} J), {3} fends, the look {4:0} deg down, she lies {5:0.00} m out, top {6:0.00}, kinematic {7}", PolesHeld.Here.Strikes - ${before}, PolesHeld.Here.Strikes > ${before} ? string.Format(inv, ", the blow {0:0.0} J", PolesHeld.Here.LastBlow) : "", HeldPole.KnocksFrom, PolesHeld.Here.Fends - ${fendsBefore}, UnityEngine.Camera.main.transform.eulerAngles.x, UnityEngine.Vector3.Dot(Canoe().transform.position - End(), ToSea()), Canoe().GetComponentInChildren<UnityEngine.Collider>().bounds.max.y, Canoe().Body.isKinematic);`));
   }
   await stopFilm('swing');
 } catch (e) { editor.fail(e); }

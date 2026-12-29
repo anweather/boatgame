@@ -2831,6 +2831,7 @@
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/Rest.cs"                                         Module="player" />
     <GameModuleFile Include="$(Game)Play/RestingPlaces.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/RestingPlacesKept.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorDeeds.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorIntent.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />

@@ -71,7 +71,7 @@ public sealed class WarmAhead : MonoBehaviour
         DontDestroyOnLoad(go);
         var warm = go.AddComponent<WarmAhead>();
         foreach (string f in files) warm.unread.Enqueue(f);
-        FramePhases.Install(true);
+        FramePhases.Now.Install(true);
         if (DriverTextsTaken.Takes) warm.AllAtOnce();
     }
 
@@ -88,7 +88,7 @@ public sealed class WarmAhead : MonoBehaviour
         if (!Dark) DriverTextsFed.Now.Gently();
         if (unread.Count > 0) Read(unread.Dequeue());
         if (batch > 0) Follow();
-        else pace.Quiet(FramePhases.Ms);
+        else pace.Quiet(FramePhases.Now.Ms);
         if (batch == 0) Next();
     }
 
@@ -109,7 +109,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Follow()
     {
-        if (!darkBatch) beyond = System.Math.Max(beyond, pace.Beyond(FramePhases.Ms));
+        if (!darkBatch) beyond = System.Math.Max(beyond, pace.Beyond(FramePhases.Now.Ms));
         if (!making.IsCompleted) return;
         making.Complete();
         if (!darkBatch) pace.Took(System.Math.Max(held, beyond), batch, WarmPace.FrameMs);

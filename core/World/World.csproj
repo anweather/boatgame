@@ -617,6 +617,7 @@
     <Compile Include="$(Game)Play/Voyage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SittingAsks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/RestingPlaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/RestingPlacesKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ViewClear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FramePhases.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/LongestFrame.cs" Link="Game/%(Filename)%(Extension)" />
