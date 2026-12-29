@@ -241,6 +241,7 @@ public static class CityGround
                     Built(front, "Quay fill", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, plan.theme.id, looks, k);
                     fillMetres += len;
                 }
+                for (int k = 1; k + 1 < e.line.Count; k++) Corner(front, e, k, ground, plan.theme.id, looks);
                 foreach (var m in e.moorings)
                 {
                     if (CityFurniture.PieceOf(plan.theme.id, "bollard") != null) continue;
@@ -301,6 +302,17 @@ public static class CityGround
     }
 
     public const float CapThick = 0.14f, CapOver = 0.05f, CapSteps = 0.006f;
+
+    const float CornerFrom = 0.03f, CornerLower = 0.012f;
+
+    static void Corner(Transform front, CityEdge e, int k, System.Func<Vector2, float> ground, string theme, Looks? looks)
+    {
+        Vector2 at = e.line[k], into = (at - e.line[k - 1]).normalized, on = (e.line[k + 1] - at).normalized, along = into + on;
+        float turn = Vector2.Angle(into, on) * Mathf.Deg2Rad * 0.5f, half = e.half + CityShore.FillPad;
+        if (turn < CornerFrom || along.sqrMagnitude < 1e-4f) return;
+        float foot = Mathf.Min(ground(at), Mathf.Min(ground((at + e.line[k - 1]) * 0.5f), ground((at + e.line[k + 1]) * 0.5f))) - FillUnder;
+        Built(front, "Quay corner", new Vector3(at.x, e.top - CornerLower, at.y), along, 2f * half * Mathf.Sin(turn), e.top - CornerLower - foot, 2f * half * Mathf.Cos(turn), theme, looks, k);
+    }
 
     public static void QuaysUnderfoot(CityPlan plan, CityUnderfoot underfoot)
     {
