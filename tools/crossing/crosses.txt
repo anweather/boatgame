@@ -1120,6 +1120,7 @@ Kit/AfarGleam.cs
 Kit/AfarLight.cs
 Kit/AfarPicture.cs
 Kit/AfarProfile.cs
+Kit/AfarRoom.cs
 Kit/AfarShape.cs
 Kit/AfarSheet.cs
 Kit/AfarSides.cs

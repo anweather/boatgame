@@ -11,11 +11,11 @@ public sealed class AfarWhole
 
     readonly List<(Vector3 toward, int dots, AfarView view)> looks = new();
 
-    public AfarView From(Vector3 toward, int dots)
+    public AfarView From(Vector3 toward, int dots, AfarRoom room = null)
     {
         foreach (var look in looks)
             if (look.toward == toward && look.dots == dots) return look.view;
-        var view = new AfarView(toward, lo, hi, dots).Draw(solid);
+        var view = new AfarView(toward, lo, hi, dots, room).Draw(solid);
         looks.Add((toward, dots, view));
         return view;
     }

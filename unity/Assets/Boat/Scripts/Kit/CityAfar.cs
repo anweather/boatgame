@@ -89,8 +89,18 @@ public sealed class CityAfar
 
     public CityAfar Shaped()
     {
-        LowWork.For(0, shapes.Count, i => Shape(shapes[i]));
-        LowWork.For(0, made.Count, i => Paint(made[i]));
+        var rooms = new Stack<AfarRoom>();
+        void Within(Action<AfarRoom> work)
+        {
+            AfarRoom room;
+            lock (rooms) room = rooms.Count > 0 ? rooms.Pop() : null;
+            room ??= new AfarRoom();
+            room.Begin();
+            work(room);
+            lock (rooms) rooms.Push(room);
+        }
+        LowWork.For(0, shapes.Count, i => Within(room => Shape(shapes[i], room)));
+        LowWork.For(0, made.Count, i => Within(room => Paint(made[i], room)));
         foreach (var m in made) sheet.Take(m.sheet);
         sheet.Pack();
         return this;
@@ -132,12 +142,12 @@ public sealed class CityAfar
         return AfarShape.Of(parts);
     }
 
-    static void Shape(Form f)
+    static void Shape(Form f, AfarRoom room)
     {
         var whole = Whole(f.recipe);
         if (f.recipe.block.Count > 0)
         {
-            f.shape = AfarFitted.Of(f.recipe, whole, AfarFitted.Most - 2 * Doorways(f.recipe).Count);
+            f.shape = AfarFitted.Of(f.recipe, whole, AfarFitted.Most - 2 * Doorways(f.recipe).Count, room);
             return;
         }
         f.shape = Box(whole);
@@ -172,14 +182,14 @@ public sealed class CityAfar
         shape.Dark(new Vector3(lo.x, lo.y, front), new Vector3(lo.x, hi.y, front), new Vector3(hi.x, hi.y, front), new Vector3(hi.x, lo.y, front));
     }
 
-    static void Paint(Made m)
+    static void Paint(Made m, AfarRoom room)
     {
         var whole = Whole(m.recipe);
         m.foot = whole.lo.y;
         var shape = m.recipe.block.Count == 0 ? Box(whole) : m.form.shape.Moved(Quaternion.identity, Vector3.zero);
         if (m.recipe.block.Count > 0)
             foreach (var (lo, hi) in Doorways(m.recipe)) Darkened(shape, whole, lo, hi);
-        m.skin = AfarSketch.Of(whole, shape, m.sheet, m.recipe.block.Count == 0);
+        m.skin = AfarSketch.Of(whole, shape, m.sheet, m.recipe.block.Count == 0, room);
     }
 
     static void Lay(KitMesh.Skin into, KitMesh.Skin skin, KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored, Func<Vector3, Vector3> own)
