@@ -23,6 +23,30 @@ public class KitAfarTests
         return s;
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void AGrownCapKeepsEveryPartOfItsSkinFromAfar(bool turned)
+    {
+        var r = KitRecipe.Thing("grown", "a cap", 4f, 4f, 1);
+        new Grown(r).Sheet(9, 5, (i, j) =>
+        {
+            float a = i * Mathf.PI * 2f / 9f, up = j * Mathf.PI / 12f;
+            return new Vector3(Mathf.Cos(a) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Sin(a) * Mathf.Cos(up)) * 6f;
+        }, (_, _) => Wall, true, turned);
+        var mesh = KitMesh.Of(r);
+        float skin = 0f, afar = 0f;
+        foreach (var k in mesh.skins)
+            for (int t = 0; t < k.triangles.Count; t += 3) skin += Vector3.Cross(k.vertices[k.triangles[t + 1]] - k.vertices[k.triangles[t]], k.vertices[k.triangles[t + 2]] - k.vertices[k.triangles[t]]).magnitude;
+        foreach (var f in AfarShape.Of(mesh).faces)
+            for (int t = 2; t < f.at.Length; t++)
+            {
+                var across = Vector3.Cross(f.at[t - 1] - f.at[0], f.at[t] - f.at[0]);
+                afar += across.magnitude * Mathf.Sign(Vector3.Dot(across, f.at[0]) * (turned ? -1f : 1f));
+            }
+        Assert.That(skin, Is.GreaterThan(1f));
+        Assert.That(Mathf.Abs(afar), Is.EqualTo(skin).Within(skin * 0.001f));
+    }
+
     static Vector3 Light(Color c)
     {
         var l = c.linear;
