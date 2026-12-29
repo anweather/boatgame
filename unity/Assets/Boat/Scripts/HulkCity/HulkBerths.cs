@@ -134,7 +134,7 @@ public sealed class HulkBerths
         float at = stern ? t.z1 - HulkPack.Brow * 0.92f - length * 0.5f : Mathf.Lerp(z0 + length * 0.5f, t.z1 - 0.7f - length * 0.5f, 0.3f + 0.6f * pack.U(n, 12));
         var centre = pack.fan.At(angle, at);
         var standing = gutted ? Standing.Low : fine && stern ? Standing.High : Standing.Middle;
-        string name = Named(stern, t, u);
+        string name = Named(stern, t);
         float mast = gutted ? 0f : pack.U(n, 13) is var m && m < t.of.masts ? 13f + 9f * pack.U(n, 14) : m < t.of.masts + 0.3f ? 4f + 2f * pack.U(n, 15) : 0f;
         string tone = gutted ? pack.U(n, 16) < 0.6f ? RigShapes.OldTar : RigShapes.Brown : Tones[(int)(5.99f * pack.U(n, 16))];
         bool house = !gutted && pack.U(n, 17) < 0.8f, pipe = pack.U(n, 18) < 0.8f;
@@ -148,7 +148,7 @@ public sealed class HulkBerths
 
     readonly HashSet<string> taken = new() { HulkLanding.Flag };
 
-    string Named(bool stern, HulkPack.Tier t, float u)
+    string Named(bool stern, HulkPack.Tier t)
     {
         bool quay = t.of.lee && (!stern || t == pack.tiers.Where(x => x.of.lee).OrderBy(x => x.z0).Last());
         if (quay)

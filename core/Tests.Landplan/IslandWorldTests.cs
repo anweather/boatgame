@@ -25,6 +25,37 @@ public class IslandWorldTests
     }
 
     [Test]
+    public void TwoWorldsAskedForTheirSeedsInOppositeOrdersMakeTheSameIslands()
+    {
+        var seeds = new[] { 4, 9, 14 };
+        var two = new[] { new string[seeds.Length], new string[seeds.Length] };
+        Parallel.For(0, 2, k =>
+        {
+            var world = new IslandWorld();
+            for (int turn = 0; turn < seeds.Length; turn++)
+            {
+                int at = k == 0 ? turn : seeds.Length - 1 - turn;
+                two[k][at] = IslandSeedsTests.Print(world, seeds[at]);
+            }
+        });
+        var kept = System.Array.ConvertAll(seeds, IslandSeedsTests.KeptPrint);
+        Assert.AreEqual(kept, two[0]);
+        Assert.AreEqual(kept, two[1]);
+    }
+
+    [Test]
+    public void WaterTakenByShipsIsCountedInAPrintAndNoneIsPassedOver()
+    {
+        var plan = IslandPlan.MakeWreck(1, IslandPlan.Home(1), false);
+        string none = IslandSeedsTests.PrintOf(plan);
+        plan.taken = new KeptGround(Vector2.zero, Vector2.one * 20f, 2f);
+        string some = IslandSeedsTests.PrintOf(plan);
+        plan.taken.Mark(Vector2.one * 10f, Vector2.up, 8f, 8f);
+        string more = IslandSeedsTests.PrintOf(plan);
+        Assert.That(new HashSet<string> { none, some, more }.Count, Is.EqualTo(3));
+    }
+
+    [Test]
     public void EachWorldHasItsOwnSourceFocusAndCounts()
     {
         var a = new IslandWorld();

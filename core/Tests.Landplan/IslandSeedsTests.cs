@@ -82,6 +82,13 @@ public class IslandSeedsTests
         Assert.IsNull(IslandPlan.Source);
     }
 
+    public static string PrintOf(IslandPlan plan)
+    {
+        var d = new Digest();
+        d.Object(plan);
+        return d.Said();
+    }
+
     public static string Print(int seed) => Print(IslandWorld.Current, seed);
 
     public static string Print(IslandWorld world, int seed)
@@ -144,7 +151,7 @@ public class IslandSeedsTests
     {
         readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         readonly byte[] four = new byte[4];
-        static readonly HashSet<string> Later = new() { "cityGround", "streetsByTheMetre", "living" };
+        static readonly HashSet<string> Later = new() { "cityGround", "streetsByTheMetre", "living", "taken" };
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
         public void Int(int v)

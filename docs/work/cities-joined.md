@@ -91,3 +91,14 @@ Nothing here was made longer by the join itself: the cities' branches brought it
 | boats, net, crossing, far | each 0.1 less | the same |
 | materials 9.5 → 9.3, talk 7.7 → 7.8, games 9.4 → 9.5 | | |
 | new | fresh city 8.3, wing 9.1, dark 9.8 | |
+
+## Two worlds side by side (#1794, brief 517)
+
+**Two players in one world see and stand on the same land,** with `-land-first` off and on. What was red was the test: an island's print counted `IslandPlan.taken` (7136d66f9, the water a city of ships has taken) where it is empty. No island moved, and no kept print was taken again for it.
+
+| | |
+|---|---|
+| off | seeds 1 to 20 print what develop (23de77597) prints. Seeds 4 and 9 were red on develop itself: their kept prints were old, and ecaba8a0c took them again |
+| on | worlds 1, 2, 12 and 26, each with its five cities: a host and a guest asking in opposite orders, a world opened again in one run, two made at once (1 and 2), an island's choice handed out, found, or read back: `TwoWorldsLandFirstTests` |
+
+**Left:** Unity on a Mac beside Unity on Windows was not tried. `KeptCatalogs.Shallow` writes `string.GetHashCode()`, which .NET makes anew at every start, so the core's kept islands with a catalog's thing in them are never read back in the next run; it costs time and changes no island, and Unity's Mono was not tried.
