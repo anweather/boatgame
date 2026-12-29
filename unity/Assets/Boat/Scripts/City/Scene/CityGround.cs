@@ -302,6 +302,13 @@ public static class CityGround
 
     public const float CapThick = 0.14f, CapOver = 0.05f, CapSteps = 0.006f;
 
+    public static void QuaysUnderfoot(CityPlan plan, CityUnderfoot underfoot)
+    {
+        foreach (var e in plan.waterfront)
+            if (e.kind == CityEdgeKind.Quay)
+                for (int k = 1; k < e.line.Count; k++) underfoot.Add(e.line[k - 1], e.line[k], e.half + CityShore.FillPad, e.top);
+    }
+
     static void Built(Transform parent, string name, Vector3 top, Vector2 along, float length, float high, float wide, string theme, Looks? looks, int which)
     {
         float under = CapSteps * (which % 3), half = wide * 0.5f, end = length * 0.5f + 0.025f;
