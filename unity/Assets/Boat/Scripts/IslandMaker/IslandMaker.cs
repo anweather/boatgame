@@ -28,6 +28,7 @@ public static class IslandMaker
             next.wetness = recipe.wetness;
             next.strangeness = recipe.strangeness;
             next.beachesInBays = recipe.beachesInBays;
+            (next.face, next.brow, next.foot, next.body) = (recipe.face, recipe.brow, recipe.foot, recipe.body);
             recipe = next;
         }
         recipe.cliffs = 0f;
@@ -55,6 +56,7 @@ public static class IslandMaker
             if (settled.city != null) CityWalls.OnTheGroundAsLaid(shape, settled.city.wall);
             return settled;
         }
+        if (grant == SiteGrant.City && order != null && LandFirst.Takes(order.theme) && RoundTheCity.Settled(shape, order) is { } round) return round;
         var plan = SitePlanner.Plan(shape, grant);
         if (grant == SiteGrant.City) plan.order = order ?? new CityOrder { theme = CityThemes.Best(shape.recipe.biome, shape.recipe.form), name = CityNames.For(shape.recipe.seed), key = shape.recipe.seed };
         Shape(shape, plan);
@@ -88,6 +90,7 @@ public static class IslandMaker
             {
                 case SiteWork.City:
                 {
+                    if (shape.worn != null) break;
                     var theme = ThemeOf(shape, plan);
                     if (theme.levels) shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * LevelShare, rim = r * RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.Rules.terrace > 0f ? theme.Rules.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s, shore = CityShore });
                     if (theme.floats) Pontoon(shape, site.at);
@@ -112,12 +115,22 @@ public static class IslandMaker
                     break;
             }
         }
-        Rivers(shape, plan);
-        Streams(shape, shape.Valleys, Vector2.zero, _ => true);
+        if (shape.worn == null)
+        {
+            Rivers(shape, plan);
+            Streams(shape, shape.Valleys, Vector2.zero, _ => true);
+        }
         Farmland(shape, plan);
     }
 
     public static void Tread(IslandShape shape, IslandSites plan)
+    {
+        Trodden(shape, plan);
+        var city = plan.sites.Find(x => x.type.work == SiteWork.City);
+        if (city != null) plan.city = CityLayouts.Lay(shape, plan, city, plan.order ?? new CityOrder { theme = ThemeOf(shape, plan), name = CityNames.For(shape.recipe.seed), key = shape.recipe.seed });
+    }
+
+    public static void Trodden(IslandShape shape, IslandSites plan)
     {
         Ways(shape, plan);
         if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
@@ -132,7 +145,6 @@ public static class IslandMaker
         if (city != null && ThemeOf(shape, plan).uncut)
             foreach (var w in shape.ways) w.laid = true;
         foreach (var site in plan.sites) site.height = shape.Height(site.at);
-        if (city != null) plan.city = CityLayouts.Lay(shape, plan, city, plan.order ?? new CityOrder { theme = ThemeOf(shape, plan), name = CityNames.For(shape.recipe.seed), key = shape.recipe.seed });
     }
 
     static void Pontoon(IslandShape shape, Vector2 city)
@@ -350,6 +362,8 @@ public static class IslandMaker
             float r = site.type.radius;
             switch (site.type.work)
             {
+                case SiteWork.City when shape.worn != null:
+                    break;
                 case SiteWork.City:
                 case SiteWork.MarketTown:
                 {

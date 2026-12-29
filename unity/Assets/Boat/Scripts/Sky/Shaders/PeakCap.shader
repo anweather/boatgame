@@ -29,6 +29,7 @@ Shader "Boat/Peak Cap"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_CLEAR_EVENING
             #pragma multi_compile_fragment _ SKY_POUR
             #include "SkyCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"

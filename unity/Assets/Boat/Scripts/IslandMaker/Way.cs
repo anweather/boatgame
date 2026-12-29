@@ -234,11 +234,14 @@ public static class WayFinder
         float limit = GradeOf(kind);
         var cost = new float[nx * ny];
         var came = new int[nx * ny];
+        var strays = new float[nx * ny];
         for (int c = 0; c < cost.Length; c++)
         {
             cost[c] = float.MaxValue;
             came[c] = -1;
+            strays[c] = float.NaN;
         }
+        float Strays(int x, int y) => float.IsNaN(strays[y * nx + x]) ? strays[y * nx + x] = Meander(seed, (lo.x + x * step) / MeanderScale, (lo.y + y * step) / MeanderScale) : strays[y * nx + x];
         var open = new Heap();
         cost[start] = 0f;
         open.Push(start, 0f);
@@ -270,7 +273,7 @@ public static class WayFinder
                     int px = cx - came[c] % nx, py = cy - came[c] / nx;
                     turn = 1f - (px * Dx[k] + py * Dy[k]) / (Mathf.Sqrt(px * px + py * py) * Mathf.Sqrt(Dx[k] * Dx[k] + Dy[k] * Dy[k]));
                 }
-                float next = cost[c] + len * (1f + near + ClimbCost * g + SteepCost * over * over + Wander * Meander(seed, (lo.x + x * step) / MeanderScale, (lo.y + y * step) / MeanderScale)) + TurnCost * turn * turn;
+                float next = cost[c] + len * (1f + near + ClimbCost * g + SteepCost * over * over + Wander * Strays(x, y)) + TurnCost * turn * turn;
                 if (next >= cost[o]) continue;
                 cost[o] = next;
                 came[o] = c;

@@ -15,7 +15,7 @@ Shader "Boat/Pool Water"
             #pragma fragment Frag
             #pragma target 4.5
             #define AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"

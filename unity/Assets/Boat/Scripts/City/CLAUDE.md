@@ -967,9 +967,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   4 m, the players within 5.3 m; the pennants up to 42.7 degrees apart (the limit 10; not looked into, likely the world put on another seed
   under a running game, the sea's wind on the joiner taking it a moment later).
 - **The walk in Mawas stuck** at (100714, 24704), point 1,162 of 1,405 (2,256 m), in its own scene and in the world
-  alike (C68 found it): a street sign's post (`CityHouses.Signs`, a 0.1 m pole with a collider) stood on Saval Street,
+  alike (C68 found it): a street sign's post (`CitySigns, drawn by CityHouses.Sign`, a 0.1 m pole with a collider) stood on Saval Street,
   the main street, at the corner where the street it named ended. Since C71 a sign is never laid on another street
-  (`CityHouses.SignSpot`, `OnAStreet`: `SignClear` off every street's edge; the other side, then farther in, else left
+  (`CitySigns.SignSpot`, `OnAStreet`: `SignClear` off every street's edge; the other side, then farther in, else left
   out; `CITY laid` says how many moved): Mawas 101 of the plan's 102, 22 moved, 1 left out, and the walk reaches its end dry (2,695 m, 14 of 1,671 half-seconds off the streets, none in the water; `city.mjs --walk`); Rik 106 of 106, 18 moved.
 - **The fair wind and the crew's own boat (C71):** the sail-in jump brings the boat the host is aboard (`Jump`, `Aboard`;
   the raft by `Castaway.SkipTo` when aboard none) `SailInSeconds` (300 s) of its pace (`BoatPace`'s fair-weather pace: the raft
@@ -1112,14 +1112,17 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
     touches no Unity object runs on a worker in the order the lay took them before, so the same plan lays the same
     city: the paving (streets, squares, door quays, open ground), the plots' buildings, the market and its floor, the door
     paths, the fronts, the buildings' tiles and their vertices (`CityHouses.TilesOf`: since C79 the tiles side by side,
-    each kit's recipe in one tile only and its leaves never read there), the signs' spots (`CityHouses.SignSpots`), the
+    each kit's recipe in one tile only and its leaves never read there), the signs' spots (`CitySigns.SignSpots`), the
     furniture and its tiles, the bone cobbles' pixels (`CityGround.CobblesWorked`, alongside the rest, handed over by
     `CityGround.Worked`), and the ground's skins cut into 64 m tiles with their normals summed (`CityGround.CutUp`,
     C79). The island's ground is read through its own locked tiles (`MadeGround`). `CITY sums on a worker` says what each
     part took (`GameClock.WorkerSeconds`). The ground is drawn once at the end (before C78 the square's skin was drawn
     twice: once before the market's floor was added to it).
+  - **Its island stands (#1818):** the city waits for its own island's ground, drawn and solid (`RaisedIsland.Stands`), in its own scene as
+    in the world; never for `Islands.Ready`, which also waits for the fine rock, plants and stones near the eye (14 s on the giant's
+    island, which nothing of a city stands on). What measures a city's scene waits for those itself (`CityWalkAsked`).
   - **Made a few a frame (C79):** once the island is raised the meshes, colliders and objects are made as jobs within
-    `BudgetMs` (2 ms since #1647, 4 when measured below) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
+    `LayingPace` (2 ms since #1647, 4 when measured below) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
     the ground's tiles, the quay, the waterfront and each building tile's far shape (its LOD the far mesh alone, which
     stands in until the near parts are made); then the near meshes (a tile's near renderers turned on and its two LODs
     set once its last is made); then the shells' and blocks' box colliders, the walked-into buildings' solid meshes (a
@@ -1127,7 +1130,10 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
     `MeshCollider`s as each bake ends), the street signs (their letters drawn into the font's texture when the cities
     start, `CityHouses.WarmLetters`: the first sign's rebuild took 18.6 ms in one job), the furniture's tiles, the inn's
     lamps and the smoke. `CITY made a few a frame` says the jobs, the frames, the time and the longest job. A load at
-    the city (`PauseMenu.AtTheCity` sets `CitiesInWorld.Waited`) makes them within `LoadingBudgetMs` (50 ms).
+    the city (`PauseMenu.AtTheCity` sets `CitiesInWorld.Waited`) makes them within `LayingPace.DarkMs` (50 ms), and the city's own
+    scene within `AwaitedMs` (33 ms) until it stands (#1818): there the player waits on the quay and sees it come; no dark covers it. Chalk on
+    the Mac: 42 s at 2 ms, 7.5 at 8, 4.2 at 16, 2.8 at 33, 2.4 at 50, 2.2 at 100. **Never make them in another order:** a painted mesh holds
+    its paint's place in a sheet handed out as first asked, so its numbers change with the order; and nothing of a city in the world is drawn before all of it is laid.
   - **Measured (PC build, 1920x1080, `measure/city/visit.mjs --sail-in`, three runs each unless said):** the lay's
     longest frame, before / after C78 alone / after C79: Mawas 2,505 to 2,581 ms (the buildings drawn) / 224 ms (the
     buildings drawn, one run) / the city's longest job 7.2 to 7.4 ms; Rik 2,402 to 2,425 ms (the market, paths and

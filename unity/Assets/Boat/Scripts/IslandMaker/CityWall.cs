@@ -125,7 +125,11 @@ public sealed class CityWall
     {
         float best = float.MaxValue;
         foreach (var r in runs)
-            foreach (var (a, b) in r.Segments()) best = Mathf.Min(best, CityLines.Segment(p, a, b));
+        {
+            var line = r.line;
+            for (int k = 1; k < line.Count; k++) best = Mathf.Min(best, CityLines.Segment(p, line[k - 1], line[k]));
+            if (r.closed && line.Count > 2) best = Mathf.Min(best, CityLines.Segment(p, line[line.Count - 1], line[0]));
+        }
         return best;
     }
 

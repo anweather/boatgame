@@ -140,4 +140,12 @@ public class CrowdBakeTests
             Assert.Less((To(mother) + To(father)) * 0.5f, strangers);
         }
     }
+
+    [Test]
+    public void PeopleGraveAfterAStormAreStillDrawnFromTheirBake()
+    {
+        var bake = new CrowdBake(PeopleFiles.Frames["man"], new PersonActing(PeopleFiles.Moves));
+        foreach (var a in PersonActs.All)
+            Assert.AreEqual(bake.At(a, 0.7f).from, bake.At(PersonActs.Gravely(a), 0.7f).from);
+    }
 }

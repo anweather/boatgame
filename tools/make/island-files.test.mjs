@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { cacheOf, filesIn, homeStands, islesIn, paintingsIn, paintingsOf, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
+import { cacheOf, citiesChosen, filesIn, homeStands, islesIn, paintingsIn, paintingsOf, shapesIn, shipCities, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
 
 const standIn = `
 const fs = require('fs'), path = require('path');
@@ -119,4 +119,30 @@ test('the quiet after the cay stands is not taken for the end: home, made long a
   const start = () => { rmSync(log, { force: true }); return spawn(process.execPath, ['-e', slowHome, cache, shipped, log], { stdio: 'ignore' }); };
   const { files } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log), quietMs: 400, mostMs: 4000 });
   assert.deepEqual(files.map((f) => f.name), ['cay.rock', 'home.rock']);
+});
+
+const city = `
+const fs = require('fs'), path = require('path');
+const [cache, name, kind] = process.argv.slice(1), kept = path.dirname(cache);
+if (kind === 'crashes') process.exit(3);
+const put = (at) => { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, name); };
+put(path.join(kept, '0123456789abcdef', name + '.island'));
+put(path.join(kept, 'paintings', 'code', 'cities', 'afar-' + name + '.bin'));
+put(path.join(kept, 'stands-' + name));
+setInterval(() => {}, 1000);
+`;
+
+test('each city\'s island and its far-off shapes are in the build, and a city that never stands leaves no shapes', async (t) => {
+  const { cache, shipped } = placed(t, 'plays');
+  const ship = (kind) => shipCities({ cities: ['chalk-1', 'stilt-26'], start: (name) => spawn(process.execPath, ['-e', city, cache, name, kind], { stdio: 'ignore' }), stands: (name) => existsSync(path.join(path.dirname(cache), `stands-${name}`)), cache, shipped, mostMs: 4000 });
+  const { files } = await ship('plays');
+  assert.equal(files.length, 4);
+  assert.deepEqual(islesIn(shipped).map((f) => f.name), ['0123456789abcdef/chalk-1.island', '0123456789abcdef/stilt-26.island']);
+  assert.deepEqual(filesIn(path.join(shapesIn(shipped), 'code')).map((f) => f.name), ['afar-chalk-1.bin', 'afar-stilt-26.bin']);
+  await assert.rejects(ship('crashes'), /ended by itself/);
+  assert.equal(existsSync(shapesIn(shipped)), false);
+});
+
+test('the cities are those handed out with the game', () => {
+  assert.deepEqual(citiesChosen('nearest-home chalk\nbone/26/535363664/b378 553d 2\nchalk/1/536674352/d8a1 d054 0\n'), ['bone:26', 'chalk:1']);
 });

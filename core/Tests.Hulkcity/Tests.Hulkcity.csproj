@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>hulkcity</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="hulkcity;freshcity;world;landplan;islandmaker;materials;kit" />
+    <BoatModule Include="citykindfaces;paths;climate;fire;light;leaves;frame;faces;wing;dark" Why="the island maker and the island plan the city asks use them" />
+  </ItemGroup>
+</Project>

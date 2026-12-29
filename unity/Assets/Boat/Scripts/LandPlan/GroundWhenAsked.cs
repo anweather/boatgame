@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A made ground that is made when somebody first stands near enough to ask for it (brief 407): until then an island of its kind costs its place and its outline alone.
-public sealed class GroundWhenAsked : IMadeGround, IDarkFromAfar, ICutGround
+public sealed class GroundWhenAsked : IMadeGround, IDarkFromAfar, IBareRock, ICutGround
 {
     readonly Lazy<IMadeGround> ground;
     readonly Func<IReadOnlyList<GroundOpening>> openings;
@@ -35,6 +35,8 @@ public sealed class GroundWhenAsked : IMadeGround, IDarkFromAfar, ICutGround
     public IReadOnlyList<WornPath> WornPaths(int seed) => Ground.WornPaths(seed);
 
     public Color Darkened(Vector2 local, Color look) => Ground is IDarkFromAfar dark ? dark.Darkened(local, look) : look;
+
+    public bool Bare(MadeLook look) => Ground is IBareRock rock && rock.Bare(look);
 
     public IReadOnlyList<GroundOpening> Openings => openings?.Invoke() ?? Array.Empty<GroundOpening>();
 }

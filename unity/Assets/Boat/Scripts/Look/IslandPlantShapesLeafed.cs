@@ -9,7 +9,7 @@ public static partial class IslandPlantShapes
     static ForestShapes.Shape LeafedAfar(IslandPlant k, int shape, Level level, LeafSheet sheet)
     {
         ForestShapes.Shape At(Level l) => PlantBrush.Drawn(false, () => LeafedOf(k, shape, l, sheet));
-        return level == Level.Whole ? At(level) : PlantAfarKept.Of($"leafed {k} {shape} {sheet} {(int)level}", At(level), () => At(Level.Whole));
+        return level == Level.Whole ? At(level) : LeafedWood.Kept(sheet, At(level), plain => PlantAfarKept.Of($"leafed {k} {shape} {sheet} {(int)level}", plain, () => LeafedWood.Without(sheet, At(Level.Whole))));
     }
 
     static LeafPicture? Needs(IslandPlant k) => k switch

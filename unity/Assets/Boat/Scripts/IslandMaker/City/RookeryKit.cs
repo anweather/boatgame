@@ -39,7 +39,7 @@ public static class RookeryKit
             KitType.Piece(FurnitureKind.Store, "cleit", 1.2f, 1f, RookeryFurniture.Cleit, "a cleit: a little dry-stone basalt hut with gaps left in its courses and a tussock turf cap, where the wind dries the birds and eggs are kept"),
             KitType.Piece(FurnitureKind.Lamp, "oil bowl", 0.4f, 0.4f, RookeryFurniture.Lamp, "seabird oil burning in a basalt bowl on a scrub stand"),
             KitType.Piece(FurnitureKind.Hearth, "basalt hearth", 1.4f, 1f, RookeryFurniture.Hearth, "a hearthstone behind a curved wind wall of basalt stones, open away from the cliff's wind, tussock for the fire"),
-            KitType.Piece(FurnitureKind.MarketStall, "egg stall", 2f, 1.2f, RookeryFurniture.Stall, "a counter ledge cut out of the rock face under an overhang, egg baskets on it"),
+            KitType.Piece(FurnitureKind.MarketStall, "egg stall", 2f, 1.2f, RookeryFurniture.Stall, "a counter ledge between a stub of rock and a pier under an overhang, egg baskets on it, room behind it for who sells"),
             KitType.Piece("", "windlass", 1.6f, 1f, RookeryFurniture.Windlass, "the lift's drum on two basalt blocks, its rope down the cliff",
                 "at the head of every lift between the ledges and at the landing", "turn the drum's ends with both hands to bring the lift up; a second pair of hands makes it quick"),
             KitType.Piece(FurnitureKind.Water, "cistern", 1.2f, 1.2f, RookeryFurniture.Cistern, "a basalt-walled cistern catching rain off the rock"),
@@ -54,11 +54,12 @@ public static class RookeryKit
     {
         paving = new PavingSubstance(SubstanceKind.Basalt, PavingLaying.Flags),
         floors = KitFloors.FlaggedMain,
-        earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock"),
+        earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock") { face = CityLooks.BlackCourse, step = CityLooks.BasaltBlocks },
         braced = true,
         dyes = new Color[] { new(0.66f, 0.54f, 0.3f), new(0.43f, 0.46f, 0.48f), new(0.48f, 0.34f, 0.28f) },
         dress = (r, street, house) => SevenCitiesDress.Cliff.Of(r, street, house),
         streetWall = CityLooks.BlackCourse,
+        livingRock = CityLooks.LedgeRock,
         underFloor = Basalt,
         waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
     });

@@ -22,6 +22,7 @@
 
 SAMPLER(sampler_LinearClamp);
 SAMPLER(sampler_PointClamp);
+SAMPLER(sampler_LinearRepeat);
 
 float3 _WorldSpaceCameraPos;
 float4 _Time;

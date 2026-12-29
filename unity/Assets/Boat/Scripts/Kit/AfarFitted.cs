@@ -16,8 +16,8 @@ public sealed class AfarFitted
     sealed class Piece
     {
         public AfarShape shape;
-        public int[] covers;
-        public int triangles, most;
+        public uint[] covers;
+        public int first, triangles, most;
         public float each;
     }
 
@@ -25,11 +25,9 @@ public sealed class AfarFitted
     readonly KitRecipe recipe;
     readonly int most;
     readonly AfarView[] views;
-    readonly int[] first, counts, marks;
-    readonly bool[] there;
+    readonly int[] first, counts;
+    readonly uint[] there, covered;
     readonly List<Piece> pieces = new();
-    readonly List<int> covered = new();
-    int mark;
     float kept;
 
     AfarFitted(KitRecipe recipe, AfarWhole whole, int most)
@@ -37,16 +35,17 @@ public sealed class AfarFitted
         (this.recipe, this.whole, this.most) = (recipe, whole, most);
         first = new int[looks.Length + 1];
         views = Array.ConvertAll(looks, l => whole.From(AfarLight.Way(l.round, l.up), Dots));
-        for (int k = 0; k < views.Length; k++) first[k + 1] = first[k] + views[k].hit.Length;
-        there = new bool[first[^1]];
-        counts = new int[first[^1]];
-        marks = new int[first[^1]];
+        for (int k = 0; k < views.Length; k++) first[k + 1] = first[k] + AfarDots.Words(views[k].hit.Length) * AfarDots.Word;
+        int words = first[^1] / AfarDots.Word;
+        there = new uint[words];
+        covered = new uint[words];
+        counts = new int[words];
         for (int k = 0; k < views.Length; k++)
-            for (int dot = 0; dot < views[k].hit.Length; dot++)
-            {
-                there[first[k] + dot] = views[k].hit[dot] != AfarView.Nothing;
-                counts[first[k] + dot] = looks[k].counts;
-            }
+        {
+            for (int w = first[k] / AfarDots.Word; w < first[k + 1] / AfarDots.Word; w++) counts[w] = looks[k].counts;
+            for (int dot = first[k], i = 0; i < views[k].hit.Length; dot++, i++)
+                if (views[k].hit[i] != AfarView.Nothing) AfarDots.Lay(there, dot, dot);
+        }
     }
 
     public static AfarShape Of(KitRecipe recipe, AfarWhole whole, int most = Most)
@@ -75,16 +74,17 @@ public sealed class AfarFitted
     {
         if (shape.Triangles == 0 || shape.Triangles > most) return;
         var solid = new AfarSolid(shape);
-        int now = ++mark;
-        covered.Clear();
-        for (int k = 0; k < views.Length; k++) views[k].Covers(solid, first[k], marks, now, covered);
-        int good = 0, all = 0;
-        foreach (int dot in covered)
+        Array.Clear(covered, 0, covered.Length);
+        for (int k = 0; k < views.Length; k++) views[k].Covers(solid, first[k], covered);
+        int good = 0, all = 0, from = covered.Length, to = 0;
+        for (int w = 0; w < covered.Length; w++)
         {
-            all += counts[dot];
-            if (there[dot]) good += counts[dot];
+            if (covered[w] == 0u) continue;
+            (from, to) = (Math.Min(from, w), w + 1);
+            all += AfarDots.Many(covered[w]) * counts[w];
+            good += AfarDots.Many(covered[w] & there[w]) * counts[w];
         }
-        if (2 * good - all > LeastDots) pieces.Add(new Piece { shape = shape, covers = covered.ToArray(), triangles = shape.Triangles, each = 1f / Mathf.Pow(shape.Triangles, Dear) });
+        if (2 * good - all > LeastDots) pieces.Add(new Piece { shape = shape, first = from, covers = covered[from..to], triangles = shape.Triangles, each = 1f / Mathf.Pow(shape.Triangles, Dear) });
     }
 
     void Shells(int[] cuts, bool again)
@@ -159,25 +159,33 @@ public sealed class AfarFitted
         return s;
     }
 
-    int Mends(Piece p, int[] over)
+    int Mends(Piece p, uint[] over)
     {
         int good = 0, bad = 0;
-        foreach (int dot in p.covers)
+        var covers = p.covers;
+        for (int i = 0, w = p.first; i < covers.Length; i++, w++)
         {
-            if (over[dot] != 0) continue;
-            if (there[dot]) good += counts[dot];
-            else bad += counts[dot];
+            uint open = covers[i] & ~over[w];
+            if (open == 0u) continue;
+            good += AfarDots.Many(open & there[w]) * counts[w];
+            bad += AfarDots.Many(open & ~there[w]) * counts[w];
         }
         p.most = good;
         return good - bad;
     }
 
-    static void Lay(Piece p, int[] over, int by)
+    static void Lay(Piece p, uint[] over)
     {
-        foreach (int dot in p.covers) over[dot] += by;
+        for (int i = 0; i < p.covers.Length; i++) over[p.first + i] |= p.covers[i];
     }
 
-    int Fill(List<Piece> taken, int[] over, int left)
+    static void Laid(List<Piece> taken, uint[] over)
+    {
+        Array.Clear(over, 0, over.Length);
+        foreach (var p in taken) Lay(p, over);
+    }
+
+    int Fill(List<Piece> taken, uint[] over, int left)
     {
         int all = 0;
         foreach (var p in pieces) p.most = int.MaxValue;
@@ -196,7 +204,7 @@ public sealed class AfarFitted
             }
             if (best == null) return all;
             taken.Add(best);
-            Lay(best, over, 1);
+            Lay(best, over);
             left -= best.triangles;
             all += mended;
         }
@@ -204,7 +212,7 @@ public sealed class AfarFitted
 
     AfarShape Chosen(int starts)
     {
-        var over = new int[there.Length];
+        var over = new uint[there.Length];
         var worth = pieces.ConvertAll(p => p.triangles <= most ? Mends(p, over) : int.MinValue);
         var order = new List<int>();
         for (int i = 0; i < pieces.Count; i++) order.Add(i);
@@ -215,41 +223,37 @@ public sealed class AfarFitted
         {
             Array.Clear(over, 0, over.Length);
             var taken = new List<Piece> { pieces[order[k]] };
-            Lay(taken[0], over, 1);
+            Lay(taken[0], over);
             int score = worth[order[k]] + Fill(taken, over, most - taken[0].triangles);
             for (int round = 0; round < Swaps; round++) score = Swapped(taken, over, score);
             if (score > least) (best, least) = (taken, score);
         }
         int wanted = 0;
-        for (int dot = 0; dot < there.Length; dot++)
-            if (there[dot]) wanted += counts[dot];
+        for (int w = 0; w < there.Length; w++) wanted += AfarDots.Many(there[w]) * counts[w];
         kept = least / (float)Mathf.Max(1, wanted);
         var shape = new AfarShape(DotsAMetre);
         if (best != null) foreach (var p in best) shape.Take(p.shape);
         return shape;
     }
 
-    int Swapped(List<Piece> taken, int[] over, int score)
+    int Swapped(List<Piece> taken, uint[] over, int score)
     {
         for (int i = 0; i < taken.Count; i++)
         {
             var out_ = taken[i];
-            Lay(out_, over, -1);
-            int without = score - Mends(out_, over), used = 0;
             taken.RemoveAt(i);
+            Laid(taken, over);
+            int without = score - Mends(out_, over), used = 0;
             foreach (var p in taken) used += p.triangles;
             var tried = new List<Piece>();
-            var on = (int[])over.Clone();
-            int now = without + Fill(tried, on, most - used);
+            int now = without + Fill(tried, over, most - used);
             if (now > score)
             {
                 for (int k = 0; k < tried.Count; k++) taken.Insert(i + k, tried[k]);
-                Array.Copy(on, over, on.Length);
                 score = now;
                 continue;
             }
             taken.Insert(i, out_);
-            Lay(out_, over, 1);
         }
         return score;
     }

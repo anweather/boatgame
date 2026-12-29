@@ -8,12 +8,14 @@ public sealed class CityWalked
     public const float StepUp = 0.45f, DoorWithin = 1.6f, DoorStep = 0.8f, PastTheEdge = 0.2f;
 
     readonly LandField g;
+    readonly float doorStep;
     readonly float[] high;
     readonly bool[] reached;
 
     public CityWalked(Levelled level, FreshPlots plots)
     {
         g = level.ground;
+        doorStep = LashedGround.StepOf(level.Recipe, DoorStep);
         high = new float[g.v.Length];
         reached = new bool[g.v.Length];
         for (int c = 0; c < high.Length; c++) high[c] = float.NaN;
@@ -63,11 +65,15 @@ public sealed class CityWalked
         open.Enqueue(c);
     }
 
+    public bool Came(Vector2 p) => g.Holds(p) && reached[g.CellOf(p)];
+
+    public float High(Vector2 p) => high[g.CellOf(p)];
+
     public bool ToTheDoor(FreshPlot h)
     {
         var door = h.at + h.front * (h.deep * 0.5f + 0.4f);
         foreach (int c in Box(door, door, DoorWithin))
-            if (reached[c] && (g.At(c) - door).magnitude < DoorWithin && Mathf.Abs(high[c] - h.y) < DoorStep) return true;
+            if (reached[c] && (g.At(c) - door).magnitude < DoorWithin && Mathf.Abs(high[c] - h.y) < doorStep) return true;
         return false;
     }
 

@@ -33,6 +33,12 @@ public sealed class KitType
     public static KitType Street(string name, float frontage, float depth, System.Action<KitRecipe> make, string tells, string stands) =>
         new KitType(name, BuildingRole.Furniture, false, frontage, depth, make, tells) { stands = stands, varied = true };
 
+    public KitType EachItsOwn()
+    {
+        varied = true;
+        return this;
+    }
+
     public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
     {
         this.name = name;
@@ -82,6 +88,8 @@ public sealed class KitCity : IKit
     public KitGround ground;
     public KitType[] play = System.Array.Empty<KitType>();
     public bool wallOfPieces;
+    public string[] brine;
+    public string brineHeap, livingRock, greatRib;
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
     public Color[] dyes;
@@ -97,6 +105,11 @@ public sealed class KitCity : IKit
     public System.Func<float, float, int, KitRecipe> lashing;
     public System.Func<int, float, float, List<(float from, float to, float half)>> walked;
     public System.Func<float, float, int, KitRecipe> ashore;
+    public System.Func<string, float, float, int, KitRecipe> grown;
+    public Dictionary<string, Color> burning;
+    public AboveKit above;
+    public Dictionary<string, string> grownPieces;
+    public KitType[] grownFurniture;
 
     public bool Lashed => walkway != null;
 
@@ -104,6 +117,7 @@ public sealed class KitCity : IKit
     public System.Action<KitRecipe, PlotSides, bool, bool, int> sides;
     public Dictionary<string, System.Func<float, float, int, KitRecipe>> following = new();
     public string streetWall, bareGround;
+    public bool grained;
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -162,7 +176,7 @@ public sealed class KitCity : IKit
         return this;
     }
 
-    public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name);
+    public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name) ?? (grownFurniture != null ? System.Array.Find(grownFurniture, f => f.name == name) : null);
 
     public KitType PlayThing(string name) => System.Array.Find(play, t => t.name == name);
 
@@ -243,7 +257,7 @@ public static class KitBuildings
 
     public static KitRecipe Dressed(KitRecipe r, int street, int house) => r != null && City(r.city)?.dress is { } dress ? dress(r, street, house) : r;
 
-    public static bool Grained(string city) => City(city)?.dress != null && CommandLine.Has(FlagOf(city));
+    public static bool Grained(string city) => City(city) is { } c && (c.dress != null || c.grained) && CommandLine.Has(FlagOf(city));
 
     public static string BareGround(string city) => Grained(city) ? City(city).bareGround : null;
 

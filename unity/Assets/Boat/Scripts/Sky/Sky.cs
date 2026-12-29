@@ -270,7 +270,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"), SeaDuskId = Shader.PropertyToID("_SeaDusk"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -563,6 +563,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Here"))
             {
                 Here = AboveTheClouds.Left(force ?? WeatherCells.At(seed, at, unwrapped, systems), OverClouds());
+                highClouds.Weather(seed, at, Here, systems, force == null);
                 BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, World.InScene(at)), Pace.Settings, Here.overcast);
                 OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
             }
@@ -587,6 +588,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         StormGradeHere = hereLookKnown && bakeSmooth ? Mathf.Lerp(StormGradeHere, gradeWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : gradeWanted;
         GradeNow = StormGradeHere;
         Shader.SetGlobalFloat(StormGradeId, StormGradeHere);
+        clearEvening.Follow(Here, FogHere, hereLookKnown && bakeSmooth, 1f - Mathf.Exp(-GameClock.Step / HereFollows));
+        highClouds.Follow(hereLookKnown && bakeSmooth, GameClock.Step);
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
@@ -602,6 +605,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
+        highClouds.Set(SkyLooks.Shown);
+        clearEvening.Set(SkyLooks.Shown, AfterglowStrength);
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
@@ -630,8 +635,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
         float untinted = SunsetBlue.Untinted(SunsetBlueStrength, sunUp);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(new Vector3(sunLight.x, sunLight.y, sunLight.z), untinted))) * exposure * adapt * FireDim, 0f));
-        SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, sunUp) * Afterglow.DarksLeft(AfterglowStrength, sunUp), SunsetBlue.Pivot, SunsetBlue.Least));
-        SetV(AfterglowId, Afterglow.Shown(AfterglowStrength, sunUp, FireDim));
+        SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, sunUp) * Afterglow.DarksLeft(AfterglowStrength, sunUp, clearEvening.Now), SunsetBlue.Pivot, SunsetBlue.Least));
+        var glow = Afterglow.Shown(AfterglowStrength, sunUp, FireDim, clearEvening.Now);
+        SetV(AfterglowId, glow);
+        SetV(SeaDuskId, ClearEvening.Sea(clearEvening.Now, glow.x));
         SetF(LandOverId, SkyFaces.SeaLevel);
         SetV(CloudGoldId, CloudGold.Shown(GoldStrength, sunUp));
         SetV(CloudRimId, CloudRim.Shown(RimStrength, sunUp));
@@ -898,6 +905,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
     readonly StormOnTheSeaShown stormOnTheSea = new();
+    readonly HighCloudsShown highClouds = new();
+    readonly ClearEveningShown clearEvening = new();
     readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 
     void StormsOut(Vector2 at, Vector2 toward)

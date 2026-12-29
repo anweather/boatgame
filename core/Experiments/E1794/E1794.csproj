@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1794</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityApproach.cs" Link="CityApproach.cs" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

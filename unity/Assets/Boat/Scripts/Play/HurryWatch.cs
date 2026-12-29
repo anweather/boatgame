@@ -15,7 +15,7 @@ public static class HurryWatch
     {
         float most = -1000f;
         foreach (var plan in Near)
-            if (plan.Covers(at)) most = Mathf.Max(most, plan.Height(at));
+            if (plan.Covers(at)) most = Mathf.Max(most, plan.HeightOrShips(at));
         return most;
     }
 

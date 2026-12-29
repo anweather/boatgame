@@ -72,6 +72,7 @@ public sealed class SquaresLaid
     Square Laid(SquareSite site, SquareMaker make, Func<Vector2, float> ground)
     {
         var q = new Square { laid = SquareLaying.Lay(site), y = ground(site.at) };
+        site.level = null;
         known.squares.Add(q.laid);
         foreach (var t in q.laid.things) Stand(q, t, make, ground);
         if (q.laid.pipe is { } pipe) Pipe(q, pipe.from, pipe.to, make, ground);

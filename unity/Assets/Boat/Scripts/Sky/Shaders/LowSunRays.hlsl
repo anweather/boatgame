@@ -26,7 +26,7 @@ float SunPastClouds(float3 from, float3 sun)
 {
     float2 xz;
     float depth = 0.0;
-    [loop] for (int k = 0; k < 4; k++)
+    [loop] for (int k = _CloudFluff > 0.0 ? 1 : 0; k < 4; k++)
     {
         bool sheet = k == 0;
         float3 which = float3(k == 1, k == 2, k == 3);

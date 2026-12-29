@@ -108,7 +108,7 @@ public static class FreshPage
         return s;
     }
 
-    static string Ways(IEnumerable<FreshWay> ways, int step) => string.Join(",", ways.Select(w => $"{{\"name\":\"{w.name}\",\"why\":\"{w.why}\",\"step\":{step},\"main\":{(w.main ? 1 : 0)},\"half\":{N(w.half)},\"line\":[{string.Join(",", w.line.Select(p => $"[{N(p.x)},{N(p.z)},{N(p.y)}]"))}]}}"));
+    static string Ways(IEnumerable<FreshWay> ways, int step) => string.Join(",", ways.Select(w => $"{{\"name\":\"{w.name}\",\"why\":\"{w.why}\",\"step\":{step},\"main\":{(w.main ? 1 : 0)},\"half\":{N(w.half)},\"line\":[{string.Join(",", w.line.Points.Select(p => $"[{N(p.x)},{N(p.z)},{N(p.y)}]"))}]}}"));
 
     public static void Write(int seed, string folder)
     {
@@ -128,6 +128,7 @@ public static class FreshPage
         Heights("worn", land.hills.wide, FreshLand.Cell, land.hills.from, p => land.worn[p]);
         string firstWays = Ways(main.all, 4), bridges = string.Join(",", main.bridges.Select(b => $"[{P(b.from)},{P(b.to)},{N(b.y)}]"));
         var level = new Levelled(main);
+        level.Again();
         var had = new HashSet<FreshWay>(level.ways);
         string rows = Ways(level.ways.Where(w => !main.all.Contains(w)), 5);
         Heights("levelled", near, Metre, from, p => level.ground.Holds(p) ? level.ground[p] : land.worn[p]);

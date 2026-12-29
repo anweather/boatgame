@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The kerbs of a great city's paved streets (Kerb: which side of which piece has one, and across which mouths), and every piece and kerb given a place of its own in the one map of stones (Pack), a kerb a single course whose first and last stones end where it does (Seated); a place in that map is turned back into a place in the city (World), so that each stone, and each weed, knows where it lies.
+// The kerbs of a great city's paved streets (Kerb: which side of which piece has one, and across which mouths), and every piece and kerb given a place of its own in the one map of stones (Pack), a kerb a single course whose first and last stones end where it does (Seated); a place in that map is turned back into a place in the city (World), so that each stone, and each weed, knows where it lies. And how high the paving stands at a place, and where two pieces meet (Top, Meetings).
 public sealed partial class PavedStreets
 {
     void Kept(Block b)
@@ -22,18 +22,18 @@ public sealed partial class PavedStreets
     {
         if (p.square)
         {
-            int n = Spokes(p.half);
+            int n = p.shelf != null ? SquareShelf.Bearings : Spokes(p.half);
             var at = new List<Vector2>();
             var on = new List<bool>();
             for (int k = 0; k <= n; k++)
             {
                 float a = 2f * Mathf.PI * (k % n) / n;
-                var q = p.line[0] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (p.half - KerbWide * 0.5f);
+                var q = p.line[0] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (p.Rim(new Vector2(Mathf.Cos(a), Mathf.Sin(a))) - KerbWide * 0.5f);
                 at.Add(q);
                 on.Add(Kerbed(p, q, 0f));
             }
             Runs(p, at, on, null, into);
-            if (p.half >= PatternFrom) Pattern(p, into);
+            if (p.form == null && p.Inner >= PatternFrom) Pattern(p, into);
             return;
         }
         foreach (float sign in new[] { -1f, 1f })
@@ -72,17 +72,17 @@ public sealed partial class PavedStreets
     void Pattern(Piece p, List<Block> into)
     {
         Ring(p, DrainAt, into);
-        Ring(p, p.half * StarFrom, into);
-        Ring(p, p.half * OuterRing, into);
-        Ring(p, p.half * OuterRing + KerbWide + 0.02f, into);
+        Ring(p, p.Inner * StarFrom, into);
+        Ring(p, p.Inner * OuterRing, into);
+        Ring(p, p.Inner * OuterRing + KerbWide + 0.02f, into);
         for (int k = 0; k < Points; k++)
         {
             var way = Turned(p.way[0], 2f * Mathf.PI * k / Points);
-            Inlaid(p, p.line[0] + way * (p.half * StarFrom + KerbWide * 0.6f), p.line[0] + way * (p.half * (k % 2 == 0 ? StarPast : StarTo)), into);
+            Inlaid(p, p.line[0] + way * (p.Inner * StarFrom + KerbWide * 0.6f), p.line[0] + way * (p.Inner * (k % 2 == 0 ? StarPast : StarTo)), into);
         }
         for (int k = 0; k < Points; k++)
             foreach (int hand in new[] { -1, 1 })
-                if (k % 2 == 0) Inlaid(p, p.line[0] + Turned(p.way[0], 2f * Mathf.PI * k / Points) * (p.half * StarPast), p.line[0] + Turned(p.way[0], 2f * Mathf.PI * (k + hand * 0.5f) / Points) * (p.half * StarFrom * 1.5f), into);
+                if (k % 2 == 0) Inlaid(p, p.line[0] + Turned(p.way[0], 2f * Mathf.PI * k / Points) * (p.Inner * StarPast), p.line[0] + Turned(p.way[0], 2f * Mathf.PI * (k + hand * 0.5f) / Points) * (p.Inner * StarFrom * 1.5f), into);
     }
 
     static Vector2 Turned(Vector2 way, float by) => new(way.x * Mathf.Cos(by) - way.y * Mathf.Sin(by), way.x * Mathf.Sin(by) + way.y * Mathf.Cos(by));
@@ -263,5 +263,49 @@ public sealed partial class PavedStreets
             grown.Add((g, new Vector3(p.x, high - laid.DropAt(g.at) - Rooted, p.y), slope));
         }
         return grown;
+    }
+
+    public const float Within = 0.05f;
+
+    public bool Top(Vector2 p, out float y)
+    {
+        y = 0f;
+        var best = Owner(About(p));
+        if (best.piece == null || FromWalls(p) < WallClear || !drawnOn.TryGetValue(best.piece, out var on)) return false;
+        y = Drawn(on, Off(best, p), out _);
+        return true;
+    }
+
+    public IEnumerable<(Vector2 at, float apart)> Meetings()
+    {
+        var of = blocks.Where(b => b.kerb == null).ToDictionary(b => b.piece);
+        foreach (var b in of.Values.Where(b => !b.piece.square))
+            for (int r = 0; r < b.sets.GetLength(0); r++)
+                for (int c = 2; c < b.sets.GetLength(1) - 2; c++)
+                {
+                    var at = b.sets[r, c].at;
+                    var p = new Vector2(at.x, at.z);
+                    float along = b.piece.along[b.piece.rows[r]];
+                    var over = Above(b.piece, p, along);
+                    if (over.piece == null || over.edge < -0.3f || over.edge > 0.1f || FromWalls(p) < 0f || b.piece.level == null) continue;
+                    yield return (p, at.y - Drawn(of[over.piece], Off(over, p), out _));
+                }
+    }
+
+    Hit Above(Piece piece, Vector2 p, float along)
+    {
+        var mine = new Hit { piece = piece, along = along };
+        var most = new Hit { edge = -9f };
+        foreach (var h in About(p))
+            if (h.piece != piece && h.edge > most.edge && Wins(h, mine)) most = h;
+        return most;
+    }
+
+    static Vector2 Off(in Hit h, Vector2 p)
+    {
+        var o = h.piece;
+        if (o.square) return new Vector2(Vector2.Dot(p - o.line[0], new Vector2(o.way[0].y, -o.way[0].x)), Vector2.Dot(p - o.line[0], o.way[0]));
+        int k = Mathf.Max(1, SetAt(o.along, h.along));
+        return new Vector2(Vector2.Dot(p - o.line[k], o.Side(k)), h.along);
     }
 }

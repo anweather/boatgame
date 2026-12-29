@@ -33,6 +33,7 @@ yet.
 | lantern cap | lamp | 0.6 x 0.6, 1.6 high | lantern caps on shelf-fungus stalks, a tuff base | three glowing caps of different heights grown from one base | the queen cap hall's back corners, the lantern seller's | |
 | tuff stove | hearth | 1.2 x 1.0, 2.6 high | soft tuff | a tuff bowl brazier on three stubs under a tuff hood and flue | the queen cap hall, the inn, and the root slip's fire | |
 | parasol stall | stall | 2.0 x 2.4, 2.6 high | shelf fungus on two tuff blocks, a small cap on its stalk | the market's counter under a cap | in a ring in the spore market | |
+| lantern stalk | its own | 0.6 x 0.6 | a bent stalk with a lantern cap hung from its tip | the street's lamp: **amber leads at night, as in the town made by hand** (the user loves that one; #1794, 28 December 2026) | along the streets, round the market, at every bridge's head | |
 | glow post | its own | 0.5 x 0.5 | a stalk, a shelf-fungus cage of glow moss, a cup of spore mash | the moss lamp that must be fed | along the rope bridges' heads and round the market, a lamp to a stair | |
 | tuff basin | water | 1.0 x 1.0, 0.9 high | soft tuff | a basin on its stem under a cap's drip edge, where the drip is caught | the spore market; at the rot garden's gate, its marker | |
 | quern | its own | 0.8 x 0.8 | two tuff stones on a stand, a shelf-fungus peg | for grinding spore flour | in the bakehouse and in every cap house's lower room (in the kit: outside the spore mill, in the flour seller) | |

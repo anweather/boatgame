@@ -66,7 +66,7 @@ public static class HulkLandingTown
         g.shown = was;
     }
 
-    static KitRecipe Butt(int n, bool afloat, float up)
+    public static KitRecipe Butt(int n, bool afloat, float up)
     {
         var r = Recipe("a scuttlebutt", 100 + n);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -127,7 +127,7 @@ public static class HulkLandingTown
         g.shown = GrownShown.Always;
     }
 
-    static KitRecipe GrassShip()
+    public static KitRecipe GrassShip()
     {
         var r = Recipe("the grass ship", 201);
         var g = new Grown(r);
@@ -199,7 +199,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe RegattaTub()
+    public static KitRecipe RegattaTub()
     {
         var r = Recipe("the regatta tub", 202);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -224,7 +224,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe TurnedBoat()
+    public static KitRecipe TurnedBoat()
     {
         var r = Recipe("a play thing", 210);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -235,7 +235,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe SeeSaw()
+    public static KitRecipe SeeSaw()
     {
         var r = Recipe("a play thing", 203);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -245,7 +245,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe Wheel()
+    public static KitRecipe Wheel()
     {
         var r = Recipe("a play thing", 204);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -268,7 +268,7 @@ public static class HulkLandingTown
         RigShapes.Spar(g, at - axis * 0.1f, at + axis * 0.55f, 0.16f, 0.12f, Iron, 8);
     }
 
-    static KitRecipe Bench(int n)
+    public static KitRecipe Bench(int n)
     {
         var r = Recipe("a bench", n);
         r.Rest(V(0f, 0.49f, -0.02f), 180f, RestPose.Seat, 2);
@@ -293,7 +293,7 @@ public static class HulkLandingTown
             }
     }
 
-    static KitRecipe Tubs(int n)
+    public static KitRecipe Tubs(int n)
     {
         var r = Recipe("tubs of green", n);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -306,7 +306,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe Garden(int n)
+    public static KitRecipe Garden(int n)
     {
         var r = Recipe("a garden afloat", n);
         var g = new Grown(r);
@@ -331,7 +331,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe NetGreen()
+    public static KitRecipe NetGreen()
     {
         var r = Recipe("the net green", 205);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -367,7 +367,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe Washing()
+    public static KitRecipe Washing()
     {
         var r = Recipe("the washing raft", 206);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -396,7 +396,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe Timber()
+    public static KitRecipe Timber()
     {
         var r = Recipe("the breakers' timber", 207);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -415,7 +415,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe Watch()
+    public static KitRecipe Watch()
     {
         var r = Recipe("the watch", 208);
         var g = new Grown(r);
@@ -474,7 +474,7 @@ public static class HulkLandingTown
         r.Glow(SolidShape.Cone, CityLooks.SmokeHole, at + Vector3.up * round * 1.6f, Vector3.one * 0.3f, Quaternion.identity);
     }
 
-    static KitRecipe FireBasket(int n)
+    public static KitRecipe FireBasket(int n)
     {
         var r = Recipe("a fire basket", n);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -507,7 +507,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe InnTable(int n)
+    public static KitRecipe InnTable(int n)
     {
         var r = Recipe("an inn table", n);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -524,7 +524,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe CookStall(int n)
+    public static KitRecipe CookStall(int n)
     {
         var r = Recipe("a cook stall", n);
         var g = new Grown(r);
@@ -538,7 +538,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe Moored(int n)
+    public static KitRecipe Moored(int n)
     {
         var r = Recipe("a boat lived in", n);
         var g = new Grown(r);
@@ -557,7 +557,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe OverTheLane(int n, float tall)
+    public static KitRecipe OverTheLane(int n, float tall)
     {
         var r = Recipe("washing", 300 + n);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -580,7 +580,7 @@ public static class HulkLandingTown
         return r;
     }
 
-    static KitRecipe LeanTo(int n)
+    public static KitRecipe LeanTo(int n)
     {
         var r = Recipe("a lean-to", n);
         var g = new Grown(r) { shown = GrownShown.Whole };

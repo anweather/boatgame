@@ -233,6 +233,9 @@ public static class Levels
         return f.level == 2 ? Mathf.Min(most, f.last.shape.Tris) : most;
     }
 
+    static ForestShapes.Shape FarOf(Form f, PlantAfar.Recipe recipe) =>
+        f.sheet < 100 ? PlantAfar.Of(f.whole, f.shape, recipe) : LeafedWood.Kept((LeafSheet)(f.sheet - 100), f.shape, plain => PlantAfar.Of(LeafedWood.Without((LeafSheet)(f.sheet - 100), f.whole), plain, recipe));
+
     static (PlantAfar.Recipe recipe, float off, ForestShapes.Shape shape) Fitted(Form f, Views views)
     {
         (PlantAfar.Recipe, float off, ForestShapes.Shape) best = (default, float.MaxValue, null);
@@ -241,7 +244,7 @@ public static class Levels
         var tried = new List<(int leaves, int limbs)>();
         foreach (int limbs in f.to >= 1400f ? new[] { PlantAfar.PlainWood, 0, 3, 7, PlantAfar.Straight, PlantAfar.Straight + 3, PlantAfar.Straight + 4 } : new[] { PlantAfar.PlainWood, 0, 3, 7 })
         {
-            var bare = PlantAfar.Of(f.whole, f.shape, new PlantAfar.Recipe(0, limbs, 0, 1f, Color.white));
+            var bare = FarOf(f, new PlantAfar.Recipe(0, limbs, 0, 1f, Color.white));
             int leaves = (most - bare.Tris) / 2;
             if (leaves >= 2 && !tried.Contains((leaves, limbs))) tried.Add((leaves, limbs));
         }
@@ -251,7 +254,7 @@ public static class Levels
             for (int round = 0; round < 2; round++)
             {
                 var recipe = new PlantAfar.Recipe(leaves, limbs, seed, grow, mend);
-                var made = PlantAfar.Of(f.whole, f.shape, recipe);
+                var made = FarOf(f, recipe);
                 if (made.Tris == 0 || made.Tris < least || made.Tris > most || Top(made) < LeastHigh * Top(f.whole)) return;
                 var got = views.Of(made);
                 if (limbs == PlantAfar.PlainWood) got.off += OldTrunk;

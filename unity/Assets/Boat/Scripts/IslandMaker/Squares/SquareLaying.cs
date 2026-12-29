@@ -120,7 +120,7 @@ public static partial class SquareLaying
             for (float f = -1f; f <= 1f; f += 0.5f)
             {
                 var p = on.At(a, f);
-                if (!site.level(p) || (p - site.at).magnitude > site.radius - (edge ? 0.1f : Rim)) return false;
+                if (!site.level(p) || site.Off(p) > -(edge ? 0.1f : Rim)) return false;
                 if (l.Still(p) < Body * 0.5f) return false;
             }
         foreach (var (stone, r) in site.stones)
@@ -194,7 +194,7 @@ public static partial class SquareLaying
         var busy = l.site.at + (wall ? l.site.uphill * l.site.radius * 0.85f : Busiest(l) * Room(l) * 0.35f);
         if (!Best(l, kind, p => wall ? (l.site.at - p).normalized : ToTheFeet(l, p), p => (p - busy).magnitude + (OffMiddle(l, p) < 0.2f ? 20f : 0f) + (wall ? Mathf.Max(0f, 0.78f - OffMiddle(l, p)) * 60f : 0f), out var on)) return;
         Put(l, kind, on);
-        var end = l.site.at + l.site.uphill * (l.site.radius - 0.4f);
+        var end = l.site.Rim(Mathf.Atan2(l.site.uphill.y, l.site.uphill.x), 0.4f);
         if ((end - on.mid).magnitude < on.deep || Array.IndexOf(l.site.without, SquareKind.Pipe) >= 0) return;
         l.pipe = (on.mid, end);
         l.room.Add(new SquareOblong((on.mid + end) * 0.5f, end - on.mid, 0.5f, (end - on.mid).magnitude - on.deep));

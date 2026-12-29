@@ -85,7 +85,7 @@ public static class ChalkKit
         paving = new PavingSubstance(SubstanceKind.Chalk, PavingLaying.Flags),
         floors = KitFloors.AllFlags,
         beside = (kind, seed) => StreetBeside.Make(BesideTheStreet, kind, seed),
-        earthwork = new("chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, "chalk.flint", "chalk.sarsen", CityLooks.OldChalk, CityLooks.ChalkCut, "chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, CityLooks.ChalkCut, "chalk.flint", CityLooks.LipTurf),
+        earthwork = new("chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, "chalk.flint", "chalk.sarsen", CityLooks.OldChalk, CityLooks.ChalkCut, "chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, CityLooks.ChalkCut, "chalk.flint", CityLooks.LipTurf) { face = CityLooks.ChalkCourse, step = CityLooks.ChalkStep },
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",

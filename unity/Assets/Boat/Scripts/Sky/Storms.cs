@@ -234,14 +234,14 @@ public static class Storms
     public struct Site
     {
         public Vector2 at, ground, from, to;
-        public float storm, cirrus, high, mid, towers, size, flash;
+        public float storm, cirrus, high, mid, towers, size, flash, nears;
         public int key;
         public double overheadAt;
         public Disc other;
 
         public Disc Own
         {
-            readonly get => new() { at = at, from = from, to = to, size = size, storm = storm, towers = towers, cirrus = cirrus, high = high, mid = mid, flash = flash, key = key };
+            readonly get => new() { at = at, from = from, to = to, size = size, storm = storm, towers = towers, cirrus = cirrus, high = high, mid = mid, flash = flash, nears = nears, key = key };
             set
             {
                 at = value.at;
@@ -254,6 +254,7 @@ public static class Storms
                 high = value.high;
                 mid = value.mid;
                 flash = value.flash;
+                nears = value.nears;
                 key = value.key;
             }
         }
@@ -262,7 +263,7 @@ public static class Storms
     public struct Disc
     {
         public Vector2 at, from, to;
-        public float storm, cirrus, high, mid, towers, size, flash;
+        public float storm, cirrus, high, mid, towers, size, flash, nears;
         public int key;
 
         public readonly float Rank => storm > 0f ? 2f + storm : towers > 0f ? 1f + towers : 0.999f * Mathf.Max(cirrus, Mathf.Max(high, mid));
@@ -529,7 +530,7 @@ public static class Storms
                         at = at, size = size, storm = storm, towers = towers, cirrus = cirrus,
                         high = fade * S(-HighLead * lead - VeilRamp, -HighLead * lead, u) * S(over + VeilsStay, over, u),
                         mid = fade * S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u),
-                        flash = Flash(size, storm * Heart(u, over), towers),
+                        flash = Flash(size, storm * Heart(u, over), towers), nears = -u / lead,
                     };
                     float rank = disc.Rank;
                     if (rank <= site.other.Rank) continue;
@@ -759,6 +760,30 @@ public static class Storms
                 AddDisc(xz, site.Own, ref l, ref sized, ref sizes);
                 AddDisc(xz, site.other, ref l, ref sized, ref sizes);
             }
+    }
+
+    internal static void HighCloud(Vector2 xz, WeatherCells.Systems s, ref HighClouds.Told into)
+    {
+        if (s.ruin.on) HighCloud(xz, s.ruin.disc, ref into);
+        if (s.home.on) HighCloud(xz, s.home.disc, ref into);
+        if (!Cell(xz, s, out long ci, out long cj)) return;
+        long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
+        for (long b = b0; b <= b1; b++)
+            for (long a = a0; a <= a1; a++)
+            {
+                var site = s.sites[b * s.siteNi + a];
+                HighCloud(xz, site.Own, ref into);
+                HighCloud(xz, site.other, ref into);
+            }
+    }
+
+    static void HighCloud(Vector2 xz, in Disc disc, ref HighClouds.Told into)
+    {
+        float much = disc.cirrus <= 0f ? 0f : Signs(xz, disc) * disc.cirrus;
+        if (much <= 0f) return;
+        var way = (disc.to - disc.from).normalized;
+        float r = Radius(disc.size);
+        into.Storm(much, S(0.6f * r, -0.6f * r, Vector2.Dot(xz - disc.at, way)), disc.at, way, r, disc.size, disc.nears);
     }
 
     internal static void AddDisc(Vector2 xz, in Disc disc, ref WeatherCells.Local l, ref float sized, ref float sizes)

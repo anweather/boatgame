@@ -9,7 +9,7 @@ public static class CityClear
     public static readonly float[] Rings = { 1f, 2f, 3f, 4f, 6f, 8f };
     public const int Turns = 8;
 
-    public static bool InTheSquare(CityPlan plan, Vector2 at) => (at - plan.market).magnitude < plan.marketRadius || CityPlaces.PlaceAt(plan, at) != null;
+    public static bool InTheSquare(CityPlan plan, Vector2 at) => plan.OffTheMarket(at) < 0f || CityPlaces.PlaceAt(plan, at) != null;
 
     public static bool OnAWay(CityPlan plan, Vector2 at, float clear = StreetClear)
     {
@@ -70,7 +70,7 @@ public static class CityClear
 
     public static bool AtTheWall(CityPlan plan, Vector2 at) => plan.wall != null && plan.wall.Stands && plan.wall.Nearest(at) < plan.wall.style.Outer + WallClear;
 
-    public static bool Free(CityPlan plan, Vector2 at) => !OnAWay(plan, at) && !AtADoor(plan, at) && !AtAMooring(plan, at) && !InABuilding(plan, at) && !AtTheWall(plan, at);
+    public static bool Free(CityPlan plan, Vector2 at) => !OnAWay(plan, at) && !AtADoor(plan, at) && !AtAMooring(plan, at) && !InABuilding(plan, at) && !AtTheWall(plan, at) && !plan.oldTrees.Exists(t => (new Vector2(t.x, t.y) - at).sqrMagnitude < (t.z + Apart) * (t.z + Apart));
 
     public static bool ClearOfOthers(CityPlan plan, Vector2 at)
     {

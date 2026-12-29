@@ -69,6 +69,7 @@ public sealed class StreetSides
             if (CityJoins.IsJoint(a) || a.kind == CityYard.Square) made.crossings.Add(a.at);
         foreach (var s in plan.streets) made.Along(s);
         foreach (var d in blocks.Doors()) made.AtADoor(d.door, d.front);
+        foreach (var p in plan.planted) made.OnALedge(p);
         return made;
     }
 
@@ -109,7 +110,7 @@ public sealed class StreetSides
 
     bool OnAWay(Vector2 at, float past)
     {
-        if ((at - plan.market).magnitude < plan.marketRadius) return true;
+        if (plan.OffTheMarket(at) < 0f) return true;
         if (!streets.TryGetValue(CellOf(at), out var held)) return false;
         foreach (var s in held)
             if (s.way.Nearest(at, out _) < Trod(s, at) + past) return true;
@@ -176,17 +177,25 @@ public sealed class StreetSides
 
     void Growth(Vector2 at, float door, float gathered)
     {
-        if (!Free(at, 0.02f, out var slope)) return;
+        if (plan.lashed || !Free(at, 0.02f, out var slope)) return;
         float roll = U(at, 30), tall = U(at, 31);
         var kind = roll < 0.5f ? PavingGrowth.Kind.Tuft : roll < 0.88f ? PavingGrowth.Kind.Weed : PavingGrowth.Kind.Flower;
         float size = (kind == PavingGrowth.Kind.Weed ? Mathf.Lerp(0.9f, 2.6f, tall * tall) : Mathf.Lerp(0.8f, 1.7f, tall)) * Mathf.Lerp(0.8f, 1.15f, gathered) * (door < 3f ? 0.7f : 1f);
         growths.Add((new PavingGrowth(kind, at, size, U(at, 32) * 360f, false, Mathf.Sqrt(U(at, 33))), new Vector3(at.x, ground(at) - 0.02f, at.y), slope));
     }
 
+    void OnALedge(Vector3 p)
+    {
+        Vector2 at = new(p.x, p.z);
+        float roll = U(at, 60), tall = U(at, 61);
+        var kind = roll < 0.3f ? PavingGrowth.Kind.Tuft : roll < 0.7f ? PavingGrowth.Kind.Weed : PavingGrowth.Kind.Flower;
+        growths.Add((new PavingGrowth(kind, at, Mathf.Lerp(1.5f, 3f, tall), U(at, 62) * 360f, false, Mathf.Sqrt(U(at, 63))), new Vector3(p.x, p.y - 0.02f, p.z), Vector2.zero));
+    }
+
     void AtADoor(Vector2 door, Vector2 front)
     {
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
-        if ((door - plan.market).magnitude < plan.marketRadius + 2f || !Outside(door, front, MatOut, out var mat)) return;
+        if (plan.OffTheMarket(door) < 2f || !Outside(door, front, MatOut, out var mat)) return;
         Vector2 side = new(front.y, -front.x);
         if (Mathf.Abs(ground(mat - front * 0.4f) - ground(mat + front * 0.4f)) < MatRise && U(door, 40) < DoorEvery) things.Add(new Thing(StreetBeside.Mat, mat, front, Stands(mat)));
         foreach (float hand in new[] { -1f, 1f })

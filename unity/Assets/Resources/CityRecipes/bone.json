@@ -1,0 +1,62 @@
+{
+  "kind": "bone",
+  "theme": "bone",
+  "name": "Mawen",
+  "seed": 1,
+  "land": { "biome": "whalefall", "form": "shelf", "scale": "large", "leastPeak": 14, "mostPeak": 60, "leastRadius": 420, "years": 9000, "leastStream": 40000, "whales": 6 },
+  "read": { "steep": 0.3, "gentle": 0.1 },
+  "landing": { "shape": "oblong", "length": 38, "wide": 16 },
+  "market": { "radius": 13 },
+  "great": { "type": "rib hall", "court": "the hall's court", "wide": 20, "deeps": [48, 40, 34], "radius": 13, "faces": 22 },
+  "ground": { "wallHigh": 2.4, "coreWallHigh": 3, "corePad": 2.6, "greenPad": 2, "houseDeep": 9.6, "leastDeep": 5.5, "worth": 0.3 },
+  "terraces": { "twoRows": 26, "oneRow": 24, "coreRow": 24, "least": 26, "longest": 136, "word": "Rib", "why": "left from the spine as a rib is, bending back toward the tail" },
+  "streets": { "mainHalf": 2.8, "sideHalf": 2, "rowHalf": 1.7, "laneHalf": 1.1, "crossEvery": 60, "crossApart": 32, "crossMost": 40, "crossLeast": 8 },
+  "districts": [
+    { "kind": "quay", "before": 0, "reach": 46, "wants": 3400, "paint": [0.4, 0.55, 0.7], "why": "at the tail of the greatest whale, ships' water {deep} m off, {shut} in 100 of the open sea shut out" },
+    { "kind": "market", "before": 0, "reach": 46, "wants": 4200, "paint": [0.93, 0.72, 0.3], "why": "the widest bay between the ribs, dry under the arches" },
+    { "kind": "old core", "homes": 110, "before": 2, "reach": 110, "wants": 22000, "paint": [0.78, 0.6, 0.45], "why": "inside the ribs, which were there to lean the first roofs on" },
+    { "kind": "great house", "before": 0, "reach": 46, "wants": 4600, "paint": [0.6, 0.45, 0.65], "why": "past the jaw, at the head, seen from {seen}" },
+    { "kind": "works", "homes": 5, "before": 0, "reach": 64, "apart": 1.5, "wants": 6500, "paint": [0.35, 0.33, 0.33], "why": "the try-works {wind}, for the stink and the black smoke" },
+    { "kind": "poor rows", "homes": 24, "before": 12, "reach": 84, "apart": 1, "wants": 9000, "paint": [0.52, 0.54, 0.4], "why": "kelp huts beside the try-works" },
+    { "kind": "upper town", "homes": 28, "before": 8, "reach": 90, "apart": 1.5, "wants": 13000, "paint": [0.75, 0.72, 0.6], "why": "toward the head, {lee}" },
+    { "kind": "new town", "homes": 12, "before": 18, "reach": 90, "apart": 2, "wants": 12000, "paint": [0.68, 0.62, 0.42], "why": "later, along the way inland" }
+  ],
+  "ways": [
+    { "name": "The Spine", "from": "quay", "to": "great house", "main": true, "by": "spine", "why": "in at the tail, up between the ribs and out at the jaw" },
+    { "name": "Rye Road", "from": "market", "to": "fields", "main": true, "why": "from the market inland, out between two ribs" },
+    { "name": "Smoke Way", "from": "works", "to": "quay", "why": "from the try-works to the boats, not through the market", "whyByMarket": "from the try-works to the market" }
+  ],
+  "trades": [
+    { "type": "inn", "near": "market", "wide": 10, "deep": 14 },
+    { "type": "bone carver", "near": "market", "wide": 5, "deep": 9 },
+    { "type": "baleen maker", "near": "market", "wide": 5, "deep": 9 },
+    { "type": "oil seller", "near": "market", "wide": 5, "deep": 9 },
+    { "type": "fishmonger", "near": "quay", "wide": 5, "deep": 9 },
+    { "type": "bone store", "near": "quay", "wide": 10, "deep": 12 },
+    { "type": "try-works", "near": "works", "wide": 10, "deep": 12 },
+    { "type": "oil store", "near": "works", "wide": 8, "deep": 10 },
+    { "type": "baleen screen-house", "near": "works", "wide": 8, "deep": 12 },
+    { "type": "workshop", "near": "old core", "wide": 5, "deep": 9 },
+    { "type": "workshop", "near": "new town", "wide": 5, "deep": 9 },
+    { "type": "bone garden", "near": "upper town", "wide": 22, "deep": 22 }
+  ],
+  "houses": {
+    "kinds": [
+      { "type": "rib house", "wide": 5.4, "deep": 9 },
+      { "type": "kelp hut", "wide": 4.4, "deep": 6, "poor": true }
+    ],
+    "poorIn": ["poor rows", "works"],
+    "greens": ["old core", "upper town"],
+    "gapEvery": 6
+  },
+  "things": {
+    "poor": ["baleen chest", "try-pot hearth", "harpoon rack"],
+    "doors": ["vertebra stool", "bench", "baleen chest"],
+    "shore": ["bollard", "harpoon rack", "bollard", "baleen chest"],
+    "shrine": "ambergris censer",
+    "garden": 0,
+    "field": 60
+  },
+  "evening": { "lampMain": 10, "lampSide": 18, "hour": 18.2 },
+  "rowNames": ["Gull", "Fluke", "Baleen", "Rye", "Kelp", "Song", "Blow", "Seal", "Oil", "Comb", "Harpoon", "Tern", "Wrack", "Amber", "Fin", "Barnacle", "Lantern", "Shingle", "Squid", "Petrel", "Kale", "Drift", "Tide", "Moon"]
+}

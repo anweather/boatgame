@@ -34,6 +34,8 @@ Shader "Boat/Sky"
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_KEPT SKY_KEPT_RAYS SKY_KEPT_STARS SKY_KEPT_RAYS_STARS SKY_STARS_HELD
             #pragma multi_compile_fragment _ SKY_STORM
+            #pragma multi_compile_fragment _ SKY_HIGH_CLOUDS
+            #pragma multi_compile_fragment _ SKY_CLEAR_EVENING
 
             #include "SkyCommon.hlsl"
             #include "StarField.hlsl"

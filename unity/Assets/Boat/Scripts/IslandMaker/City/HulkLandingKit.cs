@@ -13,6 +13,8 @@ public static class HulkLandingKit
 
     static float U(int seed, int k, int salt) => RigShapes.U(seed, k, salt);
 
+    public static readonly (float x, float z, float turn)[] MarketStalls = { (-4f, 14.6f, 90f), (-4f, 18.4f, 90f), (-4f, 23.2f, 90f), (-4f, 26.8f, 90f), (3.9f, 13f, 270f), (3.9f, 21.6f, 270f), (3.9f, 25.4f, 270f), (-0.9f, 13.2f, 180f), (1.3f, 28.9f, 0f) };
+
     public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
 
     public static float Freeboard(string kit) => kit switch { Flagship => 5.6f, HalfSunk => 0.6f, Loft => 1.3f, CutHull => 1.25f, _ => 1.5f };
@@ -117,7 +119,9 @@ public static class HulkLandingKit
         return $"{b.household.name}: {string.Join(", ", more)}";
     }
 
-    public static KitRecipe Make(SettlementBuilding b, Func<Vector2, float> below = null)
+    public static KitRecipe Make(SettlementBuilding b, Func<Vector2, float> below = null) => Make(b, HulkLanding.Plan);
+
+    public static KitRecipe Make(SettlementBuilding b, HulkLandingPlan plan)
     {
         var role = b.kit switch { Flagship => BuildingRole.Great, HalfSunk => BuildingRole.PoorHouse, Loft or CutHull => BuildingRole.Works, _ => b.household.use == "home" ? BuildingRole.House : BuildingRole.Shop };
         var r = new KitRecipe(Id, b.kit, role, false, b.wide, b.deep, b.seed) { floor = 0.02f, waterline = 0f };
@@ -125,12 +129,12 @@ public static class HulkLandingKit
         var h = FormOf(b);
         switch (b.kit)
         {
-            case Broadside: Side(r, g, h, b); break;
-            case HighStern: Stern(r, g, h, b); break;
+            case Broadside: Side(r, g, h, b, plan); break;
+            case HighStern: Stern(r, g, h, b, plan); break;
             case HalfSunk: Sunk(r, g, h, b); break;
             case Loft: Turned(r, g, h, b); break;
             case CutHull: Cut(r, g, h, b); break;
-            case Flagship: Flag(r, g, h, b); break;
+            case Flagship: Flag(r, g, h, b, plan); break;
             default: throw new ArgumentException($"the hulk landing has no kind {b.kit}: one of {string.Join(", ", Kinds)}");
         }
         return r;
@@ -432,18 +436,18 @@ public static class HulkLandingKit
         Quarters(g, h, top, tone == Tar ? OldTar : OldPlank);
     }
 
-    static bool Shut(SettlementBuilding b, HullForm h, HulkRoom room, HullHole o)
+    static bool Shut(HulkLandingPlan plan, SettlementBuilding b, HullForm h, HulkRoom room, HullHole o)
     {
         float y = (o.lo + o.hi) * 0.5f;
         var inner = h.Skin(o.at, y, o.hand, -0.45f);
-        return HulkLanding.Abreast(b, h.Skin(o.at, y, o.hand)) || room.Hides(new Vector2(inner.x, inner.z), o.lo - Freeboard(b.kit));
+        return HulkLanding.Abreast(plan, b, h.Skin(o.at, y, o.hand)) || room.Hides(new Vector2(inner.x, inner.z), o.lo - Freeboard(b.kit));
     }
 
-    static void Side(KitRecipe r, Grown g, HullForm h, SettlementBuilding b)
+    static void Side(KitRecipe r, Grown g, HullForm h, SettlementBuilding b, HulkLandingPlan plan)
     {
         float low = Freeboard(b.kit), xd = DoorX(b), sd = b.wide - xd, deck = DeckOf(b);
         var at = DoorAt(b);
-        var gates = HulkLanding.GatesOf(b, h);
+        var gates = HulkLanding.GatesOf(b, h, plan);
         var holes = new List<HullHole>(gates) { new(-1f, sd, 0.5f, low - 0.1f, low + DoorHigh + 0.1f) };
         var ports = new List<(float s, float hand)>();
         foreach (float hand in new[] { -1f, 1f })
@@ -468,10 +472,10 @@ public static class HulkLandingKit
         HulkInside.Below(low0, who, b.seed, new Vector2(0f, -1f), new Vector2(1f, 0f), false);
         var pipe = HulkInside.Above(up0, who, b.seed, new Vector2(lo.x + 0.4f, hi.z), new Vector2(lo.x, lo.z), b.chimney, false);
         HullHole Opening(float s, float hand) => new(hand, s, 0.31f, low + 1.02f, low + 1.6f);
-        foreach (var (s, hand) in ports.Where(q => !Shut(b, h, low0, Opening(q.s, q.hand)))) holes.Add(Opening(s, hand));
+        foreach (var (s, hand) in ports.Where(q => !Shut(plan, b, h, low0, Opening(q.s, q.hand)))) holes.Add(Opening(s, hand));
         Hull(g, h, b.wall, b.wide, holes, striped: U(b.seed, 11, 9601) < 0.4f);
         int n = 0;
-        foreach (var (s, hand) in ports) Port(r, g, h, s, low + 1.02f, hand, 0.31f, 0.58f, U(b.seed, n, 9602) < 0.3f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.8f && !Shut(b, h, low0, Opening(s, hand)), hand < 0f);
+        foreach (var (s, hand) in ports) Port(r, g, h, s, low + 1.02f, hand, 0.31f, 0.58f, U(b.seed, n, 9602) < 0.3f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.8f && !Shut(plan, b, h, low0, Opening(s, hand)), hand < 0f);
         Hung(g, h, b, holes);
         PlainStern(g, h, b.wall, h.Rail(b.wide), gates.Where(k => k.hand == 0f).ToList());
         var lit0 = HulkInside.Storey(r, low0);
@@ -498,9 +502,11 @@ public static class HulkLandingKit
         if (b.rise > 1f) Mast(r, g, h, b, mast, b.rise, 3);
         Bowsprit(r, g, h, b.seed, 1.6f + 1.4f * U(b.seed, 13, 9601), U(b.seed, 14, 9601) < 0.5f ? Bleached : Brown, U(b.seed, 15, 9601) < 0.55f);
         House(r, g, lo, hi, Plank, Tar, true, hut, b.seed, pipe, lit1);
-        OnDeck(r, g, h, b, b.wide * 0.36f, house0);
+        OnDeck(r, g, h, b, b.wide * 0.36f, house0, plan);
         Name(g, h, b.seed);
     }
+
+    const float OarsReach = 1.4f;
 
     static void Hung(Grown g, HullForm h, SettlementBuilding b, IReadOnlyList<HullHole> holes)
     {
@@ -510,13 +516,13 @@ public static class HulkLandingKit
             for (int k = 0; k < 13; k++)
             {
                 float s = h.length * (0.12f + 0.062f * k) + 0.5f * U(b.seed + k, hand > 0f ? 1 : 2, 9661), y = low + (k % 2 == 0 ? 0.15f : 2.05f) + 0.3f * U(b.seed, k, 9662), half = 0.35f + 0.4f * U(b.seed + k, 3, 9663);
+                float pick = U(b.seed + k, hand > 0f ? 5 : 6, 9664), reach = pick < 0.9f && pick >= (y > low + 1.5f ? 0.78f : 0.4f) ? OarsReach : half;
                 bool shut = false;
-                foreach (var o in holes) shut |= o.hand == hand && Mathf.Abs(o.at - s) < o.half + half + 0.25f && o.lo < y + 0.7f && o.hi > y - 0.1f;
+                foreach (var o in holes) shut |= o.hand == hand && Mathf.Abs(o.at - s) < o.half + reach + 0.25f && o.lo < y + 0.7f && o.hi > y - 0.1f;
                 if (shut || s > h.length * 0.92f) continue;
                 Vector3 at = h.Skin(s, y, hand, 0.05f), n = h.Out(s, y, hand), up = Vector3.Cross(n, h.fore).normalized;
                 if (up.y < 0f) up = -up;
                 var turn = Quaternion.LookRotation(n, up);
-                float pick = U(b.seed + k, hand > 0f ? 5 : 6, 9664);
                 if (pick < 0.4f)
                 {
                     int boards = 2 + (int)(2f * U(b.seed + k, 7, 9664));
@@ -560,13 +566,13 @@ public static class HulkLandingKit
         g.shown = GrownShown.Always;
     }
 
-    static void OnDeck(KitRecipe r, Grown g, HullForm h, SettlementBuilding b, float from, float to)
+    static void OnDeck(KitRecipe r, Grown g, HullForm h, SettlementBuilding b, float from, float to, HulkLandingPlan plan)
     {
         float level = LevelAt(b, h, (from + to) * 0.5f), w = h.Wide((from + to) * 0.5f, level) - 0.55f;
         Vector3 P(float s, float across, float up = 0f) => h.On(s, LevelAt(b, h, s) + up, across);
         int kind = (int)(3.99f * U(b.seed, 21, 9601));
         float hand = U(b.seed, 22, 9601) < 0.5f ? -1f : 1f;
-        if (kind != 1 && !(HulkLanding.GatesOf(b, h).Count > 0 && kind == 2)) RigShapes.Awning(g, P(from - 0.6f, -w - 0.4f, 2.5f), P(from - 0.6f, w + 0.4f, 2.7f), P(to + 0.2f, w + 0.4f, 2.6f), P(to + 0.2f, -w - 0.4f, 2.35f), 0.4f, b.seed, b.roof);
+        if (kind != 1 && !(HulkLanding.GatesOf(b, h, plan).Count > 0 && kind == 2)) RigShapes.Awning(g, P(from - 0.6f, -w - 0.4f, 2.5f), P(from - 0.6f, w + 0.4f, 2.7f), P(to + 0.2f, w + 0.4f, 2.6f), P(to + 0.2f, -w - 0.4f, 2.35f), 0.4f, b.seed, b.roof);
         g.shown = GrownShown.Whole;
         if (kind != 1) foreach (float s in new[] { from - 0.6f, to + 0.2f }) foreach (float a in new[] { -w - 0.4f, w + 0.4f }) RigShapes.Spar(g, P(s, a, -0.2f), P(s, a, 2.75f), 0.09f, 0.07f, OldPlank, 5);
         RigShapes.Cask(g, P(b.kit == HighStern ? from + 0.3f : h.length * 0.2f, hand * (w - 0.5f)), 0.86f, 0.3f, false, 0f, Plank, RigShapes.Weed);
@@ -802,13 +808,13 @@ public static class HulkLandingKit
         g.shown = GrownShown.Always;
     }
 
-    static void Stern(KitRecipe r, Grown g, HullForm h, SettlementBuilding b)
+    static void Stern(KitRecipe r, Grown g, HullForm h, SettlementBuilding b, HulkLandingPlan plan)
     {
         float low = Freeboard(b.kit), xc = b.wide * 0.5f, deck = DeckOf(b);
         bool rich = b.household.standing == Standing.High, inn = b.household.name == "the inn";
         string trim = b.wall == Tar ? Bleached : b.wall == Bleached ? OldTar : OldPlank;
         float from = h.length * 0.66f, cabin = low + deck, top = cabin + (rich ? 2.65f : 2.4f), ports = h.length * 0.14f;
-        var gates = HulkLanding.GatesOf(b, h);
+        var gates = HulkLanding.GatesOf(b, h, plan);
         var holes = new List<HullHole>(gates);
         var side = new List<(float s, float hand)>();
         foreach (float hand in new[] { -1f, 1f })
@@ -841,11 +847,11 @@ public static class HulkLandingKit
             pipe = HulkInside.Above(up0, who, b.seed, new Vector2(xc - hand0 * 2.8f, 2.6f), new Vector2(xc - hand0 * 2.6f, 7f), b.chimney, true);
         }
         HullHole Opening(float s, float hand) => new(hand, s, 0.3f, low + 1f, low + 1.55f);
-        bool ShutAbove(HullHole o) => Shut(b, h, up0, o);
-        foreach (var (s, hand) in side.Where(q => !Shut(b, h, low0, Opening(q.s, q.hand)))) holes.Add(Opening(s, hand));
+        bool ShutAbove(HullHole o) => Shut(plan, b, h, up0, o);
+        foreach (var (s, hand) in side.Where(q => !Shut(plan, b, h, low0, Opening(q.s, q.hand)))) holes.Add(Opening(s, hand));
         Hull(g, h, b.wall, h.length, holes.Concat(CastlePorts(h, from, cabin, ShutAbove)).ToList(), striped: U(b.seed, 11, 9601) < 0.5f);
         int n = 0;
-        foreach (var (s, hand) in side) Port(r, g, h, s, low + 1f, hand, 0.3f, 0.55f, U(b.seed, n, 9602) < 0.4f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.7f && !Shut(b, h, low0, Opening(s, hand)), n % 3 == 0);
+        foreach (var (s, hand) in side) Port(r, g, h, s, low + 1f, hand, 0.3f, 0.55f, U(b.seed, n, 9602) < 0.4f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.7f && !Shut(plan, b, h, low0, Opening(s, hand)), n % 3 == 0);
         Hung(g, h, b, holes);
         var lit0 = HulkInside.Storey(r, low0);
         var lit1 = HulkInside.Storey(r, up0);
@@ -892,7 +898,7 @@ public static class HulkLandingKit
         if (b.rise > 20f) Mizzen(r, g, h, from + 2.2f, top, b.rise * 0.52f, b.seed);
         Bowsprit(r, g, h, b.seed, 1.8f + 1.4f * U(b.seed, 13, 9601), inn ? Fresh : rich ? Bleached : Brown, U(b.seed, 15, 9601) < 0.6f);
         if (b.household.name == Family) FamilyYard(r, g, h, b, from);
-        else OnDeck(r, g, h, b, h.length * 0.35f, from - 0.4f);
+        else OnDeck(r, g, h, b, h.length * 0.35f, from - 0.4f, plan);
         Name(g, h, b.seed);
         if (inn) Sign(r, g, new Vector3(0.1f, 2.9f, 0.1f));
     }
@@ -1330,10 +1336,10 @@ public static class HulkLandingKit
         }
     }
 
-    static void Flag(KitRecipe r, Grown g, HullForm h, SettlementBuilding b)
+    static void Flag(KitRecipe r, Grown g, HullForm h, SettlementBuilding b, HulkLandingPlan plan)
     {
         float low = Freeboard(b.kit), xc = b.wide * 0.5f, L = h.length;
-        var gates = HulkLanding.GatesOf(b, h);
+        var gates = HulkLanding.GatesOf(b, h, plan);
         Hull(g, h, b.wall, L, gates.Concat(FlagPorts(h, b)).Concat(CastlePorts(h, CabinAt, low)).ToList(), 0.42f, 1f, true);
         g.shown = GrownShown.Whole;
         HulkShapes.Ribbon(g, h, 0f, L, s => 3.1f + 0.5f * (h.Rail(s) - h.side), 0.3f, 0.16f, OldTar);
@@ -1380,7 +1386,7 @@ public static class HulkLandingKit
         Mark(g, h);
         Lady(r, g, h);
         int n = 0;
-        foreach (var (x, z, turn) in new[] { (-4f, 14.6f, 90f), (-4f, 18.4f, 90f), (-4f, 23.2f, 90f), (-4f, 26.8f, 90f), (3.9f, 13f, 270f), (3.9f, 21.6f, 270f), (3.9f, 25.4f, 270f), (-0.9f, 13.2f, 180f), (1.3f, 28.9f, 0f) }) Stall(r, g, new Vector3(xc + x, 0f, z), turn, n, 31 + n++);
+        foreach (var (x, z, turn) in MarketStalls) Stall(r, g, new Vector3(xc + x, 0f, z), turn, n, 31 + n++);
         g.shown = GrownShown.Whole;
         for (int k = 0; k < 4; k++) RigShapes.Cask(g, new Vector3(xc - 4.9f + 0.62f * (k % 2), 0f, 30.4f + 0.62f * (k / 2)), 0.9f, 0.31f, false, 0f, k == 1 ? Brown : Plank, k == 0 ? Weed : null);
         g.shown = GrownShown.Always;

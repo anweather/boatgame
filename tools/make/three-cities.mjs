@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFil
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { here, normalGame, root, startGame, stopGames } from '../lib/machine.mjs';
+import { here, normalGame, playing, root, startGame, stopGames } from '../lib/machine.mjs';
 import { take } from '../lib/lock.mjs';
 import { readStamp } from '../lib/release-guards.mjs';
 
@@ -54,7 +54,7 @@ async function eyesOf(city, folder, detail, more) {
   const by = { clouds: ['-cap-town-try', tried], sea: ['-the-deep-try', into], cave: ['-cap-town-try', tried] }[city.name];
   if (!by) { console.log(`${city.name} has no eyes of its own to stand at: walk it`); return 1; }
   await take('three-cities.mjs');
-  const child = startGame([normalGame, ...flagsOf(city, more).filter((w) => w !== '-new-game'), ...by, '-detail', detail, '-logFile', path.join(into, 'walk.log')], { game, saves: `three-cities-${city.name}` });
+  const child = startGame(playing(normalGame, [...flagsOf(city, more).filter((w) => w !== '-new-game'), ...by, '-detail', detail, '-logFile', path.join(into, 'walk.log')]), { game, saves: `three-cities-${city.name}` });
   const began = Date.now();
   while (Date.now() - began < 12 * 60000 && child.exitCode === null) await new Promise((r) => setTimeout(r, 500));
   if (child.exitCode === null) console.log('stopped after 12 minutes');

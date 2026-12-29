@@ -79,7 +79,8 @@ public static class GiantSquares
             float a = k * 1.047f + U(seed, 5), far = reach * (0.6f + 0.4f * U(seed, 10 + k));
             var tip = foot + new Vector3(Mathf.Cos(a) * far, tall * (0.7f + 0.3f * U(seed, 20 + k)), Mathf.Sin(a) * far);
             new Grown(r).Tube(new[] { foot, foot + new Vector3(Mathf.Cos(a + 0.6f) * far * 0.35f, tall * 0.45f, Mathf.Sin(a + 0.6f) * far * 0.35f), tip }, t => Mathf.Lerp(0.09f, 0.03f, t), 5, (_, _) => Thicket);
-            Leafy(r, tip, reach * 0.36f, seed + k * 7, CityLooks.LeafDeep, CityLooks.WovenGreen);
+            Leafy(r, tip, reach * 0.34f, seed + k * 7, core: 0.55f, lush: 1.7f);
+            Leafy(r, Vector3.Lerp(foot, tip, 0.74f) + new Vector3(U(seed, 30 + k) - 0.5f, 0.3f, U(seed, 40 + k) - 0.5f) * reach * 0.4f, reach * 0.27f, seed + k * 7 + 3, core: 0.55f, lush: 1.7f);
         }
     }
 

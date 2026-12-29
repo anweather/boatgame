@@ -4,8 +4,6 @@ using UnityEngine;
 // The pieces of work a great city's laying is made of (C68): each with its phase and how far it lies from the eye, made nearest first in a phase, as many a frame as a budget holds (MakeSome), its cost counted to its part (Part to PartDone) and the longest ones kept to be said; and the colliders baked on workers, given to their objects as they are done (GiveColliders).
 public sealed class CityJobs
 {
-    public const int CollidersAFrame = 8;
-
     readonly struct Job
     {
         public readonly int phase, order;

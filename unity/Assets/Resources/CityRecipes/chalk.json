@@ -2,9 +2,11 @@
   "kind": "chalk",
   "theme": "chalk",
   "name": "Wether",
-  "seed": 18,
+  "seed": 21,
   "land": { "biome": "downs", "form": "rolling", "scale": "large", "leastPeak": 50, "leastRadius": 520, "years": 25000 },
-  "great": { "type": "wool hall", "court": "the hall's court", "wide": 14, "deeps": [40, 34, 28] },
+  "landing": { "shape": "oblong", "length": 42, "wide": 15 },
+  "market": { "square": { "shape": "wedge", "length": 60, "wide": 34, "narrow": 11, "falls": 0.05 } },
+  "great": { "square": { "shape": "yard", "length": 32, "wide": 23 }, "type": "wool hall", "court": "the hall's court", "wide": 14, "deeps": [40, 34, 28] },
   "districts": [
     { "kind": "quay", "before": 0, "reach": 46, "wants": 3600, "paint": [0.36, 0.55, 0.72], "why": "ships' water {deep} m off the shore, {shut} in 100 of the open sea shut out, the best of the whole shore" },
     { "kind": "market", "before": 0, "reach": 44, "wants": 3400, "paint": [0.93, 0.72, 0.3], "why": "where the way up from the quay, the ford and the way inland come together, {high} m over the sea", "whyNoFord": "where the way up from the quay and the way inland come together" },
@@ -25,7 +27,7 @@
     { "name": "Smith Street", "from": "works", "to": "market", "why": "from the works to the market" }
   ],
   "trades": [
-    { "type": "inn", "near": "market", "wide": 12, "deep": 18 },
+    { "type": "inn", "near": "market", "wide": 12, "deep": 14 },
     { "type": "bakery", "near": "market", "wide": 8, "deep": 12 },
     { "type": "cider house", "near": "market", "wide": 8, "deep": 12 },
     { "type": "chandlery", "near": "quay", "wide": 8, "deep": 14 },

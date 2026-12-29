@@ -70,16 +70,17 @@ public sealed class TideFlats
 
     static Vector2 Turned(Vector2 v, float a) => new(v.x * Mathf.Cos(a) - v.y * Mathf.Sin(a), v.x * Mathf.Sin(a) + v.y * Mathf.Cos(a));
 
-    public float Height(Vector2 p, float natural)
+    float Height(Vector2 p, float natural, float off)
     {
-        float off = Out(p), uneven = MudUneven * (shape.Noise(p / 38f) * 0.7f + shape.Noise(p / 11f) * 0.3f), mud = -asked.flats + uneven;
+        float uneven = MudUneven * (shape.Noise(p / 38f) * 0.7f + shape.Noise(p / 11f) * 0.3f), mud = -asked.flats + uneven;
         if (off <= 0f) return Mathf.Lerp(mud, Mathf.Max(mud, natural), IslandShape.Edge(LandFrom, LandTo, -off));
         return off < asked.flatsTo ? mud : Mathf.Max(Mathf.Min(natural, mud), mud - (off - asked.flatsTo) * FallsOff);
     }
 
-    public LandField Laid(LandField natural)
+    public LandField Laid(LandField natural, LandField inland)
     {
-        var to = LandField.Of(natural.wide, natural.cell, natural.from, p => Height(p, natural[p]));
+        var to = natural.Like();
+        for (int c = 0; c < to.v.Length; c++) to.v[c] = Height(to.At(c), natural[to.At(c)], -inland.v[c]);
         foreach (var c in creeks)
             for (int k = 0; k < c.line.Count; k++) Hollowed(to, c.line[k], c.half[k]);
         return to;

@@ -56,7 +56,7 @@ public static class ConeKit
     {
         paving = new PavingSubstance(SubstanceKind.Lava, PavingLaying.Flags),
         floors = KitFloors.FlaggedMain,
-        earthwork = new("cone.lava", "cone.clinker", CityLooks.Mossed, "cone.pumice", "cone.lava", "cone.clinker", "cone.obsidian", "cone.clinker", "cone.lava", CityLooks.CliffDeep, "cone.obsidian", "cone.pumice", "cone.fern"),
+        earthwork = new("cone.lava", "cone.clinker", CityLooks.Mossed, "cone.pumice", "cone.lava", "cone.clinker", "cone.obsidian", "cone.clinker", "cone.lava", CityLooks.CliffDeep, "cone.obsidian", "cone.pumice", "cone.fern") { face = CityLooks.RustCourse, tread = CityLooks.LavaRust, nose = CityLooks.AshStone },
         braced = true,
         dyes = new Color[] { new(0.55f, 0.32f, 0.25f), new(0.65f, 0.58f, 0.32f), new(0.27f, 0.26f, 0.27f) },
         dress = (r, street, house) => SevenCitiesDress.Cone.Of(r, street, house),

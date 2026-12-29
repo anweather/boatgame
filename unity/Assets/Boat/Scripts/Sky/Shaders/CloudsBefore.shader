@@ -57,6 +57,7 @@ Shader "Hidden/Boat/Clouds Before"
             #pragma vertex Vert
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_CLEAR_EVENING
             #pragma multi_compile_fragment _ SKY_FLASH
 
             static const float JitterStep = 0.618034;

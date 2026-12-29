@@ -69,8 +69,8 @@ Shader "Boat/Deep Growth"
             #pragma fragment Frag
             #pragma target 3.5
             #pragma multi_compile_instancing
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+            #define _SHADOWS_SOFT 1
             #include "DeepLit.hlsl"
             #include "DeepGrain.hlsl"
 

@@ -78,7 +78,7 @@ float OpenHere(float up)
 float3 BurningEdge(float3 d, float3 sun, float3 p, float dist, float od)
 {
     float toward = GlowToward(d, sun) * (1.0 - smoothstep(EdgeNear, EdgeFar, dist));
-    return GlowTint(EdgeBurns * pow(toward, EdgeRound) * exp(-EdgeThin * od) * GlowReaches(p.y, dist, toward)) * (_Afterglow.x * _Afterglow.z * HeapsSplit());
+    return GlowTint(EdgeBurns * pow(toward, EdgeRound) * exp(-EdgeThin * od) * GlowReaches(p.y, dist, toward)) * (_Afterglow.x * VioletShare() * _Afterglow.z * HeapsSplit());
 }
 
 #endif

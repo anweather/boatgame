@@ -8,11 +8,12 @@ import { here, normalGame, playing, startGame } from '../lib/machine.mjs';
 import { shippedSaid, shipTexts } from './driver-texts.mjs';
 import { appIn, signed, whyNot } from './code-together.mjs';
 
-const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings | --islands]
+const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings | --islands | --cities [chalk:1,...]]
   --build <folder>  the built game's folder (default this machine's build)
   --cache <folder>  where the game writes them (default: IslandCache/rock beside Boat.exe; on the Mac under the game's name in the temporary files; the log's "ISLANDS kept in" line says)
   --paintings       only the kit's paintings (StreamingAssets/Paintings), not the islands' files
   --islands         only the islands' files, the paintings left as they lie in the build
+  --cities          only the great cities made land first, each started with the cities' switches until it stands: its island and its buildings' far-off shapes (StreamingAssets/CityShapes); those of chosen.txt when none is named
 What the player's own folder held is put back when it is done.`;
 
 const ending = '.rock', isle = '.island';
@@ -130,6 +131,52 @@ export async function shipPaintings({ start, kept, shipped, mostMs = 300000 }) {
   }
 }
 
+export const shapesIn = (shipped) => path.join(path.dirname(shipped), 'CityShapes');
+
+export const cityFlags = ['-land-first', '-paved-streets', '-squares-lived-in', '-chalk-houses', '-city-houses-whole'];
+
+export const citiesChosen = (chosen) => chosen.split('\n').map((l) => /^([a-z]+)\/(\d+)\/\d+\//.exec(l)).filter(Boolean).map(([, kind, world]) => `${kind}:${world}`);
+
+export function cityStands(log) {
+  const said = existsSync(log) ? readFileSync(log, 'utf8') : '';
+  return /^CITY laid: /m.test(said) && /^CITY its far-off shapes came/m.test(said);
+}
+
+const shapesOf = (kept) => (!existsSync(path.join(kept, 'paintings')) ? [] : readdirSync(path.join(kept, 'paintings')).flatMap((code) => filesIn(path.join(kept, 'paintings', code, 'cities')).filter((f) => f.name.endsWith('.bin')).map((f) => ({ ...f, name: `${code}/${f.name}`, from: path.join(kept, 'paintings', code, 'cities', f.name) }))));
+
+export async function shipCities({ cities, start, stands, cache, shipped, mostMs = 600000 }) {
+  const kept = path.dirname(cache), aside = `${kept}.aside`, shapes = shapesIn(shipped), from = Date.now(), files = [];
+  if (existsSync(aside)) throw new Error(`${aside} is left from a run that was cut short: put it back as ${kept} or take it away`);
+  if (existsSync(kept)) renameSync(kept, aside);
+  rmSync(shapes, { recursive: true, force: true });
+  let done = false;
+  try {
+    for (const city of cities) {
+      const game = start(city), began = Date.now();
+      try {
+        while (!stands(city)) {
+          await rest(Math.min(500, mostMs / 8));
+          if (game.exitCode !== null) throw new Error(`the game ended by itself (${game.exitCode}) before ${city} stood`);
+          if (Date.now() - began > mostMs) throw new Error(`${city} does not stand after ${Math.round(mostMs / 1000)} s`);
+        }
+      } finally { await ended(game); }
+      const made = [...islesIn(kept).map((f) => ({ ...f, from: path.join(kept, f.name), to: path.join(shipped, f.name) })), ...shapesOf(kept).map((f) => ({ ...f, to: path.join(shapes, f.name) }))];
+      for (const f of made) {
+        if (existsSync(f.to)) continue;
+        cpSync(f.from, f.to);
+        files.push({ name: f.name, size: f.size });
+      }
+      rmSync(kept, { recursive: true, force: true });
+    }
+    done = true;
+    return { files, tookMs: Date.now() - from };
+  } finally {
+    if (!done) rmSync(shapes, { recursive: true, force: true });
+    rmSync(kept, { recursive: true, force: true });
+    if (existsSync(aside)) renameSync(aside, kept);
+  }
+}
+
 async function main(args) {
   if (args.includes('--help') || args.includes('-h')) { console.log(usage); return; }
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -141,6 +188,15 @@ async function main(args) {
   const signs = () => { if (process.platform === 'darwin') console.log(signed(appIn(build))); };
   if (args.includes('--paintings')) { signs(); return; }
   const log = path.join(tmpdir(), `island-files-${process.pid}.log`);
+  if (args.includes('--cities')) {
+    const named = flag('--cities'), cities = named && !named.startsWith('--') ? named.split(',') : citiesChosen(readFileSync(new URL('../../unity/Assets/Resources/CityRecipes/chosen.txt', import.meta.url), 'utf8'));
+    const start = (city) => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-city', '-city-at', city, ...cityFlags, '-logFile', log]), { game: exe }); };
+    const { files, tookMs } = await shipCities({ cities, start, stands: () => cityStands(log), cache, shipped });
+    rmSync(log, { force: true });
+    signs();
+    console.log(`${cities.length} cities, ${files.length} files, ${sizeOf(files)} MB, in ${shipped} and ${shapesIn(shipped)}, in ${Math.round(tookMs / 1000)} s`);
+    return;
+  }
   const start = () => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-logFile', log]), { game: exe }); };
   const { files, tookMs } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log) });
   rmSync(log, { force: true });
