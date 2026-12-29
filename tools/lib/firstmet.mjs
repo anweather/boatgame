@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 export const keptFolder = 'unity/Assets/StreamingAssets/FirstMet';
 export const recordedChapters = ['home', 'walk', 'weather', 'city', 'cities', 'places'];
 export const newSwitches = ['-land-first', '-paved-streets', '-squares-lived-in', '-chalk-houses', '-city-houses-whole', '-high-clouds', '-clear-evening', '-life-first'];
+export const sceneCities = ['stilt:26', 'bone:26', 'grid:8', 'caps:12'];
 export const kinds = { Windows: 'WindowsPlayer-Direct3D11', Mac: 'OSXPlayer-Metal' };
 
 const passOf = (said) => said.toUpperCase().replace(/^<UNNAMED PASS (\d+)>$/, (_, n) => `PASS ${Number(n) + 1}`);

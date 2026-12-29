@@ -38,3 +38,11 @@ test('the second pass comes after all of the first, with what it alone has', () 
   assert.equal(all[2].list.split('\n').filter((l) => l && !l.startsWith('#')).join(), 'Boat/Sky | FORWARDLIT | A HIGH | kept');
   assert.match(all[1].list, /\| A \| kept/, 'a chapter of the plain game says all it met');
 });
+
+test('what the cities in scenes of their own ask for besides lies in one file, the last', () => {
+  const plain = [{ file: '01-home', states: file(variant('A', big)), list: list('A') }];
+  const all = joined(plain, plain, [{ file: 'stilt:26', states: file(variant('A', big, 7), variant('S', 7)), list: list('A', 'S') }, { file: 'caps:12', states: file(variant('S', 7), variant('C', big)), list: list('S', 'C') }]);
+  assert.deepEqual(all.map((c) => [c.file, c.forms, c.made, Boolean(c.states)]), [['01-home', 1, 1, true], ['stilt:26', 2, 2, false], ['caps:12', 1, 1, false], ['40-scenes', 3, 3, true]]);
+  assert.deepEqual(read(all[3].states).m_VertexLayoutInfoMap.map((e) => e.first).sort(), [`#${big}`, '#7'].sort());
+  assert.match(all[3].list, /\| S \| kept\nBoat\/Sky \| FORWARDLIT \| C \| kept/);
+});

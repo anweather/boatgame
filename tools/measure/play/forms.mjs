@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // The shaders' forms recorded, and what making them ready ahead is worth (unity/docs/first-met.md), in a build. It starts the game, so it takes the graphics lock.
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { bundleId, here, normalGame, playing, root, runGame, startGame, stopGames } from '../../lib/machine.mjs';
-import { keptFolder, metaFor, newSwitches, recordedChapters, startIn, stopsIn } from '../../lib/firstmet.mjs';
+import { keptFolder, metaFor, newSwitches, recordedChapters, sceneCities, startIn, stopsIn } from '../../lib/firstmet.mjs';
 import { chapterOf } from '../../lib/always-on.mjs';
 import { joined } from '../../lib/forms-joined.mjs';
 import { driverStore, driverStoreOf, restoreLeft } from '../../lib/driver-store.mjs';
@@ -11,8 +12,8 @@ import { median } from '../../lib/frames.mjs';
 import { readStamp } from '../../lib/release-guards.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/forms.mjs record [--fresh] [--pass plain|new] [--only home,walk] [--played]     in a development build (node tools/make/build.mjs --development): home's
-      views, a scripted walk at home, home in every weather, a great city from the sea, every great city stood in, and the far places (the ice among them), once as everybody has the game and once with ${newSwitches.join(' ')}; then both joined, a file a chapter, and kept with the build's files (${keptFolder}); --only: those chapters again; --played: you play, and quit when done
+const usage = `node tools/measure/play/forms.mjs record [--fresh] [--pass plain|new] [--only home,walk] [--scenes] [--played]     in a development build (node tools/make/build.mjs --development): home's
+      views, a scripted walk at home, home in every weather, a great city from the sea, every great city stood in, the far places (the ice among them) and the gorge, once as everybody has the game and once with ${newSwitches.join(' ')}; then both joined, a file a chapter, and kept with the build's files (${keptFolder}); --only: those chapters again; --scenes: only ${sceneCities.join(', ')}, each in a scene of its own with those switches; --played: you play, and quit when done
 node tools/measure/play/forms.mjs join     what was recorded on this machine joined and kept again
 node tools/measure/play/forms.mjs stops [--rounds 1] [--fresh]     toward a great city, first without, then with -warm-ahead: the stops over 100 ms
 node tools/measure/play/forms.mjs start [--rounds 3] [--fresh]     the seconds from the click until one can move, without and with -warm-ahead
@@ -35,29 +36,58 @@ function putAside() {
   if (has('--fresh')) (store ??= driverStore(kept())).empty();
 }
 
-const raw = path.join(out, 'made'), passes = { plain: [], new: newSwitches };
+const sceneMinutes = 20, gorge = { name: 'gorge', in: 'places', file: '14-gorge' }, raw = path.join(out, 'made'), passes = { plain: [], new: newSwitches };
 
 async function record() {
   if (!readStamp(here.folder)?.development) { console.log('the build is not a development build, and Unity traces shaders in no other: node tools/make/build.mjs --development'); return 1; }
-  const played = has('--played'), chapters = played ? ['played'] : has('--only') ? args[args.indexOf('--only') + 1].split(',') : recordedChapters, asked = has('--pass') ? [args[args.indexOf('--pass') + 1]] : played ? ['plain'] : Object.keys(passes);
+  const played = has('--played'), chapters = played ? ['played'] : has('--only') ? args[args.indexOf('--only') + 1].split(',') : [...recordedChapters, gorge.name], asked = has('--pass') ? [args[args.indexOf('--pass') + 1]] : played ? ['plain'] : Object.keys(passes);
   if (asked.some((p) => !passes[p])) { console.log(usage); return 1; }
   putAside();
+  if (has('--scenes')) return await scenes() ? join() : 1;
   for (const pass of asked) {
-    const made = path.join(raw, pass), looked = chapters.filter((c) => !['walk', 'cities', 'played'].includes(c));
-    if (chapters === recordedChapters) rmSync(made, { recursive: true, force: true });
+    const made = path.join(raw, pass), looked = chapters.filter((c) => !['walk', 'cities', 'played', gorge.name].includes(c));
+    if (!played && !has('--only')) rmSync(made, { recursive: true, force: true });
     mkdirSync(made, { recursive: true });
     const tried = (name) => { const file = path.join(out, `${name}.txt`); copyFileSync(path.join(root, `tools/measure/land/tries/${name}-recorded.txt`), file); return ['-home-try', file]; };
     const runs = [
       ...(chapters.includes('walk') ? [['walk', tried('home'), 'walk', 'home']] : []),
       ...(looked.length ? [['views', ['-bench', path.join(out, 'record.csv'), '-bench-settle', '2', '-bench-seconds', '2'], looked.join(',')]] : []),
       ...(chapters.includes('cities') ? [['cities', tried('cities'), 'cities', 'cities']] : []),
+      ...(chapters.includes(gorge.name) ? [['gorge', tried('gorge'), gorge.in, 'gorge']] : []),
       ...(played ? [['played', [], 'played']] : []),
     ];
-    for (const [name, more, which, script] of runs) if (!await recorded(`${pass}-${name}`, made, [...passes[pass], ...more], which, script)) return 1;
+    for (const [name, more, which, script] of runs) if (!await recorded(`${pass}-${name}`, name === gorge.name ? path.join(made, gorge.name) : made, [...passes[pass], ...more], which, script)) return 1;
     const commits = path.join(made, 'commits.json'), from = existsSync(commits) ? JSON.parse(readFileSync(commits, 'utf8')) : {};
     writeFileSync(commits, JSON.stringify({ ...from, ...Object.fromEntries(chapters.map((c) => [c, readStamp(here.folder).commit])) }, null, 1));
   }
-  return join();
+  return played || has('--only') || has('--pass') || await scenes() ? join() : 1;
+}
+
+function asksToEnd(pid) {
+  if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(pid)], { stdio: 'ignore' });
+  else execFileSync('osascript', ['-l', 'JavaScript', '-e', `ObjC.import("AppKit"); $.NSRunningApplication.runningApplicationWithProcessIdentifier(${pid}).terminate`], { stdio: 'ignore' });
+}
+
+async function scenes() {
+  for (const city of sceneCities) {
+    const name = city.replace(':', '-'), made = path.join(raw, `scene-${name}`), log = path.join(out, `record-scene-${name}.log`), began = Date.now();
+    rmSync(made, { recursive: true, force: true });
+    rmSync(log, { force: true });
+    mkdirSync(made, { recursive: true });
+    const game = startGame(playing(normalGame, [...size, '-not', 'warm-ahead', '-city', '-city-at', city, ...newSwitches, '-city-looks', path.join(out, `looks-${name}`), '-record-forms', made, 'cities', '-logFile', log]), { saves: 'forms-record' });
+    let asked = null, text = '';
+    while (game.exitCode === null && game.signalCode === null && Date.now() - began < sceneMinutes * 60000) {
+      await new Promise((r) => setTimeout(r, 1000));
+      text = existsSync(log) ? readFileSync(log, 'utf8') : '';
+      if (asked === null && /^CITY LOOKS done/m.test(text)) { asked = Date.now(); asksToEnd(game.pid); }
+    }
+    stopGames([game]);
+    for (const l of text.split(/\r?\n/).filter((l) => /^FORMS /.test(l))) console.log(l);
+    console.log(`${city}: ${(text.match(/^CITY LOOK /gm) ?? []).length} places looked at, ${((Date.now() - began) / 60000).toFixed(1)} minutes`);
+    if (asked === null || !/^FORMS recorded/m.test(text) || /NOT KEPT/.test(text)) { console.log(`NOT recorded (${log})`); return false; }
+    writeFileSync(path.join(made, 'commits.json'), JSON.stringify({ scene: readStamp(here.folder).commit }));
+  }
+  return true;
 }
 
 async function recorded(name, made, more, which, script) {
@@ -76,13 +106,18 @@ async function recorded(name, made, more, which, script) {
 function join() {
   const all = Object.fromEntries(Object.keys(passes).map((pass) => {
     const folder = path.join(raw, pass), files = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.forms.txt')).sort().map((f) => f.slice(0, -'.forms.txt'.length)) : [];
-    return [pass, files.map((file) => ({ file, states: readFileSync(path.join(folder, `${file}.graphicsstate`), 'utf8'), list: readFileSync(path.join(folder, `${file}.forms.txt`), 'utf8') }))];
+    const kept = (at, file, as = file) => ({ file: as, states: readFileSync(path.join(at, `${file}.graphicsstate`), 'utf8'), list: readFileSync(path.join(at, `${file}.forms.txt`), 'utf8') });
+    const inGorge = path.join(folder, gorge.name), found = existsSync(inGorge) ? readdirSync(inGorge).filter((f) => f.endsWith('.forms.txt')).map((f) => kept(inGorge, f.slice(0, -'.forms.txt'.length), gorge.file)) : [];
+    return [pass, [...files.map((file) => kept(folder, file)), ...found].sort((a, b) => a.file.localeCompare(b.file, 'en'))];
   }));
-  const lacking = Object.entries(all).flatMap(([pass, files]) => recordedChapters.filter((c) => !files.some((f) => chapterOf(f.file) === c)).map((c) => `${pass} ${c}`));
+  const sceneOf = (city) => path.join(raw, `scene-${city.replace(':', '-')}`), inScenes = sceneCities.filter((city) => existsSync(path.join(sceneOf(city), 'commits.json'))), alone = inScenes.map((city) => { const at = sceneOf(city), file = readdirSync(at).find((f) => f.endsWith('.forms.txt')).slice(0, -'.forms.txt'.length); return { file: city, states: readFileSync(path.join(at, `${file}.graphicsstate`), 'utf8'), list: readFileSync(path.join(at, `${file}.forms.txt`), 'utf8') }; });
+  const lacking = Object.entries(all).flatMap(([pass, files]) => [...recordedChapters, gorge.name].filter((c) => !files.some((f) => chapterOf(f.file) === c)).map((c) => `${pass} ${c}`));
   if (lacking.length) { console.log(`NOT kept: not recorded on this machine yet: ${lacking.join(', ')} (${raw}). What was recorded stays there: record the rest, --pass plain|new --only a,b`); return 1; }
-  const commits = new Set(Object.keys(passes).flatMap((pass) => Object.values(JSON.parse(readFileSync(path.join(raw, pass, 'commits.json'), 'utf8')))));
+  const commits = new Set([...Object.keys(passes).map((pass) => path.join(raw, pass)), ...inScenes.map(sceneOf)].flatMap((at) => Object.values(JSON.parse(readFileSync(path.join(at, 'commits.json'), 'utf8')))));
+  for (const city of sceneCities.filter((c) => !inScenes.includes(c))) console.log(`${city} in a scene of its own: not recorded on this machine`);
   if (commits.size > 1) console.log(`recorded in builds of more than one commit: ${[...commits].join(', ')}`);
-  const kind = /^# ([^,]+),/.exec(all.plain[0].list)[1], folder = `${keptFolder}/${kind}`, to = path.join(root, folder), files = joined(all.plain, all.new);
+  const kind = /^# ([^,]+),/.exec(all.plain[0].list)[1], folder = `${keptFolder}/${kind}`, to = path.join(root, folder), every = joined(all.plain, all.new, alone), files = every.filter((f) => f.list);
+  for (const f of every.filter((f) => !f.list)) console.log([`${f.file}: ${f.made} states the recording lacked, of ${f.forms} forms, ${f.besides.length} of them new`, ...f.besides].join('\n    '));
   mkdirSync(to, { recursive: true });
   for (const f of readdirSync(to)) rmSync(path.join(to, f), { force: true });
   const meta = (f) => { if (!existsSync(path.join(root, `${f}.meta`))) writeFileSync(path.join(root, `${f}.meta`), metaFor(f)); };

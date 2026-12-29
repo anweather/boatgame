@@ -1,7 +1,7 @@
-// The recordings of the shaders' forms joined (#1816, unity/docs/first-met.md): the plain game's chapters first in their order, each without the pipeline states an earlier one holds, then what the same chapters have besides with the new switches on, in files of their own that come last (their number and NewAfter, the name and -new), so that no state is made twice and none of the second pass is waited for by the first. Unity's files are JSON whose numbers go past what JavaScript holds, so a number is carried as it is written.
+// The recordings of the shaders' forms joined (#1816, unity/docs/first-met.md): the plain game's chapters first in their order, each without the pipeline states an earlier one holds, then what the same chapters have besides with the new switches on, in files of their own that come last (their number and NewAfter, the name and -new), so that no state is made twice and none of the second pass is waited for by the first; and last of all, in one file, what the cities no new game meets ask for besides, each recorded in a scene of its own. Unity's files are JSON whose numbers go past what JavaScript holds, so a number is carried as it is written.
 import { readForms } from './firstmet.mjs';
 
-export const newAfter = 20;
+export const newAfter = 20, scenesFile = '40-scenes';
 
 const carry = '#';
 const numbered = (text) => text.replace(/"(?:\\.|[^"\\])*"|-?\d[\d.eE+-]*/g, (m) => (m[0] === '"' ? m : `"${carry}${m}"`));
@@ -28,7 +28,13 @@ export const statesIn = (recording) => recording.m_VariantInfoMap.reduce((n, v) 
 
 const besides = (list, had) => list.split('\n').filter((line) => line && !line.startsWith('#') && !had.has(readForms(line)[0].key));
 
-export function joined(plain, fresh) {
+function together(recordings) {
+  const out = { ...recordings[0], m_VariantInfoMap: recordings.flatMap((r) => r.m_VariantInfoMap) };
+  for (const [map] of shared) if (recordings.some((r) => r[map])) out[map] = [...new Map(recordings.flatMap((r) => r[map] ?? []).map((e) => [e.first, e])).values()];
+  return out;
+}
+
+export function joined(plain, fresh, scenes = []) {
   const had = new Map(), said = new Set(), out = [];
   for (const { file, states, list } of plain) {
     const left = without(read(states), had);
@@ -41,6 +47,18 @@ export function joined(plain, fresh) {
     if (!left.m_VariantInfoMap.length) continue;
     const as = `${Number(number) + newAfter}-${name}-new`;
     out.push({ file: as, states: written(left), list: `# ${as}: what the game has besides with the new switches on (forms.mjs)\n${more.join('\n')}\n`, forms: left.m_VariantInfoMap.length, made: statesIn(left) });
+  }
+  const more = [], lefts = [];
+  for (const { file, states, list } of scenes) {
+    const left = without(read(states), had), lines = besides(list, said);
+    for (const line of lines) said.add(readForms(line)[0].key);
+    more.push(...lines);
+    if (left.m_VariantInfoMap.length) lefts.push(left);
+    out.push({ file, states: null, list: null, forms: left.m_VariantInfoMap.length, made: statesIn(left), besides: lines });
+  }
+  if (lefts.length) {
+    const all = together(lefts);
+    out.push({ file: scenesFile, states: written(all), list: `# ${scenesFile}: what the cities in scenes of their own ask for besides (forms.mjs)\n${more.join('\n')}\n`, forms: all.m_VariantInfoMap.length, made: statesIn(all) });
   }
   return out;
 }

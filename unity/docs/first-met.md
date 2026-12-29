@@ -88,7 +88,7 @@ each. A shader with many keywords is tried in pairs of them, so its count is not
 listed forms no scene ever draws. Compute shaders are in no list.
 
 **Two passes, one recording** (`tools/lib/forms-joined.mjs`). A chapter's file holds only the pipeline states no earlier chapter has: of the 546 of 28 December 275 were left. What the
-new switches ask for besides lies in files of its own that come last (`21-home-new` and on). So a plain game makes its own forms ready first, and with a switch off the others cost
+new switches ask for besides lies in files of its own that come last (`21-home-new` and on), and what the four cities in scenes of their own lacked in the very last, `40-scenes`. So a plain game makes its own forms ready first, and with a switch off the others cost
 the driver's threads some time and no frame. They are not old for it: the check below asks only for words that are always on. When a switch goes on for everybody, take it out of
 `newSwitches` and record again, and its forms move to the front. The rocks of the peak, the stem and the pool islands are in no chapter: those islands are off in both passes.
 
@@ -108,10 +108,10 @@ An ordinary frame costs a comparison.
 
 **The Mac**, when a shader's keywords change (step 3 says so), a new look is drawn at home or a new place is made (its view goes in `FormChapters`):
 
-1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record --fresh`: something over an hour by reckoning, not timed yet, a window open, hands off. It plays
+1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record --fresh`: two hours (measured 29 December: 41 minutes a pass, 4 more for the gorge, 28 for the scenes), a window open, hands off. It plays
    everything twice, once as everybody has the game and once with the switches that are still off (`newSwitches`, `tools/lib/firstmet.mjs`): home, the walk, the weather, the nearest great city from the
-   sea, every great city of the world stood in by day, dusk, night and in rain (`CitiesTried`), and the far places. **Right when** each chapter says `kept`, each city `stood in` and the last line `kept in`.
-   `--only home,walk` and `--pass plain` or `new` take some again and join them with what this machine recorded before; `--played` adds a chapter you play yourself.
+   sea, every great city of the world stood in by day, dusk, night and in rain (`CitiesTried`), and the far places, then the gorge, whose island takes longer to make than a bench view waits; then stilt, bone, salt and the caps in scenes of their own (`sceneCities`), which no new game meets. **Right when** each chapter says `kept`, each city `stood in` and the last line `kept in`.
+   `--only home,walk`, `--pass plain` or `new` and `--scenes` take some again and join them with what this machine recorded before; `--played` adds a chapter you play yourself.
 2. Commit `unity/Assets/StreamingAssets/FirstMet`, then `node tools/make/build.mjs` and `node tools/make/island-files.mjs`, which says how many texts it put in the build.
 3. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0 (`forms-fresh` asks one part of it, and is among the guards). Read what is in no list.
 4. `node tools/check/guards.mjs forms-met`, and `node tools/measure/play/first-visits.mjs <folder>`: with the driver's store put aside and with it kept. The store is put back at the end (after a kill: `forms.mjs put-back`).

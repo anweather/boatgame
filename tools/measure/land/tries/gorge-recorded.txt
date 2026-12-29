@@ -1,0 +1,32 @@
+fly on
+hour 12
+under fair
+at w:22579,60,9697
+head 327 10
+wait 120
+at w:22579,24,9697
+head 327 -10
+wait 6
+head 327 40
+wait 4
+head 147 0
+wait 6
+at w:22579,110,9500
+head 0 20
+wait 6
+at w:22579,4,9200
+head 0 -2
+wait 8
+under rain
+at w:22579,24,9697
+head 327 -10
+wait 6
+under fair
+hour 18.3
+wait 6
+hour 21
+wait 6
+down 22640 9850
+head 200 5
+wait 6
+say done

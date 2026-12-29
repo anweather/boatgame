@@ -1,0 +1,2 @@
+# 32-places-new: what the game has besides with the new switches on (forms.mjs)
+
