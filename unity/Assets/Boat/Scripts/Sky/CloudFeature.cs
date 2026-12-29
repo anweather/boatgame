@@ -36,6 +36,7 @@ public class CloudFeature : ScriptableRendererFeature
     Material material, before;
     CloudsBeforePass land;
     CloudPass pass;
+    readonly CloudsSpread spread = new();
     NoCloudsPass none;
     OverPass over;
 
@@ -75,6 +76,8 @@ public class CloudFeature : ScriptableRendererFeature
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
+            pass.side = pass.light ? CloudsLight.Sparse : !pass.quarter ? 1 : spread.Next(GameClock.FrameTookSeconds, pass.untraced > 0f || GameClock.FramesFixed || !Application.isPlaying);
+            if (pass.side == CloudsSpread.Many) pass.untraced = -CloudsSpread.Between;
             pass.leavesOut = CloudsBehindLand.LeftOut(SystemInfo.graphicsDeviceType, pass.light, Application.isPlaying) && !(CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky));
             pass.renderPassEvent = pass.leavesOut ? RenderPassEvent.BeforeRenderingSkybox : RenderPassEvent.BeforeRenderingPrePasses;
             pass.ConfigureInput(pass.leavesOut ? ScriptableRenderPassInput.Depth : ScriptableRenderPassInput.None);
@@ -202,7 +205,7 @@ public class CloudFeature : ScriptableRendererFeature
         public Material material;
         public float scale, blend, raysBlend, untraced;
         public bool quarter, light, leavesOut, round, aloft;
-        public int traces = 1;
+        public int traces = 1, side = 1;
         public ISky theSky;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
@@ -301,7 +304,7 @@ public class CloudFeature : ScriptableRendererFeature
             if (traces > 1) valid = false;
             if (valid && (view.at - before.at).sqrMagnitude > MovedTooFar * MovedTooFar) valid = false;
             if (!valid) before = view;
-            int step = light ? CloudsLight.Sparse : quarter ? 2 : 1;
+            int step = side;
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
@@ -318,6 +321,7 @@ public class CloudFeature : ScriptableRendererFeature
                 Sized(write, desc, raysDesc);
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
                 if (light) (turn.x, turn.y) = CloudsLight.Turn(GameClock.Frame + t);
+                else if (step == CloudsSpread.Many) (turn.x, turn.y) = CloudsSpread.Turn(GameClock.Frame + t);
                 var sparse = new Vector4(turn.x, turn.y, step, untraced);
                 var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
                 var kept = renderGraph.ImportTexture(history[1 - write]);
@@ -354,7 +358,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.kept = kept;
                     data.raysTraced = raysTraced;
                     data.raysKept = raysKept;
-                    data.raysBlend = light ? CloudsLight.RaysBlend : quarter ? Mathf.Min(1f, raysBlend * 2.5f) : raysBlend;
+                    data.raysBlend = light ? CloudsLight.RaysBlend : quarter ? Mathf.Min(1f, raysBlend * 0.625f * step * step) : raysBlend;
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     data.blend = blend;
                     data.valid = valid ? 1f : 0f;
