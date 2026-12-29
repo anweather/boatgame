@@ -5,7 +5,7 @@ public sealed class VillageDay
 {
     public const string Flag = "-village-weather";
 
-    public static bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag);
 
     public readonly VillageSky sky;
     public readonly VillageRain rain;

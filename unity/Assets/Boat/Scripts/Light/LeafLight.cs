@@ -8,7 +8,7 @@ public static class LeafLight
     public const float Broad = 0.3f, Sharp = 0.7f, Edge = 0.5f, Turned = 0.8f, Bright = 5.5f, Yellower = 0.2f, Bluer = 0.5f, Held = 2.3f, Greener = 0.35f, Soft = 0.8f, SkyThrough = 0.7f, OpenAtDusk = 0.7f, Dense = 1.3f;
     public const float DuskFrom = 3f, DuskWhole = -2f, SpotsFrom = 10f, SpotsWhole = 35f;
 
-    public static float Strength = Asked(CommandLine.Given);
+    public static readonly float Strength = Asked(CommandLine.Given);
 
     public static float Asked(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 
