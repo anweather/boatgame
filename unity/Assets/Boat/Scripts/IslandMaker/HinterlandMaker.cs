@@ -77,12 +77,9 @@ public sealed class HinterlandMaker
 
     void Survey()
     {
-        for (int c = 0; c < n * n; c++)
-        {
-            var p = h.At(c % n, c / n);
-            height[c] = shape.Height(p);
-            ground[c] = shape.GroundAt(p, Step * 0.5f, false);
-        }
+        var north = new (float y, float high)[n];
+        for (int i = 0; i < n; i++) north[i] = (float.NaN, 0f);
+        for (int row = 0; row < n; row++) Surveyed(row, north);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
@@ -90,6 +87,31 @@ public sealed class HinterlandMaker
                 float dy = (height[Mathf.Min(j + 1, n - 1) * n + i] - height[Mathf.Max(j - 1, 0) * n + i]) / (2f * Step);
                 steep[j * n + i] = Mathf.Sqrt(dx * dx + dy * dy);
             }
+    }
+
+    void Surveyed(int row, (float y, float high)[] north)
+    {
+        const float beside = Step * 0.5f;
+        var (was, high) = (new Vector2(float.NaN, float.NaN), 0f);
+        for (int i = 0; i < n; i++)
+        {
+            var p = h.At(i, row);
+            int c = row * n + i;
+            height[c] = shape.HeightBySide(p, out float inland, out bool lake);
+            if (lake || height[c] < 0f && inland <= 0f)
+            {
+                ground[c] = shape.GroundAt(p, height[c], inland, lake, beside, false);
+                continue;
+            }
+            Vector2 left = p - new Vector2(beside, 0f), right = p + new Vector2(beside, 0f);
+            float west = left.x == was.x ? high : shape.Height(left);
+            (was, high) = (right, shape.Height(right));
+            Vector2 under = p - new Vector2(0f, beside), over = p + new Vector2(0f, beside);
+            float south = under.y == north[i].y ? north[i].high : shape.Height(under);
+            north[i] = (over.y, shape.Height(over));
+            float gx = high - west, gz = north[i].high - south;
+            ground[c] = shape.GroundOnLand(p, height[c], Mathf.Sqrt(gx * gx + gz * gz) / (2f * beside), false);
+        }
     }
 
     void WalkFromTheCity()

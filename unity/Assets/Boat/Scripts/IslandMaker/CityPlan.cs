@@ -10,6 +10,9 @@ public sealed class CityArea
     public int plots;
     public bool whole;
     public SquareShelf shelf;
+    public SquareForm form;
+
+    public float Off(Vector2 p) => form != null ? form.Off(p) : (p - at).magnitude - radius;
     public string quarter, name, use;
     public readonly List<CityThing> things = new();
 }
@@ -42,7 +45,16 @@ public sealed class CityPlan
     public int fieldCells;
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
-    public bool floatingQuay, spread, wornEdges, boarded;
+    public bool floatingQuay, spread, wornEdges, boarded, rock, lashed, uncut, hall = true;
+    public readonly List<Vector3> planted = new(), oldTrees = new();
+    public SquareForm marketForm;
+    public readonly List<SquareOblong> pans = new(), hards = new();
+    public readonly List<(Vector2 at, Vector2 way, float half, float high, bool jaw)> bones = new();
+
+    public CityAbove above;
+
+    public float OffTheMarket(Vector2 p) => marketForm != null ? marketForm.Off(p) : (p - market).magnitude - marketRadius;
+    public ShipsAt ships;
     public CityPlot great, shipyard;
     public CitySlip slip;
     public readonly List<CityStreet> streets = new();

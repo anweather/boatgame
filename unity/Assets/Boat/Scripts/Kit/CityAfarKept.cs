@@ -4,11 +4,11 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// A city seen from afar kept in a file (#477): the picture, the painted shapes and the tones of every building's large parts, named by the print of the very buildings asked for, in a folder named by the code that made them, so nothing old is ever read; the last few cities are kept. A file cut short or not to be read is as none: the city is worked out again.
+// A city seen from afar kept in a file (#477): the picture, the painted shapes and the tones of every building's large parts, named by the print of the very buildings asked for, in a folder named by the code that made them, so nothing old is ever read; the last few cities are kept. A file cut short or not to be read is as none: the city is worked out again. A city nobody kept is given its plain tones at once and its far-off shapes later (Toned), so that it stands without waiting for them.
 public static class CityAfarKept
 {
     public const int Most = 12;
-    const int Mark = 0x46413035;
+    const int Mark = 0x46413036;
     const string Prefix = "afar-", Ending = ".bin";
 
     public static string PathOf(string folder, long city) => Path.Combine(folder, Prefix + city.ToString("x16") + Ending);
@@ -17,6 +17,20 @@ public static class CityAfarKept
     {
         var city = new CityAfar(all);
         return Laid(city, () => city.Worked(), folder);
+    }
+
+    public static CityAfar Toned(IReadOnlyList<CityAfar.Asked> all, string folder, string shipped, out Action shapedLater)
+    {
+        var city = new CityAfar(all);
+        shapedLater = null;
+        if (shipped != null && Read(shipped, city) || folder != null && Read(folder, city)) return city;
+        city.Toned();
+        shapedLater = () =>
+        {
+            city.Shaped();
+            if (folder != null) Write(folder, city);
+        };
+        return city;
     }
 
     public static CityAfar Laid(CityAfar city, Action worked, string folder)

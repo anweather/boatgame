@@ -1,15 +1,19 @@
 using System.IO;
 using UnityEngine;
 
-// The picture a city's buildings wear from far off (#477), its texture and its material let go when what wears them is; and the folder beside the game where a city worked out once is kept (CityAfarKept), with the kept paintings, none under -no-island-cache.
+// The picture a city's buildings wear from far off (#477), its texture and its material let go when what wears them is; and the folder beside the game where a city worked out once is kept (CityAfarKept), with the kept paintings, and the one in the build where those shipped with it lie (tools/make/island-files.mjs), none under -no-island-cache.
 public sealed class AfarWorn : MonoBehaviour
 {
     public static string Folder => PaintingKept.Own is { } own ? Path.Combine(own, "cities") : null;
 
+    static string shipped;
+
+    public static string Shipped => Folder == null ? null : shipped ??= Path.Combine(Application.streamingAssetsPath, "CityShapes", PaintingKept.Code);
+
     Material worn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Known() => _ = Folder;
+    static void Known() => _ = (Folder, Shipped);
 
     public static Material On(Transform wearer, AfarSheet sheet)
     {

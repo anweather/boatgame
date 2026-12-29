@@ -12,10 +12,24 @@ public sealed class FreshCity
     public readonly FreshPlots plots;
     public readonly FreshLife life;
 
-    public FreshCity(IslandShape shape, Vector2 weatherFrom, int seed, CityRecipe recipe)
+    public FreshCity(IslandShape shape, Vector2 weatherFrom, int seed, CityRecipe recipe) : this(shape, weatherFrom, seed, recipe, LifeFirst.Of(recipe)) { }
+
+    public FreshCity(IslandShape shape, Vector2 weatherFrom, int seed, CityRecipe recipe, bool lifeFirst)
     {
         land = new FreshLand(shape, weatherFrom, recipe);
-        read = new LandRead(land);
+        read = new LandRead(land, lifeFirst);
+        districts = new Districts(read);
+        ways = new MainWays(districts);
+        level = new Levelled(ways);
+        streets = new SideStreets(level);
+        plots = new FreshPlots(streets);
+        life = new FreshLife(plots, recipe.name, seed);
+    }
+
+    public FreshCity(FreshCity city, TownSite site, CityRecipe recipe, int seed)
+    {
+        land = new FreshLand(city.land, site, recipe);
+        read = new LandRead(city.read, land, site);
         districts = new Districts(read);
         ways = new MainWays(districts);
         level = new Levelled(ways);

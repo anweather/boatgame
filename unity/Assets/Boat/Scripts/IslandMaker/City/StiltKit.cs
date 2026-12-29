@@ -38,7 +38,8 @@ public static class StiltKit
             KitType.Piece(FurnitureKind.Store, "hung shelf", 1.2f, 0.5f, StiltFurniture.HungShelf, "a plank shelf hung on four ropes from a beam, out of the damp and the crabs' reach, a nipa pot and a bundle on it"),
             KitType.Piece(FurnitureKind.Lamp, "shell candle", 0.3f, 0.3f, StiltFurniture.Candle, "a wax candle stood in a shell on a mangrove peg"),
             KitType.Piece(FurnitureKind.Hearth, "mud hearth", 1.2f, 1f, StiltFurniture.Hearth, "a mud-filled plank box on short legs so the fire never scorches the deck, a pot hung over it from a post's arm"),
-            KitType.Piece(FurnitureKind.MarketStall, "canoe stall", 4f, 1.2f, StiltFurniture.CanoeStall, "a dugout moored as a stall, its goods on a board across the gunwales"),
+            KitType.Piece(FurnitureKind.MarketStall, "canoe stall", 4f, 1.2f, StiltFurniture.CanoeStall, "a dugout moored as a stall, its goods on a board across the gunwales and in baskets and jars along it").EachItsOwn(),
+            KitType.Street("dugout", 4f, 1.2f, StiltFurniture.Dugout, "a hollowed canoe with its bow and stern, tied to a pole", "in the channels and along the boardwalks"),
             KitType.Piece(FurnitureKind.Tie, "mooring post", 0.6f, 0.6f, StiltFurniture.MooringPost, "a mangrove post with a shell bell to call the ferry"),
             KitType.Piece(FurnitureKind.Water, "rain barrel", 1f, 0.8f, StiltFurniture.Barrel, "a mangrove-staved rain barrel on a plank stand under a nipa-rib gutter from the eaves; fresh water"),
             KitType.Piece(FurnitureKind.Sign, "sign", 1.4f, 0.4f, StiltFurniture.SignPiece, "a shell-lettered board hung on two ropes from a pole across two forked posts, a carved crab hanging under it"),
@@ -158,11 +159,11 @@ public static class StiltKit
             KitParts.Post(r, Mangrove, new Vector3(x, r.floor, z0 + d - 1.6f), 2.4f, 0.14f);
         }
         KitParts.ShingleRoof(r, Nipa, null, new Vector3(x0 + 0.1f, r.floor + 2.4f, z0 + 1.4f), w - 0.2f, d - 2.8f, 1.6f, false);
-        r.Inside = true;
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.3f, z0 + 0.6f, 0f, 0f);
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.75f, z0 + 0.6f, 0f, 0f);
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.3f, z0 + d - 0.6f, 180f, 0f);
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.75f, z0 + d - 0.6f, 180f, 0f);
+        r.Inside = true;
         r.Place(KitBuildings.Furniture(Id, "plank table"), x0 + w * 0.25f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "plank table"), x0 + w * 0.75f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "crab pot"), x0 + 1f, z0 + d * 0.5f, 0f);

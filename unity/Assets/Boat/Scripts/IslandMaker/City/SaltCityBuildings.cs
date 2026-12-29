@@ -64,33 +64,6 @@ public static class SaltCityBuildings
         r.Block(SolidShape.Pyramid, Block, new Vector3(0.3f, 0f, 0.3f), new Vector3(w - 0.3f, courses * step * 1.3f, d - 0.3f));
     }
 
-    public static void Market(KitRecipe r)
-    {
-        float w = r.frontage - 1f, d = r.depth - 1f, x0 = 0.5f, z0 = 0.5f, high = 3f;
-        KitParts.Floor(r, Sand, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.08f, z0 + d));
-        r.floor = 0.08f;
-        r.Door(x0 + w * 0.5f, 3f, high, z0);
-        for (float x = x0; x <= x0 + w + 0.01f; x += w / 4f)
-            for (float z = z0; z <= z0 + d + 0.01f; z += d / 4f)
-            {
-                if (Mathf.Abs(x - (x0 + w * 0.5f)) < 0.5f && z < z0 + 0.5f) continue;
-                KitParts.Post(r, Palm, new Vector3(x, 0.08f, z), high, 0.25f);
-            }
-        for (float z = z0; z <= z0 + d + 0.01f; z += d / 4f) KitParts.Beam(r, Palm, new Vector3(x0, high, z), new Vector3(x0 + w, high, z), 0.18f);
-        KitParts.Screen(r, null, Bush, new Vector3(x0, high + 0.1f, z0), true, w, 0.08f, 6, 1, d);
-        r.Inside = true;
-        var stall = KitBuildings.Furniture(Id, "pink stall");
-        for (float x = x0 + 2f; x < x0 + w - 1.5f; x += 4f)
-        {
-            r.Place(stall, x, z0 + 2f, 180f);
-            r.Place(stall, x, z0 + d - 2f, 0f);
-        }
-        r.Place(KitBuildings.Furniture(Id, "well sweep"), x0 + w * 0.5f, z0 + d * 0.5f, 0f);
-        r.Inside = false;
-        r.Block(SolidShape.Box, Bush, new Vector3(x0, high, z0), new Vector3(x0 + w, high + 0.2f, z0 + d));
-        r.Block(SolidShape.Box, Sand, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.08f, z0 + d));
-    }
-
     public static void SaltingHouse(KitRecipe r)
     {
         float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, high = 3.4f;

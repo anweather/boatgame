@@ -13,7 +13,7 @@ public static class HulkLandingWorks
 
     static float U(int k, int n, int salt) => RigShapes.U(k, n, salt);
 
-    static KitRecipe Recipe(string what, int seed) => new(HulkLandingKit.Id, what, BuildingRole.Street, true, 1f, 1f, seed);
+    public static KitRecipe Recipe(string what, int seed) => new(HulkLandingKit.Id, what, BuildingRole.Street, true, 1f, 1f, seed);
 
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Pieces(HulkLandingPlan p, HulkSwell swell)
     {
@@ -48,7 +48,7 @@ public static class HulkLandingWorks
         return w.up[0];
     }
 
-    static void Rafts(HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put, ref int n)
+    public static void Rafts(HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put, ref int n)
     {
         for (int i = 1; i < w.line.Length; i++)
         {
@@ -92,7 +92,7 @@ public static class HulkLandingWorks
         return Level(w, along);
     }
 
-    static void Joints(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
+    public static void Joints(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         var rafts = p.ways.Where(w => w.Afloat).ToList();
         int n = 0;
@@ -215,7 +215,7 @@ public static class HulkLandingWorks
 
     static string Float(int n) => n % 2 == 0 ? Weed : OldTar;
 
-    static KitRecipe Planked(string what, int number, Vector3 a, Vector3 b, float half, bool cleats, bool rails, out Vector3 at)
+    public static KitRecipe Planked(string what, int number, Vector3 a, Vector3 b, float half, bool cleats, bool rails, out Vector3 at)
     {
         at = a;
         var r = Recipe(what, number);
@@ -253,7 +253,7 @@ public static class HulkLandingWorks
         Vector2 at = new(door.x, door.z), to = w.line[^1], way = (to - at).normalized;
         float length = Vector2.Distance(at, to), reach = length;
         for (float s = 0f; s < length; s += 0.05f)
-            if (p.ways.Any(o => o.Afloat && o.Off(at + way * s) <= 0f))
+            if (Decked(p, at + way * s))
             {
                 reach = Mathf.Min(length, s + 0.35f);
                 break;
@@ -270,20 +270,27 @@ public static class HulkLandingWorks
         return (door, street);
     }
 
-    static void Brow(HulkLandingPlan p, HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
+    static bool Decked(HulkLandingPlan p, Vector2 at)
+    {
+        foreach (var o in p.ways)
+            if (o.Afloat && o.Under(at)) return true;
+        return false;
+    }
+
+    public static void Brow(HulkLandingPlan p, HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         var (door, street) = BrowEnds(p, w, swell);
         put(Planked("a brow", (int)(door.x * 7f + door.z), door, street, 0.55f, Mathf.Abs(door.y - street.y) > 0.22f, false, out var at), at, 0f);
     }
 
-    static void Span(HulkLandingPlan p, HulkGate from, HulkGate to, float half, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
+    public static void Span(HulkLandingPlan p, HulkGate from, HulkGate to, float half, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         Vector3 a = HulkLanding.Gate(p, from, swell) + Vector3.up * 0.06f, b = HulkLanding.Gate(p, to, swell) + Vector3.up * 0.06f;
         bool long_ = Vector3.Distance(a, b) > 3f;
         put(Planked("a deck plank", (int)(a.x * 5f + b.z), a, b, half, Mathf.Abs(a.y - b.y) > 0.4f, long_, out var at), at, 0f);
     }
 
-    static void Gangway(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
+    public static void Gangway(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         var flag = p.Hull(HulkLanding.Flag);
         var stand = HulkLanding.Stand(flag, swell);
@@ -443,7 +450,7 @@ public static class HulkLandingWorks
         Lights(HulkLanding.Flag, 33f, "the caulker's hull", 8f, 0.9f, 5, 0.9f);
     }
 
-    static KitRecipe Boat(int number, int kind)
+    public static KitRecipe Boat(int number, int kind)
     {
         var r = Recipe("a boat", number);
         var g = new Grown(r);
@@ -481,7 +488,7 @@ public static class HulkLandingWorks
         return r;
     }
 
-    static void LampPost(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put, HulkWay w, float along, float side, int n, bool red)
+    public static void LampPost(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put, HulkWay w, float along, float side, int n, bool red)
     {
         var on = HulkLanding.Along(w.line, along, out var way);
         var at = on + new Vector2(way.y, -way.x) * side * (w.half - 0.2f);
@@ -533,7 +540,7 @@ public static class HulkLandingWorks
         }
     }
 
-    static KitRecipe Thing(string where, int n, float room)
+    public static KitRecipe Thing(string where, int n, float room)
     {
         var r = Recipe("a street thing", n);
         var g = new Grown(r) { shown = GrownShown.Whole };

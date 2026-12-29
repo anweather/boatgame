@@ -182,8 +182,8 @@ public static partial class SquareLaying
         {
             float a = Mathf.PI * (0.5f + (k % 2 == 0 ? k / 2 : -(k + 1) / 2) / 36f);
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            if (l.things.Exists(t => t.kind == SquareKind.WallBench && (t.on.mid - l.site.at - way * l.site.radius).magnitude < SeatsApart)) continue;
-            for (float r = l.site.radius - size.y * 0.5f - 0.15f; r > l.site.radius * 0.35f; r -= 0.4f)
+            if (l.things.Exists(t => t.kind == SquareKind.WallBench && (t.on.mid - l.site.Rim(a, 0f)).magnitude < SeatsApart)) continue;
+            for (float r = (l.site.Rim(a, 0f) - l.site.at).magnitude - size.y * 0.5f - 0.15f; r > l.site.radius * 0.35f; r -= 0.4f)
             {
                 var on = new SquareOblong(l.site.at + way * r, -way, size.x, size.y);
                 if (!Backed(l, on) || !Fits(l, SquareKind.WallBench, on, true)) continue;
@@ -205,7 +205,7 @@ public static partial class SquareLaying
     static bool Backed(SquareLaid l, in SquareOblong on)
     {
         var behind = on.At(0f, -1f) - on.front * 0.7f;
-        if ((behind - l.site.at).magnitude > l.site.radius) return true;
+        if (l.site.Off(behind) > 0f) return true;
         foreach (var t in l.things)
             if ((t.kind == SquareKind.Row && t.word != null || t.kind == SquareKind.Tree || t.kind == SquareKind.WallFountain || t.kind == SquareKind.GardenWall) && t.on.Off(behind) < 0.4f) return true;
         foreach (var o in l.site.stands)

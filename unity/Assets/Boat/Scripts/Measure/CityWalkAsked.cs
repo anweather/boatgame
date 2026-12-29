@@ -8,9 +8,9 @@ using UnityEngine;
 public static class CityWalkAsked
 {
     const string WalkFlag = "-city-walk", StreetFlag = "-city-walk-street", SailFlag = "-city-sail";
-    const float StreetMetres = 300f, SaysEvery = 2f;
+    const float StreetMetres = 300f, SaysEvery = 2f, DressedWithin = 60f;
 
-    static readonly string[] Flags = { WalkFlag, CityStandMeasured.Flag, SailFlag, StreetFlag, CityAbove.Flag };
+    static readonly string[] Flags = { WalkFlag, CityStandMeasured.Flag, SailFlag, StreetFlag, CityAbove.Flag, CityLooks.Flag };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
@@ -22,9 +22,21 @@ public static class CityWalkAsked
 
     static void OnReady(CityScene city)
     {
-        if (!city.Arrived || CityWalk.Current != null) return;
+        if (city.Arrived && CityWalk.Current == null) city.StartCoroutine(OnceItsIslandIsDressed(city));
+    }
+
+    static IEnumerator OnceItsIslandIsDressed(CityScene city)
+    {
+        float until = GameClock.Time + DressedWithin;
+        while (GameClock.Time < until && Islands.Instance != null && !Islands.Instance.Ready) yield return null;
+        if (CityWalk.Current == null) Measured(city);
+    }
+
+    static void Measured(CityScene city)
+    {
         if (CommandLine.Has(SailFlag)) Hosted(CitySailRound.Sail(city));
         else if (CommandLine.Has(CityAbove.Flag)) Hosted(CityAbove.Pictures(city, SwitchValue.After(CityAbove.Flag) ?? CityAbove.OwnFolder));
+        else if (SwitchValue.After(CityLooks.Flag) is { } looks) Hosted(CityLooks.Pictures(city, looks));
         else if (CommandLine.Has(CityStandMeasured.Flag)) Hosted(CityStandMeasured.All(city));
         else if (CommandLine.Has(StreetFlag))
         {

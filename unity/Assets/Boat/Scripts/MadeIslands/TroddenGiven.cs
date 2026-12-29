@@ -27,7 +27,9 @@ public static class TroddenGiven
     {
         float Ground(Vector2 p) => ground.Shape(p, out _, out _, out _);
         var site = CityTrodden.Of(plan, Ground);
-        var map = new VillageGroundMap { corner = plan.market, texel = 1f, width = 1, height = 1, rgba = new byte[4], trodden = TroddenMap.Of(site) };
+        var trodden = TroddenMap.Of(site);
+        if (trodden == null) return null;
+        var map = new VillageGroundMap { corner = plan.market, texel = 1f, width = 1, height = 1, rgba = new byte[4], trodden = trodden };
         var colours = TroddenPlaces.Dressed(new TroddenColours());
         colours.stone = TroddenColours.Stone(ground.Look(MadeLook.Cliff), colours.earth);
         var houses = new CityHoused(plan);

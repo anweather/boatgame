@@ -47,7 +47,7 @@ Shader "Boat/Cave Rock"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma target 4.5
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma shader_feature_local _CAVE_MIRRORED

@@ -14,11 +14,11 @@ public static class CommandLine
 
     public static bool BeginsThere(string name) => Has(name) && After(name) != CitySwitches.InTheCity;
 
-    public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
+    public static float Strength(string[] args, string flag, float off, float most = float.MaxValue, float bare = 1f)
     {
         int at = System.Array.IndexOf(args, flag);
         if (at < 0) return off;
-        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return 1f;
+        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return bare;
         return System.Math.Min(System.Math.Max(0f, s), most);
     }
 
@@ -71,6 +71,7 @@ public static class CommandLine
         new("-chalk-houses", "city", "off: most of the chalk city's buildings are plain dark blocks (on: every kind in its own shape, its people in cream beside the greys, KitBuildings.Waits)"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
+        new("-high-clouds", "sky", "off: the high thin cloud always as combed threads (on: in five kinds by the weather, threads, sheet, veil, ripples, plume; a kind's name after it holds that one)", "#1814"),
         new("-city", "city", "off"),
         new("-city-houses-whole", "city", "off: in the stilt, cap, cone, cliff, giant, hulk and salt cities most buildings are plain blocks (on: every kind in its own shape, KitBuildings.Waits; the chalk city has -chalk-houses)"),
         new("-city-above", "measure", "off"),
@@ -88,6 +89,7 @@ public static class CommandLine
         new("-city-heap", "city", "off", "C40"),
         new("-city-hour", "measure", "unset: the rounds at CityDoorsTwo.StartsAt, whatever the city's hour"),
         new("-city-sail", "measure", "off"),
+        new("-city-looks", "measure", "none (a folder: the whole city at eye height at noon, some of it at dusk)"),
         new("-city-stand", "measure", "off"),
         new("-city-stand-hour", "measure", "12 (CityWalk.StandHour)"),
         new("-city-stand-shots", "measure", "none (a folder: the streets at eye height, CityStreetEyes)"),
@@ -102,6 +104,7 @@ public static class CommandLine
         new("-cloud-gold", "sky", "on (D65); -not cloud-gold: the clouds lit in a low sun as the air gives it (a number after it: the strength)"),
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
+        new("-clear-evening", "sky", "off: every evening is the violet afterglow (on: dry clear air keeps the sky blue at sunset and only the clouds take the colour; a number after it: that much of it whatever the weather)", "#1814"),
         new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
         new("-clouds-everywhere", "measure", "off: the full clouds are not worked out behind land and walls (CloudsBehindLand)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
@@ -166,6 +169,8 @@ public static class CommandLine
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
+        new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),
+        new("-life-first", "freshcity", "off: a city made land first is planned on bare ground and nothing grows on its island but home's shore plants (on, with -land-first: what grows and lives on the chalk city's island comes first, and the city reads it as it reads the streams)", "#1807"),
         new("-low-haze", "air", "off: the haze pales a mountain's head as much as its foot; on, it lies low over the sea and a high head stands clear (left out of a build made with --no-low-haze)", "#1746"),
         new("-made-islands", "islandmaker", "on (D66); -not made-islands: without it"),
         new("-many-stars", "sky", "on (D66); -not many-stars: the night's stars all much alike and no evening star"),

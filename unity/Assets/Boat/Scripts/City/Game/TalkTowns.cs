@@ -39,7 +39,7 @@ public static partial class TalkTowns
 
     public static TalkTown From(int seed, int place, CityPlan plan, Vector2? islandAt = null)
     {
-        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
+        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City, waysMeetWithin = plan.ships != null ? HerWaysMeet : 0f };
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
         foreach (var l in plan.quayLandings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });
@@ -52,7 +52,7 @@ public static partial class TalkTowns
         foreach (var p in plan.plots)
         {
             var type = p.type;
-            var door = p.at + (p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up) * (p.depth * 0.5f);
+            var door = p.Door;
             if (type.role == BuildingRole.Shop)
             {
                 string owner = p.name != null && p.name.Contains("'s ") ? p.name.Substring(0, p.name.IndexOf("'s ")) : null;
@@ -91,19 +91,20 @@ public static partial class TalkTowns
                 t.homes.Add(new TalkHome { at = p.at, door = DoorOf(p), front = p.front, quarter = p.quarter ?? t.QuarterAt(p.at), street = street?.TalkSaid ?? plan.name, poor = p.type.role == BuildingRole.PoorHouse, byYard = p.byYard, dwellers = sizes[h], flat = sizes.Length > 1 ? h + 1 : 0, zone = ZoneOf(p.zone) });
         }
         t.ground = GroundOf(plan);
+        if (plan.ships != null || plan.furniture.Exists(f => f.kind == StallUnderACap)) SquareCalls.AtTheStalls(t);
         return t;
     }
 
-    public static Vector2 DoorOf(CityPlot p) => p.at + (p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up) * (p.depth * 0.5f);
+    public static Vector2 DoorOf(CityPlot p) => p.Door;
 
     public static TownGround GroundOf(CityPlan plan)
     {
-        var g = new TownGround { marketRadius = plan.marketRadius };
+        var g = new TownGround { marketRadius = plan.marketRadius, boards = plan.ships != null ? OnHerWays(plan) : plan.boarded ? OnTheWalks(plan) : null };
         foreach (var p in plan.plots)
             if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
         foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
         foreach (var a in plan.areas)
-            if (plan.boarded && a.radius > 0f) g.decks.Add((a.at, a.radius));
+            if (plan.boarded && a.radius > 0f) Decks(g, a);
         foreach (var a in plan.areas)
             if (a.kind == CityOpen.Green) g.greens.Add(new TalkBox { at = a.at, front = a.front, width = a.width, depth = a.depth, what = a.kind });
         if (plan.wall != null && plan.wall.Stands)
@@ -120,7 +121,7 @@ public static partial class TalkTowns
         {
             var thing = new TalkThing { at = f.at, facing = f.facing.sqrMagnitude > 1e-6f ? f.facing.normalized : Vector2.up };
             if (f.kind == "bench") g.benches.Add(thing);
-            else if (f.kind == "stall" || f.kind == "raft stall") g.stalls.Add(thing);
+            else if (f.kind is "stall" or "raft stall" or StallUnderACap) g.stalls.Add(thing);
             else if (f.kind == "well-head") g.wells.Add(thing);
             else if (f.kind == "inn table") g.tables.Add(thing);
             else if (f.kind == "inn bench") g.tableBenches.Add(thing);
@@ -129,6 +130,25 @@ public static partial class TalkTowns
         }
         return g;
     }
+
+    const string StallUnderACap = "spore stall";
+
+    static void Decks(TownGround g, CityArea a)
+    {
+        if (a.form == null)
+        {
+            g.decks.Add((a.at, a.radius));
+            return;
+        }
+        int n = Mathf.CeilToInt(a.radius / DeckEvery);
+        for (int k = 0; k < (n * 2 + 1) * (n * 2 + 1); k++)
+        {
+            var p = a.at + new Vector2(k % (n * 2 + 1) - n, k / (n * 2 + 1) - n) * DeckEvery;
+            if (a.form.Off(p) < -DeckHalf && !a.form.InTheWater(p, DeckHalf)) g.decks.Add((p, DeckHalf));
+        }
+    }
+
+    const float DeckEvery = 2f, DeckHalf = 1.6f;
 
     public static void Land(TalkTown t, IslandShape shape, float pad = 80f)
     {
@@ -155,7 +175,7 @@ public static partial class TalkTowns
             }
         WallsStand(g, shape);
         DecksDry(g);
-        StreetsDry(t, g);
+        if (g.boards == null) StreetsDry(t, g);
     }
 
     public const float WallStands = 0.9f;
@@ -179,6 +199,59 @@ public static partial class TalkTowns
         foreach (var (at, radius) in g.decks)
             for (int c = 0; c < g.dry.Length; c++)
                 if ((g.Point(c % g.across, c / g.across) - at).magnitude < radius - TownGround.LatticeMetres * 0.5f) g.dry[c] = true;
+    }
+
+    public const float FromAnEnd = 0.4f, WaysTouch = 0.6f, ADeckIsWider = 4.5f, StepsOver = 0.5f, HerWaysMeet = 4.2f;
+
+    const float FromTheEdge = 0.25f, InOnADeck = 0.7f;
+
+    static System.Predicate<Vector2> OnTheWalks(CityPlan plan)
+    {
+        var boards = new CityUnderfoot(null);
+        foreach (var s in plan.streets)
+            for (int k = 1; k < s.way.points.Count; k++)
+                boards.Add(new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z), new Vector2(s.way.points[k].x, s.way.points[k].z), Mathf.Min(s.way.halfWidth, CityBoardwalks.WideMost * 0.5f) - FromTheEdge, 0f);
+        var decks = plan.areas.FindAll(a => a.radius > 0f);
+        return p => boards.OnBoards(p) != null || decks.Exists(a => a.form != null ? a.form.Off(p) < -InOnADeck && !a.form.InTheWater(p, InOnADeck) : (a.at - p).magnitude < a.radius - InOnADeck);
+    }
+
+    const float BehindAStall = 1.4f, BeforeAStall = 3.6f, AStallsHalf = 1.5f;
+
+    static System.Predicate<Vector2> OnHerWays(CityPlan plan)
+    {
+        var boards = new CityUnderfoot(null);
+        var ways = plan.streets.ConvertAll(s => s.way.points.ConvertAll(p => new Vector2(p.x, p.z)));
+        for (int s = 0; s < ways.Count; s++)
+        {
+            var w = ways[s];
+            Vector2 End(Vector2 at, Vector2 next)
+            {
+                if (!Meets(plan, ways, s, at, out var on)) return at + (next - at).normalized * FromAnEnd;
+                boards.Add(at, on, StepsOver, 0f);
+                return at;
+            }
+            Vector2 first = End(w[0], w[1]), last = End(w[w.Count - 1], w[w.Count - 2]);
+            for (int k = 1; k < w.Count; k++) boards.Add(k == 1 ? first : w[k - 1], k == w.Count - 1 ? last : w[k], plan.streets[s].way.halfWidth, 0f);
+        }
+        foreach (var f in plan.furniture)
+            if (f.kind == "stall") boards.Add(f.at - f.facing.normalized * BehindAStall, f.at + f.facing.normalized * BeforeAStall, AStallsHalf, 0f);
+        return p => boards.OnBoards(p) != null;
+    }
+
+    static bool Meets(CityPlan plan, List<List<Vector2>> ways, int own, Vector2 end, out Vector2 on)
+    {
+        on = end;
+        float least = float.MaxValue;
+        for (int s = 0; s < ways.Count; s++)
+            for (int k = 1; k < ways[s].Count; k++)
+            {
+                if (s == own) continue;
+                Vector2 a = ways[s][k - 1], along = ways[s][k] - a, near = a + along * Mathf.Clamp01(Vector2.Dot(end - a, along) / Mathf.Max(1e-6f, along.sqrMagnitude));
+                float gap = (near - end).magnitude - plan.streets[s].way.halfWidth;
+                if (gap >= least || gap > (plan.streets[s].name == null ? ADeckIsWider : WaysTouch)) continue;
+                (least, on) = (gap, near);
+            }
+        return least < float.MaxValue;
     }
 
     static void StreetsDry(TalkTown t, TownGround g, System.Predicate<TalkStreet> which = null)

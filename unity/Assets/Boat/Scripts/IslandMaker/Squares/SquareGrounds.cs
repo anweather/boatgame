@@ -47,9 +47,32 @@ public static class SquareGrounds
     {
         foreach (var (from, to) in SquareRows.Between(l.site, l.site.radius))
         {
+            if (l.site.form != null)
+            {
+                Straight(l, from, to);
+                continue;
+            }
             var within = Along(l, l.site.radius - WallIn, from, to);
             var without = Along(l, l.site.radius + WallOut, from, to);
             l.things.AddRange(without.Count > within.Count ? without : within);
+        }
+    }
+
+    static void Straight(SquareLaid l, float from, float to)
+    {
+        var turns = new List<float>(l.site.Turns(from, to));
+        for (int e = 1; e < turns.Count; e++)
+        {
+            Vector2 a = l.site.Rim(turns[e - 1], WallIn), b = l.site.Rim(turns[e], WallIn), along = (b - a).normalized, inward = new(-along.y, along.x);
+            if (Vector2.Dot(l.site.at - a, inward) < 0f) inward = -inward;
+            float far = (b - a).magnitude;
+            int many = Mathf.FloorToInt(far / WallLong);
+            for (int k = 0; k < many; k++)
+            {
+                if (k % GapEvery == GapEvery - 1) continue;
+                var on = new SquareOblong(Vector2.Lerp(a, b, (k + 0.5f) / many), inward, far / many * 1.02f, WallThick);
+                if (Stands(l, on)) l.things.Add(new SquareThing(SquareKind.GardenWall, on, l.site.seed * 43 + k * 11 + e * 100, Neighboured(l, on) ? High : null));
+            }
         }
     }
 

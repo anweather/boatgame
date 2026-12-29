@@ -44,7 +44,7 @@ export async function begun({ size = [960, 540], fine = 1, film = null, rate = 1
     };
   }, fine);
   if (film) mkdirSync(film, { recursive: true });
-  const saves = async (to) => {
+  const pictured = async (to) => {
     await page.evaluate((once) => window.hollow.shows(once), !!film);
     const data = await page.screenshot({ type: /jpg$/.test(to) ? 'jpeg' : 'png', ...(/jpg$/.test(to) && { quality: 88 }), timeout: 90000 });
     writeFileSync(to, data);
@@ -54,7 +54,7 @@ export async function begun({ size = [960, 540], fine = 1, film = null, rate = 1
     const many = Math.max(1, Math.round(begins * rate - filmed));
     for (let i = 0; i < many; i++) {
       await page.evaluate((a) => window.hollow.runs(...a), [seconds / many, keys, turns / many, looks / many]);
-      if (keeps(filmed)) await saves(join(film, `${String(filmed).padStart(5, '0')}.jpg`));
+      if (keeps(filmed)) await pictured(join(film, `${String(filmed).padStart(5, '0')}.jpg`));
       filmed++;
     }
   };
@@ -94,7 +94,7 @@ export async function begun({ size = [960, 540], fine = 1, film = null, rate = 1
     for (const k of ['x', 'z', 'yaw', 'oldX', 'oldZ', 'old', 'mood', 'warm', 'carried', 'holds', 'seated', 'atWall', 'given', 'times', 'late']) kept[k] = n(rule[k]);
     return { s: n(state.at), you: body.at.map(n), looks: n(state.yaw), spot: hall.at.map(n), sway: two && n(two.rule.sway), ...kept };
   });
-  return { page, filmed: () => filmed, does, saves, facts, said, close: async () => (await browser.close(), site.close()) };
+  return { page, filmed: () => filmed, does, pictured, facts, said, close: async () => (await browser.close(), site.close()) };
 }
 
 async function serve(port) {
@@ -118,7 +118,7 @@ async function serve(port) {
           await game.does(m);
           if (log) appendFileSync(log, `${m}\n`);
         }
-        await game.saves(to);
+        await game.pictured(to);
         a.end(game.said.length ? game.said.splice(0).join('\n') : to);
       } catch (e) {
         a.end(`not done: ${e.message}`);

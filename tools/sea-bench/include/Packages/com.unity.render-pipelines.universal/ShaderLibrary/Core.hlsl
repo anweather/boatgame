@@ -20,6 +20,7 @@
 #define CBUFFER_END
 
 SAMPLER(sampler_LinearClamp);
+SAMPLER(sampler_LinearRepeat);
 SAMPLER(sampler_PointClamp);
 
 float3 _WorldSpaceCameraPos;

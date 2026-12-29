@@ -18,6 +18,24 @@ const Out = 'unity/Builds/seen';
 const Drawer = { has: () => ['/opt/vksdk'].some((d) => existsSync(d)) || !!process.env.SKY_BENCH_DXC || (process.env.PATH ?? '').split(delimiter).some((d) => existsSync(join(d, 'dxc'))), says: 'it draws with the game\'s own shaders on Linux with Mesa and Microsoft\'s shader compiler; how to set that up: tools/sky-bench/README.md' };
 const Net = { has: () => { try { return !!dotnet(); } catch { return false; } }, says: '.NET 8 is needed: dotnet-install.sh --channel 8.0 puts it in your home folder' };
 
+const Made = 'the look of the built game, two players, its frame time; the page is made into a folder, and is opened there, served';
+const studies = [
+  ['black-river', 'tools/black-river-page/make.mjs', 'the black river on the raft, on a page', Made],
+  ['cave', 'tools/cave-page/see.mjs', 'pictures of a body in a cave: crawled, climbed and let down by a rope, on its test ground', 'a cave of the game\'s: this is a hall made to try every passage in', true],
+  ['cut-isle', 'tools/cut-page/make.mjs', 'the island cut in two, on a page', Made],
+  ['dark', 'tools/dark-bench/hollow.mjs', 'the city in the cave from its eyes, by the game\'s own rock, kit and beam', 'anything moving; its kept file is made first (tools/dark-bench/README.md)'],
+  ['deep-pictures', 'tools/deep-bench/bench.mjs', 'the city under the sea from its eyes, by its own shaders', 'anything moving; its kept file is made first (tools/deep-bench/README.md)'],
+  ['deep', 'tools/deep-page/make.mjs', 'the city under the sea to walk and swim in, on a page', Made],
+  ['erosion', 'tools/erosion-page/make.mjs', 'years of water wearing an island, on a page', Made],
+  ['fresh-city', 'tools/fresh-city-page/make.mjs', 'a city planned land first, to walk in, on a page (its pictures: tools/cities/make-city.mjs)', Made],
+  ['hill', 'tools/hill-bench/draw.mjs', 'a sleeping hill in the game\'s own sea and sky', 'its ground by the game\'s own shader: that is the bench\'s', true],
+  ['hollow', 'tools/hollow-page/make.mjs', 'the city in the cave to walk in, on a page', Made],
+  ['hollow-way', 'tools/hollow-way-page/make.mjs', 'the way in to the city in the cave, on a page', Made],
+  ['kite', 'tools/kite-page/make.mjs', 'the kite that tells tomorrow\'s weather, on a page', Made, true],
+  ['peak', 'tools/peak-bench/draw.mjs', 'the mountain and its cloud from far and near, by the game\'s own clouds', 'its people and houses, anything moving', true],
+  ['stem', 'tools/stem-page/make.mjs', 'an island on a stem to sail to and walk on, on a page', Made],
+].map(([name, tool, shows, not, folder]) => ({ name, say: name, shows, not, needs: [Net], run: (more) => [node(tool, ...(folder && !more.length ? [`${Out}/${name}`] : more))] }));
+
 export const doors = [
   { name: 'rule', say: 'rule <Name>', shows: 'a rule moving on a page, its numbers on sliders, the file you save on it in a fifth of a second', not: 'the real look, sound, Unity\'s physics, two players',
     needs: [Net], is: (w) => cards().some((c) => c.name.toLowerCase() === w.toLowerCase()), run: ([name, ...more]) => {
@@ -52,6 +70,7 @@ export const doors = [
     needs: [Net], run: ([seed = '1', ...more]) => [['dotnet', 'run', '--project', 'core/Islands', '-c', 'Release', '--', 'atlas', seed, 'tools/atlas/out', ...more]] },
   { name: 'lamp', say: 'lamp', shows: 'two rafts a kilometre apart at night, a lamp with a lid in each: its lid, its winks and how far they are seen by the game\'s own files', not: 'the game\'s own sea, sky, boats and hands: those are the page\'s stand-ins',
     needs: [Net], run: (more) => ({ also: 'the page is made in tools/lamp-page/out; open its index.html in two tabs, one a raft:', runs: [node('tools/lamp-page/make.mjs', ...more)] }) },
+  ...studies,
 ];
 
 const Cannot = ['how a controller feels in the hand, and the weight of one\'s own body', 'Unity\'s own physics: joints, the character controller, a thing knocked over', 'the frame rate, memory and loading of the real game (tools/measure/bench.mjs, on a build)', 'two real players, their voices and the network', 'the sound\'s mix as one plays'];

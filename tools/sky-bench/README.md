@@ -77,6 +77,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--ends` draws why each look's march ended instead of the sky (blue the end of the layer, white full, orange out of looks, red out of turns), beside it `<out>.far.png`, how far it came (white 120 km), and prints the counts as JSON. `far-cloud.test.mjs` holds the march by it.
 - The bench's driver filters a texture far more finely than a graphics card: a sample at a texel's middle may bring a hair of the next one. What must be one texel is read by `LOAD_TEXTURE2D` (`no-boxes.test.mjs`, `docs/research/looks/no-boxes-on-the-clouds/README.md`).
 - `--traces` with `--run` keeps every frame's trace (`traced<n>.f32`, and `raysTraced<n>.f32` with each dot's distance in km in its second number) in the run's folder: the gathering can then be tried again on them in seconds. `soft-edges.test.mjs` holds the gathering's edges (`docs/research/looks/soft-edges-on-far-clouds/README.md`).
+- `level-stripes.mjs [<a view as draw takes it>]` counts the dots in level and upright gaps, the user's view (#1795) with none given; `level-stripes.test.mjs` holds it (`docs/research/looks/no-stripes-in-the-far-cloud/README.md`).
 - `--mask` is upside down and half the picture's size, as the clouds are kept. `no-scissor.test.mjs` holds by it how wide a shower's rim is (`docs/research/looks/no-scissor-clouds/README.md`).
 - `out-of-a-cloud.test.mjs` holds the sky's grain while the eye flies out of a cloud, into one, or is set down in thin mist (`docs/research/looks/out-of-a-cloud/README.md`).
 - `--sums` draws no picture: for each pass of the sky (the skybox over the line, the trace, the resolve, a low sun's rays, the clouds' shade, the haze's ring) the sums and texture reads of a dot by the branches truly taken (`tools/ashore-bench/counting.mjs`), the dots it draws for one dot of a 1920x1080 screen, and so what each costs a dot of the screen, as JSON. Give it `--frames 3`, so that there is a picture kept, and a small `--size`.
@@ -84,6 +85,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
 - The shaders are read by the language's rules of 2018, as Unity reads them: both sides of `a ? b : f()` are worked out (until 2026-12-23 the bench read them by newer rules, which leave one out).
+- `--looks all,high-clouds,clear-evening` draws the two looks of #1814 that are still off; `BENCH_HIGH_CLOUDS=sheet` (or another kind, or the km to a front) holds the kind of high cloud, `BENCH_CLEAR_EVENING=0.5` how clear the evening is (without it the weather says). The sea bench takes both; `cost.mjs table --evenings` counts them.
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
@@ -142,6 +144,12 @@ arguments parted by `|`) are all it takes: it draws on the machine's own graphic
 - `SKY_BENCH_FAIR=30` begins the world fair, as a player's does (`FairStart`), with its one storm far off; without it the bench draws the golden views' weather, which has none.
 - A dot is a light cloud's only with `--light`: a player's game may have gone over to them by itself (`CLOUDS light from now on` in its log).
 
+## The user's photographs' views (`photographs.mjs`, #1814)
+
+`node tools/sky-bench/photographs.mjs take <folder> [--only day,dusk-high-2] [--size 1600x900] [--frames 48] [--at-once 2] [anything draw takes]` draws the sky from the views of five real photographs (an afternoon's
+high thin cloud toward the sun, across and away; the sun 1, 2 and 3 degrees under, toward and away, with high cloud and with low heaps) and prints the colours at the places named in `photographs.json` beside theirs;
+`colours <folder>` prints them again. The photographs are private and never in the repository. About ten seconds a view.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,
@@ -162,3 +170,5 @@ The bench's weather is the one the golden views were taken in: no fair start (`f
 
 `node tools/sky-bench/halves.mjs <folder> [march|light|none]` writes a copy of the sky's shaders with 16-bit numbers in the clouds' march; draw it with `SKY_BENCH_HALF=1 SKY_BENCH_SHADERS=<folder>/Sky/Shaders`.
 `SKY_BENCH_HALF=1` makes every `half` of the sky's and the sea's shaders a true 16-bit number, as Unity's Unified precision model would. The answer: `docs/research/looks/look-only-what-is-there/README.md`.
+`dotnet tools/sky-bench/build/skyinputs/skyinputs.dll high-clouds 12 [all|threads|...]` counts how often each kind of high cloud stands, over 12 worlds, 3 places and 10 days (40 s), and lists the skies asked for.
+`node tools/sky-bench/even-lines.mjs take <folder>` draws every kind of high cloud by day and with a low sun, low, toward the sun and straight up, and counts the patches ruled in evenly spaced lines (`even-lines.py`; 2 to 3 minutes); `count <picture ...>` counts in pictures there are. `even-lines.test.mjs` holds it (#1814).

@@ -158,7 +158,13 @@ City/Game/ReadWhileNear.cs reads a place's file on a worker in the background (L
 City/Look/PavedStreets.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/EarthworksLaid.cs asks the city's own kit what its walls are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/StreetSteps.cs asks the city's own kit what its steps are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/SquareFlights.cs asks the city's own kit what its steps are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/BrinePans.cs asks the city's own kit what its brine looks like, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/GreatBones.cs asks the city's own kit what its great ribs are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/GirthRopes.cs lays its ropes among the buildings of a city (CityBlocks), which ask the kits' catalog, whose statics wait for each other (KitBuildings), as GreatBones
+City/Look/SquareEdges.cs asks the city's own kit what its edge stones are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsMesh.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/PavedStreetsEnds.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsPacked.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/SquaresLaid.cs asks the city's own kit for its square's pieces, and the kits' catalog (KitBuildings) holds statics that wait for each other
 IslandMaker/City/SquareStuff.cs asks the kits' catalog (KitBuildings) for a city's own stall, seat and lamp, and it holds statics that wait for each other
@@ -169,6 +175,7 @@ IslandMaker/City/Trodden/CityTrodden.cs asks a city's kit what it is made of, an
 IslandMaker/CityFloors.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 FreshCity/CityPromises.cs asks a whole FreshCity, which cannot run there itself, and its kit how wide each building is
 FreshCity/CityRecipes.cs finds a recipe's file on the disk and its theme among the kits; a page is handed the recipe's text by its tool
+FreshCity/CityTowns.cs writes a town planned by a whole FreshCity into the city's record; what finds its place (TownSite, TownReasons) runs there
 FreshCity/FreshCity.cs holds the eight steps together, the last of which (FreshLife) hands the city to today's record and kits; the page is given the made shapes instead (tools/fresh-city-page)
 FreshCity/FreshIsland.cs asks the island maker for an island that fits, and its check keeps what it knows in a WeakReference (IslandCheck), which the browser has not got
 FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
@@ -177,3 +184,21 @@ FreshCity/RecipeRead.cs lays a file's values on a recipe by their names (reflect
 FreshCity/RecipeText.cs throws what is wrong with a file as an exception with its line, which the turner does not keep; only RecipeRead asks it
 City/Game/PrintSum.cs adds up every number an object holds by its fields' own list (reflection) and SHA-256, and a page has neither
 City/Game/WorldPrint.cs makes whole worlds by the island maker and the raising steps, a city's minute of work, which a page does not have
+HulkCity/HulkPromises.cs tells what it found in words with numbers written to a format (string.Format), which the turner has not got; only the tools ask it
+HulkCity/HulkRecipe.cs finds a recipe's file on the disk and its ships among the hulk landing's; a page is given the pack already laid
+HulkCity/HulkRecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got
+FreshCity/LandFirstCities.cs asks the island maker for an island that fits, whose check keeps what it knows in a WeakReference (IslandCheck), and tells its own code apart by its assembly's mark
+IslandMaker/LandFirst/ChoicesKept.cs keeps its choices in files beside the kept islands, by the mark of the code's assemblies (IslandsKept)
+IslandMaker/LandFirst/FirstIslands.cs plans several cities at once on every worker (LowWork), and a page has one thread
+IslandMaker/LandFirst/FittedOut.cs asks the city's theme for its yard and its open ground's uses, and the turner falls over the bone kit's statics, which wait for each other
+IslandMaker/LandFirst/RoundTheCity.cs goes through the island maker's own steps, which reach the bone kit's statics (as FittedOut)
+IslandMaker/City/CapCityShops.cs takes its rooms' pieces and its signs from the cap kit, and the kits' catalog (KitBuildings) holds statics that wait for each other
+IslandMaker/City/CityLanterns.cs asks the city's own kit which of its looks burn, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/CapsAbove.cs asks the city's own kit for its stems, bridges and rooms, and the kits' catalog (KitBuildings) holds statics that wait for each other
+IslandMaker/City/CapCityQueen.cs is a part of CapLandingKit (not-yet.txt), whose works lead on to the country's homes (CountryCaps), on which the turner stops when they are turned together
+City/Scene/CitySigns.cs asks a whole CityPlan and its kind, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Scene/ShipSigns.cs is asked of a whole CityPlan of ships, whose ships (HulkBodies) a page cannot make
+City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWork) by the kit's levels kept by thread (KitMesh.LaidAs), and a page has one thread
+HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
+HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
+HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)

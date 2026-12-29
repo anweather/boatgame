@@ -1,4 +1,4 @@
-// A made island's objects written to bytes and read back as the same objects (T124, the island cache): every field of every object, its floats bit for bit, shared objects shared again, lists, arrays, dictionaries, sets and delegates kept, and an object of the static catalogs (the biomes, site kinds, sights and city themes) written as where it stands in its catalog and read back as that very object. What it cannot keep it refuses (`KeptGraph.Refused`), so the island is made instead. Bytes are only read back by the build that wrote them.
+// A made island's objects written to bytes and read back as the same objects (T124, the island cache): every field of every object, its floats bit for bit, shared objects shared again, lists, arrays, dictionaries, sets and delegates kept, and an object of the static catalogs (the biomes, site kinds, sights and city themes) written as where it stands in its catalog and read back as that very object. A field marked NonSerialized is worked out from the others when it is asked for, and is not written. What it cannot keep it refuses (`KeptGraph.Refused`), so the island is made instead. Bytes are only read back by the build that wrote them.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -41,6 +41,7 @@ public static class KeptGraph
             foreach (var b in chain)
             {
                 var own = new List<FieldInfo>(b.GetFields(Own));
+                own.RemoveAll(f => f.IsNotSerialized);
                 own.Sort((x, y) => x.MetadataToken.CompareTo(y.MetadataToken));
                 all.AddRange(own);
             }

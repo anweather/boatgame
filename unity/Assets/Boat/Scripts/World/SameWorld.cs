@@ -69,6 +69,8 @@ public static class SameWorld
         new("hold-the-rope", "the rope in the city above the clouds"),
         new("hollow-ways", "the two ways to the city in the cave"),
         new("the-third-note", "the third note of the city under the sea"),
+        new("land-first", "the great cities made land first, and their islands"),
+        new("life-first", "what grew on a city's island before its city"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("paved-streets", "the ground of the great cities' streets"),
@@ -112,7 +114,7 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
@@ -240,8 +242,7 @@ public static class SameWorld
     public static (string said, string hosts) Told(string reason)
     {
         int at = (reason ?? "").IndexOf(Joins, StringComparison.Ordinal);
-        if (at < 0) return (reason, null);
-        return (reason.Substring(0, at), StartedBy(reason.Substring(at + Joins.Length)));
+        return at < 0 ? (reason, null) : (reason.Substring(0, at), StartedBy(reason.Substring(at + Joins.Length)));
     }
 
     public static List<string> StartedLike(string[] given, string hosts, string joining, bool byAddress)
@@ -254,8 +255,7 @@ public static class SameWorld
             if (!goes.Contains(given[i])) args.Add(given[i]);
             else if (valued.Contains(given[i]) && i + 1 < given.Length && !given[i + 1].StartsWith("-")) i++;
         }
-        args.Add(AllNew.Nothing);
-        args.AddRange(Words(StartedBy(hosts)));
+        args.AddRange(Words(StartedBy(hosts)).Prepend(AllNew.Nothing));
         if (Plain(joining)) args.AddRange(new[] { byAddress ? "-join-address" : "-join-code", joining });
         return args;
     }

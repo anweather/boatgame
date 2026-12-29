@@ -431,6 +431,7 @@ LandPlan/HomePlanted.cs
 LandPlan/IBrokenRock.cs
 LandPlan/IslandPlan.cs
 LandPlan/IslandPlanting.cs
+LandPlan/IslandPlantingStood.cs
 LandPlan/IslandRocks.cs
 LandPlan/IslandWorld.cs
 LandPlan/IsleFileGround.cs

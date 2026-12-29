@@ -22,13 +22,15 @@ public static class PaintingKept
 
     public static string Own => places.Value.own;
 
+    public static string Code => typeof(KitPaintings).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+
     static string Beside()
     {
         if (CommandLine.Has(CacheOff)) return null;
         string beside = Path.GetDirectoryName(Application.dataPath);
         string kept = Application.isEditor ? Path.Combine(beside, "Builds", "island-cache")
             : Path.Combine(Application.platform == RuntimePlatform.OSXPlayer ? Application.temporaryCachePath : beside, "IslandCache");
-        return Path.Combine(kept, "paintings", typeof(KitPaintings).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
+        return Path.Combine(kept, "paintings", Code);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

@@ -20,10 +20,11 @@ public class CityWindowsShown : MonoBehaviour
     {
         public int seed, doorway = -1, paneFrom, paneTo, sideFrom, sideTo, holeFrom, holeTo, point = -1;
         public float now = -1f, glow = -1f, wispDue;
-        public bool windows, smokes, smoking;
+        public bool windows, smokes, smoking, always;
         public Vector3 hole;
     }
 
+    bool lanterned;
     readonly List<Lit> lit = new();
     CityIndoorsShown indoors;
     CityNight night = CityNights.Unlit;
@@ -52,7 +53,7 @@ public class CityWindowsShown : MonoBehaviour
         go.transform.position = new Vector3(city.Centre.x, 0f, city.Centre.y);
         var w = go.AddComponent<CityWindowsShown>();
         w.indoors = indoors;
-        w.night = city.Night;
+        (w.night, w.lanterned) = (city.Night, city.Plan is { above: not null });
         w.Make(city);
     }
 
@@ -95,6 +96,8 @@ public class CityWindowsShown : MonoBehaviour
         if (city.Squares != null)
             foreach (var q in city.Squares.squares)
                 foreach (var p in q.placed) Building(on, new CityIndoors.Kit(p.piece.recipe, p.corner, p.turn, false, null), -1);
+        if (lanterned)
+            foreach (var (recipe, corner, turn) in city.Furniture.burning) Building(on, new CityIndoors.Kit(recipe, corner, turn, false, null), -1);
         Panes = on.pane.Triangles / 12;
         sidesAt = on.pane.vertices.Count;
         int holesAt = sidesAt + on.sides.vertices.Count;
@@ -125,6 +128,16 @@ public class CityWindowsShown : MonoBehaviour
         Debug.Log("CITY WINDOWS " + Said);
     }
 
+    void Lanterns(Shapes on, Lit l, CityIndoors.Kit kit, float mirror)
+    {
+        foreach (var (pane, weight) in CityLanterns.Burning(kit.recipe, night.look))
+        {
+            on.mesh.Add(pane, kit.corner, kit.turn, mirror);
+            while (paneWeights.Count < on.pane.vertices.Count) paneWeights.Add(weight);
+            l.always = CityLanterns.AlwaysLit(kit.recipe);
+        }
+    }
+
     void Building(Shapes on, CityIndoors.Kit kit, int doorway)
     {
         if (kit.recipe.windows.Count == 0 && kit.recipe.glows.Count == 0) return;
@@ -148,6 +161,7 @@ public class CityWindowsShown : MonoBehaviour
             l.smokes = true;
             if (!l.windows) front = g;
         }
+        if (lanterned) Lanterns(on, l, kit, mirror);
         l.paneTo = on.pane.vertices.Count;
         l.sideTo = on.sides.vertices.Count;
         var glow = KitBuildings.Own(kit.recipe.city, c => c.glow);
@@ -331,7 +345,8 @@ public class CityWindowsShown : MonoBehaviour
             var l = lit[k];
             float now, glow;
             l.smoking = false;
-            if (l.doorway < 0) now = glow = CityWindows.Far(night, l.seed, hour);
+            if (l.always) now = glow = night.LitBy(hour, PostFlame.ComesOnOver);
+            else if (l.doorway < 0) now = glow = CityWindows.Far(night, l.seed, hour);
             else
             {
                 var d = made.doorways[l.doorway];

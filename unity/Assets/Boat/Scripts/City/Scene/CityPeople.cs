@@ -88,6 +88,7 @@ public class CityPeople : MonoBehaviour
         scene = city;
         ground = null;
         var plan = city.Plan;
+        above = AboveFigures.Of(plan);
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
         Materials(KitBuildings.People(plan?.theme?.kit));
         if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
@@ -142,7 +143,7 @@ public class CityPeople : MonoBehaviour
     {
         var key = (frame, step, stooped);
         if (meshes.TryGetValue(key, out var m)) return m;
-        int steps = frame == PeopleShapes.Frame.Walk || frame == PeopleShapes.Frame.Carry ? PeopleShapes.WalkFrames : frame == PeopleShapes.Frame.Play ? PeopleShapes.PlayFrames : frame == PeopleShapes.Frame.Work ? PeopleShapes.WorkFrames * 2 : 1;
+        int steps = PeopleShapes.StepsOf(frame);
         m = PeopleShapes.Figure(frame, (float)step / steps, stooped, "Person " + frame + " " + step + (stooped ? " old" : ""));
         meshes[key] = m;
         return m;
@@ -160,7 +161,7 @@ public class CityPeople : MonoBehaviour
         int n = 0;
         foreach (var f in figures)
         {
-            var w = scene.World(new Vector3(f.at.x, GroundAt(f.at) + f.tall * 0.6f, f.at.y));
+            var w = scene.World(new Vector3(f.at.x, (f.up > 0f ? f.up : GroundAt(f.at)) + f.tall * 0.6f, f.at.y));
             var v = cam.WorldToViewportPoint(w);
             if (v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f) n++;
         }
@@ -187,6 +188,7 @@ public class CityPeople : MonoBehaviour
         var eye = new Vector2(eye3.x, eye3.z);
         var player = eye;
         people.Seen(eye, Reach, Most, figures);
+        above?.Into(figures, eye3, Reach, CityFaces.Hour, people.World);
         Say(people);
         foreach (var l in batches.Values) l.Clear();
         shown = figures.Count;
@@ -261,11 +263,23 @@ public class CityPeople : MonoBehaviour
     static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
 
     LampsCarried lamps;
+    AboveFigures above;
+
+    const int WorkSalt = 5047;
+
+    static (PeopleShapes.Frame, PeopleShapes.Thing) WorksWith(int who) => Seeded.Unit(who, WorkSalt) switch
+    {
+        < 0.35f => (PeopleShapes.Frame.Sweep, PeopleShapes.Thing.Rake),
+        < 0.6f => (PeopleShapes.Frame.Lean, PeopleShapes.Thing.Staff),
+        < 0.85f => (PeopleShapes.Frame.Hold, PeopleShapes.Thing.Tub),
+        _ => (PeopleShapes.Frame.Stand, PeopleShapes.Thing.None),
+    };
 
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
-        var at = Aside(f.at, player);
-        float y = FootAt(at) + Over;
+        bool up = f.up > 0f;
+        var at = up ? f.at : Aside(f.at, player);
+        float y = (up ? f.up : FootAt(at)) + Over;
         float dist = (at - eye).magnitude;
         float w = WholeOf(f.who, dist);
         int near = Band(SmallLevels.Whole(shownBy, w)), plain = Band(SmallLevels.Plain(shownBy, w));
@@ -276,6 +290,7 @@ public class CityPeople : MonoBehaviour
         var frame = PeopleShapes.Frame.Stand;
         int step = 0;
         float hop = 0f;
+        var held = PeopleShapes.Thing.None;
         switch (f.pose)
         {
             case CityPose.Walking:
@@ -287,8 +302,9 @@ public class CityPeople : MonoBehaviour
                 }
                 break;
             case CityPose.AtWork:
-                frame = PeopleShapes.Frame.Work;
-                step = Mathf.FloorToInt(Mathf.Repeat(now * 0.7f + f.phase, 1f) * PeopleShapes.WorkFrames * 2) % (PeopleShapes.WorkFrames * 2);
+                (frame, held) = WorksWith(f.who);
+                int turns = PeopleShapes.StepsOf(frame);
+                step = Mathf.FloorToInt(Mathf.Repeat(now * 0.7f + f.phase, 1f) * turns) % turns;
                 break;
             case CityPose.Sitting:
                 frame = f.onBench ? PeopleShapes.Frame.SitBench : PeopleShapes.Frame.SitGround;
@@ -321,10 +337,10 @@ public class CityPeople : MonoBehaviour
         if (!Drawn(near)) return;
         this.near++;
         Add(MeshOf(frame, step, old), variant, near, m);
-        var thing = f.pose == CityPose.Carrying || frame == PeopleShapes.Frame.Buy && f.pose == CityPose.Standing ? PeopleShapes.ThingOf(f.thing) : PeopleShapes.Thing.None;
+        var thing = f.pose == CityPose.Carrying || frame == PeopleShapes.Frame.Buy && f.pose == CityPose.Standing ? PeopleShapes.ThingOf(f.thing) : held;
         if (thing != PeopleShapes.Thing.None)
         {
-            var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.WalkFrames, old);
+            var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.StepsOf(frame), old);
             Add(ThingOf(thing), variant, near, m * Matrix4x4.Translate(hand));
             if (thing == PeopleShapes.Thing.Lamp) lamps?.Put(m.MultiplyPoint3x4(hand + PeopleShapes.LampFlame), dist);
         }
@@ -340,6 +356,7 @@ public class CityPeople : MonoBehaviour
     float FootAt(Vector2 at)
     {
         float foot = GroundAt(at);
+        if (scene.Plan.ships != null) return foot;
         var (from, to) = CityPaving.QuayLine(scene.Plan);
         var along = to - from;
         float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));

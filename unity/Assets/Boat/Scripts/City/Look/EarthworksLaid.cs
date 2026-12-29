@@ -4,10 +4,12 @@ using UnityEngine;
 // The walls and cut faces that hold a city's worked ground (#1783, briefs 491 and 495), one unbroken line on each of the runs its beds decided (EarthRuns): a retaining wall whose foot follows the ground before it, or a cut whose head follows the ground over it, each measured on the ground as it was cut and filled; its two ends turn into the hill over TurnsIn metres and go under (Turned), but along a street's edge, where the bank rises to it. Each is cut into stretches of about Stretch metres (EarthworkWall and EarthworkFace, a kit recipe each), as old and as kept as the paving there (StreetUpkeep).
 public sealed class EarthworksLaid
 {
-    public const float Stretch = 3f, SampleEvery = 0.5f, ParapetFrom = 1.1f, OutsideBy = 1f, SideOut = 1.1f, TallestSide = 5.2f, FaceOut = SquareShelf.FaceHigh * SquareShelf.Lean + 0.45f, TurnsIn = 1.4f;
+    public const float Stretch = 3f, SampleEvery = 0.5f, ParapetFrom = 1.1f, OutsideBy = 1f, SideOut = 1.1f, TallestSide = 5.2f, TallestCut = 16f, FaceOut = SquareShelf.FaceHigh * SquareShelf.Lean + 0.45f, TurnsIn = 1.4f;
     public const int TurnsBy = 3;
     public const int SeedFrom = 491;
-    public const float WholeTo = 40f, PaintedTo = 150f, Tile = 16f;
+    public const float WholeTo = 40f, Tile = 16f;
+
+    public static float PaintedTo => LandFirst.By != null ? 320f : 150f;
 
     public static bool Is(KitRecipe r) => r.type is EarthworkWall.Name or EarthworkFace.Name or StreetSteps.Name;
 
@@ -53,6 +55,7 @@ public sealed class EarthworksLaid
         upkeep = new StreetUpkeep(plan);
         var city = CityThemes.KitOf(plan.theme);
         (kit, looks) = (city?.id, city?.earthwork ?? EarthworkLooks.Plain);
+        if (plan.rock) looks = looks.Living(city?.livingRock);
         if (CityFloors.Earthen(plan)) looks = looks.OnEarth();
     }
 
@@ -90,7 +93,7 @@ public sealed class EarthworksLaid
     Spot Measured(EarthRun r, Vector2 at, float level, Vector2 outward)
     {
         float back = r.face && r.area?.shelf != null ? r.area.shelf.behind : 0f, other = ground(at + outward * (r.face ? FaceOut + back : OutsideBy));
-        if (!r.face) return new Spot { at = at, level = level, other = Mathf.Clamp(other, level - TallestSide, level) };
+        if (!r.face) return new Spot { at = at, level = level, other = Mathf.Clamp(other, level - (plan.rock ? TallestCut : TallestSide), level) };
         for (float off = 0.5f; off < FaceOut; off += 0.25f) other = Mathf.Max(other, Mathf.Min(ground(at + outward * (off + back)), level + off / SquareShelf.Lean));
         return new Spot { at = at, level = level, other = Mathf.Clamp(other, level, level + SquareShelf.FaceHigh) };
     }

@@ -1,0 +1,43 @@
+{
+  "kind": "stilt-firm",
+  "name": "Rootend",
+  "town": {"by": "firmground", "least": 240, "most": 620, "room": 50, "thing": "hive log"},
+  "landing": {"shape": "round"},
+  "market": {"square": {"shape": "round"}, "hall": false, "radius": 10, "water": 0},
+  "great": {
+    "square": {"shape": "round"},
+    "type": "honey store",
+    "court": "the honey yard",
+    "alone": false,
+    "wide": 8,
+    "deeps": [8],
+    "radius": 6,
+    "least": 28,
+    "most": 80,
+    "height": 0
+  },
+  "districts": [
+    {"kind": "market", "reach": 28, "wants": 1600, "paint": [0.93, 0.72, 0.3], "why": "the last deck, where the boards stop and earth begins"},
+    {"kind": "old core", "homes": 42, "before": 4, "reach": 60, "wants": 13000, "paint": [0.75, 0.38, 0.28], "why": "along the edge of the mud, one door to the tide and one to the gardens"}
+  ],
+  "streets": {"mainHalf": 1.9, "sideHalf": 1.6},
+  "ways": [
+    {"name": "Root Walk", "from": "quay", "to": "market", "main": true, "why": "from the city, the way the honey and the greens go"},
+    {"name": "Garden Lane", "from": "market", "to": "thing", "why": "up on to the earth"},
+    {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the walk to the city"}
+  ],
+  "trades": [
+    {"type": "inn", "near": "market"},
+    {"type": "workshop", "near": "old core"}
+  ],
+  "houses": {
+    "kinds": [
+      {"type": "stilt house", "wide": 5.6, "deep": 8},
+      {"type": "raft hut", "wide": 4.4, "deep": 5, "poor": true}
+    ],
+    "poorIn": [],
+    "greens": ["old core"],
+    "gapEvery": 4
+  },
+  "rowNames": ["Root", "Yoke", "Bean", "Fern", "Rill", "Dipper", "Moss", "Reed", "Dew", "Frog"]
+}

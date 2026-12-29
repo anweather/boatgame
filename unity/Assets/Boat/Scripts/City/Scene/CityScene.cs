@@ -218,13 +218,12 @@ public class CityScene : MonoBehaviour
     public const string LayGround = "CityScene.Lay ground drawn", LayQuay = "CityScene.Lay quay", LayBuildings = "CityScene.Lay buildings drawn", LaySigns = "CityScene.Lay signs", LayFurniture = "CityScene.Lay furniture, lamps and smoke", LayPeople = "CityScene.Lay people begun";
 
     public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked", LaySaid = "CityScene.Lay said", LayLetting = "CityScene.Lay copies to let go";
-    public const float BudgetMs = 2f, LoadingBudgetMs = 50f;
 
     public int SumFrames { get; private set; }
     public float SumSeconds { get; private set; }
     public int MadeFrames { get; private set; }
     public float MadeSeconds { get; private set; }
-    public float Budget => (Quickly ? LoadingBudgetMs : BudgetMs) / 1000f;
+    public float Budget => LayingPace.Ms(Quickly, InWorld, Laid) / 1000f;
     public bool Quickly { get; set; }
 
     readonly CityJobs jobs = new();
@@ -263,9 +262,10 @@ public class CityScene : MonoBehaviour
         Underfoot = sums.underfoot;
         Weeds = sums.weeds;
         Fronts = sums.fronts;
+        Ships = sums.ships;
         Furniture = sums.furniture;
-        CityHouses.SignsMoved = sums.signsMoved;
-        CityHouses.SignsLeftOut = sums.signsLeftOut;
+        CitySigns.SignsMoved = sums.signsMoved;
+        CitySigns.SignsLeftOut = sums.signsLeftOut;
         CityHouses.thinned = sums.houses.thinned;
         SignsLaid = sums.signs.Count;
         SumsSaid(sums);
@@ -283,7 +283,8 @@ public class CityScene : MonoBehaviour
         root.position = new Vector3(Centre.x, 0f, Centre.y);
         jobs.Begin(EyeLocal());
         var laying = new CityLaying(jobs, sums, Plan, root, GroundLocal, letters, Isles.Ground);
-        laying.Queue();
+        laying.Queue(windows, Night);
+        ShipsDrawn = laying.Ships;
         jobs.Add(2, Vector3.zero, LayFurniture, () =>
         {
             CityHouses.SignsLettered();
@@ -291,6 +292,7 @@ public class CityScene : MonoBehaviour
             float paving = GroundLamps.Seen(CityGround.PavedColour(Plan.theme.id));
             Lamps.Lay(root, Furniture.placed, GroundLocal, glow, Night, paving);
             Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights, paving);
+            Lamps.burns = ShipsDrawn == null ? null : ShipsDrawn.Burn;
         });
         jobs.Add(2, Vector3.zero, LayFurniture, () => Smokes = CitySmoke.Lay(root, smoke, Blocks, Plan, seed));
         jobs.Sort();
@@ -306,7 +308,7 @@ public class CityScene : MonoBehaviour
         jobs.Part(LayColliders);
         while (jobs.Baking)
         {
-            jobs.GiveColliders(Budget, Quickly ? int.MaxValue : CityJobs.CollidersAFrame);
+            jobs.GiveColliders(Budget, LayingPace.Colliders(Quickly, InWorld, Laid));
             jobs.PartDone();
             if (jobs.Baking)
             {
@@ -328,6 +330,31 @@ public class CityScene : MonoBehaviour
         jobs.PartDone();
         if (!Quickly) yield return null;
         Said();
+        if (sums.houses.shapedLater != null) yield return FromAfar(sums, laying);
+    }
+
+    IEnumerator FromAfar(CitySums sums, CityLaying laying)
+    {
+        double from = GameClock.WorkerSeconds;
+        var work = LowWork.Run(sums.houses.shapedLater);
+        while (!work.IsCompleted) yield return null;
+        if (work.IsFaulted)
+        {
+            Debug.LogError("CITY its far-off shapes failed on the worker, so it stays plain all the way: " + work.Exception);
+            yield break;
+        }
+        jobs.Begin(EyeLocal());
+        laying.QueueLater();
+        jobs.Sort();
+        while (jobs.Left)
+        {
+            jobs.MakeSome(Budget);
+            yield return null;
+        }
+        jobs.Clear();
+        while (letting != null) yield return null;
+        letting = new MeshCopies.Letting(transform);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY its far-off shapes came {0:0.0} s after it stood", GameClock.WorkerSeconds - from));
     }
 
     void SumsSaid(CitySums sums)
@@ -366,7 +393,7 @@ public class CityScene : MonoBehaviour
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
         if (Weighs) Debug.Log("CITY WEIGHED levels, " + Plan.name + "'s buildings: " + CityWeighed.Levels(transform));
         if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised ({4:0.0} s of the game's clock), over {3} frames", Plan.name, theme, LaidAfterRaisedReally, LaidFrames, LaidAfterRaised));
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water, {18} laid with no box of their own: shells, open recipes and those over water) and {7} street signs ({13} moved off another street, {14} left out) over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores; the market laid {15:0} m from the plan's middle on ground falling {16:0.0} m under it ({17:0.0} at the plan's middle)", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.overWater, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores, CityHouses.SignsMoved, CityHouses.SignsLeftOut, (Blocks.marketAt - Plan.market).magnitude, Blocks.marketFall, Blocks.marketFallAtPlan, Blocks.open));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water, {18} laid with no box of their own: shells, open recipes and those over water) and {7} street signs ({13} moved off another street, {14} left out) over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores; the market laid {15:0} m from the plan's middle on ground falling {16:0.0} m under it ({17:0.0} at the plan's middle)", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.overWater, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores, CitySigns.SignsMoved, CitySigns.SignsLeftOut, (Blocks.marketAt - Plan.market).magnitude, Blocks.marketFall, Blocks.marketFallAtPlan, Blocks.open));
         jobs.PartDone();
     }
 
@@ -375,12 +402,15 @@ public class CityScene : MonoBehaviour
 
     CityNight night;
 
-    public CityNight Night => night ?? (Plan?.theme == null ? CityNights.Unlit : night = CityFaces.Nights?.Of(Plan.theme) ?? CityNights.Unlit);
+    public CityNight Night => night ?? (Plan?.theme == null ? CityNights.Unlit : night = CityNights.In(Plan, CityFaces.Nights?.Of(Plan.theme) ?? CityNights.Unlit));
     public CityPeople People { get; private set; }
 
     public int Smokes { get; private set; }
 
     public CityFronts Fronts { get; private set; }
+
+    public ShipsLaid Ships { get; private set; }
+    public ShipsDrawn ShipsDrawn { get; private set; }
 
     public Vector3 QuayMiddle()
     {
@@ -456,6 +486,7 @@ public class CityScene : MonoBehaviour
 
     public int LetGo()
     {
+        ShipsDrawn?.LetGo();
         StopAllCoroutines();
         jobs.PartDone();
         int meshes = CityWeighed.LetGo(transform);

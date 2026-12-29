@@ -14,6 +14,12 @@ public static class SquareRows
         float front = site.radius - (walk ? Inside : 0f), deep = walk ? Deep : PlainDeep;
         foreach (var (from, to) in Between(site, front))
         {
+            if (site.form != null)
+            {
+                var turns = new List<float>(site.Turns(from, to));
+                for (int e = 1; e < turns.Count; e++) Row(l, front, deep, turns[e - 1], turns[e], walk);
+                continue;
+            }
             int rows = Mathf.Max(1, Mathf.CeilToInt((to - from) * front / LongestRow));
             for (int k = 0; k < rows; k++) Row(l, front, deep, Mathf.Lerp(from, to, k / (float)rows), Mathf.Lerp(from, to, (k + 1) / (float)rows), walk);
         }
@@ -28,7 +34,7 @@ public static class SquareRows
         foreach (var m in site.mouths)
         {
             var on = m.at + m.inward * Mathf.Max(0f, site.radius - front) - site.at;
-            shut.Add((Mathf.Repeat(Mathf.Atan2(on.y, on.x), Mathf.PI * 2f), (m.half + BesideTheWay) / front));
+            shut.Add((Mathf.Repeat(Mathf.Atan2(on.y, on.x), Mathf.PI * 2f), (m.half + BesideTheWay) / (site.form != null ? Mathf.Max(3f, on.magnitude) : front)));
         }
         shut.Sort((a, b) => a.at.CompareTo(b.at));
         if (shut.Count == 0)
@@ -46,7 +52,7 @@ public static class SquareRows
 
     static void Row(SquareLaid l, float front, float deep, float from, float to, bool walk)
     {
-        Vector2 Edge(float at) => l.site.at + new Vector2(Mathf.Cos(at), Mathf.Sin(at)) * front;
+        Vector2 Edge(float at) => l.site.Rim(at, l.site.radius - front);
         Vector2 a = Edge(from), b = Edge(to), along = (b - a).normalized;
         float length = (b - a).magnitude;
         int many = Mathf.Max(1, Mathf.RoundToInt(length / ((Narrow + Wide) * 0.5f)));

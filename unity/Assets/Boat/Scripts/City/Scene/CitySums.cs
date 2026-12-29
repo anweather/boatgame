@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). Since C79 the cobbles' pixels are worked alongside the rest and the buildings' tiles side by side (each kit's recipe in one tile only, its leaves never read there). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
+// The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CitySigns.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). Since C79 the cobbles' pixels are worked alongside the rest and the buildings' tiles side by side (each kit's recipe in one tile only, its leaves never read there). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
 public sealed class CitySums
 {
     public readonly CityPlan plan;
@@ -31,8 +31,9 @@ public sealed class CitySums
     public List<TerraceFlights.Way> stairs = new();
     public CityFurniture furniture;
     public SquaresLaid squares;
+    public ShipsLaid ships;
     public CityHouses.Tiled houses;
-    public List<CityHouses.SignAt> signs;
+    public List<SignPost> signs;
     public int signsMoved, signsLeftOut;
     public string frontsSaid = "";
     public readonly Dictionary<CityPaving.Surface, Color32[]> cobbles = new();
@@ -41,7 +42,7 @@ public sealed class CitySums
     public double cobblesAlongside;
 
     public const string Earthworks = "the squares' walls and cuts", Flags = "paved streets", Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
-    public const string Stairs = "the terrace stairs", Lived = "the squares lived in";
+    public const string Stairs = "the terrace stairs", Lived = "the squares lived in", Afloat = "ships";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
     {
@@ -75,6 +76,53 @@ public sealed class CitySums
         return string.Join(", ", parts) + string.Format(System.Globalization.CultureInfo.InvariantCulture, " (the cobbles {0:0} ms alongside the rest, the tiles side by side)", cobblesAlongside);
     }
 
+    void Ships()
+    {
+        Begin();
+        paving = new CityPaving(plan);
+        blocks = new CityBlocks();
+        underfoot = new CityUnderfoot(ground);
+        bool grained = KitBuildings.Grained(CityThemes.KitOf(plan.theme).id);
+        ships = new ShipsLaid(LandFirst.By.Ships(plan), grained);
+        ships.As(blocks, underfoot);
+        fronts = new CityFronts();
+        steps = new StreetSteps();
+        weeds = new StreetWeeds(weedsPaved);
+        Took(Afloat);
+        Begin();
+        Countryside();
+        blocks.DressPieces();
+        Took(Farmsteads);
+        Begin();
+        houses = CityHouses.TilesOf(blocks, grained);
+        Took(Tiles);
+        Begin();
+        signs = ShipSigns.Spots(plan, ships.made);
+        Furnish();
+        Took(Signs);
+    }
+
+    void Furnish()
+    {
+        furniture = new CityFurniture();
+        foreach (var (at, _) in ships.made.lamps)
+        {
+            var on = new Vector2(at.x, at.z);
+            furniture.placed.Add(new CityFurniture.Placed(CitySkyline.LampPost, null, on, Vector2.up, Vector3.up * (at.y - ground(on))));
+        }
+        foreach (var at in ships.made.bollards) furniture.placed.Add(new CityFurniture.Placed("bollard", null, new Vector2(at.x, at.z), Vector2.up));
+    }
+
+    void Countryside()
+    {
+        if (shape == null || !CityFarmsteads.Lays(plan)) return;
+        hinterland = shape.hinterland ?? Hinterland.Plan(shape, new IslandSites { city = plan });
+        farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
+        hamlets = CityHamlets.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
+        villages = CityVillages.Lay(plan, hinterland, blocks, ground, sea, shape.ways);
+        fieldWalls = CityFieldWalls.Lay(plan, hinterland, blocks, ground, shape.ways);
+    }
+
     void Pave()
     {
         paved = new PavedStreets(plan, ground, blocks.made, paving.paths);
@@ -87,6 +135,11 @@ public sealed class CitySums
 
     public void Sum()
     {
+        if (plan.ships != null)
+        {
+            Ships();
+            return;
+        }
         double cobblesFrom = GameClock.WorkerSeconds;
         var pixels = new System.Collections.Concurrent.ConcurrentDictionary<CityPaving.Surface, Color32[]>();
         double cobblesTook = 0.0;
@@ -121,6 +174,7 @@ public sealed class CitySums
         underfoot = new CityUnderfoot(ground);
         blocks.Walkways(plan, ground, sea, underfoot);
         decks = CityDecks.Lay(plan, blocks, underfoot, ground, sea);
+        CityGround.QuaysUnderfoot(plan, underfoot, ground);
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();
@@ -131,6 +185,12 @@ public sealed class CitySums
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
         earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
         steps = StreetSteps.Lay(plan, blocks, underfoot.At);
+        GreatBones.Lay(plan, blocks, ground);
+        CapsAbove.Lay(plan, blocks, ground);
+        BrinePans.Lay(plan, blocks, ground);
+        SquareFlights.Lay(plan, blocks, underfoot);
+        if (shape != null) SquareEdges.Lay(plan, blocks, shape.beds.runs, ground);
+        GirthRopes.Lay(plan, blocks, ground);
         boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
         steps.Ramps(plan, ground);
         Took(Earthworks);
@@ -147,14 +207,7 @@ public sealed class CitySums
         frontsSaid = fronts.Said();
         Took(Fronts);
         Begin();
-        if (shape != null && CityFarmsteads.Lays(plan))
-        {
-            hinterland = shape.hinterland ?? Hinterland.Plan(shape, new IslandSites { city = plan });
-            farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
-            hamlets = CityHamlets.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
-            villages = CityVillages.Lay(plan, hinterland, blocks, ground, sea, shape.ways);
-            fieldWalls = CityFieldWalls.Lay(plan, hinterland, blocks, ground, shape.ways);
-        }
+        Countryside();
         Took(Farmsteads);
         Begin();
         stairs = CityStairs.Lay(plan, blocks, ground);
@@ -164,9 +217,9 @@ public sealed class CitySums
         houses = CityHouses.TilesOf(blocks, KitBuildings.Grained(CityThemes.KitOf(plan.theme).id));
         Took(Tiles);
         Begin();
-        signs = CityHouses.SignSpots(plan, underfoot.At);
-        signsMoved = CityHouses.SignsMoved;
-        signsLeftOut = CityHouses.SignsLeftOut;
+        signs = CitySigns.SignSpots(plan, underfoot.At);
+        signsMoved = CitySigns.SignsMoved;
+        signsLeftOut = CitySigns.SignsLeftOut;
         Took(Signs);
         Begin();
         furniture = new CityFurniture { squares = squares };

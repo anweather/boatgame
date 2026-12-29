@@ -184,7 +184,7 @@ public static class StormsAtHome
         var village = World.Near(Village(seed), around);
         now.disc = new Storms.Disc
         {
-            at = village + way * (Speed * (u - 0.5f * over)), from = village - way * Track, to = village + way * Track, size = f.size, key = f.key,
+            at = village + way * (Speed * (u - 0.5f * over)), from = village - way * Track, to = village + way * Track, size = f.size, key = f.key, nears = -u / CirrusLead,
             storm = S(-ComesFrom, -0.6f * ComesFrom, u) * S(over + ComesFrom, over + 0.6f * ComesFrom, u),
             cirrus = Level(u, CirrusLead, over, VeilStays), high = Level(u, HighLead, over, VeilStays), mid = Level(u, MidLead, over, VeilStays),
             towers = S(-ComesFrom - Ramp, -TowersLead, u) * S(over + ComesFrom, over + 0.6f * ComesFrom, u),

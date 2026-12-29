@@ -70,20 +70,20 @@ public static class SquareForms
         new Grown(r) { shown = GrownShown.Whole }.Tube(new[] { On(-1f, 0.95f), On(-0.75f, 1.35f), On(0f, 1.52f), On(0.75f, 1.35f), On(1f, 0.95f) }, _ => 0.014f, 4, (_, _) => CityLooks.Rope);
     }
 
-    public static void Leafy(KitRecipe r, Vector3 at, float big, int seed, string under = CityLooks.LeafDeep, string body = CityLooks.Leafage, string leaf = CityLooks.Leaf, string light = CityLooks.LeafLight)
+    public static void Leafy(KitRecipe r, Vector3 at, float big, int seed, string under = CityLooks.LeafDeep, string body = CityLooks.Leafage, string leaf = CityLooks.Leaf, string light = CityLooks.LeafLight, float core = 1f, float lush = 1f)
     {
         const int around = 7, up = 5;
         new Grown(r).Sheet(around, up, (i, j) =>
         {
             float a = Round * (i % around + 0.5f * (j % 2)) / around, t = Mathf.PI * j / up, ring = Mathf.Sin(t), lump = 0.8f + 0.3f * U(seed, 50 + i % around * 7 + j);
-            return at + new Vector3(Mathf.Cos(a) * ring * lump, -Mathf.Cos(t) * 0.78f * (j == 0 || j == up ? 0.9f : lump), Mathf.Sin(a) * ring * lump) * big;
+            return at + new Vector3(Mathf.Cos(a) * ring * lump, -Mathf.Cos(t) * 0.78f * (j == 0 || j == up ? 0.9f : lump), Mathf.Sin(a) * ring * lump) * (big * core);
         }, (i, j) => j == 0 ? under : j >= 3 && (i + j) % 3 == 0 ? leaf : body, true);
-        int leaves = Mathf.RoundToInt(52f * big + 26f);
+        int leaves = Mathf.RoundToInt((52f * big + 26f) * lush);
         for (int k = 0; k < leaves; k++)
         {
-            float a = Round * U(seed, 100 + k), y = 2f * U(seed, 200 + k) - 1f, ring = Mathf.Sqrt(1f - y * y), size = 0.1f + 0.09f * U(seed, 300 + k);
+            float a = Round * U(seed, 100 + k), y = 2f * U(seed, 200 + k) - 1f, ring = Mathf.Sqrt(1f - y * y), size = (0.1f + 0.09f * U(seed, 300 + k)) * lush;
             var way = new Vector3(Mathf.Cos(a) * ring, y * 0.8f, Mathf.Sin(a) * ring);
-            Vector3 p = at + way * (big * (0.94f + 0.16f * U(seed, 400 + k))), n = (way + new Vector3(U(seed, 500 + k) - 0.5f, 0.4f, U(seed, 600 + k) - 0.5f)).normalized;
+            Vector3 p = at + way * (big * (core * 0.94f + (1.1f - core * 0.94f) * U(seed, 400 + k))), n = (way + new Vector3(U(seed, 500 + k) - 0.5f, 0.4f, U(seed, 600 + k) - 0.5f)).normalized;
             var side = Vector3.Cross(n, Mathf.Abs(n.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
             var along = Vector3.Cross(n, side);
             ChalkParts.Quad(r, y > 0.25f && k % 2 == 0 ? light : k % 3 == 0 ? body : leaf, p - side * size, p + along * (size * 0.6f), p + side * size, p - along * (size * 0.6f), n, GrownShown.Whole);

@@ -1,0 +1,46 @@
+{
+  "kind": "cone-shore",
+  "name": "Blacksand",
+  "town": {"by": "shore", "least": 320, "most": 900, "thing": "tether stone"},
+  "landing": {"shape": "round"},
+  "market": {"square": {"shape": "oblong", "length": 30, "wide": 14}, "hall": false, "radius": 9},
+  "great": {
+    "square": {"shape": "round"},
+    "type": "bath house",
+    "court": "the bath yard",
+    "wide": 14,
+    "deeps": [10],
+    "radius": 7,
+    "least": 30,
+    "most": 90,
+    "height": 0.04,
+    "heightMost": 20
+  },
+  "districts": [
+    {"kind": "market", "reach": 32, "wants": 2000, "paint": [0.93, 0.72, 0.3], "why": "where the boats are drawn up, on the side the city's harbour does not see"},
+    {"kind": "old core", "homes": 32, "before": 4, "reach": 56, "wants": 11000, "paint": [0.75, 0.38, 0.28], "why": "terraces over the beach, out of the surf's reach"},
+    {"kind": "new town", "homes": 14, "before": 12, "reach": 46, "apart": 1.5, "wants": 7000, "paint": [0.62, 0.55, 0.6], "why": "along the road, where it comes down"}
+  ],
+  "streets": {"mainHalf": 2.1, "sideHalf": 1.6},
+  "ways": [
+    {"name": "Goat Way", "from": "quay", "to": "market", "main": true, "why": "from the city, round the mountain"},
+    {"name": "The Slip", "from": "market", "to": "thing", "main": true, "why": "down to the boats"},
+    {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the road to the city"}
+  ],
+  "trades": [
+    {"type": "fishmonger", "near": "market", "wide": 6, "deep": 9},
+    {"type": "inn", "near": "market", "wide": 10, "deep": 10},
+    {"type": "workshop", "near": "old core", "wide": 6, "deep": 9}
+  ],
+  "houses": {
+    "kinds": [
+      {"type": "terrace house", "wide": 6, "deep": 9.4},
+      {"type": "terrace house", "wide": 5.4, "deep": 8},
+      {"type": "fern hut", "wide": 4, "deep": 6, "poor": true}
+    ],
+    "poorIn": [],
+    "greens": ["old core"],
+    "gapEvery": 9
+  },
+  "rowNames": ["Surf", "Net", "Pumice", "Tern", "Kelp", "Float", "Mast", "Shell", "Reef", "Oar"]
+}

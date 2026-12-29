@@ -68,7 +68,7 @@ public static class GiantLandingWorks
 
     public static KitRecipe Eye(Func<Vector2, float> height, float open = 0f, float looks = 0f)
     {
-        var lid = GiantLandingGround.Lid;
+        var lid = SleepingBody.Lid;
         var mid = lid[lid.Length / 2];
         var r = Recipe("the shut eye", 1);
         var g = new Grown(r) { thrifty = open <= 0f };
@@ -111,7 +111,7 @@ public static class GiantLandingWorks
 
     static void Beast(Site s)
     {
-        s.PutAt(Eye(s.height), s.On(GiantLandingGround.Lid[GiantLandingGround.Lid.Length / 2]));
+        s.PutAt(Eye(s.height), s.On(SleepingBody.Lid[SleepingBody.Lid.Length / 2]));
         Ear(s, new Vector2(166f, 246f));
         Fin(s);
         var nose = new Vector2(31.5f, 243f);
@@ -119,7 +119,7 @@ public static class GiantLandingWorks
         var ng = new Grown(n) { thrifty = true };
         ng.Tube(new[] { new Vector2(34f, 238.5f), new Vector2(30.6f, 240.5f), new Vector2(30f, 244f), new Vector2(32.6f, 247.5f) }.Select(q => new Vector3(q.x - nose.x, s.height(q) - s.height(nose) + 0.05f, q.y - nose.y)).ToArray(), t => 0.25f + 0.7f * Mathf.Sin(Mathf.PI * t), 9, (_, _) => CityLooks.HideDark);
         s.PutAt(n, s.On(nose));
-        var spine = GiantLandingGround.Spine;
+        var spine = SleepingBody.Spine;
         for (int k = 144; k < spine.Length - 6; k += 5)
         {
             var at = spine[k];

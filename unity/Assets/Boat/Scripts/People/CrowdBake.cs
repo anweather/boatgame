@@ -109,7 +109,7 @@ public sealed class CrowdBake
 
     public Rows At(PersonAct a, float t)
     {
-        var c = clips[a];
+        var c = clips[a.moves ?? a];
         float f = c.loops ? (t / c.seconds - Mathf.Floor(t / c.seconds)) * c.frames : Mathf.Clamp(t / c.seconds, 0f, 1f) * (c.frames - 1);
         int k = Mathf.Min((int)f, c.frames - 1), next = c.loops ? (k + 1) % c.frames : Mathf.Min(k + 1, c.frames - 1);
         return new Rows(c.row + k, c.row + next, f - k);

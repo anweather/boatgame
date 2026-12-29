@@ -174,7 +174,7 @@ public static class RuiningStorm
             at = village + now.way * (Speed * u - half),
             from = village - now.way * half,
             to = village + now.way * half,
-            size = Size,
+            size = Size, nears = -u / (float)SignSeconds(pace),
             storm = S(-RainFrom, -RainFrom * 0.5f, u) * S(shape.Over + VeilStays, shape.Over, u),
             cirrus = high,
             high = high,

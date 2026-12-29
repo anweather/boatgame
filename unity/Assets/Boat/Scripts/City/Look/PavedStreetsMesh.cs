@@ -8,7 +8,7 @@ public sealed partial class PavedStreets
 {
     float Height(Piece p, Vector2 at, float along)
     {
-        if (p.level == null) return Mathf.Max(ground(at), p.top);
+        if (p.level == null) return Mathf.Max(ground(at), p.Top(at));
         int k = Array.BinarySearch(p.along, along);
         if (k < 0) k = ~k;
         k = Mathf.Clamp(k, 1, p.along.Length - 1);
@@ -64,8 +64,14 @@ public sealed partial class PavedStreets
         float under = Under(piece, p, along, found), walls = FromWalls(p);
         var here = At(p, found, walls);
         var mean = PavingLaid.Mean(here);
-        if (sinks && under > 0.1f) y -= Hidden;
-        return new Set { at = new Vector3(p.x, y, p.y), lies = new Vector4(here.edge, mean.earth, mean.green, mean.age), way = new Vector4(local.x, local.y, row.x, row.y), hidden = under > 0.3f || walls < -0.4f };
+        var owner = Owner(found);
+        bool anothers = owner.piece != null && owner.piece != piece;
+        if (sinks && under > 0.1f)
+        {
+            float over = anothers ? y - Topped(owner, p) - Over : 0f;
+            y -= Hidden + (over > Hidden * 0.5f ? over : 0f);
+        }
+        return new Set { at = new Vector3(p.x, y, p.y), lies = new Vector4(here.edge, mean.earth, mean.green, mean.age), way = new Vector4(local.x, local.y, row.x, row.y), hidden = under > 0.3f && anothers && owner.edge > 0.3f || walls < -0.4f };
     }
 
     static int Spokes(float half) => Mathf.Max(24, Mathf.CeilToInt(2f * Mathf.PI * half / 1.2f));
@@ -126,16 +132,6 @@ public sealed partial class PavedStreets
         }
     }
 
-    static List<float> Across(float half)
-    {
-        var a = new List<float> { -half - Skirt, -half - Ledge };
-        int n = Mathf.Max(1, Mathf.CeilToInt(half * 2f / CityPaving.AcrossEvery));
-        for (int k = 0; k <= n; k++) a.Add(-half + 2f * half * k / n);
-        a.Add(half + Ledge);
-        a.Add(half + Skirt);
-        return a;
-    }
-
     Set[,] RibbonSets(Block b)
     {
         var p = b.piece;
@@ -190,18 +186,18 @@ public sealed partial class PavedStreets
     Set[,] SquareSets(Block b)
     {
         var p = b.piece;
-        int rings = Mathf.Max(1, Mathf.CeilToInt(p.half / CityPaving.JointRing)), spokes = Spokes(p.half);
+        int rings = Mathf.Max(1, Mathf.CeilToInt(p.half / CityPaving.JointRing)), spokes = p.shelf != null ? SquareShelf.Bearings : Spokes(p.half);
         var sets = new Set[rings + 3, spokes + 1];
         var row = new Vector2(p.way[0].y, -p.way[0].x);
         for (int r = 0; r < rings + 3; r++)
             for (int j = 0; j <= spokes; j++)
             {
-                float away = r <= rings ? p.half * r / rings : p.half + (r == rings + 1 ? Ledge : Skirt), a = 2f * Mathf.PI * (j % spokes) / spokes;
+                float a = 2f * Mathf.PI * (j % spokes) / spokes, reach = p.Rim(new Vector2(Mathf.Cos(a), Mathf.Sin(a))), away = r <= rings ? reach * r / rings : reach + (r == rings + 1 ? Ledge : Skirt);
                 var off = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * away;
                 var q = p.line[0] + off;
-                float own = ground(q), y = r > rings + 1 ? own + Sunk : Mathf.Max(Clear(q) + SquareOver, p.top) + Over;
-                float drop = r > rings + 1 ? Mathf.Max(p.top, Clear(q)) - own : 0f;
-                var lies = drop > TuckedBy ? off * ((p.half + Ledge - Mathf.Min(drop, p.half)) / away) : off;
+                float own = ground(q), y = r > rings + 1 ? own + Sunk : Mathf.Max(Clear(q) + SquareOver, p.Top(q)) + Over;
+                float drop = r > rings + 1 ? Mathf.Max(p.Top(q), Clear(q)) - own : 0f;
+                var lies = drop > TuckedBy ? off * ((reach + Ledge - Mathf.Min(drop, reach)) / away) : off;
                 sets[r, j] = Put(p, q, 0f, y, b.from + new Vector2(Vector2.Dot(lies, row), Vector2.Dot(lies, p.way[0])), row);
             }
         return sets;
@@ -225,7 +221,7 @@ public sealed partial class PavedStreets
             {
                 float t = c == 0 ? -half - 0.02f : c == 1 ? -half : c == 2 ? half : half + 0.02f;
                 var q = b.kerb[k] + side * t;
-                float y = (p.level == null ? Mathf.Max(Clear(q) + (p.square ? SquareOver : 0f), p.top) : Height(p, q, hit.piece == null ? 0f : hit.along)) + Over + (c is 0 or 3 ? -0.05f : KerbOver);
+                float y = (p.level == null ? Mathf.Max(Clear(q) + (p.square ? SquareOver : 0f), p.Top(q)) : Height(p, q, hit.piece == null ? 0f : hit.along)) + Over + (c is 0 or 3 ? -0.05f : KerbOver);
                 var local = b.from + new Vector2(b.kerbAlong[k] * b.scale, (half - Mathf.Clamp(t, -half, half)) / KerbWide * deep);
                 var set = Put(p, q, hit.along, y, local, b.kerbWay[k], false);
                 set.hidden = false;
@@ -243,12 +239,12 @@ public sealed partial class PavedStreets
         float down, over;
         if (p.square)
         {
-            float away = off.magnitude, ring = p.half / (rows - 3);
             var row = new Vector2(p.way[0].y, -p.way[0].x);
             var turned = row * off.x + p.way[0] * off.y;
+            float away = off.magnitude, rim = p.Rim(turned), ring = rim / (rows - 3);
             float round = Mathf.Repeat(Mathf.Atan2(turned.y, turned.x) / (2f * Mathf.PI), 1f) * (wide - 1);
-            r = away >= p.half ? rows - 3 : Mathf.Min(rows - 4, (int)(away / ring));
-            down = away >= p.half ? Mathf.Clamp01((away - p.half) / Ledge) : away / ring - r;
+            r = away >= rim ? rows - 3 : Mathf.Min(rows - 4, (int)(away / ring));
+            down = away >= rim ? Mathf.Clamp01((away - rim) / Ledge) : away / ring - r;
             c = Mathf.Min(wide - 2, (int)round);
             over = round - c;
         }
@@ -277,52 +273,6 @@ public sealed partial class PavedStreets
         var up = Vector3.Cross(below, beside);
         slope = Mathf.Abs(up.y) > 1e-5f ? Vector2.ClampMagnitude(new Vector2(-up.x / up.y, -up.z / up.y), 1.2f) : Vector2.zero;
         return first ? at.y + below.y * down + beside.y * over : at.y + below.y * (1f - over) + beside.y * (1f - down);
-    }
-
-    public const float Within = 0.05f;
-
-    public bool Top(Vector2 p, out float y)
-    {
-        y = 0f;
-        var best = new Hit { edge = -9f };
-        foreach (var h in About(p))
-            if (h.edge >= Within && (best.piece == null || Wins(h, best))) best = h;
-        if (best.piece == null || FromWalls(p) < WallClear || !drawnOn.TryGetValue(best.piece, out var on)) return false;
-        y = Drawn(on, Off(best, p), out _);
-        return true;
-    }
-
-    public IEnumerable<(Vector2 at, float apart)> Meetings()
-    {
-        var of = blocks.Where(b => b.kerb == null).ToDictionary(b => b.piece);
-        foreach (var b in of.Values.Where(b => !b.piece.square))
-            for (int r = 0; r < b.sets.GetLength(0); r++)
-                for (int c = 2; c < b.sets.GetLength(1) - 2; c++)
-                {
-                    var at = b.sets[r, c].at;
-                    var p = new Vector2(at.x, at.z);
-                    float along = b.piece.along[b.piece.rows[r]];
-                    var over = Above(b.piece, p, along);
-                    if (over.piece == null || over.edge < -0.3f || over.edge > 0.1f || FromWalls(p) < 0f || b.piece.level == null) continue;
-                    yield return (p, at.y - Drawn(of[over.piece], Off(over, p), out _));
-                }
-    }
-
-    Hit Above(Piece piece, Vector2 p, float along)
-    {
-        var mine = new Hit { piece = piece, along = along };
-        var most = new Hit { edge = -9f };
-        foreach (var h in About(p))
-            if (h.piece != piece && h.edge > most.edge && Wins(h, mine)) most = h;
-        return most;
-    }
-
-    static Vector2 Off(in Hit h, Vector2 p)
-    {
-        var o = h.piece;
-        if (o.square) return new Vector2(Vector2.Dot(p - o.line[0], new Vector2(o.way[0].y, -o.way[0].x)), Vector2.Dot(p - o.line[0], o.way[0]));
-        int k = Mathf.Max(1, SetAt(o.along, h.along));
-        return new Vector2(Vector2.Dot(p - o.line[k], o.Side(k)), h.along);
     }
 
     static int SetAt(float[] along, float s)

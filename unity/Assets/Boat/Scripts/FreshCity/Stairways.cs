@@ -16,9 +16,9 @@ public static class Stairways
     public static bool Meets(Levelled l, Vector2 p)
     {
         foreach (var w in l.ways)
-            if (w.stair && w.Nearest(p, out _) < w.half + Comes) return true;
+            if (w.stair && w.Within(p, w.half + Comes)) return true;
         return false;
     }
 
-    public static bool OnlyUphill(Levelled l, FreshWay w, int k, Vector2 side) => l.Recipe.ground.rows == RowsOn.Uphill && l.read.smooth[w.Flat(k) + side * Reads] < l.read.smooth[w.Flat(k)] - Falls * Reads;
+    public static bool OnlyUphill(Levelled l, FreshWay w, int k, Vector2 side) => l.Recipe.ground.rows == RowsOn.Uphill && (l.Recipe.ground.rock && l.read.smooth[w.Flat(k) + side * Reads] < l.read.smooth[w.Flat(k) - side * Reads] || l.read.smooth[w.Flat(k) + side * Reads] < l.read.smooth[w.Flat(k)] - Falls * Reads);
 }

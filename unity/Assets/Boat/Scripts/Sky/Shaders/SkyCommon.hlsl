@@ -1102,6 +1102,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     int empty = EmptyBeforeStriding;
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
+    float4 castFrom = 0.0, castTo = 0.0;
+    float2 stormsFrom = 0.0, stormsTo = 0.0;
     bool lit = false, bodyLit = false;
     float2 landAlong = LandAlongRay(d, camera);
     CastKnown = _CloudFluff > 0.0;
@@ -1110,6 +1112,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     bool highSun = _CloudFluff >= 1.0 && stands >= 0.7 && max(max(_CloudGold.x, _Afterglow.x), max(rim, Silver)) <= 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
+    CastNowhere = true;
+    CastEverywhere = false;
     float stop = min(end, RoofLeft(o, d));
 #ifdef CLOUDS_BEFORE_LAND
     stop = min(stop, LandStop);
@@ -1181,15 +1185,27 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         HeapsClear = false;
         [branch] if (CastKnown && t > castTill)
         {
-            CastShareNow = CastShare(p.xz, CastWholeNow);
-            roundFrom = float3(DampRound, OpensHere, GreyRound);
-            float4 ahead = RegionAt(p.xz + d.xz * CastShareEvery, RoundMip);
-            roundTo = RoundOf(ahead);
-            MapBare = max(StormyRound, max(ahead.g, ahead.b)) <= 0.0;
-            [branch] if (MapBare) MapBare = NoRainSheetRound(p.xz + d.xz * (CastShareEvery * 0.5));
-            castTill = t + CastShareEvery;
+            bool follows = castTill > 0.0 && t < castTill + CastShareEvery;
+            float asksFrom = follows ? castTill : t;
+            castTill = follows ? castTill + CastShareEvery : t;
+            castFrom = castTo;
+            stormsFrom = stormsTo;
+            roundFrom = roundTo;
+            castTo = CastAsked(camera.xz + d.xz * castTill, stormsTo);
+            roundTo = float3(DampRound, OpensHere, GreyRound);
+            castFrom = follows ? castFrom : castTo;
+            stormsFrom = follows ? stormsFrom : stormsTo;
+            roundFrom = follows ? roundFrom : roundTo;
+            float4 castLess = min(castFrom, castTo), castMore = max(castFrom, castTo);
+            CastNowhere = CastNone(castLess, castMore) || max(stormsFrom.x, stormsTo.x) <= 0.0;
+            CastEverywhere = CastAll(castLess, castMore) && min(stormsFrom.x, stormsTo.x) >= 1.0;
+            CastShareNow = CastEverywhere ? 1.0 : 0.0;
+            CastWholeNow = 0.0;
+            MapBare = max(stormsFrom.y, stormsTo.y) <= 0.0;
+            [branch] if (MapBare) MapBare = NoRainSheetRound(camera.xz + d.xz * ((asksFrom + castTill) * 0.5));
         }
-        RoundIs(CastKnown ? lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)) : 0.0);
+        float castAlong = saturate(1.0 - (castTill - t) / CastShareEvery);
+        RoundIs(CastKnown ? lerp(roundFrom, roundTo, castAlong) : 0.0);
         [branch] if (near == NearKnown)
         {
             near = t < start + NearLooksTill ? NearKnown : NearLeft;
@@ -1220,6 +1236,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 }
             }
             continue;
+        }
+        [branch] if (!CastNowhere)
+        {
+            CastShareNow = CastShareOf(castFrom, castTo - castFrom, castAlong, CastWholeNow);
+            [branch] if (min(stormsFrom.x, stormsTo.x) < 1.0 && CastShareNow > 0.0) CastShareNow *= stormsFrom.x == stormsTo.x ? stormsTo.x : StormKept(p.xz);
         }
         looked++;
         [branch] if (_CloudStepsMost > 0.0)
@@ -1654,9 +1675,15 @@ float4 Rain(float3 d, float jitter, float3 air)
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
 #include "CombedCirrus.hlsl"
+#ifdef SKY_HIGH_CLOUDS
+#include "HighClouds.hlsl"
+#endif
 
 float CirrusCover(float3 d, bool fine = true)
 {
+#ifdef SKY_HIGH_CLOUDS
+    return HighCover(d, fine);
+#endif
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     if (_CirrusCombed > 0.0) return CombedCirrus(d, fine);
@@ -1674,6 +1701,9 @@ float3 CirrusSunlight(float3 d, float3 sun)
 
 float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
+#ifdef SKY_HIGH_CLOUDS
+    return HighSeen(d, sun, sky);
+#endif
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
     float3 lit = CirrusSunlight(d, sun) + _AmbientTop * 0.5;
@@ -1705,6 +1735,9 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     {
         float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
         float3 lit = SunAt(9000.0, sun);
+#ifdef SKY_HIGH_CLOUDS
+        lit = lerp(lit, dot(lit, Lum), smoothstep(CombedWhiteFrom, CombedWhiteWhole, sun.y));
+#endif
         float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
         [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
         float streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
@@ -1716,6 +1749,9 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         if (thin > 0.01)
         {
             float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), SheetLod(9000.0, d, 2400.0 / 32.0)).r;
+#ifdef SKY_HIGH_CLOUDS
+            thin *= VeilTuftsKept;
+#endif
             sky = lerp(sky, white, saturate((n - 0.4) * 3.0) * thin * 0.75 * fade);
         }
     }
