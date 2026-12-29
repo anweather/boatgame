@@ -786,6 +786,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legendshown/RocShownTests.cs" Project="legendshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legendshown/TracksShownTests.cs" Project="legendshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/UnicornTests.cs" Project="legend" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/UnicornGroundTests.cs" Project="integration.islands" Why="the unicorn's ground (legend, legendshown) on a made island (islandmaker) planted, raised and let go (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/PackRushTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurIsleTests.cs" Project="legend" />

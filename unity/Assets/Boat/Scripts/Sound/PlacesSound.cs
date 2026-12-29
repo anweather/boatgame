@@ -127,15 +127,13 @@ public class PlacesSound : MonoBehaviour
         if (on == null) return null;
         middle = on.plan.centre;
         if (planted.TryGetValue(on, out var known)) return known;
-        var palms = on.Of<PalmsStep.Made>().palms;
-        var planting = on.Of<IslandPlantsStep.Made>().planting;
-        if (palms == null && planting == null) return null;
+        if (IslandPlantsStep.HeardOnceMade(on) is not { } heard) return null;
         gone.Clear();
         foreach (var p in planted.Keys) if (p.root == null) gone.Add(p);
         foreach (var g in gone) planted.Remove(g);
-        var made = planting != null ? Groves.From(planting.pieces) : new Groves();
-        if (palms != null)
-            foreach (var p in palms) made.Add(Groves.Kind.Palm, p.Foot, Groves.APalm * p.height);
+        var made = heard.wood != null ? Groves.From(heard.wood) : new Groves();
+        if (heard.palms != null)
+            foreach (var p in heard.palms) made.Add(Groves.Kind.Palm, p.Foot, Groves.APalm * p.height);
         return planted[on] = made;
     }
 

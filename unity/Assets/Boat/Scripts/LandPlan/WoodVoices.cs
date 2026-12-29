@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How an ordinary island's wood sounds in the wind (#202), as plain sums of what stands on it: each plant speaks with one of four voices (broad leaves hiss, needles sigh, fronds clatter, dry grass whispers), as much as it holds; the island keeps them in squares, and at a place each voice is as loud as what stands near enough to hear and as the wind there works it, and comes from where most of it stands. A still day is silent, a clearing quieter than the wood's middle.
+// How an ordinary island's wood sounds in the wind (#202), as plain sums of what stands on it: each plant speaks with one of four voices (broad leaves hiss, needles sigh, fronds clatter, dry grass whispers), as much as it holds; the island keeps them in squares, and what stands of each kind every 20 m for the groves (Groves), and at a place each voice is as loud as what stands near enough to hear and as the wind there works it, and comes from where most of it stands. A still day is silent, a clearing quieter than the wood's middle.
 public sealed class WoodVoices
 {
     public enum Voice { Leaves, Needles, Fronds, Grass }
@@ -17,6 +17,17 @@ public sealed class WoodVoices
         public float loud;
         public Vector2 from;
     }
+
+    public struct Stood
+    {
+        public IslandPlant kind;
+        public Vector2 at;
+        public float amount;
+    }
+
+    public const float StoodWide = 20f;
+
+    public IReadOnlyList<Stood> stood { get; private set; } = System.Array.Empty<Stood>();
 
     static readonly float[] stirsFrom = { 0.8f, 1.6f, 1.2f, 0.4f };
 
@@ -91,6 +102,36 @@ public sealed class WoodVoices
             held[(int)voice] += amount * p.size;
         }
         return w;
+    }
+
+    public static WoodVoices OfIsland(List<PlantedPiece> pieces)
+    {
+        var w = From(pieces);
+        w.stood = Standing(pieces);
+        return w;
+    }
+
+    static List<Stood> Standing(List<PlantedPiece> pieces)
+    {
+        var all = new List<Stood>();
+        var known = new Dictionary<(int, int, IslandPlant), int>();
+        foreach (var p in pieces)
+        {
+            float amount = Of(p.kind).amount * p.size;
+            if (amount <= 0f) continue;
+            var key = (Mathf.FloorToInt(p.at.x / StoodWide), Mathf.FloorToInt(p.at.z / StoodWide), p.kind);
+            if (!known.TryGetValue(key, out int k))
+            {
+                known[key] = k = all.Count;
+                all.Add(new Stood { kind = p.kind, at = p.Local });
+            }
+            var s = all[k];
+            s.amount += amount;
+            s.at += (p.Local - s.at) * (amount / s.amount);
+            all[k] = s;
+        }
+        all.TrimExcess();
+        return all;
     }
 
     public void Beside(int x, int z, WoodVoices low)
