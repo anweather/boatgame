@@ -3,10 +3,10 @@ import { All } from './shaders.js';
 import { lightAt } from './light.js';
 import { cross, dot, flat, heights, looking, planes, program, seen, sub, unpacked, within } from './sums.js';
 
-const $ = (id) => document.getElementById(id), canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.keepsPicture });
+const $ = (id) => document.getElementById(id), canvas = $('view'), gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.keepsPicture });
 export const state = { eye: [-76, 3.4, -240], yaw: 0, pitch: 0, hour: 8.6, tide: 0, time: 0, people: 1, flying: false, fine: 1, wide: 62, far: null, still: false, counted: { triangles: 0, draws: 0 }, keys: new Set() };
 const Half = 448, Wide = 897, Shade = 2048, progs = {};
-let isle, bin, lay = {}, walker, ready = false;
+let isle, bin, lay = {}, walker, koi, stood = 0, ready = false;
 
 const part = (name) => (isle.parts[name] ? new Uint8Array(bin.buffer, isle.parts[name].from, isle.parts[name].bytes) : null);
 
@@ -41,7 +41,7 @@ function shape(name) {
   gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 20, 16);
   for (let k = 0; k < 4; k++) gl.enableVertexAttribArray(k);
   buffer(gl.ELEMENT_ARRAY_BUFFER, part(`${name}-tris`));
-  return { name, vao, many: isle.parts[`${name}-tris`].many, middle: [...p.middle, p.scale], reach: p.reach, from: p.near ?? -1e9, till: p.till ?? 1e9 };
+  return { name, vao, many: isle.parts[`${name}-tris`].many, middle: [...p.middle, p.scale], reach: p.reach, from: p.near ?? -1e9, till: p.till ?? 1e9, when: p.when ?? 0 };
 }
 
 function plant(name) {
@@ -96,13 +96,11 @@ function seaPlane() {
 
 function blades(many) {
   const v = [];
-  for (const x of [-1, 1]) v.push(x * 0.011, 0, 0);
-  for (const x of [-1, 1]) v.push(x * 0.008, 0.5, 0);
-  v.push(0, 1, 0);
+  v.push(-0.009, 0, 0, 0.009, 0, 0, 0, 1, 0);
   const roots = new Float32Array(many * 3);
   let seed = 7;
   const u = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < many; k++) roots.set([u() * 30, u() * 30, u()], k * 3);
+  for (let k = 0; k < many; k++) roots.set([u() * 24, u() * 24, u()], k * 3);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   buffer(gl.ARRAY_BUFFER, new Float32Array(v));
@@ -112,7 +110,7 @@ function blades(many) {
   gl.vertexAttribDivisor(1, 1);
   gl.enableVertexAttribArray(0);
   gl.enableVertexAttribArray(1);
-  buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array([0, 1, 3, 0, 3, 2, 2, 3, 4]));
+  buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array([0, 1, 2]));
   return { vao, many };
 }
 
@@ -145,13 +143,18 @@ function shadeMap() {
 }
 
 function normalsOf(h) {
-  const n = new Uint8Array(Wide * Wide * 4);
+  const fine = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'), n = new Float32Array(Wide * Wide * 4), at = (i, j) => h[Math.max(0, Math.min(Wide - 1, j)) * Wide + Math.max(0, Math.min(Wide - 1, i))];
   for (let j = 0; j < Wide; j++)
     for (let i = 0; i < Wide; i++) {
-      const c = j * Wide + i, x = h[c - (i > 0 ? 1 : 0)] - h[c + (i < Wide - 1 ? 1 : 0)], z = h[c - (j > 0 ? Wide : 0)] - h[c + (j < Wide - 1 ? Wide : 0)], l = Math.hypot(x, 2, z);
-      n.set([127.5 + (127.5 * x) / l, 127.5 + 255 / l, 127.5 + (127.5 * z) / l, 255], c * 4);
+      let x = 0, z = 0;
+      for (let k = -1; k <= 1; k++) {
+        x += (at(i - 1, j + k) - at(i + 1, j + k)) * (k ? 1 : 2);
+        z += (at(i + k, j - 1) - at(i + k, j + 1)) * (k ? 1 : 2);
+      }
+      const l = Math.hypot(x, 8, z);
+      n.set([0.5 + (0.5 * x) / l, 0.5 + 4 / l, 0.5 + (0.5 * z) / l, 1], (j * Wide + i) * 4);
     }
-  return texture(Wide, Wide, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, n, { smooth: true, mips: true });
+  return fine ? texture(Wide, Wide, gl.RGBA16F, gl.RGBA, gl.FLOAT, n, { smooth: true, mips: true }) : texture(Wide, Wide, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, Uint8Array.from(n, (v) => v * 255), { smooth: true, mips: true });
 }
 
 function groundOf(name) {
@@ -171,9 +174,11 @@ function laid() {
   lay.patches = [56, 28, 14, 7].map(groundPatch);
   lay.sea = seaPlane();
   lay.built = isle.built.map(shape).filter(Boolean);
+  lay.far = [shape('far')].filter(Boolean);
+  lay.alive = (isle.alive ?? []).map(shape).filter(Boolean);
   lay.waters = (isle.waters ?? []).map(shape).filter(Boolean);
   lay.kinds = (isle.kinds ?? []).map((k) => ({ ...k, levels: k.levels.map(plant), stands: new Float32Array(part(k.stands).slice().buffer) }));
-  lay.blades = blades(26000);
+  lay.blades = blades(32000);
   lay.petals = petals(700);
   lay.near = shadeMap();
   lay.farShade = shadeMap();
@@ -253,7 +258,7 @@ function drawGround(prog, frame, eye, coarser = 0) {
     for (let i = 0; i < 16; i++) {
       const x = i * size - Half, z = j * size - Half, mx = x + size / 2, mz = z + size / 2, off = Math.max(0, Math.hypot(mx - eye[0], mz - eye[2]) - size * 0.7), my = lay.ground.h[Math.round(mz + Half) * Wide + Math.round(mx + Half)];
       if (my < -14 || !within(frame, mx, my, mz, 58)) continue;
-      const l = Math.min(3, (off < 42 ? 0 : off < 150 ? 1 : off < 420 ? 2 : 3) + coarser), m = lay.patches[l];
+      const l = Math.min(3, (off < 28 ? 0 : off < 110 ? 1 : off < 380 ? 2 : 3) + coarser), m = lay.patches[l];
       prog.set('tile', [x, z, size, [1.5, 3, 6, 12][l]]);
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, m.many, gl.UNSIGNED_SHORT, 0);
@@ -264,6 +269,7 @@ function drawGround(prog, frame, eye, coarser = 0) {
 function drawBuilt(prog, list, frame, eye) {
   gl.disable(gl.CULL_FACE);
   for (const b of list) {
+    if (b.when !== 0 && (b.when > 0) !== (state.people > 0.5)) continue;
     if (!within(frame, b.middle[0], b.middle[1], b.middle[2], b.reach)) continue;
     const off = Math.hypot(b.middle[0] - eye[0], b.middle[1] - eye[1], b.middle[2] - eye[2]) - b.reach * 0.6;
     if (off < b.from || off >= b.till) continue;
@@ -287,10 +293,9 @@ function shadeOnce(map, sun, middle, half, eye, coarser, level) {
   const frame = planes(map.view), g = land();
   progs.ShadeGround.use({ view: map.view, ground: g.high, half1: Half });
   drawGround(progs.ShadeGround, frame, eye, coarser);
-  if (state.people > 0.5) {
-    progs.ShadeBuilt.use({ view: map.view });
-    drawBuilt(progs.ShadeBuilt, lay.built, frame, eye);
-  }
+  progs.ShadeBuilt.use({ view: map.view });
+  if (state.people > 0.5) drawBuilt(progs.ShadeBuilt, state.afar ? lay.far : lay.built, frame, eye);
+  drawBuilt(progs.ShadeBuilt, lay.alive, frame, eye);
   if (lay.sheet) {
     progs.ShadePlant.use({ view: map.view, time: state.time, wind: state.wind });
     drawPlants(progs.ShadePlant, null, frame, eye, level);
@@ -309,22 +314,21 @@ function scene(view, frame, eye, look, common, { mirrored = false, aspect }) {
   const g = land(), covers = { cover: state.people > 0.5 ? lay.cover : lay.coverBefore, cover2: lay.cover2 }, tall = Math.tan((state.wide * Math.PI) / 360);
   progs.Ground.use({ ...common, view, ground: g.high, normals: g.normals, half1: Half, ...covers });
   drawGround(progs.Ground, frame, eye, mirrored ? 1 : 0);
-  if (state.people > 0.5) {
-    progs.Built.use({ ...common, view });
-    drawBuilt(progs.Built, lay.built, frame, eye);
-  }
+  progs.Built.use({ ...common, view });
+  if (state.people > 0.5) drawBuilt(progs.Built, state.afar ? lay.far : lay.built, frame, eye);
+  drawBuilt(progs.Built, lay.alive, frame, eye);
   if (lay.sheet) {
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     progs.Plant.use({ ...common, view });
     drawPlants(progs.Plant, null, frame, eye, mirrored ? 1 : undefined);
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
-  if (!mirrored) {
+  if (!mirrored && Math.max(Math.abs(eye[0]), Math.abs(eye[2])) < Half && eye[1] - high(eye[0], eye[2]) < 14) {
     progs.Blade.use({ ...common, view, ground: g.high, normals: g.normals, half1: Half, ...covers });
     gl.bindVertexArray(lay.blades.vao);
     const n = Math.round(lay.blades.many * (state.grass ?? 1));
-    gl.drawElementsInstanced(gl.TRIANGLES, 9, gl.UNSIGNED_BYTE, 0, n);
-    count(9 * n * 0.45);
+    gl.drawElementsInstanced(gl.TRIANGLES, 3, gl.UNSIGNED_BYTE, 0, n);
+    count(3 * n);
   }
   const l = mirrored ? { ahead: [look.ahead[0], look.ahead[1], look.ahead[2]], right: look.right, up: look.up } : look;
   gl.depthFunc(gl.LEQUAL);
@@ -339,6 +343,7 @@ export function draw() {
   sized();
   const light = lightAt(state.hour), eye = state.eye, look = looking(state.yaw, state.pitch), aspect = canvas.width / canvas.height, high = (state.wide * Math.PI) / 180, view = seen(eye, look, high, aspect, 0.12, 14000), frame = planes(view), sea = state.tide;
   state.wind = [0.75, 0, 0.5];
+  state.afar = Math.hypot(eye[0], eye[1], eye[2]) > 1150;
   Object.assign(state, { counting: false, counted: { triangles: 0, draws: 0 } });
   gl.enable(gl.DEPTH_TEST);
   gl.depthMask(true);
@@ -388,6 +393,21 @@ export function draw() {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lay.petals.many);
   }
   gl.disable(gl.BLEND);
+}
+
+export function swim(dt) {
+  if (!koi) return;
+  stood = Math.hypot(state.eye[0] - swim.x, state.eye[2] - swim.z) > 0.03 ? 0 : stood + dt;
+  [swim.x, swim.z] = [state.eye[0], state.eye[2]];
+  koi.Step(state.eye[0], state.eye[2], stood, dt);
+  for (const kind of lay.kinds.filter((k) => k.koi !== undefined))
+    for (let i = 0, k = kind.koi; k < koi.x.length; k += 3, i++) {
+      const s = kind.stands, o = i * 8;
+      s[o] = koi.x[k];
+      s[o + 1] = isle.pond[1] - 0.035;
+      s[o + 2] = koi.z[k];
+      s[o + 4] = koi.way[k];
+    }
 }
 
 export function high(x, z) {
@@ -440,7 +460,7 @@ function hands() {
     b.onclick = () => { see(v); say(); canvas.focus(); };
     $('stops').append(b);
   }
-  $('hour').onclick = () => { state.hour = state.hour < 10 ? 12.4 : state.hour < 16 ? 18.35 : 8.2; say(); };
+  $('hour').onclick = () => { state.hour = state.hour < 10 ? 12.4 : state.hour < 16 ? 18.4 : 8.2; say(); };
   $('tide').onclick = () => { state.tide = state.tide < -1 ? 0 : isle.low; say(); };
   $('people').onclick = () => { state.people = 1 - state.people; state.flying = true; say(); };
   say();
@@ -464,6 +484,7 @@ export async function begin() {
   if (rules && part('solids')) {
     walker = rules.CastleWalker$.make(heights(part('feet'), Wide), new Float32Array(part('solids').slice().buffer));
     state.walker = walker;
+    koi = rules.CastleKoi$.make();
   }
   const picture = $('sheet');
   if (picture?.src) {
@@ -488,6 +509,7 @@ export async function begin() {
     if (!state.still) {
       state.time += dt;
       moves(dt);
+      swim(dt);
       draw();
       slow = slow * 0.95 + dt * 0.05;
       if (slow > 0.03 && state.fine > 0.5) { state.fine *= 0.9; slow = 0.017; }
@@ -498,6 +520,6 @@ export async function begin() {
   requestAnimationFrame(tick);
 }
 
-window.castle = { state, draw, see, views, stand, high, walker: () => walker, isle: () => isle, get ready() { return ready; } };
+window.castle = { state, draw, see, swim, views, stand, high, walker: () => walker, koi: () => koi && [[...koi.x], [...koi.z]], kinds: () => lay.kinds, isle: () => isle, get ready() { return ready; } };
 if (location.hash.includes('counts')) document.body.classList.add('counts');
 begin().catch((e) => { window.castle.trouble = e.message; $('wait').textContent = e.message; $('wait').hidden = false; console.error(e); });

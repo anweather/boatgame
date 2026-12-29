@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static CastleShape;
+
+// The animals of the castle island as they stand on its page (#1823): deer grazing at the wood's edge and by the shrine, whose messengers they are, in the game's own deer (AshoreShapes); herons in the shallows of the rice and at the streams' mouths, and before there was rice only there. In the game they are its own animals' work; here each is a still body. A koi for CastleKoi to swim.
+public static class CastleAnimals
+{
+    public static CastleShape Deer(CastleIsleLand land, float[] ground, bool people)
+    {
+        var s = new CastleShape();
+        var spots = people
+            ? new[] { (-214f, 50f, 0.4f, 1f), (-211f, 72f, 2.2f, 0f), (-190f, 74f, 4.1f, 0.3f), (-146f, 22f, 1.2f, 1f), (-141f, 25f, 2f, 0f), (-6f, 58f, 3.4f, 1f), (2f, 54f, 0.2f, 0.4f) }
+            : new[] { (-122f, -196f, 0.5f, 1f), (-117f, -192f, 1.8f, 0f), (-60f, -190f, 4.4f, 1f), (-52f, -186f, 5.2f, 0.2f), (-214f, 50f, 0.4f, 1f), (-146f, 22f, 1.2f, 0.6f), (-6f, 58f, 3.4f, 0f) };
+        foreach (var (x, z, facing, bow) in spots)
+        {
+            var body = new AshoreBody();
+            var p = new Vector2(x, z);
+            AshoreShapes.Put(body, new AshorePose { kind = AshoreKind.Deer, at = new Vector3(x, CastleIsleLand.Read(ground, p) - 0.02f, z), up = Vector3.up, facing = facing, size = bow > 0.5f ? 1f : 1.08f, tint = 0.3f + 0.4f * bow, bow = bow, look = 0.3f - 0.5f * bow }, new Vector3(x, 0f, z));
+            int first = s.at.Count;
+            for (int k = 0; k < body.corners; k++) s.Corner(body.verts[k], body.normals[k], Vector2.zero, CastleStuff.Earth, body.colours[k].gamma);
+            for (int k = 0; k + 2 < body.indices; k += 3) s.Tri(first + body.tris[k], first + body.tris[k + 1], first + body.tris[k + 2]);
+        }
+        return s;
+    }
+
+    static void Heron(CastleShape s, Vector3 foot, float degrees, float bowed)
+    {
+        s.Frame(foot, degrees);
+        Color grey = new(0.60f, 0.64f, 0.68f), pale = new(0.90f, 0.90f, 0.88f), dark = new(0.16f, 0.18f, 0.22f), leg = new(0.42f, 0.38f, 0.26f);
+        foreach (float z in new[] { -0.045f, 0.045f }) s.Tube(new[] { V(0.02f, -0.05f, z), V(0.045f, 0.26f, z), V(0f, 0.52f, z) }, new[] { 0.011f, 0.014f, 0.02f }, 4, CastleStuff.Earth, leg);
+        s.Tube(new[] { V(-0.42f, 0.5f, 0f), V(-0.26f, 0.55f, 0f), V(-0.02f, 0.62f, 0f), V(0.17f, 0.7f, 0f), V(0.24f, 0.76f, 0f) }, new[] { 0.02f, 0.085f, 0.125f, 0.09f, 0.045f }, 8, CastleStuff.Earth, grey, true);
+        s.Tube(new[] { V(-0.46f, 0.47f, 0f), V(-0.2f, 0.52f, 0f) }, new[] { 0.015f, 0.06f }, 5, CastleStuff.Earth, dark);
+        var head = V(0.33f + 0.3f * bowed, 1.18f - 0.45f * bowed, 0f);
+        s.Tube(new[] { V(0.22f, 0.74f, 0f), V(0.33f, 0.88f - 0.1f * bowed, 0f), V(0.22f + 0.22f * bowed, 1.02f - 0.28f * bowed, 0f), head }, new[] { 0.05f, 0.036f, 0.03f, 0.036f }, 6, CastleStuff.Earth, pale);
+        var way = V(1f, -0.12f - 0.7f * bowed, 0f).normalized;
+        s.Tube(new[] { head - way * 0.05f, head + way * 0.05f, head + way * 0.1f }, new[] { 0.028f, 0.038f, 0.02f }, 6, CastleStuff.Earth, pale, true);
+        s.Tube(new[] { head + way * 0.09f, head + way * 0.27f }, new[] { 0.016f, 0.002f }, 5, CastleStuff.Earth, new Color(0.72f, 0.55f, 0.20f));
+        s.Tube(new[] { head + V(0.02f, 0.03f, 0f), head - way * 0.17f + V(0f, 0.01f, 0f) }, new[] { 0.014f, 0.002f }, 4, CastleStuff.Earth, dark);
+    }
+
+    public static CastleShape Herons(CastleIsleLand land, bool people)
+    {
+        var s = new CastleShape();
+        Heron(s, new Vector3(-116f, Mathf.Max(-0.12f, CastleIsleLand.Read(people ? land.high : land.before, new Vector2(-116f, -240f))), -240f), 200f, 0.2f);
+        Heron(s, new Vector3(-126f, Mathf.Max(-0.15f, CastleIsleLand.Read(people ? land.high : land.before, new Vector2(-126f, -243f))), -243f), 330f, 0.9f);
+        if (!people) return s;
+        int many = 0;
+        var water = land.fields.water;
+        for (int k = 0; k < water.at.Count && many < 6; k += 37)
+        {
+            var p = water.at[k];
+            if (Seeded.Unit(CastleIsleRock.Seed, k, 261) > 0.012f) continue;
+            many++;
+            Heron(s, p - V(0f, 0.1f, 0f), Seeded.Unit(CastleIsleRock.Seed, k, 262) * 360f, Seeded.Unit(CastleIsleRock.Seed, k, 263));
+        }
+        return s;
+    }
+
+    public static CastlePlant Koi(int which)
+    {
+        var p = new CastlePlant(9300 + which);
+        Color white = new(0.95f, 0.90f, 0.84f), red = new(1f, 0.30f, 0.08f), gold = new(1f, 0.66f, 0.18f), black = new(0.12f, 0.12f, 0.13f);
+        const int Rings = 9, Sides = 6;
+        for (int k = 0; k <= Rings; k++)
+        {
+            float t = k / (float)Rings, x = 0.27f - 0.56f * t, wide = 0.062f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Clamp(t, 0.02f, 0.98f), 0.62f)), 0.8f) + 0.006f;
+            bool spot = which == 0 ? k is 1 or 2 or 5 or 6 : which == 2 && k is 3 or 4 or 7;
+            var back = which == 1 ? gold : spot ? red : white;
+            if (which == 2 && k is 5 or 6) back = black;
+            for (int i = 0; i <= Sides; i++)
+            {
+                float a = i * 2f * Mathf.PI / Sides;
+                p.Plain(V(x, Mathf.Sin(a) * wide * 1.05f, Mathf.Cos(a) * wide), V(0f, Mathf.Sin(a), Mathf.Cos(a)), Mathf.Sin(a) > -0.2f ? back : white, t * t * 0.9f);
+            }
+        }
+        for (int k = 0; k < Rings; k++)
+            for (int i = 0; i < Sides; i++) p.Join(k * (Sides + 1) + i, (k + 1) * (Sides + 1) + i, k * (Sides + 1) + i + 1, (k + 1) * (Sides + 1) + i + 1);
+        int f = p.at.Count;
+        var fin = which == 1 ? gold : white;
+        p.Plain(V(-0.27f, 0f, 0f), Vector3.up, fin, 0.8f);
+        p.Plain(V(-0.42f, 0.02f, 0.075f), Vector3.up, fin, 1f);
+        p.Plain(V(-0.36f, 0.01f, 0f), Vector3.up, fin, 1f);
+        p.Plain(V(-0.42f, 0.02f, -0.075f), Vector3.up, fin, 1f);
+        p.Join(f, f + 1, f + 2, f + 2);
+        p.Join(f, f + 2, f + 3, f + 3);
+        foreach (int e in new[] { -1, 1 })
+        {
+            int g = p.at.Count;
+            p.Plain(V(0.13f, 0f, e * 0.05f), Vector3.up, fin, 0f);
+            p.Plain(V(0.03f, 0f, e * 0.14f), Vector3.up, fin, 0.5f);
+            p.Plain(V(0.06f, 0f, e * 0.055f), Vector3.up, fin, 0f);
+            p.Join(g, g + 1, g + 2, g + 2);
+        }
+        return p;
+    }
+}

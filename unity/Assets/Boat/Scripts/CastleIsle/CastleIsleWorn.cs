@@ -41,4 +41,12 @@ public sealed class CastleIsleWorn
     static float Curve(float a, float b, float c, float d, float t) => b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
 
     public Vector2 Station(StreamBed s, int k) => new(s.x[k] / 256f - Wide / 2 * Cell, s.y[k] / 256f - Wide / 2 * Cell);
+
+    public float FromStreams(Vector2 p, int least)
+    {
+        float best = 1e9f;
+        foreach (var s in streams.all)
+            for (int k = 0; s.many > least && k < s.many; k += 2) best = Mathf.Min(best, (Station(s, k) - p).sqrMagnitude);
+        return Mathf.Sqrt(best);
+    }
 }

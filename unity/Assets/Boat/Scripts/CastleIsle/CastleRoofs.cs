@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed partial class CastleShape
 {
     public CastleStuff roofing = CastleStuff.Tile;
+    CastleStuff Brim => roofing == CastleStuff.Thatch ? CastleStuff.Thatch : CastleStuff.Edge;
+
     static readonly float[] across = { -1f, -0.93f, -0.82f, -0.66f, -0.4f, 0f, 0.4f, 0.66f, 0.82f, 0.93f, 1f };
     static readonly float[] down = { 0f, 0.24f, 0.55f, 1f };
 
@@ -23,41 +25,49 @@ public sealed partial class CastleShape
                 return mid + Side(k, n + (ia - n) * v, t + (u * ib - t) * v, low + (high - low) * Mathf.Pow(v, 1.28f) + lift * w * w * w * w * Mathf.Pow(1f - v, 1.6f));
             }
             var out_ = Side(k, 1f, 0f, 0f);
-            int first = at.Count;
-            foreach (float v in down)
-                foreach (float u in across)
-                {
-                    Vector3 p = P(u, v), n = Vector3.Cross(P(Mathf.Min(1f, u + 0.02f), v) - P(Mathf.Max(-1f, u - 0.02f), v), P(u, Mathf.Min(1f, v + 0.02f)) - P(u, Mathf.Max(0f, v - 0.02f)));
-                    if (n.y < 0f) n = -n;
-                    Corner(p, n, new Vector2(u * (ob + (ib - ob) * v), v * slope), roofing, tiles);
-                }
-            int wide = across.Length;
-            for (int r = 0; r + 1 < down.Length; r++)
-                for (int i = 0; i + 1 < wide; i++)
-                {
-                    int p = first + r * wide + i;
-                    Tri(p, p + 1, p + wide + 1);
-                    Tri(p, p + wide + 1, p + wide);
-                }
-            for (int i = 0; i + 1 < wide; i++)
+            Sheet(P, (u, v) => new Vector2(u * (ob + (ib - ob) * v), v * slope), tiles);
+            for (int i = 0; i + 1 < across.Length; i++)
             {
                 Vector3 a = P(across[i], 0f), b = P(across[i + 1], 0f), d = V(0f, -0.13f, 0f), e = V(0f, -0.26f, 0f), back = out_ * -0.12f;
-                Quad(a + d, b + d, b, a, CastleStuff.Edge, tiles, out_);
+                Quad(a + d, b + d, b, a, Brim, tiles, out_);
                 Quad(a + e + back, b + e + back, b + d + back * 0.3f, a + d + back * 0.3f, CastleStuff.Wood, trim, out_);
                 if (!boards) continue;
                 float t0 = across[i] * (ib + (ob - ib) * 0.1f), t1 = across[i + 1] * (ib + (ob - ib) * 0.1f), under = low + (high - low) * 0.05f - 0.16f;
                 Quad(a + e + back, b + e + back, mid + Side(k, ia + 0.02f, t1, under), mid + Side(k, ia + 0.02f, t0, under), CastleStuff.Boards, CastleColours.White * 0.92f, Vector3.down);
             }
-            var hip = new Vector3[5];
-            var thick = new float[5];
-            for (int i = 0; i < 5; i++)
-            {
-                hip[i] = P(1f, i * 0.25f) + V(0f, 0.09f, 0f);
-                thick[i] = 0.17f;
-            }
-            hip[0] += (hip[0] - hip[1]).normalized * 0.12f + V(0f, 0.08f, 0f);
-            Tube(hip, thick, 6, CastleStuff.Edge, CastleColours.Ridge, true);
+            Hip(P);
         }
+    }
+
+    void Sheet(System.Func<float, float, Vector3> P, System.Func<float, float, Vector2> laid, Color tiles)
+    {
+        int first = at.Count, wide = across.Length;
+        for (int k = 0; k < down.Length * wide; k++)
+        {
+            float u = across[k % wide], v = down[k / wide];
+            var n = Vector3.Cross(P(Mathf.Min(1f, u + 0.02f), v) - P(Mathf.Max(-1f, u - 0.02f), v), P(u, Mathf.Min(1f, v + 0.02f)) - P(u, Mathf.Max(0f, v - 0.02f)));
+            Corner(P(u, v), n.y < 0f ? -n : n, laid(u, v), roofing, tiles);
+        }
+        for (int k = 0; k < (down.Length - 1) * wide; k++)
+        {
+            if (k % wide == wide - 1) continue;
+            int p = first + k;
+            Tri(p, p + 1, p + wide + 1);
+            Tri(p, p + wide + 1, p + wide);
+        }
+    }
+
+    void Hip(System.Func<float, float, Vector3> P)
+    {
+        var hip = new Vector3[5];
+        var thick = new float[5];
+        for (int i = 0; i < 5; i++)
+        {
+            hip[i] = P(1f, i * 0.25f) + V(0f, 0.09f, 0f);
+            thick[i] = 0.17f;
+        }
+        hip[0] += (hip[0] - hip[1]).normalized * 0.12f + V(0f, 0.08f, 0f);
+        Tube(hip, thick, 6, CastleStuff.Ridge, CastleColours.Ridge, true);
     }
 
     public void Gable(Vector3 foot, float degrees, float half, float rise, float deep, bool brow, Color tiles, Color trim, bool gilded = true)
@@ -84,13 +94,13 @@ public sealed partial class CastleShape
             Tri(first, first + 1, first + 2);
             Tri(first, first + 2, first + 3);
             run += step;
-            Quad(P(a, -o, 0f), P(b, -o, 0f), P(b, -o, 0.12f), P(a, -o, 0.12f), CastleStuff.Edge, tiles, d);
+            Quad(P(a, -o, 0f), P(b, -o, 0f), P(b, -o, 0.12f), P(a, -o, 0.12f), Brim, tiles, d);
             Quad(P(a, -o + 0.05f, -0.24f), P(b, -o + 0.05f, -0.24f), P(b, -o + 0.05f, 0f), P(a, -o + 0.05f, 0f), CastleStuff.Wood, trim, d);
             Quad(P(a, -o + 0.05f, -0.24f), P(b, -o + 0.05f, -0.24f), P(b, 0f, -0.2f), P(a, 0f, -0.2f), CastleStuff.Boards, CastleColours.White * 0.9f, Vector3.down - look * 0.1f);
             Vector3 fa = foot + l * (a * half), fb = foot + l * (b * half);
             Quad(fa - V(0f, 0.4f, 0f), fb - V(0f, 0.4f, 0f), fb + V(0f, Up(b), 0f), fa + V(0f, Up(a), 0f), CastleStuff.Plaster, CastleColours.White, d);
         }
-        Tube(new[] { P(0f, -0.44f, 0.26f), P(0f, -0.1f, 0.2f), P(0f, deep, 0.2f) }, new[] { 0.17f, 0.15f, 0.15f }, 6, CastleStuff.Edge, CastleColours.Ridge, true);
+        Tube(new[] { P(0f, -0.44f, 0.26f), P(0f, -0.1f, 0.2f), P(0f, deep, 0.2f) }, new[] { 0.17f, 0.15f, 0.15f }, 6, CastleStuff.Ridge, CastleColours.Ridge, true);
         if (!gilded) return;
         float e = 0.17f * Mathf.Min(1.6f, rise);
         Vector3 g = P(0f, -0.31f, -0.2f);
@@ -132,7 +142,7 @@ public sealed partial class CastleShape
                 }
             }
         }
-        Box(cx - end - 0.05f, cx + end + 0.05f, top, top + 0.42f, cz - 0.17f, cz + 0.17f, CastleStuff.Edge, CastleColours.Ridge, Sides.Lid, false);
+        Box(cx - end - 0.05f, cx + end + 0.05f, top, top + 0.42f, cz - 0.17f, cz + 0.17f, CastleStuff.Ridge, CastleColours.Ridge, Sides.Lid, false);
         for (int e = -1; e <= 1; e += 2)
         {
             if (gilded)

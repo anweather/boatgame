@@ -789,30 +789,6 @@
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biomes.cs"                                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleCover.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleFields.cs"               Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleGates.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleHouses.cs"               Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIsle.cs"                 Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIsleLand.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIslePlan.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIsleRock.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIsleRoute.cs"            Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIsleWay.cs"              Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleIsleWorn.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleKeep.cs"                 Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastlePlant.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastlePlants.cs"               Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleRoofs.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleRooms.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleShape.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleSites.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleSmall.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleSolid.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleStuff.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleWalker.cs"               Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleWaters.cs"               Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/CastleIsle/CastleWoods.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CaveMouth.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/AboveFolk.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityCandidates.cs"               Module="islandmaker" />
@@ -1846,6 +1822,33 @@
     <GameModuleFile Include="$(Game)FreshCity/TownReasons.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownSite.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/WayLine.cs"                                 Module="freshcity" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleCover.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleFar.cs"                              Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleFields.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleGates.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleHouses.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIsle.cs"                             Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIsleLand.cs"                         Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIslePlan.cs"                         Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIsleRock.cs"                         Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIsleRoute.cs"                        Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIsleWay.cs"                          Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleIsleWorn.cs"                         Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleKeep.cs"                             Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleKoi.cs"                              Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastlePlant.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastlePlants.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastlePond.cs"                             Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleRoofs.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleRooms.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleShape.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleSites.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleSmall.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleSolid.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleStuff.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleWalker.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleWaters.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleWoods.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkCitiesFirst.cs"                          Module="hulkcity" />

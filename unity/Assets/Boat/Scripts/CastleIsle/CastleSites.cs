@@ -37,40 +37,40 @@ public static class CastleSites
     static Vector2 Shore(Vector2 way, float off)
     {
         float r = 5.5f;
-        while (r < 30f && CastleIsleLand.PondOff(CastleIslePlan.PondAt + way * r) < off) r += 0.1f;
-        return CastleIslePlan.PondAt + way * r;
+        while (r < 30f && CastlePond.Off(CastlePond.At + way * r) < off) r += 0.1f;
+        return CastlePond.At + way * r;
     }
 
     public static readonly Vector2 West = new Vector2(-1f, -0.24f).normalized, East = new Vector2(1f, -0.2f).normalized, North = new Vector2(0.22f, 1f).normalized;
 
     public static void Pond(CastleShape s, CastleIsleLand land, List<(Vector3, float)> lamps)
     {
-        float y = CastleIslePlan.PondHigh;
+        float y = CastlePond.High;
         Vector3 At(Vector2 p, float high) => new(p.x, high, p.y);
-        CastleSmall.Arch(s, At(Shore(West, 1.3f), y), At(CastleIslePlan.Islet + West * 4.1f, y), 1.05f, 1.15f);
-        CastleSmall.Arch(s, At(CastleIslePlan.Islet + East * 4.1f, y), At(Shore(East, 1.3f), y), 1.05f, 1.15f);
-        Vector2 from = CastleIslePlan.Islet + North * 5.2f, to = Shore(North, -0.2f);
+        CastleSmall.Arch(s, At(Shore(West, 1.3f), y), At(CastlePond.At + West * 4.1f, y), 1.05f, 1.15f);
+        CastleSmall.Arch(s, At(CastlePond.At + East * 4.1f, y), At(Shore(East, 1.3f), y), 1.05f, 1.15f);
+        Vector2 from = CastlePond.At + North * 5.2f, to = Shore(North, -0.2f);
         int n = Mathf.RoundToInt((to - from).magnitude / 0.74f);
         for (int k = 0; k <= n; k++)
         {
             var p = Vector2.Lerp(from, to, k / (float)n) + new Vector2(0.22f * Mathf.Sin(k * 2.1f), 0f);
-            CastleSmall.Stepping(s, At(p, CastleIslePlan.WaterHigh + 0.16f), 0.4f, 900 + k);
+            CastleSmall.Stepping(s, At(p, CastlePond.Water + 0.16f), 0.4f, 900 + k);
         }
         for (int k = 0; k < 74; k++)
         {
             float a = k * 2f * Mathf.PI / 74f + 0.06f * Seeded.Unit(CastleIsleRock.Seed, k, 231);
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            if (Vector2.Dot(way, West) > 0.985f || Vector2.Dot(way, East) > 0.985f || Vector2.Dot(way, North) > 0.985f) continue;
+            if (Vector2.Dot(way, West) > 0.96f || Vector2.Dot(way, East) > 0.96f || Vector2.Dot(way, North) > 0.975f) continue;
             float size = Mathf.Lerp(0.28f, 0.62f, Mathf.Pow(Seeded.Unit(CastleIsleRock.Seed, k, 233), 2.2f)) * (k % 11 == 4 ? 1.7f : 1f);
             var p = Shore(way, 0.35f);
-            CastleSmall.Boulder(s, At(p, CastleIslePlan.WaterHigh + 0.12f), V(size * 1.25f, size * 0.85f, size), 700 + k, CastleColours.Granite * (0.8f + 0.25f * Seeded.Unit(CastleIsleRock.Seed, k, 235)));
+            CastleSmall.Boulder(s, At(p, CastlePond.Water + 0.12f), V(size * 1.25f, size * 0.85f, size), 700 + k, CastleColours.Granite * (0.66f + 0.25f * Seeded.Unit(CastleIsleRock.Seed, k, 235)), true, true);
         }
         for (int k = 0; k < 22; k++)
         {
             float a = k * 2f * Mathf.PI / 22f + 0.1f;
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
             if (Mathf.Abs(Vector2.Dot(way, West)) > 0.93f || Vector2.Dot(way, North) > 0.93f || Vector2.Dot(way, East) > 0.93f) continue;
-            CastleSmall.Boulder(s, At(CastleIslePlan.Islet + way * 5f, CastleIslePlan.WaterHigh + 0.1f), V(0.5f, 0.42f, 0.4f), 800 + k, CastleColours.Granite * 0.9f);
+            CastleSmall.Boulder(s, At(CastlePond.At + way * 5f, CastlePond.Water + 0.1f), V(0.5f, 0.42f, 0.4f), 800 + k, CastleColours.Granite * 0.75f, true, true);
         }
         s.Frame(Vector3.zero);
         foreach (var (a, off) in new[] { (0.7f, -1.6f), (2.35f, -2f), (4.35f, -1.8f), (5.1f, -2.6f) })
@@ -78,7 +78,7 @@ public static class CastleSites
             {
                 float b = a + 0.16f * (Seeded.Unit(CastleIsleRock.Seed, k, (int)(a * 10f)) - 0.5f) * 2f, r = 0.16f + 0.17f * Seeded.Unit(CastleIsleRock.Seed, k, 241), turned = k * 1.7f;
                 var p = Shore(new Vector2(Mathf.Cos(b), Mathf.Sin(b)), off - 1.5f * Seeded.Unit(CastleIsleRock.Seed, k, 243));
-                var mid = At(p, CastleIslePlan.WaterHigh + 0.015f + 0.002f * k);
+                var mid = At(p, CastlePond.Water + 0.015f + 0.002f * k);
                 for (int i = 0; i < 9; i++)
                 {
                     float t0 = turned + 0.25f + i * 5.8f / 9f, t1 = turned + 0.25f + (i + 1) * 5.8f / 9f;
@@ -92,8 +92,8 @@ public static class CastleSites
                     s.Triangle(mid + l + V(0f, 0.02f, 0f), mid - l + V(0f, 0.02f, 0f), mid + o * 0.1f + V(0f, 0.1f, 0f), CastleStuff.Plaster, new Color(0.96f, 0.80f, 0.84f), o + Vector3.up);
                 }
             }
-        foreach (var way in new[] { new Vector2(-0.75f, 0.66f), new Vector2(0.5f, -0.87f), new Vector2(0.93f, 0.4f) }) CastleSmall.Lantern(s, At(Shore(way.normalized, 1.9f), y), 20f, lamps);
-        CastleSmall.Lantern(s, At(CastleIslePlan.Islet + new Vector2(-1.9f, 2.5f), y), 0f, lamps);
+        foreach (var way in new[] { new Vector2(-0.75f, 0.66f), new Vector2(0.5f, -0.87f), new Vector2(0.93f, 0.4f), new Vector2(-0.45f, -0.89f), new Vector2(-0.99f, 0.16f), new Vector2(0.87f, -0.49f), new Vector2(0.55f, 0.83f), new Vector2(-0.2f, 0.98f) }) CastleSmall.Lantern(s, At(Shore(way.normalized, 1.9f), y), 20f, lamps);
+        CastleSmall.Lantern(s, At(CastlePond.At + new Vector2(-1.9f, 2.5f), y), 0f, lamps);
         CastleSmall.Bench(s, At(Shore(new Vector2(-0.5f, -0.86f).normalized, 2.8f), y), Faces(new Vector2(0.5f, 0.86f)));
         CastleSmall.Bench(s, At(Shore(new Vector2(0.62f, 0.78f).normalized, 2.8f), y), Faces(new Vector2(-0.62f, -0.78f)));
     }
@@ -102,6 +102,8 @@ public static class CastleSites
     {
         var q = land.plan.Of("the landing");
         Vector2 from = q.at + new Vector2(-1.2f, -5.5f), way = new Vector2(-0.22f, -1f).normalized;
+        s.Frame(new Vector3(from.x, 0f, from.y), Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
+        Quay(s, q);
         s.Frame(new Vector3(from.x, 0f, from.y), Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
         s.Box(-1f, 26f, 0.86f, 1.02f, -1.3f, 1.3f, CastleStuff.Boards, CastleColours.Pale);
         s.Box(19f, 26f, 0.86f, 1.02f, -3.4f, -1.3f, CastleStuff.Boards, CastleColours.Pale);
@@ -115,6 +117,7 @@ public static class CastleSites
         Vector3 a = s.World(V(25.6f, 1.02f, 1.1f)), b = s.World(V(0f, 1.36f, -1.25f));
         CastleSmall.Lantern(s, b + V(0f, 0f, 0f) - new Vector3(way.x, 0f, way.y) * 2.4f + new Vector3(-way.y, 0f, way.x) * -1.6f + V(0f, 0.2f, 0f), 0f, lamps);
         CastleSmall.Hanging(s, a + V(0f, 1.05f, 0f), lamps, 0.2f);
+        Raft(s, new Vector3(from.x, 0f, from.y) + new Vector3(way.x, 0f, way.y) * 22.5f + new Vector3(-way.y, 0f, way.x) * -6.2f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
         var square = land.plan.Of("the square");
         foreach (var d in new[] { new Vector2(-0.35f, 0.94f), new Vector2(0.95f, -0.3f) }) CastleSmall.Lantern(s, new Vector3(square.at.x + d.x * 7.4f, square.high, square.at.y + d.y * 7.4f), 0f, lamps);
         CastleSmall.Bench(s, new Vector3(square.at.x + 5.8f, square.high, square.at.y - 4.4f), Faces(new Vector2(-0.8f, 0.6f)));
@@ -125,10 +128,45 @@ public static class CastleSites
         s.Crown(0f, 0f, 0.8f, 0.7f, 2.25f, 0.4f, 0.8f, CastleColours.Slate, CastleColours.Cedar, 0.06f, false, false);
     }
 
+    static void Quay(CastleShape s, CastleIslePlan.Place q)
+    {
+        s.Frame(new Vector3(q.at.x, q.high, q.at.y));
+        const int Around = 26;
+        float r = q.radius + 0.9f;
+        for (int k = 0; k < Around; k++)
+        {
+            float a = k * 2f * Mathf.PI / Around, b = (k + 1) * 2f * Mathf.PI / Around;
+            Vector3 u = V(Mathf.Cos(a), 0f, Mathf.Sin(a)), v = V(Mathf.Cos(b), 0f, Mathf.Sin(b));
+            s.Quad(u * (r + 0.5f) - V(0f, 3.6f, 0f), v * (r + 0.5f) - V(0f, 3.6f, 0f), v * r + V(0f, 0.06f, 0f), u * r + V(0f, 0.06f, 0f), CastleStuff.Stone, CastleColours.Granite, u + v);
+            s.Quad(u * r + V(0f, 0.06f, 0f), v * r + V(0f, 0.06f, 0f), v * (r - 0.6f) + V(0f, 0.05f, 0f), u * (r - 0.6f) + V(0f, 0.05f, 0f), CastleStuff.Rock, CastleColours.Granite, Vector3.up);
+        }
+    }
+
+    public const float RaftLong = 4f, RaftHalf = 1.2f, RaftMast = 4.4f;
+
+    static void Raft(CastleShape s, Vector3 at, float degrees)
+    {
+        s.Frame(at, degrees);
+        for (int k = 0; k < 7; k++)
+        {
+            float z = (k - 3f) * RaftHalf * 2f / 7f, e = 0.25f * Seeded.Unit(CastleIsleRock.Seed, k, 271);
+            s.Tube(new[] { V(-RaftLong * 0.5f - e, 0.02f, z), V(RaftLong * 0.5f + e, 0.02f, z) }, new[] { 0.21f, 0.2f }, 8, CastleStuff.Wood, CastleColours.Pale * (0.8f + 0.2f * e), true);
+        }
+        foreach (float x in new[] { -1.7f, 0.3f, 1.8f }) s.Tube(new[] { V(x, 0.26f, -RaftHalf - 0.1f), V(x, 0.26f, RaftHalf + 0.1f) }, new[] { 0.08f, 0.08f }, 6, CastleStuff.Wood, CastleColours.Cedar, true);
+        s.Solid(-RaftLong * 0.5f, RaftLong * 0.5f, -0.4f, 0.22f, -RaftHalf, RaftHalf);
+        s.Post(0.6f, 0f, 0.1f, RaftMast, 0.07f, CastleStuff.Wood, CastleColours.Cedar, 7, 0.05f);
+        foreach (float y in new[] { 1f, 3.9f }) s.Tube(new[] { V(0.68f, y, -1.25f), V(0.68f, y, 1.25f) }, new[] { 0.04f, 0.04f }, 5, CastleStuff.Wood, CastleColours.Cedar, true);
+        for (int k = 0; k < 6; k++)
+        {
+            float a = k / 6f, b = (k + 1f) / 6f, xa = 0.74f + 0.28f * Mathf.Sin(a * Mathf.PI), xb = 0.74f + 0.28f * Mathf.Sin(b * Mathf.PI);
+            s.Quad(V(xa, 1f + 2.9f * a, -1.2f), V(xa, 1f + 2.9f * a, 1.2f), V(xb, 1f + 2.9f * b, 1.2f), V(xb, 1f + 2.9f * b, -1.2f), CastleStuff.Plaster, CastleColours.Lime, Vector3.right);
+        }
+    }
+
     public static void Lights(CastleShape s, CastleIsle isle)
     {
         var plan = isle.land.plan;
-        foreach (var (name, every, first) in new[] { ("the low way", 17, 34), ("the cherry way", 19, 12), ("the pond's shore", 16, 12), ("the village street", 22, 24), ("the channel path", 30, 20) })
+        foreach (var (name, every, first) in new[] { ("the low way", 12, 34), ("the cherry way", 15, 12), ("the pond's shore", 16, 12), ("the village street", 15, 24), ("the channel path", 30, 20) })
         {
             var w = plan.Way(name);
             int side = 1;
@@ -140,7 +178,7 @@ public static class CastleSites
                     var p = w.Beside(k, e * (w.half + 0.55f));
                     bool taken = isle.Crossed(p) || Mathf.Abs(isle.land.Height(p) - w.high[k]) > 0.45f || isle.land.fields.Holds(p, 0.3f);
                     foreach (var o in plan.ways) if (o != w && o.Off(p, out _) < o.half + 0.5f) taken = true;
-                    foreach (var q in plan.plots) if (q.Off(p) < 0.5f) taken = true;
+                    foreach (var q in plan.plots) if (q.Off(p) < 2.6f) taken = true;
                     if (taken) continue;
                     CastleSmall.Lantern(s, new Vector3(p.x, isle.land.Height(p), p.y), Mathf.Atan2(w.ahead[k].y, w.ahead[k].x) * Mathf.Rad2Deg, isle.lamps);
                     break;
@@ -161,8 +199,12 @@ public static class CastleSites
             }
         }
         var seat = plan.Of("the lookout");
-        CastleSmall.Bench(s, new Vector3(seat.at.x, seat.high, seat.at.y - 4.6f), 180f);
-        CastleSmall.Bench(s, new Vector3(seat.at.x + 3.6f, seat.high, seat.at.y - 3.4f), 218f);
+        var view = Free(plan, "the lookout", new Vector2(-0.1f, -1f));
+        foreach (float a in new[] { -0.32f, 0.32f })
+        {
+            var d = new Vector2(view.x * Mathf.Cos(a) - view.y * Mathf.Sin(a), view.x * Mathf.Sin(a) + view.y * Mathf.Cos(a));
+            CastleSmall.Bench(s, new Vector3(seat.at.x + d.x * 5.4f, seat.high, seat.at.y + d.y * 5.4f), Faces(d));
+        }
     }
 
     public static void Rocks(CastleShape s, CastleIsleLand land, Func<Vector2, float, bool> taken)
@@ -173,7 +215,7 @@ public static class CastleSites
             var p = new Vector2(Seeded.Unit(CastleIsleRock.Seed, k, 251) * 720f - 340f, Seeded.Unit(CastleIsleRock.Seed, k, 252) * 700f - 280f);
             float h = land.Height(p), inland = CastleIsleRock.Inland(p), tor = CastleIsleRock.Noise(p, 23f, 31), size = Mathf.Lerp(0.6f, 3.6f, Mathf.Pow(Seeded.Unit(CastleIsleRock.Seed, k, 253), 3f));
             bool ridge = h > 62f && tor > 0.05f, shore = h > -1.6f && h < 3.2f && inland < 12f && (p - new Vector2(-95f, -230f)).magnitude > 96f, slope = h > 12f && tor > 0.45f;
-            if (!ridge && !shore && !slope || taken(p, size + 0.8f)) continue;
+            if (!ridge && !shore && !slope || taken(p, size * 2f + 1f)) continue;
             put++;
             CastleSmall.Boulder(s, new Vector3(p.x, h + size * 0.12f, p.y), V(size * 1.2f, size * 0.85f, size), k, CastleColours.Granite * (0.82f + 0.22f * Seeded.Unit(CastleIsleRock.Seed, k, 254)));
         }

@@ -13,9 +13,11 @@ public sealed class CastleHouses
 
     static float U(int seed, int k) => Seeded.Unit(CastleIsleRock.Seed, seed * 31 + k, 201);
 
+    public static bool Shop(int seed) => U(seed, 2) < 0.6f;
+
     static void Frame(CastleShape s, float a, float b, float floor, float top, Color wood, bool openFront, Hole[] front, Hole[] back, Hole[] sides, CastleStuff wall, Color paint)
     {
-        s.Box(-a - 0.1f, a + 0.1f, -0.8f, floor, -b - 0.1f, b + 0.1f, CastleStuff.Stone, CastleColours.Granite, Sides.Round);
+        s.Box(-a - 0.1f, a + 0.1f, -0.8f, floor, -b - 0.1f, b + 0.1f, CastleStuff.Rock, CastleColours.Granite, Sides.Round);
         s.Quad(V(-a, floor, -b), V(a, floor, -b), V(a, floor, b), V(-a, floor, b), CastleStuff.Mat, CastleColours.Mat, Vector3.up);
         s.Room(-a + 0.05f, a - 0.05f, floor - 0.05f, top + 0.4f, -b + 0.05f, b - 0.05f, openFront ? 0.55f : 0.42f);
         s.Quad(V(-a, top, -b), V(a, top, -b), V(a, top, b), V(-a, top, b), CastleStuff.Boards, cedar, Vector3.down);
@@ -43,8 +45,7 @@ public sealed class CastleHouses
 
     static void Doorstep(CastleShape s, float x, float b, float floor, float half = 0.8f)
     {
-        int n = Mathf.Max(1, Mathf.CeilToInt(floor / 0.24f) - 1);
-        for (int k = 0; k < n; k++) s.Box(x - half, x + half, -0.6f, floor * (n - k) / (n + 1f), -b - 0.1f - 0.36f * (k + 1), -b - 0.1f - 0.36f * k, CastleStuff.Rock, CastleColours.Granite, Sides.Lid);
+        for (int k = 0; k < 4; k++) s.Box(x - half, x + half, -1.4f, floor - 0.24f * (k + 1), -b - 0.1f - 0.36f * (k + 1), -b - 0.1f - 0.36f * k, CastleStuff.Rock, CastleColours.Granite, Sides.Lid);
     }
 
     static void Shutters(CastleShape s, Hole[] all, float line, float floor, bool paper)
@@ -66,12 +67,18 @@ public sealed class CastleHouses
         int seed = p.seed;
         float a = p.halfX, b = p.halfZ, floor = 0.36f, top = floor + 2.55f;
         s.Frame(new Vector3(p.at.x, p.high, p.at.y), p.degrees);
-        bool thatch = U(seed, 1) < 0.38f, shop = U(seed, 2) < 0.6f, board = U(seed, 3) < 0.45f;
+        bool thatch = U(seed, 1) < 0.38f, shop = Shop(seed), board = U(seed, 3) < 0.45f;
         var front = new[] { new Hole(-a * 0.42f, 1.05f, 0f, 2.05f), new Hole(a * 0.42f, 1.5f, 0.55f, 1.35f) };
         var back = new[] { new Hole(a * 0.3f, 1.1f, 0.8f, 1f) };
         var sides = new[] { new Hole(b * 0.2f, 1f, 1f, 0.9f) };
         Frame(s, a, b, floor, top, U(seed, 4) < 0.5f ? cedar : dark, shop, front, back, sides, board ? CastleStuff.Boards : CastleStuff.Plaster, board ? cedar * 1.05f : U(seed, 5) < 0.5f ? white : CastleColours.Clay);
-        Doorstep(s, shop ? 0f : front[0].mid, b, floor, shop ? a * 0.8f : 0.75f);
+        float door = shop ? 0f : front[0].mid, open = shop ? a * 0.8f : 0.75f;
+        Doorstep(s, door, b, floor, open);
+        s.fitted = 1.8f;
+        if (door - open > -a) s.Box(-a - 1.3f, door - open, -3f, 0.05f, -b - 1.5f, -b - 0.7f, CastleStuff.Stone, CastleColours.Granite, Sides.Lid);
+        if (door + open < a) s.Box(door + open, a + 1.3f, -3f, 0.05f, -b - 1.5f, -b - 0.7f, CastleStuff.Stone, CastleColours.Granite, Sides.Lid);
+        foreach (float x in new[] { -a - 1.3f, a + 0.8f }) s.Box(x, x + 0.5f, -3f, 0.05f, -b - 0.7f, b + 1f, CastleStuff.Stone, CastleColours.Granite, Sides.Lid);
+        s.fitted = 1f;
         if (!shop) Shutters(s, front, -b + 0.08f, floor, true);
         Shutters(s, back, b - 0.08f, floor, true);
         if (shop)
@@ -95,7 +102,7 @@ public sealed class CastleHouses
         if (thatch)
         {
             s.roofing = CastleStuff.Thatch;
-            s.Crown(0f, 0f, a, b, top - 0.28f, 0.95f, 3.3f, CastleColours.Reed, trim, 0.1f, false, false);
+            s.Crown(0f, 0f, a, b, top - 0.28f, 0.95f, 3.3f, CastleColours.Roof, trim, 0.1f, false, false);
             s.roofing = CastleStuff.Tile;
         }
         else s.Crown(0f, 0f, a, b, top - 0.2f, 0.95f, 2.1f, CastleColours.Slate, trim, 0.14f, false, false);
@@ -198,7 +205,7 @@ public sealed class CastleHouses
             line[k] = V(Mathf.Lerp(x0, x1, t), y - 0.3f * (1f - (2f * t - 1f) * (2f * t - 1f)), z);
             thick[k] = 0.05f + 0.06f * (1f - Mathf.Abs(2f * t - 1f));
         }
-        s.Tube(line, thick, 7, CastleStuff.Rope, CastleColours.Straw);
+        s.Tube(line, thick, 7, CastleStuff.Rope, CastleColours.Cord);
         for (int k = 2; k <= 8; k += 2)
             for (int j = 0; j < 3; j++)
             {
@@ -266,7 +273,7 @@ public sealed class CastleHouses
         foreach (var (x, z) in new[] { (-0.5f, -0.2f), (0.1f, -0.7f) }) s.Tube(new[] { V(x, floor, z), V(x, floor + 0.04f, z), V(x, floor + 0.1f, z) }, new[] { 0.035f, 0.06f, 0.07f }, 8, CastleStuff.Bronze, new Color(0.30f, 0.24f, 0.20f));
         CastleRooms.Scroll(s, V(a - 0.18f, floor + 0.7f, 1.2f), true);
         s.roofing = CastleStuff.Thatch;
-        s.Crown(0f, -0.3f, a, b + 0.55f, top - 0.2f, 0.85f, 2.7f, CastleColours.Reed, cedar, 0.08f, false, false);
+        s.Crown(0f, -0.3f, a, b + 0.55f, top - 0.2f, 0.85f, 2.7f, CastleColours.Roof, cedar, 0.08f, false, false);
         s.roofing = CastleStuff.Tile;
         lamps.Add((s.World(V(0f, floor + 1.7f, 0f)), 5f));
     }

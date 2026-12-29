@@ -9,7 +9,7 @@
   </ItemGroup>
   <ItemGroup Condition="'$(Quick)' != ''">
     <Reference Include="../../World/bin/Release/net8.0/Boat.World.dll" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/IslandMaker/CastleIsle/*.cs" Link="Quick/%(Filename)%(Extension)" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/CastleIsle/*.cs" Link="Quick/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(Quick)' != ''">
     <Compile Include="../../../unity/Assets/Boat/Scripts/Kit/Island*Pictures.cs;../../../unity/Assets/Boat/Scripts/Kit/IslandSprayC*.cs;../../../unity/Assets/Boat/Scripts/Kit/IslandSprayForest.cs;../../../unity/Assets/Boat/Scripts/Kit/IslandSprayPaint.cs" Link="Quick/%(Filename)%(Extension)" />

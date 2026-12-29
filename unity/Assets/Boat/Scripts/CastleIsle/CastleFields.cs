@@ -4,8 +4,8 @@ using UnityEngine;
 // The rice terraces (#1823), as people lay them on a slope: every edge follows the ground's own contour, a level each Step metres, so no field is square; each level parted by low banks into fields of nine to nineteen metres; a wall of field stone or grassed earth down to the next; the water let in at the top from the channel and stepping down through a notch in every bank. In flower time they stand flooded, just before planting, with the seedlings in one bed. Over the land's own height smoothed (`lies`) and how far inside the fields' edge one is (`within`), on a grid of Cell metres.
 public sealed class CastleFields
 {
-    public const float Step = 1.35f, Cell = 2f, Rim = 0.22f, Wet = 0.11f;
-    const int X0 = -186, Y0 = -186, Many = 62, Deep = 106;
+    public const float Step = 1.35f, Cell = 1.6f, Rim = 0.22f, Wet = 0.11f;
+    const int X0 = -186, Y0 = -186, Many = 77, Deep = 132;
     readonly float[] lies = new float[Many * Deep], within = new float[Many * Deep], falls = new float[Many * Deep];
     readonly CastleIsleLand land;
     public readonly CastleShape banks = new(), water = new(), notches = new();
@@ -61,12 +61,8 @@ public sealed class CastleFields
         d = Mathf.Min(d, plan.Way("the high way").Off(p, out _) - 5.5f);
         d = Mathf.Min(d, plan.Way("the channel path").Off(p, out float along) - 2.7f);
         d = Mathf.Min(d, (p - plan.Of("the temple").at).magnitude - 18f);
-        d = Mathf.Min(d, CastleIsleLand.PondOff(p) - 9f);
-        foreach (var st in land.worn.streams.all)
-        {
-            if (st.many < 50) continue;
-            for (int q = 0; q < st.many; q += 2) d = Mathf.Min(d, (land.worn.Station(st, q) - p).magnitude - 3.4f);
-        }
+        d = Mathf.Min(d, CastlePond.Off(p) - 9f);
+        d = Mathf.Min(d, land.worn.FromStreams(p, 49) - 3.4f);
         d = Mathf.Min(d, (lies[c] - 3.6f) * 4f);
         d = Mathf.Min(d, (0.40f - falls[c]) * 30f);
         var path = plan.Way("the channel path");
@@ -94,18 +90,23 @@ public sealed class CastleFields
             for (int i = 0; i < CastleIsleLand.Wide; i++)
             {
                 var p = CastleIsleLand.At(i, j);
-                if (!Holds(p, 1f)) continue;
+                if (!Holds(p, 0f)) continue;
                 int c = j * CastleIsleLand.Wide + i;
                 float inside = Read(within, p), level = Level(LevelOf(Lies(p) - 0.5f * Read(falls, p)));
-                land.high[c] = Mathf.Lerp(land.high[c], Mathf.Min(land.high[c], level - 0.55f), Mathf.Clamp01(inside + 0.7f));
+                land.high[c] = Mathf.Lerp(land.high[c], Mathf.Min(land.high[c], level - 0.55f), Mathf.Clamp01(inside * 0.9f));
             }
+    }
+
+    static float Bank(Vector2 p, int k)
+    {
+        float wide = Mathf.Lerp(9f, 19f, Seeded.Unit(CastleIsleRock.Seed, k, 141)), u = (p.y * 0.86f - p.x * 0.28f + 1.6f * CastleIsleRock.Noise(p, 14f, 143)) / wide + Seeded.Unit(CastleIsleRock.Seed, k, 142);
+        return Mathf.Min(u - Mathf.Floor(u), 1f - (u - Mathf.Floor(u))) * wide;
     }
 
     static float Parts(Vector2 p, int k, float h, float fall, float inside)
     {
-        float wide = Mathf.Lerp(9f, 19f, Seeded.Unit(CastleIsleRock.Seed, k, 141)), u = (p.y * 0.86f - p.x * 0.28f + 1.6f * CastleIsleRock.Noise(p, 14f, 143)) / wide + Seeded.Unit(CastleIsleRock.Seed, k, 142);
-        float bank = Mathf.Min(u - Mathf.Floor(u), 1f - (u - Mathf.Floor(u))) * wide - 0.34f, lower = (h - Level(k)) / fall - 0.62f, upper = (Level(k + 1) - h) / fall - 0.28f;
-        return Mathf.Min(Mathf.Min(lower, upper), Mathf.Min(bank, inside - 0.6f));
+        float lower = (h - Level(k)) / fall - 0.62f, upper = (Level(k + 1) - h) / fall - 0.28f;
+        return Mathf.Min(Mathf.Min(lower, upper), Mathf.Min(Bank(p, k) - 0.36f, inside - 0.6f));
     }
 
     readonly struct Spot
@@ -146,27 +147,41 @@ public sealed class CastleFields
 
     void Face(int a, int b, int c)
     {
+        Spot Of(int i) => new(At(i), lies[i], within[i], 0f, falls[i]);
+        Spot[] all = { Of(a), Of(b), Of(c) };
         float low = Mathf.Min(lies[a], Mathf.Min(lies[b], lies[c])), high = Mathf.Max(lies[a], Mathf.Max(lies[b], lies[c]));
         for (int k = LevelOf(low); k <= LevelOf(high); k++)
         {
-            Spot Of(int i) => new(At(i), lies[i], within[i], Parts(At(i), k, lies[i], falls[i], within[i]), falls[i]);
-            float y = Level(k), top = Level(k + 1);
-            var on = Cut(Cut(Cut(new List<Spot> { Of(a), Of(b), Of(c) }, s => s.h - y), s => top - s.h), s => s.inside);
-            if (on.Count < 3) continue;
-            Flat(water, Cut(on, s => s.wet + 0.08f), s => y + Wet, CastleStuff.Water, new Color(0.40f, 0.37f, 0.28f));
-            var rim = Cut(on, s => -s.wet);
-            Flat(banks, rim, s => y + Mathf.Lerp(Wet - 0.06f, Rim, Mathf.Clamp01(-s.wet / 0.3f)), CastleStuff.Moss, Green(on[0].p));
-            for (int q = 0; q < on.Count; q++)
-            {
-                Spot s = on[q], t = on[(q + 1) % on.Count];
-                if ((s.p - t.p).sqrMagnitude < 1e-5f) continue;
-                bool edge = Mathf.Abs(s.h - y) < 0.002f && Mathf.Abs(t.h - y) < 0.002f, end = Mathf.Abs(s.inside) < 0.002f && Mathf.Abs(t.inside) < 0.002f;
-                if (edge || end) Wall(s.p, t.p, y - (end ? 1.6f : Step + 0.35f), y + Rim, on, edge && CastleIsleRock.Noise(s.p, 21f, 151) > -0.15f);
-            }
+            float near = 9f;
+            foreach (var s in all) near = Mathf.Min(near, Bank(s.p, k));
+            Laid(all, k, near < 1.05f);
         }
     }
 
-    static Color Green(Vector2 p) => Color.Lerp(new Color(0.36f, 0.40f, 0.20f), new Color(0.50f, 0.47f, 0.29f), 0.5f + 0.5f * CastleIsleRock.Noise(p, 9f, 153));
+    void Laid(Spot[] all, int k, bool finer)
+    {
+        if (finer)
+        {
+            Spot p = Spot.Mix(all[0], all[1], 0.5f), q = Spot.Mix(all[1], all[2], 0.5f), r = Spot.Mix(all[2], all[0], 0.5f);
+            foreach (var part in new[] { new[] { all[0], p, r }, new[] { p, all[1], q }, new[] { r, q, all[2] }, new[] { p, q, r } }) Laid(part, k, false);
+            return;
+        }
+        float y = Level(k), top = Level(k + 1);
+        var corners = new List<Spot>();
+        foreach (var s in all) corners.Add(new Spot(s.p, s.h, s.inside, Parts(s.p, k, s.h, s.fall, s.inside), s.fall));
+        var on = Cut(Cut(Cut(corners, s => s.h - y), s => top - s.h), s => s.inside);
+        if (on.Count < 3) return;
+        Flat(water, Cut(on, s => s.wet + 0.08f), s => y + Wet, CastleStuff.Water, new Color(0.40f, 0.37f, 0.28f));
+        Flat(banks, Cut(on, s => -s.wet), s => Eased(s.p, s.inside, y + Mathf.Lerp(Wet - 0.06f, Rim, Mathf.Clamp01(-s.wet / 0.3f))), CastleStuff.Moss, Green(on[0].p));
+        for (int q = 0; q < on.Count; q++)
+        {
+            Spot s = on[q], t = on[(q + 1) % on.Count];
+            if ((s.p - t.p).sqrMagnitude < 1e-5f) continue;
+            if (Mathf.Abs(s.h - y) < 0.002f && Mathf.Abs(t.h - y) < 0.002f) Wall(s.p, t.p, y - Step - 0.35f, y + Rim, lies, CastleIsleRock.Noise((s.p + t.p) * 0.5f, 21f, 151) > -0.15f);
+        }
+    }
+
+    static Color Green(Vector2 p) => Color.Lerp(new Color(0.27f, 0.33f, 0.16f), new Color(0.40f, 0.38f, 0.22f), 0.5f + 0.5f * CastleIsleRock.Noise(p, 9f, 153));
 
     static void Flat(CastleShape to, List<Spot> on, System.Func<Spot, float> high, CastleStuff stuff, Color c)
     {
@@ -176,49 +191,65 @@ public sealed class CastleFields
         for (int k = 1; k + 1 < on.Count; k++) to.Tri(first, first + k, first + k + 1);
     }
 
-    void Wall(Vector2 a, Vector2 b, float low, float high, List<Spot> on, bool stone)
+    float Eased(Vector2 p, float inside, float high) => Mathf.Lerp(CastleIsleLand.Read(land.high, p) - 0.04f, high, CastleIsleRock.Smooth(0f, 1.1f, inside));
+
+    static Vector2 Down(float[] g, Vector2 p)
     {
-        var mid = Vector2.zero;
-        foreach (var s in on) mid += s.p / on.Count;
-        var n = new Vector2(b.y - a.y, a.x - b.x).normalized;
-        if (Vector2.Dot(n, (a + b) * 0.5f - mid) < 0f) n = -n;
-        float lean = (high - low) * (stone ? 0.12f : 0.28f);
-        float u = Vector2.Dot(a, (b - a).normalized), v = u + (b - a).magnitude;
+        var d = new Vector2(Read(g, p - new Vector2(1.2f, 0f)) - Read(g, p + new Vector2(1.2f, 0f)), Read(g, p - new Vector2(0f, 1.2f)) - Read(g, p + new Vector2(0f, 1.2f)));
+        return d.sqrMagnitude > 1e-8f ? d.normalized : new Vector2(0f, -1f);
+    }
+
+    void Wall(Vector2 a, Vector2 b, float low, float high, float[] over, bool stone)
+    {
+        Vector2 n = Down(over, a), m = Down(over, b);
+        float lean = (high - low) * (stone ? 0.12f : 0.28f), u = Vector2.Dot(a, (b - a).normalized), v = u + (b - a).magnitude;
         int k = banks.at.Count;
-        var up = new Vector3(n.x, stone ? 0.15f : 0.4f, n.y);
+        Vector3 up = new(n.x, stone ? 0.15f : 0.4f, n.y), other = new(m.x, up.y, m.y);
         var stuff = stone ? CastleStuff.Stone : CastleStuff.Moss;
-        var c = stone ? CastleColours.Granite * 0.86f : Green(a) * 0.9f;
+        Color c = stone ? CastleColours.Granite * 0.86f : Green(a) * 0.9f, d = stone ? c : Green(b) * 0.9f;
         banks.Corner(new Vector3(a.x + n.x * lean, low, a.y + n.y * lean), up, new Vector2(u, 0f) * 1.5f, stuff, c);
-        banks.Corner(new Vector3(b.x + n.x * lean, low, b.y + n.y * lean), up, new Vector2(v, 0f) * 1.5f, stuff, c);
-        banks.Corner(new Vector3(b.x, high, b.y), up, new Vector2(v, high - low) * 1.5f, stuff, c);
-        banks.Corner(new Vector3(a.x, high, a.y), up, new Vector2(u, high - low) * 1.5f, stuff, c);
+        banks.Corner(new Vector3(b.x + m.x * lean, low, b.y + m.y * lean), other, new Vector2(v, 0f) * 1.5f, stuff, d);
+        banks.Corner(new Vector3(b.x, Eased(b, Read(within, b), high), b.y), other, new Vector2(v, high - low) * 1.5f, stuff, d);
+        banks.Corner(new Vector3(a.x, Eased(a, Read(within, a), high), a.y), up, new Vector2(u, high - low) * 1.5f, stuff, c);
         banks.Tri(k, k + 1, k + 2);
         banks.Tri(k, k + 2, k + 3);
     }
 
+    static readonly Color broken = new(0.8f, 0.8f, 0.8f);
+
     void Notches()
     {
-        for (int k = 1; k < 26; k++)
-            for (int turn = 0; turn < 2; turn++)
-            {
-                float want = Mathf.Lerp(0.2f, 0.8f, Seeded.Unit(CastleIsleRock.Seed, k * 2 + turn, 161));
-                var found = new List<(Vector2 p, Vector2 down)>();
-                for (int c = 0; c < lies.Length - Many - 1; c++)
-                {
-                    if (within[c] < 1.6f || c % Many > Many - 2) continue;
-                    float a = lies[c] - Level(k), b = lies[c + 1] - Level(k);
-                    if (a >= 0f == b >= 0f) continue;
-                    var p = At(c) + new Vector2(Cell * a / (a - b), 0f);
-                    var d = new Vector2(Lies(p - new Vector2(1.5f, 0f)) - Lies(p + new Vector2(1.5f, 0f)), Lies(p - new Vector2(0f, 1.5f)) - Lies(p + new Vector2(0f, 1.5f))).normalized;
-                    if (Parts(p - d * 0.9f, k, Lies(p - d * 0.9f), Read(falls, p), Read(within, p)) > 0f) found.Add((p, d));
-                }
-                if (found.Count == 0) continue;
-                var (at, down) = found[Mathf.Clamp((int)(want * found.Count), 0, found.Count - 1)];
-                Vector3 l = new Vector3(-down.y, 0f, down.x) * 0.24f, d3 = new Vector3(down.x, 0f, down.y), o = new Vector3(at.x, 0f, at.y);
-                float high = Level(k) + Wet + 0.02f, low = Level(k - 1) + Wet;
-                notches.Quad(o - d3 * 0.85f - l + Vector3.up * high, o - d3 * 0.85f + l + Vector3.up * high, o + d3 * 0.12f + l + Vector3.up * (high + 0.13f), o + d3 * 0.12f - l + Vector3.up * (high + 0.13f), CastleStuff.Fall, Color.white, Vector3.up);
-                notches.Quad(o + d3 * 0.12f - l + Vector3.up * (high + 0.13f), o + d3 * 0.12f + l + Vector3.up * (high + 0.13f), o + d3 * 0.5f + l + Vector3.up * low, o + d3 * 0.5f - l + Vector3.up * low, CastleStuff.Fall, Color.white, d3 + Vector3.up * 0.2f);
-            }
+        for (int n = 2; n < 52; n++)
+        {
+            int k = n / 2;
+            var found = Lips(k);
+            if (found.Count == 0) continue;
+            float want = Mathf.Lerp(0.2f, 0.8f, Seeded.Unit(CastleIsleRock.Seed, n, 161));
+            var (at, down) = found[Mathf.Clamp((int)(want * found.Count), 0, found.Count - 1)];
+            Notch(k, at, down);
+        }
+    }
+
+    List<(Vector2 p, Vector2 down)> Lips(int k)
+    {
+        var found = new List<(Vector2 p, Vector2 down)>();
+        for (int c = 0; c < lies.Length - Many - 1; c++)
+        {
+            float a = lies[c] - Level(k), b = lies[c + 1] - Level(k);
+            if (within[c] < 1.6f || c % Many > Many - 2 || a >= 0f == b >= 0f) continue;
+            var p = At(c) + new Vector2(Cell * a / (a - b), 0f);
+            var d = Down(lies, p);
+            if (Parts(p - d * 0.9f, k, Lies(p - d * 0.9f), Read(falls, p), Read(within, p)) > 0f) found.Add((p, d));
+        }
+        return found;
+    }
+
+    void Notch(int k, Vector2 at, Vector2 down)
+    {
+        Vector3 l = new Vector3(-down.y, 0f, down.x) * 0.24f, d = new Vector3(down.x, 0f, down.y), o = new Vector3(at.x, 0f, at.y);
+        Vector3 high = Vector3.up * (Level(k) + Wet + 0.02f), lip = high + Vector3.up * 0.13f, low = Vector3.up * (Level(k - 1) + Wet);
+        notches.Quad(o - d * 0.62f - l + high, o - d * 0.62f + l + high, o + d * 0.12f + l + lip, o + d * 0.12f - l + lip, CastleStuff.Fall, broken, Vector3.up);
+        notches.Quad(o + d * 0.12f - l + lip, o + d * 0.12f + l + lip, o + d * 0.5f + l + low, o + d * 0.5f - l + low, CastleStuff.Fall, broken, d + Vector3.up * 0.2f);
     }
 
     void Seedlings()

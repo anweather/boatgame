@@ -46,7 +46,7 @@ public static class CastleIsleRoute
         for (int c = goal; c >= 0; c = back[c]) line.Add(CastleIsleWorn.At(c));
         line.Reverse();
         line[0] = from;
-        line[^1] = to;
+        line[line.Count - 1] = to;
         return Thinned(line);
     }
 

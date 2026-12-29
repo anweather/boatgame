@@ -50,7 +50,7 @@ public sealed class CastleIsleWay
 
     public Vector2 Beside(int k, float left) => at[k] + Left(k) * left;
 
-    public void Climb(System.Func<Vector2, float> ground, float first, float last, float least)
+    public void Climb(System.Func<Vector2, float> ground, float first, float last, float least, float flatFirst = 0f, float flatLast = 0f)
     {
         int n = at.Length;
         var was = new float[n];
@@ -68,15 +68,19 @@ public sealed class CastleIsleWay
         }
         for (int turn = 0; turn < 400; turn++)
         {
-            high[0] = first;
-            high[n - 1] = last;
+            Ends();
             for (int k = 1; k < n; k++) high[k] = Mathf.Clamp(high[k], high[k - 1] - steepest, high[k - 1] + steepest);
-            high[n - 1] = last;
+            Ends();
             for (int k = n - 2; k >= 0; k--) high[k] = Mathf.Clamp(high[k], high[k + 1] - steepest, high[k + 1] + steepest);
             for (int k = 1; k + 1 < n; k++) high[k] = Mathf.Lerp(high[k], (high[k - 1] + high[k + 1]) * 0.5f, 0.6f);
         }
-        high[0] = first;
-        high[n - 1] = last;
+        Ends();
+
+        void Ends()
+        {
+            for (int k = 0; k <= Mathf.Min(flatFirst, n * 0.4f); k++) high[k] = first;
+            for (int k = 0; k <= Mathf.Min(flatLast, n * 0.4f); k++) high[n - 1 - k] = last;
+        }
     }
 
     public float Off(Vector2 p, out float station)
@@ -84,6 +88,21 @@ public sealed class CastleIsleWay
         float best = 1e9f;
         station = 0f;
         for (int k = 0; k + 1 < at.Length; k++)
+        {
+            Vector2 d = at[k + 1] - at[k], e = p - at[k];
+            float t = Mathf.Clamp01(Vector2.Dot(e, d) / d.sqrMagnitude), off = (e - d * t).sqrMagnitude;
+            if (off >= best) continue;
+            best = off;
+            station = k + t;
+        }
+        return Mathf.Sqrt(best);
+    }
+
+    public float Off(Vector2 p, int near, out float station)
+    {
+        float best = 1e9f;
+        station = near;
+        for (int k = Mathf.Max(0, near - 4); k < Mathf.Min(at.Length - 1, near + 4); k++)
         {
             Vector2 d = at[k + 1] - at[k], e = p - at[k];
             float t = Mathf.Clamp01(Vector2.Dot(e, d) / d.sqrMagnitude), off = (e - d * t).sqrMagnitude;

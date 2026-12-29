@@ -14,30 +14,25 @@ public sealed class CastleWalker
     {
         this.ground = ground;
         this.solids = solids;
-        int many = solids.Length / Each;
         first = new int[Cells * Cells + 1];
-        for (int turn = 0; turn < 2; turn++)
-        {
-            if (turn == 1)
-            {
-                for (int c = 0; c < Cells * Cells; c++) first[c + 1] += first[c];
-                listed = new int[first[Cells * Cells]];
-            }
-            for (int s = 0; s < many; s++)
-            {
-                float a = solids[s * Each], b = solids[s * Each + 1], u = solids[s * Each + 2], v = solids[s * Each + 3], cos = Math.Abs(solids[s * Each + 4]), sin = Math.Abs(solids[s * Each + 5]), across = u * cos + v * sin + 0.4f, along = u * sin + v * cos + 0.4f;
-                int i0 = At(a - across), i1 = At(a + across), j0 = At(b - along), j1 = At(b + along);
-                for (int j = j0; j <= j1; j++)
-                    for (int i = i0; i <= i1; i++)
-                    {
-                        int c = j * Cells + i;
-                        if (turn == 0) first[c + 1]++;
-                        else listed[--first[c + 1]] = s;
-                    }
-            }
-        }
-        for (int c = 0; c < Cells * Cells; c++) first[c] = first[c + 1];
-        first[Cells * Cells] = listed.Length;
+        int many = solids.Length / Each;
+        for (int s = 0; s < many; s++)
+            foreach (int c in Beneath(s)) first[c + 1]++;
+        for (int c = 0; c < Cells * Cells; c++) first[c + 1] += first[c];
+        listed = new int[first[Cells * Cells]];
+        var put = new int[Cells * Cells];
+        for (int s = 0; s < many; s++)
+            foreach (int c in Beneath(s)) listed[first[c] + put[c]++] = s;
+    }
+
+    int[] Beneath(int s)
+    {
+        int o = s * Each;
+        float cos = Math.Abs(solids[o + 4]), sin = Math.Abs(solids[o + 5]), across = solids[o + 2] * cos + solids[o + 3] * sin + 0.4f, along = solids[o + 2] * sin + solids[o + 3] * cos + 0.4f;
+        int i0 = At(solids[o] - across), j0 = At(solids[o + 1] - along), wide = At(solids[o] + across) - i0 + 1, deep = At(solids[o + 1] + along) - j0 + 1;
+        var all = new int[wide * deep];
+        for (int k = 0; k < all.Length; k++) all[k] = (j0 + k / wide) * Cells + i0 + k % wide;
+        return all;
     }
 
     static int At(float v) => Math.Max(0, Math.Min(Cells - 1, (int)Math.Floor((v + Half) / Cell)));
@@ -90,7 +85,7 @@ public sealed class CastleWalker
         float up = Under(px, pz, y) - y;
         if (up > Knee) return false;
         float l = (float)Math.Sqrt((px - x) * (px - x) + (pz - z) * (pz - z)), here = Ground(x, z);
-        if (l > 0f && y < here + 0.05f && (Ground(px, pz) - here) / l > Steepest) return false;
+        if (l > 0f && y < here + 0.05f && Ground(x + (px - x) / l * 0.5f, z + (pz - z) / l * 0.5f) - here > 0.5f * Steepest && Under(x + (px - x) / l * 0.5f, z + (pz - z) / l * 0.5f, y + 0.4f) - y > 0.5f * Steepest) return false;
         x = px;
         z = pz;
         return true;

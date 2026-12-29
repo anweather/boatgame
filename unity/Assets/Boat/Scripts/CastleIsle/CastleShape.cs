@@ -14,6 +14,7 @@ public sealed partial class CastleShape
     Vector3 origin;
     float cos = 1f, sin;
     public bool firm = true;
+    public float fitted = 1f;
 
     public int Triangles => tris.Count / 3;
     readonly List<(Vector3 low, Vector3 high, float open)> rooms = new();
@@ -72,7 +73,8 @@ public sealed partial class CastleShape
         if (Vector3.Dot(n, look) < 0f) n = -n;
         Vector3 along = (b - a).sqrMagnitude > 1e-10f ? (b - a).normalized : (c - d).normalized, over = Vector3.Cross(n, along);
         int k = at.Count;
-        foreach (var p in new[] { a, b, c, d }) Corner(p, n, new Vector2(Vector3.Dot(p, along), Vector3.Dot(p, over)), s, col);
+        float size = s == CastleStuff.Stone ? fitted : 1f;
+        foreach (var p in new[] { a, b, c, d }) Corner(p, n, new Vector2(Vector3.Dot(p, along), Vector3.Dot(p, over)) * size, s, col);
         Tri(k, k + 1, k + 2);
         Tri(k, k + 2, k + 3);
     }

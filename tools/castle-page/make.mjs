@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), args = process.argv.slice(2), flag = (n) => args.includes(n), out = resolve(args.find((a) => !a.startsWith('--')) ?? join(here, 'out/the-castle-island.html')), build = join(here, 'build');
-export const Asked = ['CastleWalker:new2,Put,Step,Under,Stops,Ground,x,y,z,stopped'];
+export const Asked = ['CastleWalker:new2,Put,Step,Under,Stops,Ground,x,y,z,stopped', 'CastleKoi:new0,Step,x,z,way,pace'];
 
 function rules() {
   const said = spawnSync('dotnet', [turner(), root, join(build, 'rules.js'), '--small', ...Asked], { encoding: 'utf8', maxBuffer: 1e8 }), told = JSON.parse(said.stdout || '{}');

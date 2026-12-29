@@ -28,6 +28,7 @@ if (process.argv[1]?.endsWith('look.mjs') && import.meta.url === pathToFileURL(r
         const c = window.castle, from = performance.now();
         c.see(view.key ? { ...c.views[view.key], ...view } : view);
         c.state.time = view.time ?? 12;
+        for (let i = 0; i < (view.wait ?? 20) * 10; i++) c.swim(0.1);
         c.draw();
         c.draw();
         return `${Math.round(performance.now() - from)} ms, ${Math.round(c.state.counted.triangles / 1000)} thousand triangles, ${c.state.counted.draws} draws, eye ${c.state.eye.map((e) => e.toFixed(1))}`;

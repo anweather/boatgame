@@ -41,6 +41,7 @@ public sealed class CastleCover
                 after[c * 4] = Share(Trodden(land, p, c));
                 after[c * 4 + 3] = Share(Tended(plan, p));
                 more[c * 4] = Share(petals[c]);
+                if (CastlePond.Off(p) < 0.1f) (after[c * 4 + 1], after[c * 4 + 3], more[c * 4]) = (255, 0, 0);
                 more[c * 4 + 3] = 255;
             }
         });
@@ -52,13 +53,15 @@ public sealed class CastleCover
     {
         Vector2 lo = CastleIslePlan.CourtMin, hi = CastleIslePlan.CourtMax;
         if (p.x > lo.x && p.x < hi.x && p.y > lo.y && p.y < hi.y) return 0.62f + 0.3f * CastleIsleRock.Noise(p, 9f, 103);
-        if (CastleIsleLand.PondOff(p) < 0.9f) return 0f;
-        return CastleIsleRock.Smooth(0.7f, -0.5f, land.trodden[c]);
+        if (CastlePond.Off(p) < 0.9f) return 0f;
+        float steep = c > Wide && c < Wide * (Wide - 1) ? new Vector2(land.high[c + 1] - land.high[c - 1], land.high[c + Wide] - land.high[c - Wide]).magnitude * 0.5f : 0f, shore = CastlePond.Off(p);
+        float round = shore > 1.2f && shore < 4.4f ? CastleIsleRock.Smooth(1.2f, 1.9f, shore) * CastleIsleRock.Smooth(4.4f, 3.6f, shore) * 0.9f : 0f;
+        return Mathf.Max(CastleIsleRock.Smooth(0.5f, -0.5f, land.walked[c]), round, CastleIsleRock.Smooth(0.5f, -0.7f, land.trodden[c]) * CastleIsleRock.Smooth(0.42f, 0.22f, steep) * (shore < 9f ? 0f : 1f));
     }
 
     static float Tended(CastleIslePlan plan, Vector2 p)
     {
-        float much = CastleIsleRock.Smooth(10f, 5f, CastleIsleLand.PondOff(p));
+        float much = CastleIsleRock.Smooth(10f, 5f, CastlePond.Off(p));
         foreach (string name in new[] { "the shrine", "the temple", "the tea room" })
         {
             var q = plan.Of(name);

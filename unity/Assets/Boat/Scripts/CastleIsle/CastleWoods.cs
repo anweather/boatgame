@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What grows on the castle island and why there (#1823). Before people: black pines behind the beaches, the first against salt and blown sand; dark glossy trees low down and in the gorges; red pine on the thin ground of the ridges; lighter woods between; and the wild cherry by itself among them all, oftener where it is sunny. After people: the ways, fields, village and castle cleared; above the village the woods cut by turns, some plots just cut and some half grown; and round the wild cherries of the pilgrims' two ways the other trees cleared and cherries planted, in flower at the foot, at their height half way, in bud at the top.
+// What grows on the castle island and why there (#1823). Before people: black pines behind the beaches, the first against salt and blown sand; dark glossy trees low down and in the gorges; red pine on the thin ground of the ridges; lighter woods between; and the wild cherry by itself among them all, oftener where it is sunny. After people: the ways, fields, village and castle cleared, and the slopes under the castle's walls kept open so that nobody comes up unseen; above the village the woods cut by turns, some plots just cut and some half grown; and round the wild cherries of the pilgrims' two ways the other trees cleared and cherries planted, in flower at the foot, at their height half way, in bud at the top.
 public sealed class CastleWoods
 {
     public readonly struct Stand
@@ -65,46 +65,44 @@ public sealed class CastleWoods
 
     void Wild()
     {
-        int n = (int)(2f * CastleIsleRock.Half / Apart);
-        for (int j = 2; j < n - 2; j++)
-            for (int i = 2; i < n - 2; i++)
-            {
-                float a = U(), b = U(), c = U(), d = U(), e = U();
-                var p = new Vector2((i + (j % 2) * 0.5f + (a - 0.5f) * 0.72f) * Apart - CastleIsleRock.Half, (j + (b - 0.5f) * 0.72f) * Apart - CastleIsleRock.Half);
-                float h = Read(land.before, p), inland = CastleIsleRock.Inland(p);
-                if (h < 2.3f || inland < 7f) continue;
-                float steep = Steep(land.before, p), sunny = Sunny(land.before, p), hollow = Hollow(land.before, p), lies = h + CastleIsleRock.Noise(p, 60f, 61) * 9f;
-                if (steep > 1.02f || steep > 0.74f && d > 0.35f) continue;
-                CastleTree tree;
-                float size = U(0.78f, 1.16f), turned = -1f;
-                if (inland < 30f + 8f * e && h < 24f)
-                {
-                    if (c > (steep < 0.3f ? 0.62f : 0.8f)) continue;
-                    tree = CastleTree.BlackPine;
-                    turned = Mathf.Atan2(-p.y, -p.x) + U(-0.6f, 0.6f);
-                }
-                else if (lies > 92f && c < 0.42f) continue;
-                else if (lies > 84f || hollow < -4.6f && h > 30f) tree = c < 0.72f ? CastleTree.RedPine : CastleTree.Oak;
-                else if (d < Mathf.Lerp(0.012f, 0.085f, Mathf.Clamp01(sunny * 1.4f + 0.25f)) && h > 12f) tree = CastleTree.WildCherry;
-                else if (hollow > 1.6f || lies < 44f) tree = c < 0.86f ? CastleTree.Glossy : CastleTree.Oak;
-                else tree = c < 0.46f ? CastleTree.Oak : c < 0.68f ? CastleTree.RedPine : CastleTree.Glossy;
-                if (tree is CastleTree.RedPine && lies > 84f) size *= 0.72f;
-                float tone = U(-0.7f, 0.9f);
-                bool cleared = taken(p, 2.6f), grove = !cleared && Grove(p, 0f) && tree != CastleTree.WildCherry;
-                if (cleared || grove)
-                {
-                    Put(tree, p, size, tone, Before, turned);
-                    continue;
-                }
-                float plot = Coppiced(p, h);
-                if (plot < 0f || tree is CastleTree.WildCherry or CastleTree.BlackPine)
-                {
-                    Put(tree, p, size, tone, Always, turned);
-                    continue;
-                }
-                Put(tree, p, size, tone, Before, turned);
-                if (plot > 0.05f) Put(c < 0.8f ? CastleTree.Oak : CastleTree.RedPine, p, size * plot, tone, After);
-            }
+        int n = (int)(2f * CastleIsleRock.Half / Apart) - 4;
+        for (int k = 0; k < n * n; k++)
+        {
+            int i = k % n + 2, j = k / n + 2;
+            var p = new Vector2((i + (j % 2) * 0.5f + U(-0.36f, 0.36f)) * Apart - CastleIsleRock.Half, (j + U(-0.36f, 0.36f)) * Apart - CastleIsleRock.Half);
+            float c = U(), d = U(), size = U(0.78f, 1.16f), tone = U(-0.7f, 0.9f), leans = U(-0.6f, 0.6f), steep = Steep(land.before, p);
+            if (Grows(p, c, d, steep) is not { } tree) continue;
+            if (steep > 0.74f) size *= 0.66f;
+            if (tree == CastleTree.RedPine && Read(land.before, p) > 84f) size *= 0.72f;
+            Rooted(tree, p, size, tone, tree == CastleTree.BlackPine ? Mathf.Atan2(-p.y, -p.x) + leans : -1f, c);
+        }
+    }
+
+    CastleTree? Grows(Vector2 p, float c, float d, float steep)
+    {
+        float h = Read(land.before, p), inland = CastleIsleRock.Inland(p), hollow = Hollow(land.before, p), lies = h + CastleIsleRock.Noise(p, 60f, 61) * 9f;
+        if (h < 2.3f || inland < 7f || steep > 1.02f || steep > 0.74f && d > 0.78f) return null;
+        if (inland < 30f + 8f * d && h < 24f) return c > (steep < 0.2f ? 0.62f : 0.94f) ? null : CastleTree.BlackPine;
+        if (lies > 92f && c < 0.34f) return null;
+        if (lies > 84f || hollow < -4.6f && h > 30f) return c < 0.72f ? CastleTree.RedPine : CastleTree.Oak;
+        if (d < Mathf.Lerp(0.012f, 0.085f, Mathf.Clamp01(Sunny(land.before, p) * 1.4f + 0.25f)) && h > 12f) return CastleTree.WildCherry;
+        if (hollow > 1.6f || lies < 44f) return c < 0.86f ? CastleTree.Glossy : CastleTree.Oak;
+        return c < 0.46f ? CastleTree.Oak : c < 0.68f ? CastleTree.RedPine : CastleTree.Glossy;
+    }
+
+    void Rooted(CastleTree tree, Vector2 p, float size, float tone, float turned, float c)
+    {
+        bool cherry = tree == CastleTree.WildCherry, gone = taken(p, 2.6f) || Watched(p) || !cherry && Grove(p, 0f);
+        float plot = cherry || tree == CastleTree.BlackPine ? -1f : Coppiced(p, Read(land.before, p));
+        Put(tree, p, size, tone, gone || plot >= 0f ? Before : Always, turned);
+        if (!gone && plot > 0.05f) Put(c < 0.8f ? CastleTree.Oak : CastleTree.RedPine, p, size * plot, tone, After);
+    }
+
+    public static bool Watched(Vector2 p)
+    {
+        var d = new Vector2(Mathf.Max(0f, Mathf.Max(CastleIslePlan.CourtMin.x - p.x, p.x - CastleIslePlan.CourtMax.x)), Mathf.Max(0f, Mathf.Max(CastleIslePlan.CourtMin.y - p.y, p.y - CastleIslePlan.CourtMax.y)));
+        float to = p.y < CastleIslePlan.CourtMin.y ? 46f : p.x < CastleIslePlan.CourtMin.x ? 15f : 24f;
+        return d.magnitude < to + 7f * CastleIsleRock.Noise(p, 21f, 281);
     }
 
     public static float Coppiced(Vector2 p, float h)
@@ -122,7 +120,7 @@ public sealed class CastleWoods
         if (off < 5.5f + more && s > 24f) return true;
         off = plan.Way("the cherry way").Off(p, out s);
         if (off < 15f + 5f * CastleIsleRock.Noise(p, 24f, 71) + more) return true;
-        float pond = CastleIsleLand.PondOff(p);
+        float pond = CastlePond.Off(p);
         return pond < 9f + more;
     }
 
@@ -157,22 +155,22 @@ public sealed class CastleWoods
         for (int k = 0; k < 40; k++)
         {
             float a = k * 2f * Mathf.PI / 40f;
-            var p = CastleIslePlan.PondAt + new Vector2(Mathf.Cos(a) * 26f, Mathf.Sin(a) * 22f);
+            var p = CastlePond.At + new Vector2(Mathf.Cos(a) * 26f, Mathf.Sin(a) * 22f);
             Try(p, 8.5f, U(0.86f, 1.05f));
         }
-        Put(CastleTree.OldCherry, CastleIslePlan.Islet + new Vector2(1.5f, 1.4f), 1f, 0.2f, After);
+        Put(CastleTree.OldCherry, CastlePond.At + new Vector2(1.5f, 1.4f), 1f, 0.2f, After);
         foreach (var (x, y) in new[] { (55f, -62f), (84f, -58f), (40f, -10f), (86f, -12f) }) Try(new Vector2(x, y), 5f, 0.95f);
     }
 
     void Bamboo()
     {
         var ways = new[] { plan.Way("the low way"), plan.Way("the high way"), plan.Way("the channel path") };
-        for (int k = 0; k < 900; k++)
+        for (int k = 0; k < 1500; k++)
         {
             var p = new Vector2(U(-190f, -44f), U(-60f, 52f));
             float grove = CastleIsleRock.Noise(p, 34f, 91);
-            if (grove < 0.12f || taken(p, 1.4f) || Grove(p, 2f) || Steep(land.high, p) > 0.8f || land.Height(p) < 14f) continue;
-            if (Mathf.Min(ways[1].Off(p, out _), ways[2].Off(p, out _)) > 24f) continue;
+            if (grove < (p.x > -132f && p.y > -14f ? -0.35f : 0.12f) || taken(p, 1.4f) || Grove(p, 2f) || Steep(land.high, p) > 0.8f || land.Height(p) < 14f) continue;
+            if (Mathf.Min(ways[1].Off(p, out _), ways[2].Off(p, out _)) > 26f) continue;
             Put(CastleTree.Bamboo, p, U(0.8f, 1.12f), U(-0.4f, 0.6f), After);
         }
     }
@@ -183,8 +181,8 @@ public sealed class CastleWoods
         {
             float a = k * 2f * Mathf.PI / 46f + U(-0.05f, 0.05f), r = 15f;
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            while (CastleIsleLand.PondOff(CastleIslePlan.PondAt + way * r) < 1.5f) r += 0.25f;
-            var p = CastleIslePlan.PondAt + way * (r + U(0f, 1.4f));
+            while (CastlePond.Off(CastlePond.At + way * r) < 1.5f) r += 0.25f;
+            var p = CastlePond.At + way * (r + U(0f, 1.4f));
             if (k % 3 == 2 || taken(p, 0.7f)) continue;
             Put(CastleTree.Azalea, p, U(0.7f, 1.3f), U(-0.5f, 0.5f), After);
         }

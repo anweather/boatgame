@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CastlePlant
 {
     public enum Cell { Pine, PineBough, Blossom, Wild, Bud, Glossy, Bamboo, Bark }
-    public const float Leaf = 1f, Wood = 0.35f, Plain = 0f;
+    public const float Leaf = 1f, Wood = 0.35f, Plain0 = 0f;
 
     public readonly List<Vector3> at = new(), up = new();
     public readonly List<Vector2> on = new();
@@ -89,6 +89,14 @@ public sealed class CastlePlant
         }
     }
 
+    public void Plain(Vector3 p, Vector3 n, Color c, float hangs) => Corner(p, n, Cell.Bark, 0.5f, 0.5f, 1f, hangs, 0.1f, Plain0, c);
+
+    public void Join(int a, int b, int c, int d)
+    {
+        Tri(a, b, c);
+        if (d != c) Tri(c, b, d);
+    }
+
     public static Vector3 On(Vector3[] line, float t)
     {
         float x = Mathf.Clamp01(t) * (line.Length - 1);
@@ -132,7 +140,7 @@ public sealed class CastlePlant
             {
                 float g = s * 2f * Mathf.PI / sides;
                 var n = V(Mathf.Cos(g), 0.05f, Mathf.Sin(g));
-                Corner(p + n * r, n, Cell.Bark, 0.5f, 0.5f, 0.35f + 0.6f * t, t * 0.3f, 0f, Plain, c * (k % 2 == 0 ? 0.92f : 1.06f));
+                Corner(p + n * r, n, Cell.Bark, 0.5f, 0.5f, 0.35f + 0.6f * t, t * 0.3f, 0f, Plain0, c * (k % 2 == 0 ? 0.92f : 1.06f));
             }
         }
         for (int k = 0; k < rings; k++)

@@ -62,38 +62,62 @@ public static class CastleSmall
             foreach (float z in new[] { -half + 0.1f, half - 0.1f }) s.Tube(new[] { V(t * l, -3f, z * 1.12f), V(t * l, High(t) - 0.2f, z) }, new[] { 0.1f, 0.09f }, 7, CastleStuff.Lacquer, red * 0.9f);
     }
 
-    public static void Planks(CastleShape s, Vector3 mid, float degrees, float half, float reach)
+    public static void Planks(CastleShape s, Vector3 from, Vector3 to, float half)
     {
-        s.Frame(mid, degrees);
-        s.Box(-reach, reach, -0.2f, 0.03f, -half, half, CastleStuff.Boards, CastleColours.Pale);
+        var d = to - from;
+        float l = new Vector2(d.x, d.z).magnitude, rise = d.y;
+        s.Frame(from, Mathf.Atan2(d.z, d.x) * Mathf.Rad2Deg);
+        void Beam(float low, float high, float z0, float z1, CastleStuff stuff, Color c)
+        {
+            s.Quad(V(0f, high, z0), V(l, high + rise, z0), V(l, high + rise, z1), V(0f, high, z1), stuff, c, Vector3.up);
+            s.Quad(V(0f, low, z0), V(l, low + rise, z0), V(l, low + rise, z1), V(0f, low, z1), stuff, c * 0.8f, Vector3.down);
+            foreach (float z in new[] { z0, z1 }) s.Quad(V(0f, low, z), V(l, low + rise, z), V(l, high + rise, z), V(0f, high, z), stuff, c, V(0f, 0f, z - (z0 + z1) * 0.5f));
+            foreach (float x in new[] { 0f, l }) s.Quad(V(x, low + rise * x / l, z0), V(x, low + rise * x / l, z1), V(x, high + rise * x / l, z1), V(x, high + rise * x / l, z0), stuff, c, V(x - l * 0.5f, 0f, 0f));
+        }
+        Beam(-0.2f, 0.03f, -half, half, CastleStuff.Boards, CastleColours.Pale);
+        s.Solid(0f, l, -0.4f, 0.03f, -half, half, rise);
         foreach (float z in new[] { -half + 0.08f, half - 0.08f })
         {
-            s.Box(-reach - 0.05f, reach + 0.05f, 0.03f, 0.17f, z - 0.08f, z + 0.08f, CastleStuff.Wood, CastleColours.Cedar, Sides.Lid);
-            s.Box(-reach, reach, -0.45f, -0.2f, z - 0.12f, z + 0.12f, CastleStuff.Wood, CastleColours.Cedar, Sides.All, false);
+            Beam(0.03f, 0.17f, z - 0.08f, z + 0.08f, CastleStuff.Wood, CastleColours.Cedar);
+            Beam(-0.45f, -0.2f, z - 0.12f, z + 0.12f, CastleStuff.Wood, CastleColours.Cedar);
         }
-        foreach (float x in new[] { -reach, reach }) s.Box(x - 0.5f, x + 0.5f, -1.4f, -0.1f, -half - 0.25f, half + 0.25f, CastleStuff.Stone, CastleColours.Granite, Sides.All, false);
+        foreach (float x in new[] { 0f, l }) s.Box(x - 0.5f, x + 0.5f, -1.4f + rise * x / l, -0.12f + rise * x / l, -half - 0.25f, half + 0.25f, CastleStuff.Stone, CastleColours.Granite, Sides.All, false);
     }
 
-    public static void Boulder(CastleShape s, Vector3 at, Vector3 size, int seed, Color c, bool firm = true)
+    public static void Boulder(CastleShape s, Vector3 at, Vector3 size, int seed, Color c, bool firm = true, bool fine = false)
     {
-        const int Round = 7, High = 4;
+        int round = fine ? 10 : 7, high = fine ? 6 : 4;
         s.Frame(at, Seeded.Unit(CastleIsleRock.Seed, seed, 181) * 360f);
-        int first = s.at.Count;
-        for (int j = 0; j <= High; j++)
-            for (int i = 0; i <= Round; i++)
+        float turned = Seeded.Unit(CastleIsleRock.Seed, seed, 182) * 6.28f, tilt = 0.5f * Seeded.Unit(CastleIsleRock.Seed, seed, 184);
+        Vector3 P(float a, float b)
+        {
+            var n = V(Mathf.Cos(a) * Mathf.Cos(b), Mathf.Sin(b), Mathf.Sin(a) * Mathf.Cos(b));
+            float r = 1f;
+            for (int k = 0; k < 5; k++)
             {
-                float a = i % Round * 2f * Mathf.PI / Round, b = Mathf.Lerp(-0.6f, 1.5f, j / (float)High), r = 0.8f + 0.34f * Seeded.Unit(CastleIsleRock.Seed, seed * 40 + j * 9 + i % Round, 183);
-                if (j == High) r = 0.92f;
-                var n = V(Mathf.Cos(a) * Mathf.Cos(b), Mathf.Sin(b), Mathf.Sin(a) * Mathf.Cos(b));
-                var p = V(n.x * size.x, n.y * size.y, n.z * size.z) * r;
-                s.Corner(p, V(n.x / size.x, n.y / size.y, n.z / size.z), new Vector2(i * size.x * 0.9f, p.y * 1.3f), CastleStuff.Rock, c);
+                float w = k * 2.39996f + turned, up = 0.75f - 0.33f * k + tilt;
+                var cut = V(Mathf.Cos(w), up, Mathf.Sin(w)).normalized;
+                float to = Vector3.Dot(n, cut), flat = 0.72f + 0.2f * Seeded.Unit(CastleIsleRock.Seed, seed * 7 + k, 186);
+                if (to > flat) r = Mathf.Min(r, Mathf.Lerp(1f, flat / to, 0.85f));
             }
-        for (int j = 0; j < High; j++)
-            for (int i = 0; i < Round; i++)
+            return V(n.x * size.x, n.y * size.y, n.z * size.z) * r;
+        }
+        int first = s.at.Count;
+        for (int j = 0; j <= high; j++)
+            for (int i = 0; i <= round; i++)
             {
-                int p = first + j * (Round + 1) + i;
-                s.Tri(p, p + 1, p + Round + 2);
-                s.Tri(p, p + Round + 2, p + Round + 1);
+                float a = i * 2f * Mathf.PI / round, b = Mathf.Lerp(-0.7f, 1.55f, j / (float)high);
+                Vector3 p = P(a, b), n = Vector3.Cross(P(a, Mathf.Min(b + 0.12f, 1.5f)) - P(a, Mathf.Min(b, 1.38f) - 0.12f), P(a + 0.12f, Mathf.Min(b, 1.4f)) - P(a - 0.12f, Mathf.Min(b, 1.4f)));
+                if (Vector3.Dot(n, p) < 0f) n = -n;
+                if (j == high) n = V(0.1f * Mathf.Sin(turned), 1f, 0.1f * Mathf.Cos(turned));
+                s.Corner(p, n, new Vector2(p.x + p.z * 0.6f, p.y + p.z * 0.5f), CastleStuff.Rock, c);
+            }
+        for (int j = 0; j < high; j++)
+            for (int i = 0; i < round; i++)
+            {
+                int p = first + j * (round + 1) + i;
+                s.Tri(p, p + 1, p + round + 2);
+                if (j + 1 < high) s.Tri(p, p + round + 2, p + round + 1);
             }
         if (firm) s.Solid(-size.x * 0.72f, size.x * 0.72f, -size.y, size.y * 0.85f, -size.z * 0.72f, size.z * 0.72f);
     }
@@ -154,14 +178,16 @@ public static class CastleSmall
             float y = Mathf.Min(a.y, b.y), w = l / n;
             s.Frame(new Vector3(a.x, Mathf.Max(a.y, b.y), a.z), Mathf.Atan2(d.z, d.x) * Mathf.Rad2Deg);
             float under = y - Mathf.Max(a.y, b.y) - 0.5f;
+            s.fitted = 1.8f;
             s.Box(0f, w, under, 0.42f, -0.26f, 0.26f, CastleStuff.Stone, CastleColours.Granite, Sides.Round | Sides.Top);
+            s.fitted = 1f;
             s.Box(0f, w, 0.42f, high, -0.17f, 0.17f, CastleStuff.Plaster, CastleColours.Lime, Sides.Round);
             foreach (int e in new[] { -1, 1 })
             {
                 s.Quad(V(-0.05f, high - 0.04f, e * 0.48f), V(w + 0.05f, high - 0.04f, e * 0.48f), V(w + 0.05f, high + 0.27f, 0f), V(-0.05f, high + 0.27f, 0f), CastleStuff.Tile, CastleColours.Slate, V(0f, 1f, e));
                 s.Quad(V(-0.05f, high - 0.12f, e * 0.48f), V(w + 0.05f, high - 0.12f, e * 0.48f), V(w + 0.05f, high - 0.04f, e * 0.48f), V(-0.05f, high - 0.04f, e * 0.48f), CastleStuff.Edge, CastleColours.Slate, V(0f, 0f, e));
             }
-            s.Box(-0.05f, w + 0.05f, high + 0.22f, high + 0.38f, -0.09f, 0.09f, CastleStuff.Edge, CastleColours.Ridge, Sides.Lid, false);
+            s.Box(-0.05f, w + 0.05f, high + 0.22f, high + 0.38f, -0.09f, 0.09f, CastleStuff.Ridge, CastleColours.Ridge, Sides.Lid, false);
         }
     }
 

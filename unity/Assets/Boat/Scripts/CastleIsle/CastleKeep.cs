@@ -4,7 +4,7 @@ using static CastleShape;
 // The castle on the island's spur (#1823), copied from the user's tenshu.py and valley.py and made to a walker's measure: a leaning base of fitted stone growing out of the granite, a wall with a tower at each corner, the gatehouse over the steps up from the pond, and the keep: four storeys on a stone foot, each a step narrower, a hall open through three of them with the stairs round it, and a gallery round the top one. Drawn in the court's frame: x east, z north, the court's floor at 0.
 public sealed class CastleKeep
 {
-    public const float Foot = 5f, Storey = 4.3f, Hall = 2.9f, Slab = 0.3f, GateZ = 6f, GateDown = -3.2f, BackZ = 22f;
+    public const float Foot = 6f, Storey = 4.6f, Hall = 2.9f, Slab = 0.3f, GateZ = 6f, GateDown = -3.2f, BackZ = 22f;
     public static readonly float[] HalfA = { 10f, 8.4f, 6.7f, 4.9f }, HalfB = { 9f, 7.5f, 5.9f, 4.4f };
     public static readonly Vector2 Court = new(33f, 34f);
     public readonly CastleShape near = new();
@@ -81,8 +81,8 @@ public sealed class CastleKeep
             near.Quad(P(from, 0.62f, High - 0.14f), P(to, 0.62f, High - 0.14f), P(to, 0.62f, High - 0.02f), P(from, 0.62f, High - 0.02f), CastleStuff.Edge, tile, P(0f, 1f, 0f) - P(0f, 0f, 0f));
             near.Quad(P(from, 0.62f, High - 0.14f), P(to, 0.62f, High - 0.14f), P(to, 0.2f, High - 0.1f), P(from, 0.2f, High - 0.1f), CastleStuff.Boards, CastleColours.White * 0.9f, Vector3.down);
         }
-        if (alongX) near.Box(from, to, High + 0.36f, High + 0.58f, line - 0.11f, line + 0.11f, CastleStuff.Edge, CastleColours.Ridge, Sides.Lid, false);
-        else near.Box(line - 0.11f, line + 0.11f, High + 0.36f, High + 0.58f, from, to, CastleStuff.Edge, CastleColours.Ridge, Sides.Lid, false);
+        if (alongX) near.Box(from, to, High + 0.36f, High + 0.58f, line - 0.11f, line + 0.11f, CastleStuff.Ridge, CastleColours.Ridge, Sides.Lid, false);
+        else near.Box(line - 0.11f, line + 0.11f, High + 0.36f, High + 0.58f, from, to, CastleStuff.Ridge, CastleColours.Ridge, Sides.Lid, false);
     }
 
     void Ring()
@@ -94,17 +94,17 @@ public sealed class CastleKeep
         Run(false, -x, GateZ + 5.2f, z - 2f * t);
         Run(false, x, -z + 2f * t, BackZ - 1.6f);
         Run(false, x, BackZ + 1.6f, z - 2f * t);
-        Tower(-x + t, -z + t, t, 2, false, true);
-        Tower(x - t, -z + t, t - 0.4f, 1, true, false);
-        Tower(-x + t, z - t, t, 2, false, false);
-        Tower(x - t, z - t, t - 0.4f, 1, true, true);
+        Tower(-x + t, -z + t, t, 2, true);
+        Tower(x - t, -z + t, t - 0.4f, 1, false);
+        Tower(-x + t, z - t, t, 2, false);
+        Tower(x - t, z - t, t - 0.4f, 1, true);
         foreach (float s in new[] { -1.45f, 1.45f }) near.Box(x - 0.24f, x + 0.24f, 0f, 3.3f, BackZ + s - 0.2f, BackZ + s + 0.2f, CastleStuff.Wood, CastleColours.Dark);
         near.Box(x - 0.2f, x + 0.2f, 2.75f, 3.15f, BackZ - 2f, BackZ + 2f, CastleStuff.Wood, CastleColours.Dark, Sides.All, false);
         near.Crown(x, BackZ, 0.7f, 1.9f, 3.25f, 0.55f, 0.95f, tile, trim, 0.12f, false, false);
         foreach (float s in new[] { -1f, 1f }) near.Box(x - 1.45f, x - 0.1f, 0.1f, 2.7f, BackZ + s * 1.2f - 0.05f, BackZ + s * 1.2f + 0.05f, CastleStuff.Boards, CastleColours.Cedar);
     }
 
-    void Tower(float cx, float cz, float half, int storeys, bool turned, bool doorSouth)
+    void Tower(float cx, float cz, float half, int storeys, bool doorSouth)
     {
         const float High = 3.1f;
         float inX = Mathf.Sign(-cx), inZ = Mathf.Sign(-cz);
@@ -112,21 +112,7 @@ public sealed class CastleKeep
         {
             float h = half - 1.1f * l, y = l * (High + 0.35f), top = y + High;
             near.Room(cx - h + 0.17f, cx + h - 0.17f, y - 0.1f, top + 0.2f, cz - h + 0.17f, cz + h - 0.17f, 0.4f);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                bool door = l == 0;
-                Hole[] Openings(float mid, bool inward) => door && inward ? new[] { new Hole(mid, 1.3f, 0f, 2.1f) } : new[] { new Hole(mid - h * 0.45f, 0.95f, 1f, 1.05f), new Hole(mid + h * 0.45f, 0.95f, 1f, 1.05f) };
-                Hole[] a = Openings(cx, s == inZ && doorSouth == (cz > 0f)), b = Openings(cz, s == inX && doorSouth != (cz > 0f));
-                near.Wall(true, cz + s * (h - 0.17f), cx - h, cx + h, y, top, 0.34f, CastleStuff.Plaster, CastleColours.White, a);
-                near.Wall(false, cx + s * (h - 0.17f), cz - h + 0.34f, cz + h - 0.34f, y, top, 0.34f, CastleStuff.Plaster, CastleColours.White, b);
-                foreach (var o in a) if (!o.Door) near.Bars(true, cz + s * (h - 0.17f), o, y, CastleColours.Dark);
-                foreach (var o in b) if (!o.Door) near.Bars(false, cx + s * (h - 0.17f), o, y, CastleColours.Dark);
-                bool was = near.firm;
-                near.firm = false;
-                near.Wall(true, cz + s * (h + 0.02f), cx - h - 0.04f, cx + h + 0.04f, y + 0.02f, y + 0.8f, 0.05f, CastleStuff.Boards, CastleColours.Dark, a.Length == 1 ? a : new Hole[0]);
-                near.Wall(false, cx + s * (h + 0.02f), cz - h, cz + h, y + 0.02f, y + 0.8f, 0.05f, CastleStuff.Boards, CastleColours.Dark, b.Length == 1 ? b : new Hole[0]);
-                near.firm = was;
-            }
+            foreach (int s in new[] { -1, 1 }) TowerSides(cx, cz, h, y, top, s, l == 0 && s == inZ && doorSouth == (cz > 0f), l == 0 && s == inX && doorSouth != (cz > 0f));
             if (l + 1 < storeys)
             {
                 near.Eaves(cx, cz, h + 1.05f, h + 1.05f, top - 0.35f, h - 1.12f, h - 1.12f, top + 0.62f, 0.3f, tile, trim);
@@ -134,6 +120,20 @@ public sealed class CastleKeep
             }
             else near.Crown(cx, cz, h, h * 0.96f, top - 0.2f, 1.15f, 2.6f, tile, trim, 0.4f);
         }
+    }
+
+    void TowerSides(float cx, float cz, float h, float y, float top, int s, bool doorAcross, bool doorAlong)
+    {
+        Hole[] Openings(float mid, bool door) => door ? new[] { new Hole(mid, 1.3f, 0f, 2.1f) } : new[] { new Hole(mid - h * 0.45f, 0.95f, 1f, 1.05f), new Hole(mid + h * 0.45f, 0.95f, 1f, 1.05f) };
+        Hole[] a = Openings(cx, doorAcross), b = Openings(cz, doorAlong);
+        near.Wall(true, cz + s * (h - 0.17f), cx - h, cx + h, y, top, 0.34f, CastleStuff.Plaster, CastleColours.White, a);
+        near.Wall(false, cx + s * (h - 0.17f), cz - h + 0.34f, cz + h - 0.34f, y, top, 0.34f, CastleStuff.Plaster, CastleColours.White, b);
+        foreach (var o in a) if (!o.Door) near.Bars(true, cz + s * (h - 0.17f), o, y, CastleColours.Dark);
+        foreach (var o in b) if (!o.Door) near.Bars(false, cx + s * (h - 0.17f), o, y, CastleColours.Dark);
+        near.firm = false;
+        near.Wall(true, cz + s * (h + 0.02f), cx - h - 0.04f, cx + h + 0.04f, y + 0.02f, y + 0.8f, 0.05f, CastleStuff.Boards, CastleColours.Dark, Doors(a));
+        near.Wall(false, cx + s * (h + 0.02f), cz - h, cz + h, y + 0.02f, y + 0.8f, 0.05f, CastleStuff.Boards, CastleColours.Dark, Doors(b));
+        near.firm = true;
     }
 
     void Gatehouse()
@@ -145,10 +145,11 @@ public sealed class CastleKeep
             near.Box(x - 0.6f, x + 6.4f, GateDown - 1f, floor - 0.35f, Mathf.Min(inner, outer), Mathf.Max(inner, outer), CastleStuff.Stone, CastleColours.Granite, Sides.Round);
             near.Box(x + 0.4f, x + 0.8f, GateDown, floor - 0.35f, inner - (s > 0f ? 0.4f : 0f), inner + (s > 0f ? 0f : 0.4f), CastleStuff.Wood, CastleColours.Dark);
             near.Box(x + 0.9f, x + 2.4f, GateDown + 0.08f, floor - 0.6f, inner - (s > 0f ? 0.12f : 0f), inner + (s > 0f ? 0f : 0.12f), CastleStuff.Boards, CastleColours.Cedar);
-            near.Box(x + 6.4f, x + 14f, GateDown - 1f, 0.02f, Mathf.Min(inner, inner + s * 0.8f), Mathf.Max(inner, inner + s * 0.8f), CastleStuff.Stone, CastleColours.Granite);
+            near.Box(x + 6.4f, x + 14f, GateDown - 1f, 0.02f, Mathf.Min(inner, inner + s * 1.5f), Mathf.Max(inner, inner + s * 1.5f), CastleStuff.Stone, CastleColours.Granite);
         }
         near.Box(x + 0.4f, x + 0.8f, floor - 0.95f, floor - 0.35f, GateZ - 1.7f, GateZ + 1.7f, CastleStuff.Wood, CastleColours.Dark);
         near.Box(x - 0.8f, x + 6.6f, floor - 0.35f, floor, GateZ - 5.4f, GateZ + 5.4f, CastleStuff.Boards, CastleColours.Pale);
+        near.Box(x - 4.2f, x + 1.25f, GateDown - 6f, GateDown + 0.02f, GateZ - 2.6f, GateZ + 2.6f, CastleStuff.Stone, CastleColours.Granite, Sides.Lid);
         near.Stairs(x + 1.2f, x + 14f, GateZ - 1.68f, GateZ + 1.68f, GateDown, 0f, CastleStuff.Stone, CastleColours.Granite * 1.05f, 0.2f);
         float top = floor + 3f;
         near.Room(mid - a, mid + a, floor - 0.05f, top + 0.3f, GateZ - 5f, GateZ + 5f, 0.4f);
@@ -188,7 +189,7 @@ public sealed class CastleKeep
 
     void Porch(float a)
     {
-        near.Stairs(-a - 9.6f, -a - 1.2f, -1.9f, 1.9f, 0f, Foot, CastleStuff.Stone, CastleColours.Granite * 1.06f, 0.2f);
+        near.Stairs(-a - 10.8f, -a - 1.2f, -1.9f, 1.9f, 0f, Foot, CastleStuff.Stone, CastleColours.Granite * 1.06f, 0.2f);
         near.Box(-a - 1.2f, -a + 0.1f, -0.5f, Foot, -2.6f, 2.6f, CastleStuff.Stone, CastleColours.Granite, Sides.Lid);
         foreach (float s in new[] { -1f, 1f })
         {
@@ -196,6 +197,11 @@ public sealed class CastleKeep
             near.Box(-a - 1.15f, -a - 0.75f, Foot + 2.55f, Foot + 2.9f, -2.5f, 2.5f, CastleStuff.Wood, CastleColours.Dark, Sides.All, false);
         }
         near.Gable(V(-a - 1.25f, Foot + 3.05f, 0f), 180f, 2.9f, 1.15f, 2.6f, true, tile, trim);
+    }
+
+    public static void Rooms(CastleShape s)
+    {
+        for (int l = 0; l < 4; l++) s.Room(-HalfA[l] + 0.2f, HalfA[l] - 0.2f, Floor(l) - Slab, Floor(l) + Storey - Slab + 0.05f, -HalfB[l] + 0.2f, HalfB[l] - 0.2f, l == 3 ? 0.55f : 0.34f);
     }
 
     void StoreyOf(int l)
@@ -208,8 +214,8 @@ public sealed class CastleKeep
             Hole[] x = Windows(a, l, l == 3), z = l == 0 && s < 0 ? new[] { new Hole(-5.6f, 1.3f, 1f, 1.25f), new Hole(0f, 2.2f, 0f, 2.4f), new Hole(5.6f, 1.3f, 1f, 1.25f) } : Windows(b, l, l == 3);
             near.Wall(true, s * (b - 0.2f), -a, a, y, top, 0.4f, CastleStuff.Plaster, CastleColours.White, x);
             near.Wall(false, s * (a - 0.2f), -b + 0.4f, b - 0.4f, y, top, 0.4f, CastleStuff.Plaster, CastleColours.White, z);
-            foreach (var h in x) if (!h.Door) near.Bars(true, s * (b - 0.2f), h, y, CastleColours.Dark, 6);
-            foreach (var h in z) if (!h.Door) near.Bars(false, s * (a - 0.2f), h, y, CastleColours.Dark, 6);
+            foreach (var h in x) if (!h.Door) { near.Bars(true, s * (b - 0.2f), h, y, CastleColours.Dark, 6); Lit(true, s * (b - 0.31f), h, y, l); }
+            foreach (var h in z) if (!h.Door) { near.Bars(false, s * (a - 0.2f), h, y, CastleColours.Dark, 6); Lit(false, s * (a - 0.31f), h, y, l); }
             near.firm = false;
             near.Wall(true, s * (b + 0.03f), -a - 0.06f, a + 0.06f, y + (l > 0 ? 0.4f : 0.02f), y + 0.95f, 0.06f, CastleStuff.Boards, CastleColours.Dark, Doors(x));
             near.Wall(false, s * (a + 0.03f), -b, b, y + (l > 0 ? 0.4f : 0.02f), y + 0.95f, 0.06f, CastleStuff.Boards, CastleColours.Dark, Doors(z));
@@ -219,7 +225,7 @@ public sealed class CastleKeep
         {
             Gallery(a, b, y);
             near.Crown(0f, 0f, a, b, top - 0.35f, 2.15f, 5f, tile, trim, 0.75f, true);
-            foreach (float s in new[] { 90f, 270f }) near.Gable(V(0f, top + 0.2f, (s < 180f ? 1f : -1f) * (b + 1.15f)), s, 2.1f, 1.05f, 2.6f, true, tile, trim);
+            foreach (float s in new[] { 90f, 270f }) near.Gable(V(0f, top + 0.2f, (s < 180f ? 1f : -1f) * (b + 1.15f)), s, 2.1f, 1.05f, 1.3f, true, tile, trim);
             near.Quad(V(-a, top, -b), V(a, top, -b), V(a, top, b), V(-a, top, b), CastleStuff.Boards, CastleColours.Cedar, Vector3.down);
             return;
         }
@@ -227,14 +233,14 @@ public sealed class CastleKeep
         near.Eaves(0f, 0f, a + over, b + over, top - 0.75f, na - 0.02f, nb - 0.02f, top + Slab + (l == 2 ? 0f : 0.42f), 0.62f, tile, trim);
         if (l == 0)
         {
-            foreach (float s in new[] { 0f, 180f }) near.Gable(V((s < 90f ? 1f : -1f) * (a + 0.75f), top - 0.15f, 0f), s, 3.4f, 2.9f, 3.1f, false, tile, trim);
+            foreach (float s in new[] { 0f, 180f }) near.Gable(V((s < 90f ? 1f : -1f) * (a + 0.75f), top - 0.15f, 0f), s, 3.4f, 2.9f, a + 0.75f - na, false, tile, trim);
             foreach (float s in new[] { 90f, 270f })
-                foreach (float x in new[] { -4.4f, 4.4f }) near.Gable(V(x, top - 0.15f, (s < 180f ? 1f : -1f) * (b + 0.75f)), s, 2.3f, 1.9f, 2.6f, false, tile, trim);
+                foreach (float x in new[] { -4.4f, 4.4f }) near.Gable(V(x, top - 0.15f, (s < 180f ? 1f : -1f) * (b + 0.75f)), s, 2.3f, 1.9f, b + 0.75f - nb, false, tile, trim);
         }
         if (l == 1)
         {
-            foreach (float s in new[] { 90f, 270f }) near.Gable(V(0f, top - 0.15f, (s < 180f ? 1f : -1f) * (b + 0.7f)), s, 3.4f, 2.7f, 3f, false, tile, trim);
-            foreach (float s in new[] { 0f, 180f }) near.Gable(V((s < 90f ? 1f : -1f) * (a + 0.8f), top + 0.1f, 0f), s, 2.5f, 1.05f, 2.6f, true, tile, trim);
+            foreach (float s in new[] { 90f, 270f }) near.Gable(V(0f, top - 0.15f, (s < 180f ? 1f : -1f) * (b + 0.7f)), s, 3.4f, 2.7f, b + 0.7f - nb, false, tile, trim);
+            foreach (float s in new[] { 0f, 180f }) near.Gable(V((s < 90f ? 1f : -1f) * (a + 0.8f), top + 0.1f, 0f), s, 2.5f, 1.05f, a + 0.8f - na, true, tile, trim);
         }
         Open(l, a, b, top);
     }
@@ -248,6 +254,14 @@ public sealed class CastleKeep
         var w = new Hole[n];
         for (int k = 0; k < n; k++) w[k] = new Hole(((k + 0.5f) / n * 2f - 1f) * (half - 0.9f), 1.25f, 1.1f, 1.2f);
         return w;
+    }
+
+    void Lit(bool alongX, float line, Hole h, float y, int l)
+    {
+        if (l == 3 || (Mathf.RoundToInt(h.mid * 2f) + l) % 2 == 0) return;
+        float low = y + h.sill, a = h.mid - h.wide * 0.5f, b = h.mid + h.wide * 0.5f;
+        if (alongX) near.Box(a, b, low, low + h.high, line - 0.02f, line + 0.02f, CastleStuff.Paper, CastleColours.Paper, Sides.North | Sides.South, false);
+        else near.Box(line - 0.02f, line + 0.02f, low, low + h.high, a, b, CastleStuff.Paper, CastleColours.Paper, Sides.East | Sides.West, false);
     }
 
     void Open(int l, float a, float b, float y)

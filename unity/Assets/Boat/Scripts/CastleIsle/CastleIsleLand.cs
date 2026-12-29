@@ -10,7 +10,7 @@ public sealed class CastleIsleLand
     public readonly CastleFields fields;
     public readonly CastleWaters waters;
     public readonly float[] feet;
-    public readonly float[] before = new float[Wide * Wide], high = new float[Wide * Wide], trodden = new float[Wide * Wide];
+    public readonly float[] before = new float[Wide * Wide], high = new float[Wide * Wide], trodden = new float[Wide * Wide], walked = new float[Wide * Wide];
 
     public CastleIsleLand()
     {
@@ -44,6 +44,8 @@ public sealed class CastleIsleLand
         fields = new CastleFields(this);
         waters = new CastleWaters(this);
         waters.Cross();
+        Tread();
+        Gate();
         feet = new float[Wide * Wide];
         for (int c = 0; c < feet.Length; c++) feet[c] = fields.Feet(At(c % Wide, c / Wide), high[c]);
     }
@@ -94,20 +96,57 @@ public sealed class CastleIsleLand
             }
     }
 
-    public static float PondOff(Vector2 p)
-    {
-        var d = p - CastleIslePlan.PondAt;
-        float a = Mathf.Atan2(d.y, d.x), r = 17.5f * (1f + 0.07f * Mathf.Sin(3f * a + 0.6f) + 0.05f * Mathf.Sin(5f * a + 2f)), wide = new Vector2(d.x / 1.12f, d.y / 0.9f).magnitude;
-        return Mathf.Max(wide - r, 5.2f + 0.5f * Mathf.Sin(3f * a) - (p - CastleIslePlan.Islet).magnitude);
-    }
-
     void Pond()
     {
         for (int j = 440; j < 510; j++)
             for (int i = 370; i < 445; i++)
             {
-                float off = PondOff(At(i, j));
-                if (off < 0.8f) high[j * Wide + i] = Mathf.Min(high[j * Wide + i], CastleIslePlan.PondHigh - 1.9f * CastleIsleRock.Smooth(0.8f, -2.6f, off));
+                float off = CastlePond.Off(At(i, j));
+                if (off < 0.8f) high[j * Wide + i] = Mathf.Min(high[j * Wide + i], CastlePond.High - 1.9f * CastleIsleRock.Smooth(0.8f, -2.6f, off));
+            }
+    }
+
+    void Tread()
+    {
+        var to = new float[Wide * Wide];
+        for (int c = 0; c < walked.Length; c++) walked[c] = 9f;
+        foreach (var w in plan.ways)
+            for (int k = 0; k < w.at.Length; k++) Tread(w, k, to);
+        for (int c = 0; c < to.Length; c++) if (walked[c] < 1.9f) high[c] = Mathf.Lerp(high[c], to[c], CastleIsleRock.Smooth(1.9f, 0.7f, walked[c]));
+    }
+
+    void Tread(CastleIsleWay w, int k, float[] to)
+    {
+        int r = Mathf.CeilToInt(w.half + 2.2f), wide = 2 * r + 1, i0 = Mathf.RoundToInt(w.at[k].x) + Wide / 2 - r, j0 = Mathf.RoundToInt(w.at[k].y) + Wide / 2 - r;
+        for (int n = 0; n < wide * wide; n++)
+        {
+            int i = i0 + n % wide, j = j0 + n / wide, at = j * Wide + i;
+            float off = w.Off(At(i, j), k, out float s) - w.half;
+            if (off >= Mathf.Min(1.9f, walked[at]) || Bridged(At(i, j), w)) continue;
+            walked[at] = off;
+            to[at] = w.HighAt(s);
+        }
+    }
+
+    bool Bridged(Vector2 p, CastleIsleWay w)
+    {
+        foreach (var c in waters.crossings)
+        {
+            var d = p - c.at;
+            if (d.sqrMagnitude < 2.1f * 2.1f || c.way == w && Mathf.Abs(Vector2.Dot(d, c.along)) < 1.9f && d.sqrMagnitude < 9f) return true;
+        }
+        return false;
+    }
+
+    void Gate()
+    {
+        float x0 = CastleKeep.Middle.x - CastleKeep.Court.x, z = CastleKeep.Middle.y + CastleKeep.GateZ;
+        for (int j = -3; j <= 3; j++)
+            for (int i = -1; i <= 13; i++)
+            {
+                int x = Mathf.RoundToInt(x0) + i + Wide / 2, y = Mathf.RoundToInt(z) + j + Wide / 2;
+                if (i < 1 && Mathf.Abs(At(x, y).y - z) < 3.4f) high[y * Wide + x] = CastleIslePlan.CourtHigh + CastleKeep.GateDown - 0.25f;
+                else if (Mathf.Abs(At(x, y).y - z) < 2.4f) high[y * Wide + x] = CastleIslePlan.CourtHigh + Mathf.Lerp(CastleKeep.GateDown, 0f, (i - 1.5f) / 12.5f) - 0.7f;
             }
     }
 

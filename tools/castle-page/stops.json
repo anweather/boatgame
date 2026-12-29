@@ -56,11 +56,11 @@
  {
   "key": "rice",
   "name": "The rice",
-  "pitch": -9,
-  "hour": 8.4,
   "way": "the channel path",
-  "at": 0.62,
-  "yaw": 218
+  "at": 0.2,
+  "yaw": 42,
+  "pitch": -6,
+  "hour": 8.4
  },
  {
   "key": "gates",
@@ -99,6 +99,17 @@
   "hour": 12.4
  },
  {
+  "key": "koi",
+  "name": "The koi",
+  "on": [
+   -38.8,
+   3.4
+  ],
+  "yaw": 0,
+  "pitch": -27,
+  "hour": 12.4
+ },
+ {
   "key": "castle",
   "name": "The castle",
   "on": [
@@ -115,7 +126,7 @@
   "on": [
    58,
    -36,
-   47.3
+   48.3
   ],
   "yaw": 78,
   "pitch": 18,
@@ -127,7 +138,7 @@
   "on": [
    60,
    -36,
-   60.4
+   64.5
   ],
   "yaw": 262,
   "pitch": -14,
@@ -136,12 +147,12 @@
  {
   "key": "night",
   "name": "Lanterns",
+  "yaw": 86,
+  "pitch": 8,
+  "hour": 18.4,
   "on": [
-   -61,
-   10
-  ],
-  "yaw": 78,
-  "pitch": 5,
-  "hour": 18.35
+   -68,
+   18
+  ]
  }
 ]
