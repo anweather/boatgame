@@ -1881,6 +1881,16 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleWallsWorn.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWard.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWeight.cs"                           Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleLooks.cs"                    Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePaving.cs"                   Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePieces.cs"                   Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePlace.cs"                    Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleShore.cs"                    Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleSwitch.cs"                   Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleWoods.cs"                    Module="castleinworld" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />

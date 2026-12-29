@@ -7,7 +7,7 @@ public sealed class CastleRock
 {
     public const float Step = 2f, Half = 800f, HoleWest = -580f, HoleSouth = -480f;
     public const int Wide = 801, HolesWide = 150, HolesDeep = 480;
-    const float East = -372f;
+    public const float East = -372f;
 
     public static readonly LayerPage Page = new()
     {
@@ -31,21 +31,23 @@ public sealed class CastleRock
         m = mason;
     }
 
-    public BrokenCliffs Rock => rock ??= Broken();
+    public BrokenCliffs Rock => rock ??= Broken(plan, Asked(), Wide, Step, Half);
 
     float Asked(Vector2 p) => plan.ground.High(new Vector2(Mathf.Min(p.x, East), p.y));
 
-    BrokenCliffs Broken()
+    float[] Asked()
     {
         var heights = new float[Wide * Wide];
         Parallel.For(0, Wide, j =>
         {
             for (int i = 0; i < Wide; i++) heights[j * Wide + i] = Asked(new Vector2(i * Step - Half, j * Step - Half));
         });
-        return new BrokenCliffs(heights, Wide, Step, Half, plan.recipe.seed, System.Array.Empty<WallPiece>(), Kept(), default, Page, true);
+        return heights;
     }
 
-    List<KeptRound> Kept()
+    public static BrokenCliffs Broken(CastlePlan plan, float[] heights, int n, float step, float half) => new(heights, n, step, half, plan.recipe.seed, System.Array.Empty<WallPiece>(), Kept(plan), default, Page, true);
+
+    static List<KeptRound> Kept(CastlePlan plan)
     {
         var kept = new List<KeptRound>();
         foreach (var end in new[] { plan.holdWall.points[0], plan.holdWall.points[^1] })

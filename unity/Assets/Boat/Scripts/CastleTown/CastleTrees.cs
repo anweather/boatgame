@@ -24,6 +24,7 @@ public readonly struct CastleTree
 public static class CastleTrees
 {
     public const float Apart = 7.4f, Bowshot = 95f;
+    public const int Stands = 90;
 
     public static List<CastleTree> Of(CastlePlan plan)
     {
