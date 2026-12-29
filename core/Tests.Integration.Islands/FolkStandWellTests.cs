@@ -10,7 +10,7 @@ public sealed class FolkStandWellTests
     [TearDown]
     public void TakenBack() => LandFirst.By = null;
 
-    [TestCase("chalk", 1, 0.01f), TestCase("cone", 1, 0.01f), TestCase("cliff", 1, 0.01f), TestCase("giant", 1, 0.03f), TestCase("hulks", 1, 0.08f), TestCase("stilt", 26, 0.03f), TestCase("bone", 26, 0.01f), TestCase("grid", 8, 0.01f)]
+    [TestCase("chalk", 1, 0.01f), TestCase("cone", 1, 0.01f), TestCase("cliff", 1, 0.01f), TestCase("giant", 1, 0.03f), TestCase("hulks", 1, 0.08f), TestCase("stilt", 26, 0.03f), TestCase("bone", 26, 0.01f), TestCase("grid", 8, 0.01f), TestCase("caps", 12, 0.03f)]
     public void NobodyStandsInTheWaterOrInACrowdAndTheMarketIsLivedIn(string kind, int world, float crowded)
     {
         var s = new LandFirstStands(kind, world);

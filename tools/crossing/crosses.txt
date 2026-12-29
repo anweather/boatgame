@@ -338,6 +338,7 @@ Frame/SmallLevels.cs
 Frame/StandIns.cs
 Frame/ThinShade.cs
 Frame/TrueSize.cs
+FreshCity/AboveWalked.cs
 FreshCity/BoardedGround.cs
 FreshCity/BoatHard.cs
 FreshCity/CityRecipe.cs
@@ -353,6 +354,7 @@ FreshCity/FreshLines.cs
 FreshCity/FreshPlots.cs
 FreshCity/FreshTerraces.cs
 FreshCity/GirthRows.cs
+FreshCity/GreatCaps.cs
 FreshCity/GreatWhale.cs
 FreshCity/HungInTheFace.cs
 FreshCity/LandRead.cs
@@ -360,11 +362,14 @@ FreshCity/LashedGround.cs
 FreshCity/LedgeStairs.cs
 FreshCity/Levelled.cs
 FreshCity/MainWays.cs
+FreshCity/MarketStood.cs
 FreshCity/PanWork.cs
 FreshCity/PierLamps.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
 FreshCity/Stairways.cs
+FreshCity/StemRows.cs
+FreshCity/StemsAbove.cs
 FreshCity/SteppedWalls.cs
 FreshCity/StreetPieces.cs
 FreshCity/TideFlats.cs
@@ -461,6 +466,7 @@ IslandMaker/Biome.cs
 IslandMaker/BiomeChoice.cs
 IslandMaker/Biomes.cs
 IslandMaker/CaveMouth.cs
+IslandMaker/City/AboveFolk.cs
 IslandMaker/City/BoneCityCandidates.cs
 IslandMaker/City/BoneCityFronts.cs
 IslandMaker/City/BoneCityHouses.cs
@@ -480,6 +486,8 @@ IslandMaker/City/BoneFurnitureTrades.cs
 IslandMaker/City/BonePlay.cs
 IslandMaker/City/BoneSquares.cs
 IslandMaker/City/BoneWall.cs
+IslandMaker/City/CapCityBark.cs
+IslandMaker/City/CapCityKit.cs
 IslandMaker/City/CapClothTrades.cs
 IslandMaker/City/CapCraft.cs
 IslandMaker/City/CapFoodTrades.cs
@@ -527,6 +535,8 @@ IslandMaker/City/ChalkSquareBacks.cs
 IslandMaker/City/ChalkSquareHouses.cs
 IslandMaker/City/ChalkSquareTrades.cs
 IslandMaker/City/ChalkSquares.cs
+IslandMaker/City/CityAbove.cs
+IslandMaker/City/CityAboveSolids.cs
 IslandMaker/City/CityCloths.cs
 IslandMaker/City/CityColours.cs
 IslandMaker/City/CityDress.cs

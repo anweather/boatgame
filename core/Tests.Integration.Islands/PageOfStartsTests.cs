@@ -20,7 +20,7 @@ public sealed class PageOfStartsTests
     }
 
     static IEnumerable<(string letter, string line, string kind, int world)> Starts() =>
-        Lines().Select(l => Regex.Match(l, @"^([A-H]2?) +(Boat\.exe .*(?:-city-at|-sail-in) (\w+):(\d+).*)$")).Where(m => m.Success).Select(m => (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, int.Parse(m.Groups[4].Value)));
+        Lines().Select(l => Regex.Match(l, @"^([A-I]2?) +(Boat\.exe .*(?:-city-at|-sail-in) (\w+):(\d+).*)$")).Where(m => m.Success).Select(m => (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, int.Parse(m.Groups[4].Value)));
 
     static IEnumerable<string> Letters() => Starts().Where(s => s.letter.Length == 1).Select(s => s.letter);
 
@@ -40,8 +40,8 @@ public sealed class PageOfStartsTests
     public void EveryStartIsALineOfSwitchesTheGameKnowsAndBothWaysInGoToOneCity()
     {
         var all = Starts().ToList();
-        Assert.AreEqual(16, all.Count);
-        Assert.AreEqual(8, all.Select(s => s.kind).Distinct().Count());
+        Assert.AreEqual(18, all.Count);
+        Assert.AreEqual(9, all.Select(s => s.kind).Distinct().Count());
         foreach (var s in all)
         {
             foreach (Match flag in Regex.Matches(s.line, @"(?<= )-[a-z][a-z-]*")) Assert.IsTrue(CommandLine.Switches.Any(k => k.name == flag.Value), s.letter + " " + flag.Value);

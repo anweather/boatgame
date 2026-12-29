@@ -342,7 +342,12 @@ public static class CapLandingWorks
     public static KitRecipe Stall(int number)
     {
         var r = Recipe("spore stall", 500 + number, 0f, 0f);
-        var g = new Grown(r);
+        Stall(r, new Grown(r), number);
+        return r;
+    }
+
+    public static void Stall(KitRecipe r, Grown g, int number)
+    {
         foreach (float x in new[] { -0.75f, 0.75f })
             for (int k = 0; k < 3; k++) CapGrowth.Boulder(g, new Vector3(x + 0.05f * (k % 2), 0.12f + 0.26f * k, 0.1f), new Vector3(0.3f - 0.02f * k, 0.2f, 0.27f), 40f * k + 20f * x, number * 5 + k, (k + number) % 2 == 0 ? Tuff : CapGrowth.WornTuff);
         g.Sheet(16, 4, (i, j) =>
@@ -379,7 +384,6 @@ public static class CapLandingWorks
         }
         Sack(g, new Vector3(1.05f, -0.03f, -0.75f), 0.34f, number, Puff);
         Sack(g, new Vector3(-0.95f, -0.03f, -0.7f), 0.28f, number + 1, number % 4 == 1 ? Dye : Puff);
-        return r;
     }
 
     static void MarketTrees(CapLandingPlan p, Action<KitRecipe, Vector2, float> put, Func<Vector2, float, bool> clear)

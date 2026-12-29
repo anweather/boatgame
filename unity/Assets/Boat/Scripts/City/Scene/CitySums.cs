@@ -186,6 +186,7 @@ public sealed class CitySums
         earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
         steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         GreatBones.Lay(plan, blocks, ground);
+        CapsAbove.Lay(plan, blocks, ground);
         BrinePans.Lay(plan, blocks, ground);
         SquareFlights.Lay(plan, blocks, underfoot);
         if (shape != null) SquareEdges.Lay(plan, blocks, shape.beds.runs, ground);

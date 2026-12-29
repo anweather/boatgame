@@ -35,7 +35,7 @@ public static class SquareCalls
 
     const float LateAtSea = 0.25f;
 
-    public static void AtHerStalls(TalkTown town)
+    public static void AtTheStalls(TalkTown town)
     {
         var spot = town.Spot(TalkSpotKind.Market);
         for (int n = 0; n < town.ground.stalls.Count; n++)
