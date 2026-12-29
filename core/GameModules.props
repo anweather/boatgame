@@ -580,6 +580,7 @@
     <GameModuleFile Include="$(Game)Goals/Untold.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageGift.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                                Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/WhyThere.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardQuote.cs"                                   Module="goals" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/WayCost.cs"                 Module="people" />

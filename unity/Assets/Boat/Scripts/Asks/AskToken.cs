@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What an ask's token shows, as numbers and as building kit parts, with no words (#1554, #1568, the user, 2026-11-26: show before telling): a pale slat on a cord with the thing wanted in a few plain shapes, a notch down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, a hand's five to a row, and for an ask with a deadline a cord beside the slat burning up from its foot, as long as the time left, the slat's own length being all of it. An ask that sends a crew to an island shows which (TokenPlace): its shore on a scrap of the chart's cloth, firm where the crew's chart has it, broken where it is only glimpsed, its name beneath if they have learned it; beside the thing to bring from there, or by itself when the shore is what is asked for, a notch then for each quarter of it. An island nobody has seen is a bird flying from home over the same cloth, north up as the chart is, with the sun coming up at its right edge and going down at its left. The slat hangs from the origin with its face to +z; the discs are kept apart from the parts since the kit has no look for metal: each is drawn in its metal's own colour.
+// What an ask's token shows, as numbers and as building kit parts, with no words (#1554, #1568, the user, 2026-11-26: show before telling): a pale slat on a cord with the thing wanted in a few plain shapes, a notch down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, a hand's five to a row, and for an ask with a deadline a cord beside the slat burning up from its foot, as long as the time left, the slat's own length being all of it. An ask that sends a crew to an island shows which (TokenPlace): its shore on a scrap of the chart's cloth, firm where the crew's chart has it, broken where it is only glimpsed, its name beneath if they have learned it; beside the thing to bring from there, or by itself when the shore is what is asked for, a notch then for each quarter of it, with the sign it shows over the sea drawn above when that is what they ask about. An island nobody has seen is a bird flying from home over the same cloth, north up as the chart is, with the sun coming up at its right edge and going down at its left. The slat hangs from the origin with its face to +z; the discs are kept apart from the parts since the kit has no look for metal: each is drawn in its metal's own colour.
 public enum CoinMetal
 {
     Gold,
@@ -113,7 +113,7 @@ public sealed class AskToken
             var middle = At(PictureRight, PictureUp, Face);
             Scrap(middle, ClothWide, ClothHigh);
             if (place.outline == null) TheWayTheBirdsFly(middle);
-            else Shore(middle, place.name == null ? ClothHigh * 0.42f : ClothHigh * 0.33f, ClothHigh * 0.36f, ClothWide);
+            else ShoreAsked(middle);
             return;
         }
         int from = parts.Count;
@@ -130,6 +130,61 @@ public sealed class AskToken
         if (place.outline != null) Shore(beside, SideCloth * 0.42f, ClothHigh * 0.36f, SideCloth);
     }
 
+    void ShoreAsked(Vector3 middle)
+    {
+        bool sky = place.sign != null && place.sign.look != ShoreLook.Land;
+        float round = ClothHigh * (sky ? place.name == null ? 0.31f : 0.22f : place.name == null ? 0.42f : 0.31f);
+        Shore(middle + At(0f, sky ? -ClothHigh * (place.name == null ? 0.17f : 0.09f) : 0f, 0f), round, ClothHigh * (sky ? 0.32f : 0.4f), ClothWide);
+        if (sky) OverIt(middle + At(0f, ClothHigh * 0.32f, 0f), place.sign.look);
+    }
+
+    void OverIt(Vector3 middle, ShoreLook look)
+    {
+        void S(float x0, float y0, float x1, float y1, float thick = 1f, KitLook of = KitLook.Opening) => Stroke(middle, new Vector2(x0, y0) * 0.001f, new Vector2(x1, y1) * 0.001f, Ink * thick, of);
+        void Round(float x, float y, float wide, KitLook of) => Add(of, BuiltParts.Shape.Cask, middle + At(x * 0.001f, y * 0.001f, OnTheCloth), new Vector3(wide, wide, 2f) * 0.001f, Quaternion.identity);
+        switch (look)
+        {
+            case ShoreLook.Cloud:
+                foreach (var (x, y, wide) in new[] { (-14f, -1f, 13f), (-4f, 2.5f, 18f), (8f, 1f, 15f), (16f, -2f, 10f) }) Round(x, y, wide, KitLook.Shell);
+                S(-21f, -6.5f, 22f, -6.5f, 0.8f);
+                break;
+            case ShoreLook.Smoke:
+            case ShoreLook.Plume:
+                foreach (var (x, y, wide) in new[] { (0f, -8f, 3f), (1f, -5f, 5f), (3f, -1.5f, 7f), (8f, 2f, 9f), (15f, 4f, 11f) }) Round(x, y, wide * (look == ShoreLook.Plume ? 1.3f : 1f), look == ShoreLook.Plume ? KitLook.Opening : KitLook.Stone);
+                break;
+            case ShoreLook.Birds:
+                foreach (var (x, y) in new[] { (-17f, -2f), (-5f, 5f), (6f, -3f), (18f, 3f) })
+                    Gull(middle, new Vector2(x, y) * 0.001f, 0.0065f, Ink * 0.9f);
+                break;
+            case ShoreLook.Dust:
+                for (int k = 0; k < 4; k++) S(-20f + k * 5f, 6f - k * 4f, 8f + k * 5f, 7f - k * 4f, 0.8f, KitLook.Resin);
+                break;
+            case ShoreLook.Steam:
+                for (int k = -1; k <= 1; k++)
+                {
+                    S(k * 11f, -7f, k * 11f + 3f, -2f, 0.9f);
+                    S(k * 11f + 3f, -2f, k * 11f - 2f, 3f, 0.9f);
+                    S(k * 11f - 2f, 3f, k * 11f + 2f, 8f, 0.9f);
+                }
+                break;
+            case ShoreLook.Spouts:
+                for (int k = -1; k <= 1; k++)
+                {
+                    S(k * 14f, -7f, k * 14f, 4f, 1f);
+                    S(k * 14f, 4f, k * 14f - 4f, 0f, 0.8f);
+                    S(k * 14f, 4f, k * 14f + 4f, 0f, 0.8f);
+                }
+                break;
+            default:
+                for (int k = 0; k < 7; k++)
+                {
+                    float a = Mathf.PI * k / 6f;
+                    S(Mathf.Cos(a) * 9f, Mathf.Sin(a) * 6f - 5f, Mathf.Cos(a) * 19f, Mathf.Sin(a) * 13f - 5f, 0.9f, KitLook.Resin);
+                }
+                break;
+        }
+    }
+
     void Scrap(Vector3 middle, float wide, float high) => Add(KitLook.Cloth, BuiltParts.Shape.Box, middle, new Vector3(wide, high, 0.003f), Quaternion.identity);
 
     void Stroke(Vector3 middle, Vector2 from, Vector2 to, float thick, KitLook look = KitLook.Opening)
@@ -144,9 +199,12 @@ public sealed class AskToken
     {
         foreach (var s in place.outline)
         {
+            var outward = (s.from + s.to) * 0.5f * round;
+            float broad = (s.to - s.from).magnitude * round;
+            Add(s.known >= Charted.Aloft ? KitLook.Log : KitLook.Mat, BuiltParts.Shape.Box, middle + At(outward.x * 0.5f, outward.y * 0.5f, OnTheCloth * 0.7f), new Vector3(outward.magnitude, Mathf.Max(broad, 0.002f), 0.0015f), Quaternion.Euler(0f, 0f, -Mathf.Atan2(outward.y, outward.x) * Mathf.Rad2Deg));
             Vector2 a = s.from * round, b = s.to * round;
             if (s.known >= Charted.Aloft) Stroke(middle, a, b, Ink);
-            else Stroke(middle, Vector2.Lerp(a, b, 0.28f), Vector2.Lerp(a, b, 0.72f), Ink * 0.62f);
+            else Stroke(middle, Vector2.Lerp(a, b, 0.15f), Vector2.Lerp(a, b, 0.75f), Ink * 0.9f);
         }
         if (place.name == null) return;
         float size = Mathf.Min(0.0021f, wide * 0.92f / (place.name.Length * ChartLettering.LetterWide));
@@ -164,14 +222,16 @@ public sealed class AskToken
         for (int k = 0; k < 2; k++) Stroke(middle, way * (0.012f + 0.005f * k), way * (0.0145f + 0.005f * k), Ink * 0.7f);
         Sun(middle, new Vector2(SunOff, 0f), true);
         Sun(middle, new Vector2(-SunOff, 0f), false);
-        var at = way * FlownOff;
-        var side = new Vector2(-way.y, way.x);
+        Gull(middle, way * FlownOff, 0.016f, Ink * 1.1f);
+    }
+
+    void Gull(Vector3 middle, Vector2 at, float half, float thick)
+    {
         foreach (int wing in new[] { -1, 1 })
         {
-            Stroke(middle, at + way * 0.003f, at + side * (wing * 0.008f) + way * 0.0045f, Ink);
-            Stroke(middle, at + side * (wing * 0.008f) + way * 0.0045f, at + side * (wing * 0.014f) - way * 0.003f, Ink * 0.8f);
+            Stroke(middle, at + new Vector2(0f, -half * 0.2f), at + new Vector2(wing * half * 0.5f, half * 0.4f), thick);
+            Stroke(middle, at + new Vector2(wing * half * 0.5f, half * 0.4f), at + new Vector2(wing * half, 0f), thick * 0.8f);
         }
-        Stroke(middle, at - way * 0.006f, at + way * 0.007f, Ink * 1.1f);
     }
 
     void Sun(Vector3 middle, Vector2 at, bool comesUp)

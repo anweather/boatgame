@@ -1,0 +1,23 @@
+{
+ "brief": 530,
+ "branch": "feature/1568-asks-that-send-you-out",
+ "ready": true,
+ "page": null,
+ "look": [
+  "tokens.png",
+  "chart-world-2.png",
+  "tokens-3m.png"
+ ],
+ "wrong": [
+  "In the hour, three of five worlds still send a crew to the same kind of island twice.",
+  "No more new shores than before; the gain is a shorter way over known water, a reason to go, and fewer empty stretches.",
+  "When the ship comes was not measured, and the hour pays a tenth more.",
+  "Nobody has seen any of it in Unity."
+ ],
+ "next": [
+  "#1569 in Unity: set CrewAsks.sending, feed ChartTells from CrewChart, draw AskMarks on the sheet, have the asker say the question and the answer.",
+  "SpokenAsk must not name the island of a find.",
+  "Measure the hour of the ship's launch with it on."
+ ],
+ "ask": "May the board pass over a nearer island because it is the same kind as the last one?"
+}

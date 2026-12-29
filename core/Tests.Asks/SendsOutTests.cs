@@ -258,6 +258,108 @@ public class SendsOutTests
         Assert.IsTrue(after.parts.All(p => Mathf.Abs(p.at.x) + p.size.x * 0.5f < AskToken.Wide), "on the slat");
     }
 
+    static IEnumerable<(Crew crew, Ask there)> ShoresAsked(System.Action<Crew> begins = null)
+    {
+        for (int seed = 1; seed <= HomeBoardTests.Seeds; seed++)
+        {
+            var crew = new Crew(seed);
+            begins?.Invoke(crew);
+            for (int day = 1; day <= Days; day++)
+            {
+                crew.Turns(day);
+                if (crew.asks.board.Find(a => a.archetype == ChartAsk.Kind && a.sends == crew.asks.shore.today) is { } there) yield return (crew, there);
+                foreach (var a in Out(crew.asks))
+                    if (SendsOut.Is(a)) crew.Sees(a);
+                    else crew.Brings(a);
+                crew.GivesItsCoinsBack();
+            }
+        }
+    }
+
+    [Test]
+    public void WhereNobodyHasDrawnTheShoreNothingIsAskedToBeBrought()
+    {
+        int asked = 0, later = 0;
+        foreach (var (crew, there) in ShoresAsked())
+        {
+            asked++;
+            Assert.IsFalse(crew.asks.board.Exists(a => a.archetype == FetchAsk.Kind), there.ToString());
+            Assert.IsFalse(crew.sea.Charted(there.sends));
+        }
+        foreach (int seed in new[] { 1, 2, 3 })
+            if (Played(seed, true).Exists(d => d.Contains("[fetch]"))) later++;
+        Assert.Greater(asked, 10);
+        Assert.AreEqual(3, later, "once the shore is known what grows there is asked for");
+    }
+
+    [Test]
+    public void AnotherIslandByTheWayHomeIsAskedForAndItsWayPaidOnce()
+    {
+        int loops = 0;
+        var worlds = new HashSet<int>();
+        foreach (var (crew, there) in ShoresAsked())
+        {
+            if (crew.asks.board.Find(a => a.archetype == ChartAsk.Kind && a != there) is not { } passed) continue;
+            loops++;
+            worlds.Add(crew.chart.worldSeed);
+            Assert.AreEqual(ChartAsk.Half, passed.steps[0].need);
+            float farther = crew.sea.KmBetween(there.sends, passed.sends) + crew.sea.KmBetween(Home, passed.sends) - crew.sea.KmBetween(Home, there.sends);
+            Assert.LessOrEqual(farther, 2f * crew.sea.KmBetween(Home, there.sends) * SendsOut.LongerBy + 0.001f);
+            Assert.LessOrEqual(passed.reward.coins, crew.asks.pace.Pays(farther) + ChartAsk.Half);
+        }
+        TestContext.Out?.WriteLine($"{loops} loops on {worlds.Count} worlds");
+        Assert.AreEqual(HomeBoardTests.Seeds, worlds.Count);
+    }
+
+    [Test]
+    public void EachShoreIsAskedForWithAQuestionNotAskedBeforeAndNoneIsMadeUp()
+    {
+        var all = ShoreSigns.All;
+        IReadOnlyList<ShoreSign> Signs(long island) => new[] { all[0], all[1], all[4], ShoreSigns.LandOf("downs") };
+        var said = new Dictionary<int, List<string>>();
+        foreach (var (crew, there) in ShoresAsked(c => c.asks.sending.Signs = Signs))
+        {
+            int seed = crew.chart.worldSeed;
+            if (!said.TryGetValue(seed, out var asked)) said[seed] = asked = new List<string>();
+            if (there.sign == null)
+            {
+                Assert.AreEqual(4, asked.Count, "a question while there is one left");
+                Assert.IsNull(crew.asks.sending.Answer(there));
+                continue;
+            }
+            foreach (var a in crew.asks.board.Where(a => a.sign != null))
+            {
+                CollectionAssert.DoesNotContain(asked, a.sign);
+                asked.Add(a.sign);
+            }
+            var sign = ShoreSigns.Named(there.sign);
+            StringAssert.StartsWith(WhyThere.Question(sign), there.words);
+            Assert.AreEqual(WhyThere.Answer(sign), crew.asks.sending.Answer(there));
+            Assert.AreEqual(sign, crew.asks.sending.Shows(there).sign);
+            AsksSaved.Parse(AsksSaved.Write(crew.asks), seed, crew.sea, out var back);
+            CollectionAssert.AreEqual(crew.asks.questions, back.questions);
+            Assert.AreEqual((there.sign, there.words), (back.Find(there.id).sign, back.Find(there.id).words));
+        }
+        Assert.IsTrue(said.Values.All(a => a.Count > 0));
+    }
+
+    [Test]
+    public void EverySignHasAQuestionAnAnswerAndAPicture()
+    {
+        foreach (var sign in ShoreSigns.All.Append(ShoreSigns.LandOf("jungle")))
+        {
+            Assert.IsNotEmpty(WhyThere.Question(sign));
+            Assert.IsNotEmpty(WhyThere.Answer(sign));
+            var ask = new Ask { id = "a", archetype = ChartAsk.Kind };
+            ask.steps.Add(new AskStep { kind = DeedKind.Charted, need = ChartAsk.Whole });
+            var outline = new List<CoastStroke> { new(Vector2.up, Vector2.right, Charted.Aloft) };
+            var plain = new AskToken(ask, 0.0, new TokenPlace(0f, outline, null, null));
+            var token = new AskToken(ask, 0.0, new TokenPlace(0f, outline, "Verevai", sign));
+            Assert.Greater(token.parts.Count, plain.parts.Count);
+            Assert.IsTrue(token.parts.All(p => Mathf.Abs(p.at.x) < AskToken.Wide * 0.7f && p.at.y < 0.02f), sign.sign);
+        }
+    }
+
     [Test]
     public void ABoardAndItsTokensAreQuick()
     {

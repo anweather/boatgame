@@ -78,6 +78,8 @@ public sealed class KnownIsles
         }
     }
 
+    public IReadOnlyList<ShoreSign> SignsOf(long key) => Of(key) is { } i ? ShoreSigns.Given(i.biome, i.signs, Lived(i)) : null;
+
     public ShoreTold Next(Isle from, HashSet<long> walked, AskBoat boat, float reachKm, float hour, TalkSettings s)
     {
         var places = new List<TalePlace>();

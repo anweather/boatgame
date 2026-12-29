@@ -40,6 +40,7 @@ public sealed class CrewAsks
 
     public readonly NextShore shore;
     public SendsOut sending;
+    public readonly SortedDictionary<int, string> questions = new();
     public readonly RaftEarned raft = new();
 
     public CrewAsks(int worldSeed, IAskWorld sea, AskPace pace = null, ShipCity city = null)

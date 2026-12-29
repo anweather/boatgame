@@ -1,0 +1,25 @@
+# The boards on the sheet
+
+- world 1, day 2, 2 silver, 4 bronze: We feast tonight. 3 fish, fresh.
+- world 1, day 2, 2 silver, 1 bronze: Our hands are all at the nets. Gather us 7 coconut from our own shore.
+- world 1, day 2, 1 gold, 5 silver, 8 bronze: One cloud sits on that island and never leaves it. What is holding it there? Draw me all of its shore, every cove. *(Only a hill. And here was I, being polite to it for years.)*
+- world 1, day 2, 8 silver, 2 bronze: Two of us have a bet on that one. I say: a dark green mountain with its top wet. My neighbour says I need my eyes seen to. Draw me its shore, enough to find the landing. *(Ha. That is his good knife, then.)*
+- world 1, day 2, 1 gold, 2 silver, 8 bronze: The birds fly home that way at dusk. Find where they go.
+- world 2, day 2, 2 silver, 4 bronze: We feast tonight. 3 fish, fresh.
+- world 2, day 2, 2 silver, 4 bronze: Our hands are all at the nets. Gather us 8 coconut from our own shore.
+- world 2, day 2, 1 gold, 5 silver, 8 bronze: One cloud sits on that island and never leaves it. What is holding it there? Draw me all of its shore, every cove. *(Only a hill. And here was I, being polite to it for years.)*
+- world 2, day 2, 6 silver, 7 bronze: My brother came home and said: trees standing in the sea. Nobody believed him. Was he right? Draw me its shore, enough to find the landing. *(Then he was right, and we all owe him a supper.)*
+- world 2, day 2, 2 silver, 6 bronze: The birds fly home that way at dusk. Find where they go.
+- world 3, day 2, 3 silver, 2 bronze: We feast tonight. 4 fish, fresh.
+- world 3, day 2, 9 bronze: Our hands are all at the nets. Gather us 3 coconut from our own shore.
+- world 3, day 2, 1 gold, 5 silver, 8 bronze: There is smoke over that one of a morning, and nobody here knows whose. Draw me all of its shore, every cove. *(So somebody has the kettle on. Good. One sleeps better with neighbours.)*
+- world 3, day 2, 1 gold, 1 silver, 1 bronze: My mother used to say of that one: green hills, round as loaves. She never went. Go and see it for her. Draw me its shore, enough to find the landing. *(Just as she said. I shall go up and tell her.)*
+- world 3, day 2, 7 silver, 4 bronze: The birds fly home that way at dusk. Find where they go.
+- world 4, day 2, 3 silver, 2 bronze: We feast tonight. 4 fish, fresh.
+- world 4, day 2, 2 silver, 4 bronze: Our hands are all at the nets. Gather us 8 coconut from our own shore.
+- world 4, day 2, 1 gold, 6 bronze: There is smoke over that one of a morning, and nobody here knows whose. Draw me its shore, enough to find the landing. *(So somebody has the kettle on. Good. One sleeps better with neighbours.)*
+- world 4, day 2, 6 silver, 4 bronze: One cloud sits on that island and never leaves it. What is holding it there? Draw me its shore, enough to find the landing. *(Only a hill. And here was I, being polite to it for years.)*
+- world 5, day 2, 3 silver, 2 bronze: We feast tonight. 4 fish, fresh.
+- world 5, day 2, 2 silver, 4 bronze: Our hands are all at the nets. Gather us 8 coconut from our own shore.
+- world 5, day 2, 1 gold, 8 bronze: One cloud sits on that island and never leaves it. What is holding it there? Draw me its shore, enough to find the landing. *(Only a hill. And here was I, being polite to it for years.)*
+- world 5, day 2, 1 gold, 1 silver, 5 bronze: The birds all go to that one, and none of them will say why. What have they got there? Draw me its shore, enough to find the landing. *(Young ones. Of course. I should have asked a mother.)*

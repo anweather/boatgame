@@ -197,7 +197,13 @@ and the sailing word follows once in brackets.
   own in its `voice.json`): a hand that takes it takes the ask, walking off with it not taken refuses it, and given back
   with the ask done it is paid. On home's board (#1554, `AskToken`) it is a wooden slat that shows the thing wanted, a
   **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
-  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
+  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left. One that sends a crew to an island (#1568) shows the island's
+  shore as the crew's chart has it, with a notch for each quarter to be drawn; one to an island nobody has seen, a bird flying from home.
+
+**Sent out to see**, **by the way home** and the **question**
+: What home's board asks a crew to look at and not to bring (#1568, `SendsOut`): a shore to draw, an island to find, done by holding the chart up at the board. An island **by the way
+  home** is a second one to sail past, so that a voyage goes out by one and home by another. The **question** (`WhyThere`) is why somebody wants to know of that island and no other,
+  put by the sign it shows over the sea; only going there answers it. While the ask is in hand its **mark** is on the chart in red.
 
 **Giving mat**
 : The woven mat before the ask board (#1560): what a taken ask wants, let go on it, is given: a notch fills on its token, and it is the

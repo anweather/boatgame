@@ -1,4 +1,4 @@
-// The asks that send a crew out (#1568), tried in plain code: `near <seed>` lists the islands round home in the sea as it is in play, how far each is, what a hand can bring from there and what the first crossing puts on the chart; `evenings <folder> <hours> [plain]` plays two friends on worlds 1 to 5 by the game's own rules (PlayedVoyage.FirstEvenings), with the board sending them out or as it is without (plain), writes each world's hours a line a deed with what was new, and says how the evening's hour went (EveningHour).
+// The asks that send a crew out (#1568), tried in plain code: `near <seed>` lists the islands round home in the sea as it is in play, how far each is, what a hand can bring from there and what the first crossing puts on the chart; `evenings <folder> <hours> [plain]` plays two friends on worlds 1 to 5 by the game's own rules (PlayedVoyage.FirstEvenings), with the board sending them out or as it is without (plain), writes each world's hours a line a deed with what was new, and says how the evening's hour went (EveningHour); `sheets <folder>` draws the tokens and the marked chart (Sheets).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,6 +17,11 @@ public static class Program
         if (args[0] == "evenings")
         {
             Evenings(args[1], double.Parse(args[2]), args.Length > 3);
+            return 0;
+        }
+        if (args[0] == "sheets")
+        {
+            Sheets.All(args[1]);
             return 0;
         }
         int seed = int.Parse(args[1]);
@@ -38,7 +43,8 @@ public static class Program
         foreach (var p in AskPlaces.Of(seed, FlaxKept.Of(seed), 20f).OrderBy(p => World.Distance(p.at, home.DockHead)))
         {
             chart.islands.TryGetValue(p.island, out var i);
-            Console.WriteLine($"{seed} place {p.key} {World.Distance(p.at, home.DockHead) / 1000f:0.0} km wide {p.wide:0} goods [{string.Join(",", p.goods.Concat(p.fish))}] {(p.peopled ? "people" : "")} chart {(i == null ? "no" : i.Best + " " + ChartDeeds.ShoreDrawn(i))}");
+            var way = World.Offset(home.DockHead, p.at);
+            Console.WriteLine($"{seed} {Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg,4:0} deg place {p.key} {World.Distance(p.at, home.DockHead) / 1000f:0.0} km wide {p.wide:0} goods [{string.Join(",", p.goods.Concat(p.fish))}] {(p.peopled ? "people" : "")} chart {(i == null ? "no" : i.Best + " " + ChartDeeds.ShoreDrawn(i))}");
         }
     }
 

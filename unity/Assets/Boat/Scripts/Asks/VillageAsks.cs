@@ -61,7 +61,7 @@ public sealed class VillageAsks
         if (crew.still && place == HomeSea.Home) return true;
         if (crew.eachToAnotherShore)
         {
-            terms.sends = shore => shore == HomeSea.Home || place == HomeSea.Home && shore == crew.shore.today && !(Sending is { } sends && sends.TheOneFarAsk);
+            terms.sends = shore => shore == HomeSea.Home || place == HomeSea.Home && shore == crew.shore.today && !(Sending is { } sends && sends.OnlyToSee);
             terms.mostOf["catch"] = crew.jobs == 0 ? FirstFish : MostFish;
             terms.ways = shore => place == HomeSea.Home ? crew.shore.Ways(shore) : 1;
             terms.stock = good => place == HomeSea.Home && !crew.shore.Asked(good) ? int.MaxValue : 0;

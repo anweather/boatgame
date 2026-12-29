@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Marks handed in to be drawn on the chart in its red ink (#1568): each a small picture in strokes, beside the island it is for and clear of it, a second for the same island next to the first; or, for a place the chart has not got, at the sheet's edge on its bearing from where it is looked for. The chart is told what to draw and where, and not what for.
+// Marks handed in to be drawn on the chart in its red ink (#1568): each a small picture in strokes, beside the island it is for and clear of it, a second for the same island next to the first; or, for an island off the sheet, at the edge toward it, where the chart has its faint peak; or, for a place the chart has not got, at the sheet's edge on its bearing from where it is looked for. The chart is told what to draw and where, and not what for.
 public readonly struct AskedMark
 {
     public readonly long island;
@@ -37,10 +37,12 @@ public static class ChartAsked
                 taken.TryGetValue(mark.island, out int before);
                 taken[mark.island] = before + 1;
                 float off = Mathf.Max(island.width * 0.5f * grown[island.key] / mpp, 3f) + size * Clear;
-                at = new Vector2(PX(island.x) + off + before * size * 2.6f, PY(island.y) - off * 0.4f);
+                Vector2 lies = new(PX(island.x), PY(island.y)), middle = new(cv.w * 0.5f, cv.h * 0.5f);
+                bool onTheSheet = lies.x > inset && lies.y > inset && lies.x < cv.w - inset && lies.y < cv.h - inset;
+                at = onTheSheet ? lies + new Vector2(off + before * size * 2.6f, -off * 0.4f) : Edge(cv, middle, Mathf.Atan2(lies.x - middle.x, middle.y - lies.y) * Mathf.Rad2Deg, inset) - new Vector2(before * size * 2.6f, 0f);
             }
             else continue;
-            at = new Vector2(Mathf.Clamp(at.x, inset, cv.w - inset), Mathf.Clamp(at.y, inset, cv.h - inset));
+            at = new Vector2(Mathf.Clamp(at.x, inset, cv.w - inset), Mathf.Clamp(at.y, inset, cv.h - inset - cv.look.cordInset));
             foreach (var stroke in mark.strokes)
                 for (int k = 1; k < stroke.Length; k++) cv.Line(at.x + stroke[k - 1].x * size, at.y - stroke[k - 1].y * size, at.x + stroke[k].x * size, at.y - stroke[k].y * size, Thick, 1f, true);
         }

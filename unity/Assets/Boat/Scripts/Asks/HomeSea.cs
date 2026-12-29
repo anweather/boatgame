@@ -9,10 +9,11 @@ public readonly struct AskPlace
     public readonly string[] goods, fish;
     public readonly long island;
     public readonly bool peopled;
-    public readonly float wide;
+    public readonly float wide, top;
 
-    public AskPlace(int key, Vector2 at, string[] goods, string[] fish, long island = 0, bool peopled = false, float wide = 0f)
+    public AskPlace(int key, Vector2 at, string[] goods, string[] fish, long island = 0, bool peopled = false, float wide = 0f, float top = 0f)
     {
+        this.top = top;
         this.wide = wide;
         this.peopled = peopled || key == HomeSea.Home;
         this.key = key;

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed partial class PlayedVoyage
 {
-    const float LooksEvery = 200f, DeckEye = 2.5f, Standing = 1.7f, SeesFar = 100000f, AHop = 4500f;
+    const float LooksEvery = 500f, DeckEye = 2.5f, Standing = 1.7f, SeesFar = 100000f, AHop = 4500f;
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<(IslandWorld, int), Lazy<List<AskPlace>>> far = new();
 
@@ -33,7 +33,7 @@ public sealed partial class PlayedVoyage
     {
         if (!sendsOut) return;
         Asks.eachToAnotherShore = true;
-        Asks.sending = new SendsOut(Asks, near, ChartCoast.Of);
+        Asks.sending = new SendsOut(Asks, near, ChartCoast.Of) { Signs = key => Isles.SignsOf(key) };
         chart.Landed(Dock);
         chart.Look(sea.home.village, sea.home.Height(sea.home.village) + Standing, SeesFar);
         chart.Visited(new ChartPlace { key = HomeSea.Home, x = Mathf.RoundToInt(sea.home.village.x), y = Mathf.RoundToInt(sea.home.village.y) });
@@ -81,7 +81,7 @@ public sealed partial class PlayedVoyage
         tells.Feed(chart, Asks, world);
     }
 
-    static bool WantsTheTop(IEnumerable<Ask> asks) => asks.Any(a => a.archetype == ChartAsk.Kind && a.steps[0].done < a.steps[0].need);
+    static bool WantsTheTop(IEnumerable<Ask> asks, int place) => asks.Any(a => a.archetype == ChartAsk.Kind && a.sends == place && a.steps[0].done < a.steps[0].need);
 
     void ShowsTheChart(List<Ask> asks)
     {
@@ -91,16 +91,39 @@ public sealed partial class PlayedVoyage
         tells.HeldUp(Asks, HomeSea.Home, 1f, world);
         foreach (var a in asks.Where(SendsOut.Is))
         {
+            if (a.state == AskState.Taken && a.archetype == FindAsk.Kind) continue;
             if (a.state != AskState.Done)
             {
                 Fault($"the chart is held up and does not do {a}");
                 continue;
             }
+            if (Asks.sending.Answer(a) is { } answer) Say($"asked: \"{a.words}\" answered: \"{answer}\"");
             int before = Held;
             Do(TradeAct.Token, HomeSea.Home, a.id);
             paidAt.Add((played, Held - before));
             Say($"paid {Held - before} for {(a.archetype == ChartAsk.Kind ? $"{a.steps[0].need} hundredths of the shore of {NameOf(a.sends)}" : $"finding {NameOf(a.sends)}")}; {Held} held");
         }
+    }
+
+    const float PassesOff = 700f;
+
+    IEnumerable<Ask> ByTheWay(int to) => sendsOut ? Open(HomeSea.Home).Where(a => a.archetype == ChartAsk.Kind && a.sends != to && Asks.sending.LiesByTheWayHome(to, a.sends)).ToList() : Array.Empty<Ask>();
+
+    IEnumerable<Ask> LookedForFromTheTop => sendsOut ? Open(HomeSea.Home).Where(a => a.archetype == FindAsk.Kind).ToList() : Array.Empty<Ask>();
+
+    void ComesHomeBy(int place, Ask passes)
+    {
+        if (passes == null)
+        {
+            ComesHome(place);
+            return;
+        }
+        var isle = near.Place(passes.sends).Value;
+        Vector2 from = places.Find(p => p.key == place).at, off = World.Offset(isle.at, from).normalized + World.Offset(isle.at, Dock).normalized;
+        var by = isle.at + (off.sqrMagnitude < 0.01f ? new Vector2(-off.y, off.x) + Vector2.up : off).normalized * (isle.wide + PassesOff);
+        Crosses(from, by, 0L, $"past {NameOf(passes.sends)}");
+        Meets(NewKind.Sight, $"{NameOf(passes.sends)} from close by, going past");
+        Crosses(by, Dock, HomeIsle.key, "home");
     }
 
     void LooksFor(Ask find)

@@ -215,18 +215,19 @@ public sealed partial class PlayedVoyage
         }
     }
 
-    (int to, List<Ask> asks) ByShore => Far.Select(a => (a, to: WhereTo(a))).Where(x => x.to >= 0).GroupBy(x => x.to).Select(g => (g.Key, asks: g.Select(x => x.a).ToList())).OrderByDescending(g => g.asks.Sum(a => a.reward.coins)).ThenBy(g => g.Key).FirstOrDefault();
+    (int to, List<Ask> asks) ByShore => Far.Select(a => (a, to: WhereTo(a))).Where(x => x.to >= 0).GroupBy(x => x.to).Select(g => (g.Key, asks: g.Select(x => x.a).ToList())).OrderBy(g => g.asks.All(a => a.archetype == FindAsk.Kind) ? 1 : 0).ThenByDescending(g => g.asks.Sum(a => a.reward.coins)).ThenBy(g => g.Key).FirstOrDefault();
 
     bool Trip()
     {
         var trip = BestTrip;
         if (trip.asks == null) return false;
-        if (shores.From(HomeIsle.key) is { } t && heardOf.Contains(t.number) && !walked.Contains(t.to) && Asks.raft.Has(RaftEarned.Rack) && ToldPlace() != trip.to && trips.Count > 0 && !trips[^1].what.StartsWith("told") && ToAToldShore()) return true;
+        if (shores.From(HomeIsle.key) is { } t && heardOf.Contains(t.number) && !walked.Contains(t.to) && Asks.raft.Has(RaftEarned.Rack) && ToldPlace() != trip.to && !Far.Exists(a => a.sends != Ask.Nowhere && a.sends == ToldPlace()) && trips.Count > 0 && !trips[^1].what.StartsWith("told") && ToAToldShore()) return true;
         var asks = trip.asks;
+        if (!asks.Exists(a => a.archetype == FindAsk.Kind)) asks.AddRange(ByTheWay(trip.to).Concat(LookedForFromTheTop));
         asks.RemoveAll(a => !Take(a, HomeSea.Home));
         if (asks.Count == 0) return false;
         if (!asks.Exists(Parcels.Is)) trip.to = WhereTo(asks[0]);
-        if (asks.Find(a => a.archetype == FindAsk.Kind) is { } find)
+        if (asks.Count == 1 && asks.Find(a => a.archetype == FindAsk.Kind) is { } find)
         {
             LooksFor(find);
             ShowsTheChart(asks);
@@ -237,12 +238,12 @@ public sealed partial class PlayedVoyage
         if (told && double.IsNaN(reached)) reached = played;
         if (trip.to == Near) AtTheNearIsle(asks);
         else Gathers(asks);
-        if (told || WantsTheTop(asks))
+        if (told || WantsTheTop(asks, trip.to))
         {
             ToTheView(NameOf(trip.to));
             ChartsTheView(IsleOf(trip.to));
         }
-        ComesHome(trip.to);
+        ComesHomeBy(trip.to, asks.Find(a => a.archetype == ChartAsk.Kind && a.sends != trip.to));
         ShowsTheChart(asks);
         foreach (var a in asks.Where(a => a.state == AskState.Taken && !SendsOut.Is(a))) Give(a, HomeSea.Home);
         ParcelsHome();

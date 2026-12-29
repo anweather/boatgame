@@ -94,6 +94,16 @@ public static class ShoreSigns
         return all;
     }
 
+    public static ShoreSign Named(string signOrLand)
+    {
+        if (Of(signOrLand) is { } sign) return sign;
+        foreach (var (_, land) in lands)
+            if (land.seen == signOrLand) return land;
+        return null;
+    }
+
+    public static int NumberOf(ShoreSign land) => Math.Max(0, Array.FindIndex(lands, l => l.seen == land));
+
     public static ShoreSign Of(string sign) => sign != null && bySign.TryGetValue(sign, out var s) ? s : null;
 
     public static string[] Seen(string[] signs, Func<bool> cloudStands)

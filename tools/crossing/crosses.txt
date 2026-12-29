@@ -449,6 +449,7 @@ Goals/Trader.cs
 Goals/Untold.cs
 Goals/VillageGift.cs
 Goals/VillageWorks.cs
+Goals/WhyThere.cs
 Goals/YardQuote.cs
 HulkCity/HulkBerths.cs
 HulkCity/HulkCity.cs

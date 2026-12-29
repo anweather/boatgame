@@ -8,7 +8,7 @@
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.Faces`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (14 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (15 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
   on a sheet, close up and as seen at 3 m; `... first-hour <folder>` for the first hour played by a crew of two, a line a deed.
@@ -20,7 +20,7 @@
   valley isle 4 (12.25 km off, so past the reach today), any other its square's key (`SquareKey`, the same number as the
   island maker's `IslandRecipe.Key`), and where several islands share a square one more `8192 * 8192` for each before it (`PlaceOf`). The game hands in `p => Flax.Stands(p).Count > 0`.
 - **`HomeSea`** (`IAskWorld`): those of the handed places within 8 km. Home and the near village are peopled (`AskPlace.peopled`), and a peopled place counts as sighted: they have kin there. `Sighted` and `Charted` read the
-  crew's chart if one is handed in (none of today's kinds asks them).
+  crew's chart if one is handed in (`SendsOut` asks them).
 - **`VillageAsks`** (#1728), one for each village with a board (`CrewAsks.AsksOf(place)`, `villages`; home's is `HomesAsks`, whose `board`, `Hanging`, `Give` and `Unpromised` `CrewAsks` passes on): `Turns(day)` lays the day's
   board within what that village's chest can spare, `Hanging()` its pegs, `Wants`, `Give` and `given` its mat, `Unpromised` what is left for its stall, `ParcelComing`, `ParcelSent`. **A third village is one more of these**, a `Settlement` and an `IStall`; `HungAsk` says what one ask is to a board.
 - **`Parcels`** (#1728): a `carry` ask between two peopled places. The hand that closes on its token holds the parcel (`TradeDone.inHand`); laid on the other village's mat it is given and its token hangs there to be paid, from the
@@ -69,13 +69,20 @@
   told of (`Told`, handed in by play from `KnownHere`), then the nearest never been to; once all have been, the village every second time and between them the one longest ago; never the last one. `Been(place)` is any landing on a shore with nobody on it, `sent` the days, saved; a village's turn is
   taken only by a job there (`Took`), or a crew that calls to sell loses the parcel by it (`docs/research/checks/her-launch-in-time.md`). `Ways`: the first job to a shore with nobody on it pays the way there and back, a parcel does every time.
   What lies over the water home pays out of its reserve too (`VillageAsks.FromTheReserve`), never more than its chest holds. `NotFromAHand()` is what `Errands` may not ask for. Off (the tests' default), the board is as it was.
+- **`SendsOut`** (`CrewAsks.sending`, none unless play sets it; #1568, `docs/research/asks-that-send-you-out/`): what the board asks a crew to go and **see**. `chart`: the day's shore
+  (`NextShore.today`), half of it or all, and nothing else asked there until it is drawn; with it half the shore of another undrawn island that lies by the way home, its way paid once. `find`: the nearest
+  island within 20 km not on the chart. One ask a day at most past 8 km. Hand in the coasts (`ChartCoast.Of`) and `Signs` (`KnownIsles.SignsOf`: asks who lives there, so on a worker first); the sea is
+  `new HomeSea(AskPlaces.Of(seed, flax, SendsOut.FindsKm), SendsOut.FindsKm) { Reads = () => the crew's chart }`. An ask's `sends` is its island, `sign` its question's; `Answer(ask)` is what the asker says when it is shown.
+- **`ChartTells`** (#1569), one on the host: `Feed(chart, asks, now)` once a second after the chart's own looks, `Landed`, `HeldUp(asks, board, metres, now)` for every chart in anybody's hands. A find is done by the chart too, not by a landing.
+- **`AskMarks.Of(asks)`**: the red marks for `ChartDrawing.Draw(..., asked:)`, the same on every machine. **`CrewAsks.Token(ask, now)`** makes the token with its island: use it, not `new AskToken`.
+- **Kinds on:** gather, catch, fetch, carry; with `sending` find and chart. **Off:** race (its deadline is at the old speeds, so any boat wins, #742), ferry (nobody who can be carried), supply, raise, hunt
+  and sound (no hermit, wreck, beast or lead line to do them with), weather (no deed yet).
 - **`TradeRound.Do(asks, deed, player, now)`**: what a hand closed on (`TradeDeed`: a token, a thing for sale, an answer, fallen coins), done or not at all.
 - **`TradePlaces`, `TradeFrame`, `TradeMat`**: where everything lies, in the board's or the stall's own frame. **`TradeThings`**: the same as kit recipes,
   drawn alike by the game and the picture bench (`--trade`).
 - **`RaftEarned`**: which of the raft's eight steps are bought, given and by whom, or the crew's own (`Ways`); **`GullTax`**: the gull's day.
-- **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load): `Landed(at)` where the
-  chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
-  gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.
+- **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load; `ChartTells` does it): `Landed(at)`, `Look(now)` gives the
+  deeds for `CrewAsks.Tell`. `ShoreDrawn(island)` is what of a shore is drawn already.
 
 - **`HandAsks`** (`CrewAsks.hands`, #1567): the jobs people give from their own hands, never on the board. `Lay(day, asks)` once a day keeps those whose pay
   is, or can be put, in their giver's own purse (`Purse(person)`); `Of(person)`, `Take`, `GiveUp`, `Wants`, `Give(person, good, gotAt, now)`, `Pay(ask, player)`,
@@ -96,8 +103,7 @@
 
 - **The chart cannot tell a second landing** (a side landed on stays so), and a find or a race ends with a landing at home: so
   `ChartDeeds.Landed` is told, not read off the chart.
-- **A shore drawn before a chart ask is taken is not told again**, so an ask for all of it would never end: whoever lets the
-  chart kind onto the board (#1568) starts its count from `ShoreDrawn`.
+- **A shore drawn before a chart ask is taken is not told again**: so its count is what the chart holds (`SendsOut.CatchesUp`), at the taking and at every feed, and never a sum of deeds.
 - **What home has promised its asks is not the stall's to spend** (`CrewAsks.Unpromised`): an answer goes when it would eat into it.
 - **Food can be bought and given to an ask**: a coconut costs 1 at the stall and a gather pays 3 each, a fish 3 or 4 and a feast 8.
 

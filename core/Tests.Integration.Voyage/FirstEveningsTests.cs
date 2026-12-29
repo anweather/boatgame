@@ -56,6 +56,18 @@ public class FirstEveningsTests
     }
 
     [Test]
+    public void APairSentOutToSeeDrawsAShoreAndIsAnsweredAndPaid()
+    {
+        var v = new PlayedVoyage(5, 2, PlayedPace.Ordinary);
+        v.SendsOutToSee();
+        v.FirstEvenings(2.0, asks => asks.eachToAnotherShore = true);
+        foreach (string line in v.log) TestContext.Out?.WriteLine(line);
+        Holds("a pair sent out", v);
+        Assert.IsTrue(v.log.Exists(l => l.Contains("hundredths of the shore of")), "a shore drawn and paid for");
+        Assert.IsTrue(v.log.Exists(l => l.Contains("answered: ")), "a question answered");
+    }
+
+    [Test]
     [Category("Long")]
     public void TheTable([Values] bool farther)
     {
