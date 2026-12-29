@@ -118,6 +118,12 @@ Boats/SmallBoatParts.cs
 Boats/SoftShapes.cs
 Boats/SplitMasts.cs
 Boats/WheelOrders.cs
+CastleTown/CastleGround.cs
+CastleTown/CastleLand.cs
+CastleTown/CastleLine.cs
+CastleTown/CastleNoise.cs
+CastleTown/CastlePlan.cs
+CastleTown/CastlePlots.cs
 Chances/ChanceBag.cs
 Chances/ChanceBook.cs
 Chances/ChanceMoment.cs

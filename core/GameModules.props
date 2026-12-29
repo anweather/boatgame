@@ -1808,6 +1808,8 @@
     <GameModuleFile Include="$(Game)FreshCity/MarketStood.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PierLamps.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/RecipeFields.cs"                            Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/RecipeMistake.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeRead.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />
@@ -1841,6 +1843,13 @@
     <GameModuleFile Include="$(Game)HulkCity/HulkWater.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWorks.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkYards.cs"                                Module="hulkcity" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleGround.cs"                           Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleLand.cs"                             Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleLine.cs"                             Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleNoise.cs"                            Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastlePlan.cs"                             Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastlePlots.cs"                            Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRecipe.cs"                           Module="castletown" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />

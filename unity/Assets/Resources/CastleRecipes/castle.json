@@ -1,0 +1,81 @@
+{
+  "kind": "castle",
+  "name": "Pinehold",
+  "seed": 7,
+  "line": "A lord cleared the pines from a headland and built over the ocean; the road down to his ships came next, and the town grew along it, and each time it outgrew itself it built a wall.",
+  "land": {
+    "coast": [-420,-350, -446,-270, -428,-190, -438,-100, -436,0, -440,95, -428,170, -450,260, -410,370, -340,520, -215,640, -40,715, 140,700, 320,610, 470,470, 585,330, 640,220, 615,150, 545,112, 503,70, 492,0, 497,-55, 545,-108, 612,-150, 655,-240, 610,-350, 490,-460, 330,-550, 150,-610, -50,-630, -220,-575, -350,-470],
+    "climb": [-450,72, -200,71, -150,69, -120,66.5, -90,62.8, -50,57.5, 0,51, 60,43.5, 110,38, 165,32, 215,27, 265,21, 300,17, 335,13.4, 380,8, 430,3.6, 480,2.2, 520,1.6, 700,9],
+    "cliff": 11,
+    "stream": [-150,430, -70,330, 20,250, 100,200, 150,165, 183,126, 208,100, 238,86, 270,72, 300,60, 340,72, 392,92, 450,80, 520,66]
+  },
+  "castle": {
+    "at": [-372, 0],
+    "ground": 70,
+    "wall": [-441,128, -405,134, -350,138, -295,139, -240,134, -192,118, -160,88, -148,46, -146,0, -148,-46, -160,-88, -192,-118, -240,-134, -295,-139, -350,-138, -405,-134, -441,-128],
+    "gate": 8,
+    "high": 10,
+    "thick": 3,
+    "ditch": 12,
+    "deep": 9
+  },
+  "town": {
+    "homes": 130,
+    "wall": [-160,88, -118,108, -70,122, -20,130, 30,134, 70,135, 114,135, 160,131, 206,121, 250,103, 288,76, 312,44, 324,10, 326,-26, 318,-72, 286,-104, 240,-122, 190,-131, 142,-136, 116,-137, 76,-137, 30,-135, -20,-129, -70,-119, -118,-106, -160,-88],
+    "gates": [ { "name": "the dock gate", "side": 12, "wet": true, "why": "the road up from the ships comes in here" },
+               { "name": "the forest gate", "side": 5, "wet": false, "why": "timber, charcoal and pitch come down from the pines" },
+               { "name": "the field gate", "side": 19, "wet": false, "why": "corn, hay and beasts come in from what was cleared last" } ],
+    "high": 8,
+    "thick": 2.5,
+    "ditch": 9,
+    "deep": 4,
+    "water": 12.2
+  },
+  "docks": {
+    "wall": [343,92, 392,112, 446,110, 486,92, 489,54, 489,41, 489,33, 489,8],
+    "south": [346,-92, 402,-108, 432,-109, 440,-109, 480,-92],
+    "basin": [436,14, 480,60],
+    "watergate": 37,
+    "quay": [489,8, 489,-84]
+  },
+  "ways": [
+    { "name": "the Lord's Road", "half": 4.2, "rank": "main", "why": "a loaded cart must get from the ships to the castle, so it climbs in broad bends", "line": [483,-22, 446,-26, 414,-52, 378,-62, 352,-42, 326,-8, 296,-2, 268,-26, 238,-34, 212,-14, 192,12] },
+    { "name": "the Market", "half": 4.2, "rank": "main", "why": "the only broad level place on the climb, where carts rest", "line": [192,12, 164,16, 134,6, 104,-6] },
+    { "name": "the High Street", "half": 4.0, "rank": "main", "why": "from the crossroads to the castle; it bends twice for the climb, so the castle shows and hides", "line": [104,-6, 74,-30, 40,-50, 6,-48, -20,-22, -40,12, -70,30, -104,22, -124,4, -146,0] },
+    { "name": "Forest Street", "half": 3.2, "rank": "side", "why": "to the forest gate, the smithy and the timber", "line": [104,-6, 110,28, 100,60, 92,96, 92,135] },
+    { "name": "Field Street", "half": 3.2, "rank": "side", "why": "to the church, the guildhall and the field gate", "line": [104,-6, 100,-44, 106,-78, 97,-108, 96,-137] },
+    { "name": "Hammer Lane", "half": 2.7, "rank": "side", "why": "the smith, the cooper and the wheelwright by the stream", "line": [100,60, 138,74, 178,76, 214,62, 246,40, 264,14, 268,-26] },
+    { "name": "Baker's Lane", "half": 2.6, "rank": "side", "why": "bread and beer for the market, behind it", "line": [106,-78, 146,-74, 188,-78, 226,-72, 254,-56, 268,-26] },
+    { "name": "Church Lane", "half": 2.6, "rank": "side", "why": "from the High Street round the church to Field Street", "line": [6,-48, 0,-78, 20,-102, 60,-108, 97,-108] },
+    { "name": "Crest Lane", "half": 2.8, "rank": "side", "why": "the minor nobles' own, high and quiet", "line": [-40,12, -38,44, -14,70, 28,76, 66,66, 100,60] },
+    { "name": "Falcon Lane", "half": 2.8, "rank": "side", "why": "nobles' courts under the castle's wall, to the south", "line": [-20,-22, -52,-44, -66,-72, -44,-96, -4,-102, 20,-102] },
+    { "name": "Chapel Rise", "half": 2.6, "rank": "side", "why": "nobles' courts under the castle's wall, to the north", "line": [-104,22, -102,52, -70,84, -30,98, -14,70] },
+    { "name": "Mill Lane", "half": 2.4, "rank": "side", "why": "to the mill on the stream", "line": [92,96, 130,104, 164,100, 178,76] },
+    { "name": "Net Lane", "half": 2.6, "rank": "side", "why": "the net lofts round the basin", "line": [414,-52, 412,-10, 420,36, 426,67, 472,67] },
+    { "name": "Tar Lane", "half": 2.4, "rank": "side", "why": "the sailors' inn, the warehouses, and out to the fields", "line": [446,-26, 442,-60, 436,-109, 420,-150] }
+  ],
+  "squares": [
+    { "name": "the market", "ring": [202,0, 200,26, 172,34, 140,26, 136,-7, 166,-14], "paving": "setts" },
+    { "name": "the crossroads", "ring": [113,-13, 114,1, 105,6, 95,1, 94,-12, 103,-17], "paving": "setts" },
+    { "name": "the church square", "ring": [68,-70, 101,-69, 95,-101, 67,-101], "paving": "flags" },
+    { "name": "the castle's forecourt", "ring": [-112,-10, -108,12, -126,17, -131,10, -131,-9, -124,-14], "paving": "flags" }
+  ],
+  "alleys": [
+    [212,-14, 214,20, 208,44, 214,62], [164,16, 160,46, 178,76], [134,6, 134,40, 138,74],
+    [110,28, 134,40, 160,46, 208,44, 240,24, 264,14],
+    [166,2, 168,-20, 160,-44, 146,-74], [103,-26, 134,-34, 160,-44, 196,-46, 238,-34], [196,-46, 188,-78],
+    [146,-74, 150,-100, 186,-106, 222,-98, 226,-72], [97,-108, 150,-100],
+    [74,-30, 66,-52, 71,-72], [40,-50, 32,-66, 0,-78], [66,-52, 32,-66],
+    [74,-30, 70,6, 68,36, 66,66], [40,-50, 32,-14, 28,22, 34,48, 28,76], [109,16, 68,36, 34,48, -38,44], [-20,-22, 32,-14, 70,6],
+    [28,76, 40,98, 92,96], [-52,-44, -22,-62, 0,-78]
+  ],
+  "parts": [
+    { "name": "the docks", "at": [440,-10], "wide": 92, "paint": [0.38,0.55,0.66], "why": "the only shelter from the ocean, and the only part by the water" },
+    { "name": "the market", "at": [164,14], "wide": 46, "paint": [0.86,0.70,0.36], "why": "the one broad step in the climb, half way up" },
+    { "name": "the craftsmen", "at": [186,78], "wide": 80, "paint": [0.74,0.46,0.34], "why": "by the stream, which turns the mill and takes the tanner's water away" },
+    { "name": "church and guildhall", "at": [52,-84], "wide": 56, "paint": [0.62,0.54,0.72], "why": "beside the crossroads, on the way to the fields" },
+    { "name": "the common rows", "at": [206,-76], "wide": 100, "paint": [0.70,0.62,0.52], "why": "the last ground taken in before the wall was closed" },
+    { "name": "the minor nobility", "at": [-60,10], "wide": 128, "paint": [0.52,0.66,0.44], "why": "highest and quietest, nearest to the castle" },
+    { "name": "the castle", "at": [-330,0], "wide": 190, "paint": [0.80,0.78,0.70], "why": "over the ocean, where nobody can come up behind it" }
+  ]
+}
