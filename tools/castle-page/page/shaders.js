@@ -369,10 +369,18 @@ void stuffed(int s, vec2 uv, float far, inout vec3 c, inout vec3 n, inout float 
     c = mix(c, vec3(0.80, 0.55, 0.54), puff * step(0.75, uv.y) * step(0.45, noise(uv * 26.0)));
     shine = 0.25;
   } else if (s == 16) {
-    c *= 0.70 + 0.55 * cloudy(uv * 0.9);
-    c = mix(c, vec3(0.10, 0.125, 0.05), smoothstep(0.5, 0.72, cloudy(uv * 1.4 + 21.0)) * clamp(n.y, 0.0, 1.0) * 0.8);
-    vec2 q = uv * 3.0;
-    n = bumped(n, p, uv, vec2(noise(q) - noise(q + vec2(0.3, 0.0)), noise(q) - noise(q + vec2(0.0, 0.3))) * close * 1.3);
+    vec3 side3 = abs(n) + 0.18 * vec3(noise(p.yz * 5.0), noise(p.xz * 5.0), noise(p.xy * 5.0));
+    uv = side3.y > max(side3.x, side3.z) ? p.xz : side3.x > side3.z ? p.zy : p.xy;
+    vec2 e = uv + 0.10 * vec2(noise(uv * 3.1), noise(uv * 3.1 + 40.0)), q = uv * 3.0, q2 = uv * 11.0;
+    float band = abs(fract(dot(e, vec2(0.42, 0.91)) / 0.47 + 0.35 * noise(e * 1.3)) - 0.5) * 0.47, seam = smoothstep(0.002, 0.018, band + 0.05 * smoothstep(0.40, 0.55, noise(e * 1.9 + 5.0))), coarse = noise(uv * 34.0), sharp = noise(uv * 95.0);
+    c *= 0.62 + 0.62 * cloudy(uv * 1.6);
+    c *= mix(1.0, 0.70 + 0.34 * coarse + 0.26 * sharp, close);
+    c = mix(c, vec3(0.055, 0.052, 0.047), smoothstep(0.52, 0.74, cloudy(vec2(uv.x * 2.1, uv.y * 0.7) + 14.0)) * 0.5);
+    c *= mix(1.0, mix(0.45, 1.0, seam), close);
+    float crust = smoothstep(0.56, 0.72, noise(uv * 6.3 + 2.0 * noise(uv * 2.0)) * 0.75 + 0.25 * coarse);
+    c = mix(c, mix(vec3(0.36, 0.37, 0.31), vec3(0.29, 0.24, 0.13), smoothstep(0.55, 0.7, noise(uv * 2.7 + 71.0))) * (0.75 + 0.4 * sharp), crust * 0.32);
+    c = mix(c, vec3(0.075, 0.105, 0.030) * (0.55 + 0.9 * sharp), smoothstep(0.42, 0.62, cloudy(uv * 1.4 + 21.0) + 0.12 * (coarse - 0.5)) * smoothstep(0.35, 0.85, n.y) * 0.85);
+    n = bumped(n, p, uv, (vec2(noise(q) - noise(q + vec2(0.3, 0.0)), noise(q) - noise(q + vec2(0.0, 0.3))) * 1.5 + vec2(noise(q2) - noise(q2 + vec2(0.4, 0.0)), noise(q2) - noise(q2 + vec2(0.0, 0.4))) * 0.8) * close);
   } else if (s == 18) {
     c *= 0.72 + 0.5 * cloudy(uv * 3.0);
   }
@@ -611,7 +619,9 @@ void main() {
     float edge2 = 0.16 + 0.84 * pow(1.0 - max(dot(-way, m), 0.0), 3.2), mud = cloudy(at.xz * 0.7), sure = smoothstep(5.0, 0.6, abs(at.y - mirrorHigh)) * step(-50.0, mirrorHigh);
     vec3 there = toned(hazed(skyAt(back2), at)), image = texture(mirror, gl_FragCoord.xy / dots + r * 1.6).rgb;
     vec3 bed = toned(hazed(own * (0.75 + 0.45 * mud) * lightOn(at, vec3(0.0, 1.0, 0.0), 0.9), at));
-    colour = vec4(mix(bed, mix(there, image, sure), clamp(edge2 * 1.05 + 0.05, 0.0, 1.0)), 1.0);
+    float rows = smoothstep(0.0, 0.02, own.g - own.r) * smoothstep(22.0, 75.0, far) * clamp(0.30 + 0.30 * (1.0 - max(-way.y, 0.0)) + 0.35 * (cloudy(at.xz * 0.21) - 0.5), 0.0, 0.75);
+    vec3 shoots = toned(hazed(vec3(0.150, 0.235, 0.055) * lightOn(at, vec3(0.0, 1.0, 0.0), 1.0), at));
+    colour = vec4(mix(mix(bed, mix(there, image, sure), clamp(edge2 * 1.05 + 0.05, 0.0, 1.0)), shoots, rows), 1.0);
     return;
   }
   vec2 t = ripple(at.xz * 1.3, time * 0.5) * 0.030;

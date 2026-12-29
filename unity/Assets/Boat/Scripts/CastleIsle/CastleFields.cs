@@ -202,7 +202,8 @@ public sealed class CastleFields
 
     void Wetted(CastleShape to, Spot[] all, List<Spot> on, int k)
     {
-        float y = Level(k), a = Along(all[0].p, k), b = Along(all[1].p, k), c = Along(all[2].p, k), line = Mark(k, (a + b + c) / 3f, out _);
+        float y = Level(k), a = Along(all[0].p, k), b = Along(all[1].p, k), c = Along(all[2].p, k), middle = (a + b + c) / 3f, line = Mark(k, middle, out int field);
+        bool over = middle >= line;
         Vector2 o = all[0].p, u = all[1].p - o, v = all[2].p - o;
         float across = u.x * v.y - u.y * v.x;
         float Off(Spot s)
@@ -222,10 +223,14 @@ public sealed class CastleFields
         foreach (float side in new[] { -1f, 1f })
         {
             float Ridge(Spot s) => Mathf.Clamp01((Half - side * Off(s)) / 0.2f);
-            Flat(water, Cut(wet, s => side * Off(s) - Half + 0.08f), s => y + Wet, CastleStuff.Water, _ => new Color(0.25f, 0.22f, 0.165f));
+            Flat(water, Cut(wet, s => side * Off(s) - Half + 0.08f), s => y + Wet, CastleStuff.Water, _ => side > 0f == over && Grows(k, field) ? Growing : Bare);
             Flat(to, Cut(Cut(dry, s => side * Off(s)), s => Half - side * Off(s)), s => Eased(s.p, s.inside, y + Mathf.Lerp(Wet - 0.06f, Rim - 0.04f, Ridge(s))), CastleStuff.Bank, s => Turf(s.p, Ridge(s) * 0.8f));
         }
     }
+
+    static readonly Color Bare = new(0.25f, 0.22f, 0.165f), Growing = new(0.20f, 0.24f, 0.13f);
+
+    static bool Grows(int level, int field) => Seeded.Unit(CastleIsleRock.Seed, level * 97 + field + 4000, 145) >= 0.42f;
 
     static Color Turf(Vector2 p, float up) => Color.Lerp(new Color(0.27f, 0.205f, 0.14f), Green(p), up);
 
@@ -324,7 +329,7 @@ public sealed class CastleFields
                 int k = LevelOf(Lies(p));
                 float along = Along(p, k);
                 Mark(k, along, out int field);
-                if (Seeded.Unit(CastleIsleRock.Seed, k * 97 + field + 4000, 145) < 0.42f || Parts(p, k, Lies(p), Read(falls, p), Read(within, p)) < 0.62f) continue;
+                if (!Grows(k, field) || Parts(p, k, Lies(p), Read(falls, p), Read(within, p)) < 0.62f) continue;
                 planted.Add((new Vector3(x, Level(k) + Wet - 0.03f, y), 0f));
             }
     }
