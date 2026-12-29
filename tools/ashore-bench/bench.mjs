@@ -28,6 +28,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 const passes = [
   ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['landfoot', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
+  ['landleft', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'LAND_LEFT']],
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
   ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, []],
@@ -366,7 +367,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (e.far && !e.bare) seq.step('farisland', reflects, { globals: { ...eye, _FarLeft: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: e.name.endsWith('~farground') ? farCount.ground : farCount.count } });
     const nearGround = o.underfoot ? scene.nearCount : 0;
-    if (nearGround && !e.far) seq.step('landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: nearGround } });
+    if (nearGround && !e.far) seq.step(scene.left ? 'landleft' : 'landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: nearGround } });
     if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });

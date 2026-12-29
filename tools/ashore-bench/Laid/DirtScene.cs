@@ -59,6 +59,11 @@ public static class DirtScene
         if (shape.left != null) Console.WriteLine($"{word}: {shape.left.stones.Count(b => b.z >= WaterLeft.Boulder)} boulders and {shape.left.stones.Count(b => b.z < WaterLeft.Boulder)} smaller stones asked for, {island.Of<RocksStep.Made>().rocks.rocks.Count} rocks of every kind stand");
         var places = new DirtPlaces(shape, beds);
         Func<string, (Vector3, Vector3)> eyes = places.Eye;
+        foreach (string a in asked)
+        {
+            var (e, at) = eyes(a);
+            Console.WriteLine($"{a} stands at {e.x:0.0}:{e.z:0.0} and looks to {at.x:0.0}:{at.z:0.0}");
+        }
         var of = new Scene.Subject { plan = plan, island = island, stands = stands, eyes = eyes, own = null, kind = word, shape = shape, sites = sites };
         FreshScene.Streams(of, beds, new Vector2(-(beds.ages.wide / 2), -(beds.ages.wide / 2)) * (beds.ages.cell / 256f), shape.Height);
         Scene.Written(folder, seed, of, asked, view, clock, made);

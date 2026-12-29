@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the water left on an island made land first, as its ground keeps it (#1819, -dirt-stays): at every cell how much of the boulders, the gravel and the mud in steps of five centimetres, which cells a stream keeps bare or are new land in the sea, and the few boulders that stand as stones, picked where the sum laid most of them, each its place and its breadth, with cobbles strewn in the bare beds; and the channels themselves, where nothing grows (their half breadth, nought where one begins). At asks what lies at a place; Painted gives the ground as drawn there (its colour linear, how it is grained in its alpha) the colour of it.
+// What the water left on an island made land first, as its ground keeps it (#1819, -dirt-stays): at every cell how much of the boulders, the gravel and the mud in steps of five centimetres, which cells a stream keeps bare or are new land in the sea, and the few boulders that stand as stones, picked where the sum laid most of them, each its place and its breadth, with cobbles strewn in the bare beds; and the channels themselves, where nothing grows (their half breadth, nought where one begins). At asks what lies at a place; Painted gives the ground as drawn there (its colour linear, how it is grained in its alpha) the colour of it, and says how much of it is open gravel (over one where it is coarse) and how much open mud.
 public sealed class WaterLeft
 {
-    public const float Step = 0.05f, Seen = 0.15f, StonesEvery = 17f, Fewest = 0.1f, Certain = 2.4f, Boulder = 0.8f, Cobbles = 0.05f, MudOpens = 0.7f;
+    public const float Step = 0.05f, Seen = 0.15f, StonesEvery = 17f, Fewest = 0.1f, Certain = 2.4f, Boulder = 0.8f, Cobbles = 0.05f, MudOpens = 0.7f, Strand = 1f;
     public const int ChannelEvery = 3;
 
     public int wide;
@@ -22,7 +22,7 @@ public sealed class WaterLeft
             left.Bared(dirt, s);
             for (int k = 0; k < s.many; k += ChannelEvery) left.channels.Add(new Vector3(from.x + s.x[k] / 256f, from.y + s.y[k] / 256f, k == 0 ? 0f : s.half[k] / 256f + 0.7f));
         }
-        for (int c = 0; c < left.bare.Length; c++) if (ages.start[c] <= 0 && dirt.ground[c] > 0) left.bare[c] = 255;
+        left.NewLand(dirt);
         left.Stones(dirt);
         left.Strewn(dirt);
         return left;
@@ -33,6 +33,20 @@ public sealed class WaterLeft
         var to = new byte[lying.Length];
         for (int c = 0; c < to.Length; c++) to[c] = (byte)Mathf.Min(255, Mathf.RoundToInt(lying[c] / (WaterCuts.One * Step)));
         return to;
+    }
+
+    void NewLand(DirtLaid dirt)
+    {
+        const int Beside = 3;
+        for (int c = 0; c < bare.Length; c++)
+        {
+            if (dirt.ages.start[c] > 0 || dirt.ground[c] <= 0) continue;
+            for (int n = 0; n < (2 * Beside + 1) * (2 * Beside + 1); n++)
+            {
+                int i = c % wide + n % (2 * Beside + 1) - Beside, j = c / wide + n / (2 * Beside + 1) - Beside, o = j * wide + i;
+                if (i >= 0 && j >= 0 && i < wide && j < wide && dirt.ground[o] < Strand * WaterCuts.One) bare[o] = 255;
+            }
+        }
     }
 
     void Bared(DirtLaid dirt, StreamBed s)
@@ -102,21 +116,30 @@ public sealed class WaterLeft
 
     public float Bare(Vector2 p) => On(bare, p) / 255f;
 
-    public Color Painted(Vector2 p, MadeLook look, Color drawn, Color stone, Color earth, ref float sand)
+    public Color Painted(Vector2 p, MadeLook look, Color drawn, Color stone, Color earth, ref float sand, out Vector2 kinds)
     {
+        kinds = Vector2.zero;
         if (look is MadeLook.Road or MadeLook.Cliff or MadeLook.Field or MadeLook.Lake) return drawn;
         var lies = At(p);
         bool sea = look == MadeLook.Sea;
         float bed = Mathf.Max(Bare(p), sea ? 0f : OpenMud(p, lies.mud)), shown = Mathf.Clamp01((lies.Deep - Seen * 0.3f) / 0.4f);
         if (shown <= 0f && bed <= 0f) return drawn;
         float coarse = lies.Deep < Seen ? 1f : (lies.gravel + lies.boulders * 1.5f) / Mathf.Max(lies.Deep, 0.01f);
-        Color shingle = Color.Lerp(stone, Shingle, sea ? 0.65f : 0.32f).linear, silt = Color.Lerp(earth, Silt, 0.85f).linear;
-        var open = Color.Lerp(silt, shingle, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(coarse * 1.6f - 0.3f)));
+        Color shingle = Greyer(Color.Lerp(stone, Shingle, sea ? 0.6f : 0.35f)).linear, silt = Color.Lerp(earth, Silt, 0.9f).linear;
+        float stony = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(coarse * 1.6f - 0.3f)), bared = sea ? shown : Mathf.Max(bed, drawn.a > 1.5f ? 0f : shown);
+        kinds = new Vector2(stony * bared * (1f + Mathf.Clamp01(lies.boulders * 4f)), (1f - stony) * bared);
+        var open = Color.Lerp(silt, shingle, stony);
         var grown = drawn.a > 1.5f ? Color.Lerp(Color.Lerp(drawn, Lush, 0.45f), Color.Lerp(drawn, shingle, 0.3f), coarse) : Color.Lerp(drawn, open, 0.7f);
         var c = Color.Lerp(Color.Lerp(drawn, grown, shown), open, sea ? 1f : bed);
         sand = Mathf.Lerp(sand, -MadeLooks.SandHeld, Mathf.Max(bed, Mathf.Clamp01(shown * 1.6f - 0.5f)));
         c.a = sea ? Mathf.Max(shown, bed) : Mathf.Lerp(drawn.a, 1f, bed);
         return c;
+    }
+
+    static Color Greyer(Color c)
+    {
+        float grey = 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
+        return Color.Lerp(c, new Color(grey, grey, grey), 0.55f);
     }
 
     static float OpenMud(Vector2 p, float mud)
@@ -133,5 +156,5 @@ public sealed class WaterLeft
         return Mathf.Clamp01((mud - MudOpens) * 2f) * Mathf.Clamp01((open - 0.46f) * 8f);
     }
 
-    static readonly Color Shingle = new(0.66f, 0.6f, 0.5f), Silt = new(0.31f, 0.26f, 0.19f), Lush = new(0.03f, 0.075f, 0.018f);
+    static readonly Color Shingle = new(0.66f, 0.6f, 0.5f), Silt = new(0.2f, 0.17f, 0.135f), Lush = new(0.03f, 0.075f, 0.018f);
 }

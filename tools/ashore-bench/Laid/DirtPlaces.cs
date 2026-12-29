@@ -1,4 +1,4 @@
-// Where the pictures of what the water left are taken from (#1819), found from the land itself so that no view is picked by hand: `fan` below a valley's mouth looking up it, `delta` from a boat before the mouth with most before it, `mouth` the same from 60 m over the water, `reach` in a stream's bed below its thickest boulders, `flat` over the widest mud; a number after it takes the next such place. `above` looks down on the island from a hill's height over the sea.
+// Where the pictures of what the water left are taken from (#1819), found from the land itself so that no view is picked by hand: `fan` below a valley's mouth looking up it, `delta` from a boat before the mouth with most before it, `mouth` the same from 60 m over the water, `reach` in a stream's bed below its thickest boulders, `flat` on the widest open mud, `bar` on the widest gravel bar in the sea; a number after it takes the next such place. `above` looks down on the island from a hill's height over the sea.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -74,11 +74,17 @@ public sealed class DirtPlaces
             var (s, k) = Apart(stations.Where(t => t.k > 14 && t.k < t.s.many - 14).OrderByDescending(t => left?.stones.Sum(b => (new Vector2(b.x, b.y) - At(t.s, t.k)).magnitude < 14f ? b.z : 0f) ?? 0f), t => At(t.s, t.k), 60f, nth + 1).Last();
             return (On(At(s, k + 9), Up + 0.2f), On(At(s, k - 4), 0.6f));
         }
-        if (what == "flat")
+        if (what is "flat" or "bar")
         {
-            var c = Apart(Enumerable.Range(0, left.wide * left.wide / 9).Select(n => from + new Vector2(n % (left.wide / 3), n / (left.wide / 3)) * (left.cell * 3f)).Where(p => shape.Height(p) > -0.6f && left.At(p).mud > 0.3f).OrderByDescending(p => Round(p, 40f, q => shape.Height(q) > -0.8f ? Mathf.Min(1f, left.At(q).mud) : 0f)), p => p, 120f, nth + 1).Last();
-            var away = Enumerable.Range(0, 24).Select(k => new Vector2(Mathf.Cos(k * Mathf.PI / 12f), Mathf.Sin(k * Mathf.PI / 12f))).OrderByDescending(d => shape.Height(c - d * 160f) + Mathf.Min(0f, shape.Height(c + d * 38f) - 0.6f) * 20f).First();
-            return (On(c + away * 15f, Up + 0.4f), On(c - away * 30f, 1f));
+            float Open(Vector2 p)
+            {
+                float sand = 0f;
+                left.Painted(p, shape.Height(p) > 0f ? MadeLook.Low : MadeLook.Sea, new Color(0.1f, 0.2f, 0.05f, 2f), Color.black, Color.black, ref sand, out var kinds);
+                return shape.Height(p) < (what == "bar" ? 0.05f : -0.1f) ? 0f : what == "bar" ? New(p) ? Mathf.Min(1f, kinds.x) : 0f : New(p) ? kinds.y : 0f;
+            }
+            var c = Apart(Enumerable.Range(0, left.wide * left.wide / 9).Select(n => from + new Vector2(n % (left.wide / 3), n / (left.wide / 3)) * (left.cell * 3f)).Where(p => Open(p) > (what == "bar" ? 0.5f : 0.2f)).OrderByDescending(p => Round(p, 13f, Open)), p => p, 60f, nth + 1).Last();
+            var on1 = Enumerable.Range(0, 24).Select(k => new Vector2(Mathf.Cos(k * Mathf.PI / 12f), Mathf.Sin(k * Mathf.PI / 12f))).OrderByDescending(d => Mathf.Min(shape.Height(c + d * 220f), 60f) * 0.01f + Open(c + d * 6f) + Open(c + d * 11f) + Open(c - d * 7f)).First();
+            return (On(c - on1 * 7f, Up), On(c + on1 * 9f, 0.2f));
         }
         var (fs, fk) = Apart(stations.Where(t => t.s.into < 0 && t.k > 40 && t.k < t.s.many - 22).OrderByDescending(t => Round(At(t.s, t.k), 32f, p => left != null ? left.At(p).gravel + left.At(p).boulders : 0f) * Mathf.Sqrt(t.s.many)), t => At(t.s, t.k), 90f, nth + 1).Last();
         Vector2 on = Way(fs, fk), side = new(on.y, -on.x);

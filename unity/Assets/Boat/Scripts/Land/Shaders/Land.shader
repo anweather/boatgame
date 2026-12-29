@@ -93,6 +93,7 @@ Shader "Boat/Land"
         #include "../../Paths/Shaders/TroddenGround.hlsl"
         float4 _TroddenWet;
         #include "../../Look/Shaders/Underfoot.hlsl"
+        #include "WaterLeft.hlsl"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
@@ -370,8 +371,8 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SAND_RUNS
-            #pragma multi_compile_local_fragment _ LAND_UNDERFOOT
-            #if defined(LAND_UNDERFOOT)
+            #pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT
+            #if defined(LAND_UNDERFOOT) || defined(LAND_LEFT)
             #define GROUND_UNDERFOOT
             #endif
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -803,6 +804,18 @@ Shader "Boat/Land"
                         floorLean += f.lean * share;
                         floorSandy = max(floorSandy, share);
                     }
+                    #if defined(LAND_LEFT)
+                    float2 lies = input.over.z < 0.5 ? max(input.over.xy, 0.0) : float2(0.0, 0.0);
+                    [branch] if (max(lies.x, lies.y) > 0.01)
+                    {
+                        FloorHere f = FloorLeft(floorAt, input.made.rgb, lies, n.xz, floorSums);
+                        float share = saturate(lies.x + lies.y) * (1.0 - worn) * floorSums.fade;
+                        color = lerp(color, f.color, share);
+                        floorLean = lerp(floorLean, f.lean, share);
+                        floorGloss = lerp(floorGloss, f.gloss, share);
+                        floorSandy = max(floorSandy, share);
+                    }
+                    #endif
                     FloorRained(floorSums, _TroddenWet, n.y, leafy * (1.0 - path),
                         floorSums.fade * saturate(grown + path + rubble + (1.0 - worn) * sandHere * smoothstep(1.2, 2.2, p.y - _SeaLevel)), color, floorLean, floorGloss);
                 }

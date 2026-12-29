@@ -177,7 +177,7 @@ public static class GrassPlan
                 verts.Add(v);
                 normals.Add(fine.normals[k]);
                 var c = fine.colors[k];
-                colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
+                colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k]) * MadeLooks.GrassLeft(plan.made, new Vector2(v.x, v.z))));
                 var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
                 looks.Add(new Vector4(m.r, m.g, m.b, m.a));
                 return at;
@@ -213,7 +213,7 @@ public static class GrassPlan
             if (!clear.TryGetValue(k, out float c))
             {
                 var p = GroundPoint(heights, n, step, half, k);
-                c = p.y < (plan.made != null ? LowestMade : Lowest) || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
+                c = p.y < (plan.made != null ? LowestMade : Lowest) || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step) * MadeLooks.GrassLeft(plan.made, new Vector2(p.x, p.z));
                 clear[k] = c;
             }
             return c;

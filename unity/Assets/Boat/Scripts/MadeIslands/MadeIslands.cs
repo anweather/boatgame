@@ -11,7 +11,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
 
     public IReadOnlyList<Vector3> StonesLeft => shape.Left?.stones ?? NoStones;
 
-    public Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand) => shape.Left.Painted(local, look, drawn, Stone(IslandRocks.Kind.Scree), Look(MadeLook.Road), ref sand);
+    public Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand, out Vector2 lies) => shape.Left.Painted(local, look, drawn, Look(MadeLook.Cliff), Look(MadeLook.Road), ref sand, out lies);
 
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 

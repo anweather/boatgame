@@ -92,4 +92,14 @@ public sealed class DirtStaysTests
         }
         finally { LandFirst.By = null; }
     }
+
+    [TestCase(2)]
+    [TestCase(10)]
+    public void TheHarbourIsNotOnABarCutOffFromTheIsland(int seed)
+    {
+        var recipe = CityRecipes.Kept("chalk");
+        recipe.land.DirtStays = true;
+        var city = new FreshCity(FreshIsland.Shape(recipe.land, seed), new Vector2(0.6f, 0.8f), seed, recipe);
+        Assert.That(city.level.ways.Sum(w => w.Length), Is.GreaterThan(500f), "streets, m");
+    }
 }

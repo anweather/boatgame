@@ -61,10 +61,11 @@ public sealed class WaterLeftTests
             if (c % Left.wide >= Left.wide - 1 || c / Left.wide >= Left.wide - 1) continue;
             var p = Left.from + new Vector2(c % Left.wide, c / Left.wide) * Left.cell;
             float sand = 0f;
-            var drawn = Left.Painted(p, MadeLook.Low, turf, new Color(0.5f, 0.5f, 0.5f), new Color(0.2f, 0.15f, 0.1f), ref sand);
+            var drawn = Left.Painted(p, MadeLook.Low, turf, new Color(0.5f, 0.5f, 0.5f), new Color(0.2f, 0.15f, 0.1f), ref sand, out var kinds);
             if (Left.At(p).Deep <= 0f && Left.Bare(p) <= 0f)
             {
                 Assert.That(drawn, Is.EqualTo(turf));
+                Assert.That(kinds, Is.EqualTo(Vector2.zero));
                 kept++;
             }
             else if (!drawn.Equals(turf)) changed++;

@@ -25,20 +25,25 @@ public sealed partial class UnderfootStep : RaisingStep
         public Renderer drawn;
         public Mesh mesh;
         public UnderfootCells cells;
-        public bool near;
+        public bool near, left;
     }
 
-    const string Word = "LAND_UNDERFOOT";
-    static readonly Dictionary<Material, Material> nears = new();
+    const string Word = "LAND_UNDERFOOT", WordLeft = "LAND_LEFT";
+    static readonly Dictionary<Material, Material> nears = new(), nearsLeft = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Begins() => nears.Clear();
-
-    static Material NearOf(Material land)
+    static void Begins()
     {
+        nears.Clear();
+        nearsLeft.Clear();
+    }
+
+    static Material NearOf(Material land, bool left)
+    {
+        var nears = left ? nearsLeft : UnderfootStep.nears;
         if (nears.TryGetValue(land, out var known) && known != null) return known;
         var near = new Material(land) { name = land.name + ", near", hideFlags = HideFlags.DontSave };
-        near.EnableKeyword(Word);
+        near.EnableKeyword(left ? WordLeft : Word);
         return nears[land] = near;
     }
 
@@ -56,7 +61,7 @@ public sealed partial class UnderfootStep : RaisingStep
         var g = island.Of<Made>();
         if (!g.known.Add(drawn)) return;
         if (cells != null) MeshCopies.Rewritten(mesh);
-        g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells });
+        g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells, left = island.plan.made is ILeftByWater { Left: true } });
         g.looked = Vector3.one * float.MaxValue;
     }
 
@@ -78,7 +83,7 @@ public sealed partial class UnderfootStep : RaisingStep
         bool near = shows && UnderfootNear.At(UnderfootNear.Away(eye, bounds.min, bounds.max), p.near);
         if (near == p.near) return;
         p.near = near;
-        p.drawn.sharedMaterial = near ? NearOf(land) : land;
+        p.drawn.sharedMaterial = near ? NearOf(land, p.left) : land;
     }
 
     static readonly List<Material> looks = new();
@@ -100,7 +105,7 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         if (!p.cells.Look(eye, shows, wet)) return;
         looks.Clear();
-        foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land) : land);
+        foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land, p.left) : land);
         InRuns(p.mesh, p.cells.Runs);
         p.drawn.SetSharedMaterials(looks);
     }

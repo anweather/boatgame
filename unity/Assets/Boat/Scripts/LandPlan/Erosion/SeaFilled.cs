@@ -14,7 +14,7 @@ public sealed class SeaFilled
     public readonly double[] bed, top;
     readonly double[] was, foot, brink;
     public readonly double[][] laid, cap;
-    public readonly int[] lee, toShore, toMouth, toArm;
+    public readonly int[] lee, landLee, toShore, toMouth, toArm, toReef;
     readonly int[] shares;
     readonly double edge;
 
@@ -32,6 +32,8 @@ public sealed class SeaFilled
         laid = new[] { new double[many], new double[many], new double[many] };
         cap = new[] { new double[many], new double[many], new double[many] };
         lee = new int[many];
+        landLee = new int[many];
+        toReef = new int[many];
         toShore = new int[many];
         toMouth = new int[many];
         toArm = new int[many];
@@ -40,7 +42,9 @@ public sealed class SeaFilled
         Far(toShore, c => bed[c] > 0.0 ? 0 : int.MaxValue / 2);
         edge = OpenEdge;
         for (int c = 0; c < many; c++) if (Reef(c)) edge = ReefEdge;
-        Lees();
+        Lees(landLee, 0);
+        Lees(lee, 236);
+        Far(toReef, c => Reef(c) ? 0 : int.MaxValue / 2);
         double most = 1.0;
         for (int c = 0; c < many; c++) most = Math.Max(most, mouths[1][c]);
         Far(toMouth, c => mouths[1][c] <= 0.0 ? int.MaxValue / 2 : (int)Math.Floor(26.0 * (256.0 - WaterCuts.Root(Math.Floor(mouths[1][c] * 65536.0 / most))) / 256.0) * 10);
@@ -92,7 +96,7 @@ public sealed class SeaFilled
         return found;
     }
 
-    void Lees()
+    void Lees(int[] lee, int byAReef)
     {
         double e = ages.asked.fromEast, n = ages.asked.fromNorth, big = Math.Max(1.0, Math.Max(Math.Abs(e), Math.Abs(n)));
         bool across = Math.Abs(e) >= Math.Abs(n);
@@ -110,7 +114,7 @@ public sealed class SeaFilled
                     lee[c] = 256;
                     continue;
                 }
-                if (Reef(c)) lee[c] = 236;
+                if (Reef(c)) lee[c] = byAReef;
                 if (from < 0 || from >= wide) continue;
                 double at = b * 256.0 + aside;
                 int low = (int)Math.Floor(at / 256.0), part = (int)(at - low * 256.0);
@@ -186,11 +190,21 @@ public sealed class SeaFilled
             cap[LongAges.Gravel][c] = Math.Min(Math.Floor(Metre * 0.9), Math.Max(bars, arm < 256.0 && near > 0.0 ? Math.Min(-shelf, bars) : -shelf));
             cap[LongAges.Mud][c] = arm < 128.0 && near > 40.0 ? bars : Math.Min(Math.Floor(Metre * 0.12), Math.Floor((lee[c] * 0.55 - 150.0 - open * 3.0 - off * 4.2 + rough * 1.3) * Metre / 256.0));
             cap[LongAges.Boulders][c] = cap[LongAges.Gravel][c];
+            if (edge < OpenEdge) Lagoon(c, off, mouth);
             if (Reef(c) || keptDeep != null && keptDeep[Fine(c)]) cap[0][c] = cap[1][c] = cap[2][c] = Never;
             brink[c] = Math.Floor(edge * (216.0 + Rough(x, y, 13, 75) * 1.1 + rough * 0.4) / 256.0);
             foot[c] = -edge - Math.Floor((1500.0 + off * 9.0 - rough * 6.0) * Metre / 256.0);
             top[c] = was[c] < -edge ? foot[c] : Math.Max(cap[1][c], cap[2][c]);
         }
+    }
+
+    void Lagoon(int c, double off, double mouth)
+    {
+        double reef = Math.Min(toReef[c] * 0.8, 4000.0), way = Math.Max(0.0, Math.Min(256.0, Math.Floor(400.0 - off * 780.0 / Math.Max(1.0, off + reef)))), tongue = Math.Max(0.0, Math.Min(256.0, Math.Floor(350.0 - mouth * 1.35)));
+        double inLee = Math.Max(0.0, Math.Min(256.0, (landLee[c] - 80.0) * 2.4)), fills = Math.Floor(way * tongue / 256.0), muds = Math.Max(fills, Math.Floor(way * inLee / 256.0));
+        cap[LongAges.Gravel][c] = was[c] + Math.Floor((cap[LongAges.Gravel][c] - was[c]) * fills / 256.0);
+        cap[LongAges.Boulders][c] = cap[LongAges.Gravel][c];
+        cap[LongAges.Mud][c] = was[c] + Math.Floor((cap[LongAges.Mud][c] - was[c]) * muds / 256.0);
     }
 
     void Shares()
