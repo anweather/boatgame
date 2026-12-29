@@ -141,11 +141,11 @@ public class CrowdBakeTests
         }
     }
 
-    [Fact]
+    [Test]
     public void PeopleGraveAfterAStormAreStillDrawnFromTheirBake()
     {
         var bake = new CrowdBake(PeopleFiles.Frames["man"], new PersonActing(PeopleFiles.Moves));
         foreach (var a in PersonActs.All)
-            Assert.Equal(bake.At(a, 0.7f).from, bake.At(PersonActs.Gravely(a), 0.7f).from);
+            Assert.AreEqual(bake.At(a, 0.7f).from, bake.At(PersonActs.Gravely(a), 0.7f).from);
     }
 }
