@@ -72,6 +72,19 @@ public class TalkRoundTests
     }
 
     [Test]
+    public void AnEarlierSaveOpenedInTheSameEveningFindsThemTalkingAsEver()
+    {
+        Stand(4, 0f, 3f);
+        now = 1000.0;
+        var before = Run(12.0, Me());
+        now -= 600.0;
+        var back = Run(12.0, Me());
+        Assert.AreEqual(1, back.Count(s => s.kind == TalkSent.Ends), "the talk of the evening that is no more is over");
+        Assert.AreEqual(4, Opened(back));
+        CollectionAssert.AreEqual(before.Where(s => s.IsLine).Select(s => s.kind), back.Where(s => s.IsLine).Select(s => s.kind), "and they say what they said then");
+    }
+
+    [Test]
     public void NoLineBeginsBeforeTheOneBeforeItIsOut()
     {
         Stand(4, 0f, 3f);

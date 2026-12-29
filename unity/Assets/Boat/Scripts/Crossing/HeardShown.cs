@@ -167,18 +167,18 @@ public sealed class HeardShown : MonoBehaviour
             if (!wanted.Contains(k.Key) || k.Value == null) gone.Add(k.Key);
         foreach (string k in gone)
         {
-            if (laid[k] != null) Destroy(laid[k]);
+            if (laid[k] != null) KitDrawn.Gone(laid[k].transform);
             laid.Remove(k);
         }
         Goers(here);
         Clouds(here);
     }
 
-    void Put(string key, Transform on, KitRecipe recipe, Vector3 at, float turn)
+    void Put(string key, Transform on, System.Func<KitRecipe> recipe, Vector3 at, float turn)
     {
         wanted.Add(key);
         if (laid.TryGetValue(key, out var known) && known != null) return;
-        var root = KitDrawn.Draw(on, key, KitMesh.Of(recipe), true);
+        var root = KitDrawn.Draw(on, key, KitMesh.Of(recipe()), true);
         root.SetPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
         laid[key] = root.gameObject;
         Debug.Log($"HEARD {key} stands at {at}");
@@ -190,13 +190,13 @@ public sealed class HeardShown : MonoBehaviour
         var aside = new Vector2(plan.villageWay.y, -plan.villageWay.x) * (c.city == HeardCity.InTheCave ? BesideTheDock : -BesideTheDock);
         if (HeardPlaced.Level(plan.Standing, plan.dockFrom + aside) is not { } spot) return;
         var scene = World.InScene(spot);
-        Put($"{c.atHome.thing}", transform, HeardShapes.Of(c.atHome.thing, placed.seed), new Vector3(scene.x, plan.Standing(spot), scene.y), CitiesHeard.Bearing(plan.villageWay));
+        Put($"{c.atHome.thing}", transform, () => HeardShapes.Of(c.atHome.thing, placed.seed), new Vector3(scene.x, plan.Standing(spot), scene.y), CitiesHeard.Bearing(plan.villageWay));
     }
 
     void AtSea(CityHeard c)
     {
         var scene = World.InScene(c.stands);
-        Put("the ribs", transform, HeardShapes.Ribs(placed.seed), new Vector3(scene.x, theSea.Here ? theSea.Level : 0f, scene.y), c.inSight.toward);
+        Put("the ribs", transform, () => HeardShapes.Ribs(placed.seed), new Vector3(scene.x, theSea.Here ? theSea.Level : 0f, scene.y), c.inSight.toward);
     }
 
     void HalfWay(RaisedIsland b)
@@ -208,9 +208,9 @@ public sealed class HeardShown : MonoBehaviour
                 if (sign.isle != key) continue;
                 var view = b.plan.centre + (b.plan.planted?.view ?? Vector2.zero);
                 var landed = b.plan.planted?.landing is { } l ? b.plan.centre + l : (Vector2?)null;
-                if ((HeardPlaced.Shore(b.plan.Standing, b.plan.centre, b.plan.half, sign.toward, landed) ?? HeardPlaced.Level(b.plan.Standing, view)) is { } mark) Put($"{c.city} mark {key}", b.root.transform, HeardShapes.Mark(c.city, placed.seed), new Vector3(mark.x, b.plan.Standing(mark), mark.y), sign.toward);
+                if ((HeardPlaced.Shore(b.plan.Standing, b.plan.centre, b.plan.half, sign.toward, landed) ?? HeardPlaced.Level(b.plan.Standing, view)) is { } mark) Put($"{c.city} mark {key}", b.root.transform, () => HeardShapes.Mark(c.city, placed.seed), new Vector3(mark.x, b.plan.Standing(mark), mark.y), sign.toward);
                 if (b.plan.planted?.landing is { } landing && HeardPlaced.Level(b.plan.Standing, b.plan.centre + landing + (view - b.plan.centre - landing).normalized * 14f) is { } used)
-                    Put($"{sign.thing} {key}", b.root.transform, HeardShapes.Of(sign.thing, placed.seed), new Vector3(used.x, b.plan.Standing(used), used.y), CitiesHeard.Bearing(landing + b.plan.centre - used));
+                    Put($"{sign.thing} {key}", b.root.transform, () => HeardShapes.Of(sign.thing, placed.seed), new Vector3(used.x, b.plan.Standing(used), used.y), CitiesHeard.Bearing(landing + b.plan.centre - used));
             }
     }
 

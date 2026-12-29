@@ -294,6 +294,8 @@ public sealed class TradeInPlay : MonoBehaviour
         stillSince.Clear();
         heldNow.Clear();
         letGoAt.Clear();
+        spokenTo.Clear();
+        nextSpeaks = watchedUntil = 0.0;
         allFishKnown = false;
         Log($"loaded ({read})", 0);
     }

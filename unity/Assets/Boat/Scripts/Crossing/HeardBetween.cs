@@ -92,5 +92,5 @@ public sealed class HeardBetween
         }
     }
 
-    public void Gone() => Object.Destroy(root.gameObject);
+    public void Gone() => KitDrawn.Gone(root);
 }

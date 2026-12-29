@@ -36,6 +36,25 @@ public class SolidTrunksTests
     }
 
     [Test]
+    public void PalmsTheStormFelledAreSolidAgainWhenAnEveningBeforeItIsOpened()
+    {
+        object island = new(), dropped = new();
+        var foot = new Vector3(10f, 2f, -6f);
+        SolidTrunks.Add(island, 0, foot, foot + Vector3.up * 2.4f, 0.5f, "Palm");
+        SolidTrunks.Add(dropped, 0, foot + Vector3.right * 20f, foot + new Vector3(20f, 2.4f, 0f), 0.5f, "Palm");
+        int stood = SolidTrunks.Count;
+        SolidTrunks.Fell("Palm", _ => true);
+        Assert.AreEqual(0, SolidTrunks.Count);
+        Assert.AreEqual(foot, SolidTrunks.Out(foot));
+        Assert.AreEqual(stood, SolidTrunks.StandAgain("Palm"));
+        Assert.AreEqual(0, SolidTrunks.StandAgain("Palm"), "once and not twice");
+        Assert.Greater((SolidTrunks.Out(foot + Vector3.right * 0.1f) - foot).magnitude, 0.5f);
+        SolidTrunks.Drop(island, 0);
+        SolidTrunks.Drop(dropped, 0);
+        Assert.AreEqual(0, SolidTrunks.Count, "and they go with their island");
+    }
+
+    [Test]
     public void OverItsTopOrUnderItsFootAWalkerGoesOn()
     {
         var owner = new object();

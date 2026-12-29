@@ -2279,6 +2279,7 @@
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/EmberPot.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/FarFlame.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/FireHeld.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Flax.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/FloraStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/FlotsamFloat.cs"                                 Module="land" />

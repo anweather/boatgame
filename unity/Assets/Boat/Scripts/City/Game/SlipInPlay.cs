@@ -279,10 +279,10 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         if (coming == null) return;
         coming.gameObject.SetActive(true);
-        if (shown != null) Destroy(shown.gameObject);
+        KitDrawn.Gone(shown);
         shown = coming;
         coming = null;
-        if (goesOn != null) Destroy(goesOn.gameObject);
+        KitDrawn.Gone(goesOn);
         goesOn = null;
     }
 
@@ -349,7 +349,7 @@ public sealed class SlipInPlay : MonoBehaviour
         float wanted = paidShown + Mathf.Round(cutting * 12f) / 12f * 0.99f;
         if (tallies != null && Mathf.Approximately(wanted, tallyShown)) return;
         tallyShown = wanted;
-        if (tallies != null) Destroy(tallies.gameObject);
+        KitDrawn.Gone(tallies);
         var w = new ShipWright("the tallies");
         SlipTallies.Lay(w, paidShown, cutting, Prices);
         if (coinsShown > 0) SlipTallies.Coins(w, coinsShown / Coins.Gold, coinsShown % Coins.Gold / Coins.Silver, coinsShown % Coins.Silver);
@@ -436,7 +436,7 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         if (launching == null) return;
         Calm();
-        if (launching.root != null) Destroy(launching.root.gameObject);
+        KitDrawn.Gone(launching.root);
         launching = null;
         seen = default;
         paidShown = -1;
@@ -572,7 +572,7 @@ public sealed class SlipInPlay : MonoBehaviour
         if (held == (wedge != null)) return;
         if (!held)
         {
-            Destroy(wedge.gameObject);
+            KitDrawn.Gone(wedge);
             wedge = null;
             return;
         }

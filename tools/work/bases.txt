@@ -87,7 +87,7 @@ faces HeardHere.cs handed:byName small things' sounds asked for by name
 faces Hums.cs handed:answer,talking a person's murmur, handed to the sound
 faces Living.cs handed:here a place's people and things as an ear needs them
 faces ScarHeard.cs handed:StruckAt,StruckBy a fresh scar's sounds, and who last struck a gong
-faces Sounds.cs handed:answer,LandBetween,Stillness a sound asked for by name
+faces Sounds.cs handed:answer,LandBetween,stillness a sound asked for by name
 faces SungHere.cs handed:answer a sung line handed to the sound
 faces TownHeard.cs handed:Here a town's own sounds, handed over
 faces Walkers.cs handed:Heard,now whose feet may be heard
