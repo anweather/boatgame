@@ -13,7 +13,7 @@ public sealed class CastleCover
         var petals = new float[Wide * Wide];
         foreach (var s in woods.all)
         {
-            bool low = s.tree is CastleTree.Azalea or CastleTree.Reed;
+            bool low = s.tree >= CastleTree.Azalea;
             if (low) continue;
             float r = CastlePlants.Wide(s.tree) * s.size * 1.15f;
             bool airy = s.tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.CherryBud or CastleTree.OldCherry;

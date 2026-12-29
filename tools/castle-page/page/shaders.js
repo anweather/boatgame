@@ -194,19 +194,37 @@ void main() {
 
 const Stuffs = `
 float line1(float v, float wide, float soft) { return smoothstep(wide + soft, wide, abs(v)); }
-vec3 stones(vec2 g, out vec2 tilt, out float gap) {
+vec4 rubble(vec2 g, float loose1) {
   vec2 i = floor(g), f = g - i, near = vec2(0.0);
   float one = 9.0, two = 9.0, which = 0.0;
   for (int y = -1; y <= 1; y++)
     for (int x = -1; x <= 1; x++) {
-      vec2 o = vec2(float(x), float(y)), q = o + 0.14 + 0.72 * vec2(grain(i + o), grain(i + o + 71.0)) - f;
-      float d = max(abs(q.x) * 0.9 + abs(q.y) * 0.25, abs(q.y) * 1.05 + abs(q.x) * 0.2);
+      vec2 o = vec2(float(x), float(y)), q = o + 0.5 + loose1 * (vec2(grain(i + o), grain(i + o + 71.0)) - 0.5) - f;
+      float big = 0.86 + 0.34 * grain(i + o + 29.0), d = max(max(abs(q.x), abs(q.y)), dot(abs(q), vec2(0.72))) * big;
       if (d < one) { two = one; one = d; near = q; which = grain(i + o + 13.0); }
       else if (d < two) two = d;
     }
-  gap = smoothstep(0.015, 0.10, two - one);
-  tilt = near * (1.0 - gap * 0.55) * -1.3;
-  return vec3(which, one, two);
+  return vec4(near, two - one, which);
+}
+vec4 courses(vec2 p) {
+  p.y += 0.10 * noise(vec2(p.x * 0.55, p.y * 0.4)) + 0.035 * noise(p * 2.1);
+  float row = floor(p.y / 0.62), in1 = fract(p.y / 0.62) * 0.62, wide = 0.95 + 0.25 * grain(vec2(row, 5.0)), x = p.x / wide + grain(vec2(row, 9.0)) * 7.0 + 0.10 * (in1 - 0.31) * (grain(vec2(row, 21.0)) * 2.0 - 1.0), n = floor(x + 0.5), best = n;
+  float mark = 9.0;
+  for (int k = -1; k <= 1; k++) { float m = n + float(k), at1 = m + 0.62 * (grain(vec2(m, row)) - 0.5); if (abs(x - at1) < mark) { mark = abs(x - at1); best = m; } }
+  float at2 = best + 0.62 * (grain(vec2(best, row)) - 0.5), cell = x > at2 ? best : best - 1.0, side1 = mark * wide, high = 0.62;
+  float split = step(0.74, grain(vec2(cell, row + 40.0))), cut1 = 0.26 + 0.12 * grain(vec2(cell, row + 80.0)), part = 0.0;
+  if (split > 0.5) { part = step(cut1, in1); high = part > 0.5 ? 0.62 - cut1 : cut1; in1 = part > 0.5 ? in1 - cut1 : in1; }
+  float low1 = min(in1, high - in1), edge = min(side1, low1);
+  edge -= 0.035 * smoothstep(0.10, 0.0, side1) * smoothstep(0.10, 0.0, low1) * 2.0;
+  vec2 tilt = vec2(side1 < low1 ? sign(at2 - x) : 0.0, side1 < low1 ? 0.0 : sign(in1 - high * 0.5));
+  return vec4(tilt * smoothstep(0.085, 0.01, edge), edge, grain(vec2(cell * 3.0 + part, row * 5.0)));
+}
+vec3 aged(vec3 c, vec2 uv, float which) {
+  vec3 warm = c * vec3(1.05, 0.95, 0.82), cold = c * vec3(0.86, 0.90, 0.92);
+  c = mix(cold, warm, which) * (0.70 + 0.42 * fract(which * 7.31));
+  float bloom1 = smoothstep(0.62, 0.80, cloudy(uv * 3.1 + which * 9.0));
+  c = mix(c, vec3(0.40, 0.41, 0.36), bloom1 * 0.38);
+  return c * (0.80 + 0.36 * cloudy(uv * 2.2 + 5.0));
 }
 vec3 blossom(vec2 p, vec3 ground, vec3 ink) {
   float a = atan(p.x, p.y), r = length(p), petal = 0.34 + 0.13 * abs(cos(a * 2.5)) - 0.05 * smoothstep(0.93, 1.0, abs(cos(a * 2.5)));
@@ -218,15 +236,32 @@ void stuffed(int s, vec2 uv, float far, inout vec3 c, inout vec3 n, inout float 
   if (s == 0) {
     c *= 0.90 + 0.13 * cloudy(uv * vec2(0.7, 0.35)) + 0.05 * close * (noise(uv * 21.0) - 0.5);
     c *= mix(vec3(1.0), vec3(0.80, 0.77, 0.70), smoothstep(0.55, 0.85, cloudy(uv * vec2(1.6, 0.22) + 5.0)) * 0.55);
-  } else if (s == 1) {
-    vec2 tilt;
-    float gap, fade = clamp(1.0 - far / 190.0, 0.0, 1.0);
-    vec3 g = stones(uv / vec2(0.98, 0.72), tilt, gap);
-    c *= mix(1.0, (0.62 + 0.62 * g.x) * mix(0.30, 1.0, gap), fade);
-    c = mix(c, c * vec3(1.08, 0.98, 0.86), g.x);
-    c *= 0.86 + 0.28 * cloudy(uv * 2.6);
-    c = mix(c, vec3(0.085, 0.10, 0.045), smoothstep(0.60, 0.78, cloudy(uv * 0.55 + 3.0)) * 0.5);
-    n = bumped(n, p, uv, tilt * fade * 0.55);
+  } else if (s == 1 || s == 23) {
+    float fade = clamp(1.0 - far / 210.0, 0.0, 1.0);
+    vec4 g = s == 1 ? courses(uv) : vec4(0.0, 0.0, 0.3, grain(floor(p.xz * 0.6) + floor(p.y * 1.6)));
+    float joint = smoothstep(0.004, 0.030, g.z), worn = smoothstep(0.0, 0.16, g.z);
+    c = aged(c, uv, mix(0.5, g.w, fade)) * mix(1.0, mix(0.20, 1.0, joint) * mix(0.80, 1.05, worn), fade);
+    c *= mix(1.0, 0.82 + 0.36 * noise(uv * 23.0), close);
+    float low2 = smoothstep(5.0, 0.0, p.y - 40.0) * smoothstep(0.35, 0.65, cloudy(uv * vec2(0.8, 0.5) + 3.0));
+    c = mix(c, vec3(0.075, 0.092, 0.036) * (0.7 + 0.6 * noise(uv * 13.0)), clamp(low2 * 0.55 + (1.0 - joint) * smoothstep(0.5, 0.75, cloudy(uv * 0.4 + 8.0)) * 0.7, 0.0, 0.8));
+    c *= mix(vec3(1.0), vec3(0.74, 0.70, 0.66), smoothstep(0.52, 0.8, cloudy(vec2(uv.x * 2.4, uv.y * 0.22) + 40.0)) * 0.6);
+    n = bumped(n, p, uv, (-g.xy * 0.55 + (vec2(noise(uv * 7.0), noise(uv * 7.0 + 31.0)) - 0.5) * 0.7 * close) * fade);
+  } else if (s == 21) {
+    float fade = clamp(1.0 - far / 120.0, 0.0, 1.0);
+    vec2 q = uv + 0.05 * vec2(noise(uv * 4.0), noise(uv * 4.0 + 17.0));
+    vec4 g = rubble(q / vec2(0.40, 0.25), 0.72);
+    float joint = smoothstep(0.02, 0.20, g.z), dome = clamp(1.0 - dot(g.xy, g.xy) * 1.5, 0.0, 1.0);
+    c = aged(c, uv, mix(0.5, g.w, fade)) * mix(1.0, mix(0.13, 1.0, joint) * (0.70 + 0.38 * dome), fade) * mix(1.0, 0.8 + 0.4 * noise(uv * 26.0), close);
+    float grown = smoothstep(0.50, 0.70, cloudy(uv * 1.3 + 13.0));
+    c = mix(c, vec3(0.085, 0.105, 0.034) * (0.6 + 0.8 * noise(uv * vec2(31.0, 11.0))), clamp(grown * 0.62 + (1.0 - joint) * 0.42, 0.0, 0.85) * fade);
+    n = bumped(n, p, uv, (g.xy * vec2(-1.7, -1.5) * joint + (vec2(noise(uv * 9.0), noise(uv * 9.0 + 31.0)) - 0.5) * 0.6 * close) * fade);
+  } else if (s == 22) {
+    float tuft = noise(uv * vec2(26.0, 26.0)) * 0.6 + noise(uv * 61.0) * 0.4, green1 = smoothstep(-0.02, 0.03, c.g - c.r * 0.92);
+    c *= (0.74 + 0.5 * cloudy(uv * 1.1)) * mix(1.0, 0.5 + tuft, close);
+    c = mix(c, vec3(0.115, 0.083, 0.050) * (0.7 + 0.6 * tuft), smoothstep(0.50, 0.68, cloudy(uv * 0.9 + 27.0)) * 0.6);
+    c = mix(c, c * vec3(1.18, 1.05, 0.7), smoothstep(0.5, 0.8, cloudy(uv * 0.33 + 7.0)) * 0.6 * green1);
+    vec2 q = uv * 11.0;
+    n = bumped(n, p, uv, vec2(noise(q) - noise(q + vec2(0.4, 0.0)), noise(q) - noise(q + vec2(0.0, 0.4))) * close * 1.1);
   } else if (s == 2) {
     float a = uv.x / 0.31, fold = fract(a) - 0.5, course = fract(uv.y / 0.30), fade = clamp(1.0 - far / 120.0, 0.0, 1.0), round1 = smoothstep(0.26, 0.20, abs(fold));
     c *= 0.86 + 0.24 * grain(vec2(floor(a), floor(uv.y / 0.30))) * fade + 0.16 * cloudy(uv * 0.5);
@@ -377,7 +412,7 @@ in float open;
 out vec4 colour;
 void main() {
   vec4 t = texture(sheet, uv);
-  float wide = length(fwidth(uv) * vec2(2048.0, 1024.0)), sharp = clamp((t.a - 0.42) * (1.0 + 0.25 * log2(max(wide, 1.0))) + 0.42, 0.0, 1.0);
+  float wide = length(fwidth(uv) * 2048.0), sharp = clamp((t.a - 0.42) * (1.0 + 0.25 * log2(max(wide, 1.0))) + 0.42, 0.0, 1.0);
   vec3 face = cross(dFdx(at), dFdy(at));
   float side = abs(dot(normalize(face + 1e-9), normalize(at - eye))), cutAt = mix(0.80, 0.42, smoothstep(0.06, 0.34, side));
   bool leaf = own.a > 0.5, gone = leaf && t.a < cutAt;
@@ -470,14 +505,29 @@ void main() {
   vec3 way = normalize(at - eye), n = normalize(up);
   float far = length(at - eye);
   if (stuff == 19) {
-    float run = uv.y * 2.4 + time * (n.y > 0.6 ? 1.3 : 3.4), white = n.y > 0.75 ? smoothstep(0.62, 0.9, noise(vec2(uv.x * 9.0, run * 1.6)) * 0.62 + noise(vec2(uv.x * 21.0, run * 3.6)) * 0.42) : 0.55 + 0.45 * noise(vec2(uv.x * 7.0, run * 0.8));
-    vec2 t = ripple(vec2(uv.x * 2.2, run * 0.8), time) * 0.9;
-    vec3 m = normalize(n + vec3(t.x, 0.0, t.y)), back1 = reflect(way, m);
+    float steep1 = smoothstep(0.92, 0.62, n.y), pace = mix(1.1, 2.6, steep1), run = uv.y + time * pace;
+    vec2 g1 = vec2(uv.x * 3.1 + 0.5 * noise(vec2(uv.x * 2.0, uv.y * 0.6)), run * 0.9), stones1 = vec2(uv.x * 2.6, uv.y * 1.9);
+    float white = smoothstep(0.60, 0.86, noise(g1 * vec2(1.0, 0.8)) * 0.6 + noise(g1 * vec2(2.7, 2.1) + 11.0) * 0.45) * mix(0.10, 1.0, steep1);
+    white = max(white, own.b < 0.9 ? 0.5 + 0.4 * noise(vec2(uv.x * 40.0, run * 3.0)) : 0.0);
+    white = max(white, smoothstep(0.66, 0.9, noise(stones1 + vec2(0.0, 0.25)) * 1.1) * mix(0.25, 0.7, steep1));
+    vec2 t = ripple(vec2(uv.x * 3.0, run * 1.1), time) * mix(0.35, 0.9, steep1);
+    vec3 m = normalize(n + vec3(t.x, 0.0, t.y) * 0.5), back1 = reflect(way, m), up1 = vec3(0.0, 1.0, 0.0);
     back1.y = abs(back1.y);
-    float edge1 = 0.04 + 0.7 * pow(1.0 - max(dot(-way, m), 0.0), 4.0);
-    vec3 lit = lightOn(at, vec3(0.0, 1.0, 0.0), 1.0), c1 = mix(vec3(0.035, 0.07, 0.055) * lit, skyAt(back1), edge1);
-    c1 = mix(c1, vec3(0.62) * lit, max(white, own.b < 0.9 ? 0.75 : 0.0) * 0.8);
-    colour = vec4(toned(hazed(c1, at)), clamp(0.55 + white * 0.4 + edge1, 0.0, 1.0));
+    float edge1 = 0.03 + 0.6 * pow(1.0 - max(dot(-way, m), 0.0), 4.0), lit1 = sunlit(at, up1);
+    vec3 lit = lightOn(at, up1, 0.8), c1 = mix(vec3(0.030, 0.055, 0.040) * lit, skyAt(back1) * mix(0.45, 1.0, lit1), edge1);
+    c1 += sunColour * pow(max(dot(back1, sun), 0.0), 120.0) * lit1 * 0.8;
+    c1 = mix(c1, vec3(0.58, 0.62, 0.62) * lit, white * 0.75);
+    colour = vec4(toned(hazed(c1, at)), clamp(0.20 + white * 0.6 + edge1 * 0.9 + steep1 * 0.15, 0.0, 0.94));
+    return;
+  }
+  if (stuff == 17 && !kept1(at.y)) {
+    vec2 r = ripple(at.xz * 2.1, time * 0.35) * (0.006 + 0.022 * smoothstep(0.55, 0.8, noise(at.xz * 0.05 + time * 0.03)));
+    vec3 m = normalize(vec3(r.x, 1.0, r.y)), back2 = reflect(way, m);
+    back2.y = abs(back2.y);
+    float edge2 = 0.16 + 0.84 * pow(1.0 - max(dot(-way, m), 0.0), 3.2), mud = cloudy(at.xz * 0.7), sure = smoothstep(5.0, 0.6, abs(at.y - mirrorHigh)) * step(-50.0, mirrorHigh);
+    vec3 there = toned(hazed(skyAt(back2), at)), image = texture(mirror, gl_FragCoord.xy / dots + r * 1.6).rgb;
+    vec3 bed = toned(hazed(own * (0.75 + 0.45 * mud) * lightOn(at, vec3(0.0, 1.0, 0.0), 0.9), at));
+    colour = vec4(mix(bed, mix(there, image, sure), clamp(edge2 * 1.05 + 0.05, 0.0, 1.0)), 1.0);
     return;
   }
   vec2 t = ripple(at.xz * 1.3, time * 0.5) * 0.030;

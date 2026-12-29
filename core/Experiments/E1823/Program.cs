@@ -40,12 +40,12 @@ public static class Program
         foreach (var kind in woods.all.GroupBy(s => (s.tree, s.shape)).OrderBy(g => g.Key))
         {
             string name = $"{kind.Key.tree}{kind.Key.shape}";
-            var levels = Enumerable.Range(0, CastlePlants.Upto[(int)kind.Key.tree].Length).Select(l => CastlePlants.Make(kind.Key.tree, kind.Key.shape, l)).ToArray();
+            var levels = Enumerable.Range(0, CastlePlants.Upto(kind.Key.tree).Length).Select(l => CastlePlants.Make(kind.Key.tree, kind.Key.shape, l)).ToArray();
             for (int l = 0; l < levels.Length; l++) p.Plant($"{name}-{l}", levels[l]);
             p.Floats($"{name}-stands", kind.SelectMany(s => new[] { s.at.x, s.at.y, s.at.z, 1f, s.turn, s.size, s.tone, s.when }));
             Console.WriteLine($"{name}: {string.Join(", ", levels.Select(l => l.Triangles))} triangles, {kind.Count()} stand");
             float high = CastlePlants.High(kind.Key.tree), wide = CastlePlants.Wide(kind.Key.tree);
-            told.Add($"{{\"name\":\"{name}\",\"levels\":[{string.Join(",", levels.Select((_, l) => $"\"{name}-{l}\""))}],\"stands\":\"{name}-stands\",\"high\":{Packed.N(high)},\"reach\":{Packed.N(Mathf.Max(high * 0.6f, wide * 1.4f) + 1f)},\"upto\":[{string.Join(",", CastlePlants.Upto[(int)kind.Key.tree].Select(Packed.N))}]}}");
+            told.Add($"{{\"name\":\"{name}\",\"levels\":[{string.Join(",", levels.Select((_, l) => $"\"{name}-{l}\""))}],\"stands\":\"{name}-stands\",\"high\":{Packed.N(high)},\"reach\":{Packed.N(Mathf.Max(high * 0.6f, wide * 1.4f) + 1f)},\"upto\":[{string.Join(",", CastlePlants.Upto(kind.Key.tree).Select(Packed.N))}]}}");
         }
         for (int which = 0; which < 3; which++)
         {
@@ -60,7 +60,7 @@ public static class Program
     static void Sheet(string folder)
     {
         var all = IslandSprayPaint.CastleIsle();
-        int wide = IslandSprayPaint.Wide, high = IslandSprayPaint.High;
+        int wide = IslandSprayPaint.Wide, high = IslandSprayPaint.CastleHigh;
         var bytes = new byte[wide * high * 4];
         for (int c = 0; c < all.Length; c++)
         {
@@ -79,7 +79,7 @@ public static class Program
         p.Heights("before", isle.land.before, CastleIsleLand.Wide);
         p.Heights("ground", isle.land.high, CastleIsleLand.Wide);
         p.Heights("feet", isle.land.feet, CastleIsleLand.Wide);
-        foreach (var (name, shape) in isle.built.Concat(isle.waters)) p.Shape(name, shape, null, CastleIsle.SeenTo(name) < 1e8f ? $"\"till\":{Packed.N(CastleIsle.SeenTo(name))}" : "");
+        foreach (var (name, shape) in isle.built.Concat(isle.waters)) p.Shape(name, shape, null, CastleIsle.SeenTo(name) < 1e8f || CastleIsle.SeenFrom(name) > 0f ? $"\"near\":{Packed.N(CastleIsle.SeenFrom(name))},\"till\":{Packed.N(CastleIsle.SeenTo(name))}" : "");
         p.Shape("far", isle.far, _ => 1f);
         p.Part("cover", isle.cover.after);
         p.Part("coverbefore", isle.cover.before);
@@ -90,6 +90,6 @@ public static class Program
         p.Solids(isle.Solids());
         string ways = string.Join(",", isle.land.plan.ways.Select(w => $"{{\"name\":\"{w.name}\",\"half\":{Packed.N(w.half)},\"line\":[{string.Join(",", w.at.Select((v, k) => $"[{Packed.N(v.x)},{Packed.N(v.y)},{Packed.N(w.high[k])}]"))}]}}"));
         string places = string.Join(",", isle.land.plan.places.Select(q => $"{{\"name\":\"{q.name}\",\"why\":\"{q.why}\",\"at\":[{Packed.N(q.at.x)},{Packed.N(q.at.y)},{Packed.N(q.high)}]}}"));
-        p.Save(folder, $"\"alive\":[{string.Join(",", alive.Select(b => $"\"{b.name}\""))}],\"waters\":[{string.Join(",", isle.waters.Select(b => $"\"{b.name}\""))}],\"pond\":[{Packed.N(CastlePond.At.x)},{Packed.N(CastlePond.Water)},{Packed.N(CastlePond.At.y)}],\"kinds\":[{kinds}],\"low\":{Packed.N(CastleIslePlan.Low)},\"built\":[{string.Join(",", isle.built.Select(b => $"\"{b.name}\""))}],\"ways\":[{ways}],\"places\":[{places}]");
+        p.Save(folder, $"\"alive\":[{string.Join(",", alive.Select(b => $"\"{b.name}\""))}],\"waters\":[{string.Join(",", isle.waters.Select(b => $"\"{b.name}\""))}],\"pond\":[{Packed.N(CastlePond.At.x)},{Packed.N(CastlePond.Water)},{Packed.N(CastlePond.At.y)}],\"fields\":[{Packed.N(CastleFields.From + CastleFields.Wet)},{Packed.N(CastleFields.Step)}],\"kinds\":[{kinds}],\"low\":{Packed.N(CastleIslePlan.Low)},\"built\":[{string.Join(",", isle.built.Select(b => $"\"{b.name}\""))}],\"ways\":[{ways}],\"places\":[{places}]");
     }
 }

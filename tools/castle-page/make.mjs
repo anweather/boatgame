@@ -20,7 +20,7 @@ export function island() {
   execFileSync('dotnet', [join(bin, 'e1823.dll'), 'page', build], { cwd: root, stdio: 'inherit' });
   if (existsSync(join(build, 'sheet.webp')) && !flag('--sheet')) return;
   execFileSync('dotnet', [join(bin, 'e1823.dll'), 'sheet', build], { cwd: root, stdio: 'inherit' });
-  execFileSync('python3', ['-c', "import sys\nfrom PIL import Image\nb=sys.argv[1]\nImage.frombytes('RGBA',(2048,1024),open(b+'/sheet.rgba','rb').read()).save(b+'/sheet.webp',quality=86,alpha_quality=92,exact=True,method=5)", build], { stdio: 'inherit' });
+  execFileSync('python3', ['-c', "import sys\nfrom PIL import Image\nb=sys.argv[1]\nImage.frombytes('RGBA',(2048,2048),open(b+'/sheet.rgba','rb').read()).save(b+'/sheet.webp',quality=86,alpha_quality=92,exact=True,method=5)", build], { stdio: 'inherit' });
 }
 
 const code = (f) => readFileSync(f, 'utf8'), module1 = (f) => code(f).replace(/^import .*$/gm, '').replace(/^export (async function|function|const|class)/gm, '$1').replace(/^export \{[^}]*\};?$/gm, '');

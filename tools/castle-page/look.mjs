@@ -31,7 +31,7 @@ if (process.argv[1]?.endsWith('look.mjs') && import.meta.url === pathToFileURL(r
         for (let i = 0; i < (view.wait ?? 20) * 10; i++) c.swim(0.1);
         c.draw();
         c.draw();
-        return `${Math.round(performance.now() - from)} ms, ${Math.round(c.state.counted.triangles / 1000)} thousand triangles, ${c.state.counted.draws} draws, eye ${c.state.eye.map((e) => e.toFixed(1))}`;
+        return `${Math.round(performance.now() - from)} ms, ${Math.round(c.state.counted.triangles / 1000)} thousand triangles, ${c.state.counted.draws} draws, ${JSON.stringify(Object.fromEntries(Object.entries(c.byKind()).filter((e) => e[1] > 6000).map(([k, n]) => [k, Math.round(n / 1000)])))} eye ${c.state.eye.map((e) => e.toFixed(1))}`;
       }, v);
       await page.locator('#view').screenshot({ path: join(folder, `${v.name ?? v.key}.png`), timeout: 60000 });
       console.log(`${v.name ?? v.key}: ${told}`);

@@ -14,7 +14,12 @@ public sealed class CastleIsle
     {
         keep = new CastleKeep(land.Height);
         built.Add(("castle", keep.near));
-        built.Add(("terraces", land.fields.banks));
+        for (int k = 0; k < CastleFields.Rows; k++)
+        {
+            built.Add(($"terraces{k}", land.fields.banks[k]));
+            built.Add(($"farterraces{k}", land.fields.far[k]));
+        }
+        built.Add(("spouts", land.fields.spouts));
         built.Add(("channel", land.waters.edge));
         waters.Add(("paddies", land.fields.water));
         waters.Add(("notches", land.fields.notches));
@@ -24,7 +29,11 @@ public sealed class CastleIsle
         cover = new CastleCover(land, woods);
     }
 
-    public static float SeenTo(string name) => name switch { "rooms" => 70f, "hillsteps" => 190f, "steps" => 210f, "lanterns" => 240f, "tea" => 420f, "pond" => 420f, _ => name.StartsWith("gates") ? 700f : 1e9f };
+    public const float FieldsNear = 62f;
+
+    public static float SeenFrom(string name) => name.StartsWith("farterraces") ? FieldsNear : 0f;
+
+    public static float SeenTo(string name) => name switch { "spouts" => 80f, "rooms" => 70f, "hillsteps" => 120f, "steps" => 130f, "lanterns" => 130f, "tea" => 420f, "pond" => 420f, _ => name.StartsWith("terraces") ? FieldsNear : name.StartsWith("gates") ? 700f : 1e9f };
 
     public readonly List<(Vector3 at, float reach)> lamps = new();
 

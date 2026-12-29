@@ -1824,6 +1824,7 @@
     <GameModuleFile Include="$(Game)FreshCity/WayLine.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleCover.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFar.cs"                              Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleFieldEdges.cs"                       Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFields.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleGates.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleHouses.cs"                           Module="castleisle" />
@@ -1837,6 +1838,7 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleKeep.cs"                             Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleKoi.cs"                              Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastlePlant.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastlePlantForms.cs"                       Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastlePlants.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastlePond.cs"                             Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleRoofs.cs"                            Module="castleisle" />

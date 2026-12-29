@@ -15,7 +15,7 @@ public sealed class CastleWoods
     }
 
     public const int Before = -1, Always = 0, After = 1;
-    public const float Foot = 27f, Middle = 54f, Apart = 6.1f;
+    public const float Foot = 27f, Middle = 54f, Apart = 5.7f;
     public readonly List<Stand> all = new();
     readonly CastleIsleLand land;
     readonly CastleIslePlan plan;
@@ -29,7 +29,9 @@ public sealed class CastleWoods
         Groves();
         Bamboo();
         Clipped();
+        Scrub();
         foreach (var p in land.fields.seedlings) all.Add(new Stand(CastleTree.Reed, 0, p, U(0f, 6.283f), U(0.16f, 0.22f), 0.9f, After));
+        CastleFieldEdges.Dress(land.fields, (tree, at, turned, size, form) => all.Add(new Stand(tree, form, at, turned, size, U(-0.5f, 0.6f), After)));
     }
 
     float U() => Seeded.Unit(CastleIsleRock.Seed, 9, turn++);
@@ -57,10 +59,10 @@ public sealed class CastleWoods
         return sum / 8f - Read(g, p);
     }
 
-    void Put(CastleTree tree, Vector2 p, float size, float tone, int when, float turned = -1f)
+    void Put(CastleTree tree, Vector2 p, float size, float tone, int when, float turned = -1f, int form = -1)
     {
         float y = when == Before ? Read(land.before, p) : when == After ? land.Height(p) : Mathf.Min(land.Height(p), Read(land.before, p));
-        all.Add(new Stand(tree, all.Count % CastlePlants.Shapes, new Vector3(p.x, y - 0.12f, p.y), turned >= 0f ? turned : U(0f, 6.283f), size, tone, when));
+        all.Add(new Stand(tree, form >= 0 ? form : Mathf.Min((int)(Seeded.Unit(CastleIsleRock.Seed, all.Count, 11) * CastlePlants.Forms(tree)), CastlePlants.Forms(tree) - 1), new Vector3(p.x, y - 0.12f, p.y), turned >= 0f ? turned : U(0f, 6.283f), size, tone, when));
     }
 
     void Wild()
@@ -80,21 +82,45 @@ public sealed class CastleWoods
 
     CastleTree? Grows(Vector2 p, float c, float d, float steep)
     {
-        float h = Read(land.before, p), inland = CastleIsleRock.Inland(p), hollow = Hollow(land.before, p), lies = h + CastleIsleRock.Noise(p, 60f, 61) * 9f;
-        if (h < 2.3f || inland < 7f || steep > 1.02f || steep > 0.74f && d > 0.78f) return null;
-        if (inland < 30f + 8f * d && h < 24f) return c > (steep < 0.2f ? 0.62f : 0.94f) ? null : CastleTree.BlackPine;
-        if (lies > 92f && c < 0.34f) return null;
-        if (lies > 84f || hollow < -4.6f && h > 30f) return c < 0.72f ? CastleTree.RedPine : CastleTree.Oak;
+        float h = Read(land.before, p), inland = CastleIsleRock.Inland(p), hollow = Hollow(land.before, p), lies = h + CastleIsleRock.Noise(p, 60f, 61) * 9f, stand = CastleIsleRock.Noise(p, 26f, 65);
+        if (h < 2.3f || inland < 7f || steep > 1.12f || steep > 0.8f && d > 0.78f) return null;
+        if (inland < 22f + 12f * stand + 6f * d && h < 26f) return c > (steep < 0.2f ? 0.6f : 0.78f) + 0.3f * stand ? steep > 0.3f && d > 0.8f ? CastleTree.Glossy : null : CastleTree.BlackPine;
+        if (lies > 104f && c < 0.34f) return null;
+        if (lies > 88f || hollow < -4.6f && h > 34f) return c < 0.62f ? CastleTree.RedPine : c < 0.76f ? CastleTree.BlackPine : CastleTree.Oak;
         if (d < Mathf.Lerp(0.012f, 0.085f, Mathf.Clamp01(Sunny(land.before, p) * 1.4f + 0.25f)) && h > 12f) return CastleTree.WildCherry;
-        if (hollow > 1.6f || lies < 44f) return c < 0.86f ? CastleTree.Glossy : CastleTree.Oak;
-        return c < 0.46f ? CastleTree.Oak : c < 0.68f ? CastleTree.RedPine : CastleTree.Glossy;
+        if (hollow > 1.6f || lies < 44f) return c < 0.5f - 0.2f * stand ? CastleTree.Glossy : c < 0.9f ? CastleTree.Camphor : CastleTree.Oak;
+        return c < 0.4f ? CastleTree.Oak : c < 0.58f ? CastleTree.RedPine : c < 0.8f ? CastleTree.Glossy : CastleTree.Camphor;
+    }
+
+    int Bent(Vector2 p, float c)
+    {
+        float inland = CastleIsleRock.Inland(p), steep = Steep(land.before, p);
+        if (steep > 0.55f || inland < 13f && steep > 0.3f) return c < 0.4f ? 5 : 1;
+        int k = (int)(Seeded.Unit(CastleIsleRock.Seed, Mathf.RoundToInt(p.x * 7f + p.y * 131f), 13) * 6f);
+        return k == 5 ? 6 : k;
+    }
+
+    void Scrub()
+    {
+        const float Between = 4.1f;
+        int n = (int)(2f * CastleIsleRock.Half / Between) - 6;
+        for (int k = 0; k < n * n; k++)
+        {
+            var p = new Vector2((k % n + 3 + U(-0.45f, 0.45f)) * Between - CastleIsleRock.Half, (k / n + 3 + U(-0.45f, 0.45f)) * Between - CastleIsleRock.Half);
+            float h = Read(land.before, p), c = U(), size = U(0.6f, 1.35f), inland = CastleIsleRock.Inland(p), wanted = CastleIsleRock.Noise(p, 13f, 211);
+            if (h < 2.6f || inland < 8f) continue;
+            float steep = Steep(land.before, p), shore = inland < 46f ? 0.42f : 0f, bare = h > 82f ? 0.5f : 0f, edge = steep > 0.5f ? 0.35f : 0f;
+            if (c > Mathf.Max(shore, Mathf.Max(bare, edge)) + 0.45f * wanted || steep > 1.7f) continue;
+            bool gone = taken(p, 1f) || land.fields.Holds(p, 2f);
+            Put(CastleTree.Scrub, p, size, U(-0.8f, 0.8f), gone ? Before : Always, -1f, h > 82f ? 0 : -1);
+        }
     }
 
     void Rooted(CastleTree tree, Vector2 p, float size, float tone, float turned, float c)
     {
         bool cherry = tree == CastleTree.WildCherry, gone = taken(p, 2.6f) || Watched(p) || !cherry && Grove(p, 0f);
         float plot = cherry || tree == CastleTree.BlackPine ? -1f : Coppiced(p, Read(land.before, p));
-        Put(tree, p, size, tone, gone || plot >= 0f ? Before : Always, turned);
+        Put(tree, p, size, tone, gone || plot >= 0f ? Before : Always, turned, tree == CastleTree.BlackPine ? Bent(p, c) : -1);
         if (!gone && plot > 0.05f) Put(c < 0.8f ? CastleTree.Oak : CastleTree.RedPine, p, size * plot, tone, After);
     }
 
@@ -170,7 +196,9 @@ public sealed class CastleWoods
             var p = new Vector2(U(-190f, -44f), U(-60f, 52f));
             float grove = CastleIsleRock.Noise(p, 34f, 91);
             if (grove < (p.x > -132f && p.y > -14f ? -0.35f : 0.12f) || taken(p, 1.4f) || Grove(p, 2f) || Steep(land.high, p) > 0.8f || land.Height(p) < 14f) continue;
-            if (Mathf.Min(ways[1].Off(p, out _), ways[2].Off(p, out _)) > 26f) continue;
+            if (Mathf.Min(ways[1].Off(p, out _), ways[2].Off(p, out float along)) > 26f) continue;
+            int near = Mathf.Clamp(Mathf.RoundToInt(along), 0, ways[2].at.Length - 1);
+            if (ways[2].Off(p, out _) < 30f && Vector2.Dot(p - ways[2].at[near], ways[2].Left(near)) < 0f) continue;
             Put(CastleTree.Bamboo, p, U(0.8f, 1.12f), U(-0.4f, 0.6f), After);
         }
     }

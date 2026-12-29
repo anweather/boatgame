@@ -41,7 +41,7 @@ function shape(name) {
   gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 20, 16);
   for (let k = 0; k < 4; k++) gl.enableVertexAttribArray(k);
   buffer(gl.ELEMENT_ARRAY_BUFFER, part(`${name}-tris`));
-  return { name, vao, many: isle.parts[`${name}-tris`].many, middle: [...p.middle, p.scale], reach: p.reach, from: p.near ?? -1e9, till: p.till ?? 1e9, when: p.when ?? 0 };
+  return { name, vao, many: isle.parts[`${name}-tris`].many, middle: [...p.middle, p.scale], reach: p.reach, from: p.near || -1e9, till: p.till ?? 1e9, when: p.when ?? 0 };
 }
 
 function plant(name) {
@@ -178,7 +178,7 @@ function laid() {
   lay.alive = (isle.alive ?? []).map(shape).filter(Boolean);
   lay.waters = (isle.waters ?? []).map(shape).filter(Boolean);
   lay.kinds = (isle.kinds ?? []).map((k) => ({ ...k, levels: k.levels.map(plant), stands: new Float32Array(part(k.stands).slice().buffer) }));
-  lay.blades = blades(32000);
+  lay.blades = blades(26000);
   lay.petals = petals(700);
   lay.near = shadeMap();
   lay.farShade = shadeMap();
@@ -240,14 +240,16 @@ function drawPlants(prog, all, frame, eye, look) {
       gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, list.length * 8), gl.STREAM_DRAW);
       prog.set('scale', mesh.scale);
       gl.drawElementsInstanced(gl.TRIANGLES, mesh.many, gl.UNSIGNED_INT, 0, list.length);
-      count(mesh.many * list.length);
+      count(mesh.many * list.length, `${kind.name.replace(/\d/g, "")} ${l}`);
     });
   }
 }
 
-function count(n) {
+const tallied = {};
+function count(n, who = "rest") {
   if (!state.counting) return;
   state.counted.triangles += n / 3;
+  tallied[who] = (tallied[who] ?? 0) + n / 3;
   state.counted.draws++;
 }
 
@@ -258,11 +260,11 @@ function drawGround(prog, frame, eye, coarser = 0) {
     for (let i = 0; i < 16; i++) {
       const x = i * size - Half, z = j * size - Half, mx = x + size / 2, mz = z + size / 2, off = Math.max(0, Math.hypot(mx - eye[0], mz - eye[2]) - size * 0.7), my = lay.ground.h[Math.round(mz + Half) * Wide + Math.round(mx + Half)];
       if (my < -14 || !within(frame, mx, my, mz, 58)) continue;
-      const l = Math.min(3, (off < 28 ? 0 : off < 110 ? 1 : off < 380 ? 2 : 3) + coarser), m = lay.patches[l];
+      const l = Math.min(3, (off < 12 ? 0 : off < 90 ? 1 : off < 300 ? 2 : 3) + coarser), m = lay.patches[l];
       prog.set('tile', [x, z, size, [1.5, 3, 6, 12][l]]);
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, m.many, gl.UNSIGNED_SHORT, 0);
-      count(m.many);
+      count(m.many, "ground");
     }
 }
 
@@ -276,7 +278,7 @@ function drawBuilt(prog, list, frame, eye) {
     prog.set('middle', b.middle);
     gl.bindVertexArray(b.vao);
     gl.drawElements(gl.TRIANGLES, b.many, gl.UNSIGNED_INT, 0);
-    count(b.many);
+    count(b.many, "built");
   }
 }
 
@@ -328,7 +330,7 @@ function scene(view, frame, eye, look, common, { mirrored = false, aspect }) {
     gl.bindVertexArray(lay.blades.vao);
     const n = Math.round(lay.blades.many * (state.grass ?? 1));
     gl.drawElementsInstanced(gl.TRIANGLES, 3, gl.UNSIGNED_BYTE, 0, n);
-    count(3 * n);
+    count(3 * n, "blades");
   }
   const l = mirrored ? { ahead: [look.ahead[0], look.ahead[1], look.ahead[2]], right: look.right, up: look.up } : look;
   gl.depthFunc(gl.LEQUAL);
@@ -336,6 +338,20 @@ function scene(view, frame, eye, look, common, { mirrored = false, aspect }) {
   gl.bindVertexArray(null);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.depthFunc(gl.LESS);
+}
+
+let lately = null;
+function fieldBy(eye, look) {
+  const [low, step] = isle.fields, flat = unitish([look.ahead[0], 0, look.ahead[2]]);
+  if (eye[0] < -215 || eye[0] > -30 || eye[2] < -215 || eye[2] > 60) return null;
+  let found = null;
+  for (const far of [5, 9, 14, 20, 28, 38, 50]) {
+    const x = eye[0] + flat[0] * far, z = eye[2] + flat[2] * far, h = lay.feet[Math.round(z + Half) * Wide + Math.round(x + Half)] + 0.16, k = Math.round((h - low) / step);
+    if (h > eye[1] - 0.6 || Math.abs(low + k * step - h) > 0.004) continue;
+    if (low + k * step === lately) return lately;
+    found ??= low + k * step;
+  }
+  return (lately = found);
 }
 
 export function draw() {
@@ -354,7 +370,8 @@ export function draw() {
   const common = { eye, time: state.time, haze: light.haze, night: light.night, exposed: light.exposed, sun: light.sun, sunColour: light.sunColour, skyTop: light.skyTop, skyLow: light.skyLow, glow: light.glow, fromSky: light.fromSky, fromGround: light.fromGround, shadeNear: lay.near.t, shadeFar: lay.farShade.t, nearView: lay.near.view, farView: lay.farShade.view, lamps: nearestLamps(eye), people: state.people, sea, wind: state.wind, sheet: lay.sheet };
   const pond = isle.pond;
   let mirrorHigh = -99;
-  if (pond && state.people > 0.5 && Math.hypot(eye[0] - pond[0], eye[2] - pond[2]) < 75 && eye[1] > pond[1]) {
+  const byPond = pond && Math.hypot(eye[0] - pond[0], eye[2] - pond[2]) < 60 && eye[1] > pond[1], field = byPond ? null : fieldBy(eye, look);
+  if (state.people > 0.5 && (byPond || field !== null)) {
     const m = lay.mirror, w = canvas.width >> 1, h = canvas.height >> 1;
     if (m.wide !== w || m.high !== h) {
       Object.assign(m, { wide: w, high: h });
@@ -369,7 +386,7 @@ export function draw() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, m.f);
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    mirrorHigh = pond[1];
+    mirrorHigh = byPond ? pond[1] : field;
     const mv = seen(eye, look, high, aspect, 0.12, 14000, mirrorHigh), turned = { ahead: [look.ahead[0], -look.ahead[1], look.ahead[2]], right: [look.right[0], -look.right[1], look.right[2]], up: [look.up[0], -look.up[1], look.up[2]] }, clipped = planes(mv);
     clipped.push([0, 1, 0, -mirrorHigh + 0.3]);
     scene(mv, clipped, eye, turned, { ...common }, { mirrored: true, aspect });
@@ -378,6 +395,7 @@ export function draw() {
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   state.counting = true;
+  for (const k of Object.keys(tallied)) delete tallied[k];
   scene(view, frame, eye, look, common, { aspect });
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -481,8 +499,9 @@ export async function begin() {
   bin = await unpacked($('bin').textContent);
   laid();
   const rules = window.CastleRules;
+  lay.feet = heights(part('feet'), Wide);
   if (rules && part('solids')) {
-    walker = rules.CastleWalker$.make(heights(part('feet'), Wide), new Float32Array(part('solids').slice().buffer));
+    walker = rules.CastleWalker$.make(lay.feet, new Float32Array(part('solids').slice().buffer));
     state.walker = walker;
     koi = rules.CastleKoi$.make();
   }
@@ -520,6 +539,6 @@ export async function begin() {
   requestAnimationFrame(tick);
 }
 
-window.castle = { state, draw, see, swim, views, stand, high, walker: () => walker, koi: () => koi && [[...koi.x], [...koi.z]], kinds: () => lay.kinds, isle: () => isle, get ready() { return ready; } };
+window.castle = { byKind: () => tallied, state, draw, see, swim, views, stand, high, walker: () => walker, koi: () => koi && [[...koi.x], [...koi.z]], kinds: () => lay.kinds, isle: () => isle, get ready() { return ready; } };
 if (location.hash.includes('counts')) document.body.classList.add('counts');
 begin().catch((e) => { window.castle.trouble = e.message; $('wait').textContent = e.message; $('wait').hidden = false; console.error(e); });

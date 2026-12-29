@@ -117,7 +117,7 @@ public class CastleIsleTests
                     if (by >= 0) wrong.Add($"{w.name} at {k}:{Who(by)}");
                 }
         foreach (var t in isle.woods.all)
-            if (t.when != CastleWoods.Before && t.tree != CastleTree.Reed && t.tree != CastleTree.Azalea)
+            if (t.when != CastleWoods.Before && t.tree < CastleTree.Azalea)
                 foreach (var w in isle.land.plan.ways)
                     if (w.Off(new Vector2(t.at.x, t.at.z), out float s) < w.half + 0.25f) wrong.Add($"a {t.tree} in {w.name} at {s:0}");
         Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(30)));
@@ -244,7 +244,7 @@ public class CastleIsleTests
     public void TheIslandBeforePeopleHasItsOwnReasons()
     {
         var before = isle.woods.all.Where(t => t.when != CastleWoods.After).ToArray();
-        var shore = before.Where(t => t.at.y < 9f && CastleIsleRock.Inland(new Vector2(t.at.x, t.at.z)) < 26f).ToArray();
+        var shore = before.Where(t => t.tree < CastleTree.Azalea && t.at.y < 9f && CastleIsleRock.Inland(new Vector2(t.at.x, t.at.z)) < 26f).ToArray();
         Assert.Greater(shore.Count(t => t.tree == CastleTree.BlackPine), shore.Length * 0.8f, "pines behind the beach");
         var cherries = before.Where(t => t.tree == CastleTree.WildCherry).Select(t => CastleWoods.Sunny(isle.land.before, new Vector2(t.at.x, t.at.z))).ToArray();
         Assert.That(cherries.Length, Is.InRange(90, 400));
@@ -282,7 +282,7 @@ public class CastleIsleTests
     {
         foreach (var (name, shape) in isle.built)
         {
-            if (name is "castle" or "rooms" or "seagate" or "landing" or "rocks" or "bridges" or "hillsteps" or "steps" or "terraces") continue;
+            if (name is "castle" or "rooms" or "seagate" or "landing" or "rocks" or "bridges" or "hillsteps" or "steps" or "spouts" || name.Contains("terraces")) continue;
             float over = shape.at.Min(p => p.y - isle.land.Height(new Vector2(p.x, p.z)));
             Assert.Less(over, 0.05f, name);
         }
@@ -294,9 +294,9 @@ public class CastleIsleTests
         int all = 0;
         foreach (var (name, shape) in isle.built.Concat(isle.waters))
         {
-            all += shape.Triangles;
+            if (!name.StartsWith("far")) all += shape.Triangles;
             foreach (var n in shape.up) Assert.AreEqual(1f, n.magnitude, 0.01f, name);
         }
-        Assert.Less(all, 215000);
+        Assert.Less(all, 235000);
     }
 }
