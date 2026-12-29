@@ -13,11 +13,9 @@ public sealed class SmallPlaceShown : MonoBehaviour
     Func<float> hour;
     TownPieces pieces;
     readonly List<Collider> upper = new();
-    bool holdsFire;
     int laid;
     Transform drawn, solids;
-    Light fireLight;
-    ParticleSystem flames, licks;
+    GatheringFire fire;
 
     public SmallPlace Place => place;
 
@@ -112,35 +110,17 @@ public sealed class SmallPlaceShown : MonoBehaviour
     {
         var home = Village.Instance;
         if (place.fires.Count == 0 || home == null || home.FlameMaterial == null) return;
-        if (fireLight == null) (fireLight, flames, licks) = home.GatheringFire(transform, transform.TransformPoint(place.fires[0]), SmallPlace.FireSize);
+        fire ??= new GatheringFire(home, transform, transform.TransformPoint(place.fires[0]), SmallPlace.FireSize, 7);
         float now = hour();
         bool near = drawn.gameObject.activeSelf && (eye - place.fires[0]).sqrMagnitude < FireWithin * FireWithin, lit = near && now is > HomesAlive.Dusks - 0.3f and < HomesFolk.Abed + 1f;
-        fireLight.enabled = lit;
-        foreach (var ps in new[] { flames, licks })
-        {
-            if (ps == null || lit == ps.isEmitting) continue;
-            if (lit) ps.Play();
-            else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
-        if (!lit)
-        {
-            LetFireGo();
-            return;
-        }
-        holdsFire = true;
-        Village.FireHeldElsewhere = true;
-        var how = BonfireLight.WholeGathering;
-        fireLight.intensity = SmallPlace.FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 7);
-        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(SmallPlace.FireSize), fireLight.color, SmallPlace.FireSize * how.bright, how.wide);
-        FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+        fire.Burns(lit, lit);
+        if (lit) fire.Shines(true);
+        else LetFireGo();
     }
 
     void LetFireGo()
     {
-        if (!holdsFire) return;
-        holdsFire = false;
-        Village.FireHeldElsewhere = false;
-        FireLights.Drop(FireLights.VillageFire);
+        if (fire != null && fire.LetsGo()) FireLights.Drop(FireLights.VillageFire);
     }
 
     void OnDestroy()
