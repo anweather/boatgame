@@ -105,7 +105,7 @@ public static class RiverPage
         bool Ours(Vector3 p) => Inside(p);
         foreach (bool falls in new[] { false, true })
         {
-            var pieces = g.water.pieces.Where(p => p.falls == falls && Ours(p.at[0])).ToList();
+            var pieces = g.river.water.pieces.Where(p => p.falls == falls && Ours(p.at[0])).ToList();
             var order = new List<int>();
             int from = 0;
             foreach (var p in pieces)
@@ -122,7 +122,7 @@ public static class RiverPage
             Part(falls ? "fallsTris" : "waterTris", () => Ints(order), $",\"count\":{order.Count}");
         }
 
-        var lying = g.laid[0].Where(p => Ours(new Vector3(p.corner.x + 24f, 0f, p.corner.y + 24f))).ToList();
+        var lying = g.river.laid[0].Where(p => Ours(new Vector3(p.corner.x + 24f, 0f, p.corner.y + 24f))).ToList();
         var lies = new List<int>();
         int began = 0;
         foreach (var p in lying)
@@ -220,15 +220,15 @@ public static class RiverPage
                 for (int i = Mathf.CeilToInt((p.x - round - Low) / Foot); i <= (p.x + round - Low) / Foot; i++)
                     if (i >= 0 && j >= 0 && i < wide && j < tall) feet[j * wide + i] = (short)Math.Max(feet[j * wide + i], Short(top * 100f));
         }
-        foreach (var s in g.things.stones)
+        foreach (var s in g.river.things.stones)
             if (s.stepping) Stood(s.at, 0.42f, s.level + 0.15f);
-        foreach (var t in g.things.trunks)
+        foreach (var t in g.river.things.trunks)
             for (int k = 0; t.across && k <= 40; k++) Stood(Vector3.Lerp(t.from, t.to, k / 40f), 0.4f, Mathf.Lerp(t.from.y, t.to.y, k / 40f) + t.thick * 0.8f);
         Part("feet", () => { foreach (short v in feet) into.Write(v); }, FormattableString.Invariant($",\"wide\":{wide},\"tall\":{tall},\"low\":[{Low},{South}],\"step\":{Foot}"));
         Part("wet", () => { foreach (short v in wet) into.Write(v); });
         Part("turf", () => into.Write(turf));
 
-        var walk = RiverWalk.Of(land, g.things, ValleyRiver.Mouth, ValleyRiver.End);
+        var walk = RiverWalk.Of(land, g.river.things, ValleyRiver.Mouth, ValleyRiver.End);
         string V(Vector3 v) => FormattableString.Invariant($"[{v.x:0.00},{v.y:0.00},{v.z:0.00}]");
         json.Append(",\"way\":[").Append(string.Join(",", walk.way.Select(V))).Append(']');
         json.Append(FormattableString.Invariant($",\"walked\":{{\"metres\":{walk.length:0},\"minutes\":{walk.seconds / 60f:0.0}}}"));

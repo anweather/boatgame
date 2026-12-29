@@ -31,7 +31,7 @@ public static class RiverLaid
         int Water(string name, bool falls)
         {
             var (v, t) = (new List<float>(), new List<int>());
-            foreach (var p in g.water.pieces.Where(p => p.falls == falls))
+            foreach (var p in g.river.water.pieces.Where(p => p.falls == falls))
             {
                 int from = v.Count / 13;
                 for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y });
@@ -44,7 +44,7 @@ public static class RiverLaid
         int water = Water("water", false), falls = Water("falls", true);
         var (c, tris) = (new List<float>(), new List<int>());
         for (int level = 0; level < 3; level++)
-            foreach (var p in g.laid[level])
+            foreach (var p in g.river.laid[level])
             {
                 if (eyes.Min(e => { int shown = RiverThings.LevelAt(p.corner, e); return shown < 0 ? 9 : shown; }) != level) continue;
                 int from = c.Count / 14;
@@ -53,7 +53,7 @@ public static class RiverLaid
             }
         Bytes.Write(Path.Combine(folder, "river-things.bin"), c);
         Bytes.Write(Path.Combine(folder, "river-things-tris.bin"), tris);
-        Console.WriteLine($"river: {g.things.stones.Count} stones, {g.things.trunks.Count} trunks and sticks, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
+        Console.WriteLine($"river: {g.river.things.stones.Count} stones, {g.river.things.trunks.Count} trunks and sticks, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
         return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count}}}";
     }
 }

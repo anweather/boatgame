@@ -65,16 +65,21 @@ public sealed class RiverWalk
         if (best[end] == float.MaxValue) return walk;
         for (int at = end; at >= 0; at = came[at]) walk.way.Add(new Vector3(low.x + at % wide * Cell, ground[at], low.y + at / wide * Cell));
         walk.way.Reverse();
-        for (int k = 1; k < walk.way.Count; k++)
-        {
-            Vector3 a = walk.way[k - 1], b = walk.way[k];
-            float far = new Vector2(b.x - a.x, b.z - a.z).magnitude, wet = deep[At(new Vector2(b.x, b.z))];
-            walk.length += far;
-            walk.seconds += far / Pace * (1f + 1.1f * Mathf.Abs(b.y - a.y) / far + (wet > WadesFrom ? 0.6f + wet * 1.2f : 0f));
-            if (wet > WadesFrom) walk.waded += far;
-            walk.steepest = Mathf.Max(walk.steepest, Mathf.Abs(b.y - a.y) / far);
-            walk.deepest = Mathf.Max(walk.deepest, wet);
-        }
+        walk.Told(p => deep[At(p)]);
         return walk;
+    }
+
+    void Told(System.Func<Vector2, float> deep)
+    {
+        for (int k = 1; k < way.Count; k++)
+        {
+            Vector3 a = way[k - 1], b = way[k];
+            float far = new Vector2(b.x - a.x, b.z - a.z).magnitude, wet = deep(new Vector2(b.x, b.z));
+            length += far;
+            seconds += far / Pace * (1f + 1.1f * Mathf.Abs(b.y - a.y) / far + (wet > WadesFrom ? 0.6f + wet * 1.2f : 0f));
+            if (wet > WadesFrom) waded += far;
+            steepest = Mathf.Max(steepest, Mathf.Abs(b.y - a.y) / far);
+            deepest = Mathf.Max(deepest, wet);
+        }
     }
 }

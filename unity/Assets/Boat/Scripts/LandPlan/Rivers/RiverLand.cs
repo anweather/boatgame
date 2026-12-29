@@ -3,67 +3,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RiverStill
-{
-    public enum Kind { Spring, UnderAFall, Lake }
-
-    public string name;
-    public Kind kind;
-    public Vector2 at, half;
-    public float level, deep, shelf, ragged;
-    public int seed;
-
-    public float Out(Vector2 p)
-    {
-        var d = p - at;
-        float u = d.x / half.x, v = d.y / half.y, r = Mathf.Sqrt(u * u + v * v), least = Mathf.Min(half.x, half.y);
-        float wide = r > 1e-4f ? d.magnitude / r : least;
-        return (r - 1f) * wide + ragged * (RiverNoise.At(seed, p.x / (least * 0.42f), p.y / (least * 0.42f)) + 0.5f * RiverNoise.At(seed + 1, p.x / (least * 0.17f), p.y / (least * 0.17f)));
-    }
-
-    public float Deep(float outside)
-    {
-        float into = Mathf.Max(-outside, 0f), all = Mathf.Min(half.x, half.y) * 0.85f;
-        return into * shelf + Mathf.Max(deep - all * shelf, 0f) * RiverNoise.Ease(0.12f, 0.95f, into / all);
-    }
-
-    public float Rise(float outside) => kind == Kind.Lake ? outside * 0.09f + Mathf.Max(outside - 5f, 0f) * 0.25f : kind == Kind.Spring ? outside * 0.22f + Mathf.Max(outside - 2.5f, 0f) * 0.5f : Mathf.Min(outside, 0.5f) * 0.5f + Mathf.Max(outside - 0.5f, 0f) * 3.2f;
-}
-
-public sealed class RiverWall
-{
-    public readonly List<Vector2> line = new();
-    public float foot, blocks = 1f, leans = 1f, hollowWide = 0.1f, hollowHigh = 0.1f, hollowDeep;
-    public Func<Vector2, float> top, under;
-    public Vector2 hollow;
-    public int seed;
-}
-
-public struct RiverSource
-{
-    public Vector2 at;
-    public float high, slope;
-}
-
-public struct RiverSpot
-{
-    public int course;
-    public float along, aside;
-    public RiverStep step;
-}
-
-public struct RiverHere
-{
-    public float ground, level, gravel, coarse, mud, sand, quick, still, bare, along, aside, face;
-    public Vector2 way;
-    public bool near;
-
-    public float Deep => level - ground;
-}
-
 public sealed partial class RiverLand
 {
-    public const float Reach = 26f, Cell = 6f, FillCell = 8f, Bar = 0.6f;
+    public const float Reach = 26f, Cell = 6f, FillCell = 8f, Bar = 0.6f, OverTheSea = 0.05f;
     const int EveryStation = 3;
 
     public readonly int seed;
@@ -95,13 +37,7 @@ public sealed partial class RiverLand
             {
                 var at = courses[c].steps[k].at;
                 (low, high) = (Vector2.Min(low, at), Vector2.Max(high, at));
-                int i0 = Down((at.x - Reach) / Cell), i1 = Down((at.x + Reach) / Cell), j0 = Down((at.y - Reach) / Cell), j1 = Down((at.y + Reach) / Cell);
-                for (int j = j0; j <= j1; j++)
-                    for (int i = i0; i <= i1; i++)
-                    {
-                        if (!index.TryGetValue(Key(i, j), out var here)) index[Key(i, j)] = here = new List<(int, int)>();
-                        here.Add((c, k));
-                    }
+                Indexed(at, (c, k));
             }
         foreach (var still in stills) (low, high) = (Vector2.Min(low, still.at - still.half), Vector2.Max(high, still.at + still.half));
         sources = Sources(more);
@@ -117,6 +53,26 @@ public sealed partial class RiverLand
         });
     }
 
+    public IEnumerable<RiverFall> EveryFall
+    {
+        get
+        {
+            foreach (var course in courses)
+                foreach (var fall in course.falls) yield return fall;
+        }
+    }
+
+    void Indexed(Vector2 at, (int, int) station)
+    {
+        int i0 = Down((at.x - Reach) / Cell), i1 = Down((at.x + Reach) / Cell), j0 = Down((at.y - Reach) / Cell), j1 = Down((at.y + Reach) / Cell), wide = i1 - i0 + 1;
+        for (int o = 0; o < wide * (j1 - j0 + 1); o++)
+        {
+            long key = Key(i0 + o % wide, j0 + o / wide);
+            if (!index.TryGetValue(key, out var here)) index[key] = here = new List<(int, int)>();
+            here.Add(station);
+        }
+    }
+
     static int Down(float v) => Mathf.FloorToInt(v);
 
     static long Key(int i, int j) => ((long)i << 32) ^ (uint)j;
@@ -128,10 +84,10 @@ public sealed partial class RiverLand
             for (int k = 0; k < c.steps.Length; k += 6)
             {
                 var s = c.steps[k];
-                if (s.sand > 0.4f && s.level < 0.8f) continue;
+                if (s.sand > 0.4f && s.level < 1f) continue;
                 float steep = 0f;
                 for (int o = -8; o <= 8; o++) steep = Mathf.Max(steep, c.steps[Mathf.Clamp(k + o * 6, 0, c.steps.Length - 1)].steep);
-                all.Add(new RiverSource { at = s.at, high = s.level + Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(s.half - 0.8f)), slope = Mathf.Lerp(0.055f * Mathf.Clamp(2.4f / s.half, 1f, 3f), 0.8f, RiverNoise.Ease(0.08f, 0.15f, steep)) });
+                all.Add(new RiverSource { at = s.at, high = s.level + Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(s.half - 0.8f)), slope = Mathf.Lerp(0.055f * Mathf.Clamp(2.4f / s.half, 1f, 3f), 0.8f, c.plain ? 1f : RiverNoise.Ease(0.08f, 0.15f, steep)) });
             }
         if (more != null) all.AddRange(more);
         return all;
@@ -246,7 +202,7 @@ public sealed partial class RiverLand
         return Mathf.Lerp(rise, beyond * 0.06f + Dune(p.along, beyond) + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
     }
 
-    float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.3f * RiverNoise.At(seed + 40, p.x / 3.7f, p.y / 3.7f) + 0.14f * RiverNoise.At(seed + 41, p.x / 1.1f, p.y / 1.1f));
+    float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.1f * RiverNoise.At(seed + 40, p.x / 3.7f, p.y / 3.7f) + 0.06f * RiverNoise.At(seed + 41, p.x / 1.1f, p.y / 1.1f));
 
     float Dune(float place, float beyond) => RiverNoise.Ease(4f, 9f, beyond) * (0.45f + 0.45f * RiverNoise.At(seed + 38, place / 5.3f, beyond / 4.1f) + 0.2f * RiverNoise.At(seed + 39, place / 1.9f, beyond / 1.7f));
 
@@ -319,6 +275,7 @@ public sealed partial class RiverLand
         if (beyond < 0f)
         {
             float deep = DeepAcross(s, place.aside), bed = s.level - deep + grit * Mathf.Clamp01(deep * 4f);
+            if (s.level > 0.15f) bed = Mathf.Max(bed, Mathf.Min(s.level - 0.1f, OverTheSea + 0.12f * grit));
             if (bed > here.ground) return;
             here.ground = bed;
             if (here.level < s.level) here.level = s.level;
@@ -336,13 +293,13 @@ public sealed partial class RiverLand
         float rise = Rise(place, beyond, out float bar), bank = s.level + rise + grit * Mathf.Clamp01(1f - beyond * 0.4f), h = RiverNoise.Least(top, bank, 0.35f);
         if (here.level < s.level && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f)) here.level = s.level;
         if (beyond < 3f && here.way == Vector2.zero) (here.way, here.quick) = (s.way, s.quick);
+        here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(16f, 25f, beyond)));
         if (h >= here.ground) return;
         here.ground = h;
         float over = h - s.level, ragged = 0.18f * RiverNoise.At(seed + 33, p.x / 2.7f, p.y / 2.7f) + 0.1f * RiverNoise.At(seed + 34, p.x / 0.9f, p.y / 0.9f);
         float laid = bar * (1f - RiverNoise.Ease(Bar * 0.55f, Bar, over + ragged)), edge = (1f - RiverNoise.Ease(0.12f, 0.4f, over + ragged)) * (1f - RiverNoise.Ease(0.5f, 1.6f, beyond + ragged * 3f)), stony = s.fall * (1f - RiverNoise.Ease(1.2f, 3.2f, beyond + ragged * 5f));
         here.gravel = Mathf.Max(here.gravel, Mathf.Max(laid, Mathf.Max(edge, stony)) * (1f - s.sand));
         here.coarse = Mathf.Max(here.coarse, Mathf.Max(stony, RiverNoise.Ease(0.16f, 0.5f, s.stone) * (0.5f + 0.5f * edge)));
-        here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(9f, 15f, beyond)));
         here.bare = Mathf.Max(here.bare, Mathf.Max(here.gravel, here.sand));
     }
 

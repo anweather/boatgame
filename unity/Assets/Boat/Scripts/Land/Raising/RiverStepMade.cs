@@ -1,15 +1,12 @@
-using System.Collections.Generic;
+using UnityEngine;
 
-// A river made to be followed (#1756, -river-to-follow), the half the core holds: its water's sheet and what lies in it, made on a worker from the river's land alone (RiverGround); raising, drawing and standing in them is RiverRaisingStep.cs.
+// A river made to be followed (#1756, -river-to-follow), the half the core holds: all it is drawn by (RiverMade) made on a worker, its plants put with the leaves of their kinds, its falls told to the ear; raising, drawing and standing in it is RiverStep.cs.
 public sealed partial class RiverRaisingStep : RaisingStep
 {
     public sealed partial class Made
     {
         public RiverLand land;
-        public RiverWater water;
-        public RiverThings things;
-        public List<RiverThings.Piece>[] laid;
-        public List<PlantedPiece> grown;
+        public RiverMade river;
         public IslandPlantStand.Laid[] stood;
     }
 
@@ -22,24 +19,18 @@ public sealed partial class RiverRaisingStep : RaisingStep
         if (island.plan.made is not RiverGround ground) return;
         var g = island.Of<Made>();
         g.land = ground.land;
-        var water = LowWork.Run(() => new RiverWater(ground.land));
-        g.things = new RiverThings(ground.land, ground.Look(MadeLook.Cliff));
-        var growing = LowWork.Run(() => RiverGrowth.Grow(ground.land, g.things));
-        g.laid = new List<RiverThings.Piece>[3];
-        LowWork.For(0, g.laid.Length, k => g.laid[k] = g.things.Made(k));
-        g.grown = growing.Result;
-        g.stood = new[] { Stood(g.grown.FindAll(p => p.kind != IslandPlant.Birch), "downs"), Stood(g.grown.FindAll(p => p.kind == IslandPlant.Birch), "pines") };
+        g.river = new RiverMade(ground.land, ground.Look(MadeLook.Cliff));
+        g.stood = new[] { Stood(false, "downs"), Stood(true, "pines") };
+        foreach (var fall in ground.land.EveryFall) GorgeHeard.Tell(KeyOf(island, fall), new Vector3(fall.at.x + island.plan.centre.x, fall.foot, fall.at.y + island.plan.centre.y));
 
-        IslandPlantStand.Laid Stood(List<PlantedPiece> pieces, string biome)
+        IslandPlantStand.Laid Stood(bool birches, string biome)
         {
+            var pieces = g.river.grown.FindAll(p => p.kind == IslandPlant.Birch == birches);
             var sheet = CutLeaves.On ? IslandLeaves.Of(biome) : null;
             IslandPlantStand.Prepare(pieces, sheet);
             return IslandPlantStand.Lay(pieces, island.Centre, sheet);
         }
-
-        g.water = water.Result;
-        foreach (var course in ground.land.courses)
-            foreach (var fall in course.falls)
-                GorgeHeard.Tell(GorgeRaisingStep.KeyOf(island) + 1 + fall.lip, new UnityEngine.Vector3(fall.at.x + island.plan.centre.x, fall.foot, fall.at.y + island.plan.centre.y));
     }
+
+    static long KeyOf(RaisedIsland island, RiverFall fall) => GorgeRaisingStep.KeyOf(island) + 1 + Mathf.RoundToInt(fall.top * 100f);
 }

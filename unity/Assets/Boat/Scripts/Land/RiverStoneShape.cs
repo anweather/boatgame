@@ -56,7 +56,7 @@ public static class RiverStoneShape
         return Mathf.Lerp(1f, least * 1.12f, sharp);
     }
 
-    public static void Into(RiverThings.Piece piece, in RiverLies s, int cut, Color rock)
+    public static void Into(RiverPieces.Piece piece, in RiverLies s, int cut, Color rock)
     {
         var (ball, tris) = balls[cut];
         int from = piece.at.Count;
@@ -90,7 +90,7 @@ public static class RiverStoneShape
         foreach (int k in tris) piece.tris.Add(from + k);
     }
 
-    public static void Into(RiverThings.Piece piece, RiverWall wall, Color rock, int level)
+    public static void Into(RiverPieces.Piece piece, RiverWall wall, Color rock, int level)
     {
         float every = (level == 0 ? 0.55f : level == 1 ? 1.1f : 1.9f) * Mathf.Max(wall.blocks, level == 0 ? 0.45f : 0.6f), one = wall.blocks, tallest = 0f;
         var line = new List<Vector2>();
@@ -148,7 +148,7 @@ public static class RiverStoneShape
         }
     }
 
-    public static void Into(RiverThings.Piece piece, in RiverTrunk t, int level)
+    public static void Into(RiverPieces.Piece piece, in RiverTrunk t, int level)
     {
         bool great = t.thick > 0.2f;
         int rings = level == 0 ? great ? 16 : 5 : great ? 7 : 2, around = level == 0 ? great ? 12 : 6 : great ? 7 : 4;
@@ -175,7 +175,7 @@ public static class RiverStoneShape
         }
     }
 
-    static void Limb(RiverThings.Piece piece, in RiverTrunk t, Vector3 a, Vector3 b, float thickA, float thickB, int rings, int around, float bows, int own)
+    static void Limb(RiverPieces.Piece piece, in RiverTrunk t, Vector3 a, Vector3 b, float thickA, float thickB, int rings, int around, float bows, int own)
     {
         int from = piece.at.Count;
         var way = (b - a).normalized;

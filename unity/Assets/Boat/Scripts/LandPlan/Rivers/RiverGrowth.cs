@@ -112,29 +112,31 @@ public static class RiverGrowth
         for (int c = 0; c < land.courses.Count; c++)
         {
             var course = land.courses[c];
-            bool great = course.steps[course.steps.Length / 2].half > 1.4f;
+            int rows = course.steps[course.steps.Length / 2].half > 1.4f ? 3 : 1;
             for (float along = 3f; along < course.Length - 3f; along += TreesEvery)
-                for (int side = -1; side <= 1; side += 2)
-                    for (int row = 0; row < (great ? 3 : 1); row++)
-                    {
-                        int i = (int)along * 2 + (side + 1) / 2, j = 500 + c * 10 + row;
-                        var s = course.At(along + (U(land, i, j, 1) - 0.5f) * 4f);
-                        if (s.sand > 0.3f) continue;
-                        float off = s.half + (row == 0 ? 1.7f + 2.4f * U(land, i, j, 2) : row == 1 ? 5f + 4f * U(land, i, j, 2) : 10f + (TreesWide - 10f) * U(land, i, j, 2));
-                        var p = s.at + new Vector2(-s.way.y, s.way.x) * (side * off);
-                        float grove = RiverNoise.At(land.seed + 95, p.x / 31f, p.y / 31f) + 0.35f * RiverNoise.At(land.seed + 96, p.x / 9f, p.y / 9f);
-                        if (U(land, i, j, 3) > Mathf.Clamp01(0.42f + 1.5f * grove) || Kept(land, things, p, 1.2f)) continue;
-                        var here = land.At(p);
-                        float level = land.LevelBeside(p), up = here.ground - level;
-                        if (here.bare > 0.15f || here.level > here.ground - 0.35f || level < -100f && row < 2 || up < 0.45f && row < 2) continue;
-                        if (Mathf.Abs(land.At(p + Vector2.right).ground - land.At(p - Vector2.right).ground) > 2.4f || Mathf.Abs(land.At(p + Vector2.up).ground - land.At(p - Vector2.up).ground) > 2.4f) continue;
-                        bool oak = row == 2 ? U(land, i, j, 4) < 0.7f : row == 1 && U(land, i, j, 4) < 0.25f, may = !oak && U(land, i, j, 5) < 0.45f;
-                        float room = oak ? 7f : may ? 3.2f : 2.7f;
-                        if (all.Exists(t => (t.Local - p).magnitude < room + (t.kind == IslandPlant.Oak ? 3f : 0.4f))) continue;
-                        float size = oak ? Mathf.Lerp(0.75f, 1.15f, U(land, i, j, 6)) : may ? Mathf.Lerp(0.7f, 1.2f, U(land, i, j, 6)) : Mathf.Lerp(0.75f, 1.2f, U(land, i, j, 6));
-                        all.Add(new PlantedPiece { kind = oak ? IslandPlant.Oak : may ? IslandPlant.Hawthorn : IslandPlant.Birch, shape = (byte)(U(land, i, j, 7) * (oak ? 2.99f : 1.99f)), at = new Vector3(p.x, here.ground - 0.12f, p.y), size = size, high = size, turn = U(land, i, j, 8) * 360f, stem = (oak ? 0.45f : 0.16f) * size, up = Vector3.up });
-                    }
+                for (int k = 0; k < 2 * rows; k++) Tree(land, things, all, c, along, k < rows ? -1 : 1, k % rows);
         }
         return all;
+    }
+
+    static void Tree(RiverLand land, RiverThings things, List<PlantedPiece> all, int c, float along, int side, int row)
+    {
+        var course = land.courses[c];
+        int i = (int)along * 2 + (side + 1) / 2, j = 500 + c * 10 + row;
+        var s = course.At(along + (U(land, i, j, 1) - 0.5f) * 4f);
+        if (s.sand > 0.3f) return;
+        float off = s.half + (row == 0 ? 1.7f + 2.4f * U(land, i, j, 2) : row == 1 ? 5f + 4f * U(land, i, j, 2) : 10f + (TreesWide - 10f) * U(land, i, j, 2));
+        var p = s.at + new Vector2(-s.way.y, s.way.x) * (side * off);
+        float grove = RiverNoise.At(land.seed + 95, p.x / 31f, p.y / 31f) + 0.35f * RiverNoise.At(land.seed + 96, p.x / 9f, p.y / 9f);
+        if (U(land, i, j, 3) > Mathf.Clamp01(0.42f + 1.5f * grove) || Kept(land, things, p, 1.2f)) return;
+        var here = land.At(p);
+        float level = land.LevelBeside(p), up = here.ground - level;
+        if (here.bare > 0.15f || here.level > here.ground - 0.35f || level < -100f && row < 2 || up < 0.45f && row < 2) return;
+        if (Mathf.Abs(land.At(p + Vector2.right).ground - land.At(p - Vector2.right).ground) > 2.4f || Mathf.Abs(land.At(p + Vector2.up).ground - land.At(p - Vector2.up).ground) > 2.4f) return;
+        bool oak = row == 2 ? U(land, i, j, 4) < 0.7f : row == 1 && U(land, i, j, 4) < 0.25f, may = !oak && U(land, i, j, 5) < 0.45f;
+        float room = oak ? 7f : may ? 3.2f : 2.7f;
+        if (all.Exists(t => (t.Local - p).magnitude < room + (t.kind == IslandPlant.Oak ? 3f : 0.4f))) return;
+        float size = oak ? Mathf.Lerp(0.75f, 1.15f, U(land, i, j, 6)) : may ? Mathf.Lerp(0.7f, 1.2f, U(land, i, j, 6)) : Mathf.Lerp(0.75f, 1.2f, U(land, i, j, 6));
+        all.Add(new PlantedPiece { kind = oak ? IslandPlant.Oak : may ? IslandPlant.Hawthorn : IslandPlant.Birch, shape = (byte)(U(land, i, j, 7) * (oak ? 2.99f : 1.99f)), at = new Vector3(p.x, here.ground - 0.12f, p.y), size = size, high = size, turn = U(land, i, j, 8) * 360f, stem = (oak ? 0.45f : 0.16f) * size, up = Vector3.up });
     }
 }

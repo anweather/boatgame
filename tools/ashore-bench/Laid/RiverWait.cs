@@ -28,7 +28,7 @@ public static class RiverWait
                 Console.WriteLine(FormattableString.Invariant($"{(river ? "with the river" : "without")}: {clock.Elapsed.TotalSeconds:0.00} s in all, {read:0.00} read and dressed; {string.Join(", ", steps.OrderByDescending(s => s.seconds).Take(7).Select(s => $"{s.name} {s.seconds:0.00}"))}"));
                 if (!river || round == 0) continue;
                 var g = island.Of<RiverRaisingStep.Made>();
-                Console.WriteLine($"the bed and banks {island.Of<GroundStep.Made>().skin.tris.Length / 3} triangles; the water {g.water.pieces.Sum(p => p.tris.Count) / 3} in {g.water.pieces.Count} pieces; stones, wood and rock {string.Join(", ", g.laid.Select(l => l.Sum(p => p.tris.Count) / 3))} at the three finenesses; {g.grown.Count} plants");
+                Console.WriteLine($"the bed and banks {island.Of<GroundStep.Made>().skin.tris.Length / 3} triangles; the water {g.river.water.pieces.Sum(p => p.tris.Count) / 3} in {g.river.water.pieces.Count} pieces; stones, wood and rock {string.Join(", ", g.river.laid.Select(l => l.Sum(p => p.tris.Count) / 3))} at the three finenesses; {g.river.grown.Count} plants");
             }
     }
 }

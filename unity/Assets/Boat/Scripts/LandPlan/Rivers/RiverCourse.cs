@@ -36,7 +36,7 @@ public struct RiverFall
 
 public sealed class RiverCourse
 {
-    public const float Every = 0.5f, TurnWidths = 9f, StepsFrom = 0.075f, StepsWhole = 0.13f, StepWidths = 2.1f, SwingMost = 1.9f, StillMost = 0.012f;
+    public const float Every = 0.5f, TurnWidths = 9f, StepsFrom = 0.075f, StepsWhole = 0.13f, StepWidths = 2.1f, SwingMost = 1.9f;
 
     public readonly int seed;
     public readonly string name;

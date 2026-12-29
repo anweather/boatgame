@@ -126,6 +126,7 @@ Shader "Boat/River Water"
                 float fresnel = 0.035 + 0.965 * pow(1.0 - saturate(dot(-view, n)), 5.0);
                 fresnel = min(fresnel, lerp(0.62, 0.42, quick)) * (1.0 - 0.35 * quick);
                 float overBank = smoothstep(0.04, 0.42 - 0.24 * slack, bounced.y + 0.12 * (hump - 0.5));
+                overBank = max(overBank, slack * (0.5 + 0.25 * Noise(q * float2(0.05, 0.21) + _RiverClock * 0.02)));
                 half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 1.1, overBank);
                 float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick);
 
@@ -136,7 +137,9 @@ Shader "Boat/River Water"
                 float lace = lerp(0.5, lerp(Noise(a0 * float2(21.0, 13.0)), Noise(b0 * float2(21.0, 13.0)), flow.share) * 0.6 +
                     lerp(Noise(a0 * float2(47.0, 31.0)), Noise(b0 * float2(47.0, 31.0)), flow.share) * 0.4, fine);
                 float crest = smoothstep(0.4, 0.8, hump * 0.75 + 0.25 * Noise(still * float2(4.3, 2.6) + 3.0)), breaks = quick * quick * (0.3 + 0.7 * crest) + 0.62 * quick * crest;
-                float white = smoothstep(0.98 - 0.56 * breaks, 1.2 - 0.5 * breaks, torn + 0.42 + 0.12 * (lace - 0.5)) * saturate(breaks * 1.7) * (0.45 + 0.7 * lace);
+                float shreds = lerp(0.5, lerp(Noise(a0 * float2(9.0, 5.0)), Noise(b0 * float2(9.0, 5.0)), flow.share), middling);
+                float edge = torn + 0.42 + 0.34 * (shreds - 0.5) + 0.3 * (lace - 0.5);
+                float white = smoothstep(1.03 - 0.56 * breaks, 1.13 - 0.54 * breaks, edge) * saturate(breaks * 1.7) * (0.5 + 0.62 * lace);
                 float2 round_ = q * 1.9 + float2(t * 0.35, -t * 0.27);
                 float boil = Noise(round_) * 0.5 + Noise(q * 4.3 - t * 0.8) * 0.3 + Noise(q * 10.0 + t * 1.3) * 0.2;
                 white = max(white, smoothstep(0.86 - 0.75 * churn, 1.05 - 0.62 * churn, boil + 0.3) * saturate(churn * 1.6) * (0.55 + 0.55 * lace));

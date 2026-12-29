@@ -18,7 +18,7 @@ public static class ValleyRiver
 
     static readonly RiverAsked[] Out =
     {
-        new(80f, -166f, 2.7f, 3.2f, 0f), new(94f, -182f, 2.68f, 3.0f, 0.3f), new(114f, -204f, 2.3f, 2.9f, 0.5f), new(136f, -224f, 1.6f, 3.1f, 0.5f), new(156f, -238f, 0.95f, 3.5f, 0.3f), new(172f, -236f, 0.55f, 4.4f, 0.2f, true), new(188f, -218f, 0.36f, 5.4f, 0.2f, true), new(201f, -200f, 0.3f, 4.8f, 0.2f, true), new(217f, -195f, 0.24f, 3.8f, 0.2f, true), new(238f, -205f, 0.05f, 3.6f, 0.1f, true), new(254f, -216f, -0.25f, 6f, 0f, true),
+        new(80f, -166f, 2.7f, 3.2f, 0f), new(94f, -182f, 2.68f, 3.0f, 0.3f), new(114f, -204f, 2.3f, 2.9f, 0.5f), new(136f, -224f, 1.6f, 3.1f, 0.5f), new(156f, -238f, 1.1f, 3.5f, 0.3f), new(172f, -236f, 0.86f, 4.4f, 0.2f, true), new(188f, -218f, 0.78f, 5.4f, 0.2f, true), new(201f, -200f, 0.72f, 4.8f, 0.2f, true), new(217f, -195f, 0.58f, 3.8f, 0.2f, true), new(238f, -205f, 0.12f, 3.6f, 0.1f, true), new(254f, -216f, -0.25f, 6f, 0f, true),
     };
 
     static readonly RiverAsked[] East = { new(204f, 66f, 21f, 0.55f, 0.6f), new(184f, 71f, 13.2f, 0.6f, 0.6f), new(164f, 66f, 10.2f, 0.7f, 0.8f), new(140f, 70f, 8.6f, 0.8f, 1f), new(112f, 64f, 7.25f, 0.9f, 0.3f) };
@@ -42,7 +42,7 @@ public static class ValleyRiver
         var stills = new List<RiverStill>
         {
             new() { name = "spring", kind = RiverStill.Kind.Spring, at = Spring, half = new Vector2(9.5f, 8f), level = SpringLevel, deep = 6f, shelf = 0.3f, ragged = 1.2f, seed = Seed + 1 },
-            new() { name = "lake", kind = RiverStill.Kind.Lake, at = Lake, half = LakeHalf, level = LakeLevel, deep = 4.2f, shelf = 0.075f, ragged = 4.5f, seed = Seed + 6 },
+            new() { name = "lake", kind = RiverStill.Kind.Lake, at = Lake, half = LakeHalf, level = LakeLevel, deep = 2.6f, shelf = 0.07f, ragged = 4.5f, seed = Seed + 6 },
             new() { name = "reed lake", kind = RiverStill.Kind.Lake, at = ReedLake, half = new Vector2(33f, 30f), level = before(ReedLake + new Vector2(-42f, 0f)) - 0.75f, deep = 2.6f, shelf = 0.09f, ragged = 3.5f, seed = Seed + 8 },
         };
         stills.Add(RiverRules.Head(courses[4]));

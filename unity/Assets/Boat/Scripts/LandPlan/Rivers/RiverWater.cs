@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class RiverWater
 {
-    public const float Fine = 0.5f, Square = 48f, Under = 0.35f, Drop = 1.1f, SeaMost = 0.02f;
+    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f;
     public const int LakeEvery = 4;
 
     public sealed class Piece
@@ -31,23 +31,25 @@ public sealed class RiverWater
             foreach (var fall in course.falls) pieces.Add(Falling(fall));
     }
 
-    Piece Laid(Vector2 from)
+    sealed class SquareLaid
     {
-        const int Side = (int)(Square / Fine), Row = Side + 1;
-        var here = new RiverHere[Row * Row];
-        var asked = new bool[Row * Row];
+        public const int Side = (int)(Square / Fine), Row = Side + 1;
+        public readonly Piece piece = new();
+        readonly RiverLand land;
+        readonly Vector2 from;
+        readonly RiverHere[] here = new RiverHere[Row * Row];
+        readonly bool[] asked = new bool[Row * Row];
+        readonly Dictionary<int, int> index = new();
+
+        public SquareLaid(RiverLand land, Vector2 from) => (this.land, this.from) = (land, from);
+
         RiverHere At(int i, int j)
         {
             int k = j * Row + i;
-            if (!asked[k])
-            {
-                here[k] = land.At(from + new Vector2(i, j) * Fine);
-                asked[k] = true;
-            }
+            if (!asked[k]) (here[k], asked[k]) = (land.At(from + new Vector2(i, j) * Fine), true);
             return here[k];
         }
-        var piece = new Piece();
-        var index = new Dictionary<int, int>();
+
         int Corner(int i, int j)
         {
             int k = j * Row + i;
@@ -56,38 +58,47 @@ public sealed class RiverWater
             var p = from + new Vector2(i, j) * Fine;
             float level = h.level > -100f ? h.level : land.LevelBeside(p);
             piece.at.Add(new Vector3(p.x, level, p.y));
-            float steep = Mathf.Clamp01(h.quick);
-            piece.run.Add(new Vector4(h.aside, h.along, steep, h.still));
+            piece.run.Add(new Vector4(h.aside, h.along, Mathf.Clamp01(h.quick), h.still));
             piece.way.Add(h.way);
             piece.more.Add(new Vector4(level - h.ground, h.coarse, h.sand, land.Churned(p)));
             return index[k] = piece.at.Count - 1;
         }
-        bool Wet(int i, int j, int every)
+
+        bool Wet(int i, int j)
         {
             float deepest = -10f, least = float.MaxValue, most = float.MinValue;
             for (int c = 0; c < 4; c++)
             {
-                var h = At(i + c % 2 * every, j + c / 2 * every);
+                var h = At(i + c % 2, j + c / 2);
                 if (h.level < -100f) return false;
                 deepest = Mathf.Max(deepest, h.level - h.ground);
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
             return deepest > -0.02f && most - least < Drop && most > SeaMost;
         }
-        for (int j = 0; j < Side; j += LakeEvery)
-            for (int i = 0; i < Side; i += LakeEvery)
+
+        void Lay(int i, int j, int every) => Quad(piece, Corner(i, j), Corner(i + every, j), Corner(i, j + every), Corner(i + every, j + every));
+
+        public void Block(int i, int j)
+        {
+            const int E = LakeEvery;
+            if (Deep(At(i, j)) && Deep(At(i + E, j)) && Deep(At(i, j + E)) && Deep(At(i + E, j + E)))
             {
-                if (Deep(At(i, j)) && Deep(At(i + LakeEvery, j)) && Deep(At(i, j + LakeEvery)) && Deep(At(i + LakeEvery, j + LakeEvery)))
-                {
-                    Quad(piece, Corner(i, j), Corner(i + LakeEvery, j), Corner(i, j + LakeEvery), Corner(i + LakeEvery, j + LakeEvery));
-                    continue;
-                }
-                if (!land.WaterNear(from + new Vector2(i + LakeEvery * 0.5f, j + LakeEvery * 0.5f) * Fine)) continue;
-                for (int b = j; b < j + LakeEvery; b++)
-                    for (int a = i; a < i + LakeEvery; a++)
-                        if (Wet(a, b, 1)) Quad(piece, Corner(a, b), Corner(a + 1, b), Corner(a, b + 1), Corner(a + 1, b + 1));
+                Lay(i, j, E);
+                return;
             }
-        return piece;
+            if (!land.WaterNear(from + new Vector2(i + E * 0.5f, j + E * 0.5f) * Fine)) return;
+            for (int o = 0; o < E * E; o++)
+                if (Wet(i + o % E, j + o / E)) Lay(i + o % E, j + o / E, 1);
+        }
+    }
+
+    Piece Laid(Vector2 from)
+    {
+        var square = new SquareLaid(land, from);
+        for (int j = 0; j < SquareLaid.Side; j += LakeEvery)
+            for (int i = 0; i < SquareLaid.Side; i += LakeEvery) square.Block(i, j);
+        return square.piece;
     }
 
     static bool Deep(in RiverHere h) => h.still >= 1f && h.quick < 0.01f && h.level - h.ground > 1.2f;

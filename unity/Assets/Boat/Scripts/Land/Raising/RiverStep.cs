@@ -51,7 +51,7 @@ public sealed partial class RiverRaisingStep
         return mesh;
     }
 
-    static Mesh ThingsOf(RiverThings.Piece p)
+    static Mesh ThingsOf(RiverPieces.Piece p)
     {
         var mesh = Empty("River stones and wood", p.at.Count);
         mesh.SetVertices(p.at);
@@ -67,36 +67,35 @@ public sealed partial class RiverRaisingStep
         var g = island.Of<Made>();
         if (g.land == null) yield break;
         Looks();
-        g.waters = new Mesh[g.water.pieces.Count];
+        g.waters = new Mesh[g.river.water.pieces.Count];
         g.falling = new bool[g.waters.Length];
         for (int k = 0; k < g.waters.Length; k++)
         {
-            g.waters[k] = WaterOf(g.water.pieces[k]);
-            g.falling[k] = g.water.pieces[k].falls;
+            g.waters[k] = WaterOf(g.river.water.pieces[k]);
+            g.falling[k] = g.river.water.pieces[k].falls;
             yield return null;
         }
-        g.lying = new Mesh[g.laid.Length][];
-        g.corners = new Vector2[g.laid.Length][];
-        for (int level = 0; level < g.laid.Length; level++)
+        g.lying = new Mesh[g.river.laid.Length][];
+        g.corners = new Vector2[g.river.laid.Length][];
+        for (int level = 0; level < RiverMade.Finenesses; level++)
         {
-            g.lying[level] = new Mesh[g.laid[level].Count];
-            g.corners[level] = new Vector2[g.laid[level].Count];
+            g.corners[level] = g.river.laid[level].ConvertAll(p => p.corner).ToArray();
+            g.lying[level] = new Mesh[g.corners[level].Length];
+        }
+        for (int level = 0; level < RiverMade.Finenesses; level++)
             for (int k = 0; k < g.lying[level].Length; k++)
             {
-                g.lying[level][k] = ThingsOf(g.laid[level][k]);
-                g.corners[level][k] = g.laid[level][k].corner;
+                g.lying[level][k] = ThingsOf(g.river.laid[level][k]);
                 yield return null;
             }
-        }
         if (island.owner.forestTree is { } material)
         {
-            foreach (var laid in g.stood)
-                foreach (var _ in IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame)) yield return null;
+            foreach (var _ in System.Linq.Enumerable.SelectMany(g.stood, laid => IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame))) yield return null;
             g.stands = System.Array.ConvertAll(g.stood, laid => new IslandPlantStand(island.plan, laid, material));
         }
-        foreach (var p in g.grown)
+        foreach (var p in g.river.grown)
             if (p.stem > 0f) SolidTrunks.Add(g.land, IslandPlantsStep.SolidIslandTrees, island.Centre + p.at, island.Centre + p.at + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, p.kind.ToString());
-        (g.water, g.laid, g.grown, g.stood) = (null, null, null, null);
+        (g.river, g.stood) = (null, null);
     }
 
     public override IEnumerable<Mesh> Solids(RaisedIsland island) => island.Of<Made>().lying?[SolidLevel] ?? System.Array.Empty<Mesh>();
@@ -170,8 +169,7 @@ public sealed partial class RiverRaisingStep
         if (near == island) near = null;
         if (g.land == null) return;
         if (g.waters != null) rivers--;
-        foreach (var course in g.land.courses)
-            foreach (var fall in course.falls) GorgeHeard.Forget(GorgeRaisingStep.KeyOf(island) + 1 + fall.lip);
+        foreach (var fall in g.land.EveryFall) GorgeHeard.Forget(KeyOf(island, fall));
         SolidTrunks.Drop(g.land, IslandPlantsStep.SolidIslandTrees);
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>()) stand.Release();
         g.stands = null;

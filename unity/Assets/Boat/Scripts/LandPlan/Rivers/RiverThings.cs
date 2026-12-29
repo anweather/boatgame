@@ -1,4 +1,4 @@
-// What lies in a river and on its bars (#1756): stones rolled round, sorted by the water's strength (great ones where it falls in steps, laid across it as sills; cobbles on the riffles, small ones on the bars), a row to step across on where the water is slack enough; trunks fallen from a cut bank into the pool below it, their roots still on the bank, with the drift wood caught behind them, and one lying from bank to bank. Laid by place and seed; made in squares at three finenesses.
+// What lies in a river and on its bars (#1756): stones rolled round, sorted by the water's strength (great ones where it falls in steps, laid across it as sills; cobbles on the riffles, small ones on the bars), a row to step across on where the water is slack enough; trunks fallen from a cut bank into the pool below it, their roots still on the bank, with the drift wood caught behind them, and one lying from bank to bank. Laid by place and seed.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,19 +23,11 @@ public sealed class RiverThings
     public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f;
     public const float Stone = 0f, Wall = 0.25f, Wood = 1f;
 
-    public sealed class Piece
-    {
-        public Vector2 corner;
-        public readonly List<Vector3> at = new(), normal = new();
-        public readonly List<Vector4> tint = new(), more = new();
-        public readonly List<int> tris = new();
-    }
-
     public readonly List<RiverLies> stones = new();
     public readonly List<RiverTrunk> trunks = new();
     public readonly List<Vector3> kept = new();
-    readonly RiverLand land;
-    readonly Color rock;
+    public readonly RiverLand land;
+    public readonly Color rock;
 
     public RiverThings(RiverLand land, Color rock)
     {
@@ -222,28 +214,5 @@ public sealed class RiverThings
             if (d < 1f) most = Mathf.Max(most, s.at.y + s.size.y * 0.5f * Mathf.Sqrt(1f - d));
         }
         return most;
-    }
-
-    public List<Piece> Made(int level)
-    {
-        var by = new SortedDictionary<long, Piece>();
-        Piece At(Vector3 p)
-        {
-            int i = Mathf.FloorToInt(p.x / Square), j = Mathf.FloorToInt(p.z / Square);
-            long key = ((long)(j + 4096) << 32) | (uint)(i + 4096);
-            if (!by.TryGetValue(key, out var piece)) by[key] = piece = new Piece { corner = new Vector2(i, j) * Square };
-            return piece;
-        }
-        foreach (var s in stones)
-        {
-            float wide = Mathf.Max(s.size.x, s.size.z);
-            if (level == 1 && wide < MiddleLeast || level == 2 && wide < FarLeast) continue;
-            int cut = level == 0 ? wide > 0.75f ? 2 : 1 : level == 1 && wide > 1f ? 1 : 0;
-            RiverStoneShape.Into(At(s.at), s, cut, rock);
-        }
-        foreach (var wall in land.walls) RiverStoneShape.Into(At(new Vector3(wall.line[wall.line.Count / 2].x, 0f, wall.line[wall.line.Count / 2].y)), wall, rock, level);
-        foreach (var t in trunks)
-            if (level == 0 || t.thick > (level == 1 ? 0.07f : 0.25f)) RiverStoneShape.Into(At((t.from + t.to) * 0.5f), t, level);
-        return new List<Piece>(by.Values);
     }
 }

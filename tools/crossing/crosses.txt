@@ -1231,6 +1231,8 @@ Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/StreetsOverRock.cs
+Land/RiverPieces.cs
+Land/RiverStoneShape.cs
 Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs
@@ -1471,10 +1473,12 @@ LandPlan/Rivers/RiverGround.cs
 LandPlan/Rivers/RiverGrowth.cs
 LandPlan/Rivers/RiverLand.cs
 LandPlan/Rivers/RiverNoise.cs
-LandPlan/Rivers/RiverStoneShape.cs
+LandPlan/Rivers/RiverRules.cs
+LandPlan/Rivers/RiverStill.cs
 LandPlan/Rivers/RiverSwitch.cs
 LandPlan/Rivers/RiverThings.cs
 LandPlan/Rivers/RiverWading.cs
+LandPlan/Rivers/RiverWalk.cs
 LandPlan/Rivers/RiverWater.cs
 LandPlan/Rivers/ValleyRiver.cs
 LandPlan/RockBody.cs

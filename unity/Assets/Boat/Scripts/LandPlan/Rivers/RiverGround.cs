@@ -6,7 +6,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 {
     public const float FineEvery = 9f, FineBeyond = 5.5f, Off = 60f;
     static readonly IReadOnlyList<Vector3> None = new List<Vector3>();
-    static readonly Color Shingle = new(0.60f, 0.56f, 0.49f), Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f), Lush = new(0.03f, 0.075f, 0.018f);
+    static readonly Color Shingle = new(0.60f, 0.56f, 0.49f), Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
 
     public readonly IMadeGround before;
     public readonly RiverLand land;
