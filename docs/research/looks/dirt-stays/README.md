@@ -13,6 +13,7 @@ Behind `-dirt-stays` (beside `-land-first`), off. On the benches only; nobody ha
 | `lagoon.jpg`, `chalk-shallows.jpg` | the shallows from 60 m up |
 | `city-plan.jpg` | the chalk city on both lands; blue dots are landings |
 | `city-from-a-boat.jpg` | the city on the new land |
+| `storm.jpg` | the jungle's greatest stream after a storm, and what changed: red dug, blue laid; dark dots are its stones |
 
 ## The budget
 
@@ -70,6 +71,18 @@ Beside today, counted as the issue did (every step of all four grids summed, so 
 
 **Thirteen other seeds** (1 to 12 and 18): none loses a landing or a place to lie. But **which islands take a city changes**: 1, 7 and 18 now do and did not; 2, 3, 8, 9 and 10 no longer do, for want of homes (8: too steep a street). I did not find out why. The game then tries its next island; world 1's own is seed 21. No other kind of city was tried.
 
+## A storm (`E1770 -- dirt-storm <folder>`)
+
+40 steps along the jungle's greatest stream (`StormGroundDirt`, `StormStones`), on the bench only:
+
+| | dug | lies in the bed | on the bar | gone out |
+|---|---|---|---|---|
+| boulders | 27 m3 | 25 | 2 | 0 |
+| gravel | 288 m3 | 74 | 100 | 114 |
+| mud | 275 m3 | 0 | 97 | 178 |
+
+**A stone let go by its bank rolls down, and on while the flood is strong enough for it.** Few are: on the eight greatest streams 4 of 344 stones moved, all under a metre broad, by 1 to 9 m and lying 0.6 to 1.1 m lower. A step takes 3 to 5 ms. A storm asked without what was left is as it was: the same digest before and after, on the jungle and the Valley Island. The game does not run storms on this ground yet.
+
 ## The rule (`LandPlan/Erosion/`)
 
 - `LongAgesDirt`: the same water over the same four grids. What it cuts breaks into the three sizes: hard rock into more of the large, soil into none. Boulders come only off steep ground, and are knocked to gravel as they go. Each size lies down where the water no longer bears it and the ground is flatter than its kind lies; then it slides out sideways, which opens a fan. In flood a gentle stream leaves mud beside itself. A bed under its own gravel is cut less, and a big stream with stones in it cuts more.
@@ -80,7 +93,7 @@ Beside today, counted as the issue did (every step of all four grids summed, so 
 
 ## Proved
 
-- `DirtLaidTests`, `DirtStaysTests`, `WaterLeftTests`: the budget closes to the bit for each size on the made dome and on both islands, reckoned anew from the ground itself; the large lie steeper than the small; no landing is lost and a ship gets out; boulders stand where boulders lie. With the switch off the chalk island is today's sum to the bit.
+- `DirtLaidTests`, `DirtStaysTests`, `WaterLeftTests`: the budget closes to the bit for each size on the made dome and on both islands, reckoned anew from the ground itself; the large lie steeper than the small; no landing is lost and a ship gets out; boulders stand where boulders lie. `StormDirtTests`: what a storm digs of each size lies again or is gone, a boulder let go lies lower, one on firm ground stays, ten storms keep to the old bound. With the switch off the chalk island is today's sum to the bit.
 - By hand: the whole chalk city on seeds 21, 18 and 7 gave the same digest before and after this work with the switch off.
 
 ## Not right, or not done

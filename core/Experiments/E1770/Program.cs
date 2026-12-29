@@ -14,6 +14,7 @@ public static class Program
         Directory.CreateDirectory(folder);
         if (what == "dirt") Dirt.Run(folder, args[2..]);
         if (what == "city") DirtCity.Run(folder, args[2..]);
+        if (what == "dirt-storm") DirtStorm.Run(folder);
         if (what == "look") Look(folder, args);
         if (what == "measure") Measured.Run(folder, args[2]);
         if (what == "page") PageTold.Run(folder);

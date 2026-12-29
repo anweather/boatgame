@@ -1325,7 +1325,9 @@ LandPlan/Erosion/LongAgesDirt.cs
 LandPlan/Erosion/LowestFirst.cs
 LandPlan/Erosion/SeaFilled.cs
 LandPlan/Erosion/StormGround.cs
+LandPlan/Erosion/StormGroundDirt.cs
 LandPlan/Erosion/StormHours.cs
+LandPlan/Erosion/StormStones.cs
 LandPlan/Erosion/StreamBed.cs
 LandPlan/Erosion/StreamBeds.cs
 LandPlan/Erosion/WaterCuts.cs

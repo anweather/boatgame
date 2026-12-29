@@ -257,7 +257,9 @@
     <GameModuleFile Include="$(Game)LandPlan/Erosion/LowestFirst.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/SeaFilled.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StormGround.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Erosion/StormGroundDirt.cs"                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StormHours.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Erosion/StormStones.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StreamBed.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StreamBeds.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/WaterCuts.cs"                        Module="landplan" />
