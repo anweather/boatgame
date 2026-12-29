@@ -17,10 +17,12 @@
  },
  "challenges-for-two": {
   "title": "Challenges for two",
-  "slug": null,
+  "slug": "6474b025-30b6-471d-9e89-faa0549209f7",
   "shelf": "Things to do",
   "issue": 1782,
-  "says": ""
+  "says": "Play seven small challenges with a made friend, or two at one keyboard; the eight that went are there too.",
+  "url": "https://claude.ai/artifact/DQUTB2TzE3SHVUXcNdx8Az",
+  "branch": "feature/1782-fifteen-for-two"
  },
  "finding-the-way": {
   "title": "Finding the way",
