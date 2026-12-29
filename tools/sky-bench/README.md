@@ -143,6 +143,12 @@ arguments parted by `|`) are all it takes: it draws on the machine's own graphic
 - `SKY_BENCH_FAIR=30` begins the world fair, as a player's does (`FairStart`), with its one storm far off; without it the bench draws the golden views' weather, which has none.
 - A dot is a light cloud's only with `--light`: a player's game may have gone over to them by itself (`CLOUDS light from now on` in its log).
 
+## The user's photographs' views (`photographs.mjs`, #1814)
+
+`node tools/sky-bench/photographs.mjs take <folder> [--only day,dusk-high-2] [--size 1600x900] [--frames 48] [--at-once 2] [anything draw takes]` draws the sky from the views of five real photographs (an afternoon's
+high thin cloud toward the sun, across and away; the sun 1, 2 and 3 degrees under, toward and away, with high cloud and with low heaps) and prints the colours at the places named in `photographs.json` beside theirs;
+`colours <folder>` prints them again. The photographs are private and never in the repository. About ten seconds a view.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,

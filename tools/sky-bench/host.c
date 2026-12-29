@@ -369,6 +369,13 @@ static VkDescriptorType TypeOf(const Bind *b)
     return b->places ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : b->sampler ? VK_DESCRIPTOR_TYPE_SAMPLER : b->store ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 }
 
+static int AskedBefore(const Pass *p, uint32_t which)
+{
+    for (uint32_t i = 0; i < which; i++)
+        if (p->binds[i].binding == p->binds[which].binding) return 1;
+    return 0;
+}
+
 static int PipelineFor(Pass *p)
 {
     static Image none;
@@ -405,7 +412,7 @@ static int PipelineFor(Pass *p)
     uint32_t count = 0;
     bindings[count++] = (VkDescriptorSetLayoutBinding){ p->uboBinding, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, stagesRead, NULL };
     for (uint32_t i = 0; i < p->bindCount; i++)
-        bindings[count++] = (VkDescriptorSetLayoutBinding){ p->binds[i].binding, TypeOf(&p->binds[i]), 1, stagesRead, NULL };
+        if (!AskedBefore(p, i)) bindings[count++] = (VkDescriptorSetLayoutBinding){ p->binds[i].binding, TypeOf(&p->binds[i]), 1, stagesRead, NULL };
     VkDescriptorSetLayoutCreateInfo layoutInfo = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .bindingCount = count, .pBindings = bindings };
     CHECK(vkCreateDescriptorSetLayout(device, &layoutInfo, NULL, &q->setLayout));
     VkPushConstantRange pushRange = { VK_SHADER_STAGE_VERTEX_BIT, 0, q->pushSize };

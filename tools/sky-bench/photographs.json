@@ -1,0 +1,30 @@
+{
+  "day-toward": [
+    { "place": "blue in the gaps", "up": [30, 60], "kind": "gap", "off": [12, 90], "colour": [85, 97, 129] },
+    { "place": "thin veil", "up": [30, 60], "kind": "middle", "off": [12, 90], "colour": [109, 116, 134] },
+    { "place": "lit cloud", "up": [20, 60], "kind": "bright", "off": [8, 90], "colour": [193, 200, 207] },
+    { "place": "by the sun", "up": [20, 60], "kind": "middle", "off": [2, 6], "colour": [254, 254, 245] }
+  ],
+  "day-away": [
+    { "place": "gap", "up": [30, 60], "kind": "gap", "off": [0, 180], "colour": [85, 101, 150] },
+    { "place": "veil", "up": [30, 60], "kind": "middle", "off": [0, 180], "colour": [138, 149, 177] },
+    { "place": "bright band", "up": [20, 60], "kind": "bright", "off": [0, 180], "colour": [187, 202, 229] }
+  ],
+  "dusk-toward": [
+    { "place": "sky high up", "up": [38, 50], "kind": "gap", "off": [0, 180], "colour": [82, 93, 123] },
+    { "place": "sky half way", "up": [16, 24], "kind": "gap", "off": [0, 180], "colour": [133, 145, 167] },
+    { "place": "sky low", "up": [5, 8], "kind": "gap", "off": [0, 180], "colour": [196, 200, 203] },
+    { "place": "just over the line", "up": [1, 2.5], "kind": "gap", "off": [15, 180], "colour": [221, 213, 201] },
+    { "place": "cloud high", "up": [36, 50], "kind": "cloud", "off": [0, 180], "colour": [203, 160, 161] },
+    { "place": "cloud bright", "up": [16, 36], "kind": "cloud", "off": [0, 180], "colour": [222, 167, 164] },
+    { "place": "cloud low", "up": [4, 14], "kind": "cloud", "off": [0, 180], "colour": [227, 151, 133] },
+    { "place": "the sun's place", "up": [0.5, 2.5], "kind": "middle", "off": [0, 6], "colour": [252, 182, 112] }
+  ],
+  "dusk-away": [
+    { "place": "sky high", "up": [38, 50], "kind": "gap", "off": [0, 180], "colour": [103, 121, 138] },
+    { "place": "sky half way", "up": [16, 24], "kind": "gap", "off": [0, 180], "colour": [142, 159, 175] },
+    { "place": "sky low", "up": [6, 10], "kind": "gap", "off": [0, 180], "colour": [194, 198, 194] },
+    { "place": "clouds", "up": [10, 45], "kind": "cloud", "off": [0, 180], "colour": [227, 192, 188] },
+    { "place": "the band at the bottom", "up": [0.5, 2.5], "kind": "middle", "off": [0, 180], "colour": [128, 122, 128] }
+  ]
+}
