@@ -237,11 +237,11 @@ public static class CityGround
                     float len = (b - a).magnitude;
                     if (len < 0.05f) continue;
                     var mid = (a + b) * 0.5f;
-                    float foot = Mathf.Min(Mathf.Min(ground(a), ground(b)), ground(mid)) - FillUnder;
+                    float foot = Mathf.Min(Mathf.Min(Mathf.Min(ground(a), ground(b)), ground(mid)) - FillUnder, seaLevel - WallUnder);
                     Built(front, "Quay fill", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, plan.theme.id, looks, k);
                     fillMetres += len;
                 }
-                for (int k = 1; k + 1 < e.line.Count; k++) Corner(front, e, k, ground, plan.theme.id, looks);
+                for (int k = 1; k + 1 < e.line.Count; k++) Corner(front, e, k, seaLevel - WallUnder, ground, plan.theme.id, looks);
                 foreach (var m in e.moorings)
                 {
                     if (CityFurniture.PieceOf(plan.theme.id, "bollard") != null) continue;
@@ -305,12 +305,12 @@ public static class CityGround
 
     const float CornerFrom = 0.03f, CornerLower = 0.012f;
 
-    static void Corner(Transform front, CityEdge e, int k, System.Func<Vector2, float> ground, string theme, Looks? looks)
+    static void Corner(Transform front, CityEdge e, int k, float bed, System.Func<Vector2, float> ground, string theme, Looks? looks)
     {
         Vector2 at = e.line[k], into = (at - e.line[k - 1]).normalized, on = (e.line[k + 1] - at).normalized, along = into + on;
         float turn = Vector2.Angle(into, on) * Mathf.Deg2Rad * 0.5f, half = e.half + CityShore.FillPad;
         if (turn < CornerFrom || along.sqrMagnitude < 1e-4f) return;
-        float foot = Mathf.Min(ground(at), Mathf.Min(ground((at + e.line[k - 1]) * 0.5f), ground((at + e.line[k + 1]) * 0.5f))) - FillUnder;
+        float foot = Mathf.Min(Mathf.Min(ground(at), Mathf.Min(ground((at + e.line[k - 1]) * 0.5f), ground((at + e.line[k + 1]) * 0.5f))) - FillUnder, bed);
         Built(front, "Quay corner", new Vector3(at.x, e.top - CornerLower, at.y), along, 2f * half * Mathf.Sin(turn), e.top - CornerLower - foot, 2f * half * Mathf.Cos(turn), theme, looks, k);
     }
 
