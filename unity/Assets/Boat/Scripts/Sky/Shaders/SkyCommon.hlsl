@@ -1675,9 +1675,15 @@ float4 Rain(float3 d, float jitter, float3 air)
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
 #include "CombedCirrus.hlsl"
+#ifdef SKY_HIGH_CLOUDS
+#include "HighClouds.hlsl"
+#endif
 
 float CirrusCover(float3 d, bool fine = true)
 {
+#ifdef SKY_HIGH_CLOUDS
+    return HighCover(d, fine);
+#endif
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     if (_CirrusCombed > 0.0) return CombedCirrus(d, fine);
@@ -1695,6 +1701,9 @@ float3 CirrusSunlight(float3 d, float3 sun)
 
 float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
+#ifdef SKY_HIGH_CLOUDS
+    return HighSeen(d, sun, sky);
+#endif
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
     float3 lit = CirrusSunlight(d, sun) + _AmbientTop * 0.5;
@@ -1726,6 +1735,9 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     {
         float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
         float3 lit = SunAt(9000.0, sun);
+#ifdef SKY_HIGH_CLOUDS
+        lit = lerp(lit, dot(lit, Lum), smoothstep(CombedWhiteFrom, CombedWhiteWhole, sun.y));
+#endif
         float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
         [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
         float streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
@@ -1737,6 +1749,9 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         if (thin > 0.01)
         {
             float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), SheetLod(9000.0, d, 2400.0 / 32.0)).r;
+#ifdef SKY_HIGH_CLOUDS
+            thin *= VeilTuftsKept;
+#endif
             sky = lerp(sky, white, saturate((n - 0.4) * 3.0) * thin * 0.75 * fade);
         }
     }

@@ -477,7 +477,7 @@ public static class WeatherCells
 
             if (ww > 0f && x < 28f && x > -2f)
             {
-                l.cirrus = Mathf.Max(l.cirrus, ww * Band(x, 22f, 16f, 4f, 0f));
+                l.cirrus = Mathf.Max(l.cirrus, ww * CirrusAhead(x));
                 l.high = Mathf.Max(l.high, ww * Band(x, 14f, 10f, 0.5f, -2f));
                 if (x < 9f)
                 {
@@ -553,6 +553,22 @@ public static class WeatherCells
         l.tops = Mathf.Clamp01(l.tops);
         return l;
     }
+
+    internal static void WarmFronts(Vector2 xz, Systems s, ref HighClouds.Told into)
+    {
+        var farther = s.ahead * 0.8191520f - s.right * 0.5735764f;
+        for (int i = 0; i < s.lowCount; i++)
+        {
+            var low = s.lows[i];
+            var rel = xz - low.at;
+            if (rel.sqrMagnitude > Reach * Reach) continue;
+            Geometry(low, rel, s.ahead, s.right, out float sw, out float dw, out _, out _);
+            float km = dw * 0.001f, along = sw * 0.001f;
+            into.Front(low.depth * S(-15f, 0f, along) * S(FrontLength * 0.001f, FrontLength * 0.001f - 20f, along) * CirrusAhead(km), km, farther);
+        }
+    }
+
+    static float CirrusAhead(float km) => Band(km, 22f, 16f, 4f, 0f);
 
     public static Vector2 Wind(int seed, Vector2 xz, Systems s) => Wind(seed, xz, s, out _, out _);
 

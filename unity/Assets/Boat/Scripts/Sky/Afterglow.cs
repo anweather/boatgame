@@ -17,9 +17,9 @@ public static class Afterglow
         return t * t * (3f - 2f * t);
     }
 
-    public static float Share(float strength, float sunY) => strength * (1f - Eased(WholeBelow, NoneAbove, Up(sunY))) * Eased(GoneBelow, HeldTill, Up(sunY));
+    public static float Share(float strength, float sunY, float clear = 0f) => strength * (1f - Eased(Mathf.Lerp(WholeBelow, ClearEvening.WholeBelow, clear), NoneAbove, Up(sunY))) * Eased(GoneBelow, HeldTill, Up(sunY));
 
-    public static float DarksLeft(float strength, float sunY) => 1f - Share(strength, sunY);
+    public static float DarksLeft(float strength, float sunY, float clear = 0f) => 1f - Share(strength, sunY, clear);
 
-    public static Vector4 Shown(float strength, float sunY, float dim) => new Vector4(Share(strength, sunY), Mathf.Max(0f, -Up(sunY)), dim, 0f);
+    public static Vector4 Shown(float strength, float sunY, float dim, float clear = 0f) => new Vector4(Share(strength, sunY, clear), Mathf.Max(0f, -Up(sunY)), dim, clear);
 }

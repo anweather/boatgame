@@ -39,7 +39,7 @@ export const endedTrace = (cloudTraced) => swapped(swapped(cloudTraced, /return 
 
 export const marchEnds = ['no cloud layer', 'the end of the layer', 'full', 'out of looks', 'out of turns'];
 
-export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun'];
+export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun', 'high-clouds', 'clear-evening'];
 
 export function skyParts(skyPartsCs) {
   const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f[,;]`).exec(skyPartsCs)?.[1] ?? NaN);
@@ -55,6 +55,8 @@ export const seaKeyword = (blue, torn, glow, silver, beach = 0, steady = 0) => {
   const asked = [[blue, 'SEA_BLUE'], [torn, 'SEA_TORN'], [glow, 'SEA_GLOW'], [silver, 'SEA_SILVER']].filter(([much]) => much > 0);
   return asked.length > 1 ? 'SEA_ALL' : asked[0]?.[1] ?? '';
 };
+
+export const skyForm = (sky) => [sky.keyword, ...(sky.asked ?? [])].filter(Boolean).join('+');
 
 export function looksOf(text) {
   const asked = text.split(',').filter((l) => l && l !== 'none').flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, ...byNameAlone].includes(l));

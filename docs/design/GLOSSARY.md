@@ -161,6 +161,10 @@ and the sailing word follows once in brackets.
 : The rain that comes down an island's ground (`RunOff`, `-after-the-rain`). A **gully fall** is a thin white fall that hangs in a cliff's
   gully while it lasts; the **brown fan** is the stain before a stream's mouth.
 
+**The kinds of high cloud**
+: The thin ice cloud far over the weather, in five kinds by what is coming or has gone (`HighClouds`): **threads** (something a day off), the **torn sheet** (it is large and nearer), the
+  **smooth veil** (rain within hours), **ripples** (a small storm or a shower) and the **plume** (what a storm that has passed leaves streaming behind it).
+
 **Shower**
 : Rain from one heaped cloud on a fair afternoon (`Showers`): the heap grows tall, then a grey veil hangs under it for two
   to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a

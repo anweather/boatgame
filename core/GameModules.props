@@ -1973,7 +1973,9 @@
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusCombed.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CirrusSmoke.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/ClearEvening.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ClothHung.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudFluff.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                     Module="sky" />
@@ -2001,6 +2003,7 @@
     <GameModuleFile Include="$(Game)Sky/FrontWind.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/HighClouds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/KiteFlown.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandCloud.cs"                                     Module="sky" />
