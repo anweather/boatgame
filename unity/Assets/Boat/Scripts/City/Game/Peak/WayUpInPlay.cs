@@ -123,7 +123,7 @@ public sealed class WayUpInPlay : MonoBehaviour
     System.Collections.IEnumerator Stands(IHere me, Stop s, TownStart start)
     {
         float from = GameClock.RealFrameTime;
-        while (GameClock.RealFrameTime - from < TownInWorld.WaitsFor && s.laid is not { Done: true })
+        while (GameClock.RealFrameTime - from < QuayStart.WaitsFor && s.laid is not { Done: true })
         {
             me.Strand(s.root.position + start.stand, start.yaw);
             yield return null;

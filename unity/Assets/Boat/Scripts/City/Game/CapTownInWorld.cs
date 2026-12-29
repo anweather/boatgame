@@ -11,7 +11,7 @@ public sealed class CapTownInWorld : MonoBehaviour
     public const string Flag = "-cap-town", StartFlag = StartPlace.CapTownFlag;
     public const string KeptIn = "CapTown/town.bin", Called = "The town in the caps";
     public const int Rows = 150;
-    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
+    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f;
     public static readonly Vector3 QuayStand = new(300f, CapLanding.DeckHigh, 106f), RaftBerth = new(310.9f, 0.1f, 94.9f), QuayPost = new(306.7f, CapLanding.DeckHigh, 97.35f);
 
     public static CapTownInWorld Instance { get; private set; }
@@ -39,26 +39,15 @@ public sealed class CapTownInWorld : MonoBehaviour
         {
             StartPlace.Eye = Flat(Corner + QuayStand);
             StartPlace.FairHeld = true;
-            Sky.Waking = HoldTheEvening;
+            Sky.Waking = sky => QuayStart.Hold(sky, QuayStart.FairEvening);
         }
         string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", KeptIn));
         making = File.Exists(file) ? Read(file) : LowWork.Run(() => new CapTownMade(() => GameClock.WorkerSeconds));
         if (StartsHere && File.Exists(file)) CapTownLaid.CookAhead(making.Result);
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance != null && Crews.Here != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the town in the caps", () => Instance.StartCoroutine(Instance.ToTheQuay()));
+            if (Instance != null && QuayStart.MayGo) add("Go to the town in the caps", () => Instance.StartCoroutine(Instance.ToTheQuay()));
         });
-    }
-
-    public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
-    public static readonly SeaWeather QuietSea = new() { windStrength = 1.4f, gusts = 0.12f, windToward = new Vector2(0.86f, -0.51f), swellHeight = 0.22f, swellLength = 70f, swellToward = new Vector2(0.6f, 0.8f) };
-
-    static void HoldTheEvening(Sky sky)
-    {
-        int seed = sky.seed;
-        sky.force = FairEvening;
-        sky.held = (at, into) => WeatherCells.Hold(seed, at, FairEvening, into);
-        sky.driveSea = false;
     }
 
     static Task<CapTownMade> Read(string file)
@@ -90,7 +79,7 @@ public sealed class CapTownInWorld : MonoBehaviour
     {
         Instance = this;
         Arriving = StartsHere;
-        dark = Arriving ? 1f : 0f;
+        veil = new OpeningVeil(Arriving);
         transform.position = Corner;
         TownWalk.Here = InTown;
         TownWalk.Ground = at => CapTownGround.The.HeightAt(at.x - Corner.x, at.z - Corner.z);
@@ -98,28 +87,12 @@ public sealed class CapTownInWorld : MonoBehaviour
 
     static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? CapTownGround.The.LandBetween(ear - Corner, from - Corner, Sounds.ShelterStep) : 0f;
 
-    const float Lifts = 1.5f, Quiet = 0.3f;
-    static GUIStyle named;
-    float dark;
-
-    void Veil()
-    {
-        dark = Arriving ? 1f : Mathf.MoveTowards(dark, 0f, GameClock.FrameTookSeconds / Lifts);
-        AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, Quiet, dark);
-    }
+    OpeningVeil veil;
 
     void OnGUI()
     {
         using var cost = Cost.Of("CapTownInWorld.OnGUI");
-        if (dark <= 0f || Event.current.type != EventType.Repaint) return;
-        GUI.color = new Color(0f, 0f, 0f, dark);
-        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-        named ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
-        named.fontSize = Mathf.Max(24, Screen.height / 14);
-        named.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
-        GUI.color = new Color(1f, 1f, 1f, dark);
-        GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), Called, named);
-        GUI.color = Color.white;
+        veil.Draw(Called);
     }
 
     void OnDestroy()
@@ -140,11 +113,11 @@ public sealed class CapTownInWorld : MonoBehaviour
         Arriving = true;
         float hour = Pace.Settings.startHour;
         while (Crews.Here == null || !SeaInScene.Handed.Here) yield return null;
-        SeaInScene.Handed.InScene.weather = QuietSea;
+        SeaInScene.Handed.InScene.weather = QuayStart.QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
-        Moor();
-        if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
+        QuayStart.Moor(transform, QuayPost, RaftBerth, RaftYaw);
+        if (theSky.Here) theSky.ShiftHour(QuayStart.HoursTo(hour, theSky.Hour));
     }
 
     static bool InTown(Vector3 at)
@@ -155,52 +128,15 @@ public sealed class CapTownInWorld : MonoBehaviour
 
     public IEnumerator ToTheQuay()
     {
-        var cast = Castaway.Instance;
-        if (cast != null && cast.Begun && !cast.ReadyToJump()) yield break;
+        if (!QuayStart.Goes) yield break;
         yield return Standing();
-        Moor();
-    }
-
-    Bollard post;
-
-    void Moor()
-    {
-        foreach (var b in LandFaces.BoatsHere)
-        {
-            if (!b.IsTheRaft || b.remote || b.Stowed || !(b is Boat raft) || Castaway.Instance == null) continue;
-            if (post == null)
-            {
-                var go = new GameObject("The quay's post");
-                go.SetActive(false);
-                go.transform.SetParent(transform, false);
-                go.transform.localPosition = QuayPost;
-                post = go.AddComponent<Bollard>();
-                post.numbered = Bollard.FirstNumbered;
-                post.above = CitiesInWorld.PostHead;
-                go.SetActive(true);
-            }
-            Castaway.Instance.Place(b, Corner + RaftBerth, Quaternion.Euler(0f, RaftYaw, 0f));
-            b.LayOnSeaAgain();
-            raft.Afloat.MakeFast(post, RopeLong);
-            return;
-        }
+        QuayStart.Moor(transform, QuayPost, RaftBerth, RaftYaw);
     }
 
     IEnumerator Standing()
     {
         Arriving = true;
-        var stand = Corner + QuayStand;
-        var s = Crews.Here;
-        float from = GameClock.RealFrameTime, stood = 0f, settling = 0f;
-        while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
-        {
-            s.Strand(stand, QuayYaw);
-            bool there = Laid && GroundHere.Now.Ready && Physics.Raycast(stand + Vector3.up, Vector3.down, 1.5f);
-            if (there) settling += GameClock.FrameTookSeconds;
-            stood = there && (GameClock.FrameTookSeconds < Smooth || settling > SettlesFor) ? stood + GameClock.FrameTookSeconds : 0f;
-            yield return null;
-        }
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CAP TOWN on the quay {0:0.0} s after it was asked, {1:0.0} s from the game's start", GameClock.RealFrameTime - from, GameClock.RealSeconds));
+        yield return QuayStart.Stand(Corner + QuayStand, QuayYaw, () => Laid, "CAP TOWN");
         Arriving = false;
     }
 
@@ -235,7 +171,7 @@ public sealed class CapTownInWorld : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CapTownInWorld.Update");
-        if (dark > 0f || Arriving) Veil();
+        veil.Step(Arriving);
         var eye = Camera.main;
         if (eye == null || making == null) return;
         var at = eye.transform.position;

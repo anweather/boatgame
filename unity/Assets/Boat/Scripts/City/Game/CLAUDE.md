@@ -52,8 +52,8 @@ The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `
   crew face, `ILandCrew`).
 - **The crew's book in play:** `CrewBookInPlay` (`-ship-made` or `-trade`) finds, on a worker, the nearest city whose yard builds ships (`ShipCity`) for `CrewBook.Here`, and
   without `-trade` keeps the book itself: saves it, tells friends. Only that city's slip ever holds her.
-- **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
-  Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
+- **Put to sea before a place:** `SeaStarts` (plain, a row a place: the Evening Door, an island of spires, of pools, on a stem; its Debug row, its start flag, its berth) and `SailTo`, the one
+  component that does it. Another place is another row. `-door-start` with `-evening-door-rock` opens the game 1,500 m west of the Door, the hour `-start-hour` names told there and not at home.
 - **The village's gift:** `VillageGiftInPlay` (`VillageGiftSwitch`: `-trade`, `-somebody-knows` and `-home-village-made`): the cloth on the made village's board
   (`ClothOnTheBoard`, `../../Asks/GiftCloth`), the hand that takes it (`Shared.ClothTaken`), and what the talk knows of it (`KnownHere.Cloth`, `WhyUnsaid`).
   Every teller of shores says it first, once a cloth (`Talk/ClothWords`, each people's `cloth` in its `voice.json`).

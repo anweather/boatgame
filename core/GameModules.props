@@ -2669,6 +2669,7 @@
     <GameModuleFile Include="$(Game)City/Game/PotTold.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PrintSum.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ReadWhileNear.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/SeaStarts.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShoreLine.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SingersAlive.cs"                            Module="city" />
