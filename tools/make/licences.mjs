@@ -24,6 +24,8 @@ function walk(folder, at = '') {
   });
 }
 
+const workedOutHere = ['Resources/Sky/Cirrus smoke.bytes'];
+
 export function gameHolds(repo = root) {
   const lock = JSON.parse(read(repo, 'unity/Packages/packages-lock.json')).dependencies;
   const packages = Object.entries(lock).filter(([name]) => !name.startsWith('com.unity.modules.')).map(([name, p]) => ({
@@ -36,7 +38,7 @@ export function gameHolds(repo = root) {
     nugets: [...launcher.matchAll(/<PackageReference Include="([^"]+)" Version="([^"]+)"/g)].map(([, name, version]) => ({ name, version })),
     framework: /<TargetFramework>([^<]+)</.exec(launcher)[1],
     engine: /m_EditorVersion: (\S+)/.exec(read(repo, 'unity/ProjectSettings/ProjectVersion.txt'))[1],
-    assets: walk(path.join(repo, 'unity', 'Assets')).filter((f) => made.test(f) && !f.startsWith('Starter Assets/')).map((f) => `unity/Assets/${f}`),
+    assets: walk(path.join(repo, 'unity', 'Assets')).filter((f) => made.test(f) && !f.startsWith('Starter Assets/') && !workedOutHere.includes(f)).map((f) => `unity/Assets/${f}`),
   };
 }
 
