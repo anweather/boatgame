@@ -327,7 +327,7 @@ public static class CityGround
                 }
     }
 
-    const float BackMost = 7f, BackStep = 0.5f, BackLevel = 0.3f;
+    const float BackMost = 13.5f, BackStep = 0.5f, BackLevel = 0.3f;
 
     static Vector2 Back(CityEdge e, int k, System.Func<Vector2, float> ground)
     {
