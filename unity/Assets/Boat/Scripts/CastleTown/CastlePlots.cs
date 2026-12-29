@@ -20,7 +20,7 @@ public sealed class CastlePlots
         Great();
         foreach (var way in plan.ways.Where(w => w.main)) Row(way);
         foreach (var square in plan.squares.Where(s => s.name != "the crossroads")) Around(square);
-        foreach (var way in plan.ways.Where(w => !w.main && !w.alley)) Row(way);
+        foreach (var way in plan.ways.Where(w => !w.main && !w.alley && !w.track)) Row(way);
         foreach (var way in plan.ways.Where(w => w.alley)) Row(way);
         Outside();
         Shared();
@@ -74,10 +74,12 @@ public sealed class CastlePlots
         }
     }
 
+    public static bool Core(Vector2 p) => p.x > -14f && p.x < 262f && Mathf.Abs(p.y) < 82f;
+
     static bool Noble(Vector2 p) => p.x < -6f;
     static bool Dock(Vector2 p) => p.x > 345f;
 
-    float Garden(CastlePlan.Way way, float t) => way.main ? 0f : way.alley ? 0.66f : Noble(way.line.At(t)) ? 0.25f : Dock(way.line.At(t)) ? 0.2f : 0.3f;
+    float Garden(CastlePlan.Way way, float t) => way.main ? 0f : way.alley ? Core(way.line.At(t)) ? 0.34f : 0.72f : Noble(way.line.At(t)) ? 0.25f : Dock(way.line.At(t)) ? 0.2f : 0.3f;
 
     float Width(CastlePlan.Way way, float t)
     {

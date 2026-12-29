@@ -9,7 +9,7 @@ public sealed class CastlePlan
     {
         public string name, why;
         public float half;
-        public bool main, alley;
+        public bool main, alley, track;
         public CastleLine line;
     }
 
@@ -101,7 +101,7 @@ public sealed class CastlePlan
         middle = new Vector2(recipe.castle.at[0], recipe.castle.at[1]);
         townRing = townWall.points;
         holdRing = holdWall.points;
-        foreach (var w in recipe.ways) ways.Add(new Way { name = w.name, why = w.why, half = w.half, main = w.rank == "main", line = CastleLine.Bent(CastleLine.Pairs(w.line), 4f) });
+        foreach (var w in recipe.ways) ways.Add(new Way { name = w.name, why = w.why, half = w.half, main = w.rank == "main", track = w.rank == "track", line = CastleLine.Bent(CastleLine.Pairs(w.line), 4f) });
         foreach (float[] a in recipe.alleys) ways.Add(new Way { name = "an alley", why = "to the doors behind the shops", half = 1.25f, alley = true, line = CastleLine.Bent(CastleLine.Pairs(a), 4f) });
         foreach (var s in recipe.squares) squares.Add(new Square { name = s.name, paving = s.paving, ring = CastleLine.Pairs(s.ring) });
         foreach (var g in recipe.town.gates) gates.Add(OnSide(g));
@@ -129,6 +129,8 @@ public sealed class CastlePlan
         Vector2 left = CastleLine.Left((wall.points[side + 1] - wall.points[side]).normalized), at = (wall.points[side] + wall.points[side + 1]) * 0.5f;
         return CastleLine.Holds(wall.points, at + left * 0.5f) ? -left : left;
     }
+
+    public Vector2[] WalkDoors => new[] { Vector2.Lerp(townWall.points[0], townWall.points[1], 0.22f), Vector2.Lerp(townWall.points[^1], townWall.points[^2], 0.22f) };
 
     public bool InTown(Vector2 p) => CastleLine.Holds(townRing, p);
     public bool InHold(Vector2 p) => CastleLine.Holds(holdRing, p);

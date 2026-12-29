@@ -1,0 +1,440 @@
+// The castle town's page (#1824): lays what E1824 packed (town.json, town.bin) and lets one walk in it, look from set places, turn the hour, draw the bridges up and see how the town grew.
+import * as looks from './looks.js';
+
+const $ = (id) => document.getElementById(id), canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+const Near = 1, Mid = 2, Far = 4, Sky = 8, Dists = [48, 170, 950], Eye = 1.65;
+const state = { at: [470, -22], up: 0, yaw: -90, pitch: 2, flies: null, hour: 1, step: 5, up2: false, keys: new Set(), time: 0, fov: 62 };
+const page = (window.page = { ready: false, state });
+const Hours = [
+  { name: 'Morning', sun: [0.80, 0.42, -0.42], colour: [2.35, 1.95, 1.45], high: [0.13, 0.27, 0.50], low: [0.50, 0.60, 0.68], glow: [0.75, 0.62, 0.45], bounce: [0.17, 0.15, 0.11], late: 0.05 },
+  { name: 'Afternoon', sun: [-0.52, 0.56, -0.64], colour: [2.6, 2.2, 1.62], high: [0.11, 0.26, 0.52], low: [0.48, 0.60, 0.70], glow: [0.70, 0.64, 0.52], bounce: [0.19, 0.165, 0.115], late: 0.0 },
+  { name: 'Evening', sun: [-0.86, 0.17, -0.42], colour: [2.5, 1.22, 0.52], high: [0.085, 0.115, 0.26], low: [0.36, 0.30, 0.36], glow: [1.15, 0.52, 0.20], bounce: [0.11, 0.085, 0.085], late: 1.0 },
+];
+
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const lensOf = (fov, wide, near, far) => { const f = 1 / Math.tan(fov / 2); return new Float32Array([f / wide, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]); };
+const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const looking = (eye, way) => { const z = unit(way.map((x) => -x)), x = unit(cross(Math.abs(z[1]) > 0.999 ? [0, 0, -1] : [0, 1, 0], z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]); };
+const boxed = (wide, deep) => new Float32Array([1 / wide, 0, 0, 0, 0, 1 / wide, 0, 0, 0, 0, -1 / deep, 0, 0, 0, 0, 1]);
+const turnedBack = (m) => {
+  const a = Array.from({ length: 4 }, (_, r) => [...Array.from({ length: 4 }, (_, c) => m[c * 4 + r]), ...Array.from({ length: 4 }, (_, c) => (c === r ? 1 : 0))]);
+  for (let c = 0; c < 4; c++) {
+    let p = c;
+    for (let r = c; r < 4; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+    [a[c], a[p]] = [a[p], a[c]];
+    const d = a[c][c];
+    a[c] = a[c].map((x) => x / d);
+    for (let r = 0; r < 4; r++) if (r !== c) { const k = a[r][c]; a[r] = a[r].map((x, j) => x - k * a[c][j]); }
+  }
+  return new Float32Array(Array.from({ length: 16 }, (_, i) => a[i % 4][4 + (i >> 2)]));
+};
+
+function program({ vert, frag }) {
+  const p = gl.createProgram();
+  for (const [kind, text] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
+    const s = gl.createShader(kind);
+    gl.shaderSource(s, text);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`${gl.getShaderInfoLog(s)}\n${text.split('\n').map((l, k) => `${k + 1} ${l}`).join('\n').slice(0, 200)}`);
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const at = {};
+  for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p, k); at[u.name] = { where: gl.getUniformLocation(p, u.name), type: u.type }; }
+  const set = (values) => {
+    let unit_ = 0;
+    for (const [name, u] of Object.entries(at)) {
+      const v = values[name];
+      if (v === undefined) { if (values.part) continue; throw new Error(`${name} not given`); }
+      if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW) { gl.activeTexture(gl.TEXTURE0 + unit_); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.where, unit_++); }
+      else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
+      else if (u.type === gl.INT) gl.uniform1i(u.where, v);
+      else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.where, v);
+      else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.where, v);
+      else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.where, v);
+      else gl.uniformMatrix4fv(u.where, false, v);
+    }
+  };
+  return { use: (values) => { gl.useProgram(p); set(values); }, more: set };
+}
+
+const texture = (wide, tall, inner, format, type, data, soft = false) => {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, inner, wide, tall, 0, format, type, data);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, soft ? gl.LINEAR : gl.NEAREST);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  return t;
+};
+const shadeMap = (size) => {
+  const depth = gl.createTexture(), to = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, depth);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+  for (const [k, v] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, to);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { size, depth, to };
+};
+
+async function inflated(source) {
+  return new Response(source.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+}
+async function fetched() {
+  const here = document.getElementById('town-bin');
+  if (!here) { const [j, b] = await Promise.all([fetch('town.json'), fetch('town.bin')]); return [await j.json(), await b.arrayBuffer()]; }
+  const text = here.textContent, raw = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  here.remove();
+  return [JSON.parse(document.getElementById('town-json').textContent), await inflated(new Blob([raw]).stream())];
+}
+
+let town, raw, draws, pieces, grounds, cells, waters, maps, target, protos, indices;
+const part = (name, Kind) => { const p = town.parts[name]; return new Kind(raw, p.from, p.bytes / Kind.BYTES_PER_ELEMENT); };
+
+function groundOf(name, before, after) {
+  const { cell, wide, deep, at } = town.parts[name].told, n = wide * deep, i = new Uint32Array((wide - 1) * (deep - 1) * 6);
+  let k = 0;
+  for (let y = 0; y < deep - 1; y++) for (let x = 0; x < wide - 1; x++) { const a = y * wide + x; i[k++] = a; i[k++] = a + 1; i[k++] = a + wide; i[k++] = a + wide; i[k++] = a + 1; i[k++] = a + wide + 1; }
+  const v = gl.createVertexArray();
+  gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  const metres = (of) => Float32Array.from(of, (x) => x / 200), h = metres(after), b = metres(before);
+  return { cell, wide, deep, at, h, set: { heights: texture(wide, deep, gl.R32F, gl.RED, gl.FLOAT, h), before: texture(wide, deep, gl.R32F, gl.RED, gl.FLOAT, b), heightsAt: [...at, cell, 0], heightsWide: [wide, deep] }, draw: () => { gl.bindVertexArray(v); gl.drawElements(gl.TRIANGLES, n && k, gl.UNSIGNED_INT, 0); } };
+}
+function shapesOf() {
+  const list = town.parts.shapes.told, most = Math.max(...list.map((l) => l[5])), bytes = part('shapes', Uint8Array), all = gl.createBuffer(), i = new Uint32Array(most * 6);
+  for (let k = 0; k < most; k++) i.set([k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3], k * 6);
+  indices = gl.createBuffer();
+  gl.bindVertexArray(null);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, all);
+  gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
+  pieces = list.map(([x, z, seen, step, from, quads, triangles]) => {
+    const v = gl.createVertexArray(), o = from * 64;
+    gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+    gl.bindBuffer(gl.ARRAY_BUFFER, all);
+    [[0, gl.SHORT, false, 0], [1, gl.BYTE, false, 8], [2, gl.UNSIGNED_BYTE, true, 12]].forEach(([k, kind, norm, at]) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, kind, norm, 16, o + at); });
+    let lo = 1e9, hi = -1e9;
+    const s = new Int16Array(raw, town.parts.shapes.from + o, quads * 32);
+    for (let k = 1; k < s.length; k += 8) { lo = Math.min(lo, s[k]); hi = Math.max(hi, s[k]); }
+    return { v, seen, step, quads, triangles, corner: [x * 64, 60, z * 64], mid: [x * 64 + 32, lo * 0.0025 + hi * 0.0025 + 60, z * 64 + 32], reach: Math.hypot(48, 48, (hi - lo) * 0.0025 + 4) };
+  });
+  gl.bindVertexArray(null);
+}
+
+function treeShapes() {
+  const made = [];
+  const start = () => { const o = []; made.push(o); return (p, n, stuff, light) => o.push(...p, stuff, ...n, light); };
+  const cone = (add, sides, r, y0, y1, low, high, ragged, turn = 0, top = 0) => {
+    for (let k = 0; k < sides; k++) {
+      const p = (j, rr, y) => { const a = ((j + turn) / sides) * 6.2832; return [Math.cos(a) * rr, y, Math.sin(a) * rr]; }, edge = (j) => r * (1 - ragged * ((j % sides) % 2)), sag = (j) => y0 - ragged * 0.05 * ((j % sides) % 2 ? -1 : 1), a = ((k + 0.5 + turn) / sides) * 6.2832, n = unit([Math.cos(a), 0.62, Math.sin(a)]);
+      const A = p(k, edge(k), sag(k)), B = p(k + 1, edge(k + 1), sag(k + 1)), C = p(k + 0.5, top, y1);
+      add(A, n, 1, low); add(B, n, 1, low); add(C, n, 1, high);
+    }
+  };
+  const trunk = (add, r, h) => { for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.2832, b = ((k + 1) / 5) * 6.2832, n = [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)], A = [Math.cos(a) * r, -0.06, Math.sin(a) * r], B = [Math.cos(b) * r, -0.06, Math.sin(b) * r], C = [0, h, 0]; add(A, n, 0, 0.5); add(B, n, 0, 0.5); add(C, n, 0, 0.7); } };
+  const pine = (tiers, sides, ragged) => { const add = start(); if (tiers > 1) trunk(add, 0.024, 0.8); for (let t = 0; t < tiers; t++) { const f = t / tiers, r = 0.185 * (1 - f * 0.86), y = 0.17 + 0.78 * f; cone(add, sides, r, y, Math.min(1, y + (tiers > 3 ? 0.26 : 1.15 / tiers) * (1 - f * 0.35)), 0.10 + 0.25 * f, 0.62 + 0.38 * f, ragged, t * 0.37); } };
+  pine(9, 9, 0.34); pine(4, 6, 0.25); pine(1, 4, 0);
+  const crown = (lumps, rings, sides) => {
+    const add = start();
+    trunk(add, 0.04, 0.62);
+    if (lumps.length > 1) for (const [x, y, z] of lumps.slice(1)) { const n = unit([-z, 0.2, x]); add([0, 0.3, 0], n, 0, 0.5); add([0.02, 0.38, 0], n, 0, 0.5); add([x * 0.8, y, z * 0.8], n, 0, 0.5); }
+    lumps.forEach(([x, y, z, r], q) => {
+      const p = (i, j) => { const a = (i / rings) * Math.PI, b = (((j % sides) + (i % 2) * 0.5) / sides) * 6.2832, w = r * (1 + 0.16 * Math.sin(i * 2.7 + (j % sides) * 1.9 + q * 2.1)); return [x + Math.sin(a) * Math.cos(b) * w, y - Math.cos(a) * r * 0.82, z + Math.sin(a) * Math.sin(b) * w]; };
+      for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j]], [[i + 1, j], [i, j + 1], [i + 1, j + 1]]]) for (const [a, b] of t) { const v = p(a, b), n = unit([v[0] - x * 0.4, (v[1] - y) * 1.1 + (y - 0.6) * 0.5 + 0.05, v[2] - z * 0.4]); add(v, n, 1, Math.max(0.05, 0.1 + (v[1] - 0.32) * 1.35)); }
+    });
+  };
+  crown([[0, 0.78, 0, 0.2], [0.19, 0.6, 0.05, 0.19], [-0.15, 0.62, 0.13, 0.18], [-0.08, 0.56, -0.19, 0.19], [0.1, 0.68, -0.14, 0.16], [0.07, 0.58, 0.2, 0.16]], 4, 7);
+  crown([[0, 0.72, 0, 0.24], [0.15, 0.56, 0.08, 0.2], [-0.14, 0.58, -0.06, 0.21]], 3, 5);
+  crown([[0, 0.64, 0, 0.32]], 2, 5);
+  protos = made.map((o) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW); return { b, corners: o.length / 8 }; });
+}
+function treesOf() {
+  const all = part('trees', Float32Array), by = new Map();
+  for (let k = 0; k < all.length; k += 6) { const key = `${Math.floor(all[k] / 80)},${Math.floor(all[k + 1] / 80)},${all[k + 4]},${all[k + 5]}`; (by.get(key) ?? by.set(key, []).get(key)).push(all[k], all[k + 1], all[k + 2], 0, all[k + 3], all[k + 4]); }
+  cells = [...by].map(([key, list]) => {
+    const [x, z, kind, step] = key.split(',').map(Number), b = gl.createBuffer(), hs = list.filter((_, k) => k % 6 === 2), y = hs.reduce((a, h) => a + h, 0) / hs.length + 7;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STATIC_DRAW);
+    const vaos = [0, 1, 2].map((level) => {
+      const v = gl.createVertexArray(), p = protos[(kind > 0 ? 3 : 0) + level];
+      gl.bindVertexArray(v);
+      gl.bindBuffer(gl.ARRAY_BUFFER, p.b);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(2, 1);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(3, 1);
+      return { v, corners: p.corners };
+    });
+    gl.bindVertexArray(null);
+    return { vaos, many: list.length / 6, step, mid: [x * 80 + 40, y, z * 80 + 40], reach: 75 };
+  });
+}
+function watersOf() {
+  const o = [], S = 9000, cuts = 26, f = (v) => Math.sign(v) * (Math.abs(v) / cuts) ** 2.4 * S;
+  for (let j = -cuts; j < cuts; j++) for (let i = -cuts; i < cuts; i++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) o.push(f(i + a), f(j + b), 0, 0);
+  const strip = (line) => { for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]]; o.push(...a[0], ...b[0], ...a[1], ...a[1], ...b[0], ...b[1]); } };
+  town.more.waters.forEach(strip);
+  const v = gl.createVertexArray();
+  gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+  gl.bindVertexArray(null);
+  waters = { draw: () => { gl.bindVertexArray(v); gl.drawArrays(gl.TRIANGLES, 0, o.length / 4); } };
+}
+
+function targetOf(wide, tall) {
+  if (target?.wide === wide && target.tall === tall) return target;
+  if (target) { [target.colour, target.depth, target.corners].forEach((t) => gl.deleteTexture(t)); [target.cb, target.db].forEach((b) => gl.deleteRenderbuffer(b)); [target.many, target.one, target.dark].forEach((b) => gl.deleteFramebuffer(b)); }
+  const many = gl.createFramebuffer(), one = gl.createFramebuffer(), cb = gl.createRenderbuffer(), db = gl.createRenderbuffer(), samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, many);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, cb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, wide, tall); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, cb);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, db); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT32F, wide, tall); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, db);
+  const colour = texture(wide, tall, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, true), depth = texture(wide, tall, gl.DEPTH_COMPONENT32F, gl.DEPTH_COMPONENT, gl.FLOAT, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, one);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colour, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+  const dark = gl.createFramebuffer(), corners = texture(wide, tall, gl.R8, gl.RED, gl.UNSIGNED_BYTE, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dark);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, corners, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return (target = { wide, tall, many, one, dark, cb, db, colour, depth, corners });
+}
+
+const highOf = (g, x, z) => { const u = (x - g.at[0]) / g.cell, v = (z - g.at[1]) / g.cell; if (u < 0 || v < 0 || u >= g.wide - 1 || v >= g.deep - 1) return null; const i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, k = j * g.wide + i; return (g.h[k] * (1 - p) + g.h[k + 1] * p) * (1 - q) + (g.h[k + g.wide] * (1 - p) + g.h[k + g.wide + 1] * p) * q; };
+const ground = (x, z) => highOf(grounds[0], x, z) ?? highOf(grounds[1], x, z) ?? -20;
+
+let walk;
+function walkOf() {
+  if (!town.parts.walk) return null;
+  const t = town.parts.walk.told, starts = part('walk', Uint32Array), highs = part('walkHigh', Int16Array);
+  return { ...t, starts, highs };
+}
+function floors(x, z) {
+  const i = Math.floor((x - walk.at[0]) / walk.cell), j = Math.floor((z - walk.at[1]) / walk.cell);
+  if (i < 0 || j < 0 || i >= walk.wide || j >= walk.deep) return null;
+  const k = j * walk.wide + i;
+  return walk.highs.subarray(walk.starts[k], walk.starts[k + 1]);
+}
+function firm(x, z, from) {
+  const f = walk ? floors(x, z) : null;
+  if (!f) { const h = ground(x, z); return h > 0.2 && Math.abs(h - from) < 0.75 ? h : null; }
+  let best = null;
+  for (const v of f) { const h = v / 100; if (Math.abs(h - from) < 0.62 && (best === null || Math.abs(h - from) < Math.abs(best - from))) best = h; }
+  if (best !== null && state.up2 && town.plan.gates.some((g) => { const u = x - g.at[0], w = z - g.at[1], a = u * g.outward[0] + w * g.outward[1], s = u * g.outward[1] - w * g.outward[0]; return a > 2.7 && a < 9 && Math.abs(s) < 3; })) return null;
+  return best;
+}
+Object.assign(page, { firm, ground });
+
+function move(by) {
+  const k = (...c) => (c.some((x) => state.keys.has(x)) ? 1 : 0), ahead = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), aside = k('KeyD') - k('KeyA'), turn = k('ArrowRight') - k('ArrowLeft');
+  state.yaw += turn * 85 * by;
+  if (!ahead && !aside) return;
+  const a = (state.yaw * Math.PI) / 180, s = Math.sin(a), c = Math.cos(a), l = Math.hypot(ahead, aside), quick = k('ShiftLeft', 'ShiftRight') ? 2.4 : 1;
+  if (state.flies) { const p = (state.pitch * Math.PI) / 180, v = 40 * by * quick; state.flies[0] += (s * Math.cos(p) * ahead + c * aside) * v; state.flies[2] += (c * Math.cos(p) * ahead - s * aside) * v; state.flies[1] += Math.sin(p) * ahead * v; return; }
+  const pace = (3.6 * quick * by) / l, to = [(s * ahead + c * aside) * pace, (c * ahead - s * aside) * pace], cuts = Math.max(1, Math.ceil(Math.hypot(...to) / 0.2));
+  for (let n = 0; n < cuts; n++)
+    for (const [x, z] of [to, [to[0], 0], [0, to[1]]]) {
+      const p = [state.at[0] + x / cuts, state.at[1] + z / cuts], h = firm(...p, state.feet);
+      if (h === null) continue;
+      state.at = p;
+      state.feet = h;
+      break;
+    }
+}
+function stand(x, z, yaw, pitch = 2, high = null) {
+  let feet = high ?? ground(x, z);
+  const f = walk && floors(x, z);
+  if (f?.length) feet = [...f].map((v) => v / 100).reduce((a, b) => (Math.abs(b - feet) < Math.abs(a - feet) ? b : a));
+  Object.assign(state, { at: [x, z], feet, up: feet, yaw, pitch, flies: null });
+}
+page.stand = stand;
+page.fly = (x, y, z, yaw, pitch) => Object.assign(state, { flies: [x, y, z], yaw, pitch });
+
+const visible = (m, p, r) => {
+  const q = [p[0], p[1], -p[2]];
+  for (const [i, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1]]) {
+    const a = m[3] + s * m[i], b = m[7] + s * m[4 + i], c = m[11] + s * m[8 + i], d = m[15] + s * m[12 + i];
+    if (a * q[0] + b * q[1] + c * q[2] + d < -r * Math.hypot(a, b, c)) return false;
+  }
+  return true;
+};
+const shown = (p) => p.step < 100 ? p.step <= state.step : state.step >= 4 && p.step === (state.up2 ? 101 : 100);
+const levelOf = (eye, p) => { const d = Math.max(0, Math.hypot(p.mid[0] - eye[0], p.mid[1] - eye[1], p.mid[2] + eye[2]) - p.reach * 0.62); return d < Dists[0] ? Near : d < Dists[1] ? Mid : d < Dists[2] ? Far : Sky; };
+
+function scene(view, eye, set, shade) {
+  const S = shade ? 'Shade' : '';
+  const n = { triangles: 0, ground: 0, trees: 0, calls: 0 };
+  if (!shade) {
+    const g = grounds[0], hole = [g.at[0] + 0.01, g.at[1] + 0.01, g.at[0] + (g.wide - 1) * g.cell - 0.01, g.at[1] + (g.deep - 1) * g.cell - 0.01], shows = [state.step >= 1 ? 1 : 0, state.step >= 2 ? 1 : 0, state.step >= 5 ? 1 : 0, state.step >= 3 ? 1 : state.step * 0.25], land = { ...set, view, laid: maps.laid, laidAt: [...town.parts.laid.told.at, town.parts.laid.told.cell, 0], laidWide: [town.parts.laid.told.wide, town.parts.laid.told.deep], shows, grown: state.step >= 1 ? 1 : 0 };
+    draws.Land.use({ ...land, ...grounds[0].set, hole: [0, 0, 0, 0] });
+    grounds[0].draw();
+    draws.Land.use({ ...land, ...grounds[1].set, hole });
+    grounds[1].draw();
+  } else { draws.ShadeLand.use({ view, ...grounds[0].set, grown: state.step >= 1 ? 1 : 0, part: true }); grounds[0].draw(); }
+  const p = draws[`${S}Shapes`];
+  p.use({ ...set, view, corner: [0, 0, 0], time: state.time, heart: [town.plan.middle[0], 71, -town.plan.middle[1]] });
+  for (const b of pieces) {
+    if (!shown(b) || !visible(view, b.mid, b.reach)) continue;
+    const level = shade ? shade : levelOf(eye, b);
+    if (!(b.seen & level)) continue;
+    p.more({ corner: b.corner, part: true });
+    gl.bindVertexArray(b.v);
+    gl.drawElements(gl.TRIANGLES, b.quads * 6, gl.UNSIGNED_INT, 0);
+    n.triangles += b.triangles;
+    n.calls++;
+  }
+  draws[`${S}Trees`].use({ ...set, view, time: state.time });
+  for (const c of cells) {
+    if (c.step < 90 ? state.step >= c.step && c.step > 0 : state.step < c.step - 90) continue;
+    if (!visible(view, c.mid, c.reach)) continue;
+    const d = Math.hypot(c.mid[0] - eye[0], c.mid[1] - eye[1], c.mid[2] + eye[2]), level = shade ? (shade === Mid ? 1 : 2) : d < 105 ? 0 : d < 330 ? 1 : 2, v = c.vaos[level];
+    gl.bindVertexArray(v.v);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, v.corners, c.many);
+    n.trees += (v.corners / 3) * c.many;
+    n.calls++;
+  }
+  return n;
+}
+
+let shadeFor = ['', ''];
+function shades(eye, sun) {
+  const key = `${state.hour} ${state.step} ${state.up2}`, high = eye[1] - ground(eye[0], -eye[2]);
+  return [[maps.near, high > 60 ? 170 : 72, 10, Mid], [maps.far, Math.abs(eye[0]) > 700 || high > 60 ? 640 : 460, 60, Far]].map(([to, reach, snap, level], k) => {
+    let mid = [eye[0], ground(eye[0], -eye[2]), eye[2]];
+    if (k === 1) mid = [Math.max(-160, Math.min(200, eye[0])), 30, Math.max(-60, Math.min(60, eye[2]))];
+    else { const a = (state.yaw * Math.PI) / 180, ahead = reach * 0.55; mid = [mid[0] + Math.sin(a) * ahead, Math.max(0, high > 60 ? 40 : eye[1] - Eye), mid[2] - Math.cos(a) * ahead]; }
+    mid = mid.map((v) => Math.round(v / snap) * snap);
+    const view = mul(boxed(reach, 900), looking(mid, sun.map((v) => -v))), now = `${key} ${mid} ${reach}`;
+    if (now !== shadeFor[k]) {
+      shadeFor[k] = now;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to.to);
+      gl.viewport(0, 0, to.size, to.size);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      scene(view, eye, {}, level);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    return view;
+  });
+}
+
+function draw() {
+  const sharp = page.sharp ?? Math.min(devicePixelRatio || 1, 1.5), wide = Math.round(canvas.clientWidth * sharp), tall = Math.round(canvas.clientHeight * sharp);
+  if (canvas.width !== wide || canvas.height !== tall) Object.assign(canvas, { width: wide, height: tall });
+  const a = (state.yaw * Math.PI) / 180, p = (state.pitch * Math.PI) / 180, way = [Math.sin(a) * Math.cos(p), Math.sin(p), -Math.cos(a) * Math.cos(p)];
+  state.up += (state.feet - state.up) * (Math.abs(state.feet - state.up) > 2 ? 1 : 0.3);
+  const eye = state.flies ? [state.flies[0], state.flies[1], -state.flies[2]] : [state.at[0], state.up + Eye, -state.at[1]];
+  const hour = Hours[state.hour], sun = unit([hour.sun[0], hour.sun[1], -hour.sun[2]]), near = state.flies && eye[1] - ground(eye[0], -eye[2]) > 40 ? 1.5 : 0.12, far = 14000, fov = (state.fov * Math.PI) / 180, lens = lensOf(fov, wide / tall, near, far), view = mul(lens, looking(eye, way));
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  gl.depthFunc(gl.LEQUAL);
+  const [shadeNearView, shadeFarView] = shades(eye, sun);
+  const set = { eye, sun, sunColour: hour.colour, skyHigh: hour.high, skyLow: hour.low, glow: hour.glow, bounce: hour.bounce, late: hour.late, shadeNear: maps.near.depth, shadeFar: maps.far.depth, shadeNearView, shadeFarView }, t = targetOf(wide, tall);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, t.many);
+  gl.viewport(0, 0, wide, tall);
+  gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+  page.weight = scene(view, eye, set, 0);
+  draws.Sky.use({ ...set, back: turnedBack(view), time: state.time });
+  gl.bindVertexArray(null);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  draws.Water.use({ ...set, ...grounds[0].set, view, time: state.time, grown: state.step >= 1 ? 1 : 0 });
+  waters.draw();
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.many);
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.one);
+  gl.blitFramebuffer(0, 0, wide, tall, 0, 0, wide, tall, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.blitFramebuffer(0, 0, wide, tall, 0, 0, wide, tall, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+  gl.disable(gl.DEPTH_TEST);
+  gl.bindVertexArray(null);
+  const last = { depth: t.depth, lens: [Math.tan(fov / 2) * (wide / tall), Math.tan(fov / 2), lens[14], lens[10]], size: [wide, tall] };
+  gl.bindFramebuffer(gl.FRAMEBUFFER, t.dark);
+  draws.Corners.use(last);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, wide, tall);
+  draws.Last.use({ ...last, picture: t.colour, corners: t.corners });
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+page.draw = draw;
+
+function tools() {
+  $('places').querySelector('h1').textContent = town.plan.name;
+  $('told').textContent = town.plan.line;
+  for (const p of town.more.places) {
+    const b = document.createElement('button');
+    b.textContent = p.name;
+    b.onclick = () => { page.see(p.name); canvas.focus(); };
+    $('places').append(b);
+  }
+  page.see = (name) => { const p = town.more.places.find((x) => x.name === name); if (p.fly) page.fly(...p.at, p.yaw, p.pitch); else stand(p.at[0], p.at[2], p.yaw, p.pitch, p.at[1]); state.hour = p.hour ?? state.hour; state.fov = p.fov ?? 62; told(); };
+  const told = () => { $('hour').textContent = `${Hours[state.hour].name} (T turns the hour)`; $('bridges').textContent = `The drawbridges are ${state.up2 ? 'up' : 'down'} (B)`; };
+  page.told = told;
+  $('hour').onclick = () => { state.hour = (state.hour + 1) % 3; told(); };
+  $('bridges').onclick = () => { state.up2 = !state.up2; told(); };
+  $('hide').onclick = () => hide();
+  $('step').oninput = (e) => { state.step = Number(e.target.value); $('told').textContent = town.more.steps[state.step]; };
+  for (const id of ['places', 'tools', 'told']) $(id).hidden = false;
+  told();
+}
+const hide = () => { for (const id of ['places', 'tools', 'told']) $(id).hidden = !$(id).hidden; canvas.focus(); };
+page.hide = hide;
+
+async function begin() {
+  if (!gl) throw new Error('it needs WebGL 2, which this browser does not have');
+  gl.getExtension('EXT_color_buffer_float');
+  [town, raw] = await fetched();
+  page.town = town;
+  grounds = [groundOf('before', part('before', Int16Array), part('after', Int16Array)), groundOf('land', part('land', Int16Array), part('land', Int16Array))];
+  walk = walkOf();
+  shapesOf();
+  treeShapes();
+  treesOf();
+  watersOf();
+  const l = town.parts.laid.told;
+  maps = { laid: texture(l.wide, l.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('laid', Uint8Array), true), near: shadeMap(2048), far: shadeMap(4096) };
+  draws = Object.fromEntries(Object.entries(looks.All).map(([k, v]) => [k, program(v)]));
+  tools();
+  page.see(town.more.places[0].name);
+  $('wait').remove();
+  page.ready = true;
+  if (!page.still) requestAnimationFrame(frame);
+}
+let last = 0;
+function frame(now) {
+  const by = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  state.time += by;
+  if (!page.still) { move(by); draw(); }
+  requestAnimationFrame(frame);
+}
+let held = null;
+canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); held = [e.clientX, e.clientY]; };
+canvas.onpointermove = (e) => { if (!held) return; state.yaw -= (e.clientX - held[0]) * 0.2; state.pitch = Math.max(-88, Math.min(88, state.pitch + (e.clientY - held[1]) * 0.18)); held = [e.clientX, e.clientY]; };
+canvas.onpointerup = canvas.onpointercancel = () => { held = null; };
+addEventListener('keydown', (e) => {
+  if (/INPUT/.test(e.target.tagName)) return;
+  state.keys.add(e.code);
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  if (e.code === 'KeyT') $('hour').click();
+  if (e.code === 'KeyB') $('bridges').click();
+  if (e.code === 'KeyH') hide();
+});
+addEventListener('keyup', (e) => state.keys.delete(e.code));
+addEventListener('blur', () => state.keys.clear());
+page.still = new URLSearchParams(location.search).has('still');
+begin().catch((e) => { page.wrong = e.message; $('wait').textContent = `The page could not start: ${e.message}`; console.error(e); });

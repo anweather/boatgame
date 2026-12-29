@@ -171,11 +171,11 @@ public sealed class CastleGround
 
     float Ditched(Vector2 p, float h)
     {
-        float castle = DitchOut(p, true), from = recipe.castle.thick * 0.5f + 1.2f;
-        bool front = p.x > plan.holdRing[0].x - 4f;
-        if (castle > from && castle < from + recipe.castle.ditch && front) return Mathf.Min(h, recipe.castle.ground - recipe.castle.deep);
+        float castle = DitchOut(p, true), from = 0.3f;
+        bool front = p.x > plan.holdRing[0].x - 40f;
+        if (castle > from && castle < recipe.castle.thick * 0.5f + 1.2f + recipe.castle.ditch && front) return Mathf.Min(h, recipe.castle.ground - recipe.castle.deep);
         if (castle >= 0f && castle < 22f && front) return h;
-        float town = DitchOut(p, false), near = recipe.town.thick * 0.5f + 1.2f, wide = recipe.town.ditch;
+        float town = DitchOut(p, false), near = 0.3f, wide = recipe.town.thick * 0.5f + 0.9f + recipe.town.ditch;
         if (town < 0f || town > wide + 26f) return h;
         plan.townWall.Off(p, out float metres, out _);
         Vector2 at = plan.townWall.At(metres);
@@ -185,7 +185,7 @@ public sealed class CastleGround
             if (town > near && town < near + wide) return recipe.town.water - 2.2f;
             return town <= near ? Mathf.Max(h, bank) : Mathf.Lerp(bank, h, Ease(near + wide + 5f, near + wide + 24f, town));
         }
-        return town > near && town < near + wide ? Mathf.Min(h, Asked(soft, at + (p - at).normalized * (near + wide * 0.5f)) - recipe.town.deep) : h;
+        return town > near && town < near + wide ? Mathf.Min(h, Asked(soft, at + (p - at).normalized * (near + wide * 0.6f)) - recipe.town.deep) : h;
     }
 
     public const float StreamHalf = 1.9f;

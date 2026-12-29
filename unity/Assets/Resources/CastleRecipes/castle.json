@@ -12,7 +12,7 @@
   "castle": {
     "at": [-372, 0],
     "ground": 70,
-    "wall": [-441,128, -405,134, -350,138, -295,139, -240,134, -192,118, -160,88, -148,46, -146,0, -148,-46, -160,-88, -192,-118, -240,-134, -295,-139, -350,-138, -405,-134, -441,-128],
+    "wall": [-429,128, -405,134, -350,138, -295,139, -240,134, -192,118, -160,88, -148,46, -146,0, -148,-46, -160,-88, -192,-118, -240,-134, -295,-139, -350,-138, -405,-134, -429,-128],
     "gate": 8,
     "high": 10,
     "thick": 3,
@@ -39,7 +39,7 @@
     "quay": [489,8, 489,-84]
   },
   "ways": [
-    { "name": "the Lord's Road", "half": 4.2, "rank": "main", "why": "a loaded cart must get from the ships to the castle, so it climbs in broad bends", "line": [483,-22, 446,-26, 414,-52, 378,-62, 352,-42, 326,-8, 296,-2, 268,-26, 238,-34, 212,-14, 192,12] },
+    { "name": "the Lord's Road", "half": 4.2, "rank": "main", "why": "a loaded cart must get from the ships to the castle, so it climbs in broad bends", "line": [483,-22, 446,-26, 414,-52, 380,-62, 360,-44, 351,-20, 341,-7.4, 325,-8, 310,-8, 294,-3, 268,-26, 238,-34, 212,-14, 192,12] },
     { "name": "the Market", "half": 4.2, "rank": "main", "why": "the only broad level place on the climb, where carts rest", "line": [192,12, 164,16, 134,6, 104,-6] },
     { "name": "the High Street", "half": 4.0, "rank": "main", "why": "from the crossroads to the castle; it bends twice for the climb, so the castle shows and hides", "line": [104,-6, 74,-30, 40,-50, 6,-48, -20,-22, -40,12, -70,30, -104,22, -124,4, -146,0] },
     { "name": "Forest Street", "half": 3.2, "rank": "side", "why": "to the forest gate, the smithy and the timber", "line": [104,-6, 110,28, 100,60, 92,96, 92,135] },
@@ -52,7 +52,10 @@
     { "name": "Chapel Rise", "half": 2.6, "rank": "side", "why": "nobles' courts under the castle's wall, to the north", "line": [-104,22, -102,52, -70,84, -30,98, -14,70] },
     { "name": "Mill Lane", "half": 2.4, "rank": "side", "why": "to the mill on the stream", "line": [92,96, 130,104, 164,100, 178,76] },
     { "name": "Net Lane", "half": 2.6, "rank": "side", "why": "the net lofts round the basin", "line": [414,-52, 412,-10, 420,36, 426,67, 472,67] },
-    { "name": "Tar Lane", "half": 2.4, "rank": "side", "why": "the sailors' inn, the warehouses, and out to the fields", "line": [446,-26, 442,-60, 436,-109, 420,-150] }
+    { "name": "Tar Lane", "half": 2.4, "rank": "side", "why": "the sailors' inn, the warehouses, and out to the fields", "line": [446,-26, 442,-60, 436,-109, 420,-150] },
+    { "name": "the Shore Track", "half": 1.7, "rank": "track", "why": "from the ships to the fields without going through the town", "line": [420,-150, 376,-176, 290,-186, 190,-184, 98,-206] },
+    { "name": "the Field Track", "half": 1.8, "rank": "track", "why": "corn and beasts come in by it", "line": [96,-137, 97,-172, 98,-206, 84,-262, 104,-322, 70,-384] },
+    { "name": "the Timber Track", "half": 1.8, "rank": "track", "why": "trunks are dragged down it to the sawpit and the gate", "line": [92,135, 91,158, 66,178, 24,196, -30,216, -92,238, -150,276] }
   ],
   "squares": [
     { "name": "the market", "ring": [202,0, 200,26, 172,34, 140,26, 136,-7, 166,-14], "paving": "setts" },

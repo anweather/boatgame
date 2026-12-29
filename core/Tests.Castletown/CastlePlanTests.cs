@@ -40,7 +40,7 @@ public class CastlePlanTests
     }
 
     static bool LeadsOn(CastlePlan.Way way, Vector2 end) =>
-        Plan.ways.Any(o => o != way && o.line.Off(end) < o.half + 1f) || Plan.gates.Any(g => (g.at - end).magnitude < 6f) || Plan.squares.Any(s => CastleLine.Holds(s.ring, end)) || end.x > 470f || end.y < -140f;
+        Plan.ways.Any(o => o != way && o.line.Off(end) < o.half + 1f) || Plan.gates.Any(g => (g.at - end).magnitude < 6f) || Plan.squares.Any(s => CastleLine.Holds(s.ring, end)) || end.x > 470f || way.track && Mathf.Abs(end.y) > 190f;
 
     [Test]
     public void ACartGetsUpTheLordsRoad()
