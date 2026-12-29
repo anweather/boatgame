@@ -1,0 +1,123 @@
+{
+ "at": "2026-12-29T15:38:25-07:00",
+ "days": [
+  {
+   "d": "2026-12-16",
+   "made": 159,
+   "done": 91
+  },
+  {
+   "d": "2026-12-17",
+   "made": 104,
+   "done": 40
+  },
+  {
+   "d": "2026-12-18",
+   "made": 7,
+   "done": 32
+  },
+  {
+   "d": "2026-12-19",
+   "made": 36,
+   "done": 75
+  },
+  {
+   "d": "2026-12-20",
+   "made": 35,
+   "done": 35
+  },
+  {
+   "d": "2026-12-21",
+   "made": 33,
+   "done": 14
+  },
+  {
+   "d": "2026-12-22",
+   "made": 130,
+   "done": 81
+  },
+  {
+   "d": "2026-12-23",
+   "made": 66,
+   "done": 79
+  },
+  {
+   "d": "2026-12-24",
+   "made": 30,
+   "done": 2
+  },
+  {
+   "d": "2026-12-25",
+   "made": 9,
+   "done": 0
+  },
+  {
+   "d": "2026-12-26",
+   "made": 17,
+   "done": 54
+  },
+  {
+   "d": "2026-12-27",
+   "made": 14,
+   "done": 5
+  },
+  {
+   "d": "2026-12-28",
+   "made": 23,
+   "done": 6
+  },
+  {
+   "d": "2026-12-29",
+   "made": 6,
+   "done": 2
+  }
+ ],
+ "asked": {
+  "open": 59,
+  "all": 294
+ },
+ "workers": 13,
+ "ask": {
+  "title": "How should people's words show?",
+  "line": "Four ways to try",
+  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
+ },
+ "log": [
+  {
+   "title": "Castle island, first walk",
+   "line": "To try in the browser",
+   "at": "2026-12-29T14:29:00-07:00",
+   "url": "https://claude.ai/artifact/UQgEhzMPS9McWMkeG1PWH2"
+  },
+  {
+   "title": "Castle town, first walk",
+   "line": "To try in the browser",
+   "at": "2026-12-29T14:00:00-07:00",
+   "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV"
+  },
+  {
+   "title": "Hedges stop you like walls",
+   "line": "In the game",
+   "at": "2026-12-29T12:06:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1822"
+  },
+  {
+   "title": "Nine cities built from the land",
+   "line": "In the game",
+   "at": "2026-12-29T07:59:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1794"
+  },
+  {
+   "title": "New skies and high clouds",
+   "line": "In the game",
+   "at": "2026-12-29T07:59:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1814"
+  },
+  {
+   "title": "Cities stand sooner",
+   "line": "In the game",
+   "at": "2026-12-29T07:59:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1818"
+  }
+ ]
+}
