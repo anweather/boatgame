@@ -7,7 +7,9 @@ public sealed class EarthworksLaid
     public const float Stretch = 3f, SampleEvery = 0.5f, ParapetFrom = 1.1f, OutsideBy = 1f, SideOut = 1.1f, TallestSide = 5.2f, TallestCut = 16f, FaceOut = SquareShelf.FaceHigh * SquareShelf.Lean + 0.45f, TurnsIn = 1.4f;
     public const int TurnsBy = 3;
     public const int SeedFrom = 491;
-    public const float WholeTo = 40f, PaintedTo = 320f, Tile = 16f;
+    public const float WholeTo = 40f, Tile = 16f;
+
+    public static float PaintedTo => LandFirst.By != null ? 320f : 150f;
 
     public static bool Is(KitRecipe r) => r.type is EarthworkWall.Name or EarthworkFace.Name or StreetSteps.Name;
 
