@@ -4,8 +4,8 @@ using UnityEngine;
 // The walls of a fresh city's ground that nothing else stood (#1794): where the banks are laid (FreshBanks) and a step people dug is still too steep for grass, because a street, a house or another wall leaves a bank no room, the step is gathered into one upright face and a wall holds it, along the step as far as it is steep. Living rock is left bare.
 public sealed class LastWalls
 {
-    public const float Steep = 1.3f, Eases = 0.6f, Uphill = 1.25f, Downhill = 1.5f, WallHolds = 1.3f, OffAWall = 1f, Joins = 2.4f, HouseClear = 0.3f, SquareClear = 0.5f, Least = 1f, Shows = 0.75f, Walk = 0.5f, Fine = 0.25f, Dry = 1.7f, Dug = 0.05f, Tallest = SteppedWalls.Highest;
-    public const int Longest = 160, Shortest = 5, Alone = 9, Evened = 4, Beyond = 2;
+    public const float Steep = 1.45f, Eases = 0.6f, Uphill = 1.25f, Downhill = 1.5f, WallHolds = 1.3f, OffAWall = 1f, Joins = 2.4f, HouseClear = 0.3f, SquareClear = 0.5f, Least = 1.35f, Shows = 0.75f, Walk = 0.5f, Fine = 0.25f, Dry = 1.7f, Dug = 0.05f, Tallest = SteppedWalls.Highest;
+    public const int Longest = 160, Shortest = 7, Alone = 9, Evened = 4, Beyond = 2;
 
     readonly Levelled level;
     readonly LandField ground;

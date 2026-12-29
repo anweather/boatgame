@@ -17,13 +17,13 @@ What the PC saw in the nine cities made land first, each with its picture before
 
 **Seen:** in the chalk city, above Oak Street and by the fields, steps in the ground were bare and grey, some as rows of grey spikes before a wall.
 **Cause:** (1) the city's own bank and ditch was heaped at one width whatever the slope, up to 5.9 m of ground too steep for grass; (2) where a tall wall was parted in two, a strip of the old ground stood before the lower wall and a trench lay behind the upper; (3) banks were measured along the grid only, so a slanting one was half as steep again; (4) where a bank had no room and no wall came, nothing held the step.
-**Mend:** the bank is laid no steeper than grass keeps (`BankAndDitch.Grassed`); the ground before and behind every wall is put right first (`WallsFaced`); banks are measured crosswise too and run round a wall's end (`FreshBanks`); a last wall holds what is still too steep and a metre high (`LastWalls`).
+**Mend:** the bank is laid no steeper than grass keeps (`BankAndDitch.Grassed`); the ground before and behind every wall is put right first (`WallsFaced`); banks are measured crosswise too and run round a wall's end (`FreshBanks`); a last wall holds what is still too steep and 1.35 m high or more (`LastWalls`).
 **Held by** `CityGroundTests.AStepIsWalledOrABankOfTurf`, all nine. Bare ground (steeper than 1.45, over the beach, no wall across it), in quarters of a square metre, and its largest patch:
 
 | | chalk | cone | bone | salt | stilt, caps, giant, hulks |
 |---|--:|--:|--:|--:|--:|
 | before | 1223, 227 | 2785, 219 | 227, 40 | 12, 6 | none is dug |
-| now | 149, 8 | 464, 15 | 73, 6 | 12, 6 | none is dug |
+| now | 178, 8 | 543, 15 | 107, 6 | 12, 6 | none is dug |
 
 The cliff city is left out: its steps are cut in living rock, which is its look, and the PC has its rock.
 
@@ -65,3 +65,24 @@ None of them is a new city's.
 | `FewStreetsSeeNoLandmark...` (cliff, world 1) | today's planner's: 45 of 252 looks along the streets see no landmark (18 in 100, 15 allowed); its houses and landmarks stand so | left red: no ground hides it that may be moved, and today's planner gets no more mending (#1794) |
 | `TonosMarketTerraces...` | today's planner's: 78 in 100 of the terrace's lanes have a house beside them, 80 asked; one gap of 29 m in Wovak Lane | left red, for the same reason |
 | `EveryOtherPlaceIsReadAgain...("cap-landing")` | no ground's: the file is 63.6 MB, 60 allowed, and 62 of it are the houses' own shapes; it was 41.7 when the limit was new | left red: the houses lose detail or the limit goes up, which is the curator's to say |
+
+## What it costs
+
+Every triangle of the city and its ground, whole (the bench's count at one eye; the towns with it):
+
+| | chalk | cone | cliff | bone | salt | caps, giant, stilt |
+|---|--:|--:|--:|--:|--:|--:|
+| more than before | 0.3 % | 0.98 % | 0.1 % | 0.3 % | 0.5 % | 0 |
+
+The cone city is at the edge of the 1 per cent allowed: 395 more pieces of wall, and its squares' flags. The ships' city was not weighed; nothing in it changed.
+
+## Not right yet
+
+- Small bare spots are left, a quarter to four square metres each: the most by wall ends and in the cone city (278 of them).
+- In 197 places of the chalk city and 112 of the cone's a wall still has a hollow behind its head, where a second wall or a house stands too near to fill it.
+- The cone's High Stair and Stair and the cliff's Turns still have a rise of 0.4 to 0.7 m in their paving within two metres, by the squares they come into; none was reported by a player.
+- The streams are painted on the ground's 4 m grid, so a bend has corners; that is the ground's drawing, not the stream's.
+- Three of the five red tests stay red (above).
+- No Unity was here: nothing was built, walked or timed in the game. To look at first: the feet on the bridges and in the paved markets, and the wait while a city is laid.
+
+No street, house, square, quay or slip moved: the plans of all nine cities are the same to the last bit as on develop, but for things that stand in the streets (a bench, a rake, a rail) in the chalk, cone and cliff cities.
