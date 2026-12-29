@@ -1376,6 +1376,8 @@ LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
+LandPlan/HedgeGates.cs
+LandPlan/HedgeRuns.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HiddenBoxes.cs
 LandPlan/HillPath.cs

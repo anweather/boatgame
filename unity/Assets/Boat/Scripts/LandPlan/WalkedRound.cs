@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What feet go round among an island's own plants (#1802): its trunks, and the stones and logs that lie in its wood, still known when the planting they came from has been let go. Of a small island the stones and logs are kept as places alone; of a big one, worked out by squares (PlantSquares), they are worked out again when asked, so whoever asks does it on a worker.
+// What feet go round among an island's own plants (#1802): its trunks, its hedges as what a body cannot pass, and the stones and logs that lie in its wood, still known when the planting they came from has been let go. Of a small island the stones and logs are kept as places alone; of a big one, worked out by squares (PlantSquares), they are worked out again when asked, so whoever asks does it on a worker.
 public sealed class WalkedRound
 {
     public readonly struct Thing
@@ -13,6 +13,7 @@ public sealed class WalkedRound
         public Thing(Vector2 at, float stem, float size) => (this.at, this.stem, this.size) = (at, stem, size);
     }
 
+    public readonly HedgeRuns hedges;
     readonly List<PlantedPiece> trunks;
     readonly Vector3[] lying;
     readonly PlantSquares squares;
@@ -21,6 +22,7 @@ public sealed class WalkedRound
     public WalkedRound(List<PlantedPiece> trunks, List<PlantedPiece> pieces, PlantSquares squares, Func<int, int, List<PlantedPiece>> lowIn)
     {
         this.trunks = trunks;
+        hedges = HedgeRuns.Of(trunks);
         this.squares = squares;
         this.lowIn = lowIn;
         var lie = pieces.FindAll(p => Lies(p.kind));
