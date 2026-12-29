@@ -9,8 +9,9 @@ using UnityEngine;
 public static class CityLooks
 {
     public const string Flag = "-city-looks";
-    const float AfterDark = 21f, Noon = 12f, Dusk = 18.3f, Settles = 6f, ReadyWithin = 120f, Back = 24f, OverTheSea = 3f;
+    const float AfterDark = 21f, Noon = 12f, Dusk = 18.3f, Settles = 6f, Counts = 4f, ReadyWithin = 120f, Back = 24f, OverTheSea = 3f;
     const int NamedMost = 9;
+    const string Asked = "eyes.txt";
 
     static readonly string[] AtDusk = { "quay", "sea-300m", "market1", "main0" };
 
@@ -19,22 +20,36 @@ public static class CityLooks
     public static IEnumerator Pictures(CityScene c, string folder)
     {
         Directory.CreateDirectory(folder);
+        QualitySettings.vSyncCount = 0;
         CityAbove.HoldFair(SkyInScene.Handed.InScene);
         float until = GameClock.Time + ReadyWithin;
         while (GameClock.Time < until && (CityFaces.People == null || !CityFaces.People.Ready || CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
-        var eyes = Eyes(c);
-        foreach (var (hour, of, when) in new[] { (Noon, eyes, ""), (Dusk, eyes.Where(e => AtDusk.Contains(e.name)).ToList(), "dusk "), (AfterDark, eyes.Where(e => AtDusk.Contains(e.name)).ToList(), "night ") })
+        string asked = Path.Combine(folder, Asked);
+        var eyes = File.Exists(asked) ? File.ReadLines(asked).Where(l => l.Length > 0).Select(l => Given(c, l.Split(' '))).ToList() : Eyes(c);
+        var atDusk = File.Exists(asked) ? eyes.Select(e => e.name).ToArray() : AtDusk;
+        foreach (var (hour, of, when) in new[] { (Noon, eyes, ""), (Dusk, eyes.Where(e => atDusk.Contains(e.name)).ToList(), "dusk "), (AfterDark, eyes.Where(e => atDusk.Contains(e.name)).ToList(), "night ") })
             foreach (var (name, eye, at) in of)
             {
                 if (Sailor.Mine == null) yield break;
                 CityStandMeasured.FlyTo(eye, at);
                 SkyInScene.Handed.ShiftHour(Mathf.Repeat(hour - Settles * 24f / (float)GameDay.Seconds - SkyInScene.Handed.Hour, 24f));
-                yield return MeasurerWait.Game(Settles);
+                yield return MeasurerWait.Game(Settles - Counts);
+                int from = GameClock.Frame;
+                double began = GameClock.WorkerSeconds;
+                yield return MeasurerWait.Game(Counts);
+                double each = (GameClock.WorkerSeconds - began) * 1000.0 / Mathf.Max(1, GameClock.Frame - from);
                 ScreenCapture.CaptureScreenshot(Path.Combine(folder, when + name + ".png"));
                 for (int k = 0; k < 5; k++) yield return null;
-                Debug.Log(string.Format(Inv, "CITY LOOK {0}{1}: the eye at {2:0.0}, {3:0.0}, {4:0.0}", when, name, eye.x, eye.y, eye.z));
+                Debug.Log(string.Format(Inv, "CITY LOOK {0}{1}: the eye at {2:0.0}, {3:0.0}, {4:0.0}; {5:0.00} ms a frame, {6:0} a second", when, name, eye.x, eye.y, eye.z, each, 1000.0 / each));
             }
         Debug.Log("CITY LOOKS done");
+    }
+
+    static (string name, Vector3 eye, Vector3 at) Given(CityScene c, string[] w)
+    {
+        float N(int k, float otherwise) => k < w.Length ? float.Parse(w[k], Inv) : otherwise;
+        Vector2 eye = new(N(1, 0f), N(2, 0f)), at = new(N(3, 0f), N(4, 0f));
+        return (w[0], c.World(new Vector3(eye.x, Floor(c, eye) + N(5, CityStreetEyes.Up), eye.y)), c.World(new Vector3(at.x, Floor(c, at) + N(6, CityStreetEyes.Up), at.y)));
     }
 
     static float Floor(CityScene c, Vector2 at)
