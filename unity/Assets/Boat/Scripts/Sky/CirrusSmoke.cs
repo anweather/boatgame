@@ -79,8 +79,8 @@ public static class CirrusSmoke
     static float Ripples(float u, float v, float bent)
     {
         float su = u + 0.014f * bent + 0.009f * Rolls(u, v, 17, 17, 35).value, sv = v + 0.018f * bent + 0.012f * Rolls(u, v, 15, 15, 36).value;
-        float rows = 0.6f * Rolls(su, sv, 13, 27, 31).value + 0.62f * Rolls(su, sv, 21, 49, 32).value + 0.42f * Rolls(su, sv, 37, 89, 40).value;
-        float tufts = 0.6f * Rolls(su, sv, 25, 27, 37).value + 0.62f * Rolls(su, sv, 47, 49, 38).value + 0.36f * Rolls(su, sv, 93, 97, 43).value;
+        float rows = 0.7f * Rolls(su, sv, 15, 23, 31).value + 0.6f * Rolls(su, sv, 27, 45, 32).value + 0.36f * Rolls(su, sv, 53, 83, 40).value;
+        float tufts = 0.75f * Rolls(su, sv, 21, 23, 37).value + 0.55f * Rolls(su, sv, 41, 43, 38).value + 0.3f * Rolls(su, sv, 85, 89, 43).value;
         float kind = Eased(-0.2f, 0.25f, Rolls(u, v, 6, 6, 34).value), few = Eased(-0.35f, 0.3f, Rolls(u, v, 5, 5, 33).value + 0.5f * Rolls(u, v, 13, 13, 39).value);
         return Eased(-0.4f, 0.5f, rows + (tufts - rows) * kind) * few;
     }
