@@ -59,3 +59,15 @@ the running game, nothing retouched. A line a picture says what is wrong, the wo
 - `hulks-main0.jpg`: hulls are very dark at noon, detail is lost.
 - `hulks-great-house.jpg`: nothing much; the flagship is the best single sight of the eight.
 - `hulks-evening-quay.jpg`: lamps are pale pink, not warm; otherwise the best evening picture.
+
+# Mended on the evening of 28 December
+
+Each picture is the same eye twice in the game: left before, right after. They are in `mended/`.
+
+- [The cliff city from the sea](mended/cliff-sea-100m.jpg), [its quay](mended/cliff-quay.jpg), [its great hall](mended/cliff-great-house.jpg), [a side street](mended/cliff-side2.jpg): the white face stands whole and alone, with no hole, no dark crags, no orange ground and no teeth; the hall stands on its ledge.
+- [The volcano city's quay](mended/cone-quay.jpg), [its stair](mended/cone-street-the-high-stair.jpg), [its market](mended/cone-market3.jpg): the quay is of stone, people stand on it, a lamp stands on the pier, the stair reads as steps, a stall's roof is whole.
+- [The chalk city's walls](mended/chalk-main0.jpg) and [quay](mended/chalk-quay.jpg), [the salt city's quay](mended/grid-quay.jpg): painted stone where bare slabs were.
+- [The bone city's market](mended/bone-market1.jpg): hides, bone and floor are painted.
+- [The giant's tree](mended/giant-great-house.jpg) has leaves and no balls; [its lamps](mended/giant-evening-market1.jpg) are warm.
+- [The ship city's sky](mended/hulks-quay.jpg): smoke, no balls.
+- [The mushroom city's caps from afar](mended/caps-quay-end.jpg): half of every far cap was missing.
