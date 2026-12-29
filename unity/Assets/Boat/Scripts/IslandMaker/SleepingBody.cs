@@ -12,13 +12,14 @@ public static class SleepingBody
     public readonly struct Limb
     {
         public readonly Vector2 at;
-        public readonly float wide, high, square;
+        public readonly float wide, high, square, round;
 
         public Limb(float x, float z, float wide, float high, float square = 2.3f)
         {
             this.square = square;
             at = new Vector2(x, z);
             this.wide = wide;
+            round = wide * wide;
             this.high = high;
         }
     }
@@ -79,10 +80,11 @@ public static class SleepingBody
     public static float Over(Limb[] limb, Vector2 p)
     {
         float best = -30f;
-        foreach (var l in limb)
+        for (int k = 0; k < limb.Length; k++)
         {
-            float off = (p - l.at).sqrMagnitude / (l.wide * l.wide);
-            if (off < 9f) best = Mathf.Max(best, l.high * (1f - Mathf.Pow(off, 0.5f * l.square)));
+            var l = limb[k];
+            float x = p.x - l.at.x, y = p.y - l.at.y, off = (x * x + y * y) / l.round;
+            if (off < 9f && l.high > best && !(best > 0f && off >= 1f)) best = Mathf.Max(best, l.high * (1f - Mathf.Pow(off, 0.5f * l.square)));
         }
         return best;
     }
@@ -95,7 +97,13 @@ public static class SleepingBody
 
     public static float Ridge(Vector2[] line, Vector2 p, float half)
     {
-        float off = SettlementSums.Nearest(line, p, out _);
+        float near = float.MaxValue;
+        for (int k = 1; k < line.Length; k++)
+        {
+            Vector2 a = line[k - 1], ab = line[k] - a, d = p - (a + ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude));
+            if (d.sqrMagnitude < near) near = d.sqrMagnitude;
+        }
+        float off = Mathf.Sqrt(near);
         return off > 3f * half ? 0f : Mathf.Exp(-off * off / (half * half));
     }
 
@@ -134,10 +142,16 @@ public static class SleepingBody
         h = Joined(Joined(h, hand, 0.7f), Over(hind, b), 2.5f);
         if (h < Under) return h;
         float dry = EasedShare.Smooth((h + 1f) / 3f), well = Vector2.Distance(b, Blowhole);
+        if (dry > 0f) h = Creased(b, h, dry);
+        h += RimHigh * Mathf.Exp(-Mathf.Pow((well - 2.6f) / 0.8f, 2f)) - BreathDeep * EasedShare.Smooth((BreathWide - well) / 0.9f);
+        return dry > 0f ? h + dry * Grain * TestGround.Noise(b.x / 24f, b.y / 24f, 8501) : h;
+    }
+
+    static float Creased(Vector2 b, float h, float dry)
+    {
         h += dry * (2.6f * Ridge(browRidge, b, 3f) - Ridge(Lid, b, 1f) - 1.5f * Ridge(Mouth, b, 1.5f) - FoldDeepest * Ridge(Fold, b, 3.6f));
         foreach (var (line, deep, half) in creases) h -= dry * deep * Ridge(line, b, half);
-        h += RimHigh * Mathf.Exp(-Mathf.Pow((well - 2.6f) / 0.8f, 2f)) - BreathDeep * EasedShare.Smooth((BreathWide - well) / 0.9f);
-        return h + dry * Grain * TestGround.Noise(b.x / 24f, b.y / 24f, 8501);
+        return h;
     }
 
     public static bool Bare(IslandRecipe asked, Vector2 p, float slope)

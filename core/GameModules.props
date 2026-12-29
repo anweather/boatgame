@@ -698,6 +698,7 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightRow.cs"                          Module="citykindfaces" />
     <GameModuleFile Include="$(Game)Kit/AboardPaint.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarDots.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarFitted.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarGleam.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarLight.cs"                                     Module="kit" />
@@ -1804,6 +1805,7 @@
     <GameModuleFile Include="$(Game)FreshCity/TideFlats.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownReasons.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownSite.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/WayLine.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkCitiesFirst.cs"                          Module="hulkcity" />

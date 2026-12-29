@@ -28,7 +28,7 @@ public static class SeaFace
     public static float CoveAt(IslandRecipe asked, Vector2 p)
     {
         float round = Mathf.Atan2(p.y, p.x) * asked.radius / CovesEvery;
-        int which = Mathf.FloorToInt(round);
+        int which = Down(round);
         float off = Mathf.Abs(round - which - 0.5f - 0.2f * (Seeded.Unit(asked.seed, which, 1847) - 0.5f)) * CovesEvery;
         return 1f - EasedShare.Smooth(Mathf.Clamp01((off - CoveHalf) / CoveEases));
     }
@@ -45,15 +45,17 @@ public static class SeaFace
         return Color.Lerp(Color.Lerp(Stained, White, birds), Wet, 0.85f * WaterAt(asked, p));
     }
 
+    static int Down(float x) => (int)x is var i && x < i ? i - 1 : i;
+
     static float Along(int seed, float at)
     {
-        int i = Mathf.FloorToInt(at);
+        int i = Down(at);
         return Mathf.Lerp(Seeded.Unit(seed, i, 1844) * 2f - 1f, Seeded.Unit(seed, i + 1, 1844) * 2f - 1f, EasedShare.Smooth(at - i));
     }
 
     static float Noise(int seed, Vector2 at, int salt)
     {
-        int i = Mathf.FloorToInt(at.x), j = Mathf.FloorToInt(at.y);
+        int i = Down(at.x), j = Down(at.y);
         float u = EasedShare.Smooth(at.x - i), v = EasedShare.Smooth(at.y - j);
         float At(int a, int b) => Seeded.Unit(seed, a * 7919 + b, 1840 + salt) * 2f - 1f;
         return Mathf.Lerp(Mathf.Lerp(At(i, j), At(i + 1, j), u), Mathf.Lerp(At(i, j + 1), At(i + 1, j + 1), u), v);

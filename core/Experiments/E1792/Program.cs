@@ -75,6 +75,7 @@ public static class Program
         Maps.Write(folder, seed, ways);
         Spent();
         var level = new Levelled(ways);
+        level.Again();
         Said("5 the ground levelled");
         Console.WriteLine($"  {level.ways.Count - ways.all.Count} terraces, {level.ways.Skip(ways.all.Count).Sum(w => w.Length):0} m; cut {level.cut:0} m3, filled {level.filled:0} m3; walls {level.WallMetres(false):0} m, cuts {level.WallMetres(true):0} m; " + string.Join(", ", level.courts.Select(c => $"{c.name} at {c.y:0.0}")));
         Maps.Level(folder, "5", level);

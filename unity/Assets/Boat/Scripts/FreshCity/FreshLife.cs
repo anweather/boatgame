@@ -92,7 +92,7 @@ public sealed class FreshLife
         int first = -1;
         for (int k = 0; k < w.line.Count; k++)
         {
-            bool on = level.main.bridges.Exists(b => (b.on == w || w.Nearest((b.from + b.to) * 0.5f, out _) < 4f) && (w.Flat(k) - (b.from + b.to) * 0.5f).magnitude < (b.to - b.from).magnitude * 0.5f + 2f);
+            bool on = level.main.bridges.Exists(b => (b.on == w || w.Within((b.from + b.to) * 0.5f, 4f)) && (w.Flat(k) - (b.from + b.to) * 0.5f).magnitude < (b.to - b.from).magnitude * 0.5f + 2f);
             if (on && first < 0) first = Mathf.Max(0, k - 1);
             if (on || first < 0) continue;
             if (k - first >= 2) yield return (first, k);
@@ -128,10 +128,10 @@ public sealed class FreshLife
         int end = first ? 0 : points.Count - 1;
         FreshWay on = null;
         foreach (var o in level.ways)
-            if (o != w && o.half >= w.half && (o.Flat(0) - Flat(points[end])).magnitude > o.half + 1f && (o.Flat(o.line.Count - 1) - Flat(points[end])).magnitude > o.half + 1f && (on == null || o.half > on.half) && o.Nearest(Flat(points[end]), out _) < 1.2f && o.Nearest(Flat(points[first ? 1 : points.Count - 2]), out _) > 1.2f) on = o;
+            if (o != w && o.half >= w.half && (o.Flat(0) - Flat(points[end])).magnitude > o.half + 1f && (o.Flat(o.line.Count - 1) - Flat(points[end])).magnitude > o.half + 1f && (on == null || o.half > on.half) && o.Within(Flat(points[end]), 1.2f) && o.Nearest(Flat(points[first ? 1 : points.Count - 2]), out _) > 1.2f) on = o;
         if (on == null) return;
         float to = on.half - Tucked;
-        while (points.Count > 2 && on.Nearest(Flat(points[first ? 1 : points.Count - 2]), out _) < to) points.RemoveAt(first ? 0 : points.Count - 1);
+        while (points.Count > 2 && on.Within(Flat(points[first ? 1 : points.Count - 2]), to)) points.RemoveAt(first ? 0 : points.Count - 1);
         end = first ? 0 : points.Count - 1;
         Vector3 a = points[end], b = points[first ? 1 : points.Count - 2];
         for (float t = 0f; t < 0.9f; t += 0.05f)
@@ -361,7 +361,7 @@ public sealed class FreshLife
         float along = Vector2.Dot(off, plan.seaward);
         if (!level.Inland && along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
         foreach (var c in level.courts)
-            if (c.Off(p) < -0.2f && !LashedGround.Of(Recipe)) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
+            if (c.Holds(p, 0.2f) && !LashedGround.Of(Recipe)) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
         return h;
     }
 

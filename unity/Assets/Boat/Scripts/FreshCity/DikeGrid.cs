@@ -134,7 +134,7 @@ public static class DikeGrid
 
     static void Closed(Levelled l, List<Edge> edges, List<Edge> chosen, HashSet<int> reached)
     {
-        int Meet(Vector2 at) => chosen.FindAll(e => e.from == at || e.to == at).Count + (l.ways.Exists(w => w.Nearest(At(l.main.districts, at), out _) < Same) ? 2 : 0);
+        int Meet(Vector2 at) => chosen.FindAll(e => e.from == at || e.to == at).Count + (l.ways.Exists(w => w.Within(At(l.main.districts, at), Same)) ? 2 : 0);
         for (int again = 0; again < 3; again++)
             for (int k = edges.Count - 1; k >= 0; k--)
             {
@@ -174,7 +174,7 @@ public static class DikeGrid
         {
             var p = Vector2.Lerp(a, b, t / far);
             if (l.before[p] < BoardedGround.Level - OutBy || l.ByTheHall(p, 3f) || t > Every && t < far - Every && (l.BeforeTheShips(p) || l.CourtAt(p, 1f) != null)) return false;
-            if (t > Every && t < far - Every && l.ways.Exists(w => w.Nearest(p, out _) < Same)) return false;
+            if (t > Every && t < far - Every && l.ways.Exists(w => w.Within(p, Same))) return false;
         }
         return true;
     }

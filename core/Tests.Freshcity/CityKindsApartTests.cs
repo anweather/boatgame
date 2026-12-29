@@ -35,7 +35,7 @@ public class CityKindsApartTests
 
     static float OverWater(FreshCity city) => city.plots.all.Count(p => p.Home && city.land.bed[p.at] < 0f) / (float)city.plots.Houses;
 
-    static float Climbs(FreshCity city) => city.level.ways.SelectMany(w => w.line).Max(p => p.y) - city.level.ways.SelectMany(w => w.line).Min(p => p.y);
+    static float Climbs(FreshCity city) => city.level.ways.SelectMany(w => w.line.Points).Max(p => p.y) - city.level.ways.SelectMany(w => w.line.Points).Min(p => p.y);
 
     [Test]
     public void OnlyTheStiltCityStandsInTheTide()

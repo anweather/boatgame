@@ -375,6 +375,7 @@ FreshCity/StreetPieces.cs
 FreshCity/TideFlats.cs
 FreshCity/TownReasons.cs
 FreshCity/TownSite.cs
+FreshCity/WayLine.cs
 Games/BellRace.cs
 Games/Cards.cs
 Games/CoconutShy.cs
@@ -1104,6 +1105,7 @@ IslandMaker/TrailsToViews.cs
 IslandMaker/TurfBank.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
+Kit/AfarDots.cs
 Kit/AfarFitted.cs
 Kit/AfarGleam.cs
 Kit/AfarLight.cs

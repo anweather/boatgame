@@ -10,7 +10,7 @@ public sealed class FreshWay
     public CityStreetKind kind = CityStreetKind.Street;
     public float half;
     public bool main, bridge, terrace, outward, stair, ring;
-    public readonly List<Vector3> line = new();
+    public readonly WayLine line = new();
 
     public float Length
     {
@@ -22,22 +22,17 @@ public sealed class FreshWay
         }
     }
 
-    public Vector2 Flat(int k) => new(line[k].x, line[k].z);
+    public Vector2 Flat(int k) => line.Flat(k);
 
     public float Nearest(Vector2 p, out float y, out int at, out float share)
     {
-        float best = float.MaxValue;
-        (y, at, share) = (0f, 0, 0f);
-        for (int k = 1; k < line.Count; k++)
-        {
-            Vector2 a = Flat(k - 1), ab = Flat(k) - a;
-            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), d = (a + ab * t - p).sqrMagnitude;
-            if (d >= best) continue;
-            best = d;
-            (y, at, share) = (Mathf.Lerp(line[k - 1].y, line[k].y, t), k, t);
-        }
+        float best = line.Nearest(p, out int stretch, out share);
+        at = stretch + 1;
+        y = stretch < 0 ? 0f : Mathf.Lerp(line[stretch].y, line[stretch + 1].y, share);
         return Mathf.Sqrt(best);
     }
+
+    public bool Within(Vector2 p, float reach) => line.Within(p, reach);
 
     public float Nearest(Vector2 p, out float y) => Nearest(p, out y, out _, out _);
 }
@@ -70,7 +65,7 @@ public sealed class MainWays
         foreach (var w in Recipe.ways)
         {
             if ((w.from == "ford" || w.to == "ford") && !d.hasFord) continue;
-            if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Nearest(d.market, out _) < 30f) all[all.Count - 1].why = w.whyByMarket;
+            if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Within(d.market, 30f)) all[all.Count - 1].why = w.whyByMarket;
         }
         Bridges();
     }
@@ -140,14 +135,14 @@ public sealed class MainWays
     void Trod(FreshWay way)
     {
         var h = districts.read.land.worn;
-        foreach (var p in way.line)
+        foreach (var p in way.line.Points)
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++) trodden.v[h.CellOf(new Vector2(p.x + dx * h.cell, p.z + dy * h.cell))] = 1f;
     }
 
     bool Straight(WayRecipe asked, List<Vector2> line)
     {
-        bool On(Vector2 p) => all.Exists(w => w.Nearest(p, out _) < 1f);
+        bool On(Vector2 p) => all.Exists(w => w.Within(p, 1f));
         while (line.Count > 1 && On(line[0]) && On(line[1])) line.RemoveAt(0);
         while (line.Count > 1 && On(line[line.Count - 1]) && On(line[line.Count - 2])) line.RemoveAt(line.Count - 1);
         if (line.Count < 3) return false;
@@ -163,7 +158,7 @@ public sealed class MainWays
         var best = p;
         float least = 14f;
         foreach (var w in all)
-            foreach (var q in w.line)
+            foreach (var q in w.line.Points)
             {
                 float d = (new Vector2(q.x, q.z) - p).magnitude;
                 if (d < least) (least, best) = (d, new Vector2(q.x, q.z));

@@ -47,6 +47,13 @@ public sealed class HulkWay
     }
 
     public float Off(Vector2 p) => Vector2.Distance(Within(p), p);
+
+    [NonSerialized] LineBox[] box;
+
+    public bool Under(Vector2 p) => !(box ??= new[] { new LineBox(new List<Vector2>(line)) })[0].Beyond(p, half * Corner) && Off(p) <= 0f;
+
+    const float Corner = 1.5f;
+
     public bool High => kind is HulkWayKind.Deck or HulkWayKind.Bridge;
 }
 

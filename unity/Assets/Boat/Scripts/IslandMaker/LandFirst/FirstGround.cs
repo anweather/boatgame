@@ -31,7 +31,7 @@ public sealed class FirstGround
         foreach (var s in squares)
             if ((p - new Vector2(s.x, s.y)).sqrMagnitude < (s.z - squareRim) * (s.z - squareRim)) return h - sunk;
         foreach (var s in shaped)
-            if (s.Off(p) < -squareRim) return h - (s.tread > 0f ? stepsSunk : sunk);
+            if (s.Holds(p, squareRim)) return h - (s.tread > 0f ? stepsSunk : sunk);
         return h;
     }
 }

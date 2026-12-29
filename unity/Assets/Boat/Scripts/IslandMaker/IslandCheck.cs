@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What makes an island fit to play (D26): at least one landing, a beach a boat can come in to straight from the open sea, with nothing shoaler than a boat's draft on the way until the last stretch; some land; no land running off its own grid. The island maker rolls again until a recipe passes, so every island in the world has its beach.
+// What makes an island fit to play (D26): at least one landing, a beach a boat can come in to straight from the open sea, with nothing shoaler than a boat's draft on the way until the last stretch; some land; no land running off its own grid. The island maker rolls again until a recipe passes, so every island in the world has its beach. The landings found last are held as long as what shapes the ground is the same; an island whose streets are laid is always asked anew, but while it is settled round a city that stands there already (WhileItsStreetsStand), when only works, rivers and ways change.
 public sealed class Landing
 {
     public float bearing, arc;
@@ -15,25 +15,34 @@ public static class IslandCheck
 
     [ThreadStatic] static LandingsHeld held;
 
+    public static T WhileItsStreetsStand<T>(IslandShape shape, Func<T> settle)
+    {
+        if (!shape.StreetsLaid) return settle();
+        held = new LandingsHeld { stands = shape };
+        try { return settle(); }
+        finally { held = null; }
+    }
+
     public static List<Landing> Landings(IslandShape shape)
     {
         if (held != null && held.Holds(shape)) return new List<Landing>(held.found);
         var found = Landings(shape.Height, p => shape.GroundAt(p), shape.recipe.Reach);
-        held = LandingsHeld.Of(shape, found);
+        held = LandingsHeld.Of(shape, found, held?.stands);
         return new List<Landing>(found);
     }
 
     sealed class LandingsHeld
     {
         public List<Landing> found;
+        public IslandShape stands;
         WeakReference<IslandShape> of;
         float[] laid;
 
-        public static LandingsHeld Of(IslandShape shape, List<Landing> found) => shape.StreetsLaid ? null : new LandingsHeld { found = found, of = new WeakReference<IslandShape>(shape), laid = Laid(shape) };
+        public static LandingsHeld Of(IslandShape shape, List<Landing> found, IslandShape stands) => shape.StreetsLaid && shape != stands ? new LandingsHeld { stands = stands } : new LandingsHeld { stands = stands, found = found, of = new WeakReference<IslandShape>(shape), laid = Laid(shape) };
 
         public bool Holds(IslandShape shape)
         {
-            if (shape.StreetsLaid || !of.TryGetTarget(out var was) || was != shape) return false;
+            if (found == null || shape.StreetsLaid && shape != stands || !of.TryGetTarget(out var was) || was != shape) return false;
             return new ReadOnlySpan<float>(laid).SequenceEqual(Laid(shape));
         }
 

@@ -64,7 +64,7 @@ public sealed class TownSite
         foreach (var p in city.plots.all.Concat(city.plots.greens)) Take(p.at, asked.apart);
         foreach (var w in city.level.ways)
             if (!w.outward)
-                foreach (var q in w.line) Take(new Vector2(q.x, q.z), OutOfTheCity);
+                foreach (var q in w.line.Points) Take(new Vector2(q.x, q.z), OutOfTheCity);
     }
 
     void Take(Vector2 p, float round)
@@ -106,7 +106,7 @@ public sealed class TownSite
         var streets = new Dictionary<int, FreshWay>();
         foreach (var w in city.level.ways)
             if (w.kind != CityStreetKind.Lane)
-                foreach (var q in w.line) streets[land.CellOf(new Vector2(q.x, q.z))] = w;
+                foreach (var q in w.line.Points) streets[land.CellOf(new Vector2(q.x, q.z))] = w;
         var came = new int[land.v.Length];
         int reached = -1;
         land.Walked(new[] { (land.CellOf(at), 0f) }, d.Cost, came, 4000f, c => streets.ContainsKey(c) && (reached = c) >= 0);

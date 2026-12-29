@@ -41,8 +41,8 @@ public static class LedgeStairs
     static void Joined(List<Pair> pairs, FreshWay from, FreshWay to, System.Func<Vector2, bool> may)
     {
         float streets = from.half + to.half + SideStreets.PastTheEdge * 2f;
-        foreach (var a in from.line)
-            foreach (var b in to.line)
+        foreach (var a in from.line.Points)
+            foreach (var b in to.line.Points)
                 if (Climbs(a, b, streets) && (may == null || may((Flat(a) + Flat(b)) * 0.5f))) pairs.Add(new Pair(a, b, from, to));
     }
 
@@ -65,7 +65,7 @@ public static class LedgeStairs
         }
     }
 
-    static float High(FreshWay w) => w.line.Average(p => p.y);
+    static float High(FreshWay w) => w.line.Points.Average(p => p.y);
 
     static FreshWay Round(FreshWay w, float at)
     {

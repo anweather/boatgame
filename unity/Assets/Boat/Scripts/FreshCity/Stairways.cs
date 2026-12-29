@@ -16,7 +16,7 @@ public static class Stairways
     public static bool Meets(Levelled l, Vector2 p)
     {
         foreach (var w in l.ways)
-            if (w.stair && w.Nearest(p, out _) < w.half + Comes) return true;
+            if (w.stair && w.Within(p, w.half + Comes)) return true;
         return false;
     }
 

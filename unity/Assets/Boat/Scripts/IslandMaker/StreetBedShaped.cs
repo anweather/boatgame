@@ -44,7 +44,7 @@ public sealed partial class StreetBeds
                 was = bed;
                 nearest = float.MaxValue;
             }
-            bed.Nearest(k, p, out float off, out float y);
+            if (!bed.NearestWithin(k, p, StreetBeds.Reach, out float off, out float y)) continue;
             if (off < nearest) (nearest, height) = (off, y);
             if (off > Shoulder && StreetBeds.Reach - off > 0f && y + SquareShelf.Cut(off - Shoulder, bed.Walled(k, p)) is var most && most < hi) (hi, cutPast) = (most, off - Shoulder);
         }
@@ -78,7 +78,7 @@ public sealed partial class StreetBeds
         float to = h, over = 0f;
         foreach (var (bed, k) in list)
         {
-            bed.Nearest(k, p, out float off, out float y);
+            if (!bed.NearestWithin(k, p, StreetBeds.Reach, out float off, out float y)) continue;
             if (y <= to || StreetBeds.Reach - off < 0f) continue;
             float past = Mathf.Max(0f, off - Shoulder), walled = bed.Walled(k, p);
             float down = past * Bank + TurfBank.Past(past);

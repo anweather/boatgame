@@ -64,7 +64,7 @@ public static class RibRows
             var p = at + outward * off - way * (off * off / Bends);
             var kind = l.main.districts.At(p)?.kind;
             if (kind == null || !FreshTerraces.Lives(kind) || !l.read.Dry(p) || l.CourtAt(p, HeadOff) != null || l.ByTheHall(p, 4f) || l.read.toStream[p] < 7f) break;
-            if (off > KeepsOff && (l.ways.Exists(w => w.Nearest(p, out _) < KeepsOff) || rows.Exists(w => w.Nearest(p, out _) < KeepsOff))) break;
+            if (off > KeepsOff && (l.ways.Exists(w => w.Within(p, KeepsOff)) || rows.Exists(w => w.Within(p, KeepsOff)))) break;
             if (whales.Exists(w => w.OnAFoot(p, l.Recipe.streets.rowHalf))) break;
             line.Add(p);
         }

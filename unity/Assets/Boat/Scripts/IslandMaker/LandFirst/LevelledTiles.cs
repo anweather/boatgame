@@ -21,10 +21,11 @@ public sealed class LevelledTiles
         across = (wide + Side - 1) / Side;
         tiles = new int[across * across];
         var kept = new List<float>();
+        var touched = Touched(whole);
         for (int t = 0; t < tiles.Length; t++)
         {
             tiles[t] = -1;
-            if (!Touched(whole, t)) continue;
+            if (!touched[t]) continue;
             tiles[t] = kept.Count;
             for (int k = 0; k < Side * Side; k++) kept.Add(CellIn(t, k, out int c) ? whole.v[c] : 0f);
         }
@@ -40,11 +41,18 @@ public sealed class LevelledTiles
         return x < wide && y < wide;
     }
 
-    bool Touched(LandField whole, int tile)
+    bool[] Touched(LandField whole)
     {
-        for (int k = 0; k < Side * Side; k++)
-            if (CellIn(tile, k, out int c) && whole.v[c] != land[whole.At(c)]) return true;
-        return false;
+        var touched = new bool[tiles.Length];
+        var rows = new LandRows(land, whole);
+        var was = new float[wide];
+        for (int j = 0; j < wide; j++)
+        {
+            rows.Read(j, was, 0);
+            for (int i = 0; i < wide; i++)
+                if (whole.v[j * wide + i] != was[i]) touched[j / Side * across + i / Side] = true;
+        }
+        return touched;
     }
 
     public bool Holds(Vector2 p) => p.x >= from.x && p.y >= from.y && p.x <= from.x + (wide - 1) * cell && p.y <= from.y + (wide - 1) * cell;
