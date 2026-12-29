@@ -36,6 +36,7 @@ public sealed class SunPlate : Challenge
     public override float Ground(float x, float z) => -1f + Hill(x, z, -16f, 10f, 11f, 5f) + Hill(x, z, 18f, 20f, 12f, 4f) - 1.6f * Mathf.SmoothStep(0f, 1f, (Mathf.Abs(z - 7f) - 18f) / 12f);
     public override Vector4 Darkness => new Vector4(-Wide * Cell / 2f, -3f, Wide * Cell / 2f, Long * Cell + 3f);
     public override Vector4 Spot => new Vector4(spot.x, spot.y, spot.z, Bright * (1f - cloud));
+    public override float Restful(int who) => who == 0 ? -0.95f : -0.4f;
     public static float Lid => Roof;
     public override float Along => Mathf.Clamp01(two[1].at.z / (Long * Cell + 1f));
 
@@ -52,7 +53,7 @@ public sealed class SunPlate : Challenge
         to.z = Mathf.Clamp(to.z, -3f, Long * Cell + 3f);
         to.y = Floor0;
         spot += (to - spot) * Mathf.Min(1f, Lags * dt);
-        cloud = Mathf.MoveTowards(cloud, Mathf.Repeat(clock, 17f) > 13.6f ? 1f : 0f, 1.6f * dt);
+        cloud = Mathf.MoveTowards(cloud, Mathf.Repeat(clock, 12f) > 9.2f ? 1f : 0f, 1.6f * dt);
         for (int who = 0; who < 2; who++)
         {
             Body b = two[who];
@@ -126,7 +127,7 @@ public sealed class SunPlate : Challenge
         bool sees = lit.magnitude < Bright + 0.3f;
         if (!sees && f.Wrong(80 + (int)(clock / 5f)) && f.Wrong(180 + (int)(clock / 5f))) to = spot;
         else if (!sees) return;
-        Friend.Goes(ref w, b, to, 0.06f, 0.5f);
+        Friend.Goes(ref w, b, to, 0.06f, 0.38f);
     }
 
     protected override void Things(Shown s, int viewer)
@@ -135,9 +136,10 @@ public sealed class SunPlate : Challenge
         for (int i = 0; i < 15; i++) s.Boxed(new Vector3(0f, Roof - 0.06f, -2.6f + i * 1.35f), new Vector3(x * 2f, 0.1f, 0.1f), 0f, Pale);
         for (int i = -1; i <= 1; i++) s.Boxed(new Vector3(i * 1.4f, Roof - 0.06f, z / 2f), new Vector3(0.1f, 0.1f, z + 6f), 0f, Pale);
         Body holder = two[0];
-        Vector3 plate = holder.Eyes + holder.Ahead * 0.55f + holder.Aside * 0.34f - new Vector3(0f, 0.42f, 0f);
+        Vector3 plate = holder.Eyes + holder.Ahead * 0.55f + holder.Aside * 0.34f - new Vector3(0f, 0.3f, 0f);
         s.glow = 0.9f * (1f - cloud);
-        s.Turned(Shown.Ball, plate, new Vector3(0.42f, 0.42f, 0.07f), holder.yaw, holder.pitch, 0f, new Color(1f, 0.86f, 0.5f));
+        float across = viewer == 0 ? 0.22f : 0.42f;
+        s.Turned(Shown.Ball, plate, new Vector3(across, across, 0.05f), holder.yaw, holder.pitch, 0f, new Color(1f, 0.86f, 0.5f));
         if (cloud < 0.5f) s.Bar(plate, spot, 0.03f, new Color(1f, 0.95f, 0.75f));
         s.glow = 0f;
         s.Boxed(new Vector3(0f, Floor0 + 0.3f, z + 2.2f), new Vector3(1f, 0.6f, 0.7f), 0.2f, Pale);

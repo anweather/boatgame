@@ -134,6 +134,8 @@ public sealed class CrabDrive : Challenge
             float side = Vector3.Dot(d0, across) > 0f ? 1f : -1f;
             behind = at[far] + across * (side * 3.1f) - way * 1.4f;
         }
+        if (InPen(b.at)) behind = door + new Vector3(0f, 0f, Mathf.Abs(b.at.x) < 0.5f ? -1.5f : 0.7f);
+        else if (behind.z > door.z && Mathf.Abs(behind.x) < Ring0 + 0.8f && Mathf.Abs(b.at.x) < Ring0 + 0.9f && b.at.z < Pen.z + Ring0) behind = new Vector3((at[far].x > 0f ? 1f : -1f) * (Ring0 + 1.6f), 0f, Mathf.Min(b.at.z + 1f, Pen.z + Ring0 + 1f));
         Friend.Goes(ref w, b, behind, 0.1f, 0.95f);
         Friend.Looks(ref w, b, at[far]);
         if (inside > 0 && mine < 2.5f) Says(who, "Mind the door!", 6f);

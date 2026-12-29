@@ -14,6 +14,13 @@ public struct Solid
     public bool drawn;
 }
 
+public struct Puff
+{
+    public Vector3 at;
+    public float since, wide;
+    public Color colour;
+}
+
 public sealed class Body
 {
     public const float Walks = 3.4f, Swims = 1.7f, Leap = 4.6f, Pull = 9.81f, Wide = 0.28f, StepUp = 0.38f, EyesAt = 1.58f, Afloat = -1.2f, TurnsBy = 3.4f;

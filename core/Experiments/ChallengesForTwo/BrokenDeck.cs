@@ -124,7 +124,7 @@ public sealed class BrokenDeck : Challenge
             }
             if (f.Wrong(flown)) end.z = Middle + 0.9f;
             bool on = Mathf.Abs(b.at.x) < 0.4f && b.at.z > Middle;
-            if (!on && b.at.z < Middle + 0.6f) Friend.Walks(ref w, b, new Vector3(1.4f, 0f, end.z - 0.4f), 0.2f);
+            if (!on && b.at.z < end.z - 0.7f) Friend.Walks(ref w, b, new Vector3(1.4f, 0f, end.z - 0.4f), 0.2f);
             else if (Friend.Walks(ref w, b, end, 0.12f))
             {
                 w.turn = Friend.Turn(b.yaw, up && clock % 4f < 2f ? 3.14f : 0f);

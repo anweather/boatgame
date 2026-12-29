@@ -18,6 +18,7 @@ public sealed class InLine : Challenge
         Starts(1, -6.6f, PoleZ - 0.6f, 0.6f);
     }
 
+    public override float Restful(int who) => who == 0 ? 0.03f : -0.1f;
     static float Line(float z) => GapX * (z - StartZ) / (ReefZ - StartZ);
     public static float Stone => Line(StoneZ);
     public static float Right => Line(PoleZ);
@@ -130,7 +131,7 @@ public sealed class InLine : Challenge
                 if (!planted && f.Hears(3, Tick) != 3) return;
                 return;
             }
-            if (Mathf.Abs(seen) < 1.3f && Mathf.Repeat(clock, 0.9f) < 0.45f) return;
+            if (Mathf.Abs(seen) < 1.3f && Mathf.Repeat(clock, 1.5f) < 0.65f) return;
             w.left = sign == 1;
             w.right = sign == 2;
             Says(who, sign == 1 ? (Mathf.Abs(seen) < 1.3f ? "A little left." : "Left! My left!") : Mathf.Abs(seen) < 1.3f ? "A little right." : "Right! My right!", 2f);
@@ -169,8 +170,8 @@ public sealed class InLine : Challenge
     {
         Vector3 foot = pole + new Vector3(0f, held ? 0.7f : -0.3f, 0f), top = foot + new Vector3(sway * 7f, 7.2f, 0f);
         s.Bar(foot, top, 0.14f, Wood);
-        s.Turned(Shown.Cone, top - new Vector3(0f, 0.55f, 0f), new Vector3(1.5f, 1.4f, 1.5f), 0f, 0f, 0f, Red);
-        s.Turned(Shown.Ball, new Vector3(Stone, 0.5f, StoneZ), new Vector3(1f, 3f, 0.9f), 0f, 0f, 0f, Foam);
+        s.Turned(Shown.Cone, top - new Vector3(0f, 0.55f, 0f), new Vector3(2.4f, 2.6f, 2.4f), 0f, 0f, 0f, Red);
+        s.Turned(Shown.Ball, new Vector3(Stone, 0.7f, StoneZ), new Vector3(1.3f, 4.4f, 1.1f), 0f, 0f, 0f, Foam);
         s.Turned(Shown.Ball, new Vector3(Stone, 0.3f, StoneZ), new Vector3(1.9f, 1.1f, 1.5f), 0f, 0f, 0f, Rock);
         for (int i = 0; i < 26; i++)
         {

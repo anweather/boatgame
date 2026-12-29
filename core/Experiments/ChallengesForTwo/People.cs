@@ -14,9 +14,14 @@ public static class People
             return;
         }
         float low = b.seated ? -0.45f : 0f, swing = Mathf.Sin(b.stride * 3.4f) * Mathf.Min(1f, new Vector3(b.goes.x, 0f, b.goes.z).magnitude / 2f) * 0.32f;
-        Arm(s, b, false, shirt, low);
-        Arm(s, b, true, shirt, low);
-        if (own) return;
+        if (own)
+        {
+            Mine(s, b, false, shirt);
+            Mine(s, b, true, shirt);
+            return;
+        }
+        Arm(s, b, false, shirt, low, clock);
+        Arm(s, b, true, shirt, low, clock);
         Vector3 hips = foot + up * (0.78f + low), neck = foot + up * (1.36f + low);
         for (int side = -1; side <= 1; side += 2)
         {
@@ -39,11 +44,29 @@ public static class People
         s.Turned(Shown.Cone, head + up * 0.25f, new Vector3(0.38f, 0.24f, 0.38f), b.yaw, 0f, 0f, Challenge.Straw);
     }
 
-    static void Arm(Shown s, Body b, bool right, Color shirt, float low)
+    public static Vector3 Seen(Body b, bool right, bool raised)
+    {
+        Vector3 up = Vector3.Cross(b.Sight, b.Aside);
+        return b.Eyes + b.Sight * (raised ? 0.5f : 0.62f) + b.Aside * (right ? 0.3f : -0.3f) + up * (raised ? 0.12f : -0.24f);
+    }
+
+    static void Mine(Shown s, Body b, bool right, Color shirt)
+    {
+        bool closed = right ? b.right : b.left, took = right ? b.rightTook : b.leftTook;
+        if (!closed && !took) return;
+        Vector3 hand = Seen(b, right, !took), from = hand - b.Sight * 0.35f + b.Aside * (right ? 0.12f : -0.12f) - Vector3.Cross(b.Sight, b.Aside) * 0.3f, wrist = hand + (from - hand) * 0.45f;
+        s.Bar(from, wrist, 0.13f, shirt);
+        s.Bar(wrist, hand, 0.085f, Challenge.Skin);
+        s.Balled(hand, 0.12f, Challenge.Skin);
+    }
+
+    static void Arm(Shown s, Body b, bool right, Color shirt, float low, float clock)
     {
         bool closed = right ? b.right : b.left, took = right ? b.rightTook : b.leftTook;
         Vector3 shoulder = b.at + b.Aside * (right ? 0.27f : -0.27f) + new Vector3(0f, 1.28f + low, 0f), hand = b.Hand(right, closed && !took);
-        if (!closed && !took) hand = shoulder + b.Ahead * (0.16f + (right ? -0.2f : 0.2f) * Mathf.Sin(b.stride * 3.4f)) + new Vector3(0f, -0.5f, 0f);
+        bool flies = !b.stands && !b.swims && !b.seated && !took && Mathf.Abs(b.goes.y) > 4.8f;
+        if (flies) hand = shoulder + new Vector3(0f, 0.35f + 0.25f * Mathf.Sin(clock * 21f + (right ? 2f : 0f)), 0f) + b.Aside * ((right ? 0.55f : -0.55f) + 0.1f * Mathf.Cos(clock * 21f));
+        else if (!closed && !took) hand = shoulder + b.Ahead * (0.16f + (right ? -0.2f : 0.2f) * Mathf.Sin(b.stride * 3.4f)) + new Vector3(0f, -0.5f, 0f);
         Vector3 elbow = (shoulder + hand) * 0.5f + b.Aside * (right ? 0.08f : -0.08f) - new Vector3(0f, 0.06f, 0f);
         s.Bar(shoulder, elbow, 0.14f, shirt);
         s.Bar(elbow, hand, 0.1f, Challenge.Skin);

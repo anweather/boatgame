@@ -19,6 +19,7 @@ public sealed class TwoOars : Challenge
     }
 
     public override float Ground(float x, float z) => -3f + 3.6f * Mathf.SmoothStep(0f, 1f, (z - 48f) / 8f) + Hill(x, z, 14f, 62f, 18f, 9f) + Hill(x, z, 22f, 16f, 12f, 7f) + Hill(x, z, -20f, 28f, 13f, 6f);
+    public override float Restful(int who) => -0.16f;
     public override float Along => Mathf.Clamp01(at.y / 50f);
     public override float Swell(float x, float z) => 0.05f * Mathf.Sin(clock * 1.3f + x * 0.5f + z * 0.3f);
     protected override bool Holds(int who) => true;
@@ -26,8 +27,8 @@ public sealed class TwoOars : Challenge
     void Seats()
     {
         Vector3 ahead = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)), aside = new Vector3(Mathf.Cos(yaw), 0f, -Mathf.Sin(yaw)), middle = new Vector3(at.x, 0.05f, at.y);
-        two[0].at = middle - aside * 0.38f - ahead * 0.45f;
-        two[1].at = middle + aside * 0.38f + ahead * 0.45f;
+        two[0].at = middle - aside * 0.36f - ahead * 0.1f;
+        two[1].at = middle + aside * 0.36f + ahead * 0.1f;
     }
 
     protected override void Rules(float dt)
@@ -115,7 +116,7 @@ public sealed class TwoOars : Challenge
         for (int who = 0; who < 2; who++)
         {
             float side = who == 0 ? -1f : 1f, t = stroke[who] / Pulls, swing = t < 1f ? Mathf.Lerp(0.75f, -0.75f, t) * Mathf.Sign(way[who]) : Mathf.Lerp(-0.75f, 0.75f, (t - 1f) / 0.55f) * Mathf.Sign(way[who]), high = t < 1f ? -0.35f : 0.3f;
-            Vector3 lock0 = middle + aside * (side * 0.66f) + ahead * (side * 0.45f + 0.3f) + new Vector3(0f, 0.36f, 0f), out0 = aside * (side * Mathf.Cos(swing)) + ahead * Mathf.Sin(swing), blade = lock0 + out0 * 1.6f + new Vector3(0f, high - 0.15f, 0f), grip = lock0 - out0 * 0.6f + new Vector3(0f, 0.12f - high * 0.25f, 0f);
+            Vector3 lock0 = middle + aside * (side * 0.66f) + ahead * (side * 0.1f + 0.4f) + new Vector3(0f, 0.36f, 0f), out0 = aside * (side * Mathf.Cos(swing)) + ahead * Mathf.Sin(swing), blade = lock0 + out0 * 1.6f + new Vector3(0f, high - 0.15f, 0f), grip = lock0 - out0 * 0.6f + new Vector3(0f, 0.12f - high * 0.25f, 0f);
             s.Bar(grip, blade, 0.07f, Pale);
             s.Long(Shown.Box, lock0 + (blade - lock0) * 0.75f, blade + (blade - lock0) * 0.1f, 0.16f, who == 0 ? Red : Teal);
             if (t < 1f)

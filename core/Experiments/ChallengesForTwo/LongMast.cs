@@ -3,7 +3,7 @@ using UnityEngine;
 // The long mast: five metres of timber, an end each, through a palm grove to the boat that waits for it. Knock a palm and a coconut comes down on somebody.
 public sealed class LongMast : Challenge
 {
-    const float Long = 5f, Carried = 1.02f, Trunk = 0.24f, Swings = 2.5f, Wave = 17f, Begins = 3f, Goal = 31f, Knock = 0.5f;
+    const float Long = 5f, Carried = 1.02f, Trunk = 0.24f, Swings = 2.9f, Wave = 17f, Begins = 3f, Goal = 31f, Knock = 0.5f;
     const int Palms = 12;
 
     readonly Vector3[] ends = { new Vector3(-0.5f, 0.12f, -1.5f), new Vector3(0.4f, 0.12f, 3.4f) };
@@ -20,7 +20,7 @@ public sealed class LongMast : Challenge
         for (int i = 0; i < Palms; i++)
         {
             float z = Begins + 2.1f + (i / 2) * Wave * 0.25f * 1.02f, side = i % 2 == 0 ? 1f : -1f;
-            float bend = Way(z) / Swings, gap = side * bend < -0.3f ? 1.75f : 1.45f;
+            float bend = Way(z) / Swings, gap = side * bend < -0.3f ? 1.55f : 1.25f;
             palms[i] = new Vector3(Way(z) + side * gap, 0f, z + (i % 2) * 0.5f);
             palms[i].y = Ground(palms[i].x, palms[i].z);
             shaken[i] = -9f;
@@ -181,6 +181,7 @@ public sealed class LongMast : Challenge
             int want = holder[0] == 1 - who ? 1 : holder[1] == 1 - who ? 0 : (b.at - ends[0]).magnitude < (b.at - ends[1]).magnitude ? 0 : 1;
             if (holder[0] < 0 && holder[1] < 0 && who == 1 && (other.at - ends[want]).magnitude < (b.at - ends[want]).magnitude) want = 1 - want;
             Friend.Walks(ref w, b, ends[want], 1.0f);
+            Friend.Looks(ref w, b, ends[want]);
             if (b.Reaches(ends[want], 1.7f)) w.left = w.right = Mathf.Repeat(clock, 0.4f) < 0.2f;
             return;
         }

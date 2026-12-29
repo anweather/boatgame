@@ -132,13 +132,14 @@ public sealed class SeaLion : Challenge
         bool lures = after == who || (after < 0 && who == now) || with == 1 - who ;
         if (lures)
         {
-            Vector3 side = new Vector3(who == 0 ? -7f : 7f, 0f, -1.5f);
+            Vector3 side = new Vector3(b.at.x < 0f ? -7f : 7f, 0f, oar.z > 1.5f ? -1.5f : 8f);
             if (with == 1 - who) side = lion + (other.at - lion).normalized * 3.2f;
             float far = d.magnitude;
             if (after == who)
             {
                 bool slow = f.Wrong((int)(clock / 5f));
                 if (far < (slow ? 1.5f : 3f)) Friend.Walks(ref w, b, (b.at - side).magnitude < 1f ? b.at + d.normalized * 3f : side, 0.4f);
+                else if ((lion - oar).magnitude < Under0 + 1f) Friend.Walks(ref w, b, side, 0.4f);
                 else
                 {
                     Friend.Looks(ref w, b, lion);

@@ -1,0 +1,41 @@
+:root { color-scheme: dark; --ink: #eef6f4; --paper: #0c3a42; --line: #2f6a72; --deep: #f2c14e; --coral: #f2c14e; --soft: #a9ccce; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; background: var(--paper); color: var(--ink); font: 15px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+#play { position: relative; min-height: 0; background: #9cc3cf; }
+canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+#seam { position: absolute; inset: 0 auto 0 50%; width: 4px; margin-left: -2px; background: var(--paper); display: none; }
+.pair #seam { display: block; }
+.pair.tall #seam { inset: 50% 0 auto 0; width: auto; height: 4px; margin: -2px 0 0; }
+#told { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; padding: 12px 20px 8px; }
+h1 { margin: 0; font-weight: 700; font-size: 22px; line-height: 1.15; }
+#told p { margin: 3px 0 0; max-width: 78ch; text-wrap: pretty; }
+#keys { color: var(--soft); font-size: 13.5px; }
+#keys b { color: var(--ink); font-weight: 600; }
+#how { display: flex; gap: 8px; flex: none; }
+button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 5px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--deep); }
+button:focus-visible, canvas:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+#places { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 20px 8px; align-items: center; }
+#places button { padding: 5px 10px; font-size: 14px; }
+#places button[aria-current] { background: var(--deep); border-color: var(--deep); color: #0c2f36; font-weight: 600; }
+#places button.did:not([aria-current])::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--coral); }
+#places details { flex-basis: 100%; }
+#places summary { cursor: pointer; color: var(--soft); font-size: 14px; padding: 2px 0; }
+#places details[open] div { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+#foot { margin: 0; padding: 0 20px 10px; color: var(--soft); font-size: 13px; }
+#touch { position: absolute; inset: auto 12px 12px auto; display: flex; gap: 8px; }
+#touch[hidden] { display: none; }
+#touch button { background: rgb(12 58 66 / .8); border: 0; min-height: 52px; user-select: none; -webkit-user-select: none; touch-action: none; }
+@media (max-width: 720px) {
+  #told { flex-direction: column; gap: 8px; padding: 9px 14px 6px; }
+  #told p { font-size: 14px; line-height: 1.32; }
+  #how { flex-wrap: wrap; }
+  #places { flex-wrap: nowrap; overflow-x: auto; padding: 4px 14px 7px; }
+  #places button { flex: none; }
+  #places details { flex: none; }
+  #places details[open] div { flex-wrap: nowrap; }
+  #foot { padding: 0 14px 8px; font-size: 12px; }
+}

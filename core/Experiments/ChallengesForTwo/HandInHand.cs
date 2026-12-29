@@ -111,7 +111,7 @@ public sealed class HandInHand : Challenge
             Vector3 by = d / m * (m - Link);
             if (post[0] >= 0 && post[1] >= 0)
             {
-                Frees(0, false);
+                if (m > Link + 0.45f) Frees(0, false);
                 continue;
             }
             two[0].at += by * mine;
@@ -214,6 +214,7 @@ public sealed class HandInHand : Challenge
                 else w.left = pulse;
             }
             else if (mine >= 0) Friend.Goes(ref w, b, other.at, 0.6f);
+            if (mine > theirs && theirs >= 0) Friend.Goes(ref w, b, other.at, 0.6f);
             return;
         }
         int at = Mathf.Max(mine, theirs), next = Mathf.Min(Posts - 1, at + 1);

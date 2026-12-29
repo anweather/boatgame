@@ -18,7 +18,13 @@ public sealed class LooseBarrel : Challenge
 
     public override float Ground(float x, float z) => -4f;
     public override float Drift => gone;
-    public override float Swell(float x, float z) => 0.24f * Mathf.Sin(clock * 0.9f + x * 0.22f) + 0.2f * Mathf.Sin(clock * 0.67f + (z + gone) * 0.2f);
+    public override float Restful(int who) => -0.35f;
+
+    public override float Swell(float x, float z)
+    {
+        float off = Mathf.Sqrt(x * x + z * z), near = Mathf.SmoothStep(0f, 1f, (off - 3f) / 9f);
+        return -0.12f - x * tipX * 0.4f * (1f - near) - z * tipZ * 0.4f * (1f - near) + near * (0.34f * Mathf.Sin(clock * 0.9f + x * 0.22f) + 0.3f * Mathf.Sin(clock * 0.67f + (z + gone) * 0.2f));
+    }
     public override float Along => gone / Way0;
 
     protected override float Floor(int who, Vector3 at) => Mathf.Abs(at.x) < HalfX && Mathf.Abs(at.z) < HalfZ ? Deck - at.x * tipX - at.z * tipZ : float.NegativeInfinity;

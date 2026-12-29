@@ -18,6 +18,7 @@ public sealed class RollingLog : Challenge
     }
 
     public override float Ground(float x, float at) => -2.6f + 2.9f * (1f - Mathf.SmoothStep(0f, 1f, (at + 13.6f) / 1.8f)) + 3.2f * Mathf.SmoothStep(0f, 1f, (at - 12.6f) / 2f) + Hill(x, at, 14f, 24f, 14f, 8f) + Hill(x, at, -16f, 20f, 11f, 5f);
+    public override float Restful(int who) => -0.62f;
     public override float Along => Mathf.Clamp01((z - From) / (To - From));
     protected override bool Holds(int who) => on[who];
     public bool On(int who) => on[who];

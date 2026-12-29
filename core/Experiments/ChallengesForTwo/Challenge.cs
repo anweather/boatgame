@@ -14,6 +14,7 @@ public abstract class Challenge
     public readonly List<int> sounds = new List<int>();
     public readonly string[] said = { "", "" };
     public readonly int[] saidTimes = { 0, 0 };
+    readonly List<Puff> puffs = new List<Puff>();
     readonly float[] saidAt = { -9f, -9f };
     readonly Friend[] friends = new Friend[2];
     public float clock, doneAt;
@@ -31,6 +32,7 @@ public abstract class Challenge
     public virtual Vector4 Darkness => new Vector4(0f, 0f, 0f, 0f);
     public virtual Vector4 Spot => new Vector4(0f, 0f, 0f, 0f);
     public virtual float Drift => 0f;
+    public virtual float Restful(int who) => -0.1f;
     public virtual float Swell(float x, float z) => 0f;
 
     public void Friends(int seed)
@@ -124,6 +126,73 @@ public abstract class Challenge
         return at;
     }
 
+    void Splashes(Vector3 at)
+    {
+        Heard(Splash);
+        Puffs(new Vector3(at.x, 0f, at.z), 1.5f, Foam);
+    }
+
+    protected void Puffs(Vector3 at, float wide, Color colour)
+    {
+        puffs.Add(new Puff { at = at, since = clock, wide = wide, colour = colour });
+        if (puffs.Count > 8) puffs.RemoveAt(0);
+    }
+
+    void Puffed(Shown s, Puff p)
+    {
+        float t = (clock - p.since) / 0.9f;
+        if (t > 1f) return;
+        for (int k = 0; k < 9; k++)
+        {
+            float a = k * 0.698f + p.since, out0 = p.wide * (0.3f + 0.9f * t) * (0.7f + 0.3f * (k % 3)), high = (3.2f + 0.9f * (k % 3)) * t - 5f * t * t;
+            s.Balled(p.at + new Vector3(Mathf.Sin(a) * out0, high * p.wide * 0.6f, Mathf.Cos(a) * out0), 0.34f * p.wide * (1f - 0.75f * t), p.colour);
+        }
+    }
+
+    static void Built(Shown s, Solid b, int which)
+    {
+        Vector3 size = b.most - b.least, middle = (b.least + b.most) * 0.5f;
+        bool rock = b.colour.r == Rock.r && b.colour.b == Rock.b, timber = b.colour.r == Wood.r && b.colour.b == Wood.b && size.y > 1f;
+        if (rock) Crag(s, b, size, middle, which);
+        else if (timber) Timber(s, b, size, middle);
+        else s.Boxed(middle, size, 0f, b.colour);
+    }
+
+    static void Crag(Shown s, Solid b, Vector3 size, Vector3 middle, int which)
+    {
+        s.Boxed(middle, new Vector3(size.x - 0.06f, size.y, size.z - 0.06f), 0f, Rock);
+        for (int face = 0; face < 4; face++)
+        {
+            bool alongX = face < 2;
+            float run = alongX ? size.x : size.z, side = face % 2 == 0 ? 1f : -1f;
+            int many = Mathf.Max(1, Mathf.RoundToInt(run / 1.15f)), rows = Mathf.Max(1, Mathf.RoundToInt(size.y / 1.5f));
+            for (int row = 0; row < rows; row++)
+                for (int i = 0; i < many; i++)
+                {
+                    float r = Friend.Share(i + face * 13 + row * 41, which + 3), q = Friend.Share(i + face * 7 + row * 19, which + 23), at = -run / 2f + (i + 0.5f) * run / many, y = b.least.y + (row + 0.5f) * size.y / rows - 0.12f - 0.1f * r, tint = 0.82f + 0.32f * q;
+                    Vector3 p = alongX ? new Vector3(middle.x + at, y, middle.z + side * (size.z / 2f - 0.2f)) : new Vector3(middle.x + side * (size.x / 2f - 0.2f), y, middle.z + at);
+                    s.Turned(Shown.Box, p, new Vector3(alongX ? run / many * 1.12f : 0.55f, size.y / rows * (0.96f + 0.08f * r), alongX ? 0.55f : run / many * 1.12f), (r - 0.5f) * 0.32f, (q - 0.5f) * 0.12f, (r - 0.5f) * 0.14f, Rock * tint);
+                }
+        }
+    }
+
+    static void Timber(Shown s, Solid b, Vector3 size, Vector3 middle)
+    {
+        int rows = Mathf.Max(2, Mathf.RoundToInt(size.y / 0.34f)), boards = Mathf.Max(2, Mathf.RoundToInt(Mathf.Min(size.x, size.z) / 0.42f));
+        for (int i = 0; i < rows; i++)
+        {
+            float t = Friend.Share(i, 9), inset = 0.05f * (i % 2);
+            s.Boxed(new Vector3(middle.x, b.least.y + (i + 0.5f) * size.y / rows - 0.04f, middle.z), new Vector3(size.x - inset, size.y / rows * 0.96f, size.z - inset), 0f, Wood * (0.8f + 0.3f * t));
+        }
+        bool longX = size.x > size.z;
+        for (int i = 0; i < boards; i++)
+        {
+            float t = Friend.Share(i, 17), at = (i + 0.5f) / boards - 0.5f;
+            Vector3 p = new Vector3(middle.x + (longX ? 0f : at * size.x), b.most.y - 0.03f, middle.z + (longX ? at * size.z : 0f));
+            s.Boxed(p, new Vector3(longX ? size.x : size.x / boards * 0.95f, 0.06f, longX ? size.z / boards * 0.95f : size.z), 0f, Pale * (0.72f + 0.25f * t));
+        }
+    }
+
     void Moves(int who, Wish w)
     {
         Body b = two[who];
@@ -154,7 +223,8 @@ public abstract class Challenge
         if (at.y <= floor || (b.stands && b.goes.y <= 0f && at.y - floor < Body.StepUp))
         {
             if (!b.stands) b.landedAt = b.goes.y;
-            if (b.goes.y < -3f && floor < -0.3f) Heard(Splash);
+            if (b.goes.y < -3f && floor < -0.3f) Splashes(at);
+            else if (b.goes.y < -5.5f) Puffs(at, 0.8f, Sand);
             at.y = floor;
             b.goes.y = 0f;
             b.stands = true;
@@ -162,7 +232,7 @@ public abstract class Challenge
         else b.stands = false;
         if (at.y < Body.Afloat && floor < Body.Afloat)
         {
-            if (!afloat && b.goes.y < -2f) Heard(Splash);
+            if (!afloat && b.goes.y < -2f) Splashes(at);
             at.y = Mathf.Max(floor, Mathf.Min(Body.Afloat, at.y + 2.5f * Tick));
             if (at.y < Body.Afloat - 0.6f) at.y = Body.Afloat - 0.6f;
             b.goes.y = 0f;
@@ -177,8 +247,9 @@ public abstract class Challenge
     {
         s.Clears();
         for (int i = 0; i < solids.Count; i++)
-            if (solids[i].drawn) s.Boxed((solids[i].least + solids[i].most) * 0.5f, solids[i].most - solids[i].least, 0f, solids[i].colour);
+            if (solids[i].drawn) Built(s, solids[i], i);
         Things(s, viewer);
+        for (int i = 0; i < puffs.Count; i++) Puffed(s, puffs[i]);
         for (int who = 0; who < 2; who++) People.Draws(s, two[who], who, who == viewer, clock - saidAt[who] < 0.7f && saidTimes[who] > 0, clock);
     }
 

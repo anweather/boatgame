@@ -38,8 +38,8 @@ public sealed class CounterRope : Challenge
             {
                 if (holds[who])
                 {
-                    if (b.at.y > 3.6f && b.at.z > Edge - 0.4f && b.Reaches(cleat, 1.9f)) tied = who;
                     if (b.at.y > 3.6f && b.at.z < Edge + 0.3f) b.at.z = Edge + 0.35f;
+                    if (b.at.y > 3.6f && b.Reaches(cleat, 1.9f)) tied = who;
                     holds[who] = false;
                     b.rightTook = false;
                     Heard(Click);
