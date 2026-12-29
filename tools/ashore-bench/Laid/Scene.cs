@@ -112,6 +112,7 @@ public static class Scene
         Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
         Field("groundCount", stonesFrom.ToString());
         Field("nearCount", nearCount.ToString());
+        Field("left", plan.made is ILeftByWater { Left: true } ? "true" : "false");
         Field("stonesCount", (tris.Count - stonesFrom).ToString());
         Field("rocks", rocks.ToString());
 
@@ -406,6 +407,8 @@ public static class Scene
         }
     }
 
+    static readonly Color SeaSand = new(0.42f, 0.38f, 0.25f, 0f);
+
     static int Sea(string folder, string id, IslandPlan plan, Vector3 eye)
     {
         var v = new List<float>();
@@ -418,8 +421,10 @@ public static class Scene
             {
                 float a = 2f * Mathf.PI * k / around;
                 var at = new Vector2(eye.x + Mathf.Cos(a) * r, eye.z + Mathf.Sin(a) * r);
-                float h = Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? plan.Height(plan.centre + at) : -30f;
-                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h);
+                float none = 0f, h = Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? plan.Height(plan.centre + at) : -30f;
+                var under = plan.made is ILeftByWater { Left: true } left && Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? left.LeftOver(at, MadeLook.Sea, SeaSand, ref none, out _) : SeaSand;
+                under = Color.Lerp(SeaSand, under, under.a);
+                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h); v.Add(under.r); v.Add(under.g); v.Add(under.b);
             }
         for (int j = 0; j + 1 < rings; j++)
             for (int k = 0; k < around; k++)

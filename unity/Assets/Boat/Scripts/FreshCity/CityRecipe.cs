@@ -27,6 +27,8 @@ public sealed class LandRecipe
     [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
     [Held("how broad the ground is at its foot, m", 5f, 120f)] public float foot = 32f;
     [Held("whether its ground is the body that sleeps in the sea")] public bool body;
+
+    public bool DirtStays { get; set; }
 }
 
 public sealed class ReadRecipe

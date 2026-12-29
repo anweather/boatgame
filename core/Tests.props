@@ -35,6 +35,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LivingCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LivingLandTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LifeFirstOffTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/DirtStaysTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/WaterLeftTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/MeasuredInPartsTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LandFirstSeaTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CityRecipeTests.cs" Project="freshcity" />
@@ -191,6 +193,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RunOffTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FlowPastTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LongAgesTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DirtLaidTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/StormDirtTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/StormGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GulliesTests.cs" Project="landplan" Why="the island maker's Flood leads the water" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FallsOfTheWorldTests.cs" Project="landplan" />

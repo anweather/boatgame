@@ -67,6 +67,15 @@ public readonly struct IslandSmoke
     public bool Any => top > 0f;
 }
 
+public interface ILeftByWater
+{
+    bool Left { get; }
+
+    Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand, out Vector2 lies);
+
+    IReadOnlyList<Vector3> StonesLeft { get; }
+}
+
 public interface IBareRock
 {
     bool Bare(MadeLook look);
@@ -122,10 +131,23 @@ public static class MadeLooks
         bool grained = Grained(look, colour) && !Bare(ground, look);
         var c = grained ? Toned(colour) : colour.linear;
         c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
+        var lies = Vector2.zero;
+        if (ground is ILeftByWater { Left: true } left) c = left.LeftOver(local, look, c, ref sand, out lies);
         var way = ground.WayAt(local);
         if (way.z <= PlantedIsland.PathDrawnWide) way = Vector3.zero;
+        if (way == Vector3.zero) way = lies;
         over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
         return c;
+    }
+
+    public const float GrassOnStones = 0.25f;
+
+    public static float GrassLeft(IMadeGround ground, Vector2 local)
+    {
+        if (ground is not ILeftByWater { Left: true } left) return 1f;
+        var look = ground.UnderAt(local, out float sand);
+        left.LeftOver(local, look, new Color(0f, 0f, 0f, 2f), ref sand, out var lies);
+        return 1f - Mathf.Clamp01(Mathf.Min(lies.x, 1f) * (1f - GrassOnStones) + lies.y);
     }
 
     static bool Bare(IMadeGround ground, MadeLook look) => ground is IBareRock rock && rock.Bare(look);

@@ -12,14 +12,17 @@ public sealed class LandFirstCities : ILandFirst
 
     readonly Dictionary<string, (CityRecipe recipe, string print, string words)> byTheme = new();
     readonly Dictionary<string, List<CityRecipe>> towns = new();
+    public readonly bool dirtStays;
 
-    public LandFirstCities(IEnumerable<(string file, string text)> recipes, string shipped = null, IReadOnlyList<(string file, string text)> towns = null)
+    public LandFirstCities(IEnumerable<(string file, string text)> recipes, string shipped = null, IReadOnlyList<(string file, string text)> towns = null, bool dirtStays = false)
     {
+        this.dirtStays = dirtStays;
         Shipped = shipped;
         string code = typeof(LandFirstCities).Assembly.ManifestModule.ModuleVersionId.ToString("N");
         foreach (var (file, text) in recipes)
         {
             var recipe = RecipeRead.Of(text, file);
+            recipe.land.DirtStays = dirtStays;
             string itsTowns = "";
             var its = this.towns[recipe.theme] = new List<CityRecipe>();
             foreach (var (named, said) in towns ?? System.Array.Empty<(string, string)>())
@@ -35,9 +38,9 @@ public sealed class LandFirstCities : ILandFirst
 
     public string Shipped { get; }
 
-    public string WordsOf(CityTheme theme) => byTheme[theme.id].words;
+    public string WordsOf(CityTheme theme) => byTheme[theme.id].words + DirtStays.Said(dirtStays);
 
-    public string PrintOf(CityTheme theme) => byTheme.TryGetValue(theme.id, out var known) ? known.print : null;
+    public string PrintOf(CityTheme theme) => byTheme.TryGetValue(theme.id, out var known) ? known.print + DirtStays.Said(dirtStays) : null;
 
     public IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn)
     {
@@ -81,7 +84,7 @@ public sealed class LandFirstCities : ILandFirst
         var land = city.land;
         bool boarded = city.level.OnBoards;
         var under = boarded || DikeGrid.Of(city.level.Recipe) ? land.bed : land.worn;
-        var ground = new FirstGround { land = under, levelled = boarded ? null : new LevelledTiles(city.level.ground, under), streams = new StreamCells(city.read.toStream, city.read.overStream) };
+        var ground = new FirstGround { left = land.left, land = under, levelled = boarded ? null : new LevelledTiles(city.level.ground, under), streams = new StreamCells(city.read.toStream, city.read.overStream) };
         if (boarded) return ground;
         (ground.quay, ground.seaward) = (life.plan.quay, life.plan.seaward);
         (ground.pier, ground.pierHalf, ground.underPier) = ((life.plan.quayEnd - life.plan.quay).magnitude, FreshLife.QuayHalf, FreshLife.UnderTheBoards);
