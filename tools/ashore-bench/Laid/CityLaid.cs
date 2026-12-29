@@ -8,7 +8,8 @@ using UnityEngine;
 
 public sealed class CityLaid
 {
-    public const float Near = 150f, Middle = 400f, WorksNear = EarthworksLaid.WholeTo, WorksMiddle = EarthworksLaid.PaintedTo;
+    public const float Near = 150f, Middle = 400f, WorksNear = EarthworksLaid.WholeTo;
+    public static float WorksMiddle => EarthworksLaid.PaintedTo;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly CityPlan plan;
     readonly CityBlocks blocks = new();

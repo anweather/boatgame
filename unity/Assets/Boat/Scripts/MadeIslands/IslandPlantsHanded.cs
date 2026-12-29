@@ -9,7 +9,7 @@ public static class IslandPlantsHanded
     public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
         string biome = shape.recipe.biome.id;
-        if (!IslandPlantsSwitch.On || sites?.city != null && !SleepingBody.Is(shape.recipe) || PlantRules.Of(biome) == null) return null;
+        if (!IslandPlantsSwitch.On || sites?.city != null && !SleepingBody.Is(shape.recipe) && shape.lived == null || PlantRules.Of(biome) == null) return null;
         int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground, PrevailingWind.From(worldSeed, plan.centre));
@@ -24,7 +24,8 @@ public static class IslandPlantsHanded
         }
         if (sites?.city != null) RoundTheCity(planted, sites.city);
         if (sites != null)
-            foreach (var s in sites.sites) planted.rounds.Add(new PlantedIsland.Round { at = s.at, reach = s.type.radius * SiteShare });
+            foreach (var s in sites.sites)
+                if (shape.lived == null || s.type.work != SiteWork.City) planted.rounds.Add(new PlantedIsland.Round { at = s.at, reach = s.type.radius * SiteShare });
         if (sites?.city == null && growth.trail.points.Count > 1)
         {
             planted.view = growth.trail.view;
@@ -37,10 +38,21 @@ public static class IslandPlantsHanded
                 for (int k = 1; k < run.Count; k++) planted.Add(run[k - 1], run[k], PlantedIsland.TroddenHalf);
             }
         }
+        if (shape.lived != null) Living(planted, shape.lived);
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
         return growth;
+    }
+
+    static void Living(PlantedIsland planted, GrownLand grown)
+    {
+        planted.living = grown;
+        foreach (var t in grown.tracks)
+        {
+            planted.streets.Add(new PlantedIsland.Street { line = t.line, half = t.half, wear = PlantedIsland.TroddenWear });
+            for (int k = 1; k < t.line.Count; k++) planted.Add(t.line[k - 1], t.line[k], t.half);
+        }
     }
 
     static void RoundTheCity(PlantedIsland planted, CityPlan city)

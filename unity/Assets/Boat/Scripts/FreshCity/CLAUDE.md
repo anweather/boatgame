@@ -8,6 +8,7 @@ anything that lays today's plan.
 |---|---|---|
 | 1 the land | `FreshIsland`, `FreshLand` | an island's hills, then years of water over them (`LandPlan/Erosion`); `TideFlats`: mud and creeks for a city in the tide |
 | 2 the land read | `LandRead` | slope, streams and what they flood, ridges, lee, ships' water, the best harbour |
+| 2b life, only with `-life-first` (#1807) | `LivingLand`, `GrownPatches`, `LivingHerds`, `LivingTold` | what grew and lived before the city: water, soil, sun, salt and grazing, six kinds of growth, great old trees, the herds' places and tracks; told as `GrownLand` for the planting |
 | 3 districts | `Districts` | the few places the rest hangs on, then rough shapes, each with its reason in one line |
 | 4 main ways | `MainWays` | the easiest ways between them, bridges |
 | 5 the ground levelled | `Levelled`, `FreshTerraces` | courts, terraces for rows of houses, a level strip beside each way as far as it is worth it, the walls |

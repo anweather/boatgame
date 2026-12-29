@@ -44,7 +44,7 @@ public sealed partial class IslandPlanting
     {
         var planted = plan.planted;
         if (planted.over is { } over) return Lay(planted, over, Heights(over, n, step, plan.half), n, step, plan.half, solid);
-        if (!WorkKept.On || planted.bySquares) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
+        if (!WorkKept.On || planted.bySquares || planted.living != null) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
         planted.home?.Ready();
         string print = PrintOf(plan, n, solid);
         IslandPlanting kept = null;
@@ -95,7 +95,7 @@ public sealed partial class IslandPlanting
 
     public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
-        var rules = PlantRules.Of(planted.biome);
+        var rules = planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome);
         if (rules == null) return null;
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         planted.home?.Ready();
@@ -138,6 +138,7 @@ public sealed partial class IslandPlanting
                 Take(p.Local, p.stem + 1f);
                 shade.Add(new PalmPlan.Standing { foot = p.Local, crown = p.Local, footReach = p.stem * 1.6f, crownReach = p.kind == IslandPlant.UncutTree ? 13f : 6f });
             }
+        if (planted.living != null) Standing(planted.living.Stood);
         foreach (var mark in PathMarks.Lay(planted, At))
         {
             pieces.Add(mark);
@@ -228,6 +229,7 @@ public sealed partial class IslandPlanting
             at.look = made.GroundAt(p);
             if (at.look == MadeLook.Cliff && at.slope < GreenBank) at.look = made.UnderAt(p, out _);
         }
+        if (planted.living != null) at.living = planted.living.At(p);
         float shelter = Read(sheltered, m, Coarse, half, p);
         at.sheltered = WindPruned.Sheltered(shelter);
         at.exposed = Mathf.Clamp01(PlantFields.Step(0.02f, -0.12f, shelter) * 0.7f + 0.5f * PlantFields.Step(0.55f, 1f, at.high));

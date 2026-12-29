@@ -26,6 +26,8 @@ public static class Program
             for (float y = 9f; y >= -9f; y -= 1f) Console.WriteLine(string.Join(" ", Enumerable.Range(-9, 19).Select(x => $"{city.level.ground[at + new Vector2(x, y)]:0.0}/{city.level.owner[city.level.ground.CellOf(at + new Vector2(x, y))]}".PadLeft(9))));
         }
         if (what == "map") Map(folder, int.Parse(args[2]));
+        if (what == "living")
+            foreach (int s in args.Skip(2).Select(int.Parse)) Living.Write(Directory.CreateDirectory(Path.Combine(folder, s.ToString())).FullName, s);
     }
 
     public static double Spent() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;

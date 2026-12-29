@@ -24,6 +24,7 @@ public sealed class IslandShape
     public IslandMark mark;
     public WindClipped clipped;
     public FirstGround worn;
+    public GrownLand lived;
 
     public IslandShape(IslandRecipe recipe)
     {
