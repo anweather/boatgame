@@ -15,7 +15,7 @@ public static class LifePair
     static string Marks(FreshCity city, FreshCity now)
     {
         var living = now.read.living;
-        bool Followed(FreshWay w, int k) => living.Trod(living.living.Land.CellOf(w.Flat(k))) && w.why.EndsWith(MainWays.Beaten);
+        bool Followed(FreshWay w, int k) => living.Trod(living.living.Land.CellOf(w.Flat(k))) && w.beaten;
         var kept = living.trees.Select(t => (t.at, on: city.level.ways.Min(w => w.Nearest(t.at, out _) - w.half) < LivingAsked.Roots - 1f || city.plots.all.Any(p => new SquareOblong(p.at, p.front, p.wide, p.deep).Off(t.at) < LivingAsked.Roots - 0.5f), square: city.level.courts.Exists(c => c.kind == Levelled.UnderATree && c.at == t.at)));
         var tracks = city.ways.all.SelectMany(w => Enumerable.Range(1, w.line.Count - 1).Where(k => Followed(w, k) && Followed(w, k - 1)).Select(k => $"[{Maps.P(w.Flat(k - 1))},{Maps.P(w.Flat(k))}]"));
         var fields = city.districts.FieldPatches(0).Select(f => $"[{Maps.N(f.at.x)},{Maps.N(f.at.y)},{Maps.N(f.radius)}]");
@@ -35,22 +35,9 @@ public static class LifePair
         LivingChanged.Of(now);
         double life = Took(() => new LivingLand(now.read)), asked = Took(() => new LivingAsked(now.read.living.living)), changed = Took(() => LivingChanged.Of(now)), without = Took(() => Laid(seed, false)), with = Took(() => Laid(seed, true));
         Console.WriteLine($"  took: what grows and lives {life:0.00} s, asked by the planner {asked:0.00} s, what people changed {changed:0.00} s; the whole city {without:0.00} s without, {with:0.00} s with (what people changed not in it)");
-        foreach (var (name, city) in new[] { ("was", was), ("now", now) })
-        {
-            string to = Directory.CreateDirectory(Path.Combine(folder, name)).FullName;
-            Maps.Write(to, seed, city.ways);
-            Maps.Level(to, "7", city.level, city.streets, city.plots);
-            Living.Write(to, seed, now.read.living.living);
-            File.WriteAllText(to + "/marks.json", Marks(city, now));
-            if (city != now) continue;
-            var lived = LivingChanged.Of(now);
-            var land = now.read.land.worn;
-            byte At(int c, Func<LivingHere, float> of) => land.v[c] <= 0f ? (byte)0 : (byte)of(lived.At(land.At(c)));
-            File.WriteAllBytes(to + "/grows.u8", Enumerable.Range(0, land.v.Length).Select(c => At(c, h => (int)h.grows)).ToArray());
-            File.WriteAllBytes(to + "/left.u8", Enumerable.Range(0, land.v.Length).Select(c => At(c, h => h.left * 255f)).ToArray());
-            File.WriteAllText(to + "/lived.json", $"{{\"stood\":[{string.Join(",", lived.stood.Select(s => $"[\"{s.kind}\",{Maps.N(s.at.x)},{Maps.N(s.at.y)}]"))}],\"tracks\":[{string.Join(",", lived.tracks.Select(t => $"[{string.Join(",", t.line.Select(Maps.P))}]"))}]}}");
-            Console.WriteLine($"  kept: {lived.Bytes / 1024} KB; {string.Join(", ", lived.stood.GroupBy(s => s.kind).Select(g => g.Count() + " " + g.Key))}; {lived.tracks.Count} tracks");
-        }
+        var lived = LivingChanged.Of(now);
+        Written(folder, seed, was, now, lived);
+        Console.WriteLine($"  kept: {lived.Bytes / 1024} KB; {string.Join(", ", lived.stood.GroupBy(s => s.kind).Select(g => g.Count() + " " + g.Key))}; {lived.tracks.Count} tracks");
         Console.WriteLine($"seed {seed}: homes {was.plots.Houses} to {now.plots.Houses}, streets {was.level.ways.Sum(w => w.Length):0} to {now.level.ways.Sum(w => w.Length):0} m; both laid in {Program.Spent() - began:0.0} s");
         Vector2 a = Vector2.zero;
         foreach (var (what, from, to) in new[] { ("landing", was.districts.quay, now.districts.quay), ("market", was.districts.market, now.districts.market), ("great house", was.districts.great, now.districts.great), ("works", was.districts.works, now.districts.works), ("fields", was.districts.fields, now.districts.fields), ("gardens", was.districts.Kind(Districts.Gardens).at, now.districts.Kind(Districts.Gardens).at), ("upper town", was.districts.Kind(Districts.Upper).at, now.districts.Kind(Districts.Upper).at) })
@@ -67,6 +54,24 @@ public static class LifePair
         {
             var promises = new CityPromises(city);
             Console.WriteLine($"  {name}: {promises.all.Count(p => p.Kept)} of {promises.all.Count} promises kept; not {string.Join("; ", promises.all.Where(p => !p.Kept).Select(p => p.name + ": " + p.wrong[0]))}");
+        }
+    }
+
+    public static void Written(string folder, int seed, FreshCity was, FreshCity now, GrownLand lived)
+    {
+        foreach (var (name, city) in new[] { ("was", was), ("now", now) })
+        {
+            string to = Directory.CreateDirectory(Path.Combine(folder, name)).FullName;
+            Maps.Write(to, seed, city.ways);
+            Maps.Level(to, "7", city.level, city.streets, city.plots);
+            Living.Write(to, seed, now.read.living.living);
+            File.WriteAllText(to + "/marks.json", Marks(city, now));
+            if (city != now) continue;
+            var land = now.read.land.worn;
+            byte At(int c, Func<LivingHere, float> of) => land.v[c] <= 0f ? (byte)0 : (byte)of(lived.At(land.At(c)));
+            File.WriteAllBytes(to + "/grows.u8", Enumerable.Range(0, land.v.Length).Select(c => At(c, h => (int)h.grows)).ToArray());
+            File.WriteAllBytes(to + "/left.u8", Enumerable.Range(0, land.v.Length).Select(c => At(c, h => h.left * 255f)).ToArray());
+            File.WriteAllText(to + "/lived.json", $"{{\"stood\":[{string.Join(",", lived.stood.Select(s => $"[\"{s.kind}\",{Maps.N(s.at.x)},{Maps.N(s.at.y)}]"))}],\"tracks\":[{string.Join(",", lived.tracks.Select(t => $"[{string.Join(",", t.line.Select(Maps.P))}]"))}]}}");
         }
     }
 }

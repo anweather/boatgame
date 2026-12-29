@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The rules of an island that had its life before its city (#1807): the same plants as its kind's own, laid where the land is said to grow them (LivingHere) and not by drifts alone. On green downs: oaks where the wood is, with bluebells and boughs in its shade and bracken at its edge, none in the open; hawthorn and gorse in the scrub that closes its edge; a tall meadow where few graze and short turf with daisies and anthills where many do; plumed grass for reeds; flints and stones where the chalk is bare. Where the water's dirt stays (#1819, washed) the flowers and the tall grass are thin on gravel, thorns stand along a gravelly bed, and mud bears a rich wet meadow.
+// The rules of an island that had its life before its city (#1807), the green downs' here and the other grounds' in PlantRulesLivingKinds: the same plants as its kind's own, laid where the land is said to grow them (LivingHere) and not by drifts alone. On green downs: oaks where the wood is, with bluebells and boughs in its shade and bracken at its edge, none in the open; hawthorn and gorse in the scrub that closes its edge; a tall meadow where few graze and short turf with daisies and anthills where many do; plumed grass for reeds; flints and stones where the chalk is bare. Where the water's dirt stays (#1819, washed) the flowers and the tall grass are thin on gravel, thorns stand along a gravelly bed, and mud bears a rich wet meadow.
 public static partial class PlantRules
 {
     const string LivingBiome = "downs";
@@ -10,7 +10,7 @@ public static partial class PlantRules
 
     static readonly PlantRule[] washed = Washed();
 
-    public static PlantRule[] Living(string biome, bool onWhatWaterLeft = false) => biome != LivingBiome ? Of(biome) : onWhatWaterLeft ? washed : living;
+    public static PlantRule[] Living(string biome, bool onWhatWaterLeft = false) => biome != LivingBiome ? livingKinds.TryGetValue(biome ?? "", out var kind) ? kind : Of(biome) : onWhatWaterLeft ? washed : living;
 
     static PlantRule[] Washed()
     {
@@ -35,8 +35,9 @@ public static partial class PlantRules
         return all.ToArray();
     }
 
-    public static LivingHere Lives(LivingHere said, PlantPlace at)
+    public static LivingHere Lives(LivingHere said, PlantPlace at, string biome = LivingBiome)
     {
+        if (biome != LivingBiome) return said.any ? said : Beyond(biome, at);
         if (said.any && (said.grows != Grows.Strand || at.Beach || !at.Dry)) return said;
         var kind = Hanger(at) > 0.5f ? Grows.Wood : S(0.35f, 0.6f, at.glade) * at.exposed > 0.3f ? Grows.Scrub : Grows.Meadow;
         return new LivingHere { any = true, grows = kind, left = 1f, grazed = S(0.4f, 0.7f, at.wide) };

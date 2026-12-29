@@ -33,6 +33,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/FreshCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LandFirstTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LivingCityTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LifeEverywhereTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LivingLandTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LifeFirstOffTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/DirtStaysTests.cs" Project="freshcity" />

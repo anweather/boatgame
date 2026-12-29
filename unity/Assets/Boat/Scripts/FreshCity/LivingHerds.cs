@@ -12,6 +12,20 @@ public sealed class BeastPlace
     public string why;
 }
 
+public sealed class HauntRow
+{
+    public Haunt haunt;
+    public int most;
+    public float apart, reach;
+    public string why;
+    public System.Func<int, float> worth;
+}
+
+public struct HauntShares
+{
+    public LandField meadow, wood, reed, fromWater;
+}
+
 public sealed class BeastTrack
 {
     public readonly List<Vector2> line = new();
@@ -36,12 +50,10 @@ public sealed class LivingHerds
         this.living = living;
         read = living.read;
         land = living.Land;
-        Chosen(Haunt.Drink, MostDrinks, DrinksApart, 6f, "a low bank with open ground beside it", c =>
-        {
-            if (read.toStream.v[c] is < 1f or > 7f || read.overStream.v[c] > DrinkOver || read.slope.v[c] > DrinkSlope || land.v[c] < 1.2f) return 0f;
-            return 1f + living.soil.v[c] * 0.5f - read.slope.v[c] * 4f - living.salt.v[c];
-        });
+        Chosen(living.life.Drinks(living));
     }
+
+    void Chosen(HauntRow row) => Chosen(row.haunt, row.most, row.apart, row.reach, row.why, row.worth);
 
     public IEnumerable<BeastPlace> Of(Haunt haunt) => places.FindAll(p => p.haunt == haunt);
 
@@ -68,7 +80,7 @@ public sealed class LivingHerds
     {
         if (land.v[b] < 0.7f) return float.MaxValue;
         float grade = Mathf.Abs(land.v[b] - land.v[a]) / step;
-        if (grade > SteepestTrack || read.slope.v[b] > SteepestTrack * AsSteepAs) return float.MaxValue;
+        if (grade > living.life.SteepestTrack || read.slope.v[b] > living.life.SteepestTrack * AsSteepAs) return float.MaxValue;
         return step * (1f + grade * grade * 60f + read.slope.v[b] * 1.2f + (read.toStream.v[b] < 1f ? OverWater : 0f));
     }
 
@@ -92,16 +104,11 @@ public sealed class LivingHerds
         var meadow = Share(Grows.Meadow, 34f);
         var wood = Share(Grows.Wood, 18f);
         var reed = Share(Grows.Reed, 26f);
-        Chosen(Haunt.Graze, MostGraze, GrazeApart, GrazeReach, "level deep grass within a walk of water", c => living.grows[c] == Grows.Meadow && meadow.v[c] > 0.6f && read.slope.v[c] < 0.16f && fromWater.v[c] < Walks ? living.herds.v[c] + meadow.v[c] + living.soil.v[c] * 0.4f - living.salt.v[c] * 0.6f : 0f);
-        Chosen(Haunt.Lie, MostLie, LieApart, 9f, "the wood's edge out of the wind, where they see who comes", c => living.grows[c] == Grows.Wood && wood.v[c] is > 0.4f and < 0.75f && fromWater.v[c] < Walks && read.slope.v[c] < 0.24f ? 0.6f + read.shelter.v[c] + living.sun.v[c] * 0.4f : 0f);
-        Chosen(Haunt.Salt, MostSalt, SaltApart, 8f, "a low shore out of the wind, where they lick the salt", c => living.grows[c] is Grows.Strand or Grows.Bed && living.toSea.v[c] is > 6f and < 16f && read.slope.v[c] < 0.16f ? 1f + Quiet(land.At(c)) * SaltLee - read.slope.v[c] * 3f : 0f);
-        Chosen(Haunt.Warren, MostWarrens, WarrenApart, 12f, "a dry bank in the sun, soil deep enough to dig", c => living.grows[c] is Grows.Meadow or Grows.Scrub && read.slope.v[c] is > 0.13f and < 0.34f && living.wet.v[c] < 0.4f && living.soil.v[c] > 0.3f ? living.sun.v[c] * 1.4f + living.soil.v[c] - living.salt.v[c] * 0.5f : 0f);
-        Chosen(Haunt.Geese, MostGeese, GeeseApart, 14f, "short grass beside the reeds", c => living.grows[c] == Grows.Meadow && reed.v[c] > 0.12f ? reed.v[c] * 3f + meadow.v[c] : 0f);
-        Chosen(Haunt.Gulls, MostGulls, GullsApart, 12f, "bare chalk over the sea, where nothing climbs", c => living.grows[c] == Grows.Bare && living.toSea.v[c] < 40f && land.v[c] > 7f && read.slope.v[c] > 0.6f ? 1f + Mathf.Min(1f, land.v[c] / 30f) : 0f);
+        foreach (var row in living.life.Haunts(living, new HauntShares { meadow = meadow, wood = wood, reed = reed, fromWater = fromWater })) Chosen(row);
         Tread();
     }
 
-    float Quiet(Vector2 p) => Mathf.Clamp01(Vector2.Dot(land.Rises(p, 60f).normalized, read.land.weatherFrom) * 0.5f + 0.5f);
+    public float Quiet(Vector2 p) => Mathf.Clamp01(Vector2.Dot(land.Rises(p, 60f).normalized, read.land.weatherFrom) * 0.5f + 0.5f);
 
     LandField Share(Grows of, float round)
     {
@@ -186,7 +193,7 @@ public sealed class LivingHerds
         for (int passes = 6; passes >= 0; passes -= 2)
         {
             var eased = FreshLines.Even(FreshLines.Eased(line, passes), LineEvery);
-            if (passes > 0 && Steepest(eased) > SteepestTrack) continue;
+            if (passes > 0 && Steepest(eased) > living.life.SteepestTrack) continue;
             track.line.AddRange(passes == 0 ? plain : eased);
             break;
         }

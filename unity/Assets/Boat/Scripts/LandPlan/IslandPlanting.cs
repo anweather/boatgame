@@ -241,7 +241,7 @@ public sealed partial class IslandPlanting
         at.wide = PlantFields.At(planted.seed, 1, p, PlantFields.Wide);
         at.glade = PlantFields.At(planted.seed, 2, p, PlantFields.Glade);
         at.bed = PlantFields.At(planted.seed, 3, p, PlantFields.Bed);
-        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at);
+        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at, planted.biome);
         return at;
     }
 

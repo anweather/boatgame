@@ -18,13 +18,13 @@ public static class LivingTold
 
     public static float[] Grazed(LivingLand living) => System.Array.ConvertAll(living.herds.v, GrownLand.Grazes);
 
-    public static List<LivingStood> Trees(LivingLand living) => living.trees.ConvertAll(t => Tree(t, living.Seed));
+    public static List<LivingStood> Trees(LivingLand living) => living.trees.FindAll(t => !t.stoodAlready).ConvertAll(t => Tree(t, living.Seed));
 
     public static List<GrownTrack> Tracks(LivingLand living) => living.beasts.tracks.ConvertAll(t => new GrownTrack { line = new List<Vector2>(t.line), half = Mathf.Min(TrackMost, TrackLeast + TrackEach * t.trod) });
 
     static LivingStood Tree(GreatTree t, int seed)
     {
         int x = Mathf.RoundToInt(t.at.x), y = Mathf.RoundToInt(t.at.y);
-        return new LivingStood { old = true, kind = IslandPlant.Oak, shape = (byte)(Seeded.Unit(seed, x, y, 1825) * 3f), at = t.at, size = t.size, high = t.size, turn = Seeded.Unit(seed, x, y, 1826) * 360f, stem = t.stem, crown = t.crown, sunk = TreeSunk };
+        return new LivingStood { old = true, kind = t.kind, shape = (byte)(Seeded.Unit(seed, x, y, 1825) * t.shapes), at = t.at, size = t.size, high = t.size, turn = Seeded.Unit(seed, x, y, 1826) * 360f, stem = t.stem, crown = t.crown, sunk = TreeSunk };
     }
 }
