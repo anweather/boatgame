@@ -1118,6 +1118,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
     C79). The island's ground is read through its own locked tiles (`MadeGround`). `CITY sums on a worker` says what each
     part took (`GameClock.WorkerSeconds`). The ground is drawn once at the end (before C78 the square's skin was drawn
     twice: once before the market's floor was added to it).
+  - **Its island stands (#1818):** the city waits for its own island's ground, drawn and solid (`RaisedIsland.Stands`), in its own scene as
+    in the world; never for `Islands.Ready`, which also waits for the fine rock, plants and stones near the eye (14 s on the giant's
+    island, which nothing of a city stands on). What measures a city's scene waits for those itself (`CityWalkAsked`).
   - **Made a few a frame (C79):** once the island is raised the meshes, colliders and objects are made as jobs within
     `BudgetMs` (2 ms since #1647, 4 when measured below) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
     the ground's tiles, the quay, the waterfront and each building tile's far shape (its LOD the far mesh alone, which

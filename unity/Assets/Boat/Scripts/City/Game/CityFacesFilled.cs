@@ -107,10 +107,10 @@ public static class CityFacesFilled
             get
             {
                 var isles = global::Islands.Instance;
-                if (isles == null || !isles.Ready || placed == null) return false;
+                if (isles == null || placed == null) return false;
                 var at = World.InScene(placed.centre);
-                foreach (var p in isles.Plans)
-                    if ((p.centre - at).sqrMagnitude < 1f && p.made != null) return true;
+                foreach (var b in isles.Raised)
+                    if ((b.plan.centre - at).sqrMagnitude < 1f && b.plan.made != null) return b.Stands;
                 return false;
             }
         }
