@@ -11,6 +11,7 @@ public sealed class LaidFirst
     public StreetBeds beds;
     public List<Earthwork> works;
     public float townsBehind;
+    public GrownLand lived;
 }
 
 public interface ILandFirst

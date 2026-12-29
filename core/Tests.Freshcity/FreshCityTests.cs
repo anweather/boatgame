@@ -1,24 +1,28 @@
-// What each step of a fresh city promises (#1792), on three islands: the land runs down to the sea, the harbour holds a ship, each district says why, the main ways reach every place, what is dug is about what is raised, every block hangs together and no end is without a reason, each house stands at its street's height and in nobody's way, and the same island gives the same city.
+// What each step of a fresh city promises (#1792), on three islands: the land runs down to the sea, the harbour holds a ship, each district says why, the main ways reach every place, what is dug is about what is raised, every block hangs together and no end is without a reason, each house stands at its street's height and in nobody's way, and the same island gives the same city. All of it with the island's life before the city too (#1807).
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[TestFixture(false), TestFixture(true)]
 public class FreshCityTests
 {
     static readonly int[] Seeds = { 18, 23, 7 };
-    static readonly Dictionary<int, FreshCity> made = new();
+    static readonly Dictionary<(int, bool), FreshCity> made = new();
+    readonly bool lifeFirst;
 
-    static FreshCity Of(int seed)
+    public FreshCityTests(bool lifeFirst) => this.lifeFirst = lifeFirst;
+
+    FreshCity Of(int seed)
     {
         lock (made)
         {
-            if (!made.TryGetValue(seed, out var city)) made[seed] = city = Made(seed);
+            if (!made.TryGetValue((seed, lifeFirst), out var city)) made[(seed, lifeFirst)] = city = Made(seed);
             return city;
         }
     }
 
-    static FreshCity Made(int seed) => new(FreshIsland.Shape(Chalk.land, seed), new Vector2(0.6f, 0.8f), seed, Chalk);
+    FreshCity Made(int seed) => new(FreshIsland.Shape(Chalk.land, seed), new Vector2(0.6f, 0.8f), seed, Chalk, lifeFirst);
 
     static CityRecipe Chalk => CityRecipes.Kept("chalk");
 

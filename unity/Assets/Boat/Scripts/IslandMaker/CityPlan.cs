@@ -46,7 +46,7 @@ public sealed class CityPlan
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
     public bool floatingQuay, spread, wornEdges, boarded, rock, lashed, uncut, hall = true;
-    public readonly List<Vector3> planted = new();
+    public readonly List<Vector3> planted = new(), oldTrees = new();
     public SquareForm marketForm;
     public readonly List<SquareOblong> pans = new(), hards = new();
     public readonly List<(Vector2 at, Vector2 way, float half, float high, bool jaw)> bones = new();

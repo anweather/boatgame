@@ -630,6 +630,7 @@ public sealed class IslandShape
         site = from.site;
         water = from.water;
         worn = from.worn;
+        lived = from.lived;
     }
 
     public bool BehindABank(Vector2 p)

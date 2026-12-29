@@ -1796,6 +1796,8 @@
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LifeFirst.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingAsked.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingChanged.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LivingHerds.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LivingLand.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LivingTold.cs"                              Module="freshcity" />

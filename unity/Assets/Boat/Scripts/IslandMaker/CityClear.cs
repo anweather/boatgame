@@ -70,7 +70,7 @@ public static class CityClear
 
     public static bool AtTheWall(CityPlan plan, Vector2 at) => plan.wall != null && plan.wall.Stands && plan.wall.Nearest(at) < plan.wall.style.Outer + WallClear;
 
-    public static bool Free(CityPlan plan, Vector2 at) => !OnAWay(plan, at) && !AtADoor(plan, at) && !AtAMooring(plan, at) && !InABuilding(plan, at) && !AtTheWall(plan, at);
+    public static bool Free(CityPlan plan, Vector2 at) => !OnAWay(plan, at) && !AtADoor(plan, at) && !AtAMooring(plan, at) && !InABuilding(plan, at) && !AtTheWall(plan, at) && !plan.oldTrees.Exists(t => (new Vector2(t.x, t.y) - at).sqrMagnitude < (t.z + Apart) * (t.z + Apart));
 
     public static bool ClearOfOthers(CityPlan plan, Vector2 at)
     {

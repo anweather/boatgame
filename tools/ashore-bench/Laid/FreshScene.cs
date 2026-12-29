@@ -36,6 +36,7 @@ public static class FreshScene
             var city = new FreshCity(shape, from, seed, recipe);
             towns = CityTowns.Lay(city, TownsAsked(recipe.kind), seed);
             city.life.Give(shape);
+            shape.lived = LivingChanged.Of(city);
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);
         }

@@ -23,6 +23,12 @@ public static class Living
     {
         Of(seed, out _);
         var living = Of(seed, out double took);
+        Write(folder, seed, living);
+        Said(seed, living, took);
+    }
+
+    public static void Write(string folder, int seed, LivingLand living)
+    {
         var read = living.read;
         var h = living.Land;
         Maps.Field(folder + "/worn.f32", h);
@@ -34,6 +40,11 @@ public static class Living
         o.Append(",\"places\":[" + string.Join(",", living.beasts.places.Select(p => $"{{\"haunt\":\"{p.haunt}\",\"at\":{Maps.P(p.at)},\"why\":\"{p.why}\"}}")) + "]");
         o.Append(",\"tracks\":[" + string.Join(",", living.beasts.tracks.Select(t => $"{{\"trod\":{t.trod},\"line\":[{string.Join(",", t.line.Select(Maps.P))}]}}")) + "]}");
         File.WriteAllText(folder + "/living.json", o.ToString());
+    }
+
+    static void Said(int seed, LivingLand living, double took)
+    {
+        var read = living.read;
         int dry = living.grows.Count(g => g != Grows.Nothing);
         Console.WriteLine($"living, seed {seed}: {took:0.00} s of planning; {string.Join(", ", living.grows.Where(g => g != Grows.Nothing).GroupBy(g => g).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {100f * g.Count() / dry:0}%"))}");
         foreach (var t in living.trees) Console.WriteLine($"  tree {t.at.x:0},{t.at.y:0} {t.size:0.00}: {t.why}; {(t.at - read.harbour.shore).magnitude:0} m from the quay");

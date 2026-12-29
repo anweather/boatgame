@@ -236,3 +236,7 @@ These are red on `develop` (23de77597) as well, each run there, and were left:
 ![the bone city in world 26](../research/looks/more-city-kinds/bone-in-the-world.jpg)
 ![the city of old ships from 300 m](../research/looks/ships-in-the-world/from-300-by-day.jpg)
 ![the mushroom city in world 12](../research/looks/city-of-caps/in-the-world.jpg)
+
+## What grew there first (`-life-first`, #1807, off)
+
+Start A with ` -life-first -island-plants` after it: the chalk island gets its woods, meadows, reeds, great old trees and beasts' tracks before the city, and the city is planned round them. What to look for, what moved and why, and what it costs: `docs/research/looks/life-before-the-city/README.md`.

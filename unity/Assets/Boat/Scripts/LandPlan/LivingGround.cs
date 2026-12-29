@@ -19,6 +19,7 @@ public struct LivingStood
     public byte shape;
     public Vector2 at;
     public float size, high, turn, stem, crown, sunk;
+    public bool old;
 }
 
 public interface ILivingGround

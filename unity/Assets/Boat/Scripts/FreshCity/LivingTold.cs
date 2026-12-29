@@ -8,22 +8,23 @@ public static class LivingTold
 
     public static GrownLand Of(LivingLand living)
     {
-        var land = living.Land;
-        var to = new GrownLand { wide = land.wide, cell = land.cell, from = land.from, seed = living.Seed, grows = new byte[land.v.Length], left = new byte[land.v.Length], grazed = new byte[land.v.Length] };
-        for (int c = 0; c < to.grows.Length; c++)
-        {
-            to.grows[c] = (byte)living.grows[c];
-            to.left[c] = 255;
-            to.grazed[c] = GrownLand.Grazes(living.herds.v[c]);
-        }
-        foreach (var t in living.trees) to.stood.Add(Tree(t, living.Seed));
-        foreach (var t in living.beasts.tracks) to.tracks.Add(new GrownTrack { line = new List<Vector2>(t.line), half = Mathf.Min(TrackMost, TrackLeast + TrackEach * t.trod) });
+        var left = new float[living.grows.Length];
+        System.Array.Fill(left, 1f);
+        var to = new GrownLand(living.Land, living.Seed, living.grows, left, Grazed(living));
+        to.stood.AddRange(Trees(living));
+        to.tracks.AddRange(Tracks(living));
         return to;
     }
+
+    public static float[] Grazed(LivingLand living) => System.Array.ConvertAll(living.herds.v, GrownLand.Grazes);
+
+    public static List<LivingStood> Trees(LivingLand living) => living.trees.ConvertAll(t => Tree(t, living.Seed));
+
+    public static List<GrownTrack> Tracks(LivingLand living) => living.beasts.tracks.ConvertAll(t => new GrownTrack { line = new List<Vector2>(t.line), half = Mathf.Min(TrackMost, TrackLeast + TrackEach * t.trod) });
 
     static LivingStood Tree(GreatTree t, int seed)
     {
         int x = Mathf.RoundToInt(t.at.x), y = Mathf.RoundToInt(t.at.y);
-        return new LivingStood { kind = IslandPlant.Oak, shape = (byte)(Seeded.Unit(seed, x, y, 1825) * 3f), at = t.at, size = t.size, high = t.size, turn = Seeded.Unit(seed, x, y, 1826) * 360f, stem = t.stem, crown = t.crown, sunk = TreeSunk };
+        return new LivingStood { old = true, kind = IslandPlant.Oak, shape = (byte)(Seeded.Unit(seed, x, y, 1825) * 3f), at = t.at, size = t.size, high = t.size, turn = Seeded.Unit(seed, x, y, 1826) * 360f, stem = t.stem, crown = t.crown, sunk = TreeSunk };
     }
 }

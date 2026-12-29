@@ -45,6 +45,7 @@ public sealed class Levelled
     public float MarketRadius => Recipe.market.radius;
     public float GreatRadius => Recipe.great.radius;
 
+    public const string UnderATree = "old tree";
     public const int ShownRound = 4, ShortestWall = 7, BankPasses = 6;
 
     public readonly MainWays main;
@@ -71,6 +72,7 @@ public sealed class Levelled
         Court("landing", Inland ? "where the road comes in" : "the landing", d.quay - d.seaward * 6f, Inland ? GateRadius : QuayRadius, 3f, Recipe.landing);
         Court("market", "the market", d.market, MarketRadius, 9f, Recipe.market.square);
         Court("great", Recipe.great.court, d.great, GreatRadius, 5f, Recipe.great.square);
+        if (main.under is { } old) courts.Add(new FreshCourt { kind = UnderATree, name = "the old oak", at = old.at, radius = LivingAsked.SquareRound, ring = 1.5f, y = Mathf.Max(OverSea, before[old.at]) });
         if (read.caps.Count > 0) read.caps.RemoveAll(c => courts.Exists(o => o.Off(c.At) < c.Round + FelledBy) || BeforeTheShips(c.At) || main.all.Exists(w => w.Nearest(c.At, out _) < w.half + c.Round + FelledBy));
         hard = new FreshWay { name = Inland ? "Town's End" : "The Hard", why = Inland ? "where the road comes in" : "from the ships to the landing", main = true, rank = RoadRank.Major, half = Inland ? Recipe.streets.mainHalf : 4f };
         float low = Inland ? Mathf.Max(OverSea, before[d.read.harbour.shore]) : OverDeck;
@@ -159,7 +161,7 @@ public sealed class Levelled
                     {
                         var p = at + way * y + side * x;
                         (low, high) = (Mathf.Min(low, before[p]), Mathf.Max(high, before[p]));
-                        if (!Kept(p, false)) wet += 1f;
+                        if (!Kept(p, false) || read.living.OnRoots(p)) wet += 1f;
                         clear = clear && !ways.Exists(w => w.Within(p, w.half + 1f));
                     }
                 float cost = Mathf.Max(high - c.y, c.y - low) * 2f + (Recipe.great.deeps[0] - deep) * 0.12f + wet * 3f - Vector2.Dot(-way, (main.districts.market - c.at).normalized) * Recipe.great.faces + (clear ? 0f : 60f);
@@ -293,7 +295,7 @@ public sealed class Levelled
 
     static bool Worth(FreshWay w) => w.kind != CityStreetKind.Lane;
 
-    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > read.WavesReach);
+    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && !read.living.OnRoots(p) && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > read.WavesReach);
 
     void Shaped()
     {

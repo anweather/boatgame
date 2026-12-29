@@ -26,7 +26,9 @@ public sealed class LandRead
         public float deepOff, sheltered, ground, water, score;
     }
 
-    public LandRead(FreshLand land)
+    public readonly LivingAsked living;
+
+    public LandRead(FreshLand land, bool lifeFirst = false)
     {
         this.land = land;
         var h = land.worn;
@@ -47,6 +49,8 @@ public sealed class LandRead
         caps = land.recipe.land.caps > 0 ? GreatCap.Grown(this, land.recipe.land.caps) : new();
         toDeep = Deep();
         harbour = BestHarbour();
+        living = new LivingAsked(lifeFirst ? new LivingLand(this) : null);
+        living.Marsh(flood);
     }
 
     public readonly TownSite town;
@@ -55,6 +59,7 @@ public sealed class LandRead
     {
         this.land = land;
         this.town = town;
+        living = over.living;
         (slope, toStream, overStream, ridge, shelter, toDeep, smooth, alongWater, streamAt) = (over.slope, over.toStream, over.overStream, over.ridge, over.shelter, over.toDeep, over.smooth, over.alongWater, over.streamAt);
         springs = over.springs;
         caps = over.caps;

@@ -363,6 +363,8 @@ FreshCity/LashedGround.cs
 FreshCity/LedgeStairs.cs
 FreshCity/Levelled.cs
 FreshCity/LifeFirst.cs
+FreshCity/LivingAsked.cs
+FreshCity/LivingChanged.cs
 FreshCity/LivingHerds.cs
 FreshCity/LivingLand.cs
 FreshCity/LivingTold.cs

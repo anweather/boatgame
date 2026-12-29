@@ -4,7 +4,7 @@ using UnityEngine;
 // An ordinary made island handed its planting (#202, IslandPlantsSwitch): what the planting is told of it (PlantedIsland) from its shape, its sites and its growth's trail, the ground's colours in its kind's patches, and the footpath worn from its landing to its best view, laid as a walker would wear it, its bends rounded, and left out where one of the island's own ways already runs. A great city's island and a kind with no rules are left as they were.
 public static class IslandPlantsHanded
 {
-    public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f;
+    public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f, PavedRim = 3f;
 
     public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
@@ -38,20 +38,39 @@ public static class IslandPlantsHanded
                 for (int k = 1; k < run.Count; k++) planted.Add(run[k - 1], run[k], PlantedIsland.TroddenHalf);
             }
         }
-        if (shape.lived != null) Living(planted, shape.lived);
+        if (shape.lived != null) Living(planted, shape.lived, sites?.city);
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
         return growth;
     }
 
-    static void Living(PlantedIsland planted, GrownLand grown)
+    public static void Living(PlantedIsland planted, GrownLand grown, CityPlan city)
     {
         planted.living = grown;
+        if (city != null)
+            Paved(planted, city);
+        if (city != null)
+            foreach (var p in city.open) planted.rounds.Add(new PlantedIsland.Round { at = p.at, reach = Mathf.Max(p.width, p.depth) * 0.5f });
         foreach (var t in grown.tracks)
         {
             planted.streets.Add(new PlantedIsland.Street { line = t.line, half = t.half, wear = PlantedIsland.TroddenWear });
             for (int k = 1; k < t.line.Count; k++) planted.Add(t.line[k - 1], t.line[k], t.half);
+        }
+    }
+
+    static void Paved(PlantedIsland planted, CityPlan city)
+    {
+        foreach (var a in city.areas)
+        {
+            if (a.form != null)
+                for (int k = 0; k < a.form.rim.Count; k++) planted.Add(a.at, a.form.rim[k], PavedRim);
+            if (a.radius > 0f) planted.Add(a.at, a.at, a.form != null ? a.form.Within : a.radius);
+        }
+        foreach (var p in city.plots)
+        {
+            var along = p.front.normalized * Mathf.Max(0f, (p.depth - p.width) * 0.5f);
+            planted.Add(p.at - along, p.at + along, Mathf.Min(p.width, p.depth) * 0.5f);
         }
     }
 

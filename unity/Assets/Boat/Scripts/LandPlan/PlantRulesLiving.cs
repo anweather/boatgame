@@ -18,6 +18,13 @@ public static partial class PlantRules
         return all.ToArray();
     }
 
+    public static LivingHere Lives(LivingHere said, PlantPlace at)
+    {
+        if (said.any && (said.grows != Grows.Strand || at.Beach || !at.Dry)) return said;
+        var kind = Hanger(at) > 0.5f ? Grows.Wood : S(0.35f, 0.6f, at.glade) * at.exposed > 0.3f ? Grows.Scrub : Grows.Meadow;
+        return new LivingHere { any = true, grows = kind, left = 1f, grazed = S(0.4f, 0.7f, at.wide) };
+    }
+
     static float InMeadow(PlantPlace at) => at.living.Of(Grows.Meadow) * (1f - S(0.15f, 0.5f, at.shade));
 
     static float InTheThorns(PlantPlace at) => Mathf.Max(at.living.Of(Grows.Scrub), at.living.grows == Grows.Wood ? S(0.9f, 0.35f, at.living.left) * S(0f, 0.2f, at.living.left) * 0.5f : 0f);

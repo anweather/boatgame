@@ -229,7 +229,6 @@ public sealed partial class IslandPlanting
             at.look = made.GroundAt(p);
             if (at.look == MadeLook.Cliff && at.slope < GreenBank) at.look = made.UnderAt(p, out _);
         }
-        if (planted.living != null) at.living = planted.living.At(p);
         float shelter = Read(sheltered, m, Coarse, half, p);
         at.sheltered = WindPruned.Sheltered(shelter);
         at.exposed = Mathf.Clamp01(PlantFields.Step(0.02f, -0.12f, shelter) * 0.7f + 0.5f * PlantFields.Step(0.55f, 1f, at.high));
@@ -242,6 +241,7 @@ public sealed partial class IslandPlanting
         at.wide = PlantFields.At(planted.seed, 1, p, PlantFields.Wide);
         at.glade = PlantFields.At(planted.seed, 2, p, PlantFields.Glade);
         at.bed = PlantFields.At(planted.seed, 3, p, PlantFields.Bed);
+        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at);
         return at;
     }
 

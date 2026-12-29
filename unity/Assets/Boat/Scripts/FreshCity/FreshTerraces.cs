@@ -4,7 +4,7 @@ using UnityEngine;
 // The terraces of a fresh city (#1792), part of step 5: streets drawn along the hill where people are to live, one over the other, as far apart as the slope lets a row of houses each side stand (34 m), or a row of shallower ones (30 m), and none where it is too steep. On level ground they run with the nearest main way instead. A line ends where it comes near another, on wet ground, at a court or at its district's edge.
 public static class FreshTerraces
 {
-    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f, Filled = 0.7f, DenseFront = 7f, LooseFront = 10f, StoreyUp = 1f, OffItsStorey = 0.7f, Steers = 0.25f, RowsOfATown = 0.6f;
+    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f, Filled = 0.7f, DenseFront = 7f, LooseFront = 10f, StoreyUp = 1f, OffItsStorey = 0.7f, Steers = 0.25f, RowsOfATown = 0.6f, RowOffATree = 2f;
 
     public static bool Lives(string kind) => kind is Districts.Core or Districts.Upper or Districts.Later or Districts.Poor or Districts.Works or Districts.MarketPlace or Districts.Quay or Districts.Great;
 
@@ -65,7 +65,7 @@ public static class FreshTerraces
     static bool May(Levelled l, Vector2 p)
     {
         var kind = l.main.districts.At(p)?.kind;
-        return kind != null && Lives(kind) && l.before[p] >= l.Recipe.houses.above && !(l.Recipe.great.alone && kind == Districts.Great) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < (Levelled.Dense(l.main.districts.At(p)) ? l.Recipe.terraces.coreSteepest : l.Recipe.terraces.steepest) && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
+        return kind != null && Lives(kind) && l.before[p] >= l.Recipe.houses.above && !(l.Recipe.great.alone && kind == Districts.Great) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < (Levelled.Dense(l.main.districts.At(p)) ? l.Recipe.terraces.coreSteepest : l.Recipe.terraces.steepest) && l.CourtAt(p, 5f) == null && !l.read.living.OnRoots(p, RowOffATree) && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
     }
 
     static float Off(Levelled l, List<FreshWay> found, Vector2 p)
