@@ -290,12 +290,12 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 ## The wings of sailcloth (brief 412, `-town peak-hanging`)
 
 `WingsInPlay` (on the town's object when its place has `MadePlace.wings`): the hands at the rack, the leap, the ground, rock, trees, sea and sky asked for the flight, who has which wing (the keeper's word, told as
-text through `Wing/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
+text through `Wing/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `WingMade`. `WingWhite` is the white of the
 cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everything `Sky.eyeInTheWhite` stops the clouds' march.
 
 - **The rules are plain** (`World/`): `ClothWing` and `WingAir` the flight and its air, `WingFlight` one person's way down, `WingDay` the game's day as that air, `WingCarry` the hands, `WingKeeping` who has which, `WingSeen` bar,
   ribbon and drops. The body under it is `Play/SailorWing.cs`.
-- **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Islandmaker/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
+- **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Integration.Islands/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
   (`BENCH_WING=x,y,z,heading,bank,nose,runs,wet`, scene `peak-whole`). What is to be looked at in Unity: `docs/design/studies/334-a-wing-of-sailcloth/in-the-game/README.md`.
 
 ## A far city comes and goes

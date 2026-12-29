@@ -1206,7 +1206,6 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorksAtTheEdges.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorksAtTheTop.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorksInTheStreets.cs"       Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/Peak/WingMade.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakColours.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingWorks.cs"                 Module="islandmaker" />
@@ -1408,6 +1407,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/ForestVillagePlan.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/GiantLanding.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/GiantTown.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HandedIn.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HulkLanding.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HulkTown.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillage.cs"         Module="islandmaker" />
@@ -2705,6 +2705,7 @@
     <GameModuleFile Include="$(Game)City/Game/VillageSky.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageTalking.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageWet.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/WingMade.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsCloth.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsLaid.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsRoom.cs"                               Module="city" />

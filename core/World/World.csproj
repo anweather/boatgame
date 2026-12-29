@@ -115,6 +115,7 @@
     <Compile Include="$(Game)World/PicturePace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/ComesAndGoes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/SeaStarts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/WingMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/ReadWhileNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />

@@ -30,7 +30,7 @@ IslandMaker/City/Peak/PeakWorks.cs reads the kit recipes the place is drawn from
 IslandMaker/City/Peak/PeakWorksAtTheEdges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/Peak/PeakWorksAtTheTop.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/Peak/PeakWorksInTheStreets.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
-IslandMaker/City/Peak/WingMade.cs reads the kit recipes the wing is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+City/Game/WingMade.cs reads the kit recipes the wing is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
@@ -203,3 +203,5 @@ HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turn
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
 City/Game/SeaStarts.cs asks where the isles of spires, pools and stems stand (SpireIslesHanded, PoolIslesHanded, StemIslesHanded), made once behind a lock for many workers, and a page has one thread
+IslandMaker/City/Villages/HandedIn.cs holds whatever kind of plan it is handed (a generic with no kind given in the file itself); what uses it crosses
+Play/RestingPlacesKept.cs works the places out on a worker's thread (Task) so that nobody waits, and a page has one thread

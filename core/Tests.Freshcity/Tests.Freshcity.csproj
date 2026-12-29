@@ -11,7 +11,6 @@
     <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
     <BoatModule Include="faces" Why="islandmaker's SmallPlace.cs uses SeatsLaid.cs" />
-    <BoatModule Include="wing" Why="islandmaker's WingMade.cs uses WingSeen.cs" />
     <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>
