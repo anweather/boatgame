@@ -294,12 +294,20 @@ public static class CityGround
         }
         var mesh = new KitMesh();
         mesh.Add(r, Vector3.zero, Quaternion.identity);
+        if (CommandLine.Has(KitBuildings.WholeFlag)) KitGrain.LaidAll(mesh);
         var drawn = KitDrawn.Draw(parent, "Deck slats", mesh, false);
         drawn.localPosition = new Vector3(deckTop.x - wide * 0.5f, 0f, deckTop.z - length * 0.5f);
         return n;
     }
 
     public const float CapThick = 0.14f, CapOver = 0.05f, CapSteps = 0.006f;
+
+    public static void QuaysUnderfoot(CityPlan plan, CityUnderfoot underfoot)
+    {
+        foreach (var e in plan.waterfront)
+            if (e.kind == CityEdgeKind.Quay)
+                for (int k = 1; k < e.line.Count; k++) underfoot.Add(e.line[k - 1], e.line[k], e.half + CityShore.FillPad, e.top);
+    }
 
     static void Built(Transform parent, string name, Vector3 top, Vector2 along, float length, float high, float wide, string theme, Looks? looks, int which)
     {

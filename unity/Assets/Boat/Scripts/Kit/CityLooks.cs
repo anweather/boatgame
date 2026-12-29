@@ -555,8 +555,8 @@ public static class CityLooks
 
         L("bone", "rib", "whalefall", St, "rib arches", "Shell", null, T(0.9032258, 0.9318182, 0.925)).DrawnAs(KitMesh.Bone.Rib).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)).Grained(GrainPaint.Bone),
         L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone", null, T(2.1052632, 2.108108, 2)).DrawnAs(KitMesh.Bone.Vertebra).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)).Grained(GrainPaint.Bone),
-        L("bone", "bonesand", "whalefall", St, "bone sand", "Earth", null, T(1.4666666, 1.72, 2.1666665)).Wets(WetStuff.Sand),
-        L("bone", "shingle", "whalefall", St, "grey shingle", "Stone", null, T(1.5789475, 1.5675675, 1.5428572)),
+        L("bone", "bonesand", "whalefall", St, "bone sand", "Earth", null, T(1.4666666, 1.72, 2.1666665)).Wets(WetStuff.Sand).Grained(TownStuffPaint.Trodden),
+        L("bone", "shingle", "whalefall", St, "grey shingle", "Stone", null, T(1.5789475, 1.5675675, 1.5428572)).Grained(GrainPaint.Stone),
         L("bone", "baleen", "whalefall", Gd, "baleen", "Mat", null, T(0.23333333, 0.26, 0.36363634)).Worn(AgedTint.To(0.34f, 0.32f, 0.3f)).Fine(AgedTint.To(0.05f, 0.05f, 0.06f)).Grained(GrainPaint.Bone),
         L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch", null, T(0.4864865, 0.516129, 0.4444444)).Fine(AgedTint.Times(0.8f, 0.85f, 0.7f)).Grained(GrainPaint.Straw),
         L("bone", "rye", "whalefall", Pl, "beach rye", "Mat", null, T(1.21666665, 1.34, 1.3636363)).Fine(AgedTint.To(0.5f, 0.27f, 0.15f)).Grained(GrainPaint.Straw),

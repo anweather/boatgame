@@ -99,7 +99,11 @@ public static class CityHouses
             }
             t.at /= Mathf.Max(1, t.kits);
             if (!grained) return;
-            if (t.works) GrainWidest.Laid(t.plain.skins, WorksLeast, WorksPainted);
+            if (t.works)
+            {
+                GrainWidest.Laid(t.plain.skins, WorksLeast, WorksPainted);
+                GrainWidest.Laid(t.block.skins, WorksLeast, 1);
+            }
             KitGrain.LaidAll(t.whole);
             KitGrain.LaidAll(t.walkedInto);
         });
