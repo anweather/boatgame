@@ -272,6 +272,11 @@ void main() {
     c *= (0.78 + 0.30 * bed + 0.25 * (fine - 0.5) * middle) * mix(0.66, 1.0, mix(1.0, crack, middle));
     c = mix(c, vec3(0.13, 0.17, 0.055), smoothstep(0.35, 0.75, n.y + (big - 0.5) * 0.7) * smoothstep(6.0, 16.0, at.y) * 0.85);
     c = mix(c, c * vec3(0.40, 0.42, 0.42), smoothstep(3.2, 0.8, at.y));
+    vec3 w3 = at * vec3(0.42, 0.62, 0.42);
+    vec2 r1 = vec2(w3.x + w3.z, w3.y), r2 = vec2(w3.x - w3.z, w3.y * 0.6);
+    float rough0 = cloudy(r1) + 0.7 * cloudy(r2 * 2.6) + 0.35 * cloudy(r1 * 7.0), roughX = cloudy(r1 + vec2(0.16, 0.0)) + 0.7 * cloudy(r2 * 2.6 + vec2(0.3, 0.0)) + 0.35 * cloudy(r1 * 7.0 + vec2(0.4, 0.0)), roughY = cloudy(r1 + vec2(0.0, 0.16)) + 0.7 * cloudy(r2 * 2.6 + vec2(0.0, 0.3)) + 0.35 * cloudy(r1 * 7.0 + vec2(0.0, 0.4));
+    bump = vec2(rough0 - roughX, rough0 - roughY) * 2.6 * mix(0.35, 1.0, clamp(1.0 - far / 1100.0, 0.0, 1.0));
+    c *= 0.62 + 0.42 * rough0;
     c = mix(c, vec3(0.62, 0.60, 0.54), smoothstep(0.66, 0.84, cloudy(vec2(uv.x * 0.5, uv.y * 0.12) + 70.0)) * 0.35);
   } else if (stuff == 13) {
     c *= 0.74 + 0.5 * mix(0.5, noise(uv * 24.0), near);
@@ -405,11 +410,11 @@ void main() {
   float up = max(d.y, 0.0);
   if (up > 0.015) {
     vec2 q = d.xz / (up + 0.10);
-    float thick = cloudy(q * 1.15 + time * 0.002) * 0.72 + cloudy(q * 3.7 + 11.0) * 0.28, thin = cloudy(q * vec2(0.5, 2.1) + 31.0);
+    float thick = cloudy(q * 1.15 + time * 0.002) * 0.72 + cloudy(q * 3.7 + 11.0) * 0.28, thin = cloudy(vec2(q.x * 0.8 + q.y * 0.5, q.y * 1.3 - q.x * 0.4) * 1.3 + 31.0);
     float much = smoothstep(0.52, 0.70, thick) * smoothstep(0.015, 0.14, up), toward = cloudy(q * 1.15 + normalize(sun.xz) * 0.12 + time * 0.002) * 0.72 + cloudy(q * 3.7 + 11.0) * 0.28;
     vec3 cloud = mix(skyLow * 0.95, sunColour * 0.42 + skyLow * 0.55, clamp(0.55 + (thick - toward) * 5.0, 0.0, 1.0));
     c = mix(c, cloud, much * 0.88);
-    c = mix(c, sunColour * 0.25 + skyLow * 0.7, smoothstep(0.55, 0.8, thin) * 0.25 * smoothstep(0.05, 0.3, up));
+    c = mix(c, sunColour * 0.25 + skyLow * 0.7, smoothstep(0.55, 0.8, thin) * 0.22 * smoothstep(0.10, 0.45, up));
   }
   c += sunColour * 3.0 * smoothstep(0.99972, 0.9999, dot(d, sun));
   colour = vec4(toned(c), 1.0);

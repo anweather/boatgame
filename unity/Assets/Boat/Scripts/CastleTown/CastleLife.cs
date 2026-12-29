@@ -272,7 +272,7 @@ public sealed class CastleLife
             Vector2 side = CastleLine.Left(g.outward);
             for (int s = -1; s <= 1; s += 2) folk.One(g.at - g.outward * 5f + side * s * 3.2f, turn + 180f, true);
         }
-        foreach (var (x, z, t) in new[] { (-316f, 5.4f, 90f), (-316f, -5.4f, 90f), (-176.5f, -80f, -90f), (-176.2f, -68f, -90f), (-219f, 74f, 40f), (-233f, 80f, 200f), (-184f, 45f, -60f), (-280f, 108f, 180f) }) folk.One(new Vector2(x, z), t, x < -300f || z > 100f);
+        foreach (var (x, z, t) in new[] { (-316f, 5.4f, 90f), (-316f, -5.4f, 90f), (-171.2f, -80.5f, -90f), (-171.2f, -65.6f, -90f), (-219f, 74f, 40f), (-233f, 80f, 200f), (-184f, 45f, -60f), (-280f, 108f, 180f) }) folk.One(new Vector2(x, z), t, x < -300f || z > 100f);
         foreach (var (x, z, t) in new[] { (480f, -37f, 100f), (481f, -52f, 60f), (478f, -60f, 200f), (446f, 9f, 180f), (440f, 63.4f, 180f), (455f, 63.6f, 170f), (505f, -40.8f, 200f), (512f, -71f, 10f), (468f, -9f, 190f) }) folk.One(new Vector2(x, z), t, false, x > 489f ? CastleGround.QuayTop : null);
     }
 

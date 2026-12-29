@@ -162,6 +162,7 @@ public sealed class CastlePlots
             foreach (var s in plan.squares)
                 if (CastleLine.Holds(s.ring, e)) return false;
         }
+        if (Buried(p) > (p.on != null && p.on.alley ? 0.75f : 1.9f)) return false;
         p.passage = null;
         foreach (var way in plan.ways)
         {
@@ -173,6 +174,13 @@ public sealed class CastlePlots
             p.passage = at;
         }
         return !mustPass || p.passage != null;
+    }
+
+    float Buried(CastlePlan.Plot p)
+    {
+        float floor = plan.ground.High(p.Front + p.facing * 0.8f) + 0.16f, most = 0f;
+        foreach (Vector2 e in p.Edge(0.4f)) most = Mathf.Max(most, plan.ground.High(e) - floor);
+        return most;
     }
 
     static float? Through(CastlePlan.Plot p, CastlePlan.Way way)

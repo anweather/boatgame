@@ -27,15 +27,23 @@ static class PageMore
     {
         return new[]
         {
-            Fly("From the bay", 640f, 2.2f, -20f, -91f, 5f, 1, 50f),
-            Fly("From the ocean", -760f, 3f, -190f, 66f, 9f, 2, 50f),
-            Fly("From above", 330f, 330f, -520f, -30f, -31f, 1, 50f),
-            Stand("The quay", 480f, -22f, -92f, 6f, 0),
-            Stand("Before the dock gate", 352f, -42f, -44f, 6f, 0),
-            Stand("The market", 196f, 2f, -72f, 5f, 1),
-            Stand("The High Street", 60f, -43f, -68f, 6f, 1),
-            Stand("Before the castle", -104f, 20f, -112f, 8f, 1),
-            Stand("The castle's court", -170f, -30f, -78f, 11f, 1),
+            Fly("From the ocean", -690f, 3f, -250f, 57f, 11f, 2, 52f),
+            Fly("From the bay", 742f, 2.4f, 96f, -99f, 5f, 0, 42f),
+            Fly("From above", 330f, 300f, -480f, -32f, -31f, 1, 50f),
+            Stand("The quay", 485.6f, -24f, 164f, 5f, 0),
+            Stand("The dock gate", 357f, -35f, -52f, 10f, 0),
+            Stand("The market", 197f, 8f, -86f, 5f, 1),
+            Stand("The High Street", 62f, -41f, -112f, 6f, 0),
+            Stand("An alley", 58f, -56f, -115f, 7f, 0),
+            Stand("Before the castle", -92f, 27f, -106f, 9f, 1),
+            Stand("The castle's court", -168f, -3f, -90f, 11f, 1),
+            Stand("The archers' line", -170f, -70f, -92f, 2f, 1),
+            Stand("The stables", -224f, 60f, 4f, 4f, 1),
+            Stand("The double stair", -357.4f, 1f, -91f, 16f, 1, 71.35f),
+            Stand("The roof", -338f, 5f, -78f, 14f, 1, 103.35f),
+            Stand("The castle's garden", -372f, 113f, 180f, 11f, 1),
+            Stand("On the town's wall", -40f, 125.6f, 82f, -5f, 1, 66f),
+            Stand("The market in the evening", 199f, 6f, -82f, 5f, 2),
         };
     }
 

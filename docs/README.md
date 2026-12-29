@@ -36,6 +36,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
 | `research/looks/city-of-hulks/` | The city of old ships planned from the water it lies in (#1794, brief 509): its sheet, eight pairs beside today's, how it rides the swell, what the game's world would need to take it |
 | `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |
+| `research/looks/the-castle-town/` | The castle town round the user's own Chambord (#1824, brief 524): its sheet, twelve and more places, what is reached on foot, what is not right yet and what the game needs to take it |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |

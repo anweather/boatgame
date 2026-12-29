@@ -388,10 +388,10 @@ function tools() {
   $('bridges').onclick = () => { state.up2 = !state.up2; told(); };
   $('hide').onclick = () => hide();
   $('step').oninput = (e) => { state.step = Number(e.target.value); $('told').textContent = town.more.steps[state.step]; };
-  for (const id of ['places', 'tools', 'told']) $(id).hidden = false;
+  for (const id of ['places', 'tools', 'told', 'keys']) $(id).hidden = false;
   told();
 }
-const hide = () => { for (const id of ['places', 'tools', 'told']) $(id).hidden = !$(id).hidden; canvas.focus(); };
+const hide = () => { for (const id of ['places', 'tools', 'told', 'keys']) $(id).hidden = !$(id).hidden; canvas.focus(); };
 page.hide = hide;
 
 async function begin() {

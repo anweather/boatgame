@@ -67,8 +67,7 @@ static class PagePacked
         start.Write(kept);
         Part("walk", starts.ToArray(), new { cell = CastleWalk.Cell, wide = CastleWalk.Wide, deep = CastleWalk.Deep, at = new[] { CastleWalk.West, CastleWalk.South } });
         Part("walkHigh", highs.ToArray(), null);
-        File.WriteAllBytes(Path.Combine(folder, "walk.u32"), starts.ToArray());
-        File.WriteAllBytes(Path.Combine(folder, "walk.i16"), highs.ToArray());
+        Promises.Write(town, walk, folder);
         Console.WriteLine($"{kept} of {walk.floors.Count} floors reached from the quay");
         var trees = new MemoryStream();
         var tree = new BinaryWriter(trees);

@@ -97,7 +97,7 @@ public sealed class CastleGround
     float Docked(Vector2 p, float h)
     {
         if (p.x < 370f || Mathf.Abs(p.y) > 125f) return h;
-        float level = Mathf.Lerp(h, Mathf.Min(h, QuayTop + Mathf.Max(0f, 430f - p.x) * 0.13f), Ease(372f, 436f, p.x) * Ease(125f, 112f, Mathf.Abs(p.y)));
+        float level = Mathf.Lerp(h, p.x > 424f ? QuayTop : Mathf.Min(h, QuayTop + Mathf.Max(0f, 430f - p.x) * 0.13f), Ease(372f, 436f, p.x) * Ease(125f, 112f, Mathf.Abs(p.y)));
         var b = recipe.docks.basin;
         if (p.x > b[0] && p.x < 494f && p.y > b[1] && p.y < b[3]) return -2.8f;
         if (p.x > 489.5f) return Mathf.Min(h, -1.6f - Mathf.Clamp((p.x - 489f) * 0.06f, 0f, 3f));
