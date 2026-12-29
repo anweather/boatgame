@@ -361,6 +361,7 @@ FreshCity/GrownPatches.cs
 FreshCity/HungInTheFace.cs
 FreshCity/LandRead.cs
 FreshCity/LashedGround.cs
+FreshCity/LastWalls.cs
 FreshCity/LedgeStairs.cs
 FreshCity/Levelled.cs
 FreshCity/LifeFirst.cs
@@ -383,6 +384,7 @@ FreshCity/StreetPieces.cs
 FreshCity/TideFlats.cs
 FreshCity/TownReasons.cs
 FreshCity/TownSite.cs
+FreshCity/WallsFaced.cs
 FreshCity/WayLine.cs
 Games/BellRace.cs
 Games/Cards.cs

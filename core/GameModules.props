@@ -1794,6 +1794,7 @@
     <GameModuleFile Include="$(Game)FreshCity/LandFirstCities.cs"                         Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LashedGround.cs"                            Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LastWalls.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LifeFirst.cs"                               Module="freshcity" />
@@ -1819,6 +1820,7 @@
     <GameModuleFile Include="$(Game)FreshCity/TideFlats.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownReasons.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownSite.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/WallsFaced.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/WayLine.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />

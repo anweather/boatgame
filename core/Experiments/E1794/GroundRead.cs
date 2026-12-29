@@ -5,10 +5,11 @@ using UnityEngine;
 
 public sealed class GroundRead
 {
-    public const float Every = 0.5f, GrassKeeps = 1.26f, WallHolds = 1.7f, UnderAHouse = 0.4f, NearAPlace = 7f, Told = 0.05f;
+    public const float Every = 0.5f, GrassKeeps = 1.45f, WallHolds = 1.7f, UnderAHouse = 0.4f, NearAPlace = 7f, Beach = 1.7f, Along = 0.87f, Stands = 0.25f, Trench = 0.5f, Told = 0.05f;
 
     public readonly List<(Vector2 at, float high, int cells)> bareSteps = new();
-    public int dug, bare;
+    public readonly List<(string wall, Vector2 at, float by)> buried = new(), hollow = new();
+    public int dug, bare, asked;
 
     readonly CityPlan plan;
     readonly IslandShape shape;
@@ -23,6 +24,7 @@ public sealed class GroundRead
             for (int k = 1; k < r.line.Count; k++) Put(new Vector2(r.line[k - 1].x, r.line[k - 1].z), new Vector2(r.line[k].x, r.line[k].z));
         if (shape.worn == null || plan.uncut) return;
         Steps();
+        Faces();
     }
 
     void Put(Vector2 a, Vector2 b)
@@ -41,7 +43,23 @@ public sealed class GroundRead
         return (p - a - ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude))).magnitude;
     }
 
-    bool Walled(Vector2 p) => walls.TryGetValue((Mathf.FloorToInt(p.x / Tile), Mathf.FloorToInt(p.y / Tile)), out var list) && list.Exists(w => Off(p, w.a, w.b) < WallHolds);
+    bool Walled(Vector2 p, Vector2 up) => walls.TryGetValue((Mathf.FloorToInt(p.x / Tile), Mathf.FloorToInt(p.y / Tile)), out var list) && list.Exists(w => Off(p, w.a, w.b) < WallHolds && Mathf.Abs(Vector2.Dot(up, (w.b - w.a).normalized)) < Along);
+
+    void Faces()
+    {
+        foreach (var r in shape.beds.runs)
+        {
+            if (r.face) continue;
+            for (int k = 0; k < r.line.Count; k++)
+            {
+                Vector2 on = new(r.line[k].x, r.line[k].z), way = r.outward[k].normalized;
+                asked++;
+                float over = Mathf.Max(shape.worn.Height(on + way * 0.75f), shape.worn.Height(on + way * 1f)) - r.line[k].y, under = r.line[k].y - shape.worn.Height(on - way * 0.75f);
+                if (over > Stands && !plan.streets.Exists(s => s.way.Nearest(on + way * 0.9f, out _) < s.way.halfWidth + 0.5f)) buried.Add((r.name, on, over));
+                if (under > Trench) hollow.Add((r.name, on, under));
+            }
+        }
+    }
 
     void Steps()
     {
@@ -61,11 +79,11 @@ public sealed class GroundRead
         {
             var p = new Vector2(i, j) * Every;
             float h = shape.worn.Height(p);
-            if (h < 0.5f) continue;
+            if (h < Beach) continue;
             float slope = Slope(shape.worn.Height, p), was = Slope(q => shape.worn.land[q], p);
             if (Mathf.Abs(h - shape.worn.land[p]) > Told) dug++;
             if (slope < GrassKeeps || slope < was * 1.15f + 0.1f) continue;
-            if (Walled(p) || plan.plots.Exists(o => new SquareOblong(o.at, o.front, o.width, o.depth).Off(p) < UnderAHouse)) continue;
+            if (Walled(p, Up(shape.worn.Height, p).normalized) || plan.plots.Exists(o => new SquareOblong(o.at, o.front, o.width, o.depth).Off(p) < UnderAHouse)) continue;
             steep[(i, j)] = slope;
         }
         bare = steep.Count;
@@ -78,7 +96,9 @@ public sealed class GroundRead
         bareSteps.Sort((a, b) => b.cells.CompareTo(a.cells));
     }
 
-    static float Slope(System.Func<Vector2, float> of, Vector2 p) => new Vector2(of(p + Vector2.right * Every) - of(p - Vector2.right * Every), of(p + Vector2.up * Every) - of(p - Vector2.up * Every)).magnitude / (Every * 2f);
+    static float Slope(System.Func<Vector2, float> of, Vector2 p) => Up(of, p).magnitude / (Every * 2f);
+
+    static Vector2 Up(System.Func<Vector2, float> of, Vector2 p) => new(of(p + Vector2.right * Every) - of(p - Vector2.right * Every), of(p + Vector2.up * Every) - of(p - Vector2.up * Every));
 
     static List<List<(int, int)>> Parts(IEnumerable<(int, int)> cells)
     {
@@ -97,5 +117,7 @@ public sealed class GroundRead
         return parts;
     }
 
-    public string Said() => $"{dug} dug, {bare} bare in {bareSteps.Count} steps ({string.Join("; ", bareSteps.Take(12).Select(s => $"{s.cells} at {s.at.x:0.0}:{s.at.y:0.0}, {s.high:0.0} m"))})";
+    public string Said() => $"{dug} dug, {bare} bare in {bareSteps.Count} steps ({string.Join("; ", bareSteps.Take(12).Select(s => $"{s.cells} at {s.at.x:0.0}:{s.at.y:0.0}, {s.high:0.0} m"))}); of {asked} metres of wall {buried.Count} behind ground ({Worst(buried)}), {hollow.Count} over a trench ({Worst(hollow)})";
+
+    static string Worst(List<(string wall, Vector2 at, float by)> of) => string.Join("; ", of.OrderByDescending(o => o.by).Take(4).Select(o => $"{o.wall} {o.by:0.0} m at {o.at.x:0.0}:{o.at.y:0.0}"));
 }
