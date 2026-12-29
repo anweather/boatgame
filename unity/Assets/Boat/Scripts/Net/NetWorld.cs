@@ -150,6 +150,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
     public void DeepBellSaid(float[] told) => DeepBellSaidRpc(told);
     public void DeepBellPulled() => DeepBellPulledRpc();
+    public void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with) => TownDidRpc(town, what, stamp, at, with);
     public void PlaceText(string key, string text) => PlaceTextRpc(key, text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
@@ -255,6 +256,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void DeepBellPulledRpc() => Shared.DeepBell.pulled?.Invoke();
+
+    [Rpc(SendTo.NotMe)]
+    public void TownDidRpc(Vector2 town, int[] what, double stamp, Vector3 at, float with) => Shared.Town.did?.Invoke(town, what, stamp, at, with);
 
     [Rpc(SendTo.NotServer)]
     public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);

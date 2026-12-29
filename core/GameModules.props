@@ -2691,6 +2691,7 @@
     <GameModuleFile Include="$(Game)City/Game/TalkTownsNewHome.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkWeather.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ThreeCitiesPlaced.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/TownDeeds.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownDoorsHeld.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />

@@ -218,6 +218,7 @@ City/Game/SquaresTold.cs
 City/Game/StormTakes.cs
 City/Game/TalkHum.cs
 City/Game/TalkNods.cs
+City/Game/TownDeeds.cs
 City/Game/TownDoorsHeld.cs
 City/Game/Towns/TownDay.cs
 City/Game/Towns/TownTold.cs
