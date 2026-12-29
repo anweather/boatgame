@@ -208,7 +208,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
 
     static void Yards(int bare)
     {
-        var ship = CityBoats.Ship;
+        var ship = OwnRafts.TheShip;
         if (ship == null) return;
         var at = ship.transform.position;
         ship.bareYards = EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) < EveningDoorPlace.Half ? bare : 0;

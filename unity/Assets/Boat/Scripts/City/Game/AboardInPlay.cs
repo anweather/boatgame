@@ -93,7 +93,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
         rope.Lay(Lies().World(ShoreLine.AtTheBow), shore, Told.land.inland, Ground.sea, Height);
     }
 
-    static Boat Ship => CityBoats.Ship is { Stowed: false } ship && ship.gameObject.activeInHierarchy ? ship : null;
+    static Boat Ship => OwnRafts.TheShip is { Stowed: false } ship && ship.gameObject.activeInHierarchy ? ship : null;
 
     public static ShipNow Lies() => Ship is { } s ? new ShipNow { there = true, at = s.transform.position, turn = s.transform.rotation } : default;
 
@@ -280,9 +280,9 @@ public sealed partial class AboardInPlay : MonoBehaviour
             changed = true;
             if (Told.TextAlone() != before) Debug.Log("ABOARD " + Told.Text());
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
-            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
+            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.TheStory is { LastNight: false } story)
             {
-                OwnRafts.Instance.ship.Sharing.Deed(StoryDeed.LastNight);
+                OwnRafts.TheShip.Sharing.Deed(StoryDeed.LastNight);
                 KeepSoon.Ask("the village aboard for the last voyage");
             }
         }
@@ -339,7 +339,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
 
     void Weigh()
     {
-        var ship = CityBoats.Ship;
+        var ship = OwnRafts.TheShip;
         if (ship == null) return;
         ship.Passengers.Clear();
         if (Told.begun) ship.Passengers.AddRange(CarryPlan.Loads(Told.InTheShip, Told.now, Told.singers));
@@ -375,7 +375,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
         rafts.Story?.BeforeTheLastVoyage(true);
         if (!offTheNewHome) return;
         var at = World.InScene(EveningDoorPlace.Centre + EveningDoorIsle.Landing + new Vector2(-72f, 0f));
-        rafts.Lay(rafts.ship, new Vector3(at.x, SeaInScene.Handed.Level, at.y), Quaternion.identity);
+        rafts.ship.Afloat.LayAt(new Vector3(at.x, SeaInScene.Handed.Level, at.y), Quaternion.identity);
         rafts.ship.Afloat.MakeFast(null, 0f);
     }
 }

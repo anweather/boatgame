@@ -16,7 +16,7 @@ const gameSeconds = async (n) => { const t = Number(await r('return GameClock.Ti
 const saved = path.join(editorSaves, 'save.json');
 const keep = (name) => path.join(editorSaves, `lash-load-${name}.json`);
 
-const alongside = 'raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero; OwnRafts.Instance.Lay(mate, raft.transform.position + raft.transform.right * (raft.design.beam + 1.2f), raft.transform.rotation); return 1;';
+const alongside = 'raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero; mate.Afloat.LayAt(raft.transform.position + raft.transform.right * (raft.design.beam + 1.2f), raft.transform.rotation); return 1;';
 const lash = 'var said = ""; for (int n = raft.Lashing.BeamsTo(mate); n < 2; n++) said += BoatLashing.Lash(raft, mate).said + " "; return raft.Lashing.BeamsTo(mate) + "|" + said;';
 const state = 'return string.Format(inv, "{0}|{1}|{2}|{3}|{4:0.000}|{5:0.000}|{6:0.000}", raft.Body.isKinematic, raft.Stowed, mate.LashedTo == raft, raft.Lashing.BeamsTo(mate), raft.transform.position.x, raft.transform.position.y, raft.transform.position.z);';
 

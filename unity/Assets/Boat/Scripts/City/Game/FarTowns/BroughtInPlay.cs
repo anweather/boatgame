@@ -196,7 +196,7 @@ public sealed class BroughtInPlay : MonoBehaviour
 
     void ShipLost(float dt)
     {
-        if (!Shared.Keeper || !DeepInWorld.Asked || CityBoats.Ship is not { Bilge: { } bilge } ship) return;
+        if (!Shared.Keeper || !DeepInWorld.Asked || OwnRafts.TheShip is not { Bilge: { } bilge } ship) return;
         if (!full.Loses(bilge.Swamped, bilge.Fill, dt) || CrewBook.Here.Asks?.hoards.ShipLost(ship.transform.position) is not { } box) return;
         SeaTook.WentDown(book, box.number, Day);
         Log("the ship lies full of water and her strongbox has gone down");

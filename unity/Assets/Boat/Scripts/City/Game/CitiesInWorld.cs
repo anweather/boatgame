@@ -435,7 +435,7 @@ public class CitiesInWorld : MonoBehaviour
             Castaway.Instance.SkipToRaft();
             OwnRafts.Instance.ShipForMe();
             float boarded = GameClock.Time + 10f;
-            while (GameClock.Time < boarded && Aboard(Crews.Here) != OwnRafts.Instance.ship) yield return null;
+            while (GameClock.Time < boarded && Aboard(Crews.Here) != OwnRafts.TheShip) yield return null;
         }
         SailIn();
     }

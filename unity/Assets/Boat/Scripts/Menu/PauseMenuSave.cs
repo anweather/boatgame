@@ -118,8 +118,11 @@ public partial class PauseMenu
             save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? SaveGame.NoTime : yard.LogsAt;
             save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? SaveGame.NoTime : yard.LumpsAt;
         }
-        if (OwnRafts.Instance != null) save.ownRafts = OwnRafts.Instance.Saved();
-        if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
+        if (OwnRafts.Instance is { } rafts)
+        {
+            save.ownRafts = rafts.Saved();
+            rafts.SaveShip(save);
+        }
         if (raft != null)
         {
             save.tiedTo = OwnRafts.PostNumber(raft.Afloat.TiedTo);
@@ -137,7 +140,7 @@ public partial class PauseMenu
         {
             save.aboard = s.Aboard && s.boat == raft;
             save.aboardOwn = OwnRafts.Aboard(s.boat);
-            save.aboardShip = s.boat != null && OwnRafts.Instance != null && s.boat == OwnRafts.Instance.ship;
+            save.aboardShip = s.boat != null && s.boat == OwnRafts.TheShip;
             save.aboardBoat = s.Aboard ? BoatKey(s.boat) : "";
             save.feet = s.Feet;
             save.standing = FairPlace.Of(Shared.Me, s.transform.position);
@@ -148,7 +151,7 @@ public partial class PauseMenu
             {
                 if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
                 int own = o.InWater ? -1 : OwnRafts.Aboard(o.OnBoat);
-                bool onShip = !o.InWater && o.OnBoat != null && OwnRafts.Instance != null && o.OnBoat == OwnRafts.Instance.ship;
+                bool onShip = !o.InWater && o.OnBoat != null && o.OnBoat == OwnRafts.TheShip;
                 string other = !o.InWater && o.OnBoat != null ? BoatKey(o.OnBoat) : "";
                 bool aboard = (raft != null && o.OnBoat == raft || own >= 0 || onShip || other.Length > 0) && !o.InWater;
                 save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : FairPlace.Of(o.Who, o.Feet), yaw = o.LookYaw, ownRaft = own, onShip = onShip, boat = other });

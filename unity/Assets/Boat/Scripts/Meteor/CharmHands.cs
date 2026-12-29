@@ -208,7 +208,7 @@ public class CharmHands : MonoBehaviour
             Home = CharmShelf.Make("Charm shelf at home", null, foot, front, null, village.seed);
             Debug.Log($"CHARM the shelf at home stands at {foot}");
         }
-        var ship = OwnRafts.Instance != null ? OwnRafts.Instance.ship : null;
+        var ship = OwnRafts.TheShip;
         if (Cabin == null && ship != null)
         {
             var (foot, front) = CharmShelfPlan.Cabin(ShipPlan.MainDeck, ShipPlan.CabinEnd - ShipPlan.Wall);

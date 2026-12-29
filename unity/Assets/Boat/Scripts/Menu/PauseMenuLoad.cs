@@ -38,7 +38,7 @@ public partial class PauseMenu
     }
 
     static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
-        at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
+        at.onShip && OwnRafts.ShipAfloat is { } ship ? ship : at.ownRaft >= 0 ? OwnRafts.LaidNow(at.ownRaft) : BoatOf(at.boat) ?? raft;
 
     bool halfBack;
 
@@ -72,9 +72,9 @@ public partial class PauseMenu
 
     static void LoadBoats(SaveGame save)
     {
-        if (save.canoeLaid && CanoeYard.Instance != null && OwnRafts.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
+        if (save.canoeLaid && CanoeYard.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
         {
-            OwnRafts.Instance.Lay(canoe.Root, save.canoeAt, save.canoeTurn);
+            canoe.Root.Afloat.LayAt(save.canoeAt, save.canoeTurn);
             if (save.CanoeKeptWhole)
             {
                 canoe.Afloat.Flood(save.canoeWater);
@@ -193,9 +193,12 @@ public partial class PauseMenu
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt == SaveGame.NoTime ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt == SaveGame.NoTime ? double.NaN : save.canoeLumpsAt);
-        if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts, save.BoatsSaved);
-        if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
-        if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
+        if (OwnRafts.Instance is { } rafts)
+        {
+            rafts.Load(save.ownRafts, save.BoatsSaved);
+            rafts.LoadShip(save);
+            if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && rafts.ShipMooring != null) raft.Afloat.ShowTie(rafts.ShipMooring, save.tieLength);
+        }
         LoadBoats(save);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved);
         yield return null;
@@ -203,8 +206,8 @@ public partial class PauseMenu
         var s = Sailor.Mine;
         if (s != null)
         {
-            var own = OwnRafts.Instance != null ? OwnRafts.Instance.Laid(save.aboardOwn) : null;
-            var ship = OwnRafts.Instance != null && save.aboardShip && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : null;
+            var own = OwnRafts.LaidNow(save.aboardOwn);
+            var ship = save.aboardShip ? OwnRafts.ShipAfloat : null;
             if (ship != null) { s.Strand(ship.transform.position, save.yaw); s.Board(ship, ship.transform.TransformPoint(save.feet), save.yaw); }
             else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet), save.yaw); }
             else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet), save.yaw); }
