@@ -37,11 +37,6 @@ static class PageMore
         float back = noble.deep * 0.5f, front = back - Mathf.Min(7f, back * 0.72f);
         return new[]
         {
-            Room("In the inn", inn, new Vector2(5.8f, 3.6f), new Vector2(-2f, -2.4f), 1),
-            Room("In the smithy", smith, new Vector2(1.6f, 2.6f), new Vector2(-3f, -1.2f), 1),
-            Room("In the bakery", baker, new Vector2(1.7f, baker.deep * 0.5f - 1.5f), new Vector2(-0.9f, -3f), 1),
-            Room("In a noble house", noble, new Vector2(noble.wide * 0.5f - 2.2f, front - 1.3f), new Vector2(-noble.wide * 0.2f, -back), 1),
-            Room("Out of the noble house", noble, new Vector2(-0.5f, -back + 1.8f), new Vector2(0f, back), 1),
             Fly("From the ocean", -690f, 3f, -250f, 57f, 11f, 2, 52f),
             Fly("From the bay", 700f, 3f, 118f, -100.5f, 4.6f, 0, 27f),
             Fly("From above", 330f, 300f, -480f, -32f, -31f, 1, 50f),
@@ -62,6 +57,11 @@ static class PageMore
             Fly("The foot of the cliff", -505f, 5f, -150f, 58f, 17f, 1),
             Stand("On the town's wall", -40f, 125.6f, 82f, -5f, 1, 76f),
             Stand("The market in the evening", 192f, 6f, -80f, 3f, 2),
+            Room("In the inn", inn, new Vector2(5.8f, 3.6f), new Vector2(-2f, -2.4f), 1),
+            Room("In the smithy", smith, new Vector2(1.6f, 2.6f), new Vector2(-3f, -1.2f), 1),
+            Room("In the bakery", baker, new Vector2(1.7f, baker.deep * 0.5f - 1.5f), new Vector2(-0.9f, -3f), 1),
+            Room("In a noble house", noble, new Vector2(noble.wide * 0.5f - 2.2f, front - 1.3f), new Vector2(-noble.wide * 0.2f, -back), 1),
+            Room("Out of the noble house", noble, new Vector2(-0.5f, -back + 1.8f), new Vector2(0f, back), 1),
         };
     }
 

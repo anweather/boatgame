@@ -9,8 +9,16 @@ A lord's castle over the ocean, his road down to the ships, and the walled town 
 | 2 the plan | `CastlePlan` | walls, gates, streets, squares; `CastleLine` is a line on the ground |
 | 3 the ground | `CastleGround` | streets, squares and ward levelled, moats and basin dug, the stream led |
 | 4 the plots | `CastlePlots` | every building's place; a house over an alley's mouth has a passage |
+| 5 the shapes | `CastleTown` | runs them all into one `CastleMason` (faces of a `CastleStuff`), and fills the plan's lists: people, lamps, smokes, bushes, what turns |
+| the castle | `CastleHouse*`, `CastleWalls*`, `CastleGatehouse`, `CastleWard` | roof, towers, stair, rooms; both walls with hoardings and ivy; court, stables, range |
+| the town | `CastleHomes*`, `CastleFront`, `CastleGoods` | houses, shops, rooms, a face with its doors and their steps (`Threshold`), what is sold |
+| the docks | `CastleDocks`, `CastleShips` | quay, jetties, basin, water gate, cogs |
+| what lives | `CastleLife*`, `CastleFolk`, `CastleBeasts`, `CastleFields`, `CastleTrees`, `CastleThings` | people (told, not drawn), beasts, crops and mill, trees, small things |
+| the cliff | `CastleRock` | the land plan's broken cliffs laid on this island, by its own page of layers |
+| the sums | `CastleWalk`, `CastleWeight` | what is reached on foot; what it costs to draw |
 
 - **Its frame:** x is east, z is north, y is up, metres; the cliff is west, the bay east. A `Vector2` is east and north.
-- **May reference:** `Boat.World`, `Boat.FreshCity` (the recipe's text). No scene, no Unity component, any thread. **Shaders:** none. **Its faces:** none yet; nothing in the game asks for it.
+- **May reference:** `Boat.World`, `Boat.FreshCity` (the recipe's text), `Boat.LandPlan` (the broken cliffs). No scene, no Unity component, any thread. **Shaders:** none. **Its faces:** none; `InWorld/` (`Boat.CastleInWorld`) puts it into the game with `-castle-town`.
 - **See it:** `node tools/castle-town/make.mjs`. **Prove a change:** `core/Tests.Castletown`.
+- **Gotcha:** laying the town fills the plan's lists afresh, so one plan is laid by one worker at a time.
 - **Doc:** `docs/research/looks/the-castle-town/README.md`.

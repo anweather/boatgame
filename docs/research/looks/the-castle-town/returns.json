@@ -1,0 +1,30 @@
+{
+  "brief": 526,
+  "branch": "feature/1824-the-castle-town",
+  "ready": true,
+  "page": {
+    "name": "castle-town",
+    "slug": "0bae7900-27ac-411d-92d4-bc1f403ad652",
+    "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV",
+    "version": "1798586432-cc86",
+    "make": "node tools/castle-town/make.mjs",
+    "says": "Walk in the castle town: over the cliff, through its streets and into its rooms, by three hours of the day."
+  },
+  "look": [
+    "docs/research/looks/the-castle-town/01-from-the-ocean.jpg",
+    "docs/research/looks/the-castle-town/07-the-high-street.jpg",
+    "docs/research/looks/the-castle-town/20-the-market-in-the-evening.jpg"
+  ],
+  "wrong": [
+    "Nobody has seen it in Unity: it compiles and its sums are tested, no more",
+    "In the game the town has no people, beasts, smoke or lamplight yet; the page has",
+    "The page's speed on a real graphics card is not measured",
+    "From the bay the castle crowns the town only through a longer lens"
+  ],
+  "next": [
+    "The PC's builder starts the game with -castle-town and looks at ground, paving, stuffs and frame time",
+    "The town's people in the game, from the page's own list",
+    "Drawbridges by the windlass, butts a spear sticks in"
+  ],
+  "ask": null
+}

@@ -1,64 +1,69 @@
-# READY to judge: Pinehold, the castle town round Chambord (#1824, brief 524), first round
+# READY to judge: Pinehold, the castle town round Chambord (#1824, brief 526), second round
 
-**Look first:** [the sheet](sheet.jpg), then walk in it: `node tools/castle-town/make.mjs` makes `pinehold.html` in its folder `build` in ten seconds, one file of 16 MB that opens by a double-click (W A S D to walk, drag to look, T the hour, B the drawbridges, H hides the words).
+**Look first:** [the sheet](sheet.jpg), then walk in it: the page **castle-town** (`returns.json` has its link), or `node tools/castle-town/make.mjs`, which makes `pinehold.html` in its folder `build`, one file of 21 MB that opens by a double-click (W A S D to walk, drag to look, T the hour, B the drawbridges, H hides the words).
 
 ## In short
 
-- **It stands as asked:** a pine island 1.4 km long, the castle on a cliff 70 m over the ocean, the docks on the other side, one winding road between them, market, crossroads, districts, two walls, alleys behind and under the houses.
-- **On foot from the quay one reaches** all four gates, all 42 wall towers by the walls' own stairs, all 80 halls, rooms and towers on the castle's four floors, its roof, the stables, the range and both gardens. That is asked of the very faces that are drawn, and the page walks by the same answer.
-- **The walls are shut:** with the gates closed nobody gets in, from outside the town or from the town into the castle.
-- **It is light:** 549 thousand triangles at the dearest place on its streets, counted all the way round, ground and pines left out (the pines add up to 76 thousand in a picture). The bone city, the dearest of today's near by, has 858 thousand. From 5 km: 38 thousand.
-- **Not seen by anybody in Unity.** Everything here is the page's. It compiles for the Editor, Windows and the Mac.
+- **The curator's nine faults are each worked on;** the table below says how far.
+- **It can stand in the game,** with `-castle-town` (off: nothing is read, made or asked). A pine island of its own, 18 to 40 km from home by the world's seed. **Nobody has seen it in Unity.** It compiles for the Editor, Windows and the Mac, and its sums are held by 13 tests of their own.
+- **On foot from the quay one reaches** four of four gates, 42 of 42 wall towers, all 80 halls and rooms of the castle, and now the rooms of the inns, the smithy, the bakers and one noble house.
+- **It is under the dearest city of today** (858 thousand triangles): 823 thousand at the dearest place on its streets in the page, 804 thousand as cut for the game; trees and people come on top in both. From 5 km: 53 thousand.
 
-## Where it differs from the brief
+## The nine faults of the first round
 
-1. **283 homes, not some 130.** A wall long enough for this plan, with towers every 40 to 60 m, stood half empty with 130; and alleys are only narrow where houses stand on both sides. Fewer is two numbers in `CastlePlots` (`Garden`).
-2. **Its lines are given, not found.** Shore, streets and walls are written in the recipe for this one island. The planner levels, digs, grades the road and finds the plots, but it cannot yet look at another island and find its own headland. So there is one Pinehold, not one a seed.
-3. **A kit of its own means its own shapes too:** they are laid by a small mesh maker (`CastleMason`), not as the building kit's recipes.
+| Fault | Now | Still short |
+|---|---|---|
+| 1 the cliff from the ocean | the game's own broken cliffs in beds, with buttresses, clefts, ledges, fallen blocks, stacks and surf ([ocean](01-from-the-ocean.jpg), [its foot](18-the-foot-of-the-cliff.jpg)) | in low sun it is very orange |
+| 2 the castle's roof | much higher, with chimneys, dormers, turrets and lantern; cones taller; slate instead of blue paint ([garden side](15-the-castle-s-garden.jpg), [roof](14-the-roof.jpg)) | |
+| 3 trees | the game's leafed trees: spruce, pine, young, aspen, snags, windfalls, fern, oak ([wood](16-in-the-wood.jpg)) | the floor of the wood is one green |
+| 4 walls | hoardings, arrow slits, banners, damp and moss, ivy, smoke from the hearths ([dock gate](05-the-dock-gate.jpg)) | |
+| 5 fields | long strips in ridge and furrow, hedges, corn with an edge, stooks, a windmill that turns, sheep ([fields](17-the-fields-and-the-windmill.jpg)) | from near by the standing corn's edge looks bitten |
+| 6 streets | narrower, houses leaning, goods with shapes, carts, barrels, washing, dogs and hens; every door over a sloping lane has its stone steps ([High Street](07-the-high-street.jpg)) | alleys behind yards are long blank walls ([alley](08-an-alley.jpg)) |
+| 7 people and horses | the game's own people walk, trade, stand guard; archers loose at the butts; grooms with horses ([archers](11-the-archers-line.jpg)) | the horses are my own shapes |
+| 8 the bay side | the headland and roofs raised: the castle crowns the town ([bay](02-from-the-bay.jpg)) | that picture looks through a longer lens than the others (27 degrees); to the bare eye the castle is smaller |
+| 9 rooms | [inn](21-in-the-inn.jpg), [smithy](22-in-the-smithy.jpg), [bakery](23-in-the-bakery.jpg), [a noble house](24-in-a-noble-house.jpg), with fires, tables and lamps | nobody is in them; the other noble houses are shut |
 
-## Twelve places, and three more
+Beside them: cogs with hulls of lapped strakes and goods on [the quay](04-the-quay.jpg), and lamplight on [the evening market](20-the-market-in-the-evening.jpg).
 
-[The ocean](01-from-the-ocean.jpg), [the bay](02-from-the-bay.jpg), [above](03-from-above.jpg), [the quay](04-the-quay.jpg), [the dock gate](05-the-dock-gate.jpg), [the market](06-the-market.jpg), [the High Street](07-the-high-street.jpg), [an alley](08-an-alley.jpg), [before the castle](09-before-the-castle.jpg), [the court](10-the-castle-s-court.jpg), [the double stair](13-the-double-stair.jpg), [the roof](14-the-roof.jpg); [the archers' line](11-the-archers-line.jpg), [the stables](12-the-stables.jpg), [the market in the evening](17-the-market-in-the-evening.jpg). The [grey plan](grey-plan.jpg) beside [chalk's, the cone's and the stilt city's](../city-recipes/grey-plans.jpg): I cannot take it for one of them.
-
-## Five rounds, the worst three of each
+## Rounds of this second round, the worst three of each
 
 | Round | Worst | Mended by |
 |---|---|---|
-| 1 | the cliff black and striped; the wall's end towers ran down to the sea; paving like great flags | faces turned, buttresses and blocks; towers stand on the brow; small setts in rows |
-| 2 | the castle's court one bare lawn; the wall's foot scalloped by the ditch; black patches on the cliff | drive, avenue, yards; the ditch cut to the wall; the far shape casts no shade on the near one |
-| 3 | the stair's hall dark; its banisters a saw; round trees like lollipops | light falls from the lantern; one running line; crowns of six lumps |
-| 4 | alleys wide and green; blank gables on the quay; rubble like a giraffe's hide | yard walls, small houses, rooms overhead; windows; rough courses |
-| 5 | a cottage half buried by the High Street; the cliff like cut paper; upright streaks in the sky | none stands where the bank is higher than its sill; roughness in the rock; the high cloud laid across |
+| 1 | the cliff dark and half hidden; no trees drawn; corn hanging in the sky | the ground opened where the rock stands; each picture its own unit; the frame set back |
+| 2 | stone speckled; clothes black; a million triangles | one way a face; near colours joined; what is only seen at hand in small pieces |
+| 3 | the raised castle's road too steep; an alley blocked; the boards of a hoarding across the wall walk | a new climb; kerb things off the alleys' mouths; no boards where one walks |
+| 4 | fires like green teeth; walls over doors lit as outdoors; **nobody could get into the noble house** (its door hung a metre over the yard) | flames and embers; the inner face told apart; steps to every door, and a test that walks in |
+| 5 | an empty quay with crude ships; a dark evening market; slate blue as paint | goods, people and cogs; the 16 nearest lamps light ground, walls and people; a greyer slate |
 
-After the fifth the quay's ground was raised to its edge, and an archer put behind his rope.
+## In the game
 
-## Not right yet
+All of it is `Scripts/CastleTown/InWorld/` (its `CLAUDE.md` says which file does what).
 
-- **People and horses are stiff stand-ins** made of a few cones. The game has its own people.
-- **Houses are shut.** One goes into the castle, the church, the guildhall's open floor and the market hall; no common or noble house has a room behind its door.
-- **From the bay the castle is small:** its towers and lantern show over the roofs, no more. From the ocean it is all one sees.
-- The castle's rooms are sparely furnished, and the same few pieces come back. The user's own stairs inside two of the towers are not made.
-- Some alleys west of the crossroads are still broad. Garden beds are rows of green cones.
-- The two drawn states of a bridge are there; nothing turns the windlass.
-- Shadows and corners are the page's own drawing, not the game's.
-- How fast the page runs on a real graphics card I could not measure here.
+- **Its ground** is the page's, on the same grid of 2 m: held to 2 cm by a test. The game raises it, plants its own pines, and draws the ocean cliff as it draws its other broken cliffs. No tree stands in a street, no rock in the town.
+- **Its stuffs** are looks of the building kit with the material library's kept paintings, in four tones each; the rest shares one palette of 256 colours. No shader of its own.
+- **Drawn** in squares of 40 m at 24, 48, 170 and 950 m; at most 978 draws all the way round, before the camera leaves any out. From farther off one coarse shape beside the island's.
+- **Solid** where the page is: each square's body is cooked off the main thread.
+- **Not there yet:** its people, beasts and smoke, the turning mill, light from its lamps on the ground, and the bridges are drawn down for good.
 
-## What the game needs to take it
+**For the PC's builder:** start with `-castle-town`; the log says `CASTLE world 1: the castle town at ...`. Look first at (1) whether ground pokes through the paving in the middle distance, (2) grass on the paving, (3) the stuffs' scale and colour beside the page's, (4) frame time as the squares are hung (2 ms a frame allowed).
 
-In this order, each a task of its own:
+## Not right yet, worst first
 
-1. **The user's word** on the page, and on the 283 homes.
-2. **A place in the world:** a switch, off, and an island of its own. It brings its whole ground with it (`CastleGround`), as the ships' city brings its decks; the land-first door (`ILandFirst`) must take a second sort of plan.
-3. **Its stuffs as the game's:** 23 stuffs (`CastleStuff`) set to materials of the library that are kept as files. The faces hand over position, normal, colour; the winding should be asked by a test first, for the page draws both sides.
-4. **Drawn by distance:** 64 m pieces at 48, 170 and 950 m, as `CastleWeight` counts them. Where a person stands comes from the same faces (`solid`).
-5. **The range:** butts that a thrown spear sticks in. They are solid straw, 2.3 m wide.
-6. **The drawbridges** moved by a hand on the windlass, shared by all players.
-7. **Its people:** the rest of its guide, then doors, work and days.
+1. Never drawn in Unity.
+2. In the game the town is empty of people.
+3. How fast the page runs on a real graphics card I could not measure.
+4. Rooms without anybody in them; the castle's own rooms are sparely furnished.
+5. Its lines are written for this one island: there is one Pinehold, not one a seed.
+
+## What comes next
+
+1. The PC's builder sees it in Unity and mends what the sums could not show.
+2. The town's people in the game, from the same list the page uses (`plan.folk`), through the crowd the cities have.
+3. The drawbridges by the windlass, shared by all players; butts a thrown spear sticks in.
 
 ## Checked
 
-- `core/Tests.Castletown`: 17 tests pass. The lint has no errors. `tools/check/unity-compile.mjs`: all 80 assemblies compile.
-- The page walked by its keys (`walked.mjs`): over a bridge that is down, not over one that is up, stopped by a wall, up one flight from the ground to the roof. Its ten shaders draw by Direct3D 11 (`windows.mjs`).
-- Two small moves outside: the recipe reader's common part is a file of its own now (`FreshCity/RecipeFields.cs`, `RecipeMistake.cs`), used by the ships' city too.
-
-The two tests of the docs and tools paths are red here as on `develop`, none of it from this work.
+- `core/Tests.Castletown` 18 of 18, `core/Tests.Castleinworld` 13 of 13. The lint: no errors. `unity-compile.mjs`: all 81 assemblies.
+- `walked.mjs`: over the bridge that is down, not over the one that is up, stopped by a wall, up the stair to the roof, nothing thrown.
+- `windows.mjs`: all 13 shaders draw by Direct3D 11. For the people's shader the checker (`tools/walk-page/windows/Host.c`, on `feature/walk-page-third`, not in this branch) had to be told of one more kind of picture, whole numbers (`0x8DCA`), or it lays two kinds on one unit, which the page does not. That one line is worth taking there.
+- The [grey plan](grey-plan.jpg).
