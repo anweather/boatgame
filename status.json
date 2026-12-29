@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T15:42:36-07:00",
+ "at": "2026-12-29T16:20:10-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 14,
  "ask": {
   "title": "How should people's words show?",
   "line": "Four ways to try",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Find an island by the stars",
+   "line": "A page to try",
+   "at": "2026-12-29T15:47:00-07:00",
+   "url": "https://claude.ai/artifact/MPNZsawTJz3tSqiyNSC1qi"
+  },
+  {
+   "title": "Seven challenges for two",
+   "line": "A page to try",
+   "at": "2026-12-29T15:25:00-07:00",
+   "url": "https://claude.ai/artifact/DQUTB2TzE3SHVUXcNdx8Az"
+  },
+  {
+   "title": "Home draws faster",
+   "line": "In the game",
+   "at": "2026-12-29T15:35:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1825"
+  },
   {
    "title": "Castle island, first walk",
    "line": "A page to try",
