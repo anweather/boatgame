@@ -35,3 +35,12 @@ The cliff city is left out: its steps are cut in living rock, which is its look,
 **Cause:** the plan carries a street over a stream (`CityStreetKind.Bridge`), but nothing on land ever built the bridge: a paved street lay down into the stream's bed and up again, up to 1.3 m, and one of earth just ended at the water. Six bridges in four cities: two in the chalk, two in the cone, one in the bone and one in the caps city.
 **Mend:** slabs of the city's own stone from pier to pier at the way's own height (`StreetBridges`), and the street's flags over them.
 **Held by** `CityGroundTests.AStreetGoesLevelOverItsStream` in the five that pave, and a count of the bridges in the other four; without the mend 44 spots of the chalk's two bridges and 31 of the bone's lie in the water.
+
+## A stream runs round the ship's yard
+
+![streams](streams.jpg)
+
+**Seen:** in the cliff city a pool lay beside the slip with one straight upright edge.
+**Cause:** the yard is found after the streams have run, and nothing asks for them: the stream ran in under the shed's wall and came out against it. Four cities have it: cliff, chalk, bone and caps.
+**Mend:** the yard stays; the stream and its bed bend round it and join themselves again, and the yard's floor is filled as its dry side lies (`StreamRound`).
+**Held by** `CityGroundTests.AStreamRunsRoundTheShipYardAndNotUnderIt`, all nine: no stream under the yard, and it reaches the sea unbroken. Before, a sixth of the yard's floor was stream in the bone city, a seventh in the cliff city.

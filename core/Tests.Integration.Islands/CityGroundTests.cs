@@ -1,4 +1,4 @@
-// The ground of the nine great cities made land first, where people walk (#1794), each laid in the world the game hands it out in with its main streets paved: a square is one floor, a step is walled or a bank grass can keep, and a street goes level over its stream. The cliff city's steps are cut in living rock and stay bare.
+// The ground of the nine great cities made land first, where people walk (#1794), each laid in the world the game hands it out in with its main streets paved: a square is one floor, a step is walled or a bank grass can keep, a street goes level over its stream, and no ship yard stands in one. The cliff city's steps are cut in living rock and stay bare.
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -71,5 +71,16 @@ public sealed class CityGroundTests
     {
         int bridges = new LandFirstStands(kind, kind == "stilt" ? 26 : kind == "caps" ? 12 : 1).plan.streets.FindAll(s => s.kind == CityStreetKind.Bridge).Count;
         Assert.That(bridges, Is.EqualTo(kind == "caps" ? 1 : 0));
+    }
+
+    [TestCaseSource(nameof(Nine))]
+    public void AStreamRunsRoundTheShipYardAndNotUnderIt(string kind, int world)
+    {
+        var s = new LandFirstStands(kind, world);
+        var read = new YardStream(s.plan, s.shape);
+        TestContext.Out.WriteLine(read.Said());
+        Assert.That(read.underTheYard, Is.Zero, read.Said());
+        if (kind is "chalk" or "cliff" or "bone" or "caps") Assert.That(read.comes, "a stream comes by the yard");
+        if (read.comes) Assert.That(read.reaches, read.Said());
     }
 }
