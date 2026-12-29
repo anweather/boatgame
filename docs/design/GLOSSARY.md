@@ -84,6 +84,7 @@ and the sailing word follows once in brackets.
 : The **boulders**, **gravel** and **mud** that the long ages carried off and laid down again (`DirtLaid`, #1819, behind `-dirt-stays`, off):
   boulders below steep ground, gravel in **fans** where a valley opens and in the shelf before a mouth, mud on flats and in the lee. The part
   the sea takes for good is gone to **deep water**.
+  Mud is drained by **runnels**, thin where they begin, joining and widening to the water (`MudRunnels`).
 
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'

@@ -627,13 +627,12 @@ Shader "Boat/Sea"
 
                 #ifdef SEA_MET
                 float fanFootprint = length(fwidth(near));
-                float2 fan = 0.0;
                 float muddied = 0.0;
+                float2 fan = 0.0;
                 [branch] if (_SeaFans[0].z > 0.0)
                 {
                     fan = FanAt(p.xz, near, fanFootprint);
-                    half3 fanLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
-                    color = FanOver(color, fan, fanLight, absorbed);
+                    color = FanOver(color, fan, SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5, absorbed);
                     muddied = FanHides(fan, depth);
                 }
                 half3 muddy = color;

@@ -7,7 +7,7 @@ public sealed class MudRunnels
 {
     public const int Dots = 32, Side = Dots + 2, Across = 8, Cells = 16;
     public const float Tile = 16f, Dot = Tile / Dots, Reach = 1.6f, Slack = 0.26f, MostHalf = 0.5f, Thinnest = 0.02f, Widens = 0.024f, Broadest = 0.42f;
-    public const float Open = 0.12f, Water = -0.03f, Drowned = -0.6f, BarredAt = 0.6f, Begins = 10f, Wanders = 0.06f, WandersOver = 6.5f, Climbs = 0.006f, Eased = 0.7f, Clear = 1.7f, Shortest = 3.5f, Strays = 4f;
+    public const float Open = 0.12f, Water = -0.03f, Drowned = -0.6f, BarredAt = 0.6f, Begins = 10f, Wanders = 0.06f, WandersOver = 6.5f, Climbs = 0.006f, Eased = 0.7f, Clear = 1.7f, Shortest = 3.5f, Strays = 4f, JoinsApart = 3f, Bends = 1.3f, BendsOver = 4.2f;
     const int Eases = 9;
 
     public struct Run
@@ -136,7 +136,14 @@ public sealed class MudRunnels
             for (int c = 0; c < at.Length; c++)
                 if (drains[c] >= 0 && main[c] >= 0) at[c] = Vector2.Lerp(was[c], (was[drains[c]] + was[main[c]]) * 0.5f, Eased);
         }
+        for (int c = 0; c < at.Length; c++) at[c] = Bent(at[c], seed);
         Branched(drains, order, area, main, at);
+    }
+
+    static Vector2 Bent(Vector2 p, int seed)
+    {
+        float On(int salt, float over) => PlantFields.At(seed, salt, p, over) - 0.5f;
+        return p + new Vector2(On(101, BendsOver), On(102, BendsOver)) * (2f * Bends) + new Vector2(On(103, BendsOver * 0.36f), On(104, BendsOver * 0.36f)) * (0.6f * Bends);
     }
 
     struct Foot
@@ -175,6 +182,7 @@ public sealed class MudRunnels
     }
 
     readonly Dictionary<long, List<Vector2>> laid = new();
+    readonly List<Vector2> joins = new();
 
     void Branch(int first, Foot foot, float[] area, int[] main, Vector2[] at, List<int>[] sides, Action<int, Foot> begins)
     {
@@ -191,6 +199,8 @@ public sealed class MudRunnels
             stands.Add((c, at[c]));
         }
         if (length < Shortest || stands.Count > 0 && (stands[0].at - foot.at).magnitude > Strays) return;
+        if (foot.line >= 0 && joins.Exists(j => (j - foot.at).sqrMagnitude < JoinsApart * JoinsApart)) return;
+        if (foot.line >= 0) joins.Add(foot.at);
         foreach (var (c, p) in stands)
         {
             lines.Add(new Run { from = p, to = foot.at, half = HalfOf(area[c]), toHalf = HalfOf(Mathf.Max(area[c], Mathf.Min(foot.drained, area[c] * 1.5f))), next = foot.line });

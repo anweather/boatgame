@@ -95,6 +95,13 @@ public static class DirtLife
         var left = city.land.left;
         File.WriteAllBytes(to + "/stony.u8", Of(p => left?.At(p).Stony ?? 0f));
         File.WriteAllBytes(to + "/muddy.u8", Of(p => left?.At(p).Muddy ?? 0f));
+        if (left != null)
+        {
+            double began = Program.Spent();
+            float half = land.wide * land.cell * 0.5f;
+            var runnels = MudRunnels.Of(-Vector2.one * half, half * 2f, left.Mud, p => land[p], left.Bare, seed);
+            Console.WriteLine($"  runnels: {runnels.lines.Count} stretches, {(runnels.dots.Length + runnels.at.Length) / 1024} KB, {Program.Spent() - began:0.00} s");
+        }
         var lived = LivingChanged.Of(city);
         File.WriteAllText(to + "/stones.json", "[" + string.Join(",", (left?.stones ?? new()).Where(s => s.z >= WaterLeft.Boulder).Select(s => Maps.P(new Vector2(s.x, s.y)))) + "]");
         File.WriteAllText(to + "/lived.json", $"{{\"stood\":[{string.Join(",", lived.stood.Select(s => $"[\"{s.kind}\",{Maps.N(s.at.x)},{Maps.N(s.at.y)}]"))}]}}");
