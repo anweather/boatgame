@@ -71,3 +71,13 @@ Each picture is the same eye twice in the game: left before, right after. They a
 - [The giant's tree](mended/giant-great-house.jpg) has leaves and no balls; [its lamps](mended/giant-evening-market1.jpg) are warm.
 - [The ship city's sky](mended/hulks-quay.jpg): smoke, no balls.
 - [The mushroom city's caps from afar](mended/caps-quay-end.jpg): half of every far cap was missing.
+
+## The build the user got, 28 December in the evening
+
+Pictures out of the game at 55606760a (the build handed over, 38a62aa38, differs from it only in the village's people after a great storm). They are in `evening/`, one eye each.
+
+- [The bone city's quay](evening/bone-quay.jpg) is one floor to the wall behind it, and people stand on it; [after dark](evening/bone-night-quay.jpg).
+- [The chalk city's market](evening/chalk-market1.jpg), [the cliff city from the sea](evening/cliff-sea-300m.jpg), [the salt city's quay](evening/grid-quay.jpg), [the giant's landing](evening/giant-quay.jpg).
+- [The stilt city's quay](evening/stilt-quay.jpg) and [market](evening/stilt-market1.jpg).
+- [The mushroom city's quay](evening/caps-quay.jpg) and [from the sea](evening/caps-sea-100m.jpg).
+- [The ship city](evening/hulks-night-quay.jpg) and [the volcano city](evening/cone-night-quay.jpg) after dark.
