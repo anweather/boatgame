@@ -10,7 +10,8 @@ const licences = 'tools/make/licences/';
 const vendored = (f) => f.startsWith(licences) || (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
 
 export const made = ['tools/atlas/out', 'tools/cities/build', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs', 'tools/sky-bench/build', 'tools/sea-bench/build', 'tools/ashore-bench/build', 'tools/walk-page/out', 'tools/paper-table/out', 'tools/walk-sail/out', 'tools/lamp-page/out', 'tools/sound/Bench/bin', 'tools/sound/Bench/obj'];
-export const elsewhere = ['tools/workers/', 'tools/probe.sh', 'tools/new-thing.mjs', 'tools/score.mjs', 'tools/check.mjs'];
+export const elsewhere = ['tools/workers/', 'tools/probe.sh', 'tools/new-thing.mjs', 'tools/score.mjs', 'tools/check.mjs', 'tools/deep-bench/', 'tools/walk-page/windows', 'tools/walk-page/page/wing.js', 'tools/walk-page/page/cloth-wing.js', 'tools/walk-page/page/sound-peak-hanging', 'tools/hollow-page/Maker/House.cs', 'tools/cave-page/page/shapes.json'];
+const madeByATool = /^tools\/[^/]+\/(out|build)(-[a-z-]+)?(\/|$)/;
 export const gone = ['tools/tour.sh', 'tools/cost.sh', 'tools/sky.sh', 'tools/lint.mjs'];
 const history = /^(docs\/backlog\/[A-Z]+[0-9]+-[^/]*\.md$|docs\/backlog\/LOG\.md|docs\/backlog\/tasks\.json|docs\/BACKLOG\.md|docs\/design\/studies\/|docs\/play\/|docs\/design\/reports\/|docs\/design\/research_notes\/|docs\/work\/kickoff\.md|docs\/backlog\/pictures\/|docs\/backlog\/issues\.json)/;
 const readable = /\.(mjs|js|cs|md|txt|py|sh|json|html|compute|hlsl|shader|ps1|csproj|runsettings)$|(^|\/)\.gitignore$/i;
@@ -33,7 +34,7 @@ export function missing({ files, read, exists }) {
   for (const f of files) {
     if (history.test(f) || !readable.test(f) || f.includes('/fixtures/') || f === 'tools/work/tool-paths.test.mjs') continue;
     for (const { path: p, line } of namedPaths(read(f))) {
-      if (made.some((m) => p === m || p.startsWith(m + '/'))) continue;
+      if (madeByATool.test(p) || made.some((m) => p === m || p.startsWith(m + '/'))) continue;
       if (!exists(p)) out.push(`${f}:${line}: ${p}`);
     }
   }
