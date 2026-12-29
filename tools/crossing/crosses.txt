@@ -685,6 +685,7 @@ IslandMaker/City/HomeVillage/HomeAfar.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeClear.cs
 IslandMaker/City/HomeVillage/HomeFallen.cs
+IslandMaker/City/HomeVillage/HomeGoodGround.cs
 IslandMaker/City/HomeVillage/HomeHouseholds.cs
 IslandMaker/City/HomeVillage/HomeInsides.cs
 IslandMaker/City/HomeVillage/HomeMorning.cs

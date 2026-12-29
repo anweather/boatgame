@@ -1081,6 +1081,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeClear.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeFallen.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeFlameTree.cs"        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeGoodGround.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeHouseholds.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeMorning.cs"          Module="islandmaker" />

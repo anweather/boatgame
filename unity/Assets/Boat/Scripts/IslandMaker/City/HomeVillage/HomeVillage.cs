@@ -14,16 +14,20 @@ public static class HomeVillage
 
     public static HomeVillagePlan Lay(HomeVillageSite site) => Lay(site, HomeVillageLayout.Home);
 
-    public static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout)
+    public static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout) => Lay(site, layout, HomeGoodGround.OffAWay);
+
+    static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout, float offAWay)
     {
         var plan = new HomeVillagePlan { site = site, layout = layout, hearth = site.middle };
         plan.pieces.AddRange(layout.pieces(site));
         for (int i = 0; i < layout.huts.Length; i++) plan.huts.Add(Hut(site, layout.huts[i], i, layout.kept));
         if (layout.kept >= 0) Ashore(plan);
+        if (layout.made) HomeGoodGround.Moved(plan, offAWay);
         Pads(plan);
         foreach (var h in plan.huts) Raised(plan, h);
         foreach (var s in layout.shore) plan.shore.Add(Shore(plan, s));
         Ways(plan);
+        if (layout.made && offAWay < HomeGoodGround.OffAWayMost && HomeGoodGround.ShedInAWay(plan)) return Lay(site, layout, offAWay + 1.5f);
         Clearings(plan);
         HomeHouseholds.Furnish(plan);
         return plan;
@@ -107,7 +111,7 @@ public static class HomeVillage
         return true;
     }
 
-    static bool HasRoom(HomeVillagePlan plan, HomeHut h, float room)
+    public static bool HasRoom(HomeVillagePlan plan, HomeHut h, float room)
     {
         foreach (var p in h.Footprint())
         {
@@ -254,6 +258,7 @@ public static class HomeVillage
         {
             for (int k = 0; k < 60 && (k < 24 && !OffWashUp(site, s) || plan.layout.kept >= 0 && plan.Ground(s.at) < DryFoot); k++) s.at -= down * 0.25f;
         }
+        if (plan.layout.made) HomeGoodGround.OffTheHouses(plan, s);
         s.ground = plan.Ground(s.at);
         return s;
     }
