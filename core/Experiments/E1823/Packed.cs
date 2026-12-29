@@ -112,6 +112,21 @@ public sealed class Packed
         Part(name + "-tris", s.tris.SelectMany(BitConverter.GetBytes).ToArray(), $"\"many\":{s.tris.Count}");
     }
 
+    public void Frames(string name, CastleShape[] all)
+    {
+        var v = new List<byte>();
+        foreach (var s in all)
+            for (int k = 0; k < s.at.Count; k++)
+            {
+                foreach (float x in new[] { s.at[k].x, s.at[k].y, s.at[k].z, 0f }) Short(v, x * 8000f);
+                foreach (float x in new[] { s.up[k].x, s.up[k].y, s.up[k].z, 0f }) v.Add(Side(x));
+            }
+        Part(name, v.ToArray(), $"\"corners\":{all[0].at.Count},\"frames\":{all.Length}");
+        Part(name + "-paint", all[0].colour.SelectMany(c => new[] { Byte(c.r), Byte(c.g), Byte(c.b), (byte)255 }).ToArray());
+        Part(name + "-tris", all[0].tris.SelectMany(BitConverter.GetBytes).ToArray(), $"\"many\":{all[0].tris.Count}");
+        Console.WriteLine($"{name}: {all[0].Triangles} triangles, {all.Length} frames of {string.Join(", ", all.Select(s => s.at.Count))} corners");
+    }
+
     public void Floats(string name, IEnumerable<float> v) => Part(name, v.SelectMany(BitConverter.GetBytes).ToArray());
 
     public void Solids(IEnumerable<CastleSolid> solids) => Part("solids", solids.SelectMany(s => new[] { s.x, s.z, s.halfX, s.halfZ, s.cos, s.sin, s.low, s.high, s.rise }.SelectMany(BitConverter.GetBytes)).ToArray(), $"\"many\":{solids.Count()}");

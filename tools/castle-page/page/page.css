@@ -10,3 +10,5 @@ button:focus-visible { outline: 2px solid #f3c9b8; }
 #keys { position: fixed; left: 14px; top: 12px; margin: 0; text-shadow: 0 1px 4px #000a; }
 #count { position: fixed; right: 14px; top: 12px; margin: 0; font-family: ui-monospace, monospace; font-size: 13px; text-shadow: 0 1px 4px #000a; }
 body.bare #stops, body.bare #tools, body.bare #keys { display: none; }
+#round { position: fixed; right: 14px; bottom: 52px; margin: 0; text-shadow: 0 1px 4px #000a; }
+body.bare #round { display: none; }

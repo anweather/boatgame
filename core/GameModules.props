@@ -1826,6 +1826,8 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleFar.cs"                              Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFieldEdges.cs"                       Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleFields.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleFolk.cs"                             Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleFolkGoes.cs"                         Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleGates.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleGranite.cs"                          Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleHouses.cs"                           Module="castleisle" />
@@ -1851,6 +1853,7 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleStuff.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWalker.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWaters.cs"                           Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/CastleWild.cs"                             Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWoods.cs"                            Module="castleisle" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />

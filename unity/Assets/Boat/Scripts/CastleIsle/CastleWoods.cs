@@ -112,7 +112,7 @@ public sealed class CastleWoods
             if (h < 2.6f || inland < 8f) continue;
             float steep = Steep(land.before, p), shore = inland < 46f ? 0.42f : 0f, bare = h > 82f ? 0.5f : 0f, edge = steep > 0.5f ? 0.35f : 0f;
             if (c > Mathf.Max(shore, Mathf.Max(bare, edge)) + 0.45f * wanted || steep > 1.7f) continue;
-            bool gone = taken(p, 1f) || land.fields.Holds(p, 2f);
+            bool court = p.x > CastleIslePlan.CourtMin.x - 3f && p.x < CastleIslePlan.CourtMax.x + 3f && p.y > CastleIslePlan.CourtMin.y - 3f && p.y < CastleIslePlan.CourtMax.y + 3f, gone = court || taken(p, 1f) || land.fields.Holds(p, 2f);
             Put(CastleTree.Scrub, p, size, U(-0.8f, 0.8f), gone ? Before : Always, -1f, h > 82f ? 0 : -1);
         }
     }

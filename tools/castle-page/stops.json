@@ -63,6 +63,19 @@
   "hour": 8.4
  },
  {
+  "key": "planters",
+  "name": "The planters",
+  "eye": [
+   -86.5,
+   11.1,
+   -93.5
+  ],
+  "yaw": -125,
+  "pitch": -13,
+  "hour": 8.4,
+  "wide": 50
+ },
+ {
   "key": "gates",
   "name": "The red gates",
   "pitch": 9,
@@ -107,6 +120,17 @@
   ],
   "yaw": 0,
   "pitch": -27,
+  "hour": 12.4
+ },
+ {
+  "key": "guards",
+  "name": "The gate",
+  "on": [
+   17,
+   -31
+  ],
+  "yaw": 80,
+  "pitch": 4,
   "hour": 12.4
  },
  {

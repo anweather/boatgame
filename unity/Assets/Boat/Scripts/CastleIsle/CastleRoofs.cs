@@ -36,6 +36,23 @@ public sealed partial class CastleShape
                 Quad(a + e + back, b + e + back, mid + Side(k, ia + 0.02f, t1, under), mid + Side(k, ia + 0.02f, t0, under), CastleStuff.Boards, CastleColours.White * 0.92f, Vector3.down);
             }
             Hip(P);
+            if (fine != null && boards) fine.Rafters(P, k, mid, ob, ib, ia, low + (high - low) * 0.05f - 0.16f);
+        }
+    }
+
+    void Rafters(System.Func<float, float, Vector3> P, int k, Vector3 mid, float ob, float ib, float ia, float under)
+    {
+        const float Apart = 0.46f, Half = 0.055f, Deep = 0.12f;
+        int many = Mathf.FloorToInt(2f * ob * 0.97f / Apart);
+        for (int i = 0; i <= many; i++)
+        {
+            float t = (i / (float)many * 2f - 1f) * ob * 0.97f, u = t / ob, root = Mathf.Clamp(t, -ib - 0.3f, ib + 0.3f);
+            Vector3 edge = P(u, 0f) + V(0f, -0.27f, 0f) - Side(k, 1f, 0f, 0f) * 0.16f, wall = mid + Side(k, ia + 0.02f, root, under - 0.01f), way = (edge - wall).normalized, side = Vector3.Cross(way, Vector3.up).normalized * Half, down = V(0f, -Deep, 0f);
+            var c = CastleColours.Cedar * 1.15f;
+            Quad(wall - side + down, wall + side + down, edge + side + down, edge - side + down, CastleStuff.Wood, c, Vector3.down);
+            Quad(wall - side, edge - side, edge - side + down, wall - side + down, CastleStuff.Wood, c * 0.85f, -side);
+            Quad(wall + side, edge + side, edge + side + down, wall + side + down, CastleStuff.Wood, c * 0.85f, side);
+            Quad(edge - side, edge + side, edge + side + down, edge - side + down, CastleStuff.Plaster, CastleColours.White * 0.92f, way);
         }
     }
 

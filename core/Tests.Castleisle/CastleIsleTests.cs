@@ -282,7 +282,7 @@ public class CastleIsleTests
     {
         foreach (var (name, shape) in isle.built)
         {
-            if (name is "castle" or "rooms" or "seagate" or "landing" or "rocks" or "bridges" or "hillsteps" or "steps" or "spouts" || name.Contains("terraces")) continue;
+            if (name is "castle" or "castlefine" or "rooms" or "seagate" or "landing" or "rocks" or "bridges" or "hillsteps" or "steps" or "spouts" || name.Contains("terraces")) continue;
             float over = shape.at.Min(p => p.y - isle.land.Height(new Vector2(p.x, p.z)));
             Assert.Less(over, 0.05f, name);
         }
@@ -297,6 +297,76 @@ public class CastleIsleTests
             if (!name.StartsWith("far")) all += shape.Triangles;
             foreach (var n in shape.up) Assert.AreEqual(1f, n.magnitude, 0.01f, name);
         }
-        Assert.Less(all, 235000);
+        Assert.Less(all, 245000);
+    }
+
+    static float[] Told(CastleFolk folk) => folk.all.SelectMany(o => new[] { o.line?.Length ?? 1, o.pace, o.at.x, o.at.y, o.at.z, o.facing }.Concat((o.line ?? new[] { o.at }).SelectMany(p => new[] { p.x, p.y, p.z }))).ToArray();
+
+    [Test]
+    public void EverybodyStandsOnFirmGroundAndThePlantersInTheirWater()
+    {
+        var folk = new CastleFolk(isle.land);
+        var wrong = new List<string>();
+        foreach (var o in folk.all)
+            foreach (var p in o.line ?? new[] { o.at })
+            {
+                float under = walker.Under(p.x, p.z, p.y + 0.35f);
+                if (Mathf.Abs(under - p.y) > 0.3f) wrong.Add($"{o.act} at {p.x:0.0}, {p.z:0.0}: feet {p.y:0.00}, floor {under:0.00}");
+            }
+        Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(20)));
+        var rows = folk.all.Where(o => o.act == "planting rice").ToArray();
+        Assert.AreEqual(5, rows.Length);
+        foreach (var o in rows) Assert.That((o.at.y - CastleFields.From - CastleFields.Wet) / CastleFields.Step, Is.EqualTo(Mathf.Round((o.at.y - CastleFields.From) / CastleFields.Step)).Within(0.2f), "in the mud under the water");
+        for (int a = 0; a < rows.Length; a++)
+            for (int b = 0; b < a; b++) Assert.Greater((rows[a].at - rows[b].at).magnitude, 1.5f, "room to plant");
+    }
+
+    [Test]
+    public void WhoeverWalksComesBackAndStopsForAVisitor()
+    {
+        var folk = new CastleFolk(isle.land);
+        var goes = new CastleFolkGoes(Told(folk), folk.all.Count);
+        int k = folk.all.FindIndex(o => o.act == "carrying on a yoke");
+        var line = folk.all[k].line;
+        float first = 1e9f, last = 1e9f, jump = 0f;
+        for (int t = 0; t < 20 * 700; t++)
+        {
+            float x = goes.x[k], z = goes.z[k];
+            goes.Step(900f, 900f, 0.05f);
+            jump = Mathf.Max(jump, new Vector2(goes.x[k] - x, goes.z[k] - z).magnitude);
+            first = Mathf.Min(first, new Vector2(goes.x[k] - line[0].x, goes.z[k] - line[0].z).magnitude);
+            last = Mathf.Min(last, new Vector2(goes.x[k] - line[^1].x, goes.z[k] - line[^1].z).magnitude);
+        }
+        Assert.Less(first, 0.3f);
+        Assert.Less(last, 0.3f);
+        Assert.Less(jump, 0.1f, "nobody jumps");
+        while (goes.going[k] < 1f) goes.Step(900f, 900f, 0.05f);
+        for (int t = 0; t < 60; t++) goes.Step(900f, 900f, 0.05f);
+        goes.Step(goes.x[k] + 0.9f * Mathf.Sin(goes.way[k]), goes.z[k] + 0.9f * Mathf.Cos(goes.way[k]), 0.05f);
+        Assert.AreEqual(0f, goes.going[k], "stops for a visitor in the way");
+    }
+
+    [Test]
+    public void AHeronFliesUpAndComesHomeAndADeerLiftsItsHead()
+    {
+        var wild = new CastleWild(new[] { 0f, 1f, 0f, 60f, 1f, 0f }, 2, new[] { 10f, 0f, 0f }, 1);
+        wild.Step(200f, 200f, 0.05f);
+        Assert.AreEqual(0f, wild.flying[0]);
+        float most = 0f, jump = 0f;
+        for (int t = 0; t < 40 * 60; t++)
+        {
+            float x = wild.x[0], y = wild.y[0], z = wild.z[0], eye = t < 40 ? 4f : 300f;
+            wild.Step(eye, 0f, 0.025f);
+            most = Mathf.Max(most, wild.y[0]);
+            jump = Mathf.Max(jump, new Vector3(wild.x[0] - x, wild.y[0] - y, wild.z[0] - z).magnitude);
+            if (t == 39) Assert.Greater(wild.lifted[0], 0.8f);
+        }
+        Assert.Greater(most, 8f);
+        Assert.Less(jump, 0.75f, "no jump");
+        Assert.AreEqual(0f, wild.flying[0], "down again");
+        Assert.Less(new Vector2(wild.x[0], wild.z[0]).magnitude, 0.5f, "where it stood");
+        Assert.AreEqual(1f, wild.y[0], 0.1f);
+        Assert.AreEqual(0f, wild.flying[1], "the far one never left");
+        Assert.Less(wild.lifted[0], 0.05f);
     }
 }

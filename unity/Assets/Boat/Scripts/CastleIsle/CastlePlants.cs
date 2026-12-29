@@ -15,12 +15,12 @@ public static class CastlePlants
         public Kind(float high, float wide, float stem, int forms, params float[] upto) => (this.high, this.wide, this.stem, this.forms, this.upto) = (high, wide, stem, forms, upto);
     }
 
-    static Kind Tree(float high, float wide, int forms) => new(high, wide, 0.24f, forms, 17f, 58f, 190f, 900f, 9000f);
+    static Kind Tree(float high, float wide, int forms) => new(high, wide, 0.24f, forms, 15f, 50f, 160f, 900f, 9000f);
 
     static readonly Kind[] kinds =
     {
         Tree(10f, 5.2f, 7), Tree(12f, 3.8f, 4), Tree(10.5f, 4.6f, 3), Tree(12.5f, 5f, 3), Tree(9.5f, 4f, 3), Tree(10.5f, 4.2f, 3), Tree(6.8f, 4.6f, 3), Tree(7.4f, 4.4f, 3), Tree(7f, 4.3f, 2), new(8.4f, 6.2f, 0.5f, 1, 34f, 90f, 240f, 900f, 9000f),
-        new(11f, 2.6f, 0f, 2, 15f, 48f, 150f, 900f, 9000f), new(0.9f, 0.9f, 0f, 2, 12f, 40f, 420f), new(1.6f, 0.8f, 0f, 1, 14f, 45f, 260f), new(1.5f, 1.5f, 0f, 3, 14f, 44f, 330f), new(0.5f, 0.8f, 0f, 2, 11f, 30f, 95f), new(0.45f, 0.4f, 0f, 2, 9f, 45f), new(0.7f, 0.6f, 0f, 1, 45f), new(0.8f, 0.8f, 0f, 3, 12f, 50f, 160f),
+        new(11f, 2.6f, 0f, 2, 15f, 48f, 150f, 900f, 9000f), new(0.9f, 0.9f, 0f, 2, 12f, 40f, 420f), new(1.6f, 0.8f, 0f, 1, 14f, 45f, 260f), new(1.5f, 1.5f, 0f, 3, 12f, 34f, 260f), new(0.5f, 0.8f, 0f, 2, 11f, 30f, 95f), new(0.45f, 0.4f, 0f, 2, 9f, 45f), new(0.7f, 0.6f, 0f, 1, 45f), new(0.8f, 0.8f, 0f, 3, 12f, 50f, 160f),
     };
 
     public static float[] Upto(CastleTree t) => kinds[(int)t].upto;

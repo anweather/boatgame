@@ -62,6 +62,104 @@ function plant(name) {
   return { vao, stands, many: isle.parts[`${name}-tris`].many, scale: p.scale };
 }
 
+function person(f) {
+  const vao = gl.createVertexArray(), b = isle.parts[`${f.name}-bones`], turns = gl.createTexture();
+  gl.bindVertexArray(vao);
+  buffer(gl.ARRAY_BUFFER, part(f.name));
+  gl.vertexAttribPointer(0, 4, gl.SHORT, false, 20, 0);
+  gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 8);
+  gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, 20, 12);
+  gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 20, 16);
+  for (let k = 0; k < 4; k++) gl.enableVertexAttribArray(k);
+  buffer(gl.ELEMENT_ARRAY_BUFFER, part(`${f.name}-tris`));
+  gl.bindTexture(gl.TEXTURE_2D, turns);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, f.wide, f.rows, 0, gl.RGBA, gl.HALF_FLOAT, new Uint16Array(part(`${f.name}-bones`).slice().buffer));
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  return { ...f, vao, turns, many: isle.parts[`${f.name}-tris`].many, clock: f.starts, still: 0 };
+}
+
+function beast(name) {
+  const p = isle.parts[name], places = gl.createBuffer(), pairs = [];
+  gl.bindBuffer(gl.ARRAY_BUFFER, places);
+  gl.bufferData(gl.ARRAY_BUFFER, part(name), gl.STATIC_DRAW);
+  const paint = gl.createBuffer(), tris = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, paint);
+  gl.bufferData(gl.ARRAY_BUFFER, part(`${name}-paint`), gl.STATIC_DRAW);
+  for (let a = 0; a + 1 < p.frames; a++) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, places);
+    for (const [k, f] of [[0, a], [2, a + 1]]) {
+      gl.vertexAttribPointer(k, 4, gl.SHORT, false, 12, f * p.corners * 12);
+      gl.vertexAttribPointer(k + 1, 4, gl.BYTE, true, 12, f * p.corners * 12 + 8);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, paint);
+    gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, true, 4, 0);
+    for (let k = 0; k < 5; k++) gl.enableVertexAttribArray(k);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris);
+    if (a === 0) gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, part(`${name}-tris`), gl.STATIC_DRAW);
+    pairs.push(vao);
+  }
+  return { pairs, many: isle.parts[`${name}-tris`].many };
+}
+
+const floats = (name) => new Float32Array(part(name).slice().buffer), soft = (t) => t * t * (3 - 2 * t);
+
+function drawFolk(prog, frame, eye, till) {
+  if (state.people < 0.5 || !lay.goes) return;
+  const g = lay.goes;
+  lay.folk.forEach((f, k) => {
+    const far = Math.hypot(g.x[k] - eye[0], g.y[k] - eye[1], g.z[k] - eye[2]);
+    if (far > till || !within(frame, g.x[k], g.y[k] + 0.9, g.z[k], 1.6)) return;
+    const [from, many, seconds] = f.clips[f.clips.length > 1 && f.still > 0.5 ? 1 : 0], t = (f.clock / seconds) * many, a = Math.floor(t);
+    prog.set('turns', f.turns);
+    prog.set('rows', [from + (a % many), from + ((a + 1) % many), t - a]);
+    prog.set('stands', [g.x[k], g.y[k], g.z[k]]);
+    prog.set('wayTo', g.way[k]);
+    prog.set('looks', g.head[k]);
+    prog.set('grain1', f.grain);
+    prog.set('wideRow', f.wide);
+    gl.bindVertexArray(f.vao);
+    gl.drawElements(gl.TRIANGLES, f.many, gl.UNSIGNED_INT, 0);
+    count(f.many, 'folk');
+  });
+}
+
+function drawBeasts(prog, frame, eye, till) {
+  if (state.people < 0.5 || !lay.wild) return;
+  const w = lay.wild, one = (b, pair, share, x, y, z, way, tilt) => {
+    if (Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > till || !within(frame, x, y + 0.6, z, 1.4)) return;
+    prog.set('stands', [x, y, z]);
+    prog.set('wayTo', way);
+    prog.set('share', share);
+    prog.set('tilt', tilt);
+    gl.bindVertexArray(b.pairs[pair]);
+    gl.drawElements(gl.TRIANGLES, b.many, gl.UNSIGNED_INT, 0);
+    count(b.many, 'beasts');
+  };
+  for (let k = 0; k < w.deer; k++) {
+    const chew = 0.5 + 0.5 * Math.sin(state.time * 1.3 + k * 2.1), up = w.lifted[k];
+    one(lay.deer, up < 0.02 ? 0 : 1, up < 0.02 ? chew : soft(up), lay.deerAt[k * 3], lay.deerAt[k * 3 + 1], lay.deerAt[k * 3 + 2], lay.deerWays[k], 0);
+  }
+  for (let k = 0; k < w.herons; k++) {
+    const flies = w.flying[k];
+    if (flies > 0) one(lay.heron, flies < 1 && flies < 0.5 ? 1 : 2, flies < 0.5 ? flies * 2 : 0.5 + 0.5 * Math.sin(w.beat[k]), w.x[k], w.y[k], w.z[k], w.way[k], 0);
+    else one(lay.heron, 0, soft(Math.max(0, Math.min(1, 1.6 * Math.sin(state.time * 0.17 + k * 1.9)))), w.x[k], w.y[k], w.z[k], w.way[k], 0);
+  }
+}
+
+function lives(dt) {
+  if (!lay.goes) return;
+  lay.goes.Step(state.eye[0], state.eye[2], dt);
+  lay.wild.Step(state.eye[0], state.eye[2], dt);
+  lay.folk.forEach((f, k) => {
+    const goes = f.clips.length < 2 || lay.goes.going[k] > 0;
+    f.still = goes ? 0 : 1;
+    f.clock += dt * (f.clips.length > 1 && goes ? isle.paces[k] : 1);
+  });
+}
+
 function groundPatch(n) {
   const v = [], t = [];
   const at = (x, y, deep) => v.push(x / n, y / n, deep) / 3 - 1;
@@ -178,7 +276,9 @@ function laid() {
   lay.alive = (isle.alive ?? []).map(shape).filter(Boolean);
   lay.waters = (isle.waters ?? []).map(shape).filter(Boolean);
   lay.kinds = (isle.kinds ?? []).map((k) => ({ ...k, levels: k.levels.map(plant), stands: new Float32Array(part(k.stands).slice().buffer) }));
-  lay.blades = blades(26000);
+  lay.folk = (isle.folk ?? []).map(person);
+  if (part('deer')) Object.assign(lay, { deer: beast('deer'), heron: beast('heron'), deerAt: floats('deerat'), deerWays: floats('deerways') });
+  lay.blades = blades(22000);
   lay.petals = petals(700);
   lay.near = shadeMap();
   lay.farShade = shadeMap();
@@ -298,6 +398,12 @@ function shadeOnce(map, sun, middle, half, eye, coarser, level) {
   progs.ShadeBuilt.use({ view: map.view });
   if (state.people > 0.5) drawBuilt(progs.ShadeBuilt, state.afar ? lay.far : lay.built, frame, eye);
   drawBuilt(progs.ShadeBuilt, lay.alive, frame, eye);
+  if (coarser === 0) {
+    progs.ShadeFolk.use({ view: map.view });
+    drawFolk(progs.ShadeFolk, frame, eye, 60);
+    progs.ShadeBeast.use({ view: map.view });
+    drawBeasts(progs.ShadeBeast, frame, eye, 60);
+  }
   if (lay.sheet) {
     progs.ShadePlant.use({ view: map.view, time: state.time, wind: state.wind });
     drawPlants(progs.ShadePlant, null, frame, eye, level);
@@ -319,6 +425,10 @@ function scene(view, frame, eye, look, common, { mirrored = false, aspect }) {
   progs.Built.use({ ...common, view });
   if (state.people > 0.5) drawBuilt(progs.Built, state.afar ? lay.far : lay.built, frame, eye);
   drawBuilt(progs.Built, lay.alive, frame, eye);
+  progs.Folk.use({ ...common, view });
+  drawFolk(progs.Folk, frame, eye, 85);
+  progs.Beast.use({ ...common, view });
+  drawBeasts(progs.Beast, frame, eye, 130);
   if (lay.sheet) {
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     progs.Plant.use({ ...common, view });
@@ -414,6 +524,7 @@ export function draw() {
 }
 
 export function swim(dt) {
+  lives(dt);
   if (!koi) return;
   stood = Math.hypot(state.eye[0] - swim.x, state.eye[2] - swim.z) > 0.03 ? 0 : stood + dt;
   [swim.x, swim.z] = [state.eye[0], state.eye[2]];
@@ -504,6 +615,11 @@ export async function begin() {
     walker = rules.CastleWalker$.make(lay.feet, new Float32Array(part('solids').slice().buffer));
     state.walker = walker;
     koi = rules.CastleKoi$.make();
+    const told = floats('folktold'), herons = floats('heronsat');
+    isle.paces = [];
+    for (let k = 0, at = 0; k < lay.folk.length; k++, at += 6 + 3 * told[at]) isle.paces.push(Math.max(0.6, told[at + 1] / 1.25));
+    lay.goes = rules.CastleFolkGoes$.make(told, lay.folk.length);
+    lay.wild = rules.CastleWild$.make(herons, herons.length / 3, lay.deerAt, lay.deerAt.length / 3);
   }
   const picture = $('sheet');
   if (picture?.src) {

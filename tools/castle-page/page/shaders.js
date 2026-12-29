@@ -273,8 +273,10 @@ vec3 blossom(vec2 p, vec3 ground, vec3 ink) {
 void stuffed(int s, vec2 uv, float far, inout vec3 c, inout vec3 n, inout float shine, inout vec3 gives, inout float open, vec3 p) {
   float close = clamp(1.0 - far / 40.0, 0.0, 1.0), nearer = clamp(1.0 - far / 14.0, 0.0, 1.0);
   if (s == 0) {
-    c *= 0.90 + 0.13 * cloudy(uv * vec2(0.7, 0.35)) + 0.05 * close * (noise(uv * 21.0) - 0.5);
-    c *= mix(vec3(1.0), vec3(0.80, 0.77, 0.70), smoothstep(0.55, 0.85, cloudy(uv * vec2(1.6, 0.22) + 5.0)) * 0.55);
+    c *= 0.88 + 0.14 * cloudy(uv * vec2(0.7, 0.35)) + 0.07 * close * (noise(uv * 21.0) - 0.5);
+    float run1 = smoothstep(0.50, 0.78, cloudy(vec2(uv.x * 2.7, uv.y * 0.20) + 5.0)), thin = smoothstep(0.62, 0.9, noise(vec2(uv.x * 9.0, uv.y * 0.35) + 31.0));
+    c *= mix(vec3(1.0), vec3(0.72, 0.69, 0.62), clamp(run1 * 0.55 + thin * 0.35, 0.0, 0.8));
+    c = mix(c, vec3(0.30, 0.285, 0.25), smoothstep(0.70, 0.86, cloudy(uv * 1.9 + 60.0)) * 0.35);
   } else if (s == 1 || s == 23) {
     float fade = clamp(1.0 - far / 210.0, 0.0, 1.0);
     vec4 g = s == 1 ? courses(uv) : vec4(0.0, 0.0, 0.3, grain(floor(p.xz * 0.6) + floor(p.y * 1.6)));
@@ -731,4 +733,81 @@ void main() {
 }`,
 };
 
-export const All = { Ground, Built, Plant, Sea, Still, Sky, Blade, Petal, ShadeGround, ShadeBuilt, ShadePlant };
+const FolkVert = `${Head}
+precision highp sampler2D;
+layout(location = 0) in vec4 place;
+layout(location = 1) in vec4 facing;
+layout(location = 2) in vec4 hung;
+layout(location = 3) in vec4 paint;
+uniform mat4 view;
+uniform sampler2D turns;
+uniform vec3 rows, stands;
+uniform float grain1, wayTo, looks, wideRow;
+out vec3 at, up, own;
+vec3 turnedBy(vec4 q, vec3 p) { return p + 2.0 * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
+void laid(int row, vec3 p, vec3 n, out vec3 to, out vec3 way1) {
+  to = vec3(0.0);
+  way1 = vec3(0.0);
+  vec3 neck = texelFetch(turns, ivec2(int(wideRow) - 1, row), 0).xyz;
+  for (int k = 0; k < 2; k++) {
+    int bone = int((k == 0 ? hung.x : hung.y) + 0.5);
+    float w = k == 0 ? hung.z / 255.0 : 1.0 - hung.z / 255.0;
+    vec4 q = texelFetch(turns, ivec2(bone * 2, row), 0);
+    vec3 a = turnedBy(q, p) + texelFetch(turns, ivec2(bone * 2 + 1, row), 0).xyz, b = turnedBy(q, n);
+    if (bone == 21 || bone == 22) {
+      float t = looks * (bone == 22 ? 1.0 : 0.4), c = cos(t), s = sin(t);
+      vec3 d = a - neck;
+      a = neck + vec3(d.x * c + d.z * s, d.y, d.z * c - d.x * s);
+      b = vec3(b.x * c + b.z * s, b.y, b.z * c - b.x * s);
+    }
+    to += a * w;
+    way1 += b * w;
+  }
+}
+void main() {
+  vec3 a, b, m, n, p = place.xyz / grain1;
+  laid(int(rows.x + 0.5), p, facing.xyz, a, m);
+  laid(int(rows.y + 0.5), p, facing.xyz, b, n);
+  a = mix(a, b, rows.z);
+  m = mix(m, n, rows.z);
+  float c = cos(wayTo), s = sin(wayTo);
+  at = stands + vec3(a.x * c + a.z * s, a.y, a.z * c - a.x * s);
+  up = vec3(m.x * c + m.z * s, m.y, m.z * c - m.x * s);
+  own = pow(paint.rgb, vec3(2.2));
+  gl_Position = view * vec4(at, 1.0);
+}`, FolkFrag = `${Head}${Air}
+in vec3 at, up, own;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(up), way = normalize(at - eye);
+  float weave = 0.94 + 0.12 * noise(at.xy * 90.0 + at.z * 70.0), rim = pow(1.0 - max(dot(-way, n), 0.0), 3.0);
+  vec3 lit = own * weave * (lightOn(at, n, 0.72 + 0.28 * clamp(n.y + 0.6, 0.0, 1.0)) + mix(fromGround, fromSky, 0.6) * rim * 0.35);
+  colour = vec4(toned(hazed(lit, at)), 1.0);
+}`;
+export const Folk = { vert: FolkVert, frag: FolkFrag };
+export const Beast = {
+  vert: `${Head}
+layout(location = 0) in vec4 first;
+layout(location = 1) in vec4 firstUp;
+layout(location = 2) in vec4 second;
+layout(location = 3) in vec4 secondUp;
+layout(location = 4) in vec4 paint;
+uniform mat4 view;
+uniform vec3 stands;
+uniform float wayTo, share, tilt;
+out vec3 at, up, own;
+void main() {
+  vec3 p = mix(first.xyz, second.xyz, share) / 8000.0, n = mix(firstUp.xyz, secondUp.xyz, share);
+  float c = cos(wayTo), s = sin(wayTo);
+  p.y += p.z * tilt;
+  at = stands + vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
+  up = vec3(n.x * c + n.z * s, n.y, n.z * c - n.x * s);
+  own = pow(paint.rgb, vec3(2.2));
+  gl_Position = view * vec4(at, 1.0);
+}`,
+  frag: FolkFrag,
+};
+const Nothing = `${Head}in vec3 at;\nout vec4 colour;\nvoid main() { colour = vec4(at.y); }`;
+export const ShadeFolk = { vert: FolkVert, frag: Nothing }, ShadeBeast = { vert: Beast.vert, frag: Nothing };
+
+export const All = { Folk, Beast, ShadeFolk, ShadeBeast, Ground, Built, Plant, Sea, Still, Sky, Blade, Petal, ShadeGround, ShadeBuilt, ShadePlant };

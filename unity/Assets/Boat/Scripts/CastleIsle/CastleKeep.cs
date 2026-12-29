@@ -20,6 +20,7 @@ public sealed class CastleKeep
     public CastleKeep(System.Func<Vector2, float> ground)
     {
         this.ground = ground;
+        near.fine = new CastleShape { firm = false };
         near.Frame(new Vector3(Middle.x, CastleIslePlan.CourtHigh, Middle.y));
         Base();
         Ring();
@@ -56,6 +57,28 @@ public sealed class CastleKeep
         }
     }
 
+    void Quoins(Vector3 corner, Vector3 a, Vector3 b, float top, float under)
+    {
+        const float High = 0.62f, Proud = 0.05f, Gap = 0.018f;
+        float deep = top - under;
+        int many = Mathf.CeilToInt(deep / High);
+        for (int k = 0; k < many; k++)
+        {
+            float d0 = deep * k / many + Gap, d1 = deep * (k + 1f) / many - Gap, u = Seeded.Unit(CastleIsleRock.Seed, k + (int)(corner.x * 7f + corner.z * 13f) + 900, 341), longs = 1.35f + 0.5f * u, shorts = 0.66f + 0.2f * u;
+            var c = CastleColours.Granite * (0.86f + 0.2f * u);
+            Face(corner, a, b, top, d0, d1, k % 2 == 0 ? longs : shorts, Proud, c);
+            Face(corner, b, a, top, d0, d1, k % 2 == 0 ? shorts : longs, Proud, c);
+        }
+    }
+
+    void Face(Vector3 corner, Vector3 out_, Vector3 other, float top, float d0, float d1, float long_, float proud, Color c)
+    {
+        Vector3 P(float d, float back, float off) => corner + out_ * (Lean(d) + off) + other * (Lean(d) + proud - back) + V(0f, top - d, 0f);
+        near.Quad(P(d1, 0f, proud), P(d1, long_, proud), P(d0, long_, proud), P(d0, 0f, proud), CastleStuff.Block, c, out_ + Vector3.up * 0.2f);
+        near.Quad(P(d1, long_, proud), P(d1, long_, -0.05f), P(d0, long_, -0.05f), P(d0, long_, proud), CastleStuff.Block, c * 0.5f, -other);
+        near.Quad(P(d0, 0f, proud), P(d0, long_, proud), P(d0, long_, -0.05f), P(d0, 0f, -0.05f), CastleStuff.Block, c * 0.9f, Vector3.up);
+    }
+
     void Base()
     {
         float x = Court.x, z = Court.y, y = 0.05f;
@@ -64,6 +87,8 @@ public sealed class CastleKeep
         Batter(V(x, 0f, -z), V(x, 0f, z), Vector3.right, y, Under, true, true);
         Batter(V(-x, 0f, -z), V(x, 0f, -z), Vector3.back, y, Under, true, true);
         Batter(V(-x, 0f, z), V(x, 0f, z), Vector3.forward, y, Under, true, true);
+        foreach (float s in new[] { -1f, 1f })
+            foreach (float t in new[] { -1f, 1f }) Quoins(V(s * x, 0f, t * z), V(s, 0f, 0f), V(0f, 0f, t), y, Under(s * x, t * z));
     }
 
     void Run(bool alongX, float line, float from, float to)
@@ -87,6 +112,7 @@ public sealed class CastleKeep
 
     void Ring()
     {
+        near.Weathered(0.6f, 2.4f);
         float x = Court.x - 0.5f, z = Court.y - 0.5f, t = 4.6f;
         Run(true, -z, -x + 2f * t, x - 2f * t);
         Run(true, z, -x + 2f * t, x - 2f * t);
@@ -111,6 +137,7 @@ public sealed class CastleKeep
         for (int l = 0; l < storeys; l++)
         {
             float h = half - 1.1f * l, y = l * (High + 0.35f), top = y + High;
+            near.Weathered(y + 0.8f, top - 0.2f);
             near.Room(cx - h + 0.17f, cx + h - 0.17f, y - 0.1f, top + 0.2f, cz - h + 0.17f, cz + h - 0.17f, 0.4f);
             foreach (int s in new[] { -1, 1 }) TowerSides(cx, cz, h, y, top, s, l == 0 && s == inZ && doorSouth == (cz > 0f), l == 0 && s == inX && doorSouth != (cz > 0f));
             if (l + 1 < storeys)
@@ -138,6 +165,7 @@ public sealed class CastleKeep
 
     void Gatehouse()
     {
+        near.Weathered(GateDown + 5f, GateDown + 7.2f);
         float x = -Court.x, z0 = GateZ - 3.4f, z1 = GateZ + 3.4f, floor = GateDown + 4.5f, a = 3.4f, mid = x + 2.6f;
         foreach (float s in new[] { -1f, 1f })
         {
@@ -177,6 +205,8 @@ public sealed class CastleKeep
         Batter(V(a, 0f, -b), V(a, 0f, b), Vector3.right, Foot, flat, true, true);
         Batter(V(-a, 0f, -b), V(a, 0f, -b), Vector3.back, Foot, flat, true, true);
         Batter(V(-a, 0f, b), V(a, 0f, b), Vector3.forward, Foot, flat, true, true);
+        foreach (float s in new[] { -1f, 1f })
+            foreach (float t in new[] { -1f, 1f }) Quoins(V(s * a, 0f, t * b), V(s, 0f, 0f), V(0f, 0f, t), Foot, -0.6f);
         near.Quad(V(-a, Foot, -b), V(a, Foot, -b), V(a, Foot, b), V(-a, Foot, b), CastleStuff.Boards, CastleColours.Pale, Vector3.up);
         near.Solid(-a, a, -1f, Foot, -b, b);
         near.Solid(-a - Lean(Foot) * 0.6f, a + Lean(Foot) * 0.6f, -1f, 2.4f, -b - Lean(Foot) * 0.6f, b + Lean(Foot) * 0.6f);
@@ -189,6 +219,7 @@ public sealed class CastleKeep
 
     void Porch(float a)
     {
+        near.Weathered(0f, -1f);
         near.Stairs(-a - 10.8f, -a - 1.2f, -1.9f, 1.9f, 0f, Foot, CastleStuff.Stone, CastleColours.Granite * 1.06f, 0.2f);
         near.Box(-a - 1.2f, -a + 0.1f, -0.5f, Foot, -2.6f, 2.6f, CastleStuff.Stone, CastleColours.Granite, Sides.Lid);
         foreach (float s in new[] { -1f, 1f })
@@ -208,6 +239,7 @@ public sealed class CastleKeep
     {
         float a = HalfA[l], b = HalfB[l], y = Floor(l), top = y + Storey - Slab;
         bool last = l == 3;
+        near.Weathered(y + 0.9f, top - (last ? 0.35f : 0.75f));
         near.Room(-a + 0.2f, a - 0.2f, y - Slab, top + 0.05f, -b + 0.2f, b - 0.2f, last ? 0.55f : 0.34f);
         for (int s = -1; s <= 1; s += 2)
         {
@@ -220,6 +252,8 @@ public sealed class CastleKeep
             near.Wall(true, s * (b + 0.03f), -a - 0.06f, a + 0.06f, y + (l > 0 ? 0.4f : 0.02f), y + 0.95f, 0.06f, CastleStuff.Boards, CastleColours.Dark, Doors(x));
             near.Wall(false, s * (a + 0.03f), -b, b, y + (l > 0 ? 0.4f : 0.02f), y + 0.95f, 0.06f, CastleStuff.Boards, CastleColours.Dark, Doors(z));
             near.firm = true;
+            Trimmed(true, s * (b + 0.06f), s, a + 0.06f, y + (l > 0 ? 0.4f : 0.02f), y + 0.95f, y, x);
+            Trimmed(false, s * (a + 0.06f), s, b + 0.06f, y + (l > 0 ? 0.4f : 0.02f), y + 0.95f, y, z);
         }
         if (last)
         {
@@ -243,6 +277,31 @@ public sealed class CastleKeep
             foreach (float s in new[] { 0f, 180f }) near.Gable(V((s < 90f ? 1f : -1f) * (a + 0.8f), top + 0.1f, 0f), s, 2.5f, 1.05f, a + 0.8f - na, true, tile, trim);
         }
         Open(l, a, b, top);
+    }
+
+    void Trimmed(bool alongX, float line, float s, float half, float low, float high, float y, Hole[] holes)
+    {
+        var to = near.fine;
+        var c = new Color(0.24f, 0.18f, 0.14f);
+        void Bar(float from, float till, float y0, float y1, float thick, Color tint)
+        {
+            float a = Mathf.Min(line - s * 0.03f, line + s * thick), b = Mathf.Max(line - s * 0.03f, line + s * thick);
+            if (alongX) to.Box(from, till, y0, y1, a, b, CastleStuff.Wood, tint);
+            else to.Box(a, b, y0, y1, from, till, CastleStuff.Wood, tint);
+        }
+        bool Clear(float t) => System.Array.TrueForAll(holes, h => !h.Door || Mathf.Abs(t - h.mid) > h.wide * 0.5f + 0.08f);
+        int many = Mathf.RoundToInt(2f * half / 0.55f);
+        for (int k = 0; k <= many; k++) if (Clear(k * 2f * half / many - half)) Bar(k * 2f * half / many - half - 0.035f, k * 2f * half / many - half + 0.035f, low, high, 0.045f, c);
+        for (int k = 0; k < many; k++) if (Clear((k + 0.5f) * 2f * half / many - half)) Bar(k * 2f * half / many - half, (k + 1f) * 2f * half / many - half, high - 0.02f, high + 0.09f, 0.075f, c * 1.2f);
+        foreach (var h in holes)
+        {
+            if (h.Door) continue;
+            float l = h.mid - h.wide * 0.5f, r = h.mid + h.wide * 0.5f, foot = y + h.sill, head = foot + h.high;
+            Bar(l - 0.1f, r + 0.1f, foot - 0.1f, foot, 0.10f, c);
+            Bar(l - 0.12f, r + 0.12f, head, head + 0.12f, 0.12f, c);
+            Bar(l - 0.1f, l, foot, head, 0.06f, c);
+            Bar(r, r + 0.1f, foot, head, 0.06f, c);
+        }
     }
 
     static Hole[] Doors(Hole[] all) => System.Array.FindAll(all, h => h.Door);

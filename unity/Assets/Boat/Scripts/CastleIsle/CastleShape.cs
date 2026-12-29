@@ -15,6 +15,17 @@ public sealed partial class CastleShape
     float cos = 1f, sin;
     public bool firm = true;
     public float fitted = 1f;
+    public CastleShape fine;
+    float eave, sill = -1f;
+
+    public void Weathered(float from, float to) => (sill, eave) = (from, to);
+
+    Color Aged(CastleStuff s, Color c, float y)
+    {
+        if (s != CastleStuff.Plaster || sill >= eave) return c;
+        float dark = Mathf.Lerp(1f, 0.70f, Mathf.Clamp01((y - sill) / (eave - sill)));
+        return new Color(c.r * dark, c.g * dark, c.b * Mathf.Lerp(dark, dark * dark, 0.35f), 1f);
+    }
 
     public int Triangles => tris.Count / 3;
     readonly List<(Vector3 low, Vector3 high, float open)> rooms = new();
@@ -39,6 +50,7 @@ public sealed partial class CastleShape
         origin = from;
         cos = Mathf.Cos(degrees * Mathf.Deg2Rad);
         sin = Mathf.Sin(degrees * Mathf.Deg2Rad);
+        fine?.Frame(from, degrees);
         return this;
     }
 
@@ -74,7 +86,7 @@ public sealed partial class CastleShape
         Vector3 along = (b - a).sqrMagnitude > 1e-10f ? (b - a).normalized : (c - d).normalized, over = Vector3.Cross(n, along);
         int k = at.Count;
         float size = s == CastleStuff.Stone ? fitted : 1f;
-        foreach (var p in new[] { a, b, c, d }) Corner(p, n, new Vector2(Vector3.Dot(p, along), Vector3.Dot(p, over)) * size, s, col);
+        foreach (var p in new[] { a, b, c, d }) Corner(p, n, new Vector2(Vector3.Dot(p, along), Vector3.Dot(p, over)) * size, s, Aged(s, col, p.y));
         Tri(k, k + 1, k + 2);
         Tri(k, k + 2, k + 3);
     }

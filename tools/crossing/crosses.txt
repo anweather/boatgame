@@ -122,6 +122,8 @@ CastleIsle/CastleCover.cs
 CastleIsle/CastleFar.cs
 CastleIsle/CastleFieldEdges.cs
 CastleIsle/CastleFields.cs
+CastleIsle/CastleFolk.cs
+CastleIsle/CastleFolkGoes.cs
 CastleIsle/CastleGates.cs
 CastleIsle/CastleGranite.cs
 CastleIsle/CastleHouses.cs
@@ -147,6 +149,7 @@ CastleIsle/CastleSolid.cs
 CastleIsle/CastleStuff.cs
 CastleIsle/CastleWalker.cs
 CastleIsle/CastleWaters.cs
+CastleIsle/CastleWild.cs
 CastleIsle/CastleWoods.cs
 Chances/ChanceBag.cs
 Chances/ChanceBook.cs
