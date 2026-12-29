@@ -1187,6 +1187,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/TrueSizeTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/KnownIslesTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/ShoreSignCardsTests.cs" Project="crossing" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/FindingTheWayTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/HeardPlacedTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishGatheringTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishingLineTests.cs" Project="life" />

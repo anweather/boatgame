@@ -271,6 +271,10 @@ Crossing/HeardStar.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
+Crossing/Way/PassageSigns.cs
+Crossing/Way/WayPassage.cs
+Crossing/Way/WayRaft.cs
+Crossing/Way/WayTools.cs
 Dark/DarkBox.cs
 Dark/DarkRoom.cs
 Dark/EyeOpens.cs

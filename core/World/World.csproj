@@ -1572,6 +1572,10 @@
     <Compile Include="$(Game)Meteor/StormsInPlay.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/ScarWatch.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/IceStruck.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Way/PassageSigns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Way/WayPassage.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Way/WayRaft.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Way/WayTools.cs" Link="Game/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Chemistry/Chemistry.csproj" />
