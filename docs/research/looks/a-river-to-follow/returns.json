@@ -1,0 +1,33 @@
+{
+ "brief": 531,
+ "branch": "feature/1756-a-river-to-follow",
+ "ready": true,
+ "page": {
+  "name": "river-to-follow",
+  "slug": "3befae36-1c2d-4fc7-8853-dad6b4bf9895",
+  "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA",
+  "version": "1798587386-c27b",
+  "make": "node tools/river-page/make.mjs",
+  "says": "Walk up the river from the sea to its spring, or press the button and be led there in four minutes."
+ },
+ "look": [
+  "9-fall.jpg",
+  "5-bend-with-birches.jpg",
+  "11-spring.jpg"
+ ],
+ "wrong": [
+  "Never opened in Unity: not seen in the game, no frame measured.",
+  "Bare earth on the banks is one plain brown, with no layers or roots, and there is too much of it by the steps and the fall.",
+  "The beach and the lagoon are plain: no wet edge, no ripples, a hard line where gravel meets sand.",
+  "The fall's rock stands like two walls beside smooth grass.",
+  "The ordinary islands do not have rivers by these rules yet, only the Valley Island's own waters.",
+  "The tide does not move the mouth; there is no alder or willow."
+ ],
+ "next": [
+  "Open it in Unity with -river-to-follow, walk it, and measure the frame at the fall.",
+  "Its sound: the riffles and the fall have none of their own.",
+  "Layers and roots in the cut banks.",
+  "Give the first ordinary island with water a river by the same rules."
+ ],
+ "ask": "To give the river a slope, the Valley Island's valley floor is raised by up to 9 m near it, the lake stands higher, and the walled rock at its head becomes a crag with a spring. Is that change to the 5e game's valley all right?"
+}

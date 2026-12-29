@@ -53,6 +53,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   `ashorelaid.dll land-first <world> <theme or all> [-land-first]` lays the world's cities, says what each has and where, and times it.
 - `--without plants` or `--without plants+ground`: the same view with nothing standing, or no land at all; set beside the whole picture they say which dots are leaf (#1745).
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
+- `--river` (#1756): with `-river-to-follow`, on the island `valley`. An eye `r<course>:<along>:<aside>:<up>` stands by a river, `>` and the same words say what it looks at
+  (course 0 the river, 1 its way out of the lake, 4 the south river): `draw 1 valley out --river --plants --underfoot --eyes "r0:104:4:1.7>0:83:0:2.4"`.
+  `ashorelaid.dll river-wait` times what it adds to the wait; `river-page` writes the land for `tools/river-page/make.mjs`.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a
   company and looks at it; `--film <frames>` takes ten a second, `--crew walk|run|creep` walks the eye in after 1.5 s.

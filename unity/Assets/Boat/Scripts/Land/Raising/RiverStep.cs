@@ -90,7 +90,8 @@ public sealed partial class RiverRaisingStep
             }
         if (island.owner.forestTree is { } material)
         {
-            foreach (var _ in System.Linq.Enumerable.SelectMany(g.stood, laid => IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame))) yield return null;
+            foreach (var laid in g.stood)
+                foreach (var _ in IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame)) yield return null;
             g.stands = System.Array.ConvertAll(g.stood, laid => new IslandPlantStand(island.plan, laid, material));
         }
         foreach (var p in g.river.grown)

@@ -253,3 +253,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   what lies on the sea's floor for the sea to take its colour; `docs/research/looks/dirt-and-life/README.md`. `LeftFine` is what lies open and where a stream's water
   is, by the metre, for the near ground's edges. **Gotcha:** a change of these sums is a change of the islands handed out with the game: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26`,
   or the game plans whole cities at its start only to choose them (`docs/research/looks/dirt-after-the-game/README.md`).
+- **Rivers** (#1756, `-river-to-follow`, off): `Rivers/`. `RiverRules` makes a `RiverCourse` of any line of water, `RiverLand` the ground round it (bed, bars, cut banks, fill,
+  still water), `RiverGround` lays that over an island's own ground, `RiverWater`, `RiverThings` and `RiverGrowth` what is in and by it; `ValleyRiver` is the valley isle's. Raised by
+  `../Land/Raising/RiverStep`. **Gotcha:** a bed below 0.05 lets the sea's surface show through it; a course whose level drops fast must be `plain` or its fill stands as a wall.
+  `FineArea.alongBanks` splits the fine ground's squares along a bank, not all one way. `docs/research/looks/a-river-to-follow/README.md`.
