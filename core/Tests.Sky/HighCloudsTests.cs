@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
@@ -30,6 +31,18 @@ public class HighCloudsTests
 
     [Test]
     public void TheSameSmokeEveryTime() => Assert.That(CirrusSmoke.Texture(), Is.EqualTo(texture));
+
+    static string KeptFile([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Resources", CirrusSmoke.Kept + ".bytes");
+
+    [Test]
+    public void TheGameCarriesTheSmokeTheSumsMake()
+    {
+        string file = KeptFile();
+        if (Environment.GetEnvironmentVariable("SMOKE_KEPT_ANEW") == "1") File.WriteAllBytes(file, texture);
+        var kept = File.ReadAllBytes(file);
+        Assert.That(kept.Length, Is.EqualTo(texture.Length));
+        Assert.That(Enumerable.Range(0, kept.Length).Max(i => Math.Abs(kept[i] - texture[i])), Is.LessThanOrEqualTo(2), "make it again with SMOKE_KEPT_ANEW=1");
+    }
 
     [Test]
     public void TheTileMeetsItselfWithNoSeam()

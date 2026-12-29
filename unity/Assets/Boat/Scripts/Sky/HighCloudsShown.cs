@@ -1,12 +1,10 @@
-using System.Threading.Tasks;
 using UnityEngine;
 
-// Hands the high cloud's kinds (HighClouds, -high-clouds) to the shaders: which stand here, eased as the weather here is (Sky), and their tile, drawn once on a worker (CirrusSmoke). Their compiled form is turned on only once the tile is there: until then the combed threads show as they always did.
+// Hands the high cloud's kinds (HighClouds, -high-clouds) to the shaders: which stand here, eased as the weather here is (Sky), and their tile (CirrusSmoke), which the game carries ready made (Resources/Sky/Cirrus smoke.bytes): its sums took every core for seconds of each start.
 public sealed class HighCloudsShown
 {
     static readonly int SmokeId = Shader.PropertyToID("_CirrusSmoke"), FrontId = Shader.PropertyToID("_HighFront"), StormId = Shader.PropertyToID("_HighStorm"), SharesId = Shader.PropertyToID("_HighShares");
     const string Name = "Cirrus smoke";
-    Task<byte[]> drawing;
     Texture2D smoke;
     HighClouds.Told wanted, now;
     bool known;
@@ -41,15 +39,14 @@ public sealed class HighCloudsShown
     {
         if (Shader.GetGlobalTexture(SmokeId) is Texture2D before && before.name == Name) smoke = before;
         if (smoke != null) return;
-        drawing ??= Task.Run(CirrusSmoke.Texture);
-        if (!drawing.IsCompleted) return;
+        var kept = Resources.Load<TextAsset>(CirrusSmoke.Kept);
         smoke = new Texture2D(CirrusSmoke.Side, CirrusSmoke.Side, TextureFormat.RGBA32, true, true)
         {
             name = Name, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.HideAndDontSave
         };
-        smoke.SetPixelData(drawing.Result, 0);
+        smoke.SetPixelData(kept.GetData<byte>(), 0);
         smoke.Apply(true, true);
-        drawing = null;
+        Resources.UnloadAsset(kept);
         Shader.SetGlobalTexture(SmokeId, smoke);
     }
 }

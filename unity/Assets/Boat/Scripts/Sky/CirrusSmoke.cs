@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 public static class CirrusSmoke
 {
     public const int Side = 1024, Channels = 4;
+    public const string Kept = "Sky/Cirrus smoke";
 
     const int Flows = 5, Octaves = 6, SmokeCells = 4, Ranks = 4096;
     const int FibreSteps = 18;
