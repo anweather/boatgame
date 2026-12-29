@@ -267,14 +267,14 @@ times each, the raft within 0.2 m of its floating height at the skip, under
 
 Shift F7 (`SkipToForest`, debug panel "forest island (Shift F7)", B155): aboard the village canoe (launched by
 the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if there is no canoe) in the forest
-island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
-(Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
+island's cove, off its landing (`CastawayPlaces.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
+(Shift F8)"): the same, halfway from 60 m off the village's dock (`CastawayPlaces.CrossingFrom`) to there, facing the
 forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
 The raft may cross (D34, amended 2026-12-23): nothing holds her back since the canoe was shelved and a world begins fair.
 `node tools/measure/boats/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
-the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
-steered by the way round (`Castaway.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
+the dock, home from 60 m off the landing out along the cove, `CastawayPlaces.ForestOff`), or the raft under the woven sail,
+steered by the way round (`CastawayPlaces.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
 the island on every seed, so the way rounds it 200 m off its widest shore, turning at each mark within 80 m,
 `Probe.SteerBy`, and comes in from the cove's mouth, `TallLand.Mouth`, 250 m out along the cove), each leg from
 a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
