@@ -26,10 +26,12 @@
  },
  "finding-the-way": {
   "title": "Finding the way",
-  "slug": null,
+  "slug": "a5166d58-4e5e-4b7e-9700-72be993b89f1",
   "shelf": "Things to do",
   "issue": 129,
-  "says": ""
+  "says": "Stand on a raft with no compass and find a low island out of sight by sun, star, swell, foam, birds and a cloud that stays, alone or with a friend",
+  "url": "https://claude.ai/artifact/MPNZsawTJz3tSqiyNSC1qi",
+  "branch": "feature/129-finding-the-way"
  },
  "river-to-follow": {
   "title": "A river to follow",
