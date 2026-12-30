@@ -1,6 +1,6 @@
 # The second play build, on one branch
 
-Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
+Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (fd80eb7ad: the first play build as the PC built and saw it, and its finding on the village's grass) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
 **In short.** All that was judged yes is in, nothing had to be left out: twenty-two branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
 
