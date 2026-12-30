@@ -119,3 +119,4 @@ Talk/UnderCover.cs from,until sum: a shower that begins after now is forgotten (
 ValleyChem/ValleyChemShown.cs lastPack own time: how long a piece of work took
 Talk/PassengerTold.cs since,doesSince saved
 City/Game/PassengerInPlay.cs lastWorld looks
+City/Game/RainWatch.cs last looks: a clock before it asks for the rain anew

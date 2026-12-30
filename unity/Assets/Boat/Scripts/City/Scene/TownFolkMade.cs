@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The people of a place at one hour made off the main thread as plain shapes, for TownFolkShown to draw: those who stand, sit and work in one lot, and those who walk as so many steps of one stride, a step's shape made once for everybody of the same dress and size (Dresses) and laid under each; each corner's place across the hour's own small palette beside it. Where people talk, whoever stands can be taken out of the one lot (Without) and turned by themselves (Own), and has a second shape with a hand held out (handsOut). Who draws a body is the place's to say (MadePlace.body). Where the town has a wardrobe (TownDress.On) no shape is made at all: only who, where and which way they walk.
+// The people of a place at one hour made off the main thread as plain shapes, for TownFolkShown to draw: those who stand, sit and work in one lot, and those who walk as so many steps of one stride, a step's shape made once for everybody of the same dress and size (Dresses) and laid under each; each corner's place across the hour's own small palette beside it. Where people talk, whoever stands can be taken out of the one lot (Without) and turned by themselves (Own), and has a second shape with a hand held out (handsOut). Who draws a body is the place's to say (MadePlace.body). Where the town has a wardrobe (TownDress.On) no shape is made at all: only who, where and which way they walk; what they do is read from the town's file (Wears), for to work it out again would stop the game for most of a minute.
 public struct TownStoodOne
 {
     public Vector3 at;
@@ -26,12 +26,14 @@ public sealed class TownFolkMade
 
     public readonly Shape still;
     public readonly PlacePerson[] standing;
+    public readonly TownPerson[] those;
     public readonly List<(PlacePerson who, int vertices, int triangles)> from = new();
     public readonly Dictionary<int, Shape> handsOut = new();
     public readonly List<(TownStroll stroll, Shape[] steps)> walkers = new();
     public readonly List<Color> palette = new();
     public readonly MadePlace place;
     public readonly bool dressed;
+    public readonly Vector3 middle;
     public readonly TownStroll[] strolls;
 
     public static IReadOnlyList<TownPerson>[] ByPlace(IReadOnlyList<TownPerson> folk, float cell, float high, int most)
@@ -42,13 +44,19 @@ public sealed class TownFolkMade
         return parts.ToArray();
     }
 
-    public static TownFolkMade[] Parted(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null) => ByPlace(folk, Cell, Cell, InAPart).Select(p => new TownFolkMade(place, p, talks, handOut)).ToArray();
+    public static TownFolkMade[] Parted(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null) => Middle(folk) is var middle ? ByPlace(folk, Cell, Cell, InAPart).Select(p => new TownFolkMade(place, p, talks, handOut, middle)).ToArray() : null;
+
+    static Vector3 Middle(IReadOnlyList<TownPerson> folk) => folk.Count == 0 ? Vector3.zero : folk.Aggregate(Vector3.zero, (sum, p) => sum + p.who.at) / folk.Count;
+
+    public static bool Low(PlacePerson p) => p.pose is PlacePose.Sit or PlacePose.Floor or PlacePose.Mend;
 
     public static PlacePerson Dressed(PlacePerson p) => new(Vector3.zero, 0f, p.pose, p.number % Dresses, p.Young ? 1.12f : 1.7f, p.cloth, p.old, p.dress);
 
-    public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null)
+    public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null, Vector3? middle = null)
     {
+        this.middle = middle ?? Middle(folk);
         var standing = folk.Where(f => !f.Walks).ToArray();
+        those = standing;
         this.standing = standing.Select(f => f.who).ToArray();
         this.place = place;
         var walking = folk.Where(f => f.Walks).ToArray();
@@ -85,6 +93,8 @@ public sealed class TownFolkMade
         var of = Enumerable.Range(0, keys.Length).ToDictionary(k => keys[k], k => steps.Skip(k * Phases).Take(Phases).ToArray());
         foreach (var w in walking) walkers.Add((new TownStroll(w), of[Key(Dressed(w.who))]));
     }
+
+    public static Func<PlacePerson, (string outfit, string act)> Wears(MadePlace place, TownPerson p) => place.lives != null ? _ => (null, p.does) : place.wears;
 
     public static bool Upright(PlacePerson p) => !p.Young && p.pose is PlacePose.Stand or PlacePose.Wave or PlacePose.Give or PlacePose.Reach or PlacePose.Work;
 

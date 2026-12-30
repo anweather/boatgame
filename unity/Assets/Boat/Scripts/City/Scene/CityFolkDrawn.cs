@@ -332,7 +332,7 @@ public sealed partial class CityFolkDrawn
         if (thing == PersonThing.HandLamp) lamps?.Put(at + Vector3.down * (0.2f * f.size), metres);
     }
 
-    static Mesh Meshed(HeldShape s, string name)
+    public static Mesh Meshed(HeldShape s, string name)
     {
         var uvs = new Vector2[s.points.Count];
         var triangles = new int[s.points.Count];

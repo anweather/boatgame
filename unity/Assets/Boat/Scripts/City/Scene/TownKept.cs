@@ -17,6 +17,7 @@ public sealed class TownKept
     public List<TownCell> cells;
     public TownStart start;
     public IReadOnlyList<TownPerson>[] folk;
+    public IReadOnlyList<Supper> suppers = Array.Empty<Supper>();
     public List<TownLand.Piece> ground;
     public List<string> looks;
     public string took;
@@ -95,6 +96,7 @@ public sealed class TownKept
                 break;
             case Folk:
                 TownFolkKept.Write(w, folk);
+                TownFolkKept.Write(w, suppers);
                 break;
             case Hands:
                 TownHandsKept.Write(w, hands);
@@ -183,7 +185,9 @@ public sealed class TownKept
                     Took("light");
                     break;
                 case Folk:
-                    kept.folk = TownFolkKept.Read(Open(part));
+                    var people = Open(part);
+                    kept.folk = TownFolkKept.Read(people);
+                    kept.suppers = TownFolkKept.Suppers(people);
                     break;
                 case Hands:
                     kept.hands = TownHandsKept.Read(Open(part));

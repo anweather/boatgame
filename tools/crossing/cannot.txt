@@ -244,6 +244,7 @@ FreshCity/RecipeFields.cs lays a recipe's values on an object by their names (re
 FreshCity/RecipeMistake.cs is an exception of its own, which the turner has not got; only the recipes' readers throw it
 CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryWriter), which the turner has not got; a page is given the people already told
 CastleIsle/Shown/CastleIslesHanded.cs makes the isle once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
+City/Game/RainBegan.cs asks the weather itself (WeatherAhead, WeatherCells), whose kinds are found by reflection, which the turner has not got
 MadeIslands/CastleStandsIn.cs asks the island maker's layout and its sites for a free place (KindsApart, SpirePlaces.Free), which have not crossed
 MadeIslands/HomesLandStreams.cs half of HomesLand, which lays the homes and cannot run there yet
 Land/Raising/BrookStepMade.cs is a step of raising an island, found with the others by reflection (RaisingStep); what it makes is BrookMade's, which crosses

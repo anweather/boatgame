@@ -596,10 +596,12 @@ public sealed class CityCrowd
         return pulled;
     }
 
+    public bool ComesTo(Vector2 to) => NearestFree(to) is var c && c >= 0 && (Centre(c) - to).magnitude <= NearlyThere;
+
     public List<Vector2> WayTo(Vector2 from, Vector2 to)
     {
+        if (!ComesTo(to)) return null;
         int c = NearestFree(to);
-        if (c < 0 || (Centre(c) - to).magnitude > NearlyThere) return null;
         var last = Centre(c);
         var way = Clear(from, last) ? new List<Vector2> { from, last } : Around(from, last);
         if (way == null) return null;

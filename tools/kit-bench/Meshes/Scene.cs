@@ -524,8 +524,8 @@ public sealed class Scene : IScene
             Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lit, new Vector3(0.09f, 0.13f, 0.09f) * big, 8);
         }
         if (folk != null || place.folk == null) return;
-        var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
-        People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => (ask.rope == null || RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) >= RopePictured.StandsClear) && Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
+        var hour = Hour;
+        People((rains && !Clothes ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => (ask.rope == null || RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) >= RopePictured.StandsClear) && Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
     }
 
     void NewIsland(NewVillageScene village, Vector2 eye, bool above)
@@ -588,48 +588,120 @@ public sealed class Scene : IScene
         }
     }
 
+    static float Told(string name) => float.TryParse(Environment.GetEnvironmentVariable(name), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : float.NaN;
+
+    static readonly float shower = Told("BENCH_SHOWER"), showerEnds = Told("BENCH_SHOWER_ENDS");
+    const double Moment = 400.0;
+    const float SecondsAnHour = (float)(GameDay.Seconds / 24.0);
+
+    static RainOver Rains => float.IsNaN(shower) ? RainOver.None : new RainOver(Moment - shower, float.IsNaN(showerEnds) ? double.PositiveInfinity : Moment - shower + showerEnds);
+
+    public readonly List<(Vector3 at, float size, float smoke, float hiss)> fires = new();
+
+    static float Falls(double world) => Rains.At(world) ? Mathf.Lerp(0.07f, 0.7f, (float)(world - Rains.from) / 14f) : 0f;
+
     void Clothed(List<PlacePerson> people, string city)
     {
         var w = new CityWardrobe(System.IO.File.ReadAllBytes(CityFolkPosed.Kept(city)));
-        var asked = people.Select(p => TownDress.Asked(p, place, p.pose is PlacePose.Walk or PlacePose.Carry, TownDress.Who(p, false))).ToList();
-        var cuts = TownDress.Cuts(w, new[] { asked });
-        for (int i = 0; i < asked.Count; i++)
+        var set = people.Count > 0 && place.inTheRain != null && !float.IsNaN(shower) ? place.inTheRain(Hour) : default;
+        var stood = place.folk(Hour).ToList();
+        var lives = people.Select(p =>
         {
-            var p = asked[i];
-            p.cut = cuts[p.who];
-            asked[i] = p;
+            var one = place.lives?.Invoke(p) ?? new TownPerson(p);
+            int k = stood.FindIndex(o => o.number == p.number);
+            if (set.runs != null && k >= 0) (one.rain, one.dry) = (set.runs[k], set.dry[k]);
+            return one;
+        }).ToList();
+        FolkAsked Asked(TownPerson p) => TownDress.Asked(p.who, TownFolkMade.Wears(place, p), p.who.pose is PlacePose.Walk or PlacePose.Carry, TownDress.Who(p.who, false));
+        var cuts = TownDress.Cuts(w, new[] { lives.Select(Asked).ToList() });
+        List<FolkAsked> At(double world)
+        {
+            var all = new List<FolkAsked>();
+            foreach (var p in lives)
+            {
+                float now = ask.hour * SecondsAnHour + (float)(world - Moment);
+                var m = TownMoment.Of(p, world, now, h => h * SecondsAnHour, Rains);
+                if (m.shown <= 0.5f) continue;
+                var one = TownDress.At(Asked(p), m, p, world, now / SecondsAnHour);
+                if (m.stage != TownStage.There) (one.at, one.heading) = (m.at, new Vector2(Mathf.Sin(m.turn * Mathf.Deg2Rad), Mathf.Cos(m.turn * Mathf.Deg2Rad)));
+                one.cut = cuts[one.who];
+                all.Add(one);
+            }
+            return all;
         }
         var from = In(ask.eye);
         var now = new List<FolkNow>();
-        new CityFolk(w) { weather = new FolkWeather { rain = ask.rain > 0.3f ? 0.7f : 0f } }.Now(asked, 3.0, from, now);
-        var posed = new CityFolkPosed(w, true) { wind = new Vector3(0.2f, 0f, 0.1f) };
-        var cloth = new Dictionary<int, Plain>();
-        var three = new List<(Vector3 at, Vector3 way)>();
-        int nearer = 0;
-        foreach (var f in now.OrderBy(f => (f.now.at - from).sqrMagnitude))
+        var folk = new CityFolk(w);
+        for (double world = Moment - (float.IsNaN(shower) ? 1.0 : Mathf.Min(60f, shower + 2f)); world < Moment; world += 0.1)
         {
-            var level = CityFolk.LevelOf((f.now.at - from).magnitude, nearer, null);
-            if (level == FolkLevel.Near) nearer++;
-            posed.Lay(f, level, (at, way, c) =>
-            {
-                three.Add((at, way));
-                if (three.Count < 3) return;
-                int key = c.r << 16 | c.g << 8 | c.b;
-                if (!cloth.TryGetValue(key, out var k)) cloth[key] = k = Skin("folk " + key.ToString("x6"), "", c, 0.12f, true);
-                k.Face(three[0].at, three[1].at, three[2].at, three[0].way, three[1].way, three[2].way);
-                three.Clear();
-            });
+            folk.weather = new FolkWeather { rain = Falls(world) };
+            folk.Now(At(world), world, from, now);
         }
-        Console.WriteLine($"{people.Count} people in {city}'s clothes, {posed.triangles} triangles");
+        folk.weather = new FolkWeather { rain = float.IsNaN(shower) && ask.rain > 0.3f ? 0.7f : Falls(Moment) };
+        folk.Now(At(Moment), Moment, from, now);
+        var posed = new CityFolkPosed(w, true) { wind = new Vector3(0.2f, 0f, 0.1f), clock = Moment };
+        int nearer = 0;
+        var levels = new Dictionary<int, FolkLevel>();
+        foreach (var f in now.Where(f => (f.now.at - from).magnitude < SmallLevels.PeopleShownTo).OrderBy(f => (f.now.at - from).sqrMagnitude))
+        {
+            var level = levels[f.who] = CityFolk.LevelOf((f.now.at - from).magnitude, nearer, null);
+            if (level == FolkLevel.Near) nearer++;
+            posed.Lay(f, level, Coloured("folk"));
+        }
+        int laid = Suppers(city);
+        var shown = now.Where(f => levels.ContainsKey(f.who)).ToList();
+        int draws = shown.Select(f => (f.build, f.Drawn(levels[f.who], w.builds[f.build]))).Distinct().Count()
+            + shown.Where(f => levels[f.who] != FolkLevel.Far).SelectMany(f => new[] { (f.now.act.thing, levels[f.who] == FolkLevel.Less), (f.now.act.other, levels[f.who] == FolkLevel.Less) }).Where(t => t.Item1 is not (PersonThing.None or PersonThing.Net)).Distinct().Count()
+            + shown.Where(f => f.cloaked && levels[f.who] is FolkLevel.Near or FolkLevel.Middle).Select(f => f.build).Distinct().Count() * 2;
+        var today = TownFolkMade.Parted(place, place.folk(Hour).Select(p => new TownPerson(p)).ToList()).Where(p => p.those.Length > 0).ToList();
+        var set_ = place.suppers != null && SupperFire.Shown(ask.hour) ? place.suppers().Where(s => (s.at - from).magnitude < 70f).ToList() : new List<Supper>();
+        Console.WriteLine($"COST {ask.key} at {ask.hour:0.0}{(float.IsNaN(shower) ? "" : " in the rain")}: {shown.Count} people; today {today.Sum(p => p.still.triangles.Count / 3)} triangles in {today.Count} draws, now {posed.triangles} in {draws}, and {laid} in {set_.Count + (set_.Any(s => s.kind == SupperKind.Fire) ? 4 : 0)} of supper; {now.Count} of {people.Count} out");
+    }
+
+    PlaceHour Hour => ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < (float.IsNaN(place.supperFrom) ? NoonTo : place.supperFrom) ? PlaceHour.Noon : PlaceHour.Dusk;
+
+    Action<Vector3, Vector3, Color32> Coloured(string name)
+    {
+        var three = new List<(Vector3 at, Vector3 way)>();
+        return (at, way, c) =>
+        {
+            three.Add((at, way));
+            if (three.Count < 3) return;
+            Skin(name + " " + (c.r << 16 | c.g << 8 | c.b).ToString("x6"), "", c, 0.12f, true).Face(three[0].at, three[1].at, three[2].at, three[0].way, three[1].way, three[2].way);
+            three.Clear();
+        };
+    }
+
+    int Suppers(string city)
+    {
+        if (place.suppers == null || !SupperFire.Shown(ask.hour)) return 0;
+        int laid = 0;
+        var food = SupperFood.Of(System.IO.File.ReadAllText(System.IO.Path.Combine(CityFolkPosed.Root, "unity", "Assets", "Resources", SupperFood.File + ".txt")), city);
+        foreach (var s in place.suppers())
+        {
+            var shape = SupperThings.Of((SupperLaid)(int)s.kind, food, s.number, SupperFire.Served(ask.hour));
+            var turn = Quaternion.Euler(0f, s.turn, 0f);
+            var corner = Coloured("supper");
+            for (int i = 0; i < shape.points.Count; i++) corner(s.at + turn * shape.points[i], turn * shape.normals[i], shape.colours[i]);
+            laid += shape.Triangles;
+            if (s.kind != SupperKind.Fire) continue;
+            var burns = SupperFire.At(ask.hour, Moment, Rains);
+            fires.Add((s.at + Vector3.up * SupperThings.LogsHigh, 0.34f * Mathf.Sqrt(burns.flames), burns.smoke, burns.hiss));
+            var at = s.at + Vector3.up * 0.42f;
+            Console.WriteLine(FormattableString.Invariant($"supper fire {at.x:0.00} {at.y:0.00} {at.z:0.00} glows {burns.glow:0.00} flames {burns.flames:0.00} smoke {burns.smoke:0.00}"));
+        }
+        return laid;
     }
 
     Cast cast;
 
+    bool Clothes => Environment.GetEnvironmentVariable("BENCH_CLOTHES") is { Length: > 0 } && TownDress.Of(ask.key) != null;
+
     void People(IEnumerable<PlacePerson> people)
     {
-        if (Environment.GetEnvironmentVariable("BENCH_CLOTHES") is { Length: > 0 } && TownDress.Of(ask.key) is { } city)
+        if (Clothes && people.Any())
         {
-            Clothed(people.ToList(), city);
+            Clothed(people.ToList(), TownDress.Of(ask.key));
             return;
         }
         cast ??= Cast.For(ask.key);
@@ -750,6 +822,26 @@ public sealed class Scene : IScene
         return p;
     }
 
+    float fineness;
+    const int Asks = 240;
+    const double Quick = 20e-6, Coarsest = 0.3;
+
+    float Fineness(Vector2 eye)
+    {
+        if (fineness > 0f) return fineness;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < Asks; i++)
+        {
+            var at = eye + new Vector2(i % 16 - 8f, i / 16 - 8f) * 1.7f;
+            _ = ground.Height(at.x, at.y);
+            _ = TestGrounds.LookAt(ground, at.x, at.y);
+        }
+        double each = clock.Elapsed.TotalSeconds / Asks;
+        fineness = (float)Math.Max(Coarsest, Math.Min(1.0, Math.Sqrt(Quick * 3.0 / each)));
+        if (fineness < 1f) Console.WriteLine($"the ground of {ask.key} takes {each * 1e6:0} millionths of a second a place: painted at {fineness:0.00} of the usual fineness");
+        return fineness;
+    }
+
     void Ground(Vector2 eye, Vector2? way, int upTo)
     {
         float fine = place.groundFine, middle = Mathf.Max(420f, 2.2f * fine);
@@ -796,7 +888,7 @@ public sealed class Scene : IScene
                 return new Vector3(-dx, 2f * step, -dz).normalized;
             }
             Plain dry = Skin($"ground {ring}", "Earth", Color.white, 0.05f);
-            dry.painted = Painting($"ground{ring}", eye, way, from, to, size);
+            dry.painted = Painting($"ground{ring}", eye, way, from, to, Mathf.RoundToInt(size * Fineness(eye)));
             for (int i = i0; i <= i1; i++)
                 for (int j = j0; j <= j1; j++)
                 {

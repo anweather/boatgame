@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What one of a great city's people wears (#566): which outfit, which of its looks, and whether the hat is left at home; and the outfits of a whole crowd handed out so that no two of one cut (the same outfit, both with a hat or both without) stand within Apart of each other wherever the day puts them (Handed): whoever stands among most others chooses first, a trade's own clothes before another's. Those of one age and no hat to take off can run out of cuts; then the two least alike in cloth stay. Worked out from places alone, so it is the same on every machine.
+// What one of a great city's people wears (#566): which outfit, which of its looks, and whether the hat is left at home; and the outfits of a whole crowd handed out so that no two of one cut (the same outfit, both with a hat or both without) stand within Apart of each other wherever the day puts them (Handed): whoever stands among most others chooses first, a trade's own clothes before another's. Those of one age and no hat to take off can run out of cuts; then they stay, each in cloth as unlike the others' as their place has (three children side by side in three colours). Worked out from places alone, so it is the same on every machine.
 public readonly struct FolkCut
 {
     public const float Apart = 6f;
+    const float Tells = 50f;
 
     public readonly int build, look;
     public readonly bool bare;
@@ -75,8 +76,9 @@ public readonly struct FolkCut
     {
         var own = Own(w, p);
         var any = p.outfit != null ? own : own.Concat(CityActs.Wearable(w, p.who, p.age, null)).Distinct().ToList();
-        int look = CityActs.LookOf(p.who, p.poor);
-        float Alike(FolkCut a) => (own.Contains(a.build) ? 0f : 1f) + (a.bare ? 0.6f : 0f) + 0.5f * Seeded.Unit(p.who, a.build, 5663) + worn.Where(o => o.build == a.build).Sum(o => o.bare != a.bare ? 1.2f : o.look == look ? 200f : 100f);
-        return any.SelectMany(b => HasAHat(w.builds[b]) ? new[] { new FolkCut(b, look), new FolkCut(b, look, true) } : new[] { new FolkCut(b, look) }).OrderBy(Alike).First();
+        int first = p.poor ? CityWardrobe.Better : 0, looks = p.poor ? CityWardrobe.Looks - CityWardrobe.Better : CityWardrobe.Better, look = CityActs.LookOf(p.who, p.poor);
+        float Same(FolkCut a, FolkCut o) => a.look == o.look ? 1f : 1f / (1f + CityWardrobe.Off(w.builds[a.build].looks[a.look], w.builds[o.build].looks[o.look]) / Tells);
+        float Alike(FolkCut a) => (own.Contains(a.build) ? 0f : 1f) + (a.bare ? 0.6f : 0f) + (a.look == look ? 0f : 0.2f) + 0.5f * Seeded.Unit(p.who, a.build, 5663) + worn.Where(o => o.build == a.build).Sum(o => (o.bare != a.bare ? 1.2f : 100f) + 60f * Same(a, o));
+        return any.SelectMany(b => Enumerable.Range(first, looks).SelectMany(l => HasAHat(w.builds[b]) ? new[] { new FolkCut(b, l), new FolkCut(b, l, true) } : new[] { new FolkCut(b, l) })).OrderBy(Alike).First();
     }
 }

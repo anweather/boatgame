@@ -249,4 +249,20 @@ public class PeopleAliveTests
             Assert.AreEqual(rows.Squares(some[packed.wearers[0]], two.less)[packed.lighter[0].mesh.squares[v]], packed.colours[square]);
         }
     }
+
+    [Test]
+    public void ThreeChildrenSideBySideWearThreeColours([ValueSource(typeof(CityWardrobe), nameof(CityWardrobe.Cities))] string city)
+    {
+        var w = Of(city);
+        for (int from = 0; from < 40; from += 3)
+        {
+            var three = Enumerable.Range(from, 3).Select(k => new FolkAsked { who = k * 7, at = new Vector3(k % 3 * 1.2f, 0f, 0f), age = PersonAge.Child }).ToList();
+            var cuts = FolkCut.Handed(w, new[] { three });
+            var worn = three.Select(p => w.builds[cuts[p.who].build].looks[cuts[p.who].look]).ToArray();
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < i; j++)
+                    if (cuts[three[i].who].build == cuts[three[j].who].build) Assert.Greater(CityWardrobe.Off(worn[i], worn[j]), 60f, $"{city}: {from + i} and {from + j} wear {worn[i].upper} {worn[i].lower} and {worn[j].upper} {worn[j].lower}");
+            CollectionAssert.AreEquivalent(cuts, FolkCut.Handed(w, new[] { three }));
+        }
+    }
 }

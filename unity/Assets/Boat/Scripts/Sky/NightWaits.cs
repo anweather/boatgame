@@ -18,10 +18,6 @@ public sealed class NightWaits
     public float Pace { get; private set; } = 1f;
     float still = float.PositiveInfinity;
 
-    public static float PlansShift(float hourShift) => Wanted ? hourShift : 0f;
-
-    public static (double behind, double lag, float shift) VillagesDay(double behind, float hourShift) => (behind, Wanted ? behind : 0.0, PlansShift(hourShift));
-
     public static bool MadeAgain(float hour, double madeBehind, double behind) => hour >= Thins + RemadeAfter && hour < RemadeBy && System.Math.Abs(behind - madeBehind) * 24.0 > RemadeOver;
 
     public static bool IsDeep(float hour) => hour >= Deep || hour < Thins;

@@ -130,7 +130,7 @@ public static class CityActs
 
     public static IReadOnlyList<PersonAct> All { get; } = kits.Values.SelectMany(k => k.carries.Concat(k.stands).Concat(k.works)).Concat(plays).Concat(childStands).Concat(onASeat).Concat(onTheGround).Concat(crafts).Concat(buys).Concat(keeps).Concat(idles).Concat(underRain).Append(walks).Append(basket).Append(lampStands).Append(lampGoes).Append(staffStands).Append(staffGoes).Concat(ActsInRain.Rows().Select(a => A(a.name))).Distinct().ToArray();
 
-    public static IReadOnlyList<PersonAct> InTowns { get; } = L(waves, fills, mends, runs, sleeps, stirs, hauls, picks, swings, digs, hangs, pays, offers, basket).Concat(L(On(TownHold.Shoulder, PersonThing.Plank))).Where(a => !All.Contains(a)).ToArray();
+    public static IReadOnlyList<PersonAct> InTowns { get; } = L(waves, fills, mends, runs, sleeps, stirs, hauls, picks, swings, digs, hangs, pays, offers, basket).Concat(L(On(TownHold.Shoulder, PersonThing.Plank))).Concat(ActsAtSupper.Rows().Select(a => A(a.name))).Where(a => !All.Contains(a)).ToArray();
 
     static Kit? KitOf(string build) => kits.TryGetValue(build, out var k) ? k : null;
 

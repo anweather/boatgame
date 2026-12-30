@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Whoever of the towns kept in files is near, drawn in one city's own clothes (-city-clothes, #566): every part of such a town (TownFolkShown), the yard a ship is built in and a ship's own hands (OthersDressed) say each frame who stands and walks there, and here they are drawn together by the city's own drawing (CityFolkDrawn), nobody past Reach. Made by the first part that wears that city and gone with the last. Where a place keeps the sun's shade to a few (shades), only they ask for one. What weather it is, the game says (Weather); nobody said, it is fair.
+// Whoever of the towns kept in files is near, drawn in one city's own clothes (-city-clothes, #566): every part of such a town (TownFolkShown), the yard a ship is built in and a ship's own hands (OthersDressed) say each frame who stands and walks there, and here they are drawn together by the city's own drawing (CityFolkDrawn), nobody past Reach. Made by the first part that wears that city and gone with the last. Where a place keeps the sun's shade to a few (shades), only they ask for one. What weather it is, since when it rains and what hour it is, the game says (Weather); nobody said, it is fair and noon.
 public sealed class TownDressed : MonoBehaviour
 {
     public const float Reach = SmallLevels.PeopleShownTo;
@@ -11,13 +11,16 @@ public sealed class TownDressed : MonoBehaviour
     {
         public System.Func<Vector3, FolkWeather> felt;
         public System.Func<Vector2> wind;
+        public System.Func<Vector3, RainOver> rains;
+        public System.Func<Vector3, float> hour;
+        public System.Func<float, float> seconds;
     }
 
     public static readonly Air Weather = new();
 
     static readonly Dictionary<string, TownDressed> all = new();
 
-    readonly List<(FolkAsked one, System.Func<Bounds, bool> shades)> asked = new();
+    readonly List<(FolkAsked one, System.Func<Bounds, bool> shades, float shown)> asked = new();
     readonly Dictionary<Component, (Transform hour, List<FolkAsked> standing)> parts = new();
     readonly Dictionary<int, float> whole = new();
     readonly HashSet<int> taken = new();
@@ -51,7 +54,7 @@ public sealed class TownDressed : MonoBehaviour
 
     void OnDestroy() => drawn?.Dispose();
 
-    public void Ask(in FolkAsked one, System.Func<Bounds, bool> shades) => asked.Add((one, shades));
+    public void Ask(in FolkAsked one, System.Func<Bounds, bool> shades, float shown = 1f) => asked.Add((one, shades, shown));
 
     static int Apart(HashSet<int> taken, int who)
     {
@@ -111,7 +114,7 @@ public sealed class TownDressed : MonoBehaviour
         drawn.Begin();
         taken.Clear();
         bool shaded = false;
-        foreach (var (one, shades) in asked)
+        foreach (var (one, shades, shown) in asked)
         {
             float metres = (one.at - from).magnitude;
             if (metres > Reach) continue;
@@ -120,7 +123,7 @@ public sealed class TownDressed : MonoBehaviour
             bool near = metres <= CityFolk.LessTo;
             whole[own.who] = whole.TryGetValue(own.who, out float was) ? SmallLevels.Toward(was, near, GameClock.Step) : near ? 1f : 0f;
             shaded |= shades == null || metres < CityFolk.LessTo && shades(new Bounds(one.at + Vector3.up * (one.tall * 0.5f), new Vector3(1f, one.tall, 1f)));
-            drawn.Ask(own, 1f, whole[own.who], metres);
+            drawn.Ask(own, shown, whole[own.who], metres);
         }
         asked.Clear();
         drawn.shades = shaded;

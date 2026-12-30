@@ -3031,6 +3031,10 @@ and the sailing word follows once in brackets.
   (P2) it turns in a **deck** of 60 **marks**, counted like a clock's minutes from the bow. Not the notch the sea cuts
   in a cliff (C184).
 
+**Supper** (a village's; proposed, #595)
+: The meal a village has together out of doors at dusk, and its middle: a fire with a pot over it, a household's cloth on the
+  ground, or a long table. In code `Supper`, its fire `SupperFire`; the bread and the dish are its people's own.
+
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
   does, as a storm's warning sign. On open water it runs from one quarter, turning

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The last plain figures of the game in clothes of their own (-city-clothes, #566): the yard's people round the ship on her slip in their city's (SlipFolk), and the ship's own hands at her lines in home's (ShipLook.HandsDrawn), all drawn with the towns' people (TownDressed), whose weather is said here too.
+// The last plain figures of the game in clothes of their own (-city-clothes, #566): the yard's people round the ship on her slip in their city's (SlipFolk), and the ship's own hands at her lines in home's (ShipLook.HandsDrawn), all drawn with the towns' people (TownDressed), whose weather, rain and hour are said here too.
 public static class OthersDressed
 {
     const string Home = "home";
@@ -19,6 +19,9 @@ public static class OthersDressed
         ShipLook.HandsDrawn.by = On ? AtTheLines : null;
         TownDressed.Weather.felt = at => HollowInWorld.Instance != null && HollowInWorld.Within(at) ? default : weather.Felt(at);
         TownDressed.Weather.wind = () => weather.Wind;
+        TownDressed.Weather.rains = at => HollowInWorld.Instance != null && HollowInWorld.Within(at) ? RainOver.None : RainWatch.Over(at);
+        TownDressed.Weather.hour = at => SkyInScene.Handed is { Here: true } sky ? sky.HourAt(GameClock.World, new Vector2(at.x, at.z)) : TalkSettings.Default.HourAt(GameClock.World, World.Of(new Vector2(at.x, at.z)));
+        TownDressed.Weather.seconds = hour => WalkedTime.Clock(hour) * (float)(TalkSettings.Default.daySeconds / 24.0);
     }
 
     static float Tall(int who) => Mathf.Lerp(1.58f, 1.8f, Seeded.Unit(who, 5668));
