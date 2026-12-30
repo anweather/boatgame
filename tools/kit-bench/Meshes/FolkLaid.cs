@@ -80,6 +80,7 @@ public sealed class FolkLaid
         var after = HomeVillageAfter.Morning;
         float since = great != null ? float.Parse(great, CultureInfo.InvariantCulture) : MorningAt(after, hour, alive.secondsAnHour);
         HomeStormLife.Lay(alive, after, HomeStormDay.Even(since - hour * alive.secondsAnHour, alive.secondsAnHour * 24f));
+        ShelfAfterTheStorm.Lay(alive, after, ShelfKept.Now.book?.Invoke());
         return alive;
     }
 
@@ -107,15 +108,19 @@ public sealed class FolkLaid
         return laid;
     }
 
+    public static NewHomeAlive AtTheNew(NewVillageScene village) => new(village.laid.Plan, village.rising.deeds, village.Dawn, village.shift, Rows, Frames, 50f, today: WallScene.FolkDay);
+
+    public static HomeVillageAlive TheMorning(float hour) => Ruined(Living(HomeVillageMade.Plan, hour, HomeStorm.Calm, null), hour, true);
+
     public static FolkLaid NewHome(NewVillageScene village, float[] seconds, Vector3 eye)
     {
         if (village.way != null) return Landing(village, seconds, eye);
-        var alive = new NewHomeAlive(village.laid.Plan, village.rising.deeds, village.Dawn, village.shift, Rows, Frames, 50f);
+        var alive = AtTheNew(village);
         var laid = new FolkLaid();
         var fire = new FireSung(alive.life, alive.Flames(village.hour), 1631);
         fire.Begins(FireSong.OneLine(OldSong.Lines.Length - 1), alive.SecondsAt(NewHomeAlive.SongFrom));
         bool sings = village.hour >= NewHomeAlive.SongFrom;
-        laid.Lay(alive.life, alive.SecondsAt(village.hour), seconds, eye, i => HomeCast.All[i].hat && village.hour < 17f, (p, t) => sings ? fire.Now(p.index, alive.life.Now(p, fire.Own(p.index, t)), t, eye) : alive.life.Now(p, t), (p, t) => sings ? fire.Voice(p.index, t) : null);
+        laid.Lay(alive.life, alive.SecondsAt(village.hour), seconds, eye, i => HomeCast.All[i].hat && village.hour < 17f, (p, t) => sings ? fire.Now(p.index, alive.life.Now(p, fire.Own(p.index, t)), t, eye) : ShelfVisits.Reaches(p.index, alive.life.Now(p, t)), (p, t) => sings ? fire.Voice(p.index, t) : null);
         return laid;
     }
 
@@ -125,7 +130,7 @@ public sealed class FolkLaid
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
         float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, signs, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true, false, System.Environment.GetEnvironmentVariable("BENCH_COMPANY") != null) : null);
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, WallScene.FolkDay, signs, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true, false, System.Environment.GetEnvironmentVariable("BENCH_COMPANY") != null) : null);
         if (weather == null)
         {
             if (!storm.Any && (hour >= Nights.LateFrom || hour < 6f)) alive.NightLaid();
@@ -163,7 +168,7 @@ public sealed class FolkLaid
             var with = beasts == null ? null : new VillageBeasts(alive, words.Any(w => w.StartsWith("hens:", StringComparison.Ordinal)) ? true : null);
             float start = hour * alive.secondsAnHour;
             if (words.Contains("alone")) laid.Frames_(seconds.Length);
-            else laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour is > 6f and < 17f, null, null, with);
+            else laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour is > 6f and < 17f, WallScene.Asked == null ? null : (p, t) => ShelfVisits.Reaches(p.index, alive.life.Now(p, t)), null, with);
             if (with != null) laid.Beasts(with, words, alive.plan, start, seconds, eye, at);
         }
         return laid;

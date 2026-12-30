@@ -96,7 +96,7 @@ public sealed class ShelfRules
         {
             if (child != (t.kind == LooseKind.Hat) || !Handy(t.kind) || book.HeldOf(t.id) != null) continue;
             float off = Mathf.Abs(t.rest.at.x - x), far = off + (t.from.Known ? 0f : 0.3f) + 0.3f * Seeded.Unit(alive.life.seed, alive.day * 64 + who, t.id, Salt + 5);
-            if (far < least && off < (child ? 4f : 0.75f)) (best, least) = (t, far);
+            if (far < least && off < 0.75f) (best, least) = (t, far);
         }
         return best;
     }

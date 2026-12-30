@@ -158,7 +158,7 @@ public sealed partial class OurShelfInPlay : MonoBehaviour
 
     static ShelfRules.Thing ThingOf(Loose x, ShelfRest rest) => new() { id = x.Id, kind = x.Kind, rest = rest, from = TakenUpAt.Read(x.From) };
 
-    static ShelfRules.Thing AsItLies(Loose x) => ThingOf(x, new ShelfRest(x.Kind, x.transform.position, x.transform.rotation));
+    static ShelfRules.Thing AsItLies(Loose x) => LooseThings.RestsAt(x) is var (at, turn) ? ThingOf(x, new ShelfRest(x.Kind, at, turn)) : default;
 
     void Keeps()
     {
@@ -170,7 +170,7 @@ public sealed partial class OurShelfInPlay : MonoBehaviour
         foreach (var x in things.All)
         {
             if (x == null) continue;
-            if (x.OnTheWall is { } on)
+            if (x.OnTheWall is { } on && x.Slot == WallRests.Slot)
             {
                 if (Now is { } at && (on.at - at.foot).magnitude < LooseThings.WallHolds) there.Add(ThingOf(x, LooseThings.OwnRest(x, (at.foot, at.Turn))));
             }
@@ -314,7 +314,7 @@ public sealed partial class OurShelfInPlay : MonoBehaviour
 
     void Wears()
     {
-        if (!shown.Any || shown.LookedAtFrom(int.MaxValue) == null) return;
+        if (!shown.Any) return;
         int day = (int)TalkSettings.Default.Day(GameClock.World, World.HomeCentre);
         RaisedIsland home = null;
         foreach (var b in Islands.Instance.Raised)

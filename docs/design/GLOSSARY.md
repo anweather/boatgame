@@ -3659,3 +3659,5 @@ and the sailing word follows once in brackets.
 : The crew's own place at home, by the way from the dock to the fire: a low roof on posts, three boards and a row of pegs, bare on the first day. What a hand puts there **rests** as it was put (`WallRests`), and nobody counts it.
   Somebody of home who stops there may take a thing down and **put it back a little wrong**. **Taken up** is where, on which day and by whom a thing was first held (`TakenUpAt`); it goes with the thing, and what is asked of it by the fire comes from it.
   A **shore stone**, the **straw hat** and the **broken-off mast** (`HomeFinds`) are good for nothing but to be kept.
+  Its **wreck** is what the great storm leaves of it (`ShelfStorm`); the **mat** is where home's people keep the two or three things they took out of the wreck until there is a wall again (`ShelfKeeps`). A **far find** is a small thing that
+  lies on one far shore and no other (`FarFinds`: the holed flint, the glass tear, the scratched tooth, the long feather, the block, the horse's shoe, the roof tile's end, the tusk).

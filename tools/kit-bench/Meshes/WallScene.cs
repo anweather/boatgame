@@ -1,4 +1,4 @@
-// The crew's wall in the home village as the bench draws it (-our-shelf; ShelfAtHome, ShelfThings): BENCH_WALL is `bare`, or a number of things put there by the game's own rule by hands that look here and there, or a list of kinds joined by +, each with where it is looked at (`Hat:0.4/1.9:170`, x and height in the wall's own frame and the way its putter faces; `ShoreStone:...:2` the second look of stone); a torch burns. It says where the wall is and what lies on it.
+// The crew's wall as the bench draws it, in the home village, as the great storm left it and at the new home (-our-shelf; ShelfAtHome, ShelfStorm, ShelfKeeps, ShelfThings), its people doing by the game's own rules (ShelfRules) what they do there at BENCH_WALL_HOUR, with BENCH_WALL_DAYS of feet on the ground before it: BENCH_WALL is `bare`, or a number of things put there by the game's own rule by hands that look here and there, or a list of kinds joined by +, each with where it is looked at (`Hat:0.4/1.9:170`, x and height in the wall's own frame and the way its putter faces; `ShoreStone:...:2` the second look of stone); a torch burns. It says where the wall is and what lies on it.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,6 +12,7 @@ public static class WallScene
     static readonly LooseKind[] some =
     {
         LooseKind.ShoreStone, LooseKind.CarvedTern, LooseKind.Hat, LooseKind.ShellString, LooseKind.Coconut, LooseKind.BrokenMast, LooseKind.ShoreStone, LooseKind.NameBoard, LooseKind.SaltCake, LooseKind.RopeFid, LooseKind.CountCord, LooseKind.MarkedBark,
+        LooseKind.HorseShoe, LooseKind.LongFeather, LooseKind.HoledFlint, LooseKind.PulleyBlock, LooseKind.RoofTile, LooseKind.IceTusk, LooseKind.ScratchedTooth, LooseKind.GlassTear,
         LooseKind.ShoreStone, LooseKind.KnottedWay, LooseKind.Parcel, LooseKind.Resin, LooseKind.WarningStick, LooseKind.Basket, LooseKind.BlueKite, LooseKind.Cloth,
     };
 
@@ -50,32 +51,93 @@ public static class WallScene
         return all;
     }
 
-    public static ShelfAtHome.Place Place => ShelfVisits.PlaceOf(HomeVillageMade.Plan).Value;
+    static readonly ShelfRules rules = new();
+    static readonly List<(ShelfRules.Thing thing, float mark)> hung = new(), lying = new();
+    static readonly float hour = Environment.GetEnvironmentVariable("BENCH_WALL_HOUR") is { } said ? N(said) : float.NaN, days = Environment.GetEnvironmentVariable("BENCH_WALL_DAYS") is { } long_ ? N(long_) : 0f;
+    static ShelfAtHome.Place wall;
+    static bool stands;
+    static float clock;
 
-    const int FolkDay = 3;
-    static readonly float clock = Environment.GetEnvironmentVariable("BENCH_WALL_HOUR") is { } said ? N(said) : float.NaN;
+    public static readonly int FolkDay = Environment.GetEnvironmentVariable("BENCH_WALL_DAY") is { } day ? int.Parse(day) : 3;
 
-    static IEnumerable<KitMesh.Skin> InAHand(List<(ShelfRest rest, float mark)> rests)
+    static ShelfRules.Thing Thing(int id, ShelfRest rest) => new() { id = id, kind = rest.kind, rest = rest, from = new TakenUpAt { number = id, land = "mangrove", at = new Vector2(9000f, 0f), day = 1, who = "me" } };
+
+    static void Hangs()
     {
-        if (float.IsNaN(clock)) yield break;
-        var plan = HomeVillageMade.Plan;
-        var alive = HomeVillageAlive.Of(plan, HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan), FolkLaid.Rows, FolkLaid.Frames, FolkDay);
-        float t = clock * alive.secondsAnHour;
-        foreach (var p in alive.life.people)
+        hung.Clear();
+        foreach (var (rest, mark) in Rests()) hung.Add((Thing(100 + hung.Count, rest), mark));
+        if (hung.Count > 0) rules.book.Begins(0, 0f);
+        ShelfKept.Now.book = () => rules.book;
+        ShelfKept.Now.asks = Asks;
+    }
+
+    static ShelfKept.Asked? Asks(int who, Vector3 at, bool atTheWall)
+    {
+        if (rules.book.HeldBy(who, clock) is { } h)
         {
-            if (p.StayAt(t) is not { } s || !ShelfVisits.Is(s, ShelfVisits.InHand)) continue;
-            bool child = HomeCast.All[p.index].mother >= 0;
-            int k = rests.FindIndex(r => (r.rest.kind == LooseKind.Hat) == child && WallRests.WayOf(r.rest.kind) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs && (child || Mathf.Abs(r.rest.at.x - Place.Own(s.post.at).x) < 0.9f));
-            if (k < 0) continue;
-            var n = alive.life.Now(p, t);
+            var (to, much) = ShelfReach.Hand(h, clock);
+            return new ShelfKept.Asked { reaches = to, much = much, looks = much > 0f ? to : null, hops = h.worn ? ShelfReach.Hop(h, clock) : 0f, empty = ShelfReach.Free(h, clock) };
+        }
+        if (!atTheWall) return null;
+        var asked = new ShelfKept.Asked { empty = true };
+        foreach (var o in rules.book.held)
+            if ((o.goesAt - at).magnitude < 2.4f) asked.looks = o.at;
+        return asked;
+    }
+
+    static void Does(ShelfRules.Deed deed)
+    {
+        foreach (var list in new[] { hung, lying })
+            for (int k = 0; k < list.Count; k++)
+            {
+                if (list[k].thing.id != deed.id) continue;
+                var (thing, mark) = list[k];
+                list.RemoveAt(k);
+                bool on = deed.slot == WallRests.Slot;
+                thing.rest = on ? new ShelfRest(thing.kind, wall.Own(deed.at), Quaternion.Inverse(wall.Turn) * deed.turn) : new ShelfRest(thing.kind, deed.at, deed.turn);
+                (on ? hung : lying).Add((thing, mark));
+                return;
+            }
+    }
+
+    static void Live(Func<LiveVillage> lays, float from, Action<LiveVillage, float> also)
+    {
+        if (float.IsNaN(hour)) return;
+        var alive = lays();
+        int stamp = rules.book.Stamp;
+        float to = alive.SecondsAt(hour);
+        for (clock = alive.SecondsAt(from); clock < to; clock += 0.25f)
+        {
+            foreach (var deed in rules.Step(alive, stands ? wall : null, clock, clock, stands ? hung.ConvertAll(h => h.thing) : new List<ShelfRules.Thing>(), id => lying.Exists(l => l.thing.id == id) ? lying.Find(l => l.thing.id == id).thing : null).ToList()) Does(deed);
+            also?.Invoke(alive, clock);
+            if (rules.book.Stamp == stamp) continue;
+            stamp = rules.book.Stamp;
+            alive = lays();
+        }
+        clock = to;
+        last = alive;
+        foreach (var h in rules.book.held) Say($"{alive.life.people[h.who].name} has thing {h.thing}, {clock - h.from:0.0} s of {h.to - h.from:0.0}, at {alive.life.Now(alive.life.people[h.who], clock).at}");
+        foreach (var p in alive.life.people)
+            foreach (var s in p.stays)
+                if ((ShelfVisits.Is(s, ShelfVisits.At) || ShelfVisits.Is(s, ShelfVisits.Picks)) && Environment.GetEnvironmentVariable("BENCH_LIES") != null) Say(string.Format(CultureInfo.InvariantCulture, "{0} {1} from {2:0.000} o'clock for {3:0.0} s, at {4}", p.name, s.post.place, alive.HourAt(s.from), s.to - s.from, s.post.at));
+    }
+
+    static LiveVillage last;
+
+    static IEnumerable<KitMesh.Skin> InTheHands()
+    {
+        if (last == null) yield break;
+        foreach (var h in rules.book.held)
+        {
+            if (!h.At(clock)) continue;
+            var p = last.life.people[h.who];
+            var n = ShelfVisits.Reaches(h.who, last.life.Now(p, clock));
             var pose = new PersonActing(FolkLaid.Moves()).Lay(new PersonPose(p.frame), n.act, n.actTime, n.seat);
-            var turn = Quaternion.Euler(0f, n.turn, 0f);
-            var at = child ? n.at + Vector3.up * (p.frame.height * 0.96f + 0.02f) : n.at + turn * pose.PalmAt(1) + Vector3.up * 0.05f;
-            var by = child ? turn * Quaternion.Euler(9f, 0f, 5f) : turn * Quaternion.Euler(-20f, 60f, 0f);
-            Say($"{p.name} {(child ? "wears" : "holds")} {rests[k].rest.kind} at {at.x:0.00},{at.y:0.00},{at.z:0.00}");
-            var held = rests[k];
-            rests.RemoveAt(k);
-            foreach (var skin in Skins(ShelfThings.Of(new[] { (new ShelfRest(held.rest.kind, at, by), held.mark) }), v => v, v => v)) yield return skin;
+            if (n.reached > 0f) PersonReach.Lay(pose, Quaternion.Inverse(n.Turned) * (n.reaches - n.at), n.reached);
+            var (at, turn) = ShelfReach.Thing(h, clock, n.at + n.Turned * pose.PalmAt(1), n.at + Vector3.up * (p.frame.height * 0.96f), n.turn);
+            float mark = hung.Concat(lying).First(x => x.thing.id == h.thing).mark;
+            var kind = hung.Concat(lying).First(x => x.thing.id == h.thing).thing.kind;
+            foreach (var skin in Skins(ShelfThings.Of(new[] { (new ShelfRest(kind, at, turn), mark) }), v => v, v => v)) yield return skin;
         }
     }
 
@@ -113,29 +175,107 @@ public static class WallScene
         return r;
     }
 
+    static void Told() => Say(string.Format(CultureInfo.InvariantCulture, "the crew's wall: at {0:0.00},{1:0.00},{2:0.00} turned {3:0}; four metres before its middle {4}", wall.foot.x, wall.foot.y, wall.foot.z, wall.turn, wall.World(new Vector3(0f, 1.6f, 4f))));
+
     public static void Builds(MadePlace place)
     {
-        var book = new ShelfBook();
-        if (Asked != "bare") book.Begins(0, 0f);
-        ShelfKept.Now.book = () => book;
-        var at = Place;
-        place.Plan.pieces.Add((ShelfAtHome.Of(HomeVillageMade.Plan, at), at.foot, at.turn));
-        foreach (var (rest, _) in Rests().Where(r => r.rest.kind == LooseKind.Torch)) place.Plan.pieces.Add((Flame(Torches.HeadOf(rest.at, rest.turn)), at.foot, at.turn));
-        var before = at.World(new Vector3(0f, 1.6f, 4f));
-        Say(string.Format(CultureInfo.InvariantCulture, "the crew's wall: at {0:0.00},{1:0.00},{2:0.00} turned {3:0}; four metres before its middle {4:0.00},{5:0.00}", at.foot.x, at.foot.y, at.foot.z, at.turn, before.x, before.z));
+        if (place.key == HomeVillageAfter.Key) Broken(place);
+        else if (place.key == HomeVillageMade.Key) AtHome(place);
+    }
+
+    static void AtHome(MadePlace place)
+    {
+        wall = ShelfVisits.PlaceOf(HomeVillageMade.Plan).Value;
+        stands = true;
+        Hangs();
+        HomeIslandGround.Made.alsoBare = p => ShelfWear.At(wall, p, days);
+        place.Plan.pieces.Add((ShelfAtHome.Of(HomeVillageMade.Plan, wall), wall.foot, wall.turn));
+        foreach (var (rest, _) in Rests().Where(r => r.rest.kind == LooseKind.Torch)) place.Plan.pieces.Add((Flame(Torches.HeadOf(rest.at, rest.turn)), wall.foot, wall.turn));
+        Told();
+        Live(() => HomeVillageAlive.Of(HomeVillageMade.Plan, HomeVillageAlive.Crowd(TalkTowns.Home(HomeVillageMade.Plan, null), HomeVillageMade.Plan), FolkLaid.Rows, FolkLaid.Frames, FolkDay), hour - 0.6f, null);
+    }
+
+    static void Broken(MadePlace place)
+    {
+        var after = HomeVillageAfter.Morning;
+        var plan = HomeVillageMade.Plan;
+        wall = ShelfVisits.PlaceOf(plan).Value;
+        Hangs();
+        HomeIslandGround.Made.alsoBare = p => ShelfWear.At(wall, p, days);
+        var storm = new ShelfStorm(plan, after, wall);
+        rules.book.down = true;
+        foreach (var f in storm.Falls(hung.ConvertAll(h => (h.thing.id, h.thing.kind))))
+        {
+            var (thing, mark) = hung.Find(h => h.thing.id == f.id);
+            thing.rest = new ShelfRest(thing.kind, f.at, f.turn);
+            lying.Add((thing, mark));
+            Say($"{thing.kind} {f.fell} at {f.at.x:0.00},{f.at.y:0.00},{f.at.z:0.00}");
+        }
+        hung.Clear();
+        place.Plan.pieces.Add((storm.Wreck(), wall.foot, wall.turn));
+        place.Plan.pieces.Add(storm.Limb());
+        Told();
+        Say($"the limb's foot {storm.limbFoot}, its way {storm.limbWay}, its fork at {storm.Limb().corner}");
+        var foot = new Vector2(wall.foot.x, wall.foot.z);
+        var mat = ShelfKeeps.AtHome(plan, p => after.Walkable(p, 0.25f), foot);
+        Live(() => FolkLaid.TheMorning(hour), 6.9f, (alive, t) => rules.Saves(alive, t, Of(lying, mat, false), Of(lying, mat, true), mat.spots, foot));
+        if (Of(lying, mat, true).Count > 0) place.Plan.pieces.Add((ShelfKeeps.Of(mat, plan.Ground), mat.at, mat.turn));
+        Say($"the mat at {mat.at}, turned {mat.turn:0}");
+    }
+
+    static List<ShelfRules.Thing> Of(List<(ShelfRules.Thing thing, float mark)> all, ShelfKeeps.Mat mat, bool on) => all.Where(l => (l.thing.rest.at - mat.at).magnitude < 1.2f == on).Select(l => l.thing).ToList();
+
+    public static void Treads(NewHomeLaid home) => home.alsoWorn = (p, rising) => ShelfKeeps.WornFor(rising) is > 0f and var worn && ShelfKeeps.OfTheNew(home.Plan) is { } at ? ShelfWear.At(at, p, worn) : 0f;
+
+    public static void Builds(NewVillageScene village)
+    {
+        var home = village.laid.Plan;
+        var plan = home.village;
+        Vector2 shift = village.shift;
+        Hangs();
+        foreach (var (thing, mark) in hung) lying.Add((thing, mark));
+        hung.Clear();
+        var mat = ShelfKeeps.AtTheCamp(home, shift);
+        for (int k = 0; k < Mathf.Min(lying.Count, ShelfKeeps.Places); k++)
+        {
+            var thing = lying[k].thing;
+            var (at, turn) = ShelfRules.KeptBy(mat.spots[k], thing.kind);
+            thing.rest = new ShelfRest(thing.kind, at, turn);
+            lying[k] = (thing, lying[k].mark);
+        }
+        int step = ShelfKeeps.StepOf(village.rising);
+        var own = ShelfKeeps.OfTheNew(home).Value;
+        wall = ShelfKeeps.InTheWorld(own, shift);
+        stands = step == ShelfKeeps.Whole;
+        if (step > 0) village.Pieces.Add((ShelfAtHome.Of(plan, own, step), wall.foot, wall.turn));
+        Told();
+        Say($"the new wall at step {step}; the mat at the camp {mat.at}, turned {mat.turn:0}");
+        var foot = new Vector2(wall.foot.x, wall.foot.z);
+        if (stands && days >= 1f)
+            foreach (var (thing, mark) in lying.ToList())
+            {
+                if (ShelfRules.AgainAt(NewHomeLaid.Seed, thing, hung.ConvertAll(h => h.thing)) is not { } rest) continue;
+                lying.RemoveAll(l => l.thing.id == thing.id);
+                hung.Add((Thing(thing.id, rest), mark));
+            }
+        else village.Pieces.Add((ShelfKeeps.Of(mat, p => plan.Ground(p - shift)), mat.at, mat.turn));
+        Live(() => FolkLaid.AtTheNew(village), 6.4f, (alive, t) =>
+        {
+            if (stands) rules.HangsAgain(alive, wall, t, lying.ConvertAll(l => l.thing), hung.ConvertAll(h => h.thing));
+        });
     }
 
     static string LookOf(KitLook look) => look switch { KitLook.Fish => CityLooks.FishSkin, KitLook.Flax => CityLooks.FlaxLeaf, KitLook.Resin => CityLooks.ResinLump, KitLook.Shell => CityLooks.ShellOld, _ => "kit." + look.ToString().ToLowerInvariant() };
 
     public static IEnumerable<KitMesh.Skin> Things()
     {
-        var at = Place;
-        var rests = Rests();
-        var hands = InAHand(rests).ToList();
-        foreach (var skin in hands) yield return skin;
+        foreach (var skin in InTheHands()) yield return skin;
+        bool Free((ShelfRules.Thing thing, float mark) x) => last == null || rules.book.HeldOf(x.thing.id) is not { } h || !h.At(clock);
+        var rests = hung.Where(Free).Select(h => (rest: h.thing.rest, h.mark)).ToList();
         var laid = ShelfThings.Of(rests);
         Say($"on the wall: {rests.Count} things, {laid.things} drawn together in {laid.Draws} draws: {string.Join(", ", rests.GroupBy(r => r.rest.kind).Select(g => $"{g.Count()} {g.Key}"))}");
-        foreach (var skin in Skins(laid, at.World, n => at.Turn * n)) yield return skin;
+        foreach (var skin in Skins(laid, wall.World, n => wall.Turn * n)) yield return skin;
+        foreach (var skin in Skins(ShelfThings.Of(lying.Where(Free).Select(h => (h.thing.rest, h.mark)).ToList()), v => v, n => n)) yield return skin;
         foreach (var (rest, _) in rests.Where(r => r.rest.kind == LooseKind.Torch))
         {
             var stick = KitRecipe.Made("plain", "torch", 0f, 0f);
@@ -146,10 +286,10 @@ public static class WallScene
             foreach (var k in KitMesh.Of(stick).skins.Where(k => k.Triangles > 0))
             {
                 var s = new KitMesh.Skin(k.look, k.part, k.cell) { grain = k.grain };
-                s.Lay(k, at.World, n => at.Turn * n);
+                s.Lay(k, wall.World, n => wall.Turn * n);
                 yield return s;
             }
-            var h = at.World(head);
+            var h = wall.World(head);
             Say(string.Format(CultureInfo.InvariantCulture, "a torch burns at {0:0.00},{1:0.00},{2:0.00}", h.x, h.y, h.z));
         }
     }

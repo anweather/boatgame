@@ -31,10 +31,10 @@ public static class FarFindPieces
         const int round = 14, across = 9;
         g.Sheet(round, across, (i, j) =>
         {
-            float a = 2f * Mathf.PI * i / round, b = 2f * Mathf.PI * j / across, uneven = 1f + 0.16f * Mathf.Sin(2f * a + 0.8f) + 0.09f * Mathf.Sin(3f * a - 1f), thick = 0.029f * (1f + 0.22f * Mathf.Sin(a + 2f) + 0.1f * Mathf.Sin(4f * a + b));
-            float out_ = 0.044f * uneven + thick * Mathf.Cos(b);
+            float a = 2f * Mathf.PI * i / round, b = 2f * Mathf.PI * j / across, uneven = 1f + 0.16f * Mathf.Sin(2f * a + 0.8f) + 0.09f * Mathf.Sin(3f * a - 1f), thick = 0.022f * (1f + 0.22f * Mathf.Sin(a + 2f) + 0.1f * Mathf.Sin(4f * a + b));
+            float out_ = 0.051f * uneven + thick * Mathf.Cos(b);
             return new Vector3(0.74f * out_ * Mathf.Cos(a), 0.034f * Mathf.Sin(b) * (0.9f + 0.2f * Mathf.Sin(a)), 1.07f * out_ * Mathf.Sin(a));
-        }, (i, j) => (i * 3 + j * 5) % 11 < 3 ? CityLooks.KnappedPale : i is > 8 and < 12 ? CityLooks.LimedWhite : CityLooks.KnappedDark, true, true);
+        }, (i, j) => (i * 3 + j * 5) % 11 < 3 ? CityLooks.KnappedPale : i is > 8 and < 11 && j < 6 ? CityLooks.LimedWhite : CityLooks.KnappedDark, true, true);
     }
 
     static void Tear(Grown g)
@@ -103,13 +103,14 @@ public static class FarFindPieces
 
     static void Shoe(Grown g, KitRecipe r)
     {
-        Vector3 On(float t, float out_) => Quaternion.Euler(0f, Mathf.Lerp(-142f, 142f, t), 0f) * new Vector3(0f, 0f, out_ * (0.94f + 0.12f * Mathf.Cos(2f * Mathf.PI * (t - 0.5f)))) * 1f + new Vector3(0f, 0f, -0.006f);
-        const int parts = 22;
-        g.Sheet(parts, 4, (i, j) =>
+        Vector3 On(float t, float out_) => Quaternion.Euler(0f, Mathf.Lerp(-142f, 142f, t), 0f) * new Vector3(0f, 0f, out_) is var p ? new Vector3(p.x * (p.z < 0f ? 0.94f : 1f), 0f, p.z * 1.16f - 0.008f) : default;
+        const int parts = 30;
+        g.Sheet(4, parts, (i, j) =>
         {
-            float t = i / (float)parts, inner = 0.042f, outer = 0.064f - 0.006f * Mathf.Clamp01((t - 0.55f) * 3f), high = 0.0055f;
-            return On(t, j is 0 or 3 ? inner : outer) + Vector3.up * (j < 2 ? high : -high);
-        }, (i, _) => i % 6 == 2 ? CityLooks.LavaRust : CityLooks.Soot, true, false);
+            float t = j / (float)parts, outer = 0.066f - 0.007f * Mathf.Clamp01((t - 0.55f) * 3f), inner = outer - 0.021f, high = 0.0055f;
+            int side = i % 4;
+            return On(t, side is 0 or 3 ? inner : outer) + Vector3.up * (side < 2 ? high : -high);
+        }, (_, j) => j % 11 == 4 ? CityLooks.LavaRust : CityLooks.Soot, true, false);
         foreach (float t in new[] { 0f, 1f })
         {
             var end = On(t, 0.053f);

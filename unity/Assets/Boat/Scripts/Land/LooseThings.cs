@@ -583,7 +583,7 @@ public partial class LooseThings : MonoBehaviour
                 Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} out in the water at {1:0.0} s of the world's clock ({2})", x.Id, GameClock.World, x.State));
                 continue;
             }
-            if (t.Flame > 0f && x.OnTheWall == null)
+            if (t.Flame > 0f && (x.OnTheWall == null || x.Slot != WallRests.Slot))
             {
                 if (sky.Here && GameClock.Now >= t.RainNext)
                 {

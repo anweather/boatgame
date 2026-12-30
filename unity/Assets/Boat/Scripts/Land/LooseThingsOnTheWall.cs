@@ -31,7 +31,7 @@ public partial class LooseThings
         resting.Clear();
         if (Wall is not { } wall) return resting;
         foreach (var x in All)
-            if (x != null && x != but && x.OnTheWall is { } on && (on.at - wall.foot).sqrMagnitude < WallHolds * WallHolds) resting.Add(OwnRest(x, wall));
+            if (x != null && x != but && x.Slot == WallRests.Slot && x.OnTheWall is { } on && (on.at - wall.foot).sqrMagnitude < WallHolds * WallHolds) resting.Add(OwnRest(x, wall));
         return resting;
     }
 
@@ -51,7 +51,7 @@ public partial class LooseThings
         x.Moved = true;
         x.Slot = slot;
         Settle(x);
-        x.OnTheWall = slot == WallRests.Slot ? (at, turn) : null;
+        x.OnTheWall = (at, turn);
         if (!x.Pinned) x.transform.SetPositionAndRotation(at, turn);
     }
 

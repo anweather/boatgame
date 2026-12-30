@@ -1,4 +1,4 @@
-// The crew's wall at home without the game (-our-shelf, docs/work/reviews/the-shelf-at-home). `our-shelf where <from> <to>` says where it stands in each of those worlds and what was in the way; `our-shelf day <world> <day>` who stops at it over a day; `our-shelf words` everything home may say of the things on it.
+// The crew's wall at home without the game (-our-shelf, docs/work/reviews/the-shelf-at-home). `our-shelf where <from> <to>` says where it stands in each of those worlds and what was in the way; `our-shelf day <world> <day>` who stops at it over a day; `our-shelf new <days>` who stops at the new home's; `our-shelf words` everything home may say of the things on it.
 using System;
 using System.IO;
 using System.Linq;
@@ -13,6 +13,7 @@ public static class Program
         if (args[0] == "bench") Bench();
         else if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
         else if (args[0] == "day") Day(int.Parse(args[1]), int.Parse(args[2]));
+        else if (args[0] == "new") New(int.Parse(args[1]));
         else if (args[0] == "map") Map(int.Parse(args[1]));
         else Words();
     }
@@ -91,6 +92,26 @@ public static class Program
             Console.WriteLine($"{Clock(s.from)} {p.name,-10} {s.to - s.from,5:0.0} s {(HomeCast.All[p.index].mother >= 0 ? "a child " : "")}{s.post.place}");
         var beasts = new VillageBeasts(alive);
         foreach (var s in beasts.dog.day.stays.Where(s => s.to - s.from > 4f)) Console.WriteLine($"dog {Clock(s.from)} to {Clock(s.to)}: {s.does}, {s.why}");
+    }
+
+    static void New(int days)
+    {
+        string folder = Path.Combine(Root(), "..", "..", "StreamingAssets", EveningDoorHanded.FolderName);
+        var isle = EveningDoorHanded.Read(folder, DoorRock.Read(folder));
+        var laid = NewHomeLaid.HandIn(isle, EveningDoorHanded.Ground(isle));
+        var book = new ShelfBook();
+        book.Begins(0, 0f);
+        var deeds = new RisingDeeds().Land(0.625 * 1200.0);
+        for (int k = 0; k < 6; k++) deeds.Bring((k + 1.6) * 1200.0, 4);
+        var rows = new PeopleRows(Read("people.txt"), Read("parts.txt"));
+        var frames = PersonFrame.Read(Read("bodies.txt"));
+        for (int day = 2; day < days; day++)
+        {
+            var alive = new NewHomeAlive(laid.Plan, deeds, day * 1200.0, EveningDoorPlace.Centre, rows, frames, 50f, today: day, shelf: book);
+            float Near(LiveStay s) => alive.wallAt is { } w ? s.path.Min(p => (new Vector2(p.x, p.z) - new Vector2(w.foot.x, w.foot.z)).magnitude) : 99f;
+            var walks = alive.life.people.SelectMany(p => p.stays.Where(s => s.Walks)).ToList();
+            Console.WriteLine($"day {day}: {alive.life.people.Count(p => p.stays.Any(s => ShelfVisits.Is(s, ShelfVisits.At)))} stop, with a thing {string.Join(", ", alive.life.people.SelectMany(p => p.stays.Where(s => ShelfVisits.Is(s, ShelfVisits.InHand)).Select(s => $"{p.name} {alive.HourAt(s.from):0.00}")))}; walks within 10, 13, 18, 25 m: {string.Join(" ", new[] { 10f, 13f, 18f, 25f }.Select(m => walks.Count(s => Near(s) < m)))}");
+        }
     }
 
     static void Words()

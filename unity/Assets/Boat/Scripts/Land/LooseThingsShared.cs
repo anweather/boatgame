@@ -97,7 +97,7 @@ public partial class LooseThings
             x.transform.localRotation = sh.turn;
             return;
         }
-        if (state != LooseState.Stood || sh.slot != WallRests.Slot) x.OnTheWall = null;
+        if (state != LooseState.Stood || !WallRests.Laid(sh.slot)) x.OnTheWall = null;
         OffBoat(x);
         if (state == LooseState.Hung)
         {

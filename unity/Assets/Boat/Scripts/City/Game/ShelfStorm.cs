@@ -159,14 +159,25 @@ public sealed class ShelfStorm
         return Vector3.Lerp(from, to, t) + Vector3.up * (0.3f * t * (1f - t));
     }
 
+    const int Twigs = 9, Holds = 2;
+
+    (Vector3 from, Vector3 to) Twig(int k)
+    {
+        var from = LimbAt(k == Holds ? CaughtAt : 0.16f + 0.095f * k);
+        var side = new Vector3(limbWay.y, 0f, -limbWay.x);
+        float s = k % 2 == 0 ? 1f : -1f;
+        return (from, from + side * (s * (k == Holds ? 0.75f : 0.45f + 0.4f * U(k, 61))) + new Vector3(limbWay.x, 0f, limbWay.y) * (k == Holds ? 0.3f : 0.4f) + Vector3.up * (k == Holds ? 0.3f : 0.12f - 0.05f * k));
+    }
+
     Lies OnTheLimb(int id, LooseKind kind)
     {
-        var fork = LimbAt(CaughtAt);
+        var (from, to) = Twig(Holds);
+        var fork = Vector3.Lerp(from, to, 0.62f);
         var size = WallRests.SizeOf(kind);
         bool hangs = WallRests.WayOf(kind) == ShelfWay.Hangs;
-        var turn = Quaternion.Euler(0f, Mathf.Atan2(limbWay.x, limbWay.y) * Mathf.Rad2Deg + 90f, 0f);
-        return hangs ? new Lies(id, Fell.OnTheLimb, fork + turn * new Vector3(0f, 0.04f - size.z * 0.5f, 0.1f), turn * Quaternion.Euler(0f, 0f, 11f) * Quaternion.LookRotation(Vector3.up, Vector3.forward))
-            : new Lies(id, Fell.OnTheLimb, fork + Vector3.up * (0.07f + size.y * 0.5f), turn * Quaternion.Euler(0f, 0f, 8f));
+        var turn = Quaternion.Euler(0f, Mathf.Atan2(limbWay.x, limbWay.y) * Mathf.Rad2Deg, 0f);
+        return hangs ? new Lies(id, Fell.OnTheLimb, fork + turn * new Vector3(0f, 0.05f - size.z * 0.5f, 0.05f), turn * Quaternion.Euler(0f, 0f, 11f) * Quaternion.LookRotation(Vector3.up, Vector3.forward))
+            : new Lies(id, Fell.OnTheLimb, fork + Vector3.up * (0.05f + size.y * 0.5f), turn * Quaternion.Euler(0f, 0f, 8f));
     }
 
     public (KitRecipe recipe, Vector3 corner, float turn) Limb()
@@ -176,16 +187,20 @@ public sealed class ShelfStorm
         var foot = new Vector3(limbFoot.x, High(limbFoot), limbFoot.y);
         const int parts = 7;
         for (int k = 0; k < parts; k++) HomeParts.Bar(r, CityLooks.TreeBark, LimbAt((float)k / parts) - foot, LimbAt((k + 1f) / parts) - foot, Mathf.Lerp(0.24f, 0.1f, (float)k / parts));
-        var side = new Vector3(limbWay.y, 0f, -limbWay.x);
-        for (int k = 0; k < 7; k++)
+        var g = new Grown(r);
+        for (int k = 0; k < Twigs; k++)
         {
-            var from = LimbAt(0.3f + 0.1f * k) - foot;
-            float s = k % 2 == 0 ? 1f : -1f;
-            var to = from + side * (s * (0.7f + 0.5f * U(k, 61))) + new Vector3(limbWay.x, 0f, limbWay.y) * 0.45f + Vector3.up * (k == 1 ? 0.35f : 0.15f - 0.05f * k);
-            HomeParts.Bar(r, CityLooks.TreeBark, from, to, 0.07f);
-            if (k == 1) continue;
-            r.Add(SolidShape.Dome, k % 3 == 0 ? CityLooks.FlameDeep : CityLooks.LeafDeep, to + Vector3.up * -0.12f, new Vector3(0.85f, 0.3f, 0.7f), Quaternion.Euler(10f * s, 40f * k, 12f));
-            r.Add(SolidShape.Dome, CityLooks.Leaf, Vector3.Lerp(from, to, 0.75f), new Vector3(0.6f, 0.22f, 0.5f), Quaternion.Euler(-8f * s, 70f * k, 0f));
+            var (from, to) = Twig(k);
+            (from, to) = (from - foot, to - foot);
+            HomeParts.Bar(r, CityLooks.TreeBark, from, to, 0.065f);
+            if (k == Holds) continue;
+            for (int i = 0; i < 26; i++)
+            {
+                float a = 360f * U(k * 40 + i, 62), down = U(k * 40 + i, 63);
+                var way = (Quaternion.Euler(0f, a, 0f) * Vector3.forward + Vector3.down * (0.15f + 0.9f * down)).normalized;
+                HomeParts.Blade(g, i % 4 == 0 ? CityLooks.LeafLight : i % 3 == 0 ? CityLooks.LeafDeep : CityLooks.Leaf, Vector3.Lerp(from, to, 0.45f + 0.55f * U(k * 40 + i, 64)), way, 0.22f + 0.2f * U(k * 40 + i, 65), 0.05f, 0.06f);
+            }
+            for (int i = 0; i < 5; i++) r.Add(SolidShape.Dome, i % 2 == 0 ? CityLooks.FlameDeep : CityLooks.FlameGold, Vector3.Lerp(from, to, 0.7f + 0.3f * U(k * 9 + i, 66)) + new Vector3(0.14f * (U(k * 9 + i, 67) - 0.5f), 0.02f - 0.1f * U(k * 9 + i, 68), 0.14f * (U(k * 9 + i, 69) - 0.5f)), Vector3.one * 0.07f, Quaternion.Euler(70f * i, 40f * k, 0f));
         }
         return (r, foot, 0f);
     }
@@ -230,19 +245,20 @@ public sealed class ShelfStorm
         float turn = 24f + 30f * U(1, 81);
         var across = Quaternion.Euler(0f, turn, 0f) * Vector3.right;
         var along = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
-        const int bundles = 17;
-        for (int k = 0; k < bundles; k++)
-        {
-            float x = (k - bundles * 0.5f) * 0.17f;
-            Vector3 a = middle + across * x - along * (0.75f + 0.12f * U(k, 82)), c = middle + across * x + along * (0.75f + 0.12f * U(k, 83));
-            a = on(a.x, a.z, 0.1f);
-            c = on(c.x, c.z, 0.42f + 0.05f * Mathf.Sin(k * 0.6f));
-            HomeParts.Bar(r, U(k, 84) < 0.3f ? CityLooks.HomeThatch : CityLooks.HomeStraw, a, c, 0.2f + 0.05f * U(k, 85));
-        }
+        const int bundles = 31;
+        for (int c = 0; c < 3; c++)
+            for (int k = 0; k < bundles; k++)
+            {
+                int own_ = c * 40 + k;
+                float x = (k - bundles * 0.5f + 0.5f * (U(own_, 81) - 0.5f)) * 0.095f, from = -0.95f + 0.55f * c - 0.12f * U(own_, 82), to = from + 0.78f + 0.2f * U(own_, 83), lift = 0.1f + 0.05f * Mathf.Sin(k * 0.35f + c);
+                if (U(own_, 91) < 0.1f) continue;
+                Vector3 a = middle + across * x + along * from, d = middle + across * (x + 0.36f * (U(own_, 92) - 0.5f)) + along * to;
+                HomeParts.Bar(r, U(own_, 84) < 0.35f ? CityLooks.HomeThatch : CityLooks.HomeStraw, on(a.x, a.z, 0.05f + lift + 0.1f * c), on(d.x, d.z, 0.02f + lift + 0.1f * c + 0.16f * (to + 0.9f)), 0.075f + 0.045f * U(own_, 85));
+            }
         foreach (float z in new[] { -0.4f, 0.35f })
         {
             Vector3 a = middle - across * 1.5f + along * z, c = middle + across * 1.55f + along * z;
-            HomeParts.Bar(r, CityLooks.Drift, on(a.x, a.z, 0.33f + 0.2f * z), on(c.x, c.z, 0.35f + 0.2f * z), 0.07f);
+            HomeParts.Bar(r, CityLooks.Drift, on(a.x, a.z, 0.12f + 0.2f * (z + 0.4f)), on(c.x, c.z, 0.13f + 0.2f * (z + 0.4f)), 0.07f);
         }
         for (int k = 0; k < 26; k++)
         {

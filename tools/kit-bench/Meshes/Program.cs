@@ -82,7 +82,7 @@ public static class Program
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         var found = PlaceList.Find(key);
         if (TrailsToViews.On && found != null) TrailScene.LayTheSail(found);
-        if (WallScene.Asked != null && key == HomeVillageMade.Key) WallScene.Builds(found);
+        if (WallScene.Asked != null && key is HomeVillageMade.Key or HomeVillageAfter.Key) WallScene.Builds(found);
         return found;
     }
 
@@ -165,6 +165,7 @@ public static class Program
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
         if (key == CityWallsScene.Key && new CityWallsScene() is var walls) return Bare(folder, walls, walls.whole, walls.eye, walls.at, new(), "a city's wall in each substance, over its swatch");
         if (CityStreetScene.Has(key) && new CityStreetScene(key) is var city) return Bare(folder, city, city.whole, city.eye, city.at, city.lamps, city.said, city.seen);
+        if (WallScene.Asked != null && key.StartsWith(NewVillageScene.Prefix)) WallScene.Treads(NewVillageScene.LaidOnTheDoor);
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)
         {
@@ -216,7 +217,8 @@ public static class Program
             ask.rope.things.AddRange(laid.things);
             ask.rope.people.AddRange(laid.people);
         }
-        if (WallScene.Asked != null && key == HomeVillageMade.Key) (ask.rope ??= new RopePictured.Drawn()).things.AddRange(WallScene.Things());
+        if (WallScene.Asked != null && newVillage != null) WallScene.Builds(newVillage);
+        if (WallScene.Asked != null && (newVillage != null || key is HomeVillageMade.Key or HomeVillageAfter.Key)) (ask.rope ??= new RopePictured.Drawn()).things.AddRange(WallScene.Things());
         ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);

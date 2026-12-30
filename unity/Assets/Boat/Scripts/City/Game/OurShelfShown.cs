@@ -34,7 +34,7 @@ public sealed class OurShelfShown
         own.Clear();
         foreach (var x in things.All)
         {
-            if (x == null || x.OnTheWall is not { } rest || (rest.at - at.foot).sqrMagnitude > LooseThings.WallHolds * LooseThings.WallHolds) continue;
+            if (x == null || x.Slot != WallRests.Slot || x.OnTheWall is not { } rest || (rest.at - at.foot).sqrMagnitude > LooseThings.WallHolds * LooseThings.WallHolds) continue;
             now = unchecked(now * 31 + x.Id * 7 + rest.at.GetHashCode() * 3 + rest.turn.GetHashCode() + (held.Contains(x.Id) ? 1 : 0) + x.Mark.GetHashCode());
             if (!held.Contains(x.Id) && ShelfThings.Together(x.Kind)) own.Add(x);
         }

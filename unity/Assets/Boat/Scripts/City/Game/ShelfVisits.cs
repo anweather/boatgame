@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// Who of a village's people stops at the crew's wall on their way through a day (-our-shelf, ShelfAtHome), laid into the day before it is lived: whoever passes near goes over to it, stands, looks, steps in under the roof and for some seconds has a thing in the hand or a child a hat on the head (Handles), steps back and goes on to where they were going, a little later; two may stand there together. And the errands of the day (Goes, ShelfErrand): somebody gets up, takes a thing of the crew's from where it lies, and hangs it up or lays it where home keeps it. From the seed, the day and the wall's book alone (ShelfBook.LookedAtFrom, errands), so every machine has the same people there; which thing a hand takes is said by the machine that keeps the world (ShelfRules).
+// Who of a village's people stops at the crew's wall on their way through a day (-our-shelf, ShelfAtHome), laid into the day before it is lived: whoever passes near goes over to it, stands, looks, steps in under the roof and for some seconds has a thing in the hand or a child a hat on the head (Handles), steps back and goes on to where they were going, a little later; two may stand there together, and a child stands before another part of it each day, so that the hat is reached wherever it hangs. And the errands of the day (Goes, ShelfErrand): somebody gets up, takes a thing of the crew's from where it lies, and hangs it up or lays it where home keeps it. From the seed, the day and the wall's book alone (ShelfBook.LookedAtFrom, errands), so every machine has the same people there; which thing a hand takes is said by the machine that keeps the world (ShelfRules).
 public static class ShelfVisits
 {
     public const string Picks = "the crew's thing, taken up", Hangs = "the crew's thing, hung up", Puts = "the crew's thing, laid down", At = "at the crew's wall", InHand = "at the crew's wall, one in the hand";
@@ -138,7 +138,7 @@ public static class ShelfVisits
     {
         var (w, then) = (one.stays[walk], one.stays[walk + 1]);
         float U(int k) => Seeded.Unit(seed, day * 64 + one.index, k, Salt + 1);
-        int spot = (int)(U(1) * ShelfAtHome.Spots.Length * 0.999f);
+        int spot = Child(one.index) ? (day + one.index) % ShelfAtHome.Spots.Length : (int)(U(1) * ShelfAtHome.Spots.Length * 0.999f);
         bool handles = w.going == "walking" && (Child(one.index) || U(2) < 0.85f);
         float looks = Looks + Stays * 0.3f * U(3), holds = handles ? Handles + HandlesMore * U(4) : 0f, after = Stays * 0.5f + StaysMore * U(5);
         Vector2 before = ShelfAtHome.Before(at, spot), close = ShelfAtHome.Close(at, spot);

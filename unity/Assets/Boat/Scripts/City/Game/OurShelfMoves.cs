@@ -139,7 +139,7 @@ public sealed partial class OurShelfInPlay
     bool LiesOn(ShelfKeeps.Mat mat)
     {
         foreach (var x in things.All)
-            if (x != null && x.State == LooseState.Stood && x.Slot == WallRests.Saved && (x.transform.position - mat.at).sqrMagnitude < OnTheMat * OnTheMat) return true;
+            if (x != null && x.State == LooseState.Stood && x.Slot == WallRests.Saved && (LooseThings.RestsAt(x).at - mat.at).sqrMagnitude < OnTheMat * OnTheMat) return true;
         return false;
     }
 
@@ -155,7 +155,7 @@ public sealed partial class OurShelfInPlay
         if (broken == null || !Down) return;
         var falls = new List<(int id, LooseKind kind)>();
         foreach (var x in things.All)
-            if (x != null && x.OnTheWall is { } on && (on.at - laid.at.foot).magnitude < LooseThings.WallHolds) falls.Add((x.Id, x.Kind));
+            if (x != null && x.Slot == WallRests.Slot && x.OnTheWall is { } on && (on.at - laid.at.foot).magnitude < LooseThings.WallHolds) falls.Add((x.Id, x.Kind));
         if (falls.Count == 0) return;
         falls.Sort((a, b) => a.id.CompareTo(b.id));
         rules.book.held.Clear();
@@ -205,7 +205,7 @@ public sealed partial class OurShelfInPlay
         {
             var left = new List<ShelfRules.Thing>(lies);
             foreach (var x in things.All)
-                if (x != null && x.OnTheWall is { } on && (on.at - laid.at.foot).magnitude < LooseThings.WallHolds) left.Add(ThingOf(x, new ShelfRest(x.Kind, on.at, on.turn)));
+                if (x != null && x.Slot == WallRests.Slot && x.OnTheWall is { } on && (on.at - laid.at.foot).magnitude < LooseThings.WallHolds) left.Add(ThingOf(x, new ShelfRest(x.Kind, on.at, on.turn)));
             foreach (var x in ShelfRules.Left(left, Flat(laid.at.foot), many - rules.book.brought))
             {
                 saved.Add(x);
