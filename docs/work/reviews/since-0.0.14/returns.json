@@ -1,0 +1,19 @@
+{
+ "brief": 534,
+ "branch": "review/since-0.0.14",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": [
+  "nothing was seen in Unity: the mends are proved by tests in .NET and by compiling, and four of them only by tests that read the source as text",
+  "whole test suites were not run, only the classes touched",
+  "most shapes, nearly all shaders, the sound recipes and the cave's body and hands were not read",
+  "small meshes of found things and of the raft's steps still stay in memory (issue text in the write-up)"
+ ],
+ "next": [
+  "talk to somebody at home in Unity, open a save from five minutes before, and talk again",
+  "one call that every part gets when a save is opened and the clock goes back",
+  "a second reader for the shaders and the cave"
+ ],
+ "ask": "0.0.14 has no tag: shall it be put on 7f0f54186, the commit the handoff says it was built from?"
+}

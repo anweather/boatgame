@@ -5,7 +5,7 @@ using UnityEngine;
 // What a town does when something that sounds is struck (-town-hands), as plain rules: how far each carries, who looks up, and what it is for. A keepsake, a rattle or a string of shells turns the heads near it; a house's shell bell brings somebody to the door; a mooring post's brings the ferry; the watch's bell, a square's drum and the storm's gong mean something is coming, so with a storm or a strange sail near everybody takes in what the wind can have. Struck for nothing they are not toys: all who hear stop and look to the sea and then at who struck, and the keeper walks over and asks; struck again within ten minutes the keeper lays a hand on it, and for ten minutes it only knocks. No price, no roll. Every machine works the same answer out of the same strikes with their stamps, in whatever order they come.
 public enum TownAnswer { HeadsTurn, ComesToTheDoor, FerryComes, TakesInAndShelters, KeeperAsks, KeeperHoldsIt, OnlyKnocks }
 
-public sealed class TownStruck
+public sealed class TownStruck : IRemembersTime
 {
     public const double Forgets = 600.0, Holds = 600.0, Dies = 0.4;
     public const float Knocks = 6f, LooksShare = 0.5f, Big = 0.45f;
@@ -13,7 +13,17 @@ public sealed class TownStruck
     public readonly List<TownSounder> sounds;
     readonly Dictionary<int, SortedDictionary<double, bool>> struck = new();
 
-    public TownStruck(TownHands hands) => sounds = hands.sounds;
+    public TownStruck(TownHands hands)
+    {
+        sounds = hands.sounds;
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        foreach (var all in struck.Values)
+            foreach (double at in all.Keys.Where(at => at > now).ToList()) all.Remove(at);
+    }
 
     public static float Carries(TownSounder s)
     {

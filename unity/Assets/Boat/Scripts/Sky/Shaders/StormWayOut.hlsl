@@ -8,6 +8,7 @@
 static const float WayOutAway = 2600.0, WayOutHigh = 0.03, WayOutBright = 0.2, WayOutLeast = 0.012, WayOutWithin = 1.0, WayOutWhole = 0.82, WayOutRain = 0.89, WayOutTowers = 0.55;
 static const float3 WayOutGreen = float3(0.74, 0.86, 0.72);
 static const float3 FootGrey = float3(0.96, 1.0, 1.03);
+static const float StormVeilWide = 20000.0, StormVeilFine = 6000.0, StormVeilLong = 15000.0, StormVeilThin = 10000.0;
 static const float VeilRags = 14000.0, VeilThinnest = 0.15;
 static const float FootHigh = 45.0, FootPale = 0.3, FootThick = 0.0016;
 
@@ -42,14 +43,15 @@ float StormFootPale(float y)
 float2 StormVeilRags(float2 xz)
 {
     float2 with_ = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
-    float2 broad = float2(Noise2(with_ / 21000.0, 0.31), Noise2(with_ / 21000.0, 0.77)) - 0.5, fine = float2(Noise2(with_ / 6500.0, 0.13), Noise2(with_ / 6500.0, 0.59)) - 0.5;
+    float2 broad = float2(Noise2(with_ / StormVeilWide, 0.31), Noise2(with_ / StormVeilWide, 0.77)) - 0.5;
+    float2 fine = float2(Noise2(with_ / StormVeilFine, 0.13), Noise2(with_ / StormVeilFine, 0.59)) - 0.5;
     return broad * VeilRags + fine * (VeilRags * 0.4);
 }
 
 float StormVeilThick(float2 xz)
 {
     float2 with_ = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
-    return lerp(VeilThinnest, 1.0, smoothstep(0.3, 0.65, Noise2(with_ / float2(17000.0, 9000.0), 0.41)));
+    return lerp(VeilThinnest, 1.0, smoothstep(0.3, 0.65, Noise2(with_ / float2(StormVeilLong, StormVeilThin), 0.41)));
 }
 
 float3 StormFootLit()

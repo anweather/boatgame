@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 // The island of dinosaurs in play (K44, #1634, -dinosaurs): while the island stands near, each frame a worker writes what the eye sees of it (DinosaurShow) and the main thread hands the finished bones to the shader, one draw a shape and distance; the sounds of that moment are asked for by name; the ground's shake moves the view; and the machine that masters the place runs the pack's hunt and tells the crew (PackHunt, PackWatch). What a knock does to this machine's own sailor is the player's (Knocked).
 [DefaultExecutionOrder(900)]
-public class Dinosaurs : MonoBehaviour
+public class Dinosaurs : MonoBehaviour, IRemembersTime
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -32,7 +32,11 @@ public class Dinosaurs : MonoBehaviour
     PackHunt hunt;
     readonly PackWatch watch = new();
 
-    public bool HuntsMe => watch.After(Shared.Me, GameClock.World);
+    public void ClockWentBack(double was, double now) => wentBack = true;
+
+    bool wentBack;
+
+    public bool HuntsMe => !wentBack && watch.After(Shared.Me, GameClock.World);
 
     Task<DinosaurShow.Seen> drawing;
     DinosaurShow.Seen seen;
@@ -69,6 +73,7 @@ public class Dinosaurs : MonoBehaviour
     {
         Instance = this;
         if (!DinosaurSwitch.On) return;
+        WentBack.Tells(this);
         DinosaurIsle.Pace = Pace.Settings;
         if (material != null) return;
         var shader = Shader.Find("Boat/Beast");
@@ -193,6 +198,8 @@ public class Dinosaurs : MonoBehaviour
         if (drawing == null || drawing.IsCompleted)
         {
             if (drawing != null) Taken();
+            if (wentBack) watch.Forget();
+            wentBack = false;
             show.Isle.range.hourShift = DinosaurIsle.HourShift;
             Crew(world);
             Hunt(world, storm);

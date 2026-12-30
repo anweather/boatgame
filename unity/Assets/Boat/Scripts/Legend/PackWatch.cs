@@ -103,7 +103,7 @@ public sealed class PackWatch
         }
     }
 
-    void Forget()
+    public void Forget()
     {
         told.Clear();
         clicked = double.MinValue;

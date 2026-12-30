@@ -8,9 +8,10 @@
 
 static const float BodyFinest = 420.0, BodyFinestHigh = 170.0, BodyFinestTill = 14000.0, BodyThick = 2.4, BodyLightThick = 0.2;
 static const float BodyComesByFar = 9.0, BodyComesByAge = 7.0;
-static const float BaseHangs = 520.0, BaseRags = 420.0, BaseRagsWide = 5200.0, BaseSoftHigh = 130.0;
+static const float BaseHangs = 520.0, BaseRags = 420.0, BaseRagsWide = 5000.0, BaseSoftHigh = 130.0;
 static const float ShelfOut = 1.17, ShelfWide = 0.3, ShelfLow = 420.0, ShelfThick = 330.0, ShelfLayers = 210.0, ShelfRolls = 260.0, ShelfHeads = 420.0, ShelfFromWide = 2000.0, ShelfWholeWide = 3000.0;
-static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, ScrapsFrom = 0.5, UnderBaseThick = 0.12;
+static const float ShelfRollsWide = 4000.0;
+static const float ScrapsHigh = 420.0, ScrapsWide = 2500.0, ScrapsThick = 0.3, ScrapsFrom = 0.5, UnderBaseThick = 0.12;
 static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
 static const float BodyRimWide = 340.0, BodyRimAway = 0.019, BodyRimWidest = 1000.0, BodyRimOut = 0.14, BodyHeart = 30.0, BaseFirm = 3.0, BaseHighest = 1050.0, RainedTill = 1.3;
@@ -105,7 +106,7 @@ StormHere StormBodyAt(float3 p, float dist)
         }
         [branch] if (shelf)
         {
-            float rolls = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x, p.y * 2.0, with_.y) / 4200.0, 0).r - 0.5;
+            float rolls = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x, p.y * 2.0, with_.y) / ShelfRollsWide, 0).r - 0.5;
             loose = min(loose, ShelfAt(s, off, p.y, rolls * 2.0) - ShelfHeads * AfarHeadsOf(q + 700.0, 2300.0, s.pixel));
         }
         [branch] if (dist >= 0.0 && dist < ScrapsTill && foot && byBase && (shelf || out_ > 0.2) && p.y < base + 60.0 && p.y > base - ScrapsHigh)

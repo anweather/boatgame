@@ -155,4 +155,14 @@ public class HelpUpTests
         Assert.IsFalse(down.left || down.jump || down.take.HasValue || down.move != Vector2.zero, "knocked down: limp");
         Assert.AreEqual(Vector2.one, down.look, "the eyes still look");
     }
+
+    [Test]
+    public void ACallForHelpIsHeardAgain()
+    {
+        var heard = new HelpHeard();
+        heard.Heard(5000.0);
+        heard.ClockWentBack(5000.0, 4000.0);
+        heard.Heard(4000.0);
+        Assert.IsTrue(heard.On(4000.0));
+    }
 }

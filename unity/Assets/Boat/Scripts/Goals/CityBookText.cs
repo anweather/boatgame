@@ -21,7 +21,7 @@ public static class CityBookText
         for (int k = 0; k < CityBook.Towns; k++)
         {
             var t = book.Of((FarTown)k);
-            if (t.visits == 0) continue;
+            if (t.Untouched) continue;
             Line("came", k, t.visits, N(t.first), N(t.last), N(t.awayDays), t.spoken);
             foreach (var l in t.laid) Line("laid", k, (int)l.Key, l.Value.count, l.Value.onRack, N(l.Value.first), N(l.Value.last), l.Value.by);
             foreach (var g in t.given) Line("gave", k, (int)g.Key, g.Value);

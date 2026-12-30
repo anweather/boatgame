@@ -141,15 +141,16 @@ public sealed class NearVillageShown : MonoBehaviour
             if (open) ps.Play();
             else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        Village.FireHeldElsewhere = drawn.gameObject.activeSelf;
-        if (!lit || !Village.FireHeldElsewhere)
+        bool seen = drawn.gameObject.activeSelf, held = FireHeld.By(this, seen, Camera.main is { } eye ? (eye.transform.position - fireLight.transform.position).magnitude : 0f);
+        if (!lit || !seen)
         {
-            if (Village.FireHeldElsewhere) FireLights.Drop(FireLights.VillageFire);
+            if (held) FireLights.Drop(FireLights.VillageFire);
             return;
         }
         var how = BonfireLight.WholeGathering;
         float glow = Mathf.Lerp(1f, Village.LidGlow, covered);
         fireLight.intensity = glow * FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 5);
+        if (!held) return;
         FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, glow * FireSize * how.bright, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
     }
@@ -207,7 +208,7 @@ public sealed class NearVillageShown : MonoBehaviour
     {
         SeatsLaid.Take(this);
         FindsLying.Here?.Take(this);
-        Village.FireHeldElsewhere = false;
+        FireHeld.By(this, false);
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);
     }

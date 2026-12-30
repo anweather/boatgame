@@ -204,6 +204,7 @@ class $Weak {
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.held.set(k, v); }
   delete(k) { return this.held.delete(k ?? $throw('ArgumentNullException')); }
 }
+const $target = (weak, box) => (box.v = weak.deref() ?? null) !== null;
 const $ordinal = (a, b) => (a === b || (a == null && b == null) ? 0 : a == null ? -1 : b == null ? 1 : a < b ? -1 : 1);
 const $list = (a) => (Array.isArray(a) ? a : a.$sorted ? a.$sorted() : [...$each(a)]);
 const $most = (a, by, way = 1) => { if (!a.length) $throw('InvalidOperationException'); let most = by(a[0]); for (let i = 1; i < a.length; i++) { const v = by(a[i]); if ($less(v, most) * way > 0) most = v; } return most; };

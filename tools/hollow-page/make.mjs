@@ -70,10 +70,11 @@ for (const f of ['cave.js', 'sounds.js']) cpSync(join(here, '../dark-by-ear/page
 const heard = join(here, '../../unity/Assets/Resources/TownSound'), every = JSON.parse(readFileSync(join(heard, 'cap-landing.json'), 'utf8')).clips, clips = Object.fromEntries(['market', 'voices', 'drops', 'tuff', 'children', 'quay'].map((n) => [n, every[n]]));
 writeFileSync(join(out, 'clips.json'), JSON.stringify(clips));
 for (const n of Object.keys(clips)) writeFileSync(join(out, `clip-${n}.json`), JSON.stringify(readFileSync(join(heard, clips[n].file)).toString('base64')));
+const Chair = ['HollowChair', 'ChairForTwo', 'HollowSun'];
 if (args.includes('--chair')) {
   const from = join(here, 'chair');
   if (hasNet()) {
-    const said = spawnSync('dotnet', [turner(), join(here, '../..'), join(from, 'rules-chair.js'), '--small', 'HollowChair', 'ChairForTwo', 'HollowSun'], { encoding: 'utf8', maxBuffer: 1e8 }), told = JSON.parse(said.stdout || '{}');
+    const said = spawnSync('dotnet', [turner(), join(here, '../..'), join(from, 'rules-chair.js'), '--small', ...Chair], { encoding: 'utf8', maxBuffer: 1e8 }), told = JSON.parse(said.stdout || '{}');
     if (!told.fine) throw new Error(`the chair's rule was not turned: ${(told.refused ?? [said.stderr]).join(' ')}`);
     writeFileSync(join(from, 'rules-chair.js'), `// The chair's rule, made from the game's HollowChair.cs by tools/hollow-page/make.mjs --chair and never changed here.\n${readFileSync(join(from, 'rules-chair.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '')}`);
   }

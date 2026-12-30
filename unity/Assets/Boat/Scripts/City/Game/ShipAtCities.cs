@@ -110,7 +110,7 @@ public class ShipAtCities : MonoBehaviour
 
     void Clear()
     {
-        if (slip != null) Destroy(slip.gameObject);
+        KitDrawn.Gone(slip);
         slip = null;
         laid = "";
         at = null;

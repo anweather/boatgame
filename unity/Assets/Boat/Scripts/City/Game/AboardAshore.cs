@@ -1,8 +1,10 @@
 using UnityEngine;
 
 // The half of AboardInPlay that finds the shore her ship lies by: told to the machine that decides when only a friend's sees that land, and walked to by the village's people once she lies still.
-public sealed partial class AboardInPlay
+public sealed partial class AboardInPlay : IRemembersTime
 {
+    public void ClockWentBack(double was, double now) => noShoreUntil = double.NegativeInfinity;
+
     void TellTheShore()
     {
         if (!GameClock.Reached(nextLook)) return;
@@ -28,6 +30,7 @@ public sealed partial class AboardInPlay
         if ((at - noShoreFrom).sqrMagnitude < 1f && Mathf.Abs(Mathf.DeltaAngle(turned, noShoreTurned)) < 2f && GameClock.World < noShoreUntil) return default;
         if (!AshoreWay.Find(at, turned, Height, out var land))
         {
+            WentBack.Tells(this);
             (noShoreFrom, noShoreTurned, noShoreUntil) = (at, turned, GameClock.World + NoShoreFor);
             return default;
         }

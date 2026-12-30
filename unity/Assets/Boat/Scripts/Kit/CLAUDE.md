@@ -59,3 +59,5 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   `Grown.Leaf` keeps a sheet's two faces 4 mm apart: two faces in one place show by chance.
 - **A skin with no places (#480):** `KitEven` says which, `Drawn/EvenDrawn` draws it in its look's own colour with no picture: a great city's walls. Drawn with a picture and no places, a look shows the picture's first dot.
 - **A town's walls (#1785):** `TownWallPaint` draws knapped flint, dressed blocks, boulders, combed straw, a ridge and leaded panes; `GrainWay.Fitted` fits whole blocks to a face, `runsOn` keeps a wall's stones running over its pieces.
+- **A mesh stays when its object goes:** `Destroy` takes the object and leaves the mesh in memory. `PartsDrawn` hangs `OwnMeshes` on what it draws, so it goes with the thing whoever takes it away;
+  a thing drawn by other means wears its own (`OwnMeshes.Wear`), and things alike may share one set, which goes with the last. `Keep` is for a root with nothing under it but meshes made for it: never where Unity's own cube or ball hangs.

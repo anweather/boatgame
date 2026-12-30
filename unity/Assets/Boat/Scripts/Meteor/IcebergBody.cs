@@ -83,6 +83,14 @@ public class IcebergBody : MonoBehaviour
         while (!AllMade) MakeNext();
     }
 
+    readonly List<Mesh> own = new();
+
+    Mesh Own(Mesh mesh)
+    {
+        own.Add(mesh);
+        return mesh;
+    }
+
     void MakePiece(int p)
     {
         var piece = pieces[p];
@@ -93,7 +101,7 @@ public class IcebergBody : MonoBehaviour
         {
             var shape = new GameObject(((IcebergFacets.Level)level).ToString());
             shape.transform.SetParent(piece, false);
-            shape.AddComponent<MeshFilter>().sharedMesh = IcebergShape.Piece(Plan, p, (IcebergFacets.Level)level, p == spurPiece);
+            shape.AddComponent<MeshFilter>().sharedMesh = Own(IcebergShape.Piece(Plan, p, (IcebergFacets.Level)level, p == spurPiece));
             var r = shape.AddComponent<MeshRenderer>();
             r.sharedMaterials = IcebergShape.Materials(Cracked);
             r.enabled = level == (int)Shown;
@@ -105,7 +113,7 @@ public class IcebergBody : MonoBehaviour
     void Hull(Transform piece, Mesh mesh)
     {
         var hull = piece.gameObject.AddComponent<MeshCollider>();
-        hull.sharedMesh = mesh;
+        hull.sharedMesh = Own(mesh);
         hull.convex = true;
         hull.sharedMaterial = ice;
         hull.enabled = !PiecesFell;
@@ -121,7 +129,7 @@ public class IcebergBody : MonoBehaviour
             var (size, off, seed) = IcebergFloat.Growler(Plan, madeBy, way, side, i);
             var g = new GameObject("Growler " + i);
             g.transform.SetParent(transform.parent, false);
-            g.AddComponent<MeshFilter>().sharedMesh = IcebergShape.Growler(Plan, seed, size);
+            g.AddComponent<MeshFilter>().sharedMesh = Own(IcebergShape.Growler(Plan, seed, size));
             g.AddComponent<MeshRenderer>().sharedMaterials = IcebergShape.Materials(false);
             g.SetActive(false);
             growlers.Add((g.transform, off));
@@ -132,6 +140,8 @@ public class IcebergBody : MonoBehaviour
     {
         foreach (var (t, _) in growlers)
             if (t != null) Destroy(t.gameObject);
+        foreach (var mesh in own) Destroy(mesh);
+        own.Clear();
     }
 
     public static float SeaAt(float x, float z) => SeaInScene.Handed.HeightAt(new Vector3(x, 0f, z));

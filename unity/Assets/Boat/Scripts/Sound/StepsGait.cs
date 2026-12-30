@@ -1,9 +1,11 @@
 using UnityEngine;
 
-// When a foot falls (223, -ears): from how far a body has gone on what it stands on, how fast, which way it turns and how fast it goes down, the moment of each step and how it is made; one soft step more when it stops, the other foot brought beside the first; and the hands' and feet's turn on each rung of a ladder.
+// When a foot falls (223, -ears): from how far a body has gone on what it stands on, how fast, which way it turns and how fast it goes down, the moment of each step and how it is made; one soft step more when it stops, the other foot brought beside the first; the hands' and feet's turn on each rung of a ladder; and how fast it came down out of the air, which the first step after knows and the water or a ladder takes away.
 public sealed class StepsGait
 {
     public const float RungEach = 0.3f, StopsAfter = 0.16f, StillUnder = 0.15f, StopSpeed = 0.45f, StrideUneven = 0.13f;
+
+    public float Falls { get; set; }
 
     float walked, still, yaw, rose;
     bool going, known;
@@ -19,7 +21,7 @@ public sealed class StepsGait
 
     public void Rested()
     {
-        walked = still = rose = Speed = Sinking = 0f;
+        walked = still = rose = Speed = Sinking = Falls = 0f;
         going = false;
         known = false;
     }
@@ -54,8 +56,16 @@ public sealed class StepsGait
         return true;
     }
 
+    public bool Lands(out float drop)
+    {
+        drop = Falls;
+        Falls = 0f;
+        return drop > StepsHeard.LandsFrom;
+    }
+
     public bool Climbs(float up)
     {
+        Falls = 0f;
         rose += Mathf.Abs(up);
         if (rose < RungEach) return false;
         rose = 0f;

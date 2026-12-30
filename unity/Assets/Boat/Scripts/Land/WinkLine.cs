@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 // One lamp's winks as another machine shows them (brief 331): each turn of the lid is told with the moment of the shared clock it happened at, and shown Late after it, so what the wire does to the messages does not touch how long a wink was. A message later than that moves the rest of the line later with it, never squeezing it, and the line comes back to Late once the lamp has been quiet for a while. A turn is one number on the wire: the lamp, the moment in hundredths of a second and open or shut.
-public sealed class WinkLine
+public sealed class WinkLine : IRemembersTime
 {
     public const float Late = 0.25f, LateMost = 2f, Quiet = 2f, ComesBack = 0.5f;
     public const int Tick = 100;
@@ -15,7 +15,19 @@ public sealed class WinkLine
     public double Behind { get; private set; } = Late;
     public bool Empty => coming.Count == 0;
 
-    public WinkLine(bool open) => Open = open;
+    public WinkLine(bool open)
+    {
+        Open = open;
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        if (turns.Count > 0) Open = turns[turns.Count - 1];
+        coming.Clear();
+        turns.Clear();
+        (last, looked) = (double.NegativeInfinity, double.NaN);
+    }
 
     public bool Quieted(double now) => coming.Count == 0 && now - last > Quiet + Behind;
 

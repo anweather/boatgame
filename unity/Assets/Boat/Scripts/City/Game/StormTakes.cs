@@ -6,6 +6,20 @@ public static class StormTakes
 {
     public const float Reach = 0.95f, HighestAt = 0.5f, Farther = 24f, Step = 3f, TriesUpTo = 400f;
 
+    public const double LooksBack = 60.0;
+
+    public static bool Due(ref int done, in StormsAtHome.Front front, double clock)
+    {
+        bool before = clock < At(front), was = done == front.key;
+        if (before || was)
+        {
+            if (before && was) done = 0;
+            return false;
+        }
+        done = front.key;
+        return clock < At(front) + LooksBack;
+    }
+
     public static double At(in StormsAtHome.Front front) => front.overheadAt + front.Over * HighestAt;
 
     public static bool Lies(bool free, bool aboard, float overTheSea) => free && !aboard && overTheSea < Reach;

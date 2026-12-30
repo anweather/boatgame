@@ -62,7 +62,7 @@ public static class SameWorld
         new("town-storm", "the storm held beside a town", true),
         new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
-        new("sleeping-hill", "the sleeping hills"),
+        new("sleeping-hill", "the sleeping hills", true),
         new("hollow", "the city in the cave"),
         new("the-deep", "the city under the sea"),
         new("the-chair", "the chair in the Light"),
@@ -73,7 +73,7 @@ public static class SameWorld
         new("life-first", "what grew on a city's island before its city"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
-        new("paved-streets", "the ground of the great cities' streets"),
+        new("paved-streets", "the ground of the great cities' streets"), new("squares-lived-in", "the great cities' squares and who is there"),
         new("aboard", "a start aboard the raft"),
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
@@ -117,7 +117,7 @@ public static class SameWorld
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
@@ -143,7 +143,7 @@ public static class SameWorld
         return n + (ToolOwners.Contains(owner) ? 1 : 0);
     }
 
-    static bool Plain(string value) => !string.IsNullOrEmpty(value) && value.Length <= 40 && value[0] != '-' && value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or ':' or '-');
+    static bool Plain(string value) => !string.IsNullOrEmpty(value) && value.Length <= 40 && value[0] != '-' && value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or ':' or '@' or '-');
 
     static readonly SharedSwitch[] Starts = Same.Append(new SharedSwitch("made-islands", "the made islands")).ToArray();
 

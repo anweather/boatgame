@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The sounds of a town laid in the world (-town-sound; without it nothing here runs), Unity's thin side: while a town has been handed over (TownHeard.Here) and the ears are near it, its plain file is read from Resources/TownSound and ten times a second TownHearing says what is heard, at most twelve, each given one of twelve sources with its own dulling behind walls and its share of a room's echo. A clip is asked for when it is first heard and let go again (TownBank), read and cut off the main thread and streamed from its packed samples. A town that knows its shape has its wind worked out where the ears are (WindByShape); one that knows its clouds, its daylight or its lift hands those on. The player's own steps stay DeedSound's; its feet rows are the walk page's.
-public sealed class TownSound : MonoBehaviour
+public sealed class TownSound : MonoBehaviour, IRemembersTime
 {
     public const string Folder = "TownSound/", Group = "Town", Calls = "Shout";
     public const float Often = 0.1f, EasesIn = 0.12f, Within = 420f, DriesIn = 420f, Echoes = 1.1f, Lasts = 4096f, StandsAgain = 0.5f, TurnsAgain = 0.03f, KnownFor = 2f, Streams = 1f, AnswersOver = 6f, LetsGoEvery = 5f;
@@ -46,7 +46,13 @@ public sealed class TownSound : MonoBehaviour
         go.AddComponent<TownSound>();
     }
 
-    void OnEnable() => AudioSettings.OnAudioConfigurationChanged += Lost;
+    void OnEnable()
+    {
+        AudioSettings.OnAudioConfigurationChanged += Lost;
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now) => done.Clear();
 
     void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= Lost;
 

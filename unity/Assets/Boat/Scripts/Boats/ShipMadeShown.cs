@@ -155,7 +155,7 @@ public sealed class ShipMadeShown
 
     void Swap()
     {
-        foreach (var s in shown) if (s.root != null) Object.Destroy(s.root);
+        foreach (var s in shown) if (s.root != null) KitDrawn.Gone(s.root.transform);
         (shown, making) = (making, shown);
         making.Clear();
         look.Furled(Sails());

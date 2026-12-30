@@ -121,6 +121,21 @@ public class StormAtHomeLifeTests
     }
 
     [Test]
+    public void TheSeaTakesOnceAStormAndAgainWhenAnEveningBeforeItIsOpenedAgain()
+    {
+        var front = new StormsAtHome.Front { overheadAt = 5000.0, size = 0.5f, key = 7 };
+        double takes = StormTakes.At(front);
+        int done = 0;
+        Assert.IsFalse(StormTakes.Due(ref done, front, takes - 1.0));
+        Assert.IsTrue(StormTakes.Due(ref done, front, takes + 1.0));
+        Assert.IsFalse(StormTakes.Due(ref done, front, takes + 3.0), "once a storm");
+        Assert.IsFalse(StormTakes.Due(ref done, front, takes - 600.0), "a save from ten minutes before is opened");
+        Assert.IsTrue(StormTakes.Due(ref done, front, takes + 1.0), "and the same storm comes to that evening too");
+        done = 0;
+        Assert.IsFalse(StormTakes.Due(ref done, front, takes + StormTakes.LooksBack + 1.0), "a save from after it is not robbed late");
+    }
+
+    [Test]
     public void WhatLayLowIsFoundOnDrySandOfTheSameIsland()
     {
         Assert.IsTrue(StormTakes.Lies(true, false, 0.4f));

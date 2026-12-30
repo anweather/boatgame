@@ -197,4 +197,14 @@ public class MeteorInPlayTests
         Assert.AreEqual(bitten, IceStruck.Bitten);
         Assert.AreEqual(shattered, IceStruck.Shattered);
     }
+
+    [Test]
+    public void AStormRogueReadsAFreshDrift()
+    {
+        var drifts = new StormsInPlay.Drifts<string>();
+        for (int s = 0; s < 8; s++) drifts.Keep("the raft", 5000.0 + s, new Vector3(s, 0f, 0f));
+        drifts.ClockWentBack(5000.0 + 8.0, 4000.0);
+        for (int s = 0; s < 8; s++) drifts.Keep("the raft", 4000.0 + s, new Vector3(0f, 0f, 2f * s));
+        Assert.AreEqual(2f, drifts.Drift("the raft", 4000.0 + 7.0, new Vector3(0f, 0f, 14f)).z, 1e-3f);
+    }
 }

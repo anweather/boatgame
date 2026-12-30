@@ -99,6 +99,16 @@ public class TownHandsHeldTests
         for (int i = 0; i < 2; i++) Assert.AreEqual(keeper.Open(i), guest.Open(i));
     }
 
+    [Test]
+    public void AWatchStruckLaterIsNotAnsweredWhenAnEarlierSaveIsOpened()
+    {
+        var s = Struck(TownMeans.Watch);
+        Assert.AreEqual(TownAnswer.TakesInAndShelters, s.Strike(0, 5000.0, true));
+        s.ClockWentBack(5000.0, 4000.0);
+        Assert.AreEqual(TownAnswer.HeadsTurn, s.AnswerAt(0, 5000.0));
+        Assert.AreEqual(TownAnswer.KeeperAsks, s.Strike(0, 4000.0, false));
+    }
+
     static TownStruck Struck(TownMeans means, string what = HandWords.Bell) => new(new TownHands { sounds = { new TownSounder { who = "the watch", what = what, means = means, size = Vector3.one * 0.6f } } });
 
     [Test]

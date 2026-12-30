@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A baited hand line let down from a still boat (G03, no chance, D2): its lead stops at the depth asked or on the bed, felt (Touched); where it hangs inside a feeding shoal at the depth that shoal swims, the fish take it after a wait fixed by the seed, the shoal and the 5 s of the world's clock the bait came among them; the take is a knock on the line, and a haul within StrikeWithin sets the hook (a fight), else the bait is stolen. Out of the feed, or at the wrong depth, nothing takes it. The trailed line of B293 is the other way to fish, a chance moment. Plain C#, built in the core.
-public sealed class HandLine
+public sealed class HandLine : IRemembersTime
 {
     public const float StrikeWithin = 1.5f, DepthBand = 2.5f, OffTheBed = 0.3f;
     public const double Tick = 5.0;
@@ -18,6 +18,10 @@ public sealed class HandLine
     LineShoal among;
     double takeAt = double.NaN;
     readonly List<LineShoal> near = new();
+
+    public HandLine() => WentBack.Tells(this);
+
+    public void ClockWentBack(double was, double now) => Calm();
 
     public void Drop(FishingGrounds grounds, Vector2 at, float depth)
     {

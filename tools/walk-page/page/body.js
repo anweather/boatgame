@@ -560,7 +560,7 @@ const Out = ClimbLine$.FeetOut, flat = ([ax, , az], [bx, , bz]) => {
 };
 const lineOf = ({ stand, foot, head, top }) => {
   const f = flat(head, top), out = ([x, y, z]) => at3([x + f[0] * Out, y, z + f[2] * Out]);
-  return ClimbLine$.make(out(foot), out(head), at3(f), 0.5, at3(stand), at3(top));
+  return ClimbLine$.make_Vector3_Vector3_Vector3_Single_Vector3_Vector3(out(foot), out(head), at3(f), 0.5, at3(stand), at3(top));
 };
 
 export class Ladder {

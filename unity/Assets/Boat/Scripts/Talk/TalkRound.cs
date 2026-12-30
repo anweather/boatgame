@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. A crew that has done its first job in the place is owed the shore they know of (Tells with nobody named), and the first grown one near enough says it with nobody asking. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. A raised hand is a greeting and somebody always sees it (24 December): nobody near enough to talk, the nearest within TalkSettings.greetMetres hails back and the hand, still up, opens the talk once one is near; those who cannot stop, running from the rain or in somebody else's talk, look up and nod. A talk is broken off when its villager starts to run from the rain. When the village has left the crew a cloth on the board (VillageGift), whoever sits there nearest to one of them says why, once. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done.
-public sealed class TalkRound
+// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. A crew that has done its first job in the place is owed the shore they know of (Tells with nobody named), and the first grown one near enough says it with nobody asking. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. A raised hand is a greeting and somebody always sees it (24 December): nobody near enough to talk, the nearest within TalkSettings.greetMetres hails back and the hand, still up, opens the talk once one is near; those who cannot stop, running from the rain or in somebody else's talk, look up and nod. A talk is broken off when its villager starts to run from the rain. When the village has left the crew a cloth on the board (VillageGift), whoever sits there nearest to one of them says why, once. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done. When the world's clock has gone back, an earlier save opened in the same sitting, the talks still open end and all that was timed is forgotten, or nobody would call out or go on before the clock is where it was.
+public sealed class TalkRound : IRemembersTime
 {
     public const float StirsEvery = 20f;
 
@@ -18,7 +18,8 @@ public sealed class TalkRound
     readonly Queue<(int person, int to, TalkKind kind, int about)> told = new();
     readonly HashSet<int> owed = new();
     SpokenWhen when;
-    readonly TalkMemory memory = new();
+    TalkMemory memory = new();
+    bool wentBack;
     readonly Dictionary<int, int> meant = new();
     readonly HashSet<int> up = new(), greeted = new();
     readonly Dictionary<(int to, TalkSign sign), double> warned = new();
@@ -38,7 +39,31 @@ public sealed class TalkRound
         this.folk = folk;
         this.settings = settings ?? TalkSettings.InPlay;
         talkers = new Talker[folk.people.Count];
+        Fresh();
+        WentBack.Tells(this);
+    }
+
+    void Fresh()
+    {
+        memory = new TalkMemory();
         for (int i = 0; i < talkers.Length; i++) talkers[i] = new Talker(folk.people[i], Vector2.zero) { memory = memory, graph = folk.routes?.graph };
+    }
+
+    public void ClockWentBack(double was, double now) => wentBack = true;
+
+    void Forgets(double now, List<TalkSent> sent)
+    {
+        for (int i = 0; i < talkers.Length; i++)
+            if (talkers[i].talkingTo >= 0) sent.Add(new TalkSent(i, talkers[i].talkingTo, TalkSent.Ends, TalkSent.AtOnce, false, now));
+        Fresh();
+        told.Clear();
+        meant.Clear();
+        up.Clear();
+        greeted.Clear();
+        warned.Clear();
+        stirred.Clear();
+        lastCall = double.NegativeInfinity;
+        echo = (-1, -1, double.PositiveInfinity);
     }
 
     public void Tells(int person, int to, TalkKind kind)
@@ -143,6 +168,8 @@ public sealed class TalkRound
     public List<TalkSent> Step(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)
     {
         var sent = new List<TalkSent>();
+        if (wentBack) Forgets(now, sent);
+        wentBack = false;
         when = WhenAt(now);
         if (sign == TalkSign.Storm) book?.Done(CrewWatched.At(folk.town.cast, SpokenBook.StormHere), when.evening);
         foreach (var h in hearers)

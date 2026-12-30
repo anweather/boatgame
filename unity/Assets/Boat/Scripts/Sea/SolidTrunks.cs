@@ -74,6 +74,22 @@ public static class SolidTrunks
         return down;
     }
 
+    public static int StandAgain(string kind)
+    {
+        int up = 0;
+        foreach (var mine in laid.Values)
+            foreach (var (key, r) in mine)
+            {
+                if (r.kind != kind) continue;
+                if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<Round>();
+                if (list.Exists(x => x.at == r.at && x.radius == r.radius && x.bottom == r.bottom && x.top == r.top)) continue;
+                list.Add(r);
+                up++;
+            }
+        Count += up;
+        return up;
+    }
+
     public static void Clear()
     {
         cells.Clear();

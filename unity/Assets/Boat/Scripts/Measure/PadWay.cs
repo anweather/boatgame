@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The points a made gamepad flies by (PadPilot, PlayedPad): a smooth line through them, how far along it the flight is, and the place a little ahead to look at, with the speed wanted here in metres a second.
+// The points a made gamepad flies by (PadPilot, PlayedPad): a smooth line through them, how far along it the flight is, and the place a little ahead to look at, with the speed wanted here in metres a second; and where a thing led straight from one place to another is after some seconds (RaftLed), at its end the very place it was led to.
 public sealed class PadWay
 {
     readonly List<Vector3> points;
@@ -40,5 +40,12 @@ public sealed class PadWay
         while (s < last && (At(s) - at).magnitude < lead) s += PadPilot.WayStep;
         wanted = Speed(along);
         return At(Mathf.Min(s, last));
+    }
+
+    public static Vector2 Led(Vector2 from, Vector2 to, float speed, double seconds)
+    {
+        var way = to - from;
+        double share = seconds * speed / Mathf.Max(way.magnitude, 1e-3f);
+        return share >= 1.0 ? to : from + way * Mathf.Max((float)share, 0f);
     }
 }

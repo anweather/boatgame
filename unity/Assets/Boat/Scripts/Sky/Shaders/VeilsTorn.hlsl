@@ -5,8 +5,8 @@
 #ifndef BOAT_VEILS_TORN
 #define BOAT_VEILS_TORN
 
-static const float FibresLong = 26000.0, FibresWide = 5200.0, FibresFineLong = 9000.0, FibresFineWide = 1500.0, RagsWide = 5200.0, RagsFine = 1700.0;
-static const float SheetsBroad = 23000.0, SheetsFine = 7000.0, SheetsBend = 17000.0, SheetsBendFine = 6000.0, SheetsLeast = 0.002, SheetsMip = 4.0, HighMip = 3.0, MiddleMip = 2.0;
+static const float FibresLong = 26000.0, FibresWide = 5200.0, FibresFineLong = 9000.0, FibresFineWide = 1500.0, RagsWide = 5000.0, RagsFine = 1500.0;
+static const float SheetsBroad = 24000.0, SheetsFine = 7500.0, SheetsBend = 17000.0, SheetsBendFine = 6000.0, SheetsLeast = 0.002, SheetsMip = 4.0, HighMip = 3.0, MiddleMip = 2.0;
 static const float TornWhole = 1.5, TornFrom = 0.55, TornSoft = 1.05;
 
 float4 SheetsBent(float2 xz, float2 drifted, float mip)
