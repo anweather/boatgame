@@ -6,7 +6,7 @@ public static class CastleIslesInPlay
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
     static void Begin()
     {
-        if (CastleSwitch.On) new CastleIslesHanded(IslandWorld.Current) { Told = Say }.HandIn();
+        if (CastleIsleSwitch.On) new CastleIslesHanded(IslandWorld.Current) { Told = Say }.HandIn();
     }
 
     static void Say(int world, CastleIslesHanded.Isle isle) => Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CASTLE ISLE world {0}: at {1:0} {2:0}, {3:0} km from home", world, isle.place.centre.x, isle.place.centre.y, World.Distance(isle.place.centre, World.HomeCentre) / 1000f));

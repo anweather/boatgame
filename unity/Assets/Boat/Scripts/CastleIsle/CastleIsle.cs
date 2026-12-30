@@ -4,9 +4,9 @@ using UnityEngine;
 // The whole castle island (#1823): its land, what grows on it, what people built, and every firm thing on it. One is made for all who ask; it takes a few seconds.
 public sealed class CastleIsle : ICastleBuilt
 {
-    public readonly CastleIsleLand land = new();
+    public readonly CastleIsleRaised land = new();
     public readonly CastleKeep keep;
-    public readonly CastleWoods woods;
+    public readonly CastleIsleWoods woods;
     public readonly CastleCover cover;
     public readonly List<(string name, CastleShape shape)> built = new(), waters = new();
 
@@ -18,7 +18,7 @@ public sealed class CastleIsle : ICastleBuilt
         keep = new CastleKeep(land.Height);
         built.Add(("castle", keep.near));
         built.Add(("castlefine", keep.near.fine));
-        for (int k = 0; k < CastleFields.Rows; k++)
+        for (int k = 0; k < CastleIsleFields.Rows; k++)
         {
             built.Add(($"terraces{k}", land.fields.banks[k]));
             built.Add(($"farterraces{k}", land.fields.far[k]));
@@ -29,7 +29,7 @@ public sealed class CastleIsle : ICastleBuilt
         waters.Add(("notches", land.fields.notches));
         waters.Add(("streams", land.waters.shown));
         Settle();
-        woods = new CastleWoods(land, Taken);
+        woods = new CastleIsleWoods(land, Taken);
         cover = new CastleCover(land, woods);
     }
 
@@ -62,8 +62,8 @@ public sealed class CastleIsle : ICastleBuilt
             if (p.retainer) houses.Retainer(Of($"retainers{p.seed % 2}"), p);
             else houses.Town(Of($"village{Mathf.FloorToInt((p.at.y + 230f) / 28f)}"), p);
         var toShrine = plan.Of("the shrine").at - CastleIslePlan.SeaGate;
-        built.Add(("seagate", CastleGates.Sea(land.Height(CastleIslePlan.SeaGate), Mathf.Atan2(toShrine.y, toShrine.x) * Mathf.Rad2Deg - 90f)));
-        var gates = CastleGates.Tunnel(land, lamps, p => Crossed(p) || Joined(p, plan.Way("the high way"), 2.6f));
+        built.Add(("seagate", CastleIsleGates.Sea(land.Height(CastleIslePlan.SeaGate), Mathf.Atan2(toShrine.y, toShrine.x) * Mathf.Rad2Deg - 90f)));
+        var gates = CastleIsleGates.Tunnel(land, lamps, p => Crossed(p) || Joined(p, plan.Way("the high way"), 2.6f));
         for (int k = 0; k < gates.Count; k++) if (gates[k].at.Count > 0) built.Add(($"gates{k}", gates[k]));
         steps.Draw(Of);
         foreach (var c in land.waters.crossings)
@@ -83,8 +83,8 @@ public sealed class CastleIsle : ICastleBuilt
         houses.TeaRoom(Of("tea"), CastleSites.Foot(plan, "the tea room", -over.normalized, 5f), CastleSites.Faces(over.normalized));
         spout = CastleSites.Spout(plan, land);
         CastleSpout.Stands(Of("tea"), spout.at, spout.degrees);
-        far = CastleFar.Make(land);
-        CastleFar.Holy(far, CastleSites.Foot(plan, "the shrine", toWest, 8.2f), CastleSites.Faces(-toWest), CastleSites.Foot(plan, "the temple", up, 7.4f), CastleSites.Faces(-up), CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f));
+        far = CastleIsleFar.Make(land);
+        CastleIsleFar.Holy(far, CastleSites.Foot(plan, "the shrine", toWest, 8.2f), CastleSites.Faces(-toWest), CastleSites.Foot(plan, "the temple", up, 7.4f), CastleSites.Faces(-up), CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f));
         CastleSites.Pond(Of("pond"), land, lamps);
         CastleSites.Landing(Of("landing"), land, lamps);
         CastleSites.Lights(Of("lanterns"), this);
@@ -101,7 +101,7 @@ public sealed class CastleIsle : ICastleBuilt
         foreach (var b in built)
             foreach (var s in b.shape.solids) yield return s;
         foreach (var t in woods.all)
-            if (t.when != CastleWoods.Before && CastlePlants.Stem(t.tree) > 0f) yield return new CastleSolid { x = t.at.x, z = t.at.z, halfX = CastlePlants.Stem(t.tree) * t.size, halfZ = CastlePlants.Stem(t.tree) * t.size, low = t.at.y - 1f, high = t.at.y + 3f };
+            if (t.when != CastleIsleWoods.Before && CastlePlants.Stem(t.tree) > 0f) yield return new CastleSolid { x = t.at.x, z = t.at.z, halfX = CastlePlants.Stem(t.tree) * t.size, halfZ = CastlePlants.Stem(t.tree) * t.size, low = t.at.y - 1f, high = t.at.y + 3f };
     }
 
     public static float[] Told(IEnumerable<CastleSolid> solids)

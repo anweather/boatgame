@@ -63,7 +63,7 @@ public class CastleIsleTests
     [Test]
     public void ItIsAsLargeAsWasAsked()
     {
-        int w = CastleIsleLand.Wide;
+        int w = CastleIsleRaised.Wide;
         var land = Enumerable.Range(0, w * w).Where(c => isle.land.high[c] > 0.2f).ToArray();
         int wide = land.Max(c => c % w) - land.Min(c => c % w), deep = land.Max(c => c / w) - land.Min(c => c / w);
         Assert.That(wide, Is.InRange(600, 900));
@@ -117,7 +117,7 @@ public class CastleIsleTests
                     if (by >= 0) wrong.Add($"{w.name} at {k}:{Who(by)}");
                 }
         foreach (var t in isle.woods.all)
-            if (t.when != CastleWoods.Before && t.tree < CastleTree.Azalea)
+            if (t.when != CastleIsleWoods.Before && t.tree < CastleIsleTree.Azalea)
                 foreach (var w in isle.land.plan.ways)
                     if (w.Off(new Vector2(t.at.x, t.at.z), out float s) < w.half + 0.25f) wrong.Add($"a {t.tree} in {w.name} at {s:0}");
         Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(30)));
@@ -208,9 +208,9 @@ public class CastleIsleTests
         Assert.Greater(CastleSites.RaftMast, raft.sailHeight + 1.2f, "the raft at the jetty carries the game's own mast");
         Assert.AreEqual(raft.length, CastleSites.RaftLong, 0.6f);
         Assert.AreEqual(raft.beam, 2f * CastleSites.RaftHalf, 0.4f);
-        Assert.Greater(CastleGates.SeaClear, mast + 2f, "the raft's mast under the beam");
-        Assert.Greater(2f * (CastleGates.SeaHalf - 0.8f), raft.beam * 1.8f, "the raft between the legs");
-        Assert.AreEqual(16f, CastleGates.SeaHigh);
+        Assert.Greater(CastleIsleGates.SeaClear, mast + 2f, "the raft's mast under the beam");
+        Assert.Greater(2f * (CastleIsleGates.SeaHalf - 0.8f), raft.beam * 1.8f, "the raft between the legs");
+        Assert.AreEqual(16f, CastleIsleGates.SeaHigh);
         for (int k = 0; k <= 20; k++)
         {
             var p = Vector2.Lerp(CastleIslePlan.SeaGate, isle.land.plan.Of("the landing").at + new Vector2(-14f, 0f), k / 20f);
@@ -231,9 +231,9 @@ public class CastleIsleTests
     public void TheFieldsFollowTheGroundAndTheWaterComesInAtTheirTop()
     {
         var f = isle.land.fields;
-        var levels = f.water.at.Select(p => Mathf.RoundToInt((p.y - 3f - CastleFields.Wet) / CastleFields.Step)).Distinct().ToArray();
+        var levels = f.water.at.Select(p => Mathf.RoundToInt((p.y - 3f - CastleIsleFields.Wet) / CastleIsleFields.Step)).Distinct().ToArray();
         Assert.GreaterOrEqual(levels.Length, 14, "steps of the terraces");
-        foreach (var p in f.water.at) Assert.AreEqual(0f, Mathf.Repeat(p.y - 3f - CastleFields.Wet + 0.01f, CastleFields.Step) - 0.01f, 0.02f, "water lies level");
+        foreach (var p in f.water.at) Assert.AreEqual(0f, Mathf.Repeat(p.y - 3f - CastleIsleFields.Wet + 0.01f, CastleIsleFields.Step) - 0.01f, 0.02f, "water lies level");
         float top = isle.land.plan.Way("the channel path").high.Max();
         Assert.Greater(top, f.water.at.Max(p => p.y), "the channel lies over the topmost field");
         Assert.Greater(f.notches.Triangles, 40, "the water steps from field to field");
@@ -243,22 +243,22 @@ public class CastleIsleTests
     [Test]
     public void TheIslandBeforePeopleHasItsOwnReasons()
     {
-        var before = isle.woods.all.Where(t => t.when != CastleWoods.After).ToArray();
-        var shore = before.Where(t => t.tree < CastleTree.Azalea && t.at.y < 9f && CastleIsleRock.Inland(new Vector2(t.at.x, t.at.z)) < 26f).ToArray();
-        Assert.Greater(shore.Count(t => t.tree == CastleTree.BlackPine), shore.Length * 0.8f, "pines behind the beach");
-        var cherries = before.Where(t => t.tree == CastleTree.WildCherry).Select(t => CastleWoods.Sunny(isle.land.before, new Vector2(t.at.x, t.at.z))).ToArray();
+        var before = isle.woods.all.Where(t => t.when != CastleIsleWoods.After).ToArray();
+        var shore = before.Where(t => t.tree < CastleIsleTree.Azalea && t.at.y < 9f && CastleIsleRock.Inland(new Vector2(t.at.x, t.at.z)) < 26f).ToArray();
+        Assert.Greater(shore.Count(t => t.tree == CastleIsleTree.BlackPine), shore.Length * 0.8f, "pines behind the beach");
+        var cherries = before.Where(t => t.tree == CastleIsleTree.WildCherry).Select(t => CastleIsleWoods.Sunny(isle.land.before, new Vector2(t.at.x, t.at.z))).ToArray();
         Assert.That(cherries.Length, Is.InRange(90, 400));
         Assert.Greater(cherries.Count(s => s > 0f), cherries.Length * 0.6f, "wild cherries where it is sunny");
-        Assert.IsFalse(before.Any(t => t.tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.CherryBud or CastleTree.Bamboo));
+        Assert.IsFalse(before.Any(t => t.tree is CastleIsleTree.Cherry or CastleIsleTree.CherryTall or CastleIsleTree.CherryBud or CastleIsleTree.Bamboo));
     }
 
     [Test]
     public void TheGrovesFlowerFromTheFootUp()
     {
-        float Mean(CastleTree t) => isle.woods.all.Where(s => s.tree == t).Average(s => s.at.y);
-        Assert.Less(Mean(CastleTree.Cherry), Mean(CastleTree.CherryTall));
-        Assert.Less(Mean(CastleTree.CherryTall), Mean(CastleTree.CherryBud));
-        foreach (var t in new[] { CastleTree.Cherry, CastleTree.CherryTall, CastleTree.CherryBud }) Assert.GreaterOrEqual(isle.woods.all.Count(s => s.tree == t), 15, t.ToString());
+        float Mean(CastleIsleTree t) => isle.woods.all.Where(s => s.tree == t).Average(s => s.at.y);
+        Assert.Less(Mean(CastleIsleTree.Cherry), Mean(CastleIsleTree.CherryTall));
+        Assert.Less(Mean(CastleIsleTree.CherryTall), Mean(CastleIsleTree.CherryBud));
+        foreach (var t in new[] { CastleIsleTree.Cherry, CastleIsleTree.CherryTall, CastleIsleTree.CherryBud }) Assert.GreaterOrEqual(isle.woods.all.Count(s => s.tree == t), 15, t.ToString());
     }
 
     [Test]
@@ -320,15 +320,15 @@ public class CastleIsleTests
             for (float at = 3f; at < w.at.Length - 3f; at += 0.7f) Assert.That(isle.steps.Under(w, at) - w.HighAt(at), Is.InRange(0f, 0.25f), $"{w.name} at {at}");
         var shape = new CastleShape();
         isle.steps.Draw(_ => shape);
-        Assert.IsTrue(shape.stuff.TrueForAll(s => s == CastleStuff.Rock));
+        Assert.IsTrue(shape.stuff.TrueForAll(s => s == CastleIsleStuff.Rock));
     }
 
-    static float[] Told(CastleFolk folk) => folk.all.SelectMany(o => new[] { o.line?.Length ?? 1, o.pace, o.at.x, o.at.y, o.at.z, o.facing }.Concat((o.line ?? new[] { o.at }).SelectMany(p => new[] { p.x, p.y, p.z }))).ToArray();
+    static float[] Told(CastleIsleFolk folk) => folk.all.SelectMany(o => new[] { o.line?.Length ?? 1, o.pace, o.at.x, o.at.y, o.at.z, o.facing }.Concat((o.line ?? new[] { o.at }).SelectMany(p => new[] { p.x, p.y, p.z }))).ToArray();
 
     [Test]
     public void EverybodyStandsOnFirmGroundAndThePlantersInTheirWater()
     {
-        var folk = new CastleFolk(isle.land);
+        var folk = new CastleIsleFolk(isle.land);
         var wrong = new List<string>();
         foreach (var o in folk.all)
             foreach (var p in o.line ?? new[] { o.at })
@@ -339,7 +339,7 @@ public class CastleIsleTests
         Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(20)));
         var rows = folk.all.Where(o => o.act == "planting rice").ToArray();
         Assert.AreEqual(5, rows.Length);
-        foreach (var o in rows) Assert.That((o.at.y - CastleFields.From - CastleFields.Wet) / CastleFields.Step, Is.EqualTo(Mathf.Round((o.at.y - CastleFields.From) / CastleFields.Step)).Within(0.2f), "in the mud under the water");
+        foreach (var o in rows) Assert.That((o.at.y - CastleIsleFields.From - CastleIsleFields.Wet) / CastleIsleFields.Step, Is.EqualTo(Mathf.Round((o.at.y - CastleIsleFields.From) / CastleIsleFields.Step)).Within(0.2f), "in the mud under the water");
         for (int a = 0; a < rows.Length; a++)
             for (int b = 0; b < a; b++) Assert.Greater((rows[a].at - rows[b].at).magnitude, 1.5f, "room to plant");
     }
@@ -347,7 +347,7 @@ public class CastleIsleTests
     [Test]
     public void WhoeverWalksComesBackAndStopsForAVisitor()
     {
-        var folk = new CastleFolk(isle.land);
+        var folk = new CastleIsleFolk(isle.land);
         var goes = new CastleFolkGoes(Told(folk), folk.all.Count);
         int k = folk.all.FindIndex(o => o.act == "carrying on a yoke");
         var line = folk.all[k].line;

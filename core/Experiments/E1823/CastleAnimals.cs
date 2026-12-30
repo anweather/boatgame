@@ -5,7 +5,7 @@ using static CastleShape;
 // The animals of the castle island as they stand on its page (#1823): deer at the wood's edge and by the shrine, whose messengers they are, in the game's own deer (AshoreShapes), grazing and with the head up; herons in the shallows of the rice, at the streams' mouths, and before there was rice only there, standing, stooping and beating their wings. An animal that moves is a few whole bodies with the same corners (`Frames`), and the page mixes them as CastleWild says. A koi for CastleKoi to swim.
 public static class CastleAnimals
 {
-    public static CastleShape Deer(CastleIsleLand land, float[] ground, bool people)
+    public static CastleShape Deer(CastleIsleRaised land, float[] ground, bool people)
     {
         var s = new CastleShape();
         var spots = people
@@ -15,9 +15,9 @@ public static class CastleAnimals
         {
             var body = new AshoreBody();
             var p = new Vector2(x, z);
-            AshoreShapes.Put(body, new AshorePose { kind = AshoreKind.Deer, at = new Vector3(x, CastleIsleLand.Read(ground, p) - 0.02f, z), up = Vector3.up, facing = facing, size = bow > 0.5f ? 1f : 1.08f, tint = 0.3f + 0.4f * bow, bow = bow, look = 0.3f - 0.5f * bow }, new Vector3(x, 0f, z));
+            AshoreShapes.Put(body, new AshorePose { kind = AshoreKind.Deer, at = new Vector3(x, CastleIsleRaised.Read(ground, p) - 0.02f, z), up = Vector3.up, facing = facing, size = bow > 0.5f ? 1f : 1.08f, tint = 0.3f + 0.4f * bow, bow = bow, look = 0.3f - 0.5f * bow }, new Vector3(x, 0f, z));
             int first = s.at.Count;
-            for (int k = 0; k < body.corners; k++) s.Corner(body.verts[k], body.normals[k], Vector2.zero, CastleStuff.Earth, body.colours[k].gamma);
+            for (int k = 0; k < body.corners; k++) s.Corner(body.verts[k], body.normals[k], Vector2.zero, CastleIsleStuff.Earth, body.colours[k].gamma);
             for (int k = 0; k + 2 < body.indices; k += 3) s.Tri(first + body.tris[k], first + body.tris[k + 1], first + body.tris[k + 2]);
         }
         return s;
@@ -33,7 +33,7 @@ public static class CastleAnimals
             var body = new AshoreBody();
             AshoreShapes.Put(body, new AshorePose { kind = AshoreKind.Deer, at = Vector3.zero, up = Vector3.up, facing = 0f, size = 1.05f, tint = 0.5f, bow = bow, look = bow > 0.5f ? 0f : 0.25f }, Vector3.zero);
             var s = new CastleShape();
-            for (int k = 0; k < body.corners; k++) s.Corner(body.verts[k], body.normals[k], Vector2.zero, CastleStuff.Earth, body.colours[k].gamma);
+            for (int k = 0; k < body.corners; k++) s.Corner(body.verts[k], body.normals[k], Vector2.zero, CastleIsleStuff.Earth, body.colours[k].gamma);
             for (int k = 0; k + 2 < body.indices; k += 3) s.tris.AddRange(new[] { body.tris[k], body.tris[k + 1], body.tris[k + 2] });
             all.Add(s);
         }
@@ -52,8 +52,8 @@ public static class CastleAnimals
         s.Frame(foot, degrees);
         Color grey = new(0.60f, 0.64f, 0.68f), pale = new(0.90f, 0.90f, 0.88f), dark = new(0.16f, 0.18f, 0.22f), leg = new(0.42f, 0.38f, 0.26f);
         Vector3 F(float x, float y, float z, float fx, float fy, float fz) => Vector3.Lerp(V(x, y, z), V(fx, fy, fz), flies);
-        foreach (float z in new[] { -0.045f, 0.045f }) s.Tube(new[] { F(0.02f, -0.05f, z, -0.98f, 0.56f, z), F(0.045f, 0.26f, z, -0.62f, 0.55f, z), F(0f, 0.52f, z, -0.24f, 0.57f, z) }, new[] { 0.011f, 0.014f, 0.02f }, 4, CastleStuff.Earth, leg);
-        s.Tube(new[] { V(-0.42f, 0.5f + 0.08f * flies, 0f), V(-0.26f, 0.55f + 0.05f * flies, 0f), V(-0.02f, 0.62f, 0f), F(0.17f, 0.7f, 0f, 0.17f, 0.64f, 0f), F(0.24f, 0.76f, 0f, 0.27f, 0.66f, 0f) }, new[] { 0.02f, 0.085f, 0.125f, 0.09f, 0.045f }, 8, CastleStuff.Earth, grey, true);
+        foreach (float z in new[] { -0.045f, 0.045f }) s.Tube(new[] { F(0.02f, -0.05f, z, -0.98f, 0.56f, z), F(0.045f, 0.26f, z, -0.62f, 0.55f, z), F(0f, 0.52f, z, -0.24f, 0.57f, z) }, new[] { 0.011f, 0.014f, 0.02f }, 4, CastleIsleStuff.Earth, leg);
+        s.Tube(new[] { V(-0.42f, 0.5f + 0.08f * flies, 0f), V(-0.26f, 0.55f + 0.05f * flies, 0f), V(-0.02f, 0.62f, 0f), F(0.17f, 0.7f, 0f, 0.17f, 0.64f, 0f), F(0.24f, 0.76f, 0f, 0.27f, 0.66f, 0f) }, new[] { 0.02f, 0.085f, 0.125f, 0.09f, 0.045f }, 8, CastleIsleStuff.Earth, grey, true);
         foreach (float z in new[] { -1f, 1f })
         {
             Vector3 root = F(0.10f, 0.68f, 0.08f * z, 0.12f, 0.68f, 0.09f * z), mid = F(-0.12f, 0.64f, 0.13f * z, 0.06f, 0.68f + 0.30f * wing, 0.48f * z), tip = F(-0.44f, 0.50f, 0.05f * z, -0.16f, 0.68f + 0.42f * wing - 0.10f * (1f - wing), 0.98f * z);
@@ -61,18 +61,18 @@ public static class CastleAnimals
             foreach (float up in new[] { 1f, -1f })
             {
                 var lift = Vector3.up * (0.004f * up);
-                s.Quad(root + lift, mid + lift, end + lift, low + lift, CastleStuff.Earth, up > 0f ? grey : grey * 0.85f, look * up);
-                s.Quad(mid + lift, tip + lift, tip + V(-0.10f, 0f, -0.04f * z) + lift, end + lift, CastleStuff.Earth, dark, look * up);
+                s.Quad(root + lift, mid + lift, end + lift, low + lift, CastleIsleStuff.Earth, up > 0f ? grey : grey * 0.85f, look * up);
+                s.Quad(mid + lift, tip + lift, tip + V(-0.10f, 0f, -0.04f * z) + lift, end + lift, CastleIsleStuff.Earth, dark, look * up);
             }
         }
         Vector3 head = F(0.33f + 0.3f * bowed, 1.18f - 0.45f * bowed, 0f, 0.44f, 0.76f, 0f), way = Vector3.Lerp(V(1f, -0.12f - 0.7f * bowed, 0f), V(1f, -0.05f, 0f), flies).normalized;
-        s.Tube(new[] { F(0.22f, 0.74f, 0f, 0.24f, 0.65f, 0f), F(0.33f, 0.88f - 0.1f * bowed, 0f, 0.37f, 0.60f, 0f), F(0.22f + 0.22f * bowed, 1.02f - 0.28f * bowed, 0f, 0.32f, 0.71f, 0f), head }, new[] { 0.05f, 0.036f, 0.03f, 0.036f }, 6, CastleStuff.Earth, pale);
-        s.Tube(new[] { head - way * 0.05f, head + way * 0.05f, head + way * 0.1f }, new[] { 0.028f, 0.038f, 0.02f }, 6, CastleStuff.Earth, pale, true);
-        s.Tube(new[] { head + way * 0.09f, head + way * 0.27f }, new[] { 0.016f, 0.002f }, 5, CastleStuff.Earth, new Color(0.72f, 0.55f, 0.20f));
-        s.Tube(new[] { head + V(0.02f, 0.03f, 0f), head - way * 0.17f + V(0f, 0.01f, 0f) }, new[] { 0.014f, 0.002f }, 4, CastleStuff.Earth, dark);
+        s.Tube(new[] { F(0.22f, 0.74f, 0f, 0.24f, 0.65f, 0f), F(0.33f, 0.88f - 0.1f * bowed, 0f, 0.37f, 0.60f, 0f), F(0.22f + 0.22f * bowed, 1.02f - 0.28f * bowed, 0f, 0.32f, 0.71f, 0f), head }, new[] { 0.05f, 0.036f, 0.03f, 0.036f }, 6, CastleIsleStuff.Earth, pale);
+        s.Tube(new[] { head - way * 0.05f, head + way * 0.05f, head + way * 0.1f }, new[] { 0.028f, 0.038f, 0.02f }, 6, CastleIsleStuff.Earth, pale, true);
+        s.Tube(new[] { head + way * 0.09f, head + way * 0.27f }, new[] { 0.016f, 0.002f }, 5, CastleIsleStuff.Earth, new Color(0.72f, 0.55f, 0.20f));
+        s.Tube(new[] { head + V(0.02f, 0.03f, 0f), head - way * 0.17f + V(0f, 0.01f, 0f) }, new[] { 0.014f, 0.002f }, 4, CastleIsleStuff.Earth, dark);
     }
 
-    public static List<Vector3> HeronsAt(CastleIsleLand land)
+    public static List<Vector3> HeronsAt(CastleIsleRaised land)
     {
         var all = new List<Vector3> { new(-116f, Mathf.Max(-0.12f, land.Height(new Vector2(-116f, -240f))), -240f), new(-126f, Mathf.Max(-0.15f, land.Height(new Vector2(-126f, -243f))), -243f) };
         var water = land.fields.water;
@@ -84,11 +84,11 @@ public static class CastleAnimals
         return all;
     }
 
-    public static CastleShape Herons(CastleIsleLand land, bool people)
+    public static CastleShape Herons(CastleIsleRaised land, bool people)
     {
         var s = new CastleShape();
-        Heron(s, new Vector3(-116f, Mathf.Max(-0.12f, CastleIsleLand.Read(people ? land.high : land.before, new Vector2(-116f, -240f))), -240f), 200f, 0.2f);
-        Heron(s, new Vector3(-126f, Mathf.Max(-0.15f, CastleIsleLand.Read(people ? land.high : land.before, new Vector2(-126f, -243f))), -243f), 330f, 0.9f);
+        Heron(s, new Vector3(-116f, Mathf.Max(-0.12f, CastleIsleRaised.Read(people ? land.high : land.before, new Vector2(-116f, -240f))), -240f), 200f, 0.2f);
+        Heron(s, new Vector3(-126f, Mathf.Max(-0.15f, CastleIsleRaised.Read(people ? land.high : land.before, new Vector2(-126f, -243f))), -243f), 330f, 0.9f);
         if (!people) return s;
         int many = 0;
         var water = land.fields.water;
@@ -113,7 +113,7 @@ public static class CastleAnimals
             {
                 var p = koi.at[k];
                 float back = Mathf.Clamp01((0.27f - p.x) / 0.69f);
-                s.Corner(new Vector3(p.z + (f - 1) * 0.075f * back * back, p.y, p.x), new Vector3(koi.up[k].z, koi.up[k].y, koi.up[k].x), Vector2.zero, CastleStuff.Earth, koi.tint[k]);
+                s.Corner(new Vector3(p.z + (f - 1) * 0.075f * back * back, p.y, p.x), new Vector3(koi.up[k].z, koi.up[k].y, koi.up[k].x), Vector2.zero, CastleIsleStuff.Earth, koi.tint[k]);
             }
             for (int k = 0; k < koi.tris.Count; k += 3) s.tris.AddRange(new[] { koi.tris[k], koi.tris[k + 2], koi.tris[k + 1] });
         }

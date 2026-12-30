@@ -3,7 +3,7 @@ using UnityEngine;
 using static CastlePlant;
 
 // The castle island's plants (#1823), each kind in several forms, each form at five levels (0 near, 1 some way off, 2 across the valley, 3 far, 4 over a kilometre): black pine in seven forms as the sea wind made them, red pine on the ridges, two dark evergreens of the warm coast, the light oak cut every twenty years, the wild cherry, the planted cherry in flower, at its height and in bud, the old weeping one on the pond's island, bamboo, clipped azalea, scrub, grass on the walls and rice just planted. A tree is its boughs with round clouds of leaves at their ends (CastlePlantForms says where); the clouds are the same at every level, so nothing jumps as one walks.
-public enum CastleTree { BlackPine, RedPine, Glossy, Camphor, Oak, WildCherry, Cherry, CherryTall, CherryBud, OldCherry, Bamboo, Azalea, Reed, Scrub, Rice, Tuft, Hanging, Stone }
+public enum CastleIsleTree { BlackPine, RedPine, Glossy, Camphor, Oak, WildCherry, Cherry, CherryTall, CherryBud, OldCherry, Bamboo, Azalea, Reed, Scrub, Rice, Tuft, Hanging, Stone }
 
 public static class CastlePlants
 {
@@ -23,41 +23,41 @@ public static class CastlePlants
         new(11f, 2.6f, 0f, 2, 15f, 48f, 150f, 900f, 9000f), new(0.9f, 0.9f, 0f, 2, 12f, 40f, 420f), new(1.6f, 0.8f, 0f, 1, 14f, 45f, 260f), new(1.5f, 1.5f, 0f, 3, 12f, 34f, 260f), new(0.5f, 0.8f, 0f, 2, 11f, 30f, 95f), new(0.45f, 0.4f, 0f, 2, 9f, 45f), new(0.7f, 0.6f, 0f, 1, 45f), new(0.8f, 0.8f, 0f, 3, 12f, 50f, 160f),
     };
 
-    public static float[] Upto(CastleTree t) => kinds[(int)t].upto;
+    public static float[] Upto(CastleIsleTree t) => kinds[(int)t].upto;
 
-    public static int Forms(CastleTree t) => kinds[(int)t].forms;
+    public static int Forms(CastleIsleTree t) => kinds[(int)t].forms;
 
-    public static float High(CastleTree t) => kinds[(int)t].high;
+    public static float High(CastleIsleTree t) => kinds[(int)t].high;
 
-    public static float Wide(CastleTree t) => kinds[(int)t].wide;
+    public static float Wide(CastleIsleTree t) => kinds[(int)t].wide;
 
-    public static float Stem(CastleTree t) => kinds[(int)t].stem;
+    public static float Stem(CastleIsleTree t) => kinds[(int)t].stem;
 
     public static int By(int level, int a, int b, int c, int d, int e) => level switch { 0 => a, 1 => b, 2 => c, 3 => d, _ => e };
 
-    public static CastlePlant Make(CastleTree t, int form, int level)
+    public static CastlePlant Make(CastleIsleTree t, int form, int level)
     {
         var p = new CastlePlant(4000 + (int)t * 101 + form * 17);
         float high = High(t), wide = Wide(t);
         switch (t)
         {
-            case CastleTree.BlackPine: CastlePlantForms.Pine(p, form, level, high, wide, Cell.Pine, new Color(0.80f, 0.76f, 0.78f), new Color(0.95f, 1f, 0.94f)); break;
-            case CastleTree.RedPine: CastlePlantForms.Pine(p, 7 + form, level, high, wide, Cell.RedPine, new Color(1.6f, 0.95f, 0.72f), new Color(1.05f, 1.04f, 0.9f)); break;
-            case CastleTree.Glossy: Round(p, form, level, Cell.Glossy, high, wide, 0.20f, 14, new Color(1.05f, 1.05f, 1f)); break;
-            case CastleTree.Camphor: Round(p, form, level, Cell.Camphor, high, wide, 0.22f, 16, new Color(1f, 0.98f, 0.95f)); break;
-            case CastleTree.Oak: Round(p, form, level, Cell.Oak, high, wide, 0.30f, 12, new Color(0.95f, 0.95f, 0.95f)); break;
-            case CastleTree.WildCherry: Round(p, form, level, Cell.Wild, high, wide, 0.32f, 12, new Color(0.88f, 0.86f, 0.85f)); break;
-            case CastleTree.Cherry: Spreading(p, level, Cell.Blossom, high, wide, new Color(0.92f, 0.89f, 0.90f)); break;
-            case CastleTree.CherryTall: Spreading(p, level, Cell.Blossom, high, wide, new Color(0.93f, 0.86f, 0.88f)); break;
-            case CastleTree.CherryBud: Spreading(p, level, Cell.Bud, high, wide, Color.white); break;
-            case CastleTree.OldCherry: Weeping(p, level, high, wide); break;
-            case CastleTree.Bamboo: Canes(p, level, high, wide); break;
-            case CastleTree.Azalea: Low(p, level, form == 0 ? Cell.Azalea : Cell.Scrub, 1, 0.72f, By(level, 58, 22, 8, 0, 0), By(level, 46, 72, 105, 0, 0) * 0.01f); break;
-            case CastleTree.Scrub: Low(p, level, form == 1 ? Cell.Oak : Cell.Scrub, 3 + form, 0.8f, By(level, 17, 7, 2, 0, 0), By(level, 78, 115, 190, 0, 0) * 0.01f); break;
-            case CastleTree.Reed: Standing(p, Cell.Grass, By(level, 9, 5, 2, 0, 0), 1.5f, 0.24f, new Color(1.2f, 1.12f, 0.8f), level == 0); break;
-            case CastleTree.Rice: Rows(p, level); break;
-            case CastleTree.Tuft: Standing(p, Cell.Grass, By(level, 4, 2, 0, 0, 0), 0.42f, 0.12f, form == 0 ? new Color(0.74f, 0.78f, 0.72f) : new Color(0.92f, 0.80f, 0.62f), level == 0); break;
-            case CastleTree.Stone: Boulder(p, form, level); break;
+            case CastleIsleTree.BlackPine: CastlePlantForms.Pine(p, form, level, high, wide, Cell.Pine, new Color(0.80f, 0.76f, 0.78f), new Color(0.95f, 1f, 0.94f)); break;
+            case CastleIsleTree.RedPine: CastlePlantForms.Pine(p, 7 + form, level, high, wide, Cell.RedPine, new Color(1.6f, 0.95f, 0.72f), new Color(1.05f, 1.04f, 0.9f)); break;
+            case CastleIsleTree.Glossy: Round(p, form, level, Cell.Glossy, high, wide, 0.20f, 14, new Color(1.05f, 1.05f, 1f)); break;
+            case CastleIsleTree.Camphor: Round(p, form, level, Cell.Camphor, high, wide, 0.22f, 16, new Color(1f, 0.98f, 0.95f)); break;
+            case CastleIsleTree.Oak: Round(p, form, level, Cell.Oak, high, wide, 0.30f, 12, new Color(0.95f, 0.95f, 0.95f)); break;
+            case CastleIsleTree.WildCherry: Round(p, form, level, Cell.Wild, high, wide, 0.32f, 12, new Color(0.88f, 0.86f, 0.85f)); break;
+            case CastleIsleTree.Cherry: Spreading(p, level, Cell.Blossom, high, wide, new Color(0.92f, 0.89f, 0.90f)); break;
+            case CastleIsleTree.CherryTall: Spreading(p, level, Cell.Blossom, high, wide, new Color(0.93f, 0.86f, 0.88f)); break;
+            case CastleIsleTree.CherryBud: Spreading(p, level, Cell.Bud, high, wide, Color.white); break;
+            case CastleIsleTree.OldCherry: Weeping(p, level, high, wide); break;
+            case CastleIsleTree.Bamboo: Canes(p, level, high, wide); break;
+            case CastleIsleTree.Azalea: Low(p, level, form == 0 ? Cell.Azalea : Cell.Scrub, 1, 0.72f, By(level, 58, 22, 8, 0, 0), By(level, 46, 72, 105, 0, 0) * 0.01f); break;
+            case CastleIsleTree.Scrub: Low(p, level, form == 1 ? Cell.Oak : Cell.Scrub, 3 + form, 0.8f, By(level, 17, 7, 2, 0, 0), By(level, 78, 115, 190, 0, 0) * 0.01f); break;
+            case CastleIsleTree.Reed: Standing(p, Cell.Grass, By(level, 9, 5, 2, 0, 0), 1.5f, 0.24f, new Color(1.2f, 1.12f, 0.8f), level == 0); break;
+            case CastleIsleTree.Rice: Rows(p, level); break;
+            case CastleIsleTree.Tuft: Standing(p, Cell.Grass, By(level, 4, 2, 0, 0, 0), 0.42f, 0.12f, form == 0 ? new Color(0.74f, 0.78f, 0.72f) : new Color(0.92f, 0.80f, 0.62f), level == 0); break;
+            case CastleIsleTree.Stone: Boulder(p, form, level); break;
             default: Over(p); break;
         }
         return p;

@@ -26,11 +26,11 @@ public sealed class CastleSteps
         public float High(float share) => Mathf.Lerp(top, foot, Mathf.Clamp01(share));
     }
 
-    readonly CastleIsleLand land;
+    readonly CastleIsleRaised land;
     public readonly List<Step> all = new();
     readonly Dictionary<CastleIsleWay, List<Step>> by = new();
 
-    public CastleSteps(CastleIsleLand land)
+    public CastleSteps(CastleIsleRaised land)
     {
         this.land = land;
         foreach (var w in land.plan.ways) Of(w);
@@ -92,8 +92,8 @@ public sealed class CastleSteps
         var c = CastleColours.Granite * 0.94f;
         s.Frame(Vector3.zero);
         Vector3 P(float side, float along, float down) => step.At(step.station + up * along, side * step.half, step.top - down);
-        s.Quad(P(-1f, -Before, 0.01f), P(1f, -Before, 0.01f), P(1f, Behind, 0.01f), P(-1f, Behind, 0.01f), CastleStuff.Rock, c, Vector3.up);
-        s.Quad(P(-1f, -Before, 0.35f), P(1f, -Before, 0.35f), P(1f, -Before, 0.01f), P(-1f, -Before, 0.01f), CastleStuff.Rock, c * 0.82f, step.At(step.station - up, 0f, 0f) - step.At(step.station, 0f, 0f));
+        s.Quad(P(-1f, -Before, 0.01f), P(1f, -Before, 0.01f), P(1f, Behind, 0.01f), P(-1f, Behind, 0.01f), CastleIsleStuff.Rock, c, Vector3.up);
+        s.Quad(P(-1f, -Before, 0.35f), P(1f, -Before, 0.35f), P(1f, -Before, 0.01f), P(-1f, -Before, 0.01f), CastleIsleStuff.Rock, c * 0.82f, step.At(step.station - up, 0f, 0f) - step.At(step.station, 0f, 0f));
     }
 
     static void Draw(CastleShape s, Step step)
@@ -124,12 +124,12 @@ public sealed class CastleSteps
         {
             Vector3 Lip(int k) => P(k, ahead - Before, 1.5f, 0.02f);
             Vector3 Edge(int k) => P(k, ahead - Before + 0.03f, 1.15f, 0f);
-            s.Quad(Edge(i), Edge(i + 1), P(i + 1, Behind, 0.7f, 0f), P(i, Behind, 0.7f, 0f), CastleStuff.Rock, c, Vector3.up);
-            s.Quad(Lip(i), Lip(i + 1), Edge(i + 1), Edge(i), CastleStuff.Rock, c * 1.04f, look + Vector3.up);
-            s.Quad(P(i, ahead - Before, 0f, 0.45f), P(i + 1, ahead - Before, 0f, 0.45f), Lip(i + 1), Lip(i), CastleStuff.Rock, c * 0.82f, look);
+            s.Quad(Edge(i), Edge(i + 1), P(i + 1, Behind, 0.7f, 0f), P(i, Behind, 0.7f, 0f), CastleIsleStuff.Rock, c, Vector3.up);
+            s.Quad(Lip(i), Lip(i + 1), Edge(i + 1), Edge(i), CastleIsleStuff.Rock, c * 1.04f, look + Vector3.up);
+            s.Quad(P(i, ahead - Before, 0f, 0.45f), P(i + 1, ahead - Before, 0f, 0.45f), Lip(i + 1), Lip(i), CastleIsleStuff.Rock, c * 0.82f, look);
         }
         foreach (int i in new[] { 0, Across })
-            if (Mathf.Abs(i == 0 ? from : till) > step.half - 0.05f) s.Quad(P(i, ahead - Before, 0f, 0.45f), P(i, Behind, 0f, 0.45f), P(i, Behind, 0.7f, 0f), P(i, ahead - Before + 0.03f, 1.15f, 0f), CastleStuff.Rock, c * 0.9f, step.At(step.station, i == 0 ? -1f : 1f, 0f) - step.At(step.station, 0f, 0f));
+            if (Mathf.Abs(i == 0 ? from : till) > step.half - 0.05f) s.Quad(P(i, ahead - Before, 0f, 0.45f), P(i, Behind, 0f, 0.45f), P(i, Behind, 0.7f, 0f), P(i, ahead - Before + 0.03f, 1.15f, 0f), CastleIsleStuff.Rock, c * 0.9f, step.At(step.station, i == 0 ? -1f : 1f, 0f) - step.At(step.station, 0f, 0f));
     }
 
     public static IEnumerable<(Vector3 at, float within)[]> Held(Step step)

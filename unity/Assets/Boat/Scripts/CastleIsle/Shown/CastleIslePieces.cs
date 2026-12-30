@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // All that is built on the castle island cut into what the game draws (#1823): each built shape one mesh's numbers, a corner with its colour, how open to the sky it is, its place on its own face in metres and its stuff by number (CastleBuilt.shader), with the distances between which it is drawn (CastleIsle.SeenFrom, SeenTo); the waters apart, still ones and running ones, each with its bed's colour and how clear it is; and which shapes are walked on as they are drawn (Solid).
-public sealed class CastlePieces
+public sealed class CastleIslePieces
 {
     public sealed class Piece
     {
@@ -30,7 +30,7 @@ public sealed class CastlePieces
     public readonly List<Piece> pieces = new();
     public readonly List<Water> waters = new();
 
-    public CastlePieces(ICastleBuilt isle)
+    public CastleIslePieces(ICastleBuilt isle)
     {
         foreach (var (name, shape) in isle.Built) Part(name, shape);
         foreach (var (name, shape) in isle.Waters) Wet(name, shape);
@@ -85,7 +85,7 @@ public sealed class CastlePieces
             var now = new Dictionary<int, int>();
             foreach (int c in s.tris)
             {
-                if (s.stuff[c] == CastleStuff.Fall != runs) continue;
+                if (s.stuff[c] == CastleIsleStuff.Fall != runs) continue;
                 if (!now.TryGetValue(c, out int k))
                 {
                     now[c] = k = water.at.Count;

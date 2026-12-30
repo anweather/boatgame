@@ -5,13 +5,13 @@ using UnityEngine;
 public sealed class CastleWaters
 {
     public readonly CastleShape shown = new(), edge = new();
-    public readonly float[] bed = new float[CastleIsleLand.Wide * CastleIsleLand.Wide];
+    public readonly float[] bed = new float[CastleIsleRaised.Wide * CastleIsleRaised.Wide];
     public readonly List<(Vector3 at, float size)> stones = new();
     public readonly List<(Vector2 at, Vector2 along, float high, CastleIsleWay way, int station)> crossings = new();
-    readonly CastleIsleLand land;
+    readonly CastleIsleRaised land;
     readonly List<StreamBed> shownStreams = new();
 
-    public CastleWaters(CastleIsleLand land)
+    public CastleWaters(CastleIsleRaised land)
     {
         this.land = land;
         foreach (var s in land.worn.streams.all)
@@ -61,7 +61,7 @@ public sealed class CastleWaters
         for (int k = 0; k < n; k++)
         {
             float low = 1e9f;
-            foreach (float r in new[] { -1.2f, 0f, 1.2f }) low = Mathf.Min(low, CastleIsleLand.Read(ground, line[k] + Side(line, k) * r));
+            foreach (float r in new[] { -1.2f, 0f, 1.2f }) low = Mathf.Min(low, CastleIsleRaised.Read(ground, line[k] + Side(line, k) * r));
             was = high[k] = Mathf.Min(was - 0.001f, Mathf.Max(low - 0.3f, -0.6f));
             if (drawn && CastlePond.Off(line[k]) < 1.6f) was = high[k] = k < 6 ? CastlePond.Water : Mathf.Max(CastlePond.Water + 0.02f, high[k]);
         }
@@ -74,8 +74,8 @@ public sealed class CastleWaters
 
     void Dig(float[] ground, Vector2 at, int i, int j, float half, float high, bool drawn)
     {
-        int x = Mathf.RoundToInt(at.x) + i + CastleIsleLand.Wide / 2, y = Mathf.RoundToInt(at.y) + j + CastleIsleLand.Wide / 2, c = y * CastleIsleLand.Wide + x;
-        float off = (CastleIsleLand.At(x, y) - at).magnitude - half, out_ = Mathf.Max(0f, off);
+        int x = Mathf.RoundToInt(at.x) + i + CastleIsleRaised.Wide / 2, y = Mathf.RoundToInt(at.y) + j + CastleIsleRaised.Wide / 2, c = y * CastleIsleRaised.Wide + x;
+        float off = (CastleIsleRaised.At(x, y) - at).magnitude - half, out_ = Mathf.Max(0f, off);
         ground[c] = Mathf.Min(ground[c], high - 0.26f + out_ * out_ * 0.30f + out_ * 0.34f);
         if (drawn) bed[c] = Mathf.Max(bed[c], CastleIsleRock.Smooth(1.5f, 0.3f, off));
     }
@@ -131,8 +131,8 @@ public sealed class CastleWaters
             var d = new Vector3(-Side(line, k).y, 0f, Side(line, k).x);
             var n = (Vector3.up - d * Mathf.Min(fall, 2f)).normalized;
             int first = shown.at.Count;
-            shown.Corner(new Vector3(line[k].x - side.x, high[k], line[k].y - side.y), n, new Vector2(-half, -run), CastleStuff.Fall, Color.white);
-            shown.Corner(new Vector3(line[k].x + side.x, high[k], line[k].y + side.y), n, new Vector2(half, -run), CastleStuff.Fall, Color.white);
+            shown.Corner(new Vector3(line[k].x - side.x, high[k], line[k].y - side.y), n, new Vector2(-half, -run), CastleIsleStuff.Fall, Color.white);
+            shown.Corner(new Vector3(line[k].x + side.x, high[k], line[k].y + side.y), n, new Vector2(half, -run), CastleIsleStuff.Fall, Color.white);
             if (last >= 0)
             {
                 shown.Tri(last, last + 1, first + 1);
@@ -211,8 +211,8 @@ public sealed class CastleWaters
     {
         for (int n = 0; n < line.Count * 25; n++)
         {
-            int k = n / 25, x = Mathf.RoundToInt(line[k].x) + n % 5 - 2 + CastleIsleLand.Wide / 2, y = Mathf.RoundToInt(line[k].y) + n / 5 % 5 - 2 + CastleIsleLand.Wide / 2, c = y * CastleIsleLand.Wide + x;
-            float off = (CastleIsleLand.At(x, y) - line[k]).magnitude, share = CastleIsleRock.Smooth(2.2f, 1.1f, off);
+            int k = n / 25, x = Mathf.RoundToInt(line[k].x) + n % 5 - 2 + CastleIsleRaised.Wide / 2, y = Mathf.RoundToInt(line[k].y) + n / 5 % 5 - 2 + CastleIsleRaised.Wide / 2, c = y * CastleIsleRaised.Wide + x;
+            float off = (CastleIsleRaised.At(x, y) - line[k]).magnitude, share = CastleIsleRock.Smooth(2.2f, 1.1f, off);
             land.high[c] = off < 1.15f ? high[k] - 0.15f : Mathf.Lerp(land.high[c], Mathf.Min(land.high[c], high[k] - 0.05f), share);
         }
     }
@@ -233,16 +233,16 @@ public sealed class CastleWaters
             float g = Mathf.Sign(s), i = s - g * (0.05f + 0.05f * U(174)), o = s + g * out_, slope = 0.02f * (U(175) - 0.5f);
             Vector3 a = P(from, i, up), b = P(till, i, up + slope), c = P(till, o, up + slope - 0.02f), d = P(from, o, up - 0.02f), look = new Vector3(Side(line, k).x, 0f, Side(line, k).y) * g;
             var stone = CastleColours.Granite * tone;
-            edge.Quad(a, b, c, d, CastleStuff.Rock, stone, Vector3.up);
-            edge.Quad(P(from, o + g * 0.03f, -0.4f), P(till, o + g * 0.03f, -0.4f), c, d, CastleStuff.Rock, stone * 0.8f, look);
-            edge.Quad(P(from, i + g * 0.02f, -0.14f), P(till, i + g * 0.02f, -0.14f), b, a, CastleStuff.Rock, stone * 0.6f, -look);
+            edge.Quad(a, b, c, d, CastleIsleStuff.Rock, stone, Vector3.up);
+            edge.Quad(P(from, o + g * 0.03f, -0.4f), P(till, o + g * 0.03f, -0.4f), c, d, CastleIsleStuff.Rock, stone * 0.8f, look);
+            edge.Quad(P(from, i + g * 0.02f, -0.14f), P(till, i + g * 0.02f, -0.14f), b, a, CastleIsleStuff.Rock, stone * 0.6f, -look);
         }
     }
 
     void Bed(List<Vector2> line, List<float> high, int k)
     {
         Vector3 P(int q, float off) => new(line[q].x + Side(line, q).x * off, high[q] - 0.11f, line[q].y + Side(line, q).y * off);
-        edge.Quad(P(k - 1, -0.34f), P(k - 1, 0.34f), P(k, 0.34f), P(k, -0.34f), CastleStuff.Earth, new Color(0.25f, 0.23f, 0.18f), Vector3.up);
+        edge.Quad(P(k - 1, -0.34f), P(k - 1, 0.34f), P(k, 0.34f), P(k, -0.34f), CastleIsleStuff.Earth, new Color(0.25f, 0.23f, 0.18f), Vector3.up);
     }
 
     void Pond()
@@ -251,14 +251,14 @@ public sealed class CastleWaters
         var mid = CastlePond.At;
         int first = shown.at.Count;
         var c = new Color(0.13f, 0.18f, 0.14f);
-        shown.Corner(new Vector3(mid.x, CastlePond.Water, mid.y), Vector3.up, mid, CastleStuff.Water, c);
+        shown.Corner(new Vector3(mid.x, CastlePond.Water, mid.y), Vector3.up, mid, CastleIsleStuff.Water, c);
         for (int k = 0; k <= Around; k++)
         {
             float a = k * 2f * Mathf.PI / Around, r = 13f;
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
             while (r < 26f && CastlePond.Off(mid + way * r) < 0.7f) r += 0.1f;
             var p = mid + way * r;
-            shown.Corner(new Vector3(p.x, CastlePond.Water, p.y), Vector3.up, p, CastleStuff.Water, c);
+            shown.Corner(new Vector3(p.x, CastlePond.Water, p.y), Vector3.up, p, CastleIsleStuff.Water, c);
             if (k > 0) shown.Tri(first, first + k, first + k + 1);
         }
     }

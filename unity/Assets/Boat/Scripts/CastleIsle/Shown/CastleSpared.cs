@@ -9,19 +9,19 @@ public sealed class CastleSpared : IWildWood
     public const float Beside = 0.35f, RockBeside = 5f, Every = 2f, RoundWhole = 1.9f, RoundFades = 2.2f, TreeWhole = 1.5f, TreeFades = 1f, PondRound = 1.2f, FieldRound = 1.4f, StreamRound = 0.6f, Islet = 8f, BridgeRound = 4.6f;
 
     readonly CastleIsle isle;
-    readonly float[] off = new float[CastleIsleLand.Wide * CastleIsleLand.Wide];
+    readonly float[] off = new float[CastleIsleRaised.Wide * CastleIsleRaised.Wide];
     public readonly KeptGround bare;
 
     public CastleSpared(CastleIsle isle)
     {
         this.isle = isle;
-        bare = new KeptGround(CastleIsleLand.At(0, 0), CastleIsleLand.At(CastleIsleLand.Wide - 1, CastleIsleLand.Wide - 1), 1f);
-        Parallel.For(0, CastleIsleLand.Wide, j =>
+        bare = new KeptGround(CastleIsleRaised.At(0, 0), CastleIsleRaised.At(CastleIsleRaised.Wide - 1, CastleIsleRaised.Wide - 1), 1f);
+        Parallel.For(0, CastleIsleRaised.Wide, j =>
         {
-            for (int i = 0; i < CastleIsleLand.Wide; i++)
+            for (int i = 0; i < CastleIsleRaised.Wide; i++)
             {
-                int c = j * CastleIsleLand.Wide + i;
-                off[c] = Off(CastleIsleLand.At(i, j), c);
+                int c = j * CastleIsleRaised.Wide + i;
+                off[c] = Off(CastleIsleRaised.At(i, j), c);
                 bare.cells[(j + 2) * bare.wide + i + 2] = (byte)(255f * Mathf.Clamp01(0.5f - (off[c] - Beside) * 0.5f));
             }
         });
@@ -36,8 +36,8 @@ public sealed class CastleSpared : IWildWood
 
     public float Trod(Vector2 p)
     {
-        int i = Mathf.Clamp(Mathf.RoundToInt(p.x) + CastleIsleLand.Wide / 2, 0, CastleIsleLand.Wide - 1), j = Mathf.Clamp(Mathf.RoundToInt(p.y) + CastleIsleLand.Wide / 2, 0, CastleIsleLand.Wide - 1);
-        return isle.land.fields.Holds(p, 0f) ? 99f : Mathf.Min(off[j * CastleIsleLand.Wide + i], isle.land.waters.OffCrossing(p) - BridgeRound);
+        int i = Mathf.Clamp(Mathf.RoundToInt(p.x) + CastleIsleRaised.Wide / 2, 0, CastleIsleRaised.Wide - 1), j = Mathf.Clamp(Mathf.RoundToInt(p.y) + CastleIsleRaised.Wide / 2, 0, CastleIsleRaised.Wide - 1);
+        return isle.land.fields.Holds(p, 0f) ? 99f : Mathf.Min(off[j * CastleIsleRaised.Wide + i], isle.land.waters.OffCrossing(p) - BridgeRound);
     }
 
     float Off(Vector2 p, int c)
@@ -55,15 +55,15 @@ public sealed class CastleSpared : IWildWood
         var all = new List<KeptRound>();
         void Round(Vector2 at, float whole, float fades) => all.Add(new KeptRound(new Vector3(at.x, isle.land.Height(at), at.y), whole, fades));
         int by = (int)Every;
-        for (int j = 0; j < CastleIsleLand.Wide; j += by)
-            for (int i = 0; i < CastleIsleLand.Wide; i += by)
-                if (off[j * CastleIsleLand.Wide + i] < RockBeside) Round(CastleIsleLand.At(i, j), RoundWhole, RoundFades);
+        for (int j = 0; j < CastleIsleRaised.Wide; j += by)
+            for (int i = 0; i < CastleIsleRaised.Wide; i += by)
+                if (off[j * CastleIsleRaised.Wide + i] < RockBeside) Round(CastleIsleRaised.At(i, j), RoundWhole, RoundFades);
         foreach (var t in isle.woods.all)
-            if (t.when != CastleWoods.Before) Round(new Vector2(t.at.x, t.at.z), TreeWhole, TreeFades);
+            if (t.when != CastleIsleWoods.Before) Round(new Vector2(t.at.x, t.at.z), TreeWhole, TreeFades);
         return all;
     }
 
-    public PlantedIsland Wood(CastlePlace place) => new() { biome = BiomeId, seed = CastleIsleRock.Seed, weatherFrom = Vector2.up, peak = CastleLand.Peak, bySquares = true, wild = (_, _) => this };
+    public PlantedIsland Wood(CastleIslePlace place) => new() { biome = BiomeId, seed = CastleIsleRock.Seed, weatherFrom = Vector2.up, peak = CastleIsleGround.Peak, bySquares = true, wild = (_, _) => this };
 
     public void Clear(PlantedIsland planted)
     {

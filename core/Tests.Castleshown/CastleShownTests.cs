@@ -11,7 +11,7 @@ public class CastleShownTests
     [Test]
     public void OffNothingStandsAndNothingIsAsked()
     {
-        Assert.IsFalse(CastleSwitch.On);
+        Assert.IsFalse(CastleIsleSwitch.On);
         Assert.IsNull(CastleIslesHanded.Current);
         Assert.IsFalse(KindsApart.Asked.HasFlag(NewKinds.Castle));
         Assert.IsEmpty(new IslandWorld().Spires(1));
@@ -48,7 +48,7 @@ public class CastleShownTests
         Assert.AreEqual(far.at.Length, far.ways.Length);
         Assert.Less(far.tris.Length / 3, 2000);
         var wooded = CastleFarWoods.With(far, isle.woods);
-        TestContext.Out?.WriteLine($"{wooded.tris.Length / 3} far triangles; {isle.woods.all.Count(s => s.tree == CastleTree.Bamboo)} bamboo");
+        TestContext.Out?.WriteLine($"{wooded.tris.Length / 3} far triangles; {isle.woods.all.Count(s => s.tree == CastleIsleTree.Bamboo)} bamboo");
         Assert.AreEqual(wooded.at.Length, wooded.ways.Length);
         Assert.Less(wooded.tris.Length / 3, 60000);
         Vector3 a = wooded.at[wooded.tris[^6]], b = wooded.at[wooded.tris[^5]], c = wooded.at[wooded.tris[^4]];
@@ -69,7 +69,7 @@ public class CastleShownTests
     [Test]
     public void EveryBuiltShapeIsDrawnWholeWithItsStuffAndHowOpenItIs()
     {
-        var pieces = new CastlePieces(isle);
+        var pieces = new CastleIslePieces(isle);
         TestContext.Out?.WriteLine($"{pieces.pieces.Count} pieces");
         Assert.Less(pieces.pieces.Count, 120);
         Assert.AreEqual(isle.built.Sum(b => b.shape.tris.Count), pieces.pieces.Sum(p => p.tris.Count), "nothing lost");
@@ -79,7 +79,7 @@ public class CastleShownTests
         {
             Assert.AreEqual(p.at.Count, p.laid.Count);
             Assert.AreEqual(p.at.Count, p.colour.Count);
-            Assert.IsTrue(p.laid.TrueForAll(l => System.Enum.IsDefined(typeof(CastleStuff), (int)l.z)), p.name);
+            Assert.IsTrue(p.laid.TrueForAll(l => System.Enum.IsDefined(typeof(CastleIsleStuff), (int)l.z)), p.name);
         }
         var box = pieces.pieces.First(p => p.name == "castle");
         foreach (var at in box.at) Assert.IsTrue(at.x >= box.low.x && at.x <= box.high.x && at.y >= box.low.y && at.y <= box.high.y);
@@ -208,15 +208,15 @@ public class CastleShownTests
         var near = CastleStands.Lamplit(Matrix4x4.identity, new[] { new Vector3(9f, 0f, 0f), new Vector3(30f, 0f, 0f), new Vector3(2f, 0f, 0f) }, Vector3.zero);
         Assert.AreEqual((3f, 1f), (near.m32, near.m33));
         foreach (var kind in stands.kinds)
-            Assert.AreEqual(kind.tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.OldCherry or CastleTree.WildCherry, kind.levels[0].cut.Any(c => c.z > 0f), $"{kind.tree}");
+            Assert.AreEqual(kind.tree is CastleIsleTree.Cherry or CastleIsleTree.CherryTall or CastleIsleTree.OldCherry or CastleIsleTree.WildCherry, kind.levels[0].cut.Any(c => c.z > 0f), $"{kind.tree}");
     }
 
     [Test]
     public void EveryClothIsSeenFromBothSides()
     {
         int banners = 0;
-        foreach (var piece in new CastlePieces(isle).pieces)
-            foreach (var cloth in Enumerable.Range(0, piece.tris.Count / 3).Where(t => (int)piece.laid[piece.tris[t * 3]].z == (int)CastleStuff.Cloth && piece.name == "court" && piece.at[piece.tris[t * 3]].y > CastleIslePlan.CourtHigh + 0.8f).GroupBy(t => Mathf.RoundToInt(piece.at[piece.tris[t * 3]].x * 2f)))
+        foreach (var piece in new CastleIslePieces(isle).pieces)
+            foreach (var cloth in Enumerable.Range(0, piece.tris.Count / 3).Where(t => (int)piece.laid[piece.tris[t * 3]].z == (int)CastleIsleStuff.Cloth && piece.name == "court" && piece.at[piece.tris[t * 3]].y > CastleIslePlan.CourtHigh + 0.8f).GroupBy(t => Mathf.RoundToInt(piece.at[piece.tris[t * 3]].x * 2f)))
             {
                 var ways = cloth.Select(t => piece.up[piece.tris[t * 3]]).Where(u => Mathf.Abs(u.x) > 0.8f).ToArray();
                 if (ways.Length == 0) continue;
@@ -232,7 +232,7 @@ public class CastleShownTests
         var world = new IslandWorld();
         world.StandBeside(new CastleIslesHanded(world));
         var plan = world.Spires(1).Single();
-        int n = IslandPlan.PointsOf(CastleIsleRock.Half, CastleLand.Step, out float step);
+        int n = IslandPlan.PointsOf(CastleIsleRock.Half, CastleIsleGround.Step, out float step);
         var heights = new float[n * n];
         System.Threading.Tasks.Parallel.For(0, heights.Length, k => heights[k] = plan.made.Shape(new Vector2(k % n * step - CastleIsleRock.Half, k / n * step - CastleIsleRock.Half), out _, out _, out _));
         var rocks = IslandRocks.Build(world.Options, plan, heights, n, step, new List<Vector2>(), Vector2.up);
@@ -274,7 +274,7 @@ public class CastleShownTests
     [Test]
     public void APlantStandsTurnedAsTheIslandTurnsIt()
     {
-        var s = isle.woods.all.First(t => t.tree == CastleTree.BlackPine && t.when != CastleWoods.Before);
+        var s = isle.woods.all.First(t => t.tree == CastleIsleTree.BlackPine && t.when != CastleIsleWoods.Before);
         var m = CastleStands.Placed(s);
         var p = m.MultiplyPoint3x4(new Vector3(1f, 2f, 0f));
         Assert.AreEqual(s.at.x + s.size * Mathf.Cos(s.turn), p.x, 0.001f);

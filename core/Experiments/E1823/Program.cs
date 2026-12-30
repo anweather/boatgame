@@ -10,7 +10,7 @@ public static class Program
     {
         string folder = args[1];
         Directory.CreateDirectory(folder);
-        var land = args[0] != "above" ? null : new CastleIsleLand();
+        var land = args[0] != "above" ? null : new CastleIsleRaised();
         if (args[0] == "above") Drawn(land, folder);
         if (args[0] == "page") Page(folder);
         if (args[0] == "sheet") Sheet(folder);
@@ -21,7 +21,7 @@ public static class Program
         return 0;
     }
 
-    static void Drawn(CastleIsleLand land, string folder)
+    static void Drawn(CastleIsleRaised land, string folder)
     {
         var worn = land.worn;
         var p = Above.Of(worn.Height, 448f, 1000);
@@ -38,7 +38,7 @@ public static class Program
         q.Save(Path.Combine(folder, "after.png"));
     }
 
-    static string Kinds(Packed p, CastleWoods woods)
+    static string Kinds(Packed p, CastleIsleWoods woods)
     {
         var told = new System.Collections.Generic.List<string>();
         foreach (var kind in woods.all.GroupBy(s => (s.tree, s.shape)).OrderBy(g => g.Key))
@@ -77,9 +77,9 @@ public static class Program
 
     static void Lived(string folder)
     {
-        var land = new CastleIsleLand();
+        var land = new CastleIsleRaised();
         var p = new Packed();
-        new CastleFolkPacked("unity/Assets/Boat/People").Pack(p, new CastleFolk(land));
+        new CastleFolkPacked("unity/Assets/Boat/People").Pack(p, new CastleIsleFolk(land));
         p.Frames("deer", CastleAnimals.DeerFrames());
         p.Frames("heron", CastleAnimals.HeronFrames());
         for (int k = 0; k < 3; k++) p.Frames($"koi{k}", CastleAnimals.KoiFrames(k));
@@ -94,9 +94,9 @@ public static class Program
         var isle = new CastleIsle();
         var alive = new[] { (name: "wilddeer", when: -1, shape: CastleAnimals.Deer(isle.land, isle.land.before, false)), (name: "wildherons", when: -1, shape: CastleAnimals.Herons(isle.land, false)) };
         var p = new Packed();
-        p.Heights("before", isle.land.before, CastleIsleLand.Wide);
-        p.Heights("ground", isle.land.high, CastleIsleLand.Wide);
-        p.Heights("feet", isle.land.feet, CastleIsleLand.Wide);
+        p.Heights("before", isle.land.before, CastleIsleRaised.Wide);
+        p.Heights("ground", isle.land.high, CastleIsleRaised.Wide);
+        p.Heights("feet", isle.land.feet, CastleIsleRaised.Wide);
         foreach (var (name, shape) in isle.built.Concat(isle.waters)) p.Shape(name, shape, null, CastleIsle.SeenTo(name) < 1e8f || CastleIsle.SeenFrom(name) > 0f ? $"\"near\":{Packed.N(CastleIsle.SeenFrom(name))},\"till\":{Packed.N(CastleIsle.SeenTo(name))}" : "");
         p.Shape("far", isle.far, _ => 1f);
         p.Part("cover", isle.cover.after);
@@ -104,7 +104,7 @@ public static class Program
         p.Part("cover2", isle.cover.more);
         foreach (var (name, when, shape) in alive) p.Shape(name, shape, null, $"\"when\":{when}");
         p.Floats("lamps", isle.lamps.SelectMany(l => new[] { l.at.x, l.at.y, l.at.z, l.reach }));
-        string kinds = Kinds(p, isle.woods), people = new CastleFolkPacked("unity/Assets/Boat/People").Pack(p, new CastleFolk(isle.land));
+        string kinds = Kinds(p, isle.woods), people = new CastleFolkPacked("unity/Assets/Boat/People").Pack(p, new CastleIsleFolk(isle.land));
         p.Frames("deer", CastleAnimals.DeerFrames());
         p.Frames("heron", CastleAnimals.HeronFrames());
         p.Floats("deerat", CastleAnimals.DeerAt.SelectMany(d => new[] { d.x, isle.land.Height(new Vector2(d.x, d.z)) - 0.02f, d.z }));
@@ -113,6 +113,6 @@ public static class Program
         p.Solids(isle.Solids());
         string ways = string.Join(",", isle.land.plan.ways.Select(w => $"{{\"name\":\"{w.name}\",\"half\":{Packed.N(w.half)},\"line\":[{string.Join(",", w.at.Select((v, k) => $"[{Packed.N(v.x)},{Packed.N(v.y)},{Packed.N(w.high[k])}]"))}]}}"));
         string places = string.Join(",", isle.land.plan.places.Select(q => $"{{\"name\":\"{q.name}\",\"why\":\"{q.why}\",\"at\":[{Packed.N(q.at.x)},{Packed.N(q.at.y)},{Packed.N(q.high)}]}}"));
-        p.Save(folder, $"\"alive\":[{string.Join(",", alive.Select(b => $"\"{b.name}\""))}],\"waters\":[{string.Join(",", isle.waters.Select(b => $"\"{b.name}\""))}],\"pond\":[{Packed.N(CastlePond.At.x)},{Packed.N(CastlePond.Water)},{Packed.N(CastlePond.At.y)}],\"fields\":[{Packed.N(CastleFields.From + CastleFields.Wet)},{Packed.N(CastleFields.Step)}],\"kinds\":[{kinds}],\"folk\":[{people}],\"low\":{Packed.N(CastleIslePlan.Low)},\"built\":[{string.Join(",", isle.built.Select(b => $"\"{b.name}\""))}],\"ways\":[{ways}],\"places\":[{places}]");
+        p.Save(folder, $"\"alive\":[{string.Join(",", alive.Select(b => $"\"{b.name}\""))}],\"waters\":[{string.Join(",", isle.waters.Select(b => $"\"{b.name}\""))}],\"pond\":[{Packed.N(CastlePond.At.x)},{Packed.N(CastlePond.Water)},{Packed.N(CastlePond.At.y)}],\"fields\":[{Packed.N(CastleIsleFields.From + CastleIsleFields.Wet)},{Packed.N(CastleIsleFields.Step)}],\"kinds\":[{kinds}],\"folk\":[{people}],\"low\":{Packed.N(CastleIslePlan.Low)},\"built\":[{string.Join(",", isle.built.Select(b => $"\"{b.name}\""))}],\"ways\":[{ways}],\"places\":[{places}]");
     }
 }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The island with the Japanese castle made and handed to the islands' plan (#1823), as the islands on a stem are: its place by CastleStandsIn, its ground a made island's (CastleLand), what is built on it as the far view reads it (CastleFar) handed with it. The island itself is worked out when its ground is first asked for, once for all worlds. What stands and grows on it near by is CastleInWorld's.
+// The island with the Japanese castle made and handed to the islands' plan (#1823), as the islands on a stem are: its place by CastleStandsIn, its ground a made island's (CastleIsleGround), what is built on it as the far view reads it (CastleIsleFar) handed with it. The island itself is worked out when its ground is first asked for, once for all worlds. What stands and grows on it near by is CastleInWorld's.
 public sealed class CastleIslesHanded : ISpiresStood
 {
     public const float Reach = 380f, SeenTo = 14000f;
@@ -14,21 +14,21 @@ public sealed class CastleIslesHanded : ISpiresStood
 
     public sealed class Isle
     {
-        public readonly CastlePlace place;
+        public readonly CastleIslePlace place;
         readonly System.Lazy<MadeGround> ground;
         readonly System.Lazy<CastleSpared> spared = new(() => new CastleSpared(Whole));
 
-        public Isle(CastlePlace place)
+        public Isle(CastleIslePlace place)
         {
             this.place = place;
-            ground = new System.Lazy<MadeGround>(() => new MadeGround(CastleLand.Shape(Whole), CastleIsleRock.Half, CastleLand.Step) { covers = (_, at, colour) => CastleLand.Painted(Whole, at, colour) });
+            ground = new System.Lazy<MadeGround>(() => new MadeGround(CastleIsleGround.Shape(Whole), CastleIsleRock.Half, CastleIsleGround.Step) { covers = (_, at, colour) => CastleIsleGround.Painted(Whole, at, colour) });
         }
 
         public MadeGround Ground => ground.Value;
         public CastleSpared Spared => spared.Value;
         public RockHanded Far => new(Ground, (_, _, _, _) => null, Granite) { far = () => CastleFarWoods.With(FarOf(Whole.far), Whole.woods) };
 
-        public SpireStood Stood() => new() { seed = CastleIsleRock.Seed % 1000, ground = Ground, centre = place.centre, half = CastleIsleRock.Half, reach = Reach, step = CastleLand.Step, peak = CastleLand.Peak, seenTo = SeenTo, planted = IslandPlantsSwitch.On ? spared.Value.Wood(place) : null, bare = spared.Value.bare, spared = () => spared.Value.Rounds() };
+        public SpireStood Stood() => new() { seed = CastleIsleRock.Seed % 1000, ground = Ground, centre = place.centre, half = CastleIsleRock.Half, reach = Reach, step = CastleIsleGround.Step, peak = CastleIsleGround.Peak, seenTo = SeenTo, planted = IslandPlantsSwitch.On ? spared.Value.Wood(place) : null, bare = spared.Value.bare, spared = () => spared.Value.Rounds() };
     }
 
     readonly IslandWorld world;

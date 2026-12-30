@@ -66,7 +66,7 @@ public sealed class CastleLively
 
     Texture2D Under()
     {
-        const int wide = CastleIsleLand.Wide;
+        const int wide = CastleIsleRaised.Wide;
         var more = CastleIslesHanded.Whole.cover.more;
         var share = new byte[wide * wide];
         for (int c = 0; c < share.Length; c++) share[c] = more[c * 4];

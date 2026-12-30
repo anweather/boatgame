@@ -12,7 +12,7 @@ public sealed class CastleIsleLit : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!CastleSwitch.On) return;
+        if (!CastleIsleSwitch.On) return;
         var go = new GameObject("The castle island by the clock");
         DontDestroyOnLoad(go);
         go.AddComponent<CastleIsleLit>();

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle island's granite before any water ran over it (#1823): four ridges from one summit, the bay between two of them open to the south, a spur over the sea on the bay's east side, a small cove in the east, and the shelf the sea stands on. Metres, x east, y north in a Vector2; the sea at 0. CastleIsleLand wears it.
+// The castle island's granite before any water ran over it (#1823): four ridges from one summit, the bay between two of them open to the south, a spur over the sea on the bay's east side, a small cove in the east, and the shelf the sea stands on. Metres, x east, y north in a Vector2; the sea at 0. CastleIsleRaised wears it.
 public static class CastleIsleRock
 {
     public const int Seed = 1823;

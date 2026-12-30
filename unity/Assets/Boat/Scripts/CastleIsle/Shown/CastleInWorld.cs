@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The castle island as it stands near by in the played world (#1823), only with -castle-isle: once its ground is raised and somebody is within ComesAt metres its pieces are worked out on workers (CastlePieces, CastleFirmLaid, CastleStands), then laid under the island a few milliseconds a frame: what is firm first, joined into a shape a square and cooked beside the game, then what is built, each in a look of the material library, then the waters; the plants are drawn by CastlePlantsDrawn. Each piece is shown between its own two distances. All of it goes with the island when the island is let go.
+// The castle island as it stands near by in the played world (#1823), only with -castle-isle: once its ground is raised and somebody is within ComesAt metres its pieces are worked out on workers (CastleIslePieces, CastleFirmLaid, CastleStands), then laid under the island a few milliseconds a frame: what is firm first, joined into a shape a square and cooked beside the game, then what is built, each in a look of the material library, then the waters; the plants are drawn by CastlePlantsDrawn. Each piece is shown between its own two distances. All of it goes with the island when the island is let go.
 public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
 {
     public const float ComesAt = 1600f, LooksEvery = 0.2f, LaysMs = 2.5f;
@@ -13,7 +13,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
 
     sealed class Worked
     {
-        public CastlePieces pieces;
+        public CastleIslePieces pieces;
         public CastleFirmLaid firm;
         public CastleStands stands;
         public CastleTreads treads;
@@ -56,7 +56,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!CastleSwitch.On) return;
+        if (!CastleIsleSwitch.On) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -78,7 +78,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         {
             () => made.treads = new CastleTreads(isle, spared),
             () => made.stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at)),
-            () => made.pieces = new CastlePieces(isle),
+            () => made.pieces = new CastleIslePieces(isle),
             () => made.firm = new CastleFirmLaid(CastleFirm.All(isle.Solids())),
             () => made.heard = new CastleHeard(isle),
         };
@@ -224,7 +224,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         return made;
     }
 
-    void Built(CastlePieces.Piece p)
+    void Built(CastleIslePieces.Piece p)
     {
         var mesh = Made(p.name, p.at, p.up, p.tris, p.low, p.high);
         mesh.SetColors(p.colour);
@@ -235,7 +235,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
 
     void Cane()
     {
-        var p = CastlePieces.Cut("a cane that tips", CastleSpout.Cane());
+        var p = CastleIslePieces.Cut("a cane that tips", CastleSpout.Cane());
         var mesh = Made(p.name, p.at, p.up, p.tris, p.low, p.high);
         mesh.SetColors(p.colour);
         mesh.SetUVs(0, p.laid);
@@ -251,7 +251,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         Show("Trodden ground", mesh, look, p.low, p.high, 0f, 1e9f).shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
-    void Wet(CastlePieces.Water p, Material look)
+    void Wet(CastleIslePieces.Water p, Material look)
     {
         var mesh = Made(p.name, p.at, p.up, p.tris, p.low, p.high);
         mesh.SetUVs(0, p.uv);
@@ -282,7 +282,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         foreach (var (drawn, box, from, to) in shown)
         {
             float off = Mathf.Sqrt(box.SqrDistance(eye));
-            bool on = off >= from && off < to && off < CastleFar.From;
+            bool on = off >= from && off < to && off < CastleIsleFar.From;
             if (drawn.enabled != on) drawn.enabled = on;
         }
     }

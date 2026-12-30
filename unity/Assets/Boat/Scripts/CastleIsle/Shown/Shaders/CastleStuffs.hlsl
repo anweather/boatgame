@@ -1,4 +1,4 @@
-// What the castle island's built things look like close by (#1823), as its page draws them (tools/castle-page/page/shaders.js): each stuff (CastleStuff, by number) painted by sums
+// What the castle island's built things look like close by (#1823), as its page draws them (tools/castle-page/page/shaders.js): each stuff (CastleIsleStuff, by number) painted by sums
 // from its own metres: weathered plaster, stone in courses, field stone, tile in rolls, boards, rush mats, paper windows, banners. Noise and ripples are shared with the island's
 // water.
 #ifndef BOAT_CASTLE_STUFFS

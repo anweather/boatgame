@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Who lives on the castle island in flower time and what each is at (#1823), by the place's own reasons: a row of planters bent over a flooded field, one bringing them seedlings along the channel, one carrying water on a yoke, a sweeper at the shrine and one at the temple, two guards at the gate and two at the keep, a fisher at the landing's end and one with a net, sellers, talkers and children in the village street, an old man with his cup at the tea room, pilgrims on the two ways. A person is a role: one of the game's bodies (People/) in an act of the game's (PersonActs) or one of this island's own (`planting rice`, `carrying on a yoke`, `on guard`, `fishing with a rod`), in the clothes of the island. Whoever walks has a line. CastleFolkGoes moves them.
-public sealed class CastleFolk
+public sealed class CastleIsleFolk
 {
     public sealed class One
     {
@@ -15,12 +15,12 @@ public sealed class CastleFolk
 
     public static readonly Color Indigo = C(0x2E4058), Faded = C(0x5C7488), Brown = C(0x6A5140), Buff = C(0xB9A477), Rust = C(0x8C4A32), White = C(0xE4DFD2), Red = C(0xA83224), Dark = C(0x2C2B2E), Moss = C(0x5F6B47), Plum = C(0x6D4456);
     public readonly List<One> all = new();
-    readonly CastleIsleLand land;
+    readonly CastleIsleRaised land;
     readonly CastleSteps steps;
 
     static Color C(int hex) => new((hex >> 16) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f, 1f);
 
-    public CastleFolk(CastleIsleLand land)
+    public CastleIsleFolk(CastleIsleRaised land)
     {
         this.land = land;
         steps = new CastleSteps(land);

@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// The castle island's ground as the island maker's own shape (#1823): its heights the island's own as people left them (CastleIsleLand, a corner a metre), its colours what lies on each metre (CastleCover: a trodden way, leaves under trees, sand, tended moss), bare granite where it is steep.
-public static class CastleLand
+// The castle island's ground as the island maker's own shape (#1823): its heights the island's own as people left them (CastleIsleRaised, a corner a metre), its colours what lies on each metre (CastleCover: a trodden way, leaves under trees, sand, tended moss), bare granite where it is steep.
+public static class CastleIsleGround
 {
     public const float Edge = 20f, Deep = 26f, Peak = 150f;
 
@@ -30,7 +30,7 @@ public static class CastleLand
 
     public static Color Painted(CastleIsle isle, Vector2 at, Color under)
     {
-        int half = CastleIsleLand.Wide / 2, i = Mathf.Clamp(Mathf.RoundToInt(at.x) + half, 0, CastleIsleLand.Wide - 1), j = Mathf.Clamp(Mathf.RoundToInt(at.y) + half, 0, CastleIsleLand.Wide - 1), c = (j * CastleIsleLand.Wide + i) * 4;
+        int half = CastleIsleRaised.Wide / 2, i = Mathf.Clamp(Mathf.RoundToInt(at.x) + half, 0, CastleIsleRaised.Wide - 1), j = Mathf.Clamp(Mathf.RoundToInt(at.y) + half, 0, CastleIsleRaised.Wide - 1), c = (j * CastleIsleRaised.Wide + i) * 4;
         byte[] on = isle.cover.after, more = isle.cover.more;
         var colour = Color.Lerp(under, Shaded, on[c + 1] / 255f * 0.9f);
         colour = Color.Lerp(colour, Shore, on[c + 2] / 255f);

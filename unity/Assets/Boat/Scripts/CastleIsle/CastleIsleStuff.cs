@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // What the castle island's built things are made of (#1823), by number as each corner carries it, with the colour it is given unless told otherwise. Colours are as painted (gamma); docs/research/looks/the-castle-island/README.md says which look of the building kit each stands for.
-public enum CastleStuff { Plaster, Stone, Tile, Wood, Lacquer, Gold, Mat, Paper, Cloth, Boards, Earth, Thatch, Edge, Rope, Bronze, Painted, Rock, Water, Moss, Fall, Ridge, Field, Bank, Block }
+public enum CastleIsleStuff { Plaster, Stone, Tile, Wood, Lacquer, Gold, Mat, Paper, Cloth, Boards, Earth, Thatch, Edge, Rope, Bronze, Painted, Rock, Water, Moss, Fall, Ridge, Field, Bank, Block }
 
 public static class CastleColours
 {

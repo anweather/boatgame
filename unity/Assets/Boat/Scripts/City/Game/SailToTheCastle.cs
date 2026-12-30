@@ -5,19 +5,19 @@ public sealed class SailToTheCastle : SailToAnIsland
 {
     public const int Rows = 169;
 
-    protected override bool Starts => CastleSwitch.Starts;
+    protected override bool Starts => CastleIsleSwitch.Starts;
     protected override string Told => "SAIL TO THE CASTLE";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void PlaceRows()
     {
-        if (CastleSwitch.On) PlaceRow<SailToTheCastle>(Rows, "Sail to the castle island");
+        if (CastleIsleSwitch.On) PlaceRow<SailToTheCastle>(Rows, "Sail to the castle island");
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (CastleSwitch.On) Stand<SailToTheCastle>("Sail to the castle");
+        if (CastleIsleSwitch.On) Stand<SailToTheCastle>("Sail to the castle");
     }
 
     protected override (Vector3 at, float bearing)? Lies(int worldSeed)

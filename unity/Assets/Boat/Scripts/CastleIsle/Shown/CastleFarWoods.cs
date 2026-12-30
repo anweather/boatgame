@@ -7,17 +7,17 @@ public static class CastleFarWoods
     public const float Low = 0.3f, Wider = 1.25f;
     static readonly Color pine = new(0.13f, 0.19f, 0.10f), leaf = new(0.20f, 0.28f, 0.11f), bloom = new(0.88f, 0.72f, 0.75f), bud = new(0.62f, 0.36f, 0.38f), cane = new(0.30f, 0.38f, 0.15f);
 
-    static Color? Of(CastleTree t) => t switch
+    static Color? Of(CastleIsleTree t) => t switch
     {
-        CastleTree.BlackPine or CastleTree.RedPine => pine,
-        CastleTree.Glossy or CastleTree.Camphor or CastleTree.Oak => leaf,
-        CastleTree.WildCherry or CastleTree.Cherry or CastleTree.CherryTall or CastleTree.OldCherry => bloom,
-        CastleTree.CherryBud => bud,
-        CastleTree.Bamboo => cane,
+        CastleIsleTree.BlackPine or CastleIsleTree.RedPine => pine,
+        CastleIsleTree.Glossy or CastleIsleTree.Camphor or CastleIsleTree.Oak => leaf,
+        CastleIsleTree.WildCherry or CastleIsleTree.Cherry or CastleIsleTree.CherryTall or CastleIsleTree.OldCherry => bloom,
+        CastleIsleTree.CherryBud => bud,
+        CastleIsleTree.Bamboo => cane,
         _ => null,
     };
 
-    public static FarRock With(FarRock castle, CastleWoods woods)
+    public static FarRock With(FarRock castle, CastleIsleWoods woods)
     {
         var at = new List<Vector3>(castle.at);
         var ways = new List<Vector3>(castle.ways);
@@ -25,7 +25,7 @@ public static class CastleFarWoods
         var tris = new List<int>(castle.tris);
         foreach (var s in woods.all)
         {
-            if (s.when == CastleWoods.Before || Of(s.tree) is not { } c) continue;
+            if (s.when == CastleIsleWoods.Before || Of(s.tree) is not { } c) continue;
             float high = CastlePlants.High(s.tree) * s.size, wide = CastlePlants.Wide(s.tree) * s.size * 0.5f * Wider, bright = 1f + 0.18f * s.tone;
             int first = at.Count;
             void Corner(Vector3 off, Vector3 way, float light)

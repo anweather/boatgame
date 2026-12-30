@@ -39,14 +39,14 @@ public sealed class CastleHeard
         var canes = new Dictionary<(int, int), (Vector3 sum, int many)>();
         foreach (var s in isle.woods.all)
         {
-            if (s.when == CastleWoods.Before) continue;
-            if (s.tree == CastleTree.Bamboo)
+            if (s.when == CastleIsleWoods.Before) continue;
+            if (s.tree == CastleIsleTree.Bamboo)
             {
                 var cell = (Mathf.FloorToInt(s.at.x / Grove), Mathf.FloorToInt(s.at.z / Grove));
                 var had = canes.TryGetValue(cell, out var known) ? known : default;
                 canes[cell] = (had.sum + s.at, had.many + 1);
             }
-            else if (s.tree is CastleTree.BlackPine or CastleTree.Camphor && s.at.y > 14f && perches.TrueForAll(p => (p - s.at).magnitude > 75f)) perches.Add(s.at + Vector3.up * (CastlePlants.High(s.tree) * s.size * 0.9f));
+            else if (s.tree is CastleIsleTree.BlackPine or CastleIsleTree.Camphor && s.at.y > 14f && perches.TrueForAll(p => (p - s.at).magnitude > 75f)) perches.Add(s.at + Vector3.up * (CastlePlants.High(s.tree) * s.size * 0.9f));
         }
         foreach (var (_, (sum, many)) in canes) if (many > 2) groves.Add((sum / many + Vector3.up * 2.5f, many));
         foreach (var (at, _) in isle.land.fields.planted) if (pools.TrueForAll(p => (p - at).magnitude > Pool)) pools.Add(at);

@@ -15,7 +15,7 @@ public sealed class KindsApart
     public readonly List<StemPlace> stems = new();
     public readonly List<CutPlace> cuts = new();
     public readonly List<PoolPlace> pools = new();
-    public CastlePlace? castle { get; private set; }
+    public CastleIslePlace? castle { get; private set; }
 
     readonly int world;
     readonly List<PlacedIsland> placed;
@@ -26,7 +26,7 @@ public sealed class KindsApart
 
     static readonly Dictionary<(int, NewKinds, float), KindsApart> made = new();
 
-    public static NewKinds Asked { get; } = (HillSwitch.On ? NewKinds.Hills : 0) | (SpireSwitch.On ? NewKinds.Spires : 0) | (StemSwitch.On ? NewKinds.Stems : 0) | (CutSwitch.On ? NewKinds.Cuts : 0) | (PoolSwitch.On ? NewKinds.Pools : 0) | (CastleSwitch.On ? NewKinds.Castle : 0);
+    public static NewKinds Asked { get; } = (HillSwitch.On ? NewKinds.Hills : 0) | (SpireSwitch.On ? NewKinds.Spires : 0) | (StemSwitch.On ? NewKinds.Stems : 0) | (CutSwitch.On ? NewKinds.Cuts : 0) | (PoolSwitch.On ? NewKinds.Pools : 0) | (CastleIsleSwitch.On ? NewKinds.Castle : 0);
 
     public static HillLine[] HillLines => HillSwitch.IsNear
         ? Array.ConvertAll(SleepingHillPlace.All, l => l.key == SleepingHillPlace.TheCitys ? SleepingHillPlace.NearHome : l)
@@ -114,7 +114,7 @@ public sealed class KindsApart
         () =>
         {
             if (Free(CastlePlaces.Asked(world)) is not { } at) return;
-            castle = new CastlePlace(at);
+            castle = new CastleIslePlace(at);
             Stands(at);
         },
     };

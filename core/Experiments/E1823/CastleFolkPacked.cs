@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// The castle island's people as its page draws them (#1823): each of CastleFolk's roles as one of the game's own bodies (People/: the crowd's shape, the acts, the pose) in the island's clothes, with its hat and what it holds, and the turns of its bones frame by frame as the game's crowd bakes them (CrowdBake's sums, a row a frame; the thing held is one bone more, and the neck's place comes last). Four acts are the island's own, laid here over the game's standing and walking: planting rice, carrying on a yoke, on guard, fishing with a rod.
+// The castle island's people as its page draws them (#1823): each of CastleIsleFolk's roles as one of the game's own bodies (People/: the crowd's shape, the acts, the pose) in the island's clothes, with its hat and what it holds, and the turns of its bones frame by frame as the game's crowd bakes them (CrowdBake's sums, a row a frame; the thing held is one bone more, and the neck's place comes last). Four acts are the island's own, laid here over the game's standing and walking: planting rice, carrying on a yoke, on guard, fishing with a rod.
 public sealed class CastleFolkPacked
 {
     const int Bones = CrowdMesh.Bones, Held = Bones, Columns = (Bones + 1) * 2 + 1;
@@ -29,7 +29,7 @@ public sealed class CastleFolkPacked
 
     readonly List<float> heads = new();
 
-    public string Pack(Packed to, CastleFolk folk)
+    public string Pack(Packed to, CastleIsleFolk folk)
     {
         var told = new List<string>();
         for (int k = 0; k < folk.all.Count; k++) told.Add(One(to, folk.all[k], $"folk{k}"));
@@ -44,7 +44,7 @@ public sealed class CastleFolkPacked
         return s;
     }
 
-    string One(Packed to, CastleFolk.One o, string name)
+    string One(Packed to, CastleIsleFolk.One o, string name)
     {
         var shape = Shape(o.body);
         var mesh = new CrowdMesh(shape);
@@ -93,7 +93,7 @@ public sealed class CastleFolkPacked
 
     float Seconds(string act) => act switch { "planting rice" => 3f, "carrying on a yoke" => acting.SecondsOf(PersonActs.Of("walking")), "on guard" or "fishing with a rod" or "standing still" => 6f, _ => acting.SecondsOf(PersonActs.Of(act)) };
 
-    (Vector3, Quaternion) Lay(PersonPose p, string act, float t, CastleFolk.One o)
+    (Vector3, Quaternion) Lay(PersonPose p, string act, float t, CastleIsleFolk.One o)
     {
         string under = act switch { "planting rice" or "on guard" or "standing still" or "fishing with a rod" or "resting under a yoke" => "listening, standing", "carrying on a yoke" => "walking", _ => act };
         var a = PersonActs.Of(under);
@@ -146,7 +146,7 @@ public sealed class CastleFolkPacked
         return (p.PalmAt(0), Quaternion.identity);
     }
 
-    int Corners(Packed to, string name, CrowdMesh m, PersonShape shape, float seated, CastleFolk.One o, PersonFrame frame)
+    int Corners(Packed to, string name, CrowdMesh m, PersonShape shape, float seated, CastleIsleFolk.One o, PersonFrame frame)
     {
         var painted = rows.Squares(rows.Model(o.body), shape);
         var v = new List<byte>();
@@ -162,7 +162,7 @@ public sealed class CastleFolkPacked
         for (int i = 0; i < m.Vertices; i++)
         {
             Color32 c32 = painted[m.squares[i]];
-            var own = m.parts[i] switch { PersonPiece.Upper => o.upper, PersonPiece.Lower => o.lower, PersonPiece.Dye or PersonPiece.Band => o.hat == "band" ? CastleFolk.White : o.lower, _ => new Color(c32.r / 255f, c32.g / 255f, c32.b / 255f, 1f) };
+            var own = m.parts[i] switch { PersonPiece.Upper => o.upper, PersonPiece.Lower => o.lower, PersonPiece.Dye or PersonPiece.Band => o.hat == "band" ? CastleIsleFolk.White : o.lower, _ => new Color(c32.r / 255f, c32.g / 255f, c32.b / 255f, 1f) };
             Put(m.points[i] + m.seated[i] * seated, m.normals[i], m.first[i], m.second[i], m.share[i], own);
         }
         for (int i = 0; i < m.triangles.Length; i += 3)

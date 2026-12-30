@@ -4,23 +4,23 @@ using UnityEngine;
 // What covers the castle island's ground (#1823), a corner each metre, four shares: trodden, leaf litter under trees, sand, and moss or tended turf; before people and after. And in `more`: where petals lie, where a stream's bed is, and how far a place in the sea is from the shore, up to forty metres. CastleIsle asks it once everything stands.
 public sealed class CastleCover
 {
-    const int Wide = CastleIsleLand.Wide;
+    const int Wide = CastleIsleRaised.Wide;
     public readonly byte[] before = new byte[Wide * Wide * 4], after = new byte[Wide * Wide * 4], more = new byte[Wide * Wide * 4];
 
-    public CastleCover(CastleIsleLand land, CastleWoods woods)
+    public CastleCover(CastleIsleRaised land, CastleIsleWoods woods)
     {
         var shade = new[] { new float[Wide * Wide], new float[Wide * Wide] };
         var petals = new float[Wide * Wide];
         foreach (var s in woods.all)
         {
-            bool low = s.tree >= CastleTree.Azalea;
+            bool low = s.tree >= CastleIsleTree.Azalea;
             if (low) continue;
             float r = CastlePlants.Wide(s.tree) * s.size * 1.15f;
-            bool airy = s.tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.CherryBud or CastleTree.OldCherry;
-            if (s.when != CastleWoods.After) Round(shade[0], s.at, r, airy ? 0.45f : 0.95f);
-            if (s.when != CastleWoods.Before) Round(shade[1], s.at, r, airy ? 0.18f : 0.95f);
-            if (s.when == CastleWoods.After && s.tree is CastleTree.Cherry or CastleTree.OldCherry) Round(petals, s.at, r * 1.5f, 0.85f);
-            if (s.when == CastleWoods.After && s.tree == CastleTree.CherryTall) Round(petals, s.at, r * 1.2f, 0.28f);
+            bool airy = s.tree is CastleIsleTree.Cherry or CastleIsleTree.CherryTall or CastleIsleTree.CherryBud or CastleIsleTree.OldCherry;
+            if (s.when != CastleIsleWoods.After) Round(shade[0], s.at, r, airy ? 0.45f : 0.95f);
+            if (s.when != CastleIsleWoods.Before) Round(shade[1], s.at, r, airy ? 0.18f : 0.95f);
+            if (s.when == CastleIsleWoods.After && s.tree is CastleIsleTree.Cherry or CastleIsleTree.OldCherry) Round(petals, s.at, r * 1.5f, 0.85f);
+            if (s.when == CastleIsleWoods.After && s.tree == CastleIsleTree.CherryTall) Round(petals, s.at, r * 1.2f, 0.28f);
         }
         var shore = FromShore(land.high);
         var plan = land.plan;
@@ -30,7 +30,7 @@ public sealed class CastleCover
             for (int i = 0; i < Wide; i++)
             {
                 int c = j * Wide + i;
-                var p = CastleIsleLand.At(i, j);
+                var p = CastleIsleRaised.At(i, j);
                 float wavy = CastleIsleRock.Noise(p, 7f, 101) * 0.35f, washed = CastleIsleRock.Smooth(quay.radius + 9f, quay.radius + 6f, (p - quay.at).magnitude);
                 for (int k = 0; k < 2; k++)
                 {
@@ -67,7 +67,7 @@ public sealed class CastleCover
 
     static byte Share(float v) => (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
 
-    static float Trodden(CastleIsleLand land, Vector2 p, int c)
+    static float Trodden(CastleIsleRaised land, Vector2 p, int c)
     {
         Vector2 lo = CastleIslePlan.CourtMin, hi = CastleIslePlan.CourtMax;
         if (p.x > lo.x && p.x < hi.x && p.y > lo.y && p.y < hi.y) return 0.62f + 0.3f * CastleIsleRock.Noise(p, 9f, 103);
@@ -94,7 +94,7 @@ public sealed class CastleCover
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
             {
-                var p = CastleIsleLand.At(i, j);
+                var p = CastleIsleRaised.At(i, j);
                 float d = Mathf.Sqrt((p.x - at.x) * (p.x - at.x) + (p.y - at.z) * (p.y - at.z)) / r;
                 if (d >= 1f) continue;
                 float share = much * CastleIsleRock.Smooth(1f, 0.45f, d);

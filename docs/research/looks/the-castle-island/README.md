@@ -51,7 +51,7 @@ Besides: [the planters in the rice](planters.jpg), [the castle's gate and its gu
 ## What is not, the worst first
 
 1. **It has never been seen in Unity.** The frame rate, the light on it, the seams between ground and buildings, and whether one can walk it on Unity's colliders are not known.
-2. **People, koi, deer, herons, falling petals, lit lamps and sound are on the page only.** In the game the island stands empty and dark at night. `CastleFolk`, `CastleKoi` and `CastleWild` already say what each does.
+2. **People, koi, deer, herons, falling petals, lit lamps and sound are on the page only.** In the game the island stands empty and dark at night. `CastleIsleFolk`, `CastleKoi` and `CastleWild` already say what each does.
 3. **In the game the castle will look plainer than on the page.** The page's shaders draw the stone courses, tile folds and window papers; the game's kept materials have no roof tile and no coursed stone yet, so those come out as plain stone and
    cloth in the right colours.
 4. **Plants change level at a line, with no fade,** and may be seen to jump.

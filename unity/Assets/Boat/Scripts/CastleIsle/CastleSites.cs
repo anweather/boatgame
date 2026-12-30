@@ -34,7 +34,7 @@ public static class CastleSites
 
     public static float Faces(Vector2 look) => Mathf.Atan2(look.y, look.x) * Mathf.Rad2Deg + 90f;
 
-    public static (Vector3 at, float degrees) Spout(CastleIslePlan plan, CastleIsleLand land)
+    public static (Vector3 at, float degrees) Spout(CastleIslePlan plan, CastleIsleRaised land)
     {
         var tea = plan.Of("the tea room");
         var toPond = (CastlePond.At - tea.at).normalized;
@@ -60,7 +60,7 @@ public static class CastleSites
 
     public static readonly Vector2 West = new Vector2(-1f, -0.24f).normalized, East = new Vector2(1f, -0.2f).normalized, North = new Vector2(0.22f, 1f).normalized;
 
-    public static void Pond(CastleShape s, CastleIsleLand land, List<(Vector3, float)> lamps)
+    public static void Pond(CastleShape s, CastleIsleRaised land, List<(Vector3, float)> lamps)
     {
         float y = CastlePond.High;
         Vector3 At(Vector2 p, float high) => new(p.x, high, p.y);
@@ -99,14 +99,14 @@ public static class CastleSites
                 for (int i = 0; i < 9; i++)
                 {
                     float t0 = turned + 0.25f + i * 5.8f / 9f, t1 = turned + 0.25f + (i + 1) * 5.8f / 9f;
-                    s.Triangle(mid, mid + V(Mathf.Cos(t0), 0.03f, Mathf.Sin(t0)) * r, mid + V(Mathf.Cos(t1), 0.03f, Mathf.Sin(t1)) * r, CastleStuff.Moss, new Color(0.28f, 0.42f, 0.20f), Vector3.up);
+                    s.Triangle(mid, mid + V(Mathf.Cos(t0), 0.03f, Mathf.Sin(t0)) * r, mid + V(Mathf.Cos(t1), 0.03f, Mathf.Sin(t1)) * r, CastleIsleStuff.Moss, new Color(0.28f, 0.42f, 0.20f), Vector3.up);
                 }
                 if (k % 4 != 1) continue;
                 for (int i = 0; i < 8; i++)
                 {
                     float t = i * Mathf.PI / 4f;
                     Vector3 o = V(Mathf.Cos(t), 0f, Mathf.Sin(t)), l = V(-o.z, 0f, o.x) * 0.03f;
-                    s.Triangle(mid + l + V(0f, 0.02f, 0f), mid - l + V(0f, 0.02f, 0f), mid + o * 0.1f + V(0f, 0.1f, 0f), CastleStuff.Plaster, new Color(0.96f, 0.80f, 0.84f), o + Vector3.up);
+                    s.Triangle(mid + l + V(0f, 0.02f, 0f), mid - l + V(0f, 0.02f, 0f), mid + o * 0.1f + V(0f, 0.1f, 0f), CastleIsleStuff.Plaster, new Color(0.96f, 0.80f, 0.84f), o + Vector3.up);
                 }
             }
         foreach (var way in new[] { new Vector2(-0.75f, 0.66f), new Vector2(0.5f, -0.87f), new Vector2(0.93f, 0.4f), new Vector2(-0.45f, -0.89f), new Vector2(-0.99f, 0.16f), new Vector2(0.87f, -0.49f), new Vector2(0.55f, 0.83f), new Vector2(-0.2f, 0.98f) }) CastleSmall.Lantern(s, At(Shore(way.normalized, 1.9f), y), 20f, lamps);
@@ -115,21 +115,21 @@ public static class CastleSites
         CastleSmall.Bench(s, At(Shore(new Vector2(0.62f, 0.78f).normalized, 2.8f), y), Faces(new Vector2(-0.62f, -0.78f)));
     }
 
-    public static void Landing(CastleShape s, CastleIsleLand land, List<(Vector3, float)> lamps)
+    public static void Landing(CastleShape s, CastleIsleRaised land, List<(Vector3, float)> lamps)
     {
         var q = land.plan.Of("the landing");
         Vector2 from = q.at + new Vector2(-1.2f, -5.5f), way = new Vector2(-0.22f, -1f).normalized;
         s.Frame(new Vector3(from.x, 0f, from.y), Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
         Quay(s, q);
         s.Frame(new Vector3(from.x, 0f, from.y), Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
-        s.Box(-1f, 26f, 0.86f, 1.02f, -1.3f, 1.3f, CastleStuff.Boards, CastleColours.Pale);
-        s.Box(19f, 26f, 0.86f, 1.02f, -3.4f, -1.3f, CastleStuff.Boards, CastleColours.Pale);
-        s.Box(-2.6f, -0.9f, 0.2f, 1.36f, -1.5f, 1.5f, CastleStuff.Rock, CastleColours.Granite, Sides.Lid);
+        s.Box(-1f, 26f, 0.86f, 1.02f, -1.3f, 1.3f, CastleIsleStuff.Boards, CastleColours.Pale);
+        s.Box(19f, 26f, 0.86f, 1.02f, -3.4f, -1.3f, CastleIsleStuff.Boards, CastleColours.Pale);
+        s.Box(-2.6f, -0.9f, 0.2f, 1.36f, -1.5f, 1.5f, CastleIsleStuff.Rock, CastleColours.Granite, Sides.Lid);
         for (int k = 0; k <= 8; k++)
             foreach (float z in new[] { -1.25f, 1.25f })
             {
                 bool high = k % 2 == 0;
-                s.Post(k * 3.2f, z, -3.6f, high ? 1.75f : 0.9f, 0.13f, CastleStuff.Wood, CastleColours.Dark, 7, 0.12f, high);
+                s.Post(k * 3.2f, z, -3.6f, high ? 1.75f : 0.9f, 0.13f, CastleIsleStuff.Wood, CastleColours.Dark, 7, 0.12f, high);
             }
         Vector3 a = s.World(V(25.6f, 1.02f, 1.1f)), b = s.World(V(0f, 1.36f, -1.25f));
         CastleSmall.Lantern(s, b + V(0f, 0f, 0f) - new Vector3(way.x, 0f, way.y) * 2.4f + new Vector3(-way.y, 0f, way.x) * -1.6f + V(0f, 0.2f, 0f), 0f, lamps);
@@ -139,9 +139,9 @@ public static class CastleSites
         foreach (var d in new[] { new Vector2(-0.35f, 0.94f), new Vector2(0.95f, -0.3f) }) CastleSmall.Lantern(s, new Vector3(square.at.x + d.x * 7.4f, square.high, square.at.y + d.y * 7.4f), 0f, lamps);
         CastleSmall.Bench(s, new Vector3(square.at.x + 5.8f, square.high, square.at.y - 4.4f), Faces(new Vector2(-0.8f, 0.6f)));
         s.Frame(new Vector3(square.at.x + 2.4f, square.high, square.at.y + 5.6f), 12f);
-        s.Box(-0.75f, 0.75f, -0.4f, 0.72f, -0.75f, 0.75f, CastleStuff.Stone, CastleColours.Granite);
-        s.Quad(V(-0.55f, 0.735f, -0.55f), V(0.55f, 0.735f, -0.55f), V(0.55f, 0.735f, 0.55f), V(-0.55f, 0.735f, 0.55f), CastleStuff.Bronze, new Color(0.05f, 0.08f, 0.09f), Vector3.up);
-        foreach (float x in new[] { -0.7f, 0.7f }) s.Box(x - 0.07f, x + 0.07f, 0.6f, 2.35f, -0.07f, 0.07f, CastleStuff.Wood, CastleColours.Dark);
+        s.Box(-0.75f, 0.75f, -0.4f, 0.72f, -0.75f, 0.75f, CastleIsleStuff.Stone, CastleColours.Granite);
+        s.Quad(V(-0.55f, 0.735f, -0.55f), V(0.55f, 0.735f, -0.55f), V(0.55f, 0.735f, 0.55f), V(-0.55f, 0.735f, 0.55f), CastleIsleStuff.Bronze, new Color(0.05f, 0.08f, 0.09f), Vector3.up);
+        foreach (float x in new[] { -0.7f, 0.7f }) s.Box(x - 0.07f, x + 0.07f, 0.6f, 2.35f, -0.07f, 0.07f, CastleIsleStuff.Wood, CastleColours.Dark);
         s.Crown(0f, 0f, 0.8f, 0.7f, 2.25f, 0.4f, 0.8f, CastleColours.Slate, CastleColours.Cedar, 0.06f, false, false);
     }
 
@@ -154,8 +154,8 @@ public static class CastleSites
         {
             float a = k * 2f * Mathf.PI / Around, b = (k + 1) * 2f * Mathf.PI / Around;
             Vector3 u = V(Mathf.Cos(a), 0f, Mathf.Sin(a)), v = V(Mathf.Cos(b), 0f, Mathf.Sin(b));
-            s.Quad(u * (r + 0.5f) - V(0f, 3.6f, 0f), v * (r + 0.5f) - V(0f, 3.6f, 0f), v * r + V(0f, 0.06f, 0f), u * r + V(0f, 0.06f, 0f), CastleStuff.Stone, CastleColours.Granite, u + v);
-            s.Quad(u * r + V(0f, 0.06f, 0f), v * r + V(0f, 0.06f, 0f), v * (r - 0.6f) + V(0f, 0.05f, 0f), u * (r - 0.6f) + V(0f, 0.05f, 0f), CastleStuff.Rock, CastleColours.Granite, Vector3.up);
+            s.Quad(u * (r + 0.5f) - V(0f, 3.6f, 0f), v * (r + 0.5f) - V(0f, 3.6f, 0f), v * r + V(0f, 0.06f, 0f), u * r + V(0f, 0.06f, 0f), CastleIsleStuff.Stone, CastleColours.Granite, u + v);
+            s.Quad(u * r + V(0f, 0.06f, 0f), v * r + V(0f, 0.06f, 0f), v * (r - 0.6f) + V(0f, 0.05f, 0f), u * (r - 0.6f) + V(0f, 0.05f, 0f), CastleIsleStuff.Rock, CastleColours.Granite, Vector3.up);
         }
     }
 
@@ -167,16 +167,16 @@ public static class CastleSites
         for (int k = 0; k < 7; k++)
         {
             float z = (k - 3f) * RaftHalf * 2f / 7f, e = 0.25f * Seeded.Unit(CastleIsleRock.Seed, k, 271);
-            s.Tube(new[] { V(-RaftLong * 0.5f - e, 0.02f, z), V(RaftLong * 0.5f + e, 0.02f, z) }, new[] { 0.21f, 0.2f }, 8, CastleStuff.Wood, CastleColours.Pale * (0.8f + 0.2f * e), true);
+            s.Tube(new[] { V(-RaftLong * 0.5f - e, 0.02f, z), V(RaftLong * 0.5f + e, 0.02f, z) }, new[] { 0.21f, 0.2f }, 8, CastleIsleStuff.Wood, CastleColours.Pale * (0.8f + 0.2f * e), true);
         }
-        foreach (float x in new[] { -1.7f, 0.3f, 1.8f }) s.Tube(new[] { V(x, 0.26f, -RaftHalf - 0.1f), V(x, 0.26f, RaftHalf + 0.1f) }, new[] { 0.08f, 0.08f }, 6, CastleStuff.Wood, CastleColours.Cedar, true);
+        foreach (float x in new[] { -1.7f, 0.3f, 1.8f }) s.Tube(new[] { V(x, 0.26f, -RaftHalf - 0.1f), V(x, 0.26f, RaftHalf + 0.1f) }, new[] { 0.08f, 0.08f }, 6, CastleIsleStuff.Wood, CastleColours.Cedar, true);
         s.Solid(-RaftLong * 0.5f, RaftLong * 0.5f, -0.4f, 0.22f, -RaftHalf, RaftHalf);
-        s.Post(0.6f, 0f, 0.1f, RaftMast, 0.07f, CastleStuff.Wood, CastleColours.Cedar, 7, 0.05f);
-        foreach (float y in new[] { 1f, 3.9f }) s.Tube(new[] { V(0.68f, y, -1.25f), V(0.68f, y, 1.25f) }, new[] { 0.04f, 0.04f }, 5, CastleStuff.Wood, CastleColours.Cedar, true);
+        s.Post(0.6f, 0f, 0.1f, RaftMast, 0.07f, CastleIsleStuff.Wood, CastleColours.Cedar, 7, 0.05f);
+        foreach (float y in new[] { 1f, 3.9f }) s.Tube(new[] { V(0.68f, y, -1.25f), V(0.68f, y, 1.25f) }, new[] { 0.04f, 0.04f }, 5, CastleIsleStuff.Wood, CastleColours.Cedar, true);
         for (int k = 0; k < 6; k++)
         {
             float a = k / 6f, b = (k + 1f) / 6f, xa = 0.74f + 0.28f * Mathf.Sin(a * Mathf.PI), xb = 0.74f + 0.28f * Mathf.Sin(b * Mathf.PI);
-            s.Hung(V(xa, 1f + 2.9f * a, -1.2f), V(xa, 1f + 2.9f * a, 1.2f), V(xb, 1f + 2.9f * b, 1.2f), V(xb, 1f + 2.9f * b, -1.2f), new CastleShape.Rect(0f, 2.9f * a, 2.4f, 2.9f / 6f), CastleStuff.Plaster, CastleColours.Lime);
+            s.Hung(V(xa, 1f + 2.9f * a, -1.2f), V(xa, 1f + 2.9f * a, 1.2f), V(xb, 1f + 2.9f * b, 1.2f), V(xb, 1f + 2.9f * b, -1.2f), new CastleShape.Rect(0f, 2.9f * a, 2.4f, 2.9f / 6f), CastleIsleStuff.Plaster, CastleColours.Lime);
         }
     }
 
@@ -224,7 +224,7 @@ public static class CastleSites
         }
     }
 
-    public static void Rocks(CastleShape s, CastleIsleLand land, Func<Vector2, float, bool> taken)
+    public static void Rocks(CastleShape s, CastleIsleRaised land, Func<Vector2, float, bool> taken)
     {
         int put = 0;
         for (int k = 0; k < 5200 && put < 340; k++)
@@ -247,8 +247,8 @@ public static class CastleSites
         CastleSmall.Bench(s, At(-8f, -26f), 0f);
         CastleSmall.Bench(s, At(8f, 27f), 180f);
         s.Frame(At(16f, 24f));
-        s.Box(-0.8f, 0.8f, -0.4f, 0.72f, -0.8f, 0.8f, CastleStuff.Stone, CastleColours.Granite);
-        foreach (float x in new[] { -0.75f, 0.75f }) s.Box(x - 0.08f, x + 0.08f, 0.6f, 2.4f, -0.08f, 0.08f, CastleStuff.Wood, CastleColours.Dark);
+        s.Box(-0.8f, 0.8f, -0.4f, 0.72f, -0.8f, 0.8f, CastleIsleStuff.Stone, CastleColours.Granite);
+        foreach (float x in new[] { -0.75f, 0.75f }) s.Box(x - 0.08f, x + 0.08f, 0.6f, 2.4f, -0.08f, 0.08f, CastleIsleStuff.Wood, CastleColours.Dark);
         s.Crown(0f, 0f, 0.9f, 0.8f, 2.3f, 0.45f, 0.9f, CastleColours.Slate, CastleColours.Red, 0.08f, false, false);
         var gate = At(-CastleKeep.Court.x - 2.4f, CastleKeep.GateZ);
         foreach (float z in new[] { -4.4f, 4.4f }) CastleSmall.Banner(s, new Vector3(gate.x, CastleIslePlan.CourtHigh + CastleKeep.GateDown, gate.z + z), 90f);

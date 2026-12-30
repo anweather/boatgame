@@ -1,4 +1,4 @@
-// What the castle bench draws in place of the game's own: the island's bare ground in the colours CastleLand gives it, lit as a plain thing with the lamps, and its waters as a dark mirror of the sky. Judge nothing by them.
+// What the castle bench draws in place of the game's own: the island's bare ground in the colours CastleIsleGround gives it, lit as a plain thing with the lamps, and its waters as a dark mirror of the sky. Judge nothing by them.
 #include "../ashore-bench/around.hlsl"
 
 struct Wet

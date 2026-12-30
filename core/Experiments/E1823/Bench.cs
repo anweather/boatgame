@@ -27,7 +27,7 @@ public static class Bench
         var isle = new CastleIsle();
         var stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at));
         var told = new List<string>();
-        var pieces = new CastlePieces(isle);
+        var pieces = new CastleIslePieces(isle);
         void Mesh(string name, string kind, int corners, IEnumerable<float> each, List<int> tris, Vector3 low, Vector3 high, float from, float to, bool runs = false)
         {
             string file = $"m{told.Count}";
@@ -36,7 +36,7 @@ public static class Bench
             told.Add($"{{\"name\":\"{name}\",\"kind\":\"{kind}\",\"file\":\"{file}\",\"count\":{tris.Count},\"low\":{V(low)},\"high\":{V(high)},\"from\":{N(from)},\"to\":{N(to)},\"runs\":{(runs ? 1 : 0)}}}");
         }
         foreach (var p in pieces.pieces) Mesh(p.name, "built", p.at.Count, Enumerable.Range(0, p.at.Count).SelectMany(k => Of(p.at[k], p.up[k]).Concat(new[] { p.colour[k].r, p.colour[k].g, p.colour[k].b, p.colour[k].a, p.laid[k].x, p.laid[k].y, p.laid[k].z })), p.tris, p.low, p.high, p.from, Mathf.Min(p.to, 99999f));
-        var cane = CastlePieces.Cut("cane", CastleSpout.Cane());
+        var cane = CastleIslePieces.Cut("cane", CastleSpout.Cane());
         Quaternion way = Quaternion.Euler(0f, -isle.spout.degrees, 0f) * Quaternion.Euler(0f, 0f, CastleSpout.Lean(12.0));
         var pivot = isle.spout.at + Vector3.up * CastleSpout.High;
         Mesh("cane", "built", cane.at.Count, Enumerable.Range(0, cane.at.Count).SelectMany(k => Of(pivot + way * cane.at[k], way * cane.up[k]).Concat(new[] { cane.colour[k].r, cane.colour[k].g, cane.colour[k].b, cane.colour[k].a, cane.laid[k].x, cane.laid[k].y, cane.laid[k].z })), cane.tris, pivot - Vector3.one, pivot + Vector3.one, 0f, 99999f);
@@ -63,7 +63,7 @@ public static class Bench
     static void Ground(CastleIsle isle, Action<string, string, int, IEnumerable<float>, List<int>, Vector3, Vector3, float, float, bool> mesh)
     {
         const int By = 128;
-        int Wide = IslandPlan.PointsOf(CastleIsleRock.Half, CastleLand.Step, out float step);
+        int Wide = IslandPlan.PointsOf(CastleIsleRock.Half, CastleIsleGround.Step, out float step);
         for (int j0 = 0; j0 + 1 < Wide; j0 += By)
             for (int i0 = 0; i0 + 1 < Wide; i0 += By)
             {
@@ -77,7 +77,7 @@ public static class Bench
                         var p = new Vector2((i0 + i) * step - CastleIsleRock.Half, (j0 + j) * step - CastleIsleRock.Half);
                         var at = new Vector3(p.x, isle.land.Height(p), p.y);
                         var up = isle.land.Up(p);
-                        var c = CastleLand.Painted(isle, p, up.y < 0.75f ? new Color(0.50f, 0.48f, 0.44f) : new Color(0.30f, 0.34f, 0.17f));
+                        var c = CastleIsleGround.Painted(isle, p, up.y < 0.75f ? new Color(0.50f, 0.48f, 0.44f) : new Color(0.30f, 0.34f, 0.17f));
                         each.AddRange(Of(at, up));
                         foreach (float v in new[] { c.r, c.g, c.b }) each.Add(Mathf.Pow(v, 2.2f) * 0.8f);
                         each.Add(1f);

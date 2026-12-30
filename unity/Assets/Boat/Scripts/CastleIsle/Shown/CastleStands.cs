@@ -21,7 +21,7 @@ public sealed class CastleStands
 
     public sealed class Kind
     {
-        public CastleTree tree;
+        public CastleIsleTree tree;
         public int form;
         public float reach, high;
         public Level[] levels;
@@ -34,12 +34,12 @@ public sealed class CastleStands
     Vector3 from = Vector3.one * 1e9f;
     Vector3 way = Vector3.forward;
 
-    public CastleStands(CastleWoods woods, IReadOnlyList<Vector3> lamps)
+    public CastleStands(CastleIsleWoods woods, IReadOnlyList<Vector3> lamps)
     {
-        var by = new Dictionary<(CastleTree, int), Kind>();
+        var by = new Dictionary<(CastleIsleTree, int), Kind>();
         foreach (var s in woods.all)
         {
-            if (s.when == CastleWoods.Before) continue;
+            if (s.when == CastleIsleWoods.Before) continue;
             if (!by.TryGetValue((s.tree, s.shape), out var kind))
             {
                 float tall = CastlePlants.High(s.tree);
@@ -58,7 +58,7 @@ public sealed class CastleStands
         }
     }
 
-    static bool Flowers(CastleTree tree) => tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.OldCherry or CastleTree.WildCherry;
+    static bool Flowers(CastleIsleTree tree) => tree is CastleIsleTree.Cherry or CastleIsleTree.CherryTall or CastleIsleTree.OldCherry or CastleIsleTree.WildCherry;
 
     static Level Laid(CastlePlant p, float upto, bool flowers)
     {
@@ -76,7 +76,7 @@ public sealed class CastleStands
         return level;
     }
 
-    public static Matrix4x4 Placed(CastleWoods.Stand s)
+    public static Matrix4x4 Placed(CastleIsleWoods.Stand s)
     {
         float c = Mathf.Cos(s.turn) * s.size, d = Mathf.Sin(s.turn) * s.size;
         var m = default(Matrix4x4);

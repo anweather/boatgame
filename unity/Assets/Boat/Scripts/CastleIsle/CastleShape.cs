@@ -8,7 +8,7 @@ public sealed partial class CastleShape
     public readonly List<Vector3> at = new(), up = new();
     public readonly List<Vector2> on = new();
     public readonly List<Color> colour = new();
-    public readonly List<CastleStuff> stuff = new();
+    public readonly List<CastleIsleStuff> stuff = new();
     public readonly List<int> tris = new();
     public readonly List<CastleSolid> solids = new();
     Vector3 origin;
@@ -20,9 +20,9 @@ public sealed partial class CastleShape
 
     public void Weathered(float from, float to) => (sill, eave) = (from, to);
 
-    Color Aged(CastleStuff s, Color c, float y)
+    Color Aged(CastleIsleStuff s, Color c, float y)
     {
-        if (s != CastleStuff.Plaster || sill >= eave) return c;
+        if (s != CastleIsleStuff.Plaster || sill >= eave) return c;
         float dark = Mathf.Lerp(1f, 0.70f, Mathf.Clamp01((y - sill) / (eave - sill)));
         return new Color(c.r * dark, c.g * dark, c.b * Mathf.Lerp(dark, dark * dark, 0.35f), 1f);
     }
@@ -60,7 +60,7 @@ public sealed partial class CastleShape
 
     public static Vector3 V(float x, float y, float z) => new(x, y, z);
 
-    public int Corner(Vector3 p, Vector3 n, Vector2 uv, CastleStuff s, Color c)
+    public int Corner(Vector3 p, Vector3 n, Vector2 uv, CastleIsleStuff s, Color c)
     {
         at.Add(World(p));
         up.Add(Turned(n).normalized);
@@ -78,20 +78,20 @@ public sealed partial class CastleShape
         tris.Add(turned ? b : c);
     }
 
-    public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, CastleStuff s, Color col, Vector3 look)
+    public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, CastleIsleStuff s, Color col, Vector3 look)
     {
         var n = Vector3.Cross(c - a, d - b);
         n = n.sqrMagnitude > 1e-12f ? n.normalized : look;
         if (Vector3.Dot(n, look) < 0f) n = -n;
         Vector3 along = (b - a).sqrMagnitude > 1e-10f ? (b - a).normalized : (c - d).normalized, over = Vector3.Cross(n, along);
         int k = at.Count;
-        float size = s == CastleStuff.Stone ? fitted : 1f;
+        float size = s == CastleIsleStuff.Stone ? fitted : 1f;
         foreach (var p in new[] { a, b, c, d }) Corner(p, n, new Vector2(Vector3.Dot(p, along), Vector3.Dot(p, over)) * size, s, Aged(s, col, p.y));
         Tri(k, k + 1, k + 2);
         Tri(k, k + 2, k + 3);
     }
 
-    public void Placed(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rect cell, CastleStuff s, Color col, Vector3 look)
+    public void Placed(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rect cell, CastleIsleStuff s, Color col, Vector3 look)
     {
         var n = Vector3.Cross(c - a, d - b).normalized;
         if (Vector3.Dot(n, look) < 0f) n = -n;
@@ -106,7 +106,7 @@ public sealed partial class CastleShape
 
     public const float ClothThick = 0.006f;
 
-    public void Hung(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rect cell, CastleStuff s, Color col)
+    public void Hung(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rect cell, CastleIsleStuff s, Color col)
     {
         var n = Vector3.Cross(c - a, d - b).normalized * (ClothThick * 0.5f);
         foreach (int side in new[] { 1, -1 }) Placed(a + n * side, b + n * side, c + n * side, d + n * side, cell, s, col, n * side);
@@ -118,7 +118,7 @@ public sealed partial class CastleShape
         public Rect(float x, float y, float wide, float high) => (this.x, this.y, this.wide, this.high) = (x, y, wide, high);
     }
 
-    public void Triangle(Vector3 a, Vector3 b, Vector3 c, CastleStuff s, Color col, Vector3 look)
+    public void Triangle(Vector3 a, Vector3 b, Vector3 c, CastleIsleStuff s, Color col, Vector3 look)
     {
         var n = Vector3.Cross(b - a, c - a).normalized;
         if (Vector3.Dot(n, look) < 0f) n = -n;
@@ -138,7 +138,7 @@ public sealed partial class CastleShape
 
     [Flags] public enum Sides { Top = 1, Bottom = 2, East = 4, West = 8, North = 16, South = 32, Round = 60, Lid = 61, All = 63 }
 
-    public void Box(float x0, float x1, float y0, float y1, float z0, float z1, CastleStuff s, Color c, Sides sides = Sides.All, bool? held = null)
+    public void Box(float x0, float x1, float y0, float y1, float z0, float z1, CastleIsleStuff s, Color c, Sides sides = Sides.All, bool? held = null)
     {
         if ((sides & Sides.Top) != 0) Quad(V(x0, y1, z0), V(x1, y1, z0), V(x1, y1, z1), V(x0, y1, z1), s, c, Vector3.up);
         if ((sides & Sides.Bottom) != 0) Quad(V(x0, y0, z0), V(x1, y0, z0), V(x1, y0, z1), V(x0, y0, z1), s, c, Vector3.down);
@@ -156,7 +156,7 @@ public sealed partial class CastleShape
         public bool Door => sill < 0.3f;
     }
 
-    public void Wall(bool alongX, float line, float from, float to, float y0, float y1, float thick, CastleStuff s, Color c, params Hole[] holes)
+    public void Wall(bool alongX, float line, float from, float to, float y0, float y1, float thick, CastleIsleStuff s, Color c, params Hole[] holes)
     {
         Array.Sort(holes, (a, b) => a.mid.CompareTo(b.mid));
         void Part(float a, float b, float low, float high, Sides ends)
@@ -183,8 +183,8 @@ public sealed partial class CastleShape
         for (int k = 0; k < many; k++)
         {
             float m = h.mid + ((k + 0.5f) / many - 0.5f) * h.wide, low = y0 + h.sill, high = low + h.high;
-            if (alongX) Box(m - thick * 0.5f, m + thick * 0.5f, low, high, line - thick * 0.5f, line + thick * 0.5f, CastleStuff.Wood, c, Sides.Round);
-            else Box(line - thick * 0.5f, line + thick * 0.5f, low, high, m - thick * 0.5f, m + thick * 0.5f, CastleStuff.Wood, c, Sides.Round);
+            if (alongX) Box(m - thick * 0.5f, m + thick * 0.5f, low, high, line - thick * 0.5f, line + thick * 0.5f, CastleIsleStuff.Wood, c, Sides.Round);
+            else Box(line - thick * 0.5f, line + thick * 0.5f, low, high, m - thick * 0.5f, m + thick * 0.5f, CastleIsleStuff.Wood, c, Sides.Round);
         }
         firm = was;
         if (!firm) return;
@@ -192,7 +192,7 @@ public sealed partial class CastleShape
         else Solid(line - 0.05f, line + 0.05f, y0 + h.sill, y0 + h.sill + h.high, h.mid - h.wide * 0.5f, h.mid + h.wide * 0.5f);
     }
 
-    public void Tube(Vector3[] line, float[] thick, int sides, CastleStuff s, Color c, bool capped = false)
+    public void Tube(Vector3[] line, float[] thick, int sides, CastleIsleStuff s, Color c, bool capped = false)
     {
         int first = at.Count;
         float run = 0f;
@@ -235,13 +235,13 @@ public sealed partial class CastleShape
         }
     }
 
-    public void Post(float x, float z, float y0, float y1, float r, CastleStuff s, Color c, int sides = 8, float top = -1f, bool held = true)
+    public void Post(float x, float z, float y0, float y1, float r, CastleIsleStuff s, Color c, int sides = 8, float top = -1f, bool held = true)
     {
         Tube(new[] { V(x, y0, z), V(x, y1, z) }, new[] { r, top < 0f ? r : top }, sides, s, c, true);
         if (held) Solid(x - r * 0.9f, x + r * 0.9f, y0, y1, z - r * 0.9f, z + r * 0.9f);
     }
 
-    public void Stairs(float x0, float x1, float z0, float z1, float low, float high, CastleStuff s, Color c, float each = 0.2f, bool open = false)
+    public void Stairs(float x0, float x1, float z0, float z1, float low, float high, CastleIsleStuff s, Color c, float each = 0.2f, bool open = false)
     {
         int n = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(high - low) / each));
         float run = (x1 - x0) / n, rise = (high - low) / n;
@@ -269,10 +269,10 @@ public sealed partial class CastleShape
     public void Doorsteps(float x, float half, float z0, float z1, float low, float high)
     {
         int n = Mathf.Max(1, Mathf.CeilToInt((high - low) / 0.22f));
-        for (int k = 0; k < n; k++) Box(x - half, x + half, low - 0.6f, low + (high - low) * (k + 1f) / n, Mathf.Lerp(z0, z1, k / (float)n), z1, CastleStuff.Rock, CastleColours.Granite, Sides.Top | Sides.South | Sides.East | Sides.West);
+        for (int k = 0; k < n; k++) Box(x - half, x + half, low - 0.6f, low + (high - low) * (k + 1f) / n, Mathf.Lerp(z0, z1, k / (float)n), z1, CastleIsleStuff.Rock, CastleColours.Granite, Sides.Top | Sides.South | Sides.East | Sides.West);
     }
 
-    public void Rail(Vector3 from, Vector3 to, float high, CastleStuff s, Color c, float each = 1.1f, float thick = 0.05f)
+    public void Rail(Vector3 from, Vector3 to, float high, CastleIsleStuff s, Color c, float each = 1.1f, float thick = 0.05f)
     {
         float l = (to - from).magnitude;
         int n = Mathf.Max(1, Mathf.RoundToInt(l / each));

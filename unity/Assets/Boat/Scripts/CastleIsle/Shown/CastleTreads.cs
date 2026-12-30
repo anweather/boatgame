@@ -25,7 +25,7 @@ public sealed class CastleTreads
     public CastleTreads(CastleIsle isle, CastleSpared spared)
     {
         (this.isle, this.spared) = (isle, spared);
-        n = IslandPlan.PointsOf(CastleIsleRock.Half, CastleLand.Step, out step);
+        n = IslandPlan.PointsOf(CastleIsleRock.Half, CastleIsleGround.Step, out step);
         int each = Mathf.RoundToInt(Square / step);
         for (int j = 0; j + 1 < n; j += each)
             for (int i = 0; i + 1 < n; i += each) Laid(i, j, Mathf.Min(i + each, n - 1), Mathf.Min(j + each, n - 1));
@@ -115,7 +115,7 @@ public sealed class CastleTreads
 
     static byte Read(byte[] from, Vector2 p, int which)
     {
-        const int wide = CastleIsleLand.Wide, half = wide / 2;
+        const int wide = CastleIsleRaised.Wide, half = wide / 2;
         float x = Mathf.Clamp(p.x + half, 0f, wide - 1.001f), y = Mathf.Clamp(p.y + half, 0f, wide - 1.001f);
         int i = (int)x, j = (int)y;
         float On(int a, int b) => from[(b * wide + a) * 4 + which];

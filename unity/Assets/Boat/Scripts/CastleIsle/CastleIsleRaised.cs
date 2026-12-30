@@ -1,19 +1,19 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The castle island's ground as people left it (#1823), a height each metre: the worn land, then each place levelled, each way cut into its slope or carried on a bank, the pond dug, the tidal flat before the landing. Cut and fill run out at the slope earth keeps. CastleFields lowers what lies under the terraces, CastleWaters cuts the streams; `feet` is the ground as feet find it, the terraces' levels in it.
-public sealed class CastleIsleLand
+// The castle island's ground as people left it (#1823), a height each metre: the worn land, then each place levelled, each way cut into its slope or carried on a bank, the pond dug, the tidal flat before the landing. Cut and fill run out at the slope earth keeps. CastleIsleFields lowers what lies under the terraces, CastleWaters cuts the streams; `feet` is the ground as feet find it, the terraces' levels in it.
+public sealed class CastleIsleRaised
 {
     public const int Wide = 897;
     public const float DeckClear = 0.14f;
     public readonly CastleIsleWorn worn;
     public readonly CastleIslePlan plan;
-    public readonly CastleFields fields;
+    public readonly CastleIsleFields fields;
     public readonly CastleWaters waters;
     public readonly float[] feet;
     public readonly float[] before = new float[Wide * Wide], high = new float[Wide * Wide], trodden = new float[Wide * Wide], walked = new float[Wide * Wide];
 
-    public CastleIsleLand()
+    public CastleIsleRaised()
     {
         worn = new CastleIsleWorn();
         plan = new CastleIslePlan(worn);
@@ -42,7 +42,7 @@ public sealed class CastleIsleLand
             }
         Pond();
         for (int c = 0; c < by.Length; c++) trodden[c] = by[c];
-        fields = new CastleFields(this);
+        fields = new CastleIsleFields(this);
         waters = new CastleWaters(this);
         waters.Cross();
         Tread();
