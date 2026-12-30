@@ -219,7 +219,7 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool Away => Elsewhere;
 
-    protected virtual IEnumerable<PersonAct> Acts => null;
+    protected virtual IEnumerable<PersonAct> Acts => IsHome && LastBoatSwitch.On ? new List<PersonAct>(PersonActs.All) { PersonActs.Of(PaddlingHands.Paddling), PersonActs.Of(PaddlingHands.LightUp) } : null;
 
     protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far, Settings.LowDetail);
 
@@ -665,6 +665,7 @@ public class VillagePeople : MonoBehaviour
             if (n.seen && n.walks) Walkers.Is(p.index, n.at);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             Strikes(p.index, n, eye);
+            if (lastBoat != null) far = lastBoat.Metres(p.index, far);
             far = wasWhole.Contains(p.index) ? far - Lets : far;
             metres.Add(n.Abed ? CrowdCost.Abed(far) : far);
             if (n.Abed) abed.Add(n.at);

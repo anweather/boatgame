@@ -256,25 +256,47 @@ public sealed class LastBoatHome
     {
         var r = KitRecipe.Made("plain", "the last boat", Long, 1f);
         HomeParts.Canoe(r, Vector3.zero, 0f, Long, alive.plan.site.seed, null);
-        r.Add(SolidShape.Round, CityLooks.DarkWood, new Vector3(0f, LastBoatSigns.High * 0.5f, 0.5f), new Vector3(0.03f, LastBoatSigns.High - 0.1f, 0.03f), Quaternion.identity);
         return r;
     }
 
-    public Vector3 Afloat(double world, float sea, float level, out float facing)
+    public const int HisThwart = 1;
+    public const float PoleThick = 0.03f;
+    static readonly Vector3 inTheHand = PaddlingHands.PoleHeldAt + new Vector3(0f, PaddleStroke.Floor - 0.12f, PaddleStroke.Thwart(Long, HisThwart)), inTheBow = new(0f, 0.42f, 1.9f);
+    const float HeldAhead = 0.62f, BowAhead = 2.02f;
+
+    public struct Riding
     {
-        var at = rule.said.At(world);
-        facing = rule.said.Facing(world) * Mathf.Rad2Deg;
-        return new Vector3(at.x, Mathf.Max(sea, level + water.height(at) + Draught) - Draught, at.y);
+        public Vector3 at;
+        public Quaternion turn;
+
+        public Vector3 On(float right, float up, float ahead) => at + turn * new Vector3(right, up, ahead);
     }
 
-    public Vector3 HisLamp(double world, Vector3 canoe, float facing) => canoe + Quaternion.Euler(0f, facing, 0f) * new Vector3(LastBoatSigns.Swing(rule.said, world), LastBoatSigns.Lifted(rule.said, world), 0.5f);
-
-    public LiveNow Seated(double world, Vector3 canoe, float facing)
+    public Riding Rides(double world, float sea, float level, PaddleStroke.Answer? eased = null)
     {
-        bool paddles = LastBoatSigns.StrokeEvery(rule.said, world) > 0f;
-        var post = new LivePost { at = canoe + Vector3.up * 0.1f, posture = paddles ? Posture.Squat : Posture.Floor, place = "his canoe", acts = new[] { paddles ? "digging" : "holding it out" }, speaks = false };
-        var act = VillageLife.ActFor(post.acts[0], post.posture);
-        return new LiveNow { seen = act != null, at = post.at, turn = facing, act = act, actTime = (float)(world % 600.0), share = 1f, stay = new LiveStay { from = 0f, to = float.PositiveInfinity, post = post } };
+        var said = rule.said;
+        var at = said.At(world);
+        var answers = eased ?? LastBoatSigns.Answers(said, world);
+        float facing = said.Facing(world) * Mathf.Rad2Deg;
+        var lies = new Vector3(at.x, Mathf.Max(sea, level + water.height(at) + Draught) - Draught, at.y);
+        return new Riding { at = lies + Quaternion.Euler(0f, facing, 0f) * Vector3.forward * answers.ahead, turn = Quaternion.Euler(answers.pitch, facing + answers.yaw, answers.roll) };
+    }
+
+    public Vector3 HisLamp(double world, Riding canoe) => canoe.On(LastBoatSigns.Swing(rule.said, world), LastBoatSigns.Lifted(rule.said, world), Mathf.Lerp(HeldAhead, BowAhead, LastBoatSigns.OnTheBow(rule.said, world)));
+
+    public Vector3 PolesFoot(double world, Riding canoe)
+    {
+        var foot = Vector3.Lerp(inTheHand, inTheBow, LastBoatSigns.OnTheBow(rule.said, world));
+        return canoe.On(foot.x, foot.y, foot.z);
+    }
+
+    public LiveNow Seated(double world, Riding canoe)
+    {
+        float stroke = LastBoatSigns.StrokeTime(rule.said, world);
+        bool paddles = !float.IsNaN(stroke);
+        var act = PersonActs.Of(paddles ? PaddlingHands.Paddling : PaddlingHands.LightUp);
+        var post = new LivePost { at = canoe.On(0f, PaddleStroke.Floor, PaddleStroke.Thwart(Long, HisThwart)), posture = Posture.Seat, seat = PaddleStroke.Seat, place = "his canoe", acts = new[] { act.name }, speaks = false };
+        return new LiveNow { seen = true, at = post.at, turn = rule.said.Facing(world) * Mathf.Rad2Deg, tipped = canoe.turn, seat = post.seat, act = act, actTime = paddles ? Mathf.Repeat(stroke, PaddleStroke.Loop) : (float)(world % 600.0), share = 1f, stay = new LiveStay { from = 0f, to = float.PositiveInfinity, post = post } };
     }
 
     public bool Near(Vector2 at) => (at - water.home.near).magnitude < LastBoat.NoticesWithin || (at - alive.middle).magnitude < LastBoat.NoticesWithin * 0.5f;

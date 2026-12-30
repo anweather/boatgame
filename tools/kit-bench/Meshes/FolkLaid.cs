@@ -226,12 +226,16 @@ public sealed class FolkLaid
         said.day = alive.day;
         var home = LastBoatHome.Of(alive, said);
         home.Step(world, t);
-        var canoe = home.Afloat(world, 0f, 0f, out float facing);
-        things.Add((home.Canoe(), canoe, Quaternion.Euler(0f, facing, 0f)));
+        var canoe = home.Rides(world, 0f, 0f);
+        things.Add((home.Canoe(), canoe.at, canoe.turn));
+        Vector3 foot = home.PolesFoot(world, canoe), up = home.HisLamp(world, canoe) - foot;
+        var pole = KitRecipe.Made("plain", "his light's pole", 1f, 1f);
+        pole.Add(SolidShape.Round, CityLooks.DarkWood, foot + up * 0.5f, new Vector3(LastBoatHome.PoleThick, up.magnitude, LastBoatHome.PoleThick), Quaternion.FromToRotation(Vector3.up, up));
+        things.Add((pole, Vector3.zero, Quaternion.identity));
         var stake = KitRecipe.Made("plain", "her lamp's stake", 1f, 1f);
         stake.Add(SolidShape.Round, CityLooks.DarkWood, Vector3.zero, new Vector3(LastBoatHome.StakeHigh * 0.04f, LastBoatHome.StakeHigh, LastBoatHome.StakeHigh * 0.04f), Quaternion.identity);
         things.Add((stake, home.LampAt - Vector3.up * (LastBoatHome.StakeHigh * 0.5f + 0.1f), Quaternion.identity));
-        Lay(alive.life, t, seconds, eye, _ => false, (p, now) => p.index == HomeCast.Neth && home.rule.said.Out ? home.Seated(world, canoe, facing) : alive.life.Now(p, now), null);
+        Lay(alive.life, t, seconds, eye, _ => false, (p, now) => p.index == HomeCast.Neth && home.rule.said.Out ? home.Seated(world, canoe) : alive.life.Now(p, now), null);
         var line = new List<Vector2>();
         for (float aside = -130f; aside <= 134f; aside += 4f)
         {

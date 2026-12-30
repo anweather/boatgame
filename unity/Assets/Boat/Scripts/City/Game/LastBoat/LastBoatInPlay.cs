@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The last boat in play (-last-boat, off), beside home's people (VillagePeople), and the night that waits for whoever is at the evening's doings (NightWaits), the hens' too: hands LastBoat every light one can carry that burns (a torch, a lidded lamp, the camp's lamp) and the old woman's; the machine that keeps the world decides and tells what changed, and again every few seconds for whoever comes late. Draws his canoe, his small light and the lamp on its stake, seats him in it, and lets him be heard. For a friend at home while whoever keeps the world is aboard or far off it goes on undrawn (Watches). One day's people follow another at midnight, so how it stands is kept between them (LastBoatKept).
+// The last boat in play (-last-boat, off), beside home's people (VillagePeople), and the night that waits for whoever is at the evening's doings (NightWaits), the hens' too: hands LastBoat every light one can carry that burns (a torch, a lidded lamp, the camp's lamp) and the old woman's; the machine that keeps the world decides and tells what changed, and again every few seconds for whoever comes late. Draws his canoe, his small light and the lamp on its stake, seats him in it with his paddle and lets it answer him, has him drawn from as far as he lies, and lets him be heard. For a friend at home while whoever keeps the world is aboard or far off it goes on undrawn (Watches). One day's people follow another at midnight, so how it stands is kept between them (LastBoatKept).
 public sealed class LastBoatInPlay
 {
     public const float TellsAgainEvery = 3f, HensWithin = 60f, LampGlows = 0.05f, SmallestSeen = 0.0024f, HisReach = 9f, HisBright = 1.4f, StakeThick = 0.035f, StrokeLoud = 0.35f, StrokeNear = 9f, StrokeFar = 150f, KnockLoud = 0.5f;
@@ -14,13 +14,14 @@ public sealed class LastBoatInPlay
     readonly MaterialPropertyBlock tint = new();
     readonly System.Action<string> hears;
     LastBoatHome home;
-    Transform canoe, stake, hisLamp, herLamp;
+    Transform canoe, stake, pole, hisLamp, herLamp;
     Light hisLight, herLight;
     HumMouth mouth;
     string told;
     float nextTell;
     double last = double.NaN, tick = double.NaN, heardTo = double.NaN;
     int calls;
+    PaddleStroke.Answer shown;
     static readonly int EmissionId = Shader.PropertyToID("_EmissionColor"), BaseId = Shader.PropertyToID("_BaseColor");
 
     public bool Again { get; private set; }
@@ -156,18 +157,28 @@ public sealed class LastBoatInPlay
         sky.NightWaits = night.Behind;
     }
 
-    Vector3 Afloat(double world, out float facing)
+    static float Eased(float from, float to, float most) => Mathf.MoveTowards(from, to, most * GameClock.Step);
+
+    LastBoatHome.Riding Afloat(double world)
     {
         float level = SkyFaces.SeaLevel;
         var at = home.rule.said.At(world);
-        return home.Afloat(world, SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(new Vector3(at.x, level, at.y)) : level, level, out facing);
+        return home.Rides(world, SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(new Vector3(at.x, level, at.y)) : level, level, shown);
     }
+
+    void Answers(double world)
+    {
+        var a = LastBoatSigns.Answers(home.rule.said, world);
+        shown = new PaddleStroke.Answer { ahead = Eased(shown.ahead, a.ahead, 1.2f), roll = Eased(shown.roll, a.roll, 24f), yaw = Eased(shown.yaw, a.yaw, 24f), pitch = Eased(shown.pitch, a.pitch, 12f) };
+    }
+
+    public float Metres(int person, float far) => person == HomeCast.Neth && home != null && home.rule.said.Out ? Mathf.Min(far, VillagePeople.ThingsTo - 1f) : far;
 
     public LiveNow Seated(int person, LiveNow n)
     {
         if (home == null || !home.rule.said.Out) return n;
         if (person == HomeCast.Zer) return home.Zers(GameClock.World, n);
-        return person == HomeCast.Neth ? home.Seated(GameClock.World, Afloat(GameClock.World, out float facing), facing) : n;
+        return person == HomeCast.Neth ? home.Seated(GameClock.World, Afloat(GameClock.World)) : n;
     }
 
     void Shown(double world, float t)
@@ -178,10 +189,11 @@ public sealed class LastBoatInPlay
         if (canoe != null && canoe.gameObject.activeSelf != there) canoe.gameObject.SetActive(there);
         if (there)
         {
-            var at = Afloat(world, out float facing);
-            var turn = Quaternion.Euler(0f, facing, 0f);
-            canoe.SetPositionAndRotation(at, turn);
-            var held = home.HisLamp(world, at, facing);
+            Answers(world);
+            var rides = Afloat(world);
+            canoe.SetPositionAndRotation(rides.at, rides.turn);
+            var held = home.HisLamp(world, rides);
+            Pole(home.PolesFoot(world, rides), held, lit);
             Lamp(ref hisLamp, ref hisLight, "His light", held, lit, LastBoatSigns.Bright(said, world));
         }
         else if (hisLamp != null) Lamp(ref hisLamp, ref hisLight, "His light", hisLamp.position, false, 0f);
@@ -190,6 +202,16 @@ public sealed class LastBoatInPlay
         Lamp(ref herLamp, ref herLight, "The lamp on its stake", lamp, stands, 1f);
         if (stake == null) stake = KitDrawn.Post(root, lamp - Vector3.up * (LastBoatHome.StakeHigh + 0.3f), lamp - Vector3.up * 0.08f, StakeThick, wood);
         if (stake.gameObject.activeSelf != stands) stake.gameObject.SetActive(stands);
+    }
+
+    void Pole(Vector3 foot, Vector3 top, bool lit)
+    {
+        if (pole == null) pole = KitDrawn.Post(root, foot, top, LastBoatHome.PoleThick, wood);
+        if (pole.gameObject.activeSelf != lit) pole.gameObject.SetActive(lit);
+        if (!lit) return;
+        var way = top - foot;
+        pole.SetPositionAndRotation((foot + top) * 0.5f, Quaternion.FromToRotation(Vector3.up, way.normalized));
+        pole.localScale = new Vector3(LastBoatHome.PoleThick, way.magnitude * 0.5f, LastBoatHome.PoleThick);
     }
 
     void Makes()
@@ -239,11 +261,11 @@ public sealed class LastBoatInPlay
         var said = home.rule.said;
         if (double.IsNaN(was) || world <= was || world - was > 2.0 || Camera.main is not { } cam) return;
         var ear = cam.transform.position;
-        if (LastBoatSigns.Strokes(said, was, world)) Sounds.Once("Oar: dip", Afloat(world, out _), StrokeLoud, 0.95f, StrokeNear, StrokeFar);
-        if (said.does == BoatDoes.Ashore && was < said.doing) HeardHere.Play(new HeardThing { name = HeardHere.Canoe, at = Afloat(world, out _), loud = KnockLoud, pitch = 0.9f }, ear);
+        if (LastBoatSigns.Strokes(said, was, world)) Sounds.Once("Oar: dip", Afloat(world).at, StrokeLoud, 0.95f, StrokeNear, StrokeFar);
+        if (said.does == BoatDoes.Ashore && was < said.doing) HeardHere.Play(new HeardThing { name = HeardHere.Canoe, at = Afloat(world).at, loud = KnockLoud, pitch = 0.9f }, ear);
         var call = LastBoatSigns.Calls(said, was, world);
         if (call == BoatCall.None) return;
         mouth ??= TalkHum.MouthOf(home.alive.Folk.people[HomeCast.Neth], home.alive.life.people[HomeCast.Neth].row);
-        Hums.Said(new HumLine { notes = LastBoatVoice.Notes(call), mouth = mouth, moment = ++calls, carries = LastBoatVoice.Carries }, () => Afloat(GameClock.World, out _) + Vector3.up);
+        Hums.Said(new HumLine { notes = LastBoatVoice.Notes(call), mouth = mouth, moment = ++calls, carries = LastBoatVoice.Carries }, () => Afloat(GameClock.World).at + Vector3.up);
     }
 }

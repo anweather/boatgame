@@ -335,7 +335,7 @@ this.Does(6, A);
 return true;
 }
 if (ai) { return false;
-}this.Goes(G, 0.8999999761581421, A, LastBoat_TurnOf(Vector2_op_Subtraction(this.Pair.near, G)));
+}this.Goes(G, 0.8999999761581421, A, ((Vector2_op_Subtraction(G, q).magnitude > 4) ? null : LastBoat_TurnOf(Vector2_op_Subtraction(this.Pair.near, G))));
 this.Does(2, A);
 return true;
 }
@@ -506,110 +506,132 @@ let aE = LastBoatSigns_Up(aC.does, aH, $f((A % 1000)));
 return ($1 = Mathf_Clamp01($f(aH / 0.800000011920929)), $f(0.800000011920929 + $f($f(aE - 0.800000011920929) * Mathf_Clamp01($1))));
 }
 }
-function LastBoatSigns_StrokeEvery(aC, A) { let $1, $2, $3, $4, $5; { return ($1 = aC.does, ($1 === 3 || $1 === 7) ? (($f(Vector2_op_Subtraction(aC.to, aC.from).magnitude - ($2 = $f($f(Math.max(0, (A - aC.leg))) * aC.pace), $3 = Vector2_op_Subtraction(aC.to, aC.from).magnitude, (($2 < $3) ? $2 : $3))) < 0.05000000074505806) ? 0 : 1.5) : $1 === 2 ? (($f(Vector2_op_Subtraction(aC.to, aC.from).magnitude - ($4 = $f($f(Math.max(0, (A - aC.leg))) * aC.pace), $5 = Vector2_op_Subtraction(aC.to, aC.from).magnitude, (($4 < $5) ? $4 : $5))) < 0.05000000074505806) ? 0 : 1.7000000476837158) : $1 === 5 ? 2.0999999046325684 : $1 === 0 ? (((A % 9) < 4.5) ? 1.5 : 0) : true ? 0 : $throw('SwitchExpressionException'));
+function LastBoatSigns_StrokeEvery(aC, A) { let $1, $2, $3, $4, $5; { return ($1 = aC.does, $1 === 3 ? 1.5 : $1 === 7 ? (($f(Vector2_op_Subtraction(aC.to, aC.from).magnitude - ($2 = $f($f(Math.max(0, (A - aC.leg))) * aC.pace), $3 = Vector2_op_Subtraction(aC.to, aC.from).magnitude, (($2 < $3) ? $2 : $3))) < 0.05000000074505806) ? 0 : 1.5) : $1 === 2 ? (($f(Vector2_op_Subtraction(aC.to, aC.from).magnitude - ($4 = $f($f(Math.max(0, (A - aC.leg))) * aC.pace), $5 = Vector2_op_Subtraction(aC.to, aC.from).magnitude, (($4 < $5) ? $4 : $5))) < 0.05000000074505806) ? 0 : 1.7000000476837158) : $1 === 5 ? 2.0999999046325684 : $1 === 0 ? (((A % 9) < 4.5) ? 1.5 : 0) : true ? 0 : $throw('SwitchExpressionException'));
 }
 }
-function LastBoatSigns_Strokes(aC, aD, aE) { { let aF = LastBoatSigns_StrokeEvery(aC, aE);
-return (((aC.evening === 1) && (aF > 0)) && (Math.floor((aD / aF)) !== Math.floor((aE / aF))));
+function LastBoatSigns_StrokeTime(aC, A) { { let aF = LastBoatSigns_StrokeEvery(aC, A);
+if ((aF <= 0)) { return NaN;
+}if ((aC.does === 0)) { return $f($f($f($f((A % 9)) / aF) * 1.5) + $f($f($f((Math.floor((A / 9)) % 2)) * 12) * 0.5));
+}let aI = $f(((A - aC.doing) / aF));
+return $f(((aC.does === 5) ? (-aI) : aI) * 1.5);
+}
+}
+function LastBoatSigns_Strokes(aC, aD, aE) { { if (!(aC.evening === 1)) { return false;
+}let aJ = LastBoatSigns_StrokeTime(aC, aD);
+let aK = LastBoatSigns_StrokeTime(aC, aE);
+if (Number.isNaN(aK)) { return false;
+}return ((Number.isNaN(aJ) || ((aD < aC.doing) && (aC.does !== 0))) ? (aC.does !== 5) : PaddleStroke_Dips(aJ, aK));
 }
 }
 function LastBoatSigns_Swing(aC, A) { let $1; { let ar = $f((A % 1000));
 let aH = $f((A - aC.doing));
-let aI = $f(Math.sin($f($f($f(ar * 2) * 3.1415927410125732) / 3.4000000953674316)));
-return ($1 = aC.does, $1 === 0 ? $f(0.8999999761581421 * aI) : $1 === 1 ? $f(0.11999999731779099 * aI) : $1 === 2 ? $f($f(0.8999999761581421 * aI) * Mathf_Clamp01($f(Vector2_op_Subtraction(aC.to, aC.At(A)).magnitude / 28))) : $1 === 4 ? $f(1.2000000476837158 * $f(Math.sin($f($f($f(aH * 2) * 3.1415927410125732) / 0.8999999761581421)))) : $1 === 6 ? $f(0.699999988079071 * $f(Math.sin($f($f($f(aH * 2) * 3.1415927410125732) / 2.200000047683716)))) : $1 === 5 ? $f(0.4000000059604645 * aI) : true ? $f(0.029999999329447746 * aI) : $throw('SwitchExpressionException'));
+let aL = $f(Math.sin($f($f($f(ar * 2) * 3.1415927410125732) / 3.4000000953674316)));
+return ($1 = aC.does, $1 === 0 ? $f(0.8999999761581421 * aL) : $1 === 1 ? $f(0.11999999731779099 * aL) : $1 === 2 ? $f($f(0.8999999761581421 * aL) * Mathf_Clamp01($f(Vector2_op_Subtraction(aC.to, aC.At(A)).magnitude / 28))) : $1 === 4 ? $f(1.2000000476837158 * $f(Math.sin($f($f($f(aH * 2) * 3.1415927410125732) / 0.8999999761581421)))) : $1 === 6 ? $f(0.699999988079071 * $f(Math.sin($f($f($f(aH * 2) * 3.1415927410125732) / 2.200000047683716)))) : $1 === 5 ? $f(0.4000000059604645 * aL) : true ? $f(0.029999999329447746 * aL) : $throw('SwitchExpressionException'));
 }
 }
 function LastBoatSigns_Up(P, aH, A) { let $1, $2; { return ($1 = P, $1 === 0 ? $f(0.550000011920929 + $f(0.3499999940395355 * ($2 = $f(Math.sin($f($f($f(A * 2) * 3.1415927410125732) / 7))), ((0 > $2) ? 0 : $2)))) : $1 === 1 ? (($f(aH % 7) < 4) ? 1.25 : 0.550000011920929) : $1 === 2 ? 0.949999988079071 : ($1 === 3 || $1 === 7) ? 1.25 : $1 === 4 ? 1.25 : $1 === 6 ? 1 : true ? 0.550000011920929 : $throw('SwitchExpressionException'));
 }
 }
-function LastBoatVoice_Notes(aJ) { let $1; { return ($1 = aJ, $1 === 1 ? LastBoatVoice_where : $1 === 2 ? LastBoatVoice_again : $1 === 3 ? LastBoatVoice_nearly : $1 === 4 ? LastBoatVoice_yes : $1 === 5 ? LastBoatVoice_no : $1 === 6 ? LastBoatVoice_home : $1 === 7 ? LastBoatVoice_there : true ? LastBoatVoice_none : $throw('SwitchExpressionException'));
+function LastBoatVoice_Notes(aM) { let $1; { return ($1 = aM, $1 === 1 ? LastBoatVoice_where : $1 === 2 ? LastBoatVoice_again : $1 === 3 ? LastBoatVoice_nearly : $1 === 4 ? LastBoatVoice_yes : $1 === 5 ? LastBoatVoice_no : $1 === 6 ? LastBoatVoice_home : $1 === 7 ? LastBoatVoice_there : true ? LastBoatVoice_none : $throw('SwitchExpressionException'));
 }
 }
 function LastBoatWater_OnRow(ac, U, aq) { { let h = ac.Seaward;
-let aK = Vector2_Dot(h, U.home.Seaward);
-if ((aK < 0.20000000298023224)) { return U.Place(aq, ((U.Aside(ac.near) > 0) ? 1000 : (-1000)));
-}return Vector2_op_Addition(ac.near, Vector2_op_Multiply_Vector2_Single(h, $f($f(aq - U.Seaward(ac.near)) / aK)));
+let aN = Vector2_Dot(h, U.home.Seaward);
+if ((aN < 0.20000000298023224)) { return U.Place(aq, ((U.Aside(ac.near) > 0) ? 1000 : (-1000)));
+}return Vector2_op_Addition(ac.near, Vector2_op_Multiply_Vector2_Single(h, $f($f(aq - U.Seaward(ac.near)) / aN)));
 }
 }
 function LeadingLine_Bearing(h) { { return $f($f(Math.atan2(h.x, h.y)) * 57.295780181884766);
 }
 }
-function Seeded_Finish(aL) { { { (aL = ((aL ^ (aL >>> 15)) >>> 0));
-(aL = (Math.imul(aL, 739982445) >>> 0));
-(aL = ((aL ^ (aL >>> 12)) >>> 0));
-(aL = (Math.imul(aL, 695872825) >>> 0));
-(aL = ((aL ^ (aL >>> 15)) >>> 0));
-return Seeded_Fraction(aL);
+function PaddleStroke_Dips(aD, aE) { { if (((aE === aD) || (Math.abs($f(aE - aD)) > 1.5))) { return false;
+}let aO = (aE < aD);
+let aw = (aO ? 0.41999998688697815 : 0);
+let aJ = $i(Math.floor($f($f(aD / 1.5) - aw)));
+let aK = $i(Math.floor($f($f(aE / 1.5) - aw)));
+let aP = (aO ? aJ : aK);
+return ((aJ !== aK) && (((((aP % 4 | 0) + 3 | 0) + 1 | 0) % 4 | 0) !== 3));
+}
+}
+function Seeded_Finish(aQ) { { { (aQ = ((aQ ^ (aQ >>> 15)) >>> 0));
+(aQ = (Math.imul(aQ, 739982445) >>> 0));
+(aQ = ((aQ ^ (aQ >>> 12)) >>> 0));
+(aQ = (Math.imul(aQ, 695872825) >>> 0));
+(aQ = ((aQ ^ (aQ >>> 15)) >>> 0));
+return Seeded_Fraction(aQ);
 }
 }
 }
-function Seeded_Fraction(aL) { { return $f($f((((aL & 16777215) >>> 0) | 0)) / 16777216);
+function Seeded_Fraction(aQ) { { return $f($f((((aQ & 16777215) >>> 0) | 0)) / 16777216);
 }
 }
-function Seeded_Unit_Int32_Int32_Int32(aM, V, r) { { { return Seeded_Finish((((((Math.imul((aM >>> 0), 2654435761) >>> 0) ^ (Math.imul(((V + 1 | 0) >>> 0), 2246822519) >>> 0)) >>> 0) ^ (Math.imul(((r + 1 | 0) >>> 0), 3266489917) >>> 0)) >>> 0));
+function Seeded_Unit_Int32_Int32_Int32(aR, V, r) { { { return Seeded_Finish((((((Math.imul((aR >>> 0), 2654435761) >>> 0) ^ (Math.imul(((V + 1 | 0) >>> 0), 2246822519) >>> 0)) >>> 0) ^ (Math.imul(((r + 1 | 0) >>> 0), 3266489917) >>> 0)) >>> 0));
 }
 }
 }
-function Mathf_Abs_Single(aN) { { return Math.abs(aN);
+function Mathf_Abs_Single(aS) { { return Math.abs(aS);
 }
 }
 function Mathf_Atan2(aA, az) { { return $f(Math.atan2(aA, az));
 }
 }
-function Mathf_Clamp_Single_Single_Single(aO, aP, aQ) { { if ((aO < aP)) { (aO = aP);
-} else { if ((aO > aQ)) { (aO = aQ);
-}}return aO;
+function Mathf_Clamp_Single_Single_Single(aT, aU, aV) { { if ((aT < aU)) { (aT = aU);
+} else { if ((aT > aV)) { (aT = aV);
+}}return aT;
 }
 }
-function Mathf_Clamp01(aO) { { if ((aO < 0)) { return 0;
-}if ((aO > 1)) { return 1;
-}return aO;
-}
-}
-function Mathf_DeltaAngle(aR, aS) { let $1; { let aT = ($1 = $f(aS - aR), Mathf_Clamp_Single_Single_Single($f($1 - $f($f(Math.floor($f($1 / 360))) * 360)), 0, 360));
-if ((aT > 180)) { (aT = $f(aT - 360));
+function Mathf_Clamp01(aT) { { if ((aT < 0)) { return 0;
+}if ((aT > 1)) { return 1;
 }return aT;
 }
 }
-function Mathf_Floor(aN) { { return $f(Math.floor(aN));
+function Mathf_DeltaAngle(aW, aX) { let $1; { let aY = ($1 = $f(aX - aW), Mathf_Clamp_Single_Single_Single($f($1 - $f($f(Math.floor($f($1 / 360))) * 360)), 0, 360));
+if ((aY > 180)) { (aY = $f(aY - 360));
+}return aY;
 }
 }
-function Mathf_Lerp(aU, aV, ar) { { return $f(aU + $f($f(aV - aU) * Mathf_Clamp01(ar)));
+function Mathf_Floor(aS) { { return $f(Math.floor(aS));
 }
 }
-function Mathf_Max_Single_Single(aU, aV) { { return ((aU > aV) ? aU : aV);
+function Mathf_FloorToInt(aS) { { return $i(Math.floor(aS));
 }
 }
-function Mathf_Min_Single_Single(aU, aV) { { return ((aU < aV) ? aU : aV);
+function Mathf_Lerp(aZ, ba, ar) { { return $f(aZ + $f($f(ba - aZ) * Mathf_Clamp01(ar)));
 }
 }
-function Mathf_Repeat(ar, aW) { { return Mathf_Clamp_Single_Single_Single($f(ar - $f($f(Math.floor($f(ar / aW))) * aW)), 0, aW);
+function Mathf_Max_Single_Single(aZ, ba) { { return ((aZ > ba) ? aZ : ba);
 }
 }
-function Mathf_RoundToInt(aN) { { return $i($round(aN));
+function Mathf_Min_Single_Single(aZ, ba) { { return ((aZ < ba) ? aZ : ba);
 }
 }
-function Mathf_Sin(aN) { { return $f(Math.sin(aN));
+function Mathf_Repeat(ar, bb) { { return Mathf_Clamp_Single_Single_Single($f(ar - $f($f(Math.floor($f(ar / bb))) * bb)), 0, bb);
 }
 }
-function Vector2_Dot(aX, aY) { { return $f($f(aX.x * aY.x) + $f(aX.y * aY.y));
+function Mathf_RoundToInt(aS) { { return $i($round(aS));
 }
 }
-function Vector2_op_Multiply_Vector2_Single(aU, aZ) { { return new Vector2().$new($f(aU.x * aZ), $f(aU.y * aZ));
+function Mathf_Sin(aS) { { return $f(Math.sin(aS));
 }
 }
-function Vector2_op_Addition(aU, aV) { { return new Vector2().$new($f(aU.x + aV.x), $f(aU.y + aV.y));
+function Vector2_Dot(bc, bd) { { return $f($f(bc.x * bd.x) + $f(bc.y * bd.y));
 }
 }
-function Vector2_op_Subtraction(aU, aV) { { return new Vector2().$new($f(aU.x - aV.x), $f(aU.y - aV.y));
+function Vector2_op_Multiply_Vector2_Single(aZ, be) { { return new Vector2().$new($f(aZ.x * be), $f(aZ.y * be));
 }
 }
-function Vector2_op_Division_Vector2_Single(aU, aZ) { { return new Vector2().$new($f(aU.x / aZ), $f(aU.y / aZ));
+function Vector2_op_Addition(aZ, ba) { { return new Vector2().$new($f(aZ.x + ba.x), $f(aZ.y + ba.y));
 }
 }
-function Vector2_op_Equality(aX, aY) { { let ba = $f(aX.x - aY.x);
-let bb = $f(aX.y - aY.y);
-return ($f($f(ba * ba) + $f(bb * bb)) < 9.999999439624929E-11);
+function Vector2_op_Subtraction(aZ, ba) { { return new Vector2().$new($f(aZ.x - ba.x), $f(aZ.y - ba.y));
+}
+}
+function Vector2_op_Division_Vector2_Single(aZ, be) { { return new Vector2().$new($f(aZ.x / be), $f(aZ.y / be));
+}
+}
+function Vector2_op_Equality(bc, bd) { { let bf = $f(bc.x - bd.x);
+let bg = $f(bc.y - bd.y);
+return ($f($f(bf * bf) + $f(bg * bg)) < 9.999999439624929E-11);
 }
 }
 function Vector2_get_zero() { { return new Vector2().$new(0, 0);

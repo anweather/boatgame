@@ -37,6 +37,16 @@ public static class Program
             foreach (string line in BoatEvenings.Seen(seed, int.Parse(args[2]))) Console.WriteLine(line);
             return;
         }
+        if (args[1] == "ways")
+        {
+            foreach (string line in GoodWays.Of(seed, int.Parse(args[2]))) Console.WriteLine(line);
+            return;
+        }
+        if (args[1] == "boat-lamps")
+        {
+            Console.WriteLine(BoatEvenings.Lamps(seed, args[2]));
+            return;
+        }
         if (args[1] == "boat-shore")
         {
             Console.WriteLine(BoatEvenings.Shore(seed));

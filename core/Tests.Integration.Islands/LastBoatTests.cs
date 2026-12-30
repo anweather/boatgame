@@ -350,5 +350,30 @@ public class LastBoatTests
     }
 
     [Test]
+    public void HePaddlesWhenHeMovesAndHisCanoeAnswersAndHisLightIsInTheBowThen()
+    {
+        var night = Out();
+        night.Goes(20f, low);
+        Assert.IsTrue(float.IsNaN(LastBoatSigns.StrokeTime(night.Said, night.world)), "the stream carries him");
+        Assert.AreEqual(0f, LastBoatSigns.OnTheBow(night.Said, night.world), 1e-3f);
+        while (night.Said.does != BoatDoes.Comes) night.Goes(1f, low, behind);
+        int dips = 0;
+        double began = night.world;
+        for (; night.world < began + 30.0;)
+        {
+            double was = night.world;
+            night.Goes(LastBoat.Tick, low, behind);
+            if (night.Said.does is not (BoatDoes.Comes or BoatDoes.Inside)) break;
+            if (LastBoatSigns.Strokes(night.Said, was, night.world)) dips++;
+            Assert.IsFalse(float.IsNaN(LastBoatSigns.StrokeTime(night.Said, night.world)));
+            var a = LastBoatSigns.Answers(night.Said, night.world);
+            Assert.That(a.ahead, Is.InRange(0f, 0.35f));
+            Assert.Less(Mathf.Abs(a.roll) + Mathf.Abs(a.yaw), 7f);
+        }
+        Assert.That(dips, Is.InRange(13, 17), "three strokes of four beats, one every second and a half");
+        Assert.AreEqual(1f, LastBoatSigns.OnTheBow(night.Said, night.world), 1e-3f);
+    }
+
+    [Test]
     public void WhereNoGoodWayRunsHeIsNotLate() => Assert.IsNull(LastBoatHome.WaterOf(HomeVillageLaid.PlanOf(IslandPlan.Home(17))));
 }

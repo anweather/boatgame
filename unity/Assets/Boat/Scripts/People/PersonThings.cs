@@ -109,6 +109,7 @@ public static class PersonThings
                 s.Bowl(up * -0.3f, 0.05f, 0.062f, 0.13f, 8, glow, glow, glow, 0.95f);
                 return s.Tube(up * -0.17f, up * -0.13f, 0.068f, 0.02f, 8, dark);
             case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.Make(s, t, pale, dark, fish, sail);
+            case PersonThing.Paddle: return PaddlingHands.Make(s, pale, wood);
             case PersonThing.Blanket: return Blanket(s, onTheBack);
             case PersonThing.BlanketOnTheSide: return Blanket(s, onTheSide);
             case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
@@ -250,6 +251,7 @@ public static class PersonThings
         switch (t)
         {
             case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.At(t, p);
+            case PersonThing.Paddle: return PaddlingHands.Held(p);
             case PersonThing.Cup:
             {
                 var palm = p.whole[PersonBones.Hand(1)] * p.frame.points[1];

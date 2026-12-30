@@ -1,4 +1,4 @@
-// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <first> boats <last>` a line a world; `first-hour <first> boat-seen <last>` how much of the good way in a lamp is seen from, with the palms and without; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without, under the slow sun as the game has it.
+// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <first> boats <last>` a line a world; `first-hour <first> boat-seen <last>` how much of the good way in a lamp is seen from, with the palms and without; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-lamps <file>` the two lamps of such a moment as the bench's words; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without, under the slow sun as the game has it.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -95,10 +95,22 @@ public static class BoatEvenings
         var at = said.At(world);
         File.WriteAllLines(file, new[] { FormattableString.Invariant($"{world:0.00}"), said.Text, FormattableString.Invariant($"{crew.Lamp.x:0.00} {crew.Lamp.y:0.00} {(crew.Carried ? 1 : 0)} {crew.At.x:0.00} {crew.At.y:0.00}") });
         yield return FormattableString.Invariant($"hour {crew.Home.alive.HourAt(t):0.000}, he {said.does} at {at} facing {said.Facing(world) * Mathf.Rad2Deg:0}, light up {LastBoatSigns.Lifted(said, world):0.00} aside {LastBoatSigns.Swing(said, world):0.00}");
-        var canoe = crew.Home.Afloat(world, 0f, 0f, out float facing);
+        var canoe = crew.Home.Rides(world, 0f, 0f);
         var her = crew.Home.alive.life.Now(crew.Home.alive.life.people[HomeCast.Zer], t);
-        yield return FormattableString.Invariant($"his lamp {crew.Home.HisLamp(world, canoe, facing)}, she {(her.walks ? "walks" : her.stay?.post?.place)} at {her.at}");
+        yield return FormattableString.Invariant($"his lamp {crew.Home.HisLamp(world, canoe)}, she {(her.walks ? "walks" : her.stay?.post?.place)} at {her.at}");
         yield return FormattableString.Invariant($"low lamp {crew.Home.LampAt} stands {crew.Home.LampStands(world, t)}, theirs {crew.Lamp}, player {crew.At}, seaward {crew.Home.water.home.Seaward}, reef {crew.Home.water.reef:0}, landing {crew.Home.water.landing}");
+    }
+
+    public static string Lamps(int seed, string file)
+    {
+        var told = File.ReadAllLines(file);
+        double world = double.Parse(told[0], System.Globalization.CultureInfo.InvariantCulture);
+        var said = LastBoatSaid.Read(told[1]);
+        said.day = Day;
+        var home = LastBoatHome.Of(Evenings.Village(seed, Day), said);
+        var canoe = home.Rides(world, 0f, 0f);
+        Vector3 his = home.HisLamp(world, canoe), hers = home.LampAt;
+        return FormattableString.Invariant($"lamp:{his.x:0.00}:{his.y:0.00}:{his.z:0.00}+lamp:{hers.x:0.00}:{hers.y:0.00}:{hers.z:0.00} canoe {canoe.at.x:0.00} {canoe.at.z:0.00}");
     }
 
     public static IEnumerable<string> Slow(int seed)

@@ -2037,6 +2037,8 @@ People/LiveWay.cs
 People/MovePlayer.cs
 People/OpenPalm.cs
 People/OverTheEdge.cs
+People/PaddleStroke.cs
+People/PaddlingHands.cs
 People/PeoplePicked.cs
 People/PeoplePoses.cs
 People/PersonActing.cs

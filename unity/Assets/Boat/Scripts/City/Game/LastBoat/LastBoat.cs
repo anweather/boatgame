@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The last boat, as a plain rule with no chance in it (-last-boat; docs/work/reviews/the-last-boat): an old man lies outside the reef in the dark and sees nothing of the shore but lamps. One lamp tells him where home is and not where the gap is, so he holds his own light up and waits, and lets the stream carry him slowly along the reef and back, for a palm may stand before a second lamp from where he lies. Two, one behind and above the other, are a line: he paddles sideways until they stand one over the other for him, and then comes in along it, for as long as they stand so; where a palm or a brow hides one of the two for some boat's lengths he holds his course (BehindATree), but a lamp taken away sends him back. Where that line leads onto the reef he hears it break, waves his light, backs out and will not take that line again; a line too far to the side for him he takes for no better; where it leads through the gap he is home, and past the reef he needs no lamp. Nobody need: at daybreak he sees the gap and comes in by himself. A lamp the village carries about to show him (shows) counts only while the crew has no pair of its own, and steadies him without bringing him in, for it does not stay. Stepped by the machine that keeps the world; what he does is said by LastBoatSaid, how it looks and sounds by LastBoatSigns.
+// The last boat, as a plain rule with no chance in it (-last-boat; docs/work/reviews/the-last-boat): an old man lies outside the reef in the dark and sees nothing of the shore but lamps. One lamp tells him where home is and not where the gap is, so he holds his own light up and waits, and lets the stream carry him slowly along the reef and back, for a palm may stand before a second lamp from where he lies. Two, one behind and above the other, are a line: he paddles along the reef, his canoe turned that way, until they stand one over the other for him, and then comes in along it, for as long as they stand so; where a palm or a brow hides one of the two for some boat's lengths he holds his course (BehindATree), but a lamp taken away sends him back. Where that line leads onto the reef he hears it break, waves his light, backs out and will not take that line again; a line too far to the side for him he takes for no better; where it leads through the gap he is home, and past the reef he needs no lamp. Nobody need: at daybreak he sees the gap and comes in by himself. A lamp the village carries about to show him (shows) counts only while the crew has no pair of its own, and steadies him without bringing him in, for it does not stay. Stepped by the machine that keeps the world; what he does is said by LastBoatSaid, how it looks and sounds by LastBoatSigns.
 public struct BoatLamp
 {
     public Vector2 at;
@@ -14,7 +14,7 @@ public sealed class LastBoat
     public const float Tick = 0.25f, From = 19.6f, Latest = 22f, Daybreak = 5.4f, NoticesWithin = 90f, NearFor = 3f, FirstDay = 1f;
     public const float SeenTo = 450f, BehindBy = 6f, AboveBy = 0.08f, WidestApart = 40f, HasIt = 0.35f, Loses = 1.6f, Sure = 1.5f, Unsure = 2.5f, BehindATree = 12f, Glimpsed = 4f, Carried = 0.5f, CarriedAfter = 8f;
     public const float Sideways = 0.9f, Paddles = 1.3f, Backing = 0.9f, Drifts = 0.3f, DriftsTo = 12f, FarthestAside = 60f, BeginsAside = 34f, Moved = 1f;
-    public const float Ahead = 12f, HearsItBreak = 9f, WavesFor = 4f, ShakesFor = 3f, AnotherLine = 2.5f, StepsOut = 5f;
+    public const float Ahead = 12f, HearsItBreak = 9f, WavesFor = 4f, ShakesFor = 3f, AnotherLine = 2.5f, StepsOut = 5f, TurnsWithin = 4f;
 
     public LastBoatSaid said = new();
     public readonly LastBoatWater water;
@@ -195,7 +195,7 @@ public sealed class LastBoat
             return true;
         }
         if (settled) return false;
-        Goes(to, Sideways, clock, TurnOf(Pair.near - to));
+        Goes(to, Sideways, clock, (to - at).magnitude > TurnsWithin ? null : TurnOf(Pair.near - to));
         Does(BoatDoes.Seeks, clock);
         return true;
     }

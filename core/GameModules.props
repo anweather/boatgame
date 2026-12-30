@@ -660,6 +660,8 @@
     <GameModuleFile Include="$(Game)People/FirmPlaces.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/FolkManners.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAboard.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PaddleStroke.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PaddlingHands.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAtArms.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HeldFast.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/LadderPace.cs"                                 Module="people" />
