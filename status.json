@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T02:19:20-07:00",
+ "at": "2026-12-30T02:55:58-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,30 @@
  },
  "log": [
   {
+   "title": "New play build is made",
+   "line": "Being checked",
+   "at": "2026-12-30T02:50:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed"
+  },
+  {
+   "title": "Things to see out at sea",
+   "line": "2nd round on",
+   "at": "2026-12-30T02:50:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/the-sea-on-the-way"
+  },
+  {
+   "title": "Hens loose, a night for two",
+   "line": "Built, untried",
+   "at": "2026-12-30T02:43:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/first-evening-for-two"
+  },
+  {
+   "title": "A lighter start in memory",
+   "line": "Built, untried",
+   "at": "2026-12-30T02:41:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/memory-at-start"
+  },
+  {
    "title": "Cleaner code underneath",
    "line": "For the Mac next",
    "at": "2026-12-30T02:15:00-07:00",
@@ -130,30 +154,6 @@
    "line": "2nd round on",
    "at": "2026-12-30T00:48:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1770"
-  },
-  {
-   "title": "The Mac's big merge",
-   "line": "In main version",
-   "at": "2026-12-30T00:39:00-07:00",
-   "url": "https://github.com/anweather/boatgame/commits/develop"
-  },
-  {
-   "title": "Rivers and brooks as one",
-   "line": "Built, untried",
-   "at": "2026-12-30T00:33:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1756"
-  },
-  {
-   "title": "Real people in the cities",
-   "line": "Built, untried",
-   "at": "2026-12-30T00:26:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/people-close"
-  },
-  {
-   "title": "Castle island, second pass",
-   "line": "Built, untried",
-   "at": "2026-12-30T00:04:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1823"
   }
  ]
 }
