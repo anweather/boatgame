@@ -781,6 +781,7 @@
     <GameModuleFile Include="$(Game)Talk/PersonDay.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SaidOfTheBoard.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/ShoreOwed.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Singers.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                    Module="talk" />

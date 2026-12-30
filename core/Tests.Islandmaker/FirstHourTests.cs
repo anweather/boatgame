@@ -73,6 +73,41 @@ public class FirstHourTests
     }
 
     [Test]
+    public void AGameSavedBetweenTakingTheJobAndHearingOfItStillHearsIt()
+    {
+        round.Tells(-1, 3, TalkKind.First);
+        var kept = new SpokenBook();
+        kept.Take(round.book.Text());
+        round = new TalkRound(home) { book = kept, saysHowTimePasses = true };
+        var said = Hears(30.0);
+        Assert.AreEqual(1, said.Count);
+        StringAssert.Contains("sit", said[0].ToLowerInvariant());
+        Assert.IsEmpty(Hears(30.0), "once");
+    }
+
+    [Test]
+    public void AShoreOwedForTheFirstJobIsToldAfterALoadToo()
+    {
+        KnownHere.From = _ => new ShoreTold { number = 7 };
+        try
+        {
+            round.Tells(-1, 3, TalkKind.Shore);
+            var kept = new SpokenBook();
+            kept.Take(round.book.Text());
+            round = new TalkRound(home) { book = kept };
+            int told = 0;
+            for (double until = now + 60.0; now < until; now += 0.2)
+                foreach (var s in round.Step(now, stands, new[] { new Hearer { id = 0, facing = Vector2.down } }))
+                    if (s.kind == (int)TalkKind.Shore) told++;
+            Assert.AreEqual(1, told);
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test]
     public void ByNightTheyHearOfTheMorningAndOfTheSeaAfterIt()
     {
         At(21f);

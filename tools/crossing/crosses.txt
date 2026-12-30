@@ -2391,6 +2391,7 @@ Talk/Needs.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
+Talk/ShoreOwed.cs
 Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs
