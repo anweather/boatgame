@@ -163,6 +163,24 @@ public class CastleShownTests
     }
 
     [Test]
+    public void TurningTheHeadOnTheCastleIslandLeavesNothingToSweepUp()
+    {
+        var stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at));
+        var eye = new Vector3(-81f, 12f, -91f);
+        stands.Pick(eye, Vector3.forward, 50f, 1f);
+        var near = stands.kinds.SelectMany(k => k.levels.SelectMany((l, n) => l.places.Select(m => (k, n, m)))).ToList();
+        long was = System.GC.GetAllocatedBytesForCurrentThread();
+        stands.Pick(eye, Vector3.forward, 50f, 1f);
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - was, 2000);
+        foreach (var (k, n, m) in near)
+        {
+            float size = k.sizes[k.stands.IndexOf(m)];
+            float far = new Vector3(m.m03 - eye.x, m.m13 + k.high * size * 0.5f - eye.y, m.m23 - eye.z).magnitude / size;
+            Assert.IsTrue(far < k.levels[n].upto && (n == 0 || far >= k.levels[n - 1].upto), $"{k.tree} at {far}");
+        }
+    }
+
+    [Test]
     public void PlantsComeInTheLeafShadersNumbersAndOnlyWhatIsSeenIsDrawn()
     {
         var stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at));
