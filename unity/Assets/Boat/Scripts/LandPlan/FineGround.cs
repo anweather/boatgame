@@ -142,7 +142,11 @@ public sealed class FineGround
         var (at, t, grid) = (sown.at, sown.squares, sown.grid);
         var shown = new Color[grid.Count];
         var stands = new Vector3[grid.Count];
-        GridRows.Each(grid.Count, p => (shown[p], stands[p]) = (coarse(grid[p]), Node(heights, grid[p] % n, grid[p] / n)));
+        GridRows.Each(grid.Count, p =>
+        {
+            shown[p] = coarse(grid[p]);
+            stands[p] = Node(heights, grid[p] % n, grid[p] / n);
+        });
         var v = new Vector3[at.Count];
         var c = new Color[at.Count];
         var w = new float[at.Count];
