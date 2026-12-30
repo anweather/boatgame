@@ -143,6 +143,18 @@ public class WornValleyTests
     }
 
     [Test]
+    public void TheMountainsKeptAsAFileAreTheOnesWorkedOut()
+    {
+        var kept = WornKept.Read(IsleFileGroundTests.Folder(), was);
+        Assert.That(kept, Is.Not.Null, "worn.bin is not there, or not of this isle");
+        int off = 0;
+        for (int k = 0; k < was.w * was.h; k++)
+            if (kept.Units(k) != worn.ground.Units(k) || kept.LookOf(k % was.w, k / was.w) != worn.ground.LookOf(k % was.w, k / was.w)) off++;
+        Assert.That(off, Is.Zero, "worn.bin is old: dotnet run --project core/Experiments/E1770 -c Release -- worn-file unity/Assets/StreamingAssets/ValleyIsle");
+        Assert.That((kept.highest, kept.lowest, kept.Worn), Is.EqualTo((worn.ground.highest, worn.ground.lowest, true)));
+    }
+
+    [Test]
     public void TheRockKeepsOutOfTheRiver()
     {
         var world = new IslandWorld();

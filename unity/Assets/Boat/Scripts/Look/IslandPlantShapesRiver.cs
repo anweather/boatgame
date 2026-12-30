@@ -1,9 +1,10 @@
 using UnityEngine;
+using static IslandPlantPalette;
 
 // The Valley Island's own trees (#1770), two with their feet in the wet: the alder, two or three straight stems from one foot under a narrow dark crown, and the willow, a short thick trunk under a wide pale one whose twigs hang at its rim; each with a drawn edge out of the downs' leaf sheet, dyed, and plain; the ash is the oak in a cooler green.
 public static partial class IslandPlantShapes
 {
-    static readonly Color AshDye = new(0.66f, 0.84f, 0.8f, 1f), AlderDye = new(0.62f, 0.8f, 0.72f, 1f), WillowDye = new(0.84f, 1.02f, 1.3f, 1f), AlderDeep = new(0.05f, 0.09f, 0.035f), AlderLit = new(0.15f, 0.23f, 0.08f), WillowDeep = new(0.13f, 0.17f, 0.08f), WillowLit = new(0.33f, 0.39f, 0.2f), RiverBark = new(0.17f, 0.14f, 0.11f), RiverBarkTop = new(0.27f, 0.24f, 0.2f);
+    static readonly Color AshDye = new(0.66f, 0.84f, 0.8f, 1f), AlderDye = new(0.62f, 0.8f, 0.72f, 1f), WillowDye = new(0.84f, 1.02f, 1.3f, 1f), AlderDeep = new(0.05f, 0.09f, 0.035f), AlderLit = new(0.15f, 0.23f, 0.08f), WillowDeep = new(0.13f, 0.17f, 0.08f), WillowLit = new(0.33f, 0.39f, 0.2f);
 
     static float AlderHigh(int shape) => shape == 0 ? 10.5f : shape == 1 ? 8.6f : 12f;
 
@@ -118,7 +119,7 @@ public static partial class IslandPlantShapes
         {
             float a = s * 2f * Mathf.PI / stems + shape, tall = high * (s == 0 ? 1f : b.U(0.72f, 0.9f)), lean = b.U(0.6f, 1.1f);
             Vector3 foot = Round(a) * 0.12f - V(0f, 0.3f, 0f), top = Round(a) * lean + V(0f, tall * 0.96f, 0f);
-            b.Stem(foot, top, 0.17f, RiverBark);
+            b.Stem(foot, top, 0.17f, OakBark);
             for (int k = 0; k < tiers; k++)
             {
                 float t = k / (tiers - 1f), r = Mathf.Lerp(1.75f, 0.6f, t * t) * b.U(0.85f, 1.12f);
@@ -132,14 +133,14 @@ public static partial class IslandPlantShapes
     {
         var b = new PlantBrush(70500 + shape * 47);
         var fork = V(0.5f + 0.5f * shape, 2.3f, 0.1f);
-        b.Stem(V(0f, -0.4f, 0f), fork, 0.45f, RiverBark);
+        b.Stem(V(0f, -0.4f, 0f), fork, 0.45f, OakBark);
         int limbs = shape == 1 ? 6 : 5;
         for (int k = 0; k < limbs + 2; k++)
         {
             bool limb = k < limbs;
             float a = k * 2f * Mathf.PI / limbs;
             var at = fork + Round(a) * (limb ? b.U(2.1f, 3.1f) : 0.8f) + V(0f, limb ? b.U(1.7f, 2.8f) : 3.9f, 0f);
-            if (level != Level.Far && limb) b.Stem(fork, at, 0.12f, RiverBarkTop);
+            if (level != Level.Far && limb) b.Stem(fork, at, 0.12f, OakBarkTop);
             Leafy(b, at, b.U(1.5f, 1.95f), level, WillowDeep, WillowLit);
         }
         return b.Done(0.5f);

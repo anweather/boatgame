@@ -52,7 +52,7 @@ public sealed class ValleyIsleDress
     public readonly List<ValleyPlace> places = new();
     IsleFileGround ground;
 
-    public void Wear() => ground = WornValley.Of(ground, places.ConvertAll(p => p.at));
+    public void Wear(string folder = null) => ground = folder != null && WornKept.Read(folder, ground) is { } kept ? kept : WornValley.Of(ground, places.ConvertAll(p => p.at));
 
     public void Floor() => ground = ValleyFloor.Of(ground, RiverIn(ground));
 
@@ -111,7 +111,7 @@ public sealed class ValleyIsleDress
     public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false)
     {
         var dress = Of(IsleFileGround.Read(folder).Eased(river));
-        if (worn) dress.Wear();
+        if (worn) dress.Wear(river ? folder : null);
         if (worn && river) dress.Floor();
         var under = dress.Ground;
         if (!river)

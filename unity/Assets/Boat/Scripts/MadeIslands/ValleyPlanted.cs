@@ -3,7 +3,7 @@ using UnityEngine;
 // The Valley Island handed what grows on it (#1770, ValleyLife), with the river it grows by: its planting for the world's wind and its ground's colours. Without -worn-valley and -river-to-follow nobody asks for it and the isle keeps the shore plants every island had.
 public static class ValleyPlanted
 {
-    public const float TrackWear = 0.55f;
+    public const float TrackWear = 0.42f;
 
     public static System.Func<IslandPlan, PlantedIsland> Hand(RiverGround ground, IsleFileGround under, ValleyIsleDress dress)
     {

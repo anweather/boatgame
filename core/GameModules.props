@@ -384,6 +384,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LayerPage.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LakeSheet.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LakeGrowth.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallGrowth.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
@@ -513,6 +514,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Worn/IsleFileReshaped.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/IsleFileSand.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/OneGround.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Worn/WornKept.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/ValleyFloor.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValley.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs"                    Module="landplan" />
@@ -1812,6 +1814,9 @@
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyPlanted.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyLife.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/ValleyLifeCover.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/ValleyLifeStood.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/ValleyLifeTracks.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ViewTrails.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WornValleyCliffs.cs"                      Module="islandmaker" />
