@@ -28,8 +28,10 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   (30 unless set), stopping on the very moment of dawn or dusk: the host's `Hurrying` moves the world's time ahead
   (`GameClock.MoveAhead`), which every crew machine follows (`Assets/Boat/Scripts/Play/CLAUDE.md`).
 - **The night waits** (`Sky/NightWaits.cs`, with `-first-evening` or `-last-boat`): in the deep of the night the sky's hour, not `World`, goes at a third of its pace while a crew is at the evening's doings. The host's
-  `Sky.NightWaits` carries it beside the first day's wait, every machine follows, and it is laid into `HourShift` when the night is done; a save made meanwhile has it in its shift. Whatever waits for a moment of `World` at
-  dawn is told how long was held (`EveningWaits`, `LastBoat.Waits`).
+  `Sky.NightWaits` carries it beside the first day's wait and every machine follows. It is **never laid into `HourShift`**: the weather's plans are kept by that, and moving it takes away a fog bank between two frames and
+  makes every plan again (some 14 s of computing round one village). It is given back in the deep hours of later nights, half as quick again while anybody is up and three times while all lie down, and a save holds it (`SaveGame.nightWaits`).
+  So there are two shifts: `HourShift` for what asks the weather's plans, `NightShift` for what asks where the sun is (the stop at dawn, the gull's day, the dinosaurs' hours). A village's day is made again at about five in the morning
+  when the night has moved it. Whatever waits for a moment of `World` at dawn is told how long was held, less than nought when it is given back (`EveningWaits`, `LastBoat.Waits`).
 - The multiplier makes the whole game faster, physics too (Shift F5). F4 puts
   both the hurried world and the multiplier back.
 - The weather runs on its own time made from `World` (`Pace.Weather`,

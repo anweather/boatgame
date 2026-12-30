@@ -182,7 +182,8 @@ public sealed class TownTalkInPlay : MonoBehaviour
         {
             nextSign = GameClock.Next(SignEvery);
             var (seed, at, settings, pace) = (theSky.Seed, folk.town.centre, told.settings, Pace.Settings);
-            reading = Task.Run(() => TalkTowns.SignAt(seed, at, world, settings, pace));
+            float shift = NightWaits.PlansShift(theSky.HourShift);
+            reading = Task.Run(() => TalkTowns.SignAt(seed, at, world, settings, pace, shift));
         }
         if (reading is not { IsCompletedSuccessfully: true }) return;
         sign = reading.Result;

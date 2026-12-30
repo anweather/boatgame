@@ -190,7 +190,7 @@ public class LastBoatTests
         }
         Assert.AreEqual("", new LastBoatSaid().Text);
         Assert.AreEqual(LastEvening.Not, LastBoatSaid.Read("").evening);
-        foreach (string bad in new[] { "1 2", "x", night.Said.Text + " 1", night.Said.Text.Replace("1 ", "9 ") }) Assert.IsNull(LastBoatSaid.Read(bad));
+        foreach (string bad in new[] { "1 2", "x", night.Said.Text + " 1", "9" + night.Said.Text[1..] }) Assert.IsNull(LastBoatSaid.Read(bad));
         var half = Out();
         while (half.Said.does != BoatDoes.Comes) half.Goes(1f, low, behind);
         half.Goes(9f, low, behind);
@@ -267,12 +267,12 @@ public class LastBoatTests
         {
             world += LastBoat.Tick;
             lamps.Clear();
-            home.Lamps(t, lamps);
+            home.Lamps(world, t, lamps);
             if (lamps.Any(l => l.shows)) shown += LastBoat.Tick;
             if (t > at + 20f) lamps.Add(second);
             home.rule.Step(world, 1, alive.HourAt(t), true, home.Dawn(world, t), true, lamps);
             home.Step(world, t);
-            if (Zer().StayAt(t) is { Walks: false } s) places.Add(s.post.place);
+            if (home.Zers(world, alive.life.Now(Zer(), t)) is { seen: true, walks: false } n) places.Add(n.stay.post.place);
             if (float.IsNaN(landed) && home.rule.said.does == BoatDoes.Ashore) landed = t;
             foreach (var who in new[] { Neth(alive), Zer() })
                 for (int k = 1; k < who.stays.Count; k++) Assert.GreaterOrEqual(who.stays[k].from, who.stays[k - 1].to - 0.02f, $"{who.name} is in one place at a time");
@@ -284,7 +284,7 @@ public class LastBoatTests
         Assert.Less((stepped - home.water.landing).magnitude, 1.5f);
         var later = HomeVillageAlive.PlaceAt(Neth(alive).StayAt(landed + 40f), landed + 40f);
         Assert.Greater((later - home.water.landing).magnitude, 15f, "walking home");
-        Assert.IsFalse(home.LampStands(t), "she takes her lamp home");
+        Assert.IsFalse(home.LampStands(world, t), "she takes her lamp home");
         var morrow = LastBoatHome.Of(Evenings.Village(seed, 2), home.rule.said, home.water);
         Assert.IsNotNull(morrow.alive.life.people[HomeCast.Neth].StayAt(at), "the evening after he sits at the fire");
         Assert.IsTrue(home.rule.said.TellsOf(2) && !home.rule.said.TellsOf(1));

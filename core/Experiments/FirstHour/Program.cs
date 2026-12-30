@@ -27,6 +27,11 @@ public static class Program
             foreach (string line in args[1] == "boat" ? BoatEvenings.Of(seed) : args[1] == "boats" ? BoatEvenings.Worlds() : BoatEvenings.Slow(seed)) Console.WriteLine(line);
             return;
         }
+        if (args[1] == "after")
+        {
+            foreach (string line in DaysAfter.Of(seed)) Console.WriteLine(line);
+            return;
+        }
         if (args[1] == "boat-shore")
         {
             Console.WriteLine(BoatEvenings.Shore(seed));

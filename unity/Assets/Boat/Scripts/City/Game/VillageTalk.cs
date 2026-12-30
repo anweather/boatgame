@@ -188,7 +188,8 @@ public sealed class VillageTalk
         {
             nextSign = GameClock.Next(SignEvery);
             var pace = Pace.Settings;
-            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace));
+            float shift = NightWaits.PlansShift(SkyInScene.Handed.HourShift);
+            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace, shift));
         }
         if (reading is { IsCompletedSuccessfully: true })
         {

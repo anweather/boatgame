@@ -138,10 +138,11 @@ public partial class PauseMenu
         var landing = new List<Vector2> { LeapPlanned.Flat(save.feet) };
         if (save.raftThere) landing.Add(LeapPlanned.Flat(save.raftAt));
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
-        float shift = FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits);
+        var (shift, behind) = NightWaits.Loaded(NightWaits.Wanted, FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits), save.nightWaits);
         yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, shift), "loading a save");
         GameClock.MoveWorldTo(save.world);
-        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits, theSky.InScene.NightWaits) = (shift, 0f, 0f);
+        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits, theSky.InScene.NightWaits) = (shift, 0f, behind);
+        NightWaits.Kept.Read(NightWaits.Written(behind));
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);

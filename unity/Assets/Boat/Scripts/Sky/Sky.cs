@@ -101,6 +101,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float NightWaits { get; set; }
 
+    public float NightShift => Shift + NightWaits;
+
     float Waits => DayWaits + NightWaits;
 
     public double Days => Pace.Settings.Days(GameClock.World, Shift + Waits);
@@ -597,7 +599,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
-        if ((FirstDayWaiting || NightWaits != 0f) && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + Waits) / 24.0, Pace.Settings[SunPace.NightPace]));
+        if ((FirstDayWaiting || global::NightWaits.Wanted) && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + Waits) / 24.0, Pace.Settings[SunPace.NightPace]));
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;

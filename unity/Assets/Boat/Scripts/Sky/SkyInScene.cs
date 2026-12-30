@@ -15,6 +15,7 @@ public sealed class SkyInScene : ISky
     public int Seed => Here ? Now.seed : Sky.DefaultSeed;
     public float Hour => Here ? Now.HourHere : 0f;
     public float HourShift => Here ? Now.HourShift : 0f;
+    public float NightShift => Here ? Now.NightShift : 0f;
     public float Latitude => Here ? Now.Latitude : Sky.DefaultLatitude;
     public float CloudBase => Here ? Now.cloudBase : Sky.DefaultCloudBase;
     public bool DrivesSea => Here && Now.driveSea;

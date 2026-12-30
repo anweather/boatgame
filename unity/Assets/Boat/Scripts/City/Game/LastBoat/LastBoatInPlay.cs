@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The last boat in play (-last-boat, off), beside home's people (VillagePeople), and the night that waits for whoever is at the evening's doings (NightWaits), the hens' too: hands LastBoat every light one can carry that burns (a torch, a lidded lamp, the camp's lamp) and the old woman's; the machine that keeps the world decides and tells what changed, and again every few seconds for whoever comes late. Draws his canoe, his small light and the lamp on its stake, seats him in it, and lets him be heard. One day's people follow another at midnight, so how it stands is kept between them (LastBoatKept).
+// The last boat in play (-last-boat, off), beside home's people (VillagePeople), and the night that waits for whoever is at the evening's doings (NightWaits), the hens' too: hands LastBoat every light one can carry that burns (a torch, a lidded lamp, the camp's lamp) and the old woman's; the machine that keeps the world decides and tells what changed, and again every few seconds for whoever comes late. Draws his canoe, his small light and the lamp on its stake, seats him in it, and lets him be heard. For a friend at home while whoever keeps the world is aboard or far off it goes on undrawn (Watches). One day's people follow another at midnight, so how it stands is kept between them (LastBoatKept).
 public sealed class LastBoatInPlay
 {
     public const float TellsAgainEvery = 3f, HensWithin = 60f, LampGlows = 0.05f, SmallestSeen = 0.0024f, HisReach = 9f, HisBright = 1.4f, StakeThick = 0.035f, StrokeLoud = 0.35f, StrokeNear = 9f, StrokeFar = 150f, KnockLoud = 0.5f;
 
     readonly Transform root;
     readonly Material glass, wood;
-    readonly NightWaits night = new();
+    static NightWaits night => NightWaits.Kept;
     readonly List<BoatLamp> lamps = new();
     readonly List<Vector2> feet = new(), feetWere = new();
     readonly MaterialPropertyBlock tint = new();
@@ -32,12 +32,12 @@ public sealed class LastBoatInPlay
         glass = KitDrawn.Material(CityLooks.LampGlass);
         wood = KitDrawn.Material(CityLooks.DarkWood);
         Shared.LateBoat.told = hears = text => told = text;
+        if (SkyInScene.Handed.InScene is { } sky) night.Read(NightWaits.Written(sky.NightWaits));
     }
 
     public void Dispose()
     {
         if (Shared.LateBoat.told == hears) Shared.LateBoat.told = null;
-        LaysTheNight();
         if (root != null) Object.Destroy(root.gameObject);
     }
 
@@ -47,7 +47,7 @@ public sealed class LastBoatInPlay
 
     public void Lives(LastBoatHome with)
     {
-        home = with;
+        home = with?.Follows(home);
         Again = false;
         if (home == null) return;
         home.rule.said = LastBoatKept.Now.said;
@@ -56,6 +56,14 @@ public sealed class LastBoatInPlay
 
     public void Step(double world, float t, VillageBeasts beasts)
     {
+        Watches(world, t, beasts);
+        if (home == null) return;
+        Shown(world, t);
+        Heard(world);
+    }
+
+    public void Watches(double world, float t, VillageBeasts beasts)
+    {
         Hears();
         float seconds = double.IsNaN(last) || world < last ? 0f : (float)(world - last);
         last = world;
@@ -63,8 +71,6 @@ public sealed class LastBoatInPlay
         if (home != null) Boat(world, t);
         if (Shared.Keeper) Night(seconds, beasts);
         if (home == null) return;
-        Shown(world, t);
-        Heard(world);
         var said = home.rule.said;
         if (!Shared.Keeper || !Shared.Joined || !Shared.Together || said.evening == LastEvening.Not || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsAgainEvery);
@@ -77,7 +83,6 @@ public sealed class LastBoatInPlay
         {
             LastBoatKept.Now.said = Standing;
             LastBoatKept.Now.loaded = null;
-            night.Laid();
             Again = LastBoatSwitch.On;
         }
         if (told != null && !Shared.Keeper && LastBoatSaid.Read(told) is { } said)
@@ -102,7 +107,7 @@ public sealed class LastBoatInPlay
         if (feet.Count != feetWere.Count) return;
         float moved = GameClock.Step * NightWaits.Moves;
         for (int i = 0; i < feet.Count; i++)
-            if ((feet[i] - feetWere[i]).magnitude > moved) night.Stirred();
+            if ((feet[i] - feetWere[i]).magnitude > moved && (home == null || home.Near(feet[i]))) night.Stirred();
     }
 
     bool Any(System.Func<Vector2, bool> near) => feet.Exists(f => near(f));
@@ -113,7 +118,7 @@ public sealed class LastBoatInPlay
         if (now != tick && Shared.Keeper)
         {
             tick = now;
-            Lit(t);
+            Lit(world, t);
             float hour = home.alive.HourAt(t);
             bool fair = !home.alive.WetAt(hour) && !HensKept.Now.said.Shown;
             if (home.rule.Step(world, home.alive.day, hour, fair, home.Dawn(world, t), Any(home.Near), lamps)) nextTell = 0f;
@@ -122,10 +127,10 @@ public sealed class LastBoatInPlay
         home.Step(world, t);
     }
 
-    void Lit(float t)
+    void Lit(double world, float t)
     {
         lamps.Clear();
-        home.Lamps(t, lamps);
+        home.Lamps(world, t, lamps);
         float level = SkyFaces.SeaLevel;
         void Burns(Vector3 at) => lamps.Add(new BoatLamp { at = Flat(at), high = at.y - level });
         foreach (var torch in Torch.All)
@@ -141,22 +146,13 @@ public sealed class LastBoatInPlay
         if (sky == null || !sky.dayByClock) return;
         bool hens = beasts?.HensOut is { Going: true } out_ && Any(f => (f - out_.foot).magnitude < HensWithin), boat = home != null && home.rule.said.Out && Any(home.Near), going = hens || boat;
         float hour = sky.HourAt(GameClock.World);
-        float held = night.Step(seconds, hour, going, Pace.Settings.DaySeconds);
-        if (held > 0f)
+        float held = night.Step(seconds, hour, going, Pace.Settings.DaySeconds, seconds > GameClock.Step * NightWaits.HurriedFrom);
+        if (held != 0f)
         {
             beasts?.EveningWaits(held);
             if (home != null && home.rule.said.Out) home.rule.Waits(held);
         }
         sky.NightWaits = night.Behind;
-        if (night.Done(hour, going)) LaysTheNight();
-    }
-
-    void LaysTheNight()
-    {
-        var sky = SkyInScene.Handed.InScene;
-        if (sky == null || night.Behind == 0f) return;
-        sky.NightWaits = 0f;
-        sky.HourShift += night.Laid();
     }
 
     Vector3 Afloat(double world, out float facing)
@@ -166,12 +162,17 @@ public sealed class LastBoatInPlay
         return home.Afloat(world, SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(new Vector3(at.x, level, at.y)) : level, level, out facing);
     }
 
-    public LiveNow Seated(int person, LiveNow n) => person != HomeCast.Neth || home == null || !home.rule.said.Out ? n : home.Seated(GameClock.World, Afloat(GameClock.World, out float facing), facing);
+    public LiveNow Seated(int person, LiveNow n)
+    {
+        if (home == null || !home.rule.said.Out) return n;
+        if (person == HomeCast.Zer) return home.Zers(GameClock.World, n);
+        return person == HomeCast.Neth ? home.Seated(GameClock.World, Afloat(GameClock.World, out float facing), facing) : n;
+    }
 
     void Shown(double world, float t)
     {
         var said = home.rule.said;
-        bool there = said.evening is LastEvening.Out or LastEvening.In || said.evening == LastEvening.Over && said.day + 1 >= home.alive.day && said.does == BoatDoes.Ashore, lit = said.Out, stands = home.LampStands(t);
+        bool there = said.evening is LastEvening.Out or LastEvening.In || said.evening == LastEvening.Over && said.day + 1 >= home.alive.day && said.does == BoatDoes.Ashore, lit = said.Out, stands = home.LampStands(world, t);
         if (there && canoe == null) Makes();
         if (canoe != null && canoe.gameObject.activeSelf != there) canoe.gameObject.SetActive(there);
         if (there)

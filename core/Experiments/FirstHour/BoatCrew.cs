@@ -51,7 +51,7 @@ public sealed class BoatCrew
         book.Add(FormattableString.Invariant($"{world - (double.IsNaN(Began) ? world : Began),5:0} s {what}"));
     }
 
-    public void Midnight(LastBoatHome next) => home = next;
+    public void Midnight(LastBoatHome next) => home = next.Follows(home);
 
     float High(Vector2 p, bool held) => home.water.height(p) + (held ? HeldHigh : StandsHigh);
 
@@ -59,7 +59,7 @@ public sealed class BoatCrew
     {
         world = now;
         lamps.Clear();
-        home.Lamps(t, lamps);
+        home.Lamps(now, t, lamps);
         var rule = home.rule;
         if (rule.said.Out && kind != BoatKind.Idle) Acts();
         if (kind != BoatKind.Idle) lamps.Add(new BoatLamp { at = Lamp, high = High(Lamp, carried) });

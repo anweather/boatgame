@@ -1,14 +1,14 @@
 using System.Globalization;
 using UnityEngine;
 
-// Where the last boat is and what he in it does (-last-boat), as the machine that keeps the world says it and every other hears it: how far the evening is, what he does and since when on the world's clock, from where to where and how fast. Where he is at any moment is a sum of these alone (At), so a friend, one who comes late and a save all have the same boat. Its text is what is sent and kept.
+// Where the last boat is and what he in it does (-last-boat), as the machine that keeps the world says it and every other hears it: how far the evening is, what he does and since when on the world's clock, from where to where and how fast, and how long after his first call his wife stood by her lamp (listens; nought till she does). Where he is at any moment is a sum of these alone (At), so a friend, one who comes late and a save all have the same boat. Its text is what is sent and kept.
 public enum LastEvening { Not, Out, In, Over }
 
 public enum BoatDoes { Lost, One, Seeks, Comes, Breaks, Backs, Refuses, Inside, Ashore }
 
 public sealed class LastBoatSaid
 {
-    public const int Version = 1, Fields = 15;
+    public const int Version = 2, Fields = 16;
     public const float Turns = 0.8f;
 
     public LastEvening evening;
@@ -17,7 +17,7 @@ public sealed class LastBoatSaid
     public bool helped;
     public double since, until, doing, leg;
     public Vector2 from, to;
-    public float pace, faces, facedAt;
+    public float pace, faces, facedAt, listens;
 
     public bool Out => evening == LastEvening.Out;
 
@@ -37,7 +37,7 @@ public sealed class LastBoatSaid
 
     static string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
-    public string Text => evening == LastEvening.Not ? "" : string.Join(" ", N(Version), N((int)evening), N((int)does), N(day), N(tries), N(helped ? 1 : 0), N(since), N(until), N(doing), N(leg), N(from.x), N(from.y), N(to.x), N(to.y), N(pace), N(faces), N(facedAt));
+    public string Text => evening == LastEvening.Not ? "" : string.Join(" ", N(Version), N((int)evening), N((int)does), N(day), N(tries), N(helped ? 1 : 0), N(since), N(until), N(doing), N(leg), N(from.x), N(from.y), N(to.x), N(to.y), N(pace), N(faces), N(facedAt), N(listens));
 
     public static LastBoatSaid Read(string text)
     {
@@ -51,7 +51,7 @@ public sealed class LastBoatSaid
         return new LastBoatSaid
         {
             evening = (LastEvening)(int)n[1], does = (BoatDoes)(int)n[2], day = (int)n[3], tries = (int)n[4], helped = n[5] > 0.5, since = n[6], until = n[7], doing = n[8], leg = n[9],
-            from = new((float)n[10], (float)n[11]), to = new((float)n[12], (float)n[13]), pace = (float)n[14], faces = (float)n[15], facedAt = (float)n[16],
+            from = new((float)n[10], (float)n[11]), to = new((float)n[12], (float)n[13]), pace = (float)n[14], faces = (float)n[15], facedAt = (float)n[16], listens = (float)n[17],
         };
     }
 }

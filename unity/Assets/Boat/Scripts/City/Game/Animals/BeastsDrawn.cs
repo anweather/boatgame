@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A place's animals in play (#99, -village-animals), beside its people (VillagePeople): each frame told where the crew and the people are, posed and written as one mesh on a worker and drawn the frame it is done, one draw and its shadow. At home the hand's few deeds are done here with no new button and told to the crew, the fish that lie are handed over, the dog hears of the sails, is known by whom he knows, and has a body to be stepped over; and what they are heard to say is asked for by name.
+// A place's animals in play (#99, -village-animals), beside its people (VillagePeople): each frame told where the crew and the people are, posed and written as one mesh on a worker and drawn the frame it is done, one draw and its shadow. At home the hand's few deeds are done here with no new button and told to the crew, the fish that lie are handed over, the dog hears of the sails, is known by whom he knows, and has a body to be stepped over; and the hens' evening goes on for a friend who is at home while whoever keeps the world is not (Watches); and what they are heard to say is asked for by name.
 public sealed class BeastsDrawn
 {
     public const string Putting = "BeastsDrawn.Put", Asking = "BeastsDrawn.Ask", VisitsKept = "dog.visits.";
@@ -99,6 +99,7 @@ public sealed class BeastsDrawn
         if ((new Vector2(eye.x, eye.z) - herd.middle).magnitude > Reach + herd.round)
         {
             Released();
+            Watches(world, t, cam, eye);
             return;
         }
         if (drawing == null || drawing.IsCompleted)
@@ -122,6 +123,16 @@ public sealed class BeastsDrawn
         reaches = false;
         if (pointed && Crews.Here is { } me) me.LooseAt = null;
         pointed = false;
+    }
+
+    public void Watches(double world, float t, Camera cam, Vector3 eye)
+    {
+        if (evening == null || !Shared.Keeper || drawing is { IsCompleted: false }) return;
+        using var cost = Cost.Of(Asking);
+        Crew(cam, eye);
+        if (!EveningWatch.AnyAtHome(crew, herd.middle, Reach + herd.round)) return;
+        told.RemoveAll(d => d.deed == Taking && evening.Hand(d.which, d.who, d.take, d.at, world));
+        evening.Step(world, t, crew);
     }
 
     void Moment(double world, float t, Camera cam, Vector3 eye)

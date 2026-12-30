@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home on the evening of the last boat (-last-boat; LastBoat): where the good way in runs and where the low lamp stands, and what the old pair does among the village's other people. On a day he may be late old Neth goes down to the water in the afternoon and is not at the fire. When his call comes Zer walks down with a lamp, hangs it on a stake in the sand and listens; now and then she takes her lantern up the slope behind it, a little to one side, and his light grows steady while she stands there, so that a crew sees what a second lamp does, and comes down again, for she is old. She stays till he is in, and as he lands they walk home together. All of it is laid as stays from what was said (LastBoatSaid), so every machine, a late friend and a save have the same two people. No good way in, no such evening.
+// Home on the evening of the last boat (-last-boat; LastBoat): where the good way in runs and where the low lamp stands, and what the old pair does among the village's other people. On a day he may be late old Neth goes down to the water in the afternoon and is not at the fire. When his call comes Zer walks down with a lamp, hangs it on a stake in the sand and listens; now and then she takes her lantern up the slope behind it, a little to one side, and his light grows steady while she stands there, so that a crew sees what a second lamp does, and comes down again, for she is old. She stays till he is in, and as he lands they walk home together. All of it is laid as stays from what was said (LastBoatSaid), so every machine, a late friend and a save have the same two people. What she does by the water goes by the world's own seconds and not by the village's hours, for the night may wait for the crew (NightWaits) and she would climb at a third of a walk. No good way in, no such evening.
 public sealed class LastBoatHome
 {
     public const float Leaves = 14f, GivesUp = 7f, Pace = 1.3f, Slowly = 0.95f, StandsDown = 6f, ListensFor = 24f, ShowsFor = 26f, BetweenShows = 50f, Rests = 120f, LampBeside = 0.7f, StandsOff = 1.5f, StakeHigh = 0.95f, LanternHigh = 1.05f, HouseRoom = 0.6f, TheirRoom = 0.6f, Draught = 0.13f, Long = 4.6f;
@@ -12,10 +12,12 @@ public sealed class LastBoatHome
     public readonly LastBoat rule;
     public readonly Vector2 lampAt, stands;
     public readonly Vector2? showsAt;
-    readonly LivePerson neth, zer;
+    readonly LivePerson neth, zer, up;
     readonly List<LiveStay> nethsDay, zersDay;
-    double zerFor = double.NaN, homeFor = double.NaN;
-    float zerThere = float.PositiveInfinity, lampGone = float.PositiveInfinity;
+    double zerFor = double.NaN, homeFor = double.NaN, upFor = double.NaN;
+    Vector2? upAs;
+    LiveStay comes;
+    float lampGone = float.PositiveInfinity;
 
     LastBoatHome(HomeVillageAlive alive, LastBoatWater water, LastBoatSaid said)
     {
@@ -27,6 +29,7 @@ public sealed class LastBoatHome
         showsAt = ShowsFrom(side);
         neth = alive.life.people.Find(p => p.index == HomeCast.Neth);
         zer = alive.life.people.Find(p => p.index == HomeCast.Zer);
+        up = new LivePerson { index = zer.index, name = zer.name, row = zer.row, frame = zer.frame };
         nethsDay = new List<LiveStay>(neth.stays);
         zersDay = new List<LiveStay>(zer.stays);
         if (LastBoat.Due(said, alive.day) || said.Out && said.day == alive.day) GoesOut(alive.SecondsAt(Leaves));
@@ -111,9 +114,13 @@ public sealed class LastBoatHome
         {
             zerFor = said.since;
             float began = t - (float)(world - said.since);
-            if (said.day == alive.day && began >= 0f) ComesDown(began);
-            else zerThere = said.day == alive.day ? float.PositiveInfinity : 0f;
+            if (said.day == alive.day && began >= 0f)
+            {
+                float there = ComesDown(began);
+                if (said.listens <= 0f) said.listens = there - began;
+            }
         }
+        upAs = said.Out ? Up(world) is { } stay ? HomeVillageAlive.PlaceAt(stay, (float)(world - said.since)) : null : upAs;
         if (said.does != BoatDoes.Ashore || homeFor == said.doing) return;
         homeFor = said.doing;
         float landed = t - (float)(world - said.doing);
@@ -121,23 +128,24 @@ public sealed class LastBoatHome
         else lampGone = 0f;
     }
 
-    void ComesDown(float t)
+    float ComesDown(float t)
     {
         var from = Where(zer, zersDay, t);
         float leaves = t + StandsDown;
         var down = Walks(from, stands, leaves, Pace);
-        zerThere = down.to;
+        comes = Walks(from, stands, StandsDown, Pace);
         var stays = Until(zersDay, leaves);
         stays.Add(down);
-        Listening(stays, down.to, 24f * alive.secondsAnHour, 0);
+        stays.Add(Stay(Listening(), down.to, 24f * alive.secondsAnHour));
         alive.life.Instead(zer, stays);
+        return down.to;
     }
 
     void StaysOut()
     {
         var stays = new List<LiveStay>();
         float till = alive.SecondsAt(GivesUp);
-        Listening(stays, 0f, till, 2);
+        stays.Add(Stay(Listening(), 0f, till));
         var back = Walks(stands, Where(zer, zersDay, till + 60f), till, Slowly);
         stays.Add(back);
         foreach (var s in zersDay)
@@ -145,27 +153,49 @@ public sealed class LastBoatHome
         alive.life.Instead(zer, stays);
     }
 
-    void Listening(List<LiveStay> stays, float from, float till, int shown)
+    LivePost Listening() => Post(stands, water.home.Seaward, Listens, "a hand to the ear", "shading the eyes", "hailing");
+
+    LiveStay Up(double world)
     {
-        var sea = water.home.Seaward;
-        var listens = Post(stands, sea, Listens, "a hand to the ear", "shading the eyes", "hailing");
-        float now = from, next = from + ListensFor;
-        for (int k = shown; showsAt is { } up; k++)
+        var said = rule.said;
+        if (showsAt is not { } high || !said.Out || said.listens <= 0f || world >= said.until) return null;
+        if (up.stays.Count == 0 || upFor != said.since)
         {
-            var climbs = Straight(stands, up, next, Slowly);
-            var shows = Post(up, sea, Shows, "holding a lamp");
-            shows.steady = 1f;
-            shows.speaks = false;
-            var back = Straight(up, stands, climbs.to + ShowsFor, Slowly);
-            if (back.to > till - 10f) break;
-            stays.Add(Stay(listens, now, next));
-            stays.Add(climbs);
-            stays.Add(Stay(shows, climbs.to, climbs.to + ShowsFor));
-            stays.Add(back);
-            now = back.to;
-            next = now + (k < 1 ? BetweenShows : Rests);
+            upFor = said.since;
+            up.stays.Clear();
+            if (comes != null) up.stays.Add(comes);
+            var shows = Post(high, water.home.Seaward, Shows, "holding a lamp");
+            float next = said.listens + ListensFor, till = 24f * alive.secondsAnHour;
+            for (int k = 0; next < till; k++)
+            {
+                var climbs = Straight(stands, high, next, Slowly);
+                var back = Straight(high, stands, climbs.to + ShowsFor, Slowly);
+                up.stays.Add(climbs);
+                up.stays.Add(Stay(shows, climbs.to, back.from));
+                up.stays.Add(back);
+                next = back.to + (k < 1 ? BetweenShows : Rests);
+            }
         }
-        if (till > now) stays.Add(Stay(listens, now, till));
+        return up.StayAt((float)(world - said.since));
+    }
+
+    public LastBoatHome Follows(LastBoatHome before)
+    {
+        if (before != null) comes = before.comes;
+        return this;
+    }
+
+    bool ByTheWater(double world) => rule.said.listens > 0f && world - rule.said.since >= rule.said.listens;
+
+    public LiveNow Zers(double world, LiveNow n)
+    {
+        float since = (float)(world - rule.said.since);
+        var stay = Up(world);
+        if (!n.seen || stay == null && !(n.walks && rule.said.Out && ByTheWater(world))) return n;
+        stay ??= new LiveStay { from = rule.said.listens, to = float.PositiveInfinity, post = Listening() };
+        if (stay.Walks) return alive.life.Now(up, since);
+        var act = VillageLife.ActFor(stay.post.acts[0], stay.post.posture);
+        return new LiveNow { seen = act != null, at = stay.post.at, turn = Mathf.Atan2(stay.post.heading.x, stay.post.heading.y) * Mathf.Rad2Deg, act = act, actTime = since - stay.from, share = 1f, stay = stay };
     }
 
     void WalkHome(float landed)
@@ -173,9 +203,16 @@ public sealed class LastBoatHome
         float leaves = landed + LastBoat.StepsOut;
         Homeward(neth, nethsDay, water.landing, leaves, Vector2.zero);
         var stay = zer.stays.Find(s => s.from <= landed && s.to > landed);
-        bool down = stay != null && (HomeVillageAlive.PlaceAt(stay, landed) - stands).magnitude < 45f;
         lampGone = leaves + 1f;
-        if (down) Homeward(zer, zersDay, HomeVillageAlive.PlaceAt(stay, leaves < stay.to ? leaves : stay.to - 0.01f), leaves, water.home.Seaward * -TheirRoom);
+        if (stay == null || (HomeVillageAlive.PlaceAt(stay, landed) - stands).magnitude > 45f) return;
+        var at = upAs is { } there ? there : HomeVillageAlive.PlaceAt(stay, leaves < stay.to ? leaves : stay.to - 0.01f);
+        if (upAs != null)
+        {
+            var stays = Until(zer.stays, landed);
+            stays.Add(Stay(Post(at, water.home.Seaward, Listens, "a hand to the ear"), landed, leaves));
+            alive.life.Instead(zer, stays);
+        }
+        Homeward(zer, zersDay, at, leaves, water.home.Seaward * -TheirRoom);
     }
 
     void Homeward(LivePerson one, List<LiveStay> day, Vector2 from, float leaves, Vector2 off)
@@ -193,16 +230,16 @@ public sealed class LastBoatHome
         alive.life.Instead(one, stays);
     }
 
-    public bool LampStands(float t) => rule.said.evening is LastEvening.Out or LastEvening.In or LastEvening.Over && t >= zerThere && t < lampGone && (rule.said.evening != LastEvening.Over || lampGone < float.PositiveInfinity);
+    public bool LampStands(double world, float t) => ByTheWater(world) && t < lampGone && (rule.said.evening != LastEvening.Over || lampGone < float.PositiveInfinity);
 
     public Vector3 LampAt => On(lampAt) + Vector3.up * StakeHigh;
 
-    public Vector3? Lantern(float t) => zer.StayAt(t) is { Walks: false } s && s.post.place == Shows ? s.post.at + Vector3.up * LanternHigh : null;
+    public Vector3? Lantern(double world) => Up(world) is { Walks: false } s ? s.post.at + Vector3.up * LanternHigh : null;
 
-    public void Lamps(float t, List<BoatLamp> into)
+    public void Lamps(double world, float t, List<BoatLamp> into)
     {
-        if (LampStands(t)) into.Add(new BoatLamp { at = lampAt, high = LampAt.y });
-        if (Lantern(t) is { } l) into.Add(new BoatLamp { at = new Vector2(l.x, l.z), high = l.y, shows = true });
+        if (LampStands(world, t)) into.Add(new BoatLamp { at = lampAt, high = LampAt.y });
+        if (Lantern(world) is { } l) into.Add(new BoatLamp { at = new Vector2(l.x, l.z), high = l.y, shows = true });
     }
 
     public KitRecipe Canoe()

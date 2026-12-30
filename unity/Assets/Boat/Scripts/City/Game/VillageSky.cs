@@ -29,13 +29,13 @@ public sealed class VillageSky
 
     public static double Begins(Vector2 at, int day, TalkSettings s) => (day - s.startHour / 24.0 - Warmth.DaysEast(at.x)) * s.daySeconds;
 
-    public static VillageSky Of(int seed, Vector2 at, int day, TalkSettings s, PaceSettings pace)
+    public static VillageSky Of(int seed, Vector2 at, int day, TalkSettings s, PaceSettings pace, double behind = 0.0, float hourShift = 0f)
     {
-        double begins = Begins(at, day, s);
+        double begins = Begins(at, day, s) - behind * s.daySeconds;
         var systems = new WeatherCells.Systems();
         return Of(t =>
         {
-            var now = TalkTowns.Here(seed, at, begins + t, WalkedTime.Sky((float)(t * 24.0 / s.daySeconds)), pace, systems);
+            var now = TalkTowns.Here(seed, at, begins + t, WalkedTime.Sky((float)(t * 24.0 / s.daySeconds)), pace, systems, hourShift);
             return (now.rain, now.fog.look);
         }, (float)s.daySeconds);
     }

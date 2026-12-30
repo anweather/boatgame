@@ -84,7 +84,7 @@ public static class BoatEvenings
         var canoe = crew.Home.Afloat(world, 0f, 0f, out float facing);
         var her = crew.Home.alive.life.Now(crew.Home.alive.life.people[HomeCast.Zer], t);
         yield return FormattableString.Invariant($"his lamp {crew.Home.HisLamp(world, canoe, facing)}, she {(her.walks ? "walks" : her.stay?.post?.place)} at {her.at}");
-        yield return FormattableString.Invariant($"low lamp {crew.Home.LampAt} stands {crew.Home.LampStands(t)}, theirs {crew.Lamp}, player {crew.At}, seaward {crew.Home.water.home.Seaward}, reef {crew.Home.water.reef:0}, landing {crew.Home.water.landing}");
+        yield return FormattableString.Invariant($"low lamp {crew.Home.LampAt} stands {crew.Home.LampStands(world, t)}, theirs {crew.Lamp}, player {crew.At}, seaward {crew.Home.water.home.Seaward}, reef {crew.Home.water.reef:0}, landing {crew.Home.water.landing}");
     }
 
     public static IEnumerable<string> Slow(int seed)
