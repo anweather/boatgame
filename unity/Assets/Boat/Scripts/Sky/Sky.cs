@@ -607,6 +607,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
         highClouds.Set(SkyLooks.Shown);
         clearEvening.Set(SkyLooks.Shown, AfterglowStrength);
+        if (CloudsAtOnce.On) Shader.EnableKeyword(CloudsAtOnce.Keyword);
         if (NoStripes.On) Shader.SetKeyword(UnityEngine.Rendering.GlobalKeyword.Create(NoStripes.Keyword), NoStripes.Drawn(SkyLooks.Shown, true));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))

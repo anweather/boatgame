@@ -302,6 +302,7 @@ public static class CommandLine
         new("-no-shrine", "land", "off"),
         new("-no-skyline", "city", "off"),
         new("-no-small-standins", "world", "off"),
+        new("-clouds-at-once", "sky", "off: clouds are soft for up to half a second after a turn of the head, and dark upright lines can stand where land has just let go of them (on: each dot counts how often it was worked out, and the first times count for more)", "#1795"),
         new("-no-stripes", "sky", "off: faint level streaks can stand in far heaps under a big cloud's foot (on: each look at the clouds asks the weather map at places of its own, so nothing falls on the same rows)", "#1795"),
         new("-no-tree-standins", "look", "off"),
         new("-no-tree-pictures", "land", "off: a far tree is a picture of its near one; on: the old far shapes"),
