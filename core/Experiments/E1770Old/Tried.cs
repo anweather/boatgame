@@ -1,4 +1,4 @@
-// The islands near home that can wear and the eyes on them for the game itself (#1770): `near <world>` lists them, `try <world> <key ...>` writes the file a scripted player follows (-home-try <file>.isle.txt): from the raft, the beach, each land's own highest view, above and the houses, `come <world> <key ...>` the raft coming nearer from 2.6 km, and `walk <world> <on|off> <key ...>` the way from the landing to the view.
+// The islands near home that can wear and the eyes on them for the game itself (#1770): `near <world>` lists them, `try <world> <key ...>` writes the file a scripted player follows (-home-try <file>.isle.txt): from the raft, the beach, each land's own highest view, above and the houses, `leave <world> <key ...>` the raft going off to 2.3 km, and `walk <world> <on|off> <key ...>` the way from the landing to the view.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -89,7 +89,7 @@ public static class Tried
         }
     }
 
-    public static void Coming(int seed, int[] keys)
+    public static void Leaving(int seed, int[] keys)
     {
         Console.WriteLine("fair");
         foreach (int key in keys)
@@ -98,11 +98,11 @@ public static class Tried
             var top = EyesTold.Top(now);
             var shore = IslandCheck.Landings(was)[0].shore;
             var outward = (shore - new Vector2(top.x, top.z)).normalized;
-            for (float off = 2600f; off > 150f; off *= 0.7f)
+            for (float off = 300f; off < 2700f; off *= 1.4f)
             {
                 var eye = shore + outward * off;
-                if (off == 2600f) Console.WriteLine($"isle {p.recipe.biome.id} {N(p.centre.x, p.centre.y)} {N(eye.x, 2.2f, eye.y)}");
-                Console.WriteLine($"see {p.recipe.biome.id}-come-{off:0000} {N(eye.x, 6f, eye.y)} {N(top.x, top.y * 0.4f, top.z)} {N(Mathf.Clamp(45f * 600f / off, 12f, 60f))} 12");
+                if (off == 300f) Console.WriteLine($"isle {p.recipe.biome.id} {N(p.centre.x, p.centre.y)} {N(eye.x, 2.2f, eye.y)}");
+                Console.WriteLine($"see {p.recipe.biome.id}-off-{off:0000} {N(eye.x, 6f, eye.y)} {N(top.x, top.y * 0.4f, top.z)} {N(Mathf.Clamp(45f * 600f / off, 12f, 60f))} 12");
             }
         }
     }

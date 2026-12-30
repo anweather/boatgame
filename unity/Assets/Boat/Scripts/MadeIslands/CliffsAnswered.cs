@@ -23,7 +23,8 @@ public static class CliffsAnswered
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
         var biome = ground.shape.recipe.biome;
-        var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step));
+        var trail = ground.shape.recipe.Years > 0 ? CliffsKept.TrailOver(IslandGrowth.For(ground.shape, sites, worldSeed, GroundLayers.WeatherFrom(worldSeed), ground, PrevailingWind.From(worldSeed, plan.centre)), sites) : null;
+        var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step, trail));
         (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
         return asked;
     }
