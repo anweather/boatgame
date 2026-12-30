@@ -11,7 +11,7 @@ public sealed class WindGrown
     {
         IslandPlant.Oak, IslandPlant.Hawthorn, IslandPlant.UmbrellaThorn, IslandPlant.JarTree, IslandPlant.TreeMallow, IslandPlant.RedPine, IslandPlant.Birch, IslandPlant.FanTree, IslandPlant.ButtressTree,
         IslandPlant.BrowsedTree, IslandPlant.TreeFern, IslandPlant.Breadfruit, IslandPlant.TallBreadfruit, IslandPlant.Candlenut, IslandPlant.HillTree, IslandPlant.UncutTree, IslandPlant.Ironwood, IslandPlant.Pandanus,
-        IslandPlant.Bamboo, IslandPlant.BambooStand, IslandPlant.CrustedThorn, IslandPlant.DatePalm, IslandPlant.BrushTree, IslandPlant.RustIronwood,
+        IslandPlant.Bamboo, IslandPlant.BambooStand, IslandPlant.CrustedThorn, IslandPlant.DatePalm, IslandPlant.BrushTree, IslandPlant.RustIronwood, IslandPlant.Ohia,
     };
 
     static readonly HashSet<IslandPlant> low = new()

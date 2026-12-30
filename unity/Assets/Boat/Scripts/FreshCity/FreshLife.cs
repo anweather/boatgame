@@ -27,9 +27,8 @@ public sealed class FreshLife
             quay = harbour.shore, seaward = harbour.seaward, quayEnd = harbour.shore + harbour.seaward * (harbour.deepOff + PierPast), housesWanted = plots.Houses, landShare = 1f,
         };
         (plan.wornEdges, plan.boarded) = (!Boarded, Boarded);
-        plan.rock = Recipe.ground.rock;
+        (plan.rock, plan.hall) = (Recipe.ground.rock, Recipe.market.hall);
         (plan.floatingQuay, plan.lashed, plan.uncut) = (LashedGround.Ropes(Recipe), LashedGround.Ropes(Recipe), LashedGround.Of(Recipe));
-        plan.hall = Recipe.market.hall;
         plan.pans.AddRange(plots.pans);
         if (plots.hard is { } hard) plan.hards.Add(new SquareOblong(hard.at, hard.front, hard.wide, hard.deep));
         foreach (var w in level.read.land.whales)
@@ -176,6 +175,8 @@ public sealed class FreshLife
         plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
         return true;
     }
+
+    bool SitsFree(Vector2 at) => level.read.land.left == null || !level.InAWall(at, Levelled.WallThick) && !plan.plots.Exists(h => new SquareOblong(h.at, h.front, h.width, h.depth).Off(at) < 0.1f);
 
     static float U(Vector2 at, int salt) => Seeded.Unit(1794, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f), salt);
 
@@ -345,8 +346,7 @@ public sealed class FreshLife
                     var at = p.at + p.front * (p.deep * 0.5f + 2f) + side * ((k - 1) * 3f);
                     if (!Put("inn table", at, p.front, side)) continue;
                     var stood = plan.furniture[^1].at;
-                    plan.furniture.Add(new CityThing { kind = "inn bench", at = stood + p.front * 0.75f, facing = -p.front });
-                    plan.furniture.Add(new CityThing { kind = "inn bench", at = stood - p.front * 0.75f, facing = p.front });
+                    foreach (float off in new[] { 0.75f, -0.75f }) if (SitsFree(stood + p.front * off)) plan.furniture.Add(new CityThing { kind = "inn bench", at = stood + p.front * off, facing = off > 0f ? -p.front : p.front });
                 }
     }
 
@@ -395,6 +395,6 @@ public sealed class FreshLife
             shape.beds.Ran(r);
         }
         plan.wall = CityTowns.Without(plan, towns, () => CityWalls.Lay(shape, plan));
-        shape.fields.AddRange(districts.FieldPatches(shape.recipe.seed));
+        shape.fields.AddRange(districts.FieldsRound(plan, shape.recipe.seed));
     }
 }

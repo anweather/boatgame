@@ -1,4 +1,4 @@
-// Experiment #1794, cities made land first in the game's world. `choices <world> ...` writes the islands handed out with the game (Resources/CityRecipes/chosen.txt), with the kind that takes the city nearest home on its first line as it stands; `takes <kind> <seeds> [winds]` says which islands take a city, by seed and the way the weather comes; `stands <kind> <seeds>` lays each seed as the game's own world would, under its wind and with its slip, so that a recipe's seed is one the game can use; `ships <from> <to>` says which worlds have a city of old ships, the island it takes and what turned the others down; `floors <kind>:<world> -paved-streets` says where its paving lies twice or not at all; `folk <kind>:<world>` says who stands in the water, in a crowd or at the market; `where <from> <to>` says which kinds of city a world has and how far from home; `starts <kind>:<world>` says where each start of the page for the PC stands and how its places lie from there; `towns <kind> <town,town> <seed,seed>` lays a city's towns and says how each fares. dotnet run --project core/Experiments/E1794 -c Release -- choices 1
+// Experiment #1794, cities made land first in the game's world. `choices <world> ...` writes the islands handed out with the game (Resources/CityRecipes/chosen.txt), as they are and with -dirt-stays, -life-first and both, with the kind that takes the city nearest home on its first line as it stands; `takes <kind> <seeds> [winds]` says which islands take a city, by seed and the way the weather comes; `stands <kind> <seeds>` lays each seed as the game's own world would, under its wind and with its slip, so that a recipe's seed is one the game can use; `ships <from> <to>` says which worlds have a city of old ships, the island it takes and what turned the others down; `floors <kind>:<world> -paved-streets` says where its paving lies twice or not at all; `folk <kind>:<world>` says who stands in the water, in a crowd or at the market; `where <from> <to>` says which kinds of city a world has and how far from home; `starts <kind>:<world>` says where each start of the page for the PC stands and how its places lie from there; `towns <kind> <town,town> <seed,seed>` lays a city's towns and says how each fares. dotnet run --project core/Experiments/E1794 -c Release -- choices 1
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,8 +10,10 @@ public static class Program
 {
     const string Folder = "unity/Assets/Resources/CityRecipes", Chosen = Folder + "/chosen.txt";
 
-    public static void Main(string[] args)
+    public static void Main(string[] asked)
     {
+        var args = asked.Where(a => a != LifeFirst.Flag).ToArray();
+        if (args.Length < asked.Length) Given(true);
         if (args[0] == "choices") Choices(args.Skip(1).Select(int.Parse));
         if (args[0] == "towns") Towns(args[1], args[2].Split(','), args[3].Split(',').Select(int.Parse).ToArray());
         if (args[0] == "takes") Takes(args[1], int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 8);
@@ -27,16 +29,23 @@ public static class Program
         if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
 
+    static void Given(bool life) => typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, life ? new[] { LifeFirst.Flag } : Array.Empty<string>());
+
     static void Choices(IEnumerable<int> worlds)
     {
         string nearest = File.ReadLines(Chosen).First();
-        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Directory.GetFiles(Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), nearest, CityRecipes.TownsKept()), OfShips());
-        foreach (int world in worlds)
+        var lines = new SortedSet<string>(StringComparer.Ordinal);
+        for (int mix = 0; mix < 4; mix++)
         {
-            IslandWorld.Use(new IslandWorld());
-            WorldSites.Make(world, IslandLayout.All(world, IslandWorld.Current.HandMade(world)));
+            typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, mix / 2 == 1 ? new[] { LifeFirst.Flag } : Array.Empty<string>());
+            LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Directory.GetFiles(Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), nearest, CityRecipes.TownsKept(), mix % 2 == 1), OfShips());
+            foreach (int world in worlds)
+            {
+                IslandWorld.Use(new IslandWorld());
+                WorldSites.Make(world, IslandLayout.All(world, IslandWorld.Current.HandMade(world)));
+            }
+            lines.UnionWith(FirstIslands.Lines());
         }
-        var lines = FirstIslands.Lines();
         File.WriteAllText(Chosen, nearest + "\n" + string.Join("\n", lines) + "\n");
         Console.WriteLine($"{lines.Count} islands chosen");
     }

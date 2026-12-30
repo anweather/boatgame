@@ -1,7 +1,7 @@
 {
   "kind": "stilt-channel",
   "name": "Crabwater",
-  "town": {"by": "channel", "least": 260, "most": 620, "room": 56, "thing": "crab pot"},
+  "town": {"by": "channel", "least": 260, "most": 620, "room": 56, "thing": "crab pot", "seeks": "wood"},
   "landing": {"shape": "round"},
   "market": {"square": {"shape": "basin", "length": 26, "wide": 18, "deck": 5}, "hall": false, "radius": 9, "water": 0},
   "great": {

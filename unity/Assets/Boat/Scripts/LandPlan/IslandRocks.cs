@@ -74,6 +74,7 @@ public static class IslandRocks
             if (plan.path != null) BesideThePath(plan, made, stems, Ground, verts, tris);
             if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, Ground, verts, tris);
             if (plan.villageRound > 0f) OnTheHeadlands(plan, made, stems, Ground, verts, tris);
+            if (plan.made is ILeftByWater { Left: true } left) LeftByWater(plan, made, left.StonesLeft, stems, Ground, verts, tris);
             RockWeathering.Weathered(plan, made, Ground, peak, weatherFrom.normalized);
             if (laid.moved)
             {
@@ -113,7 +114,7 @@ public static class IslandRocks
             var normal = NormalAt(ground, local);
             float slope = Mathf.Sqrt(1f / (normal.y * normal.y) - 1f);
             if (!RockGround.Choose(plan, local, h, slope, peak, ground, U(plan, index, 3), out var kind)) return;
-            if (!RockGround.Clear(plan, local, stems)) return;
+            if (Ploughed(plan, local) || !RockGround.Clear(plan, local, stems)) return;
             var size = RockLump.SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
             if (!RockGround.OffThePath(plan, local, size.x)) return;
             found[k] = new Candidate { local = local, normal = normal, kind = kind, size = size };
@@ -134,6 +135,25 @@ public static class IslandRocks
             if (!RockLump.Lay(plan.seed * 7919 + index, kind, local, size, turn, ground, verts, tris, out var rock)) continue;
             made.rocks.Add(rock);
             if (kind == Kind.Column) Beside(plan, index, rock, made, stems, ground, verts, tris);
+        }
+    }
+
+    static bool Ploughed(IslandPlan plan, Vector2 local) => plan.planted?.living != null && plan.made != null && plan.made.UnderAt(local, out _) == MadeLook.Field;
+
+    public const float SunkLeast = 0.12f, SunkMost = 0.38f, InTheStreamLeast = 1.1f, StreamDeep = 0.3f;
+
+    static void LeftByWater(IslandPlan plan, Made made, IReadOnlyList<Vector3> stones, WithinReach<Vector2> stems, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    {
+        for (int k = 0; k < stones.Count; k++)
+        {
+            int index = 980000 + k;
+            var local = new Vector2(stones[k].x, stones[k].y);
+            float wide = stones[k].z;
+            bool wet = ((ILeftByWater)plan.made).InWater(local);
+            if (wet && wide < InTheStreamLeast || !RockGround.Clear(plan, local, stems, wet) || !RockGround.OffThePath(plan, local, wide) || !Apart(made, local, wide)) continue;
+            var size = new Vector3(wide, wide * Mathf.Lerp(0.55f, 0.85f, U(plan, index, 5)), wide * Mathf.Lerp(0.7f, 1f, U(plan, index, 6)));
+            var turn = Quaternion.FromToRotation(Vector3.up, Vector3.Lerp(Vector3.up, NormalAt(ground, local), 0.6f).normalized) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
+            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, Mathf.Lerp(SunkLeast, SunkMost, U(plan, index, 8)) + (wet ? StreamDeep / size.y : 0f))) made.rocks.Add(rock);
         }
     }
 

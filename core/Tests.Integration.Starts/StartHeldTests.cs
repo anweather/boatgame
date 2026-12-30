@@ -1,4 +1,4 @@
-// A start stays light in plain memory: the island one wakes on and home, made as the game makes them with every part a player has, hold no more than their share before their meshes are handed over, and once let go nearly all of it is given back, whatever number of threads made them. A failure names what holds the most. tools/start-weight says the same of any world, of one island and of the switches given it.
+// A start stays light in plain memory: the island one wakes on and home, made as the game makes them with every part a player has, hold no more than their share before their meshes are handed over, and once let go only home's plan with its broken rock stays, for its world still stands (the birds' memory of islands has a limit and a test of its own, ColonyKnownTests), however many threads made them. A failure names what holds the most. tools/start-weight says the same of any world, of one island and of the switches given it.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,7 @@ using NUnit.Framework;
 [NonParallelizable, Property("Alone", "weighs the whole process's memory")]
 public class StartHeldTests
 {
-    const float MostOfTheCay = 20f, MostOfHome = 340f, MostLeftBehind = 60f;
+    const float MostOfTheCay = 20f, MostOfHome = 310f, MostLeftBehind = 75f;
 
     static float Kept()
     {
@@ -24,7 +24,9 @@ public class StartHeldTests
     static RaisedIsland Made(IslandPlan plan)
     {
         var island = new RaisedIsland(plan, plan.seed);
-        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        IslandPlan.MakingBegins();
+        try { RaisingStep.MakeAll(island, () => 0.0); }
+        finally { IslandPlan.MakingEnds(); }
         return island;
     }
 
@@ -38,6 +40,14 @@ public class StartHeldTests
         foreach (object state in states.Values) walk.KeepsOutOf(state);
         var parts = states.SelectMany(s => s.Key.GetFields(own).Select(f => ($"{s.Key.FullName}.{f.Name}", f.GetValue(s.Value)))).Concat(typeof(RaisedIsland).GetFields(own).Where(f => f.Name != "state" && f.Name != "plan").Select(f => (f.Name, f.GetValue(island))));
         return string.Join(", ", parts.Select(p => (p.Item1, mb: walk.Paths(p.Item2, 1).bytes / 1e6)).OrderByDescending(p => p.mb).Take(8).Select(p => $"{p.Item1} {p.mb:0.0} MB"));
+    }
+
+    static string WhoKeeps()
+    {
+        const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        var walk = new HeapWalk();
+        var statics = typeof(RaisedIsland).Assembly.GetTypes().Where(t => !t.ContainsGenericParameters).SelectMany(t => t.GetFields(any)).Where(f => !f.IsLiteral && !f.FieldType.IsPrimitive && !f.IsDefined(typeof(ThreadStaticAttribute), false));
+        return string.Join(", ", statics.Select(f => (name: f.DeclaringType.FullName + "." + f.Name, mb: walk.Paths(f.GetValue(null), 1).bytes / 1e6)).OrderByDescending(p => p.mb).Take(8).Select(p => $"{p.name} {p.mb:0.0} MB"));
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -58,8 +68,10 @@ public class StartHeldTests
     {
         float before = Kept();
         Weighed(name, w => name == "home" ? w.Home(1) : w.Wreck(1), most, before);
+        Colony.Forget();
         float left = Kept() - before;
-        TestContext.Out?.WriteLine($"{name}: {left:0} MB left behind by {LowWork.Threads.Count} threads once it is let go");
-        Assert.Less(left, MostLeftBehind, $"{name} let go is not given back");
+        string who = WhoKeeps();
+        TestContext.Out?.WriteLine($"{name}: {left:0} MB left behind once it is let go, {LowWork.Threads.Count} threads having made it; kept for good: {who}");
+        Assert.Less(left, MostLeftBehind, $"{name} let go is not given back; kept for good: {who}");
     }
 }

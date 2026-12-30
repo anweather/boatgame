@@ -33,8 +33,8 @@ public static class SameWorld
         new("near-village-made", "the near village made again"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
-        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"),
-        new("animals-ashore", "the animals"),
+        new("old-land", "the other islands' hills worn by thousands of years of water"),
+        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"),
         new("broken-cliffs", "the broken cliffs"),
         new("cliffs-in-layers", "the cliffs in the layers of their own rock"),
         new("evening-door-rock", "the Evening Door"),
@@ -45,6 +45,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
+        new("river-to-follow", "the valley isle's river and its beaches"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -70,7 +71,7 @@ public static class SameWorld
         new("hollow-ways", "the two ways to the city in the cave"),
         new("the-third-note", "the third note of the city under the sea"),
         new("land-first", "the great cities made land first, and their islands"),
-        new("life-first", "what grew on a city's island before its city"),
+        new("life-first", "what grew on a city's island before its city"), new("dirt-stays", "what the water carried off the great cities' islands, on land and in the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("paved-streets", "the ground of the great cities' streets"), new("squares-lived-in", "the great cities' squares and who is there"),
@@ -116,7 +117,7 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
-        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "after-the-rain", "foam-torn", "fog-drifts", "gravel-streams", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
@@ -128,13 +129,11 @@ public static class SameWorld
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
-
     public static readonly string[] ToolOwners = { "measure", "net" };
 
     public const string MadeIslands = "-made-islands";
     public const int MostSaid = 600, NamesSaid = 3;
     const string Joins = "\n#", Nothing = "nothing";
-
     public static int PlacesOf(string flag, string owner = null)
     {
         string name = flag.StartsWith("-") ? flag.Substring(1) : flag;

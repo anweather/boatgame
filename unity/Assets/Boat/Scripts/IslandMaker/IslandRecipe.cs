@@ -45,6 +45,25 @@ public sealed class IslandRecipe
     public float face, brow, foot;
     public bool body;
     public float bays = 1f;
+    public int Years { get; set; }
+    public SiteGrant Granted { get; set; }
+    [System.NonSerialized] OldLand old;
+    [System.NonSerialized] YoungLand first;
+
+    public YoungLand First
+    {
+        get => first;
+        set => first = value;
+    }
+
+    public OldLand Old()
+    {
+        if (Years == 0) return null;
+        if (first == null) throw new System.InvalidOperationException("an old island is made by IslandMaker.Fitted, which first looks at its young land (YoungLand.Know)");
+        lock (this) return old ??= new OldLand(this, first.gorge);
+    }
+
+    public void LetOldGo() => old = null;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -187,7 +206,20 @@ public sealed class IslandRecipe
         return r;
     }
 
-    public IslandRecipe Copied() => (IslandRecipe)MemberwiseClone();
+    public IslandRecipe Copied()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        (r.old, r.first) = (null, null);
+        return r;
+    }
+
+    public IslandRecipe Young()
+    {
+        if (Years == 0) return this;
+        var r = Copied();
+        r.Years = 0;
+        return r;
+    }
 
     public IslandRecipe WithBeachesInBays()
     {

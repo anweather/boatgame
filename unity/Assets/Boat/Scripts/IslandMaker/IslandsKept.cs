@@ -122,6 +122,12 @@ public static class IslandsKept
 
     public static (IslandShape shape, IslandSites sites) Settled(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order) => SettledIn(Folder, Fingerprint, worldSeed, key, recipe, grant, order, out _);
 
+    public static bool Has(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, KeptLand land)
+    {
+        string name = KeyOf(worldSeed, key, recipe, grant, order, land);
+        return File.Exists(PathOf(Folder, Fingerprint, name)) || File.Exists(PathOf(Shipped, Fingerprint, name));
+    }
+
     public static (IslandShape shape, IslandSites sites) SettledIn(string at, string print, int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, out bool wasKept, KeptLand land = null)
     {
         string name = KeyOf(worldSeed, key, recipe, grant, order, land), path = PathOf(at, print, name), shipped = PathOf(Shipped, print, name);

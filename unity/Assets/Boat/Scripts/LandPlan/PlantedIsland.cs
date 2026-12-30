@@ -32,6 +32,7 @@ public sealed class PlantedIsland
     public Vector2? view, landing;
     public readonly List<Round> built = new();
     public HomePlanted home;
+    public float Clings { get; set; }
     public bool bySquares;
     public IMadeGround over;
     public ILivingGround living;

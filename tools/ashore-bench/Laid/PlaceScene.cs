@@ -7,6 +7,8 @@ using UnityEngine;
 
 public static class PlaceScene
 {
+    public static bool River;
+
     const float PaintedFine = 0.012f, PaintedReach = 14f, PaintedByAway = 0.004f;
 
     public static void Write(string folder, int seed, string place, string[] asked, View view, bool plants)
@@ -29,7 +31,8 @@ public static class PlaceScene
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         double made = clock.Elapsed.TotalSeconds;
         var stands = Stands.Today(island).Where(s => s.name != "Weed").ToList();
-        Func<string, (Vector3, Vector3)> eyes = name => Eye(name, plan, island, cay ? plan.cay.Local : place == "valley" ? p => p : p => ((NearIsleLaid)plan.made).Plan.site.At(p.x, p.y));
+        var river = island.Of<RiverRaisingStep.Made>().land;
+        Func<string, (Vector3, Vector3)> eyes = name => river != null && RiverLaid.Is(name) ? RiverLaid.Eye(name, river) : Eye(name, plan, island, cay ? plan.cay.Local : place == "valley" ? p => p : p => ((NearIsleLaid)plan.made).Plan.site.At(p.x, p.y));
         var looked = asked.Select(a => FarScene.Eye(a.Split('~')[0], plan, eyes).Item1).ToList();
         if (cay)
         {
@@ -53,7 +56,7 @@ public static class PlaceScene
 
     public static IslandPlan Valley(int seed)
     {
-        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle");
+        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle", River);
         return IslandWorld.Current.Valley(seed);
     }
 

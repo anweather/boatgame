@@ -4,6 +4,7 @@ using Unity.Mathematics;
 public static class ShoreField
 {
     public const float ShoreDepth = 0.3f, ShallowestSpeedDepth = 0.4f, DeepestSpeedDepth = 14f, GapsNarrowerThan = 24f, LastStretch = 20f, UpTheBeach = 30f;
+    public const float StreamEnds = -1e5f;
     public const float LagoonShare = 0.2f, ReefFrom = 2f, ReefFull = 1f, ReefLength = 3f, GapFade = 25f, LagoonGapsNarrowerThan = 60f, TunnelsNarrowerThan = 10f;
     const float Far = 1e9f, Unknown = 1e4f;
 
@@ -37,6 +38,8 @@ public static class ShoreField
         for (int k = 0; k < count; k++) packed[k] = new float4(ways[k], shelter != null ? shelter[k] : 1f, 0f);
         return (cells, packed);
     }
+
+    public static void EndsAt(float4[] cells, int at, float high) => (cells[at].x, cells[at].z) = (high, StreamEnds);
 
     public static float Reefiness(float depth) => math.smoothstep(ReefFrom, ReefFull, depth);
 

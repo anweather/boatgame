@@ -48,11 +48,12 @@ anything drawn, and no feature's home.
   island was made, and the main thread's physics step and the engine's workers waited for a time slice: single physics steps
   of 15 to 99 ms with our hulls' sums 1 to 3 ms of them, 20 to 28 a round sailing in to the city and the gorge island (T83),
   and the waits on the screen T81 counted (the render thread waiting the same way). A task waited for before it starts runs on
-  the waiting thread. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
+  the waiting thread. What a task of `LowWork.First` asks for in turn (its own tasks, its loops' helpers) is First too (brief 561), so an island at hand is not held
+  up by one far off. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
   **As a build quits** `Islands` ends it (`LowWork.End`, half a second at most; a `QUIT the low work` line says how many threads went): a
   thread left asleep was once waited for without end by Mono's own end. What is asked after is done at once by who asks, and what was
   queued is not worked off, so whoever must have a queued thing as the game is left does it himself (`LowWork.DoneHere`, as
-  `KeptWriting.Finish` does the save). Work that looks again now and then rests by `LowWork.Threads.Rest`, never `Thread.Sleep`, and stops
-  when they have `Ended` (the island maker's holds a thread all game long so). In the Editor the threads are never ended, so Play can be left and entered again.
+  `KeptWriting.Finish` does the save). Work that looks again now and then asks to be run again (`Task.Delay`, then `LowWork.OutOfSight`, as the island maker's does) or rests by
+  `LowWork.Threads.Rest`, never `Thread.Sleep`, and stops when they have `Ended`: one that rests keeps one of a few threads from everybody. In the Editor the threads are never ended, so Play can be left and entered again.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.

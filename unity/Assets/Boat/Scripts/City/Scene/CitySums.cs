@@ -120,7 +120,7 @@ public sealed class CitySums
         farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
         hamlets = CityHamlets.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
         villages = CityVillages.Lay(plan, hinterland, blocks, ground, sea, shape.ways);
-        fieldWalls = CityFieldWalls.Lay(plan, hinterland, blocks, ground, shape.ways);
+        fieldWalls = CityFieldWalls.Lay(plan, hinterland, blocks, ground, shape.ways, shape.Left is { } left ? left.InTheBed : null);
     }
 
     void Pave()

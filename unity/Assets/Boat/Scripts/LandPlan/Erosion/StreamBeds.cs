@@ -10,11 +10,22 @@ public sealed class StreamBeds
     readonly int buckets;
     readonly List<int>[] near;
 
-    public StreamBeds(LongAges ages, double leastWater)
+    public StreamBeds(LongAges ages, double leastWater, List<StreamBed> led = null)
     {
         this.ages = ages;
         buckets = (ages.wide * ages.cell) / Bucket + 2;
         near = new List<int>[buckets * buckets];
+        if (led == null) Found(leastWater);
+        else
+            foreach (var one in led)
+            {
+                all.Add(one);
+                Note(all.Count - 1);
+            }
+    }
+
+    void Found(double leastWater)
+    {
         double each = (double)ages.cell * ages.cell / 65536.0 / 256.0;
         int n = ages.wide * ages.wide;
         var main = new int[n];

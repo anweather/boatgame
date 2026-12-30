@@ -37,7 +37,7 @@ public sealed class GrassStep : RaisingStep
 
     public override void Draw(RaisedIsland island, Camera eye)
     {
-        var material = island.owner.grass;
+        var material = UnderfootStep.Grass(island, island.owner.grass);
         var grass = island.Of<Made>().grass;
         if (material == null || eye == null || grass == null) return;
         grass.Draw(material, eye, island.root.transform.localToWorldMatrix);

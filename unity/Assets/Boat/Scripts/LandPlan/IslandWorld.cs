@@ -59,6 +59,10 @@ public sealed class IslandWorld
     IMadeGround valleyGround, nearIsleGround, doorGround, capsIsleGround;
     Task valleyRead, doorRead;
 
+    public const string OldLandAsked = "-old-land";
+
+    public bool OldLand { get; set; } = CommandLine.Has(OldLandAsked);
+
     public IslandWorld(IslandOptions options = default) => Options = options;
 
     public IslandOptions Options { get; set; }
@@ -138,6 +142,14 @@ public sealed class IslandWorld
 
     public Vector2 Focus { get; set; }
 
+    public Vector2 Going { get; set; }
+
+    public float Unmade { get; set; } = float.MaxValue;
+
+    public const int ThreadsForTwo = 6;
+
+    public static bool ForTwo => LowWork.Threads.Count >= ThreadsForTwo;
+
     public float FocusHeight { get; set; }
 
     public int FocusSeed
@@ -160,7 +172,10 @@ public sealed class IslandWorld
 
     public void MakingBegins() => Interlocked.Increment(ref making);
 
-    public void MakingEnds() => Interlocked.Decrement(ref making);
+    public void MakingEnds()
+    {
+        if (Interlocked.Decrement(ref making) == 0) CliffHold.LetRestingGo();
+    }
 
     public int SeedsHeld
     {

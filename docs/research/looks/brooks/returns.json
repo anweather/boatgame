@@ -1,0 +1,10 @@
+{
+ "brief": 553,
+ "branch": "feature/1819-brooks",
+ "ready": true,
+ "page": null,
+ "look": ["13-on-worn-land.jpg", "05-big-jungle.jpg", "close/2-pines-between-stones.jpg"],
+ "wrong": ["seen on the bench alone: not in the game, not timed, not heard", "1.5 s more wait for 2 km of brook, 2.5 s for 4 km", "not drawn past 270 m, and the far shape still shows the old blue line", "on jungle islands a stream is often five to fifteen brooks with stones between", "the gorge whose floor lies at sea level is dry, and one steep island has 27 m of brook alone"],
+ "next": ["build on the PC with -gravel-streams, walk the pines island of world 1 (537460770) and take the frame time", "join 551 and try both switches together, which was not tried here"],
+ "ask": null
+}

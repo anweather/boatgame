@@ -10,6 +10,7 @@ public sealed class StreamCells
     readonly float cell;
     readonly Vector2 from;
     readonly Dictionary<int, Vector2> near = new();
+    public StreamRuns runs;
 
     public StreamCells(LandField to, LandField over)
     {

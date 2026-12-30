@@ -54,6 +54,7 @@ public static partial class IslandSprayPaint
             case LeafPicture.ScrubGrey: { var p = On(MatLeaf * 0.4f); Branch(p, MatLeaf * 0.8f, Color.Lerp(MatLeaf, TwigPale, 0.4f), TwigPale, TwigPale, 24f, 8f, 1.7f, 0f); return p; }
             case LeafPicture.SeaLace: { var p = On(new Color(0.3f, 0.3f, 0.3f)); Lace(p); return p; }
             case LeafPicture.Pompom: { var p = On(OhiaDeep * 0.4f); Branch(p, OhiaDeep * 0.8f, Color.Lerp(OhiaDeep, OhiaLit, 0.55f), OhiaLit, OhiaBark, 34f, 15f, 1.7f, 0f); Pompoms(p); return p; }
+            case LeafPicture.OhiaLeaf: { var p = On(OhiaDeep * 0.4f); Branch(p, OhiaDeep * 0.75f, Color.Lerp(OhiaDeep, OhiaLit, 0.5f), OhiaLit, OhiaBark, 34f, 15f, 1.7f, 0.1f); return p; }
             case LeafPicture.Flower: { var p = On(new Color(0.6f, 0.6f, 0.6f)); Open(p); return p; }
             case LeafPicture.Climber: { var p = On(GiantDeep * 0.4f); Climber(p); return p; }
             case LeafPicture.Taro: { var p = On(TaroDeep * 0.45f); HeartLeaf(p); return p; }

@@ -1,0 +1,22 @@
+{
+ "brief": 561,
+ "branch": "perf/stands-sooner",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/speed/stands-sooner/README.md"
+ ],
+ "wrong": [
+  "an island still appears all at once: the ground does not stand before its plants, for four places in the game take a raised island for a whole one and no Unity was here to see what breaks",
+  "the raising on the game's own thread, 2 ms a frame, is neither timed nor touched and may be the longest link on the PC",
+  "the organ island's cliffs still take 6 s on every core",
+  "a first visit to a city within minutes of the start is hardly sooner",
+  "never run in Unity: the second worker, the order of the raising, the early cooking of what one stands on"
+ ],
+ "next": [
+  "the PC times six islands with the try file, this branch and 7b98f8ba4",
+  "the ground raised before the plants, with a mark of its own for an island half raised",
+  "more than 2 ms a frame of raising while one stands on ground that is not solid"
+ ],
+ "ask": null
+}

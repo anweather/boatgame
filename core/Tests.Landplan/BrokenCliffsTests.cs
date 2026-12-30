@@ -47,6 +47,29 @@ public sealed class BrokenCliffsTests
         }
     }
 
+    [Test]
+    public void TheCubesKeptOfTheRockAreWhatTheRockSays()
+    {
+        var of = Cliffs();
+        var (kept, seen, plain) = (new RockCubes(of), new BrokenCliffs.Seen(), new BrokenCliffs.Seen());
+        int one = Mathf.RoundToInt(RockCubes.Cell * BrokenCliffs.Unit), stone = 0;
+        for (int round = 0; round < 2; round++)
+            for (int x = -130; x <= 130; x += 7)
+                for (int z = -130; z <= 130; z += 7)
+                {
+                    int y0 = -40 + (x + z & 31);
+                    ulong bits = kept.From(x, y0, z, 50, seen);
+                    float ground = of.Ground(x * 0.5f, z * 0.5f), heap = of.Heap(x * 0.5f, z * 0.5f);
+                    for (int k = 0; k < 50; k++)
+                    {
+                        bool rock = (y0 + k) * 0.5f < Mathf.Max(ground, heap) && of.At(x * one, (y0 + k) * one, z * one, ground, heap, of.Spare(x * 0.5f, z * 0.5f), plain, out _) != RockSide.Air;
+                        Assert.That((bits >> k & 1UL) != 0UL, Is.EqualTo(rock), $"{x} {y0 + k} {z}");
+                        stone += rock ? 1 : 0;
+                    }
+                }
+        Assert.That(stone, Is.GreaterThan(1000));
+    }
+
     static long[] Digests(BrokenCliffs of, bool backward)
     {
         var chunks = BrokenSkin.Chunks(of, 1f);
