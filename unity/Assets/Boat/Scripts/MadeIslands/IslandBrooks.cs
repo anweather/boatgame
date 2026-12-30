@@ -1,0 +1,68 @@
+// The small streams of the ordinary islands as brooks (#1819, -gravel-streams): each line the island maker let water run down is asked for the lowest line of the ground beside it (BrookFlow, BrookLines), given the width of what drains into it (Brook), and the island's ground wrapped in a BrookGround. An island made land first keeps its own streams, a worn gorge (-worn-gorges) its own water, and a line that a river already runs along (IslandRivers) is left to it. Where somebody lives, in a city, on worked ground and by a landing the brook runs under the ground; where no brook can lie the old stream's stain is turf.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class IslandBrooks
+{
+    public const float FromARiver = 14f, Hints = 2f, AWay = 0.35f, FromALanding = 7f;
+
+    public static BrookGround Of(IslandShape shape, IMadeGround ground, MadeGround maker, int n, float step, float half, PlantedIsland planted = null, Func<Vector2, bool> built = null)
+    {
+        if (shape.Runs != null || shape.rivers.Count == 0 || ground is ILeftByWater { Left: true } and not RiverGround) return null;
+        var river = (ground as RiverGround)?.land;
+        var hints = HintsOf(shape, river);
+        float Height(Vector2 p) => ground.Shape(p, out _, out _, out _);
+        var heights = new float[n * n];
+        GridRows.Each(n, j =>
+        {
+            for (int i = 0; i < n; i++) heights[j * n + i] = Height(new Vector2(i * step - half, j * step - half));
+        });
+        var flow = new BrookFlow(heights, n, step, half);
+        var homes = ground as HomesLand ?? (ground as RiverGround)?.before as HomesLand;
+        var of = new Brook.Land
+        {
+            ground = Height,
+            sand = p => ground.UnderAt(p, out float sand) is MadeLook.Beach or MadeLook.Sea || sand > 0f ? 1f : 0f,
+            way = p => ground.WayAt(p) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z + AWay || planted != null && planted.FromAWay(p) < AWay,
+            shut = p => built != null && built(p) || ground.GroundAt(p) == MadeLook.Lake || homes != null && homes.Bare(p) || river != null && river.Grows(p, FromARiver) || planted != null && planted.landings.Exists(l => (l.at - p).magnitude < FromALanding),
+        };
+        var brooks = new List<Brook>();
+        int seed = shape.recipe.seed * 31 + 1819;
+        foreach (var line in BrookLines.Along(hints, flow, Height)) brooks.AddRange(Brook.Of(seed + brooks.Count * 101, line, of));
+        return new BrookGround(ground, new BrookLand(seed, brooks, Height), maker);
+    }
+
+    static List<List<Vector2>> HintsOf(IslandShape shape, RiverLand river)
+    {
+        var hints = new List<List<Vector2>>();
+        if (StreamRuns.On(shape.rivers.FindAll(r => !GorgeSwitch.Worn(r.plan.HasGorge))) is not { } runs) return hints;
+        for (int s = 0; s < runs.first.Length; s++)
+        {
+            var line = new List<Vector2>();
+            for (int k = runs.first[s]; k < (s + 1 < runs.first.Length ? runs.first[s + 1] : runs.Many); k++)
+            {
+                var at = new Vector2(runs.x[k], runs.z[k]);
+                if (river == null || !river.Grows(at, FromARiver)) line.Add(at);
+            }
+            if (line.Count > BrookLines.Shortest) hints.Add(line);
+        }
+        return hints;
+    }
+
+    public static void Give(IslandPlan plan, IslandShape shape)
+    {
+        if (HomesLand.Under(plan.made) is not { } maker) return;
+        int n = plan.GridPoints(out float step);
+        if (Of(shape, plan.made, maker, n, step, plan.half, plan.planted, plan.bare) is not { } brooked) return;
+        plan.made = brooked;
+        if (plan.planted == null) return;
+        const int Every = 8;
+        foreach (var brook in brooked.land.brooks)
+            for (int k = 0; k < brook.steps.Length - 1; k += Every)
+            {
+                BrookStep a = brook.steps[k], b = brook.steps[Mathf.Min(k + Every, brook.steps.Length - 1)];
+                plan.planted.Add(a.at, b.at, Mathf.Max(a.half, b.half) + 0.5f);
+            }
+    }
+}

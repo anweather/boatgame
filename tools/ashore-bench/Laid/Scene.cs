@@ -58,7 +58,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay) { also = name => StreamsSeen.Eye(ground.shape, p => plan.Height(plan.centre + p), name) };
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => plan.made is RiverGround river && RiverLaid.Is(name) ? RiverLaid.Eye(name, river.land) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => plan.made is BrookGround brook && name[0] == 'k' && char.IsDigit(name[1]) ? RiverLaid.Eye(name, brook.land) : plan.made is RiverGround river && RiverLaid.Is(name) ? RiverLaid.Eye(name, river.land) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
@@ -328,7 +328,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare, plan.made is RiverGround ? island.fine : null);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare, plan.made is RiverGround or BrookGround ? island.fine : null);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {

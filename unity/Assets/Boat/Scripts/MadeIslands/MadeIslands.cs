@@ -406,7 +406,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
 
 public sealed class MadeIslands : IIslandSource, IRunOffSource
 {
-    public bool rivered = RiverSwitch.OnIn(CommandLine.Given);
+    public bool rivered = RiverSwitch.OnIn(CommandLine.Given), brooked = GravelStreams.On;
 
     public RunOffGround RunOff(IslandPlan plan) => RunOffAnswered.For(plan);
 
@@ -1136,6 +1136,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         if (rivered) IslandRivers.Give(plan, shape, sites);
+        if (brooked) IslandBrooks.Give(plan, shape);
         if (TrailsToViews.On && growth != null)
         {
             ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HomesOf(w, o));

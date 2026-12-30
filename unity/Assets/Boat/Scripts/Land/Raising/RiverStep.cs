@@ -18,8 +18,6 @@ public sealed partial class RiverRaisingStep
     public const float WaterWithin = 1600f;
     const int SolidLevel = 1;
 
-    static readonly int ClockId = Shader.PropertyToID("_RiverClock");
-
     static class WhenAsked
     {
         internal static readonly RiverRaisingStep step = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<RiverRaisingStep>(All));
@@ -121,7 +119,7 @@ public sealed partial class RiverRaisingStep
     {
         if (rivers == 0) return;
         using var cost = Cost.Of("RiverRaisingStep.EveryFrame");
-        Shader.SetGlobalFloat(ClockId, (float)(GameClock.Now % 3600.0));
+        RiverClock.Tick();
         near = null;
         if (Crews.Here is not { } me) return;
         foreach (var island in islands.Raised)

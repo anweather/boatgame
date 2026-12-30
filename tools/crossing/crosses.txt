@@ -1190,6 +1190,8 @@ Kit/WreckPaint.cs
 Kit/WreckParts.cs
 Land/AfterTheRain.cs
 Land/BeachFire.cs
+Land/BrookBed.cs
+Land/BrookMade.cs
 Land/BuildingPatches.cs
 Land/CanoeBuild.cs
 Land/CarriedInSight.cs
@@ -1271,6 +1273,15 @@ LandPlan/BlownFalls.cs
 LandPlan/BoxesSeen.cs
 LandPlan/BrimWet.cs
 LandPlan/BrokenCliffsSwitch.cs
+LandPlan/Brooks/Brook.cs
+LandPlan/Brooks/BrookFlow.cs
+LandPlan/Brooks/BrookGround.cs
+LandPlan/Brooks/BrookGrowth.cs
+LandPlan/Brooks/BrookHeard.cs
+LandPlan/Brooks/BrookLand.cs
+LandPlan/Brooks/BrookLines.cs
+LandPlan/Brooks/BrookThings.cs
+LandPlan/Brooks/BrookWater.cs
 LandPlan/CaveField.cs
 LandPlan/CavePlan.cs
 LandPlan/CaveWalk.cs
@@ -1702,6 +1713,7 @@ MadeIslands/DoorFallWater.cs
 MadeIslands/Gullies.cs
 MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/IslandBrooks.cs
 MadeIslands/MadeGroundStreams.cs
 MadeIslands/IslandRivers.cs
 MadeIslands/MadeGroundShored.cs

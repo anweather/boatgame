@@ -196,16 +196,38 @@ public sealed class FineGround
     void Grassless(IReadOnlyList<FineArea> areas, Vector2 centre)
     {
         grassless = new float[verts.Length];
-        var floors = new List<FineArea>();
-        foreach (var a in areas)
-            if (!a.grassy) floors.Add(a);
+        var floors = Floors(areas, centre);
         for (int m = 0; m < verts.Length; m++)
         {
             float on = 0f;
             var world = centre + new Vector2(verts[m].x, verts[m].z);
-            foreach (var a in floors) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
+            if (floors.TryGetValue(FloorAt(verts[m].x, verts[m].z), out var here))
+                foreach (var a in here) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
             grassless[m] = Mathf.Max(turfed ? Mathf.Clamp01((SheerFrom - normals[m].y) / SheerWithin) : earth[m] * (1f - LipGrass * Lip(m)), on);
         }
+    }
+
+    const float FloorCell = 12f;
+
+    static (int, int) FloorAt(float x, float z) => (Mathf.FloorToInt(x / FloorCell), Mathf.FloorToInt(z / FloorCell));
+
+    static Dictionary<(int, int), List<FineArea>> Floors(IReadOnlyList<FineArea> areas, Vector2 centre)
+    {
+        var by = new Dictionary<(int, int), List<FineArea>>();
+        foreach (var a in areas)
+        {
+            if (a.grassy) continue;
+            var at = a.centre - centre;
+            float round = new Vector2(a.wide, a.deep).magnitude * 0.5f + 0.1f;
+            var ((i0, j0), (i1, j1)) = (FloorAt(at.x - round, at.y - round), FloorAt(at.x + round, at.y + round));
+            for (int o = 0; o < (i1 - i0 + 1) * (j1 - j0 + 1); o++)
+            {
+                var cell = (i0 + o % (i1 - i0 + 1), j0 + o / (i1 - i0 + 1));
+                if (!by.TryGetValue(cell, out var here)) by[cell] = here = new List<FineArea>();
+                here.Add(a);
+            }
+        }
+        return by;
     }
 
     public float Lip(int m)

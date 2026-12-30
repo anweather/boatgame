@@ -28,7 +28,7 @@ Shader "Boat/River Water"
             struct Attributes { float4 positionOS : POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float4 way : TEXCOORD2; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float4 place : TEXCOORD3; float2 froth : TEXCOORD4; };
 
-            float _RiverClock;
+            float _RiverClock, _GlintLess;
             float4 _SunDirection;
 
             float Hash(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.y); }
@@ -170,7 +170,7 @@ Shader "Boat/River Water"
                 float overBank = smoothstep(0.04, 0.42 - 0.24 * slack, bounced.y + 0.12 * (hump - 0.5));
                 overBank = max(overBank, slack * (0.5 + 0.25 * Noise(q * float2(0.05, 0.21) + _RiverClock * 0.02)));
                 half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 1.1, overBank);
-                float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick);
+                float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick) * (1.0 - _GlintLess);
 
                 float2 stretch = float2(2.7, 1.05);
                 float tearA = Noise(a0 * stretch) * 0.5 + Noise(a0 * stretch * 2.7 + 5.0) * 0.3 + Noise(a0 * stretch * 6.9 + 9.0) * 0.2;
@@ -203,7 +203,7 @@ Shader "Boat/River Water"
                 foam *= lerp(1.0, 0.72 + 0.62 * lace + 0.5 * (h - 0.5), fine);
 
                 float web = 0.45 * abs(h - 0.5) + abs(Noise(q * 3.1 + leaned * 2.0 + t * 0.31) - 0.5) + abs(Noise(q * 5.3 - t * 0.37 + 11.0) - 0.5);
-                float danced = pow(saturate(1.0 - web * 1.8), 4.0) * exp(-deep * 1.1) * smoothstep(0.02, 0.12, deep) * lit * middling * (1.0 - 0.7 * quick) * 0.3;
+                float danced = pow(saturate(1.0 - web * 1.8), 4.0) * exp(-deep * 1.1) * smoothstep(0.06, 0.34, deep) * lit * middling * (1.0 - 0.7 * quick) * 0.3;
 
                 float f = saturate(fresnel) * smoothstep(0.0, 0.06, deep);
                 float a = 1.0 - (1.0 - hides) * (1.0 - f);

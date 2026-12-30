@@ -413,7 +413,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       seq.step('fallswater', reflects, { globals: running, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `falls-${name}`, count: scene.falls[name] } });
     });
     if (scene.river && !e.far) {
-      const wet = { ...eye, _RiverClock: o.clock, _SunDirection: [...sky.sun, 0] };
+      const wet = { ...eye, _RiverClock: o.clock, _GlintLess: scene.river.glintLess ?? 0, _SunDirection: [...sky.sun, 0] };
       for (const [pass, name] of [['riverwater', 'water'], ['riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `river-${name}`, count: scene.river[name] } });
     }
     if (scene.gorge && !e.far) {

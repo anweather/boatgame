@@ -150,7 +150,7 @@ public sealed partial class GroundStep : RaisingStep
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
-    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as RiverGround ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
+    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as BrookGround ?? plan.made as RiverGround as IWorkedLand ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 

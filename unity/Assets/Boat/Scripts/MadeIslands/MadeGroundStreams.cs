@@ -1,30 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a made island says of its streams for the gravel along them (#1819, -gravel-streams): how broad the gravel lies, a bar inside a bend and a hand's breadth outside it, no two reaches alike; where a stream comes out on the beach, or crosses a lake, and is left as it is drawn today; which ground gives way to gravel. The lines are those kept with an island made land first, else those of its river works (StreamRuns.On). With the switch off, or on an island with no stream, it says nothing.
-public sealed partial class MadeGround : IStreamBanks
+// What a made island says of its streams for the gravel along them (#1819, -gravel-streams): how broad the gravel lies, a bar inside a bend and a hand's breadth outside it, no two reaches alike; where a stream comes out on the beach, or crosses a lake, and is left as it is drawn today; which ground gives way to gravel. The lines are those kept with an island made land first, and no others: an ordinary island's streams are brooks (IslandBrooks). With the switch off, or on an island with no stream, it says nothing.
+public sealed partial class MadeGround : IStreamBanks, IDryGround
 {
     public const float ShoreEnds = 14f, ShoreOver = 0.5f, HeadGrows = 24f, Narrowest = 0.5f, Broadest = 3f, InsideABend = 1.5f, OutsideABend = 0.75f, QuickFrom = 0.04f, QuickTo = 0.2f;
 
     public bool gravel = GravelStreams.On;
     StreamStation[] stations;
-    StreamRuns lines;
-    bool asked;
     HashSet<(int, int)> beside;
 
     public bool Graveled => gravel && Lines != null;
 
-    StreamRuns Lines
-    {
-        get
-        {
-            if (shape.Runs is { } kept) return kept;
-            if (System.Threading.Volatile.Read(ref asked)) return lines;
-            lines = StreamRuns.On(shape.rivers);
-            System.Threading.Volatile.Write(ref asked, true);
-            return lines;
-        }
-    }
+    StreamRuns Lines => shape.Runs;
+
+    public MadeLook DryAt(Vector2 local) => UnderAt(local, out _) is not MadeLook.River and var look ? look : LookOf(shape.WithNoStream(local));
 
     public IReadOnlyList<StreamStation> Stations
     {
