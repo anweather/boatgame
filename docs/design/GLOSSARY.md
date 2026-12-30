@@ -1881,6 +1881,9 @@ and the sailing word follows once in brackets.
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
   track, or wild); the tell, the sign that gives it away from further than it is seen (D36).
 
+**On the way**, **gate** and **row** (`-sea-on-the-way`; `docs/work/reviews/sea-on-the-way/`)
+: On the way is what stands along the ways a raft takes, fixed by the seed and never taken (`SeaOnTheWay`); half way is the one thing met once. A gate is two rocks to go between or round, a row three that shut one side.
+
 **Tale**, **sign** and **half way** (`-somebody-knows`; `docs/research/second-evenings/`)
 : A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun, in hands, and the sign it gives (`Tales`).
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).

@@ -35,6 +35,11 @@
    Nothing is sent or saved: it is a sum of the seed and the clock. No city stands at those places yet; who raises one hands its place to `CitiesHeard.Of` and the signs follow. The words: `../Talk/CityHeardWords`.
    Tests: `HeardPlacedTests` here, `CitiesHeardTests` (Goals), `CityHeardWordsTests` (Islandmaker). The log: `HEARD ...`.
 
+7. **What stands on the way** (`-sea-on-the-way`, off; `docs/work/reviews/sea-on-the-way/`): the rule is `../Goals/SeaOnTheWay` (which ways, how close, the five orders), `SeaLaid` lays a world by it, `SeaLaidNear` hands over what is near from a
+   worker, `LaidLook` says how it is drawn, `HalfWayShownOnTheWay` draws it as the six are drawn. A thing on the way is a `ThingMet` with its number in `laid`, never in the book: nothing is sent or saved. Its stone is on the sea's list
+   (`SeaDangers.Kind.Rock`), so a hurry stops before it as before land. Never ask `WhaleRoads.Nearest` of a whole world: each place takes seconds the first time (`SeaLaid.Stands` asks of what is near).
+   Tests: `SeaOnTheWayTests`; the count of every passage: `core/Experiments/SeaOnTheWay`.
+
 ## Finding the way (`Way/`, #129, briefs 535 and 536)
 
 What of it is in play, behind `-find-the-way`: the peg in the rail and the shell on its cord (`../Boats/CLAUDE.md`), the streams' signs (`../Sea/CLAUDE.md`), the green under a cloud and the taller swell (`../Sky/CLAUDE.md`). This folder is the page's and the trial's:
