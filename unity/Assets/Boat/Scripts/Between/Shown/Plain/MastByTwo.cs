@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class MastByTwo
+public sealed class MastByTwo : IRemembersTime
 {
     public const float Long = 5f, Thick = 0.1f, Trunk = 0.2f, Knocks = 0.5f, KnocksEvery = 0.12f, Head = 0.5f, DownFor = 1.3f, LaysWithin = 1.1f, Aligned = 0.9f, CrutchHigh = 1.15f, ShakesFor = 1.2f, FallsTo = 3f, PushMost = 2.5f;
 
@@ -27,6 +27,13 @@ public sealed class MastByTwo
         foreach (var at in hang) nuts.Add(things.Adds(Nut, at, at, true));
         (hung, struck, shook, loosened) = (new bool[palms.Count], new bool[palms.Count], new double[palms.Count], new int[palms.Count]);
         for (int i = 0; i < palms.Count; i++) (shook[i], loosened[i]) = (double.NegativeInfinity, -1);
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        looked = double.NaN;
+        for (int i = 0; i < shook.Length; i++) shook[i] = double.NegativeInfinity;
     }
 
     public bool Stepped => mast.stays;

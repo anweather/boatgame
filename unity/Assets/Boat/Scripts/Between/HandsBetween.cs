@@ -12,12 +12,16 @@ public struct HandsSeen
     public readonly bool Free(int hand) => hand == ThingGrip.Left ? freeLeft : freeRight;
 }
 
-public sealed class HandsBetween
+public sealed class HandsBetween : IRemembersTime
 {
     public const float Tap = 0.25f, WindsUpFor = 1f, Least = 4f, Most = 14f, Lift = 0.25f, CatchesFor = 0.35f, Before = 60f, Own = 40f, ComingCounts = 0.5f;
 
     readonly bool[] was = new bool[2];
     readonly double[] winds = { double.NaN, double.NaN }, reaches = { double.NegativeInfinity, double.NegativeInfinity };
+
+    public HandsBetween() => WentBack.Tells(this);
+
+    public void ClockWentBack(double was, double now) => LetsGoOfMoments();
 
     public System.Func<SharedThing, int, bool> May;
 
@@ -54,6 +58,11 @@ public sealed class HandsBetween
     void Settles(in HandsSeen s)
     {
         (was[0], was[1]) = (s.left, s.right);
+        LetsGoOfMoments();
+    }
+
+    void LetsGoOfMoments()
+    {
         winds[0] = winds[1] = double.NaN;
         reaches[0] = reaches[1] = double.NegativeInfinity;
     }

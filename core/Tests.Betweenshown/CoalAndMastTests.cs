@@ -140,6 +140,18 @@ public class CoalAndMastTests
     }
 
     [Test]
+    public void APalmLosesItsNutAfterAnEarlierSaveIsOpenedToo()
+    {
+        var things = new BetweenTwo();
+        var mast = Grove(things);
+        mast.Step(500, new HandsOfOne[0]);
+        WentBack.Tell(500, 0, (one, was, now) => one.ClockWentBack(was, now));
+        things.Loads("", 0);
+        Carries(things, mast, z => z > 7.5f ? 3f : 0f, 8f);
+        Assert.That(mast.nuts[0].stays, Is.False);
+    }
+
+    [Test]
     public void NobodyWalksTheMastThroughATrunk()
     {
         var things = new BetweenTwo();

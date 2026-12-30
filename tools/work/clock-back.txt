@@ -5,6 +5,7 @@
 
 Asks/Drawn/TradeInPlay.cs ashoreAt,nextSpeaks,watchedUntil held: put back in its own Load, on the machine that opens the save; chore/1789 has the file
 Asks/SlipPay.cs begun saved
+Between/SharedThing.cs left,landed,sank,marched saved: everything goes home and is laid anew as the save opens, and a friend is told all of it
 Boats/BoatPennant.cs windHereAt looks
 Boats/HullsAhead.cs askedAt,earlyAt equal
 Boats/MastLightning.cs lookedTo looks: at most one look is lost

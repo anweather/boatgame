@@ -74,6 +74,23 @@ public class HandsBetweenTests
     }
 
     [Test]
+    public void AHandThatReachedBeforeAnEarlierSaveWasOpenedTakesNothingByItself()
+    {
+        foreach (var (back, takes) in new[] { (false, false), (true, false) })
+        {
+            var x = Begin(new SharedKind(), new Vector3(0f, 1f, 9f), new Vector3(0f, 1f, 9f));
+            now = 5000;
+            For(1, true, false);
+            if (back) WentBack.Tell(now, 4000, (one, was, to) => one.ClockWentBack(was, to));
+            if (back) now = 4000;
+            all.Loads("", now);
+            x.a = x.b = new Vector3(0f, 1f, 1f);
+            For(1, true, false);
+            Assert.That(x.Held, Is.EqualTo(takes), $"the clock went back: {back}");
+        }
+    }
+
+    [Test]
     public void AnOpenHandClosedInTimeCatchesAndAFistDoesNot()
     {
         foreach (var (closes, catches) in new[] { (0.75, true), (0.95, true), (0.1, false) })
