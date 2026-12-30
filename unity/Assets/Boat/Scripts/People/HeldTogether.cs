@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a crowd holds, works at and eats from, in one mesh (#607): each thing's corners put where it is this frame, those that throw a shade first, so that one draw shows them all and one more throws every shade. A thing that has not moved since the last frame is not laid again, so a supper on its cloth costs nothing. Places are from Middle, a corner of a wide square of the world near the eye, for a hand's thing is finer than a number that far out can say. Plain sums; HeldTogetherDrawn hands them over.
+// What a crowd holds, works at and eats from, in one mesh (#607): each thing's corners put where it is this frame, first those that only throw a shade into the picture from outside it, then those that throw one and are seen, then the rest, so that one draw shows all that is seen and one more throws every shade. A thing that has not moved since the last frame is not laid again, so a supper on its cloth costs nothing. Places are from Middle, a corner of a wide square of the world near the eye, for a hand's thing is finer than a number that far out can say. Plain sums; HeldTogetherDrawn hands them over.
 public sealed class HeldTogether
 {
     public const float Square = 64f;
@@ -20,17 +20,17 @@ public sealed class HeldTogether
 
     readonly List<HeldCorner[]> shapes = new();
     readonly List<float> round = new();
-    readonly List<Lies> casts = new(), only = new(), was = new();
-    Vector3 castLo, castHi;
+    readonly List<Lies> unseen = new(), casts = new(), only = new(), was = new();
+    Vector3 castLo, castHi, lo, hi;
 
     public HeldCorner[] corners = new HeldCorner[0];
     public Vector3 Middle { get; private set; }
     public int Count { get; private set; }
     public int Casting { get; private set; }
+    public int Unseen { get; private set; }
     public int DirtyFrom { get; private set; }
     public int DirtyTo { get; private set; }
-    public Vector3 Lo { get; private set; }
-    public Vector3 Hi { get; private set; }
+    public (Vector3 lo, Vector3 hi) Bounds => (lo, hi);
     public (Vector3 lo, Vector3 hi) CastBounds => (castLo, castHi);
 
     public int Add(HeldShape s)
@@ -39,7 +39,7 @@ public sealed class HeldTogether
         float far = 0f;
         for (int i = 0; i < all.Length; i++)
         {
-            all[i] = new HeldCorner { at = s.points[i], way = s.normals[i], square = new Vector2((System.Array.IndexOf(PersonThings.Colours, s.colours[i]) + 0.5f) / PersonThings.Colours.Length, 0.5f) };
+            all[i] = new HeldCorner { at = s.points[i], way = s.normals[i], square = SquareOf(s.colours[i]) };
             far = Mathf.Max(far, s.points[i].magnitude);
         }
         shapes.Add(all);
@@ -47,10 +47,18 @@ public sealed class HeldTogether
         return shapes.Count - 1;
     }
 
+    static Vector2 SquareOf(Color32 colour)
+    {
+        int k = 0;
+        while (k < PersonThings.Colours.Length && !(PersonThings.Colours[k].r == colour.r && PersonThings.Colours[k].g == colour.g && PersonThings.Colours[k].b == colour.b)) k++;
+        return new Vector2((k < PersonThings.Colours.Length ? k + 0.5f : -0.5f) / PersonThings.Colours.Length, 0.5f);
+    }
+
     public float Round(int shape) => round[shape];
 
     public void Begin(Vector3 eye)
     {
+        unseen.Clear();
         casts.Clear();
         only.Clear();
         var middle = new Vector3(Mathf.Round(eye.x / Square), Mathf.Round(eye.y / Square), Mathf.Round(eye.z / Square)) * Square;
@@ -59,14 +67,19 @@ public sealed class HeldTogether
         was.Clear();
     }
 
-    public void Put(int shape, Vector3 at, Quaternion turn, float size, bool shades) => (shades ? casts : only).Add(new Lies(shape, at, turn, size));
+    public void Put(int shape, Vector3 at, Quaternion turn, float size, bool seen, bool shades)
+    {
+        if (seen || shades) (!seen ? unseen : shades ? casts : only).Add(new Lies(shape, at, turn, size));
+    }
 
     public void End()
     {
         (DirtyFrom, DirtyTo, Count) = (int.MaxValue, 0, 0);
-        Lo = castLo = Vector3.one * float.MaxValue;
-        Hi = castHi = Vector3.one * float.MinValue;
+        lo = castLo = Vector3.one * float.MaxValue;
+        hi = castHi = Vector3.one * float.MinValue;
         int need = 0, nth = 0;
+        foreach (var l in unseen) need += shapes[l.shape].Length;
+        Unseen = need;
         foreach (var l in casts) need += shapes[l.shape].Length;
         Casting = need;
         foreach (var l in only) need += shapes[l.shape].Length;
@@ -76,18 +89,34 @@ public sealed class HeldTogether
             was.Clear();
         }
         bool same = true;
-        foreach (var l in casts) Lay(l, nth++, ref same);
-        (castLo, castHi) = (Lo, Hi);
-        foreach (var l in only) Lay(l, nth++, ref same);
+        foreach (var l in unseen)
+        {
+            Reaches(l, ref castLo, ref castHi);
+            Lay(l, nth++, ref same);
+        }
+        foreach (var l in casts)
+        {
+            Reaches(l, ref castLo, ref castHi);
+            Reaches(l, ref lo, ref hi);
+            Lay(l, nth++, ref same);
+        }
+        foreach (var l in only)
+        {
+            Reaches(l, ref lo, ref hi);
+            Lay(l, nth++, ref same);
+        }
         if (was.Count > nth) was.RemoveRange(nth, was.Count - nth);
+    }
+
+    void Reaches(in Lies l, ref Vector3 a, ref Vector3 b)
+    {
+        var reach = Vector3.one * (round[l.shape] * l.size);
+        (a, b) = (Vector3.Min(a, l.at - reach), Vector3.Max(b, l.at + reach));
     }
 
     void Lay(in Lies l, int nth, ref bool same)
     {
         var shape = shapes[l.shape];
-        var reach = Vector3.one * (round[l.shape] * l.size);
-        Lo = Vector3.Min(Lo, l.at - reach);
-        Hi = Vector3.Max(Hi, l.at + reach);
         int from = Count;
         Count += shape.Length;
         bool known = nth < was.Count;

@@ -142,7 +142,7 @@ public class CrowdTogetherTests
             posed.Value.Lay(bare, level, (a, n, c) => was.Add((a, n, c)));
             was.RemoveRange(was.Count - (posed.Value.held - held) * 3, (posed.Value.held - held) * 3);
         }
-        Same(was, Read(laid.people).Of(CrowdSet.ShadeNear));
+        Same(was, Read(laid.people).Of(CrowdSet.Shade));
     }
 
     [Test]
@@ -163,6 +163,58 @@ public class CrowdTogetherTests
         Assert.That(laid.people.Changed, Is.True);
         Assert.That(laid.people.Fresh, Is.Empty);
         Assert.That(laid.people.Drawn(CrowdSet.Picture).count, Is.GreaterThan(0));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AVillagesCrowdIsTheVeryTrianglesItWasToo(bool wet)
+    {
+        var rows = new PeopleRows(File.ReadAllText(PeopleFiles.Shipped("people.txt")), File.ReadAllText(PeopleFiles.Shipped("parts.txt")));
+        var lighter = new LighterFolk(File.ReadAllBytes(Unity("Resources", LighterFolk.File + ".bytes")));
+        var folk = rows.All.Where(p => PeopleFiles.Frames.ContainsKey(p.model)).Take(24).Select((p, i) => new LivePerson { index = i, name = p.name, row = p, frame = PeopleFiles.Frames[p.model] }).ToList();
+        var far = folk.Select(p => p.row.model).Distinct().ToDictionary(m => m, PeopleFiles.Shape);
+        var acts = new[] { Posture.Go, Posture.Stand, Posture.Seat, Posture.Floor }.Select(p => PersonActs.All.First(a => a.posture == p)).ToArray();
+        var packs = CrowdPacked.All(far, rows, folk.ConvertAll(p => p.row), wet, lighter);
+        var bakes = far.Keys.ToDictionary(m => m, m => new CrowdBake(PeopleFiles.Frames[m], new PersonActing(PeopleFiles.Moves), acts));
+        var laid = new VillageCrowdLaid(packs, bakes, folk, wet);
+        foreach (string name in laid.names) laid.Ready(name);
+        laid.Begin(eye, default);
+        var was = new List<(Vector3, Vector3, Color32)>();
+        for (int i = 0; i < folk.Count; i++)
+        {
+            float metres = 11.5f + i * 1.6f;
+            var act = acts[i % acts.Length];
+            var n = new LiveNow { seen = true, at = new Vector3(metres * Mathf.Sin(i * 2.4f), 0.2f, metres * Mathf.Cos(i * 2.4f)), turn = i * 40f, act = act, actTime = i * 0.37f, share = 1f, seat = 0.42f, looks = eye, wet = wet && i % 2 == 0 };
+            bool hat = i % 3 != 0;
+            laid.Person(i, n, hat, true, metres);
+            int figure = metres > CrowdCost.Baked ? 2 : metres >= CityFolk.MiddleTo * (1f + CityFolk.Slack) ? 1 : 0;
+            var two = lighter.Of(folk[i].row.model).Value;
+            var shape = figure == 0 ? far[folk[i].row.model] : figure == 1 ? two.less : two.afar;
+            var mesh = new CrowdMesh(shape);
+            var painted = n.wet ? rows.Wet(folk[i].row, shape) : rows.Squares(folk[i].row, shape);
+            var one = CrowdDrawn.Of(bakes[folk[i].row.model], n, Vector3.up * folk[i].frame.EyeHeight, hat);
+            foreach (int v in mesh.triangles)
+            {
+                CrowdDrawn.Point(mesh, bakes[folk[i].row.model], one, v, out var at, out var way);
+                was.Add((n.at + n.Turned * at, n.Turned * way, painted[mesh.squares[v]]));
+            }
+        }
+        laid.End();
+        Same(was, new CrowdRead(laid.crowd, laid.names.Select(m => bakes[m]).ToArray(), laid.colours, laid.wide).Of(CrowdSet.Picture));
+    }
+
+    [Test]
+    public void ANearBodyInOneIsItsPiecesAndNothingElse()
+    {
+        var whole = new PersonWhole(new PersonShape("man", File.ReadAllBytes(PeopleFiles.Shipped("Whole", "man.bytes"))));
+        foreach (var (how, pieces) in new[] { (PersonWhole.Shown.Bare, new[] { 0, 1 }), (PersonWhole.Shown.Hatted, new[] { 0, 1, 2 }), (PersonWhole.Shown.Headless, new[] { 1 }) })
+        {
+            var one = whole.Of(how);
+            var of = pieces.Select(k => whole.parts[k]).ToArray();
+            Assert.That(one.triangles.Select(v => (one.points[v], one.normals[v], one.squares[v], one.bones[v * 4], one.weights[v * 4])), Is.EqualTo(of.SelectMany(p => p.triangles.Select(v => (p.points[v], p.normals[v], p.squares[v], p.bones[v * 4], p.weights[v * 4])))));
+            foreach (var (name, moved) in one.shapes) Assert.That(moved, Is.EqualTo(of.SelectMany(p => p.shapes.TryGetValue(name, out var m) ? m : new Vector3[p.points.Length])), name);
+            Assert.That(one.shapes.Keys, Is.EquivalentTo(of.SelectMany(p => p.shapes.Keys).Distinct()));
+        }
     }
 
     [Test]
@@ -189,7 +241,7 @@ public class CrowdTogetherTests
         laid.End();
         var (from, count) = laid.people.Drawn(CrowdSet.Fading);
         Assert.That(count, Is.GreaterThan(0));
-        Assert.That(laid.people.Drawn(CrowdSet.Picture).count + laid.people.Drawn(CrowdSet.ShadeNear).count + laid.people.Drawn(CrowdSet.ShadeFar).count, Is.EqualTo(0));
+        Assert.That(laid.people.Drawn(CrowdSet.Picture).count + Enumerable.Range(CrowdTogether.FirstShade, CrowdTogether.Shades).Sum(k => laid.people.Drawn((CrowdSet)k).count), Is.EqualTo(0));
         Assert.That(new[] { laid.people.rows[4].w, laid.people.rows[CrowdRow.Texels + 4].w }, Is.EqualTo(new[] { 7f, 7f * 17f + 16f }));
     }
 
@@ -212,7 +264,7 @@ public class CrowdTogetherTests
                     left++;
                     Assert.That(frame.Pictures(lo, hi), Is.False, $"somebody at {at} is seen, looking {ahead}, and not drawn");
                 }
-                if (sight.Shades(at, 1f) == null) Assert.That(frame.Shades(lo, hi), Is.EqualTo(0), $"the shade of somebody at {at} is seen and not drawn");
+                if (sight.Shades(at, 1f) == 0) Assert.That(frame.Shades(lo, hi), Is.EqualTo(0), $"the shade of somebody at {at} is seen and not drawn");
             }
         }
         Assert.That(left, Is.GreaterThan(asked / 3));

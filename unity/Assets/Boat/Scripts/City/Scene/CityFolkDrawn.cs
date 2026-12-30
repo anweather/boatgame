@@ -19,6 +19,7 @@ public sealed partial class CityFolkDrawn
     public Vector3 wind;
     public bool shades = true;
     readonly List<FolkAsked> asked = new();
+    readonly List<(HeldShape shape, Vector3 at, Quaternion turn, bool casts)> lies = new();
     readonly List<FolkNow> now = new();
     readonly List<(float shown, float whole, float metres)> bands = new();
     CityFolk folk;
@@ -61,6 +62,8 @@ public sealed partial class CityFolkDrawn
         cutting = null;
         return true;
     }
+
+    public void Lies(HeldShape shape, Vector3 at, Quaternion turn, bool casts) => lies.Add((shape, at, turn, casts));
 
     public void Begin()
     {
@@ -160,7 +163,11 @@ public sealed partial class CityFolkDrawn
 
     public void Draw(double world, Camera cam, int layer, LampsCarried lamps)
     {
-        if (!Handed() || !HandedOut()) return;
+        if (!Handed() || !HandedOut())
+        {
+            lies.Clear();
+            return;
+        }
         folk.weather = weather;
         var eye = cam.transform.position;
         if (weather.rain > 0f || weather.wind > FolkWeather.Wraps || weather.cold > FolkWeather.Wraps) Drapes();
@@ -171,6 +178,8 @@ public sealed partial class CityFolkDrawn
             var (shown, whole, metres) = bands[i];
             laid.Put(now[i], CityPeople.Band(SmallLevels.Whole(shown, whole)), CityPeople.Band(SmallLevels.Plain(shown, whole)), metres);
         }
+        foreach (var (shape, at, turn, casts) in lies) laid.Lies(shape, at, turn, casts);
+        lies.Clear();
         laid.End();
         if (lamps != null)
             foreach (var (at, metres) in laid.lamps) lamps.Put(at, metres);
@@ -178,29 +187,13 @@ public sealed partial class CityFolkDrawn
         people.Hand();
         people.Draw(CrowdSet.Picture, look, ShadowCastingMode.Off, layer);
         people.Draw(CrowdSet.Fading, fading, ShadowCastingMode.Off, layer);
-        people.Draw(CrowdSet.ShadeNear, look, ShadowCastingMode.ShadowsOnly, layer);
-        people.Draw(CrowdSet.ShadeFar, look, ShadowCastingMode.ShadowsOnly, layer);
+        people.Shades(look, layer);
         nearest.Hand();
         nearest.Draw(CrowdSet.Picture, talking, ShadowCastingMode.Off, layer);
         Cloaks(world, layer);
-        things.Draw(thingLook, shades, layer);
+        things.Draw(thingLook, layer);
         draws = people.draws + nearest.draws + cloaks.draws + things.draws;
         triangles = people.triangles + nearest.triangles + cloaks.triangles + things.triangles;
-    }
-
-    public static Mesh Meshed(HeldShape s, string name)
-    {
-        var uvs = new Vector2[s.points.Count];
-        var triangles = new int[s.points.Count];
-        for (int i = 0; i < uvs.Length; i++)
-        {
-            uvs[i] = new Vector2((System.Array.IndexOf(PersonThings.Colours, s.colours[i]) + 0.5f) / PersonThings.Colours.Length, 0.5f);
-            triangles[i] = i;
-        }
-        var m = new Mesh { name = name, vertices = s.points.ToArray(), normals = s.normals.ToArray(), uv = uvs, triangles = triangles };
-        m.RecalculateBounds();
-        m.UploadMeshData(true);
-        return m;
     }
 
     public void Dispose()

@@ -16,7 +16,7 @@ public static class CrowdCost
     public const int MostWhole = 10, MostFarOff = 60;
     public const float LowNear = 5f, LowShades = 14f;
     public const int LowMostWhole = 2;
-    public const int WholeDraws = 2, HatDraws = 1, WholeBones = PersonBones.Count, PlainDraws = 3, PlainVertices = 120, PlainTriangles = 60, PlainVariants = 8;
+    public const int WholeDraws = 1, WholeBones = PersonBones.Count, PlainDraws = 3, PlainVertices = 120, PlainTriangles = 60, PlainVariants = 8;
 
     public const float AbedWhole = 5f, AbedShown = 16f, AbedSteps = 0.1f;
 
@@ -72,7 +72,7 @@ public static class CrowdCost
         }
         bill.builds = all.Count;
         int plainDraws = bill.plain == 0 ? 0 : Mathf.Min(bill.plain, PlainVariants) * PlainDraws;
-        bill.draws = bill.whole * (WholeDraws + HatDraws) + used.Count + (bill.baked > 0 ? things : 0) + plainDraws;
+        bill.draws = bill.whole * WholeDraws + used.Count + (bill.baked > 0 ? things : 0) + plainDraws;
         bill.shadowDraws = used.Count + under.Count;
         bill.bytes = (long)all.Count * bytesABuild;
         return bill;

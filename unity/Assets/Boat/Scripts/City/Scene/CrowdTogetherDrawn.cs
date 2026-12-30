@@ -95,6 +95,11 @@ public sealed class CrowdTogetherDrawn
         if (shadows != ShadowCastingMode.ShadowsOnly) triangles += count / 3;
     }
 
+    public void Shades(Material look, int layer)
+    {
+        for (int k = 0; k < CrowdTogether.Shades; k++) Draw((CrowdSet)(CrowdTogether.FirstShade + k), look, ShadowCastingMode.ShadowsOnly, layer);
+    }
+
     Bounds Whole()
     {
         Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;

@@ -26,7 +26,7 @@ public sealed partial class CityFolkDrawn
         cloakFading.SetVector(windId, blows);
         cloaks.Draw(CrowdSet.Picture, cloakLook, ShadowCastingMode.Off, layer);
         cloaks.Draw(CrowdSet.Fading, cloakFading, ShadowCastingMode.Off, layer);
-        cloaks.Draw(CrowdSet.ShadeNear, cloakLook, ShadowCastingMode.ShadowsOnly, layer);
+        cloaks.Shades(cloakLook, layer);
     }
 
     void Drapes()

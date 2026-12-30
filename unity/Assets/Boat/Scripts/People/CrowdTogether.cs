@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Everybody of a crowd in one mesh (#607): each place in it (a slot) is one figure's corners, taken by whoever wears that figure this frame, and a slot's row says who they are: where they stand, what they do, whose colours (CrowdRow). So one draw shows people of any outfit, any figure and any look, and a figure's triangles are drawn for those alone who are seen. Which triangles go into which draw is a list a set (CrowdSet): the picture, those who fade, and the sun's shade of who stands near and of who stands farther. A frame that shows as many of each as the last hands the card nothing but the rows. Whoever stands to the side of the picture or behind it is left out of it, and whose shade falls where no shade is drawn is left out of that (Sees). Plain sums; CrowdTogetherDrawn hands them over.
-public enum CrowdSet { Picture, Fading, ShadeNear, ShadeFar }
+// Everybody of a crowd in one mesh (#607): each place in it (a slot) is one figure's corners, taken by whoever wears that figure this frame, and a slot's row says who they are: where they stand, what they do, whose colours (CrowdRow). So one draw shows people of any outfit, any figure and any look, and a figure's triangles are drawn for those alone who are seen. Which triangles go into which draw is a list a set (CrowdSet): the picture, those who fade, and the sun's shade, in up to four: each of the four squares of the shadow that a draw's box reaches is given all of that draw, so those who reach other squares than the rest are drawn apart where that spares more triangles than the draw is worth (Parted, DrawWorth). A frame that shows as many of each as the last hands the card nothing but the rows. Whoever stands to the side of the picture or behind it is left out of it, and whose shade falls where no shade is drawn is left out of that (CrowdSight). Plain sums; CrowdTogetherDrawn hands them over.
+public enum CrowdSet { Picture, Fading, Shade, ShadeSecond, ShadeThird, ShadeFourth }
 
 public sealed class CrowdShape
 {
@@ -67,13 +67,27 @@ public struct CrowdRow
 
 public sealed class CrowdTogether
 {
-    public const int Sets = 4, LeastSlots = 64, LeastCorners = 16384;
+    public const int Sets = 6, Shades = 4, FirstShade = (int)CrowdSet.Shade, LeastSlots = 64, LeastCorners = 16384;
+    public const int DrawWorth = 600;
     const float Round = 1.5f;
 
     readonly List<CrowdShape> figures = new();
     readonly List<List<int>> slotsOf = new();
     readonly List<int> taken = new(), starts = new(), figureOf = new();
     readonly List<int> fresh = new();
+    readonly List<(int slot, int part, Vector3 lo, Vector3 hi, int squares, int triangles)> shades = new();
+    readonly List<Group> groups = new();
+    readonly int[] groupOf = new int[CrowdSight.Everywhere + 1];
+
+    struct Group
+    {
+        public Vector3 lo, hi;
+        public long triangles;
+
+        public static Group Of(in Group a, in Group b) => new() { lo = Vector3.Min(a.lo, b.lo), hi = Vector3.Max(a.hi, b.hi), triangles = a.triangles + b.triangles };
+
+        public readonly long Worth(in CrowdSight sight) => CrowdSight.Many(sight.Shades(lo, hi)) * (triangles + DrawWorth);
+    }
     readonly List<(int slot, int part)>[] now = Lists(), was = Lists();
     readonly Vector3[] lo = new Vector3[Sets], hi = new Vector3[Sets];
     readonly int[] from = new int[Sets], count = new int[Sets];
@@ -115,6 +129,7 @@ public sealed class CrowdTogether
             lo[k] = Vector3.one * float.MaxValue;
             hi[k] = Vector3.one * float.MinValue;
         }
+        shades.Clear();
         used = 0;
     }
 
@@ -150,11 +165,56 @@ public sealed class CrowdTogether
 
     public void Show(int slot, CrowdSet set, in CrowdRow row, int part = 0)
     {
-        int k = (int)set;
-        now[k].Add((slot, part));
         var (a, b) = Box(row.at, row.size);
+        Put((int)set, slot, part, a, b);
+    }
+
+    void Put(int k, int slot, int part, Vector3 a, Vector3 b)
+    {
+        now[k].Add((slot, part));
         lo[k] = Vector3.Min(lo[k], a);
         hi[k] = Vector3.Max(hi[k], b);
+    }
+
+    public void Shade(int slot, int squares, in CrowdRow row, int part = 0)
+    {
+        if (squares == 0) return;
+        var (a, b) = Box(row.at, row.size);
+        shades.Add((slot, part, a, b, squares, figures[figureOf[slot]].parts[part].Length / 3));
+    }
+
+    void Parted(in CrowdSight sight)
+    {
+        groups.Clear();
+        for (int k = 0; k < groupOf.Length; k++) groupOf[k] = -1;
+        foreach (var s in shades)
+        {
+            var own = new Group { lo = s.lo, hi = s.hi, triangles = s.triangles };
+            if (groupOf[s.squares] < 0)
+            {
+                groupOf[s.squares] = groups.Count;
+                groups.Add(own);
+            }
+            else groups[groupOf[s.squares]] = Group.Of(groups[groupOf[s.squares]], own);
+        }
+        while (groups.Count > 1 && Joined(sight)) { }
+        foreach (var s in shades) Put(FirstShade + groupOf[s.squares], s.slot, s.part, s.lo, s.hi);
+    }
+
+    long Spares(int a, int b, in CrowdSight sight) => groups[a].Worth(sight) + groups[b].Worth(sight) - Group.Of(groups[a], groups[b]).Worth(sight);
+
+    bool Joined(in CrowdSight sight)
+    {
+        long most = long.MinValue;
+        (int a, int b) best = default;
+        for (int a = 0; a < groups.Count; a++)
+            for (int b = a + 1; b < groups.Count; b++)
+                if (Spares(a, b, sight) is var spares && spares > most) (most, best) = (spares, (a, b));
+        if (most < 0 && groups.Count <= Shades) return false;
+        groups[best.a] = Group.Of(groups[best.a], groups[best.b]);
+        groups.RemoveAt(best.b);
+        for (int k = 0; k < groupOf.Length; k++) groupOf[k] = groupOf[k] == best.b ? best.a : groupOf[k] > best.b ? groupOf[k] - 1 : groupOf[k];
+        return true;
     }
 
     public static (Vector3 lo, Vector3 hi) Box(Vector3 at, float size)
@@ -163,8 +223,9 @@ public sealed class CrowdTogether
         return (at + Vector3.up * size - Vector3.one * round, at + Vector3.up * size + Vector3.one * round);
     }
 
-    public void End()
+    public void End(in CrowdSight sight = default)
     {
+        Parted(sight);
         Changed = Anew || fresh.Count > 0;
         for (int k = 0; k < Sets && !Changed; k++) Changed = !Same(now[k], was[k]);
         if (!Changed) return;

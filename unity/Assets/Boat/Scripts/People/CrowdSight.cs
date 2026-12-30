@@ -1,9 +1,11 @@
 using UnityEngine;
 
-// Who of a crowd is in this frame's picture, and whose shade falls where shade is drawn (#607), asked of what the camera takes in (SeenFrame) before anybody is drawn. Sure of a no: everybody has room round them, the picture is taken Wider than it is, for the eye may still turn before it is drawn, and nobody is left out for standing too high or too low, for they may be seen in water. With no frame everybody is in it.
+// Who of a crowd is in this frame's picture, and into which squares of the sun's shadow their shade is drawn, a bit a square (#607), asked of what the camera takes in (SeenFrame) before anybody is drawn. Sure of a no: everybody has room round them, the picture is taken Wider than it is, for the eye may still turn before it is drawn; no camera of the game looks from anywhere else, and what mirrors, mirrors what is in the picture. With no frame everybody is in it.
 public readonly struct CrowdSight
 {
-    public const float Tall = 40f, Wider = 24f, Widest = 140f;
+    public const float Wider = 12f, Widest = 140f;
+
+    public const int Everywhere = (1 << SeenFrame.Squares) - 1;
 
     readonly bool known;
     readonly SeenFrame picture, sun;
@@ -19,15 +21,29 @@ public readonly struct CrowdSight
     {
         if (!known) return true;
         var (lo, hi) = CrowdTogether.Box(at, size);
-        return picture.Pictures(lo - Vector3.up * Tall, hi + Vector3.up * Tall);
+        return picture.Pictures(lo, hi);
     }
 
-    public CrowdSet? Shades(Vector3 at, float size)
+    public int Shades(Vector3 at, float size)
     {
-        if (!known) return CrowdSet.ShadeNear;
+        if (!known) return Everywhere;
         var (lo, hi) = CrowdTogether.Box(at, size);
+        return Shades(lo, hi);
+    }
+
+    public int Shades(Vector3 lo, Vector3 hi)
+    {
+        if (!known) return Everywhere;
+        int squares = 0;
         for (int k = 0; k < SeenFrame.Squares; k++)
-            if (sun.Shades(k, lo, hi)) return k < 2 ? CrowdSet.ShadeNear : CrowdSet.ShadeFar;
-        return null;
+            if (sun.Shades(k, lo, hi)) squares |= 1 << k;
+        return squares;
+    }
+
+    public static int Many(int squares)
+    {
+        int n = 0;
+        for (; squares != 0; squares &= squares - 1) n++;
+        return n;
     }
 }

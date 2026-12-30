@@ -66,7 +66,7 @@ public sealed class VillageCrowdLaid
 
     public void End()
     {
-        crowd.End();
+        crowd.End(sight);
         things.End();
     }
 
@@ -106,13 +106,13 @@ public sealed class VillageCrowdLaid
     void Put(Build b, int i, in LiveNow n, bool hat, int figure, bool seen, bool shades)
     {
         bool pictured = seen && sight.Pictures(n.at, 1f);
-        var shade = shades ? sight.Shades(n.at, 1f) : null;
-        if (!pictured && shade == null) return;
+        int shade = shades ? sight.Shades(n.at, 1f) : 0;
+        if (!pictured && shade == 0) return;
         var one = CrowdDrawn.Of(b.bake, n, Vector3.up * people[i].frame.EyeHeight, hat);
         var row = CrowdRow.Of(one, n, 1f, (rowOf[i] + (n.wet ? wetOf[i] : 0f)) / high, 0, b.page, b.bake.frame.joints[PersonBones.Neck]);
         int slot = crowd.Stand(b.figures[figure], row);
         if (pictured) crowd.Show(slot, CrowdSet.Picture, row);
-        if (shade != null) crowd.Show(slot, shade.Value, row);
+        if (shade != 0) crowd.Shade(slot, shade, row);
     }
 
     int? ShapeOf(PersonThing t, PersonPose pose)
@@ -131,23 +131,23 @@ public sealed class VillageCrowdLaid
             if (t == PersonThing.None || ShapeOf(t, pose) is not { } shape) continue;
             if (t == PersonThing.Net)
             {
-                things.Put(shape, n.at, n.Turned, 1f, false);
+                things.Put(shape, n.at, n.Turned, 1f, true, false);
                 continue;
             }
             var (at, turn) = PersonThings.At(t, pose, n.act, k == 1);
-            things.Put(shape, n.at + n.Turned * at, n.Turned * turn, pose.frame.share, false);
+            things.Put(shape, n.at + n.Turned * at, n.Turned * turn, pose.frame.share, true, false);
         }
     }
 
     public void Lies(PersonThing t, Vector3 at, Quaternion turn, float size)
     {
-        if (ShapeOf(t, null) is { } shape && sight.Pictures(at, Mathf.Max(1f, things.Round(shape) * size))) things.Put(shape, at, turn, size, false);
+        if (ShapeOf(t, null) is { } shape && sight.Pictures(at, Mathf.Max(1f, things.Round(shape) * size))) things.Put(shape, at, turn, size, true, false);
     }
 
     public void Stool(LivePost post)
     {
         if (stool < 0 && !mayShape()) return;
         if (stool < 0) stool = things.Add(PersonThings.StoolOf(post.seat));
-        if (sight.Pictures(post.at, 1f)) things.Put(stool, post.at, Quaternion.identity, 1f, false);
+        if (sight.Pictures(post.at, 1f)) things.Put(stool, post.at, Quaternion.identity, 1f, true, false);
     }
 }

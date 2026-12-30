@@ -1863,10 +1863,13 @@ People/CityActs.cs
 People/CityCloaks.cs
 People/CityFolk.cs
 People/CloakLaid.cs
+People/CrowdCorner.cs
 People/CrowdCost.cs
 People/CrowdDrawn.cs
 People/CrowdMesh.cs
 People/CrowdPacked.cs
+People/CrowdSight.cs
+People/CrowdTogether.cs
 People/FirmPlaces.cs
 People/FolkCut.cs
 People/FolkManners.cs
@@ -1877,6 +1880,7 @@ People/HandsAtSupper.cs
 People/HandsInRain.cs
 People/HandsInTown.cs
 People/HeldFast.cs
+People/HeldTogether.cs
 People/LadderPace.cs
 People/LadderWalk.cs
 People/LiveWay.cs
@@ -1905,6 +1909,7 @@ People/ThingsAtArms.cs
 People/ThingsBaked.cs
 People/ThingsInTown.cs
 People/TownAlive.cs
+People/VillageCrowdLaid.cs
 People/VillageLife.cs
 People/WalkedLine.cs
 People/WayBody.cs

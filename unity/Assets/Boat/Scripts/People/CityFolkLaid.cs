@@ -80,10 +80,19 @@ public sealed class CityFolkLaid
         foreach (int who in faces.Keys)
             if (!levels.TryGetValue(who, out var level) || level != FolkLevel.Near) gone.Add(who);
         foreach (int who in gone) faces.Remove(who);
-        people.End();
-        nearest.End();
-        cloaks.End();
+        people.End(sight);
+        nearest.End(sight);
+        cloaks.End(sight);
         things.End();
+    }
+
+    readonly Dictionary<HeldShape, int> others = new();
+
+    public void Lies(HeldShape shape, Vector3 at, Quaternion turn, bool casts)
+    {
+        if (!others.TryGetValue(shape, out int k)) others[shape] = k = things.Add(shape);
+        float round = things.Round(k);
+        things.Put(k, at, turn, 1f, sight.Pictures(at, round), casts && sight.Shades(at, round) != 0);
     }
 
     static bool Drawn(int band) => band % (Bands + 1) > band / (Bands + 1);
@@ -108,55 +117,55 @@ public sealed class CityFolkLaid
             face = own.Step(world, f.now.act.speaks, f.now.act.look == FaceShape.Blink);
         }
         bool pictured = sight.Pictures(f.now.at, f.size), clothed = f.cloaked && close != FolkLevel.Less;
-        var shade = shades ? sight.Shades(f.now.at, f.size) : null;
+        int shade = shades ? sight.Shades(f.now.at, f.size) : 0;
         if (Drawn(whole))
         {
             Lay(f, f.Drawn(close, build), whole, face, pictured, shade, clothed && f.donned >= 1f && whole == Bands ? f.hooded ? Hooded : Bare : 0);
             if (clothed) Clad(f, (int)close, whole, pictured, shade);
         }
-        if (Drawn(plain)) Lay(f, FolkLevel.Far, plain, default, pictured, null, 0);
+        if (Drawn(plain)) Lay(f, FolkLevel.Far, plain, default, pictured, 0, 0);
         if (!Drawn(whole) || metres > ThingsTo) return;
-        if (f.stand != WorkStand.None && (pictured || shade != null)) Stand(f, build, shades);
+        if (f.stand != WorkStand.None && (pictured || shade != 0)) Stand(f, build, pictured, shade != 0);
         for (int other = 0; other < 2; other++) Hold(f, build, other, close == FolkLevel.Less, metres, pictured);
     }
 
-    void Lay(in FolkNow f, FolkLevel level, int band, Vector3 face, bool pictured, CrowdSet? shade, int part)
+    void Lay(in FolkNow f, FolkLevel level, int band, Vector3 face, bool pictured, int shade, int part)
     {
         var o = packed.outfits[f.build];
         bool full = band == Bands, talks = full && level == FolkLevel.Near;
         var row = Row(f, o, f.Top(level, o.build), band, face);
-        if (!full || level == FolkLevel.Far) shade = null;
+        if (!full || level == FolkLevel.Far) shade = 0;
         if (pictured && talks) nearest.Show(nearest.Stand(nearer[f.build, 0], row), CrowdSet.Picture, row, part);
-        bool own = shade != null && !talks;
+        bool own = shade != 0 && !talks;
         if (!talks && (pictured || own))
         {
             int slot = people.Stand(figures[f.build, (int)level], row);
             if (pictured) people.Show(slot, full ? CrowdSet.Picture : CrowdSet.Fading, row, part);
-            if (own) people.Show(slot, shade.Value, row, part);
+            if (own) people.Shade(slot, shade, row, part);
         }
-        if (!talks || shade is not { } falls) return;
+        if (!talks || shade == 0) return;
         row = Row(f, o, f.hat, band, default);
-        people.Show(people.Stand(figures[f.build, (int)FolkLevel.Middle], row), falls, row);
+        people.Shade(people.Stand(figures[f.build, (int)FolkLevel.Middle], row), shade, row);
     }
 
     static CrowdRow Row(in FolkNow f, CityPacked.Outfit o, bool top, int band, Vector3 face) => CrowdRow.Of(CrowdDrawn.Of(o.bake, f.now, Vector3.up * o.build.frame.EyeHeight, top), f.now, f.size, o.RowOf(f.look), band, o.number, o.bake.frame.joints[PersonBones.Neck], face);
 
-    void Clad(in FolkNow f, int level, int band, bool pictured, CrowdSet? shade)
+    void Clad(in FolkNow f, int level, int band, bool pictured, int shade)
     {
-        if (band != Bands) shade = null;
-        if (!pictured && shade == null || !Cloaked(f.build)) return;
+        if (band != Bands) shade = 0;
+        if (!pictured && shade == 0 || !Cloaked(f.build)) return;
         var o = packed.outfits[f.build];
         var one = CloakDrawn.Of(drapes[f.build], o.bake, f, Vector3.zero, 0f, o.build.frame.EyeHeight);
         var row = CrowdRow.Of(one, f.now, f.size, o.CloakRowOf(f.look, one.wet), band, o.number);
         int slot = cloaks.Stand(sheets[f.build, level], row);
         if (pictured) cloaks.Show(slot, band == Bands ? CrowdSet.Picture : CrowdSet.Fading, row);
-        if (shade != null) cloaks.Show(slot, CrowdSet.ShadeNear, row);
+        if (shade != 0) cloaks.Shade(slot, shade, row);
     }
 
-    void Stand(in FolkNow f, CityWardrobe.Build build, bool shades)
+    void Stand(in FolkNow f, CityWardrobe.Build build, bool pictured, bool shades)
     {
         if (!stands.TryGetValue(f.stand, out int shape)) stands[f.stand] = shape = things.Add(WorkStands.Shape(f.stand, packed.wardrobe.cloaks));
-        things.Put(shape, f.now.at - Vector3.up * (build.sole * f.size), f.now.Turned, build.frame.share * f.size, shades);
+        things.Put(shape, f.now.at - Vector3.up * (build.sole * f.size), f.now.Turned, build.frame.share * f.size, pictured, shades);
     }
 
     void Hold(in FolkNow f, CityWardrobe.Build build, int other, bool afar, float metres, bool pictured)
@@ -173,7 +182,7 @@ public sealed class CityFolkLaid
         if (pictured)
         {
             if (!held.TryGetValue((thing, afar), out int shape)) held[(thing, afar)] = shape = things.Add(afar ? ThingsInTown.Far(thing) : PersonThings.Of(thing));
-            things.Put(shape, at, by * turn, build.frame.share * f.size, false);
+            things.Put(shape, at, by * turn, build.frame.share * f.size, true, false);
         }
         if (thing == PersonThing.HandLamp) lamps.Add((at + Vector3.down * (0.2f * f.size), metres));
     }

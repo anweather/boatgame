@@ -5,5 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../World/World.csproj" />
+    <Compile Include="../PeoplePosed/CityFolkPosed.cs" Link="CityFolkPosed.cs" />
+    <Compile Include="../PeoplePosed/CrowdRead.cs" Link="CrowdRead.cs" />
   </ItemGroup>
 </Project>

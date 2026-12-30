@@ -96,9 +96,8 @@ public sealed class VillageCrowd : System.IDisposable
         laid.End();
         crowd.Hand();
         crowd.Draw(CrowdSet.Picture, look, ShadowCastingMode.Off, layer);
-        crowd.Draw(CrowdSet.ShadeNear, look, ShadowCastingMode.ShadowsOnly, layer);
-        crowd.Draw(CrowdSet.ShadeFar, look, ShadowCastingMode.ShadowsOnly, layer);
-        things.Draw(thingLook, false, layer);
+        crowd.Shades(look, layer);
+        things.Draw(thingLook, layer);
         if (plainAt.Count == 0) return;
         for (int part = 0; part < PeopleShapes.Parts; part++)
         {
