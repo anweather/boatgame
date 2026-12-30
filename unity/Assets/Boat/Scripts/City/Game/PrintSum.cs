@@ -31,7 +31,7 @@ public sealed class PrintSum
         (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.blown)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.kept)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.sunk)),
         (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.broad)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.tilt)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.roofed)),
         (typeof(PlantedPiece), nameof(PlantedPiece.blown)), (typeof(PlantedPiece), nameof(PlantedPiece.sunk)), (typeof(PlantedPiece), nameof(PlantedPiece.tilt)),
-        (typeof(FloraPiece), nameof(FloraPiece.lean)), (typeof(PlantedIsland), nameof(PlantedIsland.wind)),
+        (typeof(FieldPatch), nameof(FieldPatch.whole)), (typeof(FloraPiece), nameof(FloraPiece.lean)), (typeof(PlantedIsland), nameof(PlantedIsland.wind)),
         (typeof(IslandPlan), nameof(IslandPlan.cityGround)), (typeof(IslandPlan), nameof(IslandPlan.streetsByTheMetre)), (typeof(IslandPlan), nameof(IslandPlan.living)),
         (typeof(IslandRecipe), nameof(IslandRecipe.body)), (typeof(IslandRecipe), nameof(IslandRecipe.face)), (typeof(IslandRecipe), nameof(IslandRecipe.brow)), (typeof(IslandRecipe), nameof(IslandRecipe.foot)), (typeof(CityPlan), nameof(CityPlan.lashed)), (typeof(CityPlot), nameof(CityPlot.onPoles)),
         (typeof(IslandPlan), nameof(IslandPlan.taken)), (typeof(CityPlan), nameof(CityPlan.ships)), (typeof(CityPlot), nameof(CityPlot.doorAside)), (typeof(CityPlot), nameof(CityPlot.filled)), (typeof(CityPlot), nameof(CityPlot.underACap)), (typeof(CityPlan), nameof(CityPlan.uncut)), (typeof(CityPlan), nameof(CityPlan.above)),

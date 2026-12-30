@@ -1,7 +1,7 @@
 {
  "brief": 550,
  "branch": "stack/life-and-gravel",
- "ready": false,
+ "ready": true,
  "page": null,
  "look": ["cone.jpg", "cliff.jpg", "chalk.jpg"],
  "wrong": [

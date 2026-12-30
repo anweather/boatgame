@@ -117,7 +117,7 @@ public static class SquareForms
             string of = k % 3 == 0 ? light : look;
             new Grown(r) { shown = GrownShown.Plain }.Leaf(2, 5, (i, j) => f.On(j / 5f) + f.side * ((i - 1f) * f.Wide(j / 5f)) - Vector3.up * (i == 1 ? 0f : f.Wide(j / 5f) * 0.5f), of);
             var near = new Grown(r) { shown = GrownShown.Whole };
-            near.Leaf(1, 6, (i, j) => f.On(j / 6f) + f.side * ((i - 0.5f) * Mathf.Lerp(0.045f, 0.012f, j / 6f)), light);
+            near.Leaf(1, 5, (i, j) => f.On(j / 5f) + f.side * ((i - 0.5f) * Mathf.Lerp(0.045f, 0.012f, j / 5f)), light);
             for (int n = 0; n < Pinnae * 2; n++) Pinna(near, f, n, 0.9f + 0.2f * U(seed + n, 860 + k), of);
         }
     }
@@ -126,7 +126,7 @@ public static class SquareForms
     {
         float t = Mathf.Lerp(0.1f, 0.97f, (n / 2 + 0.5f) / Pinnae), length = f.Wide(t) * 1.5f * own, broad = f.far * 0.52f / Pinnae;
         Vector3 foot = f.On(t), along = (f.On(t + 0.02f) - foot).normalized, way = (f.side * (n % 2 == 0 ? 1f : -1f) + along * 0.55f - Vector3.up * 0.38f).normalized;
-        near.Leaf(1, 2, (i, j) => foot + way * (length * j * 0.5f) - Vector3.up * (0.08f * length * j * j) + along * ((i - 0.5f) * broad * (j == 0 ? 0.6f : j == 1 ? 1f : 0.12f)), look);
+        near.Leaf(1, 1, (i, j) => foot + (way * j - Vector3.up * (0.2f * j)) * length + along * ((i - 0.5f) * broad * (j == 0 ? 0.95f : 0.14f)), look);
     }
 
     public static void Fish(KitRecipe r, Vector3 at, float length, float turn, bool hung = false, string back = CityLooks.Slate)
