@@ -1,6 +1,7 @@
 // What every guard shares (T44, tools/check/guards.mjs): a guard's verdict from its number and its limit, the line it prints, Play mode begun afresh for it, the C# it runs in the Editor, a short film from one's own eyes or from beside, another tool run as a guard, and the results read and compared.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import * as editor from './editor.mjs';
 import { root } from './machine.mjs';
@@ -102,14 +103,14 @@ export async function film(folder, name, { seconds = 6, beside = false, follow, 
 }
 
 export function runTool(script, args = [], { timeoutSeconds = 1800 } = {}) {
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, [path.join(root, 'tools', script), ...args], { cwd: root, env: process.env, windowsHide: true });
-    let out = '';
-    child.stdout.on('data', (d) => { out += d; });
-    child.stderr.on('data', (d) => { out += d; });
-    const timer = setTimeout(() => { child.kill('SIGKILL'); out += `\n(stopped after ${timeoutSeconds} s)`; }, timeoutSeconds * 1000);
-    child.on('exit', (code) => { clearTimeout(timer); resolve({ code: code ?? 1, out }); });
-  });
+  const folder = mkdtempSync(path.join(tmpdir(), 'guard-')), file = path.join(folder, 'said.txt'), said = openSync(file, 'a');
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(root, 'tools', script), ...args], { cwd: root, env: process.env, windowsHide: true, stdio: ['pipe', said, said] });
+    let stopped = '';
+    const timer = setTimeout(() => { child.kill('SIGKILL'); stopped = `\n(stopped after ${timeoutSeconds} s)`; }, timeoutSeconds * 1000);
+    child.on('error', reject);
+    child.on('exit', (code) => { clearTimeout(timer); resolve({ code: code ?? 1, out: readFileSync(file, 'utf8') + stopped }); });
+  }).finally(() => { closeSync(said); rmSync(folder, { recursive: true, force: true }); });
 }
 
 export function okLines(out) {

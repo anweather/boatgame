@@ -16,7 +16,7 @@ void main() {
   colour = toned(hazed(c, at));
 }`;
 
-const swaying = {
+export const swaying = {
   vert: `uniform mat4 seen;
 uniform vec3 from, eye;
 uniform float _EffectTime;
@@ -49,7 +49,7 @@ void main() {
   vec3 c = surfaced(own * polyps,`)}`,
 };
 
-const swimming = {
+export const swimming = {
   vert: `uniform mat4 seen;
 uniform vec3 back_, belly_;
 layout(location=0) in vec4 corner;
@@ -70,7 +70,7 @@ void main() {
   frag: `${shared.air}${shared.lit}${lit}`,
 };
 
-const slow = {
+export const slow = {
   vert: `uniform mat4 seen;
 uniform vec3 stands, ahead_, side_;
 uniform float beats, large, much;

@@ -9,6 +9,7 @@ public sealed partial class Writer
     static readonly Dictionary<string, string> heart = new()
     {
         ["SureTrig.Sin(float)"] = "$sin", ["SureTrig.Cos(float)"] = "$cos", ["SureTrig.SinCos(float)"] = "$sinCos",
+        ["Seeded.Storm(int, long, long, long, int)"] = "$storm", ["Seeded.Calm(int, long, long, long, int)"] = "$calm", ["Seeded.Fog(int, long, long, long, long, int)"] = "$fog",
     };
 
     static readonly Dictionary<string, string> parts = new() { ["SeaWaves.SampleSideBySide"] = "$sampleSideBySide" };
@@ -76,7 +77,7 @@ public sealed partial class Writer
         if (Reached.Queue(m)) return m.Name == "For" ? $"$turns({Given(i, i.Arguments, after)})" : m.Name == "Run" ? $"$ran({Given(i, i.Arguments, after)})" : Say(i, m.ToDisplayString());
         if (parts.TryGetValue(m.ToDisplayString().Split('(')[0], out var part)) return $"{part}({Expression(i.Instance)}, {string.Join(", ", i.Arguments.Select(a => a.Parameter.RefKind == RefKind.Ref ? Loan(a.Value) : Expression(a.Value)))})";
         if (NeverSaid(m)) return "null";
-        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({Expression(i.Arguments[0].Value)})";
+        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({Given(i, i.Arguments, after)})";
         if (!Reached.Ours(m)) return Known(i, m);
         if (i.Instance?.Type is ITypeParameterSymbol && !Plain(i.Instance.Type)) return Say(i, "a value of a generic asked by what it promises");
         string given = Given(i, i.Arguments, after);
@@ -338,8 +339,8 @@ public sealed partial class Writer
             ("List", "IndexOf", _) when plain => $"{at}.indexOf({by[0]})",
             ("Dictionary", "ContainsKey", _) or ("HashSet" or "Ranked", "Contains", _) => $"{at}.has({by[0]})",
             ("Dictionary", "Add", _) => $"{at}.add({by[0]}, {by[1]})",
-            ("Dictionary", "GetOrAdd", _) when m.Parameters.Length == 2 && m.Parameters[1].Type.Name != "Func" => $"$getOrAdd({at}, {by[0]}, () => {by[1]})",
             ("Dictionary", "TryRemove", _) when i.Arguments.Length == 2 && i.Arguments[1].Value is IDiscardOperation or IDeclarationExpressionOperation { Expression: IDiscardOperation } => $"{at}.delete({by[0]})",
+            ("Dictionary", "GetOrAdd", _) when m.OriginalDefinition.Parameters[1].Type is ITypeParameterSymbol => $"$orAdds({at}, {by[0]}, {by[1]})",
             ("Dictionary", "GetOrAdd", "other other") when m.Parameters[1].Type.Name == "Func" => $"$getOrAdd({at}, {by[0]}, {by[1]})",
             ("List" or "Dictionary" or "HashSet", "TrimExcess", "") => "null",
             ("Dictionary", "TryAdd", _) => $"$tryAdd({at}, {by[0]}, {by[1]})",

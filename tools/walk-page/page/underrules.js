@@ -149,7 +149,7 @@ InLife(b, O, c, P, Q) { let $1, $2; { if ((O < 0.36000001430511475)) { this.Bran
 } else { this.Grass(b, ($2 = $f(0.5 + $f(0.5 * c)), (($2 < Q) ? $2 : Q)), ReefPalette_Weed);
 }}}}}
 }
-Knobbed(b, c, d, e, R) { { let S = this.scatter;
+Knobbed(b, c, d, e, R = 0) { { let S = this.scatter;
 { let j = 0;
 for (; (j < 85); (j = (j + 1 | 0))) { this.Next();
 }}
@@ -658,7 +658,7 @@ return ($1 = $f($f(cc - bX) + 0.05000000074505806), ((bW > $1) ? bW : $1));
 function SailorSums_Stroked(bY, ce, bg) { { return $f($f(((bY > 0) ? 0.5 : 0.3499999940395355) * $f(1 - ce)) * bg);
 }
 }
-function SailorSums_SwimDown(bT, cf, cg, bY, ca, ch, ci, cj) { { let ck = $f($f($f(Math.sin($f(bT * 0.01745329238474369))) * cf) * cg);
+function SailorSums_SwimDown(bT, cf, cg, bY, ca, ch, ci = 0.30000001192092896, cj = 0.30000001192092896) { { let ck = $f($f($f(Math.sin($f(bT * 0.01745329238474369))) * cf) * cg);
 if (((bY <= 0) && (bT < 25))) { (ck = 0);
 }if ((ca <= 0)) { (ck = (-1.600000023841858));
 } else { if ((bY > 0)) { (ck = $f(ck - ((ck > 0) ? cj : ci)));

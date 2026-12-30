@@ -72,6 +72,11 @@ test('every place of the eye and every weather has its march, and another stands
   assert.deepEqual([...new Set(asked)], ['ends-fair', 'march-whole-above', 'march-whole-within', 'ends-storm', 'march-storm-above']);
 });
 
+test('a picture read by two ways of sampling is said once', () => {
+  const twice = 'uniform highp sampler2D SPIRV_Cross_Combined_Asampler_A;\nuniform highp sampler2D SPIRV_Cross_Combined_ASPIRV_Cross_DummySampler;\nuniform highp sampler2D SPIRV_Cross_Combined_Bsampler_A;\n';
+  assert.equal(shortened(twice), 'uniform highp sampler2D _A;uniform highp sampler2D _B;');
+});
+
 test('shortening keeps every number and name apart', () => {
   assert.equal(shortened('highp float _12 = 0.00999999977648258209228515625;\nhighp float _13 = _12 - -1.0;').replace(/\s/g, ''), 'highpfloatv0=0.00999999978;highpfloatv1=v0--1.0;');
 });

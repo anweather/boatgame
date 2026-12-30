@@ -55,7 +55,7 @@ function unasked(words, macros) {
 }
 
 export function unknown(source) {
-  const { text, macros } = lit(source), words = wordsOf(text), types = new Set(Types), made = new Map(), named = new Set(Own), wrong = new Set();
+  const { text, macros } = lit(source), alias = (w) => { const m = macros.get(w); return m && !m.given && isName(m.body) && /^\w+$/.test(m.body) && Known[m.body] ? m.body : w; }, words = wordsOf(text).map(alias), types = new Set(Types), made = new Map(), named = new Set(Own), wrong = new Set();
   words.forEach((w, i) => words[i - 1] === 'struct' && types.add(w));
   for (let i = 0; i < words.length; i++) {
     if (words[i - 1] === '.' || !types.has(words[i]) || !isName(words[i + 1])) continue;
@@ -85,7 +85,7 @@ export function unknown(source) {
   const used = new Set(words), spread = [...macros].filter(([n]) => used.has(n));
   for (let k = 0; k < spread.length; k++) {
     const body = wordsOf(spread[k][1].body);
-    asked(body, spread[k][1].given);
+    if (!(body.length === 1 && !spread[k][1].given && (Known[body[0]] || made.has(body[0])))) asked(body, spread[k][1].given);
     for (const w of body) if (macros.has(w) && !spread.some(([n]) => n === w)) spread.push([w, macros.get(w)]);
   }
   return [...wrong];
