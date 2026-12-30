@@ -17,8 +17,8 @@ public sealed class CastleRock
         breaks = LayerBreak.Buttresses, wide = 7.6f, standing = 1f, relief = 4.4f, stubs = 0f, proud = 0.7f,
         cleft = 1.6f, cleftDeep = 5f, geo = 5f, geoDeep = 12f,
         upright = 0.45f, ledge = 1.1f, climbs = 0.1f, nose = 5f, noseWide = 34f, gully = 0f, gullyWide = 0.13f, worn = 0f, notch = 1.2f,
-        lineEvery = 0f, lineWide = 1f, lineDark = 0f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.6f,
-        colour = new Vector3(0.33f, 0.3f, 0.25f), softColour = new Vector3(0.2f, 0.15f, 0.11f), own = 0.85f,
+        lineEvery = 0f, lineWide = 1f, lineDark = 0f, stripes = 0.62f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.6f,
+        colour = new Vector3(0.33f, 0.3f, 0.25f), softColour = new Vector3(0.27f, 0.155f, 0.09f), own = 0.85f,
     };
 
     readonly CastlePlan plan;
