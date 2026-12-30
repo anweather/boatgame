@@ -26,7 +26,7 @@ public sealed class AfarPicture
         knownWere = new bool[wide * high];
     }
 
-    public AfarTold Told(Vector2 on) => told[Mathf.Clamp((int)on.y, 0, chart.high - 1) * chart.wide + Mathf.Clamp((int)on.x, 0, chart.wide - 1)] ??= room?.Told() ?? new AfarTold(suns);
+    public AfarTold Told(Vector2 on) => told[Mathf.Clamp((int)on.y, 0, chart.high - 1) * chart.wide + Mathf.Clamp((int)on.x, 0, chart.wide - 1)] ??= room?.looks.Told() ?? new AfarTold(suns);
 
     int Dot(int x, int y) => (y + AfarSheet.Gutter) * wide + x + AfarSheet.Gutter;
 

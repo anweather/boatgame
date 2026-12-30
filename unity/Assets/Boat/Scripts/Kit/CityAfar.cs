@@ -95,7 +95,7 @@ public sealed class CityAfar
             AfarRoom room;
             lock (rooms) room = rooms.Count > 0 ? rooms.Pop() : null;
             room ??= new AfarRoom();
-            room.Begin();
+            room.looks.Begin();
             work(room);
             lock (rooms) rooms.Push(room);
         }
