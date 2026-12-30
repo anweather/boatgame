@@ -38,6 +38,19 @@ public class IsleFileBeachesTests
     }
 
     [Test]
+    public void TheGentlerBeachDigsNoTrenchBehindTheCoastsCliff()
+    {
+        var gentler = File.Eased(true);
+        for (float along = 0f; along <= 12f; along += 4f)
+            for (float s = -40f; s <= 20f; s += 4f)
+            {
+                var at = new Vector2(300f, -60f) + new Vector2(0.78f, 0.62f) * along + new Vector2(0.62f, -0.78f) * s;
+                Assert.That(gentler.HeightAt(at), Is.EqualTo(File.HeightAt(at)).Within(0.5f), $"the hill behind the cliff at {at}");
+            }
+        Assert.That(Middling(gentler, 10f), Is.LessThan(Middling(Eased, 10f)), "the sand is gentler still");
+    }
+
+    [Test]
     public void OnlyTheBeachIsTouched()
     {
         int moved = 0;

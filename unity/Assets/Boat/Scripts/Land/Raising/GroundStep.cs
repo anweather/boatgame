@@ -12,7 +12,7 @@ public sealed partial class GroundStep : RaisingStep
         public DrawnTile[][] drawn;
         public Mesh[] solids;
         public Mesh mesh, far, fine;
-        public Renderer farPart;
+        public Renderer farPart, finePart;
         public IJoinedDrawn joined;
         public System.Action letJoinedGo;
         public readonly List<Renderer> squareParts = new();
@@ -237,6 +237,7 @@ public sealed partial class GroundStep : RaisingStep
             g.fine.RecalculateBounds();
             var fine = RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material);
             island.near.Add(fine);
+            g.finePart = fine;
             UnderfootStep.Ground(island, fine, g.fine, g.skinCells);
             g.solids[^1] = g.fine;
         }

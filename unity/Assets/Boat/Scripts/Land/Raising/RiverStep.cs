@@ -15,7 +15,7 @@ public sealed partial class RiverRaisingStep
         internal IslandPlantStand[] stands;
     }
 
-    public const float WaterWithin = 1600f;
+    public const float WaterWithin = 2600f;
     const int SolidLevel = 1;
 
     static readonly int ClockId = Shader.PropertyToID("_RiverClock");
