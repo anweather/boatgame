@@ -197,6 +197,19 @@ public class CrewChart : MonoBehaviour
             eyes.Clear();
         }
         Chart.Fleet(Slowest());
+        var things = LeadingMarks.On ? LooseThings.Instance : null;
+        if (things != null) Leads(things.Leading());
+    }
+
+    readonly List<Vector2> stand = new();
+
+    void Leads(List<LeadingLine> lines)
+    {
+        stand.Clear();
+        if (Sailor.Mine != null) stand.Add(World.Of(CrewChartFeed.Flat(Sailor.Mine.transform.position)));
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) stand.Add(World.Of(CrewChartFeed.Flat(c.Feet)));
+        Chart.Leads(lines, stand, LeadingMarks.FoundWithin);
     }
 
     void Write()

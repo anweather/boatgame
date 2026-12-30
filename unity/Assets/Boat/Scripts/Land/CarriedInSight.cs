@@ -29,6 +29,8 @@ public static class CarriedInSight
         LooseKind.Mould => new Place(One.x, One.y, One.z, 0f, 6f),
         LooseKind.Lamp => new Place(Lamp.x, Lamp.y, Lamp.z, 0f, 0f),
         LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
+        LooseKind.MarkPole => new Place(0.34f, 0.45f, 0.4f, -90f, 0f),
+        LooseKind.MarkStone => new Place(0.24f, -0.56f, 0.34f, 0f, 0f),
         _ => new Place(One.x, One.y, One.z, -20f, 6f),
     };
 
@@ -38,6 +40,8 @@ public static class CarriedInSight
         LooseKind.Mould => new Place(0.24f, -0.3f, 0.56f, 0f, -8f),
         LooseKind.Lamp => new Place(0.32f, -0.4f, 0.56f, 0f, 0f),
         LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
+        LooseKind.MarkPole => new Place(0.36f, 0.45f, 0.62f, -90f, 0f),
+        LooseKind.MarkStone => new Place(0.26f, -0.58f, 0.62f, 0f, 0f),
         LooseKind.Coconut or LooseKind.Resin => new Place(0.2f, -0.22f, 0.5f, -10f, -10f),
         LooseKind.Fish => new Place(0.24f, -0.24f, 0.52f, -14f, -50f),
         LooseKind.RaftMat => new Place(0.27f, -0.32f, 0.52f, -14f, -38f),

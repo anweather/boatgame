@@ -70,7 +70,6 @@ public static class Cost
 
     public static bool OnTheMainThread => System.Environment.CurrentManagedThreadId == mainThread;
 
-
     public static IReadOnlyList<string> Names => names;
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]

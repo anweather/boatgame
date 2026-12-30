@@ -1,0 +1,22 @@
+{
+ "brief": 539,
+ "branch": "feature/1782-marks-to-plant",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/marks-to-plant/in-line.png",
+  "docs/research/marks-to-plant/old-pair.png",
+  "docs/research/marks-to-plant/chart.jpg"
+ ],
+ "wrong": [
+  "Not seen in Unity: it compiles there and the rules are tested, no more",
+  "Two players over the network and a save loaded with marks in it were not run",
+  "The reefs as they are do not ask for marks by day: gaps of 38 to 47 m, and no rolled island within two raft days of home",
+  "World 17 of the first 20 has no place for the old pair at home"
+ ],
+ "next": [
+  "The PC looks at it with -leading-marks: the hand, the beach, the chart, a lamp, save and load, then with a friend",
+  "A gap of about 16 m on some islands, as a number of the recipe, so that the marks are needed"
+ ],
+ "ask": "Shall some islands get a narrower gap in their reef, about 16 m instead of 42, so that a crew needs the marks to come in?"
+}

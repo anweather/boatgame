@@ -40,6 +40,7 @@ public static class ChartDrawing
         if (mark != null && mark.found != 0L) ChartLostMarks.KnownAgain(chart, cv, mpp, PX, PY, grown, mark.found);
         ChartLettering.Places(chart, cv, PX, PY, drawnBoxes);
         ChartFarSigns.Draw(chart, cv, PX, PY);
+        ChartLeads.Draw(chart.leads, cv, mpp, PX, PY);
         ChartLettering.Names(chart, cv, mpp, PX, PY, grown);
         ChartRim.Border(cv);
         ChartRim.Rose(cv);
