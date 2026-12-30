@@ -964,6 +964,7 @@
     <Compile Include="$(Game)Land/EmberPot.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/TwoSticks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RaisedIslandMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/LandComing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/StepsSharedOut.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/SkyOpenStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RaisingStepMade.cs" Link="Game/%(Filename)%(Extension)" />

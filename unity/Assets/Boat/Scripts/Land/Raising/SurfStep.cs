@@ -114,7 +114,7 @@ public sealed class SurfStep : RaisingStep
         bool drawnHere = false;
         foreach (var b in islands.Raised)
         {
-            if (b.owner == null || b.Of<Made>().map == null) continue;
+            if (b.owner == null || !b.Stands || b.Of<Made>().map == null) continue;
             drawnHere |= b == drawn.island;
             float away = Away(b, at);
             if (away < nearestAt)

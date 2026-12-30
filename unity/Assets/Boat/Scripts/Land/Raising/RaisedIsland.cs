@@ -10,7 +10,8 @@ public sealed partial class RaisedIsland
     public Renderer ground;
     public MeshCollider collider;
     public readonly HashSet<MeshCollider> colliders = new();
-    public bool solid;
+    public readonly LandComing coming = new();
+    public bool solid => coming.Stands;
     public volatile bool letGo;
     public readonly List<System.Threading.Tasks.Task> bakes = new();
     public readonly HashSet<EntityId> baked = new();
@@ -20,7 +21,7 @@ public sealed partial class RaisedIsland
     public MaterialPropertyBlock Shading => shading ??= new();
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
-    public bool shown = true, comesUnseen;
+    public bool shown => coming.Shown;
     public IEnumerator later, raising, colliding;
 
     public bool Stands => root != null && raising == null && solid;

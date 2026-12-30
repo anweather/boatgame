@@ -87,7 +87,7 @@ public sealed partial class PathStonesStep : RaisingStep
         foreach (var island in islands.Raised)
         {
             var g = island.Of<Made>();
-            if (g.near == null || island.root == null || island.raising != null) continue;
+            if (g.near == null || !island.Stands) continue;
             g.near.Look(eyes[0] - island.plan.centre, atOnce);
             while (g.near.Left(out var gone, out _))
                 if (g.nearDrawn.Remove(gone, out var was)) was.Drop();
