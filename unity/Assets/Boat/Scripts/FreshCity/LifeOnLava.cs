@@ -91,7 +91,7 @@ public sealed class LifeOnLava : LandLife
         return young >= 5 ? 0.5f + young / 12f : 0f;
     }
 
-    public override GreatTree Great(Vector2 at, float size, string why) => new() { kind = IslandPlant.BrushTree, shapes = 2, at = at, size = size * 1.5f, crown = 1.7f * size * 1.5f, stem = 0.16f * size * 1.5f, why = why };
+    public override GreatTree Great(Vector2 at, float size, string why) => new() { kind = IslandPlant.Ohia, shapes = 3, at = at, size = size * 0.62f, crown = 3.9f * size * 0.62f, stem = 0.36f * size * 0.62f, why = why };
 
     public override IEnumerable<HauntRow> Haunts(LivingLand l, HauntShares s)
     {

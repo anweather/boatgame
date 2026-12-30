@@ -127,9 +127,9 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
 
     public Color Look(MadeLook look, Vector2 local) => covers == null || Bare(look) ? Worked(look, local) : covers(look, local, Worked(look, local));
 
-    Color Worked(MadeLook look, Vector2 local) => look == MadeLook.Cliff && SleepingBody.Is(shape.recipe) ? SleepingBody.Painted(shape.recipe, local) : look == MadeLook.Cliff && SeaFace.Is(shape.recipe) ? SeaFace.Painted(shape.recipe, local, shape.Height(local)) : shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
+    Color Worked(MadeLook look, Vector2 local) => look == MadeLook.Field && LivedCrops.At(shape, local, out var crop) ? crop : look == MadeLook.Cliff && SleepingBody.Is(shape.recipe) ? SleepingBody.Painted(shape.recipe, local) : look == MadeLook.Cliff && SeaFace.Is(shape.recipe) ? SeaFace.Painted(shape.recipe, local, shape.Height(local)) : shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
 
-    public Color LookAt(Vector2 local) => shape.GroundAt(local) is var g && g == IslandGround.Cliff && SleepingBody.Is(shape.recipe) ? SleepingBody.Painted(shape.recipe, local) : g == IslandGround.Cliff && SeaFace.Is(shape.recipe) ? SeaFace.Painted(shape.recipe, local, shape.Height(local)) : shape.recipe.biome.Look(g).colour;
+    public Color LookAt(Vector2 local) => shape.GroundAt(local) is var g && g == IslandGround.Field && LivedCrops.At(shape, local, out var crop) ? crop : g == IslandGround.Cliff && SleepingBody.Is(shape.recipe) ? SleepingBody.Painted(shape.recipe, local) : g == IslandGround.Cliff && SeaFace.Is(shape.recipe) ? SeaFace.Painted(shape.recipe, local, shape.Height(local)) : shape.recipe.biome.Look(g).colour;
 
     public Color Stone(IslandRocks.Kind kind)
     {

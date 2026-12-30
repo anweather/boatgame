@@ -26,6 +26,8 @@ public sealed class LifeInMud : LandLife
 
     public override string Spares => "the tallest of the mangroves cut for posts, left for its bees";
 
+    public override string SoughtFor => "to the thickest of the mangroves, where the bees hang their combs";
+
     public override bool Marshes => false;
 
     public override bool ReedFloods => false;

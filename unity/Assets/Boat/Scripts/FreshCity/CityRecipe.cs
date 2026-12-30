@@ -107,6 +107,7 @@ public sealed class GreatRecipe
 
 public sealed class WayRecipe
 {
+    [Held("whether it is only laid where life came before the city")] public bool afterLife;
     [Held("the street's name")] public string name;
     [Held("the place it starts at")] public string from;
     [Held("the place it goes to")] public string to;
@@ -210,6 +211,7 @@ public sealed class TownRecipe
     [Held("the least from the city's nearest house, m", 40f, 400f)] public float apart = 90f;
     [Held("how much level ground it wants round it, m", 30f, 160f)] public float room = 70f;
     [Held("what stands where it came to be, a thing of its kit")] public string thing;
+    [Held("what growing thing its way out goes to, where life came before the city")] public Grows seeks = Grows.Nothing;
 }
 
 public sealed class HomeRecipe

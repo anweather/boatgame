@@ -394,6 +394,6 @@ public sealed class FreshLife
             shape.beds.Ran(r);
         }
         plan.wall = CityTowns.Without(plan, towns, () => CityWalls.Lay(shape, plan));
-        shape.fields.AddRange(districts.FieldPatches(shape.recipe.seed));
+        shape.fields.AddRange(districts.FieldsRound(plan, shape.recipe.seed));
     }
 }

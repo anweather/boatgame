@@ -14,6 +14,7 @@ public static class PlantedCrowns
         IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.095f, 0.152f, 0.039f, 1f),
         IslandPlant.StiltTree => new Color(0.096f, 0.140f, 0.043f, 1f),
         IslandPlant.UmbrellaThorn => new Color(0.149f, 0.173f, 0.049f, 1f),
+        IslandPlant.Ohia => new Color(0.142f, 0.128f, 0.046f, 1f),
         _ => default,
     };
 
@@ -31,6 +32,7 @@ public static class PlantedCrowns
         IslandPlant.StiltTree => shape == 2 ? 7f : 5.6f,
         IslandPlant.Nipa => 3.4f,
         IslandPlant.UmbrellaThorn => shape < 2 ? 4.9f : 3.8f,
+        IslandPlant.Ohia => shape == 0 ? 8.7f : shape == 1 ? 6.9f : 10.1f,
         _ => 0f,
     };
 

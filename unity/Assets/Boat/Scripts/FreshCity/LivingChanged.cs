@@ -122,7 +122,7 @@ public sealed class LivingChanged
 
     void Hedges()
     {
-        fields.AddRange(city.districts.FieldPatches(living.Seed));
+        fields.AddRange(city.districts.FieldsRound(city.Plan, living.Seed));
         hedge = life.Hedge;
         if (hedge == null) return;
         foreach (var f in fields)

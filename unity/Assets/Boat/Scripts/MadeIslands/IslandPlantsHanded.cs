@@ -4,7 +4,7 @@ using UnityEngine;
 // An ordinary made island handed its planting (#202, IslandPlantsSwitch): what the planting is told of it (PlantedIsland) from its shape, its sites and its growth's trail, the ground's colours in its kind's patches, and the footpath worn from its landing to its best view, laid as a walker would wear it, its bends rounded, and left out where one of the island's own ways already runs. A great city's island and a kind with no rules are left as they were.
 public static class IslandPlantsHanded
 {
-    public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f, PavedRim = 3f;
+    public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f, PavedRim = 3f, BalkIn = 1.2f, BalkHalf = 0.42f, BalkWear = 0.62f;
 
     public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
@@ -39,12 +39,16 @@ public static class IslandPlantsHanded
             }
         }
         if (shape.lived != null) Living(planted, shape.lived, sites?.city);
+        foreach (var f in shape.fields)
+            if (f.whole != null)
+                foreach (var balk in f.Balks(BalkIn)) planted.streets.Add(new PlantedIsland.Street { line = balk, half = BalkHalf, wear = BalkWear });
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
         if (planted.living is { } living && biome != PlantRules.LivingBiome)
         {
             var tones = new LivedTones(biome, seed, shape.lived, living, p => shape.GroundAt(p));
             ground.covers = (look, at, colour) => tones.At(MadeGround.GroundOf(look), colour, at);
         }
+        if (planted.living != null) planted.living = new LivingByStreams(planted.living, ground.InABed);
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
         return growth;

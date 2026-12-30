@@ -44,7 +44,7 @@ public sealed class Districts
             of = Grown();
             return;
         }
-        FieldsFound();
+        FieldsFound(new FieldsWanted());
         FordFound();
         var fromFord = Walk(ford);
         var fromFields = Walk(fields);
@@ -76,6 +76,7 @@ public sealed class Districts
             works = body.TheWetFlank();
             fromMarket = WalkedFromMarket();
         }
+        if (read.living.FieldsHigh is { } high) FieldsFound(high);
         inland = Along(fields);
         cameFromMarket = null;
         Named();
@@ -176,19 +177,19 @@ public sealed class Districts
         return at >= 0 && (by < 0 || at >> 16 == by >> 16 && (at & 65535) > (by & 65535) || read.Height(p) < read.Height(market) - 1f);
     }
 
-    void FieldsFound()
+    void FieldsFound(FieldsWanted w)
     {
         var h = read.land.worn;
         var good = h.Like();
-        for (int c = 0; c < h.v.Length; c++) good.v[c] = read.Builds(c) && read.slope.v[c] < 0.13f && h.v[c] < 40f ? read.living.Soil(c) : 0f;
+        for (int c = 0; c < h.v.Length; c++) good.v[c] = read.Builds(c) && read.slope.v[c] < w.slope && h.v[c] < w.under && h.v[c] > w.over ? read.living.Soil(c) : 0f;
         good = good.Blurred(60f);
         float most = float.MinValue;
         for (int c = 0; c < h.v.Length; c++)
         {
             var p = h.At(c);
             float d = (p - quay).magnitude;
-            if (d < 260f || d > 560f || fromQuay.v[c] > 1500f || read.living.Soil(c) < 1f) continue;
-            float s = good.v[c] - fromQuay.v[c] / 1600f;
+            if (d < 260f || d > 560f || fromQuay.v[c] > w.walk || read.living.Soil(c) < 1f || h.v[c] <= w.over) continue;
+            float s = good.v[c] - fromQuay.v[c] / (w.walk + 100f) + read.shelter.v[c] * w.lee;
             if (s <= most) continue;
             most = s;
             fields = p;
@@ -298,10 +299,25 @@ public sealed class Districts
 
     public District Kind(string kind) => all.Find(d => d.kind == kind) ?? all.First(d => d.kind == Core);
 
+    const float SquaredLong = 34f, SquaredShort = 21f, OffAHouse = 1.5f;
+
+    public IEnumerable<FieldPatch> FieldsRound(CityPlan plan, int seed)
+    {
+        foreach (var f in FieldPatches(seed)) yield return read.living.Any ? f.Squared(p => Bears(plan, p)) : f;
+    }
+
+    bool Bears(CityPlan plan, Vector2 p)
+    {
+        if (!read.land.worn.Holds(p) || read.Height(p) < 1.2f || read.toStream[p] < 3f || read.slope[p] >= FieldPatch.SteepestField * 0.9f || read.living.OnRoots(p)) return false;
+        foreach (var h in plan.plots)
+            if ((h.at - p).sqrMagnitude < 900f && new SquareOblong(h.at, h.front, h.width, h.depth).Off(p) < OffAHouse) return false;
+        return true;
+    }
+
     public IEnumerable<FieldPatch> FieldPatches(int seed)
     {
         var garden = all.Find(d => d.kind == Districts.Gardens);
         if (garden != null && Recipe.things.garden > 0f) yield return new FieldPatch { at = garden.at, radius = Recipe.things.garden, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = seed };
-        if (Recipe.things.field > 0f) yield return new FieldPatch { at = fields, radius = Recipe.things.field, turn = 1.1f, seed = seed + 1 };
+        if (Recipe.things.field > 0f) yield return new FieldPatch { at = fields, radius = Recipe.things.field, turn = 1.1f, seed = seed + 1, plotLong = read.living.Any ? SquaredLong : 46f, plotShort = read.living.Any ? SquaredShort : 28f };
     }
 }

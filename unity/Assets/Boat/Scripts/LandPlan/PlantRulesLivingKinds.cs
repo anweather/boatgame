@@ -88,8 +88,8 @@ public static partial class PlantRules
             (IslandPlant.CinderStones, at => at.Beach ? 0.12f : Mathf.Max(Bared(at) * S(0.34f, 0.5f, at.bed), 0.18f * Scrub(at))),
             (IslandPlant.FireLily, at => (Scrub(at) * 0.8f + 0.4f * Bared(at)) * S(0.48f, 0.6f, at.glade) * S(0.3f, 0.44f, at.bed)),
             (IslandPlant.Bracken, at => Mathf.Max(Mathf.Max(Scrub(at), 0.6f * CutOver(at)) * S(0.3f, 0.44f, at.bed), 0.45f * Wood(at) * S(0.42f, 0.54f, at.bed)))),
-        new PlantRule { kind = IslandPlant.BrushTree, shapes = 2, every = 5.2f, share = 0.92f, room = 1.4f, crown = 1.7f, stem = 0.16f, size = new Vector2(1f, 1.75f), steepest = 0.9f, fromAWay = 1.8f, sunk = 0.08f, where = Wood },
-        new PlantRule { kind = IslandPlant.BrushTree, shapes = 2, every = 11f, share = 0.5f, room = 1.1f, crown = 1.5f, stem = 0.1f, size = new Vector2(0.55f, 0.9f), steepest = 0.9f, fromAWay = 1.6f, sunk = 0.06f, where = Scrub },
+        new PlantRule { kind = IslandPlant.Ohia, shapes = 3, every = 6.2f, share = 0.92f, room = 1.5f, crown = 3.9f, stem = 0.36f, size = new Vector2(0.45f, 0.95f), steepest = 0.9f, fromAWay = 1.8f, sunk = 0.08f, where = Wood },
+        new PlantRule { kind = IslandPlant.Ohia, shapes = 3, every = 11f, share = 0.5f, room = 1.3f, crown = 3.9f, stem = 0.32f, size = new Vector2(0.24f, 0.42f), steepest = 0.9f, fromAWay = 1.6f, sunk = 0.06f, where = Scrub },
         new PlantRule { kind = IslandPlant.SwordGrass, shapes = 3, every = 1.2f, share = 0.9f, room = 0.2f, size = new Vector2(0.5f, 0.85f), combed = true, fromAWay = 0.5f, where = at => at.living.Of(Grows.Reed) * S(0.2f, 0.4f, at.bed) },
         new PlantRule { kind = IslandPlant.FoamLichen, shapes = 2, every = 2.4f, share = 0.8f, size = new Vector2(0.8f, 1.7f), withSlope = 1f, fromAWay = 0.2f, sunk = 0f, steepest = 1.1f, where = at => at.Green ? Bared(at) * S(0.5f, 0.62f, at.glade) * S(0.4f, 0.52f, at.bed) : 0f },
         Grass(1.6f, 0.8f, 0.6f, 1.05f, at => Open(at) * (1f - 0.75f * at.living.grazed) * S(0.32f, 0.48f, at.bed)));

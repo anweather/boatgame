@@ -28,6 +28,9 @@ public static class LivingAnswers
             if (w.beaten && Beaten(asked, w, without, out var where, out float off)) Add(w.name, where, "it goes " + life.Beaten.Substring(2), off);
         if (city.ways.under is { } old) Add("the square at " + life.OldName, old.at, old.why, New);
         if (city.level.Recipe.things.field > 0f && living.At(d.fields) == Grows.Meadow) Add("the fields", d.fields, "they lie on " + life.MeadowIs, Off(without?.districts.fields, d.fields));
+        if (city.read.town is { sought: true })
+            foreach (var w in city.level.ways)
+                if (w.outward && w.Within(d.fields, 6f)) Add(w.name, d.fields, "it goes " + life.SoughtFor, Off(without?.districts.fields, d.fields));
         if (city.read.town == null && life.WorksBecause != null && asked.WorksWorth(d.works) > life.WorksWant * WorksShare) Add("the works", d.works, "they stand " + life.WorksBecause, Off(without?.districts.works, d.works));
         if (life.KeepsRound > 0f)
             foreach (var b in living.beasts.places)

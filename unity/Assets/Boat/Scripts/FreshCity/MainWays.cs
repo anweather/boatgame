@@ -66,7 +66,7 @@ public sealed class MainWays
         byAStem = ByAStem(d.read);
         foreach (var w in Recipe.ways)
         {
-            if ((w.from == "ford" || w.to == "ford") && !d.hasFord) continue;
+            if ((w.from == "ford" || w.to == "ford") && !d.hasFord || w.afterLife && !d.read.living.Any) continue;
             if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Within(d.market, 30f)) all[all.Count - 1].why = w.whyByMarket;
         }
         foreach (var old in d.read.living.ForASquare(d))

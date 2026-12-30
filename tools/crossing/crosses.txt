@@ -1053,6 +1053,7 @@ IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
 IslandMaker/LineBox.cs
+IslandMaker/LivedCrops.cs
 IslandMaker/LivedTones.cs
 IslandMaker/MadeIslandsSwitch.cs
 IslandMaker/Nature.cs
@@ -1442,6 +1443,7 @@ LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LightSkin.cs
 LandPlan/LineRuns.cs
+LandPlan/LivingByStreams.cs
 LandPlan/LivingGround.cs
 LandPlan/LooseStones.cs
 LandPlan/MadeAhead.cs
@@ -1628,6 +1630,7 @@ Look/IslandPlantShapesCut.cs
 Look/IslandPlantShapesDowns.cs
 Look/IslandPlantShapesGarden.cs
 Look/IslandPlantShapesGlass.cs
+Look/IslandPlantShapesOhia.cs
 Look/IslandPlantShapesGorge.cs
 Look/IslandPlantShapesHome.cs
 Look/IslandPlantShapesHomeLow.cs

@@ -5,7 +5,7 @@ using UnityEngine;
 // Where a town of a great city stands (#1794): on the city's own island, far enough from it to be a place of its own, where the land gives a reason: a stream is crossed, a spring rises, a rock face can be quarried, a second shore takes boats, a way goes over between two heights, or a channel runs through the flats. Of all such places the one with the best reason and the levelest ground is taken, and none near another town. It says where the road from the city comes in, where that road leaves the city, and where it goes on to.
 public sealed class TownSite
 {
-    public const float Every = 12f, TownsApart = 260f, GateOff = 46f, OnTo = 190f, OutOfTheCity = 26f, WalkTimes = 2.6f, UnevenMinds = 0.09f, RoomLeast = 0.5f, PitRound = 24f, BenchWide = 8f, BenchHigh = 4f, OldOneWorth = 0.9f, SoilWorth = 0.8f;
+    public const float Every = 12f, TownsApart = 260f, GateOff = 46f, OnTo = 190f, OutOfTheCity = 26f, WalkTimes = 2.6f, UnevenMinds = 0.09f, RoomLeast = 0.5f, PitRound = 24f, BenchWide = 8f, BenchHigh = 4f, OldOneWorth = 0.9f, SoilWorth = 0.8f, SoughtFrom = 70f, SoughtTo = 210f;
 
     public Vector2 at, thing, gate, toTheCity, joins, beyond;
     public float score, fromTheCity;
@@ -138,8 +138,27 @@ public sealed class TownSite
         thing += out_ * (PitRound * 0.3f);
     }
 
+    Vector2 ToWhatGrows()
+    {
+        float most = 0f;
+        var best = thing;
+        for (int c = 0; c < land.v.Length; c++)
+        {
+            var p = land.At(c);
+            float far = (p - at).magnitude;
+            if (far < SoughtFrom || far > SoughtTo || taken[c] || !read.Dry(p) || land.v[c] < read.WavesReach) continue;
+            float s = read.living.Seeks(p, asked.seeks) - Mathf.Abs(far - (SoughtFrom + SoughtTo) * 0.5f) / 500f - read.slope.v[c];
+            if (s > most) (most, best) = (s, p);
+        }
+        sought = most > 0f;
+        return best;
+    }
+
+    public bool sought;
+
     Vector2 Beyond()
     {
+        if (read.living.Any && asked.seeks != Grows.Nothing && ToWhatGrows() is var growing && sought) return growing;
         float most = float.MinValue;
         var best = thing;
         var away = (at - city.districts.market).normalized;

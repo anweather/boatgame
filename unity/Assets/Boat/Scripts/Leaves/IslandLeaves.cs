@@ -1,12 +1,12 @@
 using System;
 using UnityEngine;
 
-// The other islands' leaves with a drawn edge (#1709, -cut-leaves): which sheet of eight pictures each kind of ordinary island uses (the high forest island has the Forest sheet, ForestLeafed), which picture lies in which of a sheet's cells, and how wide each picture is at its foot, its middle and its tip, so the piece it is laid on is cut close round it. The last two cells of a sheet are the ones Look/Shaders/CutLeaf.shader never thins edge on (a trunk's bark, a leaf or a frond that stands alone). A sheet may be laid out anew without touching a plant: the plants name a picture, never a cell.
-public enum LeafSheet { Fells, Jungle, Mangrove, Downs, Warm, Dry, Reef, Forest }
+// The other islands' leaves with a drawn edge (#1709, -cut-leaves): which sheet of eight pictures each kind of ordinary island uses (the high forest island has the Forest sheet, ForestLeafed; a volcano that had its life before its city the Lava sheet, with the ohia's leaf and flower), which picture lies in which of a sheet's cells, and how wide each picture is at its foot, its middle and its tip, so the piece it is laid on is cut close round it. The last two cells of a sheet are the ones Look/Shaders/CutLeaf.shader never thins edge on (a trunk's bark, a leaf or a frond that stands alone). A sheet may be laid out anew without touching a plant: the plants name a picture, never a cell.
+public enum LeafSheet { Fells, Jungle, Mangrove, Downs, Warm, Dry, Reef, Forest, Lava }
 
 public enum LeafPicture
 {
-    PineCloud, PineBough, Heather, Birch, Bilberry, Creeper, PineBark, Bracken, Canopy, CanopyDeep, Climber, TreeFern, Taro, JungleBark, Mangle, MangleDeep, Nipa, MangleBark, Oak, OakDeep, May, Gorse, OakBark, Hibiscus, HibiscusGold, Thorn, ThornFlat, Scrub, ScrubGrey, DryCreeper, DryBark, SeaLace, Pompom, Flower, SpruceBough, ForestPine, TallLeaf, TallLeafDeep, Aspen, Underwood, ForestBark,
+    PineCloud, PineBough, Heather, Birch, Bilberry, Creeper, PineBark, Bracken, Canopy, CanopyDeep, Climber, TreeFern, Taro, JungleBark, Mangle, MangleDeep, Nipa, MangleBark, Oak, OakDeep, May, Gorse, OakBark, Hibiscus, HibiscusGold, Thorn, ThornFlat, Scrub, ScrubGrey, DryCreeper, DryBark, SeaLace, Pompom, Flower, SpruceBough, ForestPine, TallLeaf, TallLeafDeep, Aspen, Underwood, ForestBark, OhiaLeaf,
 }
 
 public static class IslandLeaves
@@ -23,9 +23,12 @@ public static class IslandLeaves
         new[] { LeafPicture.Thorn, LeafPicture.ThornFlat, LeafPicture.Scrub, LeafPicture.ScrubGrey, LeafPicture.Bilberry, LeafPicture.DryCreeper, LeafPicture.DryBark, LeafPicture.Bracken },
         new[] { LeafPicture.SeaLace, LeafPicture.Pompom, LeafPicture.Scrub, LeafPicture.ScrubGrey, LeafPicture.DryCreeper, LeafPicture.Thorn, LeafPicture.Flower, LeafPicture.DryBark },
         new[] { LeafPicture.SpruceBough, LeafPicture.ForestPine, LeafPicture.TallLeaf, LeafPicture.TallLeafDeep, LeafPicture.Aspen, LeafPicture.Underwood, LeafPicture.ForestBark, LeafPicture.Bracken },
+        new[] { LeafPicture.Pompom, LeafPicture.OhiaLeaf, LeafPicture.TreeFern, LeafPicture.Bracken, LeafPicture.Creeper, LeafPicture.Hibiscus, LeafPicture.Taro, LeafPicture.JungleBark },
     };
 
     public static LeafPicture[] On(LeafSheet sheet) => sheets[(int)sheet];
+
+    public static LeafSheet? Of(string biome, bool lived) => lived && biome == PlantFields.ConeBiome ? LeafSheet.Lava : Of(biome);
 
     public static LeafSheet? Of(string biome) => biome switch
     {

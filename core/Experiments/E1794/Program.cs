@@ -13,7 +13,7 @@ public static class Program
     public static void Main(string[] asked)
     {
         var args = asked.Where(a => a != LifeFirst.Flag).ToArray();
-        if (args.Length < asked.Length) typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new[] { LifeFirst.Flag });
+        if (args.Length < asked.Length) Given(true);
         if (args[0] == "choices") Choices(args.Skip(1).Select(int.Parse));
         if (args[0] == "towns") Towns(args[1], args[2].Split(','), args[3].Split(',').Select(int.Parse).ToArray());
         if (args[0] == "takes") Takes(args[1], int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 8);
@@ -26,16 +26,25 @@ public static class Program
         if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
 
+    static void Given(bool life) => typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, life ? new[] { LifeFirst.Flag } : Array.Empty<string>());
+
     static void Choices(IEnumerable<int> worlds)
     {
         string nearest = File.ReadLines(Chosen).First();
-        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Directory.GetFiles(Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), nearest, CityRecipes.TownsKept()), OfShips());
-        foreach (int world in worlds)
+        worlds = worlds.ToList();
+        var lines = new List<string>();
+        foreach (bool life in new[] { false, true })
         {
-            IslandWorld.Use(new IslandWorld());
-            WorldSites.Make(world, IslandLayout.All(world, IslandWorld.Current.HandMade(world)));
+            Given(life);
+            LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Directory.GetFiles(Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), nearest, CityRecipes.TownsKept()), OfShips());
+            foreach (int world in worlds)
+            {
+                IslandWorld.Use(new IslandWorld());
+                WorldSites.Make(world, IslandLayout.All(world, IslandWorld.Current.HandMade(world)));
+            }
+            lines.AddRange(FirstIslands.Lines().Where(l => !lines.Contains(l)));
         }
-        var lines = FirstIslands.Lines();
+        lines.Sort(StringComparer.Ordinal);
         File.WriteAllText(Chosen, nearest + "\n" + string.Join("\n", lines) + "\n");
         Console.WriteLine($"{lines.Count} islands chosen");
     }

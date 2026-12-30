@@ -39,6 +39,10 @@ public class LandLife
 
     public virtual string Spares => "the tallest of the wood the city was cut from, spared by those who cut it";
 
+    public virtual string SoughtFor => "to the thickest of the oak wood, where wedges, rollers and firing for the lime are cut";
+
+    public virtual FieldsWanted FieldsHigh => null;
+
     public virtual int OfAReason => LivingLand.TreesOfAReason;
 
     public virtual float OldApart => LivingLand.TreesApart;
@@ -176,4 +180,9 @@ public sealed class PeoplePlant
     public IslandPlant kind;
     public int shapes = 1;
     public float small = 1f, large = 1f, stem, sunk, crown, high = 1f, apart = 6f, rows = 7f;
+}
+
+public sealed class FieldsWanted
+{
+    public float over = float.MinValue, under = 40f, slope = 0.13f, walk = 1500f, lee;
 }
