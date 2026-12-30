@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T06:55:43-07:00",
+ "at": "2026-12-30T07:19:45-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,24 @@
  },
  "log": [
   {
+   "title": "Worn islands with brooks",
+   "line": "For next build",
+   "at": "2026-12-30T07:15:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/1770-old-land-third"
+  },
+  {
+   "title": "Eleven faults mended",
+   "line": "For next build",
+   "at": "2026-12-30T07:11:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/full-speed-hunt"
+  },
+  {
+   "title": "The last boat, smoother",
+   "line": "Build after next",
+   "at": "2026-12-30T07:07:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/the-last-boat-second"
+  },
+  {
    "title": "Village and hall draw less",
    "line": "PC to time it",
    "at": "2026-12-30T06:37:00-07:00",
@@ -136,24 +154,6 @@
    "line": "2nd round on",
    "at": "2026-12-30T04:50:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea"
-  },
-  {
-   "title": "Play build ready to play",
-   "line": "Your turn",
-   "at": "2026-12-30T04:14:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed"
-  },
-  {
-   "title": "Islands shaped by water",
-   "line": "3rd round on",
-   "at": "2026-12-30T03:45:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1770"
-  },
-  {
-   "title": "Ten faults for two players",
-   "line": "Mended, untried",
-   "at": "2026-12-30T03:21:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/two-in-everything-new"
   }
  ]
 }
