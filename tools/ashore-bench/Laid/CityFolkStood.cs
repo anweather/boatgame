@@ -51,19 +51,38 @@ public static class CityFolkStood
 
     public static Stand Stood(CityCrowd crowd, int day, float hour, List<Vector3> eyes, Func<Vector2, float> ground, KitPeople looks, List<Vector3> lamps)
     {
+        var sky = CityFolkDressed.Rains ? Rainy(hour) : null;
+        List<FolkAsked> Asked(float at, bool still, Func<Vector2, float> foot) => crowd.Everyone(day, at, sky).Where(f => f.Shown && (!still || f.pose is not (CrowdPose.Walking or CrowdPose.Carrying))).Select(f => One(crowd, f, foot)).ToList();
+        var cuts = CommandLine.Has(CityFolkDressed.Flag) ? CityFolkDressed.Cut(crowd.town.voice, Enumerable.Range(0, 31).Select(k => Asked(6f + k * 0.5f, true, _ => 0f))) : null;
+        Console.WriteLine($"{(sky != null ? "in the rain" : "in fair weather")}: {crowd.Everyone(day, hour, sky).Count(f => f.Shown)} out, {crowd.Everyone(day, hour).Count(f => f.Shown)} on a fair day; walking at {crowd.Everyone(day, hour, sky).Where(f => f.Shown && f.pace > 0.05f).Select(f => f.pace).DefaultIfEmpty(0f).Average():0.00} m/s, {crowd.Everyone(day, hour).Where(f => f.Shown && f.pace > 0.05f).Select(f => f.pace).DefaultIfEmpty(0f).Average():0.00} on a fair day");
         var all = new List<FolkAsked>();
-        foreach (var f in crowd.Everyone(day, hour))
+        foreach (var f in crowd.Everyone(day, hour, sky))
         {
             if (!f.Shown || eyes.All(e => (new Vector2(e.x, e.z) - f.at).magnitude > Reach)) continue;
-            var p = f.who;
-            float u = p.U(900);
-            all.Add(new FolkAsked
-            {
-                who = p.index, at = new Vector3(f.at.x, ground(f.at) + 0.015f, f.at.y), heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up, pace = f.pace, stance = (CityStance)(int)f.pose, thing = f.thing, trade = p.trade, poor = p.home != null && p.home.poor,
-                age = p.age == AgeBand.Child ? PersonAge.Child : p.age == AgeBand.Old ? PersonAge.Old : PersonAge.Grown, tall = p.age == AgeBand.Child ? Drawn(0.95f, 1.35f, u) : p.age == AgeBand.Old ? Drawn(1.5f, 1.72f, u) : Drawn(1.55f, 1.84f, u),
-                bench = crowd.town.ground.benches.Concat(crowd.town.ground.tableBenches).Any(b => (b.at - f.at).magnitude < 1.2f),
-            });
+            var one = One(crowd, f, ground);
+            if (cuts != null && cuts.TryGetValue(one.who, out var cut)) one.cut = cut;
+            all.Add(one);
         }
         return CityFolkDressed.Stood("People", all, crowd.town.voice, looks, 400.0 + hour * 50.0, eyes, lamps);
+    }
+
+    static DaySky Rainy(float hour)
+    {
+        var sky = DaySky.Fair();
+        for (int h = Mathf.Max(0, (int)hour - 1); h <= (int)hour + 1; h++) sky.signs[h] = TalkSign.Rain;
+        return sky;
+    }
+
+    static FolkAsked One(CityCrowd crowd, CrowdFigure f, Func<Vector2, float> ground)
+    {
+        var p = f.who;
+        float u = p.U(900);
+        var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
+        return new FolkAsked
+        {
+            who = p.index, at = new Vector3(f.at.x, ground(f.at) + 0.015f, f.at.y), heading = heading, pace = f.pace, stance = (CityStance)(int)f.pose, thing = f.thing, trade = p.trade, poor = p.home != null && p.home.poor,
+            age = p.age == AgeBand.Child ? PersonAge.Child : p.age == AgeBand.Old ? PersonAge.Old : PersonAge.Grown, tall = p.age == AgeBand.Child ? Drawn(0.95f, 1.35f, u) : p.age == AgeBand.Old ? Drawn(1.5f, 1.72f, u) : Drawn(1.55f, 1.84f, u),
+            bench = crowd.town.ground.benches.Concat(crowd.town.ground.tableBenches).Any(b => (b.at - f.at).magnitude < 1.2f), cramped = f.pose == CrowdPose.AtWork && !crowd.Free(f.at + heading.normalized * 0.8f),
+        };
     }
 }

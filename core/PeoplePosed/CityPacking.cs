@@ -11,6 +11,13 @@ public static class CityPacking
 {
     const float Curl = 0.7f, Smiles = 0.35f;
 
+    static PersonShape Faced(PersonShape to, PersonShape from)
+    {
+        foreach (string face in FolkFace.Shapes)
+            if (from.shapes.TryGetValue(face, out var moved)) to.shapes[face] = moved;
+        return to;
+    }
+
     public static PersonShape Lively(PersonShape shape, PersonFrame frame)
     {
         var points = (Vector3[])shape.points.Clone();
@@ -58,14 +65,18 @@ public static class CityPacking
                 w.Write(b);
             }
             w.Write(city);
+            w.Write(File.ReadLines(Path.Combine(own, "stuffs.txt")).First(l => l.StartsWith(city + "\t")));
             w.Write(string.Join("\n", lines.Where((l, i) => i == 0 || l.Split('\t')[2].StartsWith(city + "-"))));
             w.Write(bodies.ToString());
-            var moves = CityActs.All.Select(a => a.move).Where(m => m != null).Append("Stand").Append("Hark").Distinct().OrderBy(m => m, StringComparer.Ordinal).ToArray();
+            var moves = CityActs.All.Concat(CityActs.InTowns).Select(a => a.move).Where(m => m != null).Append("Stand").Append("Hark").Distinct().OrderBy(m => m, StringComparer.Ordinal).ToArray();
             w.Write(moves.Length);
+            var kept = new PersonMoves();
             foreach (string m in moves)
             {
                 w.Write(m);
-                Bytes(File.ReadAllBytes(Path.Combine(people, "Moves", m + ".bytes")));
+                byte[] move = File.ReadAllBytes(Path.Combine(people, "Moves", m + ".bytes"));
+                kept.Add(m, move);
+                Bytes(move);
             }
             var names = Directory.GetFiles(own, city + "-*.bytes").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n, StringComparer.Ordinal).ToArray();
             w.Write(names.Length);
@@ -73,10 +84,12 @@ public static class CityPacking
             {
                 PersonShape Read(string folder) => Lively(new PersonShape(name, File.ReadAllBytes(Path.Combine(folder, name + ".bytes"))), frames[name]);
                 var middle = Read(own);
+                var whole = Faced(Read(near), new PersonShape(name, File.ReadAllBytes(Path.Combine(near, name + ".bytes"))));
                 bool loaded = !new PersonShape(name, File.ReadAllBytes(Path.Combine(own, name + ".bytes"))).parts.Contains(PersonPiece.Hat);
                 w.Write(name);
-                foreach (var s in new[] { Read(near), middle, PersonLess.Of(middle, CityWardrobe.Less), PersonLess.Afar(middle, frames[name], loaded) }) Bytes(s.Bytes());
+                foreach (var s in new[] { whole, middle, PersonLess.Of(middle, CityWardrobe.Less), PersonLess.Afar(middle, frames[name], loaded) }) Bytes(s.Bytes());
                 w.Write(loaded);
+                Bytes(PersonCloak.Of(middle, frames[name], kept).Bytes());
             }
         }
         return all.ToArray();

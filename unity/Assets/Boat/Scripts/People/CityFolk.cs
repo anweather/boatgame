@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's people at one moment as whoever draws them needs them (#562): each one asked for (FolkAsked, from the city's own crowd) in their outfit, at an act eased into from the one before, sized to their own height, their feet carried as far as they go, on a seat at the seat's height; and what they look at: whoever stands or sits nearest, first the one who comes close. Whoever stands with somebody turns to them (Turns), and one who works or stands alone a little to a side of their own; at work and at a stall each keeps their own distance (StepsBack), so that no crowd is a row, and two in wide hats and capes give each other room (Room). How near each is drawn as which figure (LevelOf), a figure kept until its line is crossed by Slack.
+// A great city's people at one moment as whoever draws them needs them (#562): each one asked for (FolkAsked, from the city's own crowd) in their outfit, at an act eased into from the one before, sized to their own height, their feet carried as far as they go, on a seat at the seat's height; and what they look at: whoever stands or sits nearest, first the one who comes close. Whoever stands with somebody turns to them (Turns), and one who works or stands alone a little to a side of their own; at work and at a stall each keeps their own distance (StepsBack), so that no crowd is a row, and two in wide hats and capes give each other room (Room); whoever works at something stands to it (WorkStands). What weather it is, they wear (FolkWeather). Whoever is told what to do and where (act, keeps, seat) does that. How near each is drawn as which figure (LevelOf), a figure kept until its line is crossed by Slack.
 public struct FolkAsked
 {
     public int who;
@@ -11,13 +11,21 @@ public struct FolkAsked
     public PersonAge age;
     public CityStance stance;
     public string trade, thing;
-    public bool bench, poor;
+    public bool bench, poor, cramped, keeps, roofed;
+    public PersonAct act;
+    public Color32? wears;
+    public string outfit;
+    public float? seat, gone;
+    public Quaternion? tipped;
+    public FolkCut? cut;
 }
 
 public struct FolkNow
 {
     public int who, build, look;
     public float size;
+    public bool hat, cloaked, hooded;
+    public WorkStand stand;
     public LiveNow now;
 }
 
@@ -35,7 +43,7 @@ public sealed class CityFolk
         public int frame;
         public Vector2 aside;
         public double at;
-        public (int build, int look) outfit;
+        public FolkCut outfit;
     }
 
     readonly CityWardrobe wardrobe;
@@ -44,10 +52,11 @@ public sealed class CityFolk
     readonly List<Vector3> stood = new();
     readonly List<int> whose = new();
     int frame;
+    public FolkWeather weather;
 
     public CityFolk(CityWardrobe wardrobe) => this.wardrobe = wardrobe;
 
-    static bool Goes(CityStance s, float pace) => pace > 0.05f && s is CityStance.Walking or CityStance.Carrying;
+    static bool Goes(in FolkAsked p) => p.pace > 0.05f && p.stance is CityStance.Walking or CityStance.Carrying;
 
     public void Now(IReadOnlyList<FolkAsked> all, double world, Vector3 eye, List<FolkNow> into)
     {
@@ -57,7 +66,7 @@ public sealed class CityFolk
         whose.Clear();
         foreach (var p in all)
         {
-            if (Goes(p.stance, p.pace)) continue;
+            if (Goes(p)) continue;
             stood.Add(p.at);
             whose.Add(p.who);
         }
@@ -70,16 +79,19 @@ public sealed class CityFolk
 
     FolkNow One(in FolkAsked p, double world, Vector3 eye)
     {
-        bool goes = Goes(p.stance, p.pace), first = !seen.TryGetValue(p.who, out var s);
-        if (first) seen[p.who] = s = new Seen { outfit = CityActs.Outfit(wardrobe, p.who, p.age, p.trade, p.poor) };
+        bool goes = Goes(p), first = !seen.TryGetValue(p.who, out var s);
+        if (first) seen[p.who] = s = new Seen { outfit = p.cut ?? FolkCut.Of(wardrobe, p) };
         s.frame = frame;
+        if (p.cut is { } cut) s.outfit = cut;
         var build = wardrobe.builds[s.outfit.build];
         float size = p.tall / build.frame.height;
         var stance = !goes && p.stance is CityStance.Walking or CityStance.Carrying ? goes ? p.stance : CityStance.Standing : p.stance;
-        var aside = goes ? Vector2.zero : Aside(p);
+        var act = p.act ?? CityActs.Act(build.name, p.who, p.age, stance, p.bench, p.thing, world, weather, p.cramped);
+        var stand = p.keeps ? WorkStand.None : WorkStands.Of(act);
+        bool stays = goes || p.keeps || stand != WorkStand.None;
+        var aside = stays ? Vector2.zero : Aside(p);
         s.aside = first ? aside : s.aside + Vector2.ClampMagnitude(aside - s.aside, Mathf.Clamp((float)(world - s.at), 0f, 0.1f) * BackPace);
         s.at = world;
-        var act = CityActs.Act(build.name, p.who, p.age, stance, p.bench, p.thing, world);
         float time = goes ? Stepped(p, build.frame, size, act, world) : CityActs.Since(p.who, world);
         if (s.act != act)
         {
@@ -91,12 +103,14 @@ public sealed class CityFolk
         if (s.was == null) s.wasTime = time;
         var way = p.heading.sqrMagnitude > 1e-6f ? p.heading : Vector2.up;
         var feet = p.at + new Vector3(s.aside.x, 0f, s.aside.y);
-        if (!goes) way = Turned(p, way);
-        float turn = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, seat = act.Seated ? BenchHigh / size : PersonActing.SeatHigh;
+        if (!stays) way = Turned(p, way);
+        float turn = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, seat = act.Seated ? (p.seat ?? BenchHigh) / size : PersonActing.SeatHigh;
+        bool roofed = p.roofed || p.stance == CityStance.Keeping, hooded = !roofed && weather.Hooded(p.who) && !build.broad && !(build.loaded && CityActs.HasHat(build, act));
         return new FolkNow
         {
-            who = p.who, build = s.outfit.build, look = s.outfit.look, size = size,
-            now = new LiveNow { seen = true, at = feet + Vector3.up * (build.sole * size), turn = turn, act = act, actTime = time, was = s.was, wasTime = s.wasTime, share = share, seat = seat, wasSeat = seat, walks = goes, pace = p.pace, speaks = act.speaks, looks = goes || act.atWork ? null : Toward(p, way, eye) },
+            who = p.who, build = s.outfit.build, look = s.outfit.look, size = size, stand = stand,
+            cloaked = !roofed && weather.Cloaked(p.who), hooded = hooded, hat = !hooded && !(s.outfit.bare && !build.loaded) && CityActs.HasHat(build, act),
+            now = new LiveNow { seen = true, at = feet + (p.tipped is { } leant ? leant * Vector3.up : Vector3.up) * (build.sole * size), turn = turn, tipped = p.tipped ?? default, act = act, actTime = time, was = s.was, wasTime = s.wasTime, share = share, seat = seat, wasSeat = seat, walks = goes, pace = p.pace, speaks = act.speaks, looks = goes || act.atWork ? null : Toward(p, way, eye) },
         };
     }
 
@@ -133,7 +147,7 @@ public sealed class CityFolk
 
     static float Stepped(in FolkAsked p, PersonFrame frame, float size, PersonAct act, double world)
     {
-        double turns = world * p.pace / (VillageLife.StrideMetres * frame.share * size) + Seeded.Unit(p.who, 5622);
+        double turns = (p.gone ?? world * p.pace) / (VillageLife.StrideMetres * frame.share * size) + Seeded.Unit(p.who, 5622);
         return (float)(turns - System.Math.Floor(turns)) * act.seconds;
     }
 

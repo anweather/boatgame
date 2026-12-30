@@ -530,6 +530,7 @@ Patches/PatchState.cs
 Patches/PatchThings.cs
 Patches/Patches.cs
 People/CrowdBake.cs
+People/FolkFace.cs
 People/LiveBody.cs
 People/LivePause.cs
 People/NoneThrough.cs

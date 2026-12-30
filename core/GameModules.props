@@ -594,6 +594,7 @@
     <GameModuleFile Include="$(Game)People/ActsInTown.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/BodySays.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/CityActs.cs"                                   Module="people" />
+    <GameModuleFile Include="$(Game)People/CityCloaks.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/CityFolk.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/CityPacked.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/CityWardrobe.cs"                               Module="people" />
@@ -603,7 +604,10 @@
     <GameModuleFile Include="$(Game)People/CrowdMesh.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdPacked.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/FirmPlaces.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/FolkCut.cs"                                    Module="people" />
+    <GameModuleFile Include="$(Game)People/FolkFace.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/FolkManners.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/FolkWeather.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAboard.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAtArms.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsInTown.cs"                                Module="people" />
@@ -651,6 +655,7 @@
     <GameModuleFile Include="$(Game)People/WayBody.cs"                                    Module="people" />
     <GameModuleFile Include="$(Game)People/WayGround.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/WaySigns.cs"                                   Module="people" />
+    <GameModuleFile Include="$(Game)People/WorkStands.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)Games/BellRace.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Games/Cards.cs"                                       Module="games" />
     <GameModuleFile Include="$(Game)Games/Casino.cs"                                      Module="games" />
@@ -2294,7 +2299,6 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesDowns.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGarden.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
-    <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGorge.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
@@ -2302,6 +2306,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedFells.cs"                 Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedOpen.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs"                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPetals.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
@@ -2866,6 +2871,7 @@
     <GameModuleFile Include="$(Game)City/Scene/ShipsLaid.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownCellKept.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownCorner.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/TownDress.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownFile.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownFolkKept.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownFolkMade.cs"                           Module="city" />

@@ -34,7 +34,7 @@ public sealed class TownStroll
 
     public readonly TownPerson person;
     public readonly float pace, length;
-    readonly float cycle;
+    public readonly float cycle;
     readonly float[] gone;
 
     public TownStroll(TownPerson person)

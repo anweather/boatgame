@@ -47,6 +47,15 @@ public static class CitySheet
         return all;
     }
 
+    static FolkWeather Weather(string how) => how switch { "rain" or "rainwork" => new FolkWeather { rain = 0.8f }, "wind" => new FolkWeather { wind = 0.8f, cold = 0.6f }, _ => default };
+
+    static List<FolkAsked> Working(List<FolkAsked> all) => all.Select(p =>
+    {
+        if (p.age != PersonAge.Grown) return p;
+        p.stance = CityStance.AtWork;
+        return p;
+    }).ToList();
+
     public static void Kept(string to, List<(Vector3 at, Vector3 way, Color32 colour)> corners)
     {
         using var b = new BinaryWriter(File.Create(to));
@@ -74,9 +83,10 @@ public static class CitySheet
         }
         else
         {
+            if (how is "work" or "rainwork") asked = Working(asked);
             var posed = new CityFolkPosed(w);
             var now = new List<FolkNow>();
-            new CityFolk(w).Now(asked, 3.0, new Vector3(0f, 1.6f, -3f), now);
+            new CityFolk(w) { weather = Weather(how) }.Now(asked, 3.0, new Vector3(0f, 1.6f, -3f), now);
             foreach (var f in now) posed.Lay(f, how switch { "less" => FolkLevel.Less, "far" => FolkLevel.Far, "middle" => FolkLevel.Middle, _ => FolkLevel.Near }, (a, n, c) => corners.Add((a, n, c)));
             counted = posed.triangles;
             foreach (var f in now) Console.WriteLine($"  {w.builds[f.build].outfit} look {f.look}: {f.now.act.name}");

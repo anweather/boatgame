@@ -114,6 +114,7 @@ public sealed class MadePlace
     public Func<string, bool> meets = _ => true;
     public float tall = float.PositiveInfinity, doorLamps;
     public Action<PlacePerson, PersonSkins, float> body;
+    public Func<PlacePerson, (string outfit, string act)> wears;
     public Vector2? quay;
     public bool wholeUnderfoot;
     public Func<ITestGround> isle;

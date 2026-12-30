@@ -60,6 +60,7 @@ public static class Program
         }
         if (args.Length == 3 && args[0] == "city-kept") return CitySheet.Keep(args[1], args[2].Split(','));
         if (args.Length == 4 && args[0] == "city-sheet") return CitySheet.Write(args[1], args[2], args[3]);
+        if (args.Length == 4 && args[0] == "town-sheet") return TownSheet.Write(args[1], args[2], args[3]);
         if (args.Length == 3 && args[0] == "castle-sheet") return CastleSheet.Write(args[1], args[2]);
         Console.Error.WriteLine("peopleposed acts <bodies.txt> <shapes> <out> <act:person:second:seat ...> | film <film.txt> <bodies.txt> <out> | game <bodies.txt> <out>");
         return 1;

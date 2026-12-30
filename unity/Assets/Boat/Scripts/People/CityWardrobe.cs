@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as four figures, whole for close by, the crowd's own, one of Less triangles for across a square and one of a few for farther off; how each is built; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
+// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as four figures, whole for close by, the crowd's own, one of Less triangles for across a square and one of a few for farther off; how each is built, with the cloak they put on in the rain; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
 public enum FolkLevel { Near, Middle, Less, Far }
 
 public sealed class CityWardrobe
@@ -19,7 +19,7 @@ public sealed class CityWardrobe
 
     static readonly (string theme, string own)[] named = { ("cliff", "rookery"), ("caps", "cap") };
 
-    public static readonly string[] Cities = { "salt", "bone", "rookery", "hulks", "chalk", "cone", "giant", "stilt", "cap" };
+    public static readonly string[] Cities = { "salt", "bone", "rookery", "hulks", "chalk", "cone", "giant", "stilt", "cap", "peak", "hollow", "fjord", "home" };
 
     public static string Of(string theme)
     {
@@ -33,14 +33,16 @@ public sealed class CityWardrobe
         public string name, outfit;
         public PersonFrame frame;
         public PersonAge age;
-        public bool loaded;
+        public bool loaded, broad, hatted;
         public float sole;
+        public PersonShape cloak;
         public readonly PersonShape[] shapes = new PersonShape[Levels];
         public readonly PersonRow[] looks = new PersonRow[Looks];
     }
 
     public readonly string city;
     public readonly PeopleRows rows;
+    public readonly CityCloaks cloaks;
     public readonly PersonMoves moves = new();
     public readonly List<Build> builds = new();
 
@@ -49,6 +51,7 @@ public sealed class CityWardrobe
         using var small = new DeflateStream(new MemoryStream(kept), CompressionMode.Decompress);
         using var r = new BinaryReader(small, Encoding.UTF8);
         city = r.ReadString();
+        cloaks = new CityCloaks(r.ReadString());
         rows = new PeopleRows(r.ReadString(), "");
         var frames = PersonFrame.Read(r.ReadString());
         for (int n = r.ReadInt32(); n > 0; n--) moves.Add(r.ReadString(), r.ReadBytes(r.ReadInt32()));
@@ -60,11 +63,22 @@ public sealed class CityWardrobe
             b.age = rows.Model(b.name).Age;
             for (int l = 0; l < Levels; l++) b.shapes[l] = new PersonShape(b.name, r.ReadBytes(r.ReadInt32()));
             b.loaded = r.ReadBoolean();
+            b.cloak = new PersonShape(b.name + " cloak", r.ReadBytes(r.ReadInt32()));
+            b.hatted = b.shapes[(int)FolkLevel.Middle].parts.Contains(PersonPiece.Hat);
+            b.broad = !b.loaded && Broad(b.shapes[(int)FolkLevel.Middle]);
             b.sole = -b.shapes[(int)FolkLevel.Near].points.Min(p => p.y);
             builds.Add(b);
         }
         foreach (var b in builds)
             for (int k = 0; k < Looks; k++) b.looks[k] = Look(b, k);
+    }
+
+    const float BroadHat = 0.19f;
+
+    static bool Broad(PersonShape s)
+    {
+        var hat = Enumerable.Range(0, s.corners.Length).Where(c => s.parts[c / 3] == PersonPiece.Hat).Select(c => s.points[s.corners[c]]).ToArray();
+        return hat.Length > 0 && (hat.Max(p => p.x) - hat.Min(p => p.x)) * 0.5f > BroadHat;
     }
 
     static float U(int a, int b) => Seeded.Unit(a, b, 5620);

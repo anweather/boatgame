@@ -7048,3 +7048,603 @@ tip r RightIndexDistal 0.023602 -0.017578 0.0026026
 tip r RightMiddleDistal 0.024212 -0.016432 -0.0027411
 tip r RightRingDistal 0.023278 -0.015563 -0.0077292
 tip r RightLittleDistal 0.016721 -0.011284 -0.0074854
+body fjord-line-fisher 1.7867 1.0152 0.95011 0 grown
+joint Root 5.7246e-17 0.0077147 0.0067551
+joint Hips -5.421e-20 0.96644 0.0053368
+joint LeftUpperLeg -0.11794 0.95011 -0.005585
+joint LeftLowerLeg -0.10849 0.53093 0.016698
+joint LeftFoot -0.089914 0.076543 -0.015616
+joint LeftToes -0.10424 0.0070991 0.12768
+joint RightUpperLeg 0.11794 0.95011 -0.005585
+joint RightLowerLeg 0.10849 0.53093 0.016698
+joint RightFoot 0.089914 0.076543 -0.015616
+joint RightToes 0.10424 0.0070991 0.12768
+joint Spine -0 1.0565 -0.02774
+joint Chest -1.0842e-19 1.127 -0.019675
+joint UpperChest -0 1.1876 -0.036804
+joint LeftShoulder -0.023998 1.4588 0.025745
+joint RightShoulder 0.023998 1.4588 0.025745
+joint LeftUpperArm -0.19365 1.4299 0.014788
+joint LeftLowerArm -0.44671 1.4299 0.014788
+joint LeftHand -0.70051 1.4299 0.014788
+joint RightUpperArm 0.19365 1.4299 0.014788
+joint RightLowerArm 0.44671 1.4299 0.014788
+joint RightHand 0.70051 1.4299 0.014788
+joint Neck -0 1.537 0.011491
+joint Head -0 1.6357 0.043595
+joint LeftIndexProximal -0.83291 1.4233 0.047976
+joint RightIndexProximal 0.83291 1.4233 0.047976
+joint LeftIndexIntermediate -0.86468 1.4137 0.05261
+joint RightIndexIntermediate 0.86468 1.4137 0.05261
+joint LeftIndexDistal -0.89076 1.3991 0.055164
+joint RightIndexDistal 0.89076 1.3991 0.055164
+joint LeftMiddleProximal -0.8321 1.4299 0.014788
+joint RightMiddleProximal 0.8321 1.4299 0.014788
+joint LeftMiddleIntermediate -0.87272 1.4143 0.0086971
+joint RightMiddleIntermediate 0.87272 1.4143 0.0086971
+joint LeftMiddleDistal -0.90374 1.3983 0.0060054
+joint RightMiddleDistal 0.90374 1.3983 0.0060054
+joint LeftLittleProximal -0.81192 1.4233 -0.033992
+joint RightLittleProximal 0.81192 1.4233 -0.033992
+joint LeftLittleIntermediate -0.83477 1.4131 -0.044988
+joint RightLittleIntermediate 0.83477 1.4131 -0.044988
+joint LeftLittleDistal -0.8505 1.4027 -0.051615
+joint RightLittleDistal 0.8505 1.4027 -0.051615
+joint LeftRingProximal -0.82413 1.43 -0.010135
+joint RightRingProximal 0.82413 1.43 -0.010135
+joint LeftRingIntermediate -0.85869 1.4177 -0.02193
+joint RightRingIntermediate 0.85869 1.4177 -0.02193
+joint LeftRingDistal -0.88672 1.4043 -0.028952
+joint RightRingDistal 0.88672 1.4043 -0.028952
+joint LeftThumbProximal -0.74868 1.425 0.046029
+joint RightThumbProximal 0.74868 1.425 0.046029
+joint LeftThumbIntermediate -0.76267 1.3976 0.070924
+joint RightThumbIntermediate 0.76267 1.3976 0.070924
+joint LeftThumbDistal -0.79456 1.3741 0.096167
+joint RightThumbDistal 0.79456 1.3741 0.096167
+mark eye Head 3.1225e-17 0.040952 0.11418
+mark mouth Head -0 -0.031809 0.12959
+mark ear Head -0.091032 0.022557 0.0047327
+mark brow Head 3.1225e-17 0.082822 0.11798
+mark chest UpperChest -0 0.060909 0.187
+mark belly Spine -0 0.060909 0.17173
+mark crown Head -0 0.15099 0.005144
+palm l -0.099374 -0.025588 -0.010129
+grip l -0.12475 -0.024958 -0.010129 -5.7066e-17 -1 4.1558e-17 -1 -1.5551e-18 3.5313e-17 0.011797
+tip l LeftThumbDistal -0.028327 -0.019722 0.0081312
+tip l LeftIndexDistal -0.027122 -0.020305 0.0026774
+tip l LeftMiddleDistal -0.028484 -0.019028 -0.0034512
+tip l LeftRingDistal -0.027299 -0.018116 -0.0093732
+tip l LeftLittleDistal -0.019605 -0.013475 -0.0090257
+palm r 0.099374 -0.025588 -0.010129
+grip r 0.12475 -0.024958 -0.010129 1.738e-17 -1 1.1565e-16 1 1.9413e-17 -1.033e-16 0.011797
+tip r RightThumbDistal 0.028327 -0.019722 0.0081312
+tip r RightIndexDistal 0.027122 -0.020305 0.0026774
+tip r RightMiddleDistal 0.028484 -0.019028 -0.0034512
+tip r RightRingDistal 0.027299 -0.018116 -0.0093732
+tip r RightLittleDistal 0.019605 -0.013475 -0.0090257
+body fjord-dairy-keeper 1.6189 0.91985 0.82652 0 grown
+joint Root -0 0.008039 -0
+joint Hips -0 0.83972 0.027678
+joint LeftUpperLeg -0.10636 0.82652 0.019409
+joint LeftLowerLeg -0.088229 0.45656 0.039271
+joint LeftFoot -0.08993 0.077317 0.0093663
+joint LeftToes -0.10174 0.0086303 0.12749
+joint RightUpperLeg 0.10636 0.82652 0.019409
+joint RightLowerLeg 0.088229 0.45656 0.039271
+joint RightFoot 0.08993 0.077317 0.0093663
+joint RightToes 0.10174 0.0086303 0.12749
+joint Spine -0 0.91298 -0.018392
+joint Chest -0 0.97584 0.0018715
+joint UpperChest -1.0842e-19 1.068 0.013734
+joint LeftShoulder -0.022972 1.2815 0.037412
+joint RightShoulder 0.022972 1.2815 0.037412
+joint LeftUpperArm -0.15749 1.269 0.039929
+joint LeftLowerArm -0.38382 1.269 0.039929
+joint LeftHand -0.59659 1.269 0.039929
+joint RightUpperArm 0.15749 1.269 0.039929
+joint RightLowerArm 0.38382 1.269 0.039929
+joint RightHand 0.59659 1.269 0.039929
+joint Neck -0 1.3518 0.020876
+joint Head -0 1.4499 0.058376
+joint LeftIndexProximal -0.70335 1.2642 0.066924
+joint RightIndexProximal 0.70335 1.2642 0.066924
+joint LeftIndexIntermediate -0.72875 1.2569 0.0708
+joint RightIndexIntermediate 0.72875 1.2569 0.0708
+joint LeftIndexDistal -0.74955 1.2456 0.072954
+joint RightIndexDistal 0.74955 1.2456 0.072954
+joint LeftMiddleProximal -0.70234 1.269 0.039929
+joint RightMiddleProximal 0.70234 1.269 0.039929
+joint LeftMiddleIntermediate -0.73499 1.2573 0.035334
+joint RightMiddleIntermediate 0.73499 1.2573 0.035334
+joint LeftMiddleDistal -0.76082 1.2448 0.033411
+joint RightMiddleDistal 0.76082 1.2448 0.033411
+joint LeftLittleProximal -0.68677 1.2642 0.00094894
+joint RightLittleProximal 0.68677 1.2642 0.00094894
+joint LeftLittleIntermediate -0.70527 1.2561 -0.0079902
+joint RightLittleIntermediate 0.70527 1.2561 -0.0079902
+joint LeftLittleDistal -0.71795 1.2475 -0.013266
+joint RightLittleDistal 0.71795 1.2475 -0.013266
+joint LeftRingProximal -0.69653 1.2692 0.019955
+joint RightRingProximal 0.69653 1.2692 0.019955
+joint LeftRingIntermediate -0.72445 1.2601 0.010688
+joint RightRingIntermediate 0.72445 1.2601 0.010688
+joint LeftRingDistal -0.74696 1.2491 0.0051018
+joint RightRingDistal 0.74696 1.2491 0.0051018
+joint LeftThumbProximal -0.63485 1.2651 0.065162
+joint RightThumbProximal 0.63485 1.2651 0.065162
+joint LeftThumbIntermediate -0.64633 1.2435 0.085529
+joint RightThumbIntermediate 0.64633 1.2435 0.085529
+joint LeftThumbDistal -0.67214 1.2248 0.10514
+joint RightThumbDistal 0.67214 1.2248 0.10514
+mark eye Head -0 0.048109 0.094094
+mark mouth Head -0 -0.01945 0.11404
+mark ear Head -0.079645 0.024953 0.0019674
+mark brow Head -0 0.084552 0.097407
+mark chest UpperChest 1.0842e-19 0.055191 0.13211
+mark belly Spine -0 0.055191 0.15319
+mark crown Head -0 0.16903 -0.012471
+palm l -0.07766 -0.022578 -0.0079897
+grip l -0.10066 -0.021102 -0.0079897 -2.0946e-17 -1 -1.5491e-17 -1 -2.2068e-17 -9.6149e-17 0.010422
+tip l LeftThumbDistal -0.02329 -0.01593 0.0076882
+tip l LeftIndexDistal -0.022611 -0.016665 0.0024719
+tip l LeftMiddleDistal -0.023133 -0.015612 -0.0025951
+tip l LeftRingDistal -0.022361 -0.014658 -0.007413
+tip l LeftLittleDistal -0.016075 -0.010712 -0.0072408
+palm r 0.07766 -0.022578 -0.0079897
+grip r 0.10066 -0.021102 -0.0079897 2.189e-17 -1 2.6714e-17 1 -2.189e-17 5.5523e-18 0.010422
+tip r RightThumbDistal 0.02329 -0.01593 0.0076882
+tip r RightIndexDistal 0.022611 -0.016665 0.0024719
+tip r RightMiddleDistal 0.023133 -0.015612 -0.0025951
+tip r RightRingDistal 0.022361 -0.014658 -0.007413
+tip r RightLittleDistal 0.016075 -0.010712 -0.0072408
+body fjord-boatbuilder 1.6989 0.9653 0.90481 0 grown
+joint Root -0 0.0076838 0.0074625
+joint Hips 5.421e-20 0.92496 0.0066728
+joint LeftUpperLeg -0.12341 0.90481 -0.0037089
+joint LeftLowerLeg -0.10686 0.51645 0.018599
+joint LeftFoot -0.089948 0.073931 -0.013725
+joint LeftToes -0.10372 0.0083082 0.12397
+joint RightUpperLeg 0.12341 0.90481 -0.0037089
+joint RightLowerLeg 0.10686 0.51645 0.018599
+joint RightFoot 0.089948 0.073931 -0.013725
+joint RightToes 0.10372 0.0083082 0.12397
+joint Spine -1.0842e-19 1.0091 -0.024662
+joint Chest -0 1.075 -0.017541
+joint UpperChest -0 1.1316 -0.036944
+joint LeftShoulder -0.022191 1.3896 0.02674
+joint RightShoulder 0.022191 1.3896 0.02674
+joint LeftUpperArm -0.17447 1.3629 0.013541
+joint LeftLowerArm -0.41294 1.3629 0.013541
+joint LeftHand -0.65378 1.3629 0.013541
+joint RightUpperArm 0.17447 1.3629 0.013541
+joint RightLowerArm 0.41294 1.3629 0.013541
+joint RightHand 0.65378 1.3629 0.013541
+joint Neck -0 1.4646 0.011526
+joint Head -0 1.5547 0.039585
+joint LeftIndexProximal -0.77715 1.3568 0.04445
+joint RightIndexProximal 0.77715 1.3568 0.04445
+joint LeftIndexIntermediate -0.80681 1.3481 0.048844
+joint RightIndexIntermediate 0.80681 1.3481 0.048844
+joint LeftIndexDistal -0.83103 1.3345 0.051224
+joint RightIndexDistal 0.83103 1.3345 0.051224
+joint LeftMiddleProximal -0.77644 1.3629 0.013541
+joint RightMiddleProximal 0.77644 1.3629 0.013541
+joint LeftMiddleIntermediate -0.81418 1.3486 0.007938
+joint RightMiddleIntermediate 0.81418 1.3486 0.007938
+joint LeftMiddleDistal -0.84316 1.3337 0.0054323
+joint RightMiddleDistal 0.84316 1.3337 0.0054323
+joint LeftLittleProximal -0.75758 1.3568 -0.031886
+joint RightLittleProximal 0.75758 1.3568 -0.031886
+joint LeftLittleIntermediate -0.77896 1.3474 -0.042127
+joint RightLittleIntermediate 0.77896 1.3474 -0.042127
+joint LeftLittleDistal -0.79359 1.3377 -0.048268
+joint RightLittleDistal 0.79359 1.3377 -0.048268
+joint LeftRingProximal -0.76903 1.363 -0.0096998
+joint RightRingProximal 0.76903 1.363 -0.0096998
+joint LeftRingIntermediate -0.80122 1.3517 -0.020613
+joint RightRingIntermediate 0.80122 1.3517 -0.020613
+joint LeftRingDistal -0.82731 1.3392 -0.027145
+joint RightRingDistal 0.82731 1.3392 -0.027145
+joint LeftThumbProximal -0.69858 1.3582 0.042623
+joint RightThumbProximal 0.69858 1.3582 0.042623
+joint LeftThumbIntermediate -0.71174 1.3329 0.065845
+joint RightThumbIntermediate 0.71174 1.3329 0.065845
+joint LeftThumbDistal -0.74154 1.311 0.089161
+joint RightThumbDistal 0.74154 1.311 0.089161
+mark eye Head -0 0.03983 0.10839
+mark mouth Head -0 -0.030961 0.12423
+mark ear Head -0.081389 0.021672 0.0036337
+mark brow Head -0 0.077791 0.11184
+mark chest UpperChest -0 0.057918 0.17899
+mark belly Spine 1.0842e-19 0.057918 0.17219
+mark crown Head -0 0.14426 0.001137
+palm l -0.092139 -0.024274 -0.0094398
+grip l -0.11627 -0.023144 -0.0094398 -4.3668e-17 -1 1.2164e-17 -1 -6.9039e-18 1.8603e-17 0.010939
+tip l LeftThumbDistal -0.026336 -0.018281 0.0078299
+tip l LeftIndexDistal -0.025314 -0.018943 0.0025142
+tip l LeftMiddleDistal -0.026585 -0.017645 -0.003193
+tip l LeftRingDistal -0.02548 -0.016805 -0.0087081
+tip l LeftLittleDistal -0.01828 -0.012557 -0.0083963
+palm r 0.092139 -0.024274 -0.0094398
+grip r 0.11627 -0.023144 -0.0094398 2.0799e-17 -1 7.1832e-17 1 -2.0799e-17 2.6747e-17 0.010939
+tip r RightThumbDistal 0.026336 -0.018281 0.0078299
+tip r RightIndexDistal 0.025314 -0.018943 0.0025142
+tip r RightMiddleDistal 0.026585 -0.017645 -0.003193
+tip r RightRingDistal 0.02548 -0.016805 -0.0087081
+tip r RightLittleDistal 0.01828 -0.012557 -0.0083963
+body fjord-child 1.28 0.72727 0.65069 0 child
+joint Root -0 0.0093448 0.00083115
+joint Hips -0 0.67645 0.016761
+joint LeftUpperLeg -0.074693 0.65069 0.024083
+joint LeftLowerLeg -0.085622 0.34628 0.03919
+joint LeftFoot -0.090082 0.053139 0.014029
+joint LeftToes -0.09846 0.0055563 0.097811
+joint RightUpperLeg 0.074693 0.65069 0.024083
+joint RightLowerLeg 0.085622 0.34628 0.03919
+joint RightFoot 0.090082 0.053139 0.014029
+joint RightToes 0.09846 0.0055563 0.097811
+joint Spine -5.421e-20 0.70496 -0.01291
+joint Chest -5.421e-20 0.757 0.0003792
+joint UpperChest 5.421e-20 0.8241 0.0095119
+joint LeftShoulder -0.017767 1.0093 0.014941
+joint RightShoulder 0.017767 1.0093 0.014941
+joint LeftUpperArm -0.11852 0.99168 0.012973
+joint LeftLowerArm -0.30288 0.99168 0.012973
+joint LeftHand -0.47869 0.99168 0.012973
+joint RightUpperArm 0.11852 0.99168 0.012973
+joint RightLowerArm 0.30288 0.99168 0.012973
+joint RightHand 0.47869 0.99168 0.012973
+joint Neck -5.421e-20 1.0583 0.0020446
+joint Head -0 1.1429 0.033016
+joint LeftIndexProximal -0.56172 0.98782 0.033897
+joint RightIndexProximal 0.56172 0.98782 0.033897
+joint LeftIndexIntermediate -0.58134 0.9821 0.036905
+joint RightIndexIntermediate 0.58134 0.9821 0.036905
+joint LeftIndexDistal -0.59742 0.97319 0.038541
+joint RightIndexDistal 0.59742 0.97319 0.038541
+joint LeftMiddleProximal -0.56103 0.99168 0.012973
+joint RightMiddleProximal 0.56103 0.99168 0.012973
+joint LeftMiddleIntermediate -0.58617 0.98246 0.0093678
+joint RightMiddleIntermediate 0.58617 0.98246 0.0093678
+joint LeftMiddleDistal -0.60619 0.97263 0.0078759
+joint RightMiddleDistal 0.60619 0.97263 0.0078759
+joint LeftLittleProximal -0.5488 0.98782 -0.017281
+joint RightLittleProximal 0.5488 0.98782 -0.017281
+joint LeftLittleIntermediate -0.56314 0.98153 -0.024258
+joint RightLittleIntermediate 0.56314 0.98153 -0.024258
+joint LeftLittleDistal -0.57282 0.97476 -0.028312
+joint RightLittleDistal 0.57282 0.97476 -0.028312
+joint LeftRingProximal -0.55642 0.99186 -0.0025698
+joint RightRingProximal 0.55642 0.99186 -0.0025698
+joint LeftRingIntermediate -0.57803 0.98466 -0.0097892
+joint RightRingIntermediate 0.57803 0.98466 -0.0097892
+joint LeftRingDistal -0.59544 0.976 -0.014133
+joint RightRingDistal 0.59544 0.976 -0.014133
+joint LeftThumbProximal -0.50875 0.98904 0.032574
+joint RightThumbProximal 0.50875 0.98904 0.032574
+joint LeftThumbIntermediate -0.51731 0.97201 0.048528
+joint RightThumbIntermediate 0.51731 0.97201 0.048528
+joint LeftThumbDistal -0.53726 0.95755 0.063776
+joint RightThumbDistal 0.53726 0.95755 0.063776
+mark eye Head -0 0.038705 0.080804
+mark mouth Head -0 -0.017455 0.098691
+mark ear Head -0.072078 0.020726 -0.0011458
+mark brow Head -0 0.073035 0.083925
+mark chest UpperChest -5.421e-20 0.043636 0.091745
+mark belly Spine 5.421e-20 0.043636 0.12142
+mark crown Head -0 0.1371 -0.0248
+palm l -0.06012 -0.017882 -0.0062184
+grip l -0.078302 -0.015898 -0.0062184 2.8731e-17 -1 -2.1815e-18 -1 1.027e-17 -9.67e-19 0.0077117
+tip l LeftThumbDistal -0.018005 -0.012498 0.0058121
+tip l LeftIndexDistal -0.017413 -0.01305 0.0019052
+tip l LeftMiddleDistal -0.017715 -0.012428 -0.002088
+tip l LeftRingDistal -0.017107 -0.011761 -0.0057576
+tip l LeftLittleDistal -0.012348 -0.0085472 -0.0056549
+palm r 0.06012 -0.017882 -0.0062184
+grip r 0.078302 -0.015898 -0.0062184 -7.8487e-20 -1 -1.1003e-17 1 -1.8382e-17 -6.6406e-17 0.0077117
+tip r RightThumbDistal 0.018005 -0.012498 0.0058121
+tip r RightIndexDistal 0.017413 -0.01305 0.0019052
+tip r RightMiddleDistal 0.017715 -0.012428 -0.002088
+tip r RightRingDistal 0.017107 -0.011761 -0.0057576
+tip r RightLittleDistal 0.012348 -0.0085472 -0.0056549
+body fjord-wharf-hand 1.7498 0.99418 0.9225 0 grown
+joint Root -0 0.007403 0.0043728
+joint Hips 5.421e-20 0.93694 0.0065442
+joint LeftUpperLeg -0.10765 0.9225 -0.0039988
+joint LeftLowerLeg -0.10306 0.51444 0.016521
+joint LeftFoot -0.089921 0.073484 -0.014044
+joint LeftToes -0.10382 0.0055565 0.12492
+joint RightUpperLeg 0.10765 0.9225 -0.0039988
+joint RightLowerLeg 0.10306 0.51444 0.016521
+joint RightFoot 0.089921 0.073484 -0.014044
+joint RightToes 0.10382 0.0055565 0.12492
+joint Spine -1.0842e-19 1.0216 -0.025217
+joint Chest -1.0842e-19 1.089 -0.017181
+joint UpperChest -0 1.147 -0.031876
+joint LeftShoulder -0.020129 1.4139 0.026171
+joint RightShoulder 0.020129 1.4139 0.026171
+joint LeftUpperArm -0.15155 1.3856 0.016609
+joint LeftLowerArm -0.39772 1.3856 0.016609
+joint LeftHand -0.64986 1.3856 0.016609
+joint RightUpperArm 0.15155 1.3856 0.016609
+joint RightLowerArm 0.39772 1.3856 0.016609
+joint RightHand 0.64986 1.3856 0.016609
+joint Neck -0 1.4892 0.012602
+joint Head -0 1.5768 0.04317
+joint LeftIndexProximal -0.77968 1.3793 0.049215
+joint RightIndexProximal 0.77968 1.3793 0.049215
+joint LeftIndexIntermediate -0.81076 1.3699 0.053752
+joint RightIndexIntermediate 0.81076 1.3699 0.053752
+joint LeftIndexDistal -0.83638 1.3557 0.056301
+joint RightIndexDistal 0.83638 1.3557 0.056301
+joint LeftMiddleProximal -0.77895 1.3856 0.016609
+joint RightMiddleProximal 0.77895 1.3856 0.016609
+joint LeftMiddleIntermediate -0.81869 1.3705 0.010699
+joint RightMiddleIntermediate 0.81869 1.3705 0.010699
+joint LeftMiddleDistal -0.84923 1.355 0.0081181
+joint RightMiddleDistal 0.84923 1.355 0.0081181
+joint LeftLittleProximal -0.75917 1.3793 -0.03118
+joint RightLittleProximal 0.75917 1.3793 -0.03118
+joint LeftLittleIntermediate -0.78154 1.3693 -0.041946
+joint RightLittleIntermediate 0.78154 1.3693 -0.041946
+joint LeftLittleDistal -0.79702 1.3591 -0.04843
+joint RightLittleDistal 0.79702 1.3591 -0.04843
+joint LeftRingProximal -0.77121 1.3859 -0.0078275
+joint RightRingProximal 0.77121 1.3859 -0.0078275
+joint LeftRingIntermediate -0.80503 1.3738 -0.01933
+joint RightRingIntermediate 0.80503 1.3738 -0.01933
+joint LeftRingDistal -0.83254 1.3608 -0.026189
+joint RightRingDistal 0.83254 1.3608 -0.026189
+joint LeftThumbProximal -0.69716 1.3811 0.047254
+joint RightThumbProximal 0.69716 1.3811 0.047254
+joint LeftThumbIntermediate -0.71089 1.3542 0.071729
+joint RightThumbIntermediate 0.71089 1.3542 0.071729
+joint LeftThumbDistal -0.74224 1.3313 0.096417
+joint RightThumbDistal 0.74224 1.3313 0.096417
+mark eye Head -0 0.049778 0.10943
+mark mouth Head -0 -0.030867 0.12732
+mark ear Head -0.079722 0.027766 0.0034982
+mark brow Head -0 0.09018 0.1131
+mark chest UpperChest -0 0.059651 0.16874
+mark belly Spine 1.0842e-19 0.059651 0.17359
+mark crown Head -0 0.17295 0.0010626
+palm l -0.09754 -0.024956 -0.009905
+grip l -0.12239 -0.024204 -0.009905 4.7016e-17 -1 9.2988e-17 -1 4.7016e-17 -9.8602e-17 0.01148
+tip l LeftThumbDistal -0.027758 -0.019278 0.0081532
+tip l LeftIndexDistal -0.026742 -0.019728 0.0026805
+tip l LeftMiddleDistal -0.027968 -0.018616 -0.0033505
+tip l LeftRingDistal -0.026804 -0.017726 -0.009153
+tip l LeftLittleDistal -0.019261 -0.013208 -0.0088059
+palm r 0.09754 -0.024956 -0.009905
+grip r 0.12239 -0.024204 -0.009905 -4.7016e-17 -1 9.2988e-17 1 4.7016e-17 -9.8602e-17 0.01148
+tip r RightThumbDistal 0.027758 -0.019278 0.0081532
+tip r RightIndexDistal 0.026742 -0.019728 0.0026805
+tip r RightMiddleDistal 0.027968 -0.018616 -0.0033505
+tip r RightRingDistal 0.026804 -0.017726 -0.009153
+tip r RightLittleDistal 0.019261 -0.013208 -0.0088059
+body fjord-net-maker 1.6514 0.9383 0.85805 0 grown
+joint Root -0 0.0083705 -0
+joint Hips -0 0.87224 0.030361
+joint LeftUpperLeg -0.095874 0.85805 0.020895
+joint LeftLowerLeg -0.086782 0.47369 0.041828
+joint LeftFoot -0.089959 0.079926 0.010825
+joint LeftToes -0.10217 0.0068921 0.13292
+joint RightUpperLeg 0.095874 0.85805 0.020895
+joint RightLowerLeg 0.086782 0.47369 0.041828
+joint RightFoot 0.089959 0.079926 0.010825
+joint RightToes 0.10217 0.0068921 0.13292
+joint Spine -0 0.94898 -0.017982
+joint Chest -0 1.0141 0.002437
+joint UpperChest -0 1.1103 0.014657
+joint LeftShoulder -0.024569 1.3193 0.043001
+joint RightShoulder 0.024569 1.3193 0.043001
+joint LeftUpperArm -0.17511 1.3093 0.047001
+joint LeftLowerArm -0.40491 1.3093 0.047001
+joint LeftHand -0.6222 1.3093 0.047001
+joint RightUpperArm 0.17511 1.3093 0.047001
+joint RightLowerArm 0.40491 1.3093 0.047001
+joint RightHand 0.6222 1.3093 0.047001
+joint Neck -0 1.3917 0.028341
+joint Head -0 1.4924 0.065638
+joint LeftIndexProximal -0.73134 1.3045 0.074594
+joint RightIndexProximal 0.73134 1.3045 0.074594
+joint LeftIndexIntermediate -0.75738 1.2972 0.078599
+joint RightIndexIntermediate 0.75738 1.2972 0.078599
+joint LeftIndexDistal -0.77874 1.2858 0.080813
+joint RightIndexDistal 0.77874 1.2858 0.080813
+joint LeftMiddleProximal -0.73041 1.3093 0.047001
+joint RightMiddleProximal 0.73041 1.3093 0.047001
+joint LeftMiddleIntermediate -0.76386 1.2977 0.042334
+joint RightMiddleIntermediate 0.76386 1.2977 0.042334
+joint LeftMiddleDistal -0.79028 1.2851 0.040339
+joint RightMiddleDistal 0.79028 1.2851 0.040339
+joint LeftLittleProximal -0.71427 1.3045 0.0071426
+joint RightLittleProximal 0.71427 1.3045 0.0071426
+joint LeftLittleIntermediate -0.73342 1.2964 -0.0019196
+joint RightLittleIntermediate 0.73342 1.2964 -0.0019196
+joint LeftLittleDistal -0.74634 1.2877 -0.0073397
+joint RightLittleDistal 0.74634 1.2877 -0.0073397
+joint LeftRingProximal -0.72438 1.3096 0.026518
+joint RightRingProximal 0.72438 1.3096 0.026518
+joint LeftRingIntermediate -0.75289 1.3005 0.017101
+joint RightRingIntermediate 0.75289 1.3005 0.017101
+joint LeftRingDistal -0.77605 1.2893 0.011401
+joint RightRingDistal 0.77605 1.2893 0.011401
+joint LeftThumbProximal -0.66145 1.3054 0.072793
+joint RightThumbProximal 0.66145 1.3054 0.072793
+joint LeftThumbIntermediate -0.67333 1.2833 0.093544
+joint RightThumbIntermediate 0.67333 1.2833 0.093544
+joint LeftThumbDistal -0.69991 1.2644 0.11359
+joint RightThumbDistal 0.69991 1.2644 0.11359
+mark eye Head -0 0.048155 0.097969
+mark mouth Head -0 -0.021941 0.11465
+mark ear Head -0.086569 0.02512 0.0046254
+mark brow Head -0 0.086332 0.10144
+mark chest UpperChest -0 0.056298 0.14561
+mark belly Spine -0 0.056298 0.1758
+mark crown Head -0 0.15901 -0.0093847
+palm l -0.07944 -0.022935 -0.0081869
+grip l -0.1029 -0.021705 -0.0081869 6.2007e-17 -1 -2.8531e-17 -1 6.4961e-18 -8.669e-17 0.010818
+tip l LeftThumbDistal -0.023591 -0.016125 0.0079524
+tip l LeftIndexDistal -0.023133 -0.016753 0.0025189
+tip l LeftMiddleDistal -0.023647 -0.015719 -0.0026178
+tip l LeftRingDistal -0.02291 -0.014699 -0.0075427
+tip l LeftLittleDistal -0.016468 -0.010874 -0.0074412
+palm r 0.07944 -0.022935 -0.0081869
+grip r 0.1029 -0.021705 -0.0081869 -3.6883e-17 -1 5.0983e-17 1 3.6883e-17 -1.302e-17 0.010818
+tip r RightThumbDistal 0.023591 -0.016125 0.0079524
+tip r RightIndexDistal 0.023133 -0.016753 0.0025189
+tip r RightMiddleDistal 0.023647 -0.015719 -0.0026178
+tip r RightRingDistal 0.02291 -0.014699 -0.0075427
+tip r RightLittleDistal 0.016468 -0.010874 -0.0074412
+body fjord-elder 1.7052 0.96886 0.90051 0.58195 grown
+joint Root -0 0.008324 0.01561
+joint Hips -5.421e-20 0.93357 0.007125
+joint LeftUpperLeg -0.11547 0.90051 -0.0034168
+joint LeftLowerLeg -0.11222 0.52299 0.021352
+joint LeftFoot -0.089956 0.072434 -0.013434
+joint LeftToes -0.10386 0.0088728 0.12564
+joint RightUpperLeg 0.11547 0.90051 -0.0034168
+joint RightLowerLeg 0.11222 0.52299 0.021352
+joint RightFoot 0.089956 0.072434 -0.013434
+joint RightToes 0.10386 0.0088728 0.12564
+joint Spine -2.1684e-19 1.0145 -0.024449
+joint Chest 1.0842e-19 1.077 -0.019073
+joint UpperChest -0 1.1299 -0.047319
+joint LeftShoulder -0.022853 1.3903 0.026403
+joint RightShoulder 0.022853 1.3903 0.026403
+joint LeftUpperArm -0.17817 1.3648 0.0077426
+joint LeftLowerArm -0.41177 1.3648 0.0077426
+joint LeftHand -0.63637 1.3648 0.0077426
+joint RightUpperArm 0.17817 1.3648 0.0077426
+joint RightLowerArm 0.41177 1.3648 0.0077426
+joint RightHand 0.63637 1.3648 0.0077426
+joint Neck -0 1.4671 0.0087324
+joint Head -0 1.5507 0.035534
+joint LeftIndexProximal -0.75318 1.3587 0.036801
+joint RightIndexProximal 0.75318 1.3587 0.036801
+joint LeftIndexIntermediate -0.78159 1.3506 0.041085
+joint RightIndexIntermediate 0.78159 1.3506 0.041085
+joint LeftIndexDistal -0.80433 1.3375 0.043205
+joint RightIndexDistal 0.80433 1.3375 0.043205
+joint LeftMiddleProximal -0.75246 1.3648 0.0077426
+joint RightMiddleProximal 0.75246 1.3648 0.0077426
+joint LeftMiddleIntermediate -0.78829 1.3511 0.0023514
+joint RightMiddleIntermediate 0.78829 1.3511 0.0023514
+joint LeftMiddleDistal -0.8154 1.3364 -0.00020345
+joint RightMiddleDistal 0.8154 1.3364 -0.00020345
+joint LeftLittleProximal -0.73441 1.3587 -0.035386
+joint RightLittleProximal 0.73441 1.3587 -0.035386
+joint LeftLittleIntermediate -0.75486 1.35 -0.045107
+joint RightLittleIntermediate 0.75486 1.35 -0.045107
+joint LeftLittleDistal -0.76855 1.3407 -0.050923
+joint RightLittleDistal 0.76855 1.3407 -0.050923
+joint LeftRingProximal -0.74517 1.3643 -0.014314
+joint RightRingProximal 0.74517 1.3643 -0.014314
+joint LeftRingIntermediate -0.77582 1.3538 -0.024717
+joint RightRingIntermediate 0.77582 1.3538 -0.024717
+joint LeftRingDistal -0.80041 1.3419 -0.030973
+joint RightRingDistal 0.80041 1.3419 -0.030973
+joint LeftThumbProximal -0.67848 1.3593 0.035206
+joint RightThumbProximal 0.67848 1.3593 0.035206
+joint LeftThumbIntermediate -0.69113 1.3357 0.056998
+joint RightThumbIntermediate 0.69113 1.3357 0.056998
+joint LeftThumbDistal -0.71929 1.3147 0.079004
+joint RightThumbDistal 0.71929 1.3147 0.079004
+mark eye Head -0 0.0421 0.11107
+mark mouth Head -0 -0.033485 0.12172
+mark ear Head -0.082707 0.024159 0.0056886
+mark brow Head -0 0.081536 0.11465
+mark chest UpperChest -0 0.058131 0.18402
+mark belly Spine 2.1684e-19 0.058131 0.16981
+mark crown Head -0 0.15446 0.0031408
+palm l -0.085718 -0.02452 -0.0090316
+grip l -0.10994 -0.022715 -0.0090316 -4.401e-17 -1 9.1984e-17 -1 -4.0486e-17 -1.766e-17 0.01063
+tip l LeftThumbDistal -0.024846 -0.017299 0.007229
+tip l LeftIndexDistal -0.023573 -0.018398 0.0022285
+tip l LeftMiddleDistal -0.025171 -0.016588 -0.0030935
+tip l LeftRingDistal -0.024126 -0.015795 -0.008325
+tip l LeftLittleDistal -0.017231 -0.011868 -0.0080539
+palm r 0.085718 -0.02452 -0.0090316
+grip r 0.10994 -0.022715 -0.0090316 4.1813e-17 -1 2.629e-17 1 -5.1955e-18 1.669e-17 0.01063
+tip r RightThumbDistal 0.024846 -0.017299 0.007229
+tip r RightIndexDistal 0.023573 -0.018398 0.0022285
+tip r RightMiddleDistal 0.025171 -0.016588 -0.0030935
+tip r RightRingDistal 0.024126 -0.015795 -0.008325
+tip r RightLittleDistal 0.017231 -0.011868 -0.0080539
+body fjord-hay-cutter 1.7861 1.0148 0.91752 0 grown
+joint Root -4.3368e-19 0.0081947 -0
+joint Hips -0 0.93131 0.029488
+joint LeftUpperLeg -0.099336 0.91752 0.020935
+joint LeftLowerLeg -0.096253 0.50421 0.043325
+joint LeftFoot -0.089942 0.082605 0.010873
+joint LeftToes -0.10309 0.0081566 0.14233
+joint RightUpperLeg 0.099336 0.91752 0.020935
+joint RightLowerLeg 0.096253 0.50421 0.043325
+joint RightFoot 0.089942 0.082605 0.010873
+joint RightToes 0.10309 0.0081566 0.14233
+joint Spine -0 1.0131 -0.021923
+joint Chest -0 1.0828 0.0015784
+joint UpperChest 2.1684e-19 1.1847 0.014758
+joint LeftShoulder -0.027149 1.4259 0.035839
+joint RightShoulder 0.027149 1.4259 0.035839
+joint LeftUpperArm -0.1944 1.4112 0.037975
+joint LeftLowerArm -0.44814 1.4112 0.037975
+joint LeftHand -0.68365 1.4112 0.037975
+joint RightUpperArm 0.1944 1.4112 0.037975
+joint RightLowerArm 0.44814 1.4112 0.037975
+joint RightHand 0.68365 1.4112 0.037975
+joint Neck -1.0842e-19 1.5032 0.015644
+joint Head -0 1.6184 0.059633
+joint LeftIndexProximal -0.80167 1.4058 0.06787
+joint RightIndexProximal 0.80167 1.4058 0.06787
+joint LeftIndexIntermediate -0.82976 1.3977 0.072147
+joint RightIndexIntermediate 0.82976 1.3977 0.072147
+joint LeftIndexDistal -0.85276 1.3852 0.074526
+joint RightIndexDistal 0.85276 1.3852 0.074526
+joint LeftMiddleProximal -0.80053 1.4112 0.037975
+joint RightMiddleProximal 0.80053 1.4112 0.037975
+joint LeftMiddleIntermediate -0.83669 1.3981 0.032896
+joint RightMiddleIntermediate 0.83669 1.3981 0.032896
+joint LeftMiddleDistal -0.86526 1.3843 0.030791
+joint RightMiddleDistal 0.86526 1.3843 0.030791
+joint LeftLittleProximal -0.78331 1.4058 -0.0050698
+joint RightLittleProximal 0.78331 1.4058 -0.0050698
+joint LeftLittleIntermediate -0.80378 1.3968 -0.014984
+joint RightLittleIntermediate 0.80378 1.3968 -0.014984
+joint LeftLittleDistal -0.81782 1.3874 -0.020829
+joint RightLittleDistal 0.81782 1.3874 -0.020829
+joint LeftRingProximal -0.79414 1.4115 0.015921
+joint RightRingProximal 0.79414 1.4115 0.015921
+joint LeftRingIntermediate -0.82496 1.4012 0.0056722
+joint RightRingIntermediate 0.82496 1.4012 0.0056722
+joint LeftRingDistal -0.84986 1.389 -0.00050248
+joint RightRingDistal 0.84986 1.389 -0.00050248
+joint LeftThumbProximal -0.72588 1.407 0.065864
+joint RightThumbProximal 0.72588 1.407 0.065864
+joint LeftThumbIntermediate -0.73856 1.3829 0.088365
+joint RightThumbIntermediate 0.73856 1.3829 0.088365
+joint LeftThumbDistal -0.76704 1.3622 0.11004
+joint RightThumbDistal 0.76704 1.3622 0.11004
+mark eye Head -0 0.046622 0.10565
+mark mouth Head -0 -0.025112 0.12725
+mark ear Head -0.093574 0.023106 0.0042808
+mark brow Head -0 0.086141 0.10924
+mark chest UpperChest -2.1684e-19 0.06089 0.16595
+mark belly Spine -0 0.06089 0.187
+mark crown Head -0 0.16773 -0.0023152
+palm l -0.085896 -0.024939 -0.0088014
+grip l -0.11127 -0.023554 -0.0088014 2.4031e-17 -1 4.3755e-17 -1 -3.3585e-17 2.8565e-17 0.011629
+tip l LeftThumbDistal -0.025791 -0.017674 0.0085362
+tip l LeftIndexDistal -0.02502 -0.018504 0.0027449
+tip l LeftMiddleDistal -0.025594 -0.017264 -0.0028606
+tip l LeftRingDistal -0.024831 -0.01611 -0.0082228
+tip l LeftLittleDistal -0.017839 -0.011747 -0.0080431
+palm r 0.085896 -0.024939 -0.0088014
+grip r 0.11127 -0.023554 -0.0088014 2.8198e-17 -1 2.7344e-17 1 -3.0302e-17 -7.7215e-18 0.011629
+tip r RightThumbDistal 0.025791 -0.017674 0.0085362
+tip r RightIndexDistal 0.02502 -0.018504 0.0027449
+tip r RightMiddleDistal 0.025594 -0.017264 -0.0028606
+tip r RightRingDistal 0.024831 -0.01611 -0.0082228
+tip r RightLittleDistal 0.017839 -0.011747 -0.0080431

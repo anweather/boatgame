@@ -1105,6 +1105,7 @@ public sealed class CityCrowd
                 pieces[k] = Walk(p, d.parts[k], start, end, before, cd);
             }
             Borrow(pieces, cd);
+            Hurries(pieces, sky);
             cd.tracks[p.index] = pieces;
         }
         foreach (var l in seats.Values) cd.benchSeats += l.Count;
@@ -1112,6 +1113,24 @@ public sealed class CityCrowd
         seats = null;
         Index(cd);
         return cd;
+    }
+
+    public const float HurriesBy = 1.4f;
+
+    static void Hurries(Piece[] pieces, DaySky sky)
+    {
+        for (int k = 0; k + 1 < pieces.Length; k++)
+        {
+            if (pieces[k] is not { path: not null } walk || pieces[k + 1] is not { path: null } next || walk.to <= walk.from) continue;
+            float wet = 0f;
+            for (int h = Mathf.FloorToInt(walk.from); h <= Mathf.FloorToInt(Mathf.Min(walk.to, 23.99f)); h++)
+                if (sky.At(h) is TalkSign.Rain or TalkSign.Storm) wet += Mathf.Min(walk.to, h + 1f) - Mathf.Max(walk.from, h);
+            if (wet <= 0f) continue;
+            float by = Mathf.Lerp(1f, HurriesBy, wet / (walk.to - walk.from));
+            walk.to = walk.from + (walk.to - walk.from) / by;
+            walk.pace *= by;
+            next.from = walk.to;
+        }
     }
 
     void Index(CrowdDay cd)

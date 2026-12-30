@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way. Where people talk (Talks), whoever is spoken with is lifted out of the one mesh and drawn alone, turned to who they speak with and, if asked, with a hand held out, and laid back into it afterwards; one who walks stands still meanwhile. Where a place says who may throw a shade (shades), nobody does until Shade has asked it.
+// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way. Where people talk (Talks), whoever is spoken with is lifted out of the one mesh and drawn alone, turned to who they speak with and, if asked, with a hand held out, and laid back into it afterwards; one who walks stands still meanwhile. Where a place says who may throw a shade (shades), nobody does until Shade has asked it. In a town with a wardrobe (TownFolkMade.dressed) nothing is drawn here: everybody is handed each frame to TownDressed, at their own act and in their own clothes, and whoever is spoken with turns and talks.
 public sealed class TownFolkShown : MonoBehaviour
 {
     sealed class Walker
@@ -14,6 +14,14 @@ public sealed class TownFolkShown : MonoBehaviour
         public float waited;
         public Vector3 heads;
         public float? turned;
+        public float gone;
+    }
+
+    sealed class Standing
+    {
+        public float turn;
+        public float? wants;
+        public bool gives;
     }
 
     sealed class Lifted
@@ -36,7 +44,9 @@ public sealed class TownFolkShown : MonoBehaviour
     readonly Dictionary<int, Lifted> lifted = new();
     readonly List<int> laidBack = new();
     readonly List<MeshRenderer> bodies = new();
+    readonly Dictionary<int, Standing> turning = new();
     TownFolkMade folk;
+    TownDressed dressed;
     System.Func<PlacePerson, bool, int> ids;
     Mesh all;
     FolkSolid solid;
@@ -57,7 +67,7 @@ public sealed class TownFolkShown : MonoBehaviour
     {
         if (folk == null || !gameObject.activeInHierarchy) return;
         foreach (var p in folk.standing)
-            if (ids(p, false) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(id, out var one) ? one.turn : p.turn, pose = p.pose, tall = p.tall };
+            if (ids(p, false) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(id, out var one) ? one.turn : turning.TryGetValue(id, out var own) ? own.turn : p.turn, pose = p.pose, tall = p.tall };
         foreach (var w in walkers)
             if (w.stroll.person.who is var p && ids(p, true) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = w.at.position, turn = w.at.localEulerAngles.y, pose = p.pose, tall = p.tall, walks = true };
     }
@@ -66,6 +76,11 @@ public sealed class TownFolkShown : MonoBehaviour
     {
         foreach (var w in walkers)
             if (ids != null && ids(w.stroll.person.who, true) == id) w.turned = toward;
+        if (dressed != null)
+        {
+            TurnsDressed(id, toward, handOut);
+            return;
+        }
         if (!lifted.TryGetValue(id, out var one))
         {
             if (toward == null || folk == null) return;
@@ -79,6 +94,48 @@ public sealed class TownFolkShown : MonoBehaviour
             all.SetTriangles(Left(), 0, false);
         }
         (one.wants, one.gives) = (toward, handOut && toward != null);
+    }
+
+    void TurnsDressed(int id, float? toward, bool handOut)
+    {
+        if (!turning.TryGetValue(id, out var own))
+        {
+            int k = toward == null ? -1 : System.Array.FindIndex(folk.standing, p => ids(p, false) == id);
+            if (k < 0 || !TownFolkMade.Upright(folk.standing[k])) return;
+            turning[id] = own = new Standing { turn = folk.standing[k].turn };
+        }
+        (own.wants, own.gives) = (toward, handOut && toward != null);
+    }
+
+    void AskDressed()
+    {
+        foreach (var p in folk.standing)
+        {
+            var one = TownDress.Asked(p, folk.place, false, TownDress.Who(p, false));
+            float turn = p.turn;
+            if (turning.Count > 0 && ids(p, false) is var id && turning.TryGetValue(id, out var own))
+            {
+                turn = own.turn = Mathf.MoveTowardsAngle(own.turn, own.wants ?? p.turn, TurnRate * GameClock.Step);
+                if (own.wants != null) one.act = TownDress.Spoken(own.gives);
+                else if (Mathf.Abs(Mathf.DeltaAngle(turn, p.turn)) < 0.5f) turning.Remove(id);
+            }
+            Asks(one, transform.TransformPoint(one.at), turn);
+        }
+        foreach (var w in walkers)
+        {
+            var p = w.stroll.person.who;
+            var one = TownDress.Asked(p, folk.place, true, TownDress.Who(p, true));
+            if (w.turned != null) (one.pace, one.act) = (0f, TownDress.Spoken(false));
+            one.gone = w.gone;
+            Asks(one, w.at.position, w.at.localEulerAngles.y);
+        }
+    }
+
+    void Asks(FolkAsked one, Vector3 at, float turn)
+    {
+        float a = (turn + transform.eulerAngles.y) * Mathf.Deg2Rad;
+        (one.at, one.heading) = (at, new Vector2(Mathf.Sin(a), Mathf.Cos(a)));
+        dressed.Ask(one, shades);
     }
 
     List<int> Left()
@@ -121,39 +178,61 @@ public sealed class TownFolkShown : MonoBehaviour
     {
         bool talks = ids != null;
         this.ids = ids ?? ((p, _) => p.number);
+        this.folk = folk;
+        if (folk.dressed)
+        {
+            var stands = new List<FolkAsked>();
+            if (folk.standing.Length > 0) Solids(folk, new GameObject("Those who stand").transform);
+            foreach (var p in folk.standing) stands.Add(TownDress.Asked(p, folk.place, false, TownDress.Who(p, false)));
+            foreach (var stroll in folk.strolls)
+            {
+                var at = new GameObject(stroll.person.who.Young ? "A child walking" : "Somebody walking").transform;
+                at.SetParent(transform, false);
+                walkers.Add(new Walker { stroll = stroll, at = at });
+            }
+            dressed = TownDressed.For(TownDress.Of(folk.place.key), this, stands);
+            Step((float)GameClock.Now, null);
+            yield return walkers.Count;
+            yield break;
+        }
         var palette = new Texture2D(Mathf.Max(1, folk.palette.Count), 1, TextureFormat.RGBA32, false) { name = "The folk's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         for (int i = 0; i < folk.palette.Count; i++) palette.SetPixel(i, 0, folk.palette[i]);
         palette.Apply(false);
         made.Add(palette);
         cloth = StandInLooks.Paletted(KitDrawn.Paint(KitLook.Cloth), palette, "Folk");
         made.Add(cloth);
-        this.folk = folk;
         if (folk.still.triangles.Count > 0)
         {
             Stood("Those who stand", out var all);
             all.sharedMesh = this.all = Meshed(folk.still, talks);
-            foreach (var p in folk.standing)
-            {
-                var c = all.gameObject.AddComponent<CapsuleCollider>();
-                c.radius = Round;
-                c.height = p.pose is PlacePose.Sit or PlacePose.Floor or PlacePose.Mend ? Sitting * p.tall / PlacePerson.Grown : p.tall;
-                c.center = p.at + Vector3.up * (c.height * 0.5f);
-                (solid ??= new FolkSolid(this)).Stands(p.at, c.height, p.tall < PlacePerson.Grown * 0.85f);
-            }
+            Solids(folk, all.transform);
         }
         yield return 0;
-        var dressed = new Dictionary<TownFolkMade.Shape[], Mesh[]>();
+        var strides = new Dictionary<TownFolkMade.Shape[], Mesh[]>();
         foreach (var (stroll, steps) in folk.walkers)
         {
-            if (!dressed.TryGetValue(steps, out var meshes))
+            if (!strides.TryGetValue(steps, out var meshes))
             {
-                dressed[steps] = meshes = new Mesh[steps.Length];
+                strides[steps] = meshes = new Mesh[steps.Length];
                 for (int k = 0; k < meshes.Length; k++) meshes[k] = Meshed(steps[k]);
             }
             walkers.Add(new Walker { stroll = stroll, at = Stood(stroll.person.who.Young ? "A child walking" : "Somebody walking", out var filter), shown = filter, steps = meshes });
             yield return walkers.Count;
         }
         Step((float)GameClock.Now, null);
+    }
+
+    void Solids(TownFolkMade folk, Transform on)
+    {
+        if (on.parent != transform) on.SetParent(transform, false);
+        foreach (var p in folk.standing)
+        {
+            var c = on.gameObject.AddComponent<CapsuleCollider>();
+            c.radius = Round;
+            c.height = p.pose is PlacePose.Sit or PlacePose.Floor or PlacePose.Mend ? Sitting * p.tall / PlacePerson.Grown : p.tall;
+            c.center = p.at + Vector3.up * (c.height * 0.5f);
+            (solid ??= new FolkSolid(this)).Stands(p.at, c.height, p.tall < PlacePerson.Grown * 0.85f);
+        }
     }
 
     Transform Stood(string name, out MeshFilter filter)
@@ -198,7 +277,7 @@ public sealed class TownFolkShown : MonoBehaviour
             {
                 w.waited += GameClock.Step;
                 w.at.localRotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(w.at.localEulerAngles.y, toward, TurnRate * GameClock.Step), 0f);
-                w.shown.sharedMesh = w.steps[Mathf.RoundToInt(Together * w.steps.Length) % w.steps.Length];
+                if (w.steps != null) w.shown.sharedMesh = w.steps[Mathf.RoundToInt(Together * w.steps.Length) % w.steps.Length];
                 continue;
             }
             if (past is { } by) w.waited += GameClock.Step * (1f - FolkManners.GoesOn(w.at.localPosition, new Vector2(w.heads.x, w.heads.z), 1f, by));
@@ -206,7 +285,8 @@ public sealed class TownFolkShown : MonoBehaviour
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
             w.at.localPosition = at;
             w.at.localRotation = Quaternion.Euler(0f, turn, 0f);
-            w.shown.sharedMesh = w.steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * w.steps.Length) % w.steps.Length];
+            w.gone = step / (2f * Mathf.PI) * w.stroll.cycle;
+            if (w.steps != null) w.shown.sharedMesh = w.steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * w.steps.Length) % w.steps.Length];
         }
     }
 
@@ -220,12 +300,14 @@ public sealed class TownFolkShown : MonoBehaviour
         solid.Begin(transform, past);
         foreach (var w in walkers) solid.Walks(w.at, past, w.stroll.person.who.Young ? 1.3f : PlacePerson.Grown, w.stroll.person.who.Young);
         solid.End();
+        if (dressed != null) AskDressed();
     }
 
     void OnDisable()
     {
         solid?.Gone();
         foreach (var w in walkers) w.turned = null;
+        turning.Clear();
         laidBack.Clear();
         laidBack.AddRange(lifted.Keys);
         LayBack();
@@ -235,6 +317,8 @@ public sealed class TownFolkShown : MonoBehaviour
 
     public void Gone()
     {
+        if (dressed != null) dressed.Leaves(this);
+        dressed = null;
         foreach (var o in made) if (o != null) Destroy(o);
         made.Clear();
     }

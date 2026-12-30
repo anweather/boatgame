@@ -213,6 +213,13 @@ public class ShipLook : MonoBehaviour
         }
     }
 
+    public sealed class DrawnElsewhere
+    {
+        public System.Action<ShipLook, int, Transform, ShipLineHands.Hand, float> by;
+    }
+
+    public static readonly DrawnElsewhere HandsDrawn = new();
+
     ShipLineHands hands;
     Transform[] handFigures = new Transform[0];
     MeshFilter[] handShapes = new MeshFilter[0];
@@ -242,7 +249,9 @@ public class ShipLook : MonoBehaviour
             figure.localScale = Vector3.one * HandTall;
             handShapes[m] = figure.gameObject.AddComponent<MeshFilter>();
             handShapes[m].sharedMesh = HandPose(PeopleShapes.Frame.Stand, 0);
-            figure.gameObject.AddComponent<MeshRenderer>().sharedMaterials = looks;
+            var shown = figure.gameObject.AddComponent<MeshRenderer>();
+            shown.sharedMaterials = looks;
+            shown.enabled = HandsDrawn.by == null;
             figure.gameObject.SetActive(false);
             handFigures[m] = figure;
         }
@@ -316,6 +325,11 @@ public class ShipLook : MonoBehaviour
             handFigures[m].localRotation = Quaternion.LookRotation(hand.facing, Vector3.up);
             handWalked[m] += (hand.at - handWas[m]).magnitude;
             handWas[m] = hand.at;
+            if (HandsDrawn.by != null)
+            {
+                HandsDrawn.by(this, m, handFigures[m], hand, handWalked[m]);
+                continue;
+            }
             var frame = hand.doing switch
             {
                 ShipLineHands.Doing.Walking => PeopleShapes.Frame.Walk,

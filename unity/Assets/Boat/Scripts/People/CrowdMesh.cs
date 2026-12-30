@@ -12,7 +12,7 @@ public sealed class CrowdMesh
     public readonly PersonPiece[] parts;
     public readonly byte[] first, second;
     public readonly float[] share;
-    public readonly int[] triangles;
+    public readonly int[] triangles, from;
 
     public int Vertices => points.Length;
     public int Triangles => triangles.Length / 3;
@@ -22,6 +22,14 @@ public sealed class CrowdMesh
         while (bone >= Bones) bone = PersonBones.Parents[bone];
         return bone;
     }
+
+    CrowdMesh(CrowdMesh of, Vector3[] points)
+    {
+        this.points = points;
+        (name, normals, seated, squares, parts, first, second, share, triangles, from) = (of.name, of.normals, of.seated, of.squares, of.parts, of.first, of.second, of.share, of.triangles, of.from);
+    }
+
+    public CrowdMesh With(Vector3[] moved) => new(this, moved);
 
     public CrowdMesh(PersonShape shape)
     {
@@ -50,6 +58,7 @@ public sealed class CrowdMesh
             triangles[i] = v;
         }
         int count = of.Count;
+        from = of.ToArray();
         points = new Vector3[count];
         seated = new Vector3[count];
         first = new byte[count];
@@ -75,5 +84,15 @@ public sealed class CrowdMesh
             second[v] = (byte)(b < 0 ? a : b);
             share[v] = b < 0 ? 1f : weigh[a] / (weigh[a] + weigh[b]);
         }
+    }
+
+    public Vector4[] Moves(PersonShape shape, string face)
+    {
+        var moves = new Vector4[Vertices];
+        if (!shape.shapes.TryGetValue(face, out var s)) return moves;
+        var by = new Vector3[shape.points.Length];
+        for (int i = 0; i < s.of.Length; i++) by[s.of[i]] = s.by[i];
+        for (int v = 0; v < moves.Length; v++) moves[v] = new Vector4(by[from[v]].x, by[from[v]].y, by[from[v]].z, 0f);
+        return moves;
     }
 }

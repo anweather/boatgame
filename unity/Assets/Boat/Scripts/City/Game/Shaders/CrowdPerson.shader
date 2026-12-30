@@ -72,6 +72,7 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdForwardVertex
             #pragma fragment CrowdForwardFragment
+            #pragma shader_feature_local_vertex CROWD_FACE
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #pragma multi_compile_fragment _ DARK_PLACES
@@ -211,6 +212,7 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdDepthVertex
             #pragma fragment DepthOnlyFragment
+            #pragma shader_feature_local_vertex CROWD_FACE
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
             #pragma multi_compile_instancing
@@ -241,6 +243,7 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdDepthNormalsVertex
             #pragma fragment DepthNormalsFragment
+            #pragma shader_feature_local_vertex CROWD_FACE
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
