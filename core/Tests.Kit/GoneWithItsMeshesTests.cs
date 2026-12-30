@@ -25,4 +25,15 @@ public class GoneWithItsMeshesTests
         Assert.IsTrue(Regex.IsMatch(script, @"KitDrawn\.Gone\(" + named + @"(\.transform)?\)"), $"{file} lets {thing} go by KitDrawn.Gone");
         Assert.IsFalse(Regex.IsMatch(script, @"\bDestroy\(" + named + @"(\.gameObject)?\)"), $"{file} destroys {thing} and leaves its meshes");
     }
+
+    [TestCase("Kit/Drawn/PartsDrawn.cs")]
+    [TestCase("Land/FindsLying.cs")]
+    [TestCase("Land/LooseThingsMade.cs")]
+    [TestCase("Boats/RaftMadeShown.cs")]
+    public void WhatIsTakenAwayByAnyHandWearsItsMeshes(string file) =>
+        Assert.IsTrue(Regex.IsMatch(Script(file), @"OwnMeshes\.(Wear|Keep)\("), $"{file} draws a thing with meshes of its own that nobody gives back");
+
+    [TestCase("Meteor/IcebergBody.cs", "foreach (var mesh in own) Destroy(mesh);")]
+    [TestCase("Meteor/IceCalvings.cs", "Destroy(go.GetComponent<MeshFilter>().sharedMesh);")]
+    public void IceThatIsGoneTakesItsMeshesWithIt(string file, string givesBack) => StringAssert.Contains(givesBack, Script(file));
 }

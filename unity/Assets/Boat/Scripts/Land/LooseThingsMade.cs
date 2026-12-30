@@ -363,6 +363,7 @@ public partial class LooseThings
         solid.radius = thick * 0.5f;
         solid.height = length;
         if (finds != null) finds.draws?.Invoke(go.transform, FoundThings.FindOf(kind));
+        OwnMeshes.Keep(go.transform);
         var x = Add(go.transform, kind, mass, thick * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
