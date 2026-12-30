@@ -40,6 +40,8 @@ public sealed class CityGroundTests
         TestContext.Out.WriteLine(read.Said());
         Assert.That(read.squares > 0, Is.EqualTo(s.plan.wornEdges && !s.plan.uncut), "squares read");
         Assert.That(read.notFlagged.FindAll(q => q.spots > AtTheRim), Is.Empty, read.Said());
+        Assert.That(read.twoFloors, Is.Empty, read.Said());
+        Assert.That(read.heaped, Is.Empty, read.Said());
         Assert.That(read.sunkForNothing.FindAll(q => q.spots > AtTheRim), Is.Empty, read.Said());
     }
 
@@ -53,10 +55,11 @@ public sealed class CityGroundTests
         Assert.That(read.dug > 0, Is.EqualTo(s.plan.wornEdges && !s.plan.uncut && s.plan.ships == null), "ground dug");
         Assert.That(read.bare, Is.LessThanOrEqualTo(read.dug * BareMost), read.Said());
         Assert.That(read.bareSteps.Select(b => b.cells).DefaultIfEmpty(0).Max(), Is.LessThanOrEqualTo(LargestPatch), read.Said());
+        Assert.That(read.lonely, Is.Empty, read.Said());
         Assert.That(read.hollow.Count, Is.LessThanOrEqualTo(read.asked * HollowMost), read.Said());
     }
 
-    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 3 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 0 }, new object[] { "grid", 8, 0 } };
+    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 3 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 0 }, new object[] { "grid", 8, 0 }, new object[] { "caps", 12, 1 } };
 
     [TestCaseSource(nameof(Paved))]
     public void AStreetGoesLevelOverItsStream(string kind, int world, int bridges)
@@ -66,6 +69,24 @@ public sealed class CityGroundTests
         TestContext.Out.WriteLine(read.Said());
         Assert.That(read.bridges, Is.EqualTo(bridges), "bridges");
         Assert.That(read.fallen, Is.Empty, read.Said());
+        Assert.That(read.through, Is.Empty, read.Said());
+        Assert.That(read.sills, Is.Empty, read.Said());
+        Assert.That(read.raised, Is.Empty, read.Said());
+        Assert.That(read.sags, Is.Empty, read.Said());
+    }
+
+    [TestCase("chalk", 1, 2), TestCase("cone", 1, 2), TestCase("bone", 26, 1)]
+    public void ABridgeMeetsTheGroundAsItIsDrawn(string kind, int world, int bridges)
+    {
+        var s = new LandFirstStands(kind, world);
+        var read = new FloorsRead(s.plan, s.shape, true);
+        TestContext.Out.WriteLine(read.Said());
+        Assert.That(read.bridges, Is.EqualTo(bridges), "bridges");
+        Assert.That(read.through, Is.Empty, read.Said());
+        Assert.That(read.sills, Is.Empty, read.Said());
+        Assert.That(read.raised, Is.Empty, read.Said());
+        Assert.That(read.sags, Is.Empty, read.Said());
+        Assert.That(read.drowned, Is.Empty, read.Said());
     }
 
     [Test]

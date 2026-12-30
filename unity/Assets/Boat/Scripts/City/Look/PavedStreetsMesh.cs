@@ -101,6 +101,13 @@ public sealed partial class PavedStreets
         return own + Mathf.Min(most, 0.4f);
     }
 
+    float Floor(Piece p, Vector2 at)
+    {
+        float top = p.Top(at), crest = ground(at);
+        foreach (var w in Ways) crest = Mathf.Max(crest, Mathf.Max(ground(at + w * (0.5f * CityPaving.AcrossEvery)), ground(at + w * CityPaving.AcrossEvery)));
+        return crest <= top ? top : Mathf.Max(Clear(at) + SquareOver, top);
+    }
+
     public void Replaces(CityPaving paving)
     {
         if (partly) return;
@@ -148,6 +155,8 @@ public sealed partial class PavedStreets
         return sets;
     }
 
+    const float Lifts = 0.2f;
+
     const float TuckedFrom = 0.06f, TuckedBy = 0.3f;
     const int TuckedOver = 2;
 
@@ -179,6 +188,7 @@ public sealed partial class PavedStreets
             var over = Above(p, q, p.along[k]);
             float apart = over.piece == null ? 9f : Topped(over, q) + Over - y;
             if (Mathf.Abs(apart) < Passes) y += apart * Mathf.Clamp01(1f + over.edge / Mouths);
+            if (p.bridge) y = Mathf.Max(y, Mathf.Min(Clear(q), own + Lifts) + Over);
         }
         return Put(p, q, p.along[k], y, b.from + new Vector2(Mathf.Lerp(t, Mathf.Sign(t) * (p.half + (foot ? 0.1f : 0.02f)), tucked), p.along[k]), side);
     }
@@ -195,7 +205,7 @@ public sealed partial class PavedStreets
                 float a = 2f * Mathf.PI * (j % spokes) / spokes, reach = p.Rim(new Vector2(Mathf.Cos(a), Mathf.Sin(a))), away = r <= rings ? reach * r / rings : reach + (r == rings + 1 ? Ledge : Skirt);
                 var off = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * away;
                 var q = p.line[0] + off;
-                float own = ground(q), y = r > rings + 1 ? own + Sunk : Mathf.Max(Clear(q) + SquareOver, p.Top(q)) + Over;
+                float own = ground(q), y = r > rings + 1 ? own + Sunk : Floor(p, q) + Over;
                 float drop = r > rings + 1 ? Mathf.Max(p.Top(q), Clear(q)) - own : 0f;
                 var lies = drop > TuckedBy ? off * ((reach + Ledge - Mathf.Min(drop, reach)) / away) : off;
                 sets[r, j] = Put(p, q, 0f, y, b.from + new Vector2(Vector2.Dot(lies, row), Vector2.Dot(lies, p.way[0])), row);
@@ -221,7 +231,7 @@ public sealed partial class PavedStreets
             {
                 float t = c == 0 ? -half - 0.02f : c == 1 ? -half : c == 2 ? half : half + 0.02f;
                 var q = b.kerb[k] + side * t;
-                float y = (p.level == null ? Mathf.Max(Clear(q) + (p.square ? SquareOver : 0f), p.Top(q)) : Height(p, q, hit.piece == null ? 0f : hit.along)) + Over + (c is 0 or 3 ? -0.05f : KerbOver);
+                float y = (p.square ? Floor(p, q) : p.level == null ? Mathf.Max(Clear(q), p.Top(q)) : Height(p, q, hit.piece == null ? 0f : hit.along)) + Over + (c is 0 or 3 ? -0.05f : KerbOver);
                 var local = b.from + new Vector2(b.kerbAlong[k] * b.scale, (half - Mathf.Clamp(t, -half, half)) / KerbWide * deep);
                 var set = Put(p, q, hit.along, y, local, b.kerbWay[k], false);
                 set.hidden = false;

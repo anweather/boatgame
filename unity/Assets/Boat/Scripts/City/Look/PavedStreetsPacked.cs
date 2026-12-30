@@ -20,6 +20,7 @@ public sealed partial class PavedStreets
 
     void Kerb(Piece p, List<Block> into)
     {
+        if (p.slabbed) return;
         if (p.square)
         {
             int n = p.shelf != null ? SquareShelf.Bearings : Spokes(p.half);
@@ -256,6 +257,7 @@ public sealed partial class PavedStreets
             float walls = FromWalls(p);
             if (walls < 0.05f) continue;
             var block = owner[Mathf.FloorToInt(g.at.y / how.deep) * packedWide + Mathf.FloorToInt(g.at.x / how.wide)];
+            if (block.piece.slabbed) continue;
             float along = block.piece.square ? 0f : g.at.y - block.from.y;
             var about = About(p);
             if (Under(block.piece, p, along, about) > 0f || At(p, about, walls).edge < (Falls(block.piece, p, along) ? 0.35f * g.size : -0.2f)) continue;
