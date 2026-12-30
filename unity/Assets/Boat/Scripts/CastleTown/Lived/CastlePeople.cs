@@ -87,7 +87,7 @@ public sealed class CastlePeople : VillagePeople
     protected override LiveVillage Living(int seed, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due)
     {
         var plan = town.Isle.Plan;
-        return new CastleAlive(seed, read.kept.Value.folk, Middle, people, frames, SecondsAnHour, day, VillageSky.Of(seed, World.Of(Middle), day, TalkSettings.Default, Pace.Settings), CastleGates.Spans(plan), shut);
+        return new CastleAlive(seed, read.kept.Value.folk, Middle, people, frames, SecondsAnHour, day, VillageSky.Of(seed, World.Of(Middle), day, TalkSettings.Default, Pace.Settings, BehindNow, ShiftNow), CastleGates.Spans(plan), shut);
     }
 
     protected override Beasts Keeps(LiveVillage village, int day) => new CastleHerd(read.kept.Value.beasts, town.Isle.Plan.ground.High, Middle, village.life.seed, day, village.secondsAnHour);

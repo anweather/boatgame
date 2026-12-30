@@ -6,9 +6,9 @@ public static class HomeStormComes
     public const double LooksAhead = 900.0, Step = 5.0;
     public const float SetsOutAfter = 15f;
 
-    public static HomeStormDue Due(int seed, Vector2 village, double now, int day, PaceSettings pace, HomeVillageRuin ruin, bool boatOut)
+    public static HomeStormDue Due(int seed, Vector2 village, double now, int day, PaceSettings pace, HomeVillageRuin ruin, bool boatOut, double behind = 0.0)
     {
-        double begins = WeatherAhead.DayBegins(day, pace), clock = Storms.Clock(pace.Weather(now), pace);
+        double begins = WeatherAhead.DayBegins(day, pace) - behind * pace.DaySeconds, clock = Storms.Clock(pace.Weather(now), pace);
         if (StormsAtHome.Nearest(seed, pace, clock, HomeStorm.Begins, HomeStorm.BackBy, out var front))
             return new HomeStormDue((float)(StormsAtHome.WorldOf(front.overheadAt, pace) - begins), front.Over, boatOut, false, true);
         if (RuiningStorm.Begun(pace) && now < RuiningStorm.PastAt(pace))

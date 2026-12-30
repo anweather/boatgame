@@ -118,10 +118,10 @@ public sealed class SingersShown : VillagePeople
     }
 
     protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) =>
-        Made(HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names), world, people, frames, day, sky);
+        Made(HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names), world, people, frames, day, sky, ShiftNow);
 
-    static SingersAlive Made(HomeVillageAlive home, int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky) =>
-        new(home, Song.Cities, people, frames, world, sky ?? TalkTowns.SkyOf(world, World.Of(home.plan.site.middle), day, TalkSettings.Default, Pace.Settings));
+    static SingersAlive Made(HomeVillageAlive home, int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, float shift) =>
+        new(home, Song.Cities, people, frames, world, sky ?? TalkTowns.SkyOf(world, World.Of(home.plan.site.middle), day, TalkSettings.Default, Pace.Settings, shift));
 
     public static Voiced Voice(int place)
     {

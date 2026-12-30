@@ -43,7 +43,7 @@ public sealed class CrewSeated
         float shift = sky.Here ? sky.HourShift : 0f;
         double world = GameClock.World;
         float dt = GameClock.Step;
-        double to = rule.StepAshore(players, Resting, InBed, voyage.underway ? 1 : 0, Ashore(adriftHeard), dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, Pace.Settings, shift));
+        double to = rule.StepAshore(players, Resting, InBed, voyage.underway ? 1 : 0, Ashore(adriftHeard), dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, Pace.Settings, shift, Sky.FirstDayWaiting));
         if (to > world) GameClock.MoveAhead(to - world);
     }
 

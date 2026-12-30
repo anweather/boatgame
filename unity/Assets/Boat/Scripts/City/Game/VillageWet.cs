@@ -13,8 +13,11 @@ public sealed class VillageWet
     long step = long.MinValue;
     WetWeather now;
 
-    public VillageWet(int seed, Vector2 at, PaceSettings pace)
+    public readonly float hourShift;
+
+    public VillageWet(int seed, Vector2 at, PaceSettings pace, float hourShift = 0f)
     {
+        this.hourShift = hourShift;
         this.seed = seed;
         this.at = at;
         this.pace = pace;
@@ -24,7 +27,7 @@ public sealed class VillageWet
     {
         if (world < 0.0) return default;
         float hour = TalkSettings.Default.HourAt(world, at);
-        var here = TalkTowns.Here(seed, at, world, hour, pace, systems);
+        var here = TalkTowns.Here(seed, at, world, hour, pace, systems, hourShift);
         float day = Mathf.Clamp01(Mathf.Sin((hour - 6f) / 12f * Mathf.PI));
         return new WetWeather.Air(here.rain, day * (1f - Mathf.Clamp01(here.sky.overcast)), Mathf.Clamp01(here.ownWind.magnitude / WindFull));
     }
