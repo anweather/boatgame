@@ -38,7 +38,7 @@ public static class WornValleyCliffs
 
     static bool BehindTheCrag(Vector2 at) => Mathf.Abs(at.x - Crag.x) < CragHalf.x && at.y > Crag.y + CragFront && at.y < Crag.y + CragHalf.y && AwayFromTheSpring(at) > CragSpring;
 
-    static bool BeforeTheCrag(Vector2 at) => at.x > 58f && at.x < (at.y < 224f ? 185f : 181f) && at.y > 194f && at.y < 243f && !BehindTheCrag(at);
+    static bool BeforeTheCrag(Vector2 at) => at.x > 71f && at.x < (at.y < 224f ? 185f : 181f) && at.y > 194f && at.y < 243f && !BehindTheCrag(at);
 
     static float AwayFromTheSpring(Vector2 at)
     {

@@ -1,0 +1,24 @@
+{
+ "brief": 604,
+ "branch": "feature/1770-valley-rock-broken",
+ "ready": true,
+ "page": null,
+ "look": [
+  "3-at-the-fall.jpg",
+  "7-the-crag.jpg",
+  "8-the-fall-close.jpg"
+ ],
+ "wrong": [
+  "No frame rate, never seen in Unity",
+  "Two to three more draws of the cliffs than the mix from five of nine eyes (under 1%), where none were asked; the river's walls have 60% fewer triangles",
+  "The slab the water strikes is mostly hidden by the water",
+  "A flat dark recess and strips of bare earth between the blocks left of the fall",
+  "From the west the crag is a tall thin fin; a dark hollow remains at about 183 east, 210 north"
+ ],
+ "next": [
+  "The user says whether this is the valley's rock; then the two older ways can go",
+  "The PC: the frame rate at the fall and under the crag, and two starts in a row",
+  "The same broken walls could serve the falls of every island"
+ ],
+ "ask": "Is this the valley's rock now, so that the two older ways can go?"
+}

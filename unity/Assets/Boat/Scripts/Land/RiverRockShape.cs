@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class RiverRockShape
 {
-    public const float SidesBack = 1.7f, HeadBack = 3f, Under = 0.3f, Feels = 0.12f, Crevice = 0.4f, Lit = 1.05f;
+    public const float SidesBack = 1.7f, HeadBack = 3f, Under = 0.3f, HeadDrops = 0.7f, Feels = 0.12f, Crevice = 0.4f, Lit = 1.05f;
 
     public static void Into(RiverPieces.Piece piece, RiverWallShape.Told told)
     {
@@ -100,7 +100,7 @@ public static class RiverRockShape
                 float back = r == 0 ? 0f : r == 1 ? 0.25f : r == 2 ? 1.3f : HeadBack;
                 var at = rock.Place(p, b.Front(p) - worn - rock.Back(p.x, back)) + (r == 0 ? Vector3.zero : lifts);
                 if (r == 2) at.y += 0.14f * RiverNoise.At(t.wall.seed + 583, at.x / 1.1f, at.z / 1.1f);
-                if (r == 3) at.y = Mathf.Min(at.y + 0.05f, t.wall.under(new Vector2(at.x, at.z)) - Under);
+                if (r == 3) at.y = Mathf.Clamp(t.wall.under(new Vector2(at.x, at.z)) - Under, at.y - HeadDrops, at.y + 0.05f);
                 t.Corner(at, r == 0 ? (Vector3.up + (at - rock.Place(p, b.Front(p) - worn - 0.3f)).normalized * 0.8f).normalized : Vector3.up, tone, RiverThings.Rock, r == 0 ? 0.9f : Lit);
             }
         for (int r = 0; r < 3; r++)
