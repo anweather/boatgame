@@ -253,6 +253,18 @@ public class OldLandTests
         }
     }
 
+    [Test]
+    public void AnIslandHandsOnTheLinesItsValleysRunIn()
+    {
+        var s = Worn.Value[1];
+        IMadeGround ground = new MadeGround(s, s.recipe.Reach, 4f);
+        var lines = ((IValleyLines)ground).ValleyLines;
+        Assert.AreEqual(s.Old.streams.Count, lines.Count);
+        Assert.Greater(lines.Count, 0);
+        foreach (var line in lines) Assert.Greater(s.Natural(new Vector2(line[0].x, line[0].y)), s.Natural(new Vector2(line[line.Count - 1].x, line[line.Count - 1].y)) - 0.5f);
+        Assert.AreEqual(0, ((IValleyLines)new MadeGround(new IslandShape(s.recipe.NeverWorn()), s.recipe.Reach, 4f)).ValleyLines.Count);
+    }
+
     static IslandRecipe Great(string biome, int seed)
     {
         var r = IslandRecipe.Of(Biomes.Find(biome), seed, IslandScale.Broad);

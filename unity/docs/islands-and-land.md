@@ -1266,7 +1266,7 @@ washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
 ## Hills shaped by thousands of years of water (#1770, `-old-land`, off)
 
-- An ordinary island's hills are worn once by the long ages (`LandPlan/Erosion`) before anything is laid on them; what is laid, the near shape and the far one all follow. How, and the numbers to turn: `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, "Old land".
+- An island's hills, great ones too, are worn once by the long ages (`LandPlan/Erosion`), its shore cut into bays and headlands first, before anything is laid on them; what is laid, the near shape and the far one all follow. How, and the numbers to turn: `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, "Old land".
 - Two players must both have it or neither (`SameWorld`); an old save's islands are other islands under it.
 - Pictures of ten kinds, the counts and what is weak: `docs/research/looks/old-land/README.md`.
 

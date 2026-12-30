@@ -1,93 +1,94 @@
-# Every island shaped by thousands of years of water (#1770, brief 544)
+# Every island shaped by thousands of years of water (#1770, briefs 544 and 557)
 
-The ordinary islands' hills are worn by water before anything is laid on them, behind one switch, **`-old-land`, off**.
-In each picture today is on the left and the new land on the right: from a raft 600 m off, from the beach looking up, from each land's own highest view. The same light and the game's own shaders, drawn without Unity by the ashore bench.
+Before anything is laid on an island its hills are worn by water, behind one switch, **`-old-land`, off**. This is the second round: the tops, the lakes, the valleys' floors, the coast, the great islands and the cone.
+In each picture today is on the left and the new land on the right, in the same light, drawn by the game's own shaders without Unity.
 
-**Look first at** `moor.jpg`, `rust.jpg`, `jungle.jpg`; then `above.jpg`, all ten from above.
+**Look first at** `walk-pines.jpg`, `rust.jpg`, `walk-thorn.jpg`; then `above.jpg` (ten kinds from above) and `great-above.jpg` (six great islands).
+The third row of each kind's picture is the view its own footpath leads to.
 
-## What a player sees
+## Which walk would you rather take?
 
-| Kind | What the water made of it | Against today |
-|---|---|---|
-| `moor` | a real hill behind the beach; from its top a stream's valley, a saddle and paths | much better |
-| `rust` | a flat-topped crag with gullies, a path up beside it | much better |
-| `jungle` | a crest one walks along, green valleys either side, rock only in ledges | better from the top, the same from the beach |
-| `pines` | a grey crag over the trees | better from the sea; the top is emptier |
-| `palms` | a rocky crown on the green hill, a view over both islands | better |
-| `organ` | the black wall opened into bays with green slopes | better from the beach; the top is plainer |
-| `bamboo` | small hills; its gorge and bridge stay | a little better |
-| `downs` | dry valleys, a wooded one with a stream | better from the top, the same from the sea |
-| `thorn` | the tableland's edge cut into gullies | a little better |
-| `cone` | hardly anything: it is young | the same |
+| Walk | Today | New | I would take |
+|---|---|---|---|
+| `pines` | 466 m over grass; the view is through birches | 274 m of log steps beside cliffs, a crag ahead all the way, then a headland, a bay and cliffs below | **new, by far** |
+| `thorn` | 288 m over a flat top; the view is a flat top | 164 m to a leaning crag, up its back, the whole plain below | **new, by far** |
+| `moor` | 389 m through heather to a seat with stones round it | 446 m past two crags and a ring of boulders, to an edge over the bay and its headland | **new, narrowly**: today's top is the prettier spot, the new one has the better view |
 
-**The three weakest:** the top of `organ` (a plain green slope where today paths cross white rock), the top of `pines` (bare turf), and `downs` from the sea, where nobody would see a difference.
-No picture seemed to me worse enough to give a kind its old land back. That is my eye only; no stranger was asked.
+That is my eye only; nobody else was asked. No kind seemed worse enough to take out.
 
-## What keeps today's land
+## What was wrong, and what a player sees now
 
-- **Home.** It is not one of the maker's islands: it has a ridge, spurs and streams of its own, its relief already near Moorea's. A trial (`home-trial.jpg`, right) left scars wherever its path, fall and streams must be held. Nothing of home changes with the switch.
-- The Valley Island, the nine cities' islands and the dinosaurs' island. No castle island is on `develop`.
-- **The big islands** (over about 950 m): they have valleys of their own on a coarse grid, and those sums cannot yet be told to the bit.
-- Craters: wearing turned the rim into a comb. Spires, cays and shelves, islands under 60 m across the radius or 20 m high, and salt, glass, geode, whale, ice, coral, mangrove, mushroom, bird and giant islands.
+1. **The tops.** Low crags of the island's own rock stand on the crests, small wind-bent trees and fallen stones at their feet, heather or gorse between. The footpath ends at the edge from which most of the valleys are seen, with the view kept free of trees and the cairn behind you. *Weakest:* `organ`, whose view is a green slope to the sea, and `moor` as said.
+2. **The lakes: 23 today, 2 last round, 62 now** over the same 160 islands. Each has its reason: a bar of rock across a valley, a slide that dammed one, a hollow under the summit. A stream leaves each over its lip.
+3. **The low ground.** Valleys have flat floors that widen with the water, a terrace or two beside them and fans where brooks come out. Ground flat enough to build on: **6,306 hectares** (today 6,065, last round 4,711).
+4. **The coast.** Bays with beaches lie between headlands with cliffs. On the ten islands pictured about two thirds of the water comes out in a bay and a sixth at a point (`organ` nearly all at a point); on the six great ones four fifths in a bay. **Landings: 899** (today 768).
+5. **The great islands** are worn too, the same to the bit in .NET and Mono.
+6. **`cone`:** two or three deep gullies on its wet side, its dry side whole.
 
-## Counted: 160 islands of 20 worlds, the eight nearest home in each that can wear
+## Counted
 
-| | today | worn |
-|---|---|---|
-| landings | 768 | 768 |
-| shore one can land on, degrees | 36,231 | 36,306 |
-| farmsteads, hamlets, villages | 64 | 64 |
-| homes | 178 | 193 |
-| ways, and their km | 1,307, 242 | 1,306, 246 |
-| views a way leads to | 279 | 290 |
-| finds at the ways' ends | 219 | 238 |
-| gorges with a bridge | 5 | 6 |
-| streams | 52 | 177 |
-| hill lakes | 23 | **2** |
-| ground flatter than 1 in 5, hectares | 6,065 | **4,711** |
-| a way's steepest 3 m: middle, one in ten, worst | 0.26, 1.00, 5.69 | 0.26, 0.93, 3.27 |
-| the footpath to the view, steepest: middle, worst | 0.49, 0.60 | 0.57, 0.60 |
-| the view's height, m | 46 | 53 |
+The first two columns are the 160 islands of 20 worlds the first round counted; the last two are 18 great islands of 6 worlds.
 
-- Every island still has its way to a view, and nobody must climb steeper than today (0.60 is the footpath's own limit).
-- **On single islands things move:** 10 of the 160 count a landing or two fewer and 11 count more; 19 have one find fewer and 36 have more; one farmstead has one house where it had two. The shore itself is not touched: three landings I followed had only moved with a path that comes down to the sand elsewhere, or were still there.
-- Six islands lose a quarter to two fifths of their height (two pines, two thorn, a palm and a jungle isle).
-- **The lakes drain:** water cuts through a hollow's lip in so long a time. Pools under the falls of the new streams stand in for them.
+| | today | new | great, today | great, new |
+|---|---|---|---|---|
+| landings | 768 | 899 | 106 | 142 |
+| shore one can land on, degrees | 36,231 | 38,211 | 1,362 | 2,412 |
+| farmsteads, hamlets, villages | 64 | **63** | 11 | 11 |
+| homes | 178 | 186 | 42 | **35** |
+| ways, km | 242 | 224 | 107 | 111 |
+| views a way leads to | 279 | 275 | 61 | 59 |
+| finds at the ways' ends | 219 | 234 | 23 | 21 |
+| lakes | 23 | 62 | 0 | 13 |
+| streams | 52 | 200 | 150 | 110 |
+| ground flatter than 1 in 5, hectares | 6,065 | 6,306 | 5,113 | 5,376 |
+| a way's steepest 3 m: middle, one in ten, worst | 0.26, 1.00, 5.69 | 0.23, 0.75, 2.12 | 0.40, 1.13, 2.07 | 0.34, 1.29, 3.11 |
+| the footpath to the view, steepest: middle, worst | 0.49, 0.60 | 0.57, 0.60 | 0.58, 0.60 | 0.60, 0.60 |
+| the view's height, m | 46 | 42 | 141 | 139 |
+
+- Every island still has a way to a view.
+- **On single islands things are lost:** world 12's pine twins (537067568) lose their only farmstead and three of four landings; world 2's great cone (536936368) keeps its village but has 6 homes for 13. About a quarter of the islands count a landing or more fewer, more of them count more.
+- The islands are a tenth lower at the top, most of all the low downs.
 
 ## The wait, and the same land for everybody
 
-- On Mono, which the game runs on: **0.24 s more an island** over 40 islands; one, a jungle with a gorge, takes 1.05 s more, just over the bar. In .NET 0.11 s. It is on the worker, and an island kept in the cache is read as before. This is a cloud machine; the PC was not timed.
-- Nothing new is asked in a frame, but steep green slopes now carry trees and plants: **the frame was not measured.**
-- .NET and Mono give the same ground **to the bit** on 40 islands. The wearing starts from the hills told again in plain sums (`PlainHills`), for a machine's own sine differs in its last place. A Mac was not tried. The gorge's course still comes from the game's ordinary sums; it is rounded to a metre.
-- Two friends with different switches are told so when one joins ("the other islands' hills worn by thousands of years of water").
-- An old save's islands are other islands with the switch on.
+- **The same to the bit** in .NET and Mono on 40 ordinary and 20 great islands, prints of the whole ground. The shore is now read in plain sums too (`OldShore`). A Mac was not tried.
+- On Mono, on this cloud machine: **a great island takes 0.37 s more** on average, 18 of 20 within the asked 1 s; **two wet moors go over, 1.3 and 1.5 s**. An ordinary island takes 0.4 s more on average; the slowest, wet palms, 1.6 s. It is on the worker, and a kept island is read as before. The PC was not timed.
+- With the switch off every island, home and city of 20 worlds is what it was to the bit (`RaisedTheSameTests`, all 60).
+- **The frame was not measured.** More rock, more trees on slopes and up to 34 crags on a great island must be paid for.
 
 ## How it works
 
-`IslandMaker/OldLand/`: `OldLandKind` has a line of numbers a kind (its age, how soft, how steep it stands, flat beds, bowls). `OldLand` runs the long ages on a grid and keeps only what they took or laid, in centimetres; `IslandShape` adds it to its height.
-So the shore, beaches, cliffs' line and sea bed are untouched, and all that asks a height follows: ways, homes, plants, cliffs, the far shape.
+`IslandMaker/OldLand/`, in order: the shore gets coves and headlands from the seed (`IslandShape.Cove`), so the hills' water runs to the bays by itself; `OldShore` reads it and puts beaches in bays, cliffs on points; the long ages wear the hills (`LongAges`; a great island's from `GreatHills`, a cone's from `YoungGullies`);
+`ValleyFloors`, `OldLakes`, `OldOutlets` (any other hollow is filled or cut open to the sea) and `OldTors` shape what is left. The numbers a kind: `OldLandKind`.
+The footpath's view: `IslandGrowth.AtTheEdge`; what grows on the tops: `PlantRulesTops`; the rock under the footpath is kept by `CliffsKept.Footpath`, or the cliffs broke it away and its steps hung in the air.
 
-New in the rule: the land first stood higher than it does today, or low islands only flatten; streams with enough water eat at their sides, so valleys get floors and open into bowls; a tableland's cap is always hard.
-`YoungLand` looks at the island as it would have been, so its homes and its gorge are kept. `OldStreams` lays the water. On green kinds trees cling up to a slope of 1.25 and rock shows only above it.
+**For the workers of the rivers and brooks (551, 553):** `IValleyLines.ValleyLines` in `LandPlan/IslandSource.cs`, answered by `MadeGround`: a line a stream from its head to the sea, points of x, z and half its breadth in metres from the island's middle. The water drawn is still the first round's; nothing new is drawn.
+
+## What is not right, worst first
+
+1. Not seen in Unity, not walked by a body, the frame not measured.
+2. On the pines the last steps pass close under an overhanging block; a body should try it.
+3. Small dark pits show in some slopes where the ground is just steep enough for the broken cliffs (`walk-moor.jpg` at 200 m). I did not look whether today's slopes have them as well.
+4. The two moors over the second, and the slowest ordinary islands.
+5. From the sea `downs`, `bamboo` and `cone` still look much as today.
+6. The valley floors' edges on the great cone are too straight from above.
 
 ## Proved
 
-- `OldLandTests` (10) pass; `unity-compile` says all 79 assemblies compile; the lint says no errors.
-- The core's plain tests with the switch off: two fail, `FilledGroundLookTests` (the bone city's ground) and `CityLandmarksTests` (seed 1's cliff city), and both fail the same way on `develop`. `NoStoneInTheAirTests` and `TwoWorldsLandFirstTests` are so slow here that they were stopped with every finished case green (15, the same as on `develop`, and 7), and so were the ends of the island maker's and the islands' suites; the classes that touch this were then run one by one, whole. Of the tools' tests, those of the ashore bench, the crossing, the work, the checks and the erosion page were run: 212 pass.
-- **Not seen in Unity**, and not walked by a body.
+`OldLandTests` (16), and the hill lakes', the island cache's, the growth's, the planting's and the broken cliffs' tests pass; `unity-compile`: all 79 assemblies; the lint: no errors. The whole core was not run.
 
-## What comes next
+## Home, the cities and the rest
 
-1. The PC takes these same pictures in the real game (`-old-land`), and the frame on a jungle island from the shore and from the ridge.
-2. The user looks.
-3. Then perhaps: the big islands; ponds behind a hard ledge, to give some lakes back; more on the pines' and organ pipes' tops.
+Home, the Valley Island, the cities' islands and the dinosaurs' keep today's land, as do craters, spires, shelves, islands under 60 m in radius or 20 m high, and salt, glass, geode, whale, ice, coral, mangrove, mushroom, bird and giant islands. `home-trial.jpg` is the first round's trial of home.
 
 ## Again
 
 ```sh
-dotnet run --project core/Experiments/E1770Old -c Release -- sheet <folder> 1:538247296 [soft=90000 ...]   # one island from above, any dial turned
-dotnet run --project core/Experiments/E1770Old -c Release -- count 1 10 8 on > worn.tsv                     # and `off`; then counted.py today.tsv -- worn.tsv
-dotnet run --project core/Experiments/E1770Old -c Release -- bits 1 5 8                                     # prints of the ground, and the wait
-dotnet run --project core/Experiments/E1770Old -c Release -- eyes 1 538247296                               # the four eyes, for:
-node tools/ashore-bench/bench.mjs draw 1 538247296 out/ --old-land --plants --cliffs --gorge --size 1600x900 --eyes "<eye>,<eye>"
+E="dotnet run --project core/Experiments/E1770Old -c Release --"
+$E sheet <folder> 1:538247296 [soft=90000 ...]      # islands from above, any dial turned
+$E count 1 20 8 on > new.tsv                         # and `off`; `great` after it for the great ones; then counted.py today.tsv -- new.tsv
+$E bits 1 5 8 [great]                                # prints of the ground, and the wait
+$E cost 1:537853920                                  # the wait, part by part
+$E eyes 1 538247296; $E walk 1 538247296 on          # the eyes and the walk, for:
+node tools/ashore-bench/bench.mjs draw 1 538247296 out/ --old-land --plants --cliffs --size 1280x720 --eyes "<eye>,<eye>"   # a great island: four eyes at a time
 ```

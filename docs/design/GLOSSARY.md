@@ -77,7 +77,7 @@ and the sailing word follows once in brackets.
   burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
 
 **Long ages** (the)
-: The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds. On the ordinary islands behind `-old-land` (**old land**, `OldLand`), each kind of land in its own way.
+: The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds. On the made islands, great ones too, behind `-old-land` (**old land**, `OldLand`), each kind of land in its own way, with lakes behind bars of rock and slides, and **tors**: low crags where the rock breaks through the tops (`OldTors`).
   A storm works by the same rule, in minutes and in the soil only (`StormGround`).
 
 **Night look**

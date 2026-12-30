@@ -1,24 +1,24 @@
 {
- "brief": 544,
- "branch": "feature/1770-old-land",
- "ready": true,
+ "brief": 557,
+ "branch": "feature/1770-old-land-second",
+ "ready": false,
  "page": null,
  "look": [
-  "docs/research/looks/old-land/moor.jpg",
+  "docs/research/looks/old-land/walk-pines.jpg",
   "docs/research/looks/old-land/rust.jpg",
-  "docs/research/looks/old-land/jungle.jpg"
+  "docs/research/looks/old-land/walk-thorn.jpg"
  ],
  "wrong": [
-  "Not seen in Unity, not walked by a body, and the frame not measured: steep green slopes carry more trees than before",
-  "Hill lakes nearly vanish: 23 to 2 over 160 islands; streams go from 52 to 177",
-  "The big islands (over about 950 m) and home keep today's land",
-  "Low downs look the same from the sea; the tops of the organ-pipe and pine islands are emptier than today's",
-  "The wait: 0.24 s more an island on Mono here, but one jungle island with a gorge takes 1.05 s, over the bar of one second"
+  "Not seen in Unity, not walked by a body, and the frame not measured",
+  "Two of 20 great islands, wet moors, take 1.3 and 1.5 s more on Mono, over the asked second; the slowest ordinary island takes 1.6 s more",
+  "One farmstead of 64 is lost (world 12's pine twins), and one great cone has 6 homes for 13",
+  "The pines' last steps pass close under an overhanging block, and small dark pits show in some slopes",
+  "From the sea downs, bamboo and cone still look much as today; the moor's top is a plainer spot than today's, with a better view"
  ],
  "next": [
-  "The PC takes the same pictures in the real game with -old-land, and the frame on a jungle island",
-  "The user looks at those",
-  "Then the big islands, and ponds behind hard ledges to give some lakes back"
+  "The PC takes these pictures in the real game with -old-land, walks the pines' path, and measures the frame on the great jungle island 1:537853920",
+  "The river and brook workers take the lines from IValleyLines in LandPlan/IslandSource.cs",
+  "Then the wet great moors' wait, and the dark pits"
  ],
- "ask": "Beside today's islands, do these look like land that water shaped, and shall every new world have them?"
+ "ask": "Would you rather take the new walks than today's, and shall every new world have this land?"
 }
