@@ -260,6 +260,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/ThinShadeTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ShadeCellsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SunMeetsTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/TreeOutlineTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FineGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundLayersTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestLandingWayTests.cs" Project="landplan" />

@@ -1,4 +1,4 @@
-// What stands round the castle town and what it asks of the card (602): its island raised by the game's own steps, and from a place of CastleCounted's every plant in the picture at the level its square's distance shows, its ground at the fineness it is drawn in: triangles handed over, how many are smaller than two pixels, dots paid for and dots shown. `castle-around bay,market [the game's switches]`.
+// What stands round the castle town and what it asks of the card (602): its island raised by the game's own steps, and from a place of CastleCounted's every plant in the picture at the level its square's distance shows and the nearest squares first as the game lays them, its ground at the fineness it is drawn in: triangles handed over, how many are smaller than two pixels, dots paid for and dots shown. `castle-around bay,market [the game's switches]`.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +7,8 @@ using UnityEngine;
 
 public static class CastleAround
 {
+    const float Square = 32f, PicturedFrom = 900f, CardMargin = 1.04f;
+
     static RaisedIsland Raised(int seed, out CastlePlan plan)
     {
         IslandPlantsSwitch.On = CutLeaves.On = true;
@@ -47,6 +49,49 @@ public static class CastleAround
         return 0;
     }
 
+    static void Kept(string place, Stand stand, List<Matrix4x4> places, Vector3 eye, Vector3 at)
+    {
+        if (Environment.GetEnvironmentVariable("TREE_CARDS_TO") is not { } folder) return;
+        System.IO.Directory.CreateDirectory(folder);
+        string sheet = System.IO.Path.Combine(folder, "leaves.f32");
+        if (!System.IO.File.Exists(sheet))
+        {
+            using var into = System.IO.File.Create(sheet);
+            foreach (var mip in IslandSprayPaint.Sheet(Stands.Sheet.Value)) into.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(mip));
+        }
+        var shape = stand.levels[1].shape;
+        string name = $"{place}-{stand.name.Replace(' ', '-')}";
+        var corners = new List<float>();
+        for (int k = 0; k < shape.verts.Count; k++)
+        {
+            Vector3 v = shape.verts[k], n = shape.normals[k];
+            var c = shape.colors[k];
+            var cut = k < shape.cut.Count ? shape.cut[k] : Vector2.zero;
+            corners.AddRange(new[] { v.x, v.y, v.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, cut.x, cut.y, 0f, 0f });
+        }
+        float low = shape.verts.Min(v => v.y), high = shape.verts.Max(v => v.y), wide = shape.verts.Max(v => new Vector2(v.x, v.z).magnitude) * CardMargin, half = (high - low) * 0.5f * CardMargin;
+        Bytes.Write(System.IO.Path.Combine(folder, name + ".bin"), corners);
+        Bytes.Write(System.IO.Path.Combine(folder, name + "-tris.bin"), shape.tris);
+        Bytes.Write(System.IO.Path.Combine(folder, name + ".places"), places);
+        string Said(IEnumerable<float> all) => string.Join(",", all.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+        var outline = TreeOutline.Of(shape.verts, (low + high) * 0.5f, wide, half).SelectMany(l => new[] { l.x, l.y });
+        System.IO.File.WriteAllText(System.IO.Path.Combine(folder, name + ".json"), $"{{\"name\":\"{name}\",\"trees\":{places.Count},\"tris\":{shape.tris.Count},\"cutFrom\":{shape.CutFrom},\"sheet\":{shape.cutSheet},\"middle\":{Said(new[] { (low + high) * 0.5f })},\"size\":[{Said(new[] { wide, half })}],\"tall\":{Said(new[] { high - low })},\"eye\":[{Said(new[] { eye.x, eye.y, eye.z })}],\"at\":[{Said(new[] { at.x, at.y, at.z })}],\"outline\":[{Said(outline)}]}}");
+    }
+
+    static Batch Cards(Stand stand, List<Matrix4x4> places, Vector3 eye)
+    {
+        var verts = stand.levels[1].shape.verts;
+        float low = verts.Min(v => v.y), high = verts.Max(v => v.y), wide = verts.Max(v => new Vector2(v.x, v.z).magnitude) * CardMargin, half = (high - low) * 0.5f * CardMargin;
+        var turned = places.Select(m =>
+        {
+            var middle = m.MultiplyPoint3x4(new Vector3(0f, (low + high) * 0.5f, 0f));
+            var away = eye - middle;
+            float size = ((Vector3)m.GetColumn(1)).magnitude;
+            return Matrix4x4.TRS(middle, Quaternion.Euler(0f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg, 0f), new Vector3(wide * size, half * size, 1f));
+        }).ToList();
+        return new Batch { part = stand.name.Split(' ')[0] + " far, its card", corners = new[] { new Vector3(-1f, -1f, 0f), new Vector3(-1f, 1f, 0f), new Vector3(1f, 1f, 0f), new Vector3(1f, -1f, 0f) }, tris = new[] { 0, 1, 2, 0, 2, 3 }, places = turned, lo = eye - Vector3.one, hi = eye + Vector3.one * 2000f, clips = true };
+    }
+
     static void At(string name, Vector3 eye, Vector3 at, RaisedIsland island, List<Stand> stands)
     {
         var view = new Counted(eye, at, 60f, Sky.SunDirection(12f, 15f));
@@ -67,8 +112,14 @@ public static class CastleAround
                     float away = (new Vector3(m.m03, m.m13, m.m23) - eye).magnitude;
                     var foot = new Vector3(m.m03, m.m13, m.m23);
                     return away >= from && away < to && view.InView(foot - Vector3.one * tall, foot + Vector3.one * (2f * tall));
-                }).ToList();
+                }).OrderBy(m => (new Vector2(Mathf.Floor(m.m03 / Square) + 0.5f, Mathf.Floor(m.m23 / Square) + 0.5f) * Square - new Vector2(eye.x, eye.z)).magnitude).ToList();
                 if (places.Count == 0) continue;
+                if (l == 2 && stand.levels[2].to >= PicturedFrom)
+                {
+                    all.Add(Cards(stand, places, eye));
+                    Kept(name, stand, places, eye, at);
+                    continue;
+                }
                 all.Add(new Batch { part = $"{stand.name.Split(' ')[0]} {(l == 0 ? "whole" : l == 1 ? "low" : "far")}", corners = stand.levels[l].shape.verts, tris = stand.levels[l].shape.tris, places = places, lo = eye - Vector3.one, hi = eye + Vector3.one * 2000f, clips = true });
             }
         }

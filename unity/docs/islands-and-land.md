@@ -80,6 +80,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **A far tree is a picture of the near one** (#1766, `Land/TreePictures.cs`, `Look/Shaders/TreePicture.shader`): the near shape drawn once by the card from
   12 sides at 4 heights of the eye, the first time one is far off, one kind a frame; the old far shape stands until then. A card a tree, lit by the
   same sum as a leaf near by (`CutLight.hlsl`), so change the light there and both follow. It takes whatever the near tree is: mend a crown, never its picture.
+  - Its card is the tree's outline and not a rectangle (602, `LandPlan/TreeOutline`: six levels for each span of the eye's height), and past the reach of the shade in corners (`TreeSlopesTo`) its slopes are left out. `node tools/ashore-bench/tree-cards.mjs` draws and counts it against another checkout's.
   - The line is each tree's own (`TreeLevels.OwnFar`, `OwnLine`; `StandInBand` in `StandIn.hlsl`): 12.5 m off for a metre of height, 105 m at least,
     spread by 22%; the picture is there before the near tree goes. Used by `IslandPlantStand`, `ForestStandPictures.cs` (240 m at most) and `PalmStand` (its last level).
   - Past 80 m a tree throws no real shadow: `FarTreeShade` sets the soft shade within a crown and on the ground (`StandInShade.hlsl`, 80 to 115 m).

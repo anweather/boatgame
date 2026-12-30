@@ -505,6 +505,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SeatStone.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShadeCells.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SunMeets.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/TreeOutline.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SunStretches.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShadeSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShrinePictures.cs"                           Module="landplan" />
