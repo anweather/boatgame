@@ -17,7 +17,7 @@ public static class RockFar
         float highest = 0f;
         for (int k = 0; k < verts.Length; k++)
         {
-            if (k < first) verts[k].y = Mathf.Min(verts[k].y, Mathf.Max(rock.bare(new Vector2(verts[k].x, verts[k].z)), ForestFar.Under));
+            if (k < first) verts[k].y = rock.bare == null ? verts[k].y : Mathf.Min(verts[k].y, Mathf.Max(rock.bare(new Vector2(verts[k].x, verts[k].z)), ForestFar.Under));
             else colours[k].a = IslandFar.DullsFar;
             highest = Mathf.Max(highest, verts[k].y);
         }

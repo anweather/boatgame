@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// The castle island as the game takes it (#1823, -castle-isle): off, nothing of it stands; on, one stands in every world, on free water; its ground is the island's own; every stuff has a look of the material library and few materials serve them all; every firm thing becomes a box or a wedge just where the island's walker meets it; its plants come in the leaf shader's own numbers, near ones all round and far ones only ahead.
+// The castle island as the game takes it (#1823, -castle-isle): off, nothing of it stands; on, one stands in every world, on free water; its ground is the island's own; every built shape comes whole and nothing wild grows on what people trod them all; every firm thing becomes a box or a wedge just where the island's walker meets it; its plants come in the leaf shader's own numbers, near ones all round and far ones only ahead.
 public class CastleShownTests
 {
     static CastleIsle isle => CastleIslesHanded.Whole;
@@ -47,6 +47,12 @@ public class CastleShownTests
         var far = CastleIslesHanded.FarOf(isle.far);
         Assert.AreEqual(far.at.Length, far.ways.Length);
         Assert.Less(far.tris.Length / 3, 2000);
+        var wooded = CastleFarWoods.With(far, isle.woods);
+        TestContext.Out?.WriteLine($"{wooded.tris.Length / 3} far triangles; {isle.woods.all.Count(s => s.tree == CastleTree.Bamboo)} bamboo");
+        Assert.AreEqual(wooded.at.Length, wooded.ways.Length);
+        Assert.Less(wooded.tris.Length / 3, 60000);
+        Vector3 a = wooded.at[wooded.tris[^6]], b = wooded.at[wooded.tris[^5]], c = wooded.at[wooded.tris[^4]];
+        Assert.Greater(Vector3.Cross(b - a, c - a).y, 0f, "a crown's upper faces look up");
     }
 
     [Test]
@@ -61,20 +67,60 @@ public class CastleShownTests
     }
 
     [Test]
-    public void EveryStuffWearsAKeptLookAndFewMaterialsServeThemAll()
+    public void EveryBuiltShapeIsDrawnWholeWithItsStuffAndHowOpenItIs()
     {
-        foreach (CastleStuff s in System.Enum.GetValues(typeof(CastleStuff)))
-            if (!CastleWear.Wet(s)) Assert.DoesNotThrow(() => CastleWear.LookOf(s), s.ToString());
         var pieces = new CastlePieces(isle);
-        int wears = pieces.pieces.Select(p => p.wear).Distinct().Count();
-        TestContext.Out?.WriteLine($"{pieces.pieces.Count} pieces in {wears} looks");
-        Assert.Less(wears, 90);
-        Assert.Less(pieces.pieces.Count, 420);
+        TestContext.Out?.WriteLine($"{pieces.pieces.Count} pieces");
+        Assert.Less(pieces.pieces.Count, 80);
         Assert.AreEqual(isle.built.Sum(b => b.shape.tris.Count), pieces.pieces.Sum(p => p.tris.Count), "nothing lost");
         Assert.AreEqual(isle.waters.Sum(b => b.shape.tris.Count), pieces.waters.Sum(p => p.tris.Count));
         Assert.IsTrue(pieces.pieces.Any(p => p.solid));
+        foreach (var p in pieces.pieces)
+        {
+            Assert.AreEqual(p.at.Count, p.laid.Count);
+            Assert.AreEqual(p.at.Count, p.colour.Count);
+            Assert.IsTrue(p.laid.TrueForAll(l => System.Enum.IsDefined(typeof(CastleStuff), (int)l.z)), p.name);
+        }
         var box = pieces.pieces.First(p => p.name == "castle");
         foreach (var at in box.at) Assert.IsTrue(at.x >= box.low.x && at.x <= box.high.x && at.y >= box.low.y && at.y <= box.high.y);
+        Assert.IsTrue(pieces.pieces.First(p => p.name == "rooms").colour.Exists(c => c.a < 0.5f), "the rooms lie in shade");
+    }
+
+    [Test]
+    public void NothingWildGrowsOrBreaksOnTheWaysThePlacesTheFieldsOrTheWaters()
+    {
+        var stood = new CastleIslesHanded(new IslandWorld()).Of(1).Stood();
+        var plan = isle.land.plan;
+        foreach (var w in plan.ways)
+            for (int k = 0; k < w.at.Length; k += 5) Assert.IsTrue(stood.bare.Kept(w.at[k]), $"{w.name} at {k}");
+        foreach (string name in new[] { "the shrine", "the temple", "the landing" }) Assert.IsTrue(stood.bare.Kept(plan.Of(name).at), name);
+        Assert.IsTrue(stood.bare.Kept(CastlePond.At));
+        Assert.IsTrue(stood.bare.Kept((CastleIslePlan.CourtMin + CastleIslePlan.CourtMax) * 0.5f));
+        foreach (var (at, _) in isle.land.fields.planted) Assert.IsTrue(stood.bare.Kept(new Vector2(at.x, at.z)));
+        Assert.IsFalse(stood.bare.Kept(new Vector2(60f, 160f)), "the mountain's wood is left");
+        var rounds = stood.spared();
+        TestContext.Out?.WriteLine($"{rounds.Count} rounds no cliff breaks in");
+        foreach (var w in plan.ways)
+            for (int k = 0; k < w.at.Length; k += 5) Assert.IsTrue(rounds.Exists(r => (new Vector2(r.x, r.z) - w.at[k]).magnitude < r.whole), $"{w.name} at {k}");
+    }
+
+    [Test]
+    public void TheTroddenGroundLiesOnTheIslandsOwnAndCoversEveryWay()
+    {
+        var treads = new CastleTreads(isle, new CastleSpared(isle));
+        TestContext.Out?.WriteLine($"{treads.pieces.Count} pieces of trodden ground, {treads.pieces.Sum(p => p.tris.Count) / 3000} thousand triangles");
+        Assert.Less(treads.pieces.Sum(p => p.tris.Count) / 3, 160000);
+        foreach (var p in treads.pieces)
+            for (int k = 0; k < p.at.Count; k += 50) Assert.AreEqual(isle.land.Height(new Vector2(p.at[k].x, p.at[k].z)) + CastleTreads.Over, p.at[k].y, 0.001f);
+        var first = treads.pieces[0];
+        for (int k = 0; k < 300; k += 3)
+        {
+            Vector3 a = first.at[first.tris[k]], b = first.at[first.tris[k + 1]], c = first.at[first.tris[k + 2]];
+            Assert.Greater(Vector3.Cross(b - a, c - a).y, 0f, "its faces look up");
+        }
+        foreach (var w in isle.land.plan.ways)
+            for (int k = 3; k < w.at.Length; k += 11)
+                Assert.IsTrue(treads.pieces.Exists(p => p.at.Exists(v => (new Vector2(v.x, v.z) - w.at[k]).sqrMagnitude < 1.2f)) || isle.land.fields.Holds(w.at[k], 1f) || isle.Crossed(w.at[k]), $"{w.name} at {k}");
     }
 
     [Test]

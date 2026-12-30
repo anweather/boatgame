@@ -1,7 +1,7 @@
 {
     "name": "Boat.CastleShown",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.CastleIsle", "Boat.MadeIslands", "Boat.IslandMaker", "Boat.Materials", "Boat.Kit", "Boat.KitDrawn", "Boat.Land", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.CastleIsle", "Boat.MadeIslands", "Boat.IslandMaker", "Boat.Kit", "Boat.KitDrawn", "Boat.Land", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

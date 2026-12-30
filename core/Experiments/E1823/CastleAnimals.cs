@@ -102,6 +102,24 @@ public static class CastleAnimals
         return s;
     }
 
+    public static CastleShape[] KoiFrames(int which)
+    {
+        var koi = Koi(which);
+        var all = new CastleShape[3];
+        for (int f = 0; f < 3; f++)
+        {
+            var s = all[f] = new CastleShape();
+            for (int k = 0; k < koi.at.Count; k++)
+            {
+                var p = koi.at[k];
+                float back = Mathf.Clamp01((0.27f - p.x) / 0.69f);
+                s.Corner(new Vector3(p.z + (f - 1) * 0.075f * back * back, p.y, p.x), new Vector3(koi.up[k].z, koi.up[k].y, koi.up[k].x), Vector2.zero, CastleStuff.Earth, koi.tint[k]);
+            }
+            for (int k = 0; k < koi.tris.Count; k += 3) s.tris.AddRange(new[] { koi.tris[k], koi.tris[k + 2], koi.tris[k + 1] });
+        }
+        return all;
+    }
+
     public static CastlePlant Koi(int which)
     {
         var p = new CastlePlant(9300 + which);

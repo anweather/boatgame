@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -12,11 +13,13 @@ public sealed class Packed
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly MemoryStream all = new();
     readonly List<string> parts = new();
+    readonly List<(string name, byte[] bytes)> kept = new();
 
     public static string N(float v) => v.ToString("0.###", Inv);
 
     public void Part(string name, byte[] bytes, string more = "")
     {
+        kept.Add((name, bytes));
         while (all.Length % 4 != 0) all.WriteByte(0);
         parts.Add($"\"{name}\":{{\"from\":{all.Length},\"bytes\":{bytes.Length}{(more.Length > 0 ? "," + more : "")}}}");
         all.Write(bytes);
@@ -130,6 +133,19 @@ public sealed class Packed
     public void Floats(string name, IEnumerable<float> v) => Part(name, v.SelectMany(BitConverter.GetBytes).ToArray());
 
     public void Solids(IEnumerable<CastleSolid> solids) => Part("solids", solids.SelectMany(s => new[] { s.x, s.z, s.halfX, s.halfZ, s.cos, s.sin, s.low, s.high, s.rise }.SelectMany(BitConverter.GetBytes)).ToArray(), $"\"many\":{solids.Count()}");
+
+    public void Table(string file)
+    {
+        using var packed = new GZipStream(File.Create(file), CompressionLevel.SmallestSize);
+        using var to = new BinaryWriter(packed);
+        to.Write(kept.Count);
+        foreach (var (name, bytes) in kept)
+        {
+            to.Write(name);
+            to.Write(bytes.Length);
+            to.Write(bytes);
+        }
+    }
 
     public void Save(string folder, string told)
     {

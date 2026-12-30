@@ -7,6 +7,7 @@ using static IslandPlantPalette;
 public static partial class IslandSprayPaint
 {
     public const int CastleHigh = 4 * T;
+    static readonly Color Plain = new(0.12f, 0.09f, 0.07f);
 
     public static Color[] CastleIsle()
     {
@@ -23,7 +24,7 @@ public static partial class IslandSprayPaint
             (p => Rosettes(p, new Color(0.026f, 0.050f, 0.012f), new Color(0.088f, 0.138f, 0.036f), new Color(0.24f, 0.17f, 0.06f), 21f, 7.6f, 270), new Color(0.03f, 0.055f, 0.014f)),
             (p => Rosettes(p, new Color(0.050f, 0.075f, 0.016f), new Color(0.145f, 0.190f, 0.055f), new Color(0.29f, 0.27f, 0.10f), 29f, 8f, 160), new Color(0.05f, 0.08f, 0.02f)),
             (Bamboo, new Color(0.05f, 0.08f, 0.02f)),
-            (Barks, new Color(0.12f, 0.09f, 0.07f)),
+            (Barks, Plain),
             (p => Blades(p, 78, 0.92f, 3.6f, new Color(0.050f, 0.080f, 0.020f), new Color(0.170f, 0.195f, 0.066f), 0.5f), new Color(0.06f, 0.09f, 0.026f)),
             (p => Rosettes(p, new Color(0.030f, 0.045f, 0.016f), new Color(0.120f, 0.135f, 0.050f), new Color(0.20f, 0.13f, 0.06f), 15f, 5f, 420), new Color(0.03f, 0.05f, 0.016f)),
             (Azalea, new Color(0.03f, 0.05f, 0.016f)),
@@ -209,5 +210,7 @@ public static partial class IslandSprayPaint
     {
         SmoothBark(p, new Color(0.11f, 0.080f, 0.068f), new Color(0.27f, 0.205f, 0.175f), new Color(0.12f, 0.15f, 0.06f), 0f, 0.48f);
         RiftBark(p, new Color(0.055f, 0.036f, 0.028f), new Color(0.25f, 0.15f, 0.105f), new Color(0.12f, 0.12f, 0.08f), 0.52f, 1f);
+        for (int y = 0; y < T; y++)
+            for (int x = (int)(0.48f * T); x < 0.52f * T; x++) p.tile[y * T + x] = Plain;
     }
 }

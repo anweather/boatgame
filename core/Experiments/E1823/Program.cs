@@ -1,4 +1,4 @@
-// The castle island's maker (#1823). `e1823 above <folder>` draws it from above, before and after people; `e1823 page <folder>` writes what the page (tools/castle-page) draws and walks on.
+// The castle island's maker (#1823). `e1823 above <folder>` draws it from above, before and after people; `e1823 lived unity/Assets/Resources` writes its people, deer, herons and koi as the game draws them; `e1823 page <folder>` writes what the page (tools/castle-page) draws and walks on.
 using System;
 using System.IO;
 using System.Linq;
@@ -14,6 +14,7 @@ public static class Program
         if (args[0] == "above") Drawn(land, folder);
         if (args[0] == "page") Page(folder);
         if (args[0] == "sheet") Sheet(folder);
+        if (args[0] == "lived") Lived(folder);
         return 0;
     }
 
@@ -69,6 +70,20 @@ public static class Program
         }
         File.WriteAllBytes(Path.Combine(folder, "sheet.rgba"), bytes);
         Console.WriteLine($"the sheet: {wide} x {high}");
+    }
+
+    static void Lived(string folder)
+    {
+        var land = new CastleIsleLand();
+        var p = new Packed();
+        new CastleFolkPacked("unity/Assets/Boat/People").Pack(p, new CastleFolk(land));
+        p.Frames("deer", CastleAnimals.DeerFrames());
+        p.Frames("heron", CastleAnimals.HeronFrames());
+        for (int k = 0; k < 3; k++) p.Frames($"koi{k}", CastleAnimals.KoiFrames(k));
+        p.Floats("deerat", CastleAnimals.DeerAt.SelectMany(d => new[] { d.x, land.Height(new Vector2(d.x, d.z)) - 0.02f, d.z }));
+        p.Floats("deerways", CastleAnimals.DeerAt.Select(d => d.facing));
+        p.Floats("heronsat", CastleAnimals.HeronsAt(land).SelectMany(v => new[] { v.x, v.y, v.z }));
+        p.Table(Path.Combine(folder, "Castle isle lived.bytes"));
     }
 
     static void Page(string folder)

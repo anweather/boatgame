@@ -27,11 +27,14 @@ public sealed class CastleFolkPacked
 
     static string N(float v) => Packed.N(v);
 
+    readonly List<float> heads = new();
+
     public string Pack(Packed to, CastleFolk folk)
     {
         var told = new List<string>();
         for (int k = 0; k < folk.all.Count; k++) told.Add(One(to, folk.all[k], $"folk{k}"));
         to.Floats("folktold", folk.all.SelectMany(o => new[] { o.line?.Length ?? 1, o.pace, o.at.x, o.at.y, o.at.z, o.facing }.Concat((o.line ?? new[] { o.at }).SelectMany(p => new[] { p.x, p.y, p.z }))));
+        to.Floats("folkheads", heads);
         return string.Join(",", told);
     }
 
@@ -64,6 +67,8 @@ public sealed class CastleFolkPacked
         }
         to.Part(name + "-bones", halves.ToArray());
         int triangles = Corners(to, name, mesh, shape, seated, o, frame);
+        var second = clips.Count > 1 ? clips[1] : clips[0];
+        heads.AddRange(new[] { Columns, halves.Count / (Columns * 8), Grain, o.starts, clips.Count, clips[0].from, clips[0].many, clips[0].seconds, second.from, second.many, second.seconds });
         Console.WriteLine($"{name}: {o.body} {o.act}, {triangles} triangles, {clips.Sum(c => c.many)} frames");
         return $"{{\"name\":\"{name}\",\"act\":\"{o.act}\",\"starts\":{N(o.starts)},\"grain\":{N(Grain)},\"wide\":{Columns},\"rows\":{halves.Count / (Columns * 8)},\"clips\":[{string.Join(",", clips.Select(c => $"[{c.from},{c.many},{N(c.seconds)}]"))}]}}";
     }

@@ -15,7 +15,7 @@ public static class CastleLand
         oddity = "cherries that flower from the foot of the mountain up",
     };
 
-    static readonly Color Way = new(0.60f, 0.53f, 0.42f), Shaded = new(0.22f, 0.215f, 0.115f), Shore = new(0.80f, 0.76f, 0.66f), Moss = new(0.25f, 0.31f, 0.14f), Bed = new(0.34f, 0.33f, 0.30f);
+    static readonly Color Way = new(0.60f, 0.53f, 0.42f), Shaded = new(0.22f, 0.215f, 0.115f), Shore = new(0.80f, 0.76f, 0.66f), Moss = new(0.25f, 0.31f, 0.14f), Bed = new(0.34f, 0.33f, 0.30f), Petals = new(0.86f, 0.70f, 0.73f);
 
     public static float Step => 2f * CastleIsleRock.Half / 640f;
 
@@ -36,6 +36,8 @@ public static class CastleLand
         colour = Color.Lerp(colour, Shore, on[c + 2] / 255f);
         colour = Color.Lerp(colour, Moss, on[c + 3] / 255f * 0.8f);
         colour = Color.Lerp(colour, Bed, more[c + 1] / 255f);
-        return Color.Lerp(colour, Way, on[c] / 255f);
+        colour = Color.Lerp(colour, Way, on[c] / 255f);
+        float fallen = more[c] / 255f * CastleIsleRock.Smooth(-0.5f, 0.6f, CastleIsleRock.Noise(at, 2.6f, 105));
+        return Color.Lerp(colour, Petals, fallen * 0.62f);
     }
 }

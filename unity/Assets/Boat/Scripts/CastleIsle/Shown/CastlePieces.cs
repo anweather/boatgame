@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// All that is built on the castle island cut into what the game draws (#1823): each built shape parted by what it wears (CastleWear), a mesh's numbers each, with the distances between which it is drawn (CastleIsle.SeenFrom, SeenTo); the waters apart, still ones and running ones, as the game's own water asks for them; and which pieces feet stand on that no box stands for, the terraces' banks. Worked out on a worker.
+// All that is built on the castle island cut into what the game draws (#1823): each built shape one mesh's numbers, a corner with its colour, how open to the sky it is, its place on its own face in metres and its stuff by number (CastleBuilt.shader), with the distances between which it is drawn (CastleIsle.SeenFrom, SeenTo); the waters apart, still ones and running ones, each with its bed's colour and how clear it is; and which shapes are walked on as they are drawn (Solid).
 public sealed class CastlePieces
 {
     public sealed class Piece
     {
         public string name;
-        public CastleWear wear;
         public float from, to;
         public bool solid;
         public readonly List<Vector3> at = new(), up = new();
+        public readonly List<Color> colour = new();
+        public readonly List<Vector3> laid = new();
         public readonly List<int> tris = new();
         public Vector3 low, high;
     }
@@ -21,6 +22,7 @@ public sealed class CastlePieces
         public bool runs;
         public readonly List<Vector3> at = new(), up = new();
         public readonly List<Vector2> uv = new();
+        public readonly List<Color> colour = new();
         public readonly List<int> tris = new();
         public Vector3 low, high;
     }
@@ -47,25 +49,29 @@ public sealed class CastlePieces
 
     void Part(string name, CastleShape s)
     {
-        var by = new Dictionary<int, Piece>();
-        for (int t = 0; t < s.tris.Count; t += 3)
+        if (s.tris.Count == 0) return;
+        var piece = new Piece { name = name, from = CastleIsle.SeenFrom(name), to = CastleIsle.SeenTo(name), solid = Solid(name) };
+        piece.at.AddRange(s.at);
+        piece.up.AddRange(s.up);
+        piece.tris.AddRange(s.tris);
+        for (int k = 0; k < s.at.Count; k++)
         {
-            int a = s.tris[t];
-            var wear = CastleWear.Of(s.stuff[a], Color.Lerp(s.colour[a], s.colour[s.tris[t + 2]], 0.5f));
-            if (!by.TryGetValue(wear.Key, out var piece))
-            {
-                by[wear.Key] = piece = new Piece { name = name, wear = wear, from = CastleIsle.SeenFrom(name), to = CastleIsle.SeenTo(name), solid = Solid(name) };
-                pieces.Add(piece);
-            }
-            for (int k = 0; k < 3; k++)
-            {
-                int c = s.tris[t + k];
-                piece.tris.Add(piece.at.Count);
-                piece.at.Add(s.at[c]);
-                piece.up.Add(s.up[c]);
-            }
+            var c = s.colour[k];
+            piece.colour.Add(new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b), s.Open(k)));
+            piece.laid.Add(new Vector3(s.on[k].x, s.on[k].y, (int)s.stuff[k]));
         }
+        pieces.Add(piece);
     }
+
+    static readonly Color PaddyBed = new(0.25f, 0.22f, 0.15f, 0.62f), Gravel = new(0.34f, 0.33f, 0.28f, 0.92f);
+
+    static Color Bed(string name, Color own) => name switch
+    {
+        "paddies" => PaddyBed,
+        "notches" => new Color(Gravel.r, Gravel.g, Gravel.b, 0.5f),
+        "streams" when own.r < 0.5f => new Color(own.r, own.g, own.b, 0.9f),
+        _ => Gravel,
+    };
 
     void Wet(string name, CastleShape s)
     {
@@ -82,6 +88,7 @@ public sealed class CastlePieces
                     water.at.Add(s.at[c]);
                     water.up.Add(s.up[c]);
                     water.uv.Add(s.on[c]);
+                    water.colour.Add(Bed(name, s.colour[c]));
                 }
                 water.tris.Add(k);
             }

@@ -1859,12 +1859,15 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleWaters.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWild.cs"                             Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWoods.cs"                            Module="castleisle" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFarWoods.cs"                   Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFirm.cs"                       Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleIslesHanded.cs"                Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleLand.cs"                       Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastlePieces.cs"                     Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleSpared.cs"                     Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleStands.cs"                     Module="castleshown" />
-    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleWears.cs"                      Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleTreads.cs"                     Module="castleshown" />
+    <GameModuleFile Include="$(Game)CastleIsle/Lived/CastleDusk.cs"                       Module="castleislelived" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkCitiesFirst.cs"                          Module="hulkcity" />

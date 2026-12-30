@@ -127,6 +127,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Castleisle", "Tests.C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Castleshown", "Tests.Castleshown\Tests.Castleshown.csproj", "{4A9E60B5-F8EB-43FB-8010-8AFC99DDD18B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Castleislelived", "Tests.Castleislelived\Tests.Castleislelived.csproj", "{66822EE0-DB26-4B32-8F15-C29618FB6ACA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -384,5 +386,9 @@ Global
 		{4A9E60B5-F8EB-43FB-8010-8AFC99DDD18B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4A9E60B5-F8EB-43FB-8010-8AFC99DDD18B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4A9E60B5-F8EB-43FB-8010-8AFC99DDD18B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{66822EE0-DB26-4B32-8F15-C29618FB6ACA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{66822EE0-DB26-4B32-8F15-C29618FB6ACA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{66822EE0-DB26-4B32-8F15-C29618FB6ACA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{66822EE0-DB26-4B32-8F15-C29618FB6ACA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

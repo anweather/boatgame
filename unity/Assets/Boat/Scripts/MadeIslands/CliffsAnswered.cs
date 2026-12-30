@@ -24,6 +24,7 @@ public static class CliffsAnswered
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
         var biome = ground.shape.recipe.biome;
         var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step));
+        if (plan.spared != null) asked.kept.AddRange(plan.spared());
         (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
         return asked;
     }

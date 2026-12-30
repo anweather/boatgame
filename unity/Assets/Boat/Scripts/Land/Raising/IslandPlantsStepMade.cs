@@ -103,7 +103,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         var g = island.Of<Made>();
         var pieces = g.low.Low(x, z, only);
         BrokenCliffsStep.Seat(island, pieces);
-        if (g.wild != null) pieces.RemoveAll(p => g.wild.Bare(p.Local));
+        if (g.wild != null) pieces.RemoveAll(g.wild.Refuses);
         return pieces;
     }
 

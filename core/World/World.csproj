@@ -29,12 +29,15 @@
     <Compile Include="$(Game)FreshCity/*.cs" Link="Game/FreshCity/%(Filename)%(Extension)" />
     <Compile Include="$(Game)HulkCity/*.cs" Link="Game/HulkCity/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleIsle/*.cs" Link="Game/CastleIsle/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)CastleIsle/Shown/CastleWears.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleIsle/Shown/CastleSpared.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleIsle/Shown/CastlePieces.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleIsle/Shown/CastleFarWoods.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleIsle/Shown/CastleTreads.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleIsle/Shown/CastleFirm.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleIsle/Shown/CastleStands.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleIsle/Shown/CastleLand.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleIsle/Shown/CastleIslesHanded.cs" Link="Game/CastleIsle/Shown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleIsle/Lived/CastleDusk.cs" Link="Game/CastleIsle/Lived/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Castle/*.cs" Link="Game/IslandMaker/Castle/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CastleStandsIn.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/LandFirst/*.cs" Link="Game/IslandMaker/LandFirst/%(Filename)%(Extension)" />

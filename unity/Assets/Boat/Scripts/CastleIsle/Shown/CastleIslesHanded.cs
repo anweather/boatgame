@@ -16,6 +16,7 @@ public sealed class CastleIslesHanded : ISpiresStood
     {
         public readonly CastlePlace place;
         readonly System.Lazy<MadeGround> ground;
+        readonly System.Lazy<CastleSpared> spared = new(() => new CastleSpared(Whole));
 
         public Isle(CastlePlace place)
         {
@@ -24,9 +25,10 @@ public sealed class CastleIslesHanded : ISpiresStood
         }
 
         public MadeGround Ground => ground.Value;
-        public RockHanded Far => new(Ground, (_, _, _, _) => null, Granite) { far = () => FarOf(Whole.far) };
+        public CastleSpared Spared => spared.Value;
+        public RockHanded Far => new(Ground, (_, _, _, _) => null, Granite) { far = () => CastleFarWoods.With(FarOf(Whole.far), Whole.woods) };
 
-        public SpireStood Stood() => new() { seed = CastleIsleRock.Seed % 1000, ground = Ground, centre = place.centre, half = CastleIsleRock.Half, reach = Reach, step = CastleLand.Step, peak = CastleLand.Peak, seenTo = SeenTo };
+        public SpireStood Stood() => new() { seed = CastleIsleRock.Seed % 1000, ground = Ground, centre = place.centre, half = CastleIsleRock.Half, reach = Reach, step = CastleLand.Step, peak = CastleLand.Peak, seenTo = SeenTo, planted = IslandPlantsSwitch.On ? spared.Value.Wood(place) : null, bare = spared.Value.bare, spared = () => spared.Value.Rounds() };
     }
 
     readonly IslandWorld world;

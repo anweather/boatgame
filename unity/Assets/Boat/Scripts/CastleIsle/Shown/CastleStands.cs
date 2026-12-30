@@ -5,7 +5,7 @@ using UnityEngine;
 // The castle island's plants as the game's leaf shader draws them (#1823, Look/Shaders/CutLeaf, many at once from a buffer of places): each kind and form at its levels as corners in that shader's order, and which plant is drawn at which level from where one stands. A plant is chosen by its distance over its own size, as on the island's page; one behind the eye is left out unless it is near enough to throw its shade into view. Asked again only when the eye has moved or turned enough (Stale).
 public sealed class CastleStands
 {
-    public const float Moved = 1.5f, Turned = 6f, Margin = 14f, ShadesTo = 45f;
+    public const float Moved = 1.5f, Turned = 6f, Margin = 14f, ShadesTo = 45f, Bloom = 2.1f;
     public const int CutSteps = 15;
     static readonly Color bark = new(0.12f, 0.09f, 0.07f);
 
@@ -51,11 +51,11 @@ public sealed class CastleStands
         {
             var upto = CastlePlants.Upto(kind.tree);
             kind.levels = new Level[upto.Length];
-            for (int l = 0; l < upto.Length; l++) kind.levels[l] = Laid(CastlePlants.Make(kind.tree, kind.form, l), upto[l]);
+            for (int l = 0; l < upto.Length; l++) kind.levels[l] = Laid(CastlePlants.Make(kind.tree, kind.form, l), upto[l], kind.tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.OldCherry or CastleTree.WildCherry ? Bloom : 1f);
         }
     }
 
-    static Level Laid(CastlePlant p, float upto)
+    static Level Laid(CastlePlant p, float upto, float bright)
     {
         int n = p.at.Count;
         var level = new Level { plant = p, upto = upto, cut = new Vector4[n], sway = new Vector4[n], tint = new Color[n] };
@@ -65,7 +65,7 @@ public sealed class CastleStands
             level.cut[k] = new Vector4(Mathf.Round(p.open[k] * CutSteps) + p.on[k].x, Mathf.Round(Mathf.Clamp01(p.loose[k]) * CutSteps) + p.on[k].y, 0f, 0f);
             level.sway[k] = new Vector4(0.0016f * Mathf.Max(0f, p.at[k].y), 0f, p.beat[k] * 6.2831853f, 0f);
             var c = p.tint[k];
-            level.tint[k] = plain ? new Color(c.r / bark.r, c.g / bark.g, c.b / bark.b, 1f) : new Color(c.r, c.g, c.b, 1f);
+            level.tint[k] = plain ? new Color(c.r / bark.r, c.g / bark.g, c.b / bark.b, 1f) : new Color(c.r * bright, c.g * bright * Mathf.Lerp(1f, 1.07f, bright - 1f), c.b * bright * Mathf.Lerp(1f, 1.04f, bright - 1f), 1f);
         }
         return level;
     }

@@ -66,7 +66,7 @@ public sealed class CastleIsle : ICastleBuilt
             else CastleSmall.Steps(Of("hillsteps"), w, k => Crossed(w.at[k]));
         foreach (var c in land.waters.crossings)
         {
-            float a = Mathf.Max(0f, c.station - 2.9f), b = Mathf.Min(c.way.at.Length - 1f, c.station + 2.9f);
+            float a = Mathf.Max(0f, c.station - 3.5f), b = Mathf.Min(c.way.at.Length - 1f, c.station + 3.5f);
             Vector2 from = c.at + c.along * (a - c.station), to = c.at + c.along * (b - c.station);
             CastleSmall.Planks(Of("bridges"), new Vector3(from.x, c.way.HighAt(a) + 0.02f, from.y), new Vector3(to.x, c.way.HighAt(b) + 0.02f, to.y), c.way.half + 0.1f);
         }
@@ -125,7 +125,7 @@ public sealed class CastleIsle : ICastleBuilt
 
     public bool Crossed(Vector2 p)
     {
-        foreach (var c in land.waters.crossings) if ((c.at - p).magnitude < 3.2f) return true;
+        foreach (var c in land.waters.crossings) if ((c.at - p).magnitude < 3.8f) return true;
         return false;
     }
 

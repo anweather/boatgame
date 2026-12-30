@@ -40,6 +40,7 @@
 #   freshcity a great city planned land first on worn ground (#1792), an experiment above the island maker
 #   hulkcity a city of lashed hulks planned water first (#1794), an experiment beside the fresh city, whose reading of an island it asks
 #   castleshown the castle island in play (#1823): its built shapes, plants, waters and firm things drawn and laid on the island as raised
+#   castleislelived the castle island by the clock (#1823): its lamps lit as the villages' are
 #   castleisle the island with the Japanese castle, land first (#1823), an experiment: its rock, water, woods, terraces, ways and buildings as plain sums; using only world and the islands' plan's erosion
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
@@ -113,7 +114,8 @@ module kit      uses world frame leaves light materials citykindfaces
 module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit wing
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
 module castleisle uses world landplan
-module castleshown uses world faces frame leaves landplan castleisle islandmaker materials kit land
+module castleshown uses world faces frame air leaves landplan castleisle islandmaker materials kit land
+module castleislelived uses world sky city islandmaker castleisle castleshown
 module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
 module legend   uses world faces leaves climate landplan sky air islandmaker
 module dinosaurs uses world faces frame light landplan sky air islandmaker legend land
@@ -196,6 +198,8 @@ assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands +Boat.KitDrawn
+Scripts/CastleIsle/Lived/          castleislelived
+assembly Boat.CastleIsleLived Scripts/CastleIsle/Lived/ castleislelived
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.LegendDrawn +Boat.LegendShown +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +Boat.Crossing

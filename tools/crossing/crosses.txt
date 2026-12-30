@@ -152,11 +152,14 @@ CastleIsle/CastleWalker.cs
 CastleIsle/CastleWaters.cs
 CastleIsle/CastleWild.cs
 CastleIsle/CastleWoods.cs
+CastleIsle/Lived/CastleDusk.cs
+CastleIsle/Shown/CastleFarWoods.cs
 CastleIsle/Shown/CastleFirm.cs
 CastleIsle/Shown/CastleLand.cs
 CastleIsle/Shown/CastlePieces.cs
+CastleIsle/Shown/CastleSpared.cs
 CastleIsle/Shown/CastleStands.cs
-CastleIsle/Shown/CastleWears.cs
+CastleIsle/Shown/CastleTreads.cs
 Chances/ChanceBag.cs
 Chances/ChanceBook.cs
 Chances/ChanceMoment.cs
