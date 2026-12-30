@@ -46,6 +46,6 @@ public static class WornValleyCliffs
         }
         foreach (var at in trees) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, false);
         foreach (var at in palms) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, true);
-        return new CliffsAsked { rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
+        return new CliffsAsked { rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
     }
 }

@@ -497,6 +497,7 @@
     <Compile Include="$(Game)LandPlan/ScarFalls.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/ScarHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenCliffs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/HoleEdges.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffsHanded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FarGround.cs" Link="Game/%(Filename)%(Extension)" />

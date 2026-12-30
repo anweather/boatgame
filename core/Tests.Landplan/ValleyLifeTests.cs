@@ -13,6 +13,7 @@ public class ValleyLifeTests
     static ValleyLife life;
     static ValleyIsleDress dress;
     static BrokenCliffs cliffs;
+    static CliffsAsked asked;
 
     [OneTimeSetUp]
     public void Made()
@@ -32,8 +33,8 @@ public class ValleyLifeTests
         {
             for (int i = 0; i < n; i++) heights[j * n + i] = ground.HeightAt(new Vector2(i * step - plan.half, j * step - plan.half));
         });
-        var asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves);
+        asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
+        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes);
     }
 
     [Test]
@@ -165,6 +166,24 @@ public class ValleyLifeTests
         var whole = GroundWhole.Of(cliffs, level);
         TestContext.Out.WriteLine($"{CliffKey.CellOf(level)} m: {whole}");
         Assert.That(whole.bare, Is.Zero, whole.ToString());
+    }
+
+    [Test]
+    public void NobodyLooksInUnderTheEdgeOfTheTurf()
+    {
+        var more = new List<int>();
+        var hole = (bool[])cliffs.hole.Clone();
+        HoleEdges.Close(cliffs, asked.closes, more);
+        hole.CopyTo(cliffs.hole, 0);
+        Assert.That(more, Is.Empty);
+    }
+
+    [Test]
+    public void TheRockReadBackIsTheRockThatWasMade()
+    {
+        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, cliffs.Worked());
+        Assert.That(again.hole, Is.EqualTo(cliffs.hole));
+        Assert.That(again.holes, Is.EqualTo(cliffs.holes));
     }
 
     [Test]

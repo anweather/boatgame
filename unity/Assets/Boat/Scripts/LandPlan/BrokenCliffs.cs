@@ -115,7 +115,7 @@ public sealed class BrokenCliffs
     public readonly float step, half;
     public readonly float[] heights;
     public readonly bool[] hole;
-    public readonly int holes;
+    public int holes { get; private set; }
     public readonly float[] heap;
     readonly RareGrid crest, brow;
     RareGrid reach;
@@ -158,7 +158,7 @@ public sealed class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, Func<Vector2, bool> closes = null)
     {
         this.n = n;
         this.step = step;
@@ -175,7 +175,7 @@ public sealed class BrokenCliffs
         for (int k = 0; k < heights.Length; k++) this.heights[k] = Mathf.Floor(heights[k] * 64f + 0.5f) / 64f;
         int q = n - 1;
         steep = new bool[q * q * 2];
-        FindSteep(leaves);
+        FindSteep(from != null ? from.left : left = Left(leaves));
         RoomForBlocks();
         if (page != null) layers = new StoneLayers(page, seed, tallest, wet);
         if (keeps != null)
@@ -204,27 +204,46 @@ public sealed class BrokenCliffs
         if (holes == 0) return;
         if (from != null)
         {
-            TakeBlocks(from);
-            if (keeps != null) Again(keeps, from.bare, from.hollow);
-            for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
-            Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
+            Take(from, keeps);
             return;
         }
         FathomAll();
+        if (closes != null) Close(closes);
         if (keeps != null) SeeToKept(keeps);
+        if (closes != null) Close(closes);
         var bare = (float[])heap.Clone();
         FillPits();
         TellFilled(bare);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
     }
 
-    bool[] bareTrees, hollowWays;
+    void Take(RockWorked from, List<KeptRound> keeps)
+    {
+        foreach (int k in from.grown) hole[k] = true;
+        holes += from.grown.Length;
+        TakeBlocks(from);
+        if (keeps != null) Again(keeps, from.bare, from.hollow);
+        for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
+        Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
+    }
+
+    void Close(Func<Vector2, bool> may)
+    {
+        int had = grown.Count;
+        HoleEdges.Close(this, may, grown);
+        holes += grown.Count - had;
+        ForgetLowest();
+        FathomAll();
+    }
+
+    readonly List<int> grown = new();
+    bool[] bareTrees, hollowWays, left;
     int[] filled;
     float[] fills;
 
     public RockWorked Worked()
     {
-        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills };
+        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, grown = grown.ToArray() };
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
@@ -426,13 +445,22 @@ public sealed class BrokenCliffs
         a = far ? Point(i + 1, j + 1) : Point(i, j);
     }
 
-    void FindSteep(Func<Vector2, bool> leaves)
+    bool[] Left(Func<Vector2, bool> leaves)
+    {
+        if (leaves == null) return null;
+        int q = n - 1;
+        var all = new bool[q * q];
+        for (int k = 0; k < all.Length; k++) all[k] = leaves(new Vector2((k % q + 0.5f) * step - half, (k / q + 0.5f) * step - half));
+        return all;
+    }
+
+    void FindSteep(bool[] left)
     {
         int q = n - 1;
         for (int k = 0; k < q * q; k++)
         {
             float rise = Rise(k), high = Mathf.Max(Mathf.Max(heights[k / q * n + k % q], heights[k / q * n + k % q + 1]), Mathf.Max(heights[(k / q + 1) * n + k % q], heights[(k / q + 1) * n + k % q + 1]));
-            steep[2 * k] = steep[2 * k + 1] = rise > Joins * Joins && high > Under && (leaves == null || !leaves(new Vector2((k % q + 0.5f) * step - half, (k / q + 0.5f) * step - half)));
+            steep[2 * k] = steep[2 * k + 1] = rise > Joins * Joins && high > Under && (left == null || !left[k]);
         }
         var seen = new bool[q * q];
         var far = new float[q * q];
