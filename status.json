@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T13:21:49-07:00",
+ "at": "2026-12-30T13:56:24-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,37 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 11,
  "ask": {
   "title": "How should villagers talk?",
   "line": "Pick one of four",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Web game: link, then raft",
+   "line": "Being joined",
+   "at": "2026-12-30T13:56:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-site/docs/work/reviews/web-game/site"
+  },
+  {
+   "title": "Valley rock, no columns",
+   "line": "Build after next",
+   "at": "2026-12-30T13:55:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-broken/docs/research/looks/valley-rock-broken"
+  },
+  {
+   "title": "Crowds cost far less",
+   "line": "In a later build",
+   "at": "2026-12-30T13:54:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/people-draws/docs/research/speed/people-draws"
+  },
+  {
+   "title": "Fewer places to get stuck",
+   "line": "In a later build",
+   "at": "2026-12-30T13:53:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/no-place-holds/docs/work/reviews/no-place-holds"
+  },
   {
    "title": "Grass at a quarter the cost",
    "line": "Looks the same",
@@ -130,30 +154,6 @@
    "line": "Build after next",
    "at": "2026-12-30T11:50:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/the-shelf-at-home/docs/work/reviews/the-shelf-at-home"
-  },
-  {
-   "title": "Home is slow: the grass",
-   "line": "Mend begun",
-   "at": "2026-12-30T11:47:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed/docs/work/reviews/next-play-build"
-  },
-  {
-   "title": "Villages eat at a fire",
-   "line": "Build after next",
-   "at": "2026-12-30T11:22:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/villages-lived-in"
-  },
-  {
-   "title": "Valley rock starts over",
-   "line": "No columns",
-   "at": "2026-12-30T10:43:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-mix/docs/research/looks/valley-rock-mix"
-  },
-  {
-   "title": "Rocks stand on broad feet",
-   "line": "For next build",
-   "at": "2026-12-30T09:44:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea-third"
   }
  ]
 }
