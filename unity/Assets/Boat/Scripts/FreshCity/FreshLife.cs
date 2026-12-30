@@ -344,8 +344,7 @@ public sealed class FreshLife
                 for (int k = 0; k < 3; k++)
                 {
                     var side = new Vector2(p.front.y, -p.front.x);
-                    var at = p.at + p.front * (p.deep * 0.5f + 2f) + side * ((k - 1) * 3f);
-                    if (!Put("inn table", at, p.front, side)) continue;
+                    if (!Put("inn table", p.at + p.front * (p.deep * 0.5f + 2f) + side * ((k - 1) * 3f), p.front, side)) continue;
                     var stood = plan.furniture[^1].at;
                     foreach (float off in new[] { 0.75f, -0.75f }) if (SitsFree(stood + p.front * off)) plan.furniture.Add(new CityThing { kind = "inn bench", at = stood + p.front * off, facing = off > 0f ? -p.front : p.front });
                 }

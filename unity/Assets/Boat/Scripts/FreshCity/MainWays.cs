@@ -223,17 +223,19 @@ public sealed class MainWays
 
     void Bridges()
     {
-        var read = districts.read;
         foreach (var w in all)
             for (int k = 1; k < w.line.Count; k++)
-                foreach (var (s, j) in Crossed(w.Flat(k - 1), w.Flat(k)))
-                {
-                    float half = FreshLand.Half(s, j) + 3.5f;
-                    var way = (w.Flat(Mathf.Min(k + 1, w.line.Count - 1)) - w.Flat(Mathf.Max(0, k - 2))).normalized;
-                    var at = read.land.Station(s, j);
-                    if (bridges.Exists(b => (Vector2.Lerp(b.from, b.to, 0.5f) - at).magnitude < 16f)) continue;
-                    bridges.Add(new FreshBridge { from = at - way * half, to = at + way * half, on = w, y = Mathf.Max(FreshLand.Bed(s, j) + BridgeOver, Mathf.Max(read.Height(at - way * half), read.Height(at + way * half))) });
-                }
+                foreach (var (s, j) in Crossed(w.Flat(k - 1), w.Flat(k))) Bridge(w, k, s, j);
+    }
+
+    void Bridge(FreshWay w, int k, StreamBed s, int j)
+    {
+        var read = districts.read;
+        float half = FreshLand.Half(s, j) + 3.5f;
+        var way = (w.Flat(Mathf.Min(k + 1, w.line.Count - 1)) - w.Flat(Mathf.Max(0, k - 2))).normalized;
+        var at = read.land.Station(s, j);
+        if (bridges.Exists(b => (Vector2.Lerp(b.from, b.to, 0.5f) - at).magnitude < 16f)) return;
+        bridges.Add(new FreshBridge { from = at - way * half, to = at + way * half, on = w, y = Mathf.Max(FreshLand.Bed(s, j) + BridgeOver, Mathf.Max(read.Height(at - way * half), read.Height(at + way * half))) });
     }
 
     IEnumerable<(StreamBed, int)> Crossed(Vector2 a, Vector2 b)
