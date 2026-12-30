@@ -1859,6 +1859,7 @@ Life/Whales/WhaleFollowers.cs
 Life/Whales/WhaleRound.cs
 Life/Whales/WhaleShape.cs
 Life/Whales/WhaleWave.cs
+Life/Whales/WhalesStruck.cs
 Life/Whales/WhalesSwitch.cs
 Light/CanopyLamps.cs
 Light/EveningLight.cs

@@ -2746,6 +2746,7 @@
     <GameModuleFile Include="$(Game)Life/Whales/WhaleVisit.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhaleWater.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhaleWave.cs"                             Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhalesStruck.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhalesSwitch.cs"                          Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                      Module="boats" />

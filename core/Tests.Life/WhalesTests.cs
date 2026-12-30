@@ -20,6 +20,25 @@ public class WhalesTests
     }
 
     [Test]
+    public void AWhaleHarpoonedBeforeAFriendComesIsGoneForThemTooAndTheirOwnSwimsAgain()
+    {
+        WhalesStruck host = new(), late = new();
+        host.Strikes(7, 100.0);
+        late.Strikes(9, 50.0);
+        Assert.IsTrue(late.Joins(false));
+        Assert.IsFalse(late.Has(9), "she was struck in the friend's own world, not in the host's");
+        Assert.IsTrue(host.ToTellAgain(10.0));
+        foreach (var (group, at) in host.All) late.Strikes(group, at);
+        Assert.AreEqual(100.0, late.At(7));
+        Assert.IsFalse(host.ToTellAgain(12.0));
+        Assert.IsTrue(host.ToTellAgain(15.0), "whoever comes at any hour is told");
+        Assert.IsFalse(late.Joins(true), "the host gone, the friend's world stays as it is");
+        Assert.IsTrue(late.Has(7));
+        late.WentBack(90.0);
+        Assert.IsFalse(late.Has(7), "an earlier save opened");
+    }
+
+    [Test]
     public void TheRoadsKeepToDeepWater()
     {
         float nearest = float.PositiveInfinity, steepest = 0f;

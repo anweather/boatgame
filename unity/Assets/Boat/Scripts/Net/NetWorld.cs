@@ -253,7 +253,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.NotServer)]
     public void WhaleTurnedRpc(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => Shared.WhaleTurnedTold?.Invoke(group, begins, wayAndSide, draught, (seen, at, going));
 
-    [Rpc(SendTo.NotServer)]
+    [Rpc(SendTo.NotMe)]
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
 
     [Rpc(SendTo.NotServer)]

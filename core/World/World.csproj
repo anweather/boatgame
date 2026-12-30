@@ -1274,6 +1274,7 @@
     <Compile Include="$(Game)Life/Whales/WhaleSaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleVisit.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhalesStruck.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleWater.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleWave.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhalesSwitch.cs" Link="Game/%(Filename)%(Extension)" />
