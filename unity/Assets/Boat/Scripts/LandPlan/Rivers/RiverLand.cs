@@ -12,8 +12,6 @@ public sealed partial class RiverLand
     public readonly List<RiverCourse> courses;
     public readonly List<RiverStill> stills;
     public readonly List<RiverWall> walls = new();
-
-    public bool OnColumns(Vector2 p, float room) => walls.Exists(w => w.columned && !w.crag && w.line.Exists(q => (q - p).sqrMagnitude < room * room));
     public readonly Func<Vector2, float> before;
     public readonly Func<Vector2, float, float> worked;
     readonly Dictionary<long, List<(int course, int station)>> index = new();

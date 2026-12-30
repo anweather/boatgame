@@ -12,12 +12,12 @@ public static class CleftsChoked
     const float From = -440f, To = 440f, Every = 0.5f, Jump = 1f, Leaves = 0.6f, Apart = 1f, Round = 0.7f;
     const int Rounds = 12;
 
-    public static void Write(string assets)
+    public static void Write(string assets, ValleyRock rock)
     {
         var all = new List<Vector4>();
         for (int round = 0; round < Rounds; round++)
         {
-            var (cliffs, _, plan) = WornValleyTried.Rock(Path.Combine(assets, "StreamingAssets/ValleyIsle"), all.ToArray());
+            var (cliffs, _, plan) = WornValleyTried.Rock(Path.Combine(assets, "StreamingAssets/ValleyIsle"), all.ToArray(), rock);
             var more = Found(cliffs, plan, out int cells);
             Console.WriteLine($"{all.Count} filled: {cells} places of half a metre hold one fast, {more.Count} more to fill");
             if (more.Count == 0) break;
@@ -25,7 +25,7 @@ public static class CleftsChoked
         }
         var told = new StringBuilder();
         for (int k = 0; k < all.Count; k++) told.Append(k % 8 == 0 ? "\n        " : " ").Append(string.Join(", ", new[] { all[k].x, all[k].y, all[k].z, all[k].w }.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture) + "f"))).Append(',');
-        string file = Path.Combine(assets, "Boat/Scripts/MadeIslands", ValleyRockSwitch.Now == ValleyRock.Flows ? "ValleyChokesOfFlows.cs" : "ValleyChokes.cs"), was = File.ReadAllText(file);
+        string file = Path.Combine(assets, "Boat/Scripts/MadeIslands", rock == ValleyRock.Flows ? "ValleyChokesOfFlows.cs" : "ValleyChokes.cs"), was = File.ReadAllText(file);
         int from = was.IndexOf('{', was.IndexOf("All =", StringComparison.Ordinal)) + 1, to = was.IndexOf("};", from, StringComparison.Ordinal);
         File.WriteAllText(file, was.Substring(0, from) + told + "\n    " + was.Substring(to));
     }

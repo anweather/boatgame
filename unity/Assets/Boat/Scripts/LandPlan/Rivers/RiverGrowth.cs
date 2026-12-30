@@ -142,7 +142,7 @@ public static class RiverGrowth
         float level = land.LevelBeside(p), up = here.ground - level;
         if (here.bare > 0.15f || here.level > here.ground - 0.35f || level < -100f && row < 2 || up < 0.45f && row < 2) return;
         if (Mathf.Abs(land.At(p + Vector2.right).ground - land.At(p - Vector2.right).ground) > 2.4f || Mathf.Abs(land.At(p + Vector2.up).ground - land.At(p - Vector2.up).ground) > 2.4f) return;
-        if (land.OnColumns(p, OffColumns)) return;
+        if (RiverColumnsLaid.By(land.walls, p, OffColumns)) return;
         bool oak = row == 2 ? U(land, i, j, 4) < 0.7f : row == 1 && U(land, i, j, 4) < 0.25f, may = !oak && U(land, i, j, 5) < 0.45f;
         float room = oak ? 7f : may ? 3.2f : 2.7f;
         if (all.Exists(t => (t.Local - p).magnitude < room + (t.kind == IslandPlant.Oak ? 3f : 0.4f))) return;

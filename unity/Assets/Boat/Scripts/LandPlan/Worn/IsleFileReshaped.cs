@@ -35,6 +35,7 @@ public sealed partial class IsleFileGround
     }
 
     public string rockFile;
+    public ValleyRock rock;
 
     public static IsleFileGround WornUnder(IMadeGround made) => (made is RiverGround river ? river.before : made) is IsleFileGround { Worn: true } worn ? worn : null;
 

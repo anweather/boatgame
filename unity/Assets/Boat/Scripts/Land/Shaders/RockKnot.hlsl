@@ -18,7 +18,8 @@ BrokenRock KnotRockOf(BrokenStone stone, float3 p, float3 n, float fresh, float 
     c = lerp(c, dot(stone.pale, 0.333) * half3(1.04, 1.0, 0.93) * 0.8, 0.4 * fresh);
     c *= (1.0 + 0.4 * grain + 0.35 * fine) * (1.0 - 0.15 * smoothstep(0.1, 0.55, -fine));
     float across = p.y / 1.35 + 5.0 * tone + 0.25 * RockNoise(p / 1.7 + 3.0), row = floor(across), wide = 0.02 + 0.4 * footprint;
-    float crack = smoothstep(wide, 0.0, abs(across - row - 0.5) * 1.35) * step(0.5, RockHash(float3(row, 8.0 * tone, 3.1))) * RockSeen(0.5, footprint) * saturate(0.5 + 1.4 * RockNoise(p / 0.9 + 17.0)) * upright;
+    float some = step(0.5, RockHash(float3(row, 8.0 * tone, 3.1))) * saturate(0.5 + 1.4 * RockNoise(p / 0.9 + 17.0));
+    float crack = smoothstep(wide, 0.0, abs(across - row - 0.5) * 1.35) * some * RockSeen(0.5, footprint) * upright;
     c *= 1.0 - 0.55 * crack;
     float lichen = smoothstep(0.25, 0.7, 0.4 * RockNoise(p / 0.31 + 40.0) * RockSeen(0.31, footprint) + 0.7 * RockNoise(p / 3.7 + 11.0) + 0.4 * grain) * (1.0 - 0.6 * fresh);
     c = lerp(c, half3(0.34, 0.33, 0.25) * (0.85 + 0.3 * grain), RockGrows * 0.3 * lichen * lies);

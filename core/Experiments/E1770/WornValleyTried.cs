@@ -22,10 +22,10 @@ public static class WornValleyTried
         Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");
     }
 
-    public static (BrokenCliffs cliffs, CliffsAsked asked, IslandPlan plan) Rock(string folder, Vector4[] choked)
+    public static (BrokenCliffs cliffs, CliffsAsked asked, IslandPlan plan) Rock(string folder, Vector4[] choked, ValleyRock rock = ValleyRock.Mixed)
     {
         var world = new IslandWorld();
-        ValleyIsleDress.HandIn(world, folder, true, true);
+        ValleyIsleDress.HandIn(world, folder, true, true, rock);
         var plan = world.Valley(1);
         int n = plan.GridPoints(out float step);
         var heights = new float[n * n];

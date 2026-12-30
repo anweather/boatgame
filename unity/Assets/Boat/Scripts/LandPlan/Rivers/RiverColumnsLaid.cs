@@ -58,6 +58,8 @@ public sealed class RiverColumnsLaid
         return on;
     }
 
+    public static bool By(List<RiverWall> walls, Vector2 p, float room) => walls.Exists(w => w.columned && !w.crag && w.line.Exists(q => (q - p).sqrMagnitude < room * room));
+
     static (int i, int j, Vector2 at) SetOf(Vector2 p)
     {
         int bi = Mathf.FloorToInt(p.x / SetWide), bj = Mathf.FloorToInt(p.y / SetWide);

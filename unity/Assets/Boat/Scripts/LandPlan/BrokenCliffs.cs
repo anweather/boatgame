@@ -180,8 +180,7 @@ public sealed class BrokenCliffs
         FindSteep(from != null ? from.left : left = Left(leaves));
         RoomForBlocks();
         if (page != null) layers = new StoneLayers(page, seed, tallest, wet);
-        this.knot = layers == null ? knot : null;
-        columns = layers ?? this.knot?.stone;
+        (this.knot, columns) = layers == null ? (knot, knot?.stone) : (null, layers);
         if (keeps != null)
         {
             LetLoneTreesFall(keeps);
@@ -223,6 +222,8 @@ public sealed class BrokenCliffs
 
     void Take(RockWorked from, List<KeptRound> keeps)
     {
+        (bareTrees, hollowWays, left, filled, fills) = (from.bare, from.hollow, from.left, from.filled, from.fills);
+        grown.AddRange(from.grown);
         foreach (int k in from.grown) hole[k] = true;
         holes += from.grown.Length;
         TakeBlocks(from);

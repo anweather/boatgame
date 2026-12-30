@@ -5,7 +5,5 @@ public static class ValleyRockSwitch
 {
     public const string AskedFlows = "-valley-rock-flows", AskedPlain = "-valley-rock-plain";
 
-    public static ValleyRock Now = In(CommandLine.Given);
-
     public static ValleyRock In(string[] args) => args == null ? ValleyRock.Mixed : System.Array.IndexOf(args, AskedFlows) >= 0 ? ValleyRock.Flows : System.Array.IndexOf(args, AskedPlain) >= 0 ? ValleyRock.Plain : ValleyRock.Mixed;
 }

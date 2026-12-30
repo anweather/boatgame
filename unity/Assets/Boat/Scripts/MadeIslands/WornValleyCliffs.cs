@@ -20,13 +20,13 @@ public static class WornValleyCliffs
         (new(94f, 209f), new(-1f, -0.4f), 8f, 1.7f), (new(80f, 196f), new(-0.3f, -1f), 7f, 1.5f), (new(112f, 187f), new(1f, 0.2f), 9f, 1.9f), (new(128f, 203f), new(1f, -0.3f), 7f, 1.4f), (new(86f, 178f), new(-0.6f, -1f), 8f, 1.6f),
     };
 
-    public static void ByTheRiver(RiverLand land, Color cliff)
+    public static void ByTheRiver(RiverLand land, Color cliff, ValleyRock rock)
     {
-        var rock = ValleyRockSwitch.Now;
         if (rock == ValleyRock.Plain) return;
+        if (rock == ValleyRock.Mixed) land.walls.RemoveAll(w => !w.crag && w.gateHalf <= 0f && w.line.Exists(BehindTheCrag));
         if (rock == ValleyRock.Mixed)
             for (int k = 0; k < Outcrops.Length; k++) RiverCrags.Ledge(land, Outcrops[k].at, Outcrops[k].way, -Vector2.up, Outcrops[k].length, Outcrops[k].high, ValleyRiver.Seed + 90 + 7 * k);
-        var stone = CliffLook.Of(null, cliff, Ledges).old * Darker;
+        Vector3 old = CliffLook.Of(null, cliff, Ledges).old, grey = Vector3.one * ((old.x + old.y + old.z) / 3f), stone = Vector3.Max(grey + (old - grey) * Warmer, Vector3.zero) * Darker;
         foreach (var wall in land.walls)
         {
             wall.columned = true;
@@ -34,7 +34,13 @@ public static class WornValleyCliffs
         }
     }
 
-    public const float Darker = 0.8f;
+    public static bool OnColumns(Vector2 p, ValleyRock rock)
+    {
+        float u = (p.x - OverTheSpring.x) / OverTheSpring.z, v = (p.y - OverTheSpring.y) / OverTheSpring.w;
+        return rock == ValleyRock.Mixed && u * u + v * v < 1f;
+    }
+
+    public const float Darker = 0.7f, Warmer = 1.35f;
 
     static bool BehindTheCrag(Vector2 at) => Mathf.Abs(at.x - Crag.x) < CragHalf.x && at.y > Crag.y + CragFront && at.y < Crag.y + CragHalf.y && AwayFromTheSpring(at) > CragSpring;
 
@@ -75,10 +81,11 @@ public static class WornValleyCliffs
         }
         foreach (var at in trees) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, false);
         foreach (var at in palms) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, true);
-        var rock = ValleyRockSwitch.Now;
+        var under = IsleFileGround.WornUnder(plan.made);
+        var rock = under.rock;
         var told = rock == ValleyRock.Flows ? ValleyChokesOfFlows.All : ValleyChokes.All;
         var choked = new Vector4[told.Length / 4];
         for (int k = 0; k < choked.Length; k++) choked[k] = new Vector4(told[4 * k], told[4 * k + 1], told[4 * k + 2], told[4 * k + 3]);
-        return new CliffsAsked { choked = choked, workedFile = rock == ValleyRock.Mixed ? IsleFileGround.WornUnder(plan.made).rockFile : null, rock = RockKind.Basalt.name, page = rock == ValleyRock.Flows ? LayerPage.UnlikeFlows : null, knot = rock == ValleyRock.Mixed ? new RockKnot(WornValley.Seed, OverTheSpring) : null, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
+        return new CliffsAsked { choked = choked, workedFile = under.rockFile, rock = RockKind.Basalt.name, page = rock == ValleyRock.Flows ? LayerPage.UnlikeFlows : null, knot = rock == ValleyRock.Mixed ? new RockKnot(WornValley.Seed, OverTheSpring) : null, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
     }
 }

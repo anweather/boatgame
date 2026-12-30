@@ -181,8 +181,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float level = n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.45 * broad - 0.08 : 0.06 * damp);
     float grass = smoothstep(0.52, 0.74, level) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows;
     #ifdef _ROCK_KNOT
-    float tufted = 0.6 * RockNoise(p / 0.83 + 23.0) * RockSeen(0.83, footprint) + 0.4 * RockNoise(p / 0.27 + 31.0) * RockSeen(0.27, footprint), near_ = RockSeen(0.27, footprint);
-    grass = lerp(grass, smoothstep(0.35, 1.1, level + 0.3 * tufted) * smoothstep(-0.35, 0.65, tufted + 0.7 * patch + 0.4 * broad) * smoothstep(4.5, 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows, near_);
+    float near_ = RockSeen(0.27, footprint), tufted = 0.6 * RockNoise(p / 0.83 + 23.0) * RockSeen(0.83, footprint) + 0.4 * RockNoise(p / 0.27 + 31.0) * near_;
+    float strewn = smoothstep(0.35, 1.1, level + 0.3 * tufted) * smoothstep(-0.35, 0.65, tufted + 0.7 * patch + 0.4 * broad);
+    grass = lerp(grass, strewn * smoothstep(4.5, 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows, near_);
     turf = lerp(turf, turf * (0.8 + 0.35 * tufted) + half3(0.012, 0.008, 0.0), near_);
     #endif
     c = lerp(c, turf, grass);

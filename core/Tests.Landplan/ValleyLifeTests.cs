@@ -287,9 +287,20 @@ public class ValleyLifeTests
     [Test]
     public void TheRockReadBackIsTheRockThatWasMade()
     {
-        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, cliffs.Worked(), knot: asked.knot);
+        var told = cliffs.Worked();
+        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, told, knot: asked.knot);
         Assert.That(again.hole, Is.EqualTo(cliffs.hole));
         Assert.That(again.holes, Is.EqualTo(cliffs.holes));
+        var twice = again.Worked();
+        Assert.That(twice.bare, Is.EqualTo(told.bare));
+        Assert.That(twice.hollow, Is.EqualTo(told.hollow));
+        Assert.That(twice.left, Is.EqualTo(told.left));
+        Assert.That(twice.filled, Is.EqualTo(told.filled));
+        Assert.That(twice.fills, Is.EqualTo(told.fills));
+        Assert.That(twice.grown, Is.EqualTo(told.grown));
+        Assert.That(twice.choked, Is.EqualTo(told.choked));
+        Assert.That(twice.fell, Is.EqualTo(told.fell));
+        Assert.That(twice.blocks, Is.EqualTo(told.blocks));
     }
 
     [Test]

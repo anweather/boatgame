@@ -14,27 +14,18 @@ public class RockKnotTests
 
     static (CliffsAsked asked, BrokenCliffs cliffs, RiverLand river) Made(ValleyRock rock, bool worked)
     {
-        var was = ValleyRockSwitch.Now;
-        ValleyRockSwitch.Now = rock;
-        try
+        var world = new IslandWorld();
+        ValleyIsleDress.HandIn(world, IsleFileGroundTests.Folder(), true, true, rock);
+        var plan = world.Valley(1);
+        var ground = (RiverGround)plan.made;
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        GridRows.Each(n, j =>
         {
-            var world = new IslandWorld();
-            ValleyIsleDress.HandIn(world, IsleFileGroundTests.Folder(), true, true);
-            var plan = world.Valley(1);
-            var ground = (RiverGround)plan.made;
-            int n = plan.GridPoints(out float step);
-            var heights = new float[n * n];
-            GridRows.Each(n, j =>
-            {
-                for (int i = 0; i < n; i++) heights[j * n + i] = ground.HeightAt(new Vector2(i * step - plan.half, j * step - plan.half));
-            });
-            var asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-            return (asked, worked ? new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, asked.choked, asked.knot) : null, ground.land);
-        }
-        finally
-        {
-            ValleyRockSwitch.Now = was;
-        }
+            for (int i = 0; i < n; i++) heights[j * n + i] = ground.HeightAt(new Vector2(i * step - plan.half, j * step - plan.half));
+        });
+        var asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
+        return (asked, worked ? new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, asked.choked, asked.knot) : null, ground.land);
     }
 
     [OneTimeSetUp]
@@ -134,7 +125,7 @@ public class RockKnotTests
             }
             if (wall.gateHalf > 0f) falls++;
         }
-        TestContext.Out.WriteLine($"{falls} falls, {standing} columns, {leaning} lean");
+        TestContext.Out?.WriteLine($"{falls} falls, {standing} columns, {leaning} lean");
         Assert.That(falls, Is.GreaterThan(1));
         Assert.That(leaning / (float)standing, Is.InRange(0.1f, 0.6f));
     }
@@ -170,6 +161,7 @@ public class RockKnotTests
     public void TheOutcropsKeepOutOfTheWaterAndNoTreeGrowsThroughThem()
     {
         var near = river.walls.Where(w => !w.crag && w.gateHalf <= 0f && w.line.Any(p => p.x > 60f && p.x < 150f && p.y > 170f && p.y < 215f)).ToList();
+        TestContext.Out?.WriteLine($"{near.Count} walls by the river between, {river.walls.Count} in all");
         Assert.That(near.Count, Is.GreaterThan(3));
         foreach (var wall in near)
             foreach (var p in wall.line) Assert.That(river.WaterNear(p), Is.False, $"an outcrop in the water at {p}");

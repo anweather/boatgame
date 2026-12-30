@@ -96,6 +96,7 @@ public sealed partial class ValleyLife
         bool ash = U(salted, 74) < 0.55f, may = !ash && U(salted, 74) < 0.85f;
         var p = at + behind * (off + 3.5f * U(salted, 72) * U(salted, 78));
         if (U(salted, 71) < 0.5f || Mathf.Abs(p.x - ValleyRiver.Tower) < ValleyRiver.TowerHalf + BareTower) return;
+        if (WornValleyCliffs.OnColumns(p, under.rock)) return;
         float size = (0.75f + 0.5f * U(salted, 73)) * (ash ? 0.62f : 1.1f);
         grown.stood.Add(new LivingStood
         {
@@ -142,7 +143,7 @@ public sealed partial class ValleyLife
     {
         var here = river.At(p);
         float up = here.ground - river.LevelBeside(p);
-        if (river.OnColumns(p, RiverGrowth.OffColumns) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
+        if (RiverColumnsLaid.By(river.walls, p, RiverGrowth.OffColumns) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
         if (Mathf.Abs(river.At(p + Vector2.right).ground - river.At(p - Vector2.right).ground) > 1.3f || Mathf.Abs(river.At(p + Vector2.up).ground - river.At(p - Vector2.up).ground) > 1.3f) return;
         foreach (var t in grown.stood)
             if ((t.at - p).sqrMagnitude < (willow || t.kind != IslandPlant.Alder ? 42f : 7.8f)) return;

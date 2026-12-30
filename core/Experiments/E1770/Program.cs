@@ -12,7 +12,6 @@ public static class Program
     {
         string what = args[0], folder = args[1];
         Directory.CreateDirectory(folder);
-        if (args.Length > 2 && args[2] == "flows") ValleyRockSwitch.Now = ValleyRock.Flows;
         if (what == "dirt") Dirt.Run(folder, args[2..]);
         if (what == "city") DirtCity.Run(folder, args[2..]);
         if (what == "dirt-storm") DirtStorm.Run(folder);
@@ -23,7 +22,7 @@ public static class Program
         if (what == "worn-valley") WornValleyTried.Run(folder, args[2..]);
         if (what == "worn-file") WornValleyTried.Keep(folder);
         if (what == "worn-rock") WornValleyTried.KeepRock(folder);
-        if (what == "worn-chokes") CleftsChoked.Write(folder);
+        if (what == "worn-chokes") CleftsChoked.Write(folder, args.Length > 2 && args[2] == "flows" ? ValleyRock.Flows : ValleyRock.Mixed);
         if (what == "measure") Measured.Run(folder, args[2]);
         if (what == "page") PageTold.Run(folder);
         if (what == "storm") StormTried.Run(folder, args[2], args.Length > 3 ? int.Parse(args[3]) : 0);
