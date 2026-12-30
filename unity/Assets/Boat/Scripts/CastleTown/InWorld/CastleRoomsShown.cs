@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// What stands in the castle town's rooms, in the game (#1824): hung once one comes to where a room may be looked into, a skin or two a frame, shown only from there and let go when one has been away a while; the panes' light and the colours they throw only by day, the candles' flames only after it. With -dark-places each room gives its own light too (CastleRoomLight), its candles out by day.
+public sealed class CastleRoomsShown
+{
+    public const float KeptSeconds = 60f, HungMsAFrame = 1.5f;
+
+    sealed class One
+    {
+        public CastlePieces.Within cut;
+        public CastleRoom room;
+        public Transform on;
+        public readonly Transform[] parts = new Transform[3];
+        public int hung;
+        public float seenAt;
+        public DarkPlace dark;
+    }
+
+    readonly Transform root;
+    readonly CastleDrawn drawn;
+    readonly List<One> all = new();
+
+    public CastleRoomsShown(Transform root, CastlePieces pieces, IReadOnlyList<CastleRoom> rooms)
+    {
+        this.root = root;
+        drawn = new CastleDrawn(pieces.roomLooks);
+        foreach (var cut in pieces.within)
+        {
+            var one = new One { cut = cut, room = rooms[cut.room - 1] };
+            all.Add(one);
+            if (!one.room.laid || !DarkPlaces.On) continue;
+            one.dark = DarkPlaces.Give(one, () => CastleRoomLight.Lay(one.room, pieces.laidBy), p => p - root.position);
+        }
+    }
+
+    public void Show(Vector3 eye, bool byDay)
+    {
+        double from = GameClock.RealSeconds;
+        foreach (var one in all)
+        {
+            bool seen = one.room.Seen(eye);
+            one.dark?.Burns(CastleRoomLight.FromDusk, byDay ? 0f : 1f);
+            if (seen) one.seenAt = GameClock.Time;
+            if (seen && (GameClock.RealSeconds - from) * 1000.0 < HungMsAFrame) Hang(one, from);
+            if (one.on == null) continue;
+            if (one.on.gameObject.activeSelf != seen) one.on.gameObject.SetActive(seen);
+            if (one.parts[1].gameObject.activeSelf != byDay) one.parts[1].gameObject.SetActive(byDay);
+            if (one.parts[2].gameObject.activeSelf == byDay) one.parts[2].gameObject.SetActive(!byDay);
+            if (!seen && GameClock.Time - one.seenAt > KeptSeconds) Let(one);
+        }
+    }
+
+    void Hang(One one, double from)
+    {
+        if (one.on == null)
+        {
+            one.on = new GameObject(one.room.name).transform;
+            one.on.SetParent(root, false);
+            for (int k = 0; k < 3; k++)
+            {
+                one.parts[k] = new GameObject(k == 0 ? "Always" : k == 1 ? "By day" : "By candle").transform;
+                one.parts[k].SetParent(one.on, false);
+            }
+        }
+        int at = 0, part = 0;
+        foreach (var square in one.cut.All)
+        {
+            foreach (var skin in square.skins[CastlePieces.Near])
+            {
+                if (at++ < one.hung) continue;
+                drawn.Hung(one.parts[part], skin, false);
+                one.hung++;
+                if ((GameClock.RealSeconds - from) * 1000.0 > HungMsAFrame) return;
+            }
+            part++;
+        }
+    }
+
+    void Let(One one)
+    {
+        foreach (var filter in one.on.GetComponentsInChildren<MeshFilter>(true)) drawn.Drop(filter.sharedMesh);
+        Object.Destroy(one.on.gameObject);
+        (one.on, one.hung) = (null, 0);
+    }
+
+    public void Drop()
+    {
+        foreach (var one in all)
+            if (one.dark != null) DarkPlaces.Take(one);
+        all.Clear();
+        drawn.Drop();
+    }
+}
