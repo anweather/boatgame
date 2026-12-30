@@ -125,6 +125,7 @@ Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/HighClouds.cs       sky
 Scripts/Sky/CirrusSmoke.cs       sky
 Scripts/Sky/ClearEvening.cs       sky
+Scripts/Sky/CloudsAtOnce.cs          sky
 Scripts/Sky/NoStripes.cs          sky
 Scripts/Sky/CirrusGrid.cs        sky
 Scripts/Sky/CirrusWisps.cs       sky

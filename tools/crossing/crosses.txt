@@ -2229,6 +2229,7 @@ Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
 Sky/ClothHung.cs
+Sky/CloudsAtOnce.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
 Sky/CloudLid.cs

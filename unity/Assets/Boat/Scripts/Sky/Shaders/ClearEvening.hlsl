@@ -1,6 +1,7 @@
 // The clear evening (-clear-evening, ClearEvening.cs, #1814): the sky's colour and the clouds' light from the sun on the sea's line to the night, as the user's photographs of 28 December 2026 have
 // them. The sky stays blue to near the line, pale low down, yellow at the sun's place alone; away from the sun a quiet grey-violet band climbs as the earth's shadow does. The clouds alone are
-// rose and peach, grey-mauve where they are thick or in the shadow, and never a dark purple. Afterglow.hlsl lays it over the violet evening by the share the weather gives it (_Afterglow.w).
+// rose and peach, grey-mauve where they are thick or in the shadow, and never a dark purple; the small high tufts the sun has left let the sky behind them through, so no dark specks stand low.
+// Afterglow.hlsl lays it over the violet evening by the share the weather gives it (_Afterglow.w).
 #ifndef BOAT_CLEAR_EVENING
 #define BOAT_CLEAR_EVENING
 
@@ -24,6 +25,7 @@ static const float3 ClearMauveAway = float3(0.4508, 0.2789, 0.2831);
 static const float3 ClearDull = float3(0.1620, 0.1590, 0.2232);
 static const float ClearFades = 0.1, ClearFadesFrom = 1.0, ClearGoes = 0.42, ClearGoesFrom = 3.5, ClearSkin = 0.9, ClearPlaceRise = 2.6, ClearPlaceWide = 40.0;
 static const float ClearBand = 1.4, ClearBandClimbs = 1.1, ClearPlaceGoes = 0.6, ClearPlaceGoesFrom = 2.5;
+static const float ClearSmallInShade = 0.95, ClearSmallFrom = 5000.0, ClearSmallTill = 5350.0;
 static const float ClearLumpSize = 4800.0, ClearLumpStep = 220.0, ClearLumpRise = 0.45, ClearLumpSoft = 0.0001, ClearReliefShown = 1.5, ClearUnderKept = 0.1, ClearUnderTill = 0.6;
 
 float ClearDims()
@@ -77,7 +79,10 @@ float3 ClearOnCloud(float3 d, float3 sun, float3 p, float dist, float toward, fl
     float3 lit = lerp(ClearPale, ClearPeach, smoothstep(0.2, 0.9, toward));
     body = lerp(ClearDull, body, 0.35 + 0.65 * reached);
     float faces = saturate(open * 1.25) * lerp(ClearUnderKept, 1.0, smoothstep(0.0, ClearUnderTill, highIn)) + ClearReliefShown * ClearRelief(p, sun, dist);
-    return lerp(body, lit, saturate(faces) * reached) * (1.0 - 0.5 * storm) * ClearDims();
+    float3 seen = lerp(body, lit, saturate(faces) * reached) * (1.0 - 0.5 * storm) * ClearDims();
+    float small = step(ClearSmallFrom, p.y) * step(p.y, ClearSmallTill) * (1.0 - storm) * (1.0 - reached) * smoothstep(0.4, 0.9, open);
+    [branch] if (small > 0.0) seen = lerp(seen, ClearSky(0.0, toward, degrees(asin(saturate(d.y)))) * ClearSmallInShade, small);
+    return seen;
 }
 
 #endif
