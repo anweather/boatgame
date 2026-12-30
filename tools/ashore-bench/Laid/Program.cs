@@ -44,6 +44,7 @@ public static class Program
             Where.Cay(int.Parse(args[1]));
             return 0;
         }
+        if (args[0] == "palm-shade") return PalmShade.Said(1, float.Parse(args[1], Inv));
         if (args[0] == "castle-held") return CastleHeld.Said();
         if (args[0] == "castle-counted") return CastleCounted.Said(args.Length > 1 ? args[1] : "market,hall,bay");
         if (args[0] == "where")

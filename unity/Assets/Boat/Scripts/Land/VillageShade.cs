@@ -6,19 +6,21 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's shadows (#1647): what the merged village casts laid again on a worker as ShadeCells, one mesh a square of it whatever its looks, so each of the sun's shadow squares is handed only the squares it holds, whole about the eye and light farther off, the light shapes joined with their neighbours' (JoinedDrawn). Until they are all made the village casts its own shadows as before, and with the stand-ins switched off it does again.
+// The village's shadows (#1647): what the merged village casts laid again on a worker as ShadeCells, one mesh a square of it whatever its looks, so each of the sun's shadow squares is handed only the squares it holds, whole about the eye and light farther off, the light shapes joined with their neighbours' (JoinedDrawn). By day only what the sun meets first is thrown, a fifth of it (602, SunStretches), its lists written again a few squares a frame as the sun goes from one hour of its path to the next; whole under the moon, and while a fire or lamp with a shade of its own reaches the village. Until they are all made the village casts its own shadows as before, and with the stand-ins switched off it does again.
 public sealed class VillageShade : MonoBehaviour
 {
     public const double SliceMs = 1.5;
     public const float LooksPast = 0.5f;
     const string Indoors = " indoors)";
 
+    public const int TurnedAFrame = 6;
+    public const string AllFlag = "-shade-all-day";
+    public static bool All { get; set; } = CommandLine.Has(AllFlag);
+
     sealed class Stood
     {
         public ShadeCells.Cell cell;
-        public MeshFilter filter;
-        public Mesh[] meshes;
-        public int level;
+        public int level, stretch = -1;
         public int[] tris, sheets;
         public bool looked;
     }
@@ -35,7 +37,15 @@ public sealed class VillageShade : MonoBehaviour
         new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
     };
 
-    readonly JoinedDrawn<Corner> tris = new(ShadeCells.JoinedSquare, Layout), sheets = new(ShadeCells.JoinedSquare, Layout);
+    readonly JoinedDrawn<Corner>[] tris = Levels(), sheets = Levels();
+
+    static JoinedDrawn<Corner>[] Levels()
+    {
+        var levels = new JoinedDrawn<Corner>[ShadeCells.From.Length + 1];
+        var far = new JoinedDrawn<Corner>(ShadeCells.JoinedSquare, Layout);
+        for (int l = 0; l < levels.Length; l++) levels[l] = l < ShadeCells.OwnShapes ? new JoinedDrawn<Corner>(ShadeCells.Square, Layout) : far;
+        return levels;
+    }
 
     readonly List<Stood> stood = new();
     List<Renderer> casting;
@@ -43,6 +53,9 @@ public sealed class VillageShade : MonoBehaviour
     Transform root;
     bool off;
     Vector3 looked = Vector3.one * float.MaxValue;
+    SunStretches stretches;
+    Bounds all;
+    int turned;
 
     public bool Ready { get; private set; }
     public bool HasRead { get; private set; }
@@ -86,18 +99,25 @@ public sealed class VillageShade : MonoBehaviour
             return made;
         }).ToArray();
         double from = GameClock.WorkerSeconds;
-        foreach (var cell in making.Result.cells)
+        var cells = making.Result.cells;
+        if (!All)
         {
-            var meshes = System.Array.ConvertAll(cell.shapes[..ShadeCells.OwnShapes], MeshOf);
-            var go = new GameObject("Shade");
-            go.transform.SetParent(root, false);
-            var one = new Stood { cell = cell, filter = go.AddComponent<MeshFilter>(), meshes = meshes };
-            one.filter.sharedMesh = meshes[0];
-            var drawn = go.AddComponent<MeshRenderer>();
-            drawn.sharedMaterials = cell.shapes.Any(s => s.sheets.Length > 0) ? materials : new[] { materials[0] };
-            drawn.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-            one.tris = System.Array.ConvertAll(cell.shapes[ShadeCells.OwnShapes..], s => Joined(tris, cell, s, s.tris));
-            one.sheets = System.Array.ConvertAll(cell.shapes[ShadeCells.OwnShapes..], s => Joined(sheets, cell, s, s.sheets));
+            float latitude = Warmth.Latitude(World.Of(new Vector2(transform.position.x, transform.position.z)).y);
+            var way = Quaternion.Inverse(transform.rotation);
+            stretches = new SunStretches(cells, hour => way * Sky.SunDirection(hour, latitude));
+        }
+        foreach (var cell in cells)
+        {
+            var one = new Stood { cell = cell, tris = new int[cell.shapes.Length], sheets = new int[cell.shapes.Length] };
+            for (int l = 0; l < cell.shapes.Length; l++)
+            {
+                var shape = cell.shapes[l];
+                one.tris[l] = Joined(tris[l], cell, shape, shape.tris);
+                one.sheets[l] = Joined(sheets[l], cell, shape, shape.sheets);
+            }
+            if (stood.Count == 0) all.SetMinMax(cell.lo, cell.hi);
+            all.Encapsulate(cell.lo);
+            all.Encapsulate(cell.hi);
             stood.Add(one);
             System.Array.Clear(cell.shapes, 0, cell.shapes.Length);
             if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs) continue;
@@ -105,13 +125,56 @@ public sealed class VillageShade : MonoBehaviour
             from = GameClock.WorkerSeconds;
         }
         for (int k = 0; k < materials.Length; k++)
-            foreach (var part in (k == 0 ? tris : sheets).Raise(root, "Shade, joined", materials[k]))
-            {
-                part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                yield return null;
-            }
+            foreach (var drawn in (k == 0 ? tris : sheets).Distinct())
+                foreach (var part in drawn.Raise(root, "Shade, joined", materials[k]))
+                {
+                    part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                    yield return null;
+                }
         Ready = true;
         Hand();
+        if (stretches == null) yield break;
+        for (int next = stretches.Next(ToSun()); next >= 0; next = stretches.Next(ToSun()))
+        {
+            int one = next;
+            var looking = LowWork.Run(() => stretches.Make(one));
+            while (!looking.IsCompleted) yield return null;
+            if (!looking.IsFaulted) continue;
+            Debug.LogException(looking.Exception);
+            stretches = null;
+            yield break;
+        }
+        stretches.Made();
+        Debug.Log("SHADE of the village: what the sun meets first is known for its whole path");
+    }
+
+    Vector3 ToSun() => RenderSettings.sun is { } sun && sun != null ? transform.InverseTransformDirection(-sun.transform.forward) : Vector3.up;
+
+    int StretchNow() => stretches == null || FireShadow.Reaches(new Bounds(transform.TransformPoint(all.center), all.size)) ? -1 : stretches.Of(ToSun());
+
+    void Turn()
+    {
+        int now = StretchNow();
+        for (int k = 0, few = 0; k < stood.Count && few < TurnedAFrame; k++)
+        {
+            turned = (turned + 1) % stood.Count;
+            var one = stood[turned];
+            if (one.stretch == now) continue;
+            few++;
+            one.stretch = now;
+            for (int l = 0; l < one.tris.Length; l++)
+            {
+                Keep(tris[l], one.tris[l], l, false);
+                Keep(sheets[l], one.sheets[l], l, true);
+            }
+        }
+
+        void Keep(JoinedDrawn<Corner> of, int piece, int level, bool sheet)
+        {
+            if (piece < 0) return;
+            var (only, triangles) = now < 0 ? default : stretches.Kept(now, stood.Count, level, turned, sheet);
+            of.Keep(piece, only, triangles);
+        }
     }
 
     static int Joined(JoinedDrawn<Corner> into, ShadeCells.Cell cell, ShadeCells.Shape of, int[] faces)
@@ -119,20 +182,6 @@ public sealed class VillageShade : MonoBehaviour
         if (faces.Length == 0) return -1;
         var own = LandLevels.Own(faces, of.at.Length);
         return into.Add(cell.lo, cell.hi, System.Array.ConvertAll(own.corners, k => new Corner { position = of.at[k], normal = of.ways[k] }), own.tris);
-    }
-
-    static Mesh MeshOf(ShadeCells.Shape shape)
-    {
-        if (shape.Triangles == 0) return null;
-        var mesh = new Mesh { name = "Village's shade", hideFlags = HideFlags.DontSave, indexFormat = shape.at.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-        mesh.SetVertices(shape.at);
-        mesh.SetNormals(shape.ways);
-        mesh.subMeshCount = 2;
-        mesh.SetTriangles(shape.tris, 0);
-        mesh.SetTriangles(shape.sheets, 1);
-        mesh.RecalculateBounds();
-        mesh.UploadMeshData(true);
-        return mesh;
     }
 
     void Hand()
@@ -162,37 +211,36 @@ public sealed class VillageShade : MonoBehaviour
         using var cost = Cost.Of("VillageShade.LateUpdate");
         var cam = Camera.main;
         if (!Ready || off || cam == null) return;
+        Turn();
         var eye = transform.InverseTransformPoint(cam.transform.position);
-        if ((eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
-        looked = eye;
-        bool low = Settings.LowDetail;
-        foreach (var one in stood)
+        if ((eye - looked).sqrMagnitude >= LooksPast * LooksPast)
         {
-            int level = ShadeCells.LevelAt(StandIns.Seen(one.cell.Away(eye), low), one.level);
-            if (level == one.level && one.looked) continue;
-            one.filter.sharedMesh = level < one.meshes.Length ? one.meshes[level] : null;
-            for (int k = 0; k < one.tris.Length; k++)
+            looked = eye;
+            bool low = Settings.LowDetail;
+            foreach (var one in stood)
             {
-                if (one.tris[k] >= 0) tris.Show(one.tris[k], level == k + one.meshes.Length);
-                if (one.sheets[k] >= 0) sheets.Show(one.sheets[k], level == k + one.meshes.Length);
+                int level = ShadeCells.LevelAt(StandIns.Seen(one.cell.Away(eye), low), one.level);
+                if (level == one.level && one.looked) continue;
+                for (int l = 0; l < one.tris.Length; l++)
+                {
+                    if (one.tris[l] >= 0) tris[l].Show(one.tris[l], level == l);
+                    if (one.sheets[l] >= 0) sheets[l].Show(one.sheets[l], level == l);
+                }
+                one.level = level;
+                one.looked = true;
             }
-            one.level = level;
-            one.looked = true;
         }
-        tris.Hand();
-        sheets.Hand();
+        foreach (var drawn in tris) drawn.Hand();
+        foreach (var drawn in sheets) drawn.Hand();
     }
 
     void OnDestroy() => Drop();
 
     void Drop()
     {
-        foreach (var one in stood)
-            foreach (var mesh in one.meshes)
-                if (mesh != null) RaisedIsland.Destroy(mesh);
         stood.Clear();
-        tris.Drop();
-        sheets.Drop();
+        foreach (var drawn in tris) drawn.Drop();
+        foreach (var drawn in sheets) drawn.Drop();
         if (materials != null)
             foreach (var m in materials) RaisedIsland.Destroy(m);
         materials = null;

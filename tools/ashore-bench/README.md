@@ -28,6 +28,8 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
   `--painted` adds how often each dot of the houses is worked out, before and after a laying of depth alone (`PAINTED_TO=<folder>` keeps the two as pictures); `village-day`, `-left`, `-right`, `-back` stand in the middle of the village at 10:30.
+  `-all-new --sun-meets 9,12,17` or `day` (brief 602): how much of the village's shade the sun meets first, and how many dots of the shadow then differ. The counts take it as the game does; `-shade-all-day` counts it whole.
+- `ashorelaid.dll palm-shade 0.0287`: how alike a palm's shade is from its lighter shape (it is not).
 - `ashorelaid.dll castle-counted market,hall,bay` (or `x:up:z:yaw:pitch`): the same of the castle town, its draws and its shadow's. `castle-held`: what its pieces keep in memory (brief 582).
 - `draw <seed> forest <folder>`: the forest island, its eyes as `x:z:up>x:z:up`. `ashorelaid.dll forest-trees <seed> "<x:z:up>><x:z:up>" [hour]`: the triangles of its trees handed over for the picture and for each of the sun's squares of shadow, as before #1647's mend and now.
 - `--count land` (with `--underfoot`, `landfoot`; or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.

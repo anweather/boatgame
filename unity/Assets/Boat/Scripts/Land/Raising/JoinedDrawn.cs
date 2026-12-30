@@ -64,6 +64,8 @@ public sealed class JoinedDrawn<T> : IJoinedDrawn where T : struct
 
     public void Show(int piece, bool shown) => pieces.Show(piece, shown);
 
+    public void Keep(int piece, uint[] only, int triangles) => pieces.Keep(piece, only, triangles);
+
     public void Hand()
     {
         for (int g = 0; g < meshes.Count; g++)

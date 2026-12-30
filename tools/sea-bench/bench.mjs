@@ -164,6 +164,7 @@ export function seaProgram(t, out, keyword, shore = false, high = false, met = s
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
   const reflect = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  writeFileSync(join(out, `${name}-given.json`), JSON.stringify(given));
   writeFileSync(kept, JSON.stringify(reflect));
   return { name, vert: `${name}.vert.spv`, reflect };
 }
