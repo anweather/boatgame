@@ -103,7 +103,7 @@ Hide Laid(float3 rest, float3 n, float4 mark, half3 base, float away, float shiv
     if (mark.w < 5.5)
     {
         float r = length(rest.xz);
-        h.height = shiver * 0.0045 * sin(r * 46.0 - _EffectTime * 21.0) * near + 0.0006 * near * HideNoise(float3(rest.xz * 9.0, _EffectTime * 0.7));
+        h.height = shiver * 0.0045 * sin(r * 46.0 - _EffectTime * EffectTurns(21.0)) * near + 0.0006 * near * HideNoise(float3(rest.xz * 9.0, _EffectTime * 0.7));
         h.gloss = 3.0;
         h.tight = 420.0;
         return h;

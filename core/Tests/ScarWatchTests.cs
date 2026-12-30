@@ -79,4 +79,27 @@ public class ScarWatchTests
         Assert.That(ScarWatch.OnDeck(new Vector3(4f, 0f, 0f), 3f, 5f, 0.8f), Is.False);
         Assert.That(ScarWatch.Patches(1f), Is.EqualTo(ScarWatch.MostPatches));
     }
+
+    [Test]
+    public void ABlockSeenAtRestIsSolidWhereItLiesAndNotWhereTheLastOneLay()
+    {
+        var eye = new Vector3(0f, 2f, -60f);
+        var first = ScarFalls.NextBlock(scar, 9000.0);
+        var next = ScarFalls.NextBlock(scar, first.at + 1.0);
+        var watch = Watching(eye);
+        var solid = new LainBlock();
+        bool Laid(double now)
+        {
+            watch.Step(now, eye, _ => 0f, Vector3.zero, double.NegativeInfinity);
+            var stone = watch.stones.Single(s => s.fall.block);
+            return solid.Moves(stone.fall, stone.since >= stone.fall.Lasts);
+        }
+        Assert.That(Laid(first.at + 60.0), Is.True);
+        Assert.That(solid.Lies);
+        Assert.That(Laid(first.at + 61.0), Is.False, "it lies still");
+        Assert.That(Laid(next.at + 60.0), Is.True, "another lies there now, seen only at rest");
+        Assert.That(solid.Lies);
+        Assert.That(solid.Moves(next, false), Is.True);
+        Assert.That(solid.Lies, Is.False, "one that falls is not solid");
+    }
 }

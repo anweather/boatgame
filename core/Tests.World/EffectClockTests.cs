@@ -82,4 +82,16 @@ public class EffectClockTests
             }
         }
     }
+
+    static string Shader(string path, [System.Runtime.CompilerServices.CallerFilePath] string here = "") => System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts", path));
+
+    [TestCase("Land/Shaders/SeaThrown.hlsl", @"\d\)? \* time\b|\btime \* [\d(]")]
+    [TestCase("Life/Shaders/Whale.shader", @"\d\)? \* time\b|\btime \* [\d(]")]
+    [TestCase("Legend/Drawn/Shaders/BeastHide.hlsl", @"sin\([^()]*_EffectTime \* [0-9]")]
+    [TestCase("City/Game/Shaders/DeepBellWater.shader", @"_EffectTime \* (?!EffectRate)")]
+    public void WhatTheseMoveByTheClockMeetsItselfAtTheWrap(string file, string jumps)
+    {
+        var found = System.Text.RegularExpressions.Regex.Match(Shader(file), jumps);
+        Assert.That(found.Success, Is.False, $"{file}: {found.Value}");
+    }
 }
