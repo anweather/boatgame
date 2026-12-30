@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows. What hands hold is one draw a kind of thing. Past CrowdCost.Baked the cities' own plain shapes.
+// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows; past those a person's shade is thrown by a third of their triangles, the mesh's second part (602, CrowdMesh.shade). What hands hold is one draw a kind of thing. Past CrowdCost.Baked the cities' own plain shapes.
 public sealed class VillageCrowd : System.IDisposable
 {
     static readonly int nowId = Shader.PropertyToID("_CrowdNow"), wasId = Shader.PropertyToID("_CrowdWas"), whoId = Shader.PropertyToID("_CrowdWho");
@@ -15,7 +15,7 @@ public sealed class VillageCrowd : System.IDisposable
         public Material look;
         public Texture2D frames, colours;
         public int wear;
-        public readonly Batch seen = new(), shadeless = new(), shadows = new();
+        public readonly Batch seen = new(), shadeless = new(), shadows = new(), afar = new();
     }
 
     sealed class Batch
@@ -107,7 +107,9 @@ public sealed class VillageCrowd : System.IDisposable
         var m = new Mesh { name = p.mesh.name + " in the crowd", vertices = p.mesh.points, normals = p.mesh.normals, uv = p.painted };
         m.SetUVs(3, p.bones);
         m.SetUVs(4, p.seated);
-        m.triangles = p.mesh.triangles;
+        m.subMeshCount = 2;
+        m.SetTriangles(p.mesh.triangles, 0);
+        m.SetTriangles(p.mesh.shade, 1);
         m.bounds = new Bounds(Vector3.up, Vector3.one * 3f);
         m.UploadMeshData(true);
         return m;
@@ -127,16 +129,17 @@ public sealed class VillageCrowd : System.IDisposable
             b.seen.Clear();
             b.shadeless.Clear();
             b.shadows.Clear();
+            b.afar.Clear();
         }
         foreach (var t in things.Values) t.at.Clear();
         plainAt.Clear();
         stools.Clear();
     }
 
-    public void Person(int i, LiveNow n, bool hat, bool shades = true)
+    public void Person(int i, LiveNow n, bool hat, float metres, bool shades = true)
     {
         var b = builds[people[i].row.model];
-        Put(i, n, hat, shades ? b.seen : b.shadeless);
+        Put(i, n, hat, !shades ? b.shadeless : metres < CrowdCost.Near ? b.seen : b.afar);
     }
 
     public void Shadow(int i, LiveNow n, bool hat) => Put(i, n, hat, builds[people[i].row.model].shadows);
@@ -216,6 +219,8 @@ public sealed class VillageCrowd : System.IDisposable
             Draw(b, b.seen, layer, ShadowCastingMode.On);
             Draw(b, b.shadeless, layer, ShadowCastingMode.Off);
             Draw(b, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
+            Draw(b, b.afar, layer, ShadowCastingMode.Off);
+            Draw(b, b.afar, layer, ShadowCastingMode.ShadowsOnly, 1);
         }
         foreach (var t in things.Values)
             Many("what villagers hold", new RenderParams(thingLook) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, t.mesh, 0, t.at);
@@ -232,13 +237,13 @@ public sealed class VillageCrowd : System.IDisposable
         Graphics.RenderMeshInstanced(rp, mesh, part, at);
     }
 
-    static void Draw(Build b, Batch all, int layer, ShadowCastingMode shadows)
+    static void Draw(Build b, Batch all, int layer, ShadowCastingMode shadows, int part = 0)
     {
         if (all.at.Count == 0) return;
         all.block.SetVectorArray(nowId, Room(all.now, b.wear));
         all.block.SetVectorArray(wasId, Room(all.was, b.wear));
         all.block.SetVectorArray(whoId, Room(all.who, b.wear));
-        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, b.mesh, 0, all.at);
+        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, b.mesh, part, all.at);
     }
 
     static List<Vector4> Room(List<Vector4> of, int most)
