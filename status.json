@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T11:55:48-07:00",
+ "at": "2026-12-30T12:18:44-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,7 +76,7 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "How should villagers talk?",
   "line": "Pick one of four",
@@ -84,8 +84,14 @@
  },
  "log": [
   {
+   "title": "Worn hills cost half",
+   "line": "Build after next",
+   "at": "2026-12-30T12:01:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/worn-land/docs/research/speed/worn-land"
+  },
+  {
    "title": "Your next build comes today",
-   "line": "PC makes it now",
+   "line": "About 14:30",
    "at": "2026-12-30T11:51:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-2/docs/work/reviews/second-play-build"
   },
@@ -148,12 +154,6 @@
    "line": "PC must run it",
    "at": "2026-12-30T08:27:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/first-seen"
-  },
-  {
-   "title": "People run from the rain",
-   "line": "For next build",
-   "at": "2026-12-30T08:11:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/people-in-rain"
   }
  ]
 }
