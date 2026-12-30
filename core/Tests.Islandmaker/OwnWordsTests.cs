@@ -109,7 +109,7 @@ public class OwnWordsTests
         foreach (var p in Home())
         {
             var lines = OwnWords.Of(p);
-            Assert.That(lines.Count(l => !l.done.Any(CrewWatched.OfOne.Contains)), Is.InRange(FewestOfHome, MostOfHome), $"{p.name}, but for what is said of a parcel");
+            Assert.That(lines.Count(l => !l.done.Any(CrewWatched.OfOne.Contains) && l.first is not (CrewLacks.Mast or CrewLacks.Sitting or CrewLacks.Night)), Is.InRange(FewestOfHome, MostOfHome), $"{p.name}, but for what is said of a parcel and in the first hour");
             Assert.AreEqual(3, lines.Count(l => l.often), $"{p.name}: three everybody knows");
             Assert.IsTrue(lines.Any(l => l.once), p.name);
             Assert.IsTrue(lines.Any(l => l.hello) && lines.Any(l => l.bye), p.name);

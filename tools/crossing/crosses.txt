@@ -1630,7 +1630,6 @@ Look/IslandPlantShapesCut.cs
 Look/IslandPlantShapesDowns.cs
 Look/IslandPlantShapesGarden.cs
 Look/IslandPlantShapesGlass.cs
-Look/IslandPlantShapesOhia.cs
 Look/IslandPlantShapesGorge.cs
 Look/IslandPlantShapesHome.cs
 Look/IslandPlantShapesHomeLow.cs
@@ -1638,6 +1637,7 @@ Look/IslandPlantShapesLeafed.cs
 Look/IslandPlantShapesLeafedFells.cs
 Look/IslandPlantShapesLeafedOpen.cs
 Look/IslandPlantShapesLeafedWarm.cs
+Look/IslandPlantShapesOhia.cs
 Look/IslandPlantShapesPetals.cs
 Look/IslandPlantShapesPines.cs
 Look/IslandPlantShapesSalt.cs
@@ -2071,6 +2071,7 @@ Talk/CityVoices.cs
 Talk/ClothWords.cs
 Talk/CrewWatched.cs
 Talk/Directions.cs
+Talk/FirstHour.cs
 Talk/HandFirst.cs
 Talk/KnownHere.cs
 Talk/Murmur.cs

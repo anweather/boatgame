@@ -18,7 +18,7 @@ public sealed class VillageTalking
         this.alive = alive;
         this.book = book;
         shown = new TalkShown(alive, acting) { Asked = asked };
-        round = new TalkRound(alive.Folk) { book = book, asked = asked };
+        round = new TalkRound(alive.Folk) { book = book, asked = asked, saysHowTimePasses = FirstHour.On && alive.Number == LiveVillage.HomeNumber };
         stands = new TalkStand[alive.life.people.Count];
     }
 

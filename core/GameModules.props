@@ -672,6 +672,7 @@
     <GameModuleFile Include="$(Game)Talk/DayPlanner.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Directions.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Errands.cs"                                      Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/FirstHour.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                         Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HandFirst.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/KnownHere.cs"                                    Module="talk" />
@@ -2202,7 +2203,6 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesDowns.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGarden.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
-    <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGorge.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
@@ -2210,6 +2210,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedFells.cs"                 Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedOpen.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs"                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPetals.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
@@ -2637,6 +2638,7 @@
     <GameModuleFile Include="$(Game)City/Game/Hollow/WaysWater.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeEvenings.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeFirstLanding.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeHeadRoom.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIndoors.cs"                             Module="city" />

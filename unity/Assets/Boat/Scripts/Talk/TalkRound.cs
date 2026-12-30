@@ -12,11 +12,11 @@ public sealed class TalkRound
     public TalkSign sign = TalkSign.Fair;
     public SpokenBook book;
     public CrewLacks lacks;
-    public bool meetsFirst = true;
+    public bool meetsFirst = true, saysHowTimePasses;
     public System.Func<float, SpokenPart> partAt;
     public System.Func<int, Ask> asked;
     readonly Queue<(int person, int to, TalkKind kind, int about)> told = new();
-    readonly HashSet<int> owed = new();
+    readonly HashSet<int> owed = new(), bound = new();
     SpokenWhen when;
     readonly TalkMemory memory = new();
     readonly Dictionary<int, int> meant = new();
@@ -45,6 +45,7 @@ public sealed class TalkRound
     {
         if (person >= 0 && person < talkers.Length) told.Enqueue((person, to, kind, -1));
         else if (kind == TalkKind.Shore) owed.Add(to);
+        else if (kind == TalkKind.First) bound.Add(to);
     }
 
     public void MeetsAStranger(int person, int to, double now)
@@ -62,16 +63,41 @@ public sealed class TalkRound
         foreach (var h in hearers)
         {
             if (!owed.Contains(h.id)) continue;
-            int says = -1;
-            float least = settings.firstMetres;
-            for (int i = 0; i < stands.Count; i++)
-                if (stands[i].mood is TalkMood.Free or TalkMood.Working && folk.people[i].age != AgeBand.Child && Apart(stands[i], h) is var far && far < least) (says, least) = (i, far);
+            int says = NearestGrown(h, stands, settings.firstMetres);
             if (says < 0) continue;
             owed.Remove(h.id);
+            bound.Add(h.id);
             lastCall = now;
             sent.Add(new TalkSent(says, h.id, (int)TalkKind.Shore, shore.number, true, now));
             return;
         }
+    }
+
+    CrewLacks HowFor(int player, double now) => !saysHowTimePasses || NeverTalked ? CrewLacks.Nothing : FirstHour.Left(book, settings.HourAt(now, World.Of(folk.town.centre)), bound.Contains(player));
+
+    void SaysHowTimePasses(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
+    {
+        if (!saysHowTimePasses || now - lastCall < settings.callGapSeconds) return;
+        foreach (var h in hearers)
+        {
+            var how = HowFor(h.id, now);
+            if (how == CrewLacks.Nothing || NearestGrown(h, stands, settings.callMetres) is not (>= 0 and var says)) continue;
+            talkers[says].book = book;
+            talkers[says].when = when;
+            talkers[says].how = how;
+            if (talkers[says].HowTimePasses(now, settings) is not { } line) continue;
+            lastCall = now;
+            sent.Add(new TalkSent(says, h.id, (int)TalkKind.First, line.about, true, now));
+            return;
+        }
+    }
+
+    int NearestGrown(Hearer h, IReadOnlyList<TalkStand> stands, float least)
+    {
+        int who = -1;
+        for (int i = 0; i < stands.Count; i++)
+            if (stands[i].mood is TalkMood.Free or TalkMood.Working && folk.people[i].age != AgeBand.Child && Apart(stands[i], h) is var far && far < least) (who, least) = (i, far);
+        return who;
     }
 
     void SayWhatWasDone(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
@@ -192,6 +218,7 @@ public sealed class TalkRound
         order.Sort((a, b) => Nearest(stands[a], hearers) is var x && Nearest(stands[b], hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
         foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
+        if (!anyTalk) SaysHowTimePasses(now, stands, hearers, sent);
         if (!anyTalk && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;
     }
@@ -342,6 +369,7 @@ public sealed class TalkRound
         t.book = book;
         t.when = when;
         t.lacks = lacks;
+        t.how = t.talkingTo >= 0 && stand.mood != TalkMood.Child ? HowFor(t.talkingTo, now) : CrewLacks.Nothing;
         t.sign = Unwarned(near, now) ? sign : Speech.Danger(sign) ? TalkSign.Fair : sign;
         t.mayCall = was < 0 && !anyTalk && stand.mood != TalkMood.Child && now - lastCall >= settings.callGapSeconds;
         foreach (var said in t.Step(now, near, settings))
@@ -350,6 +378,7 @@ public sealed class TalkRound
             if (was < 0 && t.talkingTo >= 0) sent.Add(new TalkSent(i, t.talkingTo, TalkSent.Opens, -1, false, now));
             else if (t.talkingTo < 0 && was < 0 && kind != TalkKind.Nod) lastCall = now;
             if (kind == TalkKind.Weather) warned[(said.to, sign)] = now;
+            if (kind == TalkKind.Shore) bound.Add(said.to);
             int about = kind switch { TalkKind.Weather => (int)t.sign, TalkKind.Reason => stand.part, _ => said.line.about };
             sent.Add(TalkSent.Line(said, about, now));
             anyTalk |= t.talkingTo >= 0;

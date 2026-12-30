@@ -19,6 +19,7 @@ public sealed class KnownIsles
     }
 
     public readonly int seed;
+    public bool villageFirst = FirstHour.On;
     public readonly List<Isle> isles = new();
     readonly Dictionary<long, Isle> byKey = new();
     readonly WorldSites sites;
@@ -78,6 +79,13 @@ public sealed class KnownIsles
         }
     }
 
+    TalePlace VillageOverTheWater(Isle from, List<TalePlace> places)
+    {
+        if (from != Of(Chart.KeyOf(IslandPlan.Home(seed).centre)) || IslandPlan.NearIsle(seed) is not { } near) return null;
+        long village = Chart.KeyOf(near.centre);
+        return places.Find(p => p.place == village && !p.walked && !p.stormy);
+    }
+
     public ShoreTold Next(Isle from, HashSet<long> walked, AskBoat boat, float reachKm, float hour, TalkSettings s)
     {
         var places = new List<TalePlace>();
@@ -87,7 +95,7 @@ public sealed class KnownIsles
             float km = Mathf.Max(0f, World.Distance(from.centre, i.centre) - i.half) / 1000f;
             if (km <= reachKm) places.Add(new TalePlace { place = i.key, biome = i.biome, signs = i.signs, metresAway = World.Offset(from.centre, i.centre), kmByBoat = km, walked = walked.Contains(i.key), stormy = i.stormy });
         }
-        var nearest = Tales.Nearest(places, reachKm);
+        var nearest = (villageFirst ? VillageOverTheWater(from, places) : null) ?? Tales.Nearest(places, reachKm);
         if (nearest == null) return null;
         nearest.lived = Lived(Of(nearest.place));
         var tale = Tales.Next(new[] { nearest }, boat, reachKm, hour, s);

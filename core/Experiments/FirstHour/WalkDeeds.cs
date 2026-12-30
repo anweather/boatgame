@@ -19,7 +19,7 @@ public sealed partial class Walk
     Vector2 board, stall, fire, mast;
     PlayedSea sea;
     List<AskPlace> places;
-    bool masted = true, mastKnown;
+    bool masted = true, toldOfTheMast;
 
     static Vector2 Flat(Vector3 p) => new(p.x, p.z);
 
@@ -122,7 +122,7 @@ public sealed partial class Walk
     {
         near = new HomeSea(places = PlayedSea.PlacesOf(seed));
         asks = new CrewAsks(seed, near) { givesTheRaft = true, eachToAnotherShore = true };
-        isles = new KnownIsles(seed, pace);
+        isles = new KnownIsles(seed, pace) { villageFirst = mended };
         sea = PlayedSea.Of(seed);
         nuts = Coconuts.Lying(home, seed);
         walked.Add(Chart.KeyOf(cay.centre));
@@ -161,6 +161,7 @@ public sealed partial class Walk
         Meets(Kind.Sees, "the dock, a village on stilts, people");
         Passes(4.0);
         if (Nearest(14f) >= 0) Talks(14f);
+        if (toldOfTheMast) Mends();
         int idle = 0;
         while (!Over)
         {
@@ -168,6 +169,12 @@ public sealed partial class Walk
             LaysTheHands();
             Goes(board);
             if (Meets(Kind.Sees, "the board with its tokens")) Passes(Reads);
+            if (sleeps && Dark)
+            {
+                Goes(fire);
+                LiesDown();
+                continue;
+            }
             if (ShoreJob() || HandJob() || Shops() || Mends() || Trip() || ToldShore() || Fishing()) continue;
             if (AsksRound()) idle = 0;
             else Strolls(idle++);
@@ -293,24 +300,22 @@ public sealed partial class Walk
 
     int listened;
 
+    void LiesDown()
+    {
+        Notes(Kind.Waits, "everybody lies down till it is light");
+        var seats = new SitTogether();
+        while ((SkyHour > 18f || SkyHour < 5.5f) && !Over)
+        {
+            seats.Seats(players, players, 0, Tick);
+            double to = seats.StepAshore(players, players, 0, 0, PassingTime.Why.None, Tick, PassingTime.FastestByDefault, world, PassingTime.NextLight(world, pace, (float)shift));
+            Passes(Tick, Math.Max(1.0, (to - world) / Tick));
+            if (seats.passing.Held) seats = new SitTogether();
+        }
+        Notes(Kind.Sees, "a new day");
+    }
+
     void Strolls(int idle)
     {
-        if (sits && Dark && Nearest(60f) < 0)
-        {
-            Goes(fire);
-            Notes(Kind.Waits, "everybody lies down till it is light");
-            var seats = new SitTogether();
-            while (Dark && !Over)
-            {
-                seats.Seats(players, players, 0, Tick);
-                double to = seats.StepAshore(players, players, players, 0, PassingTime.Why.None, Tick, PassingTime.FastestByDefault, world, PassingTime.NextLight(world, pace, (float)shift));
-                double by = Math.Max(1.0, (to - world) / Tick);
-                Passes(Tick, by);
-                if (seats.passing.Held) seats = new SitTogether();
-            }
-            Meets(Kind.Sees, "a new day over the village");
-            return;
-        }
         Goes(idle % 2 == 0 ? fire : stall);
         Notes(Kind.Waits, "nothing is asked, nobody is up: walking about");
         Passes(30.0);
@@ -322,6 +327,8 @@ public sealed partial class Walk
         if (far.Count == 0 || waits && Dark) return false;
         far.RemoveAll(a => !Do(TradeAct.Token, HomeSea.Home, a.id).done);
         if (far.Count == 0) return false;
+        round.Tells(-1, 0, TalkKind.First);
+        Passes(12.0);
         Meets(Kind.Does, $"a job over the water: {string.Join(", ", far.Select(a => $"{Wanted(a).need} {Wanted(a).what}"))}");
         if (far.Exists(Parcels.Is)) Meets(Kind.Given, "a parcel for somebody on another island");
         int place = far.Exists(Parcels.Is) ? AskPlaces.Near : places.Where(p => p.key != HomeSea.Home && p.goods.Contains(Wanted(far[0]).what)).OrderBy(p => World.Distance(p.at, home.DockHead)).First().key;
@@ -344,6 +351,7 @@ public sealed partial class Walk
             Meets(Kind.Sees, $"a shore with nobody on it: {isle.biome}");
             foreach (var a in far) Gathers(Wanted(a));
         }
+        if (sleeps && Dark) LiesDown();
         Passes(CastsOff);
         Crosses(places.Find(p => p.key == place).at, home.DockHead, HomeIsle, "home comes up");
         if (Over) return true;

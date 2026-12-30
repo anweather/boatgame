@@ -23,8 +23,9 @@ public static class Program
     static void Prints(int seed, string crew)
     {
         var w = new Walk(seed, crew[0] - '0', crew.Contains('s'), crew.Contains('d'), crew.Contains('m'));
+        string who = $"# world {seed}, {(w.players == 1 ? "alone" : "two")}{(w.sits ? ", they know to sit" : "")}{(w.waits ? ", they sail by day" : "")}{(w.mended ? ", mended" : "")}";
         w.Plays();
-        Console.WriteLine($"# world {seed}, {(w.players == 1 ? "alone" : "two")}{(w.sits ? ", they know to sit" : "")}{(w.waits ? ", they sail by day" : "")}{(w.mended ? ", mended" : "")}");
+        Console.WriteLine(who);
         foreach (var m in w.book) Console.WriteLine($"{Walk.Minute(m.played),5} {Clock(m.hour)} {m.kind,-7} {m.where}: {m.what}");
         Console.WriteLine("minutes: " + string.Join(" ", w.minutes.Select(m => $"{m.played / 60.0:0}:{Clock(m.hour)}/{m.near}/{m.village}/{m.sun:0}")));
         double last = 0.0;

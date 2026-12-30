@@ -39,6 +39,8 @@ public sealed class VillageHands
 
     public void TellTheShore(int to) => Tell(-1, to, TalkKind.Shore);
 
+    public void SetsOut(int to) => Tell(-1, to, TalkKind.First);
+
     public void ComesTo(int person, string deed)
     {
         if (Came.Count < 64) Came.Enqueue((person, deed));
