@@ -74,11 +74,11 @@ New in the rule: the land first stood higher than it does today, or low islands 
 
 - `OldLandTests` (10) pass; `unity-compile` says all 79 assemblies compile; the lint says no errors.
 - The core's plain tests with the switch off: two fail, `FilledGroundLookTests` (the bone city's ground) and `CityLandmarksTests` (seed 1's cliff city), and both fail the same way on `develop`. `NoStoneInTheAirTests` and `TwoWorldsLandFirstTests` are so slow here that they were stopped with every finished case green (15, the same as on `develop`, and 7), and so were the ends of the island maker's and the islands' suites; the classes that touch this were then run one by one, whole. Of the tools' tests, those of the ashore bench, the crossing, the work, the checks and the erosion page were run: 212 pass.
-- **Not seen in Unity**, and not walked by a body.
+- Seen in the real game and walked on 29 December 2026: [in-unity.md](in-unity.md). Mended there: `f0e5265f1` (rust tablelands stay as today, green ground is not worn to sand, no lake spills over a gorge's wall) and `9c702b48b` (the broken cliffs leave the path to the view alone). **Still open: holes in the pine island's hill.**
 
 ## What comes next
 
-1. The PC takes these same pictures in the real game (`-old-land`), and the frame on a jungle island from the shore and from the ridge.
+1. Close the holes in the pine island's hill ([in-unity.md](in-unity.md), "Still broken").
 2. The user looks.
 3. Then perhaps: the big islands; ponds behind a hard ledge, to give some lakes back; more on the pines' and organ pipes' tops.
 
