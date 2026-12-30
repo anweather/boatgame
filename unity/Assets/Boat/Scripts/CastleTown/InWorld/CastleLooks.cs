@@ -9,7 +9,7 @@ public sealed class CastleLooks
 
     public static string Of(CastleStuff stuff) => stuff switch
     {
-        CastleStuff.Ashlar => CityLooks.TuffCourse,
+        CastleStuff.Ashlar => CityLooks.SaltCourse,
         CastleStuff.Rubble or CastleStuff.Rock => CityLooks.LimedGrey,
         CastleStuff.Plaster => CityLooks.Limewash,
         CastleStuff.Timber => CityLooks.DarkWood,
@@ -28,6 +28,14 @@ public sealed class CastleLooks
         CastleStuff.Water => Water,
         CastleStuff.Lamp => Lamp,
         _ => Plain,
+    };
+
+    public static float Size(CastleStuff stuff) => stuff switch
+    {
+        CastleStuff.Ashlar => 1.25f,
+        CastleStuff.Setts => 0.5f,
+        CastleStuff.Rubble => 0.65f,
+        _ => 1f,
     };
 
     public static bool AtEveryDistance(string look) => look is Water or Lamp;

@@ -10,8 +10,9 @@ public sealed class CastleWoods : IWildWood
     readonly CastlePlan plan;
     readonly List<CastleTree> trees;
     readonly Func<Vector2, bool> gone;
+    readonly KeptGround paved;
 
-    public CastleWoods(CastlePlan plan, List<CastleTree> trees, Func<Vector2, bool> gone) => (this.plan, this.trees, this.gone) = (plan, trees, gone);
+    public CastleWoods(CastlePlan plan, List<CastleTree> trees, KeptGround paved, Func<Vector2, bool> gone) => (this.plan, this.trees, this.paved, this.gone) = (plan, trees, paved, gone);
 
     public void Clear(PlantedIsland planted)
     {
@@ -19,7 +20,7 @@ public sealed class CastleWoods : IWildWood
 
     public bool Bare(Vector2 at)
     {
-        if (gone != null && gone(at) || plan.InTown(at) || plan.InHold(at) || plan.land.stream.Off(at) < Beside) return true;
+        if (gone != null && gone(at) || paved.Kept(at) || plan.InTown(at) || plan.InHold(at) || plan.land.stream.Off(at) < Beside) return true;
         foreach (var w in plan.ways)
             if (w.line.Off(at) < w.half + Beside) return true;
         return CastleTrees.Cleared(plan, at) > 0f;

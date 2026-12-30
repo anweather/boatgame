@@ -5,7 +5,8 @@ using UnityEngine;
 // What the castle town's people laid on their ground, as shapes for the game (#1824): setts, flags, trodden earth and ploughed strips lying a finger's breadth over the island's own ground on its own grid, cut along their edges; and the stream's and the moat's water. The game's ground knows nothing of them.
 public sealed class CastlePaving
 {
-    public const float Over = 0.03f, OverMid = 0.06f, OverFar = 0.3f, Narrow = 0.05f;
+    public const float Over = 0.03f, OverMid = 0.06f, OverFar = 0.3f, Narrow = 0.05f, Beside = 0.6f, Clear = -1.5f;
+    public const int Finer = 2;
 
     enum Laid { Flags, Setts, Earth, Field }
 
@@ -17,6 +18,8 @@ public sealed class CastlePaving
         public Spot(Vector3 at, float flags, float setts, float earth, float field) => (this.at, this.flags, this.setts, this.earth, this.field) = (at, flags, setts, earth, field);
 
         public float Of(Laid what) => what == Laid.Flags ? flags : what == Laid.Setts ? setts : what == Laid.Earth ? earth : field;
+
+        public Laid? Top => flags > 0f ? Laid.Flags : setts > 0f ? Laid.Setts : earth > 0f ? Laid.Earth : field > 0f ? Laid.Field : null;
 
         public static Spot Between(in Spot a, in Spot b, float t) => new(Vector3.Lerp(a.at, b.at, t), Mathf.Lerp(a.flags, b.flags, t), Mathf.Lerp(a.setts, b.setts, t), Mathf.Lerp(a.earth, b.earth, t), Mathf.Lerp(a.field, b.field, t));
     }
@@ -31,21 +34,90 @@ public sealed class CastlePaving
         m.Set(CastleMason.Flat);
         m.solid = false;
         m.step = 5;
-        var spots = new Spot[CastleGround.Wide * CastleGround.Deep];
-        Parallel.For(0, CastleGround.Deep, j =>
-        {
-            for (int i = 0; i < CastleGround.Wide; i++) spots[j * CastleGround.Wide + i] = Asked(i, j);
-        });
-        Grid(spots, 1, CastleSeen.Near, Over);
-        Grid(spots, 1, CastleSeen.Mid, OverMid);
-        Grid(spots, 2, CastleSeen.Far, OverFar);
+        var (spots, cut) = Spots(plan);
+        Grid(spots, cut, 1, CastleSeen.Near, Over);
+        Grid(spots, cut, 1, CastleSeen.Mid, OverMid);
+        Grid(spots, null, 2, CastleSeen.Far, OverFar);
         Waters();
         m.solid = true;
     }
 
-    Spot Asked(int i, int j)
+    static (Spot[] spots, Spot[][] cut) Spots(CastlePlan plan)
     {
-        var p = new Vector2(CastleGround.West + i * CastleGround.Cell, CastleGround.South + j * CastleGround.Cell);
+        var spots = new Spot[CastleGround.Wide * CastleGround.Deep];
+        var cut = new Spot[spots.Length][];
+        Parallel.For(0, CastleGround.Deep, j =>
+        {
+            for (int i = 0; i < CastleGround.Wide; i++) spots[j * CastleGround.Wide + i] = Asked(plan, new Vector2(CastleGround.West + i * CastleGround.Cell, CastleGround.South + j * CastleGround.Cell), plan.ground.At(i, j));
+        });
+        Parallel.For(0, CastleGround.Deep - 1, j =>
+        {
+            for (int i = 0; i + 1 < CastleGround.Wide; i++)
+                if (Edged(Corners(spots, i, j, 1))) cut[j * CastleGround.Wide + i] = Parted(plan, Corners(spots, i, j, 1));
+        });
+        return (spots, cut);
+    }
+
+    static (Spot a, Spot b, Spot c, Spot d) Corners(Spot[] spots, int i, int j, int by) =>
+        (spots[j * CastleGround.Wide + i], spots[j * CastleGround.Wide + i + by], spots[(j + by) * CastleGround.Wide + i], spots[(j + by) * CastleGround.Wide + i + by]);
+
+    static bool Edged((Spot a, Spot b, Spot c, Spot d) of)
+    {
+        for (var what = Laid.Flags; what <= Laid.Field; what++)
+        {
+            float least = Mathf.Min(Mathf.Min(of.a.Of(what), of.b.Of(what)), Mathf.Min(of.c.Of(what), of.d.Of(what))), most = Mathf.Max(Mathf.Max(of.a.Of(what), of.b.Of(what)), Mathf.Max(of.c.Of(what), of.d.Of(what)));
+            if (least > 0f) return false;
+            if (most > Clear) return true;
+        }
+        return false;
+    }
+
+    static Spot[] Parted(CastlePlan plan, (Spot a, Spot b, Spot c, Spot d) of)
+    {
+        const int side = Finer + 1;
+        var parts = new Spot[side * side];
+        for (int k = 0; k < parts.Length; k++)
+        {
+            float u = k % side / (float)Finer, v = k / side / (float)Finer;
+            Vector3 a = of.a.at, b = of.b.at, c = of.c.at, d = of.d.at, at = u + v <= 1f ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1f - u) + (b - d) * (1f - v);
+            parts[k] = Asked(plan, new Vector2(at.x, at.z), at.y);
+        }
+        return Uniform(parts) ? null : parts;
+    }
+
+    static bool Uniform(Spot[] parts)
+    {
+        foreach (var p in parts)
+            if (p.Top != parts[0].Top) return false;
+        return true;
+    }
+
+    public static KeptGround Bare(CastlePlan plan)
+    {
+        var (spots, cut) = Spots(plan);
+        const float cell = CastleGround.Cell / Finer;
+        var kept = new KeptGround(new Vector2(CastleGround.West, CastleGround.South), new Vector2(CastleGround.East, CastleGround.North), cell);
+        Parallel.For(0, CastleGround.Deep - 1, j =>
+        {
+            for (int i = 0; i + 1 < CastleGround.Wide; i++)
+            {
+                var (a, b, c, d) = Corners(spots, i, j, 1);
+                var parts = cut[j * CastleGround.Wide + i];
+                for (int k = 0; k < Finer * Finer; k++)
+                {
+                    int x = k % Finer, z = k / Finer;
+                    var spot = parts != null ? parts[z * (Finer + 1) + x] : Spot.Between(Spot.Between(a, b, x / (float)Finer), Spot.Between(c, d, x / (float)Finer), z / (float)Finer);
+                    float off = Mathf.Max(spot.flags, Mathf.Max(spot.setts, spot.earth)) + Beside;
+                    if (Stuff(plan, Laid.Field, new Vector2(spot.at.x, spot.at.z)).Item1 != CastleStuff.Grass) off = Mathf.Max(off, spot.field);
+                    kept.cells[(j * Finer + z + 2) * kept.wide + i * Finer + x + 2] = (byte)(255f * Mathf.Clamp01(0.5f + off * 0.5f / cell));
+                }
+            }
+        });
+        return kept;
+    }
+
+    static Spot Asked(CastlePlan plan, Vector2 p, float high)
+    {
         float setts = -4f, flags = -4f, earth = -4f, field;
         foreach (var w in plan.ways)
         {
@@ -60,7 +132,6 @@ public sealed class CastlePaving
             else setts = Mathf.Max(setts, off);
         }
         (setts, flags, earth, field) = CastleGrounds.Laid(plan, p, setts, flags, earth, -4f);
-        float high = plan.ground.At(i, j);
         return high < 0.1f ? new Spot(new Vector3(p.x, high, p.y), -4f, -4f, -4f, -4f) : new Spot(new Vector3(p.x, high, p.y), flags, setts, earth, field);
     }
 
@@ -75,15 +146,25 @@ public sealed class CastlePaving
         return CastleLine.Holds(ring, p) ? least : -least;
     }
 
-    void Grid(Spot[] spots, int by, CastleSeen seen, float over)
+    void Grid(Spot[] spots, Spot[][] cut, int by, CastleSeen seen, float over)
     {
         for (int j = 0; j + by < CastleGround.Deep; j += by)
             for (int i = 0; i + by < CastleGround.Wide; i += by)
             {
-                Spot a = spots[j * CastleGround.Wide + i], b = spots[j * CastleGround.Wide + i + by], c = spots[(j + by) * CastleGround.Wide + i], d = spots[(j + by) * CastleGround.Wide + i + by];
-                Cut(new List<Spot> { a, b, c }, seen, over);
-                Cut(new List<Spot> { b, d, c }, seen, over);
+                var parts = cut?[j * CastleGround.Wide + i];
+                if (parts == null) Square(Corners(spots, i, j, by), seen, over);
+                for (int k = 0; parts != null && k < Finer * Finer; k++)
+                {
+                    int first = k / Finer * (Finer + 1) + k % Finer;
+                    Square((parts[first], parts[first + 1], parts[first + Finer + 1], parts[first + Finer + 2]), seen, over);
+                }
             }
+    }
+
+    void Square((Spot a, Spot b, Spot c, Spot d) of, CastleSeen seen, float over)
+    {
+        Cut(new List<Spot> { of.a, of.b, of.c }, seen, over);
+        Cut(new List<Spot> { of.b, of.d, of.c }, seen, over);
     }
 
     void Cut(List<Spot> left, CastleSeen seen, float over)
@@ -114,7 +195,7 @@ public sealed class CastlePaving
     {
         var middle = Vector3.zero;
         foreach (var s in of) middle += s.at / of.Count;
-        var (stuff, tint) = Stuff(what, new Vector2(middle.x, middle.z));
+        var (stuff, tint) = Stuff(plan, what, new Vector2(middle.x, middle.z));
         m.Use(stuff, tint, seen);
         Vector3 up = Vector3.up * over, first = of[0].at + up;
         for (int k = 1; k + 1 < of.Count; k++)
@@ -124,7 +205,7 @@ public sealed class CastlePaving
         }
     }
 
-    (CastleStuff, Color32) Stuff(Laid what, Vector2 p)
+    static (CastleStuff, Color32) Stuff(CastlePlan plan, Laid what, Vector2 p)
     {
         if (what == Laid.Flags) return (CastleStuff.Flags, new Color32(150, 144, 130, 255));
         if (what == Laid.Setts) return (CastleStuff.Setts, new Color32(124, 118, 108, 255));

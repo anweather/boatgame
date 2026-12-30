@@ -101,8 +101,48 @@ public class CastleInWorldTests
         TestContext.Out.WriteLine($"{trees.Count} trees, {trees.Count(p => p.kind == IslandPlant.RedPine)} pines, {trees.Count(p => p.kind == IslandPlant.Oak)} oaks");
         Assert.That(trees.Count(p => p.kind == IslandPlant.RedPine), Is.GreaterThan(600));
         Assert.That(trees.Count(p => p.kind == IslandPlant.Oak), Is.GreaterThan(25));
+        Assert.That(laid.pieces.Where(p => p.kind == IslandPlant.StormLeft).Any(p => isle.Paved.Kept(p.Local)), Is.False, "the storm's leavings lie on the quay");
         foreach (var t in trees)
             foreach (var w in plan.Value.ways) Assert.That(w.line.Off(t.Local), Is.GreaterThan(w.half * 0.8f), $"a {t.kind} in {w.name} at {t.Local}");
+    }
+
+    [Test]
+    public void NoGrassGrowsInAStreetOrASquareAndItGrowsInTheWood()
+    {
+        var bare = CastlePaving.Bare(plan.Value);
+        foreach (var w in plan.Value.ways)
+            for (float t = 1f; t < w.line.Length; t += 1f)
+                if (CastleGround.Near(w.line.At(t)) && plan.Value.ground.High(w.line.At(t)) > 0.4f) Assert.That(bare.Kept(w.line.At(t)), $"grass in {w.name} at {w.line.At(t)}");
+        foreach (var s in plan.Value.squares) Assert.That(bare.Kept(s.Middle), $"grass in {s.name}");
+        Assert.That(bare.Kept(new Vector2(260f, 260f)), Is.False);
+    }
+
+    [Test]
+    public void AnAlleyIsPavedAlongItsWholeMiddle()
+    {
+        var laid = new CastleMason();
+        new CastlePaving(plan.Value, laid).Lay();
+        var over = new Dictionary<(int, int), List<CastleFace>>();
+        foreach (var f in laid.faces.Where(f => (f.seen & CastleSeen.Near) != 0))
+        {
+            Vector3 lo = Vector3.Min(f.a, Vector3.Min(f.b, f.c)), hi = Vector3.Max(f.a, Vector3.Max(f.b, f.c));
+            for (int x = Mathf.FloorToInt(lo.x); x <= hi.x; x++)
+                for (int z = Mathf.FloorToInt(lo.z); z <= hi.z; z++)
+                {
+                    if (!over.TryGetValue((x, z), out var its)) over[(x, z)] = its = new List<CastleFace>();
+                    its.Add(f);
+                }
+        }
+        int asked = 0, open = 0;
+        foreach (var w in plan.Value.ways.Where(w => w.alley))
+            for (float t = 1f; t < w.line.Length - 1f; t += 0.5f)
+            {
+                var p = w.line.At(t);
+                asked++;
+                if (!over.TryGetValue((Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y)), out var its) || !its.Any(f => CastleLine.Holds(new[] { new Vector2(f.a.x, f.a.z), new Vector2(f.b.x, f.b.z), new Vector2(f.c.x, f.c.z) }, p))) open++;
+            }
+        TestContext.Out.WriteLine($"{open} of {asked} places in alleys open, {laid.faces.Count} faces of paving");
+        Assert.That(open, Is.LessThan(asked / 200));
     }
 
     [Test]
