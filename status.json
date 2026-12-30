@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T16:37:25-07:00",
+ "at": "2026-12-30T16:55:10-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 14,
+ "workers": 13,
  "ask": {
   "title": "Run the phone speed test",
   "line": "One minute",
   "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
  },
  "log": [
+  {
+   "title": "City streets lie smooth",
+   "line": "In a later build",
+   "at": "2026-12-30T16:39:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/city-ground/docs/work/reviews/city-ground"
+  },
   {
    "title": "Your new build is ready",
    "line": "Play it now",
@@ -148,12 +154,6 @@
    "line": "Looks the same",
    "at": "2026-12-30T13:21:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/home-and-bay/docs/research/speed/home-and-bay"
-  },
-  {
-   "title": "A weaver sails with you",
-   "line": "In a later build",
-   "at": "2026-12-30T13:20:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along-second/docs/work/reviews/somebody-comes-along-second"
   }
  ]
 }
