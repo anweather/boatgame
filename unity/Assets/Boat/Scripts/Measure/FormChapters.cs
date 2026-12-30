@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 
-// The chapters a recording of the shaders' forms is kept in (FormsRecorded), in the order the game makes them ready (WarmAhead): home first (its views, then a walk played by a script, then home in every weather), then what is seen from far off within ten minutes of a new game, then what is met later. Each names the bench's views it is recorded in (BenchViews); a great city's are its kilometres and hours, and one in another weather is the view, @, the weather's word (WeathersNamed) and the hour.
+// The chapters a recording of the shaders' forms is kept in (FormsRecorded), in the order the game makes them ready (WarmAhead): home first (its views, then a walk played by a script, then home in every weather), then what is seen from far off within ten minutes of a new game, then what is met later, each great city of the world stood in among it (played by a script too, CitiesTried). Each names the bench's views it is recorded in (BenchViews); a great city's are its kilometres and hours, and one in another weather is the view, @, the weather's word (WeathersNamed) and the hour.
 public static class FormChapters
 {
-    public const string Played = "played", Walk = "walk", Weather = "weather";
+    public const string Played = "played", Walk = "walk", Weather = "weather", Cities = "cities";
     public const int PlayedAt = 90;
 
     public static readonly FormChapter[] All =
@@ -25,6 +25,7 @@ public static class FormChapters
         new FormChapter("night", new[] { "village-night", "dock-night", "torch-night", "midnight-sea", "glass-night", "fog-night", "city-8km-h22" }),
         new FormChapter("near-village", new[] { "near-isle", "near-isle-ashore" }),
         new FormChapter("city", new[] { "city-2.4km-h12", "city-1km-h12", "city-0.4km-h12", "city-1km-h18.3", "city-1km-h22" }),
+        new FormChapter(Cities, new string[0]),
         new FormChapter("under", new[] { "reef-under", "looking-down" }),
         new FormChapter("places", new[] { "forest-under", "falls-pool", "falls-sea", "shrine", "ridge-flank", "cliff-foot", "gorge-pool", "door-bay", "door-arch", "ice-wall", "ice-close", "valley-meadow", "valley-fire" }),
         new FormChapter("ship-and-spells", new[] { "ship-wheel", "ship-side", "ship-fire", "castles", "cast-meteor", "cast-wave", "cast-bolt", "cast-berg" }),
