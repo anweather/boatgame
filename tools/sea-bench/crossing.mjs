@@ -9,6 +9,7 @@ import { bearing, inputs as skyInputs, lookOf, tools } from '../sky-bench/bench.
 import { camera, linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
 
 const toneCurve = resolve(dirname(fileURLToPath(import.meta.url)), '../../unity/Assets/Boat/Scripts/Sky/ToneCurve.cs');
+const both = (a, b) => ({ ...b, ...Object.fromEntries(['separate_images', 'separate_samplers'].map((k) => [k, [...(b[k] ?? []), ...(a[k] ?? []).filter((x) => !(b[k] ?? []).some((y) => y.binding === x.binding))]])) });
 const sides = { vertices: 1, triangles: 1 };
 
 function seen(view, fine) {
@@ -49,7 +50,7 @@ export function drawMoments(view, times, folder, fine, tag) {
   const facts = [];
   jobs.forEach((j, n) => {
     const sea = seas[n], crossing = read(j.into, 'crossing.json'), eye = sea.globals._WorldSpaceCameraPos;
-    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share) });
+    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3) });
     for (const name of ['solid', 'lit', 'graded', 'toned']) seq.target(`${name}${n}`, wide, high);
     seq.lines.push(`depth solidDeep${n} ${wide} ${high}`, `depth deep${n} ${wide} ${high}`);
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
@@ -59,10 +60,18 @@ export function drawMoments(view, times, folder, fine, tag) {
     for (const name of ['met', 'sign', 'path']) mesh(`${name}${n}`, j.into, name);
     const raft = sea.globals._BenchRaft?.[0] ?? 0;
     if (raft) mesh(`raft${n}`, j.into, 'raft');
+    (crossing.rocks ?? []).forEach((r, k) => {
+      for (const [name, file] of [[`rock${n}x${k}`, `rock${k}`], [`rockfoam${n}x${k}`, `rock${k}foam`]].slice(0, r.foam ? 2 : 1)) {
+        for (const kind of Object.keys(sides)) writeFileSync(join(seq.folder, `${name}-${kind}.bin`), readFileSync(join(j.into, `${file}-${kind}.bin`)));
+        seq.lines.push(`mesh ${name} ${name}-vertices.bin ${name}-triangles.bin ${name.startsWith('rockfoam') ? '3,4' : '3,4,4'}`);
+      }
+      if (r.foam) seq.texture(`plan${n}x${k}`, { dims: 2, width: 48, height: 48, depth: 1, mips: 1, channels: 2, wrap: 'clamp', filter: 'linear', data: new Float32Array(new Uint8Array(readFileSync(join(j.into, `rock${k}-plan.f32`))).buffer) });
+    });
     const lit = { _BenchProbe: 'probe', _CloudShadowTex: 'shadows' };
     for (const [into, deep] of [[`solid${n}`, `solidDeep${n}`], [`lit${n}`, `deep${n}`]]) {
       seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [into], images: { _BenchBehind: 'behind' } });
       seq.step('met.vert.spv', 'met', reflects.met, { globals: g, outputs: [into], depth: deep, draw: { mesh: `met${n}`, count: crossing.met } });
+      (crossing.rocks ?? []).forEach((r, k) => seq.step('rock.vert.spv', 'rock', reflects.rockSeen, { globals: { ...g, ...r.globals }, outputs: [into], images: lit, depth: deep, draw: { mesh: `rock${n}x${k}`, count: r.count } }));
       if (raft) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: 0 }, outputs: [into], depth: deep, draw: { mesh: `raft${n}`, count: raft } });
     }
     const drawn = seaProgram(t, spv, seaKeywordOf(g));
@@ -70,6 +79,7 @@ export function drawMoments(view, times, folder, fine, tag) {
       globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
       images: { ...lit, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `solid${n}`, _CameraDepthTexture: `solidDeep${n}` },
     });
+    (crossing.rocks ?? []).forEach((r, k) => r.foam && seq.step('rockfoam.vert.spv', 'rockfoam', both(reflects.rockfoam, reflects.rockfoamSeen), { globals: { ...g, ...r.globals }, outputs: [`lit${n}`], images: { ...lit, _RockPlan: `plan${n}x${k}` }, depth: `deep${n}`, draw: { mesh: `rockfoam${n}x${k}`, count: r.foam }, mix: true }));
     for (const s of crossing.signs) seq.step('sign.vert.spv', 'sign', reflects.signSeen, { globals: { ...g, ...s.globals }, outputs: [`lit${n}`], depth: `deep${n}`, draw: s.mesh === 'path' ? { mesh: `path${n}`, count: crossing.path } : { mesh: `sign${n}`, count: crossing.cards }, images: lit, mix: true });
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: [`toned${n}`], images: { _BlitTexture: `lit${n}` } });
     seq.lines.push(`save toned${n} toned${n}.f32`);

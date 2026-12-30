@@ -76,7 +76,7 @@ public sealed class Strip
 
 public sealed class SeaSeen
 {
-    public const float BirdsSeen = 750f, GullsSeen = 1100f, Heard = 220f, Abeam = 420f, ShipSeen = LaneMeetings.Meets, LandNear = 1500f, Eye = 2.5f;
+    public const float BirdsSeen = 750f, GullsSeen = 1100f, Heard = 220f, SurfHeard = 560f, LampSeen = 1900f, KeptFire = 5400f, TallSeen = 1300f, Abeam = 420f, ShipSeen = LaneMeetings.Meets, LandNear = 1500f, Eye = 2.5f;
 
     readonly int world;
     readonly PaceSettings pace;
@@ -101,13 +101,15 @@ public sealed class SeaSeen
 
     static string SignOf(SeaOnTheWay.Laid l) => l.order switch { LaidOrder.Gate or LaidOrder.Row => "R", LaidOrder.Seals => "L", LaidOrder.Shoal => "G", _ => "M" };
 
+    static bool Tall(int world, SeaOnTheWay.Laid l) => l.what is LaidThing.Rock or LaidThing.Arch && SeaRockOf.Of(world, l).Tall;
+
     static string Says(SeaOnTheWay.Laid l) => l.order switch { LaidOrder.Gate => "two rocks" + (l.what == LaidThing.Seals ? ", seals on one" : ""), LaidOrder.Row => "a row of rocks" + (l.what == LaidThing.Seals ? ", seals on the last" : ""), LaidOrder.Seals => "seals on a rock", LaidOrder.Shoal => "gulls over a shoal", _ => "a mast standing out of the water" };
 
     static string Choice(SeaOnTheWay.Laid l) => l.order switch { LaidOrder.Gate => "between them or round?", LaidOrder.Row => "which side of the row?", LaidOrder.Seals => "close by, or leave them?", LaidOrder.Shoal => "up to them and fish?", _ => "stop and dive, or not?" };
 
     public static bool Day(float hour) => hour is >= 5.6f and < 18.7f;
 
-    public Strip Of(PassageSailed p, bool ordered)
+    public Strip Of(PassageSailed p, bool ordered, bool lamps = true, bool fires = false)
     {
         var s = new Strip { p = p, near = new bool[p.way.Count] };
         long from = isles.isles.OrderBy(i => KnownIsles.FromShore(i, p.from)).First().key;
@@ -119,12 +121,38 @@ public sealed class SeaSeen
         if (p.thing != null && p.thing != HalfWay.Whale) Thing(s, p.thingAt, p.thing == HalfWay.Gulls ? GullsSeen : BirdsSeen, "H", p.thing, "go to it?", p.thing != HalfWay.Gulls);
         if (ordered)
             foreach (var l in laid.all)
-                if (l.birds && p.way.Any(m => World.Distance(m.at, l.at) < GullsSeen) && laid.Stands(l)) Thing(s, l.at, l.what == LaidThing.Gulls ? GullsSeen : BirdsSeen, SignOf(l), Says(l), Choice(l), l.what is LaidThing.Mast or LaidThing.Seals);
+                if (l.what == LaidThing.Fisher)
+                {
+                    if (lamps && p.way.Any(m => World.Distance(m.at, l.at) < LampSeen) && laid.Stands(l)) Lamp(s, l.at);
+                }
+                else if (l.birds && p.way.Any(m => World.Distance(m.at, l.at) < TallSeen) && laid.Stands(l)) Thing(s, l.at, l.what == LaidThing.Gulls ? GullsSeen : Tall(world, l) ? TallSeen : BirdsSeen, SignOf(l), Says(l), Choice(l), l.what != LaidThing.Gulls, l.what == LaidThing.Mast ? Heard : SurfHeard);
+        if (fires) Fires(s, from);
         s.met.Sort((a, b) => a.sample.CompareTo(b.sample));
         return s;
     }
 
-    static void Thing(Strip s, Vector2 at, float seen, string sign, string what, string choice, bool sounds)
+    static void Lamp(Strip s, Vector2 at)
+    {
+        var way = s.p.way;
+        int closest = Enumerable.Range(0, way.Count).OrderBy(k => World.Distance(way[k].at, at)).First(), first = -1;
+        for (int k = 0; k <= closest && first < 0; k++)
+            if (FisherAtNight.Out(way[k].hour) && !Day(way[k].hour) && World.Distance(way[k].at, at) < LampSeen) first = k;
+        if (first < 0) return;
+        s.met.Add(new Met(first, "F", "a lamp on the water: a fisher at anchor", "up to it, and hail?"));
+        for (int k = first; k <= closest; k++) s.near[k] = true;
+    }
+
+    void Fires(Strip s, long from)
+    {
+        if (!s.p.Homeward) return;
+        var way = s.p.way;
+        int first = Enumerable.Range(0, way.Count).FirstOrDefault(k => !Day(way[k].hour) && World.Distance(way[k].at, s.p.to) < KeptFire, -1);
+        if (first < 0) return;
+        s.met.Add(new Met(first, "f", "home's great lamp over the trees", "steer by it"));
+        for (int k = first; k < way.Count; k++) s.near[k] |= !Day(way[k].hour);
+    }
+
+    static void Thing(Strip s, Vector2 at, float seen, string sign, string what, string choice, bool sounds, float heard = Heard)
     {
         var way = s.p.way;
         int closest = 0, first = -1;
@@ -134,7 +162,7 @@ public sealed class SeaSeen
         for (int k = 0; k <= closest && first < 0; k++)
         {
             float off = World.Distance(way[k].at, at);
-            if (Day(way[k].hour) ? off < seen : sounds && off < Heard) first = k;
+            if (Day(way[k].hour) ? off < seen : sounds && off < heard) first = k;
         }
         if (first < 0) return;
         bool byEar = !Day(way[first].hour);
@@ -260,6 +288,15 @@ public static class Strips
         }).ToList();
         foreach (var (world, strips) in worlds) File.WriteAllLines(Path.Combine(into, $"world-{world}.txt"), Lines(world, strips));
         var all = worlds.SelectMany(w => w.strips).ToList();
+        foreach (var (name, lamps, fires) in new[] { ("what is heard alone", false, false), ("and the fishers' lamps", true, false), ("and home's great lamp", true, true) })
+        {
+            var again = Sailings.Read(sailed).GroupBy(p => p.world).AsParallel().AsOrdered().SelectMany(g =>
+            {
+                var sea = new SeaSeen(g.Key, roads);
+                return g.Select(p => sea.Of(p, true, lamps, fires)).ToList();
+            }).ToList();
+            foreach (bool sits in new[] { true, false }) Console.WriteLine($"{(sits ? "seated" : "afoot")}, {name}: middle {N(Middle(again.Select(a => a.LongestNothingNear(sits))))} worst {N(again.Max(a => a.LongestNothingNear(sits)))}, over three minutes {again.Count(a => a.LongestNothingNear(sits) > 3.0)}, over five {again.Count(a => a.LongestNothingNear(sits) > 5.0)} of {again.Count}; by day alone worst {N(again.Max(a => a.LongestNothingNearByDay(sits)))}");
+        }
         foreach (var (name, some) in new[] { ("out", all.Where(x => !x.before.p.Homeward).ToList()), ("home", all.Where(x => x.before.p.Homeward).ToList()), ("all", all) })
             foreach (bool sits in new[] { true, false })
             {
@@ -276,7 +313,7 @@ public static class Strips
 
     static IEnumerable<string> Lines(int world, List<(Strip before, Strip after)> strips)
     {
-        yield return $"World {world}. One sign is a quarter of a minute for a crew that sits. . nothing near, - something near ahead, H half way to a shore told of, S a shore's sign, I an island close by, B a whale, T a trade ship, W weather coming, w the wind, l dawn or dusk; with the new order: R rocks, L seals, G gulls over a shoal, M a mast.";
+        yield return $"World {world}. One sign is a quarter of a minute for a crew that sits. . nothing near, - something near ahead, H half way to a shore told of, S a shore's sign, I an island close by, B a whale, T a trade ship, W weather coming, w the wind, l dawn or dusk; with the new order: R rocks, L seals, G gulls over a shoal, F a fisher's lamp, M a mast.";
         string crew = "";
         foreach (var (b, a) in strips)
         {

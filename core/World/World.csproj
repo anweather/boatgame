@@ -1238,6 +1238,16 @@
     <Compile Include="$(Game)Crossing/SeaBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/KnownIsles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/LaidLook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockBody.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockFoam.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockBush.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockFoot.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockForms.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/FisherAtNight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaRockOf.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaThings.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/Rocks/SeaStones.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SeaLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SealsAt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/ShoreSignCards.cs" Link="Game/%(Filename)%(Extension)" />

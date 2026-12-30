@@ -11,6 +11,9 @@ public sealed class CrossingLaid
     readonly List<float> corners = new();
     readonly List<int> triangles = new();
     readonly List<string> signs = new();
+    readonly List<string> rocks = new();
+    readonly string folder;
+    readonly Vector2 seaFrom;
     int cards = 1;
 
     static string F(float v) => v.ToString("G7", CultureInfo.InvariantCulture);
@@ -53,6 +56,85 @@ public sealed class CrossingLaid
         Lay(p, n, _ => colour, t.Concat(t.Reverse()), v => from + b.at + way * (v * span), way);
     }
 
+    static void Floats(string file, IEnumerable<float> all)
+    {
+        var floats = all.ToArray();
+        var bytes = new byte[floats.Length * 4];
+        Buffer.BlockCopy(floats, 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(file, bytes);
+    }
+
+    static void Ints(string file, int[] all)
+    {
+        var bytes = new byte[all.Length * 4];
+        Buffer.BlockCopy(all, 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(file, bytes);
+    }
+
+    static bool New(string laid) => laid.StartsWith("sea:") || laid.StartsWith("fisher:") || laid.StartsWith("mastsea:") || laid.StartsWith("sealsea:");
+
+    void Drawn(CliffPiece.Part part, Vector3 spot, Quaternion turned, float turn, SeaRockMade rock, Vector4 tide, Vector2 way, float waves, Vector4 lamp)
+    {
+        int k = rocks.Count, white = 0;
+        string name = Path.Combine(folder, $"rock{k}");
+        Floats(name + "-vertices.bin", part.corners.SelectMany(c => new[] { c.at.x, c.at.y, c.at.z, c.look.r / 255f, c.look.g / 255f, c.look.b / 255f, c.look.a / 255f, c.way.r / 255f, c.way.g / 255f, c.way.b / 255f, 1f }));
+        Ints(name + "-triangles.bin", part.tris);
+        var kind = SeaStones.KindOf(rock?.stone ?? SeaStone.Granite);
+        if (rock != null)
+        {
+            var (corners, tris) = SeaRockFoam.Sheet(rock.foot);
+            Floats(name + "foam-vertices.bin", corners.SelectMany(c => new[] { c.at.x, c.at.y, c.at.z, c.look.r / 255f, 0f, 0f, 1f }));
+            Ints(name + "foam-triangles.bin", tris);
+            Floats(name + "-plan.f32", rock.foot.plan.Select(b => b / 255f));
+            white = tris.Length;
+        }
+        Vector3 x = turned * Vector3.right, y = turned * Vector3.up, z = turned * Vector3.forward;
+        string V(Vector3 v) => Four(new Vector4(v.x, v.y, v.z, 1f));
+        rocks.Add($"{{ \"count\": {part.tris.Length}, \"foam\": {white}, \"globals\": {{ \"unity_ObjectToWorld\": [{F(x.x)}, {F(x.y)}, {F(x.z)}, 0, {F(y.x)}, {F(y.y)}, {F(y.z)}, 0, {F(z.x)}, {F(z.y)}, {F(z.z)}, 0, {F(spot.x)}, {F(spot.y)}, {F(spot.z)}, 1], \"_RockOld\": {V(kind.old)}, \"_RockDark\": {V(kind.dark)}, \"_RockPale\": {V(kind.pale)}, \"_RockSoft\": {V(kind.softColour)}, \"_RockSea\": {Four(tide)}, \"_RockLamp\": {Four(lamp)}, \"_RockLies\": {Four(new Vector4(spot.x - seaFrom.x, spot.z - seaFrom.y, rock?.foot.planHalf ?? 1f, turn * Mathf.Deg2Rad))}, \"_RockTide\": {Four(new Vector4(waves * 0.5f, way.x, way.y, 1f))} }} }}");
+    }
+
+    void SeaRock(string[] w, Vector3 from, float ahead, Vector3 wind, Func<Vector2, float, float> seaAt, float waves, double world, float hour, float pixel, Func<Vector3, float, float, Quaternion> lies)
+    {
+        float N(int k) => float.Parse(w[k], CultureInfo.InvariantCulture);
+        var spot = from + Quaternion.Euler(0f, ahead, 0f) * new Vector3(N(1), 0f, N(2));
+        float turn = ahead + N(3), away = (spot - from).magnitude;
+        var turned = Quaternion.Euler(0f, turn, 0f);
+        int own = (int)N(6);
+        var way = new Vector2(wind.x, wind.z).normalized;
+        if (w[0] == "fisher")
+        {
+            spot.y = seaAt(new Vector2(spot.x, spot.z), 0f);
+            var riding = lies(spot, turn, 1.4f);
+            var lamp = spot + riding * FisherAtNight.LampAt;
+            float lit = FisherAtNight.Lit(hour, away) * CitiesHeard.LampsLit(hour);
+            Drawn(SeaThings.Fisher(own), spot, riding, turn, null, default, way, waves, new Vector4(lamp.x, lamp.y, lamp.z, 1.6f * lit));
+            if (lit <= 0f) return;
+            cards = HeardStar.Cards;
+            var (put, glows, colour) = HeardStar.Lamp(lamp, away, FisherAtNight.LampWide, lit, pixel);
+            Card(put, glows, new Vector4(0f, 0f, 0f, 1f), colour, world);
+            return;
+        }
+        if (w[0] == "mastsea")
+        {
+            Drawn(SeaThings.Mast(own), spot, turned, turn, null, default, way, waves, default);
+            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(own, b, world, 4f), spot, 1.35f * 1.7f * SeaBirds.Larger(away), new Color(0.86f, 0.87f, 0.88f), b, world);
+            return;
+        }
+        bool seals = w[0] == "sealsea";
+        var rock = new SeaRockMade(seals ? SeaRockForm.SealRock : (SeaRockForm)(int)N(4), (SeaStone)(int)N(5), own, !seals);
+        float now = seaAt(new Vector2(spot.x, spot.z), 0f), lately = now;
+        for (int s = 1; s <= 40; s++)
+        {
+            float was = seaAt(new Vector2(spot.x, spot.z), -0.25f * s);
+            lately = Mathf.Max(lately, SeaRockFoam.Tide(now, was, was, 0.25f * s, rock.top).y);
+        }
+        Drawn(rock.levels[w.Length > 7 ? (int)N(7) : SeaRockMade.LevelAt(away, rock.top)], spot, turned, turn, rock, SeaRockFoam.Tide(now, now, lately, 0f, rock.top), way, waves, default);
+        if (seals)
+            foreach (var (at, lie, lifts, kind) in SealsAt.OnTheRock(own, away, world, rock.foot.Perches(SealsAt.Count), (x, z) => rock.foot.TopAt(x, z)))
+                Drawn(SeaThings.Seal(kind, lifts > 0.45f), spot + turned * at, turned * lie, turn, null, default, way, waves, default);
+        for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(own, b, world, rock.top * 0.8f), spot, 1.35f * 1.7f * SeaBirds.Larger(away), new Color(0.86f, 0.87f, 0.88f), b, world);
+    }
+
     void Laid(int seed, string[] w, Vector3 from, float ahead, double world)
     {
         float N(int k) => float.Parse(w[k], CultureInfo.InvariantCulture);
@@ -71,8 +153,10 @@ public sealed class CrossingLaid
             for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(own, b, world, w[0] == "mast" ? 4f : 0f), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), pale, b, world);
     }
 
-    public CrossingLaid(int seed, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov, Func<Vector2, float> sea, Func<string, string, string> given)
+    public CrossingLaid(int seed, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov, Func<Vector2, float> sea, Func<string, string, string> given, string folder, Func<Vector2, float, float> seaAt, float waves, Vector2 seaFrom)
     {
+        this.seaFrom = seaFrom;
+        this.folder = folder;
         float Number(string name, float otherwise) => float.Parse(given(name, otherwise.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
         float bearing = Number("crossing-bearing", 0f) * Mathf.Deg2Rad, metres = Number("crossing-metres", 200f), turned = Number("crossing-turn", 30f);
         var out_ = new Vector3(Mathf.Sin(bearing), 0f, Mathf.Cos(bearing));
@@ -87,7 +171,8 @@ public sealed class CrossingLaid
             return Quaternion.LookRotation(along.normalized, Vector3.Cross(along, across).normalized);
         }
         foreach (string isle in given("isles", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Isle(seed, isle, new Vector2(eye.x, eye.z));
-        foreach (string one in given("crossing-laid", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Laid(seed, one.Split(':'), new Vector3(eye.x, 0f, eye.z), bearing * Mathf.Rad2Deg, world);
+        foreach (string one in given("crossing-laid", "").Split('+', StringSplitOptions.RemoveEmptyEntries).Where(w => !New(w))) Laid(seed, one.Split(':'), new Vector3(eye.x, 0f, eye.z), bearing * Mathf.Rad2Deg, world);
+        foreach (string one in given("crossing-laid", "").Split('+', StringSplitOptions.RemoveEmptyEntries).Where(New)) SeaRock(one.Split(':'), new Vector3(eye.x, 0f, eye.z), bearing * Mathf.Rad2Deg, wind, seaAt, waves, world, hour, 2f * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / pixels, Lies);
         string what = given("crossing", "");
         if (what.StartsWith("heard:")) Heard(what[6..], spot, turned, eye, wind, world, hour, pixels, fov, Number("crossing-km", 108f), seed, Level);
         else if (ShoreSigns.Of(what) is { } sign) Sign(seed, sign, spot, new Vector3(eye.x, 0f, eye.z), wind, world, hour, pixels, fov);
@@ -334,6 +419,6 @@ public sealed class CrossingLaid
             return tris.Count;
         }
         int sign = Laid("sign", cards), path = Laid("path", HeardStar.PathCards);
-        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"met\": {triangles.Count}, \"cards\": {sign}, \"path\": {path}, \"signs\": [{string.Join(", ", signs)}] }}");
+        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"met\": {triangles.Count}, \"cards\": {sign}, \"path\": {path}, \"signs\": [{string.Join(", ", signs)}], \"rocks\": [{string.Join(", ", rocks)}] }}");
     }
 }

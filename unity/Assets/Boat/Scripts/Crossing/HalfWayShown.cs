@@ -9,6 +9,8 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     sealed class Shown
     {
         public ThingMet of;
@@ -18,6 +20,8 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
         public Vector3 at;
         public Quaternion turn;
         public bool laid;
+        public OnWay laidAs;
+        public double rockHeardTo = double.PositiveInfinity, answered = double.NegativeInfinity;
         public int own;
         public double heardTo = double.PositiveInfinity;
         public readonly double[] fell = new double[SeaBirds.WorkersNow];
@@ -43,6 +47,8 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
         foreach (var s in shown.Values)
         {
             s.heardTo = double.PositiveInfinity;
+            s.rockHeardTo = double.PositiveInfinity;
+            s.answered = double.NegativeInfinity;
             System.Array.Clear(s.fell, 0, s.fell.Length);
         }
     }
@@ -78,6 +84,7 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
         foreach (int k in gone)
         {
             SeaDangers.Remove(shown[k]);
+            shown[k].laidAs?.Gone();
             KitDrawn.Gone(shown[k].root);
             shown.Remove(k);
         }
@@ -154,7 +161,7 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
                 Canoe(s, knows, at);
                 break;
             case HalfWay.Gulls:
-                Birds_(s, knows.Isles.seed + s.own, at, now, away);
+                if (s.of.laid == 0 || !FisherAtNight.Out(theSky.Here ? theSky.HourAt(now, Flat(eye)) : 12f)) Birds_(s, knows.Isles.seed + s.own, at, now, away);
                 break;
         }
         if (What(s) != HalfWay.Gulls && s.of.birds) Company(s, knows.Isles.seed + s.own + s.of.laid * 977, at, now, away);
@@ -211,7 +218,7 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
             s.up[k].gameObject.SetActive(false);
         }
         if (!drawn) return;
-        foreach (var (place, turn, lifts, kind) in SealsAt.OnTheRock(seed, nearest, now))
+        foreach (var (place, turn, lifts, kind) in s.laidAs?.made.perches is { Count: > 0 } perches ? SealsAt.OnTheRock(seed, nearest, now, perches, (x, z) => s.laidAs.made.rock.foot.TopAt(x, z)) : SealsAt.OnTheRock(seed, nearest, now))
         {
             var one = lifts > 0.45f ? s.up[kind - seed] : s.down[kind - seed];
             one.gameObject.SetActive(true);
@@ -287,7 +294,7 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
         for (int i = 0; i < 8; i++) s.line.SetPosition(i, TowLine.Point(stern, bow, i, 8));
     }
 
-    void Company(Shown s, int seed, Vector3 at, double now, float away) => gulls.Keep(seed, at, now, away, What(s) == HalfWay.Mast ? 4f : 0f);
+    void Company(Shown s, int seed, Vector3 at, double now, float away) => gulls.Keep(seed, at, now, away, What(s) == HalfWay.Mast ? 4f : s.laidAs?.made.rock is { } rock ? rock.top * 0.8f : 0f);
 
     void Birds_(Shown s, int seed, Vector3 at, double now, float away)
     {
@@ -381,7 +388,9 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
     void OnDestroy()
     {
         foreach (var s in shown.Values) SeaDangers.Remove(s);
+        foreach (var s in shown.Values) s.laidAs?.Gone();
         gulls.Done();
+        lamps.Done();
         foreach (var thing in new Object[] { fishes, fish })
             if (thing != null) Destroy(thing);
     }

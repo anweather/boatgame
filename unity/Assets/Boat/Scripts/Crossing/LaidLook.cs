@@ -9,10 +9,12 @@ public static class LaidLook
 
     public static ThingMet Of(SeaOnTheWay.Laid l) => new()
     {
-        thing = System.Array.IndexOf(HalfWay.Things, l.what switch { LaidThing.Gulls => HalfWay.Gulls, LaidThing.Mast => HalfWay.Mast, _ => HalfWay.Seals }),
+        thing = System.Array.IndexOf(HalfWay.Things, l.what switch { LaidThing.Gulls => HalfWay.Gulls, LaidThing.Mast => HalfWay.Mast, LaidThing.Fisher => HalfWay.Canoe, _ => HalfWay.Seals }),
         stage = ThingMet.Used,
         laid = l.number,
-        bare = l.what == LaidThing.Rock,
+        bare = l.what is LaidThing.Rock or LaidThing.Arch,
+        arch = l.what == LaidThing.Arch,
+        fisher = l.what == LaidThing.Fisher,
         birds = l.birds,
         large = l.large,
         at = l.at,

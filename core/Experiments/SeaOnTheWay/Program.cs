@@ -15,6 +15,7 @@ public static class Program
             case "strips": Strips.Print(args[1], args[2], args[3]); return 0;
             case "shown": Shown.Print(args[1], args[2]); return 0;
             case "cost": SeaCost.Print(); return 0;
+            case "make": SeaCost.Make(int.Parse(args[1])); return 0;
             default: return 1;
         }
     }

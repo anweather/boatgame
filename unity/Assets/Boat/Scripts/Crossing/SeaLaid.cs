@@ -22,6 +22,19 @@ public sealed class SeaLaid
 
     public void Near(Vector2 at, float within, List<SeaOnTheWay.Laid> into) => squares.Near(at, within, into);
 
+    public IEnumerable<(SeaOnTheWay.Laid laid, float along, float off)> Along(Vector2 from, Vector2 way, float whole, float within)
+    {
+        var some = new List<(SeaOnTheWay.Laid laid, float along, float off)>();
+        foreach (var l in all)
+        {
+            var to = World.Offset(from, l.at);
+            float along = Vector2.Dot(to, way), off = to.x * way.y - to.y * way.x;
+            if (along > 0f && along < whole && Mathf.Abs(off) < within) some.Add((l, along, off));
+        }
+        some.Sort((a, b) => a.along.CompareTo(b.along));
+        return some;
+    }
+
     public bool Stands(SeaOnTheWay.Laid l)
     {
         lock (stands)

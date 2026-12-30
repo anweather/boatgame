@@ -118,6 +118,18 @@ public class SeaOnTheWayTests
     }
 
     [Test]
+    public void AFisherLiesWhereACrewComesHomeInTheDark([Values(1, 2, 3)] int seed)
+    {
+        var (isles, laid) = Of(seed);
+        var dock = IslandPlan.Home(seed).DockHead;
+        var fishers = laid.all.Where(l => l.what == LaidThing.Fisher).ToList();
+        Assert.IsTrue(fishers.Any(f => World.Distance(f.at, dock) < 3500f));
+        foreach (var f in fishers)
+            foreach (var l in laid.all.Where(l => l.what is LaidThing.Rock or LaidThing.Arch or LaidThing.Seals)) Assert.Greater(World.Distance(l.at, f.at), 40f, "a boat at anchor lies clear of stone");
+        Assert.Greater(laid.all.Count(l => l.what == LaidThing.Arch), 3);
+    }
+
+    [Test]
     public void ABoatOnTheWayTouchesNothing() => Assert.IsTrue(OneWay(Vector2.right).All(l => Mathf.Abs(l.at.x) > SeaOnTheWay.RockHalf * l.large + 15f));
 
     [Test]
@@ -126,7 +138,7 @@ public class SeaOnTheWayTests
         var things = Of(1).laid.all.Select(LaidLook.Of).ToList();
         Assert.IsTrue(things.All(m => m.stage == ThingMet.Used && m.laid > 0));
         Assert.IsTrue(things.Where(m => m.bare).All(m => HalfWay.Things[m.thing] == HalfWay.Seals));
-        CollectionAssert.AreEquivalent(new[] { HalfWay.Seals, HalfWay.Gulls, HalfWay.Mast }, things.Select(m => HalfWay.Things[m.thing]).Distinct());
+        CollectionAssert.AreEquivalent(new[] { HalfWay.Seals, HalfWay.Gulls, HalfWay.Mast }, things.Where(m => !m.fisher).Select(m => HalfWay.Things[m.thing]).Distinct());
         CollectionAssert.AreEquivalent(new[] { 100, 116, 132, 148 }, things.Select(m => LaidLook.OwnOf(m.laid)).Distinct());
     }
 
