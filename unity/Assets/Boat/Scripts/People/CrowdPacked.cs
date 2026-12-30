@@ -59,6 +59,12 @@ public sealed class CrowdPacked
 
     public float RowOf(int wearer) => (wearer + 0.5f) / high;
 
+    public CrowdShape[] Shapes(int widest)
+    {
+        CrowdShape One(CrowdMesh m, Vector2[] at, Vector4[] bones, Vector4[] seated) => CrowdShape.Of(m, at.Select(uv => new Vector2(uv.x * wide / widest, uv.y)).ToArray(), bones, seated);
+        return new[] { One(mesh, painted, bones, seated) }.Concat(lighter.Select(l => One(l.mesh, l.painted, l.bones, l.seated))).ToArray();
+    }
+
     public static Dictionary<string, CrowdPacked> All(IReadOnlyDictionary<string, PersonShape> far, PeopleRows rows, IReadOnlyList<PersonRow> people, bool wet = false, LighterFolk lighter = null)
     {
         var all = new Dictionary<string, CrowdPacked>();

@@ -127,6 +127,6 @@ public sealed class TownDressed : MonoBehaviour
         }
         asked.Clear();
         drawn.shades = shaded;
-        drawn.Draw(GameClock.World, from, gameObject.layer, null);
+        drawn.Draw(GameClock.World, eye, gameObject.layer, null);
     }
 }
