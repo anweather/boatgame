@@ -12,6 +12,9 @@ public sealed class RainCover
     readonly Func<Vector2, float> ground;
     readonly Dictionary<Vector2Int, float> over = new(), feet = new();
     readonly HashSet<Vector2Int> stands = new();
+    readonly Dictionary<Vector2Int, List<StallTops>> counters = new();
+    readonly List<StallTops> stalls = new();
+    const float StallCell = 4f, LiesFlat = 0.35f;
 
     public int Dry => over.Count;
 
@@ -39,6 +42,7 @@ public sealed class RainCover
         {
             Vector3 a = points[triangles[t]], b = points[triangles[t + 1]] - a, c = points[triangles[t + 2]] - a;
             Sample(a, b, c);
+            Goods(a, b, c);
         }
     }
 
@@ -51,6 +55,29 @@ public sealed class RainCover
                 At(a + b * ((i + 0.33f) / m) + c * ((j + 0.33f) / m));
                 if (i + j + 1 < m) At(a + b * ((i + 0.67f) / m) + c * ((j + 0.67f) / m));
             }
+    }
+
+    static Vector2Int StallAt(Vector2 p) => new(Mathf.FloorToInt(p.x / StallCell), Mathf.FloorToInt(p.y / StallCell));
+
+    void Stall(Vector2 at, Vector2 facing)
+    {
+        var around = new StallTops(at, facing, ground(at));
+        stalls.Add(around);
+        for (int k = 0; k < 9; k++)
+        {
+            var c = StallAt(at) + new Vector2Int(k % 3 - 1, k / 3 - 1);
+            if (!counters.TryGetValue(c, out var l)) counters[c] = l = new List<StallTops>();
+            l.Add(around);
+        }
+    }
+
+    void Goods(Vector3 a, Vector3 b, Vector3 c)
+    {
+        if (!counters.TryGetValue(StallAt(new Vector2(a.x, a.z)), out var near) || Vector3.Cross(b, c).normalized.y < LiesFlat) return;
+        int m = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(b.magnitude, c.magnitude) / (Fine * 0.25f)), 1, 80);
+        for (int i = 0; i <= m; i++)
+            for (int j = 0; i + j <= m; j++)
+                foreach (var s in near) s.See(a + b * ((float)i / m) + c * ((float)j / m));
     }
 
     void At(Vector3 p)
@@ -151,9 +178,11 @@ public sealed class RainCover
         return best;
     }
 
-    public static List<(Vector2 at, Vector2 facing, int bay)> Of(CityBlocks blocks, IEnumerable<KitMesh> furniture, SquaresLaid squares, Func<Vector2, float> underfoot)
+    public static (List<(Vector2 at, Vector2 facing, int bay)> spots, List<(Vector2 at, Vector2 facing, int number, Vector3[] sheet)> cloths) Of(CityBlocks blocks, IEnumerable<KitMesh> furniture, SquaresLaid squares, Func<Vector2, float> underfoot, IEnumerable<(Vector2 at, Vector2 facing)> kept)
     {
         var cover = new RainCover(underfoot);
+        var stalls = new List<(Vector2 at, Vector2 facing)>(kept);
+        foreach (var (at, facing) in stalls) cover.Stall(at, facing);
         foreach (var k in blocks.kits)
         {
             if (k.recipe.nearOnly || EarthworksLaid.Is(k.recipe)) continue;
@@ -176,11 +205,15 @@ public sealed class RainCover
             l.Add((at, front.normalized, width, depth));
         }
         static bool Within(Vector2 p, (Vector2 at, Vector2 front, float width, float depth) r) => Mathf.Abs(Vector2.Dot(p - r.at, new Vector2(r.front.y, -r.front.x))) < r.width * 0.5f + 0.1f && Mathf.Abs(Vector2.Dot(p - r.at, r.front)) < r.depth * 0.5f + 0.1f;
-        return cover.Spots(p =>
+        var cloths = new List<(Vector2 at, Vector2 facing, int number, Vector3[] sheet)>();
+        for (int i = 0; i < cover.stalls.Count; i++)
+            if (cover.stalls[i].Cloth(i) is { } sheet) cloths.Add((stalls[i].at, stalls[i].facing, i, sheet));
+        var spots = cover.Spots(p =>
         {
             for (int k = 0; k < 9; k++)
                 if (rooms.TryGetValue(Wide(p) + new Vector2Int(k % 3 - 1, k / 3 - 1), out var l) && l.Exists(r => Within(p, r))) return true;
             return false;
         });
+        return (spots, cloths);
     }
 }

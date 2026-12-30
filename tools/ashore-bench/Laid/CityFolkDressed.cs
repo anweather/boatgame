@@ -36,7 +36,7 @@ public static class CityFolkDressed
         return posed;
     }
 
-    public static Stand Stood(string name, List<FolkAsked> all, string kit, KitPeople looks, double world, List<Vector3> eyes, List<Vector3> lamps, Func<double, List<FolkAsked>> moments = null)
+    public static Stand Stood(string name, List<FolkAsked> all, string kit, KitPeople looks, double world, List<Vector3> eyes, List<Vector3> lamps, Func<double, List<FolkAsked>> moments = null, IEnumerable<(StallCloth cloth, float share)> cloths = null)
     {
         var s = new ForestShapes.Shape();
         void Corner(Vector3 at, Vector3 way, Color32 colour)
@@ -76,10 +76,27 @@ public static class CityFolkDressed
         else
             foreach (var p in all) PegsPosed.Lay(p, looks, Corner);
         foreach (var p in all.Where(p => p.thing == CityActs.Lamp)) lamps.Add(p.at + new Vector3(0f, p.tall * 0.36f, 0f) + Quaternion.LookRotation(new Vector3(p.heading.x, 0f, p.heading.y)) * new Vector3(p.tall * 0.14f, 0f, 0.05f));
+        foreach (var (cloth, share) in cloths ?? Enumerable.Empty<(StallCloth, float)>()) Sheet(cloth, share, Corner);
         if (s.verts.Count == 0) return null;
         var stand = new Stand(name, (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), by = StandBy.Own, shadow = true };
         stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
         return stand;
+    }
+
+    static void Sheet(StallCloth cloth, float share, Action<Vector3, Vector3, Color32> corner)
+    {
+        if (share <= 0f) return;
+        var at = new Vector3[StallCloth.Points];
+        cloth.Lay(share, at);
+        var ways = new Vector3[StallCloth.Points * 2];
+        var tris = StallCloth.Both();
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            Vector3 a = at[tris[t] % at.Length], n = Vector3.Cross(at[tris[t + 1] % at.Length] - a, at[tris[t + 2] % at.Length] - a);
+            for (int k = 0; k < 3; k++) ways[tris[t + k]] += n;
+        }
+        Color wet = KitMesh.ColourOf(CityLooks.Cloth);
+        foreach (int i in tris) corner(at[i % at.Length], ways[i].normalized, wet);
     }
 
     static string Crowds(List<FolkAsked> all, int most)

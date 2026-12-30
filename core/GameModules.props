@@ -1054,6 +1054,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PersonBody.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceChair.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceLift.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/OrdinaryDay.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)City/Faces/StallCloth.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StallTops.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/StandingRoom.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceList.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceMoment.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlacePeople.cs"              Module="islandmaker" />

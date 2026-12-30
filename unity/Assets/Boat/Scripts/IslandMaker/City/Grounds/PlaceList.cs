@@ -105,7 +105,7 @@ public sealed class MadePlace
     public float groundFine = 120f;
     public Func<TroddenSite> trodden;
     public int sightMost = TownLight.SightMost;
-    public bool sheer;
+    public bool sheer, settles;
     public Func<IEnumerable<(Vector2[] line, float wide)>> surf;
     public Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> afar;
     public Func<float, float> swell;
@@ -161,7 +161,14 @@ public sealed class MadePlace
 
 public static class PlaceList
 {
-    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f };
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new MadePlace(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f }.Peopled();
+
+    public static MadePlace Peopled(this MadePlace p, bool onlyOnWays = false)
+    {
+        OrdinaryDay Day() => OrdinaryDay.Of(p.key, () => p.Plan, () => p.Ground, onlyOnWays ? () => p.Heights : null);
+        (p.folk, p.people, p.wears, p.settles) = (hour => Day().At(hour), p.people ?? (() => Day().Count), who => Day().Wears(who), true);
+        return p;
+    }
 
     public static readonly MadePlace[] All = new[]
     {
@@ -171,7 +178,7 @@ public static class PlaceList
         new[] { Village(ForestVillage.Key, () => ForestVillage.Settlement(TestGroundVillages.ForestPads), () => new ForestGround()) },
         new[] { Village(MountainVillage.Key, () => MountainVillage.Settlement(TestGroundVillages.MountainPads), () => new MountainTestGround()) },
         new[] { Village(TundraVillage.Key, () => TundraVillage.Settlement(TestGroundVillages.TundraPads), () => new TundraTestGround()) },
-        new[] { new MadePlace(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make) },
+        new[] { new MadePlace(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make).Peopled() },
         FjordTownDrawn.Places,
         StiltGround.Places,
         CapLandingDrawn.Places,

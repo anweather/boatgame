@@ -33,7 +33,7 @@ public sealed class CityWardrobe
         public string name, outfit;
         public PersonFrame frame;
         public PersonAge age;
-        public bool loaded, broad, hatted;
+        public bool loaded, broad, hatted, caped;
         public float sole;
         public PersonShape cloak;
         public readonly int[][][] shows = new int[2][][];
@@ -65,6 +65,7 @@ public sealed class CityWardrobe
             var b = new Build { name = r.ReadString() };
             b.outfit = b.name.Substring(city.Length + 1);
             b.frame = frames[b.name];
+            b.caped = cloaks.Caped(b.outfit);
             b.age = rows.Model(b.name).Age;
             for (int l = 0; l < Levels; l++) b.shapes[l] = new PersonShape(b.name, r.ReadBytes(r.ReadInt32()));
             b.loaded = r.ReadBoolean();

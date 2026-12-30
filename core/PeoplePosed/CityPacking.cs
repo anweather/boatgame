@@ -10,6 +10,7 @@ using UnityEngine;
 public static class CityPacking
 {
     const float Curl = 0.7f, Smiles = 0.35f;
+    const int NearMost = 4100, MiddleMost = 1250;
 
     static PersonShape Faced(PersonShape to, PersonShape from)
     {
@@ -88,6 +89,8 @@ public static class CityPacking
                 var middle = Read(own, false);
                 var whole = Faced(Read(near, true), new PersonShape(name, File.ReadAllBytes(Path.Combine(near, name + ".bytes"))));
                 bool loaded = !new PersonShape(name, File.ReadAllBytes(Path.Combine(own, name + ".bytes"))).parts.Contains(PersonPiece.Hat);
+                whole = PersonLess.Near(PersonSeen.Of(whole, frames[name], kept), frames[name], NearMost);
+                middle = PersonLess.Of(PersonSeen.Of(middle, frames[name], kept), MiddleMost);
                 var cloak = PersonCloak.Of(middle, frames[name], kept);
                 w.Write(name);
                 foreach (var s in new[] { whole, middle, PersonLess.Of(middle, CityWardrobe.Less), PersonLess.Afar(middle, frames[name], loaded), PersonLess.Of(PersonCloak.Over(middle, cloak, loaded, stuffs, Array.IndexOf(names, name)), CityWardrobe.Less) }) Bytes(s.Bytes());

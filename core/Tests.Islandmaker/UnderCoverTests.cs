@@ -85,6 +85,7 @@ public class UnderCoverTests
                 var stage = under.Now(ref f, w, w < stops ? double.PositiveInfinity : stops);
                 if (stage == RainStage.None) Assert.AreEqual(plain.at, f.at);
                 if (stage == RainStage.Waits) (dry, f.pace) = (true, f.pace);
+                if (stage != RainStage.None) Assert.AreNotEqual(CrowdPose.Sitting, f.pose);
                 if (stage == RainStage.Runs) Assert.That(f.pace, Is.InRange(1.2f, 3.2f));
                 if (was is { } from && f.Shown) Assert.Less((f.at - from).magnitude, 0.1f * 3.4f + 0.12f, $"person {who} jumps at {w - World:0.0} s, {stage}, from {from.x:0.00} {from.y:0.00} to {f.at.x:0.00} {f.at.y:0.00}, back at {under.Ways[who].back - World:0.0}, {under.Ways[who].Metres:0.0} m at {under.Ways[who].pace:0.0}; {string.Join(" ", under.Ways[who].path.Select(q => $"{q.x:0.0}:{q.y:0.0}"))}, plain {plain.at.x:0.00} {plain.at.y:0.00} {plain.pose}");
                 was = f.at;
@@ -94,7 +95,17 @@ public class UnderCoverTests
             var end = last;
             Assert.AreEqual(RainStage.None, under.Now(ref end, World + 120.0, stops));
         }
-        Assert.AreEqual(under.Count, waited);
+        Assert.AreEqual(under.Count - under.risen, waited);
+    }
+
+    [Test]
+    public void WhereThereIsNoRoofWhoeverSitsGetsUp()
+    {
+        var under = UnderCover.Settle(crowd, new List<(Vector2, Vector2, int)>(), World, At);
+        var sat = crowd.folk.people.Where(p => At(p, World + UnderCover.LastLeaves) is { Shown: true, pose: CrowdPose.Sitting }).ToList();
+        Assert.AreEqual(under.risen, under.Count);
+        Assert.Greater(sat.Count(p => under.Ways.ContainsKey(p.index)), sat.Count * 0.8f);
+        foreach (var way in under.Ways.Values) Assert.IsTrue(way.open && way.Metres < 1f);
     }
 
     [Test]

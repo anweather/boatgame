@@ -51,6 +51,7 @@ public sealed partial class CityFolkDrawn
             foreach (var o in all)
             {
                 if (outfits == null) return;
+                if (o.packed.build.caped) continue;
                 var made = new CloakBake(o.packed.build, moves);
                 foreach (var act in o.packed.bake.clips.Keys)
                     if (CloakBake.Wears(act)) made.Add(act);

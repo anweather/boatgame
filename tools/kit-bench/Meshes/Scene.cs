@@ -578,10 +578,50 @@ public sealed class Scene : IScene
         }
     }
 
+    void Clothed(List<PlacePerson> people, string city)
+    {
+        var w = new CityWardrobe(System.IO.File.ReadAllBytes(CityFolkPosed.Kept(city)));
+        var asked = people.Select(p => TownDress.Asked(p, place, p.pose is PlacePose.Walk or PlacePose.Carry, TownDress.Who(p, false))).ToList();
+        var cuts = TownDress.Cuts(w, new[] { asked });
+        for (int i = 0; i < asked.Count; i++)
+        {
+            var p = asked[i];
+            p.cut = cuts[p.who];
+            asked[i] = p;
+        }
+        var from = In(ask.eye);
+        var now = new List<FolkNow>();
+        new CityFolk(w) { weather = new FolkWeather { rain = ask.rain > 0.3f ? 0.7f : 0f } }.Now(asked, 3.0, from, now);
+        var posed = new CityFolkPosed(w, true) { wind = new Vector3(0.2f, 0f, 0.1f) };
+        var cloth = new Dictionary<int, Plain>();
+        var three = new List<(Vector3 at, Vector3 way)>();
+        int nearer = 0;
+        foreach (var f in now.OrderBy(f => (f.now.at - from).sqrMagnitude))
+        {
+            var level = CityFolk.LevelOf((f.now.at - from).magnitude, nearer, null);
+            if (level == FolkLevel.Near) nearer++;
+            posed.Lay(f, level, (at, way, c) =>
+            {
+                three.Add((at, way));
+                if (three.Count < 3) return;
+                int key = c.r << 16 | c.g << 8 | c.b;
+                if (!cloth.TryGetValue(key, out var k)) cloth[key] = k = Skin("folk " + key.ToString("x6"), "", c, 0.12f, true);
+                k.Face(three[0].at, three[1].at, three[2].at, three[0].way, three[1].way, three[2].way);
+                three.Clear();
+            });
+        }
+        Console.WriteLine($"{people.Count} people in {city}'s clothes, {posed.triangles} triangles");
+    }
+
     Cast cast;
 
     void People(IEnumerable<PlacePerson> people)
     {
+        if (Environment.GetEnvironmentVariable("BENCH_CLOTHES") is { Length: > 0 } && TownDress.Of(ask.key) is { } city)
+        {
+            Clothed(people.ToList(), city);
+            return;
+        }
         cast ??= Cast.For(ask.key);
         if (cast != null)
         {

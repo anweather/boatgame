@@ -135,7 +135,7 @@ public sealed class CityFolk
     void Clad(in FolkAsked p, Seen s, bool first, bool roofed, float passed, double strides, ref PersonAct act, ref float time, ref WorkStand stand)
     {
         bool goes = Goes(p), may = CloakBake.Wears(act) && act.hands != HandJob.Over, dry = roofed || p.under;
-        bool puts = !dry && weather.Cloaked(p.who) && (p.keeps || !weather.GoesUnder(p.who)), wants = may && (s.wears ? weather.Keeps(p.who) : puts && cloakReady(s.outfit.build));
+        bool puts = !dry && !wardrobe.builds[s.outfit.build].caped && weather.Cloaked(p.who) && (p.keeps || !weather.GoesUnder(p.who)), wants = may && (s.wears ? weather.Keeps(p.who) : puts && cloakReady(s.outfit.build));
         if (first) (s.wears, s.wet) = (wants, weather.rain > 0f ? 0.85f : 0f);
         else if (wants != s.wears && !s.turning && act.hands != HandJob.Over && !(goes && s.wears)) (s.turning, s.turned, s.steps) = (true, 0f, System.Math.Ceiling(strides));
         s.wet = dry || weather.rain <= 0f ? Mathf.Max(0f, s.wet - passed / DriesIn) : Mathf.Min(1f, s.wet + passed / SoaksIn * Mathf.Lerp(0.6f, 1.6f, weather.rain));

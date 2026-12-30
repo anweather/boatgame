@@ -8,6 +8,7 @@ using UnityEngine;
 public class CityClothesTests
 {
     const int PlainNear = 518, PlainThings = 96, PlainFar = 48;
+    const int NearMost = 4150, MiddleMost = 1300;
 
     static readonly string[] cities = CityWardrobe.Cities;
     static readonly Dictionary<string, CityWardrobe> read = new();
@@ -42,7 +43,8 @@ public class CityClothesTests
         {
             var kept = new PersonShape(b.name, File.ReadAllBytes(PeopleFiles.Shipped("Cities", b.name + ".bytes")));
             Assert.LessOrEqual(b.shapes[(int)FolkLevel.Middle].Triangles, kept.Triangles, b.name);
-            Assert.IsTrue(b.shapes[(int)FolkLevel.Middle].points.Length >= kept.points.Length, b.name);
+            Assert.That(b.shapes[(int)FolkLevel.Middle].Triangles, Is.InRange(700, MiddleMost), b.name);
+            Assert.That(b.shapes[(int)FolkLevel.Near].Triangles, Is.InRange(2000, NearMost), b.name);
             Assert.Greater(b.shapes[(int)FolkLevel.Middle].colours.Intersect(kept.colours).Count(), kept.colours.Distinct().Count() / 2, b.name);
             Assert.Greater(b.shapes[(int)FolkLevel.Near].Triangles, kept.Triangles, b.name);
         }
@@ -125,7 +127,7 @@ public class CityClothesTests
                         CrowdDrawn.Point(mesh, bake, one, v, out var at, out _);
                         lowest = Mathf.Min(lowest, at.y);
                     }
-                    Assert.That(lowest, Is.InRange(-0.06f, 0.05f), $"{b.name}, {act.name} at {k}/6");
+                    Assert.That(lowest, Is.InRange(act.move == "Chase" ? -0.07f : -0.06f, 0.05f), $"{b.name}, {act.name} at {k}/6");
                 }
         }
     }

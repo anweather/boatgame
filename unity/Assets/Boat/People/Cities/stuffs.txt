@@ -1,14 +1,14 @@
-city	cloaks	hem	raked	dug
-salt	d6ceBC beb096	84929e	shell	shell
-bone	423c30 5c4a34	c8bca4	leaf	shell
-rookery	787a78 969080	c4a042	straw	dark
-hulks	363230 746854 5c5c5c	963a2c	leaf	dark
-chalk	606848 70583e b0a488	626c7a	straw	dark
-cone	403c3c 68625e	96422e	iron	dark
-giant	4e6042 767056	bec4ba	leaf	dark
-stilt	968652 707642	7e4832	straw	dark
-cap	624a68 686c4a	c09654	leaf	dark
-peak	a88e68 868078	ded6c6	straw	dark
-hollow	624830 7e6c56	cec8b4	leaf	dark
-fjord	b0883a 3c3c3e 8e6c3a	2e2a28	straw	dark
-home	7a844a a8905c	5e5434	straw	dark
+city	cloaks	hem	raked	dug	caped
+salt	d6ceBC beb096	84929e	shell	shell	weigher elder
+bone	423c30 5c4a34	c8bca4	leaf	shell	kelp-layer listener elder
+rookery	787a78 969080	c4a042	straw	dark	elder
+hulks	363230 746854 5c5c5c	963a2c	leaf	dark	fire-watch
+chalk	606848 70583e b0a488	626c7a	straw	dark	shepherd elder
+cone	403c3c 68625e	96422e	iron	dark	fire-keeper elder
+giant	4e6042 767056	bec4ba	leaf	dark	scale-smith eye-watcher elder
+stilt	968652 707642	7e4832	straw	dark	leaf-cape elder
+cap	624a68 686c4a	c09654	leaf	dark	ring-keeper elder
+peak	a88e68 868078	ded6c6	straw	dark	cloud-watcher elder
+hollow	624830 7e6c56	cec8b4	leaf	dark	lake-hand
+fjord	b0883a 3c3c3e 8e6c3a	2e2a28	straw	dark	net-maker elder
+home	7a844a a8905c	5e5434	straw	dark	-

@@ -134,7 +134,8 @@ public class PeopleAliveTests
         Assert.That(first.Count(f => f.cloaked), Is.InRange(5, 50));
         foreach (var f in Now(w, all.ConvertAll(p => { p.keeps = true; return p; }), new FolkWeather { rain = 0.8f }))
         {
-            Assert.IsTrue(f.cloaked);
+            Assert.AreEqual(!w.builds[f.build].caped, f.cloaked, w.builds[f.build].name);
+            if (!f.cloaked) continue;
             Assert.IsFalse(f.hooded && f.hat, w.builds[f.build].name);
             Assert.IsTrue(f.hooded || f.hat && (w.builds[f.build].broad || w.builds[f.build].loaded), w.builds[f.build].name + " gets a wet head");
         }

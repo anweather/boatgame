@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What a shower does to a town's day (#578), over the crowd's own day and never instead of it: at the first drops whoever stands about, sits, plays or buys runs, each at their own moment, to the nearest dry place still free (RainCover's bays, given as spots), first to where somebody already stands, waits there with the face to the rain, and goes back when it stops, or in good time to be where their day has them next, so that the day itself never knows. Worked out once a shower (Settle, on a worker) from places, people and the day alone, so every machine that saw the rain begin has the same; asked for each frame (Now) without a sum.
-public enum RainStage { None, Runs, Waits }
+public enum RainStage { None, Runs, Waits, Rises }
 
 public sealed class UnderCover
 {
-    public const float Farthest = 26f, Runs = 2.7f, RunsOld = 1.5f, FirstLeaves = 0.6f, LastLeaves = 9f, Longest = 210f, WorthIt = 14f, Company = 7f, Lingers = 7f;
+    public const float Farthest = 48f, Runs = 2.7f, RunsOld = 1.5f, FirstLeaves = 0.6f, LastLeaves = 9f, Longest = 210f, WorthIt = 14f, Company = 7f, Lingers = 7f;
     const int Tries = 6;
     const int Salt = 5790;
 
@@ -18,10 +18,11 @@ public sealed class UnderCover
         public readonly List<Vector2> path;
         public readonly float[] along;
         public readonly Vector2 facing;
+        public readonly bool open;
 
-        public Way(double leaves, double back, float pace, List<Vector2> path, Vector2 facing)
+        public Way(double leaves, double back, float pace, List<Vector2> path, Vector2 facing, bool open = false)
         {
-            (this.leaves, this.back, this.pace, this.path, this.facing) = (leaves, back, pace, path, facing);
+            (this.leaves, this.back, this.pace, this.path, this.facing, this.open) = (leaves, back, pace, path, facing, open);
             along = TownRoutes.Along(path);
         }
 
@@ -33,7 +34,7 @@ public sealed class UnderCover
     public readonly double from;
 
     public int Count => ways.Count;
-    public int idle, soonGone, noneNear, noWay;
+    public int idle, soonGone, noneNear, noWay, risen;
     public IReadOnlyDictionary<int, Way> Ways => ways;
 
     UnderCover(double from) => this.from = from;
@@ -101,6 +102,38 @@ public sealed class UnderCover
         if (farthest <= 0f) soonGone++;
         else if (near.Count == 0) noneNear++;
         else noWay++;
+        if (stood.pose == CrowdPose.Sitting) Rise(crowd, leaves, who, stood, stays);
+    }
+
+    const float Keeps = 1.6f, StepsOff = 0.62f, Gets = 0.8f;
+
+    void Rise(CityCrowd crowd, double leaves, Person who, CrowdFigure stood, float stays)
+    {
+        var ahead = stood.heading.sqrMagnitude > 1e-6f ? stood.heading.normalized : Vector2.up;
+        foreach (var way in new[] { ahead, new Vector2(ahead.y, -ahead.x), new Vector2(-ahead.y, ahead.x), -ahead })
+        {
+            var to = stood.at + way * StepsOff;
+            if (!crowd.Free(to)) continue;
+            ways[who.index] = new Way(leaves, leaves + stays - StepsOff / Gets, Gets, new List<Vector2> { stood.at, to }, way, true);
+            risen++;
+            return;
+        }
+    }
+
+    public static List<(Vector2 at, Vector2 facing)> Kept(CityCrowd crowd, IEnumerable<CrowdFigure> out_)
+    {
+        var keepers = new List<Vector2>();
+        foreach (var f in out_)
+            if (f.Shown && f.pose == CrowdPose.Keeping) keepers.Add(f.at);
+        return Stalls(crowd).FindAll(s => keepers.Exists(k => (k - s.at).magnitude < Keeps));
+    }
+
+    public static List<(Vector2 at, Vector2 facing)> Stalls(CityCrowd crowd)
+    {
+        var all = new List<(Vector2 at, Vector2 facing)>();
+        if (crowd.town.ground != null)
+            foreach (var s in crowd.town.ground.stalls) all.Add((s.at, s.facing));
+        return all;
     }
 
     static float Stays(Person who, double from, Vector2 stand, Func<Person, double, CrowdFigure> at)
@@ -130,10 +163,10 @@ public sealed class UnderCover
         if (goes)
         {
             (f.pose, f.pace, f.heading) = (CrowdPose.Walking, way.pace, (returned > 0f ? a - b : b - a).normalized);
-            return RainStage.Runs;
+            return way.open ? RainStage.Rises : RainStage.Runs;
         }
         (f.pose, f.pace, f.heading) = (CrowdPose.Standing, 0f, way.facing);
-        return RainStage.Waits;
+        return way.open ? RainStage.Rises : RainStage.Waits;
     }
 }
 

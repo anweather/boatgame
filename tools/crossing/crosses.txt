@@ -215,6 +215,7 @@ Chart/ChartTrack.cs
 Chart/ChartWhirl.cs
 Chart/KnownInSight.cs
 Chart/SheetBox.cs
+City/Faces/StallCloth.cs
 City/Game/AboardCost.cs
 City/Game/AboardHeard.cs
 City/Game/Animals/BeastDay.cs
@@ -309,6 +310,7 @@ City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
 City/Look/RainCover.cs
 City/Look/SquareWater.cs
+City/Look/StallTops.cs
 City/Look/StreetWeeds.cs
 City/Scene/CapFolkAside.cs
 City/Scene/CapFolkLaid.cs
@@ -737,6 +739,7 @@ IslandMaker/City/Grounds/MountainLine.cs
 IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
 IslandMaker/City/Grounds/MountainWeathered.cs
+IslandMaker/City/Grounds/OrdinaryDay.cs
 IslandMaker/City/Grounds/PeakFolk.cs
 IslandMaker/City/Grounds/PeakWays.cs
 IslandMaker/City/Grounds/PersonBody.cs
@@ -752,6 +755,7 @@ IslandMaker/City/Grounds/RookeryLandingGround.cs
 IslandMaker/City/Grounds/RookeryShelf.cs
 IslandMaker/City/Grounds/SettlementGround.cs
 IslandMaker/City/Grounds/SpoilGround.cs
+IslandMaker/City/Grounds/StandingRoom.cs
 IslandMaker/City/Grounds/TestGroundPicture.cs
 IslandMaker/City/Grounds/TownHands.cs
 IslandMaker/City/Grounds/TownLand.cs

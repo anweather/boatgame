@@ -33,13 +33,20 @@ public sealed class CityPeopleFace : ICityPeople
     public Vector2 Wind => weather.Wind;
 
     readonly RainSpell spell = new();
-    System.Func<List<(Vector2 at, Vector2 facing, int bay)>> covers;
-    List<(Vector2 at, Vector2 facing, int bay)> dry;
+    System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> covers;
+    RainFound dry;
+    volatile RainFound shower;
     Task settling;
     volatile UnderCover under;
     bool looked;
 
-    public void Covers(System.Func<List<(Vector2 at, Vector2 facing, int bay)>> found) => covers = found;
+    public void Covers(System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> found) => covers = found;
+
+    public RainFound Rained(out double from, out double until)
+    {
+        (from, until) = (spell.from, spell.until);
+        return shower;
+    }
 
     void Showers(double world)
     {
@@ -50,9 +57,10 @@ public sealed class CityPeopleFace : ICityPeople
         var (c, over, from, mine) = (crowd, sky, spell.from, generation);
         settling = Task.Run(() =>
         {
-            dry ??= covers();
-            var settled = UnderCover.Settle(c, dry, from, (p, w) => c.Of(p, DayAt(w), HourAt(w), over));
-            if (mine == generation) under = settled;
+            dry ??= covers(UnderCover.Stalls(c));
+            var mineOnly = dry.Where(UnderCover.Kept(c, c.Everyone(DayAt(from), HourAt(from), over)));
+            var settled = UnderCover.Settle(c, dry.spots, from, (p, w) => c.Of(p, DayAt(w), HourAt(w), over));
+            if (mine == generation) (under, shower) = (settled, mineOnly);
         });
         settling.ContinueWith(t => { if (t.Exception != null) said = "the rain failed: " + t.Exception.InnerException?.Message; });
     }
@@ -62,6 +70,7 @@ public sealed class CityPeopleFace : ICityPeople
         var stage = under?.Now(ref f, world, spell.until) ?? RainStage.None;
         var one = Figure(crowd, f);
         (one.under, one.dashes) = (stage == RainStage.Waits, stage == RainStage.Runs);
+        one.covers = one.pose == CityPose.Keeping && shower?.Before(one.at) is { } cloth && StallCloth.Moves(cloth.Share(world, spell.from, spell.until));
         return one;
     }
 
@@ -141,7 +150,7 @@ public sealed class CityPeopleFace : ICityPeople
         dayMaking = null;
         crowd = null;
         dayReady = int.MinValue;
-        (under, dry, covers, looked) = (null, null, null, false);
+        (under, dry, shower, covers, looked) = (null, null, null, null, false);
         spell.from = double.NaN;
         seen.Clear();
         last.Clear();
