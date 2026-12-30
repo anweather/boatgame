@@ -107,6 +107,7 @@ public static class FreshScene
             }
         if (fresh != null) Streams(of, fresh.land);
         else Streams(of, new FreshLand(FreshIsland.Shape(recipe.land, seed), Wind(seed), recipe));
+        if (Environment.GetEnvironmentVariable("BENCH_SEA_LAND") is { Length: > 0 } sea) SeaLand.Write(sea, island, ground, asked.Select(eyes.Of).ToList());
         Scene.Written(folder, seed, of, asked, view, clock, made);
     }
 

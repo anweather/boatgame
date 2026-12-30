@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The gravel beds along an island's streams (#1819, -gravel-streams) read finer than the ground's own triangles: a metre between dots, in squares kept only where a stream runs. Each dot says how thick the gravel lies, how far inside the water it is (Bank metres either way, a half its edge), how quick the water runs and how far inland it is; and beside it what turf would grow there (its colour's root, its grain in the alpha) and how far down the stream and how far across, so ripples run with it. Drawn by Look/Shaders/StreamBanks.hlsl and StreamWater.hlsl; Cells are the ground's cells a stream comes near, which alone are drawn with them.
+// The gravel beds along an island's streams (#1819, -gravel-streams) read finer than the ground's own triangles: a metre between dots, in squares kept only where a stream runs. Each dot says how thick the gravel lies, how far inside the water it is (Bank metres either way, a half its edge), how quick the water runs and how far inland it is; and beside it what turf would grow there (its colour's root, its grain in the alpha) and how far down the stream and how far across, so ripples run with it. Drawn by Look/Shaders/StreamBanks.hlsl and StreamWater.hlsl; Cells are the ground's cells a stream comes near, which alone are drawn with them. OverTheSea is the ground's points under such a stream that lie no higher than the sea does, as high as the sea is to take them for, so that it does not show through the stream's bed as a wedge of its own where the last metres dip below it.
 public sealed class GravelFine
 {
     public const int Dots = 16, Side = Dots + 2, Across = 16;
@@ -35,6 +35,27 @@ public sealed class GravelFine
     public static GravelFine On(IMadeGround ground, float[] heights, int n, float step, float half) => ground is IStreamBanks { Graveled: true } banks ? On(banks, p => IslandRocks.GroundAt(heights, n, step, half, p), half) : null;
 
     public static Func<int, int, bool> CellsOf(GravelFine gravel) => gravel == null ? null : gravel.Near;
+
+    public const float SeaDips = 0.6f, SeaTakesFor = 0.7f;
+
+    public static List<(int at, float high)> OverTheSea(IMadeGround ground, float[] heights, int n, float step, float half)
+    {
+        var lifted = new List<(int, float)>();
+        if (ground is not IStreamBanks { Graveled: true, Stations: { } stations }) return lifted;
+        var met = new HashSet<int>();
+        foreach (var s in stations)
+        {
+            if (s.inland < 0.5f || s.top > SeaDips + Bank) continue;
+            var reach = Vector2.one * (s.half + step);
+            foreach (var (i, j) in Within(s.at + Vector2.one * half - reach, s.at + Vector2.one * half + reach, step))
+            {
+                int k = j * n + i;
+                if (i < 0 || j < 0 || i >= n || j >= n || heights[k] > SeaDips || heights[k] < -2f * SeaDips || !met.Add(k)) continue;
+                lifted.Add((k, SeaTakesFor));
+            }
+        }
+        return lifted;
+    }
 
     public bool InWater(Vector2 p) => Reads(p, out var here) && here.within > -0.2f && here.inland > 0f;
 

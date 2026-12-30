@@ -52,6 +52,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `--land-first` (#1794): with `-land-first`, so a city's island is the one made for it: `draw 1 536674352 out --city lived --houses --plants --trodden --land-first --eyes "-680:-40:2.6>-470:-30:12"` is world 1's chalk city from the sea.
   `ashorelaid.dll land-first <world> <theme or all> [-land-first]` lays the world's cities, says what each has and where, and times it.
 - `--gravel-streams` (#1819): with `-gravel-streams`; `BENCH_GAME_STREAMS=1` for the stream the game draws in place of the bench's own sheet, `BENCH_GAME_WIND=1` for world 1's wind, and the eyes `run<stream>:<station>:<metres aside>:<up>:<stations ahead>` by a stream of `draw <seed> fresh`, the same ones with and without the switch.
+- `BENCH_SEA_LAND=<folder>` with `draw <seed> fresh` (#1819, `Laid/SeaLand.cs`): the island written for `sea-bench/bench.mjs draw --land <folder>/<nth eye>`, to see the game's own sea where this bench's stand-in is not to be trusted: at a stream's mouth.
 - `--without plants` or `--without plants+ground`: the same view with nothing standing, or no land at all; set beside the whole picture they say which dots are leaf (#1745).
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),

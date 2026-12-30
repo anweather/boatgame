@@ -317,7 +317,7 @@ public static class Scene
             }
             Bytes.Write(Path.Combine(folder, id + "-grass.bin"), blades);
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
-            int sea = Sea(folder, id, plan, eye);
+            int sea = Sea(folder, id, island, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
             seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
@@ -428,8 +428,11 @@ public static class Scene
         }
     }
 
-    static int Sea(string folder, string id, IslandPlan plan, Vector3 eye)
+    static int Sea(string folder, string id, RaisedIsland island, Vector3 eye)
     {
+        var plan = island.plan;
+        var told = SeaLand.Told(island, plan.made);
+        bool ended = GravelFine.OverTheSea(plan.made, island.heights, island.n, island.step, plan.half).Count > 0;
         var v = new List<float>();
         var t = new List<int>();
         const int around = 144;
@@ -441,6 +444,7 @@ public static class Scene
                 float a = 2f * Mathf.PI * k / around;
                 var at = new Vector2(eye.x + Mathf.Cos(a) * r, eye.z + Mathf.Sin(a) * r);
                 float h = Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? plan.Height(plan.centre + at) : -30f;
+                if (ended && Mathf.Abs(at.x) < plan.half - island.step && Mathf.Abs(at.y) < plan.half - island.step) h = Mathf.Max(h, IslandRocks.GroundAt(told, island.n, island.step, plan.half, at));
                 v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h);
             }
         for (int j = 0; j + 1 < rings; j++)

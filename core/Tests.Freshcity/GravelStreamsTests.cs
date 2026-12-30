@@ -1,4 +1,4 @@
-// The gravel along the streams (#1819, -gravel-streams): with the switch no height and no look of the ground but the stream's own stain changes, and without it nothing is said; the lines are written with the island and read back; the finer map has water in a stream's middle, gravel on both sides of it, neither on a beach.
+// The gravel along the streams (#1819, -gravel-streams): with the switch no height and no look of the ground but the stream's own stain changes, and without it nothing is said; the lines are written with the island and read back; the finer map has water in a stream's middle, gravel on both sides of it, neither on a beach; the sea is told of ground where such a stream's bed dips below it, and nowhere else.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -86,6 +86,31 @@ public sealed class GravelStreamsTests
         Assert.Greater(both, inland * 0.8f);
         foreach (var p in Places())
             if (fine.Reads(p, out var here) && here.gravel > 0.3f && here.within < -0.5f) Assert.IsFalse(ground.UnderAt(p, out float sand) is MadeLook.Beach or MadeLook.Sea or MadeLook.Road or MadeLook.Field && sand > 0f);
+    }
+
+    [Test]
+    public void TheSeaEndsAtTheStreamAndNowhereElse()
+    {
+        int n = Mathf.RoundToInt(2f * Half / Step) + 1;
+        Vector2 At(int k) => new(k % n * Step - Half, k / n * Step - Half);
+        var ground = Ground(true);
+        var heights = Enumerable.Range(0, n * n).Select(k => ground.Shape(At(k), out _, out _, out _)).ToArray();
+        CollectionAssert.IsEmpty(GravelFine.OverTheSea(Ground(false), heights, n, Step, Half));
+        var told = GravelFine.OverTheSea(ground, heights, n, Step, Half);
+        Assert.Greater(told.Count, 10);
+        Assert.Less(told.Count, 400);
+        Assert.IsTrue(told.Any(t => heights[t.at] < 0f));
+        foreach (var (at, high) in told)
+        {
+            Assert.Less(heights[at], high);
+            var nearest = ground.Stations.OrderBy(s => (s.at - At(at)).sqrMagnitude).First();
+            Assert.Less((nearest.at - At(at)).magnitude, 3f * Step + nearest.half);
+        }
+        foreach (var s in ground.Stations.Where(s => s.inland >= 1f))
+        {
+            int i = Mathf.RoundToInt((s.at.x + Half) / Step), k = Mathf.RoundToInt((s.at.y + Half) / Step) * n + i;
+            if (heights[k] < 0f) Assert.IsTrue(told.Any(t => t.at == k));
+        }
     }
 
     [Test]
