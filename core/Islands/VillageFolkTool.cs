@@ -32,7 +32,7 @@ public static class VillageFolkTool
             foreach (var hour in new[] { PlaceHour.Noon, PlaceHour.Dusk })
             {
                 var all = place.folk(hour).ToList();
-                var best = all.SelectMany(p => Enumerable.Range(0, 24).SelectMany(k => new[] { 4f, 5f, 6.5f }.Select(r => (at: new Vector2(p.at.x, p.at.z), eye: new Vector2(p.at.x + r * Mathf.Sin(k * Mathf.PI / 12f), p.at.z + r * Mathf.Cos(k * Mathf.PI / 12f)))))).Where(v => room.Free(v.eye)).OrderByDescending(v => Seen(room, all, v.eye, v.at)).First();
+                var best = all.SelectMany(p => Enumerable.Range(0, 24).SelectMany(k => new[] { 4f, 5f, 6.5f }.Select(r => (at: new Vector2(p.at.x, p.at.z), eye: new Vector2(p.at.x + r * Mathf.Sin(k * Mathf.PI / 12f), p.at.z + r * Mathf.Cos(k * Mathf.PI / 12f)))))).Where(v => room.Free(v.eye) && Mathf.Abs(room.Floor(v.eye) - room.Floor(v.at)) < 1f).OrderByDescending(v => Seen(room, all, v.eye, v.at)).First();
                 float Over(Vector2 p) => room.Floor(p) - Mathf.Max(place.Plan.DeckAt(p), place.Ground.Water, place.Ground.Height(p.x, p.y));
                 float floor = Over(best.eye), to = Over(best.at);
                 Console.WriteLine(FormattableString.Invariant($"{{\"name\": \"{key}-{hour.ToString().ToLowerInvariant()}\", \"key\": \"{key}\", \"eye\": [{best.eye.x:0.00}, {floor + 1.6f:0.00}, {best.eye.y:0.00}], \"at\": [{best.at.x:0.00}, {to + 1.0f:0.00}, {best.at.y:0.00}], \"hour\": \"{hour.ToString().ToLowerInvariant()}\"}}"));
@@ -48,7 +48,7 @@ public static class VillageFolkTool
         {
             Vector2 to = new Vector2(p.at.x, p.at.z) - eye;
             float far = to.magnitude;
-            if (Mathf.Abs(p.at.y - room.Floor(eye)) > 0.8f && far < 12f || far > 26f || far < 2.5f || Vector2.Angle(to, at - eye) > 38f) continue;
+            if (Mathf.Abs(p.at.y - room.Floor(eye)) > 1f && far < 15f || Mathf.Abs(p.at.y - room.Floor(at)) > 1f && far < 15f || far > 26f || far < 2.5f || Vector2.Angle(to, at - eye) > 38f) continue;
             bool clear = Enumerable.Range(1, 12).All(i => i / 13f * far > far - 0.7f || room.Free(eye + to * (i / 13f), 0.1f));
             if (clear) sum += 1f / Mathf.Max(3f, far);
         }

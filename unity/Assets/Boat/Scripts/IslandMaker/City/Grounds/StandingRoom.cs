@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Where a body has room to stand in a village (#578), read off the shapes the village is drawn from and its ground: the floor under a place is the ground or the deck over it, or, where a village hangs on a cliff or rides on ships, a way and nothing but a way (onlyOn); it is dry and near level, nothing drawn stands between the knee and the head within a body's reach, it is in nobody's house, and one can walk out of it (a ring of stones round a fire or a well is no place to stand). Asked by OrdinaryDay before it puts anybody anywhere.
+// Where a body has room to stand in a village (#578), read off the shapes the village is drawn from and its ground: the floor under a place is the ground or the deck over it, or, where a village hangs on a cliff or rides on ships, a way and nothing but a way (onlyOn); it is dry and near level, nothing drawn stands between the knee and the head within a body's reach, no stone lies there and no tree grows, it is in nobody's house, and one can walk out of it (a ring of stones round a fire or a well is no place to stand). Asked by OrdinaryDay before it puts anybody anywhere.
 public sealed class StandingRoom
 {
     public const float Cell = 0.2f, Body = 0.34f, Knee = 0.32f, Head = 1.8f, DryBy = 0.12f, Steepest = 0.3f;
@@ -18,9 +18,27 @@ public sealed class StandingRoom
     {
         (this.plan, this.ground) = (plan, ground);
         ways = onlyOn?.Where(w => w.line.Length > 1).Select(w => (w.line, w.half)).ToArray();
+        if (ground.Scatter() is { } lying)
+        {
+            foreach (var s in lying.stones)
+                if (s.size >= StoneFrom) Round(new Vector2(s.at.x, s.at.z), s.size * 0.42f, s.at.y + s.size * s.flat * 0.5f);
+            foreach (var t in lying.trees) Round(new Vector2(t.foot.x, t.foot.z), Trunk, float.PositiveInfinity);
+        }
         if (ground.Built() is not { } built) return;
         foreach (var s in built.skins) Take(s.vertices, s.triangles);
         Take(built.thatch.vertices, built.thatch.triangles);
+    }
+
+    const float StoneFrom = 0.22f, StoneOver = 0.14f, Trunk = 0.22f;
+
+    void Round(Vector2 at, float radius, float top)
+    {
+        var c = Of(at);
+        if (top - FloorOf(c) < StoneOver) return;
+        int n = Mathf.CeilToInt(radius / Cell);
+        for (int j = -n; j <= n; j++)
+            for (int i = -n; i <= n; i++)
+                if (new Vector2(i, j).magnitude * Cell <= radius) stands.Add(c + new Vector2Int(i, j));
     }
 
     static Vector2Int Of(Vector2 p) => new(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell));

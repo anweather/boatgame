@@ -15,6 +15,7 @@ public class OrdinaryDayTests
     {
         var place = PlaceList.Find(key);
         var room = new StandingRoom(place.Plan, place.Ground, key == HulkLanding.Key || key == RookeryLanding.Key ? place.Heights : null);
+        var stones = place.Ground.Scatter()?.stones.Where(s => s.laid && s.size > 0.4f).ToList() ?? new List<TestStone>();
         var did = new Dictionary<PlaceHour, HashSet<string>>();
         foreach (var hour in new[] { PlaceHour.Dawn, PlaceHour.Noon, PlaceHour.Dusk })
         {
@@ -24,6 +25,7 @@ public class OrdinaryDayTests
             foreach (var p in all)
             {
                 Assert.IsTrue(room.Free(new Vector2(p.at.x, p.at.z)), $"{key} at {hour}: number {p.number} stands in something at {p.at}");
+                Assert.IsFalse(stones.Any(s => s.at.y + s.size * s.flat * 0.5f > p.at.y + 0.2f && new Vector2(s.at.x - p.at.x, s.at.z - p.at.z).magnitude < 0.3f), $"{key} at {hour}: number {p.number} stands in a stone at {p.at}");
                 Assert.AreEqual(room.Floor(new Vector2(p.at.x, p.at.z)), p.at.y, 0.01f);
                 Assert.IsTrue(all.All(o => o.number == p.number || (o.at - p.at).magnitude > OrdinaryDay.Apart - 0.01f));
                 if (place.wears(p).act is { } act) Assert.IsTrue(PersonActs.Has(act), act);

@@ -34,11 +34,11 @@ public sealed class CityPeopleFace : ICityPeople
 
     readonly RainSpell spell = new();
     System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> covers;
-    RainFound dry;
+    volatile RainFound dry;
     volatile RainFound shower;
     Task settling;
     volatile UnderCover under;
-    bool looked;
+    bool looked, owed;
 
     public void Covers(System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> found) => covers = found;
 
@@ -51,18 +51,28 @@ public sealed class CityPeopleFace : ICityPeople
     void Showers(double world)
     {
         if (!CityWardrobe.On || covers == null) return;
-        bool began = spell.Look(world, Weather.rain, !looked);
+        owed |= spell.Look(world, Weather.rain, !looked);
         looked = true;
-        if (!began || settling is { IsCompleted: false }) return;
-        var (c, over, from, mine) = (crowd, sky, spell.from, generation);
+        if (settling is { IsCompleted: false } || dry != null && !owed) return;
+        bool rains = owed;
+        owed = false;
+        var (c, over, from, mine, find) = (crowd, sky, spell.from, generation, covers);
         settling = Task.Run(() =>
         {
-            dry ??= covers(UnderCover.Stalls(c));
-            var mineOnly = dry.Where(UnderCover.Kept(c, c.Everyone(DayAt(from), HourAt(from), over)));
-            var settled = UnderCover.Settle(c, dry.spots, from, (p, w) => c.Of(p, DayAt(w), HourAt(w), over));
-            if (mine == generation) (under, shower) = (settled, mineOnly);
+            var found = dry ?? find(UnderCover.Stalls(c));
+            if (mine != generation) return;
+            dry = found;
+            if (!rains) return;
+            var kept = found.Where(UnderCover.Kept(c, c.Everyone(DayAt(from), HourAt(from), over)));
+            var settled = UnderCover.Settle(c, found.spots, from, (p, w) => c.Of(p, DayAt(w), HourAt(w), over));
+            if (mine == generation) (under, shower) = (settled, kept);
         });
-        settling.ContinueWith(t => { if (t.Exception != null) said = "the rain failed: " + t.Exception.InnerException?.Message; });
+        settling.ContinueWith(t =>
+        {
+            if (t.Exception == null) return;
+            said = "the rain failed: " + t.Exception.InnerException?.Message;
+            covers = null;
+        });
     }
 
     CityFigure Rained(CrowdFigure f, double world)
@@ -150,7 +160,7 @@ public sealed class CityPeopleFace : ICityPeople
         dayMaking = null;
         crowd = null;
         dayReady = int.MinValue;
-        (under, dry, shower, covers, looked) = (null, null, null, null, false);
+        (under, dry, shower, covers, looked, owed) = (null, null, null, null, false, false);
         spell.from = double.NaN;
         seen.Clear();
         last.Clear();
