@@ -161,13 +161,17 @@ CastleTown/CastlePlots.cs
 CastleTown/CastlePosed.cs
 CastleTown/CastleRoom.cs
 CastleTown/CastleRoomArms.cs
+CastleTown/CastleRoomBakery.cs
 CastleTown/CastleRoomBooks.cs
 CastleTown/CastleRoomChapel.cs
 CastleTown/CastleRoomHall.cs
+CastleTown/CastleRoomInn.cs
 CastleTown/CastleRoomKitchen.cs
 CastleTown/CastleRoomLord.cs
 CastleTown/CastleRoomMaps.cs
+CastleTown/CastleRoomNoble.cs
 CastleTown/CastleRoomNursery.cs
+CastleTown/CastleRoomSmithy.cs
 CastleTown/CastleShips.cs
 CastleTown/CastleStitch.cs
 CastleTown/CastleThings.cs

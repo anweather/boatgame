@@ -135,14 +135,13 @@ public sealed partial class CastleHomes
         foreach (float u in panes)
         {
             face.Window(u, 1f, 2.2f, 1.15f, paint, true, true);
-            Daylit(face, u, 1.15f, 1f, 1.2f);
         }
         if (out_) OpenDoor(new CastleFront(m, new Vector2(-w, -back), new Vector2(w, -back)), w * 0.45f, 1f, 2.05f, paint, true);
-        if (inn) InnRoom(w, back, d, first);
+        if (inn) InnRoom(w, back, d, first, out_);
         else
         {
             Stall(face, 1.9f, wide - 0.5f, first);
-            BakeRoom(w, back, d, first);
+            BakeRoom(w, back, d, first, out_);
         }
     }
 

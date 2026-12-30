@@ -60,6 +60,11 @@ public sealed partial class CastleFit
         m.Set(before);
     }
 
+    public void Way(int wall, float middle, float beyond = 1.05f)
+    {
+        Before(wall, _ => room.doors.Add((m.At(Along(wall, middle), 0f, 0.9f), m.At(Along(wall, middle), 0f, -beyond))));
+    }
+
     public float Along(int wall, float place) => wall switch { 0 or 1 => place, 2 => U - place, _ => V - place };
 
     public float Dice(int k, int l = 0) => Seeded.Unit(room.number * 131 + 17, k, l);
@@ -78,7 +83,7 @@ public sealed partial class CastleFit
         room.flames.Add(new CastleFlame { at = here, strong = strong, allDay = allDay });
     }
 
-    static readonly Color32 Outer = new(226, 82, 18, 255), Mid = new(250, 142, 38, 255), Heart = new(255, 214, 118, 255), Ember = new(206, 48, 12, 255);
+    static readonly Color32 Outer = new(224, 58, 14, 255), Mid = new(250, 108, 28, 255), Heart = new(255, 196, 108, 255), Ember = new(206, 48, 12, 255);
 
     public void Candle(float x, float y, float z, float tall = 0.16f, bool dish = true)
     {

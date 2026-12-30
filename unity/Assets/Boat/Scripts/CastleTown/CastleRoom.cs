@@ -24,6 +24,7 @@ public sealed class CastleRoom
     public bool laid = true;
     public CastleRoom beside;
     public readonly List<CastlePane> panes = new();
+    public readonly List<(Vector3 within, Vector3 beyond)> doors = new();
     public readonly List<CastleFlame> flames = new();
 
     public static bool Between(Vector3 p, Vector3 low, Vector3 high, float more = 0f) => p.x >= low.x - more && p.y >= low.y - more && p.z >= low.z - more && p.x <= high.x + more && p.y <= high.y + more && p.z <= high.z + more;

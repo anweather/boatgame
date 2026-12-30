@@ -72,10 +72,7 @@ public sealed partial class CastleHomes
         Hollow(-w, w, -d, front, low, first, CastleStuff.Ashlar, stone, holes, new List<CastleHole>());
         m.Use(CastleStuff.Ashlar, stone);
         m.Box(-w, w, first, high, -d, front, CastleMason.Side.Under | CastleMason.Side.Top);
-        NobleRoom(w, -d, front, first);
-        var face = new CastleFront(m, new Vector2(w, front), new Vector2(-w, front));
-        for (int k = 0; k < bays; k++)
-            if (k != bays / 2) Daylit(face, Mathf.Lerp(open0, open1, (k + 0.5f) / bays), 1.15f, 1f, 1.7f);
+        NobleRoom(w, -d, front, first, holes);
     }
 
     void Block(float x0, float x1, float z0, float z1, float low, float high, Color32 stone)

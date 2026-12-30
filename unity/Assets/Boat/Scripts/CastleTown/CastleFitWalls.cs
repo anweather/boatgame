@@ -232,23 +232,34 @@ public sealed partial class CastleFit
         });
     }
 
-    void Glazed(float from, float to, float sill, float head, Func<int, int, Color32> glass, int across) => Soft(() =>
+    void Glazed(float from, float to, float sill, float head, Func<int, int, Color32> glass, int across, float deep = PaneBack) => Soft(() =>
     {
         Use(CastleStuff.Iron, new Color32(26, 30, 40, 255));
-        Toward(Inward, P(from, sill, -PaneBack + 0.01f), P(from, head, -PaneBack + 0.01f), P(to, head, -PaneBack + 0.01f), P(to, sill, -PaneBack + 0.01f));
+        Toward(Inward, P(from, sill, -deep + 0.01f), P(from, head, -deep + 0.01f), P(to, head, -deep + 0.01f), P(to, sill, -deep + 0.01f));
         int up = Mathf.Max(3, Mathf.RoundToInt((head - sill) / ((to - from) / across) / 1.35f));
         for (int j = 0; j < up; j++)
             for (int i = 0; i < across; i++)
             {
                 m.Use(CastleStuff.Lamp, glass(i, j), CastleSeen.Day);
                 float a = Mathf.Lerp(from, to, i / (float)across) + 0.012f, b = Mathf.Lerp(from, to, (i + 1f) / across) - 0.012f, c = Mathf.Lerp(sill, head, j / (float)up) + 0.012f, d = Mathf.Lerp(sill, head, (j + 1f) / up) - 0.012f;
-                Toward(Inward, P(a, c, -PaneBack + 0.02f), P(a, d, -PaneBack + 0.02f), P(b, d, -PaneBack + 0.02f), P(b, c, -PaneBack + 0.02f));
+                Toward(Inward, P(a, c, -deep + 0.02f), P(a, d, -deep + 0.02f), P(b, d, -deep + 0.02f), P(b, c, -deep + 0.02f));
             }
         Use(CastleStuff.Ashlar, new Color32(214, 204, 182, 255));
         float mid = (from + to) * 0.5f, bar = Mathf.Lerp(sill, head, 0.62f);
-        m.Box(mid - 0.055f, mid + 0.055f, sill, head, -PaneBack, -PaneBack + 0.1f, Footed | Hung | CastleMason.Side.Top);
-        m.Box(from, to, bar - 0.055f, bar + 0.055f, -PaneBack, -PaneBack + 0.1f, Hung | CastleMason.Side.Ends);
+        m.Box(mid - 0.055f, mid + 0.055f, sill, head, -deep, -deep + 0.1f, Footed | Hung | CastleMason.Side.Top);
+        m.Box(from, to, bar - 0.055f, bar + 0.055f, -deep, -deep + 0.1f, Hung | CastleMason.Side.Ends);
     });
+
+    public void Pane(int wall, float middle, float wide, float sill, float high, float deep = 0.3f, bool glass = true)
+    {
+        gaps.Add(new CastleGap(wall, middle, wide, sill + high));
+        Before(wall, _ =>
+        {
+            float c = Along(wall, middle), half = wide * 0.5f;
+            room.panes.Add(new CastlePane { at = m.At(c, sill + high * 0.5f, 0.05f - deep), across = (m.At(1f, 0f, 0f) - m.At(0f, 0f, 0f)) * half, along = Vector3.up * (high * 0.5f) });
+            if (glass) Glazed(c - half, c + half, sill, sill + high, Clear, 5, deep);
+        });
+    }
 
     public Color32 Clear(int i, int j) => Shade(Color.Lerp(new Color32(176, 188, 176, 255), new Color32(196, 212, 224, 255), Mathf.Clamp01(j / 9f)), 0.86f + 0.2f * Dice(i * 7 + j, 71));
 

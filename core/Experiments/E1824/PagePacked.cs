@@ -32,6 +32,7 @@ static class PagePacked
             if (!batches.TryGetValue(key, out var b)) batches[key] = b = new Batch { x = key.Item1, z = key.Item2, seen = key.Item3, step = key.Item4, room = key.Item5, size = size };
             Lay(b, f);
         }
+        File.WriteAllText(Path.Combine(folder, "town-rooms.json"), JsonSerializer.Serialize(RoomsTold.Town(town.plan)));
         using var bin = File.Create(Path.Combine(folder, "town.bin"));
         var parts = new Dictionary<string, object>();
         void Part(string name, byte[] bytes, object told)

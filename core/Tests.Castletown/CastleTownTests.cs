@@ -106,6 +106,22 @@ public class CastleTownTests
     }
 
     [Test]
+    public void EveryDoorOfTheTownsRoomsIsPassedBothWaysByItself()
+    {
+        var doors = Plan.rooms.SelectMany(r => r.doors.Select(d => (r.name, d.within, d.beyond))).ToList();
+        Assert.That(doors.Select(d => d.name).Distinct(), Is.EquivalentTo(new[] { "the inn", "the bakery", "the smith's room", "a noble house" }));
+        foreach (var (name, within, beyond) in doors)
+            foreach (var (a, b) in new[] { (within, beyond), (beyond, within) })
+            {
+                Vector2 begin = new(a.x, a.z), end = new(b.x, b.z), mid = (begin + end) * 0.5f;
+                var got = Walk.From(begin, p => (p - mid).magnitude > 4f);
+                int cell = CastleWalk.CellAt(end);
+                bool passed = Enumerable.Range(Walk.starts[cell], Walk.starts[cell + 1] - Walk.starts[cell]).Any(k => got[k] && Mathf.Abs(Walk.floors[k] - within.y) < 1.2f);
+                Assert.That(passed, Is.True, $"{name}, from {begin} to {end}");
+            }
+    }
+
+    [Test]
     public void BehindAShutDoorThereIsNothing()
     {
         for (int storey = 0; storey < CastleHouse.Storeys; storey++)

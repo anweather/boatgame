@@ -79,12 +79,15 @@ public sealed partial class CastleFit
         }
         else if (what % 5 == 1)
         {
-            for (int k = 0; k < 9; k++)
+            for (int k = 0; k < 16; k++)
             {
-                Use(CastleStuff.Leaf, Shade(new Color32(104, 112, 74, 255), 0.75f + 0.5f * Dice(k, what)));
-                Vector2 a = CastleMason.Round(0.13f * size * (0.4f + 0.6f * Dice(k, 5)), k * 40f);
-                m.Beam(at, at + P(a.x, -0.42f * size, a.y), 0.03f, 0.03f);
-                m.Beam(at + P(a.x * 0.6f, -0.25f * size, a.y * 0.6f), at + P(a.x * 1.1f, -0.44f * size, a.y * 1.1f), 0.07f, 0.05f);
+                Use(CastleStuff.Leaf, Shade(new Color32(112, 116, 80, 255), 0.6f + 0.6f * Dice(k, what)));
+                float r = 0.13f * size * (0.3f + 0.7f * Dice(k, 5)), low = (0.3f + 0.2f * Dice(k, 6)) * size;
+                Vector2 a = CastleMason.Round(r, k * 67f), side = CastleMason.Round(0.03f, k * 67f + 90f);
+                Vector3 tip = at + P(a.x, -low, a.y);
+                m.Beam(at, tip, 0.01f, 0.01f, CastleMason.Side.Ends);
+                m.Beam(Vector3.Lerp(at, tip, 0.55f), Vector3.Lerp(at, tip, 0.75f) + P(side.x, 0f, side.y), 0.045f, 0.012f);
+                m.Beam(Vector3.Lerp(at, tip, 0.75f), tip - P(side.x, 0.02f, side.y), 0.05f, 0.012f);
             }
         }
         else if (what % 5 == 2)
@@ -104,21 +107,25 @@ public sealed partial class CastleFit
         }
     });
 
-    public void Pan(float u, float y, float r) => Soft(() =>
+    void Disc(float u, float y, float r, CastleStuff stuff, Color32 tint, Action more) => Soft(() => In(u, y, 0.05f, 0f, () =>
     {
-        Use(CastleStuff.Gilt, Copper);
-        In(u, y, 0.05f, 0f, () =>
+        Use(stuff, tint);
+        for (int k = 0; k < 12; k++)
         {
-            for (int k = 0; k < 12; k++)
-            {
-                Vector2 a = CastleMason.Round(r, k * 30f), b = CastleMason.Round(r, k * 30f + 30f);
-                Toward(Inward, P(0f, 0f, 0.02f), P(a.x, a.y, 0.045f), P(b.x, b.y, 0.045f));
-                m.Quad(P(a.x, a.y, 0.045f), P(a.x, a.y, 0f), P(b.x, b.y, 0f), P(b.x, b.y, 0.045f));
-            }
-            Use(CastleStuff.Iron, Black);
-            m.Box(-0.018f, 0.018f, r, r + 0.34f, 0f, 0.02f);
-        });
+            Vector2 a = CastleMason.Round(r, k * 30f), b = CastleMason.Round(r, k * 30f + 30f);
+            Toward(Inward, P(0f, 0f, 0.02f), P(a.x, a.y, 0.045f), P(b.x, b.y, 0.045f));
+            m.Quad(P(a.x, a.y, 0.045f), P(a.x, a.y, 0f), P(b.x, b.y, 0f), P(b.x, b.y, 0.045f));
+        }
+        more?.Invoke();
+    }));
+
+    public void Pan(float u, float y, float r) => Disc(u, y, r, CastleStuff.Gilt, Copper, () =>
+    {
+        Use(CastleStuff.Iron, Black);
+        m.Box(-0.018f, 0.018f, r, r + 0.34f, 0f, 0.02f);
     });
+
+    public void Dish(float u, float y, float r, Color32 tint) => Disc(u, y, r, CastleStuff.Gilt, tint, null);
 
     public void Tool(float u, float y, int what) => Soft(() =>
     {

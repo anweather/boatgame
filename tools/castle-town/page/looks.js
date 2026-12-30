@@ -809,7 +809,7 @@ void main() {
   float here = away(uv), sum = 0.0, all = 0.0;
   for (int k = 0; k < 16; k++) {
     vec2 u = uv + (vec2(float(k & 3), float(k >> 2)) - 1.5) / size;
-    float much = 1.0 / (0.02 + abs(away(u) - here) / max(here * 0.04, 0.10));
+    float much = 1.0 / (0.35 + abs(away(u) - here) / max(here * 0.04, 0.10));
     sum += textureLod(corners, u, 0.0).r * much;
     all += much;
   }

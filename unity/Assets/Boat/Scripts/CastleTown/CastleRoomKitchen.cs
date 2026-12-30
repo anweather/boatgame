@@ -29,7 +29,8 @@ public static class CastleRoomKitchen
         f.Is(7.4f, 9.05f, 180f, CastleRole.Man, "packing a basket, standing", 5.5f, 22.5f);
         f.Is(2.05f, 4.4f, -90f, CastleRole.Woman, "stirring a pot", 5.5f, 22.6f);
         f.Is(5.6f, 13.7f, 20f, CastleRole.Smith, "hands on the hips, standing", 5.5f, 22.6f);
-        f.Is(10.2f, 5.6f, 220f, CastleRole.Child, "sweeping", 6.5f, 21f);
+        f.Is(6.6f, 3.1f, 0f, CastleRole.Woman, "packing a basket, standing", 6f, 22.4f);
+        f.Is(10.4f, 6.6f, 220f, CastleRole.Child, "sweeping", 6.5f, 21f);
     }
 
     static void Floor(CastleFit f) => f.Soft(() =>
@@ -198,6 +199,15 @@ public static class CastleRoomKitchen
         });
         f.Table(11.9f, 6.1f, 0.9f, 2.6f, 0.86f, CastleFit.PaleOak);
         for (int k = 0; k < 4; k++) f.Bowl(11.8f, 0.865f, 5.2f + 0.58f * k, k % 2 == 0 ? CastleFit.Pewter : CastleFit.Clay, 0.2f);
+        f.Table(6.9f, 3.9f, 2.6f, 1.05f, 0.84f, CastleFit.PaleOak, true);
+        for (int k = 0; k < 8; k++) f.Turned(5.95f + 0.3f * (k % 4), 0.845f, 3.72f + 0.32f * (k / 4), CastleStuff.Straw, new Color32(212, 178, 120, 255), 10, (0.1f, 0f), (0.115f, 0.08f), (0.125f, 0.095f), (0.02f, 0.115f));
+        f.Bowl(7.75f, 0.845f, 3.8f, new Color32(214, 202, 176, 255), 0.22f);
+        f.Jug(7.95f, 0.845f, 4.2f, CastleFit.Pewter);
+        f.Barrel(9.2f, 3.4f, 0.4f, 0.55f, 0f, CastleFit.Oak);
+        f.Turned(9f, 0f, 4.4f, CastleStuff.Straw, new Color32(156, 122, 76, 255), 10, (0.3f, 0f), (0.38f, 0.3f), (0.34f, 0.29f));
+        for (int k = 0; k < 6; k++) f.Loaf(8.85f + 0.2f * (k % 3), 0.22f + 0.05f * (k / 3), 4.3f + 0.2f * (k / 3), 0.12f);
+        f.Stool(5.2f, 4f);
+        f.Sack(4.6f, 1.7f, 1.05f);
         f.Stool(9.4f, 9.4f);
         f.Stool(3.6f, 9.2f);
     }

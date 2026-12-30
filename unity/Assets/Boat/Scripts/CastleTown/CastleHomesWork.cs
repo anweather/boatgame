@@ -15,7 +15,7 @@ public sealed partial class CastleHomes
         {
             Hollow(-w, w, -d, back, low, high, CastleStuff.Rubble, FootStone, new List<CastleHole> { Gap(w - 1.2f, 1f, 0f, 2.05f) }, new List<CastleHole> { Gap(w, 0.9f, 1.1f, 0.9f) });
             OpenDoor(new CastleFront(m, new Vector2(w, back), new Vector2(-w, back)), w - 1.2f, 1f, 2.05f, Paints[4], false);
-            SmithRoom(-w, w, -d, back, high);
+            SmithRoom(w, d, back, high);
             m.Use(CastleStuff.Rubble, FootStone);
         }
         else m.Box(-w, w, 0f, high, -d, back, CastleMason.Side.Under | CastleMason.Side.Top);
@@ -33,15 +33,11 @@ public sealed partial class CastleHomes
         if (smith)
         {
             m.Use(CastleStuff.Rubble, new Color32(150, 128, 108, 255), CastleSeen.Wide);
+            m.indoors = true;
             m.Box(-3.9f, -1.7f, 0f, 1f, back, back + 1.5f, CastleMason.Side.Under);
             m.Pavilion(-3.9f, -1.7f, back, back + 1.5f, 2.3f, high + 0.4f, 0.6f, 0.4f);
+            m.indoors = false;
             m.Box(-3.3f, -2.3f, high + 0.3f, high + d * 0.95f + 2f, back + 0.2f, back + 1.1f);
-            m.solid = false;
-            Burning(-2.8f, 0.96f, back + 0.8f);
-            m.solid = true;
-            m.Use(CastleStuff.Iron, new Color32(62, 60, 60, 255), CastleSeen.Close);
-            m.Cube(-0.9f, 0f, back + 2f, 0.42f, 0.62f, 0.42f);
-            m.Cube(-0.9f, 0.62f, back + 2f, 0.9f, 0.2f, 0.26f);
         }
         else
             foreach (float x in new[] { -2.6f, -0.4f, 1.8f })
@@ -50,9 +46,9 @@ public sealed partial class CastleHomes
                 m.Use(CastleStuff.Water, new Color32(110, 74, 48, 255), CastleSeen.Close);
                 m.Drum(x, 0.4f, 0.66f, 0.66f, 0.7f, 0.92f, 8);
             }
-        m.Use(CastleStuff.Planks, new Color32(120, 90, 60, 255), CastleSeen.Close);
-        m.Box(w - 2.6f, w - 0.7f, 0.8f, 0.9f, back + 0.2f, back + 1.1f);
-        for (int s = 0; s < 2; s++) m.Cube(w - 2.4f + s * 1.5f, 0f, back + 0.65f, 0.12f, 0.8f, 0.7f);
+        if (!smith) m.Use(CastleStuff.Planks, new Color32(120, 90, 60, 255), CastleSeen.Close);
+        if (!smith) m.Box(w - 2.6f, w - 0.7f, 0.8f, 0.9f, back + 0.2f, back + 1.1f);
+        for (int s = 0; !smith && s < 2; s++) m.Cube(w - 2.4f + s * 1.5f, 0f, back + 0.65f, 0.12f, 0.8f, 0.7f);
         Stack(w * 0.6f, -d + 1.1f, high, high + d * 0.95f + 0.6f);
     }
 

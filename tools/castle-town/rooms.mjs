@@ -9,8 +9,8 @@ const only = taken('--only')?.split(','), hours = taken('--hours', 'day,candle')
 const town = JSON.parse(readFileSync(join(from, 'town.json'), 'utf8')), m = town.plan.middle, first = town.plan.hold + 1.35;
 const Castle = {
   hall: { room: 0, corner: [15, 7.3], a: [[4.3, 12.2], [16, 5.2], 1], b: [[15.9, 3], [3.6, 10.2], 2] },
-  kitchen: { room: 1, corner: [23.3, 7.3], a: [[11.6, 2.9], [3.4, 13.4], -1], b: [[4.1, 13.1], [9.5, 3.4], -2] },
-  chapel: { room: 2, corner: [23.3, 7.3], a: [[0.9, 9], [12, 8.6], 5], b: [[2.4, 13.4], [12.4, 6], -3] },
+  kitchen: { room: 1, corner: [23.3, 7.3], a: [[11.4, 2.7], [3.6, 13], -2], b: [[4.1, 13.1], [9.5, 3.4], -2] },
+  chapel: { room: 2, corner: [23.3, 7.3], a: [[0.9, 9], [12, 8.6], 5], b: [[6.6, 2.2], [12, 8.2], -7] },
   armoury: { room: 3, corner: [23.3, 7.3], a: [[10.9, 2.6], [3, 10.2], -2], b: [[1.7, 8.7], [11.5, 6.4], -2] },
   map: { room: 4, corner: [23.3, 7.3], a: [[1.6, 3.2], [10, 8.2], -11], b: [[10.6, 9.6], [2.6, 3.6], -9] },
   library: { room: 5, corner: [23.3, 7.3], a: [[11, 12.4], [2, 3.4], 6], b: [[2.2, 4.8], [12.6, 11.8], 5] },
