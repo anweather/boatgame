@@ -25,8 +25,8 @@ public readonly struct CliffStone
 
 public static class CliffStones
 {
-    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
-    const int Tries = 8, MostGravel = 85;
+    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, SinksInFeet = 0.16f, SinksOnASlope = 0.9f, AngularFrom = 0.24f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
+    const int Tries = 8, MostGravel = 85, FeetGravel = 240;
     public const int PlainFrom = Shapes + Drums;
     const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 2;
 
@@ -64,12 +64,12 @@ public static class CliffStones
 
     static readonly Vector3[][] corners = System.Array.ConvertAll(Cut, rock => rock.Corners().ToArray());
 
-    public static List<CliffStone> Near(BrokenCliffs of, float x0, float z0, float x1, float z1)
+    public static List<CliffStone> Near(BrokenCliffs of, float x0, float z0, float x1, float z1, float least = 0f)
     {
         var laid = new List<CliffStone>();
         for (int j = Mathf.FloorToInt(z0 / Square) - 1; j <= Mathf.FloorToInt(z1 / Square) + 1; j++)
             for (int i = Mathf.FloorToInt(x0 / Square) - 1; i <= Mathf.FloorToInt(x1 / Square) + 1; i++)
-                if (Big(of, i, j) is { size: > 0f } s && s.at.x >= x0 && s.at.x < x1 && s.at.z >= z0 && s.at.z < z1) laid.Add(s);
+                if ((least <= 0f || Lies(of, i, j, false, out _, out float size) && size >= least) && Big(of, i, j) is { size: > 0f } s && s.at.x >= x0 && s.at.x < x1 && s.at.z >= z0 && s.at.z < z1) laid.Add(s);
         return laid;
     }
 
@@ -98,9 +98,10 @@ public static class CliffStones
             all[k] = s;
             laid.Add(s);
         }
-        if (laid.Count <= MostGravel) return laid;
+        int most = of.feet ? FeetGravel : MostGravel;
+        if (laid.Count <= most) return laid;
         laid.Sort((p, q) => q.size != p.size ? q.size.CompareTo(p.size) : p.at.x.CompareTo(q.at.x));
-        laid.RemoveRange(MostGravel, laid.Count - MostGravel);
+        laid.RemoveRange(most, laid.Count - most);
         return laid;
     }
 
@@ -149,7 +150,8 @@ public static class CliffStones
             float U(int k) => Seeded.Unit(of.seed, i, j, Salt + 80 + 40 * turn + k + (small ? 20 : 0));
             var near = turn == 0 ? at : at + new Vector3(U(1) - 0.5f, 0f, U(2) - 0.5f) * (small ? 0.6f * Small : 1.2f * size);
             if (turn > 0) near.y = bed(near.x, near.z) + 0.1f * size;
-            if (Mathf.Abs(near.y - at.y) < size && Seated(Turned(of, i, j, small, near, size, bed, turn), bed, small ? SinksSmall : of.layers != null ? SinksInLayers : Sinks, of.Columned ? BetweenColumns : small ? BetweenSmall : Between, out s)) return true;
+            var turned = Turned(of, i, j, small, near, size, bed, turn);
+            if (Mathf.Abs(near.y - at.y) < size && Seated(turned, bed, of.feet ? (SinksInFeet + SinksOnASlope * (1f - turned.up.y)) * size : small ? SinksSmall : of.layers != null ? SinksInLayers : Sinks, of.Columned ? BetweenColumns : small ? BetweenSmall : Between, out s)) return true;
         }
         s = default;
         return false;
@@ -163,7 +165,7 @@ public static class CliffStones
         if (steep > MostSlope) (alongX, alongZ) = (alongX * MostSlope / steep, alongZ * MostSlope / steep);
         var up = new Vector3(tip * (U(14) - 0.5f) - alongX, 1f, tip * (U(15) - 0.5f) - alongZ).normalized;
         var right = Vector3.Cross(up, new Vector3(a, tip * (U(13) - 0.5f), Mathf.Abs(b) < 0.05f ? 0.05f : b)).normalized;
-        return new CliffStone(at, right, up, Vector3.Cross(right, up), size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes), of.scars.Heaped(at.x, at.z) || !small && of.scars.StrewnBy(at.x, at.z, out _) != null);
+        return new CliffStone(at, right, up, Vector3.Cross(right, up), size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small && !(of.feet && size > AngularFrom) ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes), of.scars.Heaped(at.x, at.z) || !small && of.scars.StrewnBy(at.x, at.z, out _) != null);
     }
 
     [System.ThreadStatic] static List<Vector3> feet;
@@ -234,14 +236,28 @@ public static class CliffStones
         if (heap < BrokenCliffs.NoHeap * 0.5f && (small || of.scars.By(x, z).Length == 0) || of.Spare(x, z).Holds(Mathf.Max(ground, heap)) > 0f) return false;
         bool fan = over > 0.05f;
         var from = small ? null : of.scars.StrewnBy(x, z, out _);
-        if (!fan && (small || ground > (from != null ? 5f : 0.6f) || ground < -3f)) return false;
-        if (of.Wall(x, z)) return false;
+        bool rolled = of.feet && !small && !fan && over > -Rolled && ground > 0.6f;
+        if (!fan && !rolled && (small || ground > (from != null ? 5f : 0.6f) || ground < -3f)) return false;
+        if (of.Wall(x, z) && !(of.feet && over > Thick)) return false;
         float outward = fan ? 1f - Mathf.Clamp01(over / 5f) : 1f;
+        if (of.feet && !small) return Block(U(3), U(4), x, z, Mathf.Max(ground, heap), over, fan, rolled, outward, out at, out size);
         if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
         float big = U(4);
-        size = small ? 0.12f + 0.34f * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
+        size = small ? (of.feet ? 0.1f + 0.36f * big * big * (1f - 0.55f * Mathf.Clamp01(over / 4.5f)) : 0.12f + 0.34f * big * big) : 0.45f + (0.5f + 1.75f * outward) * big * big;
         at = new Vector3(x, Mathf.Max(ground, heap) + 0.1f * size, z);
         return true;
+    }
+
+    const float Rolled = 4.5f, Thick = 0.8f;
+
+    static bool Block(float lies, float large, float x, float z, float ground, float over, bool fan, bool rolled, float outward, out Vector3 at, out float size)
+    {
+        float surf = Mathf.Clamp01(1.4f - Mathf.Abs(ground - 0.3f) / 2.2f);
+        outward = Mathf.Max(outward, surf);
+        float far = rolled ? 1f - Mathf.Clamp01(-over / Rolled) : outward;
+        size = 0.42f + (0.25f + 2.35f * (fan ? outward * outward : 0.9f)) * large * large;
+        at = new Vector3(x, ground + 0.1f * size, z);
+        return lies <= (fan ? 0.55f + 0.4f * outward : rolled ? 0.3f * far : 0.42f);
     }
 
     static bool Crowded(BrokenCliffs of, int i, int j, Vector3 at, float size)

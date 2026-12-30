@@ -3,7 +3,7 @@ using UnityEngine;
 
 public readonly struct CliffLook
 {
-    public readonly Vector4 old, dark, fresh, soft, turf;
+    public readonly Vector4 old, dark, fresh, soft, turf, lawn;
 
     public static CliffLook Of(LayerPage page, Color cliff, Color turf)
     {
@@ -12,8 +12,29 @@ public readonly struct CliffLook
         Vector3 At(Vector4 v) => new(v.x, v.y, v.z);
         var old = Vector3.Lerp(At(plain.old), page.colour, page.own);
         float bright = (old.x + old.y + old.z) / 3f;
-        return new CliffLook(old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.GrowsItsOwn ? page.growth : page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
+        return new CliffLook(plain.lawn, old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.GrowsItsOwn ? page.growth : page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
     }
+
+    public static Vector3? LawnBy(BrokenCliffs of, IMadeGround made)
+    {
+        const float Every = 31f, Bright = 1.2f;
+        if (made == null) return null;
+        var sum = Vector3.zero;
+        int many = 0;
+        for (float z = -of.half; z < of.half; z += Every)
+            for (float x = -of.half; x < of.half; x += Every)
+            {
+                var at = new Vector2(x, z);
+                if (!of.ByAHeap(x, z) || of.Drawn(x, z) < 1f || !MadeLooks.Turf(made, at)) continue;
+                var c = MadeLooks.Drawn(made, at, out bool water, out _);
+                if (water) continue;
+                sum += new Vector3(c.r, c.g, c.b);
+                many++;
+            }
+        return many == 0 ? null : sum * (Bright / many);
+    }
+
+    public CliffLook OnLawn(Vector3 light) => new(Whole(light), old, dark, fresh, soft, turf);
 
     static readonly Vector3 SaltGrass = new(0.15f, 0.135f, 0.06f);
 
@@ -33,9 +54,10 @@ public readonly struct CliffLook
         fresh = Whole(Vector3.Lerp(tone * 1.75f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.9f), 0.35f));
         soft = Whole(new Vector3(tone.x * 1.12f, tone.y * 0.86f, tone.z * 0.7f));
         this.turf = Whole(g * 0.6f);
+        lawn = Whole(g);
     }
 
-    CliffLook(Vector3 old, Vector3 dark, Vector3 fresh, Vector3 soft, Vector3 turf) => (this.old, this.dark, this.fresh, this.soft, this.turf) = (Whole(old), Whole(dark), Whole(fresh), Whole(soft), Whole(turf));
+    CliffLook(Vector3 old, Vector3 dark, Vector3 fresh, Vector3 soft, Vector3 turf) => (this.old, this.dark, this.fresh, this.soft, this.turf, lawn) = (Whole(old), Whole(dark), Whole(fresh), Whole(soft), Whole(turf), Whole(turf));
 
     public static readonly CliffLook Door = new(new Vector3(0.215f, 0.18f, 0.14f), new Vector3(0.07f, 0.061f, 0.052f), new Vector3(0.4f, 0.352f, 0.285f), new Vector3(0.235f, 0.125f, 0.075f), new Vector3(0.097f, 0.122f, 0.037f));
 
@@ -52,6 +74,8 @@ public readonly struct CliffLook
         var old = Vector3.Max(grey + (seen - grey) / PaintKeeps, Vector3.zero);
         return new(old, seen * 0.3f, seen * 1.5f, new Vector3(seen.x * 0.8f, seen.y * 0.55f, seen.z * 0.45f), new Vector3(0.13f, 0.135f, 0.045f));
     }
+
+    CliffLook(Vector4 lawn, Vector3 old, Vector3 dark, Vector3 fresh, Vector3 soft, Vector3 turf) : this(old, dark, fresh, soft, turf) => this.lawn = lawn;
 
     static Vector4 Whole(Vector3 v) => new(v.x, v.y, v.z, 1f);
 

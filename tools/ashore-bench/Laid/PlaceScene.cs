@@ -107,6 +107,7 @@ public static class PlaceScene
 
     static (Vector3, Vector3) Eye(string name, IslandPlan plan, RaisedIsland island, Func<Vector2, Vector2> local)
     {
+        if (FeetEyes.Is(name)) return FeetEyes.Eye(name, island);
         if (name.StartsWith("rock", StringComparison.Ordinal))
         {
             var w = name.Substring(4).Split(':');

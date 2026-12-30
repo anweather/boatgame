@@ -45,7 +45,8 @@ public sealed class GorgeLaid
     {
         var look = island.Of<BrokenCliffsStep.Made>().look;
         string V(Vector4 v) => $"[{v.x},{v.y},{v.z},{v.w}]";
-        return $"{{\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
+        string Layers() => JoinedRock.LayersIn(island.Of<BrokenCliffsStep.Made>().rock) is { } l ? $"\"_RockLaid\":{V(l.Laid)},\"_RockBedded\":{V(l.Bedded)},\"_RockParted\":{V(l.Parted)},\"_RockLined\":{V(l.Lined)},\"_RockWatered\":{V(l.Watered)}," : "";
+        return $"{{{Layers()}\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},\"_RockLawn\":{V(look.lawn)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
     }
 
     string Hung()
@@ -114,6 +115,7 @@ public sealed class GorgeLaid
         LowWork.For(0, fresh.Length, k => done[k] = Write(fresh[k]));
         System.Console.WriteLine($"gorge chunks {fresh.Length} of {shown.Count} by level {string.Join(' ', shown.GroupBy(x => x.level).Select(x => $"{x.Key}:{x.Count()}"))}, {done.Sum(d => (long)d.rock + d.turf) / 3} triangles, {clock.Elapsed.TotalSeconds:0.0} s");
         for (int k = 0; k < fresh.Length; k++) made[fresh[k]] = done[k];
+        if (System.Environment.GetEnvironmentVariable("BENCH_FEET_COUNT") == "1") System.Console.WriteLine(FeetEyes.Counted(whole, shown));
         var json = new StringBuilder("[");
         foreach (var key in shown) json.Append(json.Length > 1 ? "," : "").Append($"{{\"id\":\"{Name(key)}\",\"rock\":{made[key].rock},\"turf\":{made[key].turf}}}");
         return json.Append(']').ToString();

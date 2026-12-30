@@ -149,15 +149,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
         g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
         if (g.asked != null && beside != null) g.asked.leaves = beside.CloseBy;
-        return g.asked == null ? null : Broken(island, g, heights, g.asked, null);
+        return g.asked == null ? null : Broken(island, g, heights, g.asked, null, beside != null);
     }
 
-    static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
+    static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked, bool byAGorge = false)
     {
         var page = CliffLayersSwitch.On ? asked.page : null;
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand, IslandWorld.Current.CliffFeet && !byAGorge);
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf);
+        if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);
         return new IslandCliffs(cliffs);
     }
 

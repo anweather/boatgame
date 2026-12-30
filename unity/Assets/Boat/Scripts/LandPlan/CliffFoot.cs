@@ -77,7 +77,7 @@ public sealed class CliffFoot
 
     float High(float x, float z, List<Cone> some)
     {
-        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest;
+        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest, most = BrokenCliffs.NoHeap;
         foreach (var c in some)
         {
             float dx = x - c.x, dz = z - c.z, d = dx * dx + dz * dz;
@@ -86,7 +86,7 @@ public sealed class CliffFoot
             float over = d < c.reach ? c.from + c.tall * (1f - d / c.reach) * (1f - 0.3f * d / c.reach) - ground : c.from - 0.9f * (d - c.reach) - ground;
             if (over > 0f) over *= Mathf.Clamp01((ground - c.from + 4f) * 0.5f);
             over -= 5f * Mathf.Max(0f, c.from - 3.5f - ground);
-            if (over > -16f) top = Mathf.Max(top, ground + over);
+            if (over > -16f) top = of.feet ? Joined(top, ground + over, ref most) : Mathf.Max(top, ground + over);
             if (ground < c.from + c.tall || ground > c.from + 45f) continue;
             float w = 1f / (4f + d * d);
             sum += w * w * (c.from + c.tall);
@@ -101,6 +101,17 @@ public sealed class CliffFoot
         if (top <= ground) return top;
         top = ground + (top - ground) * (1f - of.Brink(x, z));
         return Mathf.Max(ground - 0.6f, of.Clear(x, z, top));
+    }
+
+    const float Rounds = 2.2f, RoundsMost = 0.9f;
+
+    static float Joined(float top, float with, ref float most)
+    {
+        most = Mathf.Max(most, with);
+        float apart = Mathf.Abs(top - with), high = Mathf.Max(top, with);
+        if (apart >= Rounds) return high;
+        float near = 1f - apart / Rounds;
+        return Mathf.Min(high + 0.25f * Rounds * near * near, most + RoundsMost);
     }
 
     public float At(float x, float z)

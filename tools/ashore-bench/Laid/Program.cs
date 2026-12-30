@@ -161,6 +161,11 @@ public static class Program
             SquaresAsked.Pieces(args[1]);
             return 0;
         }
+        if (args[0] == "feet-wait")
+        {
+            FeetWait.Say();
+            return 0;
+        }
         if (args[0] == "worn-wait")
         {
             WornWait.Say();
@@ -197,6 +202,8 @@ public static class Program
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
+        CliffLayersSwitch.On = args.Contains("--layers");
+        IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);

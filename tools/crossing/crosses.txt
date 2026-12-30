@@ -1484,10 +1484,12 @@ LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
+LandPlan/CliffBlocks.cs
 LandPlan/CliffCollapse.cs
 LandPlan/CliffDistance.cs
 LandPlan/CliffFace.cs
 LandPlan/CliffFeet.cs
+LandPlan/CliffFeetSwitch.cs
 LandPlan/CliffFoot.cs
 LandPlan/CliffFrame.cs
 LandPlan/CliffJoints.cs
@@ -1711,6 +1713,7 @@ LandPlan/Rivers/RiverWading.cs
 LandPlan/Rivers/RiverWalk.cs
 LandPlan/Rivers/RiverWater.cs
 LandPlan/Rivers/StreamsFromAfar.cs
+LandPlan/Rivers/TornFall.cs
 LandPlan/Rivers/ValleyRiver.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs

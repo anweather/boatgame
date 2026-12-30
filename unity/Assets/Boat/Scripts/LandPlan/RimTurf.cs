@@ -18,7 +18,7 @@ public static class RimTurf
             faces[f] = face;
         }
         BareFootAndBrow(of, at, tris, faces);
-        DropTheSpecks(at, tris, faces, LeastTurf);
+        DropTheSpecks(of, at, tris, faces, LeastTurf);
     }
 
     const float OnTheGround = 0.3f, LeastPatch = 5f, Sands = 0.35f, GentleSand = 0.88f;
@@ -34,7 +34,18 @@ public static class RimTurf
             if (face.side == RockSide.Ground || face.fresh || !on[tris[3 * f]] || !on[tris[3 * f + 1]] || !on[tris[3 * f + 2]] || way.y <= (a.y > FootMost ? CliffPiece.WornTurfFrom : GentleSand)) continue;
             faces[f] = new StoneFace { side = RockSide.Ground };
         }
-        DropTheSpecks(at, tris, faces, LeastPatch);
+        DropTheSpecks(of, at, tris, faces, LeastPatch);
+    }
+
+    public static bool AtTheFoot(BrokenCliffs of, in StoneFace face, Vector3[] at, int[] tris, int f, Vector3 way)
+    {
+        if (face.side == RockSide.Heap || face.fresh || way.y < 0.5f) return false;
+        for (int c = 0; c < 3; c++)
+        {
+            var p = at[tris[3 * f + c]];
+            if (!of.ByAHeap(p.x, p.z) || of.Wall(p.x, p.z) || p.y > of.Drawn(p.x, p.z) + 0.5f) return false;
+        }
+        return true;
     }
 
     static void BareFootAndBrow(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
@@ -44,14 +55,14 @@ public static class RimTurf
             var face = faces[f];
             var p = (at[tris[3 * f]] + at[tris[3 * f + 1]] + at[tris[3 * f + 2]]) / 3f;
             if (face.side != RockSide.Ground) continue;
-            bool foot = p.y <= FootMost && of.Spare(p.x, p.z).Holds(p.y) <= 0.3f;
+            bool foot = !of.feet && p.y <= FootMost && of.Spare(p.x, p.z).Holds(p.y) <= 0.3f;
             if (!foot && !of.OnTheBrow(p.x, p.z)) continue;
             face.side = foot ? RockSide.Heap : RockSide.Wall;
             faces[f] = face;
         }
     }
 
-    static void DropTheSpecks(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces, float least)
+    static void DropTheSpecks(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces, float least)
     {
         var up = new int[at.Count];
         for (int k = 0; k < up.Length; k++) up[k] = k;
@@ -77,7 +88,7 @@ public static class RimTurf
         {
             var face = faces[f];
             if (face.side != RockSide.Ground || wide[Root(tris[3 * f])] >= (seam[Root(tris[3 * f])] ? 0.5f * least : least)) continue;
-            face.side = RockSide.Wall;
+            face.side = of.feet && of.ByAHeap(at[tris[3 * f]].x, at[tris[3 * f]].z) ? RockSide.Heap : RockSide.Wall;
             faces[f] = face;
         }
     }
