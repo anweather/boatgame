@@ -179,13 +179,14 @@ public sealed class HomeVillageAlive : LiveVillage
         return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>(), apart = apart };
     }
 
-    public static float Ground(HomeVillagePlan plan, Vector2 p)
+    public static float Ground(HomeVillagePlan plan, Vector2 p) => Ground(plan, p, plan.Ground(p));
+
+    public static float Ground(HomeVillagePlan plan, Vector2 p, float ground)
     {
         var site = plan.site;
         var l = p - site.dockFrom;
         float along = Vector2.Dot(l, site.toSea), across = Mathf.Abs(Vector2.Dot(l, site.Side));
         bool dock = along > -0.5f && along < site.dockLength + HomeVillageSite.HeadLong && across < (along > site.dockLength ? HomeVillageSite.HeadHalfWide : HomeVillageSite.DockWide * 0.5f);
-        float ground = plan.Ground(p);
         if (dock) return Mathf.Max(ground, HomeVillageSite.DeckUp);
         var sails = site.Local(p) - site.Local(plan.Piece(HomePieceKind.Loom).at);
         float in_ = Mathf.Min(HomeVillageKit.SailsWide * 0.5f - Mathf.Abs(sails.x), HomeVillageKit.SailsDeep * 0.5f - Mathf.Abs(sails.y));
@@ -297,6 +298,7 @@ public sealed class HomeVillageAlive : LiveVillage
     static LiveStay Walked(HomeVillagePlan plan, Person p, CrowdStay s, CrowdStay? last, float hour)
     {
         var (path, along) = Laid(plan, s.path, true);
+        if (System.Array.Exists(path, p => p.y < DryFoot)) (path, along) = Laid(plan, DownTheDock(plan, s.path), true);
         var stay = new LiveStay { from = s.from * hour, to = s.to * hour, path = path, along = along };
         stay.going = Going(p.index, last, s, stay.Pace);
         return stay;
@@ -313,6 +315,17 @@ public sealed class HomeVillageAlive : LiveVillage
         float along = Vector2.Dot(l, site.toSea), across = Vector2.Dot(l, site.Side), half = (along > site.dockLength ? HomeVillageSite.HeadHalfWide : HomeVillageSite.DockWide * 0.5f) - FromTheEdge;
         if (along < 0f || along > site.dockLength + HomeVillageSite.HeadLong + OffTheBoards || Mathf.Abs(across) > half + OffTheBoards || Ground(plan, p) >= Wades) return p;
         return site.dockFrom + site.toSea * Mathf.Min(along, site.dockLength + HomeVillageSite.HeadLong - FromTheEdge) + site.Side * Mathf.Clamp(across, -half, half);
+    }
+
+    public const float DryFoot = 0.15f;
+
+    static List<Vector2> DownTheDock(HomeVillagePlan plan, IReadOnlyList<Vector2> way)
+    {
+        bool OnTheDock(Vector2 p) => plan.site.Local(p) - plan.site.Local(plan.site.dockFrom) is var l && l.y > 0f && Mathf.Abs(l.x) < HomeVillageSite.HeadHalfWide;
+        var down = new List<Vector2>(way);
+        int first = down.FindIndex(OnTheDock), last = down.FindLastIndex(OnTheDock);
+        if (last > first + 1) down.RemoveRange(first + 1, last - first - 1);
+        return down;
     }
 
     static string Going(int who, CrowdStay? from, CrowdStay s, float pace)

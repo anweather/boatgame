@@ -5,7 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
-    <Compile Include="AsAPlayerStarts.cs;StartedWorld.cs;VillageFaults.cs;LaidFaults.cs;PlacesFaults.cs;VillageOverADay.cs;VillagePrint.cs;PlacesOverADay.cs" />
+    <Compile Include="AsAPlayerStarts.cs;StartedWorld.cs;VillageFaults.cs;LaidFaults.cs;PlacesFaults.cs;VillageOverADay.cs;VillagePrint.cs;PlacesOverADay.cs;OtherVillagesOverADay.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;city;talk;goals" />
     <BoatModule Include="faces" />
     <BoatModule Include="save" />

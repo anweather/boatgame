@@ -40,6 +40,7 @@ public sealed class CrowdSettings
     public float swayDegrees = 35f, swaySeconds = 9f, worldPad = 60f, shiftMetres = 3f, shiftShare = 0.15f, strollGive = 1.1f, borrowShare = 0.5f, leastStayHours = 0.02f;
     public bool oldAtTheirCraft;
     public System.Func<Person, DayPart, CrowdPost?> posted, worksAt;
+    public System.Predicate<Vector2> worksOff;
     public int nearest = 300, mostSearch = 200000, indexSamples = 6;
 
     public static readonly CrowdSettings Default = new();
@@ -418,7 +419,7 @@ public sealed class CityCrowd
             if (i < 0 || j < 0 || i >= across || j >= up) continue;
             int c = j * across + i;
             if (!free[c] || kept[c] || byTheWall && AcrossTheWall(want, Centre(c))) continue;
-            if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to)) continue;
+            if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || town.ground?.stands != null && !town.ground.stands(Centre(c))) continue;
             if (l == null) claims[c] = l = new List<(float, float)>();
             l.Add((from, to));
             return Centre(c);
@@ -448,7 +449,7 @@ public sealed class CityCrowd
             for (int s = 0; s < 2; s++)
             {
                 var p = bench.at + along * (s == 0 ? -settings.benchSeatMetres : settings.benchSeatMetres) + bench.facing * 0.2f;
-                if (!Free(p)) continue;
+                if (!Free(p) || g.stands != null && !g.stands(p)) continue;
                 int key = k * 2 + s;
                 if (seats.TryGetValue(key, out var l) && Overlaps(l, from, to)) continue;
                 var round = Around(p);
@@ -726,6 +727,15 @@ public sealed class CityCrowd
         return DoorStep(p, p.home, part.at, 41);
     }
 
+    void GoesInRatherThanWorkOff(Piece piece, DayPart part)
+    {
+        var spot = part.spot;
+        if (settings.worksOff == null || spot == null || part.doing != Doing.Work || !Townsfolk.BigWorks(spot) || !settings.worksOff(piece.stand)) return;
+        int c = Free(spot.door) ? -1 : NearestFree(spot.door);
+        piece.pose = CrowdPose.Indoors;
+        piece.stand = c < 0 ? spot.door : Centre(c);
+    }
+
     Piece Stay(Person p, PersonDay d, int day, int k, Piece before)
     {
         var s = settings;
@@ -771,6 +781,7 @@ public sealed class CityCrowd
                 piece.pose = before.pose;
                 piece.thing = before.thing;
             }
+            GoesInRatherThanWorkOff(piece, part);
             return piece;
         }
         Vector2 want = part.at, toward = part.spot != null ? part.spot.at : part.at;
@@ -854,6 +865,7 @@ public sealed class CityCrowd
         }
         if (part.spot != null && AcrossTheWall(part.spot.at, want)) want = part.spot.at;
         piece.stand = Claim(want, begins, until);
+        GoesInRatherThanWorkOff(piece, part);
         piece.toward = toward;
         var look = toward - piece.stand;
         float a = U(p, 8) * Mathf.PI * 2f;

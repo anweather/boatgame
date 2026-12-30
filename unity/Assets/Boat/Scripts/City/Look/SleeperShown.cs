@@ -148,6 +148,7 @@ public static class SleeperShown
         foreach (var s in LandingUse.Of(plan, shape).stands)
         {
             put(LandingKit.Of(s, ground), new Vector3(s.at.x, ground(s.at), s.at.y), s.turn);
+            if (LandingKit.Bodies(s, ground) is { Count: > 0 } bodies) blocks.held[blocks.kits.Count - 1] = bodies;
             room.Take(s.at, RimRoom);
             laid.things++;
         }

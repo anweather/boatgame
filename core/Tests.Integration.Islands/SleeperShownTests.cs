@@ -123,6 +123,39 @@ public sealed class SleeperShownTests
     }
 
     [Test]
+    public void WhatStandsAtTheLandingIsSolidAndNobodyIsInItOrWorksWithNothingBeforeThem()
+    {
+        var (city, blocks, _) = Of(true);
+        var plan = city.Plan;
+        var use = LandingUse.Of(plan, city.land.shape);
+        foreach (var s in use.stands)
+        {
+            int at = blocks.kits.FindIndex(k => (new Vector2(k.corner.x, k.corner.z) - s.at).magnitude < 0.01f);
+            bool flat = s.kind is LandingUse.Kind.Mat or LandingUse.Kind.Coils;
+            Assert.That(blocks.held.ContainsKey(at), Is.Not.EqualTo(flat), $"{s.kind} is solid");
+        }
+        var town = TalkTowns.From(1, 9, plan, Vector2.zero);
+        TalkTowns.Land(town, city.land.shape);
+        var folk = new Folk(town);
+        LandingWorkTold.To(folk, plan, city.land.shape);
+        var things = town.ground.things.FindAll(t => use.stands.Exists(s => s.kind.ToString() == t.what));
+        Assert.That(things.Count, Is.GreaterThan(20));
+        foreach (var p in use.posts) Assert.That(things.Exists(t => t.Holds(p.at, 0.1f)), Is.False, $"a place at {p.at - use.square.at} is in what stands there");
+        var crowd = new CityCrowd(folk);
+        int through = 0, seen = 0;
+        for (float hour = 6f; hour < 20f; hour += 0.1f)
+            foreach (var f in crowd.Everyone(3, hour))
+            {
+                if (!f.Shown || (f.at - use.square.at).magnitude > use.square.radius) continue;
+                seen++;
+                if (things.Exists(t => t.Holds(f.at))) through++;
+                if (f.pose == CrowdPose.AtWork) Assert.That(use.stands.Exists(s => (s.at - f.at).magnitude < 3.2f), Is.True, $"{f.who.name} works on bare earth at {hour:0.0} h, {f.at - use.square.at}");
+            }
+        Assert.That(seen, Is.GreaterThan(3000));
+        Assert.That(through, Is.Zero, "walked through what stands there");
+    }
+
+    [Test]
     public void WhatHangsBetweenTheHousesStandsInNoWallAndOnNoStreet()
     {
         var (city, blocks, laid) = Of(true);

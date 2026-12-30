@@ -362,7 +362,7 @@ public class CityPeople : MonoBehaviour
     {
         if (scene.Isles == null || !scene.Isles.Made) return scene.GroundLocal(at);
         float bare = (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
-        return scene.Underfoot != null && scene.Underfoot.On(at, out float boards) ? Mathf.Max(bare, boards) : bare;
+        return scene.Underfoot != null ? scene.Underfoot.Feet(at, bare, CityFaces.SeaLevel) : bare;
     }
 
     float FootAt(Vector2 at)

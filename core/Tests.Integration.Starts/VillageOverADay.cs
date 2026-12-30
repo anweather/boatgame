@@ -1,4 +1,4 @@
-// The home village of one world looked at over a whole day by plain sums, more closely than VillageFaults: at every half hour everybody's place, seat and what they hold, every bed, and every metre of every way walked by people and animals; each fault under the kind it is of, so many worlds make one table.
+// The home village of one world looked at over a whole day by plain sums, more closely than VillageFaults: at every half hour everybody's place, seat and what they hold, every bed, and every metre of every way walked by people and animals; a place kept for somebody shuts out no animal while nobody is there; each fault under the kind it is of, so many worlds make one table.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +15,7 @@ public readonly struct DayFault
 
 public sealed class VillageOverADay
 {
-    const float Dry = 0.15f, Shoulder = 0.15f, InTheWall = -0.1f, OffTheGround = 0.45f, FeetHang = 0.35f, Reach = 0.55f, ADrop = 0.7f, Hops = 0.6f, AGoatHops = 1f, Every = 0.25f, ByAWall = 0.05f, InTheDoorway = 0.75f, BesideTheSteps = 0.3f, AStep = 0.8f, ThroughAFloor = 0.02f, HeadUp = 0.75f, FeetDown = 0.85f, SleepersApart = 0.3f;
+    const float Dry = 0.15f, Shoulder = 0.15f, InTheWall = -0.1f, OffTheGround = 0.45f, FeetHang = 0.35f, Reach = 0.55f, ADrop = 0.7f, Hops = 0.6f, AGoatHops = 1f, Every = 0.25f, ByAWall = 0.05f, InTheDoorway = 0.75f, BesideTheSteps = 0.3f, AStep = 0.8f, ThroughAFloor = 0.02f, HeadUp = 0.75f, FeetDown = 0.85f, SleepersApart = 0.3f, KeptForSomebody = 0.6f;
 
     readonly HomeVillageAlive alive;
     readonly HomeVillagePlan plan;
@@ -181,6 +181,19 @@ public sealed class VillageOverADay
         }
     }
 
+    bool AnEmptySeat(Vector2 here, BeastStay s)
+    {
+        bool kept = false;
+        foreach (var p in alive.life.people)
+            foreach (var o in p.stays)
+            {
+                if (o.Walks || (Flat(o.post.at) - here).magnitude > KeptForSomebody) continue;
+                if (o.from < s.to && o.to > s.from) return false;
+                kept = true;
+            }
+        return kept;
+    }
+
     void Treads(VillageBeasts v, Beast b, string name, YardGround ground, BeastStay s, Vector3 at)
     {
         var here = Flat(at);
@@ -189,6 +202,6 @@ public sealed class VillageOverADay
         if (at.y < Dry) Bad("an animal in the sea", name, where);
         else if (b == v.cat && over > 0.3f) return;
         else if (Mathf.Abs(over) > (b.kind == AshoreKind.Goat ? AGoatHops : Hops)) Bad("an animal off the ground", name, $"{over:0.0} m, {where}");
-        else if (!ground.Free(here) && (ground.Nearest(here) - here).magnitude > 0.3f) Bad("an animal where nobody can stand", name, where);
+        else if (!ground.Free(here) && (ground.Nearest(here) - here).magnitude > 0.3f && !AnEmptySeat(here, s)) Bad("an animal where nobody can stand", name, where);
     }
 }

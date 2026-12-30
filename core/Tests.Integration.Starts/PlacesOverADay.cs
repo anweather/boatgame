@@ -7,7 +7,7 @@ using UnityEngine;
 public static class PlacesOverADay
 {
     const int Day = 3;
-    const float InAWall = 0.1f, ThroughAWall = -0.15f, Dry = 0.05f, OffTheGround = 0.45f, ADoorway = 1.1f, Every = 0.3f, BesideTheWater = 1.2f;
+    const float InAWall = 0.1f, ThroughAWall = -0.15f, Dry = 0.05f, OffTheGround = 0.45f, ADoorway = 1.1f, Every = 0.3f, BesideTheWater = 1.2f, ALook = 0.1f, BoatComes = 11f, BoatOff = 280f;
 
     static readonly float hour = (float)(PeopleSettings.Default.daySeconds / 24.0);
 
@@ -22,7 +22,7 @@ public static class PlacesOverADay
         var sites = WorldSites.Make(seed, placed);
         var home = world.Home(seed).centre;
         var source = MadeIslands.Use(world);
-        foreach (var kind in placed.Where(p => !sites.cityKeys.Contains(p.key)).GroupBy(p => p.recipe.biome.id).OrderBy(g => g.Key))
+        foreach (var kind in placed.Where(p => !sites.cityKeys.Contains(p.key)).Where(p => Only == null || Only.Contains(p.key.ToString())).GroupBy(p => p.recipe.biome.id).OrderBy(g => g.Key))
         {
             int here = 0;
             foreach (var p in kind.OrderBy(o => World.Distance(o.centre, home)).Take(most * 3))
@@ -42,6 +42,8 @@ public static class PlacesOverADay
         }
         return (found, looked);
     }
+
+    static readonly HashSet<string> Only = Environment.GetEnvironmentVariable("ISLES") is { } some ? new HashSet<string>(some.Split(',')) : null;
 
     static void Place(List<DayFault> found, string what, HomesLaid laid, Vector2 at)
     {
@@ -69,12 +71,17 @@ public static class PlacesOverADay
             foreach (var s in one.stays)
                 if (s.Walks) Walks(alive, laid, at, one, s, Bad);
         }
+        if (alive.Boat(BoatComes * hour, BoatOff))
+            foreach (int who in alive.greeters)
+                foreach (var s in alive.life.people[who].stays)
+                    if (s.Walks) Walks(alive, laid, at, alive.life.people[who], s, Bad);
         var beasts = new FarmBeasts(laid, at, Day, hour);
         for (int k = 0; k < beasts.all.Count; k++) Treads(beasts, k, at, Bad);
     }
 
     static void Walks(HomesAlive alive, HomesLaid laid, Vector2 at, LivePerson one, LiveStay s, Action<string, string, string> bad)
     {
+        Faces(alive, laid, at, one, s, bad);
         for (int i = 1; i < s.path.Length; i++)
         {
             Vector3 a = s.path[i - 1], b = s.path[i];
@@ -88,6 +95,22 @@ public static class PlacesOverADay
                 var house = laid.houses.Find(h => h.Outside(here - at) < ThroughAWall);
                 if (house != null && one.index < alive.life.people.Count && (alive.DoorOf(one.index) - here).magnitude > ADoorway && !Within(s, house, at)) bad("a way through a house", one.name, $"{house.lot.called}, {where}");
                 if (house == null && Mathf.Abs(p.y - alive.High(here)) > OffTheGround && (alive.DoorOf(one.index) - here).magnitude > ADoorway * 2f) bad("a way off the ground", one.name, $"{p.y - alive.High(here):0.0} m, {where}");
+            }
+        }
+    }
+
+    static void Faces(HomesAlive alive, HomesLaid laid, Vector2 at, LivePerson one, LiveStay s, Action<string, string, string> bad)
+    {
+        var door = alive.DoorOf(one.index);
+        for (int i = 1; i < s.path.Length; i++)
+        {
+            Vector2 a = Flat(s.path[i - 1]), b = Flat(s.path[i]);
+            int parts = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / ALook));
+            for (int k = 1; k <= parts; k++)
+            {
+                Vector2 p = Vector2.Lerp(a, b, (k - 1f) / parts), q = Vector2.Lerp(a, b, k / (float)parts);
+                float rise = alive.High(q) - alive.High(p);
+                if (Mathf.Abs(rise) > OffTheGround && (door - q).magnitude > ADoorway * 2f) bad("a way over a bank's face", one.name, FormattableString.Invariant($"{rise:0.0} m, {s.going} from {s.from / hour:0.0} h, {q - at}"));
             }
         }
     }

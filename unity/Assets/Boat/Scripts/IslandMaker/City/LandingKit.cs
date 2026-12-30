@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-// What stands on the square at a lashed city's landing, as building kit recipes (#1794, brief 570; where: LandingUse): the great beam a landed bundle is weighed on against stones, the trestle fish are opened on, heaps of bundles under a net, mats with goods laid out, coils of rope; the stalls, lines, baskets, boat and scales are the hand-made landing's.
+// What stands on the square at a lashed city's landing, as building kit recipes (#1794, brief 570; where: LandingUse): the great beam a landed bundle is weighed on against stones, the trestle fish are opened on, heaps of bundles under a net, mats with goods laid out, coils of rope; the stalls, lines, baskets, boat and scales are the hand-made landing's. And the body of each (Bodies), as boxes in the thing's own frame, for whoever walks there to go round: what lies flat on the ground has none.
 public static class LandingKit
 {
-    const float Coarse = SleeperKit.Coarse;
+    const float Coarse = SleeperKit.Coarse, Sunk = 0.15f, BeamFeet = 1.5f, BeamHigh = 4.1f, BeamArm = 1.75f, LineHalf = 2.3f;
 
     static KitRecipe Begun(string what, int seed, out Grown g)
     {
@@ -20,7 +21,7 @@ public static class LandingKit
         {
             LandingUse.Kind.Beam => Beam(s.number, low),
             LandingUse.Kind.Stall => GiantLandingWorks.Stall(s.number, height, s.at, s.turn, Coarse),
-            LandingUse.Kind.FishLine => GiantLandingYards.Drying(s.number, 2.3f, low, true, Coarse),
+            LandingUse.Kind.FishLine => GiantLandingYards.Drying(s.number, LineHalf, low, true, Coarse),
             LandingUse.Kind.Trestle => Trestle(s.number, low),
             LandingUse.Kind.Heap => Heap(s.number, low),
             LandingUse.Kind.Baskets => GiantLandingYards.Small(5, s.number, low, Coarse),
@@ -31,14 +32,64 @@ public static class LandingKit
         };
     }
 
+    public static List<(Vector3 centre, Vector3 size, Quaternion turn)> Bodies(LandingUse.Stand s, Func<Vector2, float> height)
+    {
+        var low = GiantLandingYards.Ground(height, s.at, s.turn);
+        var all = new List<(Vector3 centre, Vector3 size, Quaternion turn)>();
+        void Box(float x, float z, float wide, float high, float deep, float from = 0f)
+        {
+            float foot = low(x, z) - Sunk;
+            all.Add((new Vector3(x, foot + from + (high - from + Sunk) * 0.5f, z), new Vector3(wide, high - from + Sunk, deep), Quaternion.identity));
+        }
+        switch (s.kind)
+        {
+            case LandingUse.Kind.Beam:
+                for (int k = 0; k < 3; k++)
+                {
+                    float a = 2f * Mathf.PI * (k + 0.75f) / 3f;
+                    var foot = new Vector3(Mathf.Cos(a) * BeamFeet, 0f, Mathf.Sin(a) * BeamFeet);
+                    foot.y = low(foot.x, foot.z) - Sunk;
+                    var way = new Vector3(-foot.x * 0.14f, BeamHigh + 0.45f, -foot.z * 0.14f) - foot;
+                    all.Add((foot + way * 0.5f, new Vector3(0.22f, 0.22f, way.magnitude), Quaternion.LookRotation(way)));
+                }
+                foreach (float x in new[] { -BeamArm, BeamArm }) Box(x, 0f, 1.2f, 1.2f, 0.9f);
+                Box(2.8f, 0.87f, 0.9f, 0.32f, 0.6f);
+                break;
+            case LandingUse.Kind.Stall:
+                Box(0f, 0f, 2.24f, 1f, 0.9f);
+                foreach (float side in new[] { -1f, 1f }) Box(side * 1.35f, 0f, 0.45f, 2.1f, 1.05f);
+                break;
+            case LandingUse.Kind.FishLine:
+                foreach (float x in new[] { -LineHalf, LineHalf }) Box(x, 0f, 0.2f, 2.3f, 0.2f);
+                break;
+            case LandingUse.Kind.Trestle:
+                Box(0f, 0f, 2.5f, 1f, 0.85f);
+                foreach (var (x, z) in new[] { (-1.7f, 0.1f), (1.7f, -0.2f) }) Box(x, z, 0.5f, 0.35f, 0.5f);
+                break;
+            case LandingUse.Kind.Heap:
+                Box(0f, 0f, 1.5f, 0.95f, 1.1f);
+                break;
+            case LandingUse.Kind.Boat:
+                Box(0f, 0f, 1.6f, 1f, 4.2f);
+                break;
+            case LandingUse.Kind.Scales:
+                Box(0f, 0f, 0.7f, 0.5f, 0.8f);
+                break;
+            case LandingUse.Kind.Baskets:
+                Box(0f, 0f, 0.6f, 0.4f, 0.6f);
+                break;
+        }
+        return all;
+    }
+
     static KitRecipe Beam(int seed, Func<float, float, float> low)
     {
         var r = Begun("the weighing beam", seed, out var g);
-        const float high = 4.1f, arm = 1.75f, hung = 3.05f, tip = 0.14f;
+        const float high = BeamHigh, arm = BeamArm, hung = 3.05f, tip = 0.14f;
         for (int k = 0; k < 3; k++)
         {
             float a = 2f * Mathf.PI * (k + 0.75f) / 3f;
-            var foot = new Vector3(Mathf.Cos(a) * 1.5f, 0f, Mathf.Sin(a) * 1.5f);
+            var foot = new Vector3(Mathf.Cos(a) * BeamFeet, 0f, Mathf.Sin(a) * BeamFeet);
             foot.y = low(foot.x, foot.z);
             GiantGrowth.Pole(g, foot - Vector3.up * 0.2f, new Vector3(-foot.x * 0.14f, high + 0.45f, -foot.z * 0.14f), 0.095f, seed + k);
             GiantGrowth.Pad(g, foot, 0.34f, seed + k);
