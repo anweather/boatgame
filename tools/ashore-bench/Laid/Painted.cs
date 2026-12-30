@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class Painted
 {
     public const int Wide = 2560, High = 1440;
-    const float Behind = 0.99999f;
+    const float Behind = 0.99999f, OfSquares = 12f;
     const string LaidFirst = "after a laying of depth alone";
     static readonly (float x, float y)[] Samples = { (0.375f, 0.125f), (0.875f, 0.375f), (0.125f, 0.625f), (0.625f, 0.875f) };
 
@@ -167,7 +167,7 @@ public sealed class Painted
         for (int t = 0; t + 2 < m.tris.Count; t += 3)
         {
             Vector3 a = m.corners[m.tris[t]], b = m.corners[m.tris[t + 1]], c = m.corners[m.tris[t + 2]];
-            var key = (Mathf.FloorToInt((a.x + b.x + c.x) / 3f / SquaresBoxed.Square), Mathf.FloorToInt((a.z + b.z + c.z) / 3f / SquaresBoxed.Square));
+            var key = (Mathf.FloorToInt((a.x + b.x + c.x) / 3f / OfSquares), Mathf.FloorToInt((a.z + b.z + c.z) / 3f / OfSquares));
             if (!by.TryGetValue(key, out var s)) s = (Vector3.one * float.MaxValue, Vector3.one * float.MinValue, new List<int>());
             s.lo = Vector3.Min(s.lo, Vector3.Min(a, Vector3.Min(b, c)));
             s.hi = Vector3.Max(s.hi, Vector3.Max(a, Vector3.Max(b, c)));

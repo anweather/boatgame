@@ -391,6 +391,7 @@ public sealed partial class Where
             var view = new Counted(eye, at, 60f, where.toSun);
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
+            if (args.Contains("--in-runs")) RunsSaid.Said(where.village, new Vector3(where.plan.village.x - where.plan.centre.x, 0f, where.plan.village.y - where.plan.centre.y), eye, at - eye);
             if (args.Contains("--painted")) Painted.Said(where.village, eye, at, 60f);
             else Table(parts);
             where.Sunk(eye, at - eye);
