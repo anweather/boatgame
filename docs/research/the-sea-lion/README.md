@@ -66,8 +66,10 @@ Cropped. Wikimedia Commons answered "too many requests" and was left alone.
 Pictures: `node tools/ashore-bench/bench.mjs draw 1 537460692 out/ --plants --animals lion --eyes risen4@25,chasing6@200 --hour 18.2`. They run the
 game's own rule until the moment asked for. The friends, raft and oars there are plain painted shapes; the sea is the bench's stand-in.
 
-**Checked:** the lint has no errors; the Editor, Windows and Mac players compile; the whole core set was run. One test there is red with and
-without this work: `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea`. Two of the tools' tests are red for paths this branch was cut without.
+**Checked:** the lint has no errors; the Editor, Windows and Mac players compile; every core test project was run to its end (the islands' own in
+twelve parts, since one process runs out of 16 GB). Two tests are red, and are red without this work too:
+`NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` and `TheRowStandsUnderAWallBesideTheWayWithOnePegFree(90210)`. Two of the tools' tests are red
+for paths that were missing already on the branch this was cut from.
 
 **Two things to know before a merge.** The network's number goes from 16 to 17 for the one new message, so a build with this and one without cannot
 play together, switch or no switch. The save has one new line, only while there is something to keep, and its version is not raised.
