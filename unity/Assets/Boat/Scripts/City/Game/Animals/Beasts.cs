@@ -14,6 +14,7 @@ public sealed class Beast
     public bool low;
     public float ropeLong;
     public Vector3 stake;
+    public YardGround own;
 
     public bool Away(float t) => errand != null && t >= errandFrom && t < errandTo;
 }
@@ -68,7 +69,7 @@ public class Beasts
                     foreach (var o in others) want += Off(here, at.y, o, Mathf.Min(b.shy, 0.62f));
                 want = Vector2.ClampMagnitude(b.aside * 0.9f + want, b.shy * 1.5f);
                 if (want.magnitude < 0.04f) want = Vector2.zero;
-                var ground = b.low ? small : big;
+                var ground = b.own ?? (b.low ? small : big);
                 for (int s = 0; s < 4 && want != Vector2.zero && !ground.Free(new Vector2(at.x, at.z) + want); s++) want *= 0.5f;
                 if (want != Vector2.zero && !ground.Free(new Vector2(at.x, at.z) + want)) want = Vector2.zero;
             }
@@ -108,7 +109,7 @@ public class Beasts
 
     protected void Moved(Beast b, ref AshorePose p, in BeastAt n)
     {
-        var ground = b.low ? small : big;
+        var ground = b.own ?? (b.low ? small : big);
         var aside = Vector2.Lerp(b.asideWas, b.aside, Part);
         if (aside.sqrMagnitude > 1e-5f)
         {

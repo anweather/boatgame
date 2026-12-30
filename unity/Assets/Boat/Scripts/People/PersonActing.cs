@@ -63,7 +63,7 @@ public sealed class PersonActing
             if (m != null) Over(p, a, m, t);
         }
         if (a.hands != HandJob.None && (m == null || own)) PersonHands.Lay(p, a, t);
-        if (own && a.movesSeat < 0f) Grounded(p);
+        if (own && a.movesSeat < 0f) Grounded(p, a.grounds);
         return p;
     }
 
@@ -171,16 +171,16 @@ public sealed class PersonActing
         p.Leg(1, right, rightKnee, PersonTurns.Mix(Quaternion.identity, rightFoot, a.stride));
     }
 
-    static void Grounded(PersonPose p)
+    static void Grounded(PersonPose p, bool lets)
     {
-        float lowest = 0f;
+        float lowest = lets ? float.PositiveInfinity : 0f;
         for (int s = 0; s < 2; s++)
         {
             int foot = PersonBones.Foot(s), toes = PersonBones.Toes(s);
             lowest = Mathf.Min(lowest, p.at[toes].y - p.frame.joints[toes].y - ToeDeep * p.frame.share * (1f - (p.whole[foot] * Vector3.up).y));
             lowest = Mathf.Min(lowest, (p.at[foot] + p.whole[foot] * new Vector3(0f, -p.frame.Ankle(s), -0.045f * p.frame.share)).y);
         }
-        if (lowest > -0.004f) return;
+        if (lowest > -0.004f && (!lets || lowest < 0.004f)) return;
         p.hips += Vector3.up * -lowest;
         p.Solve();
     }

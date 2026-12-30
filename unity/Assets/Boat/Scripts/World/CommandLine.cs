@@ -5,7 +5,6 @@ public static class CommandLine
     public static string[] Given => given ??= AllNew.Started(CitySwitches.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
-
     public static string After(string name)
     {
         int at = System.Array.IndexOf(Given, name);
@@ -77,6 +76,7 @@ public static class CommandLine
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
+        new("-city-clothes", "people", "off: the great cities' people are plain figures in one cloth (on: each in the clothes of their city and trade, with what they carry)", "#562"),
         new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning at the end of the way in"),
         new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
@@ -125,6 +125,7 @@ public static class CommandLine
         new("-stem-isles", "islandmaker", "off: no islands on a stem in the sea (on: two a world, 32 to 78 km from home, each a wood in the air on one pillar of rock, with a way up inside it)"),
         new("-stem-start", "city", "off: a new game begins wrecked on the small island (on, with -stem-isles: aboard the raft under the brim of the nearest)"),
         new("-cut-isles", "islandmaker", "off: no islands cut in two in the sea (on: two, 28 to 58 km from home, each a red table split from top to sea by a street of water one can sail)"),
+        new("-castle-town", "castleinworld", "off: no castle town in the sea (on: one a world, 18 to 40 km from home: a pine island with a lord's castle over an ocean cliff, his road down to the ships and a walled town along it)", "#1824"),
         new("-spire-start", "city", "off: a new game begins wrecked on the small island (great, middle or small, with -spire-isles: aboard the ship off the landing of the nearest of that size)"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-far-sights", "far", "on (D66); -not far-sights: no smoke over a far village, city or smoking cone, no birds over a far bird mountain"),

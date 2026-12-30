@@ -48,6 +48,11 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LashedCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CapsAboveTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Hulkcity/HulkCityTests.cs" Project="hulkcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/CastlePlanTests.cs" Project="castletown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/CastleTownTests.cs" Project="castletown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/CastleBridgesTests.cs" Project="castletown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleinworld/CastleInWorldTests.cs" Project="castleinworld" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castlelived/CastleAliveTests.cs" Project="castlelived" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FolkStandWellTests.cs" Project="integration.islands" Why="the people (talk) of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SightsStandWellTests.cs" Project="integration.islands" Why="the boards, walls and signs of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LifeFirstInTheWorldTests.cs" Project="integration.islands" Why="the paving, signs, walls and people (city, talk) of the city laid by its recipe (freshcity) after its island's life, on the islands of a whole world (islandmaker)" />
@@ -424,6 +429,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleHandedOverTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdPackedTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CityPeoplesTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CityClothesTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/TownAliveTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/NoneThroughTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleMakeWayTests.cs" Project="people" />

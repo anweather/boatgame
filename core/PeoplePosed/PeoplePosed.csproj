@@ -6,5 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../World/World.csproj" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/People/Shapes/PeopleShapes.cs" Link="PeopleShapes.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/People/PeoplePoses.cs" Link="PeoplePoses.cs" />
+    <Compile Include="../../tools/ashore-bench/Laid/Mesh.cs" Link="Mesh.cs" />
   </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 // A baked person's point put where their act has it (CrowdBake, CrowdDrawn, #149): the same sums as CrowdDrawn.cs, which the tests hold. A row of _CrowdBones is a frame:
 // two squares a bone, its turn, then its place and how far the body is seated. _CrowdNow is two rows, the mix between them and how far the act has taken over from the one
 // before; _CrowdWas that one's two rows, their mix and how much higher the seat is; _CrowdWho the person's row of the colours, how far the head is turned and whether they
-// wear a hat.
+// wear a hat. With CROWD_FADES (#562, a city's people coming and going) its last number is the part of a screen dither they are drawn in, from and to in sixteenths, as PersonFade.shader has it.
 #ifndef BOAT_CROWD_PERSON
 #define BOAT_CROWD_PERSON
 
@@ -78,6 +78,17 @@ void CrowdMixed(float3 rows, CrowdAttributes a, float headTurn, out float3 at, o
     at = lerp(p0, p1, rows.z);
     normal = lerp(n0, n1, rows.z);
 }
+
+#ifdef CROWD_FADES
+void CrowdFades(float2 pixel)
+{
+    static const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+    uint2 px = (uint2)pixel % 4;
+    float dither = bayer[px.y * 4 + px.x] + 0.5, band = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdWho).w + 0.5;
+    float from = floor(band / 17.0), to = floor(band - from * 17.0);
+    clip(min(to - dither, dither - from));
+}
+#endif
 
 void CrowdStood(inout CrowdAttributes a, out float2 colour)
 {

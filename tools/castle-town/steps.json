@@ -1,0 +1,86 @@
+[
+ {
+  "name": "step 0",
+  "at": [
+   330,
+   300,
+   -480
+  ],
+  "yaw": -32,
+  "pitch": -31,
+  "fly": true,
+  "hour": 1,
+  "fov": 50,
+  "step": 0
+ },
+ {
+  "name": "step 1",
+  "at": [
+   330,
+   300,
+   -480
+  ],
+  "yaw": -32,
+  "pitch": -31,
+  "fly": true,
+  "hour": 1,
+  "fov": 50,
+  "step": 1
+ },
+ {
+  "name": "step 2",
+  "at": [
+   330,
+   300,
+   -480
+  ],
+  "yaw": -32,
+  "pitch": -31,
+  "fly": true,
+  "hour": 1,
+  "fov": 50,
+  "step": 2
+ },
+ {
+  "name": "step 3",
+  "at": [
+   330,
+   300,
+   -480
+  ],
+  "yaw": -32,
+  "pitch": -31,
+  "fly": true,
+  "hour": 1,
+  "fov": 50,
+  "step": 3
+ },
+ {
+  "name": "step 4",
+  "at": [
+   330,
+   300,
+   -480
+  ],
+  "yaw": -32,
+  "pitch": -31,
+  "fly": true,
+  "hour": 1,
+  "fov": 50,
+  "step": 4
+ },
+ {
+  "name": "step 5",
+  "at": [
+   330,
+   300,
+   -480
+  ],
+  "yaw": -32,
+  "pitch": -31,
+  "fly": true,
+  "hour": 1,
+  "fov": 50,
+  "step": 5
+ }
+]

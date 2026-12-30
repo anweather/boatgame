@@ -34,6 +34,60 @@ public sealed class PersonShape
 
     public PersonShape Bare() => new(this);
 
+    public PersonShape(string name, Vector3[] points, byte[] bones, byte[] weights, int[] corners, int[] planes, Color32[] colours, PersonPiece[] parts, Vector3[] seated)
+    {
+        (this.name, this.points, this.bones, this.weights, this.corners, this.planes, this.colours, this.parts) = (name, points, bones, weights, corners, planes, colours, parts);
+        squares = new int[parts.Length];
+        Paint();
+        var of = new List<int>();
+        for (int i = 0; i < seated.Length; i++)
+            if (seated[i].sqrMagnitude > 2e-8f) of.Add(i);
+        if (of.Count > 0) shapes[Seated] = (of.ToArray(), of.ConvertAll(i => seated[i]).ToArray());
+    }
+
+    void Paint()
+    {
+        var known = new Dictionary<(int, PersonPiece), int>();
+        for (int i = 0; i < squares.Length; i++)
+        {
+            var key = (colours[i].r << 16 | colours[i].g << 8 | colours[i].b, parts[i]);
+            if (known.TryGetValue(key, out squares[i])) continue;
+            known[key] = squares[i] = painted.Count;
+            painted.Add((colours[i], parts[i]));
+        }
+    }
+
+    public byte[] Bytes()
+    {
+        using var all = new System.IO.MemoryStream();
+        using var w = new System.IO.BinaryWriter(all);
+        w.Write(Encoding.ASCII.GetBytes(Stamp));
+        w.Write((ushort)points.Length);
+        w.Write((ushort)Triangles);
+        w.Write((byte)shapes.Count);
+        void Put(Vector3 v, float grain)
+        {
+            for (int k = 0; k < 3; k++) w.Write((short)Mathf.Clamp(Mathf.RoundToInt(v[k] * grain), -32767, 32767));
+        }
+        foreach (var p in points) Put(p, Grain);
+        w.Write(bones);
+        w.Write(weights);
+        foreach (int c in corners) w.Write((ushort)c);
+        foreach (var c in colours) w.Write(new[] { c.r, c.g, c.b });
+        foreach (var p in parts) w.Write((byte)p);
+        foreach (int p in planes) w.Write((ushort)p);
+        foreach (var (title, (of, by)) in shapes)
+        {
+            w.Write((byte)title.Length);
+            w.Write(Encoding.ASCII.GetBytes(title));
+            w.Write((ushort)of.Length);
+            foreach (int i in of) w.Write((ushort)i);
+            foreach (var v in by) Put(v, MoveGrain);
+        }
+        w.Flush();
+        return all.ToArray();
+    }
+
     public PersonShape(string name, byte[] d)
     {
         this.name = name;
@@ -52,16 +106,7 @@ public sealed class PersonShape
         planes = new int[faces];
         for (int i = 0; i < faces; i++, at += 2) planes[i] = System.BitConverter.ToUInt16(d, at);
         squares = new int[faces];
-        var known = new Dictionary<(int, PersonPiece), int>();
-        for (int i = 0; i < faces; i++)
-        {
-            var key = (colours[i].r << 16 | colours[i].g << 8 | colours[i].b, parts[i]);
-            if (!known.TryGetValue(key, out squares[i]))
-            {
-                known[key] = squares[i] = painted.Count;
-                painted.Add((colours[i], parts[i]));
-            }
-        }
+        Paint();
         for (int m = 0; m < moved; m++)
         {
             int letters = d[at++];

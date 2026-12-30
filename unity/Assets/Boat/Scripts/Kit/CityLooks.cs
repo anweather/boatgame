@@ -128,7 +128,7 @@ public static class CityLooks
     public const string SporeEarth = "kit.sporeearth", PuffSkin = "kit.puffskin", BlackCourse = "kit.blackcourse", LedgeRock = "kit.ledgerock", RustCourse = "kit.rustcourse", AshCourse = "kit.ashcourse", PumiceCourse = "kit.pumicecourse", ClinkerBlocks = "kit.clinkerblocks", FernNew = "kit.fernnew", FernOld = "kit.fernold";
     public const string FernGrey = "kit.ferngrey", LimedWhite = "kit.limedwhite", LimedCream = "kit.limedcream", LimedGrey = "kit.limedgrey", BasaltBlocks = "kit.basaltblocks", TussockNew = "kit.tussocknew", TussockOld = "kit.tussockold", HideBrown = "kit.hidebrown", HideGrey = "kit.hidegrey";
     public const string HideGreen = "kit.hidegreen", ShellNew = "kit.shellnew", ShellOld = "kit.shellold", HempCord = "kit.hempcord", PalmTan = "kit.palmtan", PalmRed = "kit.palmred", PalmGrey = "kit.palmgrey", LeafNew = "kit.leafnew", LeafGrey = "kit.leafgrey";
-    public const string LeafOld = "kit.leafold", RedPost = "kit.redpost", ShellLime = "kit.shelllime", LimeFresh = "kit.limefresh", LimeRose = "kit.limerose", LimeWeld = "kit.limeweld", LimeWoad = "kit.limewoad", SaltCourse = "kit.saltcourse", SaltRose = "kit.saltrose", SaltGrey = "kit.saltgrey", SaltPlastered = "kit.saltplastered", SaltPillar = "kit.saltpillar", SaltFloor = "kit.saltfloor";
+    public const string LeafOld = "kit.leafold", RedPost = "kit.redpost", ShellLime = "kit.shelllime", LimeFresh = "kit.limefresh", LimeRose = "kit.limerose", LimeWeld = "kit.limeweld", LimeWoad = "kit.limewoad", SaltCourse = "kit.saltcourse", SaltRose = "kit.saltrose", SaltGrey = "kit.saltgrey", SaltPlastered = "kit.saltplastered", SaltPillar = "kit.saltpillar", SaltFloor = "kit.saltfloor", DressedCourse = "kit.dressedcourse", RoughCourse = "kit.roughcourse";
     public const string TarBlack = "kit.tarblack", TarBrown = "kit.tarbrown", BareGrey = "kit.baregrey", BareWarm = "kit.barewarm", BarePale = "kit.barepale", SailPatched = "kit.sailpatched", SailRed = "kit.sailred", DoorMat = "kit.doormat", ScrapedSkin = "kit.scrapedskin";
     public const string QuayStone = "kit.quaystone", MarketBoards = "kit.marketboards";
     public const string CrownTop = "kit.crowntop", CrownUnder = "kit.crownunder", CutSpray = "kit.cutspray", CutGreen = "kit.cutgreen", CutShore = "kit.cutshore", CutPalms = "kit.cutpalms";
@@ -217,6 +217,8 @@ public static class CityLooks
         { SaltPlastered, (KitLook.Stone, T(2.474, 2.5, 2.557)) },
         { SaltPillar, (KitLook.Stone, T(2.5, 2.541, 2.686)) },
         { SaltFloor, (KitLook.Stone, T(2.263, 2.216, 2.114)) },
+        { DressedCourse, (KitLook.Stone, T(2.3, 2.2, 1.95)) },
+        { RoughCourse, (KitLook.Stone, T(1.9, 1.82, 1.63)) },
         { TarBlack, (KitLook.WornPlank, T(0.2232, 0.2204, 0.24)) },
         { TarBrown, (KitLook.WornPlank, T(0.3929, 0.3163, 0.275)) },
         { BareGrey, (KitLook.WornPlank, T(0.9286, 1, 1.075)) },
