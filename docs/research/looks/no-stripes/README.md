@@ -80,7 +80,7 @@ All kinds look the same: 0.05 of 255 apart on the mean at most. The new form com
 4. The cloud on home's peak shows a faint screen of dots against a low sun. It has a shader of its own. Not looked into.
 5. `flight.test.mjs` was not run: it did not end in 29 minutes on a machine like this one.
 
-6. Two reds that lie on the evening's stack already, not mended here: `pages.test.mjs` does not know that the challenges page hands the turner files of its own (that page's own test is green), and `docs/work/reviews/since-0.0.14/README.md` names `docs/HANDOFF-mac.md`, which is not there.
+6. Two reds that lie on the evening's stack already, not mended here: `pages.test.mjs` does not know that the challenges page hands the turner files of its own (that page's own test is green), and `docs/work/reviews/since-0.0.14/README.md` names `docs/work/HANDOFF-mac.md`, which is not there.
 
 Joining the two branches: both had taught the code turner the same things in two ways. The stack's way is kept, with the other's defaults. The turner's own tests and those of the pages I ran (under water, kite, chair, evening, peak, challenges) are green. The walking page's clouds are cut anew from today's march.
 

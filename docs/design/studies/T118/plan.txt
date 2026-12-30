@@ -52,6 +52,10 @@ assembly Boat.BetweenShown Scripts/Between/Shown/ betweenshown
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands
 assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
 assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands
+assembly Boat.CastleIsleLived Scripts/CastleIsle/Lived/ castleislelived
+assembly Boat.CastleTown Scripts/CastleTown/   castletown
+assembly Boat.CastleInWorld Scripts/CastleTown/InWorld/ castleinworld +Boat.MadeIslands
+assembly Boat.CastleLived Scripts/CastleTown/Lived/ castlelived
 assembly Boat.Trade      Scripts/Asks/Drawn/   trade
 assembly Boat.Meteor      Scripts/Meteor/       meteor
 assembly Boat.Player      Scripts/Play/         player planfaces

@@ -1,5 +1,5 @@
 """Round stairs for the level kit: two flights winding round one hollow core that never meet (Chambord's trick), and a wide single flight along the wall of a tower.
-All angles in degrees. Every piece is a closed convex solid. Measured on nobody's model: the proportions are ours, see docs/CHAMBORD_RESEARCH.md."""
+All angles in degrees. Every piece is a closed convex solid. Measured on nobody's model: the proportions are ours, see CHAMBORD_RESEARCH.md."""
 import math
 import numpy as np
 SEG = 18                                                                         # one side of the round cage; a step is half of it

@@ -1,4 +1,4 @@
-// The castle island as its game shaders are handed it (#1823), for the bench (tools/castle-page/bench.mjs): the ground in plain colours, the trodden ground, every built piece, the waters, each plant at its levels, the painted sheet, the lamps; and for each place of the page (stops.json) or eye told, which plants stand there at which level. Kept in the folder; only the eyes are made anew when it is there.
+// The castle island as its game shaders are handed it (#1823), for the bench (tools/castle-bench/bench.mjs): the ground in plain colours, the trodden ground, every built piece, the waters, each plant at its levels, the painted sheet, the lamps; and for each place of the page (stops.json) or eye told, which plants stand there at which level. Kept in the folder; only the eyes are made anew when it is there.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
