@@ -1,4 +1,4 @@
-// The page itself: who one is and the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js), with whoever else is there (friends.js); one small button for the hour, sitting down, waving, the way back to where one began, and the places.
+// The page itself: who one is and the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js), with whoever else is there (friends.js); one small button for the hour, sitting down, waving, the way back to where one began, and the places. A site laid round the walk (window.walkSite, tools/web-game/site) takes the place of the list: it says where one goes in, beside whom, and when the picture may begin.
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { within } from './gl.js';
@@ -16,13 +16,13 @@ import { Sits } from './sits.js';
 import './sound.js';
 import './talk.js';
 
-const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
+const site = window.walkSite ?? null, $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
 const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0, words: { size: 0, glow: 0, under: 0 } };
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
-let diver = null, slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
+let diver = null, slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null, turn = 0;
 const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -52,10 +52,11 @@ async function choose() {
   shown('birds', false);
   shown('panel', false);
   shown('wait', false);
-  shown('places', true);
+  if (!site) shown('places', true);
 }
 
 function company() {
+  site?.company();
   const n = together.friends.size, here = together.here && together.reached;
   $('company').textContent = !together.room ? 'You walk alone.' : !here ? 'The others cannot be reached just now.' : n ? `${n + 1} of you are here.` : 'Nobody else is here yet.';
   $('same-row').style.display = together.room ? '' : 'none';
@@ -82,7 +83,8 @@ function spotOf(eye, look, who) {
   return out[who % out.length];
 }
 
-async function enter(place, from = null, skips = false) {
+async function enter(place, from = null, skips = false, holds = null) {
+  const own = ++turn;
   unties();
   const came = from ?? (skips ? ByTheRaft : null);
   if (!from && voyage && (place.key === 'the-cay' || voyage.morning?.quiet)) {
@@ -91,11 +93,11 @@ async function enter(place, from = null, skips = false) {
   shown('been', false);
   shown('places', false);
   shown('trouble', false);
-  shown('wait', true);
+  shown('wait', !site);
   $('wait-name').textContent = place.name;
   $('wait-line').textContent = place.line;
   began = performance.now();
-  const told = (share) => ($('wait-share').style.width = `${Math.round(share * 100)}%`);
+  const told = (share) => own === turn && ($('wait-share').style.width = `${Math.round(share * 100)}%`);
   told(0.02);
   try {
     await wait();
@@ -105,6 +107,7 @@ async function enter(place, from = null, skips = false) {
     const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0, place.later);
     told(0.7);
     await wait();
+    if (own !== turn) return false;
     sized();
     const deep = town.facts.under ? await Promise.all([import('./dived.js'), import('./diver.js')]) : null;
     drawn.dives = deep?.[0].dived;
@@ -114,15 +117,16 @@ async function enter(place, from = null, skips = false) {
     diver?.ends?.();
     diver = deep ? new deep[1].Diver(drawn.under, body, solid, drawn.under.reef?.tops()) : null;
     document.body.classList.toggle('dives', !!diver);
-    const begins = !came && place.starts ? town.facts.peak?.rope : null, [x, up, z] = begins ? [begins.edge[0] + 0.3, begins.edge[1], begins.edge[2] + 1.9] : came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = begins ? [begins.edge[0] - 0.4, 0, begins.edge[2] - 4] : came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
+    const begins = !came && place.starts ? town.facts.peak?.rope : null, [x, up, z] = begins ? [begins.edge[0] + 0.3, begins.edge[1], begins.edge[2] + 1.9] : came ? [came.eye[0], came.up ?? null, came.eye[1]] : town.facts.eye, [lx, , lz] = begins ? [begins.edge[0] - 0.4, 0, begins.edge[2] - 4] : came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
     for (const c of solid.near(x, z, 3)) drawn.near(c, solid);
     told(0.85);
     await wait();
-    for (let left = 1; left && performance.now() - began < 20000; ) {
+    for (let left = 1; left && own === turn && performance.now() - began < 20000; ) {
       left = drawn.fill([x, (up ?? town.heightAt(x, z)) + 1.6, z], 60, solid);
       told(0.98 - Math.min(0.13, left / 3000));
       await wait();
     }
+    if (own !== turn) return false;
     const [sx, sy, sz] = begins ? [x + 0.55 * ((state.who % 4) - 1.2), up, z + 0.5 * (state.who >> 2)] : spotOf([x, up, z], [lx, 0, lz], state.who);
     body.home = null;
     body.set(sx, sy, sz);
@@ -130,7 +134,9 @@ async function enter(place, from = null, skips = false) {
     folk = life = null;
     drawn.paintedFrom(place.key).catch((e) => console.error(e));
     const here = { key: place.key, place, town, drawn, solid, body };
-    if (Crossing[place.key] && (voyage || place.key === 'the-cay' || place.key === setsOut)) await sails(here, told, skips);
+    if (Crossing[place.key] && (voyage || place.key === 'the-cay' || site || place.key === setsOut)) await sails(here, told, skips);
+    if (own !== turn) return false;
+    if (site && voyage) together.enter(place.key, town, null, Crossing[place.key]);
     people ??= Folk.fetched(state.people).catch(() => null);
     people.then(() => town.follows?.()).then((bytes) => {
       if (!bytes || drawn.town !== town) return;
@@ -138,7 +144,9 @@ async function enter(place, from = null, skips = false) {
       here.solid.gathers();
     }).catch((e) => console.error(e));
     peoples(here).then((came) => came && drawn.town === town && lived(here, came));
-    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0, wakes: skips ? null : town.facts.wakes });
+    await holds?.(told);
+    if (own !== turn) return false;
+    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0, wakes: skips || from ? null : town.facts.wakes });
     key = place.key;
     finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
@@ -169,14 +177,16 @@ async function enter(place, from = null, skips = false) {
     shown('wait', false);
     shown('bar', true);
     shown('birds', !begins);
-    if (skips) been();
-    shown('been', place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
+    if (skips === true) been();
+    shown('been', !site && place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (voyage?.morning?.quiet) $('hint').textContent = '';
     else $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     clearTimeout(state.hinting);
     state.hinting = setTimeout(() => shown('hint', false), 6000);
+    return true;
   } catch (e) {
+    if (own !== turn) return false;
     shown('wait', false);
     $('trouble-said').textContent = e.message;
     shown('trouble', true);
@@ -195,6 +205,7 @@ function lived(here, came) {
   here.drawn.peopled(folk);
   slides = new Slides();
   voyage?.lived(here.key, came);
+  if (site) for (const [k, f] of together.friends) if (!f.figure) together.friends.delete(k);
   together.enter(here.key, here.town, folk, Crossing[here.key]);
   if (here.town.facts.peak?.rope) ties(here);
 }
@@ -216,7 +227,7 @@ async function sails(here, told = () => {}, skips = false) {
   try {
     const { Voyage, Mate } = await import('./voyage.js');
     voyage = await Voyage.begun({ state, together, canvas, small, touch, list: () => list, body: () => body, tall: () => innerHeight > innerWidth, peoples, settles, lands, hint: hints, been }, here, (s) => told(0.85 + s * 0.02), skips);
-    together.makes = (folk, who) => Object.assign(new Mate(folk, who), { voyage });
+    together.makes = (folk, who) => (folk ? Object.assign(new Mate(folk, who), { voyage }) : { who, heard() {}, step: () => false });
     together.reads = (p) => voyage.reads(p);
     together.stay = (peers) => voyage.stay(peers);
     together.told = (peer, said, now, fresh) => fresh && voyage.heardOf(peer, said, now);
@@ -607,7 +618,7 @@ function waves() {
 }
 
 together.hourSaid = (hour, before) => {
-  if (!hour || !state.same || !state.walking) return;
+  if (!hour || !state.same || !state.walking || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
   if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!before || Math.abs(hour[0] - state.want) < 1e-4))) return;
   [state.want, state.hourTurn] = hour;
   $('hour').value = state.want;
@@ -795,14 +806,15 @@ async function start() {
     $('list').append(step);
   }
   if (debug) shown('debug', true);
+  requestAnimationFrame(frame);
+  if (site) return void site.begins({ enter: (key, ...how) => enter(list.find((p) => p.key === key), ...how), chosen, leaves: choose, ends: () => voyage && ends(), places: list, hints });
   const asked = list.find((p) => location.hash.startsWith(`#${p.key}`));
   if (asked) enter(asked);
   else shown('places', true);
-  requestAnimationFrame(frame);
   together.start();
 }
 
-window.walk = { state, together, sits, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, marks, sits, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

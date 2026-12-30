@@ -1,0 +1,53 @@
+/* The web game's own: its first screen over a picture of the beach, who is here, sending the link, and the question at the end of the crossing. */
+html, body { position: fixed; inset: 0; width: 100%; touch-action: none; }
+button, input, textarea { font: inherit; }
+.main { background: #f2c276 !important; color: #2a1d10; font-weight: 600; }
+#first { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: #41616c url(beach-wide.jpg) 50% 60% / cover; transition: opacity 0.7s; }
+#first::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a141a59, #0a141a00 34%, #0a141a1a 50%, #0a141ab8); }
+#first.gone { opacity: 0; pointer-events: none; }
+#first-in { position: relative; width: min(420px, 100%); max-height: 100%; padding: 20px max(24px, env(safe-area-inset-right)) max(34px, calc(env(safe-area-inset-bottom) + 18px)) max(24px, env(safe-area-inset-left)); text-align: center; text-shadow: 0 1px 10px #000a; }
+#first h1 { font-size: clamp(30px, 8.4vw, 44px); margin-bottom: 20px; }
+#first-line { font-size: 20px; min-height: 29px; margin-bottom: 16px; overflow-wrap: anywhere; }
+#first-name { display: none; margin: 0 auto 14px; width: min(300px, 100%); font-size: 16px; }
+#first-name.on { display: block; }
+#first-name span { display: block; margin-bottom: 5px; }
+#name, #naming-name, #ask-words { width: 100%; font-size: 18px; padding: 11px 13px; border-radius: 8px; border: 0; background: #fffaf0f2; color: #2a2118; user-select: text; -webkit-user-select: text; }
+#name { text-align: center; }
+#go { width: min(300px, 100%); padding: 16px 20px; font-size: 21px; border-radius: 10px; text-shadow: none; box-shadow: 0 2px 14px #0006; }
+#go[disabled] { opacity: 0.72; }
+#first-share { height: 3px; width: min(300px, 100%); margin: 16px auto 0; border-radius: 2px; overflow: hidden; background: #ffffff2e; opacity: 0; }
+#first-share.on { opacity: 1; }
+#first-share i { display: block; height: 100%; width: 100%; background: #f2c276; transform: scaleX(var(--share, 0)); transform-origin: 0 0; transition: transform 0.25s; }
+@media (orientation: portrait) { #first { background-image: url(beach-tall.jpg); background-position: 50% 50%; } }
+@media (max-height: 480px) { #first h1 { font-size: 27px; margin-bottom: 8px; } #first h1 br { display: none; } #first-in { width: min(560px, 100%); padding-bottom: max(16px, env(safe-area-inset-bottom)); } #first-line { margin-bottom: 8px; } #go { padding: 12px 20px; } #first-name { margin-bottom: 8px; } }
+#bar.on { display: flex; gap: 10px; }
+#people { min-width: 42px; height: 42px; padding: 0 12px 0 10px; border-radius: 21px; background: #1c1a2699; font-size: 17px; line-height: 42px; display: flex; align-items: center; gap: 6px; }
+#people svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+#party, #ask, #naming { position: fixed; z-index: 6; right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 52px); width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 76px); overflow-y: auto; touch-action: pan-y; padding: 14px 16px 16px; border-radius: 10px; background: #1c1a26f0; display: none; }
+#party.on, #ask.on, #naming.on { display: block; }
+#ask, #naming { left: 50%; right: auto; transform: translateX(-50%); }
+#ask { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
+#naming label, #ask p { display: block; margin-bottom: 8px; font-size: 18px; }
+#naming-link { margin-top: 10px; font-size: 15px; color: #d8cebf; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+#naming-link:empty { display: none; }
+#party-list { list-style: none; padding: 0; }
+#party-list li { display: flex; align-items: center; gap: 9px; min-height: 40px; }
+#party-list i { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--mark); }
+#party-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#party-list em { display: block; font-style: normal; font-size: 14px; line-height: 1.2; color: #bdb3a6; }
+#party-list button { padding: 8px 12px; border-radius: 6px; background: #ffffff1c; font-size: 15px; }
+#party-line { font-size: 15px; color: #d8cebf; }
+#party-line:empty { display: none; }
+#places-row:empty { display: none; }
+.row button { min-height: 44px; border-radius: 7px; }
+#faces { display: flex; justify-content: center; gap: 14px; margin: 10px 0 2px; }
+#faces button { width: 56px; height: 56px; border-radius: 50%; background: #ffffff14; }
+#faces button[aria-pressed=true] { background: #f2c276; color: #2a1d10; }
+#faces svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#news { position: fixed; z-index: 5; left: 0; right: 0; top: calc(max(12px, env(safe-area-inset-top)) + 54px); padding: 0 20px; text-align: center; font-size: 18px; text-shadow: 0 1px 6px #000c; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+#news.on { opacity: 1; }
+#marks i[data-name]::before { content: attr(data-name); position: absolute; left: 50%; bottom: 21px; transform: translateX(-50%); font: 14px Georgia, serif; white-space: nowrap; text-shadow: 0 1px 4px #000; }
+#marks i[data-name][style*='--points: block']::before { display: none; }
+#trouble { z-index: 12; }
+[hidden] { display: none !important; }
+#hint { bottom: max(26px, calc(env(safe-area-inset-bottom) + 12px)); }
