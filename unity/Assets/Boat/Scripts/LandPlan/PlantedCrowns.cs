@@ -27,7 +27,7 @@ public static class PlantedCrowns
         IslandPlant.RedPine => shape == 0 ? 14.3f : shape == 1 ? 12.2f : 15.8f,
         IslandPlant.Birch => shape == 0 ? 9.2f : shape == 1 ? 7.8f : 10.2f,
         IslandPlant.Oak or IslandPlant.Ash => 8.9f,
-        IslandPlant.Alder => shape == 0 ? 11.2f : shape == 1 ? 9.3f : 12.7f,
+        IslandPlant.Alder => shape == 0 ? 10.7f : shape == 1 ? 8.9f : 12.2f,
         IslandPlant.Willow => 7.6f,
         IslandPlant.Hawthorn => 3.1f,
         IslandPlant.ButtressTree => shape == 0 ? 18.8f : shape == 1 ? 16.1f : 21.6f,
