@@ -16,3 +16,10 @@
 ## 30 December, 06:00: the clouds, yes
 
 Take in `origin/look/clouds-in-motion` (READY 05:38) and put `-clouds-at-once` into every start file that has `-high-clouds`. Tried just now: four conflicts, all lists (`SkyLooksTests`, `SkyPartsTests`, `crosses.txt`, `CommandLine.cs`): keep both sides. In the list for the PC: its milliseconds with and without the switch, turning, in home's village. 587 hunts faults on your branch and pushes each mend alone to `bugfix/full-speed-hunt`: what is there by 11:00 and has a test, take in too.
+
+## 30 December, 06:25: two more, both yes
+
+- `origin/bugfix/village-in-every-world` (READY 06:05). Conflicts tried: two test project files and `tools/walk-code/pages.test.mjs`.
+- `origin/feature/three-hours` (READY 06:04), `-three-hours`. Conflicts: `docs/README.md`, `CommandLine.cs`, `SameWorld.cs` (lists) and `SomebodyKnows.cs` (**real code: read both sides**). With `-asks-that-send` its questions are silent, and it was walked without: in start file 1 put `-three-hours` **in place of** `-asks-that-send`. A save with a question in it must open in this build.
+
+If one of them costs you more than an hour, leave it out and say so: READY by 12:00 comes first.
