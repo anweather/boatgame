@@ -36,8 +36,10 @@ it, so nothing here touches the saved game you already have.
   5 The city above the clouds
   6 The city in the cave
   7 The city under the sea
+  8 The rocks at sea          Aboard the ship at home, late in the afternoon. The
+                              newest thing here: nobody has seen it in the game.
 
-2 to 7 begin afresh each time. 5, 6 and 7 are there only if their city's files
+2 to 8 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
 HOW LONG IT TAKES: the first build took about a minute from the click until you
@@ -66,9 +68,10 @@ WHAT IS NEW SINCE THE FIRST PLAY BUILD
     valleys, and bays with beaches between headlands. The island of the great
     stone pillars stays as it was, because it was one of the best.
   - A first evening at home with something to do in the dark.
-  - The open sea is less empty: rocks, seals, gulls where the fish are, and now
-    and then a mast standing out of the water. They are always in the same
-    place, so you can learn your way by them.
+  - The open sea is less empty, in start 8 alone for now: rocks with a face
+    each, an arch you can sail a raft through, seals, gulls where the fish are,
+    now and then a mast. They are always in the same place, so you can learn
+    your way by them. By night somebody fishes under a lamp: call out to them.
   - The people in the towns that still looked like pegs are people now: above
     the clouds, in the cave, round the ships. The nearest blink, and move their
     mouths when they talk. They have something under their hammers, and put
@@ -129,9 +132,9 @@ WHAT IS NOT RIGHT YET
     market with many people.
   - In the first minute or two the picture can stop for up to three seconds,
     most of all in 4 and 6.
-  - The rocks at sea all look much alike, low and dark. Better ones are coming.
-  - By night, on your feet, you can still go eight minutes at sea without
-    seeing anything.
+  - In start 8 the rocks get thin at the water, as if they stood on a waist,
+    and you can still go four or five minutes at sea without seeing anything.
+    In the other starts the open sea is as empty as it was.
   - On the first evening the night may be too short for you to finish. Nothing
     is lost if it is.
   - One great city's headland is plainer than it will be.

@@ -33,6 +33,7 @@ const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).re
 }, 0);
 
 const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|props|targets)$/;
+const besideRocks = /^(?!SeaRock|SeaGull).*\.(shader|hlsl|compute|mjs)$/;
 const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn'], ['tornlong', 'SeaFoam.compute', 'TornLongWaves']];
 
 const sprayKinds = { 'spray-round': ['-D', 'AIR_LOOKS=1'], 'spray-torn': ['-D', 'AIR_LOOKS=1', '-D', '_TORN=1'], 'spray-mist': ['-D', 'AIR_LOOKS=1', '-D', '_MIST=1'] };
@@ -42,13 +43,32 @@ export const stormSea = process.argv.includes('--storm-sea') || process.env.SEA_
 export const lowHaze = process.argv.includes('--low-haze') || process.env.SEA_BENCH_LOW_HAZE === '1';
 export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}${stormSea ? '-storm-sea' : ''}${lowHaze ? '-low-haze' : ''}`);
 
-export const compiled = (t, keyword) => oneAtATime(`${spvOf(keyword)}.lock`, () => compiledAlone(t, keyword));
+export const compiled = (t, keyword) => oneAtATime(`${spvOf(keyword)}.lock`, () => ({ ...compiledAlone(t, keyword), ...rocksCompiled(t, spvOf(keyword)) }));
+
+function passCompiled(dxc, reflect, out, [name, file, module, more = []]) {
+  const from = join(scripts, module, 'Shaders'), made = passProgram(readFileSync(join(from, file), 'utf8'), 0);
+  writeFileSync(join(out, `${name}-pass.hlsl`), made.text);
+  dxc(join(out, `${name}-pass.hlsl`), 'vs', made.vertex, `${name}.vert.spv`, ['-I', from, ...more]);
+  dxc(join(out, `${name}-pass.hlsl`), 'ps', made.fragment, `${name}.frag.spv`, ['-I', from, ...more]);
+  return { [name]: reflect(`${name}.vert.spv`), [`${name}Seen`]: reflect(`${name}.frag.spv`) };
+}
+
+const oneAtATimeDrawn = ['UNITY_VERTEX_INPUT_INSTANCE_ID=', 'UNITY_SETUP_INSTANCE_ID(x)=', 'UNITY_INSTANCING_BUFFER_START(x)=', 'UNITY_INSTANCING_BUFFER_END(x)=', 'UNITY_DEFINE_INSTANCED_PROP(t,n)=t n;', 'UNITY_ACCESS_INSTANCED_PROP(b,n)=n'].flatMap((d) => ['-D', d]);
+
+function rocksCompiled(t, out) {
+  const stamp = join(out, 'rocks-reflects.json'), files = ['SeaRock.shader', 'SeaRockFoam.shader', 'SeaGull.shader'].map((f) => join(scripts, 'Crossing/Shaders', f));
+  if (existsSync(stamp) && statSync(stamp).mtimeMs > Math.max(...[...files, join(out, 'reflects.json')].map((f) => statSync(f).mtimeMs))) return JSON.parse(readFileSync(stamp, 'utf8'));
+  const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more), reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
+  const reflects = [['rock', 'SeaRock.shader', 'Crossing'], ['rockfoam', 'SeaRockFoam.shader', 'Crossing'], ['gull', 'SeaGull.shader', 'Crossing', oneAtATimeDrawn]].reduce((all, one) => ({ ...all, ...passCompiled(dxc, reflect, out, one) }), {});
+  writeFileSync(stamp, JSON.stringify(reflects));
+  return reflects;
+}
 
 function compiledAlone(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
-  const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
+  const sinceOf = (folders, kind = shaderFile) => Math.max(...folders.map((f) => newest(f, kind)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(scripts, 'Light/Shaders'), here, join(here, '../sky-bench')]);
-  const landSince = sinceOf(['Land', 'Life', 'Look', 'Paths', 'Crossing'].map((m) => join(scripts, m, 'Shaders')));
+  const landSince = sinceOf(['Land', 'Life', 'Look', 'Paths', 'Crossing'].map((m) => join(scripts, m, 'Shaders')), besideRocks);
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
@@ -83,14 +103,7 @@ function compiledAlone(t, keyword) {
   dxc(met, 'vs', 'MetVert', 'met.vert.spv');
   dxc(met, 'ps', 'MetFrag', 'met.frag.spv');
   reflects.met = reflect('met.frag.spv');
-  for (const [name, file, module] of [['whale', 'Whale.shader', 'Life'], ['spout', 'WhaleSpout.shader', 'Life'], ['sign', 'ShoreSign.shader', 'Crossing']]) {
-    const from = join(scripts, module, 'Shaders'), made = passProgram(readFileSync(join(from, file), 'utf8'), 0);
-    writeFileSync(join(out, `${name}-pass.hlsl`), made.text);
-    dxc(join(out, `${name}-pass.hlsl`), 'vs', made.vertex, `${name}.vert.spv`, ['-I', from]);
-    dxc(join(out, `${name}-pass.hlsl`), 'ps', made.fragment, `${name}.frag.spv`, ['-I', from]);
-    reflects[name] = reflect(`${name}.vert.spv`);
-    reflects[`${name}Seen`] = reflect(`${name}.frag.spv`);
-  }
+  for (const one of [['whale', 'Whale.shader', 'Life'], ['spout', 'WhaleSpout.shader', 'Life'], ['sign', 'ShoreSign.shader', 'Crossing']]) Object.assign(reflects, passCompiled(dxc, reflect, out, one));
   const spray = passProgram(readFileSync(join(seaShaders, 'Spray.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'spray-pass.hlsl'), `${spray.text}\n${readFileSync(join(here, 'spray.hlsl'), 'utf8')}`);
   for (const [name, defines] of Object.entries(sprayKinds)) {

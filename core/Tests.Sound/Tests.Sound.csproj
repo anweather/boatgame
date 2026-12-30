@@ -6,6 +6,9 @@
   <ItemGroup>
     <BoatModule Include="sound;world;landplan" />
     <BoatModule Include="faces" />
+    <BoatModule Include="boats" Why="crossing's FisherAtNight.cs uses SeatedNow.cs" />
+    <BoatModule Include="save" Why="boats's ChafedLines.cs uses ChafeSaved.cs" />
+    <BoatModule Include="people" Why="boats's FisherBody.cs uses PersonActs.cs" />
     <BoatModule Include="crossing" Why="the test file HereRecipesTests.cs uses AfloatHeard.cs" />
     <BoatModule Include="life" />
     <BoatModule Include="land" />

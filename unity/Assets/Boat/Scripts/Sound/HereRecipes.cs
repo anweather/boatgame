@@ -182,6 +182,54 @@ public static class HereRecipes
         return Noise.Ring(s, 0, 4, x) + 0.5f * Noise.Knock(t - s[b + 1] - 0.3f, 58f, 0.12f);
     }, 4.2f);
 
+    static readonly SoundRecipe[] RockSurf = Four(HeardHere.RockSurf, 7701u, (ref Maker m) =>
+    {
+        var s = m.Bank(12);
+        if (s[10] == 0f) (s[10], s[11]) = (0.75f + 0.3f * m.Unit(), 0.8f + 0.4f * m.Unit());
+        float t = m.t, comes = S(0f, s[10], t), strikes = comes * Noise.Decay(t - s[10], 0.5f), falls = S(s[10] * 0.7f, s[10] + 0.5f, t) * Noise.Decay(t - s[10] - 0.5f, 0.9f * s[11]);
+        float body = Band(ref m, s, 0, 55f, 170f), wash = Band(ref m, s, 3, 240f, 900f), spray = Band(ref m, s, 6, 1200f, 4200f), ends = 1f - S(3.5f, 4.3f, t);
+        return ends * (2.6f * strikes * body + 1.1f * (0.7f * strikes + 0.6f * falls) * wash + 0.5f * falls * spray + 0.5f * strikes * Noise.Knock(Mathf.Max(0f, t - s[10] * 0.8f), 46f, 0.3f));
+    }, 4.4f);
+
+    static readonly SoundRecipe[] RockBird = Four(HeardHere.RockBird, 7711u, (ref Maker m) =>
+    {
+        var s = m.Bank(4);
+        if (s[0] == 0f) (s[0], s[1], s[2]) = (820f + 260f * m.Unit(), 2.6f + 1.4f * m.Unit(), 0.36f + 0.1f * m.Unit());
+        float cry = 0f, each = s[2];
+        for (int k = 0; k < (int)s[1]; k++)
+        {
+            float t = m.t - 0.02f - (each + 0.09f) * k, long_ = each * (k == 0 ? 1.15f : 0.85f);
+            if (t < 0f || t > long_) continue;
+            float u = t / long_, turns = s[0] * (t * 1.12f - 0.3f * t * t / long_ + 0.02f * Mathf.Sin(3.14159f * u));
+            float loud = Mathf.Sin(3.14159f * Mathf.Pow(u, 0.6f)) * (1f - 0.12f * k);
+            cry += loud * (0.42f * Mathf.Sin(Turn * turns) + 0.34f * Mathf.Sin(Turn * 2f * turns + 0.4f) + 0.2f * Mathf.Sin(Turn * 3f * turns) + 0.1f * Mathf.Sin(Turn * 4f * turns) + 0.05f * m.White());
+        }
+        return 0.75f * cry;
+    }, 2.2f);
+
+    static readonly SoundRecipe[] FisherCalls = Four(HeardHere.FisherCalls, 7721u, (ref Maker m) =>
+    {
+        const int b = 3 * Noise.Mode;
+        var s = m.Bank(b + 4);
+        if (s[b] == 0f)
+        {
+            s[b] = 122f + 34f * m.Unit();
+            s[b + 1] = 0.95f + 0.2f * m.Unit();
+            Noise.Tune(s, 0, 470f, 0.006f, 1f);
+            Noise.Tune(s, 1, 830f, 0.004f, 0.8f);
+            Noise.Tune(s, 2, 2500f, 0.002f, 0.25f);
+        }
+        float t = m.t, one = Swell(t, 0.04f, 0.34f), two = Swell(t, 0.42f, s[b + 1]), loud = one + two;
+        m.c += s[b] * (1f + 0.3f * two + 0.14f * one) / Noise.Rate;
+        float x = 0f;
+        if (m.c >= 1f)
+        {
+            m.c -= 1f;
+            x = loud;
+        }
+        return 0.8f * Noise.Ring(s, 0, 3, x + 0.02f * loud * m.White());
+    }, 1.8f);
+
     static readonly SoundRecipe[] RoofLifts = Four(HeardHere.RoofLifts, 7391u, (ref Maker m) =>
     {
         var s = m.Bank(10);
@@ -438,7 +486,7 @@ public static class HereRecipes
         }, 0.11f);
     }
 
-    public static readonly SoundRecipe[][] Takes = { Tread, Pool, Ferns, SealBreath, SealMoan, SeaLionBark, Canoe, CaskBumps, CaskRolls, Mast, RoofLifts, RoofTears, HouseFalls, Drips, Settles, Plank, Shallows, Asleep, Cable, Mallet, Coin, Coins, Frog };
+    public static readonly SoundRecipe[][] Takes = { Tread, Pool, Ferns, SealBreath, SealMoan, SeaLionBark, Canoe, CaskBumps, CaskRolls, Mast, RockSurf, RockBird, FisherCalls, RoofLifts, RoofTears, HouseFalls, Drips, Settles, Plank, Shallows, Asleep, Cable, Mallet, Coin, Coins, Frog };
 
     static readonly Dictionary<string, SoundRecipe[]> byName = Read();
 

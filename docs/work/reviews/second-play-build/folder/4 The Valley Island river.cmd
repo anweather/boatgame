@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
 if not exist "save valley" mkdir "save valley"
-start "" "%~dp0Boat.exe" -new-game -start-hour 8.5 -valley-start -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clouds-at-once -clear-evening -no-stripes -woods-at-dusk -first-evening -sea-on-the-way -save-folder "%~dp0save valley" -logFile "%~dp0save valley\walk.log"
+start "" "%~dp0Boat.exe" -new-game -start-hour 8.5 -valley-start -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clouds-at-once -clear-evening -no-stripes -woods-at-dusk -first-evening -save-folder "%~dp0save valley" -logFile "%~dp0save valley\walk.log"

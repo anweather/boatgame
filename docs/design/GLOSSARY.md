@@ -1883,6 +1883,7 @@ and the sailing word follows once in brackets.
 
 **On the way**, **gate** and **row** (`-sea-on-the-way`; `docs/work/reviews/sea-on-the-way/`)
 : On the way is what stands along the ways a raft takes, fixed by the seed and never taken (`SeaOnTheWay`); half way is the one thing met once. A gate is two rocks to go between or round, a row three that shut one side.
+  A sea's **stone** is the one kind every rock of those waters is of (`SeaStones`). A **named rock** is a tall one home's people have a name for, said when they tell the way (`SeaRockOf`). A **fisher at anchor** is out by night with a lamp and answers a hail, a raised hand or a voice (`FisherAtNight`). A **breaking shelf** is the low rock that hardly shows: its sign is water that heaps up and breaks white, a pale patch, and birds that stand on what looks like water.
 
 **Tale**, **sign** and **half way** (`-somebody-knows`; `docs/research/second-evenings/`)
 : A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun, in hands, and the sign it gives (`Tales`).

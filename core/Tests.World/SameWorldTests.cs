@@ -134,7 +134,7 @@ public class SameWorldTests
         return AllNew.Started(CitySwitches.Given(start.Split('"')[4].Split(' ', System.StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").Prepend("Boat.exe").ToArray()), true);
     }
 
-    static readonly string[] StartFiles = { "1 The whole game.cmd", "2 The castle town.cmd", "3 The castle island.cmd", "4 The Valley Island river.cmd", "5 The city above the clouds.cmd", "6 The city in the cave.cmd", "7 The city under the sea.cmd" };
+    static readonly string[] StartFiles = { "1 The whole game.cmd", "2 The castle town.cmd", "3 The castle island.cmd", "4 The Valley Island river.cmd", "5 The city above the clouds.cmd", "6 The city in the cave.cmd", "7 The city under the sea.cmd", "8 The rocks at sea.cmd" };
 
     [Test]
     public void WhoeverStartedAnotherFileOfTheFolderOrTheGameItselfIsHandedTheHostsWorldAndMayStartAgainInIt()
@@ -160,8 +160,8 @@ public class SameWorldTests
     [Test]
     public void FilesOfOneFolderThatHaveAnotherCityAreAnotherWorld()
     {
-        foreach (string one in StartFiles.Skip(4))
-            foreach (string other in StartFiles.Skip(4).Where(o => o != one))
+        foreach (string one in StartFiles.Skip(4).Take(3))
+            foreach (string other in StartFiles.Skip(4).Take(3).Where(o => o != one))
                 Assert.IsNotNull(SameWorld.Differs(SameWorld.Of(StartFile(one)), SameWorld.Of(StartFile(other))), $"{one} and {other}");
     }
 

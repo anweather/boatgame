@@ -32,7 +32,7 @@ world Settings.cs what a player sets
 world Uneven.cs the hash as moments that come unevenly
 world World.cs the world's size and wrap
 
-base faces Faces/ lines 1700 handed
+base faces Faces/ lines 1710 handed
 # answered by life (whether a whale was struck, what sends the birds up)
 faces Frights.cs handed:told what sends an island's birds up, told to them
 faces GreatBacks.cs handed:Struck whether a harpoon struck a whale, asked of life

@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
 if not exist "save sea" mkdir "save sea"
-start "" "%~dp0Boat.exe" -aboard -city-under-the-sea -new-game -start-hour 12 -day-minutes 96 -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clouds-at-once -clear-evening -no-stripes -woods-at-dusk -first-evening -sea-on-the-way -not first-day-waits -save-folder "%~dp0save sea" -logFile "%~dp0save sea\walk.log"
+start "" "%~dp0Boat.exe" -aboard -city-under-the-sea -new-game -start-hour 12 -day-minutes 96 -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clouds-at-once -clear-evening -no-stripes -woods-at-dusk -first-evening -not first-day-waits -save-folder "%~dp0save sea" -logFile "%~dp0save sea\walk.log"

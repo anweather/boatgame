@@ -540,8 +540,6 @@ People/PeopleRows.cs
 People/PersonFrame.cs
 People/PersonLaying.cs
 People/PersonLife.cs
-People/PersonMove.cs
-People/PersonShape.cs
 People/WayGround.cs
 Play/BodyPose.cs
 Play/ChartSheetPlan.cs

@@ -1,0 +1,10 @@
+{
+ "brief": 583,
+ "branch": "feature/rocks-at-sea-second",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/looks/rocks-at-sea/second/1-arch-30-noon.jpg", "docs/research/looks/rocks-at-sea/second/16-shelf-through-the-swell.jpg", "docs/research/looks/rocks-at-sea/second/14-fisher-answers.jpg"],
+ "wrong": ["nobody has seen it in Unity and no frame is measured; the stone's new detail close by is not counted", "close by, the spray on the shelf can stand up as a thin single jet", "a voice as a hail was tried by its rule alone, never with a microphone", "the rocks still narrow to a waist at the water", "the fisher is always the same man's figure, and the mouth does not move with the call"],
+ "next": ["the PC sails past an arch and a shelf with -sea-on-the-way -dark-nights, hails the fisher by voice, and measures a frame 10 m from a rock and beside the fisher"],
+ "ask": "Should the fisher also be out by day, or only from dusk to dawn as now?"
+}

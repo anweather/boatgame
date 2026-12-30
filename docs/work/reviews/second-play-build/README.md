@@ -2,7 +2,7 @@
 
 Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
-**In short.** All that was judged yes by then is in, nothing had to be left out: sixteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches. The pieces got in each other's way in places a player would have met; those are mended here.
+**In short.** All that was judged yes by then is in, nothing had to be left out: eighteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
 
 ## What is in
 
@@ -19,7 +19,8 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 | The new cities' ground looks right | `develop` | `-land-first` |
 | The giant's city, **without the face and the tail** | `feature/1794-giant-second` | `-land-first -life-first` |
 | The first evening for two | `feature/first-evening-for-two` | **`-first-evening`**, new |
-| The sea on the way | `feature/the-sea-on-the-way` | **`-sea-on-the-way`**, new |
+| The sea on the way, and its rocks' second round: a face each, an arch, a shelf the swell breaks on, a fisher by night | `feature/the-sea-on-the-way`, `feature/rocks-at-sea-second` | **`-sea-on-the-way`**, new, **in start file 8 alone** |
+| Twelve faults found on this very branch (587) | `bugfix/full-speed-hunt` | none |
 | Three hours: what makes a crew sail again | `feature/three-hours` | **`-three-hours`**, new, in start file 1 alone, in place of `-asks-that-send` |
 | Home's village stands well in every world | `bugfix/village-in-every-world` | none |
 | The people alive everywhere | `feature/people-alive` | `-city-clothes` |
@@ -28,7 +29,7 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 
 **One line of numbers for all: the save is 51, the network 22.** Both are held by a test. A save with a question about a shore in it opens here; an older build forgets the shores told. The kept rock on the disk is version 3, so the first start makes it anew.
 
-Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `perf/kept-on-disk`, by the curator's word
+Not in: 580's worn land and 570's headland, not judged by then; `perf/kept-on-disk` and `perf/four-slow-places`, by the curator's word
 
 ## What clashed, and what was done
 
@@ -52,7 +53,7 @@ Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `pe
 
 1. Lay the scene (`node tools/make/compile.mjs build`) and commit what it makes.
 2. `node tools/make/build.mjs --mountain`. Copy the build to `unity/Builds/play-full-speed-2`.
-3. Put everything in [`folder/`](folder/) beside `Boat.exe`: seven start files, `read me.txt`, `for two people.txt`.
+3. Put everything in [`folder/`](folder/) beside `Boat.exe`: eight start files, `read me.txt`, `for two people.txt`.
 4. `node tools/make/three-cities.mjs files unity/Builds/play-full-speed-2` lays the files of cities 5, 6 and 7. Without them, leave those three start files out.
 
 **Ten minutes to look at, the likeliest fault first:**
@@ -67,7 +68,7 @@ Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `pe
 | 1½ | 1 | At home at 19.5 by the boatwrights' pole, a lamp in the hand | a creak, three hens off into the dark; one stands still in the light | nothing happens; the pole hangs in the air |
 | 1 | 1 | The same evening: the wood behind home against the sky, and the fire | trees dark under the violet sky; the ground by the fire is lit | trees black as holes; the ground dark |
 | 1 | 1 | Home's village at 10.5: turn quickly by a quarter, look at the clouds beside a pole; then the milliseconds while turning, with and without `-clouds-at-once` | whole within a few frames | a soft smear for half a second, or a dearer frame (the village had 55) |
-| 1 | 1 | Ten minutes' sail out of home, seated | a rock, seals or gulls soon after leaving | nothing at all, or a rock in the ship's way at the quay |
+| 1 | 8 | Sail out of home and rest (C) till something stands ahead; after dusk go to a lamp and call | a rock with white water at its foot, stone with grain at 10 m; the fisher turns and lifts the staff | pink or black stone, white water that hangs in the air, a fisher folded wrong, or a rock in the ship's way at the quay |
 
 If a minute is left: the game's memory a minute after the start, by the two lines in `docs/research/speed/memory-at-start/README.md`.
 
@@ -82,7 +83,7 @@ PROVED_HERE
 3. **Rivers on worn land's new valleys** are laid by a rule each branch tested by itself. Together they were raised, never pictured. 580 has that for its task, with the steps in the valley floors, the grey sheets on the turf and the log step in the view.
 4. The giant's headland is bare from the sea till 570 is in, and the goats and lines between the houses are not solid.
 5. The Valley Island's rock is dark basalt in steps, as every player gets it by default, where most earlier pictures showed it brown and broken: the user is to say which. Without `-cliffs-in-layers` 57 places can still trap somebody.
-6. The rocks at sea look alike (575), and by night one still goes up to 8 minutes on one's feet with nothing near.
+6. The rocks at sea narrow to a waist at the water. On one's feet one still goes up to 4.5 minutes with nothing near. The heaped water and the fisher's moving body are kinds of drawing Unity has not been asked for here before; start file 8 alone has them.
 7. The first evening may be too short for slow people (576).
 8. The first start makes every island's kept rock anew, once, also on a PC that has played the first build.
 9. What each branch says is not right still holds; their own write-ups have it.
@@ -90,5 +91,5 @@ PROVED_HERE
 ## What comes next
 
 1. The PC: the scene, the build, the ten minutes above, then the user.
-2. 580 (worn land with its rivers), 585 (the valley's rock), 575 (rocks with faces), 570 (the headland as land) on top, each when judged. 570 will clash in the giant's `SleeperShown` and `SleeperKit`. Whoever changes the valley's ground, its river or the cliffs' rules makes `rock.bin` again.
-3. Two limits of the lint were raised by the merge: `World/` to 2510 lines, `Faces/` to 1700 (it had 1750 on the first play build, 1660 on the Mac's round 31).
+2. 580 (worn land with its rivers), 585 (the valley's rock), 570 (the headland as land) on top, each when judged. 570 will clash in the giant's `SleeperShown` and `SleeperKit`. Whoever changes the valley's ground, its river or the cliffs' rules makes `rock.bin` again.
+3. Two limits of the lint were raised by the merge: `World/` to 2510 lines, `Faces/` to 1710 (it had 1750 on the first play build, 1660 on the Mac's round 31).

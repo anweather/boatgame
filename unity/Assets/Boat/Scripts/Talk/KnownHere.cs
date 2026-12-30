@@ -6,6 +6,7 @@ public sealed class BoardsShores
 {
     public Func<int, string> Question, Answer;
     public Func<long, System.Collections.Generic.IReadOnlyList<ShoreSign>> Signs;
+    public Func<ShoreTold, string> Passes;
     public bool tellsOfAnotherLand;
 }
 
@@ -59,6 +60,7 @@ public static class KnownHere
         Cloth = null;
         WhyUnsaid = null;
         SaysWhy = null;
+        Board.Passes = null;
     }
 
     public const int NoCloth = 0;
@@ -73,5 +75,5 @@ public static class KnownHere
 
     public static ShoreSign SignOf(ShoreTold t) => ShoreSigns.Of(t.sign) ?? ShoreSigns.LandOf(t.biome);
 
-    public static string Words(string voice, ShoreTold t) => TaleWords.Say(voice, Bearing(t), SignOf(t), t.waits);
+    public static string Words(string voice, ShoreTold t) => TaleWords.Say(voice, Bearing(t), SignOf(t), t.waits) + (Board.Passes?.Invoke(t) is { } mark ? " " + mark : "");
 }
