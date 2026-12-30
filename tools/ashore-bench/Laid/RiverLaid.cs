@@ -83,8 +83,29 @@ public static class RiverLaid
         return t.Count;
     }
 
+    static void Picture(string folder)
+    {
+        if (!IslandWorld.Current.TornFalls) return;
+        var all = new List<float>();
+        var mip = TornPicture.Made().Select(b => b / 255f).ToArray();
+        for (int side = TornPicture.Side; side >= 1; side /= 2)
+        {
+            all.AddRange(mip);
+            var (from, wide) = (mip, side);
+            mip = new float[side * side];
+            for (int k = 0; side > 1 && k < mip.Length; k++)
+            {
+                int x = k / 4 % (side / 2) * 2, y = k / 4 / (side / 2) * 2, c = k % 4;
+                float At(int right, int down) => from[((y + down) * wide + x + right) * 4 + c];
+                mip[k] = 0.25f * (At(0, 0) + At(1, 0) + At(0, 1) + At(1, 1));
+            }
+        }
+        Bytes.Write(Path.Combine(folder, "torn.f32"), all);
+    }
+
     public static void FallsAgain(string folder)
     {
+        Picture(folder);
         var land = RiverGround.In(PlaceScene.Valley(1).made).land;
         var sheets = RiverWater.Whole(land, new RiverThings(land, new Color(0.5f, 0.5f, 0.5f)).stones);
         int water = Water(folder, "water", sheets, false), falls = Water(folder, "falls", sheets, true);
@@ -99,6 +120,7 @@ public static class RiverLaid
         var g = RiverWhole.Of(island);
         var brooks = BrookWhole.Of(island)?.brooks;
         if (g == null && brooks == null) return null;
+        Picture(folder);
         var sheets = (g?.all.water ?? new List<RiverWater.Piece>()).Concat(brooks?.water ?? new List<RiverWater.Piece>()).ToList();
         int water = Water(folder, "water", sheets, false), falls = Water(folder, "falls", sheets, true);
         int lake = 0;

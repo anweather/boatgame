@@ -1,0 +1,161 @@
+THE THIRD PLAY BUILD, 31 DECEMBER
+
+Everything of the first two, and what was finished since.
+
+THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
+the C key), all of you, and the sea goes by in minutes.
+
+
+LOOK AT THESE THREE FIRST
+
+  1. THE EVENINGS AT HOME (start 9 with a friend, or start 1). Every one of the
+     first evenings has something of its own now. Be on the beach or by the fire
+     once it is dark, with a lamp, and listen. We say no more. About 15 minutes
+     for the first evening, 20 for the second.
+  2. SOMEBODY SAILS WITH YOU (start 1). Land at the village over the water by
+     day and stay on its beach for a moment. If somebody asks you something,
+     raise your hand towards them. About 30 minutes, there and back.
+  3. THE VALLEY ISLAND'S ROCK (start 4). Calm mountains, and dark columns by the
+     waterfall and over the spring. Walk up the river from the beach. About 20
+     minutes.
+
+
+HOW TO START
+
+Double-click one of these. Each keeps its own saved game in a folder beside
+it, so nothing here touches the saved game you already have.
+
+  1 The whole game            From the beginning, on the small island, with
+                              everything on. Start it again and it goes on
+                              where you stopped. As long as you like.
+  2 The castle town           Aboard the ship in the bay, 300 m off the quay,
+                              in the morning. 30 minutes.
+  3 The castle island         Aboard the ship before the red gate in the sea,
+                              in the morning. 30 minutes.
+  4 The Valley Island river   Aboard the ship before the river's mouth.
+                              20 minutes.
+  5 The city above the clouds 20 minutes.
+  6 The city in the cave      20 minutes.
+  7 The city under the sea    15 minutes.
+  8 The rocks at sea          Aboard the ship at home, late in the afternoon.
+                              20 minutes.
+  9 Two evenings at home      For two players: both start it, one hosts. Aboard
+                              the ship at home, an hour and a half before dark.
+                              Go ashore and stay. Sleep by the fire when the
+                              first evening is over, and stay for the second.
+                              35 minutes.
+
+2 to 9 begin afresh each time. 5, 6 and 7 are there only if their city's files
+were laid beside the game.
+
+HOW LONG IT TAKES TO START: the first build took about a minute from the click
+until you saw the world, and a minute and a half the very first time. The
+window is plain grey for up to 45 seconds first; that is as it should be. The
+city above the clouds stays black, with its name on it, for about two minutes.
+The first start of this build makes all the rock anew and is slower than the
+ones after.
+
+From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
+to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
+island". You need this for the castle island, which lies 72 km from home.
+
+WITH A FRIEND: you both need this very build, the same copy. An older one is
+turned away and told why. If your friend started another number than you, the
+game says so and has a button to start again like yours. "for two
+people.txt" has twenty minutes to play together, step by step.
+
+A SAVED GAME OF AN EARLIER BUILD opens here, also one of the two play builds and
+one of the game as it was given out (0.0.14). The hills and the shores have
+changed since, so a new game is the better way to see what is new. An earlier
+build will not open a game saved here, and says so.
+
+
+WHAT IS NEW SINCE THE SECOND PLAY BUILD
+
+  - The second evening at home has something to do in the dark too, for two or
+    alone. Nothing happens twice in one evening, and an evening somebody comes
+    home with you is theirs.
+  - A child of the village over the water, and later somebody old from home, may
+    ask to come along on the raft. They point at what lies ahead, want the
+    rudder, hold on when it blows, and run up the beach at the other end.
+  - The Valley Island has its rock: we took the best of two.
+  - Fewer small stops while you walk about, most of all in the castle town and at
+    home.
+  - An island you have been to stands there sooner when you come back. An
+    island is seen whole or not at all; it no longer grows before your eyes.
+  - Home's houses, the castle's great hall and the rock of the ordinary islands
+    should run faster.
+  - At the foot of a cliff lie whole fallen blocks in soil and grass, where
+    there were hard green and grey splinters. Where a river falls the water
+    tears into ropes and drops, and the rock shows between.
+  - Villages have their supper together outside, round a fire with a pot. Sit
+    down with them. When it rains they run for a roof, stand there and talk.
+  - At home, in the villages and in the great cities nearly nobody walks up a
+    steep bank, stands in the water or sits on a bench in the air any more.
+
+STILL WORTH TRYING FROM THE FIRST TWO
+
+  1. The hills of the ordinary islands: start 1, then Esc, Debug, "Sail to the
+     nearest worn island". Climb to the view.
+  2. Throw a coconut to a friend, and back. Close an empty hand to catch.
+     Hold the button longer to throw farther, tap it to put the thing down.
+     Alone: Debug, "Between two: to where things are thrown", and try the hoop.
+  3. Castle town: land at the quay, walk up through the market to the castle,
+     and look at the bookcases in the library closely.
+  4. Castle town: stand inside a gate, take hold of the bars and turn them.
+     The drawbridge goes up. See who has to wait.
+  5. Castle island: from the landing up through the village to the top floor of
+     the castle. Then stay for the lanterns at dusk.
+  6. Leave the raft on the sand of another island and walk off. On some days
+     you come back to a sea lion asleep on your oars. One of you runs, the
+     other takes an oar.
+  7. Home: carry the glowing coal to the cold beacon, handing it to each other
+     before it burns. Debug, "Between two: to the coal", puts you there.
+  8. Home: carry the pole with the red top along the beach, plant it, plant the
+     white stone in front of it, and sail in with one over the other.
+
+
+WHAT IS NOT RIGHT YET
+
+  - What is new in this build was looked at piece by piece, most of it only in
+    pictures and by programs that walk and sail. Nobody has played it. Expect
+    something odd in the first minutes, and tell us what you were doing.
+  - Pictures a second in the first build, on the PC here at 2560x1440, where
+    120 is what we want: home in the middle of the village 55, the castle
+    town's market 78, its great hall 66, most other places over 110. We hope
+    for more now, and have not measured it. Home's village is slow because of
+    its grass, which is being worked on.
+  - In the first minutes the picture can still stop for up to three seconds,
+    most of all in 4 and 6, until the PC here has recorded what it draws there.
+  - Whoever comes along sails on the crew's first raft alone, not on the ship, a
+    canoe or a raft a friend built.
+  - They stand still in the water with their arms out, and nobody embraces yet.
+  - In start 8 you can still go four or five minutes at sea without seeing
+    anything. In the other starts the open sea is as empty as it was.
+  - On the ordinary islands about one valley in eight has no brook where you
+    would look for one, and log steps on steep grass hang a little above it.
+  - The castle town's horses, cows, pigs and cats stand still.
+  - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
+    the next.
+
+
+IF SOMETHING BREAKS
+
+Each folder "save ..." has a file walk.log in it. Send that, and say which
+number you started.
+
+
+SIX QUESTIONS, FOR AFTERWARDS
+
+  1. The first evening at home: when did you notice that something was going on,
+     and what did you do first?
+  2. The second evening: how did you find out what to do, and was the waiting
+     exciting or long?
+  3. Somebody asked to come along: did you understand that it was a question? Did
+     you say yes?
+  4. With somebody aboard: was it good company, or too much talk, or too little?
+     What do you remember them saying?
+  5. The Valley Island's rock: does it look like a real place? Which spot did you
+     like best, and which least?
+  6. When you stopped: what would you have done next, and would you have wanted
+     a friend there?

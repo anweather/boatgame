@@ -1824,6 +1824,7 @@ LandPlan/Rivers/RiverWater.cs
 LandPlan/Rivers/StreamsFromAfar.cs
 LandPlan/Rivers/TornFall.cs
 LandPlan/Rivers/TornFallsSwitch.cs
+LandPlan/Rivers/TornPicture.cs
 LandPlan/Rivers/ValleyRiver.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs

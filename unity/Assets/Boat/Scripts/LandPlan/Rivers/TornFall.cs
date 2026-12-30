@@ -1,25 +1,26 @@
-// The water of a river's fall (-torn-falls, 597, 612) as it tears: one sheet that comes over the lip bent and with thin sides, and lower down is thick where a rope of water hangs and thin in the gaps, the ropes of unlike width, some leaning into the next, some parting in two, each gap opening at its own height; what is thick is thrown a little farther, so the sheet has a rope's roundness, and a ledge of the rock kicks it out and opens it. Each corner knows the seconds a drop has fallen to it, how much water hangs there and how far inside the fall's side it lies. Then the puffs of mist over the place it strikes. One sheet and never two over each other, for that is what a fall costs. Read by TornFall.hlsl. Plain sums, the same on every machine.
+// The water of a river's fall (-torn-falls, 597, 612, 620) as it tears: one sheet that comes over the lip bent and with thin sides, and is a row of curtains unlike each other (620), heavy, thin and nearly none, each drifting and lasting in its own way, with ropes in them; a ledge of the rock kicks it out. Each corner knows the seconds a drop has fallen to it, how much water hangs there, how fast that changes to the side, how brown with peat the river is, how high it still is and how far inside the fall's side it lies. Then the puffs of mist over the place it strikes. One sheet and never two over each other, for that is what a fall costs. Read by TornFall.hlsl. Plain sums, the same on every machine.
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class TornFall
 {
-    public const int Rows = 22, Before = 2, AcrossLeast = 14, AcrossMost = 52, RopesMost = 9;
-    public const float Water = 0f, Mist = 2f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.3f, Upstream = 0.45f;
+    public const int Rows = 22, Before = 2, AcrossLeast = 14, AcrossMost = 140, CurtainsMost = 9, PuffsMost = 16;
+    public const float Water = 0f, Mist = 2f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.45f, Blends = 0.42f, Upstream = 0.45f;
 
     readonly struct Ledge
     {
-        public readonly float down, from, to, kick;
+        readonly float from, to, kick, soft;
+        public readonly float down;
 
-        public Ledge(float down, float from, float to, float kick) => (this.down, this.from, this.to, this.kick) = (down, from, to, kick);
+        public Ledge(float down, float from, float to, float kick) => (this.down, this.from, this.to, this.kick, soft) = (down, from, to, kick, Mathf.Min(0.9f, 0.4f * (to - from)));
 
-        public float Past(float across, float fallen) => fallen <= down ? 0f : RiverNoise.Ease(from - 0.25f, from + 0.15f, across) * RiverNoise.Ease(to + 0.25f, to - 0.15f, across);
+        public float Past(float across, float fallen) => fallen <= down ? 0f : RiverNoise.Ease(from - soft, from + soft, across) * RiverNoise.Ease(to + soft, to - soft, across);
 
         public float Kicks(float across, float fallen, float since, ref float struck)
         {
             float past = Past(across, fallen);
             struck = Mathf.Max(struck, past * Mathf.Exp(-(fallen - down) / 1.6f));
-            return past <= 0f ? 0f : past * kick * since * 1.5f;
+            return past <= 0f ? 0f : past * kick * since * 0.55f;
         }
     }
 
@@ -32,7 +33,7 @@ public static class TornFall
 
         public float Hangs(float x, float t)
         {
-            float off = x - Mathf.Lerp(across, to, RiverNoise.Ease(from, until, t)) - 0.09f * t * RiverNoise.Along(own, t * 2.6f), r = wide * (0.8f + 0.55f * t);
+            float off = x - Mathf.Lerp(across, to, RiverNoise.Ease(from, until, t)) - (0.05f + 0.16f * t) * RiverNoise.Along(own, t * 3.7f), r = wide * (0.8f + 0.55f * t);
             return Mathf.Exp(-off * off / (r * r)) * Mathf.Lerp(1f, keeps, t);
         }
     }
@@ -64,68 +65,76 @@ public static class TornFall
         return all;
     }
 
-    static List<Rope> RopesOf(RiverFall fall, int seed, float power)
+    static readonly float[] Unlike = { 0.4f, 0.13f, 1.45f, 0.3f, 1.1f, 0.2f, 0.6f };
+
+    sealed class Curtains
     {
-        int count = Mathf.Clamp(Mathf.RoundToInt(1.8f + 2.7f * fall.half), 2, RopesMost);
-        var (at, wide, all) = (new float[count], new float[count], new List<Rope>());
-        float run = 0f;
-        for (int n = 0; n < count; n++)
+        readonly int seed;
+        readonly float body, soft;
+        readonly float[] to, holds, drifts, lasts;
+        readonly List<Rope> ropes = new();
+
+        public Curtains(RiverFall fall, int seed, float body)
         {
-            float unlike = RiverNoise.Hash(seed, n, 85);
-            wide[n] = Mathf.Lerp(0.08f, 0.5f, unlike * Mathf.Sqrt(unlike)) * (0.65f + 0.45f * power);
-            run += wide[n] + (n == 0 ? 0f : wide[n - 1] + 0.05f + 0.55f * RiverNoise.Hash(seed, n, 86) * RiverNoise.Hash(seed, n, 87));
-            at[n] = run;
+            (this.seed, this.body) = (seed, body);
+            int count = Mathf.Clamp(Mathf.RoundToInt(1.6f + 1.1f * fall.half), 2, CurtainsMost), from = count < 7 ? 7 - (int)(RiverNoise.Hash(seed, 1, 85) * (count - 1)) + 1 : (int)(RiverNoise.Hash(seed, 1, 85) * 7f);
+            (to, holds, drifts, lasts) = (new float[count], new float[count], new float[count], new float[count]);
+            float run = 0f;
+            for (int n = 0; n < count; n++) to[n] = run += 0.4f + 2.1f * RiverNoise.Hash(seed, n, 86) * RiverNoise.Hash(seed, n, 98) + 0.5f * Mathf.Clamp01(Unlike[(from + n) % 7] - 0.4f);
+            for (int n = 0; n < count; n++) (to[n], holds[n]) = ((to[n] / run * 2f - 1f) * body, Unlike[(from + n) % 7] + 0.12f * (RiverNoise.Hash(seed, n, 87) - 0.5f) + 0.3f * Mathf.Clamp01(1.3f - fall.half / WholeHalf));
+            for (int n = 0; n < count; n++) (drifts[n], lasts[n]) = ((RiverNoise.Hash(seed, n, 99) - 0.5f) * 1.5f * body / count, Mathf.Lerp(0.5f, 1.25f, RiverNoise.Hash(seed, n, 100)));
+            soft = Mathf.Min(Blends, 0.42f * body / count);
+            float x = -body;
+            for (int n = 0; x < body && n < 64; n++)
+            {
+                float wide = Mathf.Lerp(0.07f, 0.34f, RiverNoise.Hash(seed, n, 88) * RiverNoise.Hash(seed, n, 89)), strays = (RiverNoise.Hash(seed, n, 91) - 0.5f) * 1.5f;
+                x += wide + 0.8f * RiverNoise.Hash(seed, n, 90);
+                ropes.Add(new Rope(x, wide, x + strays, 0.1f, 1.1f, Mathf.Lerp(0.55f, 1f, wide * 4f), seed + 60 + n));
+                x += wide;
+            }
         }
-        float first = at[0], whole = Mathf.Max(at[count - 1] - first, 0.01f);
-        for (int n = 0; n < count; n++) (at[n], wide[n]) = (((at[n] - first) / whole * 2f - 1f) * fall.half * 0.84f, wide[n] * Mathf.Min(1f, 1.55f * fall.half / whole));
-        for (int n = 0; n < count; n++)
+
+        public float Hangs(float x, float t)
         {
-            float fate = RiverNoise.Hash(seed, n, 88), from = Mathf.Lerp(0.1f, 0.4f, RiverNoise.Hash(seed, n, 89)), until = Mathf.Lerp(0.6f, 1.1f, RiverNoise.Hash(seed, n, 90)), keeps = Mathf.Lerp(0.55f, 1.05f, Mathf.Clamp01(wide[n] / 0.25f));
-            int next = fate < 0.2f && n > 0 ? n - 1 : fate < 0.42f && n + 1 < count ? n + 1 : n;
-            float strays = (RiverNoise.Hash(seed, n, 91) - 0.5f) * 0.4f;
-            all.Add(new Rope(at[n], wide[n], next == n ? at[n] + strays : Mathf.Lerp(at[n], at[next], 0.8f), from, until, keeps, seed + 60 + n));
-            if (fate > 0.68f) all.Add(new Rope(at[n], wide[n] * 0.6f, at[n] + (RiverNoise.Hash(seed, n, 92) < 0.5f ? -1f : 1f) * (wide[n] * 1.5f + 0.2f), from + 0.1f, until + 0.1f, keeps * 0.9f, seed + 80 + n));
+            float moved = x + (0.12f + 0.45f * t) * (RiverNoise.Along(seed + 53, x * 0.6f + 2.2f * t) + 0.5f * RiverNoise.Along(seed + 54, x * 0.9f + 6.5f * t)), hold = holds[0] * Mathf.Lerp(1f, lasts[0], t), rope = 0f;
+            for (int n = 1; n < holds.Length; n++) hold = Mathf.Lerp(hold, holds[n] * Mathf.Lerp(1f, lasts[n], t), RiverNoise.Ease(-soft, soft, moved - to[n - 1] - drifts[n - 1] * t));
+            foreach (var r in ropes) rope = Mathf.Max(rope, r.Hangs(x, t));
+            return 1.42f * (1f - Mathf.Exp(-(hold * (0.68f - 0.06f * t + 0.3f * Mathf.Clamp01(hold - 0.5f)) + 0.26f * rope * Mathf.Clamp01(0.2f + hold)) / 1.15f));
         }
-        return all;
     }
 
-    static float Opens(int seed, float x)
+    public static float Peat(string biome) => biome switch
     {
-        float along = x / 0.45f + 40f, between = Mathf.Repeat(along, 1f);
-        int k = Mathf.FloorToInt(along);
-        return 0.06f + 0.36f * Mathf.Lerp(RiverNoise.Hash(seed, k, 93), RiverNoise.Hash(seed, k + 1, 93), between * between * (3f - 2f * between));
-    }
+        "moor" => 0.9f,
+        "mangrove" or "pines" => 0.7f,
+        "jungle" or "fungus" => 0.5f,
+        "downs" or "bamboo" => 0.2f,
+        _ => 0f,
+    };
 
-    static float Hangs(List<Rope> ropes, int seed, float power, float x, float t)
-    {
-        float most = 0.08f + 0.22f * power, opens = Opens(seed, x);
-        foreach (var rope in ropes) most = Mathf.Max(most, rope.Hangs(x, t));
-        return Mathf.Max(most, 1f - RiverNoise.Ease(opens, opens + 0.3f, t));
-    }
-
-    public static RiverWater.Piece Of(RiverFall fall, int seed)
+    public static RiverWater.Piece Of(RiverFall fall, int seed, float peat = 0f)
     {
         var piece = new RiverWater.Piece { falls = true };
         seed += fall.lip * 17;
         var side = new Vector2(-fall.way.y, fall.way.x);
-        float seconds = Mathf.Sqrt(2f * fall.High / Gravity), power = Power(fall), body = fall.half * 0.93f;
+        float seconds = Mathf.Sqrt(2f * fall.High / Gravity), power = Power(fall), body = fall.half * 0.93f, beyond = Mathf.Min(Beyond, 0.05f + 0.2f * fall.half);
         var ledges = LedgesOf(fall, seed);
-        var ropes = RopesOf(fall, seed, power);
+        var curtains = new Curtains(fall, seed, body);
 
-        int across = Mathf.Clamp(Mathf.CeilToInt(2f * (body + Beyond) / Column), AcrossLeast, AcrossMost);
+        int across = Mathf.Clamp(Mathf.CeilToInt(2f * (body + beyond) / Column), AcrossLeast, AcrossMost);
         for (int r = -Before; r <= Rows; r++)
             for (int a = 0; a <= across; a++)
             {
-                float t = Mathf.Max(r, 0) / (float)Rows, u = a / (float)across * 2f - 1f, x = u * (body + Beyond * (0.15f + 0.85f * Mathf.Sqrt(t)));
-                float time = seconds * t, down = fall.High * t * t, hangs = Hangs(ropes, seed, power, x, t), lean = (Hangs(ropes, seed, power, x + 0.06f, t) - Hangs(ropes, seed, power, x - 0.06f, t)) * t, struck = 0f, edge = body - Mathf.Abs(x);
-                float thrown = (Speed + 0.22f * RiverNoise.Along(seed + 51, x * 1.3f) + 0.28f * (hangs - 0.5f)) * time + 0.12f * t + 0.12f * RiverNoise.Along(seed + 52, x * 0.8f);
+                float t = Mathf.Max(r, 0) / (float)Rows, u = a / (float)across * 2f - 1f, x = u * (body + beyond * (0.15f + 0.85f * Mathf.Sqrt(t)));
+                float time = seconds * t, down = fall.High * t * t, hangs = curtains.Hangs(x, t), thicker = (curtains.Hangs(x + 0.07f, t) - curtains.Hangs(x - 0.07f, t)) / 0.14f, struck = 0f, edge = body - Mathf.Abs(x);
+                float thrown = (Speed + 0.1f * RiverNoise.Along(seed + 51, x * 0.7f) + 0.05f * (hangs - 0.5f)) * time + 0.12f * t + 0.12f * RiverNoise.Along(seed + 52, x * 0.5f);
                 foreach (var ledge in ledges) thrown += ledge.Kicks(x, down, time - seconds * Mathf.Sqrt(ledge.down / fall.High), ref struck);
-                float back = r < 0 ? Upstream * -r / Before : 0f, thin = Mathf.Clamp01(1f - edge / 0.5f), shallow = 0.07f * thin * thin * (1f - t);
+                float back = r < 0 ? Upstream * -r / Before : 0f, thin = Mathf.Clamp01(1f - (body - Mathf.Abs(u) * (body + beyond * 0.15f)) / 0.5f), shallow = 0.07f * thin * thin * (1f - t);
                 var p = fall.at - fall.way * (0.2f + back) + side * x + fall.way * thrown;
                 piece.at.Add(new Vector3(p.x, fall.top + 0.035f - shallow - (fall.High + 0.08f) * t * t, p.y));
-                piece.run.Add(new Vector4(hangs, time - back / Speed, x, Water));
+                piece.run.Add(new Vector4(hangs, time - back / Speed, thicker, Water + peat));
                 piece.more.Add(new Vector4(x + fall.half + 0.37f * (seed & 63), down, edge, struck));
-                piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, lean));
+                piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, fall.High * (1f - t * t)));
             }
         for (int r = 0; r < Rows + Before; r++)
             for (int a = 0; a < across; a++)
@@ -133,13 +142,13 @@ public static class TornFall
                 int k = r * (across + 1) + a, under = k + across + 1;
                 piece.tris.AddRange(new[] { k, under, k + 1, k + 1, under, under + 1 });
             }
-        Puffs(piece, fall, seed, side, seconds, power);
+        Puffs(piece, fall, seed, side, seconds, power, peat);
         return piece;
     }
 
-    static void Puffs(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power)
+    static void Puffs(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float peat)
     {
-        int puffs = Mathf.RoundToInt(0.4f + 4f * power);
+        int puffs = Mathf.Min(Mathf.RoundToInt(0.4f + 4f * power + 1.6f * Mathf.Max(fall.half - WholeHalf, 0f)), PuffsMost);
         for (int n = 0; n < puffs; n++)
         {
             float across = ((n + RiverNoise.Hash(seed, n, 94)) / puffs * 1.4f - 0.7f) * fall.half, wide = Mathf.Lerp(0.7f, 1.15f, RiverNoise.Hash(seed, n, 95)) * (0.45f + 0.65f * power);
@@ -148,7 +157,7 @@ public static class TornFall
             for (int c = 0; c < 4; c++)
             {
                 piece.at.Add(new Vector3(p.x, fall.foot + 0.1f, p.y));
-                piece.run.Add(new Vector4((c & 1) * 2f - 1f, (c >> 1) * 2f - 1f, RiverNoise.Hash(seed, n, 97), Mist));
+                piece.run.Add(new Vector4((c & 1) * 2f - 1f, (c >> 1) * 2f - 1f, RiverNoise.Hash(seed, n, 97), Mist + peat));
                 piece.more.Add(new Vector4(across, fall.High, 1f, 0f));
                 piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, wide));
             }

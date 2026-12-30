@@ -40,6 +40,8 @@ public sealed partial class RiverRaisingStep
     Mesh livingMesh;
     int rivers;
     Material water, falls, things;
+    static readonly int TornId = Shader.PropertyToID("_TornPicture");
+    System.Threading.Tasks.Task<byte[]> tearing;
 
     void Looks()
     {
@@ -52,8 +54,20 @@ public sealed partial class RiverRaisingStep
             falls = new Material(falls) { hideFlags = HideFlags.DontSave };
             falls.DisableKeyword("_RIVER_FALL");
             falls.EnableKeyword("_RIVER_TORN");
+            Shader.SetGlobalTexture(TornId, Texture2D.blackTexture);
+            tearing = LowWork.First(TornPicture.Made);
+            if (AtOnce) Torn();
         }
         things = Resources.Load<Material>("River things");
+    }
+
+    void Torn()
+    {
+        var picture = new Texture2D(TornPicture.Side, TornPicture.Side, TextureFormat.RGBA32, true, true) { name = "Torn water", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.HideAndDontSave };
+        picture.SetPixelData(tearing.Result, 0);
+        picture.Apply(true, true);
+        Shader.SetGlobalTexture(TornId, picture);
+        tearing = null;
     }
 
     static Mesh Empty(string name, int corners) => new() { name = name, hideFlags = HideFlags.DontSave, indexFormat = corners > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -198,6 +212,7 @@ public sealed partial class RiverRaisingStep
         if (rivers == 0) return;
         using var cost = Cost.Of("RiverRaisingStep.EveryFrame");
         RiverClock.Tick();
+        if (tearing is { IsCompleted: true }) Torn();
         near = null;
         var eye = Camera.main;
         var me = Crews.Here;

@@ -214,7 +214,7 @@ public sealed class RiverWater
 
     public Piece Falling(RiverFall fall)
     {
-        if (IslandWorld.Current.TornFalls) return TornFall.Of(fall, land.seed);
+        if (IslandWorld.Current.TornFalls) return TornFall.Of(fall, land.seed, TornFall.Peat(land.biome));
         const int Rows = 18, Across = 14;
         const float Speed = 1.35f, Gravity = 9.81f;
         var piece = new Piece { falls = true };

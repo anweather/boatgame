@@ -1,0 +1,20 @@
+:root { color-scheme: dark; --ink: #e9e6dc; --dim: #a7a89c; --stone: #171a17; --slab: #242923; --edge: #3a4238; --peat: #d3a24c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--stone); color: var(--ink); font: 15px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1960px; margin: 0 auto; padding: 8px 8px 24px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+figure { margin: 0; position: relative; min-width: 0; }
+canvas, img { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0c0e0c; touch-action: none; }
+img { object-fit: cover; touch-action: auto; }
+figcaption { padding: 5px 2px; color: var(--dim); font-size: 13px; min-height: 28px; }
+#wait { position: absolute; inset: 0 0 auto; margin: 12px; }
+.rows { display: grid; gap: 8px; margin-top: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; color: var(--ink); background: var(--slab); border: 1px solid var(--edge); border-radius: 3px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--peat); color: var(--peat); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--peat); outline-offset: 2px; }
+.slides { align-items: center; gap: 18px; }
+label { display: flex; align-items: center; gap: 10px; }
+input[type="range"] { accent-color: var(--peat); width: min(44vw, 220px); height: 32px; }
+.foot { color: var(--dim); font-size: 13px; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; gap: 0; } body { font-size: 14px; } .rows { padding: 0 2px; } }
