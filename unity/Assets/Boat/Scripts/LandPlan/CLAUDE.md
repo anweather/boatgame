@@ -46,6 +46,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   heap and `HeapStone` makes it stones; `CliffTrees.Now` says where a tree on the rim is now (some have fallen: draw them from it);
   `CliffTide` gives the wet band and the weed. `WallSets.Of(folder, "columns")` is the basalt set cut into columns, `granite` peels in
   shells (`WallCut`). A `Seen` made with `broad` (grids of 2 m and more) leaves columns out.
+- **The ground at a cliff's foot** (597, `-cliff-feet`, off; `CliffFeetSwitch`, `IslandWorld.CliffFeet`, `BrokenCliffs.feet`): the shards were `HeapStone`'s flat tipped plates, and low turf bared a triangle at a time (`RimTurf`). With the switch
+  the heap is one soft slope (`BrokenCliffs.Soft`, its cones joined round in `CliffFoot`), each corner's `way.a` how far up the heap it lies, painted by the dot in `../Land/Shaders/CliffFeet.hlsl`; `CliffStones.Block` lays the blocks,
+  `CliffBlocks` draws them worn or rounded (a foot meets the plain shape), `LedgePlants` sets ferns and bushes. **Gotchas:** beside a worn gorge it stays off, for the gorge's paint reads `way.a` for its own; a stone asked for on far
+  chunks makes the finest `Hold` under it, seconds before the island stands, so `FeetFrom` keeps all but the greatest out. `docs/research/looks/cliff-feet/README.md`; eyes and counts: `tools/ashore-bench/README.md`, "`foot`".
 - **Broken cliffs in play** (#1660): `CliffKey` (a chunk: 32 cells of 4, 2, 1 or 0.5 m, eight in one of the next coarser), `CliffStream` (which is
   drawn and solid from where the eye is, one piece of work a frame), `CliffPiece` (a chunk as drawn: skin made light by `LightSkin`, looks,
   curtain, stones, and `Core`, the dark inside), `CliffOpen` (how open a place lies), `CliffSolid` and `CliffFeet` (what is met; whoever is left
@@ -280,6 +284,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   still water), `RiverGround` lays that over an island's own ground, `RiverWater`, `RiverThings` and `RiverGrowth` what is in and by it; `ValleyRiver` is the valley isle's. Raised by
   `../Land/Raising/RiverStep`. `RiverBanks` is the face of a cut bank (its ground steps back `Behind` it), `RiverCrags` the rock a fall breaks out of (it faces the old banks behind it too, `BareBanks`; new rock keeps `LipClear` off a lip, or the way down is blocked),
   `RiverHeard` how loud each of its four waters is, `RiverLife`/`RiverLifeLaid` the fish, birds and frogs (the page turns the same file). **The one river water** is `RiverWater` with `RiverWater.shader`: past the edge the sheet lies on the ground as wet sand; another stream takes it by a `RiverLand`.
+  `TornFall` (597, `-cliff-feet`) is a fall as a veil, ropes and mist, drawn by `TornFall.hlsl`. A coarse square of the sheet beside fine ones the boil lifts leaves a slit: `Block` keeps them apart (`TornFallTests`).
   **Gotchas:** a course's `plain` keeps the fill steep, without it the wide fill lifts the sea bed: ask for finer banks by `finely`; steep ground near a river is brown earth unless `RiverLand.Rocky` says rock (`FineGround`); a bed below 0.05 lets the sea's surface show through it; a course whose level drops fast must be `plain` or its fill stands as a wall.
   `RiverLand.Reached` says at once where no river is: ask it before anything dear. `RiverJudge` says where a course would heap a bank, leak or cut a ridge, and `IslandRivers` begins it below that; `RiverStrange` is what grows and lives at the strange islands' water. From afar and above every stream is `StreamsFromAfar`'s line, by the share of a grid square it covers.
   `FineArea.alongBanks` splits the fine ground's squares along a bank, not all one way. `docs/research/looks/a-river-to-follow/README.md`.

@@ -63,6 +63,8 @@ public sealed class IslandWorld
 
     public bool OldLand { get; set; } = CommandLine.Has(OldLandAsked);
 
+    public bool CliffFeet { get; set; } = CliffFeetSwitch.OnIn(CommandLine.Given);
+
     public bool RiversToFollow { get; set; } = RiverSwitch.OnIn(CommandLine.Given);
 
     public IslandWorld(IslandOptions options = default) => Options = options;

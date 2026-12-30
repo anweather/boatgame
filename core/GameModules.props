@@ -197,10 +197,12 @@
     <GameModuleFile Include="$(Game)LandPlan/ChokedClefts.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBirds.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffBlocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffCollapse.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffDistance.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFeet.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffFeetSwitch.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFoot.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffHold.cs"                                Module="landplan" />
@@ -495,6 +497,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverWallLine.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverWater.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/StreamsFromAfar.cs"                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/TornFall.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/ValleyRiver.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />

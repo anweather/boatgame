@@ -191,6 +191,11 @@ public static class Program
             ValleyMap.Run(args);
             return 0;
         }
+        if (args[0] == "feet-wait")
+        {
+            FeetWait.Say();
+            return 0;
+        }
         if (args[0] == "worn-wait")
         {
             WornWait.Say(ValleyRockSwitch.In(args));
@@ -229,6 +234,7 @@ public static class Program
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
         PlaceScene.Rock = ValleyRockSwitch.In(args);
+        IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);

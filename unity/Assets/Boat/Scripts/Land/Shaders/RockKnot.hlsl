@@ -1,6 +1,6 @@
 // The harder rock pushed up through an island's older one, painted (#1770, LandPlan/RockKnot.cs): upright columns in the older stone's own colour made a little
 // darker, every column a tone of its own, cracked across here and there, dark runs of weather down it, moss and a little turf on its broken head. Read by
-// BrokenRock.hlsl under _ROCK_KNOT alone.
+// BrokenRock.hlsl under _ROCK_KNOT alone (and _ROCK_FEET_KNOT, which has it with the cliffs' feet).
 #ifndef BOAT_ROCK_KNOT
 #define BOAT_ROCK_KNOT
 

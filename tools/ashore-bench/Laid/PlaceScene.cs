@@ -114,6 +114,7 @@ public static class PlaceScene
             var free = name.Substring(1).Split('>').Select(x => x.Split(':').Select(y => float.Parse(y, CultureInfo.InvariantCulture)).ToArray()).ToArray();
             return (new Vector3(free[0][0], free[0][1], free[0][2]), new Vector3(free[1][0], free[1][1], free[1][2]));
         }
+        if (FeetEyes.Is(name)) return FeetEyes.Eye(name, island);
         if (name.StartsWith("rock", StringComparison.Ordinal))
         {
             var w = name.Substring(4).Split(':');

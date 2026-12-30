@@ -145,7 +145,7 @@ public sealed class RiverWater
             piece.at.Add(new Vector3(p.x, over > -Over && over < WetTo + 0.14f ? h.ground + Over : level, p.y));
             piece.run.Add(new Vector4(h.aside, h.along, Mathf.Clamp01(h.quick), h.still));
             piece.way.Add(new Vector4(h.way.x, h.way.y, h.level > h.ground ? water.Lee(p, h) : RiverNoise.Ease(WetReach(h) * 0.5f, WetReach(h) - 1.4f, h.beyond), water.Froth(h)));
-            piece.more.Add(new Vector4(level - h.ground, h.coarse, h.sand, land.Churned(p)));
+            piece.more.Add(new Vector4(level - h.ground, h.coarse, h.sand, IslandWorld.Current.CliffFeet ? TornFall.Boils(land.Churned(p)) : land.Churned(p)));
             return index[k] = piece.at.Count - 1;
         }
 
@@ -159,6 +159,7 @@ public sealed class RiverWater
                 deepest = Mathf.Max(deepest, h.level - h.ground);
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
+            if (IslandWorld.Current.CliffFeet && TornFall.PastTheLip(land, from + new Vector2(i + 0.5f, j + 0.5f) * Fine, least, most)) return false;
             if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
             return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaMost;
         }
@@ -178,10 +179,17 @@ public sealed class RiverWater
 
         void Lay(int i, int j, int every) => Quad(piece, Corner(i, j), Corner(i + every, j), Corner(i, j + every), Corner(i + every, j + every));
 
+        bool Churns(int i, int j, int every)
+        {
+            for (int c = 0; c < 9; c++)
+                if (land.Churned(from + new Vector2(i - every + every * 1.5f * (c % 3), j - every + every * 1.5f * (c / 3)) * Fine) > 0f) return true;
+            return false;
+        }
+
         public void Block(int i, int j)
         {
             const int E = LakeEvery;
-            if (Deep(At(i, j)) && Deep(At(i + E, j)) && Deep(At(i, j + E)) && Deep(At(i + E, j + E)))
+            if (!Churns(i, j, E) && Deep(At(i, j)) && Deep(At(i + E, j)) && Deep(At(i, j + E)) && Deep(At(i + E, j + E)))
             {
                 Lay(i, j, E);
                 return;
@@ -206,6 +214,7 @@ public sealed class RiverWater
 
     public Piece Falling(RiverFall fall)
     {
+        if (IslandWorld.Current.CliffFeet) return TornFall.Of(fall, land.seed);
         const int Rows = 18, Across = 14;
         const float Speed = 1.35f, Gravity = 9.81f;
         var piece = new Piece { falls = true };

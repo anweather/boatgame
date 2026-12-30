@@ -139,16 +139,18 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
         g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
         if (g.asked != null && beside != null) g.asked.leaves = beside.CloseBy;
-        return g.asked == null ? null : Broken(island, g, heights, g.asked, null, null);
+        return g.asked == null ? null : Broken(island, g, heights, g.asked, null, null, beside != null);
     }
 
-    static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked, int[] chunks)
+    static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked, int[] chunks, bool byAGorge = false)
     {
         var (page, knot) = CliffLayersSwitch.On ? (asked.page, asked.knot) : (null, null);
-        if (page != null || knot != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, knot);
+        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null;
+        if (!feet && (page != null || knot != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, knot, feet);
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
+        if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);
         return new IslandCliffs(cliffs, chunks);
     }
 

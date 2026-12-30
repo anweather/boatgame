@@ -1,6 +1,6 @@
 // A river's water (#1756, RiverWater.cs), clear over stones where it is shallow, green and dark in the pools, blue over a spring's white sand; rippled
 // along its own flow, humped and broken white where it runs quick over stones, boiling under a fall; mirroring the sky and the dark banks at a low
-// look. _RIVER_FALL is the sheet a fall leaves the lip in.
+// look. _RIVER_FALL is the sheet a fall leaves the lip in; _RIVER_TORN the same fall torn into ropes, with its mist (TornFall.hlsl, -cliff-feet).
 Shader "Boat/River Water"
 {
     SubShader
@@ -19,7 +19,7 @@ Shader "Boat/River Water"
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
-            #pragma multi_compile_local _ _RIVER_FALL
+            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define PEAK_CLOUD
@@ -87,16 +87,27 @@ Shader "Boat/River Water"
                 return smoothstep(0.0, 0.7, t) * smoothstep(1.0, 0.72, t);
             }
 
+            #ifdef _RIVER_TORN
+            #include "TornFall.hlsl"
+            #endif
+
             Varyings Vert(Attributes v)
             {
                 Varyings o;
                 o.world = TransformObjectToWorld(v.positionOS.xyz);
-                #if !defined(_RIVER_FALL)
+                #if !defined(_RIVER_FALL) && !defined(_RIVER_TORN)
                 o.world.y += Heaves(v.positionOS.xz, v.more.w, v.more.x);
+                #endif
+                #ifdef _RIVER_TORN
+                float age = 0.0;
+                [branch] if (v.run.w > 1.5) o.world = TornPuff(o.world, v.run, v.way, age);
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 o.run = v.run;
                 o.more = v.more;
+                #ifdef _RIVER_TORN
+                if (v.run.w > 1.5) o.more.w = age;
+                #endif
                 o.place = float4(v.positionOS.xz, v.way.xy);
                 o.froth = v.way.zw;
                 return o;
@@ -139,7 +150,11 @@ Shader "Boat/River Water"
                 float lit = light.shadowAttenuation, t = _RiverClock;
                 half3 sky = SampleSH(half3(0, 1, 0)), day = sky + light.color * lit * 0.55;
                 half3 foam = half3(0.8, 0.84, 0.84) * (sky * 0.9 + light.color * lit * 0.5);
-                #if defined(_RIVER_FALL)
+                #if defined(_RIVER_TORN)
+                half4 fallen = TornWater(i, view, sun, sky, light.color * lit);
+                half3 c = fallen.rgb;
+                float a = fallen.a;
+                #elif defined(_RIVER_FALL)
                 float wide = i.more.x, down = i.more.y, edge = i.more.z, rag = i.more.w;
                 float drops = down - t * (2.2 + 1.1 * down);
                 float sway = wide + 0.05 * Noise(float2(wide * 3.0, drops * 0.7)) * down;
