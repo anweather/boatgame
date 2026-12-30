@@ -388,6 +388,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LivingGround.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LivingRule.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseParts.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseStones.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/MadeAhead.cs"                                Module="landplan" />
@@ -412,6 +413,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHeat.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHome.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesLiving.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesValley.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesPines.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesShade.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesStone.cs"                          Module="landplan" />
@@ -507,6 +509,7 @@
     <GameModuleFile Include="$(Game)LandPlan/WorkKept.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WorkedLand.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/IsleFileReshaped.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Worn/ValleyFloor.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValley.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WornRock.cs"                                 Module="landplan" />
@@ -1803,6 +1806,8 @@
     <GameModuleFile Include="$(Game)MadeIslands/TroddenGiven.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/ValleyPlanted.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/ValleyLife.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ViewTrails.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WornValleyCliffs.cs"                      Module="islandmaker" />
@@ -2234,6 +2239,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPetals.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesRiver.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStone.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />

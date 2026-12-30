@@ -110,6 +110,8 @@ public sealed class IslandWorld
         set => Volatile.Write(ref valleyGround, value);
     }
 
+    public System.Func<IslandPlan, PlantedIsland> ValleyPlanted { get; set; }
+
     public void ReadsTheValley(Task reading) => valleyRead = reading;
 
     public IMadeGround NearIsleGround
@@ -224,7 +226,9 @@ public sealed class IslandWorld
         lock (keptLock)
         {
             var k = KeptFor(worldSeed);
-            if (k.valley?.made != ground) k.valley = IslandPlan.MakeValley(worldSeed, ground);
+            if (k.valley?.made == ground) return k.valley;
+            k.valley = IslandPlan.MakeValley(worldSeed, ground);
+            k.valley.planted = ValleyPlanted?.Invoke(k.valley);
             return k.valley;
         }
     }

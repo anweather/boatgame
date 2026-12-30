@@ -11,9 +11,9 @@ public sealed class GreatTree
 
 public sealed class LivingLand
 {
-    public const float SeaReach = 420f, SaltFades = 95f, BySurf = 26f, SeaStep = 14f, DrainsFrom = 3.4f, DrainsTo = 8.6f, StreamWets = 16f, SoilOnLevel = 0.62f, SoilSlides = 1.7f, SoilLies = 0.4f, SunTilt = 1.5f;
-    public const float ReedWet = 0.72f, ReedSlope = 0.085f, ReedTo = 15f, ReedOver = 1.1f, ReedPool = 0.97f, BareSlope = 0.6f, ThinSoil = 0.22f, ThinSlope = 0.42f, StrandHigh = 1.5f, StrandWithin = 34f;
-    public const float WoodFrom = 0.44f, ScrubFrom = 0.33f, HerdsKeep = 0.62f, HerdsFar = 330f, HerdsSlope = 0.2f, DriftWide = 75f, DriftShare = 0.3f;
+    public const float SeaReach = 420f, SeaStep = 14f, SoilLies = 0.4f, SunTilt = LivingRule.SunTilt;
+    public const float ReedWet = LivingRule.ReedWet, ReedSlope = LivingRule.ReedSlope, ReedTo = 15f, ReedOver = 1.1f, ReedPool = 0.97f, BareSlope = LivingRule.BareSlope, ThinSoil = LivingRule.ThinSoil, ThinSlope = LivingRule.ThinSlope, StrandHigh = 1.5f, StrandWithin = 34f;
+    public const float HerdsFar = LivingRule.HerdsFar, HerdsSlope = LivingRule.HerdsSlope, DriftWide = 75f;
     public const int Even = 2, TreesOfAReason = 3;
     public const float GravelDrains = 0.3f, GravelStarves = 0.45f, MudHolds = 0.42f, MudDrowns = 0.34f, MudFeeds = 0.35f, BedFrom = 0.5f, MarshMud = 0.5f, MarshDeep = 0.4f, MarshHigh = 0.03f, MarshSlope = 0.12f, MarshOffTheSurf = 1f, MarshWide = 21f, MarshOpens = 0.47f, TreeStony = 0.35f, TreeRoots = 4f;
     public const float TreesApart = 75f, SaltKills = 0.6f;
@@ -74,7 +74,7 @@ public sealed class LivingLand
                     upwind = d;
                     break;
                 }
-            salted.v[c] = Mathf.Max(Mathf.Exp(-toSea.v[c] / BySurf), Mathf.Exp(-upwind / SaltFades) * (1f - 0.75f * read.shelter.v[c]));
+            salted.v[c] = LivingRule.Salt(toSea.v[c], upwind, read.shelter.v[c]);
         }
         return salted;
     }
@@ -94,10 +94,9 @@ public sealed class LivingLand
         for (int c = 0; c < land.v.Length; c++)
         {
             if (!Dry(c)) continue;
-            float slope = read.slope.v[c], drains = Mathf.Log(((float)ages.water[c] * each + 16f) / land.cell / (slope + 0.04f));
-            float byStream = Mathf.Exp(-read.toStream.v[c] / StreamWets) * Mathf.Clamp01(1.2f - read.overStream.v[c] / 3.5f);
-            wet.v[c] = Mathf.Max(Mathf.Clamp01((drains - DrainsFrom) / (DrainsTo - DrainsFrom)), byStream);
-            soil.v[c] = Mathf.Clamp01(SoilOnLevel - slope * SoilSlides - Mathf.Clamp(read.ridge.v[c], -4f, 8f) * 0.035f + Mathf.Clamp01(ages.soil[c] / one) * SoilLies + wet.v[c] * 0.22f);
+            float slope = read.slope.v[c];
+            wet.v[c] = LivingRule.Wet((float)ages.water[c] * each, land.cell, slope, read.toStream.v[c], read.overStream.v[c]);
+            soil.v[c] = LivingRule.Soil(slope, read.ridge.v[c], Mathf.Clamp01(ages.soil[c] / one) * SoilLies, wet.v[c]);
             if (left != null) Lies(c);
             sun.v[c] = Mathf.Clamp01(0.5f + land.Uphill(land.At(c), 8f).y * SunTilt);
         }
@@ -128,11 +127,7 @@ public sealed class LivingLand
 
     float Drowned(int c) => left == null ? 0f : left.At(land.At(c)).Muddy * MudDrowns;
 
-    public float WoodWorth(int c)
-    {
-        float water = 1f - Mathf.Abs(wet.v[c] - 0.45f) * 0.9f;
-        return soil.v[c] * 0.62f + water * 0.3f + read.shelter.v[c] * 0.24f + (sun.v[c] - 0.5f) * 0.12f - salt.v[c] * 0.95f - Mathf.Max(0f, read.ridge.v[c]) * 0.022f + (Drift(land.At(c)) - 0.5f) * DriftShare - Drowned(c);
-    }
+    public float WoodWorth(int c) => LivingRule.Wood(soil.v[c], wet.v[c], read.shelter.v[c], sun.v[c], salt.v[c], read.ridge.v[c], Drift(land.At(c))) - Drowned(c);
 
     Grows Best(int c)
     {
@@ -149,9 +144,7 @@ public sealed class LivingLand
         if (slope > BareSlope || soil.v[c] < ThinSoil && slope > ThinSlope) return Grows.Bare;
         bool byStream = read.toStream.v[c] < ReedTo && read.overStream.v[c] < ReedOver;
         if (slope < ReedSlope && wet.v[c] > ReedWet && (byStream || wet.v[c] > ReedPool) && salt.v[c] < 0.75f) return Grows.Reed;
-        float wood = WoodWorth(c) - herds.v[c] * HerdsKeep;
-        if (wood > WoodFrom) return Grows.Wood;
-        return wood > ScrubFrom && herds.v[c] < 0.55f ? Grows.Scrub : Grows.Meadow;
+        return LivingRule.Best(slope, soil.v[c], WoodWorth(c), herds.v[c]);
     }
 
     Grows[] Grown()

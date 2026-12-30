@@ -18,8 +18,8 @@ public struct LivingStood
     public IslandPlant kind;
     public byte shape;
     public Vector2 at;
-    public float size, high, turn, stem, crown, sunk;
-    public bool old;
+    public float size, high, turn, stem, crown, sunk, foot;
+    public bool old, footed;
 
     public bool Hedge => !old && kind == IslandPlant.Hawthorn;
 }

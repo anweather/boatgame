@@ -1,0 +1,116 @@
+// The valley isle's floor given its own small shapes (#1770, -worn-valley with -river-to-follow): old arms of the river winding through terraces a step higher, low swells between them, and at the foot of the slopes aprons of what came down, in lobes that run out onto the level. It only ever raises: what the river has filled the valley to (RiverLand.Base) stays the lowest, so the river, its banks, its lakes and the shore are where they were.
+using System;
+using UnityEngine;
+
+public sealed class ValleyFloor
+{
+    public const float Half = 420f, HalfEnds = 40f, RiverFrom = 13f, RiverAll = 34f, LowFrom = 4f, LowAll = 7f, GentleAll = 0.3f, GentleTo = 0.55f, ArmLong = 88f, ArmWide = 0.2f, Terrace = 1.25f, Swell = 1.7f, SwellLong = 41f, ApronHigh = 5.5f, ApronLong = 62f, SteepFrom = 0.8f;
+    public const int Every = 2, Seed = 1771;
+
+    public readonly int wide;
+    public readonly float step;
+    public readonly float[] raised, base_, foot;
+    public readonly IsleFileGround ground;
+    readonly IsleFileGround before;
+    readonly int fromWest, fromNorth;
+
+    public static IsleFileGround Of(IsleFileGround before, RiverLand river) => new ValleyFloor(before, river).ground;
+
+    public ValleyFloor(IsleFileGround before, RiverLand river)
+    {
+        this.before = before;
+        step = before.cell * Every;
+        wide = 2 * Mathf.CeilToInt(Half / step) + 1;
+        fromWest = before.w / 2 - wide / 2 * Every;
+        fromNorth = before.h / 2 - wide / 2 * Every;
+        base_ = Nodes(p => river.Base(p));
+        var steep = Slopes(base_);
+        foot = Foots(steep);
+        raised = new float[wide * wide];
+        GridRows.Each(wide, j =>
+        {
+            for (int c = j * wide; c < (j + 1) * wide; c++) raised[c] = Relief(At(c), base_[c], steep[c], foot[c]);
+        });
+        ground = Laid();
+    }
+
+    Vector2 At(int c) => before.Middle(fromWest + c % wide * Every, fromNorth + c / wide * Every);
+
+    float[] Nodes(Func<Vector2, float> of)
+    {
+        var to = new float[wide * wide];
+        GridRows.Each(wide, j =>
+        {
+            for (int c = j * wide; c < (j + 1) * wide; c++) to[c] = of(At(c));
+        });
+        return to;
+    }
+
+    float[] Slopes(float[] h)
+    {
+        var to = new float[h.Length];
+        for (int c = 0; c < to.Length; c++)
+        {
+            int i = Mathf.Clamp(c % wide, 1, wide - 2), k = Mathf.Clamp(c / wide, 1, wide - 2) * wide + i;
+            float x = h[k + 1] - h[k - 1], y = h[k + wide] - h[k - wide];
+            to[c] = Mathf.Sqrt(x * x + y * y) / (2f * step);
+        }
+        return to;
+    }
+
+    float[] Foots(float[] steep)
+    {
+        const float Slant = 1.41421356f;
+        var far = new float[steep.Length];
+        for (int c = 0; c < far.Length; c++) far[c] = steep[c] > SteepFrom && base_[c] > LowAll ? 0f : 1e6f;
+        void Take(int c, int o, float by) => far[c] = Mathf.Min(far[c], far[o] + by * step);
+        for (int c = wide + 1; c < far.Length - wide - 1; c++)
+        {
+            Take(c, c - 1, 1f);
+            Take(c, c - wide, 1f);
+            Take(c, c - wide - 1, Slant);
+            Take(c, c - wide + 1, Slant);
+        }
+        for (int c = far.Length - wide - 2; c > wide; c--)
+        {
+            Take(c, c + 1, 1f);
+            Take(c, c + wide, 1f);
+            Take(c, c + wide + 1, Slant);
+            Take(c, c + wide - 1, Slant);
+        }
+        return far;
+    }
+
+    public static float Arms(Vector2 p) => Mathf.Abs(RiverNoise.At(Seed, p.x / ArmLong + 0.2f * p.y / ArmLong, 0.62f * p.y / ArmLong) + 0.3f * RiverNoise.At(Seed + 1, p.x / 31f, p.y / 31f));
+
+    static float Relief(Vector2 p, float high, float steep, float toSteep)
+    {
+        float share = RiverNoise.Ease(LowFrom, LowAll, high) * (1f - RiverNoise.Ease(GentleAll, GentleTo, steep)) * RiverNoise.Ease(Half, Half - HalfEnds, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)));
+        if (share <= 0f) return 0f;
+        share *= RiverNoise.Ease(RiverFrom, RiverAll, ValleyRiver.Away(p));
+        if (share <= 0f) return 0f;
+        float terrace = Terrace * RiverNoise.Ease(ArmWide * 0.35f, ArmWide, Arms(p)), swell = Swell * RiverNoise.Ease(0.05f, 0.85f, RiverNoise.At(Seed + 2, p.x / SwellLong, p.y / SwellLong) + 0.25f * RiverNoise.At(Seed + 3, p.x / 15f, p.y / 15f));
+        float lobe = 0.25f + 0.75f * RiverNoise.Ease(-0.35f, 0.5f, RiverNoise.At(Seed + 4, p.x / 38f, p.y / 38f)), out_ = Mathf.Clamp01(1f - toSteep / (ApronLong * lobe));
+        return share * (terrace + swell * (1f - 0.6f * out_) + ApronHigh * lobe * out_ * out_);
+    }
+
+    IsleFileGround Laid()
+    {
+        var metres = before.Metres();
+        var moved = new bool[metres.Length];
+        GridRows.Each((wide - 1) * Every, row =>
+        {
+            for (int col = 0; col < (wide - 1) * Every; col++)
+            {
+                int i = col / Every, j = row / Every, c = j * wide + i, k = (row + fromNorth) * before.w + col + fromWest;
+                float u = (col - i * Every) / (float)Every, v = (row - j * Every) / (float)Every;
+                float Mid(float[] of) => Mathf.Lerp(Mathf.Lerp(of[c], of[c + 1], u), Mathf.Lerp(of[c + wide], of[c + wide + 1], u), v);
+                float up = Mid(raised);
+                if (up <= 0f || (MadeLook)before.Looks[k] is MadeLook.Lake or MadeLook.River or MadeLook.Sea or MadeLook.Beach) continue;
+                moved[k] = true;
+                metres[k] = Mathf.Lerp(metres[k], Mathf.Max(Mid(base_), metres[k]) + up, RiverNoise.Ease(0f, 0.4f, up));
+            }
+        });
+        return before.Reshaped(metres, moved, (byte[])before.Looks.Clone());
+    }
+}

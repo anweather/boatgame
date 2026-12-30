@@ -15,6 +15,7 @@ public sealed partial class IsleFileGround : IMadeGround
     readonly Color[] palette, outside;
     readonly float keptHalf, blend;
     float[] inland;
+    public Func<MadeLook, Color, Vector2, Color> covers;
 
     public static readonly Color[] Plain =
     {
@@ -180,7 +181,8 @@ public sealed partial class IsleFileGround : IMadeGround
     public Color Look(MadeLook look, Vector2 local)
     {
         float kept = Kept(local);
-        return kept >= 1f ? palette[(int)look] : kept <= 0f ? outside[(int)look] : Color.Lerp(outside[(int)look], palette[(int)look], kept);
+        var own = kept >= 1f ? palette[(int)look] : kept <= 0f ? outside[(int)look] : Color.Lerp(outside[(int)look], palette[(int)look], kept);
+        return covers != null ? covers(look, own, local) : own;
     }
 
     public Color LookAt(Vector2 local) => Look(GroundAt(local), local);

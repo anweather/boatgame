@@ -54,6 +54,8 @@ public sealed class ValleyIsleDress
 
     public void Wear() => ground = WornValley.Of(ground, places.ConvertAll(p => p.at));
 
+    public void Floor() => ground = ValleyFloor.Of(ground, RiverIn(ground));
+
     public static bool Dressed(MadeLook look) => look == MadeLook.Beach || look == MadeLook.Low || look == MadeLook.Mid || look == MadeLook.Field;
 
     public static bool InTheValley(Vector2 local) => Mathf.Abs(local.x) <= ValleyHalf && Mathf.Abs(local.y) <= ValleyHalf;
@@ -110,11 +112,22 @@ public sealed class ValleyIsleDress
     {
         var dress = Of(IsleFileGround.Read(folder).Eased(river));
         if (worn) dress.Wear();
-        world.ValleyGround = river ? Rivered(dress.Ground) : dress.Ground;
+        if (worn && river) dress.Floor();
+        var under = dress.Ground;
+        if (!river)
+        {
+            world.ValleyGround = under;
+            return dress;
+        }
+        var rivered = Rivered(under);
+        world.ValleyPlanted = worn ? ValleyPlanted.Hand(rivered, under, dress) : null;
+        world.ValleyGround = rivered;
         return dress;
     }
 
-    public static RiverGround Rivered(IsleFileGround ground) => new RiverGround(ground, ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea));
+    static RiverLand RiverIn(IsleFileGround ground) => ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea);
+
+    public static RiverGround Rivered(IsleFileGround ground) => new RiverGround(ground, RiverIn(ground));
 
     ValleyPlace Lay(int c, HashSet<string> used)
     {
