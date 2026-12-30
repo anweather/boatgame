@@ -79,6 +79,7 @@ public partial class PauseMenu
             wings = WingHeld.Saved,
             between = KeptText.Between.Saved,
             seaLion = SeaLionKept.Now.Saved,
+            hens = HensKept.Now.Saved,
             shores = KeptText.Shores.Saved,
             farTowns = KeptText.FarTowns.Saved,
             railPegs = BoatRailPeg.Saved(),

@@ -161,6 +161,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void BridgesText(string text) => BridgesTextRpc(text);
     public void BridgeHand(int gate, int hands) => BridgeHandRpc(gate, hands);
     public void SeaLionText(string text) => SeaLionTextRpc(text);
+    public void HensText(string text) => HensTextRpc(text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -313,6 +314,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void SeaLionTextRpc(string text) => Shared.SeaLion.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void HensTextRpc(string text) => Shared.Hens.told?.Invoke(text);
 
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);

@@ -1,6 +1,7 @@
 // A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place: what is a place's own comes from the list of them (PlaceList). Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
@@ -513,6 +514,13 @@ public sealed class Scene : IScene
                 lamps.Add((lantern, 0.34f, CityLooks.Glow, 1f));
                 Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lantern, new Vector3(0.13f, 0.1f, 0.13f), 8);
             }
+        foreach (var held in (ask.beasts ?? "").Split('+').Where(w => w.StartsWith("lamp:", StringComparison.Ordinal)))
+        {
+            var n = held[5..].Split(':').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            var lit = In(new Vector3(n[0], n[1], n[2]));
+            lamps.Add((lit, 0.34f, CityLooks.Glow, 1f));
+            Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lit, new Vector3(0.09f, 0.13f, 0.09f), 8);
+        }
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
         People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => (ask.rope == null || RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) >= RopePictured.StandsClear) && Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));

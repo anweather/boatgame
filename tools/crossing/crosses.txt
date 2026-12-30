@@ -296,6 +296,10 @@ City/Game/Animals/BeastMoves.cs
 City/Game/Animals/Beasts.cs
 City/Game/Animals/DogKnows.cs
 City/Game/Animals/FarmBeasts.cs
+City/Game/Animals/FirstEvening.cs
+City/Game/Animals/HensKept.cs
+City/Game/Animals/HensOut.cs
+City/Game/Animals/HensOutSaid.cs
 City/Game/Animals/SailsWatched.cs
 City/Game/Animals/VillageAnimals.cs
 City/Game/Animals/YardGround.cs

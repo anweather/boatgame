@@ -85,6 +85,7 @@ public interface ISharedWorld
     void BridgesText(string text);
     void BridgeHand(int gate, int hands);
     void SeaLionText(string text);
+    void HensText(string text);
 }
 
 public interface ISharedDoors
@@ -168,6 +169,7 @@ public sealed class Alone : ISharedWorld
     public void BridgesText(string text) { }
     public void BridgeHand(int gate, int hands) { }
     public void SeaLionText(string text) { }
+    public void HensText(string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }
@@ -271,7 +273,7 @@ public static class Shared
     public static readonly BetweenHeard Between = new();
     public static readonly BridgesSaid Bridges = new();
     public static readonly TownSaid Town = new();
-    public static readonly SeaLionTold SeaLion = new();
+    public static readonly SeaLionTold SeaLion = new(), Hens = new();
     public static System.Action<float[]> BasketTold;
     public static System.Action<int, int, int> BasketAsked;
     public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;

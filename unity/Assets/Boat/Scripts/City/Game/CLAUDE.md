@@ -124,7 +124,10 @@ again every 10 s) and the host keeps it (`Shared.Places`).
 - **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
 - **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
 - **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.
-- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`.
+- **The hens out in the dark (`-first-evening`, off; `docs/work/reviews/first-evening-for-two/`):** `HensOut` the plain rule (a hen stands in a lamp held still, goes from whoever comes near in the dark, from before her or running, and minds a
+  lamp in the arms), `HensOutSaid` what is told and saved, `VillageBeastsEvening` them among the others (their pole, their owner, how they look and sound), `HensInPlay` the thin half (who carries what light, the telling), `HensKept` the save's.
+  While it lasts the boatwrights' three hens are the rule's: their day and `Told` do not have them. Where they may land is `big.Free`: a place under a house can be reached by a hen and by nobody else.
+- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `HensOutTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`; `first-hour <world> hens` (`core/Experiments/FirstHour`) plays seven kinds of crew.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
