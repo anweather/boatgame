@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T22:56:05-07:00",
+ "at": "2026-12-29T23:19:06-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "A sea lion on your oars",
+   "line": "Built, untried",
+   "at": "2026-12-29T23:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1782"
+  },
+  {
    "title": "Rooms in the castle town",
    "line": "Built, untried",
    "at": "2026-12-29T22:45:00-07:00",
@@ -148,12 +154,6 @@
    "line": "Page updated",
    "at": "2026-12-29T19:46:00-07:00",
    "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA"
-  },
-  {
-   "title": "Throw and catch anything",
-   "line": "Built, untried",
-   "at": "2026-12-29T19:33:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1782"
   }
  ]
 }
