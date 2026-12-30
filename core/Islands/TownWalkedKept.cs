@@ -511,10 +511,78 @@ public sealed class TownWalkedKept
             foreach (var p in asked)
             {
                 var strolls = Walking(p.pose) && landed ? Strolling(p, U(p.number, hour, 9401) - 0.5f) : null;
-                out_.Add(strolls ?? new TownPerson(Walking(p.pose) ? new PlacePerson(p.at, p.turn, PlacePose.Stand, p.number, p.tall, p.cloth, p.old, p.dress) : p));
+                var lives = place.lives?.Invoke(p);
+                var one = strolls ?? new TownPerson(Walking(p.pose) ? new PlacePerson(p.at, p.turn, PlacePose.Stand, p.number, p.tall, p.cloth, p.old, p.dress) : p);
+                if (lives != null) (one.does, one.visit) = (lives.does, Ends(lives.visit, one.who.at));
+                out_.Add(one);
             }
             town.folk[hour] = out_;
+            if (landed) Runs(out_.Where(p => !p.Walks).ToList());
         }
+        if (place.suppers != null) town.suppers = place.suppers();
+    }
+
+    static TownVisit Ends(TownVisit v, Vector3 at)
+    {
+        if (v?.way != null) v.way[^1] = at;
+        return v;
+    }
+
+    sealed class Solid : IUnderfoot
+    {
+        readonly TownWalkedKept town;
+        readonly ILookup<(int, int), (Vector2 at, float reach, float foot, float high)> crowns;
+        const float Wide = 12f;
+
+        static (int, int) Cell(Vector2 p) => (Mathf.FloorToInt(p.x / Wide), Mathf.FloorToInt(p.y / Wide));
+
+        public Solid(TownWalkedKept town)
+        {
+            this.town = town;
+            crowns = town.land.scatter.trees.Where(t => t.Living && t.height > StandingRoom.TallTree).Select(t => (at: new Vector2(t.foot.x, t.foot.z), t.crown * StandingRoom.UnderACrown, t.foot.y, t.height)).ToLookup(t => Cell(t.at));
+        }
+
+        public float? Stands(Vector2 at, float near)
+        {
+            float? best = null;
+            foreach (var s in town.feet.Spots(at - Vector2.one * 0.01f, at + Vector2.one * 0.01f, near - FootWays.StepUp, near + FootWays.StepUp))
+                if (s.stands && (!town.landed || town.Mine(s)) && s.at.y > town.land.sea + 0.1f && (best is not { } b || Mathf.Abs(s.at.y - near) < Mathf.Abs(b - near))) best = s.at.y;
+            return best;
+        }
+
+        public bool Dry(Vector2 at, float floor)
+        {
+            var (x, z) = Cell(at);
+            for (int k = 0; k < 9; k++)
+                foreach (var t in crowns[(x + k % 3 - 1, z + k / 3 - 1)])
+                    if ((t.at - at).sqrMagnitude < t.reach * t.reach && floor > t.foot - 2f && floor < t.foot + t.high * 0.4f) return true;
+            bool Over(int k) => town.feet.Over(new Vector3(at.x + 0.2f * (k % 3 - 1), floor, at.y + 0.2f * (k / 3 - 1)), StandingRoom.Low, StandingRoom.High) != null;
+            return Over(4) && Enumerable.Range(0, 9).Count(Over) >= StandingRoom.MostOfNine;
+        }
+    }
+
+    public IUnderfoot Underfoot => new Solid(this);
+
+    IEnumerable<Vector2> Doors()
+    {
+        foreach (var b in plan.buildings)
+            if (DoorOf(b) is { } door) yield return new Vector2(door.x, door.z);
+    }
+
+    Vector3? DoorOf(SettlementBuilding b, float before = 0.9f)
+    {
+        var (corner, turn) = place.stands(b, 0f);
+        if (b.kit == null) return corner + turn * new Vector3(CottageDress.DoorAt(b) + 0.45f, 0f, -before);
+        var r = Recipe(b);
+        if (r.doors.Count == 0) return null;
+        var d = r.doors[0].at;
+        return World(new Vector3(d.x, d.y, d.z - before), r.frontage, b.mirrored, corner, turn);
+    }
+
+    void Runs(List<TownPerson> stood)
+    {
+        var (runs, dry) = RainRuns.Of(Underfoot, stood.Select(p => p.who).ToArray(), p => p.pose is PlacePose.Swim or PlacePose.Swing or PlacePose.Pole or PlacePose.Sleep, Doors().ToArray());
+        for (int i = 0; i < stood.Count; i++) (stood[i].rain, stood[i].dry) = (runs[i], dry[i]);
     }
 
     List<PlacePerson> Everyday(PlaceHour hour)
@@ -524,16 +592,8 @@ public sealed class TownWalkedKept
         int n = 0;
         foreach (var b in plan.buildings.Where(b => b.household.lived))
         {
-            var (corner, turn) = place.stands(b, 0f);
-            Vector3 door;
-            if (b.kit == null) door = corner + turn * new Vector3(CottageDress.DoorAt(b) + 0.45f, 0f, -1.5f);
-            else
-            {
-                var r = Recipe(b);
-                if (r.doors.Count == 0) continue;
-                var d = r.doors[0].at;
-                door = World(new Vector3(d.x, d.y, d.z - 1.5f), r.frontage, b.mirrored, corner, turn);
-            }
+            if (DoorOf(b, 1.5f) is not { } door) continue;
+            var turn = place.stands(b, 0f).turn;
             float faces = (turn * Vector3.back) is var o ? Mathf.Atan2(o.x, o.z) * Mathf.Rad2Deg : 0f;
             var spots = feet.Near(door, 2.4f, 1.2f, 0.7f).Where(s => s.stands && Mine(s) && Room(s)).OrderBy(s => U(Mathf.RoundToInt(s.at.x * 50f), Mathf.RoundToInt(s.at.z * 50f), 9402)).ToList();
             void Put(PlacePose pose, bool child, Func<TownFeet.Spot, bool> where = null, float? way = null)

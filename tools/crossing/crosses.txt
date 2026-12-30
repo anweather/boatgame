@@ -312,16 +312,19 @@ City/Look/RainCover.cs
 City/Look/SquareWater.cs
 City/Look/StallTops.cs
 City/Look/StreetWeeds.cs
+City/Scene/BowlGiven.cs
 City/Scene/CapFolkAside.cs
 City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
 City/Scene/LayingPace.cs
+City/Scene/SupperFire.cs
 City/Scene/TownCorner.cs
 City/Scene/TownDress.cs
 City/Scene/TownHours.cs
 City/Scene/TownLeaves.cs
+City/Scene/TownMoment.cs
 City/Scene/TownNear.cs
 CityKinds/Faces/BuildingRole.cs
 CityKinds/Faces/CityKind.cs
@@ -725,6 +728,7 @@ IslandMaker/City/Grounds/FjordGroundRock.cs
 IslandMaker/City/Grounds/FjordGroundScatter.cs
 IslandMaker/City/Grounds/FjordInletGround.cs
 IslandMaker/City/Grounds/FjordLook.cs
+IslandMaker/City/Grounds/FootWays.cs
 IslandMaker/City/Grounds/ForestGround.cs
 IslandMaker/City/Grounds/ForestGroundScatter.cs
 IslandMaker/City/Grounds/GroundField.cs
@@ -750,6 +754,7 @@ IslandMaker/City/Grounds/PlacePeople.cs
 IslandMaker/City/Grounds/PlaceStir.cs
 IslandMaker/City/Grounds/PlaceWings.cs
 IslandMaker/City/Grounds/QuarterWear.cs
+IslandMaker/City/Grounds/RainRuns.cs
 IslandMaker/City/Grounds/RookeryCliff.cs
 IslandMaker/City/Grounds/RookeryLandingGround.cs
 IslandMaker/City/Grounds/RookeryShelf.cs
@@ -1849,6 +1854,7 @@ Paths/Trodden/TroddenSite.cs
 Paths/WornPath.cs
 People/ActsAboard.cs
 People/ActsAtArms.cs
+People/ActsAtSupper.cs
 People/ActsHeard.cs
 People/ActsInRain.cs
 People/ActsInTown.cs
@@ -1867,6 +1873,7 @@ People/FolkManners.cs
 People/FolkWeather.cs
 People/HandsAboard.cs
 People/HandsAtArms.cs
+People/HandsAtSupper.cs
 People/HandsInRain.cs
 People/HandsInTown.cs
 People/HeldFast.cs
@@ -1893,6 +1900,7 @@ People/PersonWhole.cs
 People/SetFree.cs
 People/ShadowNeck.cs
 People/SolidFolk.cs
+People/SupperThings.cs
 People/ThingsAtArms.cs
 People/ThingsBaked.cs
 People/ThingsInTown.cs
@@ -2184,6 +2192,7 @@ Talk/TalkTown.cs
 Talk/TownCall.cs
 Talk/TownGround.cs
 Talk/UnderCover.cs
+Talk/UnderCoverTogether.cs
 Talk/WalkedTime.cs
 Talk/WayCalls.cs
 ValleyChem/CellWarp.cs

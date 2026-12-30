@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as five figures, whole for close by, the crowd's own, one of Less triangles for across a square, one of a few for farther off, and one of Less triangles with its rain cloak on; how each is built, with the cloak they put on in the rain and which faces of the two nearest figures still show under it, its hood up or down; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
+// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as five figures, whole for close by, the crowd's own, one of Less triangles for across a square, one of a few for farther off, and one of Less triangles with its rain cloak on; how each is built, with the cloak they put on in the rain and which faces of the two nearest figures still show under it, its hood up or down; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins and hair and in the dyes of their city (Dyes: a place has its colours, a person their own; whoever has a trade keeps one garment of its colour), the first Better of them in good cloth and the rest in cloth that is worn and faded.
 public enum FolkLevel { Near, Middle, Less, Far, Cloaked }
 
 public sealed class CityWardrobe
@@ -95,18 +95,42 @@ public sealed class CityWardrobe
         int n = builds.IndexOf(b) * Looks + k;
         var own = rows.All.Where(p => p.model == b.name).ToArray();
         var from = own[k % own.Length];
-        if (k < own.Length) return from;
+        if (k == 0 || k < own.Length && b.age != PersonAge.Child) return from;
         var o = PersonKin.Another(from, n);
         var other = rows.All[(int)(U(n, 1) * rows.All.Count) % rows.All.Count];
         o.skin = PersonKin.Another(other, n + 71).skin;
         if (b.age != PersonAge.Old) o.hair = rows.All.Where(p => p.Age != PersonAge.Old).ToArray() is var young ? young[(int)(U(n, 2) * young.Length) % young.Length].hair : o.hair;
         o.iris = other.iris;
+        var (up, down) = Dyes(b, k, o);
+        (o.upper, o.lower) = (up, down);
         float Light(float u) => k < Better ? Mathf.Lerp(0.93f, 1.12f, u) : Mathf.Lerp(0.64f, Worn - 0.01f, u);
         o.upper = Shaded(o.upper, Light(U(n, 3)), U(n, 5));
         o.lower = Shaded(o.lower, Light(U(n, 4)), U(n, 6));
         o.crew = Shaded(o.crew, Light(U(n, 7)), U(n, 8)).Value;
         return o;
     }
+
+    Color32[] dyes;
+
+    (Color32? upper, Color32? lower) Dyes(Build b, int k, PersonRow o)
+    {
+        dyes ??= rows.All.SelectMany(p => new[] { p.upper, p.lower, p.crew }).Where(c => c.HasValue).Select(c => c.Value).Distinct().ToArray();
+        if (dyes.Length < 3) return (o.upper, o.lower);
+        var own = Apart(dyes, (int)(U(builds.IndexOf(b), 9) * dyes.Length));
+        bool both = b.age == PersonAge.Child, top = both || k % 2 == 0;
+        return (o.upper.HasValue && top ? own[k % own.Length] : o.upper, o.lower.HasValue && (both || !top) ? own[(k + own.Length / 2) % own.Length] : o.lower);
+    }
+
+    static Color32[] Apart(Color32[] of, int first)
+    {
+        var taken = new List<Color32> { of[first] };
+        while (taken.Count < Mathf.Min(Looks, of.Length)) taken.Add(of.Where(c => !taken.Contains(c)).OrderByDescending(c => taken.Min(t => Off(t, c))).First());
+        return taken.ToArray();
+    }
+
+    public static float Off(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
+
+    public static float Off(PersonRow a, PersonRow b) => Off(a.upper ?? a.crew, b.upper ?? b.crew) + Off(a.lower ?? a.crew, b.lower ?? b.crew);
 
     static Color32? Shaded(Color32? of, float light, float warm)
     {

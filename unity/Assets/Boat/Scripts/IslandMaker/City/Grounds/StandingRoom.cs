@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Where a body has room to stand in a village (#578), read off the shapes the village is drawn from and its ground: the floor under a place is the ground or the deck over it, or, where a village hangs on a cliff or rides on ships, a way and nothing but a way (onlyOn); it is dry and near level, nothing drawn stands between the knee and the head within a body's reach, no stone lies there and no tree grows, it is in nobody's house, and one can walk out of it (a ring of stones round a fire or a well is no place to stand). Asked by OrdinaryDay before it puts anybody anywhere.
-public sealed class StandingRoom
+// Where a body has room to stand in a village (#578), read off the shapes the village is drawn from and its ground: the floor under a place is the ground or the deck over it, or, where a village hangs on a cliff or rides on ships, a way and nothing but a way (onlyOn); it is dry and near level, nothing drawn stands between the knee and the head within a body's reach, no stone lies there and no tree grows, it is in nobody's house, and one can walk out of it (a ring of stones round a fire or a well is no place to stand). Asked by OrdinaryDay before it puts anybody anywhere, and, as an IUnderfoot, for the ways of its people and for what is dry when it rains (#595): under what is drawn between Low and High over the floor, or well under a tree's crown.
+public sealed class StandingRoom : IUnderfoot
 {
     public const float Cell = 0.2f, Body = 0.34f, Knee = 0.32f, Head = 1.8f, DryBy = 0.12f, Steepest = 0.3f;
 
     readonly SettlementPlan plan;
     readonly ITestGround ground;
-    readonly HashSet<Vector2Int> stands = new();
+    readonly HashSet<Vector2Int> stands = new(), over = new();
+    readonly List<(Vector2 at, float reach)> crowns = new();
 
     readonly (Vector3[] line, float half)[] ways;
 
@@ -22,13 +23,19 @@ public sealed class StandingRoom
         {
             foreach (var s in lying.stones)
                 if (s.size >= StoneFrom) Round(new Vector2(s.at.x, s.at.z), s.size * 0.42f, s.at.y + s.size * s.flat * 0.5f);
-            foreach (var t in lying.trees) Round(new Vector2(t.foot.x, t.foot.z), Trunk, float.PositiveInfinity);
+            foreach (var t in lying.trees)
+            {
+                Round(new Vector2(t.foot.x, t.foot.z), Trunk, float.PositiveInfinity);
+                if (t.Living && t.height > TallTree) crowns.Add((new Vector2(t.foot.x, t.foot.z), t.crown * UnderACrown));
+            }
         }
         if (ground.Built() is not { } built) return;
         foreach (var s in built.skins) Take(s.vertices, s.triangles);
         Take(built.thatch.vertices, built.thatch.triangles);
     }
 
+    public const int MostOfNine = 6;
+    public const float Low = 1.9f, High = 8f, TallTree = 4f, UnderACrown = 0.6f, Walks = 0.3f;
     const float StoneFrom = 0.22f, StoneOver = 0.14f, Trunk = 0.22f;
 
     void Round(Vector2 at, float radius, float top)
@@ -80,18 +87,33 @@ public sealed class StandingRoom
             {
                 var p = a + b * ((i + 0.4f) / m) + c * ((j + 0.4f) / m);
                 var cell = Of(new Vector2(p.x, p.z));
-                if (!stands.Contains(cell) && p.y - FloorOf(cell) is > Knee and < Head) stands.Add(cell);
+                bool taken = stands.Contains(cell);
+                if (taken && over.Contains(cell)) continue;
+                float up = p.y - FloorOf(cell);
+                if (!taken && up is > Knee and < Head) stands.Add(cell);
+                else if (up is >= Low and < High) over.Add(cell);
             }
     }
 
-    bool Dry(Vector2 p, float floor) => floor > ground.Water + DryBy && floor > ground.WaterAt(p.x, p.y) + DryBy;
+    public float? Stands(Vector2 at, float near) => Floor(at) is var y && !float.IsNaN(y) && Mathf.Abs(y - near) < Low && Free(at, Walks) ? y : null;
+
+    public bool Dry(Vector2 at, float floor)
+    {
+        var c = Of(at);
+        int covered = 0;
+        for (int k = 0; k < 9; k++)
+            if (over.Contains(c + new Vector2Int(k % 3 - 1, k / 3 - 1))) covered++;
+        return covered >= MostOfNine && over.Contains(c) || crowns.Exists(t => (t.at - at).sqrMagnitude < t.reach * t.reach);
+    }
+
+    bool Above(Vector2 p, float floor) => floor > ground.Water + DryBy && floor > ground.WaterAt(p.x, p.y) + DryBy;
 
     static bool Within(SettlementBuilding b, Vector2 p) => Vector2.Dot(p - b.at, b.front) is var ahead && Mathf.Abs(ahead) < b.deep * 0.5f + 0.1f && Mathf.Abs(Vector2.Dot(p - b.at, b.Across)) < b.wide * 0.5f + 0.1f;
 
     public bool Free(Vector2 p, float body = Body)
     {
         float floor = Floor(p);
-        if (float.IsNaN(floor) || !Dry(p, floor) || plan.buildings.Exists(b => Within(b, p))) return false;
+        if (float.IsNaN(floor) || !Above(p, floor) || plan.buildings.Exists(b => Within(b, p))) return false;
         for (int k = 0; k < 8; k++)
         {
             float a = k * Mathf.PI * 0.25f;

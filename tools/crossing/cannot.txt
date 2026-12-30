@@ -214,3 +214,4 @@ CastleTown/CastleRecipe.cs finds a recipe's file on the disk and lays its values
 FreshCity/RecipeFields.cs lays a recipe's values on an object by their names (reflection), which the turner has not got
 FreshCity/RecipeMistake.cs is an exception of its own, which the turner has not got; only the recipes' readers throw it
 CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryWriter), which the turner has not got; a page is given the people already told
+City/Game/RainBegan.cs asks the weather itself (WeatherAhead, WeatherCells), whose kinds are found by reflection, which the turner has not got

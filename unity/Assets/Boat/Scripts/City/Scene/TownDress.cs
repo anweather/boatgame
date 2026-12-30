@@ -56,12 +56,35 @@ public static class TownDress
     {
         var (outfit, act) = wears != null ? wears(p) : default;
         bool seated = act != null && !walks ? PersonActs.Of(act).Seated : p.pose is PlacePose.Sit or PlacePose.Swing or PlacePose.Mend, standsWith = !walks && p.pose is PlacePose.Carry or PlacePose.Sack or PlacePose.Pole;
-        float down = seated ? Seat : p.pose == PlacePose.Swim ? Treads * p.tall / PlacePerson.Grown : 0f, a = p.turn * Mathf.Deg2Rad;
+        bool supper = act != null && ActsAtSupper.Is(PersonActs.Of(act)) || act == EatsOnABench;
+        float down = seated && !supper ? Seat : p.pose == PlacePose.Swim ? Treads * p.tall / PlacePerson.Grown : 0f, a = p.turn * Mathf.Deg2Rad;
         return new FolkAsked
         {
             who = who, at = p.at + Vector3.down * down, heading = new Vector2(Mathf.Sin(a), Mathf.Cos(a)), tall = p.tall, age = p.Young ? PersonAge.Child : p.old ? PersonAge.Old : PersonAge.Grown, pace = walks ? 1f : 0f, keeps = true, bench = seated, seat = seated ? Seat : null,
             stance = standsWith ? CityStance.Standing : Stance(p.pose, walks), act = act == null && standsWith && p.pose != PlacePose.Pole ? ActsInTown.On(TownHold.BeforeStanding, PersonThing.TownBasket) : Act(p, act, walks), roofed = p.pose == PlacePose.Sleep, wears = Tone(p.cloth), outfit = outfit,
         };
+    }
+
+    const string EatsOnABench = "eating, on a seat";
+
+    public static FolkAsked At(FolkAsked one, in TownMoment m, TownPerson p, double world, float hour)
+    {
+        switch (m.stage)
+        {
+            case TownStage.There:
+                one.act = ActsAtSupper.Now(one.act, one.who, world, hour);
+                one.roofed |= p.dry;
+                return one;
+            case TownStage.Waits:
+                (one.act, one.under, one.stance, one.pace, one.seat, one.bench, one.keeps) = (null, true, CityStance.Standing, 0f, null, false, false);
+                return one;
+            case TownStage.Rises when m.pace <= 0f:
+                (one.act, one.stance, one.pace, one.seat, one.bench) = (null, CityStance.Standing, 0f, null, false);
+                return one;
+            default:
+                (one.act, one.dashes, one.stance, one.pace, one.gone, one.seat, one.bench, one.keeps) = (null, m.stage == TownStage.Runs, CityStance.Walking, m.pace, m.gone, null, false, false);
+                return one;
+        }
     }
 
     static Color32? Tone(Color? cloth) => cloth is { } c ? (Color32)c : null;

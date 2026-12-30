@@ -78,7 +78,7 @@ public class UnderCoverTests
             var p = crowd.folk.people[who];
             Vector2? was = null;
             bool dry = false;
-            for (double w = World - 2.0; w < World + 120.0; w += 0.1)
+            for (double w = World - 2.0; w < World + 260.0; w += 0.1)
             {
                 var f = At(p, w);
                 var plain = f;
@@ -91,9 +91,9 @@ public class UnderCoverTests
                 was = f.at;
             }
             if (dry) waited++;
-            var last = At(p, World + 120.0);
+            var last = At(p, World + 260.0);
             var end = last;
-            Assert.AreEqual(RainStage.None, under.Now(ref end, World + 120.0, stops));
+            Assert.AreEqual(RainStage.None, under.Now(ref end, World + 260.0, stops));
         }
         Assert.AreEqual(under.Count - under.risen, waited);
     }
@@ -115,6 +115,18 @@ public class UnderCoverTests
         CollectionAssert.AreEquivalent(a.Ways.Keys, b.Ways.Keys);
         foreach (int who in a.Ways.Keys) Assert.AreEqual(a.Ways[who].path[^1], b.Ways[who].path[^1]);
         Assert.AreEqual(a.Count, a.Ways.Values.Select(w => w.path[^1]).Distinct().Count(), "two in one place");
+    }
+
+    [Test]
+    public void WhoeverIsNearAnotherWaitsWithThem()
+    {
+        var roofs = Roofs();
+        var under = UnderCover.Settle(crowd, roofs, World, At);
+        var waits = under.Ways.Values.Where(w => !w.open).Select(w => w.path[^1]).ToList();
+        int together = waits.Count(w => waits.Any(o => o != w && (o - w).magnitude < UnderCover.Beside));
+        Assert.Greater(together, waits.Count * 0.6f, $"{together} of {waits.Count} wait with somebody");
+        Assert.LessOrEqual(waits.Max(w => waits.Count(o => (o - w).magnitude < 1f)), 4);
+        Assert.IsTrue(waits.All(w => roofs.Any(r => r.at == w)));
     }
 
     [Test]

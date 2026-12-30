@@ -74,6 +74,7 @@ public sealed class TownInWorld : MonoBehaviour
     TownTalkInPlay talk;
     WayUpInPlay wayUp;
     WingsInPlay wings;
+    SuppersInWorld suppers;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -422,9 +423,10 @@ public sealed class TownInWorld : MonoBehaviour
         opening.Result.Light();
         if (talk != null) Destroy(talk.gameObject);
         if (hands != null) Destroy(hands);
+        if (suppers != null) Destroy(suppers.gameObject);
         TownUpon.LetGo();
         if (wayUp != null) wayUp.LetGo();
-        (laid, laying, talk, hands, stale) = (null, null, null, null, true);
+        (laid, laying, talk, hands, suppers, stale) = (null, null, null, null, null, true);
         Debug.Log("TOWN let go: everybody is far from it");
     }
 
@@ -472,6 +474,7 @@ public sealed class TownInWorld : MonoBehaviour
             laying = null;
             Ropes();
             if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.Folk : null, SignHeld);
+            suppers = SuppersInWorld.Begin(transform, opening.Result.town);
             if (TownHandsInWorld.On) (hands = gameObject.AddComponent<TownHandsInWorld>()).Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;
@@ -483,7 +486,7 @@ public sealed class TownInWorld : MonoBehaviour
         nextLit = GameClock.Next(LitEvery);
         float hour = theSky.Here ? theSky.Hour : 12f;
         var burns = TownHours.At(hour);
-        laid.At(opening.Result.told?.day is { } day ? day.PartAt(hour) : (int)TownHours.FolkAt(hour));
+        laid.At(opening.Result.told?.day is { } day ? day.PartAt(hour) : (int)TownHours.FolkAt(hour, opening.Result.place));
         TownUpon.At((int)TownHours.FolkAt(hour));
         CanopyLight.Burn(wayUp == null ? burns.lamps : wayUp.Burns(burns.lamps), burns.small, TownDaylight.Now() * burns.windows, burns.bounce);
         if (wayUp == null || !wayUp.Elsewhere) TownUpon.Shining(laid, at).Lit(at, burns.fire, burns.lamp);

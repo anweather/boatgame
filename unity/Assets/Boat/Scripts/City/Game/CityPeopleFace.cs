@@ -23,40 +23,46 @@ public sealed class CityPeopleFace : ICityPeople
     volatile DaySky sky;
     public DaySky SkyNow => sky;
     readonly WeatherOnFolk weather = new();
-    const float WorksAhead = 0.8f, FirstOut = 6f, LastOut = 21f, HoursApart = 0.5f;
+    const float WorksAhead = 0.8f, FirstOut = 6f, LastOut = 21f, HoursApart = 0.5f, HourMoved = 0.05f;
 
     static int? SkySeed => CityWardrobe.On && SkyInScene.Handed.Here ? SkyInScene.Handed.Seed : null;
 
-    static DaySky SkyOf(int? seed, Vector2 at, int day) => seed is { } own ? TalkTowns.SkyOf(own, at, day, new TalkSettings()) : null;
+    static DaySky SkyOf(int? seed, Vector2 at, int day, float hourShift) => seed is { } own ? TalkTowns.SkyOf(own, at, day, new TalkSettings(), null, hourShift) : null;
+
+    static float ShiftNow => SkyInScene.Handed.HourShift;
+    float dayShift;
 
     public (float rain, float wind, float degrees) Weather => CityWardrobe.On ? weather.At(centre) : default;
     public Vector2 Wind => weather.Wind;
 
-    readonly RainSpell spell = new();
+    readonly RainWatch watch;
+    RainOver rain = RainOver.None;
+    double settledFor = double.NaN;
+
+    public CityPeopleFace() => watch = new RainWatch(weather);
+
     System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> covers;
     volatile RainFound dry;
     volatile RainFound shower;
     Task settling;
     volatile UnderCover under;
-    bool looked, owed;
 
     public void Covers(System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> found) => covers = found;
 
     public RainFound Rained(out double from, out double until)
     {
-        (from, until) = (spell.from, spell.until);
+        (from, until) = (rain.from, rain.until);
         return shower;
     }
 
     void Showers(double world)
     {
         if (!CityWardrobe.On || covers == null) return;
-        owed |= spell.Look(world, Weather.rain, !looked);
-        looked = true;
-        if (settling is { IsCompleted: false } || dry != null && !owed) return;
-        bool rains = owed;
-        owed = false;
-        var (c, over, from, mine, find) = (crowd, sky, spell.from, generation, covers);
+        rain = watch.At(centre, world);
+        bool rains = rain.Any && rain.from != settledFor;
+        if (settling is { IsCompleted: false } || dry != null && !rains) return;
+        if (rains) settledFor = rain.from;
+        var (c, over, from, mine, find) = (crowd, sky, rain.from, generation, covers);
         settling = Task.Run(() =>
         {
             var found = dry ?? find(UnderCover.Stalls(c));
@@ -77,10 +83,10 @@ public sealed class CityPeopleFace : ICityPeople
 
     CityFigure Rained(CrowdFigure f, double world)
     {
-        var stage = under?.Now(ref f, world, spell.until) ?? RainStage.None;
+        var stage = under?.Now(ref f, world, rain.until) ?? RainStage.None;
         var one = Figure(crowd, f);
         (one.under, one.dashes) = (stage == RainStage.Waits, stage == RainStage.Runs);
-        one.covers = one.pose == CityPose.Keeping && shower?.Before(one.at) is { } cloth && StallCloth.Moves(cloth.Share(world, spell.from, spell.until));
+        one.covers = one.pose == CityPose.Keeping && shower?.Before(one.at) is { } cloth && StallCloth.Moves(cloth.Share(world, rain.from, rain.until));
         return one;
     }
 
@@ -114,7 +120,7 @@ public sealed class CityPeopleFace : ICityPeople
         var shape = island ?? CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
         int mine = generation;
-        var skies = SkySeed;
+        var (skies, shift) = (SkySeed, dayShift = ShiftNow);
         making = Task.Run(() =>
         {
             var town = TalkTowns.From(seed, key, plan, islandAt);
@@ -128,7 +134,7 @@ public sealed class CityPeopleFace : ICityPeople
             if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
             var folk = new Folk(town);
             var made = new CityCrowd(folk);
-            var over = SkyOf(skies, centre, day);
+            var over = SkyOf(skies, centre, day, shift);
             made.Day(day, over);
             if (mine != generation) return;
             crowd = made;
@@ -160,8 +166,7 @@ public sealed class CityPeopleFace : ICityPeople
         dayMaking = null;
         crowd = null;
         dayReady = int.MinValue;
-        (under, dry, shower, covers, looked, owed) = (null, null, null, null, false, false);
-        spell.from = double.NaN;
+        (under, dry, shower, covers, settledFor, rain) = (null, null, null, null, double.NaN, RainOver.None);
         seen.Clear();
         last.Clear();
         said = "not made";
@@ -195,19 +200,19 @@ public sealed class CityPeopleFace : ICityPeople
     bool DayFor(double world, out int day)
     {
         day = DayAt(world);
-        if (day == dayReady) return true;
+        if (day == dayReady && Mathf.Abs(dayShift - ShiftNow) < HourMoved) return true;
         if (dayMaking == null || dayMaking.IsCompleted)
         {
             int want = day;
             var c = crowd;
             int mine = generation;
-            var skies = SkySeed;
+            var (skies, shift) = (SkySeed, ShiftNow);
             dayMaking = Task.Run(() =>
             {
-                var over = SkyOf(skies, centre, want);
+                var over = SkyOf(skies, centre, want, shift);
                 c.Day(want, over);
                 if (mine != generation) return;
-                (sky, dayReady) = (over, want);
+                (sky, dayReady, dayShift) = (over, want, shift);
             });
         }
         return false;

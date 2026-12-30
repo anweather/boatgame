@@ -1,0 +1,13 @@
+salt	Biscuits	Platter
+bone	Loaves	Fishes
+rookery	Loaves	Eggs
+hulks	Biscuits	Stew
+chalk	Loaves	Cheese
+cone	Loaves	Platter
+giant	Parcels	Platter
+stilt	Parcels	Crabs
+cap	Loaves	Platter
+peak	Flatbreads	Dumplings
+hollow	Loaves	Platter
+fjord	Flatbreads	Fishes
+home	Parcels	FishAndFruit
