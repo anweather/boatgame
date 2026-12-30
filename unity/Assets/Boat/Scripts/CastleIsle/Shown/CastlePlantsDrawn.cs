@@ -24,14 +24,16 @@ public sealed class CastlePlantsDrawn
     readonly Vector4[] lampsAt = new Vector4[CastleStands.LampsMost];
     float night;
     readonly List<Drawn> all = new();
-    readonly Task<byte[]> painting = LowWork.Run(() => BlockPacked.Packed(IslandSprayPaint.CastleSheet(), IslandSprayPaint.Wide, IslandSprayPaint.CastleHigh));
+    readonly Task<byte[]> painting;
     Texture2D sheet;
     Material leaves;
     bool missing;
 
-    public CastlePlantsDrawn(CastleStands stands, List<Vector3> lamps)
+    public static byte[] Painted() => BlockPacked.Packed(IslandSprayPaint.CastleSheet(), IslandSprayPaint.Wide, IslandSprayPaint.CastleHigh);
+
+    public CastlePlantsDrawn(CastleStands stands, List<Vector3> lamps, Task<byte[]> painting)
     {
-        (this.stands, this.lamps) = (stands, lamps);
+        (this.stands, this.lamps, this.painting) = (stands, lamps, painting);
         foreach (var kind in stands.kinds)
             for (int l = 0; l < kind.levels.Length; l++)
                 if (kind.levels[l].plant.tris.Count > 0) all.Add(new Drawn { level = kind.levels[l], shades = l < 2, block = new MaterialPropertyBlock() });

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle island's firm things (CastleSolid) as Unity's colliders want them (#1823): a box by its middle, its size and its turn about the upright; or, where it rises along its own x as a stair or a ramp does, the eight corners of a wedge. In the island's own metres.
+// The castle island's firm things (CastleSolid) as Unity's colliders want them (#1823): a box by its middle, its size and its turn about the upright; or, where it rises along its own x as a stair or a ramp does, the eight corners of a wedge, never thinner than Under at its low end. In the island's own metres.
 public readonly struct CastleFirm
 {
-    public const float Thinnest = 0.04f;
+    public const float Thinnest = 0.04f, Under = 0.3f;
     public readonly bool slopes;
     public readonly Vector3 middle, size;
     public readonly float yaw, rise;
@@ -32,7 +32,7 @@ public readonly struct CastleFirm
         for (int k = 0; k < 8; k++)
         {
             float x = k % 2 - 0.5f, z = k / 2 % 2 - 0.5f;
-            all[k] = new Vector3(x * size.x, k < 4 ? -0.5f * size.y : 0.5f * size.y + (k % 2 == 1 ? rise : 0f), z * size.z);
+            all[k] = new Vector3(x * size.x, k >= 4 ? 0.5f * size.y + (k % 2 == 1 ? rise : 0f) : k % 2 == 1 ? Mathf.Min(-0.5f * size.y, 0.5f * size.y + rise - Under) : -0.5f * size.y, z * size.z);
         }
         return all;
     }

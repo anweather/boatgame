@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The castle island as it stands near by in the played world (#1823), only with -castle-isle: once its ground is raised and somebody is within ComesAt metres its pieces are worked out on a worker (CastlePieces, CastleFirm, CastleStands), then laid under the island a few milliseconds a frame: what is firm first, then what is built, each in a look of the material library, then the waters; the plants are drawn by CastlePlantsDrawn. Each piece is shown between its own two distances. All of it goes with the island when the island is let go.
+// The castle island as it stands near by in the played world (#1823), only with -castle-isle: once its ground is raised and somebody is within ComesAt metres its pieces are worked out on workers (CastlePieces, CastleFirmLaid, CastleStands), then laid under the island a few milliseconds a frame: what is firm first, joined into a shape a square and cooked beside the game, then what is built, each in a look of the material library, then the waters; the plants are drawn by CastlePlantsDrawn. Each piece is shown between its own two distances. All of it goes with the island when the island is let go.
 public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
 {
     public const float ComesAt = 1600f, LooksEvery = 0.2f, LaysMs = 2.5f;
@@ -14,7 +14,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     sealed class Worked
     {
         public CastlePieces pieces;
-        public List<CastleFirm> firm;
+        public CastleFirmLaid firm;
         public CastleStands stands;
         public CastleTreads treads;
         public CastleHeard heard;
@@ -42,6 +42,10 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     }
 
     Task<Worked> working;
+    Task<byte[]> painting;
+    readonly List<(Mesh mesh, Task cooked)> cooking = new();
+    static readonly object waits = new();
+    float began;
     Islands islands;
     RaisedIsland island;
     Transform root;
@@ -69,7 +73,17 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     static Worked Work(CastleSpared spared)
     {
         var isle = CastleIslesHanded.Whole;
-        return new Worked { pieces = new CastlePieces(isle), firm = CastleFirm.All(isle.Solids()), stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at)), treads = new CastleTreads(isle, spared), heard = new CastleHeard(isle) };
+        var made = new Worked();
+        var parts = new System.Action[]
+        {
+            () => made.treads = new CastleTreads(isle, spared),
+            () => made.stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at)),
+            () => made.pieces = new CastlePieces(isle),
+            () => made.firm = new CastleFirmLaid(CastleFirm.All(isle.Solids())),
+            () => made.heard = new CastleHeard(isle),
+        };
+        LowWork.For(0, parts.Length, k => parts[k]());
+        return made;
     }
 
     RaisedIsland Raised()
@@ -104,7 +118,12 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     {
         if (island != null) LetGo();
         if (Raised() is not { } b || (b.root.transform.position - eye).magnitude > ComesAt) return;
-        working ??= LowWork.Run(() => Work(CastleIslesHanded.Current.Under(b.plan.made).Spared));
+        if (working == null)
+        {
+            began = GameClock.RealFrameTime;
+            painting = LowWork.Run(CastlePlantsDrawn.Painted);
+            working = LowWork.Run(() => Work(CastleIslesHanded.Current.Under(b.plan.made).Spared));
+        }
         if (!working.IsCompleted) return;
         if (working.IsFaulted)
         {
@@ -122,20 +141,22 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     {
         double until = GameClock.WorkerSeconds + LaysMs * 0.001;
         while (GameClock.WorkerSeconds < until)
+        {
             if (!laying.MoveNext())
             {
                 laying = null;
                 return;
             }
+            if (laying.Current == waits) return;
+        }
     }
 
     IEnumerator Laying(Worked w)
     {
         float from = GameClock.RealFrameTime;
-        var solid = Child("Firm");
-        foreach (var f in w.firm)
+        foreach (var cell in w.firm.cells)
         {
-            Firm(solid, f);
+            Cook(Firm(cell));
             yield return null;
         }
         looks = Kept("Castle built");
@@ -159,12 +180,19 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
             Wet(p, p.runs ? runs : still);
             yield return null;
         }
-        plants = new CastlePlantsDrawn(w.stands, Lamps);
+        foreach (var (mesh, cooked) in cooking)
+        {
+            while (!cooked.IsCompleted) yield return waits;
+            Child("Firm").gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
+            yield return null;
+        }
+        cooking.Clear();
+        plants = new CastlePlantsDrawn(w.stands, Lamps, painting);
         plants.Darkens(night);
         yield return null;
         lively = CastleLively.Read();
         heard = w.heard;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "CASTLE ISLE laid in {0:0.0} s: {1} firm, {2} pieces", GameClock.RealFrameTime - from, w.firm.Count, shown.Count));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "CASTLE ISLE laid in {0:0.0} s, {1:0.0} s after somebody came near: {2} firm shapes, {3} pieces", GameClock.RealFrameTime - from, GameClock.RealFrameTime - began, w.firm.cells.Count, shown.Count));
     }
 
     Transform Child(string name)
@@ -174,23 +202,19 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         return t;
     }
 
-    void Firm(Transform under, CastleFirm f)
+    void Cook(Mesh mesh)
     {
-        var go = new GameObject("Firm");
-        go.transform.SetParent(under, false);
-        go.transform.SetLocalPositionAndRotation(f.middle, Quaternion.Euler(0f, f.yaw, 0f));
-        if (!f.slopes)
-        {
-            go.AddComponent<BoxCollider>().size = f.size;
-            return;
-        }
-        var mesh = new Mesh { name = "A stair's slope", hideFlags = HideFlags.DontSave };
-        mesh.SetVertices(f.Corners());
-        mesh.SetTriangles(CastleFirm.Faces, 0);
+        var id = mesh.GetEntityId();
+        cooking.Add((mesh, LowWork.Run(() => Physics.BakeMesh(id, false))));
+    }
+
+    Mesh Firm(CastleFirmLaid.Cell cell)
+    {
+        var mesh = new Mesh { name = "Castle isle, firm", hideFlags = HideFlags.DontSave };
+        mesh.SetVertices(cell.at);
+        mesh.SetTriangles(cell.tris, 0);
         kept.Add(mesh);
-        var c = go.AddComponent<MeshCollider>();
-        c.convex = true;
-        c.sharedMesh = mesh;
+        return mesh;
     }
 
     Material Kept(string name)
@@ -206,8 +230,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         mesh.SetColors(p.colour);
         mesh.SetUVs(0, p.laid);
         Show(p.name, mesh, looks, p.low, p.high, p.from, p.to);
-        if (!p.solid) return;
-        Child("Firm " + p.name).gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
+        if (p.solid) Cook(mesh);
     }
 
     void Cane()
@@ -268,10 +291,12 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     {
         plants?.Release();
         lively?.Release();
+        foreach (var (_, cooked) in cooking) cooked.Wait();
         foreach (var o in kept) Destroy(o);
         kept.Clear();
         shown.Clear();
-        (island, plants, laying, working, looks, lively) = (null, null, null, null, null, null);
+        cooking.Clear();
+        (island, plants, laying, working, looks, lively, painting) = (null, null, null, null, null, null, null);
         (cane, heard) = (null, null);
     }
 

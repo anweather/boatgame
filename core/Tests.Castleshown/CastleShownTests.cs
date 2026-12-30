@@ -248,6 +248,30 @@ public class CastleShownTests
     }
 
     [Test]
+    public void EverythingFirmIsJoinedIntoAFewShapesWithNothingLost()
+    {
+        var firm = CastleFirm.All(isle.Solids());
+        var laid = new CastleFirmLaid(firm);
+        TestContext.Out?.WriteLine($"{firm.Count} firm things in {laid.cells.Count} shapes of {laid.cells.Sum(c => c.tris.Count) / 3} triangles");
+        Assert.AreEqual(firm.Count, laid.cells.Sum(c => c.things));
+        Assert.AreEqual(firm.Count * CastleFirm.Faces.Length, laid.cells.Sum(c => c.tris.Count));
+        Assert.Less(laid.cells.Count, 250);
+        foreach (var cell in laid.cells)
+        {
+            Assert.Less(cell.at.Count, 65000);
+            for (int k = 0; k < cell.at.Count; k += 8)
+            {
+                var middle = Enumerable.Range(k, 8).Aggregate(Vector3.zero, (sum, i) => sum + cell.at[i]) * (1f / 8f);
+                for (int t = k / 8 * CastleFirm.Faces.Length; t < (k / 8 + 1) * CastleFirm.Faces.Length; t += 3)
+                {
+                    Vector3 a = cell.at[cell.tris[t]], b = cell.at[cell.tris[t + 1]], c = cell.at[cell.tris[t + 2]];
+                    Assert.GreaterOrEqual(Vector3.Dot(Vector3.Cross(b - a, c - a), (a + b + c) * (1f / 3f) - middle), -1e-5f, "a face looks inward");
+                }
+            }
+        }
+    }
+
+    [Test]
     public void APlantStandsTurnedAsTheIslandTurnsIt()
     {
         var s = isle.woods.all.First(t => t.tree == CastleTree.BlackPine && t.when != CastleWoods.Before);
