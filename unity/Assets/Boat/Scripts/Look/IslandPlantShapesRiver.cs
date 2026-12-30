@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The two trees that stand with their feet in the wet (#1770): the alder, two or three straight stems from one foot under a narrow dark crown, and the willow, a short thick trunk under a wide pale one whose twigs hang at its rim; each with a drawn edge out of the downs' leaf sheet, dyed, and plain.
+// The Valley Island's own trees (#1770), two with their feet in the wet: the alder, two or three straight stems from one foot under a narrow dark crown, and the willow, a short thick trunk under a wide pale one whose twigs hang at its rim; each with a drawn edge out of the downs' leaf sheet, dyed, and plain; the ash is the oak in a cooler green.
 public static partial class IslandPlantShapes
 {
-    static readonly Color AlderDye = new(0.62f, 0.8f, 0.72f, 1f), WillowDye = new(1.12f, 1.18f, 1.2f, 1f), AlderDeep = new(0.05f, 0.09f, 0.035f), AlderLit = new(0.15f, 0.23f, 0.08f), WillowDeep = new(0.13f, 0.17f, 0.08f), WillowLit = new(0.33f, 0.39f, 0.2f), RiverBark = new(0.17f, 0.14f, 0.11f), RiverBarkTop = new(0.27f, 0.24f, 0.2f);
+    static readonly Color AshDye = new(0.66f, 0.84f, 0.8f, 1f), AlderDye = new(0.62f, 0.8f, 0.72f, 1f), WillowDye = new(0.84f, 1.02f, 1.3f, 1f), AlderDeep = new(0.05f, 0.09f, 0.035f), AlderLit = new(0.15f, 0.23f, 0.08f), WillowDeep = new(0.13f, 0.17f, 0.08f), WillowLit = new(0.33f, 0.39f, 0.2f), RiverBark = new(0.17f, 0.14f, 0.11f), RiverBarkTop = new(0.27f, 0.24f, 0.2f);
 
     static float AlderHigh(int shape) => shape == 0 ? 10.5f : shape == 1 ? 8.6f : 12f;
 

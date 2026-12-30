@@ -163,6 +163,7 @@ public enum IslandPlant
     WallFern,
     Alder,
     Willow,
+    Ash,
 }
 
 public struct PlantedPiece

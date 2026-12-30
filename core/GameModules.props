@@ -384,6 +384,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LayerPage.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WallGrowth.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
@@ -509,6 +510,7 @@
     <GameModuleFile Include="$(Game)LandPlan/WorkKept.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WorkedLand.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/IsleFileReshaped.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Worn/IsleFileSand.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/ValleyFloor.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValley.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs"                    Module="landplan" />

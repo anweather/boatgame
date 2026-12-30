@@ -169,6 +169,7 @@ public sealed partial class IsleFileGround : IMadeGround
 
     public MadeLook UnderAt(Vector2 local, out float sand)
     {
+        if (Worn) return UnderSand(local, GroundAt(local), out sand);
         var f = Around(local);
         sand = f.Mix(Sand(f.a), Sand(f.b), Sand(f.c), Sand(f.d));
         return GroundAt(local);

@@ -34,7 +34,7 @@ public sealed class WoodVoices
     public static (Voice voice, float amount) Of(IslandPlant kind) => kind switch
     {
         IslandPlant.Oak => (Voice.Leaves, 6f),
-        IslandPlant.Birch or IslandPlant.Alder or IslandPlant.Willow => (Voice.Leaves, 5f),
+        IslandPlant.Birch or IslandPlant.Alder or IslandPlant.Willow or IslandPlant.Ash => (Voice.Leaves, 5f),
         IslandPlant.ButtressTree => (Voice.Leaves, 7f),
         IslandPlant.BrowsedTree => (Voice.Leaves, 6f),
         IslandPlant.StiltTree => (Voice.Leaves, 5f),

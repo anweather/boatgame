@@ -14,6 +14,7 @@ public sealed class ValleyLife : ILivingGround
     public readonly List<Vector2> drinks = new();
     public readonly GrownLand grown;
     readonly RiverGround made;
+    readonly IsleFileGround under;
     readonly RiverLand river;
     LandField fromWater;
 
@@ -21,8 +22,9 @@ public sealed class ValleyLife : ILivingGround
 
     public bool Washed => false;
 
-    public ValleyLife(RiverGround made, float half)
+    public ValleyLife(RiverGround made, IsleFileGround under, float half)
     {
+        this.under = under;
         this.made = made;
         river = made.land;
         int wide = Mathf.CeilToInt(half * 2f / Cell) + 1;
@@ -284,11 +286,12 @@ public sealed class ValleyLife : ILivingGround
         for (int k = 0; k < cells.Count; k++)
         {
             bool known = trodden[cells[k]];
-            line.Add(land.At(cells[k]));
-            if (known && (k + 1 == cells.Count || trodden[cells[k + 1]]) || k + 1 == cells.Count)
+            if (toStream.v[cells[k]] >= 1.5f) line.Add(land.At(cells[k]));
+            bool wetFeet = toStream.v[cells[k]] < 1.5f;
+            if (wetFeet || known && (k + 1 == cells.Count || trodden[cells[k + 1]]) || k + 1 == cells.Count)
             {
                 Lay(line);
-                line = new List<Vector2> { land.At(cells[k]) };
+                line = wetFeet ? new List<Vector2>() : new List<Vector2> { land.At(cells[k]) };
             }
         }
         foreach (int c in cells) trodden[c] = true;
@@ -311,7 +314,7 @@ public sealed class ValleyLife : ILivingGround
         for (int k = 1; k < line.Count - 1; k++) line[k] += 1.3f * new Vector2(RiverNoise.At(Seed + 51, line[k].x / 13f, line[k].y / 13f), RiverNoise.At(Seed + 52, line[k].x / 13f, line[k].y / 13f));
         var track = new GrownTrack { half = TrackHalf };
         foreach (var p in line)
-            if (track.line.Count == 0 || (track.line[track.line.Count - 1] - p).magnitude > 2.2f) track.line.Add(p);
+            if (!river.WaterNear(p, 0f, 0.6f) && (track.line.Count == 0 || (track.line[track.line.Count - 1] - p).magnitude > 2.2f)) track.line.Add(p);
         if (track.line.Count > 2) grown.tracks.Add(track);
     }
 
@@ -361,6 +364,9 @@ public sealed class ValleyLife : ILivingGround
     {
         var said = grown.At(p);
         if (!said.any) return said;
+        float sand = under.SandIn(p);
+        said.bedside = PlantFields.Band(-4f, -1f, 3f, 8f, sand);
+        if (sand > -1f && said.grows is Grows.Meadow or Grows.Wood or Grows.Scrub) said.left *= RiverNoise.Ease(0f, -6f, sand);
         said.muddy = wet[p];
         said.stony = scree[p];
         if (river.Grows(p, OwnBand)) (said.grows, said.stony, said.left) = (Grows.Nothing, 0f, 0f);
