@@ -1,5 +1,7 @@
 # Level stripes in the far cloud over home's trees (#1795)
 
+**The bench was wrong while this was measured** (`../no-stripes/README.md`): the mend is real, but the counts and pictures here are not exact. With the right bench: 12.5 % before, 3.5 % after.
+
 All pictures are the sky bench's (the game's own shaders and weather, no Unity). The view is the user's: half past ten, home's shore, the turn's 60th frame.
 
 ![Before](before.jpg)

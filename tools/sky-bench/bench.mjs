@@ -97,6 +97,8 @@ export const widths = (stage) => (process.env.SKY_BENCH_HALF === '1' ? ['-enable
 
 export const drawnWide = (text) => (process.env.SKY_BENCH_HALF === '1' ? text.replace(/\bhalf4(?= \w+\([^)]*\) : SV_Target)/g, 'float4') : text);
 
+const traceAlone = ['SKY_NO_STRIPES'];
+
 export const asUnityReads = ['-HV', '2018'];
 
 export function compile(t, into = build, { defines = [], count = false, more = [] } = {}) {
@@ -109,7 +111,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     writeFileSync(join(counting, 'SkyCommon.hlsl'), (count === 'ends' ? endedMarch : countedMarch)(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
     writeFileSync(join(counting, 'CloudTraced.hlsl'), (count === 'ends' ? endedTrace : countedTrace)(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
   }
-  const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
+  const given = [...defines.filter((d) => !traceAlone.includes(d)).flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
     run(t.dxc, [...more, ...asUnityReads, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
@@ -118,7 +120,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
     writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name.startsWith('cap') ? capInPixels(p.text) : p.text));
-    const own = parts.flatMap((d) => ['-D', `${d}=1`]);
+    const own = [...parts, ...defines.filter((d) => traceAlone.includes(d) && name.startsWith('trace'))].flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name.startsWith('cap')) writeFileSync(src, capOnScreen(p.text));
     if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
