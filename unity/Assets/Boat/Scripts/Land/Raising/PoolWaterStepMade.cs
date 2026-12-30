@@ -26,4 +26,9 @@ public sealed partial class PoolWaterStep : RaisingStep
         g.steam = rock.Steam();
         foreach (var at in rock.Roars()) GorgeHeard.Tell(KeyOf(island, g.roars++), at + new UnityEngine.Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
     }
+
+    public override void TakeBack(RaisedIsland island)
+    {
+        for (int k = 0; k < island.Of<Made>().roars; k++) GorgeHeard.Forget(KeyOf(island, k));
+    }
 }

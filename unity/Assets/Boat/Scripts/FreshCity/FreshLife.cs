@@ -27,9 +27,8 @@ public sealed class FreshLife
             quay = harbour.shore, seaward = harbour.seaward, quayEnd = harbour.shore + harbour.seaward * (harbour.deepOff + PierPast), housesWanted = plots.Houses, landShare = 1f,
         };
         (plan.wornEdges, plan.boarded) = (!Boarded, Boarded);
-        plan.rock = Recipe.ground.rock;
+        (plan.rock, plan.hall) = (Recipe.ground.rock, Recipe.market.hall);
         (plan.floatingQuay, plan.lashed, plan.uncut) = (LashedGround.Ropes(Recipe), LashedGround.Ropes(Recipe), LashedGround.Of(Recipe));
-        plan.hall = Recipe.market.hall;
         plan.pans.AddRange(plots.pans);
         if (plots.hard is { } hard) plan.hards.Add(new SquareOblong(hard.at, hard.front, hard.wide, hard.deep));
         foreach (var w in level.read.land.whales)

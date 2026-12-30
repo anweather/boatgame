@@ -499,6 +499,7 @@ public class FarShapes : MonoBehaviour
         f.mesh.SetIndexBufferData(s.tris, 0, 0, s.tris.Length, quick | UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
         f.mesh.subMeshCount = 1;
         f.mesh.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, s.tris.Length, MeshTopology.Triangles), quick);
+        f.mesh.UploadMeshData(true);
         f.highest = s.highest;
         f.smoke = s.smoke;
         f.birds = s.birds;

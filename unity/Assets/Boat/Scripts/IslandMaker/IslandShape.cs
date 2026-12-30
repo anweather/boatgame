@@ -175,6 +175,7 @@ public sealed class IslandShape
         get
         {
             if (recipe.form != Landform.Valleys) return null;
+            if (System.Threading.Volatile.Read(ref valleys) is { } known) return known;
             lock (works) return valleys ??= new IslandValleys(recipe, p => Inland(p, out _));
         }
     }
@@ -184,6 +185,7 @@ public sealed class IslandShape
         get
         {
             if (recipe.Years == 0) return null;
+            if (System.Threading.Volatile.Read(ref old) is { } known) return known;
             lock (works) return old ??= recipe.Old();
         }
     }

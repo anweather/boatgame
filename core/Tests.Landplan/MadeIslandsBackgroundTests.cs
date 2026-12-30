@@ -54,7 +54,7 @@ public class MadeIslandsBackgroundTests
         Assert.That(madeHere, Is.EqualTo(0), "asking for every island within 40 km makes none on the asker's thread");
         Assert.That(standIns, Is.EqualTo(sourced.Count).And.GreaterThan(0), "every made island asked for a stand-in, none made by the ask");
         Assert.That((source.Made, source.Coarsened), Is.EqualTo((0, 0)), "nothing made before the outlines were handed out");
-        Assert.That(begunBeforeSeen, Is.LessThanOrEqualTo(MadeIslands.Workers), "at most a worker's first island begun, and held");
+        Assert.That(begunBeforeSeen, Is.LessThanOrEqualTo(MadeIslands.Workers + MadeIslands.Helpers), "at most a worker's first island begun, and its helper's, and held");
         long samples = (long)standIns * MadeIslands.OutlineSamples * MadeIslands.OutlineSamples;
         outlinesSeen.Set();
         var clock = Stopwatch.StartNew();

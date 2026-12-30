@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a city's planner asks of the living land (#1807), as it asks of the streams: how good the ground is for fields and gardens, how dear a way is through a wood and past an old tree's roots, where the beasts have trodden, which great tree a square is made under. With no living land before the city every answer is the one that changes nothing, and there are no trees.
+// What a city's planner asks of the living land (#1807), as it asks of the streams: how good the ground is for fields and gardens, how dear a way is through a wood and past an old tree's roots, where the beasts have trodden, which great tree a square is made under; where the water's dirt stays and no great tree stands near enough, the best oak of the wood by the market, spared when it was cut (Spared). With no living land before the city every answer is the one that changes nothing, and there are no trees.
 public sealed class LivingAsked
 {
     public const float Roots = 4.6f, SquareRound = 9.5f, SeenByAWay = 13f, OffAPlace = 48f, WalkToIt = 420f, StandsOff = 2.6f, FlatEnough = 0.16f, ThroughAWood = 1.15f, ThroughScrub = 1.1f, ByATree = 0.72f, OnTheRoots = 14f, Followed = 0.66f, NoWorse = 1.07f, NoSteeper = 0.02f, TrackHalf = 3.2f, WoodToClear = 0.45f, TownWalk = 210f, OffAPlaceInATown = 25f, WorksSee = 45f, OffTheRopes = 40f, CartsClimb = 0.3f, PastAStem = 0.3f, TownFromIt = 32f, TownToIt = 95f, SparedSize = 1.6f, SparedFlat = 0.16f, SparedAmong = 16f, SeenOverAWood = 26f;
@@ -113,7 +113,27 @@ public sealed class LivingAsked
         }
         near.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : trees.IndexOf(a.tree).CompareTo(trees.IndexOf(b.tree)));
         if (near.Count == 0 && InATown(d) && living?.life.Spares != null && Spared(d) is { } spared) near.Add((0f, spared));
+        if (near.Count == 0 && !InATown(d) && living is { Washed: true } && Tallest(d) is { } tallest) near.Add((0f, tallest));
         return near.ConvertAll(n => n.tree);
+    }
+
+    public const float TallestSize = 1.7f, TallestOff = 85f, TallestFlat = 0.12f;
+
+    GreatTree Tallest(Districts d)
+    {
+        var land = living.Land;
+        int best = -1;
+        float most = 0f;
+        for (int c = 0; c < living.grows.Length; c++)
+        {
+            if (living.grows[c] != Grows.Wood || d.fromMarket.v[c] >= WalkToIt || d.read.slope.v[c] > TallestFlat) continue;
+            float worth = 1f + living.WoodWorth(c) - d.fromMarket.v[c] / WalkToIt;
+            if (worth > most && BearsASquare(d, land.At(c), TallestOff) && !living.Fresh(land.At(c))) (most, best) = (worth, c);
+        }
+        if (best < 0) return null;
+        var tallest = living.life.Great(land.At(best), TallestSize, "the tallest of the wood the city was cut from, spared by those who cut it");
+        living.trees.Add(tallest);
+        return tallest;
     }
 
     GreatTree Spared(Districts d)
