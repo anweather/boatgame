@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { code, foreign, rules, talk, textOf } from './cut.mjs';
+import { Folk } from '../../walk-page/page/people.js';
+import { Does, plainOf } from './plainfolk.mjs';
 import { besideWhom, cleaned, codeIn, freeWho, lineOf, linkTo, membersOf, NameLong, wordFor } from './page/party.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), made = existsSync(join(out, 'index.html')), skip = made ? false : 'make the site first: node tools/web-game/site/make.mjs', sails = join(here, '../../walk-sail/out/sails.js');
@@ -124,4 +126,13 @@ test('the first screen says who is where, and one comes to the raft before anyth
 test('nobody comes looking like somebody who is there', () => {
   assert.equal(freeWho([{ who: 2 }, { who: 3 }], 2), 4);
   assert.equal(freeWho([], 5), 5);
+});
+
+test('the plain figure is one of the people and moves as they do', async () => {
+  const texts = [0, 1].map((i) => readFileSync(join(here, `../../walk-page/people/${i}.json`), 'utf8')), sent = plainOf(texts), all = await Folk.opened(texts.map((t) => JSON.parse(t))), plain = await Folk.opened([JSON.parse(sent)]), a = all.builds[0], b = plain.builds[0];
+  assert.ok(sent.length < 60000, `${sent.length} bytes`);
+  assert.deepEqual(plain.acts.map((x) => x.name).sort(), [...Does].sort());
+  for (const { name, row, rows } of plain.acts) assert.deepEqual(b.laid.subarray(row * plain.wide, (row + rows) * plain.wide), a.laid.subarray(all.act[name].row * all.wide, (all.act[name].row + rows) * all.wide), name);
+  assert.equal(b.levels.length, 3);
+  for (const l of b.levels) assert.deepEqual([l.at, l.tri], [a.levels[1].at, a.levels[1].tri]);
 });
