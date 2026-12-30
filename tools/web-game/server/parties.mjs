@@ -1,16 +1,17 @@
-// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Nothing here is written down anywhere.
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. Nothing here is written down anywhere.
 import { createHash, randomInt } from 'node:crypto';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
 export const isCode = (v) => typeof v === 'string' && v.length === CodeLong && [...v].every((c) => Signs.includes(c));
 export const isKey = (v) => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
+export const isPeer = (v) => typeof v === 'string' && /^[0-9a-f]{20}$/.test(v);
 export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
 export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
 export class Parties {
-  constructor({ limits, now, tell, ends }) {
-    Object.assign(this, { limits, began: now, tell, ends, all: new Map() });
+  constructor({ limits, now, tell, ends, met = () => {} }) {
+    Object.assign(this, { limits, began: now, tell, ends, met, all: new Map() });
   }
 
   makes(now) {
@@ -21,7 +22,7 @@ export class Parties {
   }
 
   opens(code, now) {
-    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now };
+    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set() };
     this.all.set(code, party);
     return party;
   }
@@ -30,13 +31,18 @@ export class Parties {
     return this.all.has(code) || (now - this.began < this.limits.empty && this.all.size < this.limits.parties);
   }
 
-  sits(code, key, line, keeps, now) {
+  sits(code, key, line, keeps, now, door = null) {
     const party = this.all.get(code) ?? (this.mayStillStand(code, now) ? this.opens(code, now) : null);
     if (!party) return { why: 'gone' };
     const peer = peerOf(code, key);
     let seat = party.seats.get(peer);
+    if (door) this.recalls(party, door);
+    else if (party.out.has(peer)) return { why: 'out' };
+    else if (!seat && party.shut && !party.known.has(peer)) return { why: 'shut' };
     if (!seat && party.seats.size >= this.limits.seats) return { why: 'full' };
-    if (!seat) party.seats.set(peer, (seat = { peer, party, line: null, rooms: new Map(), heard: now, silent: false }));
+    if (!seat) party.seats.set(peer, (seat = { peer, party, line: null, rooms: new Map(), heard: now, silent: false, makes: false }));
+    this.knows(party, peer);
+    if (door) seat.makes = true;
     const before = seat.line;
     Object.assign(seat, { line, heard: now });
     if (before && before !== line) this.ends(before, 'taken');
@@ -44,6 +50,43 @@ export class Parties {
     for (const room of [...seat.rooms.keys()]) if (!keeps.includes(room)) this.leaves(seat, room);
     if (seat.silent) this.speaksAgain(seat);
     return { seat };
+  }
+
+  knows(party, peer) {
+    party.known.delete(peer);
+    party.known.add(peer);
+    if (party.known.size > this.limits.known) party.known.delete(party.known.values().next().value);
+    if (party.seats.size > party.most) this.met((party.most = party.seats.size));
+  }
+
+  recalls(party, { shut, out, been }) {
+    for (const peer of been) if (!party.out.has(peer) && party.known.size < this.limits.known) party.known.add(peer);
+    for (const peer of out) this.bars(party, peer);
+    if (shut && !party.shut) this.shuts(party, true);
+  }
+
+  bars(party, peer) {
+    const seat = party.seats.get(peer);
+    if (seat?.makes || (!party.out.has(peer) && party.out.size >= this.limits.sentOut)) return false;
+    party.out.add(peer);
+    party.known.delete(peer);
+    if (!seat) return true;
+    const { line } = seat;
+    this.goes(seat, line, seat.heard);
+    if (line) this.ends(line, 'out');
+    return true;
+  }
+
+  putsOut(seat, peer) {
+    const { party } = seat;
+    if (!seat.makes || !party.seats.has(peer) || !this.bars(party, peer)) return false;
+    this.shuts(party, true);
+    return true;
+  }
+
+  shuts(party, shut) {
+    party.shut = shut;
+    for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'door', shut }));
   }
 
   others(seat, room, does) {

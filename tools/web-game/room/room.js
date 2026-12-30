@@ -1,11 +1,11 @@
-// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make() }. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused'.
+// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on) }. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
 (() => {
   const Gap = 40, Quiet = 4000, Patience = 4000, Behind = 8192, Most = 4096, Lobby = 'lobby';
   const given = window.partyLine ?? {}, signs = /^[34679CDFHJKMNPQRTVWXY]{6}$/, [, base = '/', written = ''] = /^(.*\/)p\/([^/]+)\/?$/.exec(location.pathname) ?? [], found = (given.party ?? written).toUpperCase();
   const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, makeAt = given.make ?? `${base}party`;
-  const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone' }, wrong = (code, text) => Object.assign(new Error(text), { code });
-  const rooms = new Map(), dirty = new Set(), hearsState = new Set();
-  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false;
+  const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone', 4005: 'shut', 4006: 'out' }, wrong = (code, text) => Object.assign(new Error(text), { code });
+  const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), Been = 64, Out = 32;
+  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null;
 
   const turns = (next) => {
     if (state === next) return;
@@ -15,7 +15,7 @@
     if (isFinal()) for (const r of [...rooms.values()]) r.ends(next);
     for (const h of [...hearsState]) h(next);
   };
-  const isFinal = () => state === 'full' || state === 'gone' || state === 'refused';
+  const isFinal = () => Object.values(Finals).includes(state);
   const says = (word) => wire?.readyState === 1 && wire.send(JSON.stringify(word));
 
   const stored = (v) => {
@@ -25,6 +25,27 @@
     } catch {
       return null;
     }
+  };
+  const keepsOf = (code, v) => {
+    try {
+      if (v) sessionStorage.setItem(`keeps ${code}`, JSON.stringify(v));
+      const s = JSON.parse(sessionStorage.getItem(`keeps ${code}`) ?? 'null');
+      return s && /^[0-9a-f]{32}$/.test(s.keeper) ? { keeper: s.keeper, shut: s.shut === true, out: Array.isArray(s.out) ? s.out.slice(-Out) : [], been: Array.isArray(s.been) ? s.been.slice(-Been) : [] } : null;
+    } catch {
+      return null;
+    }
+  };
+  const remembers = (change) => {
+    if (keeps) keepsOf(party, Object.assign(keeps, change));
+  };
+  const sees = (peers) => {
+    const more = keeps && peers.filter((p) => !keeps.been.includes(p) && !keeps.out.includes(p));
+    if (more?.length) remembers({ been: [...keeps.been, ...more].slice(-Been) });
+  };
+  const doors = (word) => {
+    shut = word.shut === true;
+    if (makes) remembers({ shut });
+    for (const h of [...hearsDoor]) h({ makes, shut });
   };
   const fresh = () => {
     key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -65,7 +86,7 @@
     const w = (wire = new WebSocket(socketAt));
     asked = 0;
     heard = performance.now();
-    w.onopen = () => says({ t: 'hello', party, key, rooms: [...rooms.keys()] });
+    w.onopen = () => says({ t: 'hello', party, key, rooms: [...rooms.keys()], ...keeps });
     w.onmessage = ({ data }) => w === wire && hears(JSON.parse(data));
     w.onclose = ({ code }) => w === wire && falls(code);
   };
@@ -94,9 +115,14 @@
       tries = 0;
       opened = true;
       dirty.clear();
+      makes = word.makes === true;
+      doors(word);
       for (const [name, r] of rooms) says({ t: 'in', r: name, s: r.mine });
       return turns('in');
     }
+    if (word.t === 'door') return doors(word);
+    if (word.t === 'all') sees(Object.keys(word.all));
+    if (word.t === 'is') sees([word.p]);
     const r = rooms.get(word.r);
     if (word.t === 'all') r?.all(word.all);
     else if (word.t === 'is') r?.is(word.p, word.s);
@@ -123,6 +149,7 @@
   };
   const starts = async () => {
     started = true;
+    keeps = keepsOf(party);
     await owns();
     comes();
     setInterval(looks, 500);
@@ -244,7 +271,25 @@
     make: async () => {
       const r = await fetch(makeAt, { method: 'POST' });
       if (r.status !== 201) throw wrong(r.status === 403 ? 'not_permitted' : 'busy', `no party: ${r.status}`);
-      return (await r.json()).party;
+      const made = await r.json();
+      if (made.keeper) keepsOf(made.party, { keeper: made.keeper });
+      return made.party;
+    },
+    get makes() {
+      return makes;
+    },
+    get shut() {
+      return shut;
+    },
+    onDoor: (h) => (hearsDoor.add(h), queueMicrotask(() => hearsDoor.has(h) && h({ makes, shut })), () => hearsDoor.delete(h)),
+    putsOut: (p) => {
+      if (!makes || state !== 'in') return false;
+      remembers({ out: [...keeps.out.filter((o) => o !== p), p].slice(-Out), been: keeps.been.filter((o) => o !== p) });
+      return says({ t: 'away', p }), true;
+    },
+    shuts: (on) => {
+      if (!makes || state !== 'in') return false;
+      return says({ t: 'door', shut: !!on }), true;
     },
   };
 })();
