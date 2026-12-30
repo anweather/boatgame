@@ -205,6 +205,72 @@ public class ValleyLifeTests
     }
 
     [Test]
+    public void TheRocksFileIsTheRockAsItIsMadeNow()
+    {
+        const string Again = "rock.bin is old: dotnet run --project core/Experiments/E1770 -c Release -- worn-rock unity/Assets/StreamingAssets/ValleyIsle";
+        string file = System.IO.Path.Combine(IsleFileGroundTests.Folder(), WornRockKept.Name);
+        var kept = WornRockKept.Read(file, cliffs.heights, asked.kept.Count);
+        Assert.That(kept, Is.Not.Null, Again);
+        var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, kept);
+        Assert.That(read.hole, Is.EqualTo(cliffs.hole), Again);
+        Assert.That(read.heap, Is.EqualTo(cliffs.heap), Again);
+        Assert.That(kept.fell, Is.EqualTo(cliffs.Worked().fell), Again);
+        Assert.That(kept.blocks, Is.EqualTo(cliffs.Worked().blocks), Again);
+        var higher = (float[])cliffs.heights.Clone();
+        higher[WornRockKept.Every * 100] += 1f;
+        Assert.That(WornRockKept.Read(file, higher, asked.kept.Count), Is.Null);
+        Assert.That(WornRockKept.Read(file, cliffs.heights, asked.kept.Count + 1), Is.Null);
+    }
+
+    static (float x0, float y0, int wide, float[] high) Stepped(float x0, float x1, float y0, float y1)
+    {
+        int wide = (int)((x1 - x0) * 2f) + 1, deep = (int)((y1 - y0) * 2f) + 1;
+        var high = new float[wide * deep];
+        GridRows.Each(deep, j =>
+        {
+            for (int i = 0; i < wide; i++)
+            {
+                var p = new Vector2(x0 + i * 0.5f, y0 + j * 0.5f);
+                high[j * wide + i] = cliffs.InHole(p.x, p.y) ? cliffs.TopAt(p.x, p.y) : ground.HeightAt(p);
+            }
+        });
+        return (x0, y0, wide, high);
+    }
+
+    static bool[] WaysOut(int wide, float[] high, float jump)
+    {
+        var leaves = new bool[high.Length];
+        var next = new Queue<int>();
+        void Take(int k)
+        {
+            if (leaves[k]) return;
+            leaves[k] = true;
+            next.Enqueue(k);
+        }
+        for (int k = 0; k < high.Length; k++)
+            if (k % wide == 0 || k % wide == wide - 1 || k < wide || k >= high.Length - wide) Take(k);
+        while (next.TryDequeue(out int k))
+            for (int c = 0; c < 9; c++)
+            {
+                int i = k % wide + c % 3 - 1, j = k / wide + c / 3 - 1, o = j * wide + i;
+                if (i >= 0 && i < wide && o >= 0 && o < high.Length && high[k] - high[o] <= jump) Take(o);
+            }
+        return leaves;
+    }
+
+    [TestCase(-260f, 100f, -60f, 360f)]
+    [TestCase(90f, 430f, -170f, 360f)]
+    public void NobodyGetsStuckInACleftOfTheMountains(float x0, float x1, float y0, float y1)
+    {
+        var (_, _, wide, high) = Stepped(x0, x1, y0, y1);
+        var leaves = WaysOut(wide, high, 1f);
+        var stuck = new List<string>();
+        for (int k = 0; k < high.Length - wide - 1; k++)
+            if (!leaves[k] && !leaves[k + 1] && !leaves[k + wide] && !leaves[k + wide + 1]) stuck.Add($"({x0 + k % wide * 0.5f}, {y0 + k / wide * 0.5f})");
+        Assert.That(stuck, Is.Empty);
+    }
+
+    [Test]
     public void TheRockReadBackIsTheRockThatWasMade()
     {
         var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, cliffs.Worked());

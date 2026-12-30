@@ -292,6 +292,7 @@
     <Compile Include="$(Game)LandPlan/Worn/IsleFileSand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/OneGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/WornKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Worn/WornRockKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/ValleyFloor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverReached.cs" Link="Game/%(Filename)%(Extension)" />

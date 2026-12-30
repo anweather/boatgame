@@ -21,6 +21,7 @@ public static class Program
         if (what == "look") Look(folder, args);
         if (what == "worn-valley") WornValleyTried.Run(folder, args[2..]);
         if (what == "worn-file") WornValleyTried.Keep(folder);
+        if (what == "worn-rock") WornValleyTried.KeepRock(folder);
         if (what == "measure") Measured.Run(folder, args[2]);
         if (what == "page") PageTold.Run(folder);
         if (what == "storm") StormTried.Run(folder, args[2], args.Length > 3 ? int.Parse(args[3]) : 0);

@@ -527,6 +527,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Worn/IsleFileSand.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/OneGround.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornKept.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Worn/WornRockKept.cs"                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/ValleyFloor.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValley.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs"                    Module="landplan" />

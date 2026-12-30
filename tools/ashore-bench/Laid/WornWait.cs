@@ -30,7 +30,7 @@ public static class WornWait
 
     public static void Say()
     {
-        UnderfootLook.On = CutLeaves.On = BrokenCliffsStep.On = true;
+        UnderfootLook.On = CutLeaves.On = BrokenCliffsStep.On = CliffLayersSwitch.On = true;
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         CliffsAnswered.Fill();
         for (int round = 0; round < 3; round++) Parts();

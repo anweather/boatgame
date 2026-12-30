@@ -119,6 +119,7 @@ public sealed class ValleyIsleDress
             world.ValleyGround = under;
             return dress;
         }
+        if (worn) under.rockFile = System.IO.Path.Combine(folder, WornRockKept.Name);
         var rivered = Rivered(under);
         world.ValleyPlanted = worn ? ValleyPlanted.Hand(rivered, under, dress) : null;
         world.ValleyGround = rivered;

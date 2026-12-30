@@ -13,6 +13,9 @@ public static class WornValleyCliffs
     public static readonly Vector2 Crag = new(127f, 259f), CragHalf = new(66f, 34f);
     public const float CragFront = -24f, CragSpring = 3.5f;
 
+    public static readonly (Vector2 at, float round)[] Clefts = { (new(151f, 263f), 2.5f), (new(68f, 163f), 3f), (new(72f, 163f), 3f), (new(76f, 160f), 4f), (new(79f, 157f), 3f), (new(42f, 346f), 3.5f), (new(-218f, 250f), 2.5f), (new(247f, 229f), 3f), (new(269f, 211f), 2f), (new(188f, -158f), 5f), (new(174f, -169f), 4f), (new(-67f, 174f), 2f), (new(350f, 215f), 2f), (new(301f, 122f), 3f), (new(386f, 301f), 2.5f), (new(-219f, 127f), 2.5f), (new(-18f, 133f), 2f), (new(82f, 172f), 2f) };
+    public const float CleftFades = 1.5f;
+
     static bool BehindTheCrag(Vector2 at) => Mathf.Abs(at.x - Crag.x) < CragHalf.x && at.y > Crag.y + CragFront && at.y < Crag.y + CragHalf.y && AwayFromTheSpring(at) > CragSpring;
 
     static float AwayFromTheSpring(Vector2 at)
@@ -50,8 +53,9 @@ public static class WornValleyCliffs
             float x = (heights[k + 1] - heights[k] + heights[k + n + 1] - heights[k + n]) * 0.5f, y = (heights[k + n] - heights[k] + heights[k + n + 1] - heights[k + 1]) * 0.5f;
             return x * x + y * y < WornValley.CliffFrom * WornValley.CliffFrom * step * step;
         }
+        foreach (var (at, round) in Clefts) Round(at, plan.made.Shape(at, out _, out _, out _), round, CleftFades, true);
         foreach (var at in trees) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, false);
         foreach (var at in palms) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, true);
-        return new CliffsAsked { rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
+        return new CliffsAsked { workedFile = IsleFileGround.WornUnder(plan.made).rockFile, rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
     }
 }
