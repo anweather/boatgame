@@ -357,7 +357,7 @@ public static class Scene
         if (!UnderfootLook.On) return 0;
         if (Environment.GetEnvironmentVariable("BENCH_ALL_NEAR") == "1") return tris.Count;
         var all = tris.ToArray();
-        var cells = UnderfootCells.Sort(island.verts, all);
+        var cells = UnderfootCells.Sort(island.Of<GroundStep.Made>().skin is { } skin ? island.verts.Concat(skin.verts).ToArray() : island.verts, all);
         var near = new bool[all.Length / 3];
         foreach (var eye in eyes)
         {

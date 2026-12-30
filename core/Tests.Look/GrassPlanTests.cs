@@ -171,4 +171,44 @@ public class GrassPlanTests
         var flat = new float[n * n];
         Assert.AreEqual(Vector3.up, GrassPlan.GroundNormal(flat, n, 10f, 3, 3));
     }
+
+    [Test]
+    public void TheMapHoldsTheWholePatchAndItsDotsStayWhereTheyWere()
+    {
+        foreach (float step in new[] { 2f, 4f, 6f })
+            foreach (bool few in new[] { false, true })
+            {
+                float reach = GrassPlan.Seen(few).reach + GrassPlan.MovedBy, texel = 0f;
+                var at = new Vector2(431.7f, -218.3f);
+                foreach (var walked in new[] { Vector2.zero, new Vector2(6.1f, 0.4f), new Vector2(-3.3f, 47.9f) })
+                {
+                    var place = GrassPlan.MapPlace(at + walked, reach, step);
+                    texel = 1f / (place.z * GrassPlan.MapWide);
+                    foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(1f, 1f) })
+                    {
+                        var u = Vector2.Scale(at + walked + corner * (reach + 1.75f * step) - new Vector2(place.x, place.y), new Vector2(place.z, place.w));
+                        Assert.That(u.x, Is.InRange(0f, 1f), $"step {step}");
+                        Assert.That(u.y, Is.InRange(0f, 1f), $"step {step}");
+                    }
+                    Assert.AreEqual(Mathf.Round(place.x / texel), place.x / texel, 0.02f, "its dots lie on one lattice wherever the eye walks, so no blade changes when it is laid again");
+                }
+                Assert.Less(texel, 0.05f, "a dot of it is finer than the tufts' ragged edge");
+            }
+    }
+
+    [Test]
+    public void ByTheMapEverySecondLayerIsDrawnAndTheTopOneAlways()
+    {
+        foreach (int layers in new[] { GrassPlan.Shells, GrassPlan.FewShells })
+        {
+            int drawn = 0;
+            for (int l = 1; l <= layers; l++)
+            {
+                Assert.IsTrue(GrassPlan.DrawnAt(l, false));
+                if (GrassPlan.DrawnAt(l, true)) drawn++;
+            }
+            Assert.AreEqual(layers, drawn * GrassPlan.Depths);
+            Assert.IsTrue(GrassPlan.DrawnAt(layers, true));
+        }
+    }
 }

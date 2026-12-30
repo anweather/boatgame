@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shells of grass on one island's ground near the view (B98): the patch of the ground's grid GrassPlan picks
-// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors; C149, the home village's trodden ground, its edge ragged in tufts) a texture of it cuts the blades.
+// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher (since brief 605 every second one, each looking through two depths, by a map of what grows where, GrassMap; -no-grass-map: as before); built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors; C149, the home village's trodden ground, its edge ragged in tufts) a texture of it cuts the blades.
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
@@ -10,7 +10,7 @@ public sealed class GrassShells
 
     static float ReachNow => GrassPlan.Seen(Few).reach;
 
-    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect"), RaggedId = Shader.PropertyToID("_GrassOffRagged");
+    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect"), RaggedId = Shader.PropertyToID("_GrassOffRagged"), PlaceId = Shader.PropertyToID("_GrassMapRect");
 
     readonly IslandPlan plan;
     readonly float[] heights;
@@ -25,6 +25,10 @@ public sealed class GrassShells
     Mesh mesh;
     Texture2D off;
     readonly GrassPlan.Builder builder = new();
+    readonly GrassMap map = new();
+    readonly MaterialPropertyBlock ground = new();
+    readonly MaterialPropertyBlock[][] all;
+    Vector4 place;
     System.Threading.Tasks.Task building;
     bool built;
     float builtTo;
@@ -45,6 +49,8 @@ public sealed class GrassShells
         this.step = step;
         Fill(shells, shade);
         Fill(few, shade);
+        shade(ground);
+        all = new[] { shells, few };
         Kept(plan.built ?? plan.VillageGround?.bare, plan.built == null || plan.cityGround != null ? 1f : 0f);
     }
 
@@ -59,7 +65,13 @@ public sealed class GrassShells
         }
     }
 
-    public void Shaded(System.Action<MaterialPropertyBlock> more) { System.Array.ForEach(shells, more); System.Array.ForEach(few, more); }
+    public void Shaded(System.Action<MaterialPropertyBlock> more) 
+    {
+        System.Array.ForEach(shells, more);
+        System.Array.ForEach(few, more);
+        more(ground);
+        map.Changed();
+    }
 
     void Kept(KeptGround kept, float ragged)
     {
@@ -68,13 +80,16 @@ public sealed class GrassShells
         off.LoadRawTextureData(kept.cells);
         off.Apply(false, true);
         var rect = new Vector4(kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
-        foreach (var blocks in new[] { shells, few })
-            foreach (var shell in blocks)
-            {
-                shell.SetTexture(OffId, off);
-                shell.SetVector(OffRectId, rect);
-                shell.SetFloat(RaggedId, ragged);
-            }
+        foreach (var blocks in all)
+            foreach (var shell in blocks) KeptOff(shell, rect, ragged);
+        KeptOff(ground, rect, ragged);
+    }
+
+    void KeptOff(MaterialPropertyBlock block, Vector4 rect, float ragged)
+    {
+        block.SetTexture(OffId, off);
+        block.SetVector(OffRectId, rect);
+        block.SetFloat(RaggedId, ragged);
     }
 
     System.Threading.Tasks.Task BuildAway(Vector2 at)
@@ -92,7 +107,11 @@ public sealed class GrassShells
         var at = new Vector2(eye.x, eye.z);
         var local = at - plan.centre;
         float edge = plan.half + ReachNow;
-        if (Mathf.Abs(local.x) > edge || Mathf.Abs(local.y) > edge || eye.y > GrassPlan.HighestEye) return;
+        if (Mathf.Abs(local.x) > edge || Mathf.Abs(local.y) > edge || eye.y > GrassPlan.HighestEye)
+        {
+            map.Release();
+            return;
+        }
         if (building != null && building.IsCompleted)
         {
             building = null;
@@ -106,6 +125,9 @@ public sealed class GrassShells
         }
         else if (building == null && (GrassPlan.Moved(centre, at) || builtTo != ReachNow)) building = BuildAway(at);
         if (triangles == 0) return;
+        bool mapped = GrassMap.Can(material);
+        LooksCompiled.Grass(mapped);
+        if (mapped) map.Drawn(material, mesh, place, ground, all);
         var bounds = mesh.bounds;
         var rp = new RenderParams(material)
         {
@@ -116,6 +138,7 @@ public sealed class GrassShells
         var standing = Few ? few : shells;
         for (int s = standing.Length - 1; s >= 0; s--)
         {
+            if (!GrassPlan.DrawnAt(s + 1, mapped)) continue;
             rp.matProps = standing[s];
             DrawsTold.Tell("grass", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, toWorld);
@@ -126,6 +149,9 @@ public sealed class GrassShells
     {
         built = true;
         centre = builder.centre;
+        place = GrassPlan.MapPlace(centre - plan.centre, builder.reach, step);
+        ground.SetVector(PlaceId, place);
+        map.Changed();
         if (mesh == null) mesh = new Mesh { name = "Grass", hideFlags = HideFlags.DontSave };
         mesh.Clear();
         mesh.indexFormat = builder.verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
@@ -142,6 +168,7 @@ public sealed class GrassShells
     {
         building?.Wait();
         building = null;
+        map.Release();
         if (off != null)
         {
             if (Application.isPlaying) Object.Destroy(off);
