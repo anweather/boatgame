@@ -83,7 +83,15 @@ WHAT IS NEW SINCE THE SECOND PLAY BUILD
     home.
   - An island you have been to stands there sooner when you come back. An
     island is seen whole or not at all; it no longer grows before your eyes.
-  - Home's houses and the castle's great hall should run faster.
+  - Home's houses, the castle's great hall and the rock of the ordinary islands
+    should run faster.
+  - At the foot of a cliff lie whole fallen blocks in soil and grass, where
+    there were hard green and grey splinters. Where a river falls the water
+    tears into ropes and drops, and the rock shows between.
+  - Villages have their supper together outside, round a fire with a pot. Sit
+    down with them. When it rains they run for a roof, stand there and talk.
+  - At home, in the villages and in the great cities nearly nobody walks up a
+    steep bank, stands in the water or sits on a bench in the air any more.
 
 STILL WORTH TRYING FROM THE FIRST TWO
 

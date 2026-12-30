@@ -371,7 +371,7 @@ class LastBoatWater {
   Inside(q) { { return (this.Seaward(q) < $f(this.reef - 14));
 }
 }
-  $new(ak, al, am, an, ao) { { (this.home = ak);
+  $new(ak, al, am, an = null, ao = null) { { (this.home = ak);
 (this.height = am);
 (this.housed = an);
 (this.palms = ao);
