@@ -146,8 +146,10 @@ CastleTown/CastleHouseUpper.cs
 CastleTown/CastleLand.cs
 CastleTown/CastleLife.cs
 CastleTown/CastleLifeStreets.cs
+CastleTown/CastleLimes.cs
 CastleTown/CastleLine.cs
 CastleTown/CastleMason.cs
+CastleTown/CastleMasonPanels.cs
 CastleTown/CastleMasonWalls.cs
 CastleTown/CastleNoise.cs
 CastleTown/CastlePlan.cs

@@ -185,7 +185,7 @@ public sealed class CastleBacks
             Vector3 at = new(On(y).x + x, high * (0.16f + 0.84f * y) - 0.24f * x * x, 0.06f + 0.10f * Seeded.Unit(n, k, 18306));
             float a = 6.28f * Seeded.Unit(n, k, 18307), size = 0.055f + 0.065f * Seeded.Unit(n, k, 18308);
             Vector3 s = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0.25f) * size, t = new Vector3(-Mathf.Sin(a), Mathf.Cos(a), -0.2f) * size;
-            m.Use(CastleStuff.Leaf, Leaves[(int)(3.99f * Seeded.Unit(n, k, 18309))], k % 4 == 0 ? CastleSeen.Close : CastleSeen.Hand);
+            m.Use(CastleStuff.Leaf, Leaves[(int)(3.99f * Seeded.Unit(n, k, 18309))], k % 9 == 0 ? CastleSeen.Close : CastleSeen.Hand);
             m.Quad(at - s, at - t, at + s, at + t);
         }
     }

@@ -106,6 +106,7 @@ public sealed partial class CastleMason
         float l = n.magnitude;
         if (l < 1e-7f) return;
         n *= (turned ? -1f : 1f) / l;
+        if (!triangle && Panelled((a, n), (b, n), (c, n), (d, n), n, l * 0.5f)) return;
         Put(a, b, c, d, n, n, n, n, n, triangle);
     }
 
@@ -130,7 +131,9 @@ public sealed partial class CastleMason
         n = n.normalized;
         Vector3 up = Way(na), vp = Way(nb), wp = Way(nc), xp = Way(nd);
         if (Vector3.Dot(n, up + vp + wp + xp) < 0f) n = -n;
-        Put(p, q, r, s, n, up.normalized, vp.normalized, wp.normalized, xp.normalized, (r - s).sqrMagnitude < 1e-10f);
+        bool triangle = (r - s).sqrMagnitude < 1e-10f;
+        if (!triangle && Panelled((p, up.normalized), (q, vp.normalized), (r, wp.normalized), (s, xp.normalized), n, Vector3.Cross(r - p, s - q).magnitude * 0.5f)) return;
+        Put(p, q, r, s, n, up.normalized, vp.normalized, wp.normalized, xp.normalized, triangle);
     }
 
     public void Loft(IReadOnlyList<Vector3> spine, IReadOnlyList<Vector2> thick, int sides, bool ends = true)

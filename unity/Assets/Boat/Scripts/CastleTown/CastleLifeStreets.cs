@@ -14,7 +14,7 @@ public sealed partial class CastleLife
             int many = Mathf.RoundToInt(w.line.Length / (w.main ? 13f : 34f));
             for (int k = 0; k < many; k++) folk.Goes(w, (k % 2 * 2 - 1) * (0.5f + 0.4f * w.half * Seeded.Unit(35, n, k)), (k + 0.5f * Seeded.Unit(36, n, k)) / many);
         }
-        foreach (var (x, z, t) in new[] { (72.5f, -93f, 10f), (189.6f, 19.6f, 200f) }) Loaded(new Vector2(x, z), t);
+        foreach (var (x, z, t) in new[] { (72.5f, -93f, 10f), (189.6f, 19.6f, 200f), (110f, -4.6f, 78f) }) Loaded(new Vector2(x, z), t);
     }
 
     void Loaded(Vector2 at, float turn)
@@ -64,6 +64,8 @@ public sealed partial class CastleLife
             folk.Doing(b, along + 180f, CastleRole.Woman, more < 0.5f ? "nodding, standing" : "hands on the hips, standing");
         }
         else if (dice < 0.86f) folk.Works(p - out_ * 0.35f, turn);
+        else if (dice < 0.9f)
+            for (int k = 0; k < 2; k++) folk.Doing(p - out_ * (0.5f + 0.25f * k) + way * (0.9f * k - 0.4f), turn + 160f * k + 40f, CastleRole.Child, k == 0 ? "hopping" : "hailing, standing");
     }
 
     bool InFront(Vector2 p, Vector2 out_)

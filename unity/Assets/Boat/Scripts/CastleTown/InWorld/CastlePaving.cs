@@ -13,15 +13,16 @@ public sealed class CastlePaving
     readonly struct Spot
     {
         public readonly Vector3 at;
-        public readonly float flags, setts, earth, field;
+        public readonly float flags, setts, earth, field, strips;
+        public readonly int furlong;
 
-        public Spot(Vector3 at, float flags, float setts, float earth, float field) => (this.at, this.flags, this.setts, this.earth, this.field) = (at, flags, setts, earth, field);
+        public Spot(Vector3 at, float flags, float setts, float earth, float field, float strips = 0f, int furlong = 0) => (this.at, this.flags, this.setts, this.earth, this.field, this.strips, this.furlong) = (at, flags, setts, earth, field, strips, furlong);
 
         public float Of(Laid what) => what == Laid.Flags ? flags : what == Laid.Setts ? setts : what == Laid.Earth ? earth : field;
 
         public Laid? Top => flags > 0f ? Laid.Flags : setts > 0f ? Laid.Setts : earth > 0f ? Laid.Earth : field > 0f ? Laid.Field : null;
 
-        public static Spot Between(in Spot a, in Spot b, float t) => new(Vector3.Lerp(a.at, b.at, t), Mathf.Lerp(a.flags, b.flags, t), Mathf.Lerp(a.setts, b.setts, t), Mathf.Lerp(a.earth, b.earth, t), Mathf.Lerp(a.field, b.field, t));
+        public static Spot Between(in Spot a, in Spot b, float t) => new(Vector3.Lerp(a.at, b.at, t), Mathf.Lerp(a.flags, b.flags, t), Mathf.Lerp(a.setts, b.setts, t), Mathf.Lerp(a.earth, b.earth, t), Mathf.Lerp(a.field, b.field, t), Mathf.Lerp(a.strips, b.strips, t), a.furlong == b.furlong ? a.furlong : 0);
     }
 
     readonly CastlePlan plan;
@@ -130,7 +131,9 @@ public sealed class CastlePaving
             else setts = Mathf.Max(setts, off);
         }
         (setts, flags, earth, field) = CastleGrounds.Laid(plan, p, setts, flags, earth, -4f);
-        return high < 0.1f ? new Spot(new Vector3(p.x, high, p.y), -4f, -4f, -4f, -4f) : new Spot(new Vector3(p.x, high, p.y), flags, setts, earth, field);
+        if (high < 0.1f) return new Spot(new Vector3(p.x, high, p.y), -4f, -4f, -4f, -4f);
+        var strip = field > -4f ? CastleFields.At(plan, p) : default;
+        return new Spot(new Vector3(p.x, high, p.y), flags, setts, earth, field, strip.strips, strip.furlong);
     }
 
     static float Inside(Vector2[] ring, Vector2 p)
@@ -175,18 +178,35 @@ public sealed class CastlePaving
         {
             if (left.TrueForAll(s => s.Of(what) <= 0f)) continue;
             var held = Side(left, what, true);
-            if (held.Count > 2) Face(held, what, seen, over);
+            if (held.Count > 2 && what == Laid.Field) Stripes(held, seen, over);
+            else if (held.Count > 2) Face(held, what, seen, over);
             left = Side(left, what, false);
         }
     }
 
-    static List<Spot> Side(List<Spot> of, Laid what, bool within)
+    void Stripes(List<Spot> left, CastleSeen seen, float over)
+    {
+        float least = float.MaxValue, most = float.MinValue;
+        foreach (var s in left) (least, most) = (Mathf.Min(least, s.strips), Mathf.Max(most, s.strips));
+        bool one = left[0].furlong != 0 && left.TrueForAll(s => s.furlong == left[0].furlong);
+        for (int line = Mathf.CeilToInt(least); one && line < most && left.Count > 2; line++)
+        {
+            var before = Side(left, s => line - s.strips, true);
+            if (before.Count > 2) Face(before, Laid.Field, seen, over);
+            left = Side(left, s => line - s.strips, false);
+        }
+        if (left.Count > 2) Face(left, Laid.Field, seen, over);
+    }
+
+    static List<Spot> Side(List<Spot> of, Laid what, bool within) => Side(of, s => s.Of(what), within);
+
+    static List<Spot> Side(List<Spot> of, System.Func<Spot, float> how, bool within)
     {
         var kept = new List<Spot>();
         for (int k = 0; k < of.Count; k++)
         {
             Spot a = of[k], b = of[(k + 1) % of.Count];
-            float u = a.Of(what), v = b.Of(what);
+            float u = how(a), v = how(b);
             if (u > 0f == within) kept.Add(a);
             if (u > 0f != v > 0f) kept.Add(Spot.Between(a, b, u / (u - v)));
         }

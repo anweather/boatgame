@@ -9,8 +9,8 @@ public sealed class CastleLooks
 
     public static string Of(CastleStuff stuff) => stuff switch
     {
-        CastleStuff.Ashlar => CityLooks.SaltCourse,
-        CastleStuff.Rubble or CastleStuff.Rock => CityLooks.LimedGrey,
+        CastleStuff.Ashlar => CityLooks.DressedCourse,
+        CastleStuff.Rubble or CastleStuff.Rock => CityLooks.RoughCourse,
         CastleStuff.Plaster => CityLooks.Limewash,
         CastleStuff.Timber => CityLooks.DarkWood,
         CastleStuff.Slate => CityLooks.ShellOld,

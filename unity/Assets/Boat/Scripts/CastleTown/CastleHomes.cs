@@ -112,7 +112,7 @@ public sealed partial class CastleHomes
         if (f - was < 0.02f) return;
         m.Use(CastleStuff.Planks, timber, CastleSeen.Close);
         m.Box(-w, w, y - 0.02f, y, was, f, CastleMason.Side.Top | CastleMason.Side.Back);
-        m.Use(CastleStuff.Timber, timber, CastleSeen.Close);
+        m.Use(CastleStuff.Timber, timber, CastleSeen.Near);
         bool solid = m.solid;
         m.solid = false;
         for (float x = -w + 0.14f; x <= w - 0.1f; x += (2f * w - 0.28f) / Mathf.Max(3f, Mathf.Round(w * 2f / 0.9f)))

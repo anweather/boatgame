@@ -1876,8 +1876,10 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleLand.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleLife.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleLifeStreets.cs"                      Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleLimes.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleLine.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleMason.cs"                            Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleMasonPanels.cs"                      Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleMasonWalls.cs"                       Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleNoise.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastlePlan.cs"                             Module="castletown" />

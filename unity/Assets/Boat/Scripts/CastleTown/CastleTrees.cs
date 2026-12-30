@@ -103,9 +103,6 @@ public static class CastleTrees
         void One(Vector2 p, float high, int step, CastleWood kind = CastleWood.Oak) => made.Add(new CastleTree(p, plan.ground.High(p) - 0.1f, high, kind, step));
         for (int i = 0; i < 9; i++)
             for (int j = 0; j < 5; j++) One(new Vector2(196f + i * 8.5f + (Seeded.Unit(5, i, j, 1) - 0.5f) * 1.6f, -240f + j * 8.5f + (Seeded.Unit(5, i, j, 2) - 0.5f) * 1.6f), 4.4f + Seeded.Unit(5, i, j, 3) * 1.6f, 95, CastleWood.Fruit);
-        for (int k = 0; k < 11; k++)
-            for (int s = -1; s <= 1; s += 2) One(new Vector2(-172f - k * 13f, s * 10.5f), 8.4f + 1.4f * Seeded.Unit(6, k, s + 1), 91);
-        foreach (var (x, z) in new[] { (-250f, 50f), (-262f, 58f), (-244f, -42f), (-300f, -78f), (-306f, 74f), (-196f, -30f), (-206f, 34f), (-312f, -48f), (-318f, 50f), (-208f, 108f), (-178f, 74f), (-250f, -116f) }) One(new Vector2(x, z), 7.5f + 3f * Seeded.Unit(8, (int)x, (int)z), 91);
         foreach (var (at, high) in plan.bushes) One(at, high, 95, CastleWood.Bush);
         foreach (var p in CastleLife.Gaps(plan))
             if (Seeded.Unit(9, (int)(p.x * 3f), (int)(p.y * 3f)) < 0.42f) One(p, 4.2f + 4f * Seeded.Unit(10, (int)(p.x * 3f), (int)(p.y * 3f)), 93, Seeded.Unit(11, (int)(p.x * 3f), (int)(p.y * 3f)) < 0.55f ? CastleWood.Fruit : CastleWood.Oak);

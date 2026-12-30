@@ -7,10 +7,13 @@ public enum CastleCrop : byte { None, Wheat, Barley, Stubble, Beans, Ploughed, F
 public readonly struct CastleFieldAt
 {
     public readonly CastleCrop crop;
-    public readonly float within, edge, tone;
+    public readonly float within, edge, tone, strips;
+    public readonly int furlong;
 
-    public CastleFieldAt(CastleCrop crop, float within, float edge, float tone)
+    public CastleFieldAt(CastleCrop crop, float within, float edge, float tone, float strips, int furlong)
     {
+        this.strips = strips;
+        this.furlong = furlong;
         this.crop = crop;
         this.within = within;
         this.edge = edge;
@@ -76,7 +79,7 @@ public sealed class CastleFields
         float along = f.across ? by.x : by.y, edge = Mathf.Min(Mathf.Min(by.x, Long - by.x), Mathf.Min(by.y, Broad - by.y)) - Balk;
         int strip = Mathf.FloorToInt(along / Strip);
         float within = Mathf.Repeat(along / Strip, 1f);
-        return new CastleFieldAt(f.Of(strip), within, Mathf.Min(edge, Mathf.Min(within, 1f - within) * Strip - 0.25f), Seeded.Unit(86, f.i * 64 + strip, f.j));
+        return new CastleFieldAt(f.Of(strip), within, Mathf.Min(edge, Mathf.Min(within, 1f - within) * Strip - 0.25f), Seeded.Unit(86, f.i * 64 + strip, f.j), along / Strip, 1 + (f.i + 64) * 256 + f.j + 64);
     }
 
     public static CastleFieldAt At(CastlePlan plan, Vector2 p)
@@ -84,7 +87,7 @@ public sealed class CastleFields
         float inside = CastleGrounds.Field(plan, p);
         if (inside < -1f) return default;
         var at = Asked(p);
-        return new CastleFieldAt(at.crop, at.within, Mathf.Min(at.edge, inside), at.tone);
+        return new CastleFieldAt(at.crop, at.within, Mathf.Min(at.edge, inside), at.tone, at.strips, at.furlong);
     }
 
     bool Grows(Vector2 p, out CastleFieldAt at)
@@ -115,7 +118,7 @@ public sealed class CastleFields
         float length = f.across ? Broad : Long, wide = f.across ? Long : Broad;
         m.Set(CastleMason.Flat);
         m.solid = false;
-        Rows(f, length, wide, 0.95f, 3.1f, CastleSeen.Close, true);
+        Rows(f, length, wide, 0.95f, 3.1f, CastleSeen.Near, true);
         Rows(f, length, wide, Strip * 0.5f, 7.75f, CastleSeen.Far, false);
         Rows(f, length, wide, Strip * 0.5f, 3.1f, CastleSeen.Close, false);
         m.solid = true;

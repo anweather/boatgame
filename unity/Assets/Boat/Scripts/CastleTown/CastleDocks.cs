@@ -21,10 +21,14 @@ public sealed class CastleDocks
 
     public void Lay()
     {
+        (m.panels, m.panelled) = (plan.ground.High, CastleSeen.Away);
+        m.wear = p => (byte)(CastleMason.Plain - 84f * Mathf.Clamp01(1f - (p.y + 0.6f) / 3f));
         Edges();
         LightWall(CastleLine.Pairs(plan.recipe.docks.wall));
         LightWall(CastleLine.Pairs(plan.recipe.docks.south));
         WaterGate();
+        (m.panels, m.panelled) = (null, CastleSeen.Far);
+        m.wear = null;
         foreach (float z in new[] { -40f, -70f }) Jetty(z);
         Ships();
         OnTheQuay();

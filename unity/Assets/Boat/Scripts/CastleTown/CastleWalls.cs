@@ -20,6 +20,7 @@ public sealed partial class CastleWalls
     public void Lay()
     {
         m.trim = Dressed;
+        m.panels = plan.ground.High;
         var town = plan.recipe.town;
         var hold = plan.recipe.castle;
         m.step = 1;
@@ -32,6 +33,7 @@ public sealed partial class CastleWalls
             m.step = (byte)(gate.ofCastle ? 1 : 4);
             new CastleGatehouse(plan, m, gate).Lay();
         }
+        m.panels = null;
         m.step = 0;
     }
 
@@ -207,10 +209,10 @@ public sealed partial class CastleWalls
         }
         for (int k = 1; k < sides; k += 3)
             for (float h = y - 4.8f; h > low + 5.5f; h -= 4.2f) RoundSlit(r, (k + (int)(h * 0.5f) % 3) * 360f / sides + 11f, h);
-        bool boards = ofCastle ? corner % 4 == 2 : corner % 5 == 3;
+        bool boards = ofCastle ? corner % 4 == 2 : corner % 3 == 0;
         if (boards) Hoarding(r, y, p => CrossedByWalk(wall, corner, at + Turned(p)));
         if (Seeded.Unit(64, corner, ofCastle ? 1 : 0) < 0.3f) TowerIvy(r, low, y, 200f + 90f * Seeded.Unit(65, corner));
-        if (boards || (ofCastle ? corner % 2 == 0 : corner % 3 == 1)) Hat(boards ? r + 1.25f : r, y, r);
+        if (boards || (ofCastle ? corner % 2 == 0 : corner % 3 != 2)) Hat(boards ? r + 1.25f : r, y, r);
     }
 
     void Founded(float r, float low)

@@ -41,6 +41,7 @@ public sealed class CastleWard
                 things.Lamp();
             }
         Parapet();
+        new CastleLimes(plan, m).Lay();
     }
 
     void Hall(Vector2 at, Vector2 facing, float w, float d, float high, int bays)
