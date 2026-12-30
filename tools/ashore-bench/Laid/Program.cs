@@ -160,6 +160,11 @@ public static class Program
             SquaresAsked.Pieces(args[1]);
             return 0;
         }
+        if (args[0] == "worn-wait")
+        {
+            WornWait.Say();
+            return 0;
+        }
         if (args[0] == "squares")
         {
             SquaresAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args[3]);
@@ -186,6 +191,7 @@ public static class Program
         }
         GorgeSwitch.On = args.Contains("--gorge");
         PlaceScene.River = args.Contains("--river");
+        PlaceScene.Worn = args.Contains("--worn");
         GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();

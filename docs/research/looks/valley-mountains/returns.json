@@ -1,0 +1,27 @@
+{
+ "brief": 552,
+ "branch": "feature/1770-valley-mountains",
+ "ready": true,
+ "page": null,
+ "look": [
+  "1-shore-cliff.jpg",
+  "2-from-the-meadow.jpg",
+  "5-from-the-north.jpg"
+ ],
+ "wrong": [
+  "Never opened in Unity: not walked, no frame measured.",
+  "The valley side is nearly all bare rock, with no turf on its ledges.",
+  "The island's fire still takes its heights from the file, so on a worn slope a flame would float or sink.",
+  "The wait grows by 1.5 s for the ground, 1.1 to 3.0 s in all.",
+  "The rock right beside the fall is still smooth and grey.",
+  "New boulders lie on the beach under the shore cliff."
+ ],
+ "next": [
+  "Open it on the PC with -river-to-follow -worn-valley -broken-cliffs; measure the frame in the meadow and the wait.",
+  "Give the island's fire the worn ground.",
+  "Turf on the ledges of the valley side.",
+  "Let spurs and scree run out onto the valley floor, as the user has allowed; it is still held as it was.",
+  "Keep the worn heights as a file, if the wait matters."
+ ],
+ "ask": "The valley side of the mountains is now almost all bare cliff, because it is that steep in your own plan. Should it stay so, or be greener, with a gentler wall?"
+}

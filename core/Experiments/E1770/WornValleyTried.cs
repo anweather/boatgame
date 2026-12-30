@@ -1,0 +1,34 @@
+// The valley isle's worn mountains (#1770, -worn-valley) worked out alone, in seconds: their heights before and after as raw floats, for the pictures and the measures of worn.py. dotnet run --project core/Experiments/E1770 -c Release -- worn-valley <folder> [name=value ...]
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+public static class WornValleyTried
+{
+    public static void Run(string folder, string[] more)
+    {
+        var dress = ValleyIsleDress.Of(IsleFileGround.Read("unity/Assets/StreamingAssets/ValleyIsle").Eased(true));
+        var eased = IsleFileGround.Read("unity/Assets/StreamingAssets/ValleyIsle").Eased(true);
+        double began = Program.Spent();
+        var v = new WornValley(eased, dress.places.Select(p => p.at).ToList(), a =>
+        {
+            foreach (var one in more.Where(m => char.IsLower(m[0])).Select(m => m.Split('='))) typeof(AgesAsked).GetField(one[0]).SetValue(a, int.Parse(one[1]));
+        });
+        Console.WriteLine($"worn in {(Program.Spent() - began) / 1000.0:0.00} s of work; {v.wide} wide; peak {eased.Peak:0.0} to {v.ground.Peak:0.0} m; worn share {100.0 * v.share.Count(s => s > 0.5f) / v.share.Count(_ => true):0.0}% of the square");
+        foreach (var s in v.summits) Console.WriteLine($"summit {s.x:0},{s.y:0}: {eased.HeightAt(s):0.0} to {v.ground.HeightAt(s):0.0} m");
+        void Put(string name, float[] f)
+        {
+            var b = new byte[f.Length * 4];
+            Buffer.BlockCopy(f, 0, b, 0, b.Length);
+            File.WriteAllBytes(Path.Combine(folder, name + ".f32"), b);
+        }
+        Put("was", eased.Metres());
+        Put("now", v.ground.Metres());
+        Put("share", v.share);
+        Put("form", v.form);
+        Put("scree", v.scree);
+        Put("ages", v.ages.ground.Select(g => g / 65536f).ToArray());
+        File.WriteAllBytes(Path.Combine(folder, "looks.u8"), Enumerable.Range(0, eased.w * eased.h).Select(k => (byte)v.ground.LookOf(k % eased.w, k / eased.w)).ToArray());
+    }
+}

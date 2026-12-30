@@ -34,6 +34,28 @@ public static class ValleyRiver
         ("east river", new Vector2[] { new(778f, 70f), new(759f, 57f), new(699f, 49f), new(639f, 30f), new(579f, 18f), new(530f, 10f), new(496f, 5f), new(466f, 1f), new(446f, -8f), new(434f, -18f) }, 120f),
     };
 
+    public static float Away(Vector2 p, bool mainAlone = false)
+    {
+        float nearest = float.MaxValue;
+        void Line(int many, Func<int, Vector2> at)
+        {
+            for (int k = 1; k < many; k++)
+            {
+                Vector2 from = at(k - 1), way = at(k) - from;
+                nearest = Mathf.Min(nearest, (p - from - way * Mathf.Clamp01(Vector2.Dot(p - from, way) / way.sqrMagnitude)).magnitude);
+            }
+        }
+        foreach (var asked in mainAlone ? new[] { Down } : new[] { Down, Out, East, West }) Line(asked.Length, k => asked[k].at);
+        if (!mainAlone)
+            foreach (var (_, line, _) in Others) Line(line.Length, k => line[k]);
+        foreach (var (at, half, off) in new[] { (Lake, LakeHalf, 0f), (ReedLake, new Vector2(33f, 30f), 0f), (RockAt, new Vector2(RockHalf.x * 0.92f, 20f), 21f) })
+        {
+            var d = p - at;
+            nearest = Mathf.Min(nearest, off + new Vector2(Mathf.Max(Mathf.Abs(d.x) - half.x, 0f), Mathf.Max(Mathf.Abs(d.y) - half.y, 0f)).magnitude);
+        }
+        return nearest;
+    }
+
     public static RiverLand Of(Func<Vector2, float> before, Func<Vector2, bool> sea = null)
     {
         var main = new RiverCourse("river", Seed, Down);

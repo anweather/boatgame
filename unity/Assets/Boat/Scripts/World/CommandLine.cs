@@ -338,7 +338,7 @@ public static class CommandLine
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
         new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it, then the chapters of FormChapters, all when none are named)"),
-        new("-river-to-follow", "landplan", "off: the valley isle's river is a stripe painted on its ground (on: a river from its spring to the sea with pools, riffles, falls, a lake, banks and a mouth, and the isle's beaches gentler; the longest streams of the ordinary islands rivers by the same rules, and from afar every stream a line of water and gravel)", "#1756"),
+        new("-river-to-follow", "landplan", "off: the valley isle's river is a stripe painted on its ground (on: a river from its spring to the sea with pools, riffles, falls, a lake, banks and a mouth, and the isle's beaches gentler; the longest streams of the ordinary islands rivers by the same rules, and from afar every stream a line of water and gravel)", "#1756"), new("-worn-valley", "landplan", "off: the valley isle's mountains are the file's, smooth (on: worn by thousands of years of water, with gullies, spurs and cliffs of broken rock)", "#1770"),
         new("-running-sand", "land", "on (D66); -not running-sand: the sand of a beach lies still in any wind"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),

@@ -126,6 +126,7 @@ public sealed partial class GroundStep : RaisingStep
         });
         var g = island.Of<Made>();
         var areas = laying?.Result;
+        if (!BrokenCliffsStep.On && IsleFileGround.WornUnder(made) is { } worn) (areas ??= new List<FineArea>()).AddRange(worn.Scarps(plan.centre, step));
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);

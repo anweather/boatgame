@@ -50,7 +50,9 @@ public sealed class ValleyIsleDress
     public readonly IslandNature nature;
     public readonly Color[] outside;
     public readonly List<ValleyPlace> places = new();
-    readonly IsleFileGround ground;
+    IsleFileGround ground;
+
+    public void Wear() => ground = WornValley.Of(ground, places.ConvertAll(p => p.at));
 
     public static bool Dressed(MadeLook look) => look == MadeLook.Beach || look == MadeLook.Low || look == MadeLook.Mid || look == MadeLook.Field;
 
@@ -104,9 +106,10 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 
-    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false)
+    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false)
     {
         var dress = Of(IsleFileGround.Read(folder).AsItLies(river));
+        if (worn) dress.Wear();
         world.ValleyGround = river ? Rivered(dress.Ground) : dress.Ground;
         return dress;
     }

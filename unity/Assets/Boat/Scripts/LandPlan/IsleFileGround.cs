@@ -50,6 +50,7 @@ public sealed partial class IsleFileGround : IMadeGround
         this.keptHalf = keptHalf;
         this.blend = blend;
         inland = of.Inland();
+        Worn = of.Worn;
     }
 
     public IsleFileGround Dressed(Color[] outside, float keptHalf, float blend = 0f) => new IsleFileGround(this, outside, keptHalf, blend);

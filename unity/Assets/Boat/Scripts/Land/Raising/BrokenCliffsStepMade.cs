@@ -154,7 +154,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
     {
         var page = CliffLayersSwitch.On ? asked.page : null;
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves);
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf);
         return new IslandCliffs(cliffs);
@@ -165,6 +165,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
+
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
         return asked;
     }

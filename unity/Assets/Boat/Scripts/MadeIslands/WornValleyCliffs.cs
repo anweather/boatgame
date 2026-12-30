@@ -1,0 +1,43 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// What the broken cliffs ask of the valley isle worn by the ages (#1770, -worn-valley): dark flows of basalt as the crag over the river's spring is, the river and its lakes, the tarn, the five places and whatever grows spared. Without that switch the isle is not answered for and keeps the file's smooth rock.
+public static class WornValleyCliffs
+{
+    public const float MainLeft = 36f, OtherLeft = 15f, Spared = 8f, WaterClear = 20f, SteepNear = 0.7f, Fades = 2.2f;
+
+    public static bool Is(IMadeGround made) => IsleFileGround.WornUnder(made) != null;
+
+    static bool Left(Vector2 at) => ValleyRiver.Away(at, true) < MainLeft || ValleyRiver.Away(at) < OtherLeft;
+
+    public static CliffsAsked For(IslandPlan plan, List<Vector2> trees, List<Vector2> palms, float[] heights, int n, float step)
+    {
+        var kept = new List<KeptRound>();
+        float half = plan.half;
+        void Round(Vector2 at, float high, float whole, float fades, bool stays) => kept.Add(new KeptRound(new Vector3(at.x, high, at.y), whole, fades, stays));
+        for (int j = 2; j < n - 2; j++)
+            for (int i = 2; i < n - 2; i++)
+            {
+                int k = j * n + i;
+                var at = new Vector2(i * step - half, j * step - half);
+                float away = ValleyRiver.Away(at);
+                if (away < WaterClear)
+                {
+                    Round(at, heights[k], step * 0.75f, Fades, false);
+                    continue;
+                }
+                float steepest = Mathf.Max(Mathf.Abs(heights[k + 2] - heights[k - 2]), Mathf.Abs(heights[k + 2 * n] - heights[k - 2 * n])) / (4f * step);
+                if (steepest < SteepNear) continue;
+                if (away < OtherLeft + Spared || ValleyRiver.Away(at, true) < MainLeft + Spared || MadeLooks.Water(plan.made.GroundAt(at))) Round(at, heights[k], step * 0.75f, Fades, false);
+            }
+        bool Turfed(Vector2 at)
+        {
+            int k = Mathf.FloorToInt((at.y + half) / step) * n + Mathf.FloorToInt((at.x + half) / step);
+            float x = (heights[k + 1] - heights[k] + heights[k + n + 1] - heights[k + n]) * 0.5f, y = (heights[k + n] - heights[k] + heights[k + n + 1] - heights[k + 1]) * 0.5f;
+            return x * x + y * y < WornValley.CliffFrom * WornValley.CliffFrom * step * step;
+        }
+        foreach (var at in trees) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, false);
+        foreach (var at in palms) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, true);
+        return new CliffsAsked { rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = plan.made.Look(MadeLook.High), leaves = at => Left(at) || Turfed(at) };
+    }
+}
