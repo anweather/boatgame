@@ -1189,6 +1189,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkAsLivedTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HandFirstTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkRoundTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PassengerAshoreTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PassengerVoyageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalesTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitiesSpeakTests.cs" Project="islandmaker" Why="it uses the places and the talk" />

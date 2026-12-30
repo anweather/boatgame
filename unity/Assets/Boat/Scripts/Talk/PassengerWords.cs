@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 
-// What somebody who sails along on the crew's raft says (-somebody-comes, Passenger), and what those who wait for them say when they meet: each line by who says it and when, with a name of its own that is told and saved instead of the words, so that a line can be added without changing what an old save means. Keo of the near village says No before everything, and Yes once: at the sight of the shore. The old net-mender of home has told of a whale for forty years, and leaves out that there were two in the canoe. Two short sentences or so, about what is there; nothing of how the game is played. A line that needs something says only what the crew has done on this very voyage.
-public enum PassengerSays { Asks, AsksOnce, Boards, Rock, Seals, Gulls, Mast, Isle, Sail, Whale, Shore, ShoreAgain, Rain, Night, Swell, Beside, Rudder, Alone, GivesBack, Other, OtherRowed, OtherSteered, OtherSwam, OtherSat, Fell, Hauled, Climbed, Over, Righted, WrongShore, Lands, LandsAgain, NotToday, Stays, StaysSteered, AsksHome, Own, Met, MetAgain }
+// What somebody who sails along on the crew's raft says (-somebody-comes, Passenger), and what those who wait for them say when they meet: each line by who says it and when, with a name of its own that is told and saved instead of the words, so that a line can be added without changing what an old save means. Keo of the near village says No before everything, and Yes once: at the sight of the shore. The old net-mender of home has told of a whale for forty years, and leaves out that there were two in the canoe. Two short sentences or so, about what is there; nothing of how the game is played. Home's weaver, who wants to see a shore the crew was told of (PassengerWants), names every colour and believes none that others name; their mother gets the tale of it. A line that needs something says only what the crew has done on this very voyage.
+public enum PassengerSays { Asks, AsksOnce, Boards, Rock, Seals, Gulls, Mast, Isle, Sail, Whale, Shore, ShoreAgain, Rain, Night, Swell, Beside, Rudder, Alone, GivesBack, Other, OtherRowed, OtherSteered, OtherSwam, OtherSat, Fell, Hauled, Climbed, Over, Righted, WrongShore, Lands, LandsAgain, NotToday, Stays, StaysSteered, AsksHome, Own, Met, MetAgain, There, After, ThisWillDo, Waits, CallsAfter, WasLeft, InTheMorning, Agreed, Morning, MetGlad, MetNot }
 
 public sealed class PassengerLine
 {
+    public static readonly string[] Names = { "keo", "mender", "weaver" };
+
     public readonly int who;
     public readonly PassengerSays when;
     public readonly string name, words;
@@ -14,15 +16,17 @@ public sealed class PassengerLine
         this.who = who;
         this.when = when;
         this.words = words;
-        name = $"{PassengerWords.Names[who]}-{when}-{number}".ToLowerInvariant();
+        name = $"{Names[who]}-{when}-{number}".ToLowerInvariant();
     }
+
+    public PassengerLine(int who, PassengerSays when, string of, string words) : this(who, when, 0, words) => name = $"{Names[who]}-{when}-{of}".ToLowerInvariant();
 }
 
 public static class PassengerWords
 {
-    public const int Keo = 0, NetMender = 1, Many = 2;
+    public const int Keo = 0, NetMender = 1, Weaver = 2, Many = 3;
 
-    public static readonly string[] Names = { "keo", "mender" };
+    public static string[] Names => PassengerLine.Names;
 
     static readonly Dictionary<string, PassengerLine> byName = new();
     static readonly Dictionary<(int, PassengerSays), List<PassengerLine>> byWhen = new();
@@ -51,6 +55,10 @@ public static class PassengerWords
         KeosAtSea();
         TheMendersAshore();
         TheMendersAtSea();
+        TheWeaversAshore();
+        TheWeaversAtSea();
+        foreach (var want in PassengerWants.All)
+            foreach (var line in new[] { want.asks, want.there, want.after }) byName.Add(line.name, line);
     }
 
     static void KeosAshore()
@@ -66,6 +74,9 @@ public static class PassengerWords
         Add(Keo, PassengerSays.AsksHome, "No, I don't miss it. I only want to see if it's all still there. Are you going?", "He sang all night. Are you going over there? Today?");
         Add(Keo, PassengerSays.Met, "You? Over all that? Come here, you have got longer! There is a verse in this.");
         Add(Keo, PassengerSays.MetAgain, "You smell of fish. Was he singing?");
+        Add(Keo, PassengerSays.InTheMorning, "In the morning! I'll be here first. No, before that.", "No, not in the dark. In the morning. I'll be standing here.");
+        Add(Keo, PassengerSays.Agreed, "Yes? No, I won't sleep. I'll bring nuts.");
+        Add(Keo, PassengerSays.Morning, "No, I haven't been here long. Only since it was dark.", "I've got everything. No, don't look, it's mostly nuts.");
     }
 
     static void KeosAtSea()
@@ -112,6 +123,9 @@ public static class PassengerWords
         Add(NetMender, PassengerSays.AsksHome, "I have lost it twice and won it once, and one should stop there. Is there room, going back?", "There is always a hole, and nobody over there to mend it. Are you going?");
         Add(NetMender, PassengerSays.Met, "You are late. ...It was a log.");
         Add(NetMender, PassengerSays.MetAgain, "Well? ...A log. I said so.");
+        Add(NetMender, PassengerSays.InTheMorning, "In the morning. At my age one is up anyhow.", "Not tonight, I would only sit there and tell it. In the morning.");
+        Add(NetMender, PassengerSays.Agreed, "Good. Then I shall go and not sleep.");
+        Add(NetMender, PassengerSays.Morning, "I have brought the good net. He will say it is a bad one.", "There you are. The sea was up before you.");
     }
 
     static void TheMendersAtSea()
@@ -141,5 +155,52 @@ public static class PassengerWords
         Add(NetMender, PassengerSays.Over, "It was like this! It was just like this!");
         Add(NetMender, PassengerSays.Righted, "There. Now she has done it, and need not do it again.");
         Add(NetMender, PassengerSays.Own, "It was about here, the eye. Or there. The water has been moved.", "We were two in that canoe. I say one, it is shorter.", "Forty years, and it is only this far.", "There was more sea in those days. Or we were slower.");
+    }
+
+    static void TheWeaversAshore()
+    {
+        Add(Weaver, PassengerSays.AsksOnce, "You need not say it now. I am good at waiting, I weave.");
+        Add(Weaver, PassengerSays.WasLeft, "The fishers fetched me home, that other time. I am not angry. I have brought more to eat, only.");
+        Add(Weaver, PassengerSays.WrongShore, "It is not the one I meant. I stay with her, go on, look round.");
+        Add(Weaver, PassengerSays.Lands, "Wait. Let me look at it first, with nobody on it.", "Give me a moment here. It will not take long.");
+        Add(Weaver, PassengerSays.ThisWillDo, "Not the one I asked for. But since we are here, I want something of this one too.");
+        Add(Weaver, PassengerSays.Waits, "I am done. I sit here with her, take your time.", "That was mine. Now you, I am not in a hurry.");
+        Add(Weaver, PassengerSays.CallsAfter, "Wait! There is one of us still standing here!");
+        Add(Weaver, PassengerSays.LandsAgain, "There is my mother. She will want it from the end.", "Home. It has one more colour than this morning.");
+        Add(Weaver, PassengerSays.NotToday, "Then another time. I have seen a new blue, that is something.");
+        Add(Weaver, PassengerSays.InTheMorning, "In the morning, when one can tell the colours. I shall be here.", "Not now, it is all one grey. In the morning.");
+        Add(Weaver, PassengerSays.Agreed, "Then I shall pack. It is one bag, and I shall pack it three times.");
+        Add(Weaver, PassengerSays.Morning, "Good morning. The sea is four blues, I have had time to count.", "I was early. I have mended your mooring line while I stood here.");
+        Add(Weaver, PassengerSays.MetGlad, "You smell of somewhere. Sit down, and tell it from the end.", "Your sleeves are wet. Then it was good.");
+        Add(Weaver, PassengerSays.MetNot, "Nothing? Then you know where it is not. Sit down.", "I see it on you. Eat first.");
+    }
+
+    static void TheWeaversAtSea()
+    {
+        Add(Weaver, PassengerSays.Boards, "Who tied this one? It holds, but it is not happy.", "I sit where I can see the water. It changes, and nobody writes it down.");
+        Add(Weaver, PassengerSays.Rock, "There is a rock, and they will tell you it is grey. Look at it. Grey!", "That stone has a green hem. The sea sewed it on.", "Something dark stands there. It is not black, it is very deep brown.", "Another stone. It sits there as if somebody were about to weave it.");
+        Add(Weaver, PassengerSays.Seals, "That stone is wearing something. ...It looked at me.", "Seals. I would give a good deal for that coat, and so would they.", "The old one on top has my mother's way of not looking.");
+        Add(Weaver, PassengerSays.Gulls, "All those birds, and one thread between them. See how they turn?", "White birds. From below they are blue. Look.", "They are at it again, over there. Nobody ever tells them it is enough.");
+        Add(Weaver, PassengerSays.Mast, "Somebody's mast. The rope on it has gone the best colour, and nobody has it.", "A mast by itself. I should not like to know the rest.");
+        Add(Weaver, PassengerSays.Isle, "Land, there. From here it is blue, and when one gets there it is not.", "An island. It has an edge like torn cloth.");
+        Add(Weaver, PassengerSays.Sail, "A sail. Badly dyed, and it goes well all the same.", "Look at that seam. One can see it from here.");
+        Add(Weaver, PassengerSays.Whale, "The sea has a seam there. ...It is opening.", "That back. It has no colour at all, it borrows.");
+        Add(Weaver, PassengerSays.Shore, "There it is. Nobody told me it would have that colour.", "That is it. Say nothing, I want to see it get bigger.");
+        Add(Weaver, PassengerSays.ShoreAgain, "I can see our smoke. It is violet. I never knew.");
+        Add(Weaver, PassengerSays.Rain, "Now everything has the one colour. It is restful.", "Let it rain. My cloth has been through worse, and I made it.");
+        Add(Weaver, PassengerSays.Night, "At night there is only one thread left, and that is the wake.", "I know it is dark. I am looking at which dark.", "My mother is telling them where I am, and getting it wrong.", "One star fell in. Did you hear it? I did not either.");
+        Add(Weaver, PassengerSays.Swell, "I am green, am I not? Which one?", "Talk about something dry.");
+        Add(Weaver, PassengerSays.Beside, "Sit close. Two threads hold where one goes.", "Yes, there. It is only until the sea has finished.");
+        Add(Weaver, PassengerSays.Other, "Your friend looks where they are going. You look at your friend. It works.", "Do not turn round. Your friend is humming, and does not know it.");
+        Add(Weaver, PassengerSays.OtherRowed, "Your friend pulls as I weave. Not hard, only again.", "Look at your friend's back. That is a person who has decided.");
+        Add(Weaver, PassengerSays.OtherSteered, "Your friend steers a straight line. Look behind us, it is nearly cloth.", "Your friend asks the sail before turning. I noticed.");
+        Add(Weaver, PassengerSays.OtherSwam, "Your friend has been in the sea. The shirt is a better colour for it.");
+        Add(Weaver, PassengerSays.OtherSat, "Your friend has sat so still that I began to count the threads.", "Your friend rests well. That is a craft too.");
+        Add(Weaver, PassengerSays.Fell, "It is warm! It is green down here, all the way down!");
+        Add(Weaver, PassengerSays.Hauled, "Thank you. You have good hands. Let me look at them later.", "Did you see that green? From above one has no idea.");
+        Add(Weaver, PassengerSays.Climbed, "I got a leg over. It was not beautiful.");
+        Add(Weaver, PassengerSays.Over, "I have a rope! Everybody take a rope!");
+        Add(Weaver, PassengerSays.Righted, "So that is her other side. She should have it dyed.");
+        Add(Weaver, PassengerSays.Own, "Everybody says the sea is blue. I have stopped going to supper with them.", "My father could not sit still. My mother can. I got one leg of each.", "I have been at that loom since I was nine. It has never once gone anywhere.", "If I had a boat I would only look over the side of it.", "I dreamt once that the loom was a boat. It sank, and the cloth came out lovely.", "Somebody ought to weave this. Not me. It would never keep still.", "What is that colour, there, where the wave bends? I have eleven words, and it is none of them.");
     }
 }

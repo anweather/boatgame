@@ -14,6 +14,8 @@ public class PassengerAliveTests
     static HomeVillageAlive home;
     static NearVillageAlive near;
     static PassengerAlive alive;
+    static PeopleRows rows;
+    static Dictionary<string, PersonFrame> frames;
 
     static string People(string file)
     {
@@ -25,8 +27,8 @@ public class PassengerAliveTests
     [OneTimeSetUp]
     public void Made()
     {
-        var rows = new PeopleRows(File.ReadAllText(People("people.txt")), File.ReadAllText(People("parts.txt")));
-        var frames = PersonFrame.Read(File.ReadAllText(People("bodies.txt")));
+        rows = new PeopleRows(File.ReadAllText(People("people.txt")), File.ReadAllText(People("parts.txt")));
+        frames = PersonFrame.Read(File.ReadAllText(People("bodies.txt")));
         home = HomeVillageAlive.Of(IslandPlan.Home(World1), rows, frames, 1);
         near = new NearVillageAlive(new NearIsleLaid().Plan, new Vector2(4200f, 900f), rows, frames, 50f, 1);
         alive = new PassengerAlive(rows, frames, World1);
@@ -51,7 +53,8 @@ public class PassengerAliveTests
         {
             this.who = who;
             (from, to) = (PassengerTold.OwnShore(who), PassengerTold.KinShore(who));
-            if (who != PassengerWords.Keo) rule.told.all[PassengerWords.Keo].voyages = 1;
+            if (who == PassengerWords.NetMender) rule.told.all[PassengerWords.Keo].voyages = 1;
+            if (who == PassengerWords.Weaver) s.told.Add(new ShoreHeardOf { key = 7, land = "mangrove", at = new Vector2(-9000f, 0f), half = 300f });
             for (int k = 0; k < 2; k++)
             {
                 g.villages[k] = VillageOf(k);
@@ -148,7 +151,7 @@ public class PassengerAliveTests
     [Test]
     public void AboardTheyStayOnTheirPlaceHoweverSheLies()
     {
-        foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender })
+        foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender, PassengerWords.Weaver })
             foreach (PassengerDoes does in Enum.GetValues(typeof(PassengerDoes)))
             {
                 var told = Doing(who, does);
@@ -180,7 +183,7 @@ public class PassengerAliveTests
     [Test]
     public void TheArmLiesAlongTheWayToWhatIsTold()
     {
-        foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender })
+        foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender, PassengerWords.Weaver })
             for (int bearing = 0; bearing < 360; bearing += 45)
             {
                 var told = Doing(who, PassengerDoes.Points);
@@ -205,8 +208,9 @@ public class PassengerAliveTests
         {
             var n = alive.Now(PassengerWords.Keo, told, g, world);
             float tall = alive.life.people[PassengerWords.Keo].frame.height;
-            Assert.That(n.at.y + tall * 0.93f, Is.InRange(0.1f, 0.5f));
-            float now = new Vector2(n.at.x - g.raft.at.x, n.at.z - g.raft.at.z).magnitude;
+            var head = n.at + n.Turned * Vector3.up * (tall * VillageLife.EyeHigh);
+            Assert.That(head.y, Is.InRange(0.05f, 0.35f));
+            float now = new Vector2(head.x - g.raft.at.x, head.z - g.raft.at.z).magnitude;
             Assert.LessOrEqual(now, far + 0.1f);
             far = now;
         }
@@ -236,5 +240,194 @@ public class PassengerAliveTests
         }
         Assert.Greater(seen, 200);
         Assert.LessOrEqual(close, seen / 50);
+    }
+
+    static PersonPose PoseOf(PersonFrame frame, LiveNow n) => Acting.Lay(new PersonPose(frame), n.act, n.actTime, n.seat);
+
+    static PersonActing acting;
+
+    static PersonActing Acting
+    {
+        get
+        {
+            if (acting != null) return acting;
+            var moves = new PersonMoves();
+            foreach (var f in Directory.GetFiles(People("Moves"), "*.bytes")) moves.Add(Path.GetFileNameWithoutExtension(f), File.ReadAllBytes(f));
+            return acting = new PersonActing(moves);
+        }
+    }
+
+    static Vector3 HandOf(PersonFrame frame, LiveNow n, int side) => n.at + n.Turned * PoseOf(frame, n).at[PersonBones.Hand(side)];
+
+    [Test]
+    public void HauledInTheirArmsAreInTheHandsThatHaulAndTheyEndOnHerLogs()
+    {
+        var told = Doing(PassengerWords.Keo, PassengerDoes.HoldsOn);
+        (told.all[PassengerWords.Keo].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(-0.7f, -0.7f));
+        var g = AtSea(Quaternion.identity);
+        var child = alive.life.people[PassengerWords.Keo].frame;
+        var was = Vector3.zero;
+        for (float since = 0f; since <= PassengerVoyage.HaulsFor; since += 0.1f)
+        {
+            told.hauledSince = 50.0 - since;
+            var n = alive.Now(PassengerWords.Keo, told, g, 50.0);
+            Assert.IsTrue(n.seen);
+            if (was != Vector3.zero) Assert.Less((n.at - was).magnitude, 0.35f, $"at {since:0.0}");
+            was = n.at;
+            float u = HandsAboard.Hauls(since);
+            if (since < 0.6f || u > 0.7f) continue;
+            var at = HandsAboard.HaulsAt(since, 1f);
+            var hands = g.raft.World(PassengerAlive.HaulerAt(told, -0.7f) + Quaternion.Euler(0f, 90f, 0f) * new Vector3(0f, at.y, -at.z));
+            var arms = (HandOf(child, n, 0) + HandOf(child, n, 1)) * 0.5f;
+            Assert.Less((arms - hands).magnitude, 0.22f, $"at {since:0.0}: {arms - hands}");
+        }
+        var up = g.raft.Local(was);
+        Assert.AreEqual(PassengerAlive.RaftHigh, up.y, 0.05f);
+        Assert.Less(Mathf.Abs(up.x), PassengerSeats.HalfWide);
+        Assert.AreEqual(PassengerVoyage.HaulsFor, HandsAboard.HaulsFor);
+    }
+
+    static (LiveNow kin, LiveNow came) Met(int who, float since)
+    {
+        var stood = new LiveNow { seen = true, share = 1f, act = PersonActs.Of("listening, standing"), at = new Vector3(3f, 1f, 4f), turn = 70f };
+        return PassengerMeets.At(who, stood, new Vector3(3.5f, 1f, 4.5f), KinOf(who).height, alive.life.people[who].frame.height, since);
+    }
+
+    static PersonFrame KinOf(int who) => VillageOf(PassengerTold.KinShore(who)).life.people[PassengersKept.MeetsThem(who, PassengerTold.KinShore(who))].frame;
+
+    [Test]
+    public void TheChildIsLiftedSwungRoundAndSetDownWithTwoHandsOnItsRibs()
+    {
+        float turned = 0f, highest = 0f, was = Met(PassengerWords.Keo, 0f).kin.turn;
+        var child = alive.life.people[PassengerWords.Keo].frame;
+        for (float since = 0f; since < PassengerMeets.SwungFor; since += 0.05f)
+        {
+            var (kin, came) = Met(PassengerWords.Keo, since);
+            turned += Mathf.DeltaAngle(was, kin.turn);
+            was = kin.turn;
+            highest = Mathf.Max(highest, came.at.y - 1f);
+            if (since < 0.8f || since > PassengerMeets.SwungFor - 0.7f) continue;
+            var ribs = came.at + came.Turned * Vector3.up * (PassengerMeets.Ribs * child.height);
+            for (int s = 0; s < 2; s++) Assert.Less((HandOf(KinOf(PassengerWords.Keo), kin, s) - ribs).magnitude, 0.24f, $"hand {s} at {since:0.00}: {Quaternion.Inverse(came.Turned) * (HandOf(KinOf(PassengerWords.Keo), kin, s) - ribs)}");
+        }
+        Assert.That(turned, Is.InRange(480f, 620f));
+        Assert.Greater(highest, 0.3f);
+        Assert.AreEqual(1f, Met(PassengerWords.Keo, PassengerMeets.SwungFor).came.at.y, 0.03f);
+    }
+
+    [Test]
+    public void TheOldOnesHoldEachOtherByTheArms()
+    {
+        var (kin, came) = Met(PassengerWords.NetMender, 3f);
+        PersonFrame his = KinOf(PassengerWords.NetMender), theirs = alive.life.people[PassengerWords.NetMender].frame;
+        Assert.AreEqual(180f, Mathf.Abs(Mathf.DeltaAngle(kin.turn, came.turn)), 0.5f);
+        foreach (var (a, fa, b, fb) in new[] { (kin, his, came, theirs), (came, theirs, kin, his) })
+            for (int s = 0; s < 2; s++)
+            {
+                var hand = HandOf(fa, a, s);
+                var pose = PoseOf(fb, b);
+                float near = float.PositiveInfinity;
+                for (int o = 0; o < 2; o++)
+                    for (int k = 0; k <= 10; k++)
+                        near = Mathf.Min(near, (hand - (b.at + b.Turned * Vector3.Lerp(pose.at[PersonBones.UpperArm(o)], pose.at[PersonBones.LowerArm(o)], k / 10f))).magnitude);
+                Assert.Less(near, 0.17f, $"hand {s}: {Quaternion.Inverse(b.Turned) * (hand - b.at)}, arms {pose.at[PersonBones.UpperArm(0)]} {pose.at[PersonBones.LowerArm(0)]} {pose.at[PersonBones.UpperArm(1)]} {pose.at[PersonBones.LowerArm(1)]}");
+            }
+        Assert.Greater(PassengerMeets.HeldFor, PassengerVoyage.SilentFor);
+    }
+
+    sealed class Shore
+    {
+        public readonly PassengerScene g = AtSea(Quaternion.Euler(0f, 40f, 0f));
+        public readonly PassengerTold told = Doing(PassengerWords.Weaver, PassengerDoes.Sits);
+
+        public static float Ground(Vector2 p) => (p.x - 118f) * 0.08f;
+
+        public Shore(WantKind kind, bool railed = false)
+        {
+            if (railed) g.raft = new ShipNow { there = true, at = new Vector3(70f, 2.9f, 200f), turn = Quaternion.Euler(0f, 40f, 0f) };
+            (g.railed, told.railed) = (railed, railed);
+            (told.goal, told.goalAt, told.want) = (7, new Vector2(500f, 200f), PassengerWants.All.First(w => w.kind == kind).name);
+            if (railed) told.seat = PassengerSeats.OnTheShip[1];
+            Assert.IsTrue(PassengerWays.Landing(Ground, new Vector2(g.raft.at.x, g.raft.at.z), told.goalAt, kind, out var lands, out var does));
+            g.villages[PassengerShores.Told] = new BareShore(Ground);
+            g.asks[PassengerShores.Told] = new Vector3(lands.x, Ground(lands), lands.y);
+            g.looksAt = new Vector3(does.x, Ground(does), does.y);
+        }
+    }
+
+    [TestCase(WantKind.Fetch, false)]
+    [TestCase(WantKind.See, false)]
+    [TestCase(WantKind.Stand, false)]
+    [TestCase(WantKind.Fetch, true)]
+    public void OnABareShoreTheyGoAshoreAndComeBackWithNoJump(WantKind kind, bool ship)
+    {
+        var shore = new Shore(kind, ship);
+        var (g, told) = (shore.g, shore.told);
+        var alone = new PassengerAlive(rows, frames, World1);
+        var rule = new PassengerVoyage(told, World1);
+        var s = new PassengerSeen { raft = true, day = 1, hour = 10f, toldHere = 7, seat = told.seat, railed = ship, at = new Vector2(g.raft.at.x, g.raft.at.z) };
+        s.told.Add(new ShoreHeardOf { key = 7, land = "mangrove", at = told.goalAt, half = 380f });
+        var been = new HashSet<PassengerIs>();
+        var swam = false;
+        Vector3? was = null;
+        const float tick = 0.05f;
+        for (int k = 0; k < 9000 && !(been.Contains(PassengerIs.WaitsByHer) && told.all[2].at == PassengerIs.Aboard); k++)
+        {
+            s.world += tick;
+            s.real = tick;
+            s.crew.Clear();
+            bool aboard = told.all[2].at == PassengerIs.WaitsByHer && s.world - told.all[2].since > told.all[2].takes + 10f || told.all[2].at == PassengerIs.Boards;
+            s.crew.Add(new PassengerCrew { id = 0, aboard = aboard, at = s.at });
+            PassengerPlaces.Metres(s, told, g);
+            var before = told.all[2].at;
+            rule.Step(s);
+            been.Add(told.all[2].at);
+            var n = alone.Now(PassengerWords.Weaver, told, g, s.world);
+            Assert.IsTrue(n.seen, $"{told.all[2].at}");
+            var middle = n.at + n.Turned * Vector3.up * 0.8f;
+            swam |= n.act.name.StartsWith("swimming");
+            if (was is { } w && s.world - told.all[2].since > 0.2f) Assert.Less((middle - w).magnitude, 0.9f, $"{told.all[2].at} {n.act.name} at {s.world - told.all[2].since:0.0}");
+            was = middle;
+        }
+        CollectionAssert.IsSubsetOf(new[] { PassengerIs.ComesAshore, PassengerIs.Looks, PassengerIs.WaitsByHer, PassengerIs.Boards, PassengerIs.Aboard }, been);
+        Assert.IsTrue(swam, "over deep water they swim");
+        Assert.Greater(Shore.Ground(new Vector2(g.looksAt.x, g.looksAt.z)), 0f);
+    }
+
+    [Test]
+    public void UpTheGangwayTheyComeToTheirPlaceOnTheShipWithNoJump()
+    {
+        var g = AtSea(Quaternion.Euler(0f, 90f, 0f));
+        (g.raft.at, g.railed, g.villages[PassengerShores.Home]) = (new Vector3(100f, 2.9f, 200f), true, home);
+        g.asks[PassengerShores.Home] = new Vector3(80f, 1f, 210f);
+        g.gangway = new[] { new Vector3(83f, 1f, 210f), new Vector3(92f, 2f, 208f), g.raft.World(new Vector3(-3.3f, -0.1f, ShipPlan.GangwayPort)) };
+        var told = Doing(PassengerWords.NetMender, PassengerDoes.Sits);
+        var one = told.all[PassengerWords.NetMender];
+        (told.railed, told.seat, one.at, one.since) = (true, PassengerSeats.OnTheShip[0], PassengerIs.Boards, 0.0);
+        one.takes = PassengerWays.ToTheSeat(g, PassengerShores.Home, told.seat) / PassengerPaces.Walks(PassengerWords.NetMender) + PassengerVoyage.StepsAboard;
+        var was = g.asks[PassengerShores.Home];
+        for (double world = 0.0; world < one.takes; world += 0.1)
+        {
+            var n = alive.Now(PassengerWords.NetMender, told, g, world);
+            StringAssert.StartsWith("walking", n.act.name);
+            Assert.Less((n.at - was).magnitude, 0.2f, $"at {world:0.0}");
+            was = n.at;
+        }
+        Assert.Less((g.raft.Local(was) - new Vector3(told.seat.x, ShipPlan.MainDeck, told.seat.y)).magnitude, 0.2f);
+    }
+
+    [Test]
+    public void AHandRaisedToWhoeverAsksIsTheirsUntilItIsLetDown()
+    {
+        var hands = new HandsMeant { asks = new Vector2(0f, 5f) };
+        Assert.IsTrue(hands.For(1, true, Vector2.zero, 0f));
+        Assert.IsFalse(hands.For(2, true, Vector2.zero, 180f), "looking the other way it is for somebody else");
+        hands.asks = null;
+        Assert.IsTrue(hands.For(1, true, Vector2.zero, 90f), "they have gone aboard and the hand is still up");
+        hands.asks = new Vector2(0f, 5f);
+        Assert.IsFalse(hands.For(2, true, Vector2.zero, 0f), "and one raised to a neighbour stays that neighbour's");
+        Assert.IsFalse(hands.For(1, false, Vector2.zero, 0f));
+        hands.asks = null;
+        Assert.IsFalse(hands.For(1, true, Vector2.zero, 0f));
     }
 }

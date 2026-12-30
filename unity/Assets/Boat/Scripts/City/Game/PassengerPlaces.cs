@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Where whoever wants to come along stands while they ask (-somebody-comes), at each of the two villages: at home on the dock, a few steps before its head and to the side, so that a crew walks past them; at the near one on the landing beach, up from the water's edge. And how far each has to walk: from their day to that place, from there to the raft, from the raft to whoever they came for.
+// Where whoever wants to come along stands while they ask (-somebody-comes), at each of the two villages: at home on the dock, a few steps before its head and to the side, so that a crew walks past them; at the near one on the landing beach, up from the water's edge. And how far each has to walk: from their day to that place, from there to their place aboard, from there to whoever they came for, or on a shore told of to where they do what they came for.
 public static class PassengerPlaces
 {
     public const float BeforeTheHead = 3.2f, ToTheSide = 0.55f, NearU = -2.4f, NearV = 40.2f, BesideHer = 1.2f;
@@ -18,22 +18,27 @@ public static class PassengerPlaces
 
     public static void Metres(PassengerSeen s, PassengerTold told, PassengerScene g)
     {
+        if (s.toldHere != 0L)
+        {
+            OnToldLand(s, told, g);
+            return;
+        }
         int shore = s.atShore;
         if (shore == PassengerShores.Nowhere || g.villages[shore] == null) return;
-        s.toTheRaft = Mathf.Max(0f, (g.raft.at - g.asks[shore]).magnitude - BesideHer);
+        s.toTheRaft = PassengerWays.ToTheSeat(g, shore, s.seat);
         int who = told.OnTheirWay;
-        if (who < 0) who = Next(told, s);
+        if (who < 0) who = PassengerVoyage.Next(told, s);
         if (who < 0) return;
         var one = told.all[who];
         if (one.shore == shore && !one.Along || one.at == PassengerIs.Boards) s.comesFrom = PassengerAlive.Metres(g.villages[shore], PassengerAlive.DayPlace(g, told, who), g.asks[shore]);
-        if (one.at == PassengerIs.Aboard) s.toTheirs = PassengerAlive.Metres(g.villages[shore], g.raft.at, shore == PassengerTold.OwnShore(who) ? PassengerAlive.OwnPlace(g, who) : PassengerAlive.WhoWaits(g, who, shore));
+        if (one.at == PassengerIs.Aboard) s.toTheirs = PassengerWays.ToThem(g, shore, told.seat, shore == PassengerTold.OwnShore(who) ? PassengerAlive.OwnPlace(g, who) : PassengerAlive.WhoWaits(g, who, shore));
     }
 
-    static int Next(PassengerTold told, PassengerSeen s)
+    static void OnToldLand(PassengerSeen s, PassengerTold told, PassengerScene g)
     {
-        int who = -1;
-        for (int i = 0; i < told.all.Length; i++)
-            if (PassengerVoyage.May(told, i, s) && (who < 0 || told.all[i].voyages < told.all[who].voyages)) who = i;
-        return who;
+        var land = g.villages[PassengerShores.Told];
+        if (land == null) return;
+        s.toTheRaft = PassengerWays.ToTheSeat(g, PassengerShores.Told, s.seat);
+        s.toTheirs = told.all[PassengerWords.Weaver].at == PassengerIs.Looks ? PassengerAlive.Metres(land, g.looksAt, g.asks[PassengerShores.Told]) : PassengerWays.ToThem(g, PassengerShores.Told, told.seat, g.looksAt);
     }
 }

@@ -1,13 +1,15 @@
-// Who of the two villages is along on the raft or has been put ashore over the water (-somebody-comes; PassengerTold), kept here for whoever draws the villages, writes the save or opens one: whoever is not at home is not seen or spoken to there (Away), and whoever they came for looks at them while they meet (LooksAt). Without the switch nobody is along, and what a save said of them is written again as it was.
+// Who of the two villages is along on the raft or has been put ashore over the water (-somebody-comes; PassengerTold), kept here for whoever draws the villages, writes the save or opens one: whoever is not at home is not seen or spoken to there (Away), and whoever they came for looks at them while they meet (LooksAt), lifts them or takes them by the arms (MetBy); and a hand raised to one who asks is theirs and nobody else's until it is let down (HandsMeant). Without the switch nobody is along, and what a save said of them is written again as it was.
 public sealed class PassengersKept
 {
     public static readonly PassengersKept Now = new();
-    static readonly int[] own = { NearVillageFolk.Keo, HomeCast.Famer }, kin = { HomeCast.Rar, NearVillageFolk.Isako }, waits = { NearVillageFolk.Hano, HomeCast.Zer };
+    static readonly int[] own = { NearVillageFolk.Keo, HomeCast.Famer, HomeCast.Nek }, kin = { HomeCast.Rar, NearVillageFolk.Isako, HomeCast.Riramu }, waits = { NearVillageFolk.Hano, HomeCast.Zer, HomeCast.Riramu };
 
     public PassengerTold told = PassengerTold.Fresh();
     public string loaded;
     public readonly UnityEngine.Vector3?[] faces = new UnityEngine.Vector3?[PassengerWords.Many];
     public readonly bool[] meets = new bool[PassengerWords.Many];
+    public readonly LiveNow?[] held = new LiveNow?[PassengerWords.Many];
+    public readonly HandsMeant hands = new();
     public bool on = SomebodyComesSwitch.On;
 
     public string Saved => !on ? loaded ?? "" : loaded ?? told.Text();
@@ -32,11 +34,20 @@ public sealed class PassengersKept
         return null;
     }
 
+    public LiveNow? MetBy(LiveVillage village, int person)
+    {
+        for (int who = 0; on && who < PassengerWords.Many; who++)
+            if (held[who] is { } n && village.Number == told.all[who].shore && MeetsThem(who, told.all[who].shore) == person) return n;
+        return null;
+    }
+
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset()
     {
         (Now.told, Now.loaded) = (PassengerTold.Fresh(), null);
         System.Array.Clear(Now.faces, 0, Now.faces.Length);
         System.Array.Clear(Now.meets, 0, Now.meets.Length);
+        System.Array.Clear(Now.held, 0, Now.held.Length);
+        Now.hands.Forget();
     }
 }

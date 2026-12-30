@@ -189,6 +189,7 @@ public sealed partial class Walk
         if (sleeps && Dark)
         {
             Writes(Pulls(), "lies down");
+            InTheEvening(home.DockHead);
             Goes(fire);
             LiesDown();
             return;

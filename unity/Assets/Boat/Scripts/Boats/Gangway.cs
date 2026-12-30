@@ -39,6 +39,14 @@ public class Gangway : MonoBehaviour
 
     public bool Down => Ship != null && Ship.Afloat.Alongside && !Ship.Stowed;
 
+    public static bool LaidTo(Boat ship, out OwnRaftPlan.Pier pier, out Vector3 foot, out Vector3 head)
+    {
+        (pier, foot, head) = (default, default, default);
+        if (ship == null || Instance == null || Instance.Ship != ship || !Instance.Down || OwnRafts.Instance == null) return false;
+        (pier, foot, head) = (OwnRafts.Instance.Pier, Instance.Foot, Instance.Head);
+        return true;
+    }
+
     public Vector3 PortLocal => new Vector3(Side * (ShipParts.Half(ShipPlan.GangwayPort) - OnPortBy), ShipParts.SideTop(ShipPlan.GangwayPort) + ShipParts.CapThick, ShipPlan.GangwayPort);
 
     public Vector3 Head => Ship.transform.TransformPoint(PortLocal);

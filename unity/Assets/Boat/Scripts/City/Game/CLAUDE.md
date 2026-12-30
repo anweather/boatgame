@@ -327,11 +327,14 @@ Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.
 
 ## Somebody along on the raft (behind `-somebody-comes`, off; compiled, never seen in Unity)
 
-- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
+- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`, `PassengerAsks`, `PassengerInWater` and `PassengerAshore`, parts of it) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
   pointed at, filled by `../../Crossing/SightsFromTheRaft`. Who asks, who waits: `PassengersKept` (own, kin, waits, by the two villages' numbers).
 - **In play:** `PassengerInPlay` looks five times a second on the deciding machine, tells (`Shared.Send.AlongText`, without the lines already spoken), gives their weight to the raft (`Boat.Passengers`) and works `Boat.steer` as the peg does while the child has the rudder alone, on the machine that moves her.
   `PassengerShown` draws them (`PassengerAlive`) on every machine; whoever is away is drawn and spoken to in neither village (`PassengersKept.Away`).
-- **Only the crew's first raft** (`CityBoats.Raft`): nobody comes along on a friend's own raft, the canoe or the ship.
+- **Which boat** (`PassengerBoats`): the crew's raft, a friend's own or the ship, whichever lies at the shore with somebody of the crew nearest her; not the canoe. The boat's name is told and saved. On the ship they sit on the main deck (`PassengerSeats.OnTheShip`), come by the gangway or
+  up her side (`PassengerWays`), and neither fall in nor take the wheel.
+- **Home's weaver** wants to see a shore home has told of (`SightsFromTheRaft.HeardOf` through `SeaSights.told`): every want with its three lines is a row in `../../Talk/PassengerWants`. Where they step ashore is found in the ground from where the boat lay (`PassengerWays.Landing`; `PassengerTold.from`), so every machine has the same place.
+- **A hand raised to whoever asks** is taken out of what the village's talk sees until it is let down (`HandsMeant`, in `VillageTalk.Add`). **A meeting** gives both bodies (`PassengerMeets`); whoever waited is drawn by their own village, which then needs two more moves baked (`VillagePeople.MeetsWhoSails`, only with the switch).
 - **Quiet is in the player's seconds,** not the hurried world's; bodies and ways are in the world's.
 - **How far she tilts** at each sea is measured (`three-hours tilt`, `core/Experiments/ThreeHours`): calm, sick and holding on are set by it. Measure again if the raft's hull or the sea changes.
 - **Tests:** `PassengerVoyageTests` (`core/Tests.Islandmaker`), `PassengerAliveTests` (`core/Tests.Integration.Islands`). Pictures: `node tools/kit-bench/raft.mjs docs/work/reviews/somebody-comes-along/views.json <folder>`. The walk: `three-hours walk <folder> <world> ctp`.

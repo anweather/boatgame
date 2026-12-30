@@ -5,6 +5,24 @@ public static class HandsAboard
 {
     public const float OutToTheRudder = 0.29f, RudderHigh = 0.16f, RudderBack = -0.09f;
 
+    public const float HaulsFor = 2.2f, SwingHigh = 1.12f, SwingOut = 0.5f, ArmsApart = 0.66f;
+
+    static readonly Vector3 HaulsFrom = new(0.1f, 0.06f, 0.6f), HaulsTo = new(0.12f, 0.62f, 0.36f);
+
+    public static float Hauls(float t) => PersonTurns.Soft((t - 0.35f) / (HaulsFor - 0.6f));
+
+    public static Vector3 HaulsAt(float t, float share) => Vector3.Lerp(HaulsFrom, HaulsTo, Hauls(t)) * share;
+
+    static void Legs(PersonPose p, float k, float bent, float swing, float apart)
+    {
+        for (int s = 0; s < 2; s++)
+        {
+            var hip = p.at[PersonBones.Thigh(s)];
+            float kick = Mathf.Sin(swing + s * Mathf.PI);
+            p.Leg(s, hip + new Vector3(Side(s) * apart * k, -(0.97f - bent - 0.04f * kick) * p.frame.LegLength(0), (0.13f * kick - 0.4f * bent) * k), new Vector3(Side(s) * 0.2f, 0f, 1f), PersonTurns.About(Vector3.right, 0.9f));
+        }
+    }
+
     static float Side(int s) => s == 0 ? -1f : 1f;
 
     public static void Lay(PersonPose p, PersonAct a, float t)
@@ -66,6 +84,50 @@ public static class HandsAboard
                 else PersonHands.OnKnee(p, 0);
                 PersonHands.Put(p, 1, p.at[PersonBones.UpperArm(1)] + V(-0.02f, 0.09f + 0.012f * Mathf.Sin(turn), 0.68f), new Vector3(-0.08f, 0.12f, 1f), new Vector3(-0.8f, -0.6f, 0f), 0.35f, -1f, new Vector3(0.25f, -1f, 0f));
                 break;
+            case HandJob.Swims:
+                Legs(p, k, 0.06f, turn * 2f, 0.05f);
+                for (int s = 0; s < 2; s++)
+                {
+                    float stroke = turn + s * Mathf.PI, reach = Mathf.Cos(stroke), lift = Mathf.Sin(stroke);
+                    PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(Side(s) * (0.05f + 0.07f * (1f - reach)), 0.12f + 0.27f * reach, 0.31f + 0.1f * reach + 0.05f * lift), new Vector3(-Side(s) * 0.1f, 0.85f, 0.5f), new Vector3(0f, -0.5f, 0.85f), 0.12f, -1f, new Vector3(Side(s), -0.4f, -0.2f));
+                }
+                break;
+            case HandJob.HangsOn:
+                Legs(p, k, 0.1f, turn, 0.07f);
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(-Side(s) * 0.02f, 0.02f + 0.012f * Mathf.Sin(turn), 0.38f), new Vector3(-Side(s) * 0.35f, 0f, 0.95f), Vector3.down, 0.3f, -1f, new Vector3(Side(s), -0.7f, -0.1f));
+                break;
+            case HandJob.Hauled:
+                Legs(p, k, 0.16f, turn * 2f, 0.06f);
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(-Side(s) * 0.04f, 0.24f, 0.44f), new Vector3(-Side(s) * 0.1f, 0.5f, 0.86f), new Vector3(Side(s) * 0.4f, -0.8f, 0.3f), 0.75f, -1f, new Vector3(Side(s), -0.6f, 0f));
+                break;
+            case HandJob.HaulsIn:
+                for (int s = 0; s < 2; s++)
+                {
+                    var at = HaulsAt(t, k);
+                    PersonHands.Put(p, s, new Vector3(Side(s) * at.x, at.y, at.z), new Vector3(-Side(s) * 0.25f, -0.55f, 0.8f), new Vector3(-Side(s) * 0.9f, -0.3f, 0f), 0.85f, -1f, new Vector3(Side(s), 0.2f, -0.5f));
+                }
+                break;
+            case HandJob.ByTheArms:
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(s == 1 ? 0.09f : -0.02f, -0.17f + 0.006f * Mathf.Sin(turn), ArmsApart - 0.24f), new Vector3(s == 1 ? -0.25f : 0.25f, 0.15f, 0.95f), new Vector3(s == 1 ? -0.95f : -0.9f, -0.1f, 0.2f), 0.6f, -1f, new Vector3(Side(s) * 0.7f, -1f, 0f));
+                break;
+            case HandJob.Swings:
+                for (int s = 0; s < 2; s++)
+                {
+                    PersonHands.Put(p, s, new Vector3(Side(s) * 0.115f, SwingHigh * p.frame.height / 1.7f, SwingOut * k), new Vector3(-Side(s) * 0.15f, 0.3f, 0.95f), new Vector3(-Side(s), 0f, 0.1f), 0.25f, -1f, new Vector3(Side(s), -0.7f, -0.1f));
+                    float step = Mathf.Max(0f, Mathf.Sin(turn + s * Mathf.PI));
+                    p.Leg(s, new Vector3(Side(s) * 0.13f * k, p.frame.Ankle(s) + 0.05f * step * k, (s == 0 ? 0.06f : -0.1f) * k), new Vector3(Side(s) * 0.3f, 0.1f, 1f), PersonTurns.About(Vector3.up, Side(s) * 0.3f));
+                }
+                break;
+            case HandJob.Swung:
+                Legs(p, k, 0.08f, turn, 0.12f);
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(Side(s) * 0.02f, 0.06f, 0.36f), new Vector3(-Side(s) * 0.2f, 0.1f, 0.95f), Vector3.down, 0.35f, -1f, new Vector3(Side(s), -0.6f, 0f));
+                break;
+            case HandJob.Pulls:
+            {
+                float u = PersonTurns.Soft((Mathf.Repeat(t, a.seconds) - 0.9f) / 1.1f) * PersonTurns.Soft((a.seconds - Mathf.Repeat(t, a.seconds)) / 0.5f);
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, V(Side(s) * 0.03f, 0.12f + 0.07f * s + 0.33f * u, 0.52f - 0.1f * u), new Vector3(-Side(s) * 0.8f, -0.1f, 0.55f), new Vector3(-Side(s) * 0.4f, 0f, -0.9f), 1f);
+                break;
+            }
             case HandJob.OnTheRudder:
                 p.Turn(PersonBones.Spine, PersonTurns.About(Vector3.forward, -0.24f));
                 p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.up, 0.2f));

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A thing on the open sea that somebody on a raft could point at (-somebody-comes), as whoever knows the sea hands it over: what it is, a name it keeps for the whole voyage, where it truly is in the world, how high it stands and from how far it can be made out by day. SeaSights is filled by whoever lays the sea (Boat.Crossing); nothing here is worked out, kept or sent.
+// A thing on the open sea that somebody on a raft could point at (-somebody-comes), as whoever knows the sea hands it over: what it is, a name it keeps for the whole voyage, where it truly is in the world, how high it stands and from how far it can be made out by day. SeaSights is filled by whoever lays the sea (Boat.Crossing), who also knows the shores the crew has been told of; nothing here is worked out, kept or sent.
 public enum SeaSightKind { Rock, Seals, Gulls, Mast, Isle, Sail, Whale, Shore }
 
 public struct SeaSight
@@ -35,7 +35,8 @@ public sealed class SeaSights
     public static readonly SeaSights Here = new();
 
     public Action<Vector2, double, List<SeaSight>> near;
+    public Action<List<ShoreHeardOf>> told;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() => Here.near = null;
+    static void Reset() => (Here.near, Here.told) = (null, null);
 }
