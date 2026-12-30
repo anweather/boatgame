@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T17:54:26-07:00",
+ "at": "2026-12-29T18:19:46-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -83,6 +83,18 @@
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Clear streams over gravel",
+   "line": "Built, untried",
+   "at": "2026-12-29T18:05:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1819"
+  },
+  {
+   "title": "Throw and catch with a friend",
+   "line": "Built, untried",
+   "at": "2026-12-29T18:17:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1782"
+  },
   {
    "title": "Marks to steer in by",
    "line": "Built, untried",
