@@ -41,7 +41,7 @@ public sealed class TornFallTests
         }
     }
 
-    static int Puffs(RiverWater.Piece p) => p.run.Count(r => r.w >= TornFall.Mist) / 4;
+    static int Puffs(RiverWater.Piece p) => p.run.Count(r => r.w >= TornFall.Mist && r.w < TornFall.Splash) / 4;
 
     static float[] HangsAt(RiverWater.Piece p, float share)
     {
@@ -73,6 +73,38 @@ public sealed class TornFallTests
         Assert.That(unlike, Is.GreaterThan(15), "of 20 falls, those with a heavy curtain beside a thin one");
     }
 
+    [TestCase(0.5f, 2f)]
+    [TestCase(1.6f, 5.2f)]
+    [TestCase(8f, 13f)]
+    public void ThePoolKnowsWhereTheWaterStrikesAndTheSplashStandsThere(float half, float high)
+    {
+        var fall = Fall(half, high);
+        var p = TornFall.Of(fall, 7);
+        float last = p.run.Where(r => r.w < TornFall.Mist).Max(r => r.y);
+        int strikes = 0, splashes = 0;
+        for (int k = 0; k < p.at.Count; k++)
+        {
+            bool water = p.run[k].w < TornFall.Mist && p.run[k].y > last - 0.0001f, splash = p.run[k].w >= TornFall.Splash;
+            if (!water && !splash) continue;
+            var pool = TornFall.PoolUnder(fall, 7, new Vector2(p.at[k].x, p.at[k].z));
+            Assert.That(pool.x, Is.InRange(-0.45f, 0.45f), "metres before the line of the strike");
+            Assert.That(pool.y, Is.EqualTo(p.more[k].x).Within(0.01f), "the same place across, or a boil lies beside its rope");
+            Assert.That(pool.w, Is.EqualTo(high).Within(0.001f));
+            if (splash) Assert.That(p.at[k].y - fall.foot, Is.InRange(-0.05f, 0.7f));
+            strikes += water ? 1 : 0;
+            splashes += splash ? 1 : 0;
+        }
+        Assert.That(strikes > 10 && splashes > 10);
+    }
+
+    [Test]
+    public void OnlyThePoolUnderAFallChurns()
+    {
+        var fall = Fall(1.6f, 5.2f);
+        Assert.That(TornFall.Churns(fall, fall.at + fall.way * 1.5f), Is.EqualTo(1f));
+        Assert.That(TornFall.Churns(fall, fall.at + fall.way * 12f), Is.Zero);
+    }
+
     [Test]
     public void AMoorsFallIsBrownWithPeatAndAnUnknownLandsIsClear()
     {
@@ -81,7 +113,7 @@ public sealed class TornFallTests
         foreach (string biome in new[] { "moor", "ice" })
         {
             var p = TornFall.Of(Fall(1.6f, 5.2f), 7, TornFall.Peat(biome));
-            Assert.That(p.run.Select(r => r.w >= TornFall.Mist ? r.w - TornFall.Mist : r.w), Is.All.EqualTo(TornFall.Peat(biome)).Within(1e-5f));
+            Assert.That(p.run.Select(r => r.w >= TornFall.Splash ? r.w - TornFall.Splash : r.w >= TornFall.Mist ? r.w - TornFall.Mist : r.w), Is.All.EqualTo(TornFall.Peat(biome)).Within(1e-5f));
         }
     }
 

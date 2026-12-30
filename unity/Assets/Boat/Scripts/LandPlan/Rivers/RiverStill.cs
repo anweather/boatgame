@@ -43,7 +43,7 @@ public sealed class RiverWall
     public float foot, blocks = 1f, leans = 1f, hollowWide = 0.1f, hollowHigh = 0.1f, hollowDeep;
     public Func<Vector2, float> top, under, footAt;
     public Vector2 hollow, sprayFrom;
-    public float sprayTo;
+    public float sprayTo, sprayWide;
     public int seed;
 }
 

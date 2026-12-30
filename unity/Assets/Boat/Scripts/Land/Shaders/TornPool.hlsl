@@ -17,7 +17,7 @@ TornStruck TornPool(float4 pool, float churn, float footprint)
     float ahead = pool.x, x = pool.y, edge = pool.z, high = pool.w, since = sqrt(high * 0.2039), here = saturate(churn * 12.0), t = _RiverClock;
     float2 p = float2(x, ahead);
     float beyond = ddx(x) * ddx(edge) + ddy(x) * ddy(edge) < 0.0 ? 1.0 : -1.0;
-    float outside = max(-edge, 0.0), off = sqrt(outside * outside + ahead * ahead + 0.01), gently = sqrt(off * off + 0.4);
+    float outside = max(-edge, 0.0), off = sqrt(outside * outside + ahead * ahead + 0.01), gently = sqrt(off * off + 0.9);
     float3 eddies = NoiseLeans(p + float2(0.05, -0.03) * t, float2(0.62, 0.62));
     float2 outward = float2(outside * beyond, ahead) / gently, goes = outward * (0.9 * exp(-off * 0.45) + 0.12) + float2(-eddies.z, eddies.y) * 0.55;
     float first = frac(t / TornCarried), second = frac(t / TornCarried + 0.5), share = abs(first * 2.0 - 1.0);

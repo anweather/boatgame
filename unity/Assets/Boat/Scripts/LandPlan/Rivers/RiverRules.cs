@@ -85,7 +85,7 @@ public static class RiverRules
         };
         wall.footAt = p => wings.On(p, out _) ? land.At(p + wings.Facing(p) * 1.4f).ground - 0.9f : wall.foot;
         wall.under = p => land.At(p).ground;
-        (wall.sprayFrom, wall.sprayTo) = (fall.at + fall.way, 2.5f + 1.7f * fall.High);
+        (wall.sprayFrom, wall.sprayTo, wall.sprayWide) = (fall.at + fall.way, 2.5f + 1.7f * fall.High, fall.half);
         return wall;
     }
 }

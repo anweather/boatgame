@@ -113,6 +113,13 @@ public static class RiverStoneShape
         return least;
     }
 
+    public static float Soaked(RiverWall wall, Vector3 at)
+    {
+        if (!IslandWorld.Current.TornFalls || wall.sprayWide <= 0f) return 0f;
+        float off = (new Vector2(at.x, at.z) - wall.sprayFrom).magnitude - wall.sprayWide, up = (at.y - wall.foot) / Mathf.Max(wall.sprayTo, 0.1f);
+        return RiverNoise.Ease(2.4f, 0.5f, off + 3f * up + 1.2f * RiverNoise.At(wall.seed + 19, at.x / 0.9f + at.y, at.z / 0.9f) - 0.6f);
+    }
+
     static void Coloured(RiverPieces.Piece piece, RiverWall wall, Color rock, Vector3[] at, Vector3[] normal, int across, float every, float low)
     {
         float one = wall.blocks;
@@ -126,7 +133,7 @@ public static class RiverStoneShape
             piece.at.Add(at[k]);
             piece.normal.Add(normal[k].normalized);
             piece.tint.Add(new Vector4(c.r, c.g, c.b, RiverThings.Wall));
-            piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f));
+            piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f - 1.3f * Soaked(wall, at[k])));
         }
     }
 

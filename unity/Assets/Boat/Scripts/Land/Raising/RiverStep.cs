@@ -61,6 +61,9 @@ public sealed partial class RiverRaisingStep
             if (AtOnce) Torn();
         }
         things = Resources.Load<Material>("River things");
+        if (!IslandWorld.Current.TornFalls || things == null) return;
+        things = new Material(things) { hideFlags = HideFlags.DontSave };
+        things.EnableKeyword("_RIVER_SPRAYED");
     }
 
     void Torn()
