@@ -10,6 +10,7 @@ Boats/BoatPennant.cs windHereAt looks
 Boats/HullsAhead.cs askedAt,earlyAt equal
 Boats/MastLightning.cs lookedTo looks: at most one look is lost
 Boats/SlipGrowth.cs unseenSince,lastPlank looks: a struct kept by a component another branch has
+CastleTown/CastleBridges.cs shutFrom saved: opening a save hears the kept text, and that lays every bridge and its past anew
 Chances/ChancesInPlay.cs sentAt saved
 Chances/FreakWaves.cs at,stormed,steppedAt,settles saved, and a step back counts for nothing
 City/Game/AboardShown.cs world sum

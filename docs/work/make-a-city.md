@@ -79,3 +79,7 @@ The city of old ships has no ground, so it has a planner and a recipe of its own
 
 If the table says that ships lie across the swell, take another island: the sea there comes from two sides.
 What it is and what is weak in it: `docs/research/looks/city-of-hulks/README.md`.
+
+## A castle town
+
+A lord's castle, his road and a walled town have a planner of their own too: two walls with gates and moats, a road that must climb, alleys under the houses. Its recipe is `Resources/CastleRecipes/castle.json`; `CastleRecipe.cs` says in a line what each value is. `node tools/castle-town/make.mjs` lays it and makes its page. The lines of its streets, walls and shore are given in the recipe, not found on the land: another island wants other lines. What it is: `docs/research/looks/the-castle-town/README.md`; the code: `unity/Assets/Boat/Scripts/CastleTown/CLAUDE.md`.

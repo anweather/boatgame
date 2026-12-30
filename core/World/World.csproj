@@ -27,6 +27,17 @@
     <Compile Include="$(Game)City/Look/StreetWeeds.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/PavedStreets.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)FreshCity/*.cs" Link="Game/FreshCity/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/*.cs" Link="Game/CastleTown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleSwitch.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastlePlace.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleShore.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleWoods.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleHanded.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleLooks.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastlePieces.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastlePaving.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleFar.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)HulkCity/*.cs" Link="Game/HulkCity/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/LandFirst/*.cs" Link="Game/IslandMaker/LandFirst/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSite.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
@@ -662,6 +673,7 @@
     <Compile Include="$(Game)Faces/CavesHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/SeatsLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/LaddersLaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Faces/BridgesSaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnRungs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnSwim.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnDive.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1549,6 +1561,10 @@
     <Compile Include="$(Game)City/Game/NewHomeApart.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomesCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/Lived/CastleCast.cs" Link="Game/CastleTown/Lived/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/Lived/CastleAlive.cs" Link="Game/CastleTown/Lived/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/Lived/CastleGates.cs" Link="Game/CastleTown/Lived/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/Lived/CastleHerd.cs" Link="Game/CastleTown/Lived/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomesAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomesTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

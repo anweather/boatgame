@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinehold, the castle town</title>
+<meta name="claude:search" content="A walled medieval castle town to walk in, in 3D: a great house like Chambord on a sea cliff, its double winding stair, a town of timbered houses with alleys, a quay and a pine island. One walks with the keys, looks from set places, turns the hour, draws the bridges up and sees how the town grew.">
+<style>
+html, body { margin: 0; height: 100%; background: #20242a; color: #f1ece0; font: 15px/1.45 Georgia, 'Times New Roman', serif; overflow: hidden; }
+#view { display: block; width: 100vw; height: 100vh; outline: none; cursor: grab; }
+#wait { position: fixed; inset: 45% 0 auto 0; text-align: center; }
+.on { position: fixed; background: #1b1e22cc; border-radius: 4px; padding: 8px 12px; }
+#places { left: 12px; top: 12px; max-width: 15rem; max-height: calc(100vh - 8.5rem); overflow-y: auto; }
+#places h1 { font-size: 19px; margin: 0 0 4px; font-weight: normal; }
+#places button, #tools button { font: inherit; color: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; display: block; }
+#places button:hover, #tools button:hover { color: #ffd27c; }
+button:focus-visible { outline: 2px solid #ffd27c; }
+#tools { right: 12px; top: 12px; }
+#tools label { display: block; margin-top: 6px; }
+#tools input { width: 11rem; accent-color: #d9a548; }
+#keys { right: 12px; bottom: 12px; margin: 0; }
+#told { left: 12px; bottom: 12px; max-width: 34rem; margin: 0; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The castle town"></canvas>
+<p id="wait" role="status">Laying the town.</p>
+<nav id="places" class="on" hidden><h1></h1></nav>
+<div id="tools" class="on" hidden>
+<button id="hour"></button>
+<button id="bridges"></button>
+<button id="hide">Hide this (H)</button>
+<label>How it grew <input id="step" type="range" min="0" max="5" step="1" value="5"></label>
+</div>
+<p id="told" class="on" hidden></p>
+<p id="keys" class="on" hidden>W A S D to walk, drag to look, Shift to hurry. Third round, 30 December 2026.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

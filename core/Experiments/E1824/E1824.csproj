@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1824</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)CastleTown/*.cs" Link="CastleTown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/Lived/CastleCast.cs" Link="Castle/%(Filename)%(Extension)" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

@@ -18,7 +18,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
     bool[] lit;
     float nextAsk;
 
-    public float within = float.PositiveInfinity;
+    public float within = float.PositiveInfinity, bright = Bright;
     public System.Func<bool> litBy;
 
     public int Count => lamps.Count;
@@ -137,7 +137,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
             if (!lights[i].enabled) continue;
             float t = (float)(GameClock.Now % 1000.0) + nearest[i] * 1.7f;
             lights[i].transform.position = lamps[nearest[i]].at + Vector3.down * 0.25f;
-            lights[i].intensity = Bright * Mathf.Min(1f, share * 3f) * (0.93f + 0.04f * Mathf.Sin(t * 5.3f) + 0.03f * Mathf.Sin(t * 13.1f));
+            lights[i].intensity = bright * Mathf.Min(1f, share * 3f) * (0.93f + 0.04f * Mathf.Sin(t * 5.3f) + 0.03f * Mathf.Sin(t * 13.1f));
         }
     }
 

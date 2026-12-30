@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. What moves (CastleTurning) is cut apart, each about its own middle. Plain arrays, made on a worker.
+public sealed class CastlePieces
+{
+    public const float Wide = 40f;
+    public const int Near = 0, Mid = 1, Far = 2, Sky = 3, Hand = 4, Levels = 5;
+    public const int FewestInMid = 120;
+
+    public sealed class Skin
+    {
+        public string look;
+        public int tone;
+        public readonly List<Vector3> at = new(), ways = new();
+        public readonly List<Vector2> uvs = new();
+        public readonly List<int> tris = new();
+        public bool OfPalette => look == null;
+    }
+
+    public sealed class Square
+    {
+        public readonly int x, z;
+        public Vector3 low = Vector3.one * 1e9f, high = Vector3.one * -1e9f;
+        public readonly List<Skin>[] skins = new List<Skin>[Levels];
+        public readonly List<Vector3> solid = new();
+        public readonly List<int> solidTris = new();
+        internal readonly Dictionary<(string, int), Skin>[] byLook = new Dictionary<(string, int), Skin>[Levels];
+
+        public Square(int x, int z)
+        {
+            (this.x, this.z) = (x, z);
+            for (int k = 0; k < Levels; k++) (skins[k], byLook[k]) = (new List<Skin>(), new Dictionary<(string, int), Skin>());
+        }
+
+        public float Away(Vector3 eye) => (new Vector3(Mathf.Clamp(eye.x, low.x, high.x), Mathf.Clamp(eye.y, low.y, high.y), Mathf.Clamp(eye.z, low.z, high.z)) - eye).magnitude;
+
+        public int Triangles(int level)
+        {
+            int sum = 0;
+            foreach (var s in skins[level]) sum += s.tris.Count / 3;
+            return sum;
+        }
+    }
+
+    public sealed class Moving
+    {
+        public CastleTurning of;
+        public Square cut;
+        public float reach;
+    }
+
+    public readonly List<Moving> moving = new();
+
+    static readonly int[] AtHand = { Near, Hand }, Beside = { Near }, Off = { Mid }, Farther = { Far }, Farthest = { Sky };
+
+    public static int[] Shown(float away) => away < CastleWeight.HandTo ? AtHand : away < CastleWeight.NearTo ? Beside : away < CastleWeight.MidTo ? Off : away < CastleWeight.FarTo ? Farther : Farthest;
+
+    public readonly CastleLooks looks;
+    public readonly List<Square> squares = new();
+    readonly Dictionary<(int, int), Square> found = new();
+
+    public CastlePieces(IReadOnlyList<CastleFace> faces, System.Func<int, bool> apart = null)
+    {
+        looks = new CastleLooks(faces);
+        var held = new Dictionary<Square, List<int>>();
+        for (int k = 0; k < faces.Count; k++)
+        {
+            if (apart != null && apart(k)) continue;
+            var s = At((faces[k].a + faces[k].c) * 0.5f);
+            if (!held.TryGetValue(s, out var its)) held[s] = its = new List<int>();
+            its.Add(k);
+        }
+        var order = new List<(Square square, List<int> its)>();
+        foreach (var s in squares) order.Add((s, held[s]));
+        foreach (var f in faces) Known(f);
+        LowWork.For(0, order.Count, k =>
+        {
+            var (square, its) = order[k];
+            var many = new Dictionary<(string, int), int>();
+            foreach (int i in its)
+                if (((int)faces[i].seen & (int)CastleSeen.Mid) != 0 && CastleLooks.SeenWell(faces[i].stuff)) many[Key(faces[i])] = many.GetValueOrDefault(Key(faces[i])) + 1;
+            foreach (int i in its) Lay(square, faces[i], many);
+        });
+    }
+
+    public CastlePieces(IReadOnlyList<CastleFace> faces, CastlePlan plan) : this(faces, Apart(faces.Count, plan))
+    {
+        foreach (var t in plan.turning)
+        {
+            var one = new Moving { of = t, cut = new Square(0, 0) };
+            var none = new Dictionary<(string, int), int>();
+            for (int k = t.first; k < t.last; k++)
+                if ((faces[k].seen & CastleSeen.Near) != 0) Lay(one.cut, About(faces[k], t.at), none);
+            one.reach = Mathf.Max(one.cut.low.magnitude, one.cut.high.magnitude);
+            moving.Add(one);
+        }
+    }
+
+    static System.Func<int, bool> Apart(int many, CastlePlan plan)
+    {
+        var apart = new bool[many];
+        foreach (var t in plan.turning)
+            for (int k = t.first; k < t.last; k++) apart[k] = true;
+        foreach (var b in plan.beasts)
+            for (int k = b.first; k < b.last; k++) apart[k] = true;
+        return k => apart[k];
+    }
+
+    static CastleFace About(CastleFace f, Vector3 middle)
+    {
+        (f.a, f.b, f.c, f.d) = (f.a - middle, f.b - middle, f.c - middle, f.d - middle);
+        f.seen = CastleSeen.Near;
+        return f;
+    }
+
+    void Known(in CastleFace f)
+    {
+        var colour = CastleLooks.Worn(f);
+        looks.InPalette(colour);
+        if (CastleLooks.Of(f.stuff) is var look && look != CastleLooks.Plain) looks.ToneOf(look, colour);
+    }
+
+    (string, int) Key(in CastleFace f) => (CastleLooks.Of(f.stuff), looks.ToneOf(CastleLooks.Of(f.stuff), CastleLooks.Worn(f)));
+
+    Square At(Vector3 p)
+    {
+        var key = (Mathf.FloorToInt(p.x / Wide), Mathf.FloorToInt(p.z / Wide));
+        if (found.TryGetValue(key, out var known)) return known;
+        var made = found[key] = new Square(key.Item1, key.Item2);
+        squares.Add(made);
+        return made;
+    }
+
+    void Lay(Square s, in CastleFace f, Dictionary<(string, int), int> many)
+    {
+        foreach (var p in new[] { f.a, f.b, f.c, f.d }) (s.low, s.high) = (Vector3.Min(s.low, p), Vector3.Max(s.high, p));
+        string look = CastleLooks.Of(f.stuff);
+        var colour = CastleLooks.Worn(f);
+        bool painted = look != CastleLooks.Plain;
+        for (int level = 0; level < Levels; level++)
+        {
+            if (((int)f.seen >> level & 1) == 0) continue;
+            bool own = painted && (level is Near or Hand || CastleLooks.AtEveryDistance(look) || level == Mid && many.GetValueOrDefault(Key(f)) >= FewestInMid);
+            var skin = SkinOf(s, level, own ? look : null, own ? looks.ToneOf(look, colour) : 0);
+            Put(skin, f, own ? KitGrain.StuffOf(look) : null, CastleLooks.Size(f.stuff), new Vector2((looks.InPalette(colour) + 0.5f) / CastleLooks.Palette, 0.5f));
+        }
+        if (!f.solid || (f.seen & CastleSeen.Near) == 0) return;
+        int first = s.solid.Count;
+        s.solid.Add(f.a);
+        s.solid.Add(f.b);
+        s.solid.Add(f.c);
+        if (!f.triangle) s.solid.Add(f.d);
+        Wound(s.solidTris, first, f);
+    }
+
+    static Skin SkinOf(Square s, int level, string look, int tone)
+    {
+        if (s.byLook[level].TryGetValue((look ?? "", tone), out var known)) return known;
+        var made = s.byLook[level][(look ?? "", tone)] = new Skin { look = look, tone = tone };
+        s.skins[level].Add(made);
+        return made;
+    }
+
+    static void Wound(List<int> tris, int first, in CastleFace f)
+    {
+        bool turned = Vector3.Dot(Vector3.Cross(f.b - f.a, f.c - f.a) + (f.triangle ? Vector3.zero : Vector3.Cross(f.c - f.a, f.d - f.a)), f.normal) < 0f;
+        tris.Add(first);
+        tris.Add(first + (turned ? 2 : 1));
+        tris.Add(first + (turned ? 1 : 2));
+        if (f.triangle) return;
+        tris.Add(first);
+        tris.Add(first + (turned ? 3 : 2));
+        tris.Add(first + (turned ? 2 : 3));
+    }
+
+    static void Put(Skin into, in CastleFace f, KitStuff stuff, float size, Vector2 inPalette)
+    {
+        int first = into.at.Count;
+        var (x, y) = stuff != null ? Lies(f, stuff.way) : default;
+        void Corner(Vector3 p, Vector3 n)
+        {
+            into.at.Add(p);
+            into.ways.Add(n);
+            into.uvs.Add(stuff != null ? new Vector2(Vector3.Dot(p, x) / (stuff.across * size), Vector3.Dot(p, y) / (stuff.up * size)) : inPalette);
+        }
+        Corner(f.a, f.na);
+        Corner(f.b, f.nb);
+        Corner(f.c, f.nc);
+        if (!f.triangle) Corner(f.d, f.nd);
+        Wound(into.tris, first, f);
+    }
+
+    public const float Flat = 0.92f;
+
+    public static (Vector3 x, Vector3 y) Lies(in CastleFace f, GrainWay way)
+    {
+        if (way == GrainWay.Standing && f.normal.y > Flat) return (Vector3.right, Vector3.forward);
+        Vector3 n = f.normal, x = Mathf.Abs(n.y) > Flat ? Vector3.ProjectOnPlane(Vector3.right, n).normalized : new Vector3(-n.z, 0f, n.x).normalized;
+        if (way == GrainWay.Along)
+        {
+            Vector3 one = f.b - f.a, other = f.triangle ? f.c - f.a : f.d - f.a;
+            x = (one.sqrMagnitude > other.sqrMagnitude ? one : other).normalized;
+        }
+        var y = Vector3.Cross(n, x);
+        if (y.y < 0f) y = -y;
+        return way == GrainWay.Down && Mathf.Abs(n.y) <= Flat ? (y, x) : (x, y);
+    }
+}

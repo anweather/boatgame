@@ -108,6 +108,7 @@ public static class PersonThings
                 s.Tube(up * -0.02f, up * -0.13f, 0.004f, 0.004f, 5, dark);
                 s.Bowl(up * -0.3f, 0.05f, 0.062f, 0.13f, 8, glow, glow, glow, 0.95f);
                 return s.Tube(up * -0.17f, up * -0.13f, 0.068f, 0.02f, 8, dark);
+            case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.Make(s, t, pale, dark, fish, sail);
             case PersonThing.Blanket: return Blanket(s, onTheBack);
             case PersonThing.BlanketOnTheSide: return Blanket(s, onTheSide);
             case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
@@ -248,6 +249,7 @@ public static class PersonThings
         if (a.hands == HandJob.Load || a.hands == HandJob.Jar && t == PersonThing.CookPot) return (p.MarkAt(BodyMark.Crown, 1) + (t == PersonThing.CookPot ? new Vector3(-0.26f, 0.35f, 0f) : new Vector3(0f, t is PersonThing.NetRoll or PersonThing.SailRoll ? 0.11f : t == PersonThing.Chest ? 0.17f : 0.13f, 0f)) * k, t is PersonThing.NetRoll or PersonThing.SailRoll ? PersonTurns.About(Vector3.up, 1.4f) : level);
         switch (t)
         {
+            case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.At(t, p);
             case PersonThing.Cup:
             {
                 var palm = p.whole[PersonBones.Hand(1)] * p.frame.points[1];
