@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, ILeftByWater, IStreamsSeen
+public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, ILeftByWater, IStreamsSeen, IValleyLines
 {
     public StreamsFromAfar Streams { get; set; }
 
@@ -28,6 +28,8 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
     public void OpenLooks(out Color gravel, out Color mud, out Color water) => (gravel, mud, water) = (WaterLeft.ShingleOf(Look(MadeLook.Cliff), false), WaterLeft.SiltOf(Look(MadeLook.Road)), Look(MadeLook.River).linear);
 
     public Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand, out Vector2 lies) => shape.Left.Painted(local, look, drawn, Look(MadeLook.Cliff), Look(MadeLook.Road), ref sand, out lies);
+
+    public IReadOnlyList<List<Vector3>> ValleyLines => shape.Old?.streams ?? (IReadOnlyList<List<Vector3>>)System.Array.Empty<List<Vector3>>();
 
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 

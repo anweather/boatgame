@@ -63,6 +63,8 @@ public sealed class IslandWorld
 
     public bool OldLand { get; set; } = CommandLine.Has(OldLandAsked);
 
+    public bool RiversToFollow { get; set; } = CommandLine.Has(RiverSwitch.Asked);
+
     public IslandWorld(IslandOptions options = default) => Options = options;
 
     public IslandOptions Options { get; set; }

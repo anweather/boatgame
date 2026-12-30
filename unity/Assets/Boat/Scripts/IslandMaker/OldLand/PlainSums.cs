@@ -70,4 +70,15 @@ public static class PlainSums
         double t = Math.Max(0.0, Math.Min(1.0, (x - from) / (to - from)));
         return t * t * (3.0 - 2.0 * t);
     }
+
+    public static double Patch(int seed, double x, double y)
+    {
+        int i = (int)Math.Floor(x), j = (int)Math.Floor(y);
+        double u = x - i, v = y - j;
+        u = u * u * (3.0 - 2.0 * u);
+        v = v * v * (3.0 - 2.0 * v);
+        double a = Seeded.Grain(seed, i, j), b = Seeded.Grain(seed, i + 1, j), c = Seeded.Grain(seed, i, j + 1), d = Seeded.Grain(seed, i + 1, j + 1);
+        double low = a + (b - a) * u, high = c + (d - c) * u;
+        return low + (high - low) * v;
+    }
 }

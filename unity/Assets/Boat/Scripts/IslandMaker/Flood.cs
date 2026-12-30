@@ -5,17 +5,17 @@ using UnityEngine;
 public sealed class Flood
 {
     public const float Cell = 8f;
-    public const int LeastWide = 32, MostWide = 360;
+    public const int LeastWide = 32, MostWide = 360, WideOnAGreat = 220;
 
     public readonly int wide;
     public readonly float reach, step;
     public readonly float[] ground, filled, drains;
     public readonly int[] flow, order;
 
-    public Flood(float reach, System.Func<Vector2, float> height)
+    public Flood(float reach, System.Func<Vector2, float> height, int most = MostWide)
     {
         this.reach = reach;
-        wide = Mathf.Clamp(Mathf.CeilToInt(2f * reach / Cell), LeastWide, MostWide);
+        wide = Mathf.Clamp(Mathf.CeilToInt(2f * reach / Cell), LeastWide, most);
         step = 2f * reach / (wide - 1);
         int n = wide * wide;
         ground = new float[n];

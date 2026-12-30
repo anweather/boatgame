@@ -181,7 +181,8 @@ public class ValleyLifeTests
     [Test]
     public void TheRockReadBackIsTheRockThatWasMade()
     {
-        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, cliffs.Worked());
+        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, cliffs.Worked(), shut: true);
+        Assert.That(again.shut, Is.False);
         Assert.That(again.hole, Is.EqualTo(cliffs.hole));
         Assert.That(again.holes, Is.EqualTo(cliffs.holes));
     }

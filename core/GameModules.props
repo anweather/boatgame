@@ -173,6 +173,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkinRim.cs"                            Module="landplan" />
@@ -304,6 +305,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeRock.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeSkin.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeNearest.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeSolid.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeStones.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeThings.cs"                        Module="landplan" />
@@ -449,6 +451,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesStone.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesThorn.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesValley.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesTops.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWarm.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWhite.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantSquares.cs"                             Module="landplan" />
@@ -1736,11 +1739,19 @@
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeClearing.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeRules.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeSearch.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/GreatHills.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLakes.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLand.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLandKind.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldOutlets.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldShore.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldStreams.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldTors.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/PlainHills.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/PlainSums.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/TurfHolds.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/ValleyFloors.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/YoungGullies.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/YoungLand.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/KeepPlace.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/MillPlace.cs"                      Module="islandmaker" />

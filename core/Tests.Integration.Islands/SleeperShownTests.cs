@@ -40,7 +40,7 @@ public sealed class SleeperShownTests
             foreach (var on in line)
             {
                 var at = SleepingBody.OnTheIsland(body, on);
-                Assert.That(SleepingBody.Skin(body, at, false).grayscale, Is.GreaterThan(0.38f), $"a dark line at {at}");
+                Assert.That(SleepingBody.Skin(body, at, false).g, Is.GreaterThan(0.38f), $"a dark line at {at}");
             }
     }
 

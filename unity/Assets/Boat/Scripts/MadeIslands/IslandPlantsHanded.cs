@@ -14,6 +14,8 @@ public static class IslandPlantsHanded
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground, PrevailingWind.From(worldSeed, plan.centre));
         var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, wind = PrevailingWind.From(worldSeed, plan.centre), peak = ground.Peak, bySquares = shape.recipe.radius >= PlantSquares.From || shape.lived != null, Clings = shape.Clothed ? IslandShape.GreenSlope - IslandShape.CliffSlope : 0f };
+        if (shape.Old is { } old)
+            foreach (var tor in old.Tors()) planted.tors.Add(new PlantedIsland.Round { at = new Vector2(tor.x, tor.y), reach = tor.z });
         if (DinosaurSwitch.On && sites != null && sites.grant == SiteGrant.Wild && WildWoods.Settles is { } settles) planted.wild = (solids, gone) => settles(worldSeed, plan.centre, shape, solids, gone);
         foreach (var w in shape.ways)
             for (int k = 1; k < w.points.Count; k++) planted.Add(new Vector2(w.points[k - 1].x, w.points[k - 1].z), new Vector2(w.points[k].x, w.points[k].z), w.halfWidth);
@@ -29,6 +31,7 @@ public static class IslandPlantsHanded
         if (sites?.city == null && growth.trail.points.Count > 1)
         {
             planted.view = growth.trail.view;
+            (planted.overlook, planted.viewStands) = (growth.trail.over, growth.trail.eye.y);
             planted.rounds.Add(new PlantedIsland.Round { at = growth.trail.view, reach = ViewRound });
             var walked = Rounded(Walked(growth.trail.points, seed));
             foreach (var p in walked) planted.steep[p] = Slope(shape, p);

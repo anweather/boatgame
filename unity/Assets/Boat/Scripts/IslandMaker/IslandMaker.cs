@@ -30,13 +30,17 @@ public static class IslandMaker
             next.strangeness = recipe.strangeness;
             next.beachesInBays = recipe.beachesInBays;
             (next.face, next.brow, next.foot, next.body) = (recipe.face, recipe.brow, recipe.foot, recipe.body);
-            if (recipe.Years > 0) (next.Years, next.Granted) = (OldLandKind.YearsOf(next), recipe.Granted);
+            if (recipe.Years > 0)
+            {
+                next.Granted = recipe.Granted;
+                next.Aged();
+            }
             recipe = next;
         }
         recipe.cliffs = 0f;
         recipe.reef = ReefKind.None;
         recipe.beaches = (int)IslandRecipe.MostBeaches;
-        recipe.Years = 0;
+        recipe.NeverAged();
         return new IslandShape(recipe);
     }
 
@@ -175,13 +179,14 @@ public static class IslandMaker
     {
         var site = plan.sites.Find(x => x.type.work == SiteWork.Gorge);
         bool wants = site != null || (shape.recipe.wetness >= RiverWetness && shape.recipe.peak >= RiverPeak);
-        if (!wants) return;
+        bool lakes = OldLand.Holds(shape.recipe) && shape.Water is { lakes: { Count: > 0 } };
+        if (!wants && !lakes) return;
         bool led = site != null && shape.Old?.gorge != null && shape.Water is not { lakes: { Count: > 0 } };
-        var flood = led ? null : new Flood(shape.recipe.Reach, p => shape.Height(p));
+        var flood = led ? null : HillWater.Of(shape, p => shape.Height(p));
         var emptied = new HashSet<HillLake>();
-        River(shape, site, flood, emptied);
+        if (wants) River(shape, site, flood, emptied);
         if (shape.gorge != null) SitePlanner.ClearTheGorge(shape, plan, site);
-        if (shape.Water == null) return;
+        if (shape.Water == null || shape.Old != null && !shape.recipe.brooks) return;
         foreach (var lake in shape.Water.lakes)
         {
             if (emptied.Contains(lake)) continue;

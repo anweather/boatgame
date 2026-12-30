@@ -1,4 +1,4 @@
-// The same places to look from on an island today and worn (#1770), said as the ashore bench takes them: a raft 600 m off the landing's shore, the beach looking up, and each land's own highest view.
+// The same places to look from on an island today and worn (#1770), said as the ashore bench takes them: for each a raft 600 m off the same shore and its own beach nearest today's, looking up.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -32,18 +32,21 @@ public static class EyesTold
         return best;
     }
 
+    static string From(IslandShape land, IslandShape was, Vector3 top)
+    {
+        var first = IslandCheck.Landings(was)[0].shore;
+        var landings = IslandCheck.Landings(land);
+        landings.Sort((a, b) => (a.shore - first).sqrMagnitude.CompareTo((b.shore - first).sqrMagnitude));
+        var shore = landings[0].shore;
+        var outward = (first - new Vector2(top.x, top.z)).normalized;
+        Vector2 raft = first + outward * 600f, beach = shore - shore.normalized * 2f;
+        return $"at{N(raft.x, 2.2f, raft.y)}>{N(top.x, Mathf.Max(8f, top.y * 0.4f), top.z)},at{N(beach.x, Mathf.Max(land.Height(beach), 0.2f) + 1.7f, beach.y)}>{N(top.x, Mathf.Max(12f, top.y * 0.75f), top.z)}";
+    }
+
     public static void Said(int seed, int key)
     {
         var (was, now, _) = Both(seed, key);
-        Vector3 topWas = Top(was), topNow = Top(now);
-        var shore = IslandCheck.Landings(was)[0].shore;
-        var outward = (shore - new Vector2(topNow.x, topNow.z)).normalized;
-        var raft = shore + outward * 600f;
-        var beach = shore - outward * 2f;
-        float up = Mathf.Max(8f, topNow.y * 0.4f);
-        string sea = $"at{N(raft.x, 2.2f, raft.y)}>{N(topNow.x, up, topNow.z)}", sand = $"at{N(beach.x, Mathf.Max(was.Height(beach), 0.2f) + 1.7f, beach.y)}>{N(topNow.x, Mathf.Max(12f, topNow.y * 0.75f), topNow.z)}";
-        string High(Vector3 top) => $"at{N(top.x + outward.x * 3f, top.y + 7f, top.z + outward.y * 3f)}>{N(shore.x, 0f, shore.y)}";
-        Console.WriteLine($"{sea} {sand} {High(topWas)} {High(topNow)}");
+        Console.WriteLine($"{From(was, was, Top(now))} {From(now, was, Top(now))}");
     }
 }
 

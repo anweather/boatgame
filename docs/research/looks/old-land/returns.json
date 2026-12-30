@@ -1,24 +1,24 @@
 {
- "brief": 544,
- "branch": "feature/1770-old-land",
+ "brief": 557,
+ "branch": "feature/1770-old-land-second",
  "ready": true,
  "page": null,
  "look": [
-  "docs/research/looks/old-land/moor.jpg",
-  "docs/research/looks/old-land/rust.jpg",
-  "docs/research/looks/old-land/jungle.jpg"
+  "docs/research/looks/old-land/hole-shut.jpg",
+  "docs/research/looks/old-land/walk-pines.jpg",
+  "docs/research/looks/old-land/palms.jpg"
  ],
  "wrong": [
-  "Not seen in Unity, not walked by a body, and the frame not measured: steep green slopes carry more trees than before",
-  "Hill lakes nearly vanish: 23 to 2 over 160 islands; streams go from 52 to 177",
-  "The big islands (over about 950 m) and home keep today's land",
-  "Low downs look the same from the sea; the tops of the organ-pipe and pine islands are emptier than today's",
-  "The wait: 0.24 s more an island on Mono here, but one jungle island with a gorge takes 1.05 s, over the bar of one second"
+  "This round was not seen in Unity, not walked by a body, and its frame not measured",
+  "From the highest view the jungle draws 378 thousand triangles of rock for 223 today and the rust island 312 for 69, so their frame may still be under 120; the jungle also still stands later",
+  "Worn valleys and lakes on ordinary islands have no running water until the branch of the rivers sets IslandWorld.RiversToFollow",
+  "Today's land has the same holes under its turf's edge, about a quarter as often on the pine island; they are left",
+  "One farmstead of 64 is lost (world 12's pine twins), and from the sea downs, bamboo and cone still look much as today"
  ],
  "next": [
-  "The PC takes the same pictures in the real game with -old-land, and the frame on a jungle island",
-  "The user looks at those",
-  "Then the big islands, and ponds behind hard ledges to give some lakes back"
+  "The PC looks at the pine island 1:537460770 from 190 48 74, then measures the high views of jungle 1:537591808 and rust 1:539033568 with -old-land",
+  "Join the rivers' branch (#1756) and set IslandWorld.RiversToFollow by its switch",
+  "Shut today's holes too: hand BrokenCliffs shut = true without the switch; it changes today's rock, so every kept print moves"
  ],
- "ask": "Beside today's islands, do these look like land that water shaped, and shall every new world have them?"
+ "ask": "Shall today's islands have their holes shut in the same way, though it moves their rock a little?"
 }

@@ -86,7 +86,7 @@ public sealed partial class IslandPlanting
         var print = WorkKept.Print("planted " + planted.biome, plan);
         print.Add(planted.seed);
         print.Near(planted.peak);
-        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
+        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count, planted.tors.Count }) print.Add(many);
         print.Near(planted.view ?? Vector2.zero);
         print.Near(planted.landing ?? Vector2.zero);
         foreach (var round in planted.rounds) print.Near(round.at);
@@ -97,6 +97,7 @@ public sealed partial class IslandPlanting
     {
         var rules = planted.rules ?? (planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome));
         if (rules == null) return null;
+        if (planted.tors.Count > 0) rules = PlantRules.WithTops(rules, planted.biome);
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         planted.home?.Ready();
         g.Look();
@@ -212,7 +213,7 @@ public sealed partial class IslandPlanting
 
     public PlantPlace At(Vector2 p)
     {
-        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p) };
+        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p), tor = planted.FromATor(p) };
         if (at.height < Deepest) return at;
         float dx = Height(p + new Vector2(1.5f, 0f)) - Height(p - new Vector2(1.5f, 0f)), dz = Height(p + new Vector2(0f, 1.5f)) - Height(p - new Vector2(0f, 1.5f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 3f;
@@ -335,7 +336,7 @@ public sealed partial class IslandPlanting
 
     bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
 
-    bool Suits(PlantRule rule, PlantPlace at) => at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest + planted.Clings && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.grows != Grows.Bed && !Kept(at.p);
+    bool Suits(PlantRule rule, PlantPlace at) => !(rule.crown > 0f && planted.InTheView(at.p, at.height)) && at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest + planted.Clings && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.grows != Grows.Bed && !Kept(at.p);
 
     bool Kept(Vector2 p)
     {

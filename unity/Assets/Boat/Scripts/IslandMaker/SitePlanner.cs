@@ -133,7 +133,9 @@ public static class SitePlanner
         public List<SiteType> before = new();
     }
 
-    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own, CityPlan first = null, bool dry = false)
+    public static List<SiteType> GreatAndMajor(IslandShape shape, SiteGrant grant) => Plan(shape, grant, null, true, false).sites.ConvertAll(s => s.type);
+
+    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own, CityPlan first = null, bool dry = false, bool minorToo = true)
     {
         HillWater.Lay(shape, grant != SiteGrant.City && !dry);
         var g = Read(shape);
@@ -159,6 +161,7 @@ public static class SitePlanner
             majors = Mathf.Clamp(majors, plan.profile == IslandProfile.Destination ? 0 : 1, most);
             if (Place(shape, g, plan, SiteTier.Major, majors, 20) == 0 && plan.profile == IslandProfile.Outpost) plan.profile = IslandProfile.Barren;
         }
+        if (!minorToo) return plan;
         var range = SiteRules.Minors(plan.profile, plan.size);
         int minors = range.x + (int)(P(4) * (range.y - range.x + 1));
         if (!plan.sites.Exists(x => x.type.tier > SiteTier.Minor)) Place(shape, g, plan, SiteTier.Minor, 1, 30, true);
@@ -237,6 +240,15 @@ public static class SitePlanner
         }
         order.Sort((a, b) => a.key.CompareTo(b.key));
         int placed = 0;
+        foreach (var (_, type) in order)
+        {
+            if (placed >= count || type.kind != SiteKind.Settlement || !g.before.Contains(type)) continue;
+            IslandSite site = null;
+            foreach (var loose in Loosening) site ??= Put(shape, g, plan, type, loose, saltIndex + placed);
+            if (site == null) continue;
+            plan.sites.Add(site);
+            placed++;
+        }
         for (int pass = 0; pass < 2 && placed < count; pass++)
             foreach (var loose in Loosening)
             {

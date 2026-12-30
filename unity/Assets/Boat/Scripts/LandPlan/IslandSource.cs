@@ -44,6 +44,11 @@ public interface IMadeGround
     IReadOnlyList<WornPath> WornPaths(int seed);
 }
 
+public interface IValleyLines
+{
+    IReadOnlyList<List<Vector3>> ValleyLines { get; }
+}
+
 public readonly struct IslandSmoke
 {
     public readonly Vector2 at;
