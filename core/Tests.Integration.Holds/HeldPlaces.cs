@@ -338,12 +338,32 @@ public sealed class HeldPlaces
         return deep > TooDeepToJump ? deep + Hauls : inTown[c] ? TownJumps : Jumps;
     }
 
+    const float Drops = 1f, Under = 0.6f, Over = 0.05f;
+
+    bool Wide(int c, float low, float high)
+    {
+        if (!inTown[c]) return true;
+        for (int k = 0; k < 4; k++)
+        {
+            int i = c % wide - k % 2, j = c / wide - k / 2;
+            if (i >= 0 && j >= 0 && i + 1 < wide && j + 1 < deep && Falls(j * wide + i) && Falls(j * wide + i + 1) && Falls((j + 1) * wide + i) && Falls((j + 1) * wide + i + 1)) return true;
+        }
+        return false;
+
+        bool Falls(int o)
+        {
+            for (int g = first[o]; g < first[o + 1]; g++) if (floor[g] > low + Under && floor[g] <= high + Over) return false;
+            return true;
+        }
+    }
+
     bool Goes(int a, int b)
     {
         if (!fits[b]) return false;
         float from = High(a), to = High(b);
+        if (from - to > Drops && !Wide(cellOf[b], to, from)) return false;
         if (swims[a] && swims[b]) return to - from < Hauls;
-        if (swims[b] && water[cellOf[b]] - from <= Swims + 0.5f) return true;
+        if (swims[b] && water[cellOf[b]] - from <= Swims + 0.5f) return roof[b] >= Mathf.Max(from, to) + (from > water[cellOf[b]] ? HeadOf(cellOf[b]) : Afloat);
         if (to - from > Rises(a)) return false;
         return roof[b] >= Mathf.Max(from, to) + (swims[a] || swims[b] ? Afloat : HeadOf(cellOf[b]));
     }

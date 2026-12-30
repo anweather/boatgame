@@ -169,7 +169,7 @@ public sealed class CastleGround
         return wall.Off(p);
     }
 
-    const float RampWide = 4.2f, RampSlope = 0.5f, RampLevel = 3f, RampClear = 9f, RampFromGate = 16f;
+    const float RampWide = 4.2f, RampSlope = 0.5f, RampFalls = 1.1f, RampLevel = 3f, RampClear = 9f, RampFromGate = 16f;
 
     float Ramped(Vector2 p, CastleLine wall, float fromTheBank, float deep)
     {
@@ -178,10 +178,10 @@ public sealed class CastleGround
         int side = 0;
         while (side + 2 < wall.along.Length && wall.along[side + 1] < metres) side++;
         float run = deep / RampSlope, from = wall.along[side] + RampClear, to = wall.along[side + 1] - RampClear;
-        if (to - from < run + RampLevel || side % 2 != 0) return 0f;
+        if (to - from < run + RampLevel + deep / RampFalls || side % 2 != 0) return 0f;
         foreach (var g in plan.gates)
             if ((g.at - wall.At((from + to) * 0.5f)).magnitude < (to - from) * 0.5f + RampFromGate) return 0f;
-        return Mathf.Clamp01((metres - from) / run) * (metres < from + run + RampLevel ? 1f : 0f);
+        return Mathf.Min(Mathf.Clamp01((metres - from) / run), Mathf.Clamp01(1f - (metres - from - run - RampLevel) * RampFalls / deep));
     }
 
     float Ditched(Vector2 p, float h)

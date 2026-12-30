@@ -27,6 +27,27 @@ public class HeldPlacesTests
     [TestCase(4f, 1)]
     public void APitHoldsWhenItIsDeeperThanOneJumps(float deep, int held) => Assert.That(Of((x, z) => Pit(x, z, deep)).Places().Count, Is.EqualTo(held));
 
+    [TestCase(true, 0)]
+    [TestCase(false, 1)]
+    public void AHollowHullHoldsOnlyWhereItsDeckIsOpen(bool decked, int held) => Assert.That(Of((_, _) => -10f, a =>
+    {
+        foreach (int s in new[] { -1, 1 })
+        {
+            Box(a, s * 3f, -3.75f, 0f, 1f, 12.5f, 7f);
+            Box(a, 0f, -3.75f, s * 3f, 7f, 12.5f, 1f);
+        }
+        Box(a, 5f, 0.6f, 0f, 3f, 1.6f, 3f);
+        if (decked) Box(a, 0f, 2.47f, 0f, 7f, 0.06f, 7f);
+    }, 0f).Places().Count, Is.EqualTo(held));
+
+    [TestCase(0.2f, 0)]
+    [TestCase(1f, 1)]
+    public void ABodyDoesNotFallThroughACrackBetweenTwoBoards(float crack, int held) => Assert.That(Of((x, z) => Pit(x, z, 4f), a =>
+    {
+        a.town = (_, _) => true;
+        foreach (int s in new[] { -1, 1 }) Box(a, 0.125f + s * (crack * 0.5f + 2f), -0.05f, 0f, 4f, 0.1f, 8f);
+    }).Places().Count, Is.EqualTo(held));
+
     [Test]
     public void AStepOrALadderFreesAPit()
     {

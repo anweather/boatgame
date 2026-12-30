@@ -1,4 +1,4 @@
-// An island as the game raises it, asked whether any place on it holds a player (brief 601): its drawn ground, its broken rock as hard as it is close by, its loose rocks, the stones, wood and planks of its rivers and brooks, a gorge's bridge, and the water of each.
+// An island as the game raises it, asked whether any place on it holds a player (brief 601): its drawn ground, its broken rock as hard as it is close by, its loose rocks, the stones, wood and planks of its rivers and brooks, a gorge's bridge, the farmsteads and small villages on it, and the water of each.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -35,6 +35,9 @@ public static class HeldIsland
         if (island.Of<RocksStep.Made>().rocks is { tris: not null } loose) a.solids.Add(Of("loose rock", loose.verts, loose.tris));
         if (island.Of<CliffRockStep.Made>().midPieces is { } pieces) foreach (var p in pieces) if (p != null) a.solids.Add(Of("forest cliff", p.verts, p.tris));
         foreach (var s in island.Of<CayStep.Made>().solids) Box(a, s.what, s.at, s.size, s.turn);
+        if (Homes(plan.made) is { } homes)
+            foreach (var laid in homes.places)
+                foreach (var b in PlaceSolids.Of(laid.Plan(), homes.HeightHere)) Box(a, $"{laid.home.name}'s {b.what}", b.middle + new Vector3(homes.corner.x, 0f, homes.corner.y), b.size, b.turn);
         var waters = new List<System.Func<Vector3, float>>();
         if (island.Of<RiverRaisingStep.Made>().land is { } river)
         {
@@ -75,6 +78,8 @@ public static class HeldIsland
         };
         return a;
     }
+
+    static HomesLand Homes(IMadeGround made) => made switch { HomesLand homes => homes, RiverGround river => Homes(river.before), BrookGround brook => Homes(brook.before), _ => null };
 
     const float Shallows = -2f, Round = 12f;
 
