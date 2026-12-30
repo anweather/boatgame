@@ -5,7 +5,7 @@ using UnityEngine;
 // Somebody of the two villages along on the crew's raft, in the sailing world (-somebody-comes, off: without it nothing here is made, loaded, told or drawn; it needs -people and the made village). The machine that decides looks five times a second at the raft, the crew's places and hands, the weather over her and what lies about (SeaSights), and PassengerVoyage makes of it what is told; that goes to the others as it changes and every few seconds besides, and is saved (PassengersKept). PassengerShown draws them on every machine. Their weight is the raft's where they sit, and while the child has the rudder alone it works her as her peg does, on whichever machine moves her. The Debug page puts each of the two aboard, wherever the raft is.
 public sealed class PassengerInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, SitsHigh = 0.35f, Gently = 0.6f;
+    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, SitsHigh = 0.35f;
     public const int Rows = 718;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -266,6 +266,6 @@ public sealed class PassengerInPlay : MonoBehaviour
             return;
         }
         steering = true;
-        raft.steer = Gently * PegPlan.Steer(Told.steersFor, PegPlan.Heading(raft.transform.forward), raft.Body != null ? raft.Body.angularVelocity.y * Mathf.Rad2Deg : 0f);
+        raft.steer = PassengerVoyage.ChildsHand * PegPlan.Steer(Told.steersFor, PegPlan.Heading(raft.transform.forward), raft.Body != null ? raft.Body.angularVelocity.y * Mathf.Rad2Deg : 0f);
     }
 }

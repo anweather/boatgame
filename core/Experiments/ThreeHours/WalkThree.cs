@@ -30,6 +30,7 @@ public sealed partial class Walk
         lives = OneThing;
         atTheVillage = Gives;
         if (three) hears = HearsBoth;
+        if (seaCounts || along) sails = SailsWithThem;
     }
 
     public PaceSettings Pace => pace;

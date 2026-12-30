@@ -161,6 +161,21 @@ public class PassengerAliveTests
     }
 
     [Test]
+    public void TheirPlacesAreWhereTheRaftHasThem()
+    {
+        var d = BoatDesign.Raft;
+        Assert.AreEqual(RaftCrossBeams.Middle(1, d.length), PassengerSeats.BeamAt, 0.01f);
+        Assert.AreEqual(d.mastForward, PassengerSeats.MastAt, 0.01f);
+        Assert.AreEqual((d.beam * 0.5f, d.length * 0.5f), (PassengerSeats.HalfWide, PassengerSeats.HalfLong));
+        Assert.AreEqual(RaftCrossBeams.TopOver(new Vector3(-0.42f, 0f, -1.28f), 0f, d.beam / 6f, d.beam, d.length), PassengerSeats.BeamHigh, 0.02f);
+        Assert.Less(Mathf.Sqrt(d.sailArea) * 0.5f, PassengerSeats.SailReaches);
+        var hand = new Vector3(PassengerSeats.ByTheRudder.x + HandsAboard.OutToTheRudder, HandsAboard.RudderHigh, PassengerSeats.ByTheRudder.y + 0.04f);
+        var tiller = RaftParts.SteerPivot(new RaftParts.Raft(d.length, d.beam, d.depth));
+        Assert.Less(Mathf.Abs(hand.x - tiller.x), 0.05f);
+        Assert.That(hand.z, Is.InRange(tiller.z, tiller.z + 0.9f * Grips.HandleSize(d.length) + 0.1f));
+    }
+
+    [Test]
     public void TheArmLiesAlongTheWayToWhatIsTold()
     {
         foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender })
@@ -188,7 +203,7 @@ public class PassengerAliveTests
         {
             var n = alive.Now(PassengerWords.Keo, told, g, world);
             float tall = alive.life.people[PassengerWords.Keo].frame.height;
-            Assert.That(n.at.y + tall * 0.93f, Is.InRange(0.05f, 0.4f));
+            Assert.That(n.at.y + tall * 0.93f, Is.InRange(0.1f, 0.5f));
             float now = new Vector2(n.at.x - g.raft.at.x, n.at.z - g.raft.at.z).magnitude;
             Assert.LessOrEqual(now, far + 0.1f);
             far = now;

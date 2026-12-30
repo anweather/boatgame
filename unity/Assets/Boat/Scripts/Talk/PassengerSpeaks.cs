@@ -7,6 +7,7 @@ public sealed partial class PassengerVoyage
     bool Speaks(int who, PassengerOne one, PassengerSeen s, bool held)
     {
         quiet -= s.real;
+        still += s.real;
         if (FirstSightOfTheShore(who, s)) return true;
         if (rough > HoldsFrom && held && !wasHeld && quiet < QuietFrom - Shortly && Fresh(who, PassengerSays.Beside))
         {
@@ -15,9 +16,10 @@ public sealed partial class PassengerVoyage
         }
         if (rough < HoldsTo) wasHeld = false;
         if (s.otherLand && s.speed < SlowUnder && Fresh(who, PassengerSays.WrongShore)) return After(Say(who, PassengerSays.WrongShore, PassengerTold.Everybody, s.world));
+        bool begun = SaidThisVoyage(who, PassengerSays.Boards);
+        if (quiet <= 0f && !begun) return After(Say(who, PassengerSays.Boards, PassengerTold.Everybody, s.world));
+        if (begun && !s.Dark && told.does is not (PassengerDoes.Sick or PassengerDoes.Sleeps) && PointsAtSomething(who, s)) return true;
         if (quiet > 0f) return false;
-        if (told.next == 0 || !SaidThisVoyage(who, PassengerSays.Boards)) return After(Say(who, PassengerSays.Boards, PassengerTold.Everybody, s.world));
-        if (!s.Dark && told.does is not (PassengerDoes.Sick or PassengerDoes.Sleeps) && PointsAtSomething(who, s)) return true;
         return After(told.does switch
         {
             PassengerDoes.Sick => Say(who, PassengerSays.Swell, PassengerTold.Everybody, s.world),
@@ -38,7 +40,7 @@ public sealed partial class PassengerVoyage
 
     bool After(bool said)
     {
-        if (said) quiet = Mathf.Lerp(QuietFrom, QuietTo, U(2));
+        if (said) (quiet, still) = (Mathf.Lerp(QuietFrom, QuietTo, U(2)), 0f);
         return said;
     }
 
@@ -58,7 +60,7 @@ public sealed partial class PassengerVoyage
 
     void Points(SeaSight x, double world)
     {
-        pointed.Add(x.key);
+        shown.Add(x.key);
         (told.sight, told.sightAt, told.sightHigh) = (x.kind, x.at, Mathf.Max(0.5f, x.high));
         if (told.does is PassengerDoes.Sits or PassengerDoes.Stands or PassengerDoes.Points) (told.does, told.doesSince) = (PassengerDoes.Points, world);
     }
@@ -67,19 +69,23 @@ public sealed partial class PassengerVoyage
 
     bool PointsAtSomething(int who, PassengerSeen s)
     {
+        bool speaks = quiet <= SightsSooner;
+        if (still < ArmAfter) return false;
         SeaSight? best = null;
         float least = float.PositiveInfinity;
         foreach (var x in s.sights)
         {
             float far = World.Distance(s.at, x.at);
-            if (x.kind == SeaSightKind.Shore || pointed.Contains(x.key) || far < Closest || far > Mathf.Min(x.seenFrom, s.seesTo)) continue;
-            if (noticed.TryGetValue(x.key, out float looked) && looked > NoticedAfter || Mathf.Abs(Mathf.DeltaAngle(s.heading, Bearing(s.at, x.at))) > Aside || !Fresh(who, SaysOf(x.kind))) continue;
+            if (x.kind == SeaSightKind.Shore || pointed.Contains(x.key) || !speaks && shown.Contains(x.key) || far < Closest || far > Mathf.Min(x.seenFrom, s.seesTo)) continue;
+            if (noticed.TryGetValue(x.key, out float looked) && looked > NoticedAfter || Mathf.Abs(Mathf.DeltaAngle(s.heading, Bearing(s.at, x.at))) > Aside || speaks && !Fresh(who, SaysOf(x.kind))) continue;
             float score = Rare(x.kind) + far / 10000f;
             if (score < least) (least, best) = (score, x);
         }
         if (best is not { } it) return false;
         Points(it, s.world);
-        return After(Say(who, SaysOf(it.kind), PassengerTold.Everybody, s.world));
+        still = 0f;
+        if (speaks) pointed.Add(it.key);
+        return !speaks || After(Say(who, SaysOf(it.kind), PassengerTold.Everybody, s.world));
     }
 
     static PassengerSays SaysOf(SeaSightKind kind) => kind switch

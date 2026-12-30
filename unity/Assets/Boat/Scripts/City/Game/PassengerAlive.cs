@@ -15,7 +15,7 @@ public sealed class PassengerScene
 
 public sealed class PassengerAlive : LiveVillage
 {
-    public const float Changes = 0.7f, Neck = 0.8f, Held = 1.34f, Beside = 0.72f, Back = 0.35f, BodyWide = 0.5f, FartherOff = 1.05f, Enough = 0.4f, GetsUpFor = 0.9f, SettlesFor = 1.2f, Joy = 6f;
+    public const float Changes = 0.7f, Neck = 0.75f, Held = 1.34f, Beside = 0.72f, Back = 0.35f, BodyWide = 0.5f, FartherOff = 1.05f, Enough = 0.4f, GetsUpFor = 0.9f, SettlesFor = 1.2f, Joy = 6f;
 
     static readonly string[] sits = { "arms round the knees", "leaning back", "arms round the knees" }, sitsOld = { "hands in the lap", "hands on the knees", "chin in hand" }, stands = { "listening", "shading the eyes", "hands on the hips", "listening" };
 
@@ -51,9 +51,9 @@ public sealed class PassengerAlive : LiveVillage
 
     LiveNow Stays(int who, Vector3 at, float turn, Posture posture, IReadOnlyList<string> acts, double world) => AboardAlive.Rests(seed, 40 + who, at, turn, posture, 0f, acts, world);
 
-    LiveNow One(int who, Vector3 at, float turn, string act, Posture posture, double world, float since)
+    LiveNow One(int who, Vector3 at, float turn, string act, Posture posture, double world, float since, float seat = 0f)
     {
-        var n = Stays(who, at, turn, posture, new[] { act }, world);
+        var n = AboardAlive.Rests(seed, 40 + who, at, turn, posture, seat, new[] { act }, world);
         if (n.act.once) n.actTime = since;
         return n;
     }
@@ -190,7 +190,7 @@ public sealed class PassengerAlive : LiveVillage
             PassengerDoes.Cold => One(who, at, outboard * 0.3f, Child(who) ? "arms round the knees" : "rubbing the hands", rest, world, since),
             PassengerDoes.Sleeps => One(who, at, outboard * 0.3f, "asleep on the knees", Posture.KneesUp, world, since),
             PassengerDoes.Points => Points(who, told, g, at, world, since),
-            PassengerDoes.AtTheRudder or PassengerDoes.Steers => One(who, at, 0f, "a hand on the rudder", Posture.Floor, world, since),
+            PassengerDoes.AtTheRudder or PassengerDoes.Steers => One(who, at, 0f, "a hand on the rudder", Posture.Seat, world, since, PassengerSeats.BeamHigh),
             _ => Stays(who, at, outboard, rest, Child(who) ? sits : sitsOld, world),
         };
         (n.mood, n.feels) = told.does switch

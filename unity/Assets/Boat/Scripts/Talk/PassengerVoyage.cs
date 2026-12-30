@@ -1,23 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the two comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. A hand raised or held out to them takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, no line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up and held by nobody when she is thrown falls in, takes hold of her as she goes by, and is hauled in by a hand held out or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores.
+// Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the two comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. A hand raised or held out to them takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls or lurches, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, but for a sight, which may come SightsSooner; one that comes before that is pointed at and not a word said. No line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up when she is thrown, with nobody by them whose hands are free, falls in, takes hold of her as she goes by, and is hauled in by a hand held out or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores.
 public sealed partial class PassengerVoyage
 {
-    public const float AsksWithin = 22f, HandWithin = 9f, AsksFrom = 6.8f, AsksTo = 16.5f, AsksAgain = 40f, AsksFor = 150f, StepsAboard = 1.6f;
-    public const float FirstAfter = 45f, QuietFrom = 120f, QuietTo = 180f, Shortly = 20f, Closest = 60f, Aside = 105f, Notices = 7f, NoticedAfter = 1.5f, PointsFor = 9f;
-    public const float RoughFull = 16f, RoughOver = 4f, RockedOver = 70f, HoldsFrom = 0.5f, HoldsTo = 0.32f, SickFrom = 0.27f, SickTo = 0.17f, CalmUnder = 0.18f, CalmFor = 25f, StandsFor = 70f, WetFrom = 0.25f;
-    public const float ThrownBy = 24f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, ClimbsAfter = 14f, Swims = 0.9f;
-    public const float RudderFor = 80f, RudderAgain = 240f, SteersWithin = 40f, SatFor = 180f, LeftBeyond = 350f, LeftFor = 240f, SlowUnder = 0.6f, LandsAfter = 1.5f, TurnedBackAfter = 40f;
+    public const float AsksWithin = 22f, HandWithin = 9f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, StepsAboard = 1.6f;
+    public const float FirstAfter = 45f, QuietFrom = 165f, QuietTo = 225f, SightsSooner = 65f, ArmAfter = 45f, Shortly = 20f, Closest = 60f, Aside = 105f, Notices = 7f, NoticedAfter = 1.5f, PointsFor = 9f;
+    public const float RoughFull = 16f, RoughOver = 9f, RockedOver = 90f, HoldsFrom = 0.5f, HoldsTo = 0.4f, SickFrom = 0.43f, SickTo = 0.33f, CalmUnder = 0.36f, CalmFor = 20f, StandsFor = 70f, WetFrom = 0.25f;
+    public const float LurchesAt = 18f, HoldsFor = 7f, Grabs = 0.8f, ThrownBy = 28f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, ClimbsAfter = 14f, Swims = 0.9f;
+    public const float RudderFor = 80f, RudderAgain = 240f, SteersWithin = 40f, SatFor = 180f, LeftBeyond = 350f, LeftFor = 240f, SlowUnder = 0.6f, LandsAfter = 1.5f, ChildsHand = 0.6f, TurnedBackAfter = 40f;
 
     public readonly PassengerTold told;
     readonly int seed;
-    readonly HashSet<long> pointed = new();
+    readonly HashSet<long> pointed = new(), shown = new();
     readonly Dictionary<long, float> noticed = new();
     readonly Dictionary<int, float> sat = new();
     readonly HashSet<int> rowed = new(), steered = new(), swam = new();
-    float quiet, calm, slow, left, rudder, besideFor, rough, rocked;
-    bool first, asks, asked, sees, offered, wasHeld;
+    float quiet, still, calm, slow, left, rudder, rough, rocked;
+    bool caught, first, asks, asked, sees, offered, wasHeld;
     int spokeOf = -1;
 
     public PassengerVoyage(PassengerTold told, int seed)
@@ -34,12 +34,13 @@ public sealed partial class PassengerVoyage
     void Aboard()
     {
         pointed.Clear();
+        shown.Clear();
         noticed.Clear();
         sat.Clear();
         rowed.Clear();
         steered.Clear();
         swam.Clear();
-        (quiet, calm, slow, left, rudder, besideFor) = (FirstAfter, 0f, 0f, 0f, 0f, 0f);
+        (quiet, still, calm, slow, left, rudder) = (FirstAfter, 0f, 0f, 0f, 0f, 0f);
         (first, sees, offered, spokeOf) = (true, false, false, -1);
     }
 
@@ -155,11 +156,15 @@ public sealed partial class PassengerVoyage
         Watches(s);
         if (s.heel > OverAt) return FallsIn(who, one, s, PassengerSays.Over);
         bool held = Beside(s) >= 0;
-        if (!held && (told.does is PassengerDoes.Stands or PassengerDoes.AtTheRudder or PassengerDoes.Steers or PassengerDoes.Points) && (s.heel > ThrownBy || s.knock > KnockedBy)) return FallsIn(who, one, s, PassengerSays.Fell);
+        if (!held && Up(s.world) && (s.heel > ThrownBy || s.knock > KnockedBy)) return FallsIn(who, one, s, PassengerSays.Fell);
         if (Lands(who, one, s)) return true;
         bool did = Settles(who, one, s, held);
         return Speaks(who, one, s, held) | did;
     }
+
+    static bool OnTheirFeet(PassengerDoes does) => does is PassengerDoes.Stands or PassengerDoes.AtTheRudder or PassengerDoes.Steers or PassengerDoes.Points;
+
+    bool Up(double world) => OnTheirFeet(told.does) || caught && told.does == PassengerDoes.HoldsOn && world - told.doesSince < Grabs;
 
     bool Left(PassengerSeen s)
     {
@@ -179,11 +184,12 @@ public sealed partial class PassengerVoyage
         return true;
     }
 
+    public static float Felt(float was, float heel, float real, float over) => was + (Mathf.Clamp01(heel / RoughFull) - was) * (1f - Mathf.Exp(-real / over));
+
     void Feels(PassengerSeen s)
     {
-        float now = Mathf.Clamp01(s.heel / RoughFull);
-        rough += (now - rough) * (1f - Mathf.Exp(-s.real / RoughOver));
-        rocked += (now - rocked) * (1f - Mathf.Exp(-s.real / RockedOver));
+        rough = Felt(rough, s.heel, s.real, RoughOver);
+        rocked = Felt(rocked, s.heel, s.real, RockedOver);
         calm = rough < CalmUnder ? calm + s.real : 0f;
         foreach (var c in s.crew)
         {
@@ -216,7 +222,7 @@ public sealed partial class PassengerVoyage
     int Beside(PassengerSeen s)
     {
         foreach (var c in s.crew)
-            if (c.aboard && (c.on - Place).magnitude < HeldWithin) return c.id;
+            if (c.aboard && !c.steers && !c.rows && (c.on - Place).magnitude < HeldWithin) return c.id;
         return -1;
     }
 
@@ -298,10 +304,11 @@ public sealed partial class PassengerVoyage
         foreach (var c in s.crew) has |= c.steers;
         var now = told.does;
         float since = (float)(s.world - told.doesSince);
-        if (now == PassengerDoes.Points && since < PointsFor && rough < HoldsFrom) return false;
+        if (now == PassengerDoes.Points && since < PointsFor && rough < HoldsFrom && s.heel < LurchesAt) return false;
         rudder = Mathf.Max(0f, rudder - s.real);
-        if (rough > (now is PassengerDoes.HoldsOn or PassengerDoes.Sick ? HoldsTo : HoldsFrom))
+        if (rough > (now == PassengerDoes.HoldsOn && rocked < SickFrom ? HoldsTo : HoldsFrom) || s.heel > LurchesAt || now == PassengerDoes.HoldsOn && since < HoldsFor)
         {
+            if (now != PassengerDoes.HoldsOn) caught = OnTheirFeet(now);
             if (now is PassengerDoes.AtTheRudder or PassengerDoes.Steers) GivesBack(who, s);
             return Does(PassengerDoes.HoldsOn, s.world);
         }

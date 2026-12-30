@@ -1,0 +1,11 @@
+{
+ "base": {"waves": [[20, 9, 0.05, 0.4], [55, 4.3, 0.02, 1.9], [350, 2.6, 0.012, 3.1], [80, 23, 0.09, 0.8]], "raft": {"steps": 0, "days": 6, "boom": 74, "fill": 0.75}, "isle": 28},
+ "views": {
+  "she-points": {"eye": [-3.1, 1.5, 2.3], "at": [-0.35, 0.75, -0.8], "fov": 46, "light": "noon", "along": [{"who": 0, "does": "Points", "since": 5, "sightX": -600, "sightZ": 500}, {"mate": 13, "act": "hands on the knees, on the ground", "x": 0.42, "z": -1.62, "turn": -5}, {"mate": 20, "act": "arms round the knees, knees up", "x": 0.05, "z": 0.8, "turn": -20}]},
+  "a-hand-on-the-rudder": {"eye": [1.2, 1.3, 0.7], "at": [-0.12, 0.42, -1.45], "fov": 44, "light": "low", "along": [{"who": 0, "does": "Steers", "since": 5}, {"mate": 13, "act": "leaning back, on the ground", "x": 0.42, "z": -1.62, "turn": -5}]},
+  "the-old-one-points": {"eye": [-2.7, 1.3, 1.7], "at": [-0.4, 0.6, -0.7], "fov": 44, "light": "low", "along": [{"who": 1, "does": "Points", "since": 5, "sightX": -600, "sightZ": 300}, {"mate": 20, "act": "hands on the knees, on the ground", "x": 0.42, "z": -1.62, "turn": -5}]},
+  "in-the-water": {"eye": [-3.3, 1.0, 0.6], "at": [-0.9, 0.15, -0.9], "fov": 44, "light": "noon", "along": [{"who": 0, "does": "HoldsOn", "since": 5, "swims": true}, {"mate": 20, "act": "hands on the knees, on the heels", "x": -0.75, "z": -0.6, "turn": -100}]},
+  "holds-on": {"eye": [-2.7, 1.3, 1.4], "at": [-0.5, 0.45, -0.8], "fov": 42, "light": "storm", "roll": 9, "along": [{"who": 0, "does": "HoldsOn", "since": 5}, {"mate": 13, "act": "arms round the knees, knees up", "x": -0.3, "z": -0.75, "turn": -20}]},
+  "asleep": {"eye": [-2.5, 1.2, 1.0], "at": [-0.6, 0.4, -0.8], "fov": 42, "light": "night", "along": [{"who": 0, "does": "Sleeps", "since": 5}]}
+ }
+}

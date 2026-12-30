@@ -3,7 +3,7 @@ using UnityEngine;
 // Where a villager's hands go in the acts of the crossing (#1631, ActsAboard), as PersonHands has it for a village's: round the fire's pot, over the head with it, out to a neighbour, on the rail, flat on the deck as she heels, along a line, under the knees of somebody borne on the back.
 public static class HandsAboard
 {
-    public const float OutToTheRudder = 0.38f, RudderHigh = 0.17f;
+    public const float OutToTheRudder = 0.4f, RudderHigh = 0.18f;
 
     static float Side(int s) => s == 0 ? -1f : 1f;
 
@@ -67,8 +67,8 @@ public static class HandsAboard
                 PersonHands.Put(p, 1, p.at[PersonBones.UpperArm(1)] + V(-0.02f, 0.09f + 0.012f * Mathf.Sin(turn), 0.68f), new Vector3(-0.08f, 0.12f, 1f), new Vector3(-0.8f, -0.6f, 0f), 0.35f, -1f, new Vector3(0.25f, -1f, 0f));
                 break;
             case HandJob.OnTheRudder:
-                PersonHands.OnKnee(p, 1);
-                PersonHands.Put(p, 0, new Vector3(-OutToTheRudder, RudderHigh, 0.1f + 0.012f * Mathf.Sin(turn)), new Vector3(-0.7f, -0.1f, 0.6f), Vector3.down, 0.6f, -1f, new Vector3(-0.5f, -1f, -0.2f));
+                PersonHands.OnKnee(p, 0);
+                PersonHands.Put(p, 1, new Vector3(OutToTheRudder, RudderHigh, 0.04f + 0.012f * Mathf.Sin(turn)), new Vector3(0.7f, -0.1f, 0.6f), Vector3.down, 0.6f, -1f, new Vector3(0.5f, -1f, -0.2f));
                 break;
             case HandJob.Curl:
                 PersonHands.Put(p, 1, mouth + V(0.05f, -0.03f, 0.02f), new Vector3(-0.2f, 0.9f, -0.2f), new Vector3(-0.9f, 0f, -0.3f), 0.3f, -1f, new Vector3(0.2f, -0.6f, 0.8f));

@@ -427,11 +427,26 @@ public sealed partial class Walk
         Meets(Kind.Does, "out on the open sea");
         var way = new List<Passage.Moment>();
         var s = sea.Sail(new[] { from, to }, AskBoat.Raft, world, pace, way.Add);
+        if (sails != null) sails(from, to, way, sits, () => Sailed(from, to, isle, sight, s, way));
+        else Sailed(from, to, isle, sight, s, way);
+    }
+
+    Action<Vector2, Vector2, List<Passage.Moment>, bool, Action> sails;
+    Action<double, double, double> onTheWay;
+
+    void Sailed(Vector2 from, Vector2 to, KnownIsles.Isle isle, string sight, Passage.Sailed s, List<Passage.Moment> way)
+    {
         double real = (sits ? s.hurriedMinutes : s.plainMinutes) * 60.0, times = s.worldSeconds / real, metres = World.Distance(from, to), sights = Math.Max(0.0, 1.0 - InSight / metres), gone = 0.0;
         Notes(Kind.Does, $"{metres / 1000.0:0.0} km: {s.plainMinutes:0} min on one's feet, {s.hurriedMinutes:0} if everybody sits");
         void On(double share)
         {
-            Passes(real * Math.Max(0.0, share - gone), times);
+            if (onTheWay == null) Passes(real * Math.Max(0.0, share - gone), times);
+            else
+                for (double at = gone; at < share && !Over; at += 1.0 / real)
+                {
+                    onTheWay(at, 1.0, times);
+                    Passes(Math.Min(1.0, (share - at) * real), times);
+                }
             gone = Math.Max(gone, share);
         }
         var thing = shores.Told.Where(t => t.to == isle.key && t.thing >= 0).Select(t => shores.Thing(t.thing)).FirstOrDefault(m => m is { stage: ThingMet.Lies });

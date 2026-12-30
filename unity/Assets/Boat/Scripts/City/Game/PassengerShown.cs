@@ -6,7 +6,7 @@ public sealed class PassengerShown : VillagePeople
 {
     public const float ReadsTo = 24f, Late = 20f, LooksFor = 14f, KeepsUp = 3.2f;
 
-    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on the ground" };
+    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat" };
 
     readonly List<TalkShown.Spoken> words = new();
     readonly List<(TalkShown.Spoken, float)> read = new();

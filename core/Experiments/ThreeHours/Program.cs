@@ -1,4 +1,4 @@
-// Hours one to three of a new game as two friends live them, for docs/work/reviews/three-hours. `three-hours sky <folder> <world> <from day> <to day>` works the weather out ahead; `three-hours walk <folder> <world> <crew>` prints one crew of two, `c` curious or `b` easily bored, `t` with -three-hours: its strip, what could make it leave each time it stood ashore, all that was new, and its empty stretches.
+// `three-hours tilt <folder>` sails the raft at each sea first (SheTilts). Hours one to three of a new game as two friends live them, for docs/work/reviews/three-hours. `three-hours sky <folder> <world> <from day> <to day>` works the weather out ahead; `three-hours walk <folder> <world> <crew>` prints one crew of two, `c` curious or `b` easily bored, `t` with -three-hours, `s` with what lies on the way counted, `p` with that and somebody along (SomebodyAlong), `y` a crew that takes them wherever it goes:  its strip, what could make it leave each time it stood ashore, all that was new, and its empty stretches.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +13,11 @@ public static class Program
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         SeaInPlay.Begins();
+        if (args[0] == "tilt")
+        {
+            SheTilts.Print(args[1]);
+            return;
+        }
         KeptSkies.folder = args[1];
         int seed = int.Parse(args[2]);
         if (args[0] == "sky")
@@ -31,6 +36,8 @@ public static class Program
     static void Prints(int seed, string crew)
     {
         var w = new Walk(seed, 2, false, false, true, EveningKind.Good) { three = crew.Contains('t') };
+        w.alwaysYes = crew.Contains('y');
+        (w.seaCounts, w.along) = (crew.Contains('s') || crew.Contains('p'), crew.Contains('p'));
         w.LivesThree(crew.Contains('b') ? Temper.Bored : Temper.Curious);
         w.Plays();
         Console.WriteLine($"# world {seed}, two, {(crew.Contains('b') ? "easily bored" : "curious")}{(w.three ? ", with -three-hours" : "")}");
@@ -55,6 +62,9 @@ public static class Program
         var left = w.ashore.Where(a => !a.chose.StartsWith("asks") && a.chose != "lies down").GroupBy(a => a.chose).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} x{g.Count()}");
         Console.WriteLine($"CHOSE {string.Join("; ", left)}");
         double empty = Gaps(fresh).Where(g => g >= Empty).Sum();
+        var (dull, times) = w.EmptyAtSea(Empty);
+        Console.WriteLine($"SEA {seed} {crew} longest at sea {w.LongestAtSea() / 60.0:0.0} min; {times} stretches of three minutes, {dull / 60.0:0} of {w.atSea.Sum(a => a.to - a.from) / 60.0:0} min at sea; pointed {w.pointedAt}; along: {string.Join(", ", w.did.OrderByDescending(d => d.Value).Select(d => $"{d.Key} {d.Value / 60.0:0.0}"))}");
+        foreach (var (longest, with) in w.Longest()) Console.WriteLine($"PASSAGE {seed} {crew} {(with ? "with" : "without")} {longest / 60.0:0.0}");
         Console.WriteLine($"SUM {seed} {crew} new {fresh.Count} friend {fresh.Count(b => b.kind == Kind.Friend)} passages {w.sailings.Count} shores {w.ShoresStoodOn} lands {w.Lands} nothing {w.ashore.Count(a => a.chose.StartsWith("nothing"))}/{w.ashore.Count} empty {empty / 60.0:0} longest {Gaps(fresh).Max() / 60.0:0.0} put-down {(w.putDown.Count == 0 ? "never" : string.Join(",", w.putDown.Select(Walk.Minute)))}");
     }
 

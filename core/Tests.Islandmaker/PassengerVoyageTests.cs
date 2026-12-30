@@ -13,7 +13,7 @@ public class PassengerVoyageTests
     sealed class Sea
     {
         public PassengerVoyage rule;
-        public PassengerSeen s = new() { raft = true, hour = 10f, day = 1, heading = 270f, seat = new Vector2(-0.7f, 0.9f) };
+        public PassengerSeen s = new() { raft = true, hour = 10f, day = 1, heading = 270f, seat = PassengerSeats.Rather };
         public readonly List<(double at, PassengerSaid said)> heard = new();
         int number;
 
@@ -151,7 +151,7 @@ public class PassengerVoyageTests
         sea.Passes(20 * 60.0, sea.Sails);
         var at = sea.heard.Select(h => h.at).ToList();
         Assert.That(at.Count, Is.InRange(6, 11));
-        for (int k = 1; k < at.Count; k++) Assert.GreaterOrEqual(at[k] - at[k - 1], PassengerVoyage.QuietFrom - 1.0, $"{sea.heard[k - 1].said.line}, {sea.heard[k].said.line}");
+        for (int k = 1; k < at.Count; k++) Assert.GreaterOrEqual(at[k] - at[k - 1], PassengerVoyage.QuietFrom - PassengerVoyage.SightsSooner - 1.0, $"{sea.heard[k - 1].said.line}, {sea.heard[k].said.line}");
         Assert.AreEqual(at.Count, sea.heard.Select(h => h.said.line).Distinct().Count());
     }
 
@@ -172,6 +172,22 @@ public class PassengerVoyageTests
         CollectionAssert.Contains(sea.Said.ToList(), PassengerSays.Rock);
         CollectionAssert.DoesNotContain(sea.Said.ToList(), PassengerSays.Seals);
         Assert.AreEqual(rock.at, sea.Told.sightAt);
+    }
+
+    [Test]
+    public void ASightThatComesTooSoonAfterAWordIsPointedAtInSilence()
+    {
+        var sea = new Sea();
+        sea.SetsOut();
+        sea.Passes(PassengerVoyage.FirstAfter + 1.0);
+        int said = sea.heard.Count;
+        sea.Passes(PassengerVoyage.ArmAfter + 1.0);
+        sea.s.sights.Add(SeaSight.Of(SeaSightKind.Rock, 7, sea.s.at + new Vector2(-600f, 100f), 4f));
+        sea.Passes(1.0);
+        Assert.AreEqual(PassengerDoes.Points, sea.Told.does);
+        Assert.AreEqual(said, sea.heard.Count);
+        sea.Passes(PassengerVoyage.PointsFor + 2.0);
+        Assert.AreNotEqual(PassengerDoes.Points, sea.Told.does, "once");
     }
 
     [Test]
@@ -204,13 +220,13 @@ public class PassengerVoyageTests
         Assert.AreEqual(PassengerDoes.Cold, sea.Told.does);
         sea.s.rain = 0f;
         sea.s.heel = 12f;
-        Lives(20.0);
+        Lives(25.0);
         Assert.AreEqual(PassengerDoes.HoldsOn, sea.Told.does);
-        sea.s.heel = 5f;
-        Lives(120.0);
+        sea.s.heel = 7.6f;
+        Lives(400.0);
         Assert.AreEqual(PassengerDoes.Sick, sea.Told.does);
         (sea.s.heel, sea.s.hour) = (0f, 22f);
-        Lives(200.0);
+        Lives(300.0);
         Assert.AreEqual(PassengerDoes.Sleeps, sea.Told.does);
     }
 
@@ -298,7 +314,7 @@ public class PassengerVoyageTests
     public void WhoIsUpAndHeldByNobodyFallsInAndIsHauledInByAHand()
     {
         var sea = Standing();
-        sea.s.heel = 26f;
+        sea.s.heel = 30f;
         sea.Passes(Tick);
         Assert.AreEqual(PassengerIs.InTheWater, sea.Keo.at);
         Assert.AreEqual(PassengerSays.Fell, sea.Said.Last());
@@ -333,11 +349,36 @@ public class PassengerVoyageTests
         Assert.AreEqual(PassengerIs.Aboard, held.Keo.at);
         var holds = new Sea();
         holds.SetsOut();
-        holds.s.heel = 13f;
-        holds.Passes(30.0);
+        holds.s.heel = 20f;
+        holds.Passes(2.0);
         holds.s.heel = 40f;
         holds.Passes(5.0);
         Assert.AreEqual(PassengerIs.Aboard, holds.Keo.at);
+    }
+
+    [Test]
+    public void ALurchMakesThemHoldOnAndOnlyWhoWasUpCanStillFall()
+    {
+        var up = Standing();
+        up.s.heel = 20f;
+        up.Passes(Tick);
+        Assert.AreEqual(PassengerDoes.HoldsOn, up.Told.does);
+        up.s.heel = 31f;
+        up.Passes(Tick);
+        Assert.AreEqual(PassengerIs.InTheWater, up.Keo.at);
+        var quick = Standing();
+        quick.s.heel = 20f;
+        quick.Passes(1.2);
+        quick.s.heel = 31f;
+        quick.Passes(1.0);
+        Assert.AreEqual(PassengerIs.Aboard, quick.Keo.at);
+        var sat = new Sea();
+        sat.SetsOut();
+        sat.s.heel = 20f;
+        sat.Passes(Tick);
+        sat.s.heel = 31f;
+        sat.Passes(1.0);
+        Assert.AreEqual(PassengerIs.Aboard, sat.Keo.at);
     }
 
     [Test]
@@ -365,7 +406,7 @@ public class PassengerVoyageTests
             if (!inTheWater) sea.SetsOut();
             if (inTheWater)
             {
-                sea.s.heel = 26f;
+                sea.s.heel = 30f;
                 sea.Passes(Tick);
             }
             (sea.s.raft, sea.s.at) = (false, new Vector2(metres, 0f));
@@ -518,6 +559,8 @@ public class PassengerVoyageTests
     public void TheirSeatIsInNobodysWayHoweverFullSheIs()
     {
         var taken = new List<(Vector2, float)> { (new Vector2(0f, -1.3f), 0.3f), (new Vector2(-0.36f, -0.6f), 0.12f), (new Vector2(0.42f, -0.2f), 0.1f), (new Vector2(0.67f, 0.71f), 0.3f), (new Vector2(-0.71f, 0.7f), 0.28f) };
+        Assert.IsTrue(PassengerSeats.UnderTheSail(new Vector2(-0.7f, 0.95f)) && PassengerSeats.UnderTheSail(new Vector2(0.7f, 0.95f)));
+        Assert.IsFalse(PassengerSeats.InTheWay(PassengerSeats.Rather));
         for (int many = 0; many <= taken.Count; many++)
         {
             var seat = PassengerSeats.Free(taken.GetRange(0, many));
