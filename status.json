@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T13:56:24-07:00",
+ "at": "2026-12-30T14:10:16-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,7 +76,7 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 13,
  "ask": {
   "title": "How should villagers talk?",
   "line": "Pick one of four",
@@ -145,7 +145,7 @@
   },
   {
    "title": "Your next build comes today",
-   "line": "About 14:30",
+   "line": "About 15:30",
    "at": "2026-12-30T11:51:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-2/docs/work/reviews/second-play-build"
   },
