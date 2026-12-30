@@ -106,6 +106,44 @@ public class IslandRiversTests
     }
 
     [Test]
+    public void FromAfarItsStreamsAreAWholeGreyLineAndNeverBlue()
+    {
+        Assert.That(was.made is IStreamsSeen { Streams: not null }, Is.False, "off, nothing is asked");
+        Assert.That(now.made is IStreamsSeen { Streams: not null }, Is.True);
+        var plain = HomesLand.Under(was.made);
+        var line = plain.shape.rivers[0].plan.river;
+        int blue = 0, seen = 0, whole = 0, asked = 0;
+        const float Square = 16f;
+        for (int k = 1; k + 1 < line.Count; k++)
+        {
+            if (line[k].bed < 2f) continue;
+            float most = 0f;
+            bool dry = true;
+            for (int c = 0; c < 4; c++)
+            {
+                var p = new Vector2(Mathf.Floor(line[k].at.x / Square) + c % 2, Mathf.Floor(line[k].at.y / Square) + c / 2) * Square;
+                if (plain.GroundAt(p) is MadeLook.Lake or MadeLook.Sea)
+                {
+                    dry = false;
+                    continue;
+                }
+                Color then = MadeLooks.Far(was.made, p, 1f, Square), after = MadeLooks.Far(now.made, p, 1f, Square);
+                if (then.b > then.r * 1.5f && then.b > then.g * 0.9f) seen++;
+                if (after.b > after.r * 1.2f) blue++;
+                HomesLand.Under(now.made).Streams.At(p, Square, out _, out float covers);
+                most = Mathf.Max(most, covers);
+            }
+            if (!dry) continue;
+            asked++;
+            if (most > 0.1f) whole++;
+        }
+        Assert.That(seen, Is.GreaterThan(0), "it was blue");
+        Assert.That(blue, Is.Zero);
+        Assert.That(asked, Is.GreaterThan(50));
+        Assert.That(whole, Is.EqualTo(asked), "no gap in the line");
+    }
+
+    [Test]
     public void ALineOverACliffBeginsAtItsFoot()
     {
         const int Mesa = 537591792;

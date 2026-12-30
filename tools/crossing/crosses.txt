@@ -1487,6 +1487,7 @@ LandPlan/Rivers/RiverThings.cs
 LandPlan/Rivers/RiverWading.cs
 LandPlan/Rivers/RiverWalk.cs
 LandPlan/Rivers/RiverWater.cs
+LandPlan/Rivers/StreamsFromAfar.cs
 LandPlan/Rivers/ValleyRiver.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs

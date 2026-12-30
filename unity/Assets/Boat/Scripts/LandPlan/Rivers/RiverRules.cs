@@ -7,6 +7,8 @@ public static class RiverRules
 {
     public const float Every = 14f, Under = 0.6f, LeastSlope = 0.002f, FallsFrom = 0.12f, FallsApart = 46f, FallsHigh = 2.4f, BeachUnder = 1.7f, Lowest = -0.35f, HalfFirst = 0.8f, HalfWhole = 3.1f, WholeAfter = 520f;
 
+    public static float HalfAfter(float gone) => Mathf.Lerp(HalfFirst, HalfWhole, Mathf.Sqrt(Mathf.Clamp01(gone / WholeAfter)));
+
     public static List<RiverAsked> Down(IReadOnlyList<Vector2> line, Func<Vector2, float> ground, float from = 0f)
     {
         var at = new List<Vector2> { line[0] };
@@ -30,7 +32,7 @@ public static class RiverRules
         {
             if (k > 0) gone += (at[k] - at[k - 1]).magnitude;
             last += Every;
-            float half = Mathf.Lerp(HalfFirst, HalfWhole, Mathf.Sqrt(Mathf.Clamp01(gone / WholeAfter))), falls = 0f;
+            float half = HalfAfter(gone), falls = 0f;
             float drop = k + 1 < at.Count ? level[k] - level[k + 1] : 0f;
             if (drop / Every > FallsFrom && drop > FallsHigh * 0.7f && last > FallsApart && k > 1 && level[k + 1] > 2f)
             {

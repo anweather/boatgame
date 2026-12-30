@@ -2,11 +2,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock
+public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
+    public StreamsFromAfar Streams => (before as IStreamsSeen)?.Streams;
+
     public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f;
     static readonly IReadOnlyList<Vector3> None = new List<Vector3>();
-    static readonly Color Shingle = new(0.60f, 0.56f, 0.49f), Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
+    public static readonly Color Shingle = new(0.60f, 0.56f, 0.49f);
+    static readonly Color Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
 
     public readonly IMadeGround before;
     public readonly RiverLand land;

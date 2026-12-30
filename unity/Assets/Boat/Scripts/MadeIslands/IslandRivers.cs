@@ -41,6 +41,14 @@ public static class IslandRivers
         return new RiverGround(ground, land, true);
     }
 
+    public static void Seen(IslandPlan plan)
+    {
+        if (plan.made is not MadeGround ground || ground.shape.rivers.Count == 0) return;
+        var streams = new StreamsFromAfar();
+        foreach (var work in ground.shape.rivers) streams.Add(work.plan.river.ConvertAll(r => r.at));
+        ground.Streams = streams;
+    }
+
     public static void Give(IslandPlan plan, IslandShape shape, IslandSites sites)
     {
         if (Of(shape, sites, plan.made) is not { } rivered) return;
