@@ -1,8 +1,9 @@
 # The evening's stack, tried whole
 
-Brief 545, 30 December 2026, branch `stack/evening-29-december`, from `develop` at `0eb699cdb`. Seven branches on one, so that they need one
-build and one look, and two more from the curator's answer: marks to plant, the second reading since 0.0.14 (the first is in it), finding the
-way, a thing between two, gravel by the streams, small faults in the core, asks that send you out. Nothing of the settled dirt is in it. **No Unity was here: nobody has seen any of this in the game.**
+Brief 545, 30 December 2026, branch `stack/evening-29-december`, from `develop` at `0eb699cdb`. Eight pieces on one, so that they need one
+build and one look, and three more from the curator's answers: marks to plant, the second reading since 0.0.14 (the first is in it), finding the
+way, a thing between two, gravel by the streams, small faults in the core, asks that send you out,
+and one single commit of the gravel for every island (`0d81f9787`: rocks that went speckled black far from home). Nothing of the settled dirt is in it. **No Unity was here: nobody has seen any of this in the game.**
 
 **In short.** @SHORT@
 
@@ -30,7 +31,8 @@ the coal is let go), a switch or a menu row named twice, a thing's number used t
 
 - None of them is in the list of what a normal game turns on. Nothing of them is made or drawn then.
 - **Not the same as before:** the mends of the two readings and of the small faults, which are for everybody and meant (their tables:
-  `../since-0.0.14/README.md`, `../since-0.0.14-second/README.md`). The ones to see are driftwood, weed, fallen palms and cliff bushes on ordinary islands. The wind dries a wet
+  `../since-0.0.14/README.md`, `../since-0.0.14-second/README.md`). The ones to see are rocks close by that no longer go speckled black
+  far from home, and driftwood, weed, fallen palms and cliff bushes on ordinary islands. The wind dries a wet
   ship and village about three times as fast in a fresh breeze, and home's village stands better in worlds other than 1 (`../small-faults-2026-12-29/README.md`).
 - The save is now number 48 and the network 18, switches or not: an older build does not open a new save, and friends need the same build.
 - Islands kept on the disk are made once again at the first start, so that start is slower. Kept files of the towns, the cave city, its ways and
