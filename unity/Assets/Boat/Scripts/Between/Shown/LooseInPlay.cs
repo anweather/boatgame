@@ -4,16 +4,20 @@ using UnityEngine;
 // The loose things of the world and the one rule of hands, held together (-between-two): on the machine that keeps the world each thing that lies is told to the rule as the world has it (Reads), and what the rule has answered is done to it, held, in the air, laid, fallen (Shows); on the others the world is made as the rule was told. Whatever the world itself does with a thing in between (washed ashore, bought, eaten, a save opened) the rule hears before any hand is asked, so the two are never of two minds.
 public sealed class LooseInPlay : ILooseRule
 {
-    public const double HiddenFor = 2.0;
+    public const float MouthTakes = 2f;
 
     readonly BetweenTwo all;
     readonly Dictionary<int, Loose> byId = new();
     readonly List<(Loose thing, int hand)> wants = new();
     readonly List<SharedThing> listed = new();
 
-    readonly Dictionary<int, double> hidden = new();
+    int fetched = -1;
 
     public System.Action<SharedThing, Loose> Ended;
+
+    public System.Func<Vector3, bool> Wet;
+
+    public System.Action<Loose> Gone;
 
     public LooseInPlay(BetweenTwo all)
     {
@@ -39,21 +43,6 @@ public sealed class LooseInPlay : ILooseRule
         all.Take(t, end, hand < 0 ? ThingGrip.Both : hand, t.End(end), GameClock.Now);
     }
 
-    public void Hides(SharedThing t, Loose x)
-    {
-        hidden[t.id] = GameClock.Now + HiddenFor;
-        x.gameObject.SetActive(false);
-    }
-
-    bool Hidden(SharedThing t, Loose x, double now)
-    {
-        if (!hidden.TryGetValue(t.id, out double until)) return false;
-        if (now < until && !t.Held) return true;
-        hidden.Remove(t.id);
-        x.gameObject.SetActive(true);
-        return false;
-    }
-
     static int NearEnd(SharedThing t, Vector3 from) => (t.b - from).sqrMagnitude < (t.a - from).sqrMagnitude ? 1 : 0;
 
     void Lists(LooseThings things)
@@ -64,6 +53,21 @@ public sealed class LooseInPlay : ILooseRule
     }
 
     static Vector3 Half(Loose x) => x.IsTimber ? x.transform.forward * (Haul.TimberLength * 0.5f) : Vector3.zero;
+
+    public bool InTheMouth(LooseThings things, out HandsOfOne dog)
+    {
+        dog = default;
+        if (things == null || things.InAMouth is not { thing: var id, at: var at })
+        {
+            fetched = -1;
+            return false;
+        }
+        dog = new HandsOfOne { who = LooseWays.Dog, chest = at, left = at, right = at };
+        if (!all.Keeps || fetched == id || all.Find(LooseWays.Id(id)) is not { OfTheWorld: true } t) return true;
+        fetched = id;
+        if ((t.a - at).magnitude < MouthTakes) all.Gives(t, LooseWays.Dog, ThingGrip.Right, GameClock.Now);
+        return true;
+    }
 
     static void Lies(SharedThing t, Loose x, LooseThings things)
     {
@@ -101,9 +105,10 @@ public sealed class LooseInPlay : ILooseRule
 
     void Hears(SharedThing t, Loose x, LooseThings things, double now)
     {
-        if (t.Held && x.State != LooseState.Held || t.flies && x.State != LooseState.Thrown) all.OutOfHand(t);
-        else if (!t.Held && x.State == LooseState.Held && !all.Gives(t, x.Who, x.Hand < 0 ? ThingGrip.Both : x.Hand, now)) things.DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
-        if (!t.Held && !t.flies && x.State == LooseState.Thrown) things.DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
+        if (OneMind.TakenBack(t, x.State)) all.OutOfHand(t);
+        bool given = OneMind.Given(t, x.State) && all.Gives(t, x.Who, x.Hand < 0 ? ThingGrip.Both : x.Hand, now);
+        if (OneMind.LeftInTheAir(t, x.State)) things.DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
+        if (given) x.Taken = GameClock.Time;
         if (t.OfTheWorld) Lies(t, x, things);
         if (x.IsFish) return;
         t.mark = LooseThings.MarkOf(x);
@@ -115,6 +120,7 @@ public sealed class LooseInPlay : ILooseRule
         var g = t.grips[end];
         things.HeldBy(x, g.who, x.IsTimber ? end : g.hand == ThingGrip.Both ? -1 : g.hand, t.ByTwo ? t.grips[1 - end].who : -1);
         if (x.IsTimber) x.transform.SetPositionAndRotation(t.Middle, Quaternion.LookRotation(t.b - t.a, Vector3.up));
+        else if (g.who == LooseWays.Dog) x.transform.position = t.a;
         t.turn = x.transform.rotation;
     }
 
@@ -133,7 +139,7 @@ public sealed class LooseInPlay : ILooseRule
         InMyHands(things);
         foreach (var t in all.things)
         {
-            if (LooseOf(t) is not { } x || Hidden(t, x, now)) continue;
+            if (LooseOf(t) is not { } x) continue;
             if (t.Held) Held(t, x, things);
             else if (t.flies) Flies(t, x, things, now);
             else if (!all.Keeps) Told(t, x, things);
@@ -149,7 +155,7 @@ public sealed class LooseInPlay : ILooseRule
             return;
         }
         if (x == null || !things.All.Contains(x)) return;
-        things.DropAt(x, t.Middle, t.turn, WhatItDoes.GoesOn(x.Kind, t.met, t.bumped != ThingGrip.Nobody));
+        things.DropAt(x, t.Middle, t.turn, WhatItDoes.GoesOn(x.Kind, t.met, t.bumped != ThingGrip.Nobody, Wet?.Invoke(t.a) ?? false));
         Lies(t, x, things);
     }
 
@@ -178,6 +184,7 @@ public sealed class LooseInPlay : ILooseRule
             if (things.All[i] is { Part: false } x && all.Find(LooseWays.Id(x.Id)) == null)
             {
                 byId.Remove(LooseWays.Id(x.Id));
+                Gone?.Invoke(x);
                 things.Remove(x);
             }
     }

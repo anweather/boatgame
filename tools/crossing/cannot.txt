@@ -203,3 +203,4 @@ HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turn
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
 Between/Shown/Plain/HomeSites.cs asks the home island's plan and its palms, which are read from kept files (RockKept, WorkKept) a page has none of; the search itself (BetweenSites) crosses
+City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do

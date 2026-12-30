@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the loose things do in play when they are thrown, caught, dropped and lie in the sea (-between-two), by WhatItDoes' sums: the machine that keeps the world fills and spills buckets, puts out what a full one passes, breaks eggs, lays new ones each morning and lets the waves bring home what floats; each machine shows and sounds what ends before its own eyes, makes its own player's head swim and lets a fish slip from its own hands.
+// What the loose things do in play when they are thrown, caught, dropped and lie in the sea (-between-two), by WhatItDoes' sums: each tells the old dog of what came to rest (CameToRest); the machine that keeps the world fills and spills buckets, puts out what a full one passes, breaks eggs, lays new ones each morning and lets the waves bring home what floats; each machine shows and sounds what ends before its own eyes, makes its own player's head swim and lets a fish slip from its own hands.
 public sealed class LooseDoes
 {
     public const float LightUnder = 6f, LooksEvery = 2f;
+    public const double RestsAfter = 1.2;
 
     readonly BetweenTwo all;
     readonly LooseInPlay loose;
@@ -17,18 +18,24 @@ public sealed class LooseDoes
     readonly Dictionary<int, float> level = new();
     double hit = double.NegativeInfinity;
     float hitBy, hourWas = float.NaN;
+    readonly List<(Loose egg, double at)> breaks = new();
+    Loose rolls;
+    int threw;
+    double restsAt;
     float nextLook;
     bool swims;
 
     public LooseDoes(BetweenTwo all, LooseInPlay loose, LooseSeen seen, CoalByHand coal, ThrowingPlace place, System.Func<Vector2, float> bed)
     {
         (this.all, this.loose, this.seen, this.coal, this.place, this.bed) = (all, loose, seen, coal, place, bed);
-        loose.Ended = Ended;
+        (loose.Ended, loose.Wet, loose.Gone) = (Ended, Wet, Gone);
     }
+
+    bool Wet(Vector3 at) => sea.Here && at.y < sea.HeightAt(at) + 0.12f;
 
     void Ended(SharedThing t, Loose x)
     {
-        bool wet = sea.Here && t.a.y < sea.HeightAt(t.a) + 0.1f;
+        bool wet = Wet(t.a);
         if (t.bumped == all.Me) (hit, hitBy) = (GameClock.Now, x.Mass);
         if (t.bumped != ThingGrip.Nobody) Sounds.Once("Peg: knock", t.a, 0.8f, 0.8f, 2f, 40f);
         if (wet) Wake.Splash(t.a, 0.25f + 0.05f * Mathf.Min(x.Mass, 8f), 0.12f);
@@ -37,10 +44,27 @@ public sealed class LooseDoes
             if (!wet) seen.Splats(t.a, false);
             if (all.Keeps) x.Full = 0f;
         }
-        if (!WhatItDoes.Breaks(x.Kind, t.met, wet || t.bumped != ThingGrip.Nobody || InTheBasket(t.a))) return;
-        seen.Splats(t.a, true);
-        if (all.Keeps) LandCrew.Things.Remove(x);
-        else loose.Hides(t, x);
+        if (!wet && t.by != ThingGrip.Nobody && t.by != LooseWays.Dog && LooseWays.Fetched(x.Kind)) (rolls, threw, restsAt) = (x, t.by, GameClock.Now + RestsAfter);
+        if (!WhatItDoes.Breaks(x.Kind, t.met, wet || t.bumped != ThingGrip.Nobody || InTheBasket(t.a)) || !all.Keeps) return;
+        breaks.Add((x, GameClock.Now + (Shared.Together ? WhatItDoes.LateCatch : 0.0)));
+    }
+
+    void Breaks(LooseThings things, double now)
+    {
+        for (int i = breaks.Count - 1; i >= 0; i--)
+        {
+            var (egg, at) = breaks[i];
+            if (now < at) continue;
+            breaks.RemoveAt(i);
+            if (egg == null || egg.State != LooseState.Free) continue;
+            seen.Splats(egg.transform.position, true);
+            things.Remove(egg);
+        }
+    }
+
+    void Gone(Loose x)
+    {
+        if (x.Kind == LooseKind.Egg && (x.State is LooseState.Free or LooseState.Thrown)) seen.Splats(x.transform.position, true);
     }
 
     bool InTheBasket(Vector3 at)
@@ -59,6 +83,7 @@ public sealed class LooseDoes
     public void Step(LooseThings things, double now, float dt)
     {
         if (all.Keeps) Lays(things);
+        Breaks(things, now);
         foreach (var t in all.things)
         {
             if (!LooseWays.Is(t)) continue;
@@ -67,6 +92,14 @@ public sealed class LooseDoes
             if (all.Keeps && loose.LooseOf(t) is { } x) Kept(t, x, dt);
         }
         Swims(now);
+    }
+
+    public void Rests(LooseThings things, IReadOnlyList<HandsOfOne> crew, double now)
+    {
+        if (rolls == null || now < restsAt) return;
+        foreach (var c in crew)
+            if (c.who == threw && rolls.State == LooseState.Free) things.CameToRest = (rolls, c.chest);
+        rolls = null;
     }
 
     void Passes(SharedThing t, double now)

@@ -4,8 +4,8 @@ using UnityEngine;
 
 public static class LooseWays
 {
-    public const int First = 1000;
-    public const float Lying = 2.7f, LooksAt = 28f, Slides = 3f, TimberSlides = 1.4f, FishSlips = 3f, Farthest = 14f, WeightTells = 0.13f;
+    public const int First = 1000, Dog = 900;
+    public const float Lying = 3.1f, LooksAt = 28f, Slides = 3f, TimberSlides = 1.4f, FishSlips = 3f, Farthest = 14f, WeightTells = 0.13f, LiesLeast = 0.035f;
 
     static readonly Dictionary<int, SharedKind> made = new();
 
@@ -26,6 +26,8 @@ public static class LooseWays
             return known;
         }
     }
+
+    public static bool Fetched(LooseKind kind) => kind is LooseKind.Coconut or LooseKind.Mould or LooseKind.CarvedTern or LooseKind.WarningStick or LooseKind.RopeFid or LooseKind.Basket;
 
     public static bool Part(LooseKind kind) => kind is LooseKind.Log or LooseKind.Mast;
 
@@ -73,8 +75,8 @@ public static class LooseWays
         {
             number = (int)kind,
             length = timber ? Haul.TimberLength : 0f,
-            lying = timber ? 3.4f : Lying,
-            lies = timber ? Haul.TimberRadius : 0.09f,
+            lying = Lying + LooseSizes.Length(kind) * 0.5f,
+            lies = Mathf.Max(LiesLeast, LooseSizes.InTheHand(kind).radius),
             twoHands = part || timber,
             thrown = !part && !timber,
             slides = part ? Slides : timber ? TimberSlides : 0f,

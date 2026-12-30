@@ -15,9 +15,10 @@ public struct HandsSeen
 
 public sealed class HandsBetween
 {
-    public const float Tap = 0.25f, WindsUpFor = 1f, Least = 4f, Lift = 0.25f, CatchesFor = 0.35f, Before = 60f, Own = 40f, ComingCounts = 0.5f;
+    public const float Tap = 0.25f, WindsUpFor = 1f, Least = 4f, Lift = 0.25f, CatchesFor = 0.35f, Before = 60f, Own = 40f, ComingCounts = 0.5f, Looked = 20f, Farther = 0.1f;
 
     readonly bool[] was = new bool[2];
+    readonly SharedThing[] had = new SharedThing[2];
     readonly double[] winds = { double.NaN, double.NaN }, reaches = { double.NegativeInfinity, double.NegativeInfinity };
 
     public System.Func<SharedThing, int, bool> May;
@@ -52,6 +53,7 @@ public sealed class HandsBetween
         for (int h = 0; h < 2; h++) One(things, s, h, now);
         Aims = Nearest(things, s, ThingGrip.Left, now) ?? Nearest(things, s, ThingGrip.Right, now);
         (was[0], was[1]) = (s.left, s.right);
+        (had[0], had[1]) = (things.In(me, ThingGrip.Left), things.In(me, ThingGrip.Right));
     }
 
     void LetsGo(BetweenTwo things, SharedThing x, int hand, in HandsSeen s, Vector3 going, double now)
@@ -73,7 +75,7 @@ public sealed class HandsBetween
         bool closes = s.Down(h) && !was[h], opens = !s.Down(h) && was[h];
         if (things.In(things.Me, h) is { } has)
         {
-            if (closes) winds[h] = now;
+            if (closes && had[h] == has) winds[h] = now;
             if (!opens || double.IsNaN(winds[h])) return;
             LetsGo(things, has, h, s, Throw(s.look, (float)(now - winds[h]), has.kind.fastest), now);
             winds[h] = double.NaN;
@@ -99,8 +101,8 @@ public sealed class HandsBetween
                 if (two && (mine || x.grips[e].Held || !s.freeLeft || !s.freeRight)) continue;
                 if (!HandsOnThings.MayTake(things.things, things.Me, x, e, two ? ThingGrip.Both : h) || !HandsOnThings.WithinReach(x, e, s.body.chest, now, 0f)) continue;
                 if (May != null && !May(x, h)) continue;
-                float off = mine ? Own : Vector3.Angle(s.look, x.EndAt(e, now) - s.eyes) * (x.flies ? ComingCounts : 1f);
-                if (off >= least || !x.flies && !mine && off >= x.kind.aim) continue;
+                float off = mine ? Own : x.OfTheWorld ? Looked + (x.End(e) - s.body.chest).magnitude * Farther : Vector3.Angle(s.look, x.EndAt(e, now) - s.eyes) * (x.flies ? ComingCounts : 1f);
+                if (off >= least || x.Held && !mine && off >= x.kind.aim) continue;
                 (best, least) = ((x, e), off);
             }
         return best;

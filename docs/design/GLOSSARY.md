@@ -3188,6 +3188,8 @@ and the sailing word follows once in brackets.
   by the hand that holds it (held longer than a tap, farther the longer, as a charm is) and caught by an open hand that closes as it comes; a long one
   is carried by an end each. The keeper is the machine that answers who has it. The first two are the **hot coal** (from a fire to the cold **beacon**, a
   cone of poles that burns once it is there) and the **long mast** (through a grove to its two **crutches**; a palm knocked drops a nut).
+  With the same switch every loose thing goes by it. The **hoop** on home's beach is a mark to throw at; the **bucket**, the **basket** and the **egg** lie by it.
+  A fish **slips** out of the hand until it has been caught three times.
 
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the

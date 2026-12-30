@@ -156,13 +156,17 @@ public sealed class BetweenInPlay : MonoBehaviour
         asksCame.Clear();
         loose.Takes();
         Crew();
+        if (loose.InTheMouth(world, out var dog)) crew.Add(dog);
         things.Step(now, crew, ground);
         if (Me is { } me) Own(me, now);
         mast?.Step(now, crew);
         if (world != null)
         {
             loose.Shows(world, now);
+            for (int i = 0; mast != null && i < mast.nuts.Count; i++)
+                if (mast.Fallen(i) is { } nut) world.DropAt(world.MakeNew(LooseKind.Coconut, nut, Quaternion.identity), nut, Quaternion.identity, Vector3.down);
             does.Step(world, now, GameClock.Step);
+            does.Rests(world, crew, now);
         }
         seen.Shows(now);
         Sends();

@@ -26,6 +26,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/CoalAndMastTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/UsesOnTheLineTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/BetweenSitesTests.cs" Project="betweenshown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/OneMindTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/ThrowingPlaceTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/TwentyThingsTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/WhatItDoesTests.cs" Project="betweenshown" />

@@ -2564,6 +2564,7 @@
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageAnimals.cs"                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeasts.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsDays.cs"               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsFetch.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsHands.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/YardGround.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
@@ -2997,6 +2998,7 @@
     <GameModuleFile Include="$(Game)Between/Shown/Plain/HomeSites.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/LooseWays.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/MastByTwo.cs"                     Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/OneMind.cs"                       Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/ThrowingPlace.cs"                 Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/WhatItDoes.cs"                    Module="betweenshown" />
     <GameModuleFile Include="$(Game)Crossing/AfloatHeard.cs"                              Module="crossing" />

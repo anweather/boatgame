@@ -44,6 +44,7 @@ Between/Shown/Plain/CoalByHand.cs
 Between/Shown/Plain/HandsAt.cs
 Between/Shown/Plain/LooseWays.cs
 Between/Shown/Plain/MastByTwo.cs
+Between/Shown/Plain/OneMind.cs
 Between/Shown/Plain/ThrowingPlace.cs
 Between/Shown/Plain/WhatItDoes.cs
 BoatPlan/BoatWeight.cs

@@ -140,6 +140,21 @@ public class CoalAndMastTests
     }
 
     [Test]
+    public void ANutOnTheGroundIsHandedToTheWorldOnceAndItsPalmHasNoMore()
+    {
+        var things = new BetweenTwo();
+        var mast = Grove(things);
+        Assert.That(mast.Fallen(0), Is.Null, "it hangs");
+        var fell = new List<Vector3>();
+        Carries(things, mast, z => z > 7.5f ? 3f : 0f, 12f, (now, crew) =>
+        {
+            if (mast.Fallen(0) is { } at) fell.Add(at);
+        });
+        Assert.That(fell.Count, Is.EqualTo(1));
+        Assert.That((fell[0].y, mast.nuts[0].stays), Is.EqualTo((MastByTwo.Nut.lies, true)));
+    }
+
+    [Test]
     public void NobodyWalksTheMastThroughATrunk()
     {
         var things = new BetweenTwo();

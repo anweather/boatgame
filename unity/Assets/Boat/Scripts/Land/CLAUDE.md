@@ -495,6 +495,9 @@ loom, woven sail.
 
 ### Loose things (B09)
 
+**With `-between-two` who has a thing is one rule's (`../Between/Shown/CLAUDE.md`, `LooseThingsByRule`):** handed over, thrown, caught. This then keeps only the
+places, and the asks and the shared list below are not used; a save is written and read as below either way.
+
 `LooseThings` (on the Castaway object, ticked by `Castaway.Update`) keeps
 every `Loose`. Each is drawn to a line set by its size (F51: `SmallLevels.LineOf`, 150 m a metre of its longest
 side, 30 to 600 m: a mould 40 to 50 m, a torch 120 m, a rolled sail 240 m, a log or timber 600 m) and dither

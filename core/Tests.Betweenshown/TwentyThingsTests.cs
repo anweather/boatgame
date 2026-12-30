@@ -59,6 +59,9 @@ public class TwentyThingsTests
         readonly Shore shore = new();
         readonly Dictionary<int, Vector3> rolls = new();
         public double now = 5000;
+        public HandsOfOne? dog;
+        public double eggsWait;
+        readonly Dictionary<int, double> breaks = new();
         int ticks, next = 500;
 
         public Crew(int seed, int many)
@@ -88,6 +91,7 @@ public class TwentyThingsTests
             {
                 line.Brings(now);
                 var bodies = machines.Select(m => m.body).ToList();
+                if (dog is { } d) bodies.Add(d);
                 foreach (var m in machines)
                 {
                     m.all.Step(now, bodies, shore);
@@ -109,8 +113,14 @@ public class TwentyThingsTests
         void World()
         {
             foreach (var x in Host.all.ended.ToList())
-                if (WhatItDoes.Breaks(LooseWays.Kind(x), x.met, false)) Host.all.Goes(x);
+                if (WhatItDoes.Breaks(LooseWays.Kind(x), x.met, false)) breaks[x.id] = now + eggsWait;
                 else rolls[x.id] = WhatItDoes.GoesOn(LooseWays.Kind(x), x.met, x.bumped >= 0);
+            foreach (var (id, at) in breaks.ToList())
+            {
+                if (now < at) continue;
+                breaks.Remove(id);
+                if (Host.all.Find(id) is { OfTheWorld: true } egg) Host.all.Goes(egg);
+            }
             foreach (var (x, ask) in Host.all.laid) (x.a, x.b) = (ask.from, ask.from + (x.b - x.a));
             Host.all.laid.Clear();
             foreach (int id in rolls.Keys.ToList())
@@ -227,10 +237,62 @@ public class TwentyThingsTests
         friend.body = Crew.Body(1, nut.a.x, nut.a.z);
         Assert.That(friend.all.Take(nut, 0, ThingGrip.Right, friend.body.chest, crew.now), Is.True);
         crew.Runs(1);
-        friend.all.LetGo(nut, friend.body.right, new Vector3(-5f, 5f, 0f), crew.now);
+        friend.all.LetGo(nut, friend.body.right, seed % 2 == 0 ? Vector3.zero : new Vector3(-5f, 5f, 0f), crew.now);
         crew.Runs(4);
         Assert.That(crew.machines.Select(m => m.fell), Is.All.EqualTo(1));
         crew.Agree("thrown once");
+    }
+
+    [Test]
+    public void AnEggCaughtAtTheLastMomentIsWholeThoughTheAskComesLate([NUnit.Framework.Range(1, 8)] int seed)
+    {
+        var crew = new Crew(seed, 2) { eggsWait = WhatItDoes.LateCatch };
+        crew.Runs(3);
+        crew.line.lost = 0.0;
+        var friend = crew.machines[1];
+        var egg = crew.New(LooseKind.Egg, new Vector3(0f, 0.09f, 5f));
+        crew.Runs(1);
+        friend.body = Crew.Body(1, 0f, 5f);
+        crew.Host.body = Crew.Body(0, 0f, 0f);
+        (egg.a, egg.b) = (new Vector3(0f, 1f, 0.5f), new Vector3(0f, 1f, 0.5f));
+        crew.Host.all.Take(egg, 0, ThingGrip.Left, crew.Host.body.chest, crew.now);
+        crew.Host.all.LetGo(egg, new Vector3(0f, 1.2f, 0.5f), new Vector3(0f, 3f, 5.5f), crew.now);
+        bool caught = false;
+        crew.Runs(2, m =>
+        {
+            if (m != friend || caught || m.all.Find(egg.id) is not { flies: true } seen || seen.a.y > 0.4f || seen.Going(crew.now).y > 0f) return;
+            caught = m.all.Take(seen, 0, ThingGrip.Right, m.body.chest, crew.now);
+        });
+        Assert.That(caught, Is.True);
+        crew.Agree("the last moment");
+        Assert.That(crew.Host.all.Find(egg.id)?.grips[0].who, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void TheDogIsOneMoreMouthAndAHandTakesItOutOfThere()
+    {
+        var crew = new Crew(4, 2);
+        crew.Runs(3);
+        var nut = crew.Host.all.things.First(x => LooseWays.Kind(x) == LooseKind.Coconut);
+        var mouth = nut.a + new Vector3(0f, 0.4f, 0.3f);
+        crew.dog = new HandsOfOne { who = LooseWays.Dog, chest = mouth, left = mouth, right = mouth };
+        crew.Runs(0.1);
+        Assert.That(crew.Host.all.Gives(nut, LooseWays.Dog, ThingGrip.Right, crew.now), Is.True);
+        crew.Runs(2);
+        var friend = crew.machines[1];
+        var seen = friend.all.Find(nut.id);
+        Assert.That((seen.grips[0].who, (seen.a - mouth).magnitude < 0.01f), Is.EqualTo((LooseWays.Dog, true)));
+        friend.body = Crew.Body(1, mouth.x, mouth.z - 0.8f);
+        Assert.That(friend.all.Take(seen, 0, ThingGrip.Left, friend.body.chest, crew.now), Is.True);
+        crew.Agree("out of his mouth");
+        Assert.That(nut.grips[0].who, Is.EqualTo(1));
+        Assert.That(crew.Host.all.Gives(nut, LooseWays.Dog, ThingGrip.Right, crew.now), Is.False);
+        friend.all.LetGo(friend.all.Find(nut.id), mouth, Vector3.zero, crew.now);
+        crew.Runs(2);
+        Assert.That(crew.Host.all.Gives(nut, LooseWays.Dog, ThingGrip.Right, crew.now), Is.True);
+        crew.dog = null;
+        crew.Agree("he went to lie down");
+        Assert.That(nut.Held, Is.False, "he lays it down");
     }
 
     [Test]

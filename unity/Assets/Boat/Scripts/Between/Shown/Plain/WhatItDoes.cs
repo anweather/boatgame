@@ -4,6 +4,7 @@ using UnityEngine;
 public static class WhatItDoes
 {
     public const float SlipsAfter = 0.55f, HopsUp = 3.1f, HopsOn = 0.5f, BreaksFrom = 2.5f, SpillsFrom = 2.2f, LightsWithin = 1f, DousesWithin = 1.5f, FillsUnder = 0.05f;
+    public const double LateCatch = 0.4;
     public const float WobblesFor = 1.1f, WobblesBy = 0.055f, WobblesFrom = 0.3f, HomeFrom = 70f, HomeBy = 0.9f, HomeMost = 0.5f, Feels = 5f;
 
     public static bool Slips(BetweenTwo all, SharedThing x, in HandsOfOne me, Vector3 ahead, double now)
@@ -36,8 +37,9 @@ public static class WhatItDoes
         _ => (0.25f, 0.05f),
     };
 
-    public static Vector3 GoesOn(LooseKind kind, Vector3 met, bool onAHead)
+    public static Vector3 GoesOn(LooseKind kind, Vector3 met, bool onAHead, bool wet = false)
     {
+        if (wet) return met * 0.35f;
         var (on, up) = Lively(kind);
         return onAHead ? new Vector3(-met.x * 0.18f, 1.6f, -met.z * 0.18f) : new Vector3(met.x * on, Mathf.Abs(met.y) * up, met.z * on);
     }

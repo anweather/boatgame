@@ -1,11 +1,14 @@
-# The first two things between two players (`Boat.BetweenShown`)
+# Things between two players in play (`Boat.BetweenShown`)
 
-The hot coal and the long mast on the home island (#1782, `-between-two`, off), over the rule in `../CLAUDE.md`. Compiled, never seen in Unity.
+Every loose thing of the world, and the hot coal and the long mast on the home island (#1782, `-between-two`, off), over the rule in `../CLAUDE.md`.
+Compiled, never seen in Unity.
 
 ## As a module (R25)
 
 - **Is:** `BetweenInPlay` (the one object: hands in, answers out), `BetweenDrawn` (what one sees), `GroundBetween` (colliders and the sea), and in
   `Plain/` what the core tests: `CoalByHand`, `MastByTwo`, `BetweenSites` (where they stand), `HomeSites` (home handed to it), `HandsAt` (chest and palms from the eyes).
+- **The loose things:** `LooseInPlay` (the world and the rule kept of one mind), `LooseDoes` (what they do in play), `LooseSeen` (the hoop, the splashes), and in
+  `Plain/` `LooseWays` (a row a kind), `WhatItDoes` (the sums), `OneMind` (who is right when they differ), `ThrowingPlace` (the hoop on the beach).
 - **Faces:** it fills `Shared.Between` (what is heard, the text a save keeps), and says its hands by `CarriedElse` (`Fills` one hand, `Carries` both, `Steps` the
   feet). Named by none. **May reference:** its `.asmdef`.
 - **Shaders:** none. **Tests:** `core/Tests.Betweenshown/`.
@@ -21,7 +24,25 @@ The hot coal and the long mast on the home island (#1782, `-between-two`, off), 
   long as a hand is closed. Boarding, swimming, hanging on and a knock let go of everything.
 - **The menu's debug rows** "Between two: to the coal", "... to the long mast" put one there.
 
+## The loose things
+
+- **One list:** `LooseThings.Rule` is set once the places are found; from then on no `LooseShared` row is sent and none of `Take`, `Drop`, `PutAboard`, `Hang`,
+  `Stand`, `Fit`, `Shelve`, `Stamp`, `Lay`, `Haul` is asked: a hand's deed is one ask, whatever it is on. `Pull`, `Resin` and `Tow` stay: they ask a
+  plant or a boat, not a thing. With the switch off the old way is untouched.
+- **Each frame (`BetweenInPlay.LateUpdate`):** `Reads` (what the world did by itself, `OneMind`), then what was heard, the bodies, `Step`, the own hands, `Shows`
+  (what the rule answered done to the things). An ask that comes between frames waits for `Reads`, or the world's old state would undo it.
+- **What lies is looked at by the world** (`LooseThings.Reached`, as ever), what flies or is in a friend's hand by the rule (`HandsBetween.Nearest`).
+- **A tap** puts it where one looks (rack, deck, stand, mast, mound, frame), else drops it; **a hold** throws it, `LooseWays.fastest` from its weight.
+- **What they do:** a torch burns on and lights a torch or a lamp it passes; a bucket fills in the sea, puts out what it passes and is empty where it lands;
+  a thrown fish slips after 0.55 s until it is caught the third time; an egg breaks on ground, not in a hand, a basket, the sea or laid down; a log or a
+  timber let go in a run slides; an egg waits 0.4 s with friends, for a catch still on its way, and only the keeper breaks it; a head hit swims 1.1 s and the thing bounces off. What floats within reach of home's sloping bed comes in with each wave.
+- **The hoop:** by `ThrowingPlace`, with 2 buckets, a basket and 4 eggs (`Land/Pails`, new eggs at 6 in the morning).
+- **The old dog** (`-village-animals`) is one more body with one hand, his mouth (`LooseWays.Dog`): he fetches what `LooseWays.Fetched` names.
+
 ## Gotchas
+
+- A new `LooseKind` needs a row in `LooseWays.Kilos` and its range in `LooseWays.Of` (`WhatItDoesTests` fails without).
+- A bucket's water is `Loose.Full`, saved and told in the torch's column (`LooseThings.MarkOf`).
 
 - Everybody must start with the switch. The places are worked out on a low worker (about 1 to 2 s); until then nothing is there.
 - `PalmGroves.Palm.at` is in the island's own frame, not the world's: `HomeSites` adds the middle.

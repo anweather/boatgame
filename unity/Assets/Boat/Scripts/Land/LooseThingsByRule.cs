@@ -13,6 +13,10 @@ public partial class LooseThings
 
     readonly Put?[] puts = new Put?[2];
 
+    public (Loose thing, Vector3 thrower)? CameToRest { get; set; }
+
+    public (int thing, Vector3 at)? InAMouth { get; set; }
+
     public float Hour => theSky.Here ? theSky.Hour : 12f;
 
     public Loose Reached { get; private set; }

@@ -1,4 +1,4 @@
-// The long mast carried by two (-between-two): five metres of timber, an end each, through a grove of palms to two crutches. Walked hard into a trunk it shakes the palm and a coconut comes down, on whoever stands nearest; a head it hits lies down a moment and lets go. The nuts are things between two themselves, hung in their palms until they are shaken loose, so what falls is told, late or not, as everything else is; and one that lies there may be thrown.
+// The long mast carried by two (-between-two): five metres of timber, an end each, through a grove of palms to two crutches. Walked hard into a trunk it shakes the palm and a coconut comes down, on whoever stands nearest; a head it hits lies down a moment and lets go. The nuts are things between two themselves, hung in their palms until they are shaken loose, so what falls is told, late or not, as everything else is; and one that has come to the ground is a coconut of the world's like any other (Fallen), and its palm has no more.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -52,6 +52,16 @@ public sealed class MastByTwo
         return hit;
     }
 
+    public Vector3? Fallen(int i)
+    {
+        var nut = nuts[i];
+        if (!things.Keeps || nut.stays || nut.Held || nut.flies) return null;
+        var at = nut.a;
+        things.Lays(nut, nut.homeA, nut.homeB);
+        nut.mark = 1f;
+        return at;
+    }
+
     public void Step(double now, IReadOnlyList<HandsOfOne> crew)
     {
         for (int i = 0; i < nuts.Count; i++)
@@ -67,7 +77,7 @@ public sealed class MastByTwo
         Paces(now);
         if (!mast.ByTwo) return;
         for (int i = 0; i < palms.Count; i++)
-            if (nuts[i].stays && Hard(palms[i]) > Knocks) things.Loosens(nuts[i], Toward(palms[i], nuts[i].a, crew), now);
+            if (nuts[i].stays && nuts[i].mark == 0f && Hard(palms[i]) > Knocks) things.Loosens(nuts[i], Toward(palms[i], nuts[i].a, crew), now);
         var way = mast.b - mast.a;
         way.y = 0f;
         var off = mast.Middle - goal;
