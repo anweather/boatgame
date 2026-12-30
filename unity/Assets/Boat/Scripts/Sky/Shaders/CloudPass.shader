@@ -125,7 +125,7 @@ Shader "Hidden/Boat/Cloud Pass"
             static const int FreshAcross = 5;
 #endif
             static const float FreshOwnDepth = 4.0;
-            static const float FreshTraces = 0.25;
+            static const float FreshTraces = 0.5, AloneTill = 6.0;
             static const int GatherReach = 2;
             static const float RoomRoundTheTrace = 0.5, DriftWhole = 0.015625, DriftUnfelt = 0.05;
 
@@ -204,6 +204,19 @@ Shader "Hidden/Boat/Cloud Pass"
                     least = min(least, tap.a);
                 }
                 return least < 0.0 ? plain : sum / whole;
+            }
+
+            float4 NeverAlone(float2 before, float4 c)
+            {
+                float4 least = 1.0e9, most = -1.0e9;
+                [loop] for (int k = 0; k < 8; k++)
+                {
+                    int at = k < 4 ? k : k + 1;
+                    float4 beside = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before + float2(at % 3 - 1, at / 3 - 1) * _CloudTexel.xy, 0);
+                    least = min(least, beside);
+                    most = max(most, beside);
+                }
+                return least.a < 0.0 ? c : clamp(c, least, most);
             }
 
             #define KEPT_BESIDE float2
@@ -296,7 +309,11 @@ Shader "Hidden/Boat/Cloud Pass"
                     drift = max(drift, flies);
                     held = lerp(HeldWhenSparse, 1.0, flies);
                 }
+#ifdef SKY_AT_ONCE
+                BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, 1.0);
+#else
                 [branch] if (drift > 0.0) BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, drift);
+#endif
                 float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0);
 #ifdef SKY_AT_ONCE
                 [branch] if (drift > 0.0) was = KeptSharp(before, was);
@@ -309,6 +326,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float counts = traced ? 1.0 : _CloudSparse.w != 0.0 ? abs(_CloudSparse.w) : UntracedShareOfBlend;
                 float share = max(counts / (traces + counts), _CloudBlend * counts);
                 o.clouds = Sound(lerp(kept, traced ? now : rough, share));
+                [branch] if (traces < AloneTill) o.clouds = NeverAlone(before, o.clouds);
                 o.rays = float2(!RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays, min(traces + counts, 1.0 / _CloudBlend));
 #else
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;

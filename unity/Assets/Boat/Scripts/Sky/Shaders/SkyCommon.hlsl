@@ -1734,8 +1734,9 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     [branch] if (w.r <= 0.0 && mid <= 0.0) return sky;
     float fair = FairVeils(d, camera);
     w.r *= lerp(1.0, FairHighKept, fair) * StormVeilThick(xz);
-    [branch] if (w.r > 0.01) w.r *= FibresKept(w.r, xz + _CloudWind.xz * 2.0 + _CloudBy.xz, d);
-    [branch] if (w.r > 0.01)
+    [branch] if (w.r > SheetEnds) w.r *= FibresKept(w.r, xz + _CloudWind.xz * 2.0 + _CloudBy.xz, d);
+    w.r = SheetFadesOut(w.r);
+    [branch] if (w.r > 0.0)
     {
         float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
         float3 lit = SunAt(9000.0, sun);
@@ -1750,7 +1751,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         float ring = exp(-pow((angle - 22.5) / 1.1, 2.0)) + 0.3 * exp(-pow(max(angle - 22.5, 0.0) / 3.0, 2.0)) * step(22.5, angle);
         sky += lit * float3(1.0, 0.94, 0.88) * ring * w.r * (1.0 - w.g) * 0.2 * fade * GlowLeaves();
         float thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2Lod(dr / 20000.0, 0.9, SheetLod(9000.0, d, 20000.0 / 64.0)) - 0.4) * 4.0);
-        if (thin > 0.01)
+        if (thin > 0.0)
         {
             float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), SheetLod(9000.0, d, 2400.0 / 32.0)).r;
 #ifdef SKY_HIGH_CLOUDS
@@ -1760,7 +1761,8 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         }
     }
 
-    [branch] if (mid > 0.01)
+    mid = SheetFadesOut(mid);
+    [branch] if (mid > 0.0)
     {
         float lumps = Noise2Lod(dm / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0)), whole = lerp(1.0, FairMidKept * smoothstep(FairMidFrom, FairMidTo, lumps), fair);
         mid *= RagsKept(mid * whole, dm, d);

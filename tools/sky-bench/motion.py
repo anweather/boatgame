@@ -1,4 +1,4 @@
-# How far the clouds' edges stray from the same sky long at rest, by how many frames ago each dot came into sight (motion.mjs): the speckle (the fine marks that are not the resting sky's own: their spread, and the worst dot of a hundred, of 255), how much of the resting sky's own fine marks is there already, and how far a dot is off in all.
+# How far the clouds' edges stray from the same sky long at rest, by how many frames ago each dot came into sight (motion.mjs): the dots that stand alone, lighter or darker than all eight round them by over 10 of 255, in a thousand, the speckle (the fine marks that are not the resting sky's own: their spread, and the worst dot of a hundred, of 255), how much of the resting sky's own fine marks is there already, and how far a dot is off in all.
 import json
 import math
 import sys
@@ -6,7 +6,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-ROUND, EDGE, OVER_THE_LINE = 9, 18.0, 0.02
+ROUND, EDGE, OVER_THE_LINE, SEEN = 9, 18.0, 0.02, 10.0
 
 
 def light(path):
@@ -25,13 +25,23 @@ def spread(a, n=ROUND):
     return w.max((2, 3)) - w.min((2, 3))
 
 
+def alone(a):
+    high, wide = a.shape
+    kept = a[: high // 2 * 2, : wide // 2 * 2].reshape(high // 2, 2, wide // 2, 2).mean((1, 3))
+    round_it = np.lib.stride_tricks.sliding_window_view(np.pad(kept, 1, mode='edge'), (3, 3)).reshape(*kept.shape, 9)[..., [0, 1, 2, 3, 5, 6, 7, 8]]
+    out = np.maximum(kept - round_it.max(-1), round_it.min(-1) - kept)
+    whole = np.zeros_like(a)
+    whole[: high // 2 * 2, : wide // 2 * 2] = np.repeat(np.repeat(out, 2, 0), 2, 1)
+    return whole
+
+
 def measured(shown, rest, where):
     d = shown - rest
     soft = blurred(d)
     fine, true = (shown - blurred(shown))[where], (rest - blurred(rest))[where]
     sharp = float((fine * true).sum() / max((true * true).sum(), 1e-9))
     grain = fine - sharp * true
-    return {'speckle': float(grain.std()), 'worst': float(np.percentile(np.abs(grain), 99)), 'sharp': sharp, 'off': float(np.sqrt((d[where] ** 2).mean())), 'dots': int(where.sum())}
+    return {'alone': float((alone(shown)[where] > SEEN).mean() * 1000), 'atRest': float((alone(rest)[where] > SEEN).mean() * 1000), 'speckle': float(grain.std()), 'worst': float(np.percentile(np.abs(grain), 99)), 'sharp': sharp, 'off': float(np.sqrt((d[where] ** 2).mean())), 'dots': int(where.sum())}
 
 
 def main(asked):
@@ -65,7 +75,7 @@ def main(asked):
                 out[f'{sky}-{what}-{rate}'] = rows
     json.dump(out, open(f"{asked['folder']}/measured.json", 'w'), indent=1)
     for name, rows in out.items():
-        print(name.ljust(20), '  '.join(f"{n}: {r['speckle']:.1f}/{r['worst']:.0f} {100 * r['sharp']:.0f}% {r['off']:.1f}" for n, r in rows.items()))
+        print(name.ljust(20), f"({next(iter(rows.values()))['atRest']:.1f} at rest)  " + '  '.join(f"{n}: {r['alone']:.1f} {100 * r['sharp']:.0f}% {r['off']:.1f}" for n, r in rows.items()))
 
 
 main(json.load(open(sys.argv[1])))
