@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the loose things do in play when they are thrown, caught, dropped and lie in the sea (-between-two), by WhatItDoes' sums: each tells the old dog of what came to rest (CameToRest); the machine that keeps the world fills and spills buckets, puts out what a full one passes, breaks eggs, lays new ones each morning and lets the waves bring home what floats; each machine shows and sounds what ends before its own eyes, makes its own player's head swim and lets a fish slip from its own hands.
+// What the loose things do in play when they are thrown, caught, dropped and lie in the sea (-between-two), by WhatItDoes' sums: the machine of whoever threw it tells the old dog of what came to rest (CameToRest); the machine that keeps the world fills and spills buckets, puts out what a full one passes, breaks eggs, lays new ones each morning and lets the waves bring home what floats; each machine shows and sounds what ends before its own eyes, makes its own player's head swim and lets a fish slip from its own hands.
 public sealed class LooseDoes
 {
     public const float LightUnder = 6f, LooksEvery = 2f;
@@ -44,7 +44,7 @@ public sealed class LooseDoes
             if (!wet) seen.Splats(t.a, false);
             if (all.Keeps) x.Full = 0f;
         }
-        if (!wet && t.by != ThingGrip.Nobody && t.by != LooseWays.Dog && LooseWays.Fetched(x.Kind)) (rolls, threw, restsAt) = (x, t.by, GameClock.Now + RestsAfter);
+        if (!wet && t.by == all.Me && LooseWays.Fetched(x.Kind)) (rolls, threw, restsAt) = (x, t.by, GameClock.Now + RestsAfter);
         if (!WhatItDoes.Breaks(x.Kind, t.met, wet || t.bumped != ThingGrip.Nobody || InTheBasket(t.a)) || !all.Keeps) return;
         breaks.Add((x, GameClock.Now + (Shared.Together ? WhatItDoes.LateCatch : 0.0)));
     }

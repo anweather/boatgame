@@ -8,7 +8,7 @@ public sealed class BeastsDrawn
 {
     public const string Putting = "BeastsDrawn.Put", Asking = "BeastsDrawn.Ask", VisitsKept = "dog.visits.";
     public const long Place = -99;
-    public const int Taking = 101, Knowing = 102;
+    public const int Taking = 101, Knowing = 102, Fetching = 103;
     public const float SailsEvery = 1f, TellsEvery = 5f, TellsWithin = 40f, Reach = 220f, Settled = 0.25f, StrokeEvery = 1.2f;
 
     readonly Beasts herd;
@@ -96,6 +96,7 @@ public sealed class BeastsDrawn
         if ((new Vector2(eye.x, eye.z) - herd.middle).magnitude > Reach + herd.round)
         {
             Released();
+            if (home != null && (drawing == null || drawing.IsCompleted)) Errands(world, t);
             return;
         }
         if (drawing == null || drawing.IsCompleted)
@@ -127,6 +128,7 @@ public sealed class BeastsDrawn
         Crew(cam, eye);
         if (home != null)
         {
+            Errands(world, t);
             foreach (var (which, hands, deed, take, who, at, clock) in told)
                 if (deed == Taking) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
             told.Clear();
@@ -234,7 +236,6 @@ public sealed class BeastsDrawn
     {
         var things = LooseThings.Instance;
         if (things == null) return;
-        Fetches(things, t);
         fish.RemoveWhere(f => f == null || f.State != LooseState.Free);
         foreach (var x in things.All)
         {
@@ -253,17 +254,24 @@ public sealed class BeastsDrawn
         }
     }
 
-    int fetched;
-
-    void Fetches(LooseThings things, float t)
+    void Errands(double world, float t)
     {
-        if (things.Rule == null) return;
+        if (LooseThings.Instance is not { Rule: not null } things) return;
         if (things.CameToRest is { thing: var thrown, thrower: var by })
         {
             things.CameToRest = null;
-            if (thrown != null && home.Fetches(new Vector2(thrown.transform.position.x, thrown.transform.position.z), new Vector2(by.x, by.z), t)) fetched = thrown.Id;
+            if (thrown != null) Say(new VillageBeasts.Thrown(thrown.Id, new Vector2(thrown.transform.position.x, thrown.transform.position.z), new Vector2(by.x, by.z)), world);
         }
-        things.InAMouth = home.HasInHisMouth(t) is { } mouth ? (fetched, mouth) : null;
+        foreach (var (east, north, deed, _, thing, at, clock) in told)
+            if (deed == Fetching) home.Fetches(new VillageBeasts.Thrown(thing, at, east, north), Mathf.Max(0f, t - (float)(world - clock)));
+        told.RemoveAll(one => one.deed == Fetching);
+        things.InAMouth = home.HasInHisMouth(t) is { } mouth ? (home.Fetching, mouth) : null;
+    }
+
+    static void Say(in VillageBeasts.Thrown one, double world)
+    {
+        if (Shared.Joined) Shared.Send.AnimalHand(Place, one.East, one.North, Fetching, true, one.thing, one.at, world);
+        else Shared.AnimalSaid?.Invoke(Place, one.East, one.North, Fetching, true, one.thing, one.at, world);
     }
 
     void Voices(float t, Vector3 eye)
