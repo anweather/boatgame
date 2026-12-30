@@ -1,0 +1,3 @@
+# The small streams come later, 29 December, 20:30
+
+Worker 546 said READY, but its streams on the ordinary islands are judged **no**: broad grey slabs laid over the hill. Worker 553 makes them again as narrow brooks on `feature/1819-brooks`. So do **not** merge 546; do your points 1, 3, 4 and 5 first (the wait, what breaks, the view from afar, the strange islands), and join 553 in only if it says READY in time. The PC's builder pictures the river in Unity tonight from above and may push small commits on `feature/1756-a-river-to-follow`: take those in. Point 4, the old blue streams from afar, is what the user will see from above: do it first.
