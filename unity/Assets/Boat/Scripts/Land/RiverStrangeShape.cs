@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static partial class RiverLifeShape
 {
-    static readonly Vector3 ember = new(0.62f, 0.2f, 0.02f), iron = new(0.3f, 0.075f, 0.022f), dried = new(0.13f, 0.035f, 0.015f), ghost = new(0.42f, 0.4f, 0.48f), lilac = new(0.36f, 0.27f, 0.46f);
+    static readonly Vector3 ember = new(0.62f, 0.2f, 0.02f), iron = new(0.3f, 0.075f, 0.022f), dried = new(0.13f, 0.035f, 0.015f), ghost = new(0.62f, 0.58f, 0.68f), lilac = new(0.36f, 0.27f, 0.46f);
 
     public static void Small(RiverPieces.Piece piece, RiverTrout of, in RiverBeast b)
     {
@@ -47,7 +47,7 @@ public static partial class RiverLifeShape
 
     static void Shrimp(RiverPieces.Piece piece, in RiverBeast b)
     {
-        float size = 0.11f * b.size;
+        float size = 0.17f * b.size;
         Frame(b.ahead, out var side, out var up);
         Body(piece, b.at, b.ahead, size, new RiverRound[] { new(-0.55f, -0.16f, 0.12f, 0.012f, lilac, lilac), new(-0.42f, -0.1f, 0.045f, 0.045f, ghost, ghost), new(-0.2f, 0.02f, 0.07f, 0.09f, ghost, ghost), new(0.05f, 0.05f, 0.085f, 0.11f, ghost, lilac), new(0.28f, 0.02f, 0.07f, 0.085f, ghost, ghost), new(0.42f, 0.02f, 0.025f, 0.03f, ghost, ghost), new(0.55f, 0.05f, 0.004f, 0.006f, lilac, lilac) }, 0.9f, 0f, 0f);
         for (int hand = -1; hand <= 1; hand += 2)

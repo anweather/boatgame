@@ -85,7 +85,7 @@ public static class RiverStrange
             {
                 var s = land.courses[c].steps[k];
                 float along = k * RiverCourse.Every;
-                if (along - last < CompanyEvery || s.sand > 0.2f || s.fall > 0.4f || (land.clad == RiverClad.Crystal ? s.deep < 0.5f : s.quick > 0.35f)) continue;
+                if (along - last < CompanyEvery || s.sand > 0.2f || s.fall > 0.4f || (land.clad == RiverClad.Crystal ? s.deep < 0.5f || s.quick > 0.12f : s.quick > 0.35f)) continue;
                 last = along;
                 int many = 2 + (int)(3.99f * U(land, k, c, 5));
                 for (int n = 0; n < many; n++) Company(land, things, s, k * 7 + n, c, life);
