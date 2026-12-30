@@ -42,6 +42,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormAloftTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/EveningLightTests.cs" Project="light" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GrassByStonesTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PlacesBegunFirstTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleisle/CastleIsleTests.cs" Project="castleisle" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleshown/CastleShownTests.cs" Project="castleshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleislelived/CastleDuskTests.cs" Project="castleislelived" />

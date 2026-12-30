@@ -123,7 +123,8 @@ WHAT IS NOT RIGHT YET
   - Pictures a second in the first build, on the PC here at 2560x1440, where
     120 is what we want: home in the middle of the village 55, the castle
     town's market 78, its great hall 66, most other places over 110. We hope
-    for more now, and have not measured it.
+    for more now, and have not measured it. Home's village is slow because of
+    its grass, which is being worked on.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Whoever comes along sails on the crew's first raft alone, not on the ship, a

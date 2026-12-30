@@ -163,10 +163,8 @@ public sealed class MadePlace
     public ITestGround Ground => ground.Value;
 }
 
-public static class PlaceList
+public static class PlacePeopled
 {
-    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare, bool longTable = false) => new MadePlace(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f }.Peopled(false, longTable);
-
     public static MadePlace Peopled(this MadePlace p, bool onlyOnWays = false, bool longTable = false)
     {
         OrdinaryDay Day() => OrdinaryDay.Of(p.key, () => p.Plan, () => p.Ground, onlyOnWays ? () => p.Heights : null, longTable);
@@ -174,6 +172,11 @@ public static class PlaceList
         (p.lives, p.suppers, p.inTheRain, p.supperFrom) = (who => Day().One(who), () => Day().Suppers, hour => Day().InTheRain(hour), OrdinaryDay.SupperFrom);
         return p;
     }
+}
+
+public static class PlaceList
+{
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare, bool longTable = false) => new MadePlace(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f }.Peopled(false, longTable);
 
     public static readonly MadePlace[] All = new[]
     {
