@@ -116,6 +116,7 @@ public sealed class CityFurniture
     }
 
     const float Draught = 0.12f;
+    public List<Vector3> flames;
     float deck, sea;
     public int underSea, outOfReach;
 
@@ -128,6 +129,8 @@ public sealed class CityFurniture
         var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
         if (squares != null) LampsOf(squares, ground);
+        if (flames != null)
+            foreach (var f in flames) placed.Add(new Placed(LampPost, null, new Vector2(f.x, f.z), Vector2.up, Vector3.up * (f.y - ground(new Vector2(f.x, f.z)))));
         bool followed = city != null && city.following.Count > 0 && KitBuildings.Grained(city.id);
         foreach (var asked in Asked(plan))
         {

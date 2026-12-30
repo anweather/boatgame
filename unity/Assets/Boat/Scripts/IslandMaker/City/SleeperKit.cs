@@ -50,15 +50,15 @@ public sealed class SleeperKit
         var foot = Stood(mid);
         var r = Begun("the shut lid", 1, out var g);
         Vector3 Local(Vector2 q, float up) => Stood(q, up * big) - foot;
-        g.Tube(lid.Select(q => Local(q, 0.1f)).ToArray(), t => big * (0.2f + 0.62f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t))), 10, (_, _) => CityLooks.HideDark);
+        g.Tube(lid.Select(q => Local(q, 0.1f)).ToArray(), t => big * (0.24f + 0.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t))), 10, (_, _) => CityLooks.HideDark);
         foreach (float off in new[] { 5.4f, 7.6f })
             g.Tube(lid.Skip(2).SkipLast(2).Select(q => Local(q + new Vector2(0f, off * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((q.x - mid.x) / 21f, 2f)))), -0.08f)).ToArray(), t => big * (0.62f - 0.04f * off) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.02f + 0.96f * t)), 8, (_, _) => CityLooks.HideDark);
         for (int k = 0; k < 15; k++)
         {
-            float side = (k - 7f) / 7f, length = 4.2f - 1.1f * Mathf.Abs(side);
+            float side = (k - 7f) / 7f, length = 5f - 1.3f * Mathf.Abs(side);
             var q = Along(lid, 0.05f + 0.9f * k / 14f);
             Vector3 Lash(float t) => Local(q + new Vector2(0.9f * side, -1f) * (length * t), 0.12f + 0.34f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 0.8f)));
-            g.Tube(new[] { Lash(0f), Lash(0.35f), Lash(0.7f), Lash(1f) }, t => big * 0.27f * (1f - 0.85f * t), 6, (_, _) => CityLooks.HideDark);
+            g.Tube(new[] { Lash(0f), Lash(0.35f), Lash(0.7f), Lash(1f) }, t => big * 0.36f * (1f - 0.85f * t), 6, (_, _) => CityLooks.HideDark);
         }
         return (r, foot);
     }
@@ -80,7 +80,7 @@ public sealed class SleeperKit
 
     public IEnumerable<(KitRecipe recipe, Vector3 foot)> Folds()
     {
-        yield return Folded("the long mouth", 2, SleepingBody.Mouth, 0.42f, -0.14f);
+        yield return Folded("the long mouth", 2, SleepingBody.Mouth, 0.7f, -0.08f);
         yield return Folded("the nostril", 3, SleepingBody.creases[^1].line, 0.8f, 0.02f, 9);
         for (int k = 0; k < SleepingBody.creases.Length - 1; k++) yield return Folded("a fold of the skin", 10 + k, SleepingBody.creases[k].line, 0.16f * SleepingBody.creases[k].half, -0.12f, 6);
     }
@@ -97,7 +97,7 @@ public sealed class SleeperKit
         }
         void Edge(Func<float, Vector3> on, int parts, float thick) => g.Tube(Enumerable.Range(0, parts + 1).Select(k => on(k / (float)parts)).ToArray(), t => big * thick * (0.2f + 0.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t))), 8, (_, _) => CityLooks.HideDark);
         const float Rim = 0.42f;
-        Edge(t => t < Rim ? At(-1f, t / Rim, 0f) : t < 1f - Rim ? At(-1f + 2f * (t - Rim) / (1f - 2f * Rim), 1f, 0f) : At(1f, (1f - t) / Rim, 0f), 34, 0.46f);
+        Edge(t => t < Rim ? At(-1f, t / Rim, 0f) : t < 1f - Rim ? At(-1f + 2f * (t - Rim) / (1f - 2f * Rim), 1f, 0f) : At(1f, (1f - t) / Rim, 0f), 48, 0.3f);
         Edge(t => At(-0.45f + 0.3f * Mathf.Sin(3f * t), 0.08f + 0.72f * t, -0.1f), 12, 0.3f);
         Edge(t => At(0.4f - 0.2f * Mathf.Sin(3f * t), 0.14f + 0.6f * t, -0.1f), 12, 0.26f);
         return (r, foot);
@@ -261,6 +261,20 @@ public sealed class SleeperKit
     }
 
     public static KitRecipe Small(int what, int number, Func<float, float, float> low) => what >= 8 ? GiantLandingYards.Goat(number, low, what == 9) : GiantLandingYards.Small(what, number, low);
+
+    public static KitRecipe AtTheRim(int which, int number, Func<Vector2, float> height, Vector2 at, float turn)
+    {
+        var low = GiantLandingYards.Ground(height, at, turn);
+        return (which % 6) switch
+        {
+            0 => GiantLandingWorks.Stall(number, height, at, turn),
+            1 => GiantLandingYards.Drying(number, 2.2f, low, true),
+            2 => GiantLandingYards.Small(5, number, low),
+            3 => GiantLandingWorks.Stall(number + 5, height, at, turn),
+            4 => GiantLandingYards.Small(4, number, low),
+            _ => GiantLandingYards.Curing(number, 1.9f, low),
+        };
+    }
 
     public static KitRecipe Wide(float u, int number, Func<float, float, float> low) => u < 0.2f ? GiantLandingYards.Swing(number, low) : u < 0.36f ? GiantLandingYards.Bouncing(number, low) : null;
 

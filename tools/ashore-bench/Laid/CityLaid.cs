@@ -63,7 +63,8 @@ public sealed class CityLaid
         Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");
         Console.WriteLine(CapsAbove.Lay(plan, blocks, ground));
         Console.WriteLine(GirthRopes.Lay(plan, blocks, ground).Said());
-        if (plan.sleeper != null) Console.WriteLine(SleeperShown.Lay(plan, blocks, ground).Said());
+        var sleeper = SleeperShown.Lay(plan, blocks, ground);
+        if (plan.sleeper != null) Console.WriteLine(sleeper.Said());
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
@@ -74,7 +75,7 @@ public sealed class CityLaid
         fronts.Lay(plan, blocks, ground, sea, today.paths);
         CityStairs.Lay(plan, blocks, ground);
         blocks.DressPieces();
-        var furniture = new CityFurniture { squares = squares };
+        var furniture = new CityFurniture { squares = squares, flames = sleeper.flames };
         furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         var sides = StreetSides.Lay(plan, blocks, underfoot, ground, sea);
         furniture.Beside(plan, sides);

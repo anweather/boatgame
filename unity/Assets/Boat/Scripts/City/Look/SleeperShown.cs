@@ -5,7 +5,7 @@ using UnityEngine;
 // The body under a lashed city shown (#1794, #1807; only where the plan names it, CityPlan.sleeper, with -life-first): its lid, mouth, ear, folds and fluke where they are on the island; great girths over the whole of it from water to water, with pearl lamps along them, so that by night the lights lie in long bands over the back; and between the houses what its people hang, tie and mend: weed and fish on lines, washing, scales curing, hammocks, coils, nets over bundles, goats, and on wider ground a swing, a net to bounce in and beds of weed. Nothing stands on a street, in a doorway or against a wall.
 public static class SleeperShown
 {
-    public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 15f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
+    public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 15f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, QuayNear = 25f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
 
     static readonly (float along, float lean)[] Girths = { (70f, 5f), (150f, -4f), (178f, 6f), (247f, -7f), (300f, 6f), (356f, -5f), (408f, 6f) };
 
@@ -13,6 +13,7 @@ public static class SleeperShown
     {
         public int parts, things, lamps;
         public float girths;
+        public readonly List<Vector3> flames = new();
 
         public string Said() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "the ground's own parts: {0}; great girths {1:0} m; {2} lamps along them; {3} things hung, tied and mended", parts, girths, lamps, things);
     }
@@ -91,7 +92,12 @@ public static class SleeperShown
     {
         var laid = new Laid();
         if (plan.sleeper == null || !plan.lashed) return laid;
-        void Put(KitRecipe r, Vector3 foot, float turn = 0f) => blocks.kits.Add(new CityBlocks.Laid(r, foot, Quaternion.Euler(0f, turn, 0f), false));
+        void Put(KitRecipe r, Vector3 foot, float turn = 0f)
+        {
+            var by = Quaternion.Euler(0f, turn, 0f);
+            blocks.kits.Add(new CityBlocks.Laid(r, foot, by, false));
+            foreach (var g in r.glows) laid.flames.Add(foot + by * (g.at - Vector3.up * (g.size.y * UnderTheShell)));
+        }
         var kit = new SleeperKit(CityThemes.KitOf(plan.theme).id, plan.sleeper, ground);
         var room = new Room(plan);
         void Part((KitRecipe recipe, Vector3 foot) p)
@@ -116,8 +122,35 @@ public static class SleeperShown
         float across = Turned(new Vector2(plan.seaward.y, -plan.seaward.x));
         Put(kit.Gate(GateHalf, SleeperKit.Under(ground, plan.quay, across)), new Vector3(plan.quay.x, ground(plan.quay), plan.quay.y), across);
         room.Take(plan.quay, GateHalf + 1.5f);
+        Rims(laid, plan, room, ground, Put);
         new Between(plan, room, ground, Put, laid).Lay();
         return laid;
+    }
+
+    static void Rims(Laid laid, CityPlan plan, Room room, Func<Vector2, float> ground, Action<KitRecipe, Vector3, float> put)
+    {
+        int number = 0;
+        foreach (var a in plan.areas)
+        {
+            if (a.radius <= 0f || a.kind == "market") continue;
+            bool quay = (a.at - plan.quay).magnitude < a.radius + QuayNear;
+            int many = quay ? 14 : 5, stood = 0;
+            for (int k = 0; k < many; k++)
+            {
+                float round = 2f * Mathf.PI * (k + 0.3f * U(number + k, 7)) / many;
+                var way = new Vector2(Mathf.Cos(round), Mathf.Sin(round));
+                float off = 0f;
+                while (off < 40f && a.Off(a.at + way * off) < RimOff) off += 0.25f;
+                var at = a.at + way * off;
+                if (ground(at) < 1.2f || !room.Clear(at, RimRoom)) continue;
+                float turn = Turned(new Vector2(way.y, -way.x));
+                put(SleeperKit.AtTheRim(quay ? stood : stood + number, number * 20 + k, ground, at, turn), new Vector3(at.x, ground(at), at.y), turn);
+                room.Take(at, RimRoom);
+                laid.things++;
+                stood++;
+            }
+            number++;
+        }
     }
 
     static void Garlands(CityPlan plan, SleeperKit kit, Room room, Func<Vector2, float> ground, Action<KitRecipe, Vector3, float> put)
