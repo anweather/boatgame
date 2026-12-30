@@ -93,7 +93,7 @@ public sealed partial class VillageBeasts
         {
             var b = all[k];
             bool hen = b.kind is AshoreKind.Hen or AshoreKind.Cock, goat = b.kind == AshoreKind.Goat;
-            if (!hen && !goat && b != dog || Held(b) && b != dog) continue;
+            if (!hen && !goat && b != dog || Held(b) && b != dog || InSomebodysArms(b)) continue;
             var p = Pose(k, t);
             if (b == dog && p.go > 0.1f) continue;
             var at = b == dog ? Side(p) : p.at + Vector3.up * (goat ? 0.75f * b.size : 0.2f);
@@ -112,6 +112,7 @@ public sealed partial class VillageBeasts
     {
         if (which < 0 || which >= all.Count) return false;
         var b = all[which];
+        if (OutInTheDark(b) >= 0) return false;
         if (b == dog) return Petted(who, take, t, hands);
         var had = HeldNow(b);
         if (take)
@@ -363,8 +364,13 @@ public sealed partial class VillageBeasts
             return;
         }
         if (Hand(g.who) is not { } hand) return;
-        float since = t - g.since, minds = Mathf.Max(1f - BeastMoves.S(1.5f, 4f, since), Mathf.Sin(t * 0.9f) > 0.55f ? 0.8f : 0f);
-        Behind(g.who, 0.4f, out _, out var ahead);
+        float since = t - g.since;
+        InTheArms(ref p, g.who, hand, Mathf.Max(1f - BeastMoves.S(1.5f, 4f, since), Mathf.Sin(t * 0.9f) > 0.55f ? 0.8f : 0f), t);
+    }
+
+    void InTheArms(ref AshorePose p, int who, Vector3 hand, float minds, float t)
+    {
+        Behind(who, 0.4f, out _, out var ahead);
         p.at = hand + Vector3.down * 0.12f;
         p.up = Vector3.up;
         p.facing = Mathf.Atan2(ahead.x, ahead.y) + 0.5f;

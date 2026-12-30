@@ -2830,6 +2830,11 @@
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsDays.cs"               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsFetch.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsHands.cs"              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/FirstEvening.cs"                    Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensOut.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensOutSaid.cs"                     Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensKept.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/YardGround.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/BoardStands.cs"                             Module="city" />

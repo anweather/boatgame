@@ -1,0 +1,52 @@
+// The first evening played by every kind of crew (EveningCrew) in one world: `first-hour <world> hens` says how each went, and tells the good pair's, the clumsy pair's and the lonely one's from moment to moment.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+public static class Evenings
+{
+    public const float From = 19.2f;
+    const double Clock0 = 50000.0;
+
+    public static HomeVillageAlive Village(int seed, int day = 0, DaySky sky = null)
+    {
+        string people = Path.Combine(Walk.Repository(), "unity", "Assets", "Boat", "People");
+        var rows = new PeopleRows(File.ReadAllText(Path.Combine(people, "people.txt")), File.ReadAllText(Path.Combine(people, "parts.txt")));
+        var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
+        return HomeVillageAlive.Of(plan, HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan), rows, PersonFrame.Read(File.ReadAllText(Path.Combine(people, "bodies.txt"))), day, sky ?? DaySky.Fair());
+    }
+
+    public static EveningCrew Played(int seed, EveningKind kind, float hour = From)
+    {
+        var alive = Village(seed);
+        var beasts = new VillageBeasts(alive, true);
+        if (beasts.HensOut == null) return null;
+        var crew = new EveningCrew(beasts, kind, beasts.big.Nearest(alive.plan.site.middle + new Vector2(3f, -3f)));
+        float left = 24f * alive.secondsAnHour - alive.SecondsAt(hour) - 0.5f;
+        crew.Plays(Clock0, alive.SecondsAt(hour), left);
+        if (!double.IsNaN(crew.Ended)) return crew;
+        var next = Village(seed, 1);
+        crew.Midnight(new VillageBeasts(next, true));
+        crew.Plays(Clock0 + left + 0.5, 0f, next.SecondsAt(6.5f));
+        return crew;
+    }
+
+    public static IEnumerable<string> Of(int seed)
+    {
+        var kinds = (EveningKind[])Enum.GetValues(typeof(EveningKind));
+        var played = kinds.AsParallel().AsOrdered().Select(k => (k, crew: Played(seed, k))).ToList();
+        foreach (var (k, c) in played)
+        {
+            if (c == null) { yield return "no pole here"; yield break; }
+            var gaps = c.moments.Zip(c.moments.Skip(1), (a, b) => b - a).DefaultIfEmpty(0.0).Max();
+            yield return FormattableString.Invariant($"{k,-8} {(double.IsNaN(c.Ended) ? "not in" : $"in after {c.Took / 60.0:0.0} min")}, {c.Brought} by hand, {c.Frights} frights, {c.Spilt} out of the arms, {c.book.Count} moments, longest quiet {gaps:0} s, {c.Words} letters told");
+        }
+        foreach (var (k, c) in played.Where(p => p.k is EveningKind.Good or EveningKind.Clumsy or EveningKind.Alone or EveningKind.Wanders or EveningKind.Late))
+        {
+            yield return $"## {k}";
+            foreach (string line in c.book) yield return line;
+        }
+    }
+}

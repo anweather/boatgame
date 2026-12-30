@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 50;
+    public const int Version = 51;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -117,6 +117,7 @@ public class SaveGame
     public string between = "";
     public string bridges = "";
     public string seaLion = "";
+    public string hens = "";
 
     [System.Serializable]
     public class Beginning
@@ -288,6 +289,7 @@ public class SaveGame
         wings ??= "";
         between ??= "";
         seaLion ??= "";
+        hens ??= "";
         shores ??= "";
         farTowns ??= "";
         railPegs ??= "";
@@ -300,7 +302,7 @@ public class SaveGame
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|wings|between|seaLion)\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|wings|between|seaLion|hens)\":\\s*\"\"", "");
 
     public static string WithNoRuin(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"ruin\":\\s*\"\"", "");
 

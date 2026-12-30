@@ -17,6 +17,11 @@ public static class Program
             foreach (string line in new Walk(seed, 2, false, false, args.Contains("m")).People(16f, 24f, 0.25f)) Console.WriteLine(line);
             return;
         }
+        if (args[1] == "hens")
+        {
+            foreach (string line in Evenings.Of(seed)) Console.WriteLine(line);
+            return;
+        }
         foreach (string crew in args.Skip(1)) Prints(seed, crew);
     }
 
