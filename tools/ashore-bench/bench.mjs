@@ -87,17 +87,21 @@ export function compiled(t) {
   const since = Math.max(...shaderFolders.map(newest), newest(join(here, 'include')), statSync(join(here, 'around.hlsl')).mtimeMs, statSync(join(here, 'lamps.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const reflects = {};
+  const only = process.env.BENCH_ONLY && existsSync(stamp) ? new RegExp(process.env.BENCH_ONLY) : null, reflects = only ? JSON.parse(readFileSync(stamp, 'utf8')) : {};
   const dxc = (src, stage, entry, name, include) => {
     run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...include.flatMap((i) => ['-I', i]), src, '-Fo', join(out, name)], t.env);
     return JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
   };
-  for (const [name, file, index, words] of passes) {
+  for (const [name, file, index, words] of passes.filter((p) => !only || only.test(p[0]))) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
     writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text));
     const include = [/tone/.test(name) ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', p.fragment, `${name}.frag.spv`, include) };
+  }
+  if (only) {
+    writeFileSync(stamp, JSON.stringify(reflects));
+    return reflects;
   }
   const around = join(here, 'around.hlsl'), include = [join(here, 'include'), join(scripts, 'Air/Shaders')];
   for (const [name, vert, frag] of [['sky', 'SkyVert', 'SkyFrag'], ['sea', 'SeaVert', 'SeaFrag'], ['thing', 'ThingVert', 'ThingFrag']])

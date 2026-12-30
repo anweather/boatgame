@@ -81,7 +81,7 @@ public static class TornFall
             (to, holds, drifts, lasts) = (new float[count], new float[count], new float[count], new float[count]);
             float run = 0f;
             for (int n = 0; n < count; n++) to[n] = run += 0.4f + 2.1f * RiverNoise.Hash(seed, n, 86) * RiverNoise.Hash(seed, n, 98) + 0.5f * Mathf.Clamp01(Unlike[(from + n) % 7] - 0.4f);
-            for (int n = 0; n < count; n++) (to[n], holds[n]) = ((to[n] / run * 2f - 1f) * body, Unlike[(from + n) % 7] + 0.12f * (RiverNoise.Hash(seed, n, 87) - 0.5f) + 0.3f * Mathf.Clamp01(1.3f - fall.half / WholeHalf));
+            for (int n = 0; n < count; n++) (to[n], holds[n]) = ((to[n] / run * 2f - 1f) * body, Unlike[(from + n) % 7] + 0.12f * (RiverNoise.Hash(seed, n, 87) - 0.5f) + 0.45f * Mathf.Clamp01(Mathf.Max(1.3f - fall.half / WholeHalf, (9f - fall.High) / 4f)));
             for (int n = 0; n < count; n++) (drifts[n], lasts[n]) = ((RiverNoise.Hash(seed, n, 99) - 0.5f) * 1.5f * body / count, Mathf.Lerp(0.5f, 1.25f, RiverNoise.Hash(seed, n, 100)));
             soft = Mathf.Min(Blends, 0.42f * body / count);
             float x = -body;

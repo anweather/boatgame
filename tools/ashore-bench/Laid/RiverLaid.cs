@@ -112,6 +112,7 @@ public static class RiverLaid
         string file = Path.Combine(folder, "scene.json"), scene = File.ReadAllText(file);
         File.Delete(file);
         File.WriteAllText(file, System.Text.RegularExpressions.Regex.Replace(scene, "\"river\":\\{\"water\":\\d+,\"falls\":\\d+", $"\"river\":{{\"water\":{water},\"falls\":{falls}"));
+        foreach (var f in land.EveryFall) Console.WriteLine(FormattableString.Invariant($"fall at {f.at.x:0.0}:{f.at.y:0.0} toward {f.way.x:0.00}:{f.way.y:0.00}, {f.top:0.0} down to {f.foot:0.0}, {2f * f.half:0.0} wide"));
         Console.WriteLine($"falls of {land.EveryFall.Count()} in {falls / 3} triangles, water in {water / 3}");
     }
 
