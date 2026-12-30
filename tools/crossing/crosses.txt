@@ -1219,6 +1219,7 @@ Land/HeapShared.cs
 Land/HomePlaceRecipes.cs
 Land/HutInside.cs
 Land/HutPlan.cs
+Land/IslandPlantLevels.cs
 Land/IslandPlantStandShapes.cs
 Land/KitRoofs.cs
 Land/LampForTheLate.cs
@@ -1231,6 +1232,7 @@ Land/Moulds.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
 Land/PlantStandShapes.cs
+Land/PlantsTogether.cs
 Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs

@@ -994,7 +994,9 @@
     <Compile Include="$(Game)Land/PlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FloraStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantedCrowns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/IslandPlantLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/IslandPlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/PlantsTogether.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/ForestStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/DoorFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RockFar.cs" Link="Game/%(Filename)%(Extension)" />
