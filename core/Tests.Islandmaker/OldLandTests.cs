@@ -66,7 +66,7 @@ public class OldLandTests
                 float h = was.Natural(p, out float inland, out bool lake), worn = now.Natural(p, out _, out bool laked);
                 Assert.AreEqual(lake, laked);
                 if (inland <= OldLand.ShoreHeld - 6f || (inland <= OldLand.SandHeld - 6f && was.BeachAt(p) >= 1f)) Assert.AreEqual(h, worn, 0.011f, $"{was.recipe.Line()} moved at {p}, {inland} m from the sea");
-                else if (!lake) Assert.GreaterOrEqual(worn, Mathf.Min(h, IslandShape.LandFloor) - 1e-4f);
+                else if (!lake) Assert.GreaterOrEqual(worn, Mathf.Min(h, h > IslandShape.LandFloor ? OldLand.Dry : IslandShape.LandFloor) - 1e-4f, "green ground was worn down to sand");
             }
         }
     }
@@ -110,6 +110,20 @@ public class OldLandTests
         Assert.IsNull(new IslandShape(Recipe("jungle", Landform.Dome, 1, 300f, 100f, false)).Old);
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("cone", Landform.Caldera, 1, 300f, 200f)));
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("palms", Landform.Dome, 1, 30f, 15f)));
+    }
+
+    [Test]
+    public void ARustTablelandStandsAsItDoesToday() => Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("rust", Landform.Mesa, 1, 300f, 90f)));
+
+    [Test]
+    public void NoLakeSpillsOverAGorgesWall()
+    {
+        var r = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Find(p => p.key == 537591840).recipe;
+        (r.Years, r.Granted) = (OldLandKind.YearsOf(r), SiteGrant.None);
+        var shape = Old(r);
+        IslandMaker.Settle(shape, SiteGrant.None);
+        Assert.Greater(shape.Water.lakes.Count, 0, "world 1's palm twins hold no lake over their gorge any more: name another");
+        foreach (var river in shape.rivers.Where(x => x.plan != shape.gorge)) Assert.IsFalse(OldStreams.Plunges(river.plan));
     }
 
     [Test]

@@ -566,7 +566,7 @@ public sealed class IslandShape
                 float cliffH = (low ? Mathf.Min(LowCliff, raised * LowCliffTimes) : Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f)) * Edge(0f, 5f, inland);
                 h = Mathf.Lerp(h, Mathf.Max(h, cliffH), OwnCliffAt(p, beach) * cliffShare);
             }
-            if (recipe.Years > 0 && h > LandFloor) h = Mathf.Max(h + (old ?? Old).By(p), LandFloor);
+            if (recipe.Years > 0 && h > LandFloor) h = Mathf.Max(h + (old ?? Old).By(p), Mathf.Min(h, OldLand.Dry));
             if (h < LandFloor)
             {
                 lake = inland > 30f && h < LandFloor - LakeBelow;

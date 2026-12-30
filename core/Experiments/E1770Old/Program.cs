@@ -18,6 +18,7 @@ public static class Program
         if (args[0] == "bits") Bits.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
         if (args[0] == "near") Tried.Near(int.Parse(args[1]));
         if (args[0] == "try") Tried.Eyes(int.Parse(args[1]), args.Skip(2).Select(int.Parse).ToArray());
+        if (args[0] == "come") Tried.Coming(int.Parse(args[1]), args.Skip(2).Select(int.Parse).ToArray());
         if (args[0] == "walk") Tried.Walk(int.Parse(args[1]), args[2] == "on", args.Skip(3).Select(int.Parse).ToArray());
         if (args[0] == "homes") HomesAsked.Said(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "count") Counted.Run(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args[4] == "on");

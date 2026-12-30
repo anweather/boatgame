@@ -8,6 +8,7 @@ public sealed class OldLand
     public const int Finest = 1024, Widest = 305, Look = 24;
     public const double SandHeld = 38.0, SandWorn = 78.0, ShoreHeld = 16.0, ShoreWorn = 40.0, StreamFrom = 9000.0, CapFrom = 0.72, GorgeHeld = 42.0, GorgeFree = 150.0;
     public const int AboveFalls = 4;
+    public const float Dry = IslandShape.BeachBelow + 0.2f;
 
     readonly int wide;
     readonly float cell, fromX, fromY;

@@ -1,4 +1,4 @@
-// The islands near home that can wear and the eyes on them for the game itself (#1770): `near <world>` lists them, `try <world> <key ...>` writes the file a scripted player follows (-home-try <file>.isle.txt): from the raft, the beach, each land's own highest view, above and the houses, and `walk <world> <on|off> <key ...>` the way from the landing to the view.
+// The islands near home that can wear and the eyes on them for the game itself (#1770): `near <world>` lists them, `try <world> <key ...>` writes the file a scripted player follows (-home-try <file>.isle.txt): from the raft, the beach, each land's own highest view, above and the houses, `come <world> <key ...>` the raft coming nearer from 2.6 km, and `walk <world> <on|off> <key ...>` the way from the landing to the view.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -33,6 +33,13 @@ public static class Tried
         var plan = into.Find(i => (i.centre - p.centre).sqrMagnitude < 1f);
         var ground = HomesLand.Under(plan.made);
         return (ground.shape, IslandGrowth.For(ground.shape, source.SitesOf(seed, key), seed, GroundLayers.WeatherFrom(seed), ground), plan.made as HomesLand, p);
+    }
+
+    public static (IslandShape was, IslandShape now, PlacedIsland p) Pair(int seed, int key)
+    {
+        var was = Made(seed, key, false);
+        var now = Made(seed, key, true);
+        return (was.shape, now.shape, now.p);
     }
 
     static string N(params float[] v) => string.Join(" ", Array.ConvertAll(v, x => x.ToString("0.0", CultureInfo.InvariantCulture)));
@@ -78,6 +85,24 @@ public static class Tried
                 var at = place.middle + now.homes.corner;
                 var eye = at + (shore - at).normalized * 32f;
                 See($"7-houses{++k}", new Vector3(eye.x, Mathf.Max(now.shape.Height(eye), was.shape.Height(eye), now.shape.Height(at)) + 5f, eye.y), new Vector3(at.x, now.shape.Height(at) + 1f, at.y), 65f);
+            }
+        }
+    }
+
+    public static void Coming(int seed, int[] keys)
+    {
+        Console.WriteLine("fair");
+        foreach (int key in keys)
+        {
+            var (was, now, p) = Pair(seed, key);
+            var top = EyesTold.Top(now);
+            var shore = IslandCheck.Landings(was)[0].shore;
+            var outward = (shore - new Vector2(top.x, top.z)).normalized;
+            for (float off = 2600f; off > 150f; off *= 0.7f)
+            {
+                var eye = shore + outward * off;
+                if (off == 2600f) Console.WriteLine($"isle {p.recipe.biome.id} {N(p.centre.x, p.centre.y)} {N(eye.x, 2.2f, eye.y)}");
+                Console.WriteLine($"see {p.recipe.biome.id}-come-{off:0000} {N(eye.x, 6f, eye.y)} {N(top.x, top.y * 0.4f, top.z)} {N(Mathf.Clamp(45f * 600f / off, 12f, 60f))} 12");
             }
         }
     }

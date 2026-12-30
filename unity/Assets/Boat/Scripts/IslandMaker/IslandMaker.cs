@@ -185,7 +185,9 @@ public static class IslandMaker
         foreach (var lake in shape.Water.lakes)
         {
             if (emptied.Contains(lake)) continue;
-            var stream = new RiverWork(Gorge.Stream(shape, lake, flood, emptied));
+            var spill = Gorge.Stream(shape, lake, flood, emptied);
+            if (shape.Old != null && OldStreams.Plunges(spill)) continue;
+            var stream = new RiverWork(spill);
             shape.rivers.Add(stream);
             if (!IslandCheck.Fit(shape)) shape.rivers.Remove(stream);
         }

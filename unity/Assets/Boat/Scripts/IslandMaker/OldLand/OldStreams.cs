@@ -7,6 +7,14 @@ public static class OldStreams
 {
     public const float LeastWet = 0.5f, Cut = 0.8f, ClearOfRiver = 45f, ClearOfPlace = 8f, Reach = 14f, DropFrom = 0.55f, PoolHalf = 4.6f, PoolCut = 0.5f, LeastPoolDrop = 3f;
     public const int Most = 4;
+    public const float PlungeMost = 12f;
+
+    public static bool Plunges(GorgePlan plan)
+    {
+        for (int k = 1; k < plan.river.Count; k++)
+            if (plan.river[k - 1].bed - plan.river[k].bed > PlungeMost) return true;
+        return false;
+    }
 
     public static void Lay(IslandShape shape, IslandSites plan)
     {
