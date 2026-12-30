@@ -1,17 +1,19 @@
 using System;
 using UnityEngine;
 
-// An island file's beaches let out gently (455): the 5e game's file begins its land a metre over the sea, a bank it marks as a line of cliff one cell wide with the sand behind it. Eased gives the same ground with its sand running up from the water's edge at about one in fifteen until it meets the file's own ground, and as gently on under the water; that line becomes sand; rock with no sand behind it, rivers, lakes and every other shore stay as the file has them. Heights are kept in a finer unit, for a gentle slope in the file's own eighths of a metre is a stair.
+// An island file's beaches let out gently (455): the 5e game's file begins its land a metre over the sea, a bank it marks as a line of cliff one cell wide with the sand behind it. Eased gives the same ground with its sand running up from the water's edge at about one in fifteen until it meets the file's own ground, and as gently on under the water; that line becomes sand; rock with no sand behind it, rivers, lakes and every other shore stay as the file has them. Heights are kept in a finer unit, for a gentle slope in the file's own eighths of a metre is a stair. Gentler (#1756, with the river made to be followed) is the same at about one in thirty, twice as broad.
 public sealed partial class IsleFileGround
 {
     public const float BeachUp = 0.06f, BeachUpBends = 0.0015f, BeachDown = 0.055f, BeachDownBends = 0.0012f;
     public const float EasedInTo = 22f, EasedInEnds = 45f, EasedOutTo = 35f, EasedOutEnds = 100f, MostFilled = 4f;
+    public const float GentlerSlope = 0.5f, GentlerBroad = 2.1f, HillFrom = 3f, HillWhole = 11f;
     const int Finer = 8, EdgeSoftened = 2, SandSoftened = 8, SandBehind = 2;
 
     public static float BeachAt(float ashore) => ashore >= 0f ? ashore * (BeachUp + BeachUpBends * ashore) : ashore * (BeachDown - BeachDownBends * ashore);
 
-    public IsleFileGround Eased()
+    public IsleFileGround Eased(bool gentler = false)
     {
+        float slope = gentler ? GentlerSlope : 1f, broad = gentler ? GentlerBroad : 1f;
         var fromTheSea = Inland();
         var ashore = Softened(fromTheSea, EdgeSoftened);
         var edges = Edges();
@@ -21,7 +23,7 @@ public sealed partial class IsleFileGround
         int most = int.MinValue, least = int.MaxValue;
         for (int k = 0; k < eased.Length; k++)
         {
-            float was = heights[k] * unit, now = Stays(covered[k]) ? was : EasedTo(was, ashore[k], sandy[k]);
+            float was = heights[k] * unit, now = Stays(covered[k]) ? was : EasedTo(was, ashore[k], sandy[k], slope, broad, gentler);
             eased[k] = (short)Mathf.Clamp(Mathf.RoundToInt(now / unit * Finer), short.MinValue, short.MaxValue);
             most = Math.Max(most, eased[k]);
             least = Math.Min(least, eased[k]);
@@ -66,11 +68,12 @@ public sealed partial class IsleFileGround
         return covered;
     }
 
-    static float EasedTo(float was, float ashore, float sandy)
+    static float EasedTo(float was, float ashore, float sandy, float slope, float broad, bool sparesHills)
     {
-        float share = sandy * (ashore >= 0f ? 1f - Mathf.SmoothStep(0f, 1f, (ashore - EasedInTo) / (EasedInEnds - EasedInTo)) : 1f - Mathf.SmoothStep(0f, 1f, (-ashore - EasedOutTo) / (EasedOutEnds - EasedOutTo)));
+        float share = sandy * (ashore >= 0f ? 1f - Mathf.SmoothStep(0f, 1f, (ashore / broad - EasedInTo) / (EasedInEnds - EasedInTo)) : 1f - Mathf.SmoothStep(0f, 1f, (-ashore / broad - EasedOutTo) / (EasedOutEnds - EasedOutTo)));
         if (share <= 0f) return was;
-        float beach = BeachAt(ashore);
+        float beach = BeachAt(ashore) * slope;
+        if (sparesHills && ashore >= 0f) share *= 1f - Mathf.SmoothStep(0f, 1f, (was - beach - HillFrom) / (HillWhole - HillFrom));
         return ashore >= 0f ? was + share * Mathf.Min(beach - was, 0f) : was + share * Mathf.Clamp(beach - was, 0f, MostFilled);
     }
 

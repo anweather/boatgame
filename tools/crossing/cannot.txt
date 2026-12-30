@@ -202,3 +202,8 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+MadeIslands/HomesLandStreams.cs half of HomesLand, which lays the homes and cannot run there yet
+Land/Raising/BrookStepMade.cs is a step of raising an island, found with the others by reflection (RaisingStep); what it makes is BrookMade's, which crosses
+Land/Raising/RiverStepMade.cs is a step of raising an island, found with the others by reflection (RaisingStep); what it makes is RiverMade's, which crosses but for its workers
+Land/RiverMade.cs makes its parts on several workers at once (LowWork), and a page has one thread; each part crosses by itself
+Land/RiverNear.cs has its squares made on workers, asked and handed over while the game goes on (LowWork), and a page has one thread; what it makes, RiverPieces and RiverWater, crosses by itself

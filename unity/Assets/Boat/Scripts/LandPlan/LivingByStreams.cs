@@ -12,6 +12,8 @@ public sealed class LivingByStreams : ILivingGround
 
     public List<LivingStood> Stood => land.Stood;
 
+    public bool Washed => land.Washed;
+
     public LivingHere At(Vector2 p)
     {
         var here = land.At(p);

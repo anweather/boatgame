@@ -18,6 +18,7 @@ public sealed class LivingLand
     public const float ReedWet = 0.72f, ReedSlope = 0.085f, ReedTo = 15f, ReedOver = 1.1f, ReedPool = 0.97f, BareSlope = 0.6f, ThinSoil = 0.22f, ThinSlope = 0.42f, StrandHigh = 1.5f, StrandWithin = 34f;
     public const float WoodFrom = 0.44f, ScrubFrom = 0.33f, HerdsKeep = 0.62f, HerdsFar = 330f, HerdsSlope = 0.2f, DriftWide = 75f, DriftShare = 0.3f;
     public const int Even = 2, TreesOfAReason = 3;
+    public const float GravelDrains = 0.3f, GravelStarves = 0.45f, MudHolds = 0.42f, MudDrowns = 0.34f, MudFeeds = 0.35f, BedFrom = 0.5f, MarshMud = 0.5f, MarshDeep = 0.4f, MarshHigh = 0.03f, MarshSlope = 0.12f, MarshOffTheSurf = 1f, MarshWide = 21f, MarshOpens = 0.47f, TreeStony = 0.35f, TreeRoots = 4f;
     public const float TreesApart = 75f, SaltKills = 0.6f;
 
     public readonly LandRead read;
@@ -28,12 +29,14 @@ public sealed class LivingLand
     public readonly LivingHerds beasts;
     readonly LandField land;
     readonly int seed;
+    readonly WaterLeft left;
 
     public LivingLand(LandRead read)
     {
         this.read = read;
         life = LandLife.Of(read.Recipe.land.biome);
         land = read.land.worn;
+        left = read.land.left;
         seed = read.land.shape.recipe.seed;
         wet = land.Like();
         soil = land.Like();
@@ -103,21 +106,52 @@ public sealed class LivingLand
             float byStream = Mathf.Exp(-read.toStream.v[c] / StreamWets) * Mathf.Clamp01(1.2f - read.overStream.v[c] / 3.5f);
             wet.v[c] = Mathf.Max(Mathf.Clamp01((drains - DrainsFrom) / (DrainsTo - DrainsFrom)), byStream);
             soil.v[c] = Mathf.Clamp01(SoilOnLevel - slope * SoilSlides - Mathf.Clamp(read.ridge.v[c], -4f, 8f) * 0.035f + Mathf.Clamp01(ages.soil[c] / one) * SoilLies + wet.v[c] * 0.22f);
+            if (left != null) Lies(c);
             sun.v[c] = Mathf.Clamp01(0.5f + land.Uphill(land.At(c), 8f).y * SunTilt);
         }
     }
 
+    void Lies(int c)
+    {
+        var lies = left.At(land.At(c));
+        wet.v[c] = Mathf.Clamp01(wet.v[c] - lies.Stony * GravelDrains + lies.Muddy * MudHolds);
+        soil.v[c] = Mathf.Clamp01(soil.v[c] - lies.Stony * GravelStarves + lies.Muddy * MudFeeds);
+    }
+
+    bool Marsh(int c, Vector2 p)
+    {
+        var lies = left.At(p);
+        return lies.Muddy > MarshMud && lies.mud > MarshDeep && land.v[c] > MarshHigh && read.slope.v[c] < MarshSlope && toSea.v[c] > MarshOffTheSurf && read.toStream.v[c] > 1f && (land.v[c] < StrandHigh || wet.v[c] > ReedWet) && GrownLand.Drift(seed + 7, p, MarshWide) > MarshOpens;
+    }
+
+    public bool Fresh(Vector2 p)
+    {
+        if (left == null) return false;
+        for (int k = 0; k < 9; k++)
+            if (left.At(k == 8 ? p : p + new Vector2(Mathf.Cos(k * Mathf.PI / 4f), Mathf.Sin(k * Mathf.PI / 4f)) * TreeRoots).Stony > TreeStony) return true;
+        return false;
+    }
+
     public float Drift(Vector2 p) => GrownLand.Drift(seed, p, DriftWide);
+
+    float Drowned(int c) => left == null ? 0f : left.At(land.At(c)).Muddy * MudDrowns;
 
     public float WoodWorth(int c)
     {
         float water = 1f - Mathf.Abs(wet.v[c] - 0.45f) * 0.9f;
-        return soil.v[c] * 0.62f + water * 0.3f + read.shelter.v[c] * 0.24f + (sun.v[c] - 0.5f) * 0.12f - salt.v[c] * 0.95f - Mathf.Max(0f, read.ridge.v[c]) * 0.022f + (Drift(land.At(c)) - 0.5f) * DriftShare;
+        return soil.v[c] * 0.62f + water * 0.3f + read.shelter.v[c] * 0.24f + (sun.v[c] - 0.5f) * 0.12f - salt.v[c] * 0.95f - Mathf.Max(0f, read.ridge.v[c]) * 0.022f + (Drift(land.At(c)) - 0.5f) * DriftShare - Drowned(c);
     }
 
     Grows Best(int c)
     {
         if (!Dry(c)) return Grows.Nothing;
+        if (left != null)
+        {
+            var p = land.At(c);
+            if (Marsh(c, p)) return Grows.Reed;
+            if (left.Bare(p) > BedFrom) return Grows.Bed;
+            if (land.v[c] < IslandShape.BeachBelow && read.land.shape.BeachAt(p) > IslandShape.BeachFrom) return Grows.Strand;
+        }
         if (life.Strand(this, c)) return Grows.Strand;
         return life.Best(this, c);
     }
@@ -166,7 +200,7 @@ public sealed class LivingLand
             {
                 int c = y * land.wide + x;
                 var p = land.At(c) + new Vector2(Seeded.Unit(seed, x, y, 1808) - 0.5f, Seeded.Unit(seed, x, y, 1809) - 0.5f) * land.cell * 2f;
-                if (!life.Bears(this, c, p)) continue;
+                if (!life.Bears(this, c, p) || Fresh(p)) continue;
                 float by = reason(p);
                 if (by <= 0f) continue;
                 places.Add((by + soil.v[c] * 0.6f + read.shelter.v[c] * 0.3f - salt.v[c] * 0.6f - read.slope.v[c] * 1.5f + Seeded.Unit(seed, x, y, 1810) * 0.25f, p));

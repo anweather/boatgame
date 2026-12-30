@@ -38,7 +38,10 @@ public static class IslandPlantsHanded
                 for (int k = 1; k < run.Count; k++) planted.Add(run[k - 1], run[k], PlantedIsland.TroddenHalf);
             }
         }
-        if (shape.lived != null) Living(planted, shape.lived, sites?.city);
+        if (shape.lived != null) Living(planted, shape.lived, sites?.city, shape.Left);
+        if (shape.Left is { } left)
+            for (int k = 1; k < left.channels.Count; k++)
+                if (left.channels[k] is { z: > 0f } on) planted.Add(new Vector2(left.channels[k - 1].x, left.channels[k - 1].y), new Vector2(on.x, on.y), on.z);
         foreach (var f in shape.fields)
             if (f.whole != null)
                 foreach (var balk in f.Balks(BalkIn)) planted.streets.Add(new PlantedIsland.Street { line = balk, half = BalkHalf, wear = BalkWear });
@@ -54,9 +57,9 @@ public static class IslandPlantsHanded
         return growth;
     }
 
-    public static void Living(PlantedIsland planted, GrownLand grown, CityPlan city)
+    public static void Living(PlantedIsland planted, GrownLand grown, CityPlan city, WaterLeft left = null)
     {
-        planted.living = grown;
+        planted.living = left == null ? grown : new GrownOnLeft(grown, left);
         if (city != null)
             Paved(planted, city);
         if (city != null)

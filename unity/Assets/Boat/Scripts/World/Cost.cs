@@ -70,7 +70,6 @@ public static class Cost
 
     public static bool OnTheMainThread => System.Environment.CurrentManagedThreadId == mainThread;
 
-
     public static IReadOnlyList<string> Names => names;
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -156,8 +155,7 @@ public static class Cost
         var rows = new List<(string name, double ms, double most, double kb)>();
         int per = System.Math.Max(frames, 1);
         double all = outerTicks * 1000.0 / Stopwatch.Frequency / per, allKb = outerGarbage / 1024.0 / per;
-        outerTicks = 0;
-        outerGarbage = 0;
+        outerTicks = outerGarbage = 0;
         if (mostInAFrame.Length < ticks.Length) System.Array.Resize(ref mostInAFrame, ticks.Length);
         if (garbage.Length < ticks.Length) System.Array.Resize(ref garbage, ticks.Length);
         for (int i = 0; i < names.Count; i++)

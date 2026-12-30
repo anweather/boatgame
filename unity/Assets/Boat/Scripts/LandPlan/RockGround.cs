@@ -130,8 +130,9 @@ public static class RockGround
 
     public const float LedgeClear = TallLand.LedgeFlat + 3f;
 
-    internal static bool Clear(IslandPlan plan, Vector2 local, WithinReach<Vector2> clearOf)
+    internal static bool Clear(IslandPlan plan, Vector2 local, WithinReach<Vector2> clearOf, bool inWater = false)
     {
+        if (!inWater && plan.made is ILeftByWater { Left: true } left && left.InWater(local)) return false;
         var world = plan.Anchor + local;
         if (plan.bare != null)
             for (int k = 0; k < 5; k++)
