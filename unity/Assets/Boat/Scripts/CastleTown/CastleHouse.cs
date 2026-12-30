@@ -36,7 +36,7 @@ public sealed partial class CastleHouse
             for (int q = 0; q < 4; q++)
             {
                 Turned(q);
-                FloorOf(storey);
+                FloorOf(storey, q);
                 if (storey < Storeys) Walls(storey, q);
                 Tower(storey, q);
                 m.Set(middle);
@@ -88,10 +88,10 @@ public sealed partial class CastleHouse
         Within(false);
     }
 
-    void Decked(Vector2[] ring, float y, bool under, bool edge)
+    void Decked(Vector2[] ring, float y, bool under, bool edge, bool over = true)
     {
         var (stuff, tint, seen, indoors) = (m.stuff, m.tint, m.seen, m.indoors);
-        m.Slab(ring, y - Floor, y, true, false, edge);
+        if (over || edge) m.Slab(ring, y - Floor, y, over, false, edge);
         if (!under) return;
         m.indoors = true;
         m.Use(CastleStuff.Plaster, new Color32(236, 228, 208, 255), CastleSeen.Wide);
@@ -100,10 +100,10 @@ public sealed partial class CastleHouse
         m.indoors = indoors;
     }
 
-    void FloorOf(int storey)
+    void FloorOf(int storey, int quarter)
     {
         float y = storey * Storey;
-        bool top = storey == Storeys;
+        bool top = storey == Storeys, over = top || Open(storey, quarter), under = Open(storey - 1, quarter);
         Within(!top);
         m.Use(CastleStuff.Flags, new Color32(200, 190, 170, 255), top ? CastleSeen.All : CastleSeen.Wide);
         Decked(new[] { V(Octagon, -Hall - 0.4f), V(Half, -Hall - 0.4f), V(Half, Hall + 0.4f), V(Octagon, Hall + 0.4f) }, y, storey > 0, false);
@@ -122,7 +122,7 @@ public sealed partial class CastleHouse
         for (int k = 0; k < ring.Count; k++)
         {
             Vector2 a = ring[k], b = ring[(k + 1) % ring.Count];
-            if ((a - b).sqrMagnitude > 0.01f) Decked(new[] { heart, a, b }, y, storey > 0, false);
+            if ((over || under) && (a - b).sqrMagnitude > 0.01f) Decked(new[] { heart, a, b }, y, under, false, over);
         }
         Within(false);
     }
@@ -131,37 +131,47 @@ public sealed partial class CastleHouse
     {
         float y = storey * Storey, h = y + Storey - Floor;
         Vector2 wellX = V(Octagon, Hall + Inner * 0.5f);
+        var use = UseOf(storey, quarter);
+        bool open = use != CastleUse.Shut;
+        CastleHole Way(float at) => new(at, 1.7f, 0f, 3.1f, open ? CastleHoleFill.Open : CastleHoleFill.Door, true);
         Within(true);
+        m.leaf = new Color32(96, 66, 44, 255);
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Wide);
-        m.Wall(V(Half - Outer, wellX.y), wellX, y, h, Inner, HasSlit(storey, quarter) ? new[] { Door(8f, 1.7f), new CastleHole(Half - Outer - SlitAt, 0.5f, 1.28f, 0.3f, CastleHoleFill.Open), Door(19f, 1.7f) } : new[] { Door(8f, 1.7f), Door(19f, 1.7f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Left);
+        m.Wall(V(Half - Outer, wellX.y), wellX, y, h, Inner, HasSlit(storey, quarter) ? new[] { Way(8f), new CastleHole(Half - Outer - SlitAt, 0.5f, 1.28f, 0.3f, CastleHoleFill.Open), Way(19f) } : new[] { Way(8f), Way(19f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Left);
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Wide);
-        m.Wall(V(Hall + Inner * 0.5f, Octagon), V(Hall + Inner * 0.5f, Half - Outer), y, h, Inner, new[] { Door(4f, 1.7f), Door(15f, 1.7f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Right);
+        m.Wall(V(Hall + Inner * 0.5f, Octagon), V(Hall + Inner * 0.5f, Half - Outer), y, h, Inner, new[] { Way(4f), Way(15f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Right);
         m.Use(CastleStuff.Ashlar, Stone, CastleSeen.Wide);
-        m.Wall(V(Octagon, Hall + 0.2f), V(Hall + 0.2f, Octagon), y, h, 1f, new[] { new CastleHole(6f, 2.6f, 0f, 4.6f, CastleHoleFill.Open, true) }, CastleMason.Side.Under | CastleMason.Side.Top);
-        Rooms(y, h);
+        m.Wall(V(Octagon, Hall + 0.2f), V(Hall + 0.2f, Octagon), y, h, 1f, open ? new[] { new CastleHole(6f, 2.6f, 0f, 4.6f, CastleHoleFill.Open, true) } : null, CastleMason.Side.Under | CastleMason.Side.Top);
+        if (open) Rooms(y, h, use);
         Arches(y, h);
         Within(false);
         Outside(storey, quarter);
         if (storey < Storeys - 1) Arcade(storey);
-        Furnish(storey, quarter, y);
+        Within(true);
+        Hanging(storey, quarter, y);
+        for (int s = -1; s <= 1; s += 2)
+            foreach (float x in new[] { 26.2f, 18.8f }) Lamp(x, y + 3.4f, s * (Hall - 0.1f), s);
+        Lived(storey, quarter, y);
+        Within(false);
     }
 
     static CastleHole Door(float at, float wide) => new(at, wide, 0f, 3.1f, CastleHoleFill.Open, true);
 
-    void Rooms(float y, float h)
+    void Rooms(float y, float h, CastleUse use)
     {
+        bool hall = use == CastleUse.Hall;
         const CastleMason.Side hid = CastleMason.Side.Under | CastleMason.Side.Top;
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Close);
-        m.Wall(V(23f, Hall + Inner), V(23f, 23f), y, h, 0.6f, new[] { Door(9.5f, 1.6f) }, hid);
+        if (hall) m.Wall(V(CastleRoomHall.From - 0.2f, Hall + Inner), V(CastleRoomHall.From - 0.2f, 22.7f), y, h, 0.4f, new[] { Door(11.7f, 1.7f) }, hid);
+        if (!hall) m.Wall(V(23f, Hall + Inner), V(23f, 23f), y, h, 0.6f, use == CastleUse.Books ? new[] { new CastleHole(CastleRoomBooks.Ajar, 1f, 0f, 2.1f, CastleHoleFill.Open), Door(9.5f, 1.6f) } : new[] { Door(9.5f, 1.6f) }, hid);
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Close);
-        m.Wall(V(23f, 23f), V(Hall + Inner, 23f), y, h, 0.6f, new[] { Door(6.2f, 1.6f) }, hid);
+        m.Wall(V(hall ? Half - Outer : 23f, 23f), V(Hall + Inner, 23f), y, h, 0.6f, new[] { Door(hall ? Half - Outer - 16.8f : 6.2f, 1.6f) }, hid);
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Close);
-        m.Wall(V(31.4f, 31.4f), V(23f, 23f), y, h, 0.6f, new[] { Door(6.4f, 1.6f) }, hid);
+        m.Wall(V(31.4f, 31.4f), V(23f, 23f), y, h, 0.6f, null, hid);
         m.Use(CastleStuff.Timber, new Color32(92, 68, 46, 255), CastleSeen.Close);
-        for (float x = 9.5f; x < 38f; x += 2.6f)
+        for (float x = 9.5f; !hall && x < 23f; x += 2.6f)
         {
-            float to = x < 27.5f ? 23f : TowerAt - Mathf.Sqrt(Mathf.Max(0f, TowerOut * TowerOut - (TowerAt - x) * (TowerAt - x)));
-            m.Box(x - 0.16f, x + 0.16f, h - 0.36f, h, Hall + Inner, x > 27f ? to : 23f, CastleMason.Side.Top | CastleMason.Side.Back | CastleMason.Side.Front);
+            m.Box(x - 0.16f, x + 0.16f, h - 0.36f, h, Hall + Inner, 23f, CastleMason.Side.Top | CastleMason.Side.Back | CastleMason.Side.Front);
         }
         for (float z = 25f; z < 38f; z += 2.6f)
         {

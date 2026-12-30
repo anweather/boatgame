@@ -29,6 +29,14 @@ static class Program
             case "weigh":
                 foreach (var g in new CastleTown(plan).Faces.Where(f => (f.seen & CastleSeen.Near) != 0 && (new UnityEngine.Vector2(f.a.x, f.a.z) - new UnityEngine.Vector2(150f, 0f)).magnitude < 80f).GroupBy(f => (f.stuff, f.seen, f.indoors)).OrderByDescending(g => g.Count()).Take(26)) Console.WriteLine($"{g.Key}: {g.Sum(f => f.triangle ? 1 : 2)}");
                 return 0;
+            case "over":
+                var (ox, oz, oy) = (float.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture), float.Parse(args[4], System.Globalization.CultureInfo.InvariantCulture));
+                foreach (var f in new CastleTown(plan).Faces.Where(f => f.solid && (f.seen & CastleWeight.Solid) != 0))
+                {
+                    UnityEngine.Vector3 low = UnityEngine.Vector3.Min(UnityEngine.Vector3.Min(f.a, f.b), UnityEngine.Vector3.Min(f.c, f.d)), high = UnityEngine.Vector3.Max(UnityEngine.Vector3.Max(f.a, f.b), UnityEngine.Vector3.Max(f.c, f.d));
+                    if (low.x <= ox + 0.2f && high.x >= ox - 0.2f && low.z <= oz + 0.2f && high.z >= oz - 0.2f && low.y < oy + 1.9f && high.y > oy - 0.1f) Console.WriteLine($"{f.stuff} {f.seen} room {f.room} {low - new UnityEngine.Vector3(ox, oy, oz)} {high - new UnityEngine.Vector3(ox, oy, oz)}");
+                }
+                return 0;
             case "blocks":
                 float bx = float.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), bz = float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture), by = plan.ground.High(new UnityEngine.Vector2(bx, bz));
                 foreach (var f in new CastleTown(plan).Faces.Where(f => f.solid && UnityEngine.Mathf.Min(f.a.x, f.c.x) < bx + 0.9f && UnityEngine.Mathf.Max(f.a.x, f.c.x) > bx - 0.9f && UnityEngine.Mathf.Min(f.a.z, f.c.z) < bz + 0.9f && UnityEngine.Mathf.Max(f.a.z, f.c.z) > bz - 0.9f && UnityEngine.Mathf.Max(f.a.y, f.c.y) > by - 0.3f && UnityEngine.Mathf.Min(f.a.y, f.c.y) < by + 2.2f)) Console.WriteLine($"{f.stuff} {f.seen} {f.a} {f.c} over {by:F1}");

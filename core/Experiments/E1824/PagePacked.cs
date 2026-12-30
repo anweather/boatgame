@@ -12,7 +12,7 @@ static class PagePacked
 
     sealed class Batch
     {
-        public int x, z, seen, step, quads, triangles;
+        public int x, z, seen, step, room, quads, triangles;
         public float size;
         public readonly MemoryStream bytes = new();
     }
@@ -20,7 +20,7 @@ static class PagePacked
     public static void Write(CastleTown town, string folder, object more, bool quick)
     {
         var rock = new CastleRock(town.plan, town.mason).Lay();
-        var batches = new Dictionary<(int, int, int, int), Batch>();
+        var batches = new Dictionary<(int, int, int, int, int), Batch>();
         int at = -1;
         foreach (var f in town.Faces)
         {
@@ -28,8 +28,8 @@ static class PagePacked
             int spins = town.plan.turning.FindIndex(t => at >= t.first && at < t.last);
             Vector3 mid = (f.a + f.c) * 0.5f;
             float size = CastleWeight.Size(f.seen);
-            var key = (Mathf.FloorToInt(mid.x / size), Mathf.FloorToInt(mid.z / size), (int)f.seen, spins >= 0 ? 200 + spins : (int)f.step);
-            if (!batches.TryGetValue(key, out var b)) batches[key] = b = new Batch { x = key.Item1, z = key.Item2, seen = key.Item3, step = key.Item4, size = size };
+            var key = (Mathf.FloorToInt(mid.x / size), Mathf.FloorToInt(mid.z / size), (int)f.seen, spins >= 0 ? 200 + spins : (int)f.step, (int)f.room);
+            if (!batches.TryGetValue(key, out var b)) batches[key] = b = new Batch { x = key.Item1, z = key.Item2, seen = key.Item3, step = key.Item4, room = key.Item5, size = size };
             Lay(b, f);
         }
         using var bin = File.Create(Path.Combine(folder, "town.bin"));
@@ -44,10 +44,11 @@ static class PagePacked
         var list = new List<object>();
         foreach (var b in batches.Values.OrderBy(b => b.seen).ThenBy(b => b.step))
         {
-            list.Add(new[] { (int)(b.x * b.size), (int)(b.z * b.size), b.seen, b.step, (int)(all.Position / 64), b.quads, b.triangles });
+            list.Add(new[] { (int)(b.x * b.size), (int)(b.z * b.size), b.seen, b.step, (int)(all.Position / 64), b.quads, b.triangles, b.room });
             b.bytes.WriteTo(all);
         }
         Part("shapes", all.ToArray(), list);
+        foreach (var (name, bytes, told) in RoomsTold.Parts(town)) Part(name, bytes, told);
         Part("before", Shorts(Heights(town.plan, false)), new { cell = CastleGround.Cell, wide = CastleGround.Wide, deep = CastleGround.Deep, at = new[] { CastleGround.West, CastleGround.South } });
         Part("after", Shorts(Heights(town.plan, true)), null);
         const float coarse = 8f;

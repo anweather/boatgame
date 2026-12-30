@@ -17,6 +17,7 @@ public sealed class CastleTown
         plan.lamps.Clear();
         plan.burning.Clear();
         plan.bushes.Clear();
+        plan.rooms.Clear();
         m.step = 1;
         m.Stand(plan.middle, plan.recipe.castle.ground + CastleHouse.Base, new UnityEngine.Vector2(0f, 1f));
         new CastleHouse(m, plan).Lay();

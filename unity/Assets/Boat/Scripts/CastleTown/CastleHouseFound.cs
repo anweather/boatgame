@@ -5,75 +5,58 @@ public sealed partial class CastleHouse
 {
     public const int LibraryStorey = 1, LibraryQuarter = 1, SmallStorey = 1;
 
-    static readonly Color32 SmallWalls = new(204, 193, 166, 255);
-    public const float SlitAt = 21.5f, BehindBooks = 21.75f, CaseAjar = 10.9f, InSmall = 1f / 235f;
-    const float CaseWide = 1.36f, CasesFrom = 20.75f;
+    static readonly Color32 SmallWalls = new(204, 193, 166, 255), Flame = new(255, 196, 112, 255);
+    public const float SlitAt = 21.5f, BehindFrom = 13.6f, BehindTo = 8.2f, InSmall = 1f / 235f;
 
     static bool HasSlit(int storey, int quarter) => storey == LibraryStorey && quarter == LibraryQuarter;
 
-    void Library()
+    void Behind(CastleFit f)
     {
-        const string room = "the library";
-        for (int k = 0; k < 6; k++)
+        f.Wood(CastleFit.Oak);
+        m.Box(BehindFrom - 0.1f, BehindFrom, 0f, Storey - Floor, 0f, BehindTo + 0.1f, CastleMason.Side.Under | CastleMason.Side.Top);
+        m.Box(BehindFrom, 15.4f, 0f, Storey - Floor, BehindTo, BehindTo + 0.1f, CastleMason.Side.Under | CastleMason.Side.Top);
+        foreach (float z in new[] { 0.9f, 2f }) f.Stool(BehindFrom + 0.55f, z, 0.45f, CastleFit.PaleOak);
+        f.Wood(CastleFit.Walnut);
+        m.Box(14.95f, 15.38f, 0.72f, 0.76f, 5.4f, 7.9f);
+        f.Candle(15.16f, 0.76f, 5.9f);
+        f.Coals(15.1f, 1.05f, 5.9f, 1f);
+        ToyBoat(15.16f, 0.76f, 6.9f, 1.1f, 8f);
+        f.Soft(() =>
         {
-            float z = 7.45f + CaseWide * (k + 0.5f);
-            if (Mathf.Abs(z - CaseAjar) > CaseWide * 0.5f) Shelf(CasesFrom, z, -90f, CaseWide, 3.3f, 51 + k);
-            else Shelf(CasesFrom - 0.62f, z + 0.86f, -28f, CaseWide, 3.3f, 51 + k);
-        }
-        float end = 7.45f + CaseWide * 6f;
-        Wood(Walnut);
-        m.Box(CasesFrom - 0.22f, 22.7f, floor, floor + 3.38f, end, end + 0.08f, CastleMason.Side.Under);
-        Behind();
-        Shelf(8f, 14.6f, 90f, 3.4f, 3f, 57);
-        Board3(13.4f, 14.6f, 2.8f, 1.2f);
-        Chair(13.4f, 13.4f, 0f, 1.2f, true);
-        Chair(14.8f, 16f, 200f, 1.2f, true);
-        Rug(13.6f, 14.8f, 4.4f, 4.2f, Cloths[2]);
-        Candle(12.4f, 0.76f, 14.6f);
-        for (int k = 0; k < 4; k++) Cloth(13f + 0.35f * k, 13.28f + 0.35f * k, 0.762f, 0.8f + 0.03f * (k % 2), 14.5f - 0.1f * k, 14.85f - 0.1f * k, Cloths[k]);
-        Is(room, 13.4f, 13.4f, Sat, 0f, CastleRole.Noble, "chin in hand, on a seat", 9f, 21f);
+            f.Use(CastleStuff.Cloth, CastleFit.Crimson);
+            m.Box(13.8f, 15.2f, 0f, 0.09f, 6.2f, 8f, CastleMason.Side.Under);
+            f.Use(CastleStuff.Cloth, CastleFit.Linen);
+            m.Box(13.9f, 14.5f, 0.09f, 0.24f, 7.6f, 8f, CastleMason.Side.Under);
+            f.Use(CastleStuff.Plaster, new Color32(72, 60, 50, 255));
+            for (int k = 0; k < 11; k++) m.Box(15.385f, 15.395f, 0.95f + 0.055f * k, 0.965f + 0.055f * k, 4.85f, k % 4 == 3 ? 4.99f : 4.92f, CastleMason.Side.Right);
+        });
     }
 
-    void Behind()
+    void ToyBoat(float x, float y, float z, float size, float turn)
     {
-        foreach (float z in new[] { 8.2f, 9.3f })
-        {
-            Wood(new Color32(140, 104, 66, 255));
-            m.Drum(BehindBooks + 0.2f, z, 0.17f, 0.17f, floor + 0.4f, floor + 0.45f, 9);
-            for (int k = 0; k < 3; k++)
-            {
-                Vector2 foot = CastleMason.Round(0.13f, k * 120f);
-                m.Beam(new Vector3(BehindBooks + 0.2f + foot.x * 1.2f, floor, z + foot.y * 1.2f), new Vector3(BehindBooks + 0.2f + foot.x * 0.8f, floor + 0.4f, z + foot.y * 0.8f), 0.035f, 0.035f);
-            }
-        }
-        Wood(Walnut);
-        m.Box(22.25f, 22.68f, floor + 0.72f, floor + 0.76f, 12.6f, 15.2f);
-        Candle(22.46f, 0.76f, 13.3f);
-        ToyBoat(22.46f, 0.74f, 14.2f, 1.1f, 8f);
-        Cloth(21.2f, 22.5f, 0f, 0.09f, 13.5f, 15.3f, Cloths[0]);
-        Cloth(21.3f, 21.8f, 0.09f, 0.24f, 14.9f, 15.3f, new Color32(226, 216, 196, 255));
+        var was = m.Within(x, y, z, turn);
         m.solid = false;
-        m.Use(CastleStuff.Plaster, new Color32(72, 60, 50, 255), CastleSeen.Near);
-        for (int k = 0; k < 11; k++) m.Box(22.69f, 22.695f, floor + 0.95f + 0.055f * k, floor + 0.965f + 0.055f * k, 10.2f, k % 4 == 3 ? 10.34f : 10.27f);
+        m.Use(CastleStuff.Planks, new Color32(156, 112, 70, 255), CastleSeen.Room);
+        m.Loft(new[] { new Vector3(0f, 0.05f, -0.2f) * size, new Vector3(0f, 0.04f, -0.08f) * size, new Vector3(0f, 0.04f, 0.08f) * size, new Vector3(0f, 0.06f, 0.22f) * size }, new[] { new Vector2(0.035f, 0.03f) * size, new Vector2(0.065f, 0.04f) * size, new Vector2(0.06f, 0.04f) * size, new Vector2(0.008f, 0.015f) * size }, 7);
+        m.Beam(new Vector3(0f, 0.06f, 0.02f) * size, new Vector3(0f, 0.36f, 0.02f) * size, 0.012f, 0.012f);
+        m.Use(CastleStuff.Cloth, new Color32(196, 74, 56, 255), CastleSeen.Room);
+        m.Three(new Vector3(0.004f, 0.34f, 0.02f) * size, new Vector3(0.004f, 0.1f, 0.02f) * size, new Vector3(0.05f, 0.1f, -0.17f) * size);
         m.solid = true;
+        m.Set(was);
     }
 
-    Vector3 Small(Vector2 at, float high) => new(12.9f + (at.x - 40f) * InSmall, floor + 0.86f + Mathf.Max(0f, high) * InSmall * 1.25f, 14.8f + at.y * InSmall);
+    Vector3 Small(Vector2 at, float high) => new(CastleRoomMaps.Middle.x + (at.x - 40f) * InSmall, 0.86f + Mathf.Max(0f, high) * InSmall * 1.25f, CastleRoomMaps.Middle.z + at.y * InSmall);
 
-    void TownInSmall()
+    void TownInSmall(CastleFit f)
     {
-        const string room = "the room with the town in small";
-        Board3(12.9f, 14.8f, 4.9f, 2.3f, 0.84f);
+        Vector3 c = CastleRoomMaps.Middle;
         m.solid = false;
-        m.Use(CastleStuff.Water, new Color32(52, 84, 96, 255), CastleSeen.Hand);
-        m.Box(10.5f, 15.3f, floor + 0.84f, floor + 0.856f, 13.7f, 15.9f, CastleMason.Side.Under);
+        m.Use(CastleStuff.Water, new Color32(52, 84, 96, 255), CastleSeen.Room);
+        m.Box(c.x - 2.42f, c.x + 2.42f, 0.84f, 0.856f, c.z - 1.12f, c.z + 1.12f, CastleMason.Side.Under);
         SmallLand();
         SmallTown();
         SmallCastle();
         m.solid = true;
-        foreach (float x in new[] { 11.2f, 14.6f }) Chair(x, 17f, 180f, 1f);
-        Is(room, 13.4f, 13.2f, 0f, 0f, CastleRole.Child, "hands on the hips, standing", 9f, 19f);
-        Is(room, 14.6f, 17f, Sat, 180f, CastleRole.Noble, "whittling, on a seat", 9f, 20f);
     }
 
     void SmallLand()
@@ -86,7 +69,8 @@ public sealed partial class CastleHouse
                 float ha = plan.ground.High(a), hb = plan.ground.High(b), hc = plan.ground.High(c), hd = plan.ground.High(d);
                 if (Mathf.Max(Mathf.Max(ha, hb), Mathf.Max(hc, hd)) < 0.5f) continue;
                 bool town = plan.InTown((a + c) * 0.5f), field = !town && z < -110f && x > -160f;
-                m.Use(CastleStuff.Grass, town ? new Color32(150, 138, 112, 255) : field ? new Color32(178, 156, 92, 255) : new Color32(86, 104, 62, 255), CastleSeen.Hand);
+                bool cliff = Mathf.Max(Mathf.Max(ha, hb), Mathf.Max(hc, hd)) - Mathf.Min(Mathf.Min(ha, hb), Mathf.Min(hc, hd)) > 22f;
+                m.Use(cliff ? CastleStuff.Rock : CastleStuff.Grass, cliff ? new Color32(176, 164, 140, 255) : town ? new Color32(150, 138, 112, 255) : field ? new Color32(178, 156, 92, 255) : new Color32(86, 104, 62, 255), CastleSeen.Room);
                 m.Quad(Small(a, ha), Small(d, hd), Small(c, hc), Small(b, hb));
             }
     }
@@ -101,9 +85,9 @@ public sealed partial class CastleHouse
         foreach (var p in plan.plots)
         {
             float w = p.wide * 0.5f, d = p.deep * 0.5f, low = p.floor - 2f, eaves = p.floor + (p.use == CastlePlan.Use.Church ? 11f : 7f), ridge = eaves + d * 1.1f;
-            m.Use(CastleStuff.Plaster, new Color32(218, 206, 178, 255), CastleSeen.Hand);
+            m.Use(CastleStuff.Plaster, new Color32(218, 206, 178, 255), CastleSeen.Room);
             SmallBox(p.at, p.Side, p.facing, w, d, low, eaves);
-            m.Use(CastleStuff.Tile, p.seed % 3 == 0 ? new Color32(140, 76, 54, 255) : new Color32(156, 88, 60, 255), CastleSeen.Hand);
+            m.Use(CastleStuff.Tile, p.seed % 3 == 0 ? new Color32(140, 76, 54, 255) : new Color32(156, 88, 60, 255), CastleSeen.Room);
             Vector3 l = Small(p.Spot(-w, 0f), ridge), r = Small(p.Spot(w, 0f), ridge);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -121,13 +105,13 @@ public sealed partial class CastleHouse
             {
                 float top = CastleWalls.WalkHigh(plan, castle, k), low = plan.ground.High(wall.points[k]) - 6f;
                 Vector3 foot = Small(wall.points[k], low);
-                m.Use(CastleStuff.Rubble, new Color32(182, 172, 150, 255), CastleSeen.Hand);
+                m.Use(CastleStuff.Rubble, new Color32(182, 172, 150, 255), CastleSeen.Room);
                 m.Drum(foot.x, foot.z, 4.4f * InSmall, 4.4f * InSmall, foot.y, Small(wall.points[k], top + 4f).y, 6, 0f, false);
-                m.Use(CastleStuff.Slate, Roof, CastleSeen.Hand);
+                m.Use(CastleStuff.Slate, Roof, CastleSeen.Room);
                 m.Drum(foot.x, foot.z, 5f * InSmall, 0.0004f, Small(wall.points[k], top + 4f).y, Small(wall.points[k], top + 12f).y, 6, 0f, false);
                 if (k + 1 == wall.points.Length) break;
                 Vector2 a = wall.points[k], b = wall.points[k + 1], way = (b - a).normalized;
-                m.Use(CastleStuff.Rubble, new Color32(182, 172, 150, 255), CastleSeen.Hand);
+                m.Use(CastleStuff.Rubble, new Color32(182, 172, 150, 255), CastleSeen.Room);
                 float next = CastleWalls.WalkHigh(plan, castle, k + 1), under = plan.ground.High(b) - 6f;
                 Vector2 n = CastleLine.Left(way) * 1.6f;
                 m.Eight(i => Small(((i & 1) == 0 ? a : b) + ((i & 4) == 0 ? -n : n), (i & 2) == 0 ? ((i & 1) == 0 ? low : under) : (i & 1) == 0 ? top : next), CastleMason.Side.Under | CastleMason.Side.Ends);
@@ -139,22 +123,22 @@ public sealed partial class CastleHouse
     {
         float ground = plan.recipe.castle.ground;
         Vector2 east = new(1f, 0f), north = new(0f, 1f);
-        m.Use(CastleStuff.Ashlar, SmallWalls, CastleSeen.Hand);
+        m.Use(CastleStuff.Ashlar, SmallWalls, CastleSeen.Room);
         SmallBox(plan.middle, east, north, Half, Half, ground - 4f, ground + Terrace);
         void Round(Vector2 at, float r, float top, float tip)
         {
             Vector3 foot = Small(at, ground - 4f);
-            m.Use(CastleStuff.Ashlar, SmallWalls, CastleSeen.Hand);
+            m.Use(CastleStuff.Ashlar, SmallWalls, CastleSeen.Room);
             m.Drum(foot.x, foot.z, r * InSmall, r * InSmall, foot.y, Small(at, top).y, 10, 0f, false);
-            m.Use(CastleStuff.Slate, Roof, CastleSeen.Hand);
+            m.Use(CastleStuff.Slate, Roof, CastleSeen.Room);
             m.Drum(foot.x, foot.z, r * 1.06f * InSmall, 0.0008f, Small(at, top).y, Small(at, tip).y, 10, 0f, false);
         }
         foreach (var (u, v) in new[] { (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) }) Round(plan.middle + new Vector2(u, v) * TowerAt, TowerOut, ground + Terrace + 4f, ground + Terrace + 27f);
-        m.Use(CastleStuff.Slate, Roof, CastleSeen.Hand);
+        m.Use(CastleStuff.Slate, Roof, CastleSeen.Room);
         SmallBox(plan.middle, east, north, 24f, 24f, ground + Terrace, ground + Terrace + 14f);
         for (int k = 0; k < 14; k++) Round(plan.middle + CastleMason.Round(15f + 8f * (k % 2), k * 25.7f), 1.6f, ground + Terrace + 22f + 3f * (k % 3), ground + Terrace + 26f + 3f * (k % 3));
         Round(plan.middle, 5f, ground + Terrace + 34f, ground + Tip);
-        m.Use(CastleStuff.Glass, new Color32(30, 34, 44, 255), CastleSeen.Hand);
+        m.Use(CastleStuff.Glass, new Color32(30, 34, 44, 255), CastleSeen.Room);
         for (int storey = 0; storey < Storeys; storey++)
             for (int side = 0; side < 4; side++)
                 for (int k = 0; k < 6; k++) SmallPane(side, storey, RoomBays[k % 3] * (k < 3 ? 1f : -1f), false);
@@ -164,7 +148,7 @@ public sealed partial class CastleHouse
     void SmallPane(int side, int storey, float along, bool lit)
     {
         Vector2 out_ = side switch { 0 => new(1f, 0f), 1 => new(0f, -1f), 2 => new(-1f, 0f), _ => new(0f, 1f) }, way = CastleLine.Left(out_), at = plan.middle + out_ * (Half + (lit ? 0.9f : 0.5f)) + way * along;
-        if (lit) m.Use(CastleStuff.Lamp, Flame, CastleSeen.Hand);
+        if (lit) m.Use(CastleStuff.Lamp, Flame, CastleSeen.Room);
         float y = plan.recipe.castle.ground + Base + storey * Storey;
         SmallBox(at, way, out_, lit ? 1.5f : 1.1f, 0.3f, y + 1.1f, y + 5.4f);
     }

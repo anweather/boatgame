@@ -54,6 +54,7 @@ public sealed class CastleLived : MonoBehaviour
         out_.bright = LampBright;
         var within = HomeVillageLamps.Hang(about.transform, plan.burning.ConvertAll(l => (town.Root.TransformPoint(l), LampWide)));
         (within.litBy, within.within, within.bright) = (() => true, SeenWithin, LampBright);
+        town.ByDay = () => !out_.Lit;
         if (Looks() is { } from) bridges.people = people = CastlePeople.Begin(town, bridges, from, read);
         Debug.Log($"CASTLE lived in: {hearths.Count} hearths smoke, {plan.lamps.Count} lamps, {plan.burning.Count} in the rooms");
     }

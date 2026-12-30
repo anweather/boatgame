@@ -4,6 +4,7 @@ precision highp float;
 precision highp int;
 precision highp sampler2D;
 precision highp sampler2DShadow;
+precision highp sampler3D;
 `;
 const Air = `
 uniform vec3 eye, sun, sunColour, skyHigh, skyLow, glow, bounce;
@@ -65,6 +66,23 @@ vec3 lamped(vec3 p, vec3 n) {
     sum += lamps[k].w * edge * edge * (0.3 + 0.7 * max(dot(n, d) / sqrt(l + 0.01), 0.0)) / (0.5 + 0.55 * l);
   }
   return vec3(1.0, 0.52, 0.2) * min(sum * 5.5, 3.2) * late;
+}
+uniform sampler3D roomDay, roomNight, roomWay;
+uniform vec4 roomLow, roomSize;
+uniform float byDay, roomNightly;
+vec4 inRoom(vec3 p, vec3 n, float lit, float shut) {
+  if (roomLow.w < 0.5) return vec4(0.0);
+  vec3 q = (vec3(p.x, p.y, -p.z) + vec3(n.x, n.y, -n.z) * 0.3 - roomLow.xyz) / roomSize.xyz;
+  if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) return vec4(0.0);
+  vec4 w = texture(roomWay, q), l = mix(texture(roomNight, q), texture(roomDay, q), byDay);
+  l *= l;
+  vec3 way = w.xyz * 2.0 - 1.0;
+  float sure = length(way);
+  way = vec3(way.x, way.y, -way.z) / max(sure, 0.001);
+  float turned = mix(1.0, 0.30 + 1.15 * max(dot(n, way), 0.0), clamp(sure, 0.0, 1.0) * 0.75);
+  vec3 sky = mix(skyLow, vec3(dot(skyLow, vec3(0.33))), 0.35) * roomSize.w * pow(l.a, 0.80) * (0.94 + 0.10 * n.y);
+  vec3 c = sky + mix(vec3(dot(l.rgb, vec3(0.4, 0.4, 0.2))), l.rgb, 0.80) * 6.0 * turned * roomNightly + sunColour * max(dot(n, sun), 0.0) * lit * 1.3 + vec3(0.020, 0.017, 0.015) * mix(0.7, 2.6, byDay);
+  return vec4(c, shut * smoothstep(0.2, 0.7, w.a));
 }
 vec3 light(vec3 n, float lit) {
   float up = n.y * 0.5 + 0.5;
@@ -349,7 +367,7 @@ void main() {
     float mirror = 0.10 + 0.75 * pow(1.0 - max(dot(-way, n), 0.0), 3.0);
     more = skyAt(vec3(back.x, abs(back.y), back.z)) * mirror * (1.0 - indoors);
     c *= 0.4;
-    float lit = late * step(0.42, grain(floor(at.xz / 5.0) + floor(at.y / 4.0)));
+    float lit = (1.0 - indoors) * late * step(0.42, grain(floor(at.xz / 5.0) + floor(at.y / 4.0)));
     more += vec3(1.25, 0.66, 0.20) * lit * (0.65 + 0.5 * grain(cell + 3.0));
     float bar = mix(1.0, smoothstep(0.02, 0.09, lead), clamp(1.0 - far / 26.0, 0.0, 1.0));
     c *= bar;
@@ -411,6 +429,8 @@ void main() {
     c *= 0.58 + 0.62 * noise(uv * 17.0) * near + 0.31 * (1.0 - near) + 0.22 * big;
   } else if (stuff == 21) {
     more = own * mix(0.7, 2.4, max(late, indoors)) * (0.92 + 0.08 * sin(time * 9.0 + at.x * 3.0));
+    if (roomLow.w > 0.5 && indoors > 0.5) more = own.b > own.r * 0.62 ? own * skyLow * 4.6 : own * 2.6;
+    c *= 0.1;
   }
   if (stuff < 2 && abs(worn) > 0.02) {
     float streak = noise(vec2(uv.x * 2.6, uv.y * 0.22)), ragged = cloudy(uv * vec2(1.1, 0.8) + 11.0);
@@ -420,13 +440,14 @@ void main() {
   }
   vec3 side = vec3(flat1.x, 0.0, flat1.y), lift = cross(side, n);
   vec3 m = normalize(n + side * bump.x + lift * bump.y);
-  float lit = sunlit(at, n);
+  float lit = sunlit(at + n * 0.10 * indoors, n);
   vec3 falls = light(m, lit);
   vec2 off = at.xz - heart.xz;
   float well = exp(-dot(off, off) / 190.0) * step(heart.y - 1.0, at.y), rise = clamp((at.y - heart.y) / 32.0, 0.0, 1.0);
   vec3 within = sunColour * max(dot(m, sun), 0.0) * lit + (mix(bounce, skyLow, 0.55) * 0.80 + vec3(0.24, 0.17, 0.10)) * (0.80 + 0.36 * m.y + 0.13 * m.x + 0.07 * m.z);
   within += skyLow * well * (0.35 + 0.65 * rise) * (0.75 + 0.45 * m.y - 0.35 * dot(normalize(off + 0.001), m.xz)) * mix(1.0, 0.45, late);
-  vec3 r = c * (mix(falls, within, indoors) + lamped(at, m)) + more;
+  vec4 roomed = inRoom(at, m, lit, indoors);
+  vec3 r = c * mix(mix(falls, within, indoors) + lamped(at, m), roomed.rgb, roomed.a) + more;
   if (shine > 0.0) {
     vec3 way = normalize(eye - at), half_ = normalize(way + sun);
     r += (sunColour * lit * pow(max(dot(m, half_), 0.0), 38.0) * 0.55 + skyLow * 0.16 * pow(1.0 - max(dot(way, m), 0.0), 3.0) * (1.0 - indoors)) * shine * mix(vec3(1.0), own * 1.8, step(1.0, shine));
@@ -617,7 +638,8 @@ void main() {
   vec3 n = normalize(up), c = texelFetch(paints, dab, 0).rgb;
   c = c * c * (0.90 + 0.16 * noise(vec2(at.x + at.z, at.y) * 70.0) * clamp(1.0 - length(at - eye) / 14.0, 0.0, 1.0));
   float lit = sunlit(at, n), rim = pow(1.0 - abs(dot(normalize(eye - at), n)), 3.0);
-  colour = vec4(toned(hazed(c * (light(n, lit) + lamped(at, n) + skyLow * rim * 0.25), at)), 1.0);
+  vec4 roomed = inRoom(at, n, lit, 1.0);
+  colour = vec4(toned(hazed(c * mix(light(n, lit) + lamped(at, n) + skyLow * rim * 0.25, roomed.rgb * (0.8 + rim * 0.3), roomed.a), at)), 1.0);
 }`,
 };
 export const Smoke = {
@@ -814,7 +836,16 @@ void main() {
   colour = vec4(1.0);
 }`,
 };
-export const ShadeShapes = { vert: Shapes.vert, frag: Only };
+export const ShadeShapes = {
+  vert: Shapes.vert,
+  frag: `${Head}
+flat in int stuff;
+out vec4 colour;
+void main() {
+  if (stuff == 9) discard;
+  colour = vec4(1.0);
+}`,
+};
 export const ShadeTrees = {
   vert: Trees.vert,
   frag: `${Head}

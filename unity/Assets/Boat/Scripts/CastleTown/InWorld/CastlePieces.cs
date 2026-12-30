@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. What moves (CastleTurning) is cut apart, each about its own middle. Plain arrays, made on a worker.
+// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. What moves (CastleTurning) is cut apart, each about its own middle, and so is what stands in a room (CastleRoom), with what is there only by day or only by candle by itself. Plain arrays, made on a worker.
 public sealed class CastlePieces
 {
     public const float Wide = 40f;
@@ -50,23 +50,35 @@ public sealed class CastlePieces
         public float reach;
     }
 
+    public sealed class Within
+    {
+        public byte room;
+        public readonly Square always = new(0, 0), day = new(0, 0), night = new(0, 0);
+        public IEnumerable<Square> All => new[] { always, day, night };
+    }
+
     public readonly List<Moving> moving = new();
+    public readonly List<Within> within = new();
+    public readonly List<CastleFace> laidBy = new();
 
     static readonly int[] AtHand = { Near, Hand }, Beside = { Near }, Off = { Mid }, Farther = { Far }, Farthest = { Sky };
 
     public static int[] Shown(float away) => away < CastleWeight.HandTo ? AtHand : away < CastleWeight.NearTo ? Beside : away < CastleWeight.MidTo ? Off : away < CastleWeight.FarTo ? Farther : Farthest;
 
-    public readonly CastleLooks looks;
+    public readonly CastleLooks looks, roomLooks;
+    static readonly Dictionary<(string, int), int> none = new();
     public readonly List<Square> squares = new();
     readonly Dictionary<(int, int), Square> found = new();
 
     public CastlePieces(IReadOnlyList<CastleFace> faces, System.Func<int, bool> apart = null)
     {
-        looks = new CastleLooks(faces);
+        looks = new CastleLooks(faces, false);
+        roomLooks = new CastleLooks(faces, true);
         var held = new Dictionary<Square, List<int>>();
         for (int k = 0; k < faces.Count; k++)
         {
             if (apart != null && apart(k)) continue;
+            if (faces[k].room > 0) Room(faces[k]);
             var s = At((faces[k].a + faces[k].c) * 0.5f);
             if (!held.TryGetValue(s, out var its)) held[s] = its = new List<int>();
             its.Add(k);
@@ -80,18 +92,20 @@ public sealed class CastlePieces
             var many = new Dictionary<(string, int), int>();
             foreach (int i in its)
                 if (((int)faces[i].seen & (int)CastleSeen.Mid) != 0 && CastleLooks.SeenWell(faces[i].stuff)) many[Key(faces[i])] = many.GetValueOrDefault(Key(faces[i])) + 1;
-            foreach (int i in its) Lay(square, faces[i], many);
+            foreach (int i in its) Lay(square, faces[i], looks, many);
         });
     }
 
-    public CastlePieces(IReadOnlyList<CastleFace> faces, CastlePlan plan) : this(faces, Apart(faces.Count, plan))
+    public CastlePieces(IReadOnlyList<CastleFace> faces, CastlePlan plan, bool lit = false) : this(faces, Apart(faces.Count, plan))
     {
+        if (lit)
+            foreach (var f in faces)
+                if (plan.rooms.Exists(r => r.laid && r.Lights(f))) laidBy.Add(f);
         foreach (var t in plan.turning)
         {
             var one = new Moving { of = t, cut = new Square(0, 0) };
-            var none = new Dictionary<(string, int), int>();
             for (int k = t.first; k < t.last; k++)
-                if ((faces[k].seen & CastleSeen.Near) != 0) Lay(one.cut, About(faces[k], t.at), none);
+                if ((faces[k].seen & CastleSeen.Near) != 0) Lay(one.cut, About(faces[k], t.at), looks, none);
             one.reach = Mathf.Max(one.cut.low.magnitude, one.cut.high.magnitude);
             moving.Add(one);
         }
@@ -116,6 +130,7 @@ public sealed class CastlePieces
 
     void Known(in CastleFace f)
     {
+        if (f.room > 0) return;
         var colour = CastleLooks.Worn(f);
         looks.InPalette(colour);
         if (CastleLooks.Of(f.stuff) is var look && look != CastleLooks.Plain) looks.ToneOf(look, colour);
@@ -132,7 +147,16 @@ public sealed class CastlePieces
         return made;
     }
 
-    void Lay(Square s, in CastleFace f, Dictionary<(string, int), int> many)
+    void Room(CastleFace f)
+    {
+        var one = within.Find(w => w.room == f.room);
+        if (one == null) within.Add(one = new Within { room = f.room });
+        var into = f.seen == CastleSeen.Day ? one.day : f.seen == CastleSeen.Night ? one.night : one.always;
+        (f.seen, f.solid) = (CastleSeen.Near, false);
+        Lay(into, f, roomLooks, none);
+    }
+
+    static void Lay(Square s, in CastleFace f, CastleLooks looks, Dictionary<(string, int), int> many)
     {
         foreach (var p in new[] { f.a, f.b, f.c, f.d }) (s.low, s.high) = (Vector3.Min(s.low, p), Vector3.Max(s.high, p));
         string look = CastleLooks.Of(f.stuff);
@@ -141,11 +165,11 @@ public sealed class CastlePieces
         for (int level = 0; level < Levels; level++)
         {
             if (((int)f.seen >> level & 1) == 0) continue;
-            bool own = painted && (level is Near or Hand || CastleLooks.AtEveryDistance(look) || level == Mid && many.GetValueOrDefault(Key(f)) >= FewestInMid);
+            bool own = painted && (level is Near or Hand || CastleLooks.AtEveryDistance(look) || level == Mid && many.GetValueOrDefault((look, looks.ToneOf(look, colour))) >= FewestInMid);
             var skin = SkinOf(s, level, own ? look : null, own ? looks.ToneOf(look, colour) : 0);
             Put(skin, f, own ? KitGrain.StuffOf(look) : null, CastleLooks.Size(f.stuff), new Vector2((looks.InPalette(colour) + 0.5f) / CastleLooks.Palette, 0.5f));
         }
-        if (!f.solid || (f.seen & CastleSeen.Near) == 0) return;
+        if (!f.solid || (f.seen & CastleWeight.Solid) == 0) return;
         int first = s.solid.Count;
         s.solid.Add(f.a);
         s.solid.Add(f.b);

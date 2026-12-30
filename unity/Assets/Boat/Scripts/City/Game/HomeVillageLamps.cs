@@ -22,6 +22,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
     public System.Func<bool> litBy;
 
     public int Count => lamps.Count;
+    public bool Lit => Asked();
 
     public static HomeVillageLamps Hang(Transform root, IEnumerable<(Vector3 at, float wide)> lamps, System.Func<int, bool> burns = null)
     {

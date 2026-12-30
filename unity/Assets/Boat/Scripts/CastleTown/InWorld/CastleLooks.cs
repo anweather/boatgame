@@ -4,7 +4,7 @@ using UnityEngine;
 // What the castle town's stuffs are drawn with in the game (#1824): each a look of the building kit whose painting the material library keeps (KitGrain), in a few tones of the town's own near by, and one palette of its colours for whatever is farther off or has no painting.
 public sealed class CastleLooks
 {
-    public const int Tones = 4, Palette = 256;
+    public const int Tones = 4, RoomTones = 14, Palette = 256;
     public const string Plain = CityLooks.Stone, Water = CityLooks.FreshWater, Lamp = CityLooks.OiledLamp;
 
     public static string Of(CastleStuff stuff) => stuff switch
@@ -50,12 +50,13 @@ public sealed class CastleLooks
     public IReadOnlyList<Color32> Colours => palette;
     public Color32 Tone(string look, int k) => tones[look][k];
 
-    public CastleLooks(IEnumerable<CastleFace> faces)
+    public CastleLooks(IEnumerable<CastleFace> faces, bool rooms)
     {
         var all = new Dictionary<int, float>();
         var of = new Dictionary<string, Dictionary<int, float>>();
         foreach (var f in faces)
         {
+            if (f.room > 0 != rooms) continue;
             int key = Key(Worn(f));
             float much = 0.02f + Vector3.Cross(f.b - f.a, f.c - f.a).magnitude;
             all[key] = all.GetValueOrDefault(key) + much;
@@ -65,7 +66,7 @@ public sealed class CastleLooks
             its[key] = its.GetValueOrDefault(key) + much;
         }
         palette = Picked(all, Palette);
-        foreach (var (look, its) in of) tones[look] = Picked(its, Tones);
+        foreach (var (look, its) in of) tones[look] = Picked(its, rooms ? RoomTones : Tones);
     }
 
     static int Key(Color32 c) => (c.r >> 2) << 12 | (c.g >> 2) << 6 | c.b >> 2;

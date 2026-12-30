@@ -45,12 +45,13 @@ function program({ vert, frag }) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const at = {};
   let units = 0;
-  for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p, k); at[u.name] = { where: gl.getUniformLocation(p, u.name), type: u.type, unit: [gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.INT_SAMPLER_2D].includes(u.type) ? units++ : 0 }; }
+  for (let k = 0; k < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p, k); at[u.name] = { where: gl.getUniformLocation(p, u.name), type: u.type, unit: [gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.INT_SAMPLER_2D, gl.SAMPLER_3D].includes(u.type) ? units++ : 0 }; }
   const set = (values) => {
     for (const [name, u] of Object.entries(at)) {
       const v = values[name.replace('[0]', '')];
       if (v === undefined) { if (values.part) continue; throw new Error(`${name} not given`); }
-      if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW || u.type === gl.INT_SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + u.unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.where, u.unit); }
+      if (u.type === gl.SAMPLER_3D) { gl.activeTexture(gl.TEXTURE0 + u.unit); gl.bindTexture(gl.TEXTURE_3D, v); gl.uniform1i(u.where, u.unit); }
+      else if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW || u.type === gl.INT_SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + u.unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.where, u.unit); }
       else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
       else if (u.type === gl.INT) gl.uniform1i(u.where, v);
       else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.where, v);
@@ -131,7 +132,7 @@ function shapesOf() {
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, all);
   gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
-  pieces = list.map(([x, z, seen, step, from, quads, triangles]) => {
+  pieces = list.map(([x, z, seen, step, from, quads, triangles, room]) => {
     const v = gl.createVertexArray(), o = from * 64;
     gl.bindVertexArray(v);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
@@ -140,7 +141,7 @@ function shapesOf() {
     let lo = 1e9, hi = -1e9;
     const s = new Int16Array(raw, town.parts.shapes.from + o, quads * 32);
     for (let k = 1; k < s.length; k += 8) { lo = Math.min(lo, s[k]); hi = Math.max(hi, s[k]); }
-    return { v, seen, step, quads, triangles, corner: [x, 60, z], mid: [x + (seen === 16 ? 8 : 32), lo * 0.0025 + hi * 0.0025 + 60, z + (seen === 16 ? 8 : 32)], reach: Math.hypot(seen === 16 ? 12 : 48, seen === 16 ? 12 : 48, (hi - lo) * 0.0025 + 4) };
+    return { v, seen, step, room, quads, triangles, corner: [x, 60, z], mid: [x + (seen === 16 ? 8 : 32), lo * 0.0025 + hi * 0.0025 + 60, z + (seen === 16 ? 8 : 32)], reach: Math.hypot(seen === 16 ? 12 : 48, seen === 16 ? 12 : 48, (hi - lo) * 0.0025 + 4) };
   });
   gl.bindVertexArray(null);
 }
@@ -370,6 +371,40 @@ function folkDrawn(view, set, shade, n) {
     some(s, s.corners, s.plain, s.near + s.mid, s.far);
   }
 }
+const lit = new Map();
+let none;
+const box3 = (wide, high, deep, data) => {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, wide, high, deep, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE);
+  return t;
+};
+const meanOf = (bytes, from, n, sky) => {
+  let sum = 0, many = 0;
+  for (let k = 0; k < n; k += 4) {
+    if (!bytes[from + 2 * n + k + 3]) continue;
+    const at = from + (sky ? 0 : n) + k, sq = (v) => (v / 255) ** 2;
+    sum += sky ? (bytes[at + 3] / 255) ** 1.6 : (sq(bytes[at]) * 0.4 + sq(bytes[at + 1]) * 0.4 + sq(bytes[at + 2]) * 0.2) * 6;
+    many++;
+  }
+  return sum / many;
+};
+const lies = (p, a, b) => p.every((v, i) => v >= a[i] && v <= b[i]);
+function roomsBy(eye) {
+  const p = [eye[0], eye[1], -eye[2]], all = town.parts.rooms.told, off = (r) => Math.hypot(...p.map((v, i) => Math.max(r.low[i] - v, 0, v - r.high[i])));
+  const seen = new Set([0]);
+  all.forEach((r, k) => { if (lies(p, r.seenLow, r.seenHigh)) seen.add(k + 1); });
+  const here = all.filter((r, k) => r.box && seen.has(k + 1)).sort((a, b) => off(a) - off(b))[0], byDay = Hours[state.hour].late < 0.5 ? 1 : 0;
+  none ??= box3(1, 1, 1, new Uint8Array(4));
+  if (!here) return { seen, set: { roomDay: none, roomNight: none, roomWay: none, roomLow: [0, 0, 0, 0], roomSize: [1, 1, 1, 0], roomNightly: 0, byDay } };
+  const { low, size, across, up, deep, from } = here.box, n = across * up * deep * 4, bytes = part('rooms', Uint8Array);
+  if (!lit.has(here)) lit.set(here, [0, 1, 2].map((k) => box3(across, up, deep, bytes.subarray(from + k * n, from + (k + 1) * n))));
+  const [roomDay, roomNight, roomWay] = lit.get(here), [sky, lamps] = (here.means ??= [meanOf(bytes, from, n, 1), meanOf(bytes, from, n, 0)]);
+  return { seen, set: { roomDay, roomNight, roomWay, roomLow: [...low, 1], roomSize: [...size, 0.50 / Math.max(0.004, sky) ** 0.80], roomNightly: byDay ? 0.55 : 0.36 / Math.max(0.05, lamps) ** 0.55, byDay } };
+}
 function lampsBy(eye) {
   const all = town.more.lamps, near = [], to = new Float32Array(64);
   for (let k = 0; k < all.length; k += 3) near.push([(all[k] - eye[0]) ** 2 + (all[k + 1] - eye[1]) ** 2 + (all[k + 2] + eye[2]) ** 2, k]);
@@ -486,9 +521,10 @@ function scene(view, eye, set, shade) {
   const p = draws[`${S}Shapes`];
   p.use({ ...set, view, hub: [0, 0, 0], axle: [0, 0, 1], spun: 0, swell: 1, travel: [0, 0, 0], corner: [0, 0, 0], time: state.time, heart: [town.plan.middle[0], town.plan.hold + 1, -town.plan.middle[1]] });
   for (const b of pieces) {
-    if (!shown(b) || !visible(view, b.mid, b.reach)) continue;
+    if (!shown(b) || (b.room && (shade || !set.seen.has(b.room) || (b.seen === 64 && !set.byDay) || (b.seen === 128 && set.byDay))) || !visible(view, b.mid, b.reach)) continue;
     const level = shade ? shade : levelOf(eye, b);
-    if (b.seen === 16 ? shade || Math.hypot(b.mid[0] - eye[0], b.mid[1] - eye[1], b.mid[2] + eye[2]) > 24 + b.reach : !(b.seen & level)) continue;
+    if (b.room) ;
+    else if (b.seen === 16 ? shade || Math.hypot(b.mid[0] - eye[0], b.mid[1] - eye[1], b.mid[2] + eye[2]) > 24 + b.reach : !(b.seen & level)) continue;
     const t = b.step >= 200 ? town.turning[b.step - 200] : null;
     p.more({ corner: b.corner, part: true, ...(t ? posed(t) : {}) });
     gl.bindVertexArray(b.v);
@@ -561,7 +597,7 @@ function draw() {
   gl.depthFunc(gl.LEQUAL);
   folkMoved(eye);
   const [shadeNearView, shadeFarView] = shades(eye, sun);
-  const set = { eye, sun, sunColour: hour.colour, skyHigh: hour.high, skyLow: hour.low, glow: hour.glow, bounce: hour.bounce, late: hour.late, shadeNear: maps.near.depth, shadeFar: maps.far.depth, shadeNearView, shadeFarView, lamps: lampsBy(eye) }, t = targetOf(wide, tall);
+  const rooms = roomsBy(eye), set = { eye, sun, sunColour: hour.colour, skyHigh: hour.high, skyLow: hour.low, glow: hour.glow, bounce: hour.bounce, late: hour.late, shadeNear: maps.near.depth, shadeFar: maps.far.depth, shadeNearView, shadeFarView, lamps: lampsBy(eye), ...rooms.set, seen: rooms.seen }, t = targetOf(wide, tall);
   gl.bindFramebuffer(gl.FRAMEBUFFER, t.many);
   gl.viewport(0, 0, wide, tall);
   gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);

@@ -13,7 +13,8 @@ public sealed partial class CastleHouse
         bool top = storey == Storeys;
         Within(!top);
         m.Use(top ? CastleStuff.Flags : CastleStuff.Boards, top ? new Color32(198, 188, 168, 255) : Oak, top ? CastleSeen.All : CastleSeen.Wide);
-        m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y - Floor, y, Sides, 0f, true, storey > 0);
+        if (top || Open(storey, quarter)) m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y - Floor, y, Sides, 0f, true, storey > 0);
+        else if (Open(storey - 1, quarter)) m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y - Floor, y, Sides, 0f, false, true);
         Within(false);
         if (top)
         {
@@ -25,7 +26,7 @@ public sealed partial class CastleHouse
             float mid = (k + 0.5f) * Each;
             Vector2 heart = V(TowerAt, TowerAt), a = heart + CastleMason.Round(TowerOut - TowerThick * 0.5f, k * Each), b = heart + CastleMason.Round(TowerOut - TowerThick * 0.5f, (k + 1) * Each);
             float wide = (b - a).magnitude;
-            bool within = mid > 172f && mid < 278f, door = k is 13 or 16, ledge = k is 11 or 18;
+            bool within = mid > 172f && mid < 278f, door = k is 13 && Open(storey, quarter), ledge = k is 11 or 18;
             m.insideDark = true;
             m.indoors = within;
             Body(within ? CastleSeen.Close : CastleSeen.Wide);

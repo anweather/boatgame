@@ -67,7 +67,7 @@ public sealed class CastleDrawn
         go.GetComponent<MeshFilter>().sharedMesh = mesh;
         var drawn = go.GetComponent<MeshRenderer>();
         drawn.sharedMaterial = look;
-        drawn.shadowCastingMode = shades ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        drawn.shadowCastingMode = shades && skin.look != CityLooks.LeadedPane ? ShadowCastingMode.On : ShadowCastingMode.Off;
         if (skin.look == CastleLooks.Lamp) drawn.SetPropertyBlock(glow);
         return drawn;
     }

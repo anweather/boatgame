@@ -6,7 +6,7 @@ using UnityEngine;
 public enum CastleStuff : byte { Ashlar, Rubble, Plaster, Timber, Slate, Tile, Thatch, Planks, Iron, Glass, Cloth, Leaf, Earth, Gravel, Setts, Flags, Water, Straw, Gilt, Grass, Skin, Lamp, Boards, Rock, Corn, Hide, Fleece }
 
 [Flags]
-public enum CastleSeen : byte { Near = 1, Mid = 2, Far = 4, Sky = 8, Hand = 16, Close = Near | Mid, Wide = Near | Mid | Far, All = Wide | Sky, Away = Mid | Far, Distant = Far | Sky }
+public enum CastleSeen : byte { Near = 1, Mid = 2, Far = 4, Sky = 8, Hand = 16, Room = 32, Day = 64, Night = 128, Close = Near | Mid, Wide = Near | Mid | Far, All = Wide | Sky, Away = Mid | Far, Distant = Far | Sky }
 
 public struct CastleFace
 {
@@ -16,7 +16,7 @@ public struct CastleFace
     public Color32 tint;
     public CastleStuff stuff;
     public CastleSeen seen;
-    public byte step;
+    public byte step, room;
     public bool solid, indoors, triangle;
 }
 
@@ -26,7 +26,7 @@ public sealed partial class CastleMason
     public CastleStuff stuff;
     public Color32 tint = new(255, 255, 255, 255);
     public CastleSeen seen = CastleSeen.All;
-    public byte step;
+    public byte step, room;
     public bool solid = true, indoors;
     public const byte Plain = 128;
     public System.Func<Vector3, byte> wear;
@@ -114,7 +114,7 @@ public sealed partial class CastleMason
 
     void Put(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd, bool triangle)
     {
-        faces.Add(new CastleFace { a = a, b = b, c = c, d = d, normal = n, na = na, nb = nb, nc = nc, nd = nd, wa = Worn(a), wb = Worn(b), wc = Worn(c), wd = Worn(d), tint = tint, stuff = stuff, seen = seen, step = step, solid = solid, indoors = indoors, triangle = triangle });
+        faces.Add(new CastleFace { a = a, b = b, c = c, d = d, normal = n, na = na, nb = nb, nc = nc, nd = nd, wa = Worn(a), wb = Worn(b), wc = Worn(c), wd = Worn(d), tint = tint, stuff = stuff, seen = seen, step = step, room = seen >= CastleSeen.Room && seen != CastleSeen.All ? room : (byte)0, solid = solid, indoors = indoors, triangle = triangle });
     }
 
     Vector3 Way(Vector3 n) => new(across.x * n.x + ahead.x * n.z, n.y, across.y * n.x + ahead.y * n.z);

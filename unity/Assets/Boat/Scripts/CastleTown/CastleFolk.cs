@@ -48,7 +48,7 @@ public sealed class CastleFolk
         return d < 0.45f ? CastleRole.Woman : d < 0.82f ? CastleRole.Man : d < 0.92f ? CastleRole.Old : CastleRole.Child;
     }
 
-    public const string Shop = "shop";
+    public const string Shop = "shop", Passing = "a passage";
 
     public void One(Vector2 at, float turn, bool guard = false, float? high = null)
     {
