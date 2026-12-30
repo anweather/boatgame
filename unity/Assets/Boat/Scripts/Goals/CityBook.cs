@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// The crew's one book of the three far towns (D67): how often it came to each and when it was last there, what it laid down and on which day, which gifts it was handed, what it did there, which words were already said to it, and the wreck a hand under the sea last pointed to. The machine that keeps the world writes it, a friend's reads the same text, and the save keeps it (CityBookText). Days are days of the world. No chance in it: the same deeds on the same days are the same book.
+// The crew's one book of the three far towns (D67): how often it came to each and when it was last there, what it laid down and on which day, which gifts it was handed, what it did there, which words were already said to it, how far a day's deed there had come (the rope, the chair: kept by their own rules, for the save alone), and the wreck a hand under the sea last pointed to. The machine that keeps the world writes it, a friend's reads the same text, and the save keeps it (CityBookText). Days are days of the world. No chance in it: the same deeds on the same days are the same book.
 public sealed class CityBook
 {
     public const int Towns = 3;
@@ -30,6 +30,14 @@ public sealed class CityBook
     public int Changes { get; private set; }
 
     public ShownWreck shown;
+
+    public readonly SortedDictionary<string, string> days = new(StringComparer.Ordinal);
+
+    public void Keeps(string deed, string day)
+    {
+        if (string.IsNullOrEmpty(day)) days.Remove(deed);
+        else days[deed] = day;
+    }
 
     public Town Of(FarTown town) => towns[(int)town];
 
@@ -132,6 +140,7 @@ public sealed class CityBook
     {
         for (int k = 0; k < Towns; k++) towns[k] = new Town();
         shown = null;
+        days.Clear();
         Changes++;
     }
 }

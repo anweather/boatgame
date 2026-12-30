@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The doors of a great city swung by a hand while this machine has no city laid there with its doors made (C80): each kept by the city's middle and its doorway's number with the door's state it was swung under, the last swing of a doorway kept, and handed over once that city's doors are made here (Take), so a crew member's push reaches the host while the host is elsewhere.
+// The doors of a great city swung by a hand while this machine has no city laid there with its doors made (C80): each kept by the city's middle and its doorway's number with the door's state it was swung under, the last swing of a doorway kept, and handed over once that city's doors are made here (Take), so a crew member's push reaches the host while the host is elsewhere. And who is handed what a friend's hand did to a town's small goods and bells (TownSaid).
 public sealed class KeptDoors
 {
     public const float SameCityWithin = 50f, ToldAgainEvery = 5f;
@@ -48,4 +48,9 @@ public sealed class KeptDoors
         foreach (var k in kept) tell(k);
         return kept.Count;
     }
+}
+
+public sealed class TownSaid
+{
+    public System.Action<Vector2, int[], double, Vector3, float> did;
 }

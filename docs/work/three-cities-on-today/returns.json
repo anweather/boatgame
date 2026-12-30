@@ -1,0 +1,23 @@
+{
+ "brief": 529,
+ "branch": "stack/three-cities-on-today",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/three-cities-on-today/1-from-the-ledge-before-and-now.jpg",
+  "docs/work/three-cities-on-today/2-the-shaft-under-the-games-sun-before-and-now.jpg",
+  "docs/work/three-cities-on-today/4-laid-stone-for-bare-lime-before-and-now.jpg"
+ ],
+ "wrong": [
+  "nothing of it was seen in Unity, and no two copies of the game have been in a city yet",
+  "the faint yards round the cave's lamps: no cause found on the bench",
+  "in the city above the clouds nobody answers a friend while the host has not been there",
+  "the count limits are down for long files only; long methods and changing statics are still over"
+ ],
+ "next": [
+  "the PC's hour and a half: docs/work/three-cities-on-today/the-order-to-look.md",
+  "make hollow-ways.town again before anybody looks at the cave",
+  "the rest of #1752"
+ ],
+ "ask": "Laid stone or bare lime for about half the houses of the city in the cave? The page has stone, and it is stone now."
+}

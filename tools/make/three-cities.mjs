@@ -30,7 +30,7 @@ export const copied = (from) => !/DoNotShip|\.bat$|\.tour-built$|IslandCache/.te
 
 const caveEyes = [1, 2, 6, 7, 9, 15, 21, 22, 23, 4], eyeHigh = 1.62;
 export function caveLines(views) {
-  return caveEyes.map((n) => views.find((v) => v.name.startsWith(`${n}-`))).flatMap((v) => [`say ${v.title}`, `hour ${v.hour}`, `at ${v.eye[0]} ${(v.eye[1] - eyeHigh).toFixed(2)} ${v.eye[2]}`, 'wait 10', `look ${v.at.join(' ')}`, `shot ${v.name}`, `fps ${v.name} 5`]);
+  return caveEyes.map((n) => views.find((v) => v.name.startsWith(`${n}-`))).flatMap((v) => [`say ${v.title}`, `hour ${v.hour}`, `at ${v.eye[0]} ${(v.eye[1] - eyeHigh).toFixed(2)} ${v.eye[2]}`, 'wait 30', `look ${v.at.join(' ')}`, `shot ${v.name}`, `fps ${v.name} 5`]);
 }
 
 const cloudEyes = { market: 12, through: 12, lipnoon: 12, street: 16.5, ledge: 16.5, door: 16.5, hollow: 16.9, narrow: 16.9, kite: 16.9, whole: 16.9, lipset: 17.5, seat: 18.7, blue: 18.7, lipnight: 21, marketnight: 21, wholenight: 21 };

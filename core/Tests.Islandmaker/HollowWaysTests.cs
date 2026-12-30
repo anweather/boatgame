@@ -69,6 +69,30 @@ public class HollowWaysTests
     }
 
     [Test]
+    public void FromTheLedgeTheWholeTownIsSeenAndNoRockOfTheWayStandsBeforeIt()
+    {
+        var eye = HollowLaying.OnTheLedge + Vector3.up * 1.62f;
+        int stopped = 0, looks = 0;
+        string first = null;
+        for (float x = -90f; x <= 60f; x += 10f)
+            for (float z = 0f; z <= 130f; z += 10f)
+                foreach (float y in new[] { 4f, 20f, 40f })
+                {
+                    looks++;
+                    Vector3 to = new Vector3(x, y, z) - eye, along = to.normalized;
+                    for (float far = 2.5f; far < 30f; far += 0.25f)
+                    {
+                        var at = HollowWays.ToWays(eye + along * far);
+                        if (Ways.InTheCity(at) < 0.3f || Ways.Air(at) > 0f) continue;
+                        stopped++;
+                        first ??= $"{far} m off toward {x}, {y}, {z}, at {at} of the ways";
+                        break;
+                    }
+                }
+        Assert.AreEqual(0, stopped, $"of {looks} looks over the town, the first {first}");
+    }
+
+    [Test]
     public void ThereIsNoHoleUnderAnybodyAndWhatIsSeenIsShown()
     {
         WaysLit.Sees(Ways, Kept.Value);

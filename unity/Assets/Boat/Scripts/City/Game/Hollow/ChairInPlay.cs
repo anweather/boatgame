@@ -5,7 +5,7 @@ using UnityEngine;
 // The chair in the hollow's Light in the played world (-the-chair beside -hollow; off, and then nothing here is made, loaded or sent): once a day an old one sits by the quay in the dark, and whoever gives them an arm may carry their chair to where the sun comes through the roof, and on. The hall's noon is drawn out (ChairHour), the rules decide on the host's machine (ChairKeeping), a friend's hands ask and are told; every machine steps the same rules between two tellings and shows what comes of them (ChairFolk): the chair, the old one, the people who go with the Light, the hands on the rails. Nothing is written on the screen but what the old one says.
 public sealed class ChairInPlay : MonoBehaviour
 {
-    public const string Flag = "-the-chair", Folder = "HollowFolk/", Said = "Go on. I have had eleven thousand.";
+    public const string Flag = "-the-chair", Folder = "HollowFolk/", Kept = "chair", Said = "Go on. I have had eleven thousand.";
     public const float TellsNear = 0.5f, TellsFar = 3f, SaysWithin = 6f, SaysAfter = 0.6f, SaysFor = 4.4f, GlowReach = 7f, Mouth = 1.45f;
     public const int Rows = 163, GlowIs = -373;
 
@@ -52,12 +52,13 @@ public sealed class ChairInPlay : MonoBehaviour
 
     public float Hour => ChairHour.Hour(SkyHour, Pace.HourSeconds);
 
-    public static ChairInPlay Begin(Transform town, string kept)
+    public static ChairInPlay Begin(Transform town, string before, string saved)
     {
         var go = new GameObject("The chair in the Light");
         go.transform.SetParent(town, false);
         var chair = go.AddComponent<ChairInPlay>();
-        if (kept != null) chair.keeping.Read(kept);
+        if (before != null) chair.keeping.Read(before);
+        else if (saved != null) chair.keeping.Opens(saved, Today);
         return chair;
     }
 
@@ -87,6 +88,8 @@ public sealed class ChairInPlay : MonoBehaviour
         speaks.Dispose();
         foreach (var at in laid) KitDrawn.Gone(at);
     }
+
+    public void Opens(string saved) => keeping.Opens(saved, Today);
 
     static int Today => (int)TalkSettings.Default.Day(GameClock.World);
 
