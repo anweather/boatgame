@@ -1580,7 +1580,7 @@
     <Compile Include="$(Game)City/Game/Deep/ThirdShapes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SwumPlace.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/OurShelf.cs" Link="Game/World/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/ShelfWall.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/WallRests.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/ShelfBook.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HomeFinds.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/ShelfKept.cs" Link="Game/World/%(Filename)%(Extension)" />

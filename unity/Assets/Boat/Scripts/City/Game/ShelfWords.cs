@@ -25,7 +25,7 @@ public static class ShelfWords
         LooseKind.Hat => Worn,
         LooseKind.Torch or LooseKind.LidLamp or LooseKind.Lamp => Light,
         LooseKind.ShellString or LooseKind.CountCord or LooseKind.KnottedWay => Tied,
-        _ when r.from.land == ShelfFrom.Sea => OfTheSea,
+        _ when r.from.land == TakenUpAt.Sea => OfTheSea,
         _ => -1,
     };
 
@@ -38,7 +38,7 @@ public static class ShelfWords
         string thing = Noun(r.kind);
         string opens = carriedByThem ? $"You carried that {thing} up. " : $"Your friend carried that {thing} up. ";
         if (r.kind == LooseKind.BrokenMast) return carriedByThem ? "You hung up a broken mast. What broke it?" : "Your friend hung up a broken mast. What broke it?";
-        if (r.from.land == ShelfFrom.Sea) return opens + Pick(r, 1, 2) switch { 0 => "Who loses such a thing at sea?", _ => "What was the sea doing with it?" };
+        if (r.from.land == TakenUpAt.Sea) return opens + Pick(r, 1, 2) switch { 0 => "Who loses such a thing at sea?", _ => "What was the sea doing with it?" };
         if (r.kind == LooseKind.ShoreStone) return opens + Pick(r, 2, 2) switch { 0 => "None here looks like it, so where does it lie?", _ => "What does a whole beach of them look like?" };
         if (Off(r).magnitude > FarFrom) return opens + Pick(r, 3, 2) switch { 0 => "It is a long way from its people, so where was that?", _ => "Nobody near here makes them so, so who does?" };
         return opens + Pick(r, 4, 2) switch { 0 => "Where is that one from?", _ => "Where did it lie?" };
@@ -46,13 +46,13 @@ public static class ShelfWords
 
     static string Way(Vector2 off) => Mathf.Abs(off.x) >= Mathf.Abs(off.y) ? off.x > 0f ? "where the sun comes up" : "where the sun goes down" : off.y > 0f ? "where the sun never goes" : "under the noon sun";
 
-    public static string Told(ShelfRow r) => r.from.land == ShelfFrom.Sea ? "out of the sea" : Way(Off(r));
+    public static string Told(ShelfRow r) => r.from.land == TakenUpAt.Sea ? "out of the sea" : Way(Off(r));
 
     public static string Wrong(ShelfRow r)
     {
         string thing = Noun(r.kind);
         if (r.kind == LooseKind.BrokenMast) return Pick(r, 5, 2) switch { 0 => "A whale broke that mast. They told me so.", _ => "They cut that mast through themselves, for firewood. They told me." };
-        if (r.from.land == ShelfFrom.Sea)
+        if (r.from.land == TakenUpAt.Sea)
             return (r.kind == LooseKind.Fish ? 2 : Pick(r, 6, 3)) switch { 0 => $"There was a man under that {thing}. He would not come aboard.", 1 => $"They had that {thing} out of a fish. A big one.", _ => $"That {thing} fell on them, out of the sky." };
         string wrong = Way(-Off(r));
         return Pick(r, 7, 3) switch

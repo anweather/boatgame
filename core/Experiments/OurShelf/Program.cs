@@ -64,11 +64,10 @@ public static class Program
         for (int seed = from; seed <= to; seed++)
         {
             var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
-            double from_ = GameClock.WorkerSeconds;
             var tried = new System.Collections.Generic.Dictionary<string, int>();
             var place = ShelfAtHome.Stands(plan, tried);
             var own = place is { } at ? plan.site.Local(new Vector2(at.foot.x, at.foot.z)) : default;
-            Console.WriteLine($"world {seed}: {(place is { } p ? $"{own.x:0.0} beside the way, {own.y:0.0} from the fire, turned {Mathf.DeltaAngle(plan.site.Facing, p.turn):0}" : "NOWHERE")}, dock {plan.site.Local(plan.site.dockFrom).y:0.0}, {(GameClock.WorkerSeconds - from_) * 1000.0:0} ms; {string.Join(", ", tried.OrderByDescending(t => t.Value).Take(7).Select(t => $"{t.Key} {t.Value}"))}");
+            Console.WriteLine($"world {seed}: {(place is { } p ? $"{own.x:0.0} beside the way, {own.y:0.0} from the fire, turned {Mathf.DeltaAngle(plan.site.Facing, p.turn):0}" : "NOWHERE")}, dock {plan.site.Local(plan.site.dockFrom).y:0.0}; {string.Join(", ", tried.OrderByDescending(t => t.Value).Take(7).Select(t => $"{t.Key} {t.Value}"))}");
         }
     }
 
@@ -98,10 +97,10 @@ public static class Program
     {
         foreach (LooseKind kind in Enum.GetValues(typeof(LooseKind)))
         {
-            if (!ShelfWall.Takes(kind)) continue;
+            if (!WallRests.Takes(kind)) continue;
             for (int n = 1; n < 3; n++)
             {
-                var r = new ShelfRow { kind = kind, from = new ShelfFrom { number = n * 7 + (int)kind, land = n == 1 ? ShelfFrom.Sea : "mangrove", at = new Vector2(9000f, 300f) } };
+                var r = new ShelfRow { kind = kind, from = new TakenUpAt { number = n * 7 + (int)kind, land = n == 1 ? TakenUpAt.Sea : "mangrove", at = new Vector2(9000f, 300f) } };
                 Console.WriteLine($"{kind} ({ShelfWords.Told(r)})\n   asks: {ShelfWords.Asks(r, n == 1)}\n   wrong: {ShelfWords.Wrong(r)}");
             }
         }

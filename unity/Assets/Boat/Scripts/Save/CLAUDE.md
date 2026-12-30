@@ -110,6 +110,7 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The crew's wall (`-our-shelf`, version 52):** `wall`, `ShelfBook.Saved` (since when something hangs there, what was asked), and in each loose thing's own line `takenUp`, where, when and by whom it was first held; both left out of the text while empty.
 - **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `Wing/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
 - **The things between two players (version 48, `-between-two`):** `between`, `BetweenTwo.Saved` through `Shared.Between`; empty while each is where it began. What is in a hand or in the air falls where it was as the save opens; a beacon lit and a mast in its crutches stay so.
 - **The shores told of (version 44):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.

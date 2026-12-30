@@ -741,6 +741,7 @@
     <GameModuleFile Include="$(Game)Talk/FirstHour.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                         Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HandFirst.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HowTimePasses.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/KnownHere.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Murmur.cs"                                       Module="talk" />
@@ -751,6 +752,7 @@
     <GameModuleFile Include="$(Game)Talk/PersonDay.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SaidOfTheBoard.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/ShelfTalk.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Singers.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                    Module="talk" />
@@ -764,8 +766,6 @@
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                       Module="talk" />
-    <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
-    <GameModuleFile Include="$(Game)Talk/ShelfTalk.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/ThreeHours.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownCall.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                   Module="talk" />
@@ -2613,7 +2613,6 @@
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/ShelfBook.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/ShelfKept.cs"                                    Module="land" />
-    <GameModuleFile Include="$(Game)Land/ShelfWall.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Shocked.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/ShrineShape.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SmokehousePlan.cs"                               Module="land" />
@@ -2633,6 +2632,7 @@
     <GameModuleFile Include="$(Game)Land/VillageLights.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/VillagePatchesPlan.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                          Module="land" />
+    <GameModuleFile Include="$(Game)Land/WallRests.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/WaterCalls.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/WinkAnswer.cs"                                   Module="land" />

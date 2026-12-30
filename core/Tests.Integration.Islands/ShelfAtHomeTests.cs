@@ -173,7 +173,7 @@ public class ShelfAtHomeTests
         public void Puts(int id, LooseKind kind, Vector3 on, string land = "mangrove")
         {
             var eye = new Vector3(on.x * 0.7f, 1.6f, 1.9f);
-            var rest = ShelfWall.Goes(kind, eye, (on - eye).normalized, 170f, 3.6f, there.ConvertAll(x => x.rest)).Value;
+            var rest = WallRests.Goes(kind, eye, (on - eye).normalized, 170f, 3.6f, there.ConvertAll(x => x.rest)).Value;
             there.Add(new ShelfRules.Thing { id = id, kind = kind, rest = rest, from = rules.book.Took(new Vector2(9000f, 200f), land, 0, "me") });
         }
     }
@@ -186,7 +186,7 @@ public class ShelfAtHomeTests
         wall.lying.Add(new ShelfRules.Thing { id = 131, kind = LooseKind.ShellString, rest = new ShelfRest(LooseKind.ShellString, new Vector3(lies.x, 1f, lies.y), Quaternion.identity), from = wall.rules.book.Took(new Vector2(8000f, 0f), "mangrove", 0, "me") });
         wall.Live(seed, 1, 9f, 14f, new[] { lies });
         Assert.AreEqual(1, wall.there.Count, "it hangs there");
-        Assert.AreEqual(ShelfWay.Hangs, ShelfWall.WayOf(wall.there[0].kind));
+        Assert.AreEqual(ShelfWay.Hangs, WallRests.WayOf(wall.there[0].kind));
         Assert.IsTrue(wall.rules.book.Any);
         var first = wall.hands[0];
         TestContext.Out?.WriteLine($"world {seed}: {wall.alive.life.people[first.held.who].name} ({first.held.who}) carries it {first.held.to - first.held.from:0} s, from {wall.alive.HourAt(first.t):0.00} o'clock");
@@ -218,7 +218,7 @@ public class ShelfAtHomeTests
         wall.Puts(1, LooseKind.ShoreStone, new Vector3(-1f, 0.97f, 0.18f));
         wall.Puts(2, LooseKind.CarvedTern, new Vector3(0f, 1.37f, 0.18f));
         wall.Puts(3, LooseKind.NameBoard, new Vector3(1f, 0.97f, 0.18f));
-        wall.Puts(4, LooseKind.Hat, new Vector3(0.4f, 1.9f, 0.1f), ShelfFrom.Sea);
+        wall.Puts(4, LooseKind.Hat, new Vector3(0.4f, 1.9f, 0.1f), TakenUpAt.Sea);
         for (int day = 0; day < 6; day++) wall.Live(1, day, 5f, 19f, null);
         foreach (var (t, held, kind) in wall.hands) TestContext.Out?.WriteLine($"{wall.alive.HourAt(t):0.0}: {wall.alive.life.people[held.who].name} {(held.worn ? "wears" : "has")} {kind} for {held.to - held.from:0.0} s");
         Assert.GreaterOrEqual(wall.hands.Count, 5);
@@ -237,9 +237,9 @@ public class ShelfAtHomeTests
     public void WhatIsAskedFitsTheThingAndWhatIsToldTheDayAfterDoesNot()
     {
         var wall = new Wall();
-        wall.Puts(1, LooseKind.Bucket, new Vector3(-1f, 0.6f, 0.18f), ShelfFrom.Home);
+        wall.Puts(1, LooseKind.Bucket, new Vector3(-1f, 0.6f, 0.18f), TakenUpAt.Home);
         Assert.AreEqual(0, wall.rules.Asks(1), "nobody asks where their own bucket is from");
-        wall.Puts(2, LooseKind.Hat, new Vector3(0f, 1.9f, 0.1f), ShelfFrom.Sea);
+        wall.Puts(2, LooseKind.Hat, new Vector3(0f, 1.9f, 0.1f), TakenUpAt.Sea);
         wall.Puts(3, LooseKind.ShoreStone, new Vector3(1f, 0.97f, 0.18f));
         wall.rules.Of(wall.there);
         Assert.AreEqual(2, wall.rules.Asks(1));
@@ -250,11 +250,11 @@ public class ShelfAtHomeTests
         wall.rules.ToldWrong(2);
         Assert.AreEqual((0, -1), wall.rules.Wrong(3));
         Assert.AreEqual(3, wall.rules.Asks(2), "the next thing");
-        foreach (var kind in System.Enum.GetValues(typeof(LooseKind)).Cast<LooseKind>().Where(ShelfWall.Takes))
+        foreach (var kind in System.Enum.GetValues(typeof(LooseKind)).Cast<LooseKind>().Where(WallRests.Takes))
             for (int n = 1; n < 9; n++)
-                foreach (string land in new[] { ShelfFrom.Sea, "mangrove" })
+                foreach (string land in new[] { TakenUpAt.Sea, "mangrove" })
                 {
-                    var row = new ShelfRow { kind = kind, from = new ShelfFrom { number = n, land = land, at = new Vector2(9000f, 300f) } };
+                    var row = new ShelfRow { kind = kind, from = new TakenUpAt { number = n, land = land, at = new Vector2(9000f, 300f) } };
                     string mine = ShelfWords.Asks(row, true), theirs = ShelfWords.Asks(row, false), told = ShelfWords.Wrong(row);
                     Assert.AreNotEqual("thing", ShelfWords.Noun(kind), $"{kind} has a name");
                     foreach (string said in new[] { mine, theirs, told })
@@ -264,7 +264,7 @@ public class ShelfAtHomeTests
                     StringAssert.StartsWith("You ", mine);
                     StringAssert.StartsWith("Your friend ", theirs);
                     StringAssert.EndsWith("?", mine);
-                    if (land != ShelfFrom.Sea) StringAssert.DoesNotContain(ShelfWords.Told(row), told, "it is told wrong");
+                    if (land != TakenUpAt.Sea) StringAssert.DoesNotContain(ShelfWords.Told(row), told, "it is told wrong");
                 }
     }
 
@@ -294,15 +294,15 @@ public class ShelfAtHomeTests
     public void FortyThingsAreDrawnTogetherInFewDraws()
     {
         var wall = new Wall();
-        var kinds = System.Enum.GetValues(typeof(LooseKind)).Cast<LooseKind>().Where(k => ShelfWall.Takes(k) && ShelfThings.Together(k) && ShelfWall.WayOf(k) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs).ToArray();
+        var kinds = System.Enum.GetValues(typeof(LooseKind)).Cast<LooseKind>().Where(k => WallRests.Takes(k) && ShelfThings.Together(k) && WallRests.WayOf(k) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs).ToArray();
         var rests = new List<(ShelfRest rest, float mark)>();
-        for (int k = 0; k < 2000 && rests.Count < ShelfWall.Most; k++)
+        for (int k = 0; k < 2000 && rests.Count < WallRests.Most; k++)
         {
             var on = new Vector3(Mathf.Lerp(-1.7f, 1.7f, Seeded.Unit(3, k, 1)), Mathf.Lerp(0.5f, 1.9f, Seeded.Unit(3, k, 2)), 0.18f);
             var eye = new Vector3(on.x * 0.7f, 1.6f, 1.9f);
-            if (ShelfWall.Goes(kinds[k % kinds.Length], eye, (on - eye).normalized, 120f + 120f * Seeded.Unit(3, k, 3), 3.6f, rests.ConvertAll(r => r.rest)) is { } r) rests.Add((r, HomeFinds.MarkOf(rests.Count % HomeFinds.Stones)));
+            if (WallRests.Goes(kinds[k % kinds.Length], eye, (on - eye).normalized, 120f + 120f * Seeded.Unit(3, k, 3), 3.6f, rests.ConvertAll(r => r.rest)) is { } r) rests.Add((r, HomeFinds.MarkOf(rests.Count % HomeFinds.Stones)));
         }
-        Assert.AreEqual(ShelfWall.Most, rests.Count);
+        Assert.AreEqual(WallRests.Most, rests.Count);
         int alone = rests.Sum(r => ShelfThings.Of(new[] { r }).Draws), together = ShelfThings.Of(rests).Draws;
         TestContext.Out?.WriteLine($"forty things: {alone} draws each by itself, {together} together, {ShelfThings.Of(rests).found.Triangles} triangles of found things");
         Assert.Less(together, 60);

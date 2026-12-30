@@ -1,0 +1,25 @@
+{
+ "brief": 600,
+ "branch": "feature/the-shelf-at-home",
+ "ready": true,
+ "page": null,
+ "look": [
+  "2-dusk-one-taken-down.jpg",
+  "1-noon-a-child-with-the-hat.jpg",
+  "5-forty-things.jpg"
+ ],
+ "wrong": [
+  "seen in Unity by nobody, and not by two machines",
+  "when the great storm breaks the village, or the village moves, the wall stands on untouched",
+  "a hand that takes a thing down is held out before it and does not reach up to the peg",
+  "two at the wall at once: only one of them has a thing in the hand",
+  "the grass under it is as if nobody ever stood there",
+  "what forty things cost is counted in draws, not measured in milliseconds"
+ ],
+ "next": [
+  "the PC plays it with -our-shelf -home-village-made -people -talk -village-animals -near-isle, two players, from the first morning to the second evening",
+  "what the great storm does to the wall and what hangs there",
+  "the ground worn bare before it"
+ ],
+ "ask": "When a villager hangs your first find up for you, is that a kindness, or would you rather have found out by yourself what the wall is for?"
+}

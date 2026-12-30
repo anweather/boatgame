@@ -13,7 +13,7 @@ public sealed class ShelfRules
         public int id;
         public LooseKind kind;
         public ShelfRest rest;
-        public ShelfFrom from;
+        public TakenUpAt from;
     }
 
     public readonly struct Deed
@@ -56,7 +56,7 @@ public sealed class ShelfRules
         foreach (var o in there)
             if (o.id != held.thing) others.Add(o.rest);
         float U(int k) => Seeded.Unit(alive.plan.site.seed, (int)(held.from * 4.0) & 0xFFFFFF, held.who, Salt + k);
-        deeds.Add(new Deed(held.thing, ShelfWall.PutBack(thing.rest, others, U(0), U(1))));
+        deeds.Add(new Deed(held.thing, WallRests.PutBack(thing.rest, others, U(0), U(1))));
     }
 
     static Thing? Find(IReadOnlyList<Thing> there, int id)
@@ -78,7 +78,7 @@ public sealed class ShelfRules
         }
     }
 
-    static bool Handy(LooseKind kind) => ShelfWall.WayOf(kind) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs;
+    static bool Handy(LooseKind kind) => WallRests.WayOf(kind) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs;
 
     int? Picked(HomeVillageAlive alive, int who, LiveStay s, IReadOnlyList<Thing> there, bool child)
     {
@@ -110,7 +110,7 @@ public sealed class ShelfRules
         deeds.Add(new Deed(errand.thing, rest));
     }
 
-    public static ShelfRest? First(LooseKind kind) => ShelfWall.Goes(kind, new Vector3(0.05f, 1.6f, 1.6f), new Vector3(0f, -0.35f, -1f).normalized, 163f, 3f, System.Array.Empty<ShelfRest>());
+    public static ShelfRest? First(LooseKind kind) => WallRests.Goes(kind, new Vector3(0.05f, 1.6f, 1.6f), new Vector3(0f, -0.35f, -1f).normalized, 163f, 3f, System.Array.Empty<ShelfRest>());
 
     public bool Helps(HomeVillageAlive alive, float t, IReadOnlyList<Thing> near, IReadOnlyList<Vector2> crew)
     {
@@ -120,7 +120,7 @@ public sealed class ShelfRules
         foreach (var thing in near)
         {
             var lies = new Vector2(thing.rest.at.x, thing.rest.at.z);
-            if (!thing.from.Known || thing.from.land == ShelfFrom.Home || !Handy(thing.kind) || (lies - foot).magnitude > FindsWithin || !Near(crew, lies) || First(thing.kind) == null) continue;
+            if (!thing.from.Known || thing.from.land == TakenUpAt.Home || !Handy(thing.kind) || (lies - foot).magnitude > FindsWithin || !Near(crew, lies) || First(thing.kind) == null) continue;
             if (WhoGoes(alive, t + LeavesIn, lies) is not (>= 0 and var who)) return false;
             book.errand = new ShelfErrand { thing = thing.id, who = who, day = alive.day, leaves = t + LeavesIn, lies = lies };
             book.helped = true;
@@ -146,7 +146,7 @@ public sealed class ShelfRules
         return best;
     }
 
-    static bool Worth(ShelfRow r) => r.from.Known && r.from.land != ShelfFrom.Home;
+    static bool Worth(ShelfRow r) => r.from.Known && r.from.land != TakenUpAt.Home;
 
     public int Asks(int day)
     {

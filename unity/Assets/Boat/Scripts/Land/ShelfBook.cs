@@ -3,8 +3,8 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// What is known of the things on the crew's wall (-our-shelf, OurShelf): of each where it was first taken up, on which day of the world and by whom (ShelfFrom, which goes with the thing wherever it is carried and in its own line of a save), and of the wall itself since when something hangs there, who of home hangs the crew's first thing up for them (ShelfErrand), who has one in the hand (ShelfHeld), and what was asked of an evening and told wrong the day after. The machine that keeps the world writes it; its text is what is told and saved, so a friend, one who comes late and a save have the same wall. Every name of a player has no space in it here (Key).
-public struct ShelfFrom
+// What is known of the things on the crew's wall (-our-shelf, OurShelf): of each where it was first taken up, on which day of the world and by whom (TakenUpAt, which goes with the thing wherever it is carried and in its own line of a save), and of the wall itself since when something hangs there, who of home hangs the crew's first thing up for them (ShelfErrand), who has one in the hand (ShelfHeld), and what was asked of an evening and told wrong the day after. The machine that keeps the world writes it; its text is what is told and saved, so a friend, one who comes late and a save have the same wall. Every name of a player has no space in it here (Key).
+public struct TakenUpAt
 {
     public const string Sea = "sea", Home = "home", Nowhere = "-";
 
@@ -18,12 +18,12 @@ public struct ShelfFrom
 
     public string Text => !Known ? "" : string.Join(" ", number.ToString(CultureInfo.InvariantCulture), day.ToString(CultureInfo.InvariantCulture), at.x.ToString("0.#", CultureInfo.InvariantCulture), at.y.ToString("0.#", CultureInfo.InvariantCulture), Key(land), Key(who));
 
-    public static ShelfFrom Read(string text)
+    public static TakenUpAt Read(string text)
     {
         var w = (text ?? "").Split(' ');
         if (w.Length != 6 || !int.TryParse(w[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) || n <= 0 || !int.TryParse(w[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int day)) return default;
         if (!Number(w[2], out double x) || !Number(w[3], out double z)) return default;
-        return new ShelfFrom { number = n, day = day, at = new Vector2((float)x, (float)z), land = w[4], who = w[5] };
+        return new TakenUpAt { number = n, day = day, at = new Vector2((float)x, (float)z), land = w[4], who = w[5] };
     }
 
     public static bool Number(string s, out double v) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !double.IsNaN(v) && !double.IsInfinity(v);
@@ -33,7 +33,7 @@ public struct ShelfRow
 {
     public int thing;
     public LooseKind kind;
-    public ShelfFrom from;
+    public TakenUpAt from;
 }
 
 public struct ShelfErrand
@@ -84,7 +84,7 @@ public sealed class ShelfBook
         (sinceDay, sinceSeconds, helped) = (day, seconds, true);
     }
 
-    public ShelfFrom Took(Vector2 at, string land, int day, string who) => new() { number = next++, at = at, land = land, day = day, who = who };
+    public TakenUpAt Took(Vector2 at, string land, int day, string who) => new() { number = next++, at = at, land = land, day = day, who = who };
 
     static string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -109,7 +109,7 @@ public sealed class ShelfBook
         if (w.Length != many) return null;
         var n = new double[many];
         for (int k = 0; k < many; k++)
-            if (!ShelfFrom.Number(w[k], out n[k])) return null;
+            if (!TakenUpAt.Number(w[k], out n[k])) return null;
         return n;
     }
 
@@ -128,8 +128,8 @@ public sealed class ShelfBook
         for (int k = 1; k < parts.Length; k++)
         {
             int one = parts[k].IndexOf(' '), two = one < 0 ? -1 : parts[k].IndexOf(' ', one + 1);
-            if (two < 0 || !ShelfFrom.Number(parts[k].Substring(0, one), out double thing) || !ShelfFrom.Number(parts[k].Substring(one + 1, two - one - 1), out double kind)) return null;
-            book.rows.Add(new ShelfRow { thing = (int)thing, kind = (LooseKind)(int)kind, from = ShelfFrom.Read(parts[k].Substring(two + 1)) });
+            if (two < 0 || !TakenUpAt.Number(parts[k].Substring(0, one), out double thing) || !TakenUpAt.Number(parts[k].Substring(one + 1, two - one - 1), out double kind)) return null;
+            book.rows.Add(new ShelfRow { thing = (int)thing, kind = (LooseKind)(int)kind, from = TakenUpAt.Read(parts[k].Substring(two + 1)) });
         }
         return book;
     }

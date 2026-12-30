@@ -13,12 +13,12 @@ public readonly struct ShelfRest
     public ShelfRest(LooseKind kind, Vector3 at, Quaternion turn) => (this.kind, this.at, this.turn) = (kind, at, turn);
 }
 
-public static class ShelfWall
+public static class WallRests
 {
     public const int Slot = -7, Most = 40;
     public const int Pegs = 12, LeansAnEnd = 4;
     public const float Long = 3.7f, Half = Long * 0.5f, Deep = 0.36f, Thick = 0.04f, PostsOut = 0.62f, PegsUp = 1.9f, PegOut = 0.11f, EavesUp = 2.2f, RidgeUp = 2.55f;
-    public const float Between = 0.025f, MovesAside = 0.55f, TorchUp = 1.12f, TorchOut = 0.09f, Past = 0.5f;
+    public const float Between = 0.025f, MovesAside = 0.55f, TorchUp = 0.8f, TorchOut = 0.44f, Past = 0.5f;
     public const float AskewMost = 26f;
 
     public static readonly float[] Boards = { 0.52f, 0.92f, 1.32f };
@@ -206,7 +206,7 @@ public static class ShelfWall
             for (int k = 0; k < LeansAnEnd; k++)
             {
                 float z = 0.06f + 0.13f * k;
-                if (!there.All(o => WayOf(o.kind) != ShelfWay.Leans || Mathf.Sign(o.at.x) != s || Mathf.Abs(o.at.z - z) > 0.1f)) continue;
+                if (!Holds(there, o => WayOf(o.kind) != ShelfWay.Leans || Mathf.Sign(o.at.x) != s || Mathf.Abs(o.at.z - z) > 0.1f)) continue;
                 Vector3 head = new(s * (Half + 0.1f), up, z), foot = new(s * (Half + 0.1f + Mathf.Min(back, 0.9f)), 0f, z);
                 var way = (head - foot).normalized;
                 return new ShelfRest(kind, foot + way * (length * 0.5f), Quaternion.LookRotation(way, Vector3.forward));
@@ -214,7 +214,7 @@ public static class ShelfWall
         return null;
     }
 
-    static bool All(this IReadOnlyList<ShelfRest> there, System.Predicate<ShelfRest> holds)
+    static bool Holds(IReadOnlyList<ShelfRest> there, System.Predicate<ShelfRest> holds)
     {
         foreach (var o in there)
             if (!holds(o)) return false;

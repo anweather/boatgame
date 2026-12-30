@@ -5,7 +5,7 @@ using UnityEngine;
 // What the sea leaves at a cliff's foot (C184): the shelf cut back under it and the wave-cut platform left before it, out to where the cliff once stood; the fallen talus heaped on it in cones, broad here and thin there along the shore; and the rubble strewn over the cones.
 public sealed class CliffPlatform
 {
-    public const float ShelfFrom = -0.75f, ConeShare = 0.6f;
+    public const float TakenUpAt = -0.75f, ConeShare = 0.6f;
     public const float ConeLeast = 0.1f, ConeMost = 1.8f, ConeSpreadLong = 70f, ConeSpreadShort = 23f;
     public const float RubbleFrom = 0.6f, RubblePerMetre = 0.9f, RubbleLeast = 0.3f, RubbleMost = 2.2f;
     const float Dg = CliffFace.Dg, Ds = CliffFace.Ds, Repose = CliffFace.Repose;
@@ -26,7 +26,7 @@ public sealed class CliffPlatform
 
     public void Lay(Func<float, float, float> noise)
     {
-        int shelf = face.RowOf(ShelfFrom);
+        int shelf = face.RowOf(TakenUpAt);
         for (int i = 0; i < ns; i++)
             for (int k = 0; k < shelf; k++) front[i * nz + k] = Mathf.Min(front[i * nz + k], front[i * nz + shelf]);
         int water = face.RowOf(0.25f);

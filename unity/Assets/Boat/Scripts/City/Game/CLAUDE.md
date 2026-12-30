@@ -129,6 +129,15 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   While it lasts the boatwrights' three hens are the rule's: their day and `Told` do not have them. Where they may land is `big.Free`: a place under a house can be reached by a hen and by nobody else.
 - **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `HensOutTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`; `first-hour <world> hens` (`core/Experiments/FirstHour`) plays seven kinds of crew.
 
+## The crew's wall (`-our-shelf`, off; `docs/work/reviews/the-shelf-at-home/`; compiled, never seen in Unity)
+
+- **Plain:** `Land/WallRests` (where a thing goes and rests, in the wall's own frame), `Land/ShelfBook` (what is told and saved), `ShelfAtHome` (where it stands, its recipe, its solids), `ShelfVisits` (who stops, laid into the day), `ShelfRules` (what the
+  keeper decides), `ShelfWords`, `Talk/ShelfTalk`, `ShelfThings` (all of it as one mesh a look). **Thin:** `OurShelfInPlay`, `OurShelfShown`, `ShelfFindsInPlay` (stones, the hat), `Land/LooseThingsOnTheWall`. They meet in `Land/ShelfKept`.
+- **A thing on it is an ordinary loose thing:** `LooseState.Stood` with `WallRests.Slot`; `Loose.OnTheWall` is where it rests, also while somebody of home has it in the hand, so ask `LooseThings.RestsAt`, never its transform.
+- **The day is laid again when the wall's `Stamp` changes** (the errand, the first thing there): what is laid must begin later than the moment that changed it, or somebody jumps.
+- **A new `LooseKind`** needs its size and way in `WallRests` (`WallRestsTests` fails without), a name in `ShelfWords`, and its parts in `ShelfThings` if it is to be drawn with the others.
+- **Prove a change:** `core/Tests.Land/WallRestsTests`, `core/Tests.Integration.Islands/ShelfAtHomeTests`, `core/Tests.Islandmaker/ShelfTalkTests`; `our-shelf where|map|day|words` (`core/Experiments/OurShelf`); pictures: `BENCH_WALL` on the kit bench.
+
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
 - **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and

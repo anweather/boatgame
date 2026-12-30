@@ -1444,7 +1444,7 @@ Land/SandcastleAim.cs
 Land/SandcastleBook.cs
 Land/ShelfBook.cs
 Land/ShelfKept.cs
-Land/ShelfWall.cs
+Land/WallRests.cs
 Land/Shocked.cs
 Land/ShrineShape.cs
 Land/SmokehousePlan.cs

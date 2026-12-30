@@ -65,6 +65,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   (`-first-evening`), written by `first-hour <world> hens-at <kind> <words of the moment> <seconds after> <file>`, which prints where everybody is.
 - `--brought rack:156.8/4.04/93.1/180:3+hands:156.5/4.04/91.5/0:fish,fish` what a crew brought to a far town and a player's own two hands with a thing in each, at x/up/z/turn in the place's own height
   (`core/Islands/FarTowns/BroughtPictured.cs`; the dark bench takes the same words as a view's `brought`, the deep bench a file named by `BENCH_BROUGHT`).
+- `BENCH_WALL=bare|<how many>|<kind:x/up[:way[:look]]+...>` the crew's wall in the home village (`-our-shelf`, `Meshes/WallScene.cs`) and what hangs there, put by the game's own rule; `BENCH_WALL_HOUR=<the view's hour>` puts a thing into the hand of whoever has one then; `BENCH_LIES=<file>` is told where the wall is.
 - `BENCH_COLD=1` lays a blanket over every sleeper of the home village (after 19:00 and before 6:00 its people go in to bed, as `HomeNights` has it).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).

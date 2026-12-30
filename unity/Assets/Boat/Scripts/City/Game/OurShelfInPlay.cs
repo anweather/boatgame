@@ -6,7 +6,7 @@ using UnityEngine;
 [DefaultExecutionOrder(500)]
 public sealed class OurShelfInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.25f, TellsAgainEvery = 4f, HomeWithin = 140f, NearHome = 60f, HatOverBrow = 0.02f;
+    public const float LooksEvery = 0.25f, TellsAgainEvery = 4f, HomeWithin = 140f, NearHome = 60f, OnTheDock = 4.5f, HatOverBrow = 0.02f;
 
     sealed class Laid
     {
@@ -49,7 +49,7 @@ public sealed class OurShelfInPlay : MonoBehaviour
         var wall = KnownHere.Wall;
         wall.Asks = rules.Asks;
         wall.Asked = rules.Asked;
-        wall.CarriedBy = (player, number) => rules.book.Of(number) is { } row && row.from.who == ShelfFrom.Key(KeyOf(player));
+        wall.CarriedBy = (player, number) => rules.book.Of(number) is { } row && row.from.who == TakenUpAt.Key(KeyOf(player));
         wall.Wrong = rules.Wrong;
         wall.ToldWrong = rules.ToldWrong;
         wall.Lacks = rules.Lacks;
@@ -146,7 +146,7 @@ public sealed class OurShelfInPlay : MonoBehaviour
         foreach (var x in things.All)
         {
             if (x == null) continue;
-            if (x.OnTheWall != null) there.Add(new ShelfRules.Thing { id = x.Id, kind = x.Kind, rest = LooseThings.OwnRest(x, wall), from = ShelfFrom.Read(x.From) });
+            if (x.OnTheWall != null) there.Add(new ShelfRules.Thing { id = x.Id, kind = x.Kind, rest = LooseThings.OwnRest(x, wall), from = TakenUpAt.Read(x.From) });
             else if (Lying(x) is { } lies) near.Add(lies);
         }
         there.Sort((a, b) => a.id.CompareTo(b.id));
@@ -166,7 +166,7 @@ public sealed class OurShelfInPlay : MonoBehaviour
         if (x == null || !x.OneHanded || x.Pinned || x.From.Length == 0 || x.State is not (LooseState.Free or LooseState.Aboard or LooseState.Stood) || x.OnTheWall != null) return null;
         var at = x.transform.position;
         if ((at - laid.at.foot).sqrMagnitude > NearHome * NearHome || laid.plan.Ground(new Vector2(at.x, at.z)) < 0.2f || x.State == LooseState.Aboard) return null;
-        return new ShelfRules.Thing { id = x.Id, kind = x.Kind, rest = new ShelfRest(x.Kind, at, x.transform.rotation), from = ShelfFrom.Read(x.From) };
+        return new ShelfRules.Thing { id = x.Id, kind = x.Kind, rest = new ShelfRest(x.Kind, at, x.transform.rotation), from = TakenUpAt.Read(x.From) };
     }
 
     void Crew()
@@ -191,17 +191,18 @@ public sealed class OurShelfInPlay : MonoBehaviour
 
     string LandOf(Vector2 flat)
     {
-        if ((flat - laid.plan.site.middle).magnitude < HomeWithin && laid.plan.Ground(flat) > 0f) return ShelfFrom.Home;
+        var site = laid.plan.site;
+        if ((flat - site.middle).magnitude < HomeWithin && laid.plan.Ground(flat) > 0f || HomeWay.Segment(flat, site.dockFrom, site.DockHead) < OnTheDock) return TakenUpAt.Home;
         var on = Strewn.On(seed, flat);
-        if (on == null || on.Height(flat) < -0.6f) return ShelfFrom.Sea;
-        return on.villageRound > 0f ? ShelfFrom.Home : on.planted?.biome ?? "shore";
+        if (on == null || on.Height(flat) < -0.6f) return TakenUpAt.Sea;
+        return on.villageRound > 0f ? TakenUpAt.Home : on.planted?.biome ?? "shore";
     }
 
     void Does(ShelfRules.Deed deed)
     {
         if (things.Find(deed.id) is not { } x) return;
         if (x.State == LooseState.Held) return;
-        things.Stand(x, ShelfWall.Slot, laid.at.World(deed.rest.at), laid.at.Turn * deed.rest.turn);
+        things.Stand(x, WallRests.Slot, laid.at.World(deed.rest.at), laid.at.Turn * deed.rest.turn);
     }
 
     void Tells()

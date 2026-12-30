@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The loose things on the crew's wall at home (-our-shelf, ShelfWall): where one a hand lets go of while the eyes are on the wall is put (OnOurWall), how it rests there, in no way of its own but as every standing thing is told and saved (LooseState.Stood with the wall's number for its slot), and where it rests while somebody of home has it in the hand (RestsAt), so that a save or a friend has it on the wall. Where the wall stands is handed in by whoever lays it (ShelfKept, OurShelfInPlay); with none nothing here is asked.
+// The loose things on the crew's wall at home (-our-shelf, WallRests): where one a hand lets go of while the eyes are on the wall is put (OnOurWall), how it rests there, in no way of its own but as every standing thing is told and saved (LooseState.Stood with the wall's number for its slot), and where it rests while somebody of home has it in the hand (RestsAt), so that a save or a friend has it on the wall. Where the wall stands is handed in by whoever lays it (ShelfKept, OurShelfInPlay); with none nothing here is asked.
 public partial class LooseThings
 {
     [NonSerialized] public Func<Transform, float, (IGathered stone, Vector3 at)?> stonesLying;
@@ -38,8 +38,8 @@ public partial class LooseThings
         if (Wall is not { } wall || (wall.foot - eye.position).sqrMagnitude > 36f) return null;
         var back = Quaternion.Inverse(wall.turn);
         float yaw = eye.eulerAngles.y - wall.turn.eulerAngles.y;
-        if (ShelfWall.Goes(x.Kind, back * (eye.position - wall.foot), back * eye.forward, yaw, s.ArmsReach + WallReach, OnTheWallBut(x)) is not { } rest) return null;
-        return new Put { goes = Goes.Stands, slot = ShelfWall.Slot, at = wall.foot + wall.turn * rest.at, turn = wall.turn * rest.turn };
+        if (WallRests.Goes(x.Kind, back * (eye.position - wall.foot), back * eye.forward, yaw, s.ArmsReach + WallReach, OnTheWallBut(x)) is not { } rest) return null;
+        return new Put { goes = Goes.Stands, slot = WallRests.Slot, at = wall.foot + wall.turn * rest.at, turn = wall.turn * rest.turn };
     }
 
     void OnTheWall(Loose x, Vector3 at, Quaternion turn)
@@ -47,7 +47,7 @@ public partial class LooseThings
         OffBoat(x);
         x.State = LooseState.Stood;
         x.Moved = true;
-        x.Slot = ShelfWall.Slot;
+        x.Slot = WallRests.Slot;
         Settle(x);
         x.OnTheWall = (at, turn);
         if (!x.Pinned) x.transform.SetPositionAndRotation(at, turn);
@@ -57,7 +57,7 @@ public partial class LooseThings
     {
         var go = new GameObject(kind == LooseKind.Hat ? "Straw hat" : kind == LooseKind.BrokenMast ? "Broken-off mast" : "Stone from a shore");
         go.transform.SetPositionAndRotation(at, turn);
-        go.AddComponent<BoxCollider>().size = ShelfWall.SizeOf(kind) * 0.92f;
+        go.AddComponent<BoxCollider>().size = WallRests.SizeOf(kind) * 0.92f;
         PartsDrawn.Draw(go.transform, "Look", HomeFinds.Of(kind), BuildingKit.Of(kind == LooseKind.Hat ? KitLook.Mat : kind == LooseKind.BrokenMast ? KitLook.Pole : KitLook.Stone));
         var x = Add(go.transform, kind, HomeFinds.Mass(kind), Mathf.Max(0.05f, HomeFinds.Lies(kind)), id);
         x.Moved = true;

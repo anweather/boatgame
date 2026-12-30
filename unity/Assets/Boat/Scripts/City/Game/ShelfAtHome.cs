@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's wall in the home village (-our-shelf, ShelfWall): where it stands (Stands: by the way from the dock to the fire, its front to those who pass, clear of every house, thing, way and place somebody has of their own), what it is built of (Of: four posts, three boards, pegs, a low roof of leaves), what a body meets of it (Solids), and where one stands before it (Before). Plain sums of the village's plan, the same on every machine.
+// The crew's wall in the home village (-our-shelf, WallRests): where it stands (Stands: by the way from the dock to the fire, its front to those who pass, clear of every house, thing, way and place somebody has of their own), what it is built of (Of: four posts, three boards, pegs, a low roof of leaves), what a body meets of it (Solids), and where one stands before it (Before). Plain sums of the village's plan, the same on every machine.
 public static class ShelfAtHome
 {
     public const string Name = "the crew's wall";
@@ -81,14 +81,14 @@ public static class ShelfAtHome
 
     static string InTheWay(HomeVillagePlan plan, Taken taken, Place at)
     {
-        float x = ShelfWall.Half + SideRoom, front = ShelfWall.PostsOut + FrontRoom, low = float.MaxValue, high = float.MinValue;
-        if (taken.In(at, -x, x, -BackRoom, ShelfWall.PostsOut + 0.12f) || taken.In(at, -Middle, Middle, ShelfWall.PostsOut, front)) return "something built, or somebody's place";
+        float x = WallRests.Half + SideRoom, front = WallRests.PostsOut + FrontRoom, low = float.MaxValue, high = float.MinValue;
+        if (taken.In(at, -x, x, -BackRoom, WallRests.PostsOut + 0.12f) || taken.In(at, -Middle, Middle, WallRests.PostsOut, front)) return "something built, or somebody's place";
         for (float u = -x; u <= x + 0.01f; u += x / 6f)
             for (float z = -BackRoom; z <= front + 0.01f; z += 0.35f)
             {
-                if (z > ShelfWall.PostsOut + 0.2f && Mathf.Abs(u) > Middle) continue;
+                if (z > WallRests.PostsOut + 0.2f && Mathf.Abs(u) > Middle) continue;
                 var p = at.Flat(u, z);
-                if (Stood(plan, p, z <= ShelfWall.PostsOut + 0.2f) is { } what) return what;
+                if (Stood(plan, p, z <= WallRests.PostsOut + 0.2f) is { } what) return what;
                 float g = plan.Ground(p);
                 (low, high) = (Mathf.Min(low, g), Mathf.Max(high, g));
                 if (g < HomePosts.DryShod) return "the sea";
@@ -136,68 +136,74 @@ public static class ShelfAtHome
         r.Begin(KitPart.Post, CityLooks.Drift);
         int seed = plan.site.seed;
         float Under(float x, float z) => plan.Ground(at.Flat(x, z)) - at.foot.y;
-        float half = ShelfWall.Half + 0.06f, back = -0.09f, front = ShelfWall.PostsOut;
+        float half = WallRests.Half + 0.06f, back = -0.09f, front = WallRests.PostsOut;
         foreach (float s in new[] { -1f, 1f })
         {
-            HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * half, Under(s * half, back) - 0.35f, back), new Vector3(s * (half - 0.03f), ShelfWall.RidgeUp - 0.12f, back), PostThick);
-            HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * half, Under(s * half, front) - 0.35f, front), new Vector3(s * (half - 0.02f), ShelfWall.EavesUp + 0.02f, front), PostThick);
-            HomeParts.Bar(r, CityLooks.Drift, new Vector3(s * half, ShelfWall.RidgeUp - 0.16f, back - 0.16f), new Vector3(s * half, ShelfWall.EavesUp - 0.02f, front + 0.2f), 0.075f);
-            foreach (float up in ShelfWall.Boards) HomeParts.Bar(r, CityLooks.Drift, new Vector3(s * (half - 0.02f), up - ShelfWall.Thick - 0.03f, back), new Vector3(s * (half - 0.02f), up - ShelfWall.Thick - 0.03f, ShelfWall.Deep + 0.06f), 0.05f);
-            HomeParts.Bar(r, CityLooks.Rope, new Vector3(s * half, ShelfWall.EavesUp - 0.13f, front - 0.075f), new Vector3(s * half, ShelfWall.EavesUp - 0.01f, front + 0.075f), 0.045f);
+            HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * half, Under(s * half, back) - 0.35f, back), new Vector3(s * (half - 0.03f), WallRests.RidgeUp - 0.12f, back), PostThick);
+            HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * half, Under(s * half, front) - 0.35f, front), new Vector3(s * (half - 0.02f), WallRests.EavesUp + 0.02f, front), PostThick);
+            HomeParts.Bar(r, CityLooks.Drift, new Vector3(s * half, WallRests.RidgeUp - 0.16f, back - 0.16f), new Vector3(s * half, WallRests.EavesUp - 0.02f, front + 0.2f), 0.075f);
+            foreach (float up in WallRests.Boards) HomeParts.Bar(r, CityLooks.Drift, new Vector3(s * (half - 0.02f), up - WallRests.Thick - 0.03f, back), new Vector3(s * (half - 0.02f), up - WallRests.Thick - 0.03f, WallRests.Deep + 0.06f), 0.05f);
+            HomeParts.Bar(r, CityLooks.Rope, new Vector3(s * half, WallRests.EavesUp - 0.13f, front - 0.075f), new Vector3(s * half, WallRests.EavesUp - 0.01f, front + 0.075f), 0.045f);
         }
-        HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(0f, Under(0f, back) - 0.35f, back), new Vector3(0f, ShelfWall.RidgeUp - 0.14f, back), PostThick * 0.9f);
+        foreach (float s in new[] { -1f, 1f })
+            foreach (float up in new[] { WallRests.TorchUp + 0.12f, WallRests.TorchUp + 0.42f })
+            {
+                float z = front + WallRests.TorchOut, x = s * (half + 0.1f);
+                HomeParts.Bar(r, CityLooks.Drift, new Vector3(s * half, up - 0.05f, front), new Vector3(x, up, z - 0.05f), 0.04f);
+                HomeParts.Bar(r, CityLooks.Rope, new Vector3(x - 0.05f, up, z), new Vector3(x + 0.05f, up, z), 0.075f);
+            }
+        HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(0f, Under(0f, back) - 0.35f, back), new Vector3(0f, WallRests.RidgeUp - 0.14f, back), PostThick * 0.9f);
         for (int k = 0; k < 7; k++)
         {
             float up = 0.3f + 0.262f * k, a = 0.012f * (HomeParts.U(seed, k, 6011) - 0.5f);
-            HomeParts.Slat(r, k == 2 ? CityLooks.Drift : CityLooks.HullBleached, new Vector3(-ShelfWall.Half - 0.04f, up + a, -0.022f), new Vector3(ShelfWall.Half + 0.05f, up - a, -0.022f), 0.235f, 0.03f, Vector3.back);
+            HomeParts.Slat(r, k == 2 ? CityLooks.Drift : CityLooks.HullBleached, new Vector3(-WallRests.Half - 0.04f, up + a, -0.022f), new Vector3(WallRests.Half + 0.05f, up - a, -0.022f), 0.235f, 0.03f, Vector3.back);
         }
-        for (int k = 0; k < ShelfWall.Boards.Length; k++)
+        for (int k = 0; k < WallRests.Boards.Length; k++)
             foreach (float z in new[] { 0.095f, 0.275f })
-                HomeParts.Slat(r, (k + (z > 0.2f ? 1 : 0)) % 3 == 1 ? CityLooks.HullBleached : CityLooks.Drift, new Vector3(-ShelfWall.Half - 0.07f + 0.05f * HomeParts.U(seed, k, 6013), ShelfWall.Boards[k] - ShelfWall.Thick * 0.5f, z), new Vector3(ShelfWall.Half + 0.07f, ShelfWall.Boards[k] - ShelfWall.Thick * 0.5f, z), 0.172f, ShelfWall.Thick, Vector3.up);
-        HomeParts.Slat(r, CityLooks.DarkWood, new Vector3(-ShelfWall.Half, ShelfWall.PegsUp, 0.005f), new Vector3(ShelfWall.Half, ShelfWall.PegsUp, 0.005f), 0.09f, 0.03f, Vector3.back);
-        for (int k = 0; k < ShelfWall.Pegs; k++)
+                HomeParts.Slat(r, (k + (z > 0.2f ? 1 : 0)) % 3 == 1 ? CityLooks.HullBleached : CityLooks.Drift, new Vector3(-WallRests.Half - 0.07f + 0.05f * HomeParts.U(seed, k, 6013), WallRests.Boards[k] - WallRests.Thick * 0.5f, z), new Vector3(WallRests.Half + 0.07f, WallRests.Boards[k] - WallRests.Thick * 0.5f, z), 0.172f, WallRests.Thick, Vector3.up);
+        HomeParts.Slat(r, CityLooks.DarkWood, new Vector3(-WallRests.Half, WallRests.PegsUp, 0.005f), new Vector3(WallRests.Half, WallRests.PegsUp, 0.005f), 0.09f, 0.03f, Vector3.back);
+        for (int k = 0; k < WallRests.Pegs; k++)
         {
-            float x = ShelfWall.PegAt(k);
-            HomeParts.Bar(r, CityLooks.HullBleached, new Vector3(x, ShelfWall.PegsUp - 0.01f, 0f), new Vector3(x + 0.01f * (HomeParts.U(seed, k, 6015) - 0.5f), ShelfWall.PegsUp + 0.035f, ShelfWall.PegOut + 0.02f), 0.026f);
+            float x = WallRests.PegAt(k);
+            HomeParts.Bar(r, CityLooks.HullBleached, new Vector3(x, WallRests.PegsUp - 0.01f, 0f), new Vector3(x + 0.01f * (HomeParts.U(seed, k, 6015) - 0.5f), WallRests.PegsUp + 0.035f, WallRests.PegOut + 0.02f), 0.026f);
         }
-        HomeParts.Bar(r, CityLooks.Drift, new Vector3(-half - 0.2f, ShelfWall.RidgeUp - 0.09f, back), new Vector3(half + 0.2f, ShelfWall.RidgeUp - 0.07f, back), 0.085f);
-        HomeParts.Bar(r, CityLooks.Drift, new Vector3(-half - 0.18f, ShelfWall.EavesUp + 0.06f, front), new Vector3(half + 0.2f, ShelfWall.EavesUp + 0.05f, front), 0.08f);
+        HomeParts.Bar(r, CityLooks.Drift, new Vector3(-half - 0.2f, WallRests.RidgeUp - 0.09f, back), new Vector3(half + 0.2f, WallRests.RidgeUp - 0.07f, back), 0.085f);
+        HomeParts.Bar(r, CityLooks.Drift, new Vector3(-half - 0.18f, WallRests.EavesUp + 0.06f, front), new Vector3(half + 0.2f, WallRests.EavesUp + 0.05f, front), 0.08f);
         Roof(r, half, back, front, seed);
         return r;
     }
 
     static void Roof(KitRecipe r, float half, float back, float front, int seed)
     {
-        const int courses = 5, bundles = 15;
+        const int courses = 4, bundles = 34;
         float from = -half - 0.34f, wide = (half + 0.34f) * 2f / bundles;
-        Vector3 low = new(0f, ShelfWall.EavesUp + 0.03f, front + 0.36f), high = new(0f, ShelfWall.RidgeUp + 0.09f, back - 0.24f);
+        Vector3 low = new(0f, WallRests.EavesUp + 0.07f, front + 0.34f), high = new(0f, WallRests.RidgeUp + 0.12f, back - 0.2f);
         for (int c = 0; c < courses; c++)
             for (int k = 0; k < bundles; k++)
             {
-                float U(int salt) => HomeParts.U(seed, c * 32 + k, salt);
-                float t0 = c / (float)courses - 0.03f * U(6017), t1 = Mathf.Min(1.02f, (c + 1.55f) / courses);
-                var x = Vector3.right * (from + wide * (k + 0.5f + 0.12f * (U(6018) - 0.5f)));
-                var lift = Vector3.up * (0.012f * U(6019) + 0.05f);
-                HomeParts.Slat(r, U(6020) < 0.24f ? CityLooks.HomeThatch : CityLooks.HomeStraw, x + Vector3.Lerp(low, high, t0) + lift, x + Vector3.Lerp(low, high, t1), wide * 1.06f, 0.06f, Vector3.up);
+                float U(int salt) => HomeParts.U(seed, c * 64 + k, salt);
+                float t0 = c / (float)courses - 0.05f * U(6017), t1 = Mathf.Min(1.02f, (c + 1.5f) / courses);
+                var x = Vector3.right * (from + wide * (k + 0.5f + 0.3f * (U(6018) - 0.5f)));
+                HomeParts.Bar(r, U(6020) < 0.24f ? CityLooks.HomeThatch : CityLooks.HomeStraw, x + Vector3.Lerp(low, high, t0) + Vector3.up * (0.055f + 0.02f * U(6019)), x * (1f + 0.004f * (U(6021) - 0.5f)) + Vector3.Lerp(low, high, t1), wide * (1.05f + 0.25f * U(6022)));
             }
         HomeParts.Bar(r, CityLooks.HomeStraw, high + Vector3.right * from, high - Vector3.right * from, 0.15f);
         foreach (float s in new[] { -0.8f, -0.4f, 0f, 0.4f, 0.8f }) HomeParts.Bar(r, CityLooks.Rope, high + new Vector3(s * half, 0.085f, 0.1f), high + new Vector3(s * half + 0.02f, 0.02f, -0.1f), 0.03f);
-        foreach (float s in new[] { -0.72f, 0f, 0.72f }) r.canopies.Add(new KitCanopy(new Vector3(s * ShelfWall.Half, ShelfWall.EavesUp + 0.2f, 0.3f), 0.95f));
+        foreach (float s in new[] { -0.72f, 0f, 0.72f }) r.canopies.Add(new KitCanopy(new Vector3(s * WallRests.Half, WallRests.EavesUp + 0.2f, 0.3f), 0.95f));
     }
 
     public static List<PlaceSolids.Box> Solids(Place at)
     {
         var all = new List<PlaceSolids.Box>();
         void Box(string what, Vector3 middle, Vector3 size, bool overhead = false) => all.Add(new PlaceSolids.Box(what, at.World(middle), size, at.Turn, overhead));
-        float wide = ShelfWall.Long + 0.3f;
+        float wide = WallRests.Long + 0.3f;
         Box("The crew's wall, solid", new Vector3(0f, 1.1f, -0.06f), new Vector3(wide, 2.4f, 0.14f));
-        Box("The crew's boards, solid", new Vector3(0f, 0.92f, ShelfWall.Deep * 0.5f), new Vector3(wide, 0.9f, ShelfWall.Deep));
-        foreach (float s in new[] { -1f, 1f }) Box("The crew's wall, a post, solid", new Vector3(s * (ShelfWall.Half + 0.06f), 1f, ShelfWall.PostsOut), new Vector3(PostThick, 2.4f, PostThick));
-        Box("The crew's wall, its roof", new Vector3(0f, ShelfWall.EavesUp + 0.22f, 0.25f), new Vector3(wide + 0.5f, 0.12f, 1.25f), true);
+        Box("The crew's boards, solid", new Vector3(0f, 0.92f, WallRests.Deep * 0.5f), new Vector3(wide, 0.9f, WallRests.Deep));
+        foreach (float s in new[] { -1f, 1f }) Box("The crew's wall, a post, solid", new Vector3(s * (WallRests.Half + 0.06f), 1f, WallRests.PostsOut), new Vector3(PostThick, 2.4f, PostThick));
+        Box("The crew's wall, its roof", new Vector3(0f, WallRests.EavesUp + 0.22f, 0.25f), new Vector3(wide + 0.5f, 0.12f, 1.25f), true);
         return all;
     }
 
-    public static Vector2 Before(Place at, int spot) => at.Flat(Spots[spot], ShelfWall.PostsOut + BeforeIt - 0.62f);
+    public static Vector2 Before(Place at, int spot) => at.Flat(Spots[spot], WallRests.PostsOut + BeforeIt - 0.62f);
 
     public static Vector2 DogLies(Place at) => at.Flat(0.55f, 0.72f);
 }

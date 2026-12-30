@@ -1,21 +1,21 @@
-// The crew's wall as plain sums (-our-shelf; ShelfWall, ShelfBook, HomeFinds): every kind of thing a hand holds finds a place on it by its shape, where one looks and turned as one stands; nothing lies in anything else; forty and no more; put back by somebody else it lies otherwise and still on the wall; and the book of it reads back as it was written.
+// The crew's wall as plain sums (-our-shelf; WallRests, ShelfBook, HomeFinds): every kind of thing a hand holds finds a place on it by its shape, where one looks and turned as one stands; nothing lies in anything else; forty and no more; put back by somebody else it lies otherwise and still on the wall; and the book of it reads back as it was written.
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-public class ShelfWallTests
+public class WallRestsTests
 {
     const float Reach = 3.4f;
     static readonly Vector3 eye = new(0.4f, 1.62f, 2f);
 
-    static readonly LooseKind[] carried = Enum.GetValues(typeof(LooseKind)).Cast<LooseKind>().Where(ShelfWall.Takes).ToArray();
+    static readonly LooseKind[] carried = Enum.GetValues(typeof(LooseKind)).Cast<LooseKind>().Where(WallRests.Takes).ToArray();
 
     static ShelfRest? Put(LooseKind kind, Vector3 on, IReadOnlyList<ShelfRest> there, float yaw = 170f, Vector3? from = null)
     {
         var at = from ?? eye;
-        return ShelfWall.Goes(kind, at, (on - at).normalized, yaw, Reach, there);
+        return WallRests.Goes(kind, at, (on - at).normalized, yaw, Reach, there);
     }
 
     static float Yaw(Quaternion q) => q * Vector3.forward is var f ? Mathf.Repeat(Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, 360f) : 0f;
@@ -30,10 +30,10 @@ public class ShelfWallTests
         var rest = Put(kind, new Vector3(0.3f, 1f, 0.18f), bare);
         Assert.IsTrue(rest.HasValue, kind.ToString());
         var r = rest.Value;
-        Assert.LessOrEqual(Mathf.Abs(r.at.x), ShelfWall.Half + 1.2f);
+        Assert.LessOrEqual(Mathf.Abs(r.at.x), WallRests.Half + 1.2f);
         Assert.GreaterOrEqual(r.at.y, 0.02f, "not in the ground");
-        Assert.Less(r.at.y, ShelfWall.RidgeUp);
-        if (ShelfWall.BoardOf(r) is >= 0 and var board) Assert.AreEqual(ShelfWall.Boards[board], r.at.y - ShelfWall.SizeOf(kind).y * 0.5f, 1e-3f, "on its board");
+        Assert.Less(r.at.y, WallRests.RidgeUp);
+        if (WallRests.BoardOf(r) is >= 0 and var board) Assert.AreEqual(WallRests.Boards[board], r.at.y - WallRests.SizeOf(kind).y * 0.5f, 1e-3f, "on its board");
     }
 
     [Test]
@@ -45,7 +45,7 @@ public class ShelfWallTests
     [Test]
     public void ItLiesWhereOneLooksAndTurnedAsOneStands()
     {
-        foreach (var on in new[] { new Vector3(-1.4f, ShelfWall.Boards[0] + 0.05f, 0.18f), new Vector3(0.1f, ShelfWall.Boards[1] + 0.05f, 0.18f), new Vector3(1.5f, ShelfWall.Boards[2] + 0.05f, 0.18f) })
+        foreach (var on in new[] { new Vector3(-1.4f, WallRests.Boards[0] + 0.05f, 0.18f), new Vector3(0.1f, WallRests.Boards[1] + 0.05f, 0.18f), new Vector3(1.5f, WallRests.Boards[2] + 0.05f, 0.18f) })
         {
             var one = Put(LooseKind.ShoreStone, on, bare, 140f, new Vector3(on.x * 0.7f, 1.62f, 1.9f)).Value;
             var other = Put(LooseKind.ShoreStone, on, bare, 215f, new Vector3(on.x * 0.7f, 1.62f, 1.9f)).Value;
@@ -59,10 +59,10 @@ public class ShelfWallTests
     [Test]
     public void AThingBesideAnotherMovesAsideAndNoFartherThanItMust()
     {
-        var on = new Vector3(0f, ShelfWall.Boards[1] + 0.05f, 0.18f);
+        var on = new Vector3(0f, WallRests.Boards[1] + 0.05f, 0.18f);
         var there = new List<ShelfRest> { Put(LooseKind.SaltCake, on, bare, 180f).Value };
         var next = Put(LooseKind.ShoreStone, on, there, 180f).Value;
-        float apart = Mathf.Abs(next.at.x - there[0].at.x), touch = (ShelfWall.WideOf(next) + ShelfWall.WideOf(there[0])) * 0.5f;
+        float apart = Mathf.Abs(next.at.x - there[0].at.x), touch = (WallRests.WideOf(next) + WallRests.WideOf(there[0])) * 0.5f;
         Assert.GreaterOrEqual(apart, touch);
         Assert.Less(apart, touch + 0.08f);
     }
@@ -70,7 +70,7 @@ public class ShelfWallTests
     static List<ShelfRest> Filled(int seed, int many, out int refused)
     {
         var all = new List<ShelfRest>();
-        var small = carried.Where(k => ShelfWall.WayOf(k) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs).ToArray();
+        var small = carried.Where(k => WallRests.WayOf(k) is ShelfWay.Lies or ShelfWay.Stands or ShelfWay.Hangs).ToArray();
         refused = 0;
         for (int k = 0; k < many * 30 && all.Count < many; k++)
         {
@@ -88,17 +88,17 @@ public class ShelfWallTests
         for (int i = 0; i < all.Count; i++)
             for (int j = 0; j < i; j++)
             {
-                if (ShelfWall.BoardOf(all[i]) != ShelfWall.BoardOf(all[j]) || ShelfWall.BoardOf(all[i]) < 0) continue;
-                Assert.GreaterOrEqual(Mathf.Abs(all[i].at.x - all[j].at.x) + 1e-3f, (ShelfWall.WideOf(all[i]) + ShelfWall.WideOf(all[j])) * 0.5f, $"{all[i].kind} in {all[j].kind}");
+                if (WallRests.BoardOf(all[i]) != WallRests.BoardOf(all[j]) || WallRests.BoardOf(all[i]) < 0) continue;
+                Assert.GreaterOrEqual(Mathf.Abs(all[i].at.x - all[j].at.x) + 1e-3f, (WallRests.WideOf(all[i]) + WallRests.WideOf(all[j])) * 0.5f, $"{all[i].kind} in {all[j].kind}");
             }
     }
 
     [Test]
     public void FortyThingsHaveRoomAndTheFortyFirstHasNone([NUnit.Framework.Range(1, 12)] int seed)
     {
-        var all = Filled(seed, ShelfWall.Most, out int refused);
+        var all = Filled(seed, WallRests.Most, out int refused);
         TestContext.Out?.WriteLine($"{all.Count} on the wall, {refused} times a hand had to look elsewhere");
-        Assert.AreEqual(ShelfWall.Most, all.Count);
+        Assert.AreEqual(WallRests.Most, all.Count);
         NothingInAnything(all);
         foreach (var kind in carried) Assert.IsNull(Put(kind, new Vector3(0f, 1f, 0.18f), all), kind.ToString());
         all.RemoveAt(7);
@@ -114,11 +114,11 @@ public class ShelfWallTests
         {
             var others = all.Where((_, i) => i != k).ToList();
             var was = all[k];
-            var now = ShelfWall.PutBack(was, others, Seeded.Unit(seed, k, 51), Seeded.Unit(seed, k, 52));
+            var now = WallRests.PutBack(was, others, Seeded.Unit(seed, k, 51), Seeded.Unit(seed, k, 52));
             if ((now.at - was.at).magnitude > 0.01f || Apart(now.turn, was.turn) > 4f) moved++;
-            else Assert.IsTrue(ShelfWall.WayOf(was.kind) is ShelfWay.Burns or ShelfWay.Leans or ShelfWay.Under || others.Count > 20, $"{was.kind} is as it was");
+            else Assert.IsTrue(WallRests.WayOf(was.kind) is ShelfWay.Burns or ShelfWay.Leans or ShelfWay.Under || others.Count > 20, $"{was.kind} is as it was");
             Assert.Less((now.at - was.at).magnitude, 0.45f, "where it was, nearly");
-            Assert.AreEqual(ShelfWall.BoardOf(was), ShelfWall.BoardOf(now));
+            Assert.AreEqual(WallRests.BoardOf(was), WallRests.BoardOf(now));
             all[k] = now;
         }
         NothingInAnything(all);
@@ -130,8 +130,8 @@ public class ShelfWallTests
     {
         Assert.IsNull(Put(LooseKind.Coconut, new Vector3(3.4f, 1f, 0.18f), bare));
         Assert.IsNull(Put(LooseKind.Coconut, new Vector3(0f, 2.8f, 0.18f), bare));
-        Assert.IsNull(ShelfWall.Goes(LooseKind.Coconut, new Vector3(0f, 1.6f, -1.5f), Vector3.forward, 0f, Reach, bare), "from behind");
-        Assert.IsNull(ShelfWall.Goes(LooseKind.Coconut, new Vector3(0f, 1.6f, 6f), Vector3.back, 180f, Reach, bare), "from afar");
+        Assert.IsNull(WallRests.Goes(LooseKind.Coconut, new Vector3(0f, 1.6f, -1.5f), Vector3.forward, 0f, Reach, bare), "from behind");
+        Assert.IsNull(WallRests.Goes(LooseKind.Coconut, new Vector3(0f, 1.6f, 6f), Vector3.back, 180f, Reach, bare), "from afar");
     }
 
     [Test]
@@ -144,7 +144,7 @@ public class ShelfWallTests
         Assert.AreEqual(1, from.number);
         book.Begins(3, 512.5f);
         book.Begins(5, 1f);
-        book.rows.Add(new ShelfRow { thing = 131, kind = LooseKind.ShellString, from = ShelfFrom.Read(from.Text) });
+        book.rows.Add(new ShelfRow { thing = 131, kind = LooseKind.ShellString, from = TakenUpAt.Read(from.Text) });
         book.rows.Add(new ShelfRow { thing = 7, kind = LooseKind.Torch });
         book.errand = new ShelfErrand { thing = 131, who = 14, day = 3, leaves = 500.25f, lies = new Vector2(3f, -4f) };
         book.held = new ShelfHeld { thing = 131, who = 6, from = 9000.5, to = 9010.5, worn = true };
