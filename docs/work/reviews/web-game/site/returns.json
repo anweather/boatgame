@@ -1,0 +1,10 @@
+{
+  "brief": 610,
+  "branch": "feature/web-game-site",
+  "ready": true,
+  "page": null,
+  "look": ["link-and-beach.jpg", "at-sea.jpg", "ashore.jpg"],
+  "wrong": ["no person and no real phone has tried it", "at 3 Mbit/s the others are seen 4 to 5 s after one stands on the raft", "thrown away at sea with the mast gone, one alone comes back to a raft with a mast", "a full party stays full for a minute after somebody vanished", "names show only on far or hidden friends and in the list"],
+  "next": ["two real phones, an iPhone among them, on the user's server", "a server's end for told(), or nothing players say is heard", "smaller bodies for the first sight of a friend"],
+  "ask": "May what players answer at the end be sent to your own server, so that you can read it?"
+}

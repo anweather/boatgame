@@ -1,0 +1,13 @@
+{
+  "places": {
+    "the-cay": { "name": "The Cay", "line": "One wakes under a palm. There is a smoke on the horizon." },
+    "home-village": { "name": "The Home Village", "line": "Fishers, weavers and their children live here, under the palms." },
+    "home-hill": { "name": "The Hill behind Home", "line": "Nobody lives up here. Everybody has sat on the stone." },
+    "near-village": { "name": "The Near Village", "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle." }
+  },
+  "said": {
+    "They say there is a song with a place in it. My mother sang it. It goes...": "I built that.",
+    "No, there's an island that moves. Niloth says it's weather, and she winked.": "No, a sail! ...No.",
+    "Kal saw his island again, and I told him it was weather. It was very good weather.": "Nothing moves. Well, nearly nothing."
+  }
+}
