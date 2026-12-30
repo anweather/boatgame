@@ -37,6 +37,8 @@ public static class FireMeetsSaid
         var thrown = Enumerable.Range(0, 6).Select(s => left.Where(p => Handed(p.lo, p.hi, light, s)).ToList()).ToList();
         string Of(IEnumerable<int> sides) => $"{sides.Sum(s => thrown[s].Sum(p => p.tris.Length / 3)) / 1000f:0.0}k in {sides.Sum(s => thrown[s].Count)} draws";
         Console.WriteLine($"  what the fire meets first: {left.Sum(p => p.tris.Length / 3)} triangles in {left.Count} pieces, {left.Sum(p => p.at.Length)} corners, found in {took:0.00} s; handed to all sides {Of(Enumerable.Range(0, 6))}, by side {string.Join(" ", thrown.Select(s => (s.Sum(p => p.tris.Length / 3) / 1000f).ToString("0.0")))}");
+        var each = Enumerable.Range(0, ShadeCells.From.Length + 1).SelectMany(l => shade.cells.SelectMany(c => new[] { c.shapes[l].tris, c.shapes[l].sheets })).Select(t => (corners: t.Distinct().Count(), tris: t.Length)).ToList();
+        Console.WriteLine($"  the shapes kept for the moon's hours: {each.Sum(q => q.corners * 6L + (q.corners + 31) / 32 * 4L + q.tris * (q.corners <= ushort.MaxValue ? 2L : 4L)) / 1048576f:0.0} MB");
         var kept = left.Where(p => (seen >> p.side & 1) == 1).ToList();
         Console.WriteLine($"  and only the sides in the picture: {Enumerable.Range(0, 6).Sum(s => kept.Where(p => Handed(p.lo, p.hi, light, s)).Sum(p => p.tris.Length / 3)) / 1000f:0.0}k in {Enumerable.Range(0, 6).Sum(s => kept.Count(p => Handed(p.lo, p.hi, light, s)))} draws");
         for (int s = 0; s < 6; s++)

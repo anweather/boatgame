@@ -10,6 +10,7 @@
 // surface back and forth as the waves pass, as real foam does, and is carried only by its slow drift down the wind.
 // For the torn foam a wave's weight comes ready made (FoamTorn.Waves), and the long waves, which hardly change from one texel to the next,
 // are worked out by TornLongWaves on a square four times as coarse each way, with the lee the short ones lie in (_TornLong), and read between.
+// Where the ground stands high over the sea, or a way in from its shore, no foam is ever seen, so nothing is worked out there and the square is empty (614).
 // In a gale old foam is drawn out into streaks along the wind (FoamStreaks.hlsl).
 #pragma kernel Step
 #pragma kernel StepTorn
@@ -36,6 +37,14 @@ float4 _Drift;
 float4 _Fresh;
 
 float4 _TornSpread;
+
+static const float FoamDry = 6.0, FoamDryInland = 1.5, FoamInland = 20.0;
+
+bool DryHere(float2 world)
+{
+    float4 bed = SeaBedAt(world);
+    return bed.x - _SeaLevel > (bed.w < -FoamInland ? FoamDryInland : FoamDry);
+}
 
 struct FoldPlace
 {
@@ -112,6 +121,11 @@ RWTexture2D<float4> _TornLongEveryNext;
 void Step(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
+    [branch] if (DryHere(x0 + _SeaOrigin.xy))
+    {
+        _Next[id.xy] = 0.0;
+        return;
+    }
     float spacing = max(_Window.z, SeaSpacing(x0));
     float jacobian = FoldOf(x0, spacing);
     jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w * saturate(3.5 / spacing - 1.0);
@@ -151,6 +165,12 @@ float4 TornBefore(float2 at, int2 from, int n)
 void TornLongWaves(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _TornLongAt.x;
+    [branch] if (DryHere(x0 + _SeaOrigin.xy))
+    {
+        _TornLongNext[id.xy] = 0.0;
+        _TornLongEveryNext[id.xy] = 0.0;
+        return;
+    }
     FoldPlace at = FoldPlaceAt(x0 + _SeaOrigin.xy);
     float3 torn = 0.0, every = 0.0;
     for (int i = 0; i < _SeaWaveCount; i++)
@@ -177,6 +197,11 @@ float TornShortSine(int i, float2 x0, float other)
 void StepTorn(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z, at = (id.xy + 0.5) / _Window.w;
+    [branch] if (DryHere(x0 + _SeaOrigin.xy))
+    {
+        _TornNext[id.xy] = 0.0;
+        return;
+    }
     float away = length((id.xy + 0.5 - 0.5 * _Window.w) * _Window.z), other = SeaSeamOther(x0 + _SeaOrigin.xy), rough = RoughAt(x0 + _SeaOrigin.xy);
     float4 longer = _TornLong.SampleLevel(sampler_LinearClamp, at, 0);
     float3 shorter = 0.0;

@@ -68,6 +68,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
   (`SeaFoam.compute`). `tools/measure/sea/foam.cs` prints how much of the sea is white.
+  Over ground too high or too far inland for the sea nothing is worked out (`DryHere`, brief 614).
   - **The foam in a picture (B407):** the views hold the clock, so the sea stands still while a view settles. The
     view-taker clears the foam (`SeaFoam.Build`) and the foam steps 90 times at 1/30 s, then holds until the shot
     (`Free` gives it back to the frame's own step). Before, it stepped by the frame's real time from whatever the

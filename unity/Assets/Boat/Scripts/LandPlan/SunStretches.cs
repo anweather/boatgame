@@ -1,4 +1,4 @@
-// The sun's path cut into stretches of an hour, and for each what of a village's shade the sun meets first in it (602, SunMeets, ShadeCells), looked for from seven ways of it, 2.5 degrees apart, and from thirteen while the sun is low and a chink a finger wide throws a long streak, the ends shared with the next: a bit a triangle, so a stretch is handed over by leaving triangles out of a list. Made a stretch at a time on a worker, from the one the sun stands in. The moon goes by another path every night, but by a great circle through east and west as the sun does, so from where it stands its next hour is known (614, Ahead): looked for once the light is there, and the one after before it is needed; the shapes are kept for that in a third of their room (Packed). A light in no stretch yet has all of the shade thrown.
+// The sun's path cut into stretches of an hour, and for each what of a village's shade the sun meets first in it (602, SunMeets, ShadeCells), looked for from seven ways of it, 2.5 degrees apart, and from thirteen while the sun is low and a chink a finger wide throws a long streak, the ends shared with the next: a bit a triangle, so a stretch is handed over by leaving triangles out of a list. Made a stretch at a time on a worker, from the one the sun stands in. The moon goes by another path every night, but by a great circle through east and west as the sun does, so from where it stands its next hour is known (614, Ahead): looked for once the light is there, and the one after before it is needed; the shapes are kept for that in a quarter of their room (Packed). A light in no stretch yet has all of the shade thrown.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -102,22 +102,28 @@ public sealed class SunStretches
         readonly Vector3 lo, each;
         readonly ushort[] at;
         readonly uint[] open;
-        readonly int[] tris;
+        readonly ushort[] few;
+        readonly int[] many;
         readonly int square;
 
         public Packed(SunMeets.Part of)
         {
-            (tris, square) = (of.tris, of.square);
+            square = of.square;
+            var own = LandLevels.Own(of.tris, of.at.Length);
+            bool fits = own.corners.Length <= ushort.MaxValue;
+            few = fits ? Array.ConvertAll(own.tris, v => (ushort)v) : null;
+            many = fits ? null : own.tris;
             Vector3 low = Vector3.one * float.MaxValue, high = Vector3.one * float.MinValue;
-            foreach (int v in of.tris) (low, high) = (Vector3.Min(low, of.at[v]), Vector3.Max(high, of.at[v]));
+            foreach (int v in own.corners) (low, high) = (Vector3.Min(low, of.at[v]), Vector3.Max(high, of.at[v]));
             lo = low;
-            each = of.tris.Length == 0 ? Vector3.zero : (high - low) / ushort.MaxValue;
-            at = new ushort[of.at.Length * 3];
-            open = new uint[(of.at.Length + 31) / 32];
-            foreach (int v in of.tris)
+            each = own.corners.Length == 0 ? Vector3.zero : (high - low) / ushort.MaxValue;
+            at = new ushort[own.corners.Length * 3];
+            open = new uint[(own.corners.Length + 31) / 32];
+            for (int c = 0; c < own.corners.Length; c++)
             {
-                for (int k = 0; k < 3; k++) at[v * 3 + k] = each[k] <= 0f ? (ushort)0 : (ushort)Mathf.Clamp(Mathf.RoundToInt((of.at[v][k] - low[k]) / each[k]), 0, ushort.MaxValue);
-                if (of.ways[v] == Vector3.zero) open[v >> 5] |= 1u << (v & 31);
+                int v = own.corners[c];
+                for (int k = 0; k < 3; k++) at[c * 3 + k] = each[k] <= 0f ? (ushort)0 : (ushort)Mathf.Clamp(Mathf.RoundToInt((of.at[v][k] - low[k]) / each[k]), 0, ushort.MaxValue);
+                if (of.ways[v] == Vector3.zero) open[c >> 5] |= 1u << (c & 31);
             }
         }
 
@@ -130,7 +136,7 @@ public sealed class SunStretches
                 stood[v] = lo + new Vector3(at[v * 3] * each.x, at[v * 3 + 1] * each.y, at[v * 3 + 2] * each.z);
                 ways[v] = Has(open, v) ? Vector3.zero : Vector3.up;
             }
-            return new SunMeets.Part(stood, ways, tris, square);
+            return new SunMeets.Part(stood, ways, many ?? Array.ConvertAll(few, v => (int)v), square);
         }
     }
 

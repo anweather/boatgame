@@ -17,6 +17,7 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `storm0` | 10 | the storm a new world begins with |
 | `swim` | 12 | a current |
 | `four-slow-home.isle`, `four-slow-castle.isle` | their own | the four places that were under 120 frames (`docs/research/speed/four-slow-places/`): frames, the card's time and a picture each |
+| `home-evening.isle` | its own | home's village at 21 h, both ways, for the fire's and the moon's shade (`docs/research/speed/fire-and-far-wood/`) |
 | `band` | 9 | the tan band in the sea off the first island |
 | `afar2` | 12 | home from 2.7 to 1.2 km, from two sides |
 | `high` | 12 | the bed of the shallows from 40 to 1 m, the sea from 1,000 and 3,000 m |

@@ -409,6 +409,29 @@ public sealed partial class Where
             var view = new Counted(eye, at, 60f, where.toSun);
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
+            if (args.Contains("--foam"))
+            {
+                var land = new bool[256, 256];
+                var high = new bool[256, 256];
+                for (int i = 0; i < 256; i++)
+                    for (int j = 0; j < 256; j++)
+                    {
+                        float ground = BeachPlants.GroundAt(where.island.heights, where.island.n, where.island.step, where.plan.half, new Vector2(eye.x + (i - 127.5f) * 2f, eye.z + (j - 127.5f) * 2f));
+                        (land[i, j], high[i, j]) = (ground > 0f, ground > 6f);
+                    }
+                int tall = 0, dry = 0;
+                for (int i = 0; i < 256; i++)
+                    for (int j = 0; j < 256; j++)
+                    {
+                        if (high[i, j]) tall++;
+                        bool all = true;
+                        for (int a = -10; a <= 10 && all; a++)
+                            for (int b = -10; b <= 10 && all; b++)
+                                if (a * a + b * b <= 100 && i + a is >= 0 and < 256 && j + b is >= 0 and < 256) all = land[i + a, j + b];
+                        if (all || high[i, j]) dry++;
+                    }
+                Console.WriteLine($"of the foam's square round the eye {100f * tall / 65536f:0}% lies over ground more than 6 m high, {100f * dry / 65536f:0}% over that or more than 20 m inland");
+            }
             if (args.Contains("--fire-meets")) FireMeetsSaid.Said(where.shade, where.FireLight, where.At(eye, view), eye, at - eye);
             if (args.Contains("--in-runs")) RunsSaid.Said(where.village, new Vector3(where.plan.village.x - where.plan.centre.x, 0f, where.plan.village.y - where.plan.centre.y), eye, at - eye);
             if (args.Contains("--painted")) Painted.Said(where.village, eye, at, 60f);
