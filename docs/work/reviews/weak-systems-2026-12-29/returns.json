@@ -1,27 +1,24 @@
 {
- "brief": 533,
- "branch": "chore/1789-weak-systems-made-good",
+ "brief": 555,
+ "branch": "stack/clean-modules",
  "ready": true,
  "page": null,
  "look": [
-  "docs/work/reviews/weak-systems-2026-12-29/README.md, the table of before and after",
-  "unity/Assets/Boat/Scripts/LandPlan/GroundHere.cs, the ground asked of a face and not of the islands",
-  "unity/Assets/Boat/Scripts/City/Game/SeaStarts.cs, four starts as rows of one table"
+  "docs/work/reviews/weak-systems-2026-12-29/under-the-stack.md, the list for Unity",
+  "unity/Assets/Boat/Scripts/Land/GatheringFire.cs, one fire that keeps the stack's rule of the nearest",
+  "core/Tests.Integration.Starts/EveryWorldStartsTests.cs, the one line that lets it end"
  ],
  "wrong": [
-  "All five modules are still under 5: land 1.5, city 2.4, boats 3.7, player 3.8, island maker 4.4",
-  "Nobody has seen the game since: the three fires, the plants, saving and loading and the starts at sea need one look on the PC",
-  "Frame times were not measured",
-  "The long test of the starts in many worlds did not finish here; the everyday ones pass",
-  "Boats got nothing newly testable",
-  "27 of the statics fell only by becoming readonly, the cheapest part of the gain"
+  "Nobody has seen it in the game, and no frame was timed",
+  "Worlds 115, 168 and 200: people or animals of home's village stand in a wall or in the air since the stack's 53d4b24d1; found here, not mended",
+  "Long tests were not run again after the Mac's round 30, and some not at all: the voyage, the sea, the ship, life, legend, the measurers and most of the islands' own",
+  "One tools' test of the stack is red: it does not know that the page of challenges brings its rules along"
  ],
  "next": [
-  "Loose things as a module of their own, then the castaway's start and the village: land's reaches from 267 to under 120",
-  "The city's four assemblies each a row in modules.txt, so that the score sees the walls that are there",
-  "The one-file module ship into boats",
-  "The curator's nod to the changed rows in modules.txt (no wing for the island maker) and bases.txt (faces at 1,660 lines)",
-  "Village.seed stays 1 in other worlds: look whether the own rafts and the storm's arrival go wrong there"
+  "The look in Unity by the list, with the stack's own walk",
+  "The three worlds' village put right",
+  "The long tests once on what is merged",
+  "health.mjs --write at the merge"
  ],
  "ask": null
 }
