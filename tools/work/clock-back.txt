@@ -53,6 +53,7 @@ IslandMaker/City/NewVillage/VillageRising.cs now sum
 Land/GamePostPlan.cs closedAt own time: the session's
 Land/Loom.cs since saved
 Land/SandcastleBook.cs stampedAt saved: a save opened takes the castles away
+LandPlan/Erosion/LongAges.cs load own time: its now is how high the ground stands, and no clock's
 LandPlan/FlowPast.cs last looks
 LandPlan/Gorge/RopeBridge.cs tick looks
 LandPlan/RockFade.cs began own time: the picture's

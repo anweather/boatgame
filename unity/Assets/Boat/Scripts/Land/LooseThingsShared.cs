@@ -15,6 +15,15 @@ public struct LooseShared : System.IEquatable<LooseShared>
 
 public partial class LooseThings
 {
+    public static float MarkOf(Loose x) => x.IsPail ? x.Full : x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f;
+
+    public static void Marks(Loose x, float mark)
+    {
+        if (x.IsPail) x.Full = mark;
+        else if (x.TryGetComponent(out Torch torch)) torch.Flame = mark;
+        else if (x.TryGetComponent(out LidLamp lamp)) lamp.Follow(mark);
+    }
+
     public LooseShared ShareOf(Loose x)
     {
         bool aboard = x.State == LooseState.Aboard && !LandFaces.Gone(x.On);
@@ -26,7 +35,7 @@ public partial class LooseThings
         {
             id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
             at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
-            flame = x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f,
+            flame = MarkOf(x),
         };
     }
 
@@ -44,8 +53,7 @@ public partial class LooseThings
             FollowTimber(x, sh);
             return;
         }
-        if (x.IsTorch && x.TryGetComponent(out Torch torch)) torch.Flame = sh.flame;
-        if (x.IsLidLamp && x.TryGetComponent(out LidLamp lit)) lit.Follow(sh.flame);
+        Marks(x, sh.flame);
         var state = (LooseState)sh.state;
         if (x.OneHanded && x.State == LooseState.Used && state != LooseState.Used && GameClock.Time - x.Taken < 1.5f) return;
         if (x == mine[0] || x == mine[1])
@@ -63,6 +71,12 @@ public partial class LooseThings
             mine[sh.hand] = x;
             return;
         }
+        Lies(x, sh);
+    }
+
+    void Lies(Loose x, LooseShared sh)
+    {
+        var state = (LooseState)sh.state;
         x.State = state;
         x.Who = sh.who;
         x.Hand = sh.hand;
@@ -153,7 +167,7 @@ public partial class LooseThings
             {
                 kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
                 at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
-                flame = x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f,
+                flame = MarkOf(x),
                 boat = aboard ? boat ?? "" : "",
                 gotAt = x.GotAt,
                 wet = x.Wet,
@@ -180,8 +194,7 @@ public partial class LooseThings
             var kind = (LooseKind)s.kind;
             if (!Made(s.kind) || (kind == LooseKind.Torch && !torchesSaved) || (kind == LooseKind.Mould && !mouldsSaved) || (kind == LooseKind.Timber && !timberSaved)) continue;
             var x = MakeThing(kind, nextId++, s.at, s.turn);
-            if (x.TryGetComponent(out Torch torch)) torch.Flame = Mathf.Clamp01(s.flame);
-            if (x.TryGetComponent(out LidLamp lamp)) lamp.Follow(s.flame);
+            Marks(x, x.IsLidLamp ? s.flame : Mathf.Clamp01(s.flame));
             if (s.gotAt > 0.0) x.GotAt = s.gotAt;
             x.Wet = s.wet;
             if (s.state == (int)LooseState.Towed && x.IsTimber)
@@ -190,7 +203,7 @@ public partial class LooseThings
                 if (!LandFaces.Gone(raft)) TowBy(x, raft);
             }
             else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is ILandBoat on) PutAboard(x, on, s.at, s.turn);
-            else if (s.state == (int)LooseState.Stood && x.CanStand)
+            else if (s.state == (int)LooseState.Stood && x.StandsUp)
             {
                 Stand(x, s.slot, s.at, s.turn);
                 x.Moved = s.moved;

@@ -26,7 +26,7 @@ public static class CarriedInSight
     public static Place ForOthers(LooseKind kind) => kind switch
     {
         LooseKind.Torch => new Place(Torch.x, Torch.y, Torch.z, -35f, 8f),
-        LooseKind.Mould => new Place(One.x, One.y, One.z, 0f, 6f),
+        LooseKind.Mould or LooseKind.Bucket or LooseKind.Basket => new Place(One.x, One.y, One.z, 0f, 6f),
         LooseKind.Lamp => new Place(Lamp.x, Lamp.y, Lamp.z, 0f, 0f),
         LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
         LooseKind.MarkPole => new Place(0.34f, 0.45f, 0.4f, -90f, 0f),
@@ -37,12 +37,12 @@ public static class CarriedInSight
     public static Place ForOneself(LooseKind kind) => kind switch
     {
         LooseKind.Torch => new Place(0.34f, -0.36f, 0.52f, -62f, -6f),
-        LooseKind.Mould => new Place(0.24f, -0.3f, 0.56f, 0f, -8f),
+        LooseKind.Mould or LooseKind.Bucket or LooseKind.Basket => new Place(0.24f, -0.3f, 0.56f, 0f, -8f),
         LooseKind.Lamp => new Place(0.32f, -0.4f, 0.56f, 0f, 0f),
         LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
         LooseKind.MarkPole => new Place(0.36f, 0.45f, 0.62f, -90f, 0f),
         LooseKind.MarkStone => new Place(0.26f, -0.58f, 0.62f, 0f, 0f),
-        LooseKind.Coconut or LooseKind.Resin => new Place(0.2f, -0.22f, 0.5f, -10f, -10f),
+        LooseKind.Coconut or LooseKind.Resin or LooseKind.Egg => new Place(0.2f, -0.22f, 0.5f, -10f, -10f),
         LooseKind.Fish => new Place(0.24f, -0.24f, 0.52f, -14f, -50f),
         LooseKind.RaftMat => new Place(0.27f, -0.32f, 0.52f, -14f, -38f),
         LooseKind.GuestsBundle => new Place(0.22f, -0.46f, 0.66f, 0f, -12f),

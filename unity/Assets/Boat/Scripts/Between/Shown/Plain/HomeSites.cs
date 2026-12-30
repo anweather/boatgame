@@ -12,6 +12,12 @@ public static class HomeSites
         return trunks;
     }
 
+    public static ThrowingPlace ToThrowAt(int seed)
+    {
+        var plan = IslandPlan.Home(seed);
+        return ThrowingPlace.Near(plan.village, plan.Height, p => PalmGroves.InTheWay(plan, p), TrunksOf(plan, seed));
+    }
+
     public static BetweenSites AtHome(int seed, System.Func<Vector2, bool> taken = null)
     {
         var plan = IslandPlan.Home(seed);

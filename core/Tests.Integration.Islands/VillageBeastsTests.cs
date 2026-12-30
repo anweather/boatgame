@@ -351,6 +351,30 @@ public class VillageBeastsTests
     }
 
     [Test]
+    public void HeBringsBackWhatWasThrownAndStandsThereWithIt()
+    {
+        var w = Made();
+        float t0 = 9f * Hour;
+        var lies = Flat(w.dogLies);
+        Vector2 thrown = lies - plan.site.toSea * 6f, thrower = lies - plan.site.toSea * 13f;
+        Assert.IsTrue(w.Fetches(thrown, thrower, t0));
+        Assert.IsFalse(w.Fetches(thrown, thrower, t0 + 2f), "one thing at a time");
+        float from = float.NaN, to = float.NaN;
+        Vector3 first = default, last = default;
+        for (float t = t0; t < t0 + 120f; t += 0.1f)
+        {
+            if (w.HasInHisMouth(t) is not { } mouth) continue;
+            if (float.IsNaN(from)) (from, first) = (t, mouth);
+            (to, last) = (t, mouth);
+        }
+        Assert.Less((Flat(first) - thrown).magnitude, 0.9f, "taken up where it lay");
+        Assert.Less((Flat(last) - thrower).magnitude, 1.4f, "and brought to whoever threw it");
+        Assert.That(to - from, Is.InRange(VillageBeasts.WaitsWith, VillageBeasts.WaitsWith + 20f));
+        Smooth(w, w.all.IndexOf(w.dog), t0, to + 40f, 2.2f);
+        Assert.IsFalse(Made().Fetches(lies + new Vector2(200f, 0f), thrower, t0), "what is too far he lets lie");
+    }
+
+    [Test]
     public void HeLiesByTheHourAndWhereTheSunIs()
     {
         var ways = new Dictionary<float, int> { [6.8f] = AshoreShapes.Curled, [9f] = AshoreShapes.OnAHip, [13f] = AshoreShapes.FlatOut, [15.6f] = -AshoreShapes.OnAHip, [16.7f] = AshoreShapes.Sphinx };
