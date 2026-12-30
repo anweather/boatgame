@@ -398,6 +398,14 @@ public sealed class IslandWorld
         return avoid;
     }
 
+    public List<Vector3> KeptAtSea(int worldSeed)
+    {
+        var all = HandMade(worldSeed);
+        if (SpiresFrom is { } of) all.AddRange(of.Circles(worldSeed));
+        foreach (var other in Volatile.Read(ref besides)) all.AddRange(other.Circles(worldSeed));
+        return all;
+    }
+
     public List<Vector3> Stood(int worldSeed)
     {
         var all = HandMade(worldSeed);

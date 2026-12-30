@@ -11,6 +11,7 @@ public class LandmarkTests
     {
         public readonly SpireStood stood = new() { seed = 1, centre = new Vector2(-60000f, 500f), half = 2990f, reach = 2600f, step = 10f, peak = 3240f, seenTo = 110000f, ground = new EmptyGround() };
         public List<SpireStood> Stood(int worldSeed) => new() { stood };
+        public IEnumerable<Vector3> Circles(int worldSeed) => new[] { new Vector3(stood.centre.x, stood.centre.y, stood.half) };
     }
 
     [Test]

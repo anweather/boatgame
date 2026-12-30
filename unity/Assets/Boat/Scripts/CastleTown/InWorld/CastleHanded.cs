@@ -86,6 +86,11 @@ public sealed class CastleHanded : ISpiresStood
 
     public List<SpireStood> Stood(int worldSeed) => Of(worldSeed) is { } isle ? new List<SpireStood> { isle.Stood() } : new List<SpireStood>();
 
+    public IEnumerable<Vector3> Circles(int worldSeed)
+    {
+        if (Of(worldSeed) is { } isle) yield return new Vector3(isle.centre.x, isle.centre.y, CastleIsleLand.Half);
+    }
+
     public static CastleHanded Current => IslandWorld.Current.Beside<CastleHanded>();
 
     public void HandIn()

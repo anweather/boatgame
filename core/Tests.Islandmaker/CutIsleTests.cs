@@ -47,6 +47,7 @@ public class CutIsleTests
         }
         TestContext.Out?.WriteLine($"{seed}: narrowest {narrowest:0.0} m");
         Assert.GreaterOrEqual(narrowest, 2f * ShipPlan.Breadth);
+        Assert.LessOrEqual(Of(seed).half, CutIsle.WidestHalf);
         Assert.Less(narrowest, 4f * ShipPlan.Breadth, "a harbour and not a cut");
     }
 
