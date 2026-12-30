@@ -47,3 +47,9 @@ The last boat's second round stays out of this build.
 - `origin/feature/rocks-at-sea-third` (READY 09:44) in place of the second round, for the rocks' own start file: one list conflicts.
 
 Nothing else: what is READY after this goes to 598, the third build, which starts from your branch. When you are READY, say in your report what 598 must know.
+
+## 30 December, 11:05: one mend you need before READY
+
+596 (`origin/feature/1770-valley-rock-mix`, commits 600be6665 and dc199ec9c) found that with a shipped `ValleyIsle/rock.bin` the rock is written to the player's own folder with parts missing, and **on the game's second start the valley fails to be made**. Your branch ships that file and turns `-worn-valley` on in the start files, so you very likely have it. Try it: raise the valley three times in a row from the same folder. If it fails, take that mend and its test alone (see `LandPlan/BrokenCliffs.cs`, `CliffsHanded.cs`, `Land/Raising/BrokenCliffsStep*.cs` there), by hand. **Not** the new rock itself: that is the third build's.
+
+Say in your report whether the fault was there. A player whose folder already holds the hurt file must come through too.
