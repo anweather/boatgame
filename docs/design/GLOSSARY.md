@@ -2644,6 +2644,9 @@ and the sailing word follows once in brackets.
   **pole star**, home astern. Kept under it, the bow stays right; it says nothing once that thing is gone. Not the **notch** of the
   **sun board**, which keeps for days.
 
+**Swell cord** (in the game behind `-find-the-way`, brief 536)
+: A shell on a short cord at the raft's port rail. It hangs plumb while the deck tips under it, so the swell's long slow swing is seen on board.
+
 **Rudder** and **steering oar**
 : What steers a moving boat: a blade in the water at the back, turned by the
   tiller. Blade and tiller turn on one post, so the blade's back edge swings
