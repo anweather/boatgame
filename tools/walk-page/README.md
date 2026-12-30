@@ -58,7 +58,7 @@ the first page can say where somebody walks. No names travel.
 At 10 Mbit/s the first step comes after 2.4 to 4.8 s (four towns measured): the shapes round the start and every far shape first, the people next,
 the rest of the near shapes last (`later-*.json`). A phone is held to a budget of triangles, the nearest first (`page/draw.js`, `picks`). The voyage's five places,
 counted at 390 x 844: the cay at most 86,000 triangles and 44 draws, home 192,000 and 91, the landfall 158,000 and 88, the ship 202,000 and 88, the
-Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 eyes, 87 of them under 250,000 triangles, all under 111 draws. How fast that runs on a real phone is not known.
+Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 eyes, 87 of them under 250,000 triangles, all under 111 draws. How fast that runs on a real phone is not known: open the page at `#speed` on one.
 
 ## Whose clothes
 
@@ -231,6 +231,7 @@ node tools/walk-page/alone.mjs peak-hanging <out> <new folder> --starts rope --p
 | `make.mjs` | runs the maker, adds the lights and looks, gzips, writes base64 `.json` files of under 1 MB |
 | `page/town.js` | reads a town back; lays a square of it into corners as one comes near |
 | `page/draw.js`, `shaders.js`, `light.js`, `gl.js` | the drawing, WebGL2 by hand; the lamps' light is laid once into a box of air |
+| `page/measure.js`, `page/speed.js` | how much a phone is given to draw, by the time its frames take; the speed test at an address ending in `#speed` (`docs/work/reviews/web-game/phone/README.md`; its tools: `tools/web-game/phone/`) |
 | `page/body.js` | the body that walks, against the triangles that are drawn |
 
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for

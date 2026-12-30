@@ -1,5 +1,5 @@
 // The raft drawn: her logs, mast and oars as the kit made them (raft.json), the steering oar about its pivot, the yard and the cloth as the rules shaped it this frame, the two sheets, the pennant at her masthead and the ribbon on her mast at the eye's height, which tells of a squall (the game's SquallSigns). Her own shadow is the sail's alone, worked out where the sun's ray meets the cloth.
-import { linked, program, told } from './gl.js';
+import { again, linked, program, renewed, told, within } from './gl.js';
 import { Ropes } from './ropes.js';
 import { shared } from './shaders.js';
 
@@ -75,10 +75,11 @@ void main() {
 }`,
 };
 
-const RibbonHigh = 1.3, RibbonLong = 0.8, still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const Reach = 6, RibbonHigh = 1.3, RibbonLong = 0.8, still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export class Raft {
-  constructor(gl, told_) {
+  constructor(gl, told_, first = true) {
+    if (first) again(gl, this);
     Object.assign(this, { gl, told: told_, solid: linked(gl, program(gl, solid)), cloth: linked(gl, program(gl, cloth)), ropes: new Ropes(gl) });
     for (const part of ['still', 'helm', 'yard', 'pole']) this[part] = this.laid(told_[part]);
     const { across, up } = told_, tri = [], many = (across + 1) * (up + 1);
@@ -99,6 +100,10 @@ export class Raft {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(tri), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
+  }
+
+  again() {
+    renewed(this, new Raft(this.gl, this.told, false));
   }
 
   laid({ corners, faces }) {
@@ -155,6 +160,8 @@ export class Raft {
   draw(all, counted) {
     const { gl, solid: s, cloth: w, told: t, pose, clothBuffer } = this;
     if (!pose) return;
+    const { at } = pose;
+    if (!within(all.seen, [at[0] - Reach, at[1] - 1.5, at[2] - Reach], [at[0] + Reach, at[1] + 6.5, at[2] + Reach])) return void this.ropes.draw(all, all.eye, this.lines(), counted);
     const [r, u, f] = pose.axes, sun = all.sunWay, sunHere = this.fallen ? [0, 1, 0] : [r, u, f].map((a) => a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]), looks_ = new Float32Array(48);
     t.looks.forEach((l, i) => looks_.set(l, i * 3));
     const shade = { sunHere, cloth: [this.turn[0], this.turn[1], t.mast[2], 0], clothSize: [1.73, 0.4, 3.86, 0] };

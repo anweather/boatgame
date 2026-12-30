@@ -1,5 +1,5 @@
 // A place seen from the other one: its ground a few metres to a square and its far shapes, laid once in the other place's frame and drawn by the walk's own drawing of what lies far off (Vista).
-import { linked, program } from './gl.js';
+import { again, linked, program } from './gl.js';
 import { Vista } from './afar.js';
 import * as shaders from './shaders.js';
 import { Stride, Unit } from './town.js';
@@ -42,7 +42,15 @@ export class FarIsle {
       lo[k] = Math.min(lo[k], at[i * 3 + k]);
       hi[k] = Math.max(hi[k], at[i * 3 + k]);
     }
-    this.v = Object.assign(Object.create(Vista.prototype), { gl, lo, hi, s: linked(gl, program(gl, shaders.vista)), vao: gl.createVertexArray(), count: n });
+    this.v = Object.assign(Object.create(Vista.prototype), { gl, lo, hi, count: n });
+    this.bytes = bytes;
+    this.again();
+    again(gl, this);
+  }
+
+  again() {
+    const { bytes, v: { gl, count: n } } = this;
+    Object.assign(this.v, { s: linked(gl, program(gl, shaders.vista)), vao: gl.createVertexArray() });
     gl.bindVertexArray(this.v.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);

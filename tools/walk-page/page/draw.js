@@ -1,6 +1,8 @@
 // Draws a town: its squares near, plain or far by how far off they stand, its rooms when one is close, the ground in patches, grass round the eye, people of the hour, the water with the town upside down in it, the sky, and halos round the lamps. The sun's shadows are two pictures, one of the whole town and a sharp one round the eye, drawn again only when the sun or the eye has moved.
+import './speed.js';
 import { Heaven, askedFor } from './heaven.js';
-import { program, linked, told, texture, pictured, eyeMatrix, mirrored, sunMatrix, within } from './gl.js';
+import { Measure } from './measure.js';
+import { again, program, regained, linked, told, texture, pictured, eyeMatrix, mirrored, sunMatrix, within } from './gl.js';
 import { Crowd } from './people.js';
 import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
 import { nighted, tints, turns } from './nights.js';
@@ -22,6 +24,8 @@ import { Stride } from './town.js';
 
 const Masonry = /^kit\.(rubble|pumicewarm|cob|dulled|smoked|ashstone)$/;
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
+const Eased = { allMost: [70e3, 130e3], nearMost: [30e3, 56e3], plainMost: [26e3, 40e3], folkMost: [3, 5], folkTo: [50, 80], grass: [0.2, 0.45], floraMost: [6e4, 112e3], sea: [0, 1], near: [512, 1024] };
+const Comes = 0.05;
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
@@ -39,13 +43,66 @@ export class Drawn {
     this.small = small;
     this.tight = 1;
     this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraDraws: small ? 19 : 200, floraMost: small ? 112e3 : 2.9e5 };
+    this.measure = beside?.measure ?? new Measure(small, globalThis.devicePixelRatio || 1);
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = beside?.programs ?? Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
+    this.begins();
+    this.beside = beside;
+    if (!beside) this.minds(canvas);
+    again(gl, this);
+    this.counted = { triangles: 0, draws: 0 };
+    this.shadows = beside?.shadows ?? { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
+  }
+
+  begins() {
+    const { gl } = this;
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.frontFace(gl.CW);
-    this.counted = { triangles: 0, draws: 0 };
+  }
+
+  minds(canvas) {
+    let waits = null;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      const looks = () => (document.hidden ? (waits = setTimeout(looks, 1000)) : location.reload());
+      waits = setTimeout(looks, 8000);
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      clearTimeout(waits);
+      regained(this.gl);
+    });
+  }
+
+  again() {
+    const { gl, town, place, beside, crowd } = this;
+    this.begins();
+    this.programs = beside?.programs ?? Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     this.shadows = beside?.shadows ?? { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
+    Object.assign(this, { sheets: null, blades: null, sea: null, ropes: null, glass: null, empty: null, crowd: null, heaven: null, heavenFor: null, timer: null, own: [], town: null, birds: [], rooms: [] });
+    if (!town) return;
+    for (const c of [...town.cells, ...town.wide]) c.made = undefined;
+    const eye = this.basis?.eye, way = this.smokeWay;
+    this.take(town, place);
+    this.smokeWay = way;
+    if (crowd) this.peopled(crowd.folk);
+    this.paintedFrom(place).catch((e) => console.error(e));
+    if (eye) this.fill(eye, 1500, { put() {} });
+  }
+
+  eases() {
+    const to = this.measure.much, was = this.muchWas ?? to;
+    if (!this.small || to === this.muchWas) return;
+    const much = (this.muchWas = Math.min(to, was + (this.measure.held ? 1 : Comes)));
+    for (const [k, [least, most]] of Object.entries(Eased)) this.can[k] = k === 'near' ? (much < 0.5 ? least : most) : k === 'folkMost' ? Math.round(least + (most - least) * much) : least + (most - least) * much;
+  }
+
+  sharpened(name) {
+    const { gl, shadows } = this, was = shadows[name];
+    if (was.size === this.can[name]) return was;
+    gl.deleteTexture(was.picture);
+    gl.deleteFramebuffer(was.into);
+    return (shadows[name] = this.map(this.can[name]));
   }
 
   map(size) {
@@ -200,7 +257,7 @@ export class Drawn {
   }
 
   held() {
-    let sum = this.air.bytes + [this.can.shade, this.can.near, this.can.folk].reduce((n, x) => n + (x * x * this.can.deep) / 8, 0) + this.canvas.width * this.canvas.height * 8;
+    let sum = this.air.bytes + [this.shadows.far, this.shadows.near, this.shadows.folk].map((m) => m.size).reduce((n, x) => n + (x * x * this.can.deep) / 8, 0) + this.canvas.width * this.canvas.height * 8;
     for (const c of [...this.town.cells, ...this.town.wide]) for (const m of c.made ?? []) sum += m?.bytes ?? 0;
     for (const r of this.rooms) sum += r.made?.bytes ?? 0;
     for (const g of this.town.grids) sum += g.wide * g.deep * 12;
@@ -437,6 +494,7 @@ export class Drawn {
   }
 
   fill(eye, ms, solid) {
+    if (this.gl.isContextLost()) return 1;
     const began = performance.now(), waits = [];
     this.picks(eye);
     for (const c of this.town.cells) {
@@ -511,7 +569,9 @@ export class Drawn {
   }
 
   picks(eye) {
+    if (this.small && this.measure.much < this.muchWas) this.pickedAt = null;
     if (this.pickedAt && Math.hypot(...this.pickedAt.map((v, i) => v - eye[i])) < 1.5) return;
+    this.eases();
     this.pickedAt = [...eye];
     const all = this.town.cells.map((c) => [away(c, eye), c]).sort((a, b) => a[0] - b[0]);
     for (let least = 1; least > 0.3 && this.pickedIn(all, eye, least) > this.can.allMost * this.tight; ) least *= 0.7;
@@ -558,7 +618,7 @@ export class Drawn {
   }
 
   shades(h, eye, still) {
-    const gl = this.gl, { far, near } = this.shadows, s = this.programs.shade, key = `${h.sun.map((v) => v.toFixed(still ? 4 : 2))}${this.open}`, g = this.grids[0];
+    const gl = this.gl, { far } = this.shadows, s = this.programs.shade, key = `${h.sun.map((v) => v.toFixed(still ? 4 : 2))}${this.open}`, g = this.grids[0];
     const cast = (map, half, middle, deep, level) => {
       map.seen = sunMatrix(h.sun, middle, half, deep);
       gl.bindFramebuffer(gl.FRAMEBUFFER, map.into);
@@ -580,11 +640,11 @@ export class Drawn {
         this.call(w.made[2]);
       }
       if (this.flora) {
-        const own = this.flora.casts(map === near ? 'near' : 'far', map.seen, middle, half);
+        const own = this.flora.casts(map !== far ? 'near' : 'far', map.seen, middle, half);
         this.counted.triangles += own.triangles;
         this.counted.draws += own.draws;
       }
-      this.gorge?.casts(map.seen, middle, map === near, this.counted);
+      this.gorge?.casts(map.seen, middle, map !== far, this.counted);
       this.crown?.casts(map.seen, this.clockWas ?? 0, this.sharedWas ?? 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
@@ -609,7 +669,7 @@ export class Drawn {
     }
     const middle = [Math.round(eye[0] / 6) * 6, Math.round(eye[1] / 6) * 6, Math.round(eye[2] / 6) * 6], place = `${middle}${key}`;
     if (this.nearWas !== place) {
-      cast(near, NearHalf, middle, 260, 0);
+      cast(this.sharpened('near'), NearHalf, middle, 260, 0);
       this.nearWas = place;
     }
     this.shadowed = { triangles: this.counted.triangles - was.triangles, draws: this.counted.draws - was.draws };
@@ -663,6 +723,7 @@ export class Drawn {
   }
 
   frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0] }) {
+    if (this.gl.isContextLost()) return null;
     const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
@@ -694,9 +755,9 @@ export class Drawn {
     const all = {
       folkShade: this.shadows.folk.picture, folkSun: this.shadows.folk.seen, folks: folks ? 1 : 0,
       eye, clock, skyTurn, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds, disc: f.disc ?? 0, discTint: h.tint ?? h.sunLight, ember: [...(h.ember ?? [0, 0, 0]), h.ember ? 1 : 0], doorAt: f.sets?.door ?? [0, 0, 0], hearth: [...(f.sets?.hearth ?? [0, 0, 0]), f.sets ? 6 + 22 * Math.max(0, Math.min(1, t - 0.9)) : 0], stars: h.stars?.[0] ?? 0, firstStar: [...(f.sets?.first ?? [0, 1, 0]), h.stars?.[1] ?? 0], dotted: ((fov * Math.PI) / 180 / height) * 1.1, kindles: this.box ? 1 : 0, bounces: f.bounces ?? 0, ringed: f.coarse ? 1 : 0, ringShade: (f.coarse ? this.shadows.ring : this.shadows.near).picture, ringSun: this.shadows.ring?.seen ?? this.shadows.near.seen,
-      farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
+      farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.shadows.near.size, 1 / this.can.shade],
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared), keelAt: keel.at, keelLean: [...keel.way, keel.s, keel.c],
-      ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back, ...under?.given,
+      ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, sunk: -1e4, back: cam.back, ...under?.given,
     };
     if (this.crown) Object.assign(all, this.crown.told(all, t, shared), { tops: this.grids[0].colours, topsAt: this.grids[0].grid });
     if (this.peak) {
@@ -740,7 +801,7 @@ export class Drawn {
     this.whale?.draw(all, cam.seen, shared, this.counted);
     this.terns?.draw(all, cam.seen, shared, this.counted);
     this.roomed(all, cam.seen, eye, h);
-    this.grounded(all, cam.seen, eye, 0);
+    this.grounded({ ...all, sunk: under || eye[1] < f.water + 0.2 ? -1e4 : deep ? f.water - (deep.lowest ?? 1e4) : sea ? f.water - 0.6 : -1e4 }, cam.seen, eye, 0);
     this.snails?.left(all, eye, this.counted);
     this.shone(all);
     for (const o of also) o.draw(all, this.counted, this);
@@ -761,7 +822,7 @@ export class Drawn {
     }
     this.crown?.sea(all, cam, height, this.counted);
     this.crown?.water(all, still_, [width, height], this.counted);
-    if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
+    if (deep) deep.draw({ ...all, fineness: this.small ? this.can.sea : 1, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
     else if (sea) {
       const w = this.programs.water, g = this.grids[1];
       gl.useProgram(w.p);

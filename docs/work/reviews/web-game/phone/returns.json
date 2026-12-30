@@ -1,0 +1,19 @@
+{
+ "brief": 611,
+ "branch": "perf/web-game-phone",
+ "ready": true,
+ "page": null,
+ "look": ["dock.jpg", "fire.jpg", "sea.jpg"],
+ "wrong": [
+  "Still nobody has measured it on a real phone: every number of a phone here is worked out, and the measure was tried on made ones",
+  "Without the few lines of tools/web-game/phone/lines.patch in main.js the page keeps its old size and reloads when the card is lost (610)",
+  "By the fire at the finest measure the page draws 288,000 triangles, over its own budget of 245,000: the rooms are not counted in it",
+  "What stands near may change its form when the measure rises or falls, as it does while one walks today"
+ ],
+ "next": [
+  "610 lays lines.patch into its main.js, sound.js and heard.js",
+  "The #speed line from four or five real phones, one of them six years old, one an iPhone; then the measure's steps are set by them",
+  "Ten minutes in the hand on one iPhone and one plain Android: is it warm?"
+ ],
+ "ask": "Would you open the page at #speed on your own phone and send the one line it shows?"
+}
