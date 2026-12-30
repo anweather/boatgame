@@ -354,6 +354,24 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SongTextRpc(string text) => KeptText.Song.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
+    public void WordsTextRpc(byte[] told) => KeptText.Words.Told?.Invoke(TextPacked.Open(told));
+
+    public const float WordsEvery = 5f, WordsAgainEvery = 20f;
+    float nextWords, nextWordsAgain;
+    string wordsSent = "";
+
+    void TellWords()
+    {
+        if (!GameClock.Reached(nextWords)) return;
+        nextWords = GameClock.Next(WordsEvery);
+        string words = KeptText.Words.Saved;
+        if (words == wordsSent && !GameClock.Reached(nextWordsAgain)) return;
+        nextWordsAgain = GameClock.Next(WordsAgainEvery);
+        wordsSent = words;
+        WordsTextRpc(TextPacked.Pack(words));
+    }
+
+    [Rpc(SendTo.NotServer)]
     public void NewHomeTextRpc(string text) => KeptText.NewHomeDeeds.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
@@ -735,6 +753,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (IsServer)
         {
             NetDomains.Step();
+            TellWords();
             if (playersHurt.Value != HostRules.PlayersHurtPlayers) playersHurt.Value = HostRules.PlayersHurtPlayers;
             if (cast != null && cast.Begun)
             {
