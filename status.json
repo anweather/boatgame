@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T00:18:58-07:00",
+ "at": "2026-12-30T00:40:19-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "The Mac's big merge",
+   "line": "In main version",
+   "at": "2026-12-30T00:39:00-07:00",
+   "url": "https://github.com/anweather/boatgame/commits/develop"
+  },
+  {
    "title": "Castle island, second pass",
    "line": "Built, untried",
    "at": "2026-12-30T00:04:00-07:00",
@@ -148,12 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-29T21:02:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1770"
-  },
-  {
-   "title": "Castle town, round three",
-   "line": "Page updated",
-   "at": "2026-12-29T20:20:00-07:00",
-   "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV"
   }
  ]
 }
