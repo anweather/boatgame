@@ -1,4 +1,4 @@
-// The process that reads the health of the code from the compiler's own understanding (tools/work/health-slow.mjs): the web of types, the circles in it, classes that do several jobs, copied code, methods hard to follow, what is made or looked up every frame, and tests that assert nothing.
+// The process that reads the health of the code from the compiler's own understanding (tools/work/health-slow.mjs): the web of types, the circles in it, classes that do several jobs, copied code, methods hard to follow, what is made or looked up every frame, what the game throws away as it is played (Litter.cs), and tests that assert nothing.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -36,7 +36,7 @@ static class Health
     static readonly HashSet<string> FreshArrays = new("GetComponents GetComponentsInChildren GetComponentsInParent FindObjectsByType FindObjectsOfType FindGameObjectsWithTag".Split(' '));
     static readonly HashSet<string> FreshReads = new("vertices normals triangles uv uv2 colors colors32 tangents material materials sharedMaterials name tag touches".Split(' '));
 
-    static string Key(ISymbol symbol)
+    internal static string Key(ISymbol symbol)
     {
         symbol = symbol.OriginalDefinition;
         if (symbol is IMethodSymbol { ReducedFrom: { } full }) symbol = full.OriginalDefinition;
@@ -57,7 +57,7 @@ static class Health
 
     static bool FromUnity(ISymbol symbol) => (symbol.ContainingNamespace?.ToString() ?? "").StartsWith("UnityEngine", StringComparison.Ordinal);
 
-    static int LineOf(SyntaxNode node) => node.SyntaxTree.GetLineSpan(node.Span).StartLinePosition.Line + 1;
+    internal static int LineOf(SyntaxNode node) => node.SyntaxTree.GetLineSpan(node.Span).StartLinePosition.Line + 1;
 
     static bool Waits(StatementSyntax statement, bool root) => statement is IfStatementSyntax { Else: null } guard && Leaves(guard.Statement)
         && (!root || Last(guard.Statement) is not ReturnStatementSyntax || guard.Condition.DescendantNodesAndSelf().Any(n => n.Kind() is SyntaxKind.LessThanExpression or SyntaxKind.GreaterThanExpression or SyntaxKind.LessThanOrEqualExpression or SyntaxKind.GreaterThanOrEqualExpression or SyntaxKind.EqualsExpression));
@@ -195,6 +195,7 @@ static class Health
     {
         string path = Slashed(tree.FilePath);
         if (!modules.TryGetValue(path, out string module) || !Read.TryAdd(path, 0)) return;
+        Litter.Read(tree, model, path);
         foreach (var node in tree.GetRoot().DescendantNodes())
         {
             if (node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax && model.GetDeclaredSymbol(node) is INamedTypeSymbol type)
@@ -346,7 +347,7 @@ static class Health
         foreach (string call in asked.calls) ReadCall(call);
         var web = Web.Where(e => Homes.ContainsKey(e.Key.from) && Homes.ContainsKey(e.Key.to) && Homes[e.Key.from] != Homes[e.Key.to]).GroupBy(e => (from: Homes[e.Key.from], to: Homes[e.Key.to]))
             .Select(g => new { g.Key.from, g.Key.to, uses = g.Sum(e => e.Value.Uses), types = g.Select(e => e.Key.to).Distinct().Count(), most = g.GroupBy(e => TypeNames[e.Key.to]).OrderByDescending(t => t.Sum(e => e.Value.Uses)).First().Key });
-        return JsonSerializer.Serialize(new { call = "health", read = Read.Count, unread = modules.Keys.Where(p => !Read.ContainsKey(p)).ToArray(), web, circles = Circles(), jobs = Jobs, hard = Hard, frames = FrameWork(), copies = Copies(), silent = Silent(asked.tests) });
+        return JsonSerializer.Serialize(new { call = "health", read = Read.Count, unread = modules.Keys.Where(p => !Read.ContainsKey(p)).ToArray(), web, circles = Circles(), jobs = Jobs, hard = Hard, frames = FrameWork(), litter = Litter.Found(), copies = Copies(), silent = Silent(asked.tests) });
     }
 
     static void Main()

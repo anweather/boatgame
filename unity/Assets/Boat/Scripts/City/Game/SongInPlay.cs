@@ -127,13 +127,7 @@ public sealed class SongInPlay : MonoBehaviour
         Shared.Send.SongText(Told.Text());
     }
 
-    public static IEnumerable<(int id, Vector3 feet, Vector3 eyes, bool ashore, bool raised)> Crew()
-    {
-        var me = Crews.Here;
-        if (me != null) yield return (Shared.Me, me.transform.position, me.transform.position + Vector3.up * EyesUp, !me.Aboard && !me.Swimming, me.HandRaised);
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) yield return (c.Who, c.Feet, c.Eyes, !c.InWater && c.Deck == null, c.HandRaised);
-    }
+    public static CrewWalked Crew() => default;
 
     public static Vector3? NearestEyes(Vector3 to)
     {

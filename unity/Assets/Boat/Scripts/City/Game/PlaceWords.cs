@@ -95,8 +95,9 @@ public static class QuayTold
         if (stand == null) return s;
         (s.quay, s.quayHour, s.bundle) = (place, hourThere, bundle);
         float nearest = float.PositiveInfinity;
-        foreach (var c in crew)
+        for (int k = 0; k < crew.Count; k++)
         {
+            var c = crew[k];
             float off = Off(stand, c.feet);
             s.inEar |= off < Ear;
             if (off < nearest) (nearest, s.listener) = (off, c.id);

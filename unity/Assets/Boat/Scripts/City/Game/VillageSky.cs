@@ -23,9 +23,16 @@ public sealed class VillageSky
 
     public readonly List<Spell> rain = new(), fog = new();
 
-    public bool Wet(float t) => rain.Exists(s => s.Holds(t));
+    static bool Within(List<Spell> all, float t)
+    {
+        foreach (var s in all)
+            if (s.Holds(t)) return true;
+        return false;
+    }
 
-    public bool Foggy(float t) => fog.Exists(s => s.Holds(t));
+    public bool Wet(float t) => Within(rain, t);
+
+    public bool Foggy(float t) => Within(fog, t);
 
     public static double Begins(Vector2 at, int day, TalkSettings s) => (day - s.startHour / 24.0 - Warmth.DaysEast(at.x)) * s.daySeconds;
 

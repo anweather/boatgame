@@ -15,7 +15,7 @@ public interface ICastleStands
 
 public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 {
-    public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, HungMsAFrame = 2f, KeptTimes = 2.5f, SolidWithin = 260f;
+    public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, HungMsAFrame = 2f, SolidWithin = 260f;
 
     sealed class Hung
     {
@@ -41,6 +41,9 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     RaisedIsland raised;
     Transform root;
     readonly List<Hung> hung = new();
+    readonly CastleAtRest rest = new();
+    double hangsFrom;
+    System.Func<bool> late;
     System.Func<IslandPlan, bool> unlaidBefore;
     float nextLook;
     bool beside, broken;
@@ -211,28 +214,33 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 
     void Hang(Vector3 eye)
     {
+        if (rest.Rests(eye)) return;
         foreach (var h in hung) h.away = h.square.Away(eye);
-        hung.Sort((a, b) => a.away.CompareTo(b.away));
-        double from = GameClock.RealSeconds;
-        bool Late() => (GameClock.RealSeconds - from) * 1000.0 > HungMsAFrame;
+        hung.Sort(static (a, b) => a.away.CompareTo(b.away));
+        hangsFrom = GameClock.RealSeconds;
+        late ??= Late;
+        rest.Begin(eye);
         bool whole = true;
         foreach (var h in hung)
         {
             bool shown = true;
             foreach (int level in CastlePieces.Shown(h.away))
             {
-                if (!Late()) Level(h, level, Late);
+                if (!Late()) Level(h, level, late);
                 shown &= IsHung(h, level);
             }
             whole &= shown;
             if (shown) Show(h);
             if (!Late() && !h.stands) Stand(h);
             if (h.away < SolidWithin) whole &= h.stands;
+            rest.Saw(h.away, shown && h.stands);
         }
         if (!whole || Ready) return;
         Ready = true;
         Debug.Log($"CASTLE laid on its isle: {hung.Count} squares, {drawn.Materials} materials");
     }
+
+    bool Late() => (GameClock.RealSeconds - hangsFrom) * 1000.0 > HungMsAFrame;
 
     static bool IsHung(Hung h, int level) => h.levels[level] != null && h.skins[level] == h.square.skins[level].Count;
 
@@ -260,11 +268,9 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
             if (h.levels[level] == null) continue;
             bool on = System.Array.IndexOf(shown, level) >= 0;
             if (h.levels[level].gameObject.activeSelf != on) h.levels[level].gameObject.SetActive(on);
-            if (!on && h.away > KeptTimes * Till(level)) Dropped(h, level);
+            if (!on && h.away > CastleAtRest.KeptTimes * CastleAtRest.Till(level)) Dropped(h, level);
         }
     }
-
-    static float Till(int level) => level == CastlePieces.Hand ? CastleWeight.HandTo : level == CastlePieces.Near ? CastleWeight.NearTo : level == CastlePieces.Mid ? CastleWeight.MidTo : float.MaxValue;
 
     void Dropped(Hung h, int level)
     {
@@ -304,6 +310,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     {
         foreach (var h in hung) h.cooked?.Wait();
         hung.Clear();
+        rest.Stir();
         moves.Clear();
         if (root != null) Destroy(root.gameObject);
         drawn?.Drop();

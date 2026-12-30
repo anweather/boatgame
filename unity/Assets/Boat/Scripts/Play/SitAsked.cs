@@ -52,8 +52,9 @@ public sealed class SitAsked
                 Forgets(sat[i]);
                 sat.RemoveAt(i);
             }
-        foreach (var m in mates)
+        for (int k = 0; k < mates.Count; k++)
         {
+            var m = mates[k];
             if (!m.asks)
             {
                 up += m.told ? 101 : 100;
@@ -117,8 +118,8 @@ public sealed class SitAsked
 
     static bool Asks(IReadOnlyList<Mate> mates, int id)
     {
-        foreach (var m in mates)
-            if (m.id == id) return m.asks;
+        for (int k = 0; k < mates.Count; k++)
+            if (mates[k].id == id) return mates[k].asks;
         return false;
     }
 }

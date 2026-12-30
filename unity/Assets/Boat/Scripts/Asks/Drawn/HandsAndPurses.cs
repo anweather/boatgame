@@ -11,6 +11,15 @@ public sealed class HandsAndPurses : MonoBehaviour
     {
         public string key;
         public Transform at;
+        int count;
+        string id;
+
+        public bool Is(bool there, int count, string id = null)
+        {
+            if (there ? key != null && count == this.count && id == this.id : key == null) return true;
+            (this.count, this.id) = (count, id);
+            return false;
+        }
 
         public void Be(string wanted, Transform under, System.Action<KitRecipe> make)
         {
@@ -68,13 +77,6 @@ public sealed class HandsAndPurses : MonoBehaviour
     public int Hand => open.Hand;
 
     public static Vector3 HipOf(Vector3 hips, Quaternion facing, bool own) => hips + facing * (own ? PurseThings.OwnAtHip : PurseThings.AtHip);
-
-    public static IEnumerable<(int who, string key, bool own, Vector3 feet, int hand)> Everybody()
-    {
-        if (Crews.Here is { } me) yield return (Shared.Me, OwnRafts.MyKey, true, me.transform.position, me.PurseHand);
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) yield return (c.Who, c.Key, false, c.Feet, c.PurseHand);
-    }
 
     static bool Body(int who, bool own, int hand, out Vector3 hips, out Quaternion facing, out Vector3 palm, out Vector3 up)
     {
@@ -147,7 +149,7 @@ public sealed class HandsAndPurses : MonoBehaviour
             pointed = true;
         }
         if (open.Hand < 0 && did != OpenHand.Did.LetGo) return false;
-        foreach (var p in prices) over.Add(p);
+        for (int k = 0; k < prices.Count; k++) over.Add(prices[k]);
         int on = TradeHands.Best(over, eye, me.ArmsReach + TradeHands.Reach, out _);
         if (on < 0) return false;
         if (did == OpenHand.Did.LetGo)
@@ -176,8 +178,9 @@ public sealed class HandsAndPurses : MonoBehaviour
     void People(Vector3 eye)
     {
         foreach (var s in crew.Values) s.seen = false;
-        foreach (var (who, key, own, feet, hand) in Everybody())
+        foreach (var one in new CrewWalked())
         {
+            var (who, key, own, feet, hand) = (one.id, one.key, one.own, one.feet, one.purse);
             if (key == null) continue;
             if (!crew.TryGetValue(key, out var s)) crew[key] = s = new Someone { was = feet };
             s.seen = true;
@@ -192,7 +195,7 @@ public sealed class HandsAndPurses : MonoBehaviour
             if (dt > 0f) s.pace = Mathf.Lerp(s.pace, Mathf.Min((feet - s.was).magnitude / dt, 8f), 1f - Mathf.Exp(-dt / 0.2f));
             s.was = feet;
             int fill = body && hand < 0 ? PurseThings.Fill(coins) : 0;
-            s.bag.Be(fill > 0 ? "purse " + fill : null, transform, r => PurseThings.Purse(r, fill));
+            if (!s.bag.Is(fill > 0, fill)) Bag(s.bag, fill);
             if (s.bag.at != null)
             {
                 s.swing = Mathf.Sin(GameClock.Time * Mathf.PI / StepsEvery) * Mathf.Clamp01(s.pace / RunsFrom) * 14f;
@@ -204,7 +207,7 @@ public sealed class HandsAndPurses : MonoBehaviour
                 }
             }
             bool shows = body && hand >= 0;
-            s.palm.Be(shows ? "palm " + coins : null, transform, r => PurseThings.Palm(r, coins));
+            if (!s.palm.Is(shows, coins)) Palm(s.palm, shows, coins);
             if (!shows || s.palm.at == null) continue;
             s.palm.at.SetPositionAndRotation(palm + up * PurseThings.OverPalm, Quaternion.LookRotation(OpenPalm.Fingers(hand, facing, up), up));
             if (!own && coins > 0) all.Add(new TradeHands.On(palm, PalmRound, new TradeDeed(TradeAct.FromPalm, 0, key, 0, 0, 0, 0)));
@@ -219,6 +222,25 @@ public sealed class HandsAndPurses : MonoBehaviour
             crew.Remove(key);
         }
     }
+
+    void Bag(Drawn bag, int fill) => bag.Be(fill > 0 ? "purse " + fill : null, transform, r => PurseThings.Purse(r, fill));
+
+    void Palm(Drawn palm, bool shows, int coins) => palm.Be(shows ? "palm " + coins : null, transform, r => PurseThings.Palm(r, coins));
+
+    static void Lid(Box b, int coins, bool up, bool ships) =>
+        b.shut.Be(up ? "chest up " + coins : "chest shut", b.root, r => PurseThings.Chest(r, coins, up, ships ? CityLooks.DarkWood : CityLooks.WornPlank, ships ? RigShapes.Iron : CityLooks.Drift));
+
+    void InHand(Drawn d, Ask job, bool pays) => d.Be(pays ? "pay " + job.reward.coins : "token " + job.id, transform, r =>
+    {
+        if (pays) PurseThings.Palm(r, job.reward.coins);
+        else TradeThings.InAPalm(r, new AskToken(job, GameClock.World));
+    });
+
+    void Mat(Drawn d, int person, TradeFrame mat) => d.Be("their mat " + person, transform, r => TradeThings.Mat(r, new TradeMat(Vector3.up * 0.01f, HoardPlaces.MatWide, HoardPlaces.MatDeep, (x, z) =>
+    {
+        var p = mat.Point(new Vector3(x, 0f, z));
+        return plan.Ground(new Vector2(p.x, p.z)) - mat.at.y;
+    }), CityLooks.Pandanus, CityLooks.Madder, person));
 
     static void Heard(int coins, Vector3 at)
     {
@@ -250,7 +272,7 @@ public sealed class HandsAndPurses : MonoBehaviour
             (b.coins, b.up) = (coins, up);
             if (!near) continue;
             bool ships = k == CrewHoards.Strongbox;
-            b.shut.Be(up ? "chest up " + coins : "chest shut", b.root, r => PurseThings.Chest(r, coins, up, ships ? CityLooks.DarkWood : CityLooks.WornPlank, ships ? RigShapes.Iron : CityLooks.Drift));
+            if (!b.shut.Is(true, up ? coins : -1)) Lid(b, coins, up, ships);
             var top = b.root.TransformPoint(up ? PurseThings.CoinsAt : new Vector3(0f, PurseThings.ChestHigh, 0f));
             all.Add(new TradeHands.On(top, LidRound, new TradeDeed(up ? TradeAct.Fill : TradeAct.Lid, k, "", 0, 0, 0, 0), true));
             if (up) over.Add(new TradeHands.On(top, LidRound, new TradeDeed(TradeAct.Pour, k, "", 0, 0, 0, 0)));
@@ -277,12 +299,14 @@ public sealed class HandsAndPurses : MonoBehaviour
         mat = default;
         var folk = VillageHands.Home.Folk;
         if (plan == null || folk == null || person < 0 || person >= folk.people.Count) return false;
-        matAt ??= LowWork.Run(() => HoardPlaces.Mats(plan, folk.town));
+        matAt ??= MatsOf(folk);
         int home = folk.town.homes.IndexOf(folk.people[person].home);
         if (home < 0 || !matAt.IsCompletedSuccessfully || home >= matAt.Result.Length) return false;
         mat = matAt.Result[home];
         return true;
     }
+
+    System.Threading.Tasks.Task<TradeFrame[]> MatsOf(Folk folk) => LowWork.Run(() => HoardPlaces.Mats(plan, folk.town));
 
     void Villagers(Vector3 eye)
     {
@@ -293,11 +317,7 @@ public sealed class HandsAndPurses : MonoBehaviour
             if (job == null || palm.pays != (job.state == AskState.Done) || job.state == AskState.Taken) continue;
             if (!held.TryGetValue(person, out var d)) held[person] = d = new Drawn();
             put.Add(person);
-            d.Be(palm.pays ? "pay " + job.reward.coins : "token " + job.id, transform, r =>
-            {
-                if (palm.pays) PurseThings.Palm(r, job.reward.coins);
-                else TradeThings.InAPalm(r, new AskToken(job, GameClock.World));
-            });
+            if (!d.Is(true, palm.pays ? job.reward.coins : -1, palm.pays ? null : job.id)) InHand(d, job, palm.pays);
             var ahead = Vector3.ProjectOnPlane(palm.ahead, palm.up).normalized;
             if (d.at != null) d.at.SetPositionAndRotation(palm.at + palm.up * PurseThings.OverPalm, Quaternion.LookRotation(ahead, palm.up));
             all.Add(new TradeHands.On(palm.at, PalmRound, new TradeDeed(TradeAct.Hand, 0, job.id, 0, 0, 0, 0)));
@@ -311,11 +331,7 @@ public sealed class HandsAndPurses : MonoBehaviour
             if (job.state != AskState.Taken || !MatOf(person, out var mat) || (mat.at - eye).sqrMagnitude > SeenTo * SeenTo) continue;
             if (!mats.TryGetValue(person, out var d)) mats[person] = d = new Drawn();
             put.Add(person);
-            d.Be("their mat " + person, transform, r => TradeThings.Mat(r, new TradeMat(Vector3.up * 0.01f, HoardPlaces.MatWide, HoardPlaces.MatDeep, (x, z) =>
-            {
-                var p = mat.Point(new Vector3(x, 0f, z));
-                return plan.Ground(new Vector2(p.x, p.z)) - mat.at.y;
-            }), CityLooks.Pandanus, CityLooks.Madder, person));
+            if (!d.Is(true, person)) Mat(d, person, mat);
             if (d.at != null) d.at.SetPositionAndRotation(mat.at, mat.Way);
         }
         foreach (var d in mats)

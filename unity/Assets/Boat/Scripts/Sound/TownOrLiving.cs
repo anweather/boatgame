@@ -9,8 +9,8 @@ public static class TownOrLiving
 
     public static bool At(Vector3 place, float within)
     {
-        foreach (var p in Living.Here)
-            if ((p.Middle - place).magnitude < within + p.Reach) return true;
+        for (int k = 0; k < Living.Here.Count; k++)
+            if ((Living.Here[k].Middle - place).magnitude < within + Living.Here[k].Reach) return true;
         return false;
     }
 }

@@ -22,21 +22,7 @@ public static class CrowdCost
 
     public static float Abed(float metres) => metres > AbedShown ? float.PositiveInfinity : metres > AbedWhole ? Mathf.Max(metres, Near + 0.01f) : metres;
 
-    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres, bool low = false)
-    {
-        float near = low ? LowNear : Near;
-        int most = low ? LowMostWhole : MostWhole;
-        var order = new List<int>();
-        for (int i = 0; i < metres.Count; i++) order.Add(i);
-        order.Sort((a, b) => metres[a] != metres[b] ? metres[a].CompareTo(metres[b]) : a.CompareTo(b));
-        var levels = new CrowdLevel[metres.Count];
-        for (int k = 0; k < order.Count; k++)
-        {
-            float m = metres[order[k]];
-            levels[order[k]] = m > Shown ? CrowdLevel.None : m <= near && k < most ? CrowdLevel.Whole : m <= Baked || k < MostFarOff ? CrowdLevel.Baked : CrowdLevel.Plain;
-        }
-        return new List<CrowdLevel>(levels);
-    }
+    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres, bool low = false) => new CrowdLevels().Of(metres, low);
 
     public static CrowdBill Bill(IReadOnlyList<float> metres, IReadOnlyList<string> builds, IReadOnlyDictionary<string, CrowdMesh> meshes, int wholeVertices, int wholeTriangles, int bytesABuild, int things)
     {
@@ -76,5 +62,43 @@ public static class CrowdCost
         bill.shadowDraws = used.Count + under.Count;
         bill.bytes = (long)all.Count * bytesABuild;
         return bill;
+    }
+}
+
+public sealed class CrowdLevels
+{
+    readonly List<int> order = new();
+    readonly List<CrowdLevel> levels = new();
+
+    static bool After(IReadOnlyList<float> metres, int a, int b) => metres[a] != metres[b] ? metres[a].CompareTo(metres[b]) > 0 : a > b;
+
+    public static void NearestFirst(IReadOnlyList<float> metres, List<int> order)
+    {
+        for (int k = 1; k < order.Count; k++)
+        {
+            int one = order[k], at = k;
+            for (; at > 0 && After(metres, order[at - 1], one); at--) order[at] = order[at - 1];
+            order[at] = one;
+        }
+    }
+
+    public List<CrowdLevel> Of(IReadOnlyList<float> metres, bool low = false)
+    {
+        float near = low ? CrowdCost.LowNear : CrowdCost.Near;
+        int most = low ? CrowdCost.LowMostWhole : CrowdCost.MostWhole;
+        if (order.Count != metres.Count)
+        {
+            order.Clear();
+            for (int i = 0; i < metres.Count; i++) order.Add(i);
+        }
+        NearestFirst(metres, order);
+        levels.Clear();
+        for (int i = 0; i < metres.Count; i++) levels.Add(CrowdLevel.None);
+        for (int k = 0; k < order.Count; k++)
+        {
+            float m = metres[order[k]];
+            levels[order[k]] = m > CrowdCost.Shown ? CrowdLevel.None : m <= near && k < most ? CrowdLevel.Whole : m <= CrowdCost.Baked || k < CrowdCost.MostFarOff ? CrowdLevel.Baked : CrowdLevel.Plain;
+        }
+        return levels;
     }
 }

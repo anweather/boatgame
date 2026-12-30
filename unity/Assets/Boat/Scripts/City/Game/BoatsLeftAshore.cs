@@ -209,6 +209,20 @@ public sealed class BoatsLeftAshore : IRemembersTime
         now = double.NaN;
     }
 
+    bool Pulled(BoatLeftAshore b)
+    {
+        foreach (var p in pulls)
+            if (p.boat == b) return true;
+        return false;
+    }
+
+    bool PullsOne(LivePerson one)
+    {
+        foreach (var p in pulls)
+            if (p.who == one) return true;
+        return false;
+    }
+
     public void Hands(LiveVillage village, float t, double world, Func<BoatLeftAshore, IReadOnlyList<int>> own)
     {
         if (village != asked)
@@ -229,11 +243,11 @@ public sealed class BoatsLeftAshore : IRemembersTime
         float from = (Mathf.Ceil(t / BoatPull.Beat) + 1f) * BoatPull.Beat;
         foreach (var b in boats)
         {
-            if (!b.Astray || pulls.Exists(p => p.boat == b)) continue;
+            if (!b.Astray || Pulled(b)) continue;
             foreach (int who in own(b))
             {
                 var one = village.life.people[who];
-                if (pulls.Exists(p => p.who == one)) continue;
+                if (PullsOne(one)) continue;
                 var pull = new BoatPull { boat = b, who = one, from = b.At, fromTurn = b.Turn };
                 if (!CanoeHands.Pulls(village, one, from, pull)) continue;
                 pulls.Add(pull);

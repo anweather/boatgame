@@ -79,8 +79,8 @@ public class StormRoguesComing : MonoBehaviour
         crewedNames.Clear();
         strengths.Clear();
         toPeaks.Clear();
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.Crew.Count > 0 && !b.Stowed)
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.Crew.Count > 0 && !b.Stowed)
             {
                 crewed.Add(b);
                 crewedNames.Add(b.name);

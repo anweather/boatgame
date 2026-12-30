@@ -90,7 +90,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
             return;
         }
         rope ??= ShoreLineShown.Begin(transform);
-        rope.Lay(Lies().World(ShoreLine.AtTheBow), shore, Told.land.inland, Ground.sea, Height);
+        rope.Lay(Lies().World(ShoreLine.AtTheBow), shore, Told.land.inland, Ground.sea, height);
     }
 
     static Boat Ship => OwnRafts.TheShip is { Stowed: false } ship && ship.gameObject.activeInHierarchy ? ship : null;
@@ -146,6 +146,8 @@ public sealed partial class AboardInPlay : MonoBehaviour
     }
 
     static float Heel(Transform ship) => DeckSway.Lean(ship.rotation).y * Mathf.Rad2Deg;
+
+    static readonly System.Func<Vector2, float> height = Height;
 
     static float Height(Vector2 xz) => GroundHere.Now?.HeightAt(xz) ?? GroundHere.NoGround;
 

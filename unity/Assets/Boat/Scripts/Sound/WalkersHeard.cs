@@ -23,7 +23,7 @@ public sealed class WalkersHeard
     int shuffles;
     FootOn restOn;
 
-    public IEnumerable<Walker> All => all.Values;
+    public Dictionary<int, Walker>.ValueCollection All => all.Values;
     public int Rest { get; private set; }
     public Vector3 RestAt { get; private set; }
 

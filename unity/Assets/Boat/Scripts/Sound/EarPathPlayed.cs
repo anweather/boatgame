@@ -12,7 +12,7 @@ public class EarPathPlayed : MonoBehaviour
     public EarWant echo;
     public AllRound bed;
 
-    EarPath path;
+    EarPath path, spare, heard;
     EarWant want = EarWant.Off;
     readonly object gate = new();
     float[] mono = new float[0], room = new float[0];
@@ -30,8 +30,12 @@ public class EarPathPlayed : MonoBehaviour
 
     public void Again()
     {
-        var fresh = new EarPath(AudioSettings.outputSampleRate, NewSounds.EarsOnSpeakers);
-        lock (gate) path = fresh;
+        int rate = AudioSettings.outputSampleRate;
+        EarPath fresh;
+        lock (gate) fresh = spare != null && spare != heard && spare.Fits(rate, NewSounds.EarsOnSpeakers) ? spare : null;
+        if (fresh == null) fresh = new EarPath(rate, NewSounds.EarsOnSpeakers);
+        else fresh.Forget();
+        lock (gate) (path, spare) = (fresh, path);
     }
 
     void OnAudioFilterRead(float[] data, int channels)
@@ -47,7 +51,7 @@ public class EarPathPlayed : MonoBehaviour
         lock (gate)
         {
             now = want;
-            by = path;
+            by = heard = path;
         }
         if (by == null) return;
         float whole = 1f / (channels * EarPath.Pan);
@@ -61,5 +65,6 @@ public class EarPathPlayed : MonoBehaviour
         System.Array.Clear(data, 0, data.Length);
         by.Add(mono, frames, data, channels, now, room);
         RoomPlayed.Send(room, frames);
+        lock (gate) heard = null;
     }
 }

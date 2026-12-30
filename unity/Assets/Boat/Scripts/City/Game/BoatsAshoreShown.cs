@@ -51,11 +51,18 @@ public sealed class BoatsAshoreShown : MonoBehaviour
         return (SolidTrunks.Out(at) - at).sqrMagnitude < 1e-4f;
     }
 
+    bool Reaches(SeaFlood f)
+    {
+        foreach (var b in rule.boats)
+            if ((b.home - f.at).magnitude < f.radius + Reach) return true;
+        return false;
+    }
+
     void Update()
     {
         using var cost = Cost.Of("BoatsAshoreShown.Update");
-        foreach (var f in SeaFloods.Running)
-            if (!f.Over(GameClock.World) && rule.boats.Exists(b => (b.home - f.at).magnitude < f.radius + Reach)) rule.Comes(f);
+        for (int k = 0; k < SeaFloods.Running.Count; k++)
+            if (SeaFloods.Running[k] is var f && !f.Over(GameClock.World) && Reaches(f)) rule.Comes(f);
         if (rule.Quiet)
         {
             if (astray) Lay();

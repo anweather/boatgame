@@ -15,7 +15,7 @@ public static class FacesNear
 
     static readonly Dictionary<object, List<FaceNear>> all = new();
 
-    public static IEnumerable<List<FaceNear>> All => all.Values;
+    public static Dictionary<object, List<FaceNear>>.ValueCollection All => all.Values;
 
     public static void Stand(object whose, List<FaceNear> faces)
     {

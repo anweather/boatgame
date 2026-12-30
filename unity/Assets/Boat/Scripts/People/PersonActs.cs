@@ -19,6 +19,10 @@ public sealed class PersonAct
     public float much = 0.2f;
     public bool speaks, atWork, child, once, grounds;
 
+    string does;
+
+    public string Does => does ??= name.IndexOf(',') is >= 0 and var comma ? name.Substring(0, comma) : name;
+
     public bool Seated => posture is Posture.Seat || movesSeat >= 0f;
 }
 

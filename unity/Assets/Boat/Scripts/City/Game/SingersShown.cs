@@ -3,7 +3,7 @@ using System.Globalization;
 using UnityEngine;
 
 // The singers of the old song in the sailing world (behind -song-in-pieces, with -people and the made village; SingersAlive, SongInPlay), drawn as the home village's people are, with their bodies and moves (VillagePeople.Like): on their city's quay (SongQuays), on their bundle by the gangway and on the boat it was carried onto, and at home. Their singing and humming go out from their mouths wherever these are, their words to the player they speak to and to nobody else. The machine that decides lays the bundle out, takes it in, and says what it sees of all this (SongSeen).
-public sealed class SingersShown : VillagePeople
+public sealed partial class SingersShown : VillagePeople
 {
     public const float Ear = QuayTold.Ear, Raises = 4.5f, HeardWithin = 100f, HumEvery = 52f, HumsWithin = 40f, FloatsAway = 25f, Between = 0.9f, ComesUpFrom = 80f;
     const int VillagePeopleNow = 24;
@@ -89,7 +89,7 @@ public sealed class SingersShown : VillagePeople
     public static LiveNow StoodHere(int who)
     {
         if (instance == null || instance.alive == null || Song?.Told is not { } told) return default;
-        var came = SingersAlive.InOrder(told.story);
+        var came = cameHome.Of(told.story);
         int k = who - CarryPlan.People;
         return k < 0 || k >= came.Count ? default : instance.alive.Now(instance.alive.IndexOf(came[k]), instance.now, GameClock.World, instance.hour, told, null, default, null);
     }
@@ -97,7 +97,7 @@ public sealed class SingersShown : VillagePeople
     int Carried(int person, SongTold told)
     {
         if (!VillagePeople.Elsewhere || !alive.AtHome(person, told)) return -1;
-        int k = SingersAlive.InOrder(told.story).IndexOf(alive.cities[person].place);
+        int k = cameHome.Of(told.story).IndexOf(alive.cities[person].place);
         return k < CarryPlan.Singers ? CarryPlan.People + k : -1;
     }
 
@@ -112,7 +112,7 @@ public sealed class SingersShown : VillagePeople
     public static (Vector3 at, CitySinger who, int line)? First()
     {
         if (instance == null || instance.alive == null || Song?.Told is not { } told) return null;
-        var came = SingersAlive.InOrder(told.story);
+        var came = cameHome.Of(told.story);
         int i = came.Count == 0 ? -1 : instance.alive.IndexOf(came[0]);
         return i >= 0 && instance.mouths.TryGetValue(i, out var at) ? (at, instance.alive.singers[i], SongPieces.LineOf(told.story.keepers, came[0])) : null;
     }
@@ -155,17 +155,24 @@ public sealed class SingersShown : VillagePeople
         }
         now = t;
         hour = alive.HourAt(t);
-        alive.DayBegan = _ => world - t;
+        alive.DayBegan = whenDayBegan ??= _ => GameClock.World - now;
         Sees(told);
-        alive.Settles(told, (int)TalkSettings.Default.Day(world, World.HomeCentre), place => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null, VillagePeople.Storm?.Invoke(), VillagePeople.Storm?.Invoke() != null ? StormHours((int)TalkSettings.Default.Day(world, World.HomeCentre)) : null);
+        alive.Settles(told, (int)TalkSettings.Default.Day(world, World.HomeCentre), cameFrom ??= CameFrom, VillagePeople.Storm?.Invoke(), VillagePeople.Storm?.Invoke() != null ? StormHours((int)TalkSettings.Default.Day(world, World.HomeCentre)) : null);
         AtTheFire(told, t, world);
         things ??= new GuestThingsShown(transform);
         things.Step(alive, told, (int)TalkSettings.Default.Day(world, World.HomeCentre), alive.sky, t, hour, world, Here);
         Sound(told, world);
         Speak(told, t, world);
-        Song.AtTheQuay = Seen;
+        Song.AtTheQuay = seenThere ??= Seen;
         if (Shared.Keeper) Bundles(told);
     }
+
+    System.Func<double, double> whenDayBegan;
+    System.Func<int, Vector2?> cameFrom;
+    System.Func<SongSeen, SongSeen> seenThere;
+    static readonly CameHome cameHome = new();
+
+    Vector2? CameFrom(int place) => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null;
 
     void AtTheFire(SongTold told, float t, double world)
     {
@@ -177,9 +184,11 @@ public sealed class SingersShown : VillagePeople
         }
         if (told.fireAt == fireAt) return;
         fireAt = told.fireAt;
-        alive.Fire.BringerOf = line => alive.IndexOf(told.story.VoiceOf(line));
+        SungBy(told.story);
         alive.Fire.Begins(told.fire, t - (float)(world - fireAt));
     }
+
+    void SungBy(SongStory story) => alive.Fire.BringerOf = line => alive.IndexOf(story.VoiceOf(line));
 
     void Sees(SongTold told)
     {
@@ -195,7 +204,7 @@ public sealed class SingersShown : VillagePeople
             lastTop = b.On.transform.InverseTransformPoint(b.transform.position + Vector3.up * (GuestsBundle.High * 0.5f));
         }
         if (lastBoat != null && LandFaces.Gone(lastBoat)) lastBoat = null;
-        foreach (int place in told.story.Heard.Aboard.Values)
+        foreach (int place in told.story.Heard.PlacesAboard)
             if (DeckOf(place).there) landedFrom[place] = new Vector2(DeckOf(place).top.x, DeckOf(place).top.z);
     }
 
@@ -225,7 +234,7 @@ public sealed class SingersShown : VillagePeople
 
     Loose Bundle(SongTold told)
     {
-        foreach (int place in told.story.Heard.Aboard.Values)
+        foreach (int place in told.story.Heard.PlacesAboard)
             if (BundleOf(alive.IndexOf(place)) is { } b) return b;
         return null;
     }
@@ -263,80 +272,31 @@ public sealed class SingersShown : VillagePeople
     void Sound(SongTold told, double world)
     {
         for (int i = 0; i < alive.cities.Count; i++)
-        {
-            if (!mouths.TryGetValue(i, out var at) || (at - Here).magnitude > HeardWithin) continue;
-            var singer = alive.singers[i];
-            int line = SongPieces.LineOf(told.story.keepers, alive.cities[i].place), who = i;
-            bool aboard = false;
-            foreach (int p in told.story.Heard.Aboard.Values) aboard |= p == alive.cities[i].place;
-            long key;
-            float since;
-            bool sung;
-            if (alive.Sings(i, told, world, HourOf(i)))
-            {
-                var n = QuaySong.Now(line, alive.SungSince(i, told, world));
-                (key, since, sung, line) = (n.round * 2L + (n.sung ? 0 : 1), alive.SungSince(i, told, world) - n.from, n.sung, n.line);
-            }
-            else if (aboard && (at - Here).magnitude < HumsWithin) (key, since, sung) = (-2L - (long)(world / HumEvery), (float)(world % HumEvery), false);
-            else continue;
-            if (sungKey.TryGetValue(i, out long was) && was == key) continue;
-            sungKey[i] = key;
-            SungHere.Sings(new SungLine { line = line, how = sung ? SungAs.Alone : SungAs.Hummed, mouth = MouthOf(singer), old = singer.age == AgeBand.Old, child = singer.age == AgeBand.Child, loud = aboard ? 0.35f : 1f }, () => mouths.TryGetValue(who, out var m) ? m : at, since);
-        }
+            if (mouths.TryGetValue(i, out var at) && (at - Here).magnitude <= HeardWithin) Sound(told, world, i, at);
     }
 
-    string NameOf(string cast) => typeof(HomeCast).GetField(cast)?.GetValue(null) is int k ? alive.home.life.people[k].name : cast;
-
-    void Speak(SongTold told, float t, double world)
+    void Sound(SongTold told, double world, int i, Vector3 at)
     {
-        words.RemoveAll(w => t > w.from + WordsLaid.Lasts(w.line.words, w.seconds) + 1f || t < w.from - 60f);
-        foreach (var w in told.said.Values)
+        var singer = alive.singers[i];
+        int line = SongPieces.LineOf(told.story.keepers, alive.cities[i].place);
+        bool aboard = false;
+        foreach (int p in told.story.Heard.PlacesAboard) aboard |= p == alive.cities[i].place;
+        long key;
+        float since;
+        bool sung;
+        if (alive.Sings(i, told, world, HourOf(i)))
         {
-            int i = alive.IndexOf(w.place);
-            if (i < 0 || world < w.at || heardAt.TryGetValue(w.place, out double was) && was == w.at) continue;
-            heardAt[w.place] = w.at;
-            if (world - w.at > SongKeeping.SaysFor || !mouths.TryGetValue(i, out var mouth)) continue;
-            var from = World.Of(new Vector2(mouth.x, mouth.z));
-            var spoken = new SpokenWhen { part = SpokenWhen.PartAt(hour), sign = alive.sky?.At(hour) ?? TalkSign.Fair, evening = (int)TalkSettings.Default.Day(world, World.HomeCentre) };
-            float at = t - (float)(world - w.at);
-            foreach (string said in SongWay.Lines(alive.singers[i], w, from, alive.cities, VillagePeopleNow + told.story.HomeOn.Count - 1, spoken, NameOf, TalkSettings.InPlay))
-            {
-                var line = new TalkLine { kind = TalkKind.Own, who = speakers[i], moment = (long)w.at + words.Count, words = said };
-                var beats = Murmur.Said(line);
-                float seconds = Murmur.Seconds(beats);
-                words.Add(new TalkShown.Spoken { person = i, to = w.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = at, seconds = seconds, read = true });
-                Hums.Said(TalkHum.Of(line, MouthOf(alive.singers[i])), () => mouths.TryGetValue(i, out var m) ? m : mouth, t - at);
-                at += seconds + Between;
-            }
+            var n = QuaySong.Now(line, alive.SungSince(i, told, world));
+            (key, since, sung, line) = (n.round * 2L + (n.sung ? 0 : 1), alive.SungSince(i, told, world) - n.from, n.sung, n.line);
         }
-        Finds(told, t);
-        var eye = Camera.main;
-        if (letters != null && eye != null) letters.Draw(Read(t), t, who => mouths.TryGetValue(who, out var m) ? m : (Vector3?)null, eye.transform.position, eye.transform.forward);
+        else if (aboard && (at - Here).magnitude < HumsWithin) (key, since, sung) = (-2L - (long)(world / HumEvery), (float)(world % HumEvery), false);
+        else return;
+        if (sungKey.TryGetValue(i, out long was) && was == key) return;
+        sungKey[i] = key;
+        SungHere.Sings(new SungLine { line = line, how = sung ? SungAs.Alone : SungAs.Hummed, mouth = MouthOf(singer), old = singer.age == AgeBand.Old, child = singer.age == AgeBand.Child, loud = aboard ? 0.35f : 1f }, MouthOf(i, at), since);
     }
 
-    void Finds(SongTold told, float t)
-    {
-        int now = 0;
-        for (int line = 0; line < SongPieces.Lines; line++)
-            if (told.story.Heard.Knows(line)) now |= 1 << line;
-        int fresh = known < 0 ? 0 : now & ~known;
-        known = now;
-        for (int line = 0; line < SongPieces.Lines; line++)
-        {
-            if ((fresh & 1 << line) == 0) continue;
-            int i = alive.IndexOf(told.story.VoiceOf(line));
-            if (i < 0 || !mouths.TryGetValue(i, out var mouth) || (mouth - Here).magnitude > Ear) continue;
-            var said = new TalkLine { kind = TalkKind.Own, who = speakers[i], moment = 1628 + line, words = OldSong.Words[line] };
-            var beats = Murmur.Said(said);
-            words.Add(new TalkShown.Spoken { person = i, to = Shared.Me, line = said, beats = beats, mouth = new List<VoiceBeat>(), from = t, seconds = Murmur.Seconds(beats), read = true, moment = SpecialMoment.SongLineFound });
-        }
-    }
-
-    IEnumerable<(TalkShown.Spoken said, float shown)> Read(float t)
-    {
-        foreach (var w in words)
-            if (w.to == Shared.Me && t >= w.from && TalkShown.StillRead(w, t, false) is > 0f and var shown) yield return (w, shown);
-    }
+    System.Func<Vector3> MouthOf(int who, Vector3 at) => () => mouths.TryGetValue(who, out var m) ? m : at;
 
     SongSeen Seen(SongSeen s)
     {
@@ -367,7 +327,7 @@ public sealed class SingersShown : VillagePeople
             int place = alive.cities[i].place;
             var b = BundleOf(i);
             bool aboard = false;
-            foreach (int p in story.Heard.Aboard.Values) aboard |= p == place;
+            foreach (int p in story.Heard.PlacesAboard) aboard |= p == place;
             if (story.Waits == place && place == askedAt && asked is { } stand)
             {
                 bool there = told.moments.TryGetValue(place, out var m) && GameClock.World - m.at > (stand.gangway - stand.seat).magnitude / SingersAlive.Walks;

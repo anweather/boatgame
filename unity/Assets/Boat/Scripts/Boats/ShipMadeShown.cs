@@ -27,6 +27,7 @@ public sealed class ShipMadeShown
 
     readonly Boat boat;
     readonly ShipLook look;
+    System.Func<int, bool> fallen;
     readonly ShipStory story;
     readonly ShipLampsShown lamps;
     readonly bool[] rooms = new bool[ShipRooms.Count];
@@ -202,7 +203,7 @@ public sealed class ShipMadeShown
         }
         foreach (var p in pennants) if (p != null) p.localRotation = boat.Rig.PennantTurn;
         Sewn();
-        lamps.Step(eye, night, rooms, look.MastFallen);
+        lamps.Step(eye, night, rooms, fallen ??= look.MastFallen);
     }
 
     bool Off(ShipLaid.Part p)

@@ -68,9 +68,7 @@ public class GamePost : MonoBehaviour
 
     bool LookedAt(Transform eye, float reach)
     {
-        foreach (var at in new[] { Top, (BarFrom + BarTo) * 0.5f })
-            if (Pointing.AtPoint(eye.position, eye.forward, reach, at, Round)) return true;
-        return false;
+        return Pointing.AtPoint(eye.position, eye.forward, reach, Top, Round) || Pointing.AtPoint(eye.position, eye.forward, reach, (BarFrom + BarTo) * 0.5f, Round);
     }
 
     void Update()

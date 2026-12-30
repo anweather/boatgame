@@ -111,6 +111,34 @@ public class WhatItDoesTests
     }
 
     [Test]
+    public void AThingAtRestAsksTheSeaSeldomAndIsAsWetAsOneThatAsksAtEveryFrame([Values(-0.6f, 0.4f, 1.2f, 2.6f, 4f)] float lies, [Values] bool bucket)
+    {
+        float full = 0f, fullAlways = 0f, was = 0f;
+        double when = double.NegativeInfinity;
+        int asks = 0;
+        const int Frames = 60 * 60;
+        for (int f = 0; f < Frames; f++)
+        {
+            double now = f / 60.0;
+            float sea = 1.8f * Mathf.Sin((float)now * 2f * Mathf.PI / 6f);
+            var at = new Vector3(0f, lies, 0f);
+            var kind = bucket ? LooseKind.Bucket : LooseKind.Basket;
+            if (WhatItDoes.Fills(kind, fullAlways, at, sea)) fullAlways = 1f;
+            bool asked = WhatItDoes.AsksTheSea(WhatItDoes.MayFill(kind, full), true, true, lies, was, now - when);
+            if (asked)
+            {
+                asks++;
+                (was, when) = (sea, now);
+                if (WhatItDoes.Fills(kind, full, at, sea)) full = 1f;
+            }
+            else Assert.That(lies, Is.GreaterThan(sea + 0.5f), $"let alone while the sea may reach it, at {now:0.00} s");
+            Assert.That(full, Is.EqualTo(fullAlways), $"at {now:0.00} s");
+        }
+        if (lies >= 4f) Assert.That(asks, Is.LessThan(Frames / 14));
+        Assert.That(WhatItDoes.AsksTheSea(false, false, true, 9f, 0f, 9.0), Is.False);
+    }
+
+    [Test]
     public void WhatFliesPastBetweenTwoFramesIsStillPassed()
     {
         Assert.That(WhatItDoes.Passed(new Vector3(-3f, 1f, 0f), new Vector3(3f, 1f, 0f), new Vector3(0f, 1.5f, 0f), WhatItDoes.LightsWithin), Is.True);

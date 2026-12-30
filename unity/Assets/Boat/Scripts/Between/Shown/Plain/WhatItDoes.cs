@@ -13,7 +13,13 @@ public static class WhatItDoes
         return x.kind.slips > 0f && x.mark > 0f && g.who == all.Me && now - g.since >= SlipsAfter && all.LetGo(x, me.Palm(g.hand), ahead * HopsOn + Vector3.up * HopsUp, now);
     }
 
-    public static bool Fills(LooseKind kind, float full, Vector3 at, float sea) => kind == LooseKind.Bucket && full < 1f && at.y < sea - FillsUnder;
+    public static bool Fills(LooseKind kind, float full, Vector3 at, float sea) => MayFill(kind, full) && at.y < sea - FillsUnder;
+
+    public static bool MayFill(LooseKind kind, float full) => kind == LooseKind.Bucket && full < 1f;
+
+    public const float RestsDryBy = 1f, AsksRestingEvery = 0.25f;
+
+    public static bool AsksTheSea(bool mayFill, bool floats, bool rests, float high, float seaWas, double since) => (mayFill || floats) && !(rests && since < AsksRestingEvery && high > seaWas + RestsDryBy);
 
     public static bool Breaks(LooseKind kind, Vector3 met, bool wet) => kind == LooseKind.Egg && !wet && met.magnitude > BreaksFrom;
 

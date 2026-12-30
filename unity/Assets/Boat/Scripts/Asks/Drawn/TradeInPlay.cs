@@ -273,15 +273,15 @@ public sealed class TradeInPlay : MonoBehaviour
     static int Nearest(Vector3 at, float within)
     {
         int nearest = -1;
-        foreach (var (who, _, feet) in Everybody())
-            if ((feet - at).magnitude is var far && far < within) (nearest, within) = (who, far);
+        foreach (var c in new CrewWalked())
+            if ((c.feet - at).magnitude is var far && far < within) (nearest, within) = (c.id, far);
         return nearest;
     }
 
     static float NearestOfTheCrew(Vector3 to)
     {
         float nearest = float.PositiveInfinity;
-        foreach (var (_, _, feet) in Everybody()) nearest = Mathf.Min(nearest, new Vector2(feet.x - to.x, feet.z - to.z).magnitude);
+        foreach (var c in new CrewWalked()) nearest = Mathf.Min(nearest, new Vector2(c.feet.x - to.x, c.feet.z - to.z).magnitude);
         return nearest;
     }
 
@@ -439,18 +439,18 @@ public sealed class TradeInPlay : MonoBehaviour
     {
         var hoards = Asks.hoards;
         hoards.open.Clear();
-        foreach (var (_, key, _, _, hand) in HandsAndPurses.Everybody())
-            if (hand >= 0 && key != null) hoards.open.Add(key);
+        foreach (var c in new CrewWalked())
+            if (c.purse >= 0 && c.key is { } key) hoards.open.Add(key);
         for (int box = CrewHoards.Chest; box <= CrewHoards.Strongbox; box++)
         {
             var at = purses.BoxAt(box);
             if (at == null) continue;
             bool near = false;
-            foreach (var (_, _, _, feet, hand) in HandsAndPurses.Everybody())
+            foreach (var c in new CrewWalked())
             {
-                float off = (feet + Vector3.up * 0.4f - at.position).magnitude;
+                float off = (c.feet + Vector3.up * 0.4f - at.position).magnitude;
                 near |= off < LidWithin;
-                if (hand >= 0 && off < LidWithin * 0.6f) hoards.Lid(box, true);
+                if (c.purse >= 0 && off < LidWithin * 0.6f) hoards.Lid(box, true);
             }
             if (near || !lonely.ContainsKey(box)) lonely[box] = GameClock.Time;
             else if (GameClock.Time - lonely[box] > LidStays) hoards.Lid(box, false);
@@ -605,13 +605,6 @@ public sealed class TradeInPlay : MonoBehaviour
         VillageHands.Of(watchedBy).SpeaksUp(KeeperOf(watchedBy), nearest);
     }
 
-    static IEnumerable<(int who, string key, Vector3 feet)> Everybody()
-    {
-        if (Crews.Here is { } me) yield return (Shared.Me, OwnRafts.MyKey, me.transform.position);
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) yield return (c.Who, c.Key, c.Feet);
-    }
-
     static int KeeperOf(int village) => village == LiveVillage.NearNumber ? NearVillageFolk.Maru : HomeCast.Viri;
 
     Vector3? Watches(LiveVillage people, int person)
@@ -664,17 +657,18 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Crew(double now)
     {
-        foreach (var (_, _, feet) in Everybody()) Asks.shore.Been(sea.PlaceAt(World.Of(new Vector2(feet.x, feet.z))));
+        foreach (var c in new CrewWalked()) Asks.shore.Been(sea.PlaceAt(World.Of(new Vector2(c.feet.x, c.feet.z))));
         if (!RaftSteps.On) return;
         var sky = SkyInScene.Handed;
-        foreach (var (who, key, feet) in Everybody())
+        foreach (var c in new CrewWalked())
         {
+            var feet = c.feet;
             int place = 0;
             float hour = sky.Here ? sky.HourAt(now, new Vector2(feet.x, feet.z)) : 12f;
             if (stands.TryGetValue(HomeSea.Home, out var home) && (feet - home.stall.at).magnitude < PeopledWithin && Asks.raft.AtHome(RaftLamp.LitAt(hour))) Earned("a lamp of home's");
             foreach (var s in stands)
                 if (s.Key != HomeSea.Home && (feet - s.Value.stall.at).magnitude < PeopledWithin) place = s.Key;
-            if (!landings.Lands(who, place, now)) continue;
+            if (!landings.Lands(c.id, place, now)) continue;
             if (Asks.raft.Landed(place, RaftLamp.LitAt(hour))) Earned("something from the people there");
         }
     }
@@ -699,6 +693,22 @@ public sealed class TradeInPlay : MonoBehaviour
         Tell();
     }
 
+    TradeFrame gullsStall;
+    System.Func<(int thing, Vector3 at)> gullChooses;
+
+    (int thing, Vector3 at) GullChooses()
+    {
+        var things = LooseThings.Instance;
+        foreach (var laid in Asks.stall.Mat.Things)
+        {
+            if (laid.Value.good != AskPlaces.FishGood || things.Find(laid.Key) is not { } x) continue;
+            bool minded = false;
+            foreach (var c in new CrewWalked()) minded |= (c.feet - x.transform.position).magnitude < GullTax.Shoos;
+            if (!minded) return (laid.Key, x.transform.position);
+        }
+        return (-1, gullsStall.Point(TradePlaces.GullPerch));
+    }
+
     void TheGull(double now)
     {
         if (!stands.TryGetValue(HomeSea.Home, out var stand)) return;
@@ -707,17 +717,7 @@ public sealed class TradeInPlay : MonoBehaviour
         if (!sky.Here || things == null) return;
         float hour = sky.HourAt(now, village.site.middle);
         int day = (int)System.Math.Floor(Pace.Settings.ClockDays(now, sky.HourShift));
-        gull.Step(Seed, day, hour, (float)(Pace.Settings.DaySeconds / 24.0), now, stand.stall, transform, () =>
-        {
-            foreach (var laid in Asks.stall.Mat.Things)
-            {
-                if (laid.Value.good != AskPlaces.FishGood || things.Find(laid.Key) is not { } x) continue;
-                bool minded = false;
-                foreach (var (_, _, feet) in Everybody()) minded |= (feet - x.transform.position).magnitude < GullTax.Shoos;
-                if (!minded) return (laid.Key, x.transform.position);
-            }
-            return (-1, stand.stall.Point(TradePlaces.GullPerch));
-        });
+        gull.Step(Seed, day, hour, (float)(Pace.Settings.DaySeconds / 24.0), now, (gullsStall = stand.stall), transform, gullChooses ??= GullChooses);
         if (!gull.Takes || gull.Decided) return;
         bool took = gull.Thing >= 0 ? things.Find(gull.Thing) is { State: LooseState.Free } : Asks.Home.Stock(AskPlaces.FishGood) > 0;
         gull.Has(took);

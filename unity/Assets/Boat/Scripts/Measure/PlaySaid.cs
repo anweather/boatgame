@@ -38,7 +38,7 @@ public sealed class PlaySaid
             case "turned":
                 return Turned(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(file), w[1]), N(w[2]), N(w[3]), N(w[4]), N(w[5]), say);
             default:
-                return null;
+                return LitterTold.Deed(w, say);
         }
     }
 

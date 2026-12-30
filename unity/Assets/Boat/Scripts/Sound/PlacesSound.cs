@@ -63,6 +63,19 @@ public class PlacesSound : MonoBehaviour
         LoopsHeld.Into(voice, plan, RecordedParts.Folder + RecordedParts.PlacesFolder, seed, bank => RecordedParts.PlaceLoop(plan, bank, Noise.Rate));
     }
 
+    float breaksAt, breaksOpen, windNow;
+    Sea seaNow;
+    System.Func<Vector2, bool> breaks;
+    System.Func<Vector2, float> blows;
+
+    bool Breaks(Vector2 p)
+    {
+        foreach (var bed in beds) if (WorldSound.Breaks(bed, p, breaksAt, breaksOpen)) return true;
+        return false;
+    }
+
+    float Blows(Vector2 p) => windNow * seaNow.Gust(new Vector3(p.x + centre.x, 0f, p.y + centre.y));
+
     void Surfing(Vector3 ear, Sea sea, Islands isles)
     {
         using var cost = Cost.Of("PlacesSound.Surf");
@@ -73,11 +86,8 @@ public class PlacesSound : MonoBehaviour
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(SurfLine.LookEvery);
-            line.Look(flat, SurfHeard.Reach(s.hs), p =>
-            {
-                foreach (var bed in beds) if (WorldSound.Breaks(bed, p, sea.level, open)) return true;
-                return false;
-            });
+            (breaksAt, breaksOpen) = (sea.level, open);
+            line.Look(flat, SurfHeard.Reach(s.hs), breaks ??= Breaks);
             sheltering = (sheltering + 1) % SurfLine.Parts;
             var from = line.points[sheltering].at;
             landBetween[sheltering] = Sounds.Shelter(ear, new Vector3(from.x, sea.level, from.y));
@@ -152,8 +162,8 @@ public class PlacesSound : MonoBehaviour
             }
         }
         Leafy = Mathf.Lerp(Leafy, groves?.Leafy(flat - centre) ?? 0f, EarPlace.Share(GameClock.Step));
-        float wind = sea.weather.Wind.magnitude;
-        Groves.Blow(held, p => wind * sea.Gust(new Vector3(p.x + centre.x, 0f, p.y + centre.y)), GameClock.Step);
+        (seaNow, windNow) = (sea, sea.weather.Wind.magnitude);
+        Groves.Blow(held, blows ??= Blows, GameClock.Step);
         for (int i = 0; i < held.Length; i++)
         {
             var stand = held[i].stand;

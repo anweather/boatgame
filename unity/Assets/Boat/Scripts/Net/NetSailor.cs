@@ -147,7 +147,7 @@ public class NetSailor : NetworkBehaviour, IMate
         return b != null && index >= 0 && index < b.Handles.Count && b.Handles[index].grip == Grip.Oar;
     }
 
-    public string Key => CrewKeys.Of(LastingNumber, SignInId, OwnerClientId);
+    public string Key => LastingNumber != 0 ? CrewKeys.OfPlayer(LastingNumber) : CrewKeys.Of(0, SignInId, OwnerClientId);
 
     public string CrewId => Key;
 

@@ -247,7 +247,19 @@ public sealed class TalkRound : IRemembersTime
         sent.Add(new TalkSent(who, h.id, (int)(Stops(who, stands) ? TalkKind.Greeting : TalkKind.Nod), -1, false, now));
     }
 
-    public bool NeverTalked => book != null && !folk.people.Exists(p => p.age != AgeBand.Child && book.DaysTalked(OwnWords.KeyOf(p)) > 0);
+    string[] keys;
+
+    public bool NeverTalked
+    {
+        get
+        {
+            if (book == null) return false;
+            keys ??= folk.people.ConvertAll(OwnWords.KeyOf).ToArray();
+            for (int i = 0; i < keys.Length; i++)
+                if (folk.people[i].age != AgeBand.Child && book.DaysTalked(keys[i]) > 0) return false;
+            return true;
+        }
+    }
 
     void MeetsFirst(IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)
     {
