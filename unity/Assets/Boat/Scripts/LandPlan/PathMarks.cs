@@ -4,7 +4,7 @@ using UnityEngine;
 // What people have left along an ordinary island's footpath (#202): a cairn beside it now and then where the ground is open, nearest where it turns, and a taller one at the view it leads to; a log let in across it at each step where it climbs hard; branches laid side by side over it where it is wet. Laid along the worn path's own line, from the island's seed, before the plants, which keep clear of the cairns.
 public static class PathMarks
 {
-    public const float CairnEvery = 38f, CairnOff = 0.75f, StepSteep = 0.27f, StepEvery = 1.15f, WetFrom = 0.45f, BranchEvery = 0.34f, WalkedBy = 0.23f, OpenShade = 0.35f, FirstCairn = 9f, ViewBare = 4f;
+    public const float CairnEvery = 38f, CairnOff = 0.75f, StepSteep = 0.27f, StepEvery = 1.15f, WetFrom = 0.45f, BranchEvery = 0.34f, WalkedBy = 0.23f, OpenShade = 0.35f, FirstCairn = 9f, ViewBare = 8f;
 
     public static List<PlantedPiece> Lay(PlantedIsland planted, System.Func<Vector2, PlantPlace> at)
     {
@@ -23,7 +23,7 @@ public static class PathMarks
 
     static Vector2 Behind(Vector2 over, int seed) => (new Vector2(-over.y, over.x) * (seed % 2 == 0 ? 1f : -1f) - over * 0.7f).normalized * 2.4f;
 
-    static bool AtTheOverlook(PlantedIsland planted, Vector2 p) => planted.overlook != Vector2.zero && planted.view.HasValue && (planted.view.Value - p).sqrMagnitude < ViewBare * ViewBare;
+    static bool AtTheOverlook(PlantedIsland planted, Vector2 p) => planted.stoodAt is { } eye && (eye - p).sqrMagnitude < ViewBare * ViewBare;
 
     static void Put(List<PlantedPiece> pieces, IslandPlant kind, int shape, PlantPlace at, float size, float turn, Vector3 up, float stem = 0f)
     {

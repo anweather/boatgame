@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // The floors an old island's streams have made (#1770): where a stream runs gently its valley is flat to either side, wider the more water comes down, and bends up into its sides with no edge: a place lies as low as the lowest of the floors near it would have it, so that no step is left where two of them meet or a stream bends; and where a steep brook comes out on gentle ground it has laid a fan. Heights are metres in double and the sums only + - x / and roots, the same everywhere.
 public sealed class ValleyFloors
 {
-    public const double Gentlest = 0.05, Steepest = 0.15, FloorLeast = 5.0, FloorPerRoot = 0.062, FloorMost = 78.0, FloorFrom = 7.0, Bends = 46.0, Wall = 0.8, Rises = 0.02, FillsMost = 1.6;
+    public const double Gentlest = 0.05, Steepest = 0.15, FloorLeast = 5.0, FloorPerRoot = 0.062, FloorMost = 78.0, FloorFrom = 7.0, FloorWhole = 14.0, DigsMost = 22.0, Bends = 46.0, Wall = 0.8, Rises = 0.02, FillsMost = 1.6;
     public const double FanSteep = 0.15, FanGentle = 0.1, FanLeast = 34.0, FanPerRoot = 0.09, FanTall = 3.4, FanApart = 90.0;
     public const int FanLooks = 18;
 
@@ -43,14 +43,15 @@ public sealed class ValleyFloors
 
     void Lies(StreamBed b, int k)
     {
-        double half = Half(b.water[k], b.slope[k] / 256.0), banks = (b.bed[k] + (double)b.bank[k]) / OldLand.Metre, reach = Reach(half);
+        double half = Half(b.water[k], b.slope[k] / 256.0), banks = (b.bed[k] + (double)b.bank[k]) / OldLand.Metre, reach = Reach(half), whole = PlainSums.Edge(FloorFrom, FloorWhole, half);
         if (half < FloorFrom) return;
         Near(b.x[k] / 256.0, b.y[k] / 256.0, reach, (c, d) =>
         {
             double floor = half * (0.72 + 0.56 * PlainSums.Patch(seed + 71, c % wide * cell / 34.0, c / wide * cell / 34.0)), to = banks + Profile(d, floor);
             level[c] = Math.Min(level[c], to);
             within[c] = Math.Min(within[c], d / floor);
-            if (h[c] > to) least[c] = Math.Min(least[c], h[c] - (h[c] - to) * (1.0 - PlainSums.Edge(reach * 0.5, reach, d)));
+            double over = h[c] - to;
+            if (over > 0.0) least[c] = Math.Min(least[c], h[c] - over * DigsMost / (DigsMost + over) * whole * (1.0 - PlainSums.Edge(reach * 0.4, reach, d)));
         });
     }
 

@@ -21,17 +21,17 @@ public static class RimTurf
         DropTheSpecks(at, tris, faces, LeastTurf);
     }
 
-    const float OnTheGround = 0.3f, LeastPatch = 5f;
+    const float OnTheGround = 0.3f, LeastPatch = 5f, Sands = 0.35f, GentleSand = 0.88f;
 
     public static void LieOnTheOldGround(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
     {
         var on = new bool[at.Count];
-        for (int k = 0; k < on.Length; k++) on[k] = Mathf.Abs(at[k].y - of.Drawn(at[k].x, at[k].z)) < OnTheGround && at[k].y > FootMost;
+        for (int k = 0; k < on.Length; k++) on[k] = Mathf.Abs(at[k].y - of.Drawn(at[k].x, at[k].z)) < OnTheGround && at[k].y > Sands;
         for (int f = 0; f < faces.Count; f++)
         {
             var face = faces[f];
             Vector3 a = at[tris[3 * f]], way = Vector3.Cross(at[tris[3 * f + 1]] - a, at[tris[3 * f + 2]] - a).normalized;
-            if (face.side == RockSide.Ground || face.fresh || !on[tris[3 * f]] || !on[tris[3 * f + 1]] || !on[tris[3 * f + 2]] || way.y <= CliffPiece.WornTurfFrom) continue;
+            if (face.side == RockSide.Ground || face.fresh || !on[tris[3 * f]] || !on[tris[3 * f + 1]] || !on[tris[3 * f + 2]] || way.y <= (a.y > FootMost ? CliffPiece.WornTurfFrom : GentleSand)) continue;
             faces[f] = new StoneFace { side = RockSide.Ground };
         }
         DropTheSpecks(at, tris, faces, LeastPatch);

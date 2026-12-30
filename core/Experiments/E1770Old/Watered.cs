@@ -65,25 +65,8 @@ public static class Watered
                 {
                     bool comes = water.Exists(q => l.Within(q[^1], ByALake) || q.Exists(s => l.Within(s, 1f)) && !l.Within(q[0], ByALake)), goes = water.Exists(q => l.Within(q[0], ByALake) || q.Exists(s => l.Within(s, 1f)) && !l.Within(q[^1], ByALake));
                     if (!comes) whys.AddOrUpdate("unfed, " + (old.inlets.Exists(i => l.Within(new Vector2(i[^1].x, i[^1].y), ByALake)) ? ground.shape.rivers.Exists(r => l.Within(r.plan.river[^1].at, ByALake)) ? "asked and not laid" : "an inlet not asked" : old.lakes.Count > 0 ? "no inlet found" : "no lake of the wearing's"), 1, (_, n) => n + 1);
-                    if (!comes && Environment.GetEnvironmentVariable("WHY") != null && ground.shape.rivers.Find(r => l.Within(r.plan.river[^1].at, ByALake)) is { } r0)
-                    {
-                        var rr = r0.plan.river;
-                        float len = 0f;
-                        for (int k = 1; k < rr.Count; k++) len += (rr[k].at - rr[k - 1].at).magnitude;
-                        var flow = IslandBrooks.FlowOf(ground, into[0].GridPoints(out float st), st, into[0].half);
-                        int Node(Vector2 q) => Mathf.RoundToInt((q.y + flow.half) / flow.step) * flow.n + Mathf.RoundToInt((q.x + flow.half) / flow.step);
-                        float near = water.Count == 0 ? 999f : water.Min(q => rr.Min(o => q.Min(z => (z - o.at).magnitude)));
-                        lock (whys) Console.WriteLine($"  UNFED {p.key} {p.recipe.biome.id} lake {l.surface:0} area {l.area:0}: line {len:0} m, bed {rr[0].bed:0.0} to {rr[^1].bed:0.0}, areas {string.Join(" ", rr.Select(o => flow.area[Node(o.at)].ToString("0")))}, ground {string.Join(" ", rr.Select(o => made0(o.at).ToString("0.0")))}, nearest water {near:0}, all running {water.Sum(q => q.Count):0}");
-                        float made0(Vector2 q) => into[0].made.Shape(q, out _, out _, out _);
-                    }
                     if (comes) ins++;
                     if (goes) outs++;
-                    else if (Environment.GetEnvironmentVariable("WHY") != null) lock (whys)
-                    {
-                        var from = l.Outlet(2f);
-                        var asked = ground.shape.rivers.Find(r => r.plan.river.Exists(o => l.Within(o.at, 6f)) && !l.Within(r.plan.river[^1].at, 6f));
-                        Console.WriteLine($"  UNSPILT {p.key} {p.recipe.biome.id} {l.surface:0} m, asked {(asked == null ? "no" : string.Join(" ", asked.plan.river.Select(o => $"{o.bed:0.0}{(l.Within(o.at, 1f) ? "L" : "")}")))}, nearest {(water.Count == 0 ? 999f : water.Min(q => q.Min(z => (z - l.lip).magnitude))):0}");
-                    }
                 }
                 lock (typeof(Watered))
                 {

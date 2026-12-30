@@ -190,6 +190,8 @@ public sealed class PlantedIsland
     }
 
     public Vector2 overlook { get; set; }
+    public Vector2? stoodAt { get; set; }
+    public Vector2 looksOver { get; set; }
     public float viewStands { get; set; }
     public const float LaneReach = 70f, LaneWide = 0.78f, LaneTall = 10f;
 

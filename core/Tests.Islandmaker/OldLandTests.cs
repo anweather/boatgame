@@ -106,7 +106,7 @@ public class OldLandTests
         Assert.AreEqual(Kept, sum, "every worn island is another: say so, and keep the new sum");
     }
 
-    const uint Kept = 3065181057;
+    const uint Kept = 3699542935;
 
     [Test]
     public void TheYoungTheLowAndTheStrangeKeepTheirHills()
