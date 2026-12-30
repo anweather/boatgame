@@ -138,5 +138,14 @@
   "issue": null,
   "says": "What came in, with pictures",
   "url": "https://claude.ai/artifact/JrtfxK1ZghoiUscxxmVSqi"
+ },
+ "last-boat": {
+  "title": "The last boat",
+  "slug": "21c0befc-caba-4994-abf0-e694162a7f61",
+  "url": "https://claude.ai/artifact/5AjznuBxhTYFzf1CeusHPv",
+  "shelf": "Far places",
+  "issue": 1780,
+  "says": "carry or drag two lamps on a dark shore until the old man's boat comes in through the reef",
+  "branch": "feature/the-last-boat"
  }
 }
