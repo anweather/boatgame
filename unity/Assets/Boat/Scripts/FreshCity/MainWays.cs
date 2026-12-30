@@ -9,6 +9,7 @@ public sealed class FreshWay
     public RoadRank rank;
     public CityStreetKind kind = CityStreetKind.Street;
     public float half;
+    public float climbs;
     public bool beaten, main, bridge, terrace, outward, stair, ring;
     public readonly WayLine line = new();
 
@@ -46,7 +47,7 @@ public sealed class FreshBridge
 
 public sealed class MainWays
 {
-    public const float Trodden = 0.55f, StreamDear = 26f, Every = 4f, BridgeOver = 1.6f;
+    public const float Trodden = 0.55f, StreamDear = 26f, Every = 4f, BridgeOver = 1.6f, DeepestCut = 8f, CutLeft = 3f;
     public const int TrodLeast = 5;
 
     public readonly Districts districts;
@@ -143,9 +144,28 @@ public sealed class MainWays
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
         var way = new FreshWay { name = asked.name, beaten = beaten, why = asked.why + (beaten ? districts.read.living.living.life.Beaten : ""), main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to is "fields" or "city" or "thing", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
         foreach (var p in FreshLines.Even(districts.read.living.Eased(line, 5, way.half), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
+        if (districts.read.living.Any && way.outward && !way.stair && Dug(way, Recipe.ground.cartGrade) > DeepestCut) (way.stair, way.climbs) = (true, Gentlest(way));
         all.Add(way);
         Trod(way);
         return true;
+    }
+
+    float Gentlest(FreshWay way)
+    {
+        float grade = Recipe.ground.cartGrade;
+        while (grade < Recipe.ground.stairGrade && Dug(way, grade) > CutLeft) grade += 0.05f;
+        return Mathf.Min(grade, Recipe.ground.stairGrade);
+    }
+
+    static float Dug(FreshWay way, float grade)
+    {
+        float along = 0f, dug = 0f;
+        for (int k = 1; k < way.line.Count; k++)
+        {
+            along += (way.Flat(k) - way.Flat(k - 1)).magnitude;
+            dug = Mathf.Max(dug, way.line[k].y - way.line[0].y - along * grade);
+        }
+        return dug;
     }
 
     List<int> Walked(WayRecipe asked, int start, int end, out float dear)

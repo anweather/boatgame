@@ -5,7 +5,7 @@ using UnityEngine;
 // The body under a lashed city shown (#1794, #1807; only where the plan names it, CityPlan.sleeper, with -life-first): its lid, mouth, ear, folds and fluke where they are on the island; great girths over the whole of it from water to water, with pearl lamps along them, so that by night the lights lie in long bands over the back; and between the houses what its people hang, tie and mend: weed and fish on lines, washing, scales curing, hammocks, coils, nets over bundles, goats, and on wider ground a swing, a net to bounce in and beds of weed. Nothing stands on a street, in a doorway or against a wall.
 public static class SleeperShown
 {
-    public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 15f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, QuayNear = 25f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
+    public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 19f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, QuayNear = 25f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
 
     static readonly (float along, float lean)[] Girths = { (70f, 5f), (150f, -4f), (178f, 6f), (247f, -7f), (300f, 6f), (356f, -5f), (408f, 6f) };
 
@@ -310,7 +310,7 @@ public static class SleeperShown
                     room.Take(at, GreenRoom);
                     return;
                 }
-                if (u > 0.62f || !room.Free(at, 1f)) continue;
+                if (u > 0.34f || !room.Free(at, 1f)) continue;
                 int what = (int)(U(number, 100 + k) * 9.99f);
                 int seed = number + k;
                 Stand(low => SleeperKit.Small(what, seed, low), at, turn);

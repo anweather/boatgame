@@ -6,7 +6,7 @@ using UnityEngine;
 // What makes the ground under a lashed city what it is, as building kit recipes laid on a whole island (#1794, #1807): the shut lid with its lashes, the long mouth, the nostril, the ear, the folds of the skin, the knobs down the far end of the back and the fluke it ends in; and the great girths, ropes as thick as a man is wide that go over the whole body from water to water. The hand-made landing has the same at its own size (GiantLandingWorks); here each is as large as the island's body is (SleepingBody), in the island's own metres round a foot. Where they lie: City/Look/SleeperShown.
 public sealed class SleeperKit
 {
-    public const float GirthRound = 0.55f, GirthPart = 12f, Hold = 6f, FlukeHigh = 0.8f;
+    public const float GirthRound = 0.55f, GirthPart = 12f, Hold = 6f, FlukeHigh = 0.8f, Coarse = 0.5f, CoarseRope = 0.62f;
     const float Round = 2f * Mathf.PI;
 
     readonly string city;
@@ -35,9 +35,9 @@ public sealed class SleeperKit
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
 
-    KitRecipe Begun(string what, int seed, out Grown g)
+    KitRecipe Begun(string what, int seed, out Grown g, float coarse = 0f)
     {
-        var r = new KitRecipe(city, what, BuildingRole.Street, true, 0f, 0f, seed);
+        var r = new KitRecipe(city, what, BuildingRole.Street, true, 0f, 0f, seed) { coarse = coarse };
         r.Shut("the skin of the ground itself: walked round or over");
         g = new Grown(r) { thrifty = true };
         return r;
@@ -163,7 +163,7 @@ public sealed class SleeperKit
 
     public KitRecipe Held(IReadOnlyList<Vector3> path, float from, int seed, bool ends)
     {
-        var r = Begun("a great girth", seed, out var g);
+        var r = Begun("a great girth", seed, out var g, CoarseRope);
         GiantGrowth.Laid(g, path, GirthRound, seed, true, from);
         float gone = 0f, next = Hold - from % Hold;
         for (int k = 1; k < path.Count; k++)
@@ -183,7 +183,7 @@ public sealed class SleeperKit
 
     public KitRecipe Tied(float size, int seed)
     {
-        var r = Begun("cords tied to the old thicket", seed, out var g);
+        var r = Begun("cords tied to the old thicket", seed, out var g, Coarse);
         float high = 1.95f * size, reach = 1.75f * size;
         const int cords = 14;
         GiantGrowth.Turns(g, Vector3.up * (0.75f * size), Vector3.up, 0.62f * size, 5, 0.05f, CityLooks.Dulse);
@@ -201,7 +201,7 @@ public sealed class SleeperKit
 
     public KitRecipe Garland(Vector3 to, int seed)
     {
-        var r = Begun("a garland over the market", seed, out var g);
+        var r = Begun("a garland over the market", seed, out var g, Coarse);
         const float high = 4.6f, sag = 0.4f;
         GiantGrowth.Pole(g, Vector3.zero, Vector3.up * (high + 0.2f), 0.1f, seed);
         GiantGrowth.Pad(g, Vector3.zero, 0.36f, seed);
@@ -247,36 +247,36 @@ public sealed class SleeperKit
         return r;
     }
 
-    public static KitRecipe Lamp(int number) => GiantLandingWorks.Crook(number, 0f);
+    public static KitRecipe Lamp(int number) => GiantLandingWorks.Crook(number, 0f, Coarse);
 
     public static Func<float, float, float> Under(Func<Vector2, float> height, Vector2 at, float turn) => GiantLandingYards.Ground(height, at, turn);
 
     public static KitRecipe Hung(float u, bool poor, bool high, float half, int number, Func<float, float, float> low)
     {
         if (half < 1.3f) return Small((int)(8f * U(number, 2, 9521)), number, low);
-        if (u < (poor ? 0.42f : 0.14f)) return GiantLandingYards.Drying(number, half, low, u < 0.16f && poor);
-        if (u < (high ? 0.62f : 0.5f)) return GiantLandingYards.Washing(number, half, low);
-        if (u < 0.72f && half > 1.7f) return GiantLandingYards.Hammock(number, low);
-        return u < 0.88f ? GiantLandingYards.Curing(number, half, low) : Small(6, number, low);
+        if (u < (poor ? 0.42f : 0.14f)) return GiantLandingYards.Drying(number, half, low, u < 0.16f && poor, Coarse);
+        if (u < (high ? 0.62f : 0.5f)) return GiantLandingYards.Washing(number, half, low, Coarse);
+        if (u < 0.72f && half > 1.7f) return GiantLandingYards.Hammock(number, low, Coarse);
+        return u < 0.88f ? GiantLandingYards.Curing(number, half, low, Coarse) : Small(6, number, low);
     }
 
-    public static KitRecipe Small(int what, int number, Func<float, float, float> low) => what >= 8 ? GiantLandingYards.Goat(number, low, what == 9) : GiantLandingYards.Small(what, number, low);
+    public static KitRecipe Small(int what, int number, Func<float, float, float> low) => what >= 8 ? GiantLandingYards.Goat(number, low, what == 9, Coarse) : GiantLandingYards.Small(what, number, low, Coarse);
 
     public static KitRecipe AtTheRim(int which, int number, Func<Vector2, float> height, Vector2 at, float turn)
     {
         var low = GiantLandingYards.Ground(height, at, turn);
         return (which % 6) switch
         {
-            0 => GiantLandingWorks.Stall(number, height, at, turn),
-            1 => GiantLandingYards.Drying(number, 2.2f, low, true),
-            2 => GiantLandingYards.Small(5, number, low),
-            3 => GiantLandingWorks.Stall(number + 5, height, at, turn),
-            4 => GiantLandingYards.Small(4, number, low),
-            _ => GiantLandingYards.Curing(number, 1.9f, low),
+            0 => GiantLandingWorks.Stall(number, height, at, turn, Coarse),
+            1 => GiantLandingYards.Drying(number, 2.2f, low, true, Coarse),
+            2 => GiantLandingYards.Small(5, number, low, Coarse),
+            3 => GiantLandingWorks.Stall(number + 5, height, at, turn, Coarse),
+            4 => GiantLandingYards.Small(4, number, low, Coarse),
+            _ => GiantLandingYards.Curing(number, 1.9f, low, Coarse),
         };
     }
 
-    public static KitRecipe Wide(float u, int number, Func<float, float, float> low) => u < 0.2f ? GiantLandingYards.Swing(number, low) : u < 0.36f ? GiantLandingYards.Bouncing(number, low) : null;
+    public static KitRecipe Wide(float u, int number, Func<float, float, float> low) => u < 0.2f ? GiantLandingYards.Swing(number, low, Coarse) : u < 0.36f ? GiantLandingYards.Bouncing(number, low, Coarse) : null;
 
-    public static KitRecipe Herd(float u, int which, int number, Func<float, float, float> low) => u < 0.7f ? GiantLandingYards.Goat(number + which, low, which == 1) : which == 0 ? GiantLandingYards.Curing(number, 2.2f, low) : GiantLandingYards.Small(which == 1 ? 3 : 4, number, low);
+    public static KitRecipe Herd(float u, int which, int number, Func<float, float, float> low) => u < 0.7f ? GiantLandingYards.Goat(number + which, low, which == 1, Coarse) : which == 0 ? GiantLandingYards.Curing(number, 2.2f, low, Coarse) : GiantLandingYards.Small(which == 1 ? 3 : 4, number, low, Coarse);
 }

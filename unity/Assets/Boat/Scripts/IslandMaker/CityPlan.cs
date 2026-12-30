@@ -8,7 +8,7 @@ public sealed class CityArea
     public Vector2 at, front = Vector2.up, floorAt;
     public float width, depth, radius, floor, top = float.NegativeInfinity;
     public int plots;
-    public bool whole;
+    public bool whole, asItLies;
     public SquareShelf shelf;
     public SquareForm form;
 
