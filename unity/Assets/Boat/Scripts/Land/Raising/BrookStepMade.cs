@@ -22,9 +22,8 @@ public sealed partial class BrookRaisingStep : RaisingStep
         if (island.plan.made is not BrookGround ground || ground.land.brooks.Count == 0) return;
         var g = island.Of<Made>();
         g.land = ground.land;
-        string biome = island.plan.planted?.biome ?? "";
-        g.brooks = new BrookMade(ground.land, ground.Look(MadeLook.Cliff), ground.Look(MadeLook.Low), BrookGrowth.CladOf(biome));
-        var sheet = CutLeaves.On ? IslandLeaves.Of(biome) ?? IslandLeaves.Of("downs") : null;
+        g.brooks = new BrookMade(ground.land, ground.Look(MadeLook.Cliff), ground.Look(MadeLook.Low));
+        var sheet = CutLeaves.On ? IslandLeaves.Of(g.land.biome) ?? IslandLeaves.Of("downs") : null;
         IslandPlantStand.Prepare(g.brooks.grown, sheet);
         g.stood = new[] { IslandPlantStand.Lay(g.brooks.grown, island.Centre, sheet) };
         RiverHeard.Tell(GorgeRaisingStep.KeyOf(island) ^ HeardApart, BrookHeard.Of(ground.land), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));

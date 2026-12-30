@@ -47,7 +47,7 @@ public sealed class Brook
             if (!open[k]) held = Mathf.Min(wants, held + 0.02f);
             level[k] = held;
         }
-        return Parted(seed, steps, level, Lasting(open));
+        return Parted(seed, steps, level, Lasting(open), steps.Length > 0 && ground[^1] > BrookFlow.Sea * 0.25f);
     }
 
     static BrookStep[] Stationed(int seed, List<BrookDot> line, Land land)
@@ -124,7 +124,7 @@ public sealed class Brook
         return to;
     }
 
-    static List<Brook> Parted(int seed, BrookStep[] steps, float[] level, bool[] open)
+    static List<Brook> Parted(int seed, BrookStep[] steps, float[] level, bool[] open, bool dry)
     {
         var all = new List<Brook>();
         for (int from = 0; from < steps.Length;)
@@ -136,19 +136,19 @@ public sealed class Brook
             }
             int to = from;
             while (to < steps.Length && open[to]) to++;
-            if ((to - from) * Every >= LeastLong) all.Add(Made(seed + from * 7, steps, level, from, to));
+            if ((to - from) * Every >= LeastLong) all.Add(Made(seed + from * 7, steps, level, from, to, dry));
             from = to;
         }
         return all;
     }
 
-    static Brook Made(int seed, BrookStep[] whole, float[] level, int from, int to)
+    static Brook Made(int seed, BrookStep[] whole, float[] level, int from, int to, bool dry)
     {
         var s = new BrookStep[to - from];
         Array.Copy(whole, from, s, 0, s.Length);
         var wants = new float[s.Length];
         Array.Copy(level, from, wants, 0, s.Length);
-        bool goesUnder = to < whole.Length;
+        bool goesUnder = to < whole.Length || dry;
         Stepped(seed, s, wants);
         for (int k = 0; k < s.Length; k++)
         {
@@ -187,7 +187,7 @@ public sealed class Brook
             float next = Mathf.Min(held, wants[k]), falls = (held - next) / Every;
             held = next;
             float riffle = Mathf.Max(RiverNoise.Ease(-0.2f, 0.45f, RiverNoise.Along(seed + 8, k * Every / (1.5f + 2.4f * s[k].half))), s[k].sand), slack = 1f - riffle;
-            (s[k].level, s[k].deep, s[k].quick) = (held, Mathf.Lerp(0.08f, Mathf.Min(0.2f + 0.24f * s[k].half, 0.42f), slack), Mathf.Clamp01(Mathf.Lerp(0.4f, 0.05f, slack) + falls * 2f));
+            (s[k].level, s[k].deep, s[k].quick) = (held, Mathf.Lerp(0.08f, Mathf.Min(0.2f + 0.24f * s[k].half, 0.42f), slack), Mathf.Clamp01(Mathf.Lerp(0.3f, 0.05f, slack) + falls * 2f));
             s[k].still = 1f - s[k].quick;
             s[k].half *= Mathf.Lerp(0.86f, 1.14f, slack);
             if (falls * Every > 0.06f && k > 0) s[k - 1].drop = falls * Every;

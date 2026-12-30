@@ -31,11 +31,34 @@ public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         return land.At(local).ground;
     }
 
-    MadeLook Dry(MadeLook look, Vector2 local) => look == MadeLook.River && left == null ? dry.DryAt(local) : look;
+    public static float Sandy(IMadeGround before, Vector2 local)
+    {
+        int sand = 0, all = 0;
+        for (int k = 0; k < 16; k++)
+        {
+            float turn = k % 8 / 8f, far = k < 8 ? 4f : 7f;
+            var look = before.UnderAt(local + new Vector2(RiverNoise.Wave(turn + 0.25f), RiverNoise.Wave(turn)) * far, out float over);
+            if (look == MadeLook.River) continue;
+            all++;
+            if (over > 0f || look is MadeLook.Beach or MadeLook.Sea) sand++;
+        }
+        return all == 0 ? 0f : sand / (float)all;
+    }
 
-    public MadeLook UnderAt(Vector2 local, out float sand) => Dry(before.UnderAt(local, out sand), local);
+    MadeLook Dry(Vector2 local, out float sand)
+    {
+        float share = Sandy(before, local);
+        sand = (share - 0.5f) * 2f * MadeLooks.SandHeld;
+        return share > 0.5f ? MadeLook.Beach : dry.DryAt(local);
+    }
 
-    public MadeLook GroundAt(Vector2 local) => Dry(before.GroundAt(local), local);
+    public MadeLook UnderAt(Vector2 local, out float sand)
+    {
+        var look = before.UnderAt(local, out sand);
+        return look == MadeLook.River && left == null ? Dry(local, out sand) : look;
+    }
+
+    public MadeLook GroundAt(Vector2 local) => before.GroundAt(local) is var look && look == MadeLook.River && left == null ? Dry(local, out _) : look;
 
     public Vector3 WayAt(Vector2 local) => before.WayAt(local);
 

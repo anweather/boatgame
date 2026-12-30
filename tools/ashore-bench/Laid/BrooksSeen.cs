@@ -29,7 +29,7 @@ public static class BrooksSeen
             if (Environment.GetEnvironmentVariable("BENCH_BROOKS_WHY") == "1") Why(plan, runs, n, step);
             if (made is not { land.brooks.Count: > 0 }) continue;
             clock.Restart();
-            var drawn = new BrookMade(made.land, new Color(0.5f, 0.5f, 0.5f), new Color(0.3f, 0.4f, 0.2f), BrookGrowth.CladOf(p.recipe.biome.id));
+            var drawn = new BrookMade(made.land, new Color(0.5f, 0.5f, 0.5f), new Color(0.3f, 0.4f, 0.2f));
             Console.WriteLine($"   made in {clock.Elapsed.TotalMilliseconds:0} ms: {drawn.things.stones.Count} stones, {drawn.things.planks.Count / 2} planks, {drawn.grown.Count} plants, {drawn.stretches.Sum(s => (long)s.near.tris.Count) / 3000}k triangles near, {drawn.stretches.Sum(s => (long)s.far.tris.Count) / 3000}k far, water {drawn.water.Sum(w => (long)w.tris.Count) / 3000}k");
             for (int b = 0; b < made.land.brooks.Count; b++)
             {

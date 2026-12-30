@@ -90,7 +90,7 @@ public sealed class BrookThings
         for (int n = 0; n < 11; n++)
         {
             int salt = b * 1000003 + 900000 + k * 13 + n;
-            float u = U(salt, 0, 12), out_ = 0.15f + 1.1f * U(salt, 1, 12);
+            float u = U(salt, 0, 12), out_ = -0.25f + 1.1f * U(salt, 1, 12);
             Put(s.at + s.way * (ahead * out_) + Left(s) * ((U(salt, 2, 12) - 0.5f) * 1.7f), Mathf.Lerp(0.28f, 0.85f, u * u), salt, 0.3f);
         }
     }

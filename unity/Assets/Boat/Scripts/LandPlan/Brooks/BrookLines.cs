@@ -1,4 +1,4 @@
-// The lines an island's brooks run along (#1819): down the lowest line of the ground as it is drawn (BrookFlow), never farther than Aside from where the island maker let its stream run, and left out where the lowest line goes elsewhere; settled into the true ground's own dip between the drawn points. Each dot a metre from the one before it, told how much ground drains through it.
+// The lines an island's brooks run along (#1819): down the lowest line of the ground as it is drawn (BrookFlow), never farther than Aside from where the island maker let its stream run, and left out where the lowest line goes elsewhere; settled into the true ground's own dip between the drawn points. On a beach it takes the shortest way to the shore once that is near, and where the land lies no higher than the sea for long it ends. Each dot a metre from the one before it, told how much ground drains through it.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +11,7 @@ public struct BrookDot
 
 public static class BrookLines
 {
-    public const float Aside = 15f, Every = 1f, LeastArea = 700f, Settles = 2.4f;
+    public const float Aside = 15f, Every = 1f, LeastArea = 700f, Settles = 2.4f, LiesLow = 0.6f, ToTheShore = 13f, MostAtTheSea = 100f;
     public const int Shortest = 5;
 
     public static List<List<BrookDot>> Along(IReadOnlyList<List<Vector2>> hints, BrookFlow flow, Func<Vector2, float> ground)
@@ -39,16 +39,49 @@ public static class BrookLines
                 reached = Mathf.Max(reached, beside);
                 if (!taken.Add(at)) break;
                 at = flow.down[at];
-                if (at >= 0 && flow.high[at] <= BrookFlow.Sea)
+                if (at >= 0 && flow.sea[at])
                 {
                     line.Add(new BrookDot { at = flow.At(at), area = flow.area[at] });
                     break;
                 }
             }
+            Straight(line, flow);
             if (line.Count >= Shortest) found.Add(line);
             from = reached + 1;
         }
         return found;
+    }
+
+    static float High(BrookDot d, BrookFlow flow) => flow.high[Mathf.RoundToInt((d.at.y + flow.half) / flow.step) * flow.n + Mathf.RoundToInt((d.at.x + flow.half) / flow.step)];
+
+    static void Straight(List<BrookDot> line, BrookFlow flow)
+    {
+        int low = line.FindIndex(d => High(d, flow) < LiesLow);
+        if (low < 0) return;
+        for (int k = low; k < line.Count; k++)
+        {
+            int shore = Shore(line[k].at, flow);
+            if (shore < 0) continue;
+            var ends = new BrookDot { at = flow.At(shore), area = line[k].area };
+            line.RemoveRange(k + 1, line.Count - k - 1);
+            line.Add(ends);
+            break;
+        }
+        if ((line.Count - low) * flow.step > MostAtTheSea) line.RemoveRange(low + 1, line.Count - low - 1);
+    }
+
+    static int Shore(Vector2 at, BrookFlow flow)
+    {
+        int reach = Mathf.CeilToInt(ToTheShore / flow.step), wide = 2 * reach + 1, i = Mathf.RoundToInt((at.x + flow.half) / flow.step) - reach, j = Mathf.RoundToInt((at.y + flow.half) / flow.step) - reach, best = -1;
+        float least = ToTheShore;
+        for (int o = 0; o < wide * wide; o++)
+        {
+            int x = i + o % wide, y = j + o / wide;
+            if (x < 0 || y < 0 || x >= flow.n || y >= flow.n || !flow.sea[y * flow.n + x]) continue;
+            float far = (flow.At(y * flow.n + x) - at).magnitude;
+            if (far < least) (least, best) = (far, y * flow.n + x);
+        }
+        return best;
     }
 
     static Dictionary<int, int> Corridor(List<Vector2> hint, BrookFlow flow)
@@ -76,9 +109,9 @@ public static class BrookLines
         const int Together = 6;
         int first = int.MaxValue, best = -1;
         foreach (var (node, s) in by)
-            if (s >= from && flow.area[node] >= LeastArea && flow.high[node] > 1f && !taken.Contains(node)) first = Mathf.Min(first, s);
+            if (s >= from && flow.area[node] >= LeastArea && flow.high[node] > 2f && !taken.Contains(node)) first = Mathf.Min(first, s);
         foreach (var (node, s) in by)
-            if (s >= first && s <= first + Together && flow.area[node] >= LeastArea && flow.high[node] > 1f && !taken.Contains(node) && (best < 0 || flow.area[node] > flow.area[best] || flow.area[node] == flow.area[best] && node < best)) best = node;
+            if (s >= first && s <= first + Together && flow.area[node] >= LeastArea && flow.high[node] > 2f && !taken.Contains(node) && (best < 0 || flow.area[node] > flow.area[best] || flow.area[node] == flow.area[best] && node < best)) best = node;
         return best;
     }
 

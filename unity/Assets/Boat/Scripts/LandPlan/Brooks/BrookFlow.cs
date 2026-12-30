@@ -1,15 +1,16 @@
-// Where rain runs on an island as its ground is drawn (#1819, brooks): over the ground's own points, every hollow filled to the lip it would run over at, each point's way down and how much ground drains through it, in square metres. Plain sums, the same on every machine.
+// Where rain runs on an island as its ground is drawn (#1819, brooks): over the ground's own points, every hollow filled to the lip it would run over at, each point's way down and how much ground drains through it, in square metres. The sea is what lies low and is joined to the edge of the grid; a low hollow behind a beach is land. Plain sums, the same on every machine.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class BrookFlow
 {
-    public const float Sea = 0.15f;
+    public const float Sea = -0.08f;
 
     public readonly int n;
     public readonly float step, half;
     public readonly float[] high, filled, area;
     public readonly int[] down;
+    public bool[] sea { get; private set; }
 
     public BrookFlow(float[] high, int n, float step, float half)
     {
@@ -39,28 +40,47 @@ public sealed class BrookFlow
         }
     }
 
+    bool[] OpenSea()
+    {
+        var sea = new bool[high.Length];
+        var next = new Queue<int>();
+        for (int k = 0; k < high.Length; k++)
+            if (high[k] <= Sea && (k % n == 0 || k / n == 0 || k % n == n - 1 || k / n == n - 1)) (sea[k], _) = (true, Later(next, k));
+        while (next.Count > 0)
+            foreach (int o in Beside(next.Dequeue()))
+                if (!sea[o] && high[o] <= Sea) (sea[o], _) = (true, Later(next, o));
+        return sea;
+    }
+
+    static bool Later(Queue<int> next, int k)
+    {
+        next.Enqueue(k);
+        return true;
+    }
+
     bool Ashore(int k)
     {
         foreach (int o in Beside(k))
-            if (high[o] > Sea) return true;
+            if (!sea[o]) return true;
         return false;
     }
 
     List<int> Flooded()
     {
+        sea = OpenSea();
         var order = new List<int>();
         var heap = new Heap();
         var met = new bool[high.Length];
         for (int k = 0; k < high.Length; k++)
         {
             down[k] = -1;
-            if (high[k] > Sea) continue;
+            if (!sea[k]) continue;
             (met[k], filled[k]) = (true, high[k]);
-            if (Ashore(k)) heap.Put(Sea, k);
+            if (Ashore(k)) heap.Put(high[k], k);
         }
         while (heap.Take(out float level, out int at))
         {
-            if (high[at] > Sea) order.Add(at);
+            if (!sea[at]) order.Add(at);
             foreach (int o in Beside(at))
             {
                 if (met[o]) continue;

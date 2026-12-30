@@ -79,7 +79,7 @@ public sealed class BrooksTests
     public void WhatGrowsStandsAtItsEdgeAndNotInIt()
     {
         var (_, now) = Island(1, 537460770);
-        var grown = BrookGrowth.Grow(now.land, new BrookThings(now.land), RiverClad.North);
+        var grown = BrookGrowth.Grow(now.land);
         Assert.Greater(grown.Count, 400);
         foreach (var p in grown)
         {
@@ -87,7 +87,7 @@ public sealed class BrooksTests
             Assert.Greater(here.beyond, 0f);
         }
         Assert.Greater(grown.Count(p => now.land.Grows(p.Local, 1f)), grown.Count * 0.7f);
-        Assert.IsEmpty(BrookGrowth.Grow(now.land, new BrookThings(now.land), RiverClad.Bare));
+        Assert.IsEmpty(BrookGrowth.Grow(new BrookLand(1, now.land.brooks, now.land.before) { biome = "glass" }));
     }
 
     [Test]
@@ -119,13 +119,15 @@ public sealed class BrooksTests
     {
         const int N = 12;
         var high = new float[N * N];
-        for (int k = 0; k < high.Length; k++) high[k] = k % N;
+        for (int k = 0; k < high.Length; k++) high[k] = k % N - 0.5f;
         high[5 * N + 6] = 2f;
+        high[7 * N + 6] = -0.5f;
         var flow = new BrookFlow(high, N, 4f, 22f);
-        Assert.AreEqual(5f, flow.filled[5 * N + 6]);
+        Assert.AreEqual(4.5f, flow.filled[5 * N + 6]);
+        Assert.IsFalse(flow.sea[7 * N + 6]);
         Assert.AreEqual(16f * (N * N - N), Enumerable.Range(0, N).Sum(j => flow.area[j * N]), 1f);
         for (int k = 0; k < high.Length; k++)
-            if (high[k] > BrookFlow.Sea) Assert.LessOrEqual(flow.filled[flow.down[k]], flow.filled[k]);
+            if (!flow.sea[k]) Assert.LessOrEqual(flow.filled[flow.down[k]], flow.filled[k]);
     }
 
     [Test]

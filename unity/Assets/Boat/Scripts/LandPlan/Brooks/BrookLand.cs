@@ -15,6 +15,7 @@ public sealed class BrookLand
     public const float Reach = 3f, Cell = 3f, Under = 0.1f, Tucked = 0.32f;
 
     public readonly int seed;
+    public string biome = "";
     public readonly List<Brook> brooks;
     public readonly Func<Vector2, float> before;
     public readonly Vector2 low = Vector2.one * float.MaxValue, high = Vector2.one * float.MinValue;

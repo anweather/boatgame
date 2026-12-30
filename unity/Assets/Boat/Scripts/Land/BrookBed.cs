@@ -6,12 +6,13 @@ public static class BrookBed
 {
     public const float Kind = 4f;
     const int Across = 13;
+    const float Brightest = 0.09f;
     static readonly Color Moss = new(0.045f, 0.066f, 0.014f);
 
     public static void Into(RiverPieces.Piece piece, BrookLand land, Brook brook, int from, int to, int every, Color turf)
     {
         int began = piece.at.Count, rows = 0;
-        var tint = Color.Lerp(turf.linear, Moss, 0.5f);
+        var tint = Color.Lerp(turf.linear * Mathf.Min(1f, Brightest / Mathf.Max(turf.linear.g, 0.01f)), Moss, 0.5f);
         for (int k = from; ; k = Mathf.Min(k + every, to))
         {
             var s = brook.steps[k];
@@ -21,6 +22,7 @@ public static class BrookBed
                 float aside = Offset(a, s.half, land.Edge(s, a - Across / 2));
                 var p = s.at + left * aside;
                 float h = a == 0 || a == Across - 1 ? land.At(p).ground - 0.12f : land.Bed(s, aside);
+                if (k == 0 || k == brook.steps.Length - 1 && brook.goesUnder) h = Mathf.Max(h, land.before(p) - 0.03f);
                 piece.at.Add(new Vector3(p.x, h, p.y));
                 piece.normal.Add(Vector3.zero);
                 piece.tint.Add(new Vector4(tint.r, tint.g, tint.b, Kind));

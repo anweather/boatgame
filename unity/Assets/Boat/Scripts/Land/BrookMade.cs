@@ -19,12 +19,12 @@ public sealed class BrookMade
     public readonly List<Stretch> stretches = new();
     public readonly List<PlantedPiece> grown;
 
-    public BrookMade(BrookLand land, Color rock, Color turf, RiverClad clad)
+    public BrookMade(BrookLand land, Color rock, Color turf)
     {
         this.land = land;
         things = new BrookThings(land);
         var pouring = LowWork.Run(() => BrookWater.Of(land));
-        var growing = LowWork.Run(() => BrookGrowth.Grow(land, things, clad));
+        var growing = LowWork.Run(() => BrookGrowth.Grow(land));
         var where = new List<(Brook brook, int from, int to)>();
         foreach (var brook in land.brooks)
             for (int from = 0; from < brook.steps.Length - 1; from += BrookWater.PieceSteps)

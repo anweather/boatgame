@@ -115,8 +115,9 @@ Shader "Boat/River Things"
                 c = lerp(c, rock * 0.8, bed * (1.0 - saturate(middling * 2.0)) * 0.6);
                 float moss = smoothstep(0.38, 0.62, 0.55 * broad + 0.3 * clod + 0.9 * saturate(over * 2.4) - 0.1) * smoothstep(0.015, 0.09, over);
                 c = lerp(c, turf * lerp(0.45, 1.15, 0.6 * grit + 0.4 * broad) * (0.75 + 0.5 * crumb), 0.9 * moss);
-                c = lerp(c, half3(0.36, 0.29, 0.19) * (0.85 + 0.2 * grit + 0.12 * crumb), sandy);
-                return c * lerp(1.0, 0.5, smoothstep(0.16, 0.0, over + 0.08 * (broad - 0.5)));
+                c = lerp(c, half3(0.56, 0.42, 0.225) * (0.85 + 0.2 * grit + 0.1 * crumb), sandy);
+                float wet = lerp(smoothstep(0.16, 0.0, over + 0.08 * (broad - 0.5)), smoothstep(0.055, 0.0, over + 0.03 * (broad - 0.5)), sandy);
+                return c * lerp(1.0, lerp(0.5, 0.62, sandy), wet);
             }
 
             half4 Frag(Varyings i) : SV_Target

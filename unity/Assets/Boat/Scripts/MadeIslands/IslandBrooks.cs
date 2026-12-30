@@ -23,14 +23,14 @@ public static class IslandBrooks
         var of = new Brook.Land
         {
             ground = Height,
-            sand = p => ground.UnderAt(p, out float sand) is MadeLook.Beach or MadeLook.Sea || sand > 0f ? 1f : 0f,
+            sand = p => RiverNoise.Ease(0.35f, 0.65f, BrookGround.Sandy(ground, p)),
             way = p => ground.WayAt(p) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z + AWay || planted != null && planted.FromAWay(p) < AWay,
             shut = p => built != null && built(p) || ground.GroundAt(p) == MadeLook.Lake || homes != null && homes.Bare(p) || river != null && river.Grows(p, FromARiver) || planted != null && planted.landings.Exists(l => (l.at - p).magnitude < FromALanding),
         };
         var brooks = new List<Brook>();
         int seed = shape.recipe.seed * 31 + 1819;
         foreach (var line in BrookLines.Along(hints, flow, Height)) brooks.AddRange(Brook.Of(seed + brooks.Count * 101, line, of));
-        return new BrookGround(ground, new BrookLand(seed, brooks, Height), maker);
+        return new BrookGround(ground, new BrookLand(seed, brooks, Height) { biome = shape.recipe.biome.id }, maker);
     }
 
     static List<List<Vector2>> HintsOf(IslandShape shape, RiverLand river)

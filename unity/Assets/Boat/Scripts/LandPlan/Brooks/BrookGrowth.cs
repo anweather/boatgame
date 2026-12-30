@@ -1,4 +1,4 @@
-// What grows at a brook (#1819): nothing in its bed, and thick at its edge, so that one half looks for the water: ferns and long grass leaning over it, moss on its banks, the great leaves of the warm islands, rushes where it lies easy, more by the falls and in the shade of its notch, thinner farther up the bank. On the strange islands their own mosses and nothing green.
+// What grows at a brook (#1819): nothing in its bed, and thick at its edge, so that one half looks for the water: ferns and long grass leaning over it, moss on its banks, the great leaves of the warm islands, rushes where it lies easy, more by the falls and in the shade of its notch, thinner farther up the bank. On the cold island and the rusty one the long grass alone, on the other strange ones nothing.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,13 +6,14 @@ public static class BrookGrowth
 {
     public const float Wide = 1.7f, Edge = 0.12f;
 
-    static readonly string[] north = { "downs", "moor", "pines", "thorn" }, warm = { "jungle", "palms", "bamboo", "mangrove", "birdmount", "organ", "cone" };
+    static readonly string[] north = { "downs", "moor", "pines", "thorn" }, warm = { "jungle", "palms", "bamboo", "mangrove", "birdmount", "organ", "cone" }, dry = { "ice", "rust" };
 
     public static RiverClad CladOf(string biome) => System.Array.IndexOf(north, biome) >= 0 ? RiverClad.North : System.Array.IndexOf(warm, biome) >= 0 ? RiverClad.Warm : RiverClad.Bare;
-    public static List<PlantedPiece> Grow(BrookLand land, BrookThings things, RiverClad clad)
+    public static List<PlantedPiece> Grow(BrookLand land)
     {
         var into = new List<PlantedPiece>();
-        if (clad == RiverClad.Bare) return into;
+        var clad = CladOf(land.biome);
+        if (clad == RiverClad.Bare && System.Array.IndexOf(dry, land.biome) < 0) return into;
         for (int b = 0; b < land.brooks.Count; b++)
         {
             var steps = land.brooks[b].steps;
@@ -45,7 +46,11 @@ public static class BrookGrowth
         }
         if (pick > thick * 0.8f) return;
         float kind_ = U(5), over = Mathf.Lerp(0.5f, 0.12f, far), wet = s.still * 0.5f + s.churn;
-        if (clad == RiverClad.Warm && kind_ < 0.07f && off > 0.45f && drift > -0.2f) Put(IslandPlant.Taro, 3, 0.4f + 0.35f * grown, 1f, over * 0.6f);
+        if (clad == RiverClad.Bare)
+        {
+            if (pick < thick * 0.4f) Put(IslandPlant.SwordGrass, 3, 0.24f + 0.24f * grown, 1f, over * 1.2f);
+        }
+        else if (clad == RiverClad.Warm && kind_ < 0.07f && off > 0.45f && drift > -0.2f) Put(IslandPlant.Taro, 3, 0.4f + 0.35f * grown, 1f, over * 0.6f);
         else if (kind_ < 0.34f + 0.25f * drift + 0.1f * wet) Put(IslandPlant.WoodFern, 3, 0.34f + 0.42f * grown * grown, 0.95f, over);
         else if (kind_ < 0.93f) Put(IslandPlant.SwordGrass, 3, 0.24f + 0.26f * grown, 1f, over * 1.2f);
         else if (clad == RiverClad.North && off > 0.5f) Put(drift > 0f ? IslandPlant.Foxglove : IslandPlant.Bluebell, 2, 0.6f + 0.35f * grown, 1f, over * 0.4f);
