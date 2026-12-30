@@ -1,10 +1,17 @@
-// The valley isle's river (#1756, --river) written for bench.mjs: its water, its falls, and its stones and wood as the first eye would be shown them; and the eyes that stand by it, `r<course>:<along>:<aside>:<up>`, metres down the river, the outlet, the rill or the brook (0 to 3), to the left of its middle and over the ground or the water, whichever is higher.
+// The valley isle's river (#1756, --river) written for bench.mjs: its water, its falls, and its stones and wood as the first eye would be shown them; and the eyes that stand by it, `r<course>:<along>:<aside>:<up>`, metres down the river, the outlet, the rill or the brook (0 to 3), to the left of its middle and over the ground or the water, whichever is higher; `k<brook>:<along>:<aside>:<up>>...` the same by a brook (#1819).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+
+public static class BrookWhole
+{
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RaisedIsland, BrookRaisingStep.Laid> known = new();
+
+    public static BrookRaisingStep.Laid Of(RaisedIsland island) => island.Of<BrookRaisingStep.Made>().make is { } make ? known.GetValue(island, _ => make()) : null;
+}
 
 public sealed class RiverWhole
 {
@@ -27,6 +34,19 @@ public sealed class RiverWhole
 
 public static class RiverLaid
 {
+    public static (Vector3, Vector3) Eye(string name, BrookLand land)
+    {
+        Vector3 At(string one)
+        {
+            var v = one.TrimStart('k').Split(':').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            var s = land.brooks[(int)v[0]].steps[Mathf.Clamp((int)(v[1] / Brook.Every), 0, land.brooks[(int)v[0]].steps.Length - 1)];
+            var p = s.at + new Vector2(-s.way.y, s.way.x) * v[2];
+            return new Vector3(p.x, Mathf.Max(land.At(p).ground, s.level) + v[3], p.y);
+        }
+        var both = name.Split('>');
+        return (At(both[0]), At(both[1]));
+    }
+
     public static bool Is(string name) => name[0] == 'r' && name.Length > 1 && char.IsDigit(name[1]);
 
     public static (Vector3, Vector3) Eye(string name, RiverLand land)
@@ -45,11 +65,14 @@ public static class RiverLaid
 
     public static string Write(string folder, RaisedIsland island, List<Vector3> eyes)
     {
-        if (RiverWhole.Of(island) is not { } g) return null;
+        var g = RiverWhole.Of(island);
+        var brooks = BrookWhole.Of(island)?.brooks;
+        if (g == null && brooks == null) return null;
+        var sheets = (g?.all.water ?? new List<RiverWater.Piece>()).Concat(brooks?.water ?? new List<RiverWater.Piece>()).ToList();
         int Water(string name, bool falls)
         {
             var (v, t) = (new List<float>(), new List<int>());
-            foreach (var p in g.all.water.Where(p => p.falls == falls))
+            foreach (var p in sheets.Where(p => p.falls == falls))
             {
                 int from = v.Count / 15;
                 for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
@@ -67,22 +90,24 @@ public static class RiverLaid
             for (int k = 0; k < p.at.Count; k++) c.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.normal[k].x, p.normal[k].y, p.normal[k].z, p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w });
             tris.AddRange(p.tris.Select(x => x + from));
         }
-        for (int step = 0; step < 40; step++) g.things.life.Step(0.1f, Vector3.one * 1e5f);
-        foreach (var eye in eyes)
+        for (int step = 0; g != null && step < 40; step++) g.things.life.Step(0.1f, Vector3.one * 1e5f);
+        foreach (var eye in g != null ? eyes : new List<Vector3>())
         {
             var seen = new RiverPieces.Piece();
             RiverLifeShape.Seen(seen, g.things.life, eye);
             Add(seen);
         }
-        for (int level = 0; level < 3; level++)
+        for (int level = 0; g != null && level < 3; level++)
             foreach (var p in g.all.laid[level])
-            {
-                if (eyes.Min(e => { int shown = RiverThings.LevelAt(p.corner, e); return shown < 0 ? 9 : shown; }) != level) continue;
-                Add(p);
-            }
+                if (eyes.Min(e => { int shown = RiverThings.LevelAt(p.corner, e); return shown < 0 ? 9 : shown; }) == level) Add(p);
+        foreach (var s in brooks?.stretches ?? new List<BrookMade.Stretch>())
+        {
+            int level = eyes.Min(e => { int shown = BrookMade.LevelAt(s.middle, e); return shown < 0 ? 9 : shown; });
+            if (level < 2) Add(level == 0 ? s.near : s.far);
+        }
         Bytes.Write(Path.Combine(folder, "river-things.bin"), c);
         Bytes.Write(Path.Combine(folder, "river-things-tris.bin"), tris);
-        Console.WriteLine($"river: {g.things.stones.Count} stones, {g.things.trunks.Count} trunks and sticks, {g.things.life.trout.Count} that swim or creep, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
-        return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count}}}";
+        Console.WriteLine($"river: {g?.things.stones.Count ?? 0} stones, {g?.things.trunks.Count ?? 0} trunks and sticks, {g?.things.life.trout.Count ?? 0} that swim or creep; brooks: {brooks?.land.brooks.Count ?? 0}, {brooks?.land.brooks.Sum(b => b.Length) ?? 0:0} m, {brooks?.things.stones.Count ?? 0} stones, {brooks?.things.planks.Count ?? 0} planks, {brooks?.grown.Count ?? 0} plants; {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
+        return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count},\"glintLess\":{(brooks != null && g == null ? BrookRaisingStep.GlintLess : 0f).ToString(CultureInfo.InvariantCulture)}}}";
     }
 }

@@ -204,6 +204,30 @@ public class IslandRiversTests
     }
 
     [Test]
+    public void OneSwitchBringsRiversAndBrooksAndTheyKeepApart()
+    {
+        Assert.That(GravelStreams.Asked(new[] { RiverSwitch.Asked }), Is.True);
+        const int Palms = 537984912;
+        IslandWorld.Use(new IslandWorld());
+        var source = MadeIslands.Use();
+        (source.Only, source.rivered, source.brooked) = (Palms, true, true);
+        var placed = source.PlacedIn(1).First(p => p.key == Palms);
+        var into = new List<IslandPlan>();
+        source.In(1, placed.i, placed.j, into);
+        var brooks = into[0].made as BrookGround;
+        var river = RiverGround.In(into[0].made);
+        Assert.That(brooks, Is.Not.Null);
+        Assert.That(river, Is.Not.Null);
+        Assert.That(brooks.land.brooks.Sum(b => b.Length), Is.GreaterThan(500f));
+        foreach (var brook in brooks.land.brooks)
+            foreach (var s in brook.steps.Where((s, k) => k % 12 == 0)) Assert.That(river.land.Grows(s.at, 3f), Is.False, $"a brook in the river at {s.at}");
+        var island = new RaisedIsland(into[0], 1);
+        new RiverRaisingStep().Make(island);
+        Assert.That(island.Of<RiverRaisingStep.Made>().land, Is.SameAs(river.land));
+        Assert.That(((IStreamsSeen)into[0].made).Streams, Is.Not.Null, "both are one line from afar");
+    }
+
+    [Test]
     public void WhereNothingWouldLiveAtTheWaterThereIsNoRiver()
     {
         var said = new List<(GorgePlan line, IslandRivers.Left why)>();

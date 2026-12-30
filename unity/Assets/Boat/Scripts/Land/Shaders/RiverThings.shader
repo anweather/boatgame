@@ -103,6 +103,23 @@ Shader "Boat/River Things"
                 return c * lerp(1.0, 0.5, damp * (1.0 - 0.5 * turf));
             }
 
+            half3 Brook(half3 turf, float over, float sandy, float3 p, float3 n, float middling, float fine)
+            {
+                float broad = Noise(p * 1.7), grit = lerp(0.5, Noise(p * 29.0), middling), clod = lerp(0.5, Noise(p * 8.0), middling), crumb = lerp(0.5, Noise(p * 80.0), fine);
+                half3 earth = lerp(half3(0.05, 0.037, 0.024), half3(0.1, 0.072, 0.045), clod) * (0.7 + 0.5 * grit), rock = half3(0.125, 0.112, 0.09);
+                float2 s = Cobbles(p.xz * 6.5, 0.82), t = Cobbles(p.xz * 17.0 + 40.0, 0.75);
+                half3 cobble = rock * lerp(0.6, 1.35, s.y), pebble = rock * lerp(0.6, 1.4, t.y);
+                float bed = smoothstep(0.07, -0.03, over + 0.1 * (broad - 0.5));
+                half3 c = lerp(earth, pebble * (0.7 + 0.5 * grit), t.x * middling * lerp(0.15, 0.85, bed));
+                c = lerp(c, cobble * (0.7 + 0.4 * grit), s.x * saturate(middling * 2.0) * bed);
+                c = lerp(c, rock * 0.8, bed * (1.0 - saturate(middling * 2.0)) * 0.6);
+                float moss = smoothstep(0.38, 0.62, 0.55 * broad + 0.3 * clod + 0.9 * saturate(over * 2.4) - 0.1) * smoothstep(0.015, 0.09, over);
+                c = lerp(c, turf * lerp(0.45, 1.15, 0.6 * grit + 0.4 * broad) * (0.75 + 0.5 * crumb), 0.9 * moss);
+                c = lerp(c, half3(0.56, 0.42, 0.225) * (0.85 + 0.2 * grit + 0.1 * crumb), sandy);
+                float wet = lerp(smoothstep(0.16, 0.0, over + 0.08 * (broad - 0.5)), smoothstep(0.055, 0.0, over + 0.03 * (broad - 0.5)), sandy);
+                return c * lerp(1.0, lerp(0.5, 0.62, sandy), wet);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normal), p = i.place, off = i.world - _WorldSpaceCameraPos, view = off / max(length(off), 1e-3);
@@ -117,7 +134,13 @@ Shader "Boat/River Things"
                 }
                 half3 c;
                 float gloss = 0.0;
-                if (i.tint.w > 2.5)
+                if (i.tint.w > 3.5)
+                {
+                    c = Brook(i.tint.rgb, over, i.more.w, p, n, middling, fine);
+                    n = normalize(n + (float3(Noise(p * 17.0 + 0.7), Noise(p * 17.0 + 5.1), Noise(p * 17.0 + 9.7)) - 0.5) * (0.5 * middling));
+                    gloss = 0.55 * smoothstep(0.1, 0.0, over);
+                }
+                else if (i.tint.w > 2.5)
                 {
                     c = i.tint.rgb * (0.86 + 0.28 * grit);
                     gloss = i.more.y;

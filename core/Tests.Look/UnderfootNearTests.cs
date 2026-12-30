@@ -59,4 +59,14 @@ public class UnderfootNearTests
         Assert.That(land, Does.Match(@"bool bareSandHere = [^;]*!floorStrewn"));
         Assert.That(land, Does.Match(@"bool floorOnSand = [^;]*\|\| floorStrewn;"));
     }
+
+    [Test]
+    public void OfTwoIslandsWithStreamsTheNearerDrawsThem()
+    {
+        Assert.IsTrue(UnderfootNear.StreamsTake(100f, false, false, 0f));
+        Assert.IsFalse(UnderfootNear.StreamsTake(100f, false, true, 105f));
+        Assert.IsTrue(UnderfootNear.StreamsTake(100f, false, true, 120f));
+        Assert.IsTrue(UnderfootNear.StreamsTake(200f, true, true, 200f));
+        Assert.IsFalse(UnderfootNear.StreamsTake(400f, true, true, 400f));
+    }
 }

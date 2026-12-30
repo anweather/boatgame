@@ -5,6 +5,8 @@ public static class GorgeSwitch
 
     public static bool On;
 
+    public static bool Worn(bool gorge) => On && gorge;
+
     public static bool OnIn(string[] args) => args != null && System.Array.IndexOf(args, Asked) >= 0;
 }
 

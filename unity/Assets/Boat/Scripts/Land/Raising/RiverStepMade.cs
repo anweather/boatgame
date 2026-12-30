@@ -23,7 +23,7 @@ public sealed partial class RiverRaisingStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
-        if (island.plan.made is not RiverGround ground) return;
+        if (RiverGround.In(island.plan.made) is not { } ground) return;
         var g = island.Of<Made>();
         g.land = ground.land;
         g.river = new RiverNear(ground.land, ground.Look(MadeLook.Cliff));

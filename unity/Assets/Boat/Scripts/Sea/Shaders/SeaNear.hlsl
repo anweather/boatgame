@@ -233,6 +233,11 @@ float SheetDeep(float along, float up, float stands)
     return max(along * saturate(up), (stands - SheetStrays) * (1.0 - smoothstep(0.0, SheetGrazes, up)));
 }
 
+float SeaEndsAtAStream(float4 bed)
+{
+    return saturate(1.5 + bed.z / 5e4);
+}
+
 half3 WetEdge(float2 screen, half3 drawn, float wetShown, float nearWater)
 {
     if (nearWater <= 0.0 || wetShown >= 1.0) return drawn;

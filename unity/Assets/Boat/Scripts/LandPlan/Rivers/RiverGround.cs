@@ -4,6 +4,8 @@ using UnityEngine;
 
 public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
+    public static RiverGround In(IMadeGround made) => made is BrookGround brook ? In(brook.before) : made as RiverGround;
+
     public StreamsFromAfar Streams => (before as IStreamsSeen)?.Streams;
 
     public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f;
@@ -24,17 +26,33 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         (low, high) = (land.low - Vector2.one * 300f, land.high + Vector2.one * 300f);
     }
 
+    sealed class Asked
+    {
+        public bool any;
+        public Vector2 at;
+        public RiverHere here;
+    }
+
+    readonly System.Threading.ThreadLocal<Asked> last = new(() => new Asked());
+
+    RiverHere Here(Vector2 local)
+    {
+        var known = last.Value;
+        if (!known.any || known.at != local) (known.here, known.at, known.any) = (land.At(local), local, true);
+        return known.here;
+    }
+
     bool Dry(Vector2 p) => !land.Reached(p);
 
     bool Away(Vector2 p) => p.x < low.x || p.y < low.y || p.x > high.x || p.y > high.y;
 
-    public float HeightAt(Vector2 local) => Away(local) ? before.Shape(local, out _, out _, out _) : land.At(local).ground;
+    public float HeightAt(Vector2 local) => Away(local) ? before.Shape(local, out _, out _, out _) : Here(local).ground;
 
     public float Shape(Vector2 local, out float coral, out float rock, out float ashore)
     {
         float was = before.Shape(local, out coral, out rock, out ashore);
         if (Away(local)) return was;
-        var here = land.At(local);
+        var here = Here(local);
         if (here.near) rock *= 1f - here.bare;
         if (here.ground - was > 1f) rock *= 0.2f;
         rock = Mathf.Max(rock, land.Rocky(local, here));
@@ -47,7 +65,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     {
         var look = before.UnderAt(local, out sand);
         if (Away(local)) return look;
-        var here = land.At(local);
+        if (Dry(local)) return Dry(look, default);
+        var here = Here(local);
         look = Dry(look, here);
         if (!here.near) return look;
         sand = Mathf.Max(sand, (here.sand - 0.5f) * 2f * MadeLooks.SandHeld);
@@ -61,7 +80,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     {
         var look = before.GroundAt(local);
         if (Away(local)) return look;
-        var here = land.At(local);
+        if (Dry(local)) return Dry(look, default);
+        var here = Here(local);
         look = Dry(look, here);
         if (!here.near || look == MadeLook.Sea && here.ground < 0.05f) return look;
         if (here.Deep > 0.1f) return here.still > 0.5f && here.quick < 0.05f ? MadeLook.Lake : MadeLook.River;
@@ -95,17 +115,17 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     public DirtAt Lies(Vector2 local)
     {
         if (Dry(local)) return default;
-        var here = land.At(local);
+        var here = Here(local);
         return new DirtAt(here.coarse * here.gravel * 0.4f, here.gravel * 0.5f, here.mud * 0.8f);
     }
 
-    public float OpenMud(Vector2 local) => Dry(local) ? 0f : land.At(local) is { near: true } here && here.Deep < 0.3f ? here.mud : 0f;
+    public float OpenMud(Vector2 local) => Dry(local) ? 0f : Here(local) is { near: true } here && here.Deep < 0.3f ? here.mud : 0f;
 
-    public float KeptBare(Vector2 local) => Dry(local) ? 0f : land.At(local).bare;
+    public float KeptBare(Vector2 local) => Dry(local) ? 0f : Here(local).bare;
 
-    public bool InWater(Vector2 local) => !Dry(local) && land.At(local).Deep > 0.02f;
+    public bool InWater(Vector2 local) => !Dry(local) && Here(local).Deep > 0.02f;
 
-    public Vector2 Open(Vector2 local) => Dry(local) ? Vector2.zero : Opened(land.At(local));
+    public Vector2 Open(Vector2 local) => Dry(local) ? Vector2.zero : Opened(Here(local));
 
     static Vector2 Opened(in RiverHere here)
     {
@@ -119,7 +139,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     {
         lies = Vector2.zero;
         if (Dry(local)) return drawn;
-        var here = land.At(local);
+        var here = Here(local);
         if (!here.near) return drawn;
         lies = Opened(here);
         float cover = Mathf.Clamp01(Mathf.Min(lies.x, 1f) + lies.y), muddy = lies.y / Mathf.Max(Mathf.Min(lies.x, 1f) + lies.y, 1e-3f);

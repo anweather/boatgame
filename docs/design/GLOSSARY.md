@@ -2631,6 +2631,10 @@ and the sailing word follows once in brackets.
   (up to 300 m off), rising on an arc 174 m beyond the focus and running in to stand up there about 40 s after the
   cast as a wall (its face a tenth of its length, a cliff of water), its top breaking, then running out past it toward the caster, lower and fading. It dies in the shallows.
 
+**Brook**
+: A small stream on an island (#1819): half a metre to two wide in a notch it has cut, by the ground that drains
+  into it, with small falls, pools and stones, half hidden by what grows at its edge. A **river** is wider and followed.
+
 **River**
 : Water from an island's high ground to the sea, its bed cut a little into the ground (D35); where it falls, a
   gorge.

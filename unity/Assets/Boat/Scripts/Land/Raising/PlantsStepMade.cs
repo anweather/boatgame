@@ -96,7 +96,13 @@ public sealed partial class PlantsStep : RaisingStep
 
     static void OffTheRiver(IslandPlan plan, Made g)
     {
-        if (plan.made is not RiverGround { land: var land }) return;
+        if (plan.made is BrookGround brook)
+        {
+            g.beach.RemoveAll(p => brook.land.Grows(p.Local, 0.4f));
+            g.flora.RemoveAll(p => brook.land.Grows(p.Local, 0.5f));
+            g.inland.RemoveAll(p => brook.land.Grows(p.Local, 0.5f));
+        }
+        if (RiverGround.In(plan.made) is not { land: var land }) return;
         g.beach.RemoveAll(p => land.Grows(p.Local, BeachPlants.IsWrack(p.kind) ? 0.5f : RiverGrowth.Wide));
         g.flora.RemoveAll(p => land.Grows(p.Local, RiverGrowth.Wide));
         g.inland.RemoveAll(p => land.Grows(p.Local, RiverGrowth.Wide));

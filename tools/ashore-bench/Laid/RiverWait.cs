@@ -41,7 +41,7 @@ public static class RiverWait
             var placed = source.PlacedIn(seed).First(p => p.key == key);
             var into = new List<IslandPlan>();
             source.In(seed, placed.i, placed.j, into);
-            if (into[0].made is not RiverGround ground) continue;
+            if (RiverGround.In(into[0].made) is not { } ground) continue;
             var river = new RiverNear(ground.land, UnityEngine.Color.black);
             var clock = Stopwatch.StartNew();
             var made = river.Begin().Result;
@@ -82,7 +82,7 @@ public static class RiverWait
                 IslandWorld.Use(new IslandWorld());
                 var source = MadeIslands.Use();
                 source.Only = key;
-                source.rivered = river;
+                source.rivered = source.brooked = river;
                 var placed = source.PlacedIn(seed).First(p => p.key == key);
                 source.SettledOf(seed, placed);
                 GC.Collect();
@@ -101,7 +101,7 @@ public static class RiverWait
                 var island = new RaisedIsland(into[0], seed);
                 foreach (var step in RaisingStep.ByMake) Took(step.GetType().Name, () => step.Make(island));
                 Least("all", all);
-                if (river && into[0].made is RiverGround ground) more = $"{ground.land.courses.Sum(c => c.Length):0} m of river";
+                if (river) more = $"{RiverGround.In(into[0].made)?.land.courses.Sum(c => c.Length) ?? 0:0} m of river, {(into[0].made as BrookGround)?.land.brooks.Sum(b => b.Length) ?? 0:0} m of brook";
             }
             var steps = least.Keys.Where(k => k.Item1 && k.Item2 != "all").Select(k => (k.Item2, least[k] - least.GetValueOrDefault((false, k.Item2)))).OrderByDescending(s => s.Item2).Take(6);
             Console.WriteLine(FormattableString.Invariant($"{seed} {key}: {least[(false, "all")]:0.00} s without, {least[(true, "all")]:0.00} with, {least[(true, "all")] - least[(false, "all")]:0.00} more; {more}; {string.Join(", ", steps.Select(s => FormattableString.Invariant($"{s.Item1} {s.Item2:0.00}")))}"));

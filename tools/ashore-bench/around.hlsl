@@ -1,4 +1,4 @@
-// What stands round the island in the ashore bench: the sky as the sky bench drew it (five faces round the eye) and a plain sea, a stand-in for the game's: the sky mirrored in small ripples over sand seen through the water by its depth.
+// What stands round the island in the ashore bench: the sky as the sky bench drew it (five faces round the eye) and a plain sea, a stand-in for the game's: the sky mirrored in small ripples over sand seen through the water by its depth, ended where the game's own sea is told of ground (SurfStep). Its foam is a guess: judge no white by it.
 #define AIR_LOOKS
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -61,6 +61,7 @@ float SeaNoise(float2 p)
 
 float4 SeaFrag(Seen i) : SV_Target
 {
+    clip(i.deep);
     float3 toward = i.at - _WorldSpaceCameraPos;
     float far = length(toward);
     toward /= far;
@@ -75,7 +76,7 @@ float4 SeaFrag(Seen i) : SV_Target
     float down = max(i.deep, 0.0) * (1.0 + 0.4 / max(-toward.y, 0.12));
     float past = GreatShadow(i.at);
     float3 under = lerp(deepBlue, sand * exp(-down * float3(0.75, 0.16, 0.12)), exp(-down * 0.16)) * (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb);
-    float foam = smoothstep(0.32, 0.02, i.deep + (SeaNoise(q * 1.1) - 0.5) * 0.3) * smoothstep(0.35, 0.6, SeaNoise(q * 3.0 + 9.0) * 0.6 + SeaNoise(q * 0.6) * 0.4);
+    float foam = 0.5 * smoothstep(0.32, 0.02, i.deep + (SeaNoise(q * 1.1) - 0.5) * 0.3) * smoothstep(0.35, 0.6, SeaNoise(q * 3.0 + 9.0) * 0.6 + SeaNoise(q * 0.6) * 0.4);
     float3 c = lerp(under, SkyToward(normalize(up)), min(mirrored, 0.75));
     c += _BenchSunLight.rgb * past * pow(saturate(dot(normalize(up), _BenchSunWay.xyz)), 400.0) * 2.0;
     c = lerp(c, (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb) * 0.7, foam * 0.8);
