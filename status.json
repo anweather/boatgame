@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T11:48:56-07:00",
+ "at": "2026-12-30T11:55:48-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Your next build comes today",
+   "line": "PC makes it now",
+   "at": "2026-12-30T11:51:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-2/docs/work/reviews/second-play-build"
+  },
+  {
+   "title": "A wall for what you find",
+   "line": "Build after next",
+   "at": "2026-12-30T11:50:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/the-shelf-at-home/docs/work/reviews/the-shelf-at-home"
+  },
+  {
    "title": "Home is slow: the grass",
    "line": "Mend begun",
    "at": "2026-12-30T11:47:00-07:00",
@@ -142,18 +154,6 @@
    "line": "For next build",
    "at": "2026-12-30T08:11:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/people-in-rain"
-  },
-  {
-   "title": "Worn islands with brooks",
-   "line": "For next build",
-   "at": "2026-12-30T07:15:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/1770-old-land-third"
-  },
-  {
-   "title": "Eleven faults mended",
-   "line": "For next build",
-   "at": "2026-12-30T07:11:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/full-speed-hunt"
   }
  ]
 }
