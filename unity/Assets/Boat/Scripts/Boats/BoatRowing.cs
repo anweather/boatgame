@@ -16,6 +16,14 @@ public sealed class BoatRowing
 
     public Handle OarOn(int side) => boat.Handles.Find(h => h.grip == Grip.Oar && h.side == side);
 
+    public void Away(int side, bool away)
+    {
+        var oar = oarVisual[side < 0 ? 0 : 1];
+        if (oar != null && oar.gameObject.activeSelf == away) oar.gameObject.SetActive(!away);
+    }
+
+    public bool AnyAway => oarVisual[0] != null && !oarVisual[0].gameObject.activeSelf || oarVisual[1] != null && !oarVisual[1].gameObject.activeSelf;
+
     float strokeBehind, bailBehind, strokeWas, sheetWas, setWas, outWas, clockWas;
     internal float sheetBehind, setBehind, outBehind;
     bool paced;

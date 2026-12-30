@@ -54,6 +54,7 @@ public static class AshoreTable
         AshoreKind.Lark => new Sign { tells = "a lark up and singing means nothing is hunting; when it drops and all is still, look behind you", learnt = "the quiet itself is what you notice, and then what made it", sound = "a run of notes that does not stop for breath, from above" },
         AshoreKind.Deer => new Sign { tells = "deer lie by day where the wind does not reach: make camp there", learnt = "you come on their flattened grass and your fire burns straight up", sound = "a bark when they see you, then hooves" },
         AshoreKind.Seal => new Sign { tells = "seals lie where the sea is quiet and deep close in: land there", learnt = "the beach they were on takes the raft without a bump", sound = "a moan like somebody singing far away, a slap and a splash" },
+        AshoreKind.SeaLion => new Sign { tells = "where sea lions lie on the rocks, one may lie on your raft's oars; its head in the water off the beach says it is one of those days", learnt = "they get up and bark when you come near, and the big one comes a few steps", sound = "a hoarse bark, over and over, across the water" },
         _ => default,
     };
 }

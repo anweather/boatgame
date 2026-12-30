@@ -154,6 +154,7 @@ public partial class PauseMenu
         AboardKept.Loaded = save.carried;
         RuinKept.Loaded = save.ruin;
         WingHeld.Loaded = save.wings;
+        SeaLionKept.Now.loaded = save.seaLion;
         FairPlace.Opened();
         ShoresKept.Loaded = save.shores;
         FarTownsKept.Loaded = save.farTowns;

@@ -113,6 +113,7 @@ public class SaveGame
     public int raftSand;
     public bool firstDayWaits;
     public string wings = "";
+    public string seaLion = "";
 
     [System.Serializable]
     public class Beginning
@@ -282,6 +283,7 @@ public class SaveGame
         carried ??= "";
         ruin ??= "";
         wings ??= "";
+        seaLion ??= "";
         shores ??= "";
         farTowns ??= "";
         foreach (var c in crew) c.boat ??= "";
@@ -292,7 +294,7 @@ public class SaveGame
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|wings)\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|wings|seaLion)\":\\s*\"\"", "");
 
     public static string WithNoRuin(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"ruin\":\\s*\"\"", "");
 

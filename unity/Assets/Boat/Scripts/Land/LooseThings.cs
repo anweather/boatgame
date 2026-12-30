@@ -160,7 +160,7 @@ public partial class LooseThings : MonoBehaviour
         var x = Find(id);
         if (x == null) return;
         bool free = x.State == LooseState.Free || (x.OneHanded && (x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood));
-        if (!free) return;
+        if (!free || x.Pinned) return;
         OffBoat(x);
         x.State = LooseState.Held;
         x.Who = who;

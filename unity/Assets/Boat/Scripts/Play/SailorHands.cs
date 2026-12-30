@@ -361,7 +361,7 @@ public partial class Sailor
 
     public bool TakeTheOars(int by)
     {
-        if (boat == null || Holding[0] != null || Holding[1] != null || Laden[0] || Laden[1]) return false;
+        if (boat == null || boat.Rowing.AnyAway || Holding[0] != null || Holding[1] != null || Laden[0] || Laden[1]) return false;
         var port = boat.Rowing.OarOn(-1);
         var starboard = boat.Rowing.OarOn(1);
         if (!Free(port) || !Free(starboard)) return false;

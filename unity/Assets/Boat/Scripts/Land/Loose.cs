@@ -15,6 +15,7 @@ public class Loose : MonoBehaviour
     public Rigidbody Body { get; set; }
     public Collider Solid { get; set; }
     public bool Moved { get; set; }
+    public bool Pinned { get; set; }
     public float Back { get; set; }
     public float BackDrawn { get; set; }
     public float Taken { get; set; }

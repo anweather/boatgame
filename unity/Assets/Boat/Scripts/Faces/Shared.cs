@@ -80,6 +80,7 @@ public interface ISharedWorld
     void DeepBellSaid(float[] told);
     void DeepBellPulled();
     void PlaceText(string key, string text);
+    void SeaLionText(string text);
 }
 
 public interface ISharedDoors
@@ -159,6 +160,7 @@ public sealed class Alone : ISharedWorld
     public void ClothTaken(string player) { }
     public void SailTaken(int mast) { }
     public void PlaceText(string key, string text) { }
+    public void SeaLionText(string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }
@@ -258,6 +260,7 @@ public static class Shared
     public static System.Action<int, int> RopeAsked;
     public static readonly ThirdSaid Third = new();
     public static readonly DeepBellSaid DeepBell = new();
+    public static readonly SeaLionTold SeaLion = new();
     public static System.Action<float[]> BasketTold;
     public static System.Action<int, int, int> BasketAsked;
     public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;

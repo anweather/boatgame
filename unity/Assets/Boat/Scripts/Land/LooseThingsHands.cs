@@ -556,7 +556,7 @@ public partial class LooseThings
         float bestOff = TakeWithin;
         foreach (var x in All)
         {
-            if (x == null || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood)) continue;
+            if (x == null || x.Pinned || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood)) continue;
             var half = x.transform.forward * (x.Length * 0.5f);
             if (Toward(eye, x.transform.position - half, x.transform.position + half, s.ArmsReach + 1f, out var point, out float off) && off < bestOff)
             {
