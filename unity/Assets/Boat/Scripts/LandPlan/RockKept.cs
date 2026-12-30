@@ -9,6 +9,7 @@ public sealed class RockWorked
 {
     public bool[] bare, hollow, left;
     public int[] filled, grown;
+    public UnityEngine.Vector4[] choked;
     public float[] fills;
     public int[] fellAt;
     public uint[] fell;
@@ -203,10 +204,11 @@ public static class RockKept
         w.Put(rock.blocks);
         w.Put(rock.left);
         w.Put(rock.grown);
+        w.Put(rock.choked);
     }
 
     public static RockWorked TakeWorked(this BinaryReader r) => new()
     {
-        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), grown = r.Take<int>(),
+        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), grown = r.Take<int>(), choked = r.Take<UnityEngine.Vector4>(),
     };
 }

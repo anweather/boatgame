@@ -16,6 +16,14 @@ public static class WornValleyTried
 
     public static void KeepRock(string folder)
     {
+        var (cliffs, asked, _) = Rock(folder, null);
+        var packed = WornRockKept.Pack(cliffs.Worked(), cliffs.heights, asked.kept.Count);
+        File.WriteAllBytes(Path.Combine(folder, WornRockKept.Name), packed);
+        Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");
+    }
+
+    public static (BrokenCliffs cliffs, CliffsAsked asked, IslandPlan plan) Rock(string folder, Vector4[] choked)
+    {
         var world = new IslandWorld();
         ValleyIsleDress.HandIn(world, folder, true, true);
         var plan = world.Valley(1);
@@ -26,10 +34,7 @@ public static class WornValleyTried
             for (int i = 0; i < n; i++) heights[j * n + i] = plan.made.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
         });
         var asked = WornValleyCliffs.For(plan, new(), new(), heights, n, step);
-        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes);
-        var packed = WornRockKept.Pack(cliffs.Worked(), heights, asked.kept.Count);
-        File.WriteAllBytes(Path.Combine(folder, WornRockKept.Name), packed);
-        Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");
+        return (new BrokenCliffs(heights, n, step, plan.half, asked.seed, Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, choked ?? asked.choked), asked, plan);
     }
 
     public static void Run(string folder, string[] more)

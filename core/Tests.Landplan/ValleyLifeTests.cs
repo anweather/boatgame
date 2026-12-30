@@ -34,7 +34,7 @@ public class ValleyLifeTests
             for (int i = 0; i < n; i++) heights[j * n + i] = ground.HeightAt(new Vector2(i * step - plan.half, j * step - plan.half));
         });
         asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes);
+        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, asked.choked);
     }
 
     [Test]
@@ -268,6 +268,18 @@ public class ValleyLifeTests
         for (int k = 0; k < high.Length - wide - 1; k++)
             if (!leaves[k] && !leaves[k + 1] && !leaves[k + wide] && !leaves[k + wide + 1]) stuck.Add($"({x0 + k % wide * 0.5f}, {y0 + k / wide * 0.5f})");
         Assert.That(stuck, Is.Empty);
+    }
+
+    [TestCase(-10f, 170f)]
+    [TestCase(120f, 258f)]
+    [TestCase(300f, 180f)]
+    [TestCase(384f, -22f)]
+    [TestCase(-150f, 200f)]
+    public void NoneOfItsRockHangsInTheAir(float x, float z)
+    {
+        var s = new IsleStanding(cliffs, new Vector3(x, cliffs.Drawn(x, z), z), 64f);
+        TestContext.Out.WriteLine(s.Said);
+        Assert.That(s.fell.Concat(s.seen).Where(f => f.cubes >= 8).Select(f => $"{f.cubes * 0.125f:0.0} m3 at {f.at}"), Is.Empty);
     }
 
     [Test]

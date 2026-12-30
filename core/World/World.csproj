@@ -316,6 +316,7 @@
     <Compile Include="$(Game)LandPlan/Rivers/RiverGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStoneShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RiverColumns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverWallShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStrangeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverLifeShape.cs" Link="Game/%(Filename)%(Extension)" />
@@ -477,6 +478,8 @@
     <Compile Include="$(Game)LandPlan/CliffBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LavaFlows.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LayerPage.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LayerFlows.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/ChokedClefts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/StoneLayers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/MilkyFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/MudRunnels.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1322,6 +1325,7 @@
     <Compile Include="$(Game)MadeIslands/LitHomes.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CliffsKept.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CliffsAnswered.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/ValleyChokes.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/WornValleyCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/RunOffAnswered.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/Gullies.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

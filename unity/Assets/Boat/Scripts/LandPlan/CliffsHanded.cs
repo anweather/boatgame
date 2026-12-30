@@ -11,6 +11,7 @@ public sealed class CliffsAsked
     public List<KeptRound> kept;
     public Color cliff, turf;
     public float lee;
+    public Vector4[] choked;
     public string workedFile;
     public System.Func<Vector2, bool> leaves, closes;
 }
