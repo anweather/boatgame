@@ -61,7 +61,7 @@ public sealed class PlaySaid
         var most = new Dictionary<string, (float loud, float far)>();
         for (int k = 0; k < 40; k++)
         {
-            foreach (var a in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            foreach (var a in Resources.FindObjectsOfTypeAll<AudioSource>())
             {
                 if (!a.isPlaying) continue;
                 string name = a.name + " / " + (a.clip != null ? a.clip.name : "made as it goes");
