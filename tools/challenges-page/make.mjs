@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { dotnet } from '../rule-page/dotnet.mjs';
 import { root, turner } from '../walk-code/make.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), from = join(root, 'core/Experiments/ChallengesForTwo'), page = (f) => readFileSync(join(here, 'page', f), 'utf8');
+const Own = 'core/Experiments/ChallengesForTwo';
+const here = dirname(fileURLToPath(import.meta.url)), from = join(root, Own), page = (f) => readFileSync(join(here, 'page', f), 'utf8');
 export const Asked = ['AllFifteen', 'Challenge:Steps,Wants,Shows,Ground,Swell,Darkness,Spot,Drift,Restful,Along,two,sounds,said,saidTimes,clock,done,doneAt,slips', 'Body', 'Shown', 'Wish', 'SunPlate:Lid'];
 
 export function rules() {
