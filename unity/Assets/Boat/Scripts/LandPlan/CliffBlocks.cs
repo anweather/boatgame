@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class CliffBlocks
 {
-    public const float WornFrom = 0.95f, Inset = 0.19f, Taken = 0.075f, Bends = 0.9f, Same = 0.01f;
+    public const float WornFrom = 1.1f, Inset = 0.19f, Taken = 0.075f, Bends = 0.9f, Same = 0.01f;
 
     public readonly Vector3[] at, ways;
     public readonly int[] tris;
@@ -35,68 +35,64 @@ public sealed class CliffBlocks
         return Inset * least;
     }
 
+    static bool On(Vector3[] ring, Vector3 p) => System.Array.Exists(ring, q => (q - p).sqrMagnitude < Same);
+
+    static Vector3 Corner(ConvexRock rock, Vector3 p)
+    {
+        var sum = Vector3.zero;
+        for (int f = 0; f < rock.rings.Count; f++)
+            if (On(rock.rings[f], p)) sum += rock.cuts[f].n.normalized;
+        return sum.normalized;
+    }
+
+    static float Room(ConvexRock rock, Vector3 p)
+    {
+        float least = Taken;
+        foreach (var ring in rock.rings)
+            if (On(ring, p)) least = Mathf.Min(least, 0.7f * Rim(ring));
+        return least;
+    }
+
+    static bool Outward(Vector3[] ring, Vector3 n)
+    {
+        var area = Vector3.zero;
+        for (int k = 1; k + 1 < ring.Length; k++) area += Vector3.Cross(ring[k] - ring[0], ring[k + 1] - ring[0]);
+        return Vector3.Dot(area, n) >= 0f;
+    }
+
     static CliffBlocks Of(ConvexRock rock, bool worn)
     {
         var (at, ways, tris) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
-
-        Vector3 Corner(Vector3 p)
-        {
-            var sum = Vector3.zero;
-            for (int f = 0; f < rock.rings.Count; f++)
-                foreach (var q in rock.rings[f])
-                    if ((q - p).sqrMagnitude < Same)
-                    {
-                        sum += rock.cuts[f].n.normalized;
-                        break;
-                    }
-            return sum.normalized;
-        }
-
-        float Room(Vector3 p)
-        {
-            float least = Taken;
-            foreach (var ring in rock.rings)
-                foreach (var q in ring)
-                    if ((q - p).sqrMagnitude < Same) least = Mathf.Min(least, 0.7f * Rim(ring));
-            return least;
-        }
-
-        for (int f = 0; f < rock.rings.Count; f++)
-        {
-            var ring = rock.rings[f];
-            var n = rock.cuts[f].n.normalized;
-            var middle = Middle(ring);
-            int first = at.Count, many = ring.Length;
-            var area = Vector3.zero;
-            for (int k = 1; k + 1 < many; k++) area += Vector3.Cross(ring[k] - ring[0], ring[k + 1] - ring[0]);
-            bool outward = Vector3.Dot(area, n) >= 0f;
-            void Tri(int a, int b, int c)
-            {
-                tris.Add(a);
-                tris.Add(outward ? b : c);
-                tris.Add(outward ? c : b);
-            }
-
-            for (int k = 0; k < many; k++)
-            {
-                at.Add(worn ? Vector3.Lerp(ring[k], middle, Inset) : ring[k]);
-                ways.Add(worn ? n : (n + Corner(ring[k]) * Bends).normalized);
-            }
-            for (int k = 1; k + 1 < many; k++) Tri(first, first + k, first + k + 1);
-            if (!worn) continue;
-            foreach (var p in ring)
-            {
-                var corner = Corner(p);
-                at.Add(p - corner * Room(p));
-                ways.Add(corner);
-            }
-            for (int k = 0; k < many; k++)
-            {
-                int next = (k + 1) % many;
-                Tri(first + k, first + many + k, first + next);
-                Tri(first + next, first + many + k, first + many + next);
-            }
-        }
+        for (int f = 0; f < rock.rings.Count; f++) Face(rock, f, worn, at, ways, tris);
         return new CliffBlocks(at, ways, tris);
+    }
+
+    static void Face(ConvexRock rock, int f, bool worn, List<Vector3> at, List<Vector3> ways, List<int> tris)
+    {
+        var ring = rock.rings[f];
+        Vector3 n = rock.cuts[f].n.normalized, middle = Middle(ring);
+        int first = at.Count, many = ring.Length;
+        bool outward = Outward(ring, n);
+        void Tri(int a, int b, int c) => tris.AddRange(outward ? new[] { first + a, first + b, first + c } : new[] { first + a, first + c, first + b });
+
+        foreach (var p in ring)
+        {
+            at.Add(worn ? Vector3.Lerp(p, middle, Inset) : p);
+            ways.Add(worn ? n : (n + Corner(rock, p) * Bends).normalized);
+        }
+        for (int k = 1; k + 1 < many; k++) Tri(0, k, k + 1);
+        if (!worn) return;
+        foreach (var p in ring)
+        {
+            var corner = Corner(rock, p);
+            at.Add(p - corner * Room(rock, p));
+            ways.Add(corner);
+        }
+        for (int k = 0; k < many; k++)
+        {
+            int next = (k + 1) % many;
+            Tri(k, many + k, next);
+            Tri(next, many + k, many + next);
+        }
     }
 }

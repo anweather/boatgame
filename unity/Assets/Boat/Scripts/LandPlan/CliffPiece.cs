@@ -205,9 +205,9 @@ public sealed class CliffPiece
 
     public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
 
-    const float FeetFarthest = 2.45f;
+    static readonly float[] FeetFrom = { 2.45f, 1.3f, 0.6f, 0.22f };
 
-    static float StonesShown(BrokenCliffs of, int level) => of.feet && level == CliffKey.Coarsest ? FeetFarthest : StonesFrom[level];
+    static float StonesShown(BrokenCliffs of, int level) => (of.feet ? FeetFrom : StonesFrom)[level];
 
     public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key, Vector3[] at, int[] tris)
     {

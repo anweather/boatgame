@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class TornFall
 {
-    public const int VeilRows = 16, VeilAcross = 10, RopeRows = 11, RopesMost = 9, MistMost = 9;
+    public const int VeilRows = 16, VeilAcross = 10, RopeRows = 11, RopesMost = 9, MistMost = 5;
     public const float Veil = 0f, Rope = 1f, Mist = 2f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, LedgesFrom = 2.2f;
 
     readonly struct Ledge
@@ -106,7 +106,7 @@ public static class TornFall
         int puffs = Mathf.RoundToInt(MistMost * power);
         for (int n = 0; n < puffs; n++)
         {
-            float across = (RiverNoise.Hash(seed, n, 90) * 1.5f - 0.75f) * fall.half, wide = Mathf.Lerp(0.7f, 1.35f, RiverNoise.Hash(seed, n, 91)) * (0.5f + 0.6f * power);
+            float across = (RiverNoise.Hash(seed, n, 90) * 1.5f - 0.75f) * fall.half, wide = Mathf.Lerp(0.55f, 1f, RiverNoise.Hash(seed, n, 91)) * (0.5f + 0.5f * power);
             var p = fall.at + side * across + fall.way * (Speed * seconds + 0.2f + 0.7f * RiverNoise.Hash(seed, n, 92));
             int from = piece.at.Count;
             for (int c = 0; c < 4; c++)

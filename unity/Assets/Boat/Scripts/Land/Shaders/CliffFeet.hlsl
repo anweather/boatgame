@@ -2,6 +2,8 @@
 #ifndef BOAT_CLIFF_FEET
 #define BOAT_CLIFF_FEET
 
+static const float FeetSteepUnder = 0.83;
+
 struct FeetStones
 {
     float covers, own;
@@ -31,7 +33,7 @@ FeetStones FeetStonesAt(float2 q, float soft)
     return s;
 }
 
-BrokenRock FeetGroundOf(BrokenStone stone, half3 lawn, float3 p, float3 n, float share, float fresh, float lies, float footprint)
+BrokenRock FeetGroundOf(BrokenRock face, BrokenStone stone, half3 lawn, float3 p, float3 n, float share, float fresh, float lies, float footprint)
 {
     BrokenRock r;
     float broad = RockNoise(p / 11.0 + 2.0), patch = RockNoise(p / 2.7 + 4.0), small = RockNoise(p / 0.62 + 9.0) * RockSeen(0.62, footprint), grain = RockGrain(p, footprint);
@@ -41,8 +43,8 @@ BrokenRock FeetGroundOf(BrokenStone stone, half3 lawn, float3 p, float3 n, float
     float strewn = saturate(0.3 + 0.75 * share - 0.5 * broad + 0.4 * patch + 0.8 * (1.0 - inland) + fresh);
     half3 soil = half3(0.1, 0.077, 0.05) * (1.0 + 0.35 * grain + 0.3 * patch), worn = lerp(stone.old, stone.pale, 0.1 + 0.6 * fresh);
     soil = lerp(soil, worn * (0.62 + 0.25 * grain), saturate(0.2 + 0.5 * share + 0.8 * fresh));
-    half3 turf = lawn * lerp(0.74, 1.26, saturate(0.5 + 0.75 * patch + 0.4 * small));
-    turf *= 1.0 + 0.35 * grain + 0.4 * RockNoise(float3(p.x / 0.05, p.y / 0.4, p.z / 0.05) + 13.0) * RockSeen(0.05, footprint);
+    half3 turf = lawn * lerp(0.74, 1.26, saturate(0.5 + 0.7 * patch + 0.16 * small));
+    turf *= 1.0 + 0.16 * grain + 0.3 * RockNoise(float3(p.x / 0.05, p.y / 0.4, p.z / 0.05) + 13.0) * RockSeen(0.05, footprint) + 0.14 * RockNoise(p / 0.12 + 29.0) * RockSeen(0.12, footprint);
     turf = lerp(turf, half3(0.15, 0.13, 0.05), 0.22 * saturate(0.4 + 1.4 * RockNoise(p / 4.1 + 21.0)));
     half3 c = lerp(soil, turf, grass);
     float2 bump = 0.0;
@@ -70,7 +72,6 @@ BrokenRock FeetGroundOf(BrokenStone stone, half3 lawn, float3 p, float3 n, float
     r.bump = float3(rise.x, 0.0, rise.y);
     [branch] if (steep > 0.01)
     {
-        BrokenRock face = BrokenRockOf(stone, p, n, float4(fresh, 0.5, 0.0, 0.0), lies, footprint);
         r.colour = lerp(r.colour, face.colour, steep);
         r.bump = lerp(r.bump, face.bump, steep);
         r.wet = lerp(r.wet, face.wet, steep);
@@ -78,15 +79,13 @@ BrokenRock FeetGroundOf(BrokenStone stone, half3 lawn, float3 p, float3 n, float
     return r;
 }
 
-BrokenRock FeetBlockOf(BrokenStone stone, float3 p, float3 n, float4 look, float lies, float footprint)
+BrokenRock FeetBlockOf(BrokenRock r, half3 lawn, float3 p, float3 n, float4 look, float lies, float footprint)
 {
-    FeetBlockHere = 1.0;
-    BrokenRock r = BrokenRockOf(stone, p, n, look, lies, footprint);
-    FeetBlockHere = 0.0;
     float patch = RockNoise(p / 1.3 + 31.0), small = RockNoise(p / 0.33 + 17.0) * RockSeen(0.33, footprint), grain = RockGrain(p + 5.0, footprint);
     float turned = saturate(0.5 + 0.5 * dot(n, float3(0.36, 0.12, 0.92)));
     float likes = 0.55 * turned + 0.42 * n.y + 0.3 * (1.0 - lies) - 0.5 + 0.5 * patch + 0.28 * small + 0.3 * grain;
     float moss = smoothstep(0.02, 0.42, likes) * (1.0 - look.x) * smoothstep(1.6, 3.4, p.y + patch);
+    moss *= lerp(0.12, 1.0, smoothstep(-0.05, 0.3, (lawn.g - lawn.r) / max(lawn.g, 0.01)));
     half3 green = half3(0.075, 0.105, 0.026) * (1.1 + 0.6 * patch) * (1.0 + 0.6 * grain);
     r.colour = lerp(r.colour, green * lerp(0.62, 1.04, lies), 0.8 * moss);
     r.bump *= 1.0 + 0.8 * moss;
