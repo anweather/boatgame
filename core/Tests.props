@@ -83,6 +83,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castlelived/NobodyDoesAnotherThingTests.cs" Project="castlelived" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FolkStandWellTests.cs" Project="integration.islands" Why="the people (talk) of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CityFolkOverADayTests.cs" Project="integration.islands" Why="the people (talk) of every city (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CityWaysWalkedTests.cs" Project="integration.islands" Why="the floors of the cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SightsStandWellTests.cs" Project="integration.islands" Why="the boards, walls and signs of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LifeFirstInTheWorldTests.cs" Project="integration.islands" Why="the paving, signs, walls and people (city, talk) of the city laid by its recipe (freshcity) after its island's life, on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SleeperShownTests.cs" Project="integration.islands" Why="what the city's look (city) lays on the giant from its plan (freshcity), and its plants (look)" />
@@ -1180,6 +1181,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PeopleTests.cs" Project="islandmaker" Why="PeopleCityTests, which runs beside CityPlanTests, uses it" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkCityTests.cs" Project="islandmaker" Why="it uses CityPlanTests and CityThemesTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkTests.cs" Project="islandmaker" Why="PeopleTests, which runs beside CityPlanTests, uses it" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/LedgeWalksTests.cs" Project="islandmaker" Why="PeopleTests, which runs beside CityPlanTests, uses it" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkWordsRulesTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkAsLivedTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HandFirstTests.cs" Project="islandmaker" />

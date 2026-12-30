@@ -545,6 +545,7 @@ Frame/ThinShade.cs
 Frame/TriedAgain.cs
 Frame/TrueSize.cs
 FreshCity/AboveWalked.cs
+FreshCity/Aslant.cs
 FreshCity/BoardedGround.cs
 FreshCity/BoatHard.cs
 FreshCity/CityRecipe.cs
@@ -587,10 +588,12 @@ FreshCity/LivingLand.cs
 FreshCity/LivingTold.cs
 FreshCity/MainWays.cs
 FreshCity/MarketStood.cs
+FreshCity/MeetingHeights.cs
 FreshCity/PanWork.cs
 FreshCity/PierLamps.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
+FreshCity/StairLandings.cs
 FreshCity/Stairways.cs
 FreshCity/StemRows.cs
 FreshCity/StemsAbove.cs

@@ -31,6 +31,7 @@ public sealed class Levelled
     public const float ForTheHouse = 0.6f, QuayRadius = 14f, GateRadius = 6f, TownReach = 300f, WallThick = 0.3f, FelledBy = 1.2f;
 
     public CityRecipe Recipe => read.Recipe;
+    public IEnumerable<FreshWay> CityWays => read.town == null ? System.Array.Empty<FreshWay>() : read.town.WaysBefore;
     public bool Inland => Recipe.town != null;
     public float Reach => Inland ? TownReach : Edge;
     public bool OnBoards => Recipe.ground.by == LevelledBy.Boards;
@@ -70,6 +71,7 @@ public sealed class Levelled
         var mid = Vector2.Lerp(d.quay, d.market, 0.75f);
         if (Inland) mid = Vector2.Lerp(d.market, d.joins, 0.35f);
         before = read.land.worn.ReadAt((int)(Reach * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Reach, Reach));
+        read.town?.AsLeft(before);
         Court("landing", Inland ? "where the road comes in" : "the landing", d.quay - d.seaward * 6f, Inland ? GateRadius : QuayRadius, 3f, Recipe.landing);
         Court("market", "the market", d.market, MarketRadius, 9f, Recipe.market.square);
         Court("great", Recipe.great.court, d.great, GreatRadius, 5f, Recipe.great.square);
@@ -86,6 +88,7 @@ public sealed class Levelled
             ways.Add(w);
         }
         ways.Add(hard);
+        MeetingHeights.All(this, main.all);
         HallGround();
         ways.AddRange(FreshTerraces.Traced(this));
     }
@@ -563,6 +566,29 @@ public sealed class Levelled
         before = runs.ToArray();
         runs.Clear();
         foreach (var run in before) Showing(run, banked);
+    }
+
+    public void KeepWalls(System.Func<Vector3, Vector2, bool> stands)
+    {
+        var all = runs.ToArray();
+        runs.Clear();
+        foreach (var run in all)
+        {
+            EarthRun part = null;
+            for (int k = 0; k < run.line.Count; k++)
+            {
+                if (!stands(run.line[k], run.outward[k]))
+                {
+                    Kept(part, run);
+                    part = null;
+                    continue;
+                }
+                part ??= new EarthRun { name = run.name, street = run.street, face = run.face };
+                part.line.Add(run.line[k]);
+                part.outward.Add(run.outward[k]);
+            }
+            Kept(part, run);
+        }
     }
 
     void Showing(EarthRun run, List<Vector2> banked)

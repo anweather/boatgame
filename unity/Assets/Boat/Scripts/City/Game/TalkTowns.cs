@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static partial class TalkTowns
 {
-    public const float HomeStreetMetres = 120f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
+    public const float HomeStreetMetres = 120f, StreetsTouch = 4.2f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
     public const double RisingSeconds = 600.0;
 
     public static string StreetWord(CityStreetKind kind) => kind switch
@@ -39,7 +39,7 @@ public static partial class TalkTowns
 
     public static TalkTown From(int seed, int place, CityPlan plan, Vector2? islandAt = null)
     {
-        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City, waysMeetWithin = plan.ships != null ? HerWaysMeet : 0f };
+        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City, waysMeetWithin = OnLedges(plan) ? StreetsTouch : plan.ships != null ? HerWaysMeet : 0f };
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
         foreach (var l in plan.quayLandings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });
@@ -64,12 +64,7 @@ public static partial class TalkTowns
             else if (type.role == BuildingRole.Sacred) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Sacred, zone = ZoneOf(p.zone), building = type.name, name = "the " + type.name, at = p.Building, door = door, front = p.front });
         }
         foreach (var q in plan.quarters) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quarter, name = q.name, at = q.at });
-        foreach (var s in plan.streets)
-        {
-            var st = new TalkStreet { name = s.name, word = StreetWord(s.kind), rank = (int)s.rank, half = s.way.halfWidth };
-            foreach (var p in s.way.points) st.points.Add(new Vector2(p.x, p.z));
-            if (st.points.Count > 0) t.streets.Add(st);
-        }
+        StreetsAndFloors(t, plan);
         string fields = plan.name;
         foreach (var q in plan.quarters)
             if (q.kind == FieldsQuarter)
@@ -94,6 +89,22 @@ public static partial class TalkTowns
         if (plan.ships != null || plan.furniture.Exists(f => f.kind == StallUnderACap)) SquareCalls.AtTheStalls(t);
         return t;
     }
+
+    static void StreetsAndFloors(TalkTown t, CityPlan plan)
+    {
+        bool ledges = OnLedges(plan);
+        foreach (var s in plan.streets)
+        {
+            var st = new TalkStreet { name = s.name, word = StreetWord(s.kind), rank = (int)s.rank, half = s.way.halfWidth };
+            foreach (var p in s.way.points) st.points.Add(new Vector2(p.x, p.z));
+            if (ledges) st.heights.AddRange(s.way.points.ConvertAll(p => p.y));
+            if (st.points.Count > 0) t.streets.Add(st);
+        }
+        if (!ledges) return;
+        foreach (var p in plan.plots) t.floors.AddRange(new[] { (p.Door, p.floor), (p.Building, p.floor) });
+    }
+
+    static bool OnLedges(CityPlan plan) => plan.wornEdges && !plan.uncut && plan.ships == null;
 
     public static Vector2 DoorOf(CityPlot p) => p.Door;
 

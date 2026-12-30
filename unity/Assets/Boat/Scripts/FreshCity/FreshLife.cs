@@ -171,7 +171,7 @@ public sealed class FreshLife
 
     public bool Put(string kind, Vector2 at, Vector2 facing, Vector2 along)
     {
-        if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f || level.read.land.whales.Exists(w => w.OnAFoot(stood, 0.5f)) || level.InAWall(stood, Levelled.WallThick)) return false;
+        if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f || level.read.land.whales.Exists(w => w.OnAFoot(stood, 0.5f)) || level.InAWall(stood, Levelled.WallThick) || Recipe.ground.rock && !StairLandings.OnALedge(level, stood)) return false;
         plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
         return true;
     }
@@ -354,8 +354,8 @@ public sealed class FreshLife
     public float Ground(Vector2 p)
     {
         if (Boarded) return level.read.land.bed[p];
-        foreach (var t in towns)
-            if (t.Moved(p)) return t.Ground(p);
+        for (int k = towns.Count - 1; k >= 0; k--)
+            if (towns[k].Moved(p)) return towns[k].Ground(p);
         if (!level.ground.Holds(p)) return DikeGrid.Of(Recipe) ? level.read.land.bed[p] : level.read.land.worn[p];
         float h = level.ground[p];
         var off = p - plan.quay;
@@ -370,7 +370,7 @@ public sealed class FreshLife
     {
         shape.given = Ground;
         shape.beds.Clear();
-        shape.beds.byTheMetre = CityFloors.On;
+        (shape.beds.byTheMetre, shape.beds.planned) = (CityFloors.On, true);
         foreach (var s in plan.streets)
         {
             if (s.kind == CityStreetKind.Bridge || LashedGround.Of(Recipe)) continue;
