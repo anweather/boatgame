@@ -143,7 +143,7 @@ public sealed partial class ValleyLife
     {
         var here = river.At(p);
         float up = here.ground - river.LevelBeside(p);
-        if (RiverColumnsLaid.By(river.walls, p, RiverGrowth.OffColumns) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
+        if (RiverColumnsLaid.By(river.walls, p, RiverGrowth.OffColumns) || here.bare > 0.2f || here.sand > 0.25f || river.SandBeside(p) > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
         if (Mathf.Abs(river.At(p + Vector2.right).ground - river.At(p - Vector2.right).ground) > 1.3f || Mathf.Abs(river.At(p + Vector2.up).ground - river.At(p - Vector2.up).ground) > 1.3f) return;
         foreach (var t in grown.stood)
             if ((t.at - p).sqrMagnitude < (willow || t.kind != IslandPlant.Alder ? 42f : 7.8f)) return;

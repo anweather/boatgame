@@ -377,6 +377,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IsleFileBeachesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IsleFileCoastTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RiverToFollowTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RiverMouthTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandMouthsTests.cs" Project="integration.islands" Why="the ordinary islands (islandmaker, madeislands) with their rivers and brooks (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WornValleyTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyLifeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockKnotTests.cs" Project="landplan" />

@@ -5,7 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
-    <Compile Include="PlaceWalk.cs;DirtBudget.cs" />
+    <Compile Include="PlaceWalk.cs;DirtBudget.cs;SheetEdges.cs" />
     <Compile Include="SkinCubes.cs;StonesLie.cs;IsleStanding.cs;DoorStanding.cs" />
     <Compile Include="../Islands/BrokenCliffsIsle.cs;../Islands/CliffFaces.cs;../Islands/GroundWhole.cs" LinkBase="Tests" />
     <BoatModule Include="world;landplan" />

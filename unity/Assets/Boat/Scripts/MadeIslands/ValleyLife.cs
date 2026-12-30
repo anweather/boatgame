@@ -239,6 +239,11 @@ public sealed partial class ValleyLife : ILivingGround
         said.muddy = Mathf.Max(wet[p], 0.72f * arm);
         if (arm > 0.55f && said.grows is (Grows.Meadow or Grows.Scrub)) (said.grows, said.left, said.grazed) = (Grows.Reed, 0.75f, 0f);
         said.stony = scree[p];
+        if (river.SandBeside(p) > 0.25f)
+        {
+            if (said.grows is Grows.Wood or Grows.Reed or Grows.Scrub) said.grows = Grows.Strand;
+            if (river.WaterNear(p, RiverGround.SandBeyond, 0f)) said.bedside = 0f;
+        }
         if (river.Grows(p, OwnBand)) (said.grows, said.stony, said.left) = (Grows.Nothing, 0f, 0f);
         return said;
     }

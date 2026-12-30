@@ -271,6 +271,14 @@ public sealed partial class RiverLand
         return level;
     }
 
+    public float SandBeside(Vector2 p)
+    {
+        float most = 0f;
+        for (int c = 0; c < courses.Count; c++)
+            if (Beside(p, c, out var place)) most = Mathf.Max(most, place.step.sand);
+        return most;
+    }
+
     public float Churned(Vector2 p)
     {
         float most = 0f;
@@ -315,7 +323,14 @@ public sealed partial class RiverLand
         {
             float deep = DeepAcross(s, place.aside), bed = s.level - deep + grit * Mathf.Clamp01(deep * 4f);
             if (s.level > 0.15f) bed = Mathf.Max(bed, Mathf.Min(s.level - 0.1f, OverTheSea + 0.12f * grit));
-            if (bed > here.ground) return;
+            bed += RiverMouth.Bar(seed, s, place, deep);
+            if (bed > here.ground)
+            {
+                if (s.sand <= 0f || here.level > -100f) return;
+                (here.level, here.way, here.quick) = (here.ground + s.level - bed, s.way, s.quick);
+                (here.sand, here.bare) = (Mathf.Max(here.sand, Sandy(p, s.sand)), 1f);
+                return;
+            }
             here.ground = bed;
             if (here.level < s.level) here.level = s.level;
             here.way = s.way;
@@ -332,7 +347,8 @@ public sealed partial class RiverLand
         float rise = Rise(place, beyond, out float bar), bank = s.level + rise + grit * Mathf.Clamp01(1f - beyond * 0.4f);
         if (courses[place.course].walled && top - WallFrom > bank) bank = Walled(bank, top, beyond + grit, ref here);
         float h = RiverNoise.Least(top, bank, 0.35f);
-        if (here.level < s.level && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f + RiverGround.SandBeyond * s.sand)) here.level = s.level;
+        float stands = RiverMouth.Beside(s, beyond, Mathf.Min(h, here.ground));
+        if (here.level < stands && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f + RiverGround.SandBeyond * s.sand)) here.level = stands;
         if (beyond < 3f && here.way == Vector2.zero) (here.way, here.quick) = (s.way, s.quick);
         here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(16f, 25f, beyond)));
         if (beyond < 20f) here.stepped = Mathf.Max(here.stepped, RiverNoise.Ease(0.4f, 0.8f, s.fall) * RiverNoise.Ease(20f, 13f, beyond));

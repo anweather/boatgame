@@ -199,6 +199,12 @@ public sealed class RiverCourse
             s.stone = Mathf.Lerp(Mathf.Lerp(0.05f, 0.24f, RiverNoise.Ease(0.004f, 0.05f, s.steep)) * Mathf.Lerp(1.35f, 0.7f, s.pool), 0.62f, s.fall) * (1f - 0.9f * s.sand);
         }
         Smoothed(to);
+        for (int k = 0; k < n; k++)
+        {
+            float spread = RiverMouth.Spread(to[k]);
+            to[k].half = Mathf.Max(to[k].half, Mathf.Lerp(to[k].half, Mathf.Min(to[k].half * RiverMouth.Wider, RiverMouth.Widest), spread));
+            to[k].deep = Mathf.Lerp(to[k].deep, RiverMouth.Shallow, spread);
+        }
         return to;
     }
 
