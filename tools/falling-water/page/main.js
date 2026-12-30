@@ -229,7 +229,7 @@ async function begins() {
   made.none = gl.createVertexArray();
   for (const [name, look] of Object.entries(looks)) made.programs[name] = program(name, look);
   await readied(state.round);
-  buttons('rounds', Object.fromEntries(Object.entries(rounds).map(([k, r]) => [k, r.said])), 'round', () => readied(state.round));
+  buttons('rounds', Object.fromEntries(Object.entries(rounds).reverse().map(([k, r]) => [k, r.said])), 'round', () => readied(state.round));
   buttons('falls', falls, 'fall', goes);
   buttons('fars', fars, 'far', goes);
   buttons('lights', Object.fromEntries(Object.entries(lights).map(([k, l]) => [k, l.said])), 'light');

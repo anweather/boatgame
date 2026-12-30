@@ -178,7 +178,7 @@ public static class TornFall
         return piece;
     }
 
-    public static float SplashesTo(RiverFall fall) => Mathf.Min(0.3f + 0.07f * fall.High, 1.1f);
+    public static float SplashesTo(RiverFall fall) => Mathf.Min(0.35f + 0.13f * fall.High, 2f);
 
     static void Splashes(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float peat, float body, int across, Ledge[] ledges, Curtains curtains)
     {
@@ -188,7 +188,7 @@ public static class TornFall
             for (int up = 0; up < 2; up++)
             {
                 float x = (a / (float)across * 2f - 1f) * (body + 0.15f);
-                var p = fall.at + side * x + fall.way * (Thrown(fall, ledges, seed, x, 1f, seconds, 0.5f, ref struck) - 0.12f + 0.4f * high * up);
+                var p = fall.at + side * x + fall.way * (Thrown(fall, ledges, seed, x, 1f, seconds, 0.5f, ref struck) - 0.12f + 0.3f * high * up);
                 piece.at.Add(new Vector3(p.x, fall.foot - 0.03f + high * up, p.y));
                 piece.run.Add(new Vector4(curtains.Hangs(x, 1f), seconds, high * up, Splash + peat));
                 piece.more.Add(new Vector4(x + From(fall, seed), fall.High, body - Mathf.Abs(x), high));

@@ -87,10 +87,10 @@ public sealed class TornFallTests
             bool water = p.run[k].w < TornFall.Mist && p.run[k].y > last - 0.0001f, splash = p.run[k].w >= TornFall.Splash;
             if (!water && !splash) continue;
             var pool = TornFall.PoolUnder(fall, 7, new Vector2(p.at[k].x, p.at[k].z));
-            Assert.That(pool.x, Is.InRange(-0.45f, 0.5f), "metres before the line of the strike");
+            Assert.That(pool.x, Is.InRange(-0.25f, 0.25f + (splash ? 0.3f * TornFall.SplashesTo(fall) : 0f)), "metres before the line of the strike");
             Assert.That(pool.y, Is.EqualTo(p.more[k].x).Within(0.01f), "the same place across, or a boil lies beside its rope");
             Assert.That(pool.w, Is.EqualTo(high).Within(0.001f));
-            if (splash) Assert.That(p.at[k].y - fall.foot, Is.InRange(-0.05f, 1.1f));
+            if (splash) Assert.That(p.at[k].y - fall.foot, Is.InRange(-0.05f, TornFall.SplashesTo(fall)));
             strikes += water ? 1 : 0;
             splashes += splash ? 1 : 0;
         }
