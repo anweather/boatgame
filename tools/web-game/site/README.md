@@ -1,0 +1,32 @@
+# The web game's site: send a link, be on one raft
+
+The first screen, the party's link and the way in beside a friend, laid round the walk and the crossing (`tools/walk-page`, `tools/walk-sail`).
+The server it needs is `web-game/server`, the page's client for it `web-game/room/room.js`. What was found:
+`docs/work/reviews/web-game/site/README.md`.
+
+```sh
+git fetch origin pages/walk:refs/remotes/origin/pages/walk     # the towns come from there
+node tools/web-game/site/make.mjs                 # into out/, 8 s; the first time makes tools/walk-sail/out too (.NET 8, 2 min; --whole makes it again)
+node tools/web-game/site/serve.mjs                # http://127.0.0.1:8170/ with a stand-in room: any two browsers here are two friends (--bad)
+node tools/web-game/site/serve.mjs --server 8090  # the same with the room server that listens there
+node --test tools/web-game/site/site.test.mjs     # no word of another place in any made file, unpacked too; what a party believes
+node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|ends)
+node tools/web-game/site/times.mjs                # seconds until one can move, at 10 and at 3 Mbit/s
+node tools/web-game/site/beach.mjs                # the picture behind the first screen, taken again
+```
+
+`try.mjs` and `times.mjs` want the server with `npm ci` run in it, in `web-game/server` or, while that is on its own branch:
+`git archive origin/feature/web-game-server tools/web-game | tar x -C tools/web-game/site/build`. Run two parts at once at the most: each draws in software.
+
+| | |
+|---|---|
+| `make.mjs`, `cut.mjs` | what goes into `out/` and what is left out; a made file that names another place stops it |
+| `places.json` | our four places in their own words, and three lines of the villagers that hinted at the story, said otherwise |
+| `page/start.js` | the first screen, joining, sending the link, who is here, the phone's ways, the question at the end |
+| `page/party.js` | codes, names, who is where, beside whom one wakes |
+| `page/told.js` | `told()`: what somebody would do next, kept on their own device; a server can take it from there later |
+| `page/without.js` | stands in for the parts only other places need |
+
+**On a host:** serve `out/`; `/` and `/p/<six signs>` give `index.html`, never kept; every other file has its print in its name and may be kept for
+ever; `.br` and `.gz` lie beside it. `/party` and `/room` go to the room server. Under a folder: `make.mjs --base /boat/`.
+**In the walk:** `main.js` asks for `window.walkSite`; without it the walking page is as it was.

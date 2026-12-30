@@ -14,13 +14,13 @@ const Line = 'It takes everybody\u2019s first mast.';
 const fetches = () => fetch('begins.json').then((r) => (r.ok ? r.json() : null)).catch(() => null), parts = said_.startsWith('#home') ? null : fetches();
 
 export class Morning {
-  static async of(voyage, first) {
+  static async of(voyage, first, joins = false) {
     if (first.key !== 'the-cay' || said_.includes('crossing')) return null;
     const told = (await parts) ?? (await fetches());
-    return told ? new Morning(voyage, first, told) : null;
+    return told ? new Morning(voyage, first, told, joins) : null;
   }
 
-  constructor(voyage, cay, told) {
+  constructor(voyage, cay, told, joins) {
     const { crossing, worker, hers } = voyage;
     Object.assign(this, { voyage, state: voyage.page.state, touch: voyage.page.touch, cay, told, raft: hers, ring: new Ring(), watched: new Watched(), hand: null, closes: false, whole: false, stands: null, broke: null, rows: false, greets: -1, met: null, walked: 0, gone: 0, up: false, wavesWas: voyage.page.state.waves });
     this.beach = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
@@ -33,8 +33,61 @@ export class Morning {
     for (const h of Object.values(cay.town.facts.hours).flat()) h.clouds = [0.4, 0.5, 2, 1];
     this.light = true;
     document.body.classList.add('morning');
-    worker.postMessage({ squalls: crossing.home.dockHead });
+    this.theirs = new Map();
+    this.squalls = () => worker.postMessage({ squalls: crossing.home.dockHead });
+    if (!joins) this.squalls();
+    else {
+      this.asks = true;
+      this.up = true;
+      this.stood_();
+    }
     if (watches) addEventListener('keydown', (e) => e.code === 'KeyL' && this.watched.strip());
+  }
+
+  tells() {
+    let laid = 0;
+    this.beach.things.forEach((x, i) => (laid |= x.laid || this.whole ? 1 << i : 0));
+    return [Math.round(this.gone), laid, this.beach.held];
+  }
+
+  hears({ me, dawn: [gone, laid, held], on }) {
+    if (gone - this.gone > 2) this.gone = gone;
+    if (this.whole) return;
+    const { beach } = this, was = this.theirs.get(me);
+    for (const kind of [1, 2]) beach.things.forEach((x, i) => x.kind === kind && laid & (1 << i) && !x.laid && this.laysTheirs(x, i));
+    if (held === beach.held && held >= 0 && me < this.voyage.me) this.drops();
+    const x = beach.things[held];
+    if (was !== undefined && was !== held && was !== beach.held && !beach.things[was].laid) Object.assign(beach.things[was], { held: false, falls: true, speed: 0 });
+    if (x && !x.laid && !on && held !== beach.held) this.theirs.set(me, held);
+    else this.theirs.delete(me);
+  }
+
+  laysTheirs(x, i) {
+    if (!this.beach.raft.Lay(x.kind)) return;
+    if (this.beach.held === i) this.drops();
+    Object.assign(x, { laid: true, held: false, falls: false });
+    this.noise('goes in');
+  }
+
+  drops() {
+    this.beach.things[this.beach.held].held = false;
+    this.beach.held = -1;
+    this.hand = this.letting = null;
+  }
+
+  carriedBy() {
+    for (const [me, i] of this.theirs) {
+      const f = [...this.voyage.page.together.friends.values()].find((o) => o.said?.me === me), x = this.beach.things[i];
+      if (!f?.at) {
+        this.theirs.delete(me);
+        if (!x.laid) Object.assign(x, { held: false, falls: true, speed: 0 });
+        continue;
+      }
+      const yaw = f.figure.yaw, a = (yaw + Math.PI / 2) / 2;
+      Object.assign(x.at, { x: f.at[0] + 0.42 * Math.sin(yaw), y: f.at[1] + 1.12, z: f.at[2] + 0.42 * Math.cos(yaw) });
+      Object.assign(x.turn, { x: 0, y: Math.sin(a), z: 0, w: Math.cos(a) });
+      Object.assign(x, { held: true, falls: false });
+    }
   }
 
   get quiet() {
@@ -283,6 +336,10 @@ export class Morning {
     this.gone += dt;
     this.sun();
     if (voyage.touched && !this.whole) this.stood_();
+    if (this.asks && voyage.on && (voyage.word || voyage.others.size)) {
+      this.asks = false;
+      if (!voyage.bare) this.squalls();
+    }
     const down = this.wakes(dt);
     if (!this.here().drawn.basis) return;
     const [x, , z] = this.body.at;
@@ -318,6 +375,7 @@ export class Morning {
     const { beach, watched, state, voyage } = this, afoot = !voyage.on && !down, { eye, way } = this.ray(this.carries ? [innerWidth / 2, innerHeight / 2] : this.aims()), level = Math.max(-0.12, voyage.pose.at[1] - 0.05), logs = beach.raft.LogsPlaced, early = beach.tooEarly, held = beach.held;
     beach.Step(...eye, ...way, (state.yaw * 180) / Math.PI, this.closes, !!this.hand, afoot, level, dt);
     this.closes = false;
+    this.carriedBy();
     if (this.hand?.stays && !this.carries) this.hand = null;
     if (beach.looked >= 0) watched.did('near');
     if (held < 0 && beach.held >= 0) {
@@ -432,7 +490,7 @@ export class Morning {
   }
 
   squall(dt) {
-    const { voyage, raft, watched } = this, { water, trip: s, row, pose } = voyage, broken = s?.[12] > 0.5;
+    const { voyage, raft, watched } = this, { water, trip: s, row, pose } = voyage, broken = s?.[12] > 0.5 || voyage.bare;
     this.here().drawn.dims = s?.[0] ? s[14] : 1;
     voyage.heard.coming = s?.[0] ? s[17] : 0;
     if (s?.[0]) {

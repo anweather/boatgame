@@ -1,0 +1,78 @@
+// Unseen browsers for trying the site: each somebody of their own (a context: nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs.
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { served } from './serve.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright');
+
+async function roomed({ late = 5, more = 10, limits } = {}) {
+  const found = [join(here, '..'), join(here, 'build/tools/web-game')].map((d) => join(d, 'server')).find((d) => existsSync(join(d, 'node_modules/ws')));
+  if (!found) throw new Error('no room server: put web-game/server here (or its branch into build/) and run npm ci in it');
+  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), room = new RoomServer({ limits }), port = await room.opens(0), road = await laid(port, { late, more });
+  return { room, port, road };
+}
+
+export async function browsed({ line, folder, server = null } = {}) {
+  const own = server ? await roomed(server) : null, site = await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
+  const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null } = {}) => {
+    const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+    await page.addInitScript((s) => {
+      window.share_ = s;
+      const g = WebGL2RenderingContext.prototype;
+      for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear']) {
+        const real = g[k];
+        g[k] = function (...a) {
+          return window.blind ? undefined : real.apply(this, a);
+        };
+      }
+      let site = null;
+      Object.defineProperty(window, 'walkSite', { get: () => site, set: (v) => {
+        const begins = v.begins.bind(v);
+        v.begins = (api) => (Object.defineProperty(window.walk.state, 'share', { get: () => window.share_, set: () => {} }), begins(api));
+        site = v;
+      } });
+    }, share);
+    if (before) await page.addInitScript(before);
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GL Driver Message|GPU stall/.test(m.text()) && said.push(`${name}: ${m.text()}`));
+    page.on('pageerror', (e) => said.push(`${name}: ${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
+    if (mbit) {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: mbit < 5 ? 80 : 40, downloadThroughput: mbit * 125000, uploadThroughput: 125000 });
+      page.cdp = cdp;
+    }
+    page.name = name;
+    if (path !== 'about:blank') await page.goto(site.at + path);
+    return page;
+  };
+  return { opens, said, at: site.at, browser, ...own, close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room.closes()) };
+}
+
+export const until = (page, test, arg = null, timeout = 40000) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);
+
+export const facts = (page) => page.evaluate(() => {
+  const { walk } = window, v = walk?.voyage, at = v?.on ? v.feet() : walk?.body?.at;
+  return { first: !document.getElementById('first').hidden && !document.getElementById('first').classList.contains('gone'), line: document.getElementById('first-line').textContent, go: document.getElementById('go').hidden ? null : document.getElementById('go').textContent, trouble: document.getElementById('trouble').classList.contains('on') ? document.getElementById('trouble-said').textContent : null, key: walk?.key, walking: walk?.state.walking, on: v?.on, raft: v?.touched ? v.raft : 0, whole: v?.morning?.whole, laid: v?.morning?.beach.raft.LogsPlaced, mates: v?.mates().length, friends: walk?.together.friends.size, mine: v?.mine, at: at?.map((x) => Math.round(x * 10) / 10), her: v?.row ? [v.row[0], v.row[2]].map(Math.round) : null, mastless: v?.morning?.mastless, hint: document.getElementById('hint').classList.contains('on') ? document.getElementById('hint').textContent : '' };
+});
+
+export const blind = (page, on = true) => page.evaluate((v) => void (window.blind = v), on);
+
+export async function shot(page, file) {
+  await blind(page, false);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  await page.screenshot({ path: file, timeout: 30000 });
+  await blind(page);
+}
+
+export const ready = (page) => until(page, () => !document.getElementById('go').hidden && !document.getElementById('go').disabled);
+
+export async function goes(page, name) {
+  await ready(page);
+  if (name && await page.locator('#name').isVisible()) await page.fill('#name', name);
+  await page.click('#go');
+  await blind(page);
+  return until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
+}
