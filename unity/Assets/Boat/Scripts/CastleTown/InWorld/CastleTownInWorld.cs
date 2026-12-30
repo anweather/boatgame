@@ -10,6 +10,7 @@ public interface ICastleStands
     Transform Root { get; }
     IReadOnlyList<CastleTownInWorld.Moves> Moving { get; }
     bool Ready { get; }
+    System.Func<bool> ByDay { set; }
 }
 
 public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
@@ -36,6 +37,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     CastleFar far;
     CastlePieces pieces;
     CastleDrawn drawn;
+    CastleRoomsShown rooms;
     RaisedIsland raised;
     Transform root;
     readonly List<Hung> hung = new();
@@ -57,6 +59,8 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     public Vector3 Origin => root != null ? root.position : Vector3.zero;
 
     public bool Ready { get; private set; }
+    System.Func<bool> byDay = () => true;
+    public System.Func<bool> ByDay { set => byDay = value; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -99,6 +103,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         root.gameObject.SetActive(isles.ShowsNear(raised.plan));
         Hang(eye - root.position);
         Turn(eye - root.position);
+        rooms.Show(eye - root.position, byDay());
     }
 
     void Look(Vector3 eye)
@@ -130,7 +135,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         far ??= isle.Far;
         var town = new CastleTown(isle.Plan);
         new CastlePaving(isle.Plan, town.mason).Lay();
-        return new CastlePieces(town.Faces, isle.Plan);
+        return new CastlePieces(town.Faces, isle.Plan, DarkPlaces.On);
     }
 
     void Taken()
@@ -171,6 +176,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
             on.SetParent(root, false);
             hung.Add(new Hung { square = square, on = on });
         }
+        rooms = new CastleRoomsShown(root, pieces, isle.Plan.rooms);
         foreach (var m in pieces.moving)
         {
             var on = new GameObject("What moves, " + m.of.part).transform;
@@ -301,6 +307,8 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         moves.Clear();
         if (root != null) Destroy(root.gameObject);
         drawn?.Drop();
+        rooms?.Drop();
+        rooms = null;
         (root, drawn, raised, Ready) = (null, null, null, false);
     }
 }

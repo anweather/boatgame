@@ -29,6 +29,12 @@ static class PageMore
         return Stand(name, at.x, at.y, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, pitch, hour, plot.floor);
     }
 
+    static Place Room(CastlePlan plan, string name, string room)
+    {
+        var (at, yaw, pitch) = RoomsTold.Seat(plan, room);
+        return Stand(name, at.x, at.z, yaw, pitch, 1, at.y);
+    }
+
     static Place Room(CastlePlan plan, string name, int room, Vector2 from, Vector2 to)
     {
         Vector2 In(Vector2 p) => (room % 4) switch { 0 => p, 1 => new Vector2(p.y, -p.x), 2 => -p, _ => new Vector2(-p.y, p.x) };
@@ -36,12 +42,10 @@ static class PageMore
         return Stand(name, at.x, at.y, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, -8f, 1, plan.recipe.castle.ground + CastleHouse.Base + 8f * (room / 4));
     }
 
-    static CastlePlan.Plot One(CastlePlan plan, CastlePlan.Use use) => plan.plots.Where(p => p.use == use).OrderBy(p => (p.at - new Vector2(160f, 20f)).sqrMagnitude).First();
-
     static Place[] Places(CastlePlan plan)
     {
-        CastlePlan.Plot inn = One(plan, CastlePlan.Use.Inn), smith = One(plan, CastlePlan.Use.Smithy), baker = One(plan, CastlePlan.Use.Bakery), noble = CastleHomes.OpenedNoble(plan);
-        float back = noble.deep * 0.5f, front = back - Mathf.Min(7f, back * 0.72f);
+        CastlePlan.Plot noble = CastleHomes.OpenedNoble(plan);
+        float back = noble.deep * 0.5f;
         return new[]
         {
             Fly("From the ocean", -690f, 3f, -250f, 57f, 11f, 2, 52f),
@@ -57,8 +61,8 @@ static class PageMore
             Stand("The castle's court", -168f, -3f, -90f, 11f, 1),
             Stand("The archers' line", -162.8f, -62.5f, -118f, 2f, 1),
             Stand("The stables", -224f, 60f, 4f, 4f, 1),
-            Room(plan, "In the great hall", 0, new Vector2(19.3f, 8.4f), new Vector2(11.5f, 17f)),
-            Room(plan, "In the castle's library", 5, new Vector2(19.3f, 8.4f), new Vector2(11.5f, 17f)),
+            Room(plan, "In the great hall", 0, new Vector2(19.3f, 19.5f), new Vector2(31f, 12.5f)),
+            Room(plan, "In the castle's library", 5, new Vector2(34.3f, 19.7f), new Vector2(25.3f, 10.7f)),
             Stand("The double stair", -357.4f, 1f, -91f, 16f, 1, 87.35f),
             Stand("The roof", -338f, 5f, -78f, 14f, 1, 119.35f),
             Stand("The castle's garden", -372f, 113f, 180f, 11f, 1),
@@ -69,10 +73,10 @@ static class PageMore
             Stand("On the town's wall", -40f, 125.6f, 82f, -5f, 1, 76f),
             Stand("The market in the evening", 192f, 6f, -80f, 3f, 2),
             Stand("The market at night", 192f, 6f, -80f, 3f, 3),
-            Room("In the inn", inn, new Vector2(5.8f, 3.6f), new Vector2(-2f, -2.4f), 1),
-            Room("In the smithy", smith, new Vector2(1.6f, 2.6f), new Vector2(-3f, -1.2f), 1),
-            Room("In the bakery", baker, new Vector2(1.7f, baker.deep * 0.5f - 1.5f), new Vector2(-0.9f, -3f), 1),
-            Room("In a noble house", noble, new Vector2(noble.wide * 0.5f - 2.2f, front - 1.3f), new Vector2(-noble.wide * 0.2f, -back), 1),
+            Room(plan, "In the inn", "inn"),
+            Room(plan, "In the smithy", "smithy"),
+            Room(plan, "In the bakery", "bakery"),
+            Room(plan, "In a noble house", "noble"),
             Room("Out of the noble house", noble, new Vector2(-0.5f, -back + 1.8f), new Vector2(0f, back), 1),
         };
     }

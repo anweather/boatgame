@@ -11,6 +11,7 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 | `CastlePaving` | setts, flags, earth, fields and the inland water as faces over the island's ground, cut every metre at their edges; `Bare`: where no grass, plant or loose stone may lie |
 | `CastleLooks` | each `CastleStuff` as a look of the kit whose painting the material library keeps, four tones a look; 256 colours for the rest |
 | `CastlePieces` | squares of 40 m, five finenesses (`Shown` says which at a distance), and what is solid. Plain arrays |
+| `CastleRoomLight`, `CastleRoomsShown` | the light laid into a room by the dark places' sums (also the page's); what stands in the rooms hung and shown only where one may look in, with `-dark-places` lit by it |
 | `CastleFar` | one coarse shape for the far view, and the cliff's |
 | `CastleInPlay`, `CastleTownInWorld`, `CastleDrawn` | the hand-in, the component, meshes and materials |
 

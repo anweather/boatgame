@@ -149,14 +149,18 @@ public class CastleInWorldTests
     public void ThePiecesHoldEveryFaceOnceAtItsOwnDistances()
     {
         var asked = new int[CastlePieces.Levels];
+        var within = new int[256];
         int solid = 0;
         foreach (var f in town.Value.Faces)
         {
+            if (f.room > 0) within[f.room] += f.triangle ? 1 : 2;
             for (int k = 0; k < asked.Length; k++)
                 if (((int)f.seen >> k & 1) == 1) asked[k] += f.triangle ? 1 : 2;
-            if (f.solid && (f.seen & CastleSeen.Near) != 0) solid += f.triangle ? 1 : 2;
+            if (f.solid && (f.seen & CastleWeight.Solid) != 0) solid += f.triangle ? 1 : 2;
         }
         for (int k = 0; k < asked.Length; k++) Assert.That(pieces.Value.squares.Sum(s => s.Triangles(k)), Is.EqualTo(asked[k]), $"at fineness {k}");
+        foreach (var w in pieces.Value.within) Assert.That(w.All.Sum(s => s.Triangles(CastlePieces.Near)), Is.EqualTo(within[w.room]), $"in room {w.room}");
+        Assert.That(pieces.Value.within.Count, Is.EqualTo(plan.Value.rooms.Count));
         Assert.That(pieces.Value.squares.Sum(s => s.solidTris.Count / 3), Is.EqualTo(solid));
     }
 
@@ -164,7 +168,7 @@ public class CastleInWorldTests
     public void EveryTriangleIsSeenFromItsOwnSide()
     {
         int wrong = 0, all = 0;
-        foreach (var s in pieces.Value.squares)
+        foreach (var s in pieces.Value.squares.Concat(pieces.Value.within.SelectMany(w => w.All)))
             foreach (var skin in s.skins.SelectMany(l => l))
                 for (int t = 0; t < skin.tris.Count; t += 3)
                 {
@@ -188,6 +192,12 @@ public class CastleInWorldTests
                 draws += s.skins[level].Count;
             }
         }
+        foreach (var w in pieces.Value.within.Where(w => plan.Value.rooms[w.room - 1].Seen(eye)))
+            foreach (var s in w.All)
+            {
+                triangles += s.Triangles(CastlePieces.Near);
+                draws += s.skins[CastlePieces.Near].Count;
+            }
         return (triangles, draws);
     }
 
@@ -202,6 +212,11 @@ public class CastleInWorldTests
                 var here = From(new Vector3(at.x, plan.Value.ground.High(at) + 1.7f, at.y));
                 dearest = (Mathf.Max(dearest.triangles, here.triangles), Mathf.Max(dearest.draws, here.draws));
             }
+        foreach (var r in plan.Value.rooms)
+        {
+            var here = From((r.low + r.high) * 0.5f);
+            dearest = (Mathf.Max(dearest.triangles, here.triangles), Mathf.Max(dearest.draws, here.draws));
+        }
         TestContext.Out.WriteLine($"dearest {dearest.triangles} triangles, {dearest.draws} draws, all round");
         Assert.That(dearest.triangles, Is.LessThan(858000));
         Assert.That(dearest.draws, Is.LessThan(2200));
@@ -221,7 +236,7 @@ public class CastleInWorldTests
             Assert.That(KitGrain.StuffOf(look), Is.Not.Null, $"{stuff} is drawn as {look}, which has no painting");
         }
         double off = 0, weight = 0;
-        foreach (var f in town.Value.Faces)
+        foreach (var f in town.Value.Faces.Where(f => f.room == 0))
         {
             var c = CastleLooks.Worn(f);
             var p = looks.Colours[looks.InPalette(c)];
@@ -231,6 +246,25 @@ public class CastleInWorldTests
         }
         TestContext.Out.WriteLine($"{looks.Colours.Count} colours, {off / weight:F2} of 255 off");
         Assert.That(off / weight, Is.LessThan(5.0));
+    }
+
+    [Test]
+    public void ARoomIsBrightAtItsWindowsByDayDarkInItsCornersAndLitByItsCandlesAtNight()
+    {
+        foreach (string name in new[] { "the nursery", "the kitchen" })
+        {
+            var faces = town.Value.Faces;
+            var room = plan.Value.rooms.Single(r => r.name == name);
+            var box = CastleRoomLight.Lay(room, faces);
+            var pane = room.panes[0].at;
+            var middle = (room.low + room.high) * 0.5f;
+            var toward = new Vector3(middle.x - pane.x, 0f, middle.z - pane.z).normalized;
+            float near = box.At(pane + toward * 1.6f).sky, far = box.At(middle + toward * 4f).sky;
+            TestContext.Out.WriteLine($"{name}: {near:F3} of the sky by the window, {far:F4} deep in the room, {box.Count} cells");
+            Assert.That(near, Is.GreaterThan(far * 4f));
+            Assert.That(room.flames.Count(f => !f.allDay), Is.GreaterThan(0));
+            Assert.That(LaidLight.Bright(box.At(middle).Lamps), Is.GreaterThan(0.02f));
+        }
     }
 
     [Test]

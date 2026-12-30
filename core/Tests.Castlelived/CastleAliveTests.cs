@@ -117,7 +117,7 @@ public class CastleAliveTests
     public void EverybodyIsSeenDoingWhatTheyDo()
     {
         var a = fair.Value;
-        foreach (string act in new[] { CastleFolk.Guarding, CastleFolk.Loosing, "hammering", "sweeping", "stirring a pot", "weaving at the loom, standing" })
+        foreach (string act in new[] { CastleFolk.Guarding, CastleFolk.Loosing, "hammering", "sweeping", "stirring a pot", "twisting cord, on a seat" })
         {
             var one = a.life.people.First(p => a.cast[p.index].act == act);
             int at = 0;

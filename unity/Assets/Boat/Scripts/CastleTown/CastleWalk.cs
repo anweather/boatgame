@@ -25,7 +25,7 @@ public sealed class CastleWalk
         var clip = new Clipped();
         foreach (var f in faces)
         {
-            if (!f.solid || (f.seen & CastleSeen.Near) == 0) continue;
+            if (!f.solid || (f.seen & CastleWeight.Solid) == 0) continue;
             bool top = Mathf.Abs(f.normal.y) > Flattest;
             Lay(clip, f.a, f.b, f.c, top);
             if (!f.triangle) Lay(clip, f.a, f.c, f.d, top);

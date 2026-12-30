@@ -124,7 +124,7 @@ module castleshown uses world faces frame air leaves landplan castleisle islandm
 module castleislelived uses world faces sky city islandmaker castleisle castleshown
 module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
 module castletown uses world freshcity landplan
-module castleinworld uses world landplan islandmaker materials kit castletown far land
+module castleinworld uses world landplan islandmaker materials kit castletown far land dark
 module legend   uses world faces leaves climate landplan sky air islandmaker
 module dinosaurs uses world faces frame light landplan sky air islandmaker legend land
 module legendshown uses world faces landplan sky air islandmaker legend land life look

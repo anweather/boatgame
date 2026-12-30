@@ -76,18 +76,91 @@ public class CastleTownTests
         Reaches("a jetty's end", new Vector2(520f, -40f), CastleGround.QuayTop);
     }
 
+    static readonly float First = Plan.recipe.castle.ground + CastleHouse.Base;
+
     [Test]
-    public void EveryRoomOnTheCastlesFourFloorsAndItsRoofAreReached()
+    public void EveryHallOfTheCastleAndItsRoofAreReached()
     {
-        float first = Plan.recipe.castle.ground + CastleHouse.Base;
         for (int storey = 0; storey <= CastleHouse.Storeys; storey++)
             for (int q = 0; q < 4; q++)
-                foreach (var (name, x, z) in new[] { ("the landing", 11.5f, 0f), ("a hall", 26f, 2f), ("a corner room", 12f, 16.5f), ("a side room", 29f, 11.5f), ("the other side room", 11f, 27f), ("a tower", 41f, 41f) })
-                {
-                    if (storey == CastleHouse.Storeys && name.EndsWith("room")) continue;
-                    Vector2 at = q switch { 0 => new(x, z), 1 => new(z, -x), 2 => new(-x, -z), _ => new(-z, x) };
-                    Reaches($"{name} on floor {storey}", Plan.middle + at, first + storey * CastleHouse.Storey, 1.3f);
-                }
+                foreach (var (name, x, z) in new[] { ("the landing", 11.5f, 0f), ("a hall", 26f, 2f), ("a tower", 41f, 41f) })
+                    if (name != "a tower" || storey == CastleHouse.Storeys || CastleHouse.UseOf(storey, q) != CastleUse.Shut)
+                        Reaches($"{name} on floor {storey}", Plan.middle + CastleHouse.Turned(q, x, z), First + storey * CastleHouse.Storey, 1.3f);
+    }
+
+    [Test]
+    public void EveryDoorOfTheEightRoomsIsPassedBothWaysByItself()
+    {
+        var doors = CastleHouse.Doorways().ToList();
+        Assert.That(doors.Count, Is.EqualTo(8 * 7));
+        foreach (var d in doors)
+            foreach (var (from, to, way) in new[] { (d.beyond, d.within, "in"), (d.within, d.beyond, "out") })
+            {
+                Vector2 begin = Plan.middle + from, end = Plan.middle + to, mid = (begin + end) * 0.5f;
+                var got = Walk.From(begin, p => (p - mid).magnitude > 2.4f);
+                float y = First + d.storey * CastleHouse.Storey;
+                int cell = CastleWalk.CellAt(end);
+                bool passed = Enumerable.Range(Walk.starts[cell], Walk.starts[cell + 1] - Walk.starts[cell]).Any(k => got[k] && Mathf.Abs(Walk.floors[k] - y) < 0.5f);
+                Assert.That(passed, Is.True, $"{d.name}, going {way}");
+            }
+    }
+
+    [Test]
+    public void EveryDoorOfTheTownsRoomsIsPassedBothWaysByItself()
+    {
+        var doors = Plan.rooms.SelectMany(r => r.doors.Select(d => (r.name, d.within, d.beyond))).ToList();
+        Assert.That(doors.Select(d => d.name).Distinct(), Is.EquivalentTo(new[] { "the inn", "the bakery", "the smith's room", "a noble house" }));
+        foreach (var (name, within, beyond) in doors)
+            foreach (var (a, b) in new[] { (within, beyond), (beyond, within) })
+            {
+                Vector2 begin = new(a.x, a.z), end = new(b.x, b.z), mid = (begin + end) * 0.5f;
+                var got = Walk.From(begin, p => (p - mid).magnitude > 4f);
+                int cell = CastleWalk.CellAt(end);
+                bool passed = Enumerable.Range(Walk.starts[cell], Walk.starts[cell + 1] - Walk.starts[cell]).Any(k => got[k] && Mathf.Abs(Walk.floors[k] - within.y) < 1.2f);
+                Assert.That(passed, Is.True, $"{name}, from {begin} to {end}");
+            }
+    }
+
+    [Test]
+    public void BehindAShutDoorThereIsNothing()
+    {
+        for (int storey = 0; storey < CastleHouse.Storeys; storey++)
+            for (int q = 0; q < 4; q++)
+                if (CastleHouse.UseOf(storey, q) == CastleUse.Shut)
+                    foreach (var p in new[] { new Vector2(12f, 16.5f), new Vector2(29f, 11.5f), new Vector2(11f, 27f), new Vector2(41f, 41f) })
+                        Assert.That(Walk.Reached(Plan.middle + CastleHouse.Turned(q, p.x, p.y), First + storey * CastleHouse.Storey, 1f), Is.False, $"floor {storey}, quarter {q}, {p}");
+    }
+
+    [Test]
+    public void TheTwoGalleriesAndTheRoomBehindTheBooksAreFoundOnFoot()
+    {
+        void In(string what, int storey, int quarter, float x, float z, float up) => Reaches(what, Plan.middle + CastleHouse.Turned(quarter, x, z), First + storey * CastleHouse.Storey + up, 0.7f);
+        In("the hall's gallery", 0, 0, CastleRoomHall.From + 1.8f, 14f, CastleRoomHall.Rail);
+        In("the library's gallery", CastleHouse.LibraryStorey, CastleHouse.LibraryQuarter, CastleHouse.RoomFrom + 6f, 8.1f, CastleRoomBooks.Rail);
+        In("the room behind the books", CastleHouse.LibraryStorey, CastleHouse.LibraryQuarter, CastleHouse.SlitAt, 11f, 0f);
+        In("the slit into the hall", CastleHouse.LibraryStorey, CastleHouse.LibraryQuarter, CastleHouse.SlitAt, 8.6f, 0f);
+    }
+
+    [Test]
+    public void TheOneWindowLitInTheSmallTownIsTheMapRoomsOwn()
+    {
+        var room = Plan.rooms.Single(r => r.name == CastleHouse.NameOf(CastleUse.Maps));
+        Vector3 lit = new(Plan.middle.x + CastleHouse.Half, First + CastleHouse.SmallStorey * CastleHouse.Storey + 2.5f, Plan.middle.y + 16.2f);
+        Assert.That(room.panes.Min(p => (p.at - lit).magnitude), Is.LessThan(1.7f));
+        Assert.That(Town.Faces.Count(f => f.room == room.number && f.stuff == CastleStuff.Water), Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void WhatStandsInARoomIsOnlyDrawnWhereOneMayLookIn()
+    {
+        Assert.That(Plan.rooms.Count, Is.LessThan(256));
+        foreach (var r in Plan.rooms)
+        {
+            Vector3 mid = (r.low + r.high) * 0.5f;
+            Assert.That(r.Seen(mid), Is.True, r.name);
+            Assert.That(r.Seen(new Vector3(-92f, 88f, 27f)), Is.False, $"{r.name} from before the castle");
+        }
+        foreach (var f in Town.Faces) Assert.That(f.room > 0, Is.EqualTo((f.seen & (CastleSeen.Room | CastleSeen.Day | CastleSeen.Night)) != 0));
     }
 
     [Test]
@@ -171,7 +244,7 @@ public class CastleTownTests
     public void ItIsLighterThanTodaysDearestCityWhereverOneStands()
     {
         const int dearest = 858000;
-        var weight = new CastleWeight(Town.Faces);
+        var weight = new CastleWeight(Town.Faces, Plan.rooms);
         int most = 0;
         Vector3 where = default;
         void Ask(Vector2 p, float y)
@@ -183,6 +256,7 @@ public class CastleTownTests
             for (float t = 0f; t < w.line.Length; t += 6f) Ask(w.line.At(t), Plan.ground.High(w.line.At(t)));
         foreach (float y in new[] { 0f, 8f, 16f, 24f, 32f })
             for (int k = 0; k < 8; k++) Ask(Plan.middle + CastleMason.Round(20f, k * 45f), Plan.recipe.castle.ground + CastleHouse.Base + y);
+        foreach (var r in Plan.rooms) Ask(new Vector2((r.low.x + r.high.x) * 0.5f, (r.low.z + r.high.z) * 0.5f), r.low.y);
         TestContext.Out?.WriteLine($"the most is {most} triangles all round, at {where}; from 5 km {weight.From(new Vector3(-5400f, 4f, 0f))}");
         Assert.That(most, Is.LessThan(dearest));
         Assert.That(weight.From(new Vector3(-5400f, 4f, 0f)), Is.LessThan(60000));

@@ -2,6 +2,8 @@
 
 **Look first:** [the sheet](sheet.jpg), then walk in it: the page **castle-town** (`returns.json` has its link), or `node tools/castle-town/make.mjs`, which makes `pinehold.html` in its folder `build`, one file of 25 MB that opens by a double-click (W A S D to walk, drag to look, T the hour, B the drawbridges, H hides the words). What Unity showed is in [in-unity.md](in-unity.md); its pictures were taken before the last pieces of this round.
 
+**Its rooms were built anew after this round:** [rooms/](rooms/README.md).
+
 ## In short
 
 - **The town is lived in, in the game and on the page, from one list.** Some 990 people, each on a kept way from their own door: at work, in the market, behind their counters, guards on the wall, archers who loose, home at night and few in rain.

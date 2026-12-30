@@ -1994,6 +1994,10 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleDocks.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleErrands.cs"                          Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleFields.cs"                           Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleFit.cs"                              Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleFitSmall.cs"                         Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleFitThings.cs"                        Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleFitWalls.cs"                         Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleFolk.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleFront.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleGatehouse.cs"                        Module="castletown" />
@@ -2007,12 +2011,11 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleHomesWork.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleHouse.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleHouseFound.cs"                       Module="castletown" />
-    <GameModuleFile Include="$(Game)CastleTown/CastleHouseGreat.cs"                       Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleHouseOpen.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleHouseRoof.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleHouseRooms.cs"                       Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleHouseStair.cs"                       Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleHouseTowers.cs"                      Module="castletown" />
-    <GameModuleFile Include="$(Game)CastleTown/CastleHouseUpper.cs"                       Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleKept.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleLand.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleLife.cs"                             Module="castletown" />
@@ -2023,12 +2026,27 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleMasonPanels.cs"                      Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleMasonWalls.cs"                       Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleNoise.cs"                            Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastlePictures.cs"                         Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastlePlan.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastlePlots.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastlePosed.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleRecipe.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleRock.cs"                             Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoom.cs"                             Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomArms.cs"                         Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomBakery.cs"                       Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomBooks.cs"                        Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomChapel.cs"                       Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomHall.cs"                         Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomInn.cs"                          Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomKitchen.cs"                      Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomLord.cs"                         Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomMaps.cs"                         Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomNoble.cs"                        Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomNursery.cs"                      Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleRoomSmithy.cs"                       Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleShips.cs"                            Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleStitch.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleThings.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleTown.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleTrees.cs"                            Module="castletown" />
@@ -2044,6 +2062,7 @@
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePaving.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePieces.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePlace.cs"                    Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleRoomLight.cs"                Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleShore.cs"                    Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleSwitch.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleWoods.cs"                    Module="castleinworld" />
