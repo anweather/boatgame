@@ -50,7 +50,7 @@ Home, the largest thing in a start. Before and now, MB of plain memory while it 
 ### Two suspects I ruled out, one I could not
 
 - **Late December's commits:** ruled out for home and all that is made with it (three versions weighed, above). Cities, people and textures were not compared.
-- **The player's garbage collector never gives memory back**, so a start that throws away much could leave a huge heap. I ran home's making on Mono with the same family of collector: 475 MB kept, **740 at the most**. So no. But Unity drives its own a millisecond a frame (`Play/Collector.cs`), and that I could not run.
+- **The player's garbage collector never gives memory back**, so a start that throws away much could leave a huge heap. I ran home's making on Mono with the same family of collector: 490 MB kept with the island one wakes on, 656 for the whole program at that point, **740 at the most** (now 293 and 469). So no. But Unity drives its own a millisecond a frame (`Play/Collector.cs`), and that I could not run.
 - **The driver:** see "In short". It fits the size, the PC, and that it is there within a minute, stays level, and grows a little with each new place. It does not fit "a city alone 3 to 7 GB" unless that was read another way.
 
 ## What was let go
@@ -78,7 +78,9 @@ Nothing is drawn differently and nothing less. Frame times were not measured: no
 
 ## Proved
 
-- All 60 kept digests (20 homes, 20 near isles, 20 cities) the same to the bit, on this branch before 561 was joined. After: see the last lines of this page.
+- All 60 kept digests (20 homes, 20 near isles, 20 cities) the same to the bit, before 561 was joined and after.
+- After joining: the islands' raising, cliffs, draws, big islands and what 561 holds (33 tests), how a start's stones lie (8), all of `Tests.Land` (267), all of `Tests.World` and the made islands' and cliffs' of `Tests.Landplan`; before it all of `Tests.Landplan` (783).
+- **Not run:** the long tests but the digests, the 20 worlds of `EveryWorldStartsTests`, the cities' own projects.
 - Unity's compiler takes all 79 assemblies for the Editor, Windows and the Mac; the lint has no errors.
 - **Never run in Unity:** everything in the table above that touches a mesh.
 
