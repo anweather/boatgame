@@ -24,9 +24,7 @@ public static partial class WeatherAhead
     public static Moment At(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, float latitude, WeatherCells.Systems s)
     {
         double weather = pace.Weather(world);
-        WeatherCells.Now(seed, weather, pace, place, s, Near, hourShift);
-        var drifted = WeatherCells.Steering(seed) * 8f;
-        var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
+        var l = LocalAt(seed, place, world, pace, hourShift, s);
         var own = WeatherCells.Wind(seed, place, s, out float still, out float calm);
         float hour = pace.HourAt(world, hourShift, place);
         var breeze = LandAndSeaBreeze.At(seed, place, hour, pace, l.overcast);
@@ -51,6 +49,14 @@ public static partial class WeatherAhead
             see = global::Fog.SeeFar(fog, pace),
             local = l,
         };
+    }
+
+    public static WeatherCells.Local LocalAt(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
+    {
+        double weather = pace.Weather(world);
+        WeatherCells.Now(seed, weather, pace, place, s, Near, hourShift);
+        var drifted = WeatherCells.Steering(seed) * 8f;
+        return WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
     }
 
     public static double DayBegins(int day, PaceSettings pace) => (day - pace.startHour / 24.0) * pace.DaySeconds;
