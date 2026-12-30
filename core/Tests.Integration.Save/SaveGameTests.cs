@@ -770,6 +770,21 @@ public class SaveGameTests
         }
     }
 
+    [TestCase(46, "0.0.14, as it was given out")]
+    [TestCase(50, "the first play build")]
+    [TestCase(51, "the second play build")]
+    public void ASaveOfABuildSomebodyHasOpensInThisOneWithNobodyAlongAndNoNightBehind(int version, string build)
+    {
+        var read = SaveGame.Parse(OldSave(version), Json, out string problem);
+        Assert.IsNull(problem, build);
+        Assert.AreEqual(("", "", ""), (read.along, read.lastBoat, read.nightWaits), build);
+        Assert.AreEqual(version >= 51 ? TheHens : "", read.hens, build);
+        Assert.AreEqual(version >= 50 ? TheSeaLion : "", read.seaLion, build);
+        Assert.AreEqual(version >= 49 ? TheBridges : "", read.bridges, build);
+        Assert.IsNull(SaveGame.Parse(System.Text.RegularExpressions.Regex.Replace(Json.Write(read), "\"version\":\\s*\\d+", "\"version\":" + (SaveGame.Version + 1)), Json, out problem), build);
+        Assert.AreEqual(SaveGame.Newer, problem);
+    }
+
     [Test]
     public void OldUpgradesHold()
     {

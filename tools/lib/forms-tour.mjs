@@ -19,7 +19,7 @@ export const starts = [
   ...sceneCities.map((at) => ({ name: `city-${at.split(':')[0]}`, file: 1, first: `city-${at.split(':')[0]}`, minutes: 20, city: at })),
   { name: 'isles', file: 1, first: 'before-the-isles', minutes: 45, tried: 'measure/play/tour/isles.txt' },
   { name: 'gorge', file: 1, first: 'gorge', minutes: 10, tried: 'measure/land/tries/gorge-recorded.txt' },
-  { name: 'rocks-at-sea', file: 1, first: 'rocks-at-sea', minutes: 25, tried: 'measure/land/tries/first-trip.txt', needs: '-sea-on-the-way' },
+  { name: 'rocks-at-sea', file: 1, first: 'rocks-at-sea', minutes: 30, tried: 'measure/play/tour/rocks-at-sea.txt', needs: '-sea-on-the-way' },
   { name: 'last-boat', file: 1, first: 'last-boat', minutes: 12, tried: 'measure/play/tour/last-boat.txt', needs: '-last-boat' },
 ];
 

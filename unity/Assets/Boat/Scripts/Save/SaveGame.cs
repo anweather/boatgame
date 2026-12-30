@@ -116,9 +116,7 @@ public class SaveGame
     public string wings = "";
     public string between = "";
     public string bridges = "";
-    public string seaLion = "";
-    public string hens = "";
-    public string along = "", lastBoat = "", nightWaits = "";
+    public string seaLion = "", hens = "", along = "", lastBoat = "", nightWaits = "";
 
     [System.Serializable]
     public class Beginning
@@ -291,9 +289,7 @@ public class SaveGame
         ruin ??= "";
         wings ??= "";
         between ??= "";
-        seaLion ??= "";
-        hens ??= "";
-        (along, lastBoat, nightWaits) = (along ?? "", lastBoat ?? "", nightWaits ?? "");
+        (seaLion, hens, along, lastBoat, nightWaits) = (seaLion ?? "", hens ?? "", along ?? "", lastBoat ?? "", nightWaits ?? "");
         shores ??= "";
         farTowns ??= "";
         railPegs ??= "";

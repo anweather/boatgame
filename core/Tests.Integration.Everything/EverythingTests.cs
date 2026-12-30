@@ -102,7 +102,7 @@ public class EverythingTests
         {
             foreach (string w in EverythingOn.WordsOf(file))
                 if (w[0] == '-') Assert.That(CommandLine.Switches.Any(s => s.name == w), Is.True, $"{file}: {w}");
-            var text = File.ReadAllText(Path.Combine(EverythingOn.Root(), "docs/work/reviews/second-play-build/folder", file));
+            var text = File.ReadAllText(Path.Combine(EverythingOn.Root(), "docs/work/reviews/play-build-three/folder", file));
             saves.Add(Regex.Match(text, "-save-folder \"%~dp0(save [^\"]+)\"").Groups[1].Value);
             Assert.That(EverythingOn.WordsOf(file), Does.Not.Contain("-dirt-stays"), file);
         }
@@ -111,7 +111,7 @@ public class EverythingTests
         Assert.That(CommandLine.Switches.Select(s => s.name), Is.Unique);
     }
 
-    static readonly string[] HomeAlone = { "-first-hour", "-three-hours" };
+    static readonly string[] HomeAlone = { "-first-hour", "-three-hours", "-last-boat", "-somebody-comes" };
 
     [Test]
     public void EveryStartFileHasTheSameLandAsTheWholeGame()
