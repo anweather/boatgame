@@ -50,6 +50,8 @@ public sealed class CastleIsle : ICastleBuilt
 
     public CastleShape far;
     public CastleSteps steps;
+    public Vector3 bell;
+    public (Vector3 at, float degrees) spout;
 
     void Settle()
     {
@@ -75,9 +77,12 @@ public sealed class CastleIsle : ICastleBuilt
         var up = CastleSites.Free(plan, "the temple", new Vector2(-1f, -0.4f));
         houses.Temple(Of("temple"), CastleSites.Foot(plan, "the temple", up, 7.4f), CastleSites.Faces(-up));
         var aside = new Vector2(-up.y, up.x);
+        bell = CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f) + Vector3.up * 4.5f;
         houses.Tower(Of("temple"), CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f), CastleSites.Faces(-up));
         var over = CastlePond.At - plan.Of("the tea room").at;
         houses.TeaRoom(Of("tea"), CastleSites.Foot(plan, "the tea room", -over.normalized, 5f), CastleSites.Faces(over.normalized));
+        spout = CastleSites.Spout(plan, land);
+        CastleSpout.Stands(Of("tea"), spout.at, spout.degrees);
         far = CastleFar.Make(land);
         CastleFar.Holy(far, CastleSites.Foot(plan, "the shrine", toWest, 8.2f), CastleSites.Faces(-toWest), CastleSites.Foot(plan, "the temple", up, 7.4f), CastleSites.Faces(-up), CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f));
         CastleSites.Pond(Of("pond"), land, lamps);

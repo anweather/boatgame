@@ -165,6 +165,7 @@
     <Compile Include="$(Game)Life/Ashore/AshoreHeard.cs" Link="Game/Life/Ashore/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/AboardHeard.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HereRecipes.cs" Link="Game/Sound/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CastleRecipes.cs" Link="Game/Sound/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/WhaleHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/ChafeSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />

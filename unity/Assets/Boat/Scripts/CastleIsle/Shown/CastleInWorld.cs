@@ -17,6 +17,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         public List<CastleFirm> firm;
         public CastleStands stands;
         public CastleTreads treads;
+        public CastleHeard heard;
     }
 
     readonly List<(Renderer drawn, Bounds box, float from, float to)> shown = new();
@@ -26,6 +27,10 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     public List<Vector3> Lamps => CastleIslesHanded.Whole.lamps.ConvertAll(l => l.at);
 
     Material looks;
+    Transform cane;
+    CastleHeard heard;
+
+    public CastleHeard Heard => Ready ? heard : null;
     CastleLively lively;
     float night;
 
@@ -64,7 +69,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     static Worked Work(CastleSpared spared)
     {
         var isle = CastleIslesHanded.Whole;
-        return new Worked { pieces = new CastlePieces(isle), firm = CastleFirm.All(isle.Solids()), stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at)), treads = new CastleTreads(isle, spared) };
+        return new Worked { pieces = new CastlePieces(isle), firm = CastleFirm.All(isle.Solids()), stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at)), treads = new CastleTreads(isle, spared), heard = new CastleHeard(isle) };
     }
 
     RaisedIsland Raised()
@@ -89,6 +94,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         if (laying != null) Lay();
         plants?.Draw(eye, root.position);
         lively?.Draw(eye.transform, root.position);
+        if (cane != null) cane.localRotation = Quaternion.Euler(0f, -CastleIslesHanded.Whole.spout.degrees, 0f) * Quaternion.Euler(0f, 0f, CastleSpout.Lean(GameClock.World));
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
         Shown(eye.transform.position - root.position);
@@ -138,6 +144,8 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
             Built(p);
             yield return null;
         }
+        Cane();
+        yield return null;
         var trod = Kept("Castle ground");
         foreach (var p in w.treads.pieces)
         {
@@ -155,6 +163,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         plants.Darkens(night);
         yield return null;
         lively = CastleLively.Read();
+        heard = w.heard;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "CASTLE ISLE laid in {0:0.0} s: {1} firm, {2} pieces", GameClock.RealFrameTime - from, w.firm.Count, shown.Count));
     }
 
@@ -199,6 +208,16 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         Show(p.name, mesh, looks, p.low, p.high, p.from, p.to);
         if (!p.solid) return;
         Child("Firm " + p.name).gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
+    }
+
+    void Cane()
+    {
+        var p = CastlePieces.Cut("a cane that tips", CastleSpout.Cane());
+        var mesh = Made(p.name, p.at, p.up, p.tris, p.low, p.high);
+        mesh.SetColors(p.colour);
+        mesh.SetUVs(0, p.laid);
+        cane = RaisedIsland.Part(root, p.name, mesh, looks).transform;
+        cane.localPosition = CastleIslesHanded.Whole.spout.at + Vector3.up * CastleSpout.High;
     }
 
     void Trod(CastleTreads.Piece p, Material look)
@@ -253,6 +272,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         kept.Clear();
         shown.Clear();
         (island, plants, laying, working, looks, lively) = (null, null, null, null, null, null);
+        (cane, heard) = (null, null);
     }
 
     void OnDestroy() => LetGo();

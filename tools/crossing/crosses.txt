@@ -127,6 +127,7 @@ CastleIsle/CastleFolk.cs
 CastleIsle/CastleFolkGoes.cs
 CastleIsle/CastleGates.cs
 CastleIsle/CastleGranite.cs
+CastleIsle/CastleHeard.cs
 CastleIsle/CastleHouses.cs
 CastleIsle/CastleIsle.cs
 CastleIsle/CastleIsleLand.cs
@@ -147,6 +148,7 @@ CastleIsle/CastleShape.cs
 CastleIsle/CastleSites.cs
 CastleIsle/CastleSmall.cs
 CastleIsle/CastleSolid.cs
+CastleIsle/CastleSpout.cs
 CastleIsle/CastleSteps.cs
 CastleIsle/CastleStuff.cs
 CastleIsle/CastleWalker.cs
@@ -2017,6 +2019,7 @@ Sound/BeastRecipes.cs
 Sound/BeastTakes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
+Sound/CastleRecipes.cs
 Sound/CaveAir.cs
 Sound/CaveAnswer.cs
 Sound/CaveEcho.cs

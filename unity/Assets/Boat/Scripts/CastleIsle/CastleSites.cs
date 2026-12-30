@@ -34,6 +34,23 @@ public static class CastleSites
 
     public static float Faces(Vector2 look) => Mathf.Atan2(look.y, look.x) * Mathf.Rad2Deg + 90f;
 
+    public static (Vector3 at, float degrees) Spout(CastleIslePlan plan, CastleIsleLand land)
+    {
+        var tea = plan.Of("the tea room");
+        var toPond = (CastlePond.At - tea.at).normalized;
+        var best = tea.at;
+        float most = -9f;
+        for (int k = 0; k < 144; k++)
+        {
+            float a = k % 48 * Mathf.PI / 24f, r = tea.radius - 3.4f + k / 48 * 0.9f, near = 9f;
+            var p = tea.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            foreach (var w in plan.ways) near = Mathf.Min(near, w.Off(p, out _) - w.half);
+            float score = Mathf.Min(near, 2.2f) + 0.12f * Vector2.Dot(p - tea.at, toPond) - (Vector2.Dot(p - tea.at, toPond) < -0.5f ? 5f : 0f);
+            if (score > most) (most, best) = (score, p);
+        }
+        return (new Vector3(best.x, land.Height(best), best.y), Mathf.Atan2(toPond.y, toPond.x) * Mathf.Rad2Deg + 90f);
+    }
+
     static Vector2 Shore(Vector2 way, float off)
     {
         float r = 5.5f;

@@ -36,6 +36,10 @@ public static class Bench
             told.Add($"{{\"name\":\"{name}\",\"kind\":\"{kind}\",\"file\":\"{file}\",\"count\":{tris.Count},\"low\":{V(low)},\"high\":{V(high)},\"from\":{N(from)},\"to\":{N(to)},\"runs\":{(runs ? 1 : 0)}}}");
         }
         foreach (var p in pieces.pieces) Mesh(p.name, "built", p.at.Count, Enumerable.Range(0, p.at.Count).SelectMany(k => Of(p.at[k], p.up[k]).Concat(new[] { p.colour[k].r, p.colour[k].g, p.colour[k].b, p.colour[k].a, p.laid[k].x, p.laid[k].y, p.laid[k].z })), p.tris, p.low, p.high, p.from, Mathf.Min(p.to, 99999f));
+        var cane = CastlePieces.Cut("cane", CastleSpout.Cane());
+        Quaternion way = Quaternion.Euler(0f, -isle.spout.degrees, 0f) * Quaternion.Euler(0f, 0f, CastleSpout.Lean(12.0));
+        var pivot = isle.spout.at + Vector3.up * CastleSpout.High;
+        Mesh("cane", "built", cane.at.Count, Enumerable.Range(0, cane.at.Count).SelectMany(k => Of(pivot + way * cane.at[k], way * cane.up[k]).Concat(new[] { cane.colour[k].r, cane.colour[k].g, cane.colour[k].b, cane.colour[k].a, cane.laid[k].x, cane.laid[k].y, cane.laid[k].z })), cane.tris, pivot - Vector3.one, pivot + Vector3.one, 0f, 99999f);
         foreach (var p in pieces.waters) Mesh(p.name, "water", p.at.Count, Enumerable.Range(0, p.at.Count).SelectMany(k => Of(p.at[k], p.up[k]).Concat(new[] { p.uv[k].x, p.uv[k].y, p.colour[k].r, p.colour[k].g, p.colour[k].b, p.colour[k].a })), p.tris, p.low, p.high, 0f, 99999f, p.runs);
         foreach (var p in new CastleTreads(isle, new CastleSpared(isle)).pieces) Mesh("trodden", "trod", p.at.Count, Enumerable.Range(0, p.at.Count).SelectMany(k => Of(p.at[k], p.up[k]).Concat(new[] { p.cover[k].r / 255f, p.cover[k].g / 255f, p.cover[k].b / 255f, p.cover[k].a / 255f, p.more[k].x, p.more[k].y, p.more[k].z })), p.tris, p.low, p.high, 0f, 99999f);
         Ground(isle, Mesh);

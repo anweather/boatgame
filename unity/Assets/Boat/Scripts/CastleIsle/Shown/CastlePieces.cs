@@ -34,7 +34,6 @@ public sealed class CastlePieces
     {
         foreach (var (name, shape) in isle.Built) Part(name, shape);
         foreach (var (name, shape) in isle.Waters) Wet(name, shape);
-        foreach (var p in pieces) (p.low, p.high) = Box(p.at);
         foreach (var w in waters) (w.low, w.high) = Box(w.at);
     }
 
@@ -49,7 +48,11 @@ public sealed class CastlePieces
 
     void Part(string name, CastleShape s)
     {
-        if (s.tris.Count == 0) return;
+        if (s.tris.Count > 0) pieces.Add(Cut(name, s));
+    }
+
+    public static Piece Cut(string name, CastleShape s)
+    {
         var piece = new Piece { name = name, from = CastleIsle.SeenFrom(name), to = CastleIsle.SeenTo(name), solid = Solid(name) };
         piece.at.AddRange(s.at);
         piece.up.AddRange(s.up);
@@ -60,7 +63,8 @@ public sealed class CastlePieces
             piece.colour.Add(new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b), s.Open(k)));
             piece.laid.Add(new Vector3(s.on[k].x, s.on[k].y, (int)s.stuff[k]));
         }
-        pieces.Add(piece);
+        (piece.low, piece.high) = Box(piece.at);
+        return piece;
     }
 
     static readonly Color PaddyBed = new(0.25f, 0.22f, 0.15f, 0.62f), Gravel = new(0.34f, 0.33f, 0.28f, 0.92f);

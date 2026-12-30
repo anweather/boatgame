@@ -1,4 +1,4 @@
-// The castle island's maker (#1823). `e1823 above <folder>` draws it from above, before and after people; `e1823 lived unity/Assets/Resources` writes its people, deer, herons and koi as the game draws them; `e1823 bench <folder> <the sun's height> <eyes>` what the bench draws (Bench.cs); `e1823 page <folder>` writes what the page (tools/castle-page) draws and walks on.
+// The castle island's maker (#1823). `e1823 above <folder>` draws it from above, before and after people; `e1823 lived unity/Assets/Resources` writes its people, deer, herons and koi as the game draws them; `e1823 bench <folder> <the sun's height> <eyes>` what the bench draws (Bench.cs); `e1823 heard <folder> <file.wav> <hour> <seconds> <wind> <x> <y> <z>` its sounds as they fall on ears there (ByEar.cs); `e1823 page <folder>` writes what the page (tools/castle-page) draws and walks on.
 using System;
 using System.IO;
 using System.Linq;
@@ -15,6 +15,8 @@ public static class Program
         if (args[0] == "page") Page(folder);
         if (args[0] == "sheet") Sheet(folder);
         if (args[0] == "lived") Lived(folder);
+        float Of(int k) => float.Parse(args[k], System.Globalization.CultureInfo.InvariantCulture);
+        if (args[0] == "heard") ByEar.Write(Path.Combine(folder, args[2]), Of(3), Of(4), Of(5), new Vector3(Of(6), Of(7), Of(8)));
         if (args[0] == "bench") Bench.Write(folder, float.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), args.Skip(3).ToArray());
         return 0;
     }

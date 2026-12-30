@@ -194,7 +194,7 @@ public static class AskedRecipes
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
 
-    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(System.Linq.Enumerable.Concat(plain, BeastRecipes.All), HereRecipes.All));
+    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(System.Linq.Enumerable.Concat(plain, BeastRecipes.All), System.Linq.Enumerable.Concat(HereRecipes.All, CastleRecipes.All)));
 
     public static readonly SoundRecipe[][] KnockTakes =
     {
