@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T02:55:58-07:00",
+ "at": "2026-12-30T03:19:26-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "People who work and talk",
+   "line": "Built, untried",
+   "at": "2026-12-30T03:00:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/people-alive"
+  },
+  {
    "title": "New play build is made",
    "line": "Being checked",
    "at": "2026-12-30T02:50:00-07:00",
@@ -148,12 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T01:03:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1780"
-  },
-  {
-   "title": "Worn islands, in the game",
-   "line": "2nd round on",
-   "at": "2026-12-30T00:48:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1770"
   }
  ]
 }
