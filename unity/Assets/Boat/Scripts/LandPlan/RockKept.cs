@@ -197,7 +197,9 @@ public static class RockKept
         w.Write(rock.shut);
     }
 
-    public static RockWorked TakeWorked(this BinaryReader r) => new()
+    public static RockWorked TakeWorked(this BinaryReader r) => Taken(r) is { filled: not null, fills: not null } whole ? whole : throw new InvalidDataException("a rock with parts missing");
+
+    static RockWorked Taken(BinaryReader r) => new()
     {
         bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(),
     };

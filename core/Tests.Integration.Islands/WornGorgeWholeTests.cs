@@ -90,6 +90,9 @@ public class WornGorgeWholeTests
         Assert.IsTrue(again.shut);
         CollectionAssert.AreEqual(made.hole, again.hole);
         Assert.AreEqual(made.holes, again.holes);
+        var twice = new MemoryStream();
+        new BinaryWriter(twice).Put(again.Worked());
+        CollectionAssert.AreEqual(file.ToArray(), twice.ToArray());
         for (int k = 0; k < made.hole.Length; k += 3)
         {
             if (!made.hole[k]) continue;

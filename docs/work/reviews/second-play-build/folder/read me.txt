@@ -52,9 +52,9 @@ From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
 island". You need this for the castle island, which lies 72 km from home.
 
-WITH A FRIEND: both need this very build, the same copy. If your friend started
-another number than you, the game says so and has a button to start again like
-yours. "for two people.txt" has twenty minutes to play together, step by step.
+WITH A FRIEND: you both need this very build, the same copy. An older one is
+turned away and told why. If your friend started another number than you, the
+game says so and has a button to start again like yours. "for two people.txt" has twenty minutes to play together, step by step.
 
 A SAVED GAME OF THE FIRST PLAY BUILD: the hills and the shores have changed
 since. Begin a new game here rather than carry the old one over.
@@ -92,8 +92,9 @@ WHAT IS NEW SINCE THE FIRST PLAY BUILD
     over the bird cliff lies on the land and no longer in a trench.
   - An island you come near stands there sooner, and the game takes less memory
     as it starts.
-  - Ten things that went wrong between two friends are mended. A coconut you
-    throw on a far hill lands on the hill, and one dog fetches it, not two.
+  - Some thirty things that went wrong between two friends, or after opening a
+    saved game, are mended. A coconut you throw on a far hill lands on the hill,
+    and one dog fetches it, not two.
   - The castle town's walls are stone again. Some were bright pink.
   - On the Valley Island you no longer get stuck between the rocks, and the
     boulder that hung over the fall is gone.
@@ -133,8 +134,8 @@ WHAT IS NOT RIGHT YET
     market with many people.
   - In the first minute or two the picture can stop for up to three seconds,
     most of all in 4 and 6.
-  - In start 8 the rocks get thin at the water, as if they stood on a waist,
-    and you can still go four or five minutes at sea without seeing anything.
+  - In start 8 the spray at a rock may look like flat cards from close by, and
+    you can still go four or five minutes at sea without seeing anything.
     In the other starts the open sea is as empty as it was.
   - On the first evening the night may be too short for you to finish. Nothing
     is lost if it is.

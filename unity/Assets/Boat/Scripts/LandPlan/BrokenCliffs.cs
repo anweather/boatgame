@@ -196,7 +196,7 @@ public sealed partial class BrokenCliffs
         OpenNear(near, q);
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
-        if (shut) rim = new RareGrid(FootRims(), 0f);
+        if (this.shut) rim = new RareGrid(FootRims(), 0f);
         if (from != null)
         {
             Take(from, keeps);
@@ -247,8 +247,10 @@ public sealed partial class BrokenCliffs
 
     void Take(RockWorked from, List<KeptRound> keeps)
     {
+        (bareTrees, hollowWays, left, filled, fills, openedFirst) = (from.bare, from.hollow, from.left, from.filled, from.fills, from.opened.Length);
+        opened.AddRange(from.opened);
+        opened.AddRange(from.fallen);
         Open(from.opened);
-        openedFirst = opened.Count;
         Open(from.fallen);
         TakeBlocks(from);
         if (keeps != null) Again(keeps, from.bare, from.hollow);
