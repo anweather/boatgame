@@ -191,7 +191,7 @@ public sealed class CastleErrands
             int floor = Stands(at, plan.ground.High(at), 1.8f);
             if (floor >= 0) homes.Add(new Home { at = at, y = walk.floors[floor], floor = floor, left = p.homes * Heads });
         }
-        foreach (var d in BarrackDoors) homes.Add(new Home { at = d, y = plan.recipe.castle.ground, floor = Stands(d, plan.recipe.castle.ground), left = 60f });
+        foreach (var d in BarrackDoors) homes.Add(new Home { at = d, y = plan.recipe.castle.ground, floor = Stands(d, plan.recipe.castle.ground), left = 75f });
         var all = new List<CastlePerson>();
         int none = 0;
         foreach (var p in plan.folk)
@@ -200,9 +200,19 @@ public sealed class CastleErrands
             all.Add(one);
             if (one.route != null) one.walks = Round(one.route);
             Vector3 stood = one.walks != null ? one.walks[0] : new Vector3(one.at.x, one.high, one.at.y);
+            List<Vector3> To(int post) => post < 0 ? null : InTheHouse(one) ? Way(Tower(one), post) : FromHome(homes, stood, post, p.indoors);
             int post = Stands(new Vector2(stood.x, stood.z), stood.y);
-            one.way = InTheHouse(one) ? Way(Tower(one), post) : FromHome(homes, stood, post, p.indoors);
-            if (one.way == null) none++;
+            one.way = To(post);
+            for (int k = 0; k < 40 && one.way == null && one.role != CastleRole.Guard; k++)
+            {
+                Vector2 beside = new Vector2(stood.x, stood.z) + CastleMason.Round(0.8f + k / 8 * 1.3f, 45f * k);
+                one.way = To(Stands(beside, stood.y));
+            }
+            if (one.way == null)
+            {
+                none++;
+                says?.Invoke($"no way home: {one.role}, {one.act}, at {stood.x} {stood.z}{(post < 0 ? ", who stands on no floor" : "")}");
+            }
             else if (one.walks == null) one.way.Add(stood);
         }
         says?.Invoke($"{all.Count} people, {none} of them with no way home");

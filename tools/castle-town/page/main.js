@@ -9,6 +9,7 @@ const Hours = [
   { name: 'Morning', clock: 9, sun: [0.80, 0.42, -0.42], colour: [2.35, 1.95, 1.45], high: [0.13, 0.27, 0.50], low: [0.50, 0.60, 0.68], glow: [0.75, 0.62, 0.45], bounce: [0.17, 0.15, 0.11], late: 0.05 },
   { name: 'Afternoon', clock: 15.5, sun: [-0.52, 0.56, -0.64], colour: [2.6, 2.2, 1.62], high: [0.11, 0.26, 0.52], low: [0.48, 0.60, 0.70], glow: [0.70, 0.64, 0.52], bounce: [0.19, 0.165, 0.115], late: 0.0 },
   { name: 'Evening', clock: 19, sun: [-0.86, 0.17, -0.42], colour: [2.5, 1.22, 0.52], high: [0.085, 0.115, 0.26], low: [0.36, 0.30, 0.36], glow: [1.15, 0.52, 0.20], bounce: [0.11, 0.085, 0.085], late: 1.0 },
+  { name: 'Night', clock: 22.5, sun: [0.42, 0.62, -0.38], colour: [0.20, 0.27, 0.40], high: [0.012, 0.020, 0.046], low: [0.034, 0.048, 0.082], glow: [0.040, 0.050, 0.080], bounce: [0.016, 0.018, 0.024], late: 1.0 },
 ];
 
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -610,7 +611,7 @@ function tools() {
   page.see = (name) => { const p = town.more.places.find((x) => x.name === name); if (p.fly) page.fly(...p.at, p.yaw, p.pitch); else stand(p.at[0], p.at[2], p.yaw, p.pitch, p.at[1]); state.hour = p.hour ?? state.hour; state.fov = p.fov ?? 62; told(); };
   const told = () => { $('hour').textContent = `${Hours[state.hour].name} (T turns the hour)`; $('bridges').textContent = `${state.up2 ? 'Let the drawbridges down' : 'Draw the bridges up'} (B)`; };
   page.told = told;
-  $('hour').onclick = () => { state.hour = (state.hour + 1) % 3; told(); };
+  $('hour').onclick = () => { state.hour = (state.hour + 1) % Hours.length; told(); };
   $('bridges').onclick = () => { state.up2 = !state.up2; if (page.still) state.leaf = state.up2 ? 0 : 1; told(); };
   $('hide').onclick = () => hide();
   $('step').oninput = (e) => { state.step = Number(e.target.value); $('told').textContent = town.more.steps[state.step]; };

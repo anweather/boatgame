@@ -29,6 +29,13 @@ static class PageMore
         return Stand(name, at.x, at.y, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, pitch, hour, plot.floor);
     }
 
+    static Place Room(CastlePlan plan, string name, int room, Vector2 from, Vector2 to)
+    {
+        Vector2 In(Vector2 p) => (room % 4) switch { 0 => p, 1 => new Vector2(p.y, -p.x), 2 => -p, _ => new Vector2(-p.y, p.x) };
+        Vector2 at = plan.middle + In(from), way = In(to) - In(from);
+        return Stand(name, at.x, at.y, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, -8f, 1, plan.recipe.castle.ground + CastleHouse.Base + 8f * (room / 4));
+    }
+
     static CastlePlan.Plot One(CastlePlan plan, CastlePlan.Use use) => plan.plots.Where(p => p.use == use).OrderBy(p => (p.at - new Vector2(160f, 20f)).sqrMagnitude).First();
 
     static Place[] Places(CastlePlan plan)
@@ -45,18 +52,23 @@ static class PageMore
             Stand("The market", 192f, 6f, -80f, 3f, 1),
             Stand("The High Street", 60.6f, -39.8f, -122f, 5f, 0),
             Stand("An alley", 47f, -59.5f, -114f, 5f, 1),
+            Fly("The castle's drawbridge", -120f, 89f, 9f, -115f, -3f, 0, 60f),
             Stand("Before the castle", -92f, 27f, -106f, 9f, 1),
             Stand("The castle's court", -168f, -3f, -90f, 11f, 1),
             Stand("The archers' line", -162.8f, -62.5f, -118f, 2f, 1),
             Stand("The stables", -224f, 60f, 4f, 4f, 1),
+            Room(plan, "In the great hall", 0, new Vector2(19.3f, 8.4f), new Vector2(11.5f, 17f)),
+            Room(plan, "In the castle's library", 5, new Vector2(19.3f, 8.4f), new Vector2(11.5f, 17f)),
             Stand("The double stair", -357.4f, 1f, -91f, 16f, 1, 87.35f),
             Stand("The roof", -338f, 5f, -78f, 14f, 1, 119.35f),
             Stand("The castle's garden", -372f, 113f, 180f, 11f, 1),
             Stand("In the wood", 20f, 262f, 40f, 6f, 1),
+            Stand("The floor of the wood", 24f, 264f, 60f, -14f, 1),
             Stand("The fields and the windmill", 70f, -240f, -105f, 6f, 1),
             Fly("The foot of the cliff", -505f, 5f, -150f, 58f, 17f, 1),
             Stand("On the town's wall", -40f, 125.6f, 82f, -5f, 1, 76f),
             Stand("The market in the evening", 192f, 6f, -80f, 3f, 2),
+            Stand("The market at night", 192f, 6f, -80f, 3f, 3),
             Room("In the inn", inn, new Vector2(5.8f, 3.6f), new Vector2(-2f, -2.4f), 1),
             Room("In the smithy", smith, new Vector2(1.6f, 2.6f), new Vector2(-3f, -1.2f), 1),
             Room("In the bakery", baker, new Vector2(1.7f, baker.deep * 0.5f - 1.5f), new Vector2(-0.9f, -3f), 1),

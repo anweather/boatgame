@@ -4,7 +4,7 @@ using UnityEngine;
 // The castle town's people alive for one day (#1824): each out of their own door by their hour (CastleCast), along their kept way (CastleKept) to the place the town's plan gives them, at it with whoever is near, a turn home at noon for some, and home by evening; those who go to and fro walk their round and stop at its ends. When it rains nearly all go in and come out again after. A bridge drawn up stops whoever comes to it: they wait on their side until it is down, and go on from there (Bridges). All of it from the seed and the clock, so every machine has the same people in the same places; the bridges' times are the one thing told (CastleBridges).
 public sealed class CastleAlive : LiveVillage
 {
-    public const float Ambles = 1.2f, Old = 0.85f, Lifted = 0.02f, Settled = 6f, Rests = 9f, InRain = 0.12f, GoesInBy = 70f, ComesOutBy = 150f, Together = 2.75f, Waits = 1.1f;
+    public const float NearHome = 0.4f, Ambles = 1.2f, Old = 0.85f, Lifted = 0.02f, Settled = 6f, Rests = 9f, InRain = 0.12f, GoesInBy = 70f, ComesOutBy = 150f, Together = 2.75f, Waits = 1.1f;
 
     public readonly struct Span
     {
@@ -131,10 +131,10 @@ public sealed class CastleAlive : LiveVillage
     {
         var (a, b) = CastleCast.Hours(cast[i], i);
         float U(int k) => Seeded.Unit(seed, i, day, 18250 + k);
-        bool night = CastleCast.AtNight(cast[i], i);
+        bool night = CastleCast.AtNight(cast[i], i) || cast[i].role == CastleRole.Guard && cast[i].way == null;
         float late = night ? 0f : 0.35f * (U(0) - 0.5f);
         var all = new List<(float, float)> { (night ? 0f : SecondsAt(Mathf.Clamp(a + late, 0f, 23f)), night ? 24f * secondsAnHour + 1f : SecondsAt(Mathf.Clamp(b + late, 1f, 23.95f))) };
-        if (!cast[i].indoors && !night && a < 10f && U(1) < 0.4f) Without(all, SecondsAt(11.7f + 1f * U(2)), SecondsAt(12.9f + 0.9f * U(3)));
+        if (!cast[i].indoors && !night && a < 10f && (goes[i]?.to ?? 0f) < NearHome * secondsAnHour && U(1) < 0.4f) Without(all, SecondsAt(11.7f + 1f * U(2)), SecondsAt(12.9f + 0.9f * U(3)));
         if (sky == null || cast[i].indoors || night || U(4) < InRain) return all;
         foreach (var s in sky.rain) Without(all, s.from + GoesInBy * U(5), s.to + ComesOutBy * U(6));
         return all;
