@@ -4,8 +4,8 @@ import { boat, moduleOf } from '../work/rules/modules.mjs';
 import { isPiece, longClassesOf, namedTypes } from './picked.mjs';
 import { compiledBy, layout, restProject, short } from './testprojects.mjs';
 
-const sharedBuild = /^(?!core\/Experiments\/).*\.(csproj|props|targets|runsettings)$|^core\/(TestParallel|LongSkipped)\.cs$/;
-const everyProjects = new Set(['core/TestParallel.cs', 'core/LongSkipped.cs']);
+const sharedBuild = /^(?!core\/Experiments\/).*\.(csproj|props|targets|runsettings)$|^core\/(TestParallel|LongSkipped|WhatRan)\.cs$/;
+const everyProjects = new Set(['core/TestParallel.cs', 'core/LongSkipped.cs', 'core/WhatRan.cs']);
 const standIn = (f) => f.startsWith('core/UnityMath/');
 const last = (f) => f.split('/').pop();
 
@@ -88,9 +88,9 @@ const dataNamed = kept((tracked) => {
   return { byName, folders, all };
 });
 
-const quoted = /"([^"\n]{5,200})"/g;
+const quoted = /"([^"\n]*)"/g;
 const lastPart = (path) => last(path.replace(/\\/g, '/'));
-const filesNamed = (text) => new Set([...text.matchAll(quoted)].map((m) => lastPart(m[1])));
+const filesNamed = (text) => new Set([...text.matchAll(quoted)].filter((m) => m[1].length >= 5 && m[1].length <= 200).map((m) => lastPart(m[1])));
 
 export function namedData(text, ctx) {
   const { byName, folders, all } = dataNamed(ctx.tracked ?? []), out = new Set();
