@@ -77,11 +77,27 @@ BY THE MINUTE
       Right if: The bridge stands as you left it. The beacon burns. You hear
       each other
 
-NEW IN THIS BUILD, 35 MINUTES: both start 9 Two evenings at home, one hosts.
+THE TWO EVENINGS, 35 MINUTES: both start 9 Two evenings at home, one hosts.
 Go ashore by the fire before dark, a lamp each, and wait to see what comes.
 When it is over, both sleep by the fire, and stay for the next evening too.
 Right if both of you see the same thing in the same place, whoever is host, and
 each evening has one thing of its own.
+
+NEW IN THIS BUILD, 15 MINUTES, in start 1 or 9, by day:
+
+  - The host puts something small on the crew's wall, by the way from the dock
+    to the fire. The friend takes it down and hangs it on a peg.
+    Right if: Both see it in the same place, turned the same way, and in the
+    same hand when somebody of home takes it down
+  - Each builds or takes a raft of their own, then both ring the bell in turn.
+    Right if: Each gets their own raft and no second one. With somebody aboard
+    it does not come, and the bell sounds flat
+  - Throw a coconut for the yellow dog. The friend leaves and joins again while
+    he runs.
+    Right if: Both see him in the same place
+  - Let somebody come along who asks. One of you raises a hand, the other
+    steers.
+    Right if: Both see them sit in the same place, and get the same answer
 
 If you have more time: leave the raft on the sand of another island in the
 morning and go for a walk together. On some days a sea lion lies on your oars
