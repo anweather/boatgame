@@ -15,6 +15,7 @@ public sealed class FloorsRead
     public readonly CityBlocks blocks;
     public int asked, bare, twice, corners, bridges;
     public readonly List<(Vector2 at, float apart, string where)> fallen = new();
+    public readonly List<(Vector2 at, float apart, string where)> through = new(), sills = new();
     public readonly List<(Vector2 at, float apart, string where)> cornerAt = new();
     public readonly List<(Vector2 at, float apart, string where)> bareAt = new(), twiceAt = new();
     readonly Dictionary<(int, int), List<(Vector3 a, Vector3 b, Vector3 c)>> faces = new();
@@ -55,7 +56,7 @@ public sealed class FloorsRead
 
     void Bridges(CityUnderfoot underfoot)
     {
-        StreetBridges.Lay(plan, blocks, underfoot, ground);
+        StreetBridges.Lay(plan, blocks, underfoot, ground, paved);
         foreach (var s in plan.streets.Where(s => s.kind == CityStreetKind.Bridge && s.way.points.Count > 1))
         {
             bridges++;
@@ -66,7 +67,28 @@ public sealed class FloorsRead
                     var p = new Vector2(on.x, on.z);
                     float falls = on.y - (paved.Top(p, out float flags) ? flags : underfoot.At(p));
                     if (falls > Falls) fallen.Add((p, falls, s.name));
+                    var side = new Vector2(s.way.points[k].z - s.way.points[k - 1].z, s.way.points[k - 1].x - s.way.points[k].x).normalized;
+                    for (float x = -0.8f; x <= 0.81f; x += 0.4f) Through(p + side * (x * s.way.halfWidth), underfoot, s.name);
                 }
+            Sill(s, 0, 1, underfoot);
+            Sill(s, s.way.points.Count - 1, s.way.points.Count - 2, underfoot);
+        }
+    }
+
+    void Through(Vector2 p, CityUnderfoot underfoot, string where)
+    {
+        if (paved.Top(p, out float flags) && underfoot.OnBoards(p) is { } slab && slab > flags) through.Add((p, slab - flags, where));
+    }
+
+    void Sill(CityStreet s, int end, int inward, CityUnderfoot underfoot)
+    {
+        Vector2 at = new(s.way.points[end].x, s.way.points[end].z), ahead = (at - new Vector2(s.way.points[inward].x, s.way.points[inward].z)).normalized;
+        float was = underfoot.At(at - ahead * PastTheEnd);
+        for (float t = -PastTheEnd; t <= PastTheEnd; t += 0.1f)
+        {
+            float here = underfoot.At(at + ahead * t);
+            if (Mathf.Abs(here - was) > Steps) sills.Add((at + ahead * t, here - was, s.name));
+            was = here;
         }
     }
 
@@ -95,7 +117,7 @@ public sealed class FloorsRead
         }
     }
 
-    const float Falls = 0.12f, Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
+    const float Falls = 0.12f, PastTheEnd = 5f, Steps = 0.2f, Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
 
     bool Covered(Vector2 p) => faces.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list) && list.Exists(f => Holds(f.a, f.b, f.c, p));
 
@@ -175,7 +197,7 @@ public sealed class FloorsRead
         }
     }
 
-    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)}); {bridges} bridges, {fallen.Count} spots of them down in the water ({Worst(fallen)})";
+    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)}); {bridges} bridges, {fallen.Count} spots of them down in the water ({Worst(fallen)}), {through.Count} with the slab through the flags ({Worst(through)}), {sills.Count} steps at their ends ({Worst(sills)})";
 
     static string Worst(List<(Vector2 at, float apart, string where)> of) => string.Join("; ", of.GroupBy(o => o.where).OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Key} {g.Count()}, up to {g.Max(o => o.apart):0.00} m at {g.OrderByDescending(o => o.apart).First().at}"));
 }

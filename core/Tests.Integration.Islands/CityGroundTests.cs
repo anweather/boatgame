@@ -68,6 +68,8 @@ public sealed class CityGroundTests
         TestContext.Out.WriteLine(read.Said());
         Assert.That(read.bridges, Is.EqualTo(bridges), "bridges");
         Assert.That(read.fallen, Is.Empty, read.Said());
+        Assert.That(read.through, Is.Empty, read.Said());
+        Assert.That(read.sills, Is.Empty, read.Said());
     }
 
     [Test]
