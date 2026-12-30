@@ -86,6 +86,7 @@ public interface ISharedWorld
     void BridgeHand(int gate, int hands);
     void SeaLionText(string text);
     void HensText(string text);
+    void AshoreText(string text);
 }
 
 public sealed class Alone : ISharedWorld
@@ -163,6 +164,7 @@ public sealed class Alone : ISharedWorld
     public void BridgeHand(int gate, int hands) { }
     public void SeaLionText(string text) { }
     public void HensText(string text) { }
+    public void AshoreText(string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }

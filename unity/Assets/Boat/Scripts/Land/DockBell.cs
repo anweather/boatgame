@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The bell at the village dock's end (B255): struck with an empty hand (look at it, close a hand: D7), it brings a new raft alongside the berth by the dock's head, tied to the berth's post (OwnRafts.Strike), when the berth is empty; while a raft lies there it sounds flat and brings nothing. In fog it is how home is found (B67, the user, 2026-11-25): while fog lies over the village and a crew is at sea it rings by itself, a stroke each six seconds on the game clock on every machine alike, and in fog every stroke, rung by itself or struck, carries far. In a race to the bell (G3, GamePost) a strike carries the striker and the shared clock's stamp to the host, a racer's strike brings no raft and is one toll, and the winner is tolled home three times (Tolls). The host (or a lone player) decides; a crew member's stroke goes to the host (NetWorld.StrikeRpc) and every machine hears the bell (NetWorld.BellRungRpc). Its look is the building kit's (D18): a post, a crossbar and a hanging wooden bell.
+// The bell at the village dock's end (B255): struck with an empty hand (look at it, close a hand: D7), it brings the striker's own raft, or a new one for who has none, alongside the berth by the dock's head, tied to the berth's post (OwnRafts.Strike), when the berth is empty; while a raft lies there it sounds flat and brings nothing. In fog it is how home is found (B67, the user, 2026-11-25): while fog lies over the village and a crew is at sea it rings by itself, a stroke each six seconds on the game clock on every machine alike, and in fog every stroke, rung by itself or struck, carries far. In a race to the bell (G3, GamePost) a strike carries the striker and the shared clock's stamp to the host, a racer's strike brings no raft and is one toll, and the winner is tolled home three times (Tolls). The host (or a lone player) decides; a crew member's stroke goes to the host (NetWorld.StrikeRpc) and every machine hears the bell (NetWorld.BellRungRpc). Its look is the building kit's (D18): a post, a crossbar and a hanging wooden bell.
 public class DockBell : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -107,7 +107,7 @@ public class DockBell : MonoBehaviour
             else Toll(1);
             return;
         }
-        bool brought = LandFaces.Boats.BellBrings();
+        bool brought = LandFaces.Boats.BellBrings(player);
         if (Shared.Together) Shared.Send.BellRung(brought);
         else Sound(brought);
     }

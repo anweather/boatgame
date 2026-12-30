@@ -91,7 +91,9 @@ Twelve kinds on the ten planted kinds of island (`Ashore/`, plain, in the core; 
 - **The hush:** `AshoreHush` in `AshoreNow.hushes`; every singer asks it (`Voice`, `Quiet`). Nothing makes one yet: the hunters
   will. `Voice(k, now, alert)` is 0 to 1 for the sound to play; nothing plays it yet.
 - **The hand:** `AshoreHeld`, `AshoreLife.Told`: a crab lifted or nipping, the roped goat led, an egg and its goose. Only
-  taking and letting go are sent (`ISharedWorld.AnimalHand`), by `../Play/AnimalsAtHand`. A fish let lie ashore draws the
+  taking and letting go are sent (`ISharedWorld.AnimalHand`), by `../Play/AnimalsAtHand`. Every machine keeps them by the island (`AshoreKept`), the
+  island there or not, and an island made here later is told them in their order (`AshoreLife.Anew`), so an egg taken stays taken; a friend who joins
+  gets the host's whole (`ISharedWorld.AshoreText`), and opening a save, which has none of it, fills every nest. A fish let lie ashore draws the
   gulls (`AshoreNow.food`).
 - **Drawn:** `AshoreAnimals` steps, poses and writes all of an island's animals into one mesh on `LowWork` and draws it the
   frame it is done (one draw and its shadow); the crew, hands and deeds go in on the main thread between two such jobs, never during one. The

@@ -94,7 +94,7 @@ public class NetVersionTests
     {
         uint sum = 2166136261;
         foreach (char c in WhatTheNetworkSays()) sum = (sum ^ c) * 16777619;
-        Assert.AreEqual((23, "e4c9a704"), (NetNumber.Speaks, sum.ToString("x8")), "a message or a shared value of Net/ has changed: raise NetNumber.Speaks by one and put both numbers here, or a friend of the build before is let in and nothing is understood");
+        Assert.AreEqual((24, "cb7b2670"), (NetNumber.Speaks, sum.ToString("x8")), "a message or a shared value of Net/ has changed: raise NetNumber.Speaks by one and put both numbers here, or a friend of the build before is let in and nothing is understood");
     }
 
     [Test]

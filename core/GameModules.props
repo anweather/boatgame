@@ -2695,6 +2695,7 @@
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeld.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHerd.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHoles.cs"                           Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreKept.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreLife.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreNow.cs"                             Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreSwitch.cs"                          Module="life" />

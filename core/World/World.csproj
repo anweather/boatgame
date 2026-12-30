@@ -1220,6 +1220,7 @@
     <Compile Include="$(Game)Life/Ashore/AshoreWalkers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreFliers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreTable.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreLife.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreSwitch.cs" Link="Game/%(Filename)%(Extension)" />

@@ -206,7 +206,7 @@ the land's own things ask: whether it can board, what it looks at, weariness, si
 
 The land is an assembly of its own, `Boat.Land` (R20), below the boats. It asks for the boats through its face,
 `LandFaces` (`LandFaces.cs`): `BoatsHere`, every boat as an `ILandBoat` (which `Boat` wears: its design, stowing, laying
-on the sea, the mast and the sail, its cargo, its tie), and `Boats.BellBrings()`, the dock's bell bringing an own raft;
+on the sea, the mast and the sail, its cargo, its tie), and `Boats.BellBrings(player)`, the dock's bell bringing the striker's raft;
 the game fills it once its assemblies load, before any scene (`Boats/LandFacesFilled.cs`, R31). A boat held across frames is checked with
 `LandFaces.Gone`, not `== null`, so a destroyed boat reads as gone as it did. The boats' plain plans it uses
 (`BoatDesign`, `HullPlan`, `OwnRaftPlan`, `SailCloth`, `Grips`) are `Boat.BoatPlan`'s, below it. Its scene parts are in

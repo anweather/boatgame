@@ -170,6 +170,7 @@ public partial class PauseMenu
         HensKept.Now.loaded = save.hens;
         Whales.Unstruck();
         CityDoorsTold.Kept.AnotherWorld();
+        AshoreAnimals.AnotherSave();
         TrailedLines.AllIn();
         FairPlace.Opened();
         KeptText.Shores.Loaded = save.shores;

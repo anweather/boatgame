@@ -50,7 +50,7 @@ public class FacesLifecycleTests
     {
         public bool rings;
         public IReadOnlyList<ILandBoat> All => new List<ILandBoat>();
-        public bool BellBrings() => rings;
+        public bool BellBrings(int player) => rings;
         public void DrawTheLamp(Transform lamp) { }
         public Vector3? LampHangsAt(ILandBoat boat) => null;
     }
@@ -126,7 +126,7 @@ public class FacesLifecycleTests
         StringAssert.Contains("SeaFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = SkyFaces.SeaLevel).Message);
         StringAssert.Contains("SeaFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = FarFaces.Islands).Message);
         StringAssert.Contains("LandFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = LandFaces.BoatsHere).Message);
-        StringAssert.Contains("LandFacesFilled", Assert.Throws<System.InvalidOperationException>(() => LandFaces.Boats.BellBrings()).Message);
+        StringAssert.Contains("LandFacesFilled", Assert.Throws<System.InvalidOperationException>(() => LandFaces.Boats.BellBrings(0)).Message);
 
         Assert.AreEqual(0, SeaFaces.HullsHere.Count);
         Assert.AreEqual(0, SeaFaces.SwimmersHere.Count);
@@ -173,7 +173,7 @@ public class FacesLifecycleTests
             Assert.AreEqual(0f, SkyFaces.SeaLevel);
             Assert.AreEqual(0f, SeaInScene.Handed.HeightAt(Vector3.zero));
             Assert.AreEqual(0, LandFaces.BoatsHere.Count);
-            Assert.False(LandFaces.Boats.BellBrings());
+            Assert.False(LandFaces.Boats.BellBrings(0));
 
             var places = new Vector3[1];
             StringAssert.Contains("no sea", Assert.Throws<System.InvalidOperationException>(() => SeaInScene.Handed.SampleMany(places, 1, new float[1], new Vector3[1])).Message);
@@ -199,7 +199,7 @@ public class FacesLifecycleTests
         Assert.AreEqual(7, FarFaces.Islands.Seed);
         Assert.AreEqual(2, SeaFaces.HullsHere.Count);
         Assert.AreEqual(12f, SkyFaces.SeaLevel);
-        Assert.True(LandFaces.Boats.BellBrings());
+        Assert.True(LandFaces.Boats.BellBrings(0));
         Assert.NotNull(FarFaces.Water);
 
         ResetEvery();
@@ -209,7 +209,7 @@ public class FacesLifecycleTests
         Assert.AreEqual(9, FarFaces.Islands.Seed);
         Assert.AreEqual(0, SeaFaces.HullsHere.Count);
         Assert.AreEqual(3f, SkyFaces.SeaLevel);
-        Assert.False(LandFaces.Boats.BellBrings());
+        Assert.False(LandFaces.Boats.BellBrings(0));
         Assert.IsNull(FarFaces.Water, "the first world's water over the eye kept");
     }
 }

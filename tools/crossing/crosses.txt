@@ -445,6 +445,7 @@ Dark/LaidLight.cs
 Dark/LaidSum.cs
 Dark/RayTree.cs
 Dark/SunBeam.cs
+Doors/KeptDoors.cs
 Faces/BridgesSaid.cs
 Faces/CavesHere.cs
 Faces/ClimbLine.cs
@@ -457,7 +458,6 @@ Faces/HillSwitch.cs
 Faces/Hums.cs
 Faces/IslandsSent.cs
 Faces/KeepSoon.cs
-Doors/KeptDoors.cs
 Faces/KeptText.cs
 Faces/LaddersLaid.cs
 Faces/LandOverhead.cs
