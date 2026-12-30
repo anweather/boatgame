@@ -57,11 +57,10 @@ function hearing(points, ground) {
   const set = (panner, p) => { [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = [p.x, p.y, p.z]; };
   return {
     river,
-    turn() {
-      on = !on;
+    turn(now) {
+      on = now;
       if (on && !air) begun().catch((e) => console.error(e));
       else if (air) air[on ? 'resume' : 'suspend']();
-      return on;
     },
     step(state, eye, life) {
       const l = life.told;

@@ -1,4 +1,4 @@
-const $ = (id) => document.getElementById(id), view = $('view'), told = JSON.parse($('told').textContent), gl = view.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+const $ = (id) => document.getElementById(id), view = $('view'), tolds = Object.fromEntries(['valley', 'other'].map((n) => [n, JSON.parse($(`told-${n}`).textContent)])), gl = view.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
 const Eye = 1.65, Pace = 2.6, Hurry = 6.5, Deepest = 1.0, Steepest = 1.25, ShadeWide = 48, ShadeSize = 2048, Blades = 15, BladeEvery = 0.24;
 const bytes64 = (from) => Uint8Array.from(atob(from.textContent), (c) => c.charCodeAt(0));
 const state = { at: [0, 0, 0], yaw: 0, pitch: 0, led: false, on: 0, keys: new Set(), clock: 20, drawn: 0 };
@@ -61,14 +61,72 @@ async function leaves(from) {
   return t;
 }
 
-async function begin() {
-  const stream = new Blob([bytes64($('river'))]).stream().pipeThrough(new DecompressionStream('gzip')), all = await new Response(stream).arrayBuffer();
-  $('river').remove();
+function programs() {
+  const all = Object.fromEntries(Object.entries(looks).filter(([k]) => k !== 'water').map(([k, l]) => [k, program(k, l.vert, l.frag)]));
+  all.water = program.water = program('water', looks.water.vert, looks.water.frag(paint.water));
+  all.falls = program('falls', looks.water.vert, looks.water.frag(paint.falls));
+  return all;
+}
+
+const scenes = {};
+let shown = null, made = null;
+
+const tell = () => { $('led').textContent = state.led ? 'Stop here' : 'Lead me up the river'; };
+
+function handled() {
+  for (const [which, told] of Object.entries(tolds)) {
+    const said = document.createElement('span');
+    said.textContent = which === 'valley' ? 'The Valley Island' : 'An ordinary island';
+    $('places').append(said);
+    for (const place of told.places) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = place.name;
+      b.onclick = () => go(which, place);
+      $('places').append(b);
+    }
+  }
+  $('led').onclick = () => shown?.led();
+  $('heard').onclick = () => {
+    state.heard = !state.heard;
+    $('heard').textContent = state.heard ? 'Sound off' : 'Sound on';
+    $('heard').setAttribute('aria-pressed', String(state.heard));
+    shown?.ear.turn(state.heard);
+  };
+  addEventListener('keydown', (e) => { state.keys.add(e.code); if (/^(Key[WASD]|Arrow)/.test(e.code)) { state.led = false; tell(); if (e.code.startsWith('Arrow')) e.preventDefault(); } });
+  addEventListener('keyup', (e) => state.keys.delete(e.code));
+  addEventListener('blur', () => state.keys.clear());
+  view.addEventListener('pointerdown', (e) => { view.setPointerCapture(e.pointerId); view.focus(); state.drag = [e.clientX, e.clientY]; });
+  view.addEventListener('pointermove', (e) => {
+    if (!state.drag) return;
+    state.yaw -= (e.clientX - state.drag[0]) * 0.0042;
+    state.pitch = Math.max(-1.3, Math.min(1.3, state.pitch + (e.clientY - state.drag[1]) * 0.0042));
+    state.drag = [e.clientX, e.clientY];
+  });
+  for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, () => { state.drag = null; });
+}
+
+async function go(which, place) {
+  if (!scenes[which]) $('wait').hidden = false;
+  const next = await (scenes[which] ??= begin(which));
+  $('wait').hidden = true;
+  const other = shown !== next;
+  if (other) shown?.ear.turn(false);
+  shown = next;
+  window.river = next;
+  next.stand(place);
+  if (other) next.begins();
+}
+
+async function begin(which) {
+  const told = tolds[which];
+  const stream = new Blob([bytes64($(`river-${which}`))]).stream().pipeThrough(new DecompressionStream('gzip')), all = await new Response(stream).arrayBuffer();
+  $(`river-${which}`).remove();
   const part = (name, Kind = Uint8Array) => new Kind(all, told[name].from, told[name].bytes / Kind.BYTES_PER_ELEMENT);
   const mesh = (name, parts, each) => ({ a: layout(kept(gl.ARRAY_BUFFER, part(name)), kept(gl.ELEMENT_ARRAY_BUFFER, part(`${name}Tris`)), parts, each), n: told[`${name}Tris`].count });
   const F = gl.FLOAT, B = gl.BYTE, U = gl.UNSIGNED_BYTE, H = gl.HALF_FLOAT, W = [[3, F, false], [4, F, false], [4, F, false], [4, F, false]];
   const ground = mesh('ground', [[3, F, false], [4, B, true], [4, U, true], [4, U, true]], 24), things = mesh('things', [[3, F, false], [4, B, true], [4, F, false], [4, H, false]], 40), water = mesh('water', W, 60), falls = mesh('falls', W, 60);
-  const sheets = await Promise.all([...document.querySelectorAll('.leaves')].map(leaves)), feet = part('feet', Int16Array), wet = part('wet', Int16Array), turf = part('turf');
+  const sheets = await Promise.all([...document.querySelectorAll(`.leaves-${which}`)].map(leaves)), feet = part('feet', Int16Array), wet = part('wet', Int16Array), turf = part('turf');
   const plants = told.plants.map((plant, k) => {
     const places = part(`plant${k}p`, Float32Array), levels = plant.levels.map((l, n) => {
       const room = kept(gl.ARRAY_BUFFER, plant.count * 48, gl.DYNAMIC_DRAW), a = layout(kept(gl.ARRAY_BUFFER, part(`plant${k}v${n}`)), kept(gl.ELEMENT_ARRAY_BUFFER, part(`plant${k}t${n}`)), [[3, F, false], [4, B, true], [4, U, true], [2, F, false]], 28);
@@ -91,9 +149,7 @@ async function begin() {
   gl.vertexAttribPointer(1, 4, F, false, 16, 0);
   gl.vertexAttribDivisor(1, 1);
   gl.bindVertexArray(null);
-  const made = Object.fromEntries(Object.entries(looks).filter(([k]) => k !== 'water').map(([k, l]) => [k, program(k, l.vert, l.frag)]));
-  made.water = program.water = program('water', looks.water.vert, looks.water.frag(paint.water));
-  made.falls = program('falls', looks.water.vert, looks.water.frag(paint.falls));
+  made ??= programs();
   const empty = gl.createVertexArray(), shade = gl.createTexture(), shadeTo = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, shade);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, ShadeSize, ShadeSize, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -116,31 +172,12 @@ async function begin() {
     state.lifted = place.eye[1] - state.at[1] - Eye;
     tell();
   }
-  const tell = () => { $('led').textContent = state.led ? 'Stop here' : 'Lead me up the river'; };
-  told.places.forEach((place) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = place.name;
-    b.onclick = () => stand(place);
-    $('places').append(b);
-  });
-  $('led').onclick = () => {
+  const led = () => {
     state.led = !state.led;
     if (state.led) state.on = told.way.reduce((best, w, k) => (Math.hypot(w[0] - state.at[0], w[2] - state.at[2]) < Math.hypot(told.way[best][0] - state.at[0], told.way[best][2] - state.at[2]) ? k : best), 0);
     if (state.on > told.way.length - 12) state.on = 0;
     tell();
   };
-  addEventListener('keydown', (e) => { state.keys.add(e.code); if (/^(Key[WASD]|Arrow)/.test(e.code)) { state.led = false; tell(); if (e.code.startsWith('Arrow')) e.preventDefault(); } });
-  addEventListener('keyup', (e) => state.keys.delete(e.code));
-  addEventListener('blur', () => state.keys.clear());
-  view.addEventListener('pointerdown', (e) => { view.setPointerCapture(e.pointerId); view.focus(); state.drag = [e.clientX, e.clientY]; });
-  view.addEventListener('pointermove', (e) => {
-    if (!state.drag) return;
-    state.yaw -= (e.clientX - state.drag[0]) * 0.0042;
-    state.pitch = Math.max(-1.3, Math.min(1.3, state.pitch + (e.clientY - state.drag[1]) * 0.0042));
-    state.drag = [e.clientX, e.clientY];
-  });
-  for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, () => { state.drag = null; });
 
   function step(dt) {
     const k = state.keys, ahead = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0), side = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
@@ -256,14 +293,9 @@ async function begin() {
   }
 
   const life = living(told.life, on.bind(null, feet)), ear = hearing(told.heard, (p) => on(feet, p.x, p.y) + (inside(p.x, p.y) && turf[Math.round((p.y - f.low[1]) / f.step) * f.wide + Math.round((p.x - f.low[0]) / f.step)] > 128 ? 1 : 0));
-  $('heard').onclick = () => {
-    const now = ear.turn();
-    $('heard').textContent = now ? 'Sound off' : 'Sound on';
-    $('heard').setAttribute('aria-pressed', String(now));
-  };
-
   let last = 0, shadeFrom = null, plantFrom = null;
   function draw(now) {
+    if (shown !== self) return;
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     state.clock += dt;
@@ -318,11 +350,12 @@ async function begin() {
     state.drawn++;
     if (!document.hidden) requestAnimationFrame(draw);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
-  $('wait').remove();
-  stand(told.places[Number(location.hash.match(/^#place-(\d+)$/)?.[1] ?? 7)] ?? told.places[7]);
-  window.river = { life, ear, state, stand, told, step, on: (x, z) => on(feet, x, z) };
-  requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && shown === self) requestAnimationFrame(draw); });
+  const self = { life, ear, state, stand, told, step, led, on: (x, z) => on(feet, x, z), begins() { shadeFrom = null; plantFrom = null; grass.from = [1e9, 0]; ear.turn(!!state.heard); requestAnimationFrame(draw); } };
+  return self;
 }
 if (!gl) $('wait').textContent = 'This browser cannot draw the river (it has no WebGL 2)';
-else begin().catch((e) => { console.error(e); if ($('wait')) $('wait').textContent = 'The river could not be drawn here'; });
+else {
+  handled();
+  go('valley', tolds.valley.places[Number(location.hash.match(/^#place-(\d+)$/)?.[1] ?? 7)] ?? tolds.valley.places[7]).catch((e) => { console.error(e); $('wait').hidden = false; $('wait').textContent = 'The river could not be drawn here'; });
+}

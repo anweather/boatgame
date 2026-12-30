@@ -1,4 +1,4 @@
-// What the valley isle's river adds to the wait until the isle stands (#1756): `ashorelaid.dll river-wait`: its ground read and dressed and every raising step made, without the river and with it, twice each, the slower steps by name; and the triangles it brings.
+// What the valley isle's river adds to the wait until the isle stands (#1756): `ashorelaid.dll river-wait`: its ground read and dressed and every raising step made, without the river and with it, twice each, the slower steps by name; and the triangles it brings. `river-wait <seed> <key> ...`: the same for ordinary islands (IslandRivers), a line each.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -30,5 +30,34 @@ public static class RiverWait
                 var g = island.Of<RiverRaisingStep.Made>();
                 Console.WriteLine($"the bed and banks {island.Of<GroundStep.Made>().skin.tris.Length / 3} triangles; the water {g.river.water.pieces.Sum(p => p.tris.Count) / 3} in {g.river.water.pieces.Count} pieces; stones, wood and rock {string.Join(", ", g.river.laid.Select(l => l.Sum(p => p.tris.Count) / 3))} at the three finenesses; {g.river.grown.Count} plants");
             }
+    }
+
+    public static void Ordinary(int seed, IEnumerable<int> keys)
+    {
+        UnderfootLook.On = CutLeaves.On = IslandPlantsSwitch.On = true;
+        foreach (int key in keys)
+        {
+            var took = new Dictionary<bool, double>();
+            string more = "";
+            foreach (bool river in new[] { false, true, false, true })
+            {
+                IslandWorld.Use(new IslandWorld());
+                var source = MadeIslands.Use();
+                source.Only = key;
+                source.rivered = river;
+                var placed = source.PlacedIn(seed).First(p => p.key == key);
+                source.SettledOf(seed, placed);
+                GC.Collect();
+                var clock = Stopwatch.StartNew();
+                var into = new List<IslandPlan>();
+                source.In(seed, placed.i, placed.j, into);
+                var island = new RaisedIsland(into[0], seed);
+                foreach (var step in RaisingStep.ByMake) step.Make(island);
+                double seconds = clock.Elapsed.TotalSeconds;
+                took[river] = took.TryGetValue(river, out double was) ? Math.Min(was, seconds) : seconds;
+                if (river && into[0].made is RiverGround ground) more = $"{ground.land.courses.Sum(c => c.Length):0} m of river, {island.Of<RiverRaisingStep.Made>().river.laid.Sum(l => l.Sum(p => (long)p.tris.Count) / 3) / 1000} thousand triangles of stones, wood and banks";
+            }
+            Console.WriteLine(FormattableString.Invariant($"{seed} {key}: {took[false]:0.00} s without, {took[true]:0.00} with, {took[true] - took[false]:0.00} more; {more}"));
+        }
     }
 }

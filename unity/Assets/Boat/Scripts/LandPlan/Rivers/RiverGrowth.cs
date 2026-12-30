@@ -9,7 +9,8 @@ public static class RiverGrowth
     public static List<PlantedPiece> Grow(RiverLand land, RiverThings things)
     {
         var into = new List<PlantedPiece>();
-        var trees = Trees(land, things);
+        if (land.clad == RiverClad.Bare) return into;
+        var trees = land.clad == RiverClad.North ? Trees(land, things) : new List<PlantedPiece>();
         into.AddRange(trees);
         var known = new HashSet<long>();
         for (int c = 0; c < land.courses.Count; c++)
@@ -21,6 +22,7 @@ public static class RiverGrowth
         foreach (var still in land.stills)
             if (still.kind == RiverStill.Kind.Lake)
                 for (int k = 0; k < 90; k++) Round(land, things, trees, still.at + new Vector2(RiverNoise.Wave(k / 90f + 0.25f) * still.half.x, RiverNoise.Wave(k / 90f) * still.half.y), 9f, known, into);
+        if (land.clad == RiverClad.Warm) into.RemoveAll(p => p.kind is not (IslandPlant.SwordGrass or IslandPlant.WoodFern));
         return into;
     }
 

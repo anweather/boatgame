@@ -10,10 +10,12 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 
     public readonly IMadeGround before;
     public readonly RiverLand land;
+    public readonly bool amongOthers;
     readonly Vector2 low, high;
 
-    public RiverGround(IMadeGround before, RiverLand land)
+    public RiverGround(IMadeGround before, RiverLand land, bool amongOthers = false)
     {
+        this.amongOthers = amongOthers;
         this.before = before;
         this.land = land;
         (low, high) = (land.low - Vector2.one * 300f, land.high + Vector2.one * 300f);
@@ -34,35 +36,35 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         return here.ground;
     }
 
-    static MadeLook Dry(MadeLook look) => look is MadeLook.River or MadeLook.Lake ? MadeLook.Low : look;
+    MadeLook Dry(MadeLook look, in RiverHere here) => amongOthers && !here.near ? look : look is MadeLook.River or MadeLook.Lake ? MadeLook.Low : look;
 
     public MadeLook UnderAt(Vector2 local, out float sand)
     {
         var look = before.UnderAt(local, out sand);
         if (Away(local)) return look;
-        look = Dry(look);
         var here = land.At(local);
+        look = Dry(look, here);
         if (!here.near) return look;
         sand = Mathf.Max(sand, (here.sand - 0.5f) * 2f * MadeLooks.SandHeld);
         if (look == MadeLook.Sea && here.ground > -0.6f) sand = MadeLooks.SandHeld;
         if (here.sand > 0.5f) return MadeLook.Beach;
-        return look == MadeLook.Road ? MadeLook.Low : look == MadeLook.Sea && here.ground > -0.6f ? MadeLook.Beach : look;
+        return look == MadeLook.Road && !amongOthers ? MadeLook.Low : look == MadeLook.Sea && here.ground > -0.6f ? MadeLook.Beach : look;
     }
 
     public MadeLook GroundAt(Vector2 local)
     {
         var look = before.GroundAt(local);
         if (Away(local)) return look;
-        look = Dry(look);
         var here = land.At(local);
+        look = Dry(look, here);
         if (!here.near || look == MadeLook.Sea && here.ground < 0.05f) return look;
         if (here.Deep > 0.1f) return here.still > 0.5f && here.quick < 0.05f ? MadeLook.Lake : MadeLook.River;
-        return here.sand > 0.5f ? MadeLook.Beach : look is MadeLook.Road or MadeLook.Sea ? MadeLook.Low : look;
+        return here.sand > 0.5f ? MadeLook.Beach : look == MadeLook.Sea || look == MadeLook.Road && !amongOthers ? MadeLook.Low : look;
     }
 
     public Vector3 WayAt(Vector2 local) => before.WayAt(local);
 
-    public Color Look(MadeLook look) => look == MadeLook.Road ? Loam : before.Look(look);
+    public Color Look(MadeLook look) => look == MadeLook.Road && !amongOthers ? Loam : before.Look(look);
 
     public Color Look(MadeLook look, Vector2 local) => before.Look(look, local);
 
@@ -124,10 +126,10 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 
     public List<FineArea> Fine(Vector2 centre)
     {
-        var areas = new List<FineArea>();
+        var areas = before is IWorkedLand worked ? worked.Fine(centre) : new List<FineArea>();
         foreach (var course in land.courses)
         {
-            int every = course.plain ? 2 : 1;
+            int every = course.plain && !course.finely ? 2 : 1;
             for (float s = 0f; s < course.Length; s += FineEvery)
             {
                 RiverStep from = course.At(s), to = course.At(Mathf.Min(s + FineEvery, course.Length)), middle = course.At(Mathf.Min(s + FineEvery * 0.5f, course.Length));

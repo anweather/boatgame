@@ -110,6 +110,16 @@ public static class Program
             FreshMeasured.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "river-streams")
+        {
+            RiverWorlds.Streams(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
+        if (args[0] == "river-worlds")
+        {
+            RiverWorlds.Rules(args[1], args.Skip(2).Select(int.Parse));
+            return 0;
+        }
         if (args[0] == "river-sounds")
         {
             RiverPage.WriteSounds(args[1]);
@@ -117,12 +127,13 @@ public static class Program
         }
         if (args[0] == "river-page")
         {
-            RiverPage.Write(args[1]);
+            RiverPage.Write(args[1], args.Skip(2).ToArray());
             return 0;
         }
         if (args[0] == "river-wait")
         {
-            RiverWait.Say();
+            if (args.Length > 2) RiverWait.Ordinary(int.Parse(args[1]), args.Skip(2).Select(int.Parse));
+            else RiverWait.Say();
             return 0;
         }
         if (args[0] == "dirt-wait") return DirtWait.Said(args[1], CitiesFirst);

@@ -40,6 +40,8 @@ public sealed class RiverWall
     public int seed;
 }
 
+public enum RiverClad { North, Warm, Bare }
+
 public struct RiverSource
 {
     public Vector2 at;

@@ -11,21 +11,14 @@ public sealed class RiverWalk
 
     public bool Found => way.Count > 0;
 
-    public static RiverWalk Of(RiverLand land, RiverThings things, Vector2 from, Vector2 to)
+    public static RiverWalk Of(RiverLand land, RiverThings things, Vector2 from, Vector2 to, float within = 0f)
     {
         var walk = new RiverWalk();
         Vector2 low = Vector2.Min(land.low, Vector2.Min(from, to)) - Vector2.one * 14f, high = Vector2.Max(land.high, Vector2.Max(from, to)) + Vector2.one * 14f;
         int wide = (int)((high.x - low.x) / Cell) + 1, tall = (int)((high.y - low.y) / Cell) + 1;
         var ground = new float[wide * tall];
         var deep = new float[wide * tall];
-        GridRows.Each(tall, j =>
-        {
-            for (int i = 0; i < wide; i++)
-            {
-                var here = land.At(low + new Vector2(i, j) * Cell);
-                (ground[j * wide + i], deep[j * wide + i]) = (here.ground, Mathf.Max(here.level > -100f ? here.Deep : 0f, here.ground < 0f ? -here.ground : 0f));
-            }
-        });
+        Sounded(land, low, wide, tall, within, ground, deep);
         foreach (var s in things.stones)
         {
             if (!s.stepping) continue;
@@ -67,6 +60,23 @@ public sealed class RiverWalk
         walk.way.Reverse();
         walk.Told(p => deep[At(p)]);
         return walk;
+    }
+
+    static void Sounded(RiverLand land, Vector2 low, int wide, int tall, float within, float[] ground, float[] deep)
+    {
+        GridRows.Each(tall, j =>
+        {
+            for (int i = 0; i < wide; i++)
+            {
+                if (within > 0f && !land.WaterNear(low + new Vector2(i, j) * Cell, 0f, within))
+                {
+                    deep[j * wide + i] = 100f;
+                    continue;
+                }
+                var here = land.At(low + new Vector2(i, j) * Cell);
+                (ground[j * wide + i], deep[j * wide + i]) = (here.ground, Mathf.Max(here.level > -100f ? here.Deep : 0f, here.ground < 0f ? -here.ground : 0f));
+            }
+        });
     }
 
     void Told(System.Func<Vector2, float> deep)

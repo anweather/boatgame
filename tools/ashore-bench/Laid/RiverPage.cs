@@ -1,4 +1,4 @@
-// The valley's river as its page draws it (#1756, tools/river-page): `ashorelaid.dll river-page <folder>` writes the ground (its fine skin, the grid near it and a coarser one round), the water, the stones and wood, the plants with their leaves' pictures, the heights a foot stands on, the way a walker takes and its places, all from the game's own making.
+// The valley's river as its page draws it (#1756, tools/river-page): `ashorelaid.dll river-page <folder> [<seed> <key> <east> <north>]` writes the valley's, or an ordinary island's round a place on it: the ground (its fine skin, the grid near it and a coarser one round), the water, the stones and wood, the plants with their leaves' pictures, the heights a foot stands on, the way a walker takes and its places, all from the game's own making.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +8,8 @@ using UnityEngine;
 
 public static class RiverPage
 {
-    const float Low = -100f, High = 300f, South = -320f, North = 300f, Foot = 0.5f;
+    const float Foot = 0.5f, Round = 125f;
+    static float Low = -100f, High = 300f, South = -320f, North = 300f;
     const int Main = 4;
 
     static bool Inside(Vector3 p, float more = 0f) => p.x > Low - more && p.x < High + more && p.z > South - more && p.z < North + more;
@@ -19,14 +20,30 @@ public static class RiverPage
 
     static sbyte Signed(float v) => (sbyte)Mathf.Clamp(Mathf.RoundToInt(v * 127f), -127, 127);
 
-    public static void Write(string folder)
+    static IslandPlan Ordinary(int seed, int key, Vector2 at)
+    {
+        var source = MadeIslands.Use();
+        source.rivered = true;
+        var placed = source.PlacedIn(seed).First(p => p.key == key);
+        (Low, High, South, North) = (at.x - Round, at.x + Round, at.y - Round, at.y + Round);
+        IslandPlantsSwitch.On = true;
+        source.Only = key;
+        var found = new List<IslandPlan>();
+        source.In(seed, placed.i, placed.j, found);
+        foreach (var course in ((RiverGround)found[0].made).land.courses)
+            Console.WriteLine($"{course.name}, {course.Length:0} m, head {course.steps[0].at}, falls {string.Join(" ", course.falls.Select(f => $"{f.at} {f.High:0.0} m"))}, mouth {course.steps[^1].at}");
+        return found[0];
+    }
+
+    public static void Write(string folder, string[] other)
     {
         Directory.CreateDirectory(folder);
         CutLeaves.On = true;
         UnderfootLook.On = true;
         var world = new IslandWorld();
         ValleyIsleDress.HandIn(world, "unity/Assets/StreamingAssets/ValleyIsle", true);
-        var plan = world.Valley(1);
+        bool valley = other.Length == 0;
+        var plan = valley ? world.Valley(1) : Ordinary(int.Parse(other[0]), int.Parse(other[1]), new Vector2(int.Parse(other[2]), int.Parse(other[3])));
         var island = new RaisedIsland(plan, 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         var g = island.Of<RiverRaisingStep.Made>();
@@ -91,7 +108,7 @@ public static class RiverPage
                 var q = new Vector2(p.x, p.z);
                 var here = land.At(q);
                 var look = ground.UnderAt(q, out float sand);
-                var c = Mathf.Abs(p.x) < 1296f ? ground.Look(look == MadeLook.Sea ? MadeLook.Beach : look, q).linear : Color.black;
+                var c = !valley || Mathf.Abs(p.x) < 1296f ? ground.Look(look == MadeLook.Sea ? MadeLook.Beach : look, q).linear : Color.black;
                 var open = ground.Open(q);
                 float rocky = look == MadeLook.Cliff ? 1f : 0f, steep = 1f - normal.y;
                 Even(p.x, 512f);
@@ -150,22 +167,25 @@ public static class RiverPage
         var grown = new List<string>();
         var others = new List<int>();
         void Pictured(int file, Color[] of) => File.WriteAllBytes(Path.Combine(folder, $"leaves{file}.rgba"), of.SelectMany(c => new[] { Byte(Mathf.LinearToGammaSpace(Mathf.Clamp01(c.r))), Byte(Mathf.LinearToGammaSpace(Mathf.Clamp01(c.g))), Byte(Mathf.LinearToGammaSpace(Mathf.Clamp01(c.b))), Byte(c.a) }).ToArray());
-        for (int which = 0; which < g.stood.Length; which++)
+        var stoods = g.stood.Select(s => (laid: s, off: plan.centre)).ToList();
+        if (!valley && IslandPlantsStep.WholeLaid(island) is { } own) stoods.Add((own, Vector2.zero));
+        for (int which = 0; which < stoods.Count; which++)
         {
-            var sheet = g.stood[which].sheet.Value;
-            foreach (int slot in g.stood[which].slots)
+            var off = stoods[which].off;
+            var sheet = stoods[which].laid.sheet ?? IslandLeaves.Of(Biome).Value;
+            foreach (int slot in stoods[which].laid.slots)
             {
                 var kind = IslandPlantStand.KindOf(slot);
                 var leafed = IslandPlantStand.LeafedOf(slot, sheet);
                 var shapes = leafed ?? IslandPlantStand.ShapesOf(slot);
-                var places = g.stood[which].patches.SelectMany(p => p.kinds.TryGetValue(slot, out var list) ? leafed != null ? IslandPlantStand.Leafed(slot, sheet, list) : list : new List<Matrix4x4>()).Where(m => Ours(new Vector3(m.m03 - plan.centre.x, 0f, m.m23 - plan.centre.y))).ToList();
+                var places = stoods[which].laid.patches.SelectMany(p => p.kinds.TryGetValue(slot, out var list) ? leafed != null ? IslandPlantStand.Leafed(slot, sheet, list) : list : new List<Matrix4x4>()).Where(m => Ours(new Vector3(m.m03 - off.x, 0f, m.m23 - off.y))).ToList();
                 if (places.Count == 0) continue;
                 string name = $"plant{grown.Count}";
                 int picture = which;
                 if (leafed == null && shapes[0].Cut)
                 {
                     if (!others.Contains(shapes[0].cutSheet)) others.Add(shapes[0].cutSheet);
-                    picture = g.stood.Length + others.IndexOf(shapes[0].cutSheet);
+                    picture = stoods.Count + others.IndexOf(shapes[0].cutSheet);
                 }
                 var levels = new List<string>();
                 for (int l = 0; l < 2; l++)
@@ -191,7 +211,7 @@ public static class RiverPage
                 Part($"{name}p", () =>
                 {
                     foreach (var m in places)
-                        foreach (float v in new[] { m.m00, m.m10, m.m20, m.m01, m.m11, m.m21, m.m02, m.m12, m.m22, m.m03 - plan.centre.x, m.m13, m.m23 - plan.centre.y }) Even(v, 1024f);
+                        foreach (float v in new[] { m.m00, m.m10, m.m20, m.m01, m.m11, m.m21, m.m02, m.m12, m.m22, m.m03 - off.x, m.m13, m.m23 - off.y }) Even(v, 1024f);
                 });
                 var to = IslandPlantShapes.LevelsOf(kind);
                 grown.Add(FormattableString.Invariant($"{{\"kind\":\"{kind}\",\"count\":{places.Count},\"sheet\":{picture},\"levels\":[{string.Join(",", levels)}],\"whole\":{to.whole},\"far\":{to.far},\"shadow\":{(to.shadow ? "true" : "false")}}}"));
@@ -199,7 +219,7 @@ public static class RiverPage
             Pictured(which, IslandSprayPaint.Sheet(sheet)[0]);
         }
 
-        for (int k = 0; k < others.Count; k++) Pictured(g.stood.Length + k, SprayPaint.Sheet(others[k])[0]);
+        for (int k = 0; k < others.Count; k++) Pictured(stoods.Count + k, SprayPaint.Sheet(others[k])[0]);
 
         int wide = (int)((High - Low) / Foot) + 1, tall = (int)((North - South) / Foot) + 1;
         var feet = new short[wide * tall];
@@ -231,11 +251,11 @@ public static class RiverPage
         Part("wet", () => { foreach (short v in wet) into.Write(v); });
         Part("turf", () => into.Write(turf));
 
-        var walk = RiverWalk.Of(land, g.river.things, ValleyRiver.Mouth, ValleyRiver.End);
+        var walk = valley ? RiverWalk.Of(land, g.river.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.river.things);
         json.Append(",\"way\":[").Append(string.Join(",", walk.way.Select(V))).Append(']');
         json.Append(FormattableString.Invariant($",\"walked\":{{\"metres\":{walk.length:0},\"minutes\":{walk.seconds / 60f:0.0}}}"));
         var stood = new List<string>();
-        foreach (var (name, eye) in Places)
+        foreach (var (name, eye) in valley ? Places : Found(land))
         {
             var (e, to) = RiverLaid.Eye(eye, land);
             stood.Add($"{{\"name\":\"{name}\",\"eye\":{V(e)},\"at\":{V(to)}}}");
@@ -279,6 +299,53 @@ public static class RiverPage
         Wave("whistle", RiverRecipes.Whistle.Once());
         Wave("plop", RiverRecipes.Plop.Once());
         for (int k = 0; k < 4; k++) Wave($"frog{k}", HereRecipes.TakesOf(HeardHere.Frog)[k].Once());
+    }
+
+    const string Biome = "pines";
+
+    static float First(RiverCourse course, bool last)
+    {
+        float found = -1f;
+        for (float s = 6f; s < course.Length - 6f; s += 1f)
+        {
+            var at = course.At(s).at;
+            if (!Inside(new Vector3(at.x, 0f, at.y), -14f) || course.At(s).level < 0.15f) continue;
+            found = s;
+            if (!last) break;
+        }
+        return found;
+    }
+
+    static RiverWalk Within(RiverLand land, RiverThings things)
+    {
+        var course = land.courses[0];
+        Vector2 At(float along)
+        {
+            var s = course.At(along);
+            for (float off = 1.2f; off < 5f; off += 0.4f)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var p = s.at + new Vector2(-s.way.y, s.way.x) * (side * (s.half + off));
+                    if (land.At(p).Deep < 0.2f && land.At(p).ground > 0.1f) return p;
+                }
+            return s.at;
+        }
+        return RiverWalk.Of(land, things, At(First(course, true)), At(First(course, false)), 16f);
+    }
+
+    static (string, string)[] Found(RiverLand land)
+    {
+        var course = land.courses[0];
+        float from = First(course, false), to = First(course, true);
+        var places = new List<(string, string)>();
+        void Add(string name, float at, float ahead, float over) => places.Add((name, FormattableString.Invariant($"r0:{Mathf.Min(at, to)}:{0.6f}:1.7>0:{Mathf.Max(at - ahead, from)}:0:{over}")));
+        float last = course.falls.Select(f => f.lip * RiverCourse.Every).Where(s => s < to - 40f).DefaultIfEmpty(to - 40f).Max();
+        Add("Below its falls", last + 38f, 34f, 2.2f);
+        foreach (var fall in course.falls.Where(f => f.lip * RiverCourse.Every > from + 5f && f.lip * RiverCourse.Every < to - 25f).OrderByDescending(f => f.High).Take(1)) Add("Its fall", fall.lip * RiverCourse.Every + 19f, 20f, 1.8f);
+        int bend = Enumerable.Range((int)(from * 2f) + 60, Math.Max((int)((to - from) * 2f) - 120, 1)).OrderByDescending(k => Mathf.Abs(course.steps[k].bend) * (1f - course.steps[k].fall)).First();
+        Add("A bend in the pines", bend * RiverCourse.Every + 16f, 24f, 1.2f);
+        Add("Upstream", from + 26f, 24f, 1.6f);
+        return places.ToArray();
     }
 
     static readonly (string, string)[] Places =

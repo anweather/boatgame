@@ -18,6 +18,7 @@ public static class RiverLifeLaid
     public static RiverLife Of(RiverLand land, RiverThings things)
     {
         var life = new RiverLife();
+        if (land.clad == RiverClad.Bare) return life;
         for (int c = 0; c < land.courses.Count; c++)
         {
             var course = land.courses[c];

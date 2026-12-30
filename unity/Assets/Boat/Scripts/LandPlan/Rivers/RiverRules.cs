@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class RiverRules
 {
-    public const float Every = 14f, Under = 0.6f, LeastSlope = 0.002f, FallsFrom = 0.12f, FallsApart = 46f, FallsHigh = 2.4f, BeachUnder = 1.7f, HalfFirst = 0.8f, HalfWhole = 3.1f, WholeAfter = 520f;
+    public const float Every = 14f, Under = 0.6f, LeastSlope = 0.002f, FallsFrom = 0.12f, FallsApart = 46f, FallsHigh = 2.4f, BeachUnder = 1.7f, Lowest = -0.35f, HalfFirst = 0.8f, HalfWhole = 3.1f, WholeAfter = 520f;
 
     public static List<RiverAsked> Down(IReadOnlyList<Vector2> line, Func<Vector2, float> ground, float from = 0f)
     {
@@ -23,7 +23,7 @@ public static class RiverRules
             for (int r = -1; r <= 1; r++)
                 for (int o = -1; o <= 1; o++) beside = Mathf.Min(beside, ground(at[k] + new Vector2(r, o) * 3f));
             float step = k > 0 ? (at[k] - at[k - 1]).magnitude : 0f;
-            level[k] = highest = Mathf.Min(highest - step * LeastSlope, beside - Mathf.Min(Under, Mathf.Max(beside, 0f) * 0.4f));
+            level[k] = highest = Mathf.Min(highest - step * LeastSlope, Mathf.Max(beside, Lowest) - Mathf.Min(Under, Mathf.Max(beside, 0f) * 0.4f));
         }
         var asked = new List<RiverAsked>();
         for (int k = 0; k < at.Count; k++)

@@ -22,6 +22,7 @@ public sealed partial class RiverLand
     public readonly Vector2 low, high;
     public Func<Vector2, float> seaward;
     public Func<Vector2, bool> sea;
+    public RiverClad clad;
 
     public RiverLand(int seed, Func<Vector2, float> before, List<RiverCourse> courses, List<RiverStill> stills, List<RiverSource> more = null, Func<Vector2, float, float> worked = null)
     {
@@ -238,12 +239,12 @@ public sealed partial class RiverLand
         return Mathf.Max(here.face, here.stepped * (1f - here.gravel) * RiverNoise.Ease(0.46f, 0.66f, steep + 0.12f * RiverNoise.At(seed + 43, p.x / 2.9f, p.y / 2.9f)));
     }
 
-    public bool WaterNear(Vector2 p, float sandy = 0f)
+    public bool WaterNear(Vector2 p, float sandy = 0f, float within = 3f)
     {
         for (int c = 0; c < courses.Count; c++)
-            if (Beside(p, c, out var place) && Mathf.Abs(place.aside) < place.step.half + 3f + sandy * place.step.sand) return true;
+            if (Beside(p, c, out var place) && Mathf.Abs(place.aside) < place.step.half + within + sandy * place.step.sand) return true;
         foreach (var still in stills)
-            if (still.Out(p) < 3f) return true;
+            if (still.Out(p) < within) return true;
         return false;
     }
 

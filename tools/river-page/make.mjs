@@ -29,14 +29,27 @@ export function drawn(file, has, hasNot) {
   return glsl(without(without(text, /struct Attributes/), /Varyings Vert\(/)).replace(/^\s*(float _RiverClock|vec4 _SunDirection);$/gm, '');
 }
 
+const Other = ['1', '538116144', '70', '-90'];
+
+function pressed() {
+  for (const folder of [build, join(build, 'other')]) for (const f of readdirSync(folder).filter((f) => f.endsWith('.rgba'))) execFileSync('python3', ['-c', Pressed, join(folder, f), join(folder, f.replace('rgba', 'webp'))]);
+}
+
+const scene = (name, folder) => [
+  `<script type="application/json" id="told-${name}">${readFileSync(join(folder, 'river.json'), 'utf8')}</script>`,
+  `<script type="text/plain" id="river-${name}">${gzipSync(readFileSync(join(folder, 'river.bin')), { level: 9 }).toString('base64')}</script>`,
+  ...readdirSync(folder).filter((f) => f.endsWith('.webp')).sort().map((f) => `<script type="text/plain" class="leaves-${name}">${readFileSync(join(folder, f)).toString('base64')}</script>`),
+].join('\n');
+
 function made() {
   const dll = join(root, 'tools/ashore-bench/build/laid/ashorelaid.dll'), run = (...a) => execFileSync('dotnet', a, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
   run('build', join(root, 'tools/ashore-bench/Laid'), '-c', 'Release', '-o', dirname(dll), '-v', 'q', '--nologo', '-clp:ErrorsOnly');
   console.log(String(run(dll, 'river-page', build)).trim());
   const heard = join(build, 'sounds');
   run(dll, 'river-sounds', heard);
+  console.log(String(run(dll, 'river-page', join(build, 'other'), ...Other)).trim());
   for (const f of readdirSync(heard).filter((f) => f.endsWith('.wav'))) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(heard, f), '-c:a', 'libmp3lame', '-b:a', '48k', join(heard, f.replace('wav', 'mp3'))]);
-  for (const f of readdirSync(build).filter((f) => f.endsWith('.rgba'))) execFileSync('python3', ['-c', Pressed, join(build, f), join(build, f.replace('rgba', 'webp'))]);
+  pressed();
 }
 
 const Lived = ['RiverLife:new0,Step,trout,frogs,perches,pools,stands,calls,splashes,croaker,heardAt', 'RiverTrout:new0,home,hides,up,own,size', 'RiverFrog:new0,sits,dives,own', 'RiverLifeShape:Seen', 'RiverPieces+Piece:new0,Empty,at,normal,tint,more,tris', 'RiverHeard:new1,From,points', 'RiverSounding:at,strength'];
@@ -61,9 +74,7 @@ export function make() {
     .replace('/*css*/', () => page('page.css'))
     .replace('/*looks*/', () => `const paint = ${JSON.stringify(said)};\n${lived()}\n${sounds()}\n${page('looks.js')}\n${page('alive.js')}`)
     .replace('/*main*/', () => page('main.js'))
-    .replace('{told}', () => readFileSync(join(build, 'river.json'), 'utf8'))
-    .replace('{river}', () => gzipSync(readFileSync(join(build, 'river.bin')), { level: 9 }).toString('base64'))
-    .replace('{leaves}', () => readdirSync(build).filter((f) => f.endsWith('.webp')).sort().map((f) => `<script type="text/plain" class="leaves">${readFileSync(join(build, f)).toString('base64')}</script>`).join('\n'));
+    .replace('{scenes}', () => `${scene('valley', build)}\n${scene('other', join(build, 'other'))}`);
   writeFileSync(join(out, 'river-to-follow.html'), text);
   console.log(`river-to-follow.html: ${(text.length / 1048576).toFixed(1)} MB`);
 }

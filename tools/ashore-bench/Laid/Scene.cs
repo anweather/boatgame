@@ -37,12 +37,13 @@ public static class Scene
         WildWoods.Settles = DinosaurIsle.Settle;
         var source = MadeIslands.Use();
         source.Only = placed.key;
+        source.rivered = PlaceScene.River;
         MadeIslands.Planted = film != null ? LegendIsle.KeepTheLedge : null;
         var into = new List<IslandPlan>();
         source.In(seed, placed.i, placed.j, into);
         var plan = into[0];
         var sites = source.SitesOf(seed, placed.key);
-        var ground = (MadeGround)plan.made;
+        var ground = HomesLand.Under(plan.made);
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake)
         {
@@ -57,7 +58,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => plan.made is RiverGround river && RiverLaid.Is(name) ? RiverLaid.Eye(name, river.land) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
