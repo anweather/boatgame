@@ -83,6 +83,7 @@
     <GameModuleFile Include="$(Game)Frame/SmallLevels.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/StandIns.cs"                                    Module="frame" />
     <GameModuleFile Include="$(Game)Frame/ThinShade.cs"                                   Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/TriedAgain.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Frame/TrueSize.cs"                                    Module="frame" />
     <GameModuleFile Include="$(Game)Frame/TurnsAhead.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Faces/BridgesSaid.cs"                                 Module="faces" />

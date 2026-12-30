@@ -62,7 +62,7 @@ public sealed class CityPeopleFace : ICityPeople
         int day = DayAt(GameClock.World);
         int mine = generation;
         var skies = SkySeed;
-        making = Task.Run(() =>
+        prepares = () =>
         {
             var town = TalkTowns.From(seed, key, plan, islandAt);
             if (shape != null) TalkTowns.Land(town, shape);
@@ -83,8 +83,27 @@ public sealed class CityPeopleFace : ICityPeople
             dayReady = day;
             if (NewSounds.Ears) living = new LivingCity(made, at => shape != null ? Mathf.Max(0f, shape.Height(at, out _, out _)) : 0f) { day = day };
             said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
-        });
-        making.ContinueWith(t => { if (t.Exception != null) said = "failed: " + t.Exception.InnerException?.Message; });
+        };
+        making = Task.Run(prepares);
+    }
+
+    System.Action prepares;
+    readonly TriedAgain again = new(), dayAgain = new();
+
+    void PreparesAgain()
+    {
+        if (making is not { IsFaulted: true, Exception: var why }) return;
+        said = "failed: " + why.InnerException?.Message;
+        if (again.Due(GameClock.RealSeconds, out bool says)) making = Task.Run(prepares);
+        if (says) Debug.LogException(why);
+    }
+
+    bool DayFailed()
+    {
+        if (dayMaking is not { IsFaulted: true, Exception: var why }) return false;
+        bool due = dayAgain.Due(GameClock.RealSeconds, out bool says);
+        if (says) Debug.LogException(why);
+        return !due;
     }
 
     LivingCity living;
@@ -140,7 +159,12 @@ public sealed class CityPeopleFace : ICityPeople
     bool DayFor(double world, out int day)
     {
         day = DayAt(world);
-        if (day == dayReady) return true;
+        if (day == dayReady)
+        {
+            dayAgain.Worked();
+            return true;
+        }
+        if (DayFailed()) return false;
         if (dayMaking == null || dayMaking.IsCompleted)
         {
             int want = day;
@@ -161,6 +185,7 @@ public sealed class CityPeopleFace : ICityPeople
     public int Seen(Vector2 eye, float reach, int most, List<CityFigure> into)
     {
         into.Clear();
+        PreparesAgain();
         if (!Ready) return 0;
         double world = GameClock.World;
         if (!DayFor(world, out int day))

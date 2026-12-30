@@ -502,6 +502,7 @@ Frame/ShadeThrown.cs
 Frame/SmallLevels.cs
 Frame/StandIns.cs
 Frame/ThinShade.cs
+Frame/TriedAgain.cs
 Frame/TrueSize.cs
 FreshCity/AboveWalked.cs
 FreshCity/BoardedGround.cs

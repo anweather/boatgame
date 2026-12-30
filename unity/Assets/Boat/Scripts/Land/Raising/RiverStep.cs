@@ -140,6 +140,7 @@ public sealed partial class RiverRaisingStep
         {
             g.looked = eye;
             g.river.Look(eye);
+            if (g.river.ToSay(GameClock.RealSeconds) is { } why) Debug.LogException(why);
         }
         while (g.river.LetGo(out var gone)) Lets(island, g, gone);
         while ((GameClock.WorkerSeconds - from) * 1000.0 < TakesMsAFrame && g.river.Take(out var laid)) Take(g, laid);
