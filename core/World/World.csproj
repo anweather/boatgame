@@ -115,7 +115,7 @@
     <Compile Include="$(Game)LandPlan/PlantRulesLivingKinds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRulesValley.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Faces/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Doors/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/KeepSoon.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/ClimbLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/SharedThing.cs" Link="Game/%(Filename)%(Extension)" />

@@ -169,6 +169,7 @@ public partial class PauseMenu
         SeaLionKept.Now.loaded = save.seaLion;
         HensKept.Now.loaded = save.hens;
         Whales.Unstruck();
+        CityDoorsTold.Kept.AnotherWorld();
         TrailedLines.AllIn();
         FairPlace.Opened();
         KeptText.Shores.Loaded = save.shores;

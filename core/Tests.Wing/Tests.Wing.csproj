@@ -38,5 +38,6 @@
     <BoatModule Include="land" Why="city's AboardCost.cs uses EmberPot.cs" />
     <BoatModule Include="boats" Why="city's AboardAlive.cs uses ShipParts.cs" />
     <BoatModule Include="city" Why="the test file WingKeepingTests.cs uses FairPlace.cs" />
+    <BoatModule Include="doors" Why="city's TownDeeds.cs uses KeptDoors.cs" />
   </ItemGroup>
 </Project>

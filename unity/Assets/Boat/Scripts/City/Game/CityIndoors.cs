@@ -348,6 +348,8 @@ public sealed class CityIndoors
 
     public void Swung(int doorway, bool open, int under) => swung[doorway] = (open, under);
 
+    public void ForgetsSwings() => swung.Clear();
+
     public static bool TakesTold(int under, DoorNow now) => under == Code(now);
 
     public List<(int doorway, bool open, int under)> StillSwung(System.Func<int, DoorNow> now)

@@ -6,5 +6,6 @@
   <ItemGroup>
     <BoatModule Include="castlelived;castletown;world;faces;people;talk;look;sky;land;city" />
     <BoatModule Include="freshcity;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sea;boatplan;boats;goals;frame;chances;leaves;light;fire;climate;games;materials;paths;kit;planfaces;chart;asks;save;wing;dark" Why="the city's game side, whose villages' people the castle town's are drawn and lived as, uses them" />
+    <BoatModule Include="doors" Why="city's TownDeeds.cs uses KeptDoors.cs" />
   </ItemGroup>
 </Project>

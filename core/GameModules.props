@@ -98,7 +98,6 @@
     <GameModuleFile Include="$(Game)Faces/Hums.cs"                                        Module="faces" />
     <GameModuleFile Include="$(Game)Faces/IslandsSent.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/KeepSoon.cs"                                    Module="faces" />
-    <GameModuleFile Include="$(Game)Faces/KeptDoors.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/KeptText.cs"                                    Module="faces" />
     <GameModuleFile Include="$(Game)Faces/LaddersLaid.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/LandOverhead.cs"                                Module="faces" />
@@ -130,6 +129,7 @@
     <GameModuleFile Include="$(Game)Wing/WingRound.cs"                                    Module="wing" />
     <GameModuleFile Include="$(Game)Wing/WingSeen.cs"                                     Module="wing" />
     <GameModuleFile Include="$(Game)Wing/WingText.cs"                                     Module="wing" />
+    <GameModuleFile Include="$(Game)Doors/KeptDoors.cs"                                   Module="doors" />
     <GameModuleFile Include="$(Game)Between/BetweenOwed.cs"                               Module="between" />
     <GameModuleFile Include="$(Game)Between/BetweenSaid.cs"                               Module="between" />
     <GameModuleFile Include="$(Game)Between/BetweenTwo.cs"                                Module="between" />

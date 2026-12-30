@@ -198,10 +198,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void TradeDeedRpc(string deed, RpcParams rpc = default) => Shared.TradeAsked?.Invoke((int)rpc.Receive.SenderClientId, deed);
 
     [Rpc(SendTo.Server)]
-    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorAsked(city, doorway, open, under);
+    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => CityDoorsTold.Asked(city, doorway, open, under);
 
     [Rpc(SendTo.NotServer)]
-    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorShown(city, doorway, open, under);
+    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => CityDoorsTold.Kept.Shown(city, doorway, open, under);
 
     [Rpc(SendTo.Server)]
     public void StrikeRpc(double stamp, RpcParams rpc = default)
@@ -581,6 +581,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
         islandsTold.Joined();
+        if (!IsServer) CityDoorsTold.Kept.AnotherWorld();
         if (!IsServer) StartCoroutine(JoiningPlanned());
         if (!IsServer) IceAskRpc();
     }
@@ -746,7 +747,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
-        Shared.TellKeptAgain();
+        CityDoorsTold.TellKeptAgain();
         var sky = theSky.InScene;
         var sea = theSea.InScene;
         var cast = Castaway.Instance;

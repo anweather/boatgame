@@ -62,7 +62,7 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         all.Add(this);
         if (all.Count == 1) TownWalk.Ladders += LaddersBy;
         TownWalk.Rests = RestsBy;
-        foreach (var k in Shared.DoorsKept.Take(Middle)) doors.Told(k.doorway, k.open, k.under);
+        foreach (var k in CityDoorsTold.Kept.Take(Middle)) doors.Told(k.doorway, k.open, k.under);
         Debug.Log($"TOWN HANDS {ladders.Length} ladders, {leaves.Count(l => l != null)} doors, {rests.Length} seats and beds, {struck.sounds.Count} that sound, {goods.Count(g => g != null)} to take");
     }
 
@@ -71,7 +71,7 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         all.Remove(this);
         if (all.Count == 0) TownWalk.Ladders -= LaddersBy;
         if (all.Count == 0 && TownWalk.Rests == RestsBy) TownWalk.Rests = null;
-        if (Shared.Doors == (ISharedDoors)this) Shared.Doors = Alive(before) ? before : null;
+        if (CityDoorsTold.Held == (ISharedDoors)this) CityDoorsTold.Held = Alive(before) ? before : null;
         foreach (var m in made) Destroy(m);
         foreach (var drawn in leaves.Concat(goods)) if (drawn != null) Destroy(drawn.gameObject);
     }
@@ -130,7 +130,7 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
     {
         using var cost = Cost.Of("TownHandsInWorld.Update");
         if (doors == null) return;
-        if (!Heard(Shared.Doors)) (before, Shared.Doors) = (Shared.Doors, this);
+        if (!Heard(CityDoorsTold.Held)) (before, CityDoorsTold.Held) = (CityDoorsTold.Held, this);
         doors.At(Hour);
         Bodies();
         var s = Crews.Here;
@@ -258,6 +258,12 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         }
         if (!doors.Told(doorway, open, under)) return;
         Shared.Send.DoorSwung(Middle, doorway, open, under);
+    }
+
+    public void AnotherWorld()
+    {
+        doors.Forgets();
+        if (Alive(before)) before.AnotherWorld();
     }
 
     public void Shown(int doorway, bool open, int under)

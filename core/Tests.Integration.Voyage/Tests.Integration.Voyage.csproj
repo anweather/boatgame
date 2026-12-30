@@ -29,5 +29,6 @@
     <BoatModule Include="crossing;life;trade" />
     <BoatModule Include="wing" />
     <BoatModule Include="dark" />
+    <BoatModule Include="doors" />
   </ItemGroup>
 </Project>

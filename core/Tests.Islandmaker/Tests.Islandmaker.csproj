@@ -39,5 +39,6 @@
     <BoatModule Include="citykind" Why="city's WordsCloth.cs uses CityKinds.cs" />
     <BoatModule Include="wing" Why="city's WingMade.cs uses WingSeen.cs" />
     <BoatModule Include="dark" Why="the test file HollowCityTests.cs uses LaidCorner.cs" />
+    <BoatModule Include="doors" Why="city's TownDeeds.cs uses KeptDoors.cs" />
   </ItemGroup>
 </Project>

@@ -44,5 +44,6 @@
     <BoatModule Include="strike;meteor" Why="a great wave cast at the home village lifts its canoes (BoatsLeftAshoreTests.cs)" />
     <BoatModule Include="wing" />
     <BoatModule Include="dark" />
+    <BoatModule Include="doors" />
   </ItemGroup>
 </Project>

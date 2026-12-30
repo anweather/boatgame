@@ -204,7 +204,7 @@ stops only this clone's build, by its path, never another clone's.
 - `citydoors` (100, C64): both copies started with `-city -city-doors-test` (`Runs/CityDoorsFilm`): at a shared moment
   each picks the home door nearest the market that is shut and unlocked, the host stands 3.5 m before it and the guest
   0.8 m, and the guest opens it by hand (asked of the host, `NetWorld.DoorRpc`, told to the others, `DoorSwungRpc`,
-  through `Shared.Doors`); each says every 2 s what it sees of that door (`CITY DOOR TEST`) and every 10 s of world time
+  through `CityDoorsTold.Held`); each says every 2 s what it sees of that door (`CITY DOOR TEST`) and every 10 s of world time
   every doorway's state and a hash (`CITY DOORS`); `reports.cityDoors` says whether the host saw it open and whether the
   hashes agree at every moment ten game minutes and more after the push.
 - `fire` (170, X17): the host lays the ship and both board her; the guest lights a fire on her deck (its deed goes to

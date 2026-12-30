@@ -457,7 +457,7 @@ Faces/HillSwitch.cs
 Faces/Hums.cs
 Faces/IslandsSent.cs
 Faces/KeepSoon.cs
-Faces/KeptDoors.cs
+Doors/KeptDoors.cs
 Faces/KeptText.cs
 Faces/LaddersLaid.cs
 Faces/LandOverhead.cs

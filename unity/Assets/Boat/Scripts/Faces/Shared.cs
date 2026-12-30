@@ -88,13 +88,6 @@ public interface ISharedWorld
     void HensText(string text);
 }
 
-public interface ISharedDoors
-{
-    bool Holds(Vector2 city);
-    void AskedHere(int doorway, bool open, int under);
-    void Shown(int doorway, bool open, int under);
-}
-
 public sealed class Alone : ISharedWorld
 {
     public static readonly Alone Here = new();
@@ -197,6 +190,11 @@ public sealed class DeepBellSaid
     public System.Action pulled;
 }
 
+public sealed class TownSaid
+{
+    public System.Action<Vector2, int[], double, Vector3, float> did;
+}
+
 public static class Shared
 {
     static ISharedWorld session;
@@ -217,39 +215,12 @@ public static class Shared
 
     public static bool Crew => SharedRoles.Crew(Send.Joined, Send.Together, Send.Host);
 
-    public static ISharedDoors Doors;
-
-    public static readonly KeptDoors DoorsKept = new();
-
     public static readonly PlacesSeen Places = new();
 
     public static void TellPlace(string key, string text)
     {
         Places.Hear(key, text);
         if (Crew && Places.ToTell(key, text, GameClock.RealSeconds)) Send.PlaceText(key, text);
-    }
-
-    public static void DoorAsked(Vector2 city, int doorway, bool open, int under)
-    {
-        if (Doors != null && Doors.Holds(city))
-        {
-            Doors.AskedHere(doorway, open, under);
-            return;
-        }
-        DoorsKept.Keep(city, doorway, open, under);
-        Send.DoorSwung(city, doorway, open, under);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member at the city by ({2:0}, {3:0}), kept by the host, whose doors there are not made ({4} kept)", doorway, open ? "open" : "shut", city.x, city.y, DoorsKept.Count));
-    }
-
-    public static void TellKeptAgain()
-    {
-        if (Together && Keeper) DoorsKept.TellAgain(GameClock.Now, k => Send.DoorSwung(k.city, k.doorway, k.open, k.under));
-    }
-
-    public static void DoorShown(Vector2 city, int doorway, bool open, int under)
-    {
-        if (Doors != null && Doors.Holds(city)) Doors.Shown(doorway, open, under);
-        else DoorsKept.Keep(city, doorway, open, under);
     }
 
     public static System.Func<long, int, int, int, bool, int, Vector2, double, bool> AnimalSaid;
