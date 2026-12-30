@@ -1707,7 +1707,6 @@ Look/IslandPlantShapesCut.cs
 Look/IslandPlantShapesDowns.cs
 Look/IslandPlantShapesGarden.cs
 Look/IslandPlantShapesGlass.cs
-Look/IslandPlantShapesOhia.cs
 Look/IslandPlantShapesGorge.cs
 Look/IslandPlantShapesHome.cs
 Look/IslandPlantShapesHomeLow.cs
@@ -1715,6 +1714,7 @@ Look/IslandPlantShapesLeafed.cs
 Look/IslandPlantShapesLeafedFells.cs
 Look/IslandPlantShapesLeafedOpen.cs
 Look/IslandPlantShapesLeafedWarm.cs
+Look/IslandPlantShapesOhia.cs
 Look/IslandPlantShapesPetals.cs
 Look/IslandPlantShapesPines.cs
 Look/IslandPlantShapesSalt.cs
@@ -1844,7 +1844,10 @@ Paths/WornPath.cs
 People/ActsAboard.cs
 People/ActsAtArms.cs
 People/ActsHeard.cs
+People/ActsInTown.cs
 People/BodySays.cs
+People/CityActs.cs
+People/CityFolk.cs
 People/CrowdCost.cs
 People/CrowdDrawn.cs
 People/CrowdMesh.cs
@@ -1853,6 +1856,7 @@ People/FirmPlaces.cs
 People/FolkManners.cs
 People/HandsAboard.cs
 People/HandsAtArms.cs
+People/HandsInTown.cs
 People/HeldFast.cs
 People/LadderPace.cs
 People/LadderWalk.cs
@@ -1878,6 +1882,8 @@ People/SetFree.cs
 People/ShadowNeck.cs
 People/SolidFolk.cs
 People/ThingsAtArms.cs
+People/ThingsBaked.cs
+People/ThingsInTown.cs
 People/TownAlive.cs
 People/VillageLife.cs
 People/WalkedLine.cs

@@ -77,6 +77,7 @@ Shader "Boat/Crowd Person"
             #pragma multi_compile_fragment _ DARK_PLACES
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
+            #pragma shader_feature_local_fragment CROWD_FADES
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _EMISSION
             #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
@@ -128,6 +129,9 @@ Shader "Boat/Crowd Person"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                #ifdef CROWD_FADES
+                CrowdFades(input.positionCS.xy);
+                #endif
 
                 SurfaceData surfaceData;
                 InitializeStandardLitSurfaceData(input.uv, surfaceData);
