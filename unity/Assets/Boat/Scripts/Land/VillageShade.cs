@@ -59,6 +59,7 @@ public sealed class VillageShade : MonoBehaviour
     FireShade fire;
     readonly List<MeshRenderer> suns = new();
     bool apart;
+    Light told;
 
     public bool Ready { get; private set; }
     public bool HasRead { get; private set; }
@@ -210,11 +211,20 @@ public sealed class VillageShade : MonoBehaviour
 
     bool Reached(Vector3 lo, Vector3 hi) => FireShadow.Reaches(new Bounds(transform.TransformPoint((lo + hi) * 0.5f), hi - lo), apart ? fire.light : null);
 
+    bool SunThrows()
+    {
+        var sun = RenderSettings.sun;
+        if (sun == null) return false;
+        if (sun == told) return true;
+        told = sun;
+        FireShadow.Throws(sun, FireShadow.Everything | FireShadow.SunsOwn);
+        return true;
+    }
+
     void Part(bool apart)
     {
         if (this.apart == apart) return;
         this.apart = apart;
-        if (apart && RenderSettings.sun is { } sun && sun != null) FireShadow.Throws(sun, FireShadow.Everything | FireShadow.SunsOwn);
         foreach (var part in suns)
             if (part != null) part.renderingLayerMask = apart ? FireShadow.SunsOwn : FireShadow.Everything;
         fire.Switch(apart);
@@ -282,7 +292,7 @@ public sealed class VillageShade : MonoBehaviour
         using var cost = Cost.Of("VillageShade.LateUpdate");
         var cam = Camera.main;
         if (!Ready || off || cam == null) return;
-        if (fire != null) Part(fire.Fits);
+        if (fire != null) Part(fire.Fits && SunThrows());
         Turn();
         var eye = transform.InverseTransformPoint(cam.transform.position);
         if ((eye - looked).sqrMagnitude >= LooksPast * LooksPast)
