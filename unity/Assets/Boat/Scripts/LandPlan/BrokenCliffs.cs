@@ -163,8 +163,7 @@ public sealed partial class BrokenCliffs
     public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null)
     {
         (this.n, this.step, this.half, this.seed) = (n, step, half, seed);
-        back = 0.3f + 0.5f * step;
-        folds = Mathf.Max(0f, step - 2f) * 0.6f;
+        (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
         this.pieces = pieces;
         cut = pieces.Length > 0 ? pieces[0].cut : WallCut.Blocks;
         weather = weatherFrom;

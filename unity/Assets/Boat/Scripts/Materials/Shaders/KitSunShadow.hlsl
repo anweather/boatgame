@@ -1,4 +1,4 @@
-// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; the sun's light the kit's surface took from URP's own shadow is put right by the difference (KitSunShadowMend), so every other term stays URP's: its shadow is the one URP's lighting has just read (LeafShadow.hlsl keeps it) and not read again, and nothing is searched where the sun gives no light, a face is turned from it or the shadows have ended (#1647). Off where the pipeline has no soft shadows or casts them in screen space.
+// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; that shadow is handed to URP's lighting before it lights (KitSunShadowFirst, LeafShadow.hlsl OwnSunShadow), which so takes no looks of its own; only a leaf the light comes through, which needs URP's shadow for that light, is lit by URP's and then put right by the difference (KitSunShadowMend); nothing is searched where the sun gives no light, a face is turned from it the shadows have ended (#1647) or a dark place lets none of it in (582). Off where the pipeline has no soft shadows or casts them in screen space.
 #ifndef BOAT_KIT_SUN_SHADOW_INCLUDED
 #define BOAT_KIT_SUN_SHADOW_INCLUDED
 
@@ -66,16 +66,37 @@ half KitSunRealtime(float3 positionWS, half3 normalWS, half3 toSun, float2 pixel
     return LerpWhiteTo(half(lit / KitSunTaps), GetMainLightShadowParams().x);
 }
 
+static bool kitSunFalls = false;
+static half kitSunOurs = 1.0;
+
+void KitSunShadowFirst(InputData inputData, bool leaf)
+{
+#if defined(BOAT_KIT_SUN_SOFT)
+    #if defined(DARK_PLACES)
+    [branch] if (darkSunKept <= 0.0)
+    {
+        OwnSunShadow(0.0);
+        return;
+    }
+    #endif
+    Light sun = GetMainLight();
+#ifdef _LIGHT_LAYERS
+    [branch] if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return;
+#endif
+    half gone = GetMainLightShadowFade(inputData.positionWS);
+    [branch] if (GetMainLightShadowParams().x <= 0.0 || gone >= half(1.0) || !any(sun.color > 0.0) || dot(inputData.normalWS, sun.direction) <= 0.0) return;
+    kitSunFalls = true;
+    kitSunOurs = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), gone);
+    if (!leaf) OwnSunShadow(kitSunOurs);
+#endif
+}
+
 half3 KitSunShadowMend(InputData inputData, SurfaceData surfaceData)
 {
 #if defined(BOAT_KIT_SUN_SOFT)
+    [branch] if (!kitSunFalls || sunShadowOwned) return half3(0.0, 0.0, 0.0);
     Light sun = GetMainLight();
-#ifdef _LIGHT_LAYERS
-    [branch] if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return half3(0.0, 0.0, 0.0);
-#endif
-    half gone = GetMainLightShadowFade(inputData.positionWS);
-    [branch] if (GetMainLightShadowParams().x <= 0.0 || gone >= half(1.0) || !any(sun.color > 0.0) || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
-    half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), gone);
+    half ours = kitSunOurs;
     #if defined(DARK_PLACES)
     ours *= darkSunKept;
     #endif

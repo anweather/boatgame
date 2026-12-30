@@ -47,4 +47,17 @@ public class JoinedPiecesTests
         Assert.AreEqual(1, all.Groups.Count(g => g.stale));
         Assert.IsTrue(all.Groups[all.GroupOf(pieces[5])].stale);
     }
+
+    [Test]
+    public void NoSquareEverAsksForMoreRoomThanItWasGiven()
+    {
+        var all = Row(out var pieces);
+        Assert.IsTrue(all.Groups.All(g => g.Most > 0 && g.Wanted == 0));
+        foreach (int k in pieces)
+        {
+            all.Show(k, true);
+            Assert.IsTrue(all.Groups.All(g => g.Wanted <= g.Most));
+        }
+        Assert.IsTrue(all.Groups.All(g => g.Wanted == g.Most), "with every piece shown the room is full");
+    }
 }

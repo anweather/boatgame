@@ -53,3 +53,4 @@ tools/cities/build/
 tools/start-weight/build/
 tools/start-weight/bin/
 tools/start-weight/obj/
+**/start-weight/obj/

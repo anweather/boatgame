@@ -215,3 +215,4 @@ HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turn
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
 City/Game/FirstIslandsKept.cs makes the first islands' files as the game is built, and a page has no files of its own
+LandPlan/SolidSquares.cs knows a corner it has by its three numbers in a Dictionary, and the turner has no dictionary of three

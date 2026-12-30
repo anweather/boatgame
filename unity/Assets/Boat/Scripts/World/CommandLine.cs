@@ -287,7 +287,7 @@ public static class CommandLine
         new("-no-cliff-birds", "land", "off"),
         new("-no-cliffs", "land", "off"),
         new("-no-falls", "land", "off"),
-        new("-no-fire-shadows", "sky", "off"),
+        new("-no-depth-first", "land", "off: from close by all that is solid of a village is laid as depth before it is painted (on: painted straight away, to compare the frame's time)"), new("-no-fire-shadows", "sky", "off"),
         new("-no-flax", "land", "off"),
         new("-no-glow", "sky", "off"),
         new("-no-grass", "land", "off"),
