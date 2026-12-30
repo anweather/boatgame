@@ -1,7 +1,7 @@
 {
  "brief": 559,
  "branch": "stack/play-full-speed",
- "ready": true,
+ "ready": false,
  "page": null,
  "look": ["docs/work/reviews/next-play-build/README.md", "docs/work/reviews/next-play-build/folder/read me.txt"],
  "wrong": [

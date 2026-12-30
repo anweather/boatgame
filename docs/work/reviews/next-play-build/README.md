@@ -35,7 +35,20 @@ together the plants no longer mind the mud. No start file has `-dirt-stays`, and
 - The ship floats where each new start lays her: in the bay 300 m off the town's quay, and 110 m off the river's mouth in 6.8 m of water.
 - Every word of every start file is a switch of the game, each file keeps a save of its own, and all have the same land.
 
-STARTTIME
+## How long is the start
+
+Worked out on this cloud machine (four cores, .NET, not Unity's Mono), so only the differences say something. All of it is work beside the picture, not in it; islands are kept on the disk, so a
+second start reads them.
+
+| | As today | Everything on |
+|---|---|---|
+| The Valley Island read and dressed | 0.4 to 0.6 s | 1.8 to 2.8 s |
+| The ten islands nearest home, one after another | 14.7 and 20.0 s | 17.9 and 18.1 s: two runs that disagree, so no more than some 3 s |
+| The castle town's place and plan | nothing | some 6 s |
+| The castle island's plan | nothing | some 3 s |
+| The great cities' islands in world 1 | handed out with the game | the same: none is planned at the start |
+
+So some 11 to 15 s more work at a first start, shared by the cores. **How long the user waits for it is not known**: only the PC can say.
 
 ## For the PC
 
@@ -57,7 +70,12 @@ Friends start the same file. The four new rows are on the menu's Debug page.
 
 ## Proved
 
-PROVED
+| | |
+|---|---|
+| Unity's compiler, with no Unity | all 87 assemblies, for the Editor, Windows and the Mac |
+| Shaders | `Land`, `Sea`, `CutLeaf`, `RiverWater`, `RiverThings` for Windows and the Mac |
+| The save, the network, everything on in one world | green, after the last merge |
+| All core tests, all tools' tests | **still running**: 25 projects green before the last merges, none red. The last commit on this branch has the whole |
 
 ## What is not right, worst first
 
