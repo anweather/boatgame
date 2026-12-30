@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun, MouseLeft, MouseRight, TriggerLeft, TriggerRight }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun, MouseLeft, MouseRight, TriggerLeft, TriggerRight, RailPeg }
 
 public static class Marks
 {
@@ -17,7 +17,8 @@ public static class Marks
         Grip.Horn => Mark.Horn,
         Grip.Anchor => Mark.Anchor,
         Grip.Painter => Mark.Painter,
-        Grip.Peg or Grip.RailPeg => Mark.Peg,
+        Grip.Peg => Mark.Peg,
+        Grip.RailPeg => Mark.RailPeg,
         Grip.Hatch => Mark.Hatch,
         Grip.Rowing => Mark.Rowing,
         Grip.HarpoonGun => Mark.HarpoonGun,
@@ -28,7 +29,7 @@ public static class Marks
     {
         if (s == null) return Mark.None;
         if (s.TieAt.HasValue) return Mark.Painter;
-        if (s.CutAt.HasValue) return Mark.Peg;
+        if (s.CutAt.HasValue) return Mark.RailPeg;
         if (s.LookingAt != null) return Of(s.LookingAt.grip);
         if (s.CouldHelp != null) return Mark.Hand;
         if (s.LooseAt.HasValue) return s.Carrying != 0 || s.LoosePuts ? Mark.Plus : Mark.None;
@@ -146,6 +147,11 @@ public static class Marks
                 Line(0f, -0.46f, 0f, 0.2f, 0.18f);
                 Line(-0.42f, 0.2f, 0.42f, 0.2f, 0.1f);
                 Line(-0.42f, 0.2f, -0.42f, 0.2f, 0.26f);
+                break;
+            case Mark.RailPeg:
+                Line(-0.5f, -0.24f, 0.5f, -0.24f, 0.12f);
+                Line(0f, -0.46f, 0f, 0.12f, 0.2f);
+                Line(0f, 0.42f, 0f, 0.42f, 0.24f);
                 break;
             case Mark.Hatch:
                 Line(-0.42f, -0.42f, 0.42f, -0.42f);
