@@ -102,7 +102,7 @@ public sealed partial class Writer
         else if (type == "System.Collections.Generic.SortedSet<T>" && (given.Length == 0 && Ranks(((INamedTypeSymbol)c.Type).TypeArguments[0]) || given.Length == 1 && Ordinal(c.Arguments[0].Value) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String)) made0 = "new $Ranked()";
         else if (type == "System.Runtime.CompilerServices.ConditionalWeakTable<TKey, TValue>" && given.Length == 0) made0 = "new $Weak()";
         else if (type == "System.WeakReference<T>" && given.Length == 1) made0 = $"new WeakRef({given[0]})";
-        else if (type == "System.Lazy<T>" && c.Arguments.Length > 0 && c.Arguments[0].Parameter.Type.Name == "Func") made0 = $"new $Lazy({given[0]})";
+        else if (type is "System.Lazy<T>" or "System.Threading.ThreadLocal<T>" && c.Arguments.Length > 0 && c.Arguments[0].Parameter.Type.Name == "Func") made0 = $"new $Lazy({given[0]})";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 2 && Ordinal(c.Arguments[1].Value) && Whose(Plainly(c.Arguments[0].Value).Type) == "Dictionary" && ((INamedTypeSymbol)c.Type).TypeArguments is { } two && two[0].SpecialType == SpecialType.System_String) made0 = $"$tabled(new $Sorted(), {Expression(c.Arguments[0].Value)}, (e) => e.Key, (e) => {One("e.Value", two[1])})";
         else if (type == "System.Collections.Generic.KeyValuePair<TKey, TValue>" && given.Length == 2) made0 = $"{{ Key: {given[0]}, Value: {given[1]} }}";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
@@ -142,7 +142,7 @@ public sealed partial class Writer
         "System.Collections.Generic.Queue<T>" => "Queue",
         "System.Collections.Generic.Stack<T>" => "Stack",
         "System.Text.StringBuilder" => "Builder",
-        "System.Lazy<T>" => "Lazy",
+        "System.Lazy<T>" or "System.Threading.ThreadLocal<T>" => "Lazy",
         "System.Runtime.CompilerServices.ConditionalWeakTable<TKey, TValue>" => "Weak",
         "System.WeakReference<T>" => "WeakRef",
         "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.KeyCollection" => "Collection",
@@ -338,6 +338,8 @@ public sealed partial class Writer
             ("List", "IndexOf", _) when plain => $"{at}.indexOf({by[0]})",
             ("Dictionary", "ContainsKey", _) or ("HashSet" or "Ranked", "Contains", _) => $"{at}.has({by[0]})",
             ("Dictionary", "Add", _) => $"{at}.add({by[0]}, {by[1]})",
+            ("Dictionary", "GetOrAdd", _) when m.Parameters.Length == 2 && m.Parameters[1].Type.Name != "Func" => $"$getOrAdd({at}, {by[0]}, () => {by[1]})",
+            ("Dictionary", "TryRemove", _) when i.Arguments.Length == 2 && i.Arguments[1].Value is IDiscardOperation or IDeclarationExpressionOperation { Expression: IDiscardOperation } => $"{at}.delete({by[0]})",
             ("Dictionary", "GetOrAdd", "other other") when m.Parameters[1].Type.Name == "Func" => $"$getOrAdd({at}, {by[0]}, {by[1]})",
             ("List" or "Dictionary" or "HashSet", "TrimExcess", "") => "null",
             ("Dictionary", "TryAdd", _) => $"$tryAdd({at}, {by[0]}, {by[1]})",
