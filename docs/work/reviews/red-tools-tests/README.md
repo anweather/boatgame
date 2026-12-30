@@ -19,7 +19,7 @@ No test was loosened. The game's own files (`unity/`, `core/`) are not touched.
 
 - [From below: the game's march drawn straight, left, and the page, right](from-below-march-and-page.jpg): a whole, a broken and a stormy sky. The same clouds in the same places.
 - [The storm on the page](storm-on-the-page.jpg), the same tower as the sky bench draws.
-- Windows' own compiler, under Wine: all 64 forms draw. The clouds' numbers were handed over loose for that, since the check binds no block of them.
+- Windows' own compiler, under Wine: all 56 programs draw, the 36 written by hand (some in a form for phones too) and the clouds' 20. The clouds' numbers were handed over loose for that, since the check binds no block of them.
 
 ## What is not right
 
@@ -30,11 +30,15 @@ No test was loosened. The game's own files (`unity/`, `core/`) are not touched.
 
 ## The tests, once each
 
-TESTS
+- **The tools:** 1,609 run, 1,318 green, 290 skipped with the reason (nearly all want a made page or a build), one red: the shower's rim above. `flight.test.mjs` is not among them.
+- **The core:** 50 of its 52 projects with tests are green. The two largest do not fit this machine's memory beside each other, and were stopped by it:
+  - `Tests.Islandmaker`: 2,011 green, and one was running when it was stopped. I had no time to run it again (43 minutes).
+  - `Tests.Integration.Islands`: alone it still asks for more than 12 GB in one process. In eight parts, a few classes each, the first seven are green (1,321 tests, 2 skipped); the eighth, 14 of its 112 classes, had not ended when the time was up. None is red.
+- `node tools/work/lint.mjs`: no errors.
 
 Over a minute, and what they guard:
 
-- `sky-bench/flight.test.mjs`: **name it.** Over 29 minutes here with no graphics card before I stopped it, for it draws 2560 x 1440. It guards that the clouds are whole while one flies; a quarter of the size would likely tell the same. It runs only where the shader compiler is.
+- `sky-bench/flight.test.mjs`: **name it.** Its first line says two minutes; here, with no graphics card, it had not ended after 29, and I stopped it. **It is the one test not run to its end.** It flies some hundred frames at 2560 x 1440 and guards that no dot of the clouds burns or is no number. It runs only where the shader compiler is.
 - "no kind of high cloud is ruled in lines", 4.4 minutes: guards a look that is off for everybody. It could wait for the nightly.
 - "every file on the list runs in the browser", 3 to 7 minutes: guards much, keep. The kite's weather (1.5 to 3), "the page works the same ground as the game" (2 to 3) and "a thousand steps" (1) too.
 
@@ -55,3 +59,4 @@ The search is by lines and names: a loss that left the same words standing would
 1. Look at a half-clouded sky in the game, for the stripes.
 2. Decide about the shower's rim: the sky or the test.
 3. Time the page's clouds on the PC.
+4. `dotnet test core/Tests.Islandmaker` and `core/Tests.Integration.Islands` once on a machine with more memory; nothing they read is changed here.
