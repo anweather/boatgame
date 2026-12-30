@@ -101,8 +101,13 @@ public sealed class BeastsDrawn
         {
             Released();
             if (home == null || drawing is { IsCompleted: false }) return;
-            Errands(world, t);
-            TheLoose(world, t);
+            Crew(cam, eye);
+            if (Shared.Keeper && home.SomebodyWithin(crew, Reach + herd.round)) Lives(world, t, eye);
+            else
+            {
+                Errands(world, t);
+                TheLoose(world, t);
+            }
             return;
         }
         if (drawing == null || drawing.IsCompleted)
@@ -131,8 +136,14 @@ public sealed class BeastsDrawn
     void Moment(double world, float t, Camera cam, Vector3 eye)
     {
         using var cost = Cost.Of(Asking);
-        if (home != null && mine != Shared.Me) home.Becomes(mine, mine = Shared.Me, t, world);
         Crew(cam, eye);
+        Lives(world, t, eye);
+        Draws(t, cam, eye);
+    }
+
+    void Lives(double world, float t, Vector3 eye)
+    {
+        if (home != null && mine != Shared.Me) home.Becomes(mine, mine = Shared.Me, t, world);
         if (home != null)
         {
             Errands(world, t);
@@ -152,6 +163,10 @@ public sealed class BeastsDrawn
             Lies(t);
         }
         was = t;
+    }
+
+    void Draws(float t, Camera cam, Vector3 eye)
+    {
         var to = written;
         var looks = cam.transform.forward;
         float tall = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tall * cam.aspect, cos = 1f / Mathf.Sqrt(1f + tall * tall + wide * wide) - 0.05f, reach = Crews.Here?.ArmsReach ?? 1f;

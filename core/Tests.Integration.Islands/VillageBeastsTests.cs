@@ -573,6 +573,16 @@ public class VillageBeastsTests
     }
 
     [Test]
+    public void TheAnimalsAtHomeLiveOnForAFriendWhoStaysWhileTheHostSails()
+    {
+        var v = Made();
+        var host = Crew(new Vector3(v.middle.x + 2000f, 0f, v.middle.y));
+        var friend = Crew(new Vector3(v.middle.x + 20f, 0f, v.middle.y), who: 1);
+        Assert.IsFalse(v.SomebodyWithin(new List<BeastCrew> { host }, 260f));
+        Assert.IsTrue(v.SomebodyWithin(new List<BeastCrew> { host, friend }, 260f));
+    }
+
+    [Test]
     public void AFriendWhoComesLateSeesTheLooseGoatWhereTheHostSeesHer()
     {
         VillageBeasts host = Made(), late = Made();
