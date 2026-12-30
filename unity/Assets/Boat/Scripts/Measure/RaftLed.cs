@@ -64,13 +64,6 @@ public sealed class RaftLed
 
     static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
-    public static Vector2 At(Vector2 from, Vector2 to, float speed, double seconds)
-    {
-        var way = to - from;
-        float whole = way.magnitude;
-        return whole < 1e-3f ? to : from + way * Mathf.Clamp01((float)(seconds * speed) / whole);
-    }
-
     public IEnumerator To(Vector2 to, float speed)
     {
         var from = Flat(boat.transform.position);
@@ -78,7 +71,7 @@ public sealed class RaftLed
         var steps = new WaitForFixedUpdate();
         while (true)
         {
-            var at = At(from, to, speed, GameClock.World - began);
+            var at = PadWay.Led(from, to, speed, GameClock.World - began);
             Hold(at, to - from);
             if (at == to && (Flat(boat.transform.position) - to).sqrMagnitude < 1f) yield break;
             yield return steps;
