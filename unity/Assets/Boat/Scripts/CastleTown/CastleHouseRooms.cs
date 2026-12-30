@@ -38,11 +38,13 @@ public sealed partial class CastleHouse
         m.Beam(new Vector3(x, y - 0.35f, z), new Vector3(x, y, z - side * 0.42f), 0.05f, 0.05f);
         m.Use(CastleStuff.Lamp, new Color32(255, 196, 112, 255), CastleSeen.Close);
         m.Drum(x, z - side * 0.42f, 0.07f, 0.13f, y, y + 0.32f, 6, 0f, true, true);
+        plan.burning.Add(m.At(x, y + 0.2f, z - side * 0.6f));
         m.solid = true;
     }
 
     void Hearth(float x, float y, float z)
     {
+        plan.burning.Add(m.At(x, y + 0.7f, z - 0.35f));
         m.Use(CastleStuff.Ashlar, Trim, CastleSeen.Close);
         m.Box(x - 1.7f, x - 1.2f, y, y + 1.7f, z, 22.75f);
         m.Box(x + 1.2f, x + 1.7f, y, y + 1.7f, z, 22.75f);

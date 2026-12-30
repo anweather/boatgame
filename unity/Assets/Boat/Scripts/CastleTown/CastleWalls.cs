@@ -190,6 +190,7 @@ public sealed partial class CastleWalls
         m.Drum(0f, 0f, r, r, skirt, band, sides, 0f, false);
         m.Drum(0f, 0f, r, r, band, y - 0.7f, sides, 0f, false);
         m.wear = null;
+        if (ofCastle && (corner == 0 || corner == wall.points.Length - 1)) Founded(r + 1.3f, low);
         m.Use(CastleStuff.Ashlar, Dressed);
         m.Drum(0f, 0f, r, r + 0.35f, y - 0.7f, y, sides, 0f, false);
         m.Use(CastleStuff.Flags, Dressed, CastleSeen.Wide);
@@ -210,6 +211,17 @@ public sealed partial class CastleWalls
         if (boards) Hoarding(r, y, p => CrossedByWalk(wall, corner, at + Turned(p)));
         if (Seeded.Unit(64, corner, ofCastle ? 1 : 0) < 0.3f) TowerIvy(r, low, y, 200f + 90f * Seeded.Unit(65, corner));
         if (boards || (ofCastle ? corner % 2 == 0 : corner % 3 == 1)) Hat(boards ? r + 1.25f : r, y, r);
+    }
+
+    void Founded(float r, float low)
+    {
+        const int Steps = 5;
+        for (int k = 0; k < Steps; k++)
+        {
+            float wide = r * (1f - 0.13f * k), next = r * (1f - 0.13f * (k + 1)), top = low - 2.1f * k;
+            m.Drum(0f, 0f, next, wide - 0.12f, top - 2.1f, top - 0.35f, 16, 0f, false);
+            m.Drum(0f, 0f, wide, wide, top - 0.35f, top + 0.02f, 16, 0f, false, true);
+        }
     }
 
     Vector2 Turned(Vector2 p) => m.OnGround(p.x, p.y) - m.OnGround(0f, 0f);

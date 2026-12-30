@@ -56,6 +56,13 @@ public sealed class CastleRock
                 Vector2 at = end + CastleMason.Round(k == 0 ? 0f : 4.5f, k * 60f);
                 kept.Add(new KeptRound(new Vector3(at.x, plan.ground.High(at), at.y), 3f, 4f));
             }
+        foreach (var end in new[] { plan.holdWall.points[0], plan.holdWall.points[^1] })
+            for (int k = 0; k < 10; k++)
+            {
+                Vector2 at = end + CastleMason.Round(8f, k * 36f);
+                if (plan.ground.High(at) > plan.recipe.castle.ground - 3f) kept.Add(new KeptRound(new Vector3(at.x, plan.ground.High(at), at.y), 3f, 2.5f));
+            }
+        foreach (var at in CastleWard.Brow(plan)) kept.Add(new KeptRound(new Vector3(at.x, plan.recipe.castle.ground, at.y), 2.6f, 2.5f));
         return kept;
     }
 

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle town lived in (#1824), only with -castle-town: its bridges from the start, for they are the crew's and saved; and while the town stands on its raised isle its people (CastlePeople), the smoke of its hearths (SmallPlaceSmokes) and its lamps' light from dusk (HomeVillageLamps). All but the bridges are let go with the town.
+// The castle town lived in (#1824), only with -castle-town: its bridges from the start, for they are the crew's and saved; and while the town stands on its raised isle its people (CastlePeople), the smoke of its hearths (SmallPlaceSmokes) and its lamps' light from dusk, those in the rooms by day too (HomeVillageLamps). All but the bridges are let go with the town.
 public sealed class CastleLived : MonoBehaviour
 {
-    public const float LooksEvery = 0.5f, Smokes = 40f, LampWide = 0.24f;
+    public const float LooksEvery = 0.5f, Smokes = 40f, SeenWithin = 16f, LampWide = 0.24f;
 
     CastleBridgesInPlay bridges;
     CastlePeople people;
@@ -51,8 +51,10 @@ public sealed class CastleLived : MonoBehaviour
             if (Mathf.FloorToInt((k + 1) * share) > Mathf.FloorToInt(k * share)) hearths.Add(plan.smokes[k]);
         SmallPlaceSmokes.Over(about.transform, hearths, town.Isle.centre);
         HomeVillageLamps.Hang(about.transform, plan.lamps.ConvertAll(l => (town.Root.TransformPoint(l), LampWide)));
+        var within = HomeVillageLamps.Hang(about.transform, plan.burning.ConvertAll(l => (town.Root.TransformPoint(l), LampWide)));
+        (within.litBy, within.within) = (() => true, SeenWithin);
         if (Looks() is { } from) bridges.people = people = CastlePeople.Begin(town, bridges, from, read);
-        Debug.Log($"CASTLE lived in: {hearths.Count} hearths smoke, {plan.lamps.Count} lamps");
+        Debug.Log($"CASTLE lived in: {hearths.Count} hearths smoke, {plan.lamps.Count} lamps, {plan.burning.Count} in the rooms");
     }
 
     VillagePeople Looks()

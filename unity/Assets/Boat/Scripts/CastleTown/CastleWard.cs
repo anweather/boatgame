@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // What stands in the castle's court (#1824): the stables round their yard, the archery range with butts at 20, 40 and 60 m behind a rope, a smith, the barracks, the kitchen garden and the kennels, and the two walled gardens of the user's own Chambord on its north and south.
@@ -352,21 +353,32 @@ public sealed class CastleWard
     {
         m.Set(CastleMason.Flat);
         m.trim = Dressed;
-        Vector2? last = null;
+        var line = Brow(plan);
+        float y = plan.recipe.castle.ground;
+        for (int k = 1; k < line.Count; k++)
+        {
+            Vector2 q = line[k - 1], p = line[k], a = Vector2.Lerp(q, p, 0.16f), b = Vector2.Lerp(q, p, 0.58f);
+            m.Use(CastleStuff.Rubble, Stone, CastleSeen.All);
+            m.Wall(q, p, y - 3f, y + 1.05f, 0.5f);
+            m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
+            m.Wall(q, p, y + 1.05f, y + 1.2f, 0.7f);
+            m.Wall(q, p, y - 0.55f, y - 0.3f, 0.72f);
+            m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
+            m.Wall(a, b, y + 1.2f, y + 1.95f, 0.5f);
+            m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
+            m.Wall(a, b, y + 1.95f, y + 2.08f, 0.64f);
+        }
+    }
+
+    public static List<Vector2> Brow(CastlePlan plan)
+    {
+        var line = new List<Vector2>();
         for (float z = -128f; z <= 128.1f; z += 4f)
         {
             float x = -455f;
             while (x < -400f && plan.ground.High(new Vector2(x, z)) < plan.recipe.castle.ground - 0.5f) x += 0.5f;
-            var p = new Vector2(x + 2.8f, z);
-            if (last is { } q)
-            {
-                float y = plan.recipe.castle.ground;
-                m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
-                m.Wall(q, p, y - 4f, y + 1.05f, 0.5f);
-                m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
-                m.Wall(q, p, y + 1.05f, y + 1.2f, 0.7f);
-            }
-            last = p;
+            line.Add(new Vector2(x + 3.4f, z));
         }
+        return line;
     }
 }

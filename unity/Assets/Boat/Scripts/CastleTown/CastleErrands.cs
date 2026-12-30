@@ -199,6 +199,12 @@ public sealed class CastleErrands
             var one = p.Copy();
             all.Add(one);
             if (one.route != null) one.walks = Round(one.route);
+            if (one.room == CastleFolk.Shop)
+            {
+                Vector2 ahead = new Vector2(Mathf.Sin(one.turn * Mathf.Deg2Rad), Mathf.Cos(one.turn * Mathf.Deg2Rad)) * 0.5f;
+                one.way = new List<Vector3> { new(one.at.x - ahead.x, one.high, one.at.y - ahead.y), new(one.at.x, one.high, one.at.y) };
+                continue;
+            }
             Vector3 stood = one.walks != null ? one.walks[0] : new Vector3(one.at.x, one.high, one.at.y);
             List<Vector3> To(int post) => post < 0 ? null : InTheHouse(one) ? Way(Tower(one), post) : FromHome(homes, stood, post, p.indoors);
             int post = Stands(new Vector2(stood.x, stood.z), stood.y);

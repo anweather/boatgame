@@ -151,6 +151,23 @@ public class CastleTownTests
     }
 
     [Test]
+    public void TheParapetOverTheOceanStandsOnRock()
+    {
+        var rock = new CastleRock(Plan, new CastleMason()).Rock;
+        float ground = Plan.recipe.castle.ground;
+        var bare = CastleWard.Brow(Plan).Where(p => rock.Spare(p.x, p.y).Holds(ground - 1f) < 0.7f).ToList();
+        Assert.That(bare, Is.Empty, "the rock may break away under these");
+    }
+
+    [Test]
+    public void TheShopsAreKeptAndTheRoomsAreLit()
+    {
+        Assert.That(Town.Faces.Count, Is.GreaterThan(0));
+        Assert.That(Plan.folk.Count(p => p.room == CastleFolk.Shop), Is.GreaterThan(20));
+        Assert.That(Plan.burning.Count, Is.GreaterThan(40));
+    }
+
+    [Test]
     public void ItIsLighterThanTodaysDearestCityWhereverOneStands()
     {
         const int dearest = 858000;

@@ -94,7 +94,7 @@ public sealed class CastlePlan
     public readonly List<CastleTurning> turning = new();
     public readonly List<CastlePerson> folk = new();
     public readonly List<CastleBeast> beasts = new();
-    public readonly List<Vector3> smokes = new(), lamps = new();
+    public readonly List<Vector3> smokes = new(), lamps = new(), burning = new();
     public readonly List<(Vector2 at, float high)> bushes = new();
     public readonly CastleGround ground;
     public readonly Vector2 middle;

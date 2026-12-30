@@ -69,6 +69,7 @@ public sealed partial class CastleHomes
             m.Use(CastleStuff.Iron, new Color32(46, 38, 32, 255), CastleSeen.Distant);
             face.Flat(from, to, 0.85f, 2.45f, 0.02f);
             Recess(face, from, to, 0.85f, 2.45f, Trade);
+            Keeper(face.P(Mathf.Lerp(from, to, 0.3f + 0.4f * Dice(26)), 0f, -0.42f));
         }
         else
         {
@@ -97,6 +98,10 @@ public sealed partial class CastleHomes
         }
         m.solid = was;
     }
+
+    static readonly string[] Keeping = { "talking, standing", "hands on the hips, standing", "listening, standing", "hailing, standing" };
+
+    void Keeper(Vector3 at) => folk.Within(m, CastleFolk.Shop, at, 24f * (Dice(27) - 0.5f), Dice(28) < 0.55f ? CastleRole.Woman : CastleRole.Man, Keeping[(int)(Dice(29) * 3.99f)], 6.9f, 19.4f);
 
     void Goods(CastleFront face, float from, float to)
     {

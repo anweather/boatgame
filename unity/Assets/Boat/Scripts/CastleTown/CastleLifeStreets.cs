@@ -11,7 +11,7 @@ public sealed partial class CastleLife
         {
             for (float t = 5f; t < w.line.Length - 4f; t += 3.3f)
                 for (int side = -1; side <= 1; side += 2) Kerb(w, t + 0.8f * side, side, n++);
-            int many = Mathf.RoundToInt(w.line.Length / (w.main ? 17f : 34f));
+            int many = Mathf.RoundToInt(w.line.Length / (w.main ? 13f : 34f));
             for (int k = 0; k < many; k++) folk.Goes(w, (k % 2 * 2 - 1) * (0.5f + 0.4f * w.half * Seeded.Unit(35, n, k)), (k + 0.5f * Seeded.Unit(36, n, k)) / many);
         }
         foreach (var (x, z, t) in new[] { (72.5f, -93f, 10f), (189.6f, 19.6f, 200f) }) Loaded(new Vector2(x, z), t);
@@ -41,7 +41,8 @@ public sealed partial class CastleLife
         }
         things.At(p.x, p.y, turn);
         var goods = new CastleGoods(m, n + 900);
-        if (dice < 0.09f && !shop) things.Bench();
+        if (shop && dice < 0.2f) folk.One(p - out_ * (0.75f + 0.3f * more), turn + 180f + 50f * (more - 0.5f));
+        else if (dice < 0.09f && !shop) things.Bench();
         else if (dice < 0.2f && !shop) things.Barrel(0f, 0.05f);
         else if (dice < 0.27f && !shop) things.Crate(0f, 0.05f, 0f, 0.5f + 0.25f * more);
         else if (dice < 0.36f)

@@ -117,6 +117,7 @@ public sealed class CastleFields
         m.solid = false;
         Rows(f, length, wide, 0.95f, 3.1f, CastleSeen.Close, true);
         Rows(f, length, wide, Strip * 0.5f, 7.75f, CastleSeen.Far, false);
+        Rows(f, length, wide, Strip * 0.5f, 3.1f, CastleSeen.Close, false);
         m.solid = true;
     }
 
@@ -133,10 +134,10 @@ public sealed class CastleFields
                 last = next;
                 if (!Grows(mid, out var at)) continue;
                 float tall = Tall * (at.crop == CastleCrop.Wheat ? 1f : 0.82f), y0 = plan.ground.High(from), y1 = plan.ground.High(next), t = 0.86f + 0.28f * at.tone;
-                m.Use(CastleStuff.Corn, at.crop == CastleCrop.Wheat ? new Color32((byte)(196 * t), (byte)(158 * t), (byte)(82 * t), 255) : new Color32((byte)(204 * t), (byte)(178 * t), (byte)(112 * t), 255), when);
+                m.Use(CastleStuff.Corn, at.crop == CastleCrop.Wheat ? new Color32((byte)(205 * t), (byte)(171 * t), (byte)(97 * t), 255) : new Color32((byte)(204 * t), (byte)(178 * t), (byte)(112 * t), 255), when);
                 Vector3 up = new(0.1f, 1f, 0f);
                 if (cards) Card(from, next, y0, y1, tall, up);
-                else Slab(from, next, y0, y1, tall * 0.9f, apart * 0.5f, up);
+                else Slab(from, next, y0, y1, tall * (when == CastleSeen.Far ? 0.9f : 0.74f), apart * 0.5f, up);
             }
         }
     }

@@ -64,6 +64,7 @@ public sealed partial class CastleHouse
 
     void Crown(float x, float z)
     {
+        plan.burning.Add(m.At(x, floor + 3.5f, z));
         m.solid = false;
         m.Use(CastleStuff.Iron, Black, CastleSeen.Close);
         const int many = 10;

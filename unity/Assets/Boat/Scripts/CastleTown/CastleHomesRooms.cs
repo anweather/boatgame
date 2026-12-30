@@ -170,6 +170,7 @@ public sealed partial class CastleHomes
         m.Beam(new Vector3(x, y + 0.9f, z), new Vector3(x, y + 0.25f, z), 0.02f, 0.02f);
         m.Use(CastleStuff.Lamp, new Color32(255, 200, 118, 255), CastleSeen.Close);
         m.Drum(x, z, 0.07f, 0.1f, y, y + 0.24f, 7, 0f, true, true);
+        plan.burning.Add(m.At(x, y - 0.1f, z));
         m.solid = true;
     }
 
