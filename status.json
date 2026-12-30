@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T15:44:57-07:00",
+ "at": "2026-12-30T15:55:07-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,9 +78,9 @@
  },
  "workers": 14,
  "ask": {
-  "title": "Run the phone speed test",
-  "line": "One minute",
-  "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
+  "title": "Restart the test build?",
+  "line": "Say in the chat",
+  "url": "https://claude.ai/code"
  },
  "log": [
   {
@@ -96,9 +96,9 @@
    "url": "https://github.com/anweather/boatgame/tree/perf/fire-and-far-wood/docs/research/speed/fire-and-far-wood"
   },
   {
-   "title": "Waterfalls, round 1",
+   "title": "Waterfalls, no more streaks",
    "line": "See it move",
-   "at": "2026-12-30T14:54:00-07:00",
+   "at": "2026-12-30T15:23:00-07:00",
    "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj"
   },
   {
