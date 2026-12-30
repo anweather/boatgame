@@ -30,8 +30,10 @@ Asks/ShipCity.cs
 Asks/SlipPay.cs
 Asks/TradePlaces.cs
 Asks/VillageAsks.cs
+Between/BetweenOwed.cs
 Between/BetweenSaid.cs
 Between/BetweenTwo.cs
+Between/BetweenTwoMoves.cs
 Between/HandsBetween.cs
 Between/HandsOnThings.cs
 Between/LongCarry.cs
@@ -40,7 +42,10 @@ Between/Shown/BetweenSwitch.cs
 Between/Shown/Plain/BetweenSites.cs
 Between/Shown/Plain/CoalByHand.cs
 Between/Shown/Plain/HandsAt.cs
+Between/Shown/Plain/LooseWays.cs
 Between/Shown/Plain/MastByTwo.cs
+Between/Shown/Plain/ThrowingPlace.cs
+Between/Shown/Plain/WhatItDoes.cs
 BoatPlan/BoatWeight.cs
 BoatPlan/CrewKeys.cs
 BoatPlan/FacesFighting.cs
@@ -1230,7 +1235,9 @@ Land/LampLid.cs
 Land/LampSeen.cs
 Land/LidLampShape.cs
 Land/LooseGrips.cs
+Land/LooseSizes.cs
 Land/Moulds.cs
+Land/Pails.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
 Land/PlantStandShapes.cs

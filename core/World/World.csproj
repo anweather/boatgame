@@ -89,6 +89,8 @@
     <Compile Include="$(Game)Between/HandsOnThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/LongCarry.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/BetweenTwo.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/BetweenTwoMoves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/BetweenOwed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/BetweenSaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/HandsBetween.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/CoalByHand.cs" Link="Game/%(Filename)%(Extension)" />
@@ -97,6 +99,9 @@
     <Compile Include="$(Game)Between/Shown/BetweenSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/HomeSites.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/HandsAt.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/ThrowingPlace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/LooseWays.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/WhatItDoes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/ClothWing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/WingDay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/WingText.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1037,6 +1042,8 @@
     <Compile Include="$(Game)Land/VillageLayout.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LooseGrips.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LooseSizes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Pails.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Strewn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FlotsamFloat.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Haul.cs" Link="Game/%(Filename)%(Extension)" />

@@ -79,7 +79,7 @@ public class UsesOnTheLineTests
                 var crew = new[] { p.Body, other.SeenAt(now - Late - 0.05) };
                 p.things.Step(now, crew, flat);
                 does(p, other, now);
-                p.hands.Step(p.things, new HandsSeen { left = p.left, right = p.right, freeLeft = true, freeRight = true, able = true, eyes = p.at + Vector3.up * 1.6f, look = p.look, body = p.Body }, now);
+                p.hands.Step(p.things, new HandsSeen { left = p.left, right = p.right, freeLeft = true, freeRight = true, eyes = p.at + Vector3.up * 1.6f, look = p.look, body = p.Body }, now);
                 p.coal?.Step(now, Dt, p.Body, Quaternion.Euler(0f, p.yaw, 0f) * Vector3.forward);
                 p.mast?.Step(now, crew);
             }

@@ -649,6 +649,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         var things = LooseThings.Instance;
         if (things == null) return;
+        if (things.Rule != null)
+        {
+            if (loose.Count > 0) loose.Clear();
+            SharePulls();
+            return;
+        }
         int n = things.All.Count;
         bool same = loose.Count == n;
         for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].Value.id == things.All[i].Id;
@@ -666,6 +672,11 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                     || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f
                     || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = new ForceNetworkSerializeByMemcpy<LooseShared>(now);
             }
+        SharePulls();
+    }
+
+    void SharePulls()
+    {
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;
@@ -678,12 +689,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         var things = LooseThings.Instance;
         if (things == null) return;
         listed.Clear();
-        for (int i = 0; i < loose.Count; i++)
+        for (int i = 0; i < loose.Count && things.Rule == null; i++)
         {
             listed.Add(loose[i].Value.id);
             things.Follow(loose[i].Value);
         }
-        things.FollowGone(listed);
+        if (things.Rule == null) things.FollowGone(listed);
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;

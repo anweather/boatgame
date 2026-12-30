@@ -20,7 +20,7 @@ public class HandsBetweenTests
 
     static HandsSeen Seen(bool left, bool right) => new()
     {
-        left = left, right = right, freeLeft = true, freeRight = true, able = true, eyes = new Vector3(0f, 1.6f, 0f), look = look,
+        left = left, right = right, freeLeft = true, freeRight = true, eyes = new Vector3(0f, 1.6f, 0f), look = look,
         body = new HandsOfOne { chest = new Vector3(0f, 1.1f, 0f), left = new Vector3(-0.27f, 1.1f, 0.5f), right = new Vector3(0.27f, 1.1f, 0.5f) },
     };
 
@@ -110,7 +110,7 @@ public class HandsBetweenTests
         For(0.5, true, false);
         Assert.That(x.Held, Is.True);
         var down = Seen(true, true);
-        down.able = false;
+        down.at = HandsAre.Helpless;
         hands.Step(all, down, now);
         Assert.That(x.Held, Is.False);
     }

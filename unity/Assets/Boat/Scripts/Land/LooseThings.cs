@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck; a torch stands in its place on the dock's head or the rack by the fire, or in the ground, or upright on a deck, and burns by Torches' rules (B83); a mould let go looking at a mound stamps a castle on it and lies beside it (B99, Sandcastles). In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame. Each thing fades to nothing at a line set by its size (F51, SmallLevels.LineOf, SmallStandIns), aboard a boat too, apart from the boat's own stand-ins.
+// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck; a torch stands in its place on the dock's head or the rack by the fire, or in the ground, or upright on a deck, and burns by Torches' rules (B83); a mould let go looking at a mound stamps a castle on it and lies beside it (B99, Sandcastles). In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame. With Rule filled (-between-two) who has a thing and where it flies is the one rule's (Between/), asked and told there, and this keeps only its places (LooseThingsByRule). Each thing fades to nothing at a line set by its size (F51, SmallLevels.LineOf, SmallStandIns), aboard a boat too, apart from the boat's own stand-ins.
 public partial class LooseThings : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -10,7 +10,7 @@ public partial class LooseThings : MonoBehaviour
 
     public const int FirstBundle = 100;
     public const float TakeWithin = 0.4f, TossedTo = 1.2f, StaleHeldFor = 1.5f;
-    public const float RolledSailLength = 1.6f, RolledSailThick = 0.24f, OldSailMass = 10f, WovenSailMass = 15f, FitWithin = 1.5f;
+    public const float RolledSailLength = LooseSizes.SailLong, RolledSailThick = LooseSizes.SailThick, OldSailMass = 10f, WovenSailMass = 15f, FitWithin = 1.5f;
 
     public static LooseThings Instance { get; private set; }
 
@@ -389,6 +389,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Lamp => FirstLamp.High * 0.4f,
         LooseKind.BlueKite => CarriedParts.ReelThick * 0.5f,
         LooseKind.SaltCake => CarriedParts.SaltHigh * 0.5f,
+        LooseKind.Bucket or LooseKind.Basket or LooseKind.Egg => Pails.Lies(x.Kind),
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => FoundThings.Size(x.Kind).thick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };
@@ -453,6 +454,11 @@ public partial class LooseThings : MonoBehaviour
 
     public void TakeInHand(Loose x, int hand)
     {
+        if (Rule != null)
+        {
+            Rule.Take(x, hand);
+            return;
+        }
         OffBoat(x);
         if (x.Solid != null) x.Solid.enabled = false;
         x.Slot = -1;
@@ -476,6 +482,7 @@ public partial class LooseThings : MonoBehaviour
                 x.gameObject.SetActive(x.State != LooseState.Used);
                 if (x.State == LooseState.Used) continue;
             }
+            if (x.State == LooseState.Thrown || Rule != null && x.IsTimber && x.State == LooseState.Held) continue;
             if (x.IsTimber)
             {
                 if (x.State == LooseState.Held) PoseTimber(x, keeper, cam);
@@ -511,13 +518,17 @@ public partial class LooseThings : MonoBehaviour
             foreach (var other in Crews.Shared)
                 if (Crews.Alive(other) && !other.IsOwner && other.Who == x.Who) holder = other;
             if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.Deck != null ? Heading(holder.Deck) : 0f), 0f));
-            else if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
+            else if (keeper && Rule == null) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
         }
         if (keeper) FireAndWater();
         if (s == null) return;
-        if (building) PartHands(s, cam, keeper);
-        TimberHands(s, cam, keeper);
-        FlaxHands(s, cam, keeper);
+        if (Rule != null) HandsByRule(s, cam, keeper, building);
+        else
+        {
+            if (building) PartHands(s, cam, keeper);
+            TimberHands(s, cam, keeper);
+            FlaxHands(s, cam, keeper);
+        }
         Ladens(s, cam);
     }
 
@@ -534,6 +545,8 @@ public partial class LooseThings : MonoBehaviour
         foreach (var x in All)
             if (x != null && x.IsParcel && !x.Wet) x.Wet = x.transform.position.y < theSea.HeightAt(x.transform.position);
     }
+
+    static bool OnTheMove(Loose x) => x != null && (x.State is LooseState.Held or LooseState.Thrown);
 
     void Burn()
     {
@@ -578,7 +591,7 @@ public partial class LooseThings : MonoBehaviour
             for (int k = 0; !lit && k < Torch.All.Count; k++)
             {
                 var other = Torch.All[k];
-                lit = other != t && other.Flame >= Torches.LightsFrom && (x.State == LooseState.Held || (other.Thing != null && other.Thing.State == LooseState.Held)) && Torches.Near(head, other.Head, Torches.TorchWithin);
+                lit = other != t && other.Flame >= Torches.LightsFrom && (OnTheMove(x) || OnTheMove(other.Thing)) && Torches.Near(head, other.Head, Torches.TorchWithin);
             }
             if (!lit) continue;
             t.Flame = 1f;
