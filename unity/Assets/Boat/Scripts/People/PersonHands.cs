@@ -27,6 +27,7 @@ public static class PersonHands
         HandJob.Steady => (0.1f, -0.04f),
         HandJob.Rail => (0.3f, -0.12f),
         HandJob.RailHard => (0.2f, -0.05f),
+        HandJob.OnTheRudder => (0.16f, 0f),
         HandJob.Asleep => (0.3f, 0.75f),
         HandJob.Nods => (0.16f, 0.62f),
         HandJob.Bears => (0.36f, -0.24f),

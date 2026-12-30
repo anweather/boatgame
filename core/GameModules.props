@@ -741,17 +741,26 @@
     <GameModuleFile Include="$(Game)Talk/FirstHour.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                         Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HandFirst.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HowTimePasses.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/KnownHere.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Murmur.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Needs.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/OwnWords.cs"                                     Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerSeats.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerSeen.cs"                                Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerSpeaks.cs"                              Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerTold.cs"                                Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerVoyage.cs"                              Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerWords.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PeopleLines.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PeopleSettings.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PersonDay.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SaidOfTheBoard.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/SeaSight.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Singers.cs"                                      Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/SomebodyComesSwitch.cs"                          Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenBook.cs"                                   Module="talk" />
@@ -764,7 +773,6 @@
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                       Module="talk" />
-    <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/ThreeHours.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownCall.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                   Module="talk" />
@@ -2943,6 +2951,9 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomeApart.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Nights.cs"                                  Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PassengerAlive.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PassengerPlaces.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PassengersKept.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/PeakTold.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeBody.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeFolk.cs"                           Module="city" />
@@ -3300,6 +3311,7 @@
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/ShoreSignCards.cs"                           Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/ShoresHeard.cs"                              Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/SightsFromTheRaft.cs"                        Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/PassageSigns.cs"                         Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/WayPassage.cs"                           Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/WayRaft.cs"                              Module="crossing" />

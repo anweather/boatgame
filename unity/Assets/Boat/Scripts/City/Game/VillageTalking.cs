@@ -63,7 +63,7 @@ public sealed class VillageTalking
         bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(hour);
         for (int i = 0; i < stands.Length; i++)
         {
-            var n = shown.Now(i, t, null);
+            var n = PassengersKept.Now.Away(alive, i) ? default : shown.Now(i, t, null);
             var p = alive.Folk.people[i];
             var parts = alive.Folk.Day(p, alive.day).parts;
             int part = parts.FindIndex(x => hour >= x.from && hour < x.to);

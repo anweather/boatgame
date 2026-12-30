@@ -51,6 +51,7 @@ public static class ActsAboard
         Rest("at the rail", HandJob.Rail, PersonThing.None, 7f, FaceShape.Listening, 0.2f, false, St);
         Rest("holding on", HandJob.RailHard, PersonThing.None, PersonActs.Rests, FaceShape.Worry, 0.35f, true, St);
         Rest("pointing out to sea", HandJob.Point, PersonThing.None, 5f, FaceShape.Surprise, 0.4f, false, St, Se, Fl);
+        Rest("a hand on the rudder", HandJob.OnTheRudder, PersonThing.None, 4f, FaceShape.Smile, 0.5f, true, Fl);
         Rest("asleep", HandJob.Curl, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Posture.Curled);
         Rest("asleep on the knees", HandJob.Asleep, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Up);
         Rest("nodding off", HandJob.Nods, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Se);

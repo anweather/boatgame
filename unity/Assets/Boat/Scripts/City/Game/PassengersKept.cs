@@ -1,0 +1,42 @@
+// Who of the two villages is along on the raft or has been put ashore over the water (-somebody-comes; PassengerTold), kept here for whoever draws the villages, writes the save or opens one: whoever is not at home is not seen or spoken to there (Away), and whoever they came for looks at them while they meet (LooksAt). Nobody is along, and nothing is written, without the switch.
+public sealed class PassengersKept
+{
+    public static readonly PassengersKept Now = new();
+    static readonly int[] own = { NearVillageFolk.Keo, HomeCast.Famer }, kin = { HomeCast.Rar, NearVillageFolk.Isako }, waits = { NearVillageFolk.Hano, HomeCast.Zer };
+
+    public PassengerTold told = PassengerTold.Fresh();
+    public string loaded;
+    public readonly UnityEngine.Vector3?[] faces = new UnityEngine.Vector3?[PassengerWords.Many];
+    public readonly bool[] meets = new bool[PassengerWords.Many];
+    public bool on = SomebodyComesSwitch.On;
+
+    public string Saved => !on ? "" : loaded ?? told.Text();
+
+    public static int IndexOf(int who) => own[who];
+
+    public static int MeetsThem(int who, int shore) => shore == PassengerTold.KinShore(who) ? kin[who] : waits[who];
+
+    public int OwnOf(int village, int person)
+    {
+        for (int who = 0; who < PassengerWords.Many; who++)
+            if (village == PassengerTold.OwnShore(who) && own[who] == person) return who;
+        return -1;
+    }
+
+    public bool Away(LiveVillage village, int person) => on && village is HomeVillageAlive or NearVillageAlive && OwnOf(village.Number, person) is var who and >= 0 && told.AwayFromHome(who);
+
+    public UnityEngine.Vector3? LooksAt(LiveVillage village, int person)
+    {
+        for (int who = 0; on && who < PassengerWords.Many; who++)
+            if (meets[who] && village.Number == told.all[who].shore && MeetsThem(who, told.all[who].shore) == person) return faces[who];
+        return null;
+    }
+
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Reset()
+    {
+        (Now.told, Now.loaded) = (PassengerTold.Fresh(), null);
+        System.Array.Clear(Now.faces, 0, Now.faces.Length);
+        System.Array.Clear(Now.meets, 0, Now.meets.Length);
+    }
+}

@@ -357,6 +357,9 @@ City/Game/NetFloatsRide.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
 City/Game/Nights.cs
+City/Game/PassengerAlive.cs
+City/Game/PassengerPlaces.cs
+City/Game/PassengersKept.cs
 City/Game/Peak/PeakTold.cs
 City/Game/Peak/RopeGround.cs
 City/Game/Peak/RopeLines.cs
@@ -428,6 +431,7 @@ Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
 Crossing/ShoresHeard.cs
+Crossing/SightsFromTheRaft.cs
 Crossing/Way/PassageSigns.cs
 Crossing/Way/WayPassage.cs
 Crossing/Way/WayRaft.cs
@@ -2337,9 +2341,17 @@ Talk/HomeAgain.cs
 Talk/KnownHere.cs
 Talk/Murmur.cs
 Talk/Needs.cs
+Talk/PassengerSeats.cs
+Talk/PassengerSeen.cs
+Talk/PassengerSpeaks.cs
+Talk/PassengerTold.cs
+Talk/PassengerVoyage.cs
+Talk/PassengerWords.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
+Talk/SeaSight.cs
+Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs

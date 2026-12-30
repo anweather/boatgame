@@ -166,6 +166,7 @@ public sealed class SomebodyKnows : MonoBehaviour
             return;
         }
         Isles = laying.Result;
+        if (SomebodyComesSwitch.On) SeaSights.Here.near = Isles.FromTheRaft(book, () => OnTheWay?.Things).Near;
         OnTheWay = SeaOnTheWaySwitch.On ? new SeaLaidNear(Isles, WindBelts.For(Isles.seed, Pace.Settings)) : null;
         laying = null;
     }

@@ -81,6 +81,7 @@ public partial class PauseMenu
             between = Shared.Between.loaded ?? Shared.Between.text?.Invoke() ?? "",
             seaLion = SeaLionKept.Now.Saved,
             hens = HensKept.Now.Saved,
+            along = PassengersKept.Now.Saved,
             shores = ShoresKept.Saved,
             farTowns = FarTownsKept.Saved,
             railPegs = BoatRailPeg.Saved(),
