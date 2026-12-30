@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { cacheOf, citiesChosen, filesIn, homeStands, islesIn, paintingsIn, paintingsOf, shapesIn, shipCities, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
+import { cacheOf, citiesChosen, filesIn, firstIslandsKept, homeStands, islesIn, paintingsIn, paintingsOf, shapesIn, shipCities, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
 
 const standIn = `
 const fs = require('fs'), path = require('path');
@@ -119,6 +119,16 @@ test('the quiet after the cay stands is not taken for the end: home, made long a
   const start = () => { rmSync(log, { force: true }); return spawn(process.execPath, ['-e', slowHome, cache, shipped, log], { stdio: 'ignore' }); };
   const { files } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log), quietMs: 400, mostMs: 4000 });
   assert.deepEqual(files.map((f) => f.name), ['cay.rock', 'home.rock']);
+});
+
+test('the first islands are kept once the log says so', (t) => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'first-islands-')), log = path.join(folder, 'log');
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  assert.equal(firstIslandsKept(log), false);
+  writeFileSync(log, 'ISLAND RAISED High');
+  assert.equal(firstIslandsKept(log), false);
+  writeFileSync(log, 'ISLAND RAISED High\nISLANDS kept ahead: 537067520, 536936432, in 9.1 s');
+  assert.equal(firstIslandsKept(log), true);
 });
 
 const city = `

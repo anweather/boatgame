@@ -36,6 +36,20 @@ public static class InParts
         }
     }
 
+    public static IEnumerable Cornered<T>(Mesh mesh, VertexAttributeDescriptor[] layout, T[] corners, FrameTurn turn) where T : struct
+    {
+        mesh.SetVertexBufferParams(corners.Length, layout);
+        foreach (var (from, count) in HandedOver.Slices(corners.Length, UnsafeUtility.SizeOf<T>()))
+        {
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
+            mesh.SetVertexBufferData(corners, from, from, count, 0, Quick);
+        }
+    }
+
     public static IEnumerable Indexed(Mesh mesh, int[] tris, Bounds bounds, FrameTurn turn)
     {
         mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);

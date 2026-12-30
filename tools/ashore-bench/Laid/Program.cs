@@ -22,8 +22,11 @@ public static class Program
         if (args.Length > 2 && args[0] == "brooks-wait") return BrooksSeen.Wait(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args.Length > 2 && args[0] == "brooks") return BrooksSeen.Say(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args[0] == "stand-list") return StandWait.List(int.Parse(args[1]));
-        if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"));
-        if (args[0] == "stand-held") return StandWait.Left(int.Parse(args[1]), args[2].Split(','), args.Contains("--wait"));
+        if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"), args.Contains("--kept"));
+        if (args[0] == "stand-held") return StandWait.Left(int.Parse(args[1]), args[2].Split(','), args.Contains("--wait"), args.Contains("--kept"));
+        if (args[0] == "stand-again") return StandWait.Again(int.Parse(args[1]), args[2].Split(','), args.Contains("--steps"), args.Contains("--rounds") ? int.Parse(args[Array.IndexOf(args, "--rounds") + 1]) : 3);
+        if (args[0] == "stand-raise") return StandWait.Raised(int.Parse(args[1]), args[2].Split(','), args.Contains("--pieces"), args.Contains("--was"));
+        if (args[0] == "stand-disk") return StandWait.Weighed(int.Parse(args[1]), int.Parse(args[2]), args.Contains("--every") ? int.Parse(args[Array.IndexOf(args, "--every") + 1]) : 1);
         if (args[0] == "stand-kept") return StandWait.Kept(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "stand-play") return StandWait.Play(int.Parse(args[1]), int.Parse(args[2]), args[3] == "flown");
         if (args[0] == "stand-steps") return StandWait.Steps(int.Parse(args[1]), args[2].Split(','));
@@ -47,6 +50,7 @@ public static class Program
             BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
             return ForestCounted.Said(args);
         }
+        if (args[0] == "isle-where") return Where.Isle(int.Parse(args[1]), int.Parse(args[2]), args[3].Split(','));
         if (args[0] == "cay-where")
         {
             Where.Cay(int.Parse(args[1]));

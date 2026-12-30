@@ -1,0 +1,9 @@
+fair
+isle pines-small 22580 9742 150 60 0
+isle pines-steep 29658 17732 700 60 0
+isle moor 60183 47487 450 60 0
+see moor-beach 120.3 2.3 371.5 -8.4 68.0 127.6 60 12
+isle home -726 192 1549 60 -69
+see village 1549.4 5.2 -68.6 1648.2 5.2 -52.9 60 10.5
+see village-back 1549.4 5.2 -68.6 1450.6 5.2 -84.3 60 10.5
+isle pines-small-again 22580 9742 150 60 0

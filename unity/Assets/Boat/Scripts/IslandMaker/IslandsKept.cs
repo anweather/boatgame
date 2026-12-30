@@ -1,4 +1,4 @@
-// The island cache (T124): an island shaped and settled (its sites and its city's plan) is fixed by its recipe, its grant, the city's order and the island maker's code, so it is kept in a file in `Folder` under the code's fingerprint and read back the next time instead of made again. A file of another fingerprint, one that will not read, or none, and the island is made as before and kept; nothing else reads the folder, so deleting it loses nothing.
+// The island cache (T124): an island shaped and settled (its sites and its city's plan) is fixed by its recipe, its grant, the city's order and the island maker's code, so it is kept in a file in `Folder` under the code's fingerprint and read back the next time instead of made again. A file of another fingerprint, one that will not read, or none, and the island is made as before and kept; nothing else reads the folder, so deleting it loses nothing. Past MostBytes the one longest since it was made goes first.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,6 +10,7 @@ using UnityEngine;
 public static class IslandsKept
 {
     public const string Extension = ".island";
+    public const long MostBytes = 160L << 20;
     const int Magic = 0x4b534c49, Version = 1;
 
     static (string own, string shipped) folders;
@@ -202,7 +203,7 @@ public static class IslandsKept
 
     static void Keep(string path, string print, IslandShape shape, IslandSites sites)
     {
-        string temp = path + "." + Guid.NewGuid().ToString("N") + ".part";
+        string temp = path + "." + Guid.NewGuid().ToString("N") + RockKept.HalfWritten;
         try
         {
             var bytes = Bytes(print, shape, sites);
@@ -215,6 +216,7 @@ public static class IslandsKept
             File.WriteAllBytes(temp, bytes);
             if (File.Exists(path)) File.Delete(temp);
             else File.Move(temp, path);
+            RockKept.LetTheOldestGo(dir, Extension, MostBytes);
         }
         catch (Exception e)
         {

@@ -107,7 +107,7 @@ public sealed class VillageShade : MonoBehaviour
         for (int k = 0; k < materials.Length; k++)
             foreach (var part in (k == 0 ? tris : sheets).Raise(root, "Shade, joined", materials[k]))
             {
-                part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                if (part != null) part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 yield return null;
             }
         Ready = true;

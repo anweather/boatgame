@@ -172,7 +172,7 @@ export function namedKeywords(texts) {
   return named;
 }
 
-export function placer(unity, packages, root) {
+export function placer(unity, packages, root, ownIncludes = null) {
   const inProject = (name) => {
     const m = /^Packages\/([^/]+)\/(.+)$/.exec(name);
     if (m) return packages.has(m[1]) ? path.join(packages.get(m[1]), m[2]) : null;
@@ -181,7 +181,7 @@ export function placer(unity, packages, root) {
   const kept = new Map();
   return (name, from) => {
     const key = `${path.dirname(from)}|${name}`;
-    if (!kept.has(key)) kept.set(key, [name.startsWith('Packages/') ? null : path.resolve(root, path.dirname(from), name), inProject(name)].find((f) => f && existsSync(f)) ?? null);
+    if (!kept.has(key)) kept.set(key, [name.startsWith('Packages/') ? null : path.resolve(root, path.dirname(from), name), inProject(name), ownIncludes && path.join(ownIncludes, path.basename(name))].find((f) => f && existsSync(f)) ?? null);
     return kept.get(key);
   };
 }
@@ -278,10 +278,11 @@ export async function compileShaders({ unity, root, data, cache, packages, versi
   if (!compiler) throw new Error(`no shader compiler of Microsoft's under ${data}`);
   const list = path.join(cache, 'packages.json'), folder = path.join(cache, 'shaders'), byName = new Map(packages.map((p) => [p.name, p.folder]));
   mkdirSync(path.join(folder, 'whole'), { recursive: true });
-  writeFileSync(list, JSON.stringify(Object.fromEntries(packages.map((p) => [p.name, slashed(p.folder)]))));
+  const ownIncludes = ['Resources/CGIncludes', 'CGIncludes'].map((f) => path.join(data, f)).find((f) => existsSync(f)) ?? null;
+  writeFileSync(list, JSON.stringify(Object.fromEntries([...packages.map((p) => [p.name, slashed(p.folder)]), ...(ownIncludes ? [['CGIncludes', slashed(ownIncludes)]] : [])])));
   const byWine = olderOnly ? olderUnderWine(cache) : null, older = byWine?.dll ?? olderCompiler(data), asked = machinesAsked(older, olderOnly);
   if (olderOnly && !older) throw new Error('no older compiler of Microsoft\'s here');
-  const place = placer(unity, byName, root), world = worldOf(unity, files), reads = new Map();
+  const place = placer(unity, byName, root, ownIncludes), world = worldOf(unity, files), reads = new Map();
   const shaders = files.filter((f) => /\.(shader|compute)$/.test(f) && f.startsWith('Assets/')).map((f) => `unity/${f}`).filter((f) => !only || only.some((o) => f.includes(o)));
   const tool = hashOf(readFileSync(import.meta.filename), readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), unityNumber = version.replace(/[a-z].*/, '').split('.').map(Number);
   const faults = new Map(), counted = { shaders: shaders.length, passes: 0, variants: 0, compiled: 0, taken: 0, partly: new Set(), times: [], older: Boolean(older) }, waiting = [];

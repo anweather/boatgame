@@ -10,7 +10,9 @@ static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 
 
 float4 _FarTreeShade;
 #if defined(CUT_CROWNED)
+#ifndef BOAT_PLANTS_TOGETHER
 float4 _LeafCrown, _LeafLets;
+#endif
 
 half CutOwnShade(float3 p, float4x4 place, float3 toSun)
 {

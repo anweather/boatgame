@@ -31,6 +31,7 @@ public sealed class SurfStep : RaisingStep
     static readonly int BedId = Shader.PropertyToID("_SeaBed"), BedRectId = Shader.PropertyToID("_SeaBedRect"), ShoreWayId = Shader.PropertyToID("_SeaShoreWay");
 
     public override int MakeOrder => 5;
+    public override bool MadeBeside => true;
     public override int RaiseOrder => 60;
 
     public override void Begin(Islands islands)
@@ -56,7 +57,7 @@ public sealed class SurfStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        (g.shore, g.shoreWays) = ShoreField.Make(BrokenCliffsStep.Shoals(island), island.n, island.step, island.plan.reefAt > 0f || island.plan.laid is { Reefed: true });
+        (g.shore, g.shoreWays) = ShoreKept.Of(island.Kept, BrokenCliffsStep.Shoals(island), island.n, island.step, island.plan.reefAt > 0f || island.plan.laid is { Reefed: true });
         g.streams = GravelFine.OverTheSea(island.plan.made, island.heights, island.n, island.step, island.plan.half);
         g.floor = SeaFloorLies.Of(island.plan.made as ILeftByWater, island.heights, island.n, island.step, island.plan.half);
         if (g.floor != null)
@@ -138,7 +139,7 @@ public sealed class SurfStep : RaisingStep
         bool drawnHere = false;
         foreach (var b in islands.Raised)
         {
-            if (b.owner == null || b.Of<Made>().map == null) continue;
+            if (b.owner == null || !b.Stands || b.Of<Made>().map == null) continue;
             drawnHere |= b == drawn.island;
             float away = Away(b, at);
             if (away < nearestAt)

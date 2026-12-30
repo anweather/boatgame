@@ -333,10 +333,11 @@ Shader "Boat/Grass"
                     GrassTipIn(on, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, float2(h - slab * covered * k, slab * covered), thinner, grow, tuft, nearPath, fourCells, best);
                     GrassTipIn(on, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, float2(h - slab * covered * k, slab * covered), thinner, grow, tuft, nearPath, fourCells, best);
                 }
-                bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 #if defined(GROUND_UNDERFOOT)
+                const bool mat = false;
                 float matShare = 0.0, blades = best.inside;
                 #else
+                bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float3 verge = PathVergeAt(q, pathHere);
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
                 [branch] if (mat && matShare < GrassMatWhole)

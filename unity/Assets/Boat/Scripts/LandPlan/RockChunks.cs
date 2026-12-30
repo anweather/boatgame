@@ -75,6 +75,28 @@ public sealed class CliffChunks : RockChunks
     readonly bool columns;
     public readonly bool worn;
 
+    public CliffChunks(BrokenCliffs of, int[] told)
+    {
+        columns = of.Columned;
+        for (int level = 0, from = 0; level < CliffKey.Levels; from += 1 + 3 * told[from], level++)
+        {
+            var keys = new CliffKey[told[from]];
+            for (int k = 0; k < keys.Length; k++) keys[k] = new CliffKey(level, told[from + 1 + 3 * k], told[from + 2 + 3 * k], told[from + 3 + 3 * k]);
+            List(level, keys);
+        }
+    }
+
+    public int[] Told()
+    {
+        var all = new List<int>();
+        for (int level = 0; level < CliffKey.Levels; level++)
+        {
+            all.Add(At(level).Count);
+            foreach (var key in At(level)) all.AddRange(new[] { key.x, key.y, key.z });
+        }
+        return all.ToArray();
+    }
+
     public CliffChunks(BrokenCliffs of)
     {
         columns = of.Columned;

@@ -1,4 +1,4 @@
-// Files of long sums worked out once (#1708), each a few arrays packed, named by a print of all they were made from (WorkKept says of what), so a file is right or is not found: Read hands one back, from the player's own folder (Folder; none, and nothing is kept) or from those that came with the game (Shipped), Write puts one in the player's own, and the oldest go past MostBytes. RockWorked is what an island's broken rock is after its long sums: which trees and ways lost their hold, the pits filled, what fell, how deep it lies behind the old face. Nothing that goes wrong with a file is more than an island made as if there were none.
+// Files of long sums worked out once (#1708), each a few arrays packed, named by a print of all they were made from (WorkKept says of what), so a file is right or is not found: Read hands one back, from the player's own folder (Folder; none, and nothing is kept) or from those that came with the game (Shipped), Write puts one in the player's own, and the oldest go past MostBytes. RockWorked is what an island's broken rock is after its long sums: which trees and ways lost their hold, the pits filled, what fell, how deep it lies behind the old face, its foot (RockFeet). Nothing that goes wrong with a file is more than an island made as if there were none.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,35 +15,46 @@ public sealed class RockWorked
     public uint[] fell;
     public int[] blockAt;
     public short[] blocks;
+    public RockFeet feet;
 }
 
 public static class RockKept
 {
-    public const int Version = 3;
-    public const long MostBytes = 200L << 20;
+    public const int Version = 4;
+    public const long MostBytes = 512L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
 
     sealed class Places
     {
         public readonly string own, shipped;
+        public readonly Func<DateTime> now;
 
-        public Places(string own, string shipped) => (this.own, this.shipped) = (own, shipped);
+        public Places(string own, string shipped, Func<DateTime> now) => (this.own, this.shipped, this.now) = (own, shipped, now);
     }
 
-    static Places at = new(null, null);
+    static Places at = new(null, null, null);
 
     public static string Folder
     {
         get => System.Threading.Volatile.Read(ref at).own;
-        set => System.Threading.Volatile.Write(ref at, new Places(value, Shipped));
+        set => System.Threading.Volatile.Write(ref at, new Places(value, Shipped, Now));
     }
 
     public static string Shipped
     {
         get => System.Threading.Volatile.Read(ref at).shipped;
-        set => System.Threading.Volatile.Write(ref at, new Places(Folder, value));
+        set => System.Threading.Volatile.Write(ref at, new Places(Folder, value, Now));
     }
+
+    public static Func<DateTime> Now
+    {
+        get => System.Threading.Volatile.Read(ref at).now;
+        set => System.Threading.Volatile.Write(ref at, new Places(Folder, Shipped, value));
+    }
+
+    public static int Refused;
+    public static string LastRefusal;
 
     public struct Print
     {
@@ -55,7 +66,11 @@ public static class RockKept
         {
             Add(all?.Length ?? -1);
             if (all == null) return;
-            var bytes = MemoryMarshal.AsBytes(all.AsSpan());
+            Add(MemoryMarshal.AsBytes<T>(all.AsSpan()));
+        }
+
+        internal void Add(ReadOnlySpan<byte> bytes)
+        {
             var longs = MemoryMarshal.Cast<byte, ulong>(bytes);
             foreach (ulong v in longs) Mix(v);
             for (int k = longs.Length * 8; k < bytes.Length; k++) Mix(bytes[k]);
@@ -82,6 +97,8 @@ public static class RockKept
             }
         }
 
+        internal ulong Sum => a ^ b;
+
         public string Said() => a.ToString("x16") + b.ToString("x16").Substring(0, 8);
     }
 
@@ -95,14 +112,16 @@ public static class RockKept
         {
             if (!File.Exists(path)) return false;
             using var whole = Unpacked(path);
+            if (own) SeenNow(path);
             using var r = new BinaryReader(whole);
             if (r.ReadInt32() != Magic || r.ReadInt32() != Version || r.ReadString() != print) return false;
             read(r);
             if (r.ReadInt32() != Magic) throw new InvalidDataException(path + " ends short");
             return true;
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            Refuse(e);
             if (own) LetGo(path);
             return false;
         }
@@ -118,46 +137,107 @@ public static class RockKept
         return whole;
     }
 
-    public static void Write(string print, Action<BinaryWriter> write)
+    public static byte[] Bytes(string print) => BytesIn(Folder, print, true) ?? BytesIn(Shipped, print, false);
+
+    static byte[] BytesIn(string at, string print, bool own)
     {
-        if (Folder is not { } at) return;
-        string path = Path.Combine(at, print + Extension), part = path + "." + Guid.NewGuid().ToString("N") + ".part";
+        if (at == null) return null;
+        string path = Path.Combine(at, print + Extension);
         try
         {
-            Directory.CreateDirectory(at);
-            using (var file = File.Create(part))
-            using (var packed = new GZipStream(file, CompressionLevel.Fastest))
-            using (var w = new BinaryWriter(new BufferedStream(packed, 1 << 17)))
-            {
-                w.Write(Magic);
-                w.Write(Version);
-                w.Write(print);
-                write(w);
-                w.Write(Magic);
-            }
-            if (File.Exists(path)) File.Delete(part);
-            else File.Move(part, path);
-            LetTheOldestGo(at);
+            if (!File.Exists(path)) return null;
+            var all = File.ReadAllBytes(path);
+            if (own) SeenNow(path);
+            return all;
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            LetGo(part);
+            Refuse(e);
+            return null;
         }
     }
 
-    static void LetTheOldestGo(string at)
+    static void SeenNow(string path)
     {
-        var all = new List<FileInfo>(new DirectoryInfo(at).GetFiles("*" + Extension));
-        all.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+        if (Now is not { } now) return;
+        try { File.SetLastWriteTime(path, now()); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    public static ulong SumOf(byte[] bytes, int at, int count)
+    {
+        var sum = Print.New();
+        sum.Add(count);
+        sum.Add(new ReadOnlySpan<byte>(bytes, at, count));
+        return sum.Sum;
+    }
+
+    public static void WriteBytes(string print, byte[] all) => Placed(print, true, file => file.Write(all, 0, all.Length));
+
+    public static void Write(string print, Action<BinaryWriter> write) => Placed(print, false, file =>
+    {
+        using var packed = new GZipStream(file, CompressionLevel.Fastest);
+        using var w = new BinaryWriter(new BufferedStream(packed, 1 << 17));
+        w.Write(Magic);
+        w.Write(Version);
+        w.Write(print);
+        write(w);
+        w.Write(Magic);
+    });
+
+    static void Placed(string print, bool anew, Action<Stream> write)
+    {
+        if (Folder is not { } at) return;
+        string path = Path.Combine(at, print + Extension), part = path + "." + Guid.NewGuid().ToString("N") + HalfWritten;
+        try
+        {
+            Directory.CreateDirectory(at);
+            using (var file = File.Create(part)) write(file);
+            if (anew && File.Exists(path)) File.Delete(path);
+            if (File.Exists(path)) File.Delete(part);
+            else File.Move(part, path);
+            LetTheOldestGo(at, Extension, MostBytes);
+        }
+        catch (Exception e)
+        {
+            LetGo(part);
+            Refuse(e);
+        }
+    }
+
+    public const string HalfWritten = ".part";
+    public static readonly TimeSpan HalfWrittenFor = TimeSpan.FromDays(1);
+
+    public static void LetTheOldestGo(string at, string extension, long most)
+    {
+        var all = new List<(string path, DateTime seen, long bytes)>();
+        foreach (var f in new DirectoryInfo(at).GetFiles("*" + extension))
+            if (Weighed(f) is { } one) all.Add(one);
+        all.Sort((a, b) => b.seen.CompareTo(a.seen));
         long held = 0;
-        foreach (var f in all)
-            if ((held += f.Length) > MostBytes) f.Delete();
+        foreach (var (path, _, bytes) in all)
+            if ((held += bytes) > most) LetGo(path);
+        if (all.Count == 0) return;
+        foreach (var f in new DirectoryInfo(at).GetFiles("*" + HalfWritten))
+            if (Weighed(f) is { } half && all[0].seen - half.seen > HalfWrittenFor) LetGo(half.path);
+    }
+
+    static (string path, DateTime seen, long bytes)? Weighed(FileInfo f)
+    {
+        try { return (f.FullName, f.LastWriteTimeUtc, f.Length); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
     static void LetGo(string path)
     {
         try { File.Delete(path); }
-        catch (Exception) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    internal static void Refuse(Exception e)
+    {
+        System.Threading.Interlocked.Increment(ref Refused);
+        LastRefusal = e.Message;
     }
 
     public static void Put<T>(this BinaryWriter w, T[] all) where T : unmanaged

@@ -85,7 +85,8 @@ static unsafe class Shaders
         }
         if (File.Exists(name)) return name;
         at = name.LastIndexOf("Assets/", StringComparison.Ordinal);
-        return at >= 0 && File.Exists(project + "/" + name.Substring(at)) ? project + "/" + name.Substring(at) : null;
+        if (at >= 0 && File.Exists(project + "/" + name.Substring(at))) return project + "/" + name.Substring(at);
+        return packages.TryGetValue("CGIncludes", out string own) && File.Exists(own + "/" + Path.GetFileName(name)) ? own + "/" + Path.GetFileName(name) : null;
     }
 
     static byte[] Read(string asked) => Files.GetOrAdd(asked, name =>
