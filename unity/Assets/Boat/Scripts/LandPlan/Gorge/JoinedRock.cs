@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class JoinedRock : IBrokenRock
 {
     public readonly GorgeRock gorge;
-    readonly IBrokenRock cliffs;
+    public readonly IBrokenRock cliffs;
 
     public JoinedRock(GorgeRock gorge, IBrokenRock cliffs)
     {

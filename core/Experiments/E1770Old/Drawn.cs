@@ -11,7 +11,9 @@ public static class Drawn
     {
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
+        IslandPlantsSwitch.On = HomesLand.On = TrailsToViews.On = Environment.GetEnvironmentVariable("TROD") != null;
         (GorgeSwitch.On, BrokenCliffsStep.On, BrokenCliffsStep.Folder) = (true, Environment.GetEnvironmentVariable("ALONE") != "ground", "unity/Assets/StreamingAssets/" + WallSets.FolderName);
+        CliffLayersSwitch.On = Environment.GetEnvironmentVariable("PLAIN") == null;
         IslandWorld.Current.OldLand = on;
         var source = MadeIslands.Use();
         foreach (int key in keys)
@@ -38,6 +40,18 @@ public static class Drawn
             if (Environment.GetEnvironmentVariable("ALONE") != null)
             {
                 Console.WriteLine($"{key} {(on ? "worn" : "today")}: ground and rock {ground:0.0} s of the processor");
+                continue;
+            }
+            if (Environment.GetEnvironmentVariable("TROD") != null)
+            {
+                foreach (var step in RaisingStep.ByMake)
+                    if (step is RocksStep) step.Make(island);
+                Trod.Said(island, rock, key, placed.recipe.biome.id, IslandGrowth.For(HomesLand.Under(into[0].made).shape, source.SitesOf(world, key), world, GroundLayers.WeatherFrom(world), HomesLand.Under(into[0].made)).trail);
+                continue;
+            }
+            if (Environment.GetEnvironmentVariable("SHEETS") != null)
+            {
+                Sheets.Said(island, rock, key, placed.recipe.biome.id);
                 continue;
             }
             if (Environment.GetEnvironmentVariable("BANKS") != null)
@@ -140,19 +154,33 @@ public static class Drawn
         CliffsAsked asked = null;
         Time("what the cliffs spare", () => asked = CliffsHanded.Of(plan, world, heights, n, step, new List<Vector2>(), new List<Vector2>()));
         BrokenCliffs cliffs = null;
-        Time("cliffs", () => cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(BrokenCliffsStep.Folder, asked.rock), asked.kept, default, asked.page, asked.wet, null, on));
+        Time("cliffs", () => cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(BrokenCliffsStep.Folder, asked.rock), asked.kept, default, asked.page, asked.wet, null, null, on));
         Console.WriteLine($"{asked.kept.Count} spared, {cliffs.Fathomed} blocks, {cliffs.holes} squares");
     }
 
     static void Banks(RaisedIsland island, IBrokenRock rock, int key)
     {
-        var cliffs = (rock as IslandCliffs)?.cliffs;
+        var cliffs = (rock as JoinedRock)?.cliffs is IslandCliffs beside ? beside.cliffs : (rock as IslandCliffs)?.cliffs;
+        if (cliffs != null)
+        {
+            int pits = 0, n = cliffs.n, q = n - 1, around = Mathf.CeilToInt(8f / island.step);
+            for (int j = around; j < q - around; j++)
+                for (int i = around; i < q - around; i++)
+                {
+                    if (!cliffs.hole[j * q + i]) continue;
+                    float lo = float.MaxValue, hi = float.MinValue, x = (i + 0.5f) * island.step - island.plan.half, z = (j + 0.5f) * island.step - island.plan.half;
+                    for (int b = -around; b <= around + 1; b++)
+                        for (int a = -around; a <= around + 1; a++) (lo, hi) = (Mathf.Min(lo, cliffs.heights[(j + b) * n + i + a]), Mathf.Max(hi, cliffs.heights[(j + b) * n + i + a]));
+                    if (lo > 0.5f && hi - lo < 7f && cliffs.TopAt(x, z) < cliffs.Drawn(x, z) - 1.2f) { pits++; if (Environment.GetEnvironmentVariable("BANKS") == "2") Console.WriteLine($"  pit {x:0} {z:0} ground {cliffs.Drawn(x, z):0.0} cut {cliffs.Drawn(x, z) - cliffs.TopAt(x, z):0.0} land {lo:0.0} to {hi:0.0}"); }
+                }
+            Console.WriteLine($"{key} PITS {pits} of {cliffs.holes} squares");
+        }
         var seen = new BrokenCliffs.Seen();
         foreach (int level in new[] { CliffKey.Feet, CliffKey.Near })
         {
             var edges = new EdgesWhole(rock, island.n, island.step, island.plan.half, level);
             Console.WriteLine($"{key} {CliffKey.CellOf(level)} m {edges}");
-            if (cliffs != null) foreach (var (at, high) in edges.opens.OrderByDescending(o => o.high).Take(400).Where((_, k) => k % 40 == 0))
+            if (Environment.GetEnvironmentVariable("BANKS") == "2" && cliffs != null) foreach (var (at, high) in edges.opens.OrderByDescending(o => o.high).Take(400).Where((_, k) => k % 40 == 0))
             {
                 string Column(Vector2 off) => string.Join("", Enumerable.Range(1, 14).Select(d => cliffs.At(new Vector3(at.x + off.x, cliffs.Drawn(at.x + off.x, at.z + off.y) - d * 0.7f, at.z + off.y), seen, out _).ToString()[0]));
                 Console.WriteLine($"  {at} high {high:0.0} step {island.step}: ground {cliffs.Drawn(at.x, at.z):0.0}; " + string.Join(" | ", new[] { new Vector2(-1.5f, 0), new Vector2(-0.2f, 0), new Vector2(0.2f, 0), new Vector2(1.5f, 0), new Vector2(0, -1.5f), new Vector2(0, 1.5f) }.Select(o => $"{(cliffs.InHole(at.x + o.x, at.z + o.y) ? "in" : "out")} top {cliffs.TopAt(at.x + o.x, at.z + o.y):0.0} {Column(o)}")));

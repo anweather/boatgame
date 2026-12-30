@@ -1,0 +1,20 @@
+{
+ "brief": 580,
+ "branch": "feature/1770-old-land-third",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/looks/old-land/third/water-moor.jpg", "docs/research/looks/old-land/third/walk-pines.jpg", "docs/research/looks/old-land/third/floors.jpg"],
+ "wrong": [
+  "Not seen in Unity, not walked by a body, no frame measured",
+  "Rust draws three and a half times today's rock from its top, where half more was asked",
+  "63 of 164 lakes have no stream coming in, and one wet valley in eight has no water",
+  "The great jungle island's view is tree tops and sea",
+  "One deep valley on the great cone still has a broken line at the foot of its wall"
+ ],
+ "next": [
+  "Take the lock in FineGround.AskedOnce into the play build at once: raising an island can fail now and then with -river-to-follow",
+  "The PC: a build with -old-land -river-to-follow, frames at the high views of jungle 537591808 and rust 539033568, and by the rivers of moor 537854048",
+  "The wait until one stands on an island with both switches"
+ ],
+ "ask": "May the red island cost more to draw for the sake of its new crags, or should it have fewer of them?"
+}

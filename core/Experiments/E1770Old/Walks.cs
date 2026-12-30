@@ -26,6 +26,7 @@ public static class Walks
         var shape = ground.shape;
         var trail = IslandGrowth.For(shape, source.SitesOf(seed, key), seed, GroundLayers.WeatherFrom(seed), ground).trail;
         var line = IslandPlantsHanded.Rounded(IslandPlantsHanded.Walked(trail.points, unchecked(shape.recipe.seed * 31 + seed * 7919)));
+        if (on) line = TrailKeptGentle.Kept(line, trail.points, q => shape.Height(q));
         Vector2 On(float d)
         {
             for (int k = 1; k < line.Count; k++)

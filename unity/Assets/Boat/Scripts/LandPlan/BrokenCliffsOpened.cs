@@ -1,4 +1,4 @@
-// The squares an island's broken cliffs are drawn in, opened as far as the rock is truly cut (#1770, -old-land): they are chosen before the rock is, by how far a cut should reach, and where it reaches farther the bank under the last square's edge lay in a square nobody opened, so one looked in under the turf to the sea. From the open squares outward, each beside one that has air under its ground is opened too, until none has.
+// The squares an island's broken cliffs are drawn in, opened as far as the rock is truly cut (#1770, -old-land): they are chosen before the rock is, by how far a cut should reach, and where it reaches farther the bank under the last square's edge lay in a square nobody opened, so one looked in under the turf to the sea. At a cliff's foot it is the other way about: there no rock lies under the last square's far edge, so the rock is held up to the ground along that edge (FootRims) and nothing is opened. Elsewhere, from the open squares outward, each beside one that has air under its ground is opened too, until none has.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,7 +7,41 @@ public sealed partial class BrokenCliffs
     const int Looks = 4;
     const float TurfDeep = 0.25f, LooksDown = 1.6f;
 
+    const float FootLooks = 22f, FootUnder = 4f, FootOver = 2f;
+
     readonly List<int> opened = new();
+    RareGrid rim;
+
+    float[] FootRims()
+    {
+        int q = n - 1;
+        var all = new float[n * n];
+        LowWork.For(1, q - 1, j =>
+        {
+            for (int i = 1; i < q; i++)
+            {
+                int k = j * q + i, some = (hole[k] ? 1 : 0) + (hole[k - 1] ? 1 : 0) + (hole[k - q] ? 1 : 0) + (hole[k - q - 1] ? 1 : 0);
+                if (some > 0 && some < 4 && AtAFoot(i, j)) all[j * n + i] = 1f;
+            }
+        });
+        return all;
+    }
+
+    bool AtAFoot(int i, int j)
+    {
+        int round = Mathf.CeilToInt(FootLooks / step);
+        float here = heights[j * n + i], over = 0f, below = 0f;
+        for (int b = Mathf.Max(0, j - round); b <= Mathf.Min(n - 1, j + round); b++)
+            for (int a = Mathf.Max(0, i - round); a <= Mathf.Min(n - 1, i + round); a++)
+            {
+                float off = heights[b * n + a] - here;
+                over = Mathf.Max(over, off);
+                below = Mathf.Max(below, -off);
+            }
+        return over > FootUnder && over > FootOver * below;
+    }
+
+    internal float Rim(float x, float z) => rim == null ? 0f : Read(rim, x, z);
 
     void Open(int[] squares)
     {

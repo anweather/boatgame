@@ -191,10 +191,12 @@ public static class IslandMaker
         {
             if (emptied.Contains(lake)) continue;
             var spill = Gorge.Stream(shape, lake, flood, emptied);
-            if (shape.Old != null && OldStreams.Plunges(spill)) continue;
-            var stream = new RiverWork(spill);
-            shape.rivers.Add(stream);
-            if (!IslandCheck.Fit(shape)) shape.rivers.Remove(stream);
+            foreach (var part in shape.Old != null ? OldStreams.Parted(spill, OldStreams.FewestIn) : new List<GorgePlan> { spill })
+            {
+                var stream = new RiverWork(part);
+                shape.rivers.Add(stream);
+                if (!IslandCheck.Fit(shape)) shape.rivers.Remove(stream);
+            }
         }
     }
 

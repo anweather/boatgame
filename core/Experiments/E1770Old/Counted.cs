@@ -9,7 +9,7 @@ public static class Counted
 {
     public static void Run(int from, int to, int each, bool on, bool great = false)
     {
-        IslandWorld.Current.OldLand = on;
+        IslandWorld.Current.OldLand = IslandWorld.Current.RiversToFollow = on;
         IslandPlantsSwitch.On = HomesLand.On = TrailsToViews.On = true;
         IslandsKept.Folder = null;
         var source = MadeIslands.Use();
@@ -80,7 +80,7 @@ public static class HomesAsked
     {
         foreach (bool on in new[] { false, true })
         {
-            IslandWorld.Current.OldLand = on;
+            IslandWorld.Current.OldLand = IslandWorld.Current.RiversToFollow = on;
             IslandPlantsSwitch.On = HomesLand.On = true;
             var source = MadeIslands.Use();
             IslandHomes.Islands = s => source.PlacedIn(s);

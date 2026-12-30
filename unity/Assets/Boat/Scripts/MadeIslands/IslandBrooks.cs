@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class IslandBrooks
 {
-    public const float FromARiver = 14f, AWay = 0.35f, FromALanding = 7f, RunningWater = 5000f;
+    public const float FromARiver = 14f, AWay = 0.35f, FromALanding = 7f, RunningWater = 5000f, OnWornLand = 9000f, ByALake = 8f, BeforeAll = 1e5f;
 
     public static BrookGround Of(IslandShape shape, IMadeGround ground, MadeGround maker, int n, float step, float half, PlantedIsland planted = null, Func<Vector2, bool> built = null, BrookFlow flow = null)
     {
@@ -21,19 +21,20 @@ public static class IslandBrooks
             ground = Height,
             sand = p => RiverNoise.Ease(0.35f, 0.65f, BrookGround.Sandy(ground, p)),
             way = p => ground.WayAt(p) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z + AWay || planted != null && planted.FromAWay(p) < AWay,
+            lake = p => ground.GroundAt(p) == MadeLook.Lake,
             shut = p => built != null && built(p) || ground.GroundAt(p) == MadeLook.Lake || homes != null && homes.Bare(p) || river != null && river.Grows(p, FromARiver) || planted != null && planted.landings.Exists(l => (l.at - p).magnitude < FromALanding),
         };
         var brooks = new List<Brook>();
         int seed = shape.recipe.seed * 31 + 1819;
-        foreach (var line in BrookLines.Along(hints, flow, Height)) brooks.AddRange(Brook.Of(seed + brooks.Count * 101, line, of));
-        LongestFirst(brooks, RunningWater - (river?.courses.Sum(c => c.Length) ?? 0f));
+        foreach (var line in BrookLines.Along(hints, flow, Height, p => shape.Water is { } held && held.Within(p, ByALake))) brooks.AddRange(Brook.Of(seed + brooks.Count * 101, line, of));
+        LongestFirst(brooks, (shape.recipe.Years > 0 ? OnWornLand : RunningWater) - (river?.courses.Sum(c => c.Length) ?? 0f), b => shape.Water is { } held && (held.Within(b.steps[^1].at, ByALake) || held.Within(b.steps[0].at, ByALake)));
         return new BrookGround(ground, new BrookLand(seed, brooks, Height) { biome = shape.recipe.biome.id }, maker);
     }
 
-    public static void LongestFirst(List<Brook> brooks, float most)
+    public static void LongestFirst(List<Brook> brooks, float most, Func<Brook, bool> atALake = null)
     {
         var kept = new HashSet<Brook>();
-        foreach (var brook in brooks.OrderByDescending(b => b.Length).ThenBy(b => b.seed))
+        foreach (var brook in brooks.OrderByDescending(b => b.Length + (atALake != null && atALake(b) ? BeforeAll : 0f)).ThenBy(b => b.seed))
         {
             if (most < brook.Length) break;
             most -= brook.Length;

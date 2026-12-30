@@ -1275,7 +1275,7 @@ washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
 - An island's hills, great ones too, are worn once by the long ages (`LandPlan/Erosion`), its shore cut into bays and headlands first, before anything is laid on them; what is laid, the near shape and the far one all follow. How, and the numbers to turn: `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, "Old land".
 - Two players must both have it or neither (`SameWorld`); an old save's islands are other islands under it.
-- Pictures of ten kinds, the counts and what is weak: `docs/research/looks/old-land/README.md`.
+- Pictures of ten kinds, the counts and what is weak: `docs/research/looks/old-land/README.md`; joined with its rivers (give `-river-to-follow` too), `third/README.md` beside it.
 
 ## Trails that lead to a view (D35, D36, `-trails-to-views`, on since D66)
 

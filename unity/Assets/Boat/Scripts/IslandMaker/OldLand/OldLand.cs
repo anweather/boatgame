@@ -23,7 +23,7 @@ public sealed class OldLand
     readonly OldTors.Tor[] tors;
     readonly byte[] torAt;
     readonly int seed;
-    public readonly List<List<Vector3>> streams = new();
+    public readonly List<List<Vector3>> streams = new(), inlets = new();
 
     public float Cell => cell;
     public int Wide => wide;
@@ -74,6 +74,7 @@ public sealed class OldLand
         bool turfed = TurfHolds.On(recipe);
         if (turfed) TurfHolds.Lay(worn, asked.holds, wide, each / 256.0, whole ? TurfHolds.OverAGreatShore : 0.0);
         worn = new OldOutlets(worn, wide, each / 256.0, lakes).stands;
+        Fed(new OldInlets(worn, wide, each / 256.0, lakes));
         tors = new OldTors(worn, asked.holds, wide, each / 256.0, recipe.seed, whole, lakes, turfed ? 0.0 : OldLandKind.Of(recipe.biome).tors).tors.ToArray();
         seed = recipe.seed;
         torAt = new byte[wide * wide];
@@ -120,6 +121,23 @@ public sealed class OldLand
     public const int EveryStation = 4, FewestStations = 60, StreamsKept = 8, StreamsOfAGreat = 16;
     public const double RunsFrom = 18000.0;
 
+    void Fed(OldInlets from)
+    {
+        foreach (var way in from.lines)
+        {
+            var line = new List<Vector3>();
+            for (int k = 0; k < way.Count; k++)
+            {
+                if (k % 2 == 1 && k < way.Count - 1) continue;
+                var (a, b) = (way[Math.Max(0, k - 1)], way[Math.Min(way.Count - 1, k + 1)]);
+                line.Add(new Vector3(fromX + (a.x + 2 * way[k].x + b.x) * 0.25f * cell, fromY + (a.y + 2 * way[k].y + b.y) * 0.25f * cell, HalfOf(way[k].water)));
+            }
+            inlets.Add(line);
+        }
+    }
+
+    static float HalfOf(double water) => Mathf.Clamp(IslandValleys.StreamLeastHalf * 0.7f + (float)WaterCuts.Root(water) * IslandValleys.StreamHalfPerMetre * 2f, 1f, 3f);
+
     void Led(StreamBeds beds)
     {
         foreach (var s in beds.all)
@@ -129,7 +147,7 @@ public sealed class OldLand
             while (first < s.many && s.water[first] < RunsFrom) first++;
             if (s.many - first < FewestStations) continue;
             var line = new List<Vector3>();
-            for (int k = first; k < s.many; k += EveryStation) line.Add(new Vector3(fromX + s.x[k] / 256f, fromY + s.y[k] / 256f, Mathf.Clamp(IslandValleys.StreamLeastHalf * 0.7f + (float)WaterCuts.Root(s.water[k]) * IslandValleys.StreamHalfPerMetre * 2f, 1f, 3f)));
+            for (int k = first; k < s.many; k += EveryStation) line.Add(new Vector3(fromX + s.x[k] / 256f, fromY + s.y[k] / 256f, HalfOf(s.water[k])));
             streams.Add(line);
         }
     }

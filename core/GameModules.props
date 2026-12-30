@@ -1747,6 +1747,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeRules.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeSearch.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/GreatHills.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldInlets.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLakes.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLand.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLandKind.cs"                   Module="islandmaker" />
@@ -1903,6 +1904,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/StemIslesHanded.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TownIsle.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TrailFinds.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TrailKeptGentle.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TroddenGiven.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                      Module="islandmaker" />

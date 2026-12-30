@@ -37,7 +37,7 @@ public static class Scene
         WildWoods.Settles = DinosaurIsle.Settle;
         var source = MadeIslands.Use();
         source.Only = placed.key;
-        source.rivered = PlaceScene.River;
+        source.rivered = IslandWorld.Current.RiversToFollow = PlaceScene.River;
         MadeIslands.Planted = film != null ? LegendIsle.KeepTheLedge : null;
         var into = new List<IslandPlan>();
         source.In(seed, placed.i, placed.j, into);

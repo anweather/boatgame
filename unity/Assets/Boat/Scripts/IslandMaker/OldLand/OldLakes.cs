@@ -17,7 +17,7 @@ public sealed class OldLakes
         public double x, y, surface, area;
     }
 
-    public const double LeastArea = 2900.0, LeastShare = 0.0025, MostShare = 0.03, OverTheSea = 5.0, WidestDam = 84.0, Crest = 1.7, Deep = 1.7, Apart = 170.0, SecondFrom = 520000.0, ThirdFrom = 1700000.0, SteepestBed = 0.17, OutletHalf = 5.0, Bends = 16.0, HollowFrom = 0.42, HollowSteepest = 0.34;
+    public const double LeastArea = 2900.0, LeastShare = 0.0025, MostShare = 0.03, OverTheSea = 5.0, WidestDam = 84.0, Crest = 1.7, Deep = 1.7, Apart = 170.0, SecondFrom = 520000.0, ThirdFrom = 1700000.0, SteepestBed = 0.17, OutletHalf = 5.0, Bends = 16.0, Bows = 170.0, BowlBends = 34.0, BowlSteep = 0.75, HollowFrom = 0.42, HollowSteepest = 0.34;
     static readonly double[] Heights = { 3.0, 4.5, 6.0, 8.0, 10.0 };
 
     public readonly List<Lake> lakes = new();
@@ -143,15 +143,15 @@ public sealed class OldLakes
     {
         double sides = Math.Min(Steep(f, 1.0), Steep(f, -1.0));
         bool slide = sides > 0.3 && Seeded.Plan(seed, 1781 + lakes.Count) < 0.5f;
-        double thick = slide ? 19.0 : 7.0, falls = slide ? 0.36 : 0.85, reach = thick + (Crest + 11.0) / falls;
+        double thick = slide ? 19.0 : 9.0, falls = slide ? 0.3 : 0.42, reach = thick + (Crest + 11.0) / falls;
         foreach (int c in Inner(f.wet)) if (h[c] > f.surface - Deep) h[c] = f.surface - Deep;
         int i0 = Math.Max(2, (int)((f.x - WidestDam - reach) / cell)), i1 = Math.Min(wide - 3, (int)((f.x + WidestDam + reach) / cell)), j0 = Math.Max(2, (int)((f.y - WidestDam - reach) / cell)), j1 = Math.Min(wide - 3, (int)((f.y + WidestDam + reach) / cell));
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
             {
                 double dx = i * cell - f.x, dy = j * cell - f.y, along = dx * f.wayX + dy * f.wayY, across = -dx * f.wayY + dy * f.wayX;
-                along += Bends * (PlainSums.Patch(seed + 95, across / 24.0, 0.5) - 0.5) * PlainSums.Edge(OutletHalf + 2.0, OutletHalf + 14.0, Math.Abs(across));
-                if (across > f.left + 9.0 || across < -f.right - 9.0 || along < -cell * 1.5 || along > reach) continue;
+                along += across * across / Bows + Bends * (PlainSums.Patch(seed + 95, across / 24.0, 0.5) - 0.5) * PlainSums.Edge(OutletHalf + 2.0, OutletHalf + 14.0, Math.Abs(across));
+                if (across > f.left + 9.0 || across < -f.right - 9.0 || along < -cell * 1.5 - (slide ? 0.0 : 6.0) || along > reach) continue;
                 double lumps = PlainSums.Patch(seed + 97, i * cell / (slide ? 13.0 : 9.0), j * cell / (slide ? 13.0 : 9.0)), crest = f.surface + 0.7 + Crest * 2.0 * lumps * PlainSums.Edge(OutletHalf + 3.0, OutletHalf + 16.0, Math.Abs(across));
                 if (Math.Abs(across) < OutletHalf + 1.0 && along < thick + cell) crest = f.surface;
                 double to = along < 0.0 ? crest + along * 0.6 : along < thick ? crest : crest - (along - thick) * falls * (0.75 + 0.5 * lumps);
@@ -197,7 +197,7 @@ public sealed class OldLakes
                 double round = (e + w + n + s) / 4.0 - h[c], x = i * cell, y = j * cell, ux = dx / falls, uy = dy / falls;
                 int up = At(x + ux * radius * 2.0, y + uy * radius * 2.0);
                 double wall = h[up] - h[c];
-                if (wall < 4.0 || !Clear(x, y)) continue;
+                if (wall < 4.0 || !Clear(x, y) || !Worn(c, (int)Math.Ceiling(radius * 1.7 / cell))) continue;
                 double good = 1.0 + round * 0.12 + Math.Min(wall, 40.0) * 0.03 - falls * 4.0;
                 if (good <= best) continue;
                 best = good;
@@ -205,6 +205,15 @@ public sealed class OldLakes
             }
         if (best > 0.0) Dig(at);
     }
+
+    bool Worn(int c, int off)
+    {
+        for (int k = 0; k < 9; k++)
+            if (h[c] > 0.0 && holds[c + (k % 3 - 1) * off + (k / 3 - 1) * off * wide] < 256) return false;
+        return true;
+    }
+
+    static double Bowl(double off) => off * 0.12 + (off < BowlBends ? off * off / (2.0 * BowlBends) : off - BowlBends * 0.5) * BowlSteep;
 
     void Dig(Scoop at)
     {
@@ -215,7 +224,7 @@ public sealed class OldLakes
         for (int j = Math.Max(1, cj - span); j <= Math.Min(wide - 2, cj + span); j++)
             for (int i = Math.Max(1, ci - span); i <= Math.Min(wide - 2, ci + span); i++)
             {
-                double dx = i * cell - at.x, dy = j * cell - at.y, ragged = 0.66 + 0.5 * PlainSums.Patch(seed + 103, i * cell / 31.0, j * cell / 31.0) + 0.2 * PlainSums.Patch(seed + 104, i * cell / 13.0, j * cell / 13.0), long1 = (dx * at.wayX + dy * at.wayY) * 1.22, wide1 = (-dx * at.wayY + dy * at.wayX) / 1.22, d = Math.Sqrt(long1 * long1 + wide1 * wide1) / ragged, down = -(dx * at.wayX + dy * at.wayY), side = Math.Abs(-dx * at.wayY + dy * at.wayX);
+                double dx = i * cell - at.x, dy = j * cell - at.y, u = i * cell * 0.8 + j * cell * 0.6, v = j * cell * 0.8 - i * cell * 0.6, ragged = 0.8 + 0.3 * PlainSums.Patch(seed + 103, u / 37.0, v / 37.0) + 0.1 * PlainSums.Patch(seed + 104, v / 17.0, u / 17.0), long1 = (dx * at.wayX + dy * at.wayY) * 1.18, wide1 = (-dx * at.wayY + dy * at.wayX) / 1.18, d = Math.Sqrt(long1 * long1 + wide1 * wide1) / ragged, down = -(dx * at.wayX + dy * at.wayY), side = Math.Abs(-dx * at.wayY + dy * at.wayX);
                 int c = j * wide + i;
                 if (holds[c] < 200) continue;
                 double bed = d < radius - cell ? surface - 4.2 * (1.0 - d * d / (radius * radius)) - 0.5 : surface - 0.2;
@@ -224,7 +233,7 @@ public sealed class OldLakes
                 double lip = surface + 0.5 + 1.6 * PlainSums.Patch(seed + 107, i * cell / 11.0, j * cell / 11.0), to = d < rim ? lip : lip - (d - rim) * 0.55;
                 if (down > 0.0 && side < OutletHalf) to = d < rim + cell ? surface : surface - (d - rim - cell) * 0.55;
                 if (h[c] < to) h[c] = to;
-                else h[c] = Math.Min(h[c], Math.Max(surface, surface + (d - radius) * 1.15));
+                else h[c] = Math.Min(h[c], surface + Bowl(d - radius));
             }
         lakes.Add(new Lake { why = Why.Hollow, x = at.x, y = at.y, surface = surface, area = PlainSums.Half * radius * radius });
     }

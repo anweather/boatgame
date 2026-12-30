@@ -196,6 +196,7 @@ public sealed partial class BrokenCliffs
         OpenNear(near, q);
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
+        if (shut) rim = new RareGrid(FootRims(), 0f);
         if (from != null)
         {
             Take(from, keeps);
@@ -206,7 +207,7 @@ public sealed partial class BrokenCliffs
         if (keeps != null) SeeToKept(keeps);
         if (closes != null) Close(closes);
         if (shut) OpenWhereCut();
-        Rimmed();
+        openedFirst = opened.Count;
         var bare = (float[])heaping.Clone();
         FillPits();
         TellFilled(bare);
@@ -227,29 +228,7 @@ public sealed partial class BrokenCliffs
             }
     }
 
-    RareGrid rim;
-    int openedBeforeTheRim;
-
-    void Rimmed()
-    {
-        openedBeforeTheRim = opened.Count;
-        if (shut) rim = new RareGrid(Rims(), 0f);
-    }
-
-    float[] Rims()
-    {
-        int q = n - 1;
-        var all = new float[n * n];
-        for (int j = 1; j < q; j++)
-            for (int i = 1; i < q; i++)
-            {
-                int k = j * q + i, some = (hole[k] ? 1 : 0) + (hole[k - 1] ? 1 : 0) + (hole[k - q] ? 1 : 0) + (hole[k - q - 1] ? 1 : 0);
-                if (some > 0 && some < 4) all[j * n + i] = 1f;
-            }
-        return all;
-    }
-
-    internal float Rim(float x, float z) => rim == null ? 0f : Read(rim, x, z);
+    int openedFirst;
 
     public float HeapAt(int k) => heaps != null ? heaps[k] : heaping[k];
 
@@ -269,7 +248,7 @@ public sealed partial class BrokenCliffs
     void Take(RockWorked from, List<KeptRound> keeps)
     {
         Open(from.opened);
-        Rimmed();
+        openedFirst = opened.Count;
         Open(from.fallen);
         TakeBlocks(from);
         if (keeps != null) Again(keeps, from.bare, from.hollow);
@@ -293,7 +272,7 @@ public sealed partial class BrokenCliffs
 
     public RockWorked Worked()
     {
-        var all = new RockWorked { shut = shut, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, opened = opened.GetRange(0, openedBeforeTheRim).ToArray(), fallen = opened.GetRange(openedBeforeTheRim, opened.Count - openedBeforeTheRim).ToArray() };
+        var all = new RockWorked { shut = shut, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;

@@ -1259,6 +1259,7 @@ IslandMaker/NaturesOfWarmSeas.cs
 IslandMaker/NewHomeClearing.cs
 IslandMaker/NewHomeRules.cs
 IslandMaker/OldLand/GreatHills.cs
+IslandMaker/OldLand/OldInlets.cs
 IslandMaker/OldLand/OldLakes.cs
 IslandMaker/OldLand/OldLand.cs
 IslandMaker/OldLand/OldLandKind.cs
@@ -1986,6 +1987,7 @@ MadeIslands/RunOffAnswered.cs
 MadeIslands/StemAir.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
+MadeIslands/TrailKeptGentle.cs
 MadeIslands/ValleyIslePlaces.cs
 MadeIslands/ValleyLife.cs
 MadeIslands/ValleyLifeCover.cs

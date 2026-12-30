@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each kind of land wears (#1770): for how many thousand years water has run over it, how much higher it stood when it was young, how soft its rock and its soil are, how steep it stands, how much its slopes creep and round, whether its hard beds lie level (flat tops), whether it is so wet that green clings to all but the sheerest of it, whether its tablelands already stand as water would leave them (they are not worn again) and whether its streams eat out bowls. A kind with no line here is too young, too low or too strange to be worn and keeps the maker's own hills. The numbers to turn when a kind looks wrong.
+// How each kind of land wears (#1770): for how many thousand years water has run over it, how much higher it stood when it was young, how soft its rock and its soil are, how steep it stands, how much its slopes creep and round, whether its hard beds lie level (flat tops), whether it is so wet that green clings to all but the sheerest of it, whether its tablelands already stand as water would leave them (they are not worn again) and whether its streams eat out bowls. A kind with no line here is too young, too low or too strange to be worn, or is the better for standing as it was made (the organ pipes, whose wall of columns at the beach wearing took away), and keeps the maker's own hills. The numbers to turn when a kind looks wrong.
 public sealed class OldLandKind
 {
     public string id;
