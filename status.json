@@ -1,11 +1,6 @@
 {
- "at": "2026-12-29T23:55:04-07:00",
+ "at": "2026-12-30T00:18:58-07:00",
  "days": [
-  {
-   "d": "2026-12-16",
-   "made": 159,
-   "done": 91
-  },
   {
    "d": "2026-12-17",
    "made": 104,
@@ -70,6 +65,11 @@
    "d": "2026-12-29",
    "made": 6,
    "done": 2
+  },
+  {
+   "d": "2026-12-30",
+   "made": 0,
+   "done": 0
   }
  ],
  "asked": {
@@ -83,6 +83,12 @@
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Castle island, second pass",
+   "line": "Built, untried",
+   "at": "2026-12-30T00:04:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1823"
+  },
   {
    "title": "Five broken tool tests",
    "line": "Mended",
@@ -148,12 +154,6 @@
    "line": "Page updated",
    "at": "2026-12-29T20:20:00-07:00",
    "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV"
-  },
-  {
-   "title": "Castle island in the game",
-   "line": "Pictures sent",
-   "at": "2026-12-29T20:35:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1823"
   }
  ]
 }
