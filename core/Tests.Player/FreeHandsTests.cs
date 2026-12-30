@@ -66,6 +66,21 @@ public class FreeHandsTests
     }
 
     [Test]
+    public void WhichHandABowlIsInIsToldBesideAllElseTheHandsDo()
+    {
+        var others = new[] { FreeHands.AheadBit, FreeHands.AboveBit, FreeHands.LeftAheadBit, FreeHands.LeftAboveBit, FreeHands.LeftPurseBit, FreeHands.PurseBit };
+        foreach (int hand in new[] { -1, 0, 1 })
+        {
+            int told = FreeHands.BowlBits(hand);
+            Assert.AreEqual(hand, FreeHands.BowlIn(told | 0x7FFFFF | FreeHands.PurseBits(1 - Mathf.Max(0, hand)) | FreeHands.Bits(ArmPoses.Both(FreePose.Aside))));
+            Assert.AreEqual(0, told & 0x7FFFFF);
+            foreach (int bit in others) Assert.AreEqual(0, told & bit);
+            Assert.AreEqual(-1, FreeHands.PurseIn(told));
+            Assert.IsFalse(FreeHands.FromBits(told).Any);
+        }
+    }
+
+    [Test]
     public void EachHandGoesTheWayOfItsPoseAtArmsLength()
     {
         var shoulder = new Vector3(1f, 1.4f, 2f);

@@ -29,6 +29,8 @@ public sealed class TownDressed : MonoBehaviour
     string city;
     int changed, cutAt;
 
+    public void Lies(HeldShape shape, Vector3 at, Quaternion turn, bool casts) => drawn?.Lies(shape, at, turn, casts);
+
     public static TownDressed For(string city, Component part, List<FolkAsked> standing)
     {
         if (!all.TryGetValue(city, out var one) || one == null)
@@ -67,6 +69,7 @@ public sealed class TownDressed : MonoBehaviour
         var hours = new Dictionary<Transform, List<FolkAsked>>();
         foreach (var (hour, standing) in parts.Values)
         {
+            if (standing.Count == 0) continue;
             if (!hours.TryGetValue(hour, out var here)) hours[hour] = here = new List<FolkAsked>();
             here.AddRange(standing);
         }
@@ -127,6 +130,6 @@ public sealed class TownDressed : MonoBehaviour
         }
         asked.Clear();
         drawn.shades = shaded;
-        drawn.Draw(GameClock.World, from, gameObject.layer, null);
+        drawn.Draw(GameClock.World, eye, gameObject.layer, null);
     }
 }

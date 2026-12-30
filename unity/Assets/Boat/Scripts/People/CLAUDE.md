@@ -36,7 +36,7 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - **Who does which, when:** `VillageLife`, from each one's stays and walks. Six-second **beats** shared by a place; a matching gives no two the same act;
   one of a **circle** speaks and the others look at them. A town with no posts of its own goes by `TownAlive`. `LiveBody` adds the face, the eyes and the greeting.
 - **`VillageLife` keeps what it worked out** (a beat's matching, who sits, a person's acts) and lends its lists: read what `At` gives before asking again, and make nothing new in it, for it is asked for every person every frame (`NobodyDoesAnotherThingTests`: a day's acts to a fingerprint).
-- **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (two pieces and a hat), `CrowdMesh` (one a build), `CrowdBake`
+- **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (one mesh with the hat, one without, one without the head), `CrowdMesh` (one a build), `CrowdBake`
   (each act's bones as numbers a shader reads) and `CrowdDrawn` (a row a person). The numbers are held by `CrowdBakeTests` and `HomeVillageAliveTests`.
 - **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
 
@@ -85,6 +85,14 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - **Drawn by** `../City/Game/SuppersInWorld` (things, light, flames, the crew's bowl: `BowlGiven`). A people's bread and dish: a row in `Resources/CityFolk/suppers.txt`.
 - **No two alike:** a look's dyes come from its city's own cloth (`CityWardrobe.Dyes`), and `FolkCut` picks the one least like the neighbours'.
 - **Seen by** the kit bench with `BENCH_CLOTHES=1`, `BENCH_SHOWER=<seconds>`, `BENCH_SHOWER_ENDS=<seconds>`, `--flames soft,3`; `village-folk <key>` counts, `village-folk supper <key>` says where to stand. **Held by** `TownMomentTests`, `OrdinaryDayTests`, `UnderCoverTests`, `RainAfterTheFirstDayTests`.
+
+## Everybody in one mesh (#607)
+
+- **`CrowdTogether`** holds a crowd's one mesh: a **slot** is one figure's corners, taken by whoever wears it this frame; `CrowdRow` is a person's seven numbers for the shader (`_CrowdRows`); a **set** (`CrowdSet`) is a draw. `CrowdSight` says who is in the picture and which shadow squares a shade falls in; `Parted` groups the shades (`DrawWorth`: how many triangles a draw is worth).
+- **`HeldTogether`** does the same for things: held, worked at, a supper's, a bowl. Anything else a town lays by its people goes through `TownDressed.Lies`.
+- **Who decides what is drawn:** `CityFolkLaid` (cities and kept towns), `VillageCrowdLaid` (home, the castle, aboard). `../City/Scene/CrowdTogetherDrawn` and `HeldTogetherDrawn` only hand over.
+- **Gotcha:** never give the crowd's shader a form for many at once: a build leaves it out where no kept look asks. A new word of it needs a material kept as a file in `Resources`, and a line in `CrowdTogetherTests`.
+- **After a change to `CrowdPerson.hlsl`:** the same in `core/PeoplePosed/CrowdRead.cs`, then `tools/people-draws/shader.mjs`. **Count:** `islands people-draws`. **Held by** `CrowdTogetherTests`.
 
 ## Making way
 

@@ -3306,6 +3306,10 @@ and the sailing word follows once in brackets.
   is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
   body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
 
+**Everybody in one mesh**: a **slot**, a **row**, a **set** (#607)
+: How a crowd is drawn in a few draws (`CrowdTogether`). A **slot** is the room one figure takes in the crowd's one mesh; a **row** is the numbers that say
+  who stands in it, where, and at what; a **set** is the slots that go into one draw: the picture, those who fade, the shades.
+
 **A city's wardrobe**, an **outfit**, its **rare colour**, **blown** (#149)
 : What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
   colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the

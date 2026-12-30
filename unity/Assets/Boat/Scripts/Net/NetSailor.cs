@@ -167,6 +167,8 @@ public class NetSailor : NetworkBehaviour, IMate
 
     public int PurseHand => FreeHands.PurseIn(hands.Value);
 
+    public int BowlHand => FreeHands.BowlIn(hands.Value);
+
     public Vector3 Palm(int hand, out Vector3 facing)
     {
         if (robot != null) return robot.PalmAt(hand, out facing);
@@ -435,7 +437,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (s.Anchoring < -0.3f) h |= 0x100000;
         if (s.Carrying == 1) h |= 0x200000;
         if (s.Carrying == 2) h |= 0x400000;
-        h |= FreeHands.Bits(s.FreeArms) | FreeHands.PurseBits(s.PurseHand);
+        h |= FreeHands.Bits(s.FreeArms) | FreeHands.PurseBits(s.PurseHand) | FreeHands.BowlBits(s.BowlHand);
         if (lasting.Value == 0) lasting.Value = Settings.PlayerNumber;
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
@@ -622,7 +624,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
-                if (PurseHand == i)
+                if (PurseHand == i || BowlHand == i)
                 {
                     robot.OpensPalm(i, OpenPalm.Up(pitch, turnedBody * Vector3.forward), turnedBody);
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);

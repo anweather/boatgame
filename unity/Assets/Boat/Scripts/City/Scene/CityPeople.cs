@@ -222,7 +222,7 @@ public class CityPeople : MonoBehaviour
             if (f.pose == CityPose.Walking || f.pose == CityPose.Carrying) f.at += f.heading.normalized * (f.pace * (time - g.gone));
             Place(f, 1f - gone, eye, player, time);
         }
-        dressed?.Draw(world, cam.transform.position, gameObject.layer, lamps);
+        dressed?.Draw(world, cam, gameObject.layer, lamps);
         goods.Draw(people, scene.World(Vector3.zero), eye, gameObject.layer);
         lamps?.End();
         LetGoWhole();

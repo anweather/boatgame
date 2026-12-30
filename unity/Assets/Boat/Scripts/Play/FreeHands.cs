@@ -37,7 +37,7 @@ public readonly struct ArmPoses
 public static class FreeHands
 {
     public const float Reach = 0.62f;
-    public const int AheadBit = 0x800000, AboveBit = 0x1000000, LeftAheadBit = 0x2000000, LeftAboveBit = 0x4000000, LeftPurseBit = 0x8000000, PurseBit = 0x10000000;
+    public const int AheadBit = 0x800000, AboveBit = 0x1000000, LeftAheadBit = 0x2000000, LeftAboveBit = 0x4000000, LeftPurseBit = 0x8000000, PurseBit = 0x10000000, LeftBowlBit = 0x20000000, BowlBit = 0x40000000;
 
     public static FreePose From(bool front, bool up) => front && up ? FreePose.Aside : front ? FreePose.Ahead : up ? FreePose.Above : FreePose.None;
 
@@ -54,6 +54,10 @@ public static class FreeHands
     public static int PurseBits(int hand) => hand == 0 ? LeftPurseBit : hand == 1 ? PurseBit : 0;
 
     public static int PurseIn(int bits) => (bits & LeftPurseBit) != 0 ? 0 : (bits & PurseBit) != 0 ? 1 : -1;
+
+    public static int BowlBits(int hand) => hand == 0 ? LeftBowlBit : hand == 1 ? BowlBit : 0;
+
+    public static int BowlIn(int bits) => (bits & LeftBowlBit) != 0 ? 0 : (bits & BowlBit) != 0 ? 1 : -1;
 
     static int Bits(FreePose pose, int ahead, int above) => pose == FreePose.Ahead ? ahead : pose == FreePose.Above ? above : pose == FreePose.Aside ? ahead | above : 0;
 

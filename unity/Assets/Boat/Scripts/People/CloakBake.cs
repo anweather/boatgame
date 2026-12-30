@@ -32,14 +32,20 @@ public sealed class CloakBake
     public readonly CloakSheet near, middle;
     public int Width => Hats + hood.Length;
 
+    static int[] HoodFaces(CityWardrobe.Build b) => Enumerable.Range(0, b.cloak.Triangles).Where(f => b.cloak.parts[f] == PersonPiece.Hat).ToArray();
+
+    static int[] HoodPoints(CityWardrobe.Build b) => HoodFaces(b).SelectMany(f => b.cloak.corners.Skip(f * 3).Take(3)).Distinct().OrderBy(i => i).ToArray();
+
+    public static int WidthOf(CityWardrobe.Build b) => Hats + HoodPoints(b).Length;
+
     public CloakBake(CityWardrobe.Build b, PersonMoves moves)
     {
         build = b;
         acting = new PersonActing(moves);
         laid = new CloakLaid(b.frame, b.shapes[(int)FolkLevel.Middle]);
         pose = new PersonPose(b.frame);
-        var hats = Enumerable.Range(0, b.cloak.Triangles).Where(f => b.cloak.parts[f] == PersonPiece.Hat).ToArray();
-        hood = hats.SelectMany(f => b.cloak.corners.Skip(f * 3).Take(3)).Distinct().OrderBy(i => i).ToArray();
+        var hats = HoodFaces(b);
+        hood = HoodPoints(b);
         heads = hood.Select(i => Enumerable.Range(i * 4, 4).Where(k => b.cloak.bones[k] is PersonBones.Head).Sum(k => b.cloak.weights[k] / 255f)).ToArray();
         var own = hats.SelectMany(f => b.cloak.corners.Skip(f * 3).Take(3)).Select(i => Hats + System.Array.IndexOf(hood, i)).ToArray();
         near = new CloakSheet(CloakLaid.Faces(1), own);

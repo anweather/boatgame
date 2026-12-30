@@ -87,6 +87,7 @@ Meteor/ScarWatch.cs seenTo looks
 Net/HostClockFollow.cs shown looks
 People/FolkFace.cs last looks: a step back counts as no time, the next goes on
 People/CityFolk.cs from,at,steps looks: a clock before it last saw somebody sees them for the first time
+People/CityFolkLaid.cs world none: the frame's own time, handed anew by Begin before anybody is laid
 Play/ChafedSheets.cs steppedAt looks
 Play/Hurrying.cs nextWind held: while hurried the wind is not looked at till then; another branch has the file
 Play/LeapPlanned.cs world sum
