@@ -1,5 +1,5 @@
 import { fetched } from './town.076fe97d24.js';
-import { Drawn } from './draw.03e7aa5f84.js';
+import { Drawn } from './draw.14a868546e.js';
 import { within } from './gl.662d0aa103.js';
 import { OwnRest$, Rest$ } from './rules.2136b0a048.js';
 import { Body, Eye, Ladder, Solid, SwimFigure } from './body.62e93b2b33.js';
@@ -102,7 +102,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     await wait();
     voyage?.drops();
     drawn = first ??= new Drawn(canvas, small);
-    if (place.key === 'the-cay') import('./voyage.ff7da7add2.js').catch(() => {});
+    if (place.key === 'the-cay') import('./voyage.ff384033cb.js').catch(() => {});
     const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0, place.later);
     told(0.7);
     await wait();
@@ -239,7 +239,7 @@ function unties() {
 async function sails(here, told = () => {}, skips = false) {
   if (voyage) return void voyage.takes(here);
   try {
-    const { Voyage, Mate } = await import('./voyage.ff7da7add2.js');
+    const { Voyage, Mate } = await import('./voyage.ff384033cb.js');
     voyage = await Voyage.begun({ state, together, canvas, small, touch, list: () => list, body: () => body, tall: () => innerHeight > innerWidth, folks: () => people, peoples, settles, lands, hint: hints, been }, here, (s) => told(0.85 + s * 0.02), skips);
     together.makes = (folk, who) => {
       if (folk?.plain && !drawn.crowd) drawn.peopled(folk);

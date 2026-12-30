@@ -1,4 +1,4 @@
-import './speed.374a515810.js';
+import './speed.5053e68dbc.js';
 import { Heaven, askedFor } from './without.ded87e4760.js';
 import { Measure } from './measure.a3e22814df.js';
 import { again, program, regained, linked, told, texture, pictured, eyeMatrix, mirrored, sunMatrix, within } from './gl.662d0aa103.js';

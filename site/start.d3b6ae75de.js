@@ -1,7 +1,7 @@
 import './files.ff138deaf8.js';
 import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.18de65f9bb.js';
 import { told } from './told.e2dd8171a5.js';
-import { fast, lacks, Lacks, measures } from './fast.03fceff0aa.js';
+import { fast, lacks, Lacks, measures } from './fast.f65b82ad27.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, AsksAfter = 45, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
@@ -411,7 +411,7 @@ async function loads() {
   one.marks = Who.map((w) => w.mark);
   if (one.api) return void aims(true);
   const ready = new Promise((r) => (one.opened = r));
-  await import('./main.70ce46f2f8.js');
+  await import('./main.b7735a2a02.js');
   await ready;
 }
 

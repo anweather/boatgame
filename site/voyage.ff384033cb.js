@@ -1,5 +1,5 @@
 import { fetched } from './town.076fe97d24.js';
-import { Drawn } from './draw.03e7aa5f84.js';
+import { Drawn } from './draw.14a868546e.js';
 import { Body, Eye, Solid } from './body.62e93b2b33.js';
 import { believed } from './friends.27af23ed9b.js';
 import { Frame, Pose } from './frames.3db9f09ee0.js';

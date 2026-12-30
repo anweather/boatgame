@@ -1,5 +1,5 @@
 import './files.ee99bb7740.js';
-import { lacks, Lacks, measures } from './fast.03fceff0aa.js';
+import { lacks, Lacks, measures } from './fast.f65b82ad27.js';
 
 const $ = (id) => document.getElementById(id), says = (line) => ($('first-line').textContent = line);
 let opened;
@@ -25,7 +25,7 @@ else {
   $('go').textContent = 'Begin';
   $('go').hidden = false;
   $('go').addEventListener('click', goes);
-  import('./main.70ce46f2f8.js').catch((e) => {
+  import('./main.b7735a2a02.js').catch((e) => {
     console.error(e);
     says('The test did not come. Look at your line, and load the page again.');
     $('go').hidden = true;

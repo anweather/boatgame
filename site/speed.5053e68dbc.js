@@ -141,8 +141,11 @@ export async function runs(seconds = Lasts, settles = Settles) {
   const { walk } = window, through = new Through(walk), rates = {}, took = [];
   let last = 0, on = true;
   const each = (now) => {
-    if (last) took.push(now - last);
-    last = now;
+    const { drawn: at } = walk.drawn.measure;
+    if (at !== last) {
+      if (last && at > last) took.push(at - last);
+      last = at;
+    }
     through.step();
     if (on) requestAnimationFrame(each);
   };

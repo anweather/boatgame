@@ -8,7 +8,7 @@ export function lacks() {
 }
 
 export async function measures(api, back = null) {
-  const lock = await navigator.wakeLock?.request('screen').catch(() => null), { runs } = await import('./speed.374a515810.js');
+  const lock = await navigator.wakeLock?.request('screen').catch(() => null), { runs } = await import('./speed.5053e68dbc.js');
   if (!(await api.enter('the-cay', null, true))) throw new Error($('trouble-said').textContent || 'The place did not come.');
   $('first').classList.add('gone');
   setTimeout(() => ($('first').hidden = true), 800);
