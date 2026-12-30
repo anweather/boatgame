@@ -40,3 +40,10 @@ The last boat's second round stays out of this build.
 ## 30 December, 08:25: one more, and then the door is shut
 
 `origin/feature/people-in-rain` (READY 08:11) is a yes and meets your branch without a conflict (tried just now). `-city-clothes` is on in the start files already. Add to the PC's list: one market with and without `-city-clothes`, dry and through a shower. After this I send nothing more for this build, but for a mend of something that is broken in it.
+
+## 30 December, 10:05: mends, as said
+
+- `origin/bugfix/two-friends-hunt` (READY 09:24): sixteen mends, no conflict when tried. Take all of it; both players need this very build, and the read me says so.
+- `origin/feature/rocks-at-sea-third` (READY 09:44) in place of the second round, for the rocks' own start file: one list conflicts.
+
+Nothing else: what is READY after this goes to 598, the third build, which starts from your branch. When you are READY, say in your report what 598 must know.
