@@ -56,7 +56,7 @@ public sealed class LooseSeen : MonoBehaviour
 
     public void Rings(double now)
     {
-        if (now - rung < 0.3) return;
+        if (now >= rung && now - rung < 0.3) return;
         rung = now;
         Sounds.Once("Bell: rung", place.hoop, 0.5f, 1.6f, 3f, 80f);
     }

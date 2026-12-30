@@ -10,20 +10,58 @@ public sealed partial class MadeGround : IStreamBanks, IDryGround
     StreamStation[] stations;
     HashSet<(int, int)> beside;
 
-    public bool Graveled => gravel && Lines != null;
-
-    StreamRuns Lines => shape.Runs;
+    public bool Graveled => gravel && shape.Runs != null;
 
     public MadeLook DryAt(Vector2 local) => UnderAt(local, out _) is not MadeLook.River and var look ? look : LookOf(shape.WithNoStream(local));
 
-    public IReadOnlyList<StreamStation> Stations
+    public IReadOnlyList<StreamStation> Stations => Graveled ? Lines : null;
+
+    StreamStation[] Lines
     {
         get
         {
-            if (!Graveled) return null;
-            if (stations == null) System.Threading.Interlocked.CompareExchange(ref stations, Stationed(Lines), null);
+            if (stations == null) System.Threading.Interlocked.CompareExchange(ref stations, Stationed(shape.Runs), null);
             return stations;
         }
+    }
+
+    const float BedSquare = 8f, BedBeside = 0.35f, BedReach = 5f;
+
+    Dictionary<(int, int), List<int>> bedsIn;
+
+    Dictionary<(int, int), List<int>> BedsIn()
+    {
+        var by = new Dictionary<(int, int), List<int>>();
+        var all = Lines;
+        for (int k = 1; k < all.Length; k++)
+        {
+            if (all[k].first || all[k].inland <= 0f) continue;
+            float reach = all[k].half + BedReach;
+            Vector2 lo = Vector2.Min(all[k - 1].at, all[k].at) - Vector2.one * reach, hi = Vector2.Max(all[k - 1].at, all[k].at) + Vector2.one * reach;
+            int i0 = Mathf.FloorToInt(lo.x / BedSquare), j0 = Mathf.FloorToInt(lo.y / BedSquare), across = Mathf.FloorToInt(hi.x / BedSquare) - i0 + 1, many = across * (Mathf.FloorToInt(hi.y / BedSquare) - j0 + 1);
+            for (int o = 0; o < many; o++)
+            {
+                var at = (i0 + o % across, j0 + o / across);
+                if (!by.TryGetValue(at, out var here)) by[at] = here = new List<int>();
+                here.Add(k);
+            }
+        }
+        return by;
+    }
+
+    public bool InABed(Vector2 p)
+    {
+        if (shape.Runs == null) return false;
+        if (bedsIn == null) System.Threading.Interlocked.CompareExchange(ref bedsIn, BedsIn(), null);
+        if (!bedsIn.TryGetValue((Mathf.FloorToInt(p.x / BedSquare), Mathf.FloorToInt(p.y / BedSquare)), out var near)) return false;
+        foreach (int k in near)
+        {
+            StreamStation a = Lines[k - 1], b = Lines[k];
+            Vector2 ab = b.at - a.at, off = p - a.at;
+            float t = Mathf.Clamp01(Vector2.Dot(off, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), broad = ab.x * off.y - ab.y * off.x < 0f ? Mathf.Lerp(a.right, b.right, t) : Mathf.Lerp(a.left, b.left, t);
+            if ((off - ab * t).magnitude < Mathf.Lerp(a.half, b.half, t) + broad * BedBeside) return true;
+        }
+        return false;
     }
 
     bool Shore(Vector2 p)
@@ -124,6 +162,20 @@ public sealed partial class MadeGround : IStreamBanks, IDryGround
 
     static readonly Color StreamPebbles = new(0.8f, 0.755f, 0.66f);
 
+    Color StreamStone => shape.recipe.biome.id switch
+    {
+        PlantFields.ConeBiome => new Color(0.235f, 0.225f, 0.23f),
+        "whalefall" => new Color(0.9f, 0.875f, 0.8f),
+        "mangrove" => new Color(0.56f, 0.49f, 0.4f),
+        PlantFields.SaltBiome => new Color(0.88f, 0.81f, 0.77f),
+        "birdmount" => new Color(0.76f, 0.76f, 0.73f),
+        PlantFields.GiantBiome => new Color(0.5f, 0.5f, 0.43f),
+        "fungus" => new Color(0.6f, 0.5f, 0.43f),
+        _ => StreamPebbles,
+    };
+
+    float OwnStone => shape.recipe.biome.id is PlantFields.ConeBiome or "whalefall" ? 0.94f : 0.75f;
+
     public const float StainPale = 0.5f;
 
     public float PointsApart => cell;
@@ -141,7 +193,7 @@ public sealed partial class MadeGround : IStreamBanks, IDryGround
 
     public void Looks(out Color gravel, out Color stain)
     {
-        gravel = Color.Lerp(Look(MadeLook.Cliff), StreamPebbles, 0.75f).linear;
+        gravel = Color.Lerp(Look(MadeLook.Cliff), StreamStone, OwnStone).linear;
         stain = Color.Lerp(Look(MadeLook.River).linear, gravel, StainPale);
     }
 }

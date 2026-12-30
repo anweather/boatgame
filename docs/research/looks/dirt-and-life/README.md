@@ -82,8 +82,6 @@ Either switch alone, and both off, give the islands and cities they gave: `LifeF
 
 ```sh
 dotnet run --project core/Experiments/E1792 -c Release -- dirt-life <folder> 21
-python3 core/Experiments/E1792/dirtlife.py map <folder>/21/both map.jpg
-python3 core/Experiments/E1792/dirtlife.py plans <folder>/21 plans.jpg
 BENCH_DIRT_STAYS=1 BENCH_GAME_WIND=1 node tools/ashore-bench/bench.mjs draw 21 fresh <folder> --city lived --houses --land-first --life-first --plants --trodden --underfoot --whole --eyes "-206:-366:1.7>-232:-354:4.5"
 dotnet run --project core/Experiments/E1770 -c Release -- dirt-sea <folder> jungle j60=mouth
 node tools/sea-bench/bench.mjs draw --land <folder>/j60 --looks all --hour 11 --weather wind=2.5,humidity=0.3 --foam held --set _BeachLook=1 --over-dirt --out now.png

@@ -175,7 +175,7 @@ public static class CommandLine
         new("-loose-many", "measure", "off"),
         new("-old-land", "islandmaker", "off: the ordinary islands' hills are the maker's own (on: thousands of years of water have shaped them before anything is laid on them)", "#1770"),
         new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),
-        new("-life-first", "freshcity", "off: a city made land first is planned on bare ground and nothing grows on its island but home's shore plants (on, with -land-first: what grows and lives on the chalk city's island comes first, and the city reads it as it reads the streams)", "#1807"),
+        new("-life-first", "freshcity", "off: a city made land first is planned on bare ground and nothing grows on its island but home's shore plants (on, with -land-first: what grows and lives on the island of every city made land first comes first, by its kind of ground, and the city and its towns read it as they read the streams)", "#1807"),
         new("-low-haze", "air", "off: the haze pales a mountain's head as much as its foot; on, it lies low over the sea and a high head stands clear (left out of a build made with --no-low-haze)", "#1746"),
         new("-made-islands", "islandmaker", "on (D66); -not made-islands: without it"),
         new("-many-stars", "sky", "on (D66); -not many-stars: the night's stars all much alike and no evening star"),

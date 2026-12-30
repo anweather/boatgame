@@ -178,7 +178,7 @@ public sealed partial class GroundStep : RaisingStep
         var layers = LowWork.Run(() => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan)));
         var g = island.Of<Made>();
         var bare = new GroundPoints(island, null);
-        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
+        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
         var sorting = UnderfootLook.On && g.skin != null ? LowWork.Run(() => UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, streamed)) : null;

@@ -41,6 +41,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/looks/city-of-hulks/` | The city of old ships planned from the water it lies in (#1794, brief 509): its sheet, eight pairs beside today's, how it rides the swell, what the game's world would need to take it |
 | `research/looks/brooks/` | The ordinary islands' small streams as brooks in a notch of their own (#1819, brief 553): thirteen pairs beside today's, six from close by, what is not right |
 | `research/looks/dirt-in-the-game/` | Gravel beds and clear water along the streams inland, on today's land (#1819, brief 540): twelve pairs beside today's, what it costs, what is not right |
+| `work/reviews/life-and-gravel/` | Life before every city and gravel by its streams on one ground (#1807, #1819, brief 550): three places of each city before and after, what was mended, what is not right |
 | `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |
 | `research/looks/the-castle-town/` | The castle town round the user's own Chambord (#1824, briefs 524 and 526): its sheet, twenty-five places, what is reached on foot, what is not right yet and what the game needs to take it |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |

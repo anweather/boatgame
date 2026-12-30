@@ -87,7 +87,7 @@ public static class LeafGrowth
             or IslandPlant.StepLog or IslandPlant.LaidBranch => (None, 0f, false),
         IslandPlant.Breadfruit or IslandPlant.TallBreadfruit => (Tree, Waxy, false),
         IslandPlant.Ironwood or IslandPlant.Saltbush or IslandPlant.FoamLichen or IslandPlant.GlowMoss or IslandPlant.BankMoss => (Needles, 0f, false),
-        IslandPlant.Pandanus or IslandPlant.DwarfWillow or IslandPlant.BrushTree or IslandPlant.RustScrub or IslandPlant.HideWeed => (Stiff, 0f, false),
+        IslandPlant.Pandanus or IslandPlant.DwarfWillow or IslandPlant.BrushTree or IslandPlant.Ohia or IslandPlant.RustScrub or IslandPlant.HideWeed => (Stiff, 0f, false),
         IslandPlant.TeaBush => (Stiff, Waxy, false),
         IslandPlant.Bamboo or IslandPlant.BambooStand or IslandPlant.SwordGrass or IslandPlant.LilacGrass or IslandPlant.DuneGrass => (Blade, 0f, false),
         IslandPlant.WallFern => (Fern, 0f, false),

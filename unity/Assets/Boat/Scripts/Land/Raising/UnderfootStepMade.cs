@@ -39,7 +39,7 @@ public sealed partial class UnderfootStep : RaisingStep
             seed = island.worldSeed + Mathf.RoundToInt(plan.centre.x) * 3 + Mathf.RoundToInt(plan.centre.y),
             floor = UnderfootFloor.Of(plan),
             stone = Color.Lerp(made != null ? made.Look(MadeLook.Cliff) : GroundPalette.For(plan.kind).rock, GroundPalette.Home.sand, 0.3f),
-            sheet = CutLeaves.On && plan.planted != null ? IslandLeaves.Of(plan.planted.biome) : null,
+            sheet = CutLeaves.On && plan.planted != null ? IslandLeaves.Of(plan.planted.biome, plan.planted.living != null) : null,
             ground = at => fine != null && fine.HeightAt(at, out float h) ? h : IslandRocks.GroundAt(heights, n, step, plan.half, at),
             crown = at => shade == null ? 0f : Inside(shade, at) ? shade.At(at).y : 0f,
             sand = Sand,

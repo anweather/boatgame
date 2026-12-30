@@ -114,7 +114,7 @@ public static class IslandRocks
             var normal = NormalAt(ground, local);
             float slope = Mathf.Sqrt(1f / (normal.y * normal.y) - 1f);
             if (!RockGround.Choose(plan, local, h, slope, peak, ground, U(plan, index, 3), out var kind)) return;
-            if (!RockGround.Clear(plan, local, stems)) return;
+            if (Ploughed(plan, local) || !RockGround.Clear(plan, local, stems)) return;
             var size = RockLump.SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
             if (!RockGround.OffThePath(plan, local, size.x)) return;
             found[k] = new Candidate { local = local, normal = normal, kind = kind, size = size };
@@ -154,6 +154,8 @@ public static class IslandRocks
             if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, Mathf.Lerp(SunkLeast, SunkMost, U(plan, index, 8)) + (wet ? StreamDeep / size.y : 0f))) made.rocks.Add(rock);
         }
     }
+
+    static bool Ploughed(IslandPlan plan, Vector2 local) => plan.planted?.living != null && plan.made != null && plan.made.UnderAt(local, out _) == MadeLook.Field;
 
     static void Far(Made made)
     {
