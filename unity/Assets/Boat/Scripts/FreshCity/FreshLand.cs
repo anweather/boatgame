@@ -40,7 +40,7 @@ public sealed class FreshLand
         for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
         if (recipe.ground.by is LevelledBy.Boards or LevelledBy.Dikes) worn = BoardedGround.Over(bed, recipe.land);
-        whales = recipe.land.whales > 0 ? GreatWhale.Stranded(worn, shape, recipe.land.whales) : new();
+        whales = LandLife.Of(recipe.land.biome).WhalesFirst(worn, shape, recipe.land);
     }
 
     public FreshLand(FreshLand under, TownSite site, CityRecipe recipe)

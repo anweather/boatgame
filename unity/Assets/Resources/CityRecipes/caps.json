@@ -3,7 +3,7 @@
   "theme": "caps",
   "name": "Vidukin",
   "seed": 5,
-  "land": { "biome": "fungus", "form": "shelf", "scale": "large", "leastPeak": 16, "mostPeak": 30, "leastRadius": 430, "years": 9000, "leastStream": 22000, "caps": 400, "stands": [0, 5, 6, 7, 8, 9, 11, 12, 14, 15, 21, 23, 24, 25, 27, 29, 32, 38] },
+  "land": { "biome": "fungus", "form": "shelf", "scale": "large", "leastPeak": 16, "mostPeak": 30, "leastRadius": 430, "years": 9000, "leastStream": 22000, "caps": 400, "stands": [0, 5, 6, 7, 8, 9, 11, 12, 14, 15, 21, 23, 24, 25, 27, 29, 32, 38], "standsAlive": [5, 6, 7, 8, 9, 14, 15, 20, 21, 23, 24, 25, 27, 29, 32, 38] },
   "read": { "steep": 0.3, "gentle": 0.1 },
   "climb": { "minds": 150, "steepFrom": 0.12, "steepMinds": 60 },
   "landing": { "shape": "oblong", "length": 34, "wide": 14 },

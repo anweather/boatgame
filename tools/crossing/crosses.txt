@@ -359,11 +359,20 @@ FreshCity/GreatCaps.cs
 FreshCity/GreatWhale.cs
 FreshCity/GrownPatches.cs
 FreshCity/HungInTheFace.cs
+FreshCity/LandLife.cs
 FreshCity/LandRead.cs
 FreshCity/LashedGround.cs
 FreshCity/LedgeStairs.cs
 FreshCity/Levelled.cs
+FreshCity/LifeAmongBones.cs
 FreshCity/LifeFirst.cs
+FreshCity/LifeInMud.cs
+FreshCity/LifeOfBirds.cs
+FreshCity/LifeOnAHide.cs
+FreshCity/LifeOnLava.cs
+FreshCity/LifeOnSalt.cs
+FreshCity/LifeUnderCaps.cs
+FreshCity/LivingAnswers.cs
 FreshCity/LivingAsked.cs
 FreshCity/LivingChanged.cs
 FreshCity/LivingHerds.cs
@@ -1018,6 +1027,7 @@ IslandMaker/HinterlandShares.cs
 IslandMaker/HinterlandVillages.cs
 IslandMaker/IslandDraft.cs
 IslandMaker/IslandGroundCovers.cs
+IslandMaker/IslandGroundCoversLiving.cs
 IslandMaker/IslandGroundCoversStrange.cs
 IslandMaker/IslandLayout.cs
 IslandMaker/IslandMark.cs
@@ -1043,6 +1053,7 @@ IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
 IslandMaker/LineBox.cs
+IslandMaker/LivedTones.cs
 IslandMaker/MadeIslandsSwitch.cs
 IslandMaker/Nature.cs
 IslandMaker/NatureWords.cs
@@ -1451,6 +1462,7 @@ LandPlan/PlantRulesDowns.cs
 LandPlan/PlantRulesHeat.cs
 LandPlan/PlantRulesHome.cs
 LandPlan/PlantRulesLiving.cs
+LandPlan/PlantRulesLivingKinds.cs
 LandPlan/PlantRulesPines.cs
 LandPlan/PlantRulesShade.cs
 LandPlan/PlantRulesStone.cs

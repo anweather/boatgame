@@ -405,6 +405,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHeat.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHome.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesLiving.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesLivingKinds.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesPines.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesShade.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesStone.cs"                          Module="landplan" />
@@ -1577,6 +1578,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandCheck.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandDraft.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCovers.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCoversLiving.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCoversStrange.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandLayout.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandMaker.cs"                           Module="islandmaker" />
@@ -1615,6 +1617,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LevelPlaces.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LivedTones.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/NatureWords.cs"                           Module="islandmaker" />
@@ -1798,11 +1801,20 @@
     <GameModuleFile Include="$(Game)FreshCity/HeldAttribute.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/HungInTheFace.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandFirstCities.cs"                         Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LandLife.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LashedGround.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeAmongBones.cs"                          Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LifeFirst.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeInMud.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeOfBirds.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeOnAHide.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeOnLava.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeOnSalt.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LifeUnderCaps.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LivingAnswers.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LivingAsked.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LivingChanged.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LivingHerds.cs"                             Module="freshcity" />

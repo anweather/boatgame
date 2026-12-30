@@ -1,4 +1,4 @@
-// A city from its recipe in under three minutes (#1794): lays it land first, asks what it promises, pictures it from the eight views at eye height by noon and four at dusk, and puts plan, reasons, table and pictures on one sheet. Usage: node tools/cities/make-city.mjs <recipe.json, or a kind kept in Resources/CityRecipes> [--seed n] [--seeds 6] [--out folder] [--no-pictures] [--today] [--size 800x450] [--town <word>: one of its towns, Resources/TownRecipes/<kind>-<word>.json]; a new recipe begun with a kit's own names: node tools/cities/make-city.mjs <kind> --new --theme <kit> --from <nearest kind>; docs/work/make-a-city.md.
+// A city from its recipe in under three minutes (#1794): lays it land first, asks what it promises, pictures it from the eight views at eye height by noon and four at dusk, and puts plan, reasons, table and pictures on one sheet. Usage: node tools/cities/make-city.mjs <recipe.json, or a kind kept in Resources/CityRecipes> [--seed n] [--seeds 6] [--out folder] [--no-pictures] [--today] [--life-first: what grew there comes before it] [--size 800x450] [--town <word>: one of its towns, Resources/TownRecipes/<kind>-<word>.json]; a new recipe begun with a kit's own names: node tools/cities/make-city.mjs <kind> --new --theme <kit> --from <nearest kind>; docs/work/make-a-city.md.
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -40,7 +40,7 @@ async function main() {
   const o = asked(process.argv.slice(2));
   if (o.begin) return begun(o);
   towns = o.town;
-  const file = recipeFile(o.recipe), out = resolve(o.out ?? join(root, 'tools/cities/build', basename(file, '.json') + (o.town ? `-${o.town}` : '')));
+  const file = recipeFile(o.recipe), out = resolve(o.out ?? join(root, 'tools/cities/build', basename(file, '.json') + (o.town ? `-${o.town}` : '') + (o.life ? '-life' : '')));
   mkdirSync(out, { recursive: true });
   const clock = [], began = Date.now();
   const timed = async (name, what) => {
@@ -51,14 +51,14 @@ async function main() {
   const t = tools(), afloat = 'tiers' in JSON.parse(readFileSync(file, 'utf8'));
   const dll = await timed('the planner built', () => dllOf(t));
   await timed('the city laid and asked', () => {
-    const r = spawnSync(t.dotnet, [dll, afloat ? 'hulks-made' : 'city-made', file, out, ...(o.seed ? ['--seed', o.seed] : []), '--seeds', o.seeds, ...(o.town ? ['--town', o.town] : [])].map(String), { cwd: root, env: t.env, encoding: 'utf8' });
+    const r = spawnSync(t.dotnet, [dll, afloat ? 'hulks-made' : 'city-made', file, out, ...(o.seed ? ['--seed', o.seed] : []), '--seeds', o.seeds, ...(o.town ? ['--town', o.town] : []), ...(o.life ? ['-life-first'] : [])].map(String), { cwd: root, env: t.env, encoding: 'utf8' });
     if (r.status === 2) throw new Error(`no city can be laid by this recipe:\n${r.stdout.trim()}`);
     if (r.status) throw new Error((r.stdout + r.stderr).slice(-3000));
     console.log(r.stdout.trim());
   });
   const told = JSON.parse(readFileSync(join(out, 'table.json'), 'utf8'));
   if (o.pictures) {
-    const plain = ['--recipe', file, '--size', o.size, ...(afloat ? [] : ['--city', 'lived', '--trodden']), '--houses', '--plants'], land = afloat ? 'hulks' : 'fresh';
+    const plain = ['--recipe', file, '--size', o.size, ...(afloat ? [] : ['--city', 'lived', '--trodden']), '--houses', '--plants', ...(o.life ? ['--life-first', '--land-first', '--underfoot'] : [])], land = afloat ? 'hulks' : 'fresh';
     const laid = (word, name, eyes, hour) => drawn([told.seed, word, join(out, name), '--name', name, '--eyes', (o.town ? eyes.map((e) => `1${e}`) : eyes).join(','), '--hour', hour, ...plain]).then((said) => {
       for (const e of o.town ? eyes : []) renameSync(join(out, name, `${name}-1${e}.png`), join(out, name, `${name}-${e}.png`));
       return said.replaceAll(`${name}-1f`, `${name}-f`);

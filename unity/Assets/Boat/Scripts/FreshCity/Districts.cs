@@ -56,7 +56,7 @@ public sealed class Districts
         queen = StemRows.TheQueen(this, MayBeGreat, AsTheGreat);
         great = queen != null ? queen.At + (market - queen.At).normalized * (g.wide * 0.5f + StemRows.BeforeHer + g.radius) : Best(MayBeGreat, AsTheGreat);
         if (queen != null) read.caps.RemoveAll(c => (c.At - queen.At).magnitude < StemRows.HerGround || StemRows.HidesHer(quay, queen, c));
-        works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f);
+        works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f - read.living.WorksWorth(p));
         if (DikeGrid.Of(Recipe))
         {
             DikeGrid.Moved(this);

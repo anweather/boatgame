@@ -43,6 +43,9 @@ public static class PlantedCrowns
         var crown = new Dictionary<IslandPlant, float>();
         foreach (var rule in rules)
             if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
+        if (plan.planted.living != null)
+            foreach (var rule in PlantRules.Living(plan.planted.biome))
+                if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
         var laid = IslandPlanting.Lay(plan.planted, plan.made, BeachPlants.Heights(plan, out int n, out float step), n, step, plan.half, new List<Vector3>(), true);
         foreach (var p in laid.pieces)
         {

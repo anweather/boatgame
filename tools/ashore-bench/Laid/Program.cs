@@ -110,6 +110,7 @@ public static class Program
             FreshMeasured.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "life-wait") return LifeWait.Said(args[1], CitiesFirst);
         if (args[0] == "land-first")
         {
             LandFirstMeasured.Said(int.Parse(args[1]), args[2]);

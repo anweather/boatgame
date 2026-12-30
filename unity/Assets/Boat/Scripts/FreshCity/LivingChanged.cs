@@ -11,6 +11,7 @@ public sealed class LivingChanged
 
     readonly FreshCity city;
     readonly LivingLand living;
+    readonly LandLife life;
     readonly LandField land;
     readonly Grows[] grows;
     readonly float[] left, grazed;
@@ -23,18 +24,21 @@ public sealed class LivingChanged
     {
         this.city = city;
         living = city.read.living.living;
+        life = living.life;
         land = living.Land;
         grows = (Grows[])living.grows.Clone();
         left = new float[grows.Length];
         System.Array.Fill(left, 1f);
         grazed = LivingTold.Grazed(living);
         stood = LivingTold.Trees(living);
+        stood.RemoveAll(s => !s.old && !Free(s.at, 0.5f));
+        if (life.RoundTheOld is { } ring) stood.RemoveAll(s => s.kind == ring.kind && (OnAStreet(s.at, s.stem + 0.4f) || InAHouse(s.at, 0.8f)));
         walk = FromTheDoors();
         Cut();
         Stumps();
         Tracks();
         Hedges();
-        for (int k = 0; k < Orchards; k++) Orchard();
+        for (int k = 0; k < Orchards && life.Orchard != null; k++) Orchard();
     }
 
     public static GrownLand Of(FreshCity city) => city.read.living.Any ? new LivingChanged(city).Told() : null;
@@ -79,18 +83,30 @@ public sealed class LivingChanged
 
     public bool Free(Vector2 p, float room)
     {
-        if (land[p] < 1.2f || living.read.toStream[p] < 2.5f || living.read.living.OnRoots(p, room)) return false;
-        foreach (var h in city.Plan.plots)
-            if ((h.at - p).sqrMagnitude < 900f && new SquareOblong(h.at, h.front, h.width, h.depth).Off(p) < room + OffAHouse) return false;
+        if (land[p] < 1.2f || living.read.toStream[p] < 2.5f || living.read.living.OnRoots(p, room) || living.At(p) == Grows.Bed) return false;
+        if (InAHouse(p, room + OffAHouse)) return false;
         foreach (var a in city.Plan.areas)
             if (a.Off(p) < room + 1f && (a.at - p).magnitude < Mathf.Max(a.radius, a.width + a.depth) + room + 1f) return false;
+        return !OnAStreet(p, room + OffTheStreet);
+    }
+
+    bool InAHouse(Vector2 p, float off)
+    {
+        foreach (var h in city.Plan.plots)
+            if ((h.at - p).sqrMagnitude < 900f && new SquareOblong(h.at, h.front, h.width, h.depth).Off(p) < off) return true;
+        return false;
+    }
+
+    bool OnAStreet(Vector2 p, float off)
+    {
         foreach (var s in city.Plan.streets)
-            if (s.way.Near(p) && s.way.Nearest(p, out _) < s.way.halfWidth + room + OffTheStreet) return false;
-        return true;
+            if (s.way.Near(p) && s.way.Nearest(p, out _) < s.way.halfWidth + off) return true;
+        return false;
     }
 
     void Stumps()
     {
+        if (life.Stump is not { } stump) return;
         int n = Mathf.CeilToInt(land.wide * land.cell / StumpEvery);
         for (int k = 0; k < n * n; k++)
         {
@@ -99,32 +115,35 @@ public sealed class LivingChanged
             if (!land.Holds(at) || living.At(at) != Grows.Wood) continue;
             float far = walk[at], cut = 1f - left[land.CellOf(at)];
             if (far < StumpFrom || far > StumpTo || U(at, 1833) > cut * StumpShare || !Free(at, 0.6f)) continue;
-            float size = Mathf.Lerp(0.32f, 0.5f, U(at, 1834));
-            stood.Add(new LivingStood { kind = IslandPlant.ShelfStump, shape = (byte)(U(at, 1835) * 2f), at = at, size = size, high = size, turn = U(at, 1836) * 360f, stem = 0.3f, sunk = size * StumpSunk });
+            float size = Mathf.Lerp(stump.small, stump.large, U(at, 1834));
+            stood.Add(new LivingStood { kind = stump.kind, shape = (byte)(U(at, 1835) * stump.shapes), at = at, size = size, high = size, turn = U(at, 1836) * 360f, stem = stump.stem, sunk = size * stump.sunk });
         }
     }
 
     void Hedges()
     {
         fields.AddRange(city.districts.FieldPatches(living.Seed));
+        hedge = life.Hedge;
+        if (hedge == null) return;
         foreach (var f in fields)
             for (float y = -f.radius * 1.35f; y <= f.radius * 1.35f; y += HedgeStep)
                 for (float x = -f.radius * 1.35f; x <= f.radius * 1.35f; x += HedgeStep) Hedge(f, f.at + new Vector2(x, y));
     }
 
+    PeoplePlant hedge;
     readonly List<FieldPatch> fields = new();
     readonly Dictionary<(int, int), Vector2> hedged = new();
 
     void Hedge(FieldPatch f, Vector2 p)
     {
-        if (!f.Plot(p, out _, out bool hedge) || !hedge || fields.Exists(o => o.radius < f.radius && o.Inside(p)) || tracks.Exists(t => t.line.Exists(q => (q - p).sqrMagnitude < 6f)) || living.read.slope[p] > FieldPatch.SteepestField) return;
+        if (!f.Plot(p, out _, out bool edge) || !edge || fields.Exists(o => o.radius < f.radius && o.Inside(p)) || tracks.Exists(t => t.line.Exists(q => (q - p).sqrMagnitude < 6f)) || living.read.slope[p] > FieldPatch.SteepestField) return;
         var bin = (Mathf.FloorToInt(p.x / HedgeEvery), Mathf.FloorToInt(p.y / HedgeEvery));
         for (int k = 0; k < 9; k++)
             if (hedged.TryGetValue((bin.Item1 + k % 3 - 1, bin.Item2 + k / 3 - 1), out var near) && (near - p).sqrMagnitude < HedgeEvery * HedgeEvery) return;
         if (GrownLand.Drift(living.Seed + 5, p, 9f) < HedgeGap + 0.12f || !Free(p, 0.6f) || walk[p] < OffAHouse) return;
         hedged[bin] = p;
-        float size = HedgeSize * Mathf.Lerp(0.85f, 1.2f, U(p, 1841));
-        stood.Add(new LivingStood { kind = IslandPlant.Hawthorn, shape = (byte)(U(p, 1842) * 2f), at = p, size = size, high = size, turn = U(p, 1843) * 360f, stem = 0.08f, sunk = size * HedgeSunk });
+        float size = Mathf.Lerp(hedge.small, hedge.large, U(p, 1841));
+        stood.Add(new LivingStood { kind = hedge.kind, shape = (byte)(U(p, 1842) * hedge.shapes), at = p, size = size, high = size, turn = U(p, 1843) * 360f, stem = hedge.stem, sunk = size * hedge.sunk });
     }
 
     void Orchard()
@@ -162,16 +181,17 @@ public sealed class LivingChanged
 
     void Planted(Vector2 at, Vector2 along)
     {
-        stood.RemoveAll(s => s.kind == IslandPlant.ShelfStump && Mathf.Abs(Vector2.Dot(s.at - at, along)) < OrchardLong * 0.5f + 4f && (s.at - at).magnitude < OrchardLong);
+        stood.RemoveAll(s => life.Stump is { } cut && s.kind == cut.kind && Mathf.Abs(Vector2.Dot(s.at - at, along)) < OrchardLong * 0.5f + 4f && (s.at - at).magnitude < OrchardLong);
+        var tree = life.Orchard;
         int row = 0;
-        for (float y = -OrchardWide * 0.5f; y <= OrchardWide * 0.5f; y += RowApart, row++)
-            for (float x = -OrchardLong * 0.5f + (row % 2) * TreeApart * 0.5f; x <= OrchardLong * 0.5f; x += TreeApart)
+        for (float y = -OrchardWide * 0.5f; y <= OrchardWide * 0.5f; y += tree.rows, row++)
+            for (float x = -OrchardLong * 0.5f + (row % 2) * tree.apart * 0.5f; x <= OrchardLong * 0.5f; x += tree.apart)
             {
                 var p = On(at, along, x, y);
                 p += new Vector2(U(p, 1851) - 0.5f, U(p, 1852) - 0.5f) * 1.3f;
                 if (U(p, 1853) < OrchardGap) continue;
-                float size = OrchardSize * Mathf.Lerp(0.78f, 1.15f, U(p, 1854));
-                stood.Add(new LivingStood { kind = IslandPlant.Oak, shape = (byte)(U(p, 1855) * 3f), at = p, size = size, high = size * 0.9f, turn = U(p, 1856) * 360f, stem = 0.2f, crown = 5.6f * size, sunk = 0.1f });
+                float size = Mathf.Lerp(tree.small, tree.large, U(p, 1854));
+                stood.Add(new LivingStood { kind = tree.kind, shape = (byte)(U(p, 1855) * tree.shapes), at = p, size = size, high = size * tree.high, turn = U(p, 1856) * 360f, stem = tree.stem, crown = tree.crown * size, sunk = tree.sunk });
             }
         for (float x = -OrchardLong * 0.5f - 4f; x <= OrchardLong * 0.5f + 4f; x += land.cell)
             for (float y = -OrchardWide * 0.5f - 4f; y <= OrchardWide * 0.5f + 4f; y += land.cell)
