@@ -47,6 +47,16 @@ public class HomeLiftTests
     }
 
     [Test]
+    public void AThingInACaveIsNotPutOnTheHillAboveHoweverFarBelowItItsFloorIs()
+    {
+        Assert.IsTrue(HomeLift.InACave(false, true, true), "rock over it and a floor deep below");
+        Assert.IsTrue(HomeLift.InACave(true, false, false), "a cave is there by its plan, and not laid yet");
+        Assert.IsFalse(HomeLift.InACave(false, false, false), "buried where the hill rose");
+        Assert.IsFalse(HomeLift.InACave(false, false, true), "buried, and a cave far under it");
+        Assert.IsFalse(HomeLift.InACave(false, true, false), "a stone's belly over it and nothing below");
+    }
+
+    [Test]
     public void WhoeverWasSavedWhereAHillHasSinceRisenStandsOnIt()
     {
         Assert.AreEqual(new Vector3(3f, 42f + HomeLift.Clear, 4f), HomeLift.OutOf(new Vector3(3f, 30f, 4f), 42f));
