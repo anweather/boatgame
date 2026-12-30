@@ -36,3 +36,7 @@ In this order; READY by 12:00 stays first, so stop where the time ends and say w
 2. `origin/feature/1770-old-land-third` (READY 07:15): the rice terraces and grey sheets go, brooks run in the worn valleys. A clear yes. Seven files conflict, five of them code (`BrokenCliffsStepMade`, `BrokenCliffs`, `IslandWorld`, `MadeIslands`, the tests): read its report's "The two mends for the holes": opened at the top, filled at the foot. If that is more than an hour, take only its mend of `FineGround.AskedOnce` (an island now and then fails to be raised with `-river-to-follow`): **that one must be in.**
 
 The last boat's second round stays out of this build.
+
+## 30 December, 08:25: one more, and then the door is shut
+
+`origin/feature/people-in-rain` (READY 08:11) is a yes and meets your branch without a conflict (tried just now). `-city-clothes` is on in the start files already. Add to the PC's list: one market with and without `-city-clothes`, dry and through a shower. After this I send nothing more for this build, but for a mend of something that is broken in it.
