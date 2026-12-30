@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T05:55:24-07:00",
+ "at": "2026-12-30T06:19:55-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "How should people's words show?",
   "line": "Four ways to try",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Villages right in more worlds",
+   "line": "235 wrong, now 29",
+   "at": "2026-12-30T06:05:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/village-in-every-world"
+  },
+  {
+   "title": "Reasons to sail again",
+   "line": "For next build",
+   "at": "2026-12-30T06:04:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/three-hours"
+  },
   {
    "title": "Five high clouds, no steps",
    "line": "For next build",
@@ -142,18 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T02:43:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/first-evening-for-two"
-  },
-  {
-   "title": "A lighter start in memory",
-   "line": "Built, untried",
-   "at": "2026-12-30T02:41:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/memory-at-start"
-  },
-  {
-   "title": "Cleaner code underneath",
-   "line": "For the Mac next",
-   "at": "2026-12-30T02:15:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/clean-modules"
   }
  ]
 }
