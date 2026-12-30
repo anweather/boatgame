@@ -45,9 +45,9 @@ public sealed class CliffPiece
 
     public int Bytes => Corners * CornerBytes + Triangles * 6;
 
-    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw)
+    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw, bool[] only = null)
     {
-        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z);
+        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z, only: only);
         raw = skin.faces.Count;
         var tris = skin.tris.ToArray();
         var at = skin.at.ToArray();

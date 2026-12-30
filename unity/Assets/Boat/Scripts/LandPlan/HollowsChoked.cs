@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class HollowsChoked
 {
-    public const float Jump = 1f, Head = 2f, Squeezes = 1.4f, LipLeft = 0.55f, Falls = 0.9f, Lies = 1f, Closed = 0.2f;
+    public const float Jump = 1f, Head = 2f, Squeezes = 1.4f, LipLeft = 0.55f, Falls = 0.9f, Lies = 1f, NextTo = 1.5f, Closed = 0.2f;
     const int Rounds = 10;
     const float Nothing = -1000f;
 
@@ -27,7 +27,46 @@ public sealed class HollowsChoked
         for (int round = 0; round < Rounds && Choke() > 0; round++) { }
     }
 
-    bool Steps(int a, int b, float head) => !shut[a] && !shut[b] && floor[b] - floor[a] <= Jump && Passes(a, b, head);
+    float jump = Jump, room = Head;
+    bool[] surely, narrow;
+
+    bool Opens(int k, int d)
+    {
+        int o = Beside(column[k], d);
+        if (o < 0) return true;
+        for (int g = first[o]; g < first[o + 1]; g++)
+            if (floor[g] <= floor[k] + jump && roof[g] >= floor[k] + Head) return true;
+        return false;
+    }
+
+    public bool Surely(int x, int z, float high)
+    {
+        if (x < 0 || z < 0 || x >= wide || z >= deep) return true;
+        int c = z * wide + x;
+        for (int k = first[c]; k < first[c + 1]; k++)
+            if (surely[k] && Mathf.Abs(floor[k] - high) < NextTo) return true;
+        return first[c] == first[c + 1];
+    }
+
+    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits)
+    {
+        (jump, room) = (surelyJumps, surelyFits);
+        narrow = new bool[floor.Length];
+        for (int k = 0; k < narrow.Length; k++) narrow[k] = !Opens(k, 3) && !Opens(k, 5) || !Opens(k, 1) && !Opens(k, 7);
+        var seen = new bool[floor.Length];
+        var leaves = surely = Leaves();
+        var all = new List<(int, int, int)>();
+        for (int k = 0; k < floor.Length; k++)
+        {
+            if (leaves[k] || seen[k] || shut[k]) continue;
+            int x0 = int.MaxValue, z0 = int.MaxValue, x1 = 0, z1 = 0;
+            foreach (int g in Together(k, leaves, seen)) (x0, z0, x1, z1) = (Mathf.Min(x0, column[g] % wide), Mathf.Min(z0, column[g] / wide), Mathf.Max(x1, column[g] % wide), Mathf.Max(z1, column[g] / wide));
+            all.Add((z0 * wide + x0, x1 - x0, z1 - z0));
+        }
+        return all;
+    }
+
+    bool Steps(int a, int b, float head) => !shut[a] && !shut[b] && floor[b] - floor[a] <= jump && Passes(a, b, head);
 
     bool Passes(int a, int b, float head) => floor[b] > floor[a] ? roof[a] >= floor[b] + head : roof[b] >= floor[a] + head;
 
@@ -57,7 +96,7 @@ public sealed class HollowsChoked
         void Take(int k)
         {
             been[k] = true;
-            next.Enqueue(k);
+            if (narrow == null || !narrow[k]) next.Enqueue(k);
         }
         for (int k = 0; k < floor.Length; k++)
             if (free[k] && !shut[k]) Take(k);
@@ -65,7 +104,7 @@ public sealed class HollowsChoked
         {
             int k = next.Dequeue();
             foreach (int g in Around(k, true))
-                if (!been[g] && Steps(g, k, Head)) Take(g);
+                if (!been[g] && Steps(g, k, room)) Take(g);
         }
         return been;
     }

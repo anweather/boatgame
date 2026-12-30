@@ -175,6 +175,10 @@
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WalkedColumns.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WalkedColumnsGone.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WedgedStones.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsWedged.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />

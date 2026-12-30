@@ -1,4 +1,4 @@
-// A wide piece of the world asked twice (brief 601): once whole in coarse columns, for basins, moats and the way out of the water, and once in fine columns a block at a time wherever something stands on its ground, each block lapping over the next by more than any cleft is wide; a wide hollow the coarse look finds is looked at again in fine columns, whole, and only what holds there too is told.
+// A wide piece of the world asked twice (brief 601): once whole in coarse columns, for basins, moats and the way out of the water, and once in fine columns a block at a time wherever something stands on its ground, each block lapping over the next by more than any cleft is wide; a wide hollow the coarse look finds is looked at again in fine columns, whole, and only what holds there too is told, and what holds in columns half as wide again: a doorway across the grid is narrower to the wider ones than to a player (brief 619).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,6 +53,21 @@ public sealed class HeldWide
         });
         foreach (var h in found.OrderByDescending(h => h.area))
             if (!held.Exists(o => Meets(o, h))) held.Add(h);
+        var sure = new bool[held.Count];
+        Parallel.For(0, held.Count, k => sure[k] = HoldsCloserUp(asked, held[k], fine * 0.5f, bounds));
+        for (int k = held.Count - 1; k >= 0; k--)
+            if (!sure[k]) held.RemoveAt(k);
+    }
+
+    const float CloserRound = 6f, Least = 0.25f;
+
+    bool HoldsCloserUp(HeldPlaces.Asked asked, HeldPlaces.Held h, float cell, List<(Vector2 lo, Vector2 hi)> bounds)
+    {
+        Vector2 lo = new Vector2(h.lo.x, h.lo.z) - Vector2.one * CloserRound, hi = new Vector2(h.hi.x, h.hi.z) + Vector2.one * CloserRound;
+        var close = As(asked, lo, hi, cell, asked.solids.Where((_, k) => Meets(bounds[k], lo, hi)).ToList(), true);
+        close.comeTo = whole.ComeTo;
+        if (h.enters is { } enters) close.comes.Add(enters.from);
+        return new HeldPlaces(close).Places(Mathf.RoundToInt(Least / (cell * cell))).Exists(o => Meets(o, h));
     }
 
     static bool Meets(HeldPlaces.Held a, HeldPlaces.Held b) => a.lo.x < b.hi.x + 0.3f && b.lo.x < a.hi.x + 0.3f && a.lo.z < b.hi.z + 0.3f && b.lo.z < a.hi.z + 0.3f && a.lo.y < b.hi.y + 0.5f && b.lo.y < a.hi.y + 0.5f;

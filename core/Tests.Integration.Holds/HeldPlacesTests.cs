@@ -162,4 +162,15 @@ public class HeldPlacesTests
         Assert.That(Up(HeldPlaces.Jumps), Is.True);
         Assert.That(Up(1.5f), Is.False);
     }
+
+    [TestCase(true, 1)]
+    [TestCase(false, 0)]
+    public void ALeaningWallIsJumpedUpInTheOpenAndNotInATown(bool town, int held) => Assert.That(Of((x, z) => Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) >= 4f ? 0f : x < 3.2f ? -5f : -5.4f + (x - 3.2f) * 6.25f, a =>
+    {
+        a.town = (_, _) => town;
+        a.cell = 0.125f;
+        var s = new HeldPlaces.Solid("leaning wall");
+        s.Mesh(new[] { new Vector3(3.2f, -5f, -4f), new Vector3(4f, 0f, -4f), new Vector3(4f, 0f, 4f), new Vector3(3.2f, -5f, 4f) }, new[] { 0, 1, 2, 0, 2, 3 });
+        a.solids.Add(s);
+    }).Places().Count, Is.EqualTo(held));
 }

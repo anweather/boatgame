@@ -91,13 +91,13 @@ public sealed partial class BrokenSkin
     readonly Dictionary<int, int> crossed = new();
     readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
 
-    const int S = Cells + 2;
+    public const int S = Cells + 2;
 
     public const float Slack = 0.035f;
 
-    public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true)
+    public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true, bool[] only = null)
     {
-        var skin = new BrokenSkin(of, cell);
+        var skin = new BrokenSkin(of, cell) { only = only };
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
         skin.LetGo();
         if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.Fixed(), Slack * (0.5f + 0.5f * cell));
@@ -105,6 +105,7 @@ public sealed partial class BrokenSkin
     }
 
     int originX, originZ;
+    bool[] only;
 
     void Make(int ox, int oy, int oz)
     {
@@ -129,6 +130,11 @@ public sealed partial class BrokenSkin
             for (int x = 0; x + 1 < S; x++)
                 for (int y = 0; y + 1 < S; y++)
                 {
+                    if (only != null && !only[z * S + x])
+                    {
+                        index[(z * S + x) * S + y] = -1;
+                        continue;
+                    }
                     int me = (z * S + x) * S + y, sum = 0, stands = 0;
                     index[me] = -1;
                     for (int c = 0; c < 8; c++)

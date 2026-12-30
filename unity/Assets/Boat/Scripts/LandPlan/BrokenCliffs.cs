@@ -215,7 +215,8 @@ public sealed partial class BrokenCliffs
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
         if (shut) OpenWhereFallen();
         columns = new RockCubes(this);
-        ChokeClefts();
+        var (doubts, surely) = ChokeClefts();
+        WedgeHollows(doubts, surely);
         columns = new RockCubes(this);
     }
 
@@ -256,6 +257,7 @@ public sealed partial class BrokenCliffs
         if (keeps != null) Again(keeps, from.bare, from.hollow);
         HeapsKept(from);
         if (from.choked is { Length: > 0 }) chokes = new ChokedClefts(from.choked, from.chokes);
+        if (from.wedged is { Length: > 0 }) wedged = new WedgedStones(from.wedged, from.wedges);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
         columns = new RockCubes(this);
     }
@@ -276,6 +278,7 @@ public sealed partial class BrokenCliffs
     public RockWorked Worked()
     {
         var all = new RockWorked { shut = shut, choked = chokes?.at, chokes = chokes?.high, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
+        wedged?.Told(out all.wedged, out all.wedges);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
@@ -1662,6 +1665,7 @@ public sealed partial class BrokenCliffs
         float up = y / (float)Unit;
         if (up < heaped) return place.side = heaped < ground + 0.03f && up > heaped - 0.6f && up > ground - 0.6f ? RockSide.Ground : RockSide.Heap;
         if (up >= ground) return place.side = RockSide.Air;
+        if (wedged != null && wedged.Holds(x / (float)Unit, up, z / (float)Unit)) return place.side = RockSide.Ground;
         float rims = seen.RimAt(this, x, z);
         if (rims >= RimWhole) return place.side = RockSide.Ground;
         if (layers == null && cut == WallCut.Columns && !seen.broad)
