@@ -236,12 +236,12 @@ public static class SameWorld
         string differs = Differs(hosts, mine);
         if (differs == null) return null;
         string how = InShort(hosts), typed = HowToType(hosts);
-        string choose = differs + " To join, choose \"" + StartAgain + "\" below", hosted = Joins + (how.Length > 0 ? how : Nothing);
-        string whole = choose + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + "." + hosted, brief = choose + "." + hosted;
-        return whole.Length <= MostSaid ? whole : brief.Length <= MostSaid ? brief : differs;
+        string join = " To join, choose \"" + StartAgain + "\" below", choose = differs + join, hosted = Joins + (how.Length > 0 ? how : Nothing);
+        string whole = choose + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + "." + hosted, brief = choose + "." + hosted, briefest = OtherStart + join + "." + hosted;
+        return whole.Length <= MostSaid ? whole : brief.Length <= MostSaid ? brief : briefest.Length <= MostSaid ? briefest : differs;
     }
 
-    public const string StartAgain = "Start again like your friend's";
+    public const string StartAgain = "Start again like your friend's", OtherStart = "You would not see the same world: your friend's game was started another way.";
 
     public static (string said, string hosts) Told(string reason)
     {
