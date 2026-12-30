@@ -150,7 +150,7 @@ public static class Program
             return 0;
         }
         if (args[0] == "dirt-wait") return DirtWait.Said(args[1], CitiesFirst);
-        if (args[0] == "life-wait") return LifeWait.Said(args[1], CitiesFirst);
+        if (args[0] == "life-wait") return LifeWait.Said(args[1], () => CitiesFirst());
         if (args[0] == "land-first")
         {
             LandFirstMeasured.Said(int.Parse(args[1]), args[2]);

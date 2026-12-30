@@ -134,4 +134,36 @@ public class EverythingTests
         TestContext.Out.WriteLine($"laid {(lies.Value.at - valley.centre - ValleyRiver.Mouth).magnitude:0} m off the mouth, {valley.Height(lies.Value.at):0.0} m, looking {lies.Value.bearing:0}");
         Assert.That((lies.Value.at - valley.centre - ValleyRiver.Mouth).magnitude, Is.LessThan(400f));
     }
+
+    static (double seconds, List<IslandPlan> made) Nearest(int many, bool everything)
+    {
+        IslandWorld.Use(EverythingOn.Tell(new IslandWorld { OldLand = everything }));
+        var source = MadeIslands.Use();
+        (source.rivered, source.brooked) = (everything, everything);
+        var all = source.PlacedIn(1);
+        all.Sort((a, b) => World.Distance(a.centre, World.HomeCentre).CompareTo(World.Distance(b.centre, World.HomeCentre)));
+        var into = new List<IslandPlan>();
+        var began = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var p in all.Take(many))
+        {
+            source.Only = p.key;
+            source.In(1, p.i, p.j, into);
+        }
+        return (began.Elapsed.TotalSeconds, into);
+    }
+
+    [Test]
+    public void TheIslandsNearestHomeStandWithWornHillsRiversAndBrooksTogether()
+    {
+        var before = Nearest(6, false);
+        var (seconds, made) = Nearest(6, true);
+        TestContext.Out.WriteLine(FormattableString.Invariant($"the six islands nearest home made in {before.seconds:0.0} s as today and in {seconds:0.0} s with everything on, one after another"));
+        Assert.That(made.Count, Is.EqualTo(6));
+        Assert.That(made.Any(p => RiverGround.In(p.made) != null), Is.True, "no river near home");
+        foreach (var p in made)
+        {
+            int n = p.GridPoints(out float step);
+            for (int k = 0; k < n; k++) Assert.That(p.made.Shape(new Vector2(k * step - p.half, 0f), out _, out _, out _), Is.InRange(-400f, 2000f));
+        }
+    }
 }

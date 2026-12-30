@@ -1,0 +1,18 @@
+{
+ "brief": 559,
+ "branch": "stack/play-full-speed",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/next-play-build/README.md", "docs/work/reviews/next-play-build/folder/read me.txt"],
+ "wrong": [
+  "Nobody has seen the joined build: no Unity was here",
+  "What a frame costs with everything on is not known",
+  "The first start is longer, and only parts of it could be timed",
+  "Throwing, the sea lion, the brooks, the worn valley and the castle's rooms have never run in Unity"
+ ],
+ "next": [
+  "The PC lays the scene, builds with --mountain, lays folder/ beside Boat.exe and the three cities' files",
+  "stack/clean-modules after this, when it is READY"
+ ],
+ "ask": null
+}
