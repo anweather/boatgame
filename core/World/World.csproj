@@ -99,6 +99,7 @@
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/LeavesWhenDone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />

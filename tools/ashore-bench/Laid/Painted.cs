@@ -18,6 +18,8 @@ public sealed class Painted
     readonly int[] owner = new int[Wide * High * 4];
     int face;
 
+    readonly byte[] times = new byte[Wide * High];
+
     public long blocks, dots;
 
     public Painted(Vector3 eye, Vector3 at, float fov)
@@ -97,7 +99,13 @@ public sealed class Painted
                     block = true;
                     dots++;
                 }
-                if (block) blocks++;
+                if (!block) continue;
+                blocks++;
+                for (int q = 0; q < 4; q++)
+                {
+                    int one = (y + (q >> 1)) * Wide + x + (q & 1);
+                    if (times[one] < byte.MaxValue) times[one]++;
+                }
             }
     }
 
@@ -113,11 +121,13 @@ public sealed class Painted
     {
         long covered = 0;
         int[] was = null;
+        string into = Environment.GetEnvironmentVariable("PAINTED_TO");
         void Row(string how, Action<Painted> lay)
         {
             var one = new Painted(eye, at, fov);
             lay(one);
             if (covered == 0) covered = one.Covered();
+            if (into != null && (was == null || how == LaidFirst)) Kept(System.IO.Path.Combine(into, was == null ? "as-handed-over.pgm" : "depth-first.pgm"), one.times);
             was ??= one.owner;
             if (how == LaidFirst) Console.WriteLine($"the picture's samples painted by another triangle than before: {Differs(was, one.owner, one.face / 2)}");
             Console.WriteLine($"| {how} | {one.dots / 1000} | {one.dots / (double)covered:0.0} | {one.blocks * 4 / 1000} | {one.blocks * 4.0 / covered:0.0} |");
@@ -134,6 +144,13 @@ public sealed class Painted
             foreach (var m in meshes) p.Lay(m.corners, m.tris);
         });
         Console.WriteLine($"the houses cover {covered / 1000} thousand dots, {100.0 * covered / (Wide * High):0} in the hundred");
+    }
+
+    static void Kept(string file, byte[] times)
+    {
+        using var to = System.IO.File.Create(file);
+        to.Write(System.Text.Encoding.ASCII.GetBytes($"P5 {Wide} {High} 255\n"));
+        to.Write(times);
     }
 
     static long Differs(int[] was, int[] now, int laidBefore)

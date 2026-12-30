@@ -134,6 +134,8 @@ public sealed partial class BrookRaisingStep
         }
     }
 
+    public override bool InHand(RaisedIsland island) => island.Of<Made>().baking is { IsCompleted: false };
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();

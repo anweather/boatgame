@@ -490,6 +490,7 @@ Fire/HearthFlames.cs
 Fire/SmokeOrder.cs
 Frame/FrameTurn.cs
 Frame/HandedOver.cs
+Frame/LeavesWhenDone.cs
 Frame/SeenFrame.cs
 Frame/ShadeThrown.cs
 Frame/SmallLevels.cs
@@ -1353,6 +1354,7 @@ Kit/KitSheet.cs
 Kit/KitShell.cs
 Kit/KitSolid.cs
 Kit/KitWetLooks.cs
+Kit/PaintedMeans.cs
 Kit/RainyTowns.cs
 Kit/RigShapes.cs
 Kit/RockPaint.cs

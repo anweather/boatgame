@@ -76,6 +76,7 @@
     <GameModuleFile Include="$(Game)Frame/DrawsByKind.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/FrameTurn.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/HandedOver.cs"                                  Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/LeavesWhenDone.cs"                              Module="frame" />
     <GameModuleFile Include="$(Game)Frame/MadeApart.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/SeenFrame.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/ShadeThrown.cs"                                 Module="frame" />
@@ -849,6 +850,7 @@
     <GameModuleFile Include="$(Game)Kit/KitThin.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitTogether.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitWetLooks.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/PaintedMeans.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PaintingFile.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PaintingPacked.cs"                                Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                     Module="kit" />

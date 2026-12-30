@@ -271,6 +271,13 @@ public sealed partial class RiverRaisingStep
         }
     }
 
+    public override bool InHand(RaisedIsland island)
+    {
+        foreach (var shown in island.Of<Made>().hardening)
+            if (!shown.baking.IsCompleted) return true;
+        return false;
+    }
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();

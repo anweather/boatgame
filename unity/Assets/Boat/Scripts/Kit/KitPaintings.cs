@@ -121,12 +121,14 @@ public sealed class KitPainting
     {
         get
         {
-            mean ??= like != null ? Liked : Averaged();
+            mean ??= like != null ? Liked : PaintedMeans.Of(this) ?? Averaged();
             return mean.Value;
         }
     }
 
-    Color Averaged()
+    public bool Alike => like != null;
+
+    public Color Averaged()
     {
         var sum = Vector3.zero;
         int count = 0;
