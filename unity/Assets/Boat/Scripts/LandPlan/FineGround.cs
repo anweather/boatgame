@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A fine skin of an island's ground where worked ground (a levelled pad, a building's platform) is sharper than the island's grid can draw (C149, the review's point 3: at the old folk's platform the 3 m grid rose 0.8 m over the floor at its uphill corner and sank 0.5 m under it downhill). The grid's cells within Margin of an area are left out of the grid's mesh and collider (Holds) and drawn again here every Step: at the hole's outline the skin is the grid's own surface to the bit, so the two meet with no seam, and Blend in from it the skin is the true worked ground (its cut bank, its floor, its low fill). Where the worked ground stands steeper than EarthFrom (a cut face) it is bare earth (the colour's worn channel, earth) and grows no grass, nor does an area's own floor (grassless), but for a ragged lip of grass hanging over a cut face's top (Lip, about LipShare of its top row); the face is set with the path kit's stones, sized and sunk as a path's, and roots hang from under its lip (Bank, laid by the land with the paths' stones); HeightAt is the skin's drawn height, which the paths' stones stand on where it holds. Plain sums: the land draws the skin and its collider, the grass grows on it.
+// A fine skin of an island's ground where worked ground (a levelled pad, a building's platform) is sharper than the island's grid can draw (C149, the review's point 3: at the old folk's platform the 3 m grid rose 0.8 m over the floor at its uphill corner and sank 0.5 m under it downhill). The grid's cells within Margin of an area are left out of the grid's mesh and collider (Holds) and drawn again here every Step: at the hole's outline the skin is the grid's own surface to the bit, and has corners only where the grid has (Stitched), so the two share one edge and no slit opens between them (#1804; the same between a wider cell and a finer one), and Blend in from it the skin is the true worked ground (its cut bank, its floor, its low fill). Where the worked ground stands steeper than EarthFrom (a cut face) it is bare earth (the colour's worn channel, earth) and grows no grass, nor does an area's own floor (grassless), but for a ragged lip of grass hanging over a cut face's top (Lip, about LipShare of its top row); the face is set with the path kit's stones, sized and sunk as a path's, and roots hang from under its lip (Bank, laid by the land with the paths' stones); HeightAt is the skin's drawn height, which the paths' stones stand on where it holds. Plain sums: the land draws the skin and its collider, the grass grows on it.
 public readonly struct FineArea
 {
     public readonly Vector2 centre;
@@ -115,8 +115,8 @@ public sealed class FineGround
                         id = v.Count;
                         index[key] = id;
                         float u = a / (float)k, vv = b / (float)k;
-                        var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
-                        float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
+                        var local = new Vector2(Along(i, a), Along(j, b));
+                        float drawn = Drawn(heights, i, j, a, b);
                         var cc = Color.Lerp(Color.Lerp(coarse(j * n + i), coarse(j * n + i + 1), u), Color.Lerp(coarse((j + 1) * n + i), coarse((j + 1) * n + i + 1), u), vv);
                         var nn = Vector3.Lerp(Vector3.Lerp(Node(heights, i, j), Node(heights, i + 1, j), u), Vector3.Lerp(Node(heights, i, j + 1), Node(heights, i + 1, j + 1), u), vv);
                         float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));
@@ -162,6 +162,57 @@ public sealed class FineGround
             earth[m] = turfed ? 0f : worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - own.y) / (EarthFrom - EarthAll)));
             normals[m] = Vector3.Lerp(cn[m], own, worked[m]).normalized;
             colors[m].b = Mathf.Max(colors[m].b, earth[m]);
+        }
+        tris = Stitched();
+    }
+
+    float Along(int cell, int part) => part == k ? -half + (cell + 1) * step : -half + cell * step + part * s;
+
+    float Drawn(float[] heights, int i, int j, int a, int b)
+    {
+        if (a % k == 0 && b % k == 0) return heights[(j + b / k) * n + i + a / k];
+        return IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], a / (float)k, b / (float)k);
+    }
+
+    int StrideTo(int i, int j, int own) => i < 0 || j < 0 || i > n - 2 || j > n - 2 || !Holds(i, j) ? k : Mathf.Max(own, Every(j * n + i));
+
+    int[] Stitched()
+    {
+        var t = new List<int>(tris.Length);
+        foreach (int cell in Sorted())
+        {
+            int i = cell % n, j = cell / n, e = Every(cell), far = k - e;
+            int At(int a, int b) => index[(long)(j * k + b) * side + i * k + a];
+            int down = StrideTo(i, j - 1, e), up = StrideTo(i, j + 1, e), left = StrideTo(i - 1, j, e), right = StrideTo(i + 1, j, e);
+            bool plain = k == e || down == e && up == e && left == e && right == e;
+            int from = plain ? 0 : e, to = plain ? k : far;
+            for (int b = from; b < to; b += e)
+                for (int a = from; a < to; a += e)
+                {
+                    int p = At(a, b), q = At(a + e, b), r = At(a, b + e), d = At(a + e, b + e);
+                    t.AddRange(new[] { p, r, q, q, r, d });
+                }
+            if (plain) continue;
+            Strip(t, e, down, x => At(x, 0), x => At(x, e), false);
+            Strip(t, e, up, x => At(x, k), x => At(x, far), true);
+            Strip(t, e, left, x => At(0, x), x => At(e, x), true);
+            Strip(t, e, right, x => At(k, x), x => At(far, x), false);
+        }
+        return t.ToArray();
+    }
+
+    void Strip(List<int> t, int e, int stride, System.Func<int, int> rim, System.Func<int, int> inner, bool turned)
+    {
+        int o = 0, w = e;
+        while (o < k || w < k - e)
+        {
+            bool alongTheRim = w >= k - e || o < k && o + stride * 0.5f <= w + e * 0.5f;
+            int a = rim(o), b = inner(w), c = alongTheRim ? rim(o + stride) : inner(w + e);
+            t.Add(a);
+            t.Add(turned ? c : b);
+            t.Add(turned ? b : c);
+            if (alongTheRim) o += stride;
+            else w += e;
         }
     }
 

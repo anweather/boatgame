@@ -205,4 +205,67 @@ public class FineGroundTests
             Assert.AreEqual(-2f, pad.Outside(Centre), 1e-3f, $"its middle, turned {turn}");
         }
     }
+
+    static float Hill(Vector2 xz, out float coral, out float rock)
+    {
+        coral = rock = 0f;
+        return 6f + 3f * Mathf.Sin(xz.x * 0.21f) + 2f * Mathf.Cos(xz.y * 0.33f) + 0.3f * Mathf.Sin(xz.x * 2.7f + xz.y);
+    }
+
+    static FineGround Cells(float step, out Vector3[] grid)
+    {
+        float half = (N - 1) * step * 0.5f;
+        grid = new Vector3[N * N];
+        for (int k = 0; k < grid.Length; k++)
+        {
+            float x = -half + k % N * step, z = -half + k / N * step;
+            grid[k] = new Vector3(x, Hill(Centre + new Vector2(x, z), out _, out _), z);
+        }
+        var areas = new List<FineArea>();
+        foreach (var (i, j, every) in new[] { (12, 12, 2), (13, 12, 1), (13, 13, 2), (14, 13, 2), (12, 14, 1), (20, 20, 1), (21, 20, 2), (21, 21, 1), (22, 21, 1), (22, 22, 2) })
+            areas.Add(new FineArea(Centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step), step * 0.5f, step * 0.5f, 0f, true, every));
+        return FineGround.Of(areas, System.Array.ConvertAll(grid, p => p.y), new Color[N * N], N, step, half, Centre, Hill);
+    }
+
+    static HashSet<(Vector3, Vector3)> Open(FineGround g)
+    {
+        var open = new HashSet<(Vector3, Vector3)>();
+        for (int t = 0; t < g.tris.Length; t++)
+        {
+            Vector3 a = g.verts[g.tris[t]], b = g.verts[g.tris[t % 3 == 2 ? t - 2 : t + 1]];
+            if (!open.Remove((b, a))) open.Add((a, b));
+        }
+        return open;
+    }
+
+    [TestCase(4f), TestCase(3.9875f)]
+    public void NoSlitOpensRoundTheSkinNorBetweenItsCells(float step)
+    {
+        var g = Cells(step, out var grid);
+        var beside = new HashSet<(Vector3, Vector3)>();
+        for (int j = 0; j < N - 1; j++)
+            for (int i = 0; i < N - 1; i++)
+            {
+                if (g.Holds(i, j)) continue;
+                Vector3 a = grid[j * N + i], b = grid[j * N + i + 1], c = grid[(j + 1) * N + i], d = grid[(j + 1) * N + i + 1];
+                foreach (var edge in new[] { (a, c), (c, d), (d, b), (b, a) }) beside.Add(edge);
+            }
+        var open = Open(g);
+        Assert.That(open.Count, Is.EqualTo(26), "the skin's outline, an edge for each of the grid's");
+        foreach (var (a, b) in open) Assert.That(beside, Does.Contain((b, a)), $"the grid has the edge {a} to {b} too, to the bit");
+    }
+
+    [Test]
+    public void TheSkinCoversItsCellsAndFacesUp()
+    {
+        var g = Cells(4f, out _);
+        float laid = 0f;
+        for (int t = 0; t < g.tris.Length; t += 3)
+        {
+            float up = Vector3.Cross(g.verts[g.tris[t + 1]] - g.verts[g.tris[t]], g.verts[g.tris[t + 2]] - g.verts[g.tris[t]]).y;
+            Assert.That(up, Is.GreaterThan(0f));
+            laid += up * 0.5f;
+        }
+        Assert.That(laid, Is.EqualTo(g.cells.Count * 16f).Within(0.01f));
+    }
 }
