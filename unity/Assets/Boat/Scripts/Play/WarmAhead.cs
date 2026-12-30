@@ -86,8 +86,7 @@ public sealed class WarmAhead : MonoBehaviour
             return;
         }
         if (!Dark) DriverTextsFed.Now.Gently();
-        if (unread.Count > 0) Read(unread.Dequeue());
-        while (Dark && unread.Count > 0 && finished + chapters.Count < WholeInTheDark) Read(unread.Dequeue());
+        if (unread.Count > 0) ReadOn();
         if (batch > 0) Follow();
         else pace.Quiet(FramePhases.Ms);
         if (batch == 0) Next();
@@ -100,6 +99,12 @@ public sealed class WarmAhead : MonoBehaviour
     }
 
     static double Since(long from) => (GameClock.Ticks - from) * 1000.0 / GameClock.TicksASecond;
+
+    void ReadOn()
+    {
+        do Read(unread.Dequeue());
+        while (Dark && unread.Count > 0 && finished + chapters.Count < WholeInTheDark);
+    }
 
     void Read(string file)
     {

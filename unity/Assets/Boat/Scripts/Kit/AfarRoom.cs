@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The room one worker finds and paints far-off shapes in (AfarFitted, AfarSketch), used again for the next building (Begin): the corners and triangles of the shape being tried, what every shape kept so far covers, one after another in one array, the looks at the building and what is told of each dot. Made anew for each, they kept the workers and the game's own thread waiting on the collector's one lock while a city's shapes were found.
+// The room one worker finds and paints far-off shapes in (AfarFitted, AfarSketch), used again for the next building: the corners and triangles of the shape being tried, what every shape kept so far covers, one after another in one array, and the looks at the building (AfarLooks). Made anew for each, they kept the workers and the game's own thread waiting on the collector's one lock while a city's shapes were found.
 public sealed class AfarRoom
 {
     const int MostCorners = 8, Begun = 1 << 14;
@@ -12,36 +12,15 @@ public sealed class AfarRoom
     public readonly Vector3[] face = new Vector3[MostCorners];
     public uint[] covers = new uint[Begun];
     public readonly AfarProfile.Levels levels = new();
-    readonly List<(int[] hit, float[] deep)> looks = new();
-    readonly List<AfarTold> told = new();
-    int used, looked, tellings;
+    public readonly AfarLooks looks = new();
+    int used;
 
     public int Triangles => triangles.Count / 3;
-
-    public void Begin()
-    {
-        looked = 0;
-        tellings = 0;
-    }
 
     public void Clear()
     {
         used = 0;
         Another();
-    }
-
-    public (int[] hit, float[] deep) Look(int dots)
-    {
-        if (looked == looks.Count) looks.Add(default);
-        if (looks[looked].hit is not { } had || had.Length < dots) looks[looked] = (new int[dots], new float[dots]);
-        return looks[looked++];
-    }
-
-    public AfarTold Told()
-    {
-        if (tellings == told.Count) told.Add(new AfarTold(AfarLight.Suns));
-        else told[tellings].Forget();
-        return told[tellings++];
     }
 
     public void Another()

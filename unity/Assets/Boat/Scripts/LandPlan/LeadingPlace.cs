@@ -3,7 +3,7 @@ using UnityEngine;
 // Where a pair of leading marks can stand behind a gap in a reef (#1782): of the lines through the gap that carry a raft's draft from the open sea to the sand, the one with the deepest water under it whose beach has room for a low mark just above the water and a tall one behind it, on higher ground and not hidden. The ground's height is asked, and nothing else is known of the island; none is given where no such line runs.
 public sealed class LeadingPlace
 {
-    public const float Outside = 120f, Turned = 40f, TurnStep = 8f, Step = 2f, Deep = 1f, StoneOver = 0.7f, StoneTop = 0.7f, PoleTop = 3.2f, PoleRises = 0.6f, BackLeast = 24f, BackMost = 72f, BackStep = 6f, Farthest = 420f, Steepest = 0.45f;
+    public const float Outside = 120f, Turned = 40f, TurnStep = 8f, Step = 2f, Deep = 1f, StoneOver = 0.7f, PoleTop = 3.2f, PoleRises = 0.6f, BackLeast = 24f, BackMost = 72f, BackStep = 6f, Farthest = 420f, Steepest = 0.45f;
 
     public LeadingLine line;
     public float least, shore;

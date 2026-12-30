@@ -93,7 +93,7 @@ public sealed class AfarView
         scale = dots / (2f * Mathf.Max(Reach(right), Reach(up)));
         wide = Mathf.CeilToInt(Reach(right) * 2f * scale) + 2;
         high = Mathf.CeilToInt(Reach(up) * 2f * scale) + 2;
-        (hit, deep) = room?.Look(Count) ?? (new int[Count], new float[Count]);
+        (hit, deep) = room?.looks.Look(Count) ?? (new int[Count], new float[Count]);
         for (int dot = 0; dot < Count; dot++) (hit[dot], deep[dot]) = (Nothing, float.MinValue);
     }
 

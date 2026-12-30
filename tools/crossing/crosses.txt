@@ -1122,6 +1122,7 @@ Kit/AfarDots.cs
 Kit/AfarFitted.cs
 Kit/AfarGleam.cs
 Kit/AfarLight.cs
+Kit/AfarLooks.cs
 Kit/AfarPicture.cs
 Kit/AfarProfile.cs
 Kit/AfarRoom.cs
