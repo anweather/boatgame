@@ -180,6 +180,35 @@ public class CityClothesTests
         Assert.IsTrue(now.All(f => f.now.looks != null || f.now.act.atWork));
     }
 
+    [TestCase(CityStance.AtWork)]
+    [TestCase(CityStance.Buying)]
+    public void ARowIsNotARow(CityStance stance)
+    {
+        var w = Of("giant");
+        var row = Crowd(w, stance, 10);
+        var now = new List<FolkNow>();
+        new CityFolk(w).Now(row, 1000.0, new Vector3(100f, 0f, 100f), now);
+        Assert.Greater(now.Max(f => f.now.at.z) - now.Min(f => f.now.at.z), 0.25f);
+        Assert.Greater(now.Max(f => f.now.turn) - now.Min(f => f.now.turn), 25f);
+        Assert.IsTrue(now.Zip(row, (f, p) => (f.now.at - p.at).magnitude).All(m => m <= CityFolk.StepsBack + 0.05f));
+    }
+
+    [Test]
+    public void TwoInWideHatsGiveEachOtherRoom()
+    {
+        var w = Of("stilt");
+        var two = Crowd(w, CityStance.Standing, 2);
+        for (int i = 0; i < 2; i++)
+        {
+            var p = two[i];
+            p.at = new Vector3(i * 0.5f, 0f, 0f);
+            two[i] = p;
+        }
+        var now = new List<FolkNow>();
+        new CityFolk(w).Now(two, 1000.0, new Vector3(100f, 0f, 100f), now);
+        Assert.Greater((now[0].now.at - now[1].now.at).magnitude, 0.8f);
+    }
+
     [Test]
     public void TheNearestFewAreWholeAndALineIsCrossedOnce()
     {

@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/People/`, plain C#; its files in `Assets/Boat/People/`: sixteen models (`.fbx`, `.png`), `Moves/*.bytes`,
 `bodies.txt`, `people.txt`, `parts.txt`, `Crowd/*.bytes` and `Whole/*.bytes` (the same bodies as plain numbers, far and near, by `crowd_shapes.py`). All are written by `docs/design/studies/149-figures/people/making/` (`unity.py`, `ingame.py`), never by
-hand. `Cities/` holds the nine cities' peoples and home's the same way (far shapes, `people.txt`, `bodies.txt`; `city_game.py`), read by nothing in the scene yet: `docs/design/studies/149-nine-peoples/README.md`. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
+hand. `Cities/` holds the nine cities' peoples and home's the same way (far shapes, `people.txt`, `bodies.txt`; `city_game.py`), packed for the great cities (`Resources/CityFolk`, below): `docs/design/studies/149-nine-peoples/README.md`. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
 
 ## As a module (R25)
 
@@ -43,6 +43,13 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
   `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
   An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
   The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
+## The great cities' own people (`-city-clothes`, #562)
+
+- `CityWardrobe` reads one city's file; `CityActs.kits` is a row an outfit (its trades, what it carries, stands with and works at); `CityFolk` says where each is, turned to whom, and which of four figures by distance; `../City/Scene/CityFolkDrawn.cs` draws them with the crowd's shader.
+- **After a change to an act's move, a figure or `Cities/`**, pack again: `dotnet core/PeoplePosed/bin/Release/net8.0/peopleposed.dll city-kept <near shapes> <cities>` (near shapes: `making/city_game.py near`). A new thing in a hand is a case in `ThingsInTown`, at most `Most` triangles from 13 m on.
+- See it: `making/city_sheet.py`, and the ashore bench's `--city lived --clothes`. Held by `CityClothesTests`.
+- **Gotcha:** a build whose load is part of its head (`Build.loaded`) shows it only in a `TownHold.Head` act.
+
 ## Making way
 
 Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.

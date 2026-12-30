@@ -47,6 +47,20 @@ public static class CitySheet
         return all;
     }
 
+    public static void Kept(string to, List<(Vector3 at, Vector3 way, Color32 colour)> corners)
+    {
+        using var b = new BinaryWriter(File.Create(to));
+        b.Write(corners.Count);
+        foreach (var (a, n, c) in corners)
+        {
+            foreach (float v in new[] { a.x, a.y, a.z, n.x, n.y, n.z }) b.Write(v);
+            b.Write(c.r);
+            b.Write(c.g);
+            b.Write(c.b);
+            b.Write((byte)255);
+        }
+    }
+
     public static int Write(string city, string how, string to)
     {
         var w = new CityWardrobe(File.ReadAllBytes(CityFolkPosed.Kept(city)));
@@ -67,16 +81,7 @@ public static class CitySheet
             counted = posed.triangles;
             foreach (var f in now) Console.WriteLine($"  {w.builds[f.build].outfit} look {f.look}: {f.now.act.name}");
         }
-        using var b = new BinaryWriter(File.Create(to));
-        b.Write(corners.Count);
-        foreach (var (a, n, c) in corners)
-        {
-            foreach (float v in new[] { a.x, a.y, a.z, n.x, n.y, n.z }) b.Write(v);
-            b.Write(c.r);
-            b.Write(c.g);
-            b.Write(c.b);
-            b.Write((byte)255);
-        }
+        Kept(to, corners);
         Console.WriteLine($"{city} {how}: {counted} triangles, {counted / asked.Count} each");
         return 0;
     }

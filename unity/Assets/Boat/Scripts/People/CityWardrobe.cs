@@ -34,6 +34,7 @@ public sealed class CityWardrobe
         public PersonFrame frame;
         public PersonAge age;
         public bool loaded;
+        public float sole;
         public readonly PersonShape[] shapes = new PersonShape[Levels];
         public readonly PersonRow[] looks = new PersonRow[Looks];
     }
@@ -59,6 +60,7 @@ public sealed class CityWardrobe
             b.age = rows.Model(b.name).Age;
             for (int l = 0; l < Levels; l++) b.shapes[l] = new PersonShape(b.name, r.ReadBytes(r.ReadInt32()));
             b.loaded = r.ReadBoolean();
+            b.sole = -b.shapes[(int)FolkLevel.Near].points.Min(p => p.y);
             builds.Add(b);
         }
         foreach (var b in builds)

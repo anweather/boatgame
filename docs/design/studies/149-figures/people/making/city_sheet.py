@@ -1,4 +1,4 @@
-# The sheets of the great cities' people (#562): twelve of a city at 3 m, today's above the new, laid by core/PeoplePosed (`city-sheet`) from the game's own files and drawn by quick.py. `python3 city_sheet.py <out folder> <city>[:<how>,<how>] ...`; how is today, now, middle, less or far.
+# The sheets of the great cities' people (#562): twelve of a city at 3 m, today's above the new, laid by core/PeoplePosed (`city-sheet`) from the game's own files and drawn by quick.py. `python3 city_sheet.py <out folder> <city>[:<how>,<how>] ...`; how is today, now, middle, less or far. The castle's today is a copy of its folder as it was, CASTLE_WAS.
 import os, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
@@ -7,6 +7,7 @@ from PIL import ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DLL = os.path.join(HERE, '../../../../../../core/PeoplePosed/bin/Release/net8.0/peopleposed.dll')
+CASTLE = os.path.join(HERE, '../../../../../../unity/Assets/Resources/CastleFolk')
 SIZE = (1800, 760)
 NAMES = dict(salt='The white grid', bone='The bone city', rookery='The cliff city of the birds', hulks='The city of lashed hulks', chalk='The chalk city', cone='The terraced cone', giant="The giant's back", stilt='The stilt city', cap='The town in the caps', castle='The castle town')
 SAYS = dict(today='today', now='new', middle='new, as drawn from 5 to 13 m', less='new, as drawn from 13 to 45 m', far='new, as drawn past 45 m')
@@ -22,7 +23,8 @@ def read(path):
 
 def drawn(city, how, folder, size=SIZE, eye=(0, 4.2, 1.62), at=(0, 0, 1.02), fov=33):
     path = os.path.join(folder, f'{city}-{how}.bin')
-    said = subprocess.run(['dotnet', DLL, 'city-sheet', city, how, path], check=True, capture_output=True, text=True).stdout
+    asked = ['castle-sheet', CASTLE if how == 'now' else os.environ['CASTLE_WAS'], path] if city == 'castle' else ['city-sheet', city, how, path]
+    said = subprocess.run(['dotnet', DLL, *asked], check=True, capture_output=True, text=True).stdout
     T, N, C = read(path)
     s = Q.Scene('sand')
     s.p.append(T)
