@@ -20,7 +20,7 @@ public sealed class TradeInPlay : MonoBehaviour
     readonly Dictionary<int, float> stillSince = new();
     readonly HashSet<int> fishKnown = new();
     readonly HashSet<string> spokenTo = new();
-    readonly Dictionary<int, (int place, double at)> ashoreAt = new();
+    readonly CrewLandings landings = new();
     readonly System.Text.StringBuilder written = new();
     readonly TradeGull gull = new();
     readonly SeaSentOver sentOver = new();
@@ -301,6 +301,7 @@ public sealed class TradeInPlay : MonoBehaviour
         KeptText.Asks.Loaded = null;
         var read = CrewBook.Here.Read(saved, Seed, sea, out var asks);
         Take(asks);
+        landings.Opened();
         stillSince.Clear();
         heldNow.Clear();
         letGoAt.Clear();
@@ -672,10 +673,7 @@ public sealed class TradeInPlay : MonoBehaviour
             if (stands.TryGetValue(HomeSea.Home, out var home) && (feet - home.stall.at).magnitude < PeopledWithin && Asks.raft.AtHome(RaftLamp.LitAt(hour))) Earned("a lamp of home's");
             foreach (var s in stands)
                 if (s.Key != HomeSea.Home && (feet - s.Value.stall.at).magnitude < PeopledWithin) place = s.Key;
-            ashoreAt.TryGetValue(who, out var was);
-            if (place == 0 && was.place != 0 && now - was.at < 60.0) continue;
-            ashoreAt[who] = (place, now);
-            if (place == 0 || was.place == place) continue;
+            if (!landings.Lands(who, place, now)) continue;
             if (Asks.raft.Landed(place, RaftLamp.LitAt(hour))) Earned("something from the people there");
         }
     }

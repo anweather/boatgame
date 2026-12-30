@@ -68,6 +68,8 @@ public sealed partial class VillageBeasts
         long tick = (long)System.Math.Floor(world / HensOut.Tick), was = double.IsNegativeInfinity(eveningLast) ? tick - 1 : (long)System.Math.Floor(eveningLast / HensOut.Tick);
         if (tick == was) return false;
         eveningLast = world;
+        if (evening.said.Shown) grips.RemoveAll(g => OutInTheDark(g.beast) >= 0);
+        else if (System.Array.Exists(outHens, Held)) return false;
         if (keeps)
         {
             var people = OutCrew(with);
@@ -84,6 +86,8 @@ public sealed partial class VillageBeasts
     {
         if (evening != null && said != null) evening.said = said;
     }
+
+    public void EveningOpens(HensOutSaid said, double clock) => evening?.Opens(said ?? new HensOutSaid(), clock);
 
     public Vector3 PoleAt => outPole[outPole.Length - 1];
 

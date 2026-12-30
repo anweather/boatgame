@@ -2212,6 +2212,7 @@
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewBook.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewHoards.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/CrewLandings.cs"                                 Module="asks" />
     <GameModuleFile Include="$(Game)Asks/GiftCloth.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/GullTax.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HandAsks.cs"                                     Module="asks" />

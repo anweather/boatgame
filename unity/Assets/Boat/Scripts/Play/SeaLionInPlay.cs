@@ -277,8 +277,7 @@ public sealed class SeaLionInPlay : MonoBehaviour
     {
         var parts = SeaLionKept.Now.loaded.Split('|');
         SeaLionKept.Now.loaded = null;
-        rule.Gone(GameClock.World);
-        rule.said = SeaLionSaid.Read(parts[0], out var said) ? said : default;
+        rule.Opens(parts[0], GameClock.World);
         for (int i = 1; i < parts.Length; i++)
         {
             var w = parts[i].Split(' ');

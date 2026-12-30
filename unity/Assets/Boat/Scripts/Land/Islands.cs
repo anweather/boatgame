@@ -368,7 +368,8 @@ public partial class Islands : MonoBehaviour, IGroundHere
             {
                 if (b.making == null) continue;
                 if (atOnce) b.making.Wait();
-                if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
+                if (b.making.IsFaulted && !b.faultSaid) Debug.LogException(b.making.Exception);
+                b.faultSaid = b.making.IsFaulted;
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
             }
             else if (!b.solid && b.baking != null && b.baking.IsCompleted) CollideSome(b);

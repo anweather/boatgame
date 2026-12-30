@@ -435,4 +435,25 @@ public class SeaLionTests
         Assert.Greater(heard.Count(h => h.name == HeardHere.SeaLionBark), 8);
         Assert.Greater(heard.Count(h => h.name == HeardHere.SealBreath), 2);
     }
+
+    [Test]
+    public void SavedWhileItEatsAndOpenedAgainItTakesNothingElse()
+    {
+        var lion = Asleep();
+        double clock = lion.said.since + 2.0;
+        lion.Says(SeaLionDoes.Eats, clock, lion.said.bed, 0f);
+        lion.said.thing = 140;
+        string kept = lion.said.Text;
+        var opened = new SeaLionRule();
+        opened.Opens(kept, clock);
+        Assert.AreEqual(SeaLionDoes.Eats, opened.said.does);
+        for (double t = clock; opened.said.does == SeaLionDoes.Eats && t < clock + 60.0; t += 0.1)
+        {
+            opened.Step(t, new List<SeaLionHears>(), null);
+            Assert.AreEqual(-1, opened.ate, "things have other numbers once a save is opened");
+        }
+        Assert.AreEqual(SeaLionDoes.Leaves, opened.said.does);
+        opened.Opens("", clock);
+        Assert.IsFalse(opened.said.Here);
+    }
 }

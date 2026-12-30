@@ -45,7 +45,7 @@ public partial class PauseMenu
 
     int putAshore;
 
-    IEnumerator OnceTheLandStands(Vector3 standing, float yaw)
+    IEnumerator OnceTheLandStands(Vector3 standing, float yaw, bool madeOnOlderLand)
     {
         int put = ++putAshore;
         bool dark = HeldAshore.NoLandYet(standing);
@@ -56,6 +56,11 @@ public partial class PauseMenu
             Quieten();
         }
         yield return HeldAshore.Until(standing, yaw, "SAVE", CrewToCome.OwnLandWaitedFor, () => put == putAshore);
+        if (madeOnOlderLand && put == putAshore && Sailor.Mine is { Aboard: false } me && GroundHere.Now is { } ground && HomeLift.OutOf(standing, ground.HeightAt(new Vector2(standing.x, standing.z))) is { } lifted)
+        {
+            me.Strand(lifted, yaw);
+            Debug.Log($"SAVE made on older land: put {lifted.y - standing.y:0.0} m higher, on the ground as it is now");
+        }
         if (dark && put == putAshore) yield return Lifting();
     }
 

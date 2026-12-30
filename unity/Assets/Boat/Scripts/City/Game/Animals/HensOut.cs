@@ -60,6 +60,32 @@ public sealed class HensOut
         return best;
     }
 
+    public void Opens(HensOutSaid opened, double clock)
+    {
+        said = opened;
+        foreach (var way in ways) way.Clear();
+        nearFor = 0f;
+        PutsDown(clock, _ => true);
+    }
+
+    public void PutsDown(double clock, System.Func<int, bool> whose)
+    {
+        for (int k = 0; k < said.hens.Length; k++)
+        {
+            ref var h = ref said.hens[k];
+            if (h.does != HenDoes.Held || !whose(h.who)) continue;
+            h.from = h.to = ground.Nearest(h.from);
+            Rests(k, clock, HenDoes.Sits, h.faces);
+            (h.who, h.minds) = (-1, 0f);
+        }
+    }
+
+    public void NowIs(int was, int now)
+    {
+        for (int k = 0; k < said.hens.Length; k++)
+            if (said.hens[k].does == HenDoes.Held && said.hens[k].who == was) said.hens[k].who = now;
+    }
+
     public static Vector2 Toward(float turn) => new(Mathf.Sin(turn), Mathf.Cos(turn));
 
     static float TurnOf(Vector2 way) => Mathf.Atan2(way.x, way.y);

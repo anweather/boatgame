@@ -664,7 +664,19 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return $"whole {whole}, coarse {coarse}, outlines {outlines} ({own} with their own shape from afar), placed {placed}, sites {sites}, ground tiles {tiles} ({tiles * MadeGround.TileBytes / 1048576.0:0.0} MB), waiting {waits}";
     }
 
-    public System.Exception Failed { get; private set; }
+    public static System.Action<System.Exception> SaysFailed;
+
+    System.Exception failed;
+
+    public System.Exception Failed
+    {
+        get => failed;
+        private set
+        {
+            failed = value;
+            SaysFailed?.Invoke(value);
+        }
+    }
 
     readonly IslandWorld world;
 

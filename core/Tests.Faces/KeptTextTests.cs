@@ -28,4 +28,14 @@ public class KeptTextTests
         KeptText.Reset();
         Assert.AreEqual("", KeptText.Asks.Saved);
     }
+
+    [Test]
+    public void AFriendsOwnSaveStillWaitingIsNotReadInTheHostsWorld()
+    {
+        KeptText.Shores.Text = () => "the host's";
+        KeptText.Shores.Loaded = "my own";
+        KeptText.NothingToLoad();
+        Assert.IsFalse(KeptText.Shores.Take(out _));
+        Assert.AreEqual("the host's", KeptText.Shores.Saved);
+    }
 }

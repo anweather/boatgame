@@ -3,7 +3,8 @@
 # moment kept, and begins again); equal (only asked whether it is this very moment); sum (worked out anew from the clock each time, nothing waits for it);
 # own time (its clock is the machine's or the session's, which no save moves); held (a fault or an old mend whose file another branch has: mend it there).
 
-Asks/Drawn/TradeInPlay.cs ashoreAt,nextSpeaks,watchedUntil held: put back in its own Load, on the machine that opens the save; chore/1789 has the file
+Asks/CrewLandings.cs ashoreAt saved: forgotten as a save opens, and a clock before it is no minute away
+Asks/Drawn/TradeInPlay.cs nextSpeaks,watchedUntil held: put back in its own Load, on the machine that opens the save; chore/1789 has the file
 Asks/SlipPay.cs begun saved
 Between/Shown/LooseSeen.cs rung looks: a clock before it rings again
 Between/SharedThing.cs left,landed,sank,marched saved: everything goes home and is laid anew as the save opens, and a friend is told all of it

@@ -6,8 +6,18 @@ public sealed class HensKept
     public HensOutSaid said = new();
     public string loaded;
 
+    int me;
+
+    public bool Becomes(int now, bool keeps)
+    {
+        if (now == me) return false;
+        me = now;
+        if (!keeps) (said, loaded) = (new HensOutSaid(), null);
+        return true;
+    }
+
     public string Saved => loaded ?? said.Text;
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() => (Now.said, Now.loaded) = (new HensOutSaid(), null);
+    static void Reset() => (Now.said, Now.loaded, Now.me) = (new HensOutSaid(), null, 0);
 }
