@@ -1361,6 +1361,7 @@ LandPlan/Gorge/GorgeGrowth.cs
 LandPlan/Gorge/GorgeHanded.cs
 LandPlan/Gorge/GorgeHeard.cs
 LandPlan/Gorge/GorgeLine.cs
+LandPlan/Gorge/GorgeNearest.cs
 LandPlan/Gorge/GorgeNoise.cs
 LandPlan/Gorge/GorgeSkin.cs
 LandPlan/Gorge/GorgeSolid.cs

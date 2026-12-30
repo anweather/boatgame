@@ -11,6 +11,7 @@ public sealed class GorgeSolid
     readonly int wide, deep;
     readonly float[] along, across, ground, trench;
     readonly int seed;
+    readonly GorgeNearest nearest;
 
     public Vector2 Lo => new(west, south);
     public Vector2 Hi => new(west + (wide - 1) * Cell, south + (deep - 1) * Cell);
@@ -33,6 +34,7 @@ public sealed class GorgeSolid
         across = new float[wide * deep];
         ground = new float[wide * deep];
         trench = new float[wide * deep];
+        nearest = new GorgeNearest(line);
         LowWork.For(0, deep, j =>
         {
             for (int i = 0; i < wide; i++) Lay(j * wide + i, new Vector2(west + i * Cell, south + j * Cell), drawn, step);
@@ -41,7 +43,7 @@ public sealed class GorgeSolid
 
     void Lay(int k, Vector2 p, System.Func<Vector2, float> drawn, float step)
     {
-        Nearest(p, out along[k], out across[k]);
+        nearest.Of(p, out along[k], out across[k]);
         var g = line.given;
         float least = float.MaxValue, high = 0f;
         for (int r = g.lip + 1; r + 1 < g.at.Count; r++)
@@ -58,27 +60,6 @@ public sealed class GorgeSolid
         float s = along[k], n = Mathf.Abs(across[k]);
         if (s < 2f) uncut = Mathf.Min(uncut, line.lipHigh - 0.45f + Mathf.Max(0f, n - 1.7f) * (0.75f + 0.05f * Mathf.Min(n, 8f)));
         ground[k] = Mathf.Lerp(uncut, drawn(p), Mathf.Clamp01((away - step * 0.75f) / 2f) * Mathf.Clamp01(s < 2f && n < 10f ? (-s - 5f) / 4f : 1f));
-    }
-
-    void Nearest(Vector2 p, out float s, out float n)
-    {
-        float least = float.MaxValue;
-        s = n = 0f;
-        var steps = line.steps;
-        for (int k = 0; k + 1 < steps.Length; k++)
-        {
-            var a = steps[k].at;
-            var ab = steps[k + 1].at - a;
-            float t = Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f);
-            t = Mathf.Clamp(t, k == 0 ? -60f : 0f, k + 2 == steps.Length ? 60f : 1f);
-            var off = p - a - ab * t;
-            float d = off.sqrMagnitude;
-            if (d >= least) continue;
-            least = d;
-            s = k + t;
-            var side = line.Across(k);
-            n = Mathf.Sqrt(d) * (Vector2.Dot(off, side) >= 0f ? 1f : -1f);
-        }
     }
 
     bool Read(float x, float z, out int k, out float u, out float v)

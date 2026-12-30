@@ -4,8 +4,8 @@ using UnityEngine;
 
 public sealed partial class BrokenCliffs
 {
-    const int Looks = 5;
-    const float TurfDeep = 0.25f, LooksDown = 1f;
+    const int Looks = 4;
+    const float TurfDeep = 0.25f, LooksDown = 1.6f;
 
     readonly List<int> opened = new();
 

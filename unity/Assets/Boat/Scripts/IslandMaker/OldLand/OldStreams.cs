@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The water in the valleys it wore (#1770): the longest of an old island's streams that run to the sea, as river works laid like any other (RiverWork) before the ways are, kept clear of the river, the places and each other. Where a bed drops steeply its water lands in a pool wider than the stream, so a valley one follows ends at a fall. Only on land that is wet, and only where the islands' streams are rivers one can follow (#1756, IslandWorld.RiversToFollow): a painted stripe is worse than none, so without that switch worn land lays no stream but today's own and hands its lines on (IslandSource, IValleyLines).
+// The water in the valleys it wore (#1770): the longest of an old island's streams that run to the sea, as river works laid like any other (RiverWork) before the ways are, kept clear of the river, the places and each other. Where a bed drops steeply its water lands in a pool wider than the stream, so a valley one follows ends at a fall. Only on land that is wet, and only where the islands' streams are rivers one can follow (#1756, IslandWorld.RiversToFollow): a painted stripe is worse than none, so without that switch worn land lays none but on a great island, in place of the many it has today, and hands its lines on (IslandSource, IValleyLines).
 public static class OldStreams
 {
     public const float LeastWet = 0.5f, Cut = 0.8f, ClearOfRiver = 45f, ClearOfPlace = 8f, Reach = 14f, DropFrom = 0.55f, PoolHalf = 4.6f, PoolCut = 0.5f, LeastPoolDrop = 3f;
@@ -19,7 +19,7 @@ public static class OldStreams
     public static void Lay(IslandShape shape, IslandSites plan)
     {
         var old = shape.Old;
-        if (old == null || !shape.recipe.brooks || shape.recipe.wetness < LeastWet && !shape.Clothed) return;
+        if (old == null || !shape.recipe.brooks && !old.Whole || shape.recipe.wetness < LeastWet && !shape.Clothed) return;
         int laid = 0;
         foreach (var line in old.streams)
         {

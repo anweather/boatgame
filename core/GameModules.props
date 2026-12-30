@@ -281,6 +281,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeRock.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeSkin.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeNearest.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeSolid.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeStones.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/GorgeThings.cs"                        Module="landplan" />

@@ -208,7 +208,6 @@ public sealed partial class BrokenCliffs
             return;
         }
         FathomAll();
-        if (shut) OpenWhereCut();
         if (keeps != null) SeeToKept(keeps);
         if (shut) OpenWhereCut();
         var bare = (float[])heap.Clone();
@@ -437,7 +436,7 @@ public sealed partial class BrokenCliffs
         a = far ? Point(i + 1, j + 1) : Point(i, j);
     }
 
-    const float WornJoins = 1.28f, WornLeast = 9f;
+    const float WornJoins = 1.4f, WornLeast = 9f;
 
     void FindSteep()
     {

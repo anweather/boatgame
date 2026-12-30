@@ -90,6 +90,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
+- **The hole's edge shut** (#1770, on worn land): `BrokenCliffs` given `shut` opens squares as far as the rock is truly cut, fallen or let go (`BrokenCliffsOpened`), takes only real cliffs, and is drawn coarser from nearer (`CliffChunks.WornWithin`). **Gotcha:** a look straight down cannot see a bank left undrawn under the turf's edge:
+  ask `core/Islands/EdgesWhole` (`WornGorgeWholeTests`). Today's land has such banks still.
 - **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is
   poured; `BrokenCliffs.scars`, `DoorRock.scars`, `IBrokenRock.Scars`), `FreshScar` (one: its stepped hollow `Bite` in whole numbers, its bare heap `Heaped`, its
   strewn blocks), `ScarFalls` (what comes down and when, by the world's clock alone; where a stone is at any moment), `LedgePlants` (bushes on the old steps).

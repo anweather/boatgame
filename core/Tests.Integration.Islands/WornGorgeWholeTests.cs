@@ -77,6 +77,35 @@ public class WornGorgeWholeTests
         }
     }
 
+    [Test]
+    public void AGorgesNearestStretchIsTheOneASearchOfItsWholeLineFinds()
+    {
+        var source = MadeIslands.Use();
+        var gorge = JoinedRock.GorgeIn(Raised(source, 1, source.PlacedIn(1).First(p => p.key == Pines)).Of<BrokenCliffsStep.Made>().rock);
+        for (float z = gorge.solid.Lo.y; z < gorge.solid.Hi.y; z += 3f)
+            for (float x = gorge.solid.Lo.x; x < gorge.solid.Hi.x; x += 3f)
+            {
+                gorge.solid.Where(x, z, out float s, out float n);
+                Assert.AreEqual(Searched(gorge.line, new Vector2(x, z)), (s, n), $"{x} {z}");
+            }
+    }
+
+    static (float, float) Searched(GorgeLine line, Vector2 p)
+    {
+        float least = float.MaxValue, s = 0f, n = 0f;
+        var steps = line.steps;
+        for (int k = 0; k + 1 < steps.Length; k++)
+        {
+            Vector2 a = steps[k].at, ab = steps[k + 1].at - a;
+            float t = Mathf.Clamp(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f), k == 0 ? -60f : 0f, k + 2 == steps.Length ? 60f : 1f);
+            var off = p - a - ab * t;
+            if (off.sqrMagnitude >= least) continue;
+            least = off.sqrMagnitude;
+            (s, n) = (k + t, Mathf.Sqrt(least) * (Vector2.Dot(off, line.Across(k)) >= 0f ? 1f : -1f));
+        }
+        return (s, n);
+    }
+
     [TestCase(1), TestCase(2), TestCase(3), Category("Long")]
     public void EveryWornIslandsHillsAreWhole(int world)
     {
