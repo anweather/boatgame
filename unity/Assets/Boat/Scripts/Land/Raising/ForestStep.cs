@@ -29,10 +29,14 @@ public sealed class ForestStep : RaisingStep
         }
     }
 
+    static bool Wooded(IslandPlan plan) => (plan.tall != null || plan.Grown != null) && !IslandPlantsStep.Home(plan);
+
+    public override bool LeavesPainting(RaisedIsland island, float away) => Wooded(island.plan) && away < ForestStand.LeavesAsked && IslandLeavesDrawn.Painting(LeafSheet.Forest, away);
+
     public override void Make(RaisedIsland island)
     {
         var plan = island.plan;
-        if (plan.tall == null && plan.Grown == null || IslandPlantsStep.Home(plan)) return;
+        if (!Wooded(plan)) return;
         var g = island.Of<Made>();
         g.trees = BrokenCliffsStep.TreesOf(island) ?? (plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : ForestTrees.Place(plan));
         g.laid = ForestStand.Lay(plan, g.trees);

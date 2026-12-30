@@ -137,6 +137,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
         stand.Draw(eye);
     }
 
+    public override bool LeavesPainting(RaisedIsland island, float away) => Plants(island.plan) && IslandLeaves.Of(island.plan.planted.biome) is { } sheet && IslandLeavesDrawn.Painting(sheet, away);
+
     public override void Drop(RaisedIsland island)
     {
         SolidTrunks.Drop(island.plan, SolidIslandTrees);

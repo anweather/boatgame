@@ -50,6 +50,7 @@ Ice/IceWallMake.cs now sum
 IslandMaker/City/NewVillage/VillageRising.cs now sum
 Land/GamePostPlan.cs closedAt own time: the session's
 Land/Loom.cs since saved
+Land/Raising/LandComing.cs waitsFrom own time: how long an island has waited for its leaves, by the machine's clock
 Land/SandcastleBook.cs stampedAt saved: a save opened takes the castles away
 LandPlan/FlowPast.cs last looks
 LandPlan/Gorge/RopeBridge.cs tick looks
