@@ -230,4 +230,5 @@ Land/RiverNear.cs has its squares made on workers, asked and handed over while t
 IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, whose memory of the last island is a WeakReference the turner has not
 IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which asks IslandCheck, whose memory of the last island is a WeakReference the turner has not
 City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
+City/Game/Animals/VillageBeastsEvening.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
 Talk/HowTimePasses.cs asks Talker.cs and SpokenLine.cs (not-yet.txt), which read a job out of a word with Enum.TryParse

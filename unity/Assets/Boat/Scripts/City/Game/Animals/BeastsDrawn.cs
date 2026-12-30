@@ -35,6 +35,7 @@ public sealed class BeastsDrawn
     readonly List<(int which, int hands, int deed, bool take, int who, Vector2 at, double clock)> told = new();
     readonly GameObject body;
     Vector3 ear;
+    readonly HensInPlay evening;
 
     public Beasts Herd => herd;
 
@@ -49,6 +50,7 @@ public sealed class BeastsDrawn
         kept = VisitsKept + seed;
         knows.visits = GameFolder.GetInt(kept, 0);
         Shared.AnimalSaid += Heard;
+        if (home.HensOut != null) evening = new HensInPlay(home);
         body = new GameObject("The old dog's body");
         body.transform.SetParent(under, false);
         var lies = body.AddComponent<CapsuleCollider>();
@@ -62,6 +64,7 @@ public sealed class BeastsDrawn
     public void Dispose()
     {
         drawing?.Wait();
+        evening?.Dispose();
         if (home != null) Shared.AnimalSaid -= Heard;
         if (pointed && Crews.Here is { } me) me.LooseAt = null;
         if (mesh != null) Object.Destroy(mesh);
@@ -128,7 +131,7 @@ public sealed class BeastsDrawn
         if (home != null)
         {
             foreach (var (which, hands, deed, take, who, at, clock) in told)
-                if (deed == Taking) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
+                if (deed == Taking && evening?.Hand(which, who, take, at, world) != true) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
             told.Clear();
             Sails(world);
             Visits();
@@ -136,6 +139,7 @@ public sealed class BeastsDrawn
         herd.Step(world, t, crew, others);
         if (home != null)
         {
+            evening?.Step(world, t, crew);
             Fish(t);
             Voices(t, eye);
             Lies(t);
@@ -272,6 +276,7 @@ public sealed class BeastsDrawn
         if (float.IsNaN(was))
             foreach (string name in BeastSounds.All) Sounds.Ready(name);
         if (!float.IsNaN(was)) home.Crossed(was, t, Asked);
+        home.EveningHeard(Asked);
         int to = home.TalksToHim(t);
         if (to == saysTo) return;
         saysTo = to;

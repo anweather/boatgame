@@ -346,6 +346,7 @@ public sealed partial class VillageBeasts
 
     void Hens(Yard yard, int many, string whose, int child)
     {
+        henYards.Add((yard, hens.Count, many));
         for (int k = 0; k < many; k++)
         {
             int perch = k;

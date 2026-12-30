@@ -1548,6 +1548,11 @@
     <Compile Include="$(Game)City/Game/Animals/VillageBeasts.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/VillageBeastsDays.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/VillageBeastsHands.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Animals/FirstEvening.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Animals/HensOut.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Animals/HensOutSaid.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Animals/HensKept.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/VillageBeastsFetch.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/FarLampsLaid.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/FindsKnown.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

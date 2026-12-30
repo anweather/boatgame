@@ -1,0 +1,10 @@
+{
+ "brief": 568,
+ "branch": "feature/first-evening-for-two",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/first-evening-for-two/3-one-holds-the-lamp.jpg", "docs/work/reviews/first-evening-for-two/2-she-stares-at-the-fire.jpg", "docs/work/reviews/first-evening-for-two/1-the-pole-slips.jpg"],
+ "wrong": ["nobody has seen it in Unity and no two people have played it", "the night from the pole to daybreak is about six and a half minutes, which may be too short for people", "it gives nothing but hens on a pole", "nothing begins when a friend is at home and the host is far off"],
+ "next": ["the PC plays it once with -first-evening -first-hour -first-lamp, two players", "two friends play it, told nothing", "the last boat, two lamps in line, for another evening"],
+ "ask": "Should bringing the hens home give something, an egg on the raft in the morning or a word from Loth, or is it enough that it happened?"
+}

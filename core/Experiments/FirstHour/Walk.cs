@@ -19,6 +19,7 @@ public sealed partial class Walk
     public readonly int seed, players;
     public readonly bool mended;
     public bool sits, sleeps, waits;
+    readonly EveningKind? evening;
     public readonly List<Moment> book = new();
     public readonly List<(double played, float hour, int near, int village, float sun)> minutes = new();
     readonly HashSet<string> met = new(StringComparer.Ordinal);
@@ -57,8 +58,9 @@ public sealed partial class Walk
         return d.FullName;
     }
 
-    public Walk(int seed, int players, bool sits, bool waits, bool mended)
+    public Walk(int seed, int players, bool sits, bool waits, bool mended, EveningKind? evening = null)
     {
+        this.evening = evening;
         (this.seed, this.players, this.sits, this.sleeps, this.waits, this.mended) = (seed, players, sits, sits, waits, mended);
         string people = Path.Combine(Repository(), "unity", "Assets", "Boat", "People");
         rows = new PeopleRows(File.ReadAllText(Path.Combine(people, "people.txt")), File.ReadAllText(Path.Combine(people, "parts.txt")));
@@ -109,6 +111,7 @@ public sealed partial class Walk
             Sun();
             asks?.Advance(world);
             if (ashoreAtHome) Lives();
+            if (ashoreAtHome) Night();
             if (played < nextMinute) continue;
             nextMinute = (Math.Floor(played / 60.0) + 1.0) * 60.0;
             minutes.Add((played, SkyHour, ashoreAtHome ? About(20f) : 0, ashoreAtHome ? About(110f) : 0, SunHigh));
@@ -149,6 +152,7 @@ public sealed partial class Walk
         talking = new VillageTalking(alive, acting, spoken, who => asks?.hands.Of(who));
         round = talking.round;
         round.saysHowTimePasses = mended;
+        if (evening is { } kind) Beasts(kind);
     }
 
     static CityCrowd crowd;
