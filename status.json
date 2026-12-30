@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:57:18-07:00",
+ "at": "2026-12-30T15:19:12-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Faster evenings at home",
+   "line": "In a later build",
+   "at": "2026-12-30T15:03:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/fire-and-far-wood/docs/research/speed/fire-and-far-wood"
+  },
+  {
    "title": "Waterfalls, round 1",
    "line": "See it move",
    "at": "2026-12-30T14:54:00-07:00",
@@ -148,12 +154,6 @@
    "line": "Build after next",
    "at": "2026-12-30T12:55:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/cliff-feet/docs/research/looks/cliff-feet"
-  },
-  {
-   "title": "A small web game begins",
-   "line": "Join by a link",
-   "at": "2026-12-30T12:31:00-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/610.md"
   }
  ]
 }
