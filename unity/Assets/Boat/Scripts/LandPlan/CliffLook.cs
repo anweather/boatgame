@@ -1,4 +1,4 @@
-// The colours an island's broken rock is painted in (#1660), as light: from the colour its cliffs have in its own look, held between a darkest and a palest so chalk and basalt both keep their light and their shade, old stone, weather's dark runs, fresh pale breaks and soft beds; and its turf.
+// The colours an island's broken rock is painted in (#1660), as light: from the colour its cliffs have in its own look, held between a darkest and a palest so chalk and basalt both keep their light and their shade, old stone, weather's dark runs, fresh pale breaks and soft beds; and its turf, whose fourth number says how much of the sea's wet black band stands on it (1 on an open shore, near 0 by still water).
 using UnityEngine;
 
 public readonly struct CliffLook
@@ -52,6 +52,14 @@ public readonly struct CliffLook
         var old = Vector3.Max(grey + (seen - grey) / PaintKeeps, Vector3.zero);
         return new(old, seen * 0.3f, seen * 1.5f, new Vector3(seen.x * 0.8f, seen.y * 0.55f, seen.z * 0.45f), new Vector3(0.13f, 0.135f, 0.045f));
     }
+
+    CliffLook(CliffLook of, float lee)
+    {
+        this = of;
+        turf.w = 1f - lee;
+    }
+
+    public CliffLook InTheLee(float lee) => new(this, lee);
 
     static Vector4 Whole(Vector3 v) => new(v.x, v.y, v.z, 1f);
 

@@ -1,0 +1,24 @@
+{
+  "brief": 573,
+  "branch": "feature/1770-valley-last-tenth",
+  "ready": true,
+  "page": null,
+  "look": [
+    "0-the-rock-both-ways.jpg",
+    "7-the-fall.jpg",
+    "10-the-walk-every-40-m.jpg"
+  ],
+  "wrong": [
+    "The rock was judged in a look players do not get: their game lays it in layers, as dark columned basalt",
+    "No frame rate measured and never opened in Unity",
+    "Without layers 57 places in the mountains still trap a player; with them none a metre wide",
+    "The rock at the great fall shows straight edges from a few steps, and is another rock than the columns behind it",
+    "The crag over the spring is lower and no longer a landmark of its own"
+  ],
+  "next": [
+    "The user chooses the rock's look",
+    "The PC opens it, walks from the landing over the fall to the crag, and measures the frame rate in the meadow and on the beach",
+    "If without layers: close its 57 clefts and ship its file"
+  ],
+  "ask": "Should the Valley Island's mountains be the dark columned basalt in steps that a player's game lays now, or the brown broken rock of the pictures that were judged?"
+}

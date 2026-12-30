@@ -550,6 +550,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Worn/OneGround.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/ValleyFloor.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornKept.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Worn/WornRockKept.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValley.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WornRock.cs"                                 Module="landplan" />
@@ -2652,6 +2653,7 @@
     <GameModuleFile Include="$(Game)Land/RiverNear.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverPieces.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverStoneShape.cs"                              Module="land" />
+    <GameModuleFile Include="$(Game)Land/RiverWallShape.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverStrangeShape.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/RockFar.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/RunningSand.cs"                                  Module="land" />

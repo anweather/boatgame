@@ -73,7 +73,7 @@ public static class RiverGrowth
         if (up < 0.12f && up > -ReedDeep && here.still > 0.4f && quick < 0.12f && here.sand < 0.4f && beyond > -0.9f)
         {
             float lake = here.still >= 1f ? 1f : 0.45f;
-            if (drift * 0.7f + clump * 0.3f > 0.05f - 0.12f * lake && pick < 0.95f * lake && beyond > 1.2f) Put(IslandPlant.SwordGrass, 3, 0.8f + 0.5f * grown, 1.25f + 0.2f * drift);
+            if (drift * 0.7f + clump * 0.3f > 0.05f - 0.12f * lake && pick < 0.95f * lake && beyond > 1.2f && up < -0.03f) Put(IslandPlant.SwordGrass, 3, 0.62f + 0.38f * grown, 1.05f + 0.2f * drift);
             return;
         }
         if (up < 0.04f || Kept(land, things, p, 0f) || Sheer(land, p, here.ground)) return;
@@ -102,13 +102,14 @@ public static class RiverGrowth
             else if (shade > 0.35f && pick > 0.45f && drift > 0f) Put(IslandPlant.Bluebell, 2, 0.8f + 0.4f * grown, 1f);
             return;
         }
-        if (beyond > 7f && drift > 0.28f)
+        if (beyond > 7f && drift > 0.28f || beyond > 3.5f && up > 1.4f && drift > 0.16f)
         {
             if (pick < 0.5f) Put(IslandPlant.Bracken, 2, 0.7f + 0.5f * grown, 1f);
             return;
         }
         if (pick < 0.36f * Mathf.Clamp01(0.6f - 1.4f * drift)) Put(IslandPlant.MeadowGrass, 3, 0.75f + 0.5f * grown, 1f);
-        else if (pick > 0.9f && drift < 0f) Put(clump > 0f ? IslandPlant.Daisy : IslandPlant.Poppy, 2, 0.8f + 0.4f * grown, 1f);
+        else if (up > 1.4f && beyond > 3f && pick > 0.965f) Put(clump > 0.1f ? IslandPlant.Gorse : IslandPlant.Foxglove, 2, 0.6f + 0.5f * grown, 1f);
+        else if (pick > 0.86f && drift < 0.1f) Put(clump > 0f ? IslandPlant.Daisy : IslandPlant.Poppy, 2, 0.8f + 0.4f * grown, 1f);
         else if (pick > 0.885f) Put(IslandPlant.Foxglove, 2, 0.75f + 0.4f * grown, 1f);
     }
 

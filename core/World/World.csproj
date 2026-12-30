@@ -351,6 +351,7 @@
     <Compile Include="$(Game)LandPlan/Worn/IsleFileSand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/OneGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/WornKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Worn/WornRockKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/ValleyFloor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverReached.cs" Link="Game/%(Filename)%(Extension)" />
@@ -374,6 +375,7 @@
     <Compile Include="$(Game)LandPlan/Rivers/RiverGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStoneShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RiverWallShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStrangeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverLifeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverBankShape.cs" Link="Game/%(Filename)%(Extension)" />

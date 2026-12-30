@@ -10,6 +10,8 @@ public sealed class CliffsAsked
     public int seed;
     public List<KeptRound> kept;
     public Color cliff, turf;
+    public float lee;
+    public string workedFile;
     public System.Func<Vector2, bool> leaves, closes;
 }
 

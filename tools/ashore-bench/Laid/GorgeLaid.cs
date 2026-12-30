@@ -45,7 +45,8 @@ public sealed class GorgeLaid
     {
         var look = island.Of<BrokenCliffsStep.Made>().look;
         string V(Vector4 v) => $"[{v.x},{v.y},{v.z},{v.w}]";
-        return $"{{\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
+        string Layers() => JoinedRock.LayersIn(island.Of<BrokenCliffsStep.Made>().rock) is { } l ? $"\"_RockLaid\":{V(l.Laid)},\"_RockBedded\":{V(l.Bedded)},\"_RockParted\":{V(l.Parted)},\"_RockLined\":{V(l.Lined)},\"_RockWatered\":{V(l.Watered)}," : "";
+        return $"{{{Layers()}\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
     }
 
     string Hung()
@@ -116,7 +117,28 @@ public sealed class GorgeLaid
         for (int k = 0; k < fresh.Length; k++) made[fresh[k]] = done[k];
         var json = new StringBuilder("[");
         foreach (var key in shown) json.Append(json.Length > 1 ? "," : "").Append($"{{\"id\":\"{Name(key)}\",\"rock\":{made[key].rock},\"turf\":{made[key].turf}}}");
+        foreach (var key in whole.Chunks.At(0))
+            if (!shown.Contains(key) && Core(key) is > 0 and var core) json.Append(json.Length > 1 ? "," : "").Append($"{{\"id\":\"{Name(key)}c\",\"rock\":{core},\"turf\":0,\"core\":true}}");
         return json.Append(']').ToString();
+    }
+
+    readonly Dictionary<CliffKey, int> cores = new();
+
+    int Core(CliffKey key)
+    {
+        if (cores.TryGetValue(key, out int known)) return known;
+        BrokenCliffsStep.Work(island.plan, whole, key, out var c);
+        if (c.core == null || c.core.tris.Length == 0) return cores[key] = 0;
+        Rock(Name(key) + "c", c.core);
+        return cores[key] = c.core.tris.Length;
+    }
+
+    void Rock(string name, CliffPiece.Part part)
+    {
+        var v = new List<float>(part.corners.Length * 11);
+        foreach (var k in part.corners) v.AddRange(new[] { k.at.x, k.at.y, k.at.z, k.look.r / 255f, k.look.g / 255f, k.look.b / 255f, k.look.a / 255f, k.way.r / 255f, k.way.g / 255f, k.way.b / 255f, k.way.a / 255f });
+        Bytes.Write(Path.Combine(folder, name + ".bin"), v);
+        Bytes.Write(Path.Combine(folder, name + "-tris.bin"), part.tris);
     }
 
     public (Vector3 eye, Vector3 at) Eye(string name)
@@ -160,10 +182,7 @@ public sealed class GorgeLaid
     (int, int) Write(CliffKey key)
     {
         var piece = BrokenCliffsStep.Work(island.plan, whole, key, out var c);
-        var v = new List<float>(c.rock.corners.Length * 11);
-        foreach (var k in c.rock.corners) v.AddRange(new[] { k.at.x, k.at.y, k.at.z, k.look.r / 255f, k.look.g / 255f, k.look.b / 255f, k.look.a / 255f, k.way.r / 255f, k.way.g / 255f, k.way.b / 255f, k.way.a / 255f });
-        Bytes.Write(Path.Combine(folder, Name(key) + ".bin"), v);
-        Bytes.Write(Path.Combine(folder, Name(key) + "-tris.bin"), c.rock.tris);
+        Rock(Name(key), c.rock);
         if (!piece.Turfed || piece.madeTurf == null) return (c.rock.tris.Length, 0);
         var t = new List<float>();
         foreach (var k in piece.madeTurf) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a, k.look.x, k.look.y, k.look.z, k.look.w, k.over.x, k.over.y, k.over.z, k.over.w, 0f, 0f, 0f, 0f });

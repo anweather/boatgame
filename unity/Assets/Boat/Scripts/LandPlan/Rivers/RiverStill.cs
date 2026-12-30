@@ -45,6 +45,7 @@ public sealed class RiverWall
     public Vector2 hollow, sprayFrom;
     public float sprayTo;
     public int seed;
+    public bool crag, inTheCliffs;
 }
 
 public enum RiverClad { North, Warm, Bare, Caps, Iron, Crystal, Ash }

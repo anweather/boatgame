@@ -26,6 +26,8 @@ public sealed partial class RiverRaisingStep : RaisingStep
         if (RiverGround.In(island.plan.made) is not { } ground) return;
         var g = island.Of<Made>();
         g.land = ground.land;
+        bool carved = island.Of<BrokenCliffsStep.Made>()?.rock != null;
+        foreach (var wall in ground.land.walls) wall.inTheCliffs = wall.crag && carved;
         g.river = new RiverNear(ground.land, ground.Look(MadeLook.Cliff));
     }
 

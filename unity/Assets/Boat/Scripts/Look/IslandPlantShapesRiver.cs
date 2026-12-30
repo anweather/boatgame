@@ -66,7 +66,7 @@ public static partial class IslandPlantShapes
         return l.Done(0.5f);
     }
 
-    static readonly Color BoulderLow = new(0.05f, 0.046f, 0.041f), BoulderHigh = new(0.125f, 0.117f, 0.104f), BoulderMoss = new(0.085f, 0.125f, 0.035f);
+    static readonly Color BoulderLow = new(0.12f, 0.108f, 0.09f), BoulderHigh = new(0.25f, 0.23f, 0.195f), BoulderMoss = new(0.105f, 0.15f, 0.045f);
 
     static ForestShapes.Shape MossBoulder(int shape, Level level)
     {

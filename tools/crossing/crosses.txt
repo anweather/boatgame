@@ -1443,6 +1443,7 @@ Land/RiverLifeShape.cs
 Land/RiverPieces.cs
 Land/RiverStoneShape.cs
 Land/RiverStrangeShape.cs
+Land/RiverWallShape.cs
 Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs

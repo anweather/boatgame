@@ -55,6 +55,57 @@ public class RiverToFollowTests
             for (int k = 1; k < course.steps.Length; k++) Assert.That(course.steps[k].level, Is.LessThanOrEqualTo(course.steps[k - 1].level + 0.021f), $"{course.name} at {k * RiverCourse.Every} m");
     }
 
+    static float AheadOf(RiverFall fall, Vector2 p, out float aside)
+    {
+        var off = p - fall.at;
+        aside = Mathf.Abs(off.x * fall.way.y - off.y * fall.way.x);
+        return Vector2.Dot(off, fall.way);
+    }
+
+    [Test]
+    public void NothingLiesAcrossTheLipOfAFall()
+    {
+        int beside = 0;
+        foreach (var fall in Land().EveryFall)
+            foreach (var s in Things().stones)
+            {
+                float reaches = Mathf.Max(s.size.x, s.size.z) * 0.5f, ahead = AheadOf(fall, new Vector2(s.at.x, s.at.z), out float aside);
+                if ((new Vector2(s.at.x, s.at.z) - fall.at).magnitude < 9f) beside++;
+                if (reaches < RiverThings.LipLeast) continue;
+                Assert.That(ahead > -RiverThings.LipBefore - reaches && ahead < RiverThings.LipAfter + reaches && aside < fall.half + reaches, Is.False, $"a stone {reaches * 2f:0.0} m wide over the fall at {fall.at}");
+            }
+        Assert.That(beside, Is.GreaterThan(50));
+    }
+
+    [Test]
+    public void NoBankStandsBareAndSmoothBesideTheGreatFall()
+    {
+        var fall = Land().EveryFall.OrderByDescending(f => f.High).First();
+        int steep = 0, bare = 0;
+        for (float x = -16f; x <= 16f; x += 0.7f)
+            for (float y = -16f; y <= 16f; y += 0.7f)
+            {
+                var p = fall.at + new Vector2(x, y);
+                float rises = Mathf.Max(Mathf.Abs(Land().At(p + Vector2.right * 0.5f).ground - Land().At(p - Vector2.right * 0.5f).ground), Mathf.Abs(Land().At(p + Vector2.up * 0.5f).ground - Land().At(p - Vector2.up * 0.5f).ground));
+                if (rises < 3f) continue;
+                steep++;
+                if (Land().walls.Min(w => w.line.Min(q => (q - p).magnitude)) > 4f) bare++;
+            }
+        Assert.That(steep, Is.GreaterThan(40));
+        Assert.That(bare, Is.LessThan(steep / 10), $"{bare} of {steep}");
+    }
+
+    [Test]
+    public void TheOldBankBesideTheUpperFallIsFacedWithRockToItsEnd()
+    {
+        for (float x = 105f; x <= 109f; x += 0.5f)
+        {
+            var p = new Vector2(x, 189.5f);
+            Assert.That(Land().At(p).ground - Land().At(p - Vector2.up * 2.5f).ground, Is.GreaterThan(3f), $"no bank at {p}");
+            Assert.That(Land().walls.Exists(w => w.line.Exists(q => Mathf.Abs(q.x - x) < 0.6f && q.y < p.y && q.y > p.y - 3f && w.top(q) > Land().At(p).ground - 0.5f)), Is.True, $"the bank stands bare at {p}");
+        }
+    }
+
     [Test]
     public void PoolsComeSomeFiveToSevenWidthsApart()
     {

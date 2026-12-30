@@ -87,6 +87,7 @@ Shader "Boat/Broken Cliff"
             s.rust = _RockSoft.rgb;
             s.turfDeep = _RockTurf.rgb * 0.75;
             s.turfPale = _RockTurf.rgb * 1.3;
+            s.lee = 1.0 - _RockTurf.w;
             return s;
         }
 

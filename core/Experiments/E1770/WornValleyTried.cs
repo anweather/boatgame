@@ -14,6 +14,24 @@ public static class WornValleyTried
         Console.WriteLine($"{WornKept.Name}: {packed.Length / 1024} KB");
     }
 
+    public static void KeepRock(string folder)
+    {
+        var world = new IslandWorld();
+        ValleyIsleDress.HandIn(world, folder, true, true);
+        var plan = world.Valley(1);
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        GridRows.Each(n, j =>
+        {
+            for (int i = 0; i < n; i++) heights[j * n + i] = plan.made.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
+        });
+        var asked = WornValleyCliffs.For(plan, new(), new(), heights, n, step);
+        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes);
+        var packed = WornRockKept.Pack(cliffs.Worked(), heights, asked.kept.Count);
+        File.WriteAllBytes(Path.Combine(folder, WornRockKept.Name), packed);
+        Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");
+    }
+
     public static void Run(string folder, string[] more)
     {
         var dress = ValleyIsleDress.Of(IsleFileGround.Read("unity/Assets/StreamingAssets/ValleyIsle").Eased(true));

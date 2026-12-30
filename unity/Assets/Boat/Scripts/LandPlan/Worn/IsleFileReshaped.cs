@@ -34,6 +34,8 @@ public sealed partial class IsleFileGround
         return areas;
     }
 
+    public string rockFile;
+
     public static IsleFileGround WornUnder(IMadeGround made) => (made is RiverGround river ? river.before : made) is IsleFileGround { Worn: true } worn ? worn : null;
 
     public int Units(int k) => heights[k];
