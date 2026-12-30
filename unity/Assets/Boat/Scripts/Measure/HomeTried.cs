@@ -20,7 +20,7 @@ public sealed class HomeTried : ScriptedPlayer
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void BeginAtHome()
     {
-        if (SwitchValue.After(AtHome) is { } file) new GameObject("Home tried").AddComponent<HomeTried>().file = file;
+        if (SwitchValue.After(AtHome) is { } file && !IsleTried.Follows(file)) new GameObject("Home tried").AddComponent<HomeTried>().file = file;
     }
 
     protected override Vector3 Corner => Vector3.zero;
