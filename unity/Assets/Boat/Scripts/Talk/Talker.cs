@@ -10,7 +10,7 @@ public sealed class Hearer
     public bool handOut, waving, tookToken;
     public string givesToken;
     public Hoard purse;
-    public int called = -1;
+    public int called = -1, holds;
 }
 
 public sealed class TalkSaid
@@ -72,7 +72,7 @@ public sealed class Talker
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
     double heldAt, busyUntil = double.NegativeInfinity;
     int linesSaid, ownSaid;
-    readonly HashSet<(int hearer, int number)> shoresTold = new(), clothsTold = new();
+    readonly HashSet<(int hearer, int number)> shoresTold = new(), clothsTold = new(), wondersPut = new();
     bool saidAll, hailed, owesFirst;
     readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
@@ -344,6 +344,7 @@ public sealed class Talker
         if (!string.IsNullOrEmpty(whose) && memory.Fresh(h.id, whose, now, s)) return Speech.Whose(who, whose, now, s);
         if (cloth != KnownHere.NoCloth && clothsTold.Add((h.id, cloth))) return Speech.Cloth(who, cloth, now, s);
         if (shore != null && shoresTold.Add((h.id, shore.number))) return Speech.Shore(who, shore, now, s);
+        if (shore != null && KnownHere.Two.Question?.Invoke(shore.number) != null && wondersPut.Add((h.id, shore.number))) return Speech.Wonders(who, shore.number, now, s);
         if (HowTimePasses(now, s) is { } passes) return passes;
         if (OwnLine(now, s) is { } own) return own;
         if (OwnWords.Hushed(who, book)) return null;

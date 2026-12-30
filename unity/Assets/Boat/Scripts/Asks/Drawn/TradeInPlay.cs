@@ -290,6 +290,7 @@ public sealed class TradeInPlay : MonoBehaviour
         CrewBook.Here.Asks = purses.Asks = asks;
         asks.givesTheRaft = RaftSteps.On;
         asks.eachToAnotherShore = true;
+        if (ThreeHours.On) asks.shore.TaleWaits = () => KnownHere.From?.Invoke(World.HomeCentre) is { } waits && World.Distance(waits.at, waits.toward) < ThreeHours.HopKm * 1000f;
         asks.shore.Told = () => KnownHere.From?.Invoke(World.HomeCentre) is { } told ? sea.PlaceAt(told.toward) : NextShore.None;
         SentOut.Here.Sets(asks);
         if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>three-hours</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <LangVersion>12</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Tests/SeededIslands.cs" />
+    <Compile Include="../FirstHour/*.cs" Exclude="../FirstHour/Program.cs" />
+    <Compile Include="../../Tests.Integration.Voyage/*.cs" Exclude="../../Tests.Integration.Voyage/*Tests.cs" />
+    <Compile Include="../../Islands/WholeWay.cs;../../Islands/Voyage/ThreeVisits.cs" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

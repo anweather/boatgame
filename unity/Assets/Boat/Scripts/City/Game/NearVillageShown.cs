@@ -55,6 +55,7 @@ public sealed class NearVillageShown : MonoBehaviour
             var (lies, turned) = NearIsleTrail.SailLies(made.plan);
             FindsLying.Here?.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
         }
+        NearKeptShown.Begin(transform, made.plan, made.solids);
         if (bodies == null) return;
         people = NearPeople.Begin(transform, made.plan, new Vector2(at.x, at.z), bodies);
         if (!VillageDay.On) return;

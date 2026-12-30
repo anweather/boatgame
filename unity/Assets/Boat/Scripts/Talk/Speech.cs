@@ -30,6 +30,9 @@ public enum TalkKind
     Why,
     Sent,
     Answered,
+    Wonders,
+    Settles,
+    Knows,
 }
 
 public enum TalkSign
@@ -167,6 +170,12 @@ public static class Speech
     public static TalkLine Sent(Person p, int place, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Sent, KnownHere.Board.Question, place, now, s);
 
     public static TalkLine Answered(Person p, int place, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Answered, KnownHere.Board.Answer, place, now, s);
+
+    public static TalkLine Wonders(Person p, int number, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Wonders, KnownHere.Two.Question, number, now, s);
+
+    public static TalkLine Settles(Person p, int number, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Settles, KnownHere.Two.Answer, number, now, s);
+
+    public static TalkLine Knows(Person p, int thing, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Knows, KnownHere.Two.Found, thing, now, s);
 
     static TalkLine OfASentAsk(Person p, TalkKind kind, System.Func<int, string> words, int place, double now, TalkSettings s) => words?.Invoke(place) is { } said ? new TalkLine { kind = kind, who = p, moment = s.Moment(now), about = place, words = said } : null;
 

@@ -764,6 +764,8 @@
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                       Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/ThreeHours.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownCall.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                                   Module="talk" />
@@ -1250,6 +1252,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearIsleFinds.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearIsleTrail.cs"        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearKept.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearSolids.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearTern.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearVillageFolk.cs"      Module="islandmaker" />
@@ -2826,17 +2829,17 @@
     <GameModuleFile Include="$(Game)City/Game/Animals/Beasts.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/DogKnows.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/FarmBeasts.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/FirstEvening.cs"                    Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensKept.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensOut.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensOutSaid.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/SailsWatched.cs"                    Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageAnimals.cs"                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeasts.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsDays.cs"               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs"            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsFetch.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsHands.cs"              Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/FirstEvening.cs"                    Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/HensOut.cs"                         Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/HensOutSaid.cs"                     Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/HensKept.cs"                        Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/YardGround.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/BoardStands.cs"                             Module="city" />
@@ -3296,6 +3299,7 @@
     <GameModuleFile Include="$(Game)Crossing/SeaLaid.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/ShoreSignCards.cs"                           Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/ShoresHeard.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/PassageSigns.cs"                         Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/WayPassage.cs"                           Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/WayRaft.cs"                              Module="crossing" />

@@ -19,6 +19,7 @@ public sealed class TalkRound : IRemembersTime
     readonly HashSet<int> owed = new();
     readonly HowTimePasses passes;
     readonly SaidOfTheBoard aboutTheBoard;
+    readonly HomeAgain homeAgain;
     SpokenWhen when;
     TalkMemory memory = new();
     bool wentBack;
@@ -30,7 +31,7 @@ public sealed class TalkRound : IRemembersTime
     readonly List<Hearer> near = new();
     double lastCall = double.NegativeInfinity;
     (int who, int to, double at) echo = (-1, -1, double.PositiveInfinity);
-    ShoreTold shore;
+    ShoreTold shore, other;
     string whose;
     int cloth;
 
@@ -42,6 +43,7 @@ public sealed class TalkRound : IRemembersTime
         this.settings = settings ?? TalkSettings.InPlay;
         aboutTheBoard = new SaidOfTheBoard(folk, this.settings);
         passes = new HowTimePasses(folk, this.settings);
+        homeAgain = new HomeAgain(folk, this.settings, aboutTheBoard);
         talkers = new Talker[folk.people.Count];
         Fresh();
         WentBack.Tells(this);
@@ -68,6 +70,7 @@ public sealed class TalkRound : IRemembersTime
         warned.Clear();
         stirred.Clear();
         lastCall = double.NegativeInfinity;
+        homeAgain.Forget();
         echo = (-1, -1, double.PositiveInfinity);
     }
 
@@ -100,7 +103,7 @@ public sealed class TalkRound : IRemembersTime
             owed.Remove(h.id);
             passes.Bound(h.id);
             lastCall = now;
-            sent.Add(new TalkSent(says, h.id, (int)TalkKind.Shore, shore.number, true, now));
+            sent.Add(new TalkSent(says, h.id, (int)TalkKind.Shore, ThreeHours.TaleOf(says, shore, other).number, true, now));
             return;
         }
     }
@@ -205,6 +208,7 @@ public sealed class TalkRound : IRemembersTime
             }
         }
         shore = KnownHere.From?.Invoke(World.Of(folk.town.centre));
+        other = shore != null && KnownHere.Two.Other?.Invoke(World.Of(folk.town.centre)) is { } second && second.to != shore.to ? second : null;
         whose = KnownHere.Own(World.Of(folk.town.centre));
         cloth = KnownHere.ClothFor(World.Of(folk.town.centre));
         SayWhatWasDone(now, stands, hearers, sent);
@@ -227,7 +231,7 @@ public sealed class TalkRound : IRemembersTime
         if (!anyTalk && aboutTheBoard.Says(now, stands, hearers, sent) is { } spoken) lastCall = now + Murmur.Seconds(Murmur.Said(spoken));
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
         if (!anyTalk && saysHowTimePasses && !NeverTalked && now - lastCall >= settings.callGapSeconds && passes.Says(now, hearers, h => aboutTheBoard.GrownNearest(h, stands, settings.callMetres), talkers, book, when, sent)) lastCall = now;
-        if (!anyTalk && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
+        if (!anyTalk && !homeAgain.Says(now, stands, hearers, book, when, ref lastCall, sent) && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;
     }
 
@@ -270,7 +274,7 @@ public sealed class TalkRound : IRemembersTime
         if (echo.who >= 0)
         {
             if (now < echo.at) return;
-            if (Sits(stands[echo.who])) sent.Add(new TalkSent(echo.who, KnownHere.Neighbour + echo.to, (int)TalkKind.Echo, -1, true, now));
+            if (Sits(stands[echo.who])) sent.Add(ThreeHours.FromBeside(echo.who, echo.to, shore, other, now));
             echo = (-1, -1, double.PositiveInfinity);
             return;
         }
@@ -282,7 +286,7 @@ public sealed class TalkRound : IRemembersTime
         {
             float far = stands[i].Nearest(hearers);
             if (far >= least || !Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
-            int beside = Beside(i, stands);
+            int beside = aboutTheBoard.Beside(i, stands, SitsBeside);
             if (beside < 0) continue;
             least = far;
             says = i;
@@ -291,8 +295,9 @@ public sealed class TalkRound : IRemembersTime
         if (says < 0) return;
         KnownHere.Overhears?.Invoke(when.evening);
         lastCall = now;
-        sent.Add(new TalkSent(says, KnownHere.Neighbour + hears, (int)TalkKind.Shore, shore.number, true, now));
-        echo = (hears, says, now + Murmur.Seconds(Murmur.Said(Speech.Shore(folk.people[says], shore, now, settings))) + 1.6);
+        var tale = ThreeHours.TaleOf(says, shore, other);
+        sent.Add(new TalkSent(says, KnownHere.Neighbour + hears, (int)TalkKind.Shore, tale.number, true, now));
+        echo = (hears, says, now + Murmur.Seconds(Murmur.Said(Speech.Shore(folk.people[says], tale, now, settings))) + 1.6);
     }
 
     bool SaysWhy(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
@@ -314,21 +319,7 @@ public sealed class TalkRound : IRemembersTime
         return true;
     }
 
-    static bool Sits(TalkStand s) => s.byFire && Answers(s.mood);
-
-    int Beside(int who, IReadOnlyList<TalkStand> stands)
-    {
-        int best = -1;
-        float least = SitsBeside;
-        for (int i = 0; i < stands.Count; i++)
-        {
-            float far = (stands[i].at - stands[who].at).magnitude;
-            if (i == who || far >= least || !Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
-            least = far;
-            best = i;
-        }
-        return best;
-    }
+    public static bool Sits(TalkStand s) => s.byFire && Answers(s.mood);
 
     public SpokenWhen WhenAt(double now)
     {
@@ -362,7 +353,7 @@ public sealed class TalkRound : IRemembersTime
             near.Add(new Hearer { id = h.id, at = h.at, high = h.high, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
         }
         t.reason = stand.reason;
-        t.shore = stand.mood == TalkMood.Child ? null : shore;
+        t.shore = stand.mood == TalkMood.Child ? null : ThreeHours.TaleOf(i, shore, other);
         t.cloth = stand.mood == TalkMood.Child ? KnownHere.NoCloth : cloth;
         t.whose = stand.mood == TalkMood.Child ? null : whose;
         t.fromTheHand = asked != null;

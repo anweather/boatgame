@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The islands of one world as somebody may tell of them, made once on a low worker: each by its key on the chart, where it is and how wide, what kind it is with its signs, and whether it lies in the stormy seas; the island maker's own and those made by hand, but never the Evening Door. Who lives there is asked only of an island that matters (Lived) and kept. Next is the shore told from another at an hour, the nearest, or (anotherLand) one a little farther off when that is a kind of land not walked on yet, and Way what lies half way to it.
-public sealed class KnownIsles
+public sealed class KnownIsles : IShoresOfAWorld
 {
     public const float Clear = 150f;
 
@@ -96,7 +96,7 @@ public sealed class KnownIsles
 
     public IReadOnlyList<ShoreSign> SignsOf(long key) => Of(key) is { } i ? ShoreSigns.Given(i.biome, i.signs, Lived(i)) : null;
 
-    public ShoreTold Next(Isle from, HashSet<long> walked, AskBoat boat, float reachKm, float hour, TalkSettings s, bool anotherLand = false)
+    List<TalePlace> PlacesFrom(Isle from, HashSet<long> walked, float reachKm)
     {
         var places = new List<TalePlace>();
         foreach (var i in isles)
@@ -105,22 +105,49 @@ public sealed class KnownIsles
             float km = Mathf.Max(0f, World.Distance(from.centre, i.centre) - i.half) / 1000f;
             if (km <= reachKm) places.Add(new TalePlace { place = i.key, biome = i.biome, signs = i.signs, metresAway = World.Offset(from.centre, i.centre), kmByBoat = km, walked = walked.Contains(i.key), stormy = i.stormy });
         }
+        return places;
+    }
+
+    public ShoreTold Next(Isle from, HashSet<long> walked, AskBoat boat, float reachKm, float hour, TalkSettings s, bool anotherLand = false, float within = ShoreSigns.AnotherLandWithin)
+    {
+        var places = PlacesFrom(from, walked, reachKm);
         var village = villageFirst ? VillageOverTheWater(from, places) : null;
         var nearest = village ?? Tales.Nearest(places, reachKm);
         if (nearest == null) return null;
-        if (anotherLand && village == null) nearest = OfAnotherLand(places, nearest, walked) ?? nearest;
-        nearest.lived = Lived(Of(nearest.place));
-        var tale = Tales.Next(new[] { nearest }, boat, reachKm, hour, s);
-        return new ShoreTold { from = from.key, to = nearest.place, at = from.centre, toward = Of(nearest.place).centre, biome = nearest.biome, sign = tale.sign.sign, lived = nearest.lived, waits = tale.waits };
+        if (anotherLand && village == null) nearest = OfAnotherLand(places, nearest, walked, within) ?? nearest;
+        return ToldOf(from, from.key, nearest, boat, reachKm, hour, s);
     }
 
-    TalePlace OfAnotherLand(List<TalePlace> places, TalePlace nearest, HashSet<long> walked)
+    ShoreTold ToldOf(Isle from, long by, TalePlace nearest, AskBoat boat, float reachKm, float hour, TalkSettings s)
     {
-        var stoodOn = new HashSet<string>();
+        nearest.lived = Lived(Of(nearest.place));
+        var tale = Tales.Next(new[] { nearest }, boat, reachKm, hour, s);
+        return new ShoreTold { from = by, to = nearest.place, at = from.centre, toward = Of(nearest.place).centre, biome = nearest.biome, sign = tale.sign.sign, lived = nearest.lived, waits = tale.waits };
+    }
+
+    public int PlacedKey(long to) => Of(to)?.placed?.key ?? 0;
+
+    public bool VillageWaits(long home, HashSet<long> walked, float reachKm) => villageFirst && VillageOverTheWater(Of(home), PlacesFrom(Of(home), walked, reachKm)) != null;
+
+    public List<TalePlace> PlacesFrom(long from, HashSet<long> walked, float reachKm) => PlacesFrom(Of(from), walked, reachKm);
+
+    public ShoreTold ToldFrom(long from, long by, TalePlace place, AskBoat boat, float reachKm, float hour) => ToldOf(Of(from), by, place, boat, reachKm, hour, TalkSettings.Default);
+
+    public ShoreTold Nearest(long from, HashSet<long> walked, AskBoat boat, float reachKm, float hour, bool anotherLand, float within) => Next(Of(from), walked, boat, reachKm, hour, TalkSettings.Default, anotherLand, within);
+
+    public HashSet<string> LandsOf(HashSet<long> walked)
+    {
+        var lands = new HashSet<string>();
         foreach (long key in walked)
-            if (Of(key) is { } isle) stoodOn.Add(isle.biome);
+            if (Of(key) is { } isle) lands.Add(isle.biome);
+        return lands;
+    }
+
+    TalePlace OfAnotherLand(List<TalePlace> places, TalePlace nearest, HashSet<long> walked, float within)
+    {
+        var stoodOn = LandsOf(walked);
         if (!stoodOn.Contains(nearest.biome)) return null;
-        return Tales.Nearest(places.FindAll(p => !stoodOn.Contains(p.biome)), nearest.kmByBoat + ShoreSigns.AnotherLandWithin);
+        return Tales.Nearest(places.FindAll(p => !stoodOn.Contains(p.biome)), nearest.kmByBoat + within);
     }
 
     public (string thing, Vector2 at, float turn) Way(ShoreTold t, HashSet<string> given, bool whales)

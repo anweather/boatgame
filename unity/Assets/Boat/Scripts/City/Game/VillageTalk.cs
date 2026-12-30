@@ -267,11 +267,21 @@ public sealed class VillageTalk
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Add(c.Who, c.Feet, Quaternion.Euler(0f, c.LookYaw, 0f) * Vector3.forward, c.HandRaised, c.HandHeldOut);
     }
 
+    const float AtArmsLength = 1.6f;
+
+    static int FoundInHand(Vector3 feet)
+    {
+        if (KnownHere.Two.Found == null || LooseThings.Instance == null) return 0;
+        foreach (var x in LooseThings.Instance.All)
+            if (x != null && x.IsFound && x.State == LooseState.Held && (new Vector2(x.transform.position.x, x.transform.position.z) - new Vector2(feet.x, feet.z)).magnitude < AtArmsLength) return (int)FoundThings.FindOf(x.Kind);
+        return 0;
+    }
+
     void Add(int id, Vector3 feet, Vector3 looks, bool raised, bool heldOut)
     {
         var at = new Vector2(feet.x, feet.z);
         if (!talking.Hears(id, at)) return;
         int called = hands.CalledBy(id);
-        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut });
+        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut, holds = AtHome ? FoundInHand(feet) : 0 });
     }
 }

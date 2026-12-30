@@ -19,7 +19,8 @@ public sealed class SomebodyKnows : MonoBehaviour
     public SeaLaidNear OnTheWay { get; private set; }
 
     Task<KnownIsles> laying;
-    Task<(ShoreTold told, string thing, Vector2 at, float turn)> asking;
+    Task<(ShoresHeard asked, List<ShoresHeard.Heard> heard)> asking;
+    (long told, int walked) alone = (0L, -1);
     readonly List<Vector2> crew = new();
     readonly HashSet<long> walked = new();
     float nextLook, nextSend;
@@ -75,6 +76,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         Shared.ShoreDone = Does;
         KnownHere.From = From;
         KnownHere.Numbered = book.Numbered;
+        if (ThreeHours.On) AlsoTells();
         KnownHere.Overheard = () => book.Overheard;
         KnownHere.Overhears = evening =>
         {
@@ -101,6 +103,16 @@ public sealed class SomebodyKnows : MonoBehaviour
     {
         var canoe = book.Thing(System.Array.IndexOf(HalfWay.Things, HalfWay.Canoe));
         return canoe is { stage: ThingMet.Done } && World.Distance(world, World.HomeCentre) < 900f ? RumasCanoe : null;
+    }
+
+    void AlsoTells()
+    {
+        KnownHere.Two.Other = world => Isles != null && World.Distance(world, World.HomeCentre) < Lands ? book.Other(Chart.KeyOf(IslandPlan.Home(Isles.seed).centre)) : null;
+        KnownHere.Two.ToAnswer = world => World.Distance(world, World.HomeCentre) < Lands && book.ToAnswer() is { } asked ? asked.number : 0;
+        KnownHere.Two.Answers = book.Answers;
+        if (CommandLine.Has("-asks-that-send")) return;
+        KnownHere.Two.Question = number => WhyThere.Of(book.AskedOf(number)?.wonder)?.question;
+        KnownHere.Two.Answer = number => WhyThere.Of(book.AskedOf(number)?.wonder)?.answer;
     }
 
     static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
@@ -192,31 +204,25 @@ public sealed class SomebodyKnows : MonoBehaviour
         walked.Clear();
         foreach (var c in chart.islands)
             if (c.Value.Best >= Charted.Landed) walked.Add(c.Key);
-        var known = book.From(isle.key);
-        if (known != null && !walked.Contains(known.to)) return false;
-        var isles = Isles;
-        var been = new HashSet<long>(walked);
-        var given = book.Given();
-        var boat = CrewChart.Slowest();
-        float hour = theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f, reach = boat == AskBoat.Ship ? ShipReach : RaftReach;
-        bool whales = WhalesSwitch.On, anotherLand = KnownHere.Board.tellsOfAnotherLand;
-        asking = LowWork.Run(() =>
+        book.Been(walked);
+        var next = new ShoresHeard
         {
-            var told = isles.Next(isle, been, boat, reach, hour, TalkSettings.Default, anotherLand);
-            if (told == null) return (null, null, Vector2.zero, 0f);
-            var (thing, at, turn) = isles.Way(told, given, whales);
-            return (told, thing, at, turn);
-        });
+            isles = Isles, isle = isle.key, seed = Isles.seed, walked = new HashSet<long>(walked), known = book.From(isle.key), given = book.Given(), asked = new List<ShoreAsked>(book.Asked), boat = CrewChart.Slowest(),
+            hour = theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f, whales = WhalesSwitch.On, anotherLand = ThreeHours.On || KnownHere.Board.tellsOfAnotherLand,
+            two = ThreeHours.On && World.Distance(isle.centre, IslandPlan.Home(Isles.seed).centre) < 1f,
+        };
+        if (next.two) book.NoLongerTellsOf(isle.key, walked);
+        next.second = next.two ? book.Other(isle.key) : null;
+        next.reachKm = next.boat == AskBoat.Ship ? ShipReach : RaftReach;
+        if (!next.Tells && (!next.TellsTwo || alone == (next.known.to, walked.Count))) return false;
+        asking = LowWork.Run(() => (next, next.Next()));
         return true;
     }
 
-    void Hear((ShoreTold told, string thing, Vector2 at, float turn) next)
+    void Hear((ShoresHeard asked, List<ShoresHeard.Heard> heard) next)
     {
-        if (next.told == null) return;
-        if (book.From(next.told.from) is { } known && known.to == next.told.to) return;
-        var told = book.Hears(next.told);
-        if (next.thing != null) book.Lays(told, System.Array.IndexOf(HalfWay.Things, next.thing), next.at, next.turn);
-        Debug.Log($"SHORES told: {KnownHere.Words("home", told)} Half way {next.thing ?? "only the sea"}");
+        foreach (var told in ShoresHeard.Into(book, next.heard)) Debug.Log($"SHORES told: {KnownHere.Words("home", told)} Half way {(told.thing >= 0 ? HalfWay.Things[told.thing] : "only the sea")}");
+        if (next.asked.two && book.From(next.asked.isle) is { } one && next.heard.TrueForAll(h => h.told.from == one.from)) alone = (one.to, next.asked.walked.Count);
     }
 
     public void Hand(int thing, string boat, Vector3 scene)

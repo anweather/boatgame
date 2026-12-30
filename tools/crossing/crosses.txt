@@ -427,6 +427,7 @@ Crossing/LaidLook.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
+Crossing/ShoresHeard.cs
 Crossing/Way/PassageSigns.cs
 Crossing/Way/WayPassage.cs
 Crossing/Way/WayRaft.cs
@@ -914,6 +915,7 @@ IslandMaker/City/KitLikeness.cs
 IslandMaker/City/KitWorkshop.cs
 IslandMaker/City/LitRoom.cs
 IslandMaker/City/NearVillage/NearIsleFinds.cs
+IslandMaker/City/NearVillage/NearKept.cs
 IslandMaker/City/NearVillage/NearTern.cs
 IslandMaker/City/NearVillage/NearVillageFolk.cs
 IslandMaker/City/NewVillage/NewCamp.cs
@@ -2331,6 +2333,7 @@ Talk/CrewWatched.cs
 Talk/Directions.cs
 Talk/FirstHour.cs
 Talk/HandFirst.cs
+Talk/HomeAgain.cs
 Talk/KnownHere.cs
 Talk/Murmur.cs
 Talk/Needs.cs
@@ -2341,6 +2344,7 @@ Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs
 Talk/TalkTown.cs
+Talk/ThreeHours.cs
 Talk/TownCall.cs
 Talk/TownGround.cs
 Talk/WalkedTime.cs
