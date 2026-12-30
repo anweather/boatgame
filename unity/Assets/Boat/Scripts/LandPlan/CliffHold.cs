@@ -313,17 +313,11 @@ public sealed class CliffHold
 
     public static bool Stands(BrokenCliffs of, Vector3 at, BrokenCliffs.Seen seen)
     {
-        const float Cell = 0.5f;
-        int one = Mathf.RoundToInt(Cell * BrokenCliffs.Unit), x0 = Mathf.RoundToInt(at.x / Cell) - Near / 2, y0 = Mathf.RoundToInt(at.y / Cell) - Below, z0 = Mathf.RoundToInt(at.z / Cell) - Near / 2;
+        const float Cell = RockCubes.Cell;
+        int x0 = Mathf.RoundToInt(at.x / Cell) - Near / 2, y0 = Mathf.RoundToInt(at.y / Cell) - Below, z0 = Mathf.RoundToInt(at.z / Cell) - Near / 2;
         var bits = new ulong[Near * Near];
-        for (int c = 0; c < bits.Length; c++)
-        {
-            int x = x0 + c % Near, z = z0 + c / Near;
-            float ground = of.Ground(x * Cell, z * Cell), heap = of.Heap(x * Cell, z * Cell), top = Mathf.Max(ground, heap);
-            var spares = of.Spare(x * Cell, z * Cell);
-            for (int k = 0; k < Below + Above && (y0 + k) * Cell < top; k++)
-                if (of.At(x * one, (y0 + k) * one, z * one, ground, heap, spares, seen, out _) != RockSide.Air) bits[c] |= 1UL << k;
-        }
+        var columns = of.Columns(seen);
+        for (int c = 0; c < bits.Length; c++) bits[c] = columns.From(x0 + c % Near, y0, z0 + c / Near, Below + Above, seen);
         asksNear ??= new RockHold(Near, 64, Near);
         asksNear.Fall(bits, Cell, TrustedFine);
         return (bits[Near / 2 * Near + Near / 2] >> Below & 1UL) != 0UL;

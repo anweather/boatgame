@@ -88,6 +88,22 @@ float FloorGives(float share, FloorSums s)
     return smoothstep(0.36, 0.64, share + (s.high - 0.5) * 1.1 * saturate(6.0 * share * (1.0 - share)));
 }
 
+static const float FloorLastTwo = 0.281, FloorLawnHolds = 0.55, FloorGrassFrom = 0.3, FloorGrassWhole = 0.55;
+
+float FloorLetsGrass(float2 q, float lawn, float wood, float underWood)
+{
+    float held = FloorLawnHolds * lawn;
+    [branch] if (wood <= 0.0)
+    {
+        if (held >= FloorGrassWhole) return 1.0;
+        float least = 0.5 + (TroddenNoise(q * 1.15 + 7.0).x - 0.5) * 0.45 + (TroddenNoise(TroddenTurned(q, float2(0.8, 0.6)) * 3.7 + 29.0).x - 0.5) * 0.6 + held;
+        if (least - FloorLastTwo >= FloorGrassWhole) return 1.0;
+        if (least + FloorLastTwo <= FloorGrassFrom) return 0.0;
+    }
+    FloorSums s = FloorSummed(q, 0.02, 0.0);
+    return smoothstep(FloorGrassFrom, FloorGrassWhole, s.high + held) * lerp(1.0, underWood, FloorGives(wood, s));
+}
+
 float FloorStrands(float2 q, float size, float many, float body, float salt, float share, float pixel, out float tone, out float2 lean)
 {
     float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 7.0, cell = floor(p), off = frac(p) - 0.5;

@@ -35,6 +35,12 @@ public sealed partial class Where
         if (HomeVillageLaid.Made) Village();
     }
 
+    Where(IslandPlan plan, RaisedIsland island, List<Stand> stands)
+    {
+        (this.plan, this.island, this.stands) = (plan, island, stands);
+        Ground();
+    }
+
     readonly List<(LandLevels of, Batch[] shapes, int own, float square, bool castsFar)> levelled = new();
     readonly Dictionary<(string, int, int), List<Batch>> joined = new();
 

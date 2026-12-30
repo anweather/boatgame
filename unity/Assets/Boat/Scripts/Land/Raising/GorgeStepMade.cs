@@ -23,4 +23,9 @@ public sealed partial class GorgeRaisingStep : RaisingStep
         g.things = new GorgeThings(rock);
         GorgeHeard.Tell(KeyOf(island), g.water.foot + new UnityEngine.Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
     }
+
+    public override void TakeBack(RaisedIsland island)
+    {
+        if (island.Of<Made>().water != null) GorgeHeard.Forget(KeyOf(island));
+    }
 }

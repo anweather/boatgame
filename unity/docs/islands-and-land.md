@@ -177,6 +177,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`PathVerge`) stops after its first three noises where it is wholly grass or wholly earth; the grass's blades
   (`Grass.shader`) skip a root that cannot reach the shell before reading its verge, and a fragment where no grass grows
   at once. Each gives the same picture: only work whose result was thrown away is skipped.
+- **The grass asks the cheap questions first (brief 561):** standing in grass its eight layers are the dearest thing on an island (the moor's beach, 72 frames), so `Grass.shader`'s `Frag` goes from the tuft's height to the
+  kept ground, the tufts' shares and the floor (`FloorLetsGrass`), and only then looks for blades, each left out by its place before its path is read. A new term goes after what can throw the dot away without it. A dot leaves early
+  (`NothingRound`) only by the very value `clip` was just given, and a share of exactly nothing passes `clip`: ask `> 0.0` (`GrassLeavesEarlyTests`; else black patches). Prove it with `--count grassfoot` and pictures before and after.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
