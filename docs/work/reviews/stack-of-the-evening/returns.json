@@ -1,0 +1,20 @@
+{
+ "brief": 545,
+ "branch": "stack/evening-29-december",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/stack-of-the-evening/home-beach.jpg"
+ ],
+ "wrong": [
+  "Nobody has seen any of it in Unity",
+  "The frame's cost is not measured: the ground by a stream, the sea near the foam line, and the driftwood and weed that every ordinary island now has, switches or not",
+  "In world 1 the coal's fire is 8 m from the mast's crutches",
+  "A save written without -find-the-way forgets the raft's peg"
+ ],
+ "next": [
+  "Lay the scene, one build, the walk of fifteen minutes in the README with its one start line",
+  "Put Tests.Freshcity into core/Boat.Core.sln: dotnet test core never runs it"
+ ],
+ "ask": null
+}

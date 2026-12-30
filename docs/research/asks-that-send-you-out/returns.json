@@ -1,0 +1,26 @@
+{
+ "brief": 543,
+ "branch": "feature/1568-asks-that-send-you-out",
+ "ready": true,
+ "page": null,
+ "look": [
+  "tokens.png",
+  "questions.md",
+  "chart-world-2.png"
+ ],
+ "wrong": [
+  "Nobody has seen any of it in Unity; ten things to look at are in the README.",
+  "In 8 of 10 worlds the second voyage is to the forest island, 6 km off in every world.",
+  "The chart cannot be held on the raft, so the red mark is not seen on the way.",
+  "Whoever stands nearest the board says the question, whatever their trade.",
+  "The far town's question gives nothing for its answer.",
+  "When the ship comes was not measured."
+ ],
+ "next": [
+  "The PC's builder: start with -asks-that-send and go through the ten things.",
+  "A chart one can hold on the raft, then #1569's film.",
+  "Something small in the cave city for whoever brings the answer.",
+  "Measure the hour of the ship's launch with it on."
+ ],
+ "ask": "Should a crew be able to look at its chart on the raft? Without that the red mark is only seen on land."
+}

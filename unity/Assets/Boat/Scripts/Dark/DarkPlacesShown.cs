@@ -29,7 +29,7 @@ public class DarkPlacesShown : MonoBehaviour
     Material dust;
     bool compiled;
     int summed, readying = ReadyFrames;
-    float sumAgain;
+    float sumAgain, sunSet = -1f;
     Vector3 air;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -168,7 +168,7 @@ public class DarkPlacesShown : MonoBehaviour
         var falls = place.thrown?.Invoke() ?? place.beam.Now(-sun.transform.forward);
         var toSun = falls.toSun;
         float open = falls.open;
-        if (place.thrown != null && place.Box.Holds(place.into(cam.transform.position))) sun.transform.rotation = Quaternion.LookRotation(-toSun);
+        if (place.thrown != null && place.Box.Holds(place.into(cam.transform.position))) Shines(sun, toSun, place.sunWeighs);
         var mouth = falls.mouth - place.into(Vector3.zero);
         Shader.SetGlobalVector(MouthId, new Vector4(mouth.x, mouth.y, mouth.z, falls.radius));
         Shader.SetGlobalVector(ToSunId, new Vector4(toSun.x, toSun.y, toSun.z, open));
@@ -179,6 +179,12 @@ public class DarkPlacesShown : MonoBehaviour
         if (dust == null) return;
         dust.SetVector(DustId, new Vector4(DustThick, BeamLong, (float)(GameClock.Now % 3600.0) * DriftRate, DustDrifts));
         Graphics.DrawMesh(cylinder, Matrix4x4.identity, dust, 0, cam, 0, null, false, false);
+    }
+
+    void Shines(Light sun, Vector3 toSun, float weighs)
+    {
+        sun.transform.rotation = Quaternion.LookRotation(-toSun);
+        if (sun.intensity != sunSet) sun.intensity = sunSet = sun.intensity * weighs;
     }
 
     static Mesh Cylinder()

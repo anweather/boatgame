@@ -29,6 +29,7 @@ public static class Program
         if (args[0] == "try") Tried.Eyes(int.Parse(args[1]), args.Skip(2).Select(int.Parse).ToArray());
         if (args[0] == "leave") Tried.Leaving(int.Parse(args[1]), args.Skip(2).Select(int.Parse).ToArray());
         if (args[0] == "gowalk") Tried.Walk(int.Parse(args[1]), args[2] == "on", args.Skip(3).Select(int.Parse).ToArray());
+        if (args[0] == "watered") Watered.Said(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 && args[3] == "great", args.Skip(3).Where(a => a != "great").Select(int.Parse).ToArray());
         if (args[0] == "homes") HomesAsked.Said(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "count") Counted.Run(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args[4] == "on", args.Length > 5);
     }

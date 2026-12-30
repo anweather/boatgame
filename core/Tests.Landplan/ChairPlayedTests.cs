@@ -576,4 +576,27 @@ public class ChairPlayedTests
         Assert.AreEqual(mine, k.chair.carried, "put down where it was");
         Assert.AreEqual(mine ? ChairKeeping.Nobody : alone, k.sleeve);
     }
+
+    [Test]
+    public void SavedWithTheChairInTheHandsItStandsWhereItLastStoodClearAndTheDayGoesOn()
+    {
+        var k = new ChairKeeping(3) { ground = Ground };
+        var c = k.chair;
+        var me = new ChairOne { who = 0, at = new Vector3(c.x + 0.9f, HollowPlan.Quay, c.z), yaw = -Mathf.PI * 0.5f };
+        k.Closes(me);
+        for (int i = 0; i < 200; i++) k.Step(Dt, 3, 0f, new[] { me });
+        k.Closes(me);
+        Assert.IsTrue(k.Has(0), "the chair is carried");
+        string saved = k.Saved();
+        Assert.IsTrue(k.Has(0), "saving takes nothing out of the hands");
+        var again = new ChairKeeping(0) { ground = Ground };
+        again.Opens(saved, 3);
+        Assert.AreEqual(3, again.day);
+        Assert.IsFalse(again.Has(0) || again.chair.carried || again.chair.holds);
+        Assert.Less(Mathf.Abs(again.chair.x - k.chair.x) + Mathf.Abs(again.chair.z - k.chair.z), 1.5f);
+        Assert.AreEqual(k.chair.old, again.chair.old);
+        Assert.AreEqual(saved, again.Saved());
+        again.Opens(null, 8);
+        Assert.IsTrue(again.Home && again.day == 8);
+    }
 }

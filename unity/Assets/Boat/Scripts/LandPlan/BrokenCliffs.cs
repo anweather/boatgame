@@ -159,7 +159,7 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, bool shut = false)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false)
     {
         this.n = n;
         this.shut = shut;
@@ -177,7 +177,7 @@ public sealed partial class BrokenCliffs
         for (int k = 0; k < heights.Length; k++) this.heights[k] = Mathf.Floor(heights[k] * 64f + 0.5f) / 64f;
         int q = n - 1;
         steep = new bool[q * q * 2];
-        FindSteep();
+        FindSteep(leaves);
         RoomForBlocks();
         if (page != null) layers = new StoneLayers(page, seed, tallest, wet);
         if (keeps != null)
@@ -438,14 +438,14 @@ public sealed partial class BrokenCliffs
 
     const float WornJoins = 1.4f, WornLeast = 9f;
 
-    void FindSteep()
+    void FindSteep(Func<Vector2, bool> leaves)
     {
         int q = n - 1;
         float joins = shut ? WornJoins : Joins;
         for (int k = 0; k < q * q; k++)
         {
             float rise = Rise(k), high = Mathf.Max(Mathf.Max(heights[k / q * n + k % q], heights[k / q * n + k % q + 1]), Mathf.Max(heights[(k / q + 1) * n + k % q], heights[(k / q + 1) * n + k % q + 1]));
-            steep[2 * k] = steep[2 * k + 1] = rise > joins * joins && high > Under;
+            steep[2 * k] = steep[2 * k + 1] = rise > joins * joins && high > Under && (leaves == null || !leaves(new Vector2((k % q + 0.5f) * step - half, (k / q + 0.5f) * step - half)));
         }
         var seen = new bool[q * q];
         var far = new float[q * q];

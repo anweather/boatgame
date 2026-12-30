@@ -724,6 +724,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (g.stones != null)
             foreach (var mesh in g.stones) RaisedIsland.Destroy(mesh);
         StandInFades.LetGo(g.rockLook);
+        ScarStones.LetGo(g.rockLook);
         RaisedIsland.Destroy(g.rockLook);
         RaisedIsland.Destroy(g.stoneLook);
         g.stones = null;

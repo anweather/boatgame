@@ -15,6 +15,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> stowed = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> spare = new(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> pegged = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<byte> railPeg = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     Unity.Collections.FixedString512Bytes storyShown;
@@ -232,6 +233,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.Gear.HasSpare) spare.Value = b.Gear.HasSpare;
             if (pegged.Value != b.Helm.Pegged) pegged.Value = b.Helm.Pegged;
+            if (railPeg.Value != b.Gear.RailPeg.Told) railPeg.Value = b.Gear.RailPeg.Told;
             if (battened.Value != b.Bilge.Battened) battened.Value = b.Bilge.Battened;
             if (orders.Value != b.Helm.SailOrdered) orders.Value = b.Helm.SailOrdered;
             if (b.Sharing.StoryToSend(out string hers)) story.Value = hers;
@@ -297,6 +299,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
         if (spare.Value != b.Gear.HasSpare) b.Gear.Spare(spare.Value);
         b.Sharing.ShowPeg(pegged.Value);
+        b.Sharing.ShowRailPeg(railPeg.Value);
         b.Sharing.ShowBatten(battened.Value);
         b.Sharing.ShowOrder(orders.Value);
         if (story.Value.Length > 0 && !story.Value.Equals(storyShown)) b.Sharing.ShowStory((storyShown = story.Value).ToString());
@@ -385,6 +388,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     public void AskPeg(bool on) => PegRpc(on);
 
+    public void AskRailPeg(int cut) => RailPegRpc(cut);
+
     public void AskBatten(bool on) => BattenRpc(on);
 
     public void AskStep(ulong spareOn) => StepRpc(spareOn);
@@ -457,6 +462,9 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     [Rpc(SendTo.Owner)]
     void PegRpc(bool on) => Boat.Helm.Peg(on, on ? null : "worked again");
+
+    [Rpc(SendTo.Owner)]
+    void RailPegRpc(int cut) => Boat.Gear.RailPeg.Set(cut);
 
     [Rpc(SendTo.Owner)]
     void BattenRpc(bool on) => Boat.Gear.Batten(on);

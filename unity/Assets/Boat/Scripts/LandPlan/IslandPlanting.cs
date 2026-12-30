@@ -242,7 +242,7 @@ public sealed partial class IslandPlanting
         at.wide = PlantFields.At(planted.seed, 1, p, PlantFields.Wide);
         at.glade = PlantFields.At(planted.seed, 2, p, PlantFields.Glade);
         at.bed = PlantFields.At(planted.seed, 3, p, PlantFields.Bed);
-        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at);
+        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at, planted.biome);
         return at;
     }
 
@@ -336,7 +336,7 @@ public sealed partial class IslandPlanting
 
     bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
 
-    bool Suits(PlantRule rule, PlantPlace at) => !(rule.crown > 0f && planted.InTheView(at.p, at.height)) && at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest + planted.Clings && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && !Kept(at.p);
+    bool Suits(PlantRule rule, PlantPlace at) => !(rule.crown > 0f && planted.InTheView(at.p, at.height)) && at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest + planted.Clings && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.grows != Grows.Bed && !Kept(at.p);
 
     bool Kept(Vector2 p)
     {

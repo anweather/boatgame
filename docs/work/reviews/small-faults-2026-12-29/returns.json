@@ -1,0 +1,21 @@
+{
+ "brief": 532,
+ "branch": "bugfix/small-faults-in-the-core",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/small-faults-2026-12-29/home-village-other-worlds.jpg", "docs/work/reviews/small-faults-2026-12-29/valley-isle-before-after.jpg"],
+ "wrong": [
+  "#1755: the dark dashes on grazed rock and the cut-out edge of a cloud by a high sun need Unity and were not touched",
+  "#1805: the arms' and the flight's checks were not settled, they need the Editor with -all-new",
+  "two of 521's three red tests stay red: they are the old city planner's (#1794)",
+  "#1797: world 112 has a canoe and a rack in a house, world 103 its shed 73 m off",
+  "#1741 is proved in a plain model only, not by the two-player run"
+ ],
+ "next": [
+  "make the kept files of the towns, the cave city, its ways and the city under the sea again: their format is new",
+  "the nine things to look at in Unity, listed in the README",
+  "close #1681, #1682, #1683, #1646, #1691, #1754",
+  "take 521's branch: it mends two more red tests"
+ ],
+ "ask": "In world 1, the world every player gets, two bushes and a creeper grow through the hull of the village's own outrigger canoe. Shall they go, though world 1 was to stay the same to the bit?"
+}

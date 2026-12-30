@@ -452,7 +452,7 @@ public sealed class VillageLife
             if (round.Count == 0) return null;
             to = round[Mathf.Min(round.Count - 1, (int)(U(p.index, beat * 2 + (into > Beat * 0.5f ? 1 : 0), 5) * round.Count))];
         }
-        var other = people.Find(o => o.index == to);
+        var other = to < people.Count && people[to].index == to ? people[to] : people.Find(o => o.index == to);
         var b = Body(other, t);
         return b.seen ? Middle(other, b) : null;
     }

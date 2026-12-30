@@ -70,6 +70,16 @@ public sealed class GorgeRock : IBrokenRock
 
     public bool Changed(float x, float z) => InHole(x, z) && Mathf.Abs(TopAt(x, z) - Drawn(x, z)) > ChangedBy;
 
+    public const float CliffsKeepOff = 26f;
+
+    public bool CloseBy(Vector2 at)
+    {
+        for (float z = -CliffsKeepOff; z <= CliffsKeepOff; z += step)
+            for (float x = -CliffsKeepOff; x <= CliffsKeepOff; x += step)
+                if (x * x + z * z <= CliffsKeepOff * CliffsKeepOff && InHole(at.x + x, at.y + z)) return true;
+        return false;
+    }
+
     public const float EndsClear = 7f;
 
     public bool KeptClear(Vector2 at) => InHole(at.x, at.y) || (at - line.given.bridgeA).magnitude < EndsClear || (at - line.given.bridgeB).magnitude < EndsClear;

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..');
-export const Asked = ['AgesAsked:seed,wide,cell,years,soft,ground,holds,RainFrom', 'LongAges:new1,ground,water,soil,wide,cell', 'StreamBeds:new2,all,Whole,GroundAt', 'StreamBed:many,x,y,bed,bank,half,floor,bend,slope,into,water', 'StormGround:new5,Step,Day,Runs,Flood,Town,Level,ground,start,surface', 'BankKept:new4,KindOf,Stands,from,to,kept'];
+export const Asked = ['AgesAsked:seed,wide,cell,years,soft,ground,holds,RainFrom', 'LongAges:new1,ground,water,soil,wide,cell', 'StreamBeds:new3,all,Whole,GroundAt', 'StreamBed:many,x,y,bed,bank,half,floor,bend,slope,into,water', 'StormGround:new6,Step,Day,Runs,Flood,Town,Level,ground,start,surface', 'BankKept:new4,KindOf,Stands,from,to,kept'];
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), look = args.includes('--look'), out = resolve(args.find((a) => !a.startsWith('--')) ?? join(here, 'out'));

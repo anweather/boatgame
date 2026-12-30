@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // The rogue waves in play (X23, out of Meteors): one raised from a cast alone, so every peer that hears it raises the same, or by a storm, freak or not, and none with its focus on land; kept until it is over, told to the save so that it runs again, and its crest where it breaks at the ship's gunwale: spray on every peer and, on the keeper, her patches soaked and what burns there put out.
-public sealed class RoguesInPlay
+public sealed class RoguesInPlay : IRemembersTime
 {
     readonly Meteors of;
     readonly MeteorPlay play;
@@ -12,6 +12,17 @@ public sealed class RoguesInPlay
     {
         this.of = of;
         play = of.Play;
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        Clear();
+        Raised.Clear();
+        raisedBy.Clear();
+        SeaHeightSources.Clear();
+        SeaFloods.Clear();
+        SeaHeightSources.Draw(now);
     }
 
     public readonly List<WaveGroup> Raised = new();

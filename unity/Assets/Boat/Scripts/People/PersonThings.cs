@@ -81,7 +81,7 @@ public sealed class HeldShape
 
 public static class PersonThings
 {
-    static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255), ember = new(226, 92, 34, 255), sail = new(206, 188, 150, 255), glow = new(255, 196, 96, 255), flame = new(255, 226, 150, 255);
+    internal static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255), ember = new(226, 92, 34, 255), sail = new(206, 188, 150, 255), glow = new(255, 196, 96, 255), flame = new(255, 226, 150, 255);
 
     public static readonly Color32[] Colours = { wood, pale, dark, straw, leaf, hemp, clay, water, fish, iron, food, shell, fruit, ember, sail, flame };
 
@@ -108,6 +108,8 @@ public static class PersonThings
                 s.Tube(up * -0.02f, up * -0.13f, 0.004f, 0.004f, 5, dark);
                 s.Bowl(up * -0.3f, 0.05f, 0.062f, 0.13f, 8, glow, glow, glow, 0.95f);
                 return s.Tube(up * -0.17f, up * -0.13f, 0.068f, 0.02f, 8, dark);
+            case >= PersonThing.Rake: return ThingsInTown.Make(s, t);
+            case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.Make(s, t, pale, dark, fish, sail);
             case PersonThing.Blanket: return Blanket(s, onTheBack);
             case PersonThing.BlanketOnTheSide: return Blanket(s, onTheSide);
             case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
@@ -230,7 +232,7 @@ public static class PersonThings
         }
     }
 
-    static Quaternion InFist(PersonPose p, int side)
+    public static Quaternion InFist(PersonPose p, int side)
     {
         int thumbward = 23 + side, outer = 35 + side;
         var hand = p.whole[PersonBones.Hand(side)];
@@ -239,7 +241,7 @@ public static class PersonThings
         return Quaternion.LookRotation(Vector3.ProjectOnPlane(along, palm).normalized, palm);
     }
 
-    static Vector3 Palm(PersonPose p, int side, float round) => p.BarAt(side, round * p.frame.share);
+    public static Vector3 Palm(PersonPose p, int side, float round) => p.BarAt(side, round * p.frame.share);
 
     public static (Vector3 at, Quaternion turn) At(PersonThing t, PersonPose p, PersonAct a, bool other)
     {
@@ -248,6 +250,8 @@ public static class PersonThings
         if (a.hands == HandJob.Load || a.hands == HandJob.Jar && t == PersonThing.CookPot) return (p.MarkAt(BodyMark.Crown, 1) + (t == PersonThing.CookPot ? new Vector3(-0.26f, 0.35f, 0f) : new Vector3(0f, t is PersonThing.NetRoll or PersonThing.SailRoll ? 0.11f : t == PersonThing.Chest ? 0.17f : 0.13f, 0f)) * k, t is PersonThing.NetRoll or PersonThing.SailRoll ? PersonTurns.About(Vector3.up, 1.4f) : level);
         switch (t)
         {
+            case >= PersonThing.Rake: return ThingsInTown.At(t, p, a, other);
+            case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.At(t, p);
             case PersonThing.Cup:
             {
                 var palm = p.whole[PersonBones.Hand(1)] * p.frame.points[1];

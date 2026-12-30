@@ -1,0 +1,103 @@
+// A great city's people for the ashore bench as the game draws them (#562): today's plain figures (PegsPosed), or with -city-clothes everybody in their city's own clothes (CityFolkPosed), each as the figure that the nearest eye has them in; and what each eye's view costs in people, today and dressed: how many, triangles and draws.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+public static class CityFolkDressed
+{
+    public const string Flag = "-city-clothes";
+
+    static readonly Dictionary<string, CityFolkPosed> made = new();
+
+    static CityFolkPosed Of(string kit)
+    {
+        if (CityWardrobe.Of(kit) is not { } city) return null;
+        if (!made.TryGetValue(city, out var posed)) made[city] = posed = new CityFolkPosed(new CityWardrobe(File.ReadAllBytes(CityFolkPosed.Kept(city))));
+        return posed;
+    }
+
+    public static Stand Stood(string name, List<FolkAsked> all, string kit, KitPeople looks, double world, List<Vector3> eyes, List<Vector3> lamps)
+    {
+        var s = new ForestShapes.Shape();
+        void Corner(Vector3 at, Vector3 way, Color32 colour)
+        {
+            Color c = ((Color)colour).linear;
+            c.a = 0f;
+            s.tris.Add(s.verts.Count);
+            s.verts.Add(at);
+            s.normals.Add(way);
+            s.colors.Add(c);
+            s.sway.Add(Vector4.zero);
+        }
+        Said(name, all, kit, looks, eyes);
+        Console.WriteLine($"{name}, where most stand: {Crowds(all, 4)}");
+        if (CommandLine.Has(Flag) && Of(kit) is { } posed)
+        {
+            var levels = new Dictionary<int, FolkLevel>();
+            foreach (var eye in eyes)
+                foreach (var (who, level) in Levels(all, eye))
+                    levels[who] = levels.TryGetValue(who, out var was) && was < level ? was : level;
+            var now = new List<FolkNow>();
+            new CityFolk(posed.wardrobe).Now(all, world, eyes.OrderBy(e => all.Count == 0 ? 0f : all.Min(p => (p.at - e).magnitude)).First(), now);
+            foreach (var f in now) posed.Lay(f, levels[f.who], Corner);
+        }
+        else
+            foreach (var p in all) PegsPosed.Lay(p, looks, Corner);
+        foreach (var p in all.Where(p => p.thing == CityActs.Lamp)) lamps.Add(p.at + new Vector3(0f, p.tall * 0.36f, 0f) + Quaternion.LookRotation(new Vector3(p.heading.x, 0f, p.heading.y)) * new Vector3(p.tall * 0.14f, 0f, 0.05f));
+        if (s.verts.Count == 0) return null;
+        var stand = new Stand(name, (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), by = StandBy.Own, shadow = true };
+        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
+        return stand;
+    }
+
+    static string Crowds(List<FolkAsked> all, int most)
+    {
+        var said = new List<string>();
+        var taken = new List<Vector3>();
+        foreach (var p in all.OrderByDescending(p => all.Count(o => (o.at - p.at).magnitude < 5f)))
+        {
+            if (taken.Any(t => (t - p.at).magnitude < 14f)) continue;
+            taken.Add(p.at);
+            var some = all.Where(o => (o.at - p.at).magnitude < 5f).ToList();
+            float x = some.Average(o => o.at.x), z = some.Average(o => o.at.z);
+            var way = Enumerable.Range(0, 16).Select(k => new Vector3(Mathf.Sin(k * Mathf.PI / 8f), 0f, Mathf.Cos(k * Mathf.PI / 8f))).OrderByDescending(w => some.Sum(o => Vector3.Dot(w, new Vector3(o.heading.x, 0f, o.heading.y).normalized)) + 0.8f * Mathf.Min(3f, all.Min(o => (o.at - new Vector3(x, p.at.y, z) - w * 7f).magnitude))).First();
+            said.Add(FormattableString.Invariant($"{x + way.x * 7f:0.0}:{z + way.z * 7f:0.0}:1.6>{x:0.0}:{z:0.0}:1.1 ({some.Count})"));
+            if (said.Count == most) break;
+        }
+        return string.Join(", ", said);
+    }
+
+    static List<(int who, FolkLevel level)> Levels(List<FolkAsked> all, Vector3 eye)
+    {
+        int near = 0;
+        var levels = new List<(int, FolkLevel)>();
+        foreach (var p in all.OrderBy(p => (p.at - eye).magnitude))
+        {
+            var level = CityFolk.LevelOf((p.at - eye).magnitude, near, null);
+            if (level == FolkLevel.Near) near++;
+            levels.Add((p.who, level));
+        }
+        return levels;
+    }
+
+    static void Said(string name, List<FolkAsked> all, string kit, KitPeople looks, List<Vector3> eyes)
+    {
+        if (Of(kit) is not { } posed) return;
+        void Nothing(Vector3 a, Vector3 b, Color32 c) { }
+        var now = new List<FolkNow>();
+        foreach (var eye in eyes)
+        {
+            var some = all.OrderBy(p => (p.at - eye).magnitude).Take(120).Where(p => (p.at - eye).magnitude < SmallLevels.PeopleShownTo).ToList();
+            var levels = Levels(some, eye).ToDictionary(l => l.who, l => l.level);
+            new CityFolk(posed.wardrobe).Now(some, 400.0, eye, now);
+            int today = some.Sum(p => PegsPosed.Lay(p, looks, Nothing, (p.at - eye).magnitude > PeopleShapes.FarFrom)), todayDraws = some.Select(p => PegsPosed.Draws(p, looks, (p.at - eye).magnitude > PeopleShapes.FarFrom)).SelectMany(d => d).Distinct().Count();
+            posed.triangles = 0;
+            foreach (var f in now) posed.Lay(f, levels[f.who], Nothing);
+            var held = now.Where(f => levels[f.who] != FolkLevel.Far).SelectMany(f => new[] { (f.now.act.thing, levels[f.who] == FolkLevel.Less), (f.now.act.other, levels[f.who] == FolkLevel.Less) }).Where(t => t.Item1 is not (PersonThing.None or PersonThing.Net)).Distinct().Count();
+            int draws = now.Select(f => (f.build, levels[f.who])).Distinct().Count() + held;
+            Console.WriteLine($"{name} from {eye.x:0},{eye.z:0}: {some.Count} drawn ({string.Join(", ", levels.Values.GroupBy(l => l).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}"))}); today {today} triangles in {todayDraws} draws, dressed {posed.triangles} in {draws}");
+        }
+    }
+}

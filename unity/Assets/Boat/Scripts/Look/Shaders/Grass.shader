@@ -14,6 +14,7 @@
 // A shell higher than the tallest blade its tuft can grow, or where none grows, is left before any blade is looked for (#1647).
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
 // With -ground-underfoot (#1709, Underfoot.hlsl, GROUND_UNDERFOOT) it gives way to the litter under a crown, stands wider where it grows and on green slopes too, and lays no mat: the ground under it has its own blades.
+// By a stream inland it gives way to the gravel in ragged tufts (#1819, -gravel-streams, StreamBanks.hlsl, GRAVEL_STREAMS, on the grass of an island that has them alone).
 Shader "Boat/Grass"
 {
     Properties
@@ -55,6 +56,7 @@ Shader "Boat/Grass"
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile _ GROUND_UNDERFOOT
+            #pragma multi_compile_local_fragment _ GRAVEL_STREAMS
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -70,6 +72,7 @@ Shader "Boat/Grass"
             #include "../../Paths/Shaders/PathKit.hlsl"
             #include "../../Paths/Shaders/TroddenGround.hlsl"
             #include "Underfoot.hlsl"
+            #include "StreamBanks.hlsl"
             #include "../../Faces/Shaders/ValleyCells.hlsl"
             #include "../../Light/Shaders/FireLight.hlsl"
             #include "../../Light/Shaders/GroundShade.hlsl"
@@ -259,6 +262,10 @@ Shader "Boat/Grass"
                 float off = SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r;
                 float tufted = (GroundNoise(asToday * 5.3 + 3.7) - 0.5) * 0.5 + (GroundNoise(asToday * 13.7 + 1.3) - 0.5) * 0.25 + (GroundNoise(asToday * 2.1 + 7.7) - 0.5) * 0.3;
                 clip(0.5 - off + tufted * _GrassOffRagged);
+                #if defined(GRAVEL_STREAMS)
+                StreamHere stream = StreamAt(q, 0.03);
+                clip(0.4 - StreamGravelShare(stream, 0.0) * step(1e-4, stream.inland) + tufted * 0.5 * step(stream.within, -0.35));
+                #endif
                 half4 cellsHere = ValleyCellsAt(input.positionWS.xz);
                 float ragged = ValleyCellsRagged(input.positionWS.xz);
                 clip(0.3 - max(max(cellsHere.b, cellsHere.r * 0.5) + (ragged - 0.5) * 0.45, cellsHere.g - 0.45));

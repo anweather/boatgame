@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>wayinthegame</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../FindingTheWay/Sailor.cs" Link="Sailor.cs" />
+    <Compile Include="../FindingTheWay/Dropped.cs" Link="Dropped.cs" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

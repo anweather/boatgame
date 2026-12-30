@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 47;
+    public const int Version = 50;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -110,9 +110,13 @@ public class SaveGame
     public string ruin = "";
     public string shores = "";
     public string farTowns = "";
+    public string railPegs = "";
     public int raftSand;
     public bool firstDayWaits;
     public string wings = "";
+    public string between = "";
+    public string bridges = "";
+    public string seaLion = "";
 
     [System.Serializable]
     public class Beginning
@@ -282,8 +286,12 @@ public class SaveGame
         carried ??= "";
         ruin ??= "";
         wings ??= "";
+        between ??= "";
+        seaLion ??= "";
         shores ??= "";
         farTowns ??= "";
+        railPegs ??= "";
+        bridges ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -292,7 +300,7 @@ public class SaveGame
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|wings)\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|wings|between|seaLion)\":\\s*\"\"", "");
 
     public static string WithNoRuin(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"ruin\":\\s*\"\"", "");
 

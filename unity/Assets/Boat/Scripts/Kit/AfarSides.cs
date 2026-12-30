@@ -40,6 +40,7 @@ public sealed class AfarSides
     readonly (Vector3 way, Vector3 out_)[] patches;
     readonly AfarTold[] told;
     readonly List<Seen> looks = new();
+    readonly Stack<Vector3[]> spare = new();
 
     public AfarSides(int sides, int patches)
     {
@@ -115,8 +116,8 @@ public sealed class AfarSides
         foreach (var s in sides)
         {
             Laid(s, -1f);
-            s.gives = new Vector3[looks.Count * AfarLight.Suns];
-            s.gleams = new Vector3[s.gives.Length];
+            Array.Clear(s.gives, 0, s.gives.Length);
+            Array.Clear(s.gleams, 0, s.gleams.Length);
         }
     }
 
@@ -132,10 +133,22 @@ public sealed class AfarSides
             }
     }
 
+    Vector3[] Emptied()
+    {
+        if (!spare.TryPop(out var had)) return new Vector3[looks.Count * AfarLight.Suns];
+        Array.Clear(had, 0, had.Length);
+        return had;
+    }
+
+    void Spared(Vector3[] gives, Vector3[] gleams)
+    {
+        spare.Push(gives);
+        spare.Push(gleams);
+    }
+
     void Gives(Side s, Vector3 bend)
     {
-        s.gives = new Vector3[looks.Count * AfarLight.Suns];
-        s.gleams = new Vector3[s.gives.Length];
+        (s.gives, s.gleams) = (Emptied(), Emptied());
         s.there = default;
         s.palest = Vector3.zero;
         foreach (int p in s.patches)
@@ -225,8 +238,13 @@ public sealed class AfarSides
                 bend[c] = tried;
                 Gives(s, bend);
                 var (times, off) = Best(s);
-                if (off >= least) continue;
+                if (off >= least)
+                {
+                    Spared(s.gives, s.gleams);
+                    continue;
+                }
                 least = off;
+                Spared(kept.gives, kept.gleams);
                 kept = (bend, times, s.gives, s.gleams, s.there, s.palest);
             }
             (s.bend, s.times, s.gives, s.gleams, s.there, s.palest) = kept;

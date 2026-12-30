@@ -52,7 +52,7 @@ public class ShipSoakTests
             float level = Floating + (s % 16 < 8 ? 0f : 0.2f);
             if (s % 8 == 0) soak.Soak(BoatFire.StillSea(level, 0f), float.NegativeInfinity);
             fire.HoldFlame(lit);
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
         }
         Assert.IsTrue(set.Burning(lit), "a torch held to the lower deck sets it alight");
     }

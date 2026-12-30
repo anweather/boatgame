@@ -89,6 +89,10 @@ public static class Taught
         int tries = 0;
         var broken = new Lazy<int>(() => ++tries > 5 ? tries : throw new InvalidOperationException());
         all.Add(Throws(() => all.Add(broken.Value)) + Throws(() => all.Add(broken.Value)) * 10f + tries * 100f);
+        var own = new System.Threading.ThreadLocal<Dab>(() => new Dab { x = 2f });
+        own.Value.Steps();
+        all.Add(own.Value.x + (own.IsValueCreated ? 10f : 0f));
+        foreach (float v in new[] { 0f, -0f, 1.5f, -7.25f, 1e-40f, float.MaxValue }) all.Add(BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(v) ^ 0x00400001) + (BitConverter.SingleToInt32Bits(v) >> 20));
         var sums = new float[9];
         Parallel.For(2, 7, i => sums[i] = i * 0.3f);
         foreach (float v in sums) all.Add(v);
@@ -463,6 +467,8 @@ public static class Taught
         int makes = 0;
         for (int i = 0; i < 2; i++) all.Add(weak.GetValue(many, k => new Skin { n = ++makes + k.Length }).n);
         all.Add((weak.TryGetValue(coins, out var none0) ? 1 : 0) + (none0 == null ? 10 : 0) + (weak.TryGetValue(many, out var some0) ? some0.n * 100 : 0));
+        var left = new WeakReference<int[]>(many);
+        all.Add(left.TryGetTarget(out var still) && still == many ? still.Length : -1f);
         var added = new Dictionary<string, float> { ["a"] = 1f };
         all.Add((added.TryAdd("a", 2f) ? 1 : 0) + (added.TryAdd("b", 3f) ? 10 : 0) + added["a"] * 100f + added["b"] * 1000f + added.GetValueOrDefault("c") + added.GetValueOrDefault("d", 0.5f));
         rest.TrimExcess();

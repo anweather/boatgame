@@ -40,7 +40,7 @@ public class PatchPackCostTests
     {
         var fire = new PatchFire(new PatchWeather(set));
         set.Light(MastFoot(set));
-        for (int s = 0; s < mostSteps && set.BurningCount < burning; s++) fire.Step(0f, 0f, 0f);
+        for (int s = 0; s < mostSteps && set.BurningCount < burning; s++) fire.Step(new PatchAir(0f, 0f, Vector3.zero));
         return fire;
     }
 
@@ -134,7 +134,7 @@ public class PatchPackCostTests
                 while (host.BurningCount < want && next < order.Count)
                     host.Light(order[next++]);
             }
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
             w.Restart();
             var m = share.Due();
             double p = w.Elapsed.TotalMilliseconds;

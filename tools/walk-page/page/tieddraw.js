@@ -6,7 +6,7 @@ import { buffered, strips } from './peak.js';
 const Most = 26000, Wide = 11;
 export const Hemp = [0.4, 0.31, 0.18], Blue = [0.04, 0.11, 0.52], Cane = [0.36, 0.3, 0.19], Dark = [0.16, 0.14, 0.11], Grey = [0.235, 0.21, 0.175];
 
-const solid = {
+export const solid = {
   vert: `uniform mat4 seen;
 layout(location=0) in vec3 place;
 layout(location=1) in vec3 facing;
@@ -38,7 +38,7 @@ void main() {
 }`,
 };
 
-const running = {
+export const running = {
   vert: `uniform mat4 seen;
 layout(location=0) in vec3 place;
 layout(location=1) in vec4 told_;
@@ -67,7 +67,7 @@ void main() {
 }`,
 };
 
-const falling = {
+export const falling = {
   vert: `uniform mat4 seen;
 uniform vec3 from;
 uniform vec4 falls;
@@ -99,7 +99,7 @@ void main() {
 }`,
 };
 
-const rags = {
+export const rags = {
   vert: `uniform mat4 seen;
 uniform vec3 eye;
 uniform vec4 puff;

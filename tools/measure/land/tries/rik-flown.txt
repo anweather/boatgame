@@ -1,0 +1,47 @@
+fly on
+at w:-9449,60,15973
+head -31 0
+wait 40
+hour 10
+under fair
+at w:-10398,70,18542
+head -90 -6
+wait 14
+move 1 0
+wait 6
+move 0 0
+at w:-10998,70,19142
+head 180 -6
+wait 14
+move 1 0
+wait 6
+move 0 0
+at w:-11598,70,18542
+head 90 -6
+wait 14
+move 1 0
+wait 6
+move 0 0
+at w:-10998,70,17942
+head 0 -6
+wait 14
+move 1 0
+wait 6
+move 0 0
+down -10998 18542
+wait 20
+hour 22
+fly on
+at w:-10648,40,18542
+head -90 -6
+wait 14
+move 1 0
+wait 6
+move 0 0
+at w:-10998,40,18892
+head 180 -6
+wait 14
+move 1 0
+wait 6
+move 0 0
+say done

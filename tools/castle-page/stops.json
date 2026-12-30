@@ -1,0 +1,182 @@
+[
+ {
+  "key": "sea",
+  "name": "From the sea",
+  "eye": [
+   -235,
+   2.6,
+   -860
+  ],
+  "yaw": 14.5,
+  "pitch": 4,
+  "wide": 48,
+  "hour": 8.4
+ },
+ {
+  "key": "torii",
+  "name": "The sea gate",
+  "eye": [
+   -122,
+   2.3,
+   -372
+  ],
+  "yaw": 5,
+  "pitch": 9,
+  "wide": 62,
+  "hour": 8.4
+ },
+ {
+  "key": "landing",
+  "name": "The landing",
+  "on": [
+   -82,
+   -252,
+   1.3
+  ],
+  "yaw": 10,
+  "pitch": 5,
+  "hour": 8.4
+ },
+ {
+  "key": "street",
+  "name": "The village",
+  "pitch": 5,
+  "hour": 8.4,
+  "way": "the village street",
+  "at": 0.16
+ },
+ {
+  "key": "lowway",
+  "name": "The low way",
+  "pitch": 4,
+  "hour": 8.4,
+  "way": "the low way",
+  "at": 0.52
+ },
+ {
+  "key": "rice",
+  "name": "The rice",
+  "way": "the channel path",
+  "at": 0.2,
+  "yaw": 42,
+  "pitch": -6,
+  "hour": 8.4
+ },
+ {
+  "key": "planters",
+  "name": "The planters",
+  "eye": [
+   -86.5,
+   11.1,
+   -93.5
+  ],
+  "yaw": -125,
+  "pitch": -13,
+  "hour": 8.4,
+  "wide": 50
+ },
+ {
+  "key": "gates",
+  "name": "The red gates",
+  "pitch": 9,
+  "hour": 12.4,
+  "way": "the high way",
+  "at": 0.64
+ },
+ {
+  "key": "shrine",
+  "name": "The shrine",
+  "pitch": 8,
+  "hour": 12.4,
+  "way": "the high way",
+  "at": 0.965,
+  "yaw": -25
+ },
+ {
+  "key": "cherries",
+  "name": "The cherry way",
+  "pitch": 4,
+  "hour": 12.4,
+  "way": "the cherry way",
+  "at": 0.42
+ },
+ {
+  "key": "pond",
+  "name": "The pond",
+  "on": [
+   -63,
+   26
+  ],
+  "yaw": 104,
+  "pitch": 7,
+  "hour": 12.4
+ },
+ {
+  "key": "koi",
+  "name": "The koi",
+  "on": [
+   -46.5,
+   5
+  ],
+  "yaw": 25,
+  "pitch": -24,
+  "hour": 12.4
+ },
+ {
+  "key": "guards",
+  "name": "The gate",
+  "on": [
+   17,
+   -31
+  ],
+  "yaw": 80,
+  "pitch": 4,
+  "hour": 12.4
+ },
+ {
+  "key": "castle",
+  "name": "The castle",
+  "on": [
+   40,
+   -58
+  ],
+  "yaw": 48,
+  "pitch": 16,
+  "hour": 12.4
+ },
+ {
+  "key": "hall",
+  "name": "The keep's hall",
+  "on": [
+   58,
+   -36,
+   48.3
+  ],
+  "yaw": 78,
+  "pitch": 18,
+  "hour": 12.4
+ },
+ {
+  "key": "top",
+  "name": "The top storey",
+  "on": [
+   60,
+   -36,
+   64.5
+  ],
+  "yaw": 262,
+  "pitch": -14,
+  "hour": 12.4
+ },
+ {
+  "key": "night",
+  "name": "Lanterns",
+  "yaw": 86,
+  "pitch": 8,
+  "hour": 18.4,
+  "on": [
+   -68,
+   18
+  ]
+ }
+]

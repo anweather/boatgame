@@ -24,4 +24,8 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `near23`, `ras23` | 23 | the near village and the hulks' village, asleep |
 | `home-ten` (`--wrecked`) | the start's | #1771: ten minutes at home in four weathers, the evening and the first of the night, for `../../play/first-visits.mjs` |
 | `first-trip` | the start's | #1771: the raft led out from home by the same way in the same weather each time |
+| `rik-flown` | the start's, 10, 22 | #1771: over Rik by day and by night, and down in its streets |
+| `ice-in-sight`, `no-ice-in-sight` | 17.5 | #1771: a minute at sea looking at the ice wall, and from the same spot the other way |
+| `cities-recorded` | its own | #1816: every great city of the world stood in, for the same recording |
+| `gorge-recorded` | 12, 18.3, 21 | #1816: the gorge's pool, its fall and its island from the sea, for the same recording |
 | `home-recorded` (`--wrecked`) | the start's | #1771: home for the recording of the shaders' forms (`../../play/forms.mjs record`); other places and hours than `home-ten`, so that one can prove the other |

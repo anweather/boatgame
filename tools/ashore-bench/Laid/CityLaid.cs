@@ -50,8 +50,9 @@ public sealed class CityLaid
         today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         today.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         today.DoorPaths(plan, blocks, ground);
-        var buildings = blocks.made.ToList();
+        var buildings = blocks.StopPaving();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, ground, buildings, today.paths));
+        Console.WriteLine($"{StreetBridges.Lay(plan, blocks, underfoot, ground)} bridges");
         works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks, underfoot.At);

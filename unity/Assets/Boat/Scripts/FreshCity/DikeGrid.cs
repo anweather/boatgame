@@ -43,6 +43,15 @@ public static class DikeGrid
 
     static bool Shallow(Districts d, Vector2 g) => d.read.land.worn[At(d, g)] > BoardedGround.Level - OutBy && d.read.land.worn[At(d, g + new Vector2(0f, 0.6f))] > BoardedGround.Level - OutBy;
 
+    public static List<Vector2> PathOff(Districts d, Vector2 from, Vector2 to)
+    {
+        var node = At(d, Node(To(d, to)));
+        var line = Path(d, from, node);
+        int n = Mathf.Max(1, Mathf.RoundToInt((to - node).magnitude / Every));
+        for (int k = 1; k <= n; k++) line.Add(Vector2.Lerp(node, to, k / (float)n));
+        return line;
+    }
+
     public static List<Vector2> Path(Districts d, Vector2 from, Vector2 to)
     {
         Vector2 a = To(d, from), b = To(d, to);
@@ -173,7 +182,7 @@ public static class DikeGrid
         for (float t = 0f; t <= far; t += Every)
         {
             var p = Vector2.Lerp(a, b, t / far);
-            if (l.before[p] < BoardedGround.Level - OutBy || l.ByTheHall(p, 3f) || t > Every && t < far - Every && (l.BeforeTheShips(p) || l.CourtAt(p, 1f) != null)) return false;
+            if (l.before[p] < BoardedGround.Level - OutBy || l.ByTheHall(p, 3f) || l.read.living.Kept(p) || t > Every && t < far - Every && (l.BeforeTheShips(p) || l.CourtAt(p, 1f) != null)) return false;
             if (t > Every && t < far - Every && l.ways.Exists(w => w.Within(p, Same))) return false;
         }
         return true;

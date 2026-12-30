@@ -100,6 +100,8 @@ public sealed class JoinedRock : IBrokenRock
         return new CliffSolid { key = a.key, at = at.ToArray(), tris = tris.ToArray(), stones = stones, lo = Vector3.Min(a.lo, b.lo), hi = Vector3.Max(a.hi, b.hi) };
     }
 
+    public bool CliffHole(int i, int j) => cliffs.Hole(i, j);
+
     public bool Hole(int i, int j) => gorge.Hole(i, j) || cliffs.Hole(i, j);
     public bool InHole(float x, float z) => gorge.InHole(x, z) || cliffs.InHole(x, z);
     public bool Changed(float x, float z) => gorge.InHole(x, z) ? gorge.Changed(x, z) : cliffs.Changed(x, z);

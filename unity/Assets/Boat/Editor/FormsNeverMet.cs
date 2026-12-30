@@ -11,7 +11,7 @@ public static class FormsNeverMet
 
     static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "STAND_IN_FADES" };
 
-    static readonly string[] OfTheWholeSky = { "SKY_HIGH_CLOUDS", "SKY_CLEAR_EVENING" }, WholeSkies = { "SKY_ALL", "SKY_MIXED" };
+    static readonly string[] OfTheWholeSky = { "SKY_HIGH_CLOUDS", "SKY_CLEAR_EVENING", "SKY_NO_STRIPES" }, WholeSkies = { "SKY_ALL", "SKY_MIXED" };
 
     static readonly string[] OtherFogs = { "FOG_LINEAR", "FOG_EXP" };
 
@@ -30,7 +30,7 @@ public static class FormsNeverMet
         new() { name = "the sun's rings with a hard edge", why = "the sun throws a soft shadow or none, and while it throws one the soft word is on; with none the word for its rings is off", never = f => f.Contains(Rings) && !f.Any(w => w.StartsWith(Soft, StringComparison.Ordinal)), on = new[] { Soft } },
         new() { name = "many in one draw with no sky in them", why = "one look has the sky taken out of it, the water below a ship's deck, and it is never drawn many at once", never = f => f.Contains(NoSky) && f.Contains(ManyInOneDraw), off = new[] { ManyInOneDraw } },
         new() { name = "a paved floor in rock of another kind", why = "one material asks for a paved floor in rock, the city in the cave's, whose rock is of no other kind and never drawn half seen", never = f => f.Contains(Paved) && f.Any(OtherThanPaved.Contains), off = OtherThanPaved },
-        new() { name = "a new high cloud or evening in a sky without its looks", why = "both are drawn only in the sky with every look, or in the mix of them (HighClouds.Drawn, ClearEvening.Drawn)", never = f => f.Any(OfTheWholeSky.Contains) && !f.Any(WholeSkies.Contains), off = OfTheWholeSky },
+        new() { name = "a new high cloud, evening or march in a sky without its looks", why = "all are drawn only in the sky with every look, or in the mix of them (HighClouds.Drawn, ClearEvening.Drawn, NoStripes.Drawn)", never = f => f.Any(OfTheWholeSky.Contains) && !f.Any(WholeSkies.Contains), off = OfTheWholeSky },
     };
 
     public static Rule[] Against(IReadOnlyList<string[]> forms)

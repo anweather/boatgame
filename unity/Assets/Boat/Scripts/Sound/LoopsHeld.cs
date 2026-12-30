@@ -78,6 +78,8 @@ public static class LoopsHeld
         return given;
     }
 
+    public static bool Gave(Voice voice) => users.ContainsKey(voice);
+
     static bool Used(string name)
     {
         foreach (var user in users.Values) if (user.name == name) return true;

@@ -199,6 +199,11 @@ public sealed class VillageTalk
             var (person, to, kind) = hands.Told.Dequeue();
             round.Tells(person, to, kind);
         }
+        while (hands.OfTheBoard.Count > 0)
+        {
+            var (to, kind, place) = hands.OfTheBoard.Dequeue();
+            round.SaysOfTheBoard(to, kind, place, now);
+        }
         foreach (var s in talking.Decide(now, t, hearers))
         {
             arrived.Enqueue(s);
@@ -243,7 +248,10 @@ public sealed class VillageTalk
     static CrewLacks Lacks()
     {
         var yard = CanoeYard.Instance;
-        return yard == null ? CrewLacks.Nothing : yard.LogsIn < CanoeBuild.Logs ? CrewLacks.Wood : yard.LumpsIn < CanoeBuild.Lumps ? CrewLacks.Resin : CrewLacks.Nothing;
+        var forACanoe = yard == null ? CrewLacks.Nothing : yard.LogsIn < CanoeBuild.Logs ? CrewLacks.Wood : yard.LumpsIn < CanoeBuild.Lumps ? CrewLacks.Resin : CrewLacks.Nothing;
+        if (!FirstHour.On) return forACanoe;
+        var raft = CityBoats.Raft;
+        return FirstHour.AtTheDock(raft != null && raft.Rig.NeedsAMast, forACanoe, yard != null && yard.LogsIn > 0);
     }
 
     bool Here(Vector3 at) => (new Vector2(at.x, at.z) - alive.middle).magnitude <= Moored;

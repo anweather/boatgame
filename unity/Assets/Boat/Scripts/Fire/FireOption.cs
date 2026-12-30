@@ -132,7 +132,7 @@ public static class FireOption
         r.sortMode = ParticleSystemSortMode.OldestInFront;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Streams(r);
-        r.sharedMaterial = LicksFor(shared, sheet);
+        r.sharedMaterial = LicksFor(shared != null || FireLooks.Flame == null ? shared : new Material(FireLooks.Flame) { hideFlags = HideFlags.DontSave }, sheet);
         return ps;
     }
 

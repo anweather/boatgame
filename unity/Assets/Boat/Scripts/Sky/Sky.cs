@@ -607,6 +607,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
         highClouds.Set(SkyLooks.Shown);
         clearEvening.Set(SkyLooks.Shown, AfterglowStrength);
+        if (NoStripes.On) Shader.SetKeyword(UnityEngine.Rendering.GlobalKeyword.Create(NoStripes.Keyword), NoStripes.Drawn(SkyLooks.Shown, true));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
@@ -949,6 +950,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         int islands = IslandsSeen.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
+        if (LandLitPass.On) landDay = LandUnder.ByNight(landDay, LandAndSeaBreeze.Stilled(Here.storm));
         if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) {
             IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
             if (Mountain is { } mountain) lands.RemoveAll(land => (World.Of(land.centre) - MountainNear(mountain, World.Of(land.centre))).magnitude < mountain.shore);
@@ -975,9 +977,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
             if (k >= drawn)
             {
                 landClouds[k] = Vector4.zero;
+                if (LandLitPass.On) LandLitPass.Lay(k, Vector4.zero, 0f);
                 continue;
             }
             landClouds[k] = overLands[landNearest[k]].Laid(lands[landNearest[k]].centre, landDay * landShare[k]);
+            if (LandLitPass.On) LandLitPass.Lay(k, LandUnder.Of(lands[landNearest[k]], overLands[landNearest[k]]), landShare[k] * LandUnder.Lit(SunDirection(HourHere, Latitude).y));
         }
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }

@@ -18,7 +18,7 @@ public class OldLandTests
     static readonly (string, Landform, int, float, float)[] Kinds =
     {
         ("jungle", Landform.Dome, 537, 551f, 255f), ("jungle", Landform.Ridge, 12, 300f, 150f), ("jungle", Landform.Mesa, 5, 281f, 159f), ("thorn", Landform.Mesa, 3, 338f, 60f),
-        ("downs", Landform.Rolling, 8, 343f, 60f), ("cone", Landform.Dome, 2, 300f, 220f), ("palms", Landform.Twins, 6, 300f, 60f), ("palms", Landform.Crescent, 7, 300f, 50f), ("organ", Landform.Mesa, 4, 350f, 90f), ("rust", Landform.Ridge, 6, 400f, 110f),
+        ("downs", Landform.Rolling, 8, 343f, 60f), ("cone", Landform.Dome, 2, 300f, 220f), ("palms", Landform.Twins, 6, 300f, 60f), ("palms", Landform.Crescent, 7, 300f, 50f), ("moor", Landform.Mesa, 4, 350f, 90f), ("rust", Landform.Ridge, 6, 400f, 110f),
     };
 
     static readonly Lazy<List<IslandShape>> Worn = new(() => Kinds.Select(k => Old(Recipe(k.Item1, k.Item2, k.Item3, k.Item4, k.Item5))).ToList());
@@ -106,7 +106,7 @@ public class OldLandTests
         Assert.AreEqual(Kept, sum, "every worn island is another: say so, and keep the new sum");
     }
 
-    const uint Kept = 1404107808;
+    const uint Kept = 3065181057;
 
     [Test]
     public void TheYoungTheLowAndTheStrangeKeepTheirHills()
@@ -320,6 +320,57 @@ public class OldLandTests
             }
         Assert.Greater(with, 3);
         Assert.Greater(lines, with, "the lines are handed on whether or not a stream is drawn");
+    }
+
+    [Test]
+    public void TheOrganPipesStandAsTheyWereMade()
+    {
+        var r = Recipe("organ", Landform.Mesa, 4, 350f, 90f);
+        Assert.That((r.Years, r.aged, r.coast), Is.EqualTo((0, false, 0f)), "its wall of columns at the beach is the island");
+    }
+
+    [Test]
+    public void AValleysFloorBendsUpIntoItsSidesWithNoStepAlongIt()
+    {
+        const float Step = 4f;
+        float most = 0f;
+        foreach (var shape in new[] { Old(Recipe("pines", Landform.Dome, 21, 420f, 120f)), Old(Recipe("jungle", Landform.Ridge, 12, 380f, 150f)) })
+        {
+            int steps = 0, looked = 0;
+            foreach (var p in Over(shape, 6f))
+            {
+                float h = shape.Natural(p);
+                if (h < 4f || shape.Inland(p, out _) < 90f) continue;
+                float Slope(Vector2 q, Vector2 d) => (shape.Natural(q + d * Step) - shape.Natural(q)) / Step;
+                foreach (var d in new[] { Vector2.right, Vector2.up })
+                {
+                    float before = Slope(p - d * 3f * Step, d), here = Slope(p, d), after = Slope(p + d * 3f * Step, d);
+                    looked++;
+                    if (Mathf.Abs(before) < 0.12f && Mathf.Abs(after) < 0.12f && Mathf.Abs(here) > 0.4f) steps++;
+                }
+            }
+            most = Mathf.Max(most, steps / (float)looked);
+        }
+        TestContext.Out?.WriteLine($"a riser between two flats at {most * 1000f:0.0} looks in a thousand");
+        Assert.Less(most, 0.002f);
+    }
+
+    [Test]
+    public void AWornLakeHasWaterComingInFromAbove()
+    {
+        int lakes = 0, fed = 0;
+        foreach (var shape in Worn.Value.Where(s => s.Old != null))
+        {
+            lakes += shape.Old.lakes.Count;
+            fed += shape.Old.inlets.Count;
+            foreach (var line in shape.Old.inlets)
+            {
+                Vector2 rises = line[0], ends = line[^1];
+                Assert.Greater(shape.Natural(rises), shape.Natural(ends) + 1f, $"{shape.recipe.Line()}: the way into the lake comes down");
+            }
+        }
+        TestContext.Out?.WriteLine($"{fed} of {lakes} lakes have a way in");
+        Assert.GreaterOrEqual(fed * 3, lakes * 2);
     }
 
     [Test]

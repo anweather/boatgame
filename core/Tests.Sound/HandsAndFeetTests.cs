@@ -266,4 +266,19 @@ public class HandsAndFeetTests
         }
         Assert.IsTrue(laid.Exists(l => l.set == TouchSet.Shiver) && laid.Exists(l => l.set == TouchSet.Cloak));
     }
+
+    [Test]
+    public void WhoFellIntoWaterOrTookALadderDoesNotLandAshoreLater()
+    {
+        var gait = new StepsGait { Falls = 6f };
+        Assert.IsTrue(gait.Lands(out float drop), "off a dock onto sand");
+        Assert.AreEqual(6f, drop);
+        Assert.IsFalse(gait.Lands(out _), "once");
+        gait.Falls = 6f;
+        gait.Rested();
+        Assert.IsFalse(gait.Lands(out _), "off a dock into the sea, and out of it later");
+        gait.Falls = 6f;
+        gait.Climbs(0.01f);
+        Assert.IsFalse(gait.Lands(out _), "off a dock onto its ladder, and up");
+    }
 }

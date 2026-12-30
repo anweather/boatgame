@@ -193,7 +193,12 @@ public class IceCalvings : MonoBehaviour
 
     static void Drop(Shown s)
     {
-        foreach (var go in s.pieces) if (go != null) Destroy(go);
+        foreach (var go in s.pieces)
+        {
+            if (go == null) continue;
+            Destroy(go.GetComponent<MeshFilter>().sharedMesh);
+            Destroy(go);
+        }
         s.pieces.Clear();
     }
 

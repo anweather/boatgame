@@ -700,6 +700,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   white-haired, a carried thing at the right hand by its word (`PeopleShapes.ThingOf`: a pole for the whalers and
   watch, a pot for oil, a baleen plate, a bone, else a basket). Within `Clear` (0.9 m) of the view a figure stands aside;
   none is solid.
+- **In their city's own clothes** (`-city-clothes`, #562): `Scene/CityFolkDrawn` in place of `PeopleShapes`; `../People/CLAUDE.md` has it.
 - **Two machines:** nothing is sent; every `SaysEvery` (10 s) each logs one walking person's place at the last whole
   10 s of world time (`CITY CROWD`), which `make/net.mjs ... citywalk` compares.
 - **Seen:** `city.mjs` waits for the people and says how many each view draws; views `people-walking`, `people-work`,

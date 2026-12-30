@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each kind of land wears (#1770): for how many thousand years water has run over it, how much higher it stood when it was young, how soft its rock and its soil are, how steep it stands, how much its slopes creep and round, whether its hard beds lie level (flat tops), whether it is so wet that green clings to all but the sheerest of it, whether its tablelands already stand as water would leave them (they are not worn again) and whether its streams eat out bowls. A kind with no line here is too young, too low or too strange to be worn and keeps the maker's own hills. The numbers to turn when a kind looks wrong.
+// How each kind of land wears (#1770): for how many thousand years water has run over it, how much higher it stood when it was young, how soft its rock and its soil are, how steep it stands, how much its slopes creep and round, whether its hard beds lie level (flat tops), whether it is so wet that green clings to all but the sheerest of it, whether its tablelands already stand as water would leave them (they are not worn again) and whether its streams eat out bowls. A kind with no line here is too young, too low or too strange to be worn, or is the better for standing as it was made (the organ pipes, whose wall of columns at the beach wearing took away), and keeps the maker's own hills. The numbers to turn when a kind looks wrong.
 public sealed class OldLandKind
 {
     public string id;
@@ -25,7 +25,6 @@ public sealed class OldLandKind
         new() { id = "downs", slack = 400, years = 26000, soft = 100000, soil = 250000, creep = 16000, softStands = 140, hardStands = 190, uneven = 120, stoodOver = 0.05, widens = 8000, tors = 3.2 },
         new() { id = "thorn", slack = 500, years = 30000, soft = 300000, soil = 600000, creep = 1200, level = true, bed = 9, hardShare = 0.3f, hardCuts = 0.12, softStands = 200, hardStands = 520, stoodOver = 0.12 },
         new() { id = "rust", standsAsTable = true, years = 30000, soft = 110000, soil = 220000, creep = 1200, level = true, bed = 12, hardShare = 0.4f, hardCuts = 0.12, softStands = 220, hardStands = 520, stoodOver = 0.25 },
-        new() { id = "organ", years = 16000, soft = 80000, soil = 180000, creep = 3000, level = true, hardCuts = 0.2, softStands = 260, hardStands = 520, stoodOver = 0.2, tors = 7.0 },
         new() { id = "cone", years = 3500, soft = 40000, soil = 90000, creep = 3000, softStands = 420, hardStands = 520, stoodOver = 0.03, coast = 0.08f, tors = 3.5, young = true },
         new() { id = "ashgarden", years = 6000, soft = 80000, soil = 160000, creep = 5200, softStands = 300, hardStands = 420, stoodOver = 0.3 },
     };

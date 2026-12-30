@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The whales in play (#1502; -whales, off): the groups near the view on their roads (WhaleRoads, looked for on a worker), each whale posed from the seed and the world's clock alone (WhalePose), drawn whole near and plain far, with her breath, her tail's water and what keeps with her; her water handed to the sea's shader and the hulls (WhaleWater, WhaleWave); her sounds asked for as late as they would come. The machine that keeps the world (Shared.Keeper) decides which boat she turns aside to and tells every other the sightings she steers by (WhaleVisit), and hears a harpoon strike her: it is shaken off, she sounds, and she and her group do not come near a boat again. WHALE lines in the log.
-public class Whales : MonoBehaviour
+public class Whales : MonoBehaviour, IRemembersTime
 {
     public const float Within = 2600f, DrawnTo = 1500f, WholeTo = 130f, DrawnDown = 24f, LooksEvery = 2f, KeepsWith = 160f, FishTo = 45f, HearsLogs = 4.5f, StrikeReach = 1.5f;
 
@@ -62,6 +62,7 @@ public class Whales : MonoBehaviour
             enabled = false;
             return;
         }
+        WentBack.Tells(this);
         skin = new Material(whale) { hideFlags = HideFlags.DontSave };
         drops = new Material(spout) { hideFlags = HideFlags.DontSave };
         block = new MaterialPropertyBlock();
@@ -152,6 +153,18 @@ public class Whales : MonoBehaviour
         foreach (var g in found)
             for (int m = 0; m < g.Count; m++)
                 if (!seen.Exists(s => s.group.Key == g.Key && s.member == m)) seen.Add(new Seen { group = g, member = m });
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        visits.Clear();
+        with.Clear();
+        boats.Clear();
+        gone.Clear();
+        foreach (long key in new List<long>(struck.Keys))
+            if (struck[key] > now) struck.Remove(key);
+        foreach (var s in seen) s.heard = s.drew = s.dripped = double.NegativeInfinity;
+        sungLast = -1;
     }
 
     static WhaleVisit VisitOf(long group) => visits.TryGetValue(group, out var v) ? v : null;

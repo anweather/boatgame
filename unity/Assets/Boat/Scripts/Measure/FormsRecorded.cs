@@ -3,7 +3,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The recording of the shaders' forms the game draws with (-record-forms <folder>, tools/measure/play/forms.mjs): in a development build, from before the scene to the end, a file a chapter (FormChapters) of the forms and their pipeline states as Unity traces them, and beside each a list in plain names. With the bench it goes through the chapters' views, those named after the folder or all; without it whatever is played is one chapter, the one named. The weather's chapter is made larger by the weather's words over the chapters before it (FormsCrossed). What Unity says it gave the driver and did not trace (on Metal the passes of depth alone, UUM-145635) is named in the list as heard; where there are no states to trace (Direct3D 11) it is put in the file by its name. A file is read back before it is listed, for listing a collection that has just traced has crashed Unity (IN-87175).
+// The recording of the shaders' forms the game draws with (-record-forms <folder>, tools/measure/play/forms.mjs): in a development build, from before the scene to the end, a file a chapter (FormChapters) of the forms and their pipeline states as Unity traces them, and beside each a list in plain names. With the bench it goes through the chapters' views, those named after the folder or all; without it whatever is played is one chapter, the one named. The weather's chapter and the cities' are made larger by the weather's words over them and the chapters before (FormsCrossed). What Unity says it gave the driver and did not trace (on Metal the passes of depth alone, UUM-145635) is named in the list as heard; where there are no states to trace (Direct3D 11) it is put in the file by its name. A file is read back before it is listed, for listing a collection that has just traced has crashed Unity (IN-87175).
 public sealed class FormsRecorded : MonoBehaviour
 {
     public const string Flag = "-record-forms";
@@ -97,7 +97,7 @@ public sealed class FormsRecorded : MonoBehaviour
             }
             if (put > 0) saved = kept.SaveToFile(file);
         }
-        if (saved && chapter >= 0 && FormChapters.All[chapter].name == FormChapters.Weather) saved = Crosses(kept, file, ref held);
+        if (saved && chapter >= 0 && FormChapters.All[chapter].name is FormChapters.Weather or FormChapters.Cities) saved = Crosses(kept, file, ref held);
         List(held, missing);
         Debug.Log($"FORMS {FormChapters.FileOf(chapter)}: {(saved ? "kept" : "NOT KEPT, the file would not save or read back")}, {held.Count} forms ({put} by their names), {kept.totalGraphicsStateCount} states, {missing.Count} heard and not kept");
     }

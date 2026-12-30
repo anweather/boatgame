@@ -43,6 +43,7 @@ public sealed class FreshLife
         plan.oldTrees.AddRange(level.read.living.trees.ConvertAll(t => new Vector3(t.at.x, t.at.y, t.stem * TrunkRoom)));
         Streets();
         Places();
+        SunkSquares.Of(level, plan);
         Greens();
         foreach (var p in plots.all) plan.plots.Add(PlotOf(p));
         foreach (var d in districts.all) plan.quarters.Add(new CityQuarter { name = d.kind, kind = QuarterOf(d.kind), at = d.at });
@@ -175,6 +176,8 @@ public sealed class FreshLife
         plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
         return true;
     }
+
+    bool SitsFree(Vector2 at) => level.read.land.left == null || !level.InAWall(at, Levelled.WallThick) && !plan.plots.Exists(h => new SquareOblong(h.at, h.front, h.width, h.depth).Off(at) < 0.1f);
 
     static float U(Vector2 at, int salt) => Seeded.Unit(1794, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f), salt);
 
@@ -341,11 +344,9 @@ public sealed class FreshLife
                 for (int k = 0; k < 3; k++)
                 {
                     var side = new Vector2(p.front.y, -p.front.x);
-                    var at = p.at + p.front * (p.deep * 0.5f + 2f) + side * ((k - 1) * 3f);
-                    if (!Put("inn table", at, p.front, side)) continue;
+                    if (!Put("inn table", p.at + p.front * (p.deep * 0.5f + 2f) + side * ((k - 1) * 3f), p.front, side)) continue;
                     var stood = plan.furniture[^1].at;
-                    plan.furniture.Add(new CityThing { kind = "inn bench", at = stood + p.front * 0.75f, facing = -p.front });
-                    plan.furniture.Add(new CityThing { kind = "inn bench", at = stood - p.front * 0.75f, facing = p.front });
+                    foreach (float off in new[] { 0.75f, -0.75f }) if (SitsFree(stood + p.front * off)) plan.furniture.Add(new CityThing { kind = "inn bench", at = stood + p.front * off, facing = off > 0f ? -p.front : p.front });
                 }
     }
 
@@ -362,7 +363,7 @@ public sealed class FreshLife
         float along = Vector2.Dot(off, plan.seaward);
         if (!level.Inland && along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
         foreach (var c in level.courts)
-            if (c.Holds(p, 0.2f) && !LashedGround.Of(Recipe)) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
+            if (c.sunk && c.Holds(p, 0.2f) && !LashedGround.Of(Recipe)) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
         return h;
     }
 
@@ -394,6 +395,6 @@ public sealed class FreshLife
             shape.beds.Ran(r);
         }
         plan.wall = CityTowns.Without(plan, towns, () => CityWalls.Lay(shape, plan));
-        shape.fields.AddRange(districts.FieldPatches(shape.recipe.seed));
+        shape.fields.AddRange(districts.FieldsRound(plan, shape.recipe.seed));
     }
 }

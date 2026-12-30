@@ -1,0 +1,14 @@
+{
+    "name": "Boat.CastleShown",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.CastleIsle", "Boat.MadeIslands", "Boat.IslandMaker", "Boat.Kit", "Boat.KitDrawn", "Boat.Land", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

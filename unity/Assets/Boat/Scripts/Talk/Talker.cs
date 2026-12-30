@@ -57,7 +57,7 @@ public sealed class Talker
     public bool mayCall = true, fromTheHand;
     public SpokenBook book;
     public SpokenWhen when;
-    public CrewLacks lacks;
+    public CrewLacks lacks, how;
     public bool neverTalked;
     public int hails = -1;
 
@@ -344,6 +344,7 @@ public sealed class Talker
         if (!string.IsNullOrEmpty(whose) && memory.Fresh(h.id, whose, now, s)) return Speech.Whose(who, whose, now, s);
         if (cloth != KnownHere.NoCloth && clothsTold.Add((h.id, cloth))) return Speech.Cloth(who, cloth, now, s);
         if (shore != null && shoresTold.Add((h.id, shore.number))) return Speech.Shore(who, shore, now, s);
+        if (HowTimePasses(now, s) is { } passes) return passes;
         if (OwnLine(now, s) is { } own) return own;
         if (OwnWords.Hushed(who, book)) return null;
         if (s.saysWhereTheyLive && !told.Contains(h.id))
@@ -352,6 +353,14 @@ public sealed class Talker
             return Speech.WhereILive(who, now, s);
         }
         return null;
+    }
+
+    public TalkLine HowTimePasses(double now, TalkSettings s)
+    {
+        if (how == CrewLacks.Nothing || OwnWords.First(who, how) is not { } line) return null;
+        book.DoneFirst(FirstHour.DeedOf(how), when.evening);
+        how = CrewLacks.Nothing;
+        return Speech.First(who, line.index, now, s);
     }
 
     TalkLine OwnLine(double now, TalkSettings s)

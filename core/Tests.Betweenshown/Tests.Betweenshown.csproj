@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>betweenshown</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="betweenshown;between;world" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="land" />
+    <BoatModule Include="landplan" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="sea" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="boatplan" Why="land's Poles and rafts are laid by the boats' plans" />
+    <BoatModule Include="materials" Why="the kit's parts name their looks" />
+    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
+    <BoatModule Include="citykindfaces" Why="the kit's KitDoorDark.cs uses BuildingRole.cs" />
+    <BoatModule Include="air" Why="land's BeachFire.cs uses Air.cs" />
+    <BoatModule Include="far" Why="land's DoorFar.cs uses ForestFar.cs" />
+    <BoatModule Include="sky" Why="land's CastawayPlaces.cs uses WeatherCells.cs" />
+    <BoatModule Include="planfaces" Why="sky's SkyFaces.cs uses PlanFacesFilled.cs" />
+    <BoatModule Include="look" Why="land's FloraStandShapes.cs uses TreeLevels.cs" />
+    <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
+    <BoatModule Include="leaves" Why="legend's BeastProps.cs uses PlantFields.cs" />
+    <BoatModule Include="climate" Why="legend's RocIsland.cs uses Warmth.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
+  </ItemGroup>
+</Project>

@@ -70,6 +70,7 @@ public sealed class WoodVoices
         IslandPlant.LanternTree => (Voice.Leaves, 4f),
         IslandPlant.RustIronwood => (Voice.Leaves, 3f),
         IslandPlant.BrushTree => (Voice.Leaves, 1.4f),
+        IslandPlant.Ohia => (Voice.Leaves, 4f),
         IslandPlant.BackThicket => (Voice.Leaves, 0.8f),
         IslandPlant.TeaBush => (Voice.Leaves, 0.3f),
         IslandPlant.WallFern => (Voice.Fronds, 0.2f),

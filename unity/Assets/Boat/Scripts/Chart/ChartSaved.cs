@@ -14,6 +14,8 @@ public static class ChartSaved
 
     static float P(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
+    static int I(float metres) => Mathf.RoundToInt(metres);
+
     static int I(string s) => int.Parse(s, CultureInfo.InvariantCulture);
 
     static string Word(string name) => string.IsNullOrEmpty(name) ? "-" : System.Uri.EscapeDataString(name);
@@ -53,6 +55,7 @@ public static class ChartSaved
         foreach (var p in chart.visited.Values) sb.Append("place ").Append(p.key).Append(' ').Append(p.x).Append(' ').Append(p.y).Append(' ').Append(p.city ? 1 : 0).Append(' ').Append(Word(p.name)).Append('\n');
         foreach (var n in chart.learned) sb.Append("name ").Append(n.Key).Append(' ').Append(Word(n.Value)).Append('\n');
         foreach (var s in chart.seen) sb.Append("seen ").Append(s.Key).Append(' ').Append(s.Value.x).Append(' ').Append(s.Value.y).Append(' ').Append((int)s.Value.what).Append('\n');
+        foreach (var l in chart.leads) sb.Append("lead ").Append(I(l.near.x)).Append(' ').Append(I(l.near.y)).Append(' ').Append(I(l.far.x)).Append(' ').Append(I(l.far.y)).Append('\n');
         foreach (var track in chart.tracks)
             if (track.Drawn) Line(track, sb);
         Sea(chart, sb);
@@ -170,6 +173,9 @@ public static class ChartSaved
                 break;
             case "seen":
                 chart.seen[long.Parse(w[1], CultureInfo.InvariantCulture)] = new ChartSeen(I(w[2]), I(w[3]), (SeenFar)I(w[4]));
+                break;
+            case "lead":
+                chart.leads.Add(new LeadingLine(new Vector2(I(w[1]), I(w[2])), new Vector2(I(w[3]), I(w[4]))));
                 break;
             case "track" when version <= OneTrack:
                 Together(chart, w);

@@ -7,6 +7,9 @@ F=lambda k:np.fromfile(f'{folder}/{k}.f32','<f4').reshape(n,n)
 h=F('worn');g=np.fromfile(folder+'/grows.u8','u1').reshape(n,n)
 font=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',s)
 KIND={1:('strand',(.92,.86,.68)),2:('bare chalk',(.97,.97,.93)),3:('reed',(.28,.62,.62)),4:('meadow',(.72,.80,.42)),5:('scrub',(.66,.58,.30)),6:('wood',(.20,.42,.20))}
+KINDS={'cone':('black sand','young lava','wet hollow','grass on old ash','fern','ohia wood'),'stilt':('beach','open mud','nipa','dry clearing','young mangroves','mangroves'),'salt':('beach','salt crust','glasswort','dry grass','saltbush','palms at a well'),'bone':('strand','blown sand','wet slack','rye','marram','air kelp'),'cliff':('strand','bare rock, birds','rushes','short turf','mallow','tussock and burrows'),'giant':('barnacle shore','warm bare hide','wet fold','weed','young thicket','thicket'),'caps':('lilac sand','rotten rock','wet hollow','open moss','little caps','under the great caps')}
+WHOSE=[p.split('-')[0] for p in folder.split('/') if p.split('-')[0] in KINDS and '-' in p]
+if WHOSE:KIND={i:(KINDS[WHOSE[-1]][i-1],KIND[i][1]) for i in KIND}
 gy,gx=np.gradient(h,cell);k=np.array([-.5,.75,.45]);k/=np.linalg.norm(k)
 s=np.clip((-gx*2*k[0]+k[1]-gy*2*k[2])/np.sqrt(1+4*gx*gx+4*gy*gy),0,1)[...,None]
 def paint(rgb):
@@ -41,7 +44,7 @@ for nm,(col,t) in MARK.items():
     d.ellipse([X+5,y+4,X+21,y+20],fill=col,outline='#111',width=2);d.text((X+36,y),f"{t}  ({sum(p['haunt']==nm for p in c['places'])})",font=font(19),fill='#111');y+=29
 d.line([X,y+12,X+26,y+12],fill='#3a2410',width=7);d.line([X,y+12,X+26,y+12],fill='#e8b070',width=4);d.text((X+36,y),'beaten track, broader where more tread it',font=font(19),fill='#111');y+=29
 d.rectangle([X+6,y+5,X+18,y+17],fill='#d02020');d.text((X+36,y),'where the city will land',font=font(19),fill='#111');y+=40
-d.text((X,y),'The great old trees',font=font(20),fill='#111');y+=28
+d.text((X,y),'The great old things',font=font(20),fill='#111');y+=28
 import textwrap
 for i,t in enumerate(c['trees']):
     for j,l in enumerate(textwrap.wrap(t['why'],50)):

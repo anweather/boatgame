@@ -166,6 +166,7 @@ public sealed class CityBlocks
         var side = new Vector2(front.y, -front.x);
         var corner = middle + front * (type.depth * 0.5f) + side * (wide * 0.5f);
         bool lashed = CityAfloat.Lashed(city.id, ground(middle), 0f);
+        openFrom = made.Count;
         var at = new Vector3(corner.x, lashed ? CityAfloat.Rides(recipe, 0f) : ground(middle), corner.y);
         foreach (var (kind, edge, faces) in recipe.placedAt)
         {
@@ -184,6 +185,7 @@ public sealed class CityBlocks
             if (city.braced) doorsteps += KitDoorstep.Steps(recipe, at, front, false, ground);
             Footed(recipe, at, front, false, ground, city.underFloor);
         }
+        openTo = made.Count;
         kits.Add(new Laid(recipe, at, Facing(front), false));
         kept.Add((middle, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
         marketFront = front;
@@ -281,6 +283,15 @@ public sealed class CityBlocks
     public float marketWide, marketDeep;
 
     public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> made = new();
+    int openFrom, openTo;
+
+    public List<(Vector2 mid, Vector2 front, float wide, float deep)> StopPaving()
+    {
+        var walled = new List<(Vector2 mid, Vector2 front, float wide, float deep)>(made);
+        walled.RemoveRange(openFrom, openTo - openFrom);
+        return walled;
+    }
+
     public float footOver, footGap;
 
     public void Made(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored)

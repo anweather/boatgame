@@ -70,9 +70,13 @@ public static class HelpUp
     }
 }
 
-public sealed class HelpHeard
+public sealed class HelpHeard : IRemembersTime
 {
     double last = double.NegativeInfinity;
+
+    public HelpHeard() => WentBack.Tells(this);
+
+    public void ClockWentBack(double was, double now) => Forget();
 
     public void Heard(double now) => last = System.Math.Max(last, now);
 

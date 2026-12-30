@@ -1,0 +1,25 @@
+{
+ "brief": 551,
+ "branch": "feature/1756-one-kind-of-stream",
+ "ready": true,
+ "page": null,
+ "look": [
+  "22-a-gorge-today-and-with-the-switch.jpg",
+  "20-a-brook-over-the-beach.jpg",
+  "21-a-jungle-brook-joined.jpg"
+ ],
+ "wrong": [
+  "Not opened in Unity since these mends: the first cut bank's shaders do two fifths (bank) and three tenths (water) fewer sums for the same picture, but whether that is over 120 frames is not measured.",
+  "No cause of the silence was found in the code; one fault that could silence a river is mended, and the game now logs RIVER HEARD when a voice starts.",
+  "A brook does not fall over a cliff: it goes under stones at the top and comes out at the foot, so an island in steps still has one brook a step (island 537460720 of world 1 has ten, where it had fifteen).",
+  "The wait is 0.04 to 0.46 s more on nine of ten islands, and 0.42 to 0.56 s on the biggest.",
+  "The edge of the thin water on a beach is cornered close by.",
+  "Three of 1,337 rivers in twenty worlds have a place one cannot pass that is no sight, and two have a bank heaped over 3 m (3.4 at most)."
+ ],
+ "next": [
+  "On the PC with -river-to-follow: frames at the Valley Island's first cut bank, RIVER HEARD in the log, the beach on 537067472 of world 2, the gorge on 537460770 of world 1; and tools/walk-code/turner.test.mjs.",
+  "Let a brook fall over a cliff, as the river does.",
+  "Then the switch can be on for all, once the valley's own change (worker 558's) is settled."
+ ],
+ "ask": null
+}

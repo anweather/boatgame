@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.everything</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <Compile Include="EverythingOn.cs" />
+    <BoatModule Include="castleinworld;castletown;castleshown;castleisle;freshcity;hulkcity;world;landplan;islandmaker;materials;kit" />
+    <BoatModule Include="citykindfaces;frame;paths;climate;fire;light;leaves;faces;wing;dark" Why="the islands' plan and the island maker everything here is handed to use them" />
+  </ItemGroup>
+</Project>

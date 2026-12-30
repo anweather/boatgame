@@ -274,6 +274,7 @@ public class KitRulesTests
     public void EverySharedLookIsPaintedAndKnownAndEveryCityLookItsCitysOwn()
     {
         Assert.AreEqual(CityLooks.Shared.Length, CityLooks.Shared.Distinct().Count(), "a shared look named twice");
+        Assert.IsEmpty(CityLooks.Coloured.Except(CityLooks.Shared), "a look with a colour that is not named among the shared ones is drawn in the missing one's magenta");
         foreach (var id in CityLooks.Shared)
         {
             Assert.DoesNotThrow(() => CityLooks.SharedPaint(id), id + " has no paint");

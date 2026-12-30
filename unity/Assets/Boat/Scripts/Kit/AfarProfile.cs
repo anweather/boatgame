@@ -27,11 +27,14 @@ public sealed class AfarProfile
     public sealed class Levels
     {
         readonly Reach[,] across = new Reach[Rows + 1, Bins], along = new Reach[Rows + 1, Bins];
-        readonly float step;
-        readonly Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
+        readonly Reach[] rows = new Reach[Rows + 1];
+        readonly Weighing weighing = new();
+        float step;
+        Vector3 lo, hi;
 
-        public Levels(AfarSolid solid, List<int> triangles)
+        public Levels Of(AfarSolid solid, List<int> triangles)
         {
+            (lo, hi) = (Vector3.one * float.MaxValue, Vector3.one * float.MinValue);
             foreach (int t in triangles)
             {
                 var (a, b, c) = solid.Corners(t);
@@ -47,6 +50,7 @@ public sealed class AfarProfile
                 int from = Mathf.Max(0, Mathf.CeilToInt((Mathf.Min(a.y, Mathf.Min(b.y, c.y)) - lo.y) / step - Thin)), to = Mathf.Min(Rows, Mathf.FloorToInt((Mathf.Max(a.y, Mathf.Max(b.y, c.y)) - lo.y) / step + Thin));
                 for (int row = from; row <= to; row++) Cut(row, a, b, c);
             }
+            return this;
         }
 
         void Cut(int row, Vector3 a, Vector3 b, Vector3 c)
@@ -96,7 +100,6 @@ public sealed class AfarProfile
         public IEnumerable<AfarProfile> Within(bool cutAcross, int first, int last)
         {
             if (hi.y - lo.y < LeastHigh) yield break;
-            var rows = new Reach[Rows + 1];
             for (int row = 0; row <= Rows; row++)
             {
                 rows[row] = Reach.Nothing;
@@ -106,39 +109,46 @@ public sealed class AfarProfile
             {
                 int to = from;
                 while (to < rows.Length && !rows[to].None) to++;
-                if (to - from >= 2) yield return new AfarProfile(rows[from..to], lo.y + from * step, step);
+                if (to - from >= 2) yield return new AfarProfile(rows[from..to], lo.y + from * step, step, weighing);
                 from = Mathf.Max(to, from) + 1;
             }
         }
     }
 
+    sealed class Weighing
+    {
+        public readonly float[,] least = new float[MostBands + 1, Rows + 1];
+        public readonly int[,] came = new int[MostBands + 1, Rows + 1];
+        public AfarProfile of;
+    }
+
     readonly Reach[] rows;
     readonly float foot, step;
-    int[,] came;
-    float[,] least;
+    readonly Weighing weighing;
 
-    AfarProfile(Reach[] rows, float foot, float step) => (this.rows, this.foot, this.step) = (rows, foot, step);
+    AfarProfile(Reach[] rows, float foot, float step, Weighing weighing) => (this.rows, this.foot, this.step, this.weighing) = (rows, foot, step, weighing);
 
     void Weighed()
     {
         int n = rows.Length;
-        least = new float[MostBands + 1, n];
-        came = new int[MostBands + 1, n];
+        weighing.of = this;
         for (int k = 0; k <= MostBands; k++)
-            for (int j = 0; j < n; j++) least[k, j] = k == 0 && j == 0 ? 0f : float.MaxValue;
+            for (int j = 0; j < n; j++) (weighing.least[k, j], weighing.came[k, j]) = (k == 0 && j == 0 ? 0f : float.MaxValue, 0);
         for (int i = 0; i < n; i++)
             for (int j = i + 1; j < n; j++) Weigh(i, j, Off(i, j));
     }
 
     void Weigh(int i, int j, float off)
     {
+        var (least, came) = (weighing.least, weighing.came);
         for (int k = 1; k <= MostBands; k++)
             if (least[k - 1, i] < float.MaxValue && least[k - 1, i] + off < least[k, j]) (least[k, j], came[k, j]) = (least[k - 1, i] + off, i);
     }
 
     int[] Rings(int bands)
     {
-        if (least == null) Weighed();
+        if (weighing.of != this) Weighed();
+        var (least, came) = (weighing.least, weighing.came);
         int n = rows.Length, used = bands;
         for (int k = bands; k > 0; k--)
             if (least[k, n - 1] <= least[used, n - 1]) used = k;
@@ -160,25 +170,60 @@ public sealed class AfarProfile
         return off;
     }
 
-    static Vector3[] Ring(Reach r, float y, bool eight)
+    static Vector3 Corner(Reach r, float y, bool eight, int k)
     {
-        if (!eight) return new[] { new Vector3(r.x1, y, r.z1), new Vector3(r.x1, y, r.z0), new Vector3(r.x0, y, r.z0), new Vector3(r.x0, y, r.z1) };
+        if (!eight) return new Vector3(k < 2 ? r.x1 : r.x0, y, k is 1 or 2 ? r.z0 : r.z1);
         float w = (r.x1 - r.x0) * Chamfer, d = (r.z1 - r.z0) * Chamfer;
-        return new[]
+        return k switch
         {
-            new Vector3(r.x1 - w, y, r.z1), new Vector3(r.x1, y, r.z1 - d), new Vector3(r.x1, y, r.z0 + d), new Vector3(r.x1 - w, y, r.z0),
-            new Vector3(r.x0 + w, y, r.z0), new Vector3(r.x0, y, r.z0 + d), new Vector3(r.x0, y, r.z1 - d), new Vector3(r.x0 + w, y, r.z1),
+            0 => new Vector3(r.x1 - w, y, r.z1),
+            1 => new Vector3(r.x1, y, r.z1 - d),
+            2 => new Vector3(r.x1, y, r.z0 + d),
+            3 => new Vector3(r.x1 - w, y, r.z0),
+            4 => new Vector3(r.x0 + w, y, r.z0),
+            5 => new Vector3(r.x0, y, r.z0 + d),
+            6 => new Vector3(r.x0, y, r.z1 - d),
+            _ => new Vector3(r.x0 + w, y, r.z1),
         };
     }
 
-    public AfarShape Shell(int bands, bool eight, float dots)
+    static int Sides(bool eight) => eight ? 8 : 4;
+
+    Vector3 Corner(int row, bool eight, int k) => Corner(rows[row], foot + row * step, eight, k);
+
+    bool Topped(int row) => Mathf.Min(rows[row].x1 - rows[row].x0, rows[row].z1 - rows[row].z0) > Thin;
+
+    public int[] Try(int bands, bool eight, AfarRoom room)
     {
+        room.Another();
         var rings = Rings(Mathf.Min(bands, rows.Length - 1));
-        var at = Array.ConvertAll(rings, r => Ring(rows[r], foot + r * step, eight));
+        int sides = Sides(eight);
+        for (int j = 0; j + 1 < rings.Length; j++)
+            for (int i = 0; i < sides; i++)
+            {
+                room.face[0] = Corner(rings[j], eight, i);
+                room.face[1] = Corner(rings[j], eight, (i + 1) % sides);
+                room.face[2] = Corner(rings[j + 1], eight, (i + 1) % sides);
+                room.face[3] = Corner(rings[j + 1], eight, i);
+                room.Face(4);
+            }
+        if (!Topped(rings[^1])) return rings;
+        for (int k = 0; k < sides; k++) room.face[k] = Corner(rings[^1], eight, k);
+        room.Face(sides);
+        return rings;
+    }
+
+    public AfarShape Shell(int[] rings, bool eight, float dots)
+    {
+        var at = Array.ConvertAll(rings, r =>
+        {
+            var ring = new Vector3[Sides(eight)];
+            for (int k = 0; k < ring.Length; k++) ring[k] = Corner(r, eight, k);
+            return ring;
+        });
         var s = new AfarShape(dots);
         s.Round(at[0].Length, rings.Length - 1, (i, j) => at[j][i], AfarShape.Hard);
-        var top = rows[rings[^1]];
-        if (Mathf.Min(top.x1 - top.x0, top.z1 - top.z0) > Thin) s.Add(AfarShape.Hard, at[^1]);
+        if (Topped(rings[^1])) s.Add(AfarShape.Hard, at[^1]);
         return s;
     }
 }

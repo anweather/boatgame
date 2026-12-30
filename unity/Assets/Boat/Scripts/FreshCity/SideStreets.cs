@@ -224,7 +224,7 @@ public sealed class SideStreets
             for (int k = 0; k < w.line.Count; k++) ends.Add(h.CellOf(w.Flat(k)));
         int reached = -1;
         var starts = from.SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => (h.CellOf(w.Flat(k)), 0f))).ToList();
-        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) || level.read.living.OnRoots(h.At(b)) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
+        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) || level.read.living.OnRoots(h.At(b)) || level.read.living.OnAStem((h.At(a) + h.At(b)) * 0.5f, LaneHalf + 0.3f) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
         {
             if (!ends.Contains(c)) return false;
             reached = c;
@@ -240,7 +240,7 @@ public sealed class SideStreets
         cells[0] = On(from, cells[0], out float ya);
         cells[cells.Count - 1] = On(to, cells[cells.Count - 1], out float yb);
         var link = new FreshWay { name = level.Recipe.RowName(lanes++ * 5 + 2, "Lane"), why = "joins rows that lay apart", rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf + 0.3f };
-        foreach (var p in FreshLines.Even(FreshLines.Eased(cells, 3), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
+        foreach (var p in FreshLines.Even(level.read.living.Eased(cells, 3, link.half), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
         level.Graded(link, 0.16f);
         return link;
     }

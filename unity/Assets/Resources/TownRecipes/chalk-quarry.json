@@ -1,7 +1,7 @@
 {
   "kind": "chalk-quarry",
   "name": "Whitepit",
-  "town": {"by": "quarry", "least": 320, "most": 700, "thing": "standing sarsen"},
+  "town": {"by": "quarry", "least": 320, "most": 700, "thing": "standing sarsen", "seeks": "wood"},
   "landing": {"shape": "round"},
   "market": {"square": {"shape": "yard", "length": 26, "wide": 18}, "hall": false, "radius": 9},
   "great": {
@@ -23,6 +23,7 @@
   "ways": [
     {"name": "Block Road", "from": "quay", "to": "market", "main": true, "why": "from the city, broad for the block carts"},
     {"name": "Face Street", "from": "market", "to": "thing", "main": true, "why": "to the face the stone is cut from"},
+    {"name": "Wedge Lane", "from": "market", "to": "fields", "afterLife": true, "why": "to the wood where wedges and rollers are cut"},
     {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the road to the city, down hill for the loaded cart"}
   ],
   "trades": [

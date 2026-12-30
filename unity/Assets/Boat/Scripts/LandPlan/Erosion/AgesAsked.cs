@@ -1,6 +1,6 @@
 using System;
 
-// What the long ages are asked (#1770): an island's ground on a square grid, how much of it may be worn, where the rain falls, for how many years, and how hard its rock is. A cell is in 256ths of a metre, a height in WaterCuts.One to a metre, shares in 256ths. Its rock lies in tilted beds, one hard in three, as lava and ash do, or level where the land says so, and what stands over capped is hard whatever its bed (a tableland's cap). Where widens is over nought a stream with widensFrom square metres of ground above it eats at its sides too, so its valley has a floor and its head opens to a bowl. How much higher than its hills are today the land stood when it was young (stoodOver, a share) is for whoever fills the ground.
+// What the long ages are asked (#1770): an island's ground on a square grid, how much of it may be worn, where the rain falls, for how many years, and how hard its rock is. A cell is in 256ths of a metre, a height in WaterCuts.One to a metre, shares in 256ths; strand is how much of a beach each place belongs to, asked only where the dirt stays. Its rock lies in tilted beds, one hard in three, as lava and ash do, or level where the land says so, and what stands over capped is hard whatever its bed (a tableland's cap). Where widens is over nought a stream with widensFrom square metres of ground above it eats at its sides too, so its valley has a floor and its head opens to a bowl. How much higher than its hills are today the land stood when it was young (stoodOver, a share) is for whoever fills the ground.
 public sealed class AgesAsked
 {
     public const int FirstSoil = WaterCuts.One, LeastLand = WaterCuts.One / 2, LiesTo = 16, HardStands = 370, SoftStands = 235, Bed = 15 * WaterCuts.One, Across = 110;
@@ -10,7 +10,10 @@ public sealed class AgesAsked
     public double hardCuts = 0.35, stoodOver;
     public float hardShare = 0.34f;
     public bool level;
-    public int[] ground, holds, rain;
+    public int[] ground, holds, rain, strand;
+    public bool dirtStays;
+    public int fromEast = 1, fromNorth;
+
     static readonly int[] Steps = { 24, 14, 9, 6 }, Share = { 48, 26, 18, 8 };
 
     public int StepsOf(int level) => Steps[Math.Min(level + 4 - levels, 3)];
@@ -36,6 +39,7 @@ public sealed class AgesAsked
 
     public void RainFrom(int east, int north)
     {
+        (fromEast, fromNorth) = (east, north);
         rain = new int[wide * wide];
         double half = wide / 2, longest = WaterCuts.Root((double)east * east + (double)north * north);
         for (int c = 0; c < rain.Length; c++)

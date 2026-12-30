@@ -11,9 +11,5 @@ public static class FarTownsKept
     public static string Saved => Loaded ?? Text?.Invoke() ?? "";
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-    public static void Reset()
-    {
-        Text = null;
-        Loaded = null;
-    }
+    public static void Reset() => (Text, Loaded) = (null, null);
 }

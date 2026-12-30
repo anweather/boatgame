@@ -29,22 +29,24 @@ public static class SameWorld
         new("city-houses-whole", "seven cities' houses in their own shape"),
         new("home-planted", "home's own woods"),
         new("trade", "the asks and the stall"),
+        new("asks-that-send", "the asks to go and see an island"),
         new("near-isle", "the near isle and its village"),
-        new("near-village-made", "the near village made again"),
+        new("near-village-made", "the near village made again"), new("valley-coast", "the valley isle's bays and capes"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
         new("old-land", "the other islands' hills worn by thousands of years of water"),
-        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"),
+        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"), new("sea-lion", "the sea lions, and the one that lies on your oars"),
         new("broken-cliffs", "the broken cliffs"),
         new("cliffs-in-layers", "the cliffs in the layers of their own rock"),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),
-        new("spire-isles", "the islands of spires"),
+        new("spire-isles", "the islands of spires"), new("castle-isle", "the island with the Japanese castle"),
         new("stem-isles", "the islands on a stem"),
         new("cut-isles", "the islands cut in two"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
+        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -53,6 +55,7 @@ public static class SameWorld
         new("village-weather", "the villages in all weathers"),
         new("song-in-pieces", "the old song's keepers", true),
         new("whales", "the whale half way"),
+        new("find-the-way", "the peg in the raft's rail and the streams' signs"),
         new("legends", "the giant bird and the glowing tracks"),
         new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
         new("dinosaurs", "the island of dinosaurs"),
@@ -62,7 +65,7 @@ public static class SameWorld
         new("town-storm", "the storm held beside a town", true),
         new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
-        new("sleeping-hill", "the sleeping hills"),
+        new("sleeping-hill", "the sleeping hills", true),
         new("hollow", "the city in the cave"),
         new("the-deep", "the city under the sea"),
         new("the-chair", "the chair in the Light"),
@@ -70,10 +73,12 @@ public static class SameWorld
         new("hollow-ways", "the two ways to the city in the cave"),
         new("the-third-note", "the third note of the city under the sea"),
         new("land-first", "the great cities made land first, and their islands"),
+        new("castle-town", "the castle town and its island"),
         new("life-first", "what grew on a city's island before its city"),
+        new("gravel-streams", "the streams' beds and the brooks in their notches"), new("dirt-stays", "what the water carried off the great cities' islands, on land and in the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
-        new("paved-streets", "the ground of the great cities' streets"),
+        new("paved-streets", "the ground of the great cities' streets"), new("squares-lived-in", "the great cities' squares and who is there"),
         new("aboard", "a start aboard the raft"),
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
@@ -88,6 +93,7 @@ public static class SameWorld
         new("chance-bag", "chances dealt in turn"),
         new("glow-held", "a rarer glow on the mast"),
         new("beach-fire", "fires on the beach"),
+        new("between-two", "things thrown and handed over, the hot coal and the long mast at home"),
         new("fire-in-a-pot", "the village's fire in the crew's hands"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("a-lamp-with-a-lid", "the lamps with a lid"),
@@ -97,15 +103,15 @@ public static class SameWorld
         new("somebody-knows", "the shores people tell of, and what lies half way"),
         new("three-cities", "where the three cities nobody has seen stand", true),
         new("hear-of-the-cities", "the first signs of the three far cities"),
-        new("hand-first", "somebody who raises a hand first"),
+        new("hand-first", "somebody who raises a hand first"), new("first-hour", "what home says and shows in the first hour"),
         new("sit-together", "time that runs by when all sit"),
+        new("leading-marks", "the marks one carries and plants"),
         new("left-safe", "lost rafts found on the shore"),
         new("pulled-up", "a raft that lies up on the sand"),
         new("first-squall-warns", "the first squall's signs"),
         new("first-day-waits", "the first day that waits for the raft"),
         new("undrawn", "the marks for what no city has drawn yet"),
     };
-
     public static readonly string[] TheHosts =
     {
         "made-islands", "slow-sun", "storms-at-home", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
@@ -114,20 +120,19 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "city-clothes", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
-        "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
+        "no-small-standins", "no-stripes", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "pool-start",
+        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
-
     public static readonly string[] ToolOwners = { "measure", "net" };
 
     public const string MadeIslands = "-made-islands";
@@ -141,7 +146,7 @@ public static class SameWorld
         return n + (ToolOwners.Contains(owner) ? 1 : 0);
     }
 
-    static bool Plain(string value) => !string.IsNullOrEmpty(value) && value.Length <= 40 && value[0] != '-' && value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or ':' or '-');
+    static bool Plain(string value) => !string.IsNullOrEmpty(value) && value.Length <= 40 && value[0] != '-' && value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or ':' or '@' or '-');
 
     static readonly SharedSwitch[] Starts = Same.Append(new SharedSwitch("made-islands", "the made islands")).ToArray();
 

@@ -68,6 +68,7 @@ faces WordsUnder.cs handed:Wanted,frame,Name,Words,Much words said, written unde
 # answered by the save (texts kept by whoever has them, written by whoever saves)
 faces AboardKept.cs handed:Text,Told,Loaded the text of the people carried over the sea, for the save and friends
 faces AsksKept.cs handed:Text,Loaded the text of the asks and coins, for the save
+faces BridgesSaid.cs how the castle town's drawbridges stand, as text, for friends and the save
 faces FarTownsKept.cs handed:Text,Loaded the text of what was brought to the three far towns
 faces KeepSoon.cs asking the keeper of the game to save soon
 faces NewHomeKept.cs handed:Text,Told,Lands,Loaded,Where the text of the new home's deeds
@@ -87,7 +88,7 @@ faces HeardHere.cs handed:byName small things' sounds asked for by name
 faces Hums.cs handed:answer,talking a person's murmur, handed to the sound
 faces Living.cs handed:here a place's people and things as an ear needs them
 faces ScarHeard.cs handed:StruckAt,StruckBy a fresh scar's sounds, and who last struck a gong
-faces Sounds.cs handed:answer,LandBetween,Stillness a sound asked for by name
+faces Sounds.cs handed:answer,LandBetween,stillness a sound asked for by name
 faces SungHere.cs handed:answer a sung line handed to the sound
 faces TownHeard.cs handed:Here a town's own sounds, handed over
 faces Walkers.cs handed:Heard,now whose feet may be heard

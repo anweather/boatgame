@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 
-// The floors an old island's streams have made (#1770): where a stream runs gently its valley is flat to either side, wider the more water comes down, with a terrace or two standing a man's height and more over it, the floors it had before it cut deeper; and where a steep brook comes out on gentle ground it has laid a fan. Heights are metres in double and the sums only + - x / and roots, the same everywhere.
+// The floors an old island's streams have made (#1770): where a stream runs gently its valley is flat to either side, wider the more water comes down, and bends up into its sides with no edge: a place lies as low as the lowest of the floors near it would have it, so that no step is left where two of them meet or a stream bends; and where a steep brook comes out on gentle ground it has laid a fan. Heights are metres in double and the sums only + - x / and roots, the same everywhere.
 public sealed class ValleyFloors
 {
-    public const double Gentlest = 0.05, Steepest = 0.15, FloorLeast = 5.0, FloorPerRoot = 0.062, FloorMost = 78.0, FloorFrom = 7.0, Riser = 5.0, Step = 2.6, Tread = 0.8, Wall = 0.8, Rises = 0.012, FillsMost = 1.6;
+    public const double Gentlest = 0.05, Steepest = 0.15, FloorLeast = 5.0, FloorPerRoot = 0.062, FloorMost = 78.0, FloorFrom = 7.0, Bends = 46.0, Wall = 0.8, Rises = 0.02, FillsMost = 1.6;
     public const double FanSteep = 0.15, FanGentle = 0.1, FanLeast = 34.0, FanPerRoot = 0.09, FanTall = 3.4, FanApart = 90.0;
     public const int FanLooks = 18;
 
@@ -13,6 +13,7 @@ public sealed class ValleyFloors
     readonly double cell;
     readonly StreamBeds beds;
     readonly int seed;
+    double[] least, level, within;
 
     public ValleyFloors(double[] h, int wide, double cell, StreamBeds beds, int seed)
     {
@@ -29,45 +30,36 @@ public sealed class ValleyFloors
 
     void Floors()
     {
-        var off = new double[h.Length];
-        var by = new int[h.Length];
-        for (int c = 0; c < off.Length; c++) (off[c], by[c]) = (double.MaxValue, -1);
-        for (int s = 0; s < beds.all.Count; s++)
-            for (int k = 0; k < beds.all[s].many; k += 2) Nearest(beds.all[s], k, s * 65536 + k, off, by);
+        (least, level, within) = ((double[])h.Clone(), new double[h.Length], new double[h.Length]);
+        for (int c = 0; c < h.Length; c++) (level[c], within[c]) = (double.MaxValue, double.MaxValue);
+        foreach (var b in beds.all)
+            for (int k = 0; k < b.many; k += 2) Lies(b, k);
         for (int c = 0; c < h.Length; c++)
         {
-            if (by[c] < 0) continue;
-            var b = beds.all[by[c] >> 16];
-            int k = by[c] & 65535;
-            double half = Half(b.water[k], b.slope[k] / 256.0), d = off[c] * half, reach = Reach(half);
-            if (d <= b.half[k] / 256.0 + cell) continue;
-            double level = (b.bed[k] + (double)b.bank[k]) / OldLand.Metre, ragged = half * (0.72 + 0.56 * PlainSums.Patch(seed + 71, c % wide * cell / 34.0, c / wide * cell / 34.0)), to = level + Profile(d, ragged);
-            if (h[c] > to) h[c] -= (h[c] - to) * (1.0 - PlainSums.Edge(reach * 0.65, reach, d));
-            else if (d < ragged) h[c] = Math.Min(to, h[c] + FillsMost);
+            if (least[c] < h[c]) h[c] = least[c];
+            else if (within[c] < 1.0) h[c] += Math.Min(level[c] - h[c], FillsMost) * (1.0 - PlainSums.Edge(0.5, 1.0, within[c]));
         }
     }
 
-    void Nearest(StreamBed b, int k, int named, double[] off, int[] by)
+    void Lies(StreamBed b, int k)
     {
-        double half = Half(b.water[k], b.slope[k] / 256.0);
+        double half = Half(b.water[k], b.slope[k] / 256.0), banks = (b.bed[k] + (double)b.bank[k]) / OldLand.Metre, reach = Reach(half);
         if (half < FloorFrom) return;
-        Near(b.x[k] / 256.0, b.y[k] / 256.0, Reach(half), (c, d) =>
+        Near(b.x[k] / 256.0, b.y[k] / 256.0, reach, (c, d) =>
         {
-            if (d / half >= off[c]) return;
-            off[c] = d / half;
-            by[c] = named;
+            double floor = half * (0.72 + 0.56 * PlainSums.Patch(seed + 71, c % wide * cell / 34.0, c / wide * cell / 34.0)), to = banks + Profile(d, floor);
+            level[c] = Math.Min(level[c], to);
+            within[c] = Math.Min(within[c], d / floor);
+            if (h[c] > to) least[c] = Math.Min(least[c], h[c] - (h[c] - to) * (1.0 - PlainSums.Edge(reach * 0.5, reach, d)));
         });
     }
 
-    static double Reach(double half) => half * (1.3 + 2.0 * Tread) + 26.0;
+    static double Reach(double half) => half * 2.2 + 44.0;
 
     static double Profile(double d, double floor)
     {
-        double up = Rises * d, first = floor, second = first + Riser + floor * Tread, third = second + Riser + floor * Tread * 0.6;
-        up += Step * PlainSums.Edge(first, first + Riser, d);
-        if (floor > 14.0) up += Step * PlainSums.Edge(second, second + Riser, d);
-        double from = floor > 14.0 ? third : second;
-        return up + Math.Max(0.0, d - from) * Wall;
+        double past = Math.Max(0.0, d - floor), bent = Math.Min(past, Bends);
+        return Rises * d + bent * bent * Wall / (2.0 * Bends) + (past - bent) * Wall;
     }
 
     void Near(double x, double y, double reach, Action<int, double> take)

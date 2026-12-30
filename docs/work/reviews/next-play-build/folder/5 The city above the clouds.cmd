@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+if not exist "save clouds" mkdir "save clouds"
+start "" "%~dp0Boat.exe" -aboard -city-above-the-clouds -new-game -start-hour 16.5 -day-minutes 96 -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clear-evening -no-stripes -not first-day-waits -save-folder "%~dp0save clouds" -logFile "%~dp0save clouds\walk.log"

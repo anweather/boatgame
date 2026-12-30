@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A kept town's talk as plain rules, on the machine that decides: where each of its people is now goes into the round (TalkRound), a stranger who comes to one of its edges has a hand held out to them before anything is said (Edge; once a day at each, let go after GivesUp seconds or when they walk off), and the greeting is said when they are near enough to take it or raise their own; what the crew did here goes into the book of what is spoken of. What it answers is told to every machine (TalkSent).
-public sealed class TownTalking
+public sealed class TownTalking : IRemembersTime
 {
     public const float HeldFrom = 4.6f, TakenWithin = 1.9f, LetGo = 7f, KeepersWithin = 8.5f;
     public const double GivesUp = 14.0;
@@ -24,6 +24,7 @@ public sealed class TownTalking
         this.told = told;
         this.folk = folk;
         this.book = book;
+        WentBack.Tells(this);
         round = new TalkRound(folk, told.settings) { book = book, meetsFirst = false, partAt = told.partAt };
         stands = new TalkStand[folk.people.Count];
         for (int i = 0; i < stands.Length; i++) stands[i].mood = TalkMood.Away;
@@ -32,6 +33,11 @@ public sealed class TownTalking
     public static Folk PeopleOf(TownTold told, Vector3 corner, IReadOnlyList<TownPerson>[] kept) => told == null ? null : new Folk(told.Town(corner, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.SelectMany(kept, k => k))));
 
     public IReadOnlyCollection<TalkSent> Open => open.Values;
+
+    public void ClockWentBack(double was, double now)
+    {
+        if (held is { } h) held = (h.who, h.to, h.edge, h.since - (was - now));
+    }
 
     public (int who, int to)? Held => held is { } h ? (h.who, h.to) : null;
 

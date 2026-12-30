@@ -65,7 +65,7 @@ float roughOf(vec2 p, float lod) {
   return h;
 }`;
 
-const marched = {
+export const marched = {
   vert: `
 uniform mat4 back;
 out vec3 way;
@@ -166,7 +166,7 @@ void main() {
 }`,
 };
 
-const laid = {
+export const laid = {
   vert: `void main() { gl_Position = vec4(vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0, 1.0, 1.0); }`,
   frag: `uniform highp sampler2D made;
 uniform vec2 screen;
@@ -177,7 +177,7 @@ void main() {
 }`,
 };
 
-const strip = {
+export const strip = {
   vert: `uniform mat4 seen;
 layout(location=0) in vec3 place;
 layout(location=1) in vec4 told_;
@@ -206,7 +206,7 @@ void main() {
 }`,
 };
 
-const net = {
+export const net = {
   vert: `uniform mat4 seen;
 uniform float clock, gustAt;
 layout(location=0) in vec3 place;
@@ -240,7 +240,7 @@ void main() {
 }`,
 };
 
-const kite = {
+export const kite = {
   vert: `uniform mat4 seen;
 uniform vec3 base, along, sideways, upward;
 uniform float size;
@@ -267,7 +267,7 @@ void main() {
 }`,
 };
 
-const string = {
+export const string = {
   vert: `uniform mat4 seen;
 uniform vec3 eye;
 layout(location=0) in vec3 place;

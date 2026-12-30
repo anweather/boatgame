@@ -140,7 +140,7 @@ public static class Drawn
         CliffsAsked asked = null;
         Time("what the cliffs spare", () => asked = CliffsHanded.Of(plan, world, heights, n, step, new List<Vector2>(), new List<Vector2>()));
         BrokenCliffs cliffs = null;
-        Time("cliffs", () => cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(BrokenCliffsStep.Folder, asked.rock), asked.kept, default, asked.page, asked.wet, null, on));
+        Time("cliffs", () => cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(BrokenCliffsStep.Folder, asked.rock), asked.kept, default, asked.page, asked.wet, null, null, on));
         Console.WriteLine($"{asked.kept.Count} spared, {cliffs.Fathomed} blocks, {cliffs.holes} squares");
     }
 

@@ -27,6 +27,8 @@ public sealed class BoatSharing
 
     public void ShowPeg(bool on) => boat.Helm.ShowPeg(on);
 
+    public void ShowRailPeg(int cut) => boat.Gear.RailPeg.Set(cut);
+
     public void ShowBatten(bool on) => boat.Gear.ShowBatten(on);
 
     public void ShowOrder(int order) => boat.Helm.ShowOrder(order);

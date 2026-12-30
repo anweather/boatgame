@@ -1,7 +1,7 @@
 using System;
 
 // An island worn by thousands of years of water (#1770): the rule of WaterCuts on a grid, solved from the sea upward (Braun and Willett 2013), so a step may be a thousand years long and a small nudge stays small. The ground is worn coarse first, then at half the cell, then at half again, what was worn laid each time under the island's own finer ground. The cells stand a little aside of their grid, or valleys would run along its lines. Whole numbers only (WaterCuts).
-public sealed class LongAges
+public sealed partial class LongAges
 {
     public const int Aside = 90, Links = 8;
     static readonly int[] StepX = { 1, 0, -1, 0, 1, -1, -1, 1 }, StepY = { 0, 1, 0, -1, 1, 1, -1, -1 };
@@ -51,6 +51,7 @@ public sealed class LongAges
             if (start[c] > 0) ground[c] = Math.Max(ground[c], Math.Min(start[c], AgesAsked.LeastLand));
             soil[c] = Between(soiled, had, c);
         }
+        if (asked.dirtStays) Finer(l, had);
         Lay(l);
         int steps = asked.StepsOf(l), years = asked.YearsOf(l);
         for (int s = 0; s < steps; s++) Step(years / steps);
@@ -111,6 +112,11 @@ public sealed class LongAges
         Drained();
         Gathered();
         Hardness();
+        if (asked.dirtStays)
+        {
+            Carried(years);
+            return;
+        }
         CutDown(years);
         if (asked.widens > 0) Widened(years);
         LaidDown(years);

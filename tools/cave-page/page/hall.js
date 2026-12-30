@@ -1,7 +1,7 @@
 // The test ground read back: its corners, triangles and what the place says of itself, and the game's rules set up in it: the skin a body meets, the grips, the ropes. The page and the tests both take it from here.
 import { CaveBody$, CaveBodyNumbers$, CaveFelt$, CaveGrip$, CaveHands$, CaveRope$, CaveSkin$, CaveTorch$, Vector3$ } from './rules.js';
 
-export const V = (a) => Vector3$.make_Single_Single_Single?.(Math.fround(a[0]), Math.fround(a[1]), Math.fround(a[2])) ?? Vector3$.make(...a.map(Math.fround));
+export const V = (a) => Vector3$.make_Single_Single_Single(...a.map(Math.fround));
 export const A = (v) => [v.x, v.y, v.z];
 
 export async function unpacked(told, parts) {

@@ -8,6 +8,8 @@ public sealed class FirstGround
     public LevelledTiles levelled;
     public StreamCells streams;
     public BankAndDitch bank;
+    public WaterLeft left;
+    public StreamRound round;
     public Vector2 quay, seaward;
     public float pier, pierHalf, underPier, sunk, stepsSunk, squareRim;
     public readonly List<LevelledTiles> towns = new();
@@ -16,9 +18,11 @@ public sealed class FirstGround
 
     public bool Holds(Vector2 p) => land.Holds(p);
 
-    public bool Wet(Vector2 p) => streams.Wet(p);
+    public bool Wet(Vector2 p) => round == null ? streams.Wet(p) : round.Wet(p, streams.Wet);
 
-    public float Height(Vector2 p) => bank == null ? Bare(p) : Bare(p) + bank.By(p);
+    public float Height(Vector2 p) => bank == null ? Bended(p) : Bended(p) + bank.By(p);
+
+    float Bended(Vector2 p) => round == null ? Bare(p) : round.Height(p, Bare);
 
     float Bare(Vector2 p)
     {

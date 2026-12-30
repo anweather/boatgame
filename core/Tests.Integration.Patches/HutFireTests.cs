@@ -34,7 +34,7 @@ public class HutFireTests
         {
             float t = s * set.StepSeconds;
             if (t < TorchBurns) foreach (int i in near) fire.HoldFlame(i);
-            fire.Step(rain, 0f, 0f);
+            fire.Step(new PatchAir(rain, 0f, Vector3.zero));
             if (float.IsPositiveInfinity(b.wallCaught) && set.CountOf(set.Caught, wall) > 0) b.wallCaught = t;
             if (float.IsPositiveInfinity(b.thatchCaught) && set.CountOf(set.Caught, thatch) > 0) b.thatchCaught = t;
             if (float.IsPositiveInfinity(b.roofGone) && set.CountOf(i => set.BurntShare(i) >= 1f, thatch) >= thatch.Count * RoofGoneAt) b.roofGone = t;
@@ -81,12 +81,12 @@ public class HutFireTests
         int lit = Enumerable.Range(wall.first, wall.Count).First(i => !weather.OpenToRain(i));
         Assert.IsTrue(set.Light(lit));
         int steps = Mathf.RoundToInt((set.Rules[PatchRule.RainDouses] + 1f) / set.StepSeconds);
-        for (int s = 0; s < steps; s++) fire.Step(1f, 0f, 0f);
+        for (int s = 0; s < steps; s++) fire.Step(new PatchAir(1f, 0f, Vector3.zero));
         Assert.IsTrue(weather.OpenToRain(lit), "with the thatch burnt through the wall is open to the sky");
         Assert.IsFalse(set.Burning(lit), "and the rain put it out");
         Assert.IsFalse(set.BurntThrough(lit), "before it burnt through");
         steps = Mathf.RoundToInt(set.Rules[PatchRule.RainDamps] / set.StepSeconds);
-        for (int s = 0; s < steps; s++) fire.Step(1f, 0f, 0f);
+        for (int s = 0; s < steps; s++) fire.Step(new PatchAir(1f, 0f, Vector3.zero));
         Assert.AreEqual(0, set.CountOf(i => !set.Open(i) && set.WetnessOf(i) == Wetness.Dry, wall), "every wall patch left is wet");
         TestContext.Out?.WriteLine($"{sheltered} of the wall's {wall.Count} patches under the thatch; with it burnt through, the lit one put out in {set.Rules[PatchRule.RainDouses]:0} s of rain and the wall wet");
     }

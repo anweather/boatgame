@@ -82,6 +82,19 @@ public class CityAfarTests
         }
     }
 
+    [Test, NonParallelizable]
+    public void ACitysShapesAreFoundWithLittleLeftForTheCollector()
+    {
+        const int Houses = 48;
+        const long MostAHouse = 7 << 20;
+        var asked = Enumerable.Range(0, Houses).Select(k => new CityAfar.Asked(House(k % 2 == 0 ? "rib house" : "kelp hut", 0, 100 + k), false)).ToList();
+        var city = new CityAfar(asked).Toned();
+        long from = GC.GetTotalAllocatedBytes(true);
+        city.Shaped();
+        Assert.That(city.made.Count, Is.EqualTo(Houses));
+        Assert.That((GC.GetTotalAllocatedBytes(true) - from) / Houses, Is.LessThan(MostAHouse), "bytes a house: the workers and the game's own thread wait on one lock for them");
+    }
+
     [Test]
     public void HousesAlikeShareWhatTheyWearAndStandOnTheirOwnFeet()
     {

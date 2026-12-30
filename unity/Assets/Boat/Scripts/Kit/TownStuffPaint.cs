@@ -125,6 +125,27 @@ public static class TownStuffPaint
         return Color.Lerp(new Color(0.66f, 0.58f, 0.58f, 1f), block, Ease(0.004f, 0.014f, s.off));
     }, runsOn: true);
 
+    public static readonly KitStuff DressedCourses = new("dressed courses", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
+    {
+        float grain = W(u, v, 256, 128, 9941), mid = W(u, v, 34, 17, 9942), broad = W(u, v, 5, 3, 9943), run = W(u, v, 46, 3, 9944);
+        var s = Coursed(u, v + 0.004f * (W(u, v, 14, 8, 9945) - 0.5f), 6, 6, 3.84f, 1.92f, 9946, 0.1f);
+        float c = (0.90f + 0.15f * U(s.a, s.b, 9947)) * (0.86f + 0.10f * mid + 0.09f * grain + 0.07f * broad) * (1f - 0.09f * Ease(0.62f, 0.9f, run)) * (1f - 0.09f * Ease(0.16f, 0f, s.fy));
+        c *= 1f - 0.16f * GrainPaint.Spots(u, v, 60, 30, 9948, 0.3f, 0.05f, 0.25f, 0.6f);
+        float warm = 0.055f * (U(s.a, s.b, 9949) - 0.35f);
+        return Color.Lerp(new Color(0.60f, 0.545f, 0.465f, 1f), new Color(c * (1f + warm), c, c * (1f - 1.5f * warm), 1f), Ease(0.003f, 0.012f, s.off + 0.004f * (grain - 0.5f)));
+    }, runsOn: true);
+
+    public static readonly KitStuff RoughCourses = new("rough courses", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
+    {
+        float bentU = u + 0.009f * (W(u, v, 30, 15, 9951) - 0.5f), bentV = v + 0.022f * (W(u, v, 24, 12, 9952) - 0.5f), grain = W(u, v, 220, 110, 9953), mid = W(u, v, 48, 24, 9954), broad = W(u, v, 4, 3, 9955);
+        var s = Coursed(bentU, bentV, 11, 8, 3.84f, 1.92f, 9956, 0.62f);
+        float own = U(s.a, s.b, 9957), c = (0.80f + 0.26f * own) * (0.80f + 0.17f * mid + 0.13f * grain + 0.09f * broad) * (1f + 0.12f * (Ease(0.4f, 0.95f, s.fy) - Ease(0.35f, 0f, s.fy)));
+        float hue = U(s.a, s.b, 9958), warm = hue > 0.74f ? 0.032f : hue < 0.25f ? -0.02f : 0.006f;
+        var stone = new Color(c * (1f + warm), c, c * (1f - 1.3f * warm), 1f);
+        var mortar = 0.90f + 0.12f * grain;
+        return Color.Lerp(new Color(0.76f * mortar, 0.715f * mortar, 0.64f * mortar, 1f), stone, Ease(0.004f, 0.018f, s.off + 0.010f * (mid - 0.5f)));
+    }, runsOn: true);
+
     public static readonly KitStuff SaltPlaster = new("salt plaster", GrainWay.Standing, 5.12f, 2.56f, 0, 1024, 512, (u, v) =>
     {
         float broad = W(u, v, 5, 3, 9901), mid = W(u, v, 22, 12, 9902), hand = W(u + 4f / 14f * v, v, 14, 44, 9903), grain = W(u, v, 256, 128, 9904), drip = Ease(0.6f, 0.86f, W(u, v, 60, 3, 9905));

@@ -1,0 +1,14 @@
+{
+    "name": "Boat.BetweenShown",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.Faces", "Boat.Fire", "Boat.LandPlan", "Boat.Sea", "Boat.Land", "Boat.Kit", "Boat.KitDrawn", "Boat.Between", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

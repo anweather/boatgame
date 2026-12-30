@@ -154,9 +154,12 @@ public partial class PauseMenu
         AboardKept.Loaded = save.carried;
         RuinKept.Loaded = save.ruin;
         WingHeld.Loaded = save.wings;
+        Shared.Between.loaded = save.between;
+        SeaLionKept.Now.loaded = save.seaLion;
         FairPlace.Opened();
         ShoresKept.Loaded = save.shores;
         FarTownsKept.Loaded = save.farTowns;
+        Shared.Bridges.loaded = save.bridges;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
@@ -197,6 +200,7 @@ public partial class PauseMenu
         if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
         if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
         LoadBoats(save);
+        BoatRailPeg.Load(save.railPegs);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved);
         yield return null;
 

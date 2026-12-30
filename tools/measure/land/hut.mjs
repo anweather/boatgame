@@ -45,7 +45,7 @@ async function walk(seconds, until) {
   }
   return said;
 }
-const state = async () => ev('var f = s.transform.position; var e = cam.position; return string.Format(inv, "{0} {1:0.00} {2:0.00} {3:0.00} {4} {5:0.00} {6:0.000} {7:0}", s.Pose, (new UnityEngine.Vector2(f.x - h.middle.x, f.z - h.middle.z)).magnitude, f.y - h.middle.y, e.y - f.y, v.Indoors(e), SeaSound.Sheltered, Muffle.Gain(SeaSound.Sheltered), Muffle.Cutoff(SeaSound.Sheltered));');
+const state = async () => ev('var f = s.transform.position; var e = cam.position; return string.Format(inv, "{0} {1:0.00} {2:0.00} {3:0.00} {4} {5:0.00} {6:0.000} {7:0}", s.Pose, (new UnityEngine.Vector2(f.x - h.middle.x, f.z - h.middle.z)).magnitude, f.y - h.middle.y, e.y - f.y, v.Indoors(e), NewSounds.Ears ? EarsHeard.Now.inside : SeaSound.Sheltered, NewSounds.Ears ? EarsHeard.Now.throughWalls : Muffle.Gain(SeaSound.Sheltered), NewSounds.Ears ? EarsHeard.Now.throughWallsHz : Muffle.Cutoff(SeaSound.Sheltered));');
 
 try {
   if (film) { rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true }); }
@@ -71,7 +71,8 @@ try {
   check(walkedIn && st[4] === 'True', `walked in from 5 m out: ${walkedIn ? `${tookIn.toFixed(1)} s` : 'did not get in'}; ${st[1]} m from the middle, the feet ${st[2]} m over the clearing (the floor ${0.1}), indoors ${st[4]}`);
   const head = await ev('return (h.middle.y + HutPlan.DoorHigh - (h.middle.y + HutPlan.FloorUp) - (cam.position.y - s.transform.position.y)).ToString("0.00", inv);');
   console.log(`     the eyes ${st[3]} m over the feet; the lintel ${head} m over the eyes at the threshold`);
-  check(Number(st[5]) > 0.9, `inside, the wind and rain dulled: sheltered ${st[5]}, gain ${st[6]} (${(20 * Math.log10(Number(st[6]))).toFixed(1)} dB), cut above ${st[7]} Hz`);
+  const ears = (await ev('return NewSounds.Ears;')) === 'True';
+  check(Number(st[5]) > 0.9 && Number(st[6]) < 0.9, `inside, the wind and rain dulled${ears ? ' as the new ears have it' : ''}: sheltered ${st[5]}, gain ${st[6]} (${(20 * Math.log10(Number(st[6]))).toFixed(1)} dB), cut above ${st[7]} Hz`);
 
   for (const yaw of [0, 90, 180, 270]) {
     await ev(`var target = h.middle + UnityEngine.Quaternion.Euler(0f, h.doorTo + ${yaw}f, 0f) * UnityEngine.Vector3.forward * 3f + up * 1.9f; s.TestLook(() => target); return 1;`);

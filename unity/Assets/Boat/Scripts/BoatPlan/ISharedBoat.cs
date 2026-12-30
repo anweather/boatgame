@@ -6,6 +6,7 @@ public interface ISharedBoat
     ulong Id { get; }
     void AskMoor(int post, float length, Vector3 top);
     void AskPeg(bool on);
+    void AskRailPeg(int cut);
     void AskBatten(bool on);
     void AskStep(ulong spareOn);
     void AskLash(ulong other, ulong spareOn);

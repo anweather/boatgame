@@ -70,6 +70,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_NO_STRIPES
             #pragma multi_compile_fragment _ SKY_CLEAR_EVENING
             #pragma multi_compile_fragment _ SKY_FLASH
             #pragma multi_compile_fragment _ SKY_STORM
@@ -487,6 +488,31 @@ Shader "Hidden/Boat/Cloud Pass"
                 [loop] for (int x = 0; x < wide.x; x++)
                     open = max(open, LOAD_TEXTURE2D(_CloudSolid, min(from + int2(x, y), most)).r == UNITY_RAW_FAR_CLIP_VALUE ? 1.0 : 0.0);
                 return open;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "LandLit"
+            Blend DstColor Zero
+            ZTest LEqual
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment LandLit
+            #include "LandLit.hlsl"
+
+            TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
+            TEXTURE2D(_LandLitSeen); SAMPLER(sampler_LandLitSeen);
+
+            float4 LandLit(Varyings i, out float depth : SV_Depth) : SV_Target
+            {
+                depth = UNITY_RAW_FAR_CLIP_VALUE;
+                float3 d = ViewDirection(i.uv);
+                if (d.y < 0.002) discard;
+                float cloud = LandLitBelly(SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0));
+                if (cloud <= 0.01) discard;
+                return float4(lerp(1.0, LandLitTint(d, SAMPLE_TEXTURE2D_LOD(_LandLitSeen, sampler_LandLitSeen, i.uv, 0).g * 1000.0), cloud), 1.0);
             }
             ENDHLSL
         }

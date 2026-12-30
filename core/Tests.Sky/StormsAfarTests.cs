@@ -252,4 +252,27 @@ public class StormsAfarTests
         Assert.That(Given(shader, "AfarWhole"), Is.LessThanOrEqualTo(Given(shader, "AfarMarchGoes")), "coming nearer the shape stays till the march is whole");
         Assert.That(Given(shader, "AfarMarchGone") - Given(shader, "AfarMarchGoes"), Is.GreaterThanOrEqualTo(4000f), "over kilometres, not at once");
     }
+
+    [Test]
+    public void AStormKeepsItsOwnShapeAsAnotherComesNearerThanIt()
+    {
+        var systems = Held(new Vector2(30000f, 0f), 0.8f);
+        systems.home.on = true;
+        systems.home.disc = new Storms.Disc { at = new Vector2(-30000f, 0f), size = 0.6f, storm = 1f, towers = 1f, key = 41 };
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        float Shape(Vector2 eye, bool east)
+        {
+            int many = StormsAfar.Find(systems, eye, Vector2.zero, into, life);
+            Assert.That(many, Is.EqualTo(2));
+            for (int k = 0; k < many; k++)
+                if (into[k].x > 0f == east) return life[k].w;
+            return float.NaN;
+        }
+        Vector2 toEast = new(5000f, 0f), toWest = new(-5000f, 0f);
+        Assert.That(Shape(toEast, true), Is.EqualTo(Shape(toWest, true)));
+        Assert.That(Shape(toEast, false), Is.EqualTo(Shape(toWest, false)));
+        Assert.That(Shape(toEast, false), Is.Not.EqualTo(Shape(toEast, true)), "each has its own");
+        string shader = System.IO.File.ReadAllText(System.IO.Path.Combine(Shaders(), "StormAfarShape.hlsl"));
+        Assert.That(shader, Does.Contain("s.slice = _StormAfarLife[k].w;"), "and the shader makes it from that");
+    }
 }

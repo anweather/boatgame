@@ -5,7 +5,7 @@
 #ifndef BOAT_STORM_RAIN
 #define BOAT_STORM_RAIN
 
-static const float RainLeads = 1100.0, RainFrays = 1500.0, RainFraysWide = 11000.0, RainStrandsWide = 5200.0, RainStrandsLong = 26000.0, RainThick = 0.0017, RainFootHigh = 1100.0;
+static const float RainLeads = 1100.0, RainFrays = 1500.0, RainFraysWide = 12000.0, RainStrandsWide = 5000.0, RainStrandsLong = 26000.0, RainThick = 0.0017, RainFootHigh = 1100.0;
 static const float RainFootSoft = 500.0, RainSprayHigh = 170.0;
 static const float RainMapFrom = 0.22, RainMapWhole = 0.72, RainStrandLeast = 0.1, RainSideLeast = 0.05, RainMiddleWide = 0.12, RainSideGone = 0.98;
 static const float RainAirAway = 90000.0, RainSpray = 0.3, RainGlows = 0.2, RainGlowForward = 0.62, RainGlowMost = 2.5;

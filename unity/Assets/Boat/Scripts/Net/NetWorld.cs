@@ -146,11 +146,21 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void RopeHand(int hands) => RopeHandRpc(hands);
     public void ThirdText(string text) => ThirdTextRpc(text);
     public void ThirdHummed(int hand, float ratio, float loud, double since) => ThirdHummedRpc(hand, ratio, loud, since);
+    public void Between(float[] said)
+    {
+        if (IsServer) BetweenToldRpc(said);
+        else BetweenAskedRpc(said);
+    }
+
     public void BasketSaid(float[] told) => BasketSaidRpc(told);
     public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
     public void DeepBellSaid(float[] told) => DeepBellSaidRpc(told);
     public void DeepBellPulled() => DeepBellPulledRpc();
+    public void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with) => TownDidRpc(town, what, stamp, at, with);
     public void PlaceText(string key, string text) => PlaceTextRpc(key, text);
+    public void BridgesText(string text) => BridgesTextRpc(text);
+    public void BridgeHand(int gate, int hands) => BridgeHandRpc(gate, hands);
+    public void SeaLionText(string text) => SeaLionTextRpc(text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -245,6 +255,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
 
     [Rpc(SendTo.NotServer)]
+    public void BetweenToldRpc(float[] said) => Shared.Between.heard?.Invoke(0, said);
+
+    [Rpc(SendTo.Server)]
+    public void BetweenAskedRpc(float[] said, RpcParams rpc = default) => Shared.Between.heard?.Invoke((int)rpc.Receive.SenderClientId, said);
+
+    [Rpc(SendTo.NotServer)]
     public void BasketSaidRpc(float[] told) => Shared.BasketTold?.Invoke(told);
 
     [Rpc(SendTo.Server)]
@@ -255,6 +271,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void DeepBellPulledRpc() => Shared.DeepBell.pulled?.Invoke();
+
+    [Rpc(SendTo.NotMe)]
+    public void TownDidRpc(Vector2 town, int[] what, double stamp, Vector3 at, float with) => Shared.Town.did?.Invoke(town, what, stamp, at, with);
 
     [Rpc(SendTo.NotServer)]
     public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
@@ -292,8 +311,17 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.NotMe)]
     public void ThirdHummedRpc(int hand, float ratio, float loud, double since, RpcParams rpc = default) => Shared.Third.heard?.Invoke((int)rpc.Receive.SenderClientId, hand, ratio, loud, since);
 
+    [Rpc(SendTo.NotServer)]
+    public void SeaLionTextRpc(string text) => Shared.SeaLion.told?.Invoke(text);
+
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
+
+    [Rpc(SendTo.NotServer)]
+    public void BridgesTextRpc(string text) => Shared.Bridges.told?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void BridgeHandRpc(int gate, int hands, RpcParams rpc = default) => Shared.Bridges.asked?.Invoke((int)rpc.Receive.SenderClientId, gate, hands);
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
@@ -637,6 +665,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         var things = LooseThings.Instance;
         if (things == null) return;
+        if (things.Rule != null)
+        {
+            if (loose.Count > 0) loose.Clear();
+            SharePulls();
+            return;
+        }
         int n = things.All.Count;
         bool same = loose.Count == n;
         for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].Value.id == things.All[i].Id;
@@ -654,6 +688,11 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                     || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f
                     || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = new ForceNetworkSerializeByMemcpy<LooseShared>(now);
             }
+        SharePulls();
+    }
+
+    void SharePulls()
+    {
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;
@@ -666,12 +705,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         var things = LooseThings.Instance;
         if (things == null) return;
         listed.Clear();
-        for (int i = 0; i < loose.Count; i++)
+        for (int i = 0; i < loose.Count && things.Rule == null; i++)
         {
             listed.Add(loose[i].Value.id);
             things.Follow(loose[i].Value);
         }
-        things.FollowGone(listed);
+        if (things.Rule == null) things.FollowGone(listed);
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;

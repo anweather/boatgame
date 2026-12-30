@@ -116,7 +116,8 @@ const vec4 _SeaSmallShiftA = vec4(0.0), _SeaSmallShiftB = vec4(0.0), _SeaFoamRec
 #define ddx dFdx
 #define ddy dFdy
 vec2 Wake(vec2 p, out float foam) { foam = 0.0; return vec2(0.0); }
-float Bubbles(vec2 p, float a) { return 0.0; }
+vec2 SeaNear(vec2 p) { return p; }
+float Bubbles(vec2 p, vec2 dx, vec2 dy, float a) { return 0.0; }
 ${game.surface}
 in vec3 at;
 in vec2 lean;
@@ -179,11 +180,13 @@ ${body}
 }`,
 });
 
+export const shadersOf = (small) => ({ surface: surface(small), spectrum: summed(game.spectrum, game.spectrumOf), step: summed('', game.stepOf), assemble: summed('', game.assembleOf) });
+
 export class SmallSea {
   constructor(gl, sea, small) {
     if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('no float pictures to sum the small waves in');
     this.squares = small ? 2 : 3;
-    Object.assign(this, { gl, sea, small, s: { spectrum: linked(gl, program(gl, summed(game.spectrum, game.spectrumOf)), true), step: linked(gl, program(gl, summed('', game.stepOf)), true), assemble: linked(gl, program(gl, summed('', game.assembleOf)), true) }, bare: gl.createVertexArray(), turn: 0 });
+    Object.assign(this, { gl, sea, small, s: Object.fromEntries(['spectrum', 'step', 'assemble'].map((n) => [n, linked(gl, program(gl, shadersOf(small)[n]), true)])), bare: gl.createVertexArray(), turn: 0 });
     const made = (inside, type, mips) => {
       const t = gl.createTexture(), into = gl.createFramebuffer(), more = mips && gl.getExtension('EXT_texture_filter_anisotropic');
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -243,7 +246,7 @@ export class SmallSea {
   }
 }
 
-const sheet = {
+export const sheet = {
   vert: `out vec2 uv;
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
@@ -292,7 +295,7 @@ void main() {
 }`.replace('in vec2 uv;', 'uniform float _Dark;\nin vec2 uv;'),
 };
 
-const adrift = {
+export const adrift = {
   vert: `uniform mat4 seen;
 uniform vec3 eye, across, upward, drift;
 uniform float clock, _SeaLevel, box_;
@@ -321,7 +324,7 @@ void main() {
 }`,
 };
 
-const bubble = {
+export const bubble = {
   vert: `uniform mat4 seen;
 uniform vec3 across, upward, eye;
 layout(location=0) in vec4 place;
@@ -372,7 +375,7 @@ export class Under {
     this.ways = this.waves.map(([x, z, k, a]) => Vector4$.make(x, z, k, a));
     this.phases = this.waves.map(() => Vector4$.make(0, 0, 0, 0));
     this.surge = [0, 1, 2].map(() => Vector4$.make(0, 0, 0, 0));
-    this.surface = linked(gl, program(gl, surface(small)), true);
+    this.surface = linked(gl, program(gl, shadersOf(small).surface), true);
     this.line = linked(gl, program(gl, sheet), true);
     this.laid();
     this.floats();

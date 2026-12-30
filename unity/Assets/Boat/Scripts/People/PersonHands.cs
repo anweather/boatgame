@@ -283,7 +283,9 @@ public static class PersonHands
                 break;
             }
             default:
-                HandsAboard.Lay(p, a, t);
+                if (HandsAtArms.Lays(a.hands)) HandsAtArms.Lay(p, a, t);
+                else if (HandsInTown.Lays(a.hands)) HandsInTown.Lay(p, a, t);
+                else HandsAboard.Lay(p, a, t);
                 break;
         }
         p.Solve();

@@ -51,11 +51,19 @@ public sealed class FreshPlots
         Homes(true);
         Homes(false);
         level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < Keeps));
-        if (!LashedGround.Of(Recipe)) _ = new FreshBanks(level, all.Concat(greens).ToList());
+        Finished(all.Concat(greens).ToList());
         LashedGround.GivenBack(level, all.Concat(greens));
         if (!DikeGrid.Of(Recipe)) return;
         panWork = PanWork.Of(level, all.Concat(greens).ToList(), hard, lane);
         pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(panWork.Select(p => p.stand)).Concat(new[] { hard, lane }.Where(p => p != null)).ToList()).pans);
+    }
+
+    void Finished(List<FreshPlot> standing)
+    {
+        if (LashedGround.Of(Recipe)) return;
+        if (!Recipe.ground.rock) WallsFaced.All(level, standing);
+        _ = new FreshBanks(level, standing);
+        if (!Recipe.ground.rock) _ = new LastWalls(level, standing);
     }
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()

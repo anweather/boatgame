@@ -63,7 +63,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.OfIsland(g.planting.pieces);
-        g.sheet = CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
+        g.sheet = CutLeaves.On ? IslandLeaves.Of(plan.planted.biome, plan.planted.living != null) : null;
         g.low = g.planting.squares;
         g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre, g.sheet);
         IslandPlantStand.Prepare(g.planting.pieces, g.sheet);
@@ -103,7 +103,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         var g = island.Of<Made>();
         var pieces = g.low.Low(x, z, only);
         BrokenCliffsStep.Seat(island, pieces);
-        if (g.wild != null) pieces.RemoveAll(p => g.wild.Bare(p.Local));
+        if (g.wild != null) pieces.RemoveAll(g.wild.Refuses);
         return pieces;
     }
 

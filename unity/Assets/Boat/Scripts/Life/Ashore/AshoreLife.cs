@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The animals of one island (#246): which herds it has and where, from its seed and size alone; the four steps a second in which they learn where the crew is; the few that a hand holds; and all of them written as one mesh for the eye that looks. Made on a worker; stepped and posed on one too.
-public sealed class AshoreLife
+public sealed class AshoreLife : IRemembersTime
 {
     public const float SecondFrom = 200f, ThirdFrom = 450f;
 
@@ -11,9 +11,10 @@ public sealed class AshoreLife
     public readonly List<AshoreHeld> held = new();
     public readonly Vector3?[] hands = new Vector3?[AshoreTrack.MostCrew];
 
-    public AshoreLife(AshoreGround ground, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish)
+    public AshoreLife(AshoreGround ground, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish, bool seaLions = false)
     {
         this.ground = ground;
+        WentBack.Tells(this);
         var may = AshoreTable.Of(ground.biome);
         var lives = new List<AshoreKind>();
         foreach (var m in may)
@@ -26,6 +27,13 @@ public sealed class AshoreLife
             if (made >= AshoreTable.Fewest(ground.radius)) break;
             if (!lives.Contains(m.kind) && ground.radius >= m.least && Settle(m.kind, hourSeconds, tall, toLand, toFish)) made++;
         }
+        if (seaLions && SeaLionRocks.Lives(ground)) SettleSeaLions();
+    }
+
+    void SettleSeaLions()
+    {
+        var rocks = SeaLionRocks.Make(ground, 0, ground.landing, 26f, 120f) ?? SeaLionRocks.Make(ground, 1, ground.landing, 18f, 260f);
+        if (rocks != null) herds.Add(rocks);
     }
 
     bool Settle(AshoreKind kind, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish)
@@ -66,8 +74,17 @@ public sealed class AshoreLife
         long tick = AshoreTrack.TickOf(now.clock);
         foreach (var h in herds) h.Step(tick, now, crew);
         for (int i = held.Count - 1; i >= 0; i--)
-            if (held[i].Over(now.clock)) held.RemoveAt(i);
+        {
+            bool notYet = wentBack && held[i].since > now.clock;
+            if (notYet && held[i].deed == AshoreDeed.Egg && !held[i].returned && herds[held[i].herd] is WalkingHerd geese) geese.eggs++;
+            if (notYet || held[i].Over(now.clock)) held.RemoveAt(i);
+        }
+        wentBack = false;
     }
+
+    volatile bool wentBack;
+
+    public void ClockWentBack(double was, double now) => wentBack = true;
 
     public AshoreHeld HeldOf(int herd, int k)
     {

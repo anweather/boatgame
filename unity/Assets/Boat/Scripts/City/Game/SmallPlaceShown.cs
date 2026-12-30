@@ -127,10 +127,10 @@ public sealed class SmallPlaceShown : MonoBehaviour
             LetFireGo();
             return;
         }
-        holdsFire = true;
-        Village.FireHeldElsewhere = true;
+        holdsFire = FireHeld.By(this, true, (eye - place.fires[0]).magnitude);
         var how = BonfireLight.WholeGathering;
         fireLight.intensity = SmallPlace.FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 7);
+        if (!holdsFire) return;
         FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(SmallPlace.FireSize), fireLight.color, SmallPlace.FireSize * how.bright, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
     }
@@ -139,7 +139,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
     {
         if (!holdsFire) return;
         holdsFire = false;
-        Village.FireHeldElsewhere = false;
+        FireHeld.By(this, false);
         FireLights.Drop(FireLights.VillageFire);
     }
 

@@ -11,7 +11,7 @@ public sealed class DarkPlace
     public Func<Vector3, Vector3> into;
     public SunBeam beam;
     public Func<SunThrown?> thrown;
-    public float opensTo = EyeOpens.Most, lampsWeigh = 1f, blackness;
+    public float opensTo = EyeOpens.Most, lampsWeigh = 1f, sunWeighs = 1f, blackness;
     public Func<Vector3, bool> owns;
     public float handShare = DarkPlaces.HandShare;
     public readonly float[] groups = new float[LaidCorner.Groups];

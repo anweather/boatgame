@@ -10,8 +10,8 @@ public class WetWeatherTests
     static WetWeather After(float seconds, float rain, float dry = 0f, float sun = 1f)
     {
         var w = new WetWeather();
-        for (float t = 0f; t < seconds; t += 1f) w = w.Then(new WetWeather.Air(rain, 0f, 0f), 0f, 1f);
-        for (float t = 0f; t < dry; t += 1f) w = w.Then(new WetWeather.Air(0f, sun, 4f), Drying(sun, 4f), 1f);
+        for (float t = 0f; t < seconds; t += 1f) w = w.Then(new WetWeather.Air(rain, 0f, Vector2.zero), 0f, 1f);
+        for (float t = 0f; t < dry; t += 1f) w = w.Then(new WetWeather.Air(0f, sun, Vector2.up * 4f), Drying(sun, 4f), 1f);
         return w;
     }
 
@@ -46,7 +46,7 @@ public class WetWeatherTests
     [Test]
     public void WhoComesLateSeesWhatWhoWasThereSees()
     {
-        WetWeather.Air Weather(double t) => new(Mathf.Clamp01(Mathf.Sin((float)(t / 700.0))), Mathf.Clamp01(Mathf.Cos((float)(t / 900.0))), 3f);
+        WetWeather.Air Weather(double t) => new(Mathf.Clamp01(Mathf.Sin((float)(t / 700.0))), Mathf.Clamp01(Mathf.Cos((float)(t / 900.0))), Vector2.up * 3f);
         double now = 20000.0;
         var late = WetWeather.At(now, Weather, Drying);
         var there = WetWeather.At(now - 3000.0, Weather, Drying);
@@ -61,7 +61,7 @@ public class WetWeatherTests
     public void TheDarkestCalmestNightDriesWithinWhatALatecomerLooksBackOn()
     {
         Assert.That(WetWeather.PoolGoes / Drying(0f, 0f), Is.LessThan(WetWeather.Memory));
-        WetWeather.Air Weather(double t) => new(t < 10000.0 ? 1f : 0f, 0f, 0f);
+        WetWeather.Air Weather(double t) => new(t < 10000.0 ? 1f : 0f, 0f, Vector2.zero);
         for (double after = 600.0; after <= 24000.0; after += 2600.0)
         {
             var there = new WetWeather();

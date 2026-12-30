@@ -1,0 +1,10 @@
+{
+ "brief": 564,
+ "branch": "bugfix/no-stripes-in-the-clouds",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/looks/no-stripes/the-bench-mended.jpg", "docs/research/looks/no-stripes/under-the-foot.jpg", "docs/research/looks/no-stripes/kinds.jpg"],
+ "wrong": ["two test limits are set anew because the old ones were measured with the wrong bench: near a storm 3,350 to 3,425 sums, level gaps 3.5 to 5 % and upright 0.1 to 1.2 %", "a shower's rim is still too sharp (red before too), not this cause", "at seven in the morning the wide sky is a little worse with the switch, 0.33 to 0.53 % of rows, cause not known", "the cloud on home's peak shows a faint screen of dots against a low sun", "not seen in the game, no milliseconds"],
+ "next": ["the PC looks at three places with and without -no-stripes, and times the village", "if yes: the only way, the switch out", "draw the pictures of #1814 again, they were made while the bench was wrong"],
+ "ask": null
+}

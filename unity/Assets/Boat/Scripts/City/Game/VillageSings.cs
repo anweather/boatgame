@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The old song at the home village's fire in the sailing world (behind -song-in-pieces; FireSung, SongInPlay): follows what is told of it, hands each line, and each breath before a line that does not come, to the sound a little ahead of its time, and says to the machine that decides how many are at the fire and whether it rains. Whoever is being talked to goes on talking.
-public sealed class VillageSings
+public sealed class VillageSings : IRemembersTime
 {
     public readonly FireSung shown;
     readonly HomeVillageAlive alive;
@@ -14,9 +14,19 @@ public sealed class VillageSings
     {
         this.alive = alive;
         this.talk = talk;
+        WentBack.Tells(this);
         shown = new FireSung(alive) { SingsAlone = line => SingersShown.MouthOf(line) };
         if (talk != null) talk.shown.Held = shown.Own;
         if (SongInPlay.Instance != null) SongInPlay.Instance.AtHome = _ => (AtTheFire(), alive.WetAt(alive.HourAt(now)));
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        began = double.NegativeInfinity;
+        if (!on) return;
+        on = false;
+        shown.BreaksOff(this.now);
+        SungHere.Hush();
     }
 
     int AtTheFire()

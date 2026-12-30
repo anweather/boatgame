@@ -8,9 +8,11 @@ public readonly struct FineArea
     public readonly float wide, deep, turn;
     public readonly bool grassy;
     public readonly int every;
+    public readonly bool alongBanks;
 
-    public FineArea(Vector2 centre, float wide, float deep, float turn, bool grassy = false, int every = 1)
+    public FineArea(Vector2 centre, float wide, float deep, float turn, bool grassy = false, int every = 1, bool alongBanks = false)
     {
+        this.alongBanks = alongBanks;
         this.every = every;
         this.grassy = grassy;
         this.centre = centre;
@@ -31,7 +33,7 @@ public readonly struct FineArea
 
 public sealed class FineGround
 {
-    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f, SheerFrom = 0.78f, SheerWithin = 0.1f;
+    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, BankGrass = 0.1f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f, SheerFrom = 0.78f, SheerWithin = 0.1f, FloorSquare = 12f;
     const int Salt = 7411;
 
     public delegate float Truth(Vector2 xz, out float coral, out float rock);
@@ -47,7 +49,7 @@ public sealed class FineGround
     readonly Dictionary<long, int> index = new();
     int side;
     float s;
-    bool turfed;
+    bool turfed, alongBanks;
 
     FineGround(int n, float step, float half)
     {
@@ -86,67 +88,114 @@ public sealed class FineGround
                     if ((!g.cells.Contains(j * n + i) || g.Every(j * n + i) > a.every) && a.Outside(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step)) - inside <= margin) g.Take(j * n + i, g.k % a.every == 0 ? a.every : 1);
         }
         g.turfed = true;
-        foreach (var a in areas) g.turfed &= a.grassy;
+        foreach (var a in areas) (g.turfed, g.alongBanks) = (g.turfed && a.grassy, g.alongBanks || a.alongBanks);
         g.Make(heights, coarse, centre, truth);
         g.Grassless(areas, centre);
         return g;
     }
 
-    void Make(float[] heights, System.Func<int, Color> coarse, Vector2 centre, Truth truth)
+    public static System.Func<int, Color> AskedOnce(System.Func<int, Color> of)
     {
-        side = (n - 1) * k + 1;
-        s = step / k;
-        var v = new List<Vector3>();
-        var c = new List<Color>();
-        var w = new List<float>();
-        var cn = new List<Vector3>();
-        var t = new List<int>();
+        var known = new Dictionary<int, Color>();
+        return k =>
+        {
+            if (!known.TryGetValue(k, out var colour)) known[k] = colour = of(k);
+            return colour;
+        };
+    }
+
+    sealed class Sown
+    {
+        public readonly List<(int cell, int a, int b, (int, int, int, int) posts)> at = new();
+        public readonly List<(int p, int q, int r, int d)> squares = new();
+        public readonly List<int> grid = new();
+    }
+
+    Sown Sow()
+    {
+        var sown = new Sown();
+        var ids = new int[(k + 1) * (k + 1)];
+        var posts = new Dictionary<int, int>();
+        int PostOf(int point)
+        {
+            if (posts.TryGetValue(point, out int known)) return known;
+            sown.grid.Add(point);
+            return posts[point] = sown.grid.Count - 1;
+        }
         foreach (int cell in Sorted())
         {
             int i = cell % n, j = cell / n;
             int every = Every(cell);
-            var at = new int[(k + 1) * (k + 1)];
+            var posted = (PostOf(cell), PostOf(cell + 1), PostOf(cell + n), PostOf(cell + n + 1));
             for (int b = 0; b <= k; b += every)
                 for (int a = 0; a <= k; a += every)
                 {
                     long key = (long)(j * k + b) * side + (i * k + a);
                     if (!index.TryGetValue(key, out int id))
                     {
-                        id = v.Count;
-                        index[key] = id;
-                        float u = a / (float)k, vv = b / (float)k;
-                        var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
-                        float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
-                        var cc = Color.Lerp(Color.Lerp(coarse(j * n + i), coarse(j * n + i + 1), u), Color.Lerp(coarse((j + 1) * n + i), coarse((j + 1) * n + i + 1), u), vv);
-                        var nn = Vector3.Lerp(Vector3.Lerp(Node(heights, i, j), Node(heights, i + 1, j), u), Vector3.Lerp(Node(heights, i, j + 1), Node(heights, i + 1, j + 1), u), vv);
-                        float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));
-                        float h = drawn;
-                        if (into > 0f)
-                        {
-                            float th = truth(centre + local, out float coral, out float rock);
-                            h = turfed ? th : Mathf.Lerp(drawn, th, into);
-                            cc = Color.Lerp(cc, new Color(coral, rock, cc.b, cc.a), into);
-                        }
-                        v.Add(new Vector3(local.x, h, local.y));
-                        c.Add(cc);
-                        w.Add(into);
-                        cn.Add(nn);
+                        index[key] = id = sown.at.Count;
+                        sown.at.Add((cell, a, b, posted));
                     }
-                    at[b * (k + 1) + a] = id;
+                    ids[b * (k + 1) + a] = id;
                 }
             for (int b = 0; b < k; b += every)
-                for (int a = 0; a < k; a += every)
-                {
-                    int p = at[b * (k + 1) + a], q = at[b * (k + 1) + a + every], r = at[(b + every) * (k + 1) + a], d = at[(b + every) * (k + 1) + a + every];
-                    t.Add(p); t.Add(r); t.Add(q);
-                    t.Add(q); t.Add(r); t.Add(d);
-                }
+                for (int a = 0; a < k; a += every) sown.squares.Add((ids[b * (k + 1) + a], ids[b * (k + 1) + a + every], ids[(b + every) * (k + 1) + a], ids[(b + every) * (k + 1) + a + every]));
+        }
+        return sown;
+    }
+
+    void Make(float[] heights, System.Func<int, Color> coarse, Vector2 centre, Truth truth)
+    {
+        side = (n - 1) * k + 1;
+        s = step / k;
+        var sown = Sow();
+        var (at, t, grid) = (sown.at, sown.squares, sown.grid);
+        var shown = new Color[grid.Count];
+        var stands = new Vector3[grid.Count];
+        GridRows.Each(grid.Count, p =>
+        {
+            shown[p] = coarse(grid[p]);
+            stands[p] = Node(heights, grid[p] % n, grid[p] / n);
+        });
+        var v = new Vector3[at.Count];
+        var c = new Color[at.Count];
+        var w = new float[at.Count];
+        var cn = new Vector3[at.Count];
+        void Corner(int id)
+        {
+            var (cell, a, b, (pa, pb, pc, pd)) = at[id];
+            int i = cell % n, j = cell / n;
+            float u = a / (float)k, vv = b / (float)k;
+            var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
+            float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
+            var cc = Color.Lerp(Color.Lerp(shown[pa], shown[pb], u), Color.Lerp(shown[pc], shown[pd], u), vv);
+            cn[id] = Vector3.Lerp(Vector3.Lerp(stands[pa], stands[pb], u), Vector3.Lerp(stands[pc], stands[pd], u), vv);
+            float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));
+            float h = drawn;
+            if (into > 0f)
+            {
+                float th = truth(centre + local, out float coral, out float rock);
+                h = turfed ? th : Mathf.Lerp(drawn, th, into);
+                cc = Color.Lerp(cc, new Color(coral, rock, cc.b, cc.a), into);
+            }
+            (v[id], c[id], w[id]) = (new Vector3(local.x, h, local.y), cc, into);
+        }
+        GridRows.Each(at.Count, Corner);
+        var corners = new int[t.Count * 6];
+        for (int m = 0; m < t.Count; m++)
+        {
+            var (p, q, r, d) = t[m];
+            bool level = alongBanks && Mathf.Abs(v[p].y - v[d].y) < Mathf.Abs(v[q].y - v[r].y);
+            (corners[m * 6], corners[m * 6 + 1], corners[m * 6 + 2]) = (p, r, level ? d : q);
+            (corners[m * 6 + 3], corners[m * 6 + 4], corners[m * 6 + 5]) = (level ? p : q, level ? d : r, level ? q : d);
         }
         Joined(v);
-        verts = v.ToArray();
-        colors = c.ToArray();
-        worked = w.ToArray();
-        tris = t.ToArray();
+        (verts, colors, worked, tris) = (v, c, w, corners);
+        Leaning(cn);
+    }
+
+    void Leaning(Vector3[] coarse)
+    {
         normals = new Vector3[verts.Length];
         for (int m = 0; m < tris.Length; m += 3)
         {
@@ -156,16 +205,18 @@ public sealed class FineGround
             normals[tris[m + 2]] += e;
         }
         earth = new float[verts.Length];
+        float bankGrass = alongBanks ? BankGrass : 0f;
         for (int m = 0; m < normals.Length; m++)
         {
             var own = normals[m].normalized;
-            earth[m] = turfed ? 0f : worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - own.y) / (EarthFrom - EarthAll)));
-            normals[m] = Vector3.Lerp(cn[m], own, worked[m]).normalized;
+            earth[m] = turfed ? 0f : worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - bankGrass - own.y) / (EarthFrom - EarthAll)));
+            if (alongBanks) earth[m] *= 1f - Mathf.Clamp01(colors[m].g * 1.5f);
+            normals[m] = Vector3.Lerp(coarse[m], own, worked[m]).normalized;
             colors[m].b = Mathf.Max(colors[m].b, earth[m]);
         }
     }
 
-    void Joined(List<Vector3> v)
+    void Joined(Vector3[] v)
     {
         foreach (int cell in wider.Keys)
         {
@@ -188,20 +239,39 @@ public sealed class FineGround
         }
     }
 
+    static Dictionary<(int, int), List<FineArea>> FloorsBySquare(IReadOnlyList<FineArea> areas)
+    {
+        var floors = new Dictionary<(int, int), List<FineArea>>();
+        foreach (var a in areas)
+        {
+            if (a.grassy) continue;
+            float round = new Vector2(a.wide, a.deep).magnitude * 0.5f + Step;
+            int i0 = Square(a.centre.x - round), j0 = Square(a.centre.y - round), wide = Square(a.centre.x + round) - i0 + 1, deep = Square(a.centre.y + round) - j0 + 1;
+            for (int k = 0; k < wide * deep; k++)
+            {
+                var square = (i0 + k % wide, j0 + k / wide);
+                if (!floors.TryGetValue(square, out var here)) floors[square] = here = new List<FineArea>();
+                here.Add(a);
+            }
+        }
+        return floors;
+    }
+
     void Grassless(IReadOnlyList<FineArea> areas, Vector2 centre)
     {
         grassless = new float[verts.Length];
-        var floors = new List<FineArea>();
-        foreach (var a in areas)
-            if (!a.grassy) floors.Add(a);
-        for (int m = 0; m < verts.Length; m++)
+        var floors = FloorsBySquare(areas);
+        GridRows.Each(verts.Length, m =>
         {
             float on = 0f;
             var world = centre + new Vector2(verts[m].x, verts[m].z);
-            foreach (var a in floors) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
+            if (floors.TryGetValue((Square(world.x), Square(world.y)), out var here))
+                foreach (var a in here) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
             grassless[m] = Mathf.Max(turfed ? Mathf.Clamp01((SheerFrom - normals[m].y) / SheerWithin) : earth[m] * (1f - LipGrass * Lip(m)), on);
-        }
+        });
     }
+
+    static int Square(float at) => Mathf.FloorToInt(at / FloorSquare);
 
     public float Lip(int m)
     {

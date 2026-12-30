@@ -3,9 +3,9 @@ using System.Collections.Generic;
 // What somebody in a village can be seen doing, each by a name and as data: how the body rests (standing, on a seat, on the ground, down on the heels, lying asleep, going), the move laid over it if one of the moves is it, else what the hands do by themselves (PersonHands), what each hand has in it, the look on the face, and whether the eyes are on the work. PersonActing lays one on a body at any second of it; the crowd's baked frames are the same acts (CrowdBake).
 public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go, Lying, Curled, Back }
 
-public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft, Offer, Pot, PotHigh, PassLeft, PassRight, BowlUp, Steady, Rail, RailHard, Point, Curl, Asleep, Nods, Hug, HangLeft, HangRight, GivesArm, TakesArm, Bears, Neck, Wade, Line, Rungs, Load, Strike, Tow, Climb, Pay, Lantern, Lamp, PotClose, BlowsLow }
+public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft, Offer, Pot, PotHigh, PassLeft, PassRight, BowlUp, Steady, Rail, RailHard, Point, Curl, Asleep, Nods, Hug, HangLeft, HangRight, GivesArm, TakesArm, Bears, Neck, Wade, Line, Rungs, Load, Strike, Tow, Climb, Pay, Lantern, Lamp, PotClose, BlowsLow, Guard, Loose, Staff, Pail, Tote }
 
-public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut, FirePot, CookPot, NetRoll, Comb, BirdBasket, Bundle, SailSpread, Lamp, MatRoll, Frond, Lantern, SailRoll, Chest, Blanket, BlanketOnTheSide }
+public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut, FirePot, CookPot, NetRoll, Comb, BirdBasket, Bundle, SailSpread, Lamp, MatRoll, Frond, Lantern, SailRoll, Chest, Blanket, BlanketOnTheSide, Spear, Bow, Kettle, Quiver, Rake, Crook, Staff, LampStaff, Paddle, Pail, Coil, Plank, Bale, TownBasket, HandLamp, Tool, Tray }
 
 public sealed class PersonAct
 {
@@ -17,7 +17,7 @@ public sealed class PersonAct
     public float seconds, movesSeat = -1f, stride = 1f, stoops, leans;
     public FaceShape look = FaceShape.Smile;
     public float much = 0.2f;
-    public bool speaks, atWork, child, once;
+    public bool speaks, atWork, child, once, grounds;
 
     public bool Seated => posture is Posture.Seat || movesSeat >= 0f;
 }
@@ -155,6 +155,8 @@ public static class PersonActs
         Add(new PersonAct { name = "a jar on the head, standing", posture = St, hands = HandJob.Jar, thing = PersonThing.Jar, seconds = Rests, much = 0.25f });
         Add(new PersonAct { name = "asleep on the back, lying", posture = Posture.Lying, seconds = 8f, look = FaceShape.Blink, much = 1f });
         Add(new PersonAct { name = "asleep on the side, lying", posture = Posture.Lying, hands = HandJob.HugKnees, seconds = 8f, look = FaceShape.Blink, much = 1f });
+        foreach (var a in ActsAtArms.Rows()) all[a.name] = a;
+        foreach (var a in ActsInTown.Rows()) all[a.name] = a;
         foreach (var a in ActsAboard.Rows())
         {
             all[a.name] = a;

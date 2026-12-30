@@ -57,8 +57,9 @@ public sealed class FindsLying : MonoBehaviour
     void Draw(Lying l)
     {
         l.drawn = new GameObject("Left here: " + l.find);
-                l.drawn.transform.SetPositionAndRotation(l.at, l.turn);
+        l.drawn.transform.SetPositionAndRotation(l.at, l.turn);
         draws?.Invoke(l.drawn.transform, l.find);
+        OwnMeshes.Keep(l.drawn.transform);
     }
 
     public bool Looked(Transform eye, float reach, out Lying found, out Vector3 at)

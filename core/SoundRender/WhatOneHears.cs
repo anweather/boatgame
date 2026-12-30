@@ -32,6 +32,7 @@ public static class WhatOneHears
         new(HeardHere.Ferns, HearingPlace.JungleDay, HearingPlace.JungleDusk, 18f, 60f),
         new(HeardHere.SealBreath, HearingPlace.SeaDay, HearingPlace.SeaNight, 25f, 90f),
         new(HeardHere.SealMoan, HearingPlace.SeaDay, HearingPlace.SeaNight, 180f, 420f),
+        new(HeardHere.SeaLionBark, HearingPlace.SeaDay, HearingPlace.SeaNight, 200f, 560f),
         new(HeardHere.Canoe, HearingPlace.SeaDay, HearingPlace.SeaNight, 60f, 230f),
         new(HeardHere.CaskBumps, HearingPlace.SeaDay, HearingPlace.SeaNight, 10f, 45f),
         new(HeardHere.CaskRolls, HearingPlace.SeaDay, HearingPlace.SeaNight, 8f, 40f),

@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class StormAtHomeInPlay : MonoBehaviour
 {
     public const int HourRow = 416;
-    public const float LooksEvery = 2f, LooksBack = 60f, JustBefore = 20f;
+    public const float LooksEvery = 2f, JustBefore = 20f;
 
     public static bool LiesLow { get; private set; }
 
@@ -54,10 +54,7 @@ public sealed class StormAtHomeInPlay : MonoBehaviour
         }
         var low = Low(IslandPlan.Home(seed));
         LiesLow = low.Count > 0;
-        double takes = StormTakes.At(front);
-        if (!LooseThings.Keeper || done == front.key || clock < takes) return;
-        done = front.key;
-        if (clock < takes + LooksBack) Take(seed, IslandPlan.Home(seed), low);
+        if (LooseThings.Keeper && StormTakes.Due(ref done, front, clock)) Take(seed, IslandPlan.Home(seed), low);
     }
 
     static List<Loose> Low(IslandPlan home)

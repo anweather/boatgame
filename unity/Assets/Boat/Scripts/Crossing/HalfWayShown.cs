@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What lies half way to a shore, in the sailing world (SomebodyKnows' book; HalfWayShapes, SealsAt, SeaBirds): made when the eye comes within ShownFrom and let go past it. The rock is solid and its seals go down as a boat comes; the mast stands on its ship, whose hatch a swimmer can reach; the cask and the canoe ride the water; gulls wheel over their shoal and fish turn under it. An empty hand that looks at one within reach and closes does what a hand would (SomebodyKnows.Hand): nothing is written about any of it. The canoe in tow follows its boat's stern on a line, worked out by each machine from that boat.
-public sealed class HalfWayShown : MonoBehaviour
+public sealed class HalfWayShown : MonoBehaviour, IRemembersTime
 {
     public const float ShownFrom = 2400f, LetGoPast = 2800f, FishTo = 60f, HandWithin = 14f, OverTheSide = 1.6f, Line = 6f, SplashesTo = 250f;
     const int Fishes = 60;
@@ -35,6 +35,17 @@ public sealed class HalfWayShown : MonoBehaviour
 
     static readonly int SwimId = Shader.PropertyToID("_FishSwim"), BackId = Shader.PropertyToID("_Back"), BellyId = Shader.PropertyToID("_Belly");
 
+    void OnEnable() => WentBack.Tells(this);
+
+    public void ClockWentBack(double was, double now)
+    {
+        foreach (var s in shown.Values)
+        {
+            s.heardTo = double.PositiveInfinity;
+            System.Array.Clear(s.fell, 0, s.fell.Length);
+        }
+    }
+
     static string What(Shown s) => HalfWay.Things[s.of.thing];
 
     void LateUpdate()
@@ -65,7 +76,7 @@ public sealed class HalfWayShown : MonoBehaviour
         }
         foreach (int k in gone)
         {
-            Destroy(shown[k].root.gameObject);
+            KitDrawn.Gone(shown[k].root);
             shown.Remove(k);
         }
         if (me != null) wasClosed = me.HandClosed;

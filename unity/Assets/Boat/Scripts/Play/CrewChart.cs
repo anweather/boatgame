@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there (a line on the chart each, or their own while aboard none, #1665), a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) is written when it is asked for and the chart has changed since (Changes: the chart's own Version, and what the companies say), and goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart); an older save's one track is given to the boat the crew was last on (GiveTheOldTrack). ArrowOf says whose way the arrow shows, HolderOf whose eyes the sheet is seen by. With -no-arrow-at-sea (#1670) every look goes by the crew's companies (ChartCrew), and what each knows follows the chart in its text; without it nothing of that is made. Redrawn raises the sheet's re-inking (ChartSheet).
+// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there (a line on the chart each, or their own while aboard none, #1665), a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) is written when it is asked for and the chart has changed since (Changes: the chart's own Version, and what the companies say), and goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart); an older save's one track is given to the boat the crew was last on (GiveTheOldTrack). ArrowOf says whose way the arrow shows, HolderOf whose eyes the sheet is seen by. With -no-arrow-at-sea (#1670) every look goes by the crew's companies (ChartCrew), and what each knows follows the chart in its text; without it nothing of that is made. Redrawn raises the sheet's re-inking (ChartSheet). Whoever may not know of it reads the chart, and who holds it up, off ChartInPlay.
 public class CrewChart : MonoBehaviour
 {
     public const int ChartRows = 900;
@@ -56,6 +56,9 @@ public class CrewChart : MonoBehaviour
             nameKnown = at => Instance != null && Instance.Chart != null && Instance.Chart.learned.ContainsKey(Chart.KeyOf(at)),
             charted = AsItIsNow,
         };
+        ChartInPlay.Here.Now = () => Instance != null ? Instance.Chart : null;
+        ChartInPlay.Here.Held = Holding;
+        ChartInPlay.Here.Asked = null;
         var go = new GameObject("Crew chart");
         go.AddComponent<CrewChart>();
         go.AddComponent<ChartSheet>();
@@ -197,6 +200,19 @@ public class CrewChart : MonoBehaviour
             eyes.Clear();
         }
         Chart.Fleet(Slowest());
+        var things = LeadingMarks.On ? LooseThings.Instance : null;
+        if (things != null) Leads(things.Leading());
+    }
+
+    readonly List<Vector2> stand = new();
+
+    void Leads(List<LeadingLine> lines)
+    {
+        stand.Clear();
+        if (Sailor.Mine != null) stand.Add(World.Of(CrewChartFeed.Flat(Sailor.Mine.transform.position)));
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) stand.Add(World.Of(CrewChartFeed.Flat(c.Feet)));
+        Chart.Leads(lines, stand, LeadingMarks.FoundWithin);
     }
 
     void Write()
@@ -307,6 +323,13 @@ public class CrewChart : MonoBehaviour
     }
 
     static Boat BoatOf(IShared mate) => !mate.InWater && mate is IMate m ? m.OnBoat : null;
+
+    static IEnumerable<(int who, Vector3 feet)> Holding()
+    {
+        if (Sailor.Mine is { ChartUp: true } me) yield return (Shared.Me, me.transform.position);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c is IMate { ChartUp: true }) yield return (c.Who, c.Feet);
+    }
 
     static IMate MateHolding(out bool mine)
     {

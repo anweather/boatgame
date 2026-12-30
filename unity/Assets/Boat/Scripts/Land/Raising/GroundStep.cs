@@ -12,7 +12,7 @@ public sealed partial class GroundStep : RaisingStep
         public DrawnTile[][] drawn;
         public Mesh[] solids;
         public Mesh mesh, far, fine;
-        public Renderer farPart;
+        public Renderer farPart, finePart;
         public IJoinedDrawn joined;
         public System.Action letJoinedGo;
         public readonly List<Renderer> squareParts = new();
@@ -88,23 +88,24 @@ public sealed partial class GroundStep : RaisingStep
                 var tile = drawn[k][l] = new DrawnTile { tris = piece.tris, bounds = bounds };
                 if (island.looks != null) tile.packedLooks = System.Array.ConvertAll(piece.corners, c => LookedAt(island, c));
                 else tile.packed = System.Array.ConvertAll(piece.corners, c => PackedAt(island, c));
-                if (l == 0) Celled(tile, g.bare);
+                if (l == 0) Celled(tile, g.bare, island.Of<UnderfootStep.Made>().gravel);
             }
             square.levels.Clear();
         });
         return drawn;
     }
 
-    static void Celled(DrawnTile tile, UnderfootBare bare = null)
+    static void Celled(DrawnTile tile, UnderfootBare bare = null, GravelFine gravel = null)
     {
+        var streamed = GravelFine.CellsOf(gravel);
         if (!UnderfootLook.On || tile.tris.Length == 0) return;
         if (bare != null && tile.packed is { } corners)
         {
             var at = System.Array.ConvertAll(corners, p => p.position);
-            tile.cells = UnderfootCells.Sort(at, tile.tris, bare.Among(at, System.Array.ConvertAll(corners, p => p.normal), System.Array.ConvertAll(corners, p => p.color)));
+            tile.cells = UnderfootCells.Sort(at, tile.tris, bare.Among(at, System.Array.ConvertAll(corners, p => p.normal), System.Array.ConvertAll(corners, p => p.color)), streamed);
             return;
         }
-        tile.cells = UnderfootCells.Sort(tile.packedLooks != null ? System.Array.ConvertAll(tile.packedLooks, p => p.position) : System.Array.ConvertAll(tile.packed, p => p.position), tile.tris);
+        tile.cells = UnderfootCells.Sort(tile.packedLooks != null ? System.Array.ConvertAll(tile.packedLooks, p => p.position) : System.Array.ConvertAll(tile.packed, p => p.position), tile.tris, null, streamed);
     }
 
     static Packed PackedAt(RaisedIsland island, int k) => new() { position = island.verts[k], normal = island.normals[k], color = island.colors[k] };
@@ -140,7 +141,7 @@ public sealed partial class GroundStep : RaisingStep
         return mesh;
     }
 
-    static (LandLevels of, DrawnTile[] tile) DrawnOf(GroundPoints points, int k)
+    static (LandLevels of, DrawnTile[] tile) DrawnOf(GroundPoints points, GravelFine gravel, int k)
     {
         var square = points.SquareOf(k);
         if (square == null) return default;
@@ -152,7 +153,7 @@ public sealed partial class GroundStep : RaisingStep
             packedLooks = points.Looked ? System.Array.ConvertAll(piece.corners, c => LookedAt(square.points[c])) : null,
             packed = points.Looked ? null : System.Array.ConvertAll(piece.corners, c => new Packed { position = square.points[c].position, normal = square.points[c].normal, color = square.points[c].color }),
         }).ToArray();
-        Celled(tile[0]);
+        Celled(tile[0], null, gravel);
         square.of.levels.Clear();
         return (square.of, tile);
     }
@@ -237,6 +238,7 @@ public sealed partial class GroundStep : RaisingStep
             g.fine.RecalculateBounds();
             var fine = RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material);
             island.near.Add(fine);
+            g.finePart = fine;
             UnderfootStep.Ground(island, fine, g.fine, g.skinCells);
             g.solids[^1] = g.fine;
         }
@@ -246,7 +248,8 @@ public sealed partial class GroundStep : RaisingStep
         {
             var shown = island.Of<LandShownStep.Made>();
             int count = g.points?.Squares ?? g.drawn.Length;
-            var ahead = g.points != null ? new MadeAhead<(LandLevels of, DrawnTile[] tile)>(count, SquaresAhead, k => DrawnOf(g.points, k)) : null;
+            var gravel = island.Of<UnderfootStep.Made>().gravel;
+            var ahead = g.points != null ? new MadeAhead<(LandLevels of, DrawnTile[] tile)>(count, SquaresAhead, k => DrawnOf(g.points, gravel, k)) : null;
             bool looked = g.points?.Looked ?? g.drawn[0][0].packedLooks != null;
             IFarShapes far = looked ? new FarShapesOf<PackedLooks>(t => t.packedLooks, LayoutWithLooks) : new FarShapesOf<Packed>(t => t.packed, Layout);
             g.joined = far.Drawn;

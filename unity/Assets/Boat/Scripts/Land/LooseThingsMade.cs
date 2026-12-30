@@ -20,7 +20,7 @@ public partial class LooseThings
         x.GotAt = GameClock.World;
         x.Solid = t.GetComponent<Collider>();
         All.Add(x);
-        FadeBySize(t.gameObject);
+        FadeBySize(t.gameObject, kind);
         return x;
     }
 
@@ -33,12 +33,12 @@ public partial class LooseThings
         return Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
     }
 
-    static void FadeBySize(GameObject thing)
+    static void FadeBySize(GameObject thing, LooseKind kind)
     {
         var drawn = thing.GetComponentsInChildren<MeshRenderer>();
         if (drawn.Length == 0) return;
         float size = SizeOf(thing);
-        SmallStandIns.Fade(thing, System.Array.ConvertAll<MeshRenderer, Renderer>(drawn, r => r), size, SmallLevels.LineOf(size));
+        SmallStandIns.Fade(thing, System.Array.ConvertAll<MeshRenderer, Renderer>(drawn, r => r), size, kind == LooseKind.MarkPole ? LeadingMarks.DrawnPole : kind == LooseKind.MarkStone ? LeadingMarks.DrawnStone : SmallLevels.LineOf(size));
     }
 
     static bool KitDrawn(Transform thing, System.Func<Transform, Transform> draw)
@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Lamp ? MakeLamp(id, at, turn) : kind == LooseKind.LidLamp ? MakeLidLamp(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : kind == LooseKind.Parcel ? MakeParcel(id, at, turn) : kind is LooseKind.BlueKite or LooseKind.SaltCake ? MakeGiven(kind, id, at, turn) : FoundThings.Is(kind) ? MakeFound(kind, id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Lamp ? MakeLamp(id, at, turn) : kind == LooseKind.LidLamp ? MakeLidLamp(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : Pails.Is(kind) ? MakePail(kind, id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : kind == LooseKind.Parcel ? MakeParcel(id, at, turn) : kind is LooseKind.MarkPole or LooseKind.MarkStone ? MakeMark(kind, id, at, turn) : kind is LooseKind.BlueKite or LooseKind.SaltCake ? MakeGiven(kind, id, at, turn) : FoundThings.Is(kind) ? MakeFound(kind, id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Lamp || kind is (int)LooseKind.BlueKite or (int)LooseKind.SaltCake;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Lamp || kind is (int)LooseKind.BlueKite or (int)LooseKind.SaltCake or (int)LooseKind.MarkPole or (int)LooseKind.MarkStone || Pails.Is((LooseKind)kind);
 
     static Material Wood()
     {
@@ -363,6 +363,7 @@ public partial class LooseThings
         solid.radius = thick * 0.5f;
         solid.height = length;
         if (finds != null) finds.draws?.Invoke(go.transform, FoundThings.FindOf(kind));
+        OwnMeshes.Keep(go.transform);
         var x = Add(go.transform, kind, mass, thick * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
@@ -380,7 +381,7 @@ public partial class LooseThings
         var village = Village.Instance;
         var x = Add(go.transform, LooseKind.Torch, Torches.Mass, Torches.Thick, id);
         Torch.Make(x, village != null ? village.FlameMaterial : null, (uint)(id * 7919 + 17));
-        FadeBySize(go);
+        FadeBySize(go, LooseKind.Torch);
         x.Body.isKinematic = true;
         nextId = Mathf.Max(nextId, id + 1);
         return x;
@@ -452,10 +453,50 @@ public partial class LooseThings
         nextId = Mathf.Max(nextId, FirstBundle);
     }
 
+    public Loose MakePail(LooseKind kind, int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject(kind.ToString());
+        go.transform.SetPositionAndRotation(at, turn);
+        if (kind == LooseKind.Egg)
+        {
+            var solid = go.AddComponent<CapsuleCollider>();
+            (solid.direction, solid.radius, solid.height) = (2, Pails.EggWide * 0.5f, Pails.EggLong);
+        }
+        else go.AddComponent<BoxCollider>().size = new Vector3(Pails.Length(kind) * 0.86f, Pails.Lies(kind) * 2f, Pails.Length(kind) * 0.86f);
+        if (kind == LooseKind.Bucket) BuildingKit.Tub(go.transform, at, Pails.Wide, Pails.High, turn);
+        else PartsDrawn.Draw(go.transform, "Look", kind == LooseKind.Egg ? CarriedParts.Egg(Pails.EggLong, Pails.EggWide) : CarriedParts.Basket(Pails.BasketWide, Pails.BasketHigh), BuildingKit.Of(kind == LooseKind.Egg ? KitLook.Shell : KitLook.Mat));
+        var x = Add(go.transform, kind, kind == LooseKind.Bucket ? Pails.Kilos : kind == LooseKind.Basket ? Pails.BasketKilos : Pails.EggKilos, Pails.Lies(kind), id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, Mathf.Max(FirstBundle, id + 1));
+        return x;
+    }
+
+    public void MakePails(Vector3 stand, Vector2 way, System.Func<Vector2, float> ground, bool morning)
+    {
+        int eggs = 0;
+        bool none = true;
+        foreach (var x in All)
+        {
+            if (x == null || !x.IsPail) continue;
+            none = false;
+            if (x.Kind == LooseKind.Egg) eggs++;
+        }
+        if (!none && !morning) return;
+        for (int i = 0; i < Pails.Places; i++)
+        {
+            int id = Pails.FirstId + i;
+            var kind = Pails.KindAt(i);
+            if (Find(id) != null || !none && (kind != LooseKind.Egg || eggs++ >= Pails.Eggs)) continue;
+            var p = Pails.PlaceAt(i, new Vector2(stand.x, stand.z), way);
+            var at = new Vector3(p.x, ground(p) + Pails.Lies(kind) + 0.01f, p.y);
+            PlaceStill(MakePail(kind, id, at, Quaternion.Euler(0f, i * 53f, 0f)), at, Quaternion.Euler(0f, i * 53f, 0f));
+        }
+    }
+
     public void Stand(Loose x, int slot, Vector3 at, Quaternion turn)
     {
-        if (x == null || !(x.IsTorch || x.IsLidLamp) || x.State == LooseState.Used) return;
-        if (x.IsLidLamp || slot >= Torches.Places || (slot >= 0 && TorchStandsIn(slot, x))) slot = -1;
+        if (x == null || !x.StandsUp || x.State == LooseState.Used) return;
+        if (!x.IsTorch || slot >= Torches.Places || (slot >= 0 && TorchStandsIn(slot, x))) slot = -1;
         if (slot >= 0)
         {
             at = Torches.PlaceAt(slot);

@@ -97,6 +97,8 @@ export const widths = (stage) => (process.env.SKY_BENCH_HALF === '1' ? ['-enable
 
 export const drawnWide = (text) => (process.env.SKY_BENCH_HALF === '1' ? text.replace(/\bhalf4(?= \w+\([^)]*\) : SV_Target)/g, 'float4') : text);
 
+const traceAlone = ['SKY_NO_STRIPES'];
+
 export const asUnityReads = ['-HV', '2018'];
 
 export function compile(t, into = build, { defines = [], count = false, more = [] } = {}) {
@@ -109,7 +111,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     writeFileSync(join(counting, 'SkyCommon.hlsl'), (count === 'ends' ? endedMarch : countedMarch)(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
     writeFileSync(join(counting, 'CloudTraced.hlsl'), (count === 'ends' ? endedTrace : countedTrace)(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
   }
-  const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
+  const given = [...defines.filter((d) => !traceAlone.includes(d)).flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
     run(t.dxc, [...more, ...asUnityReads, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
@@ -118,7 +120,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
     writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name.startsWith('cap') ? capInPixels(p.text) : p.text));
-    const own = parts.flatMap((d) => ['-D', `${d}=1`]);
+    const own = [...parts, ...defines.filter((d) => traceAlone.includes(d) && name.startsWith('trace'))].flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name.startsWith('cap')) writeFileSync(src, capOnScreen(p.text));
     if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
@@ -126,6 +128,8 @@ export function compile(t, into = build, { defines = [], count = false, more = [
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(into, 'camera.vert.spv'));
   dxc(join(here, 'over.hlsl'), 'ps', 'BenchOver', join(into, 'over.frag.spv'));
+  dxc(join(here, 'landlit.hlsl'), 'ps', 'BenchLandLit', join(into, 'landlit.frag.spv'));
+  reflects.landlit = JSON.parse(run(t.cross, [join(into, 'landlit.frag.spv'), '--reflect'], t.env));
   reflects.over = JSON.parse(run(t.cross, [join(into, 'over.frag.spv'), '--reflect'], t.env));
   dxc(join(here, 'watch.hlsl'), 'ps', 'BenchWatch', join(into, 'watch.frag.spv'));
   reflects.watch = JSON.parse(run(t.cross, [join(into, 'watch.frag.spv'), '--reflect'], t.env));
@@ -165,7 +169,7 @@ export function hostBuilt(t) {
 
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
-export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLEAR_EVENING', 'BENCH_HIGH_CLOUDS'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
+export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLEAR_EVENING', 'BENCH_HIGH_CLOUDS', 'BENCH_FIND_THE_WAY'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
 
 export function inputs(t, view) {
   const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}${process.env.SKY_BENCH_SADDLE ? `-saddle${process.env.SKY_BENCH_SADDLE.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${process.env.SKY_BENCH_FAIR ? `-f${process.env.SKY_BENCH_FAIR}` : ''}` + nightSaid();
@@ -179,7 +183,6 @@ export function plainBuilt(t) {
   return dll;
 }
 
-const fieldsRead = ['_CloudWilds', '_CloudFields', '_CloudWander', '_CloudWarp', '_CloudPush', '_StarTable'];
 const nothing = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear' };
 const blackOf = (image) => (image.type === 'texture3D' ? 'black3d' : image.type === 'texture2DArray' ? 'blackslices' : 'black');
 
@@ -201,6 +204,7 @@ export class Sequence {
     this.missing = new Set();
     this.files = 0;
     this.sizes = new Map();
+    this.ways = new Map();
     this.counts = new Set();
     this.counted = null;
     mkdirSync(folder, { recursive: true });
@@ -210,6 +214,7 @@ export class Sequence {
     const file = `${name.replace(/^_/, '')}.f32`;
     if (tex.data) writeFileSync(join(this.folder, file), Buffer.from(tex.data.buffer, tex.data.byteOffset, tex.data.byteLength));
     else laid(tex.path, join(this.folder, file));
+    this.ways.set(name, `${tex.wrap} ${tex.filter === 'aniso' ? 'linear slanted' : tex.filter}`);
     this.lines.push(`tex ${name} ${tex.dims} ${tex.width} ${tex.height} ${tex.depth} ${tex.mips} ${tex.channels} ${tex.wrap} ${tex.filter} ${file}`);
   }
 
@@ -236,18 +241,11 @@ export class Sequence {
       writeFileSync(join(this.folder, pushFile), push);
     }
     this.lines.push(`pass ${vert} ${program}.frag.spv ${block.binding} ubo${n}.bin ${pushFile} ${outputs.join(',')}`);
-    const foot = reflect.separate_samplers?.find((s) => s.name === 'sampler_CloudFoot');
-    if (foot && !reflect.separate_images.some((i) => i.name === '_CloudFoot')) this.lines.push(`sampler ${foot.binding} repeat linear`);
+    const samplers = reflect.separate_samplers ?? [], own = (image) => samplers.find((s) => s.name === `sampler${image.name}`);
+    for (const s of samplers.filter((s) => !reflect.separate_images.some((i) => own(i) === s))) this.lines.push(`sampler ${s.binding} ${this.ways.get(s.name.slice('sampler'.length)) ?? 'clamp linear'}`);
     for (const image of reflect.separate_images) {
-      if (fieldsRead.includes(image.name)) {
-        if (!this.known.has(image.name)) this.missing.add(image.name);
-        this.lines.push(`image ${image.binding} ${this.known.has(image.name) ? image.name : 'black'}`);
-        continue;
-      }
-      const sampler = (reflect.separate_samplers ?? []).find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers?.[0];
-      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null);
+      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null), sampler = own(image), seen = name ?? blackOf(image);
       if (!name) this.missing.add(image.name);
-      const seen = name ?? blackOf(image);
       this.lines.push(sampler ? `bind ${image.binding} ${sampler.binding} ${seen}` : `image ${image.binding} ${seen}`);
     }
     if (this.counted?.has(program)) this.countedToo(program, outputs, from);
@@ -472,6 +470,13 @@ export function cloudsLaidOver(seq, reflects, { g, clouds }, cam, width, height,
   return 'laid';
 }
 
+export function landLaidOver(seq, reflects, { g, clouds }, cam, width, height, under) {
+  if (!clouds._CloudsTex || !(g({})._LandLitHigh?.[0] > 0)) return under;
+  seq.target('landlit', width, height);
+  seq.pass('landlit', reflects.landlit, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['landlit'], images: { _BenchSky: under, _BenchClouds: clouds._CloudsTex, _BenchSeen: 'raysTraced' } });
+  return 'landlit';
+}
+
 export function capLaidOver(seq, reflects, g, cam, width, height, under) {
   if (!(g({})._CloudFluff?.[0] > 0) || !g({})._PeakCap || !reflects.cap) return under;
   seq.target('cap', width, height);
@@ -551,7 +556,7 @@ function drawn(args) {
   report.moved = moved;
   const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, frames - moved.holds - Math.max(film, of('moving'), 1), 60, frames) : undefined;
   const toned = (made, camNow, into) => {
-    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height));
+    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, landLaidOver(seq, reflects, made, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height)));
     seq.target(into, width, height);
     seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: made.g({}), outputs: [into], images: { _BlitTexture: seen } });
     seq.lines.push(`save ${into} ${into}.f32`);
