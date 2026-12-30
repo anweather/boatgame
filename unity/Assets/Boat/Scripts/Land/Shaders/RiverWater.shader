@@ -157,7 +157,8 @@ Shader "Boat/River Water"
                 float down = max(-view.y, 0.18), through = max(deep, 0.0) * (1.0 + 0.55 * (1.0 / down - 1.0));
                 half3 pool = lerp(half3(0.034, 0.05, 0.024), half3(0.012, 0.03, 0.022), saturate(deep * 0.75)), blue = lerp(half3(0.09, 0.21, 0.2), half3(0.008, 0.075, 0.12), saturate(deep * 0.3));
                 half3 body = lerp(pool, blue, saturate(sandy * 1.2)) * day;
-                float hides = 1.0 - exp(-through * lerp(1.05, 0.55, sandy));
+                float above = smoothstep(10.0, 55.0, far), hides = 1.0 - exp(-through * lerp(1.05, 0.55, sandy) * (1.0 + 1.6 * above));
+                hides = max(hides, 0.42 * above * smoothstep(0.0, 0.12, deep));
                 float bent = (h - 0.5) * 1.5 * middling * (1.0 - 0.6 * slack);
                 float wet = (0.5 + 0.55 * bent) * smoothstep(0.0, 0.05, deep) * (1.0 - 0.6 * sandy);
                 hides = max(hides, wet);

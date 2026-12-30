@@ -240,7 +240,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), kept = clamp(was, lo, hi);
                 [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, held);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
-                o.clouds = Sound(lerp(kept, traced ? now : rough, traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend)));
+                o.clouds = Sound(lerp(kept, traced ? now : rough, traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w != 0.0 ? abs(_CloudSparse.w) : UntracedShareOfBlend)));
                 o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }

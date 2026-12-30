@@ -188,9 +188,9 @@ public class RiverToFollowTests
     [Test]
     public void TheSandIsWetPastTheWatersEdge()
     {
-        var water = new RiverWater(Land(), Things().stones);
+        var water = RiverWater.Whole(Land(), Things().stones);
         int wet = 0;
-        foreach (var piece in water.pieces.Where(p => !p.falls))
+        foreach (var piece in water.Where(p => !p.falls))
             for (int k = 0; k < piece.at.Count; k++)
             {
                 float over = -piece.more[k].x;
@@ -199,7 +199,7 @@ public class RiverToFollowTests
                 wet++;
             }
         Assert.That(wet, Is.GreaterThan(300));
-        Assert.That(water.pieces.Where(p => !p.falls).SelectMany(p => p.at.Select((at, k) => (deep: p.more[k].x, lee: p.way[k].z))).Count(c => c.deep > 0f && c.lee > 0.5f), Is.GreaterThan(100), "foam behind the stones");
+        Assert.That(water.Where(p => !p.falls).SelectMany(p => p.at.Select((at, k) => (deep: p.more[k].x, lee: p.way[k].z))).Count(c => c.deep > 0f && c.lee > 0.5f), Is.GreaterThan(100), "foam behind the stones");
     }
 
     [Test]

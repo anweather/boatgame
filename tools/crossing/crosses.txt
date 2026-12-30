@@ -1235,6 +1235,7 @@ Land/RiverBankShape.cs
 Land/RiverLifeShape.cs
 Land/RiverPieces.cs
 Land/RiverStoneShape.cs
+Land/RiverStrangeShape.cs
 Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs
@@ -1380,6 +1381,8 @@ LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
+LandPlan/HedgeGates.cs
+LandPlan/HedgeRuns.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HiddenBoxes.cs
 LandPlan/HillPath.cs
@@ -1476,17 +1479,21 @@ LandPlan/Rivers/RiverCrags.cs
 LandPlan/Rivers/RiverGround.cs
 LandPlan/Rivers/RiverGrowth.cs
 LandPlan/Rivers/RiverHeard.cs
+LandPlan/Rivers/RiverJudge.cs
 LandPlan/Rivers/RiverLand.cs
 LandPlan/Rivers/RiverLife.cs
 LandPlan/Rivers/RiverLifeLaid.cs
 LandPlan/Rivers/RiverNoise.cs
+LandPlan/Rivers/RiverReached.cs
 LandPlan/Rivers/RiverRules.cs
 LandPlan/Rivers/RiverStill.cs
+LandPlan/Rivers/RiverStrange.cs
 LandPlan/Rivers/RiverSwitch.cs
 LandPlan/Rivers/RiverThings.cs
 LandPlan/Rivers/RiverWading.cs
 LandPlan/Rivers/RiverWalk.cs
 LandPlan/Rivers/RiverWater.cs
+LandPlan/Rivers/StreamsFromAfar.cs
 LandPlan/Rivers/ValleyRiver.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
@@ -1955,6 +1962,7 @@ Sky/CloudRim.cs
 Sky/CloudSea.cs
 Sky/CloudWilds.cs
 Sky/CloudsBeforeLand.cs
+Sky/CloudsSpread.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs

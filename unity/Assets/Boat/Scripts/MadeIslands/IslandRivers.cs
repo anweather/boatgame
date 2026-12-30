@@ -1,44 +1,129 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ordinary islands' streams made rivers by the river rules (#1756, -river-to-follow): each line the island maker lets water run down, the longest first, handed to RiverRules, and the island's ground wrapped in a RiverGround. A line that comes over a cliff becomes a river from the cliff's foot on. Left as they are: a great city's island, a gorge with its own falls, a line too short to walk, one that runs along the edge of a drop, where its bank would be heaped up, one that runs through a place somebody lives, and all past what one island's wait allows.
+// The ordinary islands' streams made rivers by the river rules (#1756, -river-to-follow): each line the island maker lets water run down, the longest first, handed to RiverRules, and the island's ground wrapped in a RiverGround. A line that comes over a cliff becomes a river from the cliff's foot on. Left as they are: a great city's island, an island where nothing would live at the water (glass, salt, bones, ice), a gorge with its own falls, a line too short to walk, one whose lower part would heap a bank over lower ground, stand over its own bank or cut deep into a ridge (RiverJudge; where only its upper part would, the river begins below that), one that runs through a place somebody lives, and all past what one island's wait allows.
 public static class IslandRivers
 {
     public const float Shortest = 140f, MostOfAll = 2600f, FromAPlace = 22f, APlace = 45f, IntoTheSea = 16f, LeastDrop = 1.5f, HighestBank = 2.5f, BesideIt = 12f, DropBeside = 8f, Cliff = 0.42f, CliffOver = 26f;
     public const float ClearOf = 2f;
-    public const int MostLines = 3, Every = 6;
+    public const float Swings = 9f, SwingsFree = 0.25f, SwingsNot = 0.75f, BeginsBelow = 10f;
+    public const int MostLines = 3, Every = 6, LoweredMost = 4;
 
-    public enum Left { No, City, Gorge, Short, Cliff, Lived, Flat, Perched, Enough }
+    public enum Left { No, City, Gorge, Short, Cliff, Lived, Flat, Broken, Lifeless, Enough }
 
     static readonly string[] north = { "downs", "moor", "pines", "thorn" }, warm = { "jungle", "palms", "bamboo", "mangrove", "birdmount", "organ" };
 
     public static RiverGround Of(IslandShape shape, IslandSites sites, IMadeGround ground, List<(GorgePlan line, Left why)> said = null)
     {
         if (sites?.city != null || shape.rivers.Count == 0) return null;
+        if (CladOf(shape.recipe.biome.id) == RiverClad.Bare)
+        {
+            foreach (var r in shape.rivers) Tell(said, r.plan, Left.Lifeless);
+            return null;
+        }
         float Height(Vector2 p) => ground.Shape(p, out _, out _, out _);
-        var taken = new List<RiverCourse>();
+        var lines = new List<Line>();
+        foreach (var r in shape.rivers)
+        {
+            if (r.plan.HasGorge) Tell(said, r.plan, Left.Gorge);
+            else if (Under(r.plan, said) is { } under) lines.Add(new Line { plan = under, way = Way(under), least = WhyNot(sites, ground, under) });
+        }
+        lines.Sort((x, y) => Long(y.plan).CompareTo(Long(x.plan)));
+        while (true)
+        {
+            var taken = Taken(lines, shape.recipe.seed, Height);
+            if (taken.Count == 0) break;
+            var stills = new List<RiverStill>();
+            foreach (var line in taken) stills.Add(RiverRules.Head(line.course));
+            var land = new RiverLand(shape.recipe.seed, Height, taken.ConvertAll(l => l.course), stills) { sea = p => ground.GroundAt(p) == MadeLook.Sea, clad = CladOf(shape.recipe.biome.id), biome = shape.recipe.biome.id };
+            foreach (var line in taken) RiverRules.WithFalls(land, line.course);
+            bool sound = true;
+            foreach (var line in taken) sound &= !Begins(line, RiverJudge.Sound(land, line.course));
+            if (!sound) continue;
+            foreach (var line in lines) Tell(said, line.plan, line.why);
+            return new RiverGround(ground, land, true);
+        }
+        foreach (var line in lines) Tell(said, line.plan, line.why);
+        return null;
+    }
+
+    sealed class Line
+    {
+        public GorgePlan plan;
+        public List<Vector2> way;
+        public float come;
+        public int lowered;
+        public Left least, why;
+        public RiverCourse course;
+    }
+
+    static List<Line> Taken(List<Line> lines, int seed, System.Func<Vector2, float> height)
+    {
+        var taken = new List<Line>();
         float all = 0f;
-        var lines = shape.rivers.ConvertAll(r => r.plan);
-        lines.RemoveAll(l => l.HasGorge && Tell(said, l, Left.Gorge));
-        for (int k = 0; k < lines.Count; k++) lines[k] = Under(lines[k], said);
-        lines.RemoveAll(l => l == null);
-        lines.Sort((a, b) => Long(b).CompareTo(Long(a)));
         foreach (var line in lines)
         {
-            var why = WhyNot(sites, ground, line, taken.Count, all);
-            var course = why != Left.No ? null : new RiverCourse("stream " + (taken.Count + 1), shape.recipe.seed * 31 + 1756 + 100 * taken.Count, RiverRules.Down(Line(line), Height)) { plain = true, finely = taken.Count == 0 };
-            if (course != null && Perched(course, Height)) (course, why) = (null, Left.Perched);
-            said?.Add((line, why));
-            if (course == null) continue;
-            all += Long(line);
-            taken.Add(course);
+            line.course = null;
+            while (true)
+            {
+                line.why = line.least != Left.No ? line.least : taken.Count >= MostLines || taken.Count > 0 && all + Long(line.way) > MostOfAll ? Left.Enough : Left.No;
+                if (line.why != Left.No) break;
+                line.course = new RiverCourse("stream " + (taken.Count + 1), seed * 31 + 1756 + 100 * taken.Count, Held(RiverRules.Down(line.way, height, line.come), height)) { plain = true, walled = true, finely = taken.Count == 0 };
+                if (Begins(line, Perched(line.course, height))) continue;
+                if (line.course.steps[0].level < LeastDrop) line.least = line.why = Left.Flat;
+                break;
+            }
+            if (line.why != Left.No) continue;
+            all += Long(line.way);
+            taken.Add(line);
         }
-        if (taken.Count == 0) return null;
-        var stills = new List<RiverStill>();
-        foreach (var course in taken) stills.Add(RiverRules.Head(course));
-        var land = new RiverLand(shape.recipe.seed, Height, taken, stills) { sea = p => ground.GroundAt(p) == MadeLook.Sea, clad = CladOf(shape.recipe.biome.id) };
-        foreach (var course in taken) RiverRules.WithFalls(land, course);
-        return new RiverGround(ground, land, true);
+        return taken;
+    }
+
+    static List<RiverAsked> Held(List<RiverAsked> asked, System.Func<Vector2, float> height)
+    {
+        for (int k = 1; k + 1 < asked.Count; k++)
+        {
+            var a = asked[k];
+            var way = (asked[k + 1].at - asked[k - 1].at).normalized;
+            var side = new Vector2(-way.y, way.x) * Swings;
+            float here = height(a.at), stands = Mathf.Max(Mathf.Abs(height(a.at + side) - here), Mathf.Abs(height(a.at - side) - here)) / Swings;
+            a.swing *= 1f - RiverNoise.Ease(SwingsFree, SwingsNot, stands);
+            asked[k] = a;
+        }
+        return asked;
+    }
+
+    static bool Begins(Line line, int step)
+    {
+        if (step <= 0) return false;
+        float from = step * RiverCourse.Every + BeginsBelow, gone = 0f;
+        if (from < line.course.Length)
+        {
+            var at = line.course.At(from).at;
+            int next = 1;
+            float least = float.MaxValue;
+            for (int k = 1; k < line.way.Count; k++)
+            {
+                Vector2 a = line.way[k - 1], ab = line.way[k] - a;
+                float away = (a + ab * Mathf.Clamp01(Vector2.Dot(at - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)) - at).sqrMagnitude;
+                if (away < least) (least, next) = (away, k);
+            }
+            for (int k = 1; k < next; k++) gone += (line.way[k] - line.way[k - 1]).magnitude;
+            line.way = line.way.GetRange(next, line.way.Count - next);
+            line.come += gone;
+        }
+        else line.way.Clear();
+        if (line.way.Count < 2 || Long(line.way) < Shortest || ++line.lowered > LoweredMost) (line.least, line.why, line.course) = (Left.Broken, Left.Broken, null);
+        return true;
+    }
+
+    public static void Seen(IslandPlan plan)
+    {
+        if (plan.made is not MadeGround ground || ground.shape.rivers.Count == 0) return;
+        var streams = new StreamsFromAfar();
+        foreach (var work in ground.shape.rivers) streams.Add(work.plan.river.ConvertAll(r => r.at));
+        ground.Streams = streams;
     }
 
     public static void Give(IslandPlan plan, IslandShape shape, IslandSites sites)
@@ -52,26 +137,25 @@ public static class IslandRivers
         foreach (var still in rivered.land.stills) plan.planted.rounds.Add(new PlantedIsland.Round { at = still.at, reach = Mathf.Max(still.half.x, still.half.y) + ClearOf });
     }
 
-    static bool Perched(RiverCourse course, System.Func<Vector2, float> height)
+    static int Perched(RiverCourse course, System.Func<Vector2, float> height)
     {
-        for (int k = 0; k < course.steps.Length; k += 6)
+        for (int k = course.steps.Length - 1; k >= 0; k -= 6)
         {
             var s = course.steps[k];
             var side = new Vector2(-s.way.y, s.way.x) * BesideIt;
-            if (s.level - Mathf.Max(height(s.at), 0f) > HighestBank || s.level - Mathf.Min(height(s.at + side), height(s.at - side)) > DropBeside && s.level > DropBeside) return true;
+            if (s.level - Mathf.Max(height(s.at), 0f) > HighestBank || s.level - Mathf.Min(height(s.at + side), height(s.at - side)) > DropBeside && s.level > DropBeside) return k + 6;
         }
-        return false;
+        return 0;
     }
 
-    static RiverClad CladOf(string biome) => System.Array.IndexOf(north, biome) >= 0 ? RiverClad.North : System.Array.IndexOf(warm, biome) >= 0 ? RiverClad.Warm : RiverClad.Bare;
+    static RiverClad CladOf(string biome) => System.Array.IndexOf(north, biome) >= 0 ? RiverClad.North : System.Array.IndexOf(warm, biome) >= 0 ? RiverClad.Warm : RiverStrange.Of(biome);
 
-    static Left WhyNot(IslandSites sites, IMadeGround ground, GorgePlan line, int taken, float all)
+    static Left WhyNot(IslandSites sites, IMadeGround ground, GorgePlan line)
     {
-        float length = Long(line);
-        if (length < Shortest) return Left.Short;
+        if (Long(line) < Shortest) return Left.Short;
         if (line.river[0].bed - line.river[^1].bed < LeastDrop) return Left.Flat;
         if (Lived(sites, ground, line)) return Left.Lived;
-        return taken >= MostLines || taken > 0 && all + length > MostOfAll ? Left.Enough : Left.No;
+        return Left.No;
     }
 
     static bool Tell(List<(GorgePlan line, Left why)> said, GorgePlan line, Left why)
@@ -118,6 +202,13 @@ public static class IslandRivers
         return false;
     }
 
+    static float Long(List<Vector2> line)
+    {
+        float sum = 0f;
+        for (int k = 1; k < line.Count; k++) sum += (line[k] - line[k - 1]).magnitude;
+        return sum;
+    }
+
     public static float Long(GorgePlan line)
     {
         float sum = 0f;
@@ -125,7 +216,7 @@ public static class IslandRivers
         return sum;
     }
 
-    static List<Vector2> Line(GorgePlan plan)
+    static List<Vector2> Way(GorgePlan plan)
     {
         const float Apart = 12f;
         var line = new List<Vector2> { plan.river[0].at };

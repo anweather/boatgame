@@ -1,8 +1,8 @@
 # A river to follow (#1756, briefs 531 and 542)
 
 The Valley Island's river from a spring under a crag to a mouth behind a sand spit, and now, by the same rules and the same switch, rivers on
-the ordinary islands. Behind `-river-to-follow`, off. No Unity was here: every picture is the bench's (the game's own shaders) or the page's,
-nobody has seen or heard it in the game, and no frame has been measured.
+the ordinary islands. Behind `-river-to-follow`, off. Every picture here is the bench's (the game's own shaders) or the page's;
+what was seen in the game itself is under "In the game".
 
 **Walk it:** the page *A river to follow* (`node tools/river-page/make.mjs` makes it): the valley's river, and a stream on a pine island beside it.
 "Sound on" lets one hear them.
@@ -68,10 +68,21 @@ round allowed 2.
 stream on the pine island runs over wet sand into the waves with them (`12-pine-island-mouth.jpg`), which is what 540 is asked to mend. Its branch
 was not there yet, so nothing of it is in here.
 
+## In the game (the PC, 29 December 2026)
+
+Opened in a Windows build in world 538116144, seen from above and at eye height with the switch and without. Mended on this branch for it:
+
+- The fine ground round a river and round every village was never told that the island has the made look, so it lay in dark green squares. This
+  shows in today's game too, and the mend holds with the switch off (`GroundStep`, `GroundLookStep`).
+- The gentler beach dug a trench behind the Valley Island's coast cliff; it now spares hills (`IsleFileBeaches`, with a test).
+- The water is drawn to 2600 m, not 1600: from 600 m up the rivers and lakes were dry beds (`RiverNear.WaterWithin`).
+- From above, clear water over gravel read as a dirt road; it now hides more of its bed the farther the eye is (`RiverWater.shader`).
+- The squares are laid ahead of the work that can wait: beside a river at the start of the game it lay dry for the first minute (`RiverNear`).
+
 ## The worst faults now
 
-1. **Never opened in Unity.** Not seen, not heard, no frame measured. An island with 3 km of river holds 1 to 3 million triangles of stones,
-   banks and wood at the three finenesses together.
+1. **At the first cut bank** (place 2) it runs at 114 frames a second in a build at 2560x1440, under the line of 120, and some stones hang out of
+   the bank in the air. Dark three-cornered scraps lie round the pine island's spring. See "In the game" below.
 2. **The wait on islands with long rivers.**
 3. **The steep rock beside the steps** stands in smooth columns, and the page's ground is plainer than the game's.
 4. The jagged cliff behind the spit is the isle file's own. The tide does not move the mouth. Each player sees their own birds and fish.

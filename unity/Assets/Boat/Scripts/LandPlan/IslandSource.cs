@@ -172,12 +172,16 @@ public static class MadeLooks
         return look != MadeLook.Cliff && look != MadeLook.Road && Grained(look, ground.Look(look, local));
     }
 
-    public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f)
+    public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f, float square = 8f)
     {
+        if (ground is RiverGround { amongOthers: true } rivered) ground = rivered.before;
         var look = ground.GroundAt(local);
+        var streams = look is MadeLook.Sea or MadeLook.Lake ? null : (ground as IStreamsSeen)?.Streams;
+        if (streams != null && look == MadeLook.River) look = StreamsFromAfar.LandBeside(ground, local);
         var colour = ground.Look(look, local);
         var c = Grained(look, colour) && !Bare(ground, look) ? Turfed(Toned(colour)) : colour.linear;
         if (ground is IDarkFromAfar dark && !Water(look) && look != MadeLook.Sea) c = dark.Darkened(local, c);
+        if (streams != null) c = streams.Over(local, square, c);
         c *= FarShade * mottle;
         c.a = 1f;
         return c;

@@ -9,6 +9,8 @@ public sealed class RiverWalk
     public readonly List<Vector3> way = new();
     public float seconds, length, waded, steepest, deepest;
 
+    public Vector2 reached;
+
     public bool Found => way.Count > 0;
 
     public static RiverWalk Of(RiverLand land, RiverThings things, Vector2 from, Vector2 to, float within = 0f)
@@ -55,11 +57,26 @@ public sealed class RiverWalk
                 open.Add((sum, next));
             }
         }
-        if (best[end] == float.MaxValue) return walk;
+        if (best[end] == float.MaxValue)
+        {
+            walk.reached = Nearest(best, low, wide, to);
+            return walk;
+        }
         for (int at = end; at >= 0; at = came[at]) walk.way.Add(new Vector3(low.x + at % wide * Cell, ground[at], low.y + at / wide * Cell));
         walk.way.Reverse();
         walk.Told(p => deep[At(p)]);
         return walk;
+    }
+
+    static Vector2 Nearest(float[] best, Vector2 low, int wide, Vector2 to)
+    {
+        var (found, least) = (low, float.MaxValue);
+        for (int at = 0; at < best.Length; at++)
+        {
+            var p = low + new Vector2(at % wide, at / wide) * Cell;
+            if (best[at] < float.MaxValue && (p - to).sqrMagnitude < least) (found, least) = (p, (p - to).sqrMagnitude);
+        }
+        return found;
     }
 
     static void Sounded(RiverLand land, Vector2 low, int wide, int tall, float within, float[] ground, float[] deep)

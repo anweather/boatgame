@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class RiverWater
 {
-    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f;
+    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f, Wets = 20f, Steepest = 3.4f, FallsReach = 3.5f;
     public const int LakeEvery = 4;
 
     public sealed class Piece
@@ -15,7 +15,7 @@ public sealed class RiverWater
         public bool falls;
     }
 
-    public readonly List<Piece> pieces = new();
+    public readonly List<Vector2> squares;
     readonly RiverLand land;
     readonly Dictionary<long, List<RiverLies>> standing = new();
     readonly float[][] froth;
@@ -31,13 +31,35 @@ public sealed class RiverWater
             here.Add(s);
         }
         froth = land.courses.ConvertAll(Frothing).ToArray();
-        int i0 = Mathf.FloorToInt((land.low.x - 6f) / Square), i1 = Mathf.FloorToInt((land.high.x + 6f) / Square), j0 = Mathf.FloorToInt((land.low.y - 6f) / Square), j1 = Mathf.FloorToInt((land.high.y + 6f) / Square), wide = i1 - i0 + 1;
-        var made = new Piece[wide * (j1 - j0 + 1)];
-        GridRows.Each(made.Length, k => made[k] = Laid(new Vector2((i0 + k % wide) * Square, (j0 + k / wide) * Square)));
+        squares = Wetted();
+    }
+
+    List<Vector2> Wetted()
+    {
+        var wet = new SortedSet<(int j, int i)>();
+        void Round(Vector2 low, Vector2 high)
+        {
+            for (int j = Mathf.FloorToInt(low.y / Square); j <= Mathf.FloorToInt(high.y / Square); j++)
+                for (int i = Mathf.FloorToInt(low.x / Square); i <= Mathf.FloorToInt(high.x / Square); i++) wet.Add((j, i));
+        }
+        foreach (var course in land.courses)
+            for (int k = 0; k < course.steps.Length; k += 6) Round(course.steps[k].at - Vector2.one * Wets, course.steps[k].at + Vector2.one * Wets);
+        foreach (var still in land.stills) Round(still.at - still.half - Vector2.one * Wets, still.at + still.half + Vector2.one * Wets);
+        var corners = new List<Vector2>();
+        foreach (var (j, i) in wet) corners.Add(new Vector2(i, j) * Square);
+        return corners;
+    }
+
+    public static List<Piece> Whole(RiverLand land, List<RiverLies> stones)
+    {
+        var water = new RiverWater(land, stones);
+        var made = new Piece[water.squares.Count];
+        LowWork.For(0, made.Length, k => made[k] = water.Laid(water.squares[k]));
+        var pieces = new List<Piece>();
         foreach (var piece in made)
             if (piece.tris.Count > 0) pieces.Add(piece);
-        foreach (var course in land.courses)
-            foreach (var fall in course.falls) pieces.Add(Falling(fall));
+        foreach (var fall in land.EveryFall) pieces.Add(water.Falling(fall));
+        return pieces;
     }
 
     static long KeyOf(float x, float z) => ((long)Mathf.FloorToInt(x / LeeTo) << 32) ^ (uint)Mathf.FloorToInt(z / LeeTo);
@@ -61,6 +83,14 @@ public sealed class RiverWater
         if (h.along <= 0f) return 0f;
         int course = (int)(h.along / 977f), k = Mathf.RoundToInt((h.along - course * 977f) / RiverCourse.Every);
         return course < froth.Length && k < froth[course].Length ? froth[course][k] : 0f;
+    }
+
+    bool ByAFall(Vector2 p)
+    {
+        foreach (var course in land.courses)
+            foreach (var fall in course.falls)
+                if ((fall.at - p).sqrMagnitude < (FallsReach + fall.half) * (FallsReach + fall.half)) return true;
+        return false;
     }
 
     static float WetReach(in RiverHere h) => 2.9f + RiverGround.SandBeyond * h.sand;
@@ -130,7 +160,7 @@ public sealed class RiverWater
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
             if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
-            return most - least < Drop && most > SeaMost;
+            return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaMost;
         }
 
         bool Gentle(int i, int j)
@@ -162,7 +192,7 @@ public sealed class RiverWater
         }
     }
 
-    Piece Laid(Vector2 from)
+    public Piece Laid(Vector2 from)
     {
         var square = new SquareLaid(this, from);
         for (int j = 0; j < SquareLaid.Side; j += LakeEvery)
@@ -174,7 +204,7 @@ public sealed class RiverWater
 
     static void Quad(Piece piece, int a, int b, int c, int d) => piece.tris.AddRange(new[] { a, c, b, b, c, d });
 
-    Piece Falling(RiverFall fall)
+    public Piece Falling(RiverFall fall)
     {
         const int Rows = 18, Across = 14;
         const float Speed = 1.35f, Gravity = 9.81f;

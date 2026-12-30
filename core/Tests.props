@@ -142,6 +142,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BrokenCliffsRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/GorgeWornTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandRiversTests.cs" Project="integration.islands" Why="a made island (islandmaker, madeislands) with its streams made rivers (landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RiverNearTests.cs" Project="integration.islands" Why="a made island (islandmaker, madeislands) whose river (landplan) is laid by squares as one comes near (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BigIslandTests.cs" Project="integration.islands" Why="a big island raised (land) with its cliffs and woods, from the made islands (islandmaker, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/StartsQuicklyTests.cs" Project="integration.islands" Why="the islands raised (land) with their broken cliffs and woods, from the made islands (islandmaker, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DoorRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
@@ -265,6 +266,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SkinCornerTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PictureEndsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudsLightTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudsSpreadTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SlowPicturesTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/PictureSteppedTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/PictureGrowsTests.cs" Project="sky" />
@@ -299,6 +301,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/DeckLightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/GustLullTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GridRowsTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HedgeRunsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/KnownTilesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SkyOpennessTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownExtentTests.cs" Project="landplan" />

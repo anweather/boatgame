@@ -40,7 +40,7 @@ public sealed class RiverCourse
 
     public readonly int seed;
     public readonly string name;
-    public bool plain, finely;
+    public bool plain, finely, walled;
     public readonly RiverStep[] steps;
     public readonly List<RiverFall> falls = new();
 

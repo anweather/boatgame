@@ -6,7 +6,7 @@ public sealed partial class IsleFileGround
 {
     public const float BeachUp = 0.06f, BeachUpBends = 0.0015f, BeachDown = 0.055f, BeachDownBends = 0.0012f;
     public const float EasedInTo = 22f, EasedInEnds = 45f, EasedOutTo = 35f, EasedOutEnds = 100f, MostFilled = 4f;
-    public const float GentlerSlope = 0.5f, GentlerBroad = 2.1f;
+    public const float GentlerSlope = 0.5f, GentlerBroad = 2.1f, HillFrom = 3f, HillWhole = 11f;
     const int Finer = 8, EdgeSoftened = 2, SandSoftened = 8, SandBehind = 2;
 
     public static float BeachAt(float ashore) => ashore >= 0f ? ashore * (BeachUp + BeachUpBends * ashore) : ashore * (BeachDown - BeachDownBends * ashore);
@@ -23,7 +23,7 @@ public sealed partial class IsleFileGround
         int most = int.MinValue, least = int.MaxValue;
         for (int k = 0; k < eased.Length; k++)
         {
-            float was = heights[k] * unit, now = Stays(covered[k]) ? was : EasedTo(was, ashore[k], sandy[k], slope, broad);
+            float was = heights[k] * unit, now = Stays(covered[k]) ? was : EasedTo(was, ashore[k], sandy[k], slope, broad, gentler);
             eased[k] = (short)Mathf.Clamp(Mathf.RoundToInt(now / unit * Finer), short.MinValue, short.MaxValue);
             most = Math.Max(most, eased[k]);
             least = Math.Min(least, eased[k]);
@@ -68,11 +68,12 @@ public sealed partial class IsleFileGround
         return covered;
     }
 
-    static float EasedTo(float was, float ashore, float sandy, float slope, float broad)
+    static float EasedTo(float was, float ashore, float sandy, float slope, float broad, bool sparesHills)
     {
         float share = sandy * (ashore >= 0f ? 1f - Mathf.SmoothStep(0f, 1f, (ashore / broad - EasedInTo) / (EasedInEnds - EasedInTo)) : 1f - Mathf.SmoothStep(0f, 1f, (-ashore / broad - EasedOutTo) / (EasedOutEnds - EasedOutTo)));
         if (share <= 0f) return was;
         float beach = BeachAt(ashore) * slope;
+        if (sparesHills && ashore >= 0f) share *= 1f - Mathf.SmoothStep(0f, 1f, (was - beach - HillFrom) / (HillWhole - HillFrom));
         return ashore >= 0f ? was + share * Mathf.Min(beach - was, 0f) : was + share * Mathf.Clamp(beach - was, 0f, MostFilled);
     }
 

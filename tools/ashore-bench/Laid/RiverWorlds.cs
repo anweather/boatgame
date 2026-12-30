@@ -93,22 +93,51 @@ public static class RiverWorlds
             var land = rivered.land;
             var course = land.courses[c];
             var mouth = course.steps.Last(s => s.level > 0.05f || s.Equals(course.steps[0]));
-            var walk = RiverWalk.Of(land, made.things, Beside(land, mouth), Beside(land, course.steps[6]), 16f);
-            to.Add(FormattableString.Invariant($"{head}\tmade\t{course.Length:0}\t{(walk.Found ? "walk" : "stuck")}\t{walk.seconds / 60f:0.0}\t{walk.waded:0}\t{course.steps[0].level:0.0}\t{course.falls.Count}\t{(course.falls.Count > 0 ? course.falls.Max(f => f.High) : 0f):0.0}\t{Leaks(land, course):0.000}\t{Moved(land, course, out float up):0.0}\t{up:0.0}\t{(c == 0 ? laid : 0.0):0.00}\t{(c == 0 ? drawn : 0.0):0.00}\t{mouth.at.x:0}:{mouth.at.y:0}\t{course.steps[^1].level:0.00}"));
+            var walk = RiverWalk.Of(land, made.things, Standing(land, course, course.steps.Length - 1, -2), Standing(land, course, 6, 2), 16f);
+            to.Add(FormattableString.Invariant($"{head}\tmade\t{course.Length:0}\t{Goes(course, walk)}\t{walk.seconds / 60f:0.0}\t{walk.waded:0}\t{course.steps[0].level:0.0}\t{course.falls.Count}\t{(course.falls.Count > 0 ? course.falls.Max(f => f.High) : 0f):0.0}\t{Leaks(land, course):0.000}\t{Moved(land, course, out float up):0.0}\t{up:0.0}\t{(c == 0 ? laid : 0.0):0.00}\t{(c == 0 ? drawn : 0.0):0.00}\t{mouth.at.x:0}:{mouth.at.y:0}\t{course.steps[^1].level:0.00}\t{Where(land, course, walk)}"));
         }
         return to;
     }
 
-    static Vector2 Beside(RiverLand land, in RiverStep s)
+    public static void Mouth(int seed, int key, int which, float share)
     {
-        var side = new Vector2(-s.way.y, s.way.x);
-        foreach (float off in new[] { 1.2f, -1.2f, 2.2f, -2.2f, 3.5f, -3.5f })
+        var source = MadeIslands.Use();
+        var p = source.PlacedIn(seed).First(q => q.key == key);
+        var (shape, sites) = source.SettledOf(seed, p);
+        float half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f;
+        new IslandPlan { half = half, radius = shape.recipe.radius }.GridPoints(out float step);
+        var land = IslandRivers.Of(shape, sites, new MadeGround(shape, half, step)).land;
+        var course = land.courses[which];
+        foreach (var t in new RiverThings(land, Color.black).life.trout.Take(400))
+            if (land.Beside(new Vector2(t.home.x, t.home.z), which, out var by) && by.along > course.Length * share && by.along < course.Length * share + 60f) Console.WriteLine(FormattableString.Invariant($"{t.body} r{which}:{by.along:0.0}:{by.aside:0.0}"));
+        for (float along = course.Length * share - 14f; along < Math.Min(course.Length, course.Length * share + 24f); along += 2f)
         {
-            var p = s.at + side * (off + Mathf.Sign(off) * s.half);
-            var here = land.At(p);
-            if (here.ground > 0.02f && here.Deep < 0.3f) return p;
+            var s = course.At(along);
+            Console.Write(FormattableString.Invariant($"{along,6:0} lvl {s.level,5:0.00} half {s.half:0.0} sand {s.sand:0.0} |"));
+            for (float off = -12f; off <= 12f; off += 1.5f)
+            {
+                var h = land.At(s.at + new Vector2(-s.way.y, s.way.x) * off);
+                Console.Write(FormattableString.Invariant($"{h.ground,6:0.0}{(h.Deep > 0f && h.level > -100f ? "~" : " ")}"));
+            }
+            Console.WriteLine();
         }
-        return s.at;
+    }
+
+    static Vector2 Standing(RiverLand land, RiverCourse course, int from, int by)
+    {
+        for (int k = from; k >= 0 && k < course.steps.Length && Math.Abs(k - from) < 900; k += by)
+        {
+            var s = course.steps[k];
+            if (s.level < 0.12f) continue;
+            var side = new Vector2(-s.way.y, s.way.x);
+            foreach (float off in new[] { 0.6f, -0.6f, 1.2f, -1.2f, 2.2f, -2.2f, 3.5f, -3.5f })
+            {
+                var p = s.at + side * (off + Mathf.Sign(off) * s.half);
+                var here = land.At(p);
+                if (here.ground > 0.05f && here.Deep < 0.4f) return p;
+            }
+        }
+        return course.steps[from].at;
     }
 
     static float Leaks(RiverLand land, RiverCourse course)
@@ -127,6 +156,42 @@ public static class RiverWorlds
             }
         }
         return asked == 0 ? 0f : leaks / (float)asked;
+    }
+
+    static string Goes(RiverCourse course, RiverWalk walk)
+    {
+        if (walk.Found) return "walk";
+        int near = Enumerable.Range(0, course.steps.Length).OrderBy(k => (course.steps[k].at - walk.reached).sqrMagnitude).First();
+        if (near < 24) return "walk";
+        if (course.falls.Exists(f => near > f.lip - 8 && near < f.lip + 40)) return "fall";
+        return course.steps[Math.Max(near - 8, 0)].steep > 0.15f ? "steps" : "stuck";
+    }
+
+    static string Where(RiverLand land, RiverCourse course, RiverWalk walk)
+    {
+        float middle = 0f, middleAt = 0f, side = 0f, sideAt = 0f, up = 0f, upAt = 0f, stuckAt = -1f;
+        for (int k = 0; k < course.steps.Length; k += 10)
+            for (int n = -4; n <= 4; n++)
+            {
+                var s = course.steps[k];
+                var p = s.at + new Vector2(-s.way.y, s.way.x) * (n * 4f);
+                float by = land.At(p).ground - land.before(p), at = k * RiverCourse.Every / course.Length;
+                if (by > up) (up, upAt) = (by, at);
+                if (n == 0 && -by > middle) (middle, middleAt) = (-by, at);
+                if (n != 0 && -by > side) (side, sideAt) = (-by, at);
+            }
+        string stuck = "";
+        if (!walk.Found && land.Reached(walk.reached))
+        {
+            int near = Enumerable.Range(0, course.steps.Length).OrderBy(k => (course.steps[k].at - walk.reached).sqrMagnitude).First();
+            var s = course.steps[Math.Max(near - 8, 0)];
+            var here = land.At(s.at);
+            stuckAt = near * RiverCourse.Every / course.Length;
+            float walls = 0f;
+            foreach (float off in new[] { -6f, 6f }) walls = Mathf.Max(walls, Mathf.Abs(land.At(s.at + new Vector2(-s.way.y, s.way.x) * off).ground - s.level));
+            stuck = FormattableString.Invariant($" steep {s.steep:0.00} fall {course.falls.Where(f => Math.Abs(f.lip - near) < 40).Select(f => f.High).DefaultIfEmpty(0f).Max():0.0} deep {here.Deep:0.0} level {s.level:0.0} walls {walls:0.0} off {(course.steps[near].at - walk.reached).magnitude:0.0}");
+        }
+        return FormattableString.Invariant($"middle {middle:0.0}@{middleAt:0.00} side {side:0.0}@{sideAt:0.00} up {up:0.0}@{upAt:0.00} stuck@{stuckAt:0.00}{stuck}");
     }
 
     static float Moved(RiverLand land, RiverCourse course, out float up)

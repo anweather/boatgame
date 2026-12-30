@@ -6,6 +6,25 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
+public sealed class RiverWhole
+{
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RaisedIsland, RiverWhole> known = new();
+
+    public readonly RiverLand land;
+    public readonly RiverThings things;
+    public readonly RiverMade.All all;
+    public readonly IslandPlantStand.Laid[] stood;
+
+    RiverWhole(RaisedIsland island)
+    {
+        var made = island.Of<RiverRaisingStep.Made>().river.Begin().Result;
+        (land, things, all) = (made.land, made.things, made.Whole());
+        stood = RiverRaisingStep.GrownAt(made, island.Centre).stood;
+    }
+
+    public static RiverWhole Of(RaisedIsland island) => island.Of<RiverRaisingStep.Made>().land == null ? null : known.GetValue(island, i => new RiverWhole(i));
+}
+
 public static class RiverLaid
 {
     public static bool Is(string name) => name[0] == 'r' && name.Length > 1 && char.IsDigit(name[1]);
@@ -26,12 +45,11 @@ public static class RiverLaid
 
     public static string Write(string folder, RaisedIsland island, List<Vector3> eyes)
     {
-        var g = island.Of<RiverRaisingStep.Made>();
-        if (g.land == null) return null;
+        if (RiverWhole.Of(island) is not { } g) return null;
         int Water(string name, bool falls)
         {
             var (v, t) = (new List<float>(), new List<int>());
-            foreach (var p in g.river.water.pieces.Where(p => p.falls == falls))
+            foreach (var p in g.all.water.Where(p => p.falls == falls))
             {
                 int from = v.Count / 15;
                 for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
@@ -43,17 +61,28 @@ public static class RiverLaid
         }
         int water = Water("water", false), falls = Water("falls", true);
         var (c, tris) = (new List<float>(), new List<int>());
+        void Add(RiverPieces.Piece p)
+        {
+            int from = c.Count / 14;
+            for (int k = 0; k < p.at.Count; k++) c.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.normal[k].x, p.normal[k].y, p.normal[k].z, p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w });
+            tris.AddRange(p.tris.Select(x => x + from));
+        }
+        for (int step = 0; step < 40; step++) g.things.life.Step(0.1f, Vector3.one * 1e5f);
+        foreach (var eye in eyes)
+        {
+            var seen = new RiverPieces.Piece();
+            RiverLifeShape.Seen(seen, g.things.life, eye);
+            Add(seen);
+        }
         for (int level = 0; level < 3; level++)
-            foreach (var p in g.river.laid[level])
+            foreach (var p in g.all.laid[level])
             {
                 if (eyes.Min(e => { int shown = RiverThings.LevelAt(p.corner, e); return shown < 0 ? 9 : shown; }) != level) continue;
-                int from = c.Count / 14;
-                for (int k = 0; k < p.at.Count; k++) c.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.normal[k].x, p.normal[k].y, p.normal[k].z, p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w });
-                tris.AddRange(p.tris.Select(x => x + from));
+                Add(p);
             }
         Bytes.Write(Path.Combine(folder, "river-things.bin"), c);
         Bytes.Write(Path.Combine(folder, "river-things-tris.bin"), tris);
-        Console.WriteLine($"river: {g.river.things.stones.Count} stones, {g.river.things.trunks.Count} trunks and sticks, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
+        Console.WriteLine($"river: {g.things.stones.Count} stones, {g.things.trunks.Count} trunks and sticks, {g.things.life.trout.Count} that swim or creep, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
         return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count}}}";
     }
 }

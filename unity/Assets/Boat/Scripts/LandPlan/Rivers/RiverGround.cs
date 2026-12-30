@@ -2,11 +2,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock
+public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
+    public StreamsFromAfar Streams => (before as IStreamsSeen)?.Streams;
+
     public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f;
     static readonly IReadOnlyList<Vector3> None = new List<Vector3>();
-    static readonly Color Shingle = new(0.60f, 0.56f, 0.49f), Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
+    public static readonly Color Shingle = new(0.60f, 0.56f, 0.49f);
+    static readonly Color Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
 
     public readonly IMadeGround before;
     public readonly RiverLand land;
@@ -20,6 +23,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         this.land = land;
         (low, high) = (land.low - Vector2.one * 300f, land.high + Vector2.one * 300f);
     }
+
+    bool Dry(Vector2 p) => !land.Reached(p);
 
     bool Away(Vector2 p) => p.x < low.x || p.y < low.y || p.x > high.x || p.y > high.y;
 
@@ -89,18 +94,18 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 
     public DirtAt Lies(Vector2 local)
     {
-        if (Away(local)) return default;
+        if (Dry(local)) return default;
         var here = land.At(local);
         return new DirtAt(here.coarse * here.gravel * 0.4f, here.gravel * 0.5f, here.mud * 0.8f);
     }
 
-    public float OpenMud(Vector2 local) => Away(local) ? 0f : land.At(local) is { near: true } here && here.Deep < 0.3f ? here.mud : 0f;
+    public float OpenMud(Vector2 local) => Dry(local) ? 0f : land.At(local) is { near: true } here && here.Deep < 0.3f ? here.mud : 0f;
 
-    public float KeptBare(Vector2 local) => Away(local) ? 0f : land.At(local).bare;
+    public float KeptBare(Vector2 local) => Dry(local) ? 0f : land.At(local).bare;
 
-    public bool InWater(Vector2 local) => !Away(local) && land.At(local).Deep > 0.02f;
+    public bool InWater(Vector2 local) => !Dry(local) && land.At(local).Deep > 0.02f;
 
-    public Vector2 Open(Vector2 local) => Away(local) ? Vector2.zero : Opened(land.At(local));
+    public Vector2 Open(Vector2 local) => Dry(local) ? Vector2.zero : Opened(land.At(local));
 
     static Vector2 Opened(in RiverHere here)
     {
@@ -113,7 +118,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     public Color LeftOver(Vector2 local, MadeLook look, Color drawn, ref float sand, out Vector2 lies)
     {
         lies = Vector2.zero;
-        if (Away(local)) return drawn;
+        if (Dry(local)) return drawn;
         var here = land.At(local);
         if (!here.near) return drawn;
         lies = Opened(here);

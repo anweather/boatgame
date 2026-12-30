@@ -106,6 +106,113 @@ public class IslandRiversTests
     }
 
     [Test]
+    public void FromAfarItsStreamsAreAWholeGreyLineAndNeverBlue()
+    {
+        Assert.That(was.made is IStreamsSeen { Streams: not null }, Is.False, "off, nothing is asked");
+        Assert.That(now.made is IStreamsSeen { Streams: not null }, Is.True);
+        var plain = HomesLand.Under(was.made);
+        var line = plain.shape.rivers[0].plan.river;
+        int blue = 0, seen = 0, whole = 0, asked = 0;
+        const float Square = 16f;
+        for (int k = 1; k + 1 < line.Count; k++)
+        {
+            if (line[k].bed < 2f) continue;
+            float most = 0f;
+            bool dry = true;
+            for (int c = 0; c < 4; c++)
+            {
+                var p = new Vector2(Mathf.Floor(line[k].at.x / Square) + c % 2, Mathf.Floor(line[k].at.y / Square) + c / 2) * Square;
+                if (plain.GroundAt(p) is MadeLook.Lake or MadeLook.Sea)
+                {
+                    dry = false;
+                    continue;
+                }
+                Color then = MadeLooks.Far(was.made, p, 1f, Square), after = MadeLooks.Far(now.made, p, 1f, Square);
+                if (then.b > then.r * 1.5f && then.b > then.g * 0.9f) seen++;
+                if (after.b > after.r * 1.2f) blue++;
+                HomesLand.Under(now.made).Streams.At(p, Square, out _, out float covers);
+                most = Mathf.Max(most, covers);
+            }
+            if (!dry) continue;
+            asked++;
+            if (most > 0.1f) whole++;
+        }
+        Assert.That(seen, Is.GreaterThan(0), "it was blue");
+        Assert.That(blue, Is.Zero);
+        Assert.That(asked, Is.GreaterThan(50));
+        Assert.That(whole, Is.EqualTo(asked), "no gap in the line");
+    }
+
+    static RiverGround Laid(int world, int key, List<(GorgePlan line, IslandRivers.Left why)> said = null)
+    {
+        var source = MadeIslands.Use();
+        var (shape, sites) = source.SettledOf(world, source.PlacedIn(world).First(p => p.key == key));
+        return IslandRivers.Of(shape, sites, new MadeGround(shape, Mathf.Ceil(shape.recipe.Reach / 8f) * 8f, 6f), said);
+    }
+
+    [TestCase(1, 537198736, "a moor's stream through a ridge")]
+    [TestCase(2, 537722784, "a jungle's stream under a wall of rock")]
+    [TestCase(2, 538116048, "a cone's stream along a slope")]
+    [TestCase(2, 536674160, "two jungle streams that stood over their banks")]
+    public void NoBankIsHeapedNorLeaksNorIsARidgeCutThrough(int world, int key, string what)
+    {
+        var land = Laid(world, key)?.land;
+        if (land == null) Assert.Pass("left as it was");
+        foreach (var course in land.courses)
+        {
+            Assert.That(RiverJudge.Sound(land, course), Is.Zero, what);
+            for (int k = 0; k < course.steps.Length; k += 10)
+                for (int n = -4; n <= 4; n++)
+                {
+                    var s = course.steps[k];
+                    var p = s.at + new Vector2(-s.way.y, s.way.x) * (n * 4f);
+                    Assert.That(land.At(p).ground - land.before(p), Is.InRange(-16f, 3.6f), $"{what}, {k * RiverCourse.Every:0} m down it");
+                }
+        }
+    }
+
+    [TestCase(534577152, RiverClad.Caps, IslandPlant.SmallCaps, RiverBody.Newt)]
+    [TestCase(539164688, RiverClad.Iron, IslandPlant.IronBeard, RiverBody.Beetle)]
+    [TestCase(535494768, RiverClad.Crystal, IslandPlant.LilacGrass, RiverBody.Shrimp)]
+    public void AStrangeIslandHasItsOwnLifeAtTheWater(int key, RiverClad clad, IslandPlant plant, RiverBody body)
+    {
+        var land = Laid(1, key).land;
+        Assert.That(land.clad, Is.EqualTo(clad));
+        var things = new RiverThings(land, Color.black);
+        var grown = RiverGrowth.Grow(land, things);
+        float metres = land.courses.Sum(c => c.Length);
+        TestContext.Out?.WriteLine($"{metres:0} m: {grown.Count} plants, {things.life.trout.Count} beasts");
+        Assert.That(grown.Count(p => p.kind == plant), Is.GreaterThan(metres / 12f));
+        Assert.That(grown.TrueForAll(p => land.At(p.Local).Deep < 0f), Is.True, "none under water");
+        Assert.That(things.life.trout.Count, Is.GreaterThan(metres / 40f));
+        Assert.That(things.life.trout.TrueForAll(t => t.body == body), Is.True);
+        var one = things.life.trout[0];
+        for (int k = 0; k < 30; k++) things.life.Step(0.1f, one.home + new Vector3(0.6f, 0f, 0f));
+        Assert.That((things.life.Trout(0).at - one.hides).magnitude, Is.LessThan(0.3f), "it hides from a walker");
+        for (int k = 0; k < 400; k++) things.life.Step(0.1f, one.home + new Vector3(90f, 0f, 0f));
+        Assert.That(things.life.Trout(0).gone, Is.False);
+        Assert.That((things.life.Trout(0).at - one.home).magnitude, Is.LessThan(0.5f), "and comes back");
+    }
+
+    [TestCase(4, 539033520)]
+    [TestCase(8, 536018992)]
+    public void WhatIsLeftOfALineIsARiverAndNotAnInletOfTheSea(int world, int key)
+    {
+        var land = Laid(world, key)?.land;
+        if (land == null) return;
+        foreach (var course in land.courses) Assert.That(course.steps[0].level, Is.GreaterThanOrEqualTo(IslandRivers.LeastDrop));
+    }
+
+    [Test]
+    public void WhereNothingWouldLiveAtTheWaterThereIsNoRiver()
+    {
+        var said = new List<(GorgePlan line, IslandRivers.Left why)>();
+        Assert.That(Laid(1, 538902528, said), Is.Null, "the glass dunes");
+        Assert.That(said.Count, Is.GreaterThan(0));
+        Assert.That(said.TrueForAll(s => s.why == IslandRivers.Left.Lifeless), Is.True);
+    }
+
+    [Test]
     public void ALineOverACliffBeginsAtItsFoot()
     {
         const int Mesa = 537591792;
