@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What lies on the ways of one world (SeaOnTheWay), made once on a low worker from the islands somebody may tell of (KnownIsles) and clear of those nobody does (Untold: the Valley Island, the castles, the spires): home is left from its dock's head, no way leads to an island nobody can tell of or into the stormy seas, and nothing lies within OffALane of the trade ships' lanes; the gulls stand as near a stream's foam line as their place allows, for there the fish gather (FishGathering). The wind that blows most is the belt's, which the streams run with. Near gives what lies about a place. What would stand within OffARoad of a whales' road does not stand (Stands): that is asked only of what is near, once each and on a worker, for a road is bent by the islands' own plans and takes seconds to find the first time.
+// What lies on the ways of one world (SeaOnTheWay), made once on a low worker from the islands somebody may tell of (KnownIsles) and clear of those nobody does (KnownIsles.Untold: the Valley Island, the castles, the spires): home is left from its dock's head, no way leads to an island nobody can tell of or into the stormy seas, and nothing lies within OffALane of the trade ships' lanes; the gulls stand as near a stream's foam line as their place allows, for there the fish gather (FishGathering). The wind that blows most is the belt's, which the streams run with. Near gives what lies about a place. What would stand within OffARoad of a whales' road does not stand (Stands): that is asked only of what is near, once each and on a worker, for a road is bent by the islands' own plans and takes seconds to find the first time.
 public sealed class SeaLaid
 {
     public const float OffARoad = 160f, OffALane = 260f, Square = 1500f;
@@ -31,8 +31,6 @@ public sealed class SeaLaid
         }
     }
 
-    public static List<Vector3> Untold(KnownIsles isles) => IslandWorld.Current.Stood(isles.seed).FindAll(u => !isles.isles.Exists(i => World.Distance(i.centre, new Vector2(u.x, u.y)) < 1f));
-
     public static SeaLaid Of(KnownIsles isles, IReadOnlyList<SeaLane> lanes, WindBelts belts, Func<Vector2, float> offARoad = null)
     {
         int seed = isles.seed;
@@ -47,7 +45,7 @@ public sealed class SeaLaid
             if (i.stormy || i.byHand && i.lived == false && i.biome == "palms") continue;
             shores.Add(new LaidShore { key = i.key, at = i.key == home ? IslandPlan.Home(seed).DockHead : i.centre, half = i.half, home = i.key == home });
         }
-        var untold = Untold(isles);
+        var untold = isles.Untold;
         var near = new List<KnownIsles.Isle>();
         float Open(Vector2 at)
         {

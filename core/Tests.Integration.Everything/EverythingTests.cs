@@ -51,7 +51,7 @@ public class EverythingTests
     {
         IslandWorld.Use(EverythingOn.Tell(new IslandWorld { OldLand = true }));
         var isles = new KnownIsles(seed, PaceSettings.Default);
-        var untold = SeaLaid.Untold(isles);
+        var untold = isles.Untold;
         Assert.That(untold, Has.Count.GreaterThanOrEqualTo(3));
         var laid = SeaLaid.Of(isles, isles.Lanes(), WindBelts.For(seed, PaceSettings.Default), _ => float.PositiveInfinity);
         Assert.That(laid.all, Has.Count.GreaterThan(300));

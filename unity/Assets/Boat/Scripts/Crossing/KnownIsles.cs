@@ -24,6 +24,7 @@ public sealed class KnownIsles
     readonly Dictionary<long, Isle> byKey = new();
     readonly WorldSites sites;
     bool laned;
+    List<Vector3> untold;
 
     public KnownIsles(int seed, PaceSettings pace)
     {
@@ -138,10 +139,13 @@ public sealed class KnownIsles
         return HalfWay.Where(seed, t.from, t.to, a, b, OpenWater, out var at) ? (thing, World.Wrap(at), HalfWay.Heading(seed, t.from, t.to)) : default;
     }
 
+    public IReadOnlyList<Vector3> Untold => untold ??= IslandWorld.Current.Stood(seed).FindAll(u => !isles.Exists(i => World.Distance(i.centre, new Vector2(u.x, u.y)) < 1f));
+
     float OpenWater(Vector2 at)
     {
         float open = float.PositiveInfinity;
         foreach (var i in isles) open = Mathf.Min(open, FromShore(i, at));
+        foreach (var u in Untold) open = Mathf.Min(open, World.Distance(new Vector2(u.x, u.y), at) - u.z);
         return open - Clear;
     }
 }
