@@ -125,7 +125,7 @@ public static class Program
         var all = new List<object>();
         for (int k = 0; k < fallen.Length; k++)
         {
-            w = w.Then(new WetWeather.Air(1f, 0f, 0f), 0f, fallen[k] - (k > 0 ? fallen[k - 1] : 0f));
+            w = w.Then(new WetWeather.Air(1f, 0f, Vector2.zero), 0f, fallen[k] - (k > 0 ? fallen[k - 1] : 0f));
             all.Add(Said(w));
         }
         Console.WriteLine(JsonSerializer.Serialize(all));
@@ -137,8 +137,8 @@ public static class Program
         var f = said.Select(Number).ToArray();
         float seconds = f[0], rain = f[1], after = f.Length > 2 ? f[2] : 0f, sun = f.Length > 3 ? f[3] : 0f, wind = f.Length > 4 ? f[4] : 0f;
         var w = new WetWeather();
-        for (float t = 0f; t < seconds; t++) w = w.Then(new WetWeather.Air(rain, 0f, 0f), 0f, Mathf.Min(1f, seconds - t));
-        for (float t = 0f; t < after; t++) w = w.Then(new WetWeather.Air(0f, sun, wind), PatchRules.Default.Drying(sun, wind), Mathf.Min(1f, after - t));
+        for (float t = 0f; t < seconds; t++) w = w.Then(new WetWeather.Air(rain, 0f, Vector2.zero), 0f, Mathf.Min(1f, seconds - t));
+        for (float t = 0f; t < after; t++) w = w.Then(new WetWeather.Air(0f, sun, Vector2.right * wind), PatchRules.Default.Drying(sun, wind), Mathf.Min(1f, after - t));
         Console.WriteLine(JsonSerializer.Serialize(Said(w)));
         return 0;
     }
