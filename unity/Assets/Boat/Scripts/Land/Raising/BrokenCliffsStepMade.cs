@@ -156,13 +156,13 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var page = CliffLayersSwitch.On ? asked.page : null;
         var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, asked.closes);
         if (!cliffs.Any) return null;
-        g.look = CliffLook.Of(page, asked.cliff, asked.turf);
+        g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         return new IslandCliffs(cliffs);
     }
 
     static CliffsAsked AskedOf(BinaryReader r)
     {
-        var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32() };
+        var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32(), lee = r.ReadSingle() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
 
@@ -195,6 +195,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         w.Write(asked.page?.name ?? "");
         w.Write(asked.wet);
         w.Write(asked.seed);
+        w.Write(asked.lee);
         w.Put(new[] { asked.cliff, asked.turf });
         w.Put(asked.kept?.ToArray());
         w.Put(cliffs.Worked());

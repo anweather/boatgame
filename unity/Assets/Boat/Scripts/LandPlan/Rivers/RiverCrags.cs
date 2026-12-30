@@ -34,7 +34,7 @@ public sealed class RiverWings
 
 public static class RiverCrags
 {
-    public const float WingLeast = 15f, WingMost = 23f, WayThrough = 8.5f, WayWide = 3.4f, Step = 0.7f;
+    public const float WingLeast = 15f, WingMost = 23f, WayThrough = 8.5f, WayWide = 3.4f, Step = 0.7f, ShelfLeast = 2f, ShelfWithin = 8f, ShelfFrom = 1.1f, ShelfGap = 2f, StandsBare = 1.4f, NoWayUp = 2.6f, BareRise = 1.3f, BareWithin = 9f;
 
     static Vector2 Downhill(RiverLand land, Vector2 p, float over)
     {
@@ -58,6 +58,19 @@ public static class RiverCrags
         return line;
     }
 
+    public static float Shelf(RiverLand land, Vector2 p, Vector2 behind)
+    {
+        float last = land.At(p + behind).ground, steepTo = 1f, shelf = last;
+        for (float off = 1.5f; off <= ShelfWithin && off < steepTo + ShelfGap; off += 0.5f)
+        {
+            float next = land.At(p + behind * off).ground;
+            if (next - last > ShelfFrom * 0.5f || off <= ShelfLeast) shelf = next;
+            if (next - last > ShelfFrom * 0.5f) steepTo = off;
+            last = next;
+        }
+        return shelf;
+    }
+
     public static RiverWings Wings(RiverLand land, RiverFall fall, RiverWall wall, int seed)
     {
         var wings = new RiverWings();
@@ -75,12 +88,65 @@ public static class RiverCrags
                 float ground = land.At(line[k]).ground, behind = land.At(line[k] - faces * 2.6f).ground, bites = RiverNoise.Along(seed + 72 + side, gone / 3.4f), steps = 0.7f * RiverNoise.Hash(seed + side, (int)(gone / 2.3f), 73);
                 float top = Mathf.Max(behind, ground) + 0.35f + steps + 0.9f * bites - 2.6f * (1f - sinks) - 5f * RiverNoise.Ease(WayWide * 0.7f, WayWide * 0.35f, Mathf.Abs(gone - through));
                 top = Mathf.Min(top, land.At(line[k] + faces * 1.2f).ground + 0.5f + (0.62f + 0.2f * bites) * fall.High);
+                float shelf = Shelf(land, line[k], -faces) + 0.1f;
+                if (sinks > 0.5f && shelf - ground > (Mathf.Abs(gone - through) < WayWide ? NoWayUp : StandsBare)) top = Mathf.Max(top, shelf);
                 wings.places.Add((line[k], faces, top));
             }
             if (side < 0) for (int k = 0; k < line.Count; k++) wall.line.Insert(0, line[k]);
             else wall.line.AddRange(line);
         }
         return wings;
+    }
+
+    public static void BareBanks(RiverLand land, RiverWall wall, RiverWings wings, int seed)
+    {
+        var line = new List<Vector2>();
+        foreach (var p in wall.line)
+        {
+            bool bare = wings.On(p, out _) && Bare(land, p, -wings.Facing(p));
+            var at = bare ? Steepest(land, p, -wings.Facing(p)) : p;
+            if (bare && (line.Count == 0 || (at - line[line.Count - 1]).magnitude < 2.2f))
+            {
+                if (line.Count == 0 || (at - line[line.Count - 1]).magnitude > 0.35f) line.Add(at);
+                continue;
+            }
+            Faced(land, line, seed + land.walls.Count);
+            line = new List<Vector2>();
+            if (bare) line.Add(at);
+        }
+        Faced(land, line, seed + land.walls.Count);
+    }
+
+    static bool Bare(RiverLand land, Vector2 p, Vector2 behind)
+    {
+        var at = Steepest(land, p, behind);
+        return land.At(at + behind * 0.5f).ground - land.At(at - behind * 0.5f).ground > BareRise && (at - p).magnitude > 1.5f && !land.WaterNear(at);
+    }
+
+    static Vector2 Steepest(RiverLand land, Vector2 p, Vector2 behind)
+    {
+        float most = 0f, found = 0f, last = land.At(p).ground;
+        for (float off = 0.5f; off <= BareWithin; off += 0.5f)
+        {
+            float next = land.At(p + behind * off).ground;
+            if (next - last > most) (most, found) = (next - last, off - 0.25f);
+            last = next;
+        }
+        return p + behind * found;
+    }
+
+    static void Faced(RiverLand land, List<Vector2> line, int seed)
+    {
+        if (line.Count < 4) return;
+        var wall = new RiverWall { blocks = 0.42f, leans = 0.4f, seed = seed };
+        wall.line.AddRange(line);
+        var goes = (line[line.Count - 1] - line[0]).normalized;
+        var faces = new Vector2(goes.y, -goes.x);
+        wall.top = p => Shelf(land, p, -faces) + 0.15f;
+        wall.footAt = p => land.At(p + faces * 1.4f).ground - 0.9f;
+        wall.under = p => land.At(p).ground;
+        wall.foot = land.At(line[line.Count / 2] + faces * 1.4f).ground - 0.9f;
+        land.walls.Add(wall);
     }
 
     public static void Ledges(RiverLand land, RiverFall fall, int seed)

@@ -183,4 +183,24 @@ public class RiverNearTests
         Assert.That(wet, Is.GreaterThan(500));
         Assert.That(dry, Is.GreaterThan(500));
     }
+
+    [Test]
+    public void TheRockOfAFallStandsBehindItsWaterAndIsTheSameRockFromAfar()
+    {
+        foreach (var fall in land.EveryFall)
+        {
+            var wall = land.walls.Where(w => w.sprayTo > 0f && !w.crag).OrderBy(w => (w.sprayFrom - fall.at).sqrMagnitude).First();
+            var near = new RiverPieces.Piece();
+            var far = new RiverPieces.Piece();
+            RiverWallShape.Into(near, wall, Color.black, 0);
+            RiverWallShape.Into(far, wall, Color.black, 2);
+            Assert.That(far.tris.Count, Is.LessThan(near.tris.Count));
+            Assert.That(far.at.Max(p => p.y), Is.EqualTo(near.at.Max(p => p.y)).Within(0.3f));
+            foreach (var p in near.at)
+                {
+                var off = new Vector2(p.x, p.z) - fall.at;
+                if (Vector2.Dot(off, fall.way) is > 0.6f and < 3f && Mathf.Abs(off.x * fall.way.y - off.y * fall.way.x) < fall.half * 0.8f) Assert.That(p.y, Is.LessThan(fall.foot + 0.5f), $"rock before the water at {p}");
+            }
+        }
+    }
 }

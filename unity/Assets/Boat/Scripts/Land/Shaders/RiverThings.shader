@@ -162,6 +162,21 @@ Shader "Boat/River Things"
                 return c * lerp(1.0, lerp(0.5, 0.62, sandy), wet);
             }
 
+            float Hairline(float x, float wide) { return smoothstep(wide, 0.0, abs(frac(x) - 0.5)); }
+
+            float3 Bedded(float3 p, float3 n, float tone, float middling, float far)
+            {
+                float drift = Noise(p * float3(0.55, 0.2, 0.55)), rough = Noise(p * float3(1.9, 0.7, 1.9) + 3.0), broken = Noise(p * float3(1.3, 2.6, 1.3) + 11.0);
+                float wavy = p.y * (0.9 + 0.2 * drift) + 0.5 * (drift - 0.5) + 0.2 * (rough - 0.5) + 3.7 * tone;
+                float bed = wavy * 1.7 + 0.8 * Level(wavy * 0.9, 4.0, 1.0), thinly = wavy * 7.3 + 1.6 * Level(wavy * 2.3, 9.0, 1.0);
+                float layer = Hash(float3(floor(bed), 2.0, 5.0)), upright = 1.0 - smoothstep(0.45, 0.8, abs(n.y));
+                float parted = Hairline(bed, 0.05) * smoothstep(0.38, 0.55, broken);
+                float leaved = Hairline(thinly, 0.16) * smoothstep(0.5, 0.68, Noise(p * float3(1.7, 5.0, 1.7) + 31.0)) * middling;
+                float across = (p.x + p.z * 0.7) * 1.15 + 2.7 * layer + 0.5 * broken;
+                float joint = Hairline(across, 0.03) * smoothstep(0.5, 0.62, Noise(p * 0.9 + 21.0));
+                return float3(max(max(parted * 0.7, leaved * 0.45), joint * 0.6) * upright * far, layer, rough);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normal), p = i.place, off = i.world - _WorldSpaceCameraPos, view = off / max(length(off), 1e-3);
@@ -203,6 +218,11 @@ Shader "Boat/River Things"
                     c = lerp(c, lerp(half3(0.05, 0.085, 0.018), half3(0.11, 0.15, 0.03), grit), 0.9 * moss);
                     float lichen = smoothstep(0.66, 0.72, Noise(p * 6.1 + 9.0)) * smoothstep(0.35, 0.8, over) * (1.0 - moss);
                     c = lerp(c, half3(0.42, 0.43, 0.36), 0.5 * lichen * middling);
+                    [branch] if (i.tint.w > 0.1 && i.more.z > 1.35)
+                    {
+                        float3 beds = Bedded(p, n, i.more.y, middling, saturate(1.6 - footprint * 5.0));
+                        c *= (0.92 + 0.3 * beds.y + 0.4 * (beds.z - 0.5)) * (1.0 - beds.x);
+                    }
                     float spray = i.tint.w > 0.1 ? saturate(i.more.z - 1.4) : 0.0;
                     float cushion = smoothstep(0.62, 0.36, Noise(p * float3(3.3, 1.7, 3.3) + 4.0) * 0.7 + 0.3 * grit - 0.16 * n.y) * smoothstep(0.1, 0.6, spray);
                     c = lerp(c, lerp(half3(0.03, 0.062, 0.012), half3(0.1, 0.17, 0.028), grit * grit + 0.3 * broad), 0.92 * cushion);

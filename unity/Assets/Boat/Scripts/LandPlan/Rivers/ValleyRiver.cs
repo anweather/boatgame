@@ -78,7 +78,7 @@ public static class ValleyRiver
             more.Add(new RiverSource { at = rim, high = LakeLevel + 0.75f, slope = 0.03f });
         }
         var land = new RiverLand(Seed, before, courses, stills, more, Worked) { seaward = Seaward, sea = sea };
-        var rock = new RiverWall { foot = RockFoot - 3f, hollow = Spring + new Vector2(0f, 14f), hollowWide = 6.5f, hollowHigh = 11f, hollowDeep = 5f, seed = Seed + 50 };
+        var rock = new RiverWall { crag = true, foot = RockFoot - 3f, hollow = Spring + new Vector2(0f, 14f), hollowWide = 6.5f, hollowHigh = 11f, hollowDeep = 5f, seed = Seed + 50 };
         foreach (var (e, n) in RockFront) rock.line.Add(RockAt + new Vector2(e * RockHalf.x, n * RockHalf.y));
         rock.top = p =>
         {

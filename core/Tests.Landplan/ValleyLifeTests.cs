@@ -117,6 +117,32 @@ public class ValleyLifeTests
     }
 
     [Test]
+    public void NothingStandsInOrOverTheRiversWaterButWhatGrowsThere()
+    {
+        int near = 0;
+        foreach (var s in life.Stood.Where(s => s.kind is not (IslandPlant.WaterLily or IslandPlant.SwordGrass)))
+        {
+            float reaches = Mathf.Max(s.stem, s.kind == IslandPlant.MossBoulder ? s.size * 0.65f : 0f);
+            if (ground.land.WaterNear(s.at, 0f, 12f)) near++;
+            Assert.That(ground.land.WaterNear(s.at, 0f, reaches), Is.False, $"a {s.kind} over the water at {s.at}");
+        }
+        Assert.That(near, Is.GreaterThan(100));
+    }
+
+    [Test]
+    public void TheCragIsTheCliffsOwnRockAndNoneOfItLiesInTheWater()
+    {
+        var crag = ground.land.walls.Single(w => w.crag);
+        Assert.That(crag.line.Count(p => cliffs.Changed(p.x, p.y + 6f)), Is.GreaterThan(crag.line.Count / 2));
+        foreach (var course in ground.land.courses)
+            foreach (var s in course.steps) Assert.That(cliffs.Changed(s.at.x, s.at.y), Is.False, $"rock in the {course.name} at {s.at}");
+        var spring = ground.land.stills.Single(s => s.kind == RiverStill.Kind.Spring);
+        for (float x = -12f; x <= 12f; x += 1f)
+            for (float y = -12f; y <= 12f; y += 1f)
+                if (spring.Out(spring.at + new Vector2(x, y)) < -0.5f) Assert.That(cliffs.Changed(spring.at.x + x, spring.at.y + y), Is.False, $"rock in the spring at {x}, {y}");
+    }
+
+    [Test]
     public void TheTracksAreDryAndGentle()
     {
         Assert.That(life.grown.tracks.Count, Is.GreaterThan(5));

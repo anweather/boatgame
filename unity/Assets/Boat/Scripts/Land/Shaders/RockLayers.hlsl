@@ -445,9 +445,10 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     c *= lerp(0.6, 1.05, lies);
 
     float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
-    r.wet = 1.0 - smoothstep(band - 0.5, band + 0.35, above);
+    band = lerp(band, 0.2 + 0.2 * patch + 0.3 * RockNoise(p / 0.4), stone.lee);
+    r.wet = 1.0 - smoothstep(band - lerp(0.5, 0.12, stone.lee), band + lerp(0.35, 0.22, stone.lee), above);
     c = lerp(c, stone.dark * 0.28 * (1.0 + 0.6 * grain), 0.9 * r.wet);
-    c = lerp(c, half3(0.02, 0.026, 0.008), 0.8 * (1.0 - smoothstep(0.1, 0.8, above + 0.4 * patch)));
+    c = lerp(c, half3(0.02, 0.026, 0.008), 0.8 * (1.0 - smoothstep(0.1, 0.8, above + 0.4 * patch + 0.35 * stone.lee)));
     c *= 1.0 - 0.3 * smoothstep(7.0, 3.0, above + 1.6 * patch) * (1.0 - r.wet);
     c = lerp(c, half3(0.6, 0.63, 0.64), 0.7 * thread.x);
     r.wet = max(r.wet, 0.7 * thread.y);

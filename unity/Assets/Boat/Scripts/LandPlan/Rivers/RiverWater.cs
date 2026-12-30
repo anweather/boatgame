@@ -215,7 +215,7 @@ public sealed class RiverWater
             for (int a = 0; a <= Across; a++)
             {
                 float t = r / (float)Rows, u = a / (float)Across * 2f - 1f, rag = 0.5f * RiverNoise.Along(land.seed + 51, u * 2.7f) + 0.25f * RiverNoise.Along(land.seed + 52, u * 7f);
-                float time = seconds * t, wide = fall.half * (0.92f - 0.05f * t);
+                float time = seconds * t, wide = fall.half * (1.12f - 0.07f * t);
                 var p = fall.at - fall.way * 0.25f + side * (u * wide) + fall.way * ((Speed + 0.5f * rag) * time + 0.25f * t);
                 piece.at.Add(new Vector3(p.x, fall.top + 0.03f - (fall.High + 0.08f) * t * t, p.y));
                 piece.run.Add(new Vector4(u * wide, t, 1f, 0f));

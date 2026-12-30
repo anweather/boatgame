@@ -135,19 +135,21 @@ public static partial class IslandPlantShapes
     static ForestShapes.Shape MeadowGrass(int shape, Level level)
     {
         var b = new PlantBrush(2500 + shape * 53);
-        int tufts = By(level, 5, 4, 3), blades = By(level, 3, 1, 1), heads = By(level, 2, 2, 1);
+        int tufts = By(level, 5, 4, 3), blades = By(level, 2, 1, 1);
         for (int k = 0; k < tufts; k++)
         {
             float a = k * 2.39996f + shape, r = 0.78f * Mathf.Sqrt((k + 0.4f) / tufts), tall = b.U(0.75f, 1.15f) * (shape == 2 ? 0.75f : 1f);
             var foot = V(Mathf.Sin(a) * r, -0.03f, Mathf.Cos(a) * r);
             for (int i = 0; i < blades; i++)
                 b.Blade(foot + V(b.U(-0.05f, 0.05f), 0f, b.U(-0.05f, 0.05f)), PlantBrush.Way(b.U() * 6.28f, b.U(1.05f, 1.4f)), 0.52f * tall, By(level, 28, 90, 170) * 0.001f, 0.5f, HayLow, HayMid, level == Level.Whole ? 2 : 1);
-            for (int i = 0; i < heads; i++)
+            for (int i = 0; i < By(level, 1 + k % 2, 2, 1); i++)
             {
                 var way = PlantBrush.Way(b.U() * 6.28f, b.U(1.25f, 1.5f));
                 var top = foot + way * (0.72f * tall);
                 if (level != Level.Far) b.Stem(foot, top, By(level, 5, 12, 0) * 0.001f, HayMid, 0.8f, 0.5f);
-                b.Kite(top - way * 0.05f, way + V(b.U(-0.5f, 0.5f), 0f, b.U(-0.5f, 0.5f)), Vector3.up, By(level, 20, 24, 40) * 0.01f, By(level, 34, 42, 120) * 0.001f, HayMid, shape == 1 ? HayRed : HaySeed, 0.5f, 0.2f);
+                var nods = way + V(b.U(-0.45f, 0.45f), 0f, b.U(-0.45f, 0.45f));
+                b.Kite(top - way * 0.05f, nods, Vector3.up, By(level, 17, 22, 34) * 0.01f, By(level, 17, 26, 62) * 0.001f, HayMid, shape == 1 ? HayRed : HaySeed, 0.5f, 0.2f);
+                for (int s = 0; s < By(level, 2, 0, 0); s++) b.Kite(top + way * (0.055f * s - 0.03f), nods + PlantBrush.Way(b.U() * 6.28f, 0f) * 0.8f, Vector3.up, 0.09f - 0.02f * s, 0.013f, HayMid, shape == 1 ? HayRed : HaySeed, 0.5f, 0.3f);
             }
         }
         return b.Done(0.5f);
@@ -158,10 +160,11 @@ public static partial class IslandPlantShapes
         public Color stem, leaf, middle, petal, petalTwo;
         public float high, wide, cup;
         public int petals, count;
+        public float parted;
     }
 
     static readonly FlowerLook PoppyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchC, petal = MeadowGrassTouchD, petalTwo = MeadowGrassTouchE, high = 0.52f, wide = 0.062f, cup = 0.35f, petals = 5, count = 12 };
-    static readonly FlowerLook DaisyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchF, petal = MeadowGrassTouchG, petalTwo = MeadowGrassTouchH, high = 0.4f, wide = 0.05f, cup = -0.05f, petals = 6, count = 17 };
+    static readonly FlowerLook DaisyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchF, petal = MeadowGrassTouchG, petalTwo = MeadowGrassTouchH, high = 0.4f, wide = 0.044f, cup = -0.12f, petals = 5, count = 10, parted = 0.42f };
 
     static ForestShapes.Shape Flowers(int shape, Level level, FlowerLook f)
     {
@@ -180,7 +183,11 @@ public static partial class IslandPlantShapes
             }
             else if (level == Level.Low) b.Kite(foot, head - foot, Vector3.up, high * 0.8f, 0.04f, f.leaf * 0.8f, f.leaf);
             var n = (Vector3.up + V(b.U(-0.5f, 0.5f), 0f, b.U(-0.5f, 0.5f))).normalized;
-            b.Fan(head, n, f.wide * big * b.U(0.8f, 1.2f), level == Level.Whole ? f.petals : 4, f.middle, k % 3 == 0 ? f.petalTwo : f.petal, f.cup);
+            bool parted = f.parted > 0f && level == Level.Whole;
+            float wide = f.wide * big * b.U(0.8f, 1.2f);
+            var petal = k % 3 == 0 ? f.petalTwo : f.petal;
+            b.Fan(head, n, wide, level == Level.Whole ? f.petals : 4, parted ? petal * 0.8f : Color.Lerp(f.middle, petal, f.parted), petal, f.cup, 0.3f, parted ? f.parted : 1f);
+            if (parted) b.Fan(head + n * (wide * 0.16f), n, wide * 0.3f, 4, f.middle * 0.7f, f.middle, -0.3f);
         }
         return b.Done(0.5f);
     }
@@ -282,13 +289,16 @@ public static partial class IslandPlantShapes
     static ForestShapes.Shape Anthill(int shape, Level level)
     {
         var b = new PlantBrush(4500 + shape * 73);
-        b.Lump(V(0f, 0.02f, 0f), V(0.52f, 0.36f, 0.48f), By(level, 9, 6, 5), By(level, 4, 2, 2), HillEarth, HillTurf, 0.16f);
+        Color sod = HillTurf * 0.62f, sodLit = HillTurf * 0.8f;
+        var round = V(0.5f, 0.19f, 0.44f);
+        b.Lump(V(0f, -0.03f, 0f), round, By(level, 9, 7, 6), By(level, 4, 2, 2), Color.Lerp(HillEarth * 0.6f, sod, 0.6f), sodLit, 0.42f, 0f, 1.2f);
         for (int k = 0; k < By(level, 34, 10, 0); k++)
         {
-            var w = PlantBrush.Way(k * 2.39996f, Mathf.Lerp(0.5f, 1.5f, b.U()));
-            var at = V(0f, 0.02f, 0f) + Vector3.Scale(w, V(0.52f, 0.36f, 0.48f));
-            if (shape == 0 && k % 2 == 0) b.Fan(at + w * 0.015f, w, By(level, 5, 11, 0) * 0.01f, 4, Thyme, ThymeLit, 0f, 0f);
-            else b.Kite(at, (w + V(b.U(-0.6f, 0.6f), 0.5f, b.U(-0.6f, 0.6f))).normalized, w, By(level, 10, 18, 0) * 0.01f, By(level, 3, 8, 0) * 0.01f, HillTurf * 0.7f, HillTurf, 0.1f);
+            bool rim = k % 3 != 0;
+            var w = PlantBrush.Way(k * 2.39996f, rim ? b.U(0.12f, 0.45f) : b.U(0.6f, 1.5f));
+            var at = V(0f, -0.03f, 0f) + Vector3.Scale(w, round) * (rim ? 0.95f : 1f);
+            if (shape == 0 && !rim) b.Fan(at + w * 0.015f, w, By(level, 3, 8, 0) * 0.01f, 4, Thyme, ThymeLit, 0f, 0f);
+            else b.Kite(at, (w + V(b.U(-0.6f, 0.6f), 0.5f, b.U(-0.6f, 0.6f))).normalized, w, By(level, 17, 24, 0) * 0.01f, By(level, 3, 8, 0) * 0.01f, sod, sodLit, 0.2f);
         }
         return b.Done(0f);
     }
