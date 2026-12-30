@@ -16,7 +16,7 @@ public static class KitAfar
         var pictures = shape.charts.ConvertAll(c => new AfarPicture(c));
         Looked(whole, shape, seenFrom, Dots, look =>
         {
-            for (int dot = 0; dot < look.near.hit.Length; dot++)
+            for (int dot = 0; dot < look.near.Count; dot++)
                 if (look.Both(dot, out int t, out int u))
                 {
                     var (face, square) = look.Face(u);
@@ -35,11 +35,11 @@ public static class KitAfar
         Looked(whole, shape, seenQuickly, QuickDots, look =>
         {
             var gleam = AfarGleam.Toward(look.toward);
-            for (int dot = 0; dot < look.near.hit.Length; dot++)
+            for (int dot = 0; dot < look.near.Count; dot++)
             {
                 if (!look.Both(dot, out int t, out int u)) continue;
                 int first = dot, f = look.far.owner[u / 3];
-                while (dot + 1 < look.near.hit.Length && look.near.hit[dot + 1] == t && look.cheap.hit[dot + 1] == u) dot++;
+                while (dot + 1 < look.near.Count && look.near.hit[dot + 1] == t && look.cheap.hit[dot + 1] == u) dot++;
                 told[f].Add(whole.At(t, look.near.Shares((first + dot) / 2, whole.solid.Corners(t))), look.toward, (dot - first + 1) * look.share * Mathf.Pow(look.Face(u).square, ToneSquare), gleam);
             }
         });
@@ -68,16 +68,16 @@ public static class KitAfar
         }
     }
 
-    internal static void Looked(AfarWhole whole, AfarShape shape, (float up, int around, float share)[] from, int dots, Action<Compared> look) => Looked(whole, shape, Array.ConvertAll(from, f => (f.up, f.around, 0.25f, f.share)), dots, look);
+    internal static void Looked(AfarWhole whole, AfarShape shape, (float up, int around, float share)[] from, int dots, Action<Compared> look, AfarRoom room = null) => Looked(whole, shape, Array.ConvertAll(from, f => (f.up, f.around, 0.25f, f.share)), dots, look, room);
 
-    internal static void Looked(AfarWhole whole, AfarShape shape, (float up, int around, float turned, float share)[] from, int dots, Action<Compared> look)
+    internal static void Looked(AfarWhole whole, AfarShape shape, (float up, int around, float turned, float share)[] from, int dots, Action<Compared> look, AfarRoom room = null)
     {
         var far = new AfarSolid(shape);
         foreach (var (up, around, turned, share) in from)
             for (int k = 0; k < around; k++)
             {
                 var toward = AfarLight.Way(360f * (k + turned) / around, up);
-                look(new Compared { near = whole.From(toward, dots), cheap = new AfarView(toward, whole.lo, whole.hi, dots).Draw(far), far = far, shape = shape, toward = toward, share = share });
+                look(new Compared { near = whole.From(toward, dots, room), cheap = new AfarView(toward, whole.lo, whole.hi, dots, room).Draw(far), far = far, shape = shape, toward = toward, share = share });
             }
     }
 

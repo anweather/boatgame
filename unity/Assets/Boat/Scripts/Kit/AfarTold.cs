@@ -16,6 +16,12 @@ public sealed class AfarTold
 
     public bool Known => much > 0f;
 
+    public void Forget()
+    {
+        System.Array.Clear(thrown, 0, thrown.Length);
+        (from, much) = (Vector3.zero, 0f);
+    }
+
     public void Add((Vector3 colour, Vector3 facing, float shade) seen, Vector3 toward, float counts)
     {
         much += counts;
@@ -94,17 +100,12 @@ public sealed class AfarTold
 
     static float Weighs(Vector3 wanted) => 1f / Mathf.Max(Darkest, Mathf.Pow(AfarLight.Bright(wanted), Evenly));
 
-    public Vector3 Answer(params Vector3[] facings)
+    public Vector3 Answer(Vector3 facing)
     {
         Vector3 both = Vector3.zero, own = Vector3.zero, toward = from.normalized;
         for (int sun = 0; sun < thrown.Length; sun++)
         {
-            Vector3 light = Vector3.zero, gloss = Vector3.zero;
-            foreach (var n in facings)
-            {
-                light += AfarLight.Light(sun, n) / facings.Length;
-                gloss += AfarLight.Gloss(sun, n, toward, ShapeSmooth, true) / facings.Length;
-            }
+            Vector3 light = AfarLight.Light(sun, facing), gloss = AfarLight.Gloss(sun, facing, toward, ShapeSmooth, true);
             var wanted = thrown[sun] / much;
             float weighs = Weighs(wanted);
             both += AfarLight.Times(light, Vector3.Max(Vector3.zero, wanted - gloss)) * weighs;

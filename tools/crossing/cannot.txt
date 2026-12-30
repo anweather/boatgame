@@ -190,6 +190,7 @@ HulkCity/HulkPromises.cs tells what it found in words with numbers written to a 
 HulkCity/HulkRecipe.cs finds a recipe's file on the disk and its ships among the hulk landing's; a page is given the pack already laid
 HulkCity/HulkRecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got
 FreshCity/LandFirstCities.cs asks the island maker for an island that fits, whose check keeps what it knows in a WeakReference (IslandCheck), and tells its own code apart by its assembly's mark
+FreshCity/SunkSquares.cs asks which floors a city's kit has (CityFloors), and the kits do not run there yet
 IslandMaker/LandFirst/ChoicesKept.cs keeps its choices in files beside the kept islands, by the mark of the code's assemblies (IslandsKept)
 IslandMaker/LandFirst/FirstIslands.cs plans several cities at once on every worker (LowWork), and a page has one thread
 IslandMaker/LandFirst/FittedOut.cs asks the city's theme for its yard and its open ground's uses, and the turner falls over the bone kit's statics, which wait for each other
@@ -197,6 +198,7 @@ IslandMaker/LandFirst/RoundTheCity.cs goes through the island maker's own steps,
 IslandMaker/City/CapCityShops.cs takes its rooms' pieces and its signs from the cap kit, and the kits' catalog (KitBuildings) holds statics that wait for each other
 IslandMaker/City/CityLanterns.cs asks the city's own kit which of its looks burn, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/CapsAbove.cs asks the city's own kit for its stems, bridges and rooms, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/StreetBridges.cs builds in the stones of a city's kit (CityThemes.KitOf), and the kits do not run there yet
 IslandMaker/City/CapCityQueen.cs is a part of CapLandingKit (not-yet.txt), whose works lead on to the country's homes (CountryCaps), on which the turner stops when they are turned together
 City/Scene/CitySigns.cs asks a whole CityPlan and its kind, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
 City/Scene/ShipSigns.cs is asked of a whole CityPlan of ships, whose ships (HulkBodies) a page cannot make

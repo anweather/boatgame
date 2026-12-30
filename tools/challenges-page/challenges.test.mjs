@@ -6,17 +6,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { noBrowser } from '../lib/playwright-here.mjs';
 import { hasNet } from '../rule-page/dotnet.mjs';
 
-const skip = hasNet() ? false : 'no .NET 8 here', folder = mkdtempSync(join(tmpdir(), 'two-page-')), file = join(folder, 'index.html');
+const noRules = hasNet() ? false : 'no .NET 8 here', skip = noRules || noBrowser(), folder = mkdtempSync(join(tmpdir(), 'two-page-')), file = join(folder, 'index.html');
 let rules, browser;
 
 before(async () => {
-  if (skip) return;
+  if (noRules) return;
   const make = await import('./make.mjs'), turned = make.rules();
   writeFileSync(join(folder, 'rules.mjs'), turned);
   writeFileSync(file, make.whole(turned));
   rules = await import(pathToFileURL(join(folder, 'rules.mjs')));
+  if (skip) return;
   const { chromium } = createRequire(import.meta.url)('playwright');
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 });
@@ -34,7 +36,7 @@ async function opened(hash, size = { width: 640, height: 480 }, more = {}) {
   return { page, wrong, steps: (n) => page.evaluate((k) => { for (let i = 0; i < k; i++) window.two.step(); }, n) };
 }
 
-test('the turned rules play all fifteen to the end', { skip }, () => {
+test('the turned rules play all fifteen to the end', { skip: noRules }, () => {
   for (let which = 0; which < 15; which++) {
     const done = [1, 2, 3].filter((seed) => {
       const c = rules.AllFifteen$.Begins(which, seed);

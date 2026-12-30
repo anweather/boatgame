@@ -57,8 +57,13 @@ public static class CityFloors
         return Main(plan, s) && overTheSea >= floors.lowUnder ? floors.main : floors.Of(StreetUpkeep.Lane(s), overTheSea);
     }
 
+    public static bool Paved(CityPlan plan, CityArea a) => !Earthen(plan) || FloorsOf(plan).main == CityFloor.Flags && OnAMainStreet(plan, a);
+
+    static bool OnAMainStreet(CityPlan plan, CityArea a) => plan.wornEdges && a.radius > 0f && plan.streets.Exists(s => s.kind != CityStreetKind.Bridge && Main(plan, s) && s.way.Nearest(a.at, out _) < a.radius);
+
     public static CityFloor Of(CityPlan plan, CityArea a)
     {
+        if (Earthen(plan) && Paved(plan, a)) return CityFloor.Flags;
         return FloorsOf(plan).Of(a.kind == CityJoins.LaneJoint, a.radius > 0f && a.top > float.MinValue ? Mathf.Max(a.top, KitFloors.Dry) : KitFloors.Dry);
     }
 
