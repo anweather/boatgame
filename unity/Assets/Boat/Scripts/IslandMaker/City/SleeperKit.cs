@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
-// What makes the ground under a lashed city what it is, as building kit recipes laid on a whole island (#1794, #1807): the shut lid with its lashes, the long mouth, the nostril, the ear, the folds of the skin, the knobs down the far end of the back and the fluke it ends in; and the great girths, ropes as thick as a man is wide that go over the whole body from water to water. The hand-made landing has the same at its own size (GiantLandingWorks); here each is as large as the island's body is (SleepingBody), in the island's own metres round a foot. Where they lie: City/Look/SleeperShown.
+// What stands on the ground under a lashed city, as building kit recipes laid on a whole island (#1794, #1807): the knobs down the far end of the back and the rock stacks it ends in (its folds are the ground's own, SleepingFolds); and the great girths, ropes as thick as a man is wide that go over the whole body from water to water. The hand-made landing has the same at its own size (GiantLandingWorks); here each is as large as the island's body is (SleepingBody), in the island's own metres round a foot. Where they lie: City/Look/SleeperShown.
 public sealed class SleeperKit
 {
-    public const float GirthRound = 0.55f, GirthPart = 12f, Hold = 6f, FlukeHigh = 0.8f, Coarse = 0.5f, CoarseRope = 0.62f;
+    public const float GirthRound = 0.55f, GirthPart = 12f, Hold = 6f, Coarse = 0.5f, CoarseRope = 0.62f;
     const float Round = 2f * Mathf.PI;
 
     readonly string city;
@@ -43,92 +42,40 @@ public sealed class SleeperKit
         return r;
     }
 
-    public (KitRecipe recipe, Vector3 foot) Eye()
+    static readonly (Vector2 at, Vector2 lean, float high, float wide, float thick, float turn)[] Stacks =
     {
-        var lid = SleepingBody.Lid;
-        var mid = lid[lid.Length / 2];
-        var foot = Stood(mid);
-        var r = Begun("the shut lid", 1, out var g);
+        (new(466f, 118f), new(3.4f, -1f), 11.5f, 4.2f, 2.9f, 24f),
+        (new(455f, 114.5f), new(-2.2f, -1f), 7.2f, 3.9f, 3f, -14f),
+        (new(461.5f, 110f), new(0.4f, -0.3f), 2.4f, 3.4f, 2.6f, 60f),
+    };
+
+    public IEnumerable<(KitRecipe recipe, Vector3 foot)> FarStacks()
+    {
+        for (int k = 0; k < Stacks.Length; k++) yield return Stack(k);
+    }
+
+    (KitRecipe recipe, Vector3 foot) Stack(int number)
+    {
+        var (at, lean, high, wide, thick, turn) = Stacks[number];
+        var p = On(at);
+        var foot = new Vector3(p.x, Mathf.Min(ground(p), 0.5f) - 1.5f, p.y);
+        var r = Begun("a rock stack at the far point", 40 + number, out var g);
         g.thrifty = false;
-        Vector3 Local(Vector2 q, float up) => Stood(q, up * big) - foot;
-        g.Tube(lid.Select(q => Local(q, 0.1f)).ToArray(), t => big * (0.24f + 0.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t))), 10, (_, _) => CityLooks.HideDark);
-        foreach (float off in new[] { 5.4f, 7.6f })
-            g.Tube(lid.Skip(2).SkipLast(2).Select(q => Local(q + new Vector2(0f, off * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((q.x - mid.x) / 21f, 2f)))), -0.08f)).ToArray(), t => big * (0.62f - 0.04f * off) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.02f + 0.96f * t)), 8, (_, _) => CityLooks.HideDark);
-        for (int k = 0; k < 15; k++)
+        const int around = 20, rows = 24;
+        Vector2 long1 = (On(at + Turned(turn)) - p).normalized, across = new(-long1.y, long1.x), leant = On(at + lean) - p;
+        g.Sheet(around, rows, (i, j) =>
         {
-            float side = (k - 7f) / 7f, length = 5f - 1.3f * Mathf.Abs(side);
-            var q = Along(lid, 0.05f + 0.9f * k / 14f);
-            Vector3 Lash(float t) => Local(q + new Vector2(0.9f * side, -1f) * (length * t), 0.12f + 0.34f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 0.8f)));
-            g.Tube(new[] { Lash(0f), Lash(0.35f), Lash(0.7f), Lash(1f) }, t => big * 0.36f * (1f - 0.85f * t), 6, (_, _) => CityLooks.HideDark);
-        }
+            float up = j / (float)rows, a = Round * i / around, bed = Mathf.Floor(up * 7f + 0.35f * CapGrowth.Wave(a, number, 1, 2));
+            float ledge = 1f + 0.5f * (U((int)bed, number, 8921) - 0.5f), slim = (1f - 0.34f * up) * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(up, 14f))), rough = 1f + 0.13f * CapGrowth.Wave(a, number + 3, 2, 6);
+            float skirt = 1f + 0.55f * Mathf.Exp(-up * 9f), size = big * ledge * slim * rough * skirt;
+            var q = long1 * (Mathf.Cos(a) * wide * size) + across * (Mathf.Sin(a) * thick * size) + leant * Mathf.Pow(up, 1.35f);
+            float top = 1f + 0.07f * Mathf.Cos(a + number) * up;
+            return new Vector3(q.x, big * high * up * top + (j == 0 ? -2f : 0f), q.y);
+        }, (_, j) => j >= rows - 1 ? CityLooks.HidePale : j < 4 ? CityLooks.HideDark : CityLooks.Hide, true, mirrored);
         return (r, foot);
     }
 
-    static Vector2 Along(Vector2[] line, float t)
-    {
-        float x = Mathf.Clamp01(t) * (line.Length - 1);
-        int k = Mathf.Min((int)x, line.Length - 2);
-        return Vector2.Lerp(line[k], line[k + 1], x - k);
-    }
-
-    (KitRecipe recipe, Vector3 foot) Folded(string what, int seed, Vector2[] line, float thick, float up, int sides = 8)
-    {
-        var foot = Stood(line[line.Length / 2]);
-        var r = Begun(what, seed, out var g);
-        g.thrifty = false;
-        g.Tube(line.Select(q => Stood(q, up * big) - foot).ToArray(), t => big * thick * (0.12f + 0.88f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.05f + 0.9f * t))), sides, (_, _) => CityLooks.HideDark);
-        return (r, foot);
-    }
-
-    public IEnumerable<(KitRecipe recipe, Vector3 foot)> Folds()
-    {
-        yield return Folded("the long mouth", 2, SleepingBody.Mouth, 0.7f, -0.08f);
-        yield return Folded("the nostril", 3, SleepingBody.creases[^1].line, 0.8f, 0.02f, 9);
-        for (int k = 0; k < SleepingBody.creases.Length - 1; k++) yield return Folded("a fold of the skin", 10 + k, SleepingBody.creases[k].line, 0.16f * SleepingBody.creases[k].half, -0.12f, 6);
-    }
-
-    public (KitRecipe recipe, Vector3 foot) Ear()
-    {
-        var root = new Vector2(166f, 246f);
-        var foot = Stood(root);
-        var r = Begun("the ear", 4, out var g);
-        g.thrifty = false;
-        Vector3 At(float u, float v, float up)
-        {
-            float wide = 8.5f * Mathf.Sin(Mathf.PI * (0.16f + 0.72f * v)) * (1f + 0.04f * CapGrowth.Wave(4f * v + u, 5, 2, 5));
-            return Stood(root + new Vector2(17f * v + 0.2f * wide * u, 6.5f - 12f * v * v + 0.78f * wide * u), big * up) - foot;
-        }
-        void Edge(Func<float, Vector3> on, int parts, float thick) => g.Tube(Enumerable.Range(0, parts + 1).Select(k => on(k / (float)parts)).ToArray(), t => big * thick * (0.2f + 0.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t))), 8, (_, _) => CityLooks.HideDark);
-        const float Rim = 0.42f;
-        Edge(t => t < Rim ? At(-1f, t / Rim, 0f) : t < 1f - Rim ? At(-1f + 2f * (t - Rim) / (1f - 2f * Rim), 1f, 0f) : At(1f, (1f - t) / Rim, 0f), 48, 0.3f);
-        Edge(t => At(-0.45f + 0.3f * Mathf.Sin(3f * t), 0.08f + 0.72f * t, -0.1f), 12, 0.3f);
-        Edge(t => At(0.4f - 0.2f * Mathf.Sin(3f * t), 0.14f + 0.6f * t, -0.1f), 12, 0.26f);
-        return (r, foot);
-    }
-
-    public (KitRecipe recipe, Vector3 foot) Fluke()
-    {
-        var root = new Vector2(464f, 121f);
-        var r = Begun("the fluke", 5, out var g);
-        g.thrifty = false;
-        var foot = Stood(root, -2f);
-        var along = new Vector2(Mathf.Sin(198f * Mathf.Deg2Rad), Mathf.Cos(198f * Mathf.Deg2Rad));
-        var across = new Vector2(-along.y, along.x);
-        var middle = On(root);
-        Vector3 Local(Vector2 q, float up) => On(root + q) is var p ? new Vector3(p.x - middle.x, up * big * FlukeHigh, p.y - middle.y) : default;
-        foreach (float side in new[] { -1f, 1f })
-        {
-            Vector3 At(float u, float v, float proud)
-            {
-                float sweep = 4f + 24f * u, wide = 7.5f * Mathf.Pow(Mathf.Max(0f, 1f - u), 0.6f) + 0.4f;
-                return Local(along * (sweep * 0.62f + wide * (v - 0.35f)) + across * (side * 15f * Mathf.Pow(u, 0.85f)), 2.4f + 15.5f * Mathf.Pow(u, 1.25f) - 2.2f * v * (1f - u) + 0.35f * Mathf.Sin(9f * v) * (1f - v) + 0.4f * CapGrowth.Wave(5f * u, 7, 1, 3) + proud);
-            }
-            foreach (bool under in new[] { false, true })
-                g.Sheet(16, 7, (i, j) => At(i / 16f, j / 7f, (under ? -0.55f : 0.55f) * (1f - i / 17f) * Mathf.Sin(Mathf.PI * j / 7f)), (i, j) => j is 0 or 6 ? CityLooks.HideDark : (i + 2 * j) % 5 == 0 ? CityLooks.HidePale : CityLooks.Hide, false, side > 0f ^ under ^ mirrored);
-        }
-        g.Tube(new[] { Local(along * -8f, 1.2f), Local(Vector2.zero, 2.2f), Local(along * 5f, 3.2f), Local(along * 9f, 4.2f) }, t => big * (3.6f - 2.6f * t), 12, (i, _) => i % 5 == 0 ? CityLooks.HidePale : CityLooks.Hide);
-        return (r, foot);
-    }
+    static Vector2 Turned(float degrees) => new(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
 
     public IEnumerable<(KitRecipe recipe, Vector3 foot, float reach)> Knobs()
     {
@@ -181,6 +128,17 @@ public sealed class SleeperKit
             gone += way.magnitude;
         }
         if (ends) GiantGrowth.Knot(g, path[^1] + Vector3.up * GirthRound, GirthRound * 1.5f, seed);
+        return r;
+    }
+
+    public KitRecipe Seat(Vector2 at, float turn)
+    {
+        var low = Under(ground, at, turn);
+        var r = Begun("a seat by the water", 60, out var g, Coarse);
+        const float half = 0.95f, high = 0.44f;
+        foreach (float x in new[] { -half + 0.2f, half - 0.2f }) CapGrowth.Boulder(g, new Vector3(x, low(x, 0f) + 0.12f, 0f), new Vector3(0.24f, 0.24f, 0.26f), 40f * x, 60, CityLooks.Stone);
+        for (int k = 0; k < 4; k++) GiantGrowth.Pole(g, new Vector3(-half, high, -0.17f + 0.115f * k), new Vector3(half, high + 0.02f, -0.17f + 0.115f * k), 0.06f, 60 + k);
+        foreach (float x in new[] { -0.6f, 0.62f }) GiantGrowth.Turns(g, new Vector3(x, high, 0f), Vector3.right, 0.24f, 3, 0.02f, x > 0f ? CityLooks.Dulse : null);
         return r;
     }
 

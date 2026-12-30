@@ -43,7 +43,7 @@ public sealed class IslandRecipe
     public int grownSeed;
     public bool beachesInBays;
     public float face, brow, foot;
-    public bool body;
+    public bool body, folded;
     public float bays = 1f;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)

@@ -12,7 +12,9 @@ public static class CityFolkStood
         var town = TalkTowns.From(seed, key, plan, Vector2.zero);
         TalkTowns.Land(town, shape);
         SquaresTold.To(town, squares?.known);
-        return new CityCrowd(new Folk(town));
+        var folk = new Folk(town);
+        LandingWorkTold.To(folk, plan, shape);
+        return new CityCrowd(folk);
     }
 
     public static float Feet(CityPlan plan, Vector2 at, float foot)

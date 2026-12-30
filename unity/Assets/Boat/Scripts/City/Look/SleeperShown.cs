@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The body under a lashed city shown (#1794, #1807; only on an island that is such a body and had its life first, with -life-first): its lid, mouth, ear, folds and fluke where they are on the island; great girths over the whole of it from water to water, with pearl lamps along them, so that by night the lights lie in long bands over the back; and between the houses what its people hang, tie and mend: weed and fish on lines, washing, scales curing, hammocks, coils, nets over bundles, goats, and on wider ground a swing, a net to bounce in and beds of weed. Nothing stands on a street, in a doorway or against a wall.
+// The body under a lashed city shown (#1794, #1807; only on an island that is such a body and had its life first, with -life-first): the rock stacks at its far point; great girths over the whole of it from water to water, with pearl lamps along them, so that by night the lights lie in long bands over the back; and between the houses what its people hang, tie and mend: weed and fish on lines, washing, scales curing, hammocks, coils, nets over bundles, goats, and on wider ground a swing, a net to bounce in and beds of weed. Nothing stands on a street, in a doorway or against a wall.
 public static class SleeperShown
 {
-    public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 19f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, QuayNear = 25f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
+    public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 19f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
 
     const int SolidEvery = 3;
 
-    static readonly (float along, float lean)[] Girths = { (70f, 5f), (150f, -4f), (178f, 6f), (247f, -7f), (300f, 6f), (356f, -5f), (408f, 6f) };
+    static readonly (float along, float lean)[] Girths = { (184f, 6f), (247f, -7f), (300f, 6f), (356f, -5f), (408f, 6f) };
 
     public sealed class Laid
     {
@@ -109,10 +109,7 @@ public static class SleeperShown
             Put(p.recipe, p.foot);
             laid.parts++;
         }
-        Part(kit.Eye());
-        Part(kit.Ear());
-        Part(kit.Fluke());
-        foreach (var f in kit.Folds()) Part(f);
+        foreach (var s in kit.FarStacks()) Part(s);
         foreach (var (recipe, foot, reach) in kit.Knobs())
             if (room.Free(new Vector2(foot.x, foot.z), reach, KnobsOff)) Part((recipe, foot));
         for (int k = 0; k < Girths.Length; k++) Girth(laid, kit, blocks, room, Put, ground, kit.Girth(Girths[k].along, Girths[k].lean), k);
@@ -129,9 +126,31 @@ public static class SleeperShown
         foreach (float s in new[] { -1f, 1f }) posts.Add((new Vector3(s * (GateHalf - 0.2f), 1.3f, 0f), new Vector3(0.45f, 3f, 0.45f), Quaternion.identity));
         blocks.held[blocks.kits.Count - 1] = posts;
         room.Take(plan.quay, GateHalf + 1.5f);
+        Seat(kit, room, Put);
+        Landing(laid, plan, blocks, shape, room, ground, Put);
         Rims(laid, plan, room, ground, Put);
         new Between(plan, room, ground, Put, laid).Lay();
         return laid;
+    }
+
+    static void Seat(SleeperKit kit, Room room, Action<KitRecipe, Vector3, float> put)
+    {
+        var at = kit.On(SleepingFolds.Palm);
+        if (!room.Clear(at, 1.4f)) return;
+        var way = (kit.On(SleepingFolds.SeenFromThePalm) - at).normalized;
+        float turn = Turned(new Vector2(way.y, -way.x));
+        put(kit.Seat(at, turn), kit.Stood(SleepingFolds.Palm), turn);
+        room.Take(at, 1.4f);
+    }
+
+    static void Landing(Laid laid, CityPlan plan, CityBlocks blocks, IslandShape shape, Room room, Func<Vector2, float> ground, Action<KitRecipe, Vector3, float> put)
+    {
+        foreach (var s in LandingUse.Of(plan, shape).stands)
+        {
+            put(LandingKit.Of(s, ground), new Vector3(s.at.x, ground(s.at), s.at.y), s.turn);
+            room.Take(s.at, RimRoom);
+            laid.things++;
+        }
     }
 
     static void Rims(Laid laid, CityPlan plan, Room room, Func<Vector2, float> ground, Action<KitRecipe, Vector3, float> put)
@@ -139,9 +158,9 @@ public static class SleeperShown
         int number = 0;
         foreach (var a in plan.areas)
         {
-            if (a.radius <= 0f || a.kind == "market") continue;
-            bool quay = (a.at - plan.quay).magnitude < a.radius + QuayNear;
-            int many = quay ? 14 : 5, stood = 0;
+            if (a.radius <= 0f || a.kind == "market" || LandingUse.IsThe(plan, a)) continue;
+            const int many = 5;
+            int stood = 0;
             for (int k = 0; k < many; k++)
             {
                 float round = 2f * Mathf.PI * (k + 0.3f * U(number + k, 7)) / many;
@@ -151,7 +170,7 @@ public static class SleeperShown
                 var at = a.at + way * off;
                 if (ground(at) < 1.2f || !room.Clear(at, RimRoom)) continue;
                 float turn = Turned(new Vector2(way.y, -way.x));
-                put(SleeperKit.AtTheRim(quay ? stood : stood + number, number * 20 + k, ground, at, turn), new Vector3(at.x, ground(at), at.y), turn);
+                put(SleeperKit.AtTheRim(stood + number, number * 20 + k, ground, at, turn), new Vector3(at.x, ground(at), at.y), turn);
                 room.Take(at, RimRoom);
                 laid.things++;
                 stood++;
