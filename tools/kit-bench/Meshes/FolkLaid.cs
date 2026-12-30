@@ -14,6 +14,7 @@ public sealed class FolkLaid
 
     public readonly List<Scene.Plain> frames = new();
     public readonly List<(KitRecipe recipe, Vector3 at, Quaternion turn)> things = new();
+    public readonly List<(Vector2[] line, float wide)> surf = new();
     public readonly List<(Vector3 at, int frame)> lanterns = new();
     public readonly Color[] colours = new Color[Side * Side];
     Scene.Picture painted;
@@ -162,7 +163,8 @@ public sealed class FolkLaid
             var words = beasts?.Split('+') ?? Array.Empty<string>();
             var with = beasts == null ? null : new VillageBeasts(alive, words.Any(w => w.StartsWith("hens:", StringComparison.Ordinal)) ? true : null);
             float start = hour * alive.secondsAnHour;
-            if (words.Contains("alone")) laid.Frames_(seconds.Length);
+            if (words.FirstOrDefault(w => w.StartsWith("boat:", StringComparison.Ordinal)) is { } boat) laid.LastBoat(alive, boat[5..], start, seconds, eye);
+            else if (words.Contains("alone")) laid.Frames_(seconds.Length);
             else laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour is > 6f and < 17f, null, null, with);
             if (with != null) laid.Beasts(with, words, alive.plan, start, seconds, eye, at);
         }
@@ -214,6 +216,33 @@ public sealed class FolkLaid
     {
         painted ??= new Scene.Picture { name = "people", size = Side, pixels = colours };
         for (int f = 0; f < many; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
+    }
+
+    void LastBoat(HomeVillageAlive alive, string file, float t, float[] seconds, Vector3 eye)
+    {
+        var told = System.IO.File.ReadAllLines(file);
+        double world = double.Parse(told[0], CultureInfo.InvariantCulture);
+        var said = LastBoatSaid.Read(told[1]);
+        said.day = alive.day;
+        var home = LastBoatHome.Of(alive, said);
+        home.Step(world, t);
+        var canoe = home.Afloat(world, 0f, 0f, out float facing);
+        things.Add((home.Canoe(), canoe, Quaternion.Euler(0f, facing, 0f)));
+        var stake = KitRecipe.Made("plain", "her lamp's stake", 1f, 1f);
+        stake.Add(SolidShape.Round, CityLooks.DarkWood, Vector3.zero, new Vector3(LastBoatHome.StakeHigh * 0.04f, LastBoatHome.StakeHigh, LastBoatHome.StakeHigh * 0.04f), Quaternion.identity);
+        things.Add((stake, home.LampAt - Vector3.up * (LastBoatHome.StakeHigh * 0.5f + 0.1f), Quaternion.identity));
+        Lay(alive.life, t, seconds, eye, _ => false, (p, now) => p.index == HomeCast.Neth && home.rule.said.Out ? home.Seated(world, canoe, facing) : alive.life.Now(p, now), null);
+        var line = new List<Vector2>();
+        for (float aside = -130f; aside <= 134f; aside += 4f)
+        {
+            var top = Enumerable.Range(-14, 29).Select(k => home.water.Place(home.water.reef + k * 2f, aside)).OrderByDescending(p => home.water.height(p)).First();
+            if (aside <= 130f && home.water.height(top) > -LastBoatWater.Breaks) line.Add(top);
+            else
+            {
+                if (line.Count > 1) surf.Add((line.ToArray(), 4.5f));
+                line.Clear();
+            }
+        }
     }
 
     static void HensOut(VillageBeasts with, string[] words, float t)

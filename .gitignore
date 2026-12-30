@@ -50,6 +50,7 @@ tools/deep-bench/build/
 tools/cities/build/
 tools/castle-page/out/
 tools/castle-page/build/
+tools/last-boat-page/build/
 
 # the castle bench's runs (tools/castle-bench)
 tools/castle-bench/build/

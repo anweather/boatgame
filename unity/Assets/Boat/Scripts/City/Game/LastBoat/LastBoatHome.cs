@@ -4,7 +4,7 @@ using UnityEngine;
 // Home on the evening of the last boat (-last-boat; LastBoat): where the good way in runs and where the low lamp stands, and what the old pair does among the village's other people. On a day he may be late old Neth goes down to the water in the afternoon and is not at the fire. When his call comes Zer walks down with a lamp, hangs it on a stake in the sand and listens; now and then she takes her lantern up the slope behind it, a little to one side, and his light grows steady while she stands there, so that a crew sees what a second lamp does, and comes down again, for she is old. She stays till he is in, and as he lands they walk home together. All of it is laid as stays from what was said (LastBoatSaid), so every machine, a late friend and a save have the same two people. No good way in, no such evening.
 public sealed class LastBoatHome
 {
-    public const float Leaves = 14f, GivesUp = 7f, Pace = 1.3f, Slowly = 0.95f, StandsDown = 6f, ListensFor = 24f, ShowsFor = 26f, BetweenShows = 50f, Rests = 120f, LampBeside = 0.7f, StandsOff = 1.5f, StakeHigh = 0.95f, LanternHigh = 1.05f, HouseRoom = 0.6f, TheirRoom = 0.6f;
+    public const float Leaves = 14f, GivesUp = 7f, Pace = 1.3f, Slowly = 0.95f, StandsDown = 6f, ListensFor = 24f, ShowsFor = 26f, BetweenShows = 50f, Rests = 120f, LampBeside = 0.7f, StandsOff = 1.5f, StakeHigh = 0.95f, LanternHigh = 1.05f, HouseRoom = 0.6f, TheirRoom = 0.6f, Draught = 0.13f, Long = 4.6f;
     public const string Listens = "listening for the last boat", Shows = "showing him a second lamp", GoesDown = "gone down to his canoe";
 
     public readonly HomeVillageAlive alive;
@@ -48,9 +48,10 @@ public sealed class LastBoatHome
     public static LastBoatWater WaterOf(HomeVillagePlan plan, IslandPlan island)
     {
         if (island.Grown is not { } g) return null;
-        var houses = plan.huts.ConvertAll(h => (h.at, Mathf.Max(h.wide, h.deep) * 0.6f));
+        var moved = plan.site.middle - HomeVillageLaid.Site(island).middle;
+        var houses = plan.huts.ConvertAll(h => (h.at - moved, Mathf.Max(h.wide, h.deep) * 0.6f));
         if (LeadingMarks.AtHome(island, houses) is not { } place) return null;
-        return new LastBoatWater(place.line, g.gap, island.Height, p => plan.huts.Exists(h => h.Outside(p) < 0f));
+        return new LastBoatWater(new LeadingLine(place.line.near + moved, place.line.far + moved), g.gap + moved, p => island.Height(p - moved), p => plan.huts.Exists(h => h.Outside(p) < 0f));
     }
 
     Vector2? ShowsFrom(Vector2 side)
@@ -202,6 +203,31 @@ public sealed class LastBoatHome
     {
         if (LampStands(t)) into.Add(new BoatLamp { at = lampAt, high = LampAt.y });
         if (Lantern(t) is { } l) into.Add(new BoatLamp { at = new Vector2(l.x, l.z), high = l.y, shows = true });
+    }
+
+    public KitRecipe Canoe()
+    {
+        var r = KitRecipe.Made("plain", "the last boat", Long, 1f);
+        HomeParts.Canoe(r, Vector3.zero, 0f, Long, alive.plan.site.seed, null);
+        r.Add(SolidShape.Round, CityLooks.DarkWood, new Vector3(0f, LastBoatSigns.High * 0.5f, 0.5f), new Vector3(0.03f, LastBoatSigns.High - 0.1f, 0.03f), Quaternion.identity);
+        return r;
+    }
+
+    public Vector3 Afloat(double world, float sea, float level, out float facing)
+    {
+        var at = rule.said.At(world);
+        facing = rule.said.Facing(world) * Mathf.Rad2Deg;
+        return new Vector3(at.x, Mathf.Max(sea, level + water.height(at) + Draught) - Draught, at.y);
+    }
+
+    public Vector3 HisLamp(double world, Vector3 canoe, float facing) => canoe + Quaternion.Euler(0f, facing, 0f) * new Vector3(LastBoatSigns.Swing(rule.said, world), LastBoatSigns.Lifted(rule.said, world), 0.5f);
+
+    public LiveNow Seated(double world, Vector3 canoe, float facing)
+    {
+        bool paddles = LastBoatSigns.StrokeEvery(rule.said, world) > 0f;
+        var post = new LivePost { at = canoe + Vector3.up * 0.1f, posture = paddles ? Posture.Squat : Posture.Floor, place = "his canoe", acts = new[] { paddles ? "digging" : "holding it out" }, speaks = false };
+        var act = VillageLife.ActFor(post.acts[0], post.posture);
+        return new LiveNow { seen = act != null, at = post.at, turn = facing, act = act, actTime = (float)(world % 600.0), share = 1f, stay = new LiveStay { from = 0f, to = float.PositiveInfinity, post = post } };
     }
 
     public bool Near(Vector2 at) => (at - water.home.near).magnitude < LastBoat.NoticesWithin || (at - alive.middle).magnitude < LastBoat.NoticesWithin * 0.5f;

@@ -322,7 +322,7 @@ public sealed class Scene : IScene
         if (!within && OnTheFjord) Beyond();
         if (!OwnRock && (!within || ask.water)) Water(eye);
         if (!OwnRock) Scattered(eye, within ? 80f : Mathf.Max(1500f, reach));
-        if (!within && place.surf != null) Surf(eye);
+        if (!within && place.surf != null) Surf(eye, place.surf(), new Color(0.94f, 0.9f, 0.82f));
         if (ask.afar && place.afar != null)
             foreach (var (a, b, c, colour) in place.afar())
             {
@@ -501,6 +501,7 @@ public sealed class Scene : IScene
     void Inhabited(Vector3 from, Vector2 eye, float reach, bool rains)
     {
         folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.storm, ask.lived, ask.beasts, In(ask.at));
+        if (folk != null) Surf(new Vector2(from.x, from.z), folk.surf, new Color(0.8f, 0.92f, 1f));
         if (folk != null && folk.things.Count > 0)
         {
             var brought = new KitMesh();
@@ -519,7 +520,8 @@ public sealed class Scene : IScene
             var n = held[5..].Split(':').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
             var lit = In(new Vector3(n[0], n[1], n[2]));
             lamps.Add((lit, 0.34f, CityLooks.Glow, 1f));
-            Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lit, new Vector3(0.09f, 0.13f, 0.09f), 8);
+            float big = n.Length > 3 ? n[3] : 1f;
+            Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lit, new Vector3(0.09f, 0.13f, 0.09f) * big, 8);
         }
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
@@ -826,10 +828,10 @@ public sealed class Scene : IScene
         }
     }
 
-    void Surf(Vector2 eye)
+    void Surf(Vector2 eye, IEnumerable<(Vector2[] line, float wide)> lines, Color white)
     {
-        var foam = Skin("foam", "", new Color(0.94f, 0.9f, 0.82f), 0f, true);
-        foreach (var (line, wide) in place.surf())
+        var foam = Skin("foam", "", white, 0f, true);
+        foreach (var (line, wide) in lines)
             for (int i = 1; i < line.Length; i++)
             {
                 float far = Vector2.Distance(eye, line[i]);

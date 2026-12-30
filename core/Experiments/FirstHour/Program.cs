@@ -27,6 +27,11 @@ public static class Program
             foreach (string line in args[1] == "boat" ? BoatEvenings.Of(seed) : args[1] == "boats" ? BoatEvenings.Worlds() : BoatEvenings.Slow(seed)) Console.WriteLine(line);
             return;
         }
+        if (args[1] == "boat-shore")
+        {
+            Console.WriteLine(BoatEvenings.Shore(seed));
+            return;
+        }
         if (args[1] == "boat-at")
         {
             foreach (string line in BoatEvenings.At(seed, Enum.Parse<BoatKind>(args[2]), args[3], float.Parse(args[4], System.Globalization.CultureInfo.InvariantCulture), args[5])) Console.WriteLine(line);

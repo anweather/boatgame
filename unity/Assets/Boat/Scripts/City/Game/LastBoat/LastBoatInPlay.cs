@@ -4,7 +4,7 @@ using UnityEngine;
 // The last boat in play (-last-boat, off), beside home's people (VillagePeople), and the night that waits for whoever is at the evening's doings (NightWaits), the hens' too: hands LastBoat every light one can carry that burns (a torch, a lidded lamp, the camp's lamp) and the old woman's; the machine that keeps the world decides and tells what changed, and again every few seconds for whoever comes late. Draws his canoe, his small light and the lamp on its stake, seats him in it, and lets him be heard. One day's people follow another at midnight, so how it stands is kept between them (LastBoatKept).
 public sealed class LastBoatInPlay
 {
-    public const float TellsAgainEvery = 3f, HensWithin = 60f, Draught = 0.13f, Long = 4.6f, LampGlows = 0.05f, SmallestSeen = 0.0024f, HisReach = 9f, HisBright = 1.4f, StakeThick = 0.035f, StrokeLoud = 0.35f, StrokeNear = 9f, StrokeFar = 150f, KnockLoud = 0.5f;
+    public const float TellsAgainEvery = 3f, HensWithin = 60f, LampGlows = 0.05f, SmallestSeen = 0.0024f, HisReach = 9f, HisBright = 1.4f, StakeThick = 0.035f, StrokeLoud = 0.35f, StrokeNear = 9f, StrokeFar = 150f, KnockLoud = 0.5f;
 
     readonly Transform root;
     readonly Material glass, wood;
@@ -161,26 +161,12 @@ public sealed class LastBoatInPlay
 
     Vector3 Afloat(double world, out float facing)
     {
-        var said = home.rule.said;
-        var at = said.At(world);
-        facing = said.Facing(world) * Mathf.Rad2Deg;
-        float ground = home.water.height(at), level = SkyFaces.SeaLevel;
-        var on = new Vector3(at.x, level, at.y);
-        on.y = Mathf.Max(SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(on) : level, level + ground + Draught) - Draught;
-        return on;
+        float level = SkyFaces.SeaLevel;
+        var at = home.rule.said.At(world);
+        return home.Afloat(world, SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(new Vector3(at.x, level, at.y)) : level, level, out facing);
     }
 
-    public LiveNow Seated(int person, LiveNow n)
-    {
-        if (person != HomeCast.Neth || home == null || !home.rule.said.Out) return n;
-        double world = GameClock.World;
-        var said = home.rule.said;
-        var at = Afloat(world, out float facing);
-        bool paddles = LastBoatSigns.StrokeEvery(said, world) > 0f;
-        var post = new LivePost { at = at + Vector3.up * 0.1f, posture = paddles ? Posture.Squat : Posture.Floor, place = "his canoe", acts = new[] { paddles ? "digging" : "holding it out" }, speaks = false };
-        var act = VillageLife.ActFor(post.acts[0], post.posture);
-        return new LiveNow { seen = act != null, at = post.at, turn = facing, act = act, actTime = (float)(world % 600.0), share = 1f, stay = new LiveStay { from = 0f, to = float.PositiveInfinity, post = post } };
-    }
+    public LiveNow Seated(int person, LiveNow n) => person != HomeCast.Neth || home == null || !home.rule.said.Out ? n : home.Seated(GameClock.World, Afloat(GameClock.World, out float facing), facing);
 
     void Shown(double world, float t)
     {
@@ -193,7 +179,7 @@ public sealed class LastBoatInPlay
             var at = Afloat(world, out float facing);
             var turn = Quaternion.Euler(0f, facing, 0f);
             canoe.SetPositionAndRotation(at, turn);
-            var held = at + turn * new Vector3(LastBoatSigns.Swing(said, world), LastBoatSigns.Lifted(said, world), 0.5f);
+            var held = home.HisLamp(world, at, facing);
             Lamp(ref hisLamp, ref hisLight, "His light", held, lit, LastBoatSigns.Bright(said, world));
         }
         else if (hisLamp != null) Lamp(ref hisLamp, ref hisLight, "His light", hisLamp.position, false, 0f);
@@ -206,10 +192,8 @@ public sealed class LastBoatInPlay
 
     void Makes()
     {
-        var r = KitRecipe.Made("plain", "the last boat", Long, 1f);
-        HomeParts.Canoe(r, Vector3.zero, 0f, Long, home.alive.plan.site.seed, null);
         var mesh = new KitMesh();
-        mesh.Add(r, Vector3.zero, Quaternion.identity);
+        mesh.Add(home.Canoe(), Vector3.zero, Quaternion.identity);
         canoe = KitDrawn.Draw(root, "His canoe", mesh, false);
     }
 

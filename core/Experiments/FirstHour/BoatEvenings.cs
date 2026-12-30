@@ -1,4 +1,4 @@
-// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <world> boats` a line a world for the first twenty; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without.
+// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <world> boats` a line a world for the first twenty; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -81,6 +81,9 @@ public static class BoatEvenings
         var at = said.At(world);
         File.WriteAllLines(file, new[] { FormattableString.Invariant($"{world:0.00}"), said.Text, FormattableString.Invariant($"{crew.Lamp.x:0.00} {crew.Lamp.y:0.00} {(crew.Carried ? 1 : 0)} {crew.At.x:0.00} {crew.At.y:0.00}") });
         yield return FormattableString.Invariant($"hour {crew.Home.alive.HourAt(t):0.000}, he {said.does} at {at} facing {said.Facing(world) * Mathf.Rad2Deg:0}, light up {LastBoatSigns.Lifted(said, world):0.00} aside {LastBoatSigns.Swing(said, world):0.00}");
+        var canoe = crew.Home.Afloat(world, 0f, 0f, out float facing);
+        var her = crew.Home.alive.life.Now(crew.Home.alive.life.people[HomeCast.Zer], t);
+        yield return FormattableString.Invariant($"his lamp {crew.Home.HisLamp(world, canoe, facing)}, she {(her.walks ? "walks" : her.stay?.post?.place)} at {her.at}");
         yield return FormattableString.Invariant($"low lamp {crew.Home.LampAt} stands {crew.Home.LampStands(t)}, theirs {crew.Lamp}, player {crew.At}, seaward {crew.Home.water.home.Seaward}, reef {crew.Home.water.reef:0}, landing {crew.Home.water.landing}");
     }
 
@@ -97,5 +100,27 @@ public static class BoatEvenings
             var c = Played(seed, a.k == 2 ? BoatKind.Clumsy : BoatKind.Alone, a.s, a.w);
             return c == null ? "no boat" : FormattableString.Invariant($"boat, {(a.k == 2 ? "clumsy pair" : "alone"),-11} {a.s:0} times as slow, the night {(a.w ? "waits" : "goes on")}: {Line(c)}");
         });
+    }
+
+    public const float ShoreStep = 2.5f, ShoreWide = 95f, ShoreBack = 60f, ShoreOut = 75f;
+
+    public static string Shore(int seed)
+    {
+        var plan = Evenings.Village(seed, Day).plan;
+        var water = LastBoatHome.WaterOf(plan);
+        var home = LastBoatHome.Of(Evenings.Village(seed, Day), new LastBoatSaid(), water);
+        Vector2 In(Vector2 p) => new(water.Aside(p), water.Seaward(p));
+        string N(float v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        string P(Vector2 p) => $"[{N(p.x)},{N(p.y)}]";
+        int wide = Mathf.RoundToInt(ShoreWide * 2f / ShoreStep) + 1, deep = Mathf.RoundToInt((ShoreBack + water.reef + ShoreOut) / ShoreStep) + 1;
+        var heights = new List<string>();
+        for (int v = 0; v < deep; v++)
+            for (int u = 0; u < wide; u++) heights.Add(Mathf.RoundToInt(Mathf.Max(-9f, water.height(water.Place(v * ShoreStep - ShoreBack, u * ShoreStep - ShoreWide))) * 10f).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var huts = plan.huts.Where(h => In(h.at) is var p && Mathf.Abs(p.x) < ShoreWide && p.y > -ShoreBack).Select(h =>
+        {
+            var front = In(h.at + h.Front) - In(h.at);
+            return $"{{\"at\":{P(In(h.at))},\"front\":{P(front)},\"wide\":{N(h.wide)},\"deep\":{N(h.deep)}}}";
+        });
+        return $"{{\"world\":{seed},\"step\":{N(ShoreStep)},\"wide\":{wide},\"deep\":{deep},\"left\":{N(-ShoreWide)},\"back\":{N(-ShoreBack)},\"far\":{P(In(water.home.far))},\"gap\":[0,{N(water.reef)}],\"lamp\":{P(In(home.lampAt))},\"stands\":{P(In(home.stands))},\"shows\":{(home.showsAt is { } s ? P(In(s)) : "null")},\"fire\":{P(In(plan.site.middle))},\"huts\":[{string.Join(",", huts)}],\"heights\":[{string.Join(",", heights)}]}}";
     }
 }

@@ -5,16 +5,16 @@ public enum BoatCall { None, Where, Again, Nearly, Yes, No, Home, There }
 
 public static class LastBoatSigns
 {
-    public const float Low = 0.55f, High = 1.75f, Wanders = 0.9f, SwingEvery = 3.4f, Dips = 7f, HoldsFor = 4f, SinksFor = 3f, WaveEvery = 0.9f, ShakeEvery = 2.2f, SettlesOver = 28f, Eases = 0.8f;
+    public const float Low = 0.55f, High = 1.25f, Wanders = 0.9f, SwingEvery = 3.4f, Dips = 7f, HoldsFor = 4f, SinksFor = 3f, WaveEvery = 0.9f, ShakeEvery = 2.2f, SettlesOver = 28f, Eases = 0.8f;
 
     static float Up(BoatDoes does, float into, float clock) => does switch
     {
         BoatDoes.Lost => Low + 0.35f * Mathf.Max(0f, Mathf.Sin(clock * 2f * Mathf.PI / Dips)),
         BoatDoes.One => into % (HoldsFor + SinksFor) < HoldsFor ? High : Low,
-        BoatDoes.Seeks => 1.2f,
+        BoatDoes.Seeks => 0.95f,
         BoatDoes.Comes or BoatDoes.Inside => High,
         BoatDoes.Breaks => High,
-        BoatDoes.Refuses => 1.3f,
+        BoatDoes.Refuses => 1f,
         _ => Low,
     };
 
@@ -37,11 +37,12 @@ public static class LastBoatSigns
     public static float Lifted(LastBoatSaid said, double clock)
     {
         float into = (float)(clock - said.doing), now = Up(said.does, into, (float)(clock % 1000.0));
-        return Mathf.Lerp(1f, now, Mathf.Clamp01(into / Eases));
+        return Mathf.Lerp(0.8f, now, Mathf.Clamp01(into / Eases));
     }
 
     public static float Bright(LastBoatSaid said, double clock)
     {
+        if (said.does == BoatDoes.One) return (float)(clock - said.doing) % (HoldsFor + SinksFor) < HoldsFor ? 1f : 0.45f;
         if (said.does != BoatDoes.Lost) return 1f;
         float s = Mathf.Sin((float)(clock % 1000.0) * 2f * Mathf.PI / Dips);
         return s < -0.55f ? 0.25f : 1f;

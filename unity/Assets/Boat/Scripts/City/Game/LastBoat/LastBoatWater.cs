@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The water the last boat comes home over (-last-boat), as plain sums: the good way in (home, a LeadingLine from the open sea through the gap to the low lamp's place), how far out along it the reef and his waiting place lie, where it breaks for a canoe, where he goes ashore, and whether a lamp is hidden from him by the ground or a house. The ground's height and the houses are asked; nothing else is known of the island.
+// The water the last boat comes home over (-last-boat), as plain sums: the good way in (home, a LeadingLine from the open sea through the gap to the low lamp's place), how far out along it the reef and his waiting place lie, where it breaks for a canoe, where he goes ashore, and whether a lamp is hidden from him by the ground or a house (its glow stands a little over the flame, so a brow just before it does not hide it). The ground's height and the houses are asked; nothing else is known of the island.
 public sealed class LastBoatWater
 {
-    public const float Eye = 0.9f, Breaks = 0.95f, Aground = 0.35f, OutBeyond = 45f, InsideBy = 14f, SightStep = 2f, SightFrom = 1.5f, RoofHigh = 3.4f;
+    public const float Eye = 0.9f, Breaks = 0.95f, Aground = 0.35f, OutBeyond = 45f, InsideBy = 14f, SightStep = 2f, SightFrom = 1.5f, RoofHigh = 3.4f, Glow = 0.9f;
 
     public readonly LeadingLine home;
     public readonly float reef, outside;
@@ -64,7 +64,7 @@ public sealed class LastBoatWater
         for (float t = SightFrom; t < far; t += SightStep)
         {
             var p = lamp + way * (t / far);
-            float ground = height(p), ray = Mathf.Lerp(lampHigh, Eye, t / far);
+            float ground = height(p), ray = Mathf.Lerp(lampHigh + Glow, Eye, t / far);
             if (ground > ray) return false;
             if (housed != null && ground > 0f && ray < ground + RoofHigh && housed(p)) return false;
         }
