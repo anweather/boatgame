@@ -122,10 +122,21 @@ public static class MadeLooks
         bool grained = Grained(look, colour) && !Bare(ground, look);
         var c = grained ? Toned(colour) : colour.linear;
         c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
+        if (look == MadeLook.River && ground is IStreamBanks { Graveled: true } banks && banks.InlandAt(local) > 0f)
+        {
+            banks.Looks(out _, out var stain);
+            c = new Color(stain.r, stain.g, stain.b, 1f);
+        }
         var way = ground.WayAt(local);
         if (way.z <= PlantedIsland.PathDrawnWide) way = Vector3.zero;
         over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
         return c;
+    }
+
+    public static Color Bladed(IMadeGround ground, Vector2 local)
+    {
+        if (ground is not IStreamBanks { Graveled: true } banks || ground.UnderAt(local, out _) != MadeLook.River || banks.InlandAt(local) <= 0f) return Drawn(ground, local, out _, out _);
+        return banks.TurfAt(local);
     }
 
     static bool Bare(IMadeGround ground, MadeLook look) => ground is IBareRock rock && rock.Bare(look);

@@ -77,4 +77,33 @@ public class UnderfootCellsTests
             for (int z = 0; z < 8; z++) at[UnderfootCells.Along(8, x, z)] = (x, z);
         for (int k = 1; k < 64; k++) Assert.AreEqual(1, Mathf.Abs(at[k].x - at[k - 1].x) + Mathf.Abs(at[k].z - at[k - 1].z));
     }
+
+    [Test]
+    public void ACellByAStreamIsDrawnApart()
+    {
+        var (at, tris) = Grid(4f);
+        var sorted = tris.ToArray();
+        bool Streamed(int x, int z) => z == 5;
+        var cells = UnderfootCells.Sort(at, sorted, null, Streamed);
+        CollectionAssert.AreEquivalent(tris.Where((_, k) => k % 3 == 0), sorted.Where((_, k) => k % 3 == 0));
+        foreach (float x in new[] { 10f, 200f, 380f })
+        {
+            cells.Look(new Vector3(x, 2f, 40f), true);
+            int next = 0;
+            foreach (var run in cells.Runs)
+            {
+                Assert.AreEqual(next, run.first);
+                next += run.count;
+                for (int t = run.first; run.near && t < next; t += 3)
+                {
+                    var middle = (at[sorted[t]] + at[sorted[t + 1]] + at[sorted[t + 2]]) / 3f;
+                    Assert.AreEqual(run.streams, Streamed(0, Mathf.FloorToInt(middle.z / UnderfootCells.Wide)));
+                }
+            }
+            Assert.AreEqual(sorted.Length, next);
+            Assert.IsTrue(cells.Runs.Any(r => r.near && r.streams) && cells.Runs.Any(r => r.near && !r.streams));
+        }
+        cells.Look(Vector3.zero, false);
+        Assert.IsFalse(cells.AnyNear);
+    }
 }
