@@ -69,6 +69,12 @@ public class VillageOverADayTests
         Assert.IsEmpty(more);
     }
 
+    static readonly int[] onceThroughTheSea = { 66, 73, 201, 213, 250, 252 };
+
+    [Test]
+    public void TheGleanersOfTheNearVillageComeAndGoByTheirRaftInAnyRain() =>
+        Assert.IsEmpty(onceThroughTheSea.AsParallel().SelectMany(n => OtherVillagesOverADay.Near(n).Select(f => $"day {n}: {f}")).ToList());
+
     [Test, Category("Long")]
     public void TheNearVillageOnThreeHundredDays() => OthersOverADay(OtherVillagesOverADay.Near, 0);
 
