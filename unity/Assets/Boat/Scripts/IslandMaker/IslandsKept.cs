@@ -1,4 +1,4 @@
-// The island cache (T124): an island shaped and settled (its sites and its city's plan) is fixed by its recipe, its grant, the city's order and the island maker's code, so it is kept in a file in `Folder` under the code's fingerprint and read back the next time instead of made again. A file of another fingerprint, one that will not read, or none, and the island is made as before and kept; nothing else reads the folder, so deleting it loses nothing.
+// The island cache (T124): an island shaped and settled (its sites and its city's plan) is fixed by its recipe, its grant, the city's order and the island maker's code, so it is kept in a file in `Folder` under the code's fingerprint and read back the next time instead of made again. A file of another fingerprint, one that will not read, or none, and the island is made as before and kept; nothing else reads the folder, so deleting it loses nothing. Past MostBytes the one longest since it was made goes first.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,6 +10,7 @@ using UnityEngine;
 public static class IslandsKept
 {
     public const string Extension = ".island";
+    public const long MostBytes = 160L << 20;
     const int Magic = 0x4b534c49, Version = 1;
 
     static (string own, string shipped) folders;
@@ -214,12 +215,22 @@ public static class IslandsKept
             File.WriteAllBytes(temp, bytes);
             if (File.Exists(path)) File.Delete(temp);
             else File.Move(temp, path);
+            LetTheOldestGo(dir, MostBytes);
         }
         catch (Exception e)
         {
             LetGo(temp);
             Refuse(e.Message);
         }
+    }
+
+    public static void LetTheOldestGo(string at, long most)
+    {
+        var all = new List<FileInfo>(new DirectoryInfo(at).GetFiles("*" + Extension));
+        all.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+        long held = 0;
+        foreach (var f in all)
+            if ((held += f.Length) > most) f.Delete();
     }
 
     static void Prune(string root, string kept)

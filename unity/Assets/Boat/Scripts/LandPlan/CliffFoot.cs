@@ -58,6 +58,23 @@ public sealed class CliffFoot
         LowWork.For(0, some.Count, k => tiles[some[k]] = Laid(some[k] % across, some[k] / across));
     }
 
+    const int Many = (Wide + 1) * (Wide + 1);
+
+    public void Tell(RockFeet into)
+    {
+        var at = new List<int>();
+        for (int k = 0; k < tiles.Length; k++)
+            if (tiles[k] != null) at.Add(k);
+        into.footAt = at.ToArray();
+        into.foot = new float[at.Count * Many];
+        for (int k = 0; k < at.Count; k++) tiles[at[k]].CopyTo(into.foot, k * Many);
+    }
+
+    public void Take(RockFeet from)
+    {
+        for (int k = 0; k < from.footAt.Length; k++) System.Array.Copy(from.foot, k * Many, tiles[from.footAt[k]] = new float[Many], 0, Many);
+    }
+
     int Tile(float v) => Mathf.FloorToInt((v + of.half) / Wide);
 
     float[] Laid(int ti, int tj)

@@ -104,7 +104,7 @@ public struct KeptHere
     }
 }
 
-public sealed class BrokenCliffs
+public sealed partial class BrokenCliffs
 {
     public const int Unit = WallPiece.Unit;
     public const float Steep = 1.43f, Joins = 1.1f, Gentle = 0.85f, Least = 6f, Under = -4f, CutsTo = 12f, Lattice = 4f, Far = 17f, Sunk = 0.06f, Gully = 4f, HeldDown = 16f, HeldFades = 4f, HeldSpread = 0.2f, HeldOver = 1f, CalmMost = 5.5f, OwnMost = 1.6f, CrestWide = 11f, CrestHeld = 1.5f, SpireWide = 5f, SpireHeld = 7f, Notch = 1.7f, NotchAt = 0.7f, NotchTall = 1.6f, Rounds = 0.95f, NoHeap = -1e6f, RisesIn = 0.32f, PitLeft = 0.5f, PitMost = 8f, PitHigh = 12f, KeptWide = 16f, FanWide = 14f, LooseLies = 0.52f, Stands = 0.78f;
@@ -115,10 +115,10 @@ public sealed class BrokenCliffs
     public readonly float step, half;
     public readonly float[] heights;
     public readonly bool[] hole;
-    public readonly int holes;
+    public int holes { get; private set; }
     float[] heaping;
     RareGrid heaps;
-    readonly RareGrid crest, brow;
+    RareGrid crest, brow;
     RareGrid reach;
     readonly Dictionary<long, List<KeptRound>> kept = new();
     readonly Dictionary<long, List<int>> sparing = new();
@@ -188,18 +188,9 @@ public sealed class BrokenCliffs
         under = new RareGrid(n * n, 0f);
         scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
         foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
-        var near = Feet();
-        crest = new RareGrid(Crests(near), 0f);
-        if (page != null && page.GrowsItsOwn) brow = new RareGrid(near, 99f);
-        foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
-        for (int j = 0; j < q; j++)
-            for (int i = 0; i < q; i++)
-            {
-                int k = j * n + i;
-                hole[j * q + i] = Mathf.Min(Mathf.Min(near[k], near[k + 1]), Mathf.Min(near[k + n], near[k + n + 1])) < 1f || Heaped(k) || Heaped(k + 1) || Heaped(k + n) || Heaped(k + n + 1) || fallen.Over(i * step - half, j * step - half, step);
-                if (hole[j * q + i]) holes++;
-            }
+        if (from != null) Take(from.feet);
+        else FindFeet(page != null && page.GrowsItsOwn);
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
         if (from != null)
@@ -238,17 +229,18 @@ public sealed class BrokenCliffs
 
     bool[] bareTrees, hollowWays;
     int[] filled;
-    float[] fills;
+    float[] fills, unfilled;
 
     public RockWorked Worked()
     {
-        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills };
+        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, feet = FeetTold() };
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
     }
 
-    const int BlockLong = (Block + 1) * (Block + 1) * (Block + 1) * 2;
+    public const int BlockSide = Block + 1;
+    const int BlockLong = BlockSide * BlockSide * BlockSide * 2;
 
     public int Fathomed => Array.FindAll(blocks, b => b != null).Length;
 
@@ -294,6 +286,7 @@ public sealed class BrokenCliffs
             if (heaping[k] != before[k]) at.Add(k);
         filled = at.ToArray();
         fills = Array.ConvertAll(filled, k => heaping[k]);
+        unfilled = Array.ConvertAll(filled, k => before[k]);
     }
 
     const float TreePlate = 9f, WayPlate = 80f, PlateOver = 0.5f;

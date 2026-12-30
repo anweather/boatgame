@@ -62,6 +62,14 @@ public sealed class PlantSquares
         for (int r = 0; r < rules.Length; r++) laid[r] |= which(r);
     }
 
+    internal void PutStanding(System.IO.BinaryWriter w) => known.Put(w);
+
+    internal void TakeStanding(System.IO.BinaryReader r)
+    {
+        known.Take(r);
+        for (int k = 0; k < rules.Length; k++) laid[k] |= k < shading || stands[k];
+    }
+
     public void Raised(List<Vector2> standing)
     {
         standing.Clear();
@@ -118,6 +126,21 @@ public sealed class PlantSquares
         public void Add(int rule, Vector2 at, float room)
         {
             if (room > 0f) all.Add((Of(at.y) * across + Of(at.x), at, room, rule));
+        }
+
+        public void Put(System.IO.BinaryWriter w)
+        {
+            w.Put(all.ConvertAll(o => o.at).ToArray());
+            w.Put(all.ConvertAll(o => o.room).ToArray());
+            w.Put(all.ConvertAll(o => (byte)o.rule).ToArray());
+        }
+
+        public void Take(System.IO.BinaryReader r)
+        {
+            var (at, room, rule) = (r.Take<Vector2>(), r.Take<float>(), r.Take<byte>());
+            all.Clear();
+            for (int k = 0; k < at.Length; k++) Add(rule[k], at[k], room[k]);
+            Sort();
         }
 
         public void Sort()

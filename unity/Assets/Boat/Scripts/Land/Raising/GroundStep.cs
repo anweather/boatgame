@@ -126,11 +126,30 @@ public sealed partial class GroundStep : RaisingStep
         return packed.Length;
     }
 
-    static Mesh PackedMesh(string name, Made g) => PackedMesh(name, g.packed, g.packedLooks, g.tris, g.bounds);
+    static IEnumerable PackedInParts(Mesh mesh, DrawnTile whole, FrameTurn turn)
+    {
+        foreach (var _ in whole.packedLooks != null ? InParts.Cornered(mesh, LayoutWithLooks, whole.packedLooks, turn) : InParts.Cornered(mesh, Layout, whole.packed, turn)) yield return null;
+        foreach (var _ in InParts.Indexed(mesh, whole.tris, whole.bounds, turn)) yield return null;
+    }
+
+    static DrawnTile SkinPacked(FineGround skin, Vector4[] looks, Vector4[] overs)
+    {
+        var tile = new DrawnTile { tris = skin.tris, bounds = Round(skin.verts) };
+        if (looks == null) tile.packed = new Packed[skin.verts.Length];
+        else tile.packedLooks = new PackedLooks[skin.verts.Length];
+        for (int k = 0; k < skin.verts.Length; k++)
+        {
+            if (looks == null) tile.packed[k] = new Packed { position = skin.verts[k], normal = skin.normals[k], color = skin.colors[k] };
+            else tile.packedLooks[k] = new PackedLooks { position = skin.verts[k], normal = skin.normals[k], color = skin.colors[k], look = looks[k], over = overs[k] };
+        }
+        return tile;
+    }
+
+    static Mesh Wide(string name) => new() { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
 
     static Mesh PackedMesh(string name, Packed[] packed, PackedLooks[] packedLooks, int[] tris, Bounds bounds)
     {
-        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        var mesh = Wide(name);
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
         int corners = Corners(mesh, packed, packedLooks);
         mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
@@ -189,8 +208,11 @@ public sealed partial class GroundStep : RaisingStep
     {
         foreach (var part in joined.Raise(island.root.transform, "Ground, joined", island.owner.material))
         {
-            island.near.Add(part);
-            g.squareParts.Add(part);
+            if (part != null)
+            {
+                island.near.Add(part);
+                g.squareParts.Add(part);
+            }
             yield return null;
         }
     }
@@ -203,7 +225,12 @@ public sealed partial class GroundStep : RaisingStep
         var material = island.owner.material;
         var turn = InParts.Turn();
         if (g.points != null) g.bounds = new Bounds(new Vector3(0f, (g.points.low + g.points.high) * 0.5f, 0f), new Vector3(2f * island.plan.half, g.points.high - g.points.low, 2f * island.plan.half));
-        else if (g.drawn == null) g.mesh = PackedMesh("Island", g);
+        else if (g.drawn == null)
+        {
+            g.mesh = Wide("Island");
+            foreach (var _ in PackedInParts(g.mesh, new DrawnTile { packed = g.packed, packedLooks = g.packedLooks, tris = g.tris, bounds = g.bounds }, turn)) yield return null;
+        }
+        var skin = g.skin != null ? new MadeAhead<DrawnTile>(1, 1, _ => SkinPacked(g.skin, g.skinLooks, g.skinOvers)) : null;
         int cut = g.points?.Tiles ?? g.tiles?.Length ?? 0;
         var tiles = g.points != null ? new MadeAhead<GroundTiles.Tile>(cut, TilesAhead, g.points.TileOf) : null;
         g.solids = new Mesh[(cut > 0 ? cut : 1) + (g.skin != null ? 1 : 0)];
@@ -224,18 +251,9 @@ public sealed partial class GroundStep : RaisingStep
         g.tiles = null;
         if (g.skin != null)
         {
-            if (turn.Spent)
-            {
-                yield return null;
-                turn.Again();
-            }
-            g.fine = RaisedIsland.MakeMesh("Island, fine", g.skin.verts, g.skin.normals, g.skin.colors, g.skin.tris);
-            if (g.skinLooks != null)
-            {
-                g.fine.SetUVs(1, g.skinLooks);
-                g.fine.SetUVs(2, g.skinOvers);
-            }
-            g.fine.RecalculateBounds();
+            while (!skin.Ready) yield return null;
+            g.fine = Wide("Island, fine");
+            foreach (var _ in PackedInParts(g.fine, skin.Take(), turn)) yield return null;
             var fine = RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material);
             island.near.Add(fine);
             UnderfootStep.Ground(island, fine, g.fine, g.skinCells);

@@ -15,6 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const scripts = process.env.ASHORE_BENCH_SCRIPTS ?? join(root, 'unity/Assets/Boat/Scripts');
 const build = process.env.ASHORE_BENCH_BUILD ?? join(here, 'build');
+const GrassLayers = process.env.BENCH_GRASS_LAYERS?.split(',').map(Number) ?? [1, 2, 3, 4, 5, 6, 7, 8];
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280, EyesAtOnce = 10;
 const Beast = { _BonesEach: 41, _BarColour: [0.3, 0.29, 0.27, 1], _FleckColour: [1.75, 1.65, 1.35, 1] };
 const shaderFolders = ['Look', 'Land', 'Far', 'Air', 'World', 'Light', 'Faces', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown', 'Materials'].map((m) => join(scripts, m, 'Shaders'));
@@ -392,7 +393,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     }
     if (e.ashore) seq.step('ashore', reflects, { globals: { ...eye, _Shines: 7 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beast', reflects, { globals: { ...eye, ...Beast, ...b.own }, images, places: b.places, outputs: ['lit'], depth: 'deep', draw: b.draw });
-    if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step(o.underfoot ? 'grassfoot' : 'grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });
+    if (e.grass && !e.far) for (const s of GrassLayers) seq.step(o.underfoot ? 'grassfoot' : 'grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });
     if (e.things) seq.step('thing', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}things`, count: e.things } });
     if (scene.marksCount) seq.step('marks', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'marks', count: scene.marksCount } });
     if (scene.falls && !e.far) ['sheet', 'pool', 'stream'].forEach((name, kind) => {

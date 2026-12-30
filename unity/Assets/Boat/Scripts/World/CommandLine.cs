@@ -294,6 +294,7 @@ public static class CommandLine
         new("-no-green-flash", "sky", "off: the flash shown", "#1176"),
         new("-no-ground-shade", "world", "off: the shade on", "#1145"),
         new("-no-island-cache", "islandmaker", "off"),
+        new("-keep-first-islands", "city", "unset: no island is made before somebody comes near (a number: so many nearest home are made at the start and their files written, for the tool that puts them in the build)"),
         new("-no-night-lights", "city", "off"),
         new("-no-probe", "measure", "off"),
         new("-no-rocks", "land", "off"),

@@ -70,6 +70,7 @@ public class StartsQuicklyTests
     {
         var island = new RaisedIsland(plan, 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        island.Kept.LetGo();
         return island;
     }
 
@@ -126,7 +127,7 @@ public class StartsQuicklyTests
         Assert.AreEqual(!inLayers, made == Rock);
         Assert.AreEqual(inLayers, ((IslandCliffs)first.Of<BrokenCliffsStep.Made>().rock).cliffs.layers != null);
         var files = Directory.GetFiles(folder, "*" + RockKept.Extension);
-        Assert.AreEqual(2, files.Length, "the rock and the woods; only an island of 400 m or more makes its woods anew");
+        Assert.AreEqual(2, files.Length, "the land with its rock, and the woods; only an island of 400 m or more makes its woods anew");
         TestContext.Out.WriteLine($"{files.Sum(f => new FileInfo(f).Length) / 1e6:0.0} MB kept");
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);
@@ -144,7 +145,7 @@ public class StartsQuicklyTests
         Assert.AreEqual(made, PrintOf(third), "with its files cut short");
         Assert.IsTrue(Raised(plan).Of<BrokenCliffsStep.Made>().read, "a file cut short is not made again");
         WorkKept.CodeFrom(() => "the tests, a version on");
-        Assert.IsFalse(Raised(plan).Of<BrokenCliffsStep.Made>().read, "another version's file");
+        Assert.IsFalse(Raised(Plan()).Of<BrokenCliffsStep.Made>().read, "another version's file");
     }
 
     [Test]

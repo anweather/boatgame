@@ -58,7 +58,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   once whoever asks, `Kept`), all of them first and side by side (`FathomAll`); a `Seen` keeps the column last asked (`Column`), so ask down a column,
   not across. Only the 4 m rock is made with the island; the 2 m rock and all solids come after it stands (`../Land/Raising/CliffsLater`).
 - **Long sums kept in files** (#1708): `WorkKept` (what a file is of: the game's code, the switches that shape a world, the world's options, what the
-  sum was given) over `RockKept` (reading and writing them, 200 MB at most): the broken rock, the grown home's ground, palms and shares
+  sum was given) over `RockKept` (reading and writing them, 512 MB at most, the one longest not visited out first): the broken rock, the grown home's ground, palms and shares
   (`HomePlanted`), an island's planting (`IslandPlanting.Kept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
   written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
   that is not code: add it to its print. **With a build:** the first start of a new version makes them all, so ship them: start the build itself once with
@@ -248,3 +248,6 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Erosion** (#1770, `Erosion/`, joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
   minute a step (`StormHours` from `RunOff`), `BankKept` holds a town's bank. **Gotcha:** every height and sum is a whole number, in `double` under 2^53; a plain `float` there
   breaks the promise that all machines agree. After a change: `node tools/erosion-page/make.mjs`, `docs/research/looks/erosion/README.md`.
+- **An island's land in one file** (brief 572): `LandKept`, a file of `RockKept`'s with parts packed and summed each by itself: `Read(part, ...)`, and where there is none make it and `Keep(part, ...)`.
+  `RaisedIsland.Kept` hands it to a step, `MadeIslands.Make` to the worker's stages; whoever has read lets the bytes go (`LetGo`). Keep what a step ends with, not what it goes on to change (plants already set on
+  the rock), and copy a list before it is kept: it is written later. Numbers go through `NumbersPacked`. After a change: `LandKeptTests`, and `ashorelaid.dll stand-print` with and without `--kept` must say the same lines.

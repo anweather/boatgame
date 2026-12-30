@@ -87,7 +87,7 @@ public sealed partial class GroundStep : RaisingStep
         island.n = n;
         island.step = step;
         island.heights = new float[n * n];
-        if (Big(plan) && GroundTiles.Across(n) > 1)
+        if (Big(plan) && (GroundTiles.Across(n) > 1 || plan.made is not ICutGround { Openings: { Count: > 0 } }))
         {
             MakeBig(island);
             return;
@@ -161,7 +161,7 @@ public sealed partial class GroundStep : RaisingStep
         island.colorBytes = new Color32[n * n];
         var laying = WorkedOf(plan) is { } worked ? worked.Fine(plan.centre) : IslandPlan.FineAreasOf?.Invoke(plan);
         BrokenCliffsStep.Ahead(island);
-        GridRows.Each(n, j =>
+        if (!GroundKept.Points(island.Kept, n, ref island.heights, ref island.colorBytes)) GridRows.Each(n, j =>
         {
             for (int k = j * n; k < (j + 1) * n; k++)
             {
@@ -173,7 +173,7 @@ public sealed partial class GroundStep : RaisingStep
             }
         });
         BrokenCliffsStep.Begin(island);
-        var layers = LowWork.Run(() => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan)));
+        var layers = LowWork.Run(() => GroundKept.Layers(island.Kept, () => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan))));
         var g = island.Of<Made>();
         var bare = new GroundPoints(island, null);
         g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
@@ -182,7 +182,8 @@ public sealed partial class GroundStep : RaisingStep
         if (plan.made != null) SkinLooked(g, plan.made);
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds, brokenHole = BrokenCliffsStep.Hole(island);
-        g.points = new GroundPoints(island, brokenHole == null ? fineHole : fineHole == null ? brokenHole : (i, j) => fineHole(i, j) || brokenHole(i, j));
+        int squares = DrawnGround.Across(n);
+        g.points = new GroundPoints(island, brokenHole == null ? fineHole : fineHole == null ? brokenHole : (i, j) => fineHole(i, j) || brokenHole(i, j), new ThinnedKept(island.Kept, squares * squares));
         island.layers = layers.Result;
         Far(island, g, bare, brokenHole);
     }

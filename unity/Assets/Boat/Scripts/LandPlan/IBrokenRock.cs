@@ -27,11 +27,11 @@ public sealed class IslandCliffs : IBrokenRock
     public readonly BrokenCliffs cliffs;
     public readonly CliffOpen open;
 
-    public IslandCliffs(BrokenCliffs cliffs)
+    public IslandCliffs(BrokenCliffs cliffs, int[] chunks = null)
     {
         this.cliffs = cliffs;
         open = new CliffOpen(cliffs);
-        Chunks = new CliffChunks(cliffs);
+        Chunks = chunks == null ? new CliffChunks(cliffs) : new CliffChunks(cliffs, chunks);
     }
 
     public RockChunks Chunks { get; }

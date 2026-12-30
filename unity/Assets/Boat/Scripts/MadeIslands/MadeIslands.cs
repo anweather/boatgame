@@ -13,7 +13,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
     readonly int wide;
     int tilesMade;
 
-    sealed class TileMade
+    internal sealed class TileMade
     {
         public float[] heights, corals, rocks, inlands, sands;
         public byte[] grounds;
@@ -21,7 +21,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
 
     static readonly float[] none = new float[Tile * Tile];
 
-    static float[] Kept(float[] all) => System.Array.TrueForAll(all, f => f == 0f) ? none : all;
+    internal static float[] Kept(float[] all) => System.Array.TrueForAll(all, f => f == 0f) ? none : all;
 
     float[] seaHeights = none, seaSands = none;
     byte[] seaGrounds;
@@ -51,11 +51,17 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
         tiles = new TileMade[wide * wide];
     }
 
-    public void Warm() => Warm(Mathf.CeilToInt(2f * reach / cell) + 2);
+    int PointsAcross => Mathf.CeilToInt(2f * reach / cell) + 2;
+
+    static int TilesFor(int points) => (points + Tile - 1) / Tile;
+
+    internal int TilesWarmed => TilesFor(PointsAcross);
+
+    public void Warm() => Warm(PointsAcross);
 
     public void Warm(int points)
     {
-        int tiles = (points + Tile - 1) / Tile;
+        int tiles = TilesFor(points);
         GridRows.Each(tiles * tiles, k => TileAt(k % tiles, k / tiles));
     }
 
@@ -336,7 +342,15 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
         return TileAt(ti, tj);
     }
 
-    TileMade TileAt(int ti, int tj)
+    internal TileMade Put(int ti, int tj, TileMade made)
+    {
+        (made.heights, made.sands, made.grounds) = (OneIfAlike(made.heights, ref seaHeights), OneIfAlike(made.sands, ref seaSands), OneIfAlike(made.grounds, ref seaGrounds));
+        if (System.Threading.Interlocked.CompareExchange(ref tiles[tj * wide + ti], made, null) is { } raced) return raced;
+        System.Threading.Interlocked.Increment(ref tilesMade);
+        return made;
+    }
+
+    internal TileMade TileAt(int ti, int tj)
     {
         if (System.Threading.Volatile.Read(ref tiles[tj * wide + ti]) is { } known) return known;
         const int Wide = Tile + 2;
@@ -401,10 +415,8 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock
                 }
                 kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], drawn, out sand[y * Tile + x]);
             }
-        (made.heights, made.corals, made.rocks, made.sands, made.grounds) = (OneIfAlike(made.heights, ref seaHeights), Kept(made.corals), Kept(made.rocks), OneIfAlike(Kept(sand), ref seaSands), OneIfAlike(kinds, ref seaGrounds));
-        if (System.Threading.Interlocked.CompareExchange(ref tiles[tj * wide + ti], made, null) is { } raced) return raced;
-        System.Threading.Interlocked.Increment(ref tilesMade);
-        return made;
+        (made.corals, made.rocks, made.sands, made.grounds) = (Kept(made.corals), Kept(made.rocks), Kept(sand), kinds);
+        return Put(ti, tj, made);
     }
 }
 
@@ -1218,6 +1230,8 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
+    public IslandPlan WholeOf(int worldSeed, PlacedIsland p) => Make(Of(worldSeed), p);
+
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
@@ -1257,12 +1271,14 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         staged.Done("who lives there");
         var ground = new MadeGround(shape, plan.half, step);
-        if (Warms) ground.Warm();
+        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)));
+        plan.kept = land;
+        if (Warms) GroundTilesKept.Warm(ground, land);
         staged.Done("ground");
         plan.made = ground;
         plan.streetsByTheMetre = sites.city != null && CityFloors.On;
         if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
-        var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
+        var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground, land);
         staged.Done("growth");
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         staged.Done("homes");
@@ -1272,6 +1288,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             TrailFinds.Give(w.seed, p, w.sites, PlacedIn(w.seed), growth, plan);
         }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
+        land.LetGo();
         staged.Done("trails");
         lock (took) stages[(w.seed, p.key)] = staged.all;
         return Kept(w, p, plan, shape, sites);

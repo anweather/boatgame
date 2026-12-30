@@ -34,11 +34,17 @@ public abstract partial class RaisingStep
 
     public static IReadOnlyList<RaisingStep> All => all;
 
-    public static void MakeAll(RaisedIsland island, System.Func<double> clock, System.Func<bool> letGo = null) => new StepsSharedOut
+    public static void MakeAll(RaisedIsland island, System.Func<double> clock, System.Func<bool> letGo = null)
+    {
+        Shared(island, clock, letGo).All();
+        island.Kept.LetGo();
+    }
+
+    static StepsSharedOut Shared(RaisedIsland island, System.Func<double> clock, System.Func<bool> letGo) => new()
     {
         many = ByMake.Length, ahead = k => ByMake[k].MadeFromThePlanAlone, beside = k => ByMake[k].MadeBeside, make = k => ByMake[k].Make(island), clock = clock, letGo = letGo,
         made = (k, seconds) => { lock (island.madeSteps) island.madeSteps.Add((ByMake[k].GetType().Name, seconds)); },
-    }.All();
+    };
 
     public static void TakeAllBack(RaisedIsland island)
     {

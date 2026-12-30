@@ -1421,6 +1421,8 @@ LandPlan/HomeGardens.cs
 LandPlan/HomeLane.cs
 LandPlan/HomePlantedSwitch.cs
 LandPlan/HomeWalk.cs
+LandPlan/ILandKept.cs
+LandPlan/IThinnedSquares.cs
 LandPlan/IWildWood.cs
 LandPlan/InlandPlants.cs
 LandPlan/InlandRoom.cs

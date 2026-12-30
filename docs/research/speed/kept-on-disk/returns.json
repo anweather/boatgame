@@ -1,0 +1,25 @@
+{
+ "brief": 572,
+ "branch": "perf/kept-on-disk",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/speed/kept-on-disk/README.md",
+  "docs/research/speed/kept-on-disk/moor.jpg"
+ ],
+ "wrong": [
+  "nothing of it ran in Unity: it compiles, and what is handed over in slices was counted and not seen",
+  "the moor's frames are reckoned from sums and triangles, not measured: only the PC can say whether its beach reaches 120",
+  "islands under 400 m still draw their ground as one piece",
+  "home still takes 4.4 s from its files in a cold program",
+  "the great downs' file is 12 MB where it was 3",
+  "perf/memory-at-start meets this branch in RocksStep, BrokenCliffs and MadeIslands; the write-up says which side to take"
+ ],
+ "next": [
+  "the PC times the second visit with the try file, this branch and 04de52bf6, and the moor's beach at 2560 x 1440",
+  "island-files.mjs on a build, with the two first islands",
+  "the paths' stones of small islands laid only near the eye: 62 of the small pine island's 139 MB",
+  "the ground raised before the plants"
+ ],
+ "ask": null
+}

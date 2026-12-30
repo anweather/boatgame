@@ -43,6 +43,15 @@ LandPlan/RockCubes.cs keeps what it is told of the rock in KnownTiles, read by e
 LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
+LandPlan/LandKept.cs keeps an island's land in a file beside the game (RockKept), and a page has no files of its own
+LandPlan/NumbersPacked.cs lays numbers' bytes apart for that file through Span and BinaryReader, and a page has neither
+LandPlan/RockFeet.cs is the part of BrokenCliffs that is kept in that file
+LandPlan/RockParts.cs reads and keeps what a broken rock was worked out to be in that file
+LandPlan/IslandPlantingKept.cs is the part of IslandPlanting that reads and keeps such files
+Land/Raising/BrokenCliffsKept.cs reads and keeps the broken rock in that file
+LandPlan/ThinnedKept.cs reads and keeps the ground's thinned squares in that file
+LandPlan/GroundKept.cs reads and keeps the ground's points and layers in that file
+MadeIslands/GroundTilesKept.cs reads and keeps the ground's tiles in that file
 MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
 Net/TextPacked.cs packs a text with .NET's DeflateStream, which is no plain sum the turner could take over, and a page joins nobody
 MadeIslands/CutCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker
@@ -205,3 +214,4 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+City/Game/FirstIslandsKept.cs makes the first islands' files as the game is built, and a page has no files of its own

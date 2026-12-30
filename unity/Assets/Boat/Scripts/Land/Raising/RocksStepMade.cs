@@ -48,9 +48,9 @@ public sealed partial class RocksStep : RaisingStep
         if (g.cut != null) g.cut = CutOf(g.rocks);
     }
 
-    static List<Cut> CutOf(IslandRocks.Made rocks) => SquaresOf(rocks).ConvertAll(one => Levelled(one, rocks));
+    static List<Cut> CutOf(IslandRocks.Made rocks) => SquaresOf(rocks).ConvertAll(one => WithLevels(one, rocks));
 
-    static Cut Levelled(Cut one, IslandRocks.Made rocks)
+    static Cut WithLevels(Cut one, IslandRocks.Made rocks)
     {
         if (one.levels.Count > 0) return one;
         foreach (var level in one.square.levels)
