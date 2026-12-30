@@ -131,6 +131,7 @@ Chart/ChartAsked.cs
 Chart/ChartCanvas.cs
 Chart/ChartCloth.cs
 Chart/ChartFarSigns.cs
+Chart/ChartInPlay.cs
 Chart/ChartIslands.cs
 Chart/ChartLettering.cs
 Chart/ChartLines.cs

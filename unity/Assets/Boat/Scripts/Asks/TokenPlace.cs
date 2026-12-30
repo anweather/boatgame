@@ -8,6 +8,17 @@ public sealed class TokenPlace
     public readonly string name;
     public readonly ShoreSign sign;
 
+    public string Drawn
+    {
+        get
+        {
+            var drawn = new System.Text.StringBuilder(name);
+            if (outline == null) return drawn.Append("bird").ToString();
+            foreach (var s in outline) drawn.Append(s.known >= Charted.Aloft ? '1' : '0');
+            return drawn.ToString();
+        }
+    }
+
     public TokenPlace(float bearing, List<CoastStroke> outline, string name, ShoreSign sign)
     {
         this.sign = sign;

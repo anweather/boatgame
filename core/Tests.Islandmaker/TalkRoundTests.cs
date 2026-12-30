@@ -261,6 +261,35 @@ public class TalkRoundTests
     }
 
     [Test, NonParallelizable]
+    public void WhoeverStandsNearestSaysWhatTheBoardAsksAtOnceAndWhatTheySayToTheChart()
+    {
+        KnownHere.Board.Question = place => $"What is on {place}?";
+        KnownHere.Board.Answer = place => place == 9 ? "Goats." : null;
+        try
+        {
+            Stand(4, 0f, 7f);
+            Stand(5, 0f, 9f);
+            Run(1.0, Me(up: false));
+            round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
+            round.SaysOfTheBoard(0, TalkKind.Answered, 9, now);
+            var said = Run(8.0, Me(up: false)).Where(s => s.kind is (int)TalkKind.Sent or (int)TalkKind.Answered).ToList();
+            CollectionAssert.AreEqual(new[] { (4, "What is on 9?"), (4, "Goats.") }, said.Select(s => (s.person, s.Said(folk, Vector2.zero, S).words)));
+            round.SaysOfTheBoard(0, TalkKind.Answered, 3, now);
+            Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Answered), "with nothing to say nobody says anything");
+            Stand(4, 0f, 40f);
+            Stand(5, 0f, 40f);
+            round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
+            Run(TalkRound.BoardWaits + 1.0, Me(up: false));
+            Stand(4, 0f, 4f);
+            Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Sent), "too late to be said");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
     public void WhoeverIsOwedAShoreIsToldItOnceByTheFirstGrownOneNearWithNobodyAsking()
     {
         KnownHere.From = _ => Told;

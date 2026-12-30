@@ -81,6 +81,7 @@ public sealed class SomebodyKnows : MonoBehaviour
             book.Changed();
         };
         KnownHere.Whose = Whose;
+        KnownHere.Board.Signs = key => Isles?.SignsOf(key);
     }
 
     void OnDestroy()

@@ -110,7 +110,7 @@ public sealed class SendsOut
 
     static string NameOf(ShoreSign sign) => sign.look == ShoreLook.Land ? sign.seen : sign.sign;
 
-    public string Answer(Ask ask) => ask.archetype == ChartAsk.Kind && ask.sign != null && ShoreSigns.Named(ask.sign) is { } sign ? WhyThere.Answer(sign) : null;
+    public string Answer(Ask ask) => WhyThere.AnswerTo(ask);
 
     void Hang(List<Ask> laid, Ask ask, int place, Predicate<Ask> covers)
     {
@@ -162,7 +162,7 @@ public sealed class SendsOut
         float bearing = Bearing(place);
         if (ask.archetype == FindAsk.Kind || sea.OnTheChart(ask.sends) is not { } island) return new TokenPlace(bearing, null, null, null);
         var chart = sea.Reads();
-        if (!coasts.TryGetValue(island.key, out var coast)) coasts[island.key] = coast = coastOf(chart, island);
-        return new TokenPlace(bearing, ChartOutline.Of(island, coast), island.named ? chart.NameOf(island) : null, ShoreSigns.Named(ask.sign));
+        if (!coasts.TryGetValue(island.key, out var coast) && (coast = coastOf(chart, island)) != null) coasts[island.key] = coast;
+        return new TokenPlace(bearing, coast != null ? ChartOutline.Of(island, coast) : new List<CoastStroke>(), island.named ? chart.NameOf(island) : null, ShoreSigns.Named(ask.sign));
     }
 }

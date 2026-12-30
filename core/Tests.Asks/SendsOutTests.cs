@@ -367,17 +367,25 @@ public class SendsOutTests
         crew.Turns(1);
         foreach (var a in crew.asks.board.ToList()) crew.asks.Take(a, Ann, crew.Now);
         crew.asks.Tokens(crew.Now);
-        double Spent(System.Action work)
+        double Spent(System.Action work, int Measured = 3000)
         {
-            const int Warm = 300, Measured = 3000;
+            const int Warm = 300;
             for (int k = 0; k < Warm; k++) work();
             double before = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds;
             for (int k = 0; k < Measured; k++) work();
             return (System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds - before) / Measured;
         }
         double feed = Spent(() => crew.tells.Feed(crew.chart, crew.asks, crew.Now)), tokens = Spent(() => crew.asks.Tokens(crew.Now));
-        TestContext.Out?.WriteLine($"a feed {feed:0.0000} ms, the board's tokens {tokens:0.0000} ms");
+        double Drawn(System.Predicate<Ask> which) => Spent(() =>
+        {
+            var board = TradeThings.New("the board's tokens");
+            TradeThings.Board(board, crew.asks.board.FindAll(which).ConvertAll(a => (crew.asks.Token(a, crew.Now), (string)null)));
+            KitMesh.Made().Add(board, Vector3.zero, Quaternion.identity);
+        }, 300);
+        double all = Drawn(_ => true), brought = Drawn(a => !SendsOut.Is(a));
+        TestContext.Out?.WriteLine($"a feed {feed:0.0000} ms, the board's tokens {tokens:0.0000} ms, drawn anew {all:0.00} ms, {brought:0.00} of them without the ones that send");
         Assert.Less(feed, 0.02);
         Assert.Less(tokens, 1.0);
+        Assert.Less(all, 8.0);
     }
 }

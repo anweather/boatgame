@@ -7,10 +7,11 @@ public static class ChartCoast
     const int Looks = 48;
     const float LeastShare = 0.3f;
 
-    public static Vector2[] Of(Chart chart, ChartedIsland island)
+    public static Vector2[] Of(Chart chart, ChartedIsland island) => Of(ChartIslands.PlanOf(chart, island, new List<IslandPlan>()), island.half);
+
+    public static Vector2[] Of(IslandPlan plan, float half)
     {
         var coast = new Vector2[ChartOutline.Strokes];
-        var plan = ChartIslands.PlanOf(chart, island, new List<IslandPlan>());
         var offs = new float[ChartOutline.Strokes];
         float most = 0f;
         for (int k = 0; k < ChartOutline.Strokes; k++)
@@ -20,8 +21,8 @@ public static class ChartCoast
             float off = 0f;
             for (int s = Looks; plan != null && s > 0; s--)
             {
-                if (plan.Height(plan.centre + way * (island.half * s / Looks)) <= 0f) continue;
-                off = island.half * s / Looks;
+                if (plan.Height(plan.centre + way * (half * s / Looks)) <= 0f) continue;
+                off = half * s / Looks;
                 break;
             }
             offs[k] = off;

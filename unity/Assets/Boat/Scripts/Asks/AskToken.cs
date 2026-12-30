@@ -43,6 +43,8 @@ public sealed class AskToken
 
     readonly TokenPlace place;
 
+    public string PlaceDrawn => place?.Drawn ?? "";
+
     public AskToken(Ask ask, double now, TokenPlace place = null)
     {
         this.ask = ask.id;

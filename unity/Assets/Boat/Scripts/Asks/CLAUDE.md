@@ -8,7 +8,7 @@
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.Faces`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (15 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (16 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
   on a sheet, close up and as seen at 3 m; `... first-hour <folder>` for the first hour played by a crew of two, a line a deed.
@@ -74,6 +74,9 @@
   island within 20 km not on the chart. One ask a day at most past 8 km. Hand in the coasts (`ChartCoast.Of`) and `Signs` (`KnownIsles.SignsOf`: asks who lives there, so on a worker first); the sea is
   `new HomeSea(AskPlaces.Of(seed, flax, SendsOut.FindsKm), SendsOut.FindsKm) { Reads = () => the crew's chart }`. An ask's `sends` is its island, `sign` its question's; `Answer(ask)` is what the asker says when it is shown.
 - **`ChartTells`** (#1569), one on the host: `Feed(chart, asks, now)` once a second after the chart's own looks, `Landed`, `HeldUp(asks, board, metres, now)` for every chart in anybody's hands. A find is done by the chart too, not by a landing.
+- **`SentOut.Here`** (`-asks-that-send`, off; #1569), all of these as play holds them, one a machine: `Knows(SentSea, asks)` once a worker has read the sea out to 20 km (12 to 19 s: the board stands without it), `Sets(asks)` for every book
+  (begun, loaded, a friend's copy), `Looks` once a second and `Shows(asks, board, metres, now)` on the host, `Marks(asks)` on every machine (a new list only when they change), `Question` and `Answer` by the island's place. The chart comes
+  through `ChartInPlay` (`../Chart/`), so tests hold two machines at once (`SentOutTests`).
 - **`AskMarks.Of(asks)`**: the red marks for `ChartDrawing.Draw(..., asked:)`, the same on every machine. **`CrewAsks.Token(ask, now)`** makes the token with its island: use it, not `new AskToken`.
 - **Kinds on:** gather, catch, fetch, carry; with `sending` find and chart. **Off:** race (its deadline is at the old speeds, so any boat wins, #742), ferry (nobody who can be carried), supply, raise, hunt
   and sound (no hermit, wreck, beast or lead line to do them with), weather (no deed yet).

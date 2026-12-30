@@ -16,8 +16,7 @@ public static class CommandLine
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue, float bare = 1f)
     {
-        int at = System.Array.IndexOf(args, flag);
-        if (at < 0) return off;
+        if (System.Array.IndexOf(args, flag) is not (>= 0 and var at)) return off;
         if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return bare;
         return System.Math.Min(System.Math.Max(0f, s), most);
     }
@@ -27,6 +26,7 @@ public static class CommandLine
         new("-a-lamp-with-a-lid", "land", "off: no lidded lamp stands on the dock's piles, and none hangs in a window"),
         new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
+        new("-asks-that-send", "asks", "off: home's board asks only for things to be brought and parcels carried; on, for an island's shore drawn on the crew's chart too, and an island nobody has seen (it needs -trade and -home-village-made; the words need -talk, the questions -somebody-knows; #1569)"),
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
         new("-all-looks", "world", "on (D65): every look of the sky and the sea at the strength it was judged at; -not all-looks: the sky and the sea of before"),
         new("-dinosaurs", "legend", "on (D66); -not dinosaurs: the island of dinosaurs is a jungle with nobody in it, and no tree there is stripped"),

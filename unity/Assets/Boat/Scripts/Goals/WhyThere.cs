@@ -39,5 +39,9 @@ public static class WhyThere
         _ => Told(sign).answer,
     };
 
+    public static string QuestionOf(Ask ask) => ask.archetype == ChartAsk.Kind && ask.sign != null && ShoreSigns.Named(ask.sign) is { } sign ? Question(sign) : ask.words;
+
+    public static string AnswerTo(Ask ask) => ask.archetype == ChartAsk.Kind && ask.sign != null && ShoreSigns.Named(ask.sign) is { } sign ? Answer(sign) : null;
+
     public static bool SameAs(ShoreSign a, ShoreSign b) => a.look == b.look && (a.look != ShoreLook.Land || a.seen == b.seen);
 }

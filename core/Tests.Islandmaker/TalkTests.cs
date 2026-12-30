@@ -55,6 +55,11 @@ public class TalkTests
     {
         yield return Speech.Shore(p, new ShoreTold { number = 1, at = Vector2.zero, toward = new Vector2(3000f, 4000f), biome = "palms", sign = "a still cloud" }, now, S);
         yield return Speech.Echo(p, now, S);
+        KnownHere.Board.Question = _ => "There is smoke over that one of a morning. Whose is it?";
+        KnownHere.Board.Answer = _ => "So somebody has the kettle on.";
+        yield return Speech.Sent(p, 7, now, S);
+        yield return Speech.Answered(p, 7, now, S);
+        KnownHere.Board.Question = KnownHere.Board.Answer = null;
         yield return Speech.Whose(p, "That is Ruma's.", now, S);
         yield return Speech.Cloth(p, 1, now, S);
         yield return Speech.Why(p, 1, now, S);
