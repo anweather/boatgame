@@ -11,38 +11,51 @@ public static class BrookBed
 
     public static void Into(RiverPieces.Piece piece, BrookLand land, Brook brook, int from, int to, int every, Color turf)
     {
-        int began = piece.at.Count, rows = 0;
+        int began = piece.at.Count, before = -1;
         var tint = Color.Lerp(turf.linear * Mathf.Min(1f, Brightest / Mathf.Max(turf.linear.g, 0.01f)), Moss, 0.5f);
         for (int k = from; ; k = Mathf.Min(k + every, to))
         {
-            var s = brook.steps[k];
-            var left = new Vector2(-s.way.y, s.way.x);
-            for (int a = 0; a < Across; a++)
-            {
-                float aside = Offset(a, s.half, land.Edge(s, a - Across / 2));
-                var p = s.at + left * aside;
-                float h = a == 0 || a == Across - 1 ? land.At(p).ground - 0.12f : land.Bed(s, aside);
-                if (k == 0 || k == brook.steps.Length - 1 && brook.goesUnder) h = Mathf.Max(h, land.before(p) - 0.03f);
-                piece.at.Add(new Vector3(p.x, h, p.y));
-                piece.normal.Add(Vector3.zero);
-                piece.tint.Add(new Vector4(tint.r, tint.g, tint.b, Kind));
-                piece.more.Add(new Vector4(h - s.level, k * Brook.Every, aside, s.sand));
-            }
-            rows++;
+            int row = BrookLand.OnBareSand(brook.steps[k]) ? -1 : Row(piece, land, brook, k, tint);
+            if (row >= 0 && before >= 0) Joined(piece, before, row);
+            before = row;
             if (k == to) break;
         }
-        for (int r = 0; r + 1 < rows; r++)
-            for (int a = 0; a + 1 < Across; a++)
-            {
-                int p = began + r * Across + a, q = p + Across;
-                foreach (var (x, y, z) in new[] { (p, p + 1, q), (q, p + 1, q + 1) })
-                {
-                    var n = Vector3.Cross(piece.at[y] - piece.at[x], piece.at[z] - piece.at[x]);
-                    (piece.normal[x], piece.normal[y], piece.normal[z]) = (piece.normal[x] + n, piece.normal[y] + n, piece.normal[z] + n);
-                    piece.tris.AddRange(new[] { x, y, z });
-                }
-            }
         for (int k = began; k < piece.at.Count; k++) piece.normal[k] = piece.normal[k].normalized;
+    }
+
+    static int Row(RiverPieces.Piece piece, BrookLand land, Brook brook, int k, Color tint)
+    {
+        int began = piece.at.Count;
+        var s = brook.steps[k];
+        var left = new Vector2(-s.way.y, s.way.x);
+        float sinks = RiverNoise.Ease(0.15f, BrookLand.BareSand, s.sand);
+        for (int a = 0; a < Across; a++)
+        {
+            float aside = Offset(a, s.half, land.Edge(s, a - Across / 2));
+            var p = s.at + left * aside;
+            float ground = land.At(p).ground, h = a == 0 || a == Across - 1 ? ground - 0.12f : land.Bed(s, aside);
+            if (k == 0 || k == brook.steps.Length - 1 && brook.goesUnder) h = Mathf.Max(h, land.before(p) - 0.03f);
+            h = Mathf.Lerp(h, Mathf.Min(h, ground - 0.06f), sinks);
+            piece.at.Add(new Vector3(p.x, h, p.y));
+            piece.normal.Add(Vector3.zero);
+            piece.tint.Add(new Vector4(tint.r, tint.g, tint.b, Kind));
+            piece.more.Add(new Vector4(h - s.level, k * Brook.Every, aside, s.sand));
+        }
+        return began;
+    }
+
+    static void Joined(RiverPieces.Piece piece, int from, int to)
+    {
+        for (int a = 0; a + 1 < Across; a++)
+        {
+            int p = from + a, q = to + a;
+            foreach (var (x, y, z) in new[] { (p, p + 1, q), (q, p + 1, q + 1) })
+            {
+                var n = Vector3.Cross(piece.at[y] - piece.at[x], piece.at[z] - piece.at[x]);
+                (piece.normal[x], piece.normal[y], piece.normal[z]) = (piece.normal[x] + n, piece.normal[y] + n, piece.normal[z] + n);
+                piece.tris.AddRange(new[] { x, y, z });
+            }
+        }
     }
 
     static float Offset(int a, float half, float edge)

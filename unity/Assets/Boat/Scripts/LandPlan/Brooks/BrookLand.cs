@@ -12,7 +12,7 @@ public struct BrookHere
 
 public sealed class BrookLand
 {
-    public const float Reach = 3f, Cell = 3f, Under = 0.1f, Tucked = 0.32f;
+    public const float Reach = 3f, Cell = 3f, Under = 0.1f, Tucked = 0.32f, BareSand = 0.5f, Bars = 0.085f;
 
     public readonly int seed;
     public string biome = "";
@@ -85,12 +85,23 @@ public sealed class BrookLand
     {
         var s = brooks[here.brook].steps[here.station];
         float beyond = here.beyond;
-        if (beyond < 0f) return Mathf.Min(top, s.level - s.deep * Bowl(-beyond / s.half) - Under);
-        float bank = s.level + Rise(p, beyond, s.sand), h = RiverNoise.Least(top, bank, 0.12f);
-        float holds = s.level + 0.07f + 0.05f * RiverNoise.At(seed + 12, p.x / 1.3f, p.y / 1.3f);
+        float under = Under * (1f - RiverNoise.Ease(0.15f, BareSand, s.sand));
+        if (beyond < 0f) return Mathf.Min(top, s.level - s.deep * Bowl(-beyond / s.half) - under + Barred(here, s));
+        float bank = s.level + Rise(p, beyond, s.sand), h = Mathf.Lerp(RiverNoise.Least(top, bank, 0.12f), top, s.sand * RiverNoise.Ease(1f, Reach, beyond));
+        float holds = s.level + Mathf.Lerp(0.07f + 0.05f * RiverNoise.At(seed + 12, p.x / 1.3f, p.y / 1.3f), 0.012f, s.sand);
         if (beyond > 0.3f && h < holds) h = Mathf.Max(h, Mathf.Lerp(holds, Mathf.Min(h, holds), RiverNoise.Ease(1.2f, Reach, beyond)));
-        return h - Under * (1f - RiverNoise.Ease(0.1f, Tucked, beyond));
+        return h - under * (1f - RiverNoise.Ease(0.1f, Tucked, beyond));
     }
+
+    float Barred(in BrookHere here, in BrookStep s)
+    {
+        if (s.sand <= 0f) return 0f;
+        float along = here.station * Brook.Every;
+        float parts = RiverNoise.At(seed + 15 + here.brook, here.aside / 1.1f, along / 5.5f) + 0.35f * RiverNoise.At(seed + 16, here.aside / 0.6f, along / 2.4f);
+        return Bars * s.sand * RiverNoise.Ease(0.05f, 0.5f, parts) * RiverNoise.Ease(0f, 0.35f, -here.beyond);
+    }
+
+    public static bool OnBareSand(in BrookStep s) => s.sand > BareSand;
 
     static float Bowl(float into)
     {

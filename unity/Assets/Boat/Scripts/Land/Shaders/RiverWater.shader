@@ -118,7 +118,8 @@ Shader "Boat/River Water"
 
             float3 Running(float2 p)
             {
-                return NoiseLeans(p, float2(1.7, 0.75)) * 0.5 + NoiseLeans(p + float2(7.0 / 4.1, 7.0 / 1.9), float2(4.1, 1.9)) * 0.32 + NoiseLeans(p + float2(3.0 / 9.0, 3.0 / 5.2), float2(9.0, 5.2)) * Finest * 0.18;
+                float3 long_ = NoiseLeans(p, float2(1.7, 0.75)), short_ = NoiseLeans(p + float2(7.0 / 4.1, 7.0 / 1.9), float2(4.1, 1.9));
+                return long_ * 0.5 + short_ * 0.32 + NoiseLeans(p + float2(3.0 / 9.0, 3.0 / 5.2), float2(9.0, 5.2)) * Finest * 0.18;
             }
 
             float3 Lapping(float2 still)
@@ -249,8 +250,8 @@ Shader "Boat/River Water"
                 float shows = smoothstep(-0.012, 0.03, deep);
                 c *= shows;
                 a *= shows;
-                float over = -deep, uneven = 0.09 * (Noise(q * 0.8) - 0.5) + 0.03 * (Noise(q * 3.7) - 0.5), up = over + uneven;
-                float soaked = smoothstep(lerp(0.12, 0.23, sandy), 0.0, up) * (1.0 - shows);
+                float brook = saturate(_GlintLess * 4.0), over = -deep, uneven = 0.09 * (Noise(q * 0.8) - 0.5) + 0.03 * (Noise(q * 3.7) - 0.5), up = over + uneven;
+                float soaked = smoothstep(lerp(0.12, 0.23, sandy), 0.0, up) * (1.0 - shows * (1.0 - 0.85 * brook * sandy));
                 float left = 0.0;
                 [branch] if (sandy > 0.35 && over > 0.06)
                 {
@@ -265,7 +266,7 @@ Shader "Boat/River Water"
                 float covers = saturate(max(darkens, left * 0.8 * ends_));
                 c += film * (1.0 - a);
                 a = a + (1.0 - a) * covers;
-                float overSea = smoothstep(0.03, 0.34, i.world.y + 0.12 * (Noise(q * 0.7) - 0.5) + 0.05 * (torn - 0.5));
+                float overSea = smoothstep(0.03 - 0.12 * brook, 0.34 - 0.28 * brook, i.world.y + 0.12 * (Noise(q * 0.7) - 0.5) + 0.05 * (torn - 0.5));
                 c *= overSea;
                 a *= overSea;
                 #endif
