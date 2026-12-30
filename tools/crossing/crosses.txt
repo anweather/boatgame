@@ -1945,6 +1945,7 @@ Sky/CirrusGrid.cs
 Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
+Sky/NoStripes.cs
 Sky/ClothHung.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
