@@ -274,6 +274,7 @@ public class OwnRafts : MonoBehaviour
         var raft = rafts[i];
         if (!Berth(raft, out var at, out var turned, out var post)) return null;
         if (raft.remote) Peers.Net.TakeBoatBack(raft.transform);
+        if (raft.remote) return null;
         raft.Afloat.LayAt(at, turned);
         if (post != null) raft.Afloat.ShowTie(post, (post.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude + 0.3f);
         raft.Afloat.Settle();
