@@ -65,6 +65,8 @@ Legend/DinosaurVoices.cs pooled looks
 Legend/LongNecks.cs made sum
 Legend/PackWatch.cs clock looks: let go of by Dinosaurs, which is told
 Legend/Shown/Legends.cs askAgain,was looks
+Life/SeaLion/SeaLionDrawn.cs heardTo looks: from a later moment to an earlier one it hears nothing, and the next frame goes on from there
+Life/SeaLion/SeaLionRule.cs stepped,waryAt looks: a clock before the last step begins both again
 Life/Ashore/AshoreHeld.cs let sum: let go of by AshoreLife, which is told
 Life/Ashore/AshoreTrack.cs newest looks
 Life/AshoreAnimals.cs comingAt,heardTo,fish held: a fish let lie draws no gull till the clock is where it was; the branch 1807 or 1789 has the file

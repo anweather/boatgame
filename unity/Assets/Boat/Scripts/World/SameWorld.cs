@@ -75,7 +75,7 @@ public static class SameWorld
         new("land-first", "the great cities made land first, and their islands"),
         new("castle-town", "the castle town and its island"),
         new("life-first", "what grew on a city's island before its city"),
-        new("dirt-stays", "what the water carried off the great cities' islands, on land and in the sea"),
+        new("gravel-streams", "the streams' beds and the brooks in their notches"), new("dirt-stays", "what the water carried off the great cities' islands, on land and in the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("paved-streets", "the ground of the great cities' streets"), new("squares-lived-in", "the great cities' squares and who is there"),
@@ -121,7 +121,7 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
-        "after-the-rain", "foam-torn", "fog-drifts", "gravel-streams", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };

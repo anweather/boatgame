@@ -1,7 +1,6 @@
 // The play build's whole game, every switch of its start file on in one world (brief 559): no two places ask for one square of sea, no two rows of the Debug page or switches share a number or a name, worn hills stay off the castles', the valley's and the great cities' ground, every start file opens a place with water under the ship, and each start file names switches the game knows and keeps a save of its own.
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -31,9 +30,7 @@ public class EverythingTests
                 bad.Add($"world {seed}: {(stood == null ? "no castle town" : "no castle island")}");
                 continue;
             }
-            var clock = Stopwatch.StartNew();
             var sites = WorldSites.Make(seed, placed);
-            TestContext.Out.WriteLine($"world {seed}: its cities chosen in {clock.Elapsed.TotalSeconds:0.0} s");
             Assert.That(placed.Count(p => sites.GrantOf(p) == SiteGrant.City), Is.GreaterThan(3), $"world {seed}");
             Vector2 town = stood.centre, island = isle.place.centre;
             TestContext.Out.WriteLine($"world {seed}: the castle town {World.Distance(town, World.HomeCentre) / 1000f:0.0} km from home, the castle island {World.Distance(island, World.HomeCentre) / 1000f:0.0} km, {World.Distance(town, island) / 1000f:0.0} km between them");
@@ -130,10 +127,8 @@ public class EverythingTests
         string folder = Path.Combine(EverythingOn.Root(), "unity/Assets/StreamingAssets/ValleyIsle");
         if (!Directory.Exists(folder)) Assert.Ignore("the valley isle's file is not in this clone");
         var world = new IslandWorld();
-        var clock = Stopwatch.StartNew();
         ValleyIsleDress.HandIn(world, folder, true, true);
         var valley = world.Valley(1);
-        TestContext.Out.WriteLine($"the valley handed in with its river and worn mountains in {clock.Elapsed.TotalSeconds:0.0} s");
         var lies = OffAShore.Of(valley.Height, valley.centre + ValleyRiver.Mouth, 90f);
         Assert.That(lies, Is.Not.Null);
         TestContext.Out.WriteLine($"laid {(lies.Value.at - valley.centre - ValleyRiver.Mouth).magnitude:0} m off the mouth, {valley.Height(lies.Value.at):0.0} m, looking {lies.Value.bearing:0}");

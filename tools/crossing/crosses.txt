@@ -1649,6 +1649,7 @@ LandPlan/MadeAhead.cs
 LandPlan/MilkyFall.cs
 LandPlan/MudRunnels.cs
 LandPlan/OldShrine.cs
+LandPlan/OffAShore.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
 LandPlan/PictureEnds.cs

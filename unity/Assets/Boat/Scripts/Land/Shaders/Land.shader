@@ -507,7 +507,7 @@ Shader "Boat/Land"
                 #endif
                 #if defined(LAND_LEFT)
                 LeftHere leftHere = (LeftHere)0;
-                [branch] if (stone < 0.5) leftHere = LeftAt(qm, max(length(ddx(input.positionWS)), length(ddy(input.positionWS))) * 0.7);
+                [branch] if (stone < 0.5) leftHere = LeftAt(qm, max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7);
                 [branch] if (leftHere.said > 0.5) LeftUnder(leftHere, input.made, input.over);
                 #endif
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0) * (1.0 - stone);

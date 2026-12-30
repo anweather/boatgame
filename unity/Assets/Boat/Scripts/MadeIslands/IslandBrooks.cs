@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class IslandBrooks
 {
-    public const float FromARiver = 14f, Hints = 2f, AWay = 0.35f, FromALanding = 7f;
+    public const float FromARiver = 14f, AWay = 0.35f, FromALanding = 7f;
 
     public static BrookGround Of(IslandShape shape, IMadeGround ground, MadeGround maker, int n, float step, float half, PlantedIsland planted = null, Func<Vector2, bool> built = null, BrookFlow flow = null)
     {
