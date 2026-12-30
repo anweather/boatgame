@@ -8,7 +8,9 @@ public sealed class IslandShapeFarTests
     {
         var recipe = IslandRecipe.Of(Biomes.Find("moor"), seed, IslandScale.Large);
         recipe.form = form;
-        if (worn) recipe.Aged();
+        if (!worn) return new IslandShape(recipe);
+        recipe.Aged();
+        YoungLand.Know(recipe);
         return new IslandShape(recipe);
     }
 
