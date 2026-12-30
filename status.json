@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T01:19:23-07:00",
+ "at": "2026-12-30T01:56:43-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,24 @@
  },
  "log": [
   {
+   "title": "Woods darken at dusk",
+   "line": "Built, untried",
+   "at": "2026-12-30T01:48:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/woods-at-dusk"
+  },
+  {
+   "title": "Islands stand sooner",
+   "line": "Built, untried",
+   "at": "2026-12-30T01:47:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/stands-sooner"
+  },
+  {
+   "title": "The giant's city, ashore",
+   "line": "2nd round on",
+   "at": "2026-12-30T01:46:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1794"
+  },
+  {
    "title": "Faint stripes in far clouds",
    "line": "Mended, untried",
    "at": "2026-12-30T01:14:00-07:00",
@@ -136,24 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-29T23:16:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1782"
-  },
-  {
-   "title": "Rooms in the castle town",
-   "line": "Built, untried",
-   "at": "2026-12-29T22:45:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1824"
-  },
-  {
-   "title": "Life before every city",
-   "line": "Built, untried",
-   "at": "2026-12-29T22:44:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1807"
-  },
-  {
-   "title": "Small streams, all islands",
-   "line": "Built, untried",
-   "at": "2026-12-29T22:20:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1819"
   }
  ]
 }
