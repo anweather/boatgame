@@ -11,7 +11,9 @@ public static class Drawn
     {
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
+        IslandPlantsSwitch.On = HomesLand.On = TrailsToViews.On = Environment.GetEnvironmentVariable("TROD") != null;
         (GorgeSwitch.On, BrokenCliffsStep.On, BrokenCliffsStep.Folder) = (true, Environment.GetEnvironmentVariable("ALONE") != "ground", "unity/Assets/StreamingAssets/" + WallSets.FolderName);
+        CliffLayersSwitch.On = Environment.GetEnvironmentVariable("PLAIN") == null;
         IslandWorld.Current.OldLand = on;
         var source = MadeIslands.Use();
         foreach (int key in keys)
@@ -38,6 +40,18 @@ public static class Drawn
             if (Environment.GetEnvironmentVariable("ALONE") != null)
             {
                 Console.WriteLine($"{key} {(on ? "worn" : "today")}: ground and rock {ground:0.0} s of the processor");
+                continue;
+            }
+            if (Environment.GetEnvironmentVariable("TROD") != null)
+            {
+                foreach (var step in RaisingStep.ByMake)
+                    if (step is RocksStep) step.Make(island);
+                Trod.Said(island, rock, key, placed.recipe.biome.id, IslandGrowth.For(HomesLand.Under(into[0].made).shape, source.SitesOf(world, key), world, GroundLayers.WeatherFrom(world), HomesLand.Under(into[0].made)).trail);
+                continue;
+            }
+            if (Environment.GetEnvironmentVariable("SHEETS") != null)
+            {
+                Sheets.Said(island, rock, key, placed.recipe.biome.id);
                 continue;
             }
             if (Environment.GetEnvironmentVariable("BANKS") != null)

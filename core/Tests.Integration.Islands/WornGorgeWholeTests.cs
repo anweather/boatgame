@@ -78,6 +78,61 @@ public class WornGorgeWholeTests
     }
 
     [Test]
+    public void NoGreySheetLiesOnTheTurfBesideTheRock()
+    {
+        var source = MadeIslands.Use();
+        var rock = Raised(source, 1, source.PlacedIn(1).First(p => p.key == Pines)).Of<BrokenCliffsStep.Made>().rock;
+        var cliffs = ((IslandCliffs)((JoinedRock)rock).cliffs).cliffs;
+        double grey = 0.0, old = 0.0;
+        foreach (var c in BrokenSkin.Chunks(cliffs, CliffKey.CellOf(CliffKey.Near)))
+        {
+            var (at, tris, faces) = CliffPiece.Skin(cliffs, new CliffKey(CliffKey.Near, c.x, c.y, c.z), out _);
+            for (int f = 0; f < faces.Length; f++)
+            {
+                Vector3 a = at[tris[3 * f]], b = at[tris[3 * f + 1]], d = at[tris[3 * f + 2]], way = Vector3.Cross(b - a, d - a);
+                bool Lies(Vector3 p) => p.y > 4.6f && Mathf.Abs(p.y - cliffs.Drawn(p.x, p.z)) < 0.3f;
+                if (!Lies(a) || !Lies(b) || !Lies(d) || way.normalized.y <= CliffPiece.WornTurfFrom) continue;
+                old += way.magnitude * 0.5;
+                if (!CliffPiece.Turfed(cliffs, faces[f], way.normalized)) grey += way.magnitude * 0.5;
+            }
+        }
+        TestContext.Out?.WriteLine($"{grey:0} m2 of {old:0} m2 of the hill's own ground is painted as rock");
+        Assert.Greater(old, 1000.0);
+        Assert.Less(grey, 0.02 * old);
+    }
+
+    [Test]
+    public void NoStoneLiesOnTheFootpathAndNoneOfItIsARockFace()
+    {
+        bool plants = IslandPlantsSwitch.On;
+        IslandPlantsSwitch.On = true;
+        try
+        {
+            var source = MadeIslands.Use();
+            foreach (int key in new[] { Pines, 538116144 })
+            {
+                var island = Raised(source, 1, source.PlacedIn(1).First(p => p.key == key));
+                foreach (var step in RaisingStep.ByMake)
+                    if (step is RocksStep) step.Make(island);
+                var planted = island.plan.planted;
+                Assert.Greater(planted.trodden.Count, 0);
+                foreach (var r in island.Of<RocksStep.Made>().rocks.rocks) Assert.Greater(planted.FromAWay(new Vector2(r.at.x, r.at.z)), 0f, $"{key}: a stone at {r.at}");
+                foreach (var run in planted.trodden)
+                    for (int k = 1; k < run.Count; k++)
+                        for (float d = 1f, l = (run[k] - run[k - 1]).magnitude; d < l; d += 0.5f)
+                        {
+                            Vector2 a = Vector2.Lerp(run[k - 1], run[k], (d - 1f) / l), b = Vector2.Lerp(run[k - 1], run[k], d / l);
+                            Assert.Less(Mathf.Abs(island.plan.made.Shape(b, out _, out _, out _) - island.plan.made.Shape(a, out _, out _, out _)), 1f, $"{key}: a metre of the path at {b}");
+                        }
+            }
+        }
+        finally
+        {
+            IslandPlantsSwitch.On = plants;
+        }
+    }
+
+    [Test]
     public void AGorgesNearestStretchIsTheOneASearchOfItsWholeLineFinds()
     {
         var source = MadeIslands.Use();

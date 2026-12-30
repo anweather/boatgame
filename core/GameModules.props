@@ -1876,6 +1876,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/StemIslesHanded.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TownIsle.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TrailFinds.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/TrailKeptGentle.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TroddenGiven.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                      Module="islandmaker" />

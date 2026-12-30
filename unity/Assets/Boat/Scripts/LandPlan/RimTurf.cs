@@ -1,4 +1,4 @@
-// The turf at the rim of an island's broken cliffs where the rock is in layers (#1660, LayerPage.turfToTheRim): only what lies on the old ground is turf, so it ends at the rim; none at the foot by the sea, none on the brow of a rock with a growth of its own (the geode's crust), and none left in specks.
+// The turf at the rim of an island's broken cliffs where the rock is in layers (#1660, LayerPage.turfToTheRim): only what lies on the old ground is turf, so it ends at the rim; none at the foot by the sea, none on the brow of a rock with a growth of its own (the geode's crust), and none left in specks. On worn land (BrokenCliffs.shut) what lies flush with the hill's old ground is that ground, however the rock names it, or grey sheets with straight edges lie on the turf beside a cliff.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,7 +18,23 @@ public static class RimTurf
             faces[f] = face;
         }
         BareFootAndBrow(of, at, tris, faces);
-        DropTheSpecks(at, tris, faces);
+        DropTheSpecks(at, tris, faces, LeastTurf);
+    }
+
+    const float OnTheGround = 0.3f, LeastPatch = 5f;
+
+    public static void LieOnTheOldGround(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
+    {
+        var on = new bool[at.Count];
+        for (int k = 0; k < on.Length; k++) on[k] = Mathf.Abs(at[k].y - of.Drawn(at[k].x, at[k].z)) < OnTheGround && at[k].y > FootMost;
+        for (int f = 0; f < faces.Count; f++)
+        {
+            var face = faces[f];
+            Vector3 a = at[tris[3 * f]], way = Vector3.Cross(at[tris[3 * f + 1]] - a, at[tris[3 * f + 2]] - a).normalized;
+            if (face.side == RockSide.Ground || face.fresh || !on[tris[3 * f]] || !on[tris[3 * f + 1]] || !on[tris[3 * f + 2]] || way.y <= CliffPiece.WornTurfFrom) continue;
+            faces[f] = new StoneFace { side = RockSide.Ground };
+        }
+        DropTheSpecks(at, tris, faces, LeastPatch);
     }
 
     static void BareFootAndBrow(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
@@ -35,7 +51,7 @@ public static class RimTurf
         }
     }
 
-    static void DropTheSpecks(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
+    static void DropTheSpecks(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces, float least)
     {
         var up = new int[at.Count];
         for (int k = 0; k < up.Length; k++) up[k] = k;
@@ -60,7 +76,7 @@ public static class RimTurf
         for (int f = 0; f < faces.Count; f++)
         {
             var face = faces[f];
-            if (face.side != RockSide.Ground || wide[Root(tris[3 * f])] >= (seam[Root(tris[3 * f])] ? 0.5f * LeastTurf : LeastTurf)) continue;
+            if (face.side != RockSide.Ground || wide[Root(tris[3 * f])] >= (seam[Root(tris[3 * f])] ? 0.5f * least : least)) continue;
             face.side = RockSide.Wall;
             faces[f] = face;
         }

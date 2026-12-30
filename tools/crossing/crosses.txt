@@ -1944,6 +1944,7 @@ MadeIslands/RunOffAnswered.cs
 MadeIslands/StemAir.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
+MadeIslands/TrailKeptGentle.cs
 MadeIslands/ValleyIslePlaces.cs
 MadeIslands/WildWoods.cs
 MadeIslands/WornValleyCliffs.cs
