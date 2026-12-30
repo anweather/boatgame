@@ -18,7 +18,9 @@ public class StartHeldTests
             GC.Collect();
             GC.WaitForPendingFinalizers();
         }
-        return GC.GetTotalMemory(true) / 1e6f;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true);
+        var heap = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+        return (heap.HeapSizeBytes - heap.FragmentedBytes) / 1e6f;
     }
 
     static RaisedIsland Made(IslandPlan plan)
