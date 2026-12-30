@@ -54,6 +54,13 @@ float4 _BenchCounts;
 float4 _BenchPlayAt[8];
 float4 _BenchPlayOf[8];
 float4 _BenchPlayHow;
+float4x4 _BenchFireTo[6];
+TEXTURE2D(_BenchFireSide0);
+TEXTURE2D(_BenchFireSide1);
+TEXTURE2D(_BenchFireSide2);
+TEXTURE2D(_BenchFireSide3);
+TEXTURE2D(_BenchFireSide4);
+TEXTURE2D(_BenchFireSide5);
 float4 _BenchHaze;
 float4 _BenchHigh;
 float4 _BenchLow;
@@ -353,6 +360,33 @@ float3 BenchLampLight(float3 at, float3 n, float3 albedo)
     return sum * albedo;
 }
 
+float BenchFireSide(Texture2D side, float4 seen)
+{
+    float3 on = seen.xyz / max(seen.w, 1e-4);
+    float lit = 0.0;
+    for (int i = -2; i <= 2; i++)
+        for (int j = -2; j <= 2; j++) lit += SAMPLE_TEXTURE2D_SHADOW(side, sampler_LinearClampCompare, float3(on.xy + float2(i, j) / 512.0, on.z * 1.006)) * (3 - abs(i)) * (3 - abs(j));
+    return lit / 81.0;
+}
+
+float BenchFireShade(float3 at, float3 n)
+{
+    float3 off = at - _BenchPlayAt[0].xyz, far = abs(off);
+    int side = far.x >= far.y && far.x >= far.z ? (off.x > 0.0 ? 0 : 1) : far.y >= far.z ? (off.y > 0.0 ? 2 : 3) : off.z > 0.0 ? 4 : 5;
+    float4 seen = mul(_BenchFireTo[side], float4(at + n * 0.02, 1.0));
+    float lit;
+    [branch] switch (side)
+    {
+        case 0: lit = BenchFireSide(_BenchFireSide0, seen); break;
+        case 1: lit = BenchFireSide(_BenchFireSide1, seen); break;
+        case 2: lit = BenchFireSide(_BenchFireSide2, seen); break;
+        case 3: lit = BenchFireSide(_BenchFireSide3, seen); break;
+        case 4: lit = BenchFireSide(_BenchFireSide4, seen); break;
+        default: lit = BenchFireSide(_BenchFireSide5, seen); break;
+    }
+    return lerp(1.0, lit, 0.85);
+}
+
 float3 BenchPlayLight(BRDFData b, float3 at, float3 n, float3 toEye)
 {
     float3 sum = 0.0;
@@ -362,6 +396,7 @@ float3 BenchPlayLight(BRDFData b, float3 at, float3 n, float3 toEye)
         float d2 = max(dot(to, to), 6.1e-5), r2 = _BenchPlayAt[k].w * _BenchPlayAt[k].w, edge = saturate(1.0 - d2 * d2 / (r2 * r2));
         float3 light = _BenchPlayOf[k].rgb * (edge * edge / d2);
         if (_BenchPlayHow.y > 0.5) light *= LampHeldShare(light);
+        if (k == 0 && _BenchPlayHow.z > 0.5 && d2 < r2) light *= BenchFireShade(at, n);
         float3 way = to * rsqrt(d2);
         sum += light * saturate(dot(n, way)) * (b.diffuse + b.specular * DirectBRDFSpecular(b, n, way, toEye));
     }

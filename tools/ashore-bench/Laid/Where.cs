@@ -15,9 +15,12 @@ public sealed partial class Where
     SunStretches stretches;
     public Vector3 toSun = Vector3.up;
 
+    bool night;
+
     int Stretch()
     {
         if (stretches == null) return -1;
+        if (night && stretches.Of(toSun) < 0) stretches.Make(stretches.Ahead(toSun));
         for (int k = stretches.Of(toSun); k < 0; k = stretches.Of(toSun))
         {
             int next = stretches.Next(toSun);
@@ -34,6 +37,15 @@ public sealed partial class Where
         for (int t = 0; t < tris.Length; t += 3)
             if (SunStretches.Has(kept.only, t / 3)) left.AddRange(new[] { tris[t], tris[t + 1], tris[t + 2] });
         return left.ToArray();
+    }
+
+    public Vector3 FireLight
+    {
+        get
+        {
+            var village = plan.village - plan.centre;
+            return new Vector3(village.x, BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, village) + 0.35f + 1.4f, village.y);
+        }
     }
 
     readonly Dictionary<CliffKey, (Batch rock, Batch turf)> cliffs = new();
@@ -94,12 +106,12 @@ public sealed partial class Where
     void Ground()
     {
         var g = island.Of<GroundStep.Made>();
-        void Levels(LandLevels of, Func<int, string> part, IEnumerable<(Vector3[] at, int[] tris)> shapes, bool hides, int own, float square)
+        void Levels(LandLevels of, Func<int, string> part, IEnumerable<(Vector3[] at, int[] tris)> shapes, bool hides, int own, float square, bool casts = true)
         {
             levelled.Add((of, shapes.Select((x, l) =>
             {
                 if (x.tris.Length == 0) return null;
-                var b = Batch.Of(part(l), x.at, x.tris, true, hides);
+                var b = Batch.Of(part(l), x.at, x.tris, casts, hides);
                 (b.lo, b.hi) = (of.lo, of.hi);
                 return hides ? Cast(b) : b;
             }).ToArray(), own, square, hides));
@@ -111,7 +123,9 @@ public sealed partial class Where
         farGround.Add(Batch.Of("the ground, far", g.farVerts, g.farTris, true, true));
         foreach (var c in island.Of<RocksStep.Made>().cut ?? new()) Levels(c.square, l => l == 0 ? "loose rocks" : "loose rocks, joined", c.levels.Select(l => (l.verts, l.tris)), false, 1, 1024f);
         if (island.Of<RocksStep.Made>().rocks is { } rocks && rocks.farVerts is { Length: > 0 }) farGround.Add(Batch.Of("loose rocks, far", rocks.farVerts, rocks.farTris, false));
-        foreach (var c in island.Of<PathStonesStep.Made>().pieces ?? new()) Levels(c.square, _ => "path stones", c.levels.Select(l => (l.verts, l.tris)), false, 9, 1024f);
+        foreach (var c in island.Of<PathStonesStep.Made>().pieces ?? new()) Levels(c.square, _ => "path stones", c.levels.Select(l => (l.verts, l.tris)), false, 9, 1024f, false);
+        foreach (var c in island.Of<PathStonesStep.Made>().pieces ?? new())
+            foreach (var one in c.shade) ground.Add(new Batch { part = "path stones", corners = one.verts, tris = one.tris, lo = Batch.Of("", one.verts, one.tris, true).lo, hi = Batch.Of("", one.verts, one.tris, true).hi, casts = true, shadowOnly = true });
     }
 
     static Batch Cast(Batch b)
@@ -383,14 +397,19 @@ public sealed partial class Where
         Console.WriteLine($"made in {clock.Elapsed.TotalSeconds:0} s; ground {where.island.n} points a side, {where.island.step:0.00} m apart; the village {plan2(where)}");
         int w = Array.IndexOf(args, "--at");
         var asked = w > 0 ? args[w + 1].Split(',') : null;
-        foreach (var (name, eye, at, hour) in Places(where.plan, p => BeachPlants.GroundAt(where.island.heights, where.island.n, where.island.step, where.plan.half, p)))
+        int h = Array.IndexOf(args, "--hour");
+        foreach (var (name, eye, at, own) in Places(where.plan, p => BeachPlants.GroundAt(where.island.heights, where.island.n, where.island.step, where.plan.half, p)))
         {
             if (asked != null && !asked.Contains(name)) continue;
+            float hour = h > 0 ? float.Parse(args[h + 1], System.Globalization.CultureInfo.InvariantCulture) : own;
             clock.Restart();
-            where.toSun = Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y));
+            float latitude = Warmth.Latitude(where.plan.centre.y);
+            where.night = hour > 18.5f;
+            where.toSun = where.night ? Sky.SunDirection(hour - 12f, latitude + 9f) : Sky.SunDirection(hour, latitude);
             var view = new Counted(eye, at, 60f, where.toSun);
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
+            if (args.Contains("--fire-meets")) FireMeetsSaid.Said(where.shade, where.FireLight, where.At(eye, view), eye, at - eye);
             if (args.Contains("--in-runs")) RunsSaid.Said(where.village, new Vector3(where.plan.village.x - where.plan.centre.x, 0f, where.plan.village.y - where.plan.centre.y), eye, at - eye);
             if (args.Contains("--painted")) Painted.Said(where.village, eye, at, 60f);
             else Table(parts);

@@ -488,6 +488,26 @@ public static class Program
                     }
                     if (indexAt > first) skins.Add(new { look = "what throws the shade", caster = true, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first, count = indexAt - first, smoothness = 0f, twoSided = !sheets });
                 }
+                if (Environment.GetEnvironmentVariable("BENCH_SHADE_FIRE") is { Length: > 0 } thrown)
+                {
+                    var bed = shaded.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f)).OrderBy(at => (at - from).sqrMagnitude).First();
+                    var light = bed + Vector3.up * (BedUp + 1.4f);
+                    float[] stands = { light.x, light.y, light.z, 18f };
+                    void Throws(Vector3[] at, Vector3[] ways, int[] tris, bool bothSides)
+                    {
+                        for (int i = 0; i < at.Length; i++)
+                            foreach (float f in new[] { at[i].x, at[i].y, at[i].z, ways[i].x, ways[i].y, ways[i].z, 0f, 0f }) vertices.Write(f);
+                        foreach (int i in tris) triangles.Write(i + vertexAt);
+                        if (tris.Length > 0) skins.Add(new { look = "what throws the fire's shade", caster = true, fire = stands, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first = indexAt, count = tris.Length, smoothness = 0f, twoSided = bothSides });
+                        vertexAt += at.Length;
+                        indexAt += tris.Length;
+                    }
+                    var parts = ShadeCells.Whole(shade.cells);
+                    int begins = indexAt;
+                    if (thrown == "first") foreach (var piece in FireMeets.First(parts, light, 18f)) Throws(piece.at, piece.ways, piece.tris, true);
+                    else for (int p = 0; p < parts.Count; p++) Throws(parts[p].at, parts[p].ways, parts[p].tris, p % 2 == 0);
+                    Console.Error.WriteLine($"the fire at {light}: {(indexAt - begins) / 3} triangles of the village thrown by it, {thrown}");
+                }
                 Console.Error.WriteLine($"the village's shade: {things[0].mesh.Triangles} triangles whole, {(indexAt - before) / 3} as the game lays it for this eye");
             }
             foreach (var p in scene.Plains)

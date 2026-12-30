@@ -1553,6 +1553,7 @@ LandPlan/FallsShape.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
 LandPlan/FineGround.cs
+LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
 LandPlan/ForestCliffs.cs
@@ -1729,6 +1730,7 @@ LandPlan/SeaFloorLies.cs
 LandPlan/SeatStone.cs
 LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
+LandPlan/SidesInPicture.cs
 LandPlan/SkinBed.cs
 LandPlan/SkinCorner.cs
 LandPlan/SolidSquares.cs
@@ -1740,12 +1742,12 @@ LandPlan/StoneLayers.cs
 LandPlan/StoneRest.cs
 LandPlan/SunMeets.cs
 LandPlan/SunStretches.cs
-LandPlan/TreeOutline.cs
 LandPlan/ThinGround.cs
 LandPlan/ThreeCities/ThreeNumbers.cs
 LandPlan/ThreeCities/ThreeSeen.cs
 LandPlan/ThreeCities/ThreeSites.cs
 LandPlan/ThreeCities/ThreeWorld.cs
+LandPlan/TreeOutline.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WalkedRound.cs
 LandPlan/WallMaking.cs

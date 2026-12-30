@@ -12,7 +12,7 @@ public partial class Village
         var (light, ps) = Flames("Fire", at, size, bonfire.up);
         light.color = bonfire.colour;
         light.range = bonfire.reach * Mathf.Sqrt(size);
-        FireShadow.Cast(light);
+        FireShadow.Cast(light, stands: true);
         licks = FireOption.Licks(transform, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 7));
         sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));

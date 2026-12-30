@@ -114,6 +114,29 @@ public class RaisingMadeTests
     }
 
     [Test]
+    public void AStonesShadeIsThrownInSmallBlocksWithoutTheSideThatLiesInTheGround()
+    {
+        var stones = new PathStones();
+        for (int i = 0; i < 40; i++)
+            foreach (float up in new[] { 1f, -1f })
+            {
+                int b = stones.verts.Count;
+                for (int k = 0; k < 3; k++)
+                {
+                    stones.verts.Add(new Vector3(i + 0.01f * k, up, 0.01f * k));
+                    stones.normals.Add(Vector3.up * up);
+                    stones.colors.Add(Color.white);
+                }
+                stones.tris.AddRange(new[] { b, b + 1, b + 2 });
+            }
+        var shade = PathStonesStep.Cut(stones).SelectMany(p => p.shade).ToList();
+        Assert.That(shade.Count, Is.EqualTo(2));
+        Assert.That(shade.Sum(s => s.tris.Length), Is.EqualTo(stones.tris.Count / 2));
+        Assert.That(shade.SelectMany(s => s.verts), Is.EquivalentTo(stones.verts.Where(v => v.y > 0f)));
+        foreach (var one in shade) Assert.That(one.verts.Max(v => v.x) - one.verts.Min(v => v.x), Is.LessThanOrEqualTo(PathStonesStep.ShadeSquare));
+    }
+
+    [Test]
     public void TheFlaxStandsApartOnTheFirstIslandItGrowsOn()
     {
         var plan = Flax.FirstIsland(1);

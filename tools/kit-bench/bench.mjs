@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { said, sampledCut } from '../lib/cut-leaf.mjs';
-import { box, capsule, linear, materials, number, painting, readPng, seenFrom, seenFromSun, seenInWater, sides, skyLight, stand, toSun, under, workbench } from './lib.mjs';
+import { box, capsule, linear, materials, number, painting, readPng, seenFrom, seenFromSun, seenInWater, sides, sidesOf, skyLight, stand, toSun, under, workbench } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -334,7 +334,7 @@ function drawn(o, folder) {
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && !cutOf(skin.look) && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      frame: skin.frame ?? -1, caster: skin.caster || skin.look === "the rock's shade", uncast: skin.uncast,
+      frame: skin.frame ?? -1, caster: skin.caster || skin.look === "the rock's shade", uncast: skin.uncast, fire: skin.fire,
       cut: cutOf(skin.look),
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
@@ -397,6 +397,8 @@ function drawn(o, folder) {
     const over = (k) => 1 / box.size[k];
     o.sets = { _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...box.low.map((v, k) => -v * over(k)), 1], _DarkCell: [...box.size.map((v, k) => (0.8 * v) / box.cells[k]), 1], _DarkGroups: Array(128).fill(1), _DarkEye: [0, 0, 0, 0], ...o.sets };
   }
+  const byFire = skins.flat().filter((s) => s.fire), fireAt = byFire[0]?.fire;
+  skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.fire)));
   const casters = skins.map((all) => all.filter((s) => s.caster));
   skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.caster)));
   const drips = skins.flat().filter((s) => s.drips);
@@ -447,6 +449,15 @@ function drawn(o, folder) {
     };
     return { name, map: seen.map, cast };
   });
+  const fireSides = fireAt ? sidesOf(fireAt, 0.2) : [];
+  if (fireAt) {
+    Object.assign(steady, { _BenchPlayAt: fireAt, _BenchPlayOf: [29, 29 * linear(0.48), 29 * linear(0.185), 0], _BenchPlayHow: [1, 1, 1, 0], _BenchFireTo: fireSides.flatMap((f) => f.map) });
+    fireSides.forEach((side, k) => {
+      seq.lines.push(`depth fireside${k} 512 512`);
+      [...skins[0].filter((s) => !s.uncast && !s.wet && !s.lamp && !s.cut && !s.globals._BenchEmission?.some((v) => v > 0)), ...byFire].forEach((s, n) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: side.clip, _ShadowBias: [0, 0, 0, 0] }, depth: `fireside${k}`, wipe: n ? [] : [[`fireside${k}`, [0, 0, 0, 0]]], draw: s.draw }));
+    });
+  }
+  const fireRead = Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [`_BenchFireSide${k}`, fireAt ? `fireside${k}` : 'white']));
   let roofed = false;
   const roof = () => {
     if (roofed || !wetNow) return;
@@ -467,7 +478,7 @@ function drawn(o, folder) {
       const seen = seenFrom(view), globals = { ...steady, _BenchSunWay: [...way, 0], unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[thing].map };
       skins[thing].forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, {
         globals: { ...globals, ...s.globals }, outputs: [`${out}-${name}`], depth: deep, draw: s.draw, wipe: k ? [] : [[`${out}-${name}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]], ['unshaded', [0, 0, 0, 0]]],
-        images: { _BaseMap: s.base, _MainLightShadowmapTexture: 'unshaded', _ScreenSpaceOcclusionTexture: 'white', _BenchSkyLight: 'white', _TroddenMap: 'white' },
+        images: { _BaseMap: s.base, _MainLightShadowmapTexture: 'unshaded', _ScreenSpaceOcclusionTexture: 'white', _BenchSkyLight: 'white', ...fireRead, _TroddenMap: 'white' },
       }));
       seq.lines.push(`save ${out}-${name} ${out}-${name}.f32`);
     }
@@ -543,7 +554,7 @@ function drawn(o, folder) {
     const rainRead = wetNow ? { _KitRainRoof: 'rainroof', _KitWetGround: 'wetground' } : {};
     const kitLook = o.dark ? 'darkkit' : 'kit', lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.cut ? 'cut.vert.spv' : s.ground ? 'ground.vert.spv' : `${kitLook}.vert.spv`, s.cut ? 'cut' : s.ground ? 'ground' : kitLook, s.cut ? reflects.cut : s.ground ? reflects.ground : reflects[kitLook], {
       globals: { _CutAloneFrom: s.cut?.aloneFrom ?? 0, ...(s.cut ? { _LeafLight: leafLight(sun[1]) } : {}), ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
-      images: { ...(o.dark ? { _DarkLight: 'darklight', _DarkWay: 'darkway' } : {}), _CutSheet: `cutsheet${s.cut?.sheet}`, _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
+      images: { ...(o.dark ? { _DarkLight: 'darklight', _DarkWay: 'darkway' } : {}), _CutSheet: `cutsheet${s.cut?.sheet}`, _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...fireRead, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
     }));
     if (!kit.scene) lit(`lit${size}`, deep, all, eye, `smooth${size}`);
     else {
