@@ -150,6 +150,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **29 December, 21:30.** 544 land worn by thousands of years, ten kinds of ordinary island: judged **yes** (`-old-land`, off; bench only). Started: 557 its second round (tops, lakes, valley floors, coast, great islands). PC after the river: old land in the real game, today beside new.
 - **29 December, 21:55.** 545 the evening's stack READY (28d879937, eight pieces, save 48, network 18), judged **yes**: the Mac's round 31, after round 30 and the looks of the new ground; then stack/clean-modules (555).
 - **29 December, 22:30.** The river stands in Unity (`Builds/river-1`), pictures from above sent to the user: far better than today on both islands. 552 the Valley Island's mountains worn by the ages: judged **yes** (`-worn-valley`, off, bench only). Started: 558 the Valley Island as one place (growth, ledges, lake, beach's edge).
+- **29 December, 22:35.** River in Unity: five mends pushed on feature/1756-one-kind-of-stream (441959a73); 114 fps at one cut bank, the way up not walkable whole, sound unproved: to 551. The castle island's -castle-start works (dawn, 130 m before the gate). PC now, a fresh builder: old land in the real game; then the plants' draws.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
