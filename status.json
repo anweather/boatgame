@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T04:15:31-07:00",
+ "at": "2026-12-30T04:56:20-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 12,
  "ask": {
   "title": "How should people's words show?",
   "line": "Four ways to try",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Lamps for the last boat",
+   "line": "Try the page",
+   "at": "2026-12-30T04:55:00-07:00",
+   "url": "https://claude.ai/artifact/5AjznuBxhTYFzf1CeusHPv"
+  },
+  {
+   "title": "Rocks at sea with a face",
+   "line": "2nd round on",
+   "at": "2026-12-30T04:50:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea"
+  },
   {
    "title": "Play build ready to play",
    "line": "Your turn",
@@ -106,12 +118,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T03:00:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/people-alive"
-  },
-  {
-   "title": "Things to see out at sea",
-   "line": "2nd round on",
-   "at": "2026-12-30T02:50:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/the-sea-on-the-way"
   },
   {
    "title": "Hens loose, a night for two",
@@ -148,12 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T01:47:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/stands-sooner"
-  },
-  {
-   "title": "The giant's city, ashore",
-   "line": "2nd round on",
-   "at": "2026-12-30T01:46:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1794"
   }
  ]
 }
