@@ -13,6 +13,7 @@ public class ValleyLifeTests
     static ValleyLife life;
     static ValleyIsleDress dress;
     static BrokenCliffs cliffs;
+    static RockWorked worked;
     static CliffsAsked asked;
 
     [OneTimeSetUp]
@@ -34,7 +35,8 @@ public class ValleyLifeTests
             for (int i = 0; i < n; i++) heights[j * n + i] = ground.HeightAt(new Vector2(i * step - plan.half, j * step - plan.half));
         });
         asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes);
+        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes, choked: asked.choked, knot: asked.knot);
+        worked = cliffs.Worked();
     }
 
     [Test]
@@ -211,12 +213,12 @@ public class ValleyLifeTests
         string file = System.IO.Path.Combine(IsleFileGroundTests.Folder(), WornRockKept.Name);
         var kept = WornRockKept.Read(file, cliffs.heights, asked.kept.Count);
         Assert.That(kept, Is.Not.Null, Again);
-        var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, kept);
+        var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, kept, knot: asked.knot);
         Assert.That(read.hole, Is.EqualTo(cliffs.hole), Again);
         for (int k = 0; k < cliffs.heights.Length; k++)
             if (read.HeapAt(k) != cliffs.HeapAt(k)) Assert.Fail(Again);
-        Assert.That(kept.fell, Is.EqualTo(cliffs.Worked().fell), Again);
-        Assert.That(kept.blocks, Is.EqualTo(cliffs.Worked().blocks), Again);
+        Assert.That(kept.fell, Is.EqualTo(worked.fell), Again);
+        Assert.That(kept.blocks, Is.EqualTo(worked.blocks), Again);
         var higher = (float[])cliffs.heights.Clone();
         higher[WornRockKept.Every * 100] += 1f;
         Assert.That(WornRockKept.Read(file, higher, asked.kept.Count), Is.Null);
@@ -271,13 +273,37 @@ public class ValleyLifeTests
         Assert.That(stuck, Is.Empty);
     }
 
+    [TestCase(-10f, 170f)]
+    [TestCase(120f, 258f)]
+    [TestCase(300f, 180f)]
+    [TestCase(384f, -22f)]
+    [TestCase(-150f, 200f)]
+    public void NoneOfItsRockHangsInTheAir(float x, float z)
+    {
+        var s = new IsleStanding(cliffs, new Vector3(x, cliffs.Drawn(x, z), z), 64f);
+        TestContext.Out.WriteLine(s.Said);
+        Assert.That(s.fell.Concat(s.seen).Where(f => f.cubes >= 8).Select(f => $"{f.cubes * 0.125f:0.0} m3 at {f.at}"), Is.Empty);
+    }
+
     [Test]
     public void TheRockReadBackIsTheRockThatWasMade()
     {
-        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, cliffs.Worked(), shut: true);
+        var told = cliffs.Worked();
+        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, told, shut: true, knot: asked.knot);
         Assert.That(again.shut, Is.False);
         Assert.That(again.hole, Is.EqualTo(cliffs.hole));
         Assert.That(again.holes, Is.EqualTo(cliffs.holes));
+        var twice = again.Worked();
+        Assert.That(twice.bare, Is.EqualTo(told.bare));
+        Assert.That(twice.hollow, Is.EqualTo(told.hollow));
+        Assert.That(twice.left, Is.EqualTo(told.left));
+        Assert.That(twice.filled, Is.EqualTo(told.filled));
+        Assert.That(twice.fills, Is.EqualTo(told.fills));
+        Assert.That(twice.opened, Is.EqualTo(told.opened));
+        Assert.That(twice.fallen, Is.EqualTo(told.fallen));
+        Assert.That(twice.choked, Is.EqualTo(told.choked));
+        Assert.That(twice.fell, Is.EqualTo(told.fell));
+        Assert.That(twice.blocks, Is.EqualTo(told.blocks));
     }
 
     [Test]

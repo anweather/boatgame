@@ -193,7 +193,7 @@ public static class Program
         }
         if (args[0] == "worn-wait")
         {
-            WornWait.Say();
+            WornWait.Say(ValleyRockSwitch.In(args));
             return 0;
         }
         if (args[0] == "squares")
@@ -228,6 +228,7 @@ public static class Program
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
+        PlaceScene.Rock = ValleyRockSwitch.In(args);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);

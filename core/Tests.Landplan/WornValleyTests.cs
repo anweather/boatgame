@@ -167,7 +167,7 @@ public class WornValleyTests
             for (int i = 0; i < n; i++) heights[j * n + i] = plan.made.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
         });
         var asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes);
+        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(System.IO.Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes, choked: asked.choked, knot: asked.knot);
         var land = ((RiverGround)plan.made).land;
         Assert.That(cliffs.holes, Is.GreaterThan(1000));
         int wet = 0;

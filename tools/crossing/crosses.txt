@@ -1487,6 +1487,8 @@ Land/Raising/LandComing.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs
+Land/RiverColumns.cs
+Land/RiverColumnsFallen.cs
 Land/RiverLifeShape.cs
 Land/RiverPieces.cs
 Land/RiverStoneShape.cs
@@ -1541,6 +1543,8 @@ LandPlan/CavePlan.cs
 LandPlan/CaveWalk.cs
 LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
+LandPlan/ChokedClefts.cs
+LandPlan/RockKnot.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
 LandPlan/CliffCollapse.cs
@@ -1714,6 +1718,7 @@ LandPlan/LakeGrowth.cs
 LandPlan/LakeSheet.cs
 LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
+LandPlan/LayerFlows.cs
 LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LeadingLine.cs
@@ -1770,6 +1775,8 @@ LandPlan/Rivers/RiverNoise.cs
 LandPlan/Rivers/RiverReached.cs
 LandPlan/Rivers/RiverRules.cs
 LandPlan/Rivers/RiverStill.cs
+LandPlan/Rivers/RiverColumnsLaid.cs
+LandPlan/Rivers/RiverWallLine.cs
 LandPlan/Rivers/RiverStrange.cs
 LandPlan/Rivers/RiverSwitch.cs
 LandPlan/Rivers/RiverThings.cs
@@ -1833,6 +1840,7 @@ LandPlan/Worn/OneGround.cs
 LandPlan/Worn/ValleyFloor.cs
 LandPlan/Worn/WornValley.cs
 LandPlan/Worn/WornValleySwitch.cs
+LandPlan/Worn/ValleyRockSwitch.cs
 LandPlan/WornRock.cs
 Leaves/CutLeaves.cs
 Leaves/CutPieces.cs
@@ -2020,6 +2028,8 @@ MadeIslands/StemAir.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
 MadeIslands/TrailKeptGentle.cs
+MadeIslands/ValleyChokes.cs
+MadeIslands/ValleyChokesOfFlows.cs
 MadeIslands/ValleyIslePlaces.cs
 MadeIslands/ValleyLife.cs
 MadeIslands/ValleyLifeCover.cs

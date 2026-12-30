@@ -21,7 +21,7 @@ public struct RiverTrunk
 public sealed class RiverThings
 {
     public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f, TipLies = 0.2f, LipLeast = 0.3f, LipBefore = 3f, LipAfter = 1.2f;
-    public const float Stone = 0f, Wall = 0.25f, Wood = 1f, Earth = 2f;
+    public const float Stone = 0f, Wall = 0.25f, Column = 0.45f, Wood = 1f, Earth = 2f;
 
     public readonly List<RiverLies> stones = new();
     public readonly List<RiverTrunk> trunks = new();

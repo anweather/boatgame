@@ -25,3 +25,5 @@
 -worn-valley #1770 #1550  2026-12-30
 -old-land      #1770  #1550  2026-12-30
 -city-clothes  #562   #1550  2026-12-30
+-valley-rock-flows #1770 #1550  2026-12-30
+-valley-rock-plain #1770 #1550  2026-12-30

@@ -108,7 +108,7 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 
-    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false)
+    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false, ValleyRock rock = ValleyRock.Mixed)
     {
         var dress = Of(IsleFileGround.Read(folder).AsItLies(river));
         if (worn) dress.Wear(river && !IsleFileGround.Coast ? folder : null);
@@ -119,8 +119,10 @@ public sealed class ValleyIsleDress
             world.ValleyGround = under;
             return dress;
         }
-        if (worn) under.rockFile = System.IO.Path.Combine(folder, WornRockKept.Name);
+        if (worn) (under.rock, under.rockFile) = (rock, rock == ValleyRock.Mixed ? System.IO.Path.Combine(folder, WornRockKept.Name) : null);
         var rivered = Rivered(under);
+        if (worn)
+            WornValleyCliffs.ByTheRiver(rivered.land, under.Look(MadeLook.Cliff), rock);
         world.ValleyPlanted = worn ? ValleyPlanted.Hand(rivered, under, dress) : null;
         world.ValleyGround = rivered;
         return dress;

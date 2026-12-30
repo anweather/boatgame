@@ -43,9 +43,11 @@ public sealed class RiverWall
     public float foot, blocks = 1f, leans = 1f, hollowWide = 0.1f, hollowHigh = 0.1f, hollowDeep;
     public Func<Vector2, float> top, under, footAt;
     public Vector2 hollow, sprayFrom;
-    public float sprayTo;
+    public float sprayTo, gateHalf;
+    public Vector2 gateWay;
     public int seed;
-    public bool crag, inTheCliffs;
+    public bool crag, inTheCliffs, columned;
+    public Vector3 stone = LayerPage.UnlikeFlows.colour;
 }
 
 public enum RiverClad { North, Warm, Bare, Caps, Iron, Crystal, Ash }

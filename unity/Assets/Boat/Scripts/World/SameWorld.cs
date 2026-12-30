@@ -46,7 +46,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
-        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains and what grows there"),
+        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains and what grows there"), new("valley-rock-flows", "the valley isle's rock in flows"), new("valley-rock-plain", "the valley isle's rock without columns"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),

@@ -4,17 +4,20 @@ using UnityEngine;
 
 public static class RiverWallShape
 {
-    public const float PierLeast = 2f, PierMost = 6.5f, BedLeast = 0.8f, BedMost = 6f, Deep = 1.7f, ShelfDeep = 3f, Sample = 0.5f, Under = 0.3f, StandsOut = 2.2f, Slants = 0.5f, Laps = 0.12f, LeansBack = 0.2f, Dent = 0.5f, DentDeep = 0.17f;
+    public const float PierLeast = 2f, PierMost = 6.5f, BedLeast = 0.8f, BedMost = 6f, Deep = 1.7f, ShelfDeep = 3f, Under = 0.3f, StandsOut = 2.2f, Slants = 0.5f, Laps = 0.12f, LeansBack = 0.2f, Dent = 0.5f, DentDeep = 0.17f;
 
-    sealed class Told
+    public sealed class Told
     {
         public RiverPieces.Piece piece;
         public RiverWall wall;
+        public RiverWallLine on;
         public Color rock;
         public int level;
         public Vector2[] line, outs;
         public float[] tops, feet;
-        public float every, low, one;
+        public float every, low, one, sprayKept = 1f;
+
+        public void Corner(Vector3 p, Vector3 n, float tone, float kind, float shade = 1f) => RiverWallShape.Corner(this, p, n, tone, kind, shade);
 
         public int Across => line.Length - 1;
 
@@ -48,28 +51,8 @@ public static class RiverWallShape
 
     static Told Tell(RiverPieces.Piece piece, RiverWall wall, Color rock, int level)
     {
-        var line = new List<Vector2>();
-        for (int k = 1; k < wall.line.Count; k++)
-        {
-            int parts = Mathf.Max(1, Mathf.CeilToInt((wall.line[k] - wall.line[k - 1]).magnitude / Sample));
-            for (int n = 0; n < parts; n++) line.Add(Vector2.Lerp(wall.line[k - 1], wall.line[k], n / (float)parts));
-        }
-        line.Add(wall.line[wall.line.Count - 1]);
-        for (int round = 0; round < (wall.blocks < 1f ? 4 : 9); round++)
-            for (int k = 1; k < line.Count - 1; k++) line[k] = line[k] * 0.5f + (line[k - 1] + line[k + 1]) * 0.25f;
-        var told = new Told { piece = piece, wall = wall, rock = rock, level = level, line = line.ToArray(), one = wall.blocks, tops = new float[line.Count], feet = new float[line.Count], outs = new Vector2[line.Count] };
-        float whole = 0f;
-        for (int k = 1; k < line.Count; k++) whole += (line[k] - line[k - 1]).magnitude;
-        told.every = whole / told.Across;
-        GridRows.Each(line.Count, k =>
-        {
-            var way = (line[Mathf.Min(k + 2, told.Across)] - line[Mathf.Max(k - 2, 0)]).normalized;
-            told.outs[k] = new Vector2(way.y, -way.x);
-            told.feet[k] = wall.footAt != null ? wall.footAt(line[k]) : wall.foot;
-            told.tops[k] = Mathf.Max(wall.top(line[k]), told.feet[k] + 0.1f);
-        });
-        told.low = Mathf.Min(told.feet);
-        return told;
+        var on = RiverWallLine.Of(wall);
+        return new Told { piece = piece, wall = wall, rock = rock, level = level, on = on, line = on.line, one = wall.blocks, tops = on.tops, feet = on.feet, outs = on.outs, every = on.every, low = on.low };
     }
 
     static float U(Told t, int a, int b, int what) => RiverNoise.Hash(t.wall.seed + 500 + what, a, b);
@@ -77,6 +60,11 @@ public static class RiverWallShape
     public static void Into(RiverPieces.Piece piece, RiverWall wall, Color rock, int level)
     {
         var told = Tell(piece, wall, rock, level);
+        if (wall.columned)
+        {
+            RiverColumns.Into(piece, told);
+            return;
+        }
         float along = 0f;
         for (int pier = 0; along < told.Long - 0.05f; pier++)
         {
@@ -188,20 +176,20 @@ public static class RiverWallShape
         foreach (var p in new[] { a, b, c })
         {
             t.piece.tris.Add(t.piece.at.Count);
-            Corner(t, p, n, tone);
+            Corner(t, p, n, tone, RiverThings.Wall);
         }
     }
 
-    static void Corner(Told t, Vector3 p, Vector3 n, float tone)
+    static void Corner(Told t, Vector3 p, Vector3 n, float tone, float kind, float shade = 1f)
     {
         var wall = t.wall;
         float h = p.y - t.low, streak = RiverNoise.Ease(0.15f, 0.6f, RiverNoise.At(wall.seed + 12, p.x / (1.7f * t.one), p.z / (1.7f * t.one)) + 0.4f * RiverNoise.Along(wall.seed + 13, h / 7f));
         var c = Color.Lerp(Color.Lerp(t.rock, new Color(0.60f, 0.56f, 0.49f), 0.15f + 0.4f * tone), new Color(0.27f, 0.27f, 0.25f), 0.35f * streak).linear;
-        float spray = wall.sprayTo > 0f ? RiverNoise.Ease(wall.sprayTo, wall.sprayTo * 0.3f, (new Vector2(p.x, p.z) - wall.sprayFrom).magnitude + 0.9f * RiverNoise.At(wall.seed + 16, p.x / 1.3f + p.y, p.z / 1.3f)) : 0f;
+        float spray = wall.sprayTo > 0f ? RiverNoise.Ease(wall.sprayTo, wall.sprayTo * 0.3f, (new Vector2(p.x, p.z) - wall.sprayFrom).magnitude + (wall.columned ? 0f : 0.9f) * RiverNoise.At(wall.seed + 16, p.x / 1.3f + p.y, p.z / 1.3f)) * t.sprayKept : 0f;
         float over = wall.footAt != null ? Mathf.Clamp(p.y - wall.foot - 0.6f, 0.02f, 3f) : Mathf.Max(h / t.one - 1.2f, 0.3f);
         t.piece.at.Add(p);
         t.piece.normal.Add(n);
-        t.piece.tint.Add(new Vector4(c.r, c.g, c.b, RiverThings.Wall));
+        t.piece.tint.Add(wall.columned ? new Vector4(wall.stone.x * shade, wall.stone.y * shade, wall.stone.z * shade, kind) : new Vector4(c.r, c.g, c.b, kind));
         t.piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f));
     }
 }

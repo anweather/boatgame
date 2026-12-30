@@ -96,7 +96,7 @@ public static class ValleyRiver
     static float RockTop(Vector2 p)
     {
         float u = Mathf.Clamp01(Mathf.Abs(p.x - RockAt.x + 4f) / RockHalf.x), broken = RiverNoise.Hash(Seed + 48, Mathf.FloorToInt((p.x + 3f * RiverNoise.Along(Seed + 49, p.y / 7f)) / 8.5f), 3);
-        return RockFoot + RockHigh * (1f - 0.62f * u * u - 0.2f * broken * RiverNoise.Ease(0.15f, 0.6f, u));
+        return RockFoot + RockHigh * (1f - 0.62f * u * u - 0.2f * broken * RiverNoise.Ease(0.15f, 0.6f, u)) + TowerHigh * RiverNoise.Ease(TowerHalf + 7f, TowerHalf, Mathf.Abs(p.x - Tower)) * (1f - 0.25f * broken);
     }
 
     static readonly (float e, float n)[] RockFront = { (-1.08f, 0.35f), (-0.94f, 0f), (-0.8f, -0.5f), (-0.66f, -0.6f), (-0.55f, -0.98f), (-0.3f, -1.04f), (-0.06f, -0.92f), (0.18f, -1.0f), (0.42f, -1.06f), (0.56f, -0.78f), (0.7f, -0.7f), (0.82f, -0.25f), (0.96f, 0f), (1.08f, 0.4f) };
@@ -112,7 +112,7 @@ public static class ValleyRiver
     static float Seaward(Vector2 p) => p.y < -330f || p.x > 420f ? 0f : RiverNoise.Ease(SeawardFrom - 22f, SeawardFrom + 4f, p.x - p.y);
 
     static readonly Vector2 RockAt = new(127f, 259f), RockHalf = new(58f, 19f);
-    public const float RockFoot = 41f, RockHigh = 35f;
+    public const float RockFoot = 41f, RockHigh = 35f, Tower = 118f, TowerHalf = 9f, TowerHigh = 19f;
 
     static float Worked(Vector2 p, float was)
     {

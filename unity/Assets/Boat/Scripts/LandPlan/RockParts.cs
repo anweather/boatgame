@@ -19,7 +19,7 @@ public static class RockParts
             forIt = AskedOf(r);
             (rock.bare, rock.hollow, rock.filled, rock.fills) = (r.Take<bool>(), r.Take<bool>(), r.Take<int>(), r.Take<float>());
             (listed, bare) = (r.Take<int>(), r.Take<bool>());
-            (rock.left, rock.opened, rock.fallen, rock.shut) = (r.Take<bool>(), r.Take<int>(), r.Take<int>(), r.ReadBoolean());
+            (rock.left, rock.opened, rock.fallen, rock.shut, rock.choked) = (r.Take<bool>(), r.Take<int>(), r.Take<int>(), r.ReadBoolean(), r.Take<Vector4>());
         });
         (asked, worked, chunks, noGrass) = (forIt, rock, listed, bare);
         return read;
@@ -30,6 +30,7 @@ public static class RockParts
         var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32(), lee = r.ReadSingle() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
+        if (r.Take<Vector4>() is { } rounds) asked.knot = new RockKnot(asked.seed, rounds);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
         return asked;
     }
@@ -76,6 +77,7 @@ public static class RockParts
             w.Write(asked.seed);
             w.Write(asked.lee);
             w.Put(new[] { asked.cliff, asked.turf });
+            w.Put(asked.knot?.rounds);
             w.Put(asked.kept?.ToArray());
             w.Put(worked.bare);
             w.Put(worked.hollow);
@@ -87,6 +89,7 @@ public static class RockParts
             w.Put(worked.opened);
             w.Put(worked.fallen);
             w.Write(worked.shut);
+            w.Put(worked.choked);
         });
         land.Keep(Blocks, w =>
         {

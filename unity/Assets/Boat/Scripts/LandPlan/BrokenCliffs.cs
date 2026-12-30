@@ -127,7 +127,8 @@ public sealed partial class BrokenCliffs
     readonly float back, folds;
     public readonly FreshScars scars;
     readonly WallCut cut;
-    public readonly StoneLayers layers;
+    public readonly StoneLayers layers, columns;
+    public readonly RockKnot knot;
     RareGrid much;
     float tallest;
     readonly bool[] steep;
@@ -161,11 +162,12 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockKnot knot = null)
     {
         (this.n, this.step, this.half, this.seed, this.shut) = (n, step, half, seed, from?.shut ?? shut);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
         this.pieces = pieces;
+        if ((from != null ? from.choked : choked) is { Length: > 0 } filled) chokes = new ChokedClefts(filled);
         cut = pieces.Length > 0 ? pieces[0].cut : WallCut.Blocks;
         weather = weatherFrom;
         leanX = Mathf.FloorToInt((Seeded.Unit(seed, Salt, 91) - 0.5f) * 230f);
@@ -177,6 +179,7 @@ public sealed partial class BrokenCliffs
         FindSteep(from != null ? from.left : left = Left(leaves));
         RoomForBlocks();
         if (page != null) layers = new StoneLayers(page, seed, tallest, wet);
+        (this.knot, columns) = layers == null ? (knot, knot?.stone) : (null, layers);
         if (keeps != null)
         {
             LetLoneTreesFall(keeps);
@@ -186,7 +189,7 @@ public sealed partial class BrokenCliffs
         heaping = new float[n * n];
         fallen = new CliffFoot(this);
         under = new RareGrid(n * n, 0f);
-        scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
+        scars = new FreshScars(seed, layers is { Unlike: true } ? new List<FreshScars.Place>() : ScarPlaces(), OnTheFace);
         foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
         hole = new bool[q * q];
         if (from?.feet != null) Take(from.feet);
@@ -211,7 +214,7 @@ public sealed partial class BrokenCliffs
         HeapsKept();
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
         if (shut) OpenWhereFallen();
-        columns = new RockCubes(this);
+        cubes = new RockCubes(this);
     }
 
     int openedFirst;
@@ -225,11 +228,11 @@ public sealed partial class BrokenCliffs
         heaping = null;
     }
 
-    volatile RockCubes columns;
+    volatile RockCubes cubes;
 
-    internal RockCubes Columns(Seen seen) => seen.broad ? new RockCubes(this) : columns ?? new RockCubes(this);
+    internal RockCubes Columns(Seen seen) => seen.broad ? new RockCubes(this) : cubes ?? new RockCubes(this);
 
-    public void ForgetColumns() => columns = columns == null ? null : new RockCubes(this);
+    public void ForgetColumns() => cubes = cubes == null ? null : new RockCubes(this);
 
     void Take(RockWorked from, List<KeptRound> keeps)
     {
@@ -244,7 +247,7 @@ public sealed partial class BrokenCliffs
         unfilled = Array.ConvertAll(filled, k => heaping[k]);
         HeapsKept(from);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
-        columns = new RockCubes(this);
+        cubes = new RockCubes(this);
     }
 
     void Close(Func<Vector2, bool> may)
@@ -262,7 +265,7 @@ public sealed partial class BrokenCliffs
 
     public RockWorked Worked()
     {
-        var all = new RockWorked { shut = shut, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, feet = FeetTold(), opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
+        var all = new RockWorked { shut = shut, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, choked = chokes?.all, feet = FeetTold(), opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
@@ -673,7 +676,7 @@ public sealed partial class BrokenCliffs
     {
         int q = n - 1;
         float[] near = new float[n * n], nearest = new float[n * n];
-        var strong = layers == null ? null : new float[n * n];
+        var strong = columns == null ? null : new float[n * n];
         bool[] before = new bool[n * n], brink = new bool[n * n];
         for (int k = 0; k < near.Length; k++)
         {
@@ -933,6 +936,7 @@ public sealed partial class BrokenCliffs
 
     readonly Seen gullies = new();
     readonly CliffFoot fallen;
+    readonly ChokedClefts chokes;
 
     internal float Clear(float x, float z, float h)
     {
@@ -1035,7 +1039,7 @@ public sealed partial class BrokenCliffs
         return h + Mathf.Clamp01(over * 1.3f) * clear * on.up;
     }
 
-    float Heaped(float x, float z) => Mathf.Max(fallen.At(x, z), Laid(x, z));
+    float Heaped(float x, float z) => chokes == null ? Mathf.Max(fallen.At(x, z), Laid(x, z)) : Mathf.Max(chokes.At(x, z), Mathf.Max(fallen.At(x, z), Laid(x, z)));
 
     public bool Grown(float x, float z) => !scars.Heaped(x, z) && Noise(x / 31f, z / 31f, 8) + 0.35f * Noise(x / 7f, z / 7f, 10) > 0.05f;
 
@@ -1651,9 +1655,10 @@ public sealed partial class BrokenCliffs
         float up = y / (float)Unit;
         if (up < heaped) return place.side = heaped < ground + 0.03f && up > heaped - 0.6f && up > ground - 0.6f ? RockSide.Ground : RockSide.Heap;
         if (up >= ground) return place.side = RockSide.Air;
+        bool laid = layers != null || knot != null && knot.At(x / (float)Unit, z / (float)Unit);
         float rims = seen.RimAt(this, x, z);
         if (rims >= RimWhole) return place.side = RockSide.Ground;
-        if (layers == null && cut == WallCut.Columns && !seen.broad)
+        if (!laid && cut == WallCut.Columns && !seen.broad)
         {
             place.drum = seen.DrumAt(this, x, y, z);
             (x, y, z) = (place.drum.x, place.drum.y, place.drum.z);
@@ -1661,7 +1666,7 @@ public sealed partial class BrokenCliffs
         int deep = seen.DeepAt(this, x, y, z, out int calm);
         if (deep >= (int)((CutsTo + Gully + 0.5f) * Unit)) return place.side = RockSide.Ground;
         if (spares.Firm(ground, up)) return place.side = RockSide.Ground;
-        if (layers != null) return place.side = Laid(ref place, x, y, z, ground, spares, seen) + rims * (CutsTo + Gully) >= 0f ? RockSide.Wall : RockSide.Air;
+        if (laid) return place.side = Laid(ref place, x, y, z, ground, spares, seen) + rims * (CutsTo + Gully) >= 0f ? RockSide.Wall : RockSide.Air;
         float holds = spares.Holds(up, out float steadies);
         float tops = seen.CrestAt(this, x, z), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), sea = (y / (float)Unit - NotchAt) / NotchTall;
         float stays = holds * (0.85f * back + 0.4f) + CrestHeld * crested + SpireHeld * spire + 2f * steadies - back * (1f - Mathf.Clamp01(2f - 0.5f * step) * crested * 0.6f);
@@ -1707,16 +1712,18 @@ public sealed partial class BrokenCliffs
     {
         float fx = x / (float)Unit, up = y / (float)Unit, fz = z / (float)Unit;
         place.layered = true;
-        if (layers.ThroughAll)
+        if (columns.ThroughAll)
         {
             place.joint = Buttress(fx, fz, seen);
-            place.here = layers.At(fx, up, fz, place.joint);
+            place.here = columns.At(fx, up, fz, place.joint);
             if (seen.broad) place.here = place.here.Unsoftened;
         }
         else
         {
-            place.here = layers.At(fx, up, fz);
-            if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
+            place.here = columns.At(fx, up, fz);
+            if ((place.here.Part == LayerPart.Stone || columns.Unlike && place.here.Part == LayerPart.Soft) && !(seen.broad && columns.page.breaks == LayerBreak.Columns)) place.joint = columns.JointAt(place.here, fx, fz);
+            if (columns.Fell(ref place.here, place.joint)) place.joint = default;
+            if (columns.Unlike) place.joint = seen.broad ? columns.PierAt(place.here, fx, fz) : columns.Crumbles(place.here) ? columns.ChunkAt(place.here, fx, fz) : place.joint;
         }
         return Front(place, fx, up, fz, ground, spares, seen);
     }
@@ -1725,9 +1732,9 @@ public sealed partial class BrokenCliffs
 
     LayerJoint Buttress(float x, float z, Seen seen)
     {
-        var joint = layers.ButtressAt(x, z, true, true, seen.broad);
-        if (joint.made == LayerJoint.CleftEast && !IntoTheFace(joint, seen)) joint = layers.ButtressAt(x, z, false, true, seen.broad);
-        if (joint.made == LayerJoint.CleftNorth && !IntoTheFace(joint, seen)) joint = layers.ButtressAt(x, z, false, false, seen.broad);
+        var joint = columns.ButtressAt(x, z, true, true, seen.broad);
+        if (joint.made == LayerJoint.CleftEast && !IntoTheFace(joint, seen)) joint = columns.ButtressAt(x, z, false, true, seen.broad);
+        if (joint.made == LayerJoint.CleftNorth && !IntoTheFace(joint, seen)) joint = columns.ButtressAt(x, z, false, false, seen.broad);
         return joint;
     }
 
@@ -1742,24 +1749,35 @@ public sealed partial class BrokenCliffs
     {
         var here = place.here;
         float holds = spares.Holds(up, out float steadies), qx = fx, qz = fz;
-        if (place.joint.Any && layers.Whole && holds < 0.3f) (qx, qz) = (place.joint.x, place.joint.z);
+        if (place.joint.Any && columns.Whole && holds < 0.3f) (qx, qz) = Toward(place.joint, columns.Keeps(here, place.joint), fx, fz);
         float tops = Read(crest, qx, qz), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.85f * Mathf.Min(1f, spire)) * (1f - 0.5f * crested);
-        float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, layers.page.upright * here.thick - here.up)));
+        if (columns.Unlike) moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.45f * Mathf.Min(1f, spire)) * (1f - 0.3f * crested);
+        float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, columns.Upright(here, place.joint, columns.Unlike && place.joint.Any ? Rises(place.joint.x, place.joint.z) : 0f))));
         int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(qx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(qz * Unit), out _);
         float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;
-        float sea = (up - NotchAt - (layers.page.turfToTheRim ? NotchWanders * Noise(fx / 13f, fz / 13f, 14) : 0f)) / NotchTall;
-        if (sea > -1f && sea < 1f) front -= (seen.broad && layers.page.turfToTheRim ? NotchFromAfar : 1f) * layers.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
-        front -= moves * (layers.StandsBack(here, place.joint, qx, up, qz, 0f) + layers.Brow(fx, fz, ground - up));
-        if (!layers.page.hollows || front < 0f || holds > 0.05f || moves < 0.3f || ground - up < 1.5f) return front;
-        float open = layers.Hollow(fx, up, fz, seen.broad, out float round);
+        float sea = (up - NotchAt - (columns.page.turfToTheRim ? NotchWanders * Noise(fx / 13f, fz / 13f, 14) : 0f)) / NotchTall;
+        if (sea > -1f && sea < 1f) front -= (seen.broad && columns.page.turfToTheRim ? NotchFromAfar : 1f) * columns.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
+        front -= moves * (columns.StandsBack(here, place.joint, qx, up, qz, 0f) + columns.Brow(fx, fz, ground - up));
+        if (!columns.page.hollows || front < 0f || holds > 0.05f || moves < 0.3f || ground - up < 1.5f) return front;
+        float open = columns.Hollow(fx, up, fz, seen.broad, out float round);
         return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
     }
 
+    const float RisesOver = 5f;
+
+    float Rises(float x, float z)
+    {
+        float u = Drawn(x + RisesOver, z) - Drawn(x - RisesOver, z), v = Drawn(x, z + RisesOver) - Drawn(x, z - RisesOver);
+        return Mathf.Sqrt(u * u + v * v) / (2f * RisesOver);
+    }
+
+    static (float x, float z) Toward(in LayerJoint joint, float keeps, float x, float z) => keeps >= 1f ? (joint.x, joint.z) : (x + keeps * (joint.x - x), z + keeps * (joint.z - z));
+
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)
     {
-        if (inside.here.layer != outside.here.layer) return new Vector3(-layers.dipEast, 1f, -layers.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
-        if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint)) return layers.JointWay(inside.joint, outside.joint, way);
-        if (inside.joint.Any && layers.Whole) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
+        if (inside.here.layer != outside.here.layer) return new Vector3(-columns.dipEast, 1f, -columns.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
+        if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return columns.JointWay(inside.joint, outside.joint, way);
+        if (inside.joint.Any && columns.Whole && !(columns.Keeps(inside.here, inside.joint) < 1f && inside.joint.Same(outside.joint))) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
         const float E = 0.12f;
         var at = inside;
         var held = spares;

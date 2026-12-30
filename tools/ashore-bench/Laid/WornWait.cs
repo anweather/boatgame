@@ -28,7 +28,7 @@ public static class WornWait
         Console.WriteLine("the ground: " + string.Join(", ", said));
     }
 
-    public static void Say()
+    public static void Say(ValleyRock rock)
     {
         UnderfootLook.On = CutLeaves.On = BrokenCliffsStep.On = CliffLayersSwitch.On = true;
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -45,7 +45,7 @@ public static class WornWait
                 }
                 var clock = Stopwatch.StartNew();
                 var world = new IslandWorld();
-                ValleyIsleDress.HandIn(world, "unity/Assets/StreamingAssets/ValleyIsle", river, worn);
+                ValleyIsleDress.HandIn(world, "unity/Assets/StreamingAssets/ValleyIsle", river, worn, rock);
                 double read = clock.Elapsed.TotalSeconds;
                 var island = new RaisedIsland(world.Valley(1), 1);
                 var slow = new System.Collections.Generic.List<string>();
