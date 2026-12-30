@@ -285,6 +285,7 @@ public static class PersonHands
             default:
                 if (HandsAtArms.Lays(a.hands)) HandsAtArms.Lay(p, a, t);
                 else if (HandsInTown.Lays(a.hands)) HandsInTown.Lay(p, a, t);
+                else if (HandsInRain.Lays(a.hands)) HandsInRain.Lay(p, a, t);
                 else HandsAboard.Lay(p, a, t);
                 break;
         }

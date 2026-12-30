@@ -63,6 +63,16 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - **Held by** `PeopleAliveTests`, `CityClothesTests`, `TownDressTests` (`core/Tests.Islandmaker`). **Seen by** `making/city_sheet.py` (`<city>:today,now,work,rain,wind,less`, `<town>:today,now`) and the ashore bench's `--city lived --clothes [--city-rains]`.
 - **Gotcha:** a new test file is not run until it has a row in `core/Tests.props`.
 
+## People in the rain (#578, `-city-clothes`)
+
+- **A cloak is cloth:** `CloakLaid` lets it fall over a body at an act, `CloakBake` keeps every fold of every act as numbers a shader reads (`CROWD_CLOAK`, a material kept as a file), an outfit at a time on a worker at the first drop; the wind moves the hem in the shader. What of the body lies under it is found at packing (`core/PeoplePosed/CloakUnder`).
+- **Rows:** the acts of rain are `ActsInRain`, their hands `HandsInRain`. Whoever has a cape of their own puts no cloak over it: the last column of `Cities/stuffs.txt` (pack again after a change).
+- **Who goes where:** `../City/Look/RainCover` finds what is dry from the shapes the city is drawn from, `../Talk/UnderCover` sends people there and back over the day without the day knowing; whoever sits with no roof near gets up. `RainSpell` says when it began and ended.
+- **A stall is covered:** `../City/Look/StallTops` reads the goods' tops and lays a sheet, `../City/Faces/StallCloth` throws it on and takes it off by the clock, `../City/Scene/StallClothsDrawn` draws it, for stalls somebody keeps as the rain begins.
+- **Fewer triangles near:** `core/PeoplePosed/PersonSeen` leaves out faces nobody can see, `PersonLess.Near` thins the rest and never the eyes and brows (`CityPacking.NearMost`, `MiddleMost`).
+- **The villages' own people:** `../IslandMaker/City/Grounds/OrdinaryDay` (dawn, noon, supper; one line in `PlaceList`: `Peopled()`), standing where `StandingRoom` says. Counted and looked at with `village-folk <key>`, `village-folk eyes <key>` of `core/Islands`.
+- **Seen by** `BENCH_SHOWER=<seconds since the first drop>` (`BENCH_SHOWER_ENDS`) of the ashore bench, `BENCH_CLOTHES=1` of the kit bench, `making/city_sheet.py`'s `act=<name>=<wind>=<build>`. **Held by** `PeopleInRainTests`, `UnderCoverTests`, `StallClothTests`, `OrdinaryDayTests`.
+
 ## Making way
 
 Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.

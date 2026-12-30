@@ -11,7 +11,7 @@ public struct FolkAsked
     public PersonAge age;
     public CityStance stance;
     public string trade, thing;
-    public bool bench, poor, cramped, keeps, roofed;
+    public bool bench, poor, cramped, keeps, roofed, under, dashes;
     public PersonAct act;
     public Color32? wears;
     public string outfit;
@@ -25,10 +25,11 @@ public struct FolkNow
     public int who, build, look;
     public float size;
     public bool hat, cloaked, hooded;
+    public float wet, donned;
     public WorkStand stand;
     public LiveNow now;
 
-    public readonly FolkLevel Drawn(FolkLevel level, CityWardrobe.Build b) => level == FolkLevel.Less && cloaked && !(b.loaded && hat) ? FolkLevel.Cloaked : level;
+    public readonly FolkLevel Drawn(FolkLevel level, CityWardrobe.Build b) => level == FolkLevel.Less && cloaked && donned >= 0.5f && !(b.loaded && hat) ? FolkLevel.Cloaked : level;
 
     public readonly bool Top(FolkLevel level, CityWardrobe.Build b) => level == FolkLevel.Cloaked && !b.broad ? hooded : hat;
 }
@@ -48,6 +49,9 @@ public sealed class CityFolk
         public Vector2 aside;
         public double at;
         public FolkCut outfit;
+        public bool wears, turning;
+        public float turned, wet;
+        public double steps;
     }
 
     readonly CityWardrobe wardrobe;
@@ -57,6 +61,9 @@ public sealed class CityFolk
     readonly List<int> whose = new();
     int frame;
     public FolkWeather weather;
+    public System.Func<int, bool> cloakReady = _ => true;
+
+    public const float SoaksIn = 28f, DriesIn = 150f, HoodUpAt = 0.8f, WaitersTurn = 0.38f;
 
     public CityFolk(CityWardrobe wardrobe) => this.wardrobe = wardrobe;
 
@@ -90,13 +97,17 @@ public sealed class CityFolk
         var build = wardrobe.builds[s.outfit.build];
         float size = p.tall / build.frame.height;
         var stance = !goes && p.stance is CityStance.Walking or CityStance.Carrying ? goes ? p.stance : CityStance.Standing : p.stance;
-        var act = p.act ?? CityActs.Act(build.name, p.who, p.age, stance, p.bench, p.thing, world, weather, p.cramped);
+        var act = p.act ?? (p.under ? CityActs.Waiting(p.who, p.age, world) : p.dashes ? CityActs.Dashing(p.who, p.age, s.wears) : null) ?? CityActs.Act(build.name, p.who, p.age, stance, p.bench, p.thing, world, weather, p.cramped);
+        if (s.wears && act.hands == HandJob.Over) act = PersonActs.Of("walking");
         var stand = p.keeps ? WorkStand.None : WorkStands.Of(act);
-        bool stays = goes || p.keeps || stand != WorkStand.None;
+        bool stays = goes || p.keeps || p.under || stand != WorkStand.None;
         var aside = stays ? Vector2.zero : Aside(p);
         s.aside = first ? aside : s.aside + Vector2.ClampMagnitude(aside - s.aside, Mathf.Clamp((float)(world - s.at), 0f, 0.1f) * BackPace);
+        double strides = goes ? Strides(p, build.frame, size, act, world) : 0.0;
+        float passed = first ? 0f : Mathf.Clamp((float)(world - s.at), 0f, 0.5f), time = goes ? (float)(strides - System.Math.Floor(strides)) * act.seconds : CityActs.Since(p.who, world);
+        bool roofed = p.roofed || p.stance == CityStance.Keeping;
+        Clad(p, s, first, roofed, passed, strides, ref act, ref time, ref stand);
         s.at = world;
-        float time = goes ? Stepped(p, build.frame, size, act, world) : CityActs.Since(p.who, world);
         if (s.act != act)
         {
             (s.was, s.wasTime, s.from) = (s.act, s.wasTime, first ? world - Eases : world);
@@ -108,14 +119,39 @@ public sealed class CityFolk
         var way = p.heading.sqrMagnitude > 1e-6f ? p.heading : Vector2.up;
         var feet = p.at + new Vector3(s.aside.x, 0f, s.aside.y);
         if (!stays) way = Turned(p, way);
+        else if (p.under) way = Waiting(p, way);
         float turn = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, seat = act.Seated ? (p.seat ?? BenchHigh) / size : PersonActing.SeatHigh;
-        bool roofed = p.roofed || p.stance == CityStance.Keeping, hooded = !roofed && weather.Hooded(p.who) && !build.broad && !(build.loaded && CityActs.HasHat(build, act));
+        bool donning = act.hands == HandJob.Dons, cloaked = s.wears || donning;
+        float on = donning ? Mathf.Clamp01(s.wears ? 1f - s.turned : s.turned) : 1f;
+        bool hooded = cloaked && on >= HoodUpAt && !roofed && (s.wears && !donning ? weather.HoodKept(p.who) : weather.Hooded(p.who)) && !build.broad && !(build.loaded && CityActs.HasHat(build, act));
         return new FolkNow
         {
             who = p.who, build = s.outfit.build, look = s.outfit.look, size = size, stand = stand,
-            cloaked = !roofed && weather.Cloaked(p.who), hooded = hooded, hat = !hooded && act.posture != Posture.Lying && !(s.outfit.bare && !build.loaded) && CityActs.HasHat(build, act),
-            now = new LiveNow { seen = true, at = feet + (p.tipped is { } leant ? leant * Vector3.up : Vector3.up) * (build.sole * size), turn = turn, tipped = p.tipped ?? default, act = act, actTime = time, was = s.was, wasTime = s.wasTime, share = share, seat = seat, wasSeat = seat, walks = goes, pace = p.pace, speaks = act.speaks, looks = goes || act.atWork ? null : Toward(p, way, eye) },
+            cloaked = cloaked, hooded = hooded, donned = on, wet = s.wet, hat = !hooded && act.posture != Posture.Lying && !(s.outfit.bare && !build.loaded) && CityActs.HasHat(build, act),
+            now = new LiveNow { seen = true, at = feet + (p.tipped is { } leant ? leant * Vector3.up : Vector3.up) * (build.sole * size), turn = turn, tipped = p.tipped ?? default, act = act, actTime = time, was = s.was, wasTime = s.wasTime, share = share, seat = seat, wasSeat = seat, walks = goes, pace = p.pace, speaks = act.speaks, looks = goes || act.atWork || act.hands is HandJob.SkyUp or HandJob.PalmOut or HandJob.Dons ? null : Toward(p, way, eye) },
         };
+    }
+
+    void Clad(in FolkAsked p, Seen s, bool first, bool roofed, float passed, double strides, ref PersonAct act, ref float time, ref WorkStand stand)
+    {
+        bool goes = Goes(p), may = CloakBake.Wears(act) && act.hands != HandJob.Over, dry = roofed || p.under;
+        bool puts = !dry && !wardrobe.builds[s.outfit.build].caped && weather.Cloaked(p.who) && (p.keeps || !weather.GoesUnder(p.who)), wants = may && (s.wears ? weather.Keeps(p.who) : puts && cloakReady(s.outfit.build));
+        if (first) (s.wears, s.wet) = (wants, weather.rain > 0f ? 0.85f : 0f);
+        else if (wants != s.wears && !s.turning && act.hands != HandJob.Over && !(goes && s.wears)) (s.turning, s.turned, s.steps) = (true, 0f, System.Math.Ceiling(strides));
+        s.wet = dry || weather.rain <= 0f ? Mathf.Max(0f, s.wet - passed / DriesIn) : Mathf.Min(1f, s.wet + passed / SoaksIn * Mathf.Lerp(0.6f, 1.6f, weather.rain));
+        if (s.turning && goes && s.wears) s.turning = false;
+        if (!s.turning || goes && strides < s.steps) return;
+        var dons = ActsInRain.Dons(act, goes);
+        s.turned = goes ? Mathf.Max(s.turned, (float)(strides - s.steps) / ActsInRain.Strides) : s.turned + passed / dons.seconds;
+        if (s.turned >= 1f) (s.turning, s.wears) = (false, !s.wears);
+        else (act, time, stand) = (dons, (goes || !s.wears ? s.turned : 1f - s.turned) * dons.seconds, WorkStand.None);
+    }
+
+    Vector2 Waiting(in FolkAsked p, Vector2 way)
+    {
+        if (Beside(p, null) is not { } company) return way;
+        float from = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, to = Mathf.Atan2(company.x - p.at.x, company.z - p.at.z) * Mathf.Rad2Deg, a = (from + Mathf.Clamp(Mathf.DeltaAngle(from, to), -90f, 90f) * WaitersTurn) * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Sin(a), Mathf.Cos(a));
     }
 
     Vector2 Aside(in FolkAsked p)
@@ -149,11 +185,7 @@ public sealed class CityFolk
         return new Vector2(Mathf.Sin(a), Mathf.Cos(a));
     }
 
-    static float Stepped(in FolkAsked p, PersonFrame frame, float size, PersonAct act, double world)
-    {
-        double turns = (p.gone ?? world * p.pace) / (VillageLife.StrideMetres * frame.share * size) + Seeded.Unit(p.who, 5622);
-        return (float)(turns - System.Math.Floor(turns)) * act.seconds;
-    }
+    static double Strides(in FolkAsked p, PersonFrame frame, float size, PersonAct act, double world) => (p.gone ?? world * p.pace) / ((act.move == "Chase" ? VillageLife.RunMetres : VillageLife.StrideMetres) * frame.share * size) + Seeded.Unit(p.who, 5622);
 
     static bool Before(Vector3 from, Vector2 way, Vector3 at) => Vector2.Dot(new Vector2(at.x - from.x, at.z - from.z).normalized, way.normalized) > 0.1f;
 

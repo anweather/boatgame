@@ -486,6 +486,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CityPeoplesTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CityClothesTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleAliveTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleInRainTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/TownAliveTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/NoneThroughTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleMakeWayTests.cs" Project="people" />
@@ -1134,6 +1135,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/WaterFireAndFeetTests.cs" Project="patches" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/PatchesSentTests.cs" Project="patches" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CrowdTests.cs" Project="islandmaker" Why="it uses CityPlanTests, CityThemesTests and TalkTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OrdinaryDayTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StallClothTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/UnderCoverTests.cs" Project="islandmaker" Why="it uses CrowdTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FirstDayWaitsTests.cs" Project="islandmaker" Why="it uses TalkSettings and PaceSettings together" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/WalkedTimeTests.cs" Project="islandmaker" Why="it uses CityPlanTests, CityThemesTests and TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PeopleCityTests.cs" Project="islandmaker" Why="it uses CityPlanTests and CityThemesTests" />

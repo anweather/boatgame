@@ -136,8 +136,9 @@ public sealed class CityLaid
             standing.AddRange(crowd.Everyone(3, view.hour).Where(f => f.Shown).Select(f => new Vector3(f.at.x, underfoot.At(f.at), f.at.y)));
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
             Console.WriteLine(CityFolkFree.Said(crowd, plan, shape.beds.runs, 3, view.hour));
-            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried);
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried, kept => new RainFound(RainCover.Of(blocks, furniture.tiles.Values, squares, underfoot.At, kept)));
             if (people != null) of.stands.Add(people);
+            if (Environment.GetEnvironmentVariable("BENCH_PEOPLE_ONLY") != null) Environment.Exit(0);
             if (plan.above != null) standing.AddRange(new AboveFolk(plan.above).At(view.hour, 400.0).Select(f => f.at));
             if (CityFolkStood.StoodAbove(plan, view.hour, eyes, KitBuildings.People(plan.theme.kit)) is { } above) of.stands.Add(above);
         }

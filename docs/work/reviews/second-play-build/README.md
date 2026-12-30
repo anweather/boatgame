@@ -2,7 +2,7 @@
 
 Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
-**In short.** All that was judged yes by then is in, nothing had to be left out: nineteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
+**In short.** All that was judged yes by then is in, nothing had to be left out: twenty branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
 
 ## What is in
 
@@ -23,7 +23,7 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 | Twelve faults found on this very branch (587) | `bugfix/full-speed-hunt` | none |
 | Three hours: what makes a crew sail again | `feature/three-hours` | **`-three-hours`**, new, in start file 1 alone, in place of `-asks-that-send` |
 | Home's village stands well in every world | `bugfix/village-in-every-world` | none |
-| The people alive everywhere | `feature/people-alive` | `-city-clothes` |
+| The people alive everywhere, and in the rain: cloaks that hang, people who run for a roof, villages lived in | `feature/people-alive`, `feature/people-in-rain` | `-city-clothes` |
 | Two friends in everything new | `bugfix/two-in-everything-new` | none |
 | Worn land's second and third round: water in the worn valleys, no rice terraces, no grey sheets, **the island of stone pillars (`organ`) as today** | `feature/1770-old-land-second`, `feature/1770-old-land-third` | `-old-land` with `-river-to-follow` |
 
@@ -44,6 +44,7 @@ Not in: 570's headland, not judged by then; `perf/kept-on-disk`, `perf/four-slow
 | The scree of the Valley Island had its flowers back, for the rule that thins them had gone with the settled dirt | valley, clear streams | the rule is back, for the valley alone; no city's island changes |
 | The ship is put to sea by two lists now | cleaner modules, first build | the older islands by the cleaner list, castles, valley and worn land by the first build's. No row is there twice |
 | **"Start again like your friend's" was gone between files 1 and 5.** The word that carries it holds 600 letters, and three switches more were too many | two friends, the new switches | it says shorter that the games differ, and every pair of files has the button |
+| An earlier save opened in the middle of a shower, and nobody in a town would have minded the rain till it stopped | people in the rain, saves | the rain begins anew for them; a test |
 | The giant's old thickets would have let the sun through as a tree's leaves do and its weed too: no row in the table | the giant's city; its branch had not run that test | each has its row |
 | A message to friends (the hens) and no new number for it | first evening | network 22, the same number the two friends' branch had taken |
 | What the save keeps of raft, song, asks, towns and hens | cleaner modules, five branches | one way for all; the sea lion's, the bridges' and the hens' stand beside it |
@@ -71,7 +72,7 @@ Not in: 570's headland, not judged by then; `perf/kept-on-disk`, `perf/four-slow
 | 1 | 1 | Home's village at 10.5: turn quickly by a quarter, look at the clouds beside a pole; then the milliseconds while turning, with and without `-clouds-at-once` | whole within a few frames | a soft smear for half a second, or a dearer frame (the village had 55) |
 | 1 | 8 | Sail out of home and rest (C) till something stands ahead; after dusk go to a lamp and call | a rock with white water at its foot, stone with grain at 10 m; the fisher turns and lifts the staff | pink or black stone, white water that hangs in the air, a fisher folded wrong, or a rock in the ship's way at the quay |
 
-If a minute is left: the game's memory a minute after the start, by the two lines in `docs/research/speed/memory-at-start/README.md`.
+If time is left: one market with and without `-city-clothes`, dry and through a shower (the frame as the first cloaks come, people running for a roof and going back); the game's memory a minute after the start, by the two lines in `docs/research/speed/memory-at-start/README.md`.
 
 ## Proved
 

@@ -117,6 +117,7 @@ public sealed class CityCrowd
     readonly Dictionary<string, CrowdDay> days = new();
     readonly object guard = new();
     readonly float secondsAnHour;
+    public float SecondsAnHour => secondsAnHour;
     Dictionary<int, List<(float from, float to)>> claims;
     Dictionary<int, List<(float from, float to)>> seats;
 
@@ -594,6 +595,19 @@ public sealed class CityCrowd
         if (!Free(b)) pulled.Add(b);
         return pulled;
     }
+
+    public List<Vector2> WayTo(Vector2 from, Vector2 to)
+    {
+        int c = NearestFree(to);
+        if (c < 0 || (Centre(c) - to).magnitude > NearlyThere) return null;
+        var last = Centre(c);
+        var way = Clear(from, last) ? new List<Vector2> { from, last } : Around(from, last);
+        if (way == null) return null;
+        if ((last - to).sqrMagnitude > 1e-4f) way.Add(to);
+        return way;
+    }
+
+    const float NearlyThere = 1.4f;
 
     Vector2 DoorStep(Person p, TalkHome home, Vector2 fallback, int salt)
     {

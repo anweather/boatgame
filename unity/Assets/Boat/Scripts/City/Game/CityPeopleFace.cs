@@ -30,6 +30,59 @@ public sealed class CityPeopleFace : ICityPeople
     static DaySky SkyOf(int? seed, Vector2 at, int day) => seed is { } own ? TalkTowns.SkyOf(own, at, day, new TalkSettings()) : null;
 
     public (float rain, float wind, float degrees) Weather => CityWardrobe.On ? weather.At(centre) : default;
+    public Vector2 Wind => weather.Wind;
+
+    readonly RainSpell spell = new();
+    System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> covers;
+    volatile RainFound dry;
+    volatile RainFound shower;
+    Task settling;
+    volatile UnderCover under;
+    bool looked, owed;
+
+    public void Covers(System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> found) => covers = found;
+
+    public RainFound Rained(out double from, out double until)
+    {
+        (from, until) = (spell.from, spell.until);
+        return shower;
+    }
+
+    void Showers(double world)
+    {
+        if (!CityWardrobe.On || covers == null) return;
+        owed |= spell.Look(world, Weather.rain, !looked);
+        looked = true;
+        if (settling is { IsCompleted: false } || dry != null && !owed) return;
+        bool rains = owed;
+        owed = false;
+        var (c, over, from, mine, find) = (crowd, sky, spell.from, generation, covers);
+        settling = Task.Run(() =>
+        {
+            var found = dry ?? find(UnderCover.Stalls(c));
+            if (mine != generation) return;
+            dry = found;
+            if (!rains) return;
+            var kept = found.Where(UnderCover.Kept(c, c.Everyone(DayAt(from), HourAt(from), over)));
+            var settled = UnderCover.Settle(c, found.spots, from, (p, w) => c.Of(p, DayAt(w), HourAt(w), over));
+            if (mine == generation) (under, shower) = (settled, kept);
+        });
+        settling.ContinueWith(t =>
+        {
+            if (t.Exception == null) return;
+            said = "the rain failed: " + t.Exception.InnerException?.Message;
+            covers = null;
+        });
+    }
+
+    CityFigure Rained(CrowdFigure f, double world)
+    {
+        var stage = under?.Now(ref f, world, spell.until) ?? RainStage.None;
+        var one = Figure(crowd, f);
+        (one.under, one.dashes) = (stage == RainStage.Waits, stage == RainStage.Runs);
+        one.covers = one.pose == CityPose.Keeping && shower?.Before(one.at) is { } cloth && StallCloth.Moves(cloth.Share(world, spell.from, spell.until));
+        return one;
+    }
 
     public IEnumerable<List<CityFigure>> StandingThrough(int day)
     {
@@ -107,6 +160,8 @@ public sealed class CityPeopleFace : ICityPeople
         dayMaking = null;
         crowd = null;
         dayReady = int.MinValue;
+        (under, dry, shower, covers, looked, owed) = (null, null, null, null, false, false);
+        spell.from = double.NaN;
         seen.Clear();
         last.Clear();
         said = "not made";
@@ -170,7 +225,8 @@ public sealed class CityPeopleFace : ICityPeople
         }
         Hand(day, HourAt(world));
         crowd.Seen(day, HourAt(world), eye, reach, seen, sky, null, most);
-        foreach (var f in seen) into.Add(Figure(crowd, f));
+        Showers(world);
+        foreach (var f in seen) into.Add(Rained(f, world));
         last.Clear();
         last.AddRange(into);
         return into.Count;
@@ -182,7 +238,7 @@ public sealed class CityPeopleFace : ICityPeople
         if (!Ready || who < 0 || who >= crowd.folk.people.Count || !DayFor(world, out int day)) return false;
         var f = crowd.Of(crowd.folk.people[who], day, HourAt(world), sky);
         if (!f.Shown) return false;
-        figure = Figure(crowd, f);
+        figure = Rained(f, world);
         return true;
     }
 

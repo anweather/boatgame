@@ -122,9 +122,13 @@ public static class CityActs
     static readonly PersonAct[] onTheGround = L(A("hands in the lap, on the ground"), A("talking, on the ground"), A("eating, on the ground"), A("arms round the knees, knees up"), A("nodding, on the ground"));
     static readonly PersonAct[] crafts = L(A("twisting cord, on the ground"), A("plaiting a basket, on the ground"), A("whittling, on the ground"));
     static readonly PersonAct[] buys = L(offers, talks, before, nods, points, before), keeps = L(packs, talks, offers, tray, beckons, hips);
+    static readonly PersonAct[] overhead = ActsInRain.Overs.Select(t => ActsInRain.On(RainDeed.RunsUnder, t)).ToArray();
+    static readonly PersonAct[] waits = L(ActsInRain.On(RainDeed.Folded), ActsInRain.On(RainDeed.SkyUp), ActsInRain.On(RainDeed.PalmOut), talks, ActsInRain.On(RainDeed.Folded), listens, hips, ActsInRain.On(RainDeed.SkyUp));
+    static readonly PersonAct runsBare = ActsInRain.On(RainDeed.Runs);
+    static readonly PersonAct hoodHeld = ActsInRain.On(RainDeed.HoodHeld);
     static readonly PersonAct[] idles = L(talks, hips, talks, cup, nods, eats, talks), underRain = L(listens, talks, skies, nods, hips);
 
-    public static IReadOnlyList<PersonAct> All { get; } = kits.Values.SelectMany(k => k.carries.Concat(k.stands).Concat(k.works)).Concat(plays).Concat(childStands).Concat(onASeat).Concat(onTheGround).Concat(crafts).Concat(buys).Concat(keeps).Concat(idles).Concat(underRain).Append(walks).Append(basket).Append(lampStands).Append(lampGoes).Append(staffStands).Append(staffGoes).Distinct().ToArray();
+    public static IReadOnlyList<PersonAct> All { get; } = kits.Values.SelectMany(k => k.carries.Concat(k.stands).Concat(k.works)).Concat(plays).Concat(childStands).Concat(onASeat).Concat(onTheGround).Concat(crafts).Concat(buys).Concat(keeps).Concat(idles).Concat(underRain).Append(walks).Append(basket).Append(lampStands).Append(lampGoes).Append(staffStands).Append(staffGoes).Concat(ActsInRain.Rows().Select(a => A(a.name))).Distinct().ToArray();
 
     public static IReadOnlyList<PersonAct> InTowns { get; } = L(waves, fills, mends, runs, sleeps, stirs, hauls, picks, swings, digs, hangs, pays, offers, basket).Concat(L(On(TownHold.Shoulder, PersonThing.Plank))).Where(a => !All.Contains(a)).ToArray();
 
@@ -179,6 +183,8 @@ public static class CityActs
         var kit = KitOf(build);
         switch (stance)
         {
+            case CityStance.Walking when !old && weather.Wet && !lamp && weather.GoesUnder(who): return overhead[(int)(U(who, 9) * overhead.Length) % overhead.Length];
+            case CityStance.Walking when !old && !child && weather.Wet && weather.HoldsTheHood(who): return hoodHeld;
             case CityStance.Walking: return old && U(who, 3) < 0.6f ? staffGoes : walks;
             case CityStance.Carrying: return lamp ? lampGoes : child || kit is not { } c ? old ? staffGoes : basket : U(who, 4) < 0.75f ? Pick(c.carries, who, 0, 1) : basket;
             case CityStance.AtWork: return kit is { } w ? AtWork(w, who, cramped) : old ? staffStands : sweeps;
@@ -197,6 +203,10 @@ public static class CityActs
                 return kit is { } s && u < 0.5f ? Pick(s.stands, who, 0, 10) : Pick(idles, who, turn, 9);
         }
     }
+
+    public static PersonAct Waiting(int who, PersonAge age, double world) => Pick(waits, who, TurnOf(who, world), 13);
+
+    public static PersonAct Dashing(int who, PersonAge age, bool wears) => age == PersonAge.Old ? hoodHeld : !wears && U(who, 10) < 0.55f ? overhead[(int)(U(who, 9) * overhead.Length) % overhead.Length] : runsBare;
 
     public static int TurnOf(int who, double world) => (int)System.Math.Floor(world / Turn + U(who, 6));
 

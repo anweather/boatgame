@@ -22,7 +22,7 @@ def read(path):
 
 
 def drawn(city, how, folder, size=SIZE, eye=(0, 4.2, 1.62), at=(0, 0, 1.02), fov=33):
-    path = os.path.join(folder, f'{city}-{how}.bin')
+    path = os.path.join(folder, 'sheet.bin')
     asked = ['castle-sheet', CASTLE, path, how] if city == 'castle' and how in ('far', 'less') else ['castle-sheet', CASTLE if how == 'now' else os.environ['CASTLE_WAS'], path] if city == 'castle' else ['town-sheet', city, how, path] if '-' in city else ['city-sheet', city, how, path]
     said = subprocess.run(['dotnet', DLL, *asked], check=True, capture_output=True, text=True).stdout
     T, N, C = read(path)

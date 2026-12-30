@@ -5,7 +5,7 @@ using UnityEngine;
 // A person's shape made of fewer triangles (#562), for a crowd farther off: edges fall in on one of their own two points, the cheapest first by how far the surface moves (quadrics), so every point left still has its own bones and its own way of sitting. Where two colours meet and where a cloth ends is held as a line, the head and the hands count for more than their size, and no face is turned over. Farthest off, Afar: a figure of a few faces in the same colours, as wide in the hat and the skirt as the person it stands for.
 public static class PersonLess
 {
-    const double Edge = 6.0, Head = 7.0, Hand = 3.0, Hat = 4.0, Foot = 4.0;
+    const double Edge = 6.0, Head = 7.0, Hair = 11.0, Hand = 3.0, Hat = 4.0, Foot = 4.0;
     const int LeastOnAFoot = 14;
 
     struct Quadric
@@ -22,6 +22,7 @@ public static class PersonLess
     static double Weight(PersonShape s, int face)
     {
         if (s.parts[face] is PersonPiece.Hat or PersonPiece.Band) return Hat;
+        if (s.parts[face] == PersonPiece.Hair) return Hair;
         int bone = s.bones[s.corners[face * 3] * 4];
         return FootOf(bone) >= 0 ? Foot : bone is PersonBones.Head or PersonBones.Neck ? Head : bone >= PersonBones.FirstFinger || bone == PersonBones.Hand(0) || bone == PersonBones.Hand(1) ? Hand : 1.0;
     }
@@ -41,7 +42,7 @@ public static class PersonLess
         return to;
     }
 
-    public static PersonShape Of(PersonShape s, int most)
+    public static PersonShape Of(PersonShape s, int most, System.Func<int, bool> stays = null)
     {
         var weld = Welded(s);
         var corners = s.corners.Select(c => weld[c]).ToArray();
@@ -121,7 +122,7 @@ public static class PersonLess
             var next = due.Min;
             due.Remove(next);
             var (_, from, to, a, b) = next;
-            if (stamp[from] != a || stamp[to] != b || Turns(from, to)) continue;
+            if (stamp[from] != a || stamp[to] != b || stays != null && stays(from) || Turns(from, to)) continue;
             if (On(from) is >= 0 and var foot)
             {
                 int falls = Falls(from, to);
@@ -172,7 +173,28 @@ public static class PersonLess
         var moved = new Vector3[s.points.Length];
         s.Moved(moved, PersonShape.Seated, 1f);
         byte[] Four(byte[] of) => from.SelectMany(i => new[] { of[i * 4], of[i * 4 + 1], of[i * 4 + 2], of[i * 4 + 3] }).ToArray();
-        return new PersonShape(s.name, from.Select(i => s.points[i]).ToArray(), Four(s.bones), Four(s.weights), made.ToArray(), faces.Select(f => s.planes[f]).ToArray(), faces.Select(f => s.colours[f]).ToArray(), faces.Select(f => s.parts[f]).ToArray(), from.Select(i => moved[i]).ToArray());
+        return new PersonShape(s.name, from.Select(i => s.points[i]).ToArray(), Four(s.bones), Four(s.weights), made.ToArray(), faces.Select(f => s.planes[f]).ToArray(), faces.Select(f => s.colours[f]).ToArray(), faces.Select(f => s.parts[f]).ToArray(), from.Select(i => moved[i]).ToArray()).With(s, number);
+    }
+
+    static PersonShape With(this PersonShape less, PersonShape s, Dictionary<int, int> number)
+    {
+        foreach (var (title, (of, by)) in s.shapes)
+        {
+            if (title == PersonShape.Seated) continue;
+            var kept = Enumerable.Range(0, of.Length).Where(i => number.ContainsKey(of[i])).ToArray();
+            less.shapes[title] = (kept.Select(i => number[of[i]]).ToArray(), kept.Select(i => by[i]).ToArray());
+        }
+        return less;
+    }
+
+    public static PersonShape Near(PersonShape s, PersonFrame frame, int most)
+    {
+        float eyes = frame.EyeAt.y, brow = 0.05f * frame.share;
+        bool Brow(int f) => s.parts[f] == PersonPiece.Hair && Enumerable.Range(f * 3, 3).All(c => s.points[s.corners[c]] is var p && Mathf.Abs(p.y - eyes) < brow && p.z > frame.EyeAt.z - brow);
+        var face = s.shapes.Where(m => m.Key != PersonShape.Seated).SelectMany(m => m.Value.of).ToHashSet();
+        for (int f = 0; f < s.Triangles; f++)
+            if (s.parts[f] == PersonPiece.Iris || Brow(f) || s.parts[f] == PersonPiece.Skin && Enumerable.Range(f * 3, 3).All(c => s.bones[s.corners[c] * 4] == PersonBones.Head)) face.UnionWith(Enumerable.Range(f * 3, 3).Select(c => s.corners[c]));
+        return Of(s, most, face.Contains);
     }
 
     static (Color32 colour, PersonPiece part) Most(PersonShape s, System.Func<PersonPiece, Vector3, bool> of, (Color32, PersonPiece) otherwise, bool above = false)

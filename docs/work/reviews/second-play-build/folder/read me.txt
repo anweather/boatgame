@@ -74,8 +74,9 @@ WHAT IS NEW SINCE THE FIRST PLAY BUILD
     your way by them. By night somebody fishes under a lamp: call out to them.
   - The people in the towns that still looked like pegs are people now: above
     the clouds, in the cave, round the ships. The nearest blink, and move their
-    mouths when they talk. They have something under their hammers, and put
-    cloaks on in the rain.
+    mouths when they talk. They have something under their hammers. When it
+    starts to rain they put cloaks on, cover their stalls, run for the nearest
+    roof and wait there.
   - Home gives you a reason to sail again. Once you have been to the village
     over the water, two people at home tell of two different shores, so ask more
     than one of them. They wonder about something there and want to know when
@@ -140,6 +141,8 @@ WHAT IS NOT RIGHT YET
   - One great city's headland is plainer than it will be.
   - On the ordinary islands about one valley in eight has no brook where you
     would look for one, and log steps on steep grass hang a little above it.
+  - In the small villages nobody runs for a roof yet, and at supper they sit
+    round bare ground.
   - The castle town's horses, cows, pigs and cats stand still.
   - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
     the next.

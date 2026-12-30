@@ -1,29 +1,21 @@
-// The rain cloak of one build of the great cities' people (#566), made from the figure itself: short and open in front, laid round the body as it stands at ease with its arms down so that nothing comes through it, hung from the shoulders and lifted a little by the arms; and a hood round the head, a piece of its own (PersonPiece.Hat) that is up in the rain and gone where a hat stays on. Few faces, since a street of them is seen at once.
+// The rain cloak of one build of the great cities' people as it hangs from somebody standing at ease (#566, #578): the cloth as the game's own sum lays it round this very figure (CloakLaid), each point on the bones it goes with, for the figure of whoever is farther off (Over); and a hood round the head, a piece of its own (PersonPiece.Hat) that comes to a soft point behind, up in the rain and gone where a hat stays on.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public static class PersonCloak
 {
-    const int Round = 10, HoodRound = 8;
-    const float Gap = 0.03f, HoodGap = 0.026f, Bulges = 1.09f, Easy = 0.86f, Hem = 0.93f, NeckRound = 0.085f, OpenTop = 0.12f, OpenHem = 0.8f, ArmsLift = 0.55f, FaceHalf = 0.95f;
-    static readonly float[] downs = { 0f, 0.14f, 0.36f, 0.66f, 0.93f, 1f };
-
-    static readonly (string act, float at)[] moved = { ("walking", 0f), ("walking", 0.25f), ("walking", 0.5f), ("walking", 0.75f), ("talking, standing", 0.3f), ("talking, standing", 0.7f), ("hands on the hips, standing", 0f), ("carrying a basket", 0.3f), ("nodding, standing", 0.5f), ("sweeping", 0.2f), ("sweeping", 0.7f) };
+    const int HoodRound = 10;
+    const float HoodGap = 0.02f, Bulges = 1.05f, NeckRound = 0.09f, ArmsLift = 0.55f, FaceHalf = 0.92f, Peak = 0.045f, HoodMost = 0.165f;
 
     public static PersonShape Of(PersonShape body, PersonFrame frame, PersonMoves moves)
     {
         var pose = new PersonPose(frame);
-        new PersonActing(moves).Lay(pose, PersonActs.Of("listening, standing"), 0f);
+        var acting = new PersonActing(moves);
+        Vector3[] cloth = null;
+        new CloakLaid(frame, body).Lay(pose, acting, PersonActs.Of("listening, standing"), 1f, 2, true, PersonActing.SeatHigh, (_, at) => cloth = (Vector3[])at.Clone());
+        acting.Lay(pose, PersonActs.Of("listening, standing"), 0f);
         var laid = body.Laid(pose, body.points);
-        var also = moved.Select(m =>
-        {
-            var other = new PersonPose(frame);
-            var acting = new PersonActing(moves);
-            acting.Lay(other, PersonActs.Of(m.act), acting.SecondsOf(PersonActs.Of(m.act)) * m.at);
-            Quaternion back = pose.whole[PersonBones.UpperChest] * Quaternion.Inverse(other.whole[PersonBones.UpperChest]);
-            return body.Laid(other, body.points).Select(p => pose.at[PersonBones.UpperChest] + back * (p - other.at[PersonBones.UpperChest])).ToArray();
-        }).ToArray();
         var on = body.points.Select((_, i) => Enumerable.Range(i * 4, 4).OrderByDescending(k => body.weights[k]).Select(k => (int)body.bones[k]).First()).ToArray();
         var hats = new bool[laid.Length];
         for (int f = 0; f < body.Triangles; f++)
@@ -45,52 +37,27 @@ public static class PersonCloak
         int plane = 0;
         void Face(int a, int b, int c, int d, PersonPiece part)
         {
-            corners.AddRange(new[] { a, b, c, a, c, d });
-            planes.AddRange(new[] { plane, plane });
-            plane++;
+            corners.AddRange(new[] { a, c, b, a, d, c });
+            planes.AddRange(new[] { plane, plane + 1 });
+            plane += 2;
             parts.AddRange(new[] { part, part });
         }
         Vector3 neck = pose.at[PersonBones.Neck], hip = pose.at[PersonBones.Hips];
-        float top = neck.y + 0.035f * frame.share, low = hip.y * Hem;
-        var middle = new Vector3(neck.x, 0f, (neck.z + hip.z) * 0.5f);
-        var cloth = Enumerable.Range(0, laid.Length).Where(i => !hats[i] && on[i] != PersonBones.Head && on[i] != PersonBones.Neck).ToArray();
-        var upper = cloth.Where(i => on[i] is not (PersonBones.Hips or >= 2 and <= 9) && !Below(on[i])).ToArray();
-        var under = cloth.Where(i => on[i] is not (17 or 20)).Select(i => laid[i]).ToArray();
-        var moving = also.SelectMany(a => upper.Select(i => a[i])).ToArray();
-        static bool Below(int bone) => bone is 16 or 17 or 19 or 20 or >= PersonBones.FirstFinger;
-        var wide = new float[downs.Length, Round + 1];
-        for (int j = 0; j < downs.Length; j++)
-            for (int i = 0; i <= Round; i++)
-            {
-                float y = Mathf.Lerp(top, low, downs[j]), a = Way(i, downs[j]);
-                float least = j == 0 ? NeckRound * frame.share : wide[j - 1, i] * 0.98f;
-                for (int p = 0; j > 0 && p < under.Length + moving.Length; p++)
-                {
-                    var q = p < under.Length ? under[p] : moving[p - under.Length];
-                    if (Mathf.Abs(q.y - y) > 0.075f * frame.share) continue;
-                    Vector2 d = new(q.x - middle.x, q.z - middle.z);
-                    float off = Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg));
-                    if (off < 24f) least = Mathf.Max(least, d.magnitude * Mathf.Cos(off * Mathf.Deg2Rad) * (p < under.Length ? 1f : Easy) + Gap);
-                }
-                wide[j, i] = least;
-            }
-        for (int j = 1; j < downs.Length; j++)
-            for (int i = 0; i <= Round; i++) wide[j, i] = Mathf.Max(wide[j, i], ((i > 0 ? wide[j, i - 1] : wide[j, i]) + (i < Round ? wide[j, i + 1] : wide[j, i])) * 0.5f * 0.96f);
-        for (int j = 0; j < downs.Length; j++)
-            for (int i = 0; i <= Round; i++)
-            {
-                float a = Way(i, downs[j]), side = Mathf.Sin(a);
-                var at = middle + new Vector3(side * wide[j, i], Mathf.Lerp(top, low, downs[j]), Mathf.Cos(a) * wide[j, i]);
-                Point(at, PersonBones.UpperChest, PersonBones.UpperArm(side < 0f ? 0 : 1), j == 0 ? 0f : ArmsLift * Mathf.Pow(Mathf.Abs(side), 3f) * Mathf.Min(1f, downs[j] * 3f));
-            }
-        for (int j = 0; j + 1 < downs.Length; j++)
-            for (int i = 0; i < Round; i++)
-            {
-                int a = j * (Round + 1) + i;
-                Face(a, a + 1, a + Round + 2, a + Round + 1, j == downs.Length - 2 ? PersonPiece.Band : PersonPiece.Rest);
-            }
-        for (int k = 0; k < parts.Count; k++)
-            if (parts[k] == PersonPiece.Band) parts[k] = PersonPiece.Lower;
+        float top = neck.y + 0.035f * frame.share;
+        for (int n = 0; n < cloth.Length; n++)
+        {
+            int side = cloth[n].x < neck.x ? 0 : 1;
+            float aside = Mathf.Clamp01(Mathf.Abs(cloth[n].x - neck.x) / (0.2f * frame.share)), under = Mathf.Clamp01((neck.y - 0.1f - cloth[n].y) / 0.3f);
+            if (cloth[n].y < hip.y) Point(cloth[n], PersonBones.Hips, PersonBones.Thigh(side), 0.7f * Mathf.Clamp01((hip.y - cloth[n].y) / 0.35f) * aside);
+            else Point(cloth[n], PersonBones.UpperChest, PersonBones.UpperArm(side), ArmsLift * Mathf.Pow(aside, 2f) * under);
+        }
+        var sheet = CloakLaid.Faces(1);
+        for (int f = 0; f < sheet.Length; f += 3)
+        {
+            corners.AddRange(sheet.Skip(f).Take(3));
+            planes.Add(plane++);
+            parts.Add(Mathf.Max(sheet[f], Mathf.Max(sheet[f + 1], sheet[f + 2])) / CloakLaid.Columns == CloakLaid.Down - 1 ? PersonPiece.Lower : PersonPiece.Rest);
+        }
         Hood();
         var c = parts.Select(p => p == PersonPiece.Lower ? new Color32(60, 60, 60, 255) : new Color32(90, 90, 90, 255)).ToArray();
         return new PersonShape(body.name + " cloak", points.ToArray(), bones.ToArray(), weights.ToArray(), corners.ToArray(), planes.ToArray(), c, parts.ToArray(), new Vector3[points.Count]);
@@ -100,7 +67,7 @@ public static class PersonCloak
             var head = Enumerable.Range(0, laid.Length).Where(i => !hats[i] && on[i] == PersonBones.Head).Select(i => laid[i]).ToArray();
             float crown = head.Max(p => p.y), chin = pose.at[PersonBones.Head].y;
             var core = new Vector3((head.Max(p => p.x) + head.Min(p => p.x)) * 0.5f, Mathf.Lerp(chin, crown, 0.55f), (head.Max(p => p.z) + head.Min(p => p.z)) * 0.5f);
-            var ups = new[] { -1.05f, -0.5f, 0.1f, 0.62f, 1.08f };
+            var ups = new[] { -1.3f, -0.95f, -0.35f, 0.25f, 0.78f, 1.18f };
             int first = points.Count;
             float Reach(Vector3 way)
             {
@@ -111,7 +78,7 @@ public static class PersonCloak
                     float near = Vector3.Dot(d.normalized, way);
                     if (near > 0.86f) most = Mathf.Max(most, d.magnitude * near);
                 }
-                return most * Bulges + HoodGap;
+                return Mathf.Min(most * Bulges + HoodGap, HoodMost * frame.share * (1f + 0.12f * Mathf.Max(0f, way.y)));
             }
             foreach (float up in ups)
                 for (int i = 0; i <= HoodRound; i++)
@@ -119,11 +86,14 @@ public static class PersonCloak
                     float half = Mathf.Lerp(FaceHalf, 0.35f, Mathf.Clamp01((up - 0.3f) / 0.8f)), a = Mathf.Lerp(half, 2f * Mathf.PI - half, (float)i / HoodRound);
                     var way = new Vector3(Mathf.Sin(a) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Cos(a) * Mathf.Cos(up));
                     var at = core + way * Reach(way);
-                    if (up < -0.9f) at = Vector3.Lerp(at, new Vector3(neck.x + Mathf.Sin(a) * NeckRound * 1.25f * frame.share, top + 0.01f, middle.z + Mathf.Cos(a) * NeckRound * 1.25f * frame.share), 0.8f);
-                    if (i is 0 or HoodRound && up > -0.2f) at += new Vector3(0f, 0.004f, 0.02f);
-                    Point(at, up < -0.9f ? PersonBones.UpperChest : PersonBones.Head, PersonBones.Head, up < -0.9f ? 0.3f : 0f);
+                    float back = Mathf.Max(0f, -Mathf.Cos(a)), low = Mathf.Clamp01((-0.35f - up) / 0.95f), brow = i is 0 or HoodRound ? 1f : 0f;
+                    at += new Vector3(0f, -0.4f * back * Mathf.Max(0f, up), -back) * (Peak * frame.share * Mathf.Clamp01(1f - Mathf.Abs(up - 0.45f)));
+                    at = Vector3.Lerp(at, new Vector3(neck.x + Mathf.Sin(a) * NeckRound * (up < -1.2f ? 1.5f : 0.95f) * frame.share, top - (up < -1.2f ? 0.055f : 0.005f) * frame.share, neck.z - 0.012f * frame.share + Mathf.Cos(a) * NeckRound * (up < -1.2f ? 1.35f : 0.9f) * frame.share), up < -0.9f ? up < -1.2f ? 1f : 0.72f : 0.12f * low);
+                    at += new Vector3(0f, 0.004f, 0.035f) * (brow * (1f - low));
+                    if (i % 2 == 1 && brow == 0f) at += way * (0.012f * frame.share * low);
+                    Point(at, PersonBones.Head, PersonBones.UpperChest, up < -1.2f ? 1f : up < -0.9f ? 0.7f : 0f);
                 }
-            Point(core + Vector3.up * Reach(Vector3.up), PersonBones.Head, PersonBones.Head, 0f);
+            Point(core + Vector3.up * Reach(Vector3.up) + Vector3.back * (Peak * 0.5f * frame.share), PersonBones.Head, PersonBones.Head, 0f);
             int peak = points.Count - 1;
             for (int j = 0; j + 1 < ups.Length; j++)
                 for (int i = 0; i < HoodRound; i++)
@@ -134,7 +104,7 @@ public static class PersonCloak
             for (int i = 0; i <= HoodRound; i++)
             {
                 int a = first + (ups.Length - 1) * (HoodRound + 1) + i, b = i == HoodRound ? first + (ups.Length - 1) * (HoodRound + 1) : a + 1;
-                corners.AddRange(new[] { a, peak, b });
+                corners.AddRange(new[] { a, b, peak });
                 planes.Add(plane++);
                 parts.Add(PersonPiece.Hat);
             }
@@ -161,8 +131,6 @@ public static class PersonCloak
             mine.Select(f => body.colours[f]).Concat(over.Select(f => stuffs.Of(build, 0, cloak.parts[f] == PersonPiece.Lower))).ToArray(),
             mine.Select(f => body.parts[f]).Concat(over.Select(f => cloak.parts[f] == PersonPiece.Hat ? PersonPiece.Hat : PersonPiece.Rest)).ToArray(), seated);
     }
-
-    static float Way(int i, float down) => Mathf.Lerp(Mathf.Lerp(OpenTop, OpenHem, down), 2f * Mathf.PI - Mathf.Lerp(OpenTop, OpenHem, down), (float)i / Round);
 
     static Vector3 Back(PersonPose pose, Vector3 at, int bone, int other, float share)
     {
