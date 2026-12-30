@@ -39,6 +39,8 @@ public class CloudFeature : ScriptableRendererFeature
     readonly CloudsSpread spread = new();
     NoCloudsPass none;
     OverPass over;
+    LandLitPass lit;
+    System.Func<(RTHandle clouds, TextureHandle seen)> latest;
 
     public override void Create()
     {
@@ -82,6 +84,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.renderPassEvent = pass.leavesOut ? RenderPassEvent.BeforeRenderingSkybox : RenderPassEvent.BeforeRenderingPrePasses;
             pass.ConfigureInput(pass.leavesOut ? ScriptableRenderPassInput.Depth : ScriptableRenderPassInput.None);
             renderer.EnqueuePass(pass);
+            LandLitPass.Put(ref lit, renderer, material, latest ??= () => (pass.Latest, pass.SeenNow), eye, theSky.CloudBase);
             if (round) BeforeLand(renderer, renderingData.cameraData.camera);
             if (CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky))
             {
@@ -327,6 +330,7 @@ public class CloudFeature : ScriptableRendererFeature
                 var kept = renderGraph.ImportTexture(history[1 - write]);
                 var next = renderGraph.ImportTexture(history[write]);
                 var raysTraced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, raysTracedDesc, "Rays traced", false, FilterMode.Bilinear);
+                SeenNow = raysTraced;
                 var raysKept = renderGraph.ImportTexture(raysHistory[1 - write]);
                 var raysNext = renderGraph.ImportTexture(raysHistory[write]);
 
@@ -578,6 +582,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             var clouds = renderGraph.ImportTexture(history[1 - write]);
             var rays = renderGraph.ImportTexture(raysHistory[1 - write]);
+            SeenNow = TextureHandle.nullHandle;
             using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out var data, file: nameof(CloudFeature));
             data.rays = raysSeen;
             builder.UseTexture(clouds, AccessFlags.Read);
@@ -594,6 +599,8 @@ public class CloudFeature : ScriptableRendererFeature
         }
 
         public RTHandle Latest => history[1 - write];
+
+        public TextureHandle SeenNow { get; private set; }
 
         public void Release()
         {

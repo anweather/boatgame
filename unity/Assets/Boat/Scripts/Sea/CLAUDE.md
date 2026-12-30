@@ -51,6 +51,10 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).
 - **Prove a change:** `picked.mjs --run`, the lint (the screen read stays in `SeaNear.hlsl`), `compile.mjs build`, the quick
   scripted run (the hash: the boats ride these sums), the golden views and the horizon set's guards.
+- **A stream's signs (#784, `-find-the-way`, off):** `StreamSigns` (plain, `core/Tests.Sea/StreamSignsTests.cs`) says where the nearest stream's middle lies as a bent line near the eye, which way it runs and how far its water has carried what floats
+  (the world's clock, so all see the same weed); `SeaStream` hands it to `Shaders/SeaStream.hlsl` and turns `SEA_MET` on (`LooksCompiled.Stream`) only within 3.7 km of a stream's middle: bluer water within, a greener strip outside, a torn line of foam
+  with weed 2 km from the middle (where the fish gather too), and within it foam and kelp lying along it, **thick where the water comes from, thin where it goes**: a weed's heavy root hangs in the slower water below. The channels between
+  islands have no signs yet. Seen without Unity: `node tools/sea-bench/bench.mjs draw --set _SeaStream=<x>,<z of the middle>,0,0 --set _SeaStreamRun=0,0,1,1`.
 - **Owners (R32):** the wave bank (`WaveBank`) is a seed's data, made once and only read; the waves now are each
   `SeaWaves`' own, read through read-only views; `Lags` and `Memory` read-only (`../../../../docs/sea-and-waves.md`).
 - **Gotchas:** the waves' sums are the same in C# and `SeaWaves.hlsl`; change both; a material keeps the numbers it was first

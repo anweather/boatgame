@@ -590,7 +590,7 @@ export function draw(v) {
     }
     const before = new Set(seq.missing), there = v.far ? carriedFar(g, v.far, (eye) => ({ _WorldSpaceCameraPos: eye, ...lookOf(cam, eye, wide, high), ...eyeGlobals(cam, eye, wide, high) })) : g;
     seq.unset.clear();
-    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore || v.landShades), sea.globals._SeaFromHigh?.[0] > 0, stormSea || g._SeaChalkMilk?.[3] > 0, v.craft?.boat === 'ship', Boolean(land?.globals?._SeaWallsAt));
+    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore || v.landShades), sea.globals._SeaFromHigh?.[0] > 0, stormSea || g._SeaChalkMilk?.[3] > 0 || g._SeaStreamRun?.[3] > 0, v.craft?.boat === 'ship', Boolean(land?.globals?._SeaWallsAt));
     if (v.count) {
       seq.countedSea = v.count === 'sea' ? drawnBy.name : v.count;
       countedShader(run, t, spv, seq.countedSea);

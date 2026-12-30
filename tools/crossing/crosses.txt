@@ -47,9 +47,12 @@ BoatPlan/LashPlan.cs
 BoatPlan/OwnRaftPlan.cs
 BoatPlan/PlayerBlows.cs
 BoatPlan/PlayerHarm.cs
+BoatPlan/RailPegHeld.cs
+BoatPlan/RailPegPlan.cs
 BoatPlan/SailCloth.cs
 BoatPlan/Stowage.cs
 BoatPlan/StrainSign.cs
+BoatPlan/SwellCord.cs
 BoatPlan/Throwing.cs
 Boats/Anchor.cs
 Boats/AnchorSign.cs
@@ -97,6 +100,7 @@ Boats/RaftSailMark.cs
 Boats/RaftSea.cs
 Boats/RaftSkins.cs
 Boats/RaftSteps.cs
+Boats/RailParts.cs
 Boats/Ramming.cs
 Boats/RollWatch.cs
 Boats/Sail.cs
@@ -272,6 +276,10 @@ Crossing/HeardStar.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
+Crossing/Way/PassageSigns.cs
+Crossing/Way/WayPassage.cs
+Crossing/Way/WayRaft.cs
+Crossing/Way/WayTools.cs
 Dark/DarkBox.cs
 Dark/DarkRoom.cs
 Dark/EyeOpens.cs
@@ -1892,6 +1900,7 @@ Sea/SeaRings.cs
 Sea/SeaTextures.cs
 Sea/SprayFlecks.cs
 Sea/SprayTorn.cs
+Sea/StreamSigns.cs
 Sea/SurfPeriods.cs
 Sea/SurfShown.cs
 Sea/SwellBend.cs
@@ -1936,6 +1945,7 @@ Sky/GlowLook.cs
 Sky/HighClouds.cs
 Sky/KiteFlown.cs
 Sky/LandCloud.cs
+Sky/LandUnder.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/MountainCloud.cs

@@ -636,6 +636,7 @@
     <BoatTest Include="$(Game)Sky/Tests/CalmTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CalmSignsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/LandCloudsTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/LandUnderTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogWallLookTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogComingTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudNoiseTests.cs" Project="sky" />
@@ -693,6 +694,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaLookTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaDangersTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaCurrentsTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/StreamSignsTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaRulesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/OpenSeaCalmedTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaveOverTheEyeTests.cs" Project="sea" />
@@ -861,6 +863,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/SailShapeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RaftCrossBeamsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RaftPartsTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RailPegTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RaftMadeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/LampOnThePoleTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RaftFireTests.cs" Project="boats" />
@@ -1199,6 +1202,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/TrueSizeTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/KnownIslesTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/ShoreSignCardsTests.cs" Project="crossing" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/FindingTheWayTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/HeardPlacedTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishGatheringTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishingLineTests.cs" Project="life" />

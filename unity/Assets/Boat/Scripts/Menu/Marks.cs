@@ -17,7 +17,7 @@ public static class Marks
         Grip.Horn => Mark.Horn,
         Grip.Anchor => Mark.Anchor,
         Grip.Painter => Mark.Painter,
-        Grip.Peg => Mark.Peg,
+        Grip.Peg or Grip.RailPeg => Mark.Peg,
         Grip.Hatch => Mark.Hatch,
         Grip.Rowing => Mark.Rowing,
         Grip.HarpoonGun => Mark.HarpoonGun,
@@ -28,6 +28,7 @@ public static class Marks
     {
         if (s == null) return Mark.None;
         if (s.TieAt.HasValue) return Mark.Painter;
+        if (s.CutAt.HasValue) return Mark.Peg;
         if (s.LookingAt != null) return Of(s.LookingAt.grip);
         if (s.CouldHelp != null) return Mark.Hand;
         if (s.LooseAt.HasValue) return s.Carrying != 0 || s.LoosePuts ? Mark.Plus : Mark.None;
@@ -42,7 +43,7 @@ public static class Marks
         _ => Mark.None,
     };
 
-    public static bool Takes(Sailor s) => s != null && !s.TieAt.HasValue && s.Carrying == 0 && (s.LookingAt != null || s.CouldHelp != null || s.LooseAt.HasValue && !s.LoosePuts || s.CouldBoard != null);
+    public static bool Takes(Sailor s) => s != null && !s.TieAt.HasValue && !s.CutAt.HasValue && s.Carrying == 0 && (s.LookingAt != null || s.CouldHelp != null || s.LooseAt.HasValue && !s.LoosePuts || s.CouldBoard != null);
 
     public static Mark Held(Sailor s)
     {

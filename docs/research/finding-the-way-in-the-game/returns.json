@@ -1,0 +1,24 @@
+{
+ "brief": 536,
+ "branch": "feature/129-the-way-in-the-game",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/finding-the-way-in-the-game/3-inside-it-runs-to-the-right.jpg",
+  "docs/research/finding-the-way-in-the-game/1-the-line-of-foam.jpg",
+  "docs/research/finding-the-way-in-the-game/5-green-under-it.jpg"
+ ],
+ "wrong": [
+  "nothing has been seen in Unity: the rail, the peg in the hand and the shell are compiled and tested as sums only",
+  "the game gives the skill no work: from 77 shores in 100 the next island is already in sight, and it matters only past some 12 km of water, one passage in sixteen",
+  "an island's cloud is often not there, so the green under it is a sign that comes and goes",
+  "a peg is read from the seat it was set from: a head moved 10 cm sees one ahead 3.5 degrees off, one abeam up to 12",
+  "the channels between islands have no signs yet, and no birds work a stream's edge"
+ ],
+ "next": [
+  "Unity with -find-the-way: is the peg seen at night, is the rail in the way, what does the sea cost near a stream",
+  "two people on one hop of over 12 km",
+  "a few far, low islands or a haze that lasts, if finding the way is to be needed"
+ ],
+ "ask": "Should some islands be made far enough, or hazy enough, that a crew truly has to find its way to them?"
+}

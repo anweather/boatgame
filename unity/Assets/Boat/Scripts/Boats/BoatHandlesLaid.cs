@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A boat's handles laid with their looks as she is built (out of BoatGear): the tiller or the wheel, the oars, the sheets and halyards, the bucket, the anchor's post and its stone, the peg, the hatch and the harpoon gun, the painter, the horn and the spare spar, each at its place on a raft's logs, in a carved hull or on a deck, always in this order (a boat's Handles are told apart by it on every machine).
+// A boat's handles laid with their looks as she is built (out of BoatGear): the tiller or the wheel, the oars, the sheets and halyards, the bucket, the anchor's post and its stone, the peg, the hatch and the harpoon gun, the painter, the horn, the rail with its peg (-find-the-way) and the spare spar, each at its place on a raft's logs, in a carved hull or on a deck, always in this order (a boat's Handles are told apart by it on every machine).
 public sealed class BoatHandlesLaid
 {
     readonly Boat boat;
@@ -46,6 +46,7 @@ public sealed class BoatHandlesLaid
         if (Design.wheel) HatchAndHarpoon();
         Painter();
         Horn();
+        if (RailPegPlan.Laid(Design)) gear.RailPeg.Lay(look);
         SpareSpar();
     }
 
