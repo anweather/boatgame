@@ -40,6 +40,7 @@ public sealed class CityGroundTests
         TestContext.Out.WriteLine(read.Said());
         Assert.That(read.squares > 0, Is.EqualTo(s.plan.wornEdges && !s.plan.uncut), "squares read");
         Assert.That(read.notFlagged.FindAll(q => q.spots > AtTheRim), Is.Empty, read.Said());
+        Assert.That(read.twoFloors, Is.Empty, read.Said());
         Assert.That(read.sunkForNothing.FindAll(q => q.spots > AtTheRim), Is.Empty, read.Said());
     }
 
