@@ -651,7 +651,12 @@
     <GameModuleFile Include="$(Game)People/ActsAboard.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/ActsAtArms.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/ActsHeard.cs"                                  Module="people" />
+    <GameModuleFile Include="$(Game)People/ActsInTown.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/BodySays.cs"                                   Module="people" />
+    <GameModuleFile Include="$(Game)People/CityActs.cs"                                   Module="people" />
+    <GameModuleFile Include="$(Game)People/CityFolk.cs"                                   Module="people" />
+    <GameModuleFile Include="$(Game)People/CityPacked.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/CityWardrobe.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdBake.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdCost.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdDrawn.cs"                                 Module="people" />
@@ -661,6 +666,7 @@
     <GameModuleFile Include="$(Game)People/FolkManners.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAboard.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAtArms.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/HandsInTown.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HeldFast.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/LadderPace.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/LadderWalk.cs"                                 Module="people" />
@@ -697,6 +703,8 @@
     <GameModuleFile Include="$(Game)People/ShadowNeck.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/SolidFolk.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/ThingsAtArms.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/ThingsBaked.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/ThingsInTown.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/TownAlive.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/VillageLife.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/WalkedLine.cs"                                 Module="people" />

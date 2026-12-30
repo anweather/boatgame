@@ -2,7 +2,7 @@
 
 Brief 559, 30 December 2026, branch `stack/play-full-speed`, from `stack/evening-29-december` (1d9299472). `stack/clean-modules` did not say READY for its own brief yet, so it is **not** in here.
 
-**In short.** All ten pieces are in, none left out, each at its newest push, and `develop` with the Mac's round 30. Everything can be switched on in one world, and each new place has a start of its own and a row to sail to it. The pieces did get in
+**In short.** All ten pieces are in, and the great cities' people in their own clothes (`-city-clothes`), none left out, each at its newest push, and `develop` with the Mac's round 30. Everything can be switched on in one world, and each new place has a start of its own and a row to sail to it. The pieces did get in
 each other's way, in ways a player would have met; those are mended here. **No Unity was here: nobody has seen this build.**
 
 ## What clashed, and what was done
@@ -16,7 +16,7 @@ each other's way, in ways a player would have met; those are mended here. **No U
 | **Gravel on dry ground beside its own stream** at the ship yards of the chalk and the cliff city: round 30 leads the stream round the yard, and the gravel kept to the old line | clear streams, develop's round 30 | the gravel goes round with the water: 29 and 19 stretches moved, all on the water now |
 | The castle town kept clear of a place where the castle island does not always stand | both castles | it asks where the island truly stands |
 | Two friends, one with `-gravel-streams` and one without, were let in together. Its brooks lie in notches in the ground now, so they would walk on different land | brooks | both must have it |
-| After an earlier save was opened, the hoop's bell could stay silent | throwing | it rings |
+| After an earlier save was opened, the hoop's bell could stay silent, and the great cities' dressed people could stand frozen in what they did last | throwing, people | it rings, and they go on |
 | Twelve classes of the castle island had the names of classes of the castle town. Unity takes that; the browser pages and tools do not | both castles | the island's are called `CastleIsle...` |
 | Two parts of a leaf's light were handed over in one place, so the garden's leaves would not have compiled | castle island, evening's stack | a place each |
 | The drawbridges and the coal were both save number 48; bridges, coal, the towns' goods and the sea lion were all network number 17 or 18 | five branches | the save is **50**, the network **21**, and each has its own field and message |

@@ -78,6 +78,7 @@ Meteor/IceCalvings.cs lookedAt looks
 Meteor/MastLightningInPlay.cs steppedAt looks
 Meteor/ScarWatch.cs seenTo looks
 Net/HostClockFollow.cs shown looks
+People/CityFolk.cs from,at looks: a clock before it last saw somebody sees them for the first time
 Play/ChafedSheets.cs steppedAt looks
 Play/Hurrying.cs nextWind held: while hurried the wind is not looked at till then; another branch has the file
 Play/LeapPlanned.cs world sum

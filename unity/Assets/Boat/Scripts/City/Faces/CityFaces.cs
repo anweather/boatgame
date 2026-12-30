@@ -43,6 +43,7 @@ public enum CityPose
     Playing,
     Buying,
     Keeping,
+    Crafting,
 }
 
 public enum CityAge
@@ -59,7 +60,8 @@ public struct CityFigure
     public float pace, tall, broad, phase, up;
     public CityPose pose;
     public CityAge age;
-    public string thing;
+    public string thing, trade;
+    public bool poor;
     public int skin, cloth;
     public bool onBench;
 }
