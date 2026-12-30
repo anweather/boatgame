@@ -46,8 +46,9 @@ public sealed class RiverWall
     public float sprayTo, gateHalf;
     public Vector2 gateWay;
     public int seed;
-    public bool crag, inTheCliffs, columned;
-    public Vector3 stone = LayerPage.UnlikeFlows.colour;
+    public bool crag, inTheCliffs, broken, ledge;
+    public Vector3 stone;
+    public RiverStrike strike;
 }
 
 public enum RiverClad { North, Warm, Bare, Caps, Iron, Crystal, Ash }

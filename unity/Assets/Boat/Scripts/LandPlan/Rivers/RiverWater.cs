@@ -220,13 +220,16 @@ public sealed class RiverWater
         var piece = new Piece { falls = true };
         var side = new Vector2(-fall.way.y, fall.way.x);
         float seconds = Mathf.Sqrt(2f * fall.High / Gravity);
+        var strike = land.strikes.Find(s => (s.at - fall.at).sqrMagnitude < 0.01f);
         for (int r = 0; r <= Rows; r++)
             for (int a = 0; a <= Across; a++)
             {
                 float t = r / (float)Rows, u = a / (float)Across * 2f - 1f, rag = 0.5f * RiverNoise.Along(land.seed + 51, u * 2.7f) + 0.25f * RiverNoise.Along(land.seed + 52, u * 7f);
                 float time = seconds * t, wide = fall.half * (1.12f - 0.07f * t);
-                var p = fall.at - fall.way * 0.25f + side * (u * wide) + fall.way * ((Speed + 0.5f * rag) * time + 0.25f * t);
-                piece.at.Add(new Vector3(p.x, fall.top + 0.03f - (fall.High + 0.08f) * t * t, p.y));
+                float up = fall.top + 0.03f - (fall.High + 0.08f) * t * t, before = (Speed + 0.5f * rag) * time + 0.25f * t - 0.25f;
+                if (strike.wide > 0f) before = strike.Pushes(u * wide, up, before);
+                var p = fall.at + side * (u * wide) + fall.way * before;
+                piece.at.Add(new Vector3(p.x, up, p.y));
                 piece.run.Add(new Vector4(u * wide, t, 1f, 0f));
                 piece.way.Add(new Vector4(fall.way.x, fall.way.y, 0f, 1f));
                 piece.more.Add(new Vector4((u + 1f) * wide, t * fall.High, Mathf.Clamp01((1f - Mathf.Abs(u)) * 4f), 0.5f + 0.5f * rag));

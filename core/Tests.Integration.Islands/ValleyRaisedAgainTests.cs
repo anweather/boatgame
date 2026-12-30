@@ -67,11 +67,11 @@ public class ValleyRaisedAgainTests
         BrokenCliffsStep.Made first = Started(feet), second = Started(feet), third = Started(feet);
         Assert.That((first.read, second.read, third.read), Is.EqualTo((false, true, true)), "worked out, then read twice");
         var cliffs = ((IslandCliffs)first.rock).cliffs;
-        Assert.That(cliffs.feet, Is.EqualTo(feet));
+        Assert.That(cliffs.feet, Is.False, "its own broken rock has no such ground");
         Assert.That(cliffs.Worked().filled, Is.Not.Null);
         foreach (var later in new[] { second, third })
         {
-            Assert.That(((IslandCliffs)later.rock).cliffs.feet, Is.EqualTo(feet));
+            Assert.That(((IslandCliffs)later.rock).cliffs.feet, Is.False);
             Same(cliffs, ((IslandCliffs)later.rock).cliffs);
             Assert.That(Told(((IslandCliffs)later.rock).cliffs), Is.EqualTo(Told(cliffs)));
         }

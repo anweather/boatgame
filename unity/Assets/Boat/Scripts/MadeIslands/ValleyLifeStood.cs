@@ -96,7 +96,7 @@ public sealed partial class ValleyLife
         bool ash = U(salted, 74) < 0.55f, may = !ash && U(salted, 74) < 0.85f;
         var p = at + behind * (off + 3.5f * U(salted, 72) * U(salted, 78));
         if (U(salted, 71) < 0.5f || Mathf.Abs(p.x - ValleyRiver.Tower) < ValleyRiver.TowerHalf + BareTower) return;
-        if (WornValleyCliffs.OnColumns(p, under.rock)) return;
+        if (under.rock == ValleyRock.Broken && p.x > BrokenCrag.BareFrom && p.x < BrokenCrag.BareTo) return;
         float size = (0.75f + 0.5f * U(salted, 73)) * (ash ? 0.62f : 1.1f);
         grown.stood.Add(new LivingStood
         {
@@ -115,9 +115,9 @@ public sealed partial class ValleyLife
     {
         foreach (var wall in river.walls)
         {
-            if (!wall.columned || wall.crag) continue;
+            if (!wall.broken || wall.crag) continue;
             int k = 0;
-            foreach (var (at, faces) in RiverColumnsLaid.Of(RiverWallLine.Of(wall)).Ferns(wall))
+            foreach (var (at, faces) in new RiverRock(RiverWallLine.Of(wall)).Ferns())
             {
                 int salted = 950001 + wall.seed * 211 + k++;
                 if (river.WaterNear(new Vector2(at.x, at.z), 0f, 0.1f)) continue;
@@ -143,7 +143,7 @@ public sealed partial class ValleyLife
     {
         var here = river.At(p);
         float up = here.ground - river.LevelBeside(p);
-        if (RiverColumnsLaid.By(river.walls, p, RiverGrowth.OffColumns) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
+        if (RiverRock.By(river.walls, p, RiverGrowth.OffRock) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
         if (Mathf.Abs(river.At(p + Vector2.right).ground - river.At(p - Vector2.right).ground) > 1.3f || Mathf.Abs(river.At(p + Vector2.up).ground - river.At(p - Vector2.up).ground) > 1.3f) return;
         foreach (var t in grown.stood)
             if ((t.at - p).sqrMagnitude < (willow || t.kind != IslandPlant.Alder ? 42f : 7.8f)) return;

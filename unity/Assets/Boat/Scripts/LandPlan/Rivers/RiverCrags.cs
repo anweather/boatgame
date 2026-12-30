@@ -203,7 +203,7 @@ public static class RiverCrags
         if (faces == Vector2.zero) return;
         var goes = (line[line.Count - 1] - line[0]).normalized;
         if (Vector2.Dot(new Vector2(goes.y, -goes.x), faces) < 0f) line.Reverse();
-        var wall = new RiverWall { blocks = 0.42f, leans = 0.5f, seed = seed };
+        var wall = new RiverWall { blocks = 0.42f, leans = 0.5f, seed = seed, ledge = true };
         wall.line.AddRange(line);
         var (a, b) = (line[0], line[line.Count - 1]);
         wall.top = p =>

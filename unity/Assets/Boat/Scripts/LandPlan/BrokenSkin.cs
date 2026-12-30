@@ -383,16 +383,15 @@ public sealed partial class BrokenSkin
         {
             var part = inside.here.Part;
             face.soft = part == LayerPart.Soft;
-            face.column = of.knot != null || part == LayerPart.Stone && of.Columned;
-            face.tone = of.knot != null ? RockKnot.ToneOf(of.columns.JointAt(inside.here, hit.x - 0.05f * (air.x - rock.x) / cell, hit.z - 0.05f * (air.z - rock.z) / cell)) : (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep && !of.layers.page.turfToTheRim ? 7 : 0);
+            face.column = part == LayerPart.Stone && of.Columned;
+            face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep && !of.layers.page.turfToTheRim ? 7 : 0);
             face.scar = broke;
-            n = broke && (!parted || !outside.layered) ? way : outside.layered ? of.LayerSlope(inside, outside, hit, air - rock, of.Ground(hit.x, hit.z), sr, seen) : of.DrawnSlope(hit.x, hit.z);
+            n = broke && !parted ? way : outside.layered ? of.LayerSlope(inside, outside, hit, air - rock, of.Ground(hit.x, hit.z), sr, seen) : of.DrawnSlope(hit.x, hit.z);
             return;
         }
         if (outside.layered)
         {
-            face.scar = broke;
-            n = broke ? way : -of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
+            n = -of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
             return;
         }
         if (outside.piece == null)
@@ -460,7 +459,6 @@ public sealed partial class BrokenSkin
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {
-        if (a.layered != b.layered && a.side == RockSide.Wall && b.side == RockSide.Wall) return true;
         if (a.layered && b.layered) return a.here.layer != b.here.layer || !a.joint.Same(b.joint);
         if (a.piece == null || b.piece == null) return false;
         if (a.drum.high > 0 && b.drum.high > 0) return !a.drum.OneColumn(b.drum) || a.drum.k != b.drum.k;

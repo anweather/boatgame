@@ -15,7 +15,7 @@ public static class RiverWallShape
         public int level;
         public Vector2[] line, outs;
         public float[] tops, feet;
-        public float every, low, one, sprayKept = 1f;
+        public float every, low, one;
 
         public void Corner(Vector3 p, Vector3 n, float tone, float kind, float shade = 1f) => RiverWallShape.Corner(this, p, n, tone, kind, shade);
 
@@ -55,14 +55,22 @@ public static class RiverWallShape
         return new Told { piece = piece, wall = wall, rock = rock, level = level, on = on, line = on.line, one = wall.blocks, tops = on.tops, feet = on.feet, outs = on.outs, every = on.every, low = on.low };
     }
 
+    internal static void Facing(RiverPieces.Piece piece, int a, int b, int c, Vector3 toward)
+    {
+        if (Vector3.Dot(Vector3.Cross(piece.at[b] - piece.at[a], piece.at[c] - piece.at[a]), toward) < 0f) (b, c) = (c, b);
+        piece.tris.Add(a);
+        piece.tris.Add(b);
+        piece.tris.Add(c);
+    }
+
     static float U(Told t, int a, int b, int what) => RiverNoise.Hash(t.wall.seed + 500 + what, a, b);
 
     public static void Into(RiverPieces.Piece piece, RiverWall wall, Color rock, int level)
     {
         var told = Tell(piece, wall, rock, level);
-        if (wall.columned)
+        if (wall.broken)
         {
-            RiverColumns.Into(piece, told);
+            RiverRockShape.Into(piece, told);
             return;
         }
         float along = 0f;
@@ -185,11 +193,11 @@ public static class RiverWallShape
         var wall = t.wall;
         float h = p.y - t.low, streak = RiverNoise.Ease(0.15f, 0.6f, RiverNoise.At(wall.seed + 12, p.x / (1.7f * t.one), p.z / (1.7f * t.one)) + 0.4f * RiverNoise.Along(wall.seed + 13, h / 7f));
         var c = Color.Lerp(Color.Lerp(t.rock, new Color(0.60f, 0.56f, 0.49f), 0.15f + 0.4f * tone), new Color(0.27f, 0.27f, 0.25f), 0.35f * streak).linear;
-        float spray = wall.sprayTo > 0f ? RiverNoise.Ease(wall.sprayTo, wall.sprayTo * 0.3f, (new Vector2(p.x, p.z) - wall.sprayFrom).magnitude + (wall.columned ? 0f : 0.9f) * RiverNoise.At(wall.seed + 16, p.x / 1.3f + p.y, p.z / 1.3f)) * t.sprayKept : 0f;
+        float spray = wall.sprayTo > 0f ? RiverNoise.Ease(wall.sprayTo, wall.sprayTo * 0.3f, (new Vector2(p.x, p.z) - wall.sprayFrom).magnitude + 0.9f * RiverNoise.At(wall.seed + 16, p.x / 1.3f + p.y, p.z / 1.3f)) : 0f;
         float over = wall.footAt != null ? Mathf.Clamp(p.y - wall.foot - 0.6f, 0.02f, 3f) : Mathf.Max(h / t.one - 1.2f, 0.3f);
         t.piece.at.Add(p);
         t.piece.normal.Add(n);
-        t.piece.tint.Add(wall.columned ? new Vector4(wall.stone.x * shade, wall.stone.y * shade, wall.stone.z * shade, kind) : new Vector4(c.r, c.g, c.b, kind));
+        t.piece.tint.Add(wall.broken ? new Vector4(wall.stone.x * shade, wall.stone.y * shade, wall.stone.z * shade, kind) : new Vector4(c.r, c.g, c.b, kind));
         t.piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f));
     }
 }

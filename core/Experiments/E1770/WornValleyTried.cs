@@ -22,7 +22,7 @@ public static class WornValleyTried
         Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");
     }
 
-    public static (BrokenCliffs cliffs, CliffsAsked asked, IslandPlan plan) Rock(string folder, Vector4[] choked, ValleyRock rock = ValleyRock.Mixed)
+    public static (BrokenCliffs cliffs, CliffsAsked asked, IslandPlan plan) Rock(string folder, Vector4[] choked, ValleyRock rock = ValleyRock.Broken)
     {
         var world = new IslandWorld();
         ValleyIsleDress.HandIn(world, folder, true, true, rock);
@@ -34,7 +34,7 @@ public static class WornValleyTried
             for (int i = 0; i < n; i++) heights[j * n + i] = plan.made.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
         });
         var asked = WornValleyCliffs.For(plan, new(), new(), heights, n, step);
-        return (new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(folder, "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes, choked: choked ?? asked.choked, knot: asked.knot), asked, plan);
+        return (new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(folder, "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes, choked: choked ?? asked.choked, aslant: asked.aslant), asked, plan);
     }
 
     public static void Run(string folder, string[] more)

@@ -31,7 +31,7 @@ public static class RockParts
         var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32(), lee = r.ReadSingle() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
-        if (r.Take<Vector4>() is { } rounds) asked.knot = new RockKnot(asked.seed, rounds);
+        if (r.Take<Vector4>() is { } rounds) asked.aslant = new RockAslant(rounds);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
         return asked;
     }
@@ -78,7 +78,7 @@ public static class RockParts
             w.Write(asked.seed);
             w.Write(asked.lee);
             w.Put(new[] { asked.cliff, asked.turf });
-            w.Put(asked.knot?.rounds);
+            w.Put(asked.aslant?.rounds);
             w.Put(asked.kept?.ToArray());
             w.Put(worked.bare);
             w.Put(worked.hollow);

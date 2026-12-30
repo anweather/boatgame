@@ -144,10 +144,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked, int[] chunks, bool byAGorge = false)
     {
-        var (page, knot) = CliffLayersSwitch.On ? (asked.page, asked.knot) : (null, null);
-        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null;
-        if (!feet && (page != null || knot != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, knot, feet);
+        var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
+        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && aslant == null;
+        if (!feet && (page != null || aslant != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet);
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);

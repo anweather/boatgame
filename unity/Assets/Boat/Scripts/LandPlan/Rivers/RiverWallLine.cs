@@ -22,7 +22,7 @@ public sealed class RiverWallLine
             for (int n = 0; n < parts; n++) line.Add(Vector2.Lerp(wall.line[k - 1], wall.line[k], n / (float)parts));
         }
         line.Add(wall.line[wall.line.Count - 1]);
-        for (int round = 0; round < (wall.blocks < 1f ? 4 : 9); round++)
+        for (int round = 0; round < (wall.broken ? 34 : wall.blocks < 1f ? 4 : 9); round++)
             for (int k = 1; k < line.Count - 1; k++) line[k] = line[k] * 0.5f + (line[k - 1] + line[k + 1]) * 0.25f;
         var on = new RiverWallLine { wall = wall, line = line.ToArray(), tops = new float[line.Count], feet = new float[line.Count], outs = new Vector2[line.Count] };
         float whole = 0f;

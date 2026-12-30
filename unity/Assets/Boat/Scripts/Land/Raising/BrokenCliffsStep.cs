@@ -51,7 +51,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", KnotKeyword = "_ROCK_KNOT", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS", FeetAndKnotKeyword = "_ROCK_FEET_KNOT";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), LawnId = Shader.PropertyToID("_RockLawn"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -200,7 +200,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : rock is IslandCliffs { cliffs: { feet: true } on } ? layers != null ? FeetAndLayersKeyword : on.knot != null ? FeetAndKnotKeyword : FeetKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? rock is IslandCliffs { cliffs: { knot: not null } } ? KnotKeyword : null : layers.page.flows != null ? FlowsKeyword : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
+    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : rock is IslandCliffs { cliffs: { feet: true } } ? layers != null ? FeetAndLayersKeyword : FeetKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? rock is IslandCliffs { cliffs: { aslant: not null } } ? CalmKeyword : null : layers.page.flows != null ? FlowsKeyword : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
 
     static Material LookOf(Material from, Made g)
     {

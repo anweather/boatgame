@@ -1502,8 +1502,7 @@ Land/Raising/LandComing.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs
-Land/RiverColumns.cs
-Land/RiverColumnsFallen.cs
+Land/RiverRockShape.cs
 Land/RiverLifeShape.cs
 Land/RiverPieces.cs
 Land/RiverStoneShape.cs
@@ -1560,7 +1559,7 @@ LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
 LandPlan/ChokedClefts.cs
 LandPlan/ChokedPockets.cs
-LandPlan/RockKnot.cs
+LandPlan/RockAslant.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
 LandPlan/CliffBlocks.cs
@@ -1795,7 +1794,9 @@ LandPlan/Rivers/RiverNoise.cs
 LandPlan/Rivers/RiverReached.cs
 LandPlan/Rivers/RiverRules.cs
 LandPlan/Rivers/RiverStill.cs
-LandPlan/Rivers/RiverColumnsLaid.cs
+LandPlan/Rivers/BrokenCrag.cs
+LandPlan/Rivers/RiverRock.cs
+LandPlan/Rivers/RockBlock.cs
 LandPlan/Rivers/RiverWallLine.cs
 LandPlan/Rivers/RiverStrange.cs
 LandPlan/Rivers/RiverSwitch.cs

@@ -6,7 +6,7 @@ public sealed class CliffsAsked
 {
     public string rock;
     public LayerPage page;
-    public RockKnot knot;
+    public RockAslant aslant;
     public bool wet;
     public int seed;
     public List<KeptRound> kept;
