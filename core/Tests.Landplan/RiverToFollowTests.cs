@@ -96,6 +96,17 @@ public class RiverToFollowTests
     }
 
     [Test]
+    public void TheOldBankBesideTheUpperFallIsFacedWithRockToItsEnd()
+    {
+        for (float x = 105f; x <= 109f; x += 0.5f)
+        {
+            var p = new Vector2(x, 189.5f);
+            Assert.That(Land().At(p).ground - Land().At(p - Vector2.up * 2.5f).ground, Is.GreaterThan(3f), $"no bank at {p}");
+            Assert.That(Land().walls.Exists(w => w.line.Exists(q => Mathf.Abs(q.x - x) < 0.6f && q.y < p.y && q.y > p.y - 3f && w.top(q) > Land().At(p).ground - 0.5f)), Is.True, $"the bank stands bare at {p}");
+        }
+    }
+
+    [Test]
     public void PoolsComeSomeFiveToSevenWidthsApart()
     {
         var pools = new List<float>();

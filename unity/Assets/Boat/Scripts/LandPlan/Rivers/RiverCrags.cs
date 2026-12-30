@@ -34,7 +34,8 @@ public sealed class RiverWings
 
 public static class RiverCrags
 {
-    public const float WingLeast = 15f, WingMost = 23f, WayThrough = 8.5f, WayWide = 3.4f, Step = 0.7f, ShelfLeast = 2f, ShelfWithin = 8f, ShelfFrom = 1.1f, ShelfGap = 2f, StandsBare = 1.4f, NoWayUp = 2.6f, BareRise = 1.3f, BareWithin = 9f;
+    public const int EndsBack = 7;
+    public const float WingLeast = 15f, WingMost = 23f, WayThrough = 8.5f, WayWide = 3.4f, Step = 0.7f, ShelfLeast = 2f, ShelfWithin = 8f, ShelfFrom = 1.1f, ShelfGap = 2f, StandsBare = 1.4f, NoWayUp = 2.6f, BareRise = 1.3f, BareWithin = 9f, RunsOn = 16f, RunsWithin = 3.2f, StandsBefore = 0.95f, LipClear = 6.5f;
 
     static Vector2 Downhill(RiverLand land, Vector2 p, float over)
     {
@@ -115,12 +116,44 @@ public static class RiverCrags
             if (bare) line.Add(at);
         }
         Faced(land, line, seed + land.walls.Count);
+        int many = wall.line.Count;
+        if (many < 2 * EndsBack + 2) return;
+        RunOn(land, wall.line[EndsBack], (wall.line[0] - wall.line[EndsBack]).normalized, wings.Facing(wall.line[EndsBack]), seed + land.walls.Count);
+        RunOn(land, wall.line[many - 1 - EndsBack], (wall.line[many - 1] - wall.line[many - 1 - EndsBack]).normalized, wings.Facing(wall.line[many - 1 - EndsBack]), seed + land.walls.Count);
+    }
+
+    static void RunOn(RiverLand land, Vector2 from, Vector2 way, Vector2 faces, int seed)
+    {
+        var line = new List<Vector2>();
+        for (float gone = 0f; gone < RunsOn && faces != Vector2.zero; gone += Step)
+        {
+            var at = Steepest(land, from + faces, -faces);
+            if ((at - from).magnitude > RunsWithin || land.At(at - faces * 0.5f).ground - land.At(at + faces * 0.5f).ground < BareRise || land.WaterNear(at, 0f, 1f)) break;
+            bool clear = !ByALip(land, at);
+            if (!clear && line.Count > 0) break;
+            if (clear) line.Add(at);
+            if (line.Count > 2) way = (way * 0.7f + (at - line[line.Count - 3]).normalized * 0.3f).normalized;
+            var across = new Vector2(way.y, -way.x);
+            faces = Vector2.Dot(across, faces) < 0f ? -across : across;
+            from = at + way * Step;
+        }
+        if (line.Count < 4) return;
+        var goes = line[line.Count - 1] - line[0];
+        if (Vector2.Dot(new Vector2(goes.y, -goes.x), faces) < 0f) line.Reverse();
+        Faced(land, line, seed);
     }
 
     static bool Bare(RiverLand land, Vector2 p, Vector2 behind)
     {
         var at = Steepest(land, p, behind);
-        return land.At(at + behind * 0.5f).ground - land.At(at - behind * 0.5f).ground > BareRise && (at - p).magnitude > 1.5f && !land.WaterNear(at);
+        return land.At(at + behind * 0.5f).ground - land.At(at - behind * 0.5f).ground > BareRise && (at - p).magnitude > 1.5f && !land.WaterNear(at) && !ByALip(land, at);
+    }
+
+    static bool ByALip(RiverLand land, Vector2 p)
+    {
+        foreach (var fall in land.EveryFall)
+            if ((fall.at - p).magnitude < fall.half + LipClear) return true;
+        return false;
     }
 
     static Vector2 Steepest(RiverLand land, Vector2 p, Vector2 behind)
@@ -139,9 +172,9 @@ public static class RiverCrags
     {
         if (line.Count < 4) return;
         var wall = new RiverWall { blocks = 0.42f, leans = 0.4f, seed = seed };
-        wall.line.AddRange(line);
         var goes = (line[line.Count - 1] - line[0]).normalized;
         var faces = new Vector2(goes.y, -goes.x);
+        foreach (var p in line) wall.line.Add(p + faces * StandsBefore);
         wall.top = p => Shelf(land, p, -faces) + 0.15f;
         wall.footAt = p => land.At(p + faces * 1.4f).ground - 0.9f;
         wall.under = p => land.At(p).ground;
