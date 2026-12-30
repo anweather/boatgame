@@ -17,6 +17,7 @@ public sealed class HensInPlay
     public HensInPlay(VillageBeasts home)
     {
         this.home = home;
+        HensKept.Now.Becomes(Shared.Me, Shared.Keeper);
         home.EveningTold(HensKept.Now.said);
         Shared.Hens.told = hears = text => told = text;
     }
@@ -37,22 +38,23 @@ public sealed class HensInPlay
 
     public void Step(double world, float t, List<BeastCrew> crew)
     {
-        Hears();
+        if (HensKept.Now.Becomes(Shared.Me, Shared.Keeper) && !Shared.Keeper) home.EveningTold(HensKept.Now.said);
+        Hears(world);
         Paced(world, crew);
         Lit(world);
         if (home.EveningSteps(world, t, crew, lights, Shared.Keeper)) nextTell = 0f;
         var kept = HensKept.Now.said = home.HensOut.said;
         Pole(world, kept);
-        if (!Shared.Keeper || !Shared.Joined || !Shared.Together || kept.evening == HensEvening.Not || !GameClock.Reached(nextTell)) return;
+        if (!Shared.Keeper || !Shared.Joined || !Shared.Together || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsAgainEvery);
         Shared.Send.HensText(kept.Text);
     }
 
-    void Hears()
+    void Hears(double world)
     {
         if (HensKept.Now.loaded is { } save)
         {
-            home.EveningTold(HensOutSaid.Read(save) ?? new HensOutSaid());
+            home.EveningOpens(HensOutSaid.Read(save), world);
             HensKept.Now.loaded = null;
         }
         if (told != null && !Shared.Keeper) home.EveningTold(HensOutSaid.Read(told));

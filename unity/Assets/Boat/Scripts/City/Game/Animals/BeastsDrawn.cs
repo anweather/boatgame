@@ -25,7 +25,8 @@ public sealed class BeastsDrawn
     VillageBeasts.Touched touched, inReach;
     bool reaches;
     int holding = -1, saysTo = -1, hands;
-    float nextStroke, was = float.NaN, nextSails, nextTell, lastSails;
+    int mine = Shared.Me;
+    float nextStroke, nextHeld, was = float.NaN, nextSails, nextTell, lastSails;
     readonly SailsWatched sails = new();
     readonly DogKnows knows = new();
     readonly Dictionary<int, int> visits = new();
@@ -128,6 +129,7 @@ public sealed class BeastsDrawn
     void Moment(double world, float t, Camera cam, Vector3 eye)
     {
         using var cost = Cost.Of(Asking);
+        if (home != null && mine != Shared.Me) home.Becomes(mine, mine = Shared.Me, t, world);
         Crew(cam, eye);
         if (home != null)
         {
@@ -326,6 +328,11 @@ public sealed class BeastsDrawn
                 nextStroke = GameClock.Next(StrokeEvery);
                 me.Touch(body.transform, new Vector3(0f, 0.2f, 0.1f), StrokeEvery);
                 Tell(holding, hands, Taking, true, default);
+            }
+            if (!dog && me.HandHeld && Shared.Together && GameClock.Reached(nextHeld) && home.HenOf(holding) < 0)
+            {
+                nextHeld = GameClock.Next(TellsEvery);
+                Tell(holding, 1, Taking, true, default);
             }
             if (!me.HandHeld || dog && (home.Pose(holding, t).at - me.transform.position).magnitude > 2.6f)
             {

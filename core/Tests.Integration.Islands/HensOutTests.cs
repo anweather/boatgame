@@ -239,6 +239,71 @@ public class HensOutTests
         foreach (string bad in new[] { "1", "x y", text.Replace("1 2 0", "2 2 0"), text + " 4", text.Replace("1 2 0", "1 9 0"), "NaN" }) Assert.IsNull(HensOutSaid.Read(bad), bad);
     }
 
+    static Night HeldBy(int who)
+    {
+        var n = Out();
+        n.Goes(0.5f, new[] { At(who, far) });
+        Assert.IsTrue(n.Rule.Takes(1, who, n.Hen(1) - Vector2.right, n.world));
+        n.Goes(0.5f, new[] { At(who, n.Hen(1)) });
+        return n;
+    }
+
+    [Test]
+    public void SavedWithAHenInTheArmsSheIsOnTheGroundAgainAndCanBeTaken()
+    {
+        var n = HeldBy(1);
+        string kept = n.Rule.said.Text;
+        var opened = new Night(Beasts(), 20.5f) { world = n.world };
+        opened.beasts.EveningOpens(HensOutSaid.Read(kept), n.world);
+        opened.Goes(5f, new[] { At(1, far) });
+        Assert.AreEqual(HenDoes.Sits, opened.Rule.said.hens[1].does, "nobody's hand is closed on her after a load");
+        Assert.Less((opened.Hen(1) - n.Hen(1)).magnitude, 3f);
+        Assert.IsTrue(opened.Rule.Takes(1, 1, opened.Hen(1), opened.world));
+        Assert.IsTrue(opened.Rule.LetsGo(1, 1, opened.Rule.foot, opened.world));
+        Assert.AreEqual(1, opened.Rule.said.brought);
+    }
+
+    [Test]
+    public void TheHostGoesWithAHenInTheArmsAndTheFriendHasNoneOfIt()
+    {
+        var n = HeldBy(0);
+        n.beasts.Becomes(1, 0, n.t, n.world);
+        n.Goes(0.5f, new[] { At(0, far) });
+        Assert.AreEqual(HenDoes.Sits, n.Rule.said.hens[1].does);
+        n = HeldBy(1);
+        n.beasts.Becomes(1, 0, n.t, n.world);
+        n.Goes(0.5f, new[] { At(0, n.Hen(1)) });
+        Assert.IsTrue(n.Rule.LetsGo(1, 0, n.Rule.foot, n.world), "a hen of one's own stays one's own");
+    }
+
+    [Test]
+    public void AFriendWhoComesLeavesTheHensOfTheirOwnWorldBehind()
+    {
+        var kept = new HensKept { said = Out().Rule.said };
+        Assert.IsFalse(kept.Becomes(0, true));
+        Assert.AreEqual(HensEvening.Out, kept.said.evening);
+        Assert.IsTrue(kept.Becomes(1, false));
+        Assert.AreEqual("", kept.Saved);
+        kept.said = Out().Rule.said;
+        Assert.IsTrue(kept.Becomes(0, true));
+        Assert.AreEqual(HensEvening.Out, kept.said.evening, "the host gone, the evening goes on");
+    }
+
+    [Test]
+    public void ThePoleWaitsWhileOneOfItsHensIsInTheArms()
+    {
+        var n = new Night(Beasts(), 20f);
+        var by = new[] { At(1, n.Rule.foot + Vector2.right * 5f) };
+        int hen = n.beasts.all.IndexOf(n.beasts.OutHens[1]);
+        n.Goes(1f, by);
+        Assert.IsTrue(n.beasts.Told(hen, 1, true, default, n.t));
+        n.Goes(20f, by);
+        Assert.AreEqual(HensEvening.Not, n.Rule.said.evening);
+        Assert.IsTrue(n.beasts.Told(hen, 1, false, by[0].feet, n.t));
+        n.Goes(8f, by);
+        Assert.AreEqual(HensEvening.Out, n.Rule.said.evening);
+    }
+
     [Test]
     public void TheirOwnerTiesThePoleUpAndLooksOutForThem([Values(1, 2, 3)] int seed)
     {

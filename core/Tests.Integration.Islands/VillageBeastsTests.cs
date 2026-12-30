@@ -296,6 +296,43 @@ public class VillageBeastsTests
     }
 
     [Test]
+    public void AnAnimalInTheHandOfSomebodyWhoIsGoneIsLetGo()
+    {
+        foreach (bool goat in new[] { true, false })
+        {
+            var v = Made();
+            var beast = goat ? v.goats[1] : v.hens[1];
+            int k = v.all.IndexOf(beast);
+            float t = 11f * Hour;
+            var by = Pose(v, beast, t).at + new Vector3(1f, 0f, 0f);
+            var both = new List<BeastCrew> { Crew(by + new Vector3(3f, 0f, 0f)), Crew(by, who: 1) };
+            Run(v, t, t + 2f, both);
+            Assert.IsTrue(v.Told(k, 1, true, default, t + 2f));
+            Run(v, t + 2f, t + 4f, both);
+            var one = new List<BeastCrew> { both[0] };
+            Run(v, t + 4f, t + 12f, one, at => Assert.Less((Pose(v, beast, at).at - by).magnitude, 12f, "never far from where they were"));
+            Assert.IsTrue(v.Told(k, 0, true, default, t + 12f));
+            Run(v, t + 12f, t + 13f, one);
+            Assert.IsTrue(v.Told(k, 0, false, Flat(by), t + 13f), "whoever stays can take it and let it go");
+        }
+    }
+
+    [Test]
+    public void TheHostGoesAndTheFriendKeepsOnlyWhatIsInTheirOwnHand()
+    {
+        var v = Made();
+        float t = 11f * Hour;
+        var by = Pose(v, v.goats[1], t).at + new Vector3(1f, 0f, 0f);
+        Run(v, t, t + 1f, new List<BeastCrew> { Crew(by), Crew(by, who: 1) });
+        int hosts = v.all.IndexOf(v.goats[1]), friends = v.all.IndexOf(v.hens[1]);
+        Assert.IsTrue(v.Told(hosts, 0, true, default, t + 1f));
+        Assert.IsTrue(v.Told(friends, 1, true, default, t + 1f));
+        v.Becomes(1, 0, t + 1f, 0.0);
+        Assert.IsFalse(v.Told(hosts, 0, false, Flat(by), t + 1.5f), "the host's goat is nobody's now");
+        Assert.IsTrue(v.Told(friends, 0, false, Flat(by), t + 1.5f), "the friend's hen is still the friend's");
+    }
+
+    [Test]
     public void AHandLiftsAHenAndFreesAGoatAndLaysDownAFish()
     {
         var v = Made();

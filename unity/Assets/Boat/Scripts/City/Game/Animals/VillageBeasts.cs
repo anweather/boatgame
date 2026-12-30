@@ -124,6 +124,7 @@ public sealed partial class VillageBeasts : Beasts
     protected override void Once(float t, IReadOnlyList<Vector3> others, bool first)
     {
         Trace();
+        LetGoOfTheGone(t);
         base.Once(t, others, first);
         if (dog == null) return;
         dogWas = dogOut;

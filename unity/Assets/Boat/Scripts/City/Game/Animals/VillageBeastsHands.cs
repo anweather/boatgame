@@ -12,7 +12,7 @@ public sealed partial class VillageBeasts
     {
         public Beast beast;
         public int who, hands;
-        public float since;
+        public float since, gone;
     }
 
     readonly List<Grip> grips = new();
@@ -43,6 +43,8 @@ public sealed partial class VillageBeasts
             }
             track[tracked % TrackLong] = at;
         }
+        foreach (var (who, track) in tracks)
+            if (Hand(who) == null) track[tracked % TrackLong] = track[(tracked - 1) % TrackLong];
     }
 
     protected override float Loud(int who)
@@ -57,7 +59,7 @@ public sealed partial class VillageBeasts
     {
         at = way = default;
         if (!tracks.TryGetValue(who, out var track)) return false;
-        Vector2 last = default;
+        var last = track[tracked % TrackLong];
         foreach (var c in crew)
             if (c.who == who) last = new Vector2(c.feet.x, c.feet.z);
         for (int k = 0; k < TrackLong - 1; k++)
@@ -77,6 +79,32 @@ public sealed partial class VillageBeasts
         if (way == Vector2.zero) way = Vector2.up;
         at = last - way * metres;
         return true;
+    }
+
+    public const float GoneFor = 2f;
+
+    void LetGoOfTheGone(float t)
+    {
+        for (int k = grips.Count - 1; k >= 0; k--)
+        {
+            var g = grips[k];
+            g.gone = Hand(g.who) == null ? g.gone + 1f / PerSecond : 0f;
+            if (g.gone >= GoneFor) LetsGo(g, t);
+        }
+    }
+
+    void LetsGo(Grip g, float t) => Told(all.IndexOf(g.beast), g.who, false, tracks.TryGetValue(g.who, out var track) ? track[tracked % TrackLong] : Flat(Pose(all.IndexOf(g.beast), t).at), t);
+
+    public void Becomes(int was, int now, float t, double world)
+    {
+        foreach (var g in new List<Grip>(grips))
+            if (g.who == was) g.who = now;
+            else LetsGo(g, t);
+        tracks.Remove(now);
+        if (tracks.Remove(was, out var mine)) tracks[now] = mine;
+        if (evening == null) return;
+        evening.PutsDown(world, who => who != was);
+        evening.NowIs(was, now);
     }
 
     public struct Touched
