@@ -86,7 +86,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         {
             g.rock = new GorgeRock(gorge, island.heights, island.n, island.step, island.plan.half);
             var worn = (GorgeRock)g.rock;
-            if (On && Folder != null && Cliffs(island, g, worn.solid.Filled(island.heights, island.n, island.step, island.plan.half)) is { } beside) g.rock = new JoinedRock(worn, beside);
+            if (On && Folder != null && Cliffs(island, g, worn.solid.Filled(island.heights, island.n, island.step, island.plan.half), worn) is { } beside) g.rock = new JoinedRock(worn, beside);
             g.gorgeLook = new CliffLook(gorge.cliff, gorge.turf);
             if (JoinedRock.LayersIn(g.rock) == null) g.look = g.gorgeLook;
         }
@@ -135,7 +135,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         return Broken(island, g, StreetsOverRock.Heights(island), asked, worked);
     }
 
-    static IBrokenRock Cliffs(RaisedIsland island, Made g, float[] heights)
+    static IBrokenRock Cliffs(RaisedIsland island, Made g, float[] heights, GorgeRock beside = null)
     {
         if (g.reading?.Result is { } kept) return kept;
         var plan = island.plan;
@@ -148,6 +148,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
         g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
+        if (g.asked != null && beside != null) g.asked.leaves = beside.CloseBy;
         return g.asked == null ? null : Broken(island, g, heights, g.asked, null);
     }
 
