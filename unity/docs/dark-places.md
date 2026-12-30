@@ -37,6 +37,8 @@ Group 0 is everybody's: where many lamps mix it holds their sum and is as bright
 
 Nothing out of doors: the word `DARK_PLACES` (`LooksCompiled.Dark`) is then off, and the rock's, the kit's and the tone curve's compiled shaders are the same to the byte as before this was written. The script asks one distance a place a frame.
 
+The word is on wherever the eye is within some 25 m of a dark place: all of home's village, the castle's market (its inn), and the bay from the ship's own hold. Whether that costs more than is counted here only a PC can say (`docs/research/speed/four-slow-places/README.md`).
+
 `node tools/dark-bench/cost.mjs --before <a checkout from before>`, by Mesa's compiler for AMD's cards (estimates, no frame was timed):
 
 | A pixel of | instructions | texture reads | cycles |
