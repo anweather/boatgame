@@ -32,6 +32,7 @@ public sealed partial class Where
         var plan = new IslandWorld(new IslandOptions(cayMade: true)).Wreck(seed);
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         var where = new Where(plan, island);
         var g = island.Of<CayStep.Made>();
         foreach (var (name, eye, way) in OnTheCay(plan))
