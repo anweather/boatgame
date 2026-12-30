@@ -1,0 +1,23 @@
+{
+ "brief": 587,
+ "branch": "bugfix/full-speed-hunt",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/full-speed-hunt/README.md",
+  "docs/work/reviews/full-speed-hunt/played/world-1-three-hours.txt"
+ ],
+ "wrong": [
+  "Nobody has seen any mend in Unity; three of the eleven are only compiled, two more are half tested",
+  "A save still loading when a join goes through goes on loading in the host's world",
+  "The host gone in the middle of a friend's talk leaves that villager rooted",
+  "Rejoining a host after one's own save can show the friend's own ship",
+  "No real save file of 0.0.14 or of the first build was at hand"
+ ],
+ "next": [
+  "577 or the PC takes the commits, 61932cc78 before 151a88d8e",
+  "The PC looks once at the four the README names",
+  "Somebody mends the first two of the list left"
+ ],
+ "ask": null
+}
