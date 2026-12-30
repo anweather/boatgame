@@ -27,6 +27,7 @@ public class LandComingTests
             int handed = Math.Min(frame + 1, slices.Count);
             if (handed == slices.Count && !s.coming.HandedOver) s.coming.AllHandedOver();
             else if (s.coming.HandedOver && frame > slices.Count + solidWaits && solid < Solids && ++solid == Solids) s.coming.AllSolid();
+            s.coming.GivesUpOnLeaves(false, frame);
             s.coming.Changes(near(frame));
             s.frames.Add((frame, handed, solid, s.coming.Shown, s.coming.Stands));
         }
@@ -78,8 +79,89 @@ public class LandComingTests
         var c = new LandComing();
         c.Begins(false);
         c.AllSolid();
+        c.GivesUpOnLeaves(false, 0.0);
         Assert.That(c.Stands, Is.False);
         Assert.That(c.Changes(true), Is.False);
+    }
+
+    static LandComing Solid()
+    {
+        var c = new LandComing();
+        c.Begins(false);
+        c.AllHandedOver();
+        c.AllSolid();
+        return c;
+    }
+
+    [Test]
+    public void ItsWoodIsNotSeenBeforeItsLeavesArePainted()
+    {
+        var c = Solid();
+        for (double t = 0.0; t < 5.0; t += 0.5)
+        {
+            Assert.That(c.GivesUpOnLeaves(true, t), Is.False);
+            c.Changes(true);
+            Assert.That((c.Shown, c.Stands), Is.EqualTo((false, false)), $"seen or said to bear {t} s on, its leaves not painted");
+        }
+        Assert.That(c.GivesUpOnLeaves(false, 5.0), Is.False);
+        Assert.That(c.Changes(true), Is.True);
+        Assert.That(c.ShownWhole, Is.True, "seen in the frame they are there");
+        Assert.That(c.Waited, Is.EqualTo(4.5).Within(1e-6));
+    }
+
+    [Test]
+    public void LeavesPaintedWhileItWasMadeKeepItNoFrameLonger()
+    {
+        var c = new LandComing();
+        c.Begins(false);
+        Assert.That(c.GivesUpOnLeaves(true, 0.0), Is.False);
+        c.AllHandedOver();
+        c.GivesUpOnLeaves(false, 40.0);
+        c.AllSolid();
+        c.GivesUpOnLeaves(false, 50.0);
+        Assert.That(c.Changes(true), Is.True);
+        Assert.That(c.Waited, Is.Zero);
+    }
+
+    [Test]
+    public void LeavesThatNeverComeAreWaitedForOnlySoLongAndSaidOnce()
+    {
+        var c = Solid();
+        int said = 0;
+        double shown = double.NaN;
+        for (double t = 100.0; t < 100.0 + 4.0 * LandComing.LeavesWaited; t += 0.5)
+        {
+            if (c.GivesUpOnLeaves(true, t)) said++;
+            if (c.Changes(true)) shown = t;
+        }
+        Assert.That(said, Is.EqualTo(1));
+        Assert.That(shown - 100.0, Is.EqualTo(LandComing.LeavesWaited).Within(0.5));
+        Assert.That(c.ShownWhole, Is.True);
+    }
+
+    [Test]
+    public void OnceSeenItIsNotTakenAwayForLeaves()
+    {
+        var c = Solid();
+        c.GivesUpOnLeaves(false, 0.0);
+        c.Changes(true);
+        c.GivesUpOnLeaves(true, 1.0);
+        Assert.That(c.Changes(true), Is.False);
+        Assert.That((c.Shown, c.Stands), Is.EqualTo((true, true)));
+    }
+
+    [Test]
+    public void SeenAgainFromNearerItWaitsForLeavesPaintedAnewAndStillBears()
+    {
+        var c = Solid();
+        c.GivesUpOnLeaves(false, 0.0);
+        c.Changes(true);
+        c.Changes(false);
+        c.GivesUpOnLeaves(true, 50.0);
+        Assert.That(c.Changes(true), Is.False, "its far shape stands in meanwhile");
+        Assert.That(c.Stands, Is.True);
+        c.GivesUpOnLeaves(false, 52.0);
+        Assert.That(c.Changes(true), Is.True);
     }
 
     [Test]

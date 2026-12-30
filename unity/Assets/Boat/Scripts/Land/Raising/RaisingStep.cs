@@ -31,6 +31,7 @@ public abstract partial class RaisingStep
     public virtual void Looked(Islands islands, Vector2 eye) { }
     public virtual void EveryFrame(Islands islands) { }
     public virtual void Draw(RaisedIsland island, Camera eye) { }
+    public virtual bool LeavesPainting(RaisedIsland island, float away) => false;
     public virtual bool InHand(RaisedIsland island) => false;
     public virtual void Drop(RaisedIsland island) { }
 }
