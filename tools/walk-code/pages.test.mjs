@@ -13,7 +13,8 @@ const Lists = /^(?:export )?const (Asked|Weather|Kite|Crew|Chair) = (\[[\s\S]*?\
 export const asked = () => readdirSync(tools, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'walk-sail').flatMap((d) => readdirSync(join(tools, d.name)).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs')).flatMap((f) => {
   const text = readFileSync(join(tools, d.name, f), 'utf8');
   if (!/walk-code\/make\.mjs|function turner/.test(text)) return [];
-  return [...text.matchAll(Lists)].map(([, name, list]) => ({ name: `${d.name}/${f} ${name}`, types: Function(`return ${list}`)(), ways: ['--small', '--apart'].filter((w) => text.includes(`'${w}'`)) }));
+  const own = /\bfrom = join\(root, '(core\/Experiments\/[^']+)'\)/.exec(text)?.[1], files = own ? readdirSync(join(root, own)).filter((c) => c.endsWith('.cs') && c !== 'Program.cs').flatMap((c) => ['--with', join(root, own, c)]) : [];
+  return [...text.matchAll(Lists)].map(([, name, list]) => ({ files, name: `${d.name}/${f} ${name}`, types: Function(`return ${list}`)(), ways: ['--small', '--apart'].filter((w) => text.includes(`'${w}'`)) }));
 }));
 
 test('the lists of the pages are found', () => {
@@ -25,7 +26,7 @@ test('every page\'s rules can be turned today', { skip }, async () => {
   const made = turner(), folder = mkdtempSync(join(tmpdir(), 'pages-')), left = asked(), wrong = [];
   const turns = async () => {
     for (let one; (one = left.shift());) {
-      const at = spawn('dotnet', [made, root, join(folder, `${left.length}.js`), ...one.types, ...one.ways], { stdio: ['ignore', 'pipe', 'pipe'] });
+      const at = spawn('dotnet', [made, root, join(folder, `${left.length}.js`), ...one.types, ...one.ways, ...one.files], { stdio: ['ignore', 'pipe', 'pipe'] });
       let said = '', cried = '';
       at.stdout.on('data', (d) => (said += d));
       at.stderr.on('data', (d) => (cried += d));
