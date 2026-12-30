@@ -7,6 +7,8 @@ public static class SleeperShown
 {
     public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 19f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, QuayNear = 25f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
 
+    const int SolidEvery = 3;
+
     static readonly (float along, float lean)[] Girths = { (70f, 5f), (150f, -4f), (178f, 6f), (247f, -7f), (300f, 6f), (356f, -5f), (408f, 6f) };
 
     public sealed class Laid
@@ -111,7 +113,7 @@ public static class SleeperShown
         foreach (var f in kit.Folds()) Part(f);
         foreach (var (recipe, foot, reach) in kit.Knobs())
             if (room.Free(new Vector2(foot.x, foot.z), reach, KnobsOff)) Part((recipe, foot));
-        for (int k = 0; k < Girths.Length; k++) Girth(laid, kit, room, Put, ground, kit.Girth(Girths[k].along, Girths[k].lean), k);
+        for (int k = 0; k < Girths.Length; k++) Girth(laid, kit, blocks, room, Put, ground, kit.Girth(Girths[k].along, Girths[k].lean), k);
         foreach (var t in plan.oldTrees)
         {
             var at = new Vector2(t.x, t.y);
@@ -121,6 +123,9 @@ public static class SleeperShown
         Garlands(plan, kit, room, ground, Put);
         float across = Turned(new Vector2(plan.seaward.y, -plan.seaward.x));
         Put(kit.Gate(GateHalf, SleeperKit.Under(ground, plan.quay, across)), new Vector3(plan.quay.x, ground(plan.quay), plan.quay.y), across);
+        var posts = new List<(Vector3 centre, Vector3 size, Quaternion turn)>();
+        foreach (float s in new[] { -1f, 1f }) posts.Add((new Vector3(s * (GateHalf - 0.2f), 1.3f, 0f), new Vector3(0.45f, 3f, 0.45f), Quaternion.identity));
+        blocks.held[blocks.kits.Count - 1] = posts;
         room.Take(plan.quay, GateHalf + 1.5f);
         Rims(laid, plan, room, ground, Put);
         new Between(plan, room, ground, Put, laid).Lay();
@@ -172,7 +177,7 @@ public static class SleeperShown
             }
     }
 
-    static void Girth(Laid laid, SleeperKit kit, Room room, Action<KitRecipe, Vector3, float> put, Func<Vector2, float> ground, List<Vector2> line, int number)
+    static void Girth(Laid laid, SleeperKit kit, CityBlocks blocks, Room room, Action<KitRecipe, Vector3, float> put, Func<Vector2, float> ground, List<Vector2> line, int number)
     {
         line = FreshSpaced(line, Paced);
         var run = new List<Vector3>();
@@ -188,10 +193,24 @@ public static class SleeperShown
             if (run.Count * Paced >= LeastGirth)
             {
                 from = Held(laid, kit, put, run, from, number, !last);
+                Solid(blocks, run);
                 Lamps(laid, room, put, ground, run);
             }
             run.Clear();
         }
+    }
+
+    static void Solid(CityBlocks blocks, List<Vector3> run)
+    {
+        var foot = blocks.kits[blocks.kits.Count - 1].corner;
+        var boxes = new List<(Vector3 centre, Vector3 size, Quaternion turn)>();
+        for (int a = 0, b; a < run.Count - 1; a = b)
+        {
+            b = Mathf.Min(run.Count - 1, a + SolidEvery);
+            var way = run[b] - run[a];
+            boxes.Add(((run[a] + run[b]) * 0.5f - foot, new Vector3(SleeperKit.GirthRound * 1.7f, SleeperKit.GirthRound * 1.7f, way.magnitude), Quaternion.LookRotation(way)));
+        }
+        blocks.held[blocks.kits.Count - 1] = boxes;
     }
 
     static float Held(Laid laid, SleeperKit kit, Action<KitRecipe, Vector3, float> put, List<Vector3> run, float from, int number, bool knotted)

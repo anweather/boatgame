@@ -121,7 +121,7 @@ public sealed class SleeperKit
                 return Local(along * (sweep * 0.62f + wide * (v - 0.35f)) + across * (side * 15f * Mathf.Pow(u, 0.85f)), 2.4f + 15.5f * Mathf.Pow(u, 1.25f) - 2.2f * v * (1f - u) + 0.35f * Mathf.Sin(9f * v) * (1f - v) + 0.4f * CapGrowth.Wave(5f * u, 7, 1, 3) + proud);
             }
             foreach (bool under in new[] { false, true })
-                g.Sheet(16, 7, (i, j) => At(i / 16f, j / 7f, (under ? -0.55f : 0.55f) * (1f - i / 17f) * Mathf.Sin(Mathf.PI * j / 7f)), (i, j) => j is 0 or 6 ? CityLooks.HideDark : (i + 2 * j) % 5 == 0 ? CityLooks.HidePale : CityLooks.Hide, false, under == side > 0f ^ mirrored);
+                g.Sheet(16, 7, (i, j) => At(i / 16f, j / 7f, (under ? -0.55f : 0.55f) * (1f - i / 17f) * Mathf.Sin(Mathf.PI * j / 7f)), (i, j) => j is 0 or 6 ? CityLooks.HideDark : (i + 2 * j) % 5 == 0 ? CityLooks.HidePale : CityLooks.Hide, false, side > 0f ^ under ^ mirrored);
         }
         g.Tube(new[] { Local(along * -8f, 1.2f), Local(Vector2.zero, 2.2f), Local(along * 5f, 3.2f), Local(along * 9f, 4.2f) }, t => big * (3.6f - 2.6f * t), 12, (i, _) => i % 5 == 0 ? CityLooks.HidePale : CityLooks.Hide);
         return (r, foot);

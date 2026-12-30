@@ -72,6 +72,27 @@ public sealed class SleeperShownTests
         Assert.That(city.land.worn[line[^1]], Is.LessThan(2.5f));
         Assert.That(laid.girths, Is.GreaterThan(1000f));
         Assert.That(laid.lamps, Is.GreaterThan(60));
+        var boxes = Of(true).blocks.held.SelectMany(h => h.Value.Select(b => Of(true).blocks.kits[h.Key].corner + Of(true).blocks.kits[h.Key].turn * b.centre)).ToList();
+        Assert.That(boxes.Count, Is.InRange(200, 900));
+        foreach (var b in boxes.Where(b => (new Vector2(b.x, b.z) - city.Plan.quay).magnitude > 8f))
+            foreach (var s in city.Plan.streets) Assert.That(!s.way.Near(new Vector2(b.x, b.z)) || s.way.Nearest(new Vector2(b.x, b.z), out _) > s.way.halfWidth, $"a rope one cannot pass lies across {s.name}");
+    }
+
+    [Test]
+    public void TheFlukeIsLitFromAboveOnItsUpperSide()
+    {
+        var fluke = Of(true).blocks.kits.Find(k => k.recipe.type == "the fluke").recipe;
+        var tops = new Dictionary<Vector2Int, (float high, float up)>();
+        foreach (var g in fluke.grown)
+            for (int k = 0; k < g.vertices.Count; k++)
+            {
+                var v = g.vertices[k];
+                if (v.y < 14f) continue;
+                var at = new Vector2Int(Mathf.RoundToInt(v.x * 0.7f), Mathf.RoundToInt(v.z * 0.7f));
+                if (!tops.TryGetValue(at, out var was) || v.y > was.high) tops[at] = (v.y, g.normals[k].y);
+            }
+        Assert.That(tops.Count, Is.GreaterThan(20));
+        Assert.That(tops.Values.Count(t => t.up > 0f), Is.GreaterThan(tops.Count * 0.8f));
     }
 
     [Test]
