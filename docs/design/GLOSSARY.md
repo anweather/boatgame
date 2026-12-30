@@ -3570,6 +3570,9 @@ and the sailing word follows once in brackets.
 - **The dog's visits:** how often somebody of the crew has come near the old dog after being right away; from the fourth he gets up for them.
 - **Hens out in the dark:** the three hens of the boatwrights, once, on the first evening a crew is about at home (`-first-evening`, off): their pole slips and they run into the night. A hen **stares** at a lamp
   that is held still, takes **fright** at everything else that comes near, and **minds** a lamp close by while somebody has her in their arms (`HensOut`).
+- **Last boat, the:** the canoe of old Neth, late on an evening at home after the first (`-last-boat`, off): he lies outside the reef and **has the line** when two lamps stand one behind and above the other for him, comes in along it,
+  and **refuses** one that leads onto the reef (`LastBoat`).
+- **Night waits, the:** the deep hours of a night going by at a third of their pace while a crew is at the hens or the last boat, at most six minutes a night (`NightWaits`).
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
   **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream

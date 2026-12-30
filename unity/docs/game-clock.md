@@ -27,6 +27,9 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - Passing time while resting (L16, `PassingTime`) hurries `World` alone, as F5 does, up to its fastest pace
   (30 unless set), stopping on the very moment of dawn or dusk: the host's `Hurrying` moves the world's time ahead
   (`GameClock.MoveAhead`), which every crew machine follows (`Assets/Boat/Scripts/Play/CLAUDE.md`).
+- **The night waits** (`Sky/NightWaits.cs`, with `-first-evening` or `-last-boat`): in the deep of the night the sky's hour, not `World`, goes at a third of its pace while a crew is at the evening's doings. The host's
+  `Sky.NightWaits` carries it beside the first day's wait, every machine follows, and it is laid into `HourShift` when the night is done; a save made meanwhile has it in its shift. Whatever waits for a moment of `World` at
+  dawn is told how long was held (`EveningWaits`, `LastBoat.Waits`).
 - The multiplier makes the whole game faster, physics too (Shift F5). F4 puts
   both the hurried world and the multiplier back.
 - The weather runs on its own time made from `World` (`Pace.Weather`,

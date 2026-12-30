@@ -1,4 +1,4 @@
-// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <world> boats` a line a world for the first twenty; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without.
+// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <world> boats` a line a world for the first twenty; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without, under the slow sun as the game has it.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -89,6 +89,7 @@ public static class BoatEvenings
 
     public static IEnumerable<string> Slow(int seed)
     {
+        SlowSun.Use(new SlowSun(SlowSun.Asked));
         var asked = new[] { 1f, 2f, 3f, 4f }.SelectMany(s => new[] { false, true }.SelectMany(w => new[] { 0, 1, 2, 3 }.Select(k => (s, w, k)))).ToList();
         return asked.AsParallel().AsOrdered().Select(a =>
         {
