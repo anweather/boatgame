@@ -1,0 +1,20 @@
+{
+ "brief": 612,
+ "branch": "look/cliff-feet-second",
+ "ready": true,
+ "page": null,
+ "look": ["1-three-falls.jpg", "3-the-dry-island.jpg", "4-the-valley-isle.jpg"],
+ "wrong": [
+  "No frame rate, never opened in Unity, the water never seen moving.",
+  "The falls do not land: no splash or boil of foam where they strike.",
+  "The heap still reads in places as one folded surface and not as single stones, as today's does.",
+  "On the dry island at 5 m the lawn beside the stones is plain green without blades; strangers were split between it and today's.",
+  "No photograph of a talus slope: every free source tried is closed to programs or wants a key."
+ ],
+ "next": [
+  "The play build takes -torn-falls; on the PC the frame rate 5 m from the two great falls.",
+  "A splash where a fall strikes, within the cost.",
+  "Somebody walks the dry island's heap with -cliff-feet; draw it under 604's wall."
+ ],
+ "ask": null
+}

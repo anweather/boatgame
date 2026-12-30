@@ -235,7 +235,7 @@ public static partial class IslandPlantShapes
         {
             float a = k * 2.39996f + shape, r = k == 0 ? 0f : b.U(0.4f, 1f), s = k == 0 ? 0.34f : b.U(0.06f, 0.17f);
             bool quartz = k % 4 == 3;
-            b.Stone(V(Mathf.Sin(a) * r, s * 0.25f, Mathf.Cos(a) * r), V(s * b.U(1f, 1.4f), s * (shape == 1 ? 0.45f : 0.75f), s), By(level, k == 0 ? 7 : 5, 4, 4), By(level, 3, 2, 2), quartz ? QuartzPale * 0.8f : RedLow, quartz ? QuartzPale : RedHigh, 0.4f);
+            b.Stone(V(Mathf.Sin(a) * r, s * 0.25f, Mathf.Cos(a) * r), V(s * b.U(1f, 1.4f), s * (shape == 1 ? 0.45f : 0.75f), s), By(level, k == 0 ? 7 : 5, k == 0 ? 6 : 5, 5), 3, quartz ? QuartzPale * 0.8f : RedLow, quartz ? QuartzPale : RedHigh, 0.4f);
         }
         return b.Done(0f);
     }

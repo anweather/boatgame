@@ -6,7 +6,7 @@ public struct HeapStone
     public const float Fine = 0.95f, Coarse = 2.3f, Highest = 1.5f;
     const int Salt = 16670;
 
-    public float up, tipX, tipZ;
+    public float up, tipX, tipZ, x, z;
     public int stone;
     public byte tone;
 
@@ -20,6 +20,11 @@ public struct HeapStone
         big.up += 0.3f;
         return big.up > small.up ? big : small;
     }
+
+    const float ThinsTo = 1.2f, AloneShare = 0.2f;
+    const byte PocketTone = 1;
+
+    public bool Lies(float over) => over >= ThinsTo || tone > PocketTone && Seeded.Unit(Salt + 1, stone & 0xfffff, 0, 0) < AloneShare + (1f - AloneShare) * Mathf.Max(over, 0f) / ThinsTo;
 
     struct Stone
     {
@@ -56,7 +61,7 @@ public struct HeapStone
         ref var on = ref Known(bi, bj, size);
         return new HeapStone
         {
-            tipX = on.tipX, tipZ = on.tipZ, tone = (byte)(on.up * 7.99f), stone = (bi * 7919 + bj * 104729) * 2048 + (size == 2 ? 1024 : 0) + on.share,
+            x = on.x, z = on.z, tipX = on.tipX, tipZ = on.tipZ, tone = (byte)(on.up * 7.99f), stone = (bi * 7919 + bj * 104729) * 2048 + (size == 2 ? 1024 : 0) + on.share,
             up = 0.42f * wide * (on.up - 0.5f) + on.tipX * (x - on.x) + on.tipZ * (z - on.z),
         };
     }

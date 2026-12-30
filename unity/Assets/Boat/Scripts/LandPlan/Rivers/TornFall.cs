@@ -77,7 +77,7 @@ public static class TornFall
             at[n] = run;
         }
         float first = at[0], whole = Mathf.Max(at[count - 1] - first, 0.01f);
-        for (int n = 0; n < count; n++) (at[n], wide[n]) = (((at[n] - first) / whole * 2f - 1f) * fall.half * 0.84f, wide[n] * Mathf.Min(1f, 1.55f * fall.half / whole));
+        for (int n = 0; n < count; n++) (at[n], wide[n]) = (((at[n] - first) / whole * 2f - 1f) * fall.half * 0.84f, wide[n] * Mathf.Min(1.1f, 1.75f * fall.half / whole));
         for (int n = 0; n < count; n++)
         {
             float fate = RiverNoise.Hash(seed, n, 88), from = Mathf.Lerp(0.1f, 0.4f, RiverNoise.Hash(seed, n, 89)), until = Mathf.Lerp(0.6f, 1.1f, RiverNoise.Hash(seed, n, 90)), keeps = Mathf.Lerp(0.55f, 1.05f, Mathf.Clamp01(wide[n] / 0.25f));
@@ -98,7 +98,7 @@ public static class TornFall
 
     static float Hangs(List<Rope> ropes, int seed, float power, float x, float t)
     {
-        float most = 0.08f + 0.22f * power, opens = Opens(seed, x);
+        float most = 0.17f + 0.26f * power, opens = Opens(seed, x);
         foreach (var rope in ropes) most = Mathf.Max(most, rope.Hangs(x, t));
         return Mathf.Max(most, 1f - RiverNoise.Ease(opens, opens + 0.3f, t));
     }
@@ -123,7 +123,7 @@ public static class TornFall
                 float back = r < 0 ? Upstream * -r / Before : 0f, thin = Mathf.Clamp01(1f - edge / 0.5f), shallow = 0.07f * thin * thin * (1f - t);
                 var p = fall.at - fall.way * (0.2f + back) + side * x + fall.way * thrown;
                 piece.at.Add(new Vector3(p.x, fall.top + 0.035f - shallow - (fall.High + 0.08f) * t * t, p.y));
-                piece.run.Add(new Vector4(hangs, time - back / Speed, x, Water));
+                piece.run.Add(new Vector4(hangs, time - back / Speed, fall.High - down, Water));
                 piece.more.Add(new Vector4(x + fall.half + 0.37f * (seed & 63), down, edge, struck));
                 piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, lean));
             }

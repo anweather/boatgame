@@ -1,19 +1,19 @@
-// The fallen blocks of CliffStones as they are drawn at a cliff's foot (-cliff-feet, 597): Worn has every edge taken off and its corners rounded, for a great block near the eye; Rounded has the plain shape's own faces with their light bent toward the corners, so a small stone is no brick. What a foot meets stays the plain shape.
+// The fallen blocks of CliffStones as they are drawn at a cliff's foot (-cliff-feet, 597, 612): a great one near the eye has every edge taken off and its corners rounded. A small one, and what a foot meets, stays the plain shape.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class CliffBlocks
 {
-    public const float WornFrom = 1.1f, Inset = 0.19f, Taken = 0.075f, Bends = 0.9f, Same = 0.01f;
+    public const float WornFrom = 1.1f, Inset = 0.19f, Taken = 0.075f, Same = 0.01f;
 
     public readonly Vector3[] at, ways;
     public readonly int[] tris;
 
     CliffBlocks(List<Vector3> at, List<Vector3> ways, List<int> tris) => (this.at, this.ways, this.tris) = (at.ToArray(), ways.ToArray(), tris.ToArray());
 
-    static readonly CliffBlocks[] worn = System.Array.ConvertAll(CliffStones.Cut, rock => Of(rock, true)), rounded = System.Array.ConvertAll(CliffStones.Cut, rock => Of(rock, false));
+    static readonly CliffBlocks[] worn = System.Array.ConvertAll(CliffStones.Cut, rock => Of(rock));
 
-    public static CliffBlocks Of(int shape, float size, bool near) => near && size >= WornFrom ? worn[shape] : rounded[shape];
+    public static CliffBlocks Of(int shape, float size) => size >= WornFrom ? worn[shape] : null;
 
     static Vector3 Middle(Vector3[] ring)
     {
@@ -60,14 +60,14 @@ public sealed class CliffBlocks
         return Vector3.Dot(area, n) >= 0f;
     }
 
-    static CliffBlocks Of(ConvexRock rock, bool worn)
+    static CliffBlocks Of(ConvexRock rock)
     {
         var (at, ways, tris) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
-        for (int f = 0; f < rock.rings.Count; f++) Face(rock, f, worn, at, ways, tris);
+        for (int f = 0; f < rock.rings.Count; f++) Face(rock, f, at, ways, tris);
         return new CliffBlocks(at, ways, tris);
     }
 
-    static void Face(ConvexRock rock, int f, bool worn, List<Vector3> at, List<Vector3> ways, List<int> tris)
+    static void Face(ConvexRock rock, int f, List<Vector3> at, List<Vector3> ways, List<int> tris)
     {
         var ring = rock.rings[f];
         Vector3 n = rock.cuts[f].n.normalized, middle = Middle(ring);
@@ -77,11 +77,10 @@ public sealed class CliffBlocks
 
         foreach (var p in ring)
         {
-            at.Add(worn ? Vector3.Lerp(p, middle, Inset) : p);
-            ways.Add(worn ? n : (n + Corner(rock, p) * Bends).normalized);
+            at.Add(Vector3.Lerp(p, middle, Inset));
+            ways.Add(n);
         }
         for (int k = 1; k + 1 < many; k++) Tri(0, k, k + 1);
-        if (!worn) return;
         foreach (var p in ring)
         {
             var corner = Corner(rock, p);

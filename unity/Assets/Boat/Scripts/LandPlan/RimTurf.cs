@@ -37,15 +37,26 @@ public static class RimTurf
         DropTheSpecks(of, at, tris, faces, LeastPatch);
     }
 
+    const float FootSwells = 0.7f, Wrinkle = 0.4f;
+
     public static bool AtTheFoot(BrokenCliffs of, in StoneFace face, Vector3[] at, int[] tris, int f, Vector3 way)
     {
-        if (face.side == RockSide.Heap || face.fresh || way.y < 0.5f) return false;
+        if (face.side == RockSide.Heap || face.fresh) return false;
+        float most = way.y >= CliffPiece.WornTurfFrom ? FootSwells : Wrinkle;
         for (int c = 0; c < 3; c++)
         {
             var p = at[tris[3 * f + c]];
-            if (!of.ByAHeap(p.x, p.z) || of.Wall(p.x, p.z) || p.y > of.Drawn(p.x, p.z) + 0.5f) return false;
+            if (!of.ByAHeap(p.x, p.z) || of.Wall(p.x, p.z) || p.y < Sands || Mathf.Abs(p.y - of.Drawn(p.x, p.z)) > most) return false;
         }
         return true;
+    }
+
+    public static bool OnTheLawn(BrokenCliffs of, Vector3 p) => of.ByAHeap(p.x, p.z) && !of.Wall(p.x, p.z) && Mathf.Abs(p.y - of.Drawn(p.x, p.z)) <= FootSwells;
+
+    public static Vector3 LawnSlope(BrokenCliffs of, Vector3 p)
+    {
+        const float Off = 1.5f;
+        return new Vector3(of.Drawn(p.x - Off, p.z) - of.Drawn(p.x + Off, p.z), 2f * Off, of.Drawn(p.x, p.z - Off) - of.Drawn(p.x, p.z + Off)).normalized;
     }
 
     static void BareFootAndBrow(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)

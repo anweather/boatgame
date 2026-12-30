@@ -37,7 +37,7 @@ public static class SameWorld
         new("old-land", "the other islands' hills worn by thousands of years of water"),
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"), new("sea-lion", "the sea lions, and the one that lies on your oars"),
         new("broken-cliffs", "the broken cliffs"),
-        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the blocks at the cliffs' feet"),
+        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the stones at the cliffs' feet"),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),
         new("spire-isles", "the islands of spires"), new("castle-isle", "the island with the Japanese castle"),
@@ -120,7 +120,7 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "city-clothes", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
+        "torn-falls", "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "city-clothes", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-stripes", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",

@@ -1,4 +1,4 @@
-// The ground at a cliff's foot as whole fallen blocks on a soft heap (-cliff-feet, 597), on two made-up headlands: asked for by its switch alone; no plate of the old heap left, its faces turning gently one to the next; more stones than before, the great ones out at the toe and in the surf; every block closed, the plain one a foot meets no smaller than the worn one drawn; the same made twice; and no more triangles than the shards had.
+// The ground at a cliff's foot (-cliff-feet, 597, 612), on two made-up headlands: asked for by its switch alone; the heap is the one it was, piled and touching, but its toe thins out and stones lie on past it, half sunk; most of them small, ten to one between the greatest and the smallest, gathered and not evenly set; no ground beside it is left as bare rock; every worn block closed and inside what a foot meets; the same made twice; and hardly more triangles than before.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -14,73 +14,75 @@ public sealed class BlocksAtTheFootTests
         Assert.That(CliffFeetSwitch.OnIn(new[] { "Boat.exe", CliffFeetSwitch.Asked }), Is.True);
     }
 
-    static (int heap, int stones, float turns) Weighed(BrokenCliffs of, int level)
+    static (int heap, int stones) Weighed(BrokenCliffs of, int level)
     {
         var open = new CliffOpen(of);
-        int heap = 0, stones = 0, asked = 0;
-        float turns = 0f;
+        int heap = 0, stones = 0;
         foreach (var key in CliffHeadland.Leaves(of, level).Where((_, k) => k % 3 == 0))
         {
             var skin = CliffPiece.Skin(of, key, out int raw);
             var piece = CliffPiece.Made(of, open, key, skin, raw);
-            var way = new Dictionary<(int, int), Vector3>();
-            for (int t = 0; t < skin.tris.Length; t += 3)
-            {
-                if (skin.faces[t / 3].side != RockSide.Heap) continue;
-                heap++;
-                var n = Vector3.Cross(skin.at[skin.tris[t + 1]] - skin.at[skin.tris[t]], skin.at[skin.tris[t + 2]] - skin.at[skin.tris[t]]).normalized;
-                for (int c = 0; c < 3; c++)
-                {
-                    int a = skin.tris[t + c], b = skin.tris[t + (c + 1) % 3];
-                    if (way.TryGetValue((b, a), out var other))
-                    {
-                        asked++;
-                        turns += 1f - Vector3.Dot(n, other);
-                    }
-                    way[(a, b)] = n;
-                }
-            }
-            foreach (var s in CliffPiece.StonesDrawn(of, key, skin.at, skin.tris)) stones += (of.feet ? CliffBlocks.Of(s.shape, s.size, level == CliffKey.Finest).tris.Length : CliffSolid.Shape(s.shape).tris.Length) / 3;
+            heap += skin.faces.Count(f => f.side == RockSide.Heap);
+            foreach (var s in CliffPiece.StonesDrawn(of, key, skin.at, skin.tris)) stones += ((of.feet && level == CliffKey.Finest ? CliffBlocks.Of(s.shape, s.size)?.tris : null) ?? CliffSolid.Shape(s.shape).tris).Length / 3;
             Assert.That(piece.rock.corners.Length, Is.LessThan(65000));
             Assert.That(piece.Bytes, Is.LessThan(CliffPieceTests.MostBytes));
         }
-        return (heap, stones, turns / Mathf.Max(1, asked));
+        return (heap, stones);
     }
 
     [TestCase("basalt", CliffKey.Finest)]
     [TestCase("basalt", CliffKey.Near)]
     [TestCase("granite", CliffKey.Near)]
-    public void TheHeapIsSoftAndNoDearerThanTheShards(string rock, int level)
+    public void TheHeapStaysPiledAndIsHardlyDearer(string rock, int level)
     {
         var was = Weighed(CliffHeadland.Made(rock), level);
         var now = Weighed(CliffHeadland.Made(rock, feet: true), level);
-        TestContext.Out.WriteLine($"{rock}, {CliffKey.CellOf(level)} m: heap {was.heap}, stones {was.stones}, turning {was.turns:0.000}; now {now.heap}, {now.stones}, {now.turns:0.000}");
-        Assert.That(now.turns, Is.LessThan(was.turns * 0.5f), "still plates");
-        Assert.That(now.heap + now.stones, Is.LessThanOrEqualTo(was.heap + was.stones));
+        TestContext.Out.WriteLine($"{rock}, {CliffKey.CellOf(level)} m: heap {was.heap}, stones {was.stones}; now {now.heap}, {now.stones}");
+        Assert.That(now.heap, Is.InRange(0.6f * was.heap, 1.02f * was.heap));
+        Assert.That(now.heap + now.stones, Is.LessThanOrEqualTo(1.15f * (was.heap + was.stones)));
+    }
+
+    static List<CliffStone> All(BrokenCliffs of)
+    {
+        var all = new List<CliffStone>();
+        foreach (var key in CliffHeadland.Leaves(of, CliffKey.Finest))
+        {
+            var skin = CliffPiece.Skin(of, key, out _);
+            all.AddRange(CliffPiece.StonesDrawn(of, key, skin.at, skin.tris));
+        }
+        return all;
+    }
+
+    static float Evenness(List<CliffStone> all, float square)
+    {
+        var some = all.Select(s => new Vector2(s.at.x, s.at.z)).ToList();
+        var held = new HashSet<(int, int)>(some.Select(p => (Mathf.FloorToInt(p.x / square), Mathf.FloorToInt(p.y / square))));
+        float mean = some.Average(p => some.Min(q => q == p ? float.MaxValue : (p - q).magnitude));
+        return mean * 2f * Mathf.Sqrt(some.Count / (held.Count * square * square));
     }
 
     [Test]
-    public void TheGreatOnesLieFarthestOutAndInTheSurf()
+    public void MostStonesAreSmallAndTheyThinOutOverTheLawn()
     {
         var of = CliffHeadland.Made(feet: true);
-        var all = CliffStones.Near(of, -100f, -100f, 100f, 100f);
-        var before = CliffStones.Near(CliffHeadland.Made(), -100f, -100f, 100f, 100f);
-        float Share(CliffStone s) => of.HeapShare(s.at.x, s.at.z);
-        var toe = all.Where(s => Share(s) < 0.25f).ToList();
-        var head = all.Where(s => Share(s) > 0.6f && of.Heap(s.at.x, s.at.z) > 4f).ToList();
-        TestContext.Out.WriteLine($"{all.Count} blocks where {before.Count} were; {toe.Count} at the toe, {head.Count} up the heap, {all.Count(s => Mathf.Abs(s.at.y) < 1f)} in the surf");
-        Assert.That(all.Count, Is.GreaterThan(before.Count));
-        Assert.That(toe.Average(s => s.size), Is.GreaterThan(head.Average(s => s.size) * 1.3f));
-        Assert.That(all.Count(s => Mathf.Abs(s.at.y) < 1f && s.size > 1.2f), Is.GreaterThan(5));
+        List<CliffStone> all = All(of), was = All(CliffHeadland.Made());
+        float Out(CliffStone s) => of.Drawn(s.at.x, s.at.z) - of.Heap(s.at.x, s.at.z);
+        var past = all.Where(s => Out(s) > 0.05f && of.Drawn(s.at.x, s.at.z) > 0.6f).ToList();
+        int near = past.Count(s => Out(s) < 2f), far = past.Count(s => Out(s) is >= 2f and < 4f);
+        TestContext.Out.WriteLine($"{all.Count} stones where {was.Count} were, {all.Min(s => s.size):0.00} to {all.Max(s => s.size):0.0}, {all.Count(s => s.size < 0.3f)} small; past the heap {past.Count}: {near} near, {far} farther; evenness {Evenness(all, 3f):0.00} where it was {Evenness(was, 3f):0.00}");
+        Assert.That(all.Max(s => s.size), Is.GreaterThan(10f * all.Min(s => s.size)));
+        Assert.That(all.Count(s => s.size < 0.3f), Is.GreaterThan(all.Count / 2));
+        Assert.That(near, Is.GreaterThan(Mathf.Max(20, far)));
+        Assert.That(Evenness(all, 3f), Is.LessThan(Evenness(was, 3f)));
     }
 
     [Test]
     public void EveryBlockIsClosedAndInsideWhatAFootMeets()
     {
         for (int shape = 0; shape < CliffStones.Cut.Length; shape++)
-            foreach (float size in new[] { 0.3f, 2f })
+            foreach (float size in new[] { CliffBlocks.WornFrom })
             {
-                var b = CliffBlocks.Of(shape, size, true);
+                var b = CliffBlocks.Of(shape, size);
                 var open = Vector3.zero;
                 float holds = 0f;
                 for (int t = 0; t < b.tris.Length; t += 3)

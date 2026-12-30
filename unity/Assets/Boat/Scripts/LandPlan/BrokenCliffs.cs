@@ -983,7 +983,6 @@ public sealed partial class BrokenCliffs
         float over = h - ground;
         bool bare = over <= 0f;
         if (bare && (h <= NoHeap || over > -0.3f)) return h;
-        if (feet) return Soft(x, z, h, ground, over);
         if (bare)
         {
             on = HeapStone.At(x, z, 0f);
@@ -994,18 +993,12 @@ public sealed partial class BrokenCliffs
         float clear = 1f - spares.Holds(ground);
         if (clear < 1f) h = ground + over * clear;
         on = HeapStone.At(x, z, Mathf.Clamp01(1f - over / 4.5f));
+        if (feet && over < ThinFrom && !on.Lies(Heaped(on.x, on.z) - Drawn(on.x, on.z))) return ground - 0.02f;
+        if (feet && over < ThinFrom) h -= over * clear * LowToe * (1f - over / ThinFrom);
         return h + Mathf.Clamp01(over * 1.3f) * clear * on.up;
     }
 
-    float Soft(float x, float z, float h, float ground, float over)
-    {
-        float swells = 0.3f * Noise(x / 8.3f, z / 8.3f, 51), much = Mathf.Clamp01(Mathf.Abs(over) * 1.3f);
-        if (over <= 0f) return Mathf.Min(ground - 0.02f, h + much * swells);
-        var spares = Spare(x, z);
-        if (spares.Firm(ground, ground)) return ground - 0.02f;
-        float clear = 1f - spares.Holds(ground);
-        return (clear < 1f ? ground + over * clear : h) + much * clear * swells;
-    }
+    const float ThinFrom = 3f, LowToe = 0.6f;
 
     public bool ByAHeap(float x, float z) => Heaped(x, z) > Drawn(x, z) - 4f;
 
@@ -1020,12 +1013,6 @@ public sealed partial class BrokenCliffs
     public Vector3 HeapSlope(float x, float z, Vector3 way, out HeapStone a, out bool old)
     {
         old = Grown(x, z);
-        if (feet)
-        {
-            const float wide = 0.7f;
-            a = default;
-            return new Vector3((Heap(x - wide, z) - Heap(x + wide, z)) / (2f * wide), 1f, (Heap(x, z - wide) - Heap(x, z + wide)) / (2f * wide)).normalized;
-        }
         float toe = Mathf.Clamp01(1f - (Heaped(x, z) - Drawn(x, z)) / 4.5f);
         a = HeapStone.At(x + 0.5f * way.x, z + 0.5f * way.z, toe);
         var b = HeapStone.At(x - 0.5f * way.x, z - 0.5f * way.z, toe);

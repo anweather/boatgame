@@ -52,7 +52,7 @@ public static class LedgePlants
         return some;
     }
 
-    const float FeetShare = 0.8f, FeetLowest = 1.8f;
+    const float FeetShare = 0.3f, FeetLowest = 1.8f;
 
     static InlandPlants.Piece? AtTheFoot(BrokenCliffs of, int i, int j)
     {

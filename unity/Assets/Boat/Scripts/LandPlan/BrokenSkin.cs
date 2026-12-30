@@ -343,14 +343,9 @@ public sealed partial class BrokenSkin
         if (inside.side == RockSide.Heap)
         {
             n = of.HeapSlope(hit.x, hit.z, way, out var stone, out bool old);
-            if (of.feet)
-            {
-                face.fresh = of.scars.Heaped(hit.x, hit.z);
-                return;
-            }
             face.tone = stone.tone;
             face.young = (byte)(old ? 0 : 1 + (stone.stone & 3));
-            face.fresh = of.scars.Heaped(hit.x, hit.z);
+            face.fresh = of.feet ? of.scars.Heaped(stone.x, stone.z) : of.scars.Heaped(hit.x, hit.z);
             return;
         }
         if (outside.bite > 0) face.scar = face.fresh = true;

@@ -188,9 +188,6 @@ Shader "Boat/Broken Cliff"
                 float3 local : TEXCOORD2;
                 nointerpolation half3 kind : TEXCOORD3;
                 half open : TEXCOORD4;
-                #ifdef _CLIFF_FEET
-                half share : TEXCOORD5;
-                #endif
                 #ifdef _ROCK_GORGE
                 nointerpolation half plain : TEXCOORD6;
                 half2 damp : TEXCOORD5;
@@ -215,9 +212,6 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
-                #ifdef _CLIFF_FEET
-                o.share = input.way.w;
-                #endif
                 #ifdef _ROCK_PAVED
                 o.edge = (input.way.w * 2.0 - 1.0) * PavedReach;
                 #endif
@@ -257,20 +251,16 @@ Shader "Boat/Broken Cliff"
                 #ifdef _CLIFF_FEET
                 bool heap = bed > 0.75, block = bed > 0.03 && bed < 0.125;
                 BrokenRock rock = (BrokenRock)0;
-                #ifdef _ROCK_LAYERS
-                [branch] if (!heap && !block) rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
-                else [branch] if (block || n.y < FeetSteepUnder)
-                #else
-                [branch] if (!heap || n.y < FeetSteepUnder)
-                #endif
+                [branch] if (heap || block)
                 {
-                    FeetBlockHere = block ? 1.0 : 0.0;
-                    BrokenStone stone = StoneHere();
-                    if (heap || block) stone = StoneFallen(look.y);
-                    rock = BrokenRockOf(stone, at, n, heap ? float4(look.xyz, 0.0) : look, lies, footprint);
+                    FeetBlockHere = 1.0;
+                    rock = FeetStoneOf(BrokenRockOf(StoneFallen(look.y), at, n, look, lies, footprint), _RockTurf.rgb, _RockLawn.rgb, at, n, look.y, heap, look.x, lies, footprint);
                 }
-                [branch] if (heap) rock = FeetGroundOf(rock, StoneFallen(0.5), _RockLawn.rgb, at, n, input.share, input.kind.r, lies, footprint);
-                [branch] if (block) rock = FeetBlockOf(rock, _RockLawn.rgb, at, n, look, lies, footprint);
+                #ifdef _ROCK_LAYERS
+                else rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
+                #else
+                else rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                #endif
                 #elif defined(_ROCK_POOLS)
                 BrokenRock rock = PoolRockOf(StoneHere(), input.local, n, input.kind.r, input.kind.g, floor(input.kind.b * 3.99), input.open, footprint);
                 #elif defined(_ROCK_COLUMNS)

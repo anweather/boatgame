@@ -87,7 +87,7 @@ public static class FeetEyes
                 if (piece.rock.corners[piece.rock.tris[t]].look.b == CliffPiece.Fallen) heap++;
             foreach (var s in CliffPiece.StonesDrawn(of.cliffs, key, skin.at, skin.tris))
             {
-                stones += (of.cliffs.feet ? CliffBlocks.Of(s.shape, s.size, key.level == CliffKey.Finest).tris : CliffSolid.Shape(s.shape).tris).Length / 3;
+                stones += ((of.cliffs.feet && key.level == CliffKey.Finest ? CliffBlocks.Of(s.shape, s.size)?.tris : null) ?? CliffSolid.Shape(s.shape).tris).Length / 3;
                 blocks++;
             }
         }

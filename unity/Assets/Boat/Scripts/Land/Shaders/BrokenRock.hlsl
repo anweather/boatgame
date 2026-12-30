@@ -165,6 +165,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
         * (1.0 - fresh) * smoothstep(5.0, 11.0, above);
     c = lerp(c, half3(0.34, 0.33, 0.25) * (0.9 + 0.3 * grain), RockGrows * 0.42 * lerp(0.4 * saturate(0.55 + 0.6 * broad), lichen, RockSeen(0.7, footprint)) * (heap ? 0.5 : 1.0) * (1.0 - fresh));
     float moss = saturate((0.6 + 0.9 * damp) * saturate((n.y - 0.02) * 1.6 + 0.75 * broad + 0.4 * patch + 0.4 * grain - 0.2)) * (1.0 - fresh) * smoothstep(5.0, 14.0, above);
+    #ifdef _CLIFF_FEET
+    moss *= 1.0 - FeetBlockHere;
+    #endif
     c = lerp(c, half3(0.105, 0.115, 0.045) * (1.0 + 0.5 * grain), RockGrows * (heap ? 0.45 : 0.62) * moss);
     float level = n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.45 * broad - 0.08 : 0.06 * damp);
     float grass = smoothstep(0.52, 0.74, level) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows;
@@ -205,7 +208,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
 
     float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
     #ifdef _CLIFF_FEET
-    band -= 1.0 * FeetBlockHere;
+    band -= 0.45 * FeetBlockHere;
     #endif
     r.wet = 1.0 - smoothstep(band - 0.5, band + 0.35, above);
     c = lerp(c, half3(0.013, 0.013, 0.012) * (1.0 + 0.6 * grain), 0.95 * r.wet);

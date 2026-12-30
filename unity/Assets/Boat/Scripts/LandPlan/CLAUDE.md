@@ -46,10 +46,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   heap and `HeapStone` makes it stones; `CliffTrees.Now` says where a tree on the rim is now (some have fallen: draw them from it);
   `CliffTide` gives the wet band and the weed. `WallSets.Of(folder, "columns")` is the basalt set cut into columns, `granite` peels in
   shells (`WallCut`). A `Seen` made with `broad` (grids of 2 m and more) leaves columns out.
-- **The ground at a cliff's foot** (597, `-cliff-feet`, off; `CliffFeetSwitch`, `IslandWorld.CliffFeet`, `BrokenCliffs.feet`): the shards were `HeapStone`'s flat tipped plates, and low turf bared a triangle at a time (`RimTurf`). With the switch
-  the heap is one soft slope (`BrokenCliffs.Soft`, its cones joined round in `CliffFoot`), each corner's `way.a` how far up the heap it lies, painted by the dot in `../Land/Shaders/CliffFeet.hlsl`; `CliffStones.Block` lays the blocks,
-  `CliffBlocks` draws them worn or rounded (a foot meets the plain shape), `LedgePlants` sets ferns and bushes. **Gotchas:** beside a worn gorge it stays off, for the gorge's paint reads `way.a` for its own; a stone asked for on far
-  chunks makes the finest `Hold` under it, seconds before the island stands, so `FeetFrom` keeps all but the greatest out. `docs/research/looks/cliff-feet/README.md`; eyes and counts: `tools/ashore-bench/README.md`, "`foot`".
+- **The ground at a cliff's foot** (597, 612, `-cliff-feet`, off; `CliffFeetSwitch`, `IslandWorld.CliffFeet`, `BrokenCliffs.feet`): today's heap (`HeapStone`), piled and touching, mended: toward its toe plates are left out whole (`HeapStone.Lies`) and
+  what is left lies lower, so the lawn comes in between; stones lie on past it, half sunk (`CliffStones.Rolls`, `OnTheLawn`), gathered in patches (`Gathers`); a wrinkle of rock on the old ground is turf (`RimTurf.AtTheFoot`), where `RimTurf` bared low turf by the triangle.
+  `../Land/Shaders/CliffFeet.hlsl` gives a stone one colour by its own tone and never by its tilt; the lowest plates are the pockets of sand or soil. **Gotchas:** 597's soft slope with stones set apart on it was a no; a look by `n.y` paints plates; a stone asked for on far
+  chunks makes the finest `Hold` under it, before the island stands. `docs/research/looks/cliff-feet/second/README.md`; eyes and counts: `tools/ashore-bench/README.md`, "`foot`".
 - **Broken cliffs in play** (#1660): `CliffKey` (a chunk: 32 cells of 4, 2, 1 or 0.5 m, eight in one of the next coarser), `CliffStream` (which is
   drawn and solid from where the eye is, one piece of work a frame), `CliffPiece` (a chunk as drawn: skin made light by `LightSkin`, looks,
   curtain, stones, and `Core`, the dark inside), `CliffOpen` (how open a place lies), `CliffSolid` and `CliffFeet` (what is met; whoever is left
