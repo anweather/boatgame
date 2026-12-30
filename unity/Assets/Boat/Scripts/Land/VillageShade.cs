@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's shadows (#1647): what the merged village casts laid again on a worker as ShadeCells, one mesh a square of it whatever its looks, so each of the sun's shadow squares is handed only the squares it holds, whole about the eye and light farther off, the light shapes joined with their neighbours' (JoinedDrawn). By day only what the sun meets first is thrown, a fifth of it (602, SunStretches), its lists written again a few squares a frame as the sun goes from one hour of its path to the next; whole under the moon, and while a fire or lamp with a shade of its own reaches the village. Until they are all made the village casts its own shadows as before, and with the stand-ins switched off it does again.
+// The village's shadows (#1647): what the merged village casts laid again on a worker as ShadeCells, one mesh a square of it whatever its looks, so each of the sun's shadow squares is handed only the squares it holds, whole about the eye and light farther off, the light shapes joined with their neighbours' (JoinedDrawn). By day only what the sun meets first is thrown, a fifth of it (602, SunStretches), its lists written again a few squares a frame as the sun goes from one hour of its path to the next; by night what the moon meets first, its path found an hour ahead while somebody is near; whole until then, and in the squares a lamp or fire that moves, with a shade of its own, reaches. The village's own fire stands still and throws a list of its own (614, FireShade), which the sun never sees. Until they are all made the village casts its own shadows as before, and with the stand-ins switched off it does again.
 public sealed class VillageShade : MonoBehaviour
 {
     public const double SliceMs = 1.5;
@@ -56,6 +56,10 @@ public sealed class VillageShade : MonoBehaviour
     SunStretches stretches;
     Bounds all;
     int turned;
+    FireShade fire;
+    readonly List<MeshRenderer> suns = new();
+    bool apart;
+    Light told;
 
     public bool Ready { get; private set; }
     public bool HasRead { get; private set; }
@@ -106,6 +110,26 @@ public sealed class VillageShade : MonoBehaviour
             var way = Quaternion.Inverse(transform.rotation);
             stretches = new SunStretches(cells, hour => way * Sky.SunDirection(hour, latitude));
         }
+        all = Around(cells);
+        var burns = All ? null : FireShadow.StillIn(new Bounds(transform.TransformPoint(all.center), all.size));
+        if (burns != null)
+        {
+            var parts = ShadeCells.Whole(cells);
+            var (at, reach) = (transform.InverseTransformPoint(burns.transform.position), burns.range);
+            var meeting = LowWork.Run(() => FireMeets.First(parts, at, reach));
+            while (!meeting.IsCompleted) yield return null;
+            if (meeting.IsFaulted) Debug.LogException(meeting.Exception);
+            else if (burns != null)
+            {
+                fire = new FireShade(transform, burns, reach);
+                foreach (var piece in meeting.Result)
+                {
+                    fire.Raise(root, piece, materials[0]);
+                    yield return null;
+                }
+            }
+            from = GameClock.WorkerSeconds;
+        }
         foreach (var cell in cells)
         {
             var one = new Stood { cell = cell, tris = new int[cell.shapes.Length], sheets = new int[cell.shapes.Length] };
@@ -115,9 +139,6 @@ public sealed class VillageShade : MonoBehaviour
                 one.tris[l] = Joined(tris[l], cell, shape, shape.tris);
                 one.sheets[l] = Joined(sheets[l], cell, shape, shape.sheets);
             }
-            if (stood.Count == 0) all.SetMinMax(cell.lo, cell.hi);
-            all.Encapsulate(cell.lo);
-            all.Encapsulate(cell.hi);
             stood.Add(one);
             System.Array.Clear(cell.shapes, 0, cell.shapes.Length);
             if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs) continue;
@@ -128,7 +149,11 @@ public sealed class VillageShade : MonoBehaviour
             foreach (var drawn in (k == 0 ? tris : sheets).Distinct())
                 foreach (var part in drawn.Raise(root, "Shade, joined", materials[k]))
                 {
-                    if (part != null) part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                    if (part != null)
+                    {
+                        part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                        suns.Add(part);
+                    }
                     yield return null;
                 }
         Ready = true;
@@ -144,32 +169,90 @@ public sealed class VillageShade : MonoBehaviour
             stretches = null;
             yield break;
         }
-        stretches.Made();
+        var packing = LowWork.Run(stretches.Made);
+        while (!packing.IsCompleted) yield return null;
         Debug.Log("SHADE of the village: what the sun meets first is known for its whole path");
+        StartCoroutine(Moons());
     }
+
+    IEnumerator Moons()
+    {
+        float asks = 0f;
+        while (true)
+        {
+            yield return null;
+            if (off || !GameClock.Reached(asks)) continue;
+            asks = GameClock.Next(MoonAskedEvery);
+            int one = Camera.main is { } cam && all.SqrDistance(transform.InverseTransformPoint(cam.transform.position)) < MoonWithin * MoonWithin ? stretches.Ahead(ToSun()) : -1;
+            if (one < 0) continue;
+            var looking = LowWork.Run(() => stretches.Make(one));
+            while (!looking.IsCompleted) yield return null;
+            if (looking.IsFaulted)
+            {
+                Debug.LogException(looking.Exception);
+                yield break;
+            }
+            SunMeets.LetGo();
+        }
+    }
+
+    public const float MoonAskedEvery = 1f, MoonWithin = 80f;
 
     Vector3 ToSun() => RenderSettings.sun is { } sun && sun != null ? transform.InverseTransformDirection(-sun.transform.forward) : Vector3.up;
 
-    int StretchNow() => stretches == null || FireShadow.Reaches(new Bounds(transform.TransformPoint(all.center), all.size)) ? -1 : stretches.Of(ToSun());
+    static Bounds Around(IReadOnlyList<ShadeCells.Cell> cells)
+    {
+        var all = new Bounds();
+        if (cells.Count > 0) all.SetMinMax(cells[0].lo, cells[0].hi);
+        foreach (var cell in cells)
+        {
+            all.Encapsulate(cell.lo);
+            all.Encapsulate(cell.hi);
+        }
+        return all;
+    }
+
+    bool Reached(Vector3 lo, Vector3 hi) => FireShadow.Reaches(new Bounds(transform.TransformPoint((lo + hi) * 0.5f), hi - lo), apart ? fire.light : null);
+
+    bool SunThrows()
+    {
+        var sun = RenderSettings.sun;
+        if (sun == null) return false;
+        if (sun == told) return true;
+        told = sun;
+        FireShadow.Throws(sun, FireShadow.Everything | FireShadow.SunsOwn);
+        return true;
+    }
+
+    void Part(bool apart)
+    {
+        if (this.apart == apart) return;
+        this.apart = apart;
+        foreach (var part in suns)
+            if (part != null) part.renderingLayerMask = apart ? FireShadow.SunsOwn : FireShadow.Everything;
+        fire.Switch(apart);
+    }
 
     void Turn()
     {
-        int now = StretchNow();
+        int day = stretches == null ? -1 : stretches.Of(ToSun());
+        bool reached = day >= 0 && Reached(all.min, all.max);
         for (int k = 0, few = 0; k < stood.Count && few < TurnedAFrame; k++)
         {
             turned = (turned + 1) % stood.Count;
             var one = stood[turned];
+            int now = reached && Reached(one.cell.lo, one.cell.hi) ? -1 : day;
             if (one.stretch == now) continue;
             few++;
             one.stretch = now;
             for (int l = 0; l < one.tris.Length; l++)
             {
-                Keep(tris[l], one.tris[l], l, false);
-                Keep(sheets[l], one.sheets[l], l, true);
+                Keep(tris[l], one.tris[l], now, l, false);
+                Keep(sheets[l], one.sheets[l], now, l, true);
             }
         }
 
-        void Keep(JoinedDrawn<Corner> of, int piece, int level, bool sheet)
+        void Keep(JoinedDrawn<Corner> of, int piece, int now, int level, bool sheet)
         {
             if (piece < 0) return;
             var (only, triangles) = now < 0 ? default : stretches.Kept(now, stood.Count, level, turned, sheet);
@@ -188,6 +271,7 @@ public sealed class VillageShade : MonoBehaviour
     {
         bool ours = Ready && !off;
         root.gameObject.SetActive(ours);
+        if (fire != null && !ours) Part(false);
         foreach (var r in casting)
             if (r != null) r.shadowCastingMode = ours ? ShadowCastingMode.Off : ShadowCastingMode.On;
     }
@@ -211,6 +295,7 @@ public sealed class VillageShade : MonoBehaviour
         using var cost = Cost.Of("VillageShade.LateUpdate");
         var cam = Camera.main;
         if (!Ready || off || cam == null) return;
+        if (fire != null) Part(fire.Fits && SunThrows());
         Turn();
         var eye = transform.InverseTransformPoint(cam.transform.position);
         if ((eye - looked).sqrMagnitude >= LooksPast * LooksPast)
@@ -239,6 +324,10 @@ public sealed class VillageShade : MonoBehaviour
     void Drop()
     {
         stood.Clear();
+        fire?.Drop();
+        fire = null;
+        apart = false;
+        suns.Clear();
         foreach (var drawn in tris) drawn.Drop();
         foreach (var drawn in sheets) drawn.Drop();
         if (materials != null)

@@ -90,4 +90,34 @@ public class SunMeetsTests
         Assert.AreEqual(4, Enumerable.Range(0, 12).Count(t => SunStretches.Has(only, t)));
         Assert.IsNull(stretches.Kept(-1, 1, 0, 0, false).only, "all of it");
     }
+
+    [Test]
+    public void TheMoonsNextHourIsFoundFromWhereItStandsAndTheOneAfterBeforeItIsNeeded()
+    {
+        var cells = new ShadeCells(new[] { Box(Vector3.zero, Vector3.one), Box(new Vector3(2f, 0.3f, 0f), new Vector3(2.4f, 0.35f, 0.7f)) }).cells;
+        var parts = ShadeCells.Whole(cells);
+        var stretches = new SunStretches(cells, Sun);
+        for (int s = stretches.Next(Vector3.up); s >= 0; s = stretches.Next(Vector3.up)) stretches.Make(s);
+        stretches.Made();
+        Assert.AreEqual(-1, stretches.Ahead(Sun(10f)), "the sun's own path is known");
+        var tipped = Quaternion.Euler(9f, 0f, 0f);
+        int whole = 0;
+        for (float hour = 7f; hour < 17f; hour += 0.05f)
+        {
+            var moon = tipped * Sun(hour);
+            int now = stretches.Of(moon);
+            if (now < 0) whole++;
+            else if (now >= SunStretches.Count && Mathf.Abs(hour * 2f - Mathf.Round(hour * 2f)) < 0.01f)
+            {
+                var met = SunMeets.First(parts, new[] { moon });
+                for (int k = 0; k < parts.Count; k++)
+                    for (int t = 0; t < met[k].Length; t++)
+                        if (met[k][t]) Assert.IsTrue(SunStretches.Has(stretches.Kept(now, cells.Count, 0, parts[k].square, k % 2 == 1).only, t), $"{hour} h, part {k}, triangle {t}");
+            }
+            int next = stretches.Ahead(moon);
+            if (next >= 0) stretches.Make(next);
+        }
+        Assert.LessOrEqual(whole, 1, "all is thrown only until the first hour of it is found");
+        Assert.AreEqual(-1, stretches.Ahead(new Vector3(0.9f, -0.2f, 0f)), "nothing is looked for under the horizon");
+    }
 }

@@ -1,0 +1,24 @@
+{
+ "brief": 614,
+ "branch": "perf/fire-and-far-wood",
+ "ready": true,
+ "page": null,
+ "look": [
+  "home-at-21.jpg",
+  "bay-wood-at-17.jpg",
+  "far-wood-near-and-far.jpg"
+ ],
+ "wrong": [
+  "nothing of it has been seen in Unity, and no frame was timed; the shadow layers that keep the fire's shade from the sun's are the part to watch",
+  "the path's stones are 41 draws of the sun's or moon's shadow and were some 15",
+  "the shapes kept for the moon's path take 16 MB, and each of its hours makes rubbish to be cleared",
+  "the fire still throws the ground whole, 94 thousand triangles",
+  "the bay's pictures hold only its far trees, for the bench cannot draw the castle's whole bay"
+ ],
+ "next": [
+  "the PC's five minutes at the end of README.md",
+  "after the grass's branch is joined: the shaders' recording at home (section 5 lists the ten new forms)",
+  "the ground near the fire as a patch of its own; the other villages' fires by the same rule"
+ ],
+ "ask": null
+}

@@ -52,6 +52,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
 - `--shade-light` the shadows thrown by the light shapes the game lays for that eye (`ShadeCells`, #1647), the things themselves as ever.
   `BENCH_SHADE_SUN=x,y,z,<hours after 6>` throws only what the sun meets first (brief 602), at the angle worst for it. The bench's one shadow map has a far coarser bias than the game's near squares: give a view `bias` 0.35, or thin things lose a little shade there.
+  `BENCH_SHADE_FIRE=whole|first` lights the place by its nearest gathering fire with its own shadows, thrown by all of the village or by what the fire meets first (brief 614).
 - `BENCH_OCCLUSION=full|half` works out the shade in corners by URP's own sums, at the picture's size or at half of it as the game has it since brief 602; without it the bench's older stand-in.
 - `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed, each painting by itself, as a kept town is drawn; `BENCH_SHEET=1` draws it from its one sheet (up to a gigabyte a picture). `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.
 - `--in "a building's name"` a room: eye, `--at` and figures in the building's own frame (x along its front, up from its floor, z

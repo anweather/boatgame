@@ -13,6 +13,7 @@ public static class TreePictures
 
     public const string WholeFlag = "-tree-cards-whole";
     static readonly bool Whole = CommandLine.Has(WholeFlag);
+    static readonly int WholeId = Shader.PropertyToID("_TreeWhole");
 
     static readonly int ColourId = Shader.PropertyToID("_TreeColour"), ShapeId = Shader.PropertyToID("_TreeShape"), OpenId = Shader.PropertyToID("_TreeOpen"), MiddleId = Shader.PropertyToID("_TreeMiddle"), SizeId = Shader.PropertyToID("_TreeSize"), ShapedId = Shader.PropertyToID("_TreeShaped"), TonesId = Shader.PropertyToID("_TreeTones"), OutlineId = Shader.PropertyToID("_TreeOutline"),
         ViewId = Shader.PropertyToID("_TakenView"), SheetId = Shader.PropertyToID("_CutSheet"), AloneId = Shader.PropertyToID("_CutAloneFrom");
@@ -100,6 +101,7 @@ public static class TreePictures
         block.SetVectorArray(OutlineId, one.outline);
         block.SetFloat(ShapedId, Shaped);
         block.SetFloat(TonesId, tones);
+        block.SetFloat(WholeId, Whole ? 1f : 0f);
     }
 
     static Vector4[] Outlined(Vector3[] corners, float middle, float wide, float high)

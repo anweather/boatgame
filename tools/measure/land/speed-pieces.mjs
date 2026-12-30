@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Every speed piece of the fourth play build timed by itself, all from one build (brief 613): home's village with everything on, then once more for each piece with that one put back to the way before, then all of them back, then everything on again to see how far two runs differ. A table of frames and of the card's, the render thread's and the main thread's ms; --castle asks the castle town's bay instead. Two to three minutes a run; the graphics lock is home-try's.
+// Every speed piece of the fourth play build timed by itself, all from one build (brief 613): home's village with everything on, then once more for each piece with that one put back to the way before, then all of them back, then everything on again to see how far two runs differ. A table of frames and of the card's, the render thread's and the main thread's ms; --castle asks the castle town's four places instead, --evening home at 21 h. Two to three minutes a run; the graphics lock is home-try's.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const pieces = [
   ['the grass by its map', '-no-grass-map'],
-  ['only what the sun meets throws shade', '-shade-all-day'],
+  ['only what the sun, the moon or the fire meets throws shade', '-shade-all-day'],
   ['only the houses in the picture', '-village-whole'],
   ['what is solid laid first', '-no-depth-first'],
   ['shade in corners at half size', '-corners-whole'],
   ['people\'s shade by a third', '-people-shade-whole'],
-  ['far trees cut to their outline', '-tree-cards-whole'],
+  ['far trees cut to their outline and drawn more plainly', '-tree-cards-whole'],
   ['plants in one call a look', '-plants-apart'],
 ];
 
@@ -26,10 +26,11 @@ export function timesOf(line) {
 
 function main() {
   const args = process.argv.slice(2), own = args.includes('--') ? args.splice(args.indexOf('--')).slice(1) : [];
-  const here = path.dirname(fileURLToPath(import.meta.url)), castle = args.includes('--castle') && args.splice(args.indexOf('--castle'), 1);
+  const here = path.dirname(fileURLToPath(import.meta.url)), place = ['castle', 'evening'].find((p) => args.includes(`--${p}`)) ?? 'home';
+  if (args.includes(`--${place}`)) args.splice(args.indexOf(`--${place}`), 1);
   const folder = args.shift();
-  if (!folder) { console.log('node tools/measure/land/speed-pieces.mjs <folder> [--castle] [--build <Boat.exe>] [--size 2560x1440] [-- <the start file\'s switches>]'); process.exit(1); }
-  const file = path.join(here, `tries/four-slow-${castle ? 'castle' : 'home'}.isle.txt`);
+  if (!folder) { console.log('node tools/measure/land/speed-pieces.mjs <folder> [--castle | --evening] [--build <Boat.exe>] [--size 2560x1440] [-- <the start file\'s switches>]'); process.exit(1); }
+  const file = path.join(here, `tries/${{ home: 'four-slow-home', castle: 'four-slow-castle', evening: 'home-evening' }[place]}.isle.txt`);
   let failed = false;
   console.log('| Run | Place | Frames | Card ms | Render thread ms | Main thread ms |\n|---|---|---|---|---|---|');
   for (const [k, [what, flags]] of runs().entries()) {

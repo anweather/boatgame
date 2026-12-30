@@ -87,6 +87,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   - Memory: `Sheeted` reads each sheet back and packs it on a worker (`BlocksPacked`), about 1.4 MB a shape, a quarter of that for one under 6.5 m.
   - Prove a change: `-tree-measure <folder>` with `-views` at an open sea, then `python tools/look/trees-alike.py <folder> <sheet.jpg>`: how alike each kind's
     levels are at the same place, light and distance. For a whole wood, the same views with `-trees-held near` (every tree near) and `-trees-held none`; `-no-tree-pictures` is before.
+- **A far tree under 90 dots high is worked out more plainly** (614, `TreeFarther` in the same shader, no new form): where a dot lies in the sheets, the haze, the clouds' shade and whether a fire reaches the tree at the card's corners; between 90 and 70 dots its dots go over one by one. Prove a change by `tools/ashore-bench/tree-cards.mjs ... --whole <path> --sun x,y,z --off <metres> --aside <metres>`: every kind in one picture, before and now.
 - **The trees' and plants' stand-ins** (F49, D53, `Look/TreeLevels`, plain C# in the core;
   `../../docs/design/lod-standins.md` S4): nothing about trees, palms or plants changes level in one frame. A forest
   square crossing 240 m (`TreeLevels.ForestWholeTo`) cross-fades its trees from whole to plain, its bushes at 24 m,

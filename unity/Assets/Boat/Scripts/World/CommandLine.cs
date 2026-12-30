@@ -310,7 +310,7 @@ public static class CommandLine
         new("-no-tree-standins", "look", "off"),
         new("-no-tree-pictures", "land", "off: a far tree is a picture of its near one; on: the old far shapes"),
         new("-trees-held", "land", "unset; near: every tree drawn at its near level however far, none: no tree at all, to hold the pictures against"),
-        new("-tree-cards-whole", "land", "off: a far tree's picture is drawn in the tree's own outline (602); on: on a whole square card, to compare the frame's time"), new("-tree-measure", "measure", "unset: no tree is measured against its far level (tools/look/trees-alike.py)"),
+        new("-tree-cards-whole", "land", "off: a far tree's picture is drawn in the tree's own outline (602) and more plainly the smaller it is (614); on: on a whole square card and always finely, to compare the frame's time"), new("-tree-measure", "measure", "unset: no tree is measured against its far level (tools/look/trees-alike.py)"),
         new("-no-hills-hide", "landplan", "off: what an island's own hills hide is not drawn (on, it is drawn as before, to tell what that saves)"),
         new("-no-village-standins", "land", "off"),
         new("-no-windows", "city", "off"),

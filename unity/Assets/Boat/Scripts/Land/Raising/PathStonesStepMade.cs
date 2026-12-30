@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The worn paths' stones made off the main thread (C172), the half the core holds: the stones laid on the path's earth or the fine ground, cut into squares, the smaller stones left out from a way off and all of them where the widest is a dot or two (LandLevels); raising and shading them is PathStonesStep.cs.
+// The worn paths' stones made off the main thread (C172), the half the core holds: the stones laid on the path's earth or the fine ground, cut into squares, the smaller stones left out from a way off and all of them where the widest is a dot or two (LandLevels); raising and shading them is PathStonesStep.cs. What throws their shade is laid apart (614, ShadeOf): in blocks of ShadeSquare metres, so that each of the sun's four squares is handed only the stones in it and not a whole square of path, and without a stone's under side, which lies in the ground.
 public sealed partial class PathStonesStep : RaisingStep
 {
     public const float Square = 48f;
@@ -10,7 +10,7 @@ public sealed partial class PathStonesStep : RaisingStep
     public sealed class Piece
     {
         public LandLevels square;
-        public List<Level> levels = new();
+        public List<Level> levels = new(), shade = new();
     }
 
     public sealed class Level
@@ -25,6 +25,8 @@ public sealed partial class PathStonesStep : RaisingStep
         public List<Piece> pieces;
         public NearSquares<Piece> near { get; set; }
     }
+
+    public const float ShadeSquare = 24f, UnderSide = -0.35f;
 
     public const float NearWide = 48f, NearWithin = 185f, NearTill = 235f;
 
@@ -82,6 +84,29 @@ public sealed partial class PathStonesStep : RaisingStep
     {
         var piece = new Piece { square = square };
         foreach (var level in square.levels) piece.levels.Add(new Level { verts = CornerPiece.Taken(stones.verts, level.corners), normals = CornerPiece.Taken(stones.normals, level.corners), colors = CornerPiece.Taken(stones.colors, level.corners), tris = level.tris });
+        piece.shade = ShadeOf(piece.levels[0]);
         return piece;
+    }
+
+    static List<Level> ShadeOf(Level whole)
+    {
+        var cells = new Dictionary<(int, int), List<int>>();
+        var order = new List<List<int>>();
+        for (int t = 0; t < whole.tris.Length; t += 3)
+        {
+            int a = whole.tris[t], b = whole.tris[t + 1], c = whole.tris[t + 2];
+            if (whole.normals[a].y < UnderSide) continue;
+            var middle = (whole.verts[a] + whole.verts[b] + whole.verts[c]) / 3f;
+            var key = (Mathf.FloorToInt(middle.x / ShadeSquare), Mathf.FloorToInt(middle.z / ShadeSquare));
+            if (!cells.TryGetValue(key, out var into)) order.Add(cells[key] = into = new List<int>());
+            into.Add(a);
+            into.Add(b);
+            into.Add(c);
+        }
+        return order.ConvertAll(tris =>
+        {
+            var own = LandLevels.Own(tris.ToArray(), whole.verts.Length);
+            return new Level { verts = CornerPiece.Taken(whole.verts, own.corners), normals = CornerPiece.Taken(whole.normals, own.corners), colors = CornerPiece.Taken(whole.colors, own.corners), tris = own.tris };
+        });
     }
 }
