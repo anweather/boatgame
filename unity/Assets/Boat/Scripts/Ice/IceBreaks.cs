@@ -311,24 +311,17 @@ public static class IceBreaks
         return Parse(text, bites, shatters);
     }
 
-    public static int Merge(string text)
+    public static int AsTheHosts(string text)
     {
         var heardBites = new List<Bite>();
         var heardShatters = new List<Shatter>();
         if (!Parse(text, heardBites, heardShatters)) return -1;
-        int added = 0;
-        foreach (var b in heardBites)
-        {
-            if (bites.Exists(h => h.id == b.id)) continue;
-            Add(b);
-            added++;
-        }
-        foreach (var s in heardShatters)
-        {
-            if (shatters.Exists(h => h.id == s.id)) continue;
-            Add(s);
-            added++;
-        }
+        int added = heardBites.FindAll(b => !bites.Exists(h => h.id == b.id)).Count + heardShatters.FindAll(s => !shatters.Exists(h => h.id == s.id)).Count;
+        bites.Clear();
+        shatters.Clear();
+        bites.AddRange(heardBites);
+        shatters.AddRange(heardShatters);
+        Changes++;
         return added;
     }
 

@@ -643,7 +643,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     void IceHeardRpc(string text, string bergs, string rogues, RpcParams rpc)
     {
         Debug.Log($"NET waves: the host's rogue waves running heard on joining, {Meteors.TakeRunning(rogues)} raised");
-        int added = IceBreaks.Merge(text);
+        int added = IceBreaks.AsTheHosts(text);
         Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
         int raised = Icebergs.TakeAfloat(bergs);
         Debug.Log($"NET ice: the host's bergs afloat heard on joining, {raised} raised");
