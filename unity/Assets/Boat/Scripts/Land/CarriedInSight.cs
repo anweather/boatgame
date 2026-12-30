@@ -42,6 +42,7 @@ public static class CarriedInSight
         LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
         LooseKind.Hat => new Place(0.26f, -0.3f, 0.52f, -18f, -10f),
         LooseKind.ShoreStone => new Place(0.2f, -0.22f, 0.46f, -10f, -30f),
+        > LooseKind.ShoreStone and <= LooseKind.IceTusk => new Place(0.2f, -0.2f, 0.44f, -24f, -36f),
         LooseKind.MarkPole => new Place(0.36f, 0.45f, 0.62f, -90f, 0f),
         LooseKind.MarkStone => new Place(0.26f, -0.58f, 0.62f, 0f, 0f),
         LooseKind.Coconut or LooseKind.Resin or LooseKind.Egg => new Place(0.2f, -0.22f, 0.5f, -10f, -10f),

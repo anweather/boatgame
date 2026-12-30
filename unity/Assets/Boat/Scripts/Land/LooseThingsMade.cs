@@ -325,9 +325,10 @@ public partial class LooseThings
     public Loose Gather(long island, int tree, Vector3 at, int who, int hand)
     {
         int stand = Haul.ResinStand(tree);
-        if (Flax.Left(island, stand) <= 0 || FoundThings.Kept(stand) && !FoundThings.Known(stand) && !HomeFinds.TakesAStone(stand)) return null;
+        if (Flax.Left(island, stand) <= 0 || FoundThings.Kept(stand) && !FoundThings.Known(stand) && !HomeFinds.Takes(stand)) return null;
         Flax.Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
         if (HomeFinds.TakesAStone(stand)) return TakeStone(stand - HomeFinds.StoneTaken, at, who, hand);
+        if (HomeFinds.TakesAFar(stand)) return Taken(MakeNew(HomeFinds.KindOf((FarFind)(stand - HomeFinds.FarTaken)), at, Quaternion.identity), who, hand);
         if (FoundThings.IsFind(stand)) return TakeFind(island, FoundThings.FindAt(stand), at, who, hand);
         bool nut = Haul.IsNut(stand);
         var x = nut ? MakeCoconut(nextId++, at, Quaternion.identity) : MakeResin(nextId++, at, Quaternion.identity);

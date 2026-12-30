@@ -316,4 +316,57 @@ public class ShelfAtHomeTests
         Assert.Less(together, 60);
         Assert.Less(together, alone / 2);
     }
+
+    static readonly FarFind[] fars = System.Enum.GetValues(typeof(FarFind)).Cast<FarFind>().Where(f => f != FarFind.None).ToArray();
+
+    [TestCaseSource(nameof(fars))]
+    public void AThingOfAFarShoreIsAsLargeAsItIsSaidAndCostsLittle(FarFind find)
+    {
+        var mesh = KitMesh.Of(FarFindPieces.Of(find));
+        var at = mesh.skins.SelectMany(s => s.vertices).ToArray();
+        Vector3 lo = at.Aggregate(Vector3.Min), hi = at.Aggregate(Vector3.Max), wide = hi - lo;
+        var (x, y, z, _) = FarFinds.Size(find);
+        TestContext.Out?.WriteLine($"{find}: {wide.x:0.000} x {wide.y:0.000} x {wide.z:0.000} (said {x} x {y} x {z}), middle {(lo + hi) * 0.5f - Vector3.up * FarFindPieces.Over}, {mesh.Triangles} triangles in {mesh.skins.Count(s => s.Triangles > 0)} looks");
+        Assert.AreEqual(x, wide.x, 0.022f);
+        Assert.AreEqual(y, wide.y, 0.022f);
+        Assert.AreEqual(z, wide.z, 0.03f);
+        Assert.Less(((lo + hi) * 0.5f - Vector3.up * FarFindPieces.Over).magnitude, 0.02f, "its middle is where the hand has it");
+        Assert.Less(mesh.Triangles, 900);
+    }
+
+    [Test]
+    public void EachThingOfAFarShoreLiesInOnePlaceAndIsKeptApart()
+    {
+        var lying = CityKinds.All.Where(k => k.lying != null).Select(k => FarFinds.Named(k.lying)).Concat(new[] { FarFinds.OfTheCastleTown, FarFinds.OfTheCastleIsle, FarFinds.OfTheIce }).ToArray();
+        CollectionAssert.AreEquivalent(fars, lying, "one a place");
+        Assert.AreEqual(FarFind.None, FarFinds.Named(null));
+        foreach (var f in fars)
+        {
+            Assert.AreEqual(f, HomeFinds.FarOf(HomeFinds.KindOf(f)));
+            Assert.IsTrue(HomeFinds.TakesAFar(HomeFinds.FarTaken + (int)f) && !HomeFinds.TakesAStone(HomeFinds.FarTaken + (int)f));
+        }
+        float Hill(Vector2 p) => 6f - 0.1f * p.magnitude;
+        Assert.AreEqual(1.6f, Hill(HomeFinds.ShoreToward(Vector2.up, 90f, Hill).Value), 1.3f, "on the shore");
+        Assert.IsNull(HomeFinds.ShoreToward(Vector2.up, 90f, p => p.magnitude < 50f ? 30f : -9f), "a cliff has none");
+    }
+
+    [Test]
+    public void WhoeverCameAlongHangsUpWhatTheyBroughtThemselves()
+    {
+        var wall = new Wall();
+        wall.Puts(1, LooseKind.ShoreStone, new Vector3(-1f, 0.97f, 0.18f));
+        wall.Live(1, 1, 7.9f, 8f, null);
+        var alive = wall.alive;
+        float t = Enumerable.Range(0, 4000).Select(k => alive.SecondsAt(8f) + k).First(at => ShelfVisits.MayGo(alive.life.people[HomeCast.Nek], at) && ShelfVisits.MayGo(alive.life.people[HomeCast.Nek], at + ShelfRules.LeavesIn));
+        var foot = HomeVillageAlive.Foot(alive.life.people[HomeCast.Nek].StayAt(t).post) + new Vector2(0.6f, 0f);
+        var brought = new ShelfRules.Thing { id = 500, kind = LooseKind.LongFeather, rest = new ShelfRest(LooseKind.LongFeather, new Vector3(foot.x, alive.plan.Ground(foot), foot.y), Quaternion.identity), from = wall.rules.book.Took(new Vector2(30000f, 0f), "shore", 1, TakenUpAt.OneOfHome) };
+        Assert.IsTrue(wall.rules.HangsAgain(alive, alive.wallAt.Value, t, new[] { brought }, wall.there, _ => HomeCast.Nek));
+        Assert.AreEqual((HomeCast.Nek, ShelfJob.HangsItAgain), (wall.rules.book.errands[^1].who, wall.rules.book.errands[^1].job));
+        wall.lying.Add(brought);
+        wall.Live(1, 1, alive.HourAt(t), Mathf.Min(18.5f, alive.HourAt(t) + 4f), null);
+        Assert.IsTrue(wall.there.Exists(x => x.id == 500), "it hangs there");
+        Assert.AreEqual(HomeCast.Nek, wall.hands.First(h => h.held.thing == 500).held.who);
+        wall.rules.Of(wall.there);
+        for (int day = 2; day < 6; day++) Assert.AreNotEqual(brought.from.number, wall.rules.Asks(day), "nobody asks the crew where home's own thing is from");
+    }
 }

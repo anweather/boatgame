@@ -1,20 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What lies about to be kept and nothing else (-our-shelf, HomeFinds): on each ordinary island that is raised one stone of its own look by its landing, which an empty hand takes as it takes a coconut, once for the whole crew; and in the sea between home and the near isle, a little beside the way, a straw hat, made by the machine that keeps the world as a crew first comes near, once in a world.
+// What lies about to be kept and nothing else (-our-shelf, HomeFinds): on each ordinary island that is raised one stone of its own look by its landing, which an empty hand takes as it takes a coconut, once for the whole crew; where that island is a place that has a thing of its own (FarFinds), that lies there and no stone; and in the sea between home and the near isle, a little beside the way, a straw hat, made by the machine that keeps the world as a crew first comes near, once in a world.
 public sealed class ShelfFindsInPlay : MonoBehaviour
 {
-    public const float ShownTo = 45f, LooksEvery = 0.5f, Aim = 0.3f;
+    public const float ShownTo = 45f, LooksEvery = 0.5f, Aim = 0.3f, Same = 60f;
+    const int CastleTownsSeed = 1824;
 
     sealed class Stone : IGathered
     {
         public Vector3 at;
         public int look;
+        public FarFind far;
         public GameObject drawn;
 
         public long Island { get; set; }
-        public int Index => HomeFinds.StoneTaken + look - Haul.ResinFirst;
-        public int Left => Flax.Left(Island, HomeFinds.StoneTaken + look);
+        int Stand => far != FarFind.None ? HomeFinds.FarTaken + (int)far : HomeFinds.StoneTaken + look;
+        public int Index => Stand - Haul.ResinFirst;
+        public int Left => Flax.Left(Island, Stand);
     }
 
     readonly Dictionary<RaisedIsland, Stone> stones = new();
@@ -30,6 +33,7 @@ public sealed class ShelfFindsInPlay : MonoBehaviour
         if (LooseThings.OfHome is not { } home || Camera.main == null || !GameClock.Reached(next)) return;
         var (things, islands) = home;
         things.stonesLying ??= Looked;
+        things.drawsFar ??= DrawsFar;
         next = GameClock.Next(LooksEvery);
         var eye = Camera.main.transform.position;
         Stones(islands, eye);
@@ -49,7 +53,7 @@ public sealed class ShelfFindsInPlay : MonoBehaviour
         foreach (var b in islands.Raised)
         {
             if (b.root == null || stones.ContainsKey(b)) continue;
-            stones[b] = b.plan.villageRound <= 0f && b.plan.planted?.landing is { } landing ? StoneOf(islands.seed, b.plan, landing) : null;
+            stones[b] = b.plan.villageRound <= 0f && Landing(b.plan) is { } landing ? StoneOf(islands.seed, b.plan, landing) : null;
         }
         foreach (var s in stones.Values)
         {
@@ -67,17 +71,36 @@ public sealed class ShelfFindsInPlay : MonoBehaviour
         return false;
     }
 
+    static FarFind FarOf(int seed, IslandPlan plan) =>
+        plan.seed - seed * 73 == CastleTownsSeed ? FarFinds.OfTheCastleTown : Of(seed, World.Of(plan.centre)) is not FarFind.None and var known ? known : plan.planted?.biome == FarFinds.Ice ? FarFinds.OfTheIce : FarFind.None;
+
+    public static FarFind Of(int seed, Vector2 world)
+    {
+        if (IslandPlan.Source is MadeIslands made && made.CityAt(seed, world, out string city) != null) return FarFinds.Named(CityKinds.Find(city)?.lying);
+        return CastleIsleSwitch.On && CastleStandsIn.Of(IslandWorld.Current, seed) is { } castle && World.Distance(castle.centre, world) < Same ? FarFinds.OfTheCastleIsle : FarFind.None;
+    }
+
+    Vector2? Landing(IslandPlan plan) => plan.planted?.landing ?? (FarOf(Islands.Instance.seed, plan) == FarFind.None ? null : HomeFinds.ShoreToward(World.Offset(World.Of(plan.centre), World.HomeCentre), plan.half, p => plan.Height(plan.centre + p)));
+
     static Stone StoneOf(int seed, IslandPlan plan, Vector2 landing)
     {
         if (HomeFinds.StoneAt(seed, plan.centre + landing, plan.Height) is not { } at) return null;
         var world = World.Of(plan.centre);
-        return new Stone { at = at, look = HomeFinds.StoneOf(seed, world), Island = FoundThings.IslandKey(world) };
+        return new Stone { at = at, look = HomeFinds.StoneOf(seed, world), far = FarOf(seed, plan), Island = FoundThings.IslandKey(world) };
     }
+
+    static void DrawsFar(Transform root, FarFind far) => KitDrawn.Draw(root, "From a far shore", KitMesh.Of(FarFindPieces.Of(far)), false).localPosition = Vector3.down * FarFindPieces.Over;
 
     void Draw(Stone s)
     {
         s.drawn = new GameObject("A stone of this shore");
         s.drawn.transform.SetPositionAndRotation(s.at, Quaternion.Euler(4f, s.at.x * 53f, 6f));
+        if (s.far != FarFind.None)
+        {
+            DrawsFar(s.drawn.transform, s.far);
+            OwnMeshes.Keep(s.drawn.transform);
+            return;
+        }
         var look = PartsDrawn.Draw(s.drawn.transform, "Stone", HomeFinds.ShoreStone(), BuildingKit.Of(KitLook.Stone));
         if (KitDrawn.Material(HomeFinds.LookOf(s.look)) is not { } paint) return;
         foreach (var r in look.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = paint;

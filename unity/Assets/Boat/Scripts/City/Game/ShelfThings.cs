@@ -24,6 +24,7 @@ public static class ShelfThings
 
     static List<BuiltParts.Part> PartsOf(LooseKind kind) => kind switch
     {
+        > LooseKind.ShoreStone and <= LooseKind.IceTusk => null,
         LooseKind.Hat or LooseKind.BrokenMast or LooseKind.ShoreStone => HomeFinds.Of(kind),
         LooseKind.Coconut => CarriedParts.Coconut(CarriedParts.NutSize),
         LooseKind.Resin => CarriedParts.ResinLump(Haul.ResinSize),
@@ -41,7 +42,7 @@ public static class ShelfThings
         _ => null,
     };
 
-    public static bool Together(LooseKind kind) => FoundThings.Is(kind) || PartsOf(kind) != null;
+    public static bool Together(LooseKind kind) => FoundThings.Is(kind) || HomeFinds.FarOf(kind) != FarFind.None || PartsOf(kind) != null;
 
     public static string PaintOf(LooseKind kind, float mark) => kind == LooseKind.ShoreStone ? HomeFinds.LookOf(HomeFinds.StoneBy(mark)) : "";
 
@@ -52,6 +53,11 @@ public static class ShelfThings
         {
             if (!Together(rest.kind)) continue;
             laid.things++;
+            if (HomeFinds.FarOf(rest.kind) is not FarFind.None and var far)
+            {
+                laid.found.Add(FarFindPieces.Of(far), rest.at - rest.turn * (Vector3.up * FarFindPieces.Over), rest.turn);
+                continue;
+            }
             if (FoundThings.Is(rest.kind))
             {
                 laid.found.Add(FindPieces.Of(FoundThings.FindOf(rest.kind)), rest.at - rest.turn * (Vector3.up * FindPieces.Over), rest.turn);

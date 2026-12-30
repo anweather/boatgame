@@ -392,7 +392,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Lamp => FirstLamp.High * 0.4f,
         LooseKind.BlueKite => CarriedParts.ReelThick * 0.5f,
         LooseKind.SaltCake => CarriedParts.SaltHigh * 0.5f,
-        LooseKind.Hat or LooseKind.BrokenMast or LooseKind.ShoreStone => HomeFinds.Lies(x.Kind),
+        >= LooseKind.Hat and <= LooseKind.IceTusk => HomeFinds.Lies(x.Kind),
         LooseKind.MarkPole => LeadingMarks.PoleThick * 0.5f,
         LooseKind.MarkStone => LeadingMarks.StoneHigh * 0.5f,
         LooseKind.Bucket or LooseKind.Basket or LooseKind.Egg => Pails.Lies(x.Kind),

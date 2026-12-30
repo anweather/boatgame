@@ -6,7 +6,7 @@ using UnityEngine;
 // What is known of the things on the crew's wall (-our-shelf, OurShelf): of each where it was first taken up, on which day of the world and by whom (TakenUpAt, which goes with the thing wherever it is carried and in its own line of a save), and of the wall itself since when something hangs there, whether the great storm has it down (down), whom of home it sends with which thing from where to where on this day (ShelfErrand: the crew's first thing hung up for them, one saved out of the wreck, one hung again at the new home), who has one in the hand and where it goes back to (ShelfHeld, ShelfReach), and what was asked of an evening and told wrong the day after. The machine that keeps the world writes it; its text is what is told and saved, so a friend, one who comes late and a save have the same wall. Every name of a player has no space in it here (Key).
 public struct TakenUpAt
 {
-    public const string Sea = "sea", Home = "home", Nowhere = "-";
+    public const string Sea = "sea", Home = "home", Nowhere = "-", OneOfHome = "one-of-home";
 
     public int number, day;
     public Vector2 at;

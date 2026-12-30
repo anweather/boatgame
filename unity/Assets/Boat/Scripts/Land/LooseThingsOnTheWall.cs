@@ -7,6 +7,8 @@ public partial class LooseThings
 {
     [NonSerialized] public Func<Transform, float, (IGathered stone, Vector3 at)?> stonesLying;
 
+    [NonSerialized] public Action<Transform, FarFind> drawsFar;
+
     public const float WallReach = 2f, WallHolds = 5f;
 
     readonly List<ShelfRest> resting = new();
@@ -55,10 +57,16 @@ public partial class LooseThings
 
     public Loose MakeHomeFind(LooseKind kind, int id, Vector3 at, Quaternion turn)
     {
-        var go = new GameObject(kind == LooseKind.Hat ? "Straw hat" : kind == LooseKind.BrokenMast ? "Broken-off mast" : "Stone from a shore");
+        var far = HomeFinds.FarOf(kind);
+        var go = new GameObject(far != FarFind.None ? FarFinds.Said(far) : kind == LooseKind.Hat ? "Straw hat" : kind == LooseKind.BrokenMast ? "Broken-off mast" : "Stone from a shore");
         go.transform.SetPositionAndRotation(at, turn);
         go.AddComponent<BoxCollider>().size = WallRests.SizeOf(kind) * 0.92f;
-        PartsDrawn.Draw(go.transform, "Look", HomeFinds.Of(kind), BuildingKit.Of(kind == LooseKind.Hat ? KitLook.Mat : kind == LooseKind.BrokenMast ? KitLook.Pole : KitLook.Stone));
+        if (far != FarFind.None)
+        {
+            drawsFar?.Invoke(go.transform, far);
+            OwnMeshes.Keep(go.transform);
+        }
+        else PartsDrawn.Draw(go.transform, "Look", HomeFinds.Of(kind), BuildingKit.Of(kind == LooseKind.Hat ? KitLook.Mat : kind == LooseKind.BrokenMast ? KitLook.Pole : KitLook.Stone));
         var x = Add(go.transform, kind, HomeFinds.Mass(kind), Mathf.Max(0.05f, HomeFinds.Lies(kind)), id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
@@ -69,6 +77,11 @@ public partial class LooseThings
     {
         var x = MakeNew(LooseKind.ShoreStone, at, Quaternion.identity);
         LooksLike(x, HomeFinds.MarkOf(stone));
+        return Taken(x, who, hand);
+    }
+
+    static Loose Taken(Loose x, int who, int hand)
+    {
         x.State = LooseState.Held;
         x.Who = who;
         x.Hand = hand;
@@ -92,7 +105,7 @@ public partial class LooseThings
         return hat;
     }
 
-    static void LooksLike(Loose stone, float mark)
+    public static void LooksLike(Loose stone, float mark)
     {
         if (Mathf.Approximately(stone.Mark, mark)) return;
         stone.Mark = mark;

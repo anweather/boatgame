@@ -63,6 +63,7 @@ public sealed partial class OurShelfInPlay : MonoBehaviour
         wall.Mistaken = number => rules.book.Of(number) is { } row ? ShelfWords.Wrong(row) : null;
         wall.Lacking = ShelfWords.Lacks;
         ShelfKept.Now.asks = Asks;
+        ShelfKept.Now.cameHome = (who, from) => cameHome.Enqueue((who, from));
         if (NewHomeLaid.Handed is not { } home) return;
         home.alsoClear = p => ShelfKeeps.OfTheNew(home.Plan) is { } at && ShelfAtHome.Covers(at, p, NewHomeLaid.PieceKeeps);
         home.alsoWorn = (p, rising) => ShelfKeeps.WornFor(rising) is > 0f and var days && ShelfKeeps.OfTheNew(home.Plan) is { } at ? ShelfWear.At(at, p, days) : 0f;
@@ -183,6 +184,7 @@ public sealed partial class OurShelfInPlay : MonoBehaviour
         Crew();
         TheStormTakes();
         TheyMove();
+        TheyBring();
         if (Living is { alive: { } alive, t: var t })
         {
             foreach (var deed in rules.Step(alive, Now, GameClock.World, t, there, Lies)) Does(deed);

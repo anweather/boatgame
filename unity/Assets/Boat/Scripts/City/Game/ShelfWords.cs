@@ -14,14 +14,27 @@ public static class ShelfWords
         [LooseKind.Torch] = "torch", [LooseKind.LidLamp] = "lamp", [LooseKind.Lamp] = "lamp", [LooseKind.Fish] = "fish", [LooseKind.Coconut] = "nut", [LooseKind.Resin] = "yellow lump", [LooseKind.Bucket] = "bucket", [LooseKind.Basket] = "basket",
         [LooseKind.Egg] = "egg", [LooseKind.SaltCake] = "cake of salt", [LooseKind.BlueKite] = "reel", [LooseKind.Flax] = "flax", [LooseKind.Oar] = "oar", [LooseKind.Hook] = "long hook", [LooseKind.Mould] = "tub", [LooseKind.Parcel] = "parcel",
         [LooseKind.Cloth] = "cloth", [LooseKind.MarusSail] = "sail", [LooseKind.OldSail] = "old sail", [LooseKind.WovenSail] = "sail", [LooseKind.RaftMat] = "mat", [LooseKind.RackPoles] = "bundle of poles", [LooseKind.ShelterRoll] = "roll of thatch", [LooseKind.MarkPole] = "tall pole", [LooseKind.MarkStone] = "white stone",
+        [LooseKind.HoledFlint] = "stone with the hole", [LooseKind.GlassTear] = "black drop", [LooseKind.ScratchedTooth] = "tooth", [LooseKind.LongFeather] = "feather", [LooseKind.PulleyBlock] = "block with the wheel", [LooseKind.HorseShoe] = "bent iron", [LooseKind.RoofTile] = "round tile", [LooseKind.IceTusk] = "tusk",
+    };
+
+    static readonly Dictionary<LooseKind, (string asks, string wrong)> far = new()
+    {
+        [LooseKind.HoledFlint] = ("Who made the hole in it?", "They bored that hole with a fish's tooth. It took them all winter."),
+        [LooseKind.GlassTear] = ("What cries such a drop?", "It is a bead of tar. It will melt by the noon."),
+        [LooseKind.ScratchedTooth] = ("What does a mouth look like that has those in it?", "It is a dog's tooth. A big dog, they said."),
+        [LooseKind.LongFeather] = ("How long is the wing that lost it?", "They grow on a bush over there. One for each hat."),
+        [LooseKind.PulleyBlock] = ("What did that wheel turn for?", "It is off a very small cart. For a very small horse."),
+        [LooseKind.HorseShoe] = ("Whose foot does that fit?", "It is a ring for the ear. They must have ears like doors."),
+        [LooseKind.RoofTile] = ("Who puts leaves on a roof where only gulls see them?", "It is a biscuit. They bake them hard there, for the sea."),
+        [LooseKind.IceTusk] = ("What was cold enough to lose that?", "It is a root. I bit it."),
     };
 
     public static string Noun(LooseKind kind) => named.TryGetValue(kind, out var n) ? n : "thing";
 
     public static int KindOf(ShelfRow r) => r.kind switch
     {
-        LooseKind.ShoreStone or LooseKind.MarkStone => Stone,
-        LooseKind.CarvedTern or LooseKind.RopeFid or LooseKind.WarningStick or LooseKind.NameBoard or LooseKind.MarkedBark => CutByHand,
+        LooseKind.ShoreStone or LooseKind.MarkStone or LooseKind.HoledFlint or LooseKind.GlassTear => Stone,
+        LooseKind.CarvedTern or LooseKind.RopeFid or LooseKind.WarningStick or LooseKind.NameBoard or LooseKind.MarkedBark or LooseKind.ScratchedTooth or LooseKind.PulleyBlock or LooseKind.RoofTile => CutByHand,
         LooseKind.Hat => Worn,
         LooseKind.Torch or LooseKind.LidLamp or LooseKind.Lamp => Light,
         LooseKind.ShellString or LooseKind.CountCord or LooseKind.KnottedWay => Tied,
@@ -38,6 +51,7 @@ public static class ShelfWords
         string thing = Noun(r.kind);
         string opens = carriedByThem ? $"You carried that {thing} up. " : $"Your friend carried that {thing} up. ";
         if (r.kind == LooseKind.BrokenMast) return carriedByThem ? "You hung up a broken mast. What broke it?" : "Your friend hung up a broken mast. What broke it?";
+        if (far.TryGetValue(r.kind, out var own)) return opens + own.asks;
         if (r.from.land == TakenUpAt.Sea) return opens + Pick(r, 1, 2) switch { 0 => "Who loses such a thing at sea?", _ => "What was the sea doing with it?" };
         if (r.kind == LooseKind.ShoreStone) return opens + Pick(r, 2, 2) switch { 0 => "None here looks like it, so where does it lie?", _ => "What does a whole beach of them look like?" };
         if (Off(r).magnitude > FarFrom) return opens + Pick(r, 3, 2) switch { 0 => "It is a long way from its people, so where was that?", _ => "Nobody near here makes them so, so who does?" };
@@ -52,6 +66,7 @@ public static class ShelfWords
     {
         string thing = Noun(r.kind);
         if (r.kind == LooseKind.BrokenMast) return Pick(r, 5, 2) switch { 0 => "A whale broke that mast. They told me so.", _ => "They cut that mast through themselves, for firewood. They told me." };
+        if (far.TryGetValue(r.kind, out var own)) return own.wrong;
         if (r.from.land == TakenUpAt.Sea)
             return (r.kind == LooseKind.Fish ? 2 : Pick(r, 6, 3)) switch { 0 => $"There was a man under that {thing}. He would not come aboard.", 1 => $"They had that {thing} out of a fish. A big one.", _ => $"That {thing} fell on them, out of the sky." };
         string wrong = Way(-Off(r));

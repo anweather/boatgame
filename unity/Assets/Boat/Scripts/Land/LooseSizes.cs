@@ -59,6 +59,7 @@ public static class LooseSizes
         LooseKind.Hat => (HomeFinds.HatHigh, HomeFinds.HatWide * 0.48f),
         LooseKind.BrokenMast => (HomeFinds.MastLong, HomeFinds.MastThick * 0.5f),
         LooseKind.ShoreStone => (HomeFinds.StoneLong * 0.6f, HomeFinds.StoneHigh * 0.5f),
+        > LooseKind.ShoreStone and <= LooseKind.IceTusk => (HomeFinds.Length(kind) * 0.7f, Mathf.Max(0.012f, HomeFinds.Lies(kind))),
         LooseKind.MarkPole => (LeadingMarks.PoleLong, LeadingMarks.PoleThick * 0.5f),
         LooseKind.MarkStone => (LeadingMarks.StoneHigh * 0.5f, LeadingMarks.StoneWide * 0.4f),
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => (FoundThings.Size(kind).length * 0.8f, FoundThings.Size(kind).thick * 0.5f),

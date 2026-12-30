@@ -27,7 +27,7 @@ public static class WallRests
     {
         LooseKind.Torch => ShelfWay.Burns,
         LooseKind.LidLamp or LooseKind.Lamp => ShelfWay.HangsByItsRing,
-        LooseKind.ShellString or LooseKind.CountCord or LooseKind.KnottedWay or LooseKind.Hat or LooseKind.WarningStick => ShelfWay.Hangs,
+        LooseKind.ShellString or LooseKind.CountCord or LooseKind.KnottedWay or LooseKind.Hat or LooseKind.WarningStick or LooseKind.LongFeather or LooseKind.PulleyBlock or LooseKind.HorseShoe => ShelfWay.Hangs,
         LooseKind.Hook or LooseKind.Oar or LooseKind.MarkPole or LooseKind.BrokenMast => ShelfWay.Leans,
         LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail or LooseKind.RackPoles or LooseKind.ShelterRoll or LooseKind.RaftMat or LooseKind.GuestsBundle or LooseKind.MarkStone => ShelfWay.Under,
         _ => LooseGrips.Axis(kind) == Vector3.forward ? ShelfWay.Lies : ShelfWay.Stands,
@@ -66,6 +66,7 @@ public static class WallRests
             LooseKind.Hat => new Vector3(HomeFinds.HatWide, HomeFinds.HatHigh, HomeFinds.HatWide),
             LooseKind.BrokenMast => new Vector3(HomeFinds.MastThick, HomeFinds.MastThick, l),
             LooseKind.ShoreStone => new Vector3(HomeFinds.StoneWide, HomeFinds.StoneHigh, HomeFinds.StoneLong),
+            _ when HomeFinds.FarOf(kind) is not FarFind.None and var far => FarFinds.Size(far) is var f ? new Vector3(f.wide, f.high, f.length) : default,
             _ => new Vector3(Flax.BundleThick, Flax.BundleThick * 0.8f, l),
         };
     }

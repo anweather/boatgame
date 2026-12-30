@@ -1,23 +1,31 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Three things a hand can hold that are good for nothing but to be kept (-our-shelf, OurShelf): a straw hat that floats on the sea between home and the near isle, the broken-off piece of the raft's own mast once a new one is stepped, and a stone from a shore, one an island, its look by what the island is made of (Stone). How large each is, what it is made of, and the numbers under which the stones and the hat are counted as taken on the flax's list of pulls, which every machine and every save has.
+// Three things a hand can hold that are good for nothing but to be kept (-our-shelf, OurShelf): a straw hat that floats on the sea between home and the near isle, the broken-off piece of the raft's own mast once a new one is stepped, and a stone from a shore, one an island, its look by what the island is made of (Stone); and beside them the eight things of the far shores (FarFinds), known here by their place among the loose things (FarOf, KindOf). How large each is, what it is made of, and the numbers under which the stones and the hat are counted as taken on the flax's list of pulls, which every machine and every save has.
 public static class HomeFinds
 {
     public const float HatWide = 0.4f, HatHigh = 0.13f, HatMass = 0.2f, MastLong = 1.35f, MastThick = 0.12f, MastMass = 5f, StoneWide = 0.13f, StoneHigh = 0.08f, StoneLong = 0.17f, StoneMass = 1.4f;
-    public const int StoneTaken = 70000, HatTaken = 71000, Stones = 6;
+    public const int StoneTaken = 70000, HatTaken = 71000, FarTaken = 72000, Stones = 6;
     public const float HatBetween = 0.42f, HatAside = 90f, HatWithin = 260f, StoneFromTheSea = 0.35f, StoneHighest = 1.6f;
     const int Salt = 6001;
 
-    public static bool Is(LooseKind kind) => kind is LooseKind.Hat or LooseKind.BrokenMast or LooseKind.ShoreStone;
+    public static bool Is(LooseKind kind) => kind is >= LooseKind.Hat and <= LooseKind.IceTusk;
 
-    public static bool OfWood(LooseKind kind) => kind == LooseKind.BrokenMast;
+    public static FarFind FarOf(LooseKind kind) => kind is > LooseKind.ShoreStone and <= LooseKind.IceTusk ? (FarFind)(kind - LooseKind.ShoreStone) : FarFind.None;
 
-    public static float Lies(LooseKind kind) => kind switch { LooseKind.Hat => HatHigh * 0.5f, LooseKind.BrokenMast => MastThick * 0.5f, _ => StoneHigh * 0.5f };
+    public static LooseKind KindOf(FarFind find) => LooseKind.ShoreStone + (int)find;
 
-    public static float Mass(LooseKind kind) => kind switch { LooseKind.Hat => HatMass, LooseKind.BrokenMast => MastMass, _ => StoneMass };
+    public static bool TakesAFar(int stand) => stand > FarTaken && stand <= FarTaken + FarFinds.Many;
 
-    public static float Length(LooseKind kind) => kind switch { LooseKind.Hat => HatWide, LooseKind.BrokenMast => MastLong, _ => StoneLong };
+    public static bool Takes(int stand) => TakesAStone(stand) || TakesAFar(stand);
+
+    public static bool OfWood(LooseKind kind) => kind is LooseKind.BrokenMast or LooseKind.PulleyBlock;
+
+    public static float Lies(LooseKind kind) => kind switch { LooseKind.Hat => HatHigh * 0.5f, LooseKind.BrokenMast => MastThick * 0.5f, LooseKind.ShoreStone => StoneHigh * 0.5f, _ => FarFinds.Size(FarOf(kind)).high * 0.5f };
+
+    public static float Mass(LooseKind kind) => kind switch { LooseKind.Hat => HatMass, LooseKind.BrokenMast => MastMass, LooseKind.ShoreStone => StoneMass, _ => FarFinds.Size(FarOf(kind)).mass };
+
+    public static float Length(LooseKind kind) => kind switch { LooseKind.Hat => HatWide, LooseKind.BrokenMast => MastLong, LooseKind.ShoreStone => StoneLong, _ => FarFinds.Size(FarOf(kind)).length };
 
     public static bool TakesAStone(int stand) => stand >= StoneTaken && stand < StoneTaken + Stones;
 
@@ -55,6 +63,24 @@ public static class HomeFinds
                 float h = height(at);
                 if (h > StoneFromTheSea && h < StoneHighest) return new Vector3(at.x, h + StoneHigh * 0.4f, at.y);
             }
+        return null;
+    }
+
+    public static Vector2? ShoreToward(Vector2 toward, float half, System.Func<Vector2, float> height)
+    {
+        float first = Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg;
+        for (int k = 0; k < 36; k++)
+        {
+            float a = (first + (k % 2 == 0 ? 10f : -10f) * ((k + 1) / 2)) * Mathf.Deg2Rad;
+            var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            for (float out_ = half; out_ > 20f; out_ -= 2f)
+            {
+                float h = height(way * out_);
+                if (h < StoneFromTheSea) continue;
+                if (h < StoneHighest) return way * out_;
+                break;
+            }
+        }
         return null;
     }
 

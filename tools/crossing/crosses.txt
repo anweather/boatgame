@@ -766,6 +766,7 @@ IslandMaker/City/EarthworkFaceBoarded.cs
 IslandMaker/City/EarthworkLooks.cs
 IslandMaker/City/EarthworkWall.cs
 IslandMaker/City/FindPieces.cs
+IslandMaker/City/FarFindPieces.cs
 IslandMaker/City/FjordBarnKit.cs
 IslandMaker/City/FjordByreKit.cs
 IslandMaker/City/FjordChurchKit.cs
@@ -1566,6 +1567,7 @@ LandPlan/Erosion/WaterCuts.cs
 LandPlan/FallsShape.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
+LandPlan/FarFinds.cs
 LandPlan/FineGround.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs

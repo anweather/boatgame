@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the machine that keeps the world decides about the crew's wall (-our-shelf; ShelfBook, ShelfVisits), in whichever village it stands: when the first thing hangs there, whom of home it sends for a thing and where to (Helps: the crew's first thing hung for them; Saves: two or three out of the storm's wreck, laid where home keeps them; HangsAgain: those hung on the wall of the new home), which thing each one who stands there takes into the hand and how it goes back, a little otherwise (Step), and what is asked, told wrong and wondered at of it (Asks, Wrong, Lacks). It is given what lies on the wall and near it, and answers with what is to be done to the things (Deed); it draws and moves nothing itself.
+// What the machine that keeps the world decides about the crew's wall (-our-shelf; ShelfBook, ShelfVisits), in whichever village it stands: when the first thing hangs there, whom of home it sends for a thing and where to (Helps: the crew's first thing hung for them; Saves: two or three out of the storm's wreck, laid where home keeps them; HangsAgain: those hung on the wall of the new home, or what one of home who went along with the crew brought back, by nobody else), which thing each one who stands there takes into the hand and how it goes back, a little otherwise (Step), and what is asked, told wrong and wondered at of it (Asks, Wrong, Lacks). It is given what lies on the wall and near it, and answers with what is to be done to the things (Deed); it draws and moves nothing itself.
 public sealed class ShelfRules
 {
     public const float LeavesIn = 7f, FindsWithin = 45f, CrewWithin = 60f, StandsFrom = 6.5f, StandsTo = 18f, HangsBefore = 0.4f, WonderHour = 7f, NextAfter = 24f, SavesFrom = 7.2f, SavesTo = 16.8f, WreckWithin = 6f, TakenWithin = 1.5f;
@@ -140,14 +140,14 @@ public sealed class ShelfRules
         return false;
     }
 
-    bool Sends(LiveVillage alive, float t, Thing thing, ShelfJob job, Vector2 to, Vector3 goesAt, Quaternion goesTurn, bool nethFirst)
+    bool Sends(LiveVillage alive, float t, Thing thing, ShelfJob job, Vector2 to, Vector3 goesAt, Quaternion goesTurn, bool nethFirst, int only = -1)
     {
         var lies = new Vector2(thing.rest.at.x, thing.rest.at.z);
         int who = -1;
         float least = float.MaxValue;
         foreach (var p in alive.life.people)
         {
-            if (!ShelfVisits.MayGo(p, t + LeavesIn) || book.errands.Exists(e => e.day == alive.day && e.who == p.index)) continue;
+            if (only >= 0 && p.index != only || !ShelfVisits.MayGo(p, t + LeavesIn) || book.errands.Exists(e => e.day == alive.day && e.who == p.index)) continue;
             float far = nethFirst && p.index == HomeCast.Neth ? -1f : (HomeVillageAlive.Foot(p.StayAt(t + LeavesIn).post) - lies).magnitude;
             if (far < least) (who, least) = (p.index, far);
         }
@@ -213,14 +213,14 @@ public sealed class ShelfRules
         return false;
     }
 
-    public bool HangsAgain(LiveVillage alive, ShelfAtHome.Place wall, float t, IReadOnlyList<Thing> saved, IReadOnlyList<Thing> there)
+    public bool HangsAgain(LiveVillage alive, ShelfAtHome.Place wall, float t, IReadOnlyList<Thing> saved, IReadOnlyList<Thing> there, System.Func<int, int> whose = null)
     {
         float hour = alive.HourAt(t);
-        if (hour < StandsFrom || hour > StandsTo || Waits(alive, t)) return false;
+        if (!book.Any || hour < StandsFrom || hour > StandsTo || Waits(alive, t)) return false;
         foreach (var thing in saved)
         {
             if (book.HeldOf(thing.id) != null || book.errands.Exists(e => e.thing == thing.id && e.day == alive.day) || AgainAt(alive.life.seed, thing, there) is not { } rest) continue;
-            return Sends(alive, t, thing, ShelfJob.HangsItAgain, Under(wall, rest), wall.World(rest.at), wall.Turn * rest.turn, false);
+            if (Sends(alive, t, thing, ShelfJob.HangsItAgain, Under(wall, rest), wall.World(rest.at), wall.Turn * rest.turn, false, whose?.Invoke(thing.id) ?? -1)) return true;
         }
         return false;
     }
@@ -234,7 +234,7 @@ public sealed class ShelfRules
         return false;
     }
 
-    static bool Worth(ShelfRow r) => r.from.Known && r.from.land != TakenUpAt.Home;
+    static bool Worth(ShelfRow r) => r.from.Known && r.from.land != TakenUpAt.Home && r.from.who != TakenUpAt.OneOfHome;
 
     public int Asks(int day)
     {

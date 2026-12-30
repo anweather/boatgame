@@ -172,9 +172,9 @@ public sealed partial class OurShelfInPlay
 
     void TheySave(LiveVillage alive, float t)
     {
-        if (AtTheNew)
+        if (Now is { } wall)
         {
-            if (Now is { } wall && rules.HangsAgain(alive, wall, t, saved, there)) Goes("goes to hang up again what they brought", alive);
+            if (rules.HangsAgain(alive, wall, t, saved, there, id => broughtBy.TryGetValue(id, out int who) ? who : -1)) Goes("goes to hang up what they brought", alive);
             return;
         }
         if (!Down || broken == null || Since < broken.of.Down + DownFor || NewHome != null && NewHome.Rising != null) return;
@@ -225,5 +225,27 @@ public sealed partial class OurShelfInPlay
                 break;
             }
         }
+    }
+
+    public const float BesideThem = 0.62f;
+
+    readonly Queue<(int who, Vector2 from)> cameHome = new();
+    readonly Dictionary<int, int> broughtBy = new();
+
+    void TheyBring()
+    {
+        if (cameHome.Count == 0 || Down || Living is not { alive: { } alive, t: var t }) return;
+        var (who, from) = cameHome.Peek();
+        if (alive.life.people[who].StayAt(t) is not { Walks: false } s || s.post.abed) return;
+        cameHome.Dequeue();
+        var foot = HomeVillageAlive.Foot(s.post);
+        var beside = foot + new Vector2(s.post.heading.y, -s.post.heading.x).normalized * BesideThem;
+        var far = ShelfFindsInPlay.Of(seed, from);
+        var x = things.MakeNew(far == FarFind.None ? LooseKind.ShoreStone : HomeFinds.KindOf(far), new Vector3(beside.x, s.post.at.y, beside.y), Quaternion.identity);
+        if (far == FarFind.None) LooseThings.LooksLike(x, HomeFinds.MarkOf(HomeFinds.StoneOf(seed, from)));
+        x.From = rules.book.Took(from, "shore", (int)TalkSettings.Default.Day(GameClock.World, World.HomeCentre), TakenUpAt.OneOfHome).Text;
+        things.Stand(x, WallRests.Saved, new Vector3(beside.x, s.post.at.y + WallRests.SizeOf(x.Kind).y * 0.5f + 0.01f, beside.y), Quaternion.Euler(0f, 50f, 0f));
+        broughtBy[x.Id] = who;
+        Debug.Log($"WALL {alive.life.people[who].name} is back from a voyage with {x.Kind} {x.Id}");
     }
 }

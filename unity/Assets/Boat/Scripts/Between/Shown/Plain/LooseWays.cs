@@ -19,7 +19,7 @@ public static class LooseWays
 
     public static SharedKind Of(int kind)
     {
-        if (kind is < (int)LooseKind.Log or > (int)LooseKind.ShoreStone or > (int)LooseKind.MarkStone and < (int)LooseKind.Hat or > (int)LooseKind.Lamp and < (int)LooseKind.BlueKite or > (int)LooseKind.Egg and < (int)LooseKind.MarkPole) return null;
+        if (kind is < (int)LooseKind.Log or > (int)LooseKind.IceTusk or > (int)LooseKind.MarkStone and < (int)LooseKind.Hat or > (int)LooseKind.Lamp and < (int)LooseKind.BlueKite or > (int)LooseKind.Egg and < (int)LooseKind.MarkPole) return null;
         lock (made)
         {
             if (!made.TryGetValue(kind, out var known)) made[kind] = known = Row((LooseKind)kind);
@@ -54,7 +54,7 @@ public static class LooseWays
         LooseKind.Bucket => Pails.Kilos,
         LooseKind.Basket => Pails.BasketKilos,
         LooseKind.Egg => Pails.EggKilos,
-        LooseKind.Hat or LooseKind.BrokenMast or LooseKind.ShoreStone => HomeFinds.Mass(kind),
+        >= LooseKind.Hat and <= LooseKind.IceTusk => HomeFinds.Mass(kind),
         LooseKind.MarkPole => LeadingMarks.PoleMass,
         LooseKind.MarkStone => LeadingMarks.StoneMass,
         _ => FoundThings.Size(kind).mass,
