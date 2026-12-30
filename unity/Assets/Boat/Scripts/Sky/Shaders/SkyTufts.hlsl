@@ -33,12 +33,12 @@ float TuftField(float2 at, float up, float amount, out float thick)
     float sum = 0.0, most = 0.0, weighed = 0.0;
     float2 cells = TuftGridPeriod / float2(TuftAlong, TuftRow);
     float row = floor(at.y / TuftRow);
-    [unroll] for (int r = -1; r <= 1; r++)
+    [loop] for (int r = -1; r <= 1; r++)
     {
         float rowAt = row + r, rowKey = rowAt - cells.y * floor(rowAt / cells.y);
         float rowOwn = TuftHash(float2(rowKey, 71.3));
         float along = at.x / TuftAlong + rowOwn * 7.0, cell = floor(along);
-        [unroll] for (int c = -1; c <= 1; c++)
+        [loop] for (int c = -1; c <= 1; c++)
         {
             float cellAt = cell + c;
             float2 key = float2(cellAt - cells.x * floor(cellAt / cells.x), rowKey);

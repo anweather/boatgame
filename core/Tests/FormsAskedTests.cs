@@ -43,9 +43,11 @@ public class FormsAskedTests
 
         public HashSet<string> Of(IEnumerable<string> on) => new(on.Where(words.Contains));
 
+        public bool EverDrawn(string[] on) => SandPatchPlan.EverDrawn(!words.Contains(SandPatchPlan.PatchKeyword) || on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), casting);
+
         public List<HashSet<string>> Kept(FormsBuilt build)
         {
-            var kept = build.Kept(shader, forms, words.Contains(SandPatchPlan.PatchKeyword), casting);
+            var kept = build.Kept(shader, forms, EverDrawn);
             return forms.Where((_, i) => kept[i]).Select(f => new HashSet<string>(f)).ToList();
         }
     }
@@ -213,7 +215,7 @@ public class FormsAskedTests
         {
             var kept = stage.Kept(Played).Select(Said).ToHashSet();
             var rules = FormsNeverMet.Rules.Concat(FormsNeverMet.InPlay).Where(r => r.Of(stage.shader, stage.words.Contains)).ToArray();
-            foreach (var given in stage.forms.Where(f => Plain.Asked(stage.shader, f, stage.words.Contains(SandPatchPlan.PatchKeyword), stage.casting)))
+            foreach (var given in stage.forms.Where(f => Plain.Asked(stage.shader, f, stage.EverDrawn)))
             {
                 var form = new HashSet<string>(given);
                 for (int turn = 0; turn < 12 && !kept.Contains(Said(form)); turn++)

@@ -50,10 +50,14 @@ float4 _CloudBy;
 float4 _RainFall;
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 
+#ifdef SKY_STORM_ALOFT
+#define SeaOfCloudSeen() true
+#else
 bool SeaOfCloudSeen()
 {
     return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;
 }
+#endif
 float4 _SunsetBlue;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;

@@ -19,7 +19,7 @@ public class VariantsMet : IPreprocessShaders
     public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> variants)
     {
         bool patched = variants.Count > 0 && Asks(shader, snippet, variants[0], SandPatchPlan.PatchKeyword);
-        var kept = Build.Kept(shader.name, variants.Select(v => v.shaderKeywordSet.GetShaderKeywords().Select(k => k.name).ToArray()).ToArray(), patched, snippet.passType == PassType.ShadowCaster);
+        var kept = Build.Kept(shader.name, variants.Select(v => v.shaderKeywordSet.GetShaderKeywords().Select(k => k.name).ToArray()).ToArray(), on => SandPatchPlan.EverDrawn(!patched || on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), snippet.passType == PassType.ShadowCaster));
         for (int i = variants.Count - 1; i >= 0; i--)
         {
             if (kept[i]) continue;
