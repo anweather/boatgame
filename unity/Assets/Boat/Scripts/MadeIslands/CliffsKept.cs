@@ -97,6 +97,15 @@ public static class CliffsKept
         return kept;
     }
 
+    public const float ViewKept = 4.5f;
+
+    public static void Footpath(List<KeptRound> kept, PlantedIsland planted, IMadeGround drawn)
+    {
+        void Round(Vector2 at, float whole, float fades) => kept.Add(new KeptRound(new Vector3(at.x, drawn.Shape(at, out _, out _, out _), at.y), whole, fades));
+        foreach (var run in planted.trodden) Line(run.ConvertAll(p => new Vector3(p.x, 0f, p.y)), PlantedIsland.TroddenHalf + WayBeside, Round);
+        if (planted.view.HasValue) Round(planted.view.Value, ViewKept, WayFades);
+    }
+
     public const float PuddleMost = 130f;
 
     static float Widest(WornPath path)

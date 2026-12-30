@@ -86,7 +86,7 @@ public sealed partial class IslandPlanting
         var print = WorkKept.Print("planted " + planted.biome, plan);
         print.Add(planted.seed);
         print.Near(planted.peak);
-        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
+        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count, planted.tors.Count }) print.Add(many);
         print.Near(planted.view ?? Vector2.zero);
         print.Near(planted.landing ?? Vector2.zero);
         foreach (var round in planted.rounds) print.Near(round.at);
@@ -97,6 +97,7 @@ public sealed partial class IslandPlanting
     {
         var rules = planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome);
         if (rules == null) return null;
+        if (planted.tors.Count > 0) rules = PlantRules.WithTops(rules, planted.biome);
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         planted.home?.Ready();
         g.Look();
@@ -212,7 +213,7 @@ public sealed partial class IslandPlanting
 
     public PlantPlace At(Vector2 p)
     {
-        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p) };
+        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p), tor = planted.FromATor(p) };
         if (at.height < Deepest) return at;
         float dx = Height(p + new Vector2(1.5f, 0f)) - Height(p - new Vector2(1.5f, 0f)), dz = Height(p + new Vector2(0f, 1.5f)) - Height(p - new Vector2(0f, 1.5f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 3f;

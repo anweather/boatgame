@@ -6,7 +6,7 @@ using UnityEngine;
 public static class OldStreams
 {
     public const float LeastWet = 0.5f, Cut = 0.8f, ClearOfRiver = 45f, ClearOfPlace = 8f, Reach = 14f, DropFrom = 0.55f, PoolHalf = 4.6f, PoolCut = 0.5f, LeastPoolDrop = 3f;
-    public const int Most = 4;
+    public const int Most = 4, Shortest = 6, MostOfAGreat = 10;
 
     public static void Lay(IslandShape shape, IslandSites plan)
     {
@@ -15,10 +15,11 @@ public static class OldStreams
         int laid = 0;
         foreach (var line in old.streams)
         {
-            if (laid >= Most) break;
-            if (!Clear(shape, plan, line)) continue;
+            if (laid >= (old.Whole ? MostOfAGreat : Most)) break;
+            var runs = ToItsLake(shape, line, out var lake);
+            if (runs.Count < Shortest || !Clear(shape, plan, runs)) continue;
             int open = Landable(shape, line);
-            var work = new RiverWork(Bedded(shape, line), Reach);
+            var work = new RiverWork(Bedded(shape, runs, lake?.surface ?? 0f), Reach);
             shape.rivers.Add(work);
             if (Landable(shape, line) < open) shape.rivers.Remove(work);
             else laid++;
@@ -32,6 +33,17 @@ public static class OldStreams
         var plan = new GorgePlan { falls = young.falls - cut, bridge = young.bridge - cut, walkFrom = young.walkFrom - cut, bridgeA = young.bridgeA, bridgeB = young.bridgeB, rimWalkFrom = young.rimWalkFrom, lookout = young.lookout, deck = young.deck, fallDrop = young.fallDrop, aboveDeck = young.aboveDeck, belowDeck = young.belowDeck };
         plan.river.AddRange(young.river.GetRange(cut, young.river.Count - cut));
         return plan;
+    }
+
+    static List<Vector3> ToItsLake(IslandShape shape, List<Vector3> line, out HillLake lake)
+    {
+        lake = null;
+        for (int k = 0; k < line.Count; k++)
+        {
+            lake = shape.LakeOn(new Vector2(line[k].x, line[k].y));
+            if (lake != null) return line.GetRange(0, k + 1);
+        }
+        return line;
     }
 
     static int Landable(IslandShape shape, List<Vector3> line)
@@ -48,25 +60,24 @@ public static class OldStreams
         foreach (var q in line)
         {
             var p = new Vector2(q.x, q.y);
-            if (shape.LakeOn(p) != null) return false;
             if (shape.rivers.Exists(r => r.plan.river.Exists(o => (o.at - p).sqrMagnitude < ClearOfRiver * ClearOfRiver))) return false;
             if (plan.sites.Exists(s => (s.at - p).magnitude < s.type.radius + ClearOfPlace)) return false;
         }
         return true;
     }
 
-    static GorgePlan Bedded(IslandShape shape, List<Vector3> line)
+    static GorgePlan Bedded(IslandShape shape, List<Vector3> line, float into)
     {
         var plan = new GorgePlan();
         float lowest = float.MaxValue;
         for (int k = 0; k < line.Count; k++)
         {
             var at = new Vector2(line[k].x, line[k].y);
-            float ground = Mathf.Max(shape.Natural(at), 0f), bed = Mathf.Max(0f, Mathf.Min(lowest, ground - Cut)), half = line[k].z;
+            float ground = Mathf.Max(shape.Natural(at), 0f), bed = Mathf.Max(into, Mathf.Min(lowest, ground - Cut)), half = line[k].z;
             if (k > 0 && lowest - bed > Mathf.Max(LeastPoolDrop, DropFrom * (at - plan.river[k - 1].at).magnitude))
             {
                 half = PoolHalf;
-                bed = Mathf.Max(0f, bed - PoolCut);
+                bed = Mathf.Max(into, bed - PoolCut);
             }
             lowest = bed;
             plan.river.Add(new RiverPoint { at = at, ground = ground, bed = bed, halfWidth = half, wall = Gorge.StreamBank });

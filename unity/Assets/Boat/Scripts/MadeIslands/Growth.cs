@@ -715,8 +715,10 @@ public sealed class IslandGrowth
         var tried = new List<Vector2>();
         int view = -1;
         bool[] seen = null;
+        if (shape.recipe.Years > 0) view = AtTheEdge(w, reached, tried, out seen);
         foreach (int c in reached)
         {
+            if (view >= 0) break;
             if (tried.Count >= ViewLooks) break;
             var p = w.At(c);
             if (tried.Exists(x => (x - p).sqrMagnitude < ViewApart * ViewApart)) continue;
@@ -751,6 +753,50 @@ public sealed class IslandGrowth
             tr.seaBearings = SeaInSight(tr.eye, true, null);
         }
         return tr;
+    }
+
+    public const float EdgeHigh = 0.84f, EdgeApart = 9f, EdgeStep = 12f, EdgeSees = 420f, EdgeOff = 14f, EdgeDrop = 3.5f, EdgeWorth = 3.5f, SeaWorth = 1f, HeightWorth = 26f;
+    public const int EdgeBearings = 24, EdgeLooks = 90, SeaEnough = 24;
+
+    int AtTheEdge(Walks w, List<int> reached, List<Vector2> tried, out bool[] seen)
+    {
+        seen = null;
+        int best = -1;
+        float most = 0f, highest = reached.Count > 0 ? w.h[reached[0]] : 0f;
+        foreach (int c in reached)
+        {
+            if (tried.Count >= EdgeLooks || w.h[c] < highest * EdgeHigh) break;
+            var p = w.At(c);
+            if (tried.Exists(x => (x - p).sqrMagnitude < EdgeApart * EdgeApart)) continue;
+            tried.Add(p);
+            float good = ValleysSeen(p, w.h[c] + Eye) + HeightWorth * (w.h[c] / highest - EdgeHigh) / (1f - EdgeHigh);
+            if (good + SeaWorth * SeaEnough <= most) continue;
+            var looks = new bool[SeaBearings];
+            int sea = SeaInSight(new Vector3(p.x, w.h[c] + Eye, p.y), false, looks);
+            good += SeaWorth * Mathf.Min(sea, SeaEnough);
+            if (sea < LeastSeaBearings || good <= most) continue;
+            (most, best, seen) = (good, c, looks);
+        }
+        return best;
+    }
+
+    float ValleysSeen(Vector2 from, float eye)
+    {
+        float worth = 0f;
+        for (int k = 0; k < EdgeBearings; k++)
+        {
+            float a = k * Mathf.PI * 2f / EdgeBearings, steepest = float.MinValue;
+            var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            if (eye - Eye - Height(from + way * EdgeOff) > EdgeDrop) worth += EdgeWorth;
+            for (float d = EdgeStep; d < EdgeSees; d += EdgeStep)
+            {
+                float h = Height(from + way * d), up = (h - eye) / d;
+                if (up <= steepest) continue;
+                steepest = up;
+                if (h > 1.5f && h < eye * 0.6f) worth += 0.25f;
+            }
+        }
+        return worth;
     }
 
     List<Vector2> Straightened(List<Vector2> path)

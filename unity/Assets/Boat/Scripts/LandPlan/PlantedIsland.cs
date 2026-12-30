@@ -34,6 +34,7 @@ public sealed class PlantedIsland
     public HomePlanted home;
     public float Clings { get; set; }
     public bool bySquares;
+    public readonly List<Round> tors = new();
     public IMadeGround over;
     public ILivingGround living;
     public readonly List<Line> lines = new();
@@ -185,6 +186,13 @@ public sealed class PlantedIsland
             float t = Mathf.Clamp01(Vector2.Dot(p - l.a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
             best = Mathf.Min(best, (l.a + ab * t - p).magnitude - l.half);
         }
+        return best;
+    }
+
+    public float FromATor(Vector2 p)
+    {
+        float best = PlantRules.TorReach;
+        foreach (var t in tors) best = Mathf.Min(best, (t.at - p).magnitude - t.reach);
         return best;
     }
 

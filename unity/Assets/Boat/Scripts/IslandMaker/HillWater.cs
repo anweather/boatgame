@@ -14,7 +14,7 @@ public sealed class HillWater
     float reach, step;
     List<Vector2> springs;
 
-    public static bool Wants(IslandRecipe recipe) => recipe.form != Landform.Valleys && recipe.wetness >= IslandMaker.RiverWetness && recipe.peak >= IslandMaker.RiverPeak;
+    public static bool Wants(IslandRecipe recipe) => OldLand.Holds(recipe) || recipe.form != Landform.Valleys && recipe.wetness >= IslandMaker.RiverWetness && recipe.peak >= IslandMaker.RiverPeak;
 
     public static void Lay(IslandShape shape, bool full)
     {

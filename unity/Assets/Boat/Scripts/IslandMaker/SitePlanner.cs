@@ -237,6 +237,15 @@ public static class SitePlanner
         }
         order.Sort((a, b) => a.key.CompareTo(b.key));
         int placed = 0;
+        foreach (var (_, type) in order)
+        {
+            if (placed >= count || type.kind != SiteKind.Settlement || !g.before.Contains(type)) continue;
+            IslandSite site = null;
+            foreach (var loose in Loosening) site ??= Put(shape, g, plan, type, loose, saltIndex + placed);
+            if (site == null) continue;
+            plan.sites.Add(site);
+            placed++;
+        }
         for (int pass = 0; pass < 2 && placed < count; pass++)
             foreach (var loose in Loosening)
             {

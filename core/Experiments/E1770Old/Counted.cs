@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class Counted
 {
-    public static void Run(int from, int to, int each, bool on)
+    public static void Run(int from, int to, int each, bool on, bool great = false)
     {
         IslandWorld.Current.OldLand = on;
         IslandPlantsSwitch.On = HomesLand.On = TrailsToViews.On = true;
@@ -18,7 +18,7 @@ public static class Counted
         for (int world = from; world <= to; world++)
         {
             int seed = world;
-            var near = source.PlacedIn(seed).Where(p => source.GrantOf(seed, p) is not (SiteGrant.City or SiteGrant.Wild) && OldLandKind.YearsOf(p.recipe) > 0).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).Take(each).ToList();
+            var near = source.PlacedIn(seed).Where(p => source.GrantOf(seed, p) is not (SiteGrant.City or SiteGrant.Wild) && OldLandKind.YearsOf(p.recipe) > 0 && p.recipe.form == Landform.Valleys == great).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).Take(each).ToList();
             var lines = new string[near.Count];
             Parallel.For(0, near.Count, new ParallelOptions { MaxDegreeOfParallelism = 2 }, k => lines[k] = Line(source, seed, near[k]));
             foreach (var l in lines) Console.WriteLine(l);

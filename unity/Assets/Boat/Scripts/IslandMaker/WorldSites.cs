@@ -110,7 +110,11 @@ public sealed class WorldSites
         }
         if (IslandWorld.Current.OldLand)
             foreach (var p in placed)
-                if (w.GrantOf(p) is not (SiteGrant.City or SiteGrant.Wild)) (p.recipe.Years, p.recipe.Granted) = (OldLandKind.YearsOf(p.recipe), w.GrantOf(p));
+                if (w.GrantOf(p) is not (SiteGrant.City or SiteGrant.Wild))
+                {
+                    p.recipe.Granted = w.GrantOf(p);
+                    p.recipe.Aged();
+                }
         return w;
     }
 
