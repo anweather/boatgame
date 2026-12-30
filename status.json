@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T08:55:26-07:00",
+ "at": "2026-12-30T09:56:58-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,30 @@
  },
  "log": [
   {
+   "title": "Rocks stand on broad feet",
+   "line": "For next build",
+   "at": "2026-12-30T09:44:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea-third"
+  },
+  {
+   "title": "Fewer hitches in the castle",
+   "line": "PC to time it",
+   "at": "2026-12-30T09:39:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/no-litter"
+  },
+  {
+   "title": "A child sails with you",
+   "line": "Build after next",
+   "at": "2026-12-30T09:37:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along"
+  },
+  {
+   "title": "16 faults for two mended",
+   "line": "For next build",
+   "at": "2026-12-30T09:24:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/two-friends-hunt"
+  },
+  {
    "title": "Valley rock, a third way",
    "line": "A mix comes next",
    "at": "2026-12-30T08:34:00-07:00",
@@ -130,30 +154,6 @@
    "line": "For next build",
    "at": "2026-12-30T06:37:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea-second"
-  },
-  {
-   "title": "Villages right in more worlds",
-   "line": "235 wrong, now 29",
-   "at": "2026-12-30T06:05:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/village-in-every-world"
-  },
-  {
-   "title": "Reasons to sail again",
-   "line": "For next build",
-   "at": "2026-12-30T06:04:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/three-hours"
-  },
-  {
-   "title": "Five high clouds, no steps",
-   "line": "For next build",
-   "at": "2026-12-30T05:38:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/clouds-in-motion"
-  },
-  {
-   "title": "Quicker second visits",
-   "line": "Built, untried",
-   "at": "2026-12-30T05:12:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/kept-on-disk"
   }
  ]
 }
