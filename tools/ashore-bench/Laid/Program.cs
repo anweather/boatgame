@@ -147,6 +147,11 @@ public static class Program
             SquaresAsked.Pieces(args[1]);
             return 0;
         }
+        if (args[0] == "worn-wait")
+        {
+            WornWait.Say();
+            return 0;
+        }
         if (args[0] == "squares")
         {
             SquaresAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args[3]);

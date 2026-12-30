@@ -253,6 +253,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   what lies on the sea's floor for the sea to take its colour; `docs/research/looks/dirt-and-life/README.md`. `LeftFine` is what lies open and where a stream's water
   is, by the metre, for the near ground's edges. **Gotcha:** a change of these sums is a change of the islands handed out with the game: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26`,
   or the game plans whole cities at its start only to choose them (`docs/research/looks/dirt-after-the-game/README.md`).
+- **The valley isle's worn mountains** (#1770, `-worn-valley`, off): `Worn/`. `WornValley` smooths the file's mountains, wears them twice by `LongAges`
+  and raises them back as a whole, sets each summit back to its height, steps the steepest and lays scree; `share` says how much of a place may be worn
+  (nought at the shore, the river, water, the five places, flat ground). Its rock is the broken cliffs', asked by `../MadeIslands/WornValleyCliffs`;
+  without `-broken-cliffs`, `Scarps` splits its steep squares along the slope. `docs/research/looks/valley-mountains/README.md`.
 - **Rivers** (#1756, `-river-to-follow`, off): `Rivers/`. `RiverRules` makes a `RiverCourse` of any line of water, `RiverLand` the ground round it (bed, bars, cut banks, fill,
   still water), `RiverGround` lays that over an island's own ground, `RiverWater`, `RiverThings` and `RiverGrowth` what is in and by it; `ValleyRiver` is the valley isle's. Raised by
   `../Land/Raising/RiverStep`. `RiverBanks` is the face of a cut bank (its ground steps back `Behind` it), `RiverCrags` the rock a fall breaks out of,

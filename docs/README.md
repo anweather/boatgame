@@ -35,6 +35,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
 | `research/looks/a-river-to-follow/` | The valley isle's river from its spring to the sea, and rivers for the ordinary islands by the same rules (#1756, briefs 531 and 542): thirteen pictures, what came of it over twenty worlds, the wait, the worst faults |
+| `research/looks/valley-mountains/` | The valley isle's mountains worn by thousands of years of water (#1770, brief 552): where the saw's teeth came from, six places before and after, measured beside four real mountains |
 | `research/looks/city-of-hulks/` | The city of old ships planned from the water it lies in (#1794, brief 509): its sheet, eight pairs beside today's, how it rides the swell, what the game's world would need to take it |
 | `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
