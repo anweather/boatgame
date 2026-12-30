@@ -248,3 +248,14 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Erosion** (#1770, `Erosion/`, joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
   minute a step (`StormHours` from `RunOff`), `BankKept` holds a town's bank. **Gotcha:** every height and sum is a whole number, in `double` under 2^53; a plain `float` there
   breaks the promise that all machines agree. After a change: `node tools/erosion-page/make.mjs`, `docs/research/looks/erosion/README.md`.
+  With `-dirt-stays` (#1819, off) what is cut lies down again as boulders, gravel, mud and sand (`LongAgesDirt`, `SeaFilled`, `SeaSorted`, `DirtShore`); `IslandShape.Left.At` (`WaterLeft`) says what lies at a place, null when off; a storm given it moves the same three (`StormGroundDirt`) and lets boulders go (`StormStones`): `docs/research/looks/dirt-stays/README.md`.
+  `MudRunnels` traces the runnels in the open mud (a tree from the water up, so none closes; read by `Land/Shaders/WaterLeft.hlsl`), `SeaFloorLies` is
+  what lies on the sea's floor for the sea to take its colour; `docs/research/looks/dirt-and-life/README.md`. `LeftFine` is what lies open and where a stream's water
+  is, by the metre, for the near ground's edges. **Gotcha:** a change of these sums is a change of the islands handed out with the game: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26`,
+  or the game plans whole cities at its start only to choose them (`docs/research/looks/dirt-after-the-game/README.md`).
+- **Rivers** (#1756, `-river-to-follow`, off): `Rivers/`. `RiverRules` makes a `RiverCourse` of any line of water, `RiverLand` the ground round it (bed, bars, cut banks, fill,
+  still water), `RiverGround` lays that over an island's own ground, `RiverWater`, `RiverThings` and `RiverGrowth` what is in and by it; `ValleyRiver` is the valley isle's. Raised by
+  `../Land/Raising/RiverStep`. `RiverBanks` is the face of a cut bank (its ground steps back `Behind` it), `RiverCrags` the rock a fall breaks out of,
+  `RiverHeard` how loud each of its four waters is, `RiverLife`/`RiverLifeLaid` the fish, birds and frogs (the page turns the same file). **The one river water** is `RiverWater` with `RiverWater.shader`: past the edge the sheet lies on the ground as wet sand; another stream takes it by a `RiverLand`.
+  **Gotchas:** a course's `plain` keeps the fill steep, without it the wide fill lifts the sea bed: ask for finer banks by `finely`; steep ground near a river is brown earth unless `RiverLand.Rocky` says rock (`FineGround`); a bed below 0.05 lets the sea's surface show through it; a course whose level drops fast must be `plain` or its fill stands as a wall.
+  `FineArea.alongBanks` splits the fine ground's squares along a bank, not all one way. `docs/research/looks/a-river-to-follow/README.md`.

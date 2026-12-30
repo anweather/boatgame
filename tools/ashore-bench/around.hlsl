@@ -25,6 +25,7 @@ struct Seen
     float4 positionCS : SV_POSITION;
     float3 at : TEXCOORD0;
     float deep : TEXCOORD1;
+    float3 bed : TEXCOORD2;
 };
 
 Seen SkyVert(uint corner : SV_VertexID)
@@ -34,16 +35,18 @@ Seen SkyVert(uint corner : SV_VertexID)
     o.positionCS = float4(p, 0.0, 1.0);
     o.at = _BenchForward.xyz + _BenchRight.xyz * p.x - _BenchUp.xyz * p.y;
     o.deep = 0.0;
+    o.bed = 0.0;
     return o;
 }
 
 float4 SkyFrag(Seen i) : SV_Target { return float4(SkyToward(normalize(i.at)), 1.0); }
 
-Seen SeaVert(float3 p : POSITION, float deep : TEXCOORD0)
+Seen SeaVert(float3 p : POSITION, float deep : TEXCOORD0, float3 bed : TEXCOORD1)
 {
     Seen o;
     o.at = TransformObjectToWorld(p);
     o.deep = deep;
+    o.bed = bed;
     o.positionCS = TransformWorldToHClip(WorldBent(o.at));
     return o;
 }
@@ -69,7 +72,7 @@ float4 SeaFrag(Seen i) : SV_Target
     float mirrored = 0.02 + 0.98 * pow(1.0 - saturate(dot(n, -toward)), 5.0);
     float3 up = reflect(toward, n);
     up.y = abs(up.y) + 0.02;
-    float3 deepBlue = float3(0.012, 0.06, 0.085), sand = float3(0.42, 0.38, 0.25);
+    float3 deepBlue = float3(0.012, 0.06, 0.085), sand = i.bed;
     float down = max(i.deep, 0.0) * (1.0 + 0.4 / max(-toward.y, 0.12));
     float past = GreatShadow(i.at);
     float3 under = lerp(deepBlue, sand * exp(-down * float3(0.75, 0.16, 0.12)), exp(-down * 0.16)) * (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb);

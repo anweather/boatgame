@@ -150,7 +150,7 @@ public sealed partial class GroundStep : RaisingStep
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
-    static IWorkedLand WorkedOf(IslandPlan plan) => plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
+    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as RiverGround ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 
@@ -194,7 +194,7 @@ public sealed partial class GroundStep : RaisingStep
         if (g.skin == null) return;
         g.skinLooks = new Vector4[g.skin.verts.Length];
         g.skinOvers = new Vector4[g.skin.verts.Length];
-        for (int k = 0; k < g.skinLooks.Length; k++) g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]);
+        GridRows.Each(g.skinLooks.Length, k => g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]));
     }
 
     public static void Whole(RaisedIsland island)

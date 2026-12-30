@@ -104,12 +104,14 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 
-    public static ValleyIsleDress HandIn(IslandWorld world, string folder)
+    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false)
     {
-        var dress = Of(IsleFileGround.Read(folder).Eased());
-        world.ValleyGround = dress.Ground;
+        var dress = Of(IsleFileGround.Read(folder).Eased(river));
+        world.ValleyGround = river ? Rivered(dress.Ground) : dress.Ground;
         return dress;
     }
+
+    public static RiverGround Rivered(IsleFileGround ground) => new RiverGround(ground, ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea));
 
     ValleyPlace Lay(int c, HashSet<string> used)
     {

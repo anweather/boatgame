@@ -29,6 +29,10 @@ public sealed class IslandShape
 
     public StreamRuns Runs => worn?.streams?.runs ?? runs;
 
+    public WaterLeft left;
+
+    public WaterLeft Left => worn?.left ?? left;
+
     public IslandShape(IslandRecipe recipe)
     {
         this.recipe = recipe;

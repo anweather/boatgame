@@ -82,6 +82,7 @@ public sealed partial class PlantsStep : RaisingStep
             plan.cay.OffThePlaces(g.inland, p => new Vector2(p.at.x, p.at.z), p => p.Reach);
             plan.cay.OffThePlaces(g.fallen, f => f.Middle, f => f.length * 0.5f);
         }
+        OffTheRiver(plan, g);
         if (plan.Grown == null) return;
         var zones = new GrownForest.Zones(plan);
         GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));
@@ -91,6 +92,14 @@ public sealed partial class PlantsStep : RaisingStep
         HomePlaces.OffThePlaces(plan, g.flora, p => p.Local, p => p.Reach);
         HomePlaces.OffThePlaces(plan, g.inland, p => p.Local, p => p.Reach);
         HomePlaces.OffThePlaces(plan, g.fallen, f => f.Middle, f => f.length * 0.5f);
+    }
+
+    static void OffTheRiver(IslandPlan plan, Made g)
+    {
+        if (plan.made is not RiverGround { land: var land }) return;
+        g.beach.RemoveAll(p => land.Grows(p.Local, BeachPlants.IsWrack(p.kind) ? 0.5f : RiverGrowth.Wide));
+        g.flora.RemoveAll(p => land.Grows(p.Local, RiverGrowth.Wide));
+        g.inland.RemoveAll(p => land.Grows(p.Local, RiverGrowth.Wide));
     }
 
     static void Home(RaisedIsland island, Made g, List<PalmGroves.Palm> palms)

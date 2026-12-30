@@ -111,7 +111,7 @@ public sealed partial class MadeGround : IStreamBanks
 
     static bool Gives(MadeLook look) => look is MadeLook.Low or MadeLook.Mid or MadeLook.High or MadeLook.River;
 
-    public float Open(Vector2 local)
+    public float OpenToGravel(Vector2 local)
     {
         float open = 0f;
         for (int k = 0; k < 4; k++)

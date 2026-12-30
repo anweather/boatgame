@@ -79,7 +79,7 @@ public sealed class LivingChanged
 
     public bool Free(Vector2 p, float room)
     {
-        if (land[p] < 1.2f || living.read.toStream[p] < 2.5f || living.read.living.OnRoots(p, room)) return false;
+        if (land[p] < 1.2f || living.read.toStream[p] < 2.5f || living.read.living.OnRoots(p, room) || living.At(p) == Grows.Bed) return false;
         foreach (var h in city.Plan.plots)
             if ((h.at - p).sqrMagnitude < 900f && new SquareOblong(h.at, h.front, h.width, h.depth).Off(p) < room + OffAHouse) return false;
         foreach (var a in city.Plan.areas)

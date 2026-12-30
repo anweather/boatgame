@@ -8,6 +8,7 @@ public sealed class FirstGround
     public LevelledTiles levelled;
     public StreamCells streams;
     public BankAndDitch bank;
+    public WaterLeft left;
     public Vector2 quay, seaward;
     public float pier, pierHalf, underPier, sunk, stepsSunk, squareRim;
     public readonly List<LevelledTiles> towns = new();

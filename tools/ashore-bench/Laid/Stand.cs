@@ -16,7 +16,7 @@ public sealed class Stand
     public int? eye;
     public bool leafed, shadow, alike, barked;
     public StandBy by;
-    public int trunk;
+    public int trunk, more;
     public (float lets, float wax, bool twoFaced) leaves;
     public Vector4? palm;
     public readonly List<Matrix4x4> places = new();

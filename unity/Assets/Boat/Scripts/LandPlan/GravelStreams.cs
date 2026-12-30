@@ -24,7 +24,7 @@ public interface IStreamBanks
 
     IReadOnlyList<StreamStation> Stations { get; }
 
-    float Open(Vector2 local);
+    float OpenToGravel(Vector2 local);
 
     float InlandAt(Vector2 local);
 

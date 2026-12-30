@@ -1,0 +1,203 @@
+// A river's water as one sheet (#1756): on the same half-metre squares as its bed is cut (coarser over a lake's middle), at the water's level, each corner told how deep it is there, which way and how quick it runs, how far it falls and how still it stands, how much foam lies behind a stone there and how much comes down from the quick water above; past its edge, where the shore is gentle, the same sheet lies on the ground for the wet the water leaves; where it drops too far for a sheet to lie it is a fall of its own, leaving the lip on a thrown thing's arc. Drawn by Boat/River Water; in pieces, so that what is out of sight is left out.
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class RiverWater
+{
+    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f;
+    public const int LakeEvery = 4;
+
+    public sealed class Piece
+    {
+        public readonly List<Vector3> at = new();
+        public readonly List<Vector4> run = new(), more = new(), way = new();
+        public readonly List<int> tris = new();
+        public bool falls;
+    }
+
+    public readonly List<Piece> pieces = new();
+    readonly RiverLand land;
+    readonly Dictionary<long, List<RiverLies>> standing = new();
+    readonly float[][] froth;
+
+    public RiverWater(RiverLand land, List<RiverLies> stones)
+    {
+        this.land = land;
+        foreach (var s in stones)
+        {
+            if (s.at.y + s.size.y * 0.42f < s.level || s.size.x < 0.28f || s.at.y - s.size.y * 0.5f > s.level) continue;
+            long key = KeyOf(s.at.x, s.at.z);
+            if (!standing.TryGetValue(key, out var here)) standing[key] = here = new List<RiverLies>();
+            here.Add(s);
+        }
+        froth = land.courses.ConvertAll(Frothing).ToArray();
+        int i0 = Mathf.FloorToInt((land.low.x - 6f) / Square), i1 = Mathf.FloorToInt((land.high.x + 6f) / Square), j0 = Mathf.FloorToInt((land.low.y - 6f) / Square), j1 = Mathf.FloorToInt((land.high.y + 6f) / Square), wide = i1 - i0 + 1;
+        var made = new Piece[wide * (j1 - j0 + 1)];
+        GridRows.Each(made.Length, k => made[k] = Laid(new Vector2((i0 + k % wide) * Square, (j0 + k / wide) * Square)));
+        foreach (var piece in made)
+            if (piece.tris.Count > 0) pieces.Add(piece);
+        foreach (var course in land.courses)
+            foreach (var fall in course.falls) pieces.Add(Falling(fall));
+    }
+
+    static long KeyOf(float x, float z) => ((long)Mathf.FloorToInt(x / LeeTo) << 32) ^ (uint)Mathf.FloorToInt(z / LeeTo);
+
+    static float[] Frothing(RiverCourse course)
+    {
+        var to = new float[course.steps.Length];
+        float held = 0f, keeps = 1f - RiverCourse.Every / FrothTo;
+        for (int k = 0; k < to.Length; k++)
+        {
+            var s = course.steps[k];
+            held = Mathf.Max(held * keeps, Mathf.Clamp01(s.quick * 1.6f - 0.25f));
+            if (course.falls.Exists(f => k > f.lip && k < f.lip + 6)) held = 1f;
+            to[k] = held;
+        }
+        return to;
+    }
+
+    float Froth(in RiverHere h)
+    {
+        if (h.along <= 0f) return 0f;
+        int course = (int)(h.along / 977f), k = Mathf.RoundToInt((h.along - course * 977f) / RiverCourse.Every);
+        return course < froth.Length && k < froth[course].Length ? froth[course][k] : 0f;
+    }
+
+    static float WetReach(in RiverHere h) => 2.9f + RiverGround.SandBeyond * h.sand;
+
+    float Lee(Vector2 p, in RiverHere h)
+    {
+        if (h.quick < 0.04f || h.way == Vector2.zero) return 0f;
+        float most = 0f;
+        for (int n = 0; n < 9; n++)
+        {
+            if (!standing.TryGetValue(KeyOf(p.x + (n % 3 - 1) * LeeTo, p.y + (n / 3 - 1) * LeeTo), out var near)) continue;
+            foreach (var s in near)
+            {
+                var off = new Vector2(p.x - s.at.x, p.y - s.at.z);
+                float ahead = Vector2.Dot(off, h.way), r = s.size.x * 0.5f, aside = Mathf.Abs(off.x * h.way.y - off.y * h.way.x);
+                if (ahead < -r || ahead > LeeTo) continue;
+                float past = Mathf.Max(ahead - r, 0f), wide = r * 1.15f + 0.2f + 0.07f * past;
+                most = Mathf.Max(most, Mathf.Clamp01(1.25f - aside / wide) * Mathf.Clamp01(1f - past / LeeTo) * Mathf.Clamp01(r * 2.2f));
+            }
+        }
+        return most * Mathf.Clamp01(h.quick * 3f);
+    }
+
+    sealed class SquareLaid
+    {
+        public const int Side = (int)(Square / Fine), Row = Side + 1;
+        public readonly Piece piece = new();
+        readonly RiverWater water;
+        readonly RiverLand land;
+        readonly Vector2 from;
+        readonly RiverHere[] here = new RiverHere[Row * Row];
+        readonly bool[] asked = new bool[Row * Row];
+        readonly Dictionary<int, int> index = new();
+
+        public SquareLaid(RiverWater water, Vector2 from) => (this.water, land, this.from) = (water, water.land, from);
+
+        RiverHere At(int i, int j)
+        {
+            int k = j * Row + i;
+            if (!asked[k]) (here[k], asked[k]) = (land.At(from + new Vector2(i, j) * Fine), true);
+            return here[k];
+        }
+
+        int Corner(int i, int j)
+        {
+            int k = j * Row + i;
+            if (index.TryGetValue(k, out int known)) return known;
+            var h = At(i, j);
+            var p = from + new Vector2(i, j) * Fine;
+            float level = h.level > -100f ? h.level : land.LevelBeside(p);
+            float over = h.ground - level;
+            piece.at.Add(new Vector3(p.x, over > -Over && over < WetTo + 0.14f ? h.ground + Over : level, p.y));
+            piece.run.Add(new Vector4(h.aside, h.along, Mathf.Clamp01(h.quick), h.still));
+            piece.way.Add(new Vector4(h.way.x, h.way.y, h.level > h.ground ? water.Lee(p, h) : RiverNoise.Ease(WetReach(h) * 0.5f, WetReach(h) - 1.4f, h.beyond), water.Froth(h)));
+            piece.more.Add(new Vector4(level - h.ground, h.coarse, h.sand, land.Churned(p)));
+            return index[k] = piece.at.Count - 1;
+        }
+
+        bool Wet(int i, int j)
+        {
+            float deepest = -10f, least = float.MaxValue, most = float.MinValue;
+            for (int c = 0; c < 4; c++)
+            {
+                var h = At(i + c % 2, j + c / 2);
+                if (h.level < -100f) return false;
+                deepest = Mathf.Max(deepest, h.level - h.ground);
+                (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
+            }
+            if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
+            return most - least < Drop && most > SeaMost;
+        }
+
+        bool Gentle(int i, int j)
+        {
+            float low = float.MaxValue, high = float.MinValue;
+            for (int c = 0; c < 4; c++)
+            {
+                var h = At(i + c % 2, j + c / 2);
+                if (h.beyond > WetReach(h)) return false;
+                float g = h.ground;
+                (low, high) = (Mathf.Min(low, g), Mathf.Max(high, g));
+            }
+            return high - low < 0.2f;
+        }
+
+        void Lay(int i, int j, int every) => Quad(piece, Corner(i, j), Corner(i + every, j), Corner(i, j + every), Corner(i + every, j + every));
+
+        public void Block(int i, int j)
+        {
+            const int E = LakeEvery;
+            if (Deep(At(i, j)) && Deep(At(i + E, j)) && Deep(At(i, j + E)) && Deep(At(i + E, j + E)))
+            {
+                Lay(i, j, E);
+                return;
+            }
+            if (!land.WaterNear(from + new Vector2(i + E * 0.5f, j + E * 0.5f) * Fine, RiverGround.SandBeyond + 1f)) return;
+            for (int o = 0; o < E * E; o++)
+                if (Wet(i + o % E, j + o / E)) Lay(i + o % E, j + o / E, 1);
+        }
+    }
+
+    Piece Laid(Vector2 from)
+    {
+        var square = new SquareLaid(this, from);
+        for (int j = 0; j < SquareLaid.Side; j += LakeEvery)
+            for (int i = 0; i < SquareLaid.Side; i += LakeEvery) square.Block(i, j);
+        return square.piece;
+    }
+
+    static bool Deep(in RiverHere h) => h.still >= 1f && h.quick < 0.01f && h.level - h.ground > 1.2f;
+
+    static void Quad(Piece piece, int a, int b, int c, int d) => piece.tris.AddRange(new[] { a, c, b, b, c, d });
+
+    Piece Falling(RiverFall fall)
+    {
+        const int Rows = 18, Across = 14;
+        const float Speed = 1.35f, Gravity = 9.81f;
+        var piece = new Piece { falls = true };
+        var side = new Vector2(-fall.way.y, fall.way.x);
+        float seconds = Mathf.Sqrt(2f * fall.High / Gravity);
+        for (int r = 0; r <= Rows; r++)
+            for (int a = 0; a <= Across; a++)
+            {
+                float t = r / (float)Rows, u = a / (float)Across * 2f - 1f, rag = 0.5f * RiverNoise.Along(land.seed + 51, u * 2.7f) + 0.25f * RiverNoise.Along(land.seed + 52, u * 7f);
+                float time = seconds * t, wide = fall.half * (0.92f - 0.05f * t);
+                var p = fall.at - fall.way * 0.25f + side * (u * wide) + fall.way * ((Speed + 0.5f * rag) * time + 0.25f * t);
+                piece.at.Add(new Vector3(p.x, fall.top + 0.03f - (fall.High + 0.08f) * t * t, p.y));
+                piece.run.Add(new Vector4(u * wide, t, 1f, 0f));
+                piece.way.Add(new Vector4(fall.way.x, fall.way.y, 0f, 1f));
+                piece.more.Add(new Vector4((u + 1f) * wide, t * fall.High, Mathf.Clamp01((1f - Mathf.Abs(u)) * 4f), 0.5f + 0.5f * rag));
+            }
+        for (int r = 0; r < Rows; r++)
+            for (int a = 0; a < Across; a++)
+            {
+                int k = r * (Across + 1) + a;
+                Quad(piece, k, k + 1, k + Across + 1, k + Across + 2);
+            }
+        return piece;
+    }
+}

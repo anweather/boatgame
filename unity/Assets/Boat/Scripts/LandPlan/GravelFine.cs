@@ -147,7 +147,7 @@ public sealed class GravelFine
         {
             var p = from + new Vector2(d % Side - 0.5f, d / Side - 0.5f) * (Tile / Dots);
             var h = Read(near, p, height(p));
-            float gravel = h.gravel > 0f ? h.gravel * banks.Open(p) : 0f;
+            float gravel = h.gravel > 0f ? h.gravel * banks.OpenToGravel(p) : 0f;
             (to[d * 4], to[d * 4 + 1], to[d * 4 + 2], to[d * 4 + 3]) = (Byte(gravel), Byte(0.5f + h.within / (2f * Bank)), Byte(h.quick), Byte(h.inland));
             (line[d * 2], line[d * 2 + 1]) = (h.along, h.across);
             var turf = Turf(p);

@@ -55,6 +55,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `BENCH_SEA_LAND=<folder>` with `draw <seed> fresh` (#1819, `Laid/SeaLand.cs`): the island written for `sea-bench/bench.mjs draw --land <folder>/<nth eye>`, to see the game's own sea where this bench's stand-in is not to be trusted: at a stream's mouth.
 - `--without plants` or `--without plants+ground`: the same view with nothing standing, or no land at all; set beside the whole picture they say which dots are leaf (#1745).
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
+- `--river` (#1756): with `-river-to-follow`, on the island `valley`. An eye `r<course>:<along>:<aside>:<up>` stands by a river, `>` and the same words say what it looks at
+  (course 0 the river, 1 its way out of the lake, 4 the south river): `draw 1 valley out --river --plants --underfoot --eyes "r0:104:4:1.7>0:83:0:2.4"`.
+  `ashorelaid.dll river-wait` times what it adds to the wait; `river-page` writes the land for `tools/river-page/make.mjs`. An ordinary island too: `draw 1 538116144 out --river --plants --underfoot --eyes "r0:58:0.6:1.7>0:36:0:1.8"`; `river-wait <seed> <key> ...` its wait; `river-worlds <folder> <seed> ...` every stream of a world given the rules, a line each (two minutes a world).
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a
   company and looks at it; `--film <frames>` takes ten a second, `--crew walk|run|creep` walks the eye in after 1.5 s.
@@ -68,6 +71,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `draw <seed> cay <folder>` and `draw <seed> near <folder>` (#1700, `Laid/PlaceScene.cs`): the made starting cay with what lies on it (add `--set _BeachLook=1,0,0,0`), and the near isle
   with its village. Their eyes: `side:ahead:up>side:ahead:up` in the cay's own metres or the village's; `rock<nth biggest>:<metres>:<bearing>`; `by<Plant>:<which>:<metres>:<bearing>`.
   The cay's painted looks (`KitPaintings`) are drawn by cutting their faces fine, so its `Strewn` triangles are the bench's, not the game's. The village is in plain colours.
+- `draw 1 dirtjungle <folder>`, `draw 21 dirtchalk <folder>` (#1819, `Laid/DirtScene.cs`): the two islands with what the water carried off lying where it left it, no city on them; `wornjungle`, `wornchalk` as today. Their eyes: `fan`, `delta`, `mouth`, `reach`, `flat` (mud), `bar` (gravel), each with a number for the next, `above`, `x:z:up>x:z:up`. `--underfoot` draws the pebbles and the runnels. `BENCH_DIRT_STAYS=1` lays a `fresh` city on such land.
 - `draw <seed> valley <folder>` (450): the valley isle as it is raised in play; its eyes `x:z:up>x:z:up` in metres from its middle, `by<Plant>:<which>:<metres>:<bearing>`.
 - `--whole`: every plant in its whole form however far (what a far form should look like); `--was`: with the far forms drawn as before `PlantAfar`.
 - `node tools/ashore-bench/afar.mjs [<folder>] [--only "own Bamboo,flora Naupaka"]` (450): finds how each plant's form for farther off is best made from the plant and writes `Look/PlantAfarKept.cs`; all of them about seven minutes.
@@ -116,3 +120,4 @@ node tools/ashore-bench/bench.mjs film 1 538116080 beach out/ --name beach --fro
 - One 4096 shadow map round the eye in place of four cascades, ended at 50 m as the game's; no cloud shadows; each pixel drawn 2 x 2 in place of 4x MSAA.
 - The levels change at a thing's own distance, not a square's, and do not cross-fade. The far shape past the raised island is not drawn.
 - `--rained <minutes>` (#1748) lays the island's run-off after so long a rain; `--rained-side <bearing>` lets it fall on that half only; `--since <minutes>` after its end: -1000 (before), -2, 0, 2, 5, 10, 20, 30, 60 or 90.
+- `ashorelaid.dll dirt-wait <kind>:<world> -land-first [-life-first]` (#1819): what `-dirt-stays` adds to the wait until a city stands, part by part, twice each; `BENCH_GAME_STREAMS=1` draws a fresh island's streams as the game does, by the ground alone.

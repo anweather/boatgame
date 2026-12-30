@@ -17,6 +17,8 @@ public sealed class GrownLand : ILivingGround
 
     public List<LivingStood> Stood => stood;
 
+    public bool Washed => false;
+
     public GrownLand() { }
 
     public GrownLand(LandField land, int seed, Grows[] grows, float[] left, float[] grazed)

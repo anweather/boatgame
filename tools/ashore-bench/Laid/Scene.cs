@@ -37,12 +37,13 @@ public static class Scene
         WildWoods.Settles = DinosaurIsle.Settle;
         var source = MadeIslands.Use();
         source.Only = placed.key;
+        source.rivered = PlaceScene.River;
         MadeIslands.Planted = film != null ? LegendIsle.KeepTheLedge : null;
         var into = new List<IslandPlan>();
         source.In(seed, placed.i, placed.j, into);
         var plan = into[0];
         var sites = source.SitesOf(seed, placed.key);
-        var ground = (MadeGround)plan.made;
+        var ground = HomesLand.Under(plan.made);
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake)
         {
@@ -57,7 +58,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay) { also = name => StreamsSeen.Eye(ground.shape, p => plan.Height(plan.centre + p), name) };
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => plan.made is RiverGround river && RiverLaid.Is(name) ? RiverLaid.Eye(name, river.land) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
@@ -114,6 +115,7 @@ public static class Scene
         Field("nearCount", nearCount.ToString());
         Field("streamCount", byStreams.ToString());
         Field("streams", island.Of<UnderfootStep.Made>().gravel != null ? "true" : "false");
+        Field("left", plan.made is ILeftByWater { Left: true } ? "true" : "false");
         Field("stonesCount", (tris.Count - stonesFrom).ToString());
         Field("rocks", rocks.ToString());
 
@@ -164,6 +166,26 @@ public static class Scene
             ((IStreamBanks)plan.made).Looks(out var pebbles, out _);
             Plain("_StreamGravel", pebbles);
             Console.WriteLine($"gravel along the streams: {gravel.squares} squares, {(gravel.dots.Length + gravel.at.Length + gravel.lines.Length * 4) / 1024} KB");
+        }
+        if (island.Of<UnderfootStep.Made>().runnels is { } runnels)
+        {
+            Map("_MudRunnels", MudRunnels.Across * MudRunnels.Side, runnels.rows * MudRunnels.Side, runnels.dots, 4);
+            Map("_MudRunnelsAt", runnels.wide, runnels.deep, runnels.at, 4, "nearest");
+            Global("_MudRunnelsRect", runnels.Rect.x, runnels.Rect.y, runnels.Rect.z, 0f);
+            Global("_MudRunnelsSize", runnels.Size.x, runnels.Size.y, runnels.Size.z, runnels.Size.w);
+            Console.WriteLine($"runnels: {runnels.lines.Count} stretches, {(runnels.dots.Length + runnels.at.Length) / 1024} KB");
+        }
+        if (island.Of<UnderfootStep.Made>().leftFine is { } fine)
+        {
+            Map("_LeftFine", LeftFine.Across * LeftFine.Side, fine.rows * LeftFine.Side, fine.dots, 4);
+            Map("_LeftFineAt", fine.wide, fine.wide, fine.at, 4, "nearest");
+            Global("_LeftFineRect", fine.Rect.x, fine.Rect.y, fine.Rect.z, 0f);
+            Global("_LeftFineSize", fine.Size.x, fine.Size.y, fine.Size.z, fine.Size.w);
+            ((ILeftByWater)plan.made).OpenLooks(out var shingle, out var mud, out var water);
+            Global("_LeftGravel", shingle.r, shingle.g, shingle.b, 1f);
+            Global("_LeftMud", mud.r, mud.g, mud.b, 1f);
+            Global("_LeftWater", water.r, water.g, water.b, 1f);
+            Console.WriteLine($"what the water left, finely: {(fine.dots.Length + fine.at.Length) / 1024} KB");
         }
         if (TroddenLook.Shown) Global("_TroddenWet", 0f, 0f, 0f, 1f);
         var village = island.Of<GroundLookStep.Made>().villageMap;
@@ -239,7 +261,7 @@ public static class Scene
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"palm\":{(stand.palm is { } head ? N(head.x, head.y, head.z, 0f) : "null")},\"cut\":{(shape.Cut ? "true" : "false")},\"cutFrom\":{shape.CutFrom},\"sheet\":{(stand.leafed ? Stand.OwnSheet : shape.cutSheet)},\"aloneFrom\":{(stand.leafed ? IslandLeaves.AloneFrom : CutLeaves.AloneOn(shape.cutSheet))},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike || l > 0 && (stand.by == StandBy.Plants || stand.by == StandBy.Forest) ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"palm\":{(stand.palm is { } head ? N(head.x, head.y, head.z, 0f) : "null")},\"cut\":{(shape.Cut ? "true" : "false")},\"cutFrom\":{shape.CutFrom},\"sheet\":{(stand.leafed ? Stand.OwnSheet + stand.more : shape.cutSheet)},\"aloneFrom\":{(stand.leafed ? IslandLeaves.AloneFrom : CutLeaves.AloneOn(shape.cutSheet))},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike || l > 0 && (stand.by == StandBy.Plants || stand.by == StandBy.Forest) ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
         var seen = new List<string>();
@@ -306,7 +328,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare, plan.made is RiverGround ? island.fine : null);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {
@@ -338,6 +360,7 @@ public static class Scene
             foreach (var (name, piece) in new[] { ("sheet", falls.sheet), ("pool", falls.pool), ("stream", falls.stream) }) GorgeLaid.Written(folder, "falls", name, piece);
             Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
+        if (RiverLaid.Write(folder, island, asked.Select(a => FarScene.Eye(a, plan, of.eyes).Item1).ToList()) is { } river) Field("river", river);
         if (roads != null) Field("paving", roads.Said);
         if (city != null) Field("paving", city.Said);
         else if (ships != null) Field("paving", "[]");
@@ -382,7 +405,7 @@ public static class Scene
         var near = new int[all.Length / 3];
         foreach (var eye in eyes)
         {
-            cells.Look(eye, true);
+            cells.Look(eye, true, false, island.plan.made is ILeftByWater { Left: true } ? UnderfootNear.LeftFurther : 0f);
             foreach (var run in cells.Runs.Where(r => r.near)) Array.Fill(near, run.streams ? 2 : 1, run.first / 3, run.count / 3);
         }
         var order = Enumerable.Range(0, near.Length).ToLookup(t => near[t]);
@@ -428,6 +451,8 @@ public static class Scene
         }
     }
 
+    static readonly Color SeaSand = new(0.42f, 0.38f, 0.25f, 0f);
+
     static int Sea(string folder, string id, RaisedIsland island, Vector3 eye)
     {
         var plan = island.plan;
@@ -443,9 +468,11 @@ public static class Scene
             {
                 float a = 2f * Mathf.PI * k / around;
                 var at = new Vector2(eye.x + Mathf.Cos(a) * r, eye.z + Mathf.Sin(a) * r);
-                float h = Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? plan.Height(plan.centre + at) : -30f;
+                float none = 0f, h = Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? plan.Height(plan.centre + at) : -30f;
                 if (ended && Mathf.Abs(at.x) < plan.half - island.step && Mathf.Abs(at.y) < plan.half - island.step) h = Mathf.Max(h, IslandRocks.GroundAt(told, island.n, island.step, plan.half, at));
-                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h);
+                var under = plan.made is ILeftByWater { Left: true } left && Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? left.LeftOver(at, MadeLook.Sea, SeaSand, ref none, out _) : SeaSand;
+                under = Color.Lerp(SeaSand, under, under.a);
+                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h); v.Add(under.r); v.Add(under.g); v.Add(under.b);
             }
         for (int j = 0; j + 1 < rings; j++)
             for (int k = 0; k < around; k++)

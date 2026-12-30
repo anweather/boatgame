@@ -20,12 +20,14 @@ public static class Asked
     {
         var s = DomeShape();
         float reach = s.recipe.OwnLandReach + 40f;
-        return Of(p => s.Natural(p), p =>
+        var a = Of(p => s.Natural(p), p =>
         {
             float inland = s.Inland(p, out _);
             if (inland <= 0f) return 0f;
             return IslandShape.Edge(12f, 34f, inland);
         }, s.recipe.seed, reach, metres, weatherBearing);
+        a.strand = Enumerable.Range(0, a.ground.Length).Select(c => a.ground[c] > 0 && a.ground[c] < FreshLand.StrandHigh * WaterCuts.One ? Mathf.RoundToInt(256f * s.BeachAt(At(a, c))) : 0).ToArray();
+        return a;
     }
 
     public static AgesAsked OfValley(float metres, float weatherBearing)

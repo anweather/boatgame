@@ -117,13 +117,23 @@ float4 SeaBedAt(float2 world)
     return SAMPLE_TEXTURE2D_LOD(_SeaBed, sampler_SeaBed, uv, 0);
 }
 
+#ifdef SEA_MET
+static float3 SeaFloorSaid = 0.0;
+#endif
+
 float2 SeaShoreWayAt(float2 world, out float shelter)
 {
     shelter = 1.0;
     if (_SeaBedRect.w < 0.5) return 0.0;
     float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
     if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
+    #ifdef SEA_MET
+    float4 with = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0);
+    SeaFloorSaid = float3(uv, with.w);
+    float3 there = with.xyz;
+    #else
     float3 there = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0).xyz;
+    #endif
     shelter = there.z;
     float size = sqrt(dot(there.xy, there.xy));
     return size > 1e-6 ? there.xy / size : 0.0;

@@ -8,7 +8,7 @@ public sealed partial class HomesLand : IStreamBanks
 
     public IReadOnlyList<StreamStation> Stations => ground.Stations;
 
-    public float Open(Vector2 local) => Bare(local) ? 0f : ground.Open(local);
+    public float OpenToGravel(Vector2 local) => Bare(local) ? 0f : ground.OpenToGravel(local);
 
     public float InlandAt(Vector2 local) => ground.InlandAt(local);
 
