@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T05:20:19-07:00",
+ "at": "2026-12-30T05:55:24-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Five high clouds, no steps",
+   "line": "For next build",
+   "at": "2026-12-30T05:38:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/clouds-in-motion"
+  },
+  {
    "title": "Quicker second visits",
    "line": "Built, untried",
    "at": "2026-12-30T05:12:00-07:00",
@@ -148,12 +154,6 @@
    "line": "For the Mac next",
    "at": "2026-12-30T02:15:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/clean-modules"
-  },
-  {
-   "title": "Woods darken at dusk",
-   "line": "Built, untried",
-   "at": "2026-12-30T01:48:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/woods-at-dusk"
   }
  ]
 }
