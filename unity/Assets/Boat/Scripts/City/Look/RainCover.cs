@@ -5,7 +5,7 @@ using UnityEngine;
 // Where somebody can stand dry in a great city (#578): what is really over a head, read off the very shapes the city is drawn from (a stall's awning, a row of eaves, an arcade, a tree's crown), sampled Fine apart: a cell is dry when something hangs over it between Low and High and nothing stands in it. Along the edge of what is dry, a body in from the drip and out of any walled room, places are set in bays of two or three, each with its face to the rain (Spots). Worked on a worker when the first drop falls; a dry city never asks.
 public sealed class RainCover
 {
-    public const float Fine = 0.25f, Low = 1.92f, High = 5.2f, Apart = 0.62f, BayApart = 1.7f, Room = 0.27f;
+    public const float Fine = 0.25f, Low = 1.92f, High = 9f, Apart = 0.62f, BayApart = 1.7f, Room = 0.27f;
     public const int MostInABay = 3;
     const float FromFeet = 0.3f, ToHead = 1.85f;
 

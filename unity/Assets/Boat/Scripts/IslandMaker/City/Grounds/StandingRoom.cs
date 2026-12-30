@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Where a body has room to stand in a village (#578), read off the shapes the village is drawn from and its ground: the floor under a place is the ground or the deck over it, or, where a village hangs on a cliff or rides on ships, a way and nothing but a way (onlyOn); it is dry and near level, nothing drawn stands between the knee and the head within a body's reach, and it is in nobody's house. Asked by VillageDay before it puts anybody anywhere.
+// Where a body has room to stand in a village (#578), read off the shapes the village is drawn from and its ground: the floor under a place is the ground or the deck over it, or, where a village hangs on a cliff or rides on ships, a way and nothing but a way (onlyOn); it is dry and near level, nothing drawn stands between the knee and the head within a body's reach, it is in nobody's house, and one can walk out of it (a ring of stones round a fire or a well is no place to stand). Asked by OrdinaryDay before it puts anybody anywhere.
 public sealed class StandingRoom
 {
     public const float Cell = 0.2f, Body = 0.34f, Knee = 0.32f, Head = 1.8f, DryBy = 0.12f, Steepest = 0.3f;
@@ -84,7 +84,23 @@ public sealed class StandingRoom
         for (int j = -n; j <= n; j++)
             for (int i = -n; i <= n; i++)
                 if (stands.Contains(c + new Vector2Int(i, j)) && new Vector2((c.x + i + 0.5f) * Cell - p.x, (c.y + j + 0.5f) * Cell - p.y).magnitude < body + Cell * 0.3f) return false;
-        return true;
+        return body < Body || WaysOut(p) >= LeastWaysOut;
+    }
+
+    const int LeastWaysOut = 4;
+    const float OutsideOf = 1.2f;
+
+    int WaysOut(Vector2 p)
+    {
+        int out_ = 0;
+        for (int k = 0; k < 12; k++)
+        {
+            var way = new Vector2(Mathf.Sin(k * Mathf.PI / 6f), Mathf.Cos(k * Mathf.PI / 6f));
+            float m = Body;
+            while (m < OutsideOf && !stands.Contains(Of(p + way * m))) m += Cell * 0.5f;
+            if (m >= OutsideOf) out_++;
+        }
+        return out_;
     }
 
     public Vector2? Near(Vector2 want, float reach, Func<Vector2, bool> also = null, float body = Body)

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class StallTops
 {
     public const int Across = 13, Deep = 9;
-    const float Cell = 0.1f, Least = 0.6f, Most = 1.32f, Over = 0.02f, Hem = 0.26f, Slope = 1.1f;
+    const float Cell = 0.1f, Least = 0.6f, Most = 1.42f, Over = 0.02f, Hem = 0.26f, Slope = 1.1f;
     const int Half = 16, Size = Half * 2 + 1, Salt = 5791;
 
     readonly Vector2 at, side, facing;

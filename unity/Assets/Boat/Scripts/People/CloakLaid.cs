@@ -7,7 +7,7 @@ public sealed class CloakLaid
 {
     public const int Across = 9, Down = 7, Columns = Across * 2 + 1, Points = Columns * Down;
     const int Steps = 3, Rounds = 5, Settles = 44;
-    const float Falls = 9.8f, Slow = 0.86f,  NeckRound = 0.078f, FoldMost = 0.034f, Pad = 0.02f, OpenTop = 0.14f, OpenHem = 0.3f, OpenMost = 0.85f, HemOver = 0.02f, KeepsSide = 0.22f, KeepsEdge = 0.35f, Closest = 0.5f;
+    const float Falls = 9.8f, Slow = 0.86f,  NeckRound = 0.078f, FoldMost = 0.034f, Pad = 0.03f, OpenTop = 0.14f, OpenHem = 0.3f, OpenMost = 0.85f, HemOver = 0.02f, KeepsSide = 0.22f, KeepsEdge = 0.35f, Closest = 0.5f;
 
     static readonly float[] wide = { 0.6f, 1.5f, 1.9f, 2.05f, 2.15f, 2.25f, 2.3f };
 

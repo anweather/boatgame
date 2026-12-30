@@ -1,11 +1,11 @@
-// What of a figure still shows under its cloak (#578), worked out once when a city's people are packed: at some of the acts one is seen at, a line goes from the middle of the body out through each face; a face the cloth lies over at all of them, or that would stick out through the cloth, is not drawn on whoever has a cloak on. With the hood up most of the hair and the back of the head go too. Forearms and hands stay, since they come out of a cloak in front.
+// What of a figure still shows under its cloak (#578), worked out once when a city's people are packed: at some of the acts one is seen at, a line goes from the middle of the body out through each face; a face the cloth lies over at all of them, or that would stick out through the cloth, is not drawn on whoever has a cloak on; down the middle in front, where a cloak stands open, only what sticks out goes. With the hood up most of the hair and the back of the head go too. Forearms and hands stay, since they come out of a cloak in front.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public static class CloakUnder
 {
-    const float Seldom = 0.12f, Pokes = 0.2f, FaceBack = -0.015f, HairBack = 0.05f;
+    const float Seldom = 0.12f, Pokes = 0.2f, OpenWide = 0.1f, OpenPokes = 0.25f, FaceBack = -0.015f, HairBack = 0.05f;
 
     static readonly (string act, float at)[] seen = { ("walking", 0.1f), ("walking", 0.4f), ("walking", 0.7f), ("listening, standing", 0.2f), ("talking, standing", 0.3f), ("hands on the hips, standing", 0.5f), ("carrying a basket", 0.3f), ("in town: Hand, Pail", 0.2f), ("sweeping", 0.2f), ("sweeping", 0.7f), ("in town: BeforeStanding, TownBasket", 0.3f), ("in town: Standing, Staff", 0.3f) };
 
@@ -40,7 +40,12 @@ public static class CloakUnder
             }
         }
         var hidden = new bool[s.Triangles];
-        foreach (int f in may) hidden[f] = shows[f] <= Seldom * seen.Length || through[f] >= Pokes * seen.Length || through[f] >= shows[f];
+        bool InTheOpening(int f)
+        {
+            var p = (s.points[s.corners[f * 3]] + s.points[s.corners[f * 3 + 1]] + s.points[s.corners[f * 3 + 2]]) / 3f;
+            return Mathf.Abs(p.x) < OpenWide * b.frame.share && p.z > b.frame.joints[PersonBones.Neck].z && p.y > b.frame.joints[PersonBones.Hips].y;
+        }
+        foreach (int f in may) hidden[f] = InTheOpening(f) ? through[f] >= OpenPokes * seen.Length : shows[f] <= Seldom * seen.Length || through[f] >= Pokes * seen.Length || through[f] >= shows[f];
         return hidden;
     }
 

@@ -7,8 +7,8 @@ public enum RainStage { None, Runs, Waits, Rises }
 
 public sealed class UnderCover
 {
-    public const float Farthest = 48f, Runs = 2.7f, RunsOld = 1.5f, FirstLeaves = 0.6f, LastLeaves = 9f, Longest = 210f, WorthIt = 14f, Company = 7f, Lingers = 7f;
-    const int Tries = 6;
+    public const float Farthest = 48f, Runs = 2.7f, RunsOld = 1.5f, FirstLeaves = 0.6f, LastLeaves = 9f, Longest = 210f, WorthIt = 14f, Company = 60f, Lingers = 7f;
+    const int Tries = 14;
     const int Salt = 5790;
 
     public readonly struct Way
@@ -44,6 +44,9 @@ public sealed class UnderCover
     readonly Dictionary<Vector2Int, List<int>> cells = new();
     readonly Dictionary<int, int> inBay = new();
     readonly HashSet<int> taken = new();
+    readonly Dictionary<int, int> about = new();
+    const float Draws = 9f, About = 30f;
+    const int DrawsMost = 3;
 
     static Vector2Int Cell(Vector2 p) => new(Mathf.FloorToInt(p.x / Farthest), Mathf.FloorToInt(p.y / Farthest));
 
@@ -63,9 +66,19 @@ public sealed class UnderCover
             if (f.Shown && Idle(f.pose) && f.thing != TownCalls.CarriedLamp) all.Add((leaves, p, f));
         }
         all.Sort((x, y) => x.leaves != y.leaves ? x.leaves.CompareTo(y.leaves) : x.who.index.CompareTo(y.who.index));
+        foreach (var (_, _, stood) in all) u.Counts(spots, stood.at);
         foreach (var (leaves, who, stood) in all) u.Send(crowd, spots, leaves, who, stood, Stays(who, leaves, stood.at, at));
         return u;
     }
+
+    void Counts(IReadOnlyList<(Vector2 at, Vector2 facing, int bay)> spots, Vector2 stood)
+    {
+        var bays = new HashSet<int>();
+        foreach (var (_, i) in Near(spots, stood, About)) bays.Add(spots[i].bay);
+        foreach (int b in bays) about[b] = (about.TryGetValue(b, out int n) ? n : 0) + 1;
+    }
+
+    float Pull(int bay) => inBay.TryGetValue(bay, out int with) && with > 0 ? Company : about.TryGetValue(bay, out int n) ? Draws * Mathf.Min(DrawsMost, n - 1) : 0f;
 
     List<(float cost, int spot)> Near(IReadOnlyList<(Vector2 at, Vector2 facing, int bay)> spots, Vector2 stood, float farthest)
     {
@@ -76,7 +89,7 @@ public sealed class UnderCover
             foreach (int i in l)
             {
                 float m = (spots[i].at - stood).magnitude;
-                if (!taken.Contains(i) && m <= farthest) near.Add((m - (inBay.TryGetValue(spots[i].bay, out int with) && with > 0 ? Company : 0f), i));
+                if (!taken.Contains(i) && m <= farthest) near.Add((m - Pull(spots[i].bay), i));
             }
         }
         near.Sort((x, y) => x.cost != y.cost ? x.cost.CompareTo(y.cost) : x.spot.CompareTo(y.spot));
