@@ -208,3 +208,4 @@ Asks/ChartTells.cs keeps a ChartDeeds, which numbers its places by the islands' 
 Chart/ChartCoast.cs asks an island's plan how high it stands, and the grown home island reads its heights through List.CopyTo(float[])
 Asks/SentOut.cs keeps a ChartTells, which reaches the grown home island's ground
 Asks/SentSea.cs asks the islands' plans how high they stand, and the grown home island reads its heights through List.CopyTo(float[])
+Talk/SaidOfTheBoard.cs stands on the place's Folk and what they say (Speech, TalkSent), which do not cross yet, as TalkRound it was taken out of

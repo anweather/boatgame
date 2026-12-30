@@ -17,7 +17,7 @@ public sealed class TalkRound : IRemembersTime
     public System.Func<int, Ask> asked;
     readonly Queue<(int person, int to, TalkKind kind, int about)> told = new();
     readonly HashSet<int> owed = new();
-    readonly List<(int to, TalkKind kind, int about, double until)> aboutTheBoard = new();
+    readonly SaidOfTheBoard aboutTheBoard;
     SpokenWhen when;
     TalkMemory memory = new();
     bool wentBack;
@@ -39,6 +39,7 @@ public sealed class TalkRound : IRemembersTime
     {
         this.folk = folk;
         this.settings = settings ?? TalkSettings.InPlay;
+        aboutTheBoard = new SaidOfTheBoard(folk, this.settings);
         talkers = new Talker[folk.people.Count];
         Fresh();
         WentBack.Tells(this);
@@ -58,7 +59,7 @@ public sealed class TalkRound : IRemembersTime
             if (talkers[i].talkingTo >= 0) sent.Add(new TalkSent(i, talkers[i].talkingTo, TalkSent.Ends, TalkSent.AtOnce, false, now));
         Fresh();
         told.Clear();
-        aboutTheBoard.Clear();
+        aboutTheBoard.Forget();
         meant.Clear();
         up.Clear();
         greeted.Clear();
@@ -68,34 +69,7 @@ public sealed class TalkRound : IRemembersTime
         echo = (-1, -1, double.PositiveInfinity);
     }
 
-    public const double BoardWaits = 12.0;
-
-    public void SaysOfTheBoard(int to, TalkKind kind, int place, double now) => aboutTheBoard.Add((to, kind, place, now + BoardWaits));
-
-    void SaysWhatTheBoardAsks(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
-    {
-        aboutTheBoard.RemoveAll(b => now > b.until);
-        if (aboutTheBoard.Count == 0) return;
-        var (to, kind, about, _) = aboutTheBoard[0];
-        foreach (var h in hearers)
-        {
-            if (h.id != to || GrownNearest(h, stands, settings.greetMetres) is not (>= 0 and var says)) continue;
-            var one = new TalkSent(says, to, (int)kind, about, true, now);
-            aboutTheBoard.RemoveAt(0);
-            if (one.Said(folk, stands[says].at, settings) is not { } line) return;
-            sent.Add(one);
-            lastCall = now + Murmur.Seconds(Murmur.Said(line));
-            return;
-        }
-    }
-
-    int GrownNearest(Hearer h, IReadOnlyList<TalkStand> stands, float within)
-    {
-        int nearest = -1;
-        for (int i = 0; i < stands.Count; i++)
-            if (stands[i].mood is TalkMood.Free or TalkMood.Working && folk.people[i].age != AgeBand.Child && Apart(stands[i], h) is var far && far < within) (nearest, within) = (i, far);
-        return nearest;
-    }
+    public void SaysOfTheBoard(int to, TalkKind kind, int place, double now) => aboutTheBoard.Waits(to, kind, place, now);
 
     public void Tells(int person, int to, TalkKind kind)
     {
@@ -118,7 +92,7 @@ public sealed class TalkRound : IRemembersTime
         foreach (var h in hearers)
         {
             if (!owed.Contains(h.id)) continue;
-            int says = GrownNearest(h, stands, settings.firstMetres);
+            int says = aboutTheBoard.GrownNearest(h, stands, settings.firstMetres);
             if (says < 0) continue;
             owed.Remove(h.id);
             lastCall = now;
@@ -246,7 +220,7 @@ public sealed class TalkRound : IRemembersTime
         }
         order.Sort((a, b) => Nearest(stands[a], hearers) is var x && Nearest(stands[b], hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
         foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
-        if (!anyTalk) SaysWhatTheBoardAsks(now, stands, hearers, sent);
+        if (!anyTalk && aboutTheBoard.Says(now, stands, hearers, sent) is { } spoken) lastCall = now + Murmur.Seconds(Murmur.Said(spoken));
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
         if (!anyTalk && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;

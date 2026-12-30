@@ -293,9 +293,15 @@ public class TalkRoundTests
             Stand(4, 0f, 40f);
             Stand(5, 0f, 40f);
             round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
-            Run(TalkRound.BoardWaits + 1.0, Me(up: false));
+            Run(SaidOfTheBoard.WaitsFor + 1.0, Me(up: false));
             Stand(4, 0f, 4f);
             Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Sent), "too late to be said");
+            Stand(4, 0f, 40f);
+            round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
+            round.ClockWentBack(now, now - 5.0);
+            now -= 5.0;
+            Stand(4, 0f, 4f);
+            Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Sent), "asked for in an evening that is no more");
         }
         finally
         {

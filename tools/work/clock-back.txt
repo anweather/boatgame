@@ -96,6 +96,7 @@ Sound/LivingSound.cs upTo looks
 Sound/OpenSeaHeard.cs broke,last own time: the machine's
 Sound/TimbersHeard.cs pastFrom,knocked own time: the machine's
 Sound/TownBank.cs heard own time: the machine's
+Talk/SaidOfTheBoard.cs waiting sum: let go of by TalkRound, which is told
 Talk/SpokenAsk.cs byTime sum
 Talk/Talker.cs said,talkSince,offerUntil,lookSince,greetedDay,noddedAt,last,lastCall,lastWarning,lastAsk,lastReason,heldAt,busyUntil looks: made anew by TalkRound, which is told
 ValleyChem/ValleyChemShown.cs lastPack own time: how long a piece of work took
