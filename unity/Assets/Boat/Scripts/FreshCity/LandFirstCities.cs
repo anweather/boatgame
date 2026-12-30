@@ -84,7 +84,7 @@ public sealed class LandFirstCities : ILandFirst
         var land = city.land;
         bool boarded = city.level.OnBoards;
         var under = boarded || DikeGrid.Of(city.level.Recipe) ? land.bed : land.worn;
-        var ground = new FirstGround { left = land.left, land = under, levelled = boarded ? null : new LevelledTiles(city.level.ground, under), streams = new StreamCells(city.read.toStream, city.read.overStream) };
+        var ground = new FirstGround { left = land.left, land = under, levelled = boarded ? null : new LevelledTiles(city.level.ground, under), streams = new StreamCells(city.read.toStream, city.read.overStream) { runs = land.Runs } };
         if (boarded) return ground;
         (ground.quay, ground.seaward) = (life.plan.quay, life.plan.seaward);
         (ground.pier, ground.pierHalf, ground.underPier) = ((life.plan.quayEnd - life.plan.quay).magnitude, FreshLife.QuayHalf, FreshLife.UnderTheBoards);

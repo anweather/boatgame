@@ -27,6 +27,8 @@
 // Under a town's great caps it is shaded as the town is and lit by its lamps (CanopyLight.hlsl, all nothing until a town is shown).
 // Near the eye what lies on it, with ravelled edges where one ground gives over to the next (#1709, -ground-underfoot, Underfoot.hlsl), compiled in only for the pieces near the eye by their
 // own material (LAND_UNDERFOOT, UnderfootStep.cs).
+// A stream inland as pale gravel with clear shallow water over it (#1819, -gravel-streams, StreamBanks.hlsl, StreamWater.hlsl), compiled in only for the pieces a stream runs through
+// (GRAVEL_STREAMS): there the vertices' blue stain is taken back to turf and the stream drawn from its own finer map.
 // A steep green slope from some way off is scrub (HillScrub): bushes lit from the sun's side and dark between them, for no tree stands there and it was one smooth green face.
 // A hillside keeps the island's own green where it was brown earth, and is grey rock where it is steepest, streaked down its fall, with grass on its ledges (HillWorn).
 Shader "Boat/Land"
@@ -93,6 +95,7 @@ Shader "Boat/Land"
         #include "../../Paths/Shaders/TroddenGround.hlsl"
         float4 _TroddenWet;
         #include "../../Look/Shaders/Underfoot.hlsl"
+        #include "../../Look/Shaders/StreamBanks.hlsl"
         #include "WaterLeft.hlsl"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
@@ -187,6 +190,8 @@ Shader "Boat/Land"
             return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
         }
 
+        #include "StreamWater.hlsl"
+
         struct SandShape
         {
             float steepen;
@@ -261,19 +266,20 @@ Shader "Boat/Land"
             return Noise(p.zy + 3.0) * w.x + Noise(p.xz + 11.0) * w.y + Noise(p.xy + 23.0) * w.z;
         }
 
-        half3 StoneWorn(half3 rock, float3 p, inout float3 n)
+        half3 StoneWorn(half3 rock, float3 p, float3 fromEye, inout float3 n)
         {
             float3 w = n * n * n * n;
             w /= w.x + w.y + w.z;
-            float broad = StoneNoise(p * 0.9, w), middle = StoneNoise(p * 3.7, w), near = saturate(1.6 - 60.0 * length(fwidth(p)));
+            float broad = StoneNoise(p * 0.9, w), middle = StoneNoise(p * 3.7, w), near = saturate(1.6 - 60.0 * length(fwidth(fromEye)));
             float fine = lerp(0.5, StoneNoise(p * 24.0, w), near), crack = abs(StoneNoise(p * 1.9 + 7.0, w) - 0.5);
             rock *= (0.62 + 0.5 * broad + 0.3 * middle) * (0.8 + 0.4 * fine);
             rock = lerp(rock, rock * half3(1.16, 0.98, 0.76), smoothstep(0.45, 0.75, broad * 0.6 + middle * 0.4));
             rock *= 1.0 - 0.4 * smoothstep(0.03, 0.008, crack) * smoothstep(0.4, 0.6, middle);
             float high = 0.16 * StoneNoise(p * 2.3, w) + 0.05 * StoneNoise(p * 7.0, w) * near;
-            float3 across = ddx(p), up = ddy(p), r1 = cross(up, n), r2 = cross(n, across);
+            float3 across = ddx(fromEye), up = ddy(fromEye), r1 = cross(up, n), r2 = cross(n, across);
             float area = dot(across, r1);
-            n = normalize(abs(area) * n - sign(area) * (ddx(high) * r1 + ddy(high) * r2));
+            float3 bent = abs(area) * n - sign(area) * (ddx(high) * r1 + ddy(high) * r2);
+            n = area != 0.0 ? normalize(bent) : n;
             return rock;
         }
 
@@ -372,6 +378,7 @@ Shader "Boat/Land"
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT
+            #pragma multi_compile_local_fragment _ GRAVEL_STREAMS
             #if defined(LAND_UNDERFOOT) || defined(LAND_LEFT)
             #define GROUND_UNDERFOOT
             #endif
@@ -486,6 +493,18 @@ Shader "Boat/Land"
                 [branch] if (LostInTheSea(p, input.fromEye)) return half4(_Sand.rgb * (SampleSH(n) + _MainLightColor.rgb * (saturate(dot(n, _MainLightPosition.xyz)) * CloudShadow(p.xz))), 1.0);
                 float2 qm = input.local;
                 float2 q = qm - _GrownLook.zw;
+                #if defined(GRAVEL_STREAMS)
+                float streamPixel = max(length(ddx(qm)), length(ddy(qm))) * 0.7;
+                StreamHere stream = (StreamHere)0;
+                [branch] if (stone < 0.5) stream = StreamAt(qm, streamPixel);
+                float streamShare = StreamGravelShare(stream, streamPixel) * step(1e-4, stream.inland);
+                [branch] if (stream.inland > 0.0)
+                {
+                    float back = stream.begun;
+                    input.made = lerp(input.made, StreamTurfed(stream.dots), back);
+                    input.color.a = lerp(input.color.a, 1.0, back);
+                }
+                #endif
                 #if defined(LAND_LEFT)
                 LeftHere leftHere = (LeftHere)0;
                 [branch] if (stone < 0.5) leftHere = LeftAt(qm, max(length(ddx(input.positionWS)), length(ddy(input.positionWS))) * 0.7);
@@ -504,7 +523,7 @@ Shader "Boat/Land"
                     patchy = Noise(q * 0.06);
                 }
                 #if defined(GROUND_UNDERFOOT)
-                float floorPixel = max(length(ddx(p)), length(ddy(p))) * 0.7;
+                float floorPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
                 FloorSums floorSums = (FloorSums)0;
                 float floorAway = length(input.fromEye);
                 float2 floorAt = qm;
@@ -512,6 +531,9 @@ Shader "Boat/Land"
                 bool floorStrewn = (_FloorOpen.y > 0.0 && p.y - _SeaLevel > MudFrom) || (_FloorOpen.z > 0.0 && p.y - _SeaLevel > RubbleFrom);
                 bool bareSandHere = _MadeLook <= 0.0 && !floorStrewn && _TroddenWet.x <= 0.0 && input.color.b <= 0.0 && pathHere.mapped <= 0.0 && !any(village > 0.004)
                     && GroundGreen(p.y, 1.0, rough, patchy) <= 0.0 && GroundBare(input.color.g, leastUpright, rough, p.y) <= 0.0;
+                #if defined(GRAVEL_STREAMS)
+                bareSandHere = bareSandHere || streamShare > 0.995;
+                #endif
                 [branch] if (floorAway < FloorTo && stone < 0.5 && _PathStonesHere < 0.5 && !bareSandHere)
                 {
                     float turns = Noise(qm * 2.1 + 5.0) * 0.1;
@@ -589,11 +611,15 @@ Shader "Boat/Land"
                     patchy = Noise(q * 0.06);
                 }
 
+                bool streamAlone = false;
+                #if defined(GRAVEL_STREAMS)
+                streamAlone = streamShare > 0.995 && !walkedOn && stream.within > -0.15 && _Wet <= 0.0;
+                #endif
                 float kept = 0.0;
                 float since = -1.0;
                 bool bedAlone = allBeach && overSea < 0.0, wetNear = !bedAlone && WetSandNear(p.xz), longDry = false;
                 [branch] if (wetNear) longDry = WetSandLongDry(p.xz);
-                [branch] if (wetNear && !longDry)
+                [branch] if (wetNear && !longDry && !streamAlone)
                 {
                     float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
                         + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
@@ -610,6 +636,14 @@ Shader "Boat/Land"
                 }
 
                 bool turfed = input.made.a > 1.0;
+                #if defined(GRAVEL_STREAMS)
+                [branch] if (streamShare > 0.995)
+                {
+                    turfed = false;
+                    green = 0.0;
+                    input.made.a = 1.0;
+                }
+                #endif
                 GroundLayer layer = (GroundLayer)0;
                 float litter = 0.0;
                 [branch] if (green > 0.0 || turfed || _Wet > 0.0)
@@ -622,7 +656,7 @@ Shader "Boat/Land"
 
                 half3 color = _Sand.rgb;
                 SandShape sandShape = (SandShape)0;
-                [branch] if (!allBeach)
+                [branch] if (!allBeach && !streamAlone)
                 {
                     color = _Sand.rgb * (0.86 + 0.24 * rough);
                     sandShape = SandShapeAt(q, sandAbove, sandAboveStep, 0.75 + 0.25 * patchy);
@@ -656,7 +690,7 @@ Shader "Boat/Land"
                     float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
                     color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 }
-                [branch] if (_MadeLook > 0.0)
+                [branch] if (_MadeLook > 0.0 && !streamAlone)
                 {
                     half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
                     madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
@@ -670,8 +704,8 @@ Shader "Boat/Land"
                     [branch] if (scrub > 0.01) color = HillScrub(color, q, upright, scrub);
                 }
                 float hillside = (1.0 - stone) * (1.0 - water) * smoothstep(1.6, 3.2, p.y) * step(upright, HillFrom);
-                [branch] if (hillside > 0.0 && !allBeach) color = HillWorn(color, q, p.y, n, upright, hillside);
-                [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
+                [branch] if (hillside > 0.0 && !allBeach && !streamAlone) color = HillWorn(color, q, p.y, n, upright, hillside);
+                [branch] if (stone > 0.5) color = StoneWorn(color, float3(qm.x, p.y, qm.y), input.fromEye, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
                 [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
                     p.y)), smoothstep(1.7, 2.6, p.y));
@@ -686,6 +720,9 @@ Shader "Boat/Land"
                 float walkedOver = 0.0;
                 #endif
                 worn *= 1.0 - stone;
+                #if defined(GRAVEL_STREAMS)
+                worn *= 1.0 - stream.water;
+                #endif
                 #if defined(LAND_LEFT)
                 worn *= 1.0 - water;
                 #endif
@@ -836,6 +873,24 @@ Shader "Boat/Land"
                 #endif
                 [branch] if (coral > 0.0 && !allBeach) color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
+                #if defined(GRAVEL_STREAMS)
+                StreamFlow streamFlow = (StreamFlow)0;
+                float2 streamLean = float2(0.0, 0.0);
+                float streamCover = streamShare * (1.0 - worn);
+                [branch] if (streamCover > 0.004)
+                {
+                    [branch] if (stream.water > 0.0) streamFlow = StreamFlows(stream, qm, streamPixel, _EffectTime);
+                    half3 bed = StreamBed(qm + streamFlow.lean * streamFlow.deep * 0.4, stream, streamFlow.quick, streamPixel, streamLean);
+                    float turfs = StreamTufts(qm, stream, streamPixel);
+                    streamCover *= 1.0 - turfs;
+                    color = lerp(color, bed, streamCover);
+                    #if defined(GROUND_UNDERFOOT)
+                    floorLean = lerp(floorLean, float2(0.0, 0.0), streamCover);
+                    floorGloss = lerp(floorGloss, 0.0, streamCover);
+                    floorSandy = max(floorSandy, streamCover);
+                    #endif
+                }
+                #endif
                 color *= 1.0 - palmShade.r;
                 float puddle = 0.0, damp = 0.0;
                 [branch] if (_Wet > 0.0)
@@ -851,7 +906,7 @@ Shader "Boat/Land"
                 half3 cellGlow = half3(0.0, 0.0, 0.0);
                 float cellSheen = 0.0;
                 half4 cellsHere = ValleyCellsAt(p.xz);
-                float cellPixel = max(fwidth(p.x), fwidth(p.z));
+                float cellPixel = max(fwidth(input.fromEye.x), fwidth(input.fromEye.z));
                 float leadStep = fwidth(ValleyCellsLead(cellsHere));
                 [branch] if (any(cellsHere > 0.0))
                 {
@@ -862,6 +917,11 @@ Shader "Boat/Land"
                 }
 
                 float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - highUp) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
+                #if defined(GRAVEL_STREAMS)
+                sandy *= 1.0 - streamCover;
+                n = normalize(lerp(n, float3(0.0, 1.0, 0.0), stream.water));
+                n = normalize(n + float3(streamLean.x, 0.0, streamLean.y) * streamCover);
+                #endif
                 float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
@@ -880,6 +940,9 @@ Shader "Boat/Land"
                 }
                 half3 meadow = half3(0.0, 0.0, 0.0);
                 float away = length(input.fromEye), grassy = max(green, saturate(input.made.a - 1.0)) * (1.0 - bare) * (1.0 - worn) * (1.0 - water) * (1.0 - layer.earth) * (1.0 - litter);
+                #if defined(GRAVEL_STREAMS)
+                grassy *= 1.0 - streamCover;
+                #endif
                 [branch] if (LeafLit() && grassy > 0.0 && away > _GrassSway.z && LeafSeen(-input.fromEye, light.direction))
                 {
                     float3 toEye = -input.fromEye / max(away, 1e-3);
@@ -960,6 +1023,10 @@ Shader "Boat/Land"
                 meadow += sandLit;
                 #endif
                 half3 laid = color * lit + meadow + glint * sheen + cellGlow;
+                #if defined(GRAVEL_STREAMS)
+                [branch] if (stream.water > 0.0 && streamCover > 0.004) laid = lerp(laid, StreamOver(laid, stream, streamFlow, -view, light.direction, light.color * (light.shadowAttenuation * sunHere), SampleSH(half3(0.0, 1.0,
+                    0.0)) * (1.0 - palmShade.g)), stream.water * streamCover);
+                #endif
                 [branch] if (_MadeLook > 0.0) laid = DulledFar(laid, p, _MadeLook);
                 return half4(Aired(laid, p), 1.0);
             }

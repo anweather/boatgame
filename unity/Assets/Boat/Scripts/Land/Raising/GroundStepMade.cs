@@ -130,7 +130,8 @@ public sealed partial class GroundStep : RaisingStep
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
-        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, g.bare?.Among(g.skin.verts, g.skin.normals, g.skin.colors));
+        var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(made, island.heights, n, step, plan.half) : null);
+        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, g.bare?.Among(g.skin.verts, g.skin.normals, g.skin.colors), streamed);
         if (made != null) SkinLooked(g, made);
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
@@ -144,13 +145,13 @@ public sealed partial class GroundStep : RaisingStep
         g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         g.squares = g.tiles != null ? Squares(island, hole) : null;
-        if (UnderfootLook.On && g.squares == null) g.cells = UnderfootCells.Sort(island.verts, g.tris, g.bare?.Among(island.verts, island.normals, island.colors));
+        if (UnderfootLook.On && g.squares == null) g.cells = UnderfootCells.Sort(island.verts, g.tris, g.bare?.Among(island.verts, island.normals, island.colors), streamed);
         PackForTheMesh(island, g, hole);
         island.layers = layers.Result;
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
-    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as RiverGround ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
+    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as BrookGround ?? plan.made as RiverGround as IWorkedLand ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 
@@ -179,7 +180,8 @@ public sealed partial class GroundStep : RaisingStep
         var bare = new GroundPoints(island, null);
         g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
-        var sorting = UnderfootLook.On && g.skin != null ? LowWork.Run(() => UnderfootCells.Sort(g.skin.verts, g.skin.tris)) : null;
+        var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
+        var sorting = UnderfootLook.On && g.skin != null ? LowWork.Run(() => UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, streamed)) : null;
         if (plan.made != null) SkinLooked(g, plan.made);
         g.skinCells = sorting?.Result;
         island.fine = g.skin;

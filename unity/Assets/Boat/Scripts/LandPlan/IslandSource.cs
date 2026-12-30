@@ -145,6 +145,11 @@ public static class MadeLooks
         bool grained = Grained(look, colour) && !Bare(ground, look);
         var c = grained ? Toned(colour) : colour.linear;
         c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
+        if (look == MadeLook.River && ground is IStreamBanks { Graveled: true } banks && banks.InlandAt(local) > 0f)
+        {
+            banks.Looks(out _, out var stain);
+            c = new Color(stain.r, stain.g, stain.b, 1f);
+        }
         var lies = Vector2.zero;
         if (ground is ILeftByWater { Left: true } left) c = left.LeftOver(local, look, c, ref sand, out lies);
         var way = ground.WayAt(local);
@@ -152,6 +157,12 @@ public static class MadeLooks
         if (way == Vector3.zero) way = lies;
         over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
         return c;
+    }
+
+    public static Color Bladed(IMadeGround ground, Vector2 local)
+    {
+        if (ground is not IStreamBanks { Graveled: true } banks || ground.UnderAt(local, out _) != MadeLook.River || banks.InlandAt(local) <= 0f) return Drawn(ground, local, out _, out _);
+        return banks.TurfAt(local);
     }
 
     public const float GrassOnStones = 0.25f;
@@ -174,6 +185,7 @@ public static class MadeLooks
 
     public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f, float square = 8f)
     {
+        if (ground is BrookGround { Streams: not null } brooked) ground = brooked.before;
         if (ground is RiverGround { amongOthers: true } rivered) ground = rivered.before;
         var look = ground.GroundAt(local);
         var streams = look is MadeLook.Sea or MadeLook.Lake ? null : (ground as IStreamsSeen)?.Streams;

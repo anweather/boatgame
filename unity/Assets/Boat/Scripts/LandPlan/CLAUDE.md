@@ -257,6 +257,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   and raises them back as a whole, sets each summit back to its height, steps the steepest and lays scree; `share` says how much of a place may be worn
   (nought at the shore, the river, water, the five places, flat ground). Its rock is the broken cliffs', asked by `../MadeIslands/WornValleyCliffs`;
   without `-broken-cliffs`, `Scarps` splits its steep squares along the slope. `docs/research/looks/valley-mountains/README.md`.
+- **Brooks** (#1819, `-gravel-streams`, off): `Brooks/`. `BrookFlow` runs the rain over the drawn ground, `BrookLines` takes its lowest line near the maker's stream, `Brook` gives it width, level, falls and pools, `BrookLand` the notch, `BrookGround` lays that over an island's ground
+  (asked by `MadeIslands/IslandBrooks`), `BrookWater`, `BrookThings`, `BrookGrowth`, `BrookHeard` what is in and by it. `../../../../../docs/research/looks/brooks/README.md`. **Gotchas:** the maker digs its bed to nought across a beach, so the sea is only what lies under `BrookFlow.Sea` and joins the edge of the grid; sand is told by `UnderAt`'s number, not by the look.
 - **Rivers** (#1756, `-river-to-follow`, off): `Rivers/`. `RiverRules` makes a `RiverCourse` of any line of water, `RiverLand` the ground round it (bed, bars, cut banks, fill,
   still water), `RiverGround` lays that over an island's own ground, `RiverWater`, `RiverThings` and `RiverGrowth` what is in and by it; `ValleyRiver` is the valley isle's. Raised by
   `../Land/Raising/RiverStep`. `RiverBanks` is the face of a cut bank (its ground steps back `Behind` it), `RiverCrags` the rock a fall breaks out of,

@@ -408,7 +408,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
 
 public sealed class MadeIslands : IIslandSource, IRunOffSource
 {
-    public bool rivered = RiverSwitch.OnIn(CommandLine.Given);
+    public bool rivered = RiverSwitch.OnIn(CommandLine.Given), brooked = GravelStreams.On;
 
     public RunOffGround RunOff(IslandPlan plan) => RunOffAnswered.For(plan);
 
@@ -1032,7 +1032,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     {
         Making?.Invoke(p.key);
         var own = OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _));
-        if (rivered && !w.sites.cityKeys.Contains(p.key)) IslandRivers.Seen(own);
+        if ((rivered || brooked) && !w.sites.cityKeys.Contains(p.key)) IslandRivers.Seen(own);
         own.smoke = SmokeAsked(w, p);
         lock (w)
         {
@@ -1053,7 +1053,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         lock (w) w.outlines.TryGetValue(p.key, out seen);
         var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
         plan.taken = ShipsTaken.Of(city.sites?.city);
-        if (rivered && city.sites?.city == null) IslandRivers.Seen(plan);
+        if ((rivered || brooked) && city.sites?.city == null) IslandRivers.Seen(plan);
         plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p);
         lock (w)
         {
@@ -1135,12 +1135,14 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
-        if (rivered && sites.city == null) IslandRivers.Seen(plan);
+        if ((rivered || brooked) && sites.city == null) IslandRivers.Seen(plan);
         plan.streetsByTheMetre = sites.city != null && CityFloors.On;
         if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
+        var flowing = brooked && IslandBrooks.Runs(shape) ? LowWork.Run(() => IslandBrooks.FlowOf(ground, plan.GridPoints(out float apart), apart, plan.half)) : null;
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         if (rivered) IslandRivers.Give(plan, shape, sites);
+        if (brooked) IslandBrooks.Give(plan, shape, flowing?.Result);
         if (TrailsToViews.On && growth != null)
         {
             ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HomesOf(w, o));

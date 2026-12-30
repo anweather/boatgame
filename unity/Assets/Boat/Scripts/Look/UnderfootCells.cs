@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A mesh of ground whose triangles lie cell by cell (#1709, UnderfootNear): each Wide metres square, in the order of a curve that goes from cell to cell beside it (Hilbert's), so the few cells near the eye are one or two runs of its triangles and the near material is given to those runs alone, with nothing of the mesh written again. Where they are more runs than Most, the shortest gaps between them count as near too: such a cell shows the same picture and only costs a little. The triangles where only rain shows anything (UnderfootBare) are in cells of their own behind the others, near only while the ground is wet; those where nothing ever lies are in no cell: they stand last, all together, and are never near.
+// A mesh of ground whose triangles lie cell by cell (#1709, UnderfootNear): each Wide metres square, in the order of a curve that goes from cell to cell beside it (Hilbert's), so the few cells near the eye are one or two runs of its triangles and the near material is given to those runs alone, with nothing of the mesh written again. Where they are more runs than Most, the shortest gaps between them count as near too: such a cell shows the same picture and only costs a little. The triangles where only rain shows anything (UnderfootBare) are in cells of their own behind the others, near only while the ground is wet; those where nothing ever lies are in no cell: they stand last, all together, and are never near. The cells a stream runs through (GravelFine) stand together behind the other cells, and are near from StreamsFurther metres farther off; a run holds either such cells or none.
 public sealed class UnderfootCells
 {
     public const float Wide = 32f;
@@ -11,12 +11,12 @@ public sealed class UnderfootCells
     public struct Run
     {
         public int first, count;
-        public bool near;
+        public bool near, streams;
     }
 
     readonly Vector3[] lo, hi;
     readonly int[] first;
-    readonly int rain, end;
+    readonly int rain, streams, end;
     readonly bool[] near;
     readonly List<Run> runs = new();
 
@@ -24,14 +24,14 @@ public sealed class UnderfootCells
     public IReadOnlyList<Run> Runs => runs;
     public bool AnyNear => runs.Count > 1 || runs.Count == 1 && runs[0].near;
 
-    UnderfootCells(Vector3[] lo, Vector3[] hi, int[] first, int rain, int end)
+    UnderfootCells(Vector3[] lo, Vector3[] hi, int[] first, int rain, int streams, int end)
     {
-        (this.lo, this.hi, this.first, this.rain, this.end) = (lo, hi, first, rain, end);
+        (this.lo, this.hi, this.first, this.rain, this.streams, this.end) = (lo, hi, first, rain, streams, end);
         near = new bool[lo.Length];
         Write();
     }
 
-    public static UnderfootCells Sort(IReadOnlyList<Vector3> at, int[] tris, Func<int, int, int, UnderfootLies> lies = null)
+    public static UnderfootCells Sort(IReadOnlyList<Vector3> at, int[] tris, Func<int, int, int, UnderfootLies> lies = null, Func<int, int, bool> streamed = null)
     {
         var (something, cells) = Apart(tris, lies);
         int count = cells / 3;
@@ -47,13 +47,13 @@ public sealed class UnderfootCells
         int side = 1;
         while (side <= most) side *= 2;
         var key = new int[count];
-        var start = new int[2 * side * side + 1];
+        var start = new int[3 * side * side + 1];
         for (int t = 0; t < count; t++)
         {
-            key[t] = Along(side, cell[t].x - x0, cell[t].z - z0) + (3 * t < something ? 0 : side * side);
+            key[t] = Along(side, cell[t].x - x0, cell[t].z - z0) + (3 * t >= something ? 2 * side * side : streamed != null && streamed(cell[t].x, cell[t].z) ? side * side : 0);
             start[key[t] + 1] = start[key[t] + 1] + 1;
         }
-        for (int k = 0; k < 2 * side * side; k++) start[k + 1] += start[k];
+        for (int k = 0; k < 3 * side * side; k++) start[k + 1] += start[k];
         var order = new int[count];
         for (int t = 0; t < count; t++)
         {
@@ -65,10 +65,12 @@ public sealed class UnderfootCells
         var lo = new List<Vector3>();
         var hi = new List<Vector3>();
         var first = new List<int>();
+        int wet = -1;
         for (int k = 0; k < count; k++)
         {
             if (k == 0 || key[order[k]] != key[order[k - 1]])
             {
+                if (wet < 0 && key[order[k]] >= side * side) wet = first.Count;
                 first.Add(3 * k);
                 lo.Add(Vector3.one * float.MaxValue);
                 hi.Add(Vector3.one * float.MinValue);
@@ -82,7 +84,7 @@ public sealed class UnderfootCells
         }
         int dry = first.FindIndex(f => f >= something);
         first.Add(3 * count);
-        return new UnderfootCells(lo.ToArray(), hi.ToArray(), first.ToArray(), dry < 0 ? lo.Count : dry, tris.Length);
+        return new UnderfootCells(lo.ToArray(), hi.ToArray(), first.ToArray(), dry < 0 ? lo.Count : dry, wet < 0 ? lo.Count : wet, tris.Length);
     }
 
     static (int something, int cells) Apart(int[] tris, Func<int, int, int, UnderfootLies> lies)
@@ -125,12 +127,14 @@ public sealed class UnderfootCells
         return d;
     }
 
+    bool Streamed(int k) => k >= streams && k < rain;
+
     public bool Look(Vector3 eye, bool shows, bool wet = false, float further = 0f)
     {
         bool changed = false;
         for (int k = 0; k < near.Length; k++)
         {
-            bool now = shows && (wet || k < rain) && UnderfootNear.At(UnderfootNear.Away(eye, lo[k], hi[k]), near[k], further);
+            bool now = shows && (wet || k < rain) && UnderfootNear.At(UnderfootNear.Away(eye, lo[k], hi[k]), near[k], Mathf.Max(further, Streamed(k) ? UnderfootNear.StreamsFurther : 0f));
             changed |= now != near[k];
             near[k] = now;
         }
@@ -141,27 +145,47 @@ public sealed class UnderfootCells
     void Write()
     {
         runs.Clear();
-        Near();
+        bool any = streams < rain;
+        Near(0, any ? streams : near.Length);
+        if (any)
+        {
+            Near(streams, rain);
+            Near(rain, near.Length);
+        }
         int cells = first[near.Length];
         if (cells == end) return;
-        if (runs.Count > 0 && !runs[runs.Count - 1].near) runs[runs.Count - 1] = new Run { first = runs[runs.Count - 1].first, count = end - runs[runs.Count - 1].first };
+        if (runs.Count > 0 && !runs[runs.Count - 1].near) runs[runs.Count - 1] = Longer(runs[runs.Count - 1], end);
         else runs.Add(new Run { first = cells, count = end - cells });
     }
 
-    void Near()
+    void Near(int from, int to)
     {
-        for (int k = 0; k < near.Length; k++)
-            if (runs.Count > 0 && runs[runs.Count - 1].near == near[k]) runs[runs.Count - 1] = new Run { first = runs[runs.Count - 1].first, count = first[k + 1] - runs[runs.Count - 1].first, near = near[k] };
-            else runs.Add(new Run { first = first[k], count = first[k + 1] - first[k], near = near[k] });
+        int began = runs.Count;
+        for (int k = from; k < to; k++)
+            if (Goes(k, began)) runs[runs.Count - 1] = Longer(runs[runs.Count - 1], first[k + 1]);
+            else runs.Add(new Run { first = first[k], count = first[k + 1] - first[k], near = near[k], streams = Streamed(k) });
         while (true)
         {
             int nears = 0, gap = -1;
-            for (int r = 0; r < runs.Count; r++)
+            for (int r = began; r < runs.Count; r++)
                 if (runs[r].near) nears++;
-                else if (r > 0 && r + 1 < runs.Count && (gap < 0 || runs[r].count < runs[gap].count)) gap = r;
+                else if (r > began && r + 1 < runs.Count && (gap < 0 || runs[r].count < runs[gap].count)) gap = r;
             if (nears <= Most) return;
-            runs[gap - 1] = new Run { first = runs[gap - 1].first, count = runs[gap + 1].first + runs[gap + 1].count - runs[gap - 1].first, near = true };
+            runs[gap - 1] = Longer(runs[gap - 1], runs[gap + 1].first + runs[gap + 1].count);
             runs.RemoveRange(gap, 2);
         }
+    }
+
+    bool Goes(int k, int began)
+    {
+        if (runs.Count == 0) return false;
+        var last = runs[runs.Count - 1];
+        return last.near == near[k] && (runs.Count > began || !near[k]);
+    }
+
+    static Run Longer(Run run, int to)
+    {
+        run.count = to - run.first;
+        return run;
     }
 }

@@ -20,7 +20,7 @@ public struct RiverTrunk
 
 public sealed class RiverThings
 {
-    public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f;
+    public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f, TipLies = 0.2f;
     public const float Stone = 0f, Wall = 0.25f, Wood = 1f, Earth = 2f;
 
     public readonly List<RiverLies> stones = new();
@@ -151,8 +151,8 @@ public sealed class RiverThings
             crossed |= across;
             Vector2 root = s.at + left * (outer * (s.half + (across ? 2.6f : 1.5f))) - s.way * 0.8f, tip = across ? s.at - left * (outer * (s.half + 3f)) + s.way * 0.9f : s.at - left * (outer * s.half * 0.45f) + s.way * (3.6f + 2.4f * U(best, 0, 18));
             float thick = Mathf.Lerp(0.3f, 0.46f, U(best, 1, 18));
-            Vector3 from = new(root.x, land.At(root).ground + thick * (across ? 0.7f : 0.9f), root.y), to = new(tip.x, across ? land.At(tip).ground + thick * 0.8f : s.level + 0.02f, tip.y);
-            if (across) (from.y, to.y) = (Mathf.Max(from.y, s.level + 0.75f), Mathf.Max(to.y, s.level + 0.6f));
+            Vector3 from = new(root.x, land.At(root).ground + thick * (across ? 0.7f : 0.9f), root.y), to = new(tip.x, across ? land.At(tip).ground + thick * TipLies : s.level + 0.02f, tip.y);
+            if (across) from.y = Mathf.Max(from.y, s.level + 0.75f);
             trunks.Add(new RiverTrunk { from = from, to = to, thick = thick, level = s.level, salt = 40 + best, roots = true, across = across });
             if (across) kept.Add(new Vector3(root.x, root.y, 2.6f));
             if (across) kept.Add(new Vector3(tip.x, tip.y, 2.6f));

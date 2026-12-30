@@ -16,6 +16,7 @@ public sealed partial class RiverRaisingStep
         internal System.Threading.Tasks.Task<Grown> growing;
         internal Vector3 looked = Vector3.one * float.MaxValue;
         internal IEnumerator arriving;
+        internal RiverHeard heard;
         internal bool up;
     }
 
@@ -28,8 +29,6 @@ public sealed partial class RiverRaisingStep
 
     public const double TakesMsAFrame = 1.2;
     public const float LooksPast = 3f, LooksFrom = RiverNear.WaterWithin + 200f;
-
-    static readonly int ClockId = Shader.PropertyToID("_RiverClock");
 
     static class WhenAsked
     {
@@ -86,6 +85,8 @@ public sealed partial class RiverRaisingStep
         g.river.Begin();
     }
 
+    public override bool Busy(RaisedIsland island) => island.Of<Made>().arriving != null;
+
     static bool AtOnce => !Application.isPlaying || GameClock.Scripted;
 
     public override IEnumerable Later(RaisedIsland island)
@@ -108,7 +109,8 @@ public sealed partial class RiverRaisingStep
             yield break;
         }
         g.life = making.Result.things.life;
-        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island), new RiverHeard(g.land, g.life), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
+        g.heard = new RiverHeard(g.land, g.life);
+        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island), g.heard, new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
         var (made, centre) = (making.Result, island.Centre);
         g.growing = LowWork.First(() => GrownAt(made, centre));
         while (!g.growing.IsCompleted) yield return null;
@@ -188,7 +190,7 @@ public sealed partial class RiverRaisingStep
     {
         if (rivers == 0) return;
         using var cost = Cost.Of("RiverRaisingStep.EveryFrame");
-        Shader.SetGlobalFloat(ClockId, (float)(GameClock.Now % 3600.0));
+        RiverClock.Tick();
         near = null;
         var eye = Camera.main;
         var me = Crews.Here;
@@ -278,7 +280,7 @@ public sealed partial class RiverRaisingStep
         g.river.Stop();
         if (g.up) rivers--;
         (g.up, g.arriving) = (false, null);
-        RiverHeard.Forget(GorgeRaisingStep.KeyOf(island));
+        RiverHeard.Forget(GorgeRaisingStep.KeyOf(island), g.heard);
         SolidTrunks.Drop(g.land, IslandPlantsStep.SolidIslandTrees);
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>()) stand.Release();
         g.stands = null;

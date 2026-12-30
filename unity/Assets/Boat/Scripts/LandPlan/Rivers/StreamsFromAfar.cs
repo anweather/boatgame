@@ -10,7 +10,7 @@ public interface IStreamsSeen
 
 public sealed class StreamsFromAfar
 {
-    public const float StonesBeyond = 2.6f, WaterShows = 0.7f, Most = 0.85f, Cell = 48f, Widest = 40f, Beside = 14f;
+    public const float StonesBeyond = 1f, BrookShare = 0.35f, WaterShows = 0.7f, Most = 0.85f, Cell = 48f, Widest = 40f, Beside = 14f;
     public static readonly Color Brook = new(0.33f, 0.36f, 0.31f), Water = new(0.05f, 0.068f, 0.058f);
 
     readonly List<(Vector2 a, Vector2 b, float half)> parts = new();
@@ -18,7 +18,7 @@ public sealed class StreamsFromAfar
 
     public bool Any => parts.Count > 0;
 
-    public void Add(IReadOnlyList<Vector2> line)
+    public void Add(IReadOnlyList<Vector2> line, bool river)
     {
         float gone = 0f;
         for (int k = 1; k < line.Count; k++)
@@ -28,7 +28,7 @@ public sealed class StreamsFromAfar
             if (long_ < 1e-3f) continue;
             gone += long_;
             Indexed(a, b, parts.Count);
-            parts.Add((a, b, RiverRules.HalfAfter(gone - long_ * 0.5f)));
+            parts.Add((a, b, RiverRules.HalfAfter(gone - long_ * 0.5f) * (river ? 1f : BrookShare)));
         }
     }
 
@@ -61,7 +61,7 @@ public sealed class StreamsFromAfar
             var ab = b - a;
             float away = (a + ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) - p).magnitude;
             water = Mathf.Max(water, Share(away, half * WaterShows, square));
-            stones = Mathf.Max(stones, Share(away, half + StonesBeyond, square));
+            stones = Mathf.Max(stones, Share(away, half * (1f + StonesBeyond), square));
         }
         return stones > 0f;
     }

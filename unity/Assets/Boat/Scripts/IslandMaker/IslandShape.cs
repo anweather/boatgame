@@ -25,6 +25,10 @@ public sealed class IslandShape
     public WindClipped clipped;
     public FirstGround worn;
     public GrownLand lived;
+    public StreamRuns runs;
+
+    public StreamRuns Runs => worn?.streams?.runs ?? runs;
+
     public WaterLeft left;
 
     public WaterLeft Left => worn?.left ?? left;
@@ -684,6 +688,8 @@ public sealed class IslandShape
         if ((beach > BeachFrom && h < BeachBelow) || h < 0.9f) return h < 0.9f && BehindABank(p) ? IslandGround.Low : IslandGround.Beach;
         return Inland(p, h, slope);
     }
+
+    public IslandGround WithNoStream(Vector2 p) => Inland(p, Height(p), 0f);
 
     IslandGround Inland(Vector2 p, float h, float slope)
     {

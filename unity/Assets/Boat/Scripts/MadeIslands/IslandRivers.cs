@@ -122,7 +122,15 @@ public static class IslandRivers
     {
         if (plan.made is not MadeGround ground || ground.shape.rivers.Count == 0) return;
         var streams = new StreamsFromAfar();
-        foreach (var work in ground.shape.rivers) streams.Add(work.plan.river.ConvertAll(r => r.at));
+        var lines = ground.shape.rivers.ConvertAll(r => r.plan);
+        lines.Sort((a, b) => Long(b).CompareTo(Long(a)));
+        float all = 0f;
+        for (int k = 0; k < lines.Count; k++)
+        {
+            bool river = k < MostLines && CladOf(ground.shape.recipe.biome.id) != RiverClad.Bare && Long(lines[k]) >= Shortest && (k == 0 || all + Long(lines[k]) <= MostOfAll);
+            if (river) all += Long(lines[k]);
+            streams.Add(lines[k].river.ConvertAll(r => r.at), river);
+        }
         ground.Streams = streams;
     }
 

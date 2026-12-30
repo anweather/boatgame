@@ -168,6 +168,7 @@ public static class CommandLine
         new("-join-code", "net", "unset: no join"),
         new("-leaf-light", "world", "on (D65); -not leaf-light: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1)"),
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
+        new("-gravel-streams", "landplan", "off: a stream on an island is a blue stain in the grass (on: on an island made land first it runs clear over pale gravel; on every other it is a brook half a metre to two wide in a notch of its own, along the lowest line of the ground, with small falls, pools, stones and ferns)", "#1819"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
         new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),

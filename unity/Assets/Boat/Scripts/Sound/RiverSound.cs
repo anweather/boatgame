@@ -43,6 +43,11 @@ public sealed class RiverSound
     {
         if (here.loud < From) return false;
         made[kind] ??= Task.Run(() => RiverRecipes.Of(kind).Looped());
+        if (made[kind].IsFaulted)
+        {
+            Debug.LogException(made[kind].Exception);
+            made[kind] = new TaskCompletionSource<float[]>().Task;
+        }
         if (!made[kind].IsCompletedSuccessfully) return false;
         var voice = Voices.Loop(kind == RiverHeard.Fall ? "Falls" : "Stream", Noise.Clip(RiverRecipes.Of(kind).name, made[kind].Result), under, true, 4f, 300f);
         voice.fall = _ => 1f;
@@ -53,9 +58,9 @@ public sealed class RiverSound
         dulls[kind] = voice.source.gameObject.AddComponent<AudioLowPassFilter>();
         dulls[kind].cutoffFrequency = Dulled;
         voices[kind] = voice;
+        Debug.Log($"RIVER HEARD {RiverRecipes.Of(kind).name}, {here.loud:0.00} loud");
         return true;
     }
-
 
     void Living()
     {
