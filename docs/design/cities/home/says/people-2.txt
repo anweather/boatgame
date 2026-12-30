@@ -167,6 +167,9 @@ paid: Yes, all of that is yours. It has a verse in it now.
 +parcel: From him? He has put flax in it, and a line of my own song!
 +parcel-wet: It drips in time, listen. That is better than dry.
 +parcel-lost: Gone? Then there is a verse in it, and you are in the verse.
+first-mast: Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins.
+first-sea: For far water: sit down, sit down, all of you. It goes by before the chorus.
+first-night: Songs of sailing at night end early. Lie down by the fire, and sing when it is morning.
 
 == 14 Niloth
 @who: She dries nets by the shore and is expecting, which nobody has mentioned to anybody.
@@ -212,6 +215,9 @@ once: He cannot sing. There, I said it to one person, and do not ever.
 ?coconut*2: two coconuts, and not a word to anybody
 ?flax: one bundle of flax, for a very small net
 paid: Thank you. I was only hungry, and you saw nothing.
+first-mast: It takes everybody's first mast. There is a new one in the sand, where the dock begins.
+first-sea: Slowly is fine, but sit down, all of you. Then the sea goes by like a nap.
+first-night: It will still be there. Lie down by the fire, and it is morning.
 
 == 15 Sukir
 @who: The boatwright. He shaves hulls and says no.
@@ -258,6 +264,9 @@ evening +quiet since: She will not leak. The house.
 ?resin*2: two lumps of resin, I found a seam
 ?torch: a torch, I want to see what I did
 paid: No complaint. From my purse, not the yard's.
+first-mast: No, that stump is finished. The new mast is in the sand where the dock begins.
+first-sea: No, do not stand there. Sit down, all of you, and the far shore comes sooner.
+first-night: No, not in the dark. Lie down by the fire, and ask me when it is morning.
 
 == 16 Loth
 @who: She builds the canoes and Sukir's wife. She measures with her feet and answers "soon".
@@ -301,6 +310,9 @@ evening +quiet since: Nothing to build. I drew one.
 ?resin: one lump of resin, soon
 ?coconut*2: two coconuts, he forgets to eat
 paid: You came sooner than soon. Mine, not his.
+first-mast: Eight feet of mast, my feet, gone. The new one stands in the sand where the dock begins.
+first-sea: I have measured it, and standing it is twice as far. Sit down, all of you.
+first-night: Soon. Lie down by the fire, and soon is morning.
 
 == 17 Kemu
 @who: Five, the boatwrights' own. He builds boats that sink and would like to know why, and why that.
@@ -383,6 +395,9 @@ evening +quiet since: Nothing left to do. Mm, good.
 ?torch: a torch by the bench, to see who is who, or was
 ?coconut: one coconut for {Zer}, who knows which
 paid: I had it in my hand a moment... there.
+first-mast: You had a mast when... no. There is one in the sand, where the dock begins.
+first-sea: You sit down, all of you, and you close... and then you are there.
+first-night: At night one lies down by the fire. And then it is... it is morning.
 
 == 19 Zer
 @who: Neth's wife. She grates the coconut, finishes his sentences, and cheats at shells.
@@ -433,6 +448,9 @@ once: When he does wake, he looks for me first. Then he asks where we are.
 ?coconut*2: two coconuts, I have the grater out
 ?torch: a torch, he will not find his bed
 paid: Count it. I did, and I cheat.
+first-mast: He means the new mast. It stands in the sand where the dock begins, sail and all.
+first-sea: Sit down for the long part, all of you. That is no cheating, that is how it is done.
+first-night: Go when you can see what you hit. Lie down by the fire, and it is morning.
 
 == 20 Zenogok
 @who: The reef fisher: strong, barefoot, Pono and Potath's mother. She walks to work.
@@ -481,6 +499,9 @@ paid: You walked, good. This is mine to give.
 +parcel: Crabs, I can hear them. Stand back from it.
 +parcel-wet: Wet is how we like it. It came out of the sea in the first place.
 +parcel-lost: The sea gave it, and the sea has it back. You came home, that will do.
+first-mast: The sea keeps what it takes. There is a new mast in the sand, where the dock begins.
+first-sea: I walk to work, so I know far. Sit down, all of you, and let the sea do the walking.
+first-night: At night I leave that reef alone. Lie down by the fire until it is morning.
 
 == 21 Viri
 @who: He keeps the stall, more or less, and carries the small one at the fire. Zenogok's husband.
@@ -522,6 +543,9 @@ often: That is the tax.
 once: I buy the children's things myself, at a good price. Do not tell {Pono}.
 once: I feed him, all right? He has one leg, it is a very small tax.
 +roofs: The last is best. They know.
+first-mast: I sell all of it, but the mast is a present! It stands in the sand where the dock begins.
+first-sea: For far water I have advice, and it costs nothing. Sit down, all of you, and it goes by.
+first-night: Shut, all of it, the sea too. Lie down by the fire, and we open when it is morning.
 
 == 22 Pono
 @who: Eight, and the best trader on the beach. Her price is two shells.

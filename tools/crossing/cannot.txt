@@ -68,6 +68,7 @@ Sound/TownSounds.cs reads a town's list out of its file as nameless pairs (Plain
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
 City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
 City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
+City/Game/HomeFirstLanding.cs lays into those people's day by the same ways, as HomeEvenings does
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
 LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
@@ -231,3 +232,4 @@ Land/RiverNear.cs has its squares made on workers, asked and handed over while t
 IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, whose memory of the last island is a WeakReference the turner has not
 IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which asks IslandCheck, whose memory of the last island is a WeakReference the turner has not
 City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
+Talk/HowTimePasses.cs asks Talker.cs and SpokenLine.cs (not-yet.txt), which read a job out of a word with Enum.TryParse

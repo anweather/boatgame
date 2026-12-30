@@ -2,7 +2,7 @@
 
 Brief 559, 30 December 2026, branch `stack/play-full-speed`, from `stack/evening-29-december` (1d9299472). `stack/clean-modules` did not say READY for its own brief yet, so it is **not** in here.
 
-**In short.** All ten pieces are in, and the great cities' people in their own clothes (`-city-clothes`), none left out, each at its newest push, and `develop` with the Mac's round 30. Everything can be switched on in one world, and each new place has a start of its own and a row to sail to it. The pieces did get in
+**In short.** All ten pieces are in, and after them the great cities' people in their own clothes (`-city-clothes`), clouds with no stripes (`-no-stripes`) and the first hour (`-first-hour`, in start file 1 alone), none left out, each at its newest push, and `develop` with the Mac's round 30. Everything can be switched on in one world, and each new place has a start of its own and a row to sail to it. The pieces did get in
 each other's way, in ways a player would have met; those are mended here. **No Unity was here: nobody has seen this build.**
 
 ## What clashed, and what was done

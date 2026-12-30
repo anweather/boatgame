@@ -744,8 +744,10 @@
     <GameModuleFile Include="$(Game)Talk/DayPlanner.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Directions.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Errands.cs"                                      Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/FirstHour.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                         Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HandFirst.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/HowTimePasses.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/KnownHere.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Murmur.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Needs.cs"                                        Module="talk" />
@@ -2905,6 +2907,7 @@
     <GameModuleFile Include="$(Game)City/Game/Hollow/WaysWater.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeEvenings.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeFirstLanding.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeHeadRoom.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIndoors.cs"                             Module="city" />

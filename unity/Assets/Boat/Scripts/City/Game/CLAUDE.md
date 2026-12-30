@@ -142,6 +142,8 @@ again every 10 s) and the host keeps it (`Shared.Places`).
 - **Who raises the first hand:** the nearest grown one with free hands within 6 m of a crew that has never talked (`TalkRound.MeetsFirst`, by the host; `Talker.hails`): their hand goes up, they say
   their own `first-wood` or `first-resin` line (`CrewLacks`, from the canoe yard; a greeting when nothing is lacking) and wait 6 s for a hand in answer. Once in a save: a grown one talked to is in
   the `SpokenBook`. A crew that raises its hand first hears the same line after the greeting. It wants `-talk` as well as `-people`.
+- **The first hour (`-first-hour`, off; `Talk/FirstHour`, `docs/work/reviews/first-hour/`):** two stand at the dock as the first raft comes in (`HomeFirstLanding`), the first line is `first-mast` and not the canoe's,
+  home tells first of the village over the water (`KnownIsles.villageFirst`), and `first-sea` and `first-night` say, once a game each, that time goes by for who sits or lies down (`TalkRound.saysHowTimePasses`).
 - **Put down or not:** `TalkShown.KeepsAt`: a pot, fish on the fire, the loom and anything done sitting go on; the rest waits.
 - **Gotchas:** a leave-taking is still being said when the talk has ended, so ask `Speaking`, not `Talks`. A walker's own time is held, never their place.
 - **Left open:** asks and tokens (`Talker.ask`, `Hearer.tookToken`; their half in play is #1560), news of other places (`Talker.news`), thanks (said only for an ask done).

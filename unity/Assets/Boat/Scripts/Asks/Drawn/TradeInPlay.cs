@@ -375,6 +375,7 @@ public sealed class TradeInPlay : MonoBehaviour
         var did = TradeRound.Do(Asks, deed, key, now, parcel != null);
         if (!did.done) return;
         if (noneYet && Asks.jobs > 0) VillageHands.Home.TellTheShore(who);
+        if (FirstHour.On && did.ask is { state: AskState.Taken } bound && bound.giver == HomeSea.Home && Asks.shore.OverTheWater(bound.steps[bound.steps.Count - 1].what)) VillageHands.Home.SetsOut(who);
         if (did.tookBack) things.Remove(parcel);
         if (did.inHand != null && TradeGoods.KindOf(did.inHand) is { } carried)
         {

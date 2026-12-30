@@ -126,7 +126,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return HomePosts.Of(who, w) ?? (w == HomeWhen.Shade ? HomePosts.Of(who, HomeWhen.Noon) : null);
     }
 
-    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null)
+    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null, bool? firstLanding = null)
     {
         var folk = due == null ? null : new HomeStormFolk(plan, crowd.folk.routes, due);
         float hour = (float)(crowd.folk.settings.daySeconds / 24.0);
@@ -166,6 +166,7 @@ public sealed class HomeVillageAlive : LiveVillage
             people.Add(one);
             Alone(one, () => Days(p, one));
         }
+        if (firstLanding ?? FirstHour.On) apart.Try("who stands at the dock as the first raft comes in", () => HomeFirstLanding.Lay(plan, crowd.folk, people, day, hour));
         apart.Try("who stays out late", () => HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour));
         foreach (var one in people)
         {
