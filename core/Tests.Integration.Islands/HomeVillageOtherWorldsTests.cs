@@ -19,8 +19,11 @@ public class HomeVillageOtherWorldsTests
     static HomeVillagePlan[] Plans()
     {
         if (plans != null) return plans;
+        var works = IslandPlan.VillageWorks;
+        IslandPlan.VillageWorks = null;
         var all = new HomeVillagePlan[Worlds];
         Parallel.For(0, Worlds, k => all[k] = HomeVillage.Lay(HomeVillageLaid.Site(IslandPlan.MakeKeptHome(k + 1)), HomeVillageLayout.Made));
+        IslandPlan.VillageWorks = works;
         return plans = all;
     }
 
@@ -33,8 +36,6 @@ public class HomeVillageOtherWorldsTests
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf) = (works, ground, areas, fine, reach);
             (IslandPlan.VillageStandsOn, IslandPlan.VillageRoofsOf, HomeVillageLaid.Made) = (stands, roofs, made);
         });
-        IslandPlan.VillageWorks = null;
-        Plans();
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
     }
@@ -46,7 +47,14 @@ public class HomeVillageOtherWorldsTests
         put.Clear();
     }
 
-    static List<string> Wrong(Func<HomeVillagePlan, IEnumerable<string>> asked) => Plans().SelectMany(p => asked(p).Select(w => $"world {p.site.seed}: {w}")).ToList();
+    static List<string> Wrong(Func<HomeVillagePlan, IEnumerable<string>> asked)
+    {
+        var all = Plans();
+        var works = IslandPlan.VillageWorks;
+        IslandPlan.VillageWorks = null;
+        try { return all.AsParallel().AsOrdered().SelectMany(p => asked(p).Select(w => $"world {p.site.seed}: {w}")).ToList(); }
+        finally { IslandPlan.VillageWorks = works; }
+    }
 
     [Test]
     public void TheCanoeShedStandsOnLevelDryGroundInEveryWorld() => Assert.IsEmpty(Wrong(p =>
@@ -64,6 +72,22 @@ public class HomeVillageOtherWorldsTests
         float eye = shed.Footprint().Min(f => HomeWay.Segment(f, fire, landing));
         return p.ways.Where(w => w.kind != HomeWayKind.Shed && w.line.Any(at => shed.Outside(at) < w.wide * 0.5f)).Select(w => w.name).Concat(eye < InTheWayOfTheEye ? new[] { $"{eye:0.0} m from the line from the fire to the dock" } : Array.Empty<string>());
     }));
+
+    [Test]
+    public void NoWayGoesThroughTheSea()
+    {
+        var wrong = Wrong(p => p.ways.Where(w => w.name != "the way on down to the water's edge" && w.line.Any(at => p.Ground(at) < 0f)).Select(w => $"{w.name}, {w.line.Min(at => p.Ground(at)):0.0} m"));
+        TestContext.Out?.WriteLine(string.Join("\n", wrong));
+        Assert.LessOrEqual(wrong.Count, 0, string.Join("\n", wrong));
+    }
+
+    [Test]
+    public void TheCanoeShedIsStillTheVillages()
+    {
+        var far = Plans().Select(p => (p.site.seed, away: (p.huts[HomeVillageData.Shed].at - p.site.middle).magnitude)).OrderByDescending(f => f.away).ToList();
+        TestContext.Out?.WriteLine("the farthest sheds from the fire: " + string.Join(", ", far.Take(8).Select(f => $"world {f.seed} {f.away:0} m")));
+        Assert.LessOrEqual(far.Count(f => f.away > 60f), 1, "one world of two hundred has no nearer place for it");
+    }
 
     [Test]
     public void NoHouseIsBuiltOutOverASlope() => Assert.IsEmpty(Wrong(p =>

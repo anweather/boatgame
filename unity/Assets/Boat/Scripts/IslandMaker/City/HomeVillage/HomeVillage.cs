@@ -313,7 +313,7 @@ public static class HomeVillage
         {
             var wright = plan.huts[plan.layout.boatwright];
             var shed = plan.huts[plan.layout.shed];
-            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), plan.layout.made ? plan.site.At(15.6f, 30.8f) : null);
+            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), plan.layout.made && HomeGoodGround.AsDrawn(plan, shed) ? plan.site.At(15.6f, 30.8f) : null);
         }
         if (plan.layout.made) Lanes(plan);
         foreach (var s in plan.shore)

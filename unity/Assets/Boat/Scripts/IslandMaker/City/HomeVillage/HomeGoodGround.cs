@@ -18,11 +18,12 @@ public static class HomeGoodGround
             if (Moved(plan, h, offAWay, HomeVillage.FromAHouse, 0f, HomeVillage.FarthestMoved, NoFartherHome)) continue;
             if (Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, 0f, HomeVillage.FarthestMoved, NoFartherHome)) continue;
             if (Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, 0f, HomeVillage.FarthestMoved, FarthestAtAll)) continue;
-            Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, HomeVillage.FarthestMoved, FarthestAtAll, FarthestAtAll);
+            if (Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, 0f, HomeVillage.FarthestMoved, FarthestAtAll, float.MaxValue)) continue;
+            Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, HomeVillage.FarthestMoved, FarthestAtAll, FarthestAtAll, float.MaxValue);
         }
     }
 
-    static bool Moved(HomeVillagePlan plan, HomeHut h, float offAWay, float room, float from, float to, float farther)
+    static bool Moved(HomeVillagePlan plan, HomeHut h, float offAWay, float room, float from, float to, float farther, float highest = ShedHighest)
     {
         var place = plan.layout.huts[h.index];
         var (was, turned) = (h.at, h.doorTo);
@@ -33,7 +34,7 @@ public static class HomeGoodGround
             if ((at - plan.site.middle).magnitude > home) continue;
             h.at = at;
             h.doorTo = HomeVillage.DoorTo(plan.site, place, h.index, at);
-            if (Stands(plan.site, h) && OutOfTheWay(plan, h, offAWay) && HomeVillage.HasRoom(plan, h, room) && h.Footprint().All(p => FreeOfPaths(plan, p))) return true;
+            if (DryAllTheWay(plan.site, at) && Stands(plan.site, h, highest) && OutOfTheWay(plan, h, offAWay) && HomeVillage.HasRoom(plan, h, room) && h.Footprint().All(p => FreeOfPaths(plan, p))) return true;
         }
         (h.at, h.doorTo) = (was, turned);
         return false;
@@ -45,7 +46,16 @@ public static class HomeGoodGround
             for (int k = 0; k < 24; k++) yield return middle + HomeVillageSite.Compass(site.Facing + 180f + 7.5f * (k % 2 == 0 ? k : -k - 1)) * r;
     }
 
-    public static bool Stands(HomeVillageSite site, HomeHut h)
+    static bool DryAllTheWay(HomeVillageSite site, Vector2 to)
+    {
+        for (float s = 0f; s <= 1f; s += 0.025f)
+            if (site.Ground(Vector2.Lerp(site.middle, to, s)) < HomeVillage.DryFoot) return false;
+        return true;
+    }
+
+    public static bool AsDrawn(HomeVillagePlan plan, HomeHut h) => (h.at - plan.site.At(plan.layout.huts[h.index].u, plan.layout.huts[h.index].v)).magnitude < 0.01f;
+
+    public static bool Stands(HomeVillageSite site, HomeHut h, float highest = ShedHighest)
     {
         float low = float.MaxValue, high = float.MinValue;
         foreach (var p in h.Footprint())
@@ -55,7 +65,7 @@ public static class HomeGoodGround
             high = Mathf.Max(high, g);
         }
         if (low < HomeVillage.DryFoot) return false;
-        if (h.form == HomeForm.Shed) return high - low <= ShedFall && high <= ShedHighest;
+        if (h.form == HomeForm.Shed) return high - low <= ShedFall && high <= highest;
         return h.walls == HomeWalls.Woven ? high - low <= StiltFall : high - low <= HomeVillage.PadFrom || Filled(site, h) <= PadFill;
     }
 
