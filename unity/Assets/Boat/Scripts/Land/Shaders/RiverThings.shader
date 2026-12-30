@@ -118,7 +118,7 @@ Shader "Boat/River Things"
             {
                 float wavy = under + 0.11 * (Level(along * 0.42, 3.0, 1.0) - 0.5) + 0.05 * (Flat(float2(along * 1.9, under * 2.0), 7.0) - 0.5);
                 float broad = Noise(p * 1.9), grit = Seen(p * 31.0, middling), clod = Seen(p * 9.0, middling), crumb = Seen(p * 88.0, fine);
-                half3 mould = half3(0.045, 0.032, 0.021), loam = half3(0.125, 0.084, 0.05), sand = half3(0.27, 0.205, 0.125);
+                half3 mould = half3(0.062, 0.045, 0.03), loam = half3(0.125, 0.084, 0.05), sand = half3(0.27, 0.205, 0.125);
                 half3 old = half3(0.15, 0.125, 0.095), clay = half3(0.15, 0.135, 0.115);
                 half3 c = lerp(mould, loam, smoothstep(0.13, 0.3, wavy + 0.1 * (clod - 0.5)));
                 c = lerp(c, old, smoothstep(0.52, 0.58, wavy));
@@ -130,7 +130,7 @@ Shader "Boat/River Things"
                 float2 s = Cobbles(float2(along, under) * float2(9.5, 11.0), lerp(few, 0.86, stony));
                 float2 t = 0.0;
                 [branch] if (middling > 0.002) t = Cobbles(float2(along, under) * float2(24.0, 27.0) + 40.0, lerp(few, 0.7, stony));
-                half3 pebble = lerp(half3(0.17, 0.16, 0.145), half3(0.42, 0.37, 0.29), t.y), cobble = lerp(half3(0.15, 0.145, 0.135), half3(0.39, 0.345, 0.27), s.y);
+                half3 pebble = lerp(half3(0.12, 0.11, 0.095), half3(0.25, 0.215, 0.165), t.y), cobble = lerp(half3(0.105, 0.1, 0.09), half3(0.23, 0.2, 0.155), s.y);
                 c *= (0.62 + 0.45 * grit + 0.32 * clod) * (0.8 + 0.4 * crumb);
                 c = lerp(c, pebble * (0.75 + 0.4 * grit), t.x * middling);
                 c = lerp(c, cobble * (0.75 + 0.4 * grit), s.x * saturate(middling * 2.0));

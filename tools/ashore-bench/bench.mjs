@@ -365,7 +365,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const rocks = e.gorge ?? [];
     if (scene.gorge && !e.far) seq.step('thingsshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step('gorgeshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: g.id, count: g.rock } });
+      if (g.rock && !g.core) seq.step('gorgeshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (o.dark && o.torch) lampFaces(o.torch).forEach((face, k) => {

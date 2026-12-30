@@ -24,6 +24,9 @@ public static partial class PlantRules
         {
             if (rule.kind == IslandPlant.Sarsen || rule.kind == IslandPlant.Flint) continue;
             if (rule.kind == IslandPlant.Anthill) (rule.every, rule.group, rule.size) = (15f, 2, new Vector2(0.45f, 1f));
+            if (rule.kind == IslandPlant.Bluebell) rule.every = 1.3f;
+            if (rule.kind == IslandPlant.SwordGrass && rule.inWater) rule.every *= 1.25f;
+            if (rule.kind == IslandPlant.SeaKale) (rule.every, rule.share) = (4.5f, 0.75f);
             if (rule.kind == IslandPlant.Oak)
             {
                 var where = rule.where;
@@ -46,6 +49,7 @@ public static partial class PlantRules
         foreach (var rule in PlantBeaches.Of(LivingBiome))
         {
             if (rule.kind == IslandPlant.Strewn) rule.sunk = 0.035f;
+            if (rule.kind == IslandPlant.StormLeft) (rule.every, rule.size) = (9f, new Vector2(0.8f, 1.7f));
             all.Add(rule);
         }
         return Trees(all);

@@ -4,7 +4,7 @@ using UnityEngine;
 // What grows in the water of a planted isle's lakes (#1770): lilies in patches on the quiet water of the bays, reeds from the wet edge out to where they can still stand. By place and seed.
 public sealed class LakeGrowth
 {
-    public const float LilyEvery = 1.55f, LilyFrom = 0.3f, LilyTo = 1.7f, ReedEvery = 0.95f, ReedTo = 0.75f;
+    public const float LilyEvery = 1.55f, LilyFrom = 0.3f, LilyTo = 1.7f, ReedEvery = 1.15f, ReedFrom = 0.03f, ReedTo = 0.75f;
 
     readonly RiverLand land;
     readonly RiverStill still;
@@ -44,8 +44,8 @@ public sealed class LakeGrowth
 
     void Reed(Vector2 p, float deep, int i, int j)
     {
-        if (deep < -0.12f || deep > ReedTo || LakeSheet.Bay(p) * 0.8f + RiverNoise.At(LakeSheet.Seed + 2, p.x / 5.5f, p.y / 5.5f) * 0.7f < 0.42f) return;
-        Stand(IslandPlant.SwordGrass, p, land.At(p).ground - 0.05f, 0.9f + 0.5f * U(i, j, 4), i, j, 1.15f + 0.5f * Mathf.Max(deep, 0f));
+        if (deep < ReedFrom || deep > ReedTo || LakeSheet.Bay(p) * 0.8f + RiverNoise.At(LakeSheet.Seed + 2, p.x / 5.5f, p.y / 5.5f) * 0.7f < 0.42f) return;
+        Stand(IslandPlant.SwordGrass, p, land.At(p).ground - 0.05f, 0.62f + 0.38f * U(i, j, 4), i, j, 1f + 0.7f * Mathf.Max(deep, 0f));
     }
 
     void Stand(IslandPlant kind, Vector2 p, float foot, float size, int i, int j, float tall) => into.Add(new LivingStood { kind = kind, shape = (byte)(U(i, j, 5) * 2.99f), at = p, size = size, high = size * tall, turn = 360f * U(i, j, 6), old = true, footed = true, foot = foot });

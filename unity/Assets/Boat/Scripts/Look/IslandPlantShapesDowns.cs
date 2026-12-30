@@ -142,7 +142,7 @@ public static partial class IslandPlantShapes
             var foot = V(Mathf.Sin(a) * r, -0.03f, Mathf.Cos(a) * r);
             for (int i = 0; i < blades; i++)
                 b.Blade(foot + V(b.U(-0.05f, 0.05f), 0f, b.U(-0.05f, 0.05f)), PlantBrush.Way(b.U() * 6.28f, b.U(1.05f, 1.4f)), 0.52f * tall, By(level, 28, 90, 170) * 0.001f, 0.5f, HayLow, HayMid, level == Level.Whole ? 2 : 1);
-            for (int i = 0; i < By(level, 1 + k % 2, 2, 1); i++)
+            for (int i = 0; i < By(level, k == 1 ? 2 : 1, 2, 1); i++)
             {
                 var way = PlantBrush.Way(b.U() * 6.28f, b.U(1.25f, 1.5f));
                 var top = foot + way * (0.72f * tall);
@@ -160,11 +160,11 @@ public static partial class IslandPlantShapes
         public Color stem, leaf, middle, petal, petalTwo;
         public float high, wide, cup;
         public int petals, count;
-        public float parted;
+        public float parted, pale;
     }
 
-    static readonly FlowerLook PoppyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchC, petal = MeadowGrassTouchD, petalTwo = MeadowGrassTouchE, high = 0.52f, wide = 0.062f, cup = 0.35f, petals = 5, count = 12 };
-    static readonly FlowerLook DaisyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchF, petal = MeadowGrassTouchG, petalTwo = MeadowGrassTouchH, high = 0.4f, wide = 0.044f, cup = -0.12f, petals = 5, count = 10, parted = 0.42f };
+    static readonly FlowerLook PoppyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchC, petal = MeadowGrassTouchD, petalTwo = MeadowGrassTouchE, high = 0.52f, wide = 0.062f, cup = 0.3f, petals = 4, count = 7, parted = 0.8f };
+    static readonly FlowerLook DaisyLook = new FlowerLook { stem = MeadowGrassTouchA, leaf = MeadowGrassTouchB, middle = MeadowGrassTouchF, petal = MeadowGrassTouchG, petalTwo = MeadowGrassTouchH, high = 0.4f, wide = 0.044f, cup = -0.12f, petals = 5, count = 7, parted = 0.4f, pale = 0.4f };
 
     static ForestShapes.Shape Flowers(int shape, Level level, FlowerLook f)
     {
@@ -183,11 +183,15 @@ public static partial class IslandPlantShapes
             }
             else if (level == Level.Low) b.Kite(foot, head - foot, Vector3.up, high * 0.8f, 0.04f, f.leaf * 0.8f, f.leaf);
             var n = (Vector3.up + V(b.U(-0.5f, 0.5f), 0f, b.U(-0.5f, 0.5f))).normalized;
-            bool parted = f.parted > 0f && level == Level.Whole;
             float wide = f.wide * big * b.U(0.8f, 1.2f);
             var petal = k % 3 == 0 ? f.petalTwo : f.petal;
-            b.Fan(head, n, wide, level == Level.Whole ? f.petals : 4, parted ? petal * 0.8f : Color.Lerp(f.middle, petal, f.parted), petal, f.cup, 0.3f, parted ? f.parted : 1f);
-            if (parted) b.Fan(head + n * (wide * 0.16f), n, wide * 0.3f, 4, f.middle * 0.7f, f.middle, -0.3f);
+            if (level != Level.Whole)
+            {
+                b.Fan(head, n, wide, 4, Color.Lerp(f.middle, petal, f.pale), petal, f.cup);
+                continue;
+            }
+            b.Bloom(head, n, wide, f.petals, f.parted, f.pale > 0f ? petal * 0.8f : f.middle, petal, f.cup);
+            if (f.pale > 0f) b.Fan(head + n * (wide * 0.12f), n, wide * 0.28f, 4, f.middle * 0.7f, f.middle, -0.3f);
         }
         return b.Done(0.5f);
     }

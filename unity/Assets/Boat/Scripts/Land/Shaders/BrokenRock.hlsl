@@ -198,10 +198,10 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     c *= lerp(0.62, 1.04, lies);
 
     float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
-    band = lerp(band, 0.2 + 0.2 * patch + 0.3 * RockNoise(p / 0.4), stone.lee);
+    band = lerp(band, 0.08 + 0.12 * patch + 0.2 * RockNoise(p / 0.4), stone.lee);
     r.wet = 1.0 - smoothstep(band - lerp(0.5, 0.12, stone.lee), band + lerp(0.35, 0.22, stone.lee), above);
     c = lerp(c, half3(0.013, 0.013, 0.012) * (1.0 + 0.6 * grain), 0.95 * r.wet);
-    float weed = 1.0 - smoothstep(0.1, 0.8, above + 0.4 * patch + 0.35 * stone.lee);
+    float weed = 1.0 - smoothstep(0.1, 0.8, above + 0.4 * patch + 0.6 * stone.lee);
     c = lerp(c, half3(0.02, 0.026, 0.008), 0.8 * weed);
     r.colour = c;
 
