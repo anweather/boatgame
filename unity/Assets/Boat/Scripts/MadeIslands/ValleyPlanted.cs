@@ -14,7 +14,7 @@ public static class ValleyPlanted
 
     static PlantedIsland For(IslandPlan plan, ValleyLife life, ValleyIsleDress dress)
     {
-        var planted = new PlantedIsland { biome = "downs", seed = ValleyLife.Seed, weatherFrom = ValleyLife.Weather, wind = PrevailingWind.From((plan.seed - 31) / 59, plan.centre), peak = plan.made.Peak, bySquares = true, living = life, rules = PlantRules.Valley, walls = true };
+        var planted = new PlantedIsland { biome = "downs", seed = ValleyLife.Seed, weatherFrom = ValleyLife.Weather, wind = PrevailingWind.From((plan.seed - 31) / 59, plan.centre), peak = plan.made.Peak, bySquares = true, living = life, rules = PlantRules.Valley, walls = true, lakes = true };
         foreach (var place in dress.places) planted.rounds.Add(new PlantedIsland.Round { at = place.at, reach = place.radius });
         foreach (var t in life.grown.tracks)
         {

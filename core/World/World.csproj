@@ -288,6 +288,7 @@
     <Compile Include="$(Game)LandPlan/Worn/WornValley.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/IsleFileReshaped.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/IsleFileSand.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Worn/OneGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/ValleyFloor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverReached.cs" Link="Game/%(Filename)%(Extension)" />
@@ -475,6 +476,7 @@
     <Compile Include="$(Game)LandPlan/BrokenSkin.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenSkinRim.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FreshScar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LakeSheet.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LedgePlants.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WallGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ScarFalls.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1334,6 +1336,7 @@
     <Compile Include="$(Game)IslandMaker/CloudPeak/*.cs" Link="Game/IslandMaker/CloudPeak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Pools/*.cs" Link="Game/IslandMaker/Pools/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PooledRock.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/LakeSheetStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/PoolWaterStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/PoolCliffs.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/PoolFar.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

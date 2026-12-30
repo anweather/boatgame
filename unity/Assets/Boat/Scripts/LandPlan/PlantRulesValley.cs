@@ -34,13 +34,14 @@ public static partial class PlantRules
         all.AddRange(new PlantRule[]
         {
             new() { kind = IslandPlant.Hawthorn, shapes = 2, every = 11f, share = 0.55f, room = 1.4f, crown = 2f, stem = 0.16f, size = new Vector2(0.55f, 1.1f), combed = true, steepest = 1f, fromAWay = 1.4f, sunk = 0.08f, where = at => Scree(at) * S(0.4f, 0.6f, at.glade) },
-            new() { kind = IslandPlant.CinderStones, shapes = 3, every = 7f, share = 0.7f, room = 1f, size = new Vector2(1.2f, 3.6f), withSlope = 0.7f, steepest = 1f, fromAWay = 1f, sunk = 0.2f, group = 2, groupReach = 3.5f, where = at => Scree(at) * S(0.3f, 0.6f, at.bed) },
+            new() { kind = IslandPlant.MossBoulder, shapes = 3, every = 7f, share = 0.7f, room = 1f, size = new Vector2(0.7f, 2.6f), withSlope = 0.7f, steepest = 1f, fromAWay = 1f, sunk = 0.2f, group = 2, groupReach = 3.5f, where = at => Scree(at) * S(0.3f, 0.6f, at.bed) },
             new() { kind = IslandPlant.Bracken, shapes = 2, every = 1.9f, share = 0.9f, room = 0.25f, size = new Vector2(0.75f, 1.35f), steepest = 1f, fromAWay = 0.6f, where = at => PlantFields.Band(0.08f, 0.3f, 0.8f, 1.1f, Scree(at)) * S(0.36f, 0.52f, at.glade) },
             new() { kind = IslandPlant.MeadowGrass, shapes = 3, every = 1.3f, share = 0.9f, size = new Vector2(0.95f, 1.5f), withSlope = 0.6f, fromAWay = 0.25f, where = at => InMeadow(at) * Damp(at) * S(0.3f, 0.5f, at.bed) },
             new() { kind = IslandPlant.Marram, shapes = 2, every = 1.25f, share = 0.92f, room = 0.15f, size = new Vector2(0.65f, 1.35f), combed = true, fromAWay = 0.4f, sunk = 0.05f, lowest = 0.35f, where = at => at.living.bedside * S(0.3f, 0.5f, at.bed) },
             new() { kind = IslandPlant.SwordGrass, shapes = 3, every = 2.2f, share = 0.8f, room = 0.2f, size = new Vector2(0.5f, 0.9f), combed = true, fromAWay = 0.5f, group = 2, groupReach = 0.8f, where = at => InMeadow(at) * Damp(at) * S(0.42f, 0.6f, at.glade) },
         });
-        all.AddRange(PlantBanks.Of(LivingBiome));
+        foreach (var rule in PlantBanks.Of(LivingBiome))
+            if (rule.kind != IslandPlant.WetStreak) all.Add(rule);
         all.AddRange(PlantBeaches.Of(LivingBiome));
         return Trees(all);
     }

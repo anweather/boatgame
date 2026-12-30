@@ -54,6 +54,8 @@ public sealed class ValleyLife : ILivingGround
         Old();
         Tread();
         Banks();
+        Crag();
+        LakeSheet.Grow(river, grown.stood);
     }
 
     static Vector2 Of(int c, int wide, Vector2 from) => from + new Vector2(c % wide, c / wide) * Cell;
@@ -346,6 +348,26 @@ public sealed class ValleyLife : ILivingGround
                     var p = still.at + new Vector2(RiverNoise.Wave(turn + 0.25f) * still.half.x, RiverNoise.Wave(turn) * still.half.y) * wide;
                     if (RiverNoise.At(Seed + 5, p.x / 37f, p.y / 37f) > -0.05f) Bank(p, U(salted, 68) < 0.5f, salted, 0.3f);
                 }
+    }
+
+    void Crag()
+    {
+        var wall = river.walls.Find(w => w.hollowDeep > 1f);
+        if (wall == null) return;
+        for (int k = 1; k < wall.line.Count; k++)
+        {
+            Vector2 a = wall.line[k - 1], along = wall.line[k] - a, behind = new Vector2(-along.y, along.x).normalized;
+            for (float gone = 0f; gone < along.magnitude; gone += 1.05f)
+            {
+                int salted = 700001 + k * 997 + (int)(gone * 10f);
+                bool stone = U(salted, 71) < 0.5f;
+                var p = a + along.normalized * gone + behind * (8.5f + 5f * U(salted, 72));
+                float ground = river.At(p).ground, size = stone ? 1.6f + 4.2f * U(salted, 73) * U(salted, 77) : 0.75f + 0.5f * U(salted, 73);
+                var kind = stone ? IslandPlant.MossBoulder : U(salted, 74) < 0.55f ? IslandPlant.Ash : U(salted, 74) < 0.85f ? IslandPlant.Hawthorn : IslandPlant.Gorse;
+                if (kind == IslandPlant.Ash) size *= 0.55f;
+                grown.stood.Add(new LivingStood { kind = kind, shape = (byte)(U(salted, 75) * 1.99f), at = p, size = size, high = size, turn = 360f * U(salted, 76), stem = kind == IslandPlant.Hawthorn ? 0.16f * size : kind == IslandPlant.Ash ? 0.45f * size : 0f, crown = kind == IslandPlant.Hawthorn ? 2f * size : kind == IslandPlant.Ash ? 5.4f * size : 0f, sunk = stone ? 0.12f * size : 0.1f, old = true, footed = true, foot = ground });
+            }
+        }
     }
 
     void Bank(Vector2 p, bool willow, int salted, float over)

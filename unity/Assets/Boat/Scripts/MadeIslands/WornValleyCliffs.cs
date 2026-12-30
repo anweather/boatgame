@@ -4,7 +4,7 @@ using UnityEngine;
 // What the broken cliffs ask of the valley isle worn by the ages (#1770, -worn-valley): dark flows of basalt as the crag over the river's spring is, the river and its lakes, the tarn, the five places and whatever grows spared. Without that switch the isle is not answered for and keeps the file's smooth rock.
 public static class WornValleyCliffs
 {
-    public const float MainLeft = 17f, OtherLeft = 11f, Spared = 6f, WaterClear = 20f, SteepNear = 0.7f, Fades = 2.2f;
+    public const float MainLeft = 17f, OtherLeft = 15f, Spared = 8f, WaterClear = 20f, SteepNear = 0.7f, Fades = 2.2f;
 
     public static readonly Color Ledges = new(0.40f, 0.50f, 0.27f);
 

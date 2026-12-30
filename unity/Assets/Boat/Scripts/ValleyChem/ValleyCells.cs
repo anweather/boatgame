@@ -79,9 +79,12 @@ public sealed class ValleyCells : IChunkSource
 
     public int HourWetness { get; set; }
 
-    public static ValleyCells Read(string folder, uint seed = ValleyChemistry.Seed)
+    public const string AsItStands = ":as-it-stands";
+
+    public static ValleyCells Read(string folder, uint seed = ValleyChemistry.Seed, IMadeGround stands = null)
     {
         string header = File.ReadAllText(Path.Combine(folder, IsleFileGround.HeaderName));
+        if (OneGround.Of(stands) is { } one) return new ValleyCells(one, InputsOf(header) + AsItStands, seed);
         return new ValleyCells(IsleFileGround.Of(header, File.ReadAllBytes(Path.Combine(folder, IsleFileGround.RowsName))).Eased(), InputsOf(header), seed);
     }
 

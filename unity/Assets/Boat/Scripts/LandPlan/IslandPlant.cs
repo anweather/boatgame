@@ -164,6 +164,8 @@ public enum IslandPlant
     Alder,
     Willow,
     Ash,
+    WaterLily,
+    MossBoulder,
 }
 
 public struct PlantedPiece

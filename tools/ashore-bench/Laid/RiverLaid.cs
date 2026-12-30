@@ -60,6 +60,13 @@ public static class RiverLaid
             return t.Count;
         }
         int water = Water("water", false), falls = Water("falls", true);
+        int lake = 0;
+        if (island.Of<LakeSheetStep.Made>().sheet is { } sheet)
+        {
+            Bytes.Write(Path.Combine(folder, "river-lake.bin"), sheet.at.SelectMany((p, k) => new[] { p.x, p.y, p.z, sheet.water[k].x, sheet.water[k].y, sheet.water[k].z, sheet.water[k].w }).ToList());
+            Bytes.Write(Path.Combine(folder, "river-lake-tris.bin"), sheet.tris);
+            lake = sheet.tris.Count;
+        }
         var (c, tris) = (new List<float>(), new List<int>());
         void Add(RiverPieces.Piece p)
         {
@@ -83,6 +90,6 @@ public static class RiverLaid
         Bytes.Write(Path.Combine(folder, "river-things.bin"), c);
         Bytes.Write(Path.Combine(folder, "river-things-tris.bin"), tris);
         Console.WriteLine($"river: {g.things.stones.Count} stones, {g.things.trunks.Count} trunks and sticks, {g.things.life.trout.Count} that swim or creep, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
-        return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count}}}";
+        return $"{{\"water\":{water},\"falls\":{falls},\"lake\":{lake},\"things\":{tris.Count}}}";
     }
 }

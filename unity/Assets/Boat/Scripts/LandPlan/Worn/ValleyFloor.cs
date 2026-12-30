@@ -4,12 +4,12 @@ using UnityEngine;
 
 public sealed class ValleyFloor
 {
-    public const float Half = 420f, HalfEnds = 40f, RiverFrom = 13f, RiverAll = 34f, LowFrom = 4f, LowAll = 7f, GentleAll = 0.3f, GentleTo = 0.55f, ArmLong = 88f, ArmWide = 0.2f, Terrace = 1.25f, Swell = 1.7f, SwellLong = 41f, ApronHigh = 5.5f, ApronLong = 62f, SteepFrom = 0.8f;
+    public const float Half = 420f, HalfEnds = 40f, RiverFrom = 9f, RiverAll = 28f, LowFrom = 4f, LowAll = 7f, GentleAll = 0.3f, GentleTo = 0.55f, ArmLong = 88f, ArmWide = 0.2f, Terrace = 1.25f, Swell = 1.7f, SwellLong = 41f, ApronHigh = 5.5f, ApronLong = 62f, SteepFrom = 0.8f;
     public const int Every = 2, Seed = 1771;
 
     public readonly int wide;
     public readonly float step;
-    public readonly float[] raised, base_, foot;
+    public readonly float[] raised, base_, foot, off;
     public readonly IsleFileGround ground;
     readonly IsleFileGround before;
     readonly int fromWest, fromNorth;
@@ -26,10 +26,11 @@ public sealed class ValleyFloor
         base_ = Nodes(p => river.Base(p));
         var steep = Slopes(base_);
         foot = Foots(steep);
+        off = OffTheRiver(river);
         raised = new float[wide * wide];
         GridRows.Each(wide, j =>
         {
-            for (int c = j * wide; c < (j + 1) * wide; c++) raised[c] = Relief(At(c), base_[c], steep[c], foot[c]);
+            for (int c = j * wide; c < (j + 1) * wide; c++) raised[c] = Relief(At(c), base_[c], steep[c], foot[c], off[c]);
         });
         ground = Laid();
     }
@@ -81,13 +82,34 @@ public sealed class ValleyFloor
         return far;
     }
 
+    float[] OffTheRiver(RiverLand river)
+    {
+        var far = new float[wide * wide];
+        Array.Fill(far, 1e6f);
+        var origin = At(0);
+        void Round(Vector2 at, float reach, Func<Vector2, float> away)
+        {
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((at.x - reach - origin.x) / step)), i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((at.x + reach - origin.x) / step)), j0 = Mathf.Max(0, Mathf.FloorToInt((origin.y - at.y - reach) / step)), j1 = Mathf.Min(wide - 1, Mathf.CeilToInt((origin.y - at.y + reach) / step));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++) far[j * wide + i] = Mathf.Min(far[j * wide + i], away(At(j * wide + i)));
+        }
+        foreach (var course in river.courses)
+            for (int k = 0; k < course.steps.Length; k += 4)
+            {
+                var s = course.steps[k];
+                Round(s.at, RiverAll + s.half, p => (p - s.at).magnitude - s.half);
+            }
+        foreach (var still in river.stills) Round(still.at, RiverAll + Mathf.Max(still.half.x, still.half.y), still.Out);
+        return far;
+    }
+
     public static float Arms(Vector2 p) => Mathf.Abs(RiverNoise.At(Seed, p.x / ArmLong + 0.2f * p.y / ArmLong, 0.62f * p.y / ArmLong) + 0.3f * RiverNoise.At(Seed + 1, p.x / 31f, p.y / 31f));
 
-    static float Relief(Vector2 p, float high, float steep, float toSteep)
+    static float Relief(Vector2 p, float high, float steep, float toSteep, float toRiver)
     {
         float share = RiverNoise.Ease(LowFrom, LowAll, high) * (1f - RiverNoise.Ease(GentleAll, GentleTo, steep)) * RiverNoise.Ease(Half, Half - HalfEnds, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)));
         if (share <= 0f) return 0f;
-        share *= RiverNoise.Ease(RiverFrom, RiverAll, ValleyRiver.Away(p));
+        share *= RiverNoise.Ease(RiverFrom, RiverAll, toRiver);
         if (share <= 0f) return 0f;
         float terrace = Terrace * RiverNoise.Ease(ArmWide * 0.35f, ArmWide, Arms(p)), swell = Swell * RiverNoise.Ease(0.05f, 0.85f, RiverNoise.At(Seed + 2, p.x / SwellLong, p.y / SwellLong) + 0.25f * RiverNoise.At(Seed + 3, p.x / 15f, p.y / 15f));
         float lobe = 0.25f + 0.75f * RiverNoise.Ease(-0.35f, 0.5f, RiverNoise.At(Seed + 4, p.x / 38f, p.y / 38f)), out_ = Mathf.Clamp01(1f - toSteep / (ApronLong * lobe));

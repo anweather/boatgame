@@ -65,6 +65,43 @@ public static partial class IslandPlantShapes
         return l.Done(0.5f);
     }
 
+    static readonly Color BoulderLow = new(0.085f, 0.077f, 0.068f), BoulderHigh = new(0.2f, 0.184f, 0.16f), BoulderMoss = new(0.085f, 0.125f, 0.035f);
+
+    static ForestShapes.Shape MossBoulder(int shape, Level level)
+    {
+        var b = new PlantBrush(71300 + shape * 59);
+        for (int k = 0; k < By(level, 4, 3, 1); k++)
+        {
+            float a = k * 2.39996f + shape, s = k == 0 ? 0.5f : b.U(0.14f, 0.27f), out_ = k == 0 ? 0f : b.U(0.5f, 0.85f);
+            var size = V(s * b.U(0.95f, 1.3f), s * (shape == 1 ? 1f : 0.74f), s * b.U(0.8f, 1.05f));
+            var at = V(Mathf.Sin(a) * out_, size.y * 0.35f, Mathf.Cos(a) * out_);
+            b.Stone(at, size, By(level, k == 0 ? 9 : 6, 6, 5), By(level, k == 0 ? 5 : 3, 3, 2), BoulderLow, BoulderHigh, 0.42f);
+            if (k < 2) b.Lump(at + V(0.03f, size.y * 0.62f, -0.05f) , V(size.x * 0.74f, size.y * 0.36f, size.z * 0.74f), By(level, 7, 5, 4), 2, BoulderMoss * 0.7f, BoulderMoss, 0.5f, 0f, 0.6f);
+        }
+        return b.Done(0f);
+    }
+
+    static readonly Color PadDeep = new(0.05f, 0.105f, 0.035f), PadLit = new(0.13f, 0.21f, 0.06f), LilyWhite = new(0.8f, 0.78f, 0.7f), LilyHeart = new(0.75f, 0.55f, 0.12f);
+
+    static ForestShapes.Shape WaterLily(int shape, Level level)
+    {
+        var b = new PlantBrush(70900 + shape * 53);
+        int pads = By(level, 9, 7, 4);
+        for (int k = 0; k < pads; k++)
+        {
+            float a = k * 2.39996f + shape, out_ = 0.95f * Mathf.Sqrt((k + 0.4f) / pads), r = b.U(0.15f, 0.26f) * By(level, 100, 105, 145) * 0.01f;
+            b.Fan(V(Mathf.Sin(a) * out_, 0.004f * (k % 4), Mathf.Cos(a) * out_), V(b.U(-0.05f, 0.05f), 1f, b.U(-0.05f, 0.05f)), r, By(level, 9, 6, 5), PadDeep, Color.Lerp(PadDeep, PadLit, b.U(0.5f, 1f)), 0f, 0f, 0.96f);
+        }
+        for (int k = 0; k < (shape == 2 ? 0 : By(level, 2, 2, 1)); k++)
+        {
+            float a = k * 2.8f + 1f + shape, out_ = 0.3f + 0.35f * k;
+            var at = V(Mathf.Sin(a) * out_, 0.05f, Mathf.Cos(a) * out_);
+            b.Fan(at, Vector3.up, 0.11f, By(level, 9, 6, 4), LilyHeart, LilyWhite, 0.55f, 0f, 0.55f);
+            if (level == Level.Whole) b.Fan(at + V(0f, 0.015f, 0f), V(0.1f, 1f, 0.1f), 0.075f, 7, LilyHeart, LilyWhite, 0.9f, 0f, 0.6f);
+        }
+        return b.Done(0f);
+    }
+
     static void Leafy(PlantBrush b, Vector3 at, float r, Level level, Color deep, Color lit)
     {
         var size = V(r, r * 0.75f, r);
