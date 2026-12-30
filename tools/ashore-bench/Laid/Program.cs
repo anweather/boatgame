@@ -138,6 +138,14 @@ public static class Program
             RiverPage.Write(args[1], args.Skip(2).ToArray());
             return 0;
         }
+        if (args[0] == "falls-again")
+        {
+            PlaceScene.River = true;
+            PlaceScene.Worn = args.Contains("--worn");
+            IslandWorld.Current.TornFalls = args.Contains(TornFallsSwitch.Asked);
+            RiverLaid.FallsAgain(args[1]);
+            return 0;
+        }
         if (args[0] == "river-held")
         {
             RiverWait.Held(int.Parse(args[1]), args.Skip(2).Select(int.Parse));

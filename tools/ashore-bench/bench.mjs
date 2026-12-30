@@ -9,7 +9,7 @@ import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
-import { countedShader, saidOf } from './counting.mjs';
+import { countedShader, saidOf, wholeOf } from './counting.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -419,7 +419,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     });
     if (scene.river && !e.far) {
       const wet = { ...eye, _RiverClock: o.clock, unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _GlintLess: scene.river.glintLess ?? 0, _SunDirection: [...sky.sun, 0] };
-      for (const [pass, name] of [['riverwater', 'water'], [o.torn ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `river-${name}`, count: scene.river[name] } });
+      for (const [pass, name] of [['riverwater', 'water'], [o.torn ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: !o.count, over: !!o.count, wipe: o.count === pass ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `river-${name}`, count: scene.river[name] } });
     }
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };
@@ -445,7 +445,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   seq.unset.forEach((u) => unset.add(u));
   if (o.count) return scene.eyes.map((e) => {
     const px = seq.read(`${e.shown}.f32`);
-    return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8) };
+    return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8), whole: wholeOf(px) };
   });
   return scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
@@ -469,8 +469,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.exit(0);
     }
     if (what !== 'draw') throw new Error('usage, from the repository\'s root: node tools/ashore-bench/bench.mjs draw <seed> <island key> <folder> [--eyes landing,in100,wood,top,far] [--plants] and more: tools/ashore-bench/README.md');
-    const r = draw(options(args));
-    for (const p of r.pictures) if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})`);
+    const o = options(args), r = draw(o);
+    for (const p of r.pictures) if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})${String(o.count).startsWith('river') ? `; laid over each other, ${p.whole.sums.toFixed(1)} sums and ${p.whole.reads.toFixed(2)} reads for every dot of the picture, ${(p.whole.share * 100).toFixed(1)}% of it` : ''}`);
     else console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}, ${p.draws} draws, ${(p.dots / 1000).toFixed(0)}k dots at 1080 lines: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
     console.log(`ashore-bench: ${r.pictures.length} pictures in ${r.seconds.all.toFixed(1)} s (the island laid ${r.seconds.laid.toFixed(1)})`);
   } catch (e) {

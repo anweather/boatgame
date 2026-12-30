@@ -159,7 +159,7 @@ public sealed class RiverWater
                 deepest = Mathf.Max(deepest, h.level - h.ground);
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
-            if (IslandWorld.Current.TornFalls && TornFall.PastTheLip(land, from + new Vector2(i + 0.5f, j + 0.5f) * Fine, least, most)) return false;
+            if (IslandWorld.Current.TornFalls && TornFall.PastTheLip(land, from + new Vector2(i + 0.5f, j + 0.5f) * Fine, least, most, deepest)) return false;
             if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
             return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaMost;
         }

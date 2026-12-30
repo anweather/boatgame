@@ -69,26 +69,38 @@ public static class RiverLaid
         return (At(both[0]), At(both[1]));
     }
 
+    static int Water(string folder, string name, List<RiverWater.Piece> sheets, bool falls)
+    {
+        var (v, t) = (new List<float>(), new List<int>());
+        foreach (var p in sheets.Where(p => p.falls == falls))
+        {
+            int from = v.Count / 15;
+            for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
+            t.AddRange(p.tris.Select(x => x + from));
+        }
+        Bytes.Write(Path.Combine(folder, $"river-{name}.bin"), v);
+        Bytes.Write(Path.Combine(folder, $"river-{name}-tris.bin"), t);
+        return t.Count;
+    }
+
+    public static void FallsAgain(string folder)
+    {
+        var land = RiverGround.In(PlaceScene.Valley(1).made).land;
+        var sheets = RiverWater.Whole(land, new RiverThings(land, new Color(0.5f, 0.5f, 0.5f)).stones);
+        int water = Water(folder, "water", sheets, false), falls = Water(folder, "falls", sheets, true);
+        string file = Path.Combine(folder, "scene.json"), scene = File.ReadAllText(file);
+        File.Delete(file);
+        File.WriteAllText(file, System.Text.RegularExpressions.Regex.Replace(scene, "\"river\":\\{\"water\":\\d+,\"falls\":\\d+", $"\"river\":{{\"water\":{water},\"falls\":{falls}"));
+        Console.WriteLine($"falls of {land.EveryFall.Count()} in {falls / 3} triangles, water in {water / 3}");
+    }
+
     public static string Write(string folder, RaisedIsland island, List<Vector3> eyes)
     {
         var g = RiverWhole.Of(island);
         var brooks = BrookWhole.Of(island)?.brooks;
         if (g == null && brooks == null) return null;
         var sheets = (g?.all.water ?? new List<RiverWater.Piece>()).Concat(brooks?.water ?? new List<RiverWater.Piece>()).ToList();
-        int Water(string name, bool falls)
-        {
-            var (v, t) = (new List<float>(), new List<int>());
-            foreach (var p in sheets.Where(p => p.falls == falls))
-            {
-                int from = v.Count / 15;
-                for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
-                t.AddRange(p.tris.Select(x => x + from));
-            }
-            Bytes.Write(Path.Combine(folder, $"river-{name}.bin"), v);
-            Bytes.Write(Path.Combine(folder, $"river-{name}-tris.bin"), t);
-            return t.Count;
-        }
-        int water = Water("water", false), falls = Water("falls", true);
+        int water = Water(folder, "water", sheets, false), falls = Water(folder, "falls", sheets, true);
         var (c, tris) = (new List<float>(), new List<int>());
         void Add(RiverPieces.Piece p)
         {
