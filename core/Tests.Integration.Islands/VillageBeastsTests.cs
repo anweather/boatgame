@@ -573,6 +573,36 @@ public class VillageBeastsTests
     }
 
     [Test]
+    public void AFriendWhoComesLateSeesTheLooseGoatWhereTheHostSeesHer()
+    {
+        VillageBeasts host = Made(), late = Made();
+        int k = host.all.IndexOf(host.goats[1]);
+        float t = 8f * Hour, now = t + 60f;
+        var crew = new List<BeastCrew> { Crew(host.goats[1].day.At(t).at + new Vector3(1f, 0f, 0f)) };
+        Run(host, t, t + 1f, crew);
+        host.Told(k, 0, true, default, t + 1f);
+        Run(host, t + 1f, t + 2f, crew);
+        host.Told(k, 0, false, Flat(crew[0].feet), t + 2f);
+        Run(host, t + 2f, now, new List<BeastCrew>());
+        Run(late, now - 2f, now, new List<BeastCrew>());
+        foreach (var one in host.LooseNow(now)) Assert.IsTrue(late.WasLetLoose(one, now));
+        foreach (var one in host.LooseNow(now)) Assert.IsFalse(late.WasLetLoose(one, now), "told again, nothing changes");
+        Run(host, now, now + 6f, new List<BeastCrew>());
+        Run(late, now, now + 6f, new List<BeastCrew>());
+        CollectionAssert.AreEqual(host.fetches, late.fetches, "the old man goes to fetch her on both machines");
+        foreach (float at in new[] { now + 6f, host.fetches[0].from + 20f, host.goats[1].errandTo - 3f })
+        {
+            Assert.IsTrue(late.Loose(late.goats[1], at));
+            Assert.Less((host.goats[1].errand.At(at).at - late.goats[1].errand.At(at).at).magnitude, 0.05f);
+        }
+        late.Becomes(0, 1, now + 6f, 0.0);
+        Assert.IsFalse(late.Loose(late.goats[1], now + 6f), "one let loose in one's own world is at her stake in a friend's");
+        CollectionAssert.IsEmpty(late.fetches);
+        var neth = late.alive.life.people[HomeCast.Neth];
+        Assert.Less((late.alive.life.Now(neth, host.fetches[0].from + 20f).at - Made().alive.life.Now(neth, host.fetches[0].from + 20f).at).magnitude, 0.01f, "and the old man has his own day again");
+    }
+
+    [Test]
     public void TheFishIsEatenAndGone()
     {
         var v = Made();

@@ -8,7 +8,7 @@ public sealed class BeastsDrawn
 {
     public const string Putting = "BeastsDrawn.Put", Asking = "BeastsDrawn.Ask", VisitsKept = "dog.visits.";
     public const long Place = -99;
-    public const int Taking = 101, Knowing = 102, Fetching = 103;
+    public const int Taking = 101, Knowing = 102, Fetching = 103, Loosed = 104;
     public const float SailsEvery = 1f, TellsEvery = 5f, TellsWithin = 40f, Reach = 220f, Settled = 0.25f, StrokeEvery = 1.2f;
 
     readonly Beasts herd;
@@ -26,7 +26,7 @@ public sealed class BeastsDrawn
     bool reaches;
     int holding = -1, saysTo = -1, hands;
     int mine = Shared.Me;
-    float nextStroke, nextHeld, was = float.NaN, nextSails, nextTell, lastSails;
+    float nextStroke, nextHeld, nextLoose, was = float.NaN, nextSails, nextTell, lastSails;
     readonly SailsWatched sails = new();
     readonly DogKnows knows = new();
     readonly Dictionary<int, int> visits = new();
@@ -100,7 +100,9 @@ public sealed class BeastsDrawn
         if ((new Vector2(eye.x, eye.z) - herd.middle).magnitude > Reach + herd.round)
         {
             Released();
-            if (home != null && (drawing == null || drawing.IsCompleted)) Errands(world, t);
+            if (home == null || drawing is { IsCompleted: false }) return;
+            Errands(world, t);
+            TheLoose(world, t);
             return;
         }
         if (drawing == null || drawing.IsCompleted)
@@ -136,6 +138,7 @@ public sealed class BeastsDrawn
             Errands(world, t);
             foreach (var (which, hands, deed, take, who, at, clock) in told)
                 if (deed == Taking && evening?.Hand(which, who, take, at, world) != true) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
+            TheLoose(world, t);
             told.Clear();
             Sails(world);
             Visits();
@@ -272,6 +275,16 @@ public sealed class BeastsDrawn
             if (deed == Fetching) home.Fetches(new VillageBeasts.Thrown(thing, at, east, north), Mathf.Max(0f, t - (float)(world - clock)));
         told.RemoveAll(one => one.deed == Fetching);
         things.InAMouth = home.HasInHisMouth(t) is { } mouth ? (home.Fetching, mouth) : null;
+    }
+
+    void TheLoose(double world, float t)
+    {
+        foreach (var (faces, which, deed, _, _, at, clock) in told)
+            if (deed == Loosed && !Shared.Keeper) home.WasLetLoose(new VillageBeasts.LetLoose(which, at, faces * Mathf.Deg2Rad, Mathf.Max(0f, t - (float)(world - clock))), t);
+        told.RemoveAll(one => one.deed == Loosed);
+        if (!Shared.Keeper || !Shared.Together || !GameClock.Reached(nextLoose)) return;
+        nextLoose = GameClock.Next(TellsEvery);
+        foreach (var one in home.LooseNow(t)) Shared.Send.AnimalHand(Place, Mathf.RoundToInt(one.faces * Mathf.Rad2Deg), one.which, Loosed, false, Shared.Me, one.at, world - (t - one.t));
     }
 
     static void Say(in VillageBeasts.Thrown one, double world)
