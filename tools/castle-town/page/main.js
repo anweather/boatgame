@@ -179,9 +179,87 @@ function treesOf() {
       gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(4, 1);
       return { v, corners };
     });
+    const pictured = gl.createVertexArray();
+    gl.bindVertexArray(pictured);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(3, 1);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(4, 1);
     gl.bindVertexArray(null);
-    return { vaos, kind, whole: own.high, sheet: own.sheet, many: list.length / 6, step, mid: [x * Cell + Cell / 2, y, z * Cell + Cell / 2], reach: 60 };
+    return { vaos, pictured, kind, whole: own.high, sheet: own.sheet, many: list.length / 6, step, mid: [x * Cell + Cell / 2, y, z * Cell + Cell / 2], reach: 60 };
   }).sort((a, b) => a.sheet - b.sheet || a.kind - b.kind);
+}
+const Pictured = [0, 1, 2, 3, 4, 8, 9], Side = [160, 320], Rounds = 8, InFull = 125;
+let stands;
+function portraits() {
+  const wide = Side[0] * Rounds * 2, tall = Side[1] * Pictured.length, to = gl.createFramebuffer(), depth = gl.createRenderbuffer(), one = gl.createBuffer(), mips = 5;
+  const [faces, ways] = [0, 1].map(() => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, mips, gl.RGBA8, wide, tall);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, to);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, faces, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, ways, 0);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, wide, tall);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.viewport(0, 0, wide, tall);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const at = part('wood', Int16Array);
+  stands = { faces, ways, cell: [1 / (Rounds * 2), 1 / Pictured.length], sizes: new Map() };
+  Pictured.forEach((kind, row) => {
+    const own = protos.kinds.find((k) => k.kind === kind), [first, corners] = own.levels[0];
+    let round = 0;
+    for (let k = first; k < first + corners; k++) round = Math.max(round, Math.hypot(at[k * 12], at[k * 12 + 2]) / 500);
+    const half = own.high / 2, high = Math.max(half, (half + round) * Math.SQRT1_2) * 1.06, reach = round * 0.88 * 1.06, deep = high * 2;
+    stands.sizes.set(kind, [reach, high, own.high, half]);
+    const v = gl.createVertexArray();
+    gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ARRAY_BUFFER, protos.b);
+    for (let k = 0; k < 3; k++) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.SHORT, false, 24, first * 24 + k * 8); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, one);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 0, 0, own.high, kind]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(3, 1);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(4, 1);
+    for (let k = 0; k < Rounds * 2; k++) {
+      const a = (k % Rounds) * Math.PI * 2 / Rounds, lean = k < Rounds ? 0 : Math.PI / 4, w = [Math.sin(a) * Math.cos(lean), Math.sin(lean), Math.cos(a) * Math.cos(lean)];
+      const lens = new Float32Array([1 / reach, 0, 0, 0, 0, 1 / high, 0, 0, 0, 0, -1 / deep * 2, 0, 0, 0, 0, 1]);
+      gl.viewport(k * Side[0], row * Side[1], ...Side);
+      draws.Portrait.use({ view: mul(lens, looking([0, half, 0], w.map((x) => -x))), time: 0, whole: own.high, broad: own.sheet, sheet: maps.sheets[own.sheet] });
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, corners, 1);
+    }
+    gl.deleteVertexArray(v);
+  });
+  gl.bindVertexArray(null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  for (const t of [faces, ways]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); }
+  gl.deleteFramebuffer(to);
+  gl.deleteRenderbuffer(depth);
+  gl.deleteBuffer(one);
+}
+const Woods = { at: [-490, -660], cell: 1.5, wide: 800, deep: 940 };
+function woodsOf() {
+  const all = part('trees', Float32Array), { at, cell, wide, deep } = Woods, crowns = new Float32Array(wide * deep), nearest = new Float32Array(wide * deep).fill(6), to = new Uint8Array(wide * deep * 4);
+  for (let k = 0; k < all.length; k += 6) {
+    const [x, z, , high, kind, step] = all.subarray(k, k + 6), reach = kind === 0 ? high * 0.26 : kind === 1 ? high * 0.24 : kind === 3 ? high * 0.26 : 1.6;
+    if (kind > 4 || (step > 0 && step < 90)) continue;
+    for (let j = Math.max(0, Math.ceil((z - 8 - at[1]) / cell)); j <= Math.min(deep - 1, (z + 8 - at[1]) / cell); j++)
+      for (let i = Math.max(0, Math.ceil((x - 8 - at[0]) / cell)); i <= Math.min(wide - 1, (x + 8 - at[0]) / cell); i++) {
+        const dx = x - at[0] - i * cell, dz = z - at[1] - j * cell, off = Math.hypot(dx, dz), n = j * wide + i;
+        crowns[n] += 0.75 * Math.exp((-off * off) / (reach * reach));
+        if (kind === 4 || kind === 2 || off >= nearest[n]) continue;
+        nearest[n] = off;
+        to.set([(dx / 12 + 0.5) * 255, (dz / 12 + 0.5) * 255, 255], n * 4 + 1);
+      }
+  }
+  for (let n = 0; n < crowns.length; n++) to[n * 4] = Math.min(255, crowns[n] * 255);
+  return texture(wide, deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, to, true);
 }
 const flight = (t) => {
   if (!t.every) return [0, 0, 0];
@@ -398,7 +476,7 @@ function scene(view, eye, set, shade) {
   const S = shade ? 'Shade' : '';
   const n = { triangles: 0, ground: 0, trees: 0, folk: 0, calls: 0 };
   if (!shade) {
-    const g = grounds[0], hole = [g.at[0] + 0.01, g.at[1] + 0.01, g.at[0] + (g.wide - 1) * g.cell - 0.01, g.at[1] + (g.deep - 1) * g.cell - 0.01], shows = [state.step >= 1 ? 1 : 0, state.step >= 2 ? 1 : 0, state.step >= 5 ? 1 : 0, state.step >= 3 ? 1 : state.step * 0.25], land = { ...set, view, holes: maps.holes, holesAt: [...town.parts.holes.told.at, town.parts.holes.told.cell, 0], laid: maps.laid, crops: maps.crops, laidAt: [...town.parts.laid.told.at, town.parts.laid.told.cell, 0], laidWide: [town.parts.laid.told.wide, town.parts.laid.told.deep], shows, grown: state.step >= 1 ? 1 : 0 };
+    const g = grounds[0], hole = [g.at[0] + 0.01, g.at[1] + 0.01, g.at[0] + (g.wide - 1) * g.cell - 0.01, g.at[1] + (g.deep - 1) * g.cell - 0.01], shows = [state.step >= 1 ? 1 : 0, state.step >= 2 ? 1 : 0, state.step >= 5 ? 1 : 0, state.step >= 3 ? 1 : state.step * 0.25], land = { ...set, view, crowned: maps.woods, woodsAt: [...Woods.at, Woods.cell, 0], holes: maps.holes, holesAt: [...town.parts.holes.told.at, town.parts.holes.told.cell, 0], laid: maps.laid, crops: maps.crops, laidAt: [...town.parts.laid.told.at, town.parts.laid.told.cell, 0], laidWide: [town.parts.laid.told.wide, town.parts.laid.told.deep], shows, grown: state.step >= 1 ? 1 : 0 };
     draws.Land.use({ ...land, ...grounds[0].set, hole: [0, 0, 0, 0] });
     grounds[0].draw();
     draws.Land.use({ ...land, ...grounds[1].set, hole });
@@ -422,16 +500,28 @@ function scene(view, eye, set, shade) {
   const wood = draws[`${S}Trees`];
   wood.use({ ...set, view, time: state.time, whole: 1, broad: 0, sheet: maps.sheets[0] });
   let sheet = 0, kind = -1;
+  const afar = [], fine = shade ? 1 : Math.tan((state.fov * Math.PI) / 360) / 0.6;
   for (const c of cells) {
     if (c.step < 90 ? state.step >= c.step && c.step > 0 : state.step < c.step - 90) continue;
     if (!visible(view, c.mid, c.reach)) continue;
     const d = Math.hypot(c.mid[0] - eye[0], c.mid[1] - eye[1], c.mid[2] + eye[2]), low = Low.has(c.kind);
     if (low && d > (shade === Far ? 0 : 130)) continue;
-    const level = shade ? (shade === Mid ? (d < 90 ? 0 : 1) : 2) : d < (low ? 90 : 95) ? 0 : d < 260 ? 1 : 2, v = c.vaos[level];
+    const level = shade ? (shade === Mid ? (d < 90 ? 0 : 1) : 2) : low ? (d < 90 ? 0 : 1) : d < InFull || (d * fine < InFull * 0.5 && d < InFull * 1.7) ? 0 : 2, v = c.vaos[level];
+    if (level === 2 && !low) { afar.push(c); continue; }
     if (sheet !== c.sheet || kind !== c.kind) { wood.more({ part: true, broad: c.sheet, whole: c.whole, sheet: maps.sheets[c.sheet] }); [sheet, kind] = [c.sheet, c.kind]; }
     gl.bindVertexArray(v.v);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, v.corners, c.many);
     n.trees += (v.corners / 3) * c.many;
+    n.calls++;
+  }
+  const crowd = draws[`${S}Stands`];
+  crowd.use({ ...set, view, seer: shade ? [...set.sun, 0] : [...eye, 1], faces: stands.faces, ways: stands.ways, cell: stands.cell, size: [1, 1, 1, 1] });
+  kind = -1;
+  for (const c of afar) {
+    if (kind !== c.kind) crowd.more({ part: true, size: stands.sizes.get((kind = c.kind)) });
+    gl.bindVertexArray(c.pictured);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, c.many);
+    n.trees += 2 * c.many;
     n.calls++;
   }
   return n;
@@ -451,7 +541,7 @@ function shades(eye, sun) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, to.to);
       gl.viewport(0, 0, to.size, to.size);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      scene(view, eye, { time: state.time }, level);
+      scene(view, eye, { time: state.time, sun }, level);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     return view;
@@ -544,8 +634,9 @@ async function begin() {
   folkOf();
   const l = town.parts.laid.told;
   const h = town.parts.holes.told;
-  maps = { crops: texture(town.parts.laid.told.wide, town.parts.laid.told.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('crops', Uint8Array), true), sheets: [sheetOf('sheetForest'), sheetOf('sheetDowns')], holes: texture(h.wide, h.deep, gl.R8, gl.RED, gl.UNSIGNED_BYTE, part('holes', Uint8Array)), laid: texture(l.wide, l.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('laid', Uint8Array), true), near: shadeMap(2048), far: shadeMap(4096) };
+  maps = { woods: woodsOf(), crops: texture(town.parts.laid.told.wide, town.parts.laid.told.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('crops', Uint8Array), true), sheets: [sheetOf('sheetForest'), sheetOf('sheetDowns')], holes: texture(h.wide, h.deep, gl.R8, gl.RED, gl.UNSIGNED_BYTE, part('holes', Uint8Array)), laid: texture(l.wide, l.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('laid', Uint8Array), true), near: shadeMap(2048), far: shadeMap(4096) };
   draws = Object.fromEntries(Object.entries(looks.All).map(([k, v]) => [k, program(v)]));
+  portraits();
   tools();
   page.see(town.more.places[0].name);
   $('wait').remove();

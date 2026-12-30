@@ -156,6 +156,27 @@ public sealed class CastleBeasts
         Told(CastleBeastKind.Dog, turn, seed, first, lies);
     }
 
+    static readonly Color32[] Cats = { new(74, 68, 62, 255), new(178, 118, 66, 255), new(206, 198, 184, 255), new(46, 44, 46, 255) };
+
+    public void Cat(Vector2 p, float turn, int seed, bool lies, float high)
+    {
+        Stand(p, turn, high);
+        bool was = m.solid;
+        m.solid = false;
+        var coat = Cats[seed % Cats.Length];
+        Vector3 head = lies ? new Vector3(0f, 0.15f, 0.2f) : new Vector3(0f, 0.32f, 0.1f);
+        if (lies) Body(CastleStuff.Hide, coat, CastleSeen.Close, 7, (0f, 0.06f, -0.2f, 0.04f, 0.045f), (0f, 0.08f, -0.12f, 0.085f, 0.08f), (0f, 0.08f, 0.04f, 0.08f, 0.075f), (0f, 0.1f, 0.16f, 0.045f, 0.05f));
+        else Body(CastleStuff.Hide, coat, CastleSeen.Close, 7, (0f, 0.02f, -0.1f, 0.07f, 0.06f), (0f, 0.09f, -0.06f, 0.085f, 0.085f), (0f, 0.2f, 0.02f, 0.06f, 0.06f), (0f, 0.28f, 0.07f, 0.04f, 0.04f));
+        Body(CastleStuff.Hide, coat, CastleSeen.Close, 6, (0f, head.y, head.z - 0.05f, 0.035f, 0.035f), (0f, head.y + 0.01f, head.z, 0.055f, 0.05f), (0f, head.y - 0.01f, head.z + 0.05f, 0.03f, 0.025f));
+        for (int s = -1; s <= 1; s += 2)
+        {
+            Body(CastleStuff.Hide, Darker(coat, 0.8f), CastleSeen.Near, 4, (s * 0.032f, head.y + 0.035f, head.z - 0.005f, 0.02f, 0.012f), (s * 0.038f, head.y + 0.085f, head.z - 0.01f, 0.002f, 0.002f));
+            Body(CastleStuff.Hide, coat, CastleSeen.Near, 4, (s * 0.035f, lies ? 0.03f : 0.2f, lies ? 0.12f : 0.07f, 0.022f, 0.022f), (s * 0.03f, 0.018f, lies ? 0.27f : 0.12f, 0.018f, 0.016f));
+        }
+        Body(CastleStuff.Hide, Darker(coat, 0.85f), CastleSeen.Close, 5, (0f, 0.05f, -0.16f, 0.022f, 0.022f), (0.13f, 0.0f, -0.24f, 0.02f, 0.02f), (0.17f, -0.14f, -0.2f, 0.014f, 0.014f));
+        m.solid = was;
+    }
+
     public void Hen(Vector2 p, float turn, int seed, bool pecks, float? high = null, float size = 1f)
     {
         Stand(p, turn, high);

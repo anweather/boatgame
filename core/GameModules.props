@@ -1847,6 +1847,7 @@
     <GameModuleFile Include="$(Game)HulkCity/HulkWater.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWorks.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkYards.cs"                                Module="hulkcity" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleBacks.cs"                            Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleBeasts.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleBridges.cs"                          Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleDocks.cs"                            Module="castletown" />

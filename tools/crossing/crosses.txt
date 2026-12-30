@@ -118,6 +118,7 @@ Boats/SmallBoatParts.cs
 Boats/SoftShapes.cs
 Boats/SplitMasts.cs
 Boats/WheelOrders.cs
+CastleTown/CastleBacks.cs
 CastleTown/CastleBeasts.cs
 CastleTown/CastleBridges.cs
 CastleTown/CastleDocks.cs
