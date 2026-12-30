@@ -533,6 +533,19 @@ public class SaveGameTests
     }
 
     [Test]
+    public void ThePegTheCoalAndTheMarksAreKeptInOneSaveAndOneWithNoneOfThemSaysNothingOfThem()
+    {
+        const int PlantedPole = 50;
+        var save = new SaveGame { world = 5.0, railPegs = ThePegs, between = TheCoal };
+        save.loose.Add(new LooseSaved { kind = PlantedPole, state = 5, at = new Vector3(3f, 2f, 1f), turn = Quaternion.identity });
+        var kept = SaveGame.Parse(Json.Write(save), Json, out _);
+        Assert.AreEqual((ThePegs, TheCoal, 1), (kept.railPegs, kept.between, kept.loose.Count));
+        Assert.AreEqual((PlantedPole, 5, 3f), (kept.loose[0].kind, kept.loose[0].state, kept.loose[0].at.x));
+        string none = Json.Write(new SaveGame { world = 5.0 });
+        foreach (string word in new[] { "railPegs", "between" }) StringAssert.DoesNotContain(word, none);
+    }
+
+    [Test]
     public void TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart()
     {
         var older = SaveGame.Parse(OldSave(22), Json, out _);
