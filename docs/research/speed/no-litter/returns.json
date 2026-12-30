@@ -1,0 +1,19 @@
+{
+  "brief": 594,
+  "branch": "perf/no-litter",
+  "ready": true,
+  "page": null,
+  "look": ["castle-before-and-after.png", "home-before-and-after.png"],
+  "wrong": [
+    "nothing was seen or timed in Unity: sweeps a minute, the longest frame and Unity's own litter are not known",
+    "the check is a rule of thumb: most of its 1,513 are made once or seldom, and it cannot tell for sure",
+    "a thing at rest and home's waterfall may be up to a quarter of a second behind the sea",
+    "the trade's gull still draws itself anew every frame while in sight"
+  ],
+  "next": [
+    "the PC: node tools/measure/litter.mjs out/litter --before <old Boat.exe> --after <new Boat.exe>",
+    "merge with perf/four-slow-places: two small conflicts, named in README.md",
+    "the check's list from the top: far shores' signs, burnt ground, trails, icebergs"
+  ],
+  "ask": null
+}
