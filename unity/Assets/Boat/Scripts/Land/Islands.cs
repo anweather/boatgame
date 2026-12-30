@@ -118,6 +118,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         Look(!Application.isPlaying || GameClock.Scripted);
         GoOnRaising();
         Later();
+        Dress();
         ShowNearOrFar();
         LodsFollowTheView();
         foreach (var s in RaisingStep.ByRaise) s.EveryFrame(this);
@@ -159,6 +160,19 @@ public partial class Islands : MonoBehaviour, IGroundHere
             if (!b.later.MoveNext()) b.later = null;
         while (b.later != null && FrameShare.Now.InTheDark && (GameClock.WorkerSeconds - from) * 1000.0 < FrameShare.DarkMs);
         if (!b.shown) Unseen(b);
+    }
+
+    void Dress()
+    {
+        foreach (var b in built.Values)
+        {
+            float away = eyes.Count > 0 ? Mathf.Max(0f, (b.plan.centre - eyes[0]).magnitude - b.plan.half) : 0f;
+            bool painting = false, stood = b.coming.Stands;
+            foreach (var s in RaisingStep.ByRaise) painting |= s.LeavesPainting(b, away);
+            bool plain = b.coming.GivesUpOnLeaves(painting, GameClock.WorkerSeconds);
+            if (plain) Debug.LogWarning($"ISLAND LEAVES not painted within {LandComing.LeavesWaited:0} s: {b.plan.kind} is seen in its plain shapes until they are");
+            else if (!stood && b.coming.Stands && b.coming.Waited > 0.0) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "ISLAND LEAVES waited for: {0} seen {1:0.00} s after it was solid", b.plan.kind, b.coming.Waited));
+        }
     }
 
     void ShowNearOrFar()
@@ -390,7 +404,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
                 if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
             }
-            else if (!b.solid && b.baking != null && b.baking.IsCompleted) CollideSome(b);
+            else if (!b.coming.Solid && b.baking != null && b.baking.IsCompleted) CollideSome(b);
         }
         foreach (long key in gone)
         {
@@ -563,7 +577,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
     {
         double from = GameClock.WorkerSeconds;
         do CollideNext(b);
-        while (!b.solid && FrameShare.Now.InTheDark && (GameClock.WorkerSeconds - from) * 1000.0 < FrameShare.DarkMs);
+        while (!b.coming.Solid && FrameShare.Now.InTheDark && (GameClock.WorkerSeconds - from) * 1000.0 < FrameShare.DarkMs);
     }
 
     static void CollideNext(RaisedIsland b)
