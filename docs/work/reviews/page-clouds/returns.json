@@ -1,0 +1,10 @@
+{
+ "brief": 626,
+ "branch": "bugfix/page-clouds",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": ["a shower's rim thins out against the sky (tools/sky-bench/no-scissor.test.mjs) is red where the shader compiler is: 4.4 dots, should be over 5.7; not of this change, brief 549 met it too", "the stamp does not know light.json, whose numbers are written into the marches: if the light changes, clouds.mjs has to run twice"],
+ "next": ["take the branch into round 32", "decide about the shower's rim: the sky or the test"],
+ "ask": null
+}
