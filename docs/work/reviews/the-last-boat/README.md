@@ -1,5 +1,7 @@
 # The last boat, a second evening for two
 
+**There is a second round: [the-last-boat-second](../the-last-boat-second/README.md).** What it says of the night that waited, of palms and of the stick is no longer so.
+
 Brief 576, 30 December 2026, branch `feature/the-last-boat`, on `feature/first-evening-for-two` (0baa9b79). Behind `-last-boat`, off. **It compiles as Unity would, but no Unity was here and no two people have played it:**
 what follows is from scripted crews, tests, a page and pictures from the kit bench.
 

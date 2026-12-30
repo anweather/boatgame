@@ -128,9 +128,9 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   lamp in the arms), `HensOutSaid` what is told and saved, `VillageBeastsEvening` them among the others (their pole, their owner, how they look and sound), `HensInPlay` the thin half (who carries what light, the telling), `HensKept` the save's.
   While it lasts the boatwrights' three hens are the rule's: their day and `Told` do not have them. Where they may land is `big.Free`: a place under a house can be reached by a hen and by nobody else.
 - **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `HensOutTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`; `first-hour <world> hens` (`core/Experiments/FirstHour`) plays seven kinds of crew.
-- **The last boat (`-last-boat`, off; `LastBoat/`, `docs/work/reviews/the-last-boat/`):** `LastBoat` the plain rule (what lamps he sees, the line, the reef), `LastBoatWater` the good way in, the reef and what hides a lamp, `LastBoatSaid` what is told and
+- **The last boat (`-last-boat`, off; `LastBoat/`, `docs/work/reviews/the-last-boat/`):** `LastBoat` the plain rule (what lamps he sees, the line, the reef), `LastBoatWater` the good way in, the reef and what hides a lamp (`BoatPalm`), `EveningWatch` whose evening it is, `LastBoatSaid` what is told and
   saved, `LastBoatSigns` and `LastBoatVoice` his light, paddle and calls, `LastBoatHome` home that evening (Neth away, Zer's lamp and lantern, the walk home, his seat in the canoe), `LastBoatInPlay` the thin half, which also steps the night that waits
-  (`Sky/NightWaits`), the hens' too. Prove it: `core/Tests.Integration.Islands/LastBoatTests`, `core/Tests.Islandmaker/NightWaitsTests`; `first-hour <world> boat`, `boats`, `slow`; after changing the rule `node tools/last-boat-page/make.mjs`, whose test holds the page to it.
+  (`Sky/NightWaits`), the hens' too. Prove it: `core/Tests.Integration.Islands/LastBoatTests`, `core/Tests.Islandmaker/NightWaitsTests`, `DaysAfterTests` beside the first; `first-hour <world> boat`, `boats`, `slow`, `boat-seen`, `ways`, `after`; after changing the rule `node tools/last-boat-page/make.mjs`, whose test holds the page to it.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
