@@ -28,6 +28,9 @@ for (const [page, folders] of Object.entries(Pages)) {
   }
 }
 
+const turned = join(work, 'walk/clouds'), { turnedWith } = await import(pathToFileURL(join(work, 'walk/cloudlayer.js')));
+for (const f of readdirSync(turned).filter((f) => f.endsWith('.glsl'))) for (const [half, text] of Object.entries(turnedWith(readFileSync(join(turned, f), 'utf8')))) programs.push({ name: `walk/clouds/${f} ${half}`, page: `walk/clouds/${f}`, half, text, turned: true });
+
 const { beneath } = await import(pathToFileURL(join(work, 'walk/under.js'))), dry = new Map();
 for (const p of programs.filter((p) => p.page.startsWith('walk/') && !p.page.startsWith('walk/gorge.js') && p.text.startsWith(Head))) dry.set(p.page, { ...dry.get(p.page), [p.half]: p.text.slice(Head.length) });
 for (const [page, s] of dry) for (const [half, text] of Object.entries((s.frag.includes('hazedInAir') ? null : beneath(s)) ?? {})) programs.push({ name: `${page} under water ${half}`, page: `${page} under water`, half, text: Head + text });
@@ -37,8 +40,8 @@ test('every shader of a page is handed out to be looked at', () => {
   assert.ok(programs.length > 80, `${programs.length}`);
 });
 
-test('every word a shader names and every function it calls is there', () => {
-  assert.deepEqual(programs.flatMap((p) => unknown(p.text).map((w) => `${p.name}: ${w}`)), []);
+test('every word a shader written here names and every function it calls is there', () => {
+  assert.deepEqual(programs.filter((p) => !p.turned).flatMap((p) => unknown(p.text).map((w) => `${p.name}: ${w}`)), []);
 });
 
 async function browser() {
