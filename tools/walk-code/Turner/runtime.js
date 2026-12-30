@@ -217,6 +217,7 @@ const $cut = (a, from, n) => { $within(a, from, n); a.splice(from, n); };
 const $less = (a, b) => (a < b ? -1 : a > b ? 1 : a === b ? 0 : a !== a ? (b !== b ? 0 : -1) : 1);
 const $tryAdd = (t, k, v) => !t.has(k) && (t.set(k, v), true);
 const $orElse = (t, k, none) => (t.has(k) ? t.get(k) : none);
+const $orAdds = (t, k, v) => (t.has(k) ? t.get(k) : (t.set(k, v), v));
 const $dropped = (a, is) => { const n = a.all.length; a.all = a.all.filter((v) => !is(v)); return n - a.all.length; };
 class $Weak {
   constructor() { this.held = new WeakMap(); }

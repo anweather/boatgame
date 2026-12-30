@@ -56,8 +56,7 @@ tools/castle-bench/build/
 
 # the weigher of a start
 tools/start-weight/build/
-tools/start-weight/bin/
-tools/start-weight/obj/
+tools/start-weight/[bo]*/
 
 # written for a build and taken away after it (Editor/BuiltFromKept)
 unity/Assets/StreamingAssets/built-from.txt*
