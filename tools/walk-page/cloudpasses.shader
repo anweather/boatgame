@@ -14,7 +14,7 @@ AirMet Airs(Varyings i)
     Silver = _MoonSilver;
     float2 whole;
     float jitter;
-    float3 d = TracedRay(i.uv, whole, jitter), sun = normalize(_SunDirection);
+    float3 d = TracedRay(floor(i.uv * TracedSize()), whole, jitter), sun = normalize(_SunDirection);
     DeckOnRay over;
     o.air.rgb = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
     o.air.a = over.deck;
@@ -36,15 +36,13 @@ struct Marched
     float4 where_ : SV_Target2;
 };
 
-static const float CloudsUnderTheHorizon = 0.02;
-
 Marched Marches(Varyings i)
 {
     Marched o;
     Silver = _MoonSilver;
     float2 whole;
     float jitter;
-    float3 d = TracedRay(i.uv, whole, jitter);
+    float3 d = TracedRay(floor(i.uv * TracedSize()), whole, jitter);
     o.light = float4(0.0, 0.0, 0.0, 1.0);
     o.rim = 0.0;
     o.where_ = 0.0;
@@ -82,27 +80,20 @@ struct Ended
     float2 rays : SV_Target1;
 };
 
-static const float CloudsUnderTheHorizon = 0.02;
-
-float4 EndedOnRay(float2 uv, float3 d, float3 sun, float4 air)
+float4 EndedOnRay(float2 uv, float3 d, float3 sun, float2 pixel, float jitter, float4 air)
 {
-    CloudSeenAt = CloudSeenNowhere;
-    if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0.0, 0.0, 0.0, 1.0);
-    float start, end;
-    if (!CloudLayerAlong(float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0), d, start, end)) return float4(0.0, 0.0, 0.0, 1.0);
     float4 light = SAMPLE_TEXTURE2D_LOD(_CloudLightMet, sampler_CloudLightMet, uv, 0), rim = SAMPLE_TEXTURE2D_LOD(_CloudRimMet, sampler_CloudRimMet, uv, 0);
     float4 where_ = SAMPLE_TEXTURE2D_LOD(_CloudWhereMet, sampler_CloudWhereMet, uv, 0);
-    CloudsGathered g;
-    g.light = light.rgb;
-    g.transmit = light.a;
-    g.rim = rim.rgb;
-    g.weight = rim.a;
-    g.far = where_.x;
-    g.high = where_.y;
-    g.cast = SeaOfCloudSeen() ? 0.0 : where_.z;
-    g.floor = SeaOfCloudSeen() ? where_.z : 0.0;
-    g.storm = where_.w;
-    return CloudsEnded(g, LightOnRayOf(d, sun, air.rgb, SAMPLE_TEXTURE2D_LOD(_CloudBreaks, sampler_CloudBreaks, uv, 0).r), start, air.a);
+    GatheredOnRay.light = light.rgb;
+    GatheredOnRay.transmit = light.a;
+    GatheredOnRay.rim = rim.rgb;
+    GatheredOnRay.weight = rim.a;
+    GatheredOnRay.far = where_.x;
+    GatheredOnRay.high = where_.y;
+    GatheredOnRay.cast = SeaOfCloudSeen() ? 0.0 : where_.z;
+    GatheredOnRay.floor = SeaOfCloudSeen() ? where_.z : 0.0;
+    GatheredOnRay.storm = where_.w;
+    return Clouds(d, sun, pixel, jitter, air.rgb, air.a, SAMPLE_TEXTURE2D_LOD(_CloudBreaks, sampler_CloudBreaks, uv, 0).r);
 }
 
 Ended Ends(Varyings i)
@@ -111,21 +102,21 @@ Ended Ends(Varyings i)
     Silver = _MoonSilver;
     float2 whole;
     float jitter;
-    float3 d = TracedRay(i.uv, whole, jitter);
+    float3 d = TracedRay(floor(i.uv * TracedSize()), whole, jitter);
     o.clouds = float4(0.0, 0.0, 0.0, 1.0);
     o.rays = float2(1.0, CloudSeenNowhere * 0.001);
     bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
     if (below && !SeaOfCloudSeen()) return o;
     float3 sun = normalize(_SunDirection);
-    float4 air = SAMPLE_TEXTURE2D_LOD(_CloudAirs, sampler_CloudAirs, i.uv, 0), clouds = EndedOnRay(i.uv, d, sun, air);
-    if (!below)
+    float4 air = SAMPLE_TEXTURE2D_LOD(_CloudAirs, sampler_CloudAirs, i.uv, 0), clouds = EndedOnRay(i.uv, d, sun, whole + 0.5, jitter, air);
+    [branch] if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = Rain(d, jitter, air.rgb);
-        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+        clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air.rgb, air.a);
     }
-    o.clouds = clouds;
-    o.rays = float2(1.0, CloudSeenAt * 0.001);
+    o.clouds = Sound(clouds);
+    o.rays = float2(1.0, SeenThroughMist(CloudSeenAt, clouds.a) * 0.001);
     return o;
 }
 ENDHLSL

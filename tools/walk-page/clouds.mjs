@@ -1,8 +1,8 @@
 // Brings the game's own clouds to the browser: the sky's shaders as they stand (Sky/Shaders), compiled by the sky bench's own compiler to SPIR-V and written from there as WebGL2's language by spirv-cross, and what they read (the noise volumes, three weathers' maps, the light of every hour under a full moon and none) from the game's plain C# through the sky bench's Inputs; all into page/clouds/, never changed there. clouds.test.mjs says when the shaders and the files part. Usage: node tools/walk-page/clouds.mjs [shaders|light], with the sky bench's tools (tools/sky-bench/README.md)
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -64,8 +64,8 @@ const brief = (w) => {
 };
 
 export function shortened(text) {
-  const names = new Map();
-  const short = text.replace(/\/\/[^\n]*/g, '').replace(Pairs, '$1').replace(/\btype_Globals\b/g, 'Told').replace(/\b_Globals\b/g, 'told');
+  const names = new Map(), pictures = new Set();
+  const short = text.replace(/\/\/[^\n]*/g, '').replace(Pairs, '$1').replace(/\btype_Globals\b/g, 'Told').replace(/\b_Globals\b/g, 'told').replace(/^uniform \w+ sampler\w+ (\w+);\n/gm, (line, name) => (pictures.has(name) ? '' : (pictures.add(name), line)));
   return short
     .replace(/\b(_\d+|param_var_\w+|in_var_\w+)\b/g, (w) => (w.startsWith('in_var') ? w : names.get(w) ?? names.set(w, `v${names.size.toString(36)}`).get(w)))
     .replace(/(\d\.\d{7})\d+/g, (w) => brief(w))
@@ -76,10 +76,17 @@ export function shortened(text) {
 
 const shaderText = (folder, file) => (file === 'cloudpasses.shader' ? readFileSync(join(folder, 'CloudPass.shader'), 'utf8').replace(/HLSLPROGRAM[\s\S]*?ENDHLSL/g, '') + readFileSync(join(here, file), 'utf8') : readFileSync(join(folder, file), 'utf8'));
 
+async function sideBySide(commands, env) {
+  const left = [...commands];
+  await Promise.all(Array.from({ length: availableParallelism() }, async () => {
+    for (let words; (words = left.shift()); ) await new Promise((done, fails) => execFile(words[0], words.slice(1), { env, maxBuffer: 64 << 20 }, (wrong, out, said) => (wrong ? fails(new Error(`a compile failed:\n${out}${said}`)) : done())));
+  }));
+}
+
 async function spirvOf(work) {
-  const { tools, run, sideBySide } = await import('../sky-bench/bench.mjs');
+  const { tools, run } = await import('../sky-bench/bench.mjs');
   const t = tools(), lit = JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8'));
-  sideBySide(Programs.map(([name, file, index, parts, kind]) => {
+  await sideBySide(Programs.map(([name, file, index, parts, kind]) => {
     const own = kind ? kindWritten(scripts, join(work, name), lit, kind) : sky, p = passProgram(shaderText(own, file), index), src = join(work, `${name}.hlsl`);
     writeFileSync(src, p.text);
     return [t.dxc, '-HV', '2018', '-spirv', '-fvk-use-gl-layout', '-fspv-entrypoint-name=main', '-fcgl', '-T', 'ps_6_0', '-E', p.fragment, ...['SKY_ALL', ...parts].flatMap((d) => ['-D', `${d}=1`]), '-I', join(bench, 'include'), '-I', own, src, '-Fo', join(work, `${name}.spv`)];
@@ -169,7 +176,7 @@ export async function light(into = kept) {
         else moves.push([n, v[0].length]);
       }
       for (const x of told) rows.push(...moves.flatMap(([n]) => x.globals[n]));
-      const w = (all.weathers[weather] ??= { pictures: packed(weather, into, Object.fromEntries(['_CloudRegion', '_CloudRegion2', '_CloudCeilings'].map((n) => [n, pictureOf(n, told[0].textures[n], place(weather, moon, 0))]))), moons: {} });
+      const w = (all.weathers[weather] ??= { pictures: packed(weather, into, Object.fromEntries(['_CloudRegion', '_CloudRegion2', '_CloudCeilings', '_CloudWilds'].map((n) => [n, pictureOf(n, told[0].textures[n], place(weather, moon, 0))]))), moons: {} });
       const file = `${weather}-${moon}.gz`;
       writeFileSync(join(into, file), gzipSync(Buffer.from(Float32Array.from(rows).buffer), { level: 9 }));
       w.moons[moon] = { still, moves, file };
