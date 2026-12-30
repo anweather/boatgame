@@ -11,20 +11,22 @@ public sealed class AfarPicture
     readonly AfarTold[] told;
     readonly int wide, high, suns;
     readonly Vector3[] dots;
-    readonly bool[] known;
+    readonly bool[] known, knownWere;
+    readonly AfarRoom room;
 
-    public AfarPicture(AfarShape.Chart chart, int suns = AfarLight.Few)
+    public AfarPicture(AfarShape.Chart chart, int suns = AfarLight.Few, AfarRoom room = null)
     {
-        this.suns = suns;
+        (this.suns, this.room) = (suns, room);
         this.chart = chart;
         told = new AfarTold[chart.wide * chart.high];
         wide = chart.wide + 2 * AfarSheet.Gutter;
         high = chart.high + 2 * AfarSheet.Gutter;
         dots = new Vector3[wide * high];
         known = new bool[wide * high];
+        knownWere = new bool[wide * high];
     }
 
-    public AfarTold Told(Vector2 on) => told[Mathf.Clamp((int)on.y, 0, chart.high - 1) * chart.wide + Mathf.Clamp((int)on.x, 0, chart.wide - 1)] ??= new AfarTold(suns);
+    public AfarTold Told(Vector2 on) => told[Mathf.Clamp((int)on.y, 0, chart.high - 1) * chart.wide + Mathf.Clamp((int)on.x, 0, chart.wide - 1)] ??= room?.looks.Told() ?? new AfarTold(suns);
 
     int Dot(int x, int y) => (y + AfarSheet.Gutter) * wide + x + AfarSheet.Gutter;
 
@@ -98,7 +100,8 @@ public sealed class AfarPicture
 
     bool Spread()
     {
-        var were = (bool[])known.Clone();
+        var were = knownWere;
+        Array.Copy(known, were, known.Length);
         bool left = false;
         for (int at = 0; at < dots.Length; at++)
         {

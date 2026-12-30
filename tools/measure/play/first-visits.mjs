@@ -8,13 +8,16 @@ import { driverStore, driverStoreOf } from '../../lib/driver-store.mjs';
 import { saidWhen, visitIn } from '../../lib/firstmet.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/first-visits.mjs <folder> [--only dock,home,trip,city] [--fresh 2] [--kept 1] [--city bone:13] [--size 1920x1080] [--unlisted] [-- <the game's own flags>]
+const usage = `node tools/measure/play/first-visits.mjs <folder> [--only dock,home,trip,city,flown,ice,no-ice] [--fresh 2] [--kept 1] [--city bone:13] [--size 1920x1080] [--unlisted] [--after ice] [-- <the game's own flags>]
     --unlisted: also how many shader texts the driver was given that the build's own pack does not hold (DriverTextsTaken)
+    flown: over Rik by day and by night at 70 and 40 m, and down in its streets; ice, no-ice: a minute at sea looking at the ice, and the other way
+    --after: this story played first in each empty store, so that what it met is no longer new
     on the Mac only; the player's own driver's store is put back at the end (killed: node tools/measure/play/forms.mjs put-back)`;
 const args = process.argv.slice(2), own = args.includes('--') ? args.splice(args.indexOf('--')).slice(1) : [];
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : d; };
 const counts = args.includes('--unlisted') && args.splice(args.indexOf('--unlisted'), 1).length > 0;
 const only = flag('--only', 'dock,home,trip,city').split(','), fresh = Number(flag('--fresh', '2')), again = Number(flag('--kept', '1'));
+const after = flag('--after', '');
 const city = flag('--city', 'bone:13'), [width, height] = flag('--size', '1920x1080').split('x');
 if (!args[0] || args[0].startsWith('-') || process.platform !== 'darwin') { console.log(usage); process.exit(1); }
 const out = path.resolve(args[0]), settings = readFileSync(path.join(root, 'unity/ProjectSettings/ProjectSettings.asset'), 'utf8');
@@ -32,6 +35,9 @@ const stories = {
   dock: { asks: tried('first-dock'), ends: quits, played: (log, folder) => whole(folder, /go d:0,-1\.2/), minutes: 10 },
   home: { asks: tried('home-ten'), ends: quits, played: (log, folder) => whole(folder, /under rain: .*rain 0\.[1-9]/, /under own/), minutes: 20 },
   trip: { asks: (folder) => ['-made-islands', ...tried('first-trip')(folder)], ends: quits, played: (log, folder) => whole(folder, /led -1200 2800 4 at hour/), minutes: 30 },
+  flown: { asks: (folder) => ['-made-islands', ...tried('rik-flown')(folder)], ends: quits, played: (log, folder) => whole(folder) && /^CITY laid in the sailing world/m.test(log), minutes: 20 },
+  ice: { asks: (folder) => ['-made-islands', ...tried('ice-in-sight')(folder)], ends: quits, played: (log, folder) => whole(folder), minutes: 10 },
+  'no-ice': { asks: (folder) => ['-made-islands', ...tried('no-ice-in-sight')(folder)], ends: quits, played: (log, folder) => whole(folder), minutes: 10 },
   city: {
     asks: (folder) => ['-made-islands', '-aboard', '-sail-in', city, '-sail-in-measure', folder],
     ends: quits,
@@ -77,6 +83,11 @@ const store = driverStore(driverStoreOf(bundleId(settings))), found = [];
 if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs first'); process.exit(1); }
 for (const name of only) for (let r = 1; r <= fresh + again; r++) {
   if (r <= fresh || r === 1) store.empty();
+  if (after && r <= fresh) {
+    const before = `${name}-before-${r}`, first = await play(after, path.join(out, before));
+    found.push({ run: before, ...first });
+    told(`${before}, ${after}`, first);
+  }
   const run = `${name}-${r <= fresh ? 'fresh' : 'kept'}-${r <= fresh ? r : r - fresh}`, v = await play(name, path.join(out, run));
   found.push({ run, ...v });
   told(run, v);

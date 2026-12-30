@@ -385,6 +385,7 @@ FreshCity/GrownPatches.cs
 FreshCity/HungInTheFace.cs
 FreshCity/LandRead.cs
 FreshCity/LashedGround.cs
+FreshCity/LastWalls.cs
 FreshCity/LedgeStairs.cs
 FreshCity/Levelled.cs
 FreshCity/LifeFirst.cs
@@ -407,6 +408,7 @@ FreshCity/StreetPieces.cs
 FreshCity/TideFlats.cs
 FreshCity/TownReasons.cs
 FreshCity/TownSite.cs
+FreshCity/WallsFaced.cs
 FreshCity/WayLine.cs
 Games/BellRace.cs
 Games/Cards.cs
@@ -1064,6 +1066,7 @@ IslandMaker/LandFirst/LevelledTiles.cs
 IslandMaker/LandFirst/ShipsAt.cs
 IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
+IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
@@ -1145,8 +1148,10 @@ Kit/AfarDots.cs
 Kit/AfarFitted.cs
 Kit/AfarGleam.cs
 Kit/AfarLight.cs
+Kit/AfarLooks.cs
 Kit/AfarPicture.cs
 Kit/AfarProfile.cs
+Kit/AfarRoom.cs
 Kit/AfarShape.cs
 Kit/AfarSheet.cs
 Kit/AfarSides.cs

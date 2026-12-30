@@ -392,7 +392,7 @@ public class Castaway : MonoBehaviour
         bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, opensElsewhere ? ground && islands.Standing : seen, standsIn && !opensElsewhere, islands != null && islands.CannotBeMadeAt(under));
         if (ground && float.IsNaN(solidFrom)) solidFrom = GameClock.RealSeconds;
         if (!holds && ground) Debug.Log(StartHold.FromTheClick(BeforeTheEngine(), begunFrom, solidFrom, GameClock.RealSeconds));
-        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, seen ? "" : opensElsewhere ? ", the game opening elsewhere" : ", home coming up behind its far shape"));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}{2}", Hold.Seconds, seen ? "" : opensElsewhere ? ", the game opening elsewhere" : ", home coming up behind its far shape", Hold.WaitedForForms > 0f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "; the last {0:0.00} s for the shaders' forms alone{1}", Hold.WaitedForForms, Hold.FormsInHand ? ", not all made" : "") : ""));
         return holds;
     }
 

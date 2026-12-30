@@ -4,7 +4,8 @@ using UnityEngine;
 // A city's bank and ditch raised in the ground itself (#1794): the edge planned for a town of that kind (CityWalls, WallKind.Bank) has no pieces to be built of, so nobody ever saw it; on land made first it is earth, turf over it as over any slope, a bank with its ditch on the outer side, left out where a street, a house, a stream or the shore is. Kept as how much each square metre along it is raised or dug. Which pieces of the wall lie near a place is known by squares (WallNear): farther off than the ditch's far side it answers that nothing is near.
 public sealed class BankAndDitch
 {
-    public const float Slope = 3.2f, Top = 0.8f, DitchFrom = 3.4f, StreetClear = 2f, HouseClear = 1.5f, Fades = 3f, ShoreFrom = 1.2f, ShoreWhole = 2.4f, SteepFrom = 0.5f, SteepMost = 0.8f, Least = 0.02f;
+    public const float Slope = 3.2f, Top = 0.8f, DitchFrom = 3.4f, StreetClear = 2f, HouseClear = 1.5f, Fades = 3f, ShoreFrom = 1.2f, ShoreWhole = 2.4f, SteepFrom = 0.5f, SteepMost = 0.8f, Least = 0.02f, GrassKeeps = 0.8f;
+    const int Passes = 24;
 
     readonly Dictionary<int, float> raised = new();
     Vector2 low = new(float.MaxValue, float.MaxValue), high = new(float.MinValue, float.MinValue);
@@ -21,6 +22,7 @@ public sealed class BankAndDitch
         var near = new WallNear(plan.wall, DitchFrom + plan.wall.style.outer + Slope);
         foreach (var run in plan.wall.runs)
             foreach (var (from, to) in run.Segments()) b.Along(shape, plan, from, to, near, seen);
+        b.Grassed(shape);
         return b.Cells > 0 ? b : null;
     }
 
@@ -44,6 +46,41 @@ public sealed class BankAndDitch
         low = Vector2.Min(low, p - Vector2.one);
         high = Vector2.Max(high, p + Vector2.one);
     }
+
+    void Grassed(IslandShape shape)
+    {
+        var keys = new List<int>(raised.Keys);
+        keys.Sort();
+        var land = new Dictionary<int, float>();
+        float Land(int key)
+        {
+            if (!land.TryGetValue(key, out float h)) land[key] = h = shape.Height(At(key));
+            return h;
+        }
+        bool moved = true;
+        for (int pass = 0; pass < Passes && moved; pass++)
+        {
+            moved = false;
+            for (int n = 0; n < keys.Count; n++)
+            {
+                int key = keys[pass % 2 == 0 ? n : keys.Count - 1 - n];
+                float was = raised[key], own = Land(key), by = was;
+                for (int k = 0; k < Round.Length; k++)
+                {
+                    int beside = key + Round[k];
+                    float other = Land(beside), top = other + (raised.TryGetValue(beside, out float r) ? r : 0f), rise = Mathf.Max(GrassKeeps * (k < 4 ? 1f : 1.41421356f), Mathf.Abs(own - other));
+                    by = was > 0f ? Mathf.Min(by, Mathf.Max(0f, top + rise - own)) : Mathf.Max(by, Mathf.Min(0f, top - rise - own));
+                }
+                if (Mathf.Abs(by - was) < Least) continue;
+                raised[key] = by;
+                moved = true;
+            }
+        }
+    }
+
+    static readonly int[] Round = { 1, -1, 32768, -32768, 32769, 32767, -32767, -32769 };
+
+    static Vector2 At(int key) => new(key / 32768 - 16384, key % 32768 - 16384);
 
     static float Free(IslandShape shape, CityPlan plan, Vector2 p)
     {

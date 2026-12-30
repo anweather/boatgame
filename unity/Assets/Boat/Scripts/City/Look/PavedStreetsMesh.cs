@@ -112,7 +112,7 @@ public sealed partial class PavedStreets
     void Walls(CityPaving paving)
     {
         paving.walled = 0f;
-        foreach (var p in all.Where(p => p.level != null))
+        foreach (var p in all.Where(p => p.level != null && !p.bridge))
         {
             var line = p.rows.ConvertAll(k => p.line[k]);
             var level = p.rows.ConvertAll(k => p.level[k]);

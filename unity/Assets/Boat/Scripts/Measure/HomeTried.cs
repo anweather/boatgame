@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, cast <charm> <place>, under, raft and led (RaftLed), knock, fly and film are deeds, move keeps going till the next move; homes <people> lists the island homes as far as a village of that people, down <x> <z> raises an island and stands on it, among <NearPeople|HomesPeople|home> says whose folk are meant; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
+// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, cast <charm> <place>, under, raft and led (RaftLed), cities (CitiesTried), knock, fly and film are deeds, move keeps going till the next move; homes <people> lists the island homes as far as a village of that people, down <x> <z> raises an island and stands on it, among <NearPeople|HomesPeople|home> says whose folk are meant; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
 public sealed class HomeTried : ScriptedPlayer
 {
     public const string AtHome = "-home-try";
@@ -118,7 +118,7 @@ public sealed class HomeTried : ScriptedPlayer
             case "down":
                 return Down(s, new Vector2(N(w[1]), N(w[2])));
             default:
-                return Told(line, w) ?? RaftLed.Deed(line, w, Say) ?? base.Done(line, w);
+                return Told(line, w) ?? RaftLed.Deed(line, w, Say) ?? CitiesTried.Deed(w, Say) ?? base.Done(line, w);
         }
     }
 

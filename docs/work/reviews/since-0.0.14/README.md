@@ -4,7 +4,7 @@ Brief 534, 29 December 2026, branch `review/since-0.0.14`. Twelve commits mend w
 seen in Unity: there is none here. Two small things are left as issue texts below.
 
 **From where.** The brief says to count from the tag of 0.0.14. There is no such tag (the last is `v0.0.13-alpha`), so I
-counted from `7f0f54186`, the commit `docs/HANDOFF-mac.md` says 0.0.14 was built from: 1,800 commits, about 3,500 files.
+counted from `7f0f54186`, the commit `docs/work/HANDOFF-mac.md` says 0.0.14 was built from: 1,800 commits, about 3,500 files.
 That is far more than one reader reads. What was read is listed below, and so is what was not.
 
 ## Mended, worst first
