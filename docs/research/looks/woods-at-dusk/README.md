@@ -79,5 +79,5 @@ For green woods at dusk the common form is as good. It is not for the blossom, w
 
 ## What was run
 
-- `dotnet test core/Tests.Light`: 28 passed, four of them new. The tools' own tests of both benches. The lint: no errors.
+- `dotnet test`: Light (28, four of them new), World (96) and Look (236), all passed. The tools' own tests of both benches. The lint: no errors.
 - All 82 assemblies for the Editor, Windows and the Mac; the 28 shaders matched by the names of those that read these files, in 1,198 forms for Windows and the Mac, by the older compiler too (three large ones in pairs of words).
