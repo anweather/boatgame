@@ -30,6 +30,17 @@ Asks/ShipCity.cs
 Asks/SlipPay.cs
 Asks/TradePlaces.cs
 Asks/VillageAsks.cs
+Between/BetweenSaid.cs
+Between/BetweenTwo.cs
+Between/HandsBetween.cs
+Between/HandsOnThings.cs
+Between/LongCarry.cs
+Between/SharedThing.cs
+Between/Shown/BetweenSwitch.cs
+Between/Shown/Plain/BetweenSites.cs
+Between/Shown/Plain/CoalByHand.cs
+Between/Shown/Plain/HandsAt.cs
+Between/Shown/Plain/MastByTwo.cs
 BoatPlan/BoatWeight.cs
 BoatPlan/CrewKeys.cs
 BoatPlan/FacesFighting.cs

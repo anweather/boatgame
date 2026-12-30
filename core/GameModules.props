@@ -129,6 +129,12 @@
     <GameModuleFile Include="$(Game)Wing/WingRound.cs"                                    Module="wing" />
     <GameModuleFile Include="$(Game)Wing/WingSeen.cs"                                     Module="wing" />
     <GameModuleFile Include="$(Game)Wing/WingText.cs"                                     Module="wing" />
+    <GameModuleFile Include="$(Game)Between/BetweenSaid.cs"                               Module="between" />
+    <GameModuleFile Include="$(Game)Between/BetweenTwo.cs"                                Module="between" />
+    <GameModuleFile Include="$(Game)Between/HandsBetween.cs"                              Module="between" />
+    <GameModuleFile Include="$(Game)Between/HandsOnThings.cs"                             Module="between" />
+    <GameModuleFile Include="$(Game)Between/LongCarry.cs"                                 Module="between" />
+    <GameModuleFile Include="$(Game)Between/SharedThing.cs"                               Module="between" />
     <GameModuleFile Include="$(Game)Dark/DarkBox.cs"                                      Module="dark" />
     <GameModuleFile Include="$(Game)Dark/DarkPlaces.cs"                                   Module="dark" />
     <GameModuleFile Include="$(Game)Dark/DarkRoom.cs"                                     Module="dark" />
@@ -2992,6 +2998,12 @@
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/WalkerReach.cs"                               Module="measure" />
     <GameModuleFile Include="$(Game)Measure/WorkersQuiet.cs"                              Module="measure" />
+    <GameModuleFile Include="$(Game)Between/Shown/BetweenSwitch.cs"                       Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/BetweenSites.cs"                  Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/CoalByHand.cs"                    Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/HandsAt.cs"                       Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/HomeSites.cs"                     Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/MastByTwo.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Crossing/AfloatHeard.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/BetweenShapes.cs"                            Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/GoesByItself.cs"                             Module="crossing" />

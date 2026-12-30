@@ -78,6 +78,7 @@ public partial class PauseMenu
             carried = AboardKept.Saved,
             ruin = RuinKept.Saved,
             wings = WingHeld.Saved,
+            between = Shared.Between.loaded ?? Shared.Between.text?.Invoke() ?? "",
             shores = ShoresKept.Saved,
             farTowns = FarTownsKept.Saved,
             railPegs = BoatRailPeg.Saved(),

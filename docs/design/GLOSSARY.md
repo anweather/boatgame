@@ -3196,6 +3196,12 @@ and the sailing word follows once in brackets.
   the harpoon, pulling both, so a big thing tows the ship and she heels toward it. The other hand closed again
   cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
 
+**A thing between two** (`-between-two`, off), its **keeper**, **handing over**, **catching**
+: A thing two players may both have their hands on (#1782, `Between/`): taken out of a friend's hand at arm's length by a hand that closes on it, thrown
+  by the hand that holds it (held longer than a tap, farther the longer, as a charm is) and caught by an open hand that closes as it comes; a long one
+  is carried by an end each. The keeper is the machine that answers who has it. The first two are the **hot coal** (from a fire to the cold **beacon**, a
+  cone of poles that burns once it is there) and the **long mast** (through a grove to its two **crutches**; a palm knocked drops a nut).
+
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and

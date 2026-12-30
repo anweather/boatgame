@@ -54,7 +54,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     bool ILandCrew.CanBoard => CouldBoard != null;
     Transform ILandCrew.LookedAt => LookingAt != null ? LookingAt.transform : null;
     bool[] ILandCrew.Laden => Laden;
-    bool ILandCrew.Holds(int hand) => Holding[hand] != null || CarriedElse.Now.Both;
+    bool ILandCrew.Holds(int hand) => Holding[hand] != null || CarriedElse.Now.In(hand);
 
     public Vector3 Palm(int hand, out Vector3 facing)
     {
@@ -71,7 +71,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool Hanging => HangingOn != null;
 
-    public bool HandsEmpty => !WingHeld.Carries && Carrying == 0 && !CarriedElse.Now.Both && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
+    public bool HandsEmpty => !WingHeld.Carries && Carrying == 0 && !CarriedElse.Now.Any && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
 
     public Handle LookingAt { get; private set; }
 
@@ -338,7 +338,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void TestFree(FreePose? pose) => testFree = pose.HasValue ? ArmPoses.Both(pose.Value) : null;
     public void TestFree(ArmPoses poses) => testFree = poses;
 
-    bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !CarriedElse.Now.Both && (!Swimming || SwumPlace.Now != null);
+    bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !CarriedElse.Now.In(i) && (!Swimming || SwumPlace.Now != null);
 
     public bool AimsAtSomething => TieAt.HasValue || CutAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
@@ -429,7 +429,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public Vector2 Moving { get; private set; }
     public int Carrying { get; set; }
-    public bool CarriesLoose => WingHeld.Carries || Carrying != 0 || CarriedElse.Now.Both || Laden[0] || Laden[1];
+    public bool CarriesLoose => WingHeld.Carries || Carrying != 0 || CarriedElse.Now.Any || Laden[0] || Laden[1];
     public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
     public float RunsBy => OwnWalk.RunsBy(Numbers, Running, CarriesLoose);
