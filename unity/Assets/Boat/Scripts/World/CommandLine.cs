@@ -287,7 +287,7 @@ public static class CommandLine
         new("-no-cities", "city", "off"),
         new("-no-cliff-birds", "land", "off"),
         new("-no-cliffs", "land", "off"),
-        new("-no-falls", "land", "off"),
+        new("-no-columns", "landplan", "off (on, with -broken-cliffs and -cliffs-in-layers: the islands' cliffs broken in leaning masses, no upright columns; somewhere after it: one island in twelve of the organ-pipe kind keeps them, leaning and broken)", "#1770"), new("-no-falls", "land", "off"),
         new("-no-fire-shadows", "sky", "off"),
         new("-no-flax", "land", "off"),
         new("-no-glow", "sky", "off"),

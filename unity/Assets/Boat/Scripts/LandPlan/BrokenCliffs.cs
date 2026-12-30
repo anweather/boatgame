@@ -1529,6 +1529,7 @@ public sealed class BrokenCliffs
         public bool layered;
         public LayerHere here;
         public LayerJoint joint;
+        public RockSplit split;
     }
 
     public RockSide At(Vector3 p, Seen seen, out Place place)
@@ -1673,6 +1674,12 @@ public sealed class BrokenCliffs
     {
         float fx = x / (float)Unit, up = y / (float)Unit, fz = z / (float)Unit;
         place.layered = true;
+        if (layers.masses != null)
+        {
+            place.split = layers.masses.At(fx, up, fz, seen.broad);
+            place.here = place.split.bed;
+            return Fronting(place.split, fx, up, fz, ground, spares, seen);
+        }
         if (layers.ThroughAll)
         {
             place.joint = Buttress(fx, fz, seen);
@@ -1724,6 +1731,36 @@ public sealed class BrokenCliffs
         return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
     }
 
+    float Fronting(in RockSplit split, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen)
+    {
+        float holds = spares.Holds(up, out float steadies), tops = Read(crest, fx, fz), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f);
+        float moves = Read(much, fx, fz) * (1f - holds) * (1f - 0.6f * Mathf.Min(1f, spire)) * (1f - 0.35f * crested);
+        float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * layers.masses.Over(split)));
+        int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(fx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(fz * Unit), out _);
+        float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;
+        float sea = (up - NotchAt - NotchWanders * Noise(fx / 13f, fz / 13f, 14)) / NotchTall;
+        if (sea > -1f && sea < 1f) front -= (seen.broad ? NotchFromAfar : 1f) * layers.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
+        front -= moves * (layers.masses.StandsBack(split) + layers.Brow(fx, fz, ground - up));
+        if (!layers.page.hollows || front < 0f || holds > 0.05f || moves < 0.3f || ground - up < 1.5f) return front;
+        float open = layers.Hollow(fx, up, fz, seen.broad, out float round);
+        return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
+    }
+
+    Vector3 SplitSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, KeptHere spares, Seen seen)
+    {
+        if (!layers.masses.Rounded && !inside.split.Same(outside.split)) return layers.masses.Crack(inside.split, outside.split, way);
+        const float E = 0.12f;
+        var masses = layers.masses;
+        var here = inside.split;
+        float F(float dx, float dy, float dz)
+        {
+            float x = hit.x + dx, y = hit.y + dy, z = hit.z + dz;
+            return Fronting(masses.Rounded ? masses.At(x, y, z, seen.broad) : masses.Moved(here, dx, dy, dz), x, y, z, ground, spares, seen);
+        }
+        var n = new Vector3(F(-E, 0f, 0f) - F(E, 0f, 0f), F(0f, -E, 0f) - F(0f, E, 0f), F(0f, 0f, -E) - F(0f, 0f, E));
+        return n.sqrMagnitude > 1e-10f ? n.normalized : way.normalized;
+    }
+
     const float RisesOver = 5f;
 
     float Rises(float x, float z)
@@ -1736,6 +1773,7 @@ public sealed class BrokenCliffs
 
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)
     {
+        if (layers.masses != null) return SplitSlope(inside, outside, hit, way, ground, spares, seen);
         if (inside.here.layer != outside.here.layer) return new Vector3(-layers.dipEast, 1f, -layers.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
         if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return layers.JointWay(inside.joint, outside.joint, way);
         if (inside.joint.Any && layers.Whole && !(layers.Keeps(inside.here, inside.joint) < 1f && inside.joint.Same(outside.joint))) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);

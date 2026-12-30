@@ -36,7 +36,7 @@ public static class SameWorld
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"),
         new("animals-ashore", "the animals"),
         new("broken-cliffs", "the broken cliffs"),
-        new("cliffs-in-layers", "the cliffs in the layers of their own rock"),
+        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("no-columns", "the cliffs without columns", true),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),
         new("spire-isles", "the islands of spires"),

@@ -374,7 +374,7 @@ public sealed partial class BrokenSkin
         if (inside.layered)
         {
             var part = inside.here.Part;
-            face.soft = part == LayerPart.Soft;
+            face.soft = part == LayerPart.Soft && (of.layers.masses == null || inside.here.soft > 0f);
             face.column = part == LayerPart.Stone && of.Columned;
             face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep && !of.layers.page.turfToTheRim ? 7 : 0);
             face.scar = broke;
@@ -451,6 +451,7 @@ public sealed partial class BrokenSkin
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {
+        if (a.layered && b.layered && a.split.great.own != 0u) return !a.split.Same(b.split);
         if (a.layered && b.layered) return a.here.layer != b.here.layer || !a.joint.Same(b.joint);
         if (a.piece == null || b.piece == null) return false;
         if (a.drum.high > 0 && b.drum.high > 0) return !a.drum.OneColumn(b.drum) || a.drum.k != b.drum.k;

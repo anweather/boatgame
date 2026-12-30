@@ -58,7 +58,7 @@ public sealed class CliffPiece
             for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
         }
         var light = new LightSkin(at, tris, v => edge[v]);
-        light.Down(Slack[key.level]);
+        light.Down(Slack[key.level] * (of.layers?.page.masses?.slack ?? 1f));
         var (some, own) = light.Now(out var from);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];

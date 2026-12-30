@@ -1,7 +1,7 @@
 // A cliff built as its rock was laid (#1660), the Evening Door's way (LavaFlows) made one rule for any island: layers one on the other, each of its own thickness, all dipping one way; in each a soft foot eaten back, the stone over it parted into columns, blocks or plates that stand whole or are gone, a worn top; each layer standing back from the one beneath. A page of numbers (LayerPage) says how for one kind of rock: basalt flows, chalk with flint lines, sandstone ledges. Sums of whole-number hashes, + - x / and square roots alone, so every machine has the same rock. Shaders/RockLayers.hlsl counts by the same functions (StoneLayersTests). Metres round the island's middle, height over the sea.
 using UnityEngine;
 
-public enum LayerBreak { Columns, Blocks, Plates, Buttresses }
+public enum LayerBreak { Columns, Blocks, Plates, Buttresses, Masses }
 
 public enum LayerPart { Soft, Stone, Mass, Top }
 
@@ -48,6 +48,7 @@ public sealed class StoneLayers
 
     public readonly LayerPage page;
     readonly LayerFlows flows;
+    public readonly SplitRock masses;
     public readonly int seed;
     public readonly float thick, size, dipEast, dipNorth, threads;
 
@@ -61,6 +62,7 @@ public sealed class StoneLayers
         thick = page.thick * size;
         dipEast = page.dip * page.dipEast;
         dipNorth = page.dip * page.dipNorth;
+        if (page.masses != null) masses = new SplitRock(this);
     }
 
     public Vector4 Laid => new(thick, page.uneven, dipEast, dipNorth);

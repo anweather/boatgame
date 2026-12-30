@@ -40,6 +40,8 @@ public static class WornValleyCliffs
 
     static bool BeforeTheCrag(Vector2 at) => at.x > 71f && at.x < (at.y < 224f ? 185f : 181f) && at.y > 194f && at.y < 243f && !BehindTheCrag(at);
 
+    static bool BesideTheCrag(Vector2 at) => at.x > 172f && at.x < 188f && at.y > 256f && at.y < 292f;
+
     static float AwayFromTheSpring(Vector2 at)
     {
         var off = at - ValleyRiver.Spring;
@@ -82,6 +84,6 @@ public static class WornValleyCliffs
         var told = rock == ValleyRock.Flows ? ValleyChokesOfFlows.All : ValleyChokes.All;
         var choked = new Vector4[told.Length / 4];
         for (int k = 0; k < choked.Length; k++) choked[k] = new Vector4(told[4 * k], told[4 * k + 1], told[4 * k + 2], told[4 * k + 3]);
-        return new CliffsAsked { choked = choked, workedFile = under.rockFile, rock = RockKind.Basalt.name, page = rock == ValleyRock.Flows ? LayerPage.UnlikeFlows : null, aslant = rock == ValleyRock.Broken ? new RockAslant(OverTheSpring) : null, wet = false, lee = StillShore, closes = at => !Left(at) && !(rock == ValleyRock.Broken && BeforeTheCrag(at)), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) || rock == ValleyRock.Broken && BeforeTheCrag(at) };
+        return new CliffsAsked { choked = choked, workedFile = under.rockFile, rock = RockKind.Basalt.name, page = rock == ValleyRock.Flows ? LayerPage.UnlikeFlows : null, aslant = rock == ValleyRock.Broken ? new RockAslant(OverTheSpring) : null, wet = false, lee = StillShore, closes = at => !Left(at) && !(rock == ValleyRock.Broken && (BeforeTheCrag(at) || BesideTheCrag(at))), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) || rock == ValleyRock.Broken && (BeforeTheCrag(at) || BesideTheCrag(at)) };
     }
 }

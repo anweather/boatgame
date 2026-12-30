@@ -26,6 +26,7 @@ public static class CliffsAnswered
         var biome = ground.shape.recipe.biome;
         var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step));
         (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
+        asked.page = NoColumnsSwitch.PageFor(asked.page, asked.seed, CommandLine.Given);
         return asked;
     }
 

@@ -174,6 +174,7 @@ public sealed class Eyes
     public (Vector3 eye, Vector3 at) Of(string name)
     {
         if (also?.Invoke(name) is { } known) return known;
+        if (CliffEyes.Is(name)) return CliffEyes.Eye(name, island);
         if (name.Contains('@')) return Turned(name);
         if (name == "palms") return UnderPalms();
         var trail = growth?.trail;
