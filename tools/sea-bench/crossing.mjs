@@ -50,7 +50,7 @@ export function drawMoments(view, times, folder, fine, tag) {
   const facts = [];
   jobs.forEach((j, n) => {
     const sea = seas[n], crossing = read(j.into, 'crossing.json'), eye = sea.globals._WorldSpaceCameraPos;
-    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3) });
+    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3), white: (crossing.rocks ?? []).map((r) => r.foam / 3) });
     for (const name of ['solid', 'lit', 'graded', 'toned']) seq.target(`${name}${n}`, wide, high);
     seq.lines.push(`depth solidDeep${n} ${wide} ${high}`, `depth deep${n} ${wide} ${high}`);
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
@@ -67,11 +67,16 @@ export function drawMoments(view, times, folder, fine, tag) {
       }
       if (r.foam) seq.texture(`plan${n}x${k}`, { dims: 2, width: 48, height: 48, depth: 1, mips: 1, channels: 2, wrap: 'clamp', filter: 'linear', data: new Float32Array(new Uint8Array(readFileSync(join(j.into, `rock${k}-plan.f32`))).buffer) });
     });
+    if (crossing.gull) {
+      for (const kind of Object.keys(sides)) writeFileSync(join(seq.folder, `gull${n}-${kind}.bin`), readFileSync(join(j.into, `gull-${kind}.bin`)));
+      seq.lines.push(`mesh gull${n} gull${n}-vertices.bin gull${n}-triangles.bin 3,3,4`);
+    }
     const lit = { _BenchProbe: 'probe', _CloudShadowTex: 'shadows' };
     for (const [into, deep] of [[`solid${n}`, `solidDeep${n}`], [`lit${n}`, `deep${n}`]]) {
       seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [into], images: { _BenchBehind: 'behind' } });
       seq.step('met.vert.spv', 'met', reflects.met, { globals: g, outputs: [into], depth: deep, draw: { mesh: `met${n}`, count: crossing.met } });
       (crossing.rocks ?? []).forEach((r, k) => seq.step('rock.vert.spv', 'rock', reflects.rockSeen, { globals: { ...g, ...r.globals }, outputs: [into], images: lit, depth: deep, draw: { mesh: `rock${n}x${k}`, count: r.count } }));
+      (crossing.gulls ?? []).forEach((globals) => seq.step('gull.vert.spv', 'gull', both(reflects.gull, reflects.gullSeen), { globals: { ...g, _Back: [0.34, 0.38, 0.43, 1], ...globals }, outputs: [into], images: lit, depth: deep, draw: { mesh: `gull${n}`, count: crossing.gull } }));
       if (raft) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: 0 }, outputs: [into], depth: deep, draw: { mesh: `raft${n}`, count: raft } });
     }
     const drawn = seaProgram(t, spv, seaKeywordOf(g));

@@ -15,9 +15,11 @@ public sealed class SeaRockDrawn
     readonly SeaRockMade rock;
     readonly Mesh[] meshes = new Mesh[SeaRockMade.Levels];
     readonly List<Object> own = new();
-    readonly MeshFilter filter;
+    readonly Mesh[] sheets = new Mesh[SeaRockFoam.Levels];
+    readonly MeshFilter filter, white;
     readonly MeshRenderer body, foam;
-    readonly Material look, foamLook;
+    readonly Material foamLook;
+    public readonly Material look;
     readonly float turn;
     int level = -1;
     float lately, latelySince;
@@ -43,7 +45,7 @@ public sealed class SeaRockDrawn
         level = 0;
     }
 
-    public SeaRockDrawn(Transform parent, SeaRockMade rock, (SeaRockFoam.Corner[] corners, int[] tris) laid, float turn) : this(parent, $"A rock: {rock.form}")
+    public SeaRockDrawn(Transform parent, SeaRockMade rock, (SeaRockFoam.Corner[] corners, int[] tris)[] laid, float turn) : this(parent, $"A rock: {rock.form}")
     {
         (this.rock, this.turn) = (rock, turn);
         var kind = SeaStones.KindOf(rock.stone);
@@ -58,12 +60,16 @@ public sealed class SeaRockDrawn
         own.Add(plan);
         var round = new GameObject("White water").transform;
         round.SetParent(root, false);
-        var mesh = new Mesh { name = "White water", hideFlags = HideFlags.DontSave };
-        mesh.SetVertexBufferParams(laid.corners.Length, sheet);
-        mesh.SetVertexBufferData(laid.corners, 0, 0, laid.corners.Length, 0, Quick);
-        Triangles(mesh, laid.tris, laid.corners.Length, new Bounds(Vector3.zero, new Vector3(2f * rock.foot.planHalf + 6f, 12f, 2f * rock.foot.planHalf + 6f)));
-        own.Add(mesh);
-        round.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+        for (int k = 0; k < sheets.Length; k++)
+        {
+            var mesh = sheets[k] = new Mesh { name = "White water", hideFlags = HideFlags.DontSave };
+            mesh.SetVertexBufferParams(laid[k].corners.Length, sheet);
+            mesh.SetVertexBufferData(laid[k].corners, 0, 0, laid[k].corners.Length, 0, Quick);
+            Triangles(mesh, laid[k].tris, laid[k].corners.Length, new Bounds(Vector3.zero, new Vector3(2f * rock.foot.planHalf + 6f, 12f, 2f * rock.foot.planHalf + 6f)));
+            own.Add(mesh);
+        }
+        white = round.gameObject.AddComponent<MeshFilter>();
+        white.sharedMesh = sheets[0];
         foam = round.gameObject.AddComponent<MeshRenderer>();
         foamLook = Copied("Sea rock foam");
         foamLook.SetTexture(PlanId, plan);
@@ -74,13 +80,19 @@ public sealed class SeaRockDrawn
 
     Mesh MeshOf(CliffPiece.Part part, string name)
     {
+        Vector3 lo = Vector3.one * float.MaxValue, hi = -lo;
+        foreach (var c in part.corners) (lo, hi) = (Vector3.Min(lo, c.at), Vector3.Max(hi, c.at));
+        var mesh = MeshOf(part, name, new Bounds((lo + hi) * 0.5f, hi - lo));
+        own.Add(mesh);
+        return mesh;
+    }
+
+    public static Mesh MeshOf(CliffPiece.Part part, string name, Bounds bounds)
+    {
         var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
         mesh.SetVertexBufferParams(part.corners.Length, layout);
         mesh.SetVertexBufferData(part.corners, 0, 0, part.corners.Length, 0, Quick);
-        Vector3 lo = Vector3.one * float.MaxValue, hi = -lo;
-        foreach (var c in part.corners) (lo, hi) = (Vector3.Min(lo, c.at), Vector3.Max(hi, c.at));
-        Triangles(mesh, part.tris, part.corners.Length, new Bounds((lo + hi) * 0.5f, hi - lo));
-        own.Add(mesh);
+        Triangles(mesh, part.tris, part.corners.Length, bounds);
         return mesh;
     }
 
@@ -120,10 +132,12 @@ public sealed class SeaRockDrawn
             if (tide.y <= high + 1e-3f) (lately, latelySince) = (high, 0f);
             look.SetVector(SeaId, tide);
         }
+        var spread = sheets[SeaRockFoam.LevelAt(away)];
+        if (white.sharedMesh != spread) white.sharedMesh = spread;
         var from = drawn.transform.position;
         var toward = sea.Weather.windToward.normalized;
         foamLook.SetVector(LiesId, new Vector4(at.x - from.x, at.z - from.z, rock.foot.planHalf, turn * Mathf.Deg2Rad));
-        foamLook.SetVector(TideId, new Vector4(drawn.Waves.SignificantHeight * 0.5f, toward.x, toward.y, 1f));
+        foamLook.SetVector(TideId, new Vector4(drawn.Waves.SignificantHeight * 0.5f, toward.x, toward.y, rock.form == SeaRockForm.Shelf ? 1f : 0f));
     }
 
     public void Lamp(Vector3 at, float bright) => look.SetVector(LampId, new Vector4(at.x, at.y, at.z, bright));

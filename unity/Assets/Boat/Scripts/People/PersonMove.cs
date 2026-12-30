@@ -90,7 +90,7 @@ public sealed class PersonMove
         kind = (PersonMoveKind)(d[4] >> 4);
         owns = d[5];
         frames = d[6];
-        seconds = System.BitConverter.ToSingle(d, 7);
+        seconds = PersonBytes.Float(d, 7);
         tracks = new Track[d[11]];
         looks = new (int, byte[], sbyte[])[d[12]];
         meetings = new Meeting[d[13]];
@@ -104,7 +104,7 @@ public sealed class PersonMove
         }
         Vector3 Place()
         {
-            var v = new Vector3(System.BitConverter.ToInt16(d, at), System.BitConverter.ToInt16(d, at + 2), System.BitConverter.ToInt16(d, at + 4)) / Grain;
+            var v = new Vector3(PersonBytes.Short(d, at), PersonBytes.Short(d, at + 2), PersonBytes.Short(d, at + 4)) / Grain;
             at += 6;
             return v;
         }

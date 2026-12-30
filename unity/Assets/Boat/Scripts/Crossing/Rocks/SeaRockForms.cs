@@ -7,6 +7,7 @@ public enum SeaRockForm { LeaningStack, BrokenTooth, Shelf, Arch, BushSlab, Need
 public sealed class SeaRockShape
 {
     public readonly List<RockCut[]> stones = new(), cuts = new();
+    public ArchHollow cave;
     public float top, wide, bed = 1.3f, joint = 1.7f, relief = 0.5f, core = 0.55f;
     public Vector3 bush;
     public bool bushy;
@@ -25,8 +26,25 @@ public sealed class SeaRockShape
             float inside = -Over(cut, p, out var side);
             if (inside > least) (least, n) = (inside, -side);
         }
+        if (cave != null && cave.Inside(p, out var wall) is var hollow && hollow > least) (least, n) = (hollow, wall);
         return least;
     }
+
+    public float UnderTheTop(Vector3 p)
+    {
+        float least = float.MaxValue, under = 0f;
+        foreach (var stone in stones)
+        {
+            float most = Over(stone, p, out _);
+            if (most >= least) continue;
+            (least, under) = (most, float.MaxValue);
+            foreach (var c in stone)
+                if (c.n.y > 0.5f) under = Mathf.Min(under, -c.Over(p));
+        }
+        return under;
+    }
+
+    public float Rough(Vector3 p) => cave == null ? 1f : Mathf.Lerp(ArchHollow.Smooth, 1f, Mathf.Clamp01(-cave.Inside(p, out _) / ArchHollow.SmoothFor));
 
     static float Over(RockCut[] stone, Vector3 p, out Vector3 n)
     {
@@ -44,9 +62,9 @@ public sealed class SeaRockShape
 public static class SeaRockForms
 {
     public const int Count = 13;
-    public const float Foot = -5.5f, ArchWide = 8.4f, ArchHigh = 6.6f;
+    public const float Foot = -5.5f, ArchWide = 8.8f, ArchHigh = 7.7f;
 
-    static readonly (float least, float most)[] highs = { (7.5f, 12f), (4.5f, 7.5f), (0.75f, 1.15f), (9.6f, 11.5f), (2.4f, 3.6f), (5.5f, 9f), (3.4f, 5f), (4f, 6.5f), (2.4f, 3.8f), (6f, 9.5f), (3.2f, 5.2f), (3.6f, 5.6f), (2.1f, 2.8f) };
+    static readonly (float least, float most)[] highs = { (7.5f, 12f), (4.5f, 7.5f), (0.75f, 1.15f), (11.2f, 13f), (2.4f, 3.6f), (5.5f, 9f), (3.4f, 5f), (4f, 6.5f), (2.4f, 3.8f), (6f, 9.5f), (3.2f, 5.2f), (3.6f, 5.6f), (2.1f, 2.8f) };
 
     public static (float least, float most) HighOf(SeaRockForm form) => highs[(int)form];
 
@@ -141,21 +159,21 @@ public static class SeaRockForms
         s.wide = x;
         m.Stand(new Vector3(0f, Foot, 0f), new Vector3(0f, h * 0.62f, 0f), new Vector2(x * 1.15f, z * 1.2f), new Vector2(x, z), 8, new Vector3(side * 0.05f, 1f, 0.02f), ragged: 0.3f);
         m.Stand(new Vector3(side * x * 0.42f, Foot, z * 0.1f), new Vector3(side * x * 0.46f, h, z * 0.1f), new Vector2(x * 0.5f, z * 0.75f), new Vector2(x * 0.36f, z * 0.6f), 6, new Vector3(-side * 0.05f, 1f, 0.04f), ragged: 0.26f);
-        m.Stand(new Vector3(-side * x * 0.86f, Foot, -z * 0.3f), new Vector3(-side * x * 0.86f, h * 1.5f, -z * 0.3f), new Vector2(1.7f, 1.4f), new Vector2(0.75f, 0.6f), 5, new Vector3(side * 0.3f, 1f, 0.1f));
+        m.Stand(new Vector3(-side * x * 0.86f, Foot, -z * 0.3f), new Vector3(-side * x * 0.86f, h * 1.5f, -z * 0.3f), new Vector2(2.4f, 1.9f), new Vector2(0.55f, 0.4f), 5, new Vector3(side * 0.6f, 1f, 0.3f));
         s.top = h * 1.5f;
         (s.bed, s.joint, s.relief) = (0.45f, 1.9f, 0.16f);
     }
 
     static void Arch(Mason m, SeaRockShape s, float h, float side)
     {
-        float half = ArchWide * 0.5f, legA = m.Of(3.2f, 4f), legB = m.Of(2f, 2.6f), deep = m.Of(2.2f, 2.9f), out_ = half + 0.5f;
-        s.wide = half + legA * 2f + 1f;
-        m.Stand(new Vector3(side * (out_ + legA * 0.9f), Foot, 0f), new Vector3(side * (out_ + legA * 0.55f), h, 0f), new Vector2(legA * 1.3f, deep * 1.5f), new Vector2(legA * 0.75f, deep), 6, new Vector3(side * 0.35f, 1f, 0.1f), 0.26f);
-        m.Stand(new Vector3(-side * (out_ + legB * 0.9f), Foot, 0.4f), new Vector3(-side * (out_ + legB * 0.1f), h * 0.9f, 0.2f), new Vector2(legB * 1.35f, deep * 1.25f), new Vector2(legB * 0.95f, deep * 0.75f), 6, new Vector3(-side * 0.4f, 1f, -0.1f), 0.26f);
-        m.Stand(new Vector3(side * 0.6f, ArchHigh - 0.4f, 0.1f), new Vector3(side * 0.8f, h * 0.93f, 0.1f), new Vector2(half + 2.2f, deep * 0.72f), new Vector2(half + 1.8f, deep * 0.6f), 4, new Vector3(-side * 0.09f, 1f, 0.06f), 0.785f, 0.06f);
-        m.Cut(new Vector3(0f, Foot - 1f, 0f), new Vector3(0f, ArchHigh, 0f), new Vector2(half, 20f), new Vector2(half * 0.98f, 20f), 4, Vector3.up, 0f, 0f);
-        m.Cut(new Vector3(0f, Foot - 1f, 0f), new Vector3(side * 0.5f, ArchHigh + 0.9f, 0f), new Vector2(half * 0.8f, 20f), new Vector2(half * 0.45f, 20f), 4, Vector3.up, 0f, 0f);
-        (s.bed, s.joint, s.relief) = (1.5f, 2f, 0.5f);
+        float deep = m.Of(3.9f, 4.7f), heavy = m.Of(4.6f, 5.6f), light = m.Of(3.3f, 3.9f), half = ArchWide * 0.5f, middle = side * (heavy - light) * 0.5f, wide = half + (heavy + light) * 0.5f;
+        s.wide = half + heavy + 3.2f;
+        m.Stand(new Vector3(middle, Foot, 0f), new Vector3(middle + side * 0.7f, h * 0.9f, 0f), new Vector2(wide * 1.14f, deep * 1.35f), new Vector2(wide * 0.8f, deep * 0.72f), 8, new Vector3(-side * 0.2f, 1f, 0.09f), 0.39f, 0.12f);
+        m.Stand(new Vector3(side * (half + heavy * 0.75f), Foot, 0.3f), new Vector3(side * (half + heavy * 0.36f), h, 0.2f), new Vector2(heavy * 1.05f, deep * 1.6f), new Vector2(heavy * 0.56f, deep * 0.66f), 7, new Vector3(side * 0.42f, 1f, -0.16f), 0.3f, 0.2f);
+        m.Stand(new Vector3(side * (half + heavy * 1.1f), Foot, -0.8f), new Vector3(side * (half + heavy * 1.02f), h * m.Of(0.4f, 0.52f), -0.6f), new Vector2(heavy * 0.8f, deep * 1.2f), new Vector2(heavy * 0.36f, deep * 0.6f), 6, new Vector3(side * 0.7f, 1f, 0.2f), 0.7f, 0.22f);
+        m.Stand(new Vector3(-side * (half + light * 0.85f), Foot, 0.5f), new Vector3(-side * (half + light * 0.7f), h * m.Of(0.16f, 0.24f), 0.4f), new Vector2(light * 0.9f, deep * 1.3f), new Vector2(light * 0.6f, deep * 0.8f), 6, new Vector3(-side * 0.55f, 1f, -0.2f), 0.2f, 0.25f);
+        s.cave = new ArchHollow(half, ArchHigh, side * 0.35f);
+        (s.bed, s.joint, s.relief, s.core) = (1.7f, 2.7f, 0.42f, 0.6f);
     }
 
     static void BushSlab(Mason m, SeaRockShape s, float h, float side)

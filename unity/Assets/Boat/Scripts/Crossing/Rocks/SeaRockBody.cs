@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class SeaRockBody : IRockBody
 {
     const int Salt = 5760;
-    const float NotchAt = 0.75f, NotchDeep = 0.4f, NotchHigh = 0.8f, NotchPast = 0.15f;
+    const float NotchAt = 0.75f, NotchDeep = 0.17f, NotchHigh = 0.8f, NotchPast = 0.15f, LidDeep = 1.1f, OwnTone = 0.45f, NotchHolds = 0.7f;
 
     public readonly SeaRockShape shape;
     public readonly SeaStoneKind stone;
@@ -13,7 +13,7 @@ public sealed class SeaRockBody : IRockBody
     readonly List<float> beds = new();
     readonly List<bool> softs = new();
     readonly Vector3 up, along, across;
-    readonly float joint, relief, notch;
+    readonly float joint, relief, notch, lid;
 
     public struct Block
     {
@@ -37,6 +37,7 @@ public sealed class SeaRockBody : IRockBody
         across = Vector3.Cross(along, up);
         joint = shape.joint * this.stone.joint;
         relief = shape.relief * this.stone.relief;
+        lid = LidDeep * shape.bed * this.stone.bed;
         notch = form == SeaRockForm.Shelf ? 0f : NotchDeep;
         float v = SeaRockForms.Foot - 4f;
         for (int k = 0; v < shape.top + 5f; k++)
@@ -48,9 +49,11 @@ public sealed class SeaRockBody : IRockBody
         }
     }
 
+    float Topmost(Vector3 p) => Mathf.Max(0f, lid - Mathf.Max(0f, shape.UnderTheTop(p)));
+
     public Block In(Vector3 p)
     {
-        float v = Vector3.Dot(p, up), a = Vector3.Dot(p, along) / joint, b = Vector3.Dot(p, across) / (joint * 1.25f);
+        float v = Vector3.Dot(p, up) - Topmost(p), a = Vector3.Dot(p, along) / joint, b = Vector3.Dot(p, across) / (joint * 1.25f);
         int k = 0;
         for (int most = beds.Count - 1; k < most;)
         {
@@ -65,7 +68,7 @@ public sealed class SeaRockBody : IRockBody
         int own = (k * 71 + i) * 53 + j;
         float U(int n) => Seeded.Unit(seed, own, Salt + 10 + n);
         float stands = U(0);
-        var block = new Block { bed = k, i = i, j = j, soft = softs[k], tone = U(1) };
+        var block = new Block { bed = k, i = i, j = j, soft = softs[k], tone = Mathf.Lerp(Seeded.Unit(seed, k, Salt + 5), U(1), OwnTone) };
         block.eaten = softs[k] ? relief * (0.75f + 0.4f * stands) : relief * (stands < 0.13f ? 1.5f : 0.75f * (stands - 0.55f));
         block.slant = new Vector3(U(2) - 0.5f, U(3) - 0.5f, U(4) - 0.5f) * 0.42f;
         float top = k + 1 < beds.Count ? beds[k + 1] : beds[k] + 1f;
@@ -75,8 +78,9 @@ public sealed class SeaRockBody : IRockBody
 
     float Over(Vector3 p, in Block b, out Vector3 n)
     {
-        float gone = b.eaten + Vector3.Dot(p - b.middle, b.slant), near = 1f - Mathf.Abs(p.y - NotchAt) / NotchHigh;
+        float gone = (b.eaten + Vector3.Dot(p - b.middle, b.slant)) * shape.Rough(p), near = 1f - Mathf.Abs(p.y - NotchAt) / NotchHigh;
         if (near <= 0f) return shape.At(p, out n) + Mathf.Min(gone, shape.core);
+        gone *= 1f - NotchHolds * near;
         return shape.At(p, out n) + Mathf.Min(Mathf.Min(gone, shape.core) + notch * near * near * (3f - 2f * near), shape.core + NotchPast);
     }
 

@@ -128,6 +128,8 @@ Boats/SailShape.cs
 Boats/SailTrim.cs
 Boats/SeaAnchor.cs
 Boats/SeaOverHoles.cs
+Boats/Seated/FisherBody.cs
+Boats/Seated/SeatedNow.cs
 Boats/ShipCalls.cs
 Boats/ShipGround.cs
 Boats/ShipLampLights.cs
@@ -420,7 +422,9 @@ Crossing/HalfWayShapes.cs
 Crossing/HeardShapes.cs
 Crossing/HeardStar.cs
 Crossing/LaidLook.cs
+Crossing/Rocks/ArchHollow.cs
 Crossing/Rocks/FisherAtNight.cs
+Crossing/Rocks/GullShape.cs
 Crossing/Rocks/SeaRockBody.cs
 Crossing/Rocks/SeaRockBush.cs
 Crossing/Rocks/SeaRockFoam.cs
@@ -2041,12 +2045,15 @@ People/PeoplePoses.cs
 People/PersonActing.cs
 People/PersonActs.cs
 People/PersonBones.cs
+People/PersonBytes.cs
 People/PersonFace.cs
 People/PersonFeelings.cs
 People/PersonHands.cs
 People/PersonKin.cs
 People/PersonMouth.cs
+People/PersonMove.cs
 People/PersonPose.cs
+People/PersonShape.cs
 People/PersonThings.cs
 People/PersonTurns.cs
 People/PersonWhole.cs

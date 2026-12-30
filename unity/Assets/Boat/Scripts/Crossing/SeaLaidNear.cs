@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// What lies on the way near the eye (SeaLaid), looked for every LooksEvery seconds on a low worker and handed over when it is done, as things that lie as those half way do (ThingMet, whose number is laid) and are used already: nothing on the way is taken, so none of it is told, sent or saved. Every rock is its own (SeaRockOf), made on the worker before it is handed over and forgotten when it is far; seals, masts and fishers have Shapes of each. Passes says which rock with a name a crew comes by on its way to a shore somebody tells it of.
+// What lies on the way near the eye (SeaLaid), looked for every LooksEvery seconds on a low worker and handed over when it is done, as things that lie as those half way do (ThingMet, whose number is laid) and are used already: nothing on the way is taken, so none of it is told, sent or saved. Every rock is its own (SeaRockOf), made on the worker before it is handed over and forgotten when it is far; so is every fisher; seals and masts have Shapes of each. Passes says which rock with a name a crew comes by on its way to a shore somebody tells it of.
 public sealed class SeaLaidNear
 {
     public const float LooksEvery = 2f, ShownFrom = 1500f, LetGoPast = 1750f, FisherFrom = FisherAtNight.SeenFrom, SealsTo = 600f;
@@ -10,9 +10,11 @@ public sealed class SeaLaidNear
     public sealed class Made
     {
         public SeaRockMade rock;
-        public (SeaRockFoam.Corner[] corners, int[] tris) foam;
+        public (SeaRockFoam.Corner[] corners, int[] tris)[] foam;
+        public List<Vector3> stands;
         public List<Vector3> perches;
         public CliffPiece.Part mast, fisher;
+        public FisherBody near, far;
         public CliffPiece.Part[] down, up;
         public KitMesh under;
         public float reach;
@@ -26,6 +28,8 @@ public sealed class SeaLaidNear
     SeaLaid laid;
     Task<List<ThingMet>> looking;
     float next;
+    byte[] kept;
+    SeaFolk folk;
 
     public List<ThingMet> Things { get; private set; } = new();
 
@@ -42,7 +46,7 @@ public sealed class SeaLaidNear
 
     static bool Stone(ThingMet m) => HalfWay.Things[m.thing] == HalfWay.Seals;
 
-    static int KeyOf(ThingMet m) => Stone(m) ? m.laid : -1 - (m.thing * LaidLook.Shapes + LaidLook.ShapeOf(m.laid));
+    static int KeyOf(ThingMet m) => Stone(m) || m.fisher ? m.laid : -1 - (m.thing * LaidLook.Shapes + LaidLook.ShapeOf(m.laid));
 
     public void Look(Vector2 at)
     {
@@ -55,11 +59,13 @@ public sealed class SeaLaidNear
         }
         if (!GameClock.Reached(next)) return;
         next = GameClock.Next(LooksEvery);
+        kept ??= Resources.Load<TextAsset>(SeaFolk.File).bytes;
         looking = LowWork.Run(() => Near(at));
     }
 
-    public List<ThingMet> Near(Vector2 at)
+    public List<ThingMet> Near(Vector2 at, byte[] people = null)
     {
+        kept ??= people;
         Laid().Near(at, FisherFrom, found);
         var things = new List<ThingMet>();
         foreach (var l in found)
@@ -85,7 +91,8 @@ public sealed class SeaLaidNear
         {
             var of = SeaRockOf.At(isles.seed, m.laid, m.at, m.bare ? m.arch ? LaidThing.Arch : LaidThing.Rock : LaidThing.Seals, m.birds);
             one.rock = new SeaRockMade(of.form, of.stone, of.own, m.bare);
-            one.foam = SeaRockFoam.Sheet(one.rock.foot);
+            one.foam = SeaRockFoam.Sheets(one.rock.foot, of.form == SeaRockForm.Shelf);
+            one.stands = of.form == SeaRockForm.Shelf ? one.rock.foot.Perches(SeaBirds.OnAShelf) : m.bare && m.birds ? one.rock.foot.Perches(SeaBirds.OnARock) : new List<Vector3>();
             one.reach = one.rock.wide * 1.2f;
             if (!m.bare)
             {
@@ -93,7 +100,12 @@ public sealed class SeaLaidNear
                 (one.down, one.up) = Seals(own);
             }
         }
-        else if (m.fisher) one.fisher = SeaThings.Fisher(own);
+        else if (m.fisher)
+        {
+            one.fisher = SeaThings.Fisher(own);
+            lock (made) folk ??= new SeaFolk(kept);
+            (one.near, one.far) = (new FisherBody(folk, isles.seed + m.laid, true), new FisherBody(folk, isles.seed + m.laid, false));
+        }
         else if (what == HalfWay.Mast)
         {
             one.mast = SeaThings.Mast(own);

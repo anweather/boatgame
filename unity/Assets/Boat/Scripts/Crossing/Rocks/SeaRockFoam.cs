@@ -2,11 +2,21 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-// The sheet the white water round a rock at sea is drawn on (Shaders/SeaRockFoam.shader), from the map of the rock's foot (SeaRockFoot): squares a stride apart wherever the stone is within the foam's reach, lying at rest, for the shader carries them on the sea's waves; and along the stone's edge at the water a fence of short pieces that stands up as a swell strikes, a corner's y 1 at its head and its red how far along the edge it stands. What the shaders are told of the sea at a rock (Tide): the height the waves stand at there, the height they lately reached and whether they fall.
+// The sheet the white water round a rock at sea is drawn on (Shaders/SeaRockFoam.shader), from the map of the rock's foot (SeaRockFoot): in three finenesses for how far off the eye is (Sheets), squares a stride apart wherever the stone is within the foam's reach, lying at rest, for the shader carries them on the sea's waves; and along the stone's edge at the water a fence of short pieces that stands up as a swell strikes, a corner's y 1 at its head and its red how far along the edge it stands. What the shaders are told of the sea at a rock (Tide): the height the waves stand at there, the height they lately reached and whether they fall.
 public static class SeaRockFoam
 {
-    public const float Stride = 1.35f, LatelyFor = 7f;
-    public const int CornerBytes = 16;
+    public const float Stride = 1.35f, LatelyFor = 7f, MiddleFrom = 150f, FarFrom = 380f;
+    public const int CornerBytes = 16, Levels = 3;
+    static readonly float[] strides = { 1f, 2f, 3.2f };
+
+    public static int LevelAt(float away) => away < MiddleFrom ? 0 : away < FarFrom ? 1 : 2;
+
+    public static (Corner[] corners, int[] tris)[] Sheets(SeaRockFoot rock, bool shelf)
+    {
+        var all = new (Corner[], int[])[Levels];
+        for (int k = 0; k < Levels; k++) all[k] = Sheet(rock, k, shelf);
+        return all;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct Corner
@@ -15,11 +25,11 @@ public static class SeaRockFoam
         public Color32 look;
     }
 
-    public static (Corner[] corners, int[] tris) Sheet(SeaRockFoot rock)
+    public static (Corner[] corners, int[] tris) Sheet(SeaRockFoot rock, int level = 0, bool shelf = false)
     {
         var corners = new List<Corner>();
         var tris = new List<int>();
-        int n = Mathf.CeilToInt(2f * rock.planHalf / Stride);
+        int n = Mathf.CeilToInt(2f * rock.planHalf / (Stride * strides[level]));
         float each = 2f * rock.planHalf / n;
         var place = new int[(n + 1) * (n + 1)];
         int Put(Vector3 at, float along)
@@ -41,9 +51,9 @@ public static class SeaRockFoam
                 int a = At(i, j), b = At(i + 1, j), c = At(i, j + 1), d = At(i + 1, j + 1);
                 tris.AddRange(new[] { a, c, b, b, c, d });
             }
-        foreach (var (p, q) in Edge(rock))
+        foreach (var (p, q) in Edge(rock, level == 0 ? 2 : 3))
         {
-            if (High(rock, 0.5f * (p.x + q.x), 0.5f * (p.y + q.y), 1) < 0.7f) continue;
+            if (High(rock, 0.5f * (p.x + q.x), 0.5f * (p.y + q.y), 1) < (shelf ? 0.1f : 0.7f)) continue;
             float Along(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) / 6.2831853f, 1f);
             int a = Put(new Vector3(p.x, 0.001f, p.y), Along(p)) - 1, b = Put(new Vector3(q.x, 0.001f, q.y), Along(q)) - 1, c = Put(new Vector3(p.x, 1f, p.y), Along(p)) - 1, d = Put(new Vector3(q.x, 1f, q.y), Along(q)) - 1;
             tris.AddRange(new[] { a, c, b, b, c, d });
@@ -64,9 +74,9 @@ public static class SeaRockFoam
         return high;
     }
 
-    static IEnumerable<(Vector2, Vector2)> Edge(SeaRockFoot rock)
+    static IEnumerable<(Vector2, Vector2)> Edge(SeaRockFoot rock, int coarse)
     {
-        const int n = SeaRockFoot.PlanSide / 2;
+        int n = SeaRockFoot.PlanSide / coarse;
         float each = 2f * rock.planHalf / n;
         Vector2 P(int i, int j) => new((i + 0.5f) * each - rock.planHalf, (j + 0.5f) * each - rock.planHalf);
         bool In(Vector2 p) => Off(rock, p.x, p.y) < 0.3f;

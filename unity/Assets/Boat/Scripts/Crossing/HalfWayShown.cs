@@ -164,7 +164,7 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
                 if (s.of.laid == 0 || !FisherAtNight.Out(theSky.Here ? theSky.HourAt(now, Flat(eye)) : 12f)) Birds_(s, knows.Isles.seed + s.own, at, now, away);
                 break;
         }
-        if (What(s) != HalfWay.Gulls && s.of.birds) Company(s, knows.Isles.seed + s.own + s.of.laid * 977, at, now, away);
+        if (What(s) != HalfWay.Gulls && (s.of.birds || s.laidAs?.made.stands?.Count > 0)) Company(s, knows.Isles.seed + s.own + s.of.laid * 977, at, now, away);
         s.at = at;
         if (!s.of.bare) Hear(s, knows.Isles.seed + s.own + s.of.laid * 977, eye, now);
     }
@@ -293,8 +293,6 @@ public sealed partial class HalfWayShown : MonoBehaviour, IRemembersTime
         var bow = s.root.TransformPoint(HalfWayShapes.Painter);
         for (int i = 0; i < 8; i++) s.line.SetPosition(i, TowLine.Point(stern, bow, i, 8));
     }
-
-    void Company(Shown s, int seed, Vector3 at, double now, float away) => gulls.Keep(seed, at, now, away, What(s) == HalfWay.Mast ? 4f : s.laidAs?.made.rock is { } rock ? rock.top * 0.8f : 0f);
 
     void Birds_(Shown s, int seed, Vector3 at, double now, float away)
     {

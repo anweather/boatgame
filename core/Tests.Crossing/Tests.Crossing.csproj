@@ -6,6 +6,9 @@
   <ItemGroup>
     <BoatModule Include="crossing;world;landplan;far;sky;air;sea;look;land;islandmaker;life;talk;chart;boatplan;goals;materials;kit" />
     <BoatModule Include="faces" />
+    <BoatModule Include="boats" />
+    <BoatModule Include="save" Why="boats's ChafedLines.cs uses ChafeSaved.cs" />
+    <BoatModule Include="people" Why="boats's FisherBody.cs uses PersonActs.cs" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" Why="life's FishFight.cs uses ChanceMoment.cs" />
     <BoatModule Include="leaves" Why="life's AshoreHeld.cs uses PlantFields.cs" />

@@ -4,11 +4,11 @@ using UnityEngine;
 // The one bush on a slab of rock at sea (SeaRockForm.BushSlab), bent all one way by the wind: six boughs from one root and leaves at their ends, fewer and larger the farther off it is seen, laid as the rock's own corners so that it costs no draw.
 public static class SeaRockBush
 {
-    public delegate int Put(Vector3 at, Vector3 way, byte white, byte tone, byte kind, float open);
+    public delegate int BushCorner(Vector3 at, Vector3 way, byte white, byte tone, byte kind, float open);
 
     static readonly int[] leaves = { 520, 150, 46 };
 
-    public static void Grow(int seed, Vector3 root, int level, Put put, List<int> tris)
+    public static void Grow(int seed, Vector3 root, int level, BushCorner put, List<int> tris)
     {
         float U(int k) => Seeded.Unit(seed, k, 5771);
         float size = Mathf.Lerp(0.85f, 1.25f, U(1)), blown = U(2) < 0.5f ? 1f : -1f;

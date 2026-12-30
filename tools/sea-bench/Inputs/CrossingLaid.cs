@@ -5,13 +5,14 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// What a crew meets on a crossing as the sea bench draws it: a shore's sign over the far island it belongs to (ShoreSignCards; the nearest of that kind on the seed, its outline as the game draws it far off), at a distance and a bearing from the eye, with the birds that fly home to it; or one of the six things half way (HalfWayShapes, SeaBirds) at so many metres, set in the sea there. Birds are plain wings here, the game's own in the game.
+// What a crew meets on a crossing as the sea bench draws it: a shore's sign over the far island it belongs to (ShoreSignCards; the nearest of that kind on the seed, its outline as the game draws it far off), at a distance and a bearing from the eye, with the birds that fly home to it; or one of the six things half way (HalfWayShapes, SeaBirds) at so many metres, set in the sea there. The rocks' and masts' gulls are the game's (GullShape); the rest are plain wings here.
 public sealed class CrossingLaid
 {
     readonly List<float> corners = new();
     readonly List<int> triangles = new();
     readonly List<string> signs = new();
-    readonly List<string> rocks = new();
+    readonly List<string> rocks = new(), gulls = new();
+    SeaFolk folk;
     readonly string folder;
     readonly Vector2 seaFrom;
     int cards = 1;
@@ -73,7 +74,7 @@ public sealed class CrossingLaid
 
     static bool New(string laid) => laid.StartsWith("sea:") || laid.StartsWith("fisher:") || laid.StartsWith("mastsea:") || laid.StartsWith("sealsea:");
 
-    void Drawn(CliffPiece.Part part, Vector3 spot, Quaternion turned, float turn, SeaRockMade rock, Vector4 tide, Vector2 way, float waves, Vector4 lamp)
+    void Drawn(CliffPiece.Part part, Vector3 spot, Quaternion turned, float turn, SeaRockMade rock, Vector4 tide, Vector2 way, float waves, Vector4 lamp, float away = 0f)
     {
         int k = rocks.Count, white = 0;
         string name = Path.Combine(folder, $"rock{k}");
@@ -82,7 +83,7 @@ public sealed class CrossingLaid
         var kind = SeaStones.KindOf(rock?.stone ?? SeaStone.Granite);
         if (rock != null)
         {
-            var (corners, tris) = SeaRockFoam.Sheet(rock.foot);
+            var (corners, tris) = SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away), rock.form == SeaRockForm.Shelf);
             Floats(name + "foam-vertices.bin", corners.SelectMany(c => new[] { c.at.x, c.at.y, c.at.z, c.look.r / 255f, 0f, 0f, 1f }));
             Ints(name + "foam-triangles.bin", tris);
             Floats(name + "-plan.f32", rock.foot.plan.Select(b => b / 255f));
@@ -90,7 +91,22 @@ public sealed class CrossingLaid
         }
         Vector3 x = turned * Vector3.right, y = turned * Vector3.up, z = turned * Vector3.forward;
         string V(Vector3 v) => Four(new Vector4(v.x, v.y, v.z, 1f));
-        rocks.Add($"{{ \"count\": {part.tris.Length}, \"foam\": {white}, \"globals\": {{ \"unity_ObjectToWorld\": [{F(x.x)}, {F(x.y)}, {F(x.z)}, 0, {F(y.x)}, {F(y.y)}, {F(y.z)}, 0, {F(z.x)}, {F(z.y)}, {F(z.z)}, 0, {F(spot.x)}, {F(spot.y)}, {F(spot.z)}, 1], \"_RockOld\": {V(kind.old)}, \"_RockDark\": {V(kind.dark)}, \"_RockPale\": {V(kind.pale)}, \"_RockSoft\": {V(kind.softColour)}, \"_RockSea\": {Four(tide)}, \"_RockLamp\": {Four(lamp)}, \"_RockLies\": {Four(new Vector4(spot.x - seaFrom.x, spot.z - seaFrom.y, rock?.foot.planHalf ?? 1f, turn * Mathf.Deg2Rad))}, \"_RockTide\": {Four(new Vector4(waves * 0.5f, way.x, way.y, 1f))} }} }}");
+        rocks.Add($"{{ \"count\": {part.tris.Length}, \"foam\": {white}, \"globals\": {{ \"unity_ObjectToWorld\": [{F(x.x)}, {F(x.y)}, {F(x.z)}, 0, {F(y.x)}, {F(y.y)}, {F(y.z)}, 0, {F(z.x)}, {F(z.y)}, {F(z.z)}, 0, {F(spot.x)}, {F(spot.y)}, {F(spot.z)}, 1], \"_RockOld\": {V(kind.old)}, \"_RockDark\": {V(kind.dark)}, \"_RockPale\": {V(kind.pale)}, \"_RockSoft\": {V(kind.softColour)}, \"_RockSea\": {Four(tide)}, \"_RockLamp\": {Four(lamp)}, \"_RockLies\": {Four(new Vector4(spot.x - seaFrom.x, spot.z - seaFrom.y, rock?.foot.planHalf ?? 1f, turn * Mathf.Deg2Rad))}, \"_RockTide\": {Four(new Vector4(waves * 0.5f, way.x, way.y, rock?.form == SeaRockForm.Shelf ? 1f : 0f))} }} }}");
+    }
+
+    static SeaFolk Folk()
+    {
+        string under = AppContext.BaseDirectory;
+        while (!Directory.Exists(Path.Combine(under, "unity/Assets/Resources"))) under = Path.GetDirectoryName(under);
+        return new SeaFolk(File.ReadAllBytes(Path.Combine(under, "unity/Assets/Resources", SeaFolk.File + ".bytes")));
+    }
+
+    void Gull(SeaBirds.One one, Vector3 from, float away, int number, double world)
+    {
+        float span = 1.35f * 1.7f * SeaBirds.Larger(away);
+        var turn = Quaternion.LookRotation(one.going, SeaBirds.Leans(one));
+        Vector3 at = from + one.at + Vector3.up * (one.stands * GullShape.LegsLong * span), x = turn * Vector3.right * span, y = turn * Vector3.up * span, z = turn * Vector3.forward * span;
+        gulls.Add($"{{ \"unity_ObjectToWorld\": [{F(x.x)}, {F(x.y)}, {F(x.z)}, 0, {F(y.x)}, {F(y.y)}, {F(y.z)}, 0, {F(z.x)}, {F(z.y)}, {F(z.z)}, 0, {F(at.x)}, {F(at.y)}, {F(at.z)}, 1], \"_BirdWings\": {Four(new Vector4((float)(world * 2.4 % 1.0) * Mathf.PI * 2f + number * 1.7f, one.beats, one.stands, 0f))} }}");
     }
 
     void SeaRock(string[] w, Vector3 from, float ahead, Vector3 wind, Func<Vector2, float, float> seaAt, float waves, double world, float hour, float pixel, Func<Vector3, float, float, Quaternion> lies)
@@ -105,19 +121,25 @@ public sealed class CrossingLaid
         {
             spot.y = seaAt(new Vector2(spot.x, spot.z), 0f);
             var riding = lies(spot, turn, 1.4f);
-            var lamp = spot + riding * FisherAtNight.LampAt;
+            var lamp = spot + riding * SeatedAt.LampAt;
             float lit = FisherAtNight.Lit(hour, away) * CitiesHeard.LampsLit(hour);
-            Drawn(SeaThings.Fisher(own), spot, riding, turn, null, default, way, waves, new Vector4(lamp.x, lamp.y, lamp.z, 1.6f * lit));
+            double since = w.Length > 7 ? N(7) : 1000.0;
+            lamp += riding * Vector3.up * (SeatedAt.LiftsBy * FisherAtNight.Lifted(since));
+            var shines = new Vector4(lamp.x, lamp.y, lamp.z, 1.6f * lit);
+            Drawn(SeaThings.Fisher(own), spot, riding, turn, null, default, way, waves, shines);
+            var crew = Quaternion.Inverse(riding) * (from + Vector3.up * 1.7f - spot);
+            var body = new FisherBody(folk ??= Folk(), own, away < FisherAtNight.NearTo);
+            Drawn(body.At(FisherAtNight.Now(world, crew, away, FisherAtNight.Bearing(crew), since, 0f), pixel * away), spot, riding, turn, null, default, way, waves, shines);
             if (lit <= 0f) return;
             cards = HeardStar.Cards;
-            var (put, glows, colour) = HeardStar.Lamp(lamp, away, FisherAtNight.LampWide, lit, pixel);
+            var (put, glows, colour) = HeardStar.Lamp(lamp, away, FisherAtNight.GlowWide(away), lit, pixel);
             Card(put, glows, new Vector4(0f, 0f, 0f, 1f), colour, world);
             return;
         }
         if (w[0] == "mastsea")
         {
             Drawn(SeaThings.Mast(own), spot, turned, turn, null, default, way, waves, default);
-            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(own, b, world, 4f), spot, 1.35f * 1.7f * SeaBirds.Larger(away), new Color(0.86f, 0.87f, 0.88f), b, world);
+            for (int b = 0; b < SeaBirds.Company; b++) Gull(SeaBirds.Keeps(own, b, world, 4f), spot, away, b, world);
             return;
         }
         bool seals = w[0] == "sealsea";
@@ -128,11 +150,12 @@ public sealed class CrossingLaid
             float was = seaAt(new Vector2(spot.x, spot.z), -0.25f * s);
             lately = Mathf.Max(lately, SeaRockFoam.Tide(now, was, was, 0.25f * s, rock.top).y);
         }
-        Drawn(rock.levels[w.Length > 7 ? (int)N(7) : SeaRockMade.LevelAt(away, rock.top)], spot, turned, turn, rock, SeaRockFoam.Tide(now, now, lately, 0f, rock.top), way, waves, default);
+        Drawn(rock.levels[w.Length > 7 ? (int)N(7) : SeaRockMade.LevelAt(away, rock.top)], spot, turned, turn, rock, SeaRockFoam.Tide(now, now, lately, 0f, rock.top), way, waves, default, away);
         if (seals)
             foreach (var (at, lie, lifts, kind) in SealsAt.OnTheRock(own, away, world, rock.foot.Perches(SealsAt.Count), (x, z) => rock.foot.TopAt(x, z)))
                 Drawn(SeaThings.Seal(kind, lifts > 0.45f), spot + turned * at, turned * lie, turn, null, default, way, waves, default);
-        for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(own, b, world, rock.top * 0.8f), spot, 1.35f * 1.7f * SeaBirds.Larger(away), new Color(0.86f, 0.87f, 0.88f), b, world);
+        var perches = seals ? new List<Vector3>() : rock.foot.Perches(rock.form == SeaRockForm.Shelf ? SeaBirds.OnAShelf : SeaBirds.OnARock);
+        for (int b = 0; b < perches.Count + SeaBirds.Company; b++) Gull(b < perches.Count ? SeaBirds.Standing(own, b, world, rock.top * 0.8f, turned * perches[b], away) : SeaBirds.Keeps(own, b, world, rock.top * 0.8f), spot, away, b, world);
     }
 
     void Laid(int seed, string[] w, Vector3 from, float ahead, double world)
@@ -419,6 +442,9 @@ public sealed class CrossingLaid
             return tris.Count;
         }
         int sign = Laid("sign", cards), path = Laid("path", HeardStar.PathCards);
-        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"met\": {triangles.Count}, \"cards\": {sign}, \"path\": {path}, \"signs\": [{string.Join(", ", signs)}], \"rocks\": [{string.Join(", ", rocks)}] }}");
+        var gull = new GullShape();
+        Floats(Path.Combine(folder, "gull-vertices.bin"), Enumerable.Range(0, gull.at.Count).SelectMany(k => new[] { gull.at[k].x, gull.at[k].y, gull.at[k].z, gull.ways[k].x, gull.ways[k].y, gull.ways[k].z, gull.looks[k].r, gull.looks[k].g, gull.looks[k].b, gull.looks[k].a }));
+        Ints(Path.Combine(folder, "gull-triangles.bin"), gull.tris.ToArray());
+        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"gull\": {gull.tris.Count}, \"gulls\": [{string.Join(", ", gulls)}], \"met\": {triangles.Count}, \"cards\": {sign}, \"path\": {path}, \"signs\": [{string.Join(", ", signs)}], \"rocks\": [{string.Join(", ", rocks)}] }}");
     }
 }

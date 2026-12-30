@@ -4,7 +4,7 @@ using UnityEngine;
 // What stands against the sky at sea besides stone (-sea-on-the-way), as corners the rocks' shader paints (Shaders/SeaRock.shader): a seal, a wreck's mast over the water, a fisher's boat, each its building kit's shape made one piece whatever looks it was of, so that each is one draw, and marked as wet hide, as wood or as of its own colour, the first two of which take the light of the sky behind them along their edge.
 public static class SeaThings
 {
-    public const byte Hide = 140, Wood = SeaRockMade.Bark, Own = 200;
+    public const byte Hide = 140, Wood = SeaRockMade.Bark, Own = SeatedAt.OwnColour;
     public const float MastFrom = -1.2f;
 
     static (byte white, byte tone, byte kind, byte open) Of(string look, byte usual)

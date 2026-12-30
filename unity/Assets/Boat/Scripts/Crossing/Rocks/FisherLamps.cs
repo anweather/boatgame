@@ -30,7 +30,7 @@ public sealed class FisherLamps
         var cam = Camera.main;
         if (lit <= 0.01f || cam == null || !Ready()) return;
         float pixel = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, cam.pixelHeight);
-        var (at, kind, colour) = HeardStar.Lamp(lamp, (lamp - eye).magnitude, FisherAtNight.LampWide, lit, pixel);
+        var (at, kind, colour) = HeardStar.Lamp(lamp, (lamp - eye).magnitude, FisherAtNight.GlowWide((lamp - eye).magnitude), lit, pixel);
         block.SetVector(AtId, at);
         block.SetVector(KindId, kind);
         block.SetVector(WindId, new Vector4(0f, 0f, 0f, 1f));

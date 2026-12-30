@@ -232,3 +232,4 @@ IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, who
 IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which asks IslandCheck, whose memory of the last island is a WeakReference the turner has not
 City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
 Talk/HowTimePasses.cs asks Talker.cs and SpokenLine.cs (not-yet.txt), which read a job out of a word with Enum.TryParse
+Boats/Seated/SeaFolk.cs reads the fisher's rows and joints by PeopleRows and PersonFrame, which read a colour with byte.Parse and a mark with Enum.Parse

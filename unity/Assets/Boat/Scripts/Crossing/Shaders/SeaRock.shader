@@ -92,20 +92,30 @@ Shader "Boat/Sea Rock"
                 float wet;
             };
 
+            float3 Oblique(float3 p)
+            {
+                return float3(dot(p, float3(0.7071, 0.5, 0.5)), dot(p, float3(-0.7071, 0.5, 0.5)), dot(p, float3(0.0, -0.7071, 0.7071)));
+            }
+
             Seen StoneSeen(float3 p, float above, float3 n, half white, half tone, bool soft, half open, float footprint)
             {
                 Seen s;
-                float broad = RockNoise(p / 4.7 + 3.0), patch = RockNoise(p / 1.3 + 9.0), grain = RockGrain(p, footprint), upright = 1.0 - saturate(abs(n.y));
+                float broad = RockNoise(p / 4.7 + 3.0), patch = RockNoise(p / 1.3 + 9.0), grain = RockGrain(Oblique(p), footprint), upright = 1.0 - saturate(abs(n.y));
                 half3 c = lerp(_RockOld.rgb, _RockPale.rgb, saturate(0.34 + 0.34 * broad + 0.3 * (tone - 0.5)));
                 c = soft ? lerp(c, _RockSoft.rgb, 0.75) : c;
                 c *= 0.8 + 0.4 * tone + 0.16 * patch;
                 float runs = RockNoise(float3(p.x / 0.7, p.y / 7.0, p.z / 0.7)) + 0.5 * RockNoise(float3(p.x / 0.23, p.y / 3.1, p.z / 0.23) + 8.0) * RockSeen(0.23, footprint);
                 c = lerp(c, _RockDark.rgb, 0.6 * saturate(0.05 + 0.95 * runs + 0.4 * broad) * upright);
                 c *= 1.0 - 0.45 * RockCracks(p * 1.7, footprint * 1.7);
+                float2 bends = float2(RockNoise(p / float3(19.0, 26.0, 19.0)), RockNoise(p / 6.5 + 4.0));
+                RockMiddle middle = RockMiddleAt(p, n, bends, footprint);
+                float fine = 0.0;
+                [branch] if (footprint < 0.027) fine = RockFine(Oblique(p), footprint);
                 float leant = p.y + 0.1 * p.x;
                 float beds = RockNoise(float3(p.x / 9.0, leant / 0.34, p.z / 9.0)) * RockSeen(0.34, footprint);
                 beds += 0.6 * RockNoise(float3(p.x / 5.0, leant / 0.11, p.z / 5.0) + 4.0) * RockSeen(0.11, footprint);
-                c *= (1.0 + 0.4 * grain) * (1.0 + 0.2 * beds * upright);
+                c *= (1.0 + 0.4 * grain + 0.55 * fine) * (1.0 + 0.2 * beds * upright) * (1.0 - 0.4 * smoothstep(0.1, 0.55, -fine));
+                c *= 1.0 + 0.2 * (middle.own - 0.5) + 0.2 * middle.lip + 0.22 * middle.chip;
                 float crust = smoothstep(0.3, 0.62, RockNoise(p / 0.5 + 40.0) * 0.5 + 0.6 * RockNoise(p / 2.1 + 17.0) + 0.3 * grain) * smoothstep(1.7, 3.0, above) * saturate(0.3 + 0.9 * open);
                 c = lerp(c, half3(0.42, 0.23, 0.045) * (0.9 + 0.4 * grain), 0.5 * crust * (1.0 - white));
 
@@ -129,10 +139,17 @@ Shader "Boat/Sea Rock"
                 c = lerp(c, lerp(half3(0.075, 0.062, 0.012), half3(0.03, 0.045, 0.01), saturate(0.5 + patch)) * (1.0 + 0.7 * grain), 0.92 * weed);
 
                 float e = max(0.03, footprint * 0.7);
-                float east = RockGrain(p + float3(e, 0, 0), footprint), over = RockGrain(p + float3(0, e, 0), footprint), ahead = RockGrain(p + float3(0, 0, e), footprint);
+                float east = RockGrain(Oblique(p + float3(e, 0, 0)), footprint), over = RockGrain(Oblique(p + float3(0, e, 0)), footprint);
+                float ahead = RockGrain(Oblique(p + float3(0, 0, e)), footprint);
                 float3 rise = float3(east, over, ahead) - grain;
-                s.bump = rise / e * 0.032;
-                s.colour = c * lerp(0.6, 1.05, open);
+                s.bump = rise / e * 0.06 + middle.bump * (1.0 - 0.5 * weed);
+                [branch] if (footprint < 0.027)
+                {
+                    float3 finer = float3(RockFine(Oblique(p + float3(0.007, 0, 0)), footprint), RockFine(Oblique(p + float3(0, 0.007, 0)), footprint),
+                        RockFine(Oblique(p + float3(0, 0, 0.007)), footprint));
+                    s.bump += (finer - fine) * 1.1;
+                }
+                s.colour = c * lerp(0.6, 1.05, open) * (1.0 - 0.5 * middle.shade) * (1.0 - 0.6 * middle.joint);
                 s.wet = 0.55 * weed + 0.35 * mussels;
                 return s;
             }
@@ -141,7 +158,7 @@ Shader "Boat/Sea Rock"
             {
                 float threads = RockNoise(float3(p.x / 0.075, p.y / 0.6 + _EffectTime * EffectRate(1.1), p.z / 0.075));
                 float fine = RockNoise(float3(p.x / 0.03, p.y / 0.3 + _EffectTime * EffectRate(1.7), p.z / 0.03) + 7.0), wide = RockNoise(p / 0.6 + 21.0);
-                return smoothstep(0.0, 0.85, 0.7 * threads * RockSeen(0.075, footprint) + 0.4 * fine * RockSeen(0.03, footprint) + 0.6 * wide + 0.12);
+                return smoothstep(0.28, 1.05, 0.7 * threads * RockSeen(0.075, footprint) + 0.4 * fine * RockSeen(0.03, footprint) + 0.6 * wide + 0.12);
             }
 
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
@@ -160,10 +177,10 @@ Shader "Boat/Sea Rock"
                 [branch] if (stone)
                 {
                     s = StoneSeen(input.local, above, n, white, tone, kind > 0.2, open, footprint);
-                    float ragged = 0.22 * RockNoise(input.local / 0.5 + 3.0);
-                    float soaked = 1.0 - smoothstep(-0.05, 0.3, above + ragged - _RockSea.y);
+                    float ragged = 0.2 * RockNoise(input.local / 0.5 + 3.0) + 0.1 * RockNoise(input.local / float3(0.11, 0.3, 0.11) + 9.0) * RockSeen(0.11, footprint);
+                    float soaked = 1.0 - smoothstep(0.0, 0.05 + footprint, above + ragged - 0.12 - _RockSea.y);
                     float runs = soaked * smoothstep(-0.1, 0.12, above - _RockSea.x) * saturate(_RockSea.z) * Run(input.local, footprint);
-                    s.colour = lerp(s.colour * (1.0 - 0.42 * soaked), half3(0.78, 0.83, 0.85), 0.72 * runs);
+                    s.colour = lerp(s.colour * (1.0 - 0.42 * soaked), half3(0.78, 0.83, 0.85), 0.6 * runs);
                     s.wet = max(s.wet, soaked);
                 }
                 else if (hide)
@@ -197,10 +214,11 @@ Shader "Boat/Sea Rock"
                 float3 toLamp = _RockLamp.xyz - p;
                 float lampOff = max(dot(toLamp, toLamp), 0.02);
                 lit += half3(1.0, 0.55, 0.22) * (_RockLamp.w * saturate(0.25 + 0.75 * dot(bent, toLamp) / sqrt(lampOff)) / (0.25 + lampOff));
+                lit += half3(1.0, 0.62, 0.26) * (own ? 7.0 * _RockLamp.w * saturate(1.0 - lampOff / 0.032) : 0.0);
                 float graze = pow(1.0 - saturate(dot(bent, view)), 4.0), gleam = pow(saturate(dot(bent, normalize(light.direction + view))), 60.0) * sunHere * 0.5;
-                float rim = pow(1.0 - saturate(abs(dot(n, view))), hide || wood ? 2.2 : 3.5) * (stone ? 0.32 * s.wet : hide ? 0.85 : wood ? 0.7 : 0.0) * saturate(0.55 + 0.6 * n.y);
+                float rim = pow(1.0 - saturate(abs(dot(n, view))), hide || wood ? 2.2 : 3.5) * (stone ? 0.1 * s.wet : hide ? 0.85 : wood ? 0.7 : 0.0) * saturate(0.55 + 0.6 * n.y);
                 half3 behind = HazeToward(-view * 4000.0);
-                half3 colour = s.colour * lit + (light.color * gleam + SampleSH(reflect(-view, bent)) * (0.03 + 0.3 * graze)) * s.wet * open + behind * rim;
+                half3 colour = s.colour * lit + (light.color * gleam + SampleSH(reflect(-view, bent)) * (0.03 + (stone ? 0.13 : 0.3) * graze)) * s.wet * open + behind * rim;
                 [branch] if (_SeaUnder > 0.5) return half4(lerp(UnderWater(-view, _EffectTime), colour, AirSeenAt(p)), 1.0);
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
             }

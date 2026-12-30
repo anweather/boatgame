@@ -76,6 +76,47 @@ public class SeaRocksTests
     }
 
     [Test]
+    public void TheArchIsOneMassTheSeaHasCutThrough([Values(3, 14, 29, 77)] int seed)
+    {
+        var shape = SeaRockForms.Of(SeaRockForm.Arch, seed);
+        float Wide(float y, float side)
+        {
+            int inside = 0;
+            for (float x = 0f; x < 20f; x += 0.1f)
+                if (shape.At(new Vector3(side * x, y, 0f), out _) < 0f) inside++;
+            return inside * 0.1f;
+        }
+        float left = Wide(1f, -1f), right = Wide(1f, 1f), heavy = Mathf.Max(left, right), light = Mathf.Min(left, right);
+        Assert.Greater(light, 1.8f);
+        Assert.Greater(heavy, light * 1.4f, "one leg is heavier than the other");
+        float RoofAt(float x) => Enumerable.Range(0, 120).Select(k => 1f + 0.1f * k).First(y => shape.At(new Vector3(x, y, 0f), out _) < 0f);
+        Assert.Greater(RoofAt(0f), RoofAt(2.6f) + 0.7f, "the roof's underside is round");
+        Assert.Greater(RoofAt(0f), RoofAt(-2.6f) + 0.7f);
+        Assert.Greater(Wide(5f, -1f) + Wide(5f, 1f), 5f, "thick shoulders");
+    }
+
+    [Test]
+    public void NoThinSlabLiesOnATop([Values(SeaRockForm.BrokenTooth, SeaRockForm.Stair, SeaRockForm.Anvil, SeaRockForm.SplitLoaf)] SeaRockForm form, [Values(3, 14, 29)] int seed)
+    {
+        foreach (SeaStone stone in System.Enum.GetValues(typeof(SeaStone)))
+        {
+            var body = new SeaRockBody(form, stone, seed);
+            int tops = 0, thin = 0;
+            for (int k = 0; k < 600; k++)
+            {
+                var at = new Vector3((Seeded.Unit(seed, k, 1) - 0.5f) * 2f * body.shape.wide, body.shape.top + 1f, (Seeded.Unit(seed, k, 2) - 0.5f) * 2f * body.shape.wide);
+                while (at.y > 1.8f && body.shape.At(at, out _) > 0f) at.y -= 0.02f;
+                var under = at + Vector3.down * 0.3f;
+                if (at.y <= 1.8f || body.shape.At(under, out _) > -0.1f) continue;
+                tops++;
+                if (body.In(at).bed != body.In(under).bed) thin++;
+            }
+            Assert.Greater(tops, 15);
+            Assert.Less(thin / (float)tops, 0.15f, $"{form} {stone}: {thin} of {tops}");
+        }
+    }
+
+    [Test]
     public void ARockIsTheSameEachTimeAndAnotherSeedsIsNot()
     {
         SeaRockMade one = new(SeaRockForm.Stair, SeaStone.Basalt, 5), again = new(SeaRockForm.Stair, SeaStone.Basalt, 5), other = new(SeaRockForm.Stair, SeaStone.Basalt, 6);
@@ -111,6 +152,51 @@ public class SeaRocksTests
         Assert.Greater(lying.Count, 60);
         Assert.IsTrue(lying.All(c => Mathf.Abs(c.at.x) <= rock.foot.planHalf + 0.01f));
         if (form != SeaRockForm.Shelf) Assert.IsTrue(corners.Any(c => c.at.y == 1f), "a fence at the stone");
+    }
+
+    [Test]
+    public void TheWhiteWaterIsLighterTheFartherOffItIs([ValueSource(nameof(Forms))] SeaRockForm form)
+    {
+        var sheets = SeaRockFoam.Sheets(Of(form, 14).foot, form == SeaRockForm.Shelf);
+        Assert.AreEqual(SeaRockFoam.Levels, sheets.Length);
+        Assert.Less(sheets[1].corners.Length, sheets[0].corners.Length * 0.6f);
+        Assert.Less(sheets[2].corners.Length, sheets[0].corners.Length * 0.4f);
+        Assert.AreEqual(0, SeaRockFoam.LevelAt(60f));
+        Assert.AreEqual(2, SeaRockFoam.LevelAt(500f));
+        if (form == SeaRockForm.Shelf) Assert.IsTrue(sheets.All(s => s.corners.Any(c => c.at.y == 1f)), "spray stands on the shelf from afar too");
+    }
+
+    [Test]
+    public void BirdsStandOnTheShelfUntilABoatComesAndComeBack([Values(3, 14, 29)] int seed)
+    {
+        var perches = Of(SeaRockForm.Shelf, seed).foot.Perches(SeaBirds.OnAShelf);
+        Assert.AreEqual(SeaBirds.OnAShelf, perches.Count);
+        for (int b = 0; b < perches.Count; b++)
+        {
+            Assert.Greater(perches[b].y, 0.2f);
+            var stands = SeaBirds.Standing(seed, b, 50.0, 1f, perches[b], 190f);
+            Assert.AreEqual(perches[b], stands.at);
+            Assert.AreEqual(1f, stands.stands);
+            var flies = SeaBirds.Standing(seed, b, 50.0, 1f, perches[b], 10f);
+            Assert.AreEqual(0f, flies.stands);
+            Assert.AreEqual(SeaBirds.Keeps(seed, b, 50.0, 1f).at.y, flies.at.y, 0.01f);
+            Assert.Less(SeaBirds.UpFrom(seed, b) - SeaBirds.UpFor, SeaBirds.UpFirst);
+        }
+    }
+
+    [Test]
+    public void AGullIsRoundAndLeansIntoItsTurn()
+    {
+        var gull = new GullShape();
+        Assert.IsTrue(gull.tris.All(t => t < gull.at.Count));
+        Assert.That(gull.tris.Count / 3, Is.InRange(100, 220));
+        Assert.AreEqual(1f, gull.at.Max(p => p.x) - gull.at.Min(p => p.x), 0.01f);
+        for (int b = 0; b < 6; b++)
+        {
+            var one = SeaBirds.Keeps(7, b, 40.0, 3f);
+            var up = SeaBirds.Leans(one);
+            Assert.Less(Vector3.Dot(new Vector3(up.x, 0f, up.z), new Vector3(one.at.x, 0f, one.at.z)), 0f, "toward the middle of its round");
+        }
     }
 
     [Test]
@@ -158,6 +244,55 @@ public class SeaRocksTests
         Assert.AreEqual(0f, FisherAtNight.Lifted(0.0));
         Assert.Greater(Enumerable.Range(0, 60).Max(k => FisherAtNight.Lifted(0.1 * k)), 0.9f);
         Assert.AreEqual(0f, FisherAtNight.Lifted(8.0));
+    }
+
+    [Test]
+    public void AVoiceIsAHailAndAShoutCarriesFarther()
+    {
+        Assert.IsTrue(FisherAtNight.Hailed(150f, true, 0f));
+        Assert.IsFalse(FisherAtNight.Hailed(200f, true, 0f));
+        Assert.IsFalse(FisherAtNight.Hailed(20f, false, 0f));
+        Assert.IsFalse(FisherAtNight.Hailed(20f, false, 0.05f), "a breath in the microphone is no hail");
+        Assert.IsTrue(FisherAtNight.Hailed(60f, false, 0.25f));
+        Assert.IsFalse(FisherAtNight.Hailed(120f, false, 0.25f));
+        Assert.IsTrue(FisherAtNight.Hailed(120f, false, 1f));
+    }
+
+    static SeaFolk folk;
+
+    static SeaFolk Folk()
+    {
+        string under = System.AppContext.BaseDirectory;
+        while (!System.IO.Directory.Exists(System.IO.Path.Combine(under, "unity/Assets/Resources"))) under = System.IO.Path.GetDirectoryName(under);
+        return folk ??= new SeaFolk(System.IO.File.ReadAllBytes(System.IO.Path.Combine(under, "unity/Assets/Resources", SeaFolk.File + ".bytes")));
+    }
+
+    [Test]
+    public void TheFisherSitsInTheBoatAndHoldsTheLine([Values(3, 14, 29)] int seed, [Values(true, false)] bool near)
+    {
+        var body = new FisherBody(Folk(), seed, near);
+        var at = body.At(FisherAtNight.Now(30.0, new Vector3(0f, 1.6f, 200f), 200f, 0f, 100.0, 0f));
+        Assert.IsTrue(at.corners.All(c => !float.IsNaN(c.at.x + c.at.y + c.at.z)));
+        Assert.That(at.corners.Max(c => c.at.y), Is.InRange(1f, 1.75f));
+        Assert.Greater(at.corners.Min(c => c.at.y), -0.3f);
+        Assert.Less(at.tris.Length / 3, near ? 8200 : 2300);
+        Assert.AreEqual(FisherBody.LineIn.x, at.corners.Max(c => c.at.x), 0.05f, "the line goes into the water beside the boat");
+        Assert.Less(at.corners.Length, 65535);
+    }
+
+    [Test]
+    public void TheFisherTurnsToACrewAndLiftsTheLamp()
+    {
+        var body = new FisherBody(Folk(), 3, false);
+        Vector3[] Of(Vector3 crew, double since) => body.At(FisherAtNight.Now(30.0, crew, new Vector2(crew.x, crew.z).magnitude, FisherAtNight.Bearing(crew), since, 0f)).corners.Select(c => c.at).ToArray();
+        Vector3[] far = Of(new Vector3(-300f, 1.6f, 0f), 100.0), near = Of(new Vector3(-12f, 1.6f, 0f), 100.0), other = Of(new Vector3(12f, 1.6f, 0f), 100.0), lifts = Of(new Vector3(-12f, 1.6f, 0f), 1.85);
+        float Most(Vector3[] a, Vector3[] b) => Enumerable.Range(0, a.Length).Max(k => (a[k] - b[k]).magnitude);
+        Assert.Greater(Most(far, near), 0.1f, "the head turns to who comes near");
+        Assert.Greater(Most(near, other), 0.1f);
+        Assert.Greater(Most(near, lifts), SeatedAt.LiftsBy * 0.9f, "the staff goes up");
+        Assert.AreEqual(0f, FisherAtNight.Minds(300f));
+        Assert.AreEqual(1f, FisherAtNight.Minds(20f));
+        Assert.AreEqual(0f, FisherAtNight.Grips(100.0));
     }
 
     [Test]
