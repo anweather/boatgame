@@ -52,6 +52,19 @@ public class EveningLightTests
     }
 
     [Test]
+    public void HowMuchBluerTheShadeIsMadeIsToldToWhatAsksHowGreyTheSkyIs()
+    {
+        EveningLight.Strength = 1f;
+        foreach (float degrees in new[] { 75f, 38f, 25f, 12f, 1.5f, -3f, -10f })
+        {
+            var grey = Vector3.Scale(new Vector3(0.2f, 0.22f, 0.25f), EveningLight.ShadeTint(Up(degrees)));
+            Assert.That(grey.z / (grey.x * (1f + EveningLight.ShadeCooled(Up(degrees)))), Is.EqualTo(1.25f).Within(1e-4f), $"the sun at {degrees}");
+        }
+        Assert.That(EveningLight.ShadeCooled(Up(75f)), Is.EqualTo(0f).Within(1e-6f));
+        Assert.That(EveningLight.ShadeCooled(Up(1.5f)), Is.EqualTo(0.452f).Within(1e-2f));
+    }
+
+    [Test]
     public void TheHillLetsTheSunByBeforeItsShadowReachesTheVillage()
     {
         EveningLight.Strength = 1f;

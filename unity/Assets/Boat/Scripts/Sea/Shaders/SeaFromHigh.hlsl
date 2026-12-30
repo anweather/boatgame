@@ -10,7 +10,7 @@
 float4 _SeaFromHigh;
 static const float HighLong = 50.0, HighBentWide = 1.7, HighBent = 1.7, HighGroupAlong = 1.3, HighGroupAcross = 1.7, HighLeast = 0.0, HighMost = 1.7;
 static const float HighGoneFrom = 900.0, HighGoneBy = 4500.0, HighChop = 0.15, HighChopNear = 0.35, HighChopFrom = 40.0, HighChopWhole = 300.0, HighGustDark = 0.14, HighVeins = 0.35,
-    HighSwellShown = 0.4, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighNearSky = 0.16, HighFarDark = 0.22, HighLineKept = 0.6, HighLineWarm = 0.55, HighLineFalls = 14.0,
+    HighSwellShown = 0.4, HighLanesDark = 2.0, HighNearSky = 0.16, HighFarDark = 0.22, HighLineKept = 0.6, HighLineWarm = 0.55, HighLineFalls = 14.0,
     HighAirFrom = 100.0, HighAirWhole = 900.0, HighAirLine = 0.02, HighAirDown = 0.3, HighAirLowSun = 0.35;
 static const half3 HighAirBlue = half3(0.16, 0.36, 0.62);
 
@@ -74,7 +74,7 @@ float HighGusts(float2 at, float away, float lowSun)
     float bend = GustNoise(at / 130.0 + 91.0) - 0.5;
     float2 bent = turned + 60.0 * float2(bend, -bend);
     float patch = 0.6 * GustNoise(bent / float2(410.0, 150.0)) + 0.4 * GustNoise(bent / float2(130.0, 47.0) + 13.0);
-    float gusts = smoothstep(0.42, 0.75, patch) * HighSeen(0.6 * away), lanes = lowSun * smoothstep(HighLanesFrom, HighLanesWhole, away);
+    float gusts = smoothstep(0.42, 0.75, patch) * HighSeen(0.6 * away), lanes = lowSun * (1.0 - HighSeen(away));
     [branch] if (lanes > 0.0) gusts += HighLanesDark * lanes * smoothstep(0.35, 0.65, GustNoise(bent / float2(900.0, 340.0) + 27.0));
     return gusts;
 }

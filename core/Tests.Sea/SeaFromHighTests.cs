@@ -135,6 +135,26 @@ public class SeaFromHighTests
     static string Shader(string name, [System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
         File.ReadAllText(Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Sea/Shaders", name));
 
+    static float Number(string name) => float.Parse(System.Text.RegularExpressions.Regex.Match(Shader("SeaFromHigh.hlsl"), $@"\b{name} = ([\d.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+
+    static float Eased(float from, float to, float at) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, at));
+
+    static float LanesAt(float away)
+    {
+        var own = System.Text.RegularExpressions.Regex.Match(Shader("SeaFromHigh.hlsl"), @"lanes = lowSun \* (.+);").Groups[1].Value;
+        return own == "(1.0 - HighSeen(away))" ? Eased(Number("HighGoneFrom"), Number("HighGoneBy"), away) : Eased(Number("HighLanesFrom"), Number("HighLanesWhole"), away);
+    }
+
+    [Test]
+    public void AtALowSunTheWindsLanesComeInAsTheWavesGo()
+    {
+        for (float away = 500f; away < 9000f; away += 50f)
+        {
+            float waves = 1f - Eased(Number("HighGoneFrom"), Number("HighGoneBy"), away);
+            Assert.That(waves + LanesAt(away), Is.EqualTo(1f).Within(1e-3f), $"{away} m off: no stretch of water with little of either");
+        }
+    }
+
     [Test]
     public void ItIsCompiledInOrOut()
     {

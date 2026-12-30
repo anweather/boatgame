@@ -29,6 +29,12 @@ public static class EveningLight
 
     public static Vector3 ShadeTint(float sunY) => Vector3.Lerp(Vector3.one, ShadeCool, Share(sunY) * SunLeft(sunY));
 
+    public static float ShadeCooled(float sunY)
+    {
+        var tint = ShadeTint(sunY);
+        return tint.z / tint.x - 1f;
+    }
+
     public static Vector3 Colour(Vector3 sun, float sunY)
     {
         float share = Strength * SunLeft(sunY) * (1f - Between(LineFrom, Whole, sunY));

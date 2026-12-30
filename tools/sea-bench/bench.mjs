@@ -307,6 +307,7 @@ function lightOnThings(pictures, v, given) {
     for (const row of [`unity_SHA${name}`, `unity_SHB${name}`]) light[row] = light[row].map((x) => x * [r, g, b][c] * share);
     light.unity_SHC[c] *= [r, g, b][c] * share;
   });
+  light._SkyHere = [...given._SkyHere.slice(0, 3), b / r - 1];
   return light;
 }
 
