@@ -326,6 +326,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       ...steady, ...e.lit, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [o.shade * ShadowFrom / ShadowTo, o.shade, 1 / ShadowSize, 1.5 * sun.texel / (hi[0] - lo[0])],
       ...e.globals, _MarkEyeSpan: (2 * tall) / h, _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * wide), 0], _BenchUp: [...up.map((v) => v * tall), 0],
     };
+    if (o.lamp) {
+      const [ahead, aside, over] = o.lamp, at = e.eye.map((v, i) => v + forward[i] * ahead + right[i] * aside + (i === 1 ? over - forward[1] * ahead : 0));
+      Object.assign(eye, { _FireLightAt: [...at, 9.8, ...Array(28).fill(0)], _FireLightOf: [1.92, 0.79, 0.2, 0, ...Array(28).fill(0)], _FireLightSoft: Array(8).fill(1) });
+    }
     if (o.torch) {
       const held = torchIn({ forward, right }, e.eye, o.torch);
       Object.assign(eye, held.globals, { _EffectTime: 1.3, _BenchHarmonics: eye._BenchHarmonics.map((x) => x * held.dim), _BenchSkyMean: eye._BenchSkyMean.map((x) => x * held.dim) });

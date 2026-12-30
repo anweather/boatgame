@@ -83,7 +83,7 @@ export function draw(o) {
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const steady = {
-    _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _LeafLight: isle.leaf, _LeafDusk: isle.dusk, _BenchFar: [0, 0, 0, 0],
+    _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _LeafLight: isle.leaf, _LeafDusk: isle.dusk, _FireLightSoft: Array(8).fill(1), _BenchFar: [0, 0, 0, 0],
     _CutAloneFrom: 6, _AlphaToMaskAvailable: fine > 1 ? 1 : 0, _BenchFine: fine, _BenchSamples: fine > 1 ? 1 : 0, _EffectTime: 12, _CastleNight: dark(Number(o.hour)), _GardenNight: dark(Number(o.hour)), _GardenLamps: isle.lamps.flatMap((v) => [...v, 1]).concat(Array(512).fill(0)).slice(0, 512), ...o.sets,
   };
   const images = { _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _CutSheet: '_CutSheet', _BenchShadow: 'shadow' };
@@ -91,7 +91,8 @@ export function draw(o) {
     const { forward, right, up } = basis(e.eye, e.at), seen = seenFrom({ eye: e.eye, at: e.at, fov: e.fov, width: w, height: h, near: 0.08 }), [lo, hi] = shadowBox(e.eye, forward, ShadowTo), sun = seenFromSun(sky.sun, lo, hi, ShadowSize), tall = Math.tan((e.fov * Math.PI) / 360), broad = (tall * w) / h;
     const near = dark(Number(o.hour)) > 0.3 ? isle.lamps.map((v) => ({ v, far: Math.hypot(...v.map((x, k) => x - e.eye[k])) })).sort((a, b) => a.far - b.far).slice(0, Lamps + 1) : [];
     const lamps = Array.from({ length: Lamps }, (_, k) => (near[k] ? [near[k].v[0], near[k].v[1] - 0.25, near[k].v[2], Math.min(1, 3 * Math.max(0, 1 - near[k].far / Math.min(60, near[Lamps]?.far ?? 60)))] : [0, -9999, 0, 0]));
-    const eye = { ...steady, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [ShadowTo * 0.85, ShadowTo, 1 / ShadowSize, (1.5 * sun.texel) / (hi[0] - lo[0])], _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * broad), 0], _BenchUp: [...up.map((v) => v * tall), 0], _BenchLamps: lamps.flat(), _BenchLampLight: [...LampLight, LampReach] };
+    const slots = Array.from({ length: 8 }, (_, k) => lamps[k] ?? [0, -9999, 0, 0]);
+    const eye = { ...steady, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [ShadowTo * 0.85, ShadowTo, 1 / ShadowSize, (1.5 * sun.texel) / (hi[0] - lo[0])], _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * broad), 0], _BenchUp: [...up.map((v) => v * tall), 0], _BenchLamps: lamps.flat(), _FireLightAt: slots.flatMap((v) => [v[0], v[1], v[2], v[3] > 0 ? LampReach * 1.4 : 0]), _FireLightOf: slots.flatMap((v, k) => [...LampLight.map((c) => c * 1.2 * v[3]), k]), _BenchLampLight: [...LampLight, LampReach] };
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun }, there = isle.meshes.filter((m) => off(m, e.eye) >= m.from && off(m, e.eye) < m.to);
     for (const [k] of e.plants) seq.lines.push(`places e${n}-${k} e${n}-${k}.places`);
     const plants = e.plants.map(([k, many]) => ({ k: isle.kinds[k], places: `e${n}-${k}`, draw: { mesh: isle.kinds[k].file, count: isle.kinds[k].count, instances: many } }));
