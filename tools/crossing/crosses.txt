@@ -1235,6 +1235,7 @@ Land/RiverBankShape.cs
 Land/RiverLifeShape.cs
 Land/RiverPieces.cs
 Land/RiverStoneShape.cs
+Land/RiverStrangeShape.cs
 Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs
@@ -1478,6 +1479,7 @@ LandPlan/Rivers/RiverCrags.cs
 LandPlan/Rivers/RiverGround.cs
 LandPlan/Rivers/RiverGrowth.cs
 LandPlan/Rivers/RiverHeard.cs
+LandPlan/Rivers/RiverJudge.cs
 LandPlan/Rivers/RiverLand.cs
 LandPlan/Rivers/RiverLife.cs
 LandPlan/Rivers/RiverLifeLaid.cs
@@ -1485,6 +1487,7 @@ LandPlan/Rivers/RiverNoise.cs
 LandPlan/Rivers/RiverReached.cs
 LandPlan/Rivers/RiverRules.cs
 LandPlan/Rivers/RiverStill.cs
+LandPlan/Rivers/RiverStrange.cs
 LandPlan/Rivers/RiverSwitch.cs
 LandPlan/Rivers/RiverThings.cs
 LandPlan/Rivers/RiverWading.cs

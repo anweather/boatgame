@@ -32,12 +32,11 @@ public sealed partial class RiverRaisingStep : RaisingStep
     public static Grown GrownAt(RiverMade river, Vector3 centre)
     {
         var grown = new Grown { pieces = river.Grown() };
-        grown.stood = new[] { Stood(false, "downs"), Stood(true, "pines") };
+        grown.stood = RiverStrange.Is(river.land.clad) ? new[] { Stood(grown.pieces, river.land.biome) } : new[] { Stood(grown.pieces.FindAll(p => p.kind != IslandPlant.Birch), "downs"), Stood(grown.pieces.FindAll(p => p.kind == IslandPlant.Birch), "pines") };
         return grown;
 
-        IslandPlantStand.Laid Stood(bool birches, string biome)
+        IslandPlantStand.Laid Stood(List<PlantedPiece> pieces, string biome)
         {
-            var pieces = grown.pieces.FindAll(p => p.kind == IslandPlant.Birch == birches);
             var sheet = CutLeaves.On ? IslandLeaves.Of(biome) : null;
             IslandPlantStand.Prepare(pieces, sheet);
             return IslandPlantStand.Lay(pieces, centre, sheet);

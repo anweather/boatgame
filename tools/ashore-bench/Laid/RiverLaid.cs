@@ -61,17 +61,28 @@ public static class RiverLaid
         }
         int water = Water("water", false), falls = Water("falls", true);
         var (c, tris) = (new List<float>(), new List<int>());
+        void Add(RiverPieces.Piece p)
+        {
+            int from = c.Count / 14;
+            for (int k = 0; k < p.at.Count; k++) c.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.normal[k].x, p.normal[k].y, p.normal[k].z, p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w });
+            tris.AddRange(p.tris.Select(x => x + from));
+        }
+        for (int step = 0; step < 40; step++) g.things.life.Step(0.1f, Vector3.one * 1e5f);
+        foreach (var eye in eyes)
+        {
+            var seen = new RiverPieces.Piece();
+            RiverLifeShape.Seen(seen, g.things.life, eye);
+            Add(seen);
+        }
         for (int level = 0; level < 3; level++)
             foreach (var p in g.all.laid[level])
             {
                 if (eyes.Min(e => { int shown = RiverThings.LevelAt(p.corner, e); return shown < 0 ? 9 : shown; }) != level) continue;
-                int from = c.Count / 14;
-                for (int k = 0; k < p.at.Count; k++) c.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.normal[k].x, p.normal[k].y, p.normal[k].z, p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w });
-                tris.AddRange(p.tris.Select(x => x + from));
+                Add(p);
             }
         Bytes.Write(Path.Combine(folder, "river-things.bin"), c);
         Bytes.Write(Path.Combine(folder, "river-things-tris.bin"), tris);
-        Console.WriteLine($"river: {g.things.stones.Count} stones, {g.things.trunks.Count} trunks and sticks, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
+        Console.WriteLine($"river: {g.things.stones.Count} stones, {g.things.trunks.Count} trunks and sticks, {g.things.life.trout.Count} that swim or creep, {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
         return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count}}}";
     }
 }

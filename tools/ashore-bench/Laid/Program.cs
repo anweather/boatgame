@@ -115,6 +115,11 @@ public static class Program
             RiverWorlds.Streams(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "river-across")
+        {
+            RiverWorlds.Mouth(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), float.Parse(args[4], Inv));
+            return 0;
+        }
         if (args[0] == "river-worlds")
         {
             RiverWorlds.Rules(args[1], args.Skip(2).Select(int.Parse));
