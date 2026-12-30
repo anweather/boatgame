@@ -11,3 +11,5 @@ Two people's worlds must be alike: say in read me.txt that friends start the sam
 `origin/feature/1770-old-land` and `origin/feature/1756-one-kind-of-stream` have newer pushes since the brief (23:05, 23:07): take the newest.
 
 (00:25) `origin/feature/1823-the-castle-island` is READY anew (00:04) and judged yes: take that push. `origin/feature/1770-old-land` has one more mend (00:03). The user hopes to play this on 30 December: when the merges stand, compile and start files are there, say READY FOR THE PC in a commit and go on with the long tests after it.
+
+(00:42) Round 30 is on develop (f20eb8431: the crew's recording, the stutter's mend, the new cities' ground, the marks). Merge `origin/develop` into the play build too.
