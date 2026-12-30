@@ -306,6 +306,7 @@ public static class CommandLine
         new("-no-hills-hide", "landplan", "off: what an island's own hills hide is not drawn (on, it is drawn as before, to tell what that saves)"),
         new("-no-village-standins", "land", "off"),
         new("-no-windows", "city", "off"),
+        new("-plants-apart", "land", "off: an island's plants that throw no shade are drawn in one call a look; on: one a kind and level, as before"),
         new("-not", "world", "unset: none left out (the names after it, beach talk: new parts and looks left out)"),
         new("-nothing-new", "world", "off (on, the game of before: no new part but those typed; what the tools that compare ask for)"),
         new("-hand-first", "city", "on (D66); -not hand-first: nobody raises a hand before a newcomer has raised theirs (it needs -talk and -people too)"),

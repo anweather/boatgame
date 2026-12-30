@@ -2288,6 +2288,7 @@
     <GameModuleFile Include="$(Game)Land/HomePlaceRecipes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/HutInside.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/IslandPlantLevels.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/IslandPlantStandShapes.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/KitRoofs.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/LampForTheLate.cs"                               Module="land" />
@@ -2299,6 +2300,7 @@
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/PartInHands.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                             Module="land" />
+    <GameModuleFile Include="$(Game)Land/PlantsTogether.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/PrintQuads.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
