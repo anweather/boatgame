@@ -99,7 +99,7 @@ public static class CommandLine
         new("-city-walk", "measure", "off"),
         new("-city-walk-street", "measure", "off"),
         new("-city-weigh", "city", "off"),
-        new("-cliff-feet", "landplan", "off: the ground at a cliff's foot is flat tipped plates, green or grey, and a river's fall one sheet (on, with -broken-cliffs: whole fallen blocks sunk in soil and grass, great ones farthest out, wet ones in the surf; a river's fall clear at the lip, torn into ropes, with a mist at its foot)"), new("-cliffs-in-layers", "landplan", "on (D66); -not cliffs-in-layers: with -broken-cliffs, every cliff's broken rock is blocks of no order (on: basalt flows, chalk with flint lines, sandstone ledges, granite, organ pipes, geodes)"),
+        new("-cliff-feet", "landplan", "off: the ground at a cliff's foot is flat tipped plates, green or grey, and a river's fall one sheet (on, with -broken-cliffs: whole fallen blocks sunk in soil and grass, great ones farthest out, wet ones in the surf; a river's fall clear at the lip, torn into ropes, with a mist at its foot)", "#1770"), new("-cliffs-in-layers", "landplan", "on (D66); -not cliffs-in-layers: with -broken-cliffs, every cliff's broken rock is blocks of no order (on: basalt flows, chalk with flint lines, sandstone ledges, granite, organ pipes, geodes)"),
         new("-cloud-fluff", "sky", "on (D65); -not cloud-fluff: the heaps as smooth as before (a number after it: the strength)"),
         new("-cloud-gold", "sky", "on (D65); -not cloud-gold: the clouds lit in a low sun as the air gives it (a number after it: the strength)"),
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
