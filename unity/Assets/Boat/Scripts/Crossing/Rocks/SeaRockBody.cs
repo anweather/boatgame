@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class SeaRockBody : IRockBody
 {
     const int Salt = 5760;
-    const float NotchAt = 0.75f, NotchDeep = 0.4f, NotchHigh = 0.8f;
+    const float NotchAt = 0.75f, NotchDeep = 0.4f, NotchHigh = 0.8f, NotchPast = 0.15f;
 
     public readonly SeaRockShape shape;
     public readonly SeaStoneKind stone;
@@ -75,8 +75,9 @@ public sealed class SeaRockBody : IRockBody
 
     float Over(Vector3 p, in Block b, out Vector3 n)
     {
-        float over = shape.At(p, out n) + Mathf.Min(b.eaten + Vector3.Dot(p - b.middle, b.slant), shape.core), near = 1f - Mathf.Abs(p.y - NotchAt) / NotchHigh;
-        return near > 0f ? over + notch * near * near * (3f - 2f * near) : over;
+        float gone = b.eaten + Vector3.Dot(p - b.middle, b.slant), near = 1f - Mathf.Abs(p.y - NotchAt) / NotchHigh;
+        if (near <= 0f) return shape.At(p, out n) + Mathf.Min(gone, shape.core);
+        return shape.At(p, out n) + Mathf.Min(Mathf.Min(gone, shape.core) + notch * near * near * (3f - 2f * near), shape.core + NotchPast);
     }
 
     public float Away(Vector3 p) => shape.At(p, out _);

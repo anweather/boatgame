@@ -6,7 +6,7 @@
   (`../Goals/`: `ShoreSigns`, `HalfWay`, `KnownShores`), not the whales (`../Life/Whales/`).
 - **Faces:** it fills `KnownHere` (the talk's), `ViewSeats`, `ShoresKept`, `Shared.ShoresTold` and `ShoreDone` (the world's). Named by none.
   **May reference:** its `.asmdef`, held to `tools/work/modules.txt` by the lint.
-- **Shaders:** `Shaders/ShoreSign.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
+- **Shaders:** `Shaders/ShoreSign.shader`, `SeaRock.shader`, `SeaRockFoam.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
   `KnownShoresTests`), the words' in `core/Tests.Islandmaker/` (`TalesTests`, `TalkRoundTests`), the arm's in `HomesAliveTests`. **Scene part:**
   `Editor/CrossingPart.cs`, an object that holds the signs' shader: the scene must be laid again once.
 - **Prove a change:** `dotnet test core/Tests.Crossing`, the lint, `node tools/check/unity-compile.mjs --shaders ShoreSign`, and the pictures:
@@ -36,8 +36,13 @@
    Tests: `HeardPlacedTests` here, `CitiesHeardTests` (Goals), `CityHeardWordsTests` (Islandmaker). The log: `HEARD ...`.
 
 7. **What stands on the way** (`-sea-on-the-way`, off; `docs/work/reviews/sea-on-the-way/`): the rule is `../Goals/SeaOnTheWay` (which ways, how close, the five orders), `SeaLaid` lays a world by it, `SeaLaidNear` hands over what is near from a
-   worker, `LaidLook` says how it is drawn, `HalfWayShownOnTheWay` draws it as the six are drawn. A thing on the way is a `ThingMet` with its number in `laid`, never in the book: nothing is sent or saved. Its stone is on the sea's list
+   worker, `LaidLook` says how it is drawn, `HalfWayShownOnTheWay` draws it beside the six. A thing on the way is a `ThingMet` with its number in `laid`, never in the book: nothing is sent or saved. Its stone is on the sea's list
    (`SeaDangers.Kind.Rock`), so a hurry stops before it as before land. Never ask `WhaleRoads.Nearest` of a whole world: each place takes seconds the first time (`SeaLaid.Stands` asks of what is near).
+   **The rocks** (`Rocks/`; `docs/research/looks/rocks-at-sea/`): `SeaRockOf` says which stands at a place (its form, its sea's stone, its name), `SeaRockForms` the thirteen outlines as flat-sided stones, `SeaStones` the one stone of a sea,
+   `SeaRockBody` breaks them in beds and joints for the cliffs' `RockSkin`, `SeaRockMade` makes three finenesses, `SeaRockFoot` the map of the foot, `SeaRockFoam` the white water's sheet, `SeaRockDrawn` draws them (`Resources/Sea rock.mat`, `Sea rock foam.mat`).
+   The sheet's corners are carried by `SeaDisplace`, so it lies on the drawn sea: `_RockLies` is measured from the sea's own object, not the scene. A thinner neck than twice `shape.core` breaks through: `NoneLosesItsHeadToABrokenNeck` holds it.
+   Seals, masts and fishers wear the rocks' shader (`SeaThings`), for the sky's light along their edge. `FisherAtNight`: out from dusk to dawn, answers a raised hand. A tall rock's name is said with the way (`KnownHere.Board.Passes`).
+   Pictures: `tools/sea-bench/crossing.mjs`, `laid: "sea:x:z:turn:form:stone:seed"`, `sealsea:`, `mastsea:`, `fisher:`. Tests: `SeaRocksTests`.
    Tests: `SeaOnTheWayTests`; the count of every passage: `core/Experiments/SeaOnTheWay`.
 
 ## Finding the way (`Way/`, #129, briefs 535 and 536)

@@ -95,7 +95,7 @@ Shader "Boat/Sea Rock Foam"
                 float2 plan = PlanAt(out_);
                 float held = saturate(plan.x / 2.5);
                 float3 middle = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
-                float3 p = float3(middle.x + out_.x + offset.x * held, _SeaLevel + offset.y + 0.05, middle.z + out_.y + offset.z * held);
+                float3 p = float3(middle.x + out_.x + offset.x * held, _SeaLevel + offset.y + 0.1, middle.z + out_.y + offset.z * held);
                 float swell = offset.y / max(_RockTide.x, 0.15), strikes = 0.5 + 0.5 * dot(toRock, _RockTide.yz);
                 float wall = input.positionOS.y;
                 float along = input.look.r;
@@ -111,7 +111,7 @@ Shader "Boat/Sea Rock Foam"
                 else o.more = float4(swell, strikes, 0.0, 0.0);
                 o.trueWS = p;
                 float3 toEye = _WorldSpaceCameraPos - p;
-                o.positionCS = TransformWorldToHClip(WorldBent(p) + toEye * min(0.0025, 0.35 / max(length(toEye), 1.0)));
+                o.positionCS = TransformWorldToHClip(WorldBent(p) + toEye * min(0.008, 0.6 / max(length(toEye), 1.0)));
                 return o;
             }
 
@@ -141,23 +141,25 @@ Shader "Boat/Sea Rock Foam"
                 {
                     float stands = p.y - _SeaLevel - plan.y, over = plan.x <= 0.02 ? 1.0 : 0.0;
                     float wash = saturate(0.55 + 0.4 * swell), lee = saturate(1.0 - strikes);
-                    float reach = 0.8 + (3.6 + 2.0 * lee) * wash * wash * min(1.6, 0.6 + _RockTide.x);
+                    float reach = 1.3 + (3.6 + 2.0 * lee) * wash * wash * min(1.6, 0.6 + _RockTide.x);
                     float close = 1.0 - saturate(plan.x / reach), trail = (1.0 - saturate(plan.x / 7.0)) * (0.2 + 0.26 * lee) * (0.6 + 0.6 * wash);
                     float runs = over * saturate(1.25 - stands / 0.9) * step(0.0, stands);
-                    float cover = max(max(sqrt(close) * (0.4 + 0.48 * wash), trail), (0.5 + 0.35 * wash) * runs);
+                    float cover = max(max(sqrt(close) * (0.56 + 0.38 * wash), trail), (0.62 + 0.3 * wash) * runs);
+                    float thin = step(0.0, stands) * saturate(1.0 - stands / 0.75);
+                    cover = max(cover, 0.8 * thin);
                     float cut = 1.0 - cover;
                     alpha = smoothstep(cut - 0.02, cut + 0.34, torn) * saturate(cover * 3.0);
                     float veins = 1.0 - abs(2.0 * FoamNoise(still / 1.1 + 0.4 * middleSize + float2(-0.03, 0.05) * t) - 1.0);
                     alpha = max(alpha, 0.55 * smoothstep(0.86, 0.97, veins) * near * saturate(cover * 2.2));
                     alpha *= saturate((PlanFar - 0.6 - plan.x) / 1.5) * 0.94;
-                    fresh = saturate(close * wash * wash * (0.4 + 0.9 * strikes) + runs * 0.7);
+                    fresh = saturate(close * (0.22 + wash * wash * (0.4 + 0.9 * strikes)) + max(runs * 0.7, 0.4 * thin));
                 }
                 clip(alpha - 0.01);
                 Light light = GetMainLight();
                 half3 sky = SampleSH(float3(0.0, 1.0, 0.0));
                 half3 colour = half3(0.9, 0.94, 0.95) * (0.55 + 0.62 * torn) * (light.color * (saturate(light.direction.y) * 0.75 + 0.12) * CloudShadow(p.xz) + sky);
                 float moon = saturate(2.0 * (1.0 - _Night.y)), dark = _SeaGlow.x * _Night.x * _Night.x * (1.0 - _SeaGlow.y * moon);
-                colour += half3(0.012, 0.27, 0.95) * (0.55 * dark * fresh * (0.25 + 0.75 * fresh) * (0.4 + 1.2 * torn));
+                colour += half3(0.012, 0.27, 0.95) * (0.9 * dark * fresh * (0.25 + 0.75 * fresh) * (0.4 + 1.2 * torn));
                 return half4(AiredToward(DulledFar(colour, p, 0.0), p), alpha);
             }
             ENDHLSL

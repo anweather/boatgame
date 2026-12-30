@@ -3287,16 +3287,16 @@
     <GameModuleFile Include="$(Game)Crossing/HeardStar.cs"                                Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/KnownIsles.cs"                               Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/LaidLook.cs"                                 Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockBody.cs"                    Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockFoam.cs"                    Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockBush.cs"                    Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockFoot.cs"                    Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockForms.cs"                   Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockMade.cs"                    Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/FisherAtNight.cs"                  Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockOf.cs"                      Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaThings.cs"                      Module="crossing" />
-    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaStones.cs"                      Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/FisherAtNight.cs"                      Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockBody.cs"                        Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockBush.cs"                        Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockFoam.cs"                        Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockFoot.cs"                        Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockForms.cs"                       Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockMade.cs"                        Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaRockOf.cs"                          Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaStones.cs"                          Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/Rocks/SeaThings.cs"                          Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SeaBirds.cs"                                 Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SeaLaid.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />

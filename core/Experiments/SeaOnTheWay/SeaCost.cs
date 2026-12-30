@@ -20,6 +20,11 @@ public static class SeaCost
                 laid.Near(l.at, Drawn, near);
                 return (many: near.Count, l.at);
             }).ToList();
+            var fullest = counts.OrderByDescending(c => c.many).First().at;
+            laid.Near(fullest, Drawn, near);
+            var (drawsWere, trisWere) = Before(near, fullest);
+            var (draws, tris) = After(world, near, fullest);
+            Console.WriteLine($"world {world}, the fullest place, {near.Count} things: before {drawsWere} draws, {trisWere} triangles; after {draws} draws, {tris} triangles");
             var about = counts.Where(c => World.Distance(c.at, home) < 9000f).ToList();
             Console.WriteLine($"world {world}: {isles.isles.Count} islands, {laid.all.Count} things ({string.Join(", ", laid.all.GroupBy(l => l.what).Select(g => $"{g.Count()} {g.Key}"))}); within 9 km of home {about.Count}; about one of them within {Drawn:0} m: middle {about.OrderBy(c => c.many).ElementAt(about.Count / 2).many}, most {about.Max(c => c.many)}, anywhere {counts.Max(c => c.many)}");
         }
@@ -35,6 +40,40 @@ public static class SeaCost
             Console.WriteLine($"{form}: {rock.top:0.0} m high, triangles near {rock.levels[0].tris.Length / 3}, from {SeaRockMade.From(1, rock.top):0} m {rock.levels[1].tris.Length / 3}, from {SeaRockMade.From(2, rock.top):0} m {rock.levels[2].tris.Length / 3}, white water {sheet.tris.Length / 3}; {rock.levels.Sum(l => l.corners.Length * 20 + l.tris.Length * 2) / 1024} KB");
         }
         foreach (var (name, part) in new[] { ("a seal", SeaThings.Seal(7, false)), ("a mast", SeaThings.Mast(7)), ("a fisher", SeaThings.Fisher(7)) }) Console.WriteLine($"{name}: 1 draw, {part.tris.Length / 3} triangles");
+    }
+
+    static (int draws, int tris) Before(List<SeaOnTheWay.Laid> near, Vector2 eye)
+    {
+        int draws = 0, tris = 0;
+        foreach (var l in near)
+        {
+            if (l.what is LaidThing.Rock or LaidThing.Arch or LaidThing.Seals) (draws, tris) = (draws + 3, tris + 1054);
+            if (l.what == LaidThing.Seals && World.Distance(l.at, eye) < SealsTo) (draws, tris) = (draws + 20, tris + 1800);
+            if (l.what == LaidThing.Mast) (draws, tris) = (draws + 10, tris + 1862);
+        }
+        return (draws, tris);
+    }
+
+    const float SealsTo = 600f, FoamTo = 900f;
+
+    static (int draws, int tris) After(int world, List<SeaOnTheWay.Laid> near, Vector2 eye)
+    {
+        int draws = 0, tris = 0;
+        foreach (var l in near)
+        {
+            float away = World.Distance(l.at, eye);
+            if (l.what is LaidThing.Rock or LaidThing.Arch or LaidThing.Seals)
+            {
+                var of = SeaRockOf.Of(world, l);
+                var rock = new SeaRockMade(of.form, of.stone, of.own);
+                (draws, tris) = (draws + 1, tris + rock.levels[SeaRockMade.LevelAt(away, rock.top)].tris.Length / 3);
+                if (away < FoamTo) (draws, tris) = (draws + 1, tris + SeaRockFoam.Sheet(rock.foot).tris.Length / 3);
+            }
+            if (l.what == LaidThing.Seals && away < SealsTo) (draws, tris) = (draws + 5, tris + 1800);
+            if (l.what == LaidThing.Mast) (draws, tris) = (draws + 11, tris + 1862);
+            if (l.what == LaidThing.Fisher) (draws, tris) = (draws + 2, tris + 2574);
+        }
+        return (draws, tris);
     }
 
     public static void Make(int many)

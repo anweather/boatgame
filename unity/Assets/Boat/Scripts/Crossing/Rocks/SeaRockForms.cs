@@ -46,7 +46,7 @@ public static class SeaRockForms
     public const int Count = 13;
     public const float Foot = -5.5f, ArchWide = 8.4f, ArchHigh = 6.6f;
 
-    static readonly (float least, float most)[] highs = { (7.5f, 12f), (4.5f, 7.5f), (0.55f, 0.95f), (9.6f, 11.5f), (2.4f, 3.6f), (5.5f, 9f), (3.4f, 5f), (4f, 6.5f), (2.4f, 3.8f), (6f, 9.5f), (3.2f, 5.2f), (3.6f, 5.6f), (2.1f, 2.8f) };
+    static readonly (float least, float most)[] highs = { (7.5f, 12f), (4.5f, 7.5f), (0.75f, 1.15f), (9.6f, 11.5f), (2.4f, 3.6f), (5.5f, 9f), (3.4f, 5f), (4f, 6.5f), (2.4f, 3.8f), (6f, 9.5f), (3.2f, 5.2f), (3.6f, 5.6f), (2.1f, 2.8f) };
 
     public static (float least, float most) HighOf(SeaRockForm form) => highs[(int)form];
 
@@ -186,7 +186,7 @@ public static class SeaRockForms
         s.wide = h * 1.15f;
         m.Skirt(w * 1.7f, w * 1.5f, 0f, -0.15f);
         m.Stand(new Vector3(0f, Foot, 0f), new Vector3(side * 0.2f, h * 0.7f, 0f), new Vector2(w * 1.6f, w * 1.45f), new Vector2(w * 0.95f, w * 0.95f), 7, Vector3.up);
-        m.Stand(new Vector3(side * 0.2f, h * 0.42f, 0f), new Vector3(side * w * 0.4f, h, 0f), new Vector2(w * 0.95f, w * 0.95f), new Vector2(h * 0.95f, h * 0.7f), 7, new Vector3(-side * 0.1f, 1f, 0.05f), ragged: 0.22f);
+        m.Stand(new Vector3(side * 0.2f, h * 0.36f, 0f), new Vector3(side * w * 0.4f, h, 0f), new Vector2(w * 0.95f, w * 0.95f), new Vector2(h * 0.95f, h * 0.7f), 7, new Vector3(-side * 0.1f, 1f, 0.05f), ragged: 0.22f);
         (s.bed, s.joint, s.relief, s.core) = (1f, 1.9f, 0.36f, 0.3f);
     }
 
@@ -239,7 +239,7 @@ public static class SeaRockForms
     {
         float x = m.Of(4.6f, 6f), z = m.Of(3.2f, 4.2f);
         s.wide = x * 1.1f;
-        m.Skirt(x * 1.15f, z * 1.2f, 0f);
+        m.Skirt(x * 1.15f, z * 1.2f, 0f, -0.75f);
         m.Stand(new Vector3(0f, Foot, 0f), new Vector3(side * x * 0.12f, h * 0.72f, 0f), new Vector2(x * 1.25f, z * 1.3f), new Vector2(x * 0.72f, z * 0.62f), 8, new Vector3(-side * 0.24f, 1f, 0.05f), ragged: 0.22f);
         m.Stand(new Vector3(-side * x * 0.42f, Foot, z * 0.1f), new Vector3(-side * x * 0.46f, h * 0.52f, z * 0.1f), new Vector2(x * 0.8f, z), new Vector2(x * 0.42f, z * 0.52f), 7, new Vector3(-side * 0.16f, 1f, -0.05f), ragged: 0.22f);
         (s.bed, s.joint, s.relief, s.core) = (0.9f, 2.6f, 0.12f, 0.12f);
@@ -250,10 +250,10 @@ public static class SeaRockForms
         float w = h * 0.36f, up = 0f, x = 0f;
         s.wide = w * 2.4f;
         m.Skirt(w * 1.9f, w * 1.8f, 0f, -0.1f);
-        foreach (var (tall, low, high, over, tip) in new[] { (0.34f, 1.3f, 1.05f, 0f, 0.1f), (0.2f, 0.72f, 0.66f, 0.16f, -0.12f), (0.3f, 0.95f, 1.12f, -0.3f, 0.2f), (0.2f, 0.62f, 0.4f, 0.42f, -0.2f) })
+        foreach (var (tall, low, high, over, tip) in new[] { (0.34f, 1.3f, 1.05f, 0f, 0.1f), (0.2f, 0.84f, 0.8f, 0.14f, -0.1f), (0.3f, 0.95f, 1.12f, -0.3f, 0.2f), (0.2f, 0.74f, 0.52f, 0.3f, -0.16f) })
         {
             float next = x + side * over * w;
-            m.Stand(new Vector3(x, up > 0f ? up - 0.3f : Foot, m.Of(-0.2f, 0.2f)), new Vector3(next, up + tall * h, m.Of(-0.2f, 0.2f)), new Vector2(low * w * (up > 0f ? 1f : 1.2f), low * w), new Vector2(high * w, high * w * 0.9f), 7, new Vector3(side * tip, 1f, m.Of(-0.15f, 0.15f)), ragged: 0.2f);
+            m.Stand(new Vector3(x, up > 0f ? up - 1.5f : Foot, m.Of(-0.2f, 0.2f)), new Vector3(next, up + tall * h, m.Of(-0.2f, 0.2f)), new Vector2(low * w * (up > 0f ? 1f : 1.2f), low * w), new Vector2(high * w, high * w * 0.9f), 7, new Vector3(side * tip, 1f, m.Of(-0.15f, 0.15f)), ragged: 0.2f);
             (up, x) = (up + tall * h, next);
         }
         s.top = up;

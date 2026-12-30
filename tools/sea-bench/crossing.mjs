@@ -29,7 +29,7 @@ export function drawMoments(view, times, folder, fine, tag) {
   const jobs = times.map((time, i) => ({ time, into: join(run, `m${i}`) }));
   const met = Object.fromEntries(Object.entries(view.crossing).map(([k, x]) => [k === 'crossing' ? k : `crossing-${k}`, x]));
   writeFileSync(join(run, 'many.txt'), jobs.map((j) => [j.into, `sky=${skyFolder}`, `material=${material_()}`, `seed=${v.seed}`, `world=${Number(v.world) + j.time}`, `hour=${v.hour}`, `x=${v.x}`, `z=${v.z}`, `eye=${v.eye}`, `yaw=${v.yaw}`, `pitch=${v.pitch}`, `fov=${v.fov}`,
-    `weather=${v.weather}`, 'foam=held', 'foam-seconds=0', ...(view.boat === null ? [] : [`boat=${view.boat ?? '-0.55,-0.9,0,0.2'}`, 'aboard=1']), ...Object.entries({ 'crossing-bearing': v.yaw, ...met, 'crossing-pixels': high }).map(([k, x]) => `${k}=${x}`)].join('\t')).join('\n') + '\n');
+    `weather=${v.weather}`, 'foam=held', 'foam-seconds=0', ...(view.glow ? ['glow=1'] : []), ...(view.boat === null ? [] : [`boat=${view.boat ?? '-0.55,-0.9,0,0.2'}`, 'aboard=1']), ...Object.entries({ 'crossing-bearing': v.yaw, ...met, 'crossing-pixels': high }).map(([k, x]) => `${k}=${x}`)].join('\t')).join('\n') + '\n');
   execFileSync(t.dotnet, [seaDll, 'many', join(run, 'many.txt')], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });
   const read = (into, f) => JSON.parse(readFileSync(join(into, f), 'utf8'));
   const seas = jobs.map((j) => read(j.into, 'sea.json')), behind = behindOf(t, reflects, spv, v, sky, seas[0], skyFolder, run);

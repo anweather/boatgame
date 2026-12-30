@@ -18,7 +18,7 @@ public class SeaRocksTests
     public void EachStandsWholeAndNoHigherThanItsForm([ValueSource(nameof(Forms))] SeaRockForm form, [Values(3, 14, 29)] int seed)
     {
         var rock = Of(form, seed);
-        float high = rock.levels[0].corners.Max(c => c.at.y), most = SeaRockForms.HighOf(form).most * (form == SeaRockForm.Shelf ? 1.6f : 1.12f) + (form == SeaRockForm.BushSlab ? 2.4f : 0.6f);
+        float high = rock.levels[0].corners.Max(c => c.at.y), most = SeaRockForms.HighOf(form).most * (form == SeaRockForm.Shelf ? 1.7f : 1.12f) + (form == SeaRockForm.BushSlab ? 2.4f : 0.6f);
         Assert.Greater(high, rock.top * 0.55f, "it stands as high as it should");
         Assert.Less(high, most);
         Assert.Greater(rock.levels[0].tris.Length, rock.levels[1].tris.Length);
@@ -29,6 +29,16 @@ public class SeaRocksTests
             Assert.Less(level.corners.Length, CliffPacked.MostCorners);
             Assert.IsTrue(level.corners.All(c => !float.IsNaN(c.at.x + c.at.y + c.at.z)));
         }
+    }
+
+    [Test]
+    public void NoneLosesItsHeadToABrokenNeck([ValueSource(nameof(Forms))] SeaRockForm form)
+    {
+        System.Threading.Tasks.Parallel.For(100, 140, seed =>
+        {
+            var rock = new SeaRockMade(form, (SeaStone)(seed % SeaStones.Count), seed);
+            for (int level = 0; level < SeaRockMade.Levels; level++) Assert.Greater(rock.levels[level].corners.Max(c => c.at.y), rock.top * (form == SeaRockForm.Shelf ? 0.55f : 0.78f), $"{form} {seed} level {level}");
+        });
     }
 
     static float[] Outline(SeaRockMade rock)

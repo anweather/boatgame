@@ -1,0 +1,10 @@
+{
+ "brief": 575,
+ "branch": "feature/rocks-at-sea",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/looks/rocks-at-sea/1-rocks-noon.jpg", "docs/research/looks/rocks-at-sea/6-the-arch.jpg", "docs/research/looks/rocks-at-sea/5-seals-mast-fisher-night.jpg"],
+ "wrong": ["nobody has seen it in Unity and no frame is measured; the white water could sink under the sea's mesh there", "the low shelf has no outline from afar: a thread of white at 190 m, nothing at 400 m", "the fisher is a plain figure of the building kit, not one of the game's people", "a hail is a raised hand; a voice does nothing", "the new sounds were judged by numbers, not listened to"],
+ "next": ["the PC sails past an arch and a shelf with -sea-on-the-way -dark-nights, looks at the white water from the deck and measures a frame", "one of the game's people for the fisher"],
+ "ask": "Should home's people say the tall rocks' names from the first time they tell a way, or only once the crew has sailed past the rock?"
+}
