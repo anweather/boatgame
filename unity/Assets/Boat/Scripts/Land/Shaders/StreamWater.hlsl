@@ -10,14 +10,18 @@ struct StreamFlow
     float deep, share, high, hump, quick, seen;
 };
 
-float StreamSwell(float2 p)
+float3 StreamSloped(float2 p)
 {
-    return Noise(p * float2(2.6, 1.15)) * 0.5 + Noise(p * float2(6.1, 2.9) + 7.0) * 0.32 + Noise(p * float2(12.0, 7.2) + 3.0) * 0.18;
+    float2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+    float a = Hash(i), b = Hash(i + float2(1.0, 0.0)), c = Hash(i + float2(0.0, 1.0)), d = Hash(i + 1.0), both = a - b - c + d;
+    return float3(a + (b - a) * u.x + (c - a) * u.y + both * u.x * u.y, du * (float2(b - a, c - a) + both * u.yx));
 }
 
-float StreamSwelled(float2 a, float2 b, float share)
+float3 StreamSwell(float2 p, float blur)
 {
-    return lerp(StreamSwell(a), StreamSwell(b), share);
+    float3 broad = StreamSloped(p * float2(2.6, 1.15)), middle = StreamSloped(p * float2(6.1, 2.9) + 7.0), small_ = StreamSloped(p * float2(12.0, 7.2) + 3.0);
+    float2 holds = saturate(1.0 - blur * float2(1.5, 3.2));
+    return float3(broad.x * 0.5 + middle.x * 0.32 + small_.x * 0.18, broad.yz * float2(1.3, 0.575) + middle.yz * float2(1.952, 0.928) * holds.x + small_.yz * float2(2.16, 1.296) * holds.y);
 }
 
 StreamFlow StreamFlows(StreamHere here, float2 q, float pixel, float clock)
@@ -38,26 +42,45 @@ StreamFlow StreamFlows(StreamHere here, float2 q, float pixel, float clock)
     f.moved = f.still - float2(0.0, gone * first);
     f.movedNext = f.still - float2(0.0, gone * second) + 31.7;
     f.seen = saturate(1.35 - pixel * 3.2) * abs(even * 2.0 - 1.0);
-    float step_ = 0.04 + pixel * 0.5, rough = lerp(0.1, 0.17, f.quick);
-    f.high = StreamSwelled(f.moved, f.movedNext, f.share);
-    float2 aside = float2(step_, 0.0), onward = float2(0.0, step_);
-    float beside = StreamSwelled(f.moved + aside, f.movedNext + aside, f.share), below = StreamSwelled(f.moved + onward, f.movedNext + onward, f.share);
-    float2 lean = float2(beside - f.high, below - f.high) / step_ * rough * f.seen;
-    f.hump = Noise(f.still * float2(2.1, 1.6));
-    lean += float2(Noise((f.still + float2(0.07, 0.0)) * float2(2.1, 1.6)) - f.hump, Noise((f.still + float2(0.0, 0.07)) * float2(2.1, 1.6)) - f.hump) / 0.07 * 0.1 * f.quick * f.seen;
+    float2 lean = float2(0.0, 0.0);
+    f.high = f.hump = 0.5;
+    [branch] if (f.seen > 0.0)
+    {
+        float3 swell = lerp(StreamSwell(f.moved, 0.04 + pixel * 0.5), StreamSwell(f.movedNext, 0.04 + pixel * 0.5), f.share), hump = StreamSloped(f.still * float2(2.1, 1.6));
+        f.high = swell.x;
+        f.hump = hump.x;
+        lean = (swell.yz * lerp(0.1, 0.17, f.quick) + hump.yz * float2(0.21, 0.16) * f.quick) * f.seen;
+    }
     f.lean = (float2(ahead.y, -ahead.x) * lean.x + ahead * lean.y) * smoothstep(0.0, 0.05, f.deep);
     return f;
 }
 
-void StreamStones(inout half3 color, inout float2 lean, float2 q, half3 stone, float size, float salt, float share, float pixel)
+struct StreamStone
 {
+    float4 on;
     float tint;
-    float4 on = TroddenPebbles(q, size, salt, share, pixel, tint);
-    float kind = frac(tint * 7.3);
-    half3 own = stone * lerp(0.72, 1.3, tint) * (kind < 0.16 ? half3(0.62, 0.6, 0.6) : lerp(half3(1.05, 1.0, 0.92), half3(0.95, 1.0, 1.04), kind));
-    color *= 1.0 - 0.45 * on.y * (1.0 - on.x);
-    color = lerp(color, own, on.x);
-    lean = lerp(lean, on.zw * 1.25, on.x);
+};
+
+StreamStone StreamStoneAt(float2 q, float size, float salt, float share, float pixel, inout float open)
+{
+    StreamStone s;
+    s.on = float4(0.0, 0.0, 0.0, 0.0);
+    s.tint = 0.0;
+    [branch] if (open > 0.0 && pixel < size * 0.75)
+    {
+        float2 p = TroddenTurned(q, float2(0.8, 0.6)) / size + salt, cell = floor(p);
+        [branch] if (TroddenHash(cell + 3.7) <= share) s.on = TroddenPebbles(q, size, salt, share, pixel, s.tint);
+        open = s.on.x >= 1.0 ? 0.0 : open;
+    }
+    return s;
+}
+
+void StreamLaid(inout half3 color, inout float2 lean, half3 stone, StreamStone s)
+{
+    float kind = frac(s.tint * 7.3);
+    half3 own = stone * lerp(0.72, 1.3, s.tint) * (kind < 0.16 ? half3(0.62, 0.6, 0.6) : lerp(half3(1.05, 1.0, 0.92), half3(0.95, 1.0, 1.04), kind));
+    color = lerp(color * (1.0 - 0.45 * s.on.y * (1.0 - s.on.x)), own, s.on.x);
+    lean = lerp(lean, s.on.zw * 1.25, s.on.x);
 }
 
 half3 StreamBed(float2 q, StreamHere here, float quick, float pixel, out float2 lean)
@@ -67,10 +90,13 @@ half3 StreamBed(float2 q, StreamHere here, float quick, float pixel, out float2 
     half3 stone = _StreamGravel.rgb * lerp(0.9, 1.08, broad);
     half3 color = stone * (0.7 + 0.2 * middle + 0.25 * lerp(0.5, fine, saturate(1.5 - pixel * 16.0)));
     lean = float2(0.0, 0.0);
-    StreamStones(color, lean, q, stone, 0.055, 37.0, 0.85, pixel);
-    StreamStones(color, lean, q + 0.31, stone, 0.1, 29.0, 0.75, pixel);
-    StreamStones(color, lean, q, stone, 0.2, 17.0, 0.25 + 0.45 * washed, pixel);
-    StreamStones(color, lean, q + 0.7, stone, 0.42, 5.0, 0.03 + 0.34 * washed * washed, pixel);
+    float open = 1.0;
+    StreamStone boulder = StreamStoneAt(q + 0.7, 0.42, 5.0, 0.03 + 0.34 * washed * washed, pixel, open), cobble = StreamStoneAt(q, 0.2, 17.0, 0.25 + 0.45 * washed, pixel, open);
+    StreamStone pebble = StreamStoneAt(q + 0.31, 0.1, 29.0, 0.75, pixel, open), grit = StreamStoneAt(q, 0.055, 37.0, 0.85, pixel, open);
+    StreamLaid(color, lean, stone, grit);
+    StreamLaid(color, lean, stone, pebble);
+    StreamLaid(color, lean, stone, cobble);
+    StreamLaid(color, lean, stone, boulder);
     float wet = smoothstep(-0.55, 0.0, here.within + (middle - 0.5) * 0.35);
     color *= lerp(half3(1.0, 1.0, 1.0), half3(0.8, 0.77, 0.69), wet);
     float weed = smoothstep(0.55, 0.8, broad * 0.6 + middle * 0.4) * smoothstep(0.1, 0.7, here.within) * (1.0 - quick);
@@ -80,10 +106,12 @@ half3 StreamBed(float2 q, StreamHere here, float quick, float pixel, out float2 
 
 float StreamTufts(float2 q, StreamHere here, float pixel)
 {
+    float seen = TroddenSeen(0.2, pixel), bare = saturate((1.0 - here.gravel * 1.25 + here.ragged.x) * 1.5) * saturate(-here.within * 2.0 - 0.3);
+    [branch] if (seen * bare <= 0.0) return 0.0;
     float clumped = smoothstep(0.42, 0.7, Noise(q * 0.8 + 31.0) * 0.6 + Noise(q * 2.3 + 8.0) * 0.4);
-    float thin = saturate((1.0 - here.gravel * 1.25 + here.ragged.x) * 1.5) * saturate(-here.within * 2.0 - 0.3) * lerp(0.12, 1.0, clumped);
+    float thin = bare * lerp(0.12, 1.0, clumped);
     float tufts = max(FloorTufts(q, 0.24, 0.7, thin * thin, pixel), max(FloorTufts(q + 0.37, 0.15, 2.1, thin * thin, pixel), FloorTufts(q + 0.71, 0.34, 4.0, thin * thin * 0.8, pixel)));
-    return tufts * TroddenSeen(0.2, pixel);
+    return tufts * seen;
 }
 
 half3 StreamOver(half3 bed, StreamHere here, StreamFlow f, float3 view, float3 sun, half3 light, half3 sky)
@@ -100,10 +128,11 @@ half3 StreamOver(half3 bed, StreamHere here, StreamFlow f, float3 view, float3 s
     float facing = saturate(dot(-view, n)), mirrors = min(0.03 + 0.97 * pow(1.0 - facing, 4.0), 0.72) * smoothstep(0.0, 0.06, f.deep);
     half3 mirrored = SampleSH(bounced) * lerp(0.62, 1.15, smoothstep(0.0, 0.35, bounced.y));
     half3 c = lerp(seen, mirrored, mirrors) + light * pow(saturate(dot(bounced, sun)), 420.0) * 1.4 * f.seen * smoothstep(0.0, 0.05, f.deep);
+    float breaks = f.quick * smoothstep(0.5, 0.85, f.hump);
+    [branch] if (breaks <= 0.02) return c;
     float2 stretch = float2(5.4, 2.1);
     float torn = lerp(Noise(f.moved * stretch) * 0.6 + Noise(f.moved * stretch * 3.1 + 5.0) * 0.4, Noise(f.movedNext * stretch) * 0.6 + Noise(f.movedNext * stretch * 3.1 + 5.0) * 0.4, f.share);
     float lace = lerp(0.5, lerp(Noise(f.moved * float2(27.0, 17.0)), Noise(f.movedNext * float2(27.0, 17.0)), f.share), f.seen);
-    float breaks = f.quick * smoothstep(0.5, 0.85, f.hump);
     float white = smoothstep(0.95 - 0.45 * breaks, 1.2 - 0.45 * breaks, torn + 0.3 + 0.4 * (lace - 0.5)) * breaks * lace;
     return lerp(c, half3(0.8, 0.84, 0.84) * (sky * 0.9 + light * 0.5), saturate(white) * smoothstep(0.02, 0.08, f.deep));
 }

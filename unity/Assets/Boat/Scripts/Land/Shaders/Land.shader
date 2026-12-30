@@ -602,11 +602,15 @@ Shader "Boat/Land"
                     patchy = Noise(q * 0.06);
                 }
 
+                bool streamAlone = false;
+                #if defined(GRAVEL_STREAMS)
+                streamAlone = streamShare > 0.995 && !walkedOn && stream.within > -0.15 && _Wet <= 0.0;
+                #endif
                 float kept = 0.0;
                 float since = -1.0;
                 bool bedAlone = allBeach && overSea < 0.0, wetNear = !bedAlone && WetSandNear(p.xz), longDry = false;
                 [branch] if (wetNear) longDry = WetSandLongDry(p.xz);
-                [branch] if (wetNear && !longDry)
+                [branch] if (wetNear && !longDry && !streamAlone)
                 {
                     float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
                         + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
@@ -643,7 +647,7 @@ Shader "Boat/Land"
 
                 half3 color = _Sand.rgb;
                 SandShape sandShape = (SandShape)0;
-                [branch] if (!allBeach)
+                [branch] if (!allBeach && !streamAlone)
                 {
                     color = _Sand.rgb * (0.86 + 0.24 * rough);
                     sandShape = SandShapeAt(q, sandAbove, sandAboveStep, 0.75 + 0.25 * patchy);
@@ -677,7 +681,7 @@ Shader "Boat/Land"
                     float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
                     color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 }
-                [branch] if (_MadeLook > 0.0)
+                [branch] if (_MadeLook > 0.0 && !streamAlone)
                 {
                     half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
                     madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
@@ -691,7 +695,7 @@ Shader "Boat/Land"
                     [branch] if (scrub > 0.01) color = HillScrub(color, q, upright, scrub);
                 }
                 float hillside = (1.0 - stone) * (1.0 - water) * smoothstep(1.6, 3.2, p.y) * step(upright, HillFrom);
-                [branch] if (hillside > 0.0 && !allBeach) color = HillWorn(color, q, p.y, n, upright, hillside);
+                [branch] if (hillside > 0.0 && !allBeach && !streamAlone) color = HillWorn(color, q, p.y, n, upright, hillside);
                 [branch] if (stone > 0.5) color = StoneWorn(color, float3(qm.x, p.y, qm.y), input.fromEye, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
                 [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
