@@ -110,7 +110,7 @@ public sealed partial class RiverRaisingStep
         g.life = making.Result.things.life;
         RiverHeard.Tell(GorgeRaisingStep.KeyOf(island), new RiverHeard(g.land, g.life), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
         var (made, centre) = (making.Result, island.Centre);
-        g.growing = LowWork.OutOfSight(() => GrownAt(made, centre));
+        g.growing = LowWork.First(() => GrownAt(made, centre));
         while (!g.growing.IsCompleted) yield return null;
         if (g.growing.IsFaulted)
         {
