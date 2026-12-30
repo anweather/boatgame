@@ -169,6 +169,7 @@ public sealed partial class Walk
             LaysTheHands();
             Goes(board);
             if (Meets(Kind.Sees, "the board with its tokens")) Passes(Reads);
+            if (Hens()) continue;
             if (sleeps && Dark)
             {
                 Goes(fire);

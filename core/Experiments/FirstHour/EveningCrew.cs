@@ -12,7 +12,7 @@ public sealed class EveningCrew
     sealed class One
     {
         public int who, hen = -1, frights;
-        public Vector2 at, goal;
+        public Vector2 at, goal, was;
         public bool lamp, gone, here = true;
         public float waits, pace;
         public List<Vector2> way;
@@ -31,6 +31,7 @@ public sealed class EveningCrew
     double world;
     int toldTo = -1, frights;
 
+    public bool acts = true;
     public readonly List<string> book = new();
     public readonly List<double> moments = new();
     public HensOutSaid Friend { get; private set; } = new();
@@ -65,6 +66,25 @@ public sealed class EveningCrew
         (beasts, rule) = (next, next.HensOut);
     }
 
+    public IEnumerable<(int who, Vector2 at, float turn, bool lamp)> Where(double now)
+    {
+        foreach (var p in all)
+        {
+            var to = p.at - p.was;
+            if (p.pace < 0.8f || to.sqrMagnitude < 1e-4f)
+                foreach (var h in rule.said.hens)
+                    if (h.Out && (h.At(now) - p.at).magnitude is > 0.1f and < 9f) to = h.At(now) - p.at;
+            yield return (p.who, p.at, Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg, p.lamp && p.stood == null);
+        }
+    }
+
+    public Vector2 Middle => all[0].at;
+
+    public void Stands(Vector2 at)
+    {
+        foreach (var p in all) (p.at, p.goal, p.pace, p.waits) = (beasts.big.Nearest(at), at, 1f, 0f);
+    }
+
     public void Plays(double fromWorld, float fromT, double most)
     {
         double from = world = fromWorld;
@@ -76,7 +96,7 @@ public sealed class EveningCrew
         world = now;
         Arrives(ComesAt);
         var was = Array.ConvertAll(rule.said.hens, h => h.does);
-        if (rule.said.evening == HensEvening.Out) foreach (var p in all) if (p.here) Acts(p);
+        if (acts && rule.said.evening == HensEvening.Out) foreach (var p in all) if (p.here) Acts(p);
         crew.Clear();
         lights.Clear();
         foreach (var p in all)
@@ -138,7 +158,7 @@ public sealed class EveningCrew
             p.way?.RemoveAt(0);
         }
         float left = pace * HensOut.Tick;
-        var was = p.at;
+        var was = p.was = p.at;
         while (p.way != null && p.way.Count > 0 && left > 0f)
         {
             float d = (p.way[0] - p.at).magnitude;
