@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class RiverLand
 {
-    public const float Reach = 26f, Cell = 6f, Marked = Reach + 2f * Cell, FillCell = 8f, Bar = 0.6f, OverTheSea = 0.05f, WallFrom = 6f, WallBegins = 1f, WallStands = 7f;
+    public const float Reach = 26f, Cell = 6f, Marked = Reach + 2f * Cell, FillCell = 8f, Bar = 0.6f, OverTheSea = 0.05f, FillsDown = 80f, WallFrom = 6f, WallBegins = 1f, WallStands = 7f;
     const int EveryStation = 3;
 
     public readonly int seed;
@@ -51,10 +51,7 @@ public sealed partial class RiverLand
         var size = high + Vector2.one * slopes - fillFrom;
         (fillWide, fillDeep) = ((int)(size.x / FillCell) + 2, (int)(size.y / FillCell) + 2);
         fill = new float[fillWide * fillDeep];
-        GridRows.Each(fillDeep, j =>
-        {
-            for (int i = 0; i < fillWide; i++) fill[j * fillWide + i] = Filled(fillFrom + new Vector2(i, j) * FillCell);
-        });
+        GridRows.Each(fillDeep, Filled);
     }
 
     public IEnumerable<RiverFall> EveryFall
@@ -97,11 +94,22 @@ public sealed partial class RiverLand
         return all;
     }
 
-    float Filled(Vector2 p)
+    void Filled(int j)
     {
-        float most = -1000f;
-        foreach (var s in sources) most = Mathf.Max(most, s.high - s.slope * Mathf.Max((p - s.at).magnitude - 7f, 0f));
-        return most;
+        float y = fillFrom.y + j * FillCell;
+        for (int i = 0; i < fillWide; i++) fill[j * fillWide + i] = -1000f;
+        foreach (var s in sources)
+        {
+            float round = (s.high + FillsDown) / s.slope + 7f, off = y - s.at.y;
+            if (Mathf.Abs(off) > round) continue;
+            float half = Mathf.Sqrt(round * round - off * off);
+            int last = Mathf.Min(Down((s.at.x + half - fillFrom.x) / FillCell) + 1, fillWide - 1);
+            for (int i = Mathf.Max(Down((s.at.x - half - fillFrom.x) / FillCell), 0); i <= last; i++)
+            {
+                float across = fillFrom.x + i * FillCell - s.at.x;
+                fill[j * fillWide + i] = Mathf.Max(fill[j * fillWide + i], s.high - s.slope * Mathf.Max(Mathf.Sqrt(across * across + off * off) - 7f, 0f));
+            }
+        }
     }
 
     float FillAt(Vector2 p)

@@ -194,6 +194,15 @@ public class IslandRiversTests
         Assert.That((things.life.Trout(0).at - one.home).magnitude, Is.LessThan(0.5f), "and comes back");
     }
 
+    [TestCase(4, 539033520)]
+    [TestCase(8, 536018992)]
+    public void WhatIsLeftOfALineIsARiverAndNotAnInletOfTheSea(int world, int key)
+    {
+        var land = Laid(world, key)?.land;
+        if (land == null) return;
+        foreach (var course in land.courses) Assert.That(course.steps[0].level, Is.GreaterThanOrEqualTo(IslandRivers.LeastDrop));
+    }
+
     [Test]
     public void WhereNothingWouldLiveAtTheWaterThereIsNoRiver()
     {
