@@ -751,6 +751,7 @@ public class SaveGameTests
             Assert.AreEqual(Json.Write(Expected(v)), snapshot, $"v{v}: the game it held");
             Assert.AreEqual(v, read.version);
             Assert.AreEqual(v >= 9, read.TorchesSaved, $"v{v}");
+            Assert.AreEqual(v >= 47, read.LampSaved, $"v{v}: the camp's lamp stays where it hangs");
             Assert.AreEqual(v >= 10, read.MouldsSaved, $"v{v}");
             Assert.AreEqual(v >= 11, read.TimberSaved, $"v{v}");
             if (v == SaveGame.Version) Assert.AreEqual(old, snapshot, "today's save reads and writes back the same text");

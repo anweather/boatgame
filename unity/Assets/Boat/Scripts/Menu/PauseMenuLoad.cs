@@ -205,7 +205,7 @@ public partial class PauseMenu
         }
         LoadBoats(save);
         BoatRailPeg.Load(save.railPegs);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved, save.LampSaved, save.version < SaveGame.Version);
         yield return null;
 
         var s = Sailor.Mine;

@@ -477,6 +477,7 @@ public partial class LooseThings : MonoBehaviour
         var cam = Camera.main;
         bool keeper = Keeper;
         if (keeper) Flax.Prune();
+        if (keeper) OutOfTheRisen();
         for (int i = 0; i < All.Count; i++)
         {
             var x = All[i];
