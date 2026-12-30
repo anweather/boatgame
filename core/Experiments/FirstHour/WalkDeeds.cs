@@ -234,13 +234,14 @@ public sealed partial class Walk
         if (ask == null || HandAsks.PersonOf(ask) is not (>= 0 and var who)) return false;
         var n = alive.life.Now(alive.life.people[who], Seconds);
         if (!n.seen || TalkShown.MoodOf(n, false, false) == TalkMood.Asleep) return false;
-        Goes(PlaceOf(who));
+        var asked = PlaceOf(who);
+        Goes(asked);
         Passes(15.0);
         if (!Do(TradeAct.Hand, HomeSea.Home, ask.id).done) return false;
         Meets(Kind.Does, "a job out of somebody's own hand: a torch lit at the fire");
         Goes(fire);
         Passes(30.0);
-        Goes(PlaceOf(who));
+        Goes(asked);
         asks.hands.Give(who, Wanted(ask).what, world, world);
         Paid(ask);
         return true;

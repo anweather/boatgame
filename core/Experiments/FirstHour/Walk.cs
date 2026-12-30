@@ -226,6 +226,7 @@ public sealed partial class Walk
         for (int k = 0; k < 40 && (PlaceOf(who) - at).magnitude > 3f && !Over; k++)
         {
             var to = PlaceOf(who);
+            if (!alive.life.Now(alive.life.people[who], Seconds).seen) return false;
             Goes(at + (to - at) * Mathf.Min(1f, 4f / (to - at).magnitude));
         }
         answered.Add(who * 64 + alive.day);
