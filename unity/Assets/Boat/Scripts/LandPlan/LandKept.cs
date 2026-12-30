@@ -73,6 +73,19 @@ public sealed class LandKept : ILandKept
         }
     }
 
+    public List<(string part, int bytes)> Weighed()
+    {
+        lock (gate)
+        {
+            if (print == null) return new List<(string, int)>();
+            Open();
+            var all = new List<(string, int)>();
+            if (parts != null)
+                foreach (var (part, where) in parts) all.Add((part, where.count));
+            return all;
+        }
+    }
+
     public void LetGo()
     {
         lock (gate) (file, parts) = (null, null);

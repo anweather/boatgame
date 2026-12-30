@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock) and of the islands near it (IslandCache/<the code's print>), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder, as often as a start still works something out, so that a player's first works out nothing. Run after build.mjs and before release.mjs, on each platform for its own build (on the Mac with the shaders' texts for its driver, driver-texts.mjs): the files are named by the build's own code, so another build's are not found and are worked out as before.
+// The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock), of the islands near it (IslandCache/<the code's print>) and all of the first two a crew comes to (-keep-first-islands, brief 572: 4 MB), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder, as often as a start still works something out, so that a player's first works out nothing. Run after build.mjs and before release.mjs, on each platform for its own build (on the Mac with the shaders' texts for its driver, driver-texts.mjs): the files are named by the build's own code, so another build's are not found and are worked out as before.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -39,7 +39,11 @@ export const islesIn = (kept) => (!existsSync(kept) ? [] : readdirSync(kept, { w
 const said = (files) => files.map((f) => `${f.name} ${f.size}`).join('\n');
 const whole = (files) => files.length > 0 && files.every((f) => f.name.endsWith(ending));
 
+export const FirstIslands = 2;
+
 export const homeStands = (log) => existsSync(log) && /ISLAND RAISED High/.test(readFileSync(log, 'utf8'));
+
+export const firstIslandsKept = (log) => existsSync(log) && /ISLANDS kept ahead/.test(readFileSync(log, 'utf8'));
 
 async function written({ game, cache, kept, stands, quietMs, mostMs }) {
   const from = Date.now();
@@ -197,8 +201,8 @@ async function main(args) {
     console.log(`${cities.length} cities, ${files.length} files, ${sizeOf(files)} MB, in ${shipped} and ${shapesIn(shipped)}, in ${Math.round(tookMs / 1000)} s`);
     return;
   }
-  const start = () => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-logFile', log]), { game: exe }); };
-  const { files, tookMs } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log) });
+  const start = () => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-keep-first-islands', String(FirstIslands), '-logFile', log]), { game: exe }); };
+  const { files, tookMs } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log) && firstIslandsKept(log) });
   rmSync(log, { force: true });
   if (process.platform === 'darwin') console.log(shippedSaid(await shipTexts(build)));
   signs();

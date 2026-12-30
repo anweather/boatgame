@@ -1230,6 +1230,8 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
+    public IslandPlan WholeOf(int worldSeed, PlacedIsland p) => Make(Of(worldSeed), p);
+
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);

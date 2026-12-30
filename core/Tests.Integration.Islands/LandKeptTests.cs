@@ -5,7 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// An island kept on the disk is the island made (brief 572, LandKept): numbers packed by their neighbours come back bit for bit, the strange ones too; a small and a big island read from their files are in every number what they were made as; a part changed on the disk is made again and the others are still read; another version's file is not found; and of more than the disk is let hold the one longest not visited goes first.
+// An island kept on the disk is the island made (brief 572, LandKept): numbers packed by their neighbours come back bit for bit, the strange ones too; a small and a big island read from their files are in every number what they were made as; a part changed on the disk is made again and the others are still read; another version's file is not found; of more than the disk is let hold the one longest not visited goes first; and an island made with the build is read by the player from there, with nothing left to work out.
 [NonParallelizable, Property("Alone", "puts its own islands' world and folder in place and turns the islands' own plants on, which every island fixture reads")]
 public class LandKeptTests
 {
@@ -30,7 +30,7 @@ public class LandKeptTests
     public void AsItWas()
     {
         WorkKept.CodeFrom(null);
-        (RockKept.Folder, RockKept.Now) = (null, null);
+        (RockKept.Folder, RockKept.Shipped, RockKept.Now) = (null, null, null);
         MadeIslands.Stop();
         IslandWorld.Use(before);
         IslandPlantsSwitch.On = planted;
@@ -77,6 +77,20 @@ public class LandKeptTests
         var seen = Directory.GetFiles(folder).ToDictionary(f => f, File.ReadAllBytes);
         Assert.That(Printed(Made(key)), Is.EqualTo(written));
         Assert.That(Directory.GetFiles(folder).All(f => seen.TryGetValue(f, out var was) && was.SequenceEqual(File.ReadAllBytes(f))), Is.True, "the second time nothing was left to write");
+        Assert.That(RockKept.Refused, Is.Zero, RockKept.LastRefusal);
+    }
+
+    [Test]
+    public void TheFirstIslandsMadeWithTheBuildAreNotMadeByThePlayer()
+    {
+        var source = MadeIslands.Use();
+        source.Warms = true;
+        var first = FirstIslandsKept.Nearest(source, Seed, 2);
+        FirstIslandsKept.Keep(source, Seed, first);
+        TestContext.Out?.WriteLine($"{Directory.GetFiles(folder).Sum(f => new FileInfo(f).Length) / 1048576.0:0.0} MB for {string.Join(" and ", first.Select(p => $"{p.recipe.biome.id} {p.key}"))}");
+        (RockKept.Shipped, RockKept.Folder) = (folder, folder + "-the-players");
+        foreach (var p in first) Made(p.key);
+        Assert.That(Directory.Exists(RockKept.Folder), Is.False, "something was still worked out");
         Assert.That(RockKept.Refused, Is.Zero, RockKept.LastRefusal);
     }
 

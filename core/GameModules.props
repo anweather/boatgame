@@ -2808,6 +2808,7 @@
     <GameModuleFile Include="$(Game)City/Game/WordsLaid.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsRoom.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WorldPrint.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/FirstIslandsKept.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/YardTold.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Look/BrinePans.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CapsAbove.cs"                               Module="city" />

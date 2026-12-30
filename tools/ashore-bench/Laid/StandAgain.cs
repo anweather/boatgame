@@ -63,7 +63,9 @@ public static partial class StandWait
             {
                 var (island, rows) = MadeOnce(seed, int.Parse(key));
                 made.Add(rows);
+                double written = Now;
                 if (k == 0) Settled(island);
+                if (k == 0) rows.Add(("the near rock made and all written, once it stands", Now - written));
                 RaisingStep.TakeAllBack(island);
             }
             foreach (var (name, _) in made[0])
