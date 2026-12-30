@@ -237,7 +237,7 @@ public static class Program
 
     static object FlamesSaid(string folder, Scene scene, Vector3 eye, bool soft, float t)
     {
-        var fires = scene.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => (at: l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f), size: l.size / 1.5f / GatheringWide)).Select(f => (f.at, f.size, smoke: 1f)).Concat(scene.fires.Select(f => (at: f.at - Vector3.up * (BedUp * f.size), f.size, f.smoke))).OrderByDescending(f => (f.at - eye).sqrMagnitude).ToList();
+        var fires = scene.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => (at: l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f), size: l.size / 1.5f / GatheringWide)).Select(f => (f.at, f.size, smoke: 1f, hiss: 0f)).Concat(scene.fires.Select(f => (at: f.at - Vector3.up * (BedUp * f.size), f.size, f.smoke, f.hiss))).OrderByDescending(f => (f.at - eye).sqrMagnitude).ToList();
         var said = new List<object>();
         var cards = new List<HearthFlames.Card>();
         foreach (HearthFlames.Kind kind in Enum.GetValues(typeof(HearthFlames.Kind)))
@@ -246,11 +246,11 @@ public static class Program
             int count = 0;
             using var corners = new BinaryWriter(File.Create(Path.Combine(folder, name + ".bin")));
             using var faces = new BinaryWriter(File.Create(Path.Combine(folder, name + "-tris.bin")));
-            foreach (var (at, size, smoke) in fires)
+            foreach (var (at, size, smoke, hiss) in fires)
             {
                 var bed = at + Vector3.up * (BedUp * size);
                 if (size <= 0.02f && kind != HearthFlames.Kind.Smoke) continue;
-                if (soft) HearthFlames.At(cards, bed, Mathf.Max(size, kind == HearthFlames.Kind.Smoke ? 0.22f : 0f), t, 7, new Vector2(0.25f, 0.1f));
+                if (soft) HearthFlames.At(cards, bed, Mathf.Max(size, kind == HearthFlames.Kind.Smoke ? 0.24f * (1f + hiss) : 0f), t, 7, new Vector2(0.25f, 0.1f));
                 else HearthFlames.OfTheGame(cards, bed, size, t, 7);
                 foreach (var c in cards.Where(c => c.kind == kind && c.bright > 0f).OrderByDescending(c => (c.foot - eye).sqrMagnitude))
                 {
@@ -259,7 +259,7 @@ public static class Program
                     {
                         float u = k % 2, v = k / 2;
                         var p = c.foot + side * ((u - 0.5f) * c.wide) + up * (v * c.high);
-                        var colour = kind == HearthFlames.Kind.Smoke ? new Color(0.55f, 0.53f, 0.5f, 0.42f * Mathf.Min(1.6f, smoke) * c.bright) : kind == HearthFlames.Kind.Spark ? new Color(1f, 0.62f, 0.24f, c.bright) : new Color(1f, 1f, 1f, c.bright);
+                        var colour = kind == HearthFlames.Kind.Smoke ? Color.Lerp(new Color(0.55f, 0.53f, 0.5f, 0.42f * Mathf.Min(1.6f, smoke) * c.bright), new Color(0.78f, 0.79f, 0.82f, Mathf.Min(0.9f, 1.1f * smoke * c.bright)), hiss) : kind == HearthFlames.Kind.Spark ? new Color(1f, 0.62f, 0.24f, c.bright) : new Color(1f, 1f, 1f, c.bright);
                         foreach (float f in new[] { p.x, p.y, p.z, colour.r, colour.g, colour.b, colour.a, u, v, c.seed, c.age }) corners.Write(f);
                     }
                     foreach (int i in new[] { 0, 2, 1, 1, 2, 3 }) faces.Write(count * 4 + i);

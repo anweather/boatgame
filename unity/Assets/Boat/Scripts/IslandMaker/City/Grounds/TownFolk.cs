@@ -41,6 +41,8 @@ public sealed class TownPerson
     }
 
     public bool Walks => path != null;
+
+    public TownPerson As(PlacePerson other) => new(other, path, along) { does = does, visit = visit, rain = rain, dry = dry };
 }
 
 public sealed class TownStart

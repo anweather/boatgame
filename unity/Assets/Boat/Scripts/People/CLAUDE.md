@@ -73,6 +73,17 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - **The villages' own people:** `../IslandMaker/City/Grounds/OrdinaryDay` (dawn, noon, supper; one line in `PlaceList`: `Peopled()`), standing where `StandingRoom` says. Counted and looked at with `village-folk <key>`, `village-folk eyes <key>` of `core/Islands`.
 - **Seen by** `BENCH_SHOWER=<seconds since the first drop>` (`BENCH_SHOWER_ENDS`) of the ashore bench, `BENCH_CLOTHES=1` of the kit bench, `making/city_sheet.py`'s `act=<name>=<wind>=<build>`. **Held by** `PeopleInRainTests`, `UnderCoverTests`, `StallClothTests`, `OrdinaryDayTests`.
 
+## The villages' supper and their rain (#595, `-city-clothes`)
+
+- **Who, where, when:** `OrdinaryDay` (`../IslandMaker/City/Grounds/`) seats a ring round a fire, a household round a cloth or, where `Peopled(longTable: true)`, a long table (`Supper`), and says when each comes from their door and goes in (`TownVisit`); `RainRuns` says where each runs in the rain, over any floor (`IUnderfoot`: `StandingRoom` for a village's plan, `TownWalkedKept.Underfoot` for any kept town), by `FootWays`.
+- **All of it is in the town's file** (`TownFolkKept`, `TownKept.Format` 3, the cave's 4): the game never asks a place's `wears` or `lives`, which work the plan out (the tundra: 43 s). After a change to any of it run `town-keep` for that town again.
+- **At a moment:** `../City/Scene/TownMoment` (where, which way, how far on), `SupperFire` (how high it burns, smokes, hisses), `ActsAtSupper.Now` (what the hands do). All from the clock and the rain's beginning, nothing remembered: test them so.
+- **When the rain began** is `RainBegan`'s to say (from the weather itself, the same for everybody), kept a town at a time by `RainWatch`; the great cities go by it too. Never by when one saw it.
+- **Company:** in the great cities `UnderCoverTogether`; somebody within `Beside`.
+- **Drawn by** `../City/Game/SuppersInWorld` (things, light, flames, the crew's bowl: `BowlGiven`). A people's bread and dish: a row in `Resources/CityFolk/suppers.txt`.
+- **No two alike:** a look's dyes come from its city's own cloth (`CityWardrobe.Dyes`), and `FolkCut` picks the one least like the neighbours'.
+- **Seen by** the kit bench with `BENCH_CLOTHES=1`, `BENCH_SHOWER=<seconds>`, `BENCH_SHOWER_ENDS=<seconds>`, `--flames soft,3`; `village-folk <key>` counts, `village-folk supper <key>` says where to stand. **Held by** `TownMomentTests`, `OrdinaryDayTests`, `UnderCoverTests`, `RainAfterTheFirstDayTests`.
+
 ## Making way
 
 Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.

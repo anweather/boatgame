@@ -66,8 +66,17 @@ public sealed class TownFolkShown : MonoBehaviour
     public void Stands(TownStoodOne[] into)
     {
         if (folk == null || !gameObject.activeInHierarchy) return;
-        foreach (var p in folk.standing)
-            if (ids(p, false) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(id, out var one) ? one.turn : turning.TryGetValue(id, out var own) ? own.turn : p.turn, pose = p.pose, tall = p.tall };
+        for (int i = 0; i < folk.standing.Length; i++)
+            if (folk.standing[i] is var p && ids(p, false) is var id && id >= 0 && id < into.Length)
+            {
+                if (dressed != null && i < moments.Count && moments[i].stage != TownStage.There)
+                {
+                    var m = moments[i];
+                    into[id] = new TownStoodOne { here = m.shown > 0.5f && m.stage == TownStage.Waits, at = transform.TransformPoint(m.at), turn = m.turn, pose = PlacePose.Stand, tall = p.tall };
+                    continue;
+                }
+                into[id] = new TownStoodOne { here = true, at = transform.TransformPoint(p.at), turn = lifted.TryGetValue(id, out var one) ? one.turn : turning.TryGetValue(id, out var own) ? own.turn : p.turn, pose = p.pose, tall = p.tall };
+            }
         foreach (var w in walkers)
             if (w.stroll.person.who is var p && ids(p, true) is var id && id >= 0 && id < into.Length) into[id] = new TownStoodOne { here = true, at = w.at.position, turn = w.at.localEulerAngles.y, pose = p.pose, tall = p.tall, walks = true };
     }
@@ -115,11 +124,13 @@ public sealed class TownFolkShown : MonoBehaviour
         var air = TownDressed.Weather;
         var rain = air.rains?.Invoke(middle) ?? RainOver.None;
         float hour = air.hour?.Invoke(middle) ?? 12f, now = Seconds(hour);
+        moments.Clear();
         for (int i = 0; i < folk.those.Length; i++)
         {
             var stood = folk.those[i];
             var p = stood.who;
             var m = TownMoment.Of(stood, world, now, Seconds, rain);
+            moments.Add(m);
             if (Blocks(i) is { } block && block.enabled != (m.stage == TownStage.There)) block.enabled = m.stage == TownStage.There;
             if (m.shown <= 0f) continue;
             solid.Body(transform.TransformPoint(m.at), near, m.stage == TownStage.There && TownFolkMade.Low(p) ? Sitting * p.tall / PlacePerson.Grown : p.tall, p.Young);
@@ -153,6 +164,7 @@ public sealed class TownFolkShown : MonoBehaviour
     static float Seconds(float hour) => TownDressed.Weather.seconds?.Invoke(hour) ?? hour * (float)(GameDay.Seconds / 24.0);
 
     readonly List<CapsuleCollider> blocks = new();
+    readonly List<TownMoment> moments = new();
 
     CapsuleCollider Blocks(int i) => i < blocks.Count ? blocks[i] : null;
 

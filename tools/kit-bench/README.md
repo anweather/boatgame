@@ -44,6 +44,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   (`shower,-12` the first drops), its mats, washing and lid as they then are. The sky, the drops and the wetness stay `--rain`, `--rained` and the light's.
 - `--behind <picture.png>`: the sky bench's picture of the same eye, way and size, laid where nothing of the scene stands.
 - A place with rock of its own (the peak) has it drawn by the game's `BrokenCliff.shader`, lit by the town's lamps, in the finenesses that eye would be shown; its eyes are then given in the place's own height.
+- `BENCH_SHOWER=45` (and `BENCH_SHOWER_ENDS=60`) with `BENCH_CLOTHES=1`: so many seconds since the first drop, its people running, waiting or on their way back (`TownMoment`), its supper fire beaten down (#595). The drops and the wetness stay `--rain` and `--rained`. It prints a `COST` line. A ground that is slow to ask (the tundra) is painted coarser, and says so.
 - `BENCH_CLOTHES=1` before the command: a place's people in their wardrobe's own clothes, as with `-city-clothes` (#578).
 - `--rain now[,x,z]`, `--rained seconds,rain[,dry seconds[,sun,wind]]`, `--clock`, `--lamp-air`, `--wet-lamps`: rain falling and what it has wet
   (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
