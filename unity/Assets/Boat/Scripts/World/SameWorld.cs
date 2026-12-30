@@ -128,8 +128,7 @@ public static class SameWorld
         "gc-slice", "pso-started-again", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "pool-start",
     };
 
-    public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
-    public static readonly string[] ToolOwners = { "measure", "net" };
+    public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" }, ToolOwners = { "measure", "net" };
 
     public const string MadeIslands = "-made-islands";
     public const int MostSaid = 600, NamesSaid = 3;

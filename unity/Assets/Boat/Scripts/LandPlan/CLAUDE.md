@@ -58,7 +58,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   once whoever asks, `Kept`), all of them first and side by side (`FathomAll`); a `Seen` keeps the column last asked (`Column`), so ask down a column,
   not across. Only the 4 m rock is made with the island; the 2 m rock and all solids come after it stands (`../Land/Raising/CliffsLater`).
 - **Long sums kept in files** (#1708): `WorkKept` (what a file is of: the game's code, the switches that shape a world, the world's options, what the
-  sum was given) over `RockKept` (reading and writing them, 200 MB at most): the broken rock, the grown home's ground, palms and shares
+  sum was given) over `RockKept` (reading and writing them, 512 MB at most, the one longest not visited out first): the broken rock, the grown home's ground, palms and shares
   (`HomePlanted`), an island's planting (`IslandPlanting.Kept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
   written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
   that is not code: add it to its print. **With a build:** the first start of a new version makes them all, so ship them: start the build itself once with
@@ -262,3 +262,6 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   **Gotchas:** a course's `plain` keeps the fill steep, without it the wide fill lifts the sea bed: ask for finer banks by `finely`; steep ground near a river is brown earth unless `RiverLand.Rocky` says rock (`FineGround`); a bed below 0.05 lets the sea's surface show through it; a course whose level drops fast must be `plain` or its fill stands as a wall.
   `RiverLand.Reached` says at once where no river is: ask it before anything dear. `RiverJudge` says where a course would heap a bank, leak or cut a ridge, and `IslandRivers` begins it below that; `RiverStrange` is what grows and lives at the strange islands' water. From afar and above every stream is `StreamsFromAfar`'s line, by the share of a grid square it covers.
   `FineArea.alongBanks` splits the fine ground's squares along a bank, not all one way. `docs/research/looks/a-river-to-follow/README.md`.
+- **An island's land in one file** (brief 572): `LandKept`, a file of `RockKept`'s with parts packed and summed each by itself: `Read(part, ...)`, and where there is none make it and `Keep(part, ...)`.
+  `RaisedIsland.Kept` hands it to a step, `MadeIslands.Make` to the worker's stages; whoever has read lets the bytes go (`LetGo`). Keep what a step ends with, not what it goes on to change (plants already set on
+  the rock), and copy a list before it is kept: it is written later. Numbers go through `NumbersPacked`. After a change: `LandKeptTests`, and `ashorelaid.dll stand-print` with and without `--kept` must say the same lines.

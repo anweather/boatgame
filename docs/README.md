@@ -35,6 +35,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
 | `research/speed/stands-sooner/` | An island that stands sooner (brief 561): who waited for whom, each step before and after, what is kept, what stayed in memory, what the PC is to time |
+| `research/speed/kept-on-disk/` | What an island keeps on the disk (brief 572): a second visit in half the time and what each part costs in MB, what is handed over on the game's own thread, the moor's beach and its grass |
 | `research/looks/a-river-to-follow/` | The valley isle's river from its spring to the sea, and rivers for the ordinary islands by the same rules (#1756, briefs 531 and 542): thirteen pictures, what came of it over twenty worlds, the wait, the worst faults |
 | `research/looks/city-of-hulks/` | The city of old ships planned from the water it lies in (#1794, brief 509): its sheet, eight pairs beside today's, how it rides the swell, what the game's world would need to take it |
 | `research/looks/brooks/` | The ordinary islands' small streams as brooks in a notch of their own (#1819, brief 553): thirteen pairs beside today's, six from close by, what is not right |
