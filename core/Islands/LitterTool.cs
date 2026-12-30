@@ -32,7 +32,7 @@ public static class LitterTool
         }
     }
 
-    static string Boat(params string[] parts)
+    public static string Boat(params string[] parts)
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);
         while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People"))) d = d.Parent;

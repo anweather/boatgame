@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // What a hurried passage looks at round one boat (out of Hurrying, #1667, so that a crew parted in two boats has each looked after): the reasons she would stop it for (Why), how near land and other boats are and how fast she may go for them (TopFor), and what was seen last, so that a mast that breaks or water that comes aboard is told from what was there before.
@@ -13,6 +14,7 @@ public sealed class HurryBoat
     public float BoatNear { get; private set; } = float.PositiveInfinity;
 
     Hurry.Why signsNear;
+    Task<Hurry.Why> looking;
     float bilgeLeast = float.PositiveInfinity, nextLook, nextLand, nextDangers;
     readonly HurryWatch.Breaks breaks = new();
     static readonly List<IslandPlan> near = HurryWatch.Near;
@@ -102,13 +104,24 @@ public sealed class HurryBoat
 
     public Hurry.Why Signs(Boat boat)
     {
-        if (!GameClock.Reached(nextLook)) return signsNear;
+        if (looking is { IsCompleted: true })
+        {
+            if (looking.IsFaulted) Debug.LogException(looking.Exception);
+            else signsNear = looking.Result;
+            looking = null;
+        }
+        if (looking != null || !GameClock.Reached(nextLook)) return signsNear;
         nextLook = GameClock.Next(HurryWatch.LooksEvery);
         var sky = theSky;
         var islands = GroundHere.Now;
         int seed = islands != null ? islands.Seed : 1;
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
-        return signsNear = HurryWatch.Signs(seed, at, GameClock.World, Pace.Settings, sky.Here ? sky.HourShift : 0f);
+        double world = GameClock.World;
+        var pace = Pace.Settings;
+        float shift = sky.Here ? sky.HourShift : 0f;
+        if (GameClock.Scripted) return signsNear = HurryWatch.Signs(seed, at, world, pace, shift);
+        looking = LowWork.Run(() => HurryWatch.Signs(seed, at, world, pace, shift));
+        return signsNear;
     }
 
     Hurry.Why DangerAhead(Boat boat)

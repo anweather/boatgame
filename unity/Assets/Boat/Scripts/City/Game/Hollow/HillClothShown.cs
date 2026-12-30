@@ -13,6 +13,8 @@ public sealed class HillClothShown : MonoBehaviour
 
     TableCloth cloth;
     TableCloth.Lying now, next;
+    (long from, TableCloth.Lying now, TableCloth.Lying next) ahead = (long.MinValue, default, default);
+    Task<(long from, TableCloth.Lying now, TableCloth.Lying next)> looking;
     long quarter = long.MinValue;
     int asked;
     Task<Vector2[]> heights;
@@ -47,15 +49,27 @@ public sealed class HillClothShown : MonoBehaviour
             cloth = new TableCloth(sky.seed, centre, Pace.Settings, 0f, Warmth.Latitude(centre.y));
             asked = sky.seed;
             quarter = long.MinValue;
+            ahead.from = long.MinValue;
+            looking?.Wait();
+            looking = null;
         }
         double at = GameClock.World / cloth.QuarterSeconds;
         long here = (long)System.Math.Floor(at);
-        if (here != quarter)
+        if (looking is { IsCompleted: true })
         {
-            now = here == quarter + 1 ? next : cloth.Quarter(here);
-            next = cloth.Quarter(here + 1);
-            quarter = here;
+            if (looking.IsFaulted) Debug.LogException(looking.Exception);
+            else ahead = looking.Result;
+            looking = null;
         }
+        if (here != quarter && ahead.from == here) (now, next, quarter) = (ahead.now, ahead.next, here);
+        long wanted = here == quarter ? here + 1 : here;
+        if (looking == null && ahead.from != wanted)
+        {
+            var asks = cloth;
+            looking = LowWork.Run(() => (wanted, asks.Quarter(wanted), asks.Quarter(wanted + 1)));
+            if (GameClock.Scripted) looking.Wait();
+        }
+        if (here != quarter) return Lies;
         return TableCloth.Between(now, next, (float)(at - here));
     }
 
