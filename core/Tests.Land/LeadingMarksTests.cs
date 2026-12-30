@@ -51,8 +51,10 @@ public class LeadingMarksTests
             var at = gap + place.line.Seaward * (t - 60f);
             if ((at - place.line.near).magnitude > 25f) Assert.Less(home.Height(at), -LeadingPlace.Deep * 0.8f, $"{t:0} m along");
         }
-        var (stone, butt, head) = LeadingMarks.SparesBy(place.line);
+        var elsewhere = LeadingMarks.AtHome(home, new[] { (place.line.far, 4f) });
+        Assert.IsTrue(elsewhere == null || (elsewhere.line.far - place.line.far).magnitude > 6f, "no mark in a house");
+        var (stone, butt, head) = LeadingMarks.SparesBy(place.line, home.Height);
         foreach (var at in new[] { place.line.near, place.line.far, stone, butt, head }) Assert.Greater(home.Height(at), 0.3f);
-        Assert.IsEmpty(LeadingLine.Pairs(new[] { stone }, System.Array.Empty<Vector2>()));
+        Assert.Greater(Mathf.Abs(place.line.Aside(stone)), 5f, "the pair that lies does not muddle the line of the one that stands");
     }
 }

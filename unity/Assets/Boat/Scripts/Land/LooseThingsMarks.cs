@@ -31,15 +31,15 @@ public partial class LooseThings
         foreach (var r in part.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = paint;
     }
 
-    public void MakeMarks(IslandPlan home)
+    public void MakeMarks(IslandPlan home, int seed)
     {
-        if (!LeadingMarks.On || Find(LeadingMarks.FirstId) != null || LeadingMarks.AtHome(home) is not { } place) return;
+        if (!LeadingMarks.On || Find(LeadingMarks.FirstId) != null || LeadingMarks.AtHome(home, LeadingMarks.Houses(VillageHomes.Laid, seed)) is not { } place) return;
         var line = place.line;
         float yaw = Mathf.Atan2(line.Seaward.x, line.Seaward.y) * Mathf.Rad2Deg;
         int next = nextId;
         StandAtHome(LooseKind.MarkStone, LeadingMarks.FirstId, OnHome(home, line.near, LeadingMarks.StoneOver), Quaternion.Euler(0f, yaw, 0f));
         StandAtHome(LooseKind.MarkPole, LeadingMarks.FirstId + 1, OnHome(home, line.far, LeadingMarks.PoleOver), LeadingMarks.Upright(yaw));
-        var (stone, from, to) = LeadingMarks.SparesBy(line);
+        var (stone, from, to) = LeadingMarks.SparesBy(line, home.Height);
         PlaceStill(MakeThing(LooseKind.MarkStone, LeadingMarks.FirstId + 2, Vector3.zero, Quaternion.identity), OnHome(home, stone, LeadingMarks.StoneOver), Quaternion.Euler(0f, yaw + 40f, 0f));
         Vector3 a = OnHome(home, from, LeadingMarks.HeadWide * 0.2f), b = OnHome(home, to, LeadingMarks.HeadWide * 0.5f);
         PlaceStill(MakeThing(LooseKind.MarkPole, LeadingMarks.FirstId + 3, Vector3.zero, Quaternion.identity), (a + b) * 0.5f, Quaternion.LookRotation(b - a, Vector3.up));

@@ -2260,6 +2260,11 @@ and the sailing word follows once in brackets.
   bundles make a **woven sail**. While it has flax a small fire smokes beside
   the shelter.
 
+**Leading marks**, **in line**
+: Two marks one behind the other (#1782, behind `-leading-marks`): a low **white stone** near the water and a tall **red-topped pole**
+  behind it. Seen from the sea they are in line when the red top stands over the stone, and that line is the way in through the
+  reef. A crew carries and plants its own; a pair that stands goes on the **chart**. The near isle's tern and red fish are a pair nobody moves.
+
 **Loose thing**
 : Something lying about that a hand takes, carries and lets go: the raft's
   logs and mast while it is being built (both hands), a bundle of flax, a

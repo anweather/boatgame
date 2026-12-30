@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // The two marks a crew carries, plants and takes up again (#1782, behind -leading-marks, off): the tall one, a pole with a red top, and the low one, a white stone. Their sizes, where they lie in the hand, how each stands in the ground, where a lamp hangs on the pole, how far off each is made out through the game's own air, and which place at home the old pair stands at. The things themselves are loose things (LooseThings); the rule for in line is LeadingLine.
@@ -44,15 +45,46 @@ public static class LeadingMarks
 
     public const float DrawnPole = 1300f, DrawnStone = 900f;
 
-    public const float SpareAside = 2.2f, SpareBack = 1.5f;
+    public const float SpareAside = 7f, SpareBack = 1.5f;
 
-    public static (Vector2 stone, Vector2 butt, Vector2 head) SparesBy(LeadingLine line)
+    public static (Vector2 stone, Vector2 butt, Vector2 head) SparesBy(LeadingLine line, System.Func<Vector2, float> height)
     {
-        var back = -line.Seaward;
-        var side = new Vector2(back.y, -back.x);
-        var from = line.near + side * SpareAside + back * SpareBack;
-        return (line.near + side * SpareAside, from, from + side * PoleLong);
+        var right = Spares(line, 1f);
+        var left = Spares(line, -1f);
+        return Lowest(right, height) >= Lowest(left, height) ? right : left;
     }
 
-    public static LeadingPlace AtHome(IslandPlan home) => home.Grown is { } g ? LeadingPlace.Behind(home.Height, g.gap, g.origin - g.gap, p => (p - home.village).magnitude < home.villageRound + 8f) : null;
+    static float Lowest((Vector2 stone, Vector2 butt, Vector2 head) at, System.Func<Vector2, float> height) => Mathf.Min(height(at.stone), Mathf.Min(height(at.butt), height(at.head)));
+
+    static (Vector2 stone, Vector2 butt, Vector2 head) Spares(LeadingLine line, float side)
+    {
+        var back = -line.Seaward;
+        var along = new Vector2(back.y, -back.x) * side;
+        var stone = line.near + along * SpareAside + back * SpareBack;
+        var butt = stone + back * SpareBack;
+        return (stone, butt, butt + along * PoleLong);
+    }
+
+    public const float ClearOfWalls = 3f, ClearOfTheRound = 8f;
+
+    public static LeadingPlace AtHome(IslandPlan home, IReadOnlyList<(Vector2 at, float reach)> houses = null)
+    {
+        if (home.Grown is not { } g) return null;
+        return LeadingPlace.Behind(home.Height, g.gap, g.origin - g.gap, p => (p - home.village).magnitude < home.villageRound + ClearOfTheRound || InAHouse(p, houses));
+    }
+
+    static bool InAHouse(Vector2 p, IReadOnlyList<(Vector2 at, float reach)> houses)
+    {
+        for (int i = 0; houses != null && i < houses.Count; i++)
+            if ((p - houses[i].at).magnitude < houses[i].reach + ClearOfWalls) return true;
+        return false;
+    }
+
+    public static List<(Vector2 at, float reach)> Houses(IVillageHomes homes, int seed)
+    {
+        var houses = new List<(Vector2, float)>();
+        foreach (var hut in homes?.Huts(seed) ?? System.Array.Empty<HutPlan.Hut>()) houses.Add((new Vector2(hut.middle.x, hut.middle.z), hut.r));
+        foreach (var room in homes?.Rooms(seed) ?? System.Array.Empty<VillageRoom>()) houses.Add((new Vector2(room.floor.x, room.floor.z), room.Reach));
+        return houses;
+    }
 }
