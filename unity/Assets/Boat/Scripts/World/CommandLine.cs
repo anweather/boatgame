@@ -173,6 +173,7 @@ public static class CommandLine
         new("-gravel-streams", "landplan", "off: a stream on an island is a blue stain in the grass (on: on an island made land first it runs clear over pale gravel; on every other it is a brook half a metre to two wide in a notch of its own, along the lowest line of the ground, with small falls, pools, stones and ferns)", "#1819"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
+        new("-old-land", "islandmaker", "off: the ordinary islands' hills are the maker's own (on: thousands of years of water have shaped them before anything is laid on them)", "#1770"),
         new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),
         new("-life-first", "freshcity", "off: a city made land first is planned on bare ground and nothing grows on its island but home's shore plants (on, with -land-first: what grows and lives on the chalk city's island comes first, and the city reads it as it reads the streams)", "#1807"),
         new("-low-haze", "air", "off: the haze pales a mountain's head as much as its foot; on, it lies low over the sea and a high head stands clear (left out of a build made with --no-low-haze)", "#1746"),

@@ -34,6 +34,8 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   `pad record <name> <seconds>` (the sound to a wav). `node tools/views/flying/film.mjs` films such a play off the screen in real time.
 - **At home and over the islands:** `HomeTried` (`-home-try <file>`), the scripted player of the town in the caps (`ScriptedPlayer`) with places by the
   village's plan and more deeds (who is abed, by somebody's face, arms, beds, oars, a bolt, flying, a film, every frame's eyes and head's room).
+- **On any island:** `IsleTried` (`-home-try <file>.isle.txt`), the same player in one island's own metres: which island, how long till it stands, pictures from
+  given eyes with the frame's time, and a walk. `core/Experiments/E1770Old` writes such files (`try`, `walk`): run one with a switch and without it for pairs.
 - **What world a build makes:** `WorldPrintsSaid` (`-world-prints <seeds>`) says the prints of `../City/Game/WorldPrint.cs`, the core's own
   sum (`RaisedTheSameTests`): `tools/measure/land/world-prints.mjs` sets two builds' beside each other. Unity's Mono player keeps float sums
   as doubles until they are stored (it starts Mono with `-O=-float32`), .NET and IL2CPP round each step, so their worlds differ (#1791).

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where an island's sites go and how many it has (D28). An island's size (its land) and a seeded draw make it barren (a handful of minor sites), an outpost (a major site or more, and minor sites) or a destination (one great site, majors and minors); the sites suited to its biome and strangeness are tried in a seeded order and each is put on the ground it needs, clear of the others. Every island has a draw, its reason to exist: the great site, else the first major, else its best minor. The rules (SiteRules) are checked on every island the tool and the tests make.
+// Where an island's sites go and how many it has (D28). An island's size (its land) and a seeded draw make it barren (a handful of minor sites), an outpost (a major site or more, and minor sites) or a destination (one great site, majors and minors); an island worn by its years keeps the kinds of place it would have had on its young hills, first, so nobody's home is lost; the sites suited to its biome and strangeness are tried in a seeded order and each is put on the ground it needs, clear of the others. Every island has a draw, its reason to exist: the great site, else the first major, else its best minor. The rules (SiteRules) are checked on every island the tool and the tests make.
 public enum IslandProfile
 {
     Barren,
@@ -130,12 +130,14 @@ public static class SitePlanner
         public float[] shoreDistance, slope;
         public float highest;
         public List<Vector2> landings;
+        public List<SiteType> before = new();
     }
 
-    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own, CityPlan first = null)
+    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own, CityPlan first = null, bool dry = false)
     {
-        HillWater.Lay(shape, grant != SiteGrant.City);
+        HillWater.Lay(shape, grant != SiteGrant.City && !dry);
         var g = Read(shape);
+        if (shape.recipe.First is { } young && shape.recipe.Years > 0) g.before = young.places;
         float P(int k) => Seeded.Plan(shape.recipe.seed, 300 + k);
         var plan = new IslandSites { land = g.draft.LandArea, grant = grant };
         plan.size = SiteRules.SizeOf(shape.recipe.EstimatedLand);
@@ -231,7 +233,7 @@ public static class SitePlanner
             if (t.tier != tier || t.work == SiteWork.City || (t.peopled && plan.grant == SiteGrant.Wild) || (shape.kept != null && t.kind == SiteKind.Settlement) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
             float w = t.weight * (t.biomes.Length > 0 ? 3f : 1f);
             float u = Mathf.Max(1e-6f, Seeded.Plan(recipe.seed, 400 + saltIndex * 97 + k));
-            order.Add((-Mathf.Log(u) / w, t));
+            order.Add((g.before.Contains(t) ? g.before.IndexOf(t) - g.before.Count : -Mathf.Log(u) / w, t));
         }
         order.Sort((a, b) => a.key.CompareTo(b.key));
         int placed = 0;
@@ -269,6 +271,7 @@ public static class SitePlanner
                 if (!Clear(plan, type, at, loose)) continue;
                 if (type.need != SiteNeed.Lake && shape.Water.Within(at, Stands(type))) continue;
                 if (type.radius > 15f && LandAround(shape, at, type.radius) < (type.work == SiteWork.City ? 0.6f : Wet(type.need) ? 0.3f : 0.7f)) continue;
+                if (g.before.Count > 0 && type.kind == SiteKind.Settlement) score -= Gentle * SteepestRound(g, i, j);
                 score += Seeded.Grain(shape.recipe.seed + salt * 7919, i, j) * 3f;
                 if (score > bestScore)
                 {
@@ -278,6 +281,16 @@ public static class SitePlanner
             }
         if (best < 0) return null;
         return Made(shape, type, d.At(best % d.cells, best / d.cells), d.heights[best], salt);
+    }
+
+    const float Gentle = 40f;
+
+    static float SteepestRound(Reading g, int i, int j)
+    {
+        int n = g.draft.cells;
+        float most = 0f;
+        for (int k = 0; k < 25; k++) most = Mathf.Max(most, g.slope[Mathf.Clamp(j + k / 5 - 2, 0, n - 1) * n + Mathf.Clamp(i + k % 5 - 2, 0, n - 1)]);
+        return most;
     }
 
     static bool Clear(IslandSites plan, SiteType type, Vector2 at, float loose)

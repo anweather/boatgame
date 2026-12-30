@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A scripted player at home and over the islands in the built game (-home-try, HomeTried and ScriptedPlayer say what a line can ask): a try file's lines are done one at a time, what came of each is printed, the pictures, films and traces lie beside it. Everything new is on, as everybody plays it. It takes the graphics lock.
+// A scripted player at home and over the islands in the built game (-home-try, HomeTried and ScriptedPlayer say what a line can ask): a try file's lines are done one at a time, what came of each is printed, the pictures, films and traces lie beside it. A file named .isle.txt is followed on the island it names (IsleTried). Everything new is on, as everybody plays it. It takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, normalGame, playing, startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
@@ -17,7 +17,8 @@ const game = path.resolve(flag('--build', here.game));
 if (args.length < 2) { console.log(usage); process.exit(1); }
 const folder = path.resolve(args[1]);
 mkdirSync(folder, { recursive: true });
-const file = path.join(folder, 'try.txt'), log = path.join(folder, 'try.log'), said = path.join(folder, 'try.said.txt');
+const name = args[0].endsWith('.isle.txt') ? 'try.isle' : 'try';
+const file = path.join(folder, `${name}.txt`), log = path.join(folder, 'try.log'), said = path.join(folder, `${name}.said.txt`);
 writeFileSync(file, readFileSync(args[0], 'utf8'));
 for (const f of [log, said]) rmSync(f, { force: true });
 const saves = path.join(toolSaves, 'home-try');

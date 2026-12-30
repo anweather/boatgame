@@ -335,7 +335,7 @@ public sealed partial class IslandPlanting
 
     bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
 
-    bool Suits(PlantRule rule, PlantPlace at) => at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.bare < KeptBare && !Kept(at.p);
+    bool Suits(PlantRule rule, PlantPlace at) => at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest + planted.Clings && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.bare < KeptBare && !Kept(at.p);
 
     bool Kept(Vector2 p)
     {

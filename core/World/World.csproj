@@ -53,6 +53,7 @@
     <Compile Include="$(Game)IslandMaker/Castle/*.cs" Link="Game/IslandMaker/Castle/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/CastleStandsIn.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/LandFirst/*.cs" Link="Game/IslandMaker/LandFirst/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)IslandMaker/OldLand/*.cs" Link="Game/IslandMaker/OldLand/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSite.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareForm.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSizes.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />

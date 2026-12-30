@@ -138,7 +138,7 @@ public sealed class WornValley
 
     AgesAsked Asked(int round)
     {
-        var a = new AgesAsked { seed = AgesSeed, levels = 3, wide = wide, cell = Mathf.RoundToInt(step * 256f), ground = new int[wide * wide], holds = new int[wide * wide], hardStands = 640, softStands = 205, bedThick = 22 * WaterCuts.One, years = 15000, soft = 90000, creep = 500 };
+        var a = new AgesAsked { seed = AgesSeed, levels = 3, wide = wide, cell = Mathf.RoundToInt(step * 256f), ground = new int[wide * wide], holds = new int[wide * wide], hardStands = 640, softStands = 205, bed = 22 * WaterCuts.One, years = 15000, soft = 90000, creep = 500 };
         for (int c = 0; c < a.ground.Length; c++)
         {
             a.ground[c] = Mathf.RoundToInt(worn[c] * 100f) * 655;
