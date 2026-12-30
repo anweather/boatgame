@@ -49,7 +49,7 @@ and takes hold when they come near; a second press takes the oar as before. With
 | The site's search for words of the story, and its other tests | 15 of 15 on the last files |
 | Room and server; the phone's; two on one raft; sailing and morning | 48; 4; 2; all pass |
 
-18 tests of the walking page itself were not run: they need all its towns made, which this machine did not do.
+24 tests of the walking page itself were not run: they need all its towns made, which this machine did not do.
 
 ## What is not right
 
