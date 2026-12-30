@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. From the other village's beach the great storm over home is seen to come, by its long swell, and seen to have gone over, and nothing is known of it before. Nothing here is shared between two villages but that book.
+// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late, and one shown that it did not open itself (the host's, who is gone) ends; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. From the other village's beach the great storm over home is seen to come, by its long swell, and seen to have gone over, and nothing is known of it before. Nothing here is shared between two villages but that book.
 public sealed class VillageTalking
 {
     public const float HandUp = 1.02f, HandAhead = 0.3f, LongestLate = 30f;
@@ -76,6 +76,18 @@ public sealed class VillageTalking
             if (s.kind == TalkSent.Ends) open.Remove(s.person);
         }
         return sent;
+    }
+
+    public void LetsGoOfTheUndecided(float t)
+    {
+        for (int i = 0; i < stands.Length; i++)
+            if (shown.Talks(i) && !open.ContainsKey(i)) shown.Heard(new TalkSent(i, shown.TalksTo(i), TalkSent.Ends, TalkSent.AtOnce, false, 0.0), t);
+    }
+
+    public void DecidesNoMore(float t)
+    {
+        open.Clear();
+        LetsGoOfTheUndecided(t);
     }
 
     public void Hear(TalkSent s, double now, float t) => shown.Heard(s, t - (float)System.Math.Max(0.0, System.Math.Min(now - s.at, LongestLate)), round.settings);

@@ -26,6 +26,7 @@ public sealed class VillageTalk
     readonly List<Vector2> places = new();
     readonly List<bool> free = new();
     float next, nextSign, nextTell, seconds;
+    bool decided;
 
     bool AtHome => alive.Number == LiveVillage.HomeNumber;
 
@@ -86,6 +87,8 @@ public sealed class VillageTalk
     {
         double now = GameClock.World;
         seconds = t;
+        if (!Shared.Keeper && decided) talking.DecidesNoMore(t);
+        decided = Shared.Keeper;
         if (Shared.Keeper && GameClock.Reached(next))
         {
             next = GameClock.Next(StepsEvery);
@@ -167,6 +170,7 @@ public sealed class VillageTalk
     void Decide(double now, float t, Vector3 looks)
     {
         SpokenKept.TakeLoaded();
+        if (arrived.Count == 0) talking.LetsGoOfTheUndecided(t);
         Hearers(looks);
         talking.Sees(Seen(t), now);
         while (hands.Came.Count > 0)
