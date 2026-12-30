@@ -200,6 +200,7 @@ public sealed partial class VillageBeasts
     {
         foreach (var one in loosened) all[one.which].errand = null;
         loosened.Clear();
+        FetchesNoMore();
         fetches.Clear();
         if (oldMansDay != null) alive.life.Instead(Who(HomeCast.Neth), oldMansDay);
         oldMansDay = null;
