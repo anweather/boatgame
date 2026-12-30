@@ -73,7 +73,7 @@ public static class CityLandmarks
             best = s;
             bestNode = node;
         }
-        return best != null && (bestNode || best.gain >= LeastGain * sights.views.Count) ? best : null;
+        return best != null && (bestNode || best.gain >= LeastGain * sights.views.Count || blind.Count - best.gain <= BlindMost * sights.views.Count) ? best : null;
     }
 
     static bool Glimpsed(CitySights sights, CitySights.View v, CitySights.Body b)
