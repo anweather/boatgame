@@ -118,7 +118,8 @@ Shader "Boat/River Water"
 
             float3 Running(float2 p)
             {
-                return NoiseLeans(p, float2(1.7, 0.75)) * 0.5 + NoiseLeans(p + float2(7.0 / 4.1, 7.0 / 1.9), float2(4.1, 1.9)) * 0.32 + NoiseLeans(p + float2(3.0 / 9.0, 3.0 / 5.2), float2(9.0, 5.2)) * Finest * 0.18;
+                float3 broad = NoiseLeans(p, float2(1.7, 0.75)) * 0.5 + NoiseLeans(p + float2(7.0 / 4.1, 7.0 / 1.9), float2(4.1, 1.9)) * 0.32;
+                return broad + NoiseLeans(p + float2(3.0 / 9.0, 3.0 / 5.2), float2(9.0, 5.2)) * Finest * 0.18;
             }
 
             float3 Lapping(float2 still)

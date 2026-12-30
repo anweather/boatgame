@@ -28,17 +28,18 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 
     sealed class Asked
     {
-        public bool any;
         public Vector2 at;
         public RiverHere here;
     }
 
-    readonly System.Threading.ThreadLocal<Asked> last = new(() => new Asked());
+    const int Lately = 256;
+    readonly Asked[] lately = new Asked[Lately];
 
     RiverHere Here(Vector2 local)
     {
-        var known = last.Value;
-        if (!known.any || known.at != local) (known.here, known.at, known.any) = (land.At(local), local, true);
+        int slot = (int)(local.x * 7f) * 31 + (int)(local.y * 7f) & Lately - 1;
+        var known = lately[slot];
+        if (known == null || known.at.x != local.x || known.at.y != local.y) lately[slot] = known = new Asked { at = local, here = land.At(local) };
         return known.here;
     }
 

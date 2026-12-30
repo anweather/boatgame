@@ -57,7 +57,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static string Folder;
 
     public override int MakeOrder => 1;
-    public override bool MadeBeside(RaisedIsland island) => true;
+    public override bool MadeBeside => true;
     public override int RaiseOrder => 4;
 
     public static void Under(RaisedIsland island)

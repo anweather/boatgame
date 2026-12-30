@@ -2393,7 +2393,6 @@
     <GameModuleFile Include="$(Game)Land/Raising/GroundOpeningsStepMade.cs"               Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundPoints.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundStepMade.cs"                       Module="land" />
-    <GameModuleFile Include="$(Game)Land/Raising/IslandMaking.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/IslandPlantsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/LandShownStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/MadeWhole.cs"                            Module="land" />
@@ -2409,6 +2408,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RunningSandStepMade.cs"                  Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StemAirStepMade.cs"                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/StepsSharedOut.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StreetsOverRock.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/TroddenBitsStepMade.cs"                  Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/UnderfootStepMade.cs"                    Module="land" />

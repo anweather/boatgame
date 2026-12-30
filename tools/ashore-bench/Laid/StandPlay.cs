@@ -49,6 +49,7 @@ public static partial class StandWait
         var near = new List<IslandPlan>();
         int turn = 0;
         source.PlacedIn(seed);
+        (world.Home(seed), world.Wreck(seed), world.Forest(seed), world.Valley(seed)).ToString();
         double from = Now;
         var going = new EyeGoing();
         world.FocusSeed = seed;
@@ -87,11 +88,11 @@ public static partial class StandWait
         for (int k = 0; k < unmade.Count; k++)
         {
             var s = unmade[k];
-            if (!MakingTurns.Due(turns, k, LowWork.Threads.ForTwo)) continue;
+            if (!MakingTurns.Due(turns, k, IslandWorld.ForTwo)) continue;
             void Make()
             {
                 s.begun = Now - from;
-                IslandMaking.All(s.island, () => Now);
+                RaisingStep.MakeAll(s.island, () => Now);
                 s.made = Now - from;
             }
             s.island.making = MakingTurns.Before(turns, k) == 0 ? LowWork.First(Make) : LowWork.Run(Make);

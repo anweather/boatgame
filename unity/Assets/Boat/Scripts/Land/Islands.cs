@@ -301,7 +301,7 @@ public partial class Islands : MonoBehaviour
         {
             var b = unmade[k];
             if (b.making != null) continue;
-            if (!atOnce && !MakingTurns.Due(turns, k, LowWork.Threads.ForTwo)) continue;
+            if (!atOnce && !MakingTurns.Due(turns, k, IslandWorld.ForTwo)) continue;
             if (!atOnce && MakingTurns.Before(turns, k) == 0) b.making = LowWork.First(() => Make(b));
             else Begun(b);
         }
@@ -405,7 +405,7 @@ public partial class Islands : MonoBehaviour
         b.makingFrom = GameClock.WorkerSeconds;
         try
         {
-            IslandMaking.All(b, () => GameClock.WorkerSeconds, () => b.letGo);
+            RaisingStep.MakeAll(b, () => GameClock.WorkerSeconds, () => b.letGo);
         }
         finally
         {
@@ -624,7 +624,7 @@ public partial class Islands : MonoBehaviour
         b.raising = b.colliding = null;
         if (b.owner != null)
             foreach (var s in RaisingStep.ByRaise) s.Drop(b);
-        else b.making?.ContinueWith(_ => IslandMaking.TakeBack(b), TaskScheduler.Default);
+        else b.making?.ContinueWith(_ => RaisingStep.TakeAllBack(b), TaskScheduler.Default);
         b.root = null;
         b.later = null;
     }

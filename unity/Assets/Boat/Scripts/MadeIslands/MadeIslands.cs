@@ -977,6 +977,40 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         });
     }
 
+    readonly HashSet<(int, int)> ahead = new();
+
+    public int CitiesAhead { get; private set; }
+
+    public bool SettledAhead()
+    {
+        if (IslandsKept.Folder == null || LowWork.InTheDark || world.Unmade < float.MaxValue) return false;
+        List<Laid> laid;
+        lock (worlds) laid = new List<Laid>(worlds.Values);
+        foreach (var w in laid)
+        {
+            if (!world.InFocus(w.seed) || NearestCityAhead(w) is not { } city) continue;
+            ahead.Add((w.seed, city.key));
+            var (grant, order, land) = (w.sites.GrantOf(city), w.sites.OrderOf(city), KeptLandOf(w.seed, city));
+            if (IslandsKept.Has(w.seed, city.key, city.recipe, grant, order, land)) return true;
+            lock (waiting) busy = true;
+            try { Settle(w, city, out _); }
+            catch (System.Exception e) { Failed = e; }
+            finally { lock (waiting) busy = false; }
+            CitiesAhead++;
+            return true;
+        }
+        return false;
+    }
+
+    PlacedIsland NearestCityAhead(Laid w)
+    {
+        PlacedIsland best = null;
+        foreach (var list in w.bySquare.Values)
+            foreach (var p in list)
+                if (w.sites.cityKeys.Contains(p.key) && !ahead.Contains((w.seed, p.key)) && (best == null || OffOf(p) < OffOf(best))) best = p;
+        return best;
+    }
+
     bool Taken(float within, out (Laid w, PlacedIsland p, Step step) next)
     {
         lock (waiting)
@@ -993,17 +1027,26 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
     }
 
+    readonly List<PlacedIsland> doing = new();
+
+    float RankOf(PlacedIsland p) => WhoComesFirst.Rank(World.Offset(world.Focus, p.centre), p.recipe.Reach, world.Going);
+
     float OffOf(PlacedIsland p) => World.Distance(p.centre, world.Focus) - p.recipe.Reach;
 
     int NextBy(float within)
     {
         int best = -1;
-        float first = LowWork.Threads.ForTwo ? float.MaxValue : world.Unmade;
+        float first = float.MaxValue;
+        if (!IslandWorld.ForTwo)
+        {
+            first = world.Unmade;
+            foreach (var p in doing) first = Mathf.Min(first, RankOf(p));
+        }
         for (int k = 0; k < waiting.Count; k++)
         {
             var (w, p, step) = waiting[k];
             if (!world.InFocus(w.seed) || OffOf(p) >= Mathf.Min(within, Within(p, step))) continue;
-            float rank = WhoComesFirst.Rank(World.Offset(world.Focus, p.centre), p.recipe.Reach, world.Going);
+            float rank = RankOf(p);
             if (rank < first) (first, best) = (rank, k);
         }
         return best;
@@ -1014,6 +1057,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         var next = waiting[at];
         if (next.step == Step.FromAfar && OffOf(next.p) < MakeWithin) next.step = Step.Coarse;
         waiting.RemoveAt(at);
+        doing.Add(next.p);
         return next;
     }
 
@@ -1038,8 +1082,9 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             }
             if (next.w == null)
             {
-                LowWork.Threads.Rest((int)((world.Unmade < float.MaxValue ? HeldFor : LookAgainEvery) * 1000f));
-                continue;
+                if (IslandWorld.ForTwo && SettledAhead()) continue;
+                Task.Delay((int)((world.Unmade < float.MaxValue ? HeldFor : LookAgainEvery) * 1000f)).ContinueWith(_ => LowWork.OutOfSight(Work), TaskScheduler.Default);
+                return;
             }
             Do(next);
         }
@@ -1047,7 +1092,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     void Do((Laid w, PlacedIsland p, Step step) next)
     {
-        if (OffOf(next.p) < StandsWithin) LowWork.AsFirst(() => TakenOn(next));
+        if (OffOf(next.p) < StandsWithin) LowWork.First(() => TakenOn(next)).Wait();
         else TakenOn(next);
     }
 
@@ -1073,7 +1118,11 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             }
         }
         catch (System.Exception e) { Failed = e; }
-        finally { world.MakingEnds(); }
+        finally
+        {
+            world.MakingEnds();
+            lock (waiting) doing.Remove(next.p);
+        }
     }
 
     public static IslandPlan CoarseOf(PlacedIsland p, IslandShape shape)

@@ -56,6 +56,6 @@ public static partial class StandWait
             foreach (var step in RaisingStep.ByMake) step.Make(island);
         }).Wait();
         Console.WriteLine($"{p.key} {p.recipe.biome.id} whole and made: {Held():0} MB");
-        IslandMaking.TakeBack(island);
+        RaisingStep.TakeAllBack(island);
     }
 }

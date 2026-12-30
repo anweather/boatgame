@@ -38,7 +38,7 @@ public static partial class StandWait
 
     static void Printed(string key, RaisedIsland island)
     {
-        IslandMaking.All(island, () => 0.0);
+        RaisingStep.MakeAll(island, () => 0.0);
         island.madeSteps.Clear();
         void Say(string name, object of)
         {
