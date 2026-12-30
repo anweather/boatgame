@@ -199,7 +199,7 @@ half3 StormFoot(half3 color, float3 p, StormSea s, half3 light, float turned)
     float away = length(p.xz - _WorldSpaceCameraPos.xz);
     float foot = s.rain * smoothstep(0.0, RainFootWithin, away) * (1.0 - saturate(_StormMurk));
     float sheen = SheenMost * pow(saturate(turned), 4.0) * s.shut * (1.0 - s.rough) * smoothstep(SheenFrom, SheenWhole, away) * (1.0 - saturate(_StormMurk));
-    float waves = saturate(_StormMurk) * WavesSeen * turned * turned;
+    float waves = (_SeaStorm.x > 0.0 ? saturate(_StormMurk) : 0.0) * WavesSeen * turned * turned;
     half3 atTheLine = 0.0;
     [branch] if (max(max(sheen, waves), 1.0 - s.through) > LineLeast) atTheLine = FarHaze(p - _WorldSpaceCameraPos);
     else sheen = waves = 0.0;
