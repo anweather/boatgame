@@ -13,23 +13,75 @@ export function program(gl, { vert, frag }) {
   return p;
 }
 
+const SpecksWide = 1021, SpecksOn = 15;
+
+export const specks = {
+  vert: `void main() { gl_Position = vec4(vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0, 0.0, 1.0); }`,
+  frag: `out vec4 colour;
+void main() { colour = vec4(fract(sin(dot(floor(gl_FragCoord.xy), vec2(127.1, 311.7))) * 43758.5453)); }`,
+};
+
+export function specked(gl) {
+  if (gl.specks) return gl.specks;
+  const p = program(gl, specks), into = gl.createFramebuffer(), vao = gl.createVertexArray(), tests = [gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE, gl.SCISSOR_TEST].filter((t) => gl.isEnabled(t)), was = gl.getParameter(gl.FRAMEBUFFER_BINDING), port = gl.getParameter(gl.VIEWPORT);
+  gl.activeTexture(gl.TEXTURE0 + SpecksOn);
+  gl.specks = texture(gl, { wide: SpecksWide, deep: SpecksWide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR });
+  for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.REPEAT);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.specks, 0);
+  gl.viewport(0, 0, SpecksWide, SpecksWide);
+  tests.forEach((t) => gl.disable(t));
+  gl.useProgram(p);
+  gl.bindVertexArray(vao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindVertexArray(null);
+  tests.forEach((t) => gl.enable(t));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, was);
+  gl.viewport(...port);
+  gl.deleteFramebuffer(into);
+  gl.deleteVertexArray(vao);
+  gl.deleteProgram(p);
+  return gl.specks;
+}
+
 export function linked(gl, p, alone = false) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(p.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n') + gl.getProgramInfoLog(p));
   const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   let unit = 0;
+  if (gl.getUniformLocation(p, 'specks')) specked(gl);
   gl.useProgram(p);
   for (let i = 0; i < n; i++) {
     const u = gl.getActiveUniform(p, i), name = u.name.replace('[0]', ''), where = gl.getUniformLocation(p, u.name);
+    if (name === 'specks') {
+      gl.uniform1i(where, SpecksOn);
+      continue;
+    }
     const image = [gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_CUBE_SHADOW].includes(u.type);
     if (image) gl.uniform1i(where, unit);
     at[name] = { where, type: u.type, unit: image ? unit++ : -1 };
   }
+  if (unit > SpecksOn) throw new Error(`A shader reads ${unit} pictures, and a phone gives ${SpecksOn} beside the specks.`);
   const made = { p, at, source: p.source };
   if (!alone) {
     (gl.made ??= new Map()).set(p.source, made);
     gl.diving?.(made);
   }
   return made;
+}
+
+export const again = (gl, one) => (gl.kin ??= []).push(new WeakRef(one));
+
+export function regained(gl) {
+  gl.specks = null;
+  gl.made?.clear();
+  for (const one of gl.kin ?? []) one.deref()?.again();
+}
+
+const ofTheCard = (v, deep = 2) => v instanceof WebGLProgram || v instanceof WebGLVertexArrayObject || v instanceof WebGLBuffer || v instanceof WebGLTexture || (deep > 0 && !!v && typeof v === 'object' && !ArrayBuffer.isView(v) && !(v instanceof WebGL2RenderingContext) && Object.values(v).some((w) => ofTheCard(w, deep - 1)));
+
+export function renewed(old, fresh) {
+  for (const [k, v] of Object.entries(fresh)) if (ofTheCard(v)) old[k] = v;
 }
 
 export function told(gl, made, values) {

@@ -1,5 +1,5 @@
 // The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
-import { linked, program, told } from './gl.js';
+import { again, linked, program, told } from './gl.js';
 import { WordsLaid$ } from './rules.js';
 import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
 
@@ -47,7 +47,17 @@ export class Lettering {
   constructor(drawn, people) {
     const gl = drawn.gl, em = drawn.small ? 44 : 72;
     Object.assign(this, { drawn, gl, all: [], sheets: [], em, wide: em * 26, deep: em * 14, face: new Letters().of(people), size: 0, glow: 0, spare: new Float32Array(6 * 6 * 160) });
-    this.program = linked(gl, program(gl, Laid));
+    this.again();
+    again(gl, this);
+    this.canvas = document.createElement('canvas');
+    Object.assign(this.canvas, { width: this.wide, height: this.deep });
+    this.colour = rgb(this.face.colour);
+    this.light = lightOf(...this.colour.map((c) => c * Said));
+  }
+
+  again() {
+    const { gl } = this;
+    Object.assign(this, { all: [], sheets: [], behind: null, program: linked(gl, program(gl, Laid)) });
     this.vao = gl.createVertexArray();
     this.buffer = gl.createBuffer();
     gl.bindVertexArray(this.vao);
@@ -57,10 +67,6 @@ export class Lettering {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16);
     gl.bindVertexArray(null);
-    this.canvas = document.createElement('canvas');
-    Object.assign(this.canvas, { width: this.wide, height: this.deep });
-    this.colour = rgb(this.face.colour);
-    this.light = lightOf(...this.colour.map((c) => c * Said));
   }
 
   *written(words) {

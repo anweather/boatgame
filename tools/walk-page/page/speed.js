@@ -66,6 +66,7 @@ export class Through {
   }
 
   async dock() {
+    if (this.voyage.key !== 'home-village') await this.sea();
     const { voyage: v } = this, f = v.frames['home-village'], from = f.here(...v.crossing.home.dockHead);
     if (v.on) {
       const at = v.pose.out(v.local);
@@ -78,6 +79,7 @@ export class Through {
   }
 
   async fire() {
+    if (this.voyage.key !== 'home-village' || this.voyage.on) await this.dock();
     this.stands(Fire[0] + 4.5, Fire[1] + 2, Fire, 1);
   }
 
@@ -94,8 +96,10 @@ export class Through {
   }
 }
 
+export const named = (card) => card.replace(/^ANGLE \((.*)\)$/, '$1').replace(/\(0x[^)]*\)?|Direct3D.*|OpenGL ES.*|,? ?Unspecified Version/g, '').replace(/[^\w .()+-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+
 export function lineOf({ rates, size, card, sent, screen, measure = '' }) {
-  return `Boat speed: ${Places.map((p) => `${p} ${rates[p].map((v) => Math.round(v)).join('/')}`).join(', ')}; ${size.join('x')} of ${screen.join('x')}${measure ? ` (${measure})` : ''}; ${card.replace(/[^\w .()+-]/g, '').slice(0, 60)}; ${(sent / 1e6).toFixed(1)} MB`;
+  return `Boat speed: ${Places.map((p) => `${p} ${rates[p].map((v) => Math.round(v)).join('/')}`).join(', ')}; ${size.join('x')} of ${screen.join('x')}${measure ? ` (${measure})` : ''}; ${named(card)}; ${(sent / 1e6).toFixed(1)} MB`;
 }
 
 export function rateOf(took) {
@@ -108,6 +112,10 @@ export const cardOf = (gl) => {
   return String(gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 };
 
+const asked = globalThis.location?.hash ?? '';
+if (asked.endsWith('#speed') && !asked.includes(',')) history.replaceState(null, '', '#the-cay,crossing,speed');
+if (asked.endsWith('speed')) addEventListener('load', () => runs().catch(console.error));
+
 const css = 'position:fixed;left:5%;right:5%;top:18%;z-index:99;background:#f4ead6;color:#2b241b;font:16px/1.4 system-ui,sans-serif;padding:16px;border-radius:10px;';
 
 function shows(line) {
@@ -117,7 +125,7 @@ function shows(line) {
   said.textContent = line;
   said.style.cssText = 'margin:0 0 12px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere';
   copy.textContent = 'Copy this line';
-  copy.style.cssText = 'font:inherit;padding:10px 16px';
+  copy.style.cssText = 'font:inherit;padding:10px 16px;background:#2b241b;color:#f4ead6;border:0;border-radius:8px';
   copy.addEventListener('click', () => navigator.clipboard?.writeText(line).then(() => (copy.textContent = 'Copied'), () => getSelection().selectAllChildren(said)));
   box.append(said, copy);
 }

@@ -1,5 +1,5 @@
 // The raft before she is one, drawn: the logs in her frame with their beams and lashings, and the logs and the mast wherever hands have them. The shapes are the game's (begins.json) and the drawing is the raft's own; what is still missing shows as a pale ghost of itself where it goes; a part that lies has a soft shade on the sand under it.
-import { linked, program, told } from './gl.js';
+import { again, linked, program, renewed, told } from './gl.js';
 import { shared } from './shaders.js';
 
 const Up = 4, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, Up, 0, 1]);
@@ -54,7 +54,8 @@ export function matrix([x, y, z, a, b, c, d], up = 0) {
 }
 
 export class BeachSeen {
-  constructor(gl, raft, told_) {
+  constructor(gl, raft, told_, first = true) {
+    if (first) again(gl, this);
     Object.assign(this, { gl, raft, told: told_, log: raft.laid(told_.log), beams: raft.laid(told_.beams), lashed: raft.laid(told_.lashed), mast: raft.laid(told_.mast), shade: linked(gl, program(gl, under)), flat: gl.createVertexArray(), things: [], logs: 0, level: 0 });
     gl.bindVertexArray(this.flat);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -62,6 +63,11 @@ export class BeachSeen {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
+  }
+
+  again() {
+    this.pale = null;
+    renewed(this, new BeachSeen(this.gl, this.raft, this.told, false));
   }
 
   ghost(all, at, counted) {

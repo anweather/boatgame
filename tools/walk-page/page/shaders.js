@@ -21,18 +21,19 @@ uniform vec4 haze, clouds, ember, firstStar;
 uniform vec3 discTint;
 uniform vec2 skyTurn;
 uniform float clock, disc, stars, dotted;
+uniform highp sampler2D specks;
 vec3 skyLight(vec3 n) { return max(skyMean + skyRise * n.y + skyBend * (1.5 * n.y * n.y - 0.5), 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 wrapped(vec2 i) { return i - 1021.0 * floor(i / 1021.0); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(wrapped(i)), hash(wrapped(i + vec2(1, 0))), f.x), mix(hash(wrapped(i + vec2(0, 1))), hash(wrapped(i + 1.0)), f.x), f.y);
+  return textureLod(specks, (wrapped(i) + f * f * (3.0 - 2.0 * f) + 0.5) / 1021.0, 0.0).r;
 }
 float fbm(vec2 p) {
   float sum = 0.0, share = 0.5;
   for (int k = 0; k < 4; k++) {
-    sum += share * noise(p);
+    vec2 i = floor(p), f = fract(p);
+    sum += share * textureLod(specks, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 1021.0, 0.0).r;
     p = vec2(p.x * 1.6 + p.y * 1.2, -p.x * 1.2 + p.y * 1.6) + 7.3;
     share *= 0.5;
   }
@@ -94,7 +95,9 @@ vec3 glowing(vec3 own, float much) {
 }
 vec3 hazed(vec3 c, vec3 at) {
   vec3 to = at - eye;
-  float away = length(to), far = 1.0 - exp(-max(away - haze.y, 0.0) / haze.x);
+  float away = length(to);
+  if (away <= haze.y) return c;
+  float far = 1.0 - exp((haze.y - away) / haze.x);
   return mix(c, airOf(normalize(vec3(to.x, abs(to.y) * 0.25 + 0.001, to.z))), far);
 }
 vec4 toned(vec3 c) {
@@ -123,8 +126,8 @@ float sampled(highp sampler2DShadow map, vec3 at, float texel) {
   return sum * 0.25;
 }
 float still(vec3 p, vec3 n) {
-  float lean = 1.0 - clamp(dot(n, sunWay), 0.0, 1.0);
-  vec3 at = (nearSun * vec4(p + n * (0.02 + 0.05 * lean) + sunWay * 0.03, 1.0)).xyz * 0.5 + 0.5;
+  float lean = 1.0 - clamp(dot(n, sunWay), 0.0, 1.0), coarse = max(1.0, shadeStep.x * 1024.0);
+  vec3 at = (nearSun * vec4(p + (n * (0.02 + 0.05 * lean) + sunWay * 0.03) * coarse, 1.0)).xyz * 0.5 + 0.5;
   vec2 edge = abs(at.xy - 0.5);
   if (max(edge.x, edge.y) < 0.49 && at.z < 1.0) return sampled(nearShade, at, shadeStep.x);
   at = (farSun * vec4(p + n * (0.08 + 0.2 * lean) + sunWay * 0.12, 1.0)).xyz * 0.5 + 0.5;
@@ -134,6 +137,7 @@ float ring(vec3 p, vec3 n) {
   if (ringed < 0.5) return 1.0;
   vec3 at = (ringSun * vec4(p + n * 1.2 + sunWay * 1.5, 1.0)).xyz * 0.5 + 0.5;
   if (any(lessThan(at, vec3(0.0))) || any(greaterThan(at, vec3(1.0)))) return 1.0;
+  if (plainly > 0.5) return texture(ringShade, at);
   float sum = 0.0;
   for (int i = 0; i < 4; i++) sum += texture(ringShade, at + vec3((float(i & 1) - 0.5) / 700.0, (float(i >> 1) - 0.5) / 700.0, 0.0));
   return sum * 0.25;
@@ -365,12 +369,17 @@ uniform highp sampler2D slopes, colours;
 uniform vec4 grid;
 uniform vec2 gridSize;
 uniform vec4 hole;
-uniform float water, under;
+uniform float water, under, sunk;
 in vec3 at;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
   if (at.x > hole.x && at.z > hole.y && at.x < hole.z && at.z < hole.w) discard;
+  if (at.y < sunk) {
+    vec3 plain = texture(colours, ((at.xz - grid.xy) / grid.z + 0.5) / gridSize).rgb;
+    colour = toned(plain * plain * (skyMean + skyRise + sunLight * max(sunWay.y, 0.0)));
+    return;
+  }
   vec2 uv = ((at.xz - grid.xy) / grid.z + 0.5) / gridSize;
   vec2 s = clamp(texture(slopes, uv).rg, -3.0, 3.0);
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
@@ -456,6 +465,11 @@ void main() {
 
 export const shared = { air, heights, lit };
 
+const Ripples = Array.from({ length: 7 }, (_, k) => {
+  const turn = 0.7 + 2.17 * k, wide = 4.6 * 0.64 ** k, n = (v) => v.toFixed(7);
+  return `  slope += rippled(p, vec2(${n(Math.cos(turn))}, ${n(Math.sin(turn))}), vec2(${n(k * 1.9)}, ${n(k * 2.4)}), ${n(6.2832 / wide)}, ${n(0.45 * Math.sqrt((9.8 * 6.2832) / wide))}, ${n(0.024 * 0.93 ** k)}, ${n(wide * 45)} * near - 0.06);`;
+}).join('\n');
+
 export const water = {
   vert: `
 uniform mat4 seen;
@@ -478,17 +492,14 @@ uniform vec2 dryEnds;
 uniform float dryHalf[33];
 in vec3 at;
 out vec4 colour;
+vec2 rippled(vec2 p, vec2 way, vec2 salt, float each, float runs, float tall, float shown) {
+  if (shown <= 0.0) return vec2(0.0);
+  return way * (cos(dot(p, way) * each + 1.7 * sin(dot(p, vec2(-way.y, way.x)) * each / 2.3 + salt.x) + salt.y - clock * runs) * tall * min(shown, 1.0));
+}
 vec2 rippled(vec2 p, float far) {
+  float near = 1.0 / max(far, 1.0);
   vec2 slope = vec2(0.0);
-  float turn = 0.7, wide = 4.6, tall = 0.024;
-  for (int k = 0; k < 7; k++) {
-    vec2 way = vec2(cos(turn), sin(turn));
-    float a = dot(p, way) * 6.2832 / wide + 1.7 * sin(dot(p, vec2(-way.y, way.x)) * 6.2832 / (wide * 2.3) + float(k) * 1.9) + float(k) * 2.4 - clock * sqrt(9.8 * 6.2832 / wide) * 0.45;
-    slope += way * cos(a) * tall * clamp(wide * 45.0 / max(far, 1.0) - 0.06, 0.0, 1.0);
-    turn += 2.17;
-    wide *= 0.64;
-    tall *= 0.93;
-  }
+${Ripples}
   return slope;
 }
 bool dry(vec2 p) {
@@ -633,8 +644,9 @@ in float salt;
 out vec4 colour;
 void main() {
   float d = dot(uv, uv);
-  if (d > 1.0) discard;
+  if (d > 1.0 || (1.0 - d) * own.z * own.w < 0.002) discard;
   float torn = fbm(uv * 1.7 + salt + vec2(0.0, -clock * 0.05)), thick = (1.0 - d) * smoothstep(0.3, 0.6, torn + 0.25 * (1.0 - d));
+  if (thick * own.z * own.w < 0.002) discard;
   vec3 bulge = normalize(uv.x * cross(vec3(0.0, 1.0, 0.0), normalize(at - eye)) + vec3(0.0, uv.y, 0.0) - 0.7 * normalize(at - eye));
   vec3 c = mix(vec3(0.34), vec3(0.72), own.x) * (skyLight(bulge) * 0.75 + sunLight * (0.12 + 0.34 * clamp(dot(bulge, sunWay) * 0.6 + 0.4, 0.0, 1.0))) + vec3(1.0, 0.28, 0.06) * own.y * 0.9 * (1.2 - 0.6 * uv.y);
   colour = toned(hazed(c, at));
