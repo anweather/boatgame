@@ -21,8 +21,8 @@ public readonly struct RiverKey : IEquatable<RiverKey>
 
 public sealed class RiverNear
 {
-    public const float WaterWithin = 1600f, Ahead = 24f, Behind = 60f;
-    public const int AtOnce = 2;
+    public const float WaterWithin = 2600f, Ahead = 24f, Behind = 60f;
+    public const int AtOnce = 4;
 
     public struct Laid
     {
@@ -53,7 +53,7 @@ public sealed class RiverNear
 
     public int Working => working;
 
-    public Task<RiverMade> Begin() => making ??= LowWork.Run(() => new RiverMade(land, rock));
+    public Task<RiverMade> Begin() => making ??= LowWork.First(() => new RiverMade(land, rock));
 
     public void Stop() => stopped = true;
 
@@ -91,7 +91,7 @@ public sealed class RiverNear
         {
             stands[next.kind][next.at] = Stands.Asked;
             System.Threading.Interlocked.Increment(ref working);
-            LowWork.OutOfSight(() => Make(next));
+            LowWork.First(() => Make(next));
         }
     }
 
