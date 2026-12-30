@@ -73,6 +73,14 @@ WHAT IS NEW SINCE THE FIRST PLAY BUILD
     the clouds, in the cave, round the ships. The nearest blink, and move their
     mouths when they talk. They have something under their hammers, and put
     cloaks on in the rain.
+  - Home gives you a reason to sail again. Once you have been to the village
+    over the water, two people at home tell of two different shores, so ask more
+    than one of them. They wonder about something there and want to know when
+    you are back. What you bring home from far away is known by somebody.
+  - In home's village nobody stands in a wall or sits in the air any more,
+    whatever world you play in.
+  - Clouds are sharp again right after you turn your head, and thin ones fade
+    out instead of ending in a hard line.
   - Woods and meadows get dark with the sky in the evening. They used to stay
     green under a violet sky.
   - One of the great cities has much more in it: old thickets with ropes and

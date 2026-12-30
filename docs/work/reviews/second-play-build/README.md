@@ -2,7 +2,7 @@
 
 Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
-**In short.** All that was judged yes by then is in, nothing had to be left out: thirteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has its three new switches. The pieces got in each other's way in places a player would have met; those are mended here.
+**In short.** All that was judged yes by then is in, nothing had to be left out: sixteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches. The pieces got in each other's way in places a player would have met; those are mended here.
 
 ## What is in
 
@@ -13,19 +13,22 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 | A lighter start | `perf/memory-at-start` | none |
 | Woods and meadows darken at dusk | `look/woods-at-dusk` | **`-woods-at-dusk`**, new in the start files |
 | No stripes in the clouds | `bugfix/no-stripes-in-the-clouds` | `-no-stripes`; its last commit was in the first build already |
+| Clouds whole soon after a turn of the head | `look/clouds-in-motion` | **`-clouds-at-once`**, new |
 | The Valley Island as one place | `feature/1770-valley-whole` | `-river-to-follow -worn-valley` |
 | Its last tenth: nobody stuck, no boulder over the fall. **The rock's look is not final** (585) | `feature/1770-valley-last-tenth` | the same |
 | The new cities' ground looks right | `develop` | `-land-first` |
 | The giant's city, **without the face and the tail** | `feature/1794-giant-second` | `-land-first -life-first` |
 | The first evening for two | `feature/first-evening-for-two` | **`-first-evening`**, new |
 | The sea on the way | `feature/the-sea-on-the-way` | **`-sea-on-the-way`**, new |
+| Three hours: what makes a crew sail again | `feature/three-hours` | **`-three-hours`**, new, in start file 1 alone, in place of `-asks-that-send` |
+| Home's village stands well in every world | `bugfix/village-in-every-world` | none |
 | The people alive everywhere | `feature/people-alive` | `-city-clothes` |
 | Two friends in everything new | `bugfix/two-in-everything-new` | none |
 | Worn land's second round, **the island of stone pillars (`organ`) as today** | `feature/1770-old-land-second` | `-old-land` |
 
-**One line of numbers for all: the save is 51, the network 22.** Both are held by a test. The kept rock on the disk is version 3, so the first start makes it anew.
+**One line of numbers for all: the save is 51, the network 22.** Both are held by a test. A save with a question about a shore in it opens here; an older build forgets the shores told. The kept rock on the disk is version 3, so the first start makes it anew.
 
-Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `perf/kept-on-disk`, by the curator's word; VILLAGE_HERE
+Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `perf/kept-on-disk`, by the curator's word
 
 ## What clashed, and what was done
 
@@ -38,6 +41,8 @@ Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `pe
 | **The Valley Island would have worked its rock out at every first start** and thrown away the file it is handed with the game: the joined rock is written another way | the valley's last tenth, worn land, first mend | the file is made anew (`worn-rock`), and a test reads it |
 | The scree of the Valley Island had its flowers back, for the rule that thins them had gone with the settled dirt | valley, clear streams | the rule is back, for the valley alone; no city's island changes |
 | The ship is put to sea by two lists now | cleaner modules, first build | the older islands by the cleaner list, castles, valley and worn land by the first build's. No row is there twice |
+| **"Start again like your friend's" was gone between files 1 and 5.** The word that carries it holds 600 letters, and three switches more were too many | two friends, the new switches | it says shorter that the games differ, and every pair of files has the button |
+| The giant's old thickets would have let the sun through as a tree's leaves do and its weed too: no row in the table | the giant's city; its branch had not run that test | each has its row |
 | A message to friends (the hens) and no new number for it | first evening | network 22, the same number the two friends' branch had taken |
 | What the save keeps of raft, song, asks, towns and hens | cleaner modules, five branches | one way for all; the sea lion's, the bridges' and the hens' stand beside it |
 
@@ -54,13 +59,14 @@ Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `pe
 
 | Min | Start | Do | Right | Wrong |
 |---|---|---|---|---|
-| 1½ | 1 | Wait till one can walk. Then Debug, "Sail to the nearest worn island", ashore, to the foot of a cliff | rock begins where the turf ends; a brook runs in the valley | the sea or the sky through the hill; grey sheets on the turf; a painted stripe for a stream |
-| 1½ | 4 | Walk from the river's mouth into the meadow; read the frame there | groves, reeds, a frame near 120 | bare lawn (its rules did not come), or far under 120: it has five times the triangles it had |
+| 1 | 1 | Wait till one can walk. Then Debug, "Sail to the nearest worn island", ashore, to the foot of a cliff | rock begins where the turf ends; a brook runs in the valley | the sea or the sky through the hill; grey sheets on the turf; a painted stripe for a stream |
+| 1 | 4 | Walk from the river's mouth into the meadow; read the frame there | groves, reeds, a frame near 120 | bare lawn (its rules did not come), or far under 120: it has five times the triangles it had |
 | 1 | 4 | The lake, then close the game, start 4 again and look at the same cliff | blue water; the same rock both times | a pink or black lake; another cliff, or a hole, the second time |
 | 1½ | 1 | Debug, sail to a great city; stand 3 m from somebody who talks | the mouth moves, they blink; from 13 m on nobody changes size | nobody near is drawn at all: the new form of the crowd's shader is not in the build |
 | 1 | 1 | Take the raft's rope in one hand and a nut in the other, sail out, save, quit, start, load | raft, sail, rope and nut as they were | the raft bare or elsewhere |
 | 1½ | 1 | At home at 19.5 by the boatwrights' pole, a lamp in the hand | a creak, three hens off into the dark; one stands still in the light | nothing happens; the pole hangs in the air |
 | 1 | 1 | The same evening: the wood behind home against the sky, and the fire | trees dark under the violet sky; the ground by the fire is lit | trees black as holes; the ground dark |
+| 1 | 1 | Home's village at 10.5: turn quickly by a quarter, look at the clouds beside a pole; then the milliseconds while turning, with and without `-clouds-at-once` | whole within a few frames | a soft smear for half a second, or a dearer frame (the village had 55) |
 | 1 | 1 | Ten minutes' sail out of home, seated | a rock, seals or gulls soon after leaving | nothing at all, or a rock in the ship's way at the quay |
 
 If a minute is left: the game's memory a minute after the start, by the two lines in `docs/research/speed/memory-at-start/README.md`.
