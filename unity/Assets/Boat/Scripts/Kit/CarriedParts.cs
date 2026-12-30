@@ -94,6 +94,23 @@ public static class CarriedParts
         P(BuiltParts.Kind.LadderRope, KitLook.Rope, BuiltParts.Shape.Round, new Vector3(0f, SaltHigh * 0.5f, 0f), new Vector3(0.02f, SaltWide * 1.04f, 0.02f), Quaternion.Euler(0f, 0f, 90f)),
     };
 
+    public static List<BuiltParts.Part> MarkPole(float length, float thick, float headHigh)
+    {
+        var list = new List<BuiltParts.Part> { P(BuiltParts.Kind.Rung, KitLook.Pole, BuiltParts.Shape.Hewn, Vector3.zero, new Vector3(thick, thick, length), Quaternion.identity) };
+        BuiltParts.Turns(list, new Vector3(0f, 0f, length * 0.5f - headHigh - 0.04f), Quaternion.identity, thick * 1.1f, 3);
+        return list;
+    }
+
+    public static List<BuiltParts.Part> MarkHead(float length, float wide, float high) => new()
+    {
+        P(BuiltParts.Kind.Rung, KitLook.Cloth, BuiltParts.Shape.Cask, new Vector3(0f, 0f, (length - high) * 0.5f), new Vector3(wide, wide, high), Quaternion.identity),
+    };
+
+    public static List<BuiltParts.Part> MarkStone(float wide, float high) => new()
+    {
+        P(BuiltParts.Kind.Rung, KitLook.Shell, BuiltParts.Shape.Hewn, Vector3.zero, new Vector3(wide, wide * 0.86f, high), Quaternion.Euler(-90f, 0f, 0f)),
+    };
+
     public static List<BuiltParts.Part> Coconut(float size)
     {
         var parts = new List<BuiltParts.Part>();

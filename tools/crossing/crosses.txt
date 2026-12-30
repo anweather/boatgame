@@ -128,6 +128,7 @@ Chart/ChartCanvas.cs
 Chart/ChartCloth.cs
 Chart/ChartFarSigns.cs
 Chart/ChartIslands.cs
+Chart/ChartLeads.cs
 Chart/ChartLettering.cs
 Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
@@ -1222,6 +1223,7 @@ Land/KitRoofs.cs
 Land/LampForTheLate.cs
 Land/LampLid.cs
 Land/LampSeen.cs
+Land/LeadingMarks.cs
 Land/LidLampShape.cs
 Land/LooseGrips.cs
 Land/Moulds.cs
@@ -1431,6 +1433,8 @@ LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
 LandPlan/LayerPage.cs
 LandPlan/Laying.cs
+LandPlan/LeadingLine.cs
+LandPlan/LeadingPlace.cs
 LandPlan/LightSkin.cs
 LandPlan/LineRuns.cs
 LandPlan/LivingGround.cs

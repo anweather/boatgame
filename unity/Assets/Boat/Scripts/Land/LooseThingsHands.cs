@@ -227,7 +227,7 @@ public partial class LooseThings
             return new Put { goes = Goes.Aboard, boat = pole, local = hook, turn = Quaternion.identity, at = pole.transform.TransformPoint(hook) };
         if (x.IsTorch && TorchPlaceLooked(s, eye) is >= 0 and var stand)
             return new Put { goes = Goes.Stands, slot = stand, at = Torches.PlaceAt(stand), turn = Torches.PlaceTurn(stand) };
-        if (x.IsLidLamp && MastForALamp(s, eye) is { } lampMast) return HungOn(lampMast);
+        if (LampHangs(s, eye, x) is { } hung) return hung;
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
         {
@@ -264,8 +264,8 @@ public partial class LooseThings
             float yaw = turn.eulerAngles.y;
             return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
         }
-        if ((x.IsTorch || x.IsLidLamp) && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
-            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * StandsOver(x), turn = x.IsTorch ? Torches.Upright(eye.eulerAngles.y) : flat };
+        if (x.CanStand && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
+            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (x.IsMark ? MarkStands(x) : StandsOver(x)), turn = x.IsTorch ? Torches.Upright(eye.eulerAngles.y) : x.IsMarkPole ? LeadingMarks.Upright(eye.eulerAngles.y) : flat };
         return new Put { goes = Goes.Falls, at = toss };
     }
 
@@ -331,7 +331,7 @@ public partial class LooseThings
         return best;
     }
 
-    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : x.IsLamp ? FirstLamp.High * 0.4f : Flax.BundleThick * 0.45f;
+    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : x.IsLamp ? FirstLamp.High * 0.4f : x.IsMark ? Lies(x) : Flax.BundleThick * 0.45f;
 
     static Put HungOn(ILandBoat b)
     {

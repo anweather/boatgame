@@ -568,6 +568,20 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 `DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`). Saved (version 6:
 `SaveGame.loose`, `SaveGame.pulls`; held things as lying where they are).
 
+### Leading marks (#1782, `-leading-marks`, off; compiled, not seen in Unity)
+
+- Two loose things: `LooseKind.MarkPole`, 3.6 m with a red top, and `LooseKind.MarkStone`, white (`LooseThingsMarks`, numbers in
+  `LeadingMarks`). One a hand; the pole is carried upright so that who calls from the sea sees its top. Let go looking at dry ground
+  no steeper than a torch takes, each stands (`LooseState.Stood`, slot -1, `StandRpc`); taken up again as a torch is. Saved and
+  shared as every loose thing; a save with no mark in it leaves home's as they are made.
+- A lidded lamp or a torch let go looking at a standing pole's hook (1.9 m up) hangs there; taking the pole up drops it.
+- Home's old pair (ids 1020, 1021) and one that lies 7 m from its stone (1022, 1023): `LeadingPlace.Behind` the gap in the reef,
+  clear of the village's houses (`LeadingMarks.AtHome`, `Houses`). No line fits, none stands (world 17 of the first 20).
+- The rule for in line is `LandPlan/LeadingLine` (`Apart`, `InLine`, `Steer`, `Carry`, `Pairs`, `Known`); on the chart: `../Chart/CLAUDE.md`.
+- `SmallStandIns` draws them to 1,300 and 900 m, past where the eye makes them out (`LeadingMarks.MadeOut`).
+- Tools: `dotnet run --project core/Islands -c Release -- reef-gaps`, `reef-runs [worlds]`, `home-marks`, `marks-picture <folder> [seed]`;
+  the write-up: `docs/research/marks-to-plant/README.md`.
+
 ### Flax (`Flax`)
 
 - Stands from each high island's seed but the home island's (`Flax.Stands`:

@@ -130,6 +130,9 @@
     <Compile Include="$(Game)Faces/Frights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Finds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LeadingLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LeadingPlace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LeadingMarks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/WordsKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/SongKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/AboardKept.cs" Link="Game/%(Filename)%(Extension)" />

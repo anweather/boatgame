@@ -225,7 +225,8 @@ public class TrailedLines : MonoBehaviour
             {
                 Fish++;
                 var at = line.coil.position + Vector3.up * 0.25f + line.boat.transform.right * 0.3f;
-                if (LooseThings.Instance != null) LooseThings.Instance.MakeNew(LooseKind.Fish, at, line.boat.transform.rotation * Quaternion.Euler(0f, 90f, 0f));
+                var things = LooseThings.Instance;
+                if (things != null) things.MakeNew(LooseKind.Fish, at, line.boat.transform.rotation * Quaternion.Euler(0f, 90f, 0f));
             }
             else if (haul == LineHaul.BareHook) BareHooks++;
             line.baited = line.core.Baited;
