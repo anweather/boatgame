@@ -22,7 +22,7 @@ public sealed class HensOut
     public const float Tick = 0.25f, CreaksFor = 3.5f, HearsWithin = 45f, NearFor = 2f, From = 19f, Latest = 22.5f, Daybreak = 5.4f;
     public const float InTheDark = 3.2f, Creeping = 1.3f, CreptTo = 2.5f, TooNear = 1.9f, FrontHalf = 70f, Runs = 3.3f, RunHeard = 6f;
     public const float LampStill = 1.1f, Dazzled = 1.6f, ShineReach = 6.5f, Reached = 2.9f, MindsWithin = 1.8f, OutOfHand = 2.2f, Pole = 2.6f, Together = 60f;
-    public const float Flight = 6.5f, Tires = 1.1f, ShortFlight = 2.4f, OnTheSpot = 1f, FlightPace = 3.6f, HomePace = 0.9f;
+    public const float FirstRunLasts = 20f, Flight = 6.5f, Tires = 1.1f, ShortFlight = 2.4f, OnTheSpot = 1f, FlightPace = 3.6f, HomePace = 0.9f;
 
     public HensOutSaid said = new();
     public readonly Vector2[] perches;
@@ -66,6 +66,14 @@ public sealed class HensOut
         foreach (var way in ways) way.Clear();
         nearFor = 0f;
         PutsDown(clock, _ => true);
+        RunOn(clock);
+    }
+
+    public void RunOn(double clock)
+    {
+        if (said.evening != HensEvening.Out || clock - said.since > CreaksFor + FirstRunLasts) return;
+        for (int k = 0; k < said.hens.Length; k++)
+            if (said.hens[k] is { does: HenDoes.Flies, tired: 0 } && ways[k].Count == 0 && ground.Way(said.hens[k].At(clock), hides[k]) is { } way) Sends(k, clock, way, HenDoes.Flies, FlightPace);
     }
 
     public void PutsDown(double clock, System.Func<int, bool> whose)

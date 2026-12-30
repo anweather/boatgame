@@ -520,6 +520,7 @@ Frame/ShadeThrown.cs
 Frame/SmallLevels.cs
 Frame/StandIns.cs
 Frame/ThinShade.cs
+Frame/TriedAgain.cs
 Frame/TrueSize.cs
 FreshCity/AboveWalked.cs
 FreshCity/BoardedGround.cs
@@ -1883,6 +1884,7 @@ Life/Whales/WhaleFollowers.cs
 Life/Whales/WhaleRound.cs
 Life/Whales/WhaleShape.cs
 Life/Whales/WhaleWave.cs
+Life/Whales/WhalesStruck.cs
 Life/Whales/WhalesSwitch.cs
 Light/CanopyLamps.cs
 Light/EveningLight.cs
@@ -2055,6 +2057,7 @@ Net/HostClockFollow.cs
 Net/JoinWait.cs
 Net/NetNumber.cs
 Net/TalkPacked.cs
+Net/ToldOnce.cs
 Patches/PatchAir.cs
 Patches/PatchChanges.cs
 Patches/PatchFire.cs
@@ -2422,6 +2425,7 @@ Talk/Needs.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
+Talk/ShoreOwed.cs
 Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs

@@ -264,6 +264,26 @@ public class HensOutTests
     }
 
     [Test]
+    public void SavedAsTheyRunFromThePoleTheyRunOnToWhereTheyHideAfterTheLoad()
+    {
+        var n = new Night(Beasts(), 20f);
+        var by = new[] { At(1, n.Rule.foot + (n.Rule.foot - n.beasts.middle).normalized * 8f) };
+        while (n.Rule.said.evening != HensEvening.Out) n.Goes(HensOut.Tick, by);
+        n.Goes(1f, by);
+        var opened = new Night(Beasts(), 20f) { world = n.world, t = n.t };
+        opened.beasts.EveningOpens(HensOutSaid.Read(n.Rule.said.Text), n.world);
+        var friend = new Night(Beasts(), 20f) { world = n.world, t = n.t };
+        friend.beasts.EveningTold(HensOutSaid.Read(n.Rule.said.Text));
+        friend.beasts.Becomes(1, 0, n.t, n.world);
+        foreach (var one in new[] { n, opened, friend }) one.Goes(20f, new[] { At(1, far) });
+        for (int k = 0; k < 3; k++)
+        {
+            Assert.Less((opened.Hen(k) - n.Hen(k)).magnitude, 0.5f, "after a load");
+            Assert.Less((friend.Hen(k) - n.Hen(k)).magnitude, 0.5f, "the host gone as they ran");
+        }
+    }
+
+    [Test]
     public void TheHostGoesWithAHenInTheArmsAndTheFriendHasNoneOfIt()
     {
         var n = HeldBy(0);

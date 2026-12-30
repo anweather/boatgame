@@ -62,6 +62,11 @@ public sealed class CastleIslesHanded : ISpiresStood
 
     public List<SpireStood> Stood(int worldSeed) => Of(worldSeed) is { } isle ? new List<SpireStood> { isle.Stood() } : new List<SpireStood>();
 
+    public IEnumerable<Vector3> Circles(int worldSeed)
+    {
+        if (Of(worldSeed) is { } isle) yield return new Vector3(isle.place.centre.x, isle.place.centre.y, CastleIsleRock.Half);
+    }
+
     public void HandIn()
     {
         RockHanded.AlsoBeside(ground => Under(ground)?.Far);

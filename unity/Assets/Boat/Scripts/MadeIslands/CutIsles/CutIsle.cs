@@ -22,7 +22,7 @@ public sealed partial class CutIsle : IChasm
         return Mathf.Abs(u - MidAt(v, top)) - HalfWide(u, v, top);
     }
 
-    public const float Deep = 34f, Edge = 12f, Dip = 0.09f, SeaFalls = 0.2f, Narrowest = 7.6f, ChannelDeep = 21f, ReliefMost = 13f, StoneWide = 16f, CleftHalf = 4.6f, RavineHalf = 6.5f, BeachHalf = 21f, BeachIn = 34f, NoWall = 1e6f, Level = 38f, Talus = 0.7f, SunkIn = 6f, FromTheCut = 54f, FromTheWay = 185f, FromTheMouth = 120f, FootTo = 8f;
+    public const float Deep = 34f, Edge = 12f, Dip = 0.09f, SeaFalls = 0.2f, Narrowest = 7.6f, ChannelDeep = 21f, ReliefMost = 13f, StoneWide = 16f, CleftHalf = 4.6f, RavineHalf = 6.5f, BeachHalf = 21f, BeachIn = 34f, NoWall = 1e6f, Level = 38f, Talus = 0.7f, SunkIn = 6f, FromTheCut = 54f, FromTheWay = 185f, FromTheMouth = 120f, FootTo = 8f, WidestHalf = 1152f;
 
     public readonly int seed;
     public readonly float bearing, inside, high, longHalf, wideHalf, half, reach, bendDeep, beachAt, stoneAt, stoneHigh, side, grade, peak, landingBearing;

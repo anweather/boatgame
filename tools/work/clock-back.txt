@@ -74,6 +74,7 @@ Life/SeaLion/SeaLionRule.cs stepped,waryAt looks: a clock before the last step b
 Life/Ashore/AshoreHeld.cs let sum: let go of by AshoreLife, which is told
 Life/Ashore/AshoreTrack.cs newest looks
 Life/AshoreAnimals.cs comingAt,heardTo,fish held: a fish let lie draws no gull till the clock is where it was; the branch 1807 or 1789 has the file
+Life/Whales/WhalesStruck.cs at looks: its WentBack, asked by Whales, lets go of every one struck after the moment gone back to
 Life/BirdStartle.cs since looks
 Life/FishingLine.cs lookedTo looks: at most one look is lost
 Life/Whales/WhalePose.cs world sum

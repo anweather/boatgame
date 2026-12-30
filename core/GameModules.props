@@ -83,6 +83,7 @@
     <GameModuleFile Include="$(Game)Frame/SmallLevels.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/StandIns.cs"                                    Module="frame" />
     <GameModuleFile Include="$(Game)Frame/ThinShade.cs"                                   Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/TriedAgain.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Frame/TrueSize.cs"                                    Module="frame" />
     <GameModuleFile Include="$(Game)Frame/TurnsAhead.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Faces/BridgesSaid.cs"                                 Module="faces" />
@@ -787,6 +788,7 @@
     <GameModuleFile Include="$(Game)Talk/PersonDay.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SaidOfTheBoard.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/ShoreOwed.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Singers.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                    Module="talk" />
@@ -2762,6 +2764,7 @@
     <GameModuleFile Include="$(Game)Life/Whales/WhaleVisit.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhaleWater.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhaleWave.cs"                             Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhalesStruck.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhalesSwitch.cs"                          Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                      Module="boats" />
@@ -3345,6 +3348,7 @@
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/TextPacked.cs"                                    Module="net" />
+    <GameModuleFile Include="$(Game)Net/ToldOnce.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />

@@ -56,6 +56,36 @@ public class RiverNearTests
     }
 
     [Test]
+    public void ASquareThatCouldNotBeMadeSaysSoOnceAndIsMadeLater()
+    {
+        river.Begin().Wait();
+        var eye = At(0);
+        river.Look(new Vector3(1e6f, 0f, 1e6f));
+        var lots = river.Made.lots;
+        foreach (var lot in lots) lot.faces.Add((null, 0, 1));
+        river.Look(eye);
+        Assert.That(System.Threading.SpinWait.SpinUntil(() => river.Working == 0, 20000), Is.True);
+        Assert.That(river.ToSay(0.0), Is.Not.Null);
+        Assert.That(river.ToSay(5.0), Is.Null);
+        foreach (var lot in lots) lot.faces.RemoveAt(lot.faces.Count - 1);
+        int laid = 0;
+        for (double t = 9.0; t < 12.0; t += 1.0)
+        {
+            Assert.That(river.ToSay(t), Is.Null);
+            for (int k = 0; k < lots.Count; k++)
+            {
+                river.Look(eye);
+                Assert.That(System.Threading.SpinWait.SpinUntil(() => river.Working == 0, 20000), Is.True);
+                while (river.Take(out var one))
+                    if (one.key.kind == RiverKey.Solid) laid++;
+            }
+        }
+        var near = Enumerable.Range(0, lots.Count).Where(k => RiverThings.Away(lots[k].corner, eye) <= RiverThings.MiddleTo + RiverNear.Ahead).ToList();
+        Assert.That(laid, Is.GreaterThanOrEqualTo(near.Count));
+        Assert.That(near.All(k => river.Here(new RiverKey(RiverKey.Solid, k))), Is.True, "nothing one stands on is left out");
+    }
+
+    [Test]
     public void WhatIsNearIsLaidNearestFirstAndWhatIsFarBehindLetGo()
     {
         river.Begin().Wait();

@@ -23,6 +23,19 @@ public class IceBreaksTests
     }
 
     [Test]
+    public void IceBrokenInOnesOwnWorldStandsWholeInAFriends()
+    {
+        IceBreaks.Add(new IceBreaks.Bite { x = 10f, width = 20f, depth = 12f, at = 50.0, id = 1 });
+        string host = IceBreaks.Text();
+        IceBreaks.Clear();
+        IceBreaks.Add(new IceBreaks.Bite { x = 400f, width = 30f, depth = 20f, at = 60.0, id = 2 });
+        Assert.That(IceBreaks.AsTheHosts(host), Is.EqualTo(1));
+        Assert.That(IceBreaks.Text(), Is.EqualTo(host), "the host's broken ice and no other");
+        Assert.That(IceBreaks.AsTheHosts(""), Is.EqualTo(0));
+        Assert.That(IceBreaks.Bites, Is.Empty, "a host who broke none");
+    }
+
+    [Test]
     public void ABiteFillsBackAtFortyMetresAGameDay()
     {
         var bite = Bitten(X, 1000.0);
@@ -68,10 +81,10 @@ public class IceBreaksTests
         IceBreaks.Add(bite);
         string host = IceBreaks.Text();
         IceBreaks.Clear();
-        Assert.That(IceBreaks.Merge(host), Is.EqualTo(1));
+        Assert.That(IceBreaks.AsTheHosts(host), Is.EqualTo(1));
         Assert.That(IceBreaks.Text(), Is.EqualTo(host));
-        Assert.That(IceBreaks.Merge(host), Is.EqualTo(0), "a bite already held is not taken twice");
-        Assert.That(IceBreaks.Merge("99;b,1,2,3,4,5"), Is.EqualTo(-1));
+        Assert.That(IceBreaks.AsTheHosts(host), Is.EqualTo(0), "a bite already held is not taken twice");
+        Assert.That(IceBreaks.AsTheHosts("99;b,1,2,3,4,5"), Is.EqualTo(-1));
     }
 
     [Test]

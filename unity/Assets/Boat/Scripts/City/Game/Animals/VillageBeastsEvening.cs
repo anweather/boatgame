@@ -87,7 +87,12 @@ public sealed partial class VillageBeasts
         if (evening != null && said != null) evening.said = said;
     }
 
-    public void EveningOpens(HensOutSaid said, double clock) => evening?.Opens(said ?? new HensOutSaid(), clock);
+    public void EveningOpens(HensOutSaid said, double clock)
+    {
+        grips.Clear();
+        AtTheirStakes();
+        evening?.Opens(said ?? new HensOutSaid(), clock);
+    }
 
     public Vector3 PoleAt => outPole[outPole.Length - 1];
 

@@ -103,6 +103,7 @@
     <Compile Include="$(Game)Frame/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/TriedAgain.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EffectClock.cs" Link="Game/%(Filename)%(Extension)" />
@@ -916,6 +917,7 @@
     <Compile Include="$(Game)Net/JoinWait.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/TalkPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/TextPacked.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Net/ToldOnce.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SailShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SailTrim.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1293,6 +1295,7 @@
     <Compile Include="$(Game)Life/Whales/WhaleSaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleVisit.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhalesStruck.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleWater.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleWave.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhalesSwitch.cs" Link="Game/%(Filename)%(Extension)" />

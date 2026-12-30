@@ -51,7 +51,9 @@ public sealed partial class CityFolkDrawn
         }
     }
 
-    readonly Task<CityPacked> making;
+    readonly System.Func<CityPacked> make;
+    readonly TriedAgain again = new();
+    Task<CityPacked> making;
     readonly Dictionary<(PersonThing thing, bool far), (Mesh mesh, List<Matrix4x4> at)> things = new();
     readonly Dictionary<WorkStand, (Mesh mesh, List<Matrix4x4> at)> stands = new();
     readonly Dictionary<int, FolkFace> faces = new();
@@ -84,7 +86,8 @@ public sealed partial class CityFolkDrawn
 
     CityFolkDrawn(byte[] kept, bool towns)
     {
-        making = Task.Run(() => new CityPacked(new CityWardrobe(kept), towns));
+        make = () => new CityPacked(new CityWardrobe(kept), towns);
+        making = Task.Run(make);
     }
 
     public void Cut(int day, System.Func<IEnumerable<IReadOnlyList<FolkAsked>>> moments)
@@ -124,7 +127,9 @@ public sealed partial class CityFolkDrawn
             if (!making.IsCompleted) return false;
             if (making.Exception != null)
             {
-                if (handed++ == 0) Debug.LogError("CITY CLOTHES failed: " + making.Exception.InnerException);
+                bool due = again.Due(GameClock.RealSeconds, out bool says);
+                if (says) Debug.LogError("CITY CLOTHES failed: " + making.Exception.InnerException);
+                if (due) making = Task.Run(make);
                 return false;
             }
             var packed = making.Result;

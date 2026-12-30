@@ -65,7 +65,7 @@ public sealed class KnownIsles : IShoresOfAWorld
 
     public IReadOnlyList<SeaLane> Lanes()
     {
-        if (!laned) sites.LayWays(IslandWorld.Current.HandMade(seed));
+        if (!laned) sites.LayWays(IslandWorld.Current.KeptAtSea(seed));
         laned = true;
         return sites.lanes;
     }

@@ -93,6 +93,8 @@ public partial class PauseMenu : MonoBehaviour
         if ((page == Page.Debug || page == Page.Advanced) && debugRows != null && chosen < debugRows.Count && way != 0) debugRows[chosen].side?.Invoke(way);
     }
 
+    static bool InAFriendsNow => Crew && Shared.Crew;
+
     void InAFriendsWorld()
     {
         friendsWorld = true;
@@ -105,7 +107,7 @@ public partial class PauseMenu : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("PauseMenu.Update");
-        if (Crew && Shared.Crew) InAFriendsWorld();
+        if (InAFriendsNow) InAFriendsWorld();
         KeepItself();
         PutTheCrewBack();
         var kb = Keyboard.current;

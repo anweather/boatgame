@@ -717,7 +717,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
                 list.Add(p);
             }
             w.sites = WorldSites.Make(worldSeed, placed);
-            w.sites.LayWays(handMade);
+            w.sites.LayWays(world.KeptAtSea(worldSeed));
             if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
             return w;

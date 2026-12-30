@@ -86,6 +86,13 @@ public sealed partial class VillageBeasts : Beasts
 
     public bool DogGoesOut => dogsWay != null;
 
+    public bool SomebodyWithin(IReadOnlyList<BeastCrew> about, float reach)
+    {
+        foreach (var c in about)
+            if ((Flat(c.feet) - middle).magnitude < reach) return true;
+        return false;
+    }
+
     float Clock(float skyHour) => WalkedTime.Clock(skyHour) * hour;
 
     public bool RainSoon(float t)

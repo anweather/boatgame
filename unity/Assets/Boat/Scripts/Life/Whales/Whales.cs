@@ -23,7 +23,7 @@ public class Whales : MonoBehaviour, IRemembersTime
     }
 
     static readonly Dictionary<long, WhaleVisit> visits = new();
-    static readonly Dictionary<long, double> struck = new();
+    static readonly WhalesStruck struck = new();
 
     WhaleRoads roads;
     double daySeconds;
@@ -49,7 +49,7 @@ public class Whales : MonoBehaviour, IRemembersTime
     static void Forget()
     {
         visits.Clear();
-        struck.Clear();
+        struck.Forget();
         GreatBacks.Struck = null;
         Shared.WhaleTurnedTold = Told;
         Shared.WhaleStruckTold = ToldStruck;
@@ -121,6 +121,9 @@ public class Whales : MonoBehaviour, IRemembersTime
         var eye = cam.transform.position;
         double world = GameClock.World;
         Look(World.Of(new Vector2(eye.x, eye.z)), world);
+        if (struck.Joins(Shared.Keeper)) visits.Clear();
+        if (Shared.Keeper && Shared.Together && struck.ToTellAgain(GameClock.RealSeconds))
+            foreach (var (group, at) in struck.All) Shared.Send.WhaleStruck(group, at);
         if (Shared.Keeper) Turn(world);
         Pose(eye, world);
         Wet(eye, world);
@@ -161,15 +164,16 @@ public class Whales : MonoBehaviour, IRemembersTime
         with.Clear();
         boats.Clear();
         gone.Clear();
-        foreach (long key in new List<long>(struck.Keys))
-            if (struck[key] > now) struck.Remove(key);
+        struck.WentBack(now);
         foreach (var s in seen) s.heard = s.drew = s.dripped = double.NegativeInfinity;
         sungLast = -1;
     }
 
     static WhaleVisit VisitOf(long group) => visits.TryGetValue(group, out var v) ? v : null;
 
-    static double StruckAt(long group) => struck.TryGetValue(group, out double at) ? at : double.PositiveInfinity;
+    public static void Unstruck() => struck.Forget();
+
+    static double StruckAt(long group) => struck.At(group);
 
     readonly Dictionary<ISeaHull, (Vector3 at, double when, Vector2 going)> boats = new();
     readonly List<ISeaHull> gone = new();
@@ -208,7 +212,7 @@ public class Whales : MonoBehaviour, IRemembersTime
                 Tell(visit, s);
                 continue;
             }
-            if (struck.ContainsKey(g.Key)) continue;
+            if (struck.Has(g.Key)) continue;
             foreach (var (hull, b) in boats)
             {
                 var place = World.Of(new Vector2(b.at.x, b.at.z));
@@ -245,15 +249,15 @@ public class Whales : MonoBehaviour, IRemembersTime
         else visits[group] = new WhaleVisit(group, begins, new Vector2(wayAndSide.x, wayAndSide.y), wayAndSide.z, draught, s);
     }
 
-    static void ToldStruck(long group, double at) => struck[group] = at;
+    static void ToldStruck(long group, double at) => struck.Strikes(group, at);
 
     bool StruckHere(Vector3 from, Vector3 to)
     {
         foreach (var s in near)
         {
-            if (struck.ContainsKey(s.group.Key) || !s.pose.Hit(Placed(from, s.level), Placed(to, s.level), StrikeReach)) continue;
+            if (struck.Has(s.group.Key) || !s.pose.Hit(Placed(from, s.level), Placed(to, s.level), StrikeReach)) continue;
             double world = GameClock.World;
-            struck[s.group.Key] = world;
+            struck.Strikes(s.group.Key, world);
             if (Shared.Together && Shared.Joined) Shared.Send.WhaleStruck(s.group.Key, world);
             Debug.Log($"WHALE {s.group.Key} struck: the point is shaken off and she sounds");
             return true;

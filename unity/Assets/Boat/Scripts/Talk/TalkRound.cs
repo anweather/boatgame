@@ -16,7 +16,6 @@ public sealed class TalkRound : IRemembersTime
     public System.Func<float, SpokenPart> partAt;
     public System.Func<int, Ask> asked;
     readonly Queue<(int person, int to, TalkKind kind, int about)> told = new();
-    readonly HashSet<int> owed = new();
     readonly HowTimePasses passes;
     readonly SaidOfTheBoard aboutTheBoard;
     readonly HomeAgain homeAgain;
@@ -64,6 +63,7 @@ public sealed class TalkRound : IRemembersTime
         Fresh();
         told.Clear();
         aboutTheBoard.Forget();
+        passes.Forget();
         meant.Clear();
         up.Clear();
         greeted.Clear();
@@ -74,13 +74,15 @@ public sealed class TalkRound : IRemembersTime
         echo = (-1, -1, double.PositiveInfinity);
     }
 
+    void Bound(int player) => passes.Bound(player, saysHowTimePasses ? book : null, when.evening);
+
     public void SaysOfTheBoard(int to, TalkKind kind, int place, double now) => aboutTheBoard.Waits(to, kind, place, now);
 
     public void Tells(int person, int to, TalkKind kind)
     {
         if (person >= 0 && person < talkers.Length) told.Enqueue((person, to, kind, -1));
-        else if (kind == TalkKind.Shore) owed.Add(to);
-        else if (kind == TalkKind.First) passes.Bound(to);
+        else if (kind == TalkKind.Shore) passes.owed.To(to, book, when.evening);
+        else if (kind == TalkKind.First) Bound(to);
     }
 
     public void MeetsAStranger(int person, int to, double now)
@@ -97,11 +99,11 @@ public sealed class TalkRound : IRemembersTime
         if (shore == null || now - lastCall < settings.callGapSeconds) return;
         foreach (var h in hearers)
         {
-            if (!owed.Contains(h.id)) continue;
+            if (!passes.owed.Waits(h.id, book)) continue;
             int says = aboutTheBoard.GrownNearest(h, stands, settings.firstMetres);
             if (says < 0) continue;
-            owed.Remove(h.id);
-            passes.Bound(h.id);
+            passes.owed.Told(h.id, book);
+            Bound(h.id);
             lastCall = now;
             sent.Add(new TalkSent(says, h.id, (int)TalkKind.Shore, ThreeHours.TaleOf(says, shore, other).number, true, now));
             return;
@@ -370,7 +372,7 @@ public sealed class TalkRound : IRemembersTime
             if (was < 0 && t.talkingTo >= 0) sent.Add(new TalkSent(i, t.talkingTo, TalkSent.Opens, -1, false, now));
             else if (t.talkingTo < 0 && was < 0 && kind != TalkKind.Nod) lastCall = now;
             if (kind == TalkKind.Weather) warned[(said.to, sign)] = now;
-            if (kind == TalkKind.Shore) passes.Bound(said.to);
+            if (kind == TalkKind.Shore) Bound(said.to);
             int about = kind switch { TalkKind.Weather => (int)t.sign, TalkKind.Reason => stand.part, _ => said.line.about };
             sent.Add(TalkSent.Line(said, about, now));
             anyTalk |= t.talkingTo >= 0;
