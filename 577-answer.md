@@ -23,3 +23,7 @@ Take in `origin/look/clouds-in-motion` (READY 05:38) and put `-clouds-at-once` i
 - `origin/feature/three-hours` (READY 06:04), `-three-hours`. Conflicts: `docs/README.md`, `CommandLine.cs`, `SameWorld.cs` (lists) and `SomebodyKnows.cs` (**real code: read both sides**). With `-asks-that-send` its questions are silent, and it was walked without: in start file 1 put `-three-hours` **in place of** `-asks-that-send`. A save with a question in it must open in this build.
 
 If one of them costs you more than an hour, leave it out and say so: READY by 12:00 comes first.
+
+## 30 December, 07:00: rocks at sea, second round
+
+`origin/feature/rocks-at-sea-second` is a yes; two lists conflict (`docs/README.md`, `cannot.txt`). Take it in, and give it a start file of its own (`-sea-on-the-way -dark-nights` on top of the whole game's switches), not file 1: nobody has seen it in Unity. `perf/four-slow-places` stays out of this build until the PC has timed it.
