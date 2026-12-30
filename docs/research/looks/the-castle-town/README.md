@@ -49,11 +49,10 @@ All of it is `Scripts/CastleTown/InWorld/` (its `CLAUDE.md` says which file does
 
 ## Not right yet, worst first
 
-1. Never drawn in Unity.
-2. In the game the town is empty of people.
-3. How fast the page runs on a real graphics card I could not measure.
-4. Rooms without anybody in them; the castle's own rooms are sparely furnished.
-5. Its lines are written for this one island: there is one Pinehold, not one a seed.
+1. What Unity shows and does not yet show right: [in-unity.md](in-unity.md), with its pictures and frame times.
+2. How fast the page runs on a real graphics card I could not measure.
+3. Rooms without anybody in them; the castle's own rooms are sparely furnished.
+4. Its lines are written for this one island: there is one Pinehold, not one a seed.
 
 ## What comes next
 

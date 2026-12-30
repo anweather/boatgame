@@ -114,7 +114,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         if (away < WholeWithin && pieces == null && making == null)
         {
             makingFrom = GameClock.WorkerSeconds;
-            making = LowWork.OutOfSight(Whole);
+            making = LowWork.First(Whole);
         }
         if (pieces == null || raised != null) return;
         foreach (var b in isles.Raised)

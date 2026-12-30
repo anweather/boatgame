@@ -59,6 +59,8 @@ public sealed partial class CastleHouse
             if (k % 2 != 0) continue;
             m.Use(CastleStuff.Ashlar, Trim, CastleSeen.Wide);
             m.Drum(a.x, a.y, 0.42f, 0.36f, y, y + Belvedere - 0.6f, 8, 22.5f, false);
+            m.seen = CastleSeen.Sky;
+            m.Drum(a.x, a.y, 0.6f, 0.6f, y, y + Belvedere, 4, 45f, false);
             m.seen = CastleSeen.Close;
             m.Drum(a.x, a.y, 0.38f, 0.75f, y + Belvedere - 0.6f, y + Belvedere, 8, 22.5f, false);
         }
@@ -66,7 +68,9 @@ public sealed partial class CastleHouse
         m.Ring(TowerAt, TowerAt, TowerOut - 1f, TowerOut + 0.35f, y + Belvedere, y + Belvedere + 0.9f, Sides);
         m.Ring(TowerAt, TowerAt, TowerOut - 1f, TowerOut + 0.75f, y + Belvedere + 0.9f, y + Belvedere + 1.3f, Sides);
         float eave = y + Belvedere + 1.3f;
-        m.Use(CastleStuff.Timber, Oak, CastleSeen.Close);
+        Body(CastleSeen.Sky);
+        m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y, y + 1.1f, Sides, 0f, false);
+        m.Use(CastleStuff.Timber, Oak, CastleSeen.All);
         m.Drum(TowerAt, TowerAt, TowerOut - 1f, TowerOut - 1f, y + Belvedere + 0.3f, y + Belvedere + 0.5f, Sides, 0f, false, true);
         m.Use(CastleStuff.Slate, Roof);
         m.Drum(TowerAt, TowerAt, TowerOut + 0.6f, 10.8f, eave, eave + 5.4f, Sides, 0f, false);

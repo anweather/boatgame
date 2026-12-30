@@ -143,7 +143,7 @@ public sealed class CastlePieces
             if (((int)f.seen >> level & 1) == 0) continue;
             bool own = painted && (level is Near or Hand || CastleLooks.AtEveryDistance(look) || level == Mid && many.GetValueOrDefault(Key(f)) >= FewestInMid);
             var skin = SkinOf(s, level, own ? look : null, own ? looks.ToneOf(look, colour) : 0);
-            Put(skin, f, own ? KitGrain.StuffOf(look) : null, new Vector2((looks.InPalette(colour) + 0.5f) / CastleLooks.Palette, 0.5f));
+            Put(skin, f, own ? KitGrain.StuffOf(look) : null, CastleLooks.Size(f.stuff), new Vector2((looks.InPalette(colour) + 0.5f) / CastleLooks.Palette, 0.5f));
         }
         if (!f.solid) return;
         int first = s.solid.Count;
@@ -174,7 +174,7 @@ public sealed class CastlePieces
         tris.Add(first + (turned ? 2 : 3));
     }
 
-    static void Put(Skin into, in CastleFace f, KitStuff stuff, Vector2 inPalette)
+    static void Put(Skin into, in CastleFace f, KitStuff stuff, float size, Vector2 inPalette)
     {
         int first = into.at.Count;
         var (x, y) = stuff != null ? Lies(f, stuff.way) : default;
@@ -182,7 +182,7 @@ public sealed class CastlePieces
         {
             into.at.Add(p);
             into.ways.Add(n);
-            into.uvs.Add(stuff != null ? new Vector2(Vector3.Dot(p, x) / stuff.across, Vector3.Dot(p, y) / stuff.up) : inPalette);
+            into.uvs.Add(stuff != null ? new Vector2(Vector3.Dot(p, x) / (stuff.across * size), Vector3.Dot(p, y) / (stuff.up * size)) : inPalette);
         }
         Corner(f.a, f.na);
         Corner(f.b, f.nb);
@@ -195,6 +195,7 @@ public sealed class CastlePieces
 
     public static (Vector3 x, Vector3 y) Lies(in CastleFace f, GrainWay way)
     {
+        if (way == GrainWay.Standing && f.normal.y > Flat) return (Vector3.right, Vector3.forward);
         Vector3 n = f.normal, x = Mathf.Abs(n.y) > Flat ? Vector3.ProjectOnPlane(Vector3.right, n).normalized : new Vector3(-n.z, 0f, n.x).normalized;
         if (way == GrainWay.Along)
         {

@@ -8,7 +8,7 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 | `CastleHanded`, `CastleIsleLand` | the island in the islands' plan (`ISpiresStood`): its ground is `CastleGround`'s own on the same 2 m grid, its biome the pines |
 | `CastleShore` | the ocean cliff as the island's broken rock (`RockHanded`); no rock from the moats' sides |
 | `CastleWoods` | the game's own pine wood kept off town, fields and roads; the town's avenue, orchard and bushes added |
-| `CastlePaving` | setts, flags, earth, fields and the inland water as faces over the island's ground |
+| `CastlePaving` | setts, flags, earth, fields and the inland water as faces over the island's ground, cut every metre at their edges; `Bare`: where no grass, plant or loose stone may lie |
 | `CastleLooks` | each `CastleStuff` as a look of the kit whose painting the material library keeps, four tones a look; 256 colours for the rest |
 | `CastlePieces` | squares of 40 m, five finenesses (`Shown` says which at a distance), and what is solid. Plain arrays |
 | `CastleFar` | one coarse shape for the far view, and the cliff's |
