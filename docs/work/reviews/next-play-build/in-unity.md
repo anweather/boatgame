@@ -38,6 +38,38 @@ Frames at the starts of 4 to 7 were not counted.
 ![The great hall](pictures/town-hall.jpg) ![The market after dark](pictures/town-market-night.jpg) ![The gate in the sea](pictures/isle-gate.jpg)
 ![The village](pictures/isle-village.jpg) ![The red gates](pictures/isle-red-gates.jpg)
 
+## Why home's village has 55 to 62 frames: the grass (30 December, 11:00 to 11:47)
+
+**It is the grass, and it is not new.** `play-land-first-3` has the same number, and all 18 switches of this build together cost 0.3 ms. One spot
+(`s:0,30`, looking up the path), 10:00, 2560x1440, a fresh start for each row, eight seconds twice; the second reading is the steadier one, as the game is
+still making things in the first.
+
+| What was changed | Frames | The card, ms |
+|---|---|---|
+| nothing (three starts) | 60, 61; 60, 61; 58, 61 | 16.4, 16.2; 16.2, 16.3; 16.3, 16.2 |
+| `play-land-first-3` | 57, 64 | 17.2, 15.5 |
+| none of the 18 switches | 62, 63 | 16.0, 15.9 |
+| without `-dark-places` | 62, 62 | 16.2, 16.2 |
+| **`-no-grass`** | **103, 117** | **8.0, 6.6** |
+| `-no-grass -clouds-light` | 117, 134 | 8.4, 5.9 |
+| `-clouds-light` | 65, 73 | 14.6, 13.6 |
+| `-detail 0` (4 layers of grass to 16 m, light clouds and more) | 110, 123 | 7.4, 6.6 |
+| `-detail 1` | 58, 62 | 16.6, 16.1 |
+| `-not ground-underfoot` | 63, 64 | 15.5, 15.5 |
+| `-not trodden-ground` | 62, 63 | 15.9, 15.7 |
+| `-not cut-leaves`, `-not home-planted`, `-no-tree-pictures`, `-shade-light`, `-no-ambient`, `-no-ground-shade`, `-no-fire-shadows` | 54 to 62 | 16.1 to 18.4: nothing won |
+| a quarter of the dots (1280x720) | 104, 116 | 8.9, 6.7 |
+
+- **The grass costs 7.7 ms of the 16.2** (13.6 to 5.9 with the light clouds in both). It is `GrassPlan.Shells` = 8 layers over each other to 24 m.
+- **About 2 ms more are the clouds,** which are worked out more often below 72 frames. They come back by themselves once the grass is cheaper.
+- It goes by the number of dots. That fits layers drawn over each other, each asking the whole of `Grass.shader`; the shader's `clip` calls may keep the card
+  from skipping hidden ones. This last is a guess, not measured.
+- Other ways from the same spot: toward the sea 131, along the shore 146, across the huts 99, straight up 188, straight down 167, from 40 m up 137.
+- **`perf/four-slow-places` has not touched the grass**, so by these numbers it cannot bring this view to 120 alone. With no grass at all the view has 117.
+- Halo's `tool.exe` took one processor core at 10:59 and was in none of my later looks. The game of before (`-nothing-new`) has no such spot and gave no number.
+
+![The same spot with its grass and without](pictures/village-grass.jpg)
+
 ## Memory (for perf/memory-at-start)
 
 **The 17 GB was the graphics driver's cache file of our own game, not the game.** `fc52a93cf3de4b4a.nvph` in NVIDIA's `DXCache` had grown to
@@ -91,5 +123,5 @@ The largest meshes are the joined rocks: five of 39 to 69 MB. In the castle town
 3. A great city's market with `-city-clothes`, by day and after dark: frames, and who pops at 5, 13 or 45 m.
 4. Sound of the river, the falls and the castle island. The first runs there said "none"; that was the listener's fault, mended since, not run again.
 5. A picture of a worn island from the raft.
-6. Home's village at 55 frames, the market at 78, the hall at 66.
+6. The grass at home (above); the market at 78, the hall at 66.
 7. The first minute's long stops in 4 and 6; the black two minutes of 5.
