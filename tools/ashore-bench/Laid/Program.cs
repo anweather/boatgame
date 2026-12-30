@@ -28,6 +28,14 @@ public static class Program
         if (args[0] == "stand-play") return StandWait.Play(int.Parse(args[1]), int.Parse(args[2]), args[3] == "flown");
         if (args[0] == "stand-steps") return StandWait.Steps(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "streams") return StreamsSeen.Find(int.Parse(args[1]), int.Parse(args[2]));
+        if (args[0] == "leaves-lit")
+        {
+            string Four(Vector4 v) => string.Format(CultureInfo.InvariantCulture, "[{0:R},{1:R},{2:R},{3:R}]", v.x, v.y, v.z, v.w);
+            float up = float.Parse(args[1], CultureInfo.InvariantCulture);
+            string Lit(bool woods) => $"{{\"_LeafLight\":{Four(LeafLight.Shown(1f, up, woods))},\"_LeafDusk\":{Four(LeafLight.Dusked(1f, up, woods))}}}";
+            Console.WriteLine($"{{\"today\":{Lit(false)},\"new\":{Lit(true)}}}");
+            return 0;
+        }
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {

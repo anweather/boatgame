@@ -32,6 +32,8 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `--count land` (with `--underfoot`, `landfoot`; or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.
   The grass's eight layers are added together, none hiding another.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
+- `--light` draws no picture: how much light each thing (cut and solid leaves, fronds, grass, ground, rock, far shape) gives back for its colour, over what level open ground takes from that sky (`lit.mjs`). `--lamp <ahead>,<aside>,<up>` stands a lamp before the eye.
+  `node tools/ashore-bench/dusk.mjs <folder> [--places jungle,home] [--hours 18.2,0] [--light]` does eight places at seven hours, today and with `-woods-at-dusk` (565).
 - `--far <east>,<north>` draws the same scene with it and the eye carried so many metres off (`docs/research/far-from-the-middle/`); beasts and gorges stay at home.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.

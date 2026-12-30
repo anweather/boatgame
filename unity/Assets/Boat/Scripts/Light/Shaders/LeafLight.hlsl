@@ -2,11 +2,13 @@
 // the palms, the forest's trees, the islands' plants, the flame tree and the grass. _LeafLight is the strength, the share of the sky's light let through
 // once the sun is low, the gaps between a crown's leaves that let the sun lie in spots under it (LeafGap, for the shadow passes: a crown of ours is a
 // lump, whose shadow was one slab; the gaps hang on the tree, so the spots sway with it), and how far a leaf low in a wood is opened to the sky once the
-// sun is down (LeafSkyShare). It is everybody's since D65, so it needs no word of LooksCompiled's; left out (-not leaf-light) it is skipped by its number.
+// sun is down (LeafSkyShare). _LeafDusk is the same for a leaf cut from a sheet (CutLight.hlsl): what its share of the sky is multiplied by, what is added to
+// it, how much the closed parts of a crown take under a low sun, and how much sky comes through from behind. Both are the sky's to write, so -woods-at-dusk
+// makes no other form of a shader. It is everybody's since D65, so it needs no word of LooksCompiled's; left out (-not leaf-light) it is skipped by its number.
 #ifndef BOAT_LEAF_LIGHT_INCLUDED
 #define BOAT_LEAF_LIGHT_INCLUDED
 
-float4 _LeafLight;
+float4 _LeafLight, _LeafDusk;
 
 static const float LeafBroad = 0.3, LeafSharp = 0.7, LeafEdge = 0.5, LeafTurned = 0.8, LeafBright = 5.5;
 static const float LeafYellower = 0.2, LeafBluer = 0.5, LeafHeld = 2.3, LeafGreener = 0.35, LeafSoft = 0.8, LeafDense = 1.3;

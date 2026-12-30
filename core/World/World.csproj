@@ -817,6 +817,7 @@
     <Compile Include="$(Game)Sky/Afterglow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ShadeKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/WoodsAtDusk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Leaves/CutLeaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Leaves/IslandLeaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Leaves/LeafSheetsHeld.cs" Link="Game/%(Filename)%(Extension)" />

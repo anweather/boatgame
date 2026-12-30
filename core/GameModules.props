@@ -62,6 +62,7 @@
     <GameModuleFile Include="$(Game)Light/GroundLamps.cs"                                 Module="light" />
     <GameModuleFile Include="$(Game)Light/LampHeld.cs"                                    Module="light" />
     <GameModuleFile Include="$(Game)Light/LeafLight.cs"                                   Module="light" />
+    <GameModuleFile Include="$(Game)Light/WoodsAtDusk.cs"                                 Module="light" />
     <GameModuleFile Include="$(Game)Leaves/CutLeaves.cs"                                  Module="leaves" />
     <GameModuleFile Include="$(Game)Leaves/CutPieces.cs"                                  Module="leaves" />
     <GameModuleFile Include="$(Game)Leaves/IslandLeaves.cs"                               Module="leaves" />
