@@ -1,12 +1,6 @@
 using UnityEngine;
 
-// The game clock (D17, B42): the one clock the game tells the time by, and the only code that reads Unity's own
-// time or sets its time scale. Now is the shared time the sea, the weather and the day run on (D3: every machine
-// puts the same wave under the same boat); its source is real (this machine's game time), the host's
-// (Net/NetWorld, for a second player), or scripted (UseScript: a fixed step a frame from a fixed start, so a test
-// run repeats). Time, Step and PhysicsStep are this machine's game seconds, for how long since and how far to move.
-// Multiplier runs the whole game faster, physics too, for a test (Shift F5); Speed hurries only the world's time
-// (the day, the weather and the living things) ahead of the shared clock (F5), and Ahead is how far it has gone.
+// The game clock (D17, B42): the one clock the game tells the time by, and the only code that reads Unity's own time or sets its time scale. Now is the shared time the sea, the weather and the day run on (D3: every machine puts the same wave under the same boat); its source is real (this machine's game time), the host's (Net/NetWorld, for a second player), or scripted (UseScript: a fixed step a frame from a fixed start, so a test run repeats). Time, Step and PhysicsStep are this machine's game seconds, for how long since and how far to move. Multiplier runs the whole game faster, physics too, for a test (Shift F5); Speed hurries only the world's time (the day, the weather and the living things) ahead of the shared clock (F5), and Ahead is how far it has gone. Whatever moves the world's time back, an earlier save opened or a host's earlier hour followed, tells everybody who remembers a moment of it, there and then (WentBack, GameDay.cs).
 public static class GameClock
 {
     public enum Kind { Real, Host, Scripted }
@@ -17,27 +11,15 @@ public static class GameClock
 
     public sealed class Asks<T>
     {
-        struct Ask
-        {
-            public string who;
-            public Rank rank;
-            public T value;
-        }
-
-        readonly System.Collections.Generic.List<Ask> asks = new();
+        readonly System.Collections.Generic.List<(string who, Rank rank, T value)> asks = new();
 
         public void Take(string who, Rank rank, T value)
         {
             GiveUp(who);
-            asks.Add(new Ask { who = who, rank = rank, value = value });
+            asks.Add((who, rank, value));
         }
 
-        public bool GiveUp(string who)
-        {
-            for (int i = 0; i < asks.Count; i++)
-                if (asks[i].who == who) { asks.RemoveAt(i); return true; }
-            return false;
-        }
+        public bool GiveUp(string who) => asks.RemoveAll(a => a.who == who) > 0;
 
         int Standing()
         {
@@ -54,14 +36,7 @@ public static class GameClock
             return at >= 0;
         }
 
-        public string Holder
-        {
-            get
-            {
-                int at = Standing();
-                return at >= 0 ? asks[at].who : null;
-            }
-        }
+        public string Holder => Standing() is var at && at >= 0 ? asks[at].who : null;
     }
 
     static System.Func<double> source;
@@ -76,14 +51,7 @@ public static class GameClock
 
     public static string SourceHolder => sourceAsks.Holder;
 
-    public static double Now
-    {
-        get
-        {
-            var from = Source;
-            return from != null ? from() : Application.isPlaying ? UnityEngine.Time.timeAsDouble : EditorNow();
-        }
-    }
+    public static double Now => Source is { } from ? from() : TimeAsDouble;
 
     public static float Time => Application.isPlaying ? UnityEngine.Time.time : (float)EditorNow();
 
@@ -139,11 +107,7 @@ public static class GameClock
         Apply();
     }
 
-    public static void Quicker()
-    {
-        int i = System.Array.IndexOf(Multipliers, Multiplier);
-        SetMultiplier(Multipliers[(i + 1) % Multipliers.Length]);
-    }
+    public static void Quicker() => SetMultiplier(Multipliers[(System.Array.IndexOf(Multipliers, Multiplier) + 1) % Multipliers.Length]);
 
     public static void Hold(bool held)
     {
@@ -151,26 +115,19 @@ public static class GameClock
         Apply();
     }
 
-    public static void UseReal()
+    static void Use(Kind kind, System.Func<double> from)
     {
-        SourceKind = Kind.Real;
-        source = null;
+        (SourceKind, source) = (kind, from);
         Apply();
     }
 
-    public static void UseHost(System.Func<double> host)
-    {
-        SourceKind = Kind.Host;
-        source = host;
-        Apply();
-    }
+    public static void UseReal() => Use(Kind.Real, null);
+    public static void UseHost(System.Func<double> host) => Use(Kind.Host, host);
 
     public static void UseScript(double startingAt)
     {
-        SourceKind = Kind.Scripted;
         double at = UnityEngine.Time.timeAsDouble;
-        source = () => startingAt + (UnityEngine.Time.timeAsDouble - at);
-        Apply();
+        Use(Kind.Scripted, () => startingAt + (UnityEngine.Time.timeAsDouble - at));
     }
 
     public static void ScriptSteps()
@@ -211,7 +168,11 @@ public static class GameClock
 
     public static double Ahead => aheadAsks.Stands(out double asked) ? asked : ahead;
 
-    public static void AskAhead(string who, Rank rank, double asked) => aheadAsks.Take(who, rank, asked);
+    public static void AskAhead(string who, Rank rank, double asked)
+    {
+        aheadAsks.Take(who, rank, asked);
+        Tells();
+    }
 
     public static void GiveUpAhead(string who)
     {
@@ -225,26 +186,35 @@ public static class GameClock
 
     public static void MoveAheadTo(double to) => ahead = to;
 
-    public static void MoveWorldTo(double world) => ahead += world - World;
+    public static void MoveWorldTo(double world)
+    {
+        ahead += world - World;
+        Tells();
+    }
+
+    static void Tells() => WentBack.Tell(seen.world, (seen = (seen.frame, World)).world, TellsOne);
+
+    static void TellsOne(IRemembersTime one, double was, double now)
+    {
+        try { one.ClockWentBack(was, now); }
+        catch (System.Exception e) { Debug.LogException(e); }
+    }
 
     public static double World => Now + Ahead;
 
-    static int ranOn = -1;
+    static (int frame, double world) seen = (-1, double.NegativeInfinity);
 
     public static void Run()
     {
-        if (!Application.isPlaying || UnityEngine.Time.frameCount == ranOn) return;
-        ranOn = UnityEngine.Time.frameCount;
+        if (!Application.isPlaying || UnityEngine.Time.frameCount == seen.frame) return;
+        seen.frame = UnityEngine.Time.frameCount;
         ahead += (Speed - 1f) * (double)UnityEngine.Time.deltaTime;
+        Tells();
     }
 
     public static readonly float[] Speeds = { 1f, 2f, 3f, 6f, 12f, 30f };
 
-    public static void Faster()
-    {
-        int i = System.Array.IndexOf(Speeds, Speed);
-        AskSpeed(TheMenu, Rank.Menu, Speeds[(i + 1) % Speeds.Length]);
-    }
+    public static void Faster() => AskSpeed(TheMenu, Rank.Menu, Speeds[(System.Array.IndexOf(Speeds, Speed) + 1) % Speeds.Length]);
 
     public static void SpeedNormal() => GiveUpSpeed(TheMenu);
 

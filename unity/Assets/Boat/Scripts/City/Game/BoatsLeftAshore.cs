@@ -153,7 +153,7 @@ public sealed class BoatPull
     public float Metres => (boat.home - from).magnitude;
 }
 
-public sealed class BoatsLeftAshore
+public sealed class BoatsLeftAshore : IRemembersTime
 {
     readonly IBeach beach;
     readonly List<SeaFlood> floods = new();
@@ -165,7 +165,19 @@ public sealed class BoatsLeftAshore
     public IReadOnlyList<BoatPull> Pulls => pulls;
     public int Lifted { get; private set; }
 
-    public BoatsLeftAshore(IBeach beach) => this.beach = beach;
+    public BoatsLeftAshore(IBeach beach)
+    {
+        this.beach = beach;
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        floods.Clear();
+        pulls.Clear();
+        foreach (var b in boats) b.Home();
+        (this.now, stilled) = (double.NaN, double.NegativeInfinity);
+    }
 
     public bool Quiet => floods.Count == 0 && pulls.Count == 0 && !boats.Exists(b => b.Astray);
 

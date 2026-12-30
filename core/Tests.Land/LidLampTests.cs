@@ -263,4 +263,16 @@ public class LidLampTests
         Assert.AreEqual(1f, LampSeen.SeenFromAsFar(1f, false, 0f));
         Assert.AreEqual(1f, LampSeen.SeenFromAsFar(1f, true, 1f));
     }
+
+    [Test]
+    public void AFriendsWinksAreSeenAgain()
+    {
+        var line = new WinkLine(false);
+        line.Hear(5000.0, true, 5000.0);
+        line.ClockWentBack(5000.0, 4000.0);
+        Assert.IsTrue(line.Open, "the last turn told stands");
+        Assert.IsTrue(line.Quieted(4000.0));
+        line.Hear(4000.0 + 1.0, false, 4000.0 + 1.0);
+        Assert.IsFalse(line.Shown(4000.0 + 1.5));
+    }
 }

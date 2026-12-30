@@ -101,6 +101,7 @@ public sealed partial class Writer
         else if (type == "System.Text.StringBuilder" && (given.Length == 0 || given.Length == 1 && c.Arguments[0].Parameter.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = $"new $Builder({(given.Length == 1 && c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_String ? given[0] : "")})";
         else if (type == "System.Collections.Generic.SortedSet<T>" && (given.Length == 0 && Ranks(((INamedTypeSymbol)c.Type).TypeArguments[0]) || given.Length == 1 && Ordinal(c.Arguments[0].Value) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String)) made0 = "new $Ranked()";
         else if (type == "System.Runtime.CompilerServices.ConditionalWeakTable<TKey, TValue>" && given.Length == 0) made0 = "new $Weak()";
+        else if (type == "System.WeakReference<T>" && given.Length == 1) made0 = $"new WeakRef({given[0]})";
         else if (type == "System.Lazy<T>" && c.Arguments.Length > 0 && c.Arguments[0].Parameter.Type.Name == "Func") made0 = $"new $Lazy({given[0]})";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 2 && Ordinal(c.Arguments[1].Value) && Whose(Plainly(c.Arguments[0].Value).Type) == "Dictionary" && ((INamedTypeSymbol)c.Type).TypeArguments is { } two && two[0].SpecialType == SpecialType.System_String) made0 = $"$tabled(new $Sorted(), {Expression(c.Arguments[0].Value)}, (e) => e.Key, (e) => {One("e.Value", two[1])})";
         else if (type == "System.Collections.Generic.KeyValuePair<TKey, TValue>" && given.Length == 2) made0 = $"{{ Key: {given[0]}, Value: {given[1]} }}";
@@ -143,6 +144,7 @@ public sealed partial class Writer
         "System.Text.StringBuilder" => "Builder",
         "System.Lazy<T>" => "Lazy",
         "System.Runtime.CompilerServices.ConditionalWeakTable<TKey, TValue>" => "Weak",
+        "System.WeakReference<T>" => "WeakRef",
         "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.KeyCollection" => "Collection",
         "System.ReadOnlySpan<T>" => "Span",
         var s => s,
@@ -267,6 +269,12 @@ public sealed partial class Writer
             var after = new List<string>();
             string key = Expression(i.Arguments[0].Value), box = Argument(i.Arguments[1], after);
             return After($"{at}.read({key}, {box}, {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[1], i.Syntax)})", after, m.ReturnType);
+        }
+        if (whose == "WeakRef" && name == "TryGetTarget")
+        {
+            var after = new List<string>();
+            string box = Argument(i.Arguments[0], after);
+            return After($"$target({at}, {box})", after, m.ReturnType);
         }
         if (whose is "Queue" or "Stack" && name is "TryDequeue" or "TryPop" or "TryPeek")
         {

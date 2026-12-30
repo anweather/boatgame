@@ -410,6 +410,7 @@ public class AshoreLifeTests
         Assert.IsTrue(life.Told(new AshoreTold { herd = herd, which = k, deed = deed, take = true, clock = start }));
         life.Step(At(start - 1), new AshoreTrack());
         Assert.AreEqual(1, life.held.Count, "a friend's clock may be a little behind");
+        life.ClockWentBack(start - 1, start - 300);
         life.Step(At(start - 300), new AshoreTrack());
         Assert.IsEmpty(life.held);
         Assert.AreEqual(eggs, (h as WalkingHerd)?.eggs ?? 0);

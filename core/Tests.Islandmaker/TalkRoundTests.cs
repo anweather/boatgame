@@ -77,6 +77,7 @@ public class TalkRoundTests
         Stand(4, 0f, 3f);
         now = 1000.0;
         var before = Run(12.0, Me());
+        round.ClockWentBack(now, now - 600.0);
         now -= 600.0;
         var back = Run(12.0, Me());
         Assert.AreEqual(1, back.Count(s => s.kind == TalkSent.Ends), "the talk of the evening that is no more is over");
