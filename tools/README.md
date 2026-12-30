@@ -17,6 +17,8 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `castle-town/` | the castle town (#1824): `make.mjs` lays it and makes its page, one file to walk in; `shot.mjs` its pictures, `walked.mjs` the page walked by its keys, `windows.mjs` its shaders asked of Windows, `plan.py` and `sheet.py` its grey plan and its sheet |
 | `sky-bench/` | the sky's pictures without Unity: the game's own sky shaders compiled to SPIR-V and drawn on a software Vulkan driver, set beside the golden views (#1547) |
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |
+| `castle-bench/` | the island with the Japanese castle by the game's own shaders without Unity (#1823), at the page's places and any hour: `castle-bench/README.md` |
+| `castle-page/` | the island with the Japanese castle to walk in, one file (#1823): `make.mjs`, `look.mjs` (pictures), `windows.mjs`, its test |
 | `cave-page/` | the test ground of a body in a cave, a page of its own on the branch `pages/body`: its rock, what a hand can hold there, and the game's rules of it (`docs/design/studies/a-body-in-a-cave/README.md`) |
 | `cities/` | a great city from its recipe: laid, asked what it promises and pictured on one sheet in about a minute (`make-city.mjs`), beside today's way (`pairs.py`), and whether a changed planner still gives the same chalk city (`alike.mjs`): `docs/work/make-a-city.md` |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |

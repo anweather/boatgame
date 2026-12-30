@@ -10,6 +10,7 @@ public sealed class SpireStood
     public float half, reach, step, peak, seenTo;
     public PlantedIsland planted;
     public KeptGround bare;
+    public System.Func<List<KeptRound>> spared;
     public Vector3? lamp;
 }
 

@@ -120,6 +120,7 @@ public sealed class IslandPlan
         }
     }
     public KeptGround built, taken;
+    public System.Func<List<KeptRound>> spared;
 
     public bool Taken(Vector2 xz) => taken != null && taken.Kept(xz - centre);
 
@@ -468,6 +469,7 @@ public sealed class IslandPlan
         p.Landmark = stood.seenTo;
         p.planted = stood.planted;
         p.built = stood.bare;
+        p.spared = stood.spared;
         if (stood.lamp is { } lamp) p.smoke = new IslandSmoke(Vector2.zero, 0f, 0f, 0f, 0f, false, new[] { lamp });
         return p;
     }

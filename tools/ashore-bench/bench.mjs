@@ -99,7 +99,7 @@ export function compiled(t) {
 }
 
 const lights = new Map();
-function lightFrom(sky) {
+export function lightFrom(sky) {
   if (lights.has(sky.file)) return lights.get(sky.file);
   const bytes = readFileSync(sky.file), px = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   const toward = ([x, y, z]) => {

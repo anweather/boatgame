@@ -48,3 +48,8 @@ tools/deep-bench/build/
 
 # made cities (tools/cities/make-city.mjs)
 tools/cities/build/
+tools/castle-page/out/
+tools/castle-page/build/
+
+# the castle bench's runs (tools/castle-bench)
+tools/castle-bench/build/
