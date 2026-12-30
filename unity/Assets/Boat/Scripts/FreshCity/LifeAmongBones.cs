@@ -4,7 +4,7 @@ using UnityEngine;
 // What grows on a cold shore of whale bones before its city (#1807). It rests on how northern dunes are grown over in belts, sea kale on the wrack, marram on moving sand, beach rye behind it, lichen heath on old leached sand, wet slacks between; and on what is seen in the Arctic round old whale bones, that they feed the ground for hundreds of years and stand in the greenest grass of the whole shore. So the bones are asked first (Readied): the whales the sea laid here (WhalesFirst, before the harbour is chosen, for the harbour is chosen by them) are this ground's great old things, and grass, air kelp and beasts gather round them. Sea lions haul out on the quiet shores and lie between the ribs, by the same tracks. At the head of each whale but the city's own its jaw still stands. People dig the green ground first and bank their plots with kelp.
 public sealed class LifeAmongBones : LandLife
 {
-    public const float FeedsTo = 19f, Fed = 0.34f, KelpFrom = 0.5f, KelpWide = 15f, BlownRidge = 2.6f, FaceSlope = 0.45f, RyeSoil = 0.5f, RyeWide = 52f, RyeFrom = 0.52f;
+    public const float FeedsTo = 19f, Fed = 0.34f, KelpFrom = 0.5f, KelpWide = 15f, BlownRidge = 2.6f, FaceSlope = 0.45f, RyeSoil = 0.5f, RyeWide = 52f, RyeFrom = 0.6f;
 
     public override Grows WorksBy => Grows.Wood;
 
@@ -25,6 +25,10 @@ public sealed class LifeAmongBones : LandLife
     public override float OldApart => 90f;
 
     public override float WalkToOld => 640f;
+
+    public override float TrackNoWorse => 1.3f;
+
+    public override float TrackFollowed => 0.5f;
 
     public override float SaltKills => 2f;
 

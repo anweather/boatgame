@@ -4,7 +4,7 @@ using UnityEngine;
 // What a city's planner asks of the living land (#1807), as it asks of the streams: how good the ground is for fields and gardens, how dear a way is through a wood and past an old tree's roots, where the beasts have trodden, which great tree a square is made under; where the water's dirt stays and no great tree stands near enough, the best oak of the wood by the market, spared when it was cut (Spared). With no living land before the city every answer is the one that changes nothing, and there are no trees.
 public sealed class LivingAsked
 {
-    public const float Roots = 4.6f, SquareRound = 9.5f, SeenByAWay = 13f, OffAPlace = 48f, WalkToIt = 420f, StandsOff = 2.6f, FlatEnough = 0.16f, ThroughAWood = 1.15f, ThroughScrub = 1.1f, ByATree = 0.72f, OnTheRoots = 14f, Followed = 0.66f, NoWorse = 1.07f, NoSteeper = 0.02f, TrackHalf = 3.2f, WoodToClear = 0.45f, SparedSize = 1.7f, SparedOff = 85f, SparedFlat = 0.12f, TownWalk = 170f, OffAPlaceInATown = 27f, WorksSee = 45f, OffTheRopes = 40f, CartsClimb = 0.3f, PastAStem = 0.3f, TownFromIt = 32f, TownToIt = 95f;
+    public const float Roots = 4.6f, SquareRound = 9.5f, SeenByAWay = 13f, OffAPlace = 48f, WalkToIt = 420f, StandsOff = 2.6f, FlatEnough = 0.16f, ThroughAWood = 1.15f, ThroughScrub = 1.1f, ByATree = 0.72f, OnTheRoots = 14f, Followed = 0.66f, NoWorse = 1.07f, NoSteeper = 0.02f, TrackHalf = 3.2f, WoodToClear = 0.45f, SparedSize = 1.7f, SparedOff = 85f, SparedFlat = 0.12f, TownWalk = 210f, OffAPlaceInATown = 25f, WorksSee = 45f, OffTheRopes = 40f, CartsClimb = 0.3f, PastAStem = 0.3f, TownFromIt = 32f, TownToIt = 95f;
 
     public readonly LivingLand living;
     public readonly List<GreatTree> trees = new();

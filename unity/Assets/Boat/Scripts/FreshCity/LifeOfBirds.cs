@@ -10,6 +10,8 @@ public sealed class LifeOfBirds : LandLife
 
     public override float KeepsRound => 17f;
 
+    public override PeoplePlant KeepsMark => new() { kind = IslandPlant.WhiteStones, shapes = 3, small = 0.5f, large = 1.3f, sunk = 0.25f };
+
     public override bool OldByTheFields => true;
 
     public override float WalkToOld => 340f;

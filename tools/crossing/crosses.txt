@@ -1028,6 +1028,7 @@ IslandMaker/HinterlandShares.cs
 IslandMaker/HinterlandVillages.cs
 IslandMaker/IslandDraft.cs
 IslandMaker/IslandGroundCovers.cs
+IslandMaker/IslandGroundCoversLiving.cs
 IslandMaker/IslandGroundCoversStrange.cs
 IslandMaker/IslandLayout.cs
 IslandMaker/IslandMark.cs
@@ -1054,6 +1055,7 @@ IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
 IslandMaker/LineBox.cs
+IslandMaker/LivedTones.cs
 IslandMaker/MadeIslandsSwitch.cs
 IslandMaker/Nature.cs
 IslandMaker/NatureWords.cs

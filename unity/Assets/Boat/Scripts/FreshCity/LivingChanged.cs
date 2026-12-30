@@ -31,6 +31,7 @@ public sealed class LivingChanged
         System.Array.Fill(left, 1f);
         grazed = LivingTold.Grazed(living);
         stood = LivingTold.Trees(living);
+        stood.RemoveAll(s => !s.old && !Free(s.at, 0.5f));
         walk = FromTheDoors();
         Cut();
         Stumps();

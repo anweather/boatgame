@@ -75,6 +75,8 @@ public class LandLife
 
     public virtual Haunt KeepsClear => Haunt.Gulls;
 
+    public virtual PeoplePlant KeepsMark => null;
+
     public virtual float KeepsRound => 0f;
 
     public virtual List<GreatCap> CapsFirst(LandRead read) => read.Recipe.land.caps > 0 ? GreatCap.Grown(read, read.Recipe.land.caps) : new();

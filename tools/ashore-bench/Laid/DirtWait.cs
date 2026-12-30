@@ -1,4 +1,4 @@
-// What -dirt-stays adds to the wait until a great city stands (#1819), as far as plain sums go: `ashorelaid.dll dirt-wait <kind>:<world> -land-first [-life-first]` lays the world, settles the city's island and makes every raising step of it, first without the switch and then with it, twice each, and says the seconds of each part beside what was planned and made: the cities planned to choose the islands, the plants, the stones, the triangles, the bytes of the pictures.
+// What -dirt-stays, or with `life-wait` in its place -life-first, adds to the wait until a great city stands (#1819), as far as plain sums go: `ashorelaid.dll dirt-wait <kind>:<world> -land-first [-life-first]` lays the world, settles the city's island and makes every raising step of it, first without the switch and then with it, twice each, and says the seconds of each part beside what was planned and made: the cities planned to choose the islands, the plants, the stones, the triangles, the bytes of the pictures.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -31,14 +31,24 @@ public static class DirtWait
         public ShipsMade Ships(CityPlan plan) => by.Ships(plan);
     }
 
-    public static int Said(string city, Func<bool, ILandFirst> first)
+    static void Life(bool on)
+    {
+        var given = CommandLine.Given.Where(a => a != LifeFirst.Flag);
+        typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, (on ? given.Append(LifeFirst.Flag) : given).ToArray());
+    }
+
+    public static int Said(string city, Func<bool, ILandFirst> first, bool life = false)
     {
         var words = city.Split(':');
         int world = int.Parse(words[1]);
         IslandPlantsSwitch.On = UnderfootLook.On = true;
         MadeIslands.Use();
         var said = new List<Dictionary<string, string>>();
-        for (int k = 0; k < 4; k++) said.Add(One(words[0], world, new Counting(first(k % 2 == 1))));
+        for (int k = 0; k < 4; k++)
+        {
+            if (life) Life(k % 2 == 1);
+            said.Add(One(words[0], world, new Counting(first(!life && k % 2 == 1))));
+        }
         Console.WriteLine($"| {city} | without | with | again without | again with |\n|---|---|---|---|---|");
         foreach (string row in said.SelectMany(s => s.Keys).Distinct()) Console.WriteLine($"| {row} | {string.Join(" | ", said.Select(s => s.TryGetValue(row, out var v) ? v : ""))} |");
         return 0;

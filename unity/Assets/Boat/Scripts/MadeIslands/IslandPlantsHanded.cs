@@ -13,7 +13,7 @@ public static class IslandPlantsHanded
         int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground, PrevailingWind.From(worldSeed, plan.centre));
-        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, wind = PrevailingWind.From(worldSeed, plan.centre), peak = ground.Peak, bySquares = shape.recipe.radius >= PlantSquares.From };
+        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, wind = PrevailingWind.From(worldSeed, plan.centre), peak = ground.Peak, bySquares = shape.recipe.radius >= PlantSquares.From || shape.lived != null };
         if (DinosaurSwitch.On && sites != null && sites.grant == SiteGrant.Wild && WildWoods.Settles is { } settles) planted.wild = (solids, gone) => settles(worldSeed, plan.centre, shape, solids, gone);
         foreach (var w in shape.ways)
             for (int k = 1; k < w.points.Count; k++) planted.Add(new Vector2(w.points[k - 1].x, w.points[k - 1].z), new Vector2(w.points[k].x, w.points[k].z), w.halfWidth);
@@ -43,6 +43,11 @@ public static class IslandPlantsHanded
             for (int k = 1; k < left.channels.Count; k++)
                 if (left.channels[k] is { z: > 0f } on) planted.Add(new Vector2(left.channels[k - 1].x, left.channels[k - 1].y), new Vector2(on.x, on.y), on.z);
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
+        if (planted.living is { } living && biome != PlantRules.LivingBiome)
+        {
+            var tones = new LivedTones(biome, seed, shape.lived, living, p => shape.GroundAt(p));
+            ground.covers = (look, at, colour) => tones.At(MadeGround.GroundOf(look), colour, at);
+        }
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
         return growth;

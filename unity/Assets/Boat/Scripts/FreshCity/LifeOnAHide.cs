@@ -71,7 +71,7 @@ public sealed class LifeOnAHide : LandLife
         of("high on the back, where nothing ever rubbed it off", p => read.ridge[p] > 1.5f ? 0.6f + Mathf.Min(0.5f, read.ridge[p] / 10f) : 0f);
     }
 
-    public override GreatTree Great(Vector2 at, float size, string why) => new() { kind = IslandPlant.BackThicket, shapes = 2, at = at, size = size * 1.25f, crown = 1.6f * size, stem = 0.45f * size, why = why };
+    public override GreatTree Great(Vector2 at, float size, string why) => new() { kind = IslandPlant.BackThicket, shapes = 2, at = at, size = size * 1.7f, crown = 2f * size, stem = 0.45f * size, why = why };
 
     public override HauntRow Drinks(LivingLand l)
     {

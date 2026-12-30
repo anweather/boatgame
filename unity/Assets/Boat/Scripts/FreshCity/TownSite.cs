@@ -5,7 +5,7 @@ using UnityEngine;
 // Where a town of a great city stands (#1794): on the city's own island, far enough from it to be a place of its own, where the land gives a reason: a stream is crossed, a spring rises, a rock face can be quarried, a second shore takes boats, a way goes over between two heights, or a channel runs through the flats. Of all such places the one with the best reason and the levelest ground is taken, and none near another town. It says where the road from the city comes in, where that road leaves the city, and where it goes on to.
 public sealed class TownSite
 {
-    public const float Every = 12f, TownsApart = 260f, GateOff = 46f, OnTo = 190f, OutOfTheCity = 26f, WalkTimes = 2.6f, UnevenMinds = 0.09f, RoomLeast = 0.5f, PitRound = 24f, BenchWide = 8f, BenchHigh = 4f, OldOneWorth = 0.9f, SoilWorth = 0.8f;
+    public const float Every = 12f, TownsApart = 260f, GateOff = 46f, OnTo = 190f, OutOfTheCity = 26f, WalkTimes = 2.6f, UnevenMinds = 0.09f, RoomLeast = 0.5f, PitRound = 24f, BenchWide = 8f, BenchHigh = 4f, OldOneWorth = 1.8f, SoilWorth = 0.8f;
 
     public Vector2 at, thing, gate, toTheCity, joins, beyond;
     public float score, fromTheCity;

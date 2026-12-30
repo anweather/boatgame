@@ -4,7 +4,7 @@ using UnityEngine;
 // The rules of an island that had its life before its city (#1807), the green downs' here and the other grounds' in PlantRulesLivingKinds: the same plants as its kind's own, laid where the land is said to grow them (LivingHere) and not by drifts alone. On green downs: oaks where the wood is, with bluebells and boughs in its shade and bracken at its edge, none in the open; hawthorn and gorse in the scrub that closes its edge; a tall meadow where few graze and short turf with daisies and anthills where many do; plumed grass for reeds; flints and stones where the chalk is bare. Where the water's dirt stays (#1819, washed) the flowers and the tall grass are thin on gravel, thorns stand along a gravelly bed, and mud bears a rich wet meadow.
 public static partial class PlantRules
 {
-    const string LivingBiome = "downs";
+    public const string LivingBiome = "downs";
 
     static readonly PlantRule[] living = Whole(LivingDowns(), LivingBiome);
 
