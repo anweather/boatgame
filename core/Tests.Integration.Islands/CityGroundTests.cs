@@ -54,6 +54,7 @@ public sealed class CityGroundTests
         Assert.That(read.dug > 0, Is.EqualTo(s.plan.wornEdges && !s.plan.uncut && s.plan.ships == null), "ground dug");
         Assert.That(read.bare, Is.LessThanOrEqualTo(read.dug * BareMost), read.Said());
         Assert.That(read.bareSteps.Select(b => b.cells).DefaultIfEmpty(0).Max(), Is.LessThanOrEqualTo(LargestPatch), read.Said());
+        Assert.That(read.lonely, Is.Empty, read.Said());
         Assert.That(read.hollow.Count, Is.LessThanOrEqualTo(read.asked * HollowMost), read.Said());
     }
 

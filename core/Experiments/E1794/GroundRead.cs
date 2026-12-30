@@ -1,14 +1,14 @@
-// The ground of a city made land first read where people walk (#1794): a step people dug that neither a wall holds nor lies as a bank grass can keep. Told by E1794 (`ground <kind>:<world>`), held by CityGroundTests.
+// The ground of a city made land first read where people walk (#1794): a step people dug that neither a wall holds nor lies as a bank grass can keep; and the walls that stand on the hill where nobody walks or lives. Told by E1794 (`ground <kind>:<world>`), held by CityGroundTests.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public sealed class GroundRead
 {
-    public const float Every = 0.5f, GrassKeeps = 1.45f, WallHolds = 1.7f, UnderAHouse = 0.4f, NearAPlace = 7f, Beach = 1.7f, Along = 0.87f, Stands = 0.25f, Trench = 0.5f, Told = 0.05f;
+    public const float Every = 0.5f, GrassKeeps = 1.45f, WallHolds = 1.7f, UnderAHouse = 0.4f, NearAPlace = 7f, Beach = 1.7f, Along = 0.87f, Stands = 0.25f, Trench = 0.5f, Told = 0.05f, Lonely = 10f;
 
     public readonly List<(Vector2 at, float high, int cells)> bareSteps = new();
-    public readonly List<(string wall, Vector2 at, float by)> buried = new(), hollow = new();
+    public readonly List<(string wall, Vector2 at, float by)> buried = new(), hollow = new(), lonely = new();
     public int dug, bare, asked;
 
     readonly CityPlan plan;
@@ -54,11 +54,21 @@ public sealed class GroundRead
             {
                 Vector2 on = new(r.line[k].x, r.line[k].z), way = r.outward[k].normalized;
                 asked++;
+                if (r.name == LastWalls.Name && FromAPlace(on) is var off && off > Lonely) lonely.Add((r.name, on, off));
                 float over = Mathf.Max(shape.worn.Height(on + way * 0.75f), shape.worn.Height(on + way * 1f)) - r.line[k].y, under = r.line[k].y - shape.worn.Height(on - way * 0.75f);
                 if (over > Stands && !plan.streets.Exists(s => s.way.Nearest(on + way * 0.9f, out _) < s.way.halfWidth + 0.5f)) buried.Add((r.name, on, over));
                 if (under > Trench) hollow.Add((r.name, on, under));
             }
         }
+    }
+
+    float FromAPlace(Vector2 p)
+    {
+        float least = float.MaxValue;
+        foreach (var s in plan.streets) least = Mathf.Min(least, s.way.Nearest(p, out _) - s.way.halfWidth);
+        foreach (var o in plan.plots) least = Mathf.Min(least, new SquareOblong(o.at, o.front, o.width, o.depth).Off(p));
+        foreach (var a in plan.areas) least = Mathf.Min(least, (a.at - p).magnitude - a.radius);
+        return least;
     }
 
     void Steps()
@@ -117,7 +127,7 @@ public sealed class GroundRead
         return parts;
     }
 
-    public string Said() => $"{dug} dug, {bare} bare in {bareSteps.Count} steps ({string.Join("; ", bareSteps.Take(12).Select(s => $"{s.cells} at {s.at.x:0.0}:{s.at.y:0.0}, {s.high:0.0} m"))}); of {asked} metres of wall {buried.Count} behind ground ({Worst(buried)}), {hollow.Count} over a trench ({Worst(hollow)})";
+    public string Said() => $"{dug} dug, {bare} bare in {bareSteps.Count} steps ({string.Join("; ", bareSteps.Take(12).Select(s => $"{s.cells} at {s.at.x:0.0}:{s.at.y:0.0}, {s.high:0.0} m"))}); of {asked} metres of wall {buried.Count} behind ground ({Worst(buried)}), {hollow.Count} over a trench ({Worst(hollow)}), {lonely.Count} on the hill with nobody by ({Worst(lonely)})";
 
     static string Worst(List<(string wall, Vector2 at, float by)> of) => string.Join("; ", of.OrderByDescending(o => o.by).Take(4).Select(o => $"{o.wall} {o.by:0.0} m at {o.at.x:0.0}:{o.at.y:0.0}"));
 }
