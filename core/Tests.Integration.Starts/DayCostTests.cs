@@ -42,4 +42,31 @@ public class DayCostTests
         }
         TestContext.Out.WriteLine($"C mean: plan {sum[0]:0.0} ms, people {sum[1]:0.0}, animals {sum[2]:0.0}, night {sum[3]:0.0}, a day {sum[1] + sum[2] + sum[3]:0.0}, all {sum.Sum():0.0}");
     }
+
+    static readonly (int world, int key)[] isles = { (2, 536936368), (3, 536543280), (4, 537591744), (21, 539295888), (33, 535494736), (38, 536674304) };
+
+    [Test, Category("Long")]
+    public void WhatAMadeIslandsDayCosts()
+    {
+        foreach (var (seed, key) in isles)
+        {
+            var world = AsAPlayerStarts.Tell(new IslandWorld());
+            var p = IslandLayout.All(seed, world.HandMade(seed)).Find(o => o.key == key);
+            var source = MadeIslands.Use(world);
+            source.Only = key;
+            var plans = new System.Collections.Generic.List<IslandPlan>();
+            source.In(seed, p.i, p.j, plans);
+            foreach (var laid in ((HomesLand)plans[0].laid).places)
+            {
+                double least = double.MaxValue;
+                for (int again = 0; again < 3; again++)
+                {
+                    double from = CpuMs();
+                    new HomesAlive(laid, UnityEngine.Vector2.zero, StartedWorld.rows, StartedWorld.frames, 50f, null, 3).NightLaid();
+                    least = Math.Min(least, CpuMs() - from);
+                }
+                TestContext.Out.WriteLine($"C {seed} {laid.home.Said}: {least:0} ms");
+            }
+        }
+    }
 }
