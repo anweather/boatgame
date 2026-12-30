@@ -627,6 +627,8 @@
     <GameModuleFile Include="$(Game)Goals/QuaySong.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RaftThings.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SeaOnTheWay.cs"                                 Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SeaSquares.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/SeaTook.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipFull.cs"                                    Module="goals" />
@@ -3285,6 +3287,7 @@
     <GameModuleFile Include="$(Game)Crossing/HeardStar.cs"                                Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/KnownIsles.cs"                               Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SeaBirds.cs"                                 Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/SeaLaid.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/ShoreSignCards.cs"                           Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/PassageSigns.cs"                         Module="crossing" />

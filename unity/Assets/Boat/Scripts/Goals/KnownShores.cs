@@ -19,7 +19,8 @@ public sealed class ThingMet
 {
     public const int Lies = 0, Met = 1, Used = 2, Done = 3;
 
-    public int thing, stage;
+    public int thing, stage, laid;
+    public bool bare, birds = true;
     public long from, to;
     public Vector2 at;
     public float turn;

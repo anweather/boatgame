@@ -23,6 +23,7 @@ public sealed class KnownIsles
     public readonly List<Isle> isles = new();
     readonly Dictionary<long, Isle> byKey = new();
     readonly WorldSites sites;
+    bool laned;
 
     public KnownIsles(int seed, PaceSettings pace)
     {
@@ -59,6 +60,13 @@ public sealed class KnownIsles
         foreach (var i in isles)
             if (FromShore(i, at) is var far && far < least) (least, best) = (far, i);
         return best;
+    }
+
+    public IReadOnlyList<SeaLane> Lanes()
+    {
+        if (!laned) sites.LayWays(IslandWorld.Current.HandMade(seed));
+        laned = true;
+        return sites.lanes;
     }
 
     public bool Great(Isle i) => sites.GrantOf(i.placed) == SiteGrant.City;

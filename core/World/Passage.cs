@@ -255,6 +255,16 @@ public sealed class Passage
         return speeds[speeds.Length - 1];
     }
 
+    public struct Moment
+    {
+        public Vector2 at, wind;
+        public double world, plain, hurried;
+        public float level, off, speed, hour;
+        public Hurry.Why signs;
+    }
+
+    public Action<Moment> each;
+
     public sealed class Hour
     {
         public double world;
@@ -332,6 +342,7 @@ public sealed class Passage
             float hour = pace.HourAt(world, hourShift, here);
             if (Hurry.LightTurns(hourWas, hour)) s.lightPassed++;
             hourWas = hour;
+            each?.Invoke(new Moment { at = here, wind = wind.toward, world = world, plain = plain, hurried = hurried, level = level, off = off, speed = v, hour = hour, signs = signs });
             bool land = Hurry.LandAhead(ground, here, dir, v);
             bool storm = signs == Hurry.Why.Storm;
             bool anySign = signs != Hurry.Why.None;

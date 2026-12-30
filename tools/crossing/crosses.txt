@@ -598,6 +598,8 @@ Goals/Provisions.cs
 Goals/QuaySong.cs
 Goals/RaftThings.cs
 Goals/RuinBegins.cs
+Goals/SeaOnTheWay.cs
+Goals/SeaSquares.cs
 Goals/SeaTook.cs
 Goals/Settlement.cs
 Goals/ShipFull.cs
