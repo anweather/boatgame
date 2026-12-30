@@ -1,5 +1,7 @@
 # The island with the Japanese castle, second round (#1823, brief 525)
 
+**Later:** seen in the game on 29 December ([in-unity.md](in-unity.md)), then mended ([after-the-game.md](after-the-game.md)): dusk, banners, steps, the blossom's shade, the bridges, its own sounds, how long it takes to stand.
+
 ![Before people and after, from the same place](before-and-after-people.jpg)
 
 A granite island, some 700 m across, made land first in plain C#: rock, 12,000 years of water, the forest; then the people who came for the spring, the rice and the shrine, and last the castle and the

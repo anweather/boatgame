@@ -1,33 +1,24 @@
 {
- "brief": 525,
+ "brief": 554,
  "branch": "feature/1823-the-castle-island",
  "ready": true,
- "page": {
-  "name": "castle-island",
-  "slug": "ddf507e0-b617-430f-b1f0-9cb44f39e145",
-  "url": "https://claude.ai/artifact/UQgEhzMPS9McWMkeG1PWH2",
-  "version": "1798588003-5a74",
-  "make": "node tools/castle-page/make.mjs",
-  "says": "Walk from the red sea gate through the village, the rice and the cherries up to the castle's top storey, by day or by lantern light."
- },
+ "page": null,
  "look": [
-  "docs/research/looks/the-castle-island/planters.jpg",
-  "docs/research/looks/the-castle-island/09-castle-noon.jpg",
-  "docs/research/looks/the-castle-island/02-sea-gate-morning.jpg"
+  "docs/research/looks/the-castle-island/after-the-game/dusk-at-the-pond.jpg",
+  "docs/research/looks/the-castle-island/after-the-game/red-gates.jpg",
+  "docs/research/looks/the-castle-island/after-the-game/banners-at-the-keep.jpg"
  ],
  "wrong": [
-  "It has never been seen in Unity: it compiles and its plain halves are tested, but how it looks, walks and runs there is not known",
-  "In the game nobody lives there yet: people, koi, deer, herons, lit lamps and sound are on the page only",
-  "In the game the castle will look plainer than on the page: the material library has no roof tile and no coursed stone",
-  "Plants change level without a fade and may be seen to jump",
-  "The page's sea, sky and light are its own stand-ins; no frame rate measured on a real graphics card",
-  "Close to, some steep grass is smeared and the pond's shore has straight edges a metre long"
+  "None of it has been seen in Unity: the pictures are a bench's, by the game's own shaders",
+  "How long the island takes to stand was not measured: some 400 short steps where there were 9,300, so under eight seconds is expected, not shown",
+  "Nobody has judged the sounds by ear",
+  "Crows are heard and not seen, and no water is drawn running into the spout",
+  "The game's own grass keeps the game's light at dusk and may look too green under the darker trees"
  ],
  "next": [
-  "The PC's builder starts the game with -castle-isle -castle-start, walks from the landing to the top storey and times the landing and the low way",
-  "A roof tile and a coursed stone in the material library",
-  "The people, the koi, the lamps and the sound brought into the game",
-  "The curator confirms the rows this branch changed in tools/work/modules.txt and the limit of Scripts/World/ (2,500 lines, now full)"
+  "The PC's builder looks at the pond at 18.4 and the street at noon, walks the red gates and the street, and reads the log line CASTLE ISLE laid in",
+  "Somebody listens at the pond at 17.5 and in the rice at 20",
+  "The curator confirms that castleislelived may use the faces (tools/work/modules.txt)"
  ],
- "ask": "Should the sea really fall at the castle island, so that one can walk out to the red gate at low water, or is the gate for sailing through only?"
+ "ask": null
 }
