@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T03:55:39-07:00",
+ "at": "2026-12-30T04:15:31-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Play build ready to play",
+   "line": "Your turn",
+   "at": "2026-12-30T04:14:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed"
+  },
+  {
    "title": "Islands shaped by water",
    "line": "3rd round on",
    "at": "2026-12-30T03:45:00-07:00",
@@ -100,12 +106,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T03:00:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/people-alive"
-  },
-  {
-   "title": "New play build is made",
-   "line": "Being checked",
-   "at": "2026-12-30T02:50:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed"
   },
   {
    "title": "Things to see out at sea",
