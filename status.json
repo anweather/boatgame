@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T10:55:51-07:00",
+ "at": "2026-12-30T11:08:52-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,16 +76,16 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 12,
  "ask": {
-  "title": "Is this the valley's rock?",
-  "line": "I say yes",
-  "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-mix/docs/research/looks/valley-rock-mix"
+  "title": "How should villagers talk?",
+  "line": "Pick one of four",
+  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
   {
-   "title": "Valley rock: best of two",
-   "line": "Your word, please",
+   "title": "Valley rock starts over",
+   "line": "No columns",
    "at": "2026-12-30T10:43:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-mix/docs/research/looks/valley-rock-mix"
   },
@@ -114,8 +114,8 @@
    "url": "https://github.com/anweather/boatgame/tree/bugfix/two-friends-hunt"
   },
   {
-   "title": "Valley rock, a third way",
-   "line": "A mix comes next",
+   "title": "Valley rock starts over",
+   "line": "No columns",
    "at": "2026-12-30T08:34:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock"
   },
