@@ -18,10 +18,29 @@ public sealed partial class PlantsStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
+        var g = island.Of<Made>();
+        if (island.Kept.Read("plants", r => (g.beach, g.inland, g.fallen, g.flora) = (Listed(r.Take<BeachPlants.Piece>()), Listed(r.Take<InlandPlants.Piece>()), Listed(r.Take<FallenPalms.Log>()), Listed(r.Take<FloraPiece>()))))
+        {
+            PlantStand.Prepare();
+            if (g.flora != null) FloraStand.Prepare();
+            BrokenCliffsStep.PalmsOff(island);
+            return;
+        }
         Lay(island);
-        Bent(island.plan, island.Of<Made>().flora);
-        BrokenCliffsStep.Seat(island, island.Of<Made>());
+        Bent(island.plan, g.flora);
+        BrokenCliffsStep.Seat(island, g);
+        BrokenCliffsStep.PalmsOff(island);
+        var (beach, inland, fallen, flora) = (g.beach?.ToArray(), g.inland?.ToArray(), g.fallen?.ToArray(), g.flora?.ToArray());
+        island.Kept.Keep("plants", w =>
+        {
+            w.Put(beach);
+            w.Put(inland);
+            w.Put(fallen);
+            w.Put(flora);
+        });
     }
+
+    static List<T> Listed<T>(T[] all) => all == null ? null : new List<T>(all);
 
     static void Bent(IslandPlan plan, List<FloraPiece> flora)
     {

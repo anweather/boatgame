@@ -14,6 +14,7 @@ public sealed class JoinedPieces
 
         public int Corners { get; internal set; }
         public int Wanted { get; internal set; }
+        public int Most { get; internal set; }
         public IReadOnlyList<int> Pieces => pieces;
     }
 
@@ -56,6 +57,7 @@ public sealed class JoinedPieces
         pieces.Add(new Piece { group = g, first = group.Corners, tris = tris, lo = lo, hi = hi });
         group.pieces.Add(piece);
         group.Corners += corners;
+        group.Most += tris.Length;
         return piece;
     }
 

@@ -357,6 +357,7 @@ Fire/HearthFlames.cs
 Fire/SmokeOrder.cs
 Frame/FrameTurn.cs
 Frame/HandedOver.cs
+Frame/LeavesWhenDone.cs
 Frame/SeenFrame.cs
 Frame/ShadeThrown.cs
 Frame/SmallLevels.cs
@@ -1199,6 +1200,7 @@ Kit/KitSheet.cs
 Kit/KitShell.cs
 Kit/KitSolid.cs
 Kit/KitWetLooks.cs
+Kit/PaintedMeans.cs
 Kit/RainyTowns.cs
 Kit/RigShapes.cs
 Kit/RockPaint.cs
@@ -1245,6 +1247,7 @@ Land/HeapShared.cs
 Land/HomePlaceRecipes.cs
 Land/HutInside.cs
 Land/HutPlan.cs
+Land/IslandPlantLevels.cs
 Land/IslandPlantStandShapes.cs
 Land/KitRoofs.cs
 Land/LampForTheLate.cs
@@ -1257,10 +1260,13 @@ Land/Moulds.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
 Land/PlantStandShapes.cs
+Land/PlantsTogether.cs
 Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
+Land/Raising/LandComing.cs
+Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RockFar.cs
 Land/RunningSand.cs
@@ -1449,6 +1455,8 @@ LandPlan/HomeGardens.cs
 LandPlan/HomeLane.cs
 LandPlan/HomePlantedSwitch.cs
 LandPlan/HomeWalk.cs
+LandPlan/ILandKept.cs
+LandPlan/IThinnedSquares.cs
 LandPlan/IWildWood.cs
 LandPlan/InlandPlants.cs
 LandPlan/InlandRoom.cs
@@ -1535,6 +1543,7 @@ LandPlan/VillageGroundMap.cs
 LandPlan/WalkedRound.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
+LandPlan/WhoComesFirst.cs
 LandPlan/WindCushion.cs
 LandPlan/WindGrown.cs
 LandPlan/WindPruned.cs

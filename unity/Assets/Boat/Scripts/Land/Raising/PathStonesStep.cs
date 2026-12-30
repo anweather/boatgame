@@ -39,16 +39,19 @@ public sealed partial class PathStonesStep : RaisingStep
 
     static readonly int StonesHereId = Shader.PropertyToID("_PathStonesHere");
 
-    public const int SquaresAFrame = 12;
-
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
         if (g.pieces == null) yield break;
         var shown = island.Of<LandShownStep.Made>();
+        var turn = InParts.Turn();
         foreach (var piece in g.pieces)
         {
-            if (g.drawn.Count > 0 && g.drawn.Count % SquaresAFrame == 0) yield return null;
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
             var meshes = MeshesOf(piece);
             var drawn = RaisedIsland.Part(island.root.transform, "Path stones", meshes[0], island.owner.material);
             g.drawn.Add(drawn);
@@ -84,7 +87,7 @@ public sealed partial class PathStonesStep : RaisingStep
         foreach (var island in islands.Raised)
         {
             var g = island.Of<Made>();
-            if (g.near == null || island.root == null || island.raising != null) continue;
+            if (g.near == null || !island.Stands) continue;
             g.near.Look(eyes[0] - island.plan.centre, atOnce);
             while (g.near.Left(out var gone, out _))
                 if (g.nearDrawn.Remove(gone, out var was)) was.Drop();

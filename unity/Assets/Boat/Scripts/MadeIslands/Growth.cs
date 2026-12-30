@@ -196,11 +196,39 @@ public sealed class IslandGrowth
         return new MadeGround(shape, plan.half, step);
     }
 
-    public static IslandGrowth For(IslandShape shape, IslandSites sites, int worldSeed, Vector2 weatherFrom, MadeGround ground = null, Vector2 wind = default)
+    public static IslandGrowth For(IslandShape shape, IslandSites sites, int worldSeed, Vector2 weatherFrom, MadeGround ground = null, Vector2 wind = default, LandKept land = null)
     {
         var g = new IslandGrowth(shape, sites, worldSeed, weatherFrom, ground, wind);
+        land ??= LandKept.None;
+        if (land.Read("trail", g.TakeTrail)) return g;
         g.trail = g.Trail();
+        land.Keep("trail", g.PutTrail);
         return g;
+    }
+
+    void PutTrail(System.IO.BinaryWriter w)
+    {
+        w.Put(landings.ToArray());
+        w.Put(trail.points.ToArray());
+        w.Put(new[] { trail.landing, trail.view, trail.steepestAt, laneFrom });
+        w.Put(new[] { trail.eye });
+        w.Put(new[] { trail.length, trail.steepest, trail.steepestExact, trail.lowest, laneBearing, laneHalf, laneLength, laneEye });
+        w.Put(new[] { trail.seaBearings, trail.tried, lane ? 1 : 0 });
+    }
+
+    void TakeTrail(System.IO.BinaryReader r)
+    {
+        landings = new List<Vector2>(r.Take<Vector2>());
+        var read = new GrowthTrail();
+        read.points.AddRange(r.Take<Vector3>());
+        var at = r.Take<Vector2>();
+        (read.landing, read.view, read.steepestAt, laneFrom) = (at[0], at[1], at[2], at[3]);
+        read.eye = r.Take<Vector3>()[0];
+        var far = r.Take<float>();
+        (read.length, read.steepest, read.steepestExact, read.lowest, laneBearing, laneHalf, laneLength, laneEye) = (far[0], far[1], far[2], far[3], far[4], far[5], far[6], far[7]);
+        var many = r.Take<int>();
+        (read.seaBearings, read.tried, lane) = (many[0], many[1], many[2] == 1);
+        trail = read;
     }
 
     public float Height(Vector2 p) => ground.Shape(p, out _, out _, out _);
@@ -600,7 +628,11 @@ public sealed class IslandGrowth
         }
     }
 
-    public List<Vector2> Landings()
+    List<Vector2> landings;
+
+    public List<Vector2> Landings() => landings ??= LandingsFound();
+
+    List<Vector2> LandingsFound()
     {
         var shores = new List<Vector2>();
         var anchorage = ShipAccess.Best(shape);

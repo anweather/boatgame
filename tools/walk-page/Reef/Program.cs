@@ -108,6 +108,7 @@ public static class Program
         var plan = IslandPlan.Home(1);
         var island = new RaisedIsland(plan, 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         var middle = plan.centre - HomeCorner;
         var corner = new Vector3(middle.x, 0f, middle.y);
         float High(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);

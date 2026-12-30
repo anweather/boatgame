@@ -50,8 +50,27 @@ public partial class Islands : MonoBehaviour, IGroundHere
 
     public void DropAll()
     {
+        leaving.All();
         foreach (var b in built.Values) Drop(b);
         built.Clear();
+    }
+
+    readonly LeavesWhenDone<RaisedIsland> leaving = new(InHand, OutOfSight, Drop);
+
+    static bool InHand(RaisedIsland b)
+    {
+        if (b.baking is { IsCompleted: false }) return true;
+        foreach (var bake in b.bakes)
+            if (!bake.IsCompleted) return true;
+        foreach (var s in RaisingStep.ByRaise)
+            if (s.InHand(b)) return true;
+        return false;
+    }
+
+    static void OutOfSight(RaisedIsland b)
+    {
+        b.letGo = true;
+        if (b.root != null) b.root.SetActive(false);
     }
 
     void OnEnable()
@@ -72,8 +91,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
             Instance = null;
             IslandPlan.FocusSeed = IslandPlan.AnySeed;
         }
-        foreach (var b in built.Values) Drop(b);
-        built.Clear();
+        DropAll();
     }
 
     void OnValidate()
@@ -95,8 +113,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
             askedAt.Clear();
             nearBy.Clear();
             outlineAsked.Clear();
-            foreach (var b in built.Values) Drop(b);
-            built.Clear();
+            DropAll();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
         GoOnRaising();
@@ -114,7 +131,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         foreach (int round in RaisingStep.DrawRounds)
             foreach (var b in built.Values)
             {
-                if (b.root == null || b.raising != null) continue;
+                if (b.root == null || !b.Stands) continue;
                 foreach (var s in RaisingStep.ByRaise)
                 {
                     if (s.DrawRound != round) continue;
@@ -141,6 +158,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         do
             if (!b.later.MoveNext()) b.later = null;
         while (b.later != null && FrameShare.Now.InTheDark && (GameClock.WorkerSeconds - from) * 1000.0 < FrameShare.DarkMs);
+        if (!b.shown) Unseen(b);
     }
 
     void ShowNearOrFar()
@@ -150,10 +168,10 @@ public partial class Islands : MonoBehaviour, IGroundHere
         {
             if (b.root == null || b.parts == null) continue;
             bool show = !ShutIn.Now && ShouldShow(b, high);
-            if (show == b.shown) continue;
-            b.shown = show;
+            if (!b.coming.Changes(show)) continue;
+            if (b.later != null) b.parts = b.root.GetComponentsInChildren<Renderer>();
             foreach (var part in b.parts)
-                if (part != null) part.forceRenderingOff = !show;
+                if (part != null) part.forceRenderingOff = !b.shown;
         }
     }
 
@@ -172,7 +190,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         return true;
     }
 
-    public bool ShowsNear(IslandPlan plan) => built.TryGetValue(Key(plan), out var b) && b.root != null && b.parts != null && b.shown;
+    public bool ShowsNear(IslandPlan plan) => built.TryGetValue(Key(plan), out var b) && b.root != null && b.coming.ShownWhole;
 
     void LodsFollowTheView()
     {
@@ -260,7 +278,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         if (under == null || !under.solid || under.later != null) return farStandsIn = false;
         foreach (var b in built.Values)
         {
-            if (b == under || b.root != null && b.raising == null) continue;
+            if (b == under || b.Stands) continue;
             all = false;
             farStandsIn &= FarShapes.Has(new IslandSeen(b.plan));
         }
@@ -289,11 +307,37 @@ public partial class Islands : MonoBehaviour, IGroundHere
         return b;
     }
 
+    readonly List<RaisedIsland> unmade = new();
+    readonly List<(float rank, bool begun)> turns = new();
+    readonly EyeGoing going = new();
+
+    void BeginInTurn(bool atOnce)
+    {
+        unmade.Clear();
+        turns.Clear();
+        foreach (var b in built.Values)
+        {
+            if (b.making is { IsCompleted: true }) continue;
+            unmade.Add(b);
+            turns.Add((WhoComesFirst.Rank(b.plan.centre - eyes[0], b.plan.half, going.Pace), b.making != null));
+        }
+        IslandWorld.Current.Unmade = MakingTurns.Nearest(turns);
+        for (int k = 0; k < unmade.Count; k++)
+        {
+            var b = unmade[k];
+            if (b.making != null) continue;
+            if (!atOnce && !MakingTurns.Due(turns, k, IslandWorld.ForTwo)) continue;
+            if (!atOnce && MakingTurns.Before(turns, k) == 0) b.making = LowWork.First(() => Make(b));
+            else Begun(b);
+        }
+    }
+
     void Look(bool atOnce)
     {
         Eyes(eyes);
         IslandPlan.Focus = World.Of(eyes[0]);
         IslandPlan.FocusSeed = seed;
+        IslandWorld.Current.Going = going.Look(eyes[0], GameClock.WorkerSeconds);
         if (Camera.main != null) IslandPlan.FocusHeight = Camera.main.transform.position.y;
         outlineNear = false;
         for (int e = 0; e < eyes.Count; e++)
@@ -322,9 +366,11 @@ public partial class Islands : MonoBehaviour, IGroundHere
                 }
                 long key = Key(plan);
                 if (built.ContainsKey(key)) continue;
-                built[key] = HomeAhead.Take(plan, seed) ?? Begun(new RaisedIsland(plan, seed));
+                leaving.AtOnce(key);
+                built[key] = HomeAhead.Take(plan, seed) ?? new RaisedIsland(plan, seed);
             }
         }
+        BeginInTurn(atOnce);
         gone.Clear();
         foreach (var pair in built)
         {
@@ -339,6 +385,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
             if (b.root != null && b.raising != null) continue;
             if (b.root == null)
             {
+                if (b.making == null) continue;
                 if (atOnce) b.making.Wait();
                 if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
@@ -347,9 +394,12 @@ public partial class Islands : MonoBehaviour, IGroundHere
         }
         foreach (long key in gone)
         {
-            Drop(built[key]);
+            var b = built[key];
             built.Remove(key);
+            if (atOnce) Drop(b);
+            else leaving.Go(key, b);
         }
+        leaving.Look();
         foreach (var s in RaisingStep.ByRaise) s.Looked(this, eyes[0]);
     }
 
@@ -384,29 +434,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         b.makingFrom = GameClock.WorkerSeconds;
         try
         {
-            var ahead = new Dictionary<RaisingStep, Task<double>>();
-            foreach (var s in RaisingStep.ByMake)
-                if (s.MadeFromThePlanAlone)
-                {
-                    var step = s;
-                    ahead[s] = LowWork.Run(() =>
-                    {
-                        double began = GameClock.WorkerSeconds;
-                        step.Make(b);
-                        return GameClock.WorkerSeconds - began;
-                    });
-                }
-            foreach (var s in RaisingStep.ByMake)
-            {
-                if (ahead.TryGetValue(s, out var made))
-                {
-                    b.madeSteps.Add((s.GetType().Name, made.Result));
-                    continue;
-                }
-                double from = GameClock.WorkerSeconds;
-                s.Make(b);
-                b.madeSteps.Add((s.GetType().Name, GameClock.WorkerSeconds - from));
-            }
+            RaisingStep.MakeAll(b, () => GameClock.WorkerSeconds, () => b.letGo);
         }
         finally
         {
@@ -425,7 +453,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         b.root.transform.position = new Vector3(plan.centre.x, 0f, plan.centre.y);
         var steps = RaiseSteps(b);
         b.raising = steps;
-        b.comesUnseen = !atOnce && FarShapes.Has(new IslandSeen(plan));
+        b.coming.Begins(atOnce);
         if (!atOnce) return;
         while (steps.MoveNext()) { }
         RaisingDone(b, true);
@@ -447,6 +475,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
                 yield return null;
             }
             b.raisedSteps++;
+            Bake(b, s);
         }
         b.raising = null;
     }
@@ -463,7 +492,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
                 more = FrameShare.Now.More(GameClock.WorkerSeconds);
             }
             while (more && b.raising != null);
-            if (b.comesUnseen) Unseen(b);
+            Unseen(b);
             if (b.raising == null) RaisingDone(b, false);
             FrameShare.Now.End(GameClock.WorkerSeconds);
             if (!more) return;
@@ -498,8 +527,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
     {
         b.raising = null;
         b.parts = b.root.GetComponentsInChildren<Renderer>();
-        if (b.comesUnseen) b.shown = false;
-        b.comesUnseen = false;
+        b.coming.AllHandedOver();
         b.later = Later(b);
         if (atOnce)
         {
@@ -510,19 +538,25 @@ public partial class Islands : MonoBehaviour, IGroundHere
         if (atOnce) Collide(b);
         else
         {
-            var ids = new List<EntityId>();
-            foreach (var s in RaisingStep.ByRaise)
-                foreach (var mesh in s.Solids(b))
-                    if (mesh != null) ids.Add(mesh.GetEntityId());
-            b.baking = LowWork.First(() =>
-            {
-                foreach (var id in ids)
-                {
-                    if (b.letGo) return;
-                    Physics.BakeMesh(id, false);
-                }
-            });
+            foreach (var s in RaisingStep.ByRaise) Bake(b, s);
+            b.baking = Task.WhenAll(b.bakes);
         }
+    }
+
+    static void Bake(RaisedIsland b, RaisingStep s)
+    {
+        var ids = new List<EntityId>();
+        foreach (var mesh in s.Solids(b) ?? System.Array.Empty<Mesh>())
+            if (mesh != null && b.baked.Add(mesh.GetEntityId())) ids.Add(mesh.GetEntityId());
+        if (ids.Count == 0) return;
+        b.bakes.Add(LowWork.First(() =>
+        {
+            foreach (var id in ids)
+            {
+                if (b.letGo) return;
+                Physics.BakeMesh(id, false);
+            }
+        }));
     }
 
     static void CollideSome(RaisedIsland b)
@@ -546,7 +580,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         }
         if (b.collided >= steps.Length)
         {
-            b.solid = true;
+            b.coming.AllSolid();
             Debug.Log(RaisedSaid(b));
         }
     }
@@ -567,7 +601,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
             foreach (var _ in s.CollideInParts(b)) { }
             b.collided++;
         }
-        b.solid = true;
+        b.coming.AllSolid();
         Debug.Log(RaisedSaid(b));
     }
 
@@ -594,13 +628,19 @@ public partial class Islands : MonoBehaviour, IGroundHere
         foreach (var s in RaisingStep.ByRaise)
             foreach (var mesh in s.Solids(b))
                 if (mesh != null) solids.Add(mesh);
-        var letting = new MeshCopies.Letting(b.root.transform, solids);
+        var letting = new MeshCopies.Letting(b.root.transform, solids, DrawnApart(b));
         while (true)
         {
             letting.Step(LetGoMsAFrame);
             if (letting.Done) break;
             yield return null;
         }
+    }
+
+    static IEnumerable<Mesh> DrawnApart(RaisedIsland b)
+    {
+        foreach (var s in RaisingStep.ByRaise)
+            foreach (var mesh in s.DrawnApart(b)) yield return mesh;
     }
 
     public void Keep(RaisedIsland b, IslandLods l)
@@ -612,11 +652,13 @@ public partial class Islands : MonoBehaviour, IGroundHere
     static void Drop(RaisedIsland b)
     {
         b.letGo = true;
+        foreach (var bake in b.bakes) bake.Wait();
         b.baking?.Wait();
         RaisedIsland.Destroy(b.root);
         b.raising = b.colliding = null;
         if (b.owner != null)
             foreach (var s in RaisingStep.ByRaise) s.Drop(b);
+        else b.making?.ContinueWith(_ => RaisingStep.TakeAllBack(b), TaskScheduler.Default);
         b.root = null;
         b.later = null;
     }

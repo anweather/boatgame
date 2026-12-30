@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the plants of one shape stand as the graphics card draws them many at a time: the places gathered for this eye, sent to the card only when they changed or outgrew what it holds, whether any of them is fading and, where their shade is cast, the box they stand in. Every stand (the beach's, the flora's, the islands', the forest's) draws from these.
+// Where the plants of one shape stand as the graphics card draws them many at a time: the places gathered for this eye, sent to the card only when they changed or outgrew what it holds, whether any of them is fading and, where their shade is cast, the box they stand in. An island's plants drawn many kinds in one call lie in a buffer those kinds share (PlantsTogetherShown holds it), sent and counted here all the same. Every stand (the beach's, the flora's, the islands', the forest's) draws from these.
 public sealed class StoodPlaces
 {
     static readonly int TreesId = Shader.PropertyToID("_Trees");
@@ -26,24 +26,27 @@ public sealed class StoodPlaces
 
     public bool Sent(bool changed, Mesh boxed = null)
     {
-        long bytes = places.Count * (long)PlaceBytes;
         if (buffer == null || buffer.count < places.Count)
         {
             buffer?.Release();
             buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(places.Count), PlaceBytes);
             changed = true;
         }
-        DrawnBytes += bytes;
-        if (changed)
-        {
-            buffer.SetData(places);
-            Fades = TreeLevels.AnyFades(places);
-            if (boxed != null) Box = CutLeavesStood.Box(places, boxed);
-            UploadedBytes += bytes;
-        }
+        SentInto(buffer, 0, changed);
+        if (changed && boxed != null) Box = CutLeavesStood.Box(places, boxed);
         Block ??= new MaterialPropertyBlock();
         Block.SetBuffer(TreesId, buffer);
         return changed;
+    }
+
+    public void SentInto(GraphicsBuffer card, int from, bool changed)
+    {
+        long bytes = places.Count * (long)PlaceBytes;
+        DrawnBytes += bytes;
+        if (!changed) return;
+        card.SetData(places, 0, from, places.Count);
+        Fades = TreeLevels.AnyFades(places);
+        UploadedBytes += bytes;
     }
 
     public void Release()

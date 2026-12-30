@@ -45,6 +45,7 @@ public static class HomeScene
             }
             step.Make(island);
         }
+        MadeWhole.Fill(island);
         var stands = Stands.Today(island);
         wood = trees;
         Trees(stands, trees ?? new List<ForestTrees.Tree>());

@@ -296,6 +296,12 @@ public sealed class HomePlanted
         crowns = made;
     }
 
+    internal FarCrown[] CrownsNow
+    {
+        get => crowns?.ToArray();
+        set => crowns = value == null ? null : new List<FarCrown>(value);
+    }
+
     public static bool WoodsKnown(IslandPlan plan) => plan.planted?.home is not { crowns: null };
 
     public static List<FarCrown> FarCrowns(IslandPlan plan)

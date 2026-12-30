@@ -94,6 +94,34 @@ public class LowWorkTests
     }
 
     [Test]
+    public void WhatFirstWorkAsksForInTurnIsFirstToo()
+    {
+        var lows = LowWork.Threads;
+        using var hold = new ManualResetEventSlim();
+        using var held = new CountdownEvent(lows.Count - 1);
+        for (int i = 0; i < lows.Count - 1; i++)
+            LowWork.Run(() =>
+            {
+                held.Signal();
+                hold.Wait();
+            });
+        held.Wait();
+        int turn = 0, own = 0;
+        using var queued = new ManualResetEventSlim();
+        var asks = LowWork.First(() =>
+        {
+            queued.Wait();
+            LowWork.Run(() => own = Interlocked.Increment(ref turn));
+        });
+        var usual = LowWork.Run(() => Interlocked.Increment(ref turn));
+        queued.Set();
+        Unwaited(usual);
+        hold.Set();
+        asks.Wait();
+        Assert.That(own, Is.EqualTo(1), "a task asked for by first work ran after one that was queued as usual");
+    }
+
+    [Test]
     public void WhatLiesOutOfSightWaitsWhileThePlayerIsHeldInTheDark()
     {
         LowWork.InTheDark = true;

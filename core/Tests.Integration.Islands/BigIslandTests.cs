@@ -71,6 +71,7 @@ public class BigIslandTests
         var plan = Plan(Jungle);
         Assert.IsTrue(plan.planted.bySquares);
         var kept = Made(plan, false, Land);
+        MadeWhole.Fill(kept);
         var big = Made(plan, true, Land);
         var (a, b) = (kept.Of<GroundStep.Made>(), big.Of<GroundStep.Made>());
         Assert.IsNull(big.verts, "a big island keeps no corners");

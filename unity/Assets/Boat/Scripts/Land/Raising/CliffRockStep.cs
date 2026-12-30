@@ -249,6 +249,13 @@ public sealed partial class CliffRockStep : RaisingStep
         RaisedIsland.Destroy(c.mesh);
     }
 
+    public override bool InHand(RaisedIsland island)
+    {
+        foreach (var c in island.Of<Made>().fine.Values)
+            if (c.baking is { IsCompleted: false }) return true;
+        return false;
+    }
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();

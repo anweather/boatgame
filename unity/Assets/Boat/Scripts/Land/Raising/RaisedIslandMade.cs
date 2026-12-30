@@ -26,6 +26,12 @@ public sealed partial class RaisedIsland
     public int raisedSteps;
 
     readonly Dictionary<System.Type, object> state = new();
+    LandKept kept;
+
+    public LandKept Kept
+    {
+        get { lock (state) return kept ??= LandKept.Of(plan, worldSeed); }
+    }
 
     public RaisedIsland(IslandPlan plan, int worldSeed)
     {

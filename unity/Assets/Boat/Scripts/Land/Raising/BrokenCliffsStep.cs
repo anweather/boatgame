@@ -75,6 +75,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
         RockKept.Folder = On ? CacheFolder() : null;
+        RockKept.Now = () => GameClock.WallNow;
         RockKept.Shipped = System.IO.Path.Combine(Application.streamingAssetsPath, "IslandCache");
         WorkKept.CodeFrom(On ? () => WorkKept.CodeOf(CommandLine.Given, WallSets.PrintOf(Folder), typeof(RaisingStep).Assembly, IslandPlan.VillageWorks?.Method.Module.Assembly, HomePlanted.RoostsOf?.Method.Module.Assembly) : null);
     }
@@ -194,7 +195,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.letJoinedGo += turf.Drop;
         foreach (var part in turf.Raise(g.root.transform, "Broken cliffs' tops, joined", island.owner.material))
         {
-            g.turfParts.Add(part);
+            if (part != null) g.turfParts.Add(part);
             yield return null;
         }
     }
@@ -704,6 +705,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (island.root == null || island.Of<Made>().rock is not { } rock) return null;
         var local = at - island.root.transform.position;
         return rock.InHole(local.x, local.z) ? rock.TopAt(local.x, local.z, local.y) : null;
+    }
+
+    public override bool InHand(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        foreach (var making in g.making.Values)
+            if (making.baking is { IsCompleted: false }) return true;
+        foreach (var shown in g.shown.Values)
+            if (shown.baking is { IsCompleted: false }) return true;
+        return false;
     }
 
     public override void Drop(RaisedIsland island)

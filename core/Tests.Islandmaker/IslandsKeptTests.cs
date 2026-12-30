@@ -271,4 +271,23 @@ public class IslandsKeptTests
         };
         CollectionAssert.AreEqual(new[] { "Boat.Deep", "Boat.IslandMaker", "Boat.Kit", "Boat.Materials", "Boat.World" }, IslandsKept.Reached("Boat.IslandMaker", n => graph[n]), "every assembly of ours reached, each once, in order");
     }
+
+    [Test]
+    public void PastWhatTheDiskIsLetHoldTheOldestGoesFirst()
+    {
+        string at = Path.Combine(TestContext.CurrentContext.WorkDirectory, "isles-held-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(at);
+        try
+        {
+            foreach (var (name, day) in new[] { ("a", 1), ("b", 3), ("c", 2) })
+            {
+                string file = Path.Combine(at, name + IslandsKept.Extension);
+                File.WriteAllBytes(file, new byte[100]);
+                File.SetLastWriteTimeUtc(file, new DateTime(2026, 1, day));
+            }
+            RockKept.LetTheOldestGo(at, IslandsKept.Extension, 250);
+            Assert.That(Array.ConvertAll(Directory.GetFiles(at), Path.GetFileNameWithoutExtension), Is.EquivalentTo(new[] { "b", "c" }));
+        }
+        finally { Directory.Delete(at, true); }
+    }
 }

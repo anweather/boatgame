@@ -70,7 +70,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   island's colliders are made a raising step a frame once their meshes are baked (`Islands.CollideNext`,
   `RaisedIsland.collided`; at once out of Play mode), the trees' and plants' places are uploaded only when the
   squares seen change or one is fading (`ForestStand`, `PlantStand`: each square's seen and its shares whole, low and shrub;
-  `ForestStand.DrawnBytes` and `UploadedBytes` count what is drawn and what is sent), the grass patch is built again on a worker into kept lists
+  `StoodPlaces.DrawnBytes` and `UploadedBytes` count what is drawn and what is sent), the grass patch is built again on a worker into kept lists
   (`GrassPlan.Builder`, `GrassShells`: only its upload on the main thread; `GrassBuilderTests`), and the footprints
   fade in their shader by each print's times (`Footprint.shader`'s second uv), their mesh built only when a print is
   laid, taken or forgotten (`Footprints.Rebuilt`). Arriving is

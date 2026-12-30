@@ -27,6 +27,7 @@ public static class PlaceScene
         }
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         double made = clock.Elapsed.TotalSeconds;
         var stands = Stands.Today(island).Where(s => s.name != "Weed").ToList();
         Func<string, (Vector3, Vector3)> eyes = name => Eye(name, plan, island, cay ? plan.cay.Local : place == "valley" ? p => p : p => ((NearIsleLaid)plan.made).Plan.site.At(p.x, p.y));
