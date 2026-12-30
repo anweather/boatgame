@@ -9,3 +9,5 @@ Two people's worlds must be alike: say in read me.txt that friends start the sam
 
 10. (23:25) `origin/feature/1782-the-sea-lion` (`-sea-lion`, with `-animals-ashore`), judged yes. **It and the three cities (9) both raise the network's number to 17**, each for messages of its own: together it must be 18, and no two messages may share a number.
 `origin/feature/1770-old-land` and `origin/feature/1756-one-kind-of-stream` have newer pushes since the brief (23:05, 23:07): take the newest.
+
+(00:25) `origin/feature/1823-the-castle-island` is READY anew (00:04) and judged yes: take that push. `origin/feature/1770-old-land` has one more mend (00:03). The user hopes to play this on 30 December: when the merges stand, compile and start files are there, say READY FOR THE PC in a commit and go on with the long tests after it.
