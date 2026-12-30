@@ -334,6 +334,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         float k = A.z;
         float wavelength = 6.2831853 / k;
         float fade = saturate((wavelength / spacing - 2.0) * 0.5);
+        [branch] if (fade <= 0.0) continue;
         float a = A.w * fade * SeaShare(B.w, world, low);
         float q = B.x;
         float f = k * dot(d, x0) - B.y;

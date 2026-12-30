@@ -114,7 +114,7 @@ float3 BlueMirrored(float3 way, float into, float sunward)
 {
     float lift = BlueLiftHigh;
     [branch] if (BlueUp < 1.0) lift = lerp(lerp(lerp(BlueLiftAway, BlueLiftBehind, BlueBehind), BlueLiftLow, sunward) * saturate(0.5 + into), BlueLiftHigh, BlueUp);
-    return normalize(way + float3(0.0, lift, 0.0));
+    return way + float3(0.0, lift, 0.0);
 }
 
 float BlueUnderDark(half3 sky, half3 up)
