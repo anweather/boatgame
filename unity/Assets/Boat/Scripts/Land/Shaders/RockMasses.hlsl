@@ -76,7 +76,7 @@ float MassCrack(RockMass m, float3 n, float wide, float footprint, float broken)
 BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
-    bool bedded = page.high.z >= 1.0, massive = page.way.x > 0.0, hollowed = page.lined.x <= 0.0 && page.lined.z > 0.5, pale = page.lined.x > 0.0;
+    bool bedded = page.high.z >= 1.0, hollowed = page.lined.x <= 0.0 && page.lined.z > 0.5, pale = page.lined.x > 0.0, massive = page.way.x > 0.0 && !pale;
     [branch] if (look.w > 0.75)
     {
         if (bedded)
@@ -138,7 +138,7 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     float torn = saturate(0.75 + 1.5 * patch + 0.5 * grain);
     float crack = MassCrack(great, n, massive ? 0.12 : 0.07, footprint, saturate(0.55 + torn)), minor = split * MassCrack(lesser, n, 0.035, footprint, torn);
     float cracked = max(crack, 0.75 * minor), near = split * (1.0 - smoothstep(0.0, 0.5, lesser.edge));
-    c *= (1.0 - (pale ? 0.35 : 0.62) * cracked * lerp(0.6, 1.0, upright)) * (1.0 - (pale ? 0.03 : 0.12) * near);
+    c *= (1.0 - (pale ? 0.16 : 0.62) * cracked * lerp(0.6, 1.0, upright)) * (1.0 - (pale ? 0.03 : 0.12) * near);
 
     float3 leant = p + float3(0.24, 0.0, -0.18) * p.y;
     float runs = RockNoise(float3(leant.x / 3.1, p.y / 17.0, leant.z / 3.1)) + 0.6 * RockNoise(float3(leant.x / 0.9, p.y / 7.0, leant.z / 0.9) + 8.0) * RockSeen(0.9, footprint);

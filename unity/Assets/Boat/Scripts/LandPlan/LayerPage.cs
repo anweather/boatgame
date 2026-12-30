@@ -136,7 +136,7 @@ public sealed class LayerPage
         breaks = LayerBreak.Masses, wide = 30f, standing = 1f, nose = 5f, noseWide = 24f, gully = 4.5f, gullyWide = 0.15f, notch = 1.1f,
         lineEvery = 1.45f, lineWide = 0.09f, lineDark = 0.62f, stripes = 0f, runs = 0.36f, threads = 0f, birds = -0.6f, plants = 0.35f,
         colour = new Vector3(0.58f, 0.56f, 0.495f), softColour = new Vector3(0.4f, 0.375f, 0.285f), own = 0.9f,
-        masses = new RockMasses { wide = 30f, deep = 24f, tall = 26f, lean = 0.4f, leanAside = -0.5f, lesser = 0.3f, split = 0.22f, unlike = 0.45f, stands = 2.6f, standsLess = 0.7f, turned = 0.1f, tipped = 0.14f, upright = 0.12f, slack = 2f },
+        masses = new RockMasses { wide = 34f, deep = 27f, tall = 38f, lean = 0.45f, leanAside = -0.55f, lesser = 0.2f, split = 0.3f, unlike = 0.5f, stands = 2.6f, standsLess = 1.1f, turned = 0.12f, tipped = 0.1f, upright = 0.08f, round = 1.3f, roundFrom = 3.5f, slack = 2f },
     };
 
     public static readonly LayerPage DoleriteMasses = new()

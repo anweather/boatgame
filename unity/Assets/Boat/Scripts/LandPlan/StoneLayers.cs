@@ -1,44 +1,6 @@
 // A cliff built as its rock was laid (#1660), the Evening Door's way (LavaFlows) made one rule for any island: layers one on the other, each of its own thickness, all dipping one way; in each a soft foot eaten back, the stone over it parted into columns, blocks or plates that stand whole or are gone, a worn top; each layer standing back from the one beneath. A page of numbers (LayerPage) says how for one kind of rock: basalt flows, chalk with flint lines, sandstone ledges. Sums of whole-number hashes, + - x / and square roots alone, so every machine has the same rock. Shaders/RockLayers.hlsl counts by the same functions (StoneLayersTests). Metres round the island's middle, height over the sea.
 using UnityEngine;
 
-public enum LayerBreak { Columns, Blocks, Plates, Buttresses, Masses }
-
-public enum LayerPart { Soft, Stone, Mass, Top }
-
-public readonly struct LayerHere
-{
-    public readonly int layer;
-    public readonly float up, thick, soft, stone, top;
-
-    public LayerHere(int layer, float up, float thick, float soft, float stone, float top)
-    {
-        this.layer = layer;
-        this.up = up;
-        this.thick = thick;
-        this.soft = soft;
-        this.stone = stone;
-        this.top = top;
-    }
-
-    public LayerPart Part => up < soft ? LayerPart.Soft : up < stone ? LayerPart.Stone : up < top ? LayerPart.Mass : LayerPart.Top;
-
-    public LayerHere Unsoftened => new(layer, up, thick, 0f, stone, top);
-
-    public LayerHere Higher(float by) => new(layer, up + by, thick, soft, stone, top);
-}
-
-public struct LayerJoint
-{
-    public int i, j, layer, made;
-    public float x, z;
-
-    public const int Stone = 1, CleftEast = 2, CleftNorth = 3;
-
-    public bool Any => made != 0;
-    public bool Cleft => made > Stone;
-    public bool Same(in LayerJoint o) => i == o.i && j == o.j && layer == o.layer && made == o.made;
-}
-
 public sealed class StoneLayers
 {
     public const float RowApart = 0.866f, Strays = 0.5f, LineStrays = 0.85f, SwellWide = 90f, East = 0.8f, North = 0.6f, BlockLong = 1.35f, SoftMost = 0.3f, TopShare = 0.16f;
