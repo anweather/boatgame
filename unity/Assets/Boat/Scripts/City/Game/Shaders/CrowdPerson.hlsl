@@ -2,6 +2,7 @@
 // two squares a bone, its turn, then its place and how far the body is seated. _CrowdNow is two rows, the mix between them and how far the act has taken over from the one
 // before; _CrowdWas that one's two rows, their mix and how much higher the seat is; _CrowdWho the person's row of the colours, how far the head is turned and whether they
 // wear a hat. With CROWD_FADES (#562, a city's people coming and going) its last number is the part of a screen dither they are drawn in, from and to in sixteenths, as PersonFade.shader has it.
+// With CROWD_FACE (#566, the nearest few) each point also has how far it moves for the lids, for an open mouth and for a round one, and _CrowdFace how much of each (FolkFace).
 #ifndef BOAT_CROWD_PERSON
 #define BOAT_CROWD_PERSON
 
@@ -17,6 +18,9 @@ UNITY_INSTANCING_BUFFER_START(CrowdPeople)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdNow)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdWas)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdWho)
+#ifdef CROWD_FACE
+    UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdFace)
+#endif
 UNITY_INSTANCING_BUFFER_END(CrowdPeople)
 
 struct CrowdAttributes
@@ -26,6 +30,11 @@ struct CrowdAttributes
     float2 square : TEXCOORD0;
     float4 bones : TEXCOORD3;
     float4 seated : TEXCOORD4;
+#ifdef CROWD_FACE
+    float4 lids : TEXCOORD5;
+    float4 opens : TEXCOORD6;
+    float4 rounds : TEXCOORD7;
+#endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -102,6 +111,10 @@ void CrowdStood(inout CrowdAttributes a, out float2 colour)
         a.normalOS = float3(0.0, 1.0, 0.0);
         return;
     }
+#ifdef CROWD_FACE
+    float4 face = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdFace);
+    a.positionOS.xyz += a.lids.xyz * face.x + a.opens.xyz * face.y + a.rounds.xyz * face.z;
+#endif
     float3 at, normal;
     CrowdMixed(now.xyz, a, who.y, at, normal);
     if (now.w < 1.0)

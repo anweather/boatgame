@@ -18,6 +18,31 @@ public sealed class CityPeopleFace : ICityPeople
 
     public string Said => said;
 
+    public int Day => dayReady;
+
+    volatile DaySky sky;
+    public DaySky SkyNow => sky;
+    readonly WeatherOnFolk weather = new();
+    const float WorksAhead = 0.8f, FirstOut = 6f, LastOut = 21f, HoursApart = 0.5f;
+
+    static int? SkySeed => CityWardrobe.On && SkyInScene.Handed.Here ? SkyInScene.Handed.Seed : null;
+
+    static DaySky SkyOf(int? seed, Vector2 at, int day) => seed is { } own ? TalkTowns.SkyOf(own, at, day, new TalkSettings()) : null;
+
+    public (float rain, float wind, float degrees) Weather => CityWardrobe.On ? weather.At(centre) : default;
+
+    public IEnumerable<List<CityFigure>> StandingThrough(int day)
+    {
+        var (own, over) = (crowd, sky);
+        for (float hour = FirstOut; own != null && hour <= LastOut; hour += HoursApart)
+        {
+            var out_ = new List<CityFigure>();
+            foreach (var f in own.Everyone(day, hour, over))
+                if (f.Shown && f.pose is not (CrowdPose.Walking or CrowdPose.Carrying)) out_.Add(Figure(own, f));
+            yield return out_;
+        }
+    }
+
     public Folk Folk => crowd?.folk;
 
     public TownGround Ground => crowd?.town.ground;
@@ -36,6 +61,7 @@ public sealed class CityPeopleFace : ICityPeople
         var shape = island ?? CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
         int mine = generation;
+        var skies = SkySeed;
         making = Task.Run(() =>
         {
             var town = TalkTowns.From(seed, key, plan, islandAt);
@@ -49,9 +75,11 @@ public sealed class CityPeopleFace : ICityPeople
             if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
             var folk = new Folk(town);
             var made = new CityCrowd(folk);
-            made.Day(day);
+            var over = SkyOf(skies, centre, day);
+            made.Day(day, over);
             if (mine != generation) return;
             crowd = made;
+            sky = over;
             dayReady = day;
             if (NewSounds.Ears) living = new LivingCity(made, at => shape != null ? Mathf.Max(0f, shape.Height(at, out _, out _)) : 0f) { day = day };
             said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
@@ -65,7 +93,7 @@ public sealed class CityPeopleFace : ICityPeople
     void Hand(int day, float hour)
     {
         if (living == null) return;
-        (living.day, living.Hour) = (day, hour);
+        (living.day, living.Hour, living.sky) = (day, hour, sky);
         if (!handed) Living.Laid(living);
         handed = true;
     }
@@ -118,10 +146,13 @@ public sealed class CityPeopleFace : ICityPeople
             int want = day;
             var c = crowd;
             int mine = generation;
+            var skies = SkySeed;
             dayMaking = Task.Run(() =>
             {
-                c.Day(want);
-                if (mine == generation) dayReady = want;
+                var over = SkyOf(skies, centre, want);
+                c.Day(want, over);
+                if (mine != generation) return;
+                (sky, dayReady) = (over, want);
             });
         }
         return false;
@@ -138,8 +169,8 @@ public sealed class CityPeopleFace : ICityPeople
             return into.Count;
         }
         Hand(day, HourAt(world));
-        crowd.Seen(day, HourAt(world), eye, reach, seen, null, null, most);
-        foreach (var f in seen) into.Add(Figure(f));
+        crowd.Seen(day, HourAt(world), eye, reach, seen, sky, null, most);
+        foreach (var f in seen) into.Add(Figure(crowd, f));
         last.Clear();
         last.AddRange(into);
         return into.Count;
@@ -149,13 +180,13 @@ public sealed class CityPeopleFace : ICityPeople
     {
         figure = default;
         if (!Ready || who < 0 || who >= crowd.folk.people.Count || !DayFor(world, out int day)) return false;
-        var f = crowd.Of(crowd.folk.people[who], day, HourAt(world));
+        var f = crowd.Of(crowd.folk.people[who], day, HourAt(world), sky);
         if (!f.Shown) return false;
-        figure = Figure(f);
+        figure = Figure(crowd, f);
         return true;
     }
 
-    CityFigure Figure(CrowdFigure f)
+    static CityFigure Figure(CityCrowd crowd, CrowdFigure f)
     {
         var p = f.who;
         var age = p.age == AgeBand.Child ? CityAge.Child : p.age == AgeBand.Old ? CityAge.Old : CityAge.Grown;
@@ -164,11 +195,11 @@ public sealed class CityPeopleFace : ICityPeople
         {
             who = p.index, trade = p.trade, poor = p.home != null && p.home.poor, at = f.at, heading = f.heading, pace = f.pace, pose = (CityPose)(int)f.pose, thing = f.thing, age = age, tall = tall,
             broad = Mathf.Lerp(0.85f, 1.2f, p.U(Salt + 1)), phase = p.U(Salt + 2), skin = p.U(Salt + 3) < 0.5f ? 0 : 1, cloth = p.U(Salt + 4) < 0.5f ? 0 : 1,
-            onBench = f.pose == CrowdPose.Sitting && OnABench(f.at),
+            onBench = f.pose == CrowdPose.Sitting && OnABench(crowd, f.at), cramped = f.pose == CrowdPose.AtWork && !crowd.Free(f.at + f.heading.normalized * WorksAhead),
         };
     }
 
-    bool OnABench(Vector2 at)
+    static bool OnABench(CityCrowd crowd, Vector2 at)
     {
         var g = crowd.town.ground;
         if (g == null) return false;

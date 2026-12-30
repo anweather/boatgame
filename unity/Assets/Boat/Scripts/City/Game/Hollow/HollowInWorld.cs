@@ -175,7 +175,7 @@ public sealed class HollowInWorld : MonoBehaviour
         if (chair != null) chair.Opens(saved);
     }
 
-    static bool Within(Vector3 at) => Instance != null && Instance.laid != null && (at - Middle).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
+    public static bool Within(Vector3 at) => Instance != null && Instance.laid != null && (at - Middle).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
 
     static float Under(Vector3 at) => Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var hit, Falls) ? hit.point.y : at.y - Falls;
 

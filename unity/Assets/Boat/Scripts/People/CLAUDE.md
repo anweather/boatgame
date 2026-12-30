@@ -50,6 +50,19 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - See it: `making/city_sheet.py`, and the ashore bench's `--city lived --clothes`. Held by `CityClothesTests`.
 - **Gotcha:** a build whose load is part of its head (`Build.loaded`) shows it only in a `TownHold.Head` act.
 
+## People alive, everywhere they are dressed (`-city-clothes`, #566)
+
+- **Who is drawn where:** great cities by `../City/Scene/CityPeople.cs`; every town kept in a file, the city in the cave, the one over the clouds, the caps' town, the yard round the ship on her slip and the ship's own hands by
+  `../City/Scene/TownDressed.cs` (one a city, each part says every frame who stands there; `TownDress` says which wardrobe a place wears and what a pose is as an act; `../City/Game/OthersDressed.cs` the yard and the ship). A new place with people: a row in `TownDress.wears`.
+- **A wardrobe** is `making/wardrobes.json`, `Cities/<city>-*.bytes`, a row in `Cities/stuffs.txt` (its cloaks' cloth, what it rakes and digs in) and `Resources/CityFolk/<city>.bytes`: `city_game.py far <city>`, `rows`, `near <folder> <city>`, then `peopleposed city-kept <folder> <city>`.
+- **Faces:** the nearest six carry three shapes a point (`FolkFace.Shapes`), read only by the look `Crowd person talking` (`CROWD_FACE`, a material kept as a file).
+- **Work:** `WorkStands` puts what a tool comes down on before whoever is at work, in their own measure; somebody at work keeps one act and one place. No room before them (`FolkAsked.cramped`): another act. In a kept town nothing is put, the town has its own things.
+- **Weather:** `FolkWeather` says who has a cloak on and whose hood is up; the cloak is a mesh of its own (`core/PeoplePosed/PersonCloak`), made on the card at the first drop. The day's rain sends the idle home and hurries who walks (`Talk/CityCrowd`, by `TalkTowns.SkyOf`).
+- **No two alike:** `FolkCut.Handed` hands out outfits from where everybody stands through the day; a cut is an outfit with or without its hat.
+- **Villages and castle:** `LighterFolk` (one file, `peopleposed less`) gives each a figure of 430 triangles past 13 m, one of 44 past 45 m, and says how far their soles sink; `VillageCrowd` draws them. Pack again after a change to `Crowd/` or `CastleFolk/Far`.
+- **Held by** `PeopleAliveTests`, `CityClothesTests`, `TownDressTests` (`core/Tests.Islandmaker`). **Seen by** `making/city_sheet.py` (`<city>:today,now,work,rain,wind,less`, `<town>:today,now`) and the ashore bench's `--city lived --clothes [--city-rains]`.
+- **Gotcha:** a new test file is not run until it has a row in `core/Tests.props`.
+
 ## Making way
 
 Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.

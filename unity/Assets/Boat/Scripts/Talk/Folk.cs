@@ -158,10 +158,33 @@ public sealed class Folk
         if (sky == null && stock == null)
             lock (guard)
                 if (fairDays.TryGetValue((p.index, day), out var fair)) return fair;
+        if (sky != null && stock == null) return UnderSky(p, day, sky);
         var made = Made(p, day, sky ?? DaySky.Fair(), stock);
         if (sky == null && stock == null)
             lock (guard)
                 fairDays[(p.index, day)] = made;
+        return made;
+    }
+
+    const int SkiesKept = 3;
+    readonly List<(DaySky sky, Dictionary<(int, int), PersonDay> days)> skies = new();
+
+    Dictionary<(int, int), PersonDay> DaysUnder(DaySky sky)
+    {
+        foreach (var (kept, days) in skies)
+            if (ReferenceEquals(kept, sky)) return days;
+        if (skies.Count == SkiesKept) skies.RemoveAt(0);
+        var made = new Dictionary<(int, int), PersonDay>();
+        skies.Add((sky, made));
+        return made;
+    }
+
+    PersonDay UnderSky(Person p, int day, DaySky sky)
+    {
+        lock (guard)
+            if (DaysUnder(sky).TryGetValue((p.index, day), out var kept)) return kept;
+        var made = Made(p, day, sky, null);
+        lock (guard) DaysUnder(sky)[(p.index, day)] = made;
         return made;
     }
 
@@ -186,6 +209,7 @@ public sealed class Folk
         {
             days.Clear();
             fairDays.Clear();
+            skies.Clear();
         }
     }
 

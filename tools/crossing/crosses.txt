@@ -395,6 +395,7 @@ City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
 City/Scene/LayingPace.cs
 City/Scene/TownCorner.cs
+City/Scene/TownDress.cs
 City/Scene/TownHours.cs
 City/Scene/TownLeaves.cs
 City/Scene/TownNear.cs
@@ -2039,13 +2040,16 @@ People/ActsHeard.cs
 People/ActsInTown.cs
 People/BodySays.cs
 People/CityActs.cs
+People/CityCloaks.cs
 People/CityFolk.cs
 People/CrowdCost.cs
 People/CrowdDrawn.cs
 People/CrowdMesh.cs
 People/CrowdPacked.cs
 People/FirmPlaces.cs
+People/FolkCut.cs
 People/FolkManners.cs
+People/FolkWeather.cs
 People/HandsAboard.cs
 People/HandsAtArms.cs
 People/HandsInTown.cs
@@ -2081,6 +2085,7 @@ People/VillageLife.cs
 People/WalkedLine.cs
 People/WayBody.cs
 People/WaySigns.cs
+People/WorkStands.cs
 Play/AboardSums.cs
 Play/ArmsAndLegs.cs
 Play/BodyFelt.cs

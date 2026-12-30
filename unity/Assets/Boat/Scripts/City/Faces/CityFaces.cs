@@ -63,7 +63,7 @@ public struct CityFigure
     public string thing, trade;
     public bool poor;
     public int skin, cloth;
-    public bool onBench;
+    public bool onBench, cramped;
 }
 
 public interface ICityPeople
@@ -76,6 +76,9 @@ public interface ICityPeople
     bool Of(int who, double world, out CityFigure figure);
     double World { get; }
     float Hour { get; }
+    int Day { get; }
+    (float rain, float wind, float degrees) Weather { get; }
+    IEnumerable<List<CityFigure>> StandingThrough(int day);
 }
 
 public interface ICityNights

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The people of a place at one hour made off the main thread as plain shapes, for TownFolkShown to draw: those who stand, sit and work in one lot, and those who walk as so many steps of one stride, a step's shape made once for everybody of the same dress and size (Dresses) and laid under each; each corner's place across the hour's own small palette beside it. Where people talk, whoever stands can be taken out of the one lot (Without) and turned by themselves (Own), and has a second shape with a hand held out (handsOut). Who draws a body is the place's to say (MadePlace.body).
+// The people of a place at one hour made off the main thread as plain shapes, for TownFolkShown to draw: those who stand, sit and work in one lot, and those who walk as so many steps of one stride, a step's shape made once for everybody of the same dress and size (Dresses) and laid under each; each corner's place across the hour's own small palette beside it. Where people talk, whoever stands can be taken out of the one lot (Without) and turned by themselves (Own), and has a second shape with a hand held out (handsOut). Who draws a body is the place's to say (MadePlace.body). Where the town has a wardrobe (TownDress.On) no shape is made at all: only who, where and which way they walk.
 public struct TownStoodOne
 {
     public Vector3 at;
@@ -30,6 +30,9 @@ public sealed class TownFolkMade
     public readonly Dictionary<int, Shape> handsOut = new();
     public readonly List<(TownStroll stroll, Shape[] steps)> walkers = new();
     public readonly List<Color> palette = new();
+    public readonly MadePlace place;
+    public readonly bool dressed;
+    public readonly TownStroll[] strolls;
 
     public static IReadOnlyList<TownPerson>[] ByPlace(IReadOnlyList<TownPerson> folk, float cell, float high, int most)
     {
@@ -47,7 +50,12 @@ public sealed class TownFolkMade
     {
         var standing = folk.Where(f => !f.Walks).ToArray();
         this.standing = standing.Select(f => f.who).ToArray();
+        this.place = place;
         var walking = folk.Where(f => f.Walks).ToArray();
+        dressed = TownDress.On(place);
+        strolls = dressed ? walking.Select(w => new TownStroll(w)).ToArray() : Array.Empty<TownStroll>();
+        still = new Shape();
+        if (dressed) return;
         var dress = walking.Select(w => Dressed(w.who)).GroupBy(Key).ToDictionary(g => g.Key, g => g.First());
         var keys = dress.Keys.ToArray();
         var gives = talks ? standing.Where(f => Upright(f.who)).Select(f => f.who).ToArray() : Array.Empty<PlacePerson>();
@@ -68,7 +76,6 @@ public sealed class TownFolkMade
             }
         var steps = new Shape[keys.Length * Phases];
         LowWork.For(0, steps.Length, i => Lay(steps[i] = new Shape(), skins[i], looks));
-        still = new Shape();
         for (int i = stood; i < all; i++)
         {
             from.Add((standing[i - stood].who, still.vertices.Count, still.triangles.Count));
