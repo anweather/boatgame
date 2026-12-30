@@ -9,7 +9,7 @@ using UnityEngine;
 public class WornGorgeWholeTests
 {
     const int Pines = 537460770, LooksLeft = 30, TallLeft = 8, BareLeft = 2;
-    const float OpenShare = 0.004f;
+    const float OpenShare = 0.004f, HairsShare = 0.00001f;
 
     (bool gorge, bool on, string folder, IslandWorld world) before;
 
@@ -59,7 +59,7 @@ public class WornGorgeWholeTests
         var whole = new PiecesWhole(rock, island.n, island.step, island.plan.half, level);
         var edges = new EdgesWhole(rock, island.n, island.step, island.plan.half, level);
         said = $"{CliffKey.CellOf(level)} m: {whole}; {edges}";
-        return whole.bare <= BareLeft && whole.most < CliffPacked.MostCorners && edges.tall <= TallLeft && edges.open <= LooksLeft + OpenShare * whole.places / 16;
+        return whole.through <= BareLeft && whole.bare <= BareLeft + HairsShare * whole.places && whole.most < CliffPacked.MostCorners && edges.tall <= TallLeft && edges.open <= LooksLeft + OpenShare * whole.places / 16;
     }
 
     [Test]

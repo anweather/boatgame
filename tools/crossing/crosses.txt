@@ -1656,6 +1656,7 @@ LandPlan/LeadingLine.cs
 LandPlan/LeadingPlace.cs
 LandPlan/LeftFine.cs
 LandPlan/LightSkin.cs
+LandPlan/LightSkinLines.cs
 LandPlan/LineRuns.cs
 LandPlan/LivingByStreams.cs
 LandPlan/LivingGround.cs
@@ -1738,6 +1739,7 @@ LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SkinCorner.cs
+LandPlan/SkinSeams.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs

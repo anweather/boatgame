@@ -95,11 +95,14 @@ public sealed partial class BrokenSkin
 
     public const float Slack = 0.035f;
 
+    public Dictionary<Vector3, byte> seams;
+
     public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true)
     {
         var skin = new BrokenSkin(of, cell);
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
         skin.LetGo();
+        if (of.shut) skin.seams = skin.Borders();
         if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.Fixed(), Slack * (0.5f + 0.5f * cell));
         return skin;
     }
@@ -159,14 +162,14 @@ public sealed partial class BrokenSkin
                             (hits[count], slopes[count], _) = crossings[known];
                             count++;
                         }
-                    bool side = x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2;
+                    int border = (x is 0 or S - 2 ? 1 : 0) | (y is 0 or S - 2 ? 2 : 0) | (z is 0 or S - 2 ? 4 : 0);
                     var met = OnTheRim(hits, count, corner, Meet(hits, slopes, count, corner, cell), out bool rim);
                     if (!rim && cell <= 1f)
                     {
                         if (sum < 4 && !Soft) met -= Bitten(met, slopes, count);
                         if (Bares(met, corner, stands, out var covers) && !Thick(ox + x, oy + y, oz + z, stands)) met = covers;
                     }
-                    index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), side, rim, !about);
+                    index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), (byte)border, rim, !about);
                 }
         for (int z = 1; z + 1 < S; z++)
             for (int x = 1; x + 1 < S; x++)

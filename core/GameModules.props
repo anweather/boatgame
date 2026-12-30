@@ -413,6 +413,9 @@
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SkinSeams.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LightSkinLines.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffPieceWorn.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LivingByStreams.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LivingGround.cs"                             Module="landplan" />
