@@ -245,6 +245,7 @@ public sealed partial class TownInWorld : MonoBehaviour
         const float lifts = 1.5f, quiet = 0.3f;
         dark = Arriving ? 1f : Mathf.MoveTowards(dark, 0f, GameClock.FrameTookSeconds / lifts);
         AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, quiet, dark);
+        if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = dark >= 1f;
     }
 
     void OnGUI()

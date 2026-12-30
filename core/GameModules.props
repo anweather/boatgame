@@ -3100,6 +3100,7 @@
     <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/FormList.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/FramePhases.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/Grasp.cs"                                        Module="player" />
@@ -3156,6 +3157,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewTilt.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
+    <GameModuleFile Include="$(Game)Play/WarmOrder.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/WarmPace.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)CastleTown/Lived/CastleAlive.cs"                      Module="castlelived" />
     <GameModuleFile Include="$(Game)CastleTown/Lived/CastleCast.cs"                       Module="castlelived" />

@@ -74,7 +74,11 @@ public partial class PauseMenu
         Quieten();
     }
 
-    static void Quieten() => AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+    static void Quieten()
+    {
+        AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+        if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = ArrivingDark >= 1f;
+    }
 
     static void DrawArriving()
     {

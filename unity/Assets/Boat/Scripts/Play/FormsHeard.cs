@@ -52,24 +52,4 @@ public sealed class FormsHeard : System.IDisposable
         foreach (var worn in passes.Values) Object.Destroy(worn);
         return forms;
     }
-
-    public static bool Add(GraphicsStateCollection collection, ShaderForm form)
-    {
-        var shader = Shader.Find(form.shader);
-        if (shader == null) return false;
-        var worn = new Material(shader);
-        int pass = -1;
-        for (int i = 0; i < worn.passCount && pass < 0; i++)
-            if (worn.GetPassName(i).ToUpperInvariant() == form.pass) pass = i;
-        Object.Destroy(worn);
-        if (pass < 0) return false;
-        var on = new List<LocalKeyword>();
-        foreach (string name in form.on)
-        {
-            var k = shader.keywordSpace.FindKeyword(name);
-            if (!k.isValid) return false;
-            on.Add(k);
-        }
-        return collection.AddVariant(shader, new PassIdentifier(0, (uint)pass), on.ToArray());
-    }
 }

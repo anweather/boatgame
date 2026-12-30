@@ -3,7 +3,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The recording of the shaders' forms the game draws with (-record-forms <folder>, tools/measure/play/forms.mjs): in a development build, from before the scene to the end, a file a chapter (FormChapters) of the forms and their pipeline states as Unity traces them, and beside each a list in plain names. With the bench it goes through the chapters' views, those named after the folder or all; without it whatever is played is one chapter, the one named. The weather's chapter and the cities' are made larger by the weather's words over them and the chapters before (FormsCrossed). What Unity says it gave the driver and did not trace (on Metal the passes of depth alone, UUM-145635) is named in the list as heard; where there are no states to trace (Direct3D 11) it is put in the file by its name. A file is read back before it is listed, for listing a collection that has just traced has crashed Unity (IN-87175).
+// The recording of the shaders' forms the game draws with (-record-forms <folder>, tools/measure/play/forms.mjs): in a development build, from before the scene to the end, a file a chapter (FormChapters) of the forms and their pipeline states as Unity traces them, and beside each a list in plain names. With the bench it goes through the chapters' views, those named after the folder or all; without it whatever is played is one chapter, the one named. The weather's chapter and the cities' are made larger by the weather's words over them and the chapters before (FormsCrossed). What Unity says it gave the driver and did not trace (on Metal the passes of depth alone, UUM-145635) is named in the list as heard; where there are no states to trace (Direct3D 11) it is put in the file by its name. With -forms-tour and a first place's name it is the tour's (FormsTour): a chapter a place, begun by its name, and where there are no states to trace a FormList and nothing else, with what each form took the driver. A file is read back before it is listed, for listing a collection that has just traced has crashed Unity (IN-87175).
 public sealed class FormsRecorded : MonoBehaviour
 {
     public const string Flag = "-record-forms";
@@ -17,8 +17,13 @@ public sealed class FormsRecorded : MonoBehaviour
         }
     }
 
+    public const string Tour = "-forms-tour";
+
     readonly List<HeardForm> heard = new();
+    readonly FormsHere here = new();
     GraphicsStateCollection tracing;
+    string place;
+    int places;
     FormsHeard said;
     string folder;
     int chapter;
@@ -34,7 +39,11 @@ public sealed class FormsRecorded : MonoBehaviour
         }
         var go = new GameObject("The forms recorded");
         DontDestroyOnLoad(go);
-        go.AddComponent<FormsRecorded>().From(asked, CommandLine.Has("-bench") ? FormChapters.Of(FormChapters.Views(Chapters)[0]) : FormChapters.Named(Chapters));
+        if (SwitchValue.After(Tour) is { } first)
+        {
+            go.AddComponent<FormsRecorded>().Tours(asked, first);
+        }
+        else go.AddComponent<FormsRecorded>().From(asked, CommandLine.Has("-bench") ? FormChapters.Of(FormChapters.Views(Chapters)[0]) : FormChapters.Named(Chapters));
     }
 
     void From(string asked, int first)
@@ -49,6 +58,42 @@ public sealed class FormsRecorded : MonoBehaviour
 
     void OnDestroy() => Application.quitting -= End;
 
+    void Tours(string asked, string first)
+    {
+        folder = asked;
+        place = first;
+        Directory.CreateDirectory(folder);
+        said = new FormsHeard();
+        Application.quitting += End;
+        Debug.Log($"FORMS tour, from {first}");
+    }
+
+    public static void At(string place)
+    {
+        var tour = Object.FindFirstObjectByType<FormsRecorded>();
+        if (tour == null || tour.place == null || tour.folder == null || tour.place == place) return;
+        tour.Listed();
+        tour.place = place;
+    }
+
+    void Listed()
+    {
+        heard.Clear();
+        said.Take(heard);
+        var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+        var list = new FormList($"{++places:00}-{place}") { kind = WarmAhead.Kind, card = SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsDeviceVersion, game = Application.version + " " + Application.buildGUID, placed = Camera.main != null, world = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, x = eye.x, z = eye.z };
+        int strange = 0;
+        double all = 0.0;
+        foreach (var f in ListedForm.Of(heard, FormsHeard.Ms))
+        {
+            all += f.ms;
+            if (here.Has(f.form)) list.forms.Add(f);
+            else strange++;
+        }
+        File.WriteAllText(Path.Combine(folder, list.name + ".forms.txt"), list.Text());
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FORMS {0}: {1} forms not drawn before, {2:0} ms of the driver's, {3} not to be asked for by name", list.name, list.forms.Count, all, strange));
+    }
+
     void Trace()
     {
         tracing = new GraphicsStateCollection();
@@ -59,7 +104,8 @@ public sealed class FormsRecorded : MonoBehaviour
     public void Turn(string view)
     {
         int next = FormChapters.Of(view);
-        if (folder == null || next == chapter || next < 0) return;
+        if (place != null && next >= 0) At(FormChapters.All[next].name);
+        if (folder == null || place != null || next == chapter || next < 0) return;
         Close();
         chapter = next;
         Trace();
@@ -68,7 +114,8 @@ public sealed class FormsRecorded : MonoBehaviour
     public void End()
     {
         if (folder == null) return;
-        Close();
+        if (place != null) Listed();
+        else Close();
         folder = null;
         said.Dispose();
         Debug.Log("FORMS recorded");
@@ -90,7 +137,7 @@ public sealed class FormsRecorded : MonoBehaviour
         {
             for (int i = missing.Count - 1; i >= 0; i--)
             {
-                if (!FormsHeard.Add(kept, missing[i].form)) continue;
+                if (!here.Add(kept, missing[i].form)) continue;
                 held.Add(missing[i].form);
                 missing.RemoveAt(i);
                 put++;

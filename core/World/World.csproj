@@ -732,6 +732,8 @@
     <Compile Include="$(Game)Play/LongestFrame.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ShaderForm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/WarmPace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/WarmOrder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/FormList.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/DriverTexts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/StopLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ArmsAndLegs.cs" Link="Game/%(Filename)%(Extension)" />

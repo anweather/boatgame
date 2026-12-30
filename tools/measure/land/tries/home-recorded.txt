@@ -10,10 +10,12 @@ head 330 5
 wait 3
 head 0 50
 wait 3
+place under-water
 at w:300,-1,480
 wait 5
 head 90 0
 wait 3
+place village
 say the village
 at s:-12,22
 head 180 0
@@ -57,6 +59,7 @@ hands open shut
 takes RaftMat 1
 wait 4
 hands open open
+place home-weather
 say the beach and the dock in each weather
 under wind
 at w:160,1.6,296
@@ -92,6 +95,7 @@ under fog
 wait 4
 at s:4,-4
 wait 4
+place home-night
 say the evening and the night
 under own
 hour 18

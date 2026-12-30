@@ -6,7 +6,7 @@ using Unity.Jobs.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, whole and side by side, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). So the dark is told while those two are not ready, and ends after them (StartHold.FormsInHand): the first picture is drawn with states of both. On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11 Unity makes the shaders alone, on the frame. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
+// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, whole and side by side, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). So the dark is told while those two are not ready, and ends after them (StartHold.FormsInHand): the first picture is drawn with states of both. On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11, where Unity makes the shaders alone and on the frame, WarmByName does all of it. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
 public sealed class WarmAhead : MonoBehaviour
 {
     public const string Flag = "-warm-ahead", Folder = "FirstMet";
@@ -55,6 +55,11 @@ public sealed class WarmAhead : MonoBehaviour
     static void Begin()
     {
         if (!Asked) return;
+        if (!InStates)
+        {
+            WarmByName.Begin(Kept);
+            return;
+        }
         var files = Directory.Exists(Kept) ? Directory.GetFiles(Kept, "*.graphicsstate") : new string[0];
         if (files.Length == 0)
         {
