@@ -5,7 +5,7 @@ using UnityEngine;
 // Somebody of the two villages along on the crew's raft, in the sailing world (-somebody-comes, off: without it nothing here is made, loaded, told or drawn; it needs -people and the made village). The machine that decides looks five times a second at the raft, the crew's places and hands, the weather over her and what lies about (SeaSights), and PassengerVoyage makes of it what is told; that goes to the others as it changes and every few seconds besides, and is saved (PassengersKept). PassengerShown draws them on every machine. Their weight is the raft's where they sit, and while the child has the rudder alone it works her as her peg does, on whichever machine moves her. The Debug page puts each of the two aboard, wherever the raft is.
 public sealed class PassengerInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, SitsHigh = 0.35f;
+    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, SameLand = 450f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, SitsHigh = 0.35f;
     public const int Rows = 718;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -145,7 +145,9 @@ public sealed class PassengerInPlay : MonoBehaviour
         nextLook = GameClock.Next(LooksEvery);
         See();
         string before = Told.Text();
-        bool did = rule.Step(seen);
+        bool gone = VillagePeople.Elsewhere || NewHomeInPlay.HasLeft(HomeVillageData.Kept);
+        if (gone) seen.atShore = PassengerShores.Nowhere;
+        bool did = rule.Step(seen) | (gone && rule.TheVillageHasGone(seen.world));
         did |= Found();
         if (did)
         {
@@ -183,8 +185,16 @@ public sealed class PassengerInPlay : MonoBehaviour
         for (int k = 0; k < scene.asks.Length; k++)
             seen.asks[k] = scene.villages[k] != null ? World.Of(Flat(scene.asks[k])) : k == PassengerShores.Home ? home.DockHead : IslandPlan.NearIsle(seed)?.centre ?? home.DockHead;
         seen.atShore = PassengerShores.Nowhere;
-        for (int k = 0; raft != null && k < scene.asks.Length; k++)
-            if (scene.villages[k] != null && (Flat(raft.transform.position) - Flat(scene.asks[k])).magnitude < ShoreWithin) seen.atShore = k;
+        if (raft == null) return;
+        var at = Flat(raft.transform.position);
+        bool shallow = Islands.Instance.HeightAt(at) > (theSea.Here ? theSea.Level : 0f) - Grounded, meant = false;
+        for (int k = 0; k < scene.asks.Length; k++)
+        {
+            float far = scene.villages[k] != null ? (at - Flat(scene.asks[k])).magnitude : World.Distance(World.Of(at), seen.asks[k]);
+            meant |= far < SameLand * 2f;
+            if (scene.villages[k] != null && far < (shallow ? SameLand : ShoreWithin)) seen.atShore = k;
+        }
+        seen.otherLand = shallow && !meant;
     }
 
     void SeeTheRaft(float passed)
@@ -199,7 +209,6 @@ public sealed class PassengerInPlay : MonoBehaviour
         seen.heading = PegPlan.Heading(here.forward);
         seen.heel = Vector3.Angle(here.up, Vector3.up);
         seen.lashed = raft.Helm.Pegged;
-        seen.otherLand = seen.atShore == PassengerShores.Nowhere && Islands.Instance.HeightAt(at) > (theSea.Here ? theSea.Level : 0f) - Grounded;
         seen.rain = theSky.Here ? theSky.WeatherAt(at).Rain : 0f;
         seen.storm = theSky.Here && theSky.HasStorms && theSky.StormAt(at) > StormFrom;
         seen.seesTo = theSky.Here ? theSky.InScene.SeeHere : float.PositiveInfinity;

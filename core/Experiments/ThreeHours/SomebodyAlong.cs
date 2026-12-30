@@ -47,6 +47,7 @@ public sealed partial class Walk
     void Stands(Vector2 at, int shore, bool hand)
     {
         Sees(at, shore, Second);
+        (seen.storm, seen.rain, seen.heel) = (false, 0f, 0f);
         for (int i = 0; i < players; i++) seen.crew.Add(new PassengerCrew { id = i, at = at, raised = hand && i == 0 });
     }
 

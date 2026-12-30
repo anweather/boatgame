@@ -60,7 +60,7 @@ public static class PassengerWords
         Add(Keo, PassengerSays.WrongShore, "No, this isn't it. It's nice. I can wait, I'm crew.");
         Add(Keo, PassengerSays.Lands, "No, don't tie it, I can jump. I'm jumping!");
         Add(Keo, PassengerSays.LandsAgain, "No, I'll say I was away for years.");
-        Add(Keo, PassengerSays.NotToday, "No, that's all right. We were crew for a bit.");
+        Add(Keo, PassengerSays.NotToday, "No, that's all right. We were crew for a bit.", "No, that counted. We went out, and we came back.");
         Add(Keo, PassengerSays.Stays, "No, I'm not going yet. He's teaching me the song, and it hasn't got an end.", "No, not yet. I've got a whole verse, and it's about me.");
         Add(Keo, PassengerSays.StaysSteered, "Did you tell them I steered? No, tell them again.");
         Add(Keo, PassengerSays.AsksHome, "No, I don't miss it. I only want to see if it's all still there. Are you going?", "He sang all night. Are you going over there? Today?");
@@ -81,23 +81,23 @@ public static class PassengerWords
         Add(Keo, PassengerSays.Shore, "Yes. That's it. That's his island, yes!", "Yes! I can see it, and he can't see me yet!");
         Add(Keo, PassengerSays.ShoreAgain, "That's ours. Who made it so small?", "No, that's our beach. You can see where I stand.");
         Add(Keo, PassengerSays.Rain, "No, I'm not cold. My teeth are doing it by themselves.", "No, I like it. ...Can you stand on that side? There.", "It goes in at the neck and comes out at the foot.");
-        Add(Keo, PassengerSays.Night, "Is it the same sea when it's dark?", "No, I'm not asleep. I'm listening to the logs.", "If I sleep, somebody has to look. Is it you?");
+        Add(Keo, PassengerSays.Night, "Is it the same sea when it's dark?", "No, I'm not asleep. I'm listening to the logs.", "If I sleep, somebody has to look. Is it you?", "The dark's got a noise in it. No, it's us.");
         Add(Keo, PassengerSays.Swell, "No, I'm not going to be sick. ...Where do I do it?", "No, don't talk about fish.", "My stomach went up that one and didn't come down.");
         Add(Keo, PassengerSays.Beside, "No, I wasn't scared. You can stay there, though.", "You're heavy. That's good. Stay heavy.");
         Add(Keo, PassengerSays.Rudder, "No, can I? Only my hand. You hold it too.", "What's pulling at it, down there? Let me feel.", "No, I've done it before. On land.");
         Add(Keo, PassengerSays.Alone, "I'm doing it. No, don't help. ...Are you still there?", "She goes where I say! She goes a bit after I say.");
         Add(Keo, PassengerSays.GivesBack, "No, you have it. My hands are tired of being careful.", "No, it's too big now. You.");
         Add(Keo, PassengerSays.Other, "The other one's good at this. No, I'm not telling them.", "If there's only one fish, the other one gets it. No, don't be sad.", "Which of you is first? The other one looks as if it's you.");
-        Add(Keo, PassengerSays.OtherRowed, "The other one pulls hard, and you don't see it. I see it.");
-        Add(Keo, PassengerSays.OtherSteered, "The other one holds it with one finger, nearly. No, look when they do.");
+        Add(Keo, PassengerSays.OtherRowed, "The other one pulls hard, and you don't see it. I see it.", "If the other one rows any more, we'll be there before we've left.");
+        Add(Keo, PassengerSays.OtherSteered, "The other one holds it with one finger, nearly. No, look when they do.", "The other one talks to the rudder. No, not out loud.");
         Add(Keo, PassengerSays.OtherSwam, "The other one was right in the sea. I counted. No, don't say I counted.");
-        Add(Keo, PassengerSays.OtherSat, "The other one hasn't got up for so long. Are they part of the raft?");
+        Add(Keo, PassengerSays.OtherSat, "The other one hasn't got up for so long. Are they part of the raft?", "No, the other one sits like supper's over. Is it?");
         Add(Keo, PassengerSays.Fell, "I'm in! I'm in it! ...No, I've got her. I've got her!");
         Add(Keo, PassengerSays.Hauled, "Again! ...No. Not again.", "I saw her from underneath. She's the same, only wetter.");
         Add(Keo, PassengerSays.Climbed, "No, I got up by myself. Did you see?");
         Add(Keo, PassengerSays.Over, "She's upside down! No, that's the bottom. That's the bottom!");
         Add(Keo, PassengerSays.Righted, "No, I still want to be crew.");
-        Add(Keo, PassengerSays.Own, "My uncle has a boat. I'll have two, one for each foot.", "No, that knot's good. I looked at all of them. That one's good.", "Does it go on like this? All the way?");
+        Add(Keo, PassengerSays.Own, "My uncle has a boat. I'll have two, one for each foot.", "No, that knot's good. I looked at all of them. That one's good.", "Does it go on like this? All the way?", "No, I'm counting waves. ...I've lost it. One.");
     }
 
     static void TheMendersAshore()
@@ -107,7 +107,7 @@ public static class PassengerWords
         Add(NetMender, PassengerSays.WrongShore, "This is somebody else's island. I shall sit here and be no trouble.");
         Add(NetMender, PassengerSays.Lands, "No, leave me, I can walk it. I have walked it every night.");
         Add(NetMender, PassengerSays.LandsAgain, "So. Now they will want to hear it, and for once it is true.");
-        Add(NetMender, PassengerSays.NotToday, "Another day, then. The sea keeps.");
+        Add(NetMender, PassengerSays.NotToday, "Another day, then. The sea keeps.", "We have been nowhere, and I shall tell it anyway.");
         Add(NetMender, PassengerSays.Stays, "He says log. I say whale. We have got as far as that.", "He ties it backward because I showed him. Do not tell anybody.");
         Add(NetMender, PassengerSays.AsksHome, "I have lost it twice and won it once, and one should stop there. Is there room, going back?", "There is always a hole, and nobody over there to mend it. Are you going?");
         Add(NetMender, PassengerSays.Met, "You are late. ...It was a log.");
@@ -127,19 +127,19 @@ public static class PassengerWords
         Add(NetMender, PassengerSays.Shore, "There it is. I thought it would have got smaller.", "That is his smoke, or his weather. I would know it anywhere.");
         Add(NetMender, PassengerSays.ShoreAgain, "Home. I have told the dock too long, I see that now.");
         Add(NetMender, PassengerSays.Rain, "This is rain. I have told of wetter.", "My knees said so this morning. They are older than I am.");
-        Add(NetMender, PassengerSays.Night, "That star I know. We do not speak, but I know it.", "At this hour I would have got to the eye. You have it quiet, for once.");
+        Add(NetMender, PassengerSays.Night, "That star I know. We do not speak, but I know it.", "At this hour I would have got to the eye. You have it quiet, for once.", "The fire will be low by now, and somebody tells it wrong.");
         Add(NetMender, PassengerSays.Swell, "Do not look at me. Look at the edge of the sea, as I do.", "I was never sick in the story. We need not say so at home.");
         Add(NetMender, PassengerSays.Beside, "Sit there, yes. Not for me, for the raft.", "That is better. You hold me, and I hold the log.");
         Add(NetMender, PassengerSays.Other, "Your friend sits well. Somebody ought to say so, and it will not be me.", "Your friend listens. You can tell by how little they say of it.");
-        Add(NetMender, PassengerSays.OtherRowed, "Your friend rows like somebody who was never in a hurry. That is the best kind.");
-        Add(NetMender, PassengerSays.OtherSteered, "Your friend has a quiet hand on that oar. I had one once.");
+        Add(NetMender, PassengerSays.OtherRowed, "Your friend rows like somebody who was never in a hurry. That is the best kind.", "Your friend has done my share as well. Say nothing, or I shall have to thank them.");
+        Add(NetMender, PassengerSays.OtherSteered, "Your friend has a quiet hand on that oar. I had one once.", "Your friend steers as if somebody were asleep below. I like that.");
         Add(NetMender, PassengerSays.OtherSwam, "Your friend was in the sea, and says nothing of it. I would have had three evenings out of that.");
-        Add(NetMender, PassengerSays.OtherSat, "Your friend has sat so long, a bird would build on them.");
+        Add(NetMender, PassengerSays.OtherSat, "Your friend has sat so long, a bird would build on them.", "Your friend and I sit alike. One of us has an excuse.");
         Add(NetMender, PassengerSays.Fell, "I have it! I have the log! Do not laugh, I am holding on!");
         Add(NetMender, PassengerSays.Hauled, "This is how it was, only with a whale.", "Thank you. I weighed less in the story.");
         Add(NetMender, PassengerSays.Climbed, "Nobody saw that. A pity, it was very fine.");
         Add(NetMender, PassengerSays.Over, "It was like this! It was just like this!");
         Add(NetMender, PassengerSays.Righted, "There. Now she has done it, and need not do it again.");
-        Add(NetMender, PassengerSays.Own, "It was about here, the eye. Or there. The water has been moved.", "We were two in that canoe. I say one, it is shorter.", "Forty years, and it is only this far.");
+        Add(NetMender, PassengerSays.Own, "It was about here, the eye. Or there. The water has been moved.", "We were two in that canoe. I say one, it is shorter.", "Forty years, and it is only this far.", "There was more sea in those days. Or we were slower.");
     }
 }

@@ -60,7 +60,7 @@ public class PassengerAliveTests
             }
             Lies(from);
             s.seat = PassengerSeats.Rather;
-            s.crew.Add(new PassengerCrew { id = 0, at = s.asks[from] + Vector2.one });
+            s.crew.Add(new PassengerCrew { id = 0, at = s.asks[from] + Vector2.one * 0.9f });
         }
 
         public void Lies(int shore)
@@ -131,6 +131,8 @@ public class PassengerAliveTests
         kept.on = false;
         Assert.IsFalse(kept.Away(near, NearVillageFolk.Keo));
         Assert.AreEqual("", kept.Saved);
+        kept.loaded = "along 1\n";
+        Assert.AreEqual("along 1\n", kept.Saved, "a save opened without the switch keeps who was away");
     }
 
     static PassengerScene AtSea(Quaternion turn) => new() { raft = new ShipNow { there = true, at = new Vector3(100f, 0.1f, 200f), turn = turn }, sea = 0f };
@@ -169,10 +171,10 @@ public class PassengerAliveTests
         Assert.AreEqual((d.beam * 0.5f, d.length * 0.5f), (PassengerSeats.HalfWide, PassengerSeats.HalfLong));
         Assert.AreEqual(RaftCrossBeams.TopOver(new Vector3(-0.42f, 0f, -1.28f), 0f, d.beam / 6f, d.beam, d.length), PassengerSeats.BeamHigh, 0.02f);
         Assert.Less(Mathf.Sqrt(d.sailArea) * 0.5f, PassengerSeats.SailReaches);
-        var hand = new Vector3(PassengerSeats.ByTheRudder.x + HandsAboard.OutToTheRudder, HandsAboard.RudderHigh, PassengerSeats.ByTheRudder.y + 0.04f);
+        var hand = new Vector3(PassengerSeats.ByTheRudder.x + HandsAboard.OutToTheRudder, HandsAboard.RudderHigh, PassengerSeats.ByTheRudder.y + HandsAboard.RudderBack);
         var tiller = RaftParts.SteerPivot(new RaftParts.Raft(d.length, d.beam, d.depth));
         Assert.Less(Mathf.Abs(hand.x - tiller.x), 0.05f);
-        Assert.That(hand.z, Is.InRange(tiller.z, tiller.z + 0.9f * Grips.HandleSize(d.length) + 0.1f));
+        Assert.That(hand.z, Is.InRange(tiller.z, tiller.z + 0.9f * Grips.HandleSize(d.length) - 0.03f));
     }
 
     [Test]

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class PassengerSeats
 {
     public const float HalfWide = 1.2f, HalfLong = 2f, Edge = 0.22f, Room = 0.42f, Every = 0.1f, OarsFrom = 0.32f, OarsHalf = 0.42f, MastAt = 1.4f, MastRoom = 0.4f, TillerTo = -1.05f, TillerHalf = 0.4f, PassesOff = 26f, BeamAt = 1.28f, BeamRoom = 0.27f, BeamHigh = 0.15f, SailReaches = 1.85f, SailFrom = 30f, SailTo = 104f;
-    public static readonly Vector2 ByTheRudder = new(-0.42f, -BeamAt), Rather = new(-0.8f, -0.72f);
+    public static readonly Vector2 ByTheRudder = new(-0.3f, -BeamAt - 0.03f), Rather = new(-0.8f, -0.72f);
 
     public static readonly (Vector2 at, float round)[] OfTheRaftMade =
     {

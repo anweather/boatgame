@@ -1,0 +1,20 @@
+{
+ "brief": 588,
+ "branch": "feature/somebody-comes-along",
+ "ready": true,
+ "page": null,
+ "look": ["2-she-points.jpg", "3-a-hand-on-the-rudder.jpg", "1-before-and-after.png"],
+ "wrong": [
+  "never seen in Unity, and not by two machines",
+  "a crew that takes them only when it goes there anyway gains little: one or two passages in ten",
+  "only the crew's first raft takes anybody along",
+  "a hand raised to the child may be answered by a villager standing by too",
+  "the meeting on the beach is plain, and there is no swimming move"
+ ],
+ "next": [
+  "the PC lands at the near village by day with -somebody-comes -three-hours -first-hour -sea-on-the-way, two players",
+  "a third who asks, for a shore that is neither village, since the other passages stay empty",
+  "crews often sail after dark, when nobody asks: somebody who wants to go by night"
+ ],
+ "ask": "Would you take the child along even when you are not going that way?"
+}

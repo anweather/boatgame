@@ -1,4 +1,4 @@
-// Who of the two villages is along on the raft or has been put ashore over the water (-somebody-comes; PassengerTold), kept here for whoever draws the villages, writes the save or opens one: whoever is not at home is not seen or spoken to there (Away), and whoever they came for looks at them while they meet (LooksAt). Nobody is along, and nothing is written, without the switch.
+// Who of the two villages is along on the raft or has been put ashore over the water (-somebody-comes; PassengerTold), kept here for whoever draws the villages, writes the save or opens one: whoever is not at home is not seen or spoken to there (Away), and whoever they came for looks at them while they meet (LooksAt). Without the switch nobody is along, and what a save said of them is written again as it was.
 public sealed class PassengersKept
 {
     public static readonly PassengersKept Now = new();
@@ -10,7 +10,7 @@ public sealed class PassengersKept
     public readonly bool[] meets = new bool[PassengerWords.Many];
     public bool on = SomebodyComesSwitch.On;
 
-    public string Saved => !on ? "" : loaded ?? told.Text();
+    public string Saved => !on ? loaded ?? "" : loaded ?? told.Text();
 
     public static int IndexOf(int who) => own[who];
 

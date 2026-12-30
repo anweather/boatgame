@@ -66,7 +66,7 @@ public class PassengerVoyageTests
         public void Boards()
         {
             Passes(2.0);
-            Change(0, c => { c.raised = true; return c; });
+            Change(0, c => { (c.raised, c.looks) = (true, 180f); return c; });
             Passes(12.0);
             Change(0, c => { c.raised = false; return c; });
             Assert.AreEqual(PassengerIs.Aboard, Told.all[Told.Along].at);
@@ -128,6 +128,33 @@ public class PassengerVoyageTests
         sea.Passes(1.0);
         Assert.AreEqual(PassengerIs.Asks, sea.Old.at);
         Assert.AreEqual(PassengerIs.Stays, sea.Keo.at);
+    }
+
+    [Test]
+    public void AHandRaisedToSomebodyElseTakesNobodyAboard()
+    {
+        var sea = new Sea();
+        sea.Passes(2.0);
+        sea.Change(0, c => { (c.raised, c.looks) = (true, 60f); return c; });
+        sea.Passes(5.0);
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at);
+        sea.Change(0, c => { c.looks = 180f; return c; });
+        sea.Passes(1.0);
+        Assert.AreEqual(PassengerIs.Boards, sea.Keo.at);
+    }
+
+    [Test]
+    public void NobodyIsLeftBehindWhenTheWholeVillageSailsAway()
+    {
+        var sea = new Sea();
+        (sea.Keo.at, sea.Keo.shore) = (PassengerIs.Stays, PassengerShores.Home);
+        Assert.IsTrue(sea.rule.TheVillageHasGone(10.0));
+        Assert.AreEqual((PassengerIs.Home, PassengerShores.Near), (sea.Keo.at, sea.Keo.shore));
+        Assert.IsFalse(sea.rule.TheVillageHasGone(11.0));
+        var aboard = new Sea();
+        aboard.SetsOut();
+        Assert.IsFalse(aboard.rule.TheVillageHasGone(100.0));
+        Assert.AreEqual(PassengerIs.Aboard, aboard.Keo.at);
     }
 
     [Test]
