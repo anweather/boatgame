@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T12:18:44-07:00",
+ "at": "2026-12-30T12:31:19-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 14,
  "ask": {
   "title": "How should villagers talk?",
   "line": "Pick one of four",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "A small web game begins",
+   "line": "Join by a link",
+   "at": "2026-12-30T12:31:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/610.md"
+  },
   {
    "title": "Worn hills cost half",
    "line": "Build after next",
@@ -148,12 +154,6 @@
    "line": "No columns",
    "at": "2026-12-30T08:34:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock"
-  },
-  {
-   "title": "A cure for the long stops",
-   "line": "PC must run it",
-   "at": "2026-12-30T08:27:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/first-seen"
   }
  ]
 }
