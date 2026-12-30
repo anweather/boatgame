@@ -153,7 +153,7 @@ public partial class Sailor
 
     bool OpenStep(Vector2 move, Vector3 step, float dt, float water, float ground, float depth, float look, Vector3 flow)
     {
-        var next = SolidTrunks.Out(at + step);
+        var next = IslandPlantsStep.PastHedges(at, SolidTrunks.Out(at + step));
         float nextGround = Ground(next, look, out _, out float nextCeiling);
         bool dived = Under > 0.05f;
         bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);

@@ -5,11 +5,12 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { noBrowser } from '../lib/playwright-here.mjs';
 import { served } from './see.mjs';
 
 const made = existsSync(join(dirname(fileURLToPath(import.meta.url)), 'out/sent.json'));
 
-test('one sails in, steps off, climbs to the wood and to the hole', { skip: !made && 'the page is not made', timeout: 110000 }, async () => {
+test('one sails in, steps off, climbs to the wood and to the hole', { skip: !made ? 'the page is not made' : noBrowser(), timeout: 110000 }, async () => {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 160, height: 90 } }), wrong = [];
   page.on('pageerror', (e) => wrong.push(String(e)));

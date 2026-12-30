@@ -167,6 +167,7 @@ public struct PlantedPiece
 {
     public IslandPlant kind;
     public byte shape;
+    public bool hedge;
     public Vector3 at;
     public float size, high, turn, stem, blown, sunk;
     public Vector3 up;
