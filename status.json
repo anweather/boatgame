@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T08:19:01-07:00",
+ "at": "2026-12-30T08:55:26-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Valley rock, a third way",
+   "line": "A mix comes next",
+   "at": "2026-12-30T08:34:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock"
+  },
+  {
+   "title": "A cure for the long stops",
+   "line": "PC must run it",
+   "at": "2026-12-30T08:27:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/first-seen"
+  },
+  {
    "title": "People run from the rain",
    "line": "For next build",
    "at": "2026-12-30T08:11:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T05:12:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/kept-on-disk"
-  },
-  {
-   "title": "Valley: beach, river, meadow",
-   "line": "Rock goes on",
-   "at": "2026-12-30T04:59:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-last-tenth"
-  },
-  {
-   "title": "Lamps for the last boat",
-   "line": "Try the page",
-   "at": "2026-12-30T04:55:00-07:00",
-   "url": "https://claude.ai/artifact/5AjznuBxhTYFzf1CeusHPv"
   }
  ]
 }
