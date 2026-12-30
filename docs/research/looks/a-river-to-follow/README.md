@@ -1,8 +1,8 @@
 # A river to follow (#1756, briefs 531 and 542)
 
 The Valley Island's river from a spring under a crag to a mouth behind a sand spit, and now, by the same rules and the same switch, rivers on
-the ordinary islands. Behind `-river-to-follow`, off. Every picture here is the bench's (the game's own shaders) or the page's,
-nobody has seen or heard it in the game, and no frame has been measured.
+the ordinary islands. Behind `-river-to-follow`, off. Every picture here is the bench's (the game's own shaders) or the page's;
+what was seen in the game itself is under "In the game".
 
 **Walk it:** the page *A river to follow* (`node tools/river-page/make.mjs` makes it): the valley's river, and a stream on a pine island beside it.
 "Sound on" lets one hear them.
