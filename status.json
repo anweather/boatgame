@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T23:19:06-07:00",
+ "at": "2026-12-29T23:55:04-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -64,7 +64,7 @@
   {
    "d": "2026-12-28",
    "made": 23,
-   "done": 6
+   "done": 5
   },
   {
    "d": "2026-12-29",
@@ -83,6 +83,12 @@
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Five broken tool tests",
+   "line": "Mended",
+   "at": "2026-12-29T23:20:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues"
+  },
   {
    "title": "A sea lion on your oars",
    "line": "Built, untried",
@@ -148,12 +154,6 @@
    "line": "Pictures sent",
    "at": "2026-12-29T20:35:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1823"
-  },
-  {
-   "title": "A river to follow, round two",
-   "line": "Page updated",
-   "at": "2026-12-29T19:46:00-07:00",
-   "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA"
   }
  ]
 }
