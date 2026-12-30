@@ -172,7 +172,7 @@ public sealed class CityPaving
     public const int JointSpokes = 32;
     public int joints;
 
-    bool Trodden(CityArea area) => worn != null && CityFloors.Of(worn, area) == CityFloor.Worn;
+    bool Trodden(CityArea area) => worn != null && CityFloors.Of(worn, area) is (CityFloor.Worn or CityFloor.Flags);
 
     public void Joint(CityArea area, System.Func<Vector2, float> ground)
     {

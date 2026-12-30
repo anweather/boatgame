@@ -168,8 +168,9 @@ public partial class LooseThings
     {
         if (!Keeper) return;
         hauling = null;
+        bool marksSaved = saved != null && saved.Exists(s => s.kind is (int)LooseKind.MarkPole or (int)LooseKind.MarkStone);
         for (int i = All.Count - 1; i >= 0; i--)
-            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole)) Remove(All[i]);
+            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole) && (marksSaved || !All[i].IsMark)) Remove(All[i]);
         if (timberSaved) landed.Clear();
         Flax.Pulls.Clear();
         if (pulls != null) Flax.Pulls.AddRange(pulls);
@@ -189,7 +190,7 @@ public partial class LooseThings
                 if (!LandFaces.Gone(raft)) TowBy(x, raft);
             }
             else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is ILandBoat on) PutAboard(x, on, s.at, s.turn);
-            else if (s.state == (int)LooseState.Stood && (x.IsTorch || x.IsLidLamp))
+            else if (s.state == (int)LooseState.Stood && x.CanStand)
             {
                 Stand(x, s.slot, s.at, s.turn);
                 x.Moved = s.moved;

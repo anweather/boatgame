@@ -31,6 +31,8 @@ public static class HeldStuffs
         LooseKind.CarvedTern or LooseKind.WarningStick or LooseKind.NameBoard or LooseKind.MarkedBark or LooseKind.KnottedWay => (TouchStuff.Oak, 0.5f),
         LooseKind.ShellString => (TouchStuff.Shell, 0.3f),
         LooseKind.RopeFid => (TouchStuff.Shell, 0.5f),
+        LooseKind.MarkPole => (TouchStuff.Oak, LeadingMarks.PoleMass),
+        LooseKind.MarkStone => (TouchStuff.Stone, LeadingMarks.StoneMass),
         LooseKind.CountCord => (TouchStuff.Rope, 0.2f),
         _ => (TouchStuff.Oak, 1f),
     };

@@ -376,6 +376,8 @@
     <GameModuleFile Include="$(Game)LandPlan/LavaFlows.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LayerPage.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LeadingLine.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LeadingPlace.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
@@ -709,8 +711,10 @@
     <GameModuleFile Include="$(Game)Kit/AfarFitted.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarGleam.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarLight.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarLooks.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarPicture.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarProfile.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarRoom.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarShape.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarSheet.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarSides.cs"                                     Module="kit" />
@@ -1608,6 +1612,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ShipsAt.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ShipsTaken.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/StreamCells.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/StreamRound.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LevelPlaces.cs"                           Module="islandmaker" />
@@ -1796,6 +1801,7 @@
     <GameModuleFile Include="$(Game)FreshCity/LandFirstCities.cs"                         Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LashedGround.cs"                            Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LastWalls.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LifeFirst.cs"                               Module="freshcity" />
@@ -1817,9 +1823,11 @@
     <GameModuleFile Include="$(Game)FreshCity/StemsAbove.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SteppedWalls.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StreetPieces.cs"                            Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/SunkSquares.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TideFlats.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownReasons.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownSite.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/WallsFaced.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/WayLine.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />
@@ -1894,6 +1902,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartFarSigns.cs"                               Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartIslands.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartJoined.cs"                                 Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartLeads.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLettering.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLines.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLostMarks.cs"                              Module="chart" />
@@ -2274,6 +2283,7 @@
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/EmberPot.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/FarFlame.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/FireHeld.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Flax.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/FloraStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/FlotsamFloat.cs"                                 Module="land" />
@@ -2293,6 +2303,7 @@
     <GameModuleFile Include="$(Game)Land/LampForTheLate.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/LampLid.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/LampSeen.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/LeadingMarks.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/LidLampShape.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
@@ -2736,6 +2747,7 @@
     <GameModuleFile Include="$(Game)City/Look/SquareFlights.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquareWater.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquaresLaid.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StreetBridges.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSides.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSteps.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetWeeds.cs"                             Module="city" />

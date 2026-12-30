@@ -6,7 +6,7 @@ using Unity.Jobs.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, each whole, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11 Unity makes the shaders alone, on the frame. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
+// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, whole and side by side, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). So the dark is told while those two are not ready, and ends after them (StartHold.FormsInHand): the first picture is drawn with states of both. On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11 Unity makes the shaders alone, on the frame. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
 public sealed class WarmAhead : MonoBehaviour
 {
     public const string Flag = "-warm-ahead", Folder = "FirstMet";
@@ -31,7 +31,7 @@ public sealed class WarmAhead : MonoBehaviour
     bool darkBatch;
     float playedFrom = float.NaN;
 
-    static bool Dark => Castaway.Instance != null && Castaway.Instance.Begun && Castaway.Instance.Waiting;
+    static bool Dark => Castaway.Instance is { Begun: true, Waiting: true };
 
     public static string Kind => $"{Application.platform}-{SystemInfo.graphicsDeviceType}";
 
@@ -86,13 +86,25 @@ public sealed class WarmAhead : MonoBehaviour
             return;
         }
         if (!Dark) DriverTextsFed.Now.Gently();
-        if (unread.Count > 0) Read(unread.Dequeue());
+        if (unread.Count > 0) ReadOn();
         if (batch > 0) Follow();
         else pace.Quiet(FramePhases.Ms);
         if (batch == 0) Next();
+        TellTheDark();
+    }
+
+    void TellTheDark()
+    {
+        if (Castaway.Instance is { } start) start.Hold.FormsInHand = !GameClock.Scripted && enabled && finished < WholeInTheDark;
     }
 
     static double Since(long from) => (GameClock.Ticks - from) * 1000.0 / GameClock.TicksASecond;
+
+    void ReadOn()
+    {
+        do Read(unread.Dequeue());
+        while (Dark && unread.Count > 0 && finished + chapters.Count < WholeInTheDark);
+    }
 
     void Read(string file)
     {
@@ -136,6 +148,18 @@ public sealed class WarmAhead : MonoBehaviour
         bool whole = darkBatch && finished < WholeInTheDark;
         batch = whole ? chapter.all - chapter.asked : pace.Next(WarmPace.FrameMs, InStates ? Mathf.Clamp(JobsUtility.JobWorkerCount / 4, 1, MostAtOnce) : MostAtOnce);
         if (batch > 0) Make(chapter);
+        if (whole) BesideIt();
+    }
+
+    void BesideIt()
+    {
+        var next = chapters.Count > 1 && finished + 1 < WholeInTheDark ? chapters.ToArray()[1] : null;
+        if (next == null || !DriverTextsFed.Now.Ready(next.name)) return;
+        var (first, asked, took) = (making, batch, held);
+        batch = next.all - next.asked;
+        Make(next);
+        making = JobHandle.CombineDependencies(first, making);
+        (batch, held) = (batch + asked, held + took);
     }
 
     void Make(Chapter chapter)
@@ -168,7 +192,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Takes()
     {
-        if (Dark || Castaway.Instance == null || !Castaway.Instance.Begun) return;
+        if (Castaway.Instance is not { Begun: true, Waiting: false }) return;
         if (float.IsNaN(playedFrom)) playedFrom = GameClock.RealSeconds;
         if (GameClock.RealSeconds - playedFrom < TakesFor) return;
         DriverTextsTaken.Now.Write();

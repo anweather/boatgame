@@ -4,7 +4,16 @@ using UnityEngine;
 // One chart's finds put onto another (#1670): what a crew saw while it did not know where it was, or a friend while they were parted, joins the chart it belongs on: the better of each side of an island, the sea, the names and the places of both, and each line carried on from where it ended.
 public sealed partial class Chart
 {
-    public bool Bare => islands.Count == 0 && sea.Count == 0 && tracks.Count == 0 && visited.Count == 0 && learned.Count == 0 && seen.Count == 0;
+    public readonly List<LeadingLine> leads = new();
+
+    public bool Leads(IReadOnlyList<LeadingLine> standing, IReadOnlyList<Vector2> eyes, float within)
+    {
+        if (whole || !LeadingLine.Known(leads, standing, eyes, within)) return false;
+        Version++;
+        return true;
+    }
+
+    public bool Bare => islands.Count == 0 && sea.Count == 0 && tracks.Count == 0 && visited.Count == 0 && learned.Count == 0 && seen.Count == 0 && leads.Count == 0;
 
     public Chart Beside() => new(worldSeed, settings) { crewX = crewX, round = round, slowest = slowest };
 
@@ -30,6 +39,8 @@ public sealed partial class Chart
         }
         foreach (var mark in other.seen)
             if (seen.TryAdd(mark.Key, mark.Value)) Take(mark.Value.x, mark.Value.y, 0f);
+        foreach (var line in other.leads)
+            if (!leads.Contains(line)) leads.Add(line);
         foreach (var track in other.tracks) Join(track);
         foreach (var island in islands.Values)
             if (island.Best >= Charted.Aloft || Settled(island)) Take(island);

@@ -15,7 +15,7 @@ const outside = new Set([
   'TimeSpan', 'Stopwatch', 'CultureInfo', 'Type', 'GC', 'Random', 'Rigidbody', 'Collider', 'Renderer', 'Material', 'Shader', 'Texture2D',
   'RenderTexture', 'Light', 'MonoBehaviour', 'Component', 'Behaviour', 'Resources', 'LayerMask', 'Input', 'Cursor', 'EditorApplication',
   'SceneManager', 'AppDomain', 'Exception', 'Tuple', 'KeyValuePair', 'Task', 'JSON', 'Date', 'Number', 'Promise', 'Set', 'Map', 'Error',
-  'RegExp', 'Buffer', 'Infinity', 'NaN',
+  'RegExp', 'Buffer', 'Infinity', 'NaN', 'ObjC',
 ]);
 
 const everyObject = ['ToString', 'Equals', 'GetHashCode', 'GetType'];

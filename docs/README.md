@@ -78,6 +78,8 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/how-one-hears-of-the-cities/` | How a crew first hears of the three cities nobody has seen: three signs each, worked out from where the city stands, the words, nine pictures, what one meets on the long sail out, what strangers said, and 120 crews that play it: `-hear-of-the-cities` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
+| `research/marks-to-plant/` | Leading marks a crew carries and plants (#1782, brief 539): what is built behind `-leading-marks`, how many reefs lie near home, how wide their gaps are, whether a raft that misses the line touches |
+| `research/challenges-for-two/` | Fifteen small challenges for two friends built and played by script (#1782, brief 527): the seven kept, where each stands and what it gives, why the eight went, thirty ideas; tried on a page (`tools/challenges-page/`) |
 | `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`), and what was mended of it after (`whoever-is-there.md`) |
 | `research/far-from-the-middle/` | What breaks 40 and 120 km from the world's middle, pictured at home and far off: the foam and the low sun's shade mended, what is left, the rule for the next shader |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
@@ -112,7 +114,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
-| `work/reviews/` | Reviews of the whole: how healthy each module is by its numbers, and what watches it (`health-2026-12-27.md`, #1789); the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); the shared base sorted, emptied and fenced (`base-2026-12-27.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`) |
+| `work/reviews/` | Reviews of the whole: how healthy each module is by its numbers, and what watches it (`health-2026-12-27.md`, #1789); the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); the shared base sorted, emptied and fenced (`base-2026-12-27.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`), and faults looked for in what is new since 0.0.14 (`since-0.0.14/`) |
 
 ## `play/`: what playing found
 

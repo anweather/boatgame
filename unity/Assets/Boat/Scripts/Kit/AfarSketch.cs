@@ -20,10 +20,10 @@ public sealed class AfarSketch
     readonly List<KitAfar.Compared> looks = new();
     readonly (Vector3 middle, float reach)[] rooms;
 
-    AfarSketch(AfarWhole whole, AfarShape shape, bool wall)
+    AfarSketch(AfarWhole whole, AfarShape shape, bool wall, AfarRoom room)
     {
         (this.whole, this.shape) = (whole, shape);
-        pictures = shape.charts.ConvertAll(c => new AfarPicture(c, AfarLight.Suns));
+        pictures = shape.charts.ConvertAll(c => new AfarPicture(c, AfarLight.Suns, room));
         (sideOf, rooms) = Sided();
         facings = new Vector3[shape.faces.Count][];
         sides = new AfarSides(rooms.Length, shape.faces.Count * Columns);
@@ -36,13 +36,13 @@ public sealed class AfarSketch
         }
         var size = whole.hi - whole.lo;
         int dots = wall ? WallsDots : Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(size.x, Mathf.Max(size.y, size.z)) * DotsAMetre), LeastDots, MostDots);
-        KitAfar.Looked(whole, shape, wall ? wallsFrom : seenFrom, dots, Gather);
+        KitAfar.Looked(whole, shape, wall ? wallsFrom : seenFrom, dots, Gather, room);
         sides.Fit();
     }
 
-    public static KitMesh.Skin Of(AfarWhole whole, AfarShape shape, AfarSheet sheet, bool wall = false)
+    public static KitMesh.Skin Of(AfarWhole whole, AfarShape shape, AfarSheet sheet, bool wall = false, AfarRoom room = null)
     {
-        var s = new AfarSketch(whole, shape, wall);
+        var s = new AfarSketch(whole, shape, wall, room);
         s.Paint();
         s.sides.Remeasure();
         for (int k = 0; k < s.looks.Count; k++) s.Measure(k);
@@ -67,7 +67,7 @@ public sealed class AfarSketch
     void Measure(int k)
     {
         var look = looks[k];
-        for (int dot = 0; dot < look.cheap.hit.Length; dot++)
+        for (int dot = 0; dot < look.cheap.Count; dot++)
         {
             int u = look.cheap.hit[dot];
             if (u == AfarView.Nothing) continue;
@@ -98,7 +98,7 @@ public sealed class AfarSketch
         var gleam = AfarGleam.Toward(look.toward);
         sides.Look(gleam, look.share);
         looks.Add(look);
-        for (int dot = 0; dot < look.near.hit.Length; dot++)
+        for (int dot = 0; dot < look.near.Count; dot++)
         {
             int t = look.near.hit[dot], u = look.cheap.hit[dot];
             if (u != AfarView.Nothing) sides.Shown(Patch(look, u, dot, out _));

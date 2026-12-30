@@ -66,8 +66,14 @@ public sealed class AshoreLife
         long tick = AshoreTrack.TickOf(now.clock);
         foreach (var h in herds) h.Step(tick, now, crew);
         for (int i = held.Count - 1; i >= 0; i--)
-            if (held[i].Over(now.clock)) held.RemoveAt(i);
+        {
+            bool notYet = held[i].since > now.clock + FriendsBehind;
+            if (notYet && held[i].deed == AshoreDeed.Egg && !held[i].returned && herds[held[i].herd] is WalkingHerd geese) geese.eggs++;
+            if (notYet || held[i].Over(now.clock)) held.RemoveAt(i);
+        }
     }
+
+    const double FriendsBehind = 5.0;
 
     public AshoreHeld HeldOf(int herd, int k)
     {

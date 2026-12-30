@@ -130,6 +130,7 @@ public static class CommandLine
         new("-far-sights", "far", "on (D66); -not far-sights: no smoke over a far village, city or smoking cone, no birds over a far bird mountain"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-keeps-itself", "menu", "on (D66); -not keeps-itself: the game is saved only by Save and as one leaves, and a start after a crash says nothing"),
+        new("-leading-marks", "land", "off: no pole with a red top and no white stone to carry and plant; on, an old pair stands at home behind the gap in the reef, another lies by it, and a pair that stands goes on the crew's chart (the whole crew alike)", "#1782"),
         new("-left-safe", "boats", "on (D66); -not left-safe: a raft lost off an island is lost"),
         new("-pulled-up", "boats", "on (D66); -not pulled-up: a raft on the sand is held by nothing and cannot be heaved"),
         new("-raft-made", "boats", "on (D66); -not raft-made: the raft as she leaves the wreck"),

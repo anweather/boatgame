@@ -7,6 +7,7 @@ public sealed class FreshCourt
     public string kind, name;
     public Vector2 at;
     public float radius, y, ring;
+    public bool sunk;
     public SquareForm form;
 
     public float Off(Vector2 p) => form != null ? form.Off(p) : (p - at).magnitude - radius;

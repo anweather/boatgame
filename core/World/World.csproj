@@ -50,6 +50,7 @@
     <Compile Include="$(Game)City/Look/StreetSides.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/StreetSteps.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquareEdges.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/StreetBridges.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/GreatBones.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CapsAbove.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/GirthRopes.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
@@ -129,6 +130,9 @@
     <Compile Include="$(Game)Faces/Frights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Finds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LeadingLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LeadingPlace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/LeadingMarks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/WordsKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/SongKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/AboardKept.cs" Link="Game/%(Filename)%(Extension)" />
@@ -938,6 +942,7 @@
     <Compile Include="$(Game)Land/Moulds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Torches.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LampLid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/FireHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LampSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/WinkLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/WinkAnswer.cs" Link="Game/%(Filename)%(Extension)" />

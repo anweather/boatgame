@@ -235,7 +235,7 @@ mast, skip point, wash up, lost.
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
 - The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then until what is seen from there is
-  raised (`Islands.SeenFrom`) or its far shape stands in for it, which for home is bare land made in a second or two, its woods put on once home stands; after 30 s nothing more is waited for (#1708). Home comes up unseen behind it (`RaisedIsland.comesUnseen`) and takes its place whole; nobody can be there before (`core/Tests.Integration.Islands/HomeIsFarTests`). Meanwhile the cay is made and raised before home (`CayAhead`,
+  raised (`Islands.SeenFrom`) or its far shape stands in for it, which for home is bare land made in a second or two, its woods put on once home stands; after 30 s nothing more is waited for (#1708), but for home's shaders while they are in hand, 5 s at most (`FormsInHand`, #1816). Home comes up unseen behind it (`RaisedIsland.comesUnseen`) and takes its place whole; nobody can be there before (`core/Tests.Integration.Islands/HomeIsFarTests`). Meanwhile the cay is made and raised before home (`CayAhead`,
   `LowWork.First`), a frame does 60 ms of raising and not 2 (`FrameShare.InTheDark`), and what lies out of sight (the ordinary islands' plans and homes, the near isle's village, who knows which shore, how low home's eaves hang) waits
   until home stands (`LowWork.OutOfSight`, `LowWork.InTheDark`): put new work for a far place there. One line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
   the work done (`Islands.Work`: the steps made, raised and made solid), never with the clock. A game that opens elsewhere (`StartPlace.Eye`) keeps the 30 s: its ground is not the wreck's.
@@ -567,6 +567,20 @@ under the hand, else it falls from where the look goes (at most `TossedTo`,
 Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 `DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`). Saved (version 6:
 `SaveGame.loose`, `SaveGame.pulls`; held things as lying where they are).
+
+### Leading marks (#1782, `-leading-marks`, off; compiled, not seen in Unity)
+
+- Two loose things: `LooseKind.MarkPole`, 3.6 m with a red top, and `LooseKind.MarkStone`, white (`LooseThingsMarks`, numbers in
+  `LeadingMarks`). One a hand; the pole is carried upright so that who calls from the sea sees its top. Let go looking at dry ground
+  no steeper than a torch takes, each stands (`LooseState.Stood`, slot -1, `StandRpc`); taken up again as a torch is. Saved and
+  shared as every loose thing; a save with no mark in it leaves home's as they are made.
+- A lidded lamp or a torch let go looking at a standing pole's hook (1.9 m up) hangs there; taking the pole up drops it.
+- Home's old pair (ids 1020, 1021) and one that lies 7 m from its stone (1022, 1023): `LeadingPlace.Behind` the gap in the reef,
+  clear of the village's houses (`LeadingMarks.AtHome`, `Houses`). No line fits, none stands (world 17 of the first 20).
+- The rule for in line is `LandPlan/LeadingLine` (`Apart`, `InLine`, `Steer`, `Carry`, `Pairs`, `Known`); on the chart: `../Chart/CLAUDE.md`.
+- `SmallStandIns` draws them to 1,300 and 900 m, past where the eye makes them out (`LeadingMarks.MadeOut`).
+- Tools: `dotnet run --project core/Islands -c Release -- reef-gaps`, `reef-runs [worlds]`, `home-marks`, `marks-picture <folder> [seed]`;
+  the write-up: `docs/research/marks-to-plant/README.md`.
 
 ### Flax (`Flax`)
 

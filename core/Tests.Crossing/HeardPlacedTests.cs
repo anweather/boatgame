@@ -13,6 +13,17 @@ public class HeardPlacedTests
         return (isles, new HeardPlaced(isles, PaceSettings.Default));
     });
 
+    static string Script(string path, [System.Runtime.CompilerServices.CallerFilePath] string here = "") => System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts", path));
+
+    [Test]
+    public void ASignThatStandsIsNotShapedAgainEverySecond()
+    {
+        string text = Script("Crossing/HeardShown.cs");
+        var laid = System.Text.RegularExpressions.Regex.Matches(text, @"Put\([^;\n]*?HeardShapes\.");
+        Assert.AreEqual(4, laid.Count);
+        foreach (System.Text.RegularExpressions.Match put in laid) StringAssert.EndsWith("() => HeardShapes.", put.Value);
+    }
+
     [Test]
     public void EachOfTheThreeHasAllItsSigns()
     {

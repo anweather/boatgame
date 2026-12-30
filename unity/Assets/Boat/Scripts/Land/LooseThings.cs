@@ -161,6 +161,7 @@ public partial class LooseThings : MonoBehaviour
         if (x == null) return;
         bool free = x.State == LooseState.Free || (x.OneHanded && (x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood));
         if (!free) return;
+        LampFallsFrom(x);
         OffBoat(x);
         x.State = LooseState.Held;
         x.Who = who;
@@ -389,6 +390,8 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Lamp => FirstLamp.High * 0.4f,
         LooseKind.BlueKite => CarriedParts.ReelThick * 0.5f,
         LooseKind.SaltCake => CarriedParts.SaltHigh * 0.5f,
+        LooseKind.MarkPole => LeadingMarks.PoleThick * 0.5f,
+        LooseKind.MarkStone => LeadingMarks.StoneHigh * 0.5f,
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => FoundThings.Size(x.Kind).thick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };
@@ -453,6 +456,7 @@ public partial class LooseThings : MonoBehaviour
 
     public void TakeInHand(Loose x, int hand)
     {
+        if (Keeper) LampFallsFrom(x);
         OffBoat(x);
         if (x.Solid != null) x.Solid.enabled = false;
         x.Slot = -1;

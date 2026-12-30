@@ -230,6 +230,22 @@ public class CityBookTests
     }
 
     [Test]
+    public void WhatWasDoneForATownNobodyHasCountedAVisitToIsInTheTextToo()
+    {
+        var b = new CityBook();
+        SeaTook.WentDown(b, 3, 11.2);
+        b.Heard(CityBook.Word("did", FarTown.Peak, "rope"));
+        var read = new CityBook();
+        CityBookText.Into(read, CityBookText.Of(b));
+        Assert.AreEqual(12.0, SeaTook.DayOf(read, 3), "the day the strongbox went down");
+        Assert.IsTrue(read.Of(FarTown.Peak).deeds.Contains("rope"), "a friend's deed told to a host who has not been there");
+        Assert.AreEqual(0, read.Of(FarTown.Peak).visits);
+        Assert.IsTrue(read.There(FarTown.Peak, 20.0), "and the first visit is still the first");
+        Assert.AreEqual(1, read.Of(FarTown.Peak).visits);
+        Assert.AreEqual(20.0, read.Of(FarTown.Peak).first);
+    }
+
+    [Test]
     public void ATornTextIsAnEmptyBookAndANewerOneSaysSo()
     {
         var b = new CityBook();

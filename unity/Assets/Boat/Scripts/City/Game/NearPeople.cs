@@ -17,6 +17,7 @@ public sealed class NearPeople : VillagePeople
     float nextBoats;
     bool met, toldNow;
     int clothSaid;
+    const double ComesLate = 5.0;
     double heardTo = double.NaN;
 
     protected override bool Away => false;
@@ -111,7 +112,7 @@ public sealed class NearPeople : VillagePeople
 
     void Brought(NearVillageAlive alive, float t)
     {
-        if (double.IsNaN(heardTo)) heardTo = GameClock.World;
+        if (double.IsNaN(heardTo) || heardTo > GameClock.World + ComesLate) heardTo = GameClock.World;
         var things = LooseThings.Instance;
         if (LooseThings.Keeper && things != null && !alive.TellsAt(t))
             foreach (var x in things.All)

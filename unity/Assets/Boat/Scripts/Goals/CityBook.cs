@@ -21,6 +21,8 @@ public sealed class CityBook
         public readonly SortedDictionary<Brought, Laid> laid = new();
         public readonly SortedDictionary<TownGift, int> given = new();
         public readonly SortedSet<string> deeds = new(StringComparer.Ordinal), said = new(StringComparer.Ordinal);
+
+        public bool Untouched => visits == 0 && laid.Count == 0 && given.Count == 0 && deeds.Count == 0 && said.Count == 0;
     }
 
     readonly Town[] towns = { new(), new(), new() };
