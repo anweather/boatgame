@@ -21,7 +21,7 @@ public sealed partial class RaisedIsland
     public readonly List<Vector2> standing = new();
 
     public Task making, baking;
-    public bool faultSaid;
+    public bool FaultSaid { get; set; }
     public double makingFrom, makingTo, raisingFrom;
     public readonly List<(string step, double seconds)> madeSteps = new();
     public int raisedSteps;

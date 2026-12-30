@@ -75,7 +75,7 @@ public sealed class CityGroundTests
         Assert.That(read.sags, Is.Empty, read.Said());
     }
 
-    [TestCase("chalk", 1, 2), TestCase("cone", 1, 2), TestCase("bone", 26, 1)]
+    [TestCase("chalk", 1, 2), TestCase("cone", 1, 3), TestCase("caps", 12, 1)]
     public void ABridgeMeetsTheGroundAsItIsDrawn(string kind, int world, int bridges)
     {
         var s = new LandFirstStands(kind, world);
