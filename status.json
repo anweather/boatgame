@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T00:55:52-07:00",
+ "at": "2026-12-30T01:19:23-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Faint stripes in far clouds",
+   "line": "Mended, untried",
+   "at": "2026-12-30T01:14:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1795"
+  },
+  {
+   "title": "A first hour less empty",
+   "line": "Built, untried",
+   "at": "2026-12-30T01:03:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1780"
+  },
+  {
    "title": "Worn islands, in the game",
    "line": "2nd round on",
    "at": "2026-12-30T00:48:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-29T22:20:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1819"
-  },
-  {
-   "title": "The cave city's first view",
-   "line": "Mended, untried",
-   "at": "2026-12-29T22:20:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1736"
-  },
-  {
-   "title": "The river in the real game",
-   "line": "Pictures sent",
-   "at": "2026-12-29T22:15:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1756"
   }
  ]
 }
