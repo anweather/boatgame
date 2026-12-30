@@ -29,7 +29,7 @@ public static class StairLandings
                 if (on && w.Nearest(o.Flat(k), out _, out int stretch, out float share) is var off && off < least && Across(w, stretch, o, k) && Climbs(w, stretch)) (least, at, comes) = (off, Mathf.Lerp(gone[stretch - 1], gone[stretch], share), o.line[k].y);
                 if (on || least == float.MaxValue) continue;
                 var p = At(w, gone, at);
-                if (level.CourtAt(p, 1.5f) == null && !level.corners.Exists(c => c.Off(p) < 1.5f)) joins.Add((at - o.half - Spare, at + o.half + Spare, Mathf.Abs(comes - Stood(w, gone, at).y) < OtherHeight ? comes : Stood(w, gone, at).y));
+                if (level.CourtAt(p, 1.5f) == null && !level.corners.Exists(c => c.Off(p) < 1.5f) && level.read.land.worn[p] - Stood(w, gone, at).y < MainWays.DeepestCut) joins.Add((at - o.half - Spare, at + o.half + Spare, Mathf.Abs(comes - Stood(w, gone, at).y) < OtherHeight ? comes : Stood(w, gone, at).y));
                 least = float.MaxValue;
             }
         }

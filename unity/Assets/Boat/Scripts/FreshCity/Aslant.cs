@@ -3,7 +3,19 @@ using UnityEngine;
 // A lane or a stair that comes to a way of a fresh city at a slant (#1794, brief 606): how far it runs over that way before it is clear of it, and how much higher or lower than the way it lies there. The planner asks both before it chooses a lane, for one that comes squarely needs no wall along the street.
 public static class Aslant
 {
-    public const float Least = 0.2f, Most = 14f, Costs = 7f, Steepest = 0.69f, Shoulder = 0.6f;
+    public const float Least = 0.2f, Most = 14f, Costs = 7f, Steepest = 0.69f, Shoulder = 0.6f, OverItsStreet = 1.2f, Spare = 1f;
+
+    public static bool Hugs(FreshWay from, Vector2 a, float ya, FreshWay to, Vector2 b, float yb, float half) => Apart(from, a, ya, b, yb, half) > OverItsStreet || Apart(to, b, yb, a, ya, half) > OverItsStreet;
+
+    public static bool OverAnother(Levelled level, Vector2 p, float y, float half) => level.ways.Exists(w => w.Within(p, w.half + half + Spare) && w.Nearest(p, out float on) >= 0f && Mathf.Abs(on - y) > OverItsStreet);
+
+    public static bool CrossesAnother(Levelled level, FreshWay w)
+    {
+        for (int k = 1; k < w.line.Count; k++)
+            for (float t = 0f; t < 1f; t += 0.25f)
+                if (Vector3.Lerp(w.line[k - 1], w.line[k], t) is var p && OverAnother(level, new Vector2(p.x, p.z), p.y, w.half - Spare)) return true;
+        return false;
+    }
 
     public static float Over(FreshWay on, Vector2 from, Vector2 way, float half)
     {

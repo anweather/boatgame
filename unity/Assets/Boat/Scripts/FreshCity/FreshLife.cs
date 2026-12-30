@@ -7,6 +7,7 @@ public sealed class FreshLife
 {
     public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, JawHalf = 5.4f, JawHigh = 12f, CanoesCrowd = 42f, CanoesNear = 26f, EmptyShare = 0.5f, RailOff = 0.1f, RailEvery = 2.4f, DropWithin = 2.2f, DropFrom = 1.2f, LiftLeast = 60f, LiftIn = 0.4f, LiftFrom = 5f, TrunkRoom = 1.7f;
 
+    static readonly float[] OneStep = { 2f }, FromAnEnd = { 2f, 1f, -1f, 3f, -2f, -3f, -4.5f, -6f };
     public readonly FreshPlots plots;
     public readonly Levelled level;
     public readonly CityPlan plan;
@@ -209,11 +210,11 @@ public sealed class FreshLife
             if (c.reason is SideStreets.HallSeen or "bench") Seat(c, (districts.great - c.at).normalized);
             if (c.reason == "shrine") Put(Recipe.things.shrine, c.at + way * 3f, way, way);
         }
-        foreach (var (at, reason) in plots.streets.ends)
+        foreach (var (at, reason) in plots.streets.ends.Where(e => e.reason != SideStreets.ToTheFields))
         {
-            if (reason == "out to the fields") continue;
             var to = reason == "a seat and the view" ? -level.read.smooth.Uphill(at, 8f).normalized : (at - districts.market).normalized;
-            Put(reason == "a yard with a well" ? "well-head" : "bench", at + to * 2f, to, new Vector2(to.y, -to.x));
+            foreach (float off in Recipe.ground.rock ? FromAnEnd : OneStep)
+                if (Put(reason == "a yard with a well" ? "well-head" : "bench", at + to * off, to, new Vector2(to.y, -to.x))) break;
         }
     }
 

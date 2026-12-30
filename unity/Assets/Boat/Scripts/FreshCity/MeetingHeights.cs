@@ -5,7 +5,7 @@ using UnityEngine;
 // Where two ways of a fresh city lie over each other they lie at one height (#1794, brief 606): the greater keeps its own, the lesser is as high as it from edge to edge, and what that moves is evened out along the lesser one, no steeper than who goes there can take (a join that asks for more is let go), so no lane begins to climb inside the street it leaves and no town's road runs a step under the city's. A town is handed the city's ways as greater ones.
 public static class MeetingHeights
 {
-    public const float Past = 0.35f, Every = 0.25f, EvenedBy = 0.08f, OnAMainWay = 0.05f, Least = 0.03f, Apart = 0.3f, Beside = 0.4f, OtherStorey = 5f, OnAFace = 0.6f, CartMost = StreetGrades.StepsFrom, StairMost = 0.76f;
+    public const float Past = 0.35f, Every = 0.25f, EvenedBy = 0.08f, OnAMainWay = 0.05f, Least = 0.03f, Straightly = 0.02f, Apart = 0.3f, Beside = 0.4f, OtherStorey = 5f, OnAFace = 0.6f, CartMost = StreetGrades.StepsFrom, StairMost = 0.76f;
 
     readonly struct Held
     {
@@ -64,8 +64,11 @@ public static class MeetingHeights
             moved = Evened(line, on, evenedBy);
         }
         if (moved.TrueForAll(by => Mathf.Abs(by) < Least)) return;
+        for (int k = 0; k < line.Count; k++) line[k] += Vector3.up * moved[k];
+        for (int k = line.Count - 2; k > 0 && line.Count > w.line.Count; k--)
+            if (SaysNothing(line[k - 1], line[k], line[k + 1])) line.RemoveAt(k);
         while (w.line.Count < line.Count) w.line.Add(default);
-        for (int k = 0; k < line.Count; k++) w.line[k] = line[k] + Vector3.up * moved[k];
+        for (int k = 0; k < line.Count; k++) w.line[k] = line[k];
     }
 
     static void Put(List<Vector3> line, List<float> on, Vector3 p, float y)
@@ -87,6 +90,38 @@ public static class MeetingHeights
             if (Mathf.Abs(y - at.y) < (level.Recipe.ground.rock ? OnAFace : OtherStorey) && off < o.half + Mathf.Max(Past, along > 1f - Beside ? w.half + Apart : 0f)) return y;
         }
         return float.NaN;
+    }
+
+    public static void Straight(FreshWay w, int from, int to, System.Func<Vector2, float> hill)
+    {
+        float all = 0f, steepest = 0f;
+        for (int k = from + 1; k <= to; k++)
+        {
+            float run = Mathf.Max(0.1f, (w.Flat(k) - w.Flat(k - 1)).magnitude);
+            all += run;
+            steepest = Mathf.Max(steepest, Mathf.Abs(w.line[k].y - w.line[k - 1].y) / run);
+        }
+        float rise = w.line[to].y - w.line[from].y, even = Mathf.Abs(rise) / all;
+        if (steepest < even * 1.15f + 0.02f || steepest < StreetGrades.StepsFrom * 0.5f) return;
+        float gone = 0f, start = w.line[from].y;
+        for (int k = from + 1; k < to; k++)
+        {
+            gone += (w.Flat(k) - w.Flat(k - 1)).magnitude;
+            if (hill(w.Flat(k)) - (start + rise * gone / all) is var deep && deep > MainWays.DeepestCut && deep > hill(w.Flat(k)) - w.line[k].y + 0.5f) return;
+        }
+        gone = 0f;
+        for (int k = from + 1; k < to; k++)
+        {
+            gone += (w.Flat(k) - w.Flat(k - 1)).magnitude;
+            w.line[k] = new Vector3(w.line[k].x, start + rise * gone / all, w.line[k].z);
+        }
+    }
+
+    static bool SaysNothing(Vector3 a, Vector3 p, Vector3 b)
+    {
+        var whole = b - a;
+        float share = Mathf.Clamp01(Vector3.Dot(p - a, whole) / Mathf.Max(1e-6f, whole.sqrMagnitude));
+        return whole.magnitude < MainWays.Every * 1.1f && (a + whole * share - p).magnitude < Straightly;
     }
 
     static int TooSteep(List<Vector3> line, List<float> moved, float most)
