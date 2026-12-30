@@ -178,8 +178,9 @@ public sealed partial class GroundStep : RaisingStep
         var bare = new GroundPoints(island, null);
         g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
-        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris);
+        var sorting = UnderfootLook.On && g.skin != null ? LowWork.Run(() => UnderfootCells.Sort(g.skin.verts, g.skin.tris)) : null;
         if (plan.made != null) SkinLooked(g, plan.made);
+        g.skinCells = sorting?.Result;
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds, brokenHole = BrokenCliffsStep.Hole(island);
         g.points = new GroundPoints(island, brokenHole == null ? fineHole : fineHole == null ? brokenHole : (i, j) => fineHole(i, j) || brokenHole(i, j));

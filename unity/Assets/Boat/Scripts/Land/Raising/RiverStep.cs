@@ -3,20 +3,31 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A river made to be followed in Unity (#1756): its water a mesh a square, its falls, its stones and wood in squares at three finenesses, the middle one stood on; what grows on its banks as the islands' own plants are; and its fresh water for whoever wades there. With the switch off no island has one, and nothing is asked or drawn.
+// A river made to be followed in Unity (#1756): the island stands first, then its water a mesh a square, its falls, its stones and wood in squares at three finenesses are taken up from the workers as one comes near (RiverNear), the middle fineness stood on; what grows on its banks as the islands' own plants are; and its fresh water for whoever wades there. With the switch off no island has one, and nothing is asked or drawn.
 public sealed partial class RiverRaisingStep
 {
     public sealed partial class Made
     {
-        internal Mesh[] waters;
-        internal bool[] falling;
-        internal Mesh[][] lying;
-        internal Vector2[][] corners;
+        internal readonly Dictionary<RiverKey, Shown> shown = new();
+        internal readonly List<Shown> hardening = new();
+        internal readonly List<RiverKey> waters = new();
+        internal GameObject solid;
         internal IslandPlantStand[] stands;
+        internal System.Threading.Tasks.Task<Grown> growing;
+        internal Vector3 looked = Vector3.one * float.MaxValue;
+        internal IEnumerator arriving;
+        internal bool up;
     }
 
-    public const float WaterWithin = 1600f;
-    const int SolidLevel = 1;
+    internal sealed class Shown
+    {
+        public Mesh mesh;
+        public MeshCollider solid;
+        public System.Threading.Tasks.Task baking;
+    }
+
+    public const double TakesMsAFrame = 1.2;
+    public const float LooksPast = 3f, LooksFrom = RiverNear.WaterWithin + 200f;
 
     static readonly int ClockId = Shader.PropertyToID("_RiverClock");
 
@@ -64,57 +75,113 @@ public sealed partial class RiverRaisingStep
         return mesh;
     }
 
-    public override IEnumerable RaiseInParts(RaisedIsland island)
+    public override void Raise(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.land == null) yield break;
+        if (g.land == null) return;
         Looks();
-        g.waters = new Mesh[g.river.water.pieces.Count];
-        g.falling = new bool[g.waters.Length];
-        for (int k = 0; k < g.waters.Length; k++)
-        {
-            g.waters[k] = WaterOf(g.river.water.pieces[k]);
-            g.falling[k] = g.river.water.pieces[k].falls;
-            yield return null;
-        }
-        g.lying = new Mesh[g.river.laid.Length][];
-        g.corners = new Vector2[g.river.laid.Length][];
-        for (int level = 0; level < RiverMade.Finenesses; level++)
-        {
-            g.corners[level] = g.river.laid[level].ConvertAll(p => p.corner).ToArray();
-            g.lying[level] = new Mesh[g.corners[level].Length];
-        }
-        for (int level = 0; level < RiverMade.Finenesses; level++)
-            for (int k = 0; k < g.lying[level].Length; k++)
-            {
-                g.lying[level][k] = ThingsOf(g.river.laid[level][k]);
-                yield return null;
-            }
-        if (island.owner.forestTree is { } material)
-        {
-            foreach (var laid in g.stood)
-                foreach (var _ in IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame)) yield return null;
-            g.stands = System.Array.ConvertAll(g.stood, laid => new IslandPlantStand(island.plan, laid, material));
-        }
-        foreach (var p in g.river.grown)
-            if (p.stem > 0f) SolidTrunks.Add(g.land, IslandPlantsStep.SolidIslandTrees, island.Centre + p.at, island.Centre + p.at + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, p.kind.ToString());
-        (g.river, g.stood) = (null, null);
+        g.up = true;
+        g.solid = new GameObject("River stones and wood, solid") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+        g.solid.transform.SetParent(island.root.transform, false);
+        g.river.Begin();
     }
 
-    public override IEnumerable<Mesh> Solids(RaisedIsland island) => island.Of<Made>().lying?[SolidLevel] ?? System.Array.Empty<Mesh>();
+    static bool AtOnce => !Application.isPlaying || GameClock.Scripted;
 
-    public override IEnumerable CollideInParts(RaisedIsland island)
+    public override IEnumerable Later(RaisedIsland island)
     {
-        if (island.Of<Made>().lying is not { } lying) yield break;
-        var on = new GameObject("River stones and wood, solid") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
-        on.transform.SetParent(island.root.transform, false);
-        foreach (var mesh in lying[SolidLevel])
+        var g = island.Of<Made>();
+        if (!g.up) yield break;
+        var arriving = Arriving(island, g);
+        if (AtOnce)
+            foreach (var wait in arriving) yield return wait;
+        else g.arriving = arriving.GetEnumerator();
+    }
+
+    static IEnumerable Arriving(RaisedIsland island, Made g)
+    {
+        var making = g.river.Begin();
+        while (!making.IsCompleted) yield return null;
+        if (making.IsFaulted)
         {
-            var c = on.AddComponent<MeshCollider>();
-            c.sharedMesh = mesh;
-            island.colliders.Add(c);
-            yield return null;
+            Debug.LogException(making.Exception);
+            yield break;
         }
+        g.life = making.Result.things.life;
+        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island), new RiverHeard(g.land, g.life), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
+        var (made, centre) = (making.Result, island.Centre);
+        g.growing = LowWork.OutOfSight(() => GrownAt(made, centre));
+        while (!g.growing.IsCompleted) yield return null;
+        if (g.growing.IsFaulted)
+        {
+            Debug.LogException(g.growing.Exception);
+            yield break;
+        }
+        var grown = g.growing.Result;
+        g.growing = null;
+        if (island.owner.forestTree is { } material)
+        {
+            foreach (var laid in grown.stood)
+                foreach (var _ in IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame)) yield return null;
+            g.stands = System.Array.ConvertAll(grown.stood, laid => new IslandPlantStand(island.plan, laid, material));
+        }
+        foreach (var p in grown.pieces)
+            if (p.stem > 0f) SolidTrunks.Add(g.land, IslandPlantsStep.SolidIslandTrees, island.Centre + p.at, island.Centre + p.at + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, p.kind.ToString());
+    }
+
+    static void Takes(RaisedIsland island, Made g, Vector3 eye)
+    {
+        double from = GameClock.WorkerSeconds;
+        for (int k = g.hardening.Count - 1; k >= 0; k--)
+            if (g.hardening[k].baking.IsCompleted) Harden(island, g, k);
+        if ((eye - g.looked).sqrMagnitude > LooksPast * LooksPast || g.river.Working < RiverNear.AtOnce)
+        {
+            g.looked = eye;
+            g.river.Look(eye);
+        }
+        while (g.river.LetGo(out var gone)) Lets(island, g, gone);
+        while ((GameClock.WorkerSeconds - from) * 1000.0 < TakesMsAFrame && g.river.Take(out var laid)) Take(g, laid);
+    }
+
+    static void Take(Made g, RiverNear.Laid laid)
+    {
+        var shown = new Shown { mesh = laid.things != null ? laid.things.tris.Count > 0 ? ThingsOf(laid.things) : null : laid.water.tris.Count > 0 ? WaterOf(laid.water) : null };
+        g.shown[laid.key] = shown;
+        if (shown.mesh == null) return;
+        if (laid.key.kind >= RiverKey.Water) g.waters.Add(laid.key);
+        if (laid.key.kind != RiverKey.Solid) return;
+        var id = shown.mesh.GetEntityId();
+        shown.baking = LowWork.Run(() => Physics.BakeMesh(id, false));
+        g.hardening.Add(shown);
+    }
+
+    static void Harden(RaisedIsland island, Made g, int k)
+    {
+        var shown = g.hardening[k];
+        g.hardening.RemoveAt(k);
+        shown.baking = null;
+        shown.solid = g.solid.AddComponent<MeshCollider>();
+        shown.solid.sharedMesh = shown.mesh;
+        island.colliders.Add(shown.solid);
+    }
+
+    static void Lets(RaisedIsland island, Made g, RiverKey key)
+    {
+        if (!g.shown.Remove(key, out var shown)) return;
+        g.waters.Remove(key);
+        g.hardening.Remove(shown);
+        Lets(island, shown);
+    }
+
+    static void Lets(RaisedIsland island, Shown shown)
+    {
+        shown.baking?.Wait();
+        if (shown.solid != null)
+        {
+            island.colliders.Remove(shown.solid);
+            RaisedIsland.Destroy(shown.solid);
+        }
+        RaisedIsland.Destroy(shown.mesh);
     }
 
     public override void EveryFrame(Islands islands)
@@ -123,15 +190,21 @@ public sealed partial class RiverRaisingStep
         using var cost = Cost.Of("RiverRaisingStep.EveryFrame");
         Shader.SetGlobalFloat(ClockId, (float)(GameClock.Now % 3600.0));
         near = null;
-        if (Crews.Here is not { } me) return;
+        var eye = Camera.main;
+        var me = Crews.Here;
         foreach (var island in islands.Raised)
         {
-            if (island.Of<Made>().waters == null || island.root == null) continue;
-            var off = me.transform.position - island.root.transform.position;
-            if (Mathf.Abs(off.x) < island.plan.half && Mathf.Abs(off.z) < island.plan.half) near = island;
+            var g = island.Of<Made>();
+            if (!g.up || island.root == null) continue;
+            if (g.arriving != null && !g.arriving.MoveNext()) g.arriving = null;
+            var root = island.root.transform.position;
+            if (eye != null && Off(island, eye.transform.position - root) < LooksFrom) Takes(island, g, eye.transform.position - root);
+            if (me != null && g.life != null && Off(island, me.transform.position - root) < 0f) near = island;
         }
         if (near != null) Lives(near, me.transform.position - near.root.transform.position);
     }
+
+    static float Off(RaisedIsland island, Vector3 from) => Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) - island.plan.half;
 
     void Lives(RaisedIsland island, Vector3 walker)
     {
@@ -175,18 +248,20 @@ public sealed partial class RiverRaisingStep
     public override void Draw(RaisedIsland island, Camera eye)
     {
         var g = island.Of<Made>();
-        if (g.waters == null || water == null || !island.shown || island.root == null) return;
+        if (!g.up || water == null || !island.shown || island.root == null) return;
         var from = eye.transform.position - island.root.transform.position;
         var m = island.root.transform.localToWorldMatrix;
-        for (int k = 0; k < g.waters.Length; k++)
-            if (g.waters[k].bounds.SqrDistance(from) < WaterWithin * WaterWithin) Graphics.DrawMesh(g.waters[k], m, g.falling[k] ? falls : water, 0, eye, 0, null, false, true);
+        foreach (var key in g.waters)
+        {
+            var mesh = g.shown[key].mesh;
+            if (mesh.bounds.SqrDistance(from) < RiverNear.WaterWithin * RiverNear.WaterWithin) Graphics.DrawMesh(mesh, m, key.kind == RiverKey.Fall ? falls : water, 0, eye, 0, null, false, true);
+        }
         if (island == near && living.tris.Count > 0) Graphics.DrawMesh(livingMesh, m, things, 0, eye, 0, null, true, true);
-        for (int level = 0; level < g.lying.Length; level++)
-            for (int k = 0; k < g.lying[level].Length; k++)
-            {
-                if (RiverThings.LevelAt(g.corners[level][k], from) != level) continue;
-                Graphics.DrawMesh(g.lying[level][k], m, things, 0, eye, 0, null, level < 2, true);
-            }
+        for (int lot = 0; g.river.Made is { } made && lot < made.lots.Count; lot++)
+        {
+            int level = g.river.Shown(lot, from);
+            if (level >= 0 && g.shown.TryGetValue(new RiverKey(level, lot), out var shown) && shown.mesh != null) Graphics.DrawMesh(shown.mesh, m, things, 0, eye, 0, null, level < 2, true);
+        }
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>())
         {
             stand.hills = island.Of<LandShownStep.Made>().hills;
@@ -200,14 +275,17 @@ public sealed partial class RiverRaisingStep
         if (near == island) near = null;
         g.life = null;
         if (g.land == null) return;
-        if (g.waters != null) rivers--;
+        g.river.Stop();
+        if (g.up) rivers--;
+        (g.up, g.arriving) = (false, null);
         RiverHeard.Forget(GorgeRaisingStep.KeyOf(island));
         SolidTrunks.Drop(g.land, IslandPlantsStep.SolidIslandTrees);
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>()) stand.Release();
         g.stands = null;
-        foreach (var mesh in g.waters ?? System.Array.Empty<Mesh>()) RaisedIsland.Destroy(mesh);
-        foreach (var level in g.lying ?? System.Array.Empty<Mesh[]>())
-            foreach (var mesh in level) RaisedIsland.Destroy(mesh);
-        (g.waters, g.lying) = (null, null);
+        foreach (var shown in g.shown.Values) Lets(island, shown);
+        g.shown.Clear();
+        g.waters.Clear();
+        g.hardening.Clear();
+        RaisedIsland.Destroy(g.solid);
     }
 }

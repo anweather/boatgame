@@ -46,7 +46,7 @@ public static class RiverPage
         var plan = valley ? world.Valley(1) : Ordinary(int.Parse(other[0]), int.Parse(other[1]), new Vector2(int.Parse(other[2]), int.Parse(other[3])));
         var island = new RaisedIsland(plan, 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
-        var g = island.Of<RiverRaisingStep.Made>();
+        var g = RiverWhole.Of(island);
         var land = g.land;
         var ground = (RiverGround)plan.made;
         var json = new StringBuilder("{");
@@ -124,7 +124,7 @@ public static class RiverPage
         bool Ours(Vector3 p) => Inside(p);
         foreach (bool falls in new[] { false, true })
         {
-            var pieces = g.river.water.pieces.Where(p => p.falls == falls && Ours(p.at[0])).ToList();
+            var pieces = g.all.water.Where(p => p.falls == falls && Ours(p.at[0])).ToList();
             var order = new List<int>();
             int from = 0;
             foreach (var p in pieces)
@@ -141,7 +141,7 @@ public static class RiverPage
             Part(falls ? "fallsTris" : "waterTris", () => Ints(order), $",\"count\":{order.Count}");
         }
 
-        var lying = g.river.laid[0].Where(p => Ours(new Vector3(p.corner.x + 24f, 0f, p.corner.y + 24f))).ToList();
+        var lying = g.all.laid[0].Where(p => Ours(new Vector3(p.corner.x + 24f, 0f, p.corner.y + 24f))).ToList();
         var lies = new List<int>();
         int began = 0;
         foreach (var p in lying)
@@ -243,15 +243,15 @@ public static class RiverPage
                 for (int i = Mathf.CeilToInt((p.x - round - Low) / Foot); i <= (p.x + round - Low) / Foot; i++)
                     if (i >= 0 && j >= 0 && i < wide && j < tall) feet[j * wide + i] = (short)Math.Max(feet[j * wide + i], Short(top * 100f));
         }
-        foreach (var s in g.river.things.stones)
+        foreach (var s in g.things.stones)
             if (s.stepping) Stood(s.at, 0.42f, s.level + 0.15f);
-        foreach (var t in g.river.things.trunks)
+        foreach (var t in g.things.trunks)
             for (int k = 0; t.across && k <= 40; k++) Stood(Vector3.Lerp(t.from, t.to, k / 40f), 0.4f, Mathf.Lerp(t.from.y, t.to.y, k / 40f) + t.thick * 0.8f);
         Part("feet", () => { foreach (short v in feet) into.Write(v); }, FormattableString.Invariant($",\"wide\":{wide},\"tall\":{tall},\"low\":[{Low},{South}],\"step\":{Foot}"));
         Part("wet", () => { foreach (short v in wet) into.Write(v); });
         Part("turf", () => into.Write(turf));
 
-        var walk = valley ? RiverWalk.Of(land, g.river.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.river.things);
+        var walk = valley ? RiverWalk.Of(land, g.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.things);
         json.Append(",\"way\":[").Append(string.Join(",", walk.way.Select(V))).Append(']');
         json.Append(FormattableString.Invariant($",\"walked\":{{\"metres\":{walk.length:0},\"minutes\":{walk.seconds / 60f:0.0}}}"));
         var stood = new List<string>();
@@ -261,7 +261,7 @@ public static class RiverPage
             stood.Add($"{{\"name\":\"{name}\",\"eye\":{V(e)},\"at\":{V(to)}}}");
         }
         json.Append(",\"places\":[").Append(string.Join(",", stood)).Append(']');
-        json.Append(Lives(g.river.things.life)).Append(Sounds(new RiverHeard(land, null)));
+        json.Append(Lives(g.things.life)).Append(Sounds(new RiverHeard(land, null)));
         json.Append(",\"plants\":[").Append(string.Join(",", grown)).Append("]}");
         File.WriteAllText(Path.Combine(folder, "river.json"), json.ToString());
         Console.WriteLine($"{at.Count} corners of ground, {tris.Count / 3} triangles; {lies.Count / 3} of stones and wood; {grown.Count} plants; {into.BaseStream.Length / 1048576f:0.0} MB");

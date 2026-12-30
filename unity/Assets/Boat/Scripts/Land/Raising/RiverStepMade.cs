@@ -1,13 +1,19 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// A river made to be followed (#1756, -river-to-follow), the half the core holds: all it is drawn by (RiverMade) made on a worker, its plants put with the leaves of their kinds, its water told to the ear; raising, drawing and standing in it is RiverStep.cs.
+// A river made to be followed (#1756, -river-to-follow), the half the core holds: the land it lies in, known with the island; all it is drawn by only once the island stands, on the workers (RiverNear), its plants (Grown) put with the leaves of their kinds, so that nobody waits for it; raising, drawing and standing in it is RiverStep.cs.
 public sealed partial class RiverRaisingStep : RaisingStep
 {
     public sealed partial class Made
     {
         public RiverLand land;
-        public RiverMade river;
+        public RiverNear river;
         public RiverLife life;
+    }
+
+    public sealed class Grown
+    {
+        public List<PlantedPiece> pieces;
         public IslandPlantStand.Laid[] stood;
     }
 
@@ -20,17 +26,21 @@ public sealed partial class RiverRaisingStep : RaisingStep
         if (island.plan.made is not RiverGround ground) return;
         var g = island.Of<Made>();
         g.land = ground.land;
-        g.river = new RiverMade(ground.land, ground.Look(MadeLook.Cliff));
-        g.life = g.river.things.life;
-        g.stood = new[] { Stood(false, "downs"), Stood(true, "pines") };
-        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island), new RiverHeard(ground.land, g.river.things.life), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
+        g.river = new RiverNear(ground.land, ground.Look(MadeLook.Cliff));
+    }
+
+    public static Grown GrownAt(RiverMade river, Vector3 centre)
+    {
+        var grown = new Grown { pieces = river.Grown() };
+        grown.stood = new[] { Stood(false, "downs"), Stood(true, "pines") };
+        return grown;
 
         IslandPlantStand.Laid Stood(bool birches, string biome)
         {
-            var pieces = g.river.grown.FindAll(p => p.kind == IslandPlant.Birch == birches);
+            var pieces = grown.pieces.FindAll(p => p.kind == IslandPlant.Birch == birches);
             var sheet = CutLeaves.On ? IslandLeaves.Of(biome) : null;
             IslandPlantStand.Prepare(pieces, sheet);
-            return IslandPlantStand.Lay(pieces, island.Centre, sheet);
+            return IslandPlantStand.Lay(pieces, centre, sheet);
         }
     }
 }
