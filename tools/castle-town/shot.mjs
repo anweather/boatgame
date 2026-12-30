@@ -27,7 +27,7 @@ for (const [k, p] of places.entries()) {
     const w = window.page, s = w.state;
     w.sharp = 1;
     if (q.fly) w.fly(...q.at, q.yaw, q.pitch); else w.stand(q.at[0], q.at[2], q.yaw, q.pitch, q.at[1] || null);
-    Object.assign(s, { hour: q.hour ?? 1, fov: q.fov ?? 62, step: q.step ?? 5, up2: q.up ?? false, time: 20 });
+    Object.assign(s, { hour: q.hour ?? 1, fov: q.fov ?? 62, step: q.step ?? 5, leaf: q.leaf ?? (q.up ? 0 : 1), up2: q.up ?? false, time: q.time ?? 20 });
     s.up = s.feet;
     w.draw();
     return { png: document.getElementById('view').toDataURL('image/jpeg', 0.93), weight: w.weight, feet: s.feet };

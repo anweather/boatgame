@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Who is out in the castle town (#1824): each person's place, which way they face, what they are and what they do, and for those who go somewhere the line they go along. The game's own people (Boat.People) are laid on this by whoever draws it; nothing is drawn here.
-public enum CastleRole : byte { Woman, Man, Old, Child, Guard, Archer, Groom, Smith }
+// Who is out in the castle town (#1824): each person's place, which way they face, what they are and what they do, whether under a roof, from what hour to what hour if not the town's own, and for those who go somewhere the line they go along. The game's own people (Boat.People) are laid on this by whoever draws it; nothing is drawn here.
+public enum CastleRole : byte { Woman, Man, Old, Child, Guard, Archer, Groom, Smith, Noble }
 
 public sealed class CastlePerson
 {
@@ -11,11 +11,18 @@ public sealed class CastlePerson
     public CastleRole role;
     public string act;
     public Vector2[] route;
+    public bool indoors;
+    public float from, to;
+    public string room;
+    public List<Vector3> way, walks;
+
+    public CastlePerson Copy() => (CastlePerson)MemberwiseClone();
 }
 
 public sealed class CastleFolk
 {
     public const string Standing = "listening, standing", Walking = "walking", Guarding = "on guard", Loosing = "loosing an arrow";
+    public const float SeatsAt = 0.42f;
 
     static readonly string[] Idle = { "talking, standing", "listening, standing", "hands on the hips, standing", "talking, standing", "pointing the way, standing", "nodding, standing", "hailing, standing" };
     static readonly string[] Busy = { "carrying a basket", "sweeping", "a jar on the head, standing", "talking, standing" };
@@ -23,7 +30,7 @@ public sealed class CastleFolk
     readonly CastlePlan plan;
     int count;
 
-    public CastleFolk(CastlePlan plan) => this.plan = plan;
+    public CastleFolk(CastlePlan plan, int first = 0) => (this.plan, count) = (plan, first);
 
     float Dice(int k) => Seeded.Unit(77, count, k);
 
@@ -48,6 +55,14 @@ public sealed class CastleFolk
     }
 
     public void Doing(Vector2 at, float turn, CastleRole role, string act, float? high = null) => Put(at, turn, role, act, high);
+
+    public CastlePerson Within(CastleMason m, string room, Vector3 at, float turn, CastleRole role, string act, float from = 0f, float to = 0f)
+    {
+        Vector3 here = m.At(at), ahead = m.At(at + new Vector3(Mathf.Sin(turn * Mathf.Deg2Rad), 0f, Mathf.Cos(turn * Mathf.Deg2Rad))) - here;
+        var one = Put(new Vector2(here.x, here.z), Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg, role, act, here.y);
+        (one.indoors, one.room, one.from, one.to) = (true, room, from, to);
+        return one;
+    }
 
     public void Works(Vector2 at, float turn) => Put(at, turn, Dice(4) < 0.7f ? CastleRole.Woman : CastleRole.Man, Busy[(int)(Dice(5) * Busy.Length) % Busy.Length]);
 

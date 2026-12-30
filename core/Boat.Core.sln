@@ -123,6 +123,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Hulkcity", "Tests.Hul
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Castleinworld", "Tests.Castleinworld\Tests.Castleinworld.csproj", "{B7D337BB-3029-4C2A-860B-E4D9FAEEF8DD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Castlelived", "Tests.Castlelived\Tests.Castlelived.csproj", "{5D1B6C1E-8A52-4C0F-9B7E-1824C0A57E11}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Castletown", "Tests.Castletown\Tests.Castletown.csproj", "{C1824C1E-2876-453B-B2D1-DD8CB9AE7C24}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Starts", "Tests.Integration.Starts\Tests.Integration.Starts.csproj", "{6C1E4BEC-1FA7-49EE-8A7C-17A981B64C75}"
@@ -372,6 +374,10 @@ Global
 		{B7D337BB-3029-4C2A-860B-E4D9FAEEF8DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B7D337BB-3029-4C2A-860B-E4D9FAEEF8DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B7D337BB-3029-4C2A-860B-E4D9FAEEF8DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D1B6C1E-8A52-4C0F-9B7E-1824C0A57E11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D1B6C1E-8A52-4C0F-9B7E-1824C0A57E11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D1B6C1E-8A52-4C0F-9B7E-1824C0A57E11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D1B6C1E-8A52-4C0F-9B7E-1824C0A57E11}.Release|Any CPU.Build.0 = Release|Any CPU
 		{BD82B8DC-2876-453B-B2D1-DD8CB9AE7BFD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C1824C1E-2876-453B-B2D1-DD8CB9AE7C24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{BD82B8DC-2876-453B-B2D1-DD8CB9AE7BFD}.Debug|Any CPU.Build.0 = Debug|Any CPU

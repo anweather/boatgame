@@ -210,7 +210,7 @@ layout(location = 2) in vec4 paint;
 uniform mat4 view;
 uniform vec3 corner, hub, axle;
 uniform vec3 travel;
-uniform float time, spun;
+uniform float time, spun, swell;
 out float worn;
 out vec3 at;
 out vec3 up;
@@ -222,7 +222,7 @@ void main() {
   vec3 p = place.xyz * 0.005 + corner;
   vec3 way1 = facing.xyz / 127.0;
   if (abs(spun) > 0.0) {
-    vec3 r0 = p - hub;
+    vec3 r0 = (p - hub) * swell;
     float co = cos(spun), si = sin(spun);
     p = hub + r0 * co + cross(axle, r0) * si + axle * dot(axle, r0) * (1.0 - co);
     way1 = way1 * co + cross(axle, way1) * si + axle * dot(axle, way1) * (1.0 - co);
@@ -482,10 +482,10 @@ void main() {
   p = mix(a, b, f);
   n = mix(na, nb, f);
   bool has = thing == 0 || thing == int(holds.x) || thing == int(holds.y) || thing == int(holds.z);
-  if (!has) p = vec3(0.0);
+  if (!has || hung.w > 0.5 && holds.w < 0.5) p = vec3(0.0);
   at = vec3(stands.x + c * p.x + s * p.z, stands.z + p.y, -(stands.y - s * p.x + c * p.z));
   up = vec3(c * n.x + s * n.z, n.y, -(-s * n.x + c * n.z));
-  dab = ivec2(int(facing.w) & 255, int(doing.w));
+  dab = ivec2((int(facing.w) & 255) + 256 * (int(seat.w) & 255), int(doing.w));
   gl_Position = view * vec4(at, 1.0);
 }`;
 export const Folk = {

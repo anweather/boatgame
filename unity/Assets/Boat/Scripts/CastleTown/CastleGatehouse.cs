@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// A gate of the castle town (#1824): two round towers before a vaulted passage, a portcullis drawn up in its slot, a drawbridge on chains over the ditch, and the windlass that works it. The wall's walk crosses behind the towers. The bridge is laid down and drawn up both; which is shown is the page's or the game's to say.
+// A gate of the castle town (#1824): two round towers before a vaulted passage, a portcullis drawn up in its slot, a drawbridge on chains over the ditch, and the windlass that works it. The wall's walk crosses behind the towers. The bridge is laid down; it, its chains and the windlass's bars are told as what moves (CastleTurning), and how far it is drawn up is the page's or the game's to say (CastleBridges).
 public sealed class CastleGatehouse
 {
     public const float HalfBody = 5.4f, PassHalf = 2.2f, PassHigh = 5.4f, Depth = 7f, TowerR = 3.7f;
-    public const byte Down = 100, Up = 101;
+    public const float UpAt = 88f;
 
     static readonly Color32 Stone = new(158, 149, 131, 255), Dressed = new(188, 178, 157, 255), Roof = new(84, 84, 92, 255), Oak = new(104, 76, 50, 255), Black = new(38, 36, 34, 255);
 
@@ -159,13 +159,8 @@ public sealed class CastleGatehouse
             m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
             m.Eight(i => new Vector3(s * 2.5f + ((i & 1) == 0 ? -0.2f : 0.2f), ((i & 4) == 0 ? y1 : outside) + ((i & 2) == 0 ? -0.3f : 0.95f), (i & 4) == 0 ? pier + 0.3f : far + 1f), CastleMason.Side.Under);
         }
-        byte was = m.step;
-        m.step = Down;
+        (gate.leafFrom, gate.leafTo) = (face, pier + 0.15f);
         Leaf(new Vector3(0f, Sill, face), new Vector3(0f, y1 + 0.02f, pier + 0.15f));
-        m.step = Up;
-        float length = Mathf.Sqrt((pier - face) * (pier - face) + (y1 - Sill) * (y1 - Sill));
-        Leaf(new Vector3(0f, Sill, face + 0.12f), new Vector3(0f, Sill + length, face + 0.42f));
-        m.step = was;
     }
 
     void Leaf(Vector3 hinge, Vector3 lip)
@@ -173,13 +168,17 @@ public sealed class CastleGatehouse
         Vector3 along = (lip - hinge).normalized, up = new(0f, along.z, -along.y);
         float length = (lip - hinge).magnitude;
         Vector3 P(float x, float t, float h) => hinge + new Vector3(x, 0f, 0f) + along * t + up * h;
+        int first = m.faces.Count;
         m.Use(CastleStuff.Planks, Oak, CastleSeen.Wide);
         m.Eight(i => P((i & 1) == 0 ? -2.15f : 2.15f, (i & 4) == 0 ? 0f : length, (i & 2) == 0 ? -0.22f : 0f));
         m.Use(CastleStuff.Iron, Black, CastleSeen.Close);
         foreach (float t in new[] { 0.5f, length * 0.5f, length - 0.35f }) m.Eight(i => P((i & 1) == 0 ? -2.17f : 2.17f, t + ((i & 4) == 0 ? -0.09f : 0.09f), (i & 2) == 0 ? -0.24f : 0.012f));
+        float swing = UpAt - Mathf.Atan2(lip.y - hinge.y, lip.z - hinge.z) * Mathf.Rad2Deg;
+        Moves(CastlePart.Leaf, hinge, first, swing, m.At(lip));
         m.solid = false;
         for (int s = -1; s <= 1; s += 2)
         {
+            first = m.faces.Count;
             Vector3 a = P(s * 2.1f, length - 0.35f, 0.02f), b = new(s * 2.5f, walk + 0.2f, face + 0.5f);
             int links = Mathf.Max(2, Mathf.RoundToInt((b - a).magnitude / 0.34f));
             for (int k = 0; k < links; k++)
@@ -189,8 +188,17 @@ public sealed class CastleGatehouse
             }
             m.seen = CastleSeen.Away;
             m.Beam(a, b, 0.09f, 0.09f, CastleMason.Side.Ends);
+            Moves(CastlePart.Chain, b, first, swing, m.At(a));
         }
         m.solid = true;
+    }
+
+    int Number => plan.gates.IndexOf(gate);
+
+    void Moves(CastlePart part, Vector3 at, int first, float swing, Vector3 other)
+    {
+        Vector3 axis = m.At(new Vector3(1f, 0f, 0f)) - m.At(Vector3.zero);
+        plan.turning.Add(new CastleTurning { part = part, gate = Number, at = m.At(at), axis = axis, swing = swing, other = other, first = first, last = m.faces.Count });
     }
 
     void Windlass()
@@ -202,9 +210,12 @@ public sealed class CastleGatehouse
             m.Beam(new Vector3(x + s * 0.75f, y - 0.2f, z - 0.35f), new Vector3(x + s * 0.75f, y + 1.15f, z), 0.14f, 0.14f);
             m.Beam(new Vector3(x + s * 0.75f, y - 0.2f, z + 0.35f), new Vector3(x + s * 0.75f, y + 1.15f, z), 0.14f, 0.14f);
         }
+        int first = m.faces.Count;
         m.Use(CastleStuff.Planks, new Color32(124, 94, 62, 255), CastleSeen.Close);
         m.Beam(new Vector3(x - 0.95f, y + 1f, z), new Vector3(x + 0.95f, y + 1f, z), 0.3f, 0.3f);
         for (int k = 0; k < 2; k++) m.Beam(new Vector3(x + 1.02f, y + 1f - (k == 0 ? 0.6f : 0f), z - (k == 0 ? 0f : 0.6f)), new Vector3(x + 1.02f, y + 1f + (k == 0 ? 0.6f : 0f), z + (k == 0 ? 0f : 0.6f)), 0.07f, 0.07f);
+        Moves(CastlePart.Crank, new Vector3(x, y + 1f, z), first, 0f, m.At(new Vector3(x + 1.02f, y + 1f, z)));
+        gate.windlass = m.At(new Vector3(x + 1.02f, y + 1f, z));
         m.solid = false;
         m.Use(CastleStuff.Iron, Black, CastleSeen.Near);
         m.Beam(new Vector3(x, y + 1.1f, z), new Vector3(x - 0.2f, walk - 0.4f, -thick * 0.5f - 0.62f), 0.06f, 0.06f);

@@ -59,6 +59,7 @@
 #   legendshown the creatures of legend in play (#1633, #1635): the shadow, the hush, the marks and the trodden grass shown from the legend's sums on the islands as raised
 #   castletown a lord's castle over the ocean and the walled town below it, land first (#1824), an experiment beside the fresh city, whose reading of a recipe's text it uses, its cliff the land plan's broken rock
 #   castleinworld the castle town put into the played world (-castle-town, #1824): its place, its island handed to the plan, its shapes cut into pieces, drawn and stood on
+#   castlelived the castle town lived in (-castle-town, #1824): its people by the clock, its beasts, its drawbridges by the windlass, smoke and lamps; above the city, whose villages' people it is drawn as
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
 #            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
@@ -137,6 +138,7 @@ module ship     uses world faces landplan save sky air far sea look land boats p
 module meteor   uses world faces chances climate landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world faces frame light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches games wing dark
 module player   uses world faces frame chances climate people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces wing
+module castlelived uses world faces people talk look sky land city castletown castleinworld
 module trade    uses world faces people landplan goals asks sky land islandmaker boats talk city materials kit
 module sound    uses world faces goals climate landplan sky air far sea land life boats ship player patches boatplan wing
 module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu wing
@@ -195,6 +197,7 @@ assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.CastleInWorld Scripts/CastleTown/InWorld/ castleinworld +Boat.MadeIslands +Boat.KitDrawn
+assembly Boat.CastleLived Scripts/CastleTown/Lived/ castlelived
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
@@ -307,6 +310,7 @@ Scripts/FreshCity/                 freshcity
 Scripts/HulkCity/                  hulkcity
 Scripts/CastleTown/                castletown
 Scripts/CastleTown/InWorld/        castleinworld
+Scripts/CastleTown/Lived/          castlelived
 Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/Kit/                       kit

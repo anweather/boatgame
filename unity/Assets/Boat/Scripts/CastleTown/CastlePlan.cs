@@ -20,6 +20,8 @@ public sealed class CastlePlan
         public float wide = 4.4f, level, spans;
         public bool wet, ofCastle;
         public int side;
+        public float leafFrom, leafTo;
+        public Vector3 windlass;
     }
 
     public sealed class Square
@@ -91,6 +93,7 @@ public sealed class CastlePlan
     public readonly List<Plot> plots = new();
     public readonly List<CastleTurning> turning = new();
     public readonly List<CastlePerson> folk = new();
+    public readonly List<CastleBeast> beasts = new();
     public readonly List<Vector3> smokes = new(), lamps = new();
     public readonly List<(Vector2 at, float high)> bushes = new();
     public readonly CastleGround ground;

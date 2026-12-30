@@ -3,12 +3,12 @@ import * as looks from './looks.js';
 
 const $ = (id) => document.getElementById(id), canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
 const Near = 1, Mid = 2, Far = 4, Sky = 8, Dists = [48, 170, 950], Eye = 1.65;
-const state = { at: [470, -22], up: 0, yaw: -90, pitch: 2, flies: null, hour: 1, step: 5, up2: false, keys: new Set(), time: 0, fov: 62 };
+const state = { at: [470, -22], up: 0, yaw: -90, pitch: 2, flies: null, hour: 1, step: 5, up2: false, leaf: 1, keys: new Set(), time: 0, fov: 62 };
 const page = (window.page = { ready: false, state });
 const Hours = [
-  { name: 'Morning', sun: [0.80, 0.42, -0.42], colour: [2.35, 1.95, 1.45], high: [0.13, 0.27, 0.50], low: [0.50, 0.60, 0.68], glow: [0.75, 0.62, 0.45], bounce: [0.17, 0.15, 0.11], late: 0.05 },
-  { name: 'Afternoon', sun: [-0.52, 0.56, -0.64], colour: [2.6, 2.2, 1.62], high: [0.11, 0.26, 0.52], low: [0.48, 0.60, 0.70], glow: [0.70, 0.64, 0.52], bounce: [0.19, 0.165, 0.115], late: 0.0 },
-  { name: 'Evening', sun: [-0.86, 0.17, -0.42], colour: [2.5, 1.22, 0.52], high: [0.085, 0.115, 0.26], low: [0.36, 0.30, 0.36], glow: [1.15, 0.52, 0.20], bounce: [0.11, 0.085, 0.085], late: 1.0 },
+  { name: 'Morning', clock: 9, sun: [0.80, 0.42, -0.42], colour: [2.35, 1.95, 1.45], high: [0.13, 0.27, 0.50], low: [0.50, 0.60, 0.68], glow: [0.75, 0.62, 0.45], bounce: [0.17, 0.15, 0.11], late: 0.05 },
+  { name: 'Afternoon', clock: 15.5, sun: [-0.52, 0.56, -0.64], colour: [2.6, 2.2, 1.62], high: [0.11, 0.26, 0.52], low: [0.48, 0.60, 0.70], glow: [0.70, 0.64, 0.52], bounce: [0.19, 0.165, 0.115], late: 0.0 },
+  { name: 'Evening', clock: 19, sun: [-0.86, 0.17, -0.42], colour: [2.5, 1.22, 0.52], high: [0.085, 0.115, 0.26], low: [0.36, 0.30, 0.36], glow: [1.15, 0.52, 0.20], bounce: [0.11, 0.085, 0.085], late: 1.0 },
 ];
 
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -188,6 +188,18 @@ const flight = (t) => {
   const u = (state.time / t.every + t.phase) % 1, gone = ((u - 0.607) * t.every) / (Math.hypot(...t.travel) / 46), s = Math.min(1, gone);
   return gone < 0 || u > 0.97 ? [0, -400, 0] : [t.travel[0] * s, t.travel[1] * s + 4 * s * (1 - s) * Math.hypot(...t.travel) * 0.012, t.travel[2] * s];
 };
+const turned = (v, axis, a) => { const c = Math.cos(a), s = Math.sin(a), k = cross(axis, v), d = dot(axis, v) * (1 - c); return v.map((x, i) => x * c + k[i] * s + axis[i] * d); };
+const less = (a, b) => a.map((x, i) => x - b[i]);
+const leafOf = (gate) => town.turning.find((t) => t.gate === gate && t.part === 2);
+function posed(t) {
+  const axle = unit(t.axis), up = 1 - state.leaf;
+  if (t.part < 2) return { hub: t.at, axle, spun: t.every ? 0 : (state.time * t.pace * Math.PI) / 180 + 1e-4, travel: flight(t), swell: 1 };
+  if (t.part === 4) return { hub: t.at, axle, spun: up * 21 + 1e-4, travel: [0, 0, 0], swell: 1 };
+  const swing = (-t.swing * up * Math.PI) / 180;
+  if (t.part === 2) return { hub: t.at, axle, spun: swing + 1e-5, travel: [0, 0, 0], swell: 1 };
+  const hinge = leafOf(t.gate).at, was = less(t.other, t.at), lip = turned(less(t.other, hinge), axle, swing).map((x, i) => x + hinge[i]), now = less(lip, t.at), flat = (v) => { const d = dot(v, axle); return v.map((x, i) => x - axle[i] * d); }, a = flat(was), b = flat(now);
+  return { hub: t.at, axle, spun: Math.atan2(dot(axle, cross(a, b)), dot(a, b)) + 1e-5, travel: [0, 0, 0], swell: Math.hypot(...b) / Math.hypot(...a) };
+}
 let folk, smoke;
 function folkOf() {
   const told = town.parts.folk.told, { bones, rows } = town.parts.bones.told, all = gl.createBuffer(), t = gl.createTexture();
@@ -202,7 +214,7 @@ function folkOf() {
     let long = 0;
     const along = [0];
     if (q.route) for (let k = 2; k < q.route.length; k += 2) along.push((long += Math.hypot(q.route[k] - q.route[k - 2], q.route[k + 1] - q.route[k - 1])));
-    return { ...q, row, many, seconds, held: [held[0] ?? 0, held[1] ?? 0], long, along, x: q.at[0], z: q.at[1], y: q.at[2], yaw: (q.turn * Math.PI) / 180, frame: 0 };
+    return { ...q, row, many, seconds, held: [held[0] ?? 0, held[1] ?? 0, held[2] ?? 0], long, along, x: q.at[0], z: q.at[1], y: q.at[2], yaw: (q.turn * Math.PI) / 180, frame: 0 };
   });
   folk = { bones: t, paints: texture(p.wide, p.deep, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, part('paints', Uint8Array)), people, sets: told.figures.map((f, k) => {
     const v = gl.createVertexArray(), b = gl.createBuffer(), mine = people.filter((q) => q.figure === k), data = new Float32Array(mine.length * 12);
@@ -214,7 +226,7 @@ function folkOf() {
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     [4, 5, 6].forEach((at, j) => { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 48, j * 16); gl.vertexAttribDivisor(at, 1); });
     gl.bindVertexArray(null);
-    return { v, b, mine, data, corners: f.corners, plain: f.plain };
+    return { v, b, mine, data, body: f.body, things: f.things, corners: f.corners, plain: f.plain };
   }) };
   const v = gl.createVertexArray(), b = gl.createBuffer();
   gl.bindVertexArray(v);
@@ -242,22 +254,23 @@ function walkOn(q) {
   if (bridge && f?.length) best = Math.max(...f) / 100 < bridge.level + 3 ? Math.max(...f) / 100 : best;
   q.y += (best - q.y) * (page.still || Math.abs(best - q.y) > 1 ? 1 : 0.2);
 }
-const Whole = 32;
+const Whole = 9, Crowd = 34, Shown = 150;
 function folkMoved(eye) {
   for (const s of folk.sets) {
-    const near = [], far = [];
+    const near = [], mid = [], far = [], hour = Hours[state.hour].clock;
     for (const q of s.mine) {
+      if (hour < q.from || hour > q.to) continue;
       if (q.route && (page.still || !q.walked || Math.hypot(q.x - eye[0], q.z + eye[2]) < 220)) { walkOn(q); q.walked = true; }
       const d = Math.hypot(q.x - eye[0], q.y - eye[1], q.z + eye[2]);
-      if (d < 150) (d < Whole ? near : far).push(q);
+      if (d < Shown) (d < Whole ? near : d < Crowd ? mid : far).push(q);
     }
-    [...near, ...far].forEach((q, n) => {
+    [...near, ...mid, ...far].forEach((q, n) => {
       const u = q.act === 'loosing an arrow' ? state.time / 6 + q.phase : (state.time * (q.route ? q.pace / 1.2 : 1)) / q.seconds + q.phase * 7;
-      s.data.set([q.x, q.z, q.y, q.yaw, q.row, q.many, (u % 1) * q.many, q.variant, q.held[0], q.held[1], q.gear, 0], n * 12);
+      s.data.set([q.x, q.z, q.y, q.yaw, q.row, q.many, (u % 1) * q.many, q.variant, q.held[0], q.held[1], q.held[2], q.hat ? 1 : 0], n * 12);
     });
-    [s.near, s.far] = [near.length, far.length];
+    [s.near, s.mid, s.far] = [near.length, mid.length, far.length];
     gl.bindBuffer(gl.ARRAY_BUFFER, s.b);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.data.subarray(0, (near.length + far.length) * 12));
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.data.subarray(0, (near.length + mid.length + far.length) * 12));
   }
 }
 function folkDrawn(view, set, shade, n) {
@@ -273,8 +286,9 @@ function folkDrawn(view, set, shade, n) {
   };
   for (const s of folk.sets) {
     gl.bindVertexArray(s.v);
-    some(s, 0, s.corners, 0, s.near);
-    some(s, s.corners, s.plain, s.near, s.far);
+    some(s, 0, s.things, 0, s.near);
+    some(s, s.body, s.corners - s.body, s.near, s.mid);
+    some(s, s.corners, s.plain, s.near + s.mid, s.far);
   }
 }
 function lampsBy(eye) {
@@ -338,7 +352,7 @@ function firm(x, z, from) {
   if (!f) { const h = ground(x, z); return h > 0.2 && Math.abs(h - from) < 0.75 ? h : null; }
   let best = null;
   for (const v of f) { const h = v / 100; if (Math.abs(h - from) < 0.62 && (best === null || Math.abs(h - from) < Math.abs(best - from))) best = h; }
-  if (best !== null && state.up2 && town.plan.gates.some((g) => { const u = x - g.at[0], w = z - g.at[1], a = u * g.outward[0] + w * g.outward[1], s = u * g.outward[1] - w * g.outward[0]; return a > 2.7 && a < 9 && Math.abs(s) < 3; })) return null;
+  if (best !== null && state.leaf < 0.985 && town.plan.gates.some((g) => { const u = x - g.at[0], w = z - g.at[1], a = u * g.outward[0] + w * g.outward[1], s = u * g.outward[1] - w * g.outward[0]; return a > 2.7 && a < 9 && Math.abs(s) < 3; })) return null;
   return best;
 }
 Object.assign(page, { firm, ground });
@@ -377,7 +391,7 @@ const visible = (m, p, r) => {
   }
   return true;
 };
-const shown = (p) => p.step >= 200 ? state.step >= 5 : p.step < 100 ? p.step <= state.step : state.step >= 4 && p.step === (state.up2 ? 101 : 100);
+const shown = (p) => p.step >= 200 ? state.step >= (town.turning[p.step - 200].gate >= 0 ? 4 : 5) : p.step <= state.step;
 const levelOf = (eye, p) => { const d = Math.max(0, Math.hypot(p.mid[0] - eye[0], p.mid[1] - eye[1], p.mid[2] + eye[2]) - p.reach * 0.62); return d < Dists[0] ? Near : d < Dists[1] ? Mid : d < Dists[2] ? Far : Sky; };
 
 function scene(view, eye, set, shade) {
@@ -391,18 +405,18 @@ function scene(view, eye, set, shade) {
     grounds[1].draw();
   } else { draws.ShadeLand.use({ view, holes: maps.holes, holesAt: [...town.parts.holes.told.at, town.parts.holes.told.cell, 0], ...grounds[0].set, grown: state.step >= 1 ? 1 : 0, part: true }); grounds[0].draw(); }
   const p = draws[`${S}Shapes`];
-  p.use({ ...set, view, hub: [0, 0, 0], axle: [0, 0, 1], spun: 0, travel: [0, 0, 0], corner: [0, 0, 0], time: state.time, heart: [town.plan.middle[0], town.plan.hold + 1, -town.plan.middle[1]] });
+  p.use({ ...set, view, hub: [0, 0, 0], axle: [0, 0, 1], spun: 0, swell: 1, travel: [0, 0, 0], corner: [0, 0, 0], time: state.time, heart: [town.plan.middle[0], town.plan.hold + 1, -town.plan.middle[1]] });
   for (const b of pieces) {
     if (!shown(b) || !visible(view, b.mid, b.reach)) continue;
     const level = shade ? shade : levelOf(eye, b);
     if (b.seen === 16 ? shade || Math.hypot(b.mid[0] - eye[0], b.mid[1] - eye[1], b.mid[2] + eye[2]) > 24 + b.reach : !(b.seen & level)) continue;
     const t = b.step >= 200 ? town.turning[b.step - 200] : null;
-    p.more({ corner: b.corner, part: true, ...(t ? { hub: t.at, axle: unit(t.axis), spun: t.every ? 0 : (state.time * t.pace * Math.PI) / 180 + 1e-4, travel: flight(t) } : {}) });
+    p.more({ corner: b.corner, part: true, ...(t ? posed(t) : {}) });
     gl.bindVertexArray(b.v);
     gl.drawElements(gl.TRIANGLES, b.quads * 6, gl.UNSIGNED_INT, 0);
     n.triangles += b.triangles;
     n.calls++;
-    if (t) p.more({ spun: 0, travel: [0, 0, 0], part: true });
+    if (t) p.more({ spun: 0, swell: 1, travel: [0, 0, 0], part: true });
   }
   if (shade !== Far) folkDrawn(view, set, shade, n);
   const wood = draws[`${S}Trees`];
@@ -425,7 +439,7 @@ function scene(view, eye, set, shade) {
 
 let shadeFor = ['', ''];
 function shades(eye, sun) {
-  const key = `${state.hour} ${state.step} ${state.up2} ${Math.floor(state.time * 20)}`, high = eye[1] - ground(eye[0], -eye[2]);
+  const key = `${state.hour} ${state.step} ${state.leaf.toFixed(2)} ${Math.floor(state.time * 20)}`, high = eye[1] - ground(eye[0], -eye[2]);
   return [[maps.near, high > 60 ? 170 : 72, 10, Mid], [maps.far, Math.abs(eye[0]) > 700 || high > 60 ? 640 : 460, 60, Far]].map(([to, reach, snap, level], k) => {
     let mid = [eye[0], ground(eye[0], -eye[2]), eye[2]];
     if (k === 1) mid = [Math.max(-160, Math.min(200, eye[0])), 30, Math.max(-60, Math.min(60, eye[2]))];
@@ -504,10 +518,10 @@ function tools() {
     $('places').append(b);
   }
   page.see = (name) => { const p = town.more.places.find((x) => x.name === name); if (p.fly) page.fly(...p.at, p.yaw, p.pitch); else stand(p.at[0], p.at[2], p.yaw, p.pitch, p.at[1]); state.hour = p.hour ?? state.hour; state.fov = p.fov ?? 62; told(); };
-  const told = () => { $('hour').textContent = `${Hours[state.hour].name} (T turns the hour)`; $('bridges').textContent = `The drawbridges are ${state.up2 ? 'up' : 'down'} (B)`; };
+  const told = () => { $('hour').textContent = `${Hours[state.hour].name} (T turns the hour)`; $('bridges').textContent = `${state.up2 ? 'Let the drawbridges down' : 'Draw the bridges up'} (B)`; };
   page.told = told;
   $('hour').onclick = () => { state.hour = (state.hour + 1) % 3; told(); };
-  $('bridges').onclick = () => { state.up2 = !state.up2; told(); };
+  $('bridges').onclick = () => { state.up2 = !state.up2; if (page.still) state.leaf = state.up2 ? 0 : 1; told(); };
   $('hide').onclick = () => hide();
   $('step').oninput = (e) => { state.step = Number(e.target.value); $('told').textContent = town.more.steps[state.step]; };
   for (const id of ['places', 'tools', 'told', 'keys']) $(id).hidden = false;
@@ -543,6 +557,7 @@ function frame(now) {
   const by = Math.min(0.1, (now - last) / 1000);
   last = now;
   state.time += by;
+  state.leaf = Math.max(0, Math.min(1, state.leaf + (state.up2 ? -by / 6 : by / 4)));
   if (!page.still) { move(by); draw(); }
   requestAnimationFrame(frame);
 }

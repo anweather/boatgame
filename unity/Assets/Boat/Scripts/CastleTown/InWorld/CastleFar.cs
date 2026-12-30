@@ -19,7 +19,7 @@ public sealed class CastleFar
         float highest = 0f;
         foreach (var f in faces)
         {
-            if ((f.seen & CastleSeen.Sky) == 0 || f.step == CastleGatehouse.Up) continue;
+            if ((f.seen & CastleSeen.Sky) == 0) continue;
             int first = at.Count, many = f.triangle ? 3 : 4;
             Color colour = CastleLooks.Worn(f);
             var corners = new[] { f.a, f.b, f.c, f.d };

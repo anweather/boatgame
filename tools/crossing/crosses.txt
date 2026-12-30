@@ -119,7 +119,9 @@ Boats/SoftShapes.cs
 Boats/SplitMasts.cs
 Boats/WheelOrders.cs
 CastleTown/CastleBeasts.cs
+CastleTown/CastleBridges.cs
 CastleTown/CastleDocks.cs
+CastleTown/CastleErrands.cs
 CastleTown/CastleFields.cs
 CastleTown/CastleFolk.cs
 CastleTown/CastleFront.cs
@@ -133,10 +135,13 @@ CastleTown/CastleHomesRooms.cs
 CastleTown/CastleHomesShops.cs
 CastleTown/CastleHomesWork.cs
 CastleTown/CastleHouse.cs
+CastleTown/CastleHouseFound.cs
+CastleTown/CastleHouseGreat.cs
 CastleTown/CastleHouseRoof.cs
 CastleTown/CastleHouseRooms.cs
 CastleTown/CastleHouseStair.cs
 CastleTown/CastleHouseTowers.cs
+CastleTown/CastleHouseUpper.cs
 CastleTown/CastleLand.cs
 CastleTown/CastleLife.cs
 CastleTown/CastleLifeStreets.cs
@@ -146,6 +151,7 @@ CastleTown/CastleMasonWalls.cs
 CastleTown/CastleNoise.cs
 CastleTown/CastlePlan.cs
 CastleTown/CastlePlots.cs
+CastleTown/CastlePosed.cs
 CastleTown/CastleShips.cs
 CastleTown/CastleThings.cs
 CastleTown/CastleTown.cs
@@ -162,6 +168,10 @@ CastleTown/InWorld/CastlePieces.cs
 CastleTown/InWorld/CastlePlace.cs
 CastleTown/InWorld/CastleSwitch.cs
 CastleTown/InWorld/CastleWoods.cs
+CastleTown/Lived/CastleAlive.cs
+CastleTown/Lived/CastleCast.cs
+CastleTown/Lived/CastleGates.cs
+CastleTown/Lived/CastleHerd.cs
 Chances/ChanceBag.cs
 Chances/ChanceBook.cs
 Chances/ChanceMoment.cs
@@ -325,6 +335,7 @@ Dark/LaidSum.cs
 Dark/RayTree.cs
 Dark/SunBeam.cs
 Faces/AboardKept.cs
+Faces/BridgesSaid.cs
 Faces/CavesHere.cs
 Faces/ClimbLine.cs
 Faces/FacesNear.cs
@@ -1790,6 +1801,7 @@ Paths/Trodden/TroddenShapes.cs
 Paths/Trodden/TroddenSite.cs
 Paths/WornPath.cs
 People/ActsAboard.cs
+People/ActsAtArms.cs
 People/ActsHeard.cs
 People/BodySays.cs
 People/CrowdCost.cs
@@ -1799,6 +1811,7 @@ People/CrowdPacked.cs
 People/FirmPlaces.cs
 People/FolkManners.cs
 People/HandsAboard.cs
+People/HandsAtArms.cs
 People/HeldFast.cs
 People/LadderPace.cs
 People/LadderWalk.cs
@@ -1823,6 +1836,7 @@ People/PersonWhole.cs
 People/SetFree.cs
 People/ShadowNeck.cs
 People/SolidFolk.cs
+People/ThingsAtArms.cs
 People/TownAlive.cs
 People/VillageLife.cs
 People/WalkedLine.cs

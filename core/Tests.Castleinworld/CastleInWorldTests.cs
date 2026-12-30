@@ -112,7 +112,6 @@ public class CastleInWorldTests
         int solid = 0;
         foreach (var f in town.Value.Faces)
         {
-            if (f.step == CastleGatehouse.Up) continue;
             for (int k = 0; k < asked.Length; k++)
                 if (((int)f.seen >> k & 1) == 1) asked[k] += f.triangle ? 1 : 2;
             if (f.solid) solid += f.triangle ? 1 : 2;

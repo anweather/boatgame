@@ -87,6 +87,7 @@ public sealed partial class CastleHomes
     {
         bool was = m.solid;
         m.solid = false;
+        int first = m.faces.Count;
         m.Use(CastleStuff.Planks, new Color32(98, 76, 54, 255), CastleSeen.Wide);
         const int many = 14;
         for (int k = 0; k < many; k++)
@@ -98,6 +99,8 @@ public sealed partial class CastleHomes
                 foreach (float at in new[] { z - 0.65f, z + 0.65f }) m.Beam(new Vector3(0f, y, at), new Vector3(a.x, y + a.y, at), 0.1f, 0.14f);
         }
         m.Beam(new Vector3(0f, y, z - 1f), new Vector3(0f, y, z + 1.6f), 0.34f, 0.34f);
+        Vector3 hub = m.At(0f, y, z);
+        plan.turning.Add(new CastleTurning { at = hub, axis = m.At(0f, y, z + 1f) - hub, pace = 38f, first = first, last = m.faces.Count });
         m.solid = was;
     }
 

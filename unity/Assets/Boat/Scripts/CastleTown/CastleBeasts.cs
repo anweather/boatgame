@@ -1,7 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The beasts of the castle town (#1824): horses, sheep, cattle, pigs, dogs, hens and geese, each a few soft bodies along a spine, standing or with the head down.
+// The beasts of the castle town (#1824): horses, sheep, cattle, pigs, dogs, hens and geese, each a few soft bodies along a spine, standing or with the head down. A sheep, a dog and a hen are also told by themselves (CastleBeast), with which faces are theirs, for the game has such beasts of its own that live.
+public enum CastleBeastKind : byte { Sheep, Dog, Hen }
+
+public struct CastleBeast
+{
+    public CastleBeastKind kind;
+    public Vector3 at;
+    public float turn;
+    public int seed, first, last;
+    public bool lies;
+    public Vector3[] spots;
+}
+
 public sealed class CastleBeasts
 {
     static readonly Color32[] Horses = { new(112, 72, 46, 255), new(70, 48, 36, 255), new(150, 104, 62, 255), new(166, 158, 148, 255), new(54, 46, 44, 255) };
@@ -16,6 +28,8 @@ public sealed class CastleBeasts
         this.plan = plan;
         m = mason;
     }
+
+    void Told(CastleBeastKind kind, float turn, int seed, int first, bool lies = false) => plan.beasts.Add(new CastleBeast { kind = kind, at = m.At(0f, 0f, 0f), turn = turn, seed = seed, lies = lies, first = first, last = m.faces.Count });
 
     static Color32 Darker(Color32 c, float by) => new((byte)(c.r * by), (byte)(c.g * by), (byte)(c.b * by), 255);
 
@@ -84,6 +98,7 @@ public sealed class CastleBeasts
     public void Sheep(Vector2 p, float turn, bool feeds, int seed)
     {
         Stand(p, turn, null);
+        int first = m.faces.Count;
         bool was = m.solid;
         m.solid = false;
         var wool = seed % 7 == 3 ? new Color32(96, 82, 70, 255) : new Color32(222, 212, 188, 255);
@@ -95,6 +110,7 @@ public sealed class CastleBeasts
         for (int s = -1; s <= 1; s += 2) Body(CastleStuff.Hide, face, CastleSeen.Near, 4, (s * 0.06f, y + 0.08f, z - 0.05f, 0.03f, 0.02f), (s * 0.17f, y + 0.05f, z - 0.07f, 0.012f, 0.008f));
         Legs(face, 0.13f, 0.42f, 0.27f, -0.32f, 0.03f);
         m.solid = was;
+        Told(CastleBeastKind.Sheep, turn, seed, first);
     }
 
     public void Cow(Vector2 p, float turn, int seed)
@@ -124,6 +140,7 @@ public sealed class CastleBeasts
     public void Dog(Vector2 p, float turn, int seed, bool lies, float? high = null)
     {
         Stand(p, turn, high);
+        int first = m.faces.Count;
         bool was = m.solid;
         m.solid = false;
         var coat = Dogs[seed % Dogs.Length];
@@ -136,11 +153,13 @@ public sealed class CastleBeasts
         if (!lies) Legs(coat, 0.065f, 0.4f, 0.2f, -0.26f, 0.02f);
         else for (int s = -1; s <= 1; s += 2) Body(CastleStuff.Hide, coat, CastleSeen.Close, 4, (s * 0.07f, 0.06f, 0.14f, 0.03f, 0.03f), (s * 0.07f, 0.035f, 0.46f, 0.022f, 0.022f));
         m.solid = was;
+        Told(CastleBeastKind.Dog, turn, seed, first, lies);
     }
 
     public void Hen(Vector2 p, float turn, int seed, bool pecks, float? high = null, float size = 1f)
     {
         Stand(p, turn, high);
+        int first = m.faces.Count;
         bool was = m.solid;
         m.solid = false;
         var coat = Hens[seed % Hens.Length];
@@ -151,5 +170,6 @@ public sealed class CastleBeasts
         Body(CastleStuff.Hide, new Color32(206, 156, 70, 255), CastleSeen.Near, 4, (0f, head.y, head.z + 0.025f * size, 0.012f, 0.01f), (0f, head.y - 0.01f, head.z + 0.06f * size, 0.002f, 0.002f));
         for (int s = -1; s <= 1; s += 2) m.Beam(new Vector3(s * 0.035f, 0.15f, 0.01f) * size, new Vector3(s * 0.04f, 0f, 0.02f) * size, 0.012f, 0.012f);
         m.solid = was;
+        Told(CastleBeastKind.Hen, turn, seed, first);
     }
 }

@@ -15,8 +15,8 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 | `CastleInPlay`, `CastleTownInWorld`, `CastleDrawn` | the hand-in, the component, meshes and materials |
 
 - **Its frame:** the island's own: x east, z north, metres, the middle at the plan's centre.
-- **May reference:** what its `.asmdef` lists. **Its faces:** none; it fills `RockHanded.AlsoBeside`, `IslandWorld.StandBeside`, `Islands.UnlaidIsle` and `FarShapes.Beside`.
+- **May reference:** what its `.asmdef` lists. **Its face:** `ICastleStands` (the isle, the root, what moves, whether it is ready), for `../Lived/`; it fills `RockHanded.AlsoBeside`, `IslandWorld.StandBeside`, `Islands.UnlaidIsle` and `FarShapes.Beside`.
 - **Shaders:** none of its own: every material is the library's or a copy of one with another colour.
 - **Prove a change:** `core/Tests.Castleinworld`, `node tools/check/unity-compile.mjs`; the look only in Unity.
-- **Gotchas:** the town is made on a worker (some 10 s); `Unlaid` keeps the start waiting until it stands. People, beasts, smoke and the mill's turning sails are the page's and not here yet.
+- **Gotchas:** the town is made on a worker (some 10 s); `Unlaid` keeps the start waiting until it stands. What moves (sails, wheel, bridge leaves, chains, windlasses, arrows) is cut out of the squares and hung by itself (`CastlePieces.moving`, posed by `CastlePosed`). Horses, cows, pigs and cats are still shapes that stand; sheep, dogs and hens are `../Lived/`'s.
 - **Doc:** `docs/research/looks/the-castle-town/README.md`.

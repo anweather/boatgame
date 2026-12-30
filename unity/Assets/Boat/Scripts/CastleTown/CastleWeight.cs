@@ -19,7 +19,6 @@ public sealed class CastleWeight
         foreach (var f in faces)
         {
             Vector3 mid = (f.a + f.c) * 0.5f;
-            if (f.step == CastleGatehouse.Up) continue;
             var key = (Mathf.FloorToInt(mid.x / Size(f.seen)), Mathf.FloorToInt(mid.z / Size(f.seen)), (int)f.seen);
             if (!pieces.TryGetValue(key, out var held)) pieces[key] = held = new Held();
             held.low = Vector3.Min(held.low, f.a);

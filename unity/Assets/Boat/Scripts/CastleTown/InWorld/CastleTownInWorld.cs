@@ -4,7 +4,15 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung square by square, the nearest first and a little each frame, each square at the fineness its distance asks for and solid to a body. Let go when the island is far behind.
-public sealed class CastleTownInWorld : MonoBehaviour
+public interface ICastleStands
+{
+    CastleHanded.Isle Isle { get; }
+    Transform Root { get; }
+    IReadOnlyList<CastleTownInWorld.Moves> Moving { get; }
+    bool Ready { get; }
+}
+
+public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 {
     public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, HungMsAFrame = 2f, KeptTimes = 2.5f, SolidWithin = 260f;
 
@@ -34,6 +42,19 @@ public sealed class CastleTownInWorld : MonoBehaviour
     System.Func<IslandPlan, bool> unlaidBefore;
     float nextLook;
     bool beside, broken;
+    readonly List<Moves> moves = new();
+
+    public sealed class Moves
+    {
+        public CastleTurning of;
+        public Transform on;
+        public float reach;
+    }
+
+    public CastleHanded.Isle Isle => isle;
+    public Transform Root => root;
+    public IReadOnlyList<Moves> Moving => moves;
+    public Vector3 Origin => root != null ? root.position : Vector3.zero;
 
     public bool Ready { get; private set; }
 
@@ -77,6 +98,7 @@ public sealed class CastleTownInWorld : MonoBehaviour
         if (root == null) return;
         root.gameObject.SetActive(isles.ShowsNear(raised.plan));
         Hang(eye - root.position);
+        Turn(eye - root.position);
     }
 
     void Look(Vector3 eye)
@@ -108,7 +130,7 @@ public sealed class CastleTownInWorld : MonoBehaviour
         far ??= isle.Far;
         var town = new CastleTown(isle.Plan);
         new CastlePaving(isle.Plan, town.mason).Lay();
-        return new CastlePieces(town.Faces);
+        return new CastlePieces(town.Faces, isle.Plan);
     }
 
     void Taken()
@@ -149,6 +171,36 @@ public sealed class CastleTownInWorld : MonoBehaviour
             on.SetParent(root, false);
             hung.Add(new Hung { square = square, on = on });
         }
+        foreach (var m in pieces.moving)
+        {
+            var on = new GameObject("What moves, " + m.of.part).transform;
+            on.SetParent(root, false);
+            on.localPosition = m.of.at;
+            foreach (var skin in m.cut.skins[CastlePieces.Near]) drawn.Hung(on, skin, m.of.part is CastlePart.Turns or CastlePart.Leaf);
+            if (m.of.part == CastlePart.Flies) on.gameObject.SetActive(false);
+            moves.Add(new Moves { of = m.of, on = on, reach = m.reach });
+        }
+    }
+
+    public static float SeenTo(CastlePart part) => part switch { CastlePart.Turns => 950f, CastlePart.Leaf => 700f, CastlePart.Chain => 160f, _ => 60f };
+
+    void Turn(Vector3 eye)
+    {
+        float t = (float)(GameClock.World % 3600.0);
+        foreach (var m in moves)
+        {
+            if (m.of.part == CastlePart.Flies) continue;
+            bool seen = (m.of.at - eye).magnitude < SeenTo(m.of.part) + m.reach;
+            if (m.of.part != CastlePart.Leaf && m.on.gameObject.activeSelf != seen) m.on.gameObject.SetActive(seen);
+            if (seen && m.of.part == CastlePart.Turns) Pose(m, CastlePosed.Turns(m.of, t));
+        }
+    }
+
+    public static void Pose(Moves m, CastlePosed at)
+    {
+        m.on.localPosition = at.at;
+        m.on.localRotation = at.turn;
+        m.on.localScale = Vector3.one * at.size;
     }
 
     void Hang(Vector3 eye)
@@ -246,6 +298,7 @@ public sealed class CastleTownInWorld : MonoBehaviour
     {
         foreach (var h in hung) h.cooked?.Wait();
         hung.Clear();
+        moves.Clear();
         if (root != null) Destroy(root.gameObject);
         drawn?.Drop();
         (root, drawn, raised, Ready) = (null, null, null, false);
