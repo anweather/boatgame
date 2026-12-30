@@ -1,8 +1,11 @@
 // Where a river's land reaches at all (#1756): a map of squares round its courses and still waters, asked before anything else of a place, so that the rest of an island costs next to nothing.
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed partial class RiverLand
 {
+    public readonly List<RiverStrike> strikes = new();
+
     public bool Reached(Vector2 p) => reaches.At(p);
 
     static float StillRound(RiverStill still) => Mathf.Max(still.half.x, still.half.y) + 24f;

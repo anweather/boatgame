@@ -35,7 +35,7 @@ public class ValleyLifeTests
             for (int i = 0; i < n; i++) heights[j * n + i] = ground.HeightAt(new Vector2(i * step - plan.half, j * step - plan.half));
         });
         asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, asked.choked, asked.knot);
+        cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, asked.choked, asked.aslant);
         worked = cliffs.Worked();
     }
 
@@ -213,7 +213,7 @@ public class ValleyLifeTests
         string file = System.IO.Path.Combine(IsleFileGroundTests.Folder(), WornRockKept.Name);
         var kept = WornRockKept.Read(file, cliffs.heights, asked.kept.Count);
         Assert.That(kept, Is.Not.Null, Again);
-        var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, kept, knot: asked.knot);
+        var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, kept, aslant: asked.aslant);
         Assert.That(read.hole, Is.EqualTo(cliffs.hole), Again);
         Assert.That(read.heap, Is.EqualTo(cliffs.heap), Again);
         Assert.That(kept.fell, Is.EqualTo(worked.fell), Again);
@@ -288,7 +288,7 @@ public class ValleyLifeTests
     public void TheRockReadBackIsTheRockThatWasMade()
     {
         var told = cliffs.Worked();
-        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, told, knot: asked.knot);
+        var again = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, WallSets.Of(Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, told, aslant: asked.aslant);
         Assert.That(again.hole, Is.EqualTo(cliffs.hole));
         Assert.That(again.holes, Is.EqualTo(cliffs.holes));
         var twice = again.Worked();

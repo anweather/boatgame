@@ -153,9 +153,9 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
     {
-        var (page, knot) = CliffLayersSwitch.On ? (asked.page, asked.knot) : (null, null);
-        if (page != null || knot != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, asked.closes, asked.choked, knot);
+        var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
+        if (page != null || aslant != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, asked.closes, asked.choked, aslant);
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         return new IslandCliffs(cliffs);
@@ -167,7 +167,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
 
-        if (r.Take<Vector4>() is { } rounds) asked.knot = new RockKnot(asked.seed, rounds);
+        if (r.Take<Vector4>() is { } rounds) asked.aslant = new RockAslant(rounds);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
         return asked;
     }
@@ -199,7 +199,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         w.Write(asked.seed);
         w.Write(asked.lee);
         w.Put(new[] { asked.cliff, asked.turf });
-        w.Put(asked.knot?.rounds);
+        w.Put(asked.aslant?.rounds);
         w.Put(asked.kept?.ToArray());
         w.Put(cliffs.Worked());
         w.Put(noGrass);

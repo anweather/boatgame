@@ -302,7 +302,9 @@
     <Compile Include="$(Game)LandPlan/Rivers/RiverWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverStill.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverWallLine.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Rivers/RiverColumnsLaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/BrokenCrag.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/RockBlock.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/RiverRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverStrange.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverPieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/BrookBed.cs" Link="Game/%(Filename)%(Extension)" />
@@ -319,8 +321,7 @@
     <Compile Include="$(Game)LandPlan/Rivers/RiverGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStoneShape.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/RiverColumns.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/RiverColumnsFallen.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RiverRockShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverWallShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStrangeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverLifeShape.cs" Link="Game/%(Filename)%(Extension)" />
@@ -484,7 +485,7 @@
     <Compile Include="$(Game)LandPlan/LayerPage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LayerFlows.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ChokedClefts.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/RockKnot.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/RockAslant.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/StoneLayers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/MilkyFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/MudRunnels.cs" Link="Game/%(Filename)%(Extension)" />

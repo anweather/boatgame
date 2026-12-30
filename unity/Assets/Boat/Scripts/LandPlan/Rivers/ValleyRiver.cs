@@ -56,7 +56,7 @@ public static class ValleyRiver
         return nearest;
     }
 
-    public static RiverLand Of(Func<Vector2, float> before, Func<Vector2, bool> sea = null)
+    public static RiverLand Of(Func<Vector2, float> before, Func<Vector2, bool> sea = null, bool broken = false)
     {
         var main = new RiverCourse("river", Seed, Down);
         var courses = new List<RiverCourse> { main, new("outlet", Seed + 100, Out), new("rill", Seed + 200, East), new("brook", Seed + 300, West) };
@@ -77,12 +77,12 @@ public static class ValleyRiver
             var rim = Lake + new Vector2(way.x * (LakeHalf.x + 6f), way.y * (LakeHalf.y + 6f));
             more.Add(new RiverSource { at = rim, high = LakeLevel + 0.75f, slope = 0.03f });
         }
-        var land = new RiverLand(Seed, before, courses, stills, more, Worked) { seaward = Seaward, sea = sea };
+        var land = new RiverLand(Seed, before, courses, stills, more, broken ? BrokenCrag.Worked : Worked) { seaward = Seaward, sea = sea };
         var rock = new RiverWall { crag = true, foot = RockFoot - 3f, hollow = Spring + new Vector2(0f, 14f), hollowWide = 6.5f, hollowHigh = 11f, hollowDeep = 5f, seed = Seed + 50 };
-        foreach (var (e, n) in RockFront) rock.line.Add(RockAt + new Vector2(e * RockHalf.x, n * RockHalf.y));
+        foreach (var (e, n) in broken ? BrokenCrag.Before : RockFront) rock.line.Add(RockAt + new Vector2(e * RockHalf.x, n * RockHalf.y));
         rock.top = p =>
         {
-            float e = Mathf.Abs(p.x - RockAt.x) / RockHalf.x, own = RockTop(p) + 3.2f * RiverNoise.At(Seed + 46, p.x / 13f, p.y / 13f) + 1.6f * RiverNoise.At(Seed + 47, p.x / 4.1f, p.y / 4.1f);
+            float e = Mathf.Abs(p.x - RockAt.x) / RockHalf.x, own = (broken ? BrokenCrag.Top(p) : RockTop(p)) + 3.2f * RiverNoise.At(Seed + 46, p.x / 13f, p.y / 13f) + 1.6f * RiverNoise.At(Seed + 47, p.x / 4.1f, p.y / 4.1f);
             return Mathf.Max(own, land.Base(p + new Vector2(0f, 3f)) + 0.5f) - 6f * RiverNoise.Ease(0.98f, 1.08f, e);
         };
         land.walls.Add(rock);
@@ -111,7 +111,7 @@ public static class ValleyRiver
 
     static float Seaward(Vector2 p) => p.y < -330f || p.x > 420f ? 0f : RiverNoise.Ease(SeawardFrom - 22f, SeawardFrom + 4f, p.x - p.y);
 
-    static readonly Vector2 RockAt = new(127f, 259f), RockHalf = new(58f, 19f);
+    public static readonly Vector2 RockAt = new(127f, 259f), RockHalf = new(58f, 19f);
     public const float RockFoot = 41f, RockHigh = 35f, Tower = 118f, TowerHalf = 9f, TowerHigh = 19f;
 
     static float Worked(Vector2 p, float was)

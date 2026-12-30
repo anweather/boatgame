@@ -22,7 +22,7 @@ public static class Program
         if (what == "worn-valley") WornValleyTried.Run(folder, args[2..]);
         if (what == "worn-file") WornValleyTried.Keep(folder);
         if (what == "worn-rock") WornValleyTried.KeepRock(folder);
-        if (what == "worn-chokes") CleftsChoked.Write(folder, args.Length > 2 && args[2] == "flows" ? ValleyRock.Flows : ValleyRock.Mixed);
+        if (what == "worn-chokes") CleftsChoked.Write(folder, args.Length > 2 && args[2] == "flows" ? ValleyRock.Flows : ValleyRock.Broken);
         if (what == "measure") Measured.Run(folder, args[2]);
         if (what == "page") PageTold.Run(folder);
         if (what == "storm") StormTried.Run(folder, args[2], args.Length > 3 ? int.Parse(args[3]) : 0);

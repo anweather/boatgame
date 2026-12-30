@@ -108,7 +108,7 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 
-    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false, ValleyRock rock = ValleyRock.Mixed)
+    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false, ValleyRock rock = ValleyRock.Broken)
     {
         var dress = Of(IsleFileGround.Read(folder).Eased(river));
         if (worn) dress.Wear(river ? folder : null);
@@ -119,8 +119,8 @@ public sealed class ValleyIsleDress
             world.ValleyGround = under;
             return dress;
         }
-        if (worn) (under.rock, under.rockFile) = (rock, rock == ValleyRock.Mixed ? System.IO.Path.Combine(folder, WornRockKept.Name) : null);
-        var rivered = Rivered(under);
+        if (worn) (under.rock, under.rockFile) = (rock, rock == ValleyRock.Broken ? System.IO.Path.Combine(folder, WornRockKept.Name) : null);
+        var rivered = Rivered(under, worn && rock == ValleyRock.Broken);
         if (worn)
             WornValleyCliffs.ByTheRiver(rivered.land, under.Look(MadeLook.Cliff), rock);
         world.ValleyPlanted = worn ? ValleyPlanted.Hand(rivered, under, dress) : null;
@@ -128,9 +128,9 @@ public sealed class ValleyIsleDress
         return dress;
     }
 
-    static RiverLand RiverIn(IsleFileGround ground) => ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea);
+    static RiverLand RiverIn(IsleFileGround ground, bool broken = false) => ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea, broken);
 
-    public static RiverGround Rivered(IsleFileGround ground) => new RiverGround(ground, RiverIn(ground));
+    public static RiverGround Rivered(IsleFileGround ground, bool broken = false) => new RiverGround(ground, RiverIn(ground, broken));
 
     ValleyPlace Lay(int c, HashSet<string> used)
     {
