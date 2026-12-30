@@ -194,6 +194,25 @@ public class PassengerAshoreTests
     }
 
     [Test]
+    public void WhoeverComesHomeWithTheCrewIsSaidOnceAndFromWhichShore()
+    {
+        var sea = OnTheWayThere();
+        CollectionAssert.IsEmpty(sea.rule.homeAgain);
+        sea.LiesAt(Trees, AtTheTrees);
+        sea.Passes(120.0);
+        sea.Aboard();
+        sea.Passes(20.0);
+        Assert.AreEqual(PassengerIs.Aboard, sea.Weaver.at);
+        sea.AtSea();
+        sea.Passes(20.0);
+        CollectionAssert.IsEmpty(sea.rule.homeAgain, "not before they are home");
+        sea.LiesAtHome();
+        sea.Passes(60.0);
+        Assert.AreEqual(PassengerIs.Home, sea.Weaver.at);
+        CollectionAssert.AreEqual(new[] { (PassengerWords.Weaver, AtTheTrees) }, sea.rule.homeAgain);
+    }
+
+    [Test]
     public void ACrewThatLeavesWithoutThemIsCalledAfterAndTheyAreFetchedHome()
     {
         var sea = OnTheWayThere();
@@ -204,6 +223,7 @@ public class PassengerAshoreTests
         Assert.AreEqual(PassengerSays.CallsAfter, sea.Line().when);
         sea.Passes(PassengerVoyage.FetchedAfter);
         Assert.AreEqual((PassengerIs.Home, PassengerShores.Home), (sea.Weaver.at, sea.Weaver.shore));
+        CollectionAssert.AreEqual(new[] { (PassengerWords.Weaver, AtTheTrees) }, sea.rule.homeAgain, "home again, with something from there for the wall");
         sea.s.day++;
         sea.LiesAtHome();
         sea.Passes(1.0);

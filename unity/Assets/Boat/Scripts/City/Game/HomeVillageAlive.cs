@@ -79,6 +79,8 @@ public sealed class HomeVillageAlive : LiveVillage
 
     public MadeApart apart = new();
 
+    public float? wallFrom;
+
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
         this.plan = plan;
@@ -126,7 +128,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return HomePosts.Of(who, w) ?? (w == HomeWhen.Shade ? HomePosts.Of(who, HomeWhen.Noon) : null);
     }
 
-    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null, bool? firstLanding = null)
+    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null, bool? firstLanding = null, ShelfBook shelf = null)
     {
         var folk = due == null ? null : new HomeStormFolk(plan, crowd.folk.routes, due);
         float hour = (float)(crowd.folk.settings.daySeconds / 24.0);
@@ -168,6 +170,8 @@ public sealed class HomeVillageAlive : LiveVillage
         }
         if (firstLanding ?? FirstHour.On) apart.Try("who stands at the dock as the first raft comes in", () => HomeFirstLanding.Lay(plan, crowd.folk, people, day, hour));
         apart.Try("who stays out late", () => HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour));
+        shelf ??= ShelfKept.Now.book?.Invoke();
+        if (shelf != null) apart.Try("who stops at the crew's wall", () => ShelfVisits.Lay(plan, crowd.folk, people, day, hour, shelf));
         foreach (var one in people)
         {
             var door = crowd.folk.people[one.index].home.door;
@@ -177,7 +181,7 @@ public sealed class HomeVillageAlive : LiveVillage
                 folk?.Ready(one, door);
             });
         }
-        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>(), apart = apart };
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>(), apart = apart, wallAt = shelf == null || shelf.down ? null : ShelfVisits.PlaceOf(plan), wallFrom = shelf?.LookedAtFrom(day) };
     }
 
     public static float Ground(HomeVillagePlan plan, Vector2 p) => Ground(plan, p, plan.Ground(p));

@@ -71,6 +71,7 @@ public readonly struct TalkSent
             case TalkKind.Wonders: return Speech.Wonders(p, about, at, s);
             case TalkKind.Settles: return Speech.Settles(p, about, at, s);
             case TalkKind.Knows: return Speech.Knows(p, about, at, s);
+            case TalkKind.AsksOfTheWall or TalkKind.WrongOfTheWall or TalkKind.WondersAtTheWall: return Speech.OfTheWall(p, (TalkKind)kind, about, at, s);
             case TalkKind.Echo: return Speech.Echo(p, at, s);
             case TalkKind.Whose: return KnownHere.Own(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
             case TalkKind.First: return Speech.First(p, about, at, s);

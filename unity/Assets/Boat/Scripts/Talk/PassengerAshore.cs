@@ -102,7 +102,7 @@ public sealed partial class PassengerVoyage
         if (!lies)
         {
             gone += s.real;
-            if (gone > FetchedAfter) return Fetched(one, s);
+            if (gone > FetchedAfter) return Fetched(who, one, s);
             return gone > CallsAfterFor && Once(who, PassengerSays.CallsAfter, s.world);
         }
         gone = 0f;
@@ -114,10 +114,11 @@ public sealed partial class PassengerVoyage
 
     bool Once(int who, PassengerSays when, double world) => !SaidThisVoyage(who, when) && Say(who, when, PassengerTold.Everybody, world);
 
-    static bool Fetched(PassengerOne one, PassengerSeen s)
+    bool Fetched(int who, PassengerOne one, PassengerSeen s)
     {
         (one.shore, one.left, one.cameOn) = (PassengerShores.Home, true, s.day);
         (one.at, one.since) = (PassengerIs.Home, s.world);
+        homeAgain.Add((who, told.goalAt));
         return true;
     }
 

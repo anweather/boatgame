@@ -169,6 +169,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void AlongText(string text) => AlongTextRpc(text);
     public void LastBoatText(string text) => LastBoatTextRpc(text);
     public void AshoreText(string text) => AshoreTextRpc(TextPacked.Pack(text));
+    public void WallText(string text) => WallTextRpc(text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -333,6 +334,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void AshoreTextRpc(byte[] told) => AnimalsAtHand.AsTold(TextPacked.Open(told));
+
+    [Rpc(SendTo.NotServer)]
+    public void WallTextRpc(string text) => Shared.Wall.told?.Invoke(text);
 
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);

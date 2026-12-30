@@ -17,6 +17,12 @@ public static class HeldStuffs
     {
         LooseKind.Flax or LooseKind.ShelterRoll or LooseKind.RaftMat => (TouchStuff.Thatch, 3f),
         LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail or LooseKind.GuestsBundle => (TouchStuff.Cloth, 10f),
+        LooseKind.HoledFlint or LooseKind.RoofTile => (TouchStuff.Stone, 0.8f),
+        LooseKind.GlassTear => (TouchStuff.Clay, 0.3f),
+        LooseKind.ScratchedTooth or LooseKind.IceTusk => (TouchStuff.Shell, 0.8f),
+        LooseKind.LongFeather => (TouchStuff.Thatch, 0.05f),
+        LooseKind.PulleyBlock => (TouchStuff.Oak, 1.2f),
+        LooseKind.HorseShoe => (TouchStuff.Iron, 0.4f),
         LooseKind.Parcel => (TouchStuff.Cloth, 5f),
         LooseKind.RackPoles => (TouchStuff.Bamboo, 4f),
         LooseKind.Lamp => (TouchStuff.Iron, 1.1f),

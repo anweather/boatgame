@@ -28,6 +28,8 @@ public sealed partial class PassengerVoyage
         Aboard();
     }
 
+    public readonly List<(int who, Vector2 from)> homeAgain = new();
+
     public float Rough => rough;
 
     public float Quiet => quiet;
@@ -226,6 +228,7 @@ public sealed partial class PassengerVoyage
         }
         Becomes(one, told.Rests(who), s.world);
         if (came) Meets(who, one, s.world);
+        if (came && one.at == PassengerIs.Home) homeAgain.Add((who, who == PassengerWords.Weaver ? told.goalAt : s.asks[PassengerTold.KinShore(who)]));
         return true;
     }
 

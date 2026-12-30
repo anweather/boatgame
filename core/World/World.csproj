@@ -191,6 +191,7 @@
     <Compile Include="$(Game)Faces/Frights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Faces/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Finds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/FarFinds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LeadingLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LeadingPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LeadingMarks.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1699,6 +1700,12 @@
     <Compile Include="$(Game)City/Game/Deep/ThirdFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/ThirdShapes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SwumPlace.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/OurShelf.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/WallRests.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/ShelfBook.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/HomeFinds.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/ShelfKept.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/ShelfReach.cs" Link="Game/World/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownDoorsHeld.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownStruck.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TownGoodsTaken.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
@@ -1819,6 +1826,16 @@
     <Compile Include="$(Game)City/Game/IslandHomesHanded.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormComes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfAtHome.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfAfterTheStorm.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfKeeps.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfStorm.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfWays.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfWear.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfVisits.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfRules.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfWords.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/ShelfThings.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Asks/*.cs" Link="Game/Asks/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Asks/Drawn/VillageTrade.cs" Link="Game/Asks/Drawn/%(Filename)%(Extension)" />

@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class HomeIslandGround : ITestGround
 {
     public const float Span = 1740f, TreeClear = 8f;
+    public System.Func<Vector2, float> alsoBare;
     public static readonly Vector2 Corner = new(-1180f, -550f);
 
     static readonly TestPalette colours = new(new Color(0.21f, 0.36f, 0.12f), new Color(0.36f, 0.45f, 0.17f), new Color(0.6f, 0.55f, 0.34f), new Color(0.72f, 0.6f, 0.42f), new Color(0.2f, 0.34f, 0.12f), new Color(0.74f, 0.7f, 0.62f), new Color(0.7f, 0.72f, 0.58f),
@@ -131,7 +132,7 @@ public sealed class HomeIslandGround : ITestGround
         float left = Mathf.Max(0f, 1f - sand - rock), trod = 0f;
         if (off < 75f)
         {
-            float bare = Mathf.Max(HomeVillageGround.Cleared(plan, p) * (0.85f + 0.3f * fine), worn.Worn(x, z));
+            float bare = Mathf.Max(HomeVillageGround.Cleared(plan, p) * (0.85f + 0.3f * fine), Mathf.Max(worn.Worn(x, z), alsoBare == null ? 0f : alsoBare(p)));
             float shade = Mathf.Clamp01(1.25f - Vector2.Distance(p, plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)) / 11f);
             trod = Mathf.Clamp01(Mathf.Max(bare, shade * (0.55f + 0.5f * broken)));
         }

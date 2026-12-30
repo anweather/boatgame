@@ -175,6 +175,7 @@ public partial class PauseMenu
         CityDoorsTold.Kept.AnotherWorld();
         AshoreAnimals.AnotherSave();
         TrailedLines.AllIn();
+        ShelfKept.Now.loaded = save.wall;
         FairPlace.Opened();
         KeptText.Shores.Loaded = save.shores;
         KeptText.FarTowns.Loaded = save.farTowns;

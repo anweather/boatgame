@@ -71,10 +71,11 @@ public sealed class LooseInPlay : ILooseRule
 
     static void Lies(SharedThing t, Loose x, LooseThings things)
     {
-        var (at, half) = (x.transform.position, Half(x));
+        var (at, half) = (LooseThings.RestsAt(x).at, Half(x));
         (t.a, t.b, t.slot) = (at - half, at + half, x.Slot);
         t.place = x.State is LooseState.Free or LooseState.Thrown or LooseState.Held ? ThingPlace.None : (ThingPlace)(int)x.State;
         (t.on, t.local, t.turn) = things.OnBoat(x);
+        if (x.State == LooseState.Stood && WallRests.Laid(x.Slot)) t.turn = LooseThings.RestsAt(x).turn;
     }
 
     public void Reads(LooseThings things, double now)

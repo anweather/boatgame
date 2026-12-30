@@ -135,6 +135,22 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   saved, `LastBoatSigns` and `LastBoatVoice` his light, paddle and calls, `LastBoatHome` home that evening (Neth away, Zer's lamp and lantern, the walk home, his seat in the canoe), `LastBoatInPlay` the thin half, which also steps the night that waits
   (`Sky/NightWaits`), the hens' too. Prove it: `core/Tests.Integration.Islands/LastBoatTests`, `core/Tests.Islandmaker/NightWaitsTests`, `DaysAfterTests` beside the first; `first-hour <world> boat`, `boats`, `slow`, `boat-seen`, `ways`, `after`; after changing the rule `node tools/last-boat-page/make.mjs`, whose test holds the page to it.
 
+## The crew's wall (`-our-shelf`, off; `docs/work/reviews/the-shelf-at-home/` and `-second/`; compiled, never seen in Unity)
+
+- **Plain:** `Land/WallRests` (where a thing goes and rests, in the wall's own frame), `Land/ShelfBook` (what is told and saved), `Land/ShelfReach` (a hand to the peg and back, second by second), `ShelfAtHome` (where it stands, `LightByDay`, its recipe in steps, its
+  solids), `ShelfVisits` (who stops, and the errands, laid into the day over any village's `ShelfWays`), `ShelfRules` (what the keeper decides), `ShelfWords`, `Talk/ShelfTalk`, `ShelfThings` (all of it as one mesh a look), `ShelfWear` (the ground before it).
+  Through the great storm and the move: `ShelfStorm` (the wreck, where each thing falls), `ShelfAfterTheStorm`, `ShelfKeeps` (the mats, the new home's wall and its steps). **Thin:** `OurShelfInPlay`, `OurShelfMoves`, `OurShelfShown`, `ShelfFindsInPlay` (stones, the hat,
+  `FarFinds`), `Land/LooseThingsOnTheWall`, `Land/Raising/WornMore`. They meet in `Land/ShelfKept`.
+- **A thing on it is an ordinary loose thing:** `LooseState.Stood` with `WallRests.Slot`; `Loose.OnTheWall` is where it rests (for each of the three slots below), also while somebody of home has it in the hand, so ask `LooseThings.RestsAt`, never its transform. Two more slots of the same kind say all the rest, so
+  that a save and a friend need nothing new: `WallRests.Lies` (as the storm laid it) and `WallRests.Saved` (home's people keep it, and hang it as soon as there is a wall).
+- **What stands is worked out, never told:** the wreck from `StormOverHome` and the clock, the new wall from the deeds (`ShelfKeeps.StepOf`). `OurShelfInPlay.Now` is the one wall there is now, or none.
+- **The day is laid again when the wall's `Stamp` changes** (an errand, the first thing there, the storm): what is laid must begin later than the moment that changed it, or somebody jumps. Errands of a day stay in the list till the day is over, for the same reason.
+- **A hand of home's people:** `VillagePeople.NowOf` asks `ShelfKept.Now.asks` (through `ShelfVisits.Reaches`); `LiveNow.reaches` and `reached` are laid by `People/PersonReach`. Any other rule may use the two.
+- **A new `LooseKind`** needs its size and way in `WallRests` (`WallRestsTests` fails without), a name in `ShelfWords`, and its parts in `ShelfThings` if it is to be drawn with the others. A thing of a far shore: a row in `LandPlan/FarFinds`, a shape in `FarFindPieces`, and
+  for a great city its name in `CityKind.lying`.
+- **Somebody of home back from a voyage:** `ShelfKept.Now.cameHome?.Invoke(<HomeCast index>, <the shore's place in the world>)` and they hang up one thing from there themselves. Nobody calls it yet (`-somebody-comes` is on its own branch).
+- **Prove a change:** `core/Tests.Land/WallRestsTests`, `core/Tests.Integration.Islands/ShelfAtHomeTests` and `ShelfInTheStormTests`, `core/Tests.Islandmaker/ShelfTalkTests`; `our-shelf where|map|day|new|words` (`core/Experiments/OurShelf`); pictures: `BENCH_WALL` on the kit bench.
+
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
 - **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and

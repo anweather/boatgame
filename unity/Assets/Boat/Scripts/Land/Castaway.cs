@@ -239,6 +239,7 @@ public class Castaway : MonoBehaviour
                 MastBrokeAt = GameClock.World;
                 MastBrokeFrom = dock;
             }
+            else if (Keeper && OurShelf.On && LooseThings.Instance != null) LooseThings.Instance.TheOldMast(raft);
             Debug.Log(string.Format(inv, "MAST {0} at {1:0.00} s of the world's clock, the raft {2:0.0} m from the dock's head", mastWas ? "the mast broke" : "a mast stepped again", GameClock.World, dock));
         }
         sky.breezeToward = FairToward.sqrMagnitude > 0.01f && !Breezing ? FairToward : plan.villageWay;

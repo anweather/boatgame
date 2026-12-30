@@ -77,6 +77,8 @@ public struct LiveNow
     public LiveStay stay;
     public Quaternion tipped;
     public Vector2 bends;
+    public Vector3 reaches;
+    public float reached;
 
     public readonly bool KeepsHold => was != null && act != null && was.thing == act.thing && act.thing == PersonThing.FirePot;
 

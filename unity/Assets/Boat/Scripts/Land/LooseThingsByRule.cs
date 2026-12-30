@@ -145,6 +145,7 @@ public partial class LooseThings
 
     void InTheAirOrAHand(Loose x)
     {
+        x.OnTheWall = null;
         heldOff.Remove(x.Id);
         OffBoat(x);
         if (x.IsTimber) Untow(x);

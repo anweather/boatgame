@@ -164,6 +164,7 @@ public partial class LooseThings : MonoBehaviour
         if (!free || x.Pinned) return;
         LampFallsFrom(x);
         OffBoat(x);
+        x.OnTheWall = null;
         x.State = LooseState.Held;
         x.Who = who;
         x.Hand = hand;
@@ -174,6 +175,7 @@ public partial class LooseThings : MonoBehaviour
     public void DropAt(Loose x, Vector3 at, Quaternion turn, Vector3 going)
     {
         if (x == null || x.State == LooseState.Used) return;
+        x.OnTheWall = null;
         heldOff.Remove(x.Id);
         OffBoat(x);
         if (x.IsTimber) Untow(x);
@@ -391,6 +393,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Lamp => FirstLamp.High * 0.4f,
         LooseKind.BlueKite => CarriedParts.ReelThick * 0.5f,
         LooseKind.SaltCake => CarriedParts.SaltHigh * 0.5f,
+        >= LooseKind.Hat and <= LooseKind.IceTusk => HomeFinds.Lies(x.Kind),
         LooseKind.MarkPole => LeadingMarks.PoleThick * 0.5f,
         LooseKind.MarkStone => LeadingMarks.StoneHigh * 0.5f,
         LooseKind.Bucket or LooseKind.Basket or LooseKind.Egg => Pails.Lies(x.Kind),
@@ -447,6 +450,7 @@ public partial class LooseThings : MonoBehaviour
 
     public void TakeLocally(Loose x, int hand)
     {
+        x.OnTheWall = null;
         x.State = LooseState.Held;
         x.Who = Me;
         x.Hand = hand;
@@ -581,7 +585,7 @@ public partial class LooseThings : MonoBehaviour
                 Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} out in the water at {1:0.0} s of the world's clock ({2})", x.Id, GameClock.World, x.State));
                 continue;
             }
-            if (t.Flame > 0f)
+            if (t.Flame > 0f && (x.OnTheWall == null || x.Slot != WallRests.Slot))
             {
                 if (sky.Here && GameClock.Now >= t.RainNext)
                 {

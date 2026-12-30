@@ -176,6 +176,9 @@ public sealed partial class PassengerInPlay : MonoBehaviour
         if (gone) seen.atShore = PassengerShores.Nowhere;
         bool did = rule.Step(seen) | (gone && rule.TheVillageHasGone(seen.world));
         did |= Found();
+        foreach (var (who, from) in rule.homeAgain)
+            if (PassengerTold.OwnShore(who) == PassengerShores.Home) ShelfKept.Now.cameHome?.Invoke(PassengersKept.IndexOf(who), from);
+        rule.homeAgain.Clear();
         if (did)
         {
             changed = true;

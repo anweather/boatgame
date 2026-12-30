@@ -89,6 +89,7 @@ public interface ISharedWorld
     void AlongText(string text);
     void LastBoatText(string text);
     void AshoreText(string text);
+    void WallText(string text);
 }
 
 public sealed class Alone : ISharedWorld
@@ -169,6 +170,7 @@ public sealed class Alone : ISharedWorld
     public void AlongText(string text) { }
     public void LastBoatText(string text) { }
     public void AshoreText(string text) { }
+    public void WallText(string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }
@@ -250,7 +252,7 @@ public static class Shared
     public static readonly BetweenHeard Between = new();
     public static readonly BridgesSaid Bridges = new();
     public static readonly TownSaid Town = new();
-    public static readonly SeaLionTold SeaLion = new(), Hens = new(), Along = new(), LateBoat = new();
+    public static readonly SeaLionTold SeaLion = new(), Hens = new(), Along = new(), LateBoat = new(), Wall = new();
     public static System.Action<float[]> BasketTold;
     public static System.Action<int, int, int> BasketAsked;
     public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;

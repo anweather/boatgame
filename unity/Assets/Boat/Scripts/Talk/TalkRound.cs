@@ -19,6 +19,7 @@ public sealed class TalkRound : IRemembersTime
     readonly HowTimePasses passes;
     readonly SaidOfTheBoard aboutTheBoard;
     readonly HomeAgain homeAgain;
+    readonly ShelfTalk ofTheWall;
     SpokenWhen when;
     TalkMemory memory = new();
     bool wentBack;
@@ -43,6 +44,7 @@ public sealed class TalkRound : IRemembersTime
         aboutTheBoard = new SaidOfTheBoard(folk, this.settings);
         passes = new HowTimePasses(folk, this.settings);
         homeAgain = new HomeAgain(folk, this.settings, aboutTheBoard);
+        ofTheWall = new ShelfTalk(folk, this.settings, aboutTheBoard);
         talkers = new Talker[folk.people.Count];
         Fresh();
         WentBack.Tells(this);
@@ -233,7 +235,7 @@ public sealed class TalkRound : IRemembersTime
         if (!anyTalk && aboutTheBoard.Says(now, stands, hearers, sent) is { } spoken) lastCall = now + Murmur.Seconds(Murmur.Said(spoken));
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
         if (!anyTalk && saysHowTimePasses && !NeverTalked && now - lastCall >= settings.callGapSeconds && passes.Says(now, hearers, h => aboutTheBoard.GrownNearest(h, stands, settings.callMetres), talkers, book, when, sent)) lastCall = now;
-        if (!anyTalk && !homeAgain.Says(now, stands, hearers, book, when, ref lastCall, sent) && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
+        if (!anyTalk && !homeAgain.Says(now, stands, hearers, book, when, ref lastCall, sent) && !(echo.who < 0 && ofTheWall.Says(now, stands, hearers, when, ref lastCall, sent)) && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;
     }
 
@@ -251,13 +253,7 @@ public sealed class TalkRound : IRemembersTime
 
     public bool NeverTalked => book != null && !EverTalked();
 
-    bool EverTalked()
-    {
-        keys ??= folk.people.ConvertAll(OwnWords.KeyOf).ToArray();
-        for (int i = 0; i < keys.Length; i++)
-            if (folk.people[i].age != AgeBand.Child && book.DaysTalked(keys[i]) > 0) return true;
-        return false;
-    }
+    bool EverTalked() => book.TalkedWithAnyGrownOf(folk, keys ??= folk.people.ConvertAll(OwnWords.KeyOf).ToArray());
 
     void MeetsFirst(IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)
     {

@@ -80,6 +80,7 @@ public partial class PauseMenu
             between = KeptText.Between.Saved,
             seaLion = SeaLionKept.Now.Saved,
             hens = HensKept.Now.Saved,
+            wall = ShelfKept.Now.Saved,
             lastBoat = LastBoatKept.Now.Saved,
             along = PassengersKept.Now.Saved,
             shores = KeptText.Shores.Saved,

@@ -128,7 +128,7 @@ const KeptScenes = 24;
 const switches = (process.env.BENCH_SWITCHES ?? '').split(' ').filter(Boolean);
 
 function keptScene(t, dll, folder, asked) {
-  const name = createHash('sha1').update(JSON.stringify([asked, process.env.BENCH_ROCK_OVER, process.env.BENCH_WING, process.env.BENCH_SHADE_SUN, process.env.BENCH_CLOTHES, process.env.BENCH_SHOWER, process.env.BENCH_SHOWER_ENDS, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
+  const name = createHash('sha1').update(JSON.stringify([asked, Object.entries(process.env).filter(([k]) => k.startsWith('BENCH_') && k !== 'BENCH_LIES').sort(), statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
   if (!existsSync(join(kept, 'whole'))) {
     const making = `${kept}-${process.pid}`;
     run(t.dotnet, [dll, making, ...asked], t.env);

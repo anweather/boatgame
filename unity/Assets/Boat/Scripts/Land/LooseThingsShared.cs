@@ -15,11 +15,12 @@ public struct LooseShared : System.IEquatable<LooseShared>
 
 public partial class LooseThings
 {
-    public static float MarkOf(Loose x) => x.IsPail ? x.Full : x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f;
+    public static float MarkOf(Loose x) => x.IsPail ? x.Full : x.Kind == LooseKind.ShoreStone ? x.Mark : x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f;
 
     public static void Marks(Loose x, float mark)
     {
         if (x.IsPail) x.Full = mark;
+        else if (x.Kind == LooseKind.ShoreStone) LooksLike(x, mark);
         else if (x.TryGetComponent(out Torch torch)) torch.Flame = mark;
         else if (x.TryGetComponent(out LidLamp lamp)) lamp.Follow(mark);
     }
@@ -34,7 +35,7 @@ public partial class LooseThings
         return new LooseShared
         {
             id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
-            at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
+            at = aboard ? x.transform.localPosition : RestsAt(x).at, turn = aboard ? x.transform.localRotation : RestsAt(x).turn,
             flame = MarkOf(x),
         };
     }
@@ -96,6 +97,7 @@ public partial class LooseThings
             x.transform.localRotation = sh.turn;
             return;
         }
+        if (state != LooseState.Stood || !WallRests.Laid(sh.slot)) x.OnTheWall = null;
         OffBoat(x);
         if (state == LooseState.Hung)
         {
@@ -106,6 +108,11 @@ public partial class LooseThings
         }
         if (state == LooseState.Stood)
         {
+            if (WallRests.Laid(sh.slot))
+            {
+                LaidJust(x, sh.slot, sh.at, sh.turn);
+                return;
+            }
             Settle(x);
             x.transform.SetPositionAndRotation(sh.at, sh.turn);
             return;
@@ -166,11 +173,12 @@ public partial class LooseThings
             saved.Add(new LooseSaved
             {
                 kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
-                at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
+                at = aboard ? x.transform.localPosition : RestsAt(x).at, turn = aboard ? x.transform.localRotation : RestsAt(x).turn,
                 flame = MarkOf(x),
                 boat = aboard ? boat ?? "" : "",
                 gotAt = x.GotAt,
                 wet = x.Wet,
+                takenUp = x.From,
             });
         }
         return saved;
@@ -198,13 +206,14 @@ public partial class LooseThings
             Marks(x, x.IsLidLamp ? s.flame : Mathf.Clamp01(s.flame));
             if (s.gotAt > 0.0) x.GotAt = s.gotAt;
             x.Wet = s.wet;
+            x.From = s.takenUp ?? "";
             if (s.state == (int)LooseState.Towed && x.IsTimber)
             {
                 DropAt(x, s.at, s.turn, Vector3.zero);
                 if (!LandFaces.Gone(raft)) TowBy(x, raft);
             }
             else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is ILandBoat on) PutAboard(x, on, s.at, s.turn);
-            else if (s.state == (int)LooseState.Stood && x.StandsUp)
+            else if (s.state == (int)LooseState.Stood && (x.StandsUp || WallRests.Laid(s.slot)))
             {
                 Stand(x, s.slot, s.at, s.turn);
                 x.Moved = s.moved;

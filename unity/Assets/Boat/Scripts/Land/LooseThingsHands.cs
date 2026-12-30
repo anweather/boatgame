@@ -234,6 +234,7 @@ public partial class LooseThings
         if (x.IsTorch && TorchPlaceLooked(s, eye) is >= 0 and var stand)
             return new Put { goes = Goes.Stands, slot = stand, at = Torches.PlaceAt(stand), turn = Torches.PlaceTurn(stand) };
         if (LampHangs(s, eye, x) is { } hung) return hung;
+        if (OnOurWall(s, eye, x) is { } wall) return wall;
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
         {
@@ -548,6 +549,7 @@ public partial class LooseThings
         lying = null;
         if (CoconutsLying.Looked(eye, reach, out var nut, out at)) lying = nut;
         else if (finds != null && finds.Looked(eye, reach, out var left, out at)) lying = left;
+        else if (stonesLying != null && stonesLying(eye, reach) is { } stone) (lying, at) = stone;
         return lying != null;
     }
 
