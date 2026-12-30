@@ -50,6 +50,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
     readonly NetworkVariable<long> islands = new();
     long islandsFollowed;
+    readonly ToldOnce islandsTold = new();
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<double> smallGust = new(double.NaN);
@@ -561,6 +562,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public override void OnNetworkSpawn()
     {
         if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
+        islandsTold.Joined();
         if (!IsServer) StartCoroutine(JoiningPlanned());
         if (!IsServer) IceAskRpc();
     }
@@ -793,11 +795,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             }
             return;
         }
-        if (islands.Value != 0 && islands.Value != islandsFollowed && Shared.IslandsFollow != null)
-        {
-            islandsFollowed = islands.Value;
-            Shared.IslandsFollow(islands.Value);
-        }
+        if (islands.Value != 0 && Shared.IslandsFollow != null && islandsTold.New(islands.Value != islandsFollowed)) Shared.IslandsFollow(islandsFollowed = islands.Value);
         if (cast != null && (raftParts.Value & 512) != 0) cast.FairWindFollow(breezeUntil.Value, fairToward.Value);
         if (cast != null && (raftParts.Value & 512) != 0)
         {

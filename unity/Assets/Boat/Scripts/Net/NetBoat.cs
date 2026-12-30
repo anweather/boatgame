@@ -19,6 +19,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     Unity.Collections.FixedString512Bytes storyShown;
+    readonly ToldOnce storyTold = new();
     readonly NetworkVariable<Unity.Collections.FixedString512Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> anchor = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> cone = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -76,6 +77,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     public override void OnNetworkSpawn()
     {
         HeardAll();
+        storyTold.Joined();
+        splitShown = SplitMasts.Of(Boat.Step?.Sails);
         Boat.remote = !IsOwner || Asleep;
         HoldStillWhenRunElsewhere();
     }
@@ -302,7 +305,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Sharing.ShowRailPeg(railPeg.Value);
         b.Sharing.ShowBatten(battened.Value);
         b.Sharing.ShowOrder(orders.Value);
-        if (story.Value.Length > 0 && !story.Value.Equals(storyShown)) b.Sharing.ShowStory((storyShown = story.Value).ToString());
+        if (story.Value.Length > 0 && storyTold.New(!story.Value.Equals(storyShown))) b.Sharing.ShowStory((storyShown = story.Value).ToString());
         if (b.Harpoon.Fitted) b.Harpoon.ShowShared(harpoon.Value, harpoonAim.Value);
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
