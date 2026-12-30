@@ -261,6 +261,7 @@ City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
 City/Scene/LayingPace.cs
+City/Scene/SailInWait.cs
 City/Scene/TownCorner.cs
 City/Scene/TownHours.cs
 City/Scene/TownLeaves.cs

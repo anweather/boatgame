@@ -960,7 +960,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   Debug page's "Sail in to ..." row (the host or alone; in a game begun aboard it begins the start first) or
   `-sail-in <theme>:<seed>` at the start (`CitiesInWorld.SailIn`): every machine started so puts its world's islands and
   sky on that seed (one started without takes the host's, C77, below), then the host jumps the crew and the raft as the start's other jumps
-  (`Castaway.SkipTo`; each crew machine follows the jump, `NET WARPED`) 3 km off the city's island, waits for its plan, and jumps them five minutes' sail off its quay's end with a fair
+  (`Castaway.SkipTo`; each crew machine follows the jump, `NET WARPED`) just off the city's island, waits until the whole city is drawn there (`SailInWait`, #1820: "Rik is being made" on the host's screen, given up after 300 s), and jumps them five minutes' sail off its quay's end with a fair
   wind (C71, below; C68 jumped them 600 m off on the bearing nearest 15 degrees off dead before the wind the sea had there,
   `CityApproach.Find`, after `WindSettles`, and found no way in at Mawas and no wind at Rik); the sail set, heading at the quay. Start files in the build:
   `Start aboard five minutes off Mawas.bat` (`-made-islands -aboard -sail-in bone:13`), `Start aboard off Rik.bat`
