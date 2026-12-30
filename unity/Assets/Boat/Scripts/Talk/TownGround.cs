@@ -93,7 +93,7 @@ public sealed class TownGround
     public Vector2 origin;
     public int across, up;
     public bool[] dry;
-    public System.Predicate<Vector2> boards;
+    public System.Predicate<Vector2> boards, stands;
 
     public void Lattice(Vector2 lo, Vector2 hi)
     {

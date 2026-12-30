@@ -1,0 +1,19 @@
+{
+ "brief": 570,
+ "branch": "feature/1794-giant-third",
+ "ready": true,
+ "page": null,
+ "look": ["from-the-sea-low-sun.jpg", "the-seat.jpg", "round-the-bay.jpg"],
+ "wrong": [
+  "nothing was seen or timed in Unity",
+  "from the seat the head is small at the eye's normal width: one may sit there and see only a hill",
+  "the lid's lower edge is a little jagged, for the ground's grid is 4 m",
+  "a boat deep in the bay may find the same folds before landing",
+  "eight or ten people at the landing still crouch with nothing before them; its new things are not solid"
+ ],
+ "next": [
+  "one start on the PC with -land-first -life-first -gravel-streams -island-plants -city-clothes: in from the south, the landing with the frame, the seat on the south spit at evening",
+  "bodies for the beam and stalls; a path or a person that leads to the seat; the water's edge of the other eight cities"
+ ],
+ "ask": "Should anything lead a crew to the seat on the south spit, or is it for whoever wanders there?"
+}

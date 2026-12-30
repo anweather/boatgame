@@ -127,6 +127,7 @@ public sealed class CityPeopleFace : ICityPeople
             SquaresTold.To(town, squares);
             if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
             var folk = new Folk(town);
+            LandingWorkTold.To(folk, plan, shape);
             var made = new CityCrowd(folk);
             var over = SkyOf(skies, centre, day);
             made.Day(day, over);

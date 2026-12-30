@@ -357,6 +357,7 @@ City/Game/HomeVillageRoofs.cs
 City/Game/HomeVillageSolids.cs
 City/Game/HomesTalk.cs
 City/Game/InTurns.cs
+City/Game/LandingWorkTold.cs
 City/Game/LiveVillage.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
@@ -940,6 +941,8 @@ IslandMaker/City/KitHousehold.cs
 IslandMaker/City/KitHullLines.cs
 IslandMaker/City/KitLikeness.cs
 IslandMaker/City/KitWorkshop.cs
+IslandMaker/City/LandingKit.cs
+IslandMaker/City/LandingUse.cs
 IslandMaker/City/LitRoom.cs
 IslandMaker/City/NearVillage/NearIsleFinds.cs
 IslandMaker/City/NearVillage/NearKept.cs
@@ -1303,6 +1306,7 @@ IslandMaker/Sights.cs
 IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
 IslandMaker/SleepingBody.cs
+IslandMaker/SleepingFolds.cs
 IslandMaker/SleepingHill/HillCape.cs
 IslandMaker/SleepingHill/HillSigns.cs
 IslandMaker/SleepingHill/SleepingHill.cs

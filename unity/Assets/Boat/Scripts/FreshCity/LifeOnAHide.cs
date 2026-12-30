@@ -50,8 +50,10 @@ public sealed class LifeOnAHide : LandLife
     {
         if (l.own.v[c] > WarmFrom) return Grows.Bare;
         var p = l.Land.At(c);
+        if (SleepingFolds.Holds(l.read.land.shape.recipe, p)) return l.read.slope.v[c] > ManeSlope ? Grows.Reed : Grows.Scrub;
         if (l.read.slope.v[c] > ManeSlope && SleepingBody.OnTheMane(l.read.land.shape.recipe, p)) return Grows.Reed;
         if (l.read.slope.v[c] > FlankSlope) return Grows.Bare;
+        if (SleepingFolds.KeptLow(l.read.land.shape.recipe, p)) return Grows.Meadow;
         float thicket = GrownLand.Drift(l.Seed + 3, p, 46f) * 0.6f + 0.2f + Mathf.Clamp01(-l.read.ridge.v[c] / 6f) * 0.2f + l.read.shelter.v[c] * 0.22f - l.herds.v[c] * 0.16f - l.salt.v[c] * 0.1f;
         return thicket > ThicketFrom ? Grows.Wood : thicket > YoungFrom ? Grows.Scrub : Grows.Meadow;
     }

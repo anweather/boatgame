@@ -12,7 +12,8 @@ public sealed class YardGround
     public readonly Func<Vector2, float> height;
     public float ledge = Ledge, climbs = 1.3f;
     readonly bool[] shut;
-    readonly float[] heights;
+    readonly float[] heights, under;
+    readonly byte[] ledges;
 
     public YardGround(Vector2 low, Vector2 high, Func<Vector2, float> height, Func<Vector2, bool> closed)
     {
@@ -22,15 +23,59 @@ public sealed class YardGround
         deep = Mathf.CeilToInt((high.y - low.y) / Cell) + 1;
         shut = new bool[wide * deep];
         heights = new float[shut.Length];
+        under = new float[shut.Length];
+        ledges = new byte[shut.Length];
         System.Threading.Tasks.Parallel.For(0, deep, y =>
         {
             for (int k = y * wide; k < (y + 1) * wide; k++)
             {
                 shut[k] = closed(Of(k));
                 heights[k] = shut[k] ? 0f : height(Of(k));
+                under[k] = shut[k] ? float.NaN : heights[k];
             }
         });
     }
+
+    YardGround(Vector2 low, int wide, int deep, Func<Vector2, float> height, float[] under)
+    {
+        (this.low, this.wide, this.deep, this.height, this.under) = (low, wide, deep, height, under);
+        shut = new bool[under.Length];
+        heights = new float[under.Length];
+        ledges = new byte[under.Length];
+    }
+
+    public static (YardGround big, YardGround small) OfOneGround(Vector2 low, Vector2 high, Func<Vector2, float> height, Func<Vector2, float> earth, Func<Vector2, float, float> over, Func<Vector2, float, bool, bool> closed)
+    {
+        int wide = Mathf.CeilToInt((high.x - low.x) / Cell) + 1, deep = Mathf.CeilToInt((high.y - low.y) / Cell) + 1;
+        var under = new float[wide * deep];
+        YardGround big = new(low, wide, deep, height, under), small = new(low, wide, deep, height, under);
+        System.Threading.Tasks.Parallel.For(0, deep, y =>
+        {
+            for (int k = y * wide; k < (y + 1) * wide; k++)
+            {
+                var p = big.Of(k);
+                float bare = earth(p);
+                under[k] = over(p, bare);
+                big.shut[k] = closed(p, bare, false);
+                small.shut[k] = closed(p, bare, true);
+                big.heights[k] = big.shut[k] ? 0f : under[k];
+                small.heights[k] = small.shut[k] ? 0f : under[k];
+            }
+        });
+        return (big, small);
+    }
+
+    YardGround(YardGround of, float ledge, float climbs)
+    {
+        (low, wide, deep, height, shut, heights, under, ledges) = (of.low, of.wide, of.deep, of.height, of.shut, of.heights, of.under, of.ledges);
+        (this.ledge, this.climbs) = (ledge, climbs);
+    }
+
+    public YardGround Climbed(float ledge, float climbs) => new(this, ledge, climbs);
+
+    public bool Within(Vector2 p) => At(p) >= 0;
+
+    public Vector2? SquareAt(Vector2 p) => At(p) is >= 0 and var k && !shut[k] ? Of(k) : null;
 
     Vector2 Of(int k) => low + new Vector2(k % wide, k / wide) * Cell;
 
@@ -71,23 +116,35 @@ public sealed class YardGround
     public const float Hops = 0.6f;
     const float Looks = 0.04f;
 
+    float Under(int k) => float.IsNaN(under[k]) ? under[k] = height(Of(k)) : under[k];
+
     bool ByALedge(int at)
+    {
+        if (ledges[at] == 0) ledges[at] = (byte)(HasALedge(at) ? 2 : 1);
+        return ledges[at] == 2;
+    }
+
+    bool HasALedge(int at)
     {
         int x = at % wide, y = at / wide;
         for (int k = 0; k < 8; k++)
-            if (x + Dx[k] is var i && y + Dy[k] is var j && i >= 0 && j >= 0 && i < wide && j < deep && Mathf.Abs(height(Of(j * wide + i)) - height(Of(at))) > Ledge) return true;
+            if (x + Dx[k] is var i && y + Dy[k] is var j && i >= 0 && j >= 0 && i < wide && j < deep && Mathf.Abs(Under(j * wide + i) - Under(at)) > Ledge) return true;
         return false;
     }
 
     bool ThroughAStep(Vector2 a, Vector2 b, float most)
     {
-        float from = height(a), to = height(b);
-        if (Mathf.Abs(to - from) > most && (b - a).magnitude <= Cell * 1.5f) return true;
         int parts = Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f)), looks = Mathf.CeilToInt(Cell * 0.5f / Looks);
-        for (int k = 0; k < parts; k++)
+        float from = float.NaN, to = float.NaN;
+        for (int k = 0; k <= parts; k++)
         {
-            if (At(Vector2.Lerp(a, b, k / (float)parts)) is var at && (at < 0 || !ByALedge(at))) continue;
-            for (int s = 0; s <= looks; s++)
+            if (At(Vector2.Lerp(a, b, k / (float)Mathf.Max(1, parts))) is var at && (at < 0 || !ByALedge(at))) continue;
+            if (float.IsNaN(from))
+            {
+                (from, to) = (height(a), height(b));
+                if (Mathf.Abs(to - from) > most && (b - a).magnitude <= Cell * 1.5f) return true;
+            }
+            for (int s = 0; k < parts && s <= looks; s++)
                 if ((k + s / (float)looks) / parts is var share && Mathf.Abs(height(Vector2.Lerp(a, b, share)) - Mathf.Lerp(from, to, share)) > most) return true;
         }
         return false;
@@ -140,10 +197,15 @@ public sealed class YardGround
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1 }, Dy = { 0, 0, 1, -1, 1, -1, 1, -1 };
 
-    public List<Vector2> Way(Vector2 from, Vector2 to, float hops = Hops)
+    public List<Vector2> Way(Vector2 from, Vector2 to, float hops = Hops) => Way(from, to, hops, out _);
+
+    public List<Vector2> Way(Vector2 from, Vector2 to, float hops, out bool hopsTooHigh)
     {
         var way = Way(from, to, false);
-        return way != null && ThroughAStep(way, hops) ? Way(from, to, true) ?? way : way;
+        hopsTooHigh = way != null && ThroughAStep(way, hops);
+        if (!hopsTooHigh || Way(from, to, true) is not { } round) return way;
+        hopsTooHigh = ThroughAStep(round, hops);
+        return round;
     }
 
     List<Vector2> Way(Vector2 from, Vector2 to, bool roundCorners)
