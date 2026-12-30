@@ -349,6 +349,13 @@ City/Game/HomeVillageRoofs.cs
 City/Game/HomeVillageSolids.cs
 City/Game/HomesTalk.cs
 City/Game/InTurns.cs
+City/Game/LastBoat/LastBoat.cs
+City/Game/LastBoat/LastBoatKept.cs
+City/Game/LastBoat/LastBoatSaid.cs
+City/Game/LastBoat/LastBoatSigns.cs
+City/Game/LastBoat/LastBoatSwitch.cs
+City/Game/LastBoat/LastBoatVoice.cs
+City/Game/LastBoat/LastBoatWater.cs
 City/Game/LiveVillage.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
@@ -2209,6 +2216,7 @@ Sky/MountainCloud.cs
 Sky/NightClouds.cs
 Sky/NightEye.cs
 Sky/NightStars.cs
+Sky/NightWaits.cs
 Sky/PaceKept.cs
 Sky/PictureGrows.cs
 Sky/PictureRungs.cs

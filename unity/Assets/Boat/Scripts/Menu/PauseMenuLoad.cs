@@ -141,7 +141,7 @@ public partial class PauseMenu
         float shift = FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits);
         yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, shift), "loading a save");
         GameClock.MoveWorldTo(save.world);
-        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits) = (shift, 0f);
+        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits, theSky.InScene.NightWaits) = (shift, 0f, 0f);
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
@@ -157,6 +157,7 @@ public partial class PauseMenu
         Shared.Between.loaded = save.between;
         SeaLionKept.Now.loaded = save.seaLion;
         HensKept.Now.loaded = save.hens;
+        LastBoatKept.Now.loaded = save.lastBoat;
         FairPlace.Opened();
         ShoresKept.Loaded = save.shores;
         FarTownsKept.Loaded = save.farTowns;

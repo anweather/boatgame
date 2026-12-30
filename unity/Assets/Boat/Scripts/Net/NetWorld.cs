@@ -37,7 +37,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<double> hostHeard = new();
     readonly HostClockFollow following = new();
     readonly NetworkVariable<double> worldAhead = new();
-    readonly NetworkVariable<float> hourShift = new(), dayWaits = new();
+    readonly NetworkVariable<float> hourShift = new(), dayWaits = new(), nightWaits = new();
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
     readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
@@ -162,6 +162,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void BridgeHand(int gate, int hands) => BridgeHandRpc(gate, hands);
     public void SeaLionText(string text) => SeaLionTextRpc(text);
     public void HensText(string text) => HensTextRpc(text);
+
+    public void LastBoatText(string text) => LastBoatTextRpc(text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -317,6 +319,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void HensTextRpc(string text) => Shared.Hens.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void LastBoatTextRpc(string text) => Shared.LateBoat.told?.Invoke(text);
 
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
@@ -780,6 +785,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             {
                 if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
                 if (dayWaits.Value != sky.DayWaits) dayWaits.Value = sky.DayWaits;
+                if (nightWaits.Value != sky.NightWaits) nightWaits.Value = sky.NightWaits;
                 var next = new HourNext { to = sky.NextShift.to, at = sky.NextShift.at };
                 if (!hourNext.Value.Equals(next)) hourNext.Value = next;
                 if (byHand.Value == sky.driveSea) byHand.Value = !sky.driveSea;
@@ -820,6 +826,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         {
             sky.HourShift = hourShift.Value;
             sky.DayWaits = dayWaits.Value;
+            sky.NightWaits = nightWaits.Value;
             sky.ShiftTo(hourNext.Value.to, hourNext.Value.at);
             sky.driveSea = !byHand.Value;
         }

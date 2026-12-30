@@ -99,7 +99,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float DayWaits { get; set; }
 
-    public double Days => Pace.Settings.Days(GameClock.World, Shift + DayWaits);
+    public float NightWaits { get; set; }
+
+    float Waits => DayWaits + NightWaits;
+
+    public double Days => Pace.Settings.Days(GameClock.World, Shift + Waits);
 
     public Vector2 PlaceHere => World.InScene(placeHere);
 
@@ -593,7 +597,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
-        if (FirstDayWaiting && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + DayWaits) / 24.0, Pace.Settings[SunPace.NightPace]));
+        if ((FirstDayWaiting || NightWaits != 0f) && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + Waits) / 24.0, Pace.Settings[SunPace.NightPace]));
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
@@ -873,7 +877,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + DayWaits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + Waits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 

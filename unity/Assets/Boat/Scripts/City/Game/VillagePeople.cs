@@ -63,6 +63,7 @@ public class VillagePeople : MonoBehaviour
         public Vector3[] clock;
         public Beasts herd;
         public BeastsDrawn beasts;
+        public LastBoatHome lastBoat;
     }
 
     static List<LivePost> Stools(VillageLife life)
@@ -116,6 +117,7 @@ public class VillagePeople : MonoBehaviour
         if (IsHome) Home = default;
         made?.talk?.Dispose();
         made?.beasts?.Dispose();
+        lastBoat?.Dispose();
         if (ownBeastLook != null) Destroy(ownBeastLook);
         drawn?.Dispose();
         foreach (var b in bodiesNear.Values) b.Dispose();
@@ -128,6 +130,7 @@ public class VillagePeople : MonoBehaviour
     protected virtual void Gone() { }
 
     LivingVillage living;
+    LastBoatInPlay lastBoat;
 
     protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
 
@@ -250,6 +253,7 @@ public class VillagePeople : MonoBehaviour
         var sky = Weather?.Invoke(day);
         bool talks = Talks, home = IsHome, keeps = KeepsAnimals;
         var acts = Acts;
+        var late = home && LastBoatSwitch.On ? LastBoatInPlay.Standing : null;
         var pace = Pace.Settings;
         var storm = due;
         bool weather = VillageDay.On && Weathers;
@@ -270,6 +274,7 @@ public class VillagePeople : MonoBehaviour
         {
             var o = Folk();
             if (o.alive is HomeVillageAlive village) o.apart.left.AddRange(village.apart.left);
+            if (late != null && o.alive is HomeVillageAlive at) o.lastBoat = o.apart.Try("the last boat", () => LastBoatHome.Of(at, late));
             if (!keeps) return o;
             o.herd = o.apart.Try("the animals", () => Keeps(o.alive, day));
             if (o.herd is VillageBeasts beasts) o.apart.left.AddRange(beasts.apart.left);
@@ -501,7 +506,7 @@ public class VillagePeople : MonoBehaviour
         using var cost = Cost.Of("VillagePeople.Update");
         double world = GameClock.World;
         int day = Day(world);
-        if (making == null && (made == null || made.day != day || made.stamp != Stamp || made.greatStorm != StormHere)) Begin(day);
+        if (making == null && (made == null || made.day != day || made.stamp != Stamp || made.greatStorm != StormHere || lastBoat is { Again: true })) Begin(day);
         if (making is { IsCompleted: true })
         {
             if (making.Exception != null)
@@ -514,6 +519,7 @@ public class VillagePeople : MonoBehaviour
             made?.beasts?.Dispose();
             made = making.Result;
             making = null;
+            if (IsHome && LastBoatInPlay.Wanted) (lastBoat ??= new LastBoatInPlay(transform)).Lives(made.lastBoat);
             var apart = made.apart;
             if (made.took != null) Debug.Log($"PEOPLE {GetType().Name}: {made.alive.life.people.Count} of them, {made.took}");
             if (made.herd != null) made.beasts = apart.Try("the animals drawn", () => new BeastsDrawn(made.herd, made.alive, BeastLook, seed, transform));
@@ -565,6 +571,7 @@ public class VillagePeople : MonoBehaviour
         if (!gone) Storms(world, day);
         Here = (made.alive, t);
         if (!gone) made.sings?.Step(t);
+        if (!gone) lastBoat?.Step(world, t, made.herd as VillageBeasts);
         made.beasts?.Before();
         Everybody(cam, t);
         if (!gone && made.talk != null && made.alive.weather != null)
@@ -589,6 +596,7 @@ public class VillagePeople : MonoBehaviour
         var n = made.talk != null ? made.talk.Now(p.index, t, eye) : made.alive.life.Now(p, made.sings != null ? made.sings.shown.Own(p.index, t) : t);
         if (made.sings != null) n = made.sings.Now(p.index, n, t);
         n = Stands(p.index, n);
+        if (lastBoat != null) n = lastBoat.Seated(p.index, n);
         if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
         return n;
     }

@@ -32,6 +32,8 @@ public sealed class EveningCrew
     int toldTo = -1, frights;
 
     public bool acts = true;
+    public float slow = 1f;
+    public readonly NightWaits night = new();
     public readonly List<string> book = new();
     public readonly List<double> moments = new();
     public HensOutSaid Friend { get; private set; } = new();
@@ -85,10 +87,19 @@ public sealed class EveningCrew
         foreach (var p in all) (p.at, p.goal, p.pace, p.waits) = (beasts.big.Nearest(at), at, 1f, 0f);
     }
 
-    public void Plays(double fromWorld, float fromT, double most)
+    public double Plays(double fromWorld, float fromT, float toT, bool waits)
     {
-        double from = world = fromWorld;
-        for (int k = 0; world - from < most && double.IsNaN(Ended); k++) Steps(from + (k + 1) * (double)HensOut.Tick + 0.01, fromT + (k + 1) * HensOut.Tick);
+        double now = fromWorld, daySeconds = 24.0 * beasts.alive.secondsAnHour;
+        float t = fromT;
+        while (t < toT && double.IsNaN(Ended))
+        {
+            float held = waits ? night.Step(HensOut.Tick, beasts.alive.HourAt(t), rule.Going, daySeconds) : 0f;
+            beasts.EveningWaits(held);
+            now += HensOut.Tick;
+            t += HensOut.Tick - held;
+            Steps(now + 0.01, t);
+        }
+        return now;
     }
 
     public void Steps(double now, float t)
@@ -118,7 +129,7 @@ public sealed class EveningCrew
 
     void Sees(HenDoes[] was)
     {
-        if (double.IsNaN(Began) && rule.said.evening == HensEvening.Creaks) { Began = world; Notes("the pole creaks and slips"); foreach (var p in all) p.waits = Wonders; }
+        if (double.IsNaN(Began) && rule.said.evening == HensEvening.Creaks) { Began = world; Notes("the pole creaks and slips"); foreach (var p in all) p.waits = Wonders * slow; }
         if (double.IsNaN(Began)) return;
         for (int k = 0; k < was.Length; k++)
         {
@@ -132,7 +143,7 @@ public sealed class EveningCrew
             else if (now == HenDoes.Roosts) 
             {
                 Notes($"hen {k + 1} up on the pole");
-                foreach (var p in all) if ((p.at - rule.foot).magnitude < 6f) p.waits = Mathf.Max(p.waits, Admires);
+                foreach (var p in all) if ((p.at - rule.foot).magnitude < 6f) p.waits = Mathf.Max(p.waits, Admires * slow);
             }
         }
         if (rule.said.evening is HensEvening.In or HensEvening.Over) { Ended = world; Notes("all in"); }
@@ -144,7 +155,7 @@ public sealed class EveningCrew
             if (p.here && (p.at - rule.said.hens[hen].At(world)).magnitude < Looks && kind != EveningKind.Chases)
             {
                 p.frights++;
-                p.waits = Mathf.Max(p.waits, Laughs);
+                p.waits = Mathf.Max(p.waits, Laughs * slow);
             }
         foreach (var p in all) if (p.hen == hen && rule.said.hens[hen].who != p.who) p.hen = -1;
     }
@@ -157,7 +168,8 @@ public sealed class EveningCrew
             p.way = beasts.big.Way(p.at, beasts.big.Nearest(to));
             p.way?.RemoveAt(0);
         }
-        float left = pace * HensOut.Tick;
+        night.Stirred();
+        float left = pace / slow * HensOut.Tick;
         var was = p.was = p.at;
         while (p.way != null && p.way.Count > 0 && left > 0f)
         {
@@ -239,7 +251,7 @@ public sealed class EveningCrew
         Goes(p, lamp, Walks);
         if ((p.at - lamp).magnitude > 1f) return true;
         p.stood = null;
-        p.waits = Bends;
+        p.waits = Bends * slow;
         return true;
     }
 
@@ -307,7 +319,7 @@ public sealed class EveningCrew
         bool knows = p.frights >= learnsAfter, isBehind = Vector2.Angle(HensOut.Toward(h.faces), p.at - at) > 78f;
         if ((p.at - at).magnitude < (isBehind ? 2.1f : 1.7f))
         {
-            if (rule.Takes(k, p.who, p.at, world)) p.waits = Bends;
+            if (rule.Takes(k, p.who, p.at, world)) p.waits = Bends * slow;
             return;
         }
         if (!knows || isBehind) { Goes(p, knows ? behind : at, knows || kind != EveningKind.Clumsy ? Walks : Runs); return; }

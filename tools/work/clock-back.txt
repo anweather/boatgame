@@ -32,6 +32,7 @@ City/Game/VillageWet.cs step looks
 City/Scene/CityPeople.cs lastWorld looks
 City/Game/Animals/HensInPlay.cs paces looks: a clock before the last one begins the pace again
 City/Game/Animals/VillageBeastsEvening.cs eveningAt,eveningLast looks: set anew each step; from a later moment to an earlier one no step is taken and nothing is heard, and the next goes on from there
+City/Game/LastBoat/LastBoatInPlay.cs last,tick,heardTo looks: from a later moment to an earlier one no second is counted and nothing is heard, a tick is only asked whether it is another, and the next goes on from there
 Faces/Frights.cs told looks
 Faces/KeptDoors.cs toldAt looks
 Faces/PlacesSeen.cs sent looks

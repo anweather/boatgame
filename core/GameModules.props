@@ -2272,6 +2272,7 @@
     <GameModuleFile Include="$(Game)Sky/NightClouds.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightEye.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/NightWaits.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceKept.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureGrows.cs"                                  Module="sky" />
@@ -2824,17 +2825,17 @@
     <GameModuleFile Include="$(Game)City/Game/Animals/Beasts.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/DogKnows.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/FarmBeasts.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/FirstEvening.cs"                    Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensKept.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensOut.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/HensOutSaid.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/SailsWatched.cs"                    Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageAnimals.cs"                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeasts.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsDays.cs"               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs"            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsFetch.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsHands.cs"              Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/FirstEvening.cs"                    Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/HensOut.cs"                         Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/HensOutSaid.cs"                     Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/HensKept.cs"                        Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs"              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Animals/YardGround.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/BoardStands.cs"                             Module="city" />
@@ -2922,6 +2923,14 @@
     <GameModuleFile Include="$(Game)City/Game/InTurns.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Landfall.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoat.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatHome.cs"                   Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatKept.cs"                   Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatSaid.cs"                   Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatSigns.cs"                  Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatSwitch.cs"                 Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatVoice.cs"                  Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatWater.cs"                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LiveVillage.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LivingCity.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LivingTalk.cs"                              Module="city" />
