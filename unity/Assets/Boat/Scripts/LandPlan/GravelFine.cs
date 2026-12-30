@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The gravel beds along an island's streams (#1819, -gravel-streams) read finer than the ground's own triangles: a metre between dots, in squares kept only where a stream runs. Each dot says how thick the gravel lies, how far inside the water it is (Bank metres either way, a half its edge), how quick the water runs and how far inland it is; and beside it what turf would grow there (its colour's root, its grain in the alpha) and how far down the stream and how far across, so ripples run with it. Drawn by Look/Shaders/StreamBanks.hlsl and StreamWater.hlsl; Cells are the ground's cells a stream comes near, which alone are drawn with them. OverTheSea is the ground's points under such a stream that lie no higher than the sea does, as high as the sea is to take them for, so that it does not show through the stream's bed as a wedge of its own where the last metres dip below it.
+// The gravel beds along an island's streams (#1819, -gravel-streams) read finer than the ground's own triangles: a metre between dots, in squares kept only where a stream runs. Each dot says how thick the gravel lies, how far inside the water it is (Bank metres either way, a half its edge), how quick the water runs and how far inland it is; and beside it what turf would grow there (its colour's root, its grain in the alpha) and how far down the stream and how far across, so ripples run with it. Where the ground as it is drawn drops from one facet to the next the water runs quick and breaks (Lips), so its edge is a lip of white water and not a crease. Drawn by Look/Shaders/StreamBanks.hlsl and StreamWater.hlsl; Cells are the ground's cells a stream comes near, which alone are drawn with them. OverTheSea is the ground's points under such a stream that lie no higher than the sea does, as high as the sea is to take them for, so that it does not show through the stream's bed as a wedge of its own where the last metres dip below it.
 public sealed class GravelFine
 {
     public const int Dots = 16, Side = Dots + 2, Across = 16;
@@ -22,7 +22,7 @@ public sealed class GravelFine
     public static GravelFine On(IStreamBanks banks, Func<Vector2, float> height, float half)
     {
         if (banks?.Stations is not { Count: > 0 } stations) return null;
-        var made = new GravelFine(stations) { corner = -Vector2.one * half, wide = Mathf.CeilToInt(2f * half / Tile) };
+        var made = new GravelFine(Lips(stations, height)) { corner = -Vector2.one * half, wide = Mathf.CeilToInt(2f * half / Tile) };
         made.Spread();
         var where = new List<int>(made.runs.Keys);
         where.Sort();
@@ -58,6 +58,23 @@ public sealed class GravelFine
     }
 
     public bool InWater(Vector2 p) => Reads(p, out var here) && here.within > -0.2f && here.inland > 0f;
+
+    public const float LipFrom = 0.045f, LipWhole = 0.13f;
+    const int LipAhead = 2;
+
+    static StreamStation[] Lips(IReadOnlyList<StreamStation> stations, Func<Vector2, float> height)
+    {
+        var told = new StreamStation[stations.Count];
+        var high = new float[stations.Count];
+        for (int k = 0; k < told.Length; k++) (told[k], high[k]) = (stations[k], height(stations[k].at));
+        for (int k = 0; k + LipAhead < told.Length; k++)
+        {
+            if (told[k + 1].first || told[k + LipAhead].first) continue;
+            float falls = (high[k] - high[k + LipAhead]) / Mathf.Max(told[k + LipAhead].along - told[k].along, 1f), breaks = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LipFrom, LipWhole, falls));
+            for (int o = 0; o <= LipAhead; o++) told[k + o].quick = Mathf.Max(told[k + o].quick, breaks);
+        }
+        return told;
+    }
 
     void Spread()
     {

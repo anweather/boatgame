@@ -114,6 +114,24 @@ public sealed class GravelStreamsTests
     }
 
     [Test]
+    public void WaterBreaksWhereTheGroundDrops()
+    {
+        var ground = Ground(true);
+        float High(Vector2 p) => Mathf.Floor(laid.land.worn[p] / 0.4f) * 0.4f;
+        var fine = GravelFine.On(ground, High, Half);
+        int lips = 0, quick = 0;
+        for (int k = 0; k + 3 < ground.Stations.Count; k++)
+        {
+            var (s, to) = (ground.Stations[k], ground.Stations[k + 2]);
+            if (s.inland < 1f || ground.Stations[k + 1].first || to.first || High(s.at) - High(to.at) < 0.39f) continue;
+            lips++;
+            if (fine.Reads(ground.Stations[k + 1].at, out var here) && here.quick > 0.5f) quick++;
+        }
+        Assert.Greater(lips, 20);
+        Assert.Greater(quick, lips * 0.9f);
+    }
+
+    [Test]
     public void TheLinesAreKeptWithTheIsland()
     {
         var back = (StreamRuns)KeptGraph.Read(KeptGraph.Write(laid.shape.runs));
