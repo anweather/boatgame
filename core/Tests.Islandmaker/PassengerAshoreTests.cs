@@ -422,4 +422,40 @@ public class PassengerAshoreTests
             foreach (var line in new[] { want.asks, want.there, want.after })
                 Assert.AreSame(line, PassengerWords.Named(line.name));
     }
+
+    static Sea AskedFor(string good)
+    {
+        var sea = new Sea();
+        sea.s.told.Clear();
+        sea.s.told.Add(new ShoreHeardOf { key = Trees, land = good, good = good, at = AtTheTrees, half = 400f, walked = true });
+        return sea;
+    }
+
+    [TestCase(PassengerWants.Flax, PassengerWords.Weaver)]
+    [TestCase(PassengerWants.Resin, PassengerWords.Wright)]
+    public void WhoeverAskedTheBoardForItComesAndChoosesItEvenWhereTheCrewHasBeen(string good, int who)
+    {
+        var sea = AskedFor(good);
+        sea.Passes(1.0);
+        Assert.AreEqual(PassengerIs.Asks, sea.Told.all[who].at);
+        Assert.AreEqual(good, sea.Told.Want.good);
+        sea.TakesThem();
+        Assert.AreEqual(PassengerIs.Aboard, sea.Told.all[who].at);
+        sea.AtSea();
+        sea.Passes(20.0);
+        sea.LiesAt(Trees, AtTheTrees);
+        sea.Passes(120.0);
+        CollectionAssert.Contains(sea.Said.ToList(), PassengerSays.There);
+        Assert.AreEqual(PassengerIs.WaitsByHer, sea.Told.all[who].at);
+        Assert.IsTrue(sea.Told.brings);
+    }
+
+    [Test]
+    public void NobodyAsksForWhatTheBoardWasNotPromised()
+    {
+        var sea = new Sea();
+        sea.Passes(300.0);
+        Assert.AreEqual(PassengerIs.Home, sea.Told.all[PassengerWords.Wright].at);
+        Assert.IsNull(sea.Told.Want?.good);
+    }
 }

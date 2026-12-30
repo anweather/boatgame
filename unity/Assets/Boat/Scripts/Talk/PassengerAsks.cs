@@ -15,7 +15,7 @@ public sealed partial class PassengerVoyage
 
     static int Order(PassengerTold told, int who, PassengerSeen s)
     {
-        int toward = told.Toward(who), first = told.all[who].promised == s.day ? 0 : toward == s.carriesFor ? 1 : s.carriesFor == PassengerShores.Nowhere && toward == PassengerShores.Told ? 2 : 3;
+        int toward = told.Toward(who), first = told.all[who].promised == s.day ? 0 : toward == s.carriesFor || AskedFor(who, s) ? 1 : s.carriesFor == PassengerShores.Nowhere && toward == PassengerShores.Told ? 2 : 3;
         return first * 1000 + told.all[who].voyages;
     }
 
@@ -36,8 +36,9 @@ public sealed partial class PassengerVoyage
         bool promised = one.promised == s.day;
         var to = Nearest(s, s.asks[s.atShore], AsksWithin, c => !c.aboard && !c.swims);
         if (!promised && to == null) return false;
-        if (who == PassengerWords.Weaver && !Chooses(s)) return false;
+        if (PassengerTold.GoesToAShore(who) && !Chooses(who, s)) return false;
         one.askedOn = s.day;
+        one.met = false;
         one.takes = s.comesFrom / PassengerPaces.Runs(who);
         (asks, asked, untold, quiet, evening) = (false, false, false, AsksAgain, Evening(s) && !promised);
         Becomes(one, PassengerIs.Asks, s.world);
@@ -49,7 +50,7 @@ public sealed partial class PassengerVoyage
         (asks, askedAt) = (true, s.world);
         if (one.promised == s.day)
         {
-            (quiet, untold) = (GoesAfter, who == PassengerWords.Weaver);
+            (quiet, untold) = (GoesAfter, PassengerTold.GoesToAShore(who));
             return Say(who, PassengerSays.Morning, to, s.world);
         }
         if (evening)
@@ -59,7 +60,7 @@ public sealed partial class PassengerVoyage
             quiet = GoesAfter;
             return Say(who, PassengerSays.InTheMorning, to, s.world);
         }
-        if (who != PassengerWords.Weaver) return Say(who, told.Rests(who) == PassengerIs.Stays ? PassengerSays.AsksHome : PassengerSays.Asks, to, s.world);
+        if (!PassengerTold.GoesToAShore(who)) return Say(who, told.Rests(who) == PassengerIs.Stays ? PassengerSays.AsksHome : PassengerSays.Asks, to, s.world);
         if (!one.left) return Say(told.Want.asks, to, s.world);
         (one.left, quiet, untold) = (false, GoesAfter, true);
         return Say(who, PassengerSays.WasLeft, to, s.world);

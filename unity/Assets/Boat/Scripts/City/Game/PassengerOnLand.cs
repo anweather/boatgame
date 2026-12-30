@@ -6,11 +6,18 @@ public sealed partial class PassengerAlive
     public (LiveNow kin, LiveNow came)? Meeting(int who, PassengerTold told, PassengerScene g, float since)
     {
         var one = told.all[who];
-        if (one.at != PassengerIs.Stays || since > PassengerMeets.Lasts(who) + PassengerMeets.GoesOn || !PassengerMeets.Embrace(who, one.shore) || g.villages[one.shore] is not { } village) return null;
+        if (one.at == PassengerIs.GoesHome && one.met) since += PassengerMeets.Lasts(who);
+        else if (one.at is not (PassengerIs.Stays or PassengerIs.IsMet)) return null;
+        if (since > PassengerMeets.Lasts(who) + PassengerMeets.GoesOn || g.villages[one.shore] is not { } village) return null;
         var kin = village.life.people[PassengersKept.MeetsThem(who, one.shore)];
         var stood = village.life.Now(kin, g.t[one.shore] - since);
-        if (!stood.seen || stood.Abed) return null;
-        var both = PassengerMeets.At(who, stood, ByTheirSide(g, who, one.shore, -since).at, kin.frame.height, Tall(who), Mathf.Min(since, PassengerMeets.Lasts(who)));
+        if (!stood.seen || stood.Abed)
+        {
+            if (one.at == PassengerIs.Stays) return null;
+            var door = Door(village, kin.index);
+            stood = new LiveNow { seen = true, share = 1f, act = PersonActs.Of("listening, standing"), at = door, turn = Turn(g.asks[one.shore] - door), seat = PersonActing.SeatHigh };
+        }
+        var both = PassengerMeets.At(who, stood, ByTheirSide(g, who, one.shore, -since).at, kin.frame.height, Tall(who), Mathf.Min(since, PassengerMeets.Lasts(who)), told.brings && PassengerTold.GoesToAShore(who));
         if (since > PassengerMeets.Lasts(who)) both.kin = PassengerMeets.GoesBackTo(village.life.Now(kin, g.t[one.shore]), stood, since - PassengerMeets.Lasts(who));
         return both;
     }
@@ -18,7 +25,7 @@ public sealed partial class PassengerAlive
     LiveNow GoesBack(int who, PassengerTold told, PassengerScene g, float since)
     {
         var one = told.all[who];
-        var way = Way(who, told, g, g.asks[one.shore], g.villages[one.shore], PlaceAt(g, told, who, one.takes - since));
+        var way = Way(who, told, g, one.met ? ByTheirSide(g, who, one.shore, -since, true).at : g.asks[one.shore], g.villages[one.shore], one.met ? OwnPlace(g, who, one.takes - since) : PlaceAt(g, told, who, one.takes - since));
         float all = DeckWays.Length(way), pace = all / Mathf.Max(0.1f, one.takes);
         return Goes(who, way, Mathf.Min(all, pace * since), "walking", pace);
     }

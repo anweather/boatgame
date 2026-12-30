@@ -33,7 +33,7 @@ public sealed partial class PassengerAlive : LiveVillage
         secondsAnHour = 50f;
         hats = new bool[PassengerWords.Many];
         var people = new List<LivePerson>();
-        foreach (var (name, row) in new[] { (PassengerWords.Names[0], NearCast.Rows(rows)[NearVillageFolk.Keo]), (PassengerWords.Names[1], HomeCast.Rows(rows)[HomeCast.Famer]), (PassengerWords.Names[2], HomeCast.Rows(rows)[HomeCast.Nek]) })
+        foreach (var (name, row) in new[] { (PassengerWords.Names[0], NearCast.Rows(rows)[NearVillageFolk.Keo]), (PassengerWords.Names[1], HomeCast.Rows(rows)[HomeCast.Famer]), (PassengerWords.Names[2], HomeCast.Rows(rows)[HomeCast.Nek]), (PassengerWords.Names[3], HomeCast.Rows(rows)[HomeCast.Sukir]) })
             people.Add(new LivePerson { index = people.Count, name = name, row = row, frame = frames[row.model] });
         life = new VillageLife(seed, people);
     }
@@ -62,6 +62,8 @@ public sealed partial class PassengerAlive : LiveVillage
         if (n.act.once) n.actTime = since;
         return n;
     }
+
+    static string InTheLap(int who) => Old(who) ? "hands in the lap" : "arms round the knees";
 
     static string Going(int who) => Child(who) ? "running away" : "walking";
 
@@ -120,7 +122,7 @@ public sealed partial class PassengerAlive : LiveVillage
     {
         int shore = told.all[who].shore;
         if (shore == PassengerShores.Told) return g.looksAt;
-        return shore == PassengerTold.OwnShore(who) ? OwnPlace(g, who, later) : ByTheirSide(g, who, shore, later).at;
+        return shore == PassengerTold.OwnShore(who) && told.all[who].at is not (PassengerIs.ComesAshore or PassengerIs.IsMet) ? OwnPlace(g, who, later) : ByTheirSide(g, who, shore, later).at;
     }
 
     public LiveNow Now(int who, PassengerTold told, PassengerScene g, double world)
@@ -148,7 +150,7 @@ public sealed partial class PassengerAlive : LiveVillage
         if (since < one.takes)
         {
             var way = Way(who, told, g, PlaceAt(g, told, who, -since), g.villages[one.shore], at);
-            return Goes(who, way, DeckWays.Length(way) * since / one.takes, one.promised == one.askedOn ? "carrying a bundle" : Going(who), DeckWays.Length(way) / one.takes);
+            return Goes(who, way, DeckWays.Length(way) * since / one.takes, one.promised == one.askedOn ? "carrying a bundle, going" : Going(who), DeckWays.Length(way) / one.takes);
         }
         float turn = g.raft.there ? Turn(g.raft.at - at) + (Child(who) ? 40f : 60f) : 0f;
         var n = one.Bundle ? One(who, at, turn, "a bundle held", Posture.Stand, world, since) : Stays(who, at, turn, Posture.Stand, stands, world);
@@ -158,6 +160,8 @@ public sealed partial class PassengerAlive : LiveVillage
     static Vector3 OnHer(Vector2 seat, bool railed) => new(seat.x, railed ? ShipPlan.MainDeck : RaftHigh, seat.y);
 
     public const float RaftHigh = 0.02f;
+
+    public static Vector3 BesideTheSeat(PassengerTold told) => OnHer(told.seat + new Vector2(told.seat.x < 0f ? 0.36f : -0.36f, -0.1f), told.railed) + Vector3.up * 0.03f;
 
     LiveNow GetsAboard(int who, PassengerTold told, PassengerScene g, float since)
     {
@@ -173,7 +177,7 @@ public sealed partial class PassengerAlive : LiveVillage
             var village = g.villages[one.shore];
             float share = since / walks, far = (edge - from).magnitude;
             var way = new[] { from, edge };
-            var n = Goes(who, way, far * share, one.Bundle ? "carrying a bundle" : "walking", far / walks);
+            var n = Goes(who, way, far * share, one.Bundle ? "carrying a bundle, going" : "walking", far / walks);
             float ground = Mathf.Max(village.High(Flat(n.at)), g.sea - Tall(who) * 0.5f), steps = PersonTurns.Soft((share * far - far + 0.8f) / 0.8f);
             if (steps <= 0f && PassengerWays.Swims(village.High(Flat(n.at)), g.sea, Tall(who))) return Swimming(who, n, g, since);
             n.at.y = Mathf.Lerp(ground, edge.y, steps);
@@ -187,7 +191,7 @@ public sealed partial class PassengerAlive : LiveVillage
 
     static bool AtTheRudder(PassengerDoes does) => does is PassengerDoes.AtTheRudder or PassengerDoes.Steers;
 
-    Vector3 PlaceFor(PassengerTold told, PassengerScene g) => AtTheRudder(told.does) ? new Vector3(g.rudder.x + PassengerSeats.ByTheRudder.x, RaftHigh, PassengerSeats.ByTheRudder.y) : OnHer(told.seat, told.railed);
+    Vector3 PlaceFor(PassengerTold told, PassengerScene g) => AtTheRudder(told.does) ? new Vector3(g.rudder.x + PassengerSeats.ByTheRudder.x, RaftHigh, PassengerSeats.ByTheRudder.y) : OnHer(PassengerSeats.PlaceOf(told), told.railed);
 
     LiveNow Aboard(int who, PassengerTold told, PassengerScene g, double world)
     {
@@ -202,6 +206,10 @@ public sealed partial class PassengerAlive : LiveVillage
             PassengerDoes.Cold => One(who, at, outboard * 0.3f, Old(who) ? "rubbing the hands" : "arms round the knees", rest, world, since),
             PassengerDoes.Sleeps => One(who, at, outboard * 0.3f, "asleep on the knees", Posture.KneesUp, world, since),
             PassengerDoes.Points => Points(who, told, g, at, world, since),
+            PassengerDoes.LooksAlong => Points(who, told, g, at, world, since, InTheLap(who), rest),
+            PassengerDoes.Trails => One(who, at, told.seat.x < 0f ? 180f : 0f, "a hand in the water", Posture.Floor, world, since),
+            PassengerDoes.Sings => One(who, at, outboard * 0.3f, InTheLap(who), rest, world, since),
+            PassengerDoes.Naps => told.atTheMast ? One(who, at, 180f, "asleep leaning back", Posture.Floor, world, since) : One(who, at, outboard * 0.3f, "asleep on the knees", Posture.KneesUp, world, since),
             PassengerDoes.AtTheRudder or PassengerDoes.Steers => One(who, at, 0f, "a hand on the rudder", Posture.Seat, world, since, PassengerSeats.BeamHigh),
             _ => Stays(who, at, outboard, rest, Old(who) ? sitsOld : sits, world),
         };
@@ -213,6 +221,9 @@ public sealed partial class PassengerAlive : LiveVillage
             PassengerDoes.Points => (FaceShape.Surprise, 0.6f),
             PassengerDoes.AtTheRudder => (FaceShape.Listening, 0.6f),
             PassengerDoes.Steers => (FaceShape.Laugh, 0.7f),
+            PassengerDoes.Trails => (FaceShape.Smile, 0.6f),
+            PassengerDoes.Sings => (FaceShape.Smile, 0.3f),
+            PassengerDoes.LooksAlong => (FaceShape.Listening, 0.5f),
             _ => (n.mood, n.feels),
         };
         if (since < Changes && first > SettlesFor) (n.was, n.wasTime, n.wasSeat, n.share) = (VillageLife.ActFor("hands in the lap", Posture.Floor), 0f, n.seat, since / Changes);
@@ -221,12 +232,12 @@ public sealed partial class PassengerAlive : LiveVillage
         return WithHer(n, g.raft);
     }
 
-    LiveNow Points(int who, PassengerTold told, PassengerScene g, Vector3 at, double world, float since)
+    LiveNow Points(int who, PassengerTold told, PassengerScene g, Vector3 at, double world, float since, string act = "pointing out to sea", Posture? sits = null)
     {
         var there = g.inScene(told.sightAt);
         var far = new Vector3(there.x, g.sea + told.sightHigh, there.y);
         float bearing = Mathf.DeltaAngle(g.raft.Heading, Turn(far - g.raft.at)), outboard = told.seat.x < 0f ? -35f : 35f;
-        var n = One(who, at, Mathf.LerpAngle(outboard, bearing, PersonTurns.Soft(since / 0.9f)), "pointing out to sea", Old(who) ? Posture.Floor : Posture.Stand, world, since);
+        var n = One(who, at, Mathf.LerpAngle(outboard, bearing, PersonTurns.Soft(since / 0.9f)), act, sits ?? (Old(who) ? Posture.Floor : Posture.Stand), world, since);
         n.looks = far;
         return n;
     }
@@ -295,13 +306,24 @@ public sealed partial class PassengerAlive : LiveVillage
         return sides[(shore, kin.stay)] = best;
     }
 
+    static LiveNow BeforeTheDoor(PassengerScene g, int shore, int person)
+    {
+        var village = g.villages[shore];
+        var door = Door(village, person);
+        var out_ = g.asks[shore] - door;
+        out_.y = 0f;
+        var at = door + out_.normalized * Beside;
+        at.y = village.High(Flat(at));
+        return new LiveNow { at = at, turn = Turn(-out_) };
+    }
+
     LiveNow ByTheirSide(PassengerScene g, int who, int shore, float later, bool met = false)
     {
         var village = g.villages[shore];
         int person = PassengersKept.MeetsThem(who, shore);
         float t = g.t[shore] + later;
         var kin = village.life.Now(village.life.people[person], t);
-        if (!kin.seen || kin.Abed) return later != 0f || met ? new LiveNow { at = Door(village, person) } : default;
+        if (!kin.seen || kin.Abed) return later != 0f || met ? BeforeTheDoor(g, shore, person) : default;
         var off = Quaternion.Euler(0f, kin.turn, 0f) * SideOf(village, shore, person, kin, t);
         var at = kin.at + off;
         at.y = village.High(Flat(at));

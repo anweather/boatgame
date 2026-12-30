@@ -49,6 +49,7 @@ public sealed partial class Walk
         seen.told.Clear();
         foreach (var t in new[] { shores.From(HomeIsle.key), three ? shores.Other(HomeIsle.key) : null })
             if (thirdToo && t != null && isles.Of(t.to) is { byHand: false } isle && heardOf.Contains(t.number)) seen.told.Add(new ShoreHeardOf { key = t.to, land = isle.biome, at = isle.centre, half = isle.half, walked = walked.Contains(t.to) });
+        AskedOfTheBoard.Into(asks.journal.asks, places, home.DockHead, seen.told);
         seen.carriesFor = ShoreOf(seen.at) == PassengerShores.Near ? PassengerShores.Home : asks.board.Exists(a => a.state == AskState.Taken && Parcels.Is(a)) || asks.journal.asks.Exists(a => a.state == AskState.Taken && Parcels.Is(a)) || ToGive().Any(known.Contains) ? PassengerShores.Near : PassengerShores.Nowhere;
         seen.toldHere = 0L;
     }

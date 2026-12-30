@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the three comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. In the evening whoever asks says only "in the morning", and at first light stands there with a bundle, asked by nobody (PassengerAshore). A hand raised or held out to them, and not to somebody else, takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls or lurches, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, but for a sight, which may come SightsSooner; one that comes before that is pointed at and not a word said. No line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up when she is thrown, with nobody by them whose hands are free, falls in, takes hold of her as she goes by, and is hauled in by a hand held out, which takes HaulsFor, or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores; and when home's whole village sails away, whoever is visiting is with their own.
+// Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the four comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. In the evening whoever asks says only "in the morning", and at first light stands there with a bundle, asked by nobody (PassengerAshore). A hand raised or held out to them, and not to somebody else, takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls or lurches, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, but for a sight, which may come SightsSooner; one that comes before that is pointed at and not a word said. No line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up when she is thrown, with nobody by them whose hands are free, falls in, takes hold of her as she goes by, and is hauled in by a hand held out, which takes HaulsFor, or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores; and when home's whole village sails away, whoever is visiting is with their own.
 public sealed partial class PassengerVoyage
 {
     public const float AsksWithin = 22f, HandWithin = 9f, ByThem = 1.6f, MeansThem = 35f, CallsFrom = 60f, CallsFromAShip = 220f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, StandsAsideAfter = 16f, StepsAboard = 1.6f;
@@ -41,6 +41,9 @@ public sealed partial class PassengerVoyage
         rowed.Clear();
         steered.Clear();
         swam.Clear();
+        gazes.Clear();
+        passed.Clear();
+        last = PassengerDoes.Sits;
         (quiet, still, calm, slow, left, rudder) = (FirstAfter, 0f, 0f, 0f, 0f, 0f);
         (first, sees, offered, spokeOf) = (true, false, false, -1);
     }
@@ -75,6 +78,7 @@ public sealed partial class PassengerVoyage
             PassengerIs.InTheWater => Hangs(who, one, s),
             PassengerIs.Looks => LooksRound(who, one, s),
             PassengerIs.WaitsByHer => WaitsByHer(who, one, s),
+            PassengerIs.IsMet => IsMet(who, one, s),
             _ => Runs(who, one, s),
         };
     }
@@ -141,9 +145,10 @@ public sealed partial class PassengerVoyage
 
     bool AshoreAgain(int who, PassengerOne one, PassengerSeen s)
     {
-        int nearer = who == PassengerWords.Weaver || World.Distance(s.at, s.asks[PassengerShores.Home]) <= World.Distance(s.at, s.asks[PassengerShores.Near]) ? PassengerShores.Home : PassengerShores.Near;
+        int nearer = PassengerTold.GoesToAShore(who) || World.Distance(s.at, s.asks[PassengerShores.Home]) <= World.Distance(s.at, s.asks[PassengerShores.Near]) ? PassengerShores.Home : PassengerShores.Near;
         if (nearer != one.shore) one.cameOn = s.day;
         one.shore = nearer;
+        if (who == PassengerWords.Weaver) told.BringsHome(s.day);
         Becomes(one, told.Rests(who), s.world);
         Does(PassengerDoes.Sits, s.world);
         told.hauledBy = PassengerTold.Nobody;
@@ -177,6 +182,7 @@ public sealed partial class PassengerVoyage
                 if (c.aboard && Mathf.Abs(Mathf.DeltaAngle(c.looks, Bearing(s.at, x.at))) < Notices) noticed[x.key] = (noticed.TryGetValue(x.key, out float n) ? n : 0f) + s.real;
         }
         if (s.sights.Count > 0) first = false;
+        Gazes(s);
     }
 
     static float Bearing(Vector2 from, Vector2 to)
@@ -192,12 +198,12 @@ public sealed partial class PassengerVoyage
         return -1;
     }
 
-    public Vector2 Place => told.does is PassengerDoes.AtTheRudder or PassengerDoes.Steers ? PassengerSeats.ByTheRudder : told.seat;
+    public Vector2 Place => PassengerSeats.PlaceOf(told);
 
     bool Lands(int who, PassengerOne one, PassengerSeen s)
     {
         int toward = told.Toward(who);
-        bool there = toward == PassengerShores.Told ? s.toldHere != 0L && !s.Dark : s.atShore == toward, back = s.atShore == one.shore && one.shore != PassengerShores.Told && sees;
+        bool there = toward == PassengerShores.Told ? s.toldHere != 0L && !s.Dark && (who == PassengerWords.Weaver || s.toldHere == told.goal) : s.atShore == toward, back = s.atShore == one.shore && one.shore != PassengerShores.Told && sees;
         slow = (there || s.atShore != PassengerShores.Nowhere) && s.speed < SlowUnder ? slow + s.real : 0f;
         sees |= s.atShore == PassengerShores.Nowhere && s.toldHere == 0L;
         if (!(there && slow > LandsAfter) && !(back && slow > TurnedBackAfter)) return false;
@@ -224,13 +230,14 @@ public sealed partial class PassengerVoyage
     {
         if (s.world - one.since < one.takes) return false;
         bool came = one.cameOn == s.day;
+        one.met = false;
         if (one.shore == PassengerShores.Told)
         {
             Becomes(one, PassengerIs.Looks, s.world);
             asks = false;
             return true;
         }
-        Becomes(one, told.Rests(who), s.world);
+        Becomes(one, came && told.Rests(who) == PassengerIs.Home ? PassengerIs.IsMet : told.Rests(who), s.world);
         if (came) Meets(who, one, s.world);
         return true;
     }
@@ -257,6 +264,7 @@ public sealed partial class PassengerVoyage
             return Does(PassengerDoes.HoldsOn, s.world);
         }
         if (rocked > (now == PassengerDoes.Sick ? SickTo : SickFrom)) return LeavesTheRudder(who, s) | Does(PassengerDoes.Sick, s.world);
+        if (Passes(now)) return (since > PassesFor(now) || s.Dark && now is PassengerDoes.LooksAlong or PassengerDoes.Trails) && Does(PassengerDoes.Sits, s.world);
         if (s.Dark) return LeavesTheRudder(who, s) | Does(child && since > 30f || now == PassengerDoes.Sleeps ? PassengerDoes.Sleeps : PassengerDoes.Sits, s.world);
         if (s.rain > WetFrom) return LeavesTheRudder(who, s) | Does(PassengerDoes.Cold, s.world);
         if (now == PassengerDoes.AtTheRudder)
@@ -310,7 +318,7 @@ public sealed partial class PassengerVoyage
 
 public static class PassengerPaces
 {
-    public static float Walks(int who) => who switch { PassengerWords.Keo => 1.3f, PassengerWords.Weaver => 1.15f, _ => 0.8f };
+    public static float Walks(int who) => who switch { PassengerWords.Keo => 1.3f, PassengerWords.Weaver => 1.15f, PassengerWords.Wright => 1.1f, _ => 0.8f };
 
-    public static float Runs(int who) => who switch { PassengerWords.Keo => 2.7f, PassengerWords.Weaver => 1.35f, _ => 0.95f };
+    public static float Runs(int who) => who switch { PassengerWords.Keo => 2.7f, PassengerWords.Weaver => 1.35f, PassengerWords.Wright => 1.3f, _ => 0.95f };
 }

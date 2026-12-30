@@ -31,7 +31,8 @@ public static class PassengerPlaces
         if (who < 0) return;
         var one = told.all[who];
         if (one.shore == shore && !one.Along || one.at == PassengerIs.Boards) s.comesFrom = PassengerAlive.Metres(g.villages[shore], PassengerAlive.DayPlace(g, told, who), g.asks[shore]);
-        if (one.at == PassengerIs.Aboard) s.toTheirs = ToThem(s, g, shore, told.seat, shore == PassengerTold.OwnShore(who) ? PassengerAlive.OwnPlace(g, who) : PassengerAlive.WhoWaits(g, who, shore));
+        if (one.at == PassengerIs.Aboard) s.toTheirs = ToThem(s, g, shore, told.seat, PassengerAlive.WhoWaits(g, who, shore));
+        if (one.at == PassengerIs.IsMet) s.toOwn = PassengerAlive.Metres(g.villages[shore], PassengerAlive.WhoWaits(g, who, shore), PassengerAlive.OwnPlace(g, who));
     }
 
     public static void Known(PassengerSeen s, StepsAshore found, bool toHer, System.Func<Vector2, Vector2> world)
@@ -59,6 +60,6 @@ public static class PassengerPlaces
         var land = g.villages[PassengerShores.Told];
         if (land == null) return;
         s.toTheRaft = PassengerWays.ToTheSeat(g, PassengerShores.Told, s.seat);
-        s.toTheirs = told.all[PassengerWords.Weaver].at == PassengerIs.Looks ? PassengerAlive.Metres(land, g.looksAt, g.asks[PassengerShores.Told]) : PassengerWays.ToThem(g, PassengerShores.Told, told.seat, g.looksAt);
+        s.toTheirs = told.all[told.OnAShore].at == PassengerIs.Looks ? PassengerAlive.Metres(land, g.looksAt, g.asks[PassengerShores.Told]) : PassengerWays.ToThem(g, PassengerShores.Told, told.seat, g.looksAt);
     }
 }

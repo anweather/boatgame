@@ -758,6 +758,8 @@
     <GameModuleFile Include="$(Game)Talk/PassengerVoyage.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerWants.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerWords.cs"                               Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerWordsOfTheWright.cs"           Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerPasses.cs"                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/StepsAshore.cs"                          Module="talk" />
     <GameModuleFile Include="$(Game)Talk/ShoreWay.cs"                             Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PeopleLines.cs"                                  Module="talk" />
@@ -2966,6 +2968,8 @@
     <GameModuleFile Include="$(Game)City/Game/PassengerPlaces.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerSwims.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerWays.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/AskedOfTheBoard.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/FetchedThings.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HaulOver.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerSteps.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengersKept.cs"                          Module="city" />

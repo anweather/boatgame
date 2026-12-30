@@ -614,7 +614,7 @@ public class PassengerVoyageTests
                 bool childs = when is PassengerSays.Rudder or PassengerSays.Alone or PassengerSays.GivesBack or PassengerSays.StaysSteered;
                 bool visits = when is PassengerSays.Asks or PassengerSays.AsksHome or PassengerSays.Stays or PassengerSays.Met or PassengerSays.MetAgain;
                 bool wants = when is PassengerSays.ThisWillDo or PassengerSays.Waits or PassengerSays.CallsAfter or PassengerSays.WasLeft or PassengerSays.MetGlad or PassengerSays.MetNot;
-                if (when is PassengerSays.There or PassengerSays.After || childs && who != PassengerWords.Keo || visits && who == PassengerWords.Weaver || wants && who != PassengerWords.Weaver) continue;
+                if (when is PassengerSays.There or PassengerSays.After || when is PassengerSays.ThisWillDo && who == PassengerWords.Wright || childs && who != PassengerWords.Keo || visits && PassengerTold.GoesToAShore(who) || wants && !PassengerTold.GoesToAShore(who)) continue;
                 Assert.Greater(PassengerWords.Of(who, when).Count, 0, $"{PassengerWords.Names[who]} {when}");
             }
         foreach (var l in PassengerWords.All)
@@ -624,5 +624,85 @@ public class PassengerVoyageTests
             Assert.IsFalse(l.words.Contains('!') && l.words.Count(c => c == '!') > 3, l.words);
         }
         Assert.AreEqual(PassengerWords.All.Count(), PassengerWords.All.Select(l => l.words).Distinct().Count());
+    }
+
+    static Sea OutOfWords(int who, float hour = 11f)
+    {
+        var sea = new Sea();
+        sea.SetsOut();
+        sea.s.crew.Add(new PassengerCrew { id = 2, aboard = true, on = new Vector2(0.4f, 1.6f) });
+        if (who != PassengerWords.Keo)
+        {
+            (sea.Told.all[who].at, sea.Told.all[who].since) = (PassengerIs.Aboard, sea.s.world);
+            sea.Keo.at = PassengerIs.Home;
+        }
+        sea.s.hour = hour;
+        foreach (var l in PassengerWords.All.Where(l => l.who == who)) sea.Told.spoken[l.name] = sea.Told.voyage;
+        return sea;
+    }
+
+    [TestCase(PassengerWords.Keo)]
+    [TestCase(PassengerWords.NetMender)]
+    [TestCase(PassengerWords.Weaver)]
+    [TestCase(PassengerWords.Wright)]
+    public void WhoeverHasNoMoreToSayDoesSomethingAndThenTheSilenceIsLonger(int who)
+    {
+        var sea = OutOfWords(who);
+        sea.heard.Clear();
+        var began = new List<(double at, PassengerDoes does)>();
+        var was = PassengerDoes.Sits;
+        sea.Passes(45 * 60.0, () =>
+        {
+            sea.Sails();
+            if (sea.Told.does != was && PassengerVoyage.Passes(sea.Told.does)) began.Add((sea.s.world, sea.Told.does));
+            was = sea.Told.does;
+        });
+        Assert.AreEqual(0, sea.heard.Count, "and not a word");
+        Assert.That(began.Count, Is.InRange(6, 13));
+        Assert.GreaterOrEqual(began.Select(b => b.does).Distinct().Count(), 3);
+        for (int k = 1; k < began.Count; k++)
+        {
+            Assert.AreNotEqual(began[k - 1].does, began[k].does);
+            Assert.Greater(began[k].at - began[k - 1].at - PassengerVoyage.PassesFor(began[k - 1].does), PassengerVoyage.QuietFrom);
+        }
+    }
+
+    [Test]
+    public void TheyLookWhereOneOfTheCrewHasBeenLooking()
+    {
+        var sea = OutOfWords(PassengerWords.Wright);
+        for (int i = 0; i < sea.s.crew.Count; i++) sea.Change(i, c => { c.looks = i == 1 ? 70f : sea.s.heading; return c; });
+        for (int k = 0; k < 400 && sea.Told.does != PassengerDoes.LooksAlong; k++) sea.Passes(2.0, sea.Sails);
+        Assert.AreEqual(PassengerDoes.LooksAlong, sea.Told.does);
+        var way = World.Offset(sea.s.at, sea.Told.sightAt);
+        Assert.AreEqual(70f, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 2f);
+    }
+
+    [Test]
+    public void ByNightTheOldOneSleepsAgainstTheMastUnlessSomebodySitsThere()
+    {
+        var sea = OutOfWords(PassengerWords.NetMender, 21f);
+        for (int k = 0; k < 400 && sea.Told.does != PassengerDoes.Naps; k++) sea.Passes(2.0, sea.Sails);
+        Assert.IsTrue(sea.Told.does == PassengerDoes.Naps && sea.Told.atTheMast);
+        Assert.AreEqual(PassengerSeats.ByTheMast, sea.rule.Place);
+        Assert.IsTrue(PassengerTold.TryRead(sea.Told.Text(), out var read) && read.atTheMast && read.does == PassengerDoes.Naps);
+        sea.s.heel = PassengerVoyage.LurchesAt + 2f;
+        sea.Passes(1.0);
+        Assert.AreEqual(PassengerDoes.HoldsOn, sea.Told.does, "a lurch wakes anybody");
+        var full = OutOfWords(PassengerWords.NetMender, 21f);
+        full.Change(1, c => { c.on = PassengerSeats.ByTheMast; return c; });
+        for (int k = 0; k < 400 && full.Told.does != PassengerDoes.Naps; k++) full.Passes(2.0, full.Sails);
+        Assert.IsTrue(full.Told.does == PassengerDoes.Naps && !full.Told.atTheMast);
+    }
+
+    [Test]
+    public void AShoreInSightWakesThem()
+    {
+        var sea = OutOfWords(PassengerWords.NetMender);
+        sea.Told.spoken.Clear();
+        (sea.Told.does, sea.Told.doesSince) = (PassengerDoes.Naps, sea.s.world);
+        sea.s.sights.Add(SeaSight.Of(SeaSightKind.Shore, PassengerShores.SightOf(1), sea.s.at + Vector2.left * 200f, 12f));
+        sea.Passes(1.0);
+        Assert.That(sea.Told.does, Is.EqualTo(PassengerDoes.Points).Or.EqualTo(PassengerDoes.Naps));
     }
 }

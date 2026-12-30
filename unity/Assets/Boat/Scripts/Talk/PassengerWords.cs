@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 
-// What somebody who sails along on the crew's raft says (-somebody-comes, Passenger), and what those who wait for them say when they meet: each line by who says it and when, with a name of its own that is told and saved instead of the words, so that a line can be added without changing what an old save means. Keo of the near village says No before everything, and Yes once: at the sight of the shore. The old net-mender of home has told of a whale for forty years, and leaves out that there were two in the canoe. Two short sentences or so, about what is there; nothing of how the game is played. Home's weaver, who wants to see a shore the crew was told of (PassengerWants), names every colour and believes none that others name; their mother gets the tale of it. A line that needs something says only what the crew has done on this very voyage.
+// What somebody who sails along on the crew's raft says (-somebody-comes, Passenger), and what those who wait for them say when they meet: each line by who says it and when, with a name of its own that is told and saved instead of the words, so that a line can be added without changing what an old save means. Keo of the near village says No before everything, and Yes once: at the sight of the shore. The old net-mender of home has told of a whale for forty years, and leaves out that there were two in the canoe. Two short sentences or so, about what is there; nothing of how the game is played. Home's weaver, who wants to see a shore the crew was told of (PassengerWants), names every colour and believes none that others name; their mother gets the tale of it. The boatwright, who asked the board for resin and would rather choose it, speaks of wood and of boats as of people with something the matter, and measures all else by hand. A line that needs something says only what the crew has done on this very voyage.
 public enum PassengerSays { Asks, AsksOnce, Boards, Rock, Seals, Gulls, Mast, Isle, Sail, Whale, Shore, ShoreAgain, Rain, Night, Swell, Beside, Rudder, Alone, GivesBack, Other, OtherRowed, OtherSteered, OtherSwam, OtherSat, Fell, Hauled, Climbed, Over, Righted, WrongShore, Lands, LandsAgain, NotToday, Stays, StaysSteered, AsksHome, Own, Met, MetAgain, There, After, ThisWillDo, Waits, CallsAfter, WasLeft, InTheMorning, Agreed, Morning, MetGlad, MetNot, TooSteep, TooFar, GrownShut, NoWayToHer }
 
 public sealed class PassengerLine
 {
-    public static readonly string[] Names = { "keo", "mender", "weaver" };
+    public static readonly string[] Names = { "keo", "mender", "weaver", "wright" };
 
     public readonly int who;
     public readonly PassengerSays when;
@@ -24,7 +24,7 @@ public sealed class PassengerLine
 
 public static class PassengerWords
 {
-    public const int Keo = 0, NetMender = 1, Weaver = 2, Many = 3;
+    public const int Keo = 0, NetMender = 1, Weaver = 2, Wright = 3, Many = 4;
 
     public static string[] Names => PassengerLine.Names;
 
@@ -57,6 +57,7 @@ public static class PassengerWords
         TheMendersAtSea();
         TheWeaversAshore();
         TheWeaversAtSea();
+        PassengerWordsOfTheWright.Say(Add);
         foreach (var want in PassengerWants.All)
             foreach (var line in new[] { want.asks, want.there, want.after }) byName.Add(line.name, line);
     }

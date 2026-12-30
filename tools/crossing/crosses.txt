@@ -304,6 +304,7 @@ City/Game/Animals/SailsWatched.cs
 City/Game/Animals/VillageAnimals.cs
 City/Game/Animals/YardGround.cs
 City/Game/AshoreWay.cs
+City/Game/AskedOfTheBoard.cs
 City/Game/BoardStands.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
@@ -329,6 +330,7 @@ City/Game/Deep/ThirdShapes.cs
 City/Game/FairPlace.cs
 City/Game/FarLampsLaid.cs
 City/Game/FarTowns/HandsOpened.cs
+City/Game/FetchedThings.cs
 City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
 City/Game/HaulOver.cs
@@ -2352,6 +2354,7 @@ Talk/Needs.cs
 Talk/PassengerAshore.cs
 Talk/PassengerAsks.cs
 Talk/PassengerInWater.cs
+Talk/PassengerPasses.cs
 Talk/PassengerSeats.cs
 Talk/PassengerSeen.cs
 Talk/PassengerSpeaks.cs
@@ -2359,6 +2362,7 @@ Talk/PassengerTold.cs
 Talk/PassengerVoyage.cs
 Talk/PassengerWants.cs
 Talk/PassengerWords.cs
+Talk/PassengerWordsOfTheWright.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs

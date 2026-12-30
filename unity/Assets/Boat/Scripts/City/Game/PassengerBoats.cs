@@ -17,8 +17,8 @@ public sealed partial class PassengerInPlay
 
     void ToldLand()
     {
-        var weaver = Told.all[PassengerWords.Weaver];
-        if (weaver.shore != PassengerShores.Told || weaver.at == PassengerIs.Aboard || Told.on == null)
+        var goer = Told.all[Told.OnAShore];
+        if (goer.shore != PassengerShores.Told || goer.at == PassengerIs.Aboard || Told.on == null)
         {
             scene.villages[PassengerShores.Told] = null;
             return;
@@ -42,7 +42,7 @@ public sealed partial class PassengerInPlay
 
     Boat Lying()
     {
-        if (Told.Along >= 0 || Told.all[PassengerWords.Weaver].shore == PassengerShores.Told)
+        if (Told.Along >= 0 || Told.all[Told.OnAShore].shore == PassengerShores.Told)
         {
             if (Told.boat.Length == 0) return CityBoats.Raft;
             foreach (var b in Every<Boat>.All)
@@ -86,10 +86,10 @@ public sealed partial class PassengerInPlay
         if (here == 0L) return;
         bool ashore = Ground(Flat(raft.transform.position)) > (theSea.Here ? theSea.Level : 0f) - Grounded;
         foreach (var c in seen.crew) ashore |= !c.aboard && !c.swims && World.Distance(c.at, seen.at) < AshoreWithin;
-        var weaver = Told.all[PassengerWords.Weaver];
-        bool waits = weaver.shore == PassengerShores.Told && weaver.at != PassengerIs.Aboard, stillThere = waits && Told.on != null && World.Distance(seen.at, World.Of(Flat(scene.asks[PassengerShores.Told]))) < AshoreWithin;
+        var goer = Told.all[Told.OnAShore];
+        bool waits = goer.shore == PassengerShores.Told && goer.at != PassengerIs.Aboard, stillThere = waits && Told.on != null && World.Distance(seen.at, World.Of(Flat(scene.asks[PassengerShores.Told]))) < AshoreWithin;
         if (waits ? stillThere : ashore) seen.toldHere = here;
-        if (seen.toldHere != 0L && (waits || weaver.at == PassengerIs.Aboard)) seen.otherLand = false;
+        if (seen.toldHere != 0L && (waits || goer.at == PassengerIs.Aboard)) seen.otherLand = false;
     }
 
     int CarriesFor()

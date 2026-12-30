@@ -217,7 +217,7 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool MeetsWhoSails => IsHome;
 
-    static readonly string[] meets = { "swinging a child round, standing", "holding each other by the arms, standing" };
+    static readonly string[] meets = { "swinging a child round, standing", "holding each other by the arms, standing", "handing over, standing", "hands given, standing", "a bundle held, standing" };
 
     protected virtual IEnumerable<PersonAct> Acts
     {

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 
-// What home's weaver wants on a shore the crew was told of (-somebody-comes; PassengerVoyage): to fetch something to weave, sew or dye with (Fetch), to see whether what is said of it is so (See), or to stand where their father once came ashore (Stand). Each by the kind of land, with what is asked at home, what is said there and what is told at home afterwards, and whether they were glad of it; a land with no row of its own has those of any land. What they say of a land is true of every island of that kind. Of the rows that fit, the one longest unsaid, a land's own before any land's.
+// What home's weaver wants on a shore the crew was told of (-somebody-comes; PassengerVoyage): to fetch something to weave, sew or dye with (Fetch), to see whether what is said of it is so (See), or to stand where their father once came ashore (Stand). Each by the kind of land, with what is asked at home, what is said there and what is told at home afterwards, and whether they were glad of it; a land with no row of its own has those of any land. Beside them what those want who asked the board for flax or for resin and come to choose it (Asker): the weaver, and the boatwright. What they say of a land is true of every island of that kind. Of the rows that fit, the one longest unsaid, a land's own before any land's.
 public enum WantKind { Fetch, See, Stand }
 
 public sealed class PassengerWant
 {
-    public readonly string name, land;
+    public readonly string name, land, good;
     public readonly WantKind kind;
     public readonly bool glad;
     public readonly PassengerLine asks, there, after;
@@ -13,16 +13,20 @@ public sealed class PassengerWant
     public PassengerWant(string land, int number, WantKind kind, bool glad, string asks, string there, string after)
     {
         (this.land, this.kind, this.glad) = (land, kind, glad);
+        good = land is PassengerWants.Flax or PassengerWants.Resin ? land : null;
+        int who = PassengerWants.Asker(good);
         name = $"{land ?? PassengerWants.AnyLand}-{number}";
-        this.asks = new PassengerLine(PassengerWords.Weaver, PassengerSays.Asks, name, asks);
-        this.there = new PassengerLine(PassengerWords.Weaver, PassengerSays.There, name, there);
-        this.after = new PassengerLine(PassengerWords.Weaver, PassengerSays.After, name, after);
+        this.asks = new PassengerLine(who, PassengerSays.Asks, name, asks);
+        this.there = new PassengerLine(who, PassengerSays.There, name, there);
+        this.after = new PassengerLine(who, PassengerSays.After, name, after);
     }
 }
 
 public static class PassengerWants
 {
-    public const string AnyLand = "any";
+    public const string AnyLand = "any", Flax = "flax", Resin = "resin";
+
+    public static int Asker(string good) => good == Resin ? PassengerWords.Wright : PassengerWords.Weaver;
 
     static readonly Dictionary<string, PassengerWant> byName = new();
     static readonly Dictionary<string, List<PassengerWant>> byLand = new();
@@ -52,6 +56,7 @@ public static class PassengerWants
         Near();
         Far();
         Any();
+        OfTheBoard();
     }
 
     static void Near()
@@ -96,5 +101,15 @@ public static class PassengerWants
         Not(null, WantKind.Stand, "My father landed on many shores before this one. I try them, one by one. Is there room?", "Not this one, I think. I would have felt something. I feel only my feet.", "It was not that one. That leaves the others.");
         Glad(null, WantKind.Fetch, "There may be a reed over there that we have not got. One never knows until one has looked.", "This one I do not know. It bends, and it says nothing. I like it.", "A new one. It has no name yet, so be careful what you call it.");
         Glad(null, WantKind.See, "You are going to look at it. I would like to look at it as well. Is that a reason?", "There. Now I have seen it. One should do that more.", "I have been somewhere. It is quite true, one comes back.");
+    }
+
+    static void OfTheBoard()
+    {
+        Glad(Flax, WantKind.Fetch, "The flax on the board is for me. I would rather choose it myself. Is there room?", "This, and this. Not that one, it has been sulking.", "I chose it standing in it. It is long, and it is mine, and it is wet.");
+        Glad(Flax, WantKind.Fetch, "You go for my flax. The last lot was very kindly picked, and I could use none of it. Take me?", "By the foot, and slowly. There. It never noticed.", "Every stalk of it is one I would have picked. I did pick them.");
+        Glad(Flax, WantKind.Fetch, "I asked for flax, and then I lay awake. I want to see it stand. May I come?", "It is blue on top. All these years it came to me with its head cut off.", "It has a blue flower. I have been weaving it for thirty years, and nobody said.");
+        Glad(Resin, WantKind.Fetch, "That resin is for my seams. I know what they like, and you do not yet. Room for one?", "Smell. This one is honest. That one is mostly bark.", "Good resin. It stuck to me all the way home, that is how one knows.");
+        Glad(Resin, WantKind.Fetch, "I asked the board for resin. I would sooner ask the tree. Are you going today?", "She bleeds where she was hurt, and she mends it herself. I only take what is over.", "I asked first. The tree said nothing, so I took the small ones.");
+        Glad(Resin, WantKind.Fetch, "There is a boat with a cough up on my beach. I want to choose her medicine. Take me along?", "Hard outside, soft in the middle. That will do her good.", "Warm it slowly. No, slower. She has waited, she can wait right.");
     }
 }

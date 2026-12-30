@@ -4,16 +4,19 @@ using UnityEngine;
 // Those who sail along, drawn wherever they are when they are not at home (-somebody-comes; PassengerAlive, PassengerInPlay), as the villages' people are, with the home village's files of bodies and moves (VillagePeople.Like). What they say goes out from their mouth and is written beside it for whoever is near enough to read it; something of the one friend said to the other only that one can read. Whoever waits for them says their line from where they are, and lifts them, takes them by the arms or looks at them while they meet; what is said at home of a shore comes from whoever is home again.
 public sealed class PassengerShown : VillagePeople
 {
-    public const float ReadsTo = 24f, Late = 20f, LooksFor = 14f, KeepsUp = 3.2f;
+    public const float ReadsTo = 24f, Late = 20f, LooksFor = 14f, KeepsUp = 3.2f, ShufflesAt = 0.7f, SungSoftly = 0.5f;
 
-    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat", "a bundle held, standing", "carrying a bundle, going", "swimming, standing", "holding her side, standing", "hauled in, standing", "holding each other by the arms, standing", "swung round, standing", "pulling a stalk, on the heels", "down the side, going", "arms round the knees, knees up" };
+    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat", "a bundle held, standing", "carrying a bundle, going", "swimming, standing", "holding her side, standing", "hauled in, standing", "holding each other by the arms, standing", "swung round, standing", "handing over, standing", "hands given, standing", "pulling a stalk, on the heels", "down the side, going", "arms round the knees, knees up", "asleep leaning back, on the ground", "a hand in the water, on the ground" };
 
     readonly List<TalkShown.Spoken> words = new();
     readonly List<(TalkShown.Spoken, float)> read = new();
     readonly Vector3?[] mouths = new Vector3?[PassengerWords.Many], stood = new Vector3?[PassengerWords.Many];
+    readonly Vector3?[] onHer = new Vector3?[PassengerWords.Many];
+    double sung;
     PassengerInPlay now;
     PassengerAlive alive;
     WordsShown letters;
+    readonly FetchedShown brings = new();
     int heard;
 
     static float Clock => GameClock.RealFrameTime;
@@ -60,8 +63,10 @@ public sealed class PassengerShown : VillagePeople
         if (alive == null) heard = now.Told.next;
         alive = (PassengerAlive)village;
         if (now.scene.raft.there) alive.sway.Step(now.scene.raft.turn, GameClock.Step);
+        brings.Shows(now.Told, now.Boards, now.scene.villages[PassengerShores.Home] as HomeVillageAlive, now.Day, transform);
         letters ??= talkLetters != null ? new WordsShown(talkLetters) : null;
         Hears();
+        Sings();
         Written();
     }
 
@@ -73,10 +78,31 @@ public sealed class PassengerShown : VillagePeople
         PassengersKept.Now.held[person] = alive.Meeting(person, now.Told, now.scene, (float)(GameClock.World - one.since))?.kin;
         if (n.seen && one.at == PassengerIs.Stays && stood[person] is { } was && (was - n.at).magnitude < 3f) n.at = Vector3.MoveTowards(was, n.at, KeepsUp * GameClock.Step);
         stood[person] = n.seen ? n.at : null;
+        Shuffles(person, one.at == PassengerIs.Aboard && n.seen, ref n);
         mouths[person] = n.seen ? alive.Mouth(person, n) : null;
         PassengersKept.Now.faces[person] = mouths[person];
-        PassengersKept.Now.meets[person] = one.shore != PassengerShores.Told && (one.at == PassengerIs.Stays && GameClock.World - one.since < LooksFor || one.at == PassengerIs.ComesAshore);
+        PassengersKept.Now.meets[person] = one.shore != PassengerShores.Told && (one.at == PassengerIs.Stays && GameClock.World - one.since < LooksFor || one.at is PassengerIs.ComesAshore or PassengerIs.IsMet);
         return n;
+    }
+
+    void Shuffles(int person, bool aboard, ref LiveNow n)
+    {
+        if (aboard && onHer[person] is { } was && now.scene.raft.Local(n.at) is var to && (was - to).magnitude < 3f) n.at = now.scene.raft.World(Vector3.MoveTowards(was, to, ShufflesAt * GameClock.Step));
+        onHer[person] = aboard ? now.scene.raft.Local(n.at) : null;
+    }
+
+    static HumMouth Mouth(int who) => HumMouth.Of(5880 + who, false, who == PassengerWords.Keo, who == PassengerWords.NetMender);
+
+    float SungFor => (float)(GameClock.World - now.Told.doesSince);
+
+    void Sings()
+    {
+        int who = now.Told.Along, part = who >= 0 && now.Told.all[who].at == PassengerIs.Aboard && now.Told.does == PassengerDoes.Sings ? Mathf.FloorToInt(SungFor / PassengerVoyage.SingsALine) : -1;
+        double key = part is 0 or 1 ? now.Told.doesSince + part * 0.5 : 0.0;
+        if (key == sung) return;
+        sung = key;
+        if (part is not (0 or 1)) return;
+        SungHere.Sings(new SungLine { line = FireSong.Villages, how = part == 0 ? SungAs.Alone : SungAs.Hummed, mouth = Mouth(who), old = who == PassengerWords.NetMender, child = who == PassengerWords.Keo, loud = SungSoftly }, () => mouths[who] ?? Vector3.down * 1000f, SungFor - part * PassengerVoyage.SingsALine);
     }
 
     public (Vector3 left, Vector3 right, Vector3 inboard, float share)? HaulingHands(double world) => alive?.HaulingHands(now.Told, now.scene, world);
@@ -99,7 +125,7 @@ public sealed class PassengerShown : VillagePeople
             var beats = Murmur.Said(said);
             words.RemoveAll(w => w.person == speaker);
             words.Add(new TalkShown.Spoken { person = speaker, to = s.to, line = said, beats = beats, mouth = TalkHum.Mouthed(beats), from = Clock, seconds = Murmur.Seconds(beats), read = !OfTheOther(line.when) || s.to == Shared.Me });
-            Hums.Said(TalkHum.Of(said, theirs ? HumMouth.Of(5880 + person, false, false, shore == PassengerShores.Near) : HumMouth.Of(5880 + line.who, false, line.who == PassengerWords.Keo, line.who == PassengerWords.NetMender)), () => MouthOf(speaker) ?? Vector3.down * 1000f);
+            Hums.Said(TalkHum.Of(said, theirs ? HumMouth.Of(5880 + person, false, false, shore == PassengerShores.Near) : Mouth(line.who)), () => MouthOf(speaker) ?? Vector3.down * 1000f);
         }
         heard = Mathf.Max(heard, told.next);
     }
@@ -131,8 +157,13 @@ public sealed class PassengerShown : VillagePeople
     {
         foreach (var w in words)
             if (w.person == person && Clock < w.from + w.seconds) return MurmurVoice.Loud(w.mouth, Clock - w.from);
+        if (now != null && person == now.Told.Along && now.Told.does == PassengerDoes.Sings && SungFor < PassengerVoyage.SingsALine) return FireSong.Mouth(FireSong.Villages, SungFor - FireSong.Breath);
         return null;
     }
 
-    protected override void Gone() => letters?.Dispose();
+    protected override void Gone()
+    {
+        letters?.Dispose();
+        brings.Gone();
+    }
 }

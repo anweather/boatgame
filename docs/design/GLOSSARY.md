@@ -1894,8 +1894,8 @@ and the sailing word follows once in brackets.
   Given back is a found thing in the hands of the one it was for, seen on a board by their door from then on (`NearKept`).
 
 **Somebody along**, **whoever waits** and a **sight** (`-somebody-comes`; `docs/work/reviews/somebody-comes-along/`)
-: Somebody along is the one of the two villages who sails on the crew's raft: Keo of the near village, the old net-mender of home, and home's weaver (`PassengerVoyage`; in the code a passenger). Whoever waits is the one they wanted to see, Keo's uncle or the old one's brother, and they stay by them until a crew takes them home.
-  A **want** is what the weaver goes to a shore told of for: to fetch something, to see whether it is so, or to stand where their father once landed (`PassengerWants`).
+: Somebody along is the one of the two villages who sails on the crew's raft: Keo of the near village, the old net-mender of home, home's weaver, and home's boatwright (`PassengerVoyage`; in the code a passenger). Whoever waits is the one they wanted to see, Keo's uncle or the old one's brother, and they stay by them until a crew takes them home.
+  A **want** is what the weaver goes to a shore told of for: to fetch something, to see whether it is so, or to stand where their father once landed; or to choose the flax or the resin they asked the board for (`PassengerWants`). To **pass the time** is what they do when they have no more to say (`PassengerPasses`).
   A sight here is a thing at sea they can point at, truly there (`SeaSight`); not a **sight** worth climbing to (D36).
 
 **First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)

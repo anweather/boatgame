@@ -16,6 +16,17 @@ public static class PassengerSeats
 
     public static readonly Vector2[] OnTheShip = { new(-2.1f, 4.4f), new(2.1f, 4.4f), new(2.1f, 3.3f), new(2.1f, -0.9f), new(2.1f, -1.75f) };
 
+    public const float ByTheEdge = 1.18f, MastWants = 0.62f;
+    public static readonly Vector2 ByTheMast = new(0f, MastAt - 0.3f);
+
+    public static Vector2 PlaceOf(PassengerTold told) => told.does switch
+    {
+        PassengerDoes.AtTheRudder or PassengerDoes.Steers => ByTheRudder,
+        PassengerDoes.Trails => new Vector2(told.seat.x < 0f ? -ByTheEdge : ByTheEdge, told.seat.y),
+        PassengerDoes.Naps when told.atTheMast => ByTheMast,
+        _ => told.seat,
+    };
+
     public static float WideOf(bool ship) => ship ? ShipHalfWide : HalfWide;
 
     public static float LongOf(bool ship) => ship ? ShipHalfLong : HalfLong;

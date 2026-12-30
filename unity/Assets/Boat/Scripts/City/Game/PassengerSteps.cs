@@ -84,17 +84,23 @@ public sealed partial class PassengerAlive
         if (left < onHer) return g.raft.there ? told.railed ? OnTheShipsWay(who, told, g, off, metres * left / onHer, metres / onHer, since) : Goes(who, off, metres * left / onHer, "walking", metres / onHer) : default;
         left -= onHer;
         float up = told.way.Lasts(pace);
-        if (left < up) return Glad(told.railed && g.raft.there ? GoesInto(OnTheShipsWay(who, told, g, off, metres, metres / onHer, since), OnTheWay(who, g, village, told.way, left, pace), left) : OnTheWay(who, g, village, told.way, left, pace));
+        if (left < up)
+        {
+            var goes = OnTheWay(who, g, village, told.way, left, pace, Goes(who, told));
+            return Glad(told.railed && g.raft.there ? GoesInto(OnTheShipsWay(who, told, g, off, metres, metres / onHer, since), goes, left) : goes);
+        }
         left -= up;
         if (told.on != null && one.shore == PassengerShores.Told) return Glad(OnTheWay(who, g, village, told.on, Mathf.Min(left, told.on.Lasts(pace)), pace));
         var shore = g.inScene(told.way.To);
         var way = Way(who, told, g, new Vector3(shore.x, village.High(shore), shore.y), village, PlaceAt(g, told, who, one.takes - since));
         float all = DeckWays.Length(way), takes = Mathf.Max(0.1f, one.takes - onHer - up);
-        var n = Goes(who, way, all * Mathf.Clamp01(left / takes), Going(who), all / takes);
+        var n = Goes(who, way, all * Mathf.Clamp01(left / takes), Goes(who, told), all / takes);
         if (PassengerWays.Swims(village.High(Flat(n.at)), g.sea, Tall(who))) return Glad(Swimming(who, n, g, left));
         n.at.y = Mathf.Max(n.at.y, g.sea - Tall(who) * PassengerWays.SwimsDeep);
         return Glad(n);
     }
+
+    static string Goes(int who, PassengerTold told) => told.brings && PassengerTold.GoesToAShore(who) ? "carrying a bundle, going" : Going(who);
 
     static Vector3 OverHer(PassengerScene g, Vector2 p) => new(p.x, g.sea + RaftHigh, p.y);
 
@@ -108,7 +114,7 @@ public sealed partial class PassengerAlive
     {
         var one = told.all[who];
         float pace = PassengerPaces.Walks(who), down = told.way.Lasts(pace), left = since - down;
-        if (left < 0f) return OnTheWay(who, g, g.villages[one.shore], told.way, since, pace, one.Bundle ? "carrying a bundle" : "walking");
+        if (left < 0f) return OnTheWay(who, g, g.villages[one.shore], told.way, since, pace, one.Bundle || told.brings ? "carrying a bundle, going" : "walking");
         var from = OverHer(g, g.inScene(told.way.To));
         if (told.railed)
         {
