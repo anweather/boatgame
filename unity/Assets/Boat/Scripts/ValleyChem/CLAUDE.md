@@ -16,6 +16,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   (`AMeadowFireBurnsARaggedFrontLongerDownwind`). Its `Version` is `valley-isle:`, the file's `inputs` and
   `:grass-<seed>`, so a world made from another file or seed is another world. That is the grass of the clear day's mean
   hour; `HourWetness` moves it all at once ("The hour", below).
+  With the isle's river or its worn mountains on, `Read` is handed the ground as it stands and takes its heights and looks from that (`OneGround`, #1770), so no flame floats; its `Version` then ends in `:as-it-stands`.
 - `ValleyChemistry`: the game's rules (`StreamingAssets/Chemistry`, `ReadRules`) with the valley's own settings
   (`ValleyRules`), a world of 1728 x 1728 cells (27 x 27 chunks) made from `ValleyCells` with every chunk asleep;
   `CellOf` turns world metres into the isle's cells around `IslandPlan.ValleyCentre`, `MetresOf` back; `Step(players)`

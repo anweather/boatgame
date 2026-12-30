@@ -55,6 +55,7 @@ public sealed partial class ValleyLife : ILivingGround
         Tread();
         Banks();
         Crag();
+        FallSides();
         LakeGrowth.Grow(river, grown.stood);
     }
 
@@ -156,6 +157,13 @@ public sealed partial class ValleyLife : ILivingGround
 
     float Hollow(int c, float round) => slope.v[c] > 0.2f ? 0f : RiverNoise.Ease(0.12f, 0.7f, round - land.v[c]) * RiverNoise.Ease(2.6f, 0.4f, overStream.v[c]) * 0.95f;
 
+    public float Arm(Vector2 p)
+    {
+        if (!ValleyIsleDress.InTheValley(p) || land[p] < ValleyFloor.LowFrom) return 0f;
+        float lies = RiverNoise.Ease(0.26f, 0.15f, slope[p]) * RiverNoise.Ease(9f, 20f, toStream[p]);
+        return lies <= 0f ? 0f : lies * RiverNoise.Ease(ValleyFloor.ArmWide * 0.95f, ValleyFloor.ArmWide * 0.4f, ValleyFloor.Arms(p));
+    }
+
     LandField Screes()
     {
         var starts = new List<(int, float)>();
@@ -227,8 +235,10 @@ public sealed partial class ValleyLife : ILivingGround
         if (!said.any) return said;
         float sand = under.SandIn(p);
         said.bedside = PlantFields.Band(-4f, -1f, 3f, 8f, sand);
-        if (sand > -1f && said.grows is Grows.Meadow or Grows.Wood or Grows.Scrub) said.left *= RiverNoise.Ease(0f, -6f, sand);
-        said.muddy = wet[p];
+        if (sand > -7f && said.grows is (Grows.Meadow or Grows.Wood or Grows.Scrub)) said.left *= RiverNoise.Ease(0f, -6f, sand);
+        float arm = Arm(p);
+        said.muddy = Mathf.Max(wet[p], 0.72f * arm);
+        if (arm > 0.55f && said.grows is (Grows.Meadow or Grows.Scrub)) (said.grows, said.left, said.grazed) = (Grows.Reed, 0.75f, 0f);
         said.stony = scree[p];
         if (river.Grows(p, OwnBand)) (said.grows, said.stony, said.left) = (Grows.Nothing, 0f, 0f);
         return said;

@@ -257,6 +257,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   and raises them back as a whole, sets each summit back to its height, steps the steepest and lays scree; `share` says how much of a place may be worn
   (nought at the shore, the river, water, the five places, flat ground). Its rock is the broken cliffs', asked by `../MadeIslands/WornValleyCliffs`;
   without `-broken-cliffs`, `Scarps` splits its steep squares along the slope. `docs/research/looks/valley-mountains/README.md`.
+  **Gotcha:** the game reads the result from `StreamingAssets/ValleyIsle/worn.bin` (`WornKept`): after a change to `WornValley`, the isle's file or the
+  five places make it again, `dotnet run --project core/Experiments/E1770 -c Release -- worn-file unity/Assets/StreamingAssets/ValleyIsle`; `WornValleyTests` holds the two together.
+- **The valley as one place** (#1770, `-worn-valley` with `-river-to-follow`): `Worn/ValleyFloor` raises the floor in terraces, old river arms and aprons (it never
+  lowers: the river's fill is the least), `Worn/IsleFileSand` where the sand ends, `Worn/OneGround` the ground cell for cell for the fire. What grows is
+  `../MadeIslands/ValleyLife`, by `LivingRule` (the sums `LivingLand` asks too: change them and a city's island changes), planted by `PlantRulesValley` (`PlantedIsland.rules`);
+  `WallGrowth` (`PlantedIsland.walls`) grows on the broken rock's ledges; `LakeSheet`, `LakeGrowth` (`PlantedIsland.lakes`) are the lake's face, lilies and reeds.
+  See it in seconds: `ashorelaid.dll valley-map <file.ppm>`. `docs/research/looks/valley-whole/README.md`.
 - **Brooks** (#1819, `-gravel-streams`, off): `Brooks/`. `BrookFlow` runs the rain over the drawn ground, `BrookLines` takes its lowest line near the maker's stream, `Brook` gives it width, level, falls and pools, `BrookLand` the notch, `BrookGround` lays that over an island's ground
   (asked by `MadeIslands/IslandBrooks`), `BrookWater`, `BrookThings`, `BrookGrowth`, `BrookHeard` what is in and by it. `../../../../../docs/research/looks/brooks/README.md`. **Gotchas:** the maker digs its bed to nought across a beach, so the sea is only what lies under `BrookFlow.Sea` and joins the edge of the grid; sand is told by `UnderAt`'s number, not by the look.
 - **Rivers** (#1756, `-river-to-follow`, off): `Rivers/`. `RiverRules` makes a `RiverCourse` of any line of water, `RiverLand` the ground round it (bed, bars, cut banks, fill,

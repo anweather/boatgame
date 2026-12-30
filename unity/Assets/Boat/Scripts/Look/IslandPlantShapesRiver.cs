@@ -13,7 +13,7 @@ public static partial class IslandPlantShapes
         var l = new LeafBrush(70100 + shape * 43, sheet) { dye = AlderDye };
         var b = l.b;
         float high = AlderHigh(shape);
-        int stems = shape == 1 ? 3 : 2, tiers = By(level, 7, 6, 4);
+        int stems = level == Level.Far ? 1 : shape == 1 ? 3 : 2, tiers = By(level, 7, 6, 4);
         Vector3[] at = new Vector3[stems * tiers], size = new Vector3[stems * tiers];
         for (int s = 0; s < stems; s++)
         {
@@ -22,7 +22,7 @@ public static partial class IslandPlantShapes
             l.Trunk(LeafPicture.OakBark, line, new[] { 0.24f, 0.17f, 0.11f, 0.03f }, By(level, 7, 4, 2), By(level, 7, 4, 3), 0f, 0.61f, 0.6f);
             for (int k = 0; k < tiers; k++)
             {
-                float t = k / (tiers - 1f), round = Mathf.Lerp(1.75f, 0.6f, t * t) * b.U(0.85f, 1.12f) * By(level, 100, 105, 125) * 0.01f, turn = k * 2.39996f + s;
+                float t = k / (tiers - 1f), round = Mathf.Lerp(1.75f, 0.6f, t * t) * b.U(0.85f, 1.12f) * By(level, 100, 105, 165) * 0.01f, turn = k * 2.39996f + s;
                 var trunk = LeafBrush.On(line, Mathf.Lerp(0.3f, 0.99f, t));
                 int i = s * tiers + k;
                 at[i] = trunk + Round(turn) * round * 0.55f;
@@ -66,7 +66,7 @@ public static partial class IslandPlantShapes
         return l.Done(0.5f);
     }
 
-    static readonly Color BoulderLow = new(0.085f, 0.077f, 0.068f), BoulderHigh = new(0.2f, 0.184f, 0.16f), BoulderMoss = new(0.085f, 0.125f, 0.035f);
+    static readonly Color BoulderLow = new(0.05f, 0.046f, 0.041f), BoulderHigh = new(0.125f, 0.117f, 0.104f), BoulderMoss = new(0.085f, 0.125f, 0.035f);
 
     static ForestShapes.Shape MossBoulder(int shape, Level level)
     {

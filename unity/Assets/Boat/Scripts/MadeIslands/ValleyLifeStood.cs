@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands by itself on the Valley Island (#1770, ValleyLife): a few great oaks alone in the meadow, the alders and willows of the river's banks and the lake's shore, each on its own dry foot of ground, and the boulders, ashes and thorns behind the crag at the valley's head.
+// What stands by itself on the Valley Island (#1770, ValleyLife): a few great oaks alone in the meadow, the alders and willows of the river's banks and the lake's shore, each on its own dry foot of ground, and the boulders, ashes and thorns behind the crag at the valley's head, and the mossy blocks and ferns in the steep ground beside each fall.
 public sealed partial class ValleyLife
 {
     const float SlotLeast = 3f, SlotMost = 26f, UnderTheRim = 5.5f;
@@ -101,6 +101,25 @@ public sealed partial class ValleyLife
             kind = stone ? IslandPlant.MossBoulder : ash ? IslandPlant.Ash : may ? IslandPlant.Hawthorn : IslandPlant.Gorse, shape = (byte)(U(salted, 75) * 1.99f), at = p, size = size, high = size, turn = 360f * U(salted, 76),
             stem = (ash ? 0.45f : may ? 0.16f : 0f) * size, crown = (ash ? 5.4f : may ? 2f : 0f) * size, sunk = stone ? 0.12f * size : 0.1f, old = true, footed = true, foot = river.At(p).ground,
         });
+    }
+
+    void FallSides()
+    {
+        foreach (var fall in river.EveryFall)
+            for (int k = 0; fall.High > 1.2f && k < 900; k++) FallSide(fall, k);
+    }
+
+    void FallSide(RiverFall fall, int k)
+    {
+        int salted = 800001 + fall.lip * 1009 + k;
+        float turn = U(salted, 81), far = fall.half + 1.5f + 19f * Mathf.Sqrt(U(salted, 82));
+        var p = fall.at + new Vector2(RiverNoise.Wave(turn + 0.25f), RiverNoise.Wave(turn)) * far;
+        var here = river.At(p);
+        float east = river.At(p + new Vector2(0.7f, 0f)).ground - river.At(p - new Vector2(0.7f, 0f)).ground, north = river.At(p + new Vector2(0f, 0.7f)).ground - river.At(p - new Vector2(0f, 0.7f)).ground, steep = Mathf.Sqrt(east * east + north * north) / 1.4f;
+        if (steep < 1.05f || here.Deep > -0.3f || river.WaterNear(p, 0f, 1.6f)) return;
+        bool stone = U(salted, 83) < 0.45f;
+        float size = stone ? 0.8f + 2f * U(salted, 84) * U(salted, 85) : 0.7f + 0.6f * U(salted, 84);
+        grown.stood.Add(new LivingStood { kind = stone ? IslandPlant.MossBoulder : U(salted, 86) < 0.7f ? IslandPlant.WallFern : IslandPlant.BankLedge, shape = (byte)(U(salted, 87) * 1.99f), at = p, size = size, high = size * (stone ? 1.2f : 1f), turn = stone ? 360f * U(salted, 88) : Mathf.Atan2(-east, -north) * Mathf.Rad2Deg, sunk = stone ? 0.3f * size : 0.08f, old = true, footed = true, foot = here.ground });
     }
 
     void Bank(Vector2 p, bool willow, int salted, float over)

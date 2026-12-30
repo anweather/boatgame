@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class ValleyFloor
 {
-    public const float Half = 420f, HalfEnds = 40f, RiverFrom = 9f, RiverAll = 28f, LowFrom = 4f, LowAll = 7f, GentleAll = 0.3f, GentleTo = 0.55f, ArmLong = 88f, ArmWide = 0.2f, Terrace = 1.25f, Swell = 1.7f, SwellLong = 41f, ApronHigh = 5.5f, ApronLong = 62f, SteepFrom = 0.8f;
+    public const float Half = 420f, HalfEnds = 40f, RiverFrom = 9f, RiverAll = 28f, LowFrom = 4f, LowAll = 7f, GentleAll = 0.3f, GentleTo = 0.55f, ArmReach = 40f, ArmWide = 0.24f, Terrace = 1.7f, Swell = 1.7f, SwellLong = 41f, ApronHigh = 5.5f, ApronLong = 62f, SteepFrom = 0.8f;
     public const int Every = 2, Seed = 1771;
 
     public readonly int wide;
@@ -102,7 +102,26 @@ public sealed class ValleyFloor
             for (int i = i0; i <= i1; i++) far[j * wide + i] = Mathf.Min(far[j * wide + i], away(At(j * wide + i)));
     }
 
-    public static float Arms(Vector2 p) => Mathf.Abs(RiverNoise.At(Seed, p.x / ArmLong + 0.2f * p.y / ArmLong, 0.62f * p.y / ArmLong) + 0.3f * RiverNoise.At(Seed + 1, p.x / 31f, p.y / 31f));
+    static readonly Vector2[][] arms =
+    {
+        new Vector2[] { new(80f, 66f), new(62f, 78f), new(40f, 76f), new(24f, 62f), new(20f, 42f), new(31f, 24f), new(46f, 10f), new(50f, -10f), new(38f, -28f), new(18f, -34f), new(0f, -44f), new(-8f, -62f), new(-2f, -80f), new(8f, -96f) },
+        new Vector2[] { new(-4f, 66f), new(-24f, 58f), new(-36f, 42f), new(-34f, 22f), new(-20f, 8f), new(-22f, -12f), new(-38f, -26f), new(-46f, -46f) },
+        new Vector2[] { new(122f, 34f), new(140f, 24f), new(150f, 6f), new(144f, -14f), new(130f, -28f), new(128f, -48f), new(138f, -66f), new(136f, -88f), new(122f, -102f) },
+    };
+
+    public static float Arms(Vector2 p)
+    {
+        if (Mathf.Abs(p.x - 50f) > 130f || Mathf.Abs(p.y + 10f) > 125f) return 1f;
+        p += 4.5f * new Vector2(RiverNoise.At(Seed, p.x / 17f, p.y / 17f), RiverNoise.At(Seed + 1, p.x / 17f, p.y / 17f));
+        float nearest = ArmReach * ArmReach;
+        foreach (var arm in arms)
+            for (int k = 1; k < arm.Length; k++)
+            {
+                Vector2 from = arm[k - 1], way = arm[k] - from;
+                nearest = Mathf.Min(nearest, (p - from - way * Mathf.Clamp01(Vector2.Dot(p - from, way) / way.sqrMagnitude)).sqrMagnitude);
+            }
+        return Mathf.Sqrt(nearest) / ArmReach;
+    }
 
     static float Relief(Vector2 p, float high, float steep, float toSteep, float toRiver)
     {
