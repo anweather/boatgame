@@ -1,0 +1,18 @@
+{
+ "brief": 605,
+ "branch": "perf/grass",
+ "ready": true,
+ "page": null,
+ "look": ["close.jpg", "village-10.jpg", "moor-meadow-hill.jpg"],
+ "wrong": [
+  "never seen in Unity and no frame timed: the ground map is drawn there by a path the bench does not have",
+  "texture reads are at 44% of before, not the third aimed at; the sums are at 27%",
+  "the map is laid in one frame every six metres walked, reckoned at about a millisecond, not measured",
+  "the new shader forms are not in the recording made ready ahead"
+ ],
+ "next": [
+  "the PC's five minutes: node tools/measure/land/grass-both.mjs out/grass -- <the start file's switches>",
+  "a recording of the shaders' forms with the new grass in it"
+ ],
+ "ask": null
+}

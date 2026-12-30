@@ -252,6 +252,15 @@ public static class HomeScene
             var p = dock + out2 * away;
             return (new Vector3(p.x, 2.2f, p.y), new Vector3(village.x - (away > 300f ? 250f : 40f), away > 2000f ? 120f : away > 300f ? 60f : 11f, village.y));
         }
+        if (name.StartsWith("village", StringComparison.Ordinal))
+        {
+            var n = name.Substring(7).Split('@').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            var from = village + out2 * n[0];
+            if (n.Length == 1) return (On(from), On(points[points.Count / 5], 1.5f));
+            float turn = n[1] * Mathf.Deg2Rad;
+            var way = -out2 * Mathf.Cos(turn) + new Vector2(-out2.y, out2.x) * Mathf.Sin(turn);
+            return (On(from), On(from + way * 12f, 1.5f));
+        }
         var walk = new HomeWalk(plan, p => plan.Height(plan.centre + p));
         var home = plan.planted?.home;
         if (home == null)

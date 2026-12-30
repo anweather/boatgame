@@ -295,7 +295,7 @@ public static class CommandLine
         new("-no-depth-first", "land", "off: from close by all that is solid of a village is laid as depth before it is painted (on: painted straight away, to compare the frame's time)"), new("-no-fire-shadows", "sky", "off"),
         new("-no-flax", "land", "off"),
         new("-no-glow", "sky", "off"),
-        new("-no-grass", "land", "off"),
+        new("-no-grass", "land", "off"), new("-no-grass-map", "land", "off: what grows where is laid once in a map and four layers of grass look through two depths each (on: eight layers each working it out at every dot, as before, to compare the frame's time)"),
         new("-no-green-flash", "sky", "off: the flash shown", "#1176"),
         new("-no-ground-shade", "world", "off: the shade on", "#1145"),
         new("-no-island-cache", "islandmaker", "off"),

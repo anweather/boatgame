@@ -5,14 +5,21 @@ using UnityEngine.Rendering;
 public static class LooksCompiled
 {
     public const int ReadyFrames = 3;
-    public const string Runs = "SAND_RUNS", Floor = "GROUND_UNDERFOOT";
+    public const string Runs = "SAND_RUNS", Floor = "GROUND_UNDERFOOT", GrassByMap = "GRASS_MAPPED";
 
-    static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), HouseCut = GlobalKeyword.Create("KIT_CUT"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET"), SandRuns = GlobalKeyword.Create(Runs), GroundUnderfoot = GlobalKeyword.Create(Floor);
+    static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), HouseCut = GlobalKeyword.Create("KIT_CUT"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET"), SandRuns = GlobalKeyword.Create(Runs), GroundUnderfoot = GlobalKeyword.Create(Floor), GrassMapped = GlobalKeyword.Create(GrassByMap);
 
     public static void Sand(bool runs)
     {
         if (Shader.IsKeywordEnabled(SandRuns) != runs) Shader.SetKeyword(SandRuns, runs);
     }
+
+    public static void Grass(bool mapped)
+    {
+        if (Shader.IsKeywordEnabled(GrassMapped) != mapped) Shader.SetKeyword(GrassMapped, mapped);
+    }
+
+    public static bool UnderfootNow => Shader.IsKeywordEnabled(GroundUnderfoot);
 
     [System.Flags]
     enum Word

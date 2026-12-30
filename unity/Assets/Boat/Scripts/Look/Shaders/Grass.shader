@@ -16,6 +16,7 @@
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
 // With -ground-underfoot (#1709, Underfoot.hlsl, GROUND_UNDERFOOT) it gives way to the litter under a crown, stands wider where it grows and on green slopes too, and lays no mat: the ground under it has its own blades.
 // By a stream inland it gives way to the gravel in ragged tufts (#1819, -gravel-streams, StreamBanks.hlsl, GRAVEL_STREAMS, on the grass of an island that has them alone).
+// With GRASS_MAPPED (brief 605, everybody's; -no-grass-map without) what grows where is read from a map laid by the second pass, and half the layers look through two depths each: GrassMapped.hlsl. Below is the way of before.
 Shader "Boat/Grass"
 {
     Properties
@@ -37,6 +38,8 @@ Shader "Boat/Grass"
         _FloorStrewn ("Under a crown: needles, broad leaves, moss, roots", Vector) = (0, 0.7, 0.3, 0.6)
         _GrassOff ("Ground kept clear of grass", 2D) = "black" {}
         _GrassOffRect ("Kept ground's place", Vector) = (0, 0, 0, 0)
+        _GrassMapRect ("The ground map's place", Vector) = (0, 0, 0, 0)
+        _GrassMap ("The ground map", 2D) = "black" {}
         _GrassOffRagged ("How ragged the kept ground's edge is", Float) = 0
     }
     SubShader
@@ -58,6 +61,7 @@ Shader "Boat/Grass"
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile _ GROUND_UNDERFOOT
             #pragma multi_compile_local_fragment _ GRAVEL_STREAMS
+            #pragma multi_compile _ GRASS_MAPPED
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -80,33 +84,33 @@ Shader "Boat/Grass"
             #include "../../Light/Shaders/LowSun.hlsl"
             #include "../../Light/Shaders/SkyOpen.hlsl"
             #include "../../Light/Shaders/LeafLight.hlsl"
+            #include "GrassGrows.hlsl"
             static const float NearFireLights = 1.8, BladeLets = 0.8;
 
-            TEXTURE2D(_PalmShade);
-            TEXTURE2D(_GrassOff);
-
-            CBUFFER_START(UnityPerMaterial)
-            half4 _Grass, _Lush, _Dry, _Earth;
-            float4 _PalmShadeRect, _GroundLayersRect;
-            float _GrassShell, _GrassSlab;
-            float4 _GrassLook;
-            float4 _GrownLook;
-            float4 _GrassOffRect;
-            float _GrassOffRagged;
-            float4 _PathNearRect;
-            float4 _FloorStrewn;
-            CBUFFER_END
-
-            static const float WoodLets = 0.07, MeadowWide = 1.2, SlopesHold = 0.85;
-
-            struct Attributes
+            struct GrassStand
             {
-                float4 positionOS : POSITION;
-                float3 normalOS : NORMAL;
-                half4 color : COLOR;
-                float4 made : TEXCOORD1;
+                GrassWindHere wind;
+                float fade, grown, tall, sway;
             };
 
+            GrassStand GrassStandOf(GrassFoot f, float sheltered)
+            {
+                GrassStand stand;
+                stand.fade = 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, distance(f.ground, _WorldSpaceCameraPos));
+                stand.wind = GrassWindAt(f.q, f.ground.xz);
+                float grown = (0.75 + 0.25 * f.layer.lush) * (1.0 - 0.33 * f.layer.dry) * lerp(0.3, 1.0, smoothstep(0.15, 0.85, f.cover)) * saturate(0.62 + 0.55 * f.clump);
+                PathHere trodBy = PathAt(f.q, _PathNearRect);
+                float walked = trodBy.mapped * smoothstep(2.6, 0.2, trodBy.from - trodBy.halfWide);
+                float drift = GroundNoise(f.asToday * 0.31 + 2.9) * 0.6 + GroundNoise(f.asToday * 0.77 + 8.1) * 0.4;
+                stand.grown = grown * (lerp(lerp(0.55, 1.45, smoothstep(0.25, 0.75, drift)), 2.3, sheltered) * lerp(1.0, 0.6, walked));
+                stand.tall = _GrassSway.y * stand.grown * _GrassLook.x;
+                stand.sway = sin(_GrassSway.x + dot(f.ground.xz, stand.wind.way) * 0.9 + f.rough * 6.0) * (0.15 + 0.35 * saturate(stand.wind.speed / 8.0));
+                return stand;
+            }
+
+            #if defined(GRASS_MAPPED)
+            #include "GrassMapped.hlsl"
+            #else
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -127,64 +131,37 @@ Shader "Boat/Grass"
             Varyings Vert(Attributes input)
             {
                 Varyings o;
-                float3 ground = TransformObjectToWorld(input.positionOS.xyz);
-                float3 n = normalize(TransformObjectToWorldNormal(input.normalOS));
-                float2 q = input.positionOS.xz;
-                float2 asToday = q - _GrownLook.zw;
-                float rough = GroundRough(asToday);
-                float bare = GroundBare(input.color.g, n.y, rough, input.positionOS.y);
-                half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
-                GroundLayer layer = GroundLayersAt(q, asToday, _GroundLayersRect, n.y, palmShade.g);
-                float clump = GrassClump(asToday);
-                float bank = smoothstep(2.0, 3.5, PathAt(q, _PathNearRect).from);
-                #if defined(GROUND_UNDERFOOT)
-                float mostSide = max(input.made.r, input.made.b);
-                layer.earth *= 1.0 - SlopesHold * saturate(input.made.a - 1.0) * smoothstep(0.02, 0.16, (input.made.g - mostSide) / max(input.made.g, 0.01));
-                #endif
-                float cover = (1.0 - bare * bank) * (1.0 - layer.earth * bank) * (1.0 - input.color.r) * input.color.a;
-                float far = distance(ground, _WorldSpaceCameraPos);
-                float fade = 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, far);
-                GrassWindHere wind = GrassWindAt(q, ground.xz);
+                GrassFoot f = GrassFootOf(input);
+                float3 ground = f.ground, n = f.n;
+                float2 q = f.q, asToday = f.asToday;
+                float cover = f.cover;
+                GroundLayer layer = f.layer;
+                GrassStand stand = GrassStandOf(f, input.color.b);
+                GrassWindHere wind = stand.wind;
+                float fade = stand.fade, grown = stand.grown, tall = stand.tall, sway = stand.sway;
                 float h = _GrassShell;
-                float grown = (0.75 + 0.25 * layer.lush) * (1.0 - 0.33 * layer.dry) * lerp(0.3, 1.0, smoothstep(0.15, 0.85, cover)) * saturate(0.62 + 0.55 * clump);
-                PathHere trodBy = PathAt(q, _PathNearRect);
-                float walked = trodBy.mapped * smoothstep(2.6, 0.2, trodBy.from - trodBy.halfWide);
-                float drift = GroundNoise(asToday * 0.31 + 2.9) * 0.6 + GroundNoise(asToday * 0.77 + 8.1) * 0.4;
-                grown *= lerp(lerp(0.55, 1.45, smoothstep(0.25, 0.75, drift)), 2.3, input.color.b) * lerp(1.0, 0.6, walked);
-                float tall = _GrassSway.y * grown * _GrassLook.x;
-                float sway = sin(_GrassSway.x + dot(ground.xz, wind.way) * 0.9 + rough * 6.0) * (0.15 + 0.35 * saturate(wind.speed / 8.0));
                 float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h * lerp(2.2, 1.0, smoothstep(0.2, 0.9, cover));
                 float3 p = ground + n * (tall * h * (1.0 - (0.25 + 0.3 * grown) * wind.bend)) + float3(wind.way.x, 0.0, wind.way.y) * lay;
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(WorldBent(p));
                 o.local = q;
-                half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
-                turf = lerp(turf, MadeTurf(input.made.rgb, layer, rough), saturate(input.made.a - 1.0));
-                o.turf = GrassBent(turf, wind.bend * h) * (1.0 - palmShade.r);
+                half3 turf = GrassTurfOf(f, input.made);
+                o.turf = GrassBent(turf, wind.bend * h) * (1.0 - f.palmShade.r);
                 Light light = GetMainLight();
-                o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
+                o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - f.palmShade.g);
                 SkyOpened(o.ambient, q);
-                float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
-                green = lerp(green, 0.75, _GrassLook.z * saturate(input.made.a - 1.0));
                 o.cloud = CloudShadow(ground.xz);
-                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * o.cloud, green);
+                o.grow = float4(cover * fade * f.share, h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * o.cloud, f.green);
                 #if defined(GROUND_UNDERFOOT)
-                o.wood = FloorCovered(FloorCrown(_PalmShade, q, _PalmShadeRect, palmShade.g), _FloorStrewn);
+                o.wood = FloorCovered(FloorCrown(_PalmShade, q, _PalmShadeRect, f.palmShade.g), _FloorStrewn);
                 #endif
                 o.normalWS = n;
-                o.lawn = GrassLawn(cover, green, layer);
+                o.lawn = GrassLawn(cover, f.green, layer);
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
                 return o;
             }
 
-            float GrassVergeTuft(float3 verge)
-            {
-                return 1.0 + 0.3 * smoothstep(0.05, 0.3, verge.x) * (1.0 - smoothstep(0.6, 1.4, verge.x));
-            }
-
-            static const float GrassVergeTuftMost = 1.3001, GrassVergeEnds = 1.4;
-
-            static const float GrassJitters = 0.55, GrassLeans = 0.6, GrassWidest = 0.59, GrassAtTip = 0.04, GrassFlat = 4.5, GrassJustPast = 1e-3;
+            static const float GrassVergeEnds = 1.4, GrassJitters = 0.55, GrassLeans = 0.6, GrassWidest = 0.59, GrassAtTip = 0.04, GrassFlat = 4.5, GrassJustPast = 1e-3;
 
             struct GrassTip
             {
@@ -215,7 +192,7 @@ Shader "Boat/Grass"
                     float3 verge = float3(GrassVergeEnds, 1.0, 1.0);
                     [branch] if (rootPath.from < 1.3 * rootPath.halfWide + 0.3 + GrassVergeEnds) verge = PathVergeAt(rootHere, rootPath);
                     grow *= max(verge.z, PathGrownOver(rootPath, rootHere) * 0.8);
-                    tuft *= GrassVergeTuft(verge);
+                    tuft *= GrassVergeTuft(verge.x);
                     thin *= lerp(0.6, 1.0, saturate(verge.x / 0.8));
                 }
                 float top = (0.3 + 0.7 * r) * tuft;
@@ -371,6 +348,33 @@ Shader "Boat/Grass"
                 }
                 return half4(Aired(c * lit + through, input.positionWS), 1.0);
             }
+            #endif
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "GrassGround"
+            Tags { "LightMode" = "GrassGround" }
+            Cull Off
+            ZTest Always
+            ZWrite Off
+
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex GroundVert
+            #pragma fragment GroundFrag
+            #pragma multi_compile _ GROUND_UNDERFOOT
+            #pragma multi_compile_local_fragment _ GRAVEL_STREAMS
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "GroundLayers.hlsl"
+            #include "../../Paths/Shaders/PathKit.hlsl"
+            #include "../../Paths/Shaders/TroddenGround.hlsl"
+            #include "Underfoot.hlsl"
+            #include "StreamBanks.hlsl"
+            #include "GrassGrows.hlsl"
+            #include "GrassGround.hlsl"
             ENDHLSL
         }
     }

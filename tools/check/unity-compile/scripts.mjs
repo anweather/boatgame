@@ -88,7 +88,7 @@ export async function compileAll({ plans, targets, version, data, cache, root })
     const analyzers = [...(a.ours ? a.checks : []), ...generators];
     const engine = a.engine ? (target.editor ? 'editor' : 'player') : 'none';
     const mine = a.needs.map((n) => refs.get(n));
-    const key = hashOf(...(a.ours ? [root] : []), a.name, note.hash, defines.join(), a.standard ? 'standard' : 'framework', engine, String(a.unsafe), version, ...a.plugins.map(stampOf), ...analyzers.map(stampOf), ...a.needs.map((n, i) => `${n} ${mine[i].hash}`));
+    const key = hashOf(a.name, note.hash, defines.join(), a.standard ? 'standard' : 'framework', engine, String(a.unsafe), version, ...a.plugins.map(stampOf), ...analyzers.map(stampOf), ...a.needs.map((n, i) => `${n} ${mine[i].hash}`));
     if (!flying.has(key)) flying.set(key, fresh(a, key, { defines, analyzers, engine, mine }));
     return flying.get(key);
   }
@@ -136,7 +136,7 @@ export async function compileAll({ plans, targets, version, data, cache, root })
     const { k, job, r } = await Promise.race(running.values());
     running.delete(k);
     finished.get(job.target.id).set(job.a.name, r.errors.length ? null : r);
-    results.push({ assembly: job.a.name, target: job.target.id, errors: r.errors, call: r.file && path.join(path.dirname(path.dirname(r.file)), 'call.rsp') });
+    results.push({ assembly: job.a.name, target: job.target.id, errors: r.errors });
   }
   writeFileSync(notes, JSON.stringify(known));
   await host?.close();

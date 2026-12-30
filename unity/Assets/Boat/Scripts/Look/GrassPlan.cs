@@ -18,6 +18,16 @@ public static class GrassPlan
     public const float PathFade = 1.2f, TopOut = 1.6f, HighestEye = 120f;
     public static readonly float[] BandSpeeds = { 1.5f, 3f, 6f, 12f };
 
+    public const int Depths = 2, MapWide = 2048;
+
+    public static bool DrawnAt(int layer, bool mapped) => !mapped || layer % Depths == 0;
+
+    public static Vector4 MapPlace(Vector2 local, float reach, float step)
+    {
+        float half = reach + 2f * step, texel = 2f * half / MapWide;
+        return new Vector4(Mathf.Floor((local.x - half) / texel) * texel, Mathf.Floor((local.y - half) / texel) * texel, 0.5f / half, 0.5f / half);
+    }
+
     public sealed class Patch
     {
         public Vector2 centre;
@@ -112,6 +122,7 @@ public static class GrassPlan
         public readonly List<Vector4> looks = new();
         public readonly List<int> tris = new();
         public Vector2 centre;
+        public float reach;
         const int Rings = 64;
         readonly int[] starts = new int[Rings + 1];
         readonly List<int> ring = new();
@@ -131,6 +142,7 @@ public static class GrassPlan
         public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null, byte[] sheltered = null)
         {
             this.plan = plan;
+            this.reach = reach;
             this.heights = heights;
             this.colorsAt = colorsAt;
             this.sheltered = sheltered;
