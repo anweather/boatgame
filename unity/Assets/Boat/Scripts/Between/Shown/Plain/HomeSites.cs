@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home island handed to BetweenSites (-between-two): its height, its village and where no one may build, and its palms brought from the island's own frame, in which they are kept, to the world's.
+// The home island handed to BetweenSites (-between-two): its height, its village and where no one may build, what else has its place there (the leading marks, handed in when both are on), and its palms brought from the island's own frame, in which they are kept, to the world's.
 public static class HomeSites
 {
     public static List<BetweenSites.Trunk> TrunksOf(IslandPlan plan, int seed)
@@ -12,9 +12,9 @@ public static class HomeSites
         return trunks;
     }
 
-    public static BetweenSites AtHome(int seed)
+    public static BetweenSites AtHome(int seed, System.Func<Vector2, bool> taken = null)
     {
         var plan = IslandPlan.Home(seed);
-        return BetweenSites.On(plan.village, plan.Height, p => PalmGroves.InTheWay(plan, p), TrunksOf(plan, seed));
+        return BetweenSites.On(plan.village, plan.Height, p => PalmGroves.InTheWay(plan, p) || taken != null && taken(p), TrunksOf(plan, seed));
     }
 }

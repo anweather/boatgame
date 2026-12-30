@@ -71,7 +71,7 @@ public sealed class BetweenInPlay : MonoBehaviour
         {
             if (Me == null) return false;
             int seed = WashUp.Seed;
-            looking = LowWork.Run(() => HomeSites.AtHome(seed));
+            looking = LowWork.Run(() => HomeSites.AtHome(seed, LeadingMarks.On ? LeadingMarks.TakenAtHome(IslandPlan.Home(seed), LeadingMarks.Houses(VillageHomes.Laid, seed)) : null));
             return false;
         }
         if (!looking.IsCompleted) return false;
