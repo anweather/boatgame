@@ -185,6 +185,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **`IslandShape`**: `Height(p)` (metres; below 0 under the sea), `GroundAt(p)` (`IslandGround`), `BeachAt`,
   `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
   between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
+- **Old land** (#1770, behind `-old-land`, off): `OldLand/`. `WorldSites.Make`, last, gives each ordinary island's recipe its `Years` (`OldLandKind.YearsOf`: none for a city's, the dinosaurs', a big island of
+  `Landform.Valleys`, craters, spires, shelves and the kinds with no line). `IslandShape` then adds what water took (`recipe.Old()`, worked out when a height inland is first asked, let go once the island is whole) to its own height, before anything is laid; the shore, sand,
+  cliffs' line, lakes and sea stay. A kind that looks wrong: its line in `OldLandKind`, seen in seconds by `dotnet run --project core/Experiments/E1770Old -c Release -- sheet <folder> <world:key> [soft=90000 ...]`.
+  On green kinds (`IslandShape.Clothed`) ground is cliff only over `GreenSlope`, and trees and plants cling as far. `YoungLand.Know` (called by `IslandMaker.Fitted`; an old recipe's shape asked without it throws) first plans the young island for its kinds of place and its gorge, so no home is lost and the wearing goes round the gorge; `OldStreams` lays the valleys' water.
+  **Gotchas:** `PlainHills` tells `IslandShape`'s hills again in plain sums, for the machine's own sine differs and the land must be one to the bit: change a landform in both (`OldLandTests`). `Copied()` must let the kept answer go. Home is `GrownHome` and is not worn.
 - **Beaches in the bays, cliffs on the points** (I40, after experiment #1207; off by default): with the recipe's
   `beachesInBays` (`IslandRecipe.WithBeachesInBays()`; `Fitted` carries it to a recipe rolled again) an island of
   `IslandShore.SmallestRadius` (60 m) or more reads its shore once, in `IslandShape`'s constructor: `IslandShore` traces

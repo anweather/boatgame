@@ -12,24 +12,35 @@ public static class OldStreams
     {
         var old = shape.Old;
         if (old == null || shape.recipe.wetness < LeastWet && !shape.Clothed) return;
-        float wide = Shore(shape);
         int laid = 0;
         foreach (var line in old.streams)
         {
             if (laid >= Most) break;
             if (!Clear(shape, plan, line)) continue;
+            int open = Landable(shape, line);
             var work = new RiverWork(Bedded(shape, line), Reach);
             shape.rivers.Add(work);
-            if (Shore(shape) < wide) shape.rivers.Remove(work);
+            if (Landable(shape, line) < open) shape.rivers.Remove(work);
             else laid++;
         }
     }
 
-    static float Shore(IslandShape shape)
+    public static GorgePlan Kept(IslandShape shape)
     {
-        float sum = 0f;
-        foreach (var l in IslandCheck.Landings(shape)) sum += l.arc;
-        return sum;
+        if (shape.Old?.gorge is not { } young) return null;
+        int cut = Mathf.Max(0, young.falls - OldLand.AboveFalls);
+        var plan = new GorgePlan { falls = young.falls - cut, bridge = young.bridge - cut, walkFrom = young.walkFrom - cut, bridgeA = young.bridgeA, bridgeB = young.bridgeB, rimWalkFrom = young.rimWalkFrom, lookout = young.lookout, deck = young.deck, fallDrop = young.fallDrop, aboveDeck = young.aboveDeck, belowDeck = young.belowDeck };
+        plan.river.AddRange(young.river.GetRange(cut, young.river.Count - cut));
+        return plan;
+    }
+
+    static int Landable(IslandShape shape, List<Vector3> line)
+    {
+        var mouth = line[line.Count - 1];
+        int nearest = Mathf.RoundToInt(IslandShape.Bearing(new Vector2(mouth.x, mouth.y)) / IslandCheck.BearingStep), many = 0;
+        for (int k = -3; k <= 3; k++)
+            if (IslandCheck.Landable(q => shape.Height(q), q => shape.GroundAt(q), IslandShape.Compass((nearest + k) * IslandCheck.BearingStep), shape.recipe.Reach, out _)) many++;
+        return many;
     }
 
     static bool Clear(IslandShape shape, IslandSites plan, List<Vector3> line)

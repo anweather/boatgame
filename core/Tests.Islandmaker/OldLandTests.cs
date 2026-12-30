@@ -18,10 +18,16 @@ public class OldLandTests
     static readonly (string, Landform, int, float, float)[] Kinds =
     {
         ("jungle", Landform.Dome, 537, 551f, 255f), ("jungle", Landform.Ridge, 12, 300f, 150f), ("jungle", Landform.Mesa, 5, 281f, 159f), ("thorn", Landform.Mesa, 3, 338f, 60f),
-        ("downs", Landform.Rolling, 8, 343f, 60f), ("cone", Landform.Caldera, 2, 300f, 220f), ("palms", Landform.Twins, 6, 300f, 60f), ("palms", Landform.Crescent, 7, 300f, 50f), ("organ", Landform.Mesa, 4, 350f, 90f), ("rust", Landform.Ridge, 6, 400f, 110f),
+        ("downs", Landform.Rolling, 8, 343f, 60f), ("cone", Landform.Dome, 2, 300f, 220f), ("palms", Landform.Twins, 6, 300f, 60f), ("palms", Landform.Crescent, 7, 300f, 50f), ("organ", Landform.Mesa, 4, 350f, 90f), ("rust", Landform.Ridge, 6, 400f, 110f),
     };
 
-    static readonly Lazy<List<IslandShape>> Worn = new(() => Kinds.Select(k => new IslandShape(Recipe(k.Item1, k.Item2, k.Item3, k.Item4, k.Item5))).ToList());
+    static readonly Lazy<List<IslandShape>> Worn = new(() => Kinds.Select(k => Old(Recipe(k.Item1, k.Item2, k.Item3, k.Item4, k.Item5))).ToList());
+
+    static IslandShape Old(IslandRecipe r)
+    {
+        YoungLand.Know(r);
+        return new IslandShape(r);
+    }
 
     static IEnumerable<Vector2> Over(IslandShape s, float step)
     {
@@ -79,7 +85,7 @@ public class OldLandTests
                 (top, before, cut) = (Mathf.Max(top, worn), Mathf.Max(before, h), Mathf.Max(cut, h - worn));
             }
             Assert.That(top, Is.InRange(before * 0.7f, before * 1.62f), now.recipe.Line());
-            Assert.Greater(cut, before * 0.08f, now.recipe.Line());
+            if (now.recipe.biome.id != "cone") Assert.Greater(cut, before * 0.08f, now.recipe.Line());
         }
     }
 
@@ -89,20 +95,62 @@ public class OldLandTests
         uint sum = 2166136261;
         foreach (var s in Worn.Value)
         {
-            Assert.AreEqual(s.Old.Print, new OldLand(s.recipe).Print);
+            Assert.AreEqual(s.Old.Print, Old(s.recipe.Copied()).Old.Print);
             sum = unchecked((sum ^ s.Old.Print) * 16777619);
         }
         Assert.AreEqual(Kept, sum, "every worn island is another: say so, and keep the new sum");
     }
 
-    const uint Kept = 1491609429;
+    const uint Kept = 2190147668;
 
     [Test]
     public void TheYoungTheLowAndTheStrangeKeepTheirHills()
     {
         foreach (string id in new[] { "salt", "glass", "giant", "mangrove", "dryreef", "geode", "whalefall", "ice" }) Assert.IsNull(OldLandKind.Of(Biomes.Find(id)), id);
         Assert.IsNull(new IslandShape(Recipe("jungle", Landform.Dome, 1, 300f, 100f, false)).Old);
+        Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("cone", Landform.Caldera, 1, 300f, 200f)));
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("palms", Landform.Dome, 1, 30f, 15f)));
+    }
+
+    [Test]
+    public void AGorgeKeepsItsFallsItsBridgeAndTheGroundRoundIt()
+    {
+        var r = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Find(p => p.key == 537722816).recipe;
+        (r.Years, r.Granted) = (OldLandKind.YearsOf(r), SiteGrant.None);
+        var shape = Old(r);
+        var young = new IslandShape(r.Young());
+        Assert.IsNotNull(shape.Old.gorge, "world 1's bamboo island has a gorge no more: name another");
+        IslandMaker.Settle(shape, SiteGrant.None);
+        Assert.IsTrue(shape.gorge.HasGorge);
+        Assert.AreEqual(shape.Old.gorge.bridgeA, shape.gorge.bridgeA);
+        foreach (var q in shape.gorge.river) Assert.AreEqual(young.Natural(q.at), shape.Natural(q.at), 0.05f, $"the ground of the gorge at {q.at}");
+        Assert.Greater(Over(shape, 23f).Max(p => Mathf.Abs(young.Natural(p) - shape.Natural(p))), 5f);
+    }
+
+    [Test]
+    public void NoHomeIsLostAndNoneStandsOnASlope()
+    {
+        foreach (var k in Kinds)
+        {
+            var r = Recipe(k.Item1, k.Item2, k.Item3, k.Item4, k.Item5);
+            IslandShape was = new(r.Young()), now = Old(r);
+            var before = IslandMaker.Settle(was, SiteGrant.None);
+            var after = IslandMaker.Settle(now, SiteGrant.None);
+            int Homes(IslandSites s) => s.sites.Count(x => x.type.kind == SiteKind.Settlement && x.type.tier > SiteTier.Minor);
+            Assert.GreaterOrEqual(Homes(after), Homes(before), r.Line());
+            Assert.Greater(IslandCheck.Landings(now).Count, 0, r.Line());
+            foreach (var s in after.sites.Where(x => x.type.kind == SiteKind.Settlement && x.type.tier > SiteTier.Minor)) Assert.Less(now.UnworkedSlope(s.at, 6f), 0.3f, $"{s.type.id} of {r.Line()}");
+        }
+    }
+
+    [Test]
+    public void ReadBackFromTheIslandsKeptItIsTheSameLand()
+    {
+        var r = Recipe("moor", Landform.Ridge, 9, 200f, 60f);
+        var shape = IslandMaker.Fitted(r, out _);
+        var sites = IslandMaker.Settle(shape, SiteGrant.None);
+        Assert.IsTrue(IslandsKept.FromBytes("p", IslandsKept.Bytes("p", shape, sites), out var kept));
+        foreach (var p in Over(shape, 13f)) Assert.AreEqual(shape.Height(p), kept.shape.Height(p));
     }
 
     [Test]

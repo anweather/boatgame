@@ -13,11 +13,11 @@ public sealed class OldLandKind
 
     static readonly OldLandKind[] All =
     {
-        new() { id = "jungle", years = 40000, soft = 40000, creep = 2600, softStands = 250, hardStands = 500, widens = 7000, stoodOver = 0.15, green = true },
-        new() { id = "bamboo", years = 40000, soft = 75000, soil = 180000, creep = 3600, softStands = 245, hardStands = 480, widens = 7000, stoodOver = 0.5, green = true },
-        new() { id = "palms", years = 30000, soft = 90000, soil = 200000, creep = 4200, softStands = 235, hardStands = 420, widens = 7000, stoodOver = 0.55, green = true },
-        new() { id = "pines", years = 28000, soft = 90000, soil = 200000, creep = 5200, softStands = 235, hardStands = 460, widens = 7000, stoodOver = 0.4, green = true },
-        new() { id = "glowmoss", years = 28000, soft = 90000, soil = 200000, creep = 5200, softStands = 235, hardStands = 460, widens = 7000, stoodOver = 0.4, green = true },
+        new() { id = "jungle", years = 40000, soft = 40000, creep = 2600, softStands = 250, hardStands = 400, hardShare = 0.22f, widens = 7000, stoodOver = 0.15, green = true },
+        new() { id = "bamboo", years = 40000, soft = 75000, soil = 180000, creep = 3600, softStands = 245, hardStands = 380, hardShare = 0.22f, widens = 7000, stoodOver = 0.5, green = true },
+        new() { id = "palms", years = 30000, soft = 90000, soil = 200000, creep = 4200, softStands = 230, hardStands = 330, hardShare = 0.22f, widens = 7000, stoodOver = 0.55, green = true },
+        new() { id = "pines", years = 28000, soft = 90000, soil = 200000, creep = 5200, softStands = 235, hardStands = 400, hardShare = 0.25f, widens = 7000, stoodOver = 0.4, green = true },
+        new() { id = "glowmoss", years = 28000, soft = 90000, soil = 200000, creep = 5200, softStands = 235, hardStands = 400, hardShare = 0.25f, widens = 7000, stoodOver = 0.4, green = true },
         new() { id = "moor", years = 26000, soft = 80000, soil = 180000, creep = 12000, softStands = 180, hardStands = 250, stoodOver = 0.5, green = true },
         new() { id = "downs", years = 26000, soft = 120000, soil = 250000, creep = 6000, softStands = 140, hardStands = 190, uneven = 120, stoodOver = 0.6 },
         new() { id = "thorn", years = 30000, soft = 300000, soil = 600000, creep = 1200, level = true, bed = 9, hardShare = 0.3f, hardCuts = 0.12, softStands = 200, hardStands = 520, stoodOver = 0.35 },
@@ -43,15 +43,15 @@ public sealed class OldLandKind
     public static int YearsOf(IslandRecipe r)
     {
         var kind = Of(r.biome);
-        if (kind == null || r.Grown || r.body || r.face > 0f || r.peak < LeastPeak || r.radius < LeastRadius || r.form is Landform.Valleys or Landform.Shelf or Landform.Spires) return 0;
+        if (kind == null || r.Grown || r.body || r.face > 0f || r.peak < LeastPeak || r.radius < LeastRadius || r.form is Landform.Valleys or Landform.Shelf or Landform.Spires or Landform.Caldera) return 0;
         return (int)(kind.years * (0.75 + 0.5 * Seeded.Plan(r.seed, 1770)));
     }
 
-    public const double StandsPerSlope = 420.0, RimStandsPerSlope = 900.0, SmallFrom = 90.0, SmallTo = 420.0, SmallAge = 0.4;
+    public const double StandsPerSlope = 420.0, SmallFrom = 90.0, SmallTo = 420.0, SmallAge = 0.4;
 
     public AgesAsked Asked(IslandRecipe r)
     {
-        int most = (int)Math.Floor(r.peak / (double)r.radius * (r.form == Landform.Caldera ? RimStandsPerSlope : StandsPerSlope));
+        int most = (int)Math.Floor(r.peak / (double)r.radius * StandsPerSlope);
         var asked = Asked(r.seed, (int)(r.Years * (SmallAge + (1.0 - SmallAge) * PlainSums.Edge(SmallFrom, SmallTo, r.radius))));
         asked.softStands = Math.Max(asked.softStands, most);
         asked.hardStands = Math.Max(asked.hardStands, most + most / 3);

@@ -245,6 +245,6 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
   `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
   `../../../../docs/islands-and-land.md`, "Ordinary islands planted". Tests `core/Tests.Landplan/PathMarksTests`.
-- **Erosion** (#1770, `Erosion/`, joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
+- **Erosion** (#1770, `Erosion/`; the long ages on the ordinary islands by `../IslandMaker/OldLand`, behind `-old-land`; storms joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
   minute a step (`StormHours` from `RunOff`), `BankKept` holds a town's bank. **Gotcha:** every height and sum is a whole number, in `double` under 2^53; a plain `float` there
   breaks the promise that all machines agree. After a change: `node tools/erosion-page/make.mjs`, `docs/research/looks/erosion/README.md`.

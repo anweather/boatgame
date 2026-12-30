@@ -12,6 +12,9 @@ public static class Program
     {
         if (args[0] == "sheet") Sheet(args[1], args.Skip(2).ToArray());
         if (args[0] == "eyes") EyesTold.Said(int.Parse(args[1]), int.Parse(args[2]));
+        if (args[0] == "landing") LandingAsked.Said(int.Parse(args[1]), int.Parse(args[2]), float.Parse(args[3]));
+        if (args[0] == "shores") ShoresHeld.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
+        if (args[0] == "home") HomeTried.Sheet(args[1]);
         if (args[0] == "bits") Bits.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
         if (args[0] == "homes") HomesAsked.Said(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "count") Counted.Run(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args[4] == "on");
@@ -46,7 +49,7 @@ public static class Program
                 f.SetValue(asked, Convert.ChangeType(d[1], f.FieldType, System.Globalization.CultureInfo.InvariantCulture));
             }
             var before = Process.GetCurrentProcess().TotalProcessorTime;
-            var worn = new OldLand(r, asked, out _, out var beds);
+            var worn = new OldLand(r, asked, null, out _, out var beds);
             double ms = (Process.GetCurrentProcess().TotalProcessorTime - before).TotalMilliseconds;
             float cell = 4f, reach = Mathf.Ceil(r.radius * 1.5f / cell) * cell;
             var a = Relief.Of(p => today.Natural(p), reach, cell);

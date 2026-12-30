@@ -13,7 +13,7 @@ was, now = read(sys.argv[1:at]), read(sys.argv[at + 1:])
 keys = [k for k in was if k in now]
 print(f'{len(keys)} islands of {len(set(k[0] for k in keys))} worlds')
 print('| | today | worn |\n|---|---|---|')
-for name, said in (('landings', 'landings'), ('arc', 'degrees of shore one can land on'), ('sites', 'sites'), ('places', 'farmsteads, hamlets, villages'), ('homes', 'homes'), ('ways', 'ways'), ('waykm', 'km of ways'), ('sights', 'views reached by a way'), ('finds', 'finds at the ways\' ends'), ('flat', 'hectares flatter than 1 in 5'), ('lakes', 'lakes'), ('rivers', 'streams')):
+for name, said in (('landings', 'landings'), ('arc', 'degrees of shore one can land on'), ('sites', 'sites'), ('places', 'farmsteads, hamlets, villages'), ('homes', 'homes'), ('ways', 'ways'), ('waykm', 'km of ways'), ('sights', 'views reached by a way'), ('finds', 'finds at the ways\' ends'), ('flat', 'hectares flatter than 1 in 5'), ('lakes', 'lakes'), ('rivers', 'streams'), ('gorges', 'gorges with a bridge'), ('stays', 'islands worn round a gorge')):
     print(f'| {said} | {sum(float(was[k][name]) for k in keys):.0f} | {sum(float(now[k][name]) for k in keys):.0f} |')
 for name, said in (('waysteep', 'a way\'s steepest 3 m'), ('trailsteep', 'the footpath\'s steepest')):
     a, b = (sorted(float(x[k][name]) for k in keys) for x in (was, now))

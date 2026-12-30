@@ -21,6 +21,7 @@ public static class IslandMaker
         int first = recipe.seed;
         for (tries = 1; tries <= Tries; tries++)
         {
+            YoungLand.Know(recipe);
             var shape = new IslandShape(recipe);
             if (IslandCheck.Fit(shape) && (!IslandRecipe.Big(recipe.scale) || IslandCheck.Landings(shape).Count >= LandingsOnBig)) return shape;
             var next = IslandRecipe.Of(recipe.biome, first + tries * 7919, recipe.scale);
@@ -29,12 +30,13 @@ public static class IslandMaker
             next.strangeness = recipe.strangeness;
             next.beachesInBays = recipe.beachesInBays;
             (next.face, next.brow, next.foot, next.body) = (recipe.face, recipe.brow, recipe.foot, recipe.body);
-            if (recipe.Years > 0) next.Years = OldLandKind.YearsOf(next);
+            if (recipe.Years > 0) (next.Years, next.Granted) = (OldLandKind.YearsOf(next), recipe.Granted);
             recipe = next;
         }
         recipe.cliffs = 0f;
         recipe.reef = ReefKind.None;
         recipe.beaches = (int)IslandRecipe.MostBeaches;
+        recipe.Years = 0;
         return new IslandShape(recipe);
     }
 
@@ -174,7 +176,8 @@ public static class IslandMaker
         var site = plan.sites.Find(x => x.type.work == SiteWork.Gorge);
         bool wants = site != null || (shape.recipe.wetness >= RiverWetness && shape.recipe.peak >= RiverPeak);
         if (!wants) return;
-        var flood = new Flood(shape.recipe.Reach, p => shape.Height(p));
+        bool led = site != null && shape.Old?.gorge != null && shape.Water is not { lakes: { Count: > 0 } };
+        var flood = led ? null : new Flood(shape.recipe.Reach, p => shape.Height(p));
         var emptied = new HashSet<HillLake>();
         River(shape, site, flood, emptied);
         if (shape.gorge != null) SitePlanner.ClearTheGorge(shape, plan, site);
@@ -190,7 +193,7 @@ public static class IslandMaker
 
     static void River(IslandShape shape, IslandSite site, Flood flood, HashSet<HillLake> emptied)
     {
-        var g = Gorge.River(shape, site != null, flood, emptied);
+        var g = site != null && OldStreams.Kept(shape) is { } kept ? kept : Gorge.River(shape, site != null, flood, emptied);
         if (site != null && !g.HasGorge) site.type = SiteTypes.Find(NoGorge);
         if (g.river.Count == 0) return;
         var work = new RiverWork(g);

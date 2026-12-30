@@ -16,14 +16,21 @@ public static class Bits
             var w = WorldSites.Make(seed, placed);
             foreach (var p in placed.Where(p => p.recipe.Years > 0).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).Take(each))
             {
-                double a = Ms(() => new OldLand(p.recipe)), b = Ms(() => IslandMaker.Settle(IslandMaker.Fitted(p.recipe.Young(), out _), w.GrantOf(p))), c = Ms(() => IslandMaker.Settle(IslandMaker.Fitted(p.recipe, out _), w.GrantOf(p)));
-                Console.WriteLine($"{seed} {p.key} {p.recipe.biome.id} {p.recipe.form} {p.recipe.radius:0} {new OldLand(p.recipe).Print:x8}");
+                double a = Ms(() => OldOf(p.recipe)), b = Ms(() => IslandMaker.Settle(IslandMaker.Fitted(p.recipe.Young(), out _), w.GrantOf(p))), c = Ms(() => IslandMaker.Settle(IslandMaker.Fitted(p.recipe.Copied(), out _), w.GrantOf(p)));
+                Console.WriteLine($"{seed} {p.key} {p.recipe.biome.id} {p.recipe.form} {p.recipe.radius:0} {OldOf(p.recipe).Print:x8}");
                 double young = Ms(() => SitePlanner.Plan(IslandMaker.Fitted(p.recipe.Young(), out _), w.GrantOf(p))), old = Ms(() => SitePlanner.Plan(IslandMaker.Fitted(p.recipe, out _), w.GrantOf(p)));
                 if (c - b > 500.0) Console.Error.WriteLine($"{seed} {p.key} {p.recipe.biome.id} {p.recipe.radius:0}: wear {a:0}, today {b:0}, worn {c:0}, planned today {young:0}, planned worn {old:0}");
                 (wear, was, now, worst, many) = (wear + a, was + b, now + c, Math.Max(worst, c - b), many + 1);
             }
         }
         Console.Error.WriteLine($"{many} islands: the wearing {wear / many:0} ms, settled {was / many:0} ms today and {now / many:0} ms worn, the most more {worst:0} ms");
+    }
+
+    static OldLand OldOf(IslandRecipe of)
+    {
+        var r = of.Copied();
+        YoungLand.Know(r);
+        return r.Old();
     }
 
     static double Ms(Action what)

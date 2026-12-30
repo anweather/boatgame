@@ -14,7 +14,7 @@ public static class Counted
         IslandsKept.Folder = null;
         var source = MadeIslands.Use();
         IslandHomes.Islands = seed => source.PlacedIn(seed);
-        Console.WriteLine("world\tkey\tbiome\tform\tradius\tpeak\ttop\tlandings\tarc\tsites\tplaces\thomes\tways\twaykm\twaysteep\ttrail\ttrailsteep\tview\tsights\tfinds\tflat\tlakes\trivers");
+        Console.WriteLine("world\tkey\tbiome\tform\tradius\tpeak\ttop\tlandings\tarc\tsites\tplaces\thomes\tways\twaykm\twaysteep\ttrail\ttrailsteep\tview\tsights\tfinds\tflat\tlakes\trivers\tgorges\tstays");
         for (int world = from; world <= to; world++)
         {
             int seed = world;
@@ -59,7 +59,7 @@ public static class Counted
         var growth = IslandGrowth.For(shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
         int finds = (TrailFinds.On(plan) != null ? 1 : 0) + (ViewTrails.On(plan) != null ? 1 : 0);
         var r = shape.recipe;
-        return string.Join("\t", seed, p.key, r.biome.id, r.form, r.radius.ToString("0"), r.peak.ToString("0"), top.ToString("0.0"), IslandCheck.Landings(shape).Count, IslandCheck.Landings(shape).Sum(l => l.arc).ToString("0"), sites.sites.Count, homes?.places.Count ?? 0, homes?.places.Sum(h => h.Homes.Count()) ?? 0, shape.ways.Count, km.ToString("0.00"), steep.ToString("0.00"), growth.trail.length.ToString("0"), growth.trail.steepest.ToString("0.00"), growth.trail.points.Count > 0 ? shape.Height(growth.trail.view).ToString("0.0") : "0", sites.views?.Trailed ?? 0, finds, flat.ToString("0.0"), shape.Water?.lakes.Count ?? 0, shape.rivers.Count);
+        return string.Join("\t", seed, p.key, r.biome.id, r.form, r.radius.ToString("0"), r.peak.ToString("0"), top.ToString("0.0"), IslandCheck.Landings(shape).Count, IslandCheck.Landings(shape).Sum(l => l.arc).ToString("0"), sites.sites.Count, homes?.places.Count ?? 0, homes?.places.Sum(h => h.Homes.Count()) ?? 0, shape.ways.Count, km.ToString("0.00"), steep.ToString("0.00"), growth.trail.length.ToString("0"), growth.trail.steepest.ToString("0.00"), growth.trail.points.Count > 0 ? shape.Height(growth.trail.view).ToString("0.0") : "0", sites.views?.Trailed ?? 0, finds, flat.ToString("0.0"), shape.Water?.lakes.Count ?? 0, shape.rivers.Count, shape.gorge != null ? 1 : 0, shape.Old?.gorge != null ? 1 : 0);
     }
 
     static float Steepest(List<Vector2> line, Func<Vector2, float> height)

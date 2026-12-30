@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What thousands of years of water took from a made island's hills and laid down in its valleys (#1770), in centimetres on a square grid: IslandShape adds it to its own height, so the shore, the beaches, the cliffs' line and the sea's bed stay as they are and all that is laid on an island is laid on the worn land. Worked out from the recipe alone in plain sums (PlainHills, LongAges), the same on every machine.
+// What thousands of years of water took from a made island's hills and laid down in its valleys (#1770), in centimetres on a square grid: IslandShape adds it to its own height, so the shore, the beaches, the cliffs' line and the sea's bed stay as they are and all that is laid on an island is laid on the worn land. Round a gorge with its bridge the young land is held (gorge), and the island wears about it. Worked out from the recipe alone in plain sums (PlainHills, LongAges), the same on every machine.
 public sealed class OldLand
 {
-    public const int Finest = 1024, Widest = 321, Look = 24;
-    public const double SandHeld = 38.0, SandWorn = 78.0, ShoreHeld = 9.0, ShoreWorn = 34.0, StreamFrom = 9000.0;
+    public const int Finest = 1024, Widest = 305, Look = 24;
+    public const double SandHeld = 38.0, SandWorn = 78.0, ShoreHeld = 16.0, ShoreWorn = 40.0, StreamFrom = 9000.0, CapFrom = 0.72, GorgeHeld = 42.0, GorgeFree = 150.0;
+    public const int AboveFalls = 4;
 
     readonly int wide;
     readonly float cell, fromX, fromY;
@@ -16,10 +17,13 @@ public sealed class OldLand
     public float Cell => cell;
     public int Wide => wide;
 
-    public OldLand(IslandRecipe recipe) : this(recipe, OldLandKind.Of(recipe.biome).Asked(recipe), out _, out _) { }
+    public readonly GorgePlan gorge;
 
-    public OldLand(IslandRecipe recipe, AgesAsked asked, out LongAges ages, out StreamBeds beds)
+    public OldLand(IslandRecipe recipe, GorgePlan gorge) : this(recipe, OldLandKind.Of(recipe.biome).Asked(recipe), gorge, out _, out _) { }
+
+    public OldLand(IslandRecipe recipe, AgesAsked asked, GorgePlan gorge, out LongAges ages, out StreamBeds beds)
     {
+        this.gorge = gorge;
         var hills = new PlainHills(recipe);
         Bounds(recipe, hills, out double west, out double south, out double side);
         int each = Finest;
@@ -34,10 +38,17 @@ public sealed class OldLand
         asked.holds = new int[wide * wide];
         for (int c = 0; c < asked.ground.Length; c++)
         {
-            double h = hills.Height(west + c % wide * (each / 256.0), south + c / wide * (each / 256.0), out double inland, out double beach);
+            double x = west + c % wide * (each / 256.0), y = south + c / wide * (each / 256.0), free = Free(gorge, x, y);
+            double h = hills.Height(x, y, out double inland, out double beach);
             today[c] = (int)Math.Floor(h * 100.0 + 0.5) * 655;
-            asked.ground[c] = h <= 0.25 ? today[c] : (int)Math.Floor(h * (1.0 + asked.stoodOver * PlainSums.Edge(ShoreWorn, ShoreWorn + 0.3 * recipe.radius, inland)) * 100.0 + 0.5) * 655;
-            asked.holds[c] = inland <= 0.0 ? 0 : (int)Math.Floor(PlainSums.Edge(ShoreHeld + (SandHeld - ShoreHeld) * beach, ShoreWorn + (SandWorn - ShoreWorn) * beach, inland) * 256.0);
+            asked.ground[c] = h <= 0.25 ? today[c] : (int)Math.Floor(h * (1.0 + free * asked.stoodOver * PlainSums.Edge(ShoreWorn, ShoreWorn + 0.3 * recipe.radius, inland)) * 100.0 + 0.5) * 655;
+            asked.holds[c] = inland <= 0.0 ? 0 : (int)Math.Floor(free * PlainSums.Edge(ShoreHeld + (SandHeld - ShoreHeld) * beach, ShoreWorn + (SandWorn - ShoreWorn) * beach, inland) * 256.0);
+        }
+        if (asked.level)
+        {
+            int highest = 0;
+            foreach (int g in asked.ground) highest = Math.Max(highest, g);
+            asked.capped = (int)Math.Floor(highest * CapFrom);
         }
         double from = Seeded.Plan(recipe.seed, 1773) * PlainSums.Turn;
         asked.RainFrom((int)Math.Floor(PlainSums.Cos(from) * 100.0 + 0.5), (int)Math.Floor(PlainSums.Sin(from) * 100.0 + 0.5));
@@ -75,6 +86,18 @@ public sealed class OldLand
             foreach (short t in taken) sum = unchecked((sum ^ (ushort)t) * 16777619);
             return sum;
         }
+    }
+
+    static double Free(GorgePlan gorge, double x, double y)
+    {
+        if (gorge == null) return 1.0;
+        double least = GorgeFree * GorgeFree;
+        for (int k = Math.Max(0, gorge.falls - AboveFalls); k < gorge.river.Count; k++)
+        {
+            double dx = Math.Floor(gorge.river[k].at.x + 0.5) - x, dy = Math.Floor(gorge.river[k].at.y + 0.5) - y;
+            least = Math.Min(least, dx * dx + dy * dy);
+        }
+        return PlainSums.Edge(GorgeHeld, GorgeFree, Math.Sqrt(least));
     }
 
     static void Bounds(IslandRecipe recipe, PlainHills hills, out double west, out double south, out double side)

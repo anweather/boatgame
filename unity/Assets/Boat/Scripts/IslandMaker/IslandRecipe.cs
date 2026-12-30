@@ -46,12 +46,21 @@ public sealed class IslandRecipe
     public bool body;
     public float bays = 1f;
     public int Years { get; set; }
+    public SiteGrant Granted { get; set; }
     [System.NonSerialized] OldLand old;
+    [System.NonSerialized] YoungLand first;
+
+    public YoungLand First
+    {
+        get => first;
+        set => first = value;
+    }
 
     public OldLand Old()
     {
         if (Years == 0) return null;
-        lock (this) return old ??= new OldLand(this);
+        if (first == null) throw new System.InvalidOperationException("an old island is made by IslandMaker.Fitted, which first looks at its young land (YoungLand.Know)");
+        lock (this) return old ??= new OldLand(this, first.gorge);
     }
 
     public void LetOldGo() => old = null;
@@ -200,7 +209,7 @@ public sealed class IslandRecipe
     public IslandRecipe Copied()
     {
         var r = (IslandRecipe)MemberwiseClone();
-        r.old = null;
+        (r.old, r.first) = (null, null);
         return r;
     }
 

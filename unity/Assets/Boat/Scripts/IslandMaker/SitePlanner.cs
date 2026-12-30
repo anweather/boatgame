@@ -137,7 +137,7 @@ public static class SitePlanner
     {
         HillWater.Lay(shape, grant != SiteGrant.City && !dry);
         var g = Read(shape);
-        if (shape.recipe.Years > 0) g.before = Plan(new IslandShape(shape.recipe.Young()) { kept = shape.kept }, grant, null, true).sites.ConvertAll(s => s.type);
+        if (shape.recipe.First is { } young && shape.recipe.Years > 0) g.before = young.places;
         float P(int k) => Seeded.Plan(shape.recipe.seed, 300 + k);
         var plan = new IslandSites { land = g.draft.LandArea, grant = grant };
         plan.size = SiteRules.SizeOf(shape.recipe.EstimatedLand);
@@ -271,6 +271,7 @@ public static class SitePlanner
                 if (!Clear(plan, type, at, loose)) continue;
                 if (type.need != SiteNeed.Lake && shape.Water.Within(at, Stands(type))) continue;
                 if (type.radius > 15f && LandAround(shape, at, type.radius) < (type.work == SiteWork.City ? 0.6f : Wet(type.need) ? 0.3f : 0.7f)) continue;
+                if (g.before.Count > 0 && type.kind == SiteKind.Settlement) score -= Gentle * SteepestRound(g, i, j);
                 score += Seeded.Grain(shape.recipe.seed + salt * 7919, i, j) * 3f;
                 if (score > bestScore)
                 {
@@ -280,6 +281,16 @@ public static class SitePlanner
             }
         if (best < 0) return null;
         return Made(shape, type, d.At(best % d.cells, best / d.cells), d.heights[best], salt);
+    }
+
+    const float Gentle = 40f;
+
+    static float SteepestRound(Reading g, int i, int j)
+    {
+        int n = g.draft.cells;
+        float most = 0f;
+        for (int k = 0; k < 25; k++) most = Mathf.Max(most, g.slope[Mathf.Clamp(j + k / 5 - 2, 0, n - 1) * n + Mathf.Clamp(i + k % 5 - 2, 0, n - 1)]);
+        return most;
     }
 
     static bool Clear(IslandSites plan, SiteType type, Vector2 at, float loose)
