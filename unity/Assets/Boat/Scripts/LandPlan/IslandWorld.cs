@@ -59,6 +59,10 @@ public sealed class IslandWorld
     IMadeGround valleyGround, nearIsleGround, doorGround, capsIsleGround;
     Task valleyRead, doorRead;
 
+    public const string OldLandAsked = "-old-land";
+
+    public bool OldLand { get; set; } = CommandLine.Has(OldLandAsked);
+
     public IslandWorld(IslandOptions options = default) => Options = options;
 
     public IslandOptions Options { get; set; }

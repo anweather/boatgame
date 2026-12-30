@@ -29,6 +29,7 @@
     <Compile Include="$(Game)FreshCity/*.cs" Link="Game/FreshCity/%(Filename)%(Extension)" />
     <Compile Include="$(Game)HulkCity/*.cs" Link="Game/HulkCity/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/LandFirst/*.cs" Link="Game/IslandMaker/LandFirst/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)IslandMaker/OldLand/*.cs" Link="Game/IslandMaker/OldLand/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSite.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareForm.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSizes.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />

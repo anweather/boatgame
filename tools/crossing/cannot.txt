@@ -207,3 +207,5 @@ Land/Raising/BrookStepMade.cs is a step of raising an island, found with the oth
 Land/Raising/RiverStepMade.cs is a step of raising an island, found with the others by reflection (RaisingStep); what it makes is RiverMade's, which crosses but for its workers
 Land/RiverMade.cs makes its parts on several workers at once (LowWork), and a page has one thread; each part crosses by itself
 Land/RiverNear.cs has its squares made on workers, asked and handed over while the game goes on (LowWork), and a page has one thread; what it makes, RiverPieces and RiverWater, crosses by itself
+IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, whose memory of the last island is a WeakReference the turner has not
+IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which asks IslandCheck, whose memory of the last island is a WeakReference the turner has not

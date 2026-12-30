@@ -386,7 +386,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
                     else if (g == IslandGround.Cliff && shape.Worked)
                     {
                         float bare = shape.UnworkedSlope(p, cell);
-                        if (bare <= IslandShape.CliffSlope) g = shape.LandAt(p, h, bare, beaches[y * Tile + x]);
+                        if (bare <= shape.CliffFrom) g = shape.LandAt(p, h, bare, beaches[y * Tile + x]);
                     }
                 }
                 kinds[y * Tile + x] = (byte)g;
@@ -395,7 +395,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
                 if (g == IslandGround.Cliff && !(SeaFace.Is(shape.recipe) && SeaFace.Bare(shape.recipe, p, inland, h)))
                 {
                     float face = FaceSlope(heights, c, Wide, cell);
-                    if (face <= CliffDrawnFrom) drawn = shape.LandAt(p, h, Mathf.Min(face, IslandShape.CliffSlope), beaches[y * Tile + x]);
+                    if (face <= CliffDrawnFrom) drawn = shape.LandAt(p, h, Mathf.Min(face, shape.CliffFrom), beaches[y * Tile + x]);
                 }
                 kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], drawn, out sand[y * Tile + x]);
             }
@@ -861,7 +861,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public static float OutlinePeak(IslandRecipe r)
     {
-        var shape = new IslandShape(r);
+        var shape = new IslandShape(r.Young());
         float highest = 0f, reach = r.Reach;
         for (int j = 0; j < OutlineSamples; j++)
             for (int i = 0; i < OutlineSamples; i++)
@@ -1149,6 +1149,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             TrailFinds.Give(w.seed, p, w.sites, PlacedIn(w.seed), growth, plan);
         }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
+        p.recipe.LetOldGo();
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         return Kept(w, p, plan, shape, sites);
     }

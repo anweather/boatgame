@@ -1067,6 +1067,10 @@ IslandMaker/NaturesOfStrangeIslands.cs
 IslandMaker/NaturesOfWarmSeas.cs
 IslandMaker/NewHomeClearing.cs
 IslandMaker/NewHomeRules.cs
+IslandMaker/OldLand/OldLand.cs
+IslandMaker/OldLand/OldLandKind.cs
+IslandMaker/OldLand/PlainHills.cs
+IslandMaker/OldLand/PlainSums.cs
 IslandMaker/Places/KeepPlace.cs
 IslandMaker/Places/MillPlace.cs
 IslandMaker/Places/MillSails.cs
