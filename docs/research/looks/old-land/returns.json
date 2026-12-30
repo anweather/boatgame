@@ -1,24 +1,24 @@
 {
  "brief": 557,
  "branch": "feature/1770-old-land-second",
- "ready": false,
+ "ready": true,
  "page": null,
  "look": [
+  "docs/research/looks/old-land/hole-shut.jpg",
   "docs/research/looks/old-land/walk-pines.jpg",
-  "docs/research/looks/old-land/rust.jpg",
-  "docs/research/looks/old-land/walk-thorn.jpg"
+  "docs/research/looks/old-land/palms.jpg"
  ],
  "wrong": [
-  "Not seen in Unity, not walked by a body, and the frame not measured",
-  "Two of 20 great islands, wet moors, take 1.3 and 1.5 s more on Mono, over the asked second; the slowest ordinary island takes 1.6 s more",
-  "One farmstead of 64 is lost (world 12's pine twins), and one great cone has 6 homes for 13",
-  "The pines' last steps pass close under an overhanging block, and small dark pits show in some slopes",
-  "From the sea downs, bamboo and cone still look much as today; the moor's top is a plainer spot than today's, with a better view"
+  "This round was not seen in Unity, not walked by a body, and its frame not measured",
+  "From the highest view the jungle draws 378 thousand triangles of rock for 223 today and the rust island 312 for 69, so their frame may still be under 120; the jungle also still stands later",
+  "Worn valleys and lakes on ordinary islands have no running water until the branch of the rivers sets IslandWorld.RiversToFollow",
+  "Today's land has the same holes under its turf's edge, about a quarter as often on the pine island; they are left",
+  "One farmstead of 64 is lost (world 12's pine twins), and from the sea downs, bamboo and cone still look much as today"
  ],
  "next": [
-  "The PC takes these pictures in the real game with -old-land, walks the pines' path, and measures the frame on the great jungle island 1:537853920",
-  "The river and brook workers take the lines from IValleyLines in LandPlan/IslandSource.cs",
-  "Then the wet great moors' wait, and the dark pits"
+  "The PC looks at the pine island 1:537460770 from 190 48 74, then measures the high views of jungle 1:537591808 and rust 1:539033568 with -old-land",
+  "Join the rivers' branch (#1756) and set IslandWorld.RiversToFollow by its switch",
+  "Shut today's holes too: hand BrokenCliffs shut = true without the switch; it changes today's rock, so every kept print moves"
  ],
- "ask": "Would you rather take the new walks than today's, and shall every new world have this land?"
+ "ask": "Shall today's islands have their holes shut in the same way, though it moves their rock a little?"
 }
