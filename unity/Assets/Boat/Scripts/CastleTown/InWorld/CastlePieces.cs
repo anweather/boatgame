@@ -145,7 +145,7 @@ public sealed class CastlePieces
             var skin = SkinOf(s, level, own ? look : null, own ? looks.ToneOf(look, colour) : 0);
             Put(skin, f, own ? KitGrain.StuffOf(look) : null, CastleLooks.Size(f.stuff), new Vector2((looks.InPalette(colour) + 0.5f) / CastleLooks.Palette, 0.5f));
         }
-        if (!f.solid) return;
+        if (!f.solid || (f.seen & CastleSeen.Near) == 0) return;
         int first = s.solid.Count;
         s.solid.Add(f.a);
         s.solid.Add(f.b);
