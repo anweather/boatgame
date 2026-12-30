@@ -3,7 +3,7 @@
  "branch": "stack/play-full-speed",
  "ready": false,
  "page": null,
- "look": ["docs/work/reviews/next-play-build/README.md", "docs/work/reviews/next-play-build/folder/read me.txt"],
+ "look": ["docs/work/reviews/next-play-build/README.md", "docs/work/reviews/next-play-build/folder/"],
  "wrong": [
   "Nobody has seen the joined build: no Unity was here",
   "What a frame costs with everything on is not known",

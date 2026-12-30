@@ -1,6 +1,6 @@
 """Keep: a square great house after the public plans of the Château de Chambord. A cross of halls round a double winding stair, four corner towers, open galleries between them, and a village of chimneys on the roof.
 Ours, not Chambord's: the galleries on all sides and the second doors (no dead ends), the flights in two towers, holes to drop through. Units: 1 = 3.048 m; the user wanted the stair as the centrepiece (2026-12-28): twice as wide as at first, with a broad landing round it on every floor, so the house grew to about 62 m.
-characterize: nothing yet; the numbers come from docs/CHAMBORD_RESEARCH.md."""
+characterize: nothing yet; the numbers come from CHAMBORD_RESEARCH.md."""
 import math
 import numpy as np
 import spiral

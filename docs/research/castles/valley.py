@@ -1,6 +1,6 @@
 """Valley: a team map. Two Japanese castles at the ends of a valley that turns by `turn` degrees at a koi pond; three paths: torii gates (inside of the bend, high), pond with bridge and island (middle), cherry trees (outside, low). Ridges keep them apart; one cut through each ridge, at the elbow.
 Everything is drawn in valley coordinates (s along the middle path, 0 at the elbow; o across it, + towards the inside of the bend) and once for each side, so the two halves are mirror images and both teams have the same way to everything.
-Sizes: docs/JAPAN_CASTLE_RESEARCH.md; the castle is Edo's idea at about half its size, the hall open through two storeys is Azuchi's. Units: 1 = 3.048 m.
+Sizes: JAPAN_CASTLE_RESEARCH.md; the castle is Edo's idea at about half its size, the hall open through two storeys is Azuchi's. Units: 1 = 3.048 m.
 characterize: nothing yet."""
 import math
 import numpy as np
