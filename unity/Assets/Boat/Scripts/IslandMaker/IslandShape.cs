@@ -611,10 +611,8 @@ public sealed class IslandShape
     float SeaSlope(Vector2 p)
     {
         float bearing = Bearing(p);
-        return Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, (float)told.Beached(bearing, SeaSpread)), 1.2f, (float)told.Headland(bearing, SeaSpread));
+        return Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, (float)told.Beached(bearing)), 1.2f, (float)told.Headland(bearing, OldShore.SeaSpread));
     }
-
-    const float SeaSpread = 2.5f;
 
     public const float GentlestSlope = 0.03f;
 

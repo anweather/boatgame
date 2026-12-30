@@ -4,11 +4,13 @@ using System.Collections.Generic;
 // The shore of an island that is to be worn (#1770), read once in plain sums, for the island's shape and its wearing alike, so both have the same beaches and cliffs on every machine: how far out the land comes on each whole bearing, how far each place stands out of the chord across its neighbours (a point) or in (a bay), the beaches in the deepest bays and the cliffs on what stands out most, as many of each as the recipe has. The rule is IslandShore's (I40), told on bearings.
 public sealed class OldShore
 {
-    public const int Round = 360;
+    public const int Round = 360, Levels = 12;
+    public const double SeaSpread = 2.5, Spreads = IslandRecipe.HeadlandSpread;
     const double Step = 8.0, Halvings = 14, LeastArc = 6.0, ShareLeast = 0.02;
 
     public readonly double[] bearings, halves;
     readonly double[] stand = new double[Round], far = new double[Round], x = new double[Round], y = new double[Round];
+    readonly double[] beached = new double[Round], headlands = new double[(Levels + 1) * Round];
     readonly double cliffFrom, scale;
 
     public OldShore(IslandRecipe r)
@@ -39,11 +41,13 @@ public sealed class OldShore
         if (share < ShareLeast)
         {
             cliffFrom = 1000.0;
+            Tell();
             return;
         }
         var sorted = (double[])stand.Clone();
         Array.Sort(sorted);
         cliffFrom = sorted[(int)Math.Max(0.0, Math.Min(Round - 1.0, Math.Floor((1.0 - share) * Round + 0.5)))];
+        Tell();
     }
 
     static double Turned(double b) => b - Round * Math.Floor(b / Round);
@@ -145,18 +149,37 @@ public sealed class OldShore
         return most;
     }
 
-    public double Beached(double bearing, double spread)
+    public double Beached(double bearing)
     {
-        double sum = 0.0;
-        for (int k = -IslandRecipe.HeadlandTaps; k <= IslandRecipe.HeadlandTaps; k++) sum += Beach(bearing + k * spread);
-        return sum / (2 * IslandRecipe.HeadlandTaps + 1);
+        bearing = Turned(bearing);
+        int b = At((int)Math.Floor(bearing));
+        return beached[b] + (beached[At(b + 1)] - beached[b]) * (bearing - Math.Floor(bearing));
     }
 
     public double Headland(double bearing, double spread)
     {
+        double level = spread / Spreads * Levels;
+        if (level > Levels) return Averaged(Cliff, bearing, spread);
+        bearing = Turned(bearing);
+        int l = Math.Min(Levels - 1, (int)level), b = At((int)Math.Floor(bearing)), c = At(b + 1);
+        double u = bearing - Math.Floor(bearing), low = headlands[l * Round + b] + (headlands[l * Round + c] - headlands[l * Round + b]) * u, high = headlands[(l + 1) * Round + b] + (headlands[(l + 1) * Round + c] - headlands[(l + 1) * Round + b]) * u;
+        return low + (high - low) * (level - l);
+    }
+
+    static double Averaged(Func<double, double> on, double bearing, double spread)
+    {
         double sum = 0.0;
-        for (int k = -IslandRecipe.HeadlandTaps; k <= IslandRecipe.HeadlandTaps; k++) sum += Cliff(bearing + k * spread);
+        for (int k = -IslandRecipe.HeadlandTaps; k <= IslandRecipe.HeadlandTaps; k++) sum += on(bearing + k * spread);
         return sum / (2 * IslandRecipe.HeadlandTaps + 1);
+    }
+
+    void Tell()
+    {
+        for (int b = 0; b < Round; b++)
+        {
+            beached[b] = Averaged(Beach, b, SeaSpread);
+            for (int l = 0; l <= Levels; l++) headlands[l * Round + b] = Averaged(Cliff, b, l * Spreads / Levels);
+        }
     }
 
     public double Cliff(double bearing) => PlainSums.Edge(-IslandShore.CliffSoft, IslandShore.CliffSoft, StandAt(bearing) - cliffFrom);

@@ -182,7 +182,7 @@ public static class IslandMaker
         bool lakes = OldLand.Holds(shape.recipe) && shape.Water is { lakes: { Count: > 0 } };
         if (!wants && !lakes) return;
         bool led = site != null && shape.Old?.gorge != null && shape.Water is not { lakes: { Count: > 0 } };
-        var flood = led ? null : new Flood(shape.recipe.Reach, p => shape.Height(p));
+        var flood = led ? null : HillWater.Of(shape, p => shape.Height(p));
         var emptied = new HashSet<HillLake>();
         if (wants) River(shape, site, flood, emptied);
         if (shape.gorge != null) SitePlanner.ClearTheGorge(shape, plan, site);

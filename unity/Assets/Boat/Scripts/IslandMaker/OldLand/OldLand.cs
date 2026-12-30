@@ -5,7 +5,7 @@ using UnityEngine;
 // What thousands of years of water took from a made island's hills and laid down in its valleys (#1770), in centimetres on a square grid: IslandShape adds it to its own height, so the shore, the beaches, the cliffs' line and the sea's bed stay as they are and all that is laid on an island is laid on the worn land. Round a gorge with its bridge the young land is held (gorge), and the island wears about it. Worked out from the recipe alone in plain sums (PlainHills, LongAges), the same on every machine.
 public sealed class OldLand
 {
-    public const int Finest = 1024, Widest = 305, WidestGreat = 385, Look = 24;
+    public const int Finest = 1024, Widest = 305, WidestGreat = 337, Look = 24;
     public const double SandHeld = 38.0, SandWorn = 78.0, ShoreHeld = 16.0, ShoreWorn = 40.0, StreamFrom = 9000.0, CapFrom = 0.72, GorgeHeld = 42.0, GorgeFree = 150.0;
     public const int AboveFalls = 4;
     public const double Metre = 65500.0, LowFrom = 1.7, LowRise = 0.017, LowMost = 260.0, LowOver = 1.2, LowDips = 0.12;

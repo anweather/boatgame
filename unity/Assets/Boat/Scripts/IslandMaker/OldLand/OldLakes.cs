@@ -17,7 +17,7 @@ public sealed class OldLakes
         public double x, y, surface, area;
     }
 
-    public const double LeastArea = 2900.0, LeastShare = 0.0032, MostShare = 0.045, OverTheSea = 5.0, WidestDam = 84.0, Crest = 1.7, Deep = 1.7, Apart = 170.0, SecondFrom = 520000.0, ThirdFrom = 1700000.0, SteepestBed = 0.17, OutletHalf = 5.0, Bends = 16.0, HollowFrom = 0.42, HollowSteepest = 0.34;
+    public const double LeastArea = 2900.0, LeastShare = 0.0025, MostShare = 0.03, OverTheSea = 5.0, WidestDam = 84.0, Crest = 1.7, Deep = 1.7, Apart = 170.0, SecondFrom = 520000.0, ThirdFrom = 1700000.0, SteepestBed = 0.17, OutletHalf = 5.0, Bends = 16.0, HollowFrom = 0.42, HollowSteepest = 0.34;
     static readonly double[] Heights = { 3.0, 4.5, 6.0, 8.0, 10.0 };
 
     public readonly List<Lake> lakes = new();
@@ -89,7 +89,7 @@ public sealed class OldLakes
             f.wet = Flooded(f);
             double area = (f.wet?.Count ?? 0) * cell * cell;
             if (area < Least) continue;
-            f.score = Math.Min(area, Least * 5.0) / ((f.left + f.right + 12.0) * (tall + 2.0)) * (0.8 + 0.4 * Seeded.Grain(seed + 91, k, (int)b.water[k]));
+            f.score = Math.Min(area, Least * 3.0) / ((f.left + f.right + 12.0) * (tall + 2.0)) * (0.8 + 0.4 * Seeded.Grain(seed + 91, k, (int)b.water[k]));
             if (f.score > best.score) best = f;
         }
     }

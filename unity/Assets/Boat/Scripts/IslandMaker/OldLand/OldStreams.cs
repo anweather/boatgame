@@ -6,7 +6,7 @@ using UnityEngine;
 public static class OldStreams
 {
     public const float LeastWet = 0.5f, Cut = 0.8f, ClearOfRiver = 45f, ClearOfPlace = 8f, Reach = 14f, DropFrom = 0.55f, PoolHalf = 4.6f, PoolCut = 0.5f, LeastPoolDrop = 3f;
-    public const int Most = 4, Shortest = 6, MostOfAGreat = 10;
+    public const int Most = 4, SeaLooked = 170, Shortest = 6, MostOfAGreat = 8;
 
     public static void Lay(IslandShape shape, IslandSites plan)
     {
@@ -51,7 +51,7 @@ public static class OldStreams
         var mouth = line[line.Count - 1];
         int nearest = Mathf.RoundToInt(IslandShape.Bearing(new Vector2(mouth.x, mouth.y)) / IslandCheck.BearingStep), many = 0;
         for (int k = -3; k <= 3; k++)
-            if (IslandCheck.Landable(q => shape.Height(q), q => shape.GroundAt(q), IslandShape.Compass((nearest + k) * IslandCheck.BearingStep), shape.recipe.Reach, out _)) many++;
+            if (IslandCheck.Landable(q => shape.Height(q), q => shape.GroundAt(q), IslandShape.Compass((nearest + k) * IslandCheck.BearingStep), Mathf.Min(shape.recipe.Reach, new Vector2(mouth.x, mouth.y).magnitude + SeaLooked), out _)) many++;
         return many;
     }
 

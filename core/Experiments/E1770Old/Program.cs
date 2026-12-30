@@ -20,7 +20,8 @@ public static class Program
         if (args[0] == "landing") LandingAsked.Said(int.Parse(args[1]), int.Parse(args[2]), float.Parse(args[3]));
         if (args[0] == "shores") ShoresHeld.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
         if (args[0] == "home") HomeTried.Sheet(args[1]);
-        if (args[0] == "bits") Bits.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
+        if (args[0] == "bits") Bits.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args.Length > 4);
+        if (args[0] == "cost") Bits.Cost(args.Skip(1).ToArray());
         if (args[0] == "homes") HomesAsked.Said(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "count") Counted.Run(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args[4] == "on", args.Length > 5);
     }
