@@ -130,6 +130,7 @@ public sealed class GrowthTrail
 {
     public readonly List<Vector3> points = new();
     public Vector2 landing, view, steepestAt;
+    public Vector2 over { get; set; }
     public Vector3 eye;
     public float length, steepest, steepestExact, lowest = float.MaxValue;
     public int seaBearings, tried;
@@ -742,6 +743,7 @@ public sealed class IslandGrowth
         tr.landing = path[0];
         tr.view = path[path.Count - 1];
         tr.eye = new Vector3(tr.view.x, w.h[view] + Eye, tr.view.y);
+        if (shape.recipe.Years > 0) tr.over = OverTheValleys(tr.view, tr.eye.y);
         foreach (var p in Straightened(path)) tr.points.Add(new Vector3(p.x, Height(p), p.y));
         for (int k = 1; k < tr.points.Count; k++) tr.length += new Vector2(tr.points[k].x - tr.points[k - 1].x, tr.points[k].z - tr.points[k - 1].z).magnitude;
         Walk(tr);
@@ -785,18 +787,41 @@ public sealed class IslandGrowth
         float worth = 0f;
         for (int k = 0; k < EdgeBearings; k++)
         {
-            float a = k * Mathf.PI * 2f / EdgeBearings, steepest = float.MinValue;
-            var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            var way = EdgeWay(k);
             if (eye - Eye - Height(from + way * EdgeOff) > EdgeDrop) worth += EdgeWorth;
-            for (float d = EdgeStep; d < EdgeSees; d += EdgeStep)
-            {
-                float h = Height(from + way * d), up = (h - eye) / d;
-                if (up <= steepest) continue;
-                steepest = up;
-                if (h > 1.5f && h < eye * 0.6f) worth += 0.25f;
-            }
+            worth += ValleySeen(from, eye, way);
         }
         return worth;
+    }
+
+    static Vector2 EdgeWay(int k) => IslandShape.Compass(k * 360f / EdgeBearings);
+
+    float ValleySeen(Vector2 from, float eye, Vector2 way)
+    {
+        float steepest = float.MinValue, worth = 0f;
+        for (float d = EdgeStep; d < EdgeSees; d += EdgeStep)
+        {
+            float h = Height(from + way * d), up = (h - eye) / d;
+            if (up <= steepest) continue;
+            steepest = up;
+            if (h > 1.5f && h < eye * 0.6f) worth += 0.25f;
+        }
+        return worth;
+    }
+
+    Vector2 OverTheValleys(Vector2 from, float eye)
+    {
+        var worth = new float[EdgeBearings];
+        for (int k = 0; k < EdgeBearings; k++) worth[k] = ValleySeen(from, eye, EdgeWay(k));
+        int best = 0;
+        float most = -1f;
+        for (int k = 0; k < EdgeBearings; k++)
+        {
+            float round = 0f;
+            for (int o = -2; o <= 2; o++) round += worth[(k + o + EdgeBearings) % EdgeBearings];
+            if (round > most) (most, best) = (round, k);
+        }
+        return EdgeWay(best);
     }
 
     List<Vector2> Straightened(List<Vector2> path)

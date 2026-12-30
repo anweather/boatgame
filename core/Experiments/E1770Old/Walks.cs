@@ -66,7 +66,7 @@ public static class Walks
             }
             if (worth > best) (best, toward) = (worth, k * 15f);
         }
-        var over = IslandShape.Compass(toward);
+        var over = trail.over != Vector2.zero ? trail.over : IslandShape.Compass(toward);
         eyes.Add($"at{N(view)}>{N(view + new Vector3(over.x * 30f, -6f, over.y * 30f))}");
         var back = On(whole - 16f);
         var to = view - Stood(back);

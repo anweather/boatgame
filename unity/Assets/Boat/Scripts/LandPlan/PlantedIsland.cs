@@ -34,7 +34,7 @@ public sealed class PlantedIsland
     public HomePlanted home;
     public float Clings { get; set; }
     public bool bySquares;
-    public readonly List<Round> tors = new();
+    public List<Round> tors { get; } = new();
     public IMadeGround over;
     public ILivingGround living;
     public readonly List<Line> lines = new();
@@ -187,6 +187,18 @@ public sealed class PlantedIsland
             best = Mathf.Min(best, (l.a + ab * t - p).magnitude - l.half);
         }
         return best;
+    }
+
+    public Vector2 overlook { get; set; }
+    public float viewStands { get; set; }
+    public const float LaneReach = 70f, LaneWide = 0.78f, LaneTall = 10f;
+
+    public bool InTheView(Vector2 p, float height)
+    {
+        if (overlook == Vector2.zero || !view.HasValue || height < viewStands - LaneTall) return false;
+        var to = p - view.Value;
+        float far = to.magnitude;
+        return far < LaneReach && Vector2.Dot(to, overlook) > far * LaneWide;
     }
 
     public float FromATor(Vector2 p)

@@ -315,6 +315,7 @@ public static class ViewTrails
         if (t == null) return null;
         foreach (var (at, reach) in Kept(t)) plan.planted.rounds.Add(new PlantedIsland.Round { at = at, reach = reach });
         var way = IslandShape.Compass(t.faces);
+        plan.planted.overlook = Vector2.zero;
         if (plan.planted.view.HasValue) plan.planted.view = t.seat - way * CairnBehind.y + new Vector2(way.y, -way.x) * CairnBehind.x - PathMarks.CairnFrom(plan.planted.seed);
         if (t.on.Count > 1)
         {

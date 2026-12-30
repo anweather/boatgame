@@ -31,6 +31,7 @@ public static class IslandPlantsHanded
         if (sites?.city == null && growth.trail.points.Count > 1)
         {
             planted.view = growth.trail.view;
+            (planted.overlook, planted.viewStands) = (growth.trail.over, growth.trail.eye.y);
             planted.rounds.Add(new PlantedIsland.Round { at = growth.trail.view, reach = ViewRound });
             var walked = Rounded(Walked(growth.trail.points, seed));
             foreach (var p in walked) planted.steep[p] = Slope(shape, p);

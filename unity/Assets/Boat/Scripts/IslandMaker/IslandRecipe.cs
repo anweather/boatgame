@@ -46,8 +46,8 @@ public sealed class IslandRecipe
     public bool body;
     public float bays = 1f;
     public int Years { get; set; }
-    public float coast;
-    public bool aged;
+    public float coast { get; set; }
+    public bool aged { get; set; }
     public SiteGrant Granted { get; set; }
     [System.NonSerialized] OldLand old;
     [System.NonSerialized] YoungLand first;
