@@ -162,6 +162,8 @@ public class LandLife
 
     public virtual float Through(Grows grows) => grows switch { Grows.Wood => LivingAsked.ThroughAWood, Grows.Scrub => LivingAsked.ThroughScrub, _ => 1f };
 
+    public virtual PeoplePlant RoundTheOld => null;
+
     public virtual PeoplePlant Stump => new() { kind = IslandPlant.ShelfStump, shapes = 2, small = 0.32f, large = 0.5f, stem = 0.3f, sunk = LivingChanged.StumpSunk };
 
     public virtual PeoplePlant Hedge => new() { kind = IslandPlant.Hawthorn, shapes = 2, small = LivingChanged.HedgeSize * 0.85f, large = LivingChanged.HedgeSize * 1.2f, stem = 0.08f, sunk = LivingChanged.HedgeSunk };

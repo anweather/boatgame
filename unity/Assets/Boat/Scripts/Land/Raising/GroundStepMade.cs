@@ -176,7 +176,7 @@ public sealed partial class GroundStep : RaisingStep
         var layers = LowWork.Run(() => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan)));
         var g = island.Of<Made>();
         var bare = new GroundPoints(island, null);
-        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine) : null;
+        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris);
         if (plan.made != null) SkinLooked(g, plan.made);
@@ -185,16 +185,6 @@ public sealed partial class GroundStep : RaisingStep
         g.points = new GroundPoints(island, brokenHole == null ? fineHole : fineHole == null ? brokenHole : (i, j) => fineHole(i, j) || brokenHole(i, j));
         island.layers = layers.Result;
         Far(island, g, bare, brokenHole);
-    }
-
-    static System.Func<int, Color> AskedOnce(System.Func<int, Color> of)
-    {
-        var known = new Dictionary<int, Color>();
-        return k =>
-        {
-            if (!known.TryGetValue(k, out var colour)) known[k] = colour = of(k);
-            return colour;
-        };
     }
 
     static void SkinLooked(Made g, IMadeGround made)

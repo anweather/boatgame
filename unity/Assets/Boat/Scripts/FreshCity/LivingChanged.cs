@@ -32,6 +32,7 @@ public sealed class LivingChanged
         grazed = LivingTold.Grazed(living);
         stood = LivingTold.Trees(living);
         stood.RemoveAll(s => !s.old && !Free(s.at, 0.5f));
+        if (life.RoundTheOld is { } ring) stood.RemoveAll(s => s.kind == ring.kind && (OnAStreet(s.at, s.stem + 0.4f) || InAHouse(s.at, 0.8f)));
         walk = FromTheDoors();
         Cut();
         Stumps();
@@ -83,13 +84,24 @@ public sealed class LivingChanged
     public bool Free(Vector2 p, float room)
     {
         if (land[p] < 1.2f || living.read.toStream[p] < 2.5f || living.read.living.OnRoots(p, room) || living.At(p) == Grows.Bed) return false;
-        foreach (var h in city.Plan.plots)
-            if ((h.at - p).sqrMagnitude < 900f && new SquareOblong(h.at, h.front, h.width, h.depth).Off(p) < room + OffAHouse) return false;
+        if (InAHouse(p, room + OffAHouse)) return false;
         foreach (var a in city.Plan.areas)
             if (a.Off(p) < room + 1f && (a.at - p).magnitude < Mathf.Max(a.radius, a.width + a.depth) + room + 1f) return false;
+        return !OnAStreet(p, room + OffTheStreet);
+    }
+
+    bool InAHouse(Vector2 p, float off)
+    {
+        foreach (var h in city.Plan.plots)
+            if ((h.at - p).sqrMagnitude < 900f && new SquareOblong(h.at, h.front, h.width, h.depth).Off(p) < off) return true;
+        return false;
+    }
+
+    bool OnAStreet(Vector2 p, float off)
+    {
         foreach (var s in city.Plan.streets)
-            if (s.way.Near(p) && s.way.Nearest(p, out _) < s.way.halfWidth + room + OffTheStreet) return false;
-        return true;
+            if (s.way.Near(p) && s.way.Nearest(p, out _) < s.way.halfWidth + off) return true;
+        return false;
     }
 
     void Stumps()

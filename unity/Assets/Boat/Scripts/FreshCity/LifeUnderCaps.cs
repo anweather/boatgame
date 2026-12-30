@@ -80,6 +80,8 @@ public sealed class LifeUnderCaps : LandLife
 
     public override float Through(Grows grows) => 1f;
 
+    public override PeoplePlant RoundTheOld => new() { kind = IslandPlant.SmallCaps, shapes = 2, small = 1.6f, large = 2.6f, stem = 0.12f, sunk = 0.02f, apart = 1.15f, rows = 6.6f };
+
     public override PeoplePlant Stump => null;
 
     public override PeoplePlant Hedge => null;

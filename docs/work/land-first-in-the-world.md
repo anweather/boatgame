@@ -239,4 +239,4 @@ These are red on `develop` (23de77597) as well, each run there, and were left:
 
 ## What grew there first (`-life-first`, #1807, off)
 
-Start A with ` -life-first -island-plants` after it: the chalk island gets its woods, meadows, reeds, great old trees and beasts' tracks before the city, and the city is planned round them. What to look for, what moved and why, and what it costs: `docs/research/looks/life-before-the-city/README.md`.
+Start A with ` -life-first -island-plants` after it: the chalk island gets its woods, meadows, reeds, great old trees and beasts' tracks before the city, and the city is planned round them. What to look for, what moved and why, and what it costs: `docs/research/looks/life-before-the-city/README.md`. Every other city made land first has its own since brief 528, with the same switches: `docs/research/looks/life-before-every-city/README.md`.

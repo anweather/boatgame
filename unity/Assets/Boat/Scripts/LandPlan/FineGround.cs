@@ -92,6 +92,16 @@ public sealed class FineGround
         return g;
     }
 
+    public static System.Func<int, Color> AskedOnce(System.Func<int, Color> of)
+    {
+        var known = new Dictionary<int, Color>();
+        return k =>
+        {
+            if (!known.TryGetValue(k, out var colour)) known[k] = colour = of(k);
+            return colour;
+        };
+    }
+
     void Make(float[] heights, System.Func<int, Color> coarse, Vector2 centre, Truth truth)
     {
         side = (n - 1) * k + 1;

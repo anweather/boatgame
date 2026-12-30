@@ -53,6 +53,13 @@ public static partial class PlantRules
         return all.ToArray();
     }
 
+    static PlantRule[] Thinned(PlantRule[] own, IslandPlant kind, float every)
+    {
+        foreach (var rule in own)
+            if (rule.kind == kind) rule.every = every;
+        return own;
+    }
+
     static LivingHere Beyond(string biome, PlantPlace at)
     {
         float wood = at.wide + 0.15f * at.sheltered + 0.1f * at.hollow;
@@ -87,14 +94,14 @@ public static partial class PlantRules
         new PlantRule { kind = IslandPlant.FoamLichen, shapes = 2, every = 2.4f, share = 0.8f, size = new Vector2(0.8f, 1.7f), withSlope = 1f, fromAWay = 0.2f, sunk = 0f, steepest = 1.1f, where = at => at.Green ? Bared(at) * S(0.5f, 0.62f, at.glade) * S(0.4f, 0.52f, at.bed) : 0f },
         Grass(1.6f, 0.8f, 0.6f, 1.05f, at => Open(at) * (1f - 0.75f * at.living.grazed) * S(0.32f, 0.48f, at.bed)));
 
-    static PlantRule[] LivingMud() => With(Gated(Mangrove(),
+    static PlantRule[] LivingMud() => With(Gated(Thinned(Mangrove(), IslandPlant.StiltTree, 7.6f),
             (IslandPlant.StiltTree, at => Rooted(at) * Wood(at)),
             (IslandPlant.Nipa, at => at.living.Of(Grows.Reed) * PlantFields.Band(-0.8f, -0.6f, 2.4f, 3.4f, at.height)),
             (IslandPlant.TideLily, at => PlantFields.Band(-1f, -0.7f, 0.2f, 0.6f, at.height) * (Bared(at) * 0.7f + Scrub(at)) * S(0.5f, 0.6f, at.glade)),
             (IslandPlant.BreathingRoots, at => PlantFields.Band(-0.9f, -0.7f, 0.7f, 1.2f, at.height) * Mathf.Max(0.55f * Scrub(at), 0.5f * Wood(at)) * S(0.36f, 0.5f, at.bed)),
             (IslandPlant.Taro, at => at.Green ? (Open(at) * 0.6f + Wood(at) * 0.7f) * S(0.46f, 0.58f, at.bed) : 0f),
             (IslandPlant.Tussock, at => at.Green ? Open(at) * S(0.5f, 0.38f, at.bed) * S(1f, 1.6f, at.height) : 0f)),
-        new PlantRule { kind = IslandPlant.StiltTree, shapes = 3, every = 5.4f, share = 0.8f, room = 1.1f, crown = 2f, stem = 0.1f, size = new Vector2(0.35f, 0.65f), steepest = 0.6f, fromAWay = 1.8f, sunk = 0.08f, lowest = -1f, inWater = true, where = at => Rooted(at) * Mathf.Max(Scrub(at), 0.4f * CutOver(at)) },
+        new PlantRule { kind = IslandPlant.StiltTree, shapes = 3, every = 7.4f, share = 0.75f, room = 1.1f, crown = 2f, stem = 0.1f, size = new Vector2(0.35f, 0.65f), steepest = 0.6f, fromAWay = 1.8f, sunk = 0.08f, lowest = -1f, inWater = true, where = at => Rooted(at) * Mathf.Max(Scrub(at), 0.4f * CutOver(at)) },
         new PlantRule { kind = IslandPlant.Hibiscus, shapes = 2, every = 4.8f, share = 0.85f, room = 1.1f, crown = 1.7f, stem = 0.12f, size = new Vector2(0.9f, 1.8f), steepest = 0.8f, fromAWay = 1.4f, sunk = 0.06f, where = at => at.Green && at.height > 1.3f ? Mathf.Max(Wood(at), 0.5f * Scrub(at)) : 0f },
         Grass(1.7f, 0.75f, 0.7f, 1.15f, at => at.Green ? Open(at) * S(1f, 1.6f, at.height) * S(0.34f, 0.5f, at.bed) : 0f));
 
