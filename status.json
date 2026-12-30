@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T03:19:26-07:00",
+ "at": "2026-12-30T03:55:39-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Islands shaped by water",
+   "line": "3rd round on",
+   "at": "2026-12-30T03:45:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1770"
+  },
+  {
+   "title": "Ten faults for two players",
+   "line": "Mended, untried",
+   "at": "2026-12-30T03:21:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/two-in-everything-new"
+  },
+  {
    "title": "People who work and talk",
    "line": "Built, untried",
    "at": "2026-12-30T03:00:00-07:00",
@@ -142,18 +154,6 @@
    "line": "2nd round on",
    "at": "2026-12-30T01:46:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1794"
-  },
-  {
-   "title": "Faint stripes in far clouds",
-   "line": "Mended, untried",
-   "at": "2026-12-30T01:14:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1795"
-  },
-  {
-   "title": "A first hour less empty",
-   "line": "Built, untried",
-   "at": "2026-12-30T01:03:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1780"
   }
  ]
 }
