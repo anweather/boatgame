@@ -28,7 +28,7 @@ public static class TornPicture
             if (far < near) (near, second) = (far, near);
             else if (far < second) second = far;
         }
-        return Mathf.Clamp01(1f - (second - near) * 1.6f);
+        return Mathf.Exp(-(second - near) * 5.5f) * (0.55f + 0.45f * Mathf.Clamp01(1.3f - near));
     }
 
     static float Drop(int seed, float x, float y)
@@ -50,10 +50,10 @@ public static class TornPicture
     static float Lumps(float x, float y)
     {
         float wx = x + 0.03f * (Soft(3, x, y, 9) - 0.5f) + 0.012f * (Soft(4, x, y, 26) - 0.5f), wy = y + 0.03f * (Soft(5, x, y, 9) - 0.5f) + 0.012f * (Soft(6, x, y, 26) - 0.5f);
-        float broad = Soft(11, x, y, 6) * 0.55f + Soft(12, x, y, 13) * 0.45f;
-        float strings = 0.5f * Strings(21, wx, wy, 11) + 0.32f * Strings(23, wx, wy, 24) + 0.18f * Strings(25, wx, wy, 47);
+        float broad = Soft(11, x, y, 8) * 0.45f + Soft(12, x, y, 17) * 0.55f;
+        float strings = 0.42f * Strings(21, wx, wy, 13) + 0.4f * Strings(23, wx, wy, 25) + 0.3f * Strings(25, wx, wy, 49);
         float grain = 0.6f * Soft(31, x, y, 41) + 0.4f * Soft(32, x, y, 83);
-        return 0.9f * broad + 0.85f * strings + 0.55f * grain;
+        return 0.26f * broad + strings * (0.8f + 0.55f * broad) + 0.32f * grain;
     }
 
     static float[] Even(float[] of)

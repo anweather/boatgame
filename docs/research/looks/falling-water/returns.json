@@ -1,0 +1,19 @@
+{
+ "brief": 620,
+ "branch": "look/falling-water",
+ "ready": true,
+ "page": { "name": "falling-water", "slug": "45d3e1f0-9d96-4772-a74a-d7b86a036450", "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj", "version": "1798669096-232a", "make": "node tools/falling-water/make.mjs", "says": "Watch three falls move beside a photograph, and switch between before, 612 and eleven rounds." },
+ "look": ["1-beside-the-photograph.jpg", "3-in-the-games-own-valley.jpg", "4-near-far-and-light.jpg"],
+ "wrong": [
+  "No frame rate, never opened in Unity; at 5 m a tenth fewer sums than 612 but twice the picture reads, and from 40 m on a little dearer than 612, not cheaper.",
+  "One grain everywhere, where the photograph has ropes, lace, drops and haze side by side; strangers still know the photograph, 90 sure.",
+  "The heavy curtain is a flat strip with rather straight sides.",
+  "Too few half-tones, and the amber is weaker than the photograph's.",
+  "Two seconds of motion were measured only in part: speed yes, repeats and pulses not."
+ ],
+ "next": [
+  "On the PC with -river-to-follow -worn-valley -torn-falls: the frame rate 5 m from the two great falls.",
+  "A few real strands along the heavy curtain's edge."
+ ],
+ "ask": null
+}

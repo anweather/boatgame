@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id), view = $('view'), gl = view.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-const state = { round: Object.keys(rounds).at(-1), fall: 'wide', far: 'photo', light: 'noon', photo: 0, might: 1, peat: 0.6, at: [0, 1.7, 14], yaw: 0, pitch: 0, clock: 40, still: false, keys: new Set(), drawn: 0, share: 1 };
+const state = { round: Object.keys(rounds).at(-1), fall: 'wide', far: 'photo', light: 'soft', photo: 0, might: 1, peat: 0.6, at: [0, 1.7, 14], yaw: 0, pitch: 0, clock: 40, still: false, keys: new Set(), drawn: 0, share: 1 };
 const falls = { wide: 'Wide, 16 m', tall: 'Tall and narrow, 5 m', thin: 'Thin, 2 m' }, fars = { photo: 'As the photograph', 3: '3 m', 5: '5 m', 10: '10 m', 40: '40 m', 150: '150 m' };
 const mul = (a, b) => Float32Array.from({ length: 16 }, (_, i) => a[i % 4] * b[i - (i % 4)] + a[(i % 4) + 4] * b[i - (i % 4) + 1] + a[(i % 4) + 8] * b[i - (i % 4) + 2] + a[(i % 4) + 12] * b[i - (i % 4) + 3]);
 const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -59,7 +59,7 @@ function grid(across, down, corner, sizes) {
 }
 
 function wall({ half, high }) {
-  const wide = Math.max(half * 3.2, 14), top = (x) => { const off = Math.abs(x) - half * 0.97; return off < 0 ? high - 0.1 : high + ease(0, 1.5, off) * (0.5 + 1.6 * soft(x * 0.35, 3)) + 0.12 * Math.max(off, 0); };
+  const wide = Math.max(half * 4.6, 18), ends = (x) => 1 - ease(wide * 0.62, wide, Math.abs(x)), top = (x) => { const off = Math.abs(x) - half * 0.97; return off < 0 ? high - 0.1 : high + ease(0, 1.5, off) * (0.5 + 1.6 * soft(x * 0.35, 3)) + 0.12 * Math.max(off, 0) - (1 - ends(x)) * (high + 0.5); };
   const at = (u, v) => {
     const x = (u * 2 - 1) * wide, h = top(x), side = Math.max(Math.abs(x) - half * 1.15, 0);
     if (v <= 0.6) {
@@ -67,12 +67,12 @@ function wall({ half, high }) {
       const steps = 0.5 * Math.floor(y * 0.9 + 2 * soft(x * 0.2, 1)) * 0.12, rough = (soft(x * 0.55, y * 0.8) - 0.5) * 0.9 + (soft(x * 1.9, y * 2.3) - 0.5) * 0.35;
       return [x, y, -0.35 - (1 - share ** 4) * Math.min(0.08 * high + 0.35, 1.6) * (1 - ease(0, half + 2, side)) + rough * ease(1, 0.93, share) * 0.8 - steps * 0.4 + side * side * 0.035 + side * 0.12];
     }
-    const back = (v - 0.6) / 0.4, past = Math.max(back - 0.12, 0) / 0.88, z = -0.35 - back * 9 - past * past * 30, over = Math.abs(x) > half ? 1 : ease(0.05, 0.3, back);
-    return [x * (1 + past * 3), h + past * 34 + ease(0, 0.12, back) * 0.4 * over + (soft(x * 0.9 + 40, back * 34) - 0.35) * (0.5 + 6 * past) * over, z + side * side * 0.035 * (1 - back) + side * 0.12];
+    const back = (v - 0.6) / 0.4, past = Math.max(back - 0.06, 0) / 0.94, z = -0.35 - back * 7 - past * past * 16, over = Math.abs(x) > half ? 1 : ease(0.03, 0.16, back);
+    return [x * (1 + past * 3), h + past * (0.8 * high + 8) * (0.15 + 0.85 * ends(x)) + ease(0, 0.12, back) * 0.4 * over + (soft(x * 0.9 + 40, back * 34) - 0.35) * (0.5 + 6 * past) * over, z + side * side * 0.035 * (1 - back) + side * 0.12];
   };
   return grid(200, 150, (u, v) => {
     const p = at(u, v), e = 0.004, a = at(u + e, v).map((x, k) => x - at(u - e, v)[k]), b = at(u, v + e).map((x, k) => x - at(u, v - e)[k]), n = norm(cross(a, b)), x = (u * 2 - 1) * wide;
-    return [...p, ...n, 1 - ease(half * 0.9, half * 1.5 + 0.6, Math.abs(x)), Math.max(ease(0.61, 0.64, v) * (Math.abs(x) > half * 0.96 || v > 0.75 ? 1 : 0), ease(1.5, 5, Math.abs(x) - half) * 0.55 * soft(x * 0.7, v * 14))];
+    return [...p, ...n, 1 - ease(half * 0.9, half * 1.5 + 0.6, Math.abs(x)), Math.max(ease(0.61, 0.64, v) * (Math.abs(x) > half * 0.96 || v > 0.67 ? 1 : 0), ease(1.5, 5, Math.abs(x) - half) * 0.55 * soft(x * 0.7, v * 14))];
   }, [3, 3, 2]);
 }
 

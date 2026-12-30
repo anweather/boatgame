@@ -17,6 +17,8 @@ float noise(vec2 p) {
 
 const Handed = `
 #define saturate(x) clamp(x, 0.0, 1.0)
+#define float2x2 mat2
+#define mul(v, m) ((m) * (v))
 #define _WorldSpaceCameraPos eye
 #define SampleSH(n) skyLight(normalize(n))
 #define TransformWorldToShadowCoord(p) vec4(p, 1.0)
@@ -26,6 +28,7 @@ const Handed = `
 #define _GlintLess 0.0
 #define _SunDirection vec4(sunWay, 0.0)
 #define SAMPLE_TEXTURE2D(t, s, uv) texture(t, uv)
+#define SAMPLE_TEXTURE2D_BIAS(t, s, uv, b) texture(t, uv, b)
 #define SAMPLE_TEXTURE2D_LOD(t, s, uv, l) textureLod(t, uv, l)
 struct Light { vec3 direction, color; float shadowAttenuation; };
 Light GetMainLight(vec4 p) { return Light(sunWay, sunLight, 1.0); }
@@ -53,6 +56,8 @@ out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_; out float near_;
 #define _RiverClock clock
 #define _WorldSpaceCameraPos eye
 #define saturate(x) clamp(x, 0.0, 1.0)
+#define float2x2 mat2
+#define mul(v, m) ((m) * (v))
 ${constants}
 ${functionOf(own, 'TornNear')}
 ${functionOf(own, 'TornPuff')}
@@ -112,6 +117,7 @@ void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = mo
 };
 
 const lights = {
+  soft: { said: 'The photograph\'s light', sunWay: [0.5, 0.75, 0.42], sunLight: [1.12, 1.0, 0.74], skyLow: [0.27, 0.27, 0.22], skyHigh: [0.24, 0.25, 0.22], skyUnder: [0.03, 0.032, 0.018], haze: 900, bright: 0.86 },
   noon: { said: 'Noon', sunWay: [0.42, 0.72, 0.55], sunLight: [1.75, 1.6, 1.32], skyLow: [0.34, 0.4, 0.44], skyHigh: [0.2, 0.27, 0.4], skyUnder: [0.05, 0.055, 0.035], haze: 2600, bright: 0.95 },
   low: { said: 'Low sun', sunWay: [-0.72, 0.2, -0.32], sunLight: [1.75, 0.95, 0.42], skyLow: [0.34, 0.28, 0.26], skyHigh: [0.1, 0.15, 0.27], skyUnder: [0.03, 0.028, 0.02], haze: 1600, bright: 1.1 },
   moon: { said: 'Moon', sunWay: [0.5, 0.7, 0.45], sunLight: [0.05, 0.062, 0.085], skyLow: [0.012, 0.017, 0.028], skyHigh: [0.007, 0.011, 0.022], skyUnder: [0.002, 0.003, 0.003], haze: 2600, bright: 2.6 },

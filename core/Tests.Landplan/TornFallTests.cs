@@ -26,7 +26,7 @@ public sealed class TornFallTests
         var p = TornFall.Of(fall, 7);
         Assert.That(p.falls && p.tris.All(t => t >= 0 && t < p.at.Count));
         Assert.That(new[] { p.run.Count, p.more.Count, p.way.Count }, Is.All.EqualTo(p.at.Count));
-        int across = p.run.Count(r => r.w == TornFall.Water) / (TornFall.Rows + TornFall.Before + 1);
+        int across = p.run.Count(r => r.w < TornFall.Mist) / (TornFall.Rows + TornFall.Before + 1);
         var threads = Enumerable.Range(0, p.at.Count).Where(k => p.run[k].w < 1.5f).Where(k => p.run[k].y >= 0f).GroupBy(k => k % across);
         foreach (var thread in threads)
         {
@@ -41,12 +41,12 @@ public sealed class TornFallTests
         }
     }
 
-    static int Puffs(RiverWater.Piece p) => p.run.Count(r => r.w == TornFall.Mist) / 4;
+    static int Puffs(RiverWater.Piece p) => p.run.Count(r => r.w >= TornFall.Mist) / 4;
 
     static float[] HangsAt(RiverWater.Piece p, float share)
     {
-        float last = p.run.Where(r => r.w == TornFall.Water).Max(r => r.y);
-        return p.run.Where(r => r.w == TornFall.Water && Mathf.Abs(r.y - share * last) < 0.001f * last).OrderBy(r => r.z).Select(r => r.x).ToArray();
+        float last = p.run.Where(r => r.w < TornFall.Mist).Max(r => r.y);
+        return Enumerable.Range(0, p.run.Count).Where(k => p.run[k].w < TornFall.Mist && Mathf.Abs(p.run[k].y - share * last) < 0.001f * last).OrderBy(k => p.more[k].x).Select(k => p.run[k].x).ToArray();
     }
 
     [Test]
@@ -67,9 +67,22 @@ public sealed class TornFallTests
             var row = HangsAt(TornFall.Of(Fall(2.2f, 5f), seed), 18f / TornFall.Rows);
             var metres = Enumerable.Range(0, row.Length / 6).Select(k => row.Skip(6 * k).Take(6).Average()).ToArray();
             Assert.That(row, Is.All.InRange(0f, 1.8f));
+            TestContext.Out?.WriteLine($"{seed}: {string.Join(" ", metres.Select(m => m.ToString("0.00")))}");
             if (metres.Max() > 2.2f * metres.Min() && metres.Max() > 0.75f) unlike++;
         }
         Assert.That(unlike, Is.GreaterThan(15), "of 20 falls, those with a heavy curtain beside a thin one");
+    }
+
+    [Test]
+    public void AMoorsFallIsBrownWithPeatAndAnUnknownLandsIsClear()
+    {
+        Assert.That(TornFall.Peat("moor"), Is.GreaterThan(TornFall.Peat("jungle")));
+        Assert.That(new[] { TornFall.Peat("ice"), TornFall.Peat(null) }, Is.All.EqualTo(0f));
+        foreach (string biome in new[] { "moor", "ice" })
+        {
+            var p = TornFall.Of(Fall(1.6f, 5.2f), 7, TornFall.Peat(biome));
+            Assert.That(p.run.Select(r => r.w >= TornFall.Mist ? r.w - TornFall.Mist : r.w), Is.All.EqualTo(TornFall.Peat(biome)).Within(1e-5f));
+        }
     }
 
     [Test]
@@ -100,14 +113,14 @@ public sealed class TornFallTests
     public void TheWaterIsOneSheetAndNeverTwoOverEachOther()
     {
         var p = TornFall.Of(Fall(2.4f, 6f), 7);
-        int water = p.run.Count(r => r.w == TornFall.Water);
+        int water = p.run.Count(r => r.w < TornFall.Mist);
         var sheet = Enumerable.Range(0, p.tris.Count / 3).Select(t => p.tris.GetRange(3 * t, 3)).Where(t => t.All(k => k < water));
         foreach (var t in sheet)
         {
             Vector2 A = Flat(t[0]), B = Flat(t[1]), C = Flat(t[2]);
             Assert.That((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x), Is.LessThan(0f), "the sheet folds over itself");
         }
-        Vector2 Flat(int k) => new(p.run[k].z, p.run[k].y);
+        Vector2 Flat(int k) => new(p.more[k].x, p.run[k].y);
     }
 
     [Test]

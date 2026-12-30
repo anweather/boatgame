@@ -25,7 +25,7 @@ function drawn(has, hasNot) {
   const pass = readFileSync(join(shaders, 'RiverWater.shader'), 'utf8').split('HLSLPROGRAM')[1].split('ENDHLSL')[0], reads = (f) => readFileSync(join(shaders, f), 'utf8');
   const text = brought({ from: 'RiverWater.shader', text: pass }, { handed: Handed, has, hasNot, reads });
   const said = glsl(without(without(text, /struct Attributes/), /Varyings Vert\(/)).replace(/^\s*(float _RiverClock, _GlintLess|vec4 _SunDirection|TEXTURE2D\(\w+\)|SAMPLER\(\w+\)|TEXTURE2D\(\w+\); SAMPLER\(\w+\));$/gm, '');
-  return said.replace(/vec3 (\w+) = 0\.0, (\w+) = 0\.0;/g, 'vec3 $1 = vec3(0.0), $2 = vec3(0.0);').replace(/, (\d\.\d)\)(?= \* (?:0\.\d|Finest))/g, ', vec2($1))').split(/(?=^vec4 \w+\()/m).map((f) => (f.startsWith('vec4 ') ? f.replace(/return 0\.0;/g, 'return vec4(0.0);') : f)).join('');
+  return said.replace(/vec4 (\w+) = 0\.5, (\w+) = 0\.5;/g, 'vec4 $1 = vec4(0.5), $2 = vec4(0.5);').replace(/vec3 (\w+) = 0\.0, (\w+) = 0\.0;/g, 'vec3 $1 = vec3(0.0), $2 = vec3(0.0);').replace(/, (\d\.\d)\)(?= \* (?:0\.\d|Finest))/g, ', vec2($1))').split(/(?=^vec4 \w+\()/m).map((f) => (f.startsWith('vec4 ') ? f.replace(/return 0\.0;/g, 'return vec4(0.0);') : f)).join('');
 }
 
 const pressed = "import sys\nfrom PIL import Image\nImage.frombytes('RGBA', (int(sys.argv[3]),) * 2, open(sys.argv[1], 'rb').read()).save(sys.argv[2])";
