@@ -13,7 +13,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const tab = await browser.newPage({ viewport: { width: wide, height: tall } });
 tab.on('console', (m) => { if (m.type() === 'error') console.error(m.text().slice(0, 1500)); });
-tab.on('pageerror', (e) => console.error(e.message));
+tab.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
 await tab.goto(`http://127.0.0.1:${server.address().port}/${first}?still`);
 await tab.waitForFunction(() => window.page?.ready || window.page?.wrong, null, { timeout: 120000 });
 const wrong = await tab.evaluate(() => window.page.wrong);

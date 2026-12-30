@@ -32,6 +32,7 @@ public sealed partial class CastleLife
         Streets();
         Alleys();
         Yards();
+        new CastleBacks(plan, m, beasts).Lay();
         Guards();
         m.step = 5;
         Fields();
