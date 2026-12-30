@@ -9,6 +9,7 @@ export const kinds = [
   ['hard', 'methods hard to follow, by how often their file changes', false],
   ['copies', 'code copied', false],
   ['garbage', 'made afresh every frame, for the garbage collector', true],
+  ['litter', 'thrown away at least once a second while the game is played, by a rule of thumb', true],
   ['lookups', 'looked up or set every frame, though it need not be', true],
   ['shaders', 'numbers one module writes and the shaders of another read', false],
   ['switches', 'switches of experiments that are over', false],
@@ -63,6 +64,7 @@ export function fromCompiler(answer, times, relative) {
   for (const j of answer.jobs) add('jobs', j, 0.7 * Math.min(1, j.smaller / 8), `${j.name} does ${j.jobs.length} jobs that share no field: ${j.jobs.join('; ')}`);
   for (const h of answer.hard) { const n = times.get(relative(h.path)) ?? 0; add('hard', h, 0.9 * Math.min(1, (h.hard * n) / 2000), `${h.name} is ${h.hard} hard to follow (a branch counts one and one more for each it is inside) over ${h.lines} lines, and its file changed ${plural(n, 'time')} in a month`); }
   for (const c of answer.copies) add('copies', c, Math.min(1, (c.words / 400) * (c.across ? 1.3 : 1)) * 0.8, `${c.lines} lines the same as ${relative(c.other).split('/').slice(-2).join('/')}:${c.otherLine}${c.across ? ', in another module' : ''}`);
+  for (const l of answer.litter ?? []) add('litter', l, 0.7 * Math.min(1, (l.often * l.bytes) / 60000), `${l.what}, ${l.bytes} bytes some ${l.often} times a second (${l.way}${l.from.length > 1 ? `, and from ${l.from.length - 1} more` : ''})`);
   const main = answer.frames.filter((f) => f.what === 'Camera.main');
   for (const f of answer.frames) if (f.what !== 'Camera.main') add(f.kind === 'garbage' ? 'garbage' : 'lookups', f, 0.8 - 0.1 * f.deep, `${f.what} every frame (${f.way})`);
   if (main.length) { const f = main.sort((a, b) => (a.path < b.path ? -1 : 1))[0]; found.push({ kind: 'lookups', path: relative(f.path), line: f.line, weight: 0.3, said: `Camera.main is asked for every frame in ${plural(main.length, 'component')}, this one the first: Unity keeps the answer now, so it is cheap, but each finds the camera by itself where one could hand it on` }); }

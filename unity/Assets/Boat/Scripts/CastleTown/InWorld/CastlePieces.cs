@@ -54,7 +54,9 @@ public sealed class CastlePieces
     {
         public byte room;
         public readonly Square always = new(0, 0), day = new(0, 0), night = new(0, 0);
-        public IEnumerable<Square> All => new[] { always, day, night };
+        public readonly Square[] All;
+
+        public Within() => All = new[] { always, day, night };
     }
 
     public readonly List<Moving> moving = new();
