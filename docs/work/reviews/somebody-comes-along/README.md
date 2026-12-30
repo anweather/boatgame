@@ -79,8 +79,9 @@ The same ten crews as brief 581, with `-three-hours`. **What lies on the way cou
 
 ## Right, not right, next
 
-- **Right:** 44 new test cases (the rule, the words, the bodies, the seats against the raft's own measures). The lint has no errors and all 87 assemblies compile as Unity would. Of the wide run three tests failed: one, about the ground of a great city's
-  island, fails on `feature/three-hours` too; two, about loading what lies near a river, timed out while the machine was short of memory and pass alone. Two of the tools' tests name old files that are gone, none of this branch's. **Not run:** the long tests, and `Tests.Integration.Everything` and `Tests.Integration.Sailing`.
+- **Right:** 44 new test cases (the rule, the words, the bodies, the seats against the raft's own measures). The lint has no errors and all 87 assemblies compile as Unity would. The wide run fails one ordinary test, about the ground of a great city's
+  island, which fails on `feature/three-hours` too. `Tests.Integration.Everything` and `Tests.Integration.Sailing` pass. `Tests.Integration.Islands` does not fit in 15 GB as one run (it stops part way, out of memory), so it was run a few classes at a time: 1,734 tests pass. Two of the tools' tests name old files that are gone, none of this branch's.
+- **The long tests were run only in part:** those in the islands' classes from A to `SlipDaysTests`, which pass, and some after it. One of those fails, the whole voyage by a crew alone in world 2 (somebody aboard is 0.7 m from where they stood as the crossing takes them), and it fails the same way on `feature/three-hours`.
 - **Not right, worst first:**
   1. **Never seen in Unity,** nor by two machines. A friend gets where they are and what they say as one short text; that is tested only as text.
   2. **Only the crew's first raft.** Nobody comes along on a friend's own raft, the canoe or the ship.
