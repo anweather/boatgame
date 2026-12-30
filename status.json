@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T01:56:43-07:00",
+ "at": "2026-12-30T02:19:20-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Cleaner code underneath",
+   "line": "For the Mac next",
+   "at": "2026-12-30T02:15:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/clean-modules"
+  },
+  {
+   "title": "The river valley, whole",
+   "line": "Built, untried",
+   "at": "2026-12-30T01:59:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1770"
+  },
+  {
    "title": "Woods darken at dusk",
    "line": "Built, untried",
    "at": "2026-12-30T01:48:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-30T00:04:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1823"
-  },
-  {
-   "title": "Five broken tool tests",
-   "line": "Mended",
-   "at": "2026-12-29T23:20:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues"
-  },
-  {
-   "title": "A sea lion on your oars",
-   "line": "Built, untried",
-   "at": "2026-12-29T23:16:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1782"
   }
  ]
 }
