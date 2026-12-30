@@ -399,6 +399,7 @@
     <Compile Include="$(Game)Leaves/PlantFields.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRule.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlanting.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IslandPlantingKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlantingRoofed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRules.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRulesDowns.cs" Link="Game/%(Filename)%(Extension)" />
@@ -521,7 +522,15 @@
     <Compile Include="$(Game)LandPlan/CliffStones.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FlatFaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WallSets.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LandKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/ILandKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/RockFeet.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/GroundKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IThinnedSquares.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/ThinnedKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/RockParts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/NumbersPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WorkKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffLayersSwitch.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1009,6 +1018,7 @@
     <Compile Include="$(Game)Land/Raising/CliffRockStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/StemAirStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/BrokenCliffsKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/StreetsOverRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/CliffsLater.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/GorgeStepMade.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1303,6 +1313,7 @@
     <Compile Include="$(Game)Kit/*.cs" Link="Game/Kit/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/MadeIslands.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/GroundTilesKept.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/MadeGroundShored.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/MadeGroundWorked.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/MadeGroundStreams.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

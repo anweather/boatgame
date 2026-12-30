@@ -377,6 +377,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlant.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlanting.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IslandPlantingKept.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlantingRoofed.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlantingStood.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRests.cs"                              Module="landplan" />
@@ -470,7 +471,15 @@
     <GameModuleFile Include="$(Game)LandPlan/RockGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockHanded.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockHold.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LandKept.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ILandKept.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKept.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockFeet.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GroundKept.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IThinnedSquares.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThinnedKept.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockParts.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/NumbersPacked.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKind.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockLump.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockNoise.cs"                                Module="landplan" />
@@ -1801,6 +1810,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/MadeGroundStreams.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeGroundWorked.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/GroundTilesKept.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearIsleHanded.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearIsleLaid.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearIslePalms.cs"                         Module="islandmaker" />
@@ -2380,6 +2390,7 @@
     <GameModuleFile Include="$(Game)Land/PrintQuads.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsKept.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrookStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffAirStepMade.cs"                     Module="land" />

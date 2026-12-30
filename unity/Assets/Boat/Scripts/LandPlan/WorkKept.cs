@@ -8,7 +8,7 @@ using System.Text;
 public static class WorkKept
 {
     static Lazy<string> code;
-    static readonly List<(string print, Action<BinaryWriter> write)> waiting = new();
+    static readonly List<Action> waiting = new();
 
     public static string Code => System.Threading.Volatile.Read(ref code)?.Value;
 
@@ -71,18 +71,22 @@ public static class WorkKept
 
     public static void Write(string print, Action<BinaryWriter> write)
     {
-        if (!On) return;
-        lock (waiting) waiting.Add((print, write));
+        if (On) Later(() => RockKept.Write(print, write));
+    }
+
+    internal static void Later(Action write)
+    {
+        lock (waiting) waiting.Add(write);
     }
 
     public static void Written()
     {
-        (string print, Action<BinaryWriter> write)[] all;
+        Action[] all;
         lock (waiting)
         {
             all = waiting.ToArray();
             waiting.Clear();
         }
-        foreach (var (print, write) in all) RockKept.Write(print, write);
+        foreach (var write in all) write();
     }
 }

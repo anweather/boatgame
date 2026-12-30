@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Many still pieces of one material drawn as a mesh a wide square (#1647, JoinedPieces): their corners handed over once, their triangles written again only in the squares where a piece came, went or was hidden. They throw no shade: what of them can, throws it by a shape of its own (LandShownStep).
+// Many still pieces of one material drawn as a mesh a wide square (#1647, JoinedPieces): their corners handed over once, their triangles written again only in the squares where a piece came, went or was hidden. They throw no shade: what of them can, throws it by a shape of its own (LandShownStep). A wide square's corners go over HandedOver.SliceBytes at a time (Raise): none yet is one not whole.
 public interface IJoinedDrawn
 {
     void Show(int piece, bool shown);
@@ -41,15 +42,22 @@ public sealed class JoinedDrawn<T> : IJoinedDrawn where T : struct
         {
             var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
             mesh.MarkDynamic();
+            meshes.Add(mesh);
+            room.Add(0);
             mesh.SetVertexBufferParams(group.Corners, layout);
+            long handed = 0;
             foreach (int k in group.Pieces)
             {
+                if (handed > 0 && handed + corners[k].Length * (long)UnsafeUtility.SizeOf<T>() > HandedOver.SliceBytes)
+                {
+                    yield return null;
+                    handed = 0;
+                }
+                handed += corners[k].Length * (long)UnsafeUtility.SizeOf<T>();
                 mesh.SetVertexBufferData(corners[k], 0, pieces.FirstOf(k), corners[k].Length, 0, Quick);
                 corners[k] = null;
             }
             MeshCopies.Rewritten(mesh);
-            meshes.Add(mesh);
-            room.Add(0);
             var part = RaisedIsland.Part(under, name, mesh, look);
             part.shadowCastingMode = ShadowCastingMode.Off;
             part.enabled = false;
