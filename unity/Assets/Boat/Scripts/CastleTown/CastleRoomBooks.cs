@@ -15,7 +15,7 @@ public static class CastleRoomBooks
         f.Window(7.65f, 10.15f, 7.95f, 9.85f, 1.05f, 5.3f, f.Clear);
         f.Window(13.25f, 15.75f, 13.55f, 15.45f, 1.05f, 5.3f, f.Clear);
         f.Lined(f.H, CastleStuff.Plaster, new Color32(188, 170, 138, 255));
-        f.Finish(0f, f.H, CastleStuff.Planks, new Color32(74, 52, 38, 255), 0, 2, 3);
+        f.Finish(0f, f.H, CastleStuff.Planks, new Color32(98, 70, 50, 255), 0, 2, 3);
         f.Coffers(7.5f, 4, 5, CastleFit.Walnut, new Color32(66, 82, 92, 255), CastleFit.Gold);
         f.Doorway(0, 6.4f, 1.7f, 3.1f, CastleFit.Walnut);
         f.Doorway(3, 9.5f, 1.6f, 3.1f, CastleFit.Walnut);
@@ -27,6 +27,8 @@ public static class CastleRoomBooks
         Desks(f);
         f.Wheel(4.6f, 3.2f, 6.2f, 0.8f, 8, 7.3f);
         f.Wheel(8.2f, 3.2f, 10.6f, 0.8f, 8, 7.3f);
+        foreach (var (x, z) in new[] { (0.86f, 7.4f), (3.2f, 0.86f), (9.6f, 0.86f), (3.6f, V - 0.86f), (9.6f, V - 0.86f) }) f.Lantern(x, 2.55f, z, Rail - 0.09f);
+        foreach (var (x, z) in new[] { (3.1f, 9.6f), (6.4f, 3.2f), (6.4f, V - 3.2f) }) f.Lantern(x, 4.35f, z, Top);
         f.Is(12.2f, 8.9f, 90f, CastleRole.Noble, "chin in hand, on a seat", 9f, 22.8f);
         f.Is(5.2f, 11.35f, 180f, CastleRole.Old, "chin in hand, on a seat", 8f, 22.8f);
         f.Is(9.1f, 3.6f, 200f, CastleRole.Child, "listening, standing", 9f, 20f);

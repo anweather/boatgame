@@ -147,6 +147,7 @@ public static class CastleRoomNoble
         foreach (var (x, turn) in new[] { (3.65f, 90f), (5.35f, -90f) }) f.Chair(x, v - 2.3f, turn, 1.2f, CastleFit.Blue);
         for (int k = 0; k < 6; k++)
             f.Turned(4.28f + 0.22f * (k % 3), 0.775f, v - 2.42f + 0.24f * (k / 3), CastleStuff.Planks, k % 2 == 0 ? CastleFit.Linen : CastleFit.Black, 7, (0.03f, 0f), (0.018f, 0.03f), (0.028f, 0.09f), (0.01f, 0.12f));
+        f.Lantern(u - 5.2f, 2.15f, 1.9f, f.H - 0.15f);
         f.Lantern(4.5f, 2.2f, v - 2.3f, f.H - 0.15f);
         f.Lantern(u - 1.6f, 2.2f, v - 2.4f, f.H - 0.15f);
         f.In(u - 0.5f, 0f, v - 2.6f, -90f, () =>

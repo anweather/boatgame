@@ -22,14 +22,21 @@ static class RoomsTold
         ("noble", "a noble house", "b", new(1.4f, 5.4f), new(11f, 3.6f), -4f),
     };
 
+    public static (Vector3 at, float yaw, float pitch) Seat(CastlePlan plan, string room, string place = "a")
+    {
+        var e = Eyes.First(e => e.room == room && e.place == place);
+        var r = plan.rooms.First(r => r.name == e.named);
+        Vector3 At(Vector2 p) => new(r.frame.origin.x + r.frame.across.x * p.x + r.frame.ahead.x * p.y, r.frame.origin.y, r.frame.origin.z + r.frame.across.y * p.x + r.frame.ahead.y * p.y);
+        Vector3 a = At(e.from), way = At(e.to) - a;
+        return (a, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, e.pitch);
+    }
+
     public static IEnumerable<object> Town(CastlePlan plan)
     {
         foreach (var e in Eyes)
         {
-            var r = plan.rooms.First(r => r.name == e.named);
-            Vector3 At(Vector2 p) => new(r.frame.origin.x + r.frame.across.x * p.x + r.frame.ahead.x * p.y, r.frame.origin.y, r.frame.origin.z + r.frame.across.y * p.x + r.frame.ahead.y * p.y);
-            Vector3 a = At(e.from), way = At(e.to) - a;
-            yield return new { e.room, e.place, at = V(a), yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, e.pitch };
+            var (at, yaw, pitch) = Seat(plan, e.room, e.place);
+            yield return new { e.room, e.place, at = V(at), yaw, pitch };
         }
     }
 

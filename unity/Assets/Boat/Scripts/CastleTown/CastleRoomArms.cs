@@ -197,6 +197,13 @@ public static class CastleRoomArms
         f.Chest(2.2f, 0.5f, 0f, 1.5f, null, 0.6f, true);
         f.Chest(4f, 0.45f, 0f, 1.3f, CastleFit.Walnut);
         f.Stool(11f, 7.6f);
+        f.In(8.6f, 0f, 2.9f, 205f, () =>
+        {
+            f.Chest(0f, 0f, 0f, 1.3f, CastleFit.PaleOak, 0.5f, true);
+            for (int k = 0; k < 6; k++) f.Sword(CastleFit.P(-0.5f + 0.19f * k, 0.95f + 0.05f * (k % 3), 0.12f), CastleFit.P(-0.42f + 0.15f * k, 0.2f, -0.05f));
+        });
+        f.Barrel(7.2f, 2.4f, 0.32f, 0.8f);
+        Helm(f, 7.2f, 0.8f, 2.4f, 3);
         f.Table(6.2f, 4.3f, 3.2f, 1f, 0.84f, CastleFit.Oak, true);
         for (int k = 0; k < 3; k++) f.Sword(CastleFit.P(5.1f, 0.86f, 4f + 0.22f * k), CastleFit.P(6.2f, 0.86f, 4.05f + 0.22f * k));
         Helm(f, 6.8f, 0.845f, 4.2f, 3);

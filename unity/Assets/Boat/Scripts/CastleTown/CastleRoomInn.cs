@@ -44,7 +44,7 @@ public static class CastleRoomInn
             f.Use(CastleStuff.Timber, Smoked);
             f.m.Box(-2f, 2f, 1.7f, 2.05f, 1.12f, 1.58f);
             f.Use(CastleStuff.Plaster, new Color32(150, 126, 94, 255));
-            f.m.Eight(k => CastleFit.P(((k & 1) == 0 ? -1f : 1f) * ((k & 2) == 0 ? 1.85f : 1.3f), (k & 2) == 0 ? 2.05f : f.H, (k & 4) == 0 ? 0f : (k & 2) == 0 ? 1.5f : 0.7f), CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Back);
+            f.m.Eight(k => CastleFit.P(((k & 1) == 0 ? -1f : 1f) * ((k & 2) == 0 ? 1.85f : 1.3f), (k & 2) == 0 ? 2.05f : f.H, (k & 4) == 0 ? 0f : (k & 2) == 0 ? 1.2f : 0.7f), CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Back);
             f.Fire(0f, 0.1f, 0.45f, 0.5f, 9f);
             f.Soft(() =>
             {
