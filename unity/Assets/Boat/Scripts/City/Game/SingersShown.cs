@@ -163,12 +163,13 @@ public sealed partial class SingersShown : VillagePeople
         things.Step(alive, told, (int)TalkSettings.Default.Day(world, World.HomeCentre), alive.sky, t, hour, world, Here);
         Sound(told, world);
         Speak(told, t, world);
-        Song.AtTheQuay = Seen;
+        Song.AtTheQuay = seenThere ??= Seen;
         if (Shared.Keeper) Bundles(told);
     }
 
     System.Func<double, double> whenDayBegan;
     System.Func<int, Vector2?> cameFrom;
+    System.Func<SongSeen, SongSeen> seenThere;
     static readonly CameHome cameHome = new();
 
     Vector2? CameFrom(int place) => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null;

@@ -76,6 +76,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleinworld/CastleInWorldTests.cs" Project="castleinworld" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleinworld/CastleAtRestTests.cs" Project="castleinworld" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castlelived/CastleAliveTests.cs" Project="castlelived" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castlelived/NobodyDoesAnotherThingTests.cs" Project="castlelived" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SeaStartsTests.cs" Project="integration.islands" Why="where the ship is put to sea (city) before the islands of spires, pools and stems (islandmaker) of a whole world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FolkStandWellTests.cs" Project="integration.islands" Why="the people (talk) of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SightsStandWellTests.cs" Project="integration.islands" Why="the boards, walls and signs of cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />

@@ -242,7 +242,7 @@ public class Meteors : MonoBehaviour
         Looks();
         if (rocks.Count > Play.Flying.Count) DropRocks();
         using (Cost.Of("Meteors.Place"))
-            foreach (var flight in Play.Flying) Place(flight, tick);
+            for (int k = 0; k < Play.Flying.Count; k++) Place(Play.Flying[k], tick);
         if (Play.Flying.Count > 0 && Shared.Keeper && MeteorRules.Landings(Play, Play.TickAt(world), landings)) Land(world);
         waves.Step(world);
         SeaHeightSources.DropOver(world);

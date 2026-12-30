@@ -35,6 +35,7 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
   `PersonActing` (acts that move the same bones the same way are baked once), its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
 - **Who does which, when:** `VillageLife`, from each one's stays and walks. Six-second **beats** shared by a place; a matching gives no two the same act;
   one of a **circle** speaks and the others look at them. A town with no posts of its own goes by `TownAlive`. `LiveBody` adds the face, the eyes and the greeting.
+- **`VillageLife` keeps what it worked out** (a beat's matching, who sits, a person's acts) and lends its lists: read what `At` gives before asking again, and make nothing new in it, for it is asked for every person every frame (`NobodyDoesAnotherThingTests`: a day's acts to a fingerprint).
 - **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (two pieces and a hat), `CrowdMesh` (one a build), `CrowdBake`
   (each act's bones as numbers a shader reads) and `CrowdDrawn` (a row a person). The numbers are held by `CrowdBakeTests` and `HomeVillageAliveTests`.
 - **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.

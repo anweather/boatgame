@@ -29,3 +29,4 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `cities-recorded` | its own | #1816: every great city of the world stood in, for the same recording |
 | `gorge-recorded` | 12, 18.3, 21 | #1816: the gorge's pool, its fall and its island from the sea, for the same recording |
 | `home-recorded` (`--wrecked`) | the start's | #1771: home for the recording of the shaders' forms (`../../play/forms.mjs record`); other places and hours than `home-ten`, so that one can prove the other |
+| `litter.isle` | its own | home by day, the castle town, the open sea and the great city nearest home, forty seconds each: what is thrown away, for `../../litter.mjs` |

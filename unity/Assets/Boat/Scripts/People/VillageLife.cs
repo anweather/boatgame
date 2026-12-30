@@ -98,14 +98,48 @@ public sealed class VillageLife
     public readonly int seed;
     public readonly List<LivePerson> people;
     public float graveFrom = float.PositiveInfinity;
-    readonly Dictionary<(string place, int beat), Given> given = new();
+    const int BeatsKept = 2000;
+    Dictionary<(string place, int beat), Given> given = new(), before = new();
     readonly Dictionary<string, List<(LivePerson who, LiveStay stay)>> places = new();
 
     sealed class Given
     {
-        public readonly Dictionary<int, PersonAct> acts = new();
-        public readonly Dictionary<string, int> speakers = new();
+        static readonly Dictionary<string, int> nobody = new();
+        int[] who;
+        PersonAct[] does;
+
+        public Dictionary<string, int> speakers { get; private set; } = nobody;
+
+        public void Speaks(string circle, int person)
+        {
+            if (speakers == nobody) speakers = new Dictionary<string, int>();
+            speakers[circle] = person;
+        }
+
+        public void For(int people) => (who, does) = (new int[people], new PersonAct[people]);
+
+        public void Does(int k, int person, PersonAct act) => (who[k], does[k]) = (person, act);
+
+        public PersonAct Of(int person) => Try(person, out var act) ? act : throw new KeyNotFoundException("nobody of that number is here");
+
+        public bool Try(int person, out PersonAct act)
+        {
+            for (int k = 0; k < who.Length; k++)
+                if (who[k] == person)
+                {
+                    act = does[k];
+                    return true;
+                }
+            act = null;
+            return false;
+        }
     }
+
+    readonly List<(LivePerson who, LiveStay stay)> here = new();
+    readonly List<List<PersonAct>> options = new(), spare = new();
+    readonly List<(float score, PersonAct act)> scored = new();
+    readonly Dictionary<string, int> takenBy = new();
+    readonly HashSet<string> tried = new();
 
     public VillageLife(int seed, List<LivePerson> people)
     {
@@ -159,28 +193,66 @@ public sealed class VillageLife
 
     public float IntoBeat(string place, float t) => t - Starts(place, BeatOf(place, t));
 
-    public static string Does(PersonAct a)
-    {
-        int comma = a.name.IndexOf(',');
-        return comma < 0 ? a.name : a.name.Substring(0, comma);
-    }
+    public static string Does(PersonAct a) => a.Does;
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<(string name, Posture posture), PersonAct> actsFor = new();
 
     public static PersonAct ActFor(string name, Posture posture)
     {
         if (PersonActs.Has(name)) return PersonActs.Of(name);
+        if (actsFor.TryGetValue((name, posture), out var known)) return known;
         string with = name + ", " + PersonActs.Word(posture);
-        return PersonActs.Has(with) ? PersonActs.Of(with) : null;
+        return actsFor[(name, posture)] = PersonActs.Has(with) ? PersonActs.Of(with) : null;
     }
 
     Given At(string place, int beat)
     {
         if (given.TryGetValue((place, beat), out var g)) return g;
-        if (given.Count > 4000) given.Clear();
-        g = new Given();
+        if (given.Count > BeatsKept)
+        {
+            (given, before) = (before, given);
+            given.Clear();
+        }
+        if (before.TryGetValue((place, beat), out g)) return given[(place, beat)] = g;
+        return given[(place, beat)] = Made(place, beat);
+    }
+
+    Given Made(string place, int beat)
+    {
+        var g = new Given();
         float from = Starts(place, beat), to = from + Beat;
-        var here = new List<(LivePerson who, LiveStay stay)>();
+        here.Clear();
         foreach (var m in places[place])
-            if (m.stay.from < to && m.stay.to > from && !here.Exists(o => o.who == m.who)) here.Add(m);
+            if (m.stay.from < to && m.stay.to > from && !Has(here, m.who)) here.Add(m);
+        foreach (var m in here)
+            if (m.stay.post.circle != null)
+            {
+                Speakers(g, beat);
+                break;
+            }
+        spare.AddRange(options);
+        options.Clear();
+        foreach (var (who, stay) in here) options.Add(Options(who, stay.post, beat, stay.post.firstActWith >= 0 && !StaysThrough(here, stay.post.firstActWith, from, to), stay.post.circle != null && g.speakers.TryGetValue(stay.post.circle, out int s) && s == who.index));
+        takenBy.Clear();
+        for (int i = 0; i < here.Count; i++)
+        {
+            tried.Clear();
+            Match(i, options, takenBy, tried);
+        }
+        g.For(here.Count);
+        for (int i = 0; i < here.Count; i++) g.Does(i, here[i].who.index, Got(i) ?? options[i][0]);
+        return g;
+    }
+
+    PersonAct Got(int i)
+    {
+        foreach (var a in options[i])
+            if (takenBy.TryGetValue(a.Does, out int by) && by == i) return a;
+        return null;
+    }
+
+    void Speakers(Given g, int beat)
+    {
         var circles = new SortedDictionary<string, List<(LivePerson who, LiveStay stay)>>(System.StringComparer.Ordinal);
         foreach (var m in here)
         {
@@ -198,19 +270,10 @@ public sealed class VillageLife
             foreach (var m in c.Value)
                 if (Voice(m.stay.post) > 0f && (pick -= Voice(m.stay.post)) <= 0f)
                 {
-                    g.speakers[c.Key] = m.who.index;
+                    g.Speaks(c.Key, m.who.index);
                     break;
                 }
         }
-        var options = new List<List<PersonAct>>();
-        foreach (var (who, stay) in here) options.Add(Options(who, stay.post, beat, stay.post.firstActWith >= 0 && !StaysThrough(here, stay.post.firstActWith, from, to), stay.post.circle != null && g.speakers.TryGetValue(stay.post.circle, out int s) && s == who.index));
-        var takenBy = new Dictionary<string, int>();
-        for (int i = 0; i < here.Count; i++) Match(i, options, takenBy, new HashSet<string>());
-        var got = new PersonAct[here.Count];
-        foreach (var kv in takenBy) got[kv.Value] = options[kv.Value].Find(a => Does(a) == kv.Key);
-        for (int i = 0; i < here.Count; i++) g.acts[here[i].who.index] = got[i] ?? options[i][0];
-        given[(place, beat)] = g;
-        return g;
     }
 
     static float Voice(LivePost p) => !p.speaks ? 0f : p.teller ? 5f : 1f;
@@ -228,21 +291,42 @@ public sealed class VillageLife
         return false;
     }
 
-    static bool StaysThrough(List<(LivePerson who, LiveStay stay)> here, int index, float from, float to) => here.Exists(o => o.who.index == index && o.stay.from <= from && o.stay.to >= to);
+    static bool StaysThrough(List<(LivePerson who, LiveStay stay)> here, int index, float from, float to)
+    {
+        foreach (var o in here)
+            if (o.who.index == index && o.stay.from <= from && o.stay.to >= to) return true;
+        return false;
+    }
+
+    static bool Has(List<(float score, PersonAct act)> scored, PersonAct a)
+    {
+        foreach (var s in scored)
+            if (s.act.Does == a.Does) return true;
+        return false;
+    }
+
+    static bool Has(List<(LivePerson who, LiveStay stay)> here, LivePerson who)
+    {
+        foreach (var o in here)
+            if (o.who == who) return true;
+        return false;
+    }
 
     List<PersonAct> Options(LivePerson who, LivePost post, int beat, bool left, bool speaking)
     {
-        var scored = new List<(float score, PersonAct act)>();
+        scored.Clear();
         void Take(string name, float score, int salt)
         {
-            if (ActFor(name, post.posture) is { } a && !scored.Exists(s => Does(s.act) == Does(a))) scored.Add((score + U(who.index, beat, 100 + salt), a));
+            if (ActFor(name, post.posture) is { } a && !Has(scored, a)) scored.Add((score + U(who.index, beat, 100 + salt), a));
         }
         if (speaking)
             for (int i = 0; i < speech.Length; i++) Take(speech[i], i == 0 ? U(who.index, beat, 2) < SpeechShare ? -10f : -8.6f : -9f, i);
         for (int i = left ? 1 : 0; i < post.acts.Length; i++) Take(post.acts[i], i == 0 && post.steady > 0f ? U(who.index, beat, 3) < post.steady ? -5f : 0.9f : 0f, 20 + i);
         for (int i = 0; i < others.Length; i++) Take(others[i], 3f, 60 + i);
         scored.Sort((a, b) => a.score.CompareTo(b.score));
-        var acts = new List<PersonAct>(scored.Count);
+        var acts = spare.Count > 0 ? spare[^1] : new List<PersonAct>();
+        if (spare.Count > 0) spare.RemoveAt(spare.Count - 1);
+        acts.Clear();
         foreach (var s in scored) acts.Add(s.act);
         return acts;
     }
@@ -277,6 +361,7 @@ public sealed class VillageLife
     {
         places.Clear();
         given.Clear();
+        before.Clear();
         Places();
     }
 
@@ -324,7 +409,7 @@ public sealed class VillageLife
         if (post.Rings) return Ringing(p, n, post, t);
         if (post.abed) return Settling(p, Sleeping(p, n, post, t), t);
         int beat = BeatOf(post.place, t);
-        var act = At(post.place, beat).acts[p.index];
+        var act = At(post.place, beat).Of(p.index);
         float starts = Began(p, post.place, beat, act);
         n.act = act;
         n.actTime = act.once ? t - starts : t - starts + 7f * p.index;
@@ -333,7 +418,7 @@ public sealed class VillageLife
         n.turn = Degrees(post.heading);
         n.speaks = post.circle != null && At(post.place, beat).speakers.TryGetValue(post.circle, out int who) && who == p.index && act.speaks;
         float since = t - starts;
-        if (since < Changes && starts > stay.from + Settles && At(post.place, beat - 1).acts.TryGetValue(p.index, out var was))
+        if (since < Changes && starts > stay.from + Settles && At(post.place, beat - 1).Try(p.index, out var was))
         {
             n.was = was;
             n.wasTime = was.once ? t - Began(p, post.place, beat - 1, was) : t - Began(p, post.place, beat - 1, was) + 7f * p.index;
@@ -393,7 +478,7 @@ public sealed class VillageLife
     float Began(LivePerson p, string place, int beat, PersonAct act)
     {
         int k = beat;
-        while (!act.once && k > beat - 6 && At(place, k - 1).acts.TryGetValue(p.index, out var was) && was == act) k--;
+        while (!act.once && k > beat - 6 && At(place, k - 1).Try(p.index, out var was) && was == act) k--;
         return Starts(place, k);
     }
 
@@ -433,6 +518,16 @@ public sealed class VillageLife
         return Vector3.Lerp(s.path[lo], s.path[Mathf.Min(lo + 1, s.path.Length - 1)], u);
     }
 
+    readonly List<int> round = new();
+
+    LivePerson Of(int index)
+    {
+        if (index < people.Count && people[index].index == index) return people[index];
+        foreach (var o in people)
+            if (o.index == index) return o;
+        return null;
+    }
+
     Vector3? Looks(LivePerson p, LiveNow n, float t)
     {
         var post = n.stay.post;
@@ -446,13 +541,13 @@ public sealed class VillageLife
         int to = speaker;
         if (speaker == p.index)
         {
-            var round = new List<int>();
+            round.Clear();
             foreach (var m in places[post.place])
                 if (m.stay.post.circle == post.circle && m.who.index != p.index && m.stay.from <= t && m.stay.to > t && !round.Contains(m.who.index)) round.Add(m.who.index);
             if (round.Count == 0) return null;
             to = round[Mathf.Min(round.Count - 1, (int)(U(p.index, beat * 2 + (into > Beat * 0.5f ? 1 : 0), 5) * round.Count))];
         }
-        var other = to < people.Count && people[to].index == to ? people[to] : people.Find(o => o.index == to);
+        var other = Of(to);
         var b = Body(other, t);
         return b.seen ? Middle(other, b) : null;
     }

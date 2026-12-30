@@ -35,6 +35,7 @@ public static class Program
         if (what == "edges") return EdgesTool.Run(args);
         if (what == "open") return OpenSpaceTool.Run(args);
         if (what == "walls") return WallTool.Run(args);
+        if (what == "litter") return LitterTool.Run(args);
         if (what == "crowd") return CrowdTool.Run(args);
         if (what == "evening") return EveningTool.Run(args);
         if (what == "doors") return DoorsTool.Run(args);

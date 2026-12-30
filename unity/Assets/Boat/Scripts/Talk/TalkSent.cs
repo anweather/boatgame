@@ -15,7 +15,7 @@ public struct TalkStand
     public float Nearest(IReadOnlyList<Hearer> hearers)
     {
         float least = float.PositiveInfinity;
-        foreach (var h in hearers) least = Mathf.Min(least, TalkSettings.Apart(at, high, h.at, h.high));
+        for (int k = 0; k < hearers.Count; k++) least = Mathf.Min(least, TalkSettings.Apart(at, high, hearers[k].at, hearers[k].high));
         return least;
     }
 }

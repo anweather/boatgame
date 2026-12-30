@@ -57,6 +57,23 @@ public sealed class VillageTalking
         if (seen != null) book.DoneFirst(CrewWatched.At(alive.Folk.town.cast, seen), round.WhenAt(now).evening);
     }
 
+    readonly Dictionary<int, (DayPart part, int day, string reason)> reasons = new();
+
+    string ReasonOf(int i, Person p, DayPart part)
+    {
+        if (reasons.TryGetValue(i, out var known) && ReferenceEquals(known.part, part) && known.day == alive.day) return known.reason;
+        string reason = alive.Folk.ReasonOf(p, part, alive.day);
+        reasons[i] = (part, alive.day, reason);
+        return reason;
+    }
+
+    static int PartAt(List<DayPart> parts, float hour)
+    {
+        for (int k = 0; k < parts.Count; k++)
+            if (hour >= parts[k].from && hour < parts[k].to) return k;
+        return -1;
+    }
+
     public List<TalkSent> Decide(double now, float t, IReadOnlyList<Hearer> hearers)
     {
         float hour = alive.HourAt(t);
@@ -66,8 +83,8 @@ public sealed class VillageTalking
             var n = shown.Now(i, t, null);
             var p = alive.Folk.people[i];
             var parts = alive.Folk.Day(p, alive.day).parts;
-            int part = parts.FindIndex(x => hour >= x.from && hour < x.to);
-            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 && !wet && alive.SaysWhy ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
+            int part = PartAt(parts, hour);
+            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 && !wet && alive.SaysWhy ? ReasonOf(i, p, parts[part]) : null };
         }
         var sent = round.Step(now, stands, hearers);
         foreach (var s in sent)

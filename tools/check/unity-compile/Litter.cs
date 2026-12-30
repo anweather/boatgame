@@ -96,7 +96,7 @@ static class Litter
         {
             IBinaryOperation { OperatorKind: BinaryOperatorKind.Equals } b => Plain(b.RightOperand).ConstantValue is { HasValue: true, Value: null } || Plain(b.LeftOperand).ConstantValue is { HasValue: true, Value: null },
             IIsPatternOperation { Pattern: IConstantPatternOperation { Value: { ConstantValue: { HasValue: true, Value: null } } } } => true,
-            IUnaryOperation { OperatorKind: UnaryOperatorKind.Not } not => Names(not.Operand, "TryGetValue", "ContainsKey", "TryPop", "Contains"),
+            IUnaryOperation { OperatorKind: UnaryOperatorKind.Not } not => Names(not.Operand, "TryGetValue", "ContainsKey", "TryPop", "Contains", "Same", "Is"),
             IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr } both => Missing(both.LeftOperand) || Missing(both.RightOperand),
             _ => false,
         };
@@ -137,15 +137,16 @@ static class Litter
         {
             IBinaryOperation { OperatorKind: BinaryOperatorKind.NotEquals } b => Plain(b.RightOperand).ConstantValue is { HasValue: true, Value: null },
             IIsPatternOperation { Pattern: INegatedPatternOperation or IRecursivePatternOperation or IDeclarationPatternOperation } => true,
-            IInvocationOperation { TargetMethod: { Name: "TryGetValue" or "ContainsKey" or "TryPop" or "Contains" } } => true,
+            IInvocationOperation { TargetMethod: { Name: "TryGetValue" or "ContainsKey" or "TryPop" or "Contains" or "Same" or "Is" } } => true,
             IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd } both => Kept(both.LeftOperand) || Kept(both.RightOperand),
+            IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalOr } either => Kept(either.LeftOperand) || Kept(either.RightOperand),
             _ => false,
         };
 
         static double Past(IOperation condition)
         {
-            if (Missing(condition)) return 1.0;
             if (Kept(condition)) return 0.0;
+            if (Missing(condition)) return 1.0;
             if (Names(condition, "Reached", "Due")) return Timed;
             return Plain(condition) is IBinaryOperation { OperatorKind: BinaryOperatorKind.Equals } ? Changed : 1.0;
         }
@@ -168,7 +169,7 @@ static class Litter
         void Boxes(IConversionOperation c, double often)
         {
             var from = c.Operand.Type;
-            if (c.OperatorMethod == null && from is { IsValueType: true } && c.Type is { IsReferenceType: true } && !c.ConstantValue.HasValue && c.Operand is not IDefaultValueOperation) Makes(c, $"boxes a {from.Name}", 16 + Size(from), often);
+            if (c.OperatorMethod == null && c.Parent is not IBinaryOperation { Type: { SpecialType: SpecialType.System_String } } && from is { IsValueType: true } && c.Type is { IsReferenceType: true } && !c.ConstantValue.HasValue && c.Operand is not IDefaultValueOperation) Makes(c, $"boxes a {from.Name}", 16 + Size(from), often);
         }
 
         static string Answers(IOperation value) => Plain(value) switch
@@ -459,7 +460,7 @@ static class Litter
                 if (Works.TryAdd(At(local), part)) new Walk { into = part, path = path, model = model, whole = local }.Begin(its, 1.0);
             }
         if (symbol.IsOverride) for (var o = symbol.OverriddenMethod; o != null; o = o.OverriddenMethod) Does.GetOrAdd(Health.Key(o), _ => new()).Add(key);
-        foreach (var face in symbol.ContainingType.AllInterfaces)
+        foreach (var face in symbol.ContainingType.AllInterfaces.Where(Ours))
             foreach (var m in face.GetMembers().OfType<IMethodSymbol>())
                 if (SymbolEqualityComparer.Default.Equals(symbol.ContainingType.FindImplementationForInterfaceMember(m), symbol)) Does.GetOrAdd(Health.Key(m), _ => new()).Add(key);
     }
