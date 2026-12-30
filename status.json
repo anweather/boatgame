@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:10:16-07:00",
+ "at": "2026-12-30T14:57:18-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 11,
  "ask": {
-  "title": "How should villagers talk?",
-  "line": "Pick one of four",
-  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
+  "title": "Run the phone speed test",
+  "line": "One minute",
+  "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
  },
  "log": [
+  {
+   "title": "Waterfalls, round 1",
+   "line": "See it move",
+   "at": "2026-12-30T14:54:00-07:00",
+   "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj"
+  },
+  {
+   "title": "Web game: pieces joined",
+   "line": "Trial comes next",
+   "at": "2026-12-30T14:44:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/joined"
+  },
+  {
+   "title": "Storm wrecks your shelf",
+   "line": "In a later build",
+   "at": "2026-12-30T14:34:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/the-shelf-at-home-second/docs/work/reviews/the-shelf-at-home-second"
+  },
   {
    "title": "Web game: link, then raft",
    "line": "Being joined",
@@ -136,24 +154,6 @@
    "line": "Join by a link",
    "at": "2026-12-30T12:31:00-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/610.md"
-  },
-  {
-   "title": "Worn hills cost half",
-   "line": "Build after next",
-   "at": "2026-12-30T12:01:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/worn-land/docs/research/speed/worn-land"
-  },
-  {
-   "title": "Your next build comes today",
-   "line": "About 15:30",
-   "at": "2026-12-30T11:51:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-2/docs/work/reviews/second-play-build"
-  },
-  {
-   "title": "A wall for what you find",
-   "line": "Build after next",
-   "at": "2026-12-30T11:50:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/the-shelf-at-home/docs/work/reviews/the-shelf-at-home"
   }
  ]
 }
