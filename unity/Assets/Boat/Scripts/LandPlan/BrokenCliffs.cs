@@ -196,7 +196,7 @@ public sealed partial class BrokenCliffs
         else FindFeet(page != null && page.GrowsItsOwn);
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
-        if (shut) rim = new RareGrid(FootRims(), 0f);
+        if (this.shut) rim = new RareGrid(FootRims(), 0f);
         if (from != null)
         {
             Take(from, keeps);

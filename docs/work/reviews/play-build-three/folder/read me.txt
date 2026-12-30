@@ -59,9 +59,10 @@ From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
 island". You need this for the castle island, which lies 72 km from home.
 
-WITH A FRIEND: both need this very build, the same copy. If your friend started
-another number than you, the game says so and has a button to start again like
-yours. "for two people.txt" has twenty minutes to play together, step by step.
+WITH A FRIEND: you both need this very build, the same copy. An older one is
+turned away and told why. If your friend started another number than you, the
+game says so and has a button to start again like yours. "for two
+people.txt" has twenty minutes to play together, step by step.
 
 A SAVED GAME OF AN EARLIER BUILD opens here, also one of the two play builds and
 one of the game as it was given out (0.0.14). The hills and the shores have

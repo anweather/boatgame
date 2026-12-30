@@ -22,7 +22,7 @@ public static class RockParts
             (rock.left, rock.opened, rock.fallen, rock.shut, rock.choked) = (r.Take<bool>(), r.Take<int>(), r.Take<int>(), r.ReadBoolean(), r.Take<Vector4>());
         });
         (asked, worked, chunks, noGrass) = (forIt, rock, listed, bare);
-        return read;
+        return read && rock.filled != null && rock.fills != null;
     }
 
     static CliffsAsked AskedOf(BinaryReader r)
