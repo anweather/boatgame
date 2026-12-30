@@ -110,6 +110,7 @@ public class SeaLionRocksTests
     [Test]
     public void AnOarIsBackOnItsPinsWhenItIsBroughtAndIsNeverLost()
     {
+        Assert.Less(Mathf.Max(SeaLionOars.PortId, SeaLionOars.StarboardId), -1, "new things are numbered up from a hundred, and -1 is the new mast: an oar's number is nobody else's");
         Assert.IsFalse(SeaLionOars.Home(false, false, 5f, 0.4f, 60f), "under the sea lion it stays");
         Assert.IsFalse(SeaLionOars.Home(true, false, 6f, 5f, 0f), "on its way");
         Assert.IsTrue(SeaLionOars.Home(true, false, 1f, 5f, 0f), "carried to her");
