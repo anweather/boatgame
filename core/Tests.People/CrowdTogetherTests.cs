@@ -271,6 +271,17 @@ public class CrowdTogetherTests
     }
 
     [Test]
+    public void EveryCornerOfANearFaceFacesSomeWay()
+    {
+        foreach (var o in packed.Value.outfits)
+            foreach (var mesh in o.meshes)
+            {
+                int none = mesh.normals.Count(n => n.sqrMagnitude < 0.9f);
+                Assert.That(none, Is.LessThanOrEqualTo(mesh.Vertices / 5000), $"{o.build.name}: {none} of {mesh.Vertices} corners face no way, a speck each");
+            }
+    }
+
+    [Test]
     public void TheCornersFieldsLieAsUnityLaysThem()
     {
         static int At<T>(string field) => (int)Marshal.OffsetOf<T>(field);

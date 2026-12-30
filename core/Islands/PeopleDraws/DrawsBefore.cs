@@ -19,6 +19,14 @@ public sealed class DrawsBefore
         foreach (var (key, b) in batches) DrawsByKind.Tell(key.kind, b.lo, b.hi, key.seen, key.casts, b.triangles);
     }
 
+    readonly Dictionary<int, CloakBake> cloaks = new();
+
+    int Sheet(PeoplePlace p, int build, FolkLevel level)
+    {
+        if (!cloaks.TryGetValue(build, out var b)) cloaks[build] = b = new CloakBake(p.wardrobe.builds[build], p.wardrobe.moves);
+        return (level == FolkLevel.Near ? b.near : b.middle).triangles;
+    }
+
     static float Half(HeldShape s) => s.points.Max(p => p.magnitude);
 
     public void Dressed(PeoplePlace p, CityPacked packed)
@@ -37,7 +45,7 @@ public sealed class DrawsBefore
             int part = clothed && f.donned >= 1f ? f.hooded ? 0 : 1 : -1, triangles = part < 0 ? o.meshes[(int)drawn].Triangles : o.under[(int)drawn][part].Length / 3;
             Add(level == FolkLevel.Near ? "people near" : level == FolkLevel.Far ? "people far" : level == FolkLevel.Middle ? "people middle" : "people less", (f.build, drawn, part), at, 1.5f * f.size, triangles, true, level is not (FolkLevel.Near or FolkLevel.Far));
             if (level == FolkLevel.Near) Add("the nearest's shade", (f.build, FolkLevel.Middle), at, 1.5f * f.size, o.meshes[(int)FolkLevel.Middle].Triangles, false, true);
-            if (clothed) Add("cloaks", (f.build, level), at, 1.5f * f.size, level == FolkLevel.Near ? 260 : 130, true, true);
+            if (clothed) Add("cloaks", (f.build, level), at, 1.5f * f.size, Sheet(p, f.build, level), true, true);
             if (metres > CityFolkLaid.ThingsTo) continue;
             if (f.stand != WorkStand.None) Add("worked at", f.stand, f.now.at, Half(WorkStands.Shape(f.stand, p.wardrobe.cloaks)), WorkStands.Shape(f.stand, p.wardrobe.cloaks).Triangles, true, true);
             for (int other = 0; other < 2; other++)

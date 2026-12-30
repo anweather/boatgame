@@ -332,6 +332,7 @@ public static class CommandLine
         new("-squares-lived-in", "city", "off: a great city's squares as they were, a ring of bare stalls and three benches (on: laid by use as old Madrid's are, a fountain, kiosks, stalls with goods, seats and trees off the feet's ways, houses drawn up round them, and the city's people there at noon, SquaresLaid; only where the city's kit makes them)"),
         new("-people", "player", "on (D66); -not people: the players' bodies are the robot (a name after it, Ice-cutter: the first player is that person)"),
         new("-people-make-way", "people", "on (D66); -not people-make-way: townspeople walk through you (with -people the home village's, with -cap-town the caps')"),
+        new("-people-try", "measure", "unset: no crowd timed; <folder>@<town, castle, city or world>:<x,y,z>:<way>"),
         new("-picture-grows", "menu", "on in the player's own folder alone: a machine that has never chosen its picture begins at two thirds of each side and lets it grow; with the switch a tool's run does so too"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),

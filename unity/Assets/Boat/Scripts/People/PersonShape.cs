@@ -166,6 +166,8 @@ public sealed class PersonShape
         return laid;
     }
 
+    const float Finely = 1e6f;
+
     public Vector3[] CornerNormals(Vector3[] laid)
     {
         var sums = new Dictionary<(int, int), Vector3>();
@@ -181,7 +183,7 @@ public sealed class PersonShape
             }
         }
         var normals = new Vector3[corners.Length];
-        for (int i = 0; i < normals.Length; i++) normals[i] = sums[(corners[i], planes[i / 3])].normalized;
+        for (int i = 0; i < normals.Length; i++) normals[i] = (sums[(corners[i], planes[i / 3])] * Finely).normalized;
         return normals;
     }
 }

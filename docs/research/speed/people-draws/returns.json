@@ -1,0 +1,24 @@
+{
+ "brief": 607,
+ "branch": "perf/people-draws",
+ "ready": true,
+ "page": null,
+ "look": [
+  "supper.jpg",
+  "supper-60.jpg",
+  "eaves.jpg"
+ ],
+ "wrong": [
+  "not seen or timed in Unity",
+  "people behind a house are still drawn",
+  "the near bodies at home and in the castle are still a draw each, up to ten",
+  "each person seen has their own copy of their figure in the card's memory",
+  "whether it rains in the PC's second place within the wait is not known"
+ ],
+ "next": [
+  "the PC's list, before and after",
+  "two players at a supper, one with a bowl in hand",
+  "the near bodies of home and the castle in one draw"
+ ],
+ "ask": null
+}

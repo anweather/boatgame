@@ -1,4 +1,4 @@
-// The island tool's `people-draws [supper rain castle city home]` (#607): what one frame draws of people and what they hold at five places, by kind, in the picture and in the sun's shadow, each pass as the pipeline draws it (DrawsByKind, SeenFrame): before they were put together, and now by the game's own sums (CityFolkLaid, VillageCrowdLaid).
+// The island tool's `people-draws [supper rain eaves castle city home]` (#607): what one frame draws of people and what they hold at six places, by kind, in the picture and in the sun's shadow, each pass as the pipeline draws it (DrawsByKind, SeenFrame): before they were put together, and now by the game's own sums (CityFolkLaid, VillageCrowdLaid).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +7,7 @@ using UnityEngine;
 [PlaceTool("people-draws")]
 public static class PeopleDrawsTool
 {
-    public static readonly string[] Places = { "supper", "rain", "castle", "city", "home" };
+    public static readonly string[] Places = { "supper", "rain", "eaves", "castle", "city", "home" };
 
     public static int Run(string[] args)
     {
@@ -18,7 +18,7 @@ public static class PeopleDrawsTool
             var lines = new List<string>();
             if (p.wardrobe != null) Dressed(p, lines);
             else Living(p, lines);
-            Console.WriteLine($"== {key}: {p.says}, eye {p.eye.x:0.0} {p.eye.y:0.0} {p.eye.z:0.0}; made in {clock.Elapsed.TotalSeconds:0} s");
+            Console.WriteLine($"== {key}: {p.says}, eye {p.eye.x:0.0},{p.eye.y:0.0},{p.eye.z:0.0} looking {p.ahead.x:0.0},{p.ahead.y:0.0},{p.ahead.z:0.0}; made in {clock.Elapsed.TotalSeconds:0} s");
             foreach (string line in lines) Console.WriteLine("  " + line);
         }
         return 0;
@@ -68,7 +68,7 @@ public static class PeopleDrawsTool
         }));
     }
 
-    public static CityFolkLaid Laid(PeoplePlace p, CityPacked packed, CrowdSight sight)
+    public static CityFolkLaid Laid(PeoplePlace p, CityPacked packed, CrowdSight sight, CloakBake[] drapes = null)
     {
         var laid = new CityFolkLaid(packed);
         for (int k = 0; k < packed.outfits.Length; k++) laid.Ready(k);
@@ -80,6 +80,7 @@ public static class PeopleDrawsTool
                     if (act != null && CloakBake.Wears(act)) bake.Add(act);
             bake.Flat();
             laid.Draped(k, bake);
+            if (drapes != null) drapes[k] = bake;
         }
         laid.Begin(400.0, p.eye, true, sight);
         foreach (var f in p.now)

@@ -109,10 +109,10 @@ public sealed class CrowdRead
         return Placed(at, way.normalized);
     }
 
-    public List<(Vector3 at, Vector3 way, Color32 colour)> Of(CrowdSet set, bool faces = false)
+    public (CrowdCorner[] corners, CrowdFaceCorner[] faces) Handed(bool faces)
     {
-        var corners = new CrowdCorner[crowd.Room];
-        var face = faces ? new CrowdFaceCorner[crowd.Room] : null;
+        var corners = new CrowdCorner[crowd.Corners];
+        var face = faces ? new CrowdFaceCorner[crowd.Corners] : null;
         for (int slot = 0; slot < crowd.Slots; slot++)
         {
             var (start, count) = crowd.Laid(slot);
@@ -124,9 +124,24 @@ public sealed class CrowdRead
             crowd.Face(slot, own);
             Array.Copy(own, 0, face, start, count);
         }
+        return (corners, face);
+    }
+
+    public Dictionary<int, (Vector3 at, Vector3 way, Color32 colour)> Corners(CrowdSet set, bool faces = false)
+    {
+        var (corners, face) = Handed(faces);
         var (from, many) = crowd.Drawn(set);
         var known = new Dictionary<int, (Vector3, Vector3, Color32)>();
-        return Enumerable.Range(from, many).Select(i => crowd.triangles[i]).Select(v => known.TryGetValue(v, out var k) ? k : known[v] = Stood(corners[v], face, v)).ToList();
+        for (int i = from; i < from + many; i++)
+            if (!known.ContainsKey(crowd.triangles[i])) known[crowd.triangles[i]] = Stood(corners[crowd.triangles[i]], face, crowd.triangles[i]);
+        return known;
+    }
+
+    public List<(Vector3 at, Vector3 way, Color32 colour)> Of(CrowdSet set, bool faces = false)
+    {
+        var known = Corners(set, faces);
+        var (from, many) = crowd.Drawn(set);
+        return Enumerable.Range(from, many).Select(i => known[crowd.triangles[i]]).ToList();
     }
 
     public static IEnumerable<(Vector3 at, Vector3 way, Color32 colour)> Of(HeldTogether things) => things.corners.Take(things.Count).Select(c => (c.at + things.Middle, c.way, PersonThings.Colours[(int)(c.square.x * PersonThings.Colours.Length)]));

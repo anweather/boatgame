@@ -35,6 +35,7 @@ public sealed class PeoplePlace
     {
         "supper" => Village("supper", "coastal-village", 18.6f, float.NaN, new Vector3(259.63f, 0f, 220.55f), new Vector3(259f, 0f, 217f)),
         "rain" => Village("rain", "coastal-village", 18.6f, 14f, new Vector3(259.63f, 0f, 220.55f), new Vector3(259f, 0f, 217f)),
+        "eaves" => Village("eaves", "coastal-village", 12f, 45f, new Vector3(313.76f, 0f, 166.68f), new Vector3(311.96f, 0f, 169.8f)),
         "castle" => Castle(),
         "city" => City(),
         "home" => Home(),
@@ -49,8 +50,8 @@ public sealed class PeoplePlace
         var room = new StandingRoom(place.Plan, place.Ground, null);
         (eye.y, at.y) = (room.Floor(new Vector2(eye.x, eye.z)) + 1.6f, room.Floor(new Vector2(at.x, at.z)) + 0.9f);
         var rains = float.IsNaN(shower) ? RainOver.None : new RainOver(Moment - shower, double.PositiveInfinity);
-        var stood = place.folk(PlaceHour.Dusk).ToList();
-        var set = float.IsNaN(shower) ? default : place.inTheRain(PlaceHour.Dusk);
+        var stood = place.folk((hour < 15f ? PlaceHour.Noon : PlaceHour.Dusk)).ToList();
+        var set = float.IsNaN(shower) ? default : place.inTheRain((hour < 15f ? PlaceHour.Noon : PlaceHour.Dusk));
         var lives = stood.Select((p, k) =>
         {
             var one = place.lives?.Invoke(p) ?? new TownPerson(p);
@@ -82,9 +83,9 @@ public sealed class PeoplePlace
             folk.weather = new FolkWeather { rain = Falls(world) };
             folk.Now(At(world), world, eye, nowAll);
         }
-        var made = new PeoplePlace { key = key, says = float.IsNaN(shower) ? "a coast village at supper, 18:36" : $"the same, {shower:0} seconds into a shower", eye = eye, ahead = at - eye, toLight = low, wardrobe = w, towns = true, now = nowAll };
+        var made = new PeoplePlace { key = key, says = $"a coast village at {(int)hour}:{(int)(hour % 1f * 60f):00}" + (float.IsNaN(shower) ? ", its supper" : $", {shower:0} seconds into a shower"), eye = eye, ahead = at - eye, toLight = hour < 15f ? day : low, wardrobe = w, towns = true, now = nowAll };
         var food = SupperFood.Of(File.ReadAllText(Assets("Resources", SupperFood.File + ".txt")), city);
-        foreach (var s in place.suppers())
+        foreach (var s in SupperFire.Shown(hour) ? place.suppers() : new List<Supper>())
         {
             made.suppers.Add(SupperThings.Of((SupperLaid)(int)s.kind, food, s.number, SupperFire.Served(hour)));
             made.laidAt.Add((s.at, s.turn));

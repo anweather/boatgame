@@ -212,7 +212,7 @@ void CrowdStood(inout CrowdAttributes a, out float2 colour)
         normal = lerp(n, normal, own.now.w);
     }
     at.y += own.was.w;
-    CrowdPlaced(a, own, at, normalize(normal));
+    CrowdPlaced(a, own, at, normal / max(1e-6, length(normal)));
 #endif
 }
 
