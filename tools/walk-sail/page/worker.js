@@ -58,6 +58,7 @@ onmessage = ({ data }) => {
   if (data.castOff) aboard.she.CastOff();
   if (data.puts) aboard.she.Put(...data.puts);
   if (data.squalls) aboard.Squalls(...data.squalls.map(Math.fround));
+  if (data.noSquall) aboard.squall = null;
   if (data.mends) aboard.she.Whole();
   if (data.seconds === undefined) return;
   const began = performance.now(), { seconds, now, sailors, steer, haul, sheeted, mateSheet, follows, ashore, ownSheet, words, oars } = data;

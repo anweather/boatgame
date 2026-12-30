@@ -22,9 +22,10 @@ button, input, textarea { font: inherit; }
 @media (max-height: 480px) { #first h1 { font-size: 27px; margin-bottom: 8px; } #first h1 br { display: none; } #first-in { width: min(560px, 100%); padding-bottom: max(16px, env(safe-area-inset-bottom)); } #first-line { margin-bottom: 8px; } #go { padding: 12px 20px; } #first-name { margin-bottom: 8px; } }
 #first-in { overflow-y: auto; touch-action: pan-y; }
 @media (max-height: 300px) { #first h1, #first-name span { display: none; } #first-in { padding-top: 6px; padding-bottom: 6px; } #first-line { font-size: 17px; min-height: 24px; margin-bottom: 4px; } #first-share { margin-top: 6px; } }
-#first-fast { display: inline-block; margin-top: 4px; padding: 11px 14px; color: #fff; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
-.fast #first-fast, body.fast #bar.on, body.fast #birds, body.fast #hint, .fast #marks { display: none; }
-@media (max-height: 480px) { #first-fast { margin-top: 0; padding: 8px 14px; } }
+#first-been, #first-fast { display: inline-block; margin-top: 4px; padding: 11px 14px; color: #fff; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+#first-been { font-size: 17px; }
+#first-been[hidden], .fast #first-been, .going #first-been, .going #first-fast, .fast #first-fast, body.fast #bar.on, body.fast #birds, body.fast #hint, .fast #marks { display: none; }
+@media (max-height: 480px) { #first-been, #first-fast { margin-top: 0; padding: 8px 14px; } }
 @media (max-height: 300px) { #first-fast { display: none; } }
 #bar.on { display: flex; gap: 10px; }
 #people { min-width: 42px; height: 42px; padding: 0 12px 0 10px; border-radius: 21px; background: #1c1a2699; font-size: 17px; line-height: 42px; display: flex; align-items: center; gap: 6px; }

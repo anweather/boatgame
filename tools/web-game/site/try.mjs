@@ -1,4 +1,4 @@
-// The first milestone, played by unseen browsers that share nothing but the server: one begins on a computer and brings a friend, who opens the link on a phone of 390 by 844 with a bad line (150 to 200 ms late; it stands still for two seconds, and is cut once); they are on one beach and lash one raft together; two more come while she is at sea; the oar changes hands, one falls in and is pulled out, they come to the dock and walk ashore; one leaves and comes back; and what a phone does by itself (turned sideways, reloaded at sea, no WebGL2, the share sheet), a ninth who finds the party full, a party that is over, and the way on to the near village and up the hill. Every step is asked for and pictured from both sides. Usage: node tools/web-game/site/try.mjs <folder> [--part beach|sea|land|phone|ends (one part alone; all run side by side when none is named, in processes of their own)] [--standin (the stand-in room, not the server)]
+// The first milestone, played by unseen browsers that share nothing but the server: one begins on a computer and brings a friend, who opens the link on a phone of 390 by 844 with a bad line (150 to 200 ms late; it stands still for two seconds, and is cut once); they are on one beach and lash one raft together; two more come while she is at sea; the oar changes hands, one falls in and is pulled out, they come to the dock and walk ashore; one leaves and comes back; and what a phone does by itself (turned sideways, reloaded at sea, no WebGL2, the share sheet), a ninth who finds the party full, a party that is over, and the way on to the near village and up the hill. Every step is asked for and pictured from both sides. Usage: node tools/web-game/site/try.mjs <folder> [--part beach|sea|land|phone|been|ends (one part alone; all run side by side when none is named, in processes of their own)] [--standin (the stand-in room, not the server)]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const all = await Promise.all(['beach', 'sea', 'land', 'phone', 'ends'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
+  const all = await Promise.all(['beach', 'sea', 'land', 'phone', 'been', 'ends'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
   process.exit(all.some(Boolean) ? 1 : 0);
 }
 
@@ -321,6 +321,44 @@ async function phone() {
   await poor.screenshot({ path: join(folder, 'phone-6-poor.png') });
 }
 
+async function been() {
+  const again = () => localStorage.setItem('been', '1'), ann = await b.opens('', { name: 'ann', phone: true, before: again });
+  await ready(ann);
+  holds('who has played before finds a small word for it', await ann.locator('#first-been').isVisible());
+  await shots('1-first', ann);
+  await ann.click('#first-been');
+  holds('and stands beside the whole raft at once', await until(ann, () => document.getElementById('first').classList.contains('gone') && window.walk.voyage.morning.whole && !window.walk.state.wakes));
+  await wait(1000);
+  await shots('2-whole', ann);
+  await ann.touchscreen.tap(195, 420);
+  await ann.evaluate(() => window.walk.state.keys.add('KeyW'));
+  holds('and walks onto her', await until(ann, () => window.walk.voyage.on === 'raft', null, 9000));
+  await ann.evaluate(() => window.walk.state.keys.clear());
+  await takesHer(ann, 260);
+  await wait(9000);
+  holds('no squall comes a second time', await ann.evaluate(() => !window.walk.voyage.trip && !window.walk.voyage.morning.mastless));
+  const cat = await b.opens('', { name: 'cat', size: [400, 260], share: 0.3 });
+  await ready(cat);
+  holds('who is new does not see it', !(await cat.locator('#first-been').isVisible()));
+  await goes(cat);
+  await up(cat);
+  await cat.evaluate(() => {
+    const { body, state } = window.walk;
+    body.set(159.4, undefined, 187.6);
+    state.high = body.at[1];
+  });
+  await wait(900);
+  const ben = await b.opens(pathOf(cat), { name: 'ben', phone: true, before: again });
+  await until(ben, () => document.getElementById('go').textContent === 'Join');
+  await shots('3-join', ben);
+  await ben.click('#first-been');
+  await until(ben, () => document.getElementById('first').classList.contains('gone'));
+  await wait(1200);
+  const off = await Promise.all([ben, cat].map((p) => p.evaluate(() => [...window.walk.body.at])));
+  holds('beside a friend on the beach one is on one\'s feet, and the raft is as the friend has it', Math.hypot(off[0][0] - off[1][0], off[0][2] - off[1][2]) < 3.5 && await ben.evaluate(() => !window.walk.state.wakes && !window.walk.voyage.morning.whole));
+  await shots('4-beside', ben);
+}
+
 async function ends() {
   const ann = await b.opens('', { name: 'ann', size: [640, 400] });
   await goes(ann);
@@ -389,7 +427,7 @@ async function ends() {
 }
 
 try {
-  await { beach, sea, land, phone, ends }[part]();
+  await { beach, sea, land, phone, been, ends }[part]();
 } catch (e) {
   done.push(`NO  ${part}: played to its end (${e.message.split('\n')[0]})`);
   wrong.push('end');

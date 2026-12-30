@@ -135,6 +135,7 @@ function draws() {
   $('go').hidden = !one.full && (!!code && !joins && !saved && !one.heard && !one.looked);
   $('go').textContent = one.full ? 'Try again' : joins ? 'Join' : saved ? 'Carry on' : 'Begin';
   shown('first-name', joins && !askedName());
+  $('first-been').hidden = !stored(localStorage, 'been') || $('go').hidden || one.full || !!saved || (joins && besideWhom(members).at !== 'beach');
 }
 
 function kept() {
@@ -182,6 +183,7 @@ async function goes() {
   if ($('first-name').classList.contains('on')) takesName($('name').value);
   document.activeElement?.blur?.();
   one.going = true;
+  document.body.classList.add('going');
   one.again = kept()?.went ?? null;
   if (root.dataset.room) hearing(base).then((v) => (one.hears = v));
   wakeful();
@@ -211,9 +213,11 @@ async function goes() {
     } else if (now && KeyOf[now.at] !== aim.key) return void (await travels(KeyOf[now.at], now), enters());
     else if (now?.spot && now.at !== 'beach') beside(now.spot);
     else if (saved) await carriesOn(saved);
+    else if (one.short) await shortens(now?.spot);
     enters();
   } catch (e) {
     one.going = null;
+    document.body.classList.remove('going');
     $('go').disabled = false;
     $('go').textContent = 'Try again';
     $('first-line').textContent = navigator.onLine === false ? 'There is no line to the net just now.' : 'That did not work.';
@@ -221,6 +225,18 @@ async function goes() {
     console.error(e);
     one.main = loads();
   }
+}
+
+async function shortens(spot) {
+  for (let i = 0; i < 40 && !(window.walk.voyage?.morning && window.walk.voyage.pose); i++) await wait(50);
+  const { voyage, state, body } = window.walk, { morning } = voyage;
+  Object.assign(state, { wakes: null, rises: null, low: 1.6, waves: 0 });
+  morning.up = true;
+  if (spot && beside(spot)) return;
+  morning.stood_();
+  voyage.worker.postMessage({ noSquall: true });
+  body.set(161.6, undefined, 186.6);
+  Object.assign(state, { high: body.at[1], yaw: Math.atan2(voyage.pose.at[0] - 161.6, voyage.pose.at[2] - 186.6), pitch: -0.12 });
 }
 
 async function carriesOn(saved) {
@@ -286,6 +302,7 @@ async function begins() {
 function says() {
   if (!one.inside || !window.walk.state.walking || (performance.now() - one.saidAt < 1500 && one.saidOf === whereOf(window.walk.key, window.walk.voyage?.on))) return;
   const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
+  if (at !== 'beach') stored(localStorage, 'been', '1');
   if (key === 'home-village' && !voyage?.on) one.village ||= performance.now();
   if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place }).catch(() => {});
   Object.assign(one, { said: told_, saidAt: performance.now(), saidOf: at });
@@ -548,6 +565,11 @@ $('leave').addEventListener('click', leaves);
 $('door').addEventListener('click', () => window.partyLine.shuts(!window.partyLine.shut) || news('The line is lost just now. Try again in a moment.'));
 setInterval(() => window.walkSite.company(), 500);
 if (one.code && outOf().includes(one.code)) isOver('out');
+$('first-been').addEventListener('click', (e) => {
+  e.preventDefault();
+  one.short = true;
+  goes();
+});
 $('first-fast').addEventListener('click', (e) => {
   e.preventDefault();
   history.replaceState(null, '', `${base}#speed`);

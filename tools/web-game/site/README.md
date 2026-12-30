@@ -11,7 +11,7 @@ node tools/web-game/site/make.mjs --speed         # into out-speed/: the speed t
 node tools/web-game/site/serve.mjs                # http://127.0.0.1:8170/ with a stand-in room: any two browsers here are two friends (--bad)
 node tools/web-game/site/serve.mjs --server 8090  # the same with the room server that listens there
 node --test tools/web-game/site/*.test.mjs        # no word of another place in any made file, unpacked too; what a party believes
-node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|ends)
+node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|been|ends)
 node tools/web-game/site/speeds.mjs <folder>      # the speed test to its end, in the site and alone, a minute and a half
 node tools/web-game/site/try-told.mjs <folder>    # two browsers answer and are heard; one is put out (a minute)
 node tools/web-game/site/times.mjs                # seconds until one can move, at 10 and at 3 Mbit/s

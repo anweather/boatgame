@@ -1,0 +1,172 @@
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+
+const args = process.argv.slice(2), folder = resolve(args[0]), Step = 50, Most = 20000, Size = [390, 844], wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (/^[12]$/.test(args[1] ?? '')) {
+  const own = join(folder, args[1]), done = join(own, 'done.json'), until = Date.now() + 580e3;
+  JSON.parse(args[2]);
+  rmSync(done, { force: true });
+  writeFileSync(join(own, 'next.json'), args[2]);
+  renameSync(join(own, 'next.json'), join(own, 'do.json'));
+  while (!existsSync(done) && Date.now() < until) await wait(80);
+  await wait(30);
+  console.log(existsSync(done) ? readFileSync(done, 'utf8') : 'still waiting: ask again with {"ms":100}');
+  process.exit(0);
+}
+
+const { served } = await import('./serve.mjs'), { RoomServer } = await import('../server/room-server.mjs'), { Hears } = await import('../server/hears.mjs'), { laid } = await import('../server/badline.mjs');
+const { chromium } = createRequire(import.meta.url)('playwright'), heard = new Hears(join(folder, 'heard')), room = new RoomServer({ heard }), port = await room.opens(0), road = await laid(port, { late: 40, more: 20 });
+await heard.begins();
+const site = await served(args.includes('--site') ? resolve(args[args.indexOf('--site') + 1]) : undefined, 0, undefined, port, road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
+class Phone {
+  constructor(name) {
+    Object.assign(this, { name, own: join(folder, name), owes: 0, n: 0, played: 0, fingers: new Map(), page: null, up: [], todo: [], errors: [], busy: false });
+    mkdirSync(this.own, { recursive: true });
+  }
+
+  async opens(url) {
+    const context = await browser.newContext({ viewport: { width: Size[0], height: Size[1] }, hasTouch: true, isMobile: true }), page = await context.newPage();
+    await context.clock.install();
+    await page.addInitScript(() => {
+      const g = WebGL2RenderingContext.prototype, line = new MessageChannel(), turns = [];
+      for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear']) {
+        const real = g[k];
+        g[k] = function (...a) {
+          return window.blind ? undefined : real.apply(this, a);
+        };
+      }
+      line.port1.onmessage = () => turns.shift()?.();
+      const turn = () => new Promise((r) => (turns.push(r), line.port2.postMessage(0)));
+      let next = [];
+      window.steps = () => {
+        const asked = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (f) => (f.name === 'frame' ? next.push(f) : asked(f));
+      };
+      window.passes = async (seen) => {
+        for (let i = 0; window.walk?.voyage?.waits && window.walk.voyage.askedOnce && i < 3000; i++) await turn();
+        window.blind = !seen;
+        const all = next;
+        next = [];
+        for (const f of all) f(performance.now());
+      };
+      Object.defineProperty(navigator, 'share', { value: async ({ url, text }) => void (window.sharedLink = { url, text }) });
+      let its = null;
+      Object.defineProperty(window, 'walkSite', { get: () => its, set: (v) => {
+        const begins = v.begins.bind(v);
+        v.begins = (api) => (Object.defineProperty(window.walk.state, 'share', { get: () => 0.75, set: () => {} }), begins(api));
+        its = v;
+      } });
+    });
+    page.on('pageerror', (e) => this.errors.push(e.message));
+    await page.goto(url);
+    this.page = page;
+    this.cdp = await context.newCDPSession(page);
+    await wait(3500);
+    await context.clock.pauseAt(await page.evaluate(() => Date.now() + 20));
+    await page.evaluate(() => window.steps());
+    await this.step(true);
+    await this.sees();
+  }
+
+  touches(type, ids) {
+    return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: ids.map((id) => ({ id: Number(id), x: this.fingers.get(id)[0], y: this.fingers.get(id)[1] })) });
+  }
+
+  takes(deed) {
+    const { fingers } = this, moves = Object.entries(deed.move ?? {}), puts = (id, at, type) => async () => {
+      if (at) fingers.set(id, at);
+      else fingers.delete(id);
+      await this.touches(type, [...fingers.keys()]);
+    };
+    this.up = (deed.up ?? []).map(String);
+    this.todo = [];
+    for (let k = 0; deed.tap && k < Math.min(3, deed.times ?? 1); k++) this.todo.push(puts('9', deed.tap, 'touchStart'), puts('9', null, 'touchEnd'));
+    if (deed.type) this.todo.push(() => this.page.keyboard.type(String(deed.type).slice(0, 300)));
+    for (const [id, p] of Object.entries(deed.down ?? {})) this.todo.push(puts(id, p, 'touchStart'));
+    const from = new Map();
+    for (let i = 1; i <= 4 && moves.length; i++) this.todo.push(async () => {
+      for (const [id, p] of moves) if (fingers.has(id)) {
+        if (!from.has(id)) from.set(id, [...fingers.get(id)]);
+        fingers.set(id, [0, 1].map((k) => from.get(id)[k] + ((p[k] - from.get(id)[k]) * i) / 4));
+      }
+      await this.touches('touchMove', [...fingers.keys()]);
+    });
+    this.owes = this.todo.length * Step + Math.max(Step, Math.min(Most, Number(deed.ms) || 300));
+  }
+
+  async step(seen = this.owes <= 2 * Step) {
+    const at = (what) => process.env.TRACE && console.log(this.name, this.played, what);
+    at('todo');
+    await this.todo.shift()?.();
+    at('clock');
+    await this.page.clock.runFor(Step);
+    at('pass');
+    await this.page.evaluate((s) => window.passes?.(s), seen);
+    at('done');
+    this.played += Step;
+    this.owes -= Step;
+  }
+
+  async sees() {
+    for (const id of this.up.filter((i) => this.fingers.has(i))) {
+      this.fingers.delete(id);
+      await this.touches('touchEnd', [...this.fingers.keys()]);
+    }
+    this.up = [];
+    await this.page.screenshot({ path: join(this.own, 'see.png'), timeout: 60000 });
+    await this.page.screenshot({ path: join(this.own, `see-${String(this.n).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 55, timeout: 60000 });
+  }
+
+  async answers(trouble = '') {
+    this.n++;
+    await this.sees();
+    const is = await this.page.evaluate(() => {
+      const w = window.walk, v = w?.voyage, on = (id) => document.getElementById(id)?.classList.contains('on');
+      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
+    }).catch(() => null);
+    appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: this.name, n: this.n, played: this.played / 1000, deed: this.deed, is, errors: this.errors.splice(0) })}\n`);
+    this.busy = false;
+    writeFileSync(join(this.own, 'done.json'), JSON.stringify({ deed: this.n, seconds: Math.round(this.played / 1000), ...(trouble ? { trouble } : {}) }));
+  }
+}
+
+const one = new Phone('1'), two = new Phone('2'), phones = [one, two], end = Date.now() + 120 * 60e3;
+await one.opens(site.at);
+console.log('open');
+while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
+  if (!two.page) {
+    const sent = await one.page.evaluate(() => window.sharedLink?.url ?? null);
+    if (sent) {
+      appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: '1', sent, played: one.played / 1000 })}\n`);
+      await two.opens(sent);
+    }
+  }
+  for (const p of phones) {
+    const file = join(p.own, 'do.json');
+    if (p.busy || !p.page || !existsSync(file)) continue;
+    try {
+      p.deed = JSON.parse(readFileSync(file, 'utf8'));
+      rmSync(file);
+      p.busy = true;
+      p.takes(p.deed);
+    } catch (e) {
+      await p.answers(e.message.slice(0, 200));
+    }
+  }
+  const here = phones.filter((p) => p.page && !p.left);
+  if (here.length && here.every((p) => p.busy)) {
+    const wrong = await Promise.all(here.map((p) => p.step().then(() => '', (e) => ((p.owes = 0), e.message.slice(0, 200)))));
+    for (const [i, p] of here.entries()) if (p.owes <= 0) await p.answers(wrong[i]);
+  } else await wait(40);
+  for (const p of phones) if (existsSync(join(p.own, 'left'))) p.left = true;
+}
+await browser.close();
+site.close();
+road.close();
+await room.closes();
+await heard.ends();
+process.exit(0);
