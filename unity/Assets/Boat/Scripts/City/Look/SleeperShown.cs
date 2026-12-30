@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The body under a lashed city shown (#1794, #1807; only where the plan names it, CityPlan.sleeper, with -life-first): its lid, mouth, ear, folds and fluke where they are on the island; great girths over the whole of it from water to water, with pearl lamps along them, so that by night the lights lie in long bands over the back; and between the houses what its people hang, tie and mend: weed and fish on lines, washing, scales curing, hammocks, coils, nets over bundles, goats, and on wider ground a swing, a net to bounce in and beds of weed. Nothing stands on a street, in a doorway or against a wall.
+// The body under a lashed city shown (#1794, #1807; only on an island that is such a body and had its life first, with -life-first): its lid, mouth, ear, folds and fluke where they are on the island; great girths over the whole of it from water to water, with pearl lamps along them, so that by night the lights lie in long bands over the back; and between the houses what its people hang, tie and mend: weed and fish on lines, washing, scales curing, hammocks, coils, nets over bundles, goats, and on wider ground a swing, a net to bounce in and beds of weed. Nothing stands on a street, in a doorway or against a wall.
 public static class SleeperShown
 {
     public const float OffAWay = 0.5f, OffAWall = 0.45f, OffADoor = 2.2f, LampEvery = 19f, Paced = 1.5f, LeastGirth = 7f, OverAStreet = 1.1f, OverAPlot = 0.9f, GapLeast = 1.9f, GapMost = 11f, LineMost = 2.6f, GreenRoom = 4.2f, KnobsOff = 2f, GateHalf = 5.2f, UnderTheShell = 0.33f, QuayNear = 25f, RimOff = 1.3f, RimRoom = 1.5f, GarlandLong = 14.5f, GarlandIn = 4.4f, WellEaves = 3.6f, LeastOver = 3.4f, ThicketStem = 0.85f;
@@ -90,17 +90,19 @@ public static class SleeperShown
 
     static float Turned(Vector2 x) => Mathf.Atan2(-x.y, x.x) * Mathf.Rad2Deg;
 
-    public static Laid Lay(CityPlan plan, CityBlocks blocks, Func<Vector2, float> ground)
+    public static bool Is(IslandShape shape) => shape != null && shape.lived != null && SleepingBody.Is(shape.recipe);
+
+    public static Laid Lay(CityPlan plan, CityBlocks blocks, IslandShape shape, Func<Vector2, float> ground)
     {
         var laid = new Laid();
-        if (plan.sleeper == null || !plan.lashed) return laid;
+        if (!plan.lashed || !Is(shape)) return laid;
         void Put(KitRecipe r, Vector3 foot, float turn = 0f)
         {
             var by = Quaternion.Euler(0f, turn, 0f);
             blocks.kits.Add(new CityBlocks.Laid(r, foot, by, false));
             foreach (var g in r.glows) laid.flames.Add(foot + by * (g.at - Vector3.up * (g.size.y * UnderTheShell)));
         }
-        var kit = new SleeperKit(CityThemes.KitOf(plan.theme).id, plan.sleeper, ground);
+        var kit = new SleeperKit(CityThemes.KitOf(plan.theme).id, shape.recipe, ground);
         var room = new Room(plan);
         void Part((KitRecipe recipe, Vector3 foot) p)
         {

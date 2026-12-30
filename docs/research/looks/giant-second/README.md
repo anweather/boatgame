@@ -43,7 +43,7 @@ The steep road to the thorn was a sign of something worse. In all nine islands t
 ## 4. The rest
 
 - **Triangles.** The mushroom and bone cities were never over. The count added furniture twice. Counted once, the dearest view has 839 and 809 thousand of 900. No plant of theirs was thinned. The meter is mended, with a test.
-- **The giant** went from 684 to 843 thousand. My first try had about 1,280, so what hangs there is drawn with fewer faces.
+- **The giant** went from 684 to about 845 thousand. My first try had about 1,280, so what hangs there is drawn with fewer faces. The face itself keeps its full form at any distance.
 - **The ohia** far off is green now: fewer of its far leaves carry flowers.
 
 ## What is not right, worst first

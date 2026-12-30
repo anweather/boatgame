@@ -15,7 +15,8 @@ public sealed class SleeperShownTests
         var recipe = CityRecipes.Kept("giant");
         var city = new FreshCity(FreshIsland.Shape(recipe.land, recipe.seed), WorldSites.WeatherFrom(WorldSites.GameSeed), recipe.seed, recipe, life);
         var blocks = new CityBlocks();
-        var laid = SleeperShown.Lay(city.Plan, blocks, p => city.land.worn[p]);
+        city.land.shape.lived = life ? LivingChanged.Of(city) : null;
+        var laid = SleeperShown.Lay(city.Plan, blocks, city.land.shape, p => city.land.worn[p]);
         return made[life] = (city, blocks, laid);
     }
 
@@ -23,7 +24,7 @@ public sealed class SleeperShownTests
     public void WithoutTheLifeBeforeTheCityNothingOfItIsLaid()
     {
         var (city, blocks, _) = Of(false);
-        Assert.That(city.Plan.sleeper, Is.Null);
+        Assert.That(SleeperShown.Is(city.land.shape), Is.False);
         Assert.That(blocks.kits, Is.Empty);
     }
 
@@ -66,7 +67,7 @@ public sealed class SleeperShownTests
     public void TheGreatGirthsGoFromWaterToWater()
     {
         var (city, _, laid) = Of(true);
-        var kit = new SleeperKit("giant", city.Plan.sleeper, p => city.land.worn[p]);
+        var kit = new SleeperKit("giant", city.land.shape.recipe, p => city.land.worn[p]);
         var line = kit.Girth(178f, 6f);
         Assert.That(city.land.worn[line[0]], Is.LessThan(2.5f));
         Assert.That(city.land.worn[line[^1]], Is.LessThan(2.5f));

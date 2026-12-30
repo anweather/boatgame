@@ -64,7 +64,7 @@ public sealed class LifeAndGravelTests
         foreach (var p in new CityPromises(city).all.Where(p => p.name.StartsWith("streets no steeper") || p.name.StartsWith("doors walked"))) Assert.That(p.wrong, Is.Empty, p.name);
         var thorn = city.Plan.areas.Find(a => a.name == "the bent thorn");
         Assert.That(thorn, Is.Not.Null);
-        Assert.That(thorn.asItLies || Mathf.Abs(thorn.top - city.land.worn[thorn.at]) < 1f, "a square off the planner's fine ground lies as the land does");
+        Assert.That(float.IsNegativeInfinity(thorn.top) || Mathf.Abs(thorn.top - city.land.worn[thorn.at]) < 1f, "a square off the planner's fine ground lies as the land does");
     }
 
     [TestCase("cone")]

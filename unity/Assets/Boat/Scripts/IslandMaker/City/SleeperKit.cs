@@ -49,6 +49,7 @@ public sealed class SleeperKit
         var mid = lid[lid.Length / 2];
         var foot = Stood(mid);
         var r = Begun("the shut lid", 1, out var g);
+        g.thrifty = false;
         Vector3 Local(Vector2 q, float up) => Stood(q, up * big) - foot;
         g.Tube(lid.Select(q => Local(q, 0.1f)).ToArray(), t => big * (0.24f + 0.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t))), 10, (_, _) => CityLooks.HideDark);
         foreach (float off in new[] { 5.4f, 7.6f })
@@ -74,6 +75,7 @@ public sealed class SleeperKit
     {
         var foot = Stood(line[line.Length / 2]);
         var r = Begun(what, seed, out var g);
+        g.thrifty = false;
         g.Tube(line.Select(q => Stood(q, up * big) - foot).ToArray(), t => big * thick * (0.12f + 0.88f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.05f + 0.9f * t))), sides, (_, _) => CityLooks.HideDark);
         return (r, foot);
     }
@@ -90,6 +92,7 @@ public sealed class SleeperKit
         var root = new Vector2(166f, 246f);
         var foot = Stood(root);
         var r = Begun("the ear", 4, out var g);
+        g.thrifty = false;
         Vector3 At(float u, float v, float up)
         {
             float wide = 8.5f * Mathf.Sin(Mathf.PI * (0.16f + 0.72f * v)) * (1f + 0.04f * CapGrowth.Wave(4f * v + u, 5, 2, 5));

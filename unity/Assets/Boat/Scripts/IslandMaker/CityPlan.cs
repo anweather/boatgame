@@ -8,7 +8,7 @@ public sealed class CityArea
     public Vector2 at, front = Vector2.up, floorAt;
     public float width, depth, radius, floor, top = float.NegativeInfinity;
     public int plots;
-    public bool whole, asItLies;
+    public bool whole;
     public SquareShelf shelf;
     public SquareForm form;
 
@@ -52,7 +52,6 @@ public sealed class CityPlan
     public readonly List<(Vector2 at, Vector2 way, float half, float high, bool jaw)> bones = new();
 
     public CityAbove above;
-    public IslandRecipe sleeper;
 
     public float OffTheMarket(Vector2 p) => marketForm != null ? marketForm.Off(p) : (p - market).magnitude - marketRadius;
     public ShipsAt ships;

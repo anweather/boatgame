@@ -193,7 +193,7 @@ public sealed class CitySums
         SquareFlights.Lay(plan, blocks, underfoot);
         if (shape != null) SquareEdges.Lay(plan, blocks, shape.beds.runs, ground);
         GirthRopes.Lay(plan, blocks, ground);
-        sleeper = SleeperShown.Lay(plan, blocks, ground);
+        sleeper = SleeperShown.Lay(plan, blocks, shape, ground);
         boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
         steps.Ramps(plan, ground);
         Took(Earthworks);
