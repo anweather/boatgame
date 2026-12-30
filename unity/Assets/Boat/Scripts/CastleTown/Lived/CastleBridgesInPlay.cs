@@ -111,7 +111,6 @@ public sealed class CastleBridgesInPlay : MonoBehaviour
         var on = new GameObject("The leaf, solid").transform;
         on.SetParent(leaf.on, false);
         on.localRotation = Quaternion.LookRotation(along, Vector3.Cross(along, t.axis));
-        leaf.on.gameObject.AddComponent<Rigidbody>().isKinematic = true;
         var box = on.gameObject.AddComponent<BoxCollider>();
         box.center = new Vector3(0f, -LeafThick * 0.5f, along.magnitude * 0.5f);
         box.size = new Vector3(LeafHalf * 2f, LeafThick, along.magnitude);

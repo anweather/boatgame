@@ -13,10 +13,10 @@ The line is 120 frames a second. With its people:
 | ocean | 189 | 178 |
 | bay | 187 | |
 | quay | 186 | 178 |
-| dock gate | **157** | |
-| market | **155** | 159 |
+| dock gate | 157 | |
+| market | 155 | 159 |
 | High Street | 199 | |
-| alley | 175 | |
+| alley | **152** | |
 | before the castle's gate | 166 | |
 | castle's court | 192 | 190 |
 | double stair | 227 | |
@@ -24,9 +24,9 @@ The line is 120 frames a second. With its people:
 | from above | 217 | |
 | fields and mill | 182 | |
 | foot of the cliff | 165 | |
-| behind the houses | **162** | |
+| behind the houses | **149** | |
 
-The dearest three take 6.2 to 6.5 ms of the main thread and 5.5 to 6.1 ms of the card. The first build gave 118 frames before the castle's gate and 125 in the alley; the grass growing through the paving went, and the same places then gave 233 and 230 without people.
+The dearest, behind the houses, the alley, the market and the dock gate, take 6.2 to 6.7 ms of the main thread and 6.0 to 6.1 ms of the card. The first build gave 118 frames before the castle's gate and 125 in the alley; the grass growing through the paving went, and the same places then gave 233 and 230 without people.
 
 ## Mended here
 
@@ -38,6 +38,7 @@ The dearest three take 6.2 to 6.5 ms of the main thread and 5.5 to 6.1 ms of the
 | alleys paved in torn patches | the edges were asked every 2 m, an alley is narrower: 278 of 3063 places lay open | asked every metre at the edges: none open; a test holds it |
 | setts and rubble of giants, broken at every seam | one size for every stuff; each face's own slope turned its painting | a size a stuff, and paving painted by the island's own axes |
 | the castle blotched orange and blue with black joints | the painting of a rough tuff | pale squared courses |
+| one fell through every lowered drawbridge into the moat, once the bridges could be turned | the leaf was given a rigid body, and feet in open country pass through those | no rigid body: walked over again, at the town's gate and the castle's |
 | tower roofs hanging in the air from the sea | the open galleries had no far shape | posts, parapet and ceiling at every distance |
 
 ## Not right yet, worst first
