@@ -41,6 +41,7 @@ public sealed class CityGroundTests
         Assert.That(read.squares > 0, Is.EqualTo(s.plan.wornEdges && !s.plan.uncut), "squares read");
         Assert.That(read.notFlagged.FindAll(q => q.spots > AtTheRim), Is.Empty, read.Said());
         Assert.That(read.twoFloors, Is.Empty, read.Said());
+        Assert.That(read.heaped, Is.Empty, read.Said());
         Assert.That(read.sunkForNothing.FindAll(q => q.spots > AtTheRim), Is.Empty, read.Said());
     }
 
@@ -68,6 +69,17 @@ public sealed class CityGroundTests
         TestContext.Out.WriteLine(read.Said());
         Assert.That(read.bridges, Is.EqualTo(bridges), "bridges");
         Assert.That(read.fallen, Is.Empty, read.Said());
+        Assert.That(read.through, Is.Empty, read.Said());
+        Assert.That(read.sills, Is.Empty, read.Said());
+    }
+
+    [Test]
+    public void AnEarthRoadsBridgeLeansDownToTheGroundAsItIsDrawn()
+    {
+        var s = new LandFirstStands("cone", 1);
+        var read = new FloorsRead(s.plan, s.shape, true);
+        TestContext.Out.WriteLine(read.Said());
+        Assert.That(read.bridges, Is.EqualTo(2), "bridges");
         Assert.That(read.through, Is.Empty, read.Said());
         Assert.That(read.sills, Is.Empty, read.Said());
     }

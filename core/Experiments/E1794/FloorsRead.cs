@@ -20,10 +20,11 @@ public sealed class FloorsRead
     public readonly List<(Vector2 at, float apart, string where)> bareAt = new(), twiceAt = new();
     readonly Dictionary<(int, int), List<(Vector3 a, Vector3 b, Vector3 c)>> faces = new();
 
-    public FloorsRead(CityPlan plan, IslandShape shape)
+    public FloorsRead(CityPlan plan, IslandShape shape, bool asDrawn = false)
     {
         this.plan = plan;
-        ground = p => Mathf.Max(shape.Height(p), shape.banks.Masonry(p));
+        var drawn = asDrawn ? new MadeGround(shape, shape.recipe.radius * 2f, Grid) : null;
+        ground = p => Mathf.Max(drawn?.Shape(p, out _, out _, out _) ?? shape.Height(p), shape.banks.Masonry(p));
         if (PavedStreets.PavingOf(plan) == null) return;
         blocks = new CityBlocks();
         foreach (var p in plan.plots) blocks.Add(p, ground, 0f, plan.slip);
@@ -117,7 +118,7 @@ public sealed class FloorsRead
         }
     }
 
-    const float Falls = 0.12f, PastTheEnd = 5f, Steps = 0.2f, Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
+    const float Falls = 0.12f, PastTheEnd = 5f, Steps = 0.3f, Grid = 4f, Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
 
     bool Covered(Vector2 p) => faces.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list) && list.Exists(f => Holds(f.a, f.b, f.c, p));
 
