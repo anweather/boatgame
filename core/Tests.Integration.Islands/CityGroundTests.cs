@@ -59,7 +59,7 @@ public sealed class CityGroundTests
         Assert.That(read.hollow.Count, Is.LessThanOrEqualTo(read.asked * HollowMost), read.Said());
     }
 
-    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 2 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 1 }, new object[] { "grid", 8, 0 } };
+    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 2 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 1 }, new object[] { "grid", 8, 0 }, new object[] { "caps", 12, 1 } };
 
     [TestCaseSource(nameof(Paved))]
     public void AStreetGoesLevelOverItsStream(string kind, int world, int bridges)
@@ -72,6 +72,7 @@ public sealed class CityGroundTests
         Assert.That(read.through, Is.Empty, read.Said());
         Assert.That(read.sills, Is.Empty, read.Said());
         Assert.That(read.raised, Is.Empty, read.Said());
+        Assert.That(read.sags, Is.Empty, read.Said());
     }
 
     [Test]
@@ -84,6 +85,7 @@ public sealed class CityGroundTests
         Assert.That(read.through, Is.Empty, read.Said());
         Assert.That(read.sills, Is.Empty, read.Said());
         Assert.That(read.raised, Is.Empty, read.Said());
+        Assert.That(read.sags, Is.Empty, read.Said());
     }
 
     [Test]

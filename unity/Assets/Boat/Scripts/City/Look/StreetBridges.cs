@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The bridges of a city made land first (#1794): where the plan carries a street over a stream (CityStreetKind.Bridge) long slabs of the city's own stone lie from pier to pier, a hand's breadth broader than the way. Where the street is paved they lie close under its flags as those were laid (PavedStreets), cut shorter where the flags bend; any other's walkers tread the slabs at the way's own height, and a slab leans from each end down to the ground.
+// The bridges of a city made land first (#1794): where the plan carries a street over a stream (CityStreetKind.Bridge) long slabs of the city's own stone lie from pier to pier, a hand's breadth broader than the way. Where the street is paved they lie close under its flags as those were laid (PavedStreets), cut shorter where the flags bend; any other's walkers tread the slabs, straight from bank to bank where the way itself goes down through the stream, and a slab leans from each end down to the ground.
 public static class StreetBridges
 {
     public const string Name = "slab bridge";
@@ -36,6 +36,7 @@ public static class StreetBridges
         static readonly Quaternion Turned = Quaternion.Euler(0f, 180f, 0f), Back = Quaternion.Inverse(Turned);
 
         readonly Vector3 from;
+        readonly List<Vector3> pts;
 
         public Bridge(CityPlan plan, CityStreet street, CityUnderfoot underfoot, System.Func<Vector2, float> ground, PavedStreets paved)
         {
@@ -45,9 +46,10 @@ public static class StreetBridges
             var looks = kit?.earthwork ?? EarthworkLooks.Plain;
             (slab, pier) = (looks.step ?? looks.coping, looks.face ?? looks.stone);
             broad = (way.halfWidth + Ledge) * 2f;
-            Vector3 first = way.points[0], last = way.points[^1];
+            pts = flagged ? way.points : Straight(way.points);
+            Vector3 first = pts[0], last = pts[^1];
             float lowest = first.y;
-            foreach (var p in way.points) lowest = Mathf.Min(lowest, Mathf.Min(p.y, ground(Flat(p))));
+            foreach (var p in pts) lowest = Mathf.Min(lowest, Mathf.Min(p.y, ground(Flat(p))));
             from = new Vector3(first.x, lowest - Sunk - Thick - KitRecipe.Settles * 2f, first.z);
             made = new KitRecipe(kit?.id, Name, BuildingRole.Street, true, broad, (last - first).magnitude, Mathf.RoundToInt(first.x * 7f + first.z)) { Bones = BoneForm.Plain, dressed = true };
             made.Begin(KitPart.Footing, slab);
@@ -55,7 +57,6 @@ public static class StreetBridges
 
         public void Built(CityBlocks blocks)
         {
-            var pts = way.points;
             var over = new bool[pts.Count + 1];
             for (int k = 1; k < pts.Count; k++) over[k] = Flat(pts[k] - pts[k - 1]).magnitude >= 0.2f && !OnLand(pts[k - 1], pts[k]);
             for (int k = 1; k < pts.Count; k++)
@@ -69,6 +70,13 @@ public static class StreetBridges
             made.Shut("a bridge of slabs: walked over");
             blocks.kits.Add(new CityBlocks.Laid(made, from, Turned, false));
             if (solid.Count > 0) blocks.held[blocks.kits.Count - 1] = solid;
+        }
+
+        static List<Vector3> Straight(List<Vector3> way)
+        {
+            Vector3 a = way[0], b = way[^1];
+            float whole = Flat(b - a).magnitude;
+            return way.ConvertAll(p => new Vector3(p.x, Mathf.Max(p.y, Mathf.Lerp(a.y, b.y, Flat(p - a).magnitude / Mathf.Max(whole, 0.01f))), p.z));
         }
 
         static Vector2 Flat(Vector3 p) => new(p.x, p.z);

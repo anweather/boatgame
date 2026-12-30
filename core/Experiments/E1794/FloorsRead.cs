@@ -15,7 +15,7 @@ public sealed class FloorsRead
     public readonly CityBlocks blocks;
     public int asked, bare, twice, corners, bridges;
     public readonly List<(Vector2 at, float apart, string where)> fallen = new();
-    public readonly List<(Vector2 at, float apart, string where)> through = new(), sills = new(), raised = new();
+    public readonly List<(Vector2 at, float apart, string where)> through = new(), sills = new(), sags = new(), raised = new();
     public readonly List<(Vector2 at, float apart, string where)> cornerAt = new();
     public readonly List<(Vector2 at, float apart, string where)> bareAt = new(), twiceAt = new();
     readonly Dictionary<(int, int), List<(Vector3 a, Vector3 b, Vector3 c)>> faces = new();
@@ -25,13 +25,17 @@ public sealed class FloorsRead
         this.plan = plan;
         var drawn = asDrawn ? new MadeGround(shape, shape.recipe.radius * 2f, Grid) : null;
         ground = p => Mathf.Max(drawn?.Shape(p, out _, out _, out _) ?? shape.Height(p), shape.banks.Masonry(p));
-        if (PavedStreets.PavingOf(plan) == null) return;
         blocks = new CityBlocks();
         foreach (var p in plan.plots) blocks.Add(p, ground, 0f, plan.slip);
         blocks.Market(plan, ground);
         var underfoot = new CityUnderfoot(ground);
         blocks.Walkways(plan, ground, 0f, underfoot);
         CityDecks.Lay(plan, blocks, underfoot, ground, 0f);
+        if (PavedStreets.PavingOf(plan) == null)
+        {
+            Bridges(underfoot);
+            return;
+        }
         var paths = new CityPaving(plan);
         paths.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         paths.DoorPaths(plan, blocks, ground);
@@ -66,15 +70,26 @@ public sealed class FloorsRead
                 {
                     var on = Vector3.Lerp(s.way.points[k - 1], s.way.points[k], t);
                     var p = new Vector2(on.x, on.z);
-                    float falls = on.y - (paved.Top(p, out float flags) ? flags : underfoot.At(p));
+                    float falls = on.y - (paved != null && paved.Top(p, out float flags) ? flags : underfoot.At(p));
                     if (falls > Falls) fallen.Add((p, falls, s.name));
                     var side = new Vector2(s.way.points[k].z - s.way.points[k - 1].z, s.way.points[k - 1].x - s.way.points[k].x).normalized;
                     for (float x = -0.8f; x <= 0.81f; x += 0.4f) Through(p + side * (x * s.way.halfWidth), underfoot, s.name);
                 }
+            Sags(s, underfoot);
             Sill(s, 0, 1, underfoot);
             Sill(s, s.way.points.Count - 1, s.way.points.Count - 2, underfoot);
         }
         Raised();
+    }
+
+    void Sags(CityStreet s, CityUnderfoot underfoot)
+    {
+        Vector3 a = s.way.points[0], b = s.way.points[^1];
+        foreach (var p in s.way.points)
+        {
+            float line = Mathf.Lerp(a.y, b.y, new Vector2(p.x - a.x, p.z - a.z).magnitude / new Vector2(b.x - a.x, b.z - a.z).magnitude), floor = underfoot.At(new Vector2(p.x, p.z));
+            if (line - floor > Sagging) sags.Add((new Vector2(p.x, p.z), line - floor, s.name));
+        }
     }
 
     void Raised()
@@ -90,7 +105,7 @@ public sealed class FloorsRead
 
     void Through(Vector2 p, CityUnderfoot underfoot, string where)
     {
-        if (paved.Top(p, out float flags) && underfoot.OnBoards(p) is { } slab && slab > flags) through.Add((p, slab - flags, where));
+        if (paved != null && paved.Top(p, out float flags) && underfoot.OnBoards(p) is { } slab && slab > flags) through.Add((p, slab - flags, where));
     }
 
     void Sill(CityStreet s, int end, int inward, CityUnderfoot underfoot)
@@ -130,7 +145,7 @@ public sealed class FloorsRead
         }
     }
 
-    const float Falls = 0.12f, PastTheEnd = 5f, Steps = 0.3f, Grid = 4f, Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
+    const float Falls = 0.12f, PastTheEnd = 5f, Steps = 0.3f, Sagging = 0.35f, Grid = 4f, Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
 
     bool Covered(Vector2 p) => faces.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list) && list.Exists(f => Holds(f.a, f.b, f.c, p));
 
@@ -210,7 +225,7 @@ public sealed class FloorsRead
         }
     }
 
-    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)}); {bridges} bridges, {fallen.Count} spots of them down in the water ({Worst(fallen)}), {through.Count} with the slab through the flags ({Worst(through)}), {sills.Count} steps at their ends ({Worst(sills)}), {raised.Count} stones drawn where their solids are not ({Worst(raised)})";
+    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)}); {bridges} bridges, {fallen.Count} spots of them down in the water ({Worst(fallen)}), {through.Count} with the slab through the flags ({Worst(through)}), {sills.Count} steps at their ends ({Worst(sills)}), {raised.Count} stones drawn where their solids are not ({Worst(raised)}), {sags.Count} places where a bridge goes down into its stream ({Worst(sags)})";
 
     static string Worst(List<(Vector2 at, float apart, string where)> of) => string.Join("; ", of.GroupBy(o => o.where).OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Key} {g.Count()}, up to {g.Max(o => o.apart):0.00} m at {g.OrderByDescending(o => o.apart).First().at}"));
 }
