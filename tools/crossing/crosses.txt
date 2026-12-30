@@ -45,6 +45,7 @@ Between/Shown/BetweenSwitch.cs
 Between/Shown/Plain/BetweenSites.cs
 Between/Shown/Plain/CoalByHand.cs
 Between/Shown/Plain/HandsAt.cs
+Between/Shown/Plain/LandBetween.cs
 Between/Shown/Plain/LooseWays.cs
 Between/Shown/Plain/MastByTwo.cs
 Between/Shown/Plain/OneMind.cs
@@ -252,6 +253,7 @@ CastleTown/CastleWalls.cs
 CastleTown/CastleWallsWorn.cs
 CastleTown/CastleWard.cs
 CastleTown/CastleWeight.cs
+CastleTown/CastleWindlass.cs
 CastleTown/InWorld/CastleIsleLand.cs
 CastleTown/InWorld/CastleLooks.cs
 CastleTown/InWorld/CastlePaving.cs
@@ -313,6 +315,7 @@ City/Game/ComesAndGoes.cs
 City/Game/CrewToldAtHome.cs
 City/Game/CrossingFaces.cs
 City/Game/CrossingSong.cs
+City/Game/DayAsked.cs
 City/Game/DeckFelt.cs
 City/Game/DeckSway.cs
 City/Game/Deep/DeepCast.cs
@@ -1832,6 +1835,7 @@ Life/Schooling.cs
 Life/SeaLion/SeaLionBed.cs
 Life/SeaLion/SeaLionDays.cs
 Life/SeaLion/SeaLionKept.cs
+Life/SeaLion/SeaLionLandings.cs
 Life/SeaLion/SeaLionMoves.cs
 Life/SeaLion/SeaLionOars.cs
 Life/SeaLion/SeaLionRocks.cs
@@ -2213,7 +2217,6 @@ Sky/CirrusGrid.cs
 Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
-Sky/NoStripes.cs
 Sky/ClothHung.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
@@ -2247,6 +2250,7 @@ Sky/MountainCloud.cs
 Sky/NightClouds.cs
 Sky/NightEye.cs
 Sky/NightStars.cs
+Sky/NoStripes.cs
 Sky/PaceKept.cs
 Sky/PictureGrows.cs
 Sky/PictureRungs.cs

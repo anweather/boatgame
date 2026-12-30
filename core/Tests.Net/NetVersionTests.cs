@@ -15,6 +15,23 @@ public class NetVersionTests
     }
 
     [Test, Category("Smoke")]
+    public void TwoBuildsOfOneVersionWithOtherLandAreRefusedInWordsAndNeverLetIn()
+    {
+        string evening = NetNumber.Named("0.0.14", "1f2e3d4c"), night = NetNumber.Named("0.0.14", "99aabbcc"), editor = NetNumber.Named("0.0.14");
+        var why = NetVersion.Refusal(evening, "-people", NetVersion.Data(night, "-people"));
+        StringAssert.Contains("not the same copy", why);
+        StringAssert.DoesNotContain("99aabbcc", why);
+        StringAssert.Contains("not the same copy", NetWords.VersionRefusedHere(night, evening));
+        Assert.IsNull(NetVersion.Refusal(evening, "-people", NetVersion.Data(evening, "-people")));
+        Assert.IsNull(NetVersion.Refusal(evening, "-people", NetVersion.Data(editor, "-people")), "one that cannot say is let in");
+        Assert.IsNull(NetVersion.Refusal(editor, "-people", NetVersion.Data(evening, "-people")));
+        var older = NetVersion.Refusal(evening, "-people", NetVersion.Data("0.0.13", "-people"));
+        StringAssert.Contains("you have 0.0.13.", older);
+        StringAssert.DoesNotContain("built", older);
+        StringAssert.StartsWith("A friend on Boat 0.0.13 could not join", NetWords.VersionRefusedHere("0.0.13", evening));
+    }
+
+    [Test, Category("Smoke")]
     public void AnotherWorldIsRefusedSayingWhatDiffersAndHowToStartTheSame()
     {
         Assert.IsNull(NetVersion.Refusal("0.0.14", "-people -made-islands", NetVersion.Data("0.0.14", "-people")));

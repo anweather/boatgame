@@ -27,6 +27,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/UsesOnTheLineTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/BetweenSitesTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/OneMindTests.cs" Project="betweenshown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/FarFromTheKeeperTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/ThrowingPlaceTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/TwentyThingsTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/WhatItDoesTests.cs" Project="betweenshown" />
@@ -70,6 +71,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/CastlePlanTests.cs" Project="castletown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/CastleTownTests.cs" Project="castletown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/CastleBridgesTests.cs" Project="castletown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castletown/TwoAtTheBridgeTests.cs" Project="castletown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castleinworld/CastleInWorldTests.cs" Project="castleinworld" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Castlelived/CastleAliveTests.cs" Project="castlelived" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SeaStartsTests.cs" Project="integration.islands" Why="where the ship is put to sea (city) before the islands of spires, pools and stems (islandmaker) of a whole world" />
@@ -645,6 +647,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/AllLooksTests.cs" Project="integration.free" Why="one switch asks the sky's and the sea's looks alike (world, sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/FreeOfThePlanTests.cs" Project="integration.free" Why="the far view, the sky and the sea built and run on their faces without the islands' plan (world, air, far, sky, sea; R40)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/EverythingTests.cs" Project="integration.everything" Why="the play build's whole game: castles, valley, worn land and cities made land first in one world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/TwoMachinesTests.cs" Project="integration.everything" Why="two machines of the play build's whole game work their land out in other orders" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/EveryWorldStartsTests.cs" Project="integration.starts" Why="everything made at a start, world after world, with every new part on as a player has it (islands, village, people, animals, boats, asks)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/StartHeldTests.cs" Project="integration.starts" Why="what a start makes weighed with every new part on as a player has it (the island one wakes on and home, raised: land, landplan, islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/PlayedVoyageTests.cs" Project="integration.voyage" Why="the whole voyage played by the rules of the asks, the yard, the song, the storm, the crossing and the new home (asks, goals, boats, city, sky, islandmaker) over the world's own seas" />

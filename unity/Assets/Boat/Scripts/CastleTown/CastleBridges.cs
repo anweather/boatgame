@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-// How far each drawbridge of the castle town is down (#1824) and when it was not: one state for everybody, stepped by the machine that keeps the world and followed by the others between two tellings. A hand on the windlass turns it, another beside it turns it faster; let go, the pawl holds it where it is, and taken again it goes the other way. It is never drawn up under somebody, nor let down on them: it stops until they are off. When a bridge was not down is kept for a day, for the town's people wait at it (CastleAlive). The same text is told to friends and saved.
+// How far each drawbridge of the castle town is down (#1824) and when it was not: one state for everybody, stepped by the machine that keeps the world and followed by the others between two tellings. A hand on the windlass turns it, another beside it turns it faster; let go, the pawl holds it where it is, and taken again it goes the other way. It is never drawn up under somebody, nor let down on them: it stops until they are off. When a bridge was not down is kept for a day, for the town's people wait at it (CastleAlive). The same text is told to friends and saved; it is told at once when one begins to move, stops or turns about (ToTell), and between tellings a friend's leaf goes on by itself.
 public sealed class CastleBridges
 {
     public const float Draws = 11f, Lets = 6f, Second = 0.65f, Whole = 0.985f, KeptFor = 6000f;
+    public const double TellsMoving = 0.12, TellsRest = 5.0;
     public const string Mark = "bridges 1";
 
     public struct Bridge
@@ -30,6 +31,9 @@ public sealed class CastleBridges
 
     public int Version { get; private set; }
 
+    bool stirred = true;
+    double nextTell;
+
     public CastleBridges(int gates)
     {
         all = new Bridge[gates];
@@ -45,15 +49,25 @@ public sealed class CastleBridges
         for (int g = 0; g < all.Length; g++)
         {
             ref var b = ref all[g];
+            var (turned, drew) = (b.turning, b.draws);
             int held = hands[g];
             if (held > 0 && b.hands == 0) b.draws = b.down >= 1f || b.down > 0f && !b.draws;
             b.hands = held;
             b.blocked = held > 0 && (b.draws || b.down < Whole) && on(g);
             b.turning = held > 0 && !b.blocked && (b.draws ? b.down > 0f : b.down < 1f);
+            stirred |= b.turning != turned || b.draws != drew;
             Move(ref b, dt);
             Kept(g, now);
         }
         past.RemoveAll(s => s.to < now - KeptFor);
+    }
+
+    public bool ToTell(double now)
+    {
+        if (!stirred && now < nextTell) return false;
+        stirred = false;
+        nextTell = now + (Busy ? TellsMoving : TellsRest);
+        return true;
     }
 
     static void Move(ref Bridge b, float dt)
@@ -69,6 +83,7 @@ public sealed class CastleBridges
         if (b.down < Whole == b.shutFrom >= 0.0) return;
         if (b.shutFrom >= 0.0) past.Add(new Shut(g, b.shutFrom, now));
         b.shutFrom = b.down < Whole ? now : -1.0;
+        stirred = true;
         Version++;
     }
 
@@ -120,7 +135,7 @@ public sealed class CastleBridges
         past.Clear();
         past.AddRange(shuts);
         if (other) Version++;
-        return true;
+        return stirred = true;
     }
 
     static bool Number(string text, out double number) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number);

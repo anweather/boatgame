@@ -236,9 +236,9 @@ public static class SameWorld
         string differs = Differs(hosts, mine);
         if (differs == null) return null;
         string how = InShort(hosts), typed = HowToType(hosts);
-        string said = differs + " To join, choose \"" + StartAgain + "\" below" + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + ".";
-        string whole = said + Joins + (how.Length > 0 ? how : Nothing);
-        return whole.Length <= MostSaid ? whole : differs;
+        string choose = differs + " To join, choose \"" + StartAgain + "\" below", hosted = Joins + (how.Length > 0 ? how : Nothing);
+        string whole = choose + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + "." + hosted, brief = choose + "." + hosted;
+        return whole.Length <= MostSaid ? whole : brief.Length <= MostSaid ? brief : differs;
     }
 
     public const string StartAgain = "Start again like your friend's";

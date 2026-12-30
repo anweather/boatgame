@@ -58,3 +58,6 @@ tools/castle-bench/build/
 tools/start-weight/build/
 tools/start-weight/bin/
 tools/start-weight/obj/
+
+# written for a build and taken away after it (Editor/BuiltFromKept)
+unity/Assets/StreamingAssets/built-from.txt*

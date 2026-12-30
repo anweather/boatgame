@@ -374,6 +374,32 @@ public class VillageBeastsTests
         Assert.IsFalse(Made().Fetches(lies + new Vector2(200f, 0f), thrower, t0), "what is too far he lets lie");
     }
 
+    [TestCase(0.15f)]
+    [TestCase(0.6f)]
+    public void WhoeverThrewItSaysSoAndTheOneDogGoesOnBothMachines(float late)
+    {
+        VillageBeasts thrower = Made(), host = Made();
+        float t0 = 9f * Hour;
+        var lies = Flat(thrower.dogLies);
+        var said = new VillageBeasts.Thrown(137, lies - plan.site.toSea * 6.123f, lies - plan.site.toSea * 13.456f);
+        var heard = new VillageBeasts.Thrown(said.thing, said.at, said.East, said.North);
+        Assert.Less((heard.thrower - said.thrower).magnitude, 0.01f, "carried as two whole numbers");
+        Assert.IsTrue(thrower.Fetches(heard, t0));
+        for (float t = t0; t < t0 + late; t += 0.05f) Pose(host, host.dog, t);
+        Assert.IsTrue(host.Fetches(heard, t0), "told a moment later, of that moment");
+        Assert.AreEqual((137, 137), (thrower.Fetching, host.Fetching));
+        int carried = 0;
+        for (float t = t0 + late; t < t0 + 120f; t += 0.1f)
+        {
+            Vector3? a = thrower.HasInHisMouth(t), b = host.HasInHisMouth(t);
+            Assert.AreEqual(a.HasValue, b.HasValue, $"{t - t0:0.0} s on, one dog has it and the other has not");
+            if (a is not { } one || b is not { } other) continue;
+            Assert.Less((one - other).magnitude, 0.02f);
+            carried++;
+        }
+        Assert.Greater(carried, 100);
+    }
+
     [Test]
     public void HeLiesByTheHourAndWhereTheSunIs()
     {

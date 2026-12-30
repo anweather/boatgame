@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What a thing between two players falls on and is stopped by in the game: the colliders of the ground and of whatever stands on it, never a player or a thing that moves by itself, but for a boat, on whose deck a thrown thing comes down; the island's plan where nothing is built yet; and the sea as it stands there now.
+// What a thing between two players falls on and is stopped by in the game: the colliders of the ground and of whatever stands on it, never a player or a thing that moves by itself, but for a boat, on whose deck a thrown thing comes down; the island's plan where nothing is built yet or the island is raised on a friend's machine alone (LandBetween); and the sea as it stands there now.
 public sealed class GroundBetween : IGroundBetween
 {
     public const float Above = 0.6f, Down = 40f, Before = 0.06f, FloorFrom = 0.6f;
@@ -9,7 +9,7 @@ public sealed class GroundBetween : IGroundBetween
 
     readonly ISea sea = SeaInScene.Handed;
 
-    public IslandPlan plan;
+    readonly LandBetween land = new(at => Islands.Instance is { } islands && Strewn.On(islands.seed, at) is { } plan ? plan.Height : null);
 
     static bool Moves(RaycastHit hit) => hit.collider is CharacterController || hit.rigidbody != null && !hit.rigidbody.isKinematic || hit.collider.GetComponentInParent<IHere>() != null || hit.collider.GetComponentInParent<IShared>() != null;
 
@@ -21,7 +21,11 @@ public sealed class GroundBetween : IGroundBetween
         return first;
     }
 
-    public float Ground(Vector3 at) => First(Physics.RaycastNonAlloc(at + Vector3.up * Above, Vector3.down, hits, Down, ~0, QueryTriggerInteraction.Ignore)) is { } hit ? hit.point.y : plan != null ? plan.Height(new Vector2(at.x, at.z)) : at.y - Down;
+    static bool Raised(Vector3 at) => Islands.Instance is { } islands && islands.SolidAt(new Vector2(at.x, at.z));
+
+    static float? StoodOn(Vector3 at) => First(Physics.RaycastNonAlloc(at + Vector3.up * Above, Vector3.down, hits, Down, ~0, QueryTriggerInteraction.Ignore)) is { } hit ? hit.point.y : null;
+
+    public float Ground(Vector3 at) => land.Ground(at, StoodOn(at), Raised(at), at.y - Down);
 
     public float Sea(Vector3 at) => sea.Here ? sea.HeightAt(at) : float.MinValue;
 
