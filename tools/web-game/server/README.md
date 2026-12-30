@@ -1,12 +1,15 @@
 # The web game's room server
 
-Carries who is where between the friends of one party and keeps nothing: no disk, no accounts, no names. One package (`ws`).
+Carries who is where between the friends of one party, and keeps nothing of it: no accounts, no names. If it is given a folder it also
+hears what players say of the game and how far they come, without who they are. One package (`ws`).
 The page's side is [`../room/room.js`](../room/room.js). How to put it up and take it away: [`PUT-IT-UP.md`](PUT-IT-UP.md).
 
 ```
 cd tools/web-game/server && npm ci && cd .. && node --test       # the tests, ten seconds
 PORT=8090 node server.mjs                                       # here, for pages served at the very same host and port, or:
 ORIGINS=http://127.0.0.1:8160 node server.mjs                   # for pages served elsewhere
+HEARD=/tmp/heard PORT=8090 node server.mjs                      # and hears (HEARS=0 turns it off)
+node heard.mjs /tmp/heard                                       # what it heard, one short page
 node trial.mjs [answer.json] --seconds 60                       # a crowd: 50 parties of 4, bad lines, a flood, a new start
 node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     # from the root: the page's own tests over the real room
 ```
@@ -15,18 +18,22 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | --- | --- |
 | `limits.mjs` | every number, and the bucket they are counted with |
 | `parties.mjs` | the rules, with no socket: codes, seats, rooms, silence |
+| `hears.mjs` | what is believed of what a page tells, and how it is kept |
+| `heard.mjs` | reads it |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
-| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY |
+| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
 
 ## What the site does with it (610)
 
-- `POST /party` answers 201 with `{"party":"K7QM4X"}`, or 429 or 503 when there are too many; `await window.partyLine.make()` is the same.
+- `POST /party` answers 201 with `{"party":"K7QM4X","keeper":"..."}`, or 429 or 503 when there are too many; `await window.partyLine.make()` is the same.
 - `room.js` as an ordinary script once the code stands in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X`: then `/boat/room` and
   `/boat/party` are asked, and the front takes `/boat` off). Loaded with no code it gives no room and the page is whole alone.
 - `onPeers(h, ended)` and `onConnection(h, ended)`: `ended` is called once, for good, with `{ code: 'not_permitted', message }`, the
-  message being `full`, `gone` or `refused`.
-- `window.partyLine.onState(h)`: `alone`, `coming`, `in`, `away` (it comes back by itself), and for good `full`, `gone`, `refused`.
+  message being `full`, `gone`, `refused`, `shut` or `out`.
+- `window.partyLine.onState(h)`: `alone`, `coming`, `in`, `away` (it comes back by itself), and for good `full`, `gone`, `refused`, `shut`, `out`.
+- `window.partyLine.makes` (this window made the party), `.shut`, `.putsOut(peer)`, `.shuts(true or false)`, `.onDoor(h)`.
+- `GET /heard` answers `{"hears":true}` or `false`; `POST /heard` takes `{"t":"told",...}` (a face, words) and `{"t":"went",...}` (how far a visit came).
 
 ## How it goes
 
@@ -41,6 +48,13 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
   the others always end with the truth; 300 dropped words close the line.
 - **Words are gathered:** what one person is owed waits up to 30 ms and goes as one message (alone or as a list). The sending is most of
   what the server does.
+- **Who may not stay:** the maker's right (`keeper`) is a hash of the code with the server's own secret; it stays in the window that made the
+  party. Putting somebody out also shuts the link: then only who has been in the party may come, and never the one put out. The maker's
+  page remembers who is out and tells it to a server that began again. If the link is opened again, the one put out is still known in the
+  same browser, but not in another one.
+- **What is told** is taken apart at once into sums of a day (`counts-<day>.json`): nothing says that two of them were the same person. Words are a
+  line each in `told-<day>.jsonl`: `at` to the minute, `face`, `words`, `where`, `after` (the last stage reached), `minutes`, `people`, `phone`.
+  A page tells only what is new since it last told, when it is put away, for a phone may never come back to say goodbye.
 - **A slow reader** gets the newest of each friend when it has read what waits, not everything in between.
 
 ## The limits, and what a player sees at each
@@ -63,10 +77,16 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | new parties from one address | 20, then 20 an hour | "try again later" |
 | a wrong code; a flood | costs 20 new lines | three guesses, then one in 20 s |
 | no hello | 5 s | nothing |
+| people put out of one party | 32 | nothing: the 33rd stays |
+| answers from one address | 10, then 10 an hour | "That did not arrive. Try again in a minute." |
+| answers in all | 100, then 100 an hour | the same |
+| pages telling how far they came, one address; in all | 60, then 6 a minute; 600, then 10 a second | nothing: they are missing in the sums |
+| one message told | 4 KB, 300 letters | the box takes no more |
+| what is kept | 256 KB of words a day, 16 MB in all, 60 days | as for answers; a full disk too |
 
 An address is an IPv4 address or the first half of an IPv6 one. Phones on one mobile network may share an address: 40 lines are five
 full parties; raise `perAddress.connections` if the log's `refusedLines` is not nought.
 
 What it cannot do: a program that is no browser can claim any origin, so the origin keeps out other sites' pages, not programs; the
-limits are for those. Whoever has the link is in. What friends say is passed on as it is, for each page to believe or not
+limits are for those. Such a program can also tell false sums and false words. Whoever has the link is in, until the maker shuts it. What friends say is passed on as it is, for each page to believe or not
 (`believed` in `friends.js`): the server only makes sure that it is an object, small enough and from somebody of the party.

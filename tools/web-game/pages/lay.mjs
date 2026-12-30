@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), web = resolve(here, '..'), root = resolve(web, '../..'), out = join(here, 'out'), Branch = 'refs/heads/pages/web-game', Largest = 15e6;
-const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'room-server.mjs', 'server.mjs', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
+const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'hears.mjs', 'heard.mjs', 'room-server.mjs', 'server.mjs', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
 
 export function lay() {
   rmSync(out, { recursive: true, force: true });

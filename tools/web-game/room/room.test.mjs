@@ -7,7 +7,7 @@ import { laid } from '../server/badline.mjs';
 import { paged } from './pages.mjs';
 
 const skip = existsSync(new URL('../server/node_modules/ws', import.meta.url)) ? false : 'ws is not installed: npm ci in tools/web-game/server', o = { skip, timeout: 40000 };
-const { RoomServer } = skip ? {} : await import('../server/room-server.mjs'), plain = (v) => JSON.parse(JSON.stringify(v));
+const { RoomServer } = skip ? {} : await import('../server/room-server.mjs'), { keeperOf } = await import('../server/hears.mjs'), Secret = Buffer.alloc(32, 7), plain = (v) => JSON.parse(JSON.stringify(v));
 
 async function until(f, ms = 9000) {
   for (const end = Date.now() + ms; Date.now() < end; await rest(10)) if (await f()) return;
@@ -16,7 +16,7 @@ async function until(f, ms = 9000) {
 
 async function world(which, limits = {}, bad = null) {
   const pages = [], begins = async (port = 0) => {
-    const s = new RoomServer({ mayCome: () => true, limits });
+    const s = new RoomServer({ mayCome: () => true, limits, secret: Secret });
     return Object.assign(s, { port: await s.opens(port) });
   };
   const w = { name: `world ${Math.random()}`, server: which === 'ours' ? await begins() : null, pages };
@@ -222,6 +222,30 @@ describe('the room', { concurrency: 6 }, () => {
     await w.town(third);
     await until(() => third.window.partyLine.state === 'gone');
   }, { seats: 1 });
+
+  held('the maker puts one out and shuts the link, and it holds when the server began again', 'ours', async (w) => {
+    const made = new Map([[`keeps ${w.party}`, JSON.stringify({ keeper: keeperOf(Secret, w.party) })]]), one = w.page({}, made), two = w.page(), three = w.page(), a = await w.town(one), b = await w.town(two), line = one.window.partyLine, doors = [];
+    three.window.partyLine.onDoor((d) => doors.push(plain(d)));
+    const c = await w.town(three);
+    await until(() => a.others().length === 2 && c.others().length === 2);
+    assert.deepEqual([line.makes, two.window.partyLine.makes, two.window.partyLine.putsOut(a.room.peers()[0].peer)], [true, false, false]);
+    const bad = b.room.peers()[0].peer;
+    assert.equal(line.putsOut(bad), true);
+    await until(() => two.window.partyLine.state === 'out' && a.others().length === 1 && c.others().length === 1);
+    assert.ok(b.lines.includes('not_permitted'));
+    await until(() => line.shut && three.window.partyLine.shut);
+    assert.deepEqual(doors.at(-1), { makes: false, shut: true });
+    await w.again(300);
+    await until(() => a.lines.at(-1) === true && c.lines.at(-1) === true && a.others().length === 1 && c.others().length === 1);
+    const back = w.page({}, new Map(two.kept)), fresh = w.page();
+    await until(() => w.server.parties.all.get(w.party)?.shut);
+    await Promise.all([w.town(back), w.town(fresh)]);
+    await until(() => back.window.partyLine.state === 'out' && fresh.window.partyLine.state === 'shut');
+    assert.equal(line.shuts(false), true);
+    await until(() => !three.window.partyLine.shut);
+    await w.town(w.page());
+    await until(() => a.others().length === 2);
+  });
 
   test('without a code in the address there is no room; with one it is read, small letters too', o, async () => {
     assert.equal(await paged('ours').window.claude.use('room'), null);

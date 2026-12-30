@@ -46,15 +46,16 @@
 <section id="party" aria-label="Who is here">
 <ul id="party-list"></ul>
 <p id="party-line"></p>
-<div class="row"><button id="bring" class="main">Bring a friend</button></div>
+<div class="row"><button id="bring" class="main">Bring a friend</button><button id="door" hidden></button></div>
 <div class="row" id="places-row"></div>
 <div class="row"><button id="say">Say what you think</button><button id="leave">Leave</button></div>
 </section>
 <form id="ask">
 <p>What would you do next?</p>
-<textarea id="ask-words" rows="2" maxlength="600" aria-label="What would you do next?"></textarea>
+<textarea id="ask-words" rows="2" maxlength="300" aria-label="What would you do next?"></textarea>
 <div id="faces"></div>
-<div class="row"><button type="button" id="ask-later">Not now</button><button type="submit" class="main">Keep it</button></div>
+<p id="ask-note"></p>
+<div class="row"><button type="button" id="ask-later">Not now</button><button type="submit" class="main" id="ask-send">Keep it</button></div>
 </form>
 <form id="naming">
 <label for="naming-name">What shall they call you?</label>

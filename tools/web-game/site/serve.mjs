@@ -30,7 +30,8 @@ window.BroadcastChannel = class {
 export function served(folder = join(here, 'out'), port = 0, line = { rate: 30 }, server = 0, road = server) {
   const rooms = new Map(), site = createServer((q, r) => {
     const url = new URL(q.url, 'http://x'), path = decodeURIComponent(url.pathname);
-    if (path === '/party' && server) return void q.pipe(request({ host: '127.0.0.1', port: server, path: q.url, method: q.method, headers: q.headers }, (a) => a.pipe(r.writeHead(a.statusCode, a.headers))).on('error', () => r.writeHead(502).end()));
+    if ((path === '/party' || path === '/heard') && server) return void q.pipe(request({ host: '127.0.0.1', port: server, path: q.url, method: q.method, headers: q.headers }, (a) => a.pipe(r.writeHead(a.statusCode, a.headers))).on('error', () => r.writeHead(502).end()));
+    if (path === '/heard') return void r.writeHead(q.method === 'GET' ? 200 : 404, { 'content-type': 'application/json' }).end('{"hears":false}');
     if (path === '/party' && q.method === 'POST') return void r.writeHead(201, { 'content-type': 'application/json' }).end(JSON.stringify({ party: Array.from({ length: 6 }, () => Signs[randomInt(Signs.length)]).join('') }));
     if (path.endsWith('/wire')) {
       const name = url.searchParams.get('room'), from = url.searchParams.get('from'), all = rooms.get(name) ?? rooms.set(name, new Map()).get(name);

@@ -41,7 +41,10 @@ export const whereOf = (key, on) => (on ? 'sea' : (Object.keys(KeyOf).find((k) =
 export async function madeCode(base) {
   const r = await fetch(`${base}party`, { method: 'POST' });
   if (!r.ok) throw new Error(`no party: ${r.status}`);
-  const { party } = await r.json();
+  const { party, keeper } = await r.json();
   if (!Code.test(party)) throw new Error('no party: no code');
+  try {
+    if (keeper) sessionStorage.setItem(`keeps ${party}`, JSON.stringify({ keeper }));
+  } catch {}
   return party;
 }
