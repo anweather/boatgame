@@ -7,6 +7,7 @@ using UnityEngine;
 public class TroddenPlacesTests
 {
     const int TrianglesMost = 16000, DrawsMost = 24;
+    const float LandingWithin = 10f;
 
     static readonly string[] Keys = IslandHomePlaces.Shown.Select(s => s.key).ToArray();
 
@@ -19,13 +20,9 @@ public class TroddenPlacesTests
 
     static TroddenSite Site(string key) => PlaceList.Find(key) is var p && p.trodden != null ? p.trodden() : TroddenPlaces.Of(p.Plan, Vector2.up, 5);
 
-    static readonly string[] LandingUnknown = { "cliff-village" }, TwoFires = { "cone-hamlet" };
-
     [Test]
     public void EveryPlaceSaysWhatIsDoneThere([ValueSource(nameof(Keys))] string key)
     {
-        if (LandingUnknown.Contains(key)) Assert.Ignore("#1691: the trodden ground does not know this place's landing");
-        if (TwoFires.Contains(key)) Assert.Ignore("#1691: the trodden ground tells two fires where one burns");
         var plan = PlaceList.Find(key).Plan;
         var site = Site(key);
         Assert.That(site.marks.Count(m => m.work == TroddenWork.Well), Is.EqualTo(1));
@@ -34,6 +31,14 @@ public class TroddenPlacesTests
         Assert.That(site.marks.Count(m => m.work == TroddenWork.Fire), Is.EqualTo(plan.pieces.Count(p => p.recipe.type == "the common fire")));
         var well = plan.pieces.First(p => p.recipe.type == "the well");
         Assert.That(Vector2.Distance(site.marks.First(m => m.work == TroddenWork.Well).at, new Vector2(well.corner.x, well.corner.z)), Is.LessThan(2.5f));
+    }
+
+    [Test]
+    public void TheGroundIsWornWhereACrewComesAshore([ValueSource(nameof(Keys))] string key)
+    {
+        var laid = IslandHomePlaces.Laid(key);
+        var landings = Site(key).marks.Where(m => m.work == TroddenWork.Landing).ToList();
+        Assert.That(landings.Min(m => Vector2.Distance(m.at, laid.landing)), Is.LessThan(LandingWithin), $"worn at {string.Join(", ", landings.Select(m => m.at))}, ashore at {laid.landing}");
     }
 
     [Test]

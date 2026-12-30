@@ -34,7 +34,9 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/streets-furnished/` | What seven great cities' streets had no pieces for, counted over ten seeds, and the pieces they have now, beside the bone city's |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
+| `research/asks-that-send-you-out/` | Why sail to that island (#1568, briefs 530 and 543): the board asks for a shore drawn, home by another island, with a question only going there answers; brief 543: in play behind `-asks-that-send`, another kind of land first, every question, what to look at in Unity |
 | `research/looks/city-of-hulks/` | The city of old ships planned from the water it lies in (#1794, brief 509): its sheet, eight pairs beside today's, how it rides the swell, what the game's world would need to take it |
+| `research/looks/dirt-in-the-game/` | Gravel beds and clear water along the streams inland, on today's land (#1819, brief 540): twelve pairs beside today's, what it costs, what is not right |
 | `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
@@ -78,6 +80,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/how-one-hears-of-the-cities/` | How a crew first hears of the three cities nobody has seen: three signs each, worked out from where the city stands, the words, nine pictures, what one meets on the long sail out, what strangers said, and 120 crews that play it: `-hear-of-the-cities` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
+| `work/reviews/stack-of-the-evening/` | Eight branches of 29 December tried as one before the one build (brief 545): what got in what's way and how it was mended, one start line, a walk of fifteen minutes |
 | `research/marks-to-plant/` | Leading marks a crew carries and plants (#1782, brief 539): what is built behind `-leading-marks`, how many reefs lie near home, how wide their gaps are, whether a raft that misses the line touches |
 | `research/challenges-for-two/` | Fifteen small challenges for two friends built and played by script (#1782, brief 527): the seven kept, where each stands and what it gives, why the eight went, thirty ideas; tried on a page (`tools/challenges-page/`) |
 | `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`), and what was mended of it after (`whoever-is-there.md`) |
@@ -114,7 +117,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
-| `work/reviews/` | Reviews of the whole: how healthy each module is by its numbers, and what watches it (`health-2026-12-27.md`, #1789); the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); the shared base sorted, emptied and fenced (`base-2026-12-27.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`), and faults looked for in what is new since 0.0.14 (`since-0.0.14/`) |
+| `work/reviews/` | Reviews of the whole: how healthy each module is by its numbers, and what watches it (`health-2026-12-27.md`, #1789, and its five weakest made better, `weak-systems-2026-12-29/`, and those under the evening's stack, `under-the-stack.md` in it); the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); the shared base sorted, emptied and fenced (`base-2026-12-27.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`), and faults looked for in what is new since 0.0.14 (`since-0.0.14/`) |
 
 ## `play/`: what playing found
 

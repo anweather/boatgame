@@ -82,7 +82,7 @@ try {
     if (n !== shown) { await ev(`RaftMadeShown.Redraw(Raft(), ${n}); return 1;`); shown = n; await wait(600); }
     if (v.sea && !rough) {
       rough = true;
-      await ev(`var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; sky.driveSea = false; var r = Raft(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.SetSails(0f); var open = Castaway.StormAt; var by = open - r.Body.position; r.Body.position = open; r.transform.position = open; r.Body.linearVelocity = r.Body.angularVelocity = UnityEngine.Vector3.zero; r.Afloat.Jumped(); s.transform.position += by; UnityEngine.Physics.SyncTransforms(); sea.weather = SeaWeather.OfWind(${v.sea}f); return 1;`);
+      await ev(`var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; sky.driveSea = false; var r = Raft(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.SetSails(0f); var open = CastawayPlaces.StormAt; var by = open - r.Body.position; r.Body.position = open; r.transform.position = open; r.Body.linearVelocity = r.Body.angularVelocity = UnityEngine.Vector3.zero; r.Afloat.Jumped(); s.transform.position += by; UnityEngine.Physics.SyncTransforms(); sea.weather = SeaWeather.OfWind(${v.sea}f); return 1;`);
       await wait(12000);
     }
     await ev(`Settings.ThirdPerson = ${v.own ? 'false' : 'true'}; SkyInScene.Handed.InScene.SetHour(${v.hour}f); s.TestLetGo(); s.TestTake(null, UnityEngine.Vector2.zero); s.TestMove(UnityEngine.Vector2.zero); ${v.does ?? ''} return 1;`);

@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Where the plants of one shape stand as the graphics card draws them many at a time: the places gathered for this eye, sent to the card only when they changed or outgrew what it holds, whether any of them is fading and, where their shade is cast, the box they stand in. Every stand (the beach's, the flora's, the islands', the forest's) draws from these.
+public sealed class StoodPlaces
+{
+    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    const int PlaceBytes = 64;
+
+    public static long DrawnBytes { get; private set; }
+    public static long UploadedBytes { get; private set; }
+
+    public readonly List<Matrix4x4> places = new();
+    GraphicsBuffer buffer;
+
+    public MaterialPropertyBlock Block { get; private set; }
+    public bool Fades { get; private set; }
+    public Bounds Box { get; private set; }
+
+    public static StoodPlaces[] Many(int count)
+    {
+        var all = new StoodPlaces[count];
+        for (int k = 0; k < count; k++) all[k] = new StoodPlaces();
+        return all;
+    }
+
+    public bool Sent(bool changed, Mesh boxed = null)
+    {
+        long bytes = places.Count * (long)PlaceBytes;
+        if (buffer == null || buffer.count < places.Count)
+        {
+            buffer?.Release();
+            buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(places.Count), PlaceBytes);
+            changed = true;
+        }
+        DrawnBytes += bytes;
+        if (changed)
+        {
+            buffer.SetData(places);
+            Fades = TreeLevels.AnyFades(places);
+            if (boxed != null) Box = CutLeavesStood.Box(places, boxed);
+            UploadedBytes += bytes;
+        }
+        Block ??= new MaterialPropertyBlock();
+        Block.SetBuffer(TreesId, buffer);
+        return changed;
+    }
+
+    public void Release()
+    {
+        buffer?.Release();
+        buffer = null;
+    }
+}

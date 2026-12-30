@@ -91,7 +91,7 @@ public class NetOwnRaftTest : NetRun
             {
                 var village = Village.Instance;
                 var way = RunPlaces.Seaward(village.seed);
-                own.Lay(b, village.DockHead + way * 30f, Quaternion.LookRotation(way, Vector3.up));
+                b.Afloat.LayAt(village.DockHead + way * 30f, Quaternion.LookRotation(way, Vector3.up));
                 Debug.Log("NET OWN the host tows the joiner's raft clear of the dock, 30 m off its head");
             }
             Sail(a, 90f);
@@ -115,7 +115,7 @@ public class NetOwnRaftTest : NetRun
             if (moored && apart > MooredApart * 2f)
             {
                 var beside = a.transform.position + a.transform.right * 40f;
-                own.Lay(b, new Vector3(beside.x, 0f, beside.z), a.transform.rotation);
+                b.Afloat.LayAt(new Vector3(beside.x, 0f, beside.z), a.transform.rotation);
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET OWN {0:0} m apart and opening: the host lays the joiner's raft 40 m beside the raft (the autopilot does not sail them back)", apart));
                 return;
             }

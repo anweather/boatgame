@@ -37,6 +37,8 @@ public static class RaftMadeShown
 
     public static bool HasMat(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.MatAndBox) != 0;
 
+    public static bool Carries(Boat boat, RaftStep step) => Dresses(boat.design) && (stepsShown & 1 << (int)step) != 0;
+
     public static bool WaitsForALamp(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.Lamp) == 0;
 
     public static bool IsDressed(Boat boat) => Dresses(boat.design);
@@ -61,6 +63,7 @@ public static class RaftMadeShown
             if (!Woven(id)) drawnNear.Add(drawn);
             if (id == CityLooks.RoofHem) RaftHemSway.On(go, mesh, boat);
         }
+        OwnMeshes.Wear(root, laid.worn);
         Shade(root);
         RaftMadeAfar.Hang(root, drawnNear, One(root));
     }
@@ -77,7 +80,7 @@ public static class RaftMadeShown
             if (afar != null) Object.Destroy(afar);
             afarSteps = laidSteps;
             afar = new Mesh { name = Afar, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-            var plain = laid.FindAll(p => !Woven(p.id));
+            var plain = laid.meshes.FindAll(p => !Woven(p.id));
             afar.CombineMeshes(plain.ConvertAll(p => new CombineInstance { mesh = p.mesh, transform = Matrix4x4.identity }).ToArray(), true, true);
             var uvs = new List<Vector2>(afar.vertexCount);
             foreach (var (id, mesh) in plain)
@@ -107,7 +110,7 @@ public static class RaftMadeShown
     static readonly Mesh[] shades = new Mesh[2];
     static int shadedSteps = -1;
 
-    static List<(string id, Mesh mesh)> Side(int side) => laid.FindAll(p => RaftSkins.SeenFromBothSides.Contains(p.id) == (side == 1));
+    static List<(string id, Mesh mesh)> Side(int side) => laid.meshes.FindAll(p => RaftSkins.SeenFromBothSides.Contains(p.id) == (side == 1));
 
     static void Shaded()
     {
@@ -136,7 +139,7 @@ public static class RaftMadeShown
         }
     }
 
-    static List<(string id, Mesh mesh)> laid = new();
+    static (List<(string id, Mesh mesh)> meshes, OwnMeshes.Set worn) laid = (new(), null);
     static int laidSteps = -1;
     static System.Threading.Tasks.Task<RaftSkins> ahead;
     static int aheadSteps = -1;
@@ -160,14 +163,17 @@ public static class RaftMadeShown
 
     static List<(string id, Mesh mesh)> Laid(RaftDressed dressed)
     {
-        if (laidSteps == stepsShown && laid.Count > 0 && laid[0].mesh != null) return laid;
+        if (laidSteps == stepsShown && laid.meshes.Count > 0 && laid.meshes[0].mesh != null) return laid.meshes;
         laidSteps = stepsShown;
-        return laid = Meshes(ahead != null && stepsShown == aheadSteps ? ahead.Result : Dressing(dressed));
+        var worn = new OwnMeshes.Set();
+        laid = (Meshes(ahead != null && stepsShown == aheadSteps ? ahead.Result : Dressing(dressed), worn), worn);
+        return laid.meshes;
     }
 
     public static void HangLamp(Transform under, Vector3 off)
     {
-        foreach (var (id, mesh) in Meshes(RaftMadeLamp.Hung(Dressed)))
+        var own = new OwnMeshes.Set();
+        foreach (var (id, mesh) in Meshes(RaftMadeLamp.Hung(Dressed), own))
         {
             var go = new GameObject(id);
             go.transform.SetParent(under, false);
@@ -177,9 +183,10 @@ public static class RaftMadeShown
             drawn.sharedMaterial = Painted(id);
             drawn.shadowCastingMode = ShadowCastingMode.Off;
         }
+        OwnMeshes.Wear(under, own);
     }
 
-    static List<(string id, Mesh mesh)> Meshes(RaftSkins skins)
+    static List<(string id, Mesh mesh)> Meshes(RaftSkins skins, OwnMeshes.Set own)
     {
         var made = new List<(string id, Mesh mesh)>();
         foreach (var (id, piece) in skins.skins)
@@ -192,6 +199,7 @@ public static class RaftMadeShown
             mesh.SetTriangles(piece.triangles, 0);
             mesh.RecalculateBounds();
             made.Add((id, mesh));
+            own.Add(mesh);
         }
         return made;
     }
@@ -222,6 +230,7 @@ public static class RaftMadeShown
             Object.Destroy(t.gameObject);
             Draw(look, boat);
             Rigged(look, boat);
+            boat.Gear.RailPeg.DrawAgain();
             return;
         }
     }

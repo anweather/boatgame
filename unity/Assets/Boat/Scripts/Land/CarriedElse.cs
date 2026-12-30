@@ -1,4 +1,4 @@
-// What the player has in both hands that is none of the loose things (the old one's chair in the hollow, -the-chair; and one's own breastbone in the city under the sea, -the-third-note, where nothing is in the hand): whoever keeps such a thing says here that this player's hands are full of it, how many metres a second one goes with it, and where each player's hands are on it, their own and a friend's; the sailor and the loose things ask. It may also pull at one's feet (Steps), sit one down and keep one sitting, put one's feet where no ground is (stands), move the eyes a little (eyes), and tie a thread round a wrist (Wears): the rope of the city above the clouds does (-hold-the-rope). Nobody having said anything, nothing is asked.
+// What the player has in both hands that is none of the loose things (the old one's chair in the hollow, -the-chair; and one's own breastbone in the city under the sea, -the-third-note, where nothing is in the hand): whoever keeps such a thing says here that this player's hands are full of it, how many metres a second one goes with it, and where each player's hands are on it, their own and a friend's; the sailor and the loose things ask. It may also pull at one's feet (Steps), sit one down and keep one sitting, put one's feet where no ground is (stands), move the eyes a little (eyes), and tie a thread round a wrist (Wears): the rope of the city above the clouds does (-hold-the-rope). A thing of this kind may also be in one hand only (Fills: the coal of -between-two). Nobody having said anything, nothing is asked.
 using UnityEngine;
 
 public sealed class CarriedElse
@@ -19,6 +19,14 @@ public sealed class CarriedElse
     public static readonly CarriedElse Now = new();
 
     public bool Both { get; private set; }
+
+    readonly bool[] one = new bool[2];
+
+    public bool In(int hand) => Both || one[hand];
+
+    public bool Any => Both || one[0] || one[1];
+
+    public void Fills(int hand, bool full) => one[hand] = full;
 
     float goes;
 
@@ -58,6 +66,7 @@ public sealed class CarriedElse
     public static void Forget()
     {
         Now.all.Clear();
+        Now.one[0] = Now.one[1] = false;
         Now.Unties();
     }
 

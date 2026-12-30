@@ -8,6 +8,7 @@ assembly Boat.Faces      Scripts/Faces/        faces
 assembly Boat.Climate    Scripts/Climate/      climate
 assembly Boat.Fire       Scripts/Fire/         fire
 assembly Boat.Wing       Scripts/Wing/         wing
+assembly Boat.Between    Scripts/Between/      between
 assembly Boat.Dark       Scripts/Dark/         dark
 assembly Boat.Light      Scripts/Light/        light
 assembly Boat.Leaves     Scripts/Leaves/       leaves
@@ -50,6 +51,7 @@ assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
+assembly Boat.BetweenShown Scripts/Between/Shown/ betweenshown
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands
 assembly Boat.Trade      Scripts/Asks/Drawn/   trade
 assembly Boat.Meteor      Scripts/Meteor/       meteor
@@ -68,6 +70,7 @@ place Scripts/City/CityChecks.cs Boat.Measure
 place Scripts/Net/Net*Test.cs    Boat.NetRuns
 place Scripts/Net/VoiceMeter.cs  Boat.NetRuns
 place Scripts/Legend/Drawn/ Boat.LegendDrawn
+place Scripts/Between/Shown/ Boat.BetweenShown
 place Scripts/Legend/Shown/ Boat.LegendShown
 place Scripts/City/Look/    Boat.CityLook
 place Scripts/City/Faces/   Boat.CityFaces

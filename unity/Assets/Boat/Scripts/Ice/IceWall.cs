@@ -42,6 +42,10 @@ public static class IceWall
 
     public static bool OverHorizon(Vector2 at, float eye) => Near(at) && Rises(at, eye, 0f, Tallest);
 
+    public static bool Mirrored(Vector2 at, float eye) => eye > MirroredFrom && OverHorizon(at, eye);
+
+    public const float MirroredFrom = 0.01f;
+
     public static bool MistOverHorizon(Vector2 at, float eye) => Near(at) && Rises(at, eye, IceMist.Foremost, IceMist.Highest);
 
     static bool Rises(Vector2 at, float eye, float before, float top) => Line - BayDeep - Ragged - before - at.y < Reach.OverHorizon(Mathf.Max(eye, 0f), top);

@@ -148,7 +148,7 @@ static class Program
                 for (int s = 0; s < 4 * 1200 && all.Any(a => a.set.BurningCount > 0); s++)
                 {
                     FireCrossTrial.GiveAll(all, wind, d);
-                    foreach (var a in all) a.fire.Step(0f, Bench.Sun, wind.magnitude);
+                    foreach (var a in all) a.fire.Step(new PatchAir(0f, Bench.Sun, wind));
                 }
                 return all.Count(StartingVillage.Lost) - 1;
             });
@@ -186,7 +186,7 @@ static class Program
             }
             double cross = Spent(400, () => pairs = FireCrossTrial.GiveAll(things, Vector3.right * Bench.Fresh, d));
             int burning = things.Sum(t => t.set.BurningCount);
-            double today = Spent(100, () => { foreach (var t in things) t.fire.Step(0f, Bench.Sun, Bench.Fresh); });
+            double today = Spent(100, () => { foreach (var t in things) t.fire.Step(new PatchAir(0f, Bench.Sun, Vector3.right * Bench.Fresh)); });
             Say($"| {name} | {burning} | {pairs} | {cross:0.00} ms | {today:0.00} ms |");
         }
     }

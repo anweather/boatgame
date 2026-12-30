@@ -59,7 +59,7 @@ public sealed class NewHomePeople : VillagePeople
         dawn = world - WalkedTime.Clock(hour) * (float)(PeopleSettings.Default.daySeconds / 24.0);
         RisingDeeds.TryRead(play.Deeds.Text, out deeds);
         var aboard = AboardInPlay.Instance;
-        came = aboard == null ? null : CameAshore.Of(aboard.Told, aboard.Ground, Islands.Instance.seed, World.InScene);
+        came = aboard == null ? null : CameAshore.Of(aboard.Told, aboard.Ground, GroundHere.Now.Seed, World.InScene);
         if (came != null) came.sea = () => aboard.Ground?.sea ?? 0f;
     }
 

@@ -62,6 +62,11 @@ public class EarPlaceTests
         var hut = Place(Hall(3.4f, 4f, Stuff.Thatch));
         Assert.That(hut.throughWalls, Is.GreaterThan(Place(Hall(3.4f, 4f, Stuff.Stone)).throughWalls * 1.25f));
         var door = Place(Hall(3.4f, 4f, Stuff.Thatch, true, 0.9f));
+        foreach (var into in new[] { hut, door })
+        {
+            Assert.That(into.inside, Is.GreaterThan(0.9f), "what tools/measure/land/hut.mjs asks of the ears in a hut");
+            Assert.That(into.throughWalls, Is.LessThan(0.9f));
+        }
         Assert.That(door.throughDoor, Is.GreaterThan(hut.throughDoor * 1.5f));
         Assert.That(door.door.y, Is.GreaterThan(0.95f));
     }

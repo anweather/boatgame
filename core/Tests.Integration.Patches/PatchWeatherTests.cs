@@ -26,6 +26,48 @@ public class PatchWeatherTests
         return $"{dry / n:P0} / {damp / n:P0} / {soaked / n:P0}";
     }
 
+    static float MinutesToDry(Patches set, Patches.Skin skin, Vector3 blows)
+    {
+        for (int i = skin.first; i < skin.End; i++) set.Wet(i, Wetness.Soaked);
+        var weather = new PatchWeather(set);
+        var air = new PatchAir(0f, 0f, blows);
+        int most = Mathf.RoundToInt(6f * 3600f / set.StepSeconds);
+        for (int s = 0; s < most; s++)
+        {
+            if (s % 40 == 0 && set.CountOf(i => set.WetnessOf(i) != Wetness.Dry, skin) == 0) return s * set.StepSeconds / 60f;
+            weather.Step(air);
+        }
+        return float.PositiveInfinity;
+    }
+
+    [Test]
+    public void ADeckASailAndAHutsWallDryInAFreshWindMoreThanThreeTimesAsSoonAsInACalm([Values("deck", "sail", "wall")] string what)
+    {
+        (Patches, Patches.Skin) Cut()
+        {
+            var set = what == "wall" ? BuildingPatches.Hut(HutPlan.Of(1, Vector3.zero, 30f, 0)) : BoatPatches.Ship();
+            return (set, what switch { "deck" => Named(set, "main deck"), "sail" => Named(set, ShipPlan.MainMast.name + ", the course"), _ => set.Skins.First(s => s.material.name == PatchMaterial.Wattle.name) });
+        }
+        var (calm, inCalm) = Cut();
+        var (windy, inWind) = Cut();
+        float still = MinutesToDry(calm, inCalm, Vector3.zero), blown = MinutesToDry(windy, inWind, new Vector3(6f, 0f, 8f));
+        TestContext.Out?.WriteLine($"a soaked {what} at night dries in {still:0} min in a calm, {blown:0} min in a wind of 10 m/s");
+        Assert.That(still / blown, Is.GreaterThan(3f));
+    }
+
+    [Test]
+    public void EveryThingWithPatchesIsHandedTheWindAsItBlowsAndNeverAsANumberOfItsOwn()
+    {
+        var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly;
+        bool Holds(System.Type t) => t.GetFields(flags).Any(f => f.FieldType == typeof(PatchFire) || f.FieldType == typeof(PatchWeather)) || t == typeof(PatchFire) || t == typeof(PatchWeather);
+        var things = new[] { typeof(PatchFire).Assembly, typeof(BoatFire).Assembly }.Distinct().SelectMany(a => a.GetTypes()).Where(Holds).ToList();
+        Assert.That(things, Is.SupersetOf(new[] { typeof(PatchFire), typeof(PatchWeather), typeof(BoatFire) }));
+        var bare = things.SelectMany(t => t.GetMethods(flags)).Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(float) && p.Name == "wind")).Select(m => $"{m.DeclaringType.Name}.{m.Name}");
+        Assert.That(bare, Is.Empty);
+        Assert.That(typeof(PatchAir).GetConstructors().Single().GetParameters().Single(p => p.Name == "wind").ParameterType, Is.EqualTo(typeof(Vector3)));
+        Assert.That(new PatchAir(0f, 0f, new Vector3(3f, 0f, 4f)).wind, Is.EqualTo(5f));
+    }
+
     [Test, Category("Long")]
     public void TheShipAnHourInRainThenAnHourOfSunAndAFreshWind()
     {
@@ -49,7 +91,7 @@ public class PatchWeatherTests
             }
             if (min == 60) soakedAt60 = open.Sum(s => set.CountOf(i => set.WetnessOf(i) == Wetness.Soaked, s));
             if (min == 120) break;
-            for (int s = 0; s < stepsAMinute; s++) weather.Step(min < 60 ? 1f : 0f, min < 60 ? 0f : 1f, 9f);
+            for (int s = 0; s < stepsAMinute; s++) weather.Step(new PatchAir(min < 60 ? 1f : 0f, min < 60 ? 0f : 1f, Vector3.right * 9f));
         }
         Assert.AreEqual(underSky, soakedAt60, "after the hour's rain, every patch under the sky soaked");
         Assert.AreEqual(0, lower.Sum(s => set.CountOf(i => set.WetnessOf(i) != Wetness.Dry, s)), "the lower deck dry again (rain reached it only through the hatch)");
@@ -78,7 +120,7 @@ public class PatchWeatherTests
             for (int t = 0; t < ticks; t++) boat.Tick();
             heel = Mathf.Max(heel, boat.Heel);
             weather.SoakUnder(WaterAt);
-            weather.Step(0f, 0.5f, wind);
+            weather.Step(new PatchAir(0f, 0.5f, Vector3.right * wind));
         }
         var port = Named(set, "the dugout, port side");
         var starboard = Named(set, "the dugout, starboard side");
@@ -175,10 +217,10 @@ public class PatchWeatherTests
         var saved = PatchPack.SaveText(set);
         for (int i = 0; i < set.Count; i++)
             if (set.SkinOf(i) != lower) set.Put(i, burnt);
-        weather.Step(1f, 0f, 0f);
+        weather.Step(new PatchAir(1f, 0f, Vector3.zero));
         Assert.AreEqual(lower.Count, set.CountOf(weather.OpenToRain, lower), "with everything over it burnt through, the whole lower deck is open to the sky");
         Assert.IsNull(PatchPack.Load(set, saved));
-        weather.Step(1f, 0f, 0f);
+        weather.Step(new PatchAir(1f, 0f, Vector3.zero));
         Assert.AreEqual(under, set.CountOf(i => !weather.OpenToRain(i), lower), "loaded whole again, the decks above keep the rain off it again");
         TestContext.Out?.WriteLine($"the ship: {weather.Roofs} of her {set.Count} patches keep the rain off another, {weather.Covers} pairs; {under} of the lower deck's {lower.Count} under them");
     }
@@ -194,7 +236,7 @@ public class PatchWeatherTests
         float damp = float.NaN, soaked = float.NaN;
         for (int s = 0; s < 4 * 3600 && float.IsNaN(soaked); s++)
         {
-            weather.Step(1f, 0f, 0f);
+            weather.Step(new PatchAir(1f, 0f, Vector3.zero));
             if (float.IsNaN(damp) && set.WetnessOf(i) == Wetness.Damp) damp = (float)set.Seconds;
             if (set.WetnessOf(i) == Wetness.Soaked) soaked = (float)set.Seconds;
         }
@@ -203,7 +245,7 @@ public class PatchWeatherTests
         Assert.AreEqual(set.Rules[PatchRule.RainDamps] + set.Rules[PatchRule.RainSoaks], soaked, 0.5f);
         for (int s = 0; s < 4 * 600; s++)
         {
-            weather.Step(0f, 1f, 9f);
+            weather.Step(new PatchAir(0f, 1f, Vector3.right * 9f));
             if (s % 40 == 0) set.Wet(i, Wetness.Soaked);
         }
         Assert.AreEqual(Wetness.Soaked, set.WetnessOf(i), "wetted every ten seconds, it does not dry");

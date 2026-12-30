@@ -40,7 +40,7 @@ public sealed class FrameTally
         garbage = new Garbage { heapWas = System.GC.GetTotalMemory(false), threadFrom = System.GC.GetAllocatedBytesForCurrentThread(), collectionsFrom = System.GC.CollectionCount(0) };
         begunThisFrame = true;
         counts.Begin();
-        FramePhases.Install();
+        FramePhases.Now.Install();
         hitches.Begin();
         began = GameClock.RealSeconds;
         garbage.collectionsWas = System.GC.CollectionCount(0);

@@ -124,10 +124,15 @@ Shader "Boat/Whale"
                 return marks;
             }
 
+            float NetTurns(float rate)
+            {
+                return 10.0 * EffectTurns(rate * 0.1);
+            }
+
             float LightNet(float2 xz, float time)
             {
-                float2 a = xz * 0.62 + float2(0.31, -0.17) * time, b = float2(xz.y, -xz.x) * 0.83 + float2(-0.23, 0.29) * time;
-                float2 bent = float2(sin(a.y * 2.1 + time * 0.9) + sin(b.x * 1.3), sin(a.x * 1.9 - time * 0.8) + sin(b.y * 1.7)) * 0.42;
+                float2 a = xz * 0.62 + float2(NetTurns(0.31), -NetTurns(0.17)) * time, b = float2(xz.y, -xz.x) * 0.83 + float2(-NetTurns(0.23), NetTurns(0.29)) * time;
+                float2 bent = float2(sin(a.y * 2.1 + time * EffectTurns(0.9)) + sin(b.x * 1.3), sin(a.x * 1.9 - time * EffectTurns(0.8)) + sin(b.y * 1.7)) * 0.42;
                 a += bent;
                 b += bent.yx * 0.7;
                 float one = 1.0 - abs(sin(a.x * 2.6) * sin(a.y * 2.6 + a.x)), two = 1.0 - abs(sin(b.x * 3.1 + b.y) * sin(b.y * 2.7));

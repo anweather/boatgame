@@ -11,12 +11,14 @@ public class EveryWorldStartsTests
 {
     public const int Worlds = 200, Day = 3;
 
+    static readonly ParallelOptions fewerThanTheSharedWorldKeeps = new() { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, IslandWorld.SeedsKept / 2) };
+
     static readonly int[] few = { 1, 4, 5, 8, 10, 13, 15, 18, 21, 26, 30, 33, 34, 35, 38, 62, 71, 120, 167, 200 };
 
     static void EachIsWhole(IEnumerable<int> worlds, Func<StartedWorld, IEnumerable<string>> faults)
     {
         var bad = new ConcurrentDictionary<int, List<string>>();
-        Parallel.ForEach(worlds, seed =>
+        Parallel.ForEach(worlds, fewerThanTheSharedWorldKeeps, seed =>
         {
             List<string> found;
             try

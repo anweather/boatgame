@@ -16,10 +16,8 @@ public static class CommandLine
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue, float bare = 1f)
     {
-        int at = System.Array.IndexOf(args, flag);
-        if (at < 0) return off;
-        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return bare;
-        return System.Math.Min(System.Math.Max(0f, s), most);
+        if (System.Array.IndexOf(args, flag) is not (>= 0 and var at)) return off;
+        return at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s) ? bare : System.Math.Min(System.Math.Max(0f, s), most);
     }
 
     public static readonly CommandSwitch[] Switches =
@@ -27,6 +25,7 @@ public static class CommandLine
         new("-a-lamp-with-a-lid", "land", "off: no lidded lamp stands on the dock's piles, and none hangs in a window"),
         new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
+        new("-asks-that-send", "asks", "off: home's board asks only for things to be brought and parcels carried; on, for an island's shore drawn on the crew's chart too, and an island nobody has seen (it needs -trade and -home-village-made; the words need -talk, the questions -somebody-knows; #1569)"),
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
         new("-all-looks", "world", "on (D65): every look of the sky and the sea at the strength it was judged at; -not all-looks: the sky and the sea of before"),
         new("-dinosaurs", "legend", "on (D66); -not dinosaurs: the island of dinosaurs is a jungle with nobody in it, and no tree there is stripped"),
@@ -34,6 +33,7 @@ public static class CommandLine
         new("-all-new", "world", "on (D66) in a player's build: each new part as if its switch had been typed (AllNew); -not and a name leaves one out; off in the Editor and in the core's tests"),
         new("-beach", "sea", "on (D66); -not beach: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
         new("-fire-in-a-pot", "land", "off: the villagers alone carry the village's fire over the sea, and the first fire on the new shore is whole at once; with -everybody-aboard and -new-home: the crew may hold it, breathe on it and hand it on, and the first fire takes its time", "#1744"),
+        new("-between-two", "betweenshown", "off: no coal lies ready to be carried by hand to a cold beacon at home, and no long mast in the palms", "#1782"),
         new("-beach-fire", "land", "off: no fire can be made on a beach", "#1662"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
@@ -142,6 +142,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-sleeping-hill", "city", "off: no sleeping hill stands anywhere, and the city in the cave stands alone in the sea; on, three stand, the greatest over the city if that is on (near after it: at its near place; beach: one begins on its beach; near-beach: both)"),
+        new("-find-the-way", "boatplan", "off: no rail round the raft and no peg for it, no foam line, blue or combed weed at a stream, no green under an island's cloud, the swell as it was; on, the signs one finds a way by (#129)"),
         new("-first-lamp", "landplan", "on (D66); -not first-lamp: no lamp hangs at the camp somebody left on the island one wakes on (with -cay-made; hung on the raft's pole with -raft-made and -trade)"),
         new("-first-day-waits", "world", "on (D66); -not first-day-waits: in a new game the sun goes on while the raft is built, and the first crossing lies in the dark"),
         new("-hollow", "city", "off: the city in the cave stands nowhere"),
@@ -168,6 +169,7 @@ public static class CommandLine
         new("-join-code", "net", "unset: no join"),
         new("-leaf-light", "world", "on (D65); -not leaf-light: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1)"),
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
+        new("-gravel-streams", "landplan", "off: a stream on an island made land first is a blue stain in the grass (on, with -land-first: inland it runs clear and shallow over pale gravel, with gravel beside it and the grass coming in from the edges; nothing of the land, the shore or the city moves)", "#1819"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
         new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),
@@ -381,7 +383,7 @@ public static class CommandLine
         new("-hear-of-the-cities", "crossing", "off: nobody at home has a sign of the three far cities; on, each has a first sign in home's waters, one on the islands half way and one within sight, worked out from where it stands (it needs -made-islands and -somebody-knows; the words need -talk)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
-        new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),
+        new("-valley-coast", "landplan", "off: the valley isle nearly a square, as its file has it (on: its shore in bays and capes; the valley and its places stay where they are, #1720)"), new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),
         new("-tour-from", "measure", "unset: 0"),
         new("-tour-lower-sail", "measure", "unset: the sail kept up"),
         new("-tour-post", "measure", "unset: the tour's own post"),

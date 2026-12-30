@@ -9,11 +9,12 @@ import { root, turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), from = join(root, 'core/Experiments/ChallengesForTwo'), page = (f) => readFileSync(join(here, 'page', f), 'utf8');
 export const Asked = ['AllFifteen', 'Challenge:Steps,Wants,Shows,Ground,Swell,Darkness,Spot,Drift,Restful,Along,two,sounds,said,saidTimes,clock,done,doneAt,slips', 'Body', 'Shown', 'Wish', 'SunPlate:Lid'];
+export const Beside = readdirSync(from).filter((f) => f.endsWith('.cs') && f !== 'Program.cs').flatMap((f) => ['--with', join(from, f)]);
 
 export function rules() {
   dotnet();
-  const to = join(mkdtempSync(join(tmpdir(), 'two-')), 'rules.js'), files = readdirSync(from).filter((f) => f.endsWith('.cs') && f !== 'Program.cs').flatMap((f) => ['--with', join(from, f)]);
-  const said = spawnSync('dotnet', [turner(), root, to, ...Asked, ...files], { encoding: 'utf8', maxBuffer: 1e8 }), told = JSON.parse(said.stdout || '{}');
+  const to = join(mkdtempSync(join(tmpdir(), 'two-')), 'rules.js');
+  const said = spawnSync('dotnet', [turner(), root, to, ...Asked, ...Beside], { encoding: 'utf8', maxBuffer: 1e8 }), told = JSON.parse(said.stdout || '{}');
   if (!told.fine) throw new Error(`not turned:\n  ${(told.refused ?? [said.stderr]).join('\n  ')}`);
   const text = readFileSync(to, 'utf8');
   rmSync(dirname(to), { recursive: true });

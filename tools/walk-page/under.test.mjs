@@ -67,7 +67,7 @@ test('one swims along till one looks down, then goes down as the game says and r
   goes(2, { ahead: 1 });
   assert.equal(diver.dives, false);
   goes(6, down);
-  const wanted = SailorSums$.SwimDown((1.2 * 180) / Math.PI, 1, 1.2, 1, 1, false) * 6;
+  const wanted = SailorSums$.SwimDown((1.2 * 180) / Math.PI, 1, 1.2, 1, 1, false, 0.3, 0.3) * 6;
   assert.ok(Math.abs(diver.deep - wanted) < 0.4, `${diver.deep} for ${wanted}`);
   const was = diver.deep;
   goes(3, {});

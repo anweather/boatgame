@@ -86,7 +86,7 @@ public class ViewTaker : MonoBehaviour
             yield break;
         }
         float waitFrom = GameClock.Time;
-        while ((!PlaceReady || Islands.Instance == null || !theSky.Here || !theSea.Here || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
+        while ((!PlaceReady || GroundHere.Now == null || !theSky.Here || !theSea.Here || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
         var hud = FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
         var meter = FindFirstObjectByType<FrameMeter>();
@@ -227,8 +227,8 @@ public class ViewTaker : MonoBehaviour
         while (FarShapes.Instance != null && !FarShapes.Instance.Ready && GameClock.Time < until) yield return null;
         bool farMade = FarShapes.Instance == null || FarShapes.Instance.Ready;
         until = GameClock.Time + 60f;
-        while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
-        bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
+        while (GroundHere.Now != null && !GroundHere.Now.Ready && GameClock.Time < until) yield return null;
+        bool islandsMade = GroundHere.Now == null || GroundHere.Now.Ready;
         if (theSea.InScene != null) theSea.InScene.LookAfresh();
         if (w.held != null) w.held.Again();
         if (SeaFoam.Instance != null && v.storm) yield return FoamRunUp(held);
@@ -597,7 +597,7 @@ public class ViewTaker : MonoBehaviour
                     bool stowed = w.raft.Stowed;
                     var laid = village.DockHead + way * 60f;
                     var laidTurned = Quaternion.LookRotation(way, Vector3.up);
-                    rafts.Lay(w.raft, laid, laidTurned);
+                    w.raft.Afloat.LayAt(laid, laidTurned);
                     if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
                     if (!v.Rocks) w.held = ViewHeld.Hold(w.raft, laid, laidTurned.eulerAngles.y, stowed);
                     w.eye = w.raft.transform.position - way * 1.6f;
@@ -610,7 +610,7 @@ public class ViewTaker : MonoBehaviour
                     var rafts = OwnRafts.Instance;
                     if (rafts == null || rafts.rafts.Length == 0) { why = "no spare raft"; return false; }
                     w.raft = rafts.rafts[0];
-                    rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
+                    w.raft.Afloat.LayAt(village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
                     if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
                     var frame = w.raft.transform.Find("Look") ?? w.raft.transform;
                     w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));

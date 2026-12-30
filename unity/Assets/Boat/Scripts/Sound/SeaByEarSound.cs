@@ -154,7 +154,7 @@ public class SeaByEarSound : MonoBehaviour
 
     static float Ashore(Vector3 eye, Sea sea)
     {
-        var isles = Islands.Instance;
+        var isles = GroundHere.Now;
         return SeaRecipes.Ashore(isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f);
     }
 

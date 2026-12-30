@@ -5,12 +5,12 @@ using System.IO.Compression;
 using System.Linq;
 using UnityEngine;
 
-// Shapes written small and read again the same, for a town kept in a file (TownKept): a corner's place on a lattice a millimetre apart said by how far it lies from the one before, so a thing laid twice reads the same twice; its normal in eight bits by what differs from its own face's or from the one before; a triangle by which corners it uses for the first time; each kind of number in a row of its own and the whole deflated. Looks are said by number.
+// Shapes written small and read again the same, for a town kept in a file (TownKept): a corner's place on a lattice a millimetre apart said by how far it lies from the one before, or for the last corner of a flat face of four from where the other three put it, so a thing laid twice reads the same twice; its normal in eight bits by what differs from its own face's or from the one before; a triangle by which corners it uses for the first time; each kind of number in a row of its own and the whole deflated. Looks are said by number.
 public sealed class TownPacked
 {
     public const float Fine = 0.001f, Coarse = 0.002f;
-    const int Rows = 12, Places = 0, Turns = 6, Corners = 9, Paints = 10, Said = 11;
-    const int Before = 0, OfFace = 1, OfFaceTurned = 2, None = 3;
+    const int Rows = 15, Places = 0, Turns = 6, Corners = 9, Paints = 10, Said = 14;
+    const int Before = 0, OfFace = 1, OfFaceTurned = 2, None = 3, OfRound = 4, OfRoundTurned = 5;
 
     readonly MemoryStream[] rows = Enumerable.Range(0, Rows).Select(_ => new MemoryStream()).ToArray();
 
@@ -26,6 +26,12 @@ public sealed class TownPacked
             v >>= 7;
         }
         to.WriteByte((byte)v);
+    }
+
+    void Parted(int row, uint v)
+    {
+        rows[row].WriteByte((byte)v);
+        Number(rows[row + 1], v >> 8);
     }
 
     public void Say(int v) => Number(rows[Said], Zig(v));
@@ -71,56 +77,118 @@ public sealed class TownPacked
         Say(from.Count);
         Say(apart == Fine ? 0 : 1);
         var at = new int[from.Count * 3];
+        var fourth = Fourths(used, from.Count);
         for (int i = 0; i < from.Count; i++)
         {
             var p = corners[from[i]];
             (at[i * 3], at[i * 3 + 1], at[i * 3 + 2]) = (Lattice(p.x, apart), Lattice(p.y, apart), Lattice(p.z, apart));
             for (int k = 0; k < 3; k++)
             {
-                uint z = Zig(at[i * 3 + k] - (i == 0 ? 0 : at[i * 3 - 3 + k]));
+                uint z = Zig(at[i * 3 + k] - Fourth(at, fourth, i, 3, k));
                 if (z >= 1 << 24) throw new InvalidDataException("a corner too far from the one before");
-                rows[Places + k * 2].WriteByte((byte)z);
-                Number(rows[Places + k * 2 + 1], z >> 8);
+                Parted(Places + k * 2, z);
             }
         }
         if (normals != null) Normals(from.Select(v => normals[v]).ToArray(), at, used);
         else Say(None);
         Say(uvs != null && uvs.Count > 0 ? 1 : 0);
         if (uvs == null || uvs.Count == 0) return;
-        int u0 = 0, v0 = 0;
-        foreach (int i in from)
+        var painted = new int[from.Count * 2];
+        for (int i = 0; i < from.Count; i++)
         {
-            var uv = i < uvs.Count ? uvs[i] : Vector2.zero;
-            int u = (int)Math.Round(uv.x * 4096.0), v = (int)Math.Round(uv.y * 4096.0);
-            Number(rows[Paints], Zig(u - u0));
-            Number(rows[Paints], Zig(v - v0));
-            (u0, v0) = (u, v);
+            var uv = from[i] < uvs.Count ? uvs[from[i]] : Vector2.zero;
+            (painted[i * 2], painted[i * 2 + 1]) = ((int)Math.Round(uv.x * 4096.0), (int)Math.Round(uv.y * 4096.0));
+            for (int k = 0; k < 2; k++) Parted(Paints + k * 2, Zig(painted[i * 2 + k] - Fourth(painted, fourth, i, 2, k)));
         }
+    }
+
+    static int[] Fourths(int[] triangles, int corners)
+    {
+        var fourth = new int[corners * 3];
+        var lastIn = new int[corners];
+        int seen = 0;
+        for (int t = 0; t + 2 < triangles.Length; t += 3)
+        {
+            int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2], last = Math.Max(a, Math.Max(b, c));
+            if (last == seen && t >= 3)
+            {
+                var (one, other) = a == last ? (b, c) : b == last ? (a, c) : (a, b);
+                int across = one == other || one == last || other == last ? -1 : Across(triangles, lastIn[one] - 1, one, other);
+                if (across < 0 && one != other && other != last) across = Across(triangles, lastIn[other] - 1, one, other);
+                if (across >= 0) (fourth[last * 3], fourth[last * 3 + 1], fourth[last * 3 + 2]) = (one + 1, other + 1, across + 1);
+            }
+            seen = Math.Max(seen, last + 1);
+            lastIn[a] = lastIn[b] = lastIn[c] = t + 1;
+        }
+        return fourth;
+    }
+
+    static int Across(int[] triangles, int t, int one, int other)
+    {
+        int across = -1, held = 0;
+        for (int k = t; k < t + 3; k++)
+        {
+            int v = triangles[k];
+            if (v == one || v == other) held++;
+            else across = v;
+        }
+        return held == 2 ? across : -1;
+    }
+
+    static int Fourth(int[] said, int[] fourth, int i, int wide, int k)
+    {
+        int one = fourth[i * 3];
+        if (one == 0) return i == 0 ? 0 : said[(i - 1) * wide + k];
+        return said[(one - 1) * wide + k] + said[(fourth[i * 3 + 1] - 1) * wide + k] - said[(fourth[i * 3 + 2] - 1) * wide + k];
     }
 
     void Normals(Vector3[] normals, int[] at, int[] triangles)
     {
         var turned = new int[normals.Length * 3];
         for (int i = 0; i < normals.Length; i++) (turned[i * 3], turned[i * 3 + 1], turned[i * 3 + 2]) = (Eighth(normals[i].x), Eighth(normals[i].y), Eighth(normals[i].z));
-        var faces = Faces(at, triangles, normals.Length);
+        sbyte[] flat = Faces(at, triangles, normals.Length), round = Rounds(at, triangles, normals.Length);
         long best = long.MaxValue;
         int way = Before;
-        foreach (int w in new[] { OfFace, OfFaceTurned, Before })
+        foreach (int w in new[] { OfFace, OfFaceTurned, Before, OfRound, OfRoundTurned })
         {
+            var faces = w is OfRound or OfRoundTurned ? round : flat;
             long far = 0;
             for (int i = 0; i < turned.Length; i++) far += Math.Min(24, Math.Abs(turned[i] - Guessed(w, faces, turned, i)));
             if (far < best) (best, way) = (far, w);
         }
         Say(way);
-        for (int i = 0; i < turned.Length; i++) rows[Turns + i % 3].WriteByte((byte)Zig((sbyte)(turned[i] - Guessed(way, faces, turned, i))));
+        var of = way is OfRound or OfRoundTurned ? round : flat;
+        for (int i = 0; i < turned.Length; i++) rows[Turns + i % 3].WriteByte((byte)Zig((sbyte)(turned[i] - Guessed(way, of, turned, i))));
     }
 
     static int Guessed(int way, sbyte[] faces, int[] turned, int i) => way switch
     {
-        OfFace => faces[i],
-        OfFaceTurned => -faces[i],
+        OfFace or OfRound => faces[i],
+        OfFaceTurned or OfRoundTurned => -faces[i],
         _ => i < 3 ? 0 : turned[i - 3],
     };
+
+    static sbyte[] Rounds(int[] at, int[] triangles, int corners)
+    {
+        var sum = new long[corners * 3];
+        for (int t = 0; t + 2 < triangles.Length; t += 3)
+        {
+            int a = triangles[t] * 3, b = triangles[t + 1] * 3, c = triangles[t + 2] * 3;
+            long ux = at[b] - at[a], uy = at[b + 1] - at[a + 1], uz = at[b + 2] - at[a + 2], vx = at[c] - at[a], vy = at[c + 1] - at[a + 1], vz = at[c + 2] - at[a + 2];
+            long x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+            sum[a] += x; sum[a + 1] += y; sum[a + 2] += z;
+            sum[b] += x; sum[b + 1] += y; sum[b + 2] += z;
+            sum[c] += x; sum[c + 1] += y; sum[c + 2] += z;
+        }
+        var rounds = new sbyte[corners * 3];
+        for (int i = 0; i < rounds.Length; i += 3)
+        {
+            double x = sum[i], y = sum[i + 1], z = sum[i + 2], long_ = Math.Sqrt(x * x + y * y + z * z);
+            if (long_ < 1e-9) long_ = 1.0;
+            (rounds[i], rounds[i + 1], rounds[i + 2]) = ((sbyte)Math.Round(x / long_ * 127.0), (sbyte)Math.Round(y / long_ * 127.0), (sbyte)Math.Round(z / long_ * 127.0));
+        }
+        return rounds;
+    }
 
     static sbyte[] Faces(int[] at, int[] triangles, int corners)
     {
@@ -158,13 +226,19 @@ public sealed class TownPacked
         var to = new MemoryStream();
         using (var w = new BinaryWriter(to))
         {
+            var small = rows.Select(Small).ToArray();
             foreach (var r in rows) w.Write((int)r.Length);
-            using var small = new MemoryStream();
-            using (var d = new DeflateStream(small, System.IO.Compression.CompressionLevel.Optimal, true))
-                foreach (var r in rows) r.WriteTo(d);
-            w.Write(small.ToArray());
+            foreach (var r in small) w.Write(r.Length);
+            foreach (var r in small) w.Write(r);
         }
         return to.ToArray();
+    }
+
+    static byte[] Small(MemoryStream row)
+    {
+        using var small = new MemoryStream();
+        using (var d = new DeflateStream(small, System.IO.Compression.CompressionLevel.Optimal, true)) row.WriteTo(d);
+        return small.ToArray();
     }
 
     public sealed class Read
@@ -172,7 +246,7 @@ public sealed class TownPacked
         readonly byte[] all;
         readonly int[] at = new int[Rows];
 
-        public Read(byte[] file, int from, int long_)
+        public Read(byte[] file, int from)
         {
             int total = 0;
             for (int i = 0; i < Rows; i++)
@@ -181,12 +255,17 @@ public sealed class TownPacked
                 total += BitConverter.ToInt32(file, from + i * 4);
             }
             all = new byte[total];
-            using var d = new DeflateStream(new MemoryStream(file, from + Rows * 4, long_ - Rows * 4, false), CompressionMode.Decompress);
-            for (int read = 0; read < total;)
+            for (int i = 0, small = from + Rows * 8; i < Rows; i++)
             {
-                int n = d.Read(all, read, total - read);
-                if (n <= 0) throw new EndOfStreamException();
-                read += n;
+                int its = BitConverter.ToInt32(file, from + (Rows + i) * 4), end = i + 1 < Rows ? at[i + 1] : total;
+                using var d = new DeflateStream(new MemoryStream(file, small, its, false), CompressionMode.Decompress);
+                for (int read = at[i]; read < end;)
+                {
+                    int n = d.Read(all, read, end - read);
+                    if (n <= 0) throw new EndOfStreamException();
+                    read += n;
+                }
+                small += its;
             }
         }
 
@@ -235,25 +314,23 @@ public sealed class TownPacked
             float apart = Int() == 0 ? Fine : Coarse;
             var placed = new int[count * 3];
             corners = new Vector3[count];
+            var fourth = Fourths(triangles, count);
             for (int k = 0; k < 3; k++)
             {
-                int p = at[Places + k * 2], was = 0;
-                for (int i = k; i < placed.Length; i += 3) placed[i] = was += Zag(all[p++] | Number(Places + k * 2 + 1) << 8);
+                int p = at[Places + k * 2];
+                for (int i = 0; i < count; i++) placed[i * 3 + k] = Fourth(placed, fourth, i, 3, k) + Zag(all[p++] | Number(Places + k * 2 + 1) << 8);
                 at[Places + k * 2] = p;
             }
             for (int i = 0, k = 0; i < count; i++, k += 3) corners[i] = new Vector3(placed[k] * apart, placed[k + 1] * apart, placed[k + 2] * apart);
             int way = Int();
             normals = way == None ? null : new Vector3[count];
-            if (way != None) Normals(way, way == Before ? null : Faces(placed, triangles, count), normals);
+            if (way != None) Normals(way, way == Before ? null : way is OfRound or OfRoundTurned ? Rounds(placed, triangles, count) : Faces(placed, triangles, count), normals);
             uvs = Int() == 0 ? null : new Vector2[count];
             if (uvs == null) return;
-            int u = 0, v = 0;
-            for (int i = 0; i < count; i++)
-            {
-                u += Zag(Number(Paints));
-                v += Zag(Number(Paints));
-                uvs[i] = new Vector2(u / 4096f, v / 4096f);
-            }
+            var painted = new int[count * 2];
+            for (int k = 0; k < 2; k++)
+                for (int i = 0; i < count; i++) painted[i * 2 + k] = Fourth(painted, fourth, i, 2, k) + Zag(all[at[Paints + k * 2]++] | Number(Paints + k * 2 + 1) << 8);
+            for (int i = 0; i < count; i++) uvs[i] = new Vector2(painted[i * 2] / 4096f, painted[i * 2 + 1] / 4096f);
         }
 
         void Normals(int way, sbyte[] faces, Vector3[] normals)
@@ -261,8 +338,8 @@ public sealed class TownPacked
             int x = 0, y = 0, z = 0, px = at[Turns], py = at[Turns + 1], pz = at[Turns + 2];
             for (int i = 0, k = 0; i < normals.Length; i++, k += 3)
             {
-                if (way == OfFace) (x, y, z) = (faces[k], faces[k + 1], faces[k + 2]);
-                else if (way == OfFaceTurned) (x, y, z) = (-faces[k], -faces[k + 1], -faces[k + 2]);
+                if (way is OfFace or OfRound) (x, y, z) = (faces[k], faces[k + 1], faces[k + 2]);
+                else if (way is OfFaceTurned or OfRoundTurned) (x, y, z) = (-faces[k], -faces[k + 1], -faces[k + 2]);
                 x = (sbyte)(x + Zag(all[px++]));
                 y = (sbyte)(y + Zag(all[py++]));
                 z = (sbyte)(z + Zag(all[pz++]));

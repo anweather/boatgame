@@ -76,8 +76,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var b in boats.Values) Gone(b.drawn);
         Gone(lid);
         Gone(ashes);
-        Village.Lid = 0f;
-        Village.InFog = false;
+        Village.Weathers(0f, false);
     }
 
     void Update()
@@ -99,8 +98,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         float put = state.Put(HomeStorm.Fire);
         lid.gameObject.SetActive(put > 0.5f && !state.Any);
         ashes.gameObject.SetActive(put > 0.5f && state.Any);
-        Village.Lid = put;
-        Village.InFog = alive.weather != null && alive.weather.sky.Foggy(t);
+        Village.Weathers(put, alive.weather != null && alive.weather.sky.Foggy(t));
         if (put > 0.5f && alive.weather != null && alive.weather.sky.Wet(t) && GameClock.Reached(nextHiss) && Village.Instance != null)
         {
             nextHiss = GameClock.Next(HissEvery);
@@ -123,8 +121,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var j in joined) Shows(j, !on && !apart);
         Shows(lid, false);
         if (!on) Shows(ashes, false);
-        Village.Lid = 0f;
-        Village.InFog = false;
+        Village.Weathers(0f, false);
     }
 
     public void AshesBlown() => Shows(ashes, false);

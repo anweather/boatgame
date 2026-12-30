@@ -31,7 +31,7 @@ public sealed class WarmAhead : MonoBehaviour
     bool darkBatch;
     float playedFrom = float.NaN;
 
-    static bool Dark => Castaway.Instance is { Begun: true, Waiting: true };
+    static bool Dark => Castaway.HasBegun && Castaway.Instance.Waiting;
 
     public static string Kind => $"{Application.platform}-{SystemInfo.graphicsDeviceType}";
 
@@ -71,7 +71,7 @@ public sealed class WarmAhead : MonoBehaviour
         DontDestroyOnLoad(go);
         var warm = go.AddComponent<WarmAhead>();
         foreach (string f in files) warm.unread.Enqueue(f);
-        FramePhases.Install(true);
+        FramePhases.Now.Install(true);
         if (DriverTextsTaken.Takes) warm.AllAtOnce();
     }
 
@@ -88,7 +88,7 @@ public sealed class WarmAhead : MonoBehaviour
         if (!Dark) DriverTextsFed.Now.Gently();
         if (unread.Count > 0) ReadOn();
         if (batch > 0) Follow();
-        else pace.Quiet(FramePhases.Ms);
+        else pace.Quiet(FramePhases.Now.Ms);
         if (batch == 0) Next();
         TellTheDark();
     }
@@ -121,7 +121,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Follow()
     {
-        if (!darkBatch) beyond = System.Math.Max(beyond, pace.Beyond(FramePhases.Ms));
+        if (!darkBatch) beyond = System.Math.Max(beyond, pace.Beyond(FramePhases.Now.Ms));
         if (!making.IsCompleted) return;
         making.Complete();
         if (!darkBatch) pace.Took(System.Math.Max(held, beyond), batch, WarmPace.FrameMs);
@@ -192,7 +192,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Takes()
     {
-        if (Castaway.Instance is not { Begun: true, Waiting: false }) return;
+        if (Dark || !Castaway.HasBegun) return;
         if (float.IsNaN(playedFrom)) playedFrom = GameClock.RealSeconds;
         if (GameClock.RealSeconds - playedFrom < TakesFor) return;
         DriverTextsTaken.Now.Write();

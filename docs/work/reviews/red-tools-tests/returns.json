@@ -1,0 +1,10 @@
+{
+ "brief": 549,
+ "branch": "bugfix/five-red-tools-tests",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/red-tools-tests/from-below-march-and-page.jpg", "docs/work/reviews/red-tools-tests/storm-on-the-page.jpg", "docs/work/reviews/red-tools-tests/bench-two-ways-from-below.jpg"],
+ "wrong": ["the page's clouds may take long to open on Windows: up to 56 s to compile the storm from below here, four at once; not timed on a PC", "a shower's rim thins out against the sky: red on develop too, skipped where the shader compiler is missing", "the sky bench draws a broken sky from below with stripes by its cloud pass; whether the game does is not known"],
+ "next": ["look at a half-clouded sky in the game for the stripes", "decide about the shower's rim: the sky or the test", "time the page's clouds on the PC", "bring back the ashore bench's counts by night (da2b2848a) or take them out of the study"],
+ "ask": null
+}

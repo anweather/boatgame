@@ -41,7 +41,7 @@ public class CityStay : MonoBehaviour
             float ahead = Vector3.Dot(toPost, along), aside = Vector3.ProjectOnPlane(toPost - along * ahead, Vector3.up).magnitude;
             float reach = Mathf.Sqrt(Mathf.Max(0f, (BoatAfloat.PainterReach - SlidWithin) * (BoatAfloat.PainterReach - SlidWithin) - aside * aside));
             var shift = along * (ahead - Mathf.Sign(ahead) * Mathf.Min(Mathf.Abs(ahead), reach));
-            OwnRafts.Instance.Lay(b, b.transform.position + shift, b.transform.rotation);
+            b.Afloat.LayAt(b.transform.position + shift, b.transform.rotation);
             yield return MeasurerWait.Game(1f);
             float was = off;
             off = (post.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude;
@@ -170,7 +170,7 @@ public class CityStay : MonoBehaviour
         else
         {
             float ready = GameClock.Time + ReadyWithin;
-            while (GameClock.Time < ready && (Sailor.Mine == null || Islands.Instance == null || !Islands.Instance.Ready || Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
+            while (GameClock.Time < ready && (Sailor.Mine == null || GroundHere.Now == null || !GroundHere.Now.Ready || !Castaway.MaySkip)) yield return null;
             yield return MeasurerWait.Game(3f);
         }
         var menu = FindAnyObjectByType<PauseMenu>();

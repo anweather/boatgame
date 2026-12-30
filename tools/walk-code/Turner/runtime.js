@@ -185,6 +185,25 @@ const $trim = (s, all, before = true, after = true) => {
   while (after && to > from && out(s.charCodeAt(to - 1))) to--;
   return s.slice(from, to);
 };
+const $h64 = { h: 0, l: 0 };
+const $high = (a, b) => {
+  const c = a & 65535, d = a >>> 16, e = b & 65535, f = b >>> 16, low = Math.imul(c, e) >>> 0, one = d * e + (low >>> 16), two = c * f + (one & 65535);
+  return (d * f + Math.floor(one / 65536) + Math.floor(two / 65536)) | 0;
+};
+const $mixes = (n, h, l) => {
+  const v = Number(n), near = Number.isSafeInteger(v), a = near ? v | 0 : Number(BigInt.asIntN(32, n)), b = near ? Math.floor(v / 4294967296) | 0 : Number(BigInt.asIntN(32, n >> 32n));
+  $h64.l ^= Math.imul(a, l);
+  $h64.h ^= ($high(a >>> 0, l) + Math.imul(a, h) + Math.imul(b, l)) | 0;
+};
+const $stirs = (h, l) => {
+  const a = $h64.l ^ ($h64.h >>> 1), b = $h64.h;
+  $h64.l = Math.imul(a, l);
+  $h64.h = ($high(a >>> 0, l) + Math.imul(a, h) + Math.imul(b, l)) | 0;
+};
+const $wide = () => { $stirs(4283543511, 3981806797); $stirs(3301882366, 444984403); return (($h64.l ^ ($h64.h >>> 1)) & 16777215) / 16777216; };
+const $storm = (seed, i, j, g, salt) => { $h64.h = $h64.l = 0; $mixes(seed, 2654435769, 2135587861); $mixes(i, 3266489917, 668265295); $mixes(j, 374761393, 2654435833); $mixes(g, 3605593784, 1717173651); $mixes((salt + 1) | 0, 668265263, 374761413); return $wide(); };
+const $calm = (seed, i, j, g, salt) => { $h64.h = $h64.l = 0; $mixes(seed, 2692095332, 2025677871); $mixes(i, 3875765969, 2696161499); $mixes(j, 2394712816, 2626209507); $mixes(g, 1486448076, 1966558403); $mixes((salt + 1) | 0, 495865383, 3296531023); return $wide(); };
+const $fog = (seed, i, j, g, n, salt) => { $h64.h = $h64.l = 0; $mixes(seed, 2654435769, 2135587861); $mixes(i, 3266489917, 668265295); $mixes(j, 374761393, 2654435833); $mixes(g, 668265263, 374761413); $mixes(n, 3605593784, 1717173651); $mixes((salt + 1) | 0, 4283543511, 3981806797); return $wide(); };
 const $find = (a, is, none) => { for (const v of a) if (is(v)) return v; return none(); };
 const $within = (a, from, n) => (from < 0 || n < 0 || from + n > a.length ? $throw('ArgumentException') : null);
 const $lay = (a, i, v) => (a[i] !== null && a[i]?.$set ? a[i].$set(v) : (a[i] = v));
@@ -195,6 +214,7 @@ const $cut = (a, from, n) => { $within(a, from, n); a.splice(from, n); };
 const $less = (a, b) => (a < b ? -1 : a > b ? 1 : a === b ? 0 : a !== a ? (b !== b ? 0 : -1) : 1);
 const $tryAdd = (t, k, v) => !t.has(k) && (t.set(k, v), true);
 const $orElse = (t, k, none) => (t.has(k) ? t.get(k) : none);
+const $orAdds = (t, k, v) => (t.has(k) ? t.get(k) : t.set(k, v));
 const $dropped = (a, is) => { const n = a.all.length; a.all = a.all.filter((v) => !is(v)); return n - a.all.length; };
 class $Weak {
   constructor() { this.held = new WeakMap(); }
@@ -204,6 +224,7 @@ class $Weak {
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.held.set(k, v); }
   delete(k) { return this.held.delete(k ?? $throw('ArgumentNullException')); }
 }
+const $target = (weak, box) => (box.v = weak.deref() ?? null) !== null;
 const $ordinal = (a, b) => (a === b || (a == null && b == null) ? 0 : a == null ? -1 : b == null ? 1 : a < b ? -1 : 1);
 const $list = (a) => (Array.isArray(a) ? a : a.$sorted ? a.$sorted() : [...$each(a)]);
 const $most = (a, by, way = 1) => { if (!a.length) $throw('InvalidOperationException'); let most = by(a[0]); for (let i = 1; i < a.length; i++) { const v = by(a[i]); if ($less(v, most) * way > 0) most = v; } return most; };
@@ -420,7 +441,7 @@ const $alike = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const $joined = (set, a) => { for (const v of $each(a)) set.joins(v); return set; };
 const $tabled = (table, a, key, value) => { for (const v of $each(a)) table.add(key(v), value(v)); return table; };
 const $ids = { of: new WeakMap(), next: 0 };
-const $together = (k) => (Array.isArray(k) ? `(${k.map($together).join()})` : k !== null && typeof k === 'object' ? `#${$ids.of.get(k) ?? ($ids.of.set(k, ++$ids.next), $ids.next)}` : typeof k === 'bigint' ? `${k}n` : JSON.stringify(k ?? null));
+const $together = (k) => (typeof k === 'number' && !Number.isFinite(k) ? (k !== k ? $throw('a key that is no number') : `${k}`) : Array.isArray(k) ? `(${k.map($together).join()})` : k !== null && typeof k === 'object' ? `#${$ids.of.get(k) ?? ($ids.of.set(k, ++$ids.next), $ids.next)}` : typeof k === 'bigint' ? `${k}n` : JSON.stringify(k ?? null));
 
 const $slice = (a, from, to) => (from < 0 || to < from || to > a.length ? $throw('ArgumentOutOfRangeException') : a.slice(from, to));
 const $larger = (a, b) => (a > b ? a : b);

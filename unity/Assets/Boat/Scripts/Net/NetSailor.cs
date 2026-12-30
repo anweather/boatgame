@@ -484,6 +484,21 @@ public class NetSailor : NetworkBehaviour, IMate
         return now.on + ridesWithin;
     }
 
+    Vector3 AfterItsGrips(Vector3 eyes, Quaternion bodyTurn)
+    {
+        var most = Vector3.zero;
+        for (int i = 0; i < 2; i++)
+        {
+            var h = HandleIn(i);
+            if (h == null || h.carried) continue;
+            float reach = robot.ArmLength(i) * 0.95f;
+            var shoulder = robot.Shoulder(i, eyes, bodyTurn);
+            var after = Grips.Followed(shoulder, h.HandAt(shoulder, reach), reach);
+            if (after.sqrMagnitude > most.sqrMagnitude) most = after;
+        }
+        return most;
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("NetSailor.LateUpdate");
@@ -557,6 +572,7 @@ public class NetSailor : NetworkBehaviour, IMate
             turned = Quaternion.Euler(0f, yaw, 0f);
             facing = Quaternion.Euler(pitch, yaw, 0f);
         }
+        else if (robot != null && on != null) eyes += AfterItsGrips(eyes, Quaternion.Euler(0f, bodyYaw, 0f));
         Eyes = eyes;
         if (mouth != null) mouth.position = eyes;
         var things = LooseThings.Instance;

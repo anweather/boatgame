@@ -23,7 +23,7 @@ public class NetTrunksTest : NetRun
         using var cost = Cost.Of("NetTrunksTest.Update");
         var cast = Castaway.Instance;
         var s = Sailor.Mine;
-        if (!InSession || cast == null || s == null || !cast.Begun || cast.Waiting || Islands.Instance == null || !Islands.Instance.Ready) return;
+        if (!InSession || cast == null || s == null || !cast.Begun || cast.Waiting || GroundHere.Now == null || !GroundHere.Now.Ready) return;
         if (palms.Count < 2 && !Find(cast.Site)) return;
         bool host = Net.IsServer;
         if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
@@ -65,7 +65,7 @@ public class NetTrunksTest : NetRun
         var way = palm.at - new Vector2(site.x, site.z);
         way = way.sqrMagnitude > 1e-4f ? way.normalized : Vector2.up;
         var from = palm.at - way * Off;
-        s.Strand(new Vector3(from.x, Islands.Instance.HeightAt(from) + 0.05f, from.y), Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg);
+        s.Strand(new Vector3(from.x, GroundHere.Now.HeightAt(from) + 0.05f, from.y), Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg);
         var aim = new Vector3(palm.at.x, palm.bottom + 1.5f, palm.at.y);
         s.TestLook(() => aim);
         s.TestMove(new Vector2(0f, 1f));

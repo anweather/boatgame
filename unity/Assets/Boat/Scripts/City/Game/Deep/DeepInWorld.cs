@@ -70,7 +70,7 @@ public sealed class DeepInWorld : MonoBehaviour
         if (CommandLine.Has(StartFlag)) Reads();
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance != null && LandCrew.Mine != null) add("Go to the city under the sea", () => Instance.StartCoroutine(Instance.ToTheBell()));
+            if (Instance != null && Crews.Here != null) add("Go to the city under the sea", () => Instance.StartCoroutine(Instance.ToTheBell()));
         });
     }
 
@@ -97,7 +97,7 @@ public sealed class DeepInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Instance != null || Islands.Instance == null) return;
+        if (Instance != null || GroundHere.Now == null) return;
         var go = new GameObject("The city under the sea");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<DeepInWorld>();
@@ -138,10 +138,10 @@ public sealed class DeepInWorld : MonoBehaviour
 
     IEnumerator Start()
     {
-        while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
+        while (Crews.Here == null || !SeaInScene.Handed.Here) yield return null;
         if (!CommandLine.Has(StartFlag)) yield break;
         yield return ToTheBell();
-        if (ThirdInPlay.BeginsThere && LandCrew.Mine is { } me) ThirdInPlay.ToTheChild(me, Lies);
+        if (ThirdInPlay.BeginsThere && Crews.Here is { } me) ThirdInPlay.ToTheChild(me, Lies);
     }
 
     public IEnumerator ToTheBell()
@@ -152,7 +152,7 @@ public sealed class DeepInWorld : MonoBehaviour
         {
             if (!Shared.Crew) body?.ride.FromTheTop();
             var hangs = Shared.Crew && body != null ? body.ride.at : new Vector3(DeepRide.Over, DeepRide.Above, DeepRock.Edge(DeepRide.Over) + DeepRide.Out);
-            LandCrew.Mine.Strand(Lies.World(hangs + Seat) - Vector3.up * EyeHigh, 0f);
+            Crews.Here.Strand(Lies.World(hangs + Seat) - Vector3.up * EyeHigh, 0f);
             yield return null;
         }
         while (!Laid && GameClock.RealFrameTime - from < WaitsFor);

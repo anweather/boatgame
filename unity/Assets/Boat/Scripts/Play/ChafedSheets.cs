@@ -52,7 +52,7 @@ public class ChafedSheets : MonoBehaviour
     double steppedAt = double.NaN, toldAgainAt = double.NegativeInfinity;
     bool wasClosed, pointed;
 
-    int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    int Seed => GroundHere.Seed;
 
     void Update()
     {

@@ -49,11 +49,11 @@ public sealed class TradeHands
     {
         deed = default;
         now.Clear();
-        bool aboard = LandCrew.Mine is { Aboard: true };
+        bool aboard = Crews.Here is { Aboard: true };
         foreach (var some in new[] { all, moving })
             for (int k = 0; k < some.Count; k++)
                 if (!aboard || some[k].aboard) now.Add(some[k]);
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
         var cam = Camera.main;

@@ -34,7 +34,7 @@ public sealed class PictureWatched : MonoBehaviour
         if (growing) Draw(PictureRungs.Last, "this machine has not chosen yet, and it begins small");
     }
 
-    static bool Stand => Islands.Instance != null && Islands.Instance.Ready;
+    static bool Stand => GroundHere.Now != null && GroundHere.Now.Ready;
 
     bool Arriving
     {

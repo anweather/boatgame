@@ -131,7 +131,7 @@ public static class SoundCheck
     {
         var s = Sailor.Mine;
         var sea = theSea;
-        var isles = Islands.Instance;
+        var isles = GroundHere.Now;
         if (s == null || !sea.Here || isles == null) return "no sailor, sea or islands";
         var from = s.transform.position;
         float Ground(Vector3 p) => isles.HeightAt(new Vector2(p.x, p.z));
@@ -169,7 +169,7 @@ public static class SoundCheck
     {
         var s = Sailor.Mine;
         var sea = theSea;
-        var isles = Islands.Instance;
+        var isles = GroundHere.Now;
         if (s == null || !sea.Here || isles == null) return "no sailor, sea or islands";
         var from = s.transform.position;
         float Ground(Vector3 p) => isles.HeightAt(new Vector2(p.x, p.z));
@@ -268,7 +268,7 @@ public static class SoundCheck
         var s = Sailor.Mine;
         if (s == null || !theSea.Here || Islands.Instance == null) return 0f;
         var p = s.transform.position;
-        return theSea.HeightAt(p) - Islands.Instance.HeightAt(new Vector2(p.x, p.z));
+        return theSea.HeightAt(p) - GroundHere.Now.HeightAt(new Vector2(p.x, p.z));
     }
 
     static Vector3 Uphill(Vector3 p, System.Func<Vector3, float> ground)

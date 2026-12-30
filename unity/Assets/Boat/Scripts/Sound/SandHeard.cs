@@ -28,7 +28,7 @@ public sealed class SandHeard
 
     static float DryUnder(Vector3 ear)
     {
-        var isles = Islands.Instance;
+        var isles = GroundHere.Now;
         var xz = new Vector2(ear.x, ear.z);
         var plan = isles != null ? isles.PlanAt(xz) : null;
         if (plan == null) return 0f;

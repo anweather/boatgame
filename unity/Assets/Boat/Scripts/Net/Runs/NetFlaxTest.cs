@@ -50,7 +50,7 @@ public class NetFlaxTest : NetSteps
                 Next(10f, "at the flax");
                 break;
             case 2:
-                if (host || raft == null || s.boat != raft || FlaxStand.All.Count == 0 || Islands.Instance == null || !Islands.Instance.Ready) return;
+                if (host || raft == null || s.boat != raft || FlaxStand.All.Count == 0 || GroundHere.Now == null || !GroundHere.Now.Ready) return;
                 {
                     var to = new Vector3(stand.x - water.x, 0f, stand.z - water.z).normalized;
                     var at = stand - to * 1.2f;

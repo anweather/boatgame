@@ -1,0 +1,24 @@
+{
+ "brief": 555,
+ "branch": "stack/clean-modules",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/weak-systems-2026-12-29/under-the-stack.md, the list for Unity",
+  "unity/Assets/Boat/Scripts/Land/GatheringFire.cs, one fire that keeps the stack's rule of the nearest",
+  "core/Tests.Integration.Starts/EveryWorldStartsTests.cs, the one line that lets it end"
+ ],
+ "wrong": [
+  "Nobody has seen it in the game, and no frame was timed",
+  "Worlds 115, 168 and 200: people or animals of home's village stand in a wall or in the air since the stack's 53d4b24d1; found here, not mended",
+  "Long tests were not run again after the Mac's round 30, and some not at all: the voyage, the sea, the ship, life, legend, the measurers and most of the islands' own",
+  "One tools' test of the stack is red: it does not know that the page of challenges brings its rules along"
+ ],
+ "next": [
+  "The look in Unity by the list, with the stack's own walk",
+  "The three worlds' village put right",
+  "The long tests once on what is merged",
+  "health.mjs --write at the merge"
+ ],
+ "ask": null
+}

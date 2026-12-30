@@ -58,8 +58,8 @@ public sealed class HurryBoat
     {
         if (!GameClock.Reached(nextLand)) return;
         nextLand = GameClock.Next(HurryWatch.LandEvery);
-        var islands = Islands.Instance;
-        int seed = islands != null ? islands.seed : 1;
+        var islands = GroundHere.Now;
+        int seed = islands != null ? islands.Seed : 1;
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         float far = Hurry.OpenFrom(speed);
         IslandPlan.Near(seed, at, far + 600f, near);
@@ -105,16 +105,16 @@ public sealed class HurryBoat
         if (!GameClock.Reached(nextLook)) return signsNear;
         nextLook = GameClock.Next(HurryWatch.LooksEvery);
         var sky = theSky;
-        var islands = Islands.Instance;
-        int seed = islands != null ? islands.seed : 1;
+        var islands = GroundHere.Now;
+        int seed = islands != null ? islands.Seed : 1;
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         return signsNear = HurryWatch.Signs(seed, at, GameClock.World, Pace.Settings, sky.Here ? sky.HourShift : 0f);
     }
 
     Hurry.Why DangerAhead(Boat boat)
     {
-        var islands = Islands.Instance;
-        int seed = islands != null ? islands.seed : 1;
+        var islands = GroundHere.Now;
+        int seed = islands != null ? islands.Seed : 1;
         var heading = HurryWatch.Heading(boat.Body.linearVelocity, boat.transform.forward, out float speed);
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         IslandPlan.Near(seed, at, Hurry.Ahead(speed) + 600f, near);

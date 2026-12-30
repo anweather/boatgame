@@ -205,7 +205,7 @@ public static class GrassPlan
                 normals.Add(fine.normals[k]);
                 var c = fine.colors[k];
                 colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
-                var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
+                var m = plan.made == null ? Color.clear : MadeLooks.Bladed(plan.made, new Vector2(v.x, v.z));
                 looks.Add(new Vector4(m.r, m.g, m.b, m.a));
                 return at;
             }
@@ -261,7 +261,7 @@ public static class GrassPlan
         {
             if (plan.made == null) return Vector4.zero;
             var p = GroundPoint(heights, n, step, half, k);
-            var c = MadeLooks.Drawn(plan.made, new Vector2(p.x, p.z), out _, out _);
+            var c = MadeLooks.Bladed(plan.made, new Vector2(p.x, p.z));
             return new Vector4(c.r, c.g, c.b, c.a);
         }
 

@@ -22,7 +22,7 @@ const Made = 'the look of the built game, two players, its frame time; the page 
 const studies = [
   ['black-river', 'tools/black-river-page/make.mjs', 'the black river on the raft, on a page', Made],
   ['cave', 'tools/cave-page/see.mjs', 'pictures of a body in a cave: crawled, climbed and let down by a rope, on its test ground', 'a cave of the game\'s: this is a hall made to try every passage in', true],
-  ['challenges', 'tools/challenges-page/make.mjs', 'fifteen small challenges for two, played at one keyboard or with a made friend, on a page', Made],
+  ['challenges', 'tools/challenges-page/make.mjs', 'fifteen small challenges for two, on a page: split screen or with a made friend', Made, 'challenges.html'],
   ['cut-isle', 'tools/cut-page/make.mjs', 'the island cut in two, on a page', Made],
   ['dark', 'tools/dark-bench/hollow.mjs', 'the city in the cave from its eyes, by the game\'s own rock, kit and beam', 'anything moving; its kept file is made first (tools/dark-bench/README.md)'],
   ['deep-pictures', 'tools/deep-bench/bench.mjs', 'the city under the sea from its eyes, by its own shaders', 'anything moving; its kept file is made first (tools/deep-bench/README.md)'],
@@ -35,7 +35,8 @@ const studies = [
   ['kite', 'tools/kite-page/make.mjs', 'the kite that tells tomorrow\'s weather, on a page', Made, true],
   ['peak', 'tools/peak-bench/draw.mjs', 'the mountain and its cloud from far and near, by the game\'s own clouds', 'its people and houses, anything moving', true],
   ['stem', 'tools/stem-page/make.mjs', 'an island on a stem to sail to and walk on, on a page', Made],
-].map(([name, tool, shows, not, folder]) => ({ name, say: name, shows, not, needs: [Net], run: (more) => [node(tool, ...(folder && !more.length ? [`${Out}/${name}`] : more))] }));
+  ['way', 'tools/way-page/make.mjs', 'finding the way by sun, star, swell, foam, birds and cloud, for one or two on a raft, on a page', Made],
+].map(([name, tool, shows, not, folder]) => ({ name, say: name, shows, not, needs: [Net], run: (more) => [node(tool, ...(folder && !more.length ? [`${Out}/${folder === true ? name : folder}`] : more))] }));
 
 export const doors = [
   { name: 'rule', say: 'rule <Name>', shows: 'a rule moving on a page, its numbers on sliders, the file you save on it in a fifth of a second', not: 'the real look, sound, Unity\'s physics, two players',

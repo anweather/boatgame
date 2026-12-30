@@ -146,6 +146,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void RopeHand(int hands) => RopeHandRpc(hands);
     public void ThirdText(string text) => ThirdTextRpc(text);
     public void ThirdHummed(int hand, float ratio, float loud, double since) => ThirdHummedRpc(hand, ratio, loud, since);
+    public void Between(float[] said)
+    {
+        if (IsServer) BetweenToldRpc(said);
+        else BetweenAskedRpc(said);
+    }
+
     public void BasketSaid(float[] told) => BasketSaidRpc(told);
     public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
     public void DeepBellSaid(float[] told) => DeepBellSaidRpc(told);
@@ -245,6 +251,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
 
     [Rpc(SendTo.NotServer)]
+    public void BetweenToldRpc(float[] said) => Shared.Between.heard?.Invoke(0, said);
+
+    [Rpc(SendTo.Server)]
+    public void BetweenAskedRpc(float[] said, RpcParams rpc = default) => Shared.Between.heard?.Invoke((int)rpc.Receive.SenderClientId, said);
+
+    [Rpc(SendTo.NotServer)]
     public void BasketSaidRpc(float[] told) => Shared.BasketTold?.Invoke(told);
 
     [Rpc(SendTo.Server)]
@@ -318,16 +330,16 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     }
 
     [Rpc(SendTo.NotServer)]
-    public void SongTextRpc(string text) => SongKept.Told?.Invoke(text);
+    public void SongTextRpc(string text) => KeptText.Song.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void NewHomeTextRpc(string text) => NewHomeKept.Told?.Invoke(text);
+    public void NewHomeTextRpc(string text) => KeptText.NewHomeDeeds.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void AboardTextRpc(string text) => AboardKept.Told?.Invoke(text);
+    public void AboardTextRpc(string text) => KeptText.Aboard.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
+    public void RuinTextRpc(string text) => KeptText.Ruin.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void WingsTextRpc(string text) => WingHeld.Told?.Invoke(text);

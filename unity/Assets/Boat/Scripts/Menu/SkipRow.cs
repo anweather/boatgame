@@ -29,9 +29,9 @@ public sealed class SkipRow
         new(new Rect(262f, FirstLine, 84f, High), _ => "storm F8", _ => "Jump to a storm", c => c.SkipToStorm()),
         new(new Rect(349f, FirstLine, 60f, High), _ => "sea F9", _ => "Jump to the open sea", c => c.SkipToOpenSea()),
         new(new Rect(412f, FirstLine, 52f, High), _ => "flax F11", _ => "Jump to the flax", c => c.SkipToFlax()),
-        new(new Rect(80f, SecondLine, 200f, High), c => "glass sea, " + Castaway.GlassNames[c.GlassNext] + " (Shift F9)", c => "Jump to a glass sea, " + Castaway.GlassNames[c.GlassNext], c => c.SkipToGlass()),
+        new(new Rect(80f, SecondLine, 200f, High), c => "glass sea, " + CastawayPlaces.GlassNames[c.GlassNext] + " (Shift F9)", c => "Jump to a glass sea, " + CastawayPlaces.GlassNames[c.GlassNext], c => c.SkipToGlass()),
         new(new Rect(283f, SecondLine, 140f, High), _ => "forest island (Shift F7)", _ => "Jump to the forest island", c => c.SkipToForest()),
-        new(NoButton, null, _ => "Jump to the valley isle", c => c.SkipToValley(), c => Castaway.ValleyHere(c.seed)),
+        new(NoButton, null, _ => "Jump to the valley isle", c => c.SkipToValley(), c => CastawayPlaces.ValleyHere(c.seed)),
         new(new Rect(426f, SecondLine, 120f, High), _ => "crossing (Shift F8)", _ => "Jump to the crossing", c => c.SkipToCrossing()),
     };
 

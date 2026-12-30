@@ -15,7 +15,9 @@ public sealed class PlayedSea
 
     static readonly ConcurrentDictionary<(IslandWorld, int), Lazy<List<AskPlace>>> places = new();
 
-    public static List<AskPlace> PlacesOf(int seed) => places.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<List<AskPlace>>(() => AskPlaces.Of(k.Item2, p => Flax.Stands(p).Count > 0))).Value;
+    public static List<AskPlace> PlacesOf(int seed) => places.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<List<AskPlace>>(() => AskPlaces.Of(k.Item2, FlaxGrows(k.Item2)))).Value;
+
+    public static Func<int, Func<IslandPlan, bool>> FlaxGrows = _ => p => Flax.Stands(p).Count > 0;
 
     public readonly int seed;
     public readonly List<PlacedIsland> placed;

@@ -7,7 +7,7 @@ public static class SeaGlow
 
     public const float WakeFor = 0.55f, UnderAFullMoon = 0.22f, StainFrom = 0.5f, StainWhole = 0.9f;
 
-    public static float Switched = Strength(CommandLine.Given);
+    public static readonly float Switched = Strength(CommandLine.Given);
 
     public const float WhereNobodySays = 1f;
 

@@ -108,7 +108,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
         if (far != null && away <= LetGoPast && !FarShapes.HasBeside(centre)) StandBeside(centre);
         if (Village != null)
         {
-            if (!StillRaised(isles)) LetGo();
+            if (raised == null || raised.root == null) LetGo();
             return;
         }
         if (made == null) return;
@@ -148,14 +148,6 @@ public sealed class NearIsleInWorld : MonoBehaviour
         made = done.Result;
         far ??= made.far;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NEAR ISLE its village made on a worker in {0:0.0} s: {1} cells, {2} homes, {3} lamps, {4} solids, {5} triangles far off", GameClock.WorkerSeconds - makingFrom, made.town.groups.Count, made.town.homes.Count, made.lamps.Count, made.solids.Count, made.far.triangles.Length / 3));
-    }
-
-    bool StillRaised(Islands isles)
-    {
-        if (raised == null || raised.root == null) return false;
-        foreach (var b in isles.Raised)
-            if (b == raised) return true;
-        return false;
     }
 
     void Raise(RaisedIsland b)

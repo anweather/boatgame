@@ -39,7 +39,7 @@ public class ShipCheck : MonoBehaviour
         Application.runInBackground = true;
         Directory.CreateDirectory(folder);
         float from = GameClock.Time;
-        while ((Castaway.Instance == null || !Castaway.Instance.CanSkip || Sailor.Mine == null || OwnRafts.Instance == null) && GameClock.Time - from < 120f) yield return null;
+        while ((!Castaway.MaySkip || Sailor.Mine == null || OwnRafts.Instance == null) && GameClock.Time - from < 120f) yield return null;
         yield return Wait(4f);
         int failed = 0;
         int shownStowed = Drawn(OwnRafts.Instance.ship, out int partsStowed);

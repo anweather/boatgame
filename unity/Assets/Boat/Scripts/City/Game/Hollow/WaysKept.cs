@@ -6,7 +6,7 @@ using UnityEngine;
 // The two ways to the city in the cave kept whole in a file for play (-hollow-ways, Towns/hollow-ways.town), as the city is (HollowKept), so that the game works nothing of them out: their rock near and far with the light laid on it, what is stood on, what can be seen from where, their water, what people left in them, and the box of light for what moves; written as parts read apart on the workers. The core's `hollow-ways-keep <file>` writes it.
 public sealed class WaysKept
 {
-    public const int Format = 1;
+    public const int Format = 2;
     const string Says = "boat hollow ways";
     const int Head = 0, Box = 1, Seen = 2, First = 3, PerPiece = 5, PerCell = TownCellKept.Splits + 1;
 
@@ -223,7 +223,7 @@ public sealed class WaysKept
     {
         double began = clock();
         var (all, from, long_) = TownFile.Parts(file, Says, Format);
-        TownPacked.Read Open(int part) => new(all, from[part], long_[part]);
+        TownPacked.Read Open(int part) => new(all, from[part]);
         var kept = new WaysKept();
         var h = Open(Head);
         kept.rock = Enumerable.Range(0, h.Int()).Select(_ => new WaysPiece()).ToList();

@@ -80,7 +80,7 @@ public sealed class WingsDrawn : MonoBehaviour
         var friend = mine || w.who == WingKeeping.Nobody ? null : Crews.Shared.Find(c => Crews.Alive(c) && c.Who == w.who);
         if (mine && WingHeld.Aloft) Flown(d, WingHeld.Mine);
         else if (friend?.Wing is { } told) Flown(d, friend.Eyes, told);
-        else if (mine && LandCrew.Mine is { } s) Carried(d, eye, s.Yaw, of.carry.Wide);
+        else if (mine && Crews.Here is { } s) Carried(d, eye, s.Yaw, of.carry.Wide);
         else if (friend != null) Carried(d, friend.Eyes, friend.LookYaw, of.Place.Opens(friend.Feet - transform.position) || !of.Place.Allowed(friend.Feet - transform.position) ? 1f : WingCarry.Folded);
         else Lies(d, i, w);
         bool seen = (d.root.position - eye).sqrMagnitude < SeenTo * SeenTo;

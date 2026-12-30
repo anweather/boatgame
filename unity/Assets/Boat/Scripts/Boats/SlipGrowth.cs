@@ -130,6 +130,7 @@ public struct SlipSeen
 
     public bool Look(ShipStage stage, int done, bool anyoneSees, double now, bool building, bool unlaid = false, int greyed = 0)
     {
+        if (now < System.Math.Max(unseenSince, lastPlank) - WentBack.By) standing = false;
         if (anyoneSees || !standing) unseenSince = now;
         if (!standing || now - unseenSince >= SlipGrowth.UnseenFor)
         {

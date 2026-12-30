@@ -73,6 +73,22 @@ public static class LeadingMarks
         return LeadingPlace.Behind(home.Height, g.gap, g.origin - g.gap, p => (p - home.village).magnitude < home.villageRound + ClearOfTheRound || InAHouse(p, houses));
     }
 
+    public const float RoomAbout = 5f, RoomSeaward = 20f;
+
+    public static System.Func<Vector2, bool> TakenAtHome(IslandPlan home, IReadOnlyList<(Vector2 at, float reach)> houses = null)
+    {
+        if (AtHome(home, houses) is not { } place) return _ => false;
+        var line = place.line;
+        var (stone, butt, head) = SparesBy(line, home.Height);
+        return p => FromTheWay(line.far, line.At(RoomSeaward), p) < RoomAbout || FromTheWay(stone, stone, p) < RoomAbout || FromTheWay(butt, head, p) < RoomAbout;
+    }
+
+    static float FromTheWay(Vector2 a, Vector2 b, Vector2 p)
+    {
+        var way = b - a;
+        return (a + way * Mathf.Clamp01(Vector2.Dot(p - a, way) / Mathf.Max(1e-4f, way.sqrMagnitude)) - p).magnitude;
+    }
+
     static bool InAHouse(Vector2 p, IReadOnlyList<(Vector2 at, float reach)> houses)
     {
         for (int i = 0; houses != null && i < houses.Count; i++)

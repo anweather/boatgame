@@ -230,7 +230,7 @@ public sealed class HandsAndPurses : MonoBehaviour
 
     void Boxes(Vector3 eye)
     {
-        var ship = CityBoats.Ship;
+        var ship = OwnRafts.TheShip;
         if (plan != null && boxes[CrewHoards.Chest].root == null)
         {
             var at = HoardPlaces.Chest(plan);

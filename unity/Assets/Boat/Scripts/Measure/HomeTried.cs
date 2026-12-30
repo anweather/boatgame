@@ -37,7 +37,7 @@ public sealed class HomeTried : ScriptedPlayer
         return amongst == null ? VillagePeople.Home : default;
     }
 
-    static HomeVillagePlan Plan => HomeVillageLaid.PlanOf(IslandPlan.Home(Islands.Instance.seed));
+    static HomeVillagePlan Plan => HomeVillageLaid.PlanOf(IslandPlan.Home(GroundHere.Now.Seed));
 
     static Vector3 Over(Vector2 p, float ground, float up) => new(p.x, ground + up, p.y);
 
@@ -58,7 +58,7 @@ public sealed class HomeTried : ScriptedPlayer
             case 'd':
                 return Over(plan.site.DockHead + plan.site.Side * n[0] + plan.site.toSea * n[1], Deck, up);
             case 'v':
-                var isle = IslandPlan.Valley(Islands.Instance.seed);
+                var isle = IslandPlan.Valley(GroundHere.Now.Seed);
                 var there = isle.centre + new Vector2(n[0], n[1]);
                 return Over(there, Mathf.Max(isle.Height(there), 0f), up);
             default:
@@ -206,7 +206,7 @@ public sealed class HomeTried : ScriptedPlayer
     {
         var here = new Vector2(s.transform.position.x, s.transform.position.z);
         var near = new List<IslandPlan>();
-        IslandPlan.Near(Islands.Instance.seed, here, within, near);
+        IslandPlan.Near(GroundHere.Now.Seed, here, within, near);
         foreach (var i in near) Say(string.Format(CultureInfo.InvariantCulture, "ISLE {0} at {1:0} {2:0}, {3:0} m round, {4:0} m high, {5:0} m off{6}", i.kind, i.centre.x, i.centre.y, i.radius, i.peak, (i.centre - here).magnitude, i.Broken ? ", broken cliffs" : ""));
     }
 
@@ -255,7 +255,7 @@ public sealed class HomeTried : ScriptedPlayer
 
     void HomesOf(string people)
     {
-        int seed = Islands.Instance.seed;
+        int seed = GroundHere.Now.Seed;
         var all = new List<PlacedIsland>(IslandHomes.World(seed).placed);
         all.Sort((a, b) => a.centre.sqrMagnitude.CompareTo(b.centre.sqrMagnitude));
         for (int k = 0; k < Mathf.Min(all.Count, 150); k++)

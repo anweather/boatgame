@@ -169,8 +169,11 @@ public sealed class Eyes
         return (eye, eye + new Vector3(way.x, 0.12f, way.y) * 14f);
     }
 
+    public System.Func<string, (Vector3, Vector3)?> also;
+
     public (Vector3 eye, Vector3 at) Of(string name)
     {
+        if (also?.Invoke(name) is { } known) return known;
         if (name.Contains('@')) return Turned(name);
         if (name == "palms") return UnderPalms();
         var trail = growth?.trail;

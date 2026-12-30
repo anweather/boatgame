@@ -6,6 +6,7 @@ Air/GreatShadowNumbers.cs
 Air/LowHaze.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
+Asks/AskMarks.cs
 Asks/AskToken.cs
 Asks/BroughtPlaces.cs
 Asks/BroughtThings.cs
@@ -26,10 +27,23 @@ Asks/NextShore.cs
 Asks/OpenHand.cs
 Asks/Parcels.cs
 Asks/RaftEarned.cs
+Asks/SendsOut.cs
 Asks/ShipCity.cs
 Asks/SlipPay.cs
+Asks/TokenPlace.cs
 Asks/TradePlaces.cs
 Asks/VillageAsks.cs
+Between/BetweenSaid.cs
+Between/BetweenTwo.cs
+Between/HandsBetween.cs
+Between/HandsOnThings.cs
+Between/LongCarry.cs
+Between/SharedThing.cs
+Between/Shown/BetweenSwitch.cs
+Between/Shown/Plain/BetweenSites.cs
+Between/Shown/Plain/CoalByHand.cs
+Between/Shown/Plain/HandsAt.cs
+Between/Shown/Plain/MastByTwo.cs
 BoatPlan/BoatWeight.cs
 BoatPlan/CrewKeys.cs
 BoatPlan/FacesFighting.cs
@@ -47,9 +61,12 @@ BoatPlan/LashPlan.cs
 BoatPlan/OwnRaftPlan.cs
 BoatPlan/PlayerBlows.cs
 BoatPlan/PlayerHarm.cs
+BoatPlan/RailPegHeld.cs
+BoatPlan/RailPegPlan.cs
 BoatPlan/SailCloth.cs
 BoatPlan/Stowage.cs
 BoatPlan/StrainSign.cs
+BoatPlan/SwellCord.cs
 BoatPlan/Throwing.cs
 Boats/Anchor.cs
 Boats/AnchorSign.cs
@@ -97,6 +114,7 @@ Boats/RaftSailMark.cs
 Boats/RaftSea.cs
 Boats/RaftSkins.cs
 Boats/RaftSteps.cs
+Boats/RailParts.cs
 Boats/Ramming.cs
 Boats/RollWatch.cs
 Boats/Sail.cs
@@ -124,15 +142,18 @@ Chances/ChanceMoment.cs
 Chances/ChancesInPlay.cs
 Chances/FreakWaves.cs
 Chances/HeldGlow.cs
+Chart/ChartAsked.cs
 Chart/ChartCanvas.cs
 Chart/ChartCloth.cs
 Chart/ChartFarSigns.cs
+Chart/ChartInPlay.cs
 Chart/ChartIslands.cs
 Chart/ChartLeads.cs
 Chart/ChartLettering.cs
 Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
 Chart/ChartNames.cs
+Chart/ChartOutline.cs
 Chart/ChartRim.cs
 Chart/ChartRoom.cs
 Chart/ChartSettings.cs
@@ -272,6 +293,10 @@ Crossing/HeardStar.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
+Crossing/Way/PassageSigns.cs
+Crossing/Way/WayPassage.cs
+Crossing/Way/WayRaft.cs
+Crossing/Way/WayTools.cs
 Dark/DarkBox.cs
 Dark/DarkRoom.cs
 Dark/EyeOpens.cs
@@ -281,7 +306,6 @@ Dark/LaidLight.cs
 Dark/LaidSum.cs
 Dark/RayTree.cs
 Dark/SunBeam.cs
-Faces/AboardKept.cs
 Faces/CavesHere.cs
 Faces/ClimbLine.cs
 Faces/FacesNear.cs
@@ -294,6 +318,7 @@ Faces/Hums.cs
 Faces/IslandsSent.cs
 Faces/KeepSoon.cs
 Faces/KeptDoors.cs
+Faces/KeptText.cs
 Faces/LaddersLaid.cs
 Faces/LandOverhead.cs
 Faces/LaneFaces.cs
@@ -308,13 +333,11 @@ Faces/SeatsLaid.cs
 Faces/SharedRoles.cs
 Faces/ShutIn.cs
 Faces/Sleepers.cs
-Faces/SongKept.cs
 Faces/Sounds.cs
 Faces/SungHere.cs
 Faces/TownHeard.cs
 Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
-Faces/WordsKept.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarSightRules.cs
@@ -447,6 +470,7 @@ Goals/Trader.cs
 Goals/Untold.cs
 Goals/VillageGift.cs
 Goals/VillageWorks.cs
+Goals/WhyThere.cs
 Goals/YardQuote.cs
 HulkCity/HulkBerths.cs
 HulkCity/HulkCity.cs
@@ -688,6 +712,7 @@ IslandMaker/City/HomeVillage/HomeAfar.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeClear.cs
 IslandMaker/City/HomeVillage/HomeFallen.cs
+IslandMaker/City/HomeVillage/HomeGoodGround.cs
 IslandMaker/City/HomeVillage/HomeHouseholds.cs
 IslandMaker/City/HomeVillage/HomeInsides.cs
 IslandMaker/City/HomeVillage/HomeMorning.cs
@@ -1042,6 +1067,7 @@ IslandMaker/LandFirst/ShipsAt.cs
 IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
 IslandMaker/LandFirst/StreamRound.cs
+IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
@@ -1366,8 +1392,11 @@ LandPlan/Gorge/GorgeWading.cs
 LandPlan/Gorge/GorgeWater.cs
 LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
+LandPlan/GravelFine.cs
+LandPlan/GravelStreams.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
+LandPlan/GroundHere.cs
 LandPlan/GroundLayers.cs
 LandPlan/GroundPalette.cs
 LandPlan/GroundPatch.cs
@@ -1674,6 +1703,7 @@ MadeIslands/DoorFallWater.cs
 MadeIslands/Gullies.cs
 MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/MadeGroundStreams.cs
 MadeIslands/MadeGroundWorked.cs
 MadeIslands/PlannedSettlementGround.cs
 MadeIslands/RunOffAnswered.cs
@@ -1736,6 +1766,7 @@ Net/HostClockFollow.cs
 Net/JoinWait.cs
 Net/NetNumber.cs
 Net/TalkPacked.cs
+Patches/PatchAir.cs
 Patches/PatchChanges.cs
 Patches/PatchFire.cs
 Patches/PatchGrip.cs
@@ -1897,6 +1928,7 @@ Sea/SeaRings.cs
 Sea/SeaTextures.cs
 Sea/SprayFlecks.cs
 Sea/SprayTorn.cs
+Sea/StreamSigns.cs
 Sea/SurfPeriods.cs
 Sea/SurfShown.cs
 Sea/SwellBend.cs
@@ -1911,6 +1943,7 @@ Sea/WindTurned.cs
 Sky/AboveTheClouds.cs
 Sky/Afterglow.cs
 Sky/BoltShape.cs
+Sky/Calm.cs
 Sky/CirrusCombed.cs
 Sky/CirrusGrid.cs
 Sky/CirrusSmoke.cs
@@ -1932,6 +1965,7 @@ Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs
 Sky/FlashSeen.cs
+Sky/Fog.cs
 Sky/FogAloft.cs
 Sky/FogDrifts.cs
 Sky/FogWallLook.cs
@@ -1941,6 +1975,7 @@ Sky/GlowLook.cs
 Sky/HighClouds.cs
 Sky/KiteFlown.cs
 Sky/LandCloud.cs
+Sky/LandUnder.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/MountainCloud.cs
@@ -1973,6 +2008,7 @@ Sky/SunsDisc.cs
 Sky/SunsetBlue.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
+Sky/TomorrowsKite.cs
 Sky/ToneCurve.cs
 Sky/WindRound.cs
 Sky/WindShadow.cs

@@ -44,7 +44,21 @@ public static class HomeVillageLaid
         if ((xz - plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)).magnitude < TreeRoom) return true;
         foreach (var h in plan.huts)
             if (h.Outside(xz) < PlantsOff) return true;
+        foreach (var s in plan.shore)
+            if (island.seed != PlantedAsItWas && OnTheShoreThing(s, xz)) return true;
         return Trades && OnATrade(plan, xz);
+    }
+
+    public const int PlantedAsItWas = 1;
+
+    public const float FloatOut = 1.75f, HasAFloat = 5.5f, PlantsOffABoat = 0.4f;
+
+    public static bool OnTheShoreThing(HomeShore s, Vector2 xz)
+    {
+        if (s.kind == HomeShoreKind.Floats) return false;
+        float half = s.kind == HomeShoreKind.Canoe && !s.upturned && s.lng > HasAFloat ? FloatOut : s.wide * 0.5f;
+        var d = xz - s.at;
+        return Mathf.Abs(Vector2.Dot(d, s.Across)) < half + PlantsOffABoat && Mathf.Abs(Vector2.Dot(d, s.Along)) < s.lng * 0.5f + PlantsOffABoat;
     }
 
     static System.Collections.Generic.List<VillageRoof> Roofs(IslandPlan island)

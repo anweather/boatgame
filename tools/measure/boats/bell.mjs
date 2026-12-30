@@ -75,7 +75,7 @@ fm.StartCoroutine(Run()); return 1;`);
   await gameSeconds(1.5);
   const whose = await ev('var b = s.boat; return b.name + " owner " + (o.Book.OwnerOf(o.IndexOf(b)) ?? "none");');
   check(/owner (?!none)/.test(whose), `boarded and cast off: ${whose}`);
-  await ev('var b = s.boat; o.Lay(b, v.DockHead + way * 40f + new UnityEngine.Vector3(way.z, 0f, -way.x) * 15f, b.transform.rotation); return 1;');
+  await ev('var b = s.boat; b.Afloat.LayAt(v.DockHead + way * 40f + new UnityEngine.Vector3(way.z, 0f, -way.x) * 15f, b.transform.rotation); return 1;');
   await gameSeconds(2);
   at = await berth();
   check(at === 'none', `taken 40 m out: the berth empty (${at})`);

@@ -6,7 +6,7 @@ public static class GreenFlash
     public const string Flag = "-no-green-flash";
     public const float HoldSeconds = 1f, Bright = 0.12f, DryFrom = 0.35f, WetBy = 0.75f, HighVeilKeeps = 0.5f;
 
-    public static bool On = !CommandLine.Has(Flag);
+    public static readonly bool On = !CommandLine.Has(Flag);
 
     static readonly int Id = Shader.PropertyToID("_GreenFlash");
 

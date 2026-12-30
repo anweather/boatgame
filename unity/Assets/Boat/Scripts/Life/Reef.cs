@@ -125,7 +125,7 @@ public class Reef : MonoBehaviour
             }
         }
 
-        bool ground = Islands.Instance != null && Islands.Instance.Ready;
+        bool ground = GroundHere.Now != null && GroundHere.Now.Ready;
         (IslandPlan plan, int x, int z) make = default;
         float nearest = float.MaxValue;
         foreach (var plan in islands)

@@ -10,7 +10,7 @@ public class BuildingKit : MonoBehaviour
     public static BuildingKit Instance { get; private set; }
 
     readonly HashSet<Transform> parts = new();
-    static Mesh roundRoof, squareRoof, longRoof, roundRoofPlain, squareRoofPlain, longRoofPlain;
+    static Mesh[] roofMeshes;
     static readonly int TreesId = Shader.PropertyToID("_Trees"), PorousId = Shader.PropertyToID("_Porous");
     const int RoofKinds = KitRoofs.Kinds;
     readonly KitRoofs kept = new();
@@ -49,12 +49,11 @@ public class BuildingKit : MonoBehaviour
         }
         if (straw == null) return;
         if (!kept.banded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
-        roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");
-        squareRoof ??= RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides");
-        longRoof ??= RoofMesh(ThatchShape.Long(20, 3), "Thatch, long");
-        roundRoofPlain ??= RoofMesh(ThatchShape.Plain(20), "Thatch, round, plain");
-        squareRoofPlain ??= RoofMesh(ThatchShape.Plain(4), "Thatch, four sides, plain");
-        longRoofPlain ??= RoofMesh(ThatchShape.Long(ThatchShape.Plain(20)), "Thatch, long, plain");
+        roofMeshes ??= new[]
+        {
+            RoofMesh(ThatchShape.Build(20, 1), "Thatch, round"), RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides"), RoofMesh(ThatchShape.Long(20, 3), "Thatch, long"),
+            RoofMesh(ThatchShape.Plain(20), "Thatch, round, plain"), RoofMesh(ThatchShape.Plain(4), "Thatch, four sides, plain"), RoofMesh(ThatchShape.Long(ThatchShape.Plain(20)), "Thatch, long, plain"),
+        };
         for (int level = 0; level < (kept.banded ? 2 : 1); level++)
         {
             if (kept.banded && !TreeLevels.Drawn(kept.bands[level])) continue;
@@ -77,8 +76,8 @@ public class BuildingKit : MonoBehaviour
                 block.SetBuffer(TreesId, roofBuffers[i]);
                 var shadows = level == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 var rp = new RenderParams(straw) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = roofBounds, matProps = block, renderingLayerMask = 1u | IndoorLight.Roomed };
-                DrawsTold.Tell("thatch", rp, RoofOf(k, level == 0), 0, list.Count);
-                Graphics.RenderMeshPrimitives(rp, RoofOf(k, level == 0), 0, list.Count);
+                DrawsTold.Tell("thatch", rp, roofMeshes[i], 0, list.Count);
+                Graphics.RenderMeshPrimitives(rp, roofMeshes[i], 0, list.Count);
             }
         }
     }
@@ -86,13 +85,6 @@ public class BuildingKit : MonoBehaviour
     public void BandRoofs(Vector2 whole, Vector2 plain) => kept.Band(whole, plain);
 
     public void UnbandRoofs() => kept.Unband();
-
-    static Mesh RoofOf(int k, bool whole) => k switch
-    {
-        0 => whole ? roundRoof : roundRoofPlain,
-        1 => whole ? squareRoof : squareRoofPlain,
-        _ => whole ? longRoof : longRoofPlain,
-    };
 
     static Mesh RoofMesh(ForestShapes.Shape s, string name)
     {

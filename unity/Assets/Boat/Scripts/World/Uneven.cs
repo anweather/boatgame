@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // Moments that come again and again but never evenly (a knock, a drip, a groan), each fixed by a seed and the world's clock, so every machine hears the same at the same second (D2): the nth lies somewhere in the nth stretch of `every` seconds, up to `strays` of the stretch from its middle. Between says whether one falls after `from` and not after `to`, and which.
 public static class Uneven
 {

@@ -1,11 +1,12 @@
 using UnityEngine;
 
-// The loose things near the eye on an island (#1709, -ground-underfoot), the half the core holds: what the laying asks of the island's ground (its height, the crowns over it, its sand, its ways and trodden ground), gathered once off the main thread; laying them round the eye and drawing them is UnderfootStep.cs.
+// The loose things near the eye on an island (#1709, -ground-underfoot), the half the core holds: what the laying asks of the island's ground (its height, the crowns over it, its sand, its ways and trodden ground), gathered once off the main thread, and the gravel along its streams read finely (GravelFine, -gravel-streams); laying them round the eye and drawing them is UnderfootStep.cs.
 public sealed partial class UnderfootStep : RaisingStep
 {
     public sealed partial class Made
     {
         public UnderfootBits bits;
+        public GravelFine gravel;
     }
 
     public const float SandUnder = 2.6f;
@@ -18,12 +19,8 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         if (!UnderfootLook.On) return;
         var plan = island.plan;
-        float[] heights = island.heights;
-        int n = island.n;
-        float step = island.step;
-        var fine = island.fine;
-        var shade = island.shade;
-        var made = plan.made;
+        var (heights, n, step) = (island.heights, island.n, island.step);
+        var (fine, shade, made, gravel) = (island.fine, island.shade, plan.made, island.Of<Made>().gravel);
         var look = island.Of<GroundLookStep.Made>();
         var path = look.pathNear;
         var village = look.villageMap;
@@ -42,7 +39,7 @@ public sealed partial class UnderfootStep : RaisingStep
             ground = at => fine != null && fine.HeightAt(at, out float h) ? h : IslandRocks.GroundAt(heights, n, step, plan.half, at),
             crown = at => shade == null ? 0f : Inside(shade, at) ? shade.At(at).y : 0f,
             sand = Sand,
-            closed = at => path != null && path.On(at, UnderfootBits.WayRoom) || made != null && made.WayAt(at) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z || village != null && village.TroddenAt(at) > 0.3f,
+            closed = at => gravel != null && gravel.InWater(at) || path != null && path.On(at, UnderfootBits.WayRoom) || made != null && made.WayAt(at) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z || village != null && village.TroddenAt(at) > 0.3f,
         };
     }
 

@@ -32,7 +32,7 @@ public class VillageKeptTests
         for (int s = 0; s < steps; s++)
         {
             foreach (int i in near) fire.HoldFlame(i);
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
         }
     }
 
@@ -94,7 +94,7 @@ public class VillageKeptTests
         for (int s = 0; s < steps; s++)
         {
             foreach (int i in near) fire.HoldFlame(i);
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
             for (var due = hostShare.Due(); due != null; due = hostShare.Due())
             {
                 PatchThings.Of(Name).take(due);

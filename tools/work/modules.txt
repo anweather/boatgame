@@ -17,6 +17,7 @@
 #   dark     the dark places (-dark-places): the light laid once into a cave, a hold or a shut room, the eye that opens to it, lamps in hands, the sun's beam; using only world and the air's shaders
 #   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
 #            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
+#   between  a thing two players may both hold, hand over and throw to each other (#1782): its rule, who keeps it, what is asked and told; knowing nothing of what it is used for
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
 #            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet. Its two
@@ -56,6 +57,7 @@
 #            and the sign it gives
 #   dinosaurs the island of dinosaurs in play (K44, #1634): what the legends' sums say drawn on the raised island, their sounds
 #            asked for, and the pack's hunt run by the machine that masters the place
+#   betweenshown the first two uses of a thing between two players (#1782, -between-two): the hot coal and the long mast, where they stand at home, and the module laid over the hands, the crew and the network
 #   legendshown the creatures of legend in play (#1633, #1635): the shadow, the hush, the marks and the trodden grass shown from the legend's sums on the islands as raised
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
@@ -94,6 +96,7 @@ module chances  uses world
 module frame    uses world
 module faces    uses world
 module wing     uses world
+module between  uses world
 module dark     uses world air
 module chemistry uses
 module strike   uses
@@ -108,7 +111,7 @@ module games    uses world
 module talk     uses world citykindfaces climate goals
 module citykindfaces uses world
 module kit      uses world frame leaves light materials citykindfaces
-module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit wing
+module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
 module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
 module legend   uses world faces leaves climate landplan sky air islandmaker
@@ -138,6 +141,7 @@ module sound    uses world faces goals climate landplan sky air far sea land lif
 module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu wing
 module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan wing
 module measure  uses *
+module betweenshown uses world faces fire landplan sea land kit between
 module crossing uses world faces frame landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
 module editor   uses *
 module tests    uses *
@@ -156,6 +160,7 @@ assembly Boat.Chances      Scripts/Chances/       chances
 assembly Boat.Frame        Scripts/Frame/         frame
 assembly Boat.Faces        Scripts/Faces/         faces
 assembly Boat.Wing         Scripts/Wing/          wing
+assembly Boat.Between      Scripts/Between/       between
 assembly Boat.Dark         Scripts/Dark/          dark
 assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
 assembly Chem.Land        -
@@ -191,6 +196,7 @@ assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.Life        Scripts/Life/         life
+assembly Boat.BetweenShown Scripts/Between/Shown/ betweenshown +Boat.KitDrawn
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.LegendDrawn +Boat.LegendShown +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +Boat.Crossing
 assembly Boat.Boats       Scripts/Boats/        boats ship +Boat.KitDrawn
@@ -239,6 +245,7 @@ place Scripts/Land/Editor/  Boat.Parts
 place Scripts/Life/Editor/  Boat.Parts
 place Scripts/Legend/Drawn/Editor/ Boat.Parts
 place Scripts/Legend/Editor/ Boat.Parts
+place Scripts/Between/Shown/ Boat.BetweenShown
 place Scripts/Legend/Shown/ Boat.LegendShown
 place Scripts/Boats/Editor/ Boat.Parts
 place Scripts/City/Editor/  Boat.Parts
@@ -305,6 +312,7 @@ Scripts/Kit/                       kit
 Scripts/Legend/                    legend
 Scripts/Legend/Drawn/              dinosaurs
 Scripts/Legend/Drawn/Editor/       editor
+Scripts/Between/Shown/             betweenshown
 Scripts/Legend/Shown/              legendshown
 Scripts/Paths/                     paths
 Scripts/LandPlan/                  landplan
@@ -319,6 +327,7 @@ Scripts/Leaves/                    leaves
 Scripts/Light/                     light
 Scripts/Fire/                      fire
 Scripts/Wing/                      wing
+Scripts/Between/                   between
 Scripts/Dark/                      dark
 Scripts/Climate/                   climate
 Scripts/Boats/Ship*                ship

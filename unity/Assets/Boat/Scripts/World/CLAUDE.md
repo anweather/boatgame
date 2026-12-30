@@ -21,6 +21,7 @@ anything drawn, and no feature's home.
   compared when a friend joins), `TheHosts` (the host's, given to whoever joins: the made islands, the pace), `Picture`, `MyOwn`, `Shorthand`, and the tools' by
   their owner (`measure`, `net`). **A new switch goes into one of them** (without its dash); `SameWorldTests.EverySwitchIsSortedInOnePlace` fails until it does.
   It also says in plain words what differs and makes the command line of a game started again as the host's was.
+- **A clock that goes back (`IRemembersTime`, `WentBack`, in `GameDay.cs`):** a part that remembers a moment of `GameClock.World` is told when an earlier save moves it back; the lint fails one that is not: `docs/game-clock.md`, "When it goes back".
 - **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`, a switch's number by `CommandLine.Strength`, a look's by `AllLooks.Strength`, on with no switch since D65), and the
   table of every command-line switch with its owner (a module of the map), its default and its experiment's issue. A new
   switch is a row there; the lint's `switch` rule (`tools/work/rules/switches.mjs`) fails a switch read and not listed, a
