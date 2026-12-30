@@ -60,7 +60,7 @@ The life's three commits were put on the gravel branch. The settled dirt is out:
 All 54 core test projects were run. Two tests are red, and both are red without this work too (seen on the gravel branch alone): `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` and `TheRowStandsUnderAWallBesideTheWayWithOnePegFree(90210)`.
 
 - The run found four faults of this round, all mended and their tests run again: the ohia was missing from a table of leaves; its leaf sheet from a test's list; the feathered fronds cost too much in two pieces; and a new empty field changed the fingerprint of islands with every switch off.
-- `Tests.Integration.Islands` does not fit in this machine's memory as one run. It was run again a class at a time: 112 classes, all green.
+- `Tests.Integration.Islands` does not fit in this machine's memory as one run. It was run again a class at a time, its long tests with it: all 112 classes are green. The one thing not finished is the long test of `TheWholeVoyageTests` (a crew alone and a slow one, worlds 1 to 4), which did not end in 25 minutes; its other nine tests pass.
 - After those last small mends only the tests they touch were run again, not all 54 projects.
 - With every switch off, 20 great cities and 20 near isles are what they were, to the bit (`RaisedTheSameTests`).
 - `LifeAndGravelTests` is new (16 tests): two places a town, the bird cliff, whole plots, each ground's stones, bare beds.
