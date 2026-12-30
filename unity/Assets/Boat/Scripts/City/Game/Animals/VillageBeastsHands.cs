@@ -106,6 +106,7 @@ public sealed partial class VillageBeasts
         if (evening == null) return;
         evening.PutsDown(world, who => who != was);
         evening.NowIs(was, now);
+        if (now == 0) evening.RunOn(world);
     }
 
     public struct Touched
