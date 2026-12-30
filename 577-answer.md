@@ -12,3 +12,7 @@
 - Take in `origin/feature/1770-valley-last-tenth` (READY 04:59): it closes the clefts in which a player was stuck and takes the boulder off the fall. Its rock's look is worked on again (585): do not wait for it. In the read me the Valley Island's line says the rock is not final.
 - Do **not** take `perf/kept-on-disk`: 586 joins it with the other speed pieces, for a later build.
 - `bugfix/village-in-every-world` (574) is not READY; if it is by 10:00, take it in.
+
+## 30 December, 06:00: the clouds, yes
+
+Take in `origin/look/clouds-in-motion` (READY 05:38) and put `-clouds-at-once` into every start file that has `-high-clouds`. Tried just now: four conflicts, all lists (`SkyLooksTests`, `SkyPartsTests`, `crosses.txt`, `CommandLine.cs`): keep both sides. In the list for the PC: its milliseconds with and without the switch, turning, in home's village. 587 hunts faults on your branch and pushes each mend alone to `bugfix/full-speed-hunt`: what is there by 11:00 and has a test, take in too.
