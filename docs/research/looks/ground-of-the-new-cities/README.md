@@ -86,3 +86,22 @@ The cone city is at the edge of the 1 per cent allowed: 395 more pieces of wall,
 - No Unity was here: nothing was built, walked or timed in the game. To look at first: the feet on the bridges and in the paved markets, and the wait while a city is laid.
 
 No street, house, square, quay or slip moved: the plans of all nine cities are the same to the last bit as on develop, but for things that stand in the streets (a bench, a rake, a rail) in the chalk, cone and cliff cities.
+
+## Mended after it was seen in the game (30 December)
+
+What the built game showed on the Mac, beside the build before. Each is held by a test that fails without its mend.
+
+| Seen | Cause | Mend | Held by |
+|---|---|---|---|
+| Bright green crosses down the giant's side (#1821) | moss for banks of earth, drawn as flat green lumps because the giant's kind has no leaf pictures; the broken rock had covered most of it | the flank holds the back's scales and hair (`PlantBanks`), on every giant island | `PlantBanksTests` |
+| Sand-coloured teeth along its waterline | sand drawn far up every steep triangle that begins under the sea | it ends at the beach's height (`IslandShape.SandOnBare`) | `LashedCityTests` |
+| Brown flags and red slabs through each other in the cone's two stepped markets | both floors were laid | a square that climbs in broad steps has its slabs alone (`SquareFlights.Floors`) | `ASquareIsOneFloor` |
+| Brick walls up the headland over the cone's market, and by the chalk's yard | the last walls stood wherever a bank had moved a steep hill | within 3 m of a street, a house or a square, no farther (`LastWalls`) | `AStepIsWalledOrABankOfTurf` |
+| Bare slabs at the bridges' ends, sand on Hall Street's paving | the slabs lay at the plan's height, the flags at their own | the slabs follow the flags, and the flags stay over the ground (`StreetBridges`, `PavedStreets`) | `AStreetGoesLevelOverItsStream`, `ABridgeMeetsTheGroundAsItIsDrawn` |
+| A kerb of 0.3 m at both ends of Forge Road's bridge, and feet 0.3 m deep in its seams | the road is drawn lower than the plan; the solids had gaps | a slab leans down to the road; the solids meet | `ABridgeMeetsTheGroundAsItIsDrawn` |
+| The caps' bridge dipped into its stream | a city that cuts nothing has a way that follows the ground | the slabs go straight from bank to bank | `AStreetGoesLevelOverItsStream` |
+| Paving heaped up to 0.4 m at the rim of a square beside a drop | room was left for ground that is not there | a square's floor is flat where no ground rises over it | `ASquareIsOneFloor` |
+
+With fewer last walls the cone city has 581 bare spots of 593 allowed (543 before), the chalk city 174.
+
+Looked at and left: the cliff city's terraces are bare rock in sharp upright folds, the ground's one-metre grid seen from the side; it is so in the build before as well. The salt city's ground is right.
