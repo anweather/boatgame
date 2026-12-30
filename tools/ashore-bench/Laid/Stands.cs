@@ -59,7 +59,7 @@ public static class Stands
     {
         Own(all, IslandPlantsStep.WholeLaid(island), Vector2.zero, Sheet, 0);
         if (island.Of<RiverRaisingStep.Made>().stood is { } river)
-            for (int k = 0; k < river.Length; k++) Own(all, river[k], island.plan.centre, river[k].sheet, k);
+            for (int k = 0; k < river.Length; k++) Own(all, river[k], island.plan.centre, river[k].sheet, island.plan.made is RiverGround { amongOthers: true } ? 1 - k : k);
     }
 
     static void Own(List<Stand> all, IslandPlantStand.Laid laid, Vector2 off, LeafSheet? of, int which)

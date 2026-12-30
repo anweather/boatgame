@@ -48,6 +48,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         sand = Mathf.Max(sand, (here.sand - 0.5f) * 2f * MadeLooks.SandHeld);
         if (look == MadeLook.Sea && here.ground > -0.6f) sand = MadeLooks.SandHeld;
         if (here.sand > 0.5f) return MadeLook.Beach;
+        if (land.Rocky(local, here) > 0.5f) return MadeLook.Cliff;
         return look == MadeLook.Road && !amongOthers ? MadeLook.Low : look == MadeLook.Sea && here.ground > -0.6f ? MadeLook.Beach : look;
     }
 

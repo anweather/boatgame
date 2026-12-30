@@ -129,7 +129,7 @@ public sealed class RiverWater
                 deepest = Mathf.Max(deepest, h.level - h.ground);
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
-            if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.05f && most > SeaMost && Gentle(i, j);
+            if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
             return most - least < Drop && most > SeaMost;
         }
 

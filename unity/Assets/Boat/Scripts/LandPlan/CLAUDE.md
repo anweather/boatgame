@@ -255,5 +255,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   or the game plans whole cities at its start only to choose them (`docs/research/looks/dirt-after-the-game/README.md`).
 - **Rivers** (#1756, `-river-to-follow`, off): `Rivers/`. `RiverRules` makes a `RiverCourse` of any line of water, `RiverLand` the ground round it (bed, bars, cut banks, fill,
   still water), `RiverGround` lays that over an island's own ground, `RiverWater`, `RiverThings` and `RiverGrowth` what is in and by it; `ValleyRiver` is the valley isle's. Raised by
-  `../Land/Raising/RiverStep`. **Gotcha:** a bed below 0.05 lets the sea's surface show through it; a course whose level drops fast must be `plain` or its fill stands as a wall.
+  `../Land/Raising/RiverStep`. `RiverBanks` is the face of a cut bank (its ground steps back `Behind` it), `RiverCrags` the rock a fall breaks out of,
+  `RiverHeard` how loud each of its four waters is, `RiverLife`/`RiverLifeLaid` the fish, birds and frogs (the page turns the same file). **The one river water** is `RiverWater` with `RiverWater.shader`: past the edge the sheet lies on the ground as wet sand; another stream takes it by a `RiverLand`.
+  **Gotchas:** a course's `plain` keeps the fill steep, without it the wide fill lifts the sea bed: ask for finer banks by `finely`; steep ground near a river is brown earth unless `RiverLand.Rocky` says rock (`FineGround`); a bed below 0.05 lets the sea's surface show through it; a course whose level drops fast must be `plain` or its fill stands as a wall.
   `FineArea.alongBanks` splits the fine ground's squares along a bank, not all one way. `docs/research/looks/a-river-to-follow/README.md`.

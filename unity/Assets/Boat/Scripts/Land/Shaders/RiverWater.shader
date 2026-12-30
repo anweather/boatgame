@@ -234,6 +234,9 @@ Shader "Boat/River Water"
                 float covers = saturate(max(darkens, left * 0.8 * ends_));
                 c += film * (1.0 - a);
                 a = a + (1.0 - a) * covers;
+                float overSea = smoothstep(0.03, 0.34, i.world.y + 0.12 * (Noise(q * 0.7) - 0.5) + 0.05 * (torn - 0.5));
+                c *= overSea;
+                a *= overSea;
                 #endif
                 half3 cloud = (half3)PeakClouded(0.0, i.world), clear = (half3)PeakClouded(1.0, i.world) - cloud;
                 half3 seen = (half3)AiredByAt(cloud + clear * clear * c / max(a, 1e-3), i.world);

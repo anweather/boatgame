@@ -200,7 +200,7 @@ public sealed partial class RiverLand
             cut = beyond * 0.1f + 0.06f * RiverNoise.Wave(beyond / 3.1f) * Mathf.Clamp01(beyond) + Mathf.Max(beyond - wide, 0f) * 0.45f + Mathf.Max(beyond + s.half - focus * 0.6f, 0f) * 0.4f;
         }
         float rise = Mathf.Lerp(plain, cut, sharp);
-        rise = Mathf.Lerp(rise, Mathf.Min(beyond, 1.1f) * 0.55f + Mathf.Max(beyond - 1.1f, 0f) * 0.17f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * Mathf.Lerp(0.4f, 0.12f, s.fall);
+        rise = Mathf.Lerp(rise, Mathf.Min(beyond, 1.1f) * 0.55f + Mathf.Max(beyond - 1.1f, 0f) * 0.17f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * Mathf.Lerp(0.28f, 0.12f, s.fall);
         return Mathf.Lerp(rise, beyond * 0.06f + Dune(p.along, beyond) + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
     }
 
@@ -335,6 +335,7 @@ public sealed partial class RiverLand
         if ((p - still.at).sqrMagnitude > far * far) return;
         float outside = still.Out(p);
         if (outside > 22f) return;
+        if (still.kind == RiverStill.Kind.UnderAFall && outside > 0f) here.stepped = Mathf.Max(here.stepped, RiverNoise.Ease(13f, 7f, outside));
         float h = outside < 0f ? still.level - still.Deep(outside) : RiverNoise.Least(top, still.level + still.Rise(outside), 0.3f);
         if (outside < 0f || h < here.ground)
         {

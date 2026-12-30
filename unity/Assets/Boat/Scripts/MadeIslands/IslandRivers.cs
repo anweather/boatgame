@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ordinary islands' streams made rivers by the river rules (#1756, -river-to-follow): each line the island maker lets water run down, the longest first, handed to RiverRules, and the island's ground wrapped in a RiverGround. A line that comes over a cliff becomes a river from the cliff's foot on. Left as they are: a great city's island, a gorge with its own falls, a line too short to walk, one that runs through a place somebody lives, and all past what one island's wait allows.
+// The ordinary islands' streams made rivers by the river rules (#1756, -river-to-follow): each line the island maker lets water run down, the longest first, handed to RiverRules, and the island's ground wrapped in a RiverGround. A line that comes over a cliff becomes a river from the cliff's foot on. Left as they are: a great city's island, a gorge with its own falls, a line too short to walk, one that runs along the edge of a drop, where its bank would be heaped up, one that runs through a place somebody lives, and all past what one island's wait allows.
 public static class IslandRivers
 {
-    public const float Shortest = 140f, MostOfAll = 2600f, FromAPlace = 22f, APlace = 45f, IntoTheSea = 16f, LeastDrop = 1.5f, Cliff = 0.42f, CliffOver = 26f;
-    public const float ClearOf = 0.8f;
+    public const float Shortest = 140f, MostOfAll = 2600f, FromAPlace = 22f, APlace = 45f, IntoTheSea = 16f, LeastDrop = 1.5f, HighestBank = 2.5f, BesideIt = 12f, DropBeside = 8f, Cliff = 0.42f, CliffOver = 26f;
+    public const float ClearOf = 2f;
     public const int MostLines = 3, Every = 6;
 
-    public enum Left { No, City, Gorge, Short, Cliff, Lived, Flat, Enough }
+    public enum Left { No, City, Gorge, Short, Cliff, Lived, Flat, Perched, Enough }
 
     static readonly string[] north = { "downs", "moor", "pines", "thorn" }, warm = { "jungle", "palms", "bamboo", "mangrove", "birdmount", "organ" };
 
@@ -26,11 +26,12 @@ public static class IslandRivers
         foreach (var line in lines)
         {
             var why = WhyNot(sites, ground, line, taken.Count, all);
+            var course = why != Left.No ? null : new RiverCourse("stream " + (taken.Count + 1), shape.recipe.seed * 31 + 1756 + 100 * taken.Count, RiverRules.Down(Line(line), Height)) { plain = true, finely = taken.Count == 0 };
+            if (course != null && Perched(course, Height)) (course, why) = (null, Left.Perched);
             said?.Add((line, why));
-            if (why != Left.No) continue;
+            if (course == null) continue;
             all += Long(line);
-            int seed = shape.recipe.seed * 31 + 1756 + 100 * taken.Count;
-            taken.Add(new RiverCourse("stream " + (taken.Count + 1), seed, RiverRules.Down(Line(line), Height)) { plain = true, finely = taken.Count == 0 });
+            taken.Add(course);
         }
         if (taken.Count == 0) return null;
         var stills = new List<RiverStill>();
@@ -49,6 +50,17 @@ public static class IslandRivers
             for (int k = Every; k < course.steps.Length; k += Every)
                 plan.planted.Add(course.steps[k - Every].at, course.steps[k].at, course.steps[k].half + ClearOf);
         foreach (var still in rivered.land.stills) plan.planted.rounds.Add(new PlantedIsland.Round { at = still.at, reach = Mathf.Max(still.half.x, still.half.y) + ClearOf });
+    }
+
+    static bool Perched(RiverCourse course, System.Func<Vector2, float> height)
+    {
+        for (int k = 0; k < course.steps.Length; k += 6)
+        {
+            var s = course.steps[k];
+            var side = new Vector2(-s.way.y, s.way.x) * BesideIt;
+            if (s.level - Mathf.Max(height(s.at), 0f) > HighestBank || s.level - Mathf.Min(height(s.at + side), height(s.at - side)) > DropBeside && s.level > DropBeside) return true;
+        }
+        return false;
     }
 
     static RiverClad CladOf(string biome) => System.Array.IndexOf(north, biome) >= 0 ? RiverClad.North : System.Array.IndexOf(warm, biome) >= 0 ? RiverClad.Warm : RiverClad.Bare;
