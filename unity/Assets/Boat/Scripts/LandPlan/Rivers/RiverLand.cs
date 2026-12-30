@@ -338,7 +338,7 @@ public sealed partial class RiverLand
     static float Walled(float bank, float top, float beyond, ref RiverHere here)
     {
         float wall = Mathf.Lerp(bank, top - WallFrom, RiverNoise.Ease(WallBegins, WallStands, beyond));
-        here.face = Mathf.Max(here.face, RiverNoise.Ease(0.4f, 1.6f, wall - bank));
+        here.face = Mathf.Max(here.face, RiverNoise.Ease(0.02f, 0.45f, wall - bank));
         return wall;
     }
 

@@ -125,7 +125,7 @@ public static class RiverWorlds
 
     static Vector2 Standing(RiverLand land, RiverCourse course, int from, int by)
     {
-        for (int k = from; k >= 0 && k < course.steps.Length && Math.Abs(k - from) < 160; k += by)
+        for (int k = from; k >= 0 && k < course.steps.Length && Math.Abs(k - from) < 900; k += by)
         {
             var s = course.steps[k];
             if (s.level < 0.12f) continue;
