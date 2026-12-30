@@ -86,6 +86,21 @@ public sealed class BrooksTests
     }
 
     [Test]
+    public void WhereThereIsMoreWaterThanAnIslandMayHaveTheShortestBrooksGo()
+    {
+        var (_, now) = Island(1, 537460720);
+        var all = now.land.brooks;
+        var kept = new List<Brook>(all);
+        IslandBrooks.LongestFirst(kept, 300f);
+        Assert.LessOrEqual(kept.Sum(b => b.Length), 300f);
+        Assert.IsNotEmpty(kept);
+        Assert.GreaterOrEqual(kept.Min(b => b.Length), all.Except(kept).Max(b => b.Length));
+        kept = new List<Brook>(all);
+        IslandBrooks.LongestFirst(kept, 1e6f);
+        CollectionAssert.AreEqual(all, kept);
+    }
+
+    [Test]
     public void BesideARiverTheOldPaintedStreamIsTurfToo()
     {
         var source = MadeIslands.Use(new IslandWorld());
