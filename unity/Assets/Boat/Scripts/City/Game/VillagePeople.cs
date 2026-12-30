@@ -597,10 +597,12 @@ public class VillagePeople : MonoBehaviour
 
     LiveNow NowOf(LivePerson p, float t, Vector3 eye)
     {
+        if (PassengersKept.Now.Away(made.alive, p.index)) return default;
         var n = made.talk != null ? made.talk.Now(p.index, t, eye) : made.alive.life.Now(p, made.sings != null ? made.sings.shown.Own(p.index, t) : t);
         if (made.sings != null) n = made.sings.Now(p.index, n, t);
         n = Stands(p.index, n);
         if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
+        if (n.seen && !n.walks && PassengersKept.Now.LooksAt(made.alive, p.index) is { } came) n.looks = came;
         return n;
     }
 

@@ -119,6 +119,7 @@ public static class RaftScene
                     into.triangles.AddRange(skin.triangles.Select(t => t + first));
                 }
             }
+        if (all.TryGetProperty("along", out var along)) RaftAlong.Lay(along, crew, W, turn, dressed.waterline);
         Fish(others, dressed, (int)F("fish", -1f), stands);
         bool frame = !B("world");
         Vector3 eye = V(all, "eye", Vector3.zero), at = V(all, "at", Vector3.zero);

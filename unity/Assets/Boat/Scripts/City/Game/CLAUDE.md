@@ -321,3 +321,14 @@ workers and laid once somebody is within 3 km, and given back once everybody has
 - The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
 
 Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.cs`, on the last of `HollowPlan.Ways` they stood on. Crowds of clumsy visitors walk the three cities without Unity (`core/Islands/Visitors/`, `VisitorsTests`; `docs/design/studies/a-thousand-visitors/`): run the test after changing what a body meets there.
+
+## Somebody along on the raft (behind `-somebody-comes`, off; compiled, never seen in Unity)
+
+- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
+  pointed at, filled by `../../Crossing/SightsFromTheRaft`. Who asks, who waits: `PassengersKept` (own, kin, waits, by the two villages' numbers).
+- **In play:** `PassengerInPlay` looks five times a second on the deciding machine, tells (`Shared.Send.AlongText`, without the lines already spoken), gives their weight to the raft (`Boat.Passengers`) and works `Boat.steer` as the peg does while the child has the rudder alone, on the machine that moves her.
+  `PassengerShown` draws them (`PassengerAlive`) on every machine; whoever is away is drawn and spoken to in neither village (`PassengersKept.Away`).
+- **Only the crew's first raft** (`CityBoats.Raft`): nobody comes along on a friend's own raft, the canoe or the ship.
+- **Quiet is in the player's seconds,** not the hurried world's; bodies and ways are in the world's.
+- **How far she tilts** at each sea is measured (`three-hours tilt`, `core/Experiments/ThreeHours`): calm, sick and holding on are set by it. Measure again if the raft's hull or the sea changes.
+- **Tests:** `PassengerVoyageTests` (`core/Tests.Islandmaker`), `PassengerAliveTests` (`core/Tests.Integration.Islands`). Pictures: `node tools/kit-bench/raft.mjs docs/work/reviews/somebody-comes-along/views.json <folder>`. The walk: `three-hours walk <folder> <world> ctp`.

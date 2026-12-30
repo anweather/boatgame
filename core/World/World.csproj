@@ -1278,6 +1278,7 @@
     <Compile Include="$(Game)Crossing/SeaBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/KnownIsles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/ShoresHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/SightsFromTheRaft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/LaidLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/Rocks/SeaRockBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/Rocks/SeaRockFoam.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1698,6 +1699,9 @@
     <Compile Include="$(Game)City/Game/AboardCost.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CameHome.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/SingersAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PassengersKept.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PassengerPlaces.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PassengerAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapFolkAside.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CapWayGround.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

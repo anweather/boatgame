@@ -237,6 +237,7 @@ public class SaveGameTests
         if (version >= 49) n.Add("bridges", TheBridges);
         if (version >= 50) n.Add("seaLion", TheSeaLion);
         if (version >= 51) n.Add("hens", TheHens);
+        if (version >= 52) n.Add("along", TheAlong);
         return Text(n);
     }
 
@@ -404,6 +405,7 @@ public class SaveGameTests
         if (version >= 49) e.bridges = TheBridges;
         if (version >= 50) e.seaLion = TheSeaLion;
         if (version >= 51) e.hens = TheHens;
+        if (version >= 52) e.along = TheAlong;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -479,7 +481,7 @@ public class SaveGameTests
     const string TheNewHome = "rising1;0;-1;5000:-1;6200.25:4,7400:1";
 
     const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
-    const string TheHens = "1 2 0 1 1000.5 1240.1", TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
+    const string TheAlong = "along 1\nspoken keo-rock-1 3\n", TheHens = "1 2 0 1 1000.5 1240.1", TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
@@ -492,11 +494,13 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion|hens)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion|hens|along)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         StringAssert.DoesNotContain("wings", plain);
         StringAssert.DoesNotContain("between", plain);
         StringAssert.DoesNotContain("seaLion", plain);
         StringAssert.DoesNotContain("hens", plain);
+        StringAssert.DoesNotContain("along", plain);
+        Assert.AreEqual("along 1\n", SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, along = "along 1\n" }), Json, out _).along);
         Assert.AreEqual(TheHens, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, hens = TheHens }), Json, out _).hens);
         Assert.AreEqual(TheSeaLion, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, seaLion = TheSeaLion }), Json, out _).seaLion);
         Assert.AreEqual(TheWings, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, wings = TheWings }), Json, out _).wings);

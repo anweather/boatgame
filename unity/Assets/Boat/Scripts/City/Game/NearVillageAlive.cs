@@ -29,6 +29,10 @@ public sealed class NearVillageAlive : LiveVillage
 
     public override bool KeepsTheClock(int who) => who is NearVillageFolk.Sina or NearVillageFolk.Fetu;
 
+    public HomeVillagePlan Plan => plan;
+
+    public Vector2 Isle => at;
+
     public LivePerson Maru => life.people[NearVillageFolk.Maru];
 
     public NearVillageAlive(HomeVillagePlan plan, Vector2 at, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, int day = 0, DaySky sky = null, int world = 1, System.Func<Vector2, string> names = null)

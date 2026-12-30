@@ -70,6 +70,24 @@ public sealed class KnownIsles : IShoresOfAWorld
         return sites.lanes;
     }
 
+    public IEnumerable<(long key, Vector2 at)> ShipsNear(Vector2 at, double world)
+    {
+        Lanes();
+        var ships = new List<TraderPlace>();
+        sites.TradersNear(at, SeaSight.Sails, world, ships);
+        foreach (var t in ships)
+            if (!t.docked) yield return (t.lane.fromKey * 1000000L + t.lane.toKey * 100L + t.trader, t.at);
+    }
+
+    public SightsFromTheRaft FromTheRaft(KnownShores book, System.Func<IEnumerable<ThingMet>> laid)
+    {
+        var plan = IslandPlan.Home(seed);
+        var sights = new SightsFromTheRaft { home = plan.DockHead, near = IslandPlan.NearIsle(seed) is { } other ? other.centre : plan.DockHead, laid = laid, halfWay = () => book.Things, ships = ShipsNear };
+        foreach (var i in isles)
+            if (!i.byHand || i.lived == false) sights.others.Add(new SightIsle { key = i.key, at = i.centre, half = i.half });
+        return sights;
+    }
+
     public bool Great(Isle i) => sites.GrantOf(i.placed) == SiteGrant.City;
 
     public bool Lived(Isle i)

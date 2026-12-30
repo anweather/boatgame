@@ -168,6 +168,7 @@ public partial class PauseMenu
         KeptText.Between.Loaded = save.between;
         SeaLionKept.Now.loaded = save.seaLion;
         HensKept.Now.loaded = save.hens;
+        PassengersKept.Now.loaded = save.along;
         Whales.Unstruck();
         TrailedLines.AllIn();
         FairPlace.Opened();
