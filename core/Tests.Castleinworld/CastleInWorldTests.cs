@@ -154,7 +154,7 @@ public class CastleInWorldTests
         {
             for (int k = 0; k < asked.Length; k++)
                 if (((int)f.seen >> k & 1) == 1) asked[k] += f.triangle ? 1 : 2;
-            if (f.solid) solid += f.triangle ? 1 : 2;
+            if (f.solid && (f.seen & CastleSeen.Near) != 0) solid += f.triangle ? 1 : 2;
         }
         for (int k = 0; k < asked.Length; k++) Assert.That(pieces.Value.squares.Sum(s => s.Triangles(k)), Is.EqualTo(asked[k]), $"at fineness {k}");
         Assert.That(pieces.Value.squares.Sum(s => s.solidTris.Count / 3), Is.EqualTo(solid));
