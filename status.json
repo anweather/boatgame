@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T07:19:45-07:00",
+ "at": "2026-12-30T07:54:32-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,9 +78,9 @@
  },
  "workers": 11,
  "ask": {
-  "title": "How should people's words show?",
-  "line": "Four ways to try",
-  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
+  "title": "Can our PC use the card?",
+  "line": "Halo holds it",
+  "url": "https://claude.ai/code/session_01NtvYAvuEaTHndkFr2b7n3x"
  },
  "log": [
   {
