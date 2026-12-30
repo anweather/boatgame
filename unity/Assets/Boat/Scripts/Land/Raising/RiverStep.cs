@@ -52,8 +52,17 @@ public sealed partial class RiverRaisingStep
             falls = new Material(falls) { hideFlags = HideFlags.DontSave };
             falls.DisableKeyword("_RIVER_FALL");
             falls.EnableKeyword("_RIVER_TORN");
+            Torn();
         }
         things = Resources.Load<Material>("River things");
+    }
+
+    static void Torn()
+    {
+        var picture = new Texture2D(TornPicture.Side, TornPicture.Side, TextureFormat.RGBA32, true, true) { name = "Torn water", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.HideAndDontSave };
+        picture.SetPixelData(TornPicture.Made(), 0);
+        picture.Apply(true, true);
+        Shader.SetGlobalTexture("_TornPicture", picture);
     }
 
     static Mesh Empty(string name, int corners) => new() { name = name, hideFlags = HideFlags.DontSave, indexFormat = corners > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };

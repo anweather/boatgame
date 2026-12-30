@@ -197,7 +197,7 @@ class Pictures extends Sequence {
     const holds = r.frag.ubos?.length ? r.frag : r.vert;
     this.pass(from, { ...holds, separate_images: [] }, { vert: `${name}.vert.spv`, globals, outputs: outputs.length ? outputs.map(onto) : ['-'], images: {} });
     for (const [at, i] of textures) this.lines.push(`image ${at} ${images[i.name] ?? (i.type === 'texture3D' ? 'black3d' : 'black')}`);
-    for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name === 'sampler_BenchRepeat' ? 'repeat linear slanted' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
+    for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name === 'sampler_TornPicture' ? 'repeat linear' : s.name === 'sampler_BenchRepeat' ? 'repeat linear slanted' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
     for (const at of lists.keys()) this.lines.push(`buffer ${at} ${places}`);
     if (depth) this.lines.push(`into ${depth}`);
     if (over) this.lines.push('over');
@@ -255,6 +255,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   for (const k of sheets) seq.texture(`_CutSheet${k}`, { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, `sprays${k}.f32`) });
   for (const m of scene.maps) texture(m.name, m.width, m.height, m.filter, { path: join(folder, `${m.name}.map`) });
   const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
+  if (existsSync(join(folder, 'torn.f32'))) {
+    seq.texture('_TornPicture', { dims: 2, width: 256, height: 256, depth: 1, mips: 9, channels: 4, wrap: 'repeat', filter: 'linear', path: join(folder, 'torn.f32') });
+    maps._TornPicture = '_TornPicture';
+  }
   if (!maps._PathNear) maps._PathNear = 'white';
   if (!maps._VillageGround) maps._VillageGround = 'black';
   if (!maps._TroddenMap) maps._TroddenMap = 'black';

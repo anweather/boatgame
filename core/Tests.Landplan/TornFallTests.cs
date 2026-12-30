@@ -1,4 +1,4 @@
-// A river's fall torn (-torn-falls, 597, 612): every thread leaves the lip and only ever falls, quicker further down and never back into the rock; a great fall has more water and mist than a thin one; the water is one sheet, hanging whole at the lip and with gaps between ropes of unlike width at the foot; the same made twice; and the pool under a fall is one whole sheet, no coarse square beside the fine ones the boil lifts, for the slit between them was a dark sliver in the foam.
+// A river's fall torn (-torn-falls, 597, 612): every thread leaves the lip and only ever falls, quicker further down and never back into the rock; a great fall has more water and mist than a thin one; the water is one sheet of curtains unlike each other; the same made twice; the picture it is torn by (620) is spread evenly, with no seam and no streak; and the pool under a fall is one whole sheet, no coarse square beside the fine ones the boil lifts, for the slit between them was a dark sliver in the foam.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -49,39 +49,51 @@ public sealed class TornFallTests
         return p.run.Where(r => r.w == TornFall.Water && Mathf.Abs(r.y - share * last) < 0.001f * last).OrderBy(r => r.z).Select(r => r.x).ToArray();
     }
 
-    static List<int> WidthsOf(float[] row)
-    {
-        var widths = new List<int> { 0 };
-        foreach (float hangs in row)
-            if (hangs > 0.42f) widths[^1]++;
-            else if (widths[^1] > 0) widths.Add(0);
-        return widths.Where(w => w > 0).ToList();
-    }
-
     [Test]
     public void AGreatFallAndAThinOneDiffer()
     {
         RiverWater.Piece thin = TornFall.Of(Fall(0.4f, 1.3f), 7), great = TornFall.Of(Fall(2.4f, 6f), 7);
-        TestContext.Out.WriteLine($"puffs {Puffs(thin)} and {Puffs(great)}, triangles {thin.tris.Count / 3} and {great.tris.Count / 3}, ropes {string.Join(" ", WidthsOf(HangsAt(great, 1f)))}");
+        TestContext.Out.WriteLine($"puffs {Puffs(thin)} and {Puffs(great)}, triangles {thin.tris.Count / 3} and {great.tris.Count / 3}");
         Assert.That(Puffs(great), Is.GreaterThan(2 * Puffs(thin)));
         Assert.That(TornFall.Of(Fall(2.4f, 6f), 7).at, Is.EqualTo(great.at));
     }
 
     [Test]
-    public void TheSheetIsWholeAtTheLipAndRopesOfUnlikeWidthAtTheFoot()
+    public void TheCurtainsOfAFallAreUnlikeEachOther()
     {
-        int unlike = 0, gaps = 0;
+        int unlike = 0;
         for (int seed = 1; seed <= 20; seed++)
         {
-            var p = TornFall.Of(Fall(2.2f, 5f), seed);
-            Assert.That(HangsAt(p, 0f), Is.All.GreaterThan(0.99f), "a gap at the lip");
-            var widths = WidthsOf(HangsAt(p, 1f));
-            Assert.That(widths.Count, Is.InRange(2, 14));
-            gaps += HangsAt(p, 1f).Count(h => h < 0.42f);
-            if (widths.Max() >= 2 * widths.Min()) unlike++;
+            var row = HangsAt(TornFall.Of(Fall(2.2f, 5f), seed), 18f / TornFall.Rows);
+            var metres = Enumerable.Range(0, row.Length / 6).Select(k => row.Skip(6 * k).Take(6).Average()).ToArray();
+            Assert.That(row, Is.All.InRange(0f, 1.8f));
+            if (metres.Max() > 2.2f * metres.Min() && metres.Max() > 0.75f) unlike++;
         }
-        Assert.That(unlike, Is.GreaterThan(14));
-        Assert.That(gaps / 20, Is.InRange(6, 26), "corners in a gap at the foot, of 46");
+        Assert.That(unlike, Is.GreaterThan(15), "of 20 falls, those with a heavy curtain beside a thin one");
+    }
+
+    [Test]
+    public void WhatLiesOverOneLessMInThePictureIsTheShareMOfIt()
+    {
+        var p = TornPicture.Made();
+        Assert.That(TornPicture.Made(), Is.EqualTo(p));
+        foreach (float m in new[] { 0.1f, 0.35f, 0.6f, 0.9f })
+            Assert.That(Enumerable.Range(0, p.Length / 4).Count(k => p[4 * k] / 255f > 1f - m) * 4f / p.Length, Is.EqualTo(m).Within(0.01f));
+    }
+
+    [Test]
+    public void ThePictureHasNoSeamAndNoStreak()
+    {
+        const int Side = TornPicture.Side;
+        var p = TornPicture.Made();
+        float At(int x, int y) => p[4 * ((y % Side) * Side + x % Side)] / 255f - 0.5f;
+        float Step(int x, int right, int down) => (float)Enumerable.Range(0, Side).Average(y => Mathf.Abs(At(x + right, y + down) - At(x, y)));
+        Assert.That(Step(Side - 1, 1, 0), Is.LessThan(1.6f * Enumerable.Range(20, 20).Average(x => Step(x, 1, 0))), "a seam");
+        foreach (int off in new[] { 3, 8, 16 })
+        {
+            float Like(int right, int down) => (float)Enumerable.Range(0, Side * Side).Average(k => At(k % Side, k / Side) * At(k % Side + right, k / Side + down));
+            Assert.That(Mathf.Abs(Like(off, 0) - Like(0, off)), Is.LessThan(0.012f), $"longer one way than the other at {off} dots");
+        }
     }
 
     [Test]

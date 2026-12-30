@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class TornFall
 {
-    public const int Rows = 22, Before = 2, AcrossLeast = 14, AcrossMost = 52, RopesMost = 9;
+    public const int Rows = 22, Before = 2, AcrossLeast = 14, AcrossMost = 140, CurtainsMost = 9;
     public const float Water = 0f, Mist = 2f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.3f, Upstream = 0.45f;
 
     readonly struct Ledge
@@ -64,43 +64,40 @@ public static class TornFall
         return all;
     }
 
-    static List<Rope> RopesOf(RiverFall fall, int seed, float power)
-    {
-        int count = Mathf.Clamp(Mathf.RoundToInt(1.8f + 2.7f * fall.half), 2, RopesMost);
-        var (at, wide, all) = (new float[count], new float[count], new List<Rope>());
-        float run = 0f;
-        for (int n = 0; n < count; n++)
-        {
-            float unlike = RiverNoise.Hash(seed, n, 85);
-            wide[n] = Mathf.Lerp(0.08f, 0.5f, unlike * Mathf.Sqrt(unlike)) * (0.65f + 0.45f * power);
-            run += wide[n] + (n == 0 ? 0f : wide[n - 1] + 0.05f + 0.55f * RiverNoise.Hash(seed, n, 86) * RiverNoise.Hash(seed, n, 87));
-            at[n] = run;
-        }
-        float first = at[0], whole = Mathf.Max(at[count - 1] - first, 0.01f);
-        for (int n = 0; n < count; n++) (at[n], wide[n]) = (((at[n] - first) / whole * 2f - 1f) * fall.half * 0.84f, wide[n] * Mathf.Min(1f, 1.55f * fall.half / whole));
-        for (int n = 0; n < count; n++)
-        {
-            float fate = RiverNoise.Hash(seed, n, 88), from = Mathf.Lerp(0.1f, 0.4f, RiverNoise.Hash(seed, n, 89)), until = Mathf.Lerp(0.6f, 1.1f, RiverNoise.Hash(seed, n, 90)), keeps = Mathf.Lerp(0.55f, 1.05f, Mathf.Clamp01(wide[n] / 0.25f));
-            int next = fate < 0.2f && n > 0 ? n - 1 : fate < 0.42f && n + 1 < count ? n + 1 : n;
-            float strays = (RiverNoise.Hash(seed, n, 91) - 0.5f) * 0.4f;
-            all.Add(new Rope(at[n], wide[n], next == n ? at[n] + strays : Mathf.Lerp(at[n], at[next], 0.8f), from, until, keeps, seed + 60 + n));
-            if (fate > 0.68f) all.Add(new Rope(at[n], wide[n] * 0.6f, at[n] + (RiverNoise.Hash(seed, n, 92) < 0.5f ? -1f : 1f) * (wide[n] * 1.5f + 0.2f), from + 0.1f, until + 0.1f, keeps * 0.9f, seed + 80 + n));
-        }
-        return all;
-    }
+    static readonly float[] Unlike = { 0.5f, 0.2f, 1.15f, 0.62f, 0.95f, 0.34f, 0.78f };
 
-    static float Opens(int seed, float x)
+    sealed class Curtains
     {
-        float along = x / 0.45f + 40f, between = Mathf.Repeat(along, 1f);
-        int k = Mathf.FloorToInt(along);
-        return 0.06f + 0.36f * Mathf.Lerp(RiverNoise.Hash(seed, k, 93), RiverNoise.Hash(seed, k + 1, 93), between * between * (3f - 2f * between));
-    }
+        readonly int seed;
+        readonly float body;
+        readonly float[] to, holds;
+        readonly List<Rope> ropes = new();
 
-    static float Hangs(List<Rope> ropes, int seed, float power, float x, float t)
-    {
-        float most = 0.08f + 0.22f * power, opens = Opens(seed, x);
-        foreach (var rope in ropes) most = Mathf.Max(most, rope.Hangs(x, t));
-        return Mathf.Max(most, 1f - RiverNoise.Ease(opens, opens + 0.3f, t));
+        public Curtains(RiverFall fall, int seed, float body)
+        {
+            (this.seed, this.body) = (seed, body);
+            int count = Mathf.Clamp(Mathf.RoundToInt(1.6f + 1.1f * fall.half), 2, CurtainsMost), from = (int)(RiverNoise.Hash(seed, 1, 85) * 7f);
+            (to, holds) = (new float[count], new float[count]);
+            float run = 0f;
+            for (int n = 0; n < count; n++) to[n] = run += 0.45f + 1.1f * RiverNoise.Hash(seed, n, 86);
+            for (int n = 0; n < count; n++) (to[n], holds[n]) = ((to[n] / run * 2f - 1f) * body, Unlike[(from + n) % 7] + 0.12f * (RiverNoise.Hash(seed, n, 87) - 0.5f));
+            float x = -body;
+            for (int n = 0; x < body && n < 64; n++)
+            {
+                float wide = Mathf.Lerp(0.07f, 0.34f, RiverNoise.Hash(seed, n, 88) * RiverNoise.Hash(seed, n, 89)), strays = (RiverNoise.Hash(seed, n, 91) - 0.5f) * 0.7f;
+                x += wide + 0.5f * RiverNoise.Hash(seed, n, 90);
+                ropes.Add(new Rope(x, wide, x + strays, 0.1f, 1.1f, Mathf.Lerp(0.55f, 1f, wide * 4f), seed + 60 + n));
+                x += wide;
+            }
+        }
+
+        public float Hangs(float x, float t)
+        {
+            float moved = x + 0.35f * t * RiverNoise.Along(seed + 53, x * 0.5f + t), hold = holds[0], rope = 0f;
+            for (int n = 1; n < holds.Length; n++) hold = Mathf.Lerp(hold, holds[n], RiverNoise.Ease(to[n - 1] - 0.22f, to[n - 1] + 0.22f, moved));
+            foreach (var r in ropes) rope = Mathf.Max(rope, r.Hangs(x, t));
+            return hold * (0.72f - 0.1f * t) + 0.42f * rope * Mathf.Clamp01(hold * 1.6f);
+        }
     }
 
     public static RiverWater.Piece Of(RiverFall fall, int seed)
@@ -110,14 +107,14 @@ public static class TornFall
         var side = new Vector2(-fall.way.y, fall.way.x);
         float seconds = Mathf.Sqrt(2f * fall.High / Gravity), power = Power(fall), body = fall.half * 0.93f;
         var ledges = LedgesOf(fall, seed);
-        var ropes = RopesOf(fall, seed, power);
+        var curtains = new Curtains(fall, seed, body);
 
         int across = Mathf.Clamp(Mathf.CeilToInt(2f * (body + Beyond) / Column), AcrossLeast, AcrossMost);
         for (int r = -Before; r <= Rows; r++)
             for (int a = 0; a <= across; a++)
             {
                 float t = Mathf.Max(r, 0) / (float)Rows, u = a / (float)across * 2f - 1f, x = u * (body + Beyond * (0.15f + 0.85f * Mathf.Sqrt(t)));
-                float time = seconds * t, down = fall.High * t * t, hangs = Hangs(ropes, seed, power, x, t), lean = (Hangs(ropes, seed, power, x + 0.06f, t) - Hangs(ropes, seed, power, x - 0.06f, t)) * t, struck = 0f, edge = body - Mathf.Abs(x);
+                float time = seconds * t, down = fall.High * t * t, hangs = curtains.Hangs(x, t), struck = 0f, edge = body - Mathf.Abs(x);
                 float thrown = (Speed + 0.22f * RiverNoise.Along(seed + 51, x * 1.3f) + 0.28f * (hangs - 0.5f)) * time + 0.12f * t + 0.12f * RiverNoise.Along(seed + 52, x * 0.8f);
                 foreach (var ledge in ledges) thrown += ledge.Kicks(x, down, time - seconds * Mathf.Sqrt(ledge.down / fall.High), ref struck);
                 float back = r < 0 ? Upstream * -r / Before : 0f, thin = Mathf.Clamp01(1f - edge / 0.5f), shallow = 0.07f * thin * thin * (1f - t);
@@ -125,7 +122,7 @@ public static class TornFall
                 piece.at.Add(new Vector3(p.x, fall.top + 0.035f - shallow - (fall.High + 0.08f) * t * t, p.y));
                 piece.run.Add(new Vector4(hangs, time - back / Speed, x, Water));
                 piece.more.Add(new Vector4(x + fall.half + 0.37f * (seed & 63), down, edge, struck));
-                piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, lean));
+                piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, fall.High * (1f - t * t)));
             }
         for (int r = 0; r < Rows + Before; r++)
             for (int a = 0; a < across; a++)
