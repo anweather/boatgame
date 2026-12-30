@@ -305,7 +305,11 @@ float LayerGrown(LayerHere here, float3 p, float patch, float grain)
 BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
+    #ifdef _CLIFF_FEET
+    const bool heap = false;
+    #else
     bool heap = look.w > 0.75;
+    #endif
     #if defined(_ROCK_GORGE_LAYERS) || defined(_ROCK_FLOWS)
     const bool columned = true, plates = false, buttressed = false, bedded = false, hollowed = false, massive = false;
     page.parted.x = 0.0;
