@@ -2990,6 +2990,7 @@
     <GameModuleFile Include="$(Game)Between/Shown/Plain/BetweenSites.cs"                  Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/CoalByHand.cs"                    Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/HandsAt.cs"                       Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/HomeSites.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/MastByTwo.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Crossing/AfloatHeard.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/BetweenShapes.cs"                            Module="crossing" />

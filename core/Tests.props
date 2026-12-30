@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/CoalAndMastTests.cs" Project="betweenshown" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/UsesOnTheLineTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/BetweenSitesTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/HandsOverTests.cs" Project="between" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/BadLineTests.cs" Project="between" />

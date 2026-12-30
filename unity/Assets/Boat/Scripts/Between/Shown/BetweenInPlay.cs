@@ -71,7 +71,7 @@ public sealed class BetweenInPlay : MonoBehaviour
         {
             if (Me == null) return false;
             int seed = WashUp.Seed;
-            looking = LowWork.Run(() => SitesOf(seed));
+            looking = LowWork.Run(() => HomeSites.AtHome(seed));
             return false;
         }
         if (!looking.IsCompleted) return false;
@@ -90,14 +90,6 @@ public sealed class BetweenInPlay : MonoBehaviour
         drawn.Lays(s, coal, mast);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "BETWEEN coal {0} from {1} to {2}; mast {3} from {4} to {5}, {6} palms", s.coal, s.fire, s.beacon, s.grove, s.mast, s.crutches, s.palms.Count));
         return true;
-    }
-
-    static BetweenSites SitesOf(int seed)
-    {
-        var plan = IslandPlan.Home(seed);
-        var trunks = new List<BetweenSites.Trunk>();
-        foreach (var p in PalmGroves.Place(plan, seed)) trunks.Add(new BetweenSites.Trunk { foot = p.at, height = p.height, crown = p.Crown });
-        return BetweenSites.On(plan.village, plan.Height, p => PalmGroves.InTheWay(plan, p), trunks);
     }
 
     static Vector3 EyesOf(ILandCrew s) => Settings.ThirdPerson || Camera.main == null ? s.transform.position + Vector3.up * EyesStanding : Camera.main.transform.position;

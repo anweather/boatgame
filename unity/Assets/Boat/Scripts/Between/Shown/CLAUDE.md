@@ -5,7 +5,7 @@ The hot coal and the long mast on the home island (#1782, `-between-two`, off), 
 ## As a module (R25)
 
 - **Is:** `BetweenInPlay` (the one object: hands in, answers out), `BetweenDrawn` (what one sees), `GroundBetween` (colliders and the sea), and in
-  `Plain/` what the core tests: `CoalByHand`, `MastByTwo`, `BetweenSites` (where they stand), `HandsAt` (chest and palms from the eyes).
+  `Plain/` what the core tests: `CoalByHand`, `MastByTwo`, `BetweenSites` (where they stand), `HomeSites` (home handed to it), `HandsAt` (chest and palms from the eyes).
 - **Faces:** it fills `Shared.Between` (what is heard, the text a save keeps), and says its hands by `CarriedElse` (`Fills` one hand, `Carries` both, `Steps` the
   feet). Named by none. **May reference:** its `.asmdef`.
 - **Shaders:** none. **Tests:** `core/Tests.Betweenshown/`.
@@ -24,5 +24,6 @@ The hot coal and the long mast on the home island (#1782, `-between-two`, off), 
 ## Gotchas
 
 - Everybody must start with the switch. The places are worked out on a low worker (about 1 to 2 s); until then nothing is there.
+- `PalmGroves.Palm.at` is in the island's own frame, not the world's: `HomeSites` adds the middle.
 - `PalmStand.Lift` takes the palm nearest a foot: the first knock lifts it out of the drawn-many palms for good.
 - A log line of each: `BETWEEN ...`.

@@ -95,6 +95,7 @@
     <Compile Include="$(Game)Between/Shown/Plain/MastByTwo.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/BetweenSites.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/BetweenSwitch.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/HomeSites.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/HandsAt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/ClothWing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Wing/WingDay.cs" Link="Game/%(Filename)%(Extension)" />
