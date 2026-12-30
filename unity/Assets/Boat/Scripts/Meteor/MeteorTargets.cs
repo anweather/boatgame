@@ -143,7 +143,7 @@ public sealed class MeteorTargets : IStrikeTargets
 
     public static bool OverLand(double x, double z, out float groundY)
     {
-        var islands = Islands.Instance;
+        var islands = GroundHere.Now;
         groundY = islands != null ? islands.HeightAt(new Vector2((float)x, (float)z)) : -100f;
         if (islands != null && groundY < IslandPlan.ShipsOver && islands.PlanAt(new Vector2((float)x, (float)z)) is { } plan && plan.Taken(new Vector2((float)x, (float)z))) groundY = IslandPlan.ShipsOver;
         float level = SeaInScene.Handed.Level;

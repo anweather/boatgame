@@ -18,7 +18,7 @@ const boatOf = (which) => which === 'ship' ? 'own.ship'
 
 const lay = (which) => which === 'ship'
   ? 'own.LayShip(); return own.ship.Afloat.Resting ? "resting" : "awake";'
-  : `var b = ${boatOf(which)}; if (!own.Berth(b, out var at, out var turned, out var post)) return "no berth"; own.Lay(b, at, turned); b.Afloat.ShowTie(post, (post.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude + 0.3f); b.Afloat.Settle(); return b.Afloat.Resting ? "resting" : "awake";`;
+  : `var b = ${boatOf(which)}; if (!own.Berth(b, out var at, out var turned, out var post)) return "no berth"; b.Afloat.LayAt(at, turned); b.Afloat.ShowTie(post, (post.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude + 0.3f); b.Afloat.Settle(); return b.Afloat.Resting ? "resting" : "awake";`;
 
 const stow = (which) => which === 'ship' ? 'return 1;' : `var b = ${boatOf(which)}; b.Afloat.ShowTie(null, 0f); b.Stow(true); return 1;`;
 

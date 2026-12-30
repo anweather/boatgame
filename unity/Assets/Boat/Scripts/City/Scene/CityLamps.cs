@@ -10,7 +10,7 @@ public class CityLamps : MonoBehaviour
     public const float ComesOnOver = PostFlame.ComesOnOver, FadesFrom = 300f, GoneBy = 500f, PostHigh = CityFurniture.PostHigh, PostBright = PostFlame.Bright, PostRange = PostFlame.LightReach, PostLightBright = PostFlame.LightBright, PostLightWithin = PostFlame.LightWithin, PostsEvery = 0.25f;
     public const int PostLights = PostFlame.Lights;
 
-    public static bool NightShown = !CommandLine.Has(NightOffFlag);
+    public static readonly bool NightShown = !CommandLine.Has(NightOffFlag);
 
     static readonly int BrightId = Shader.PropertyToID("_Bright"), FadeId = Shader.PropertyToID("_Fade"), LitId = Shader.PropertyToID("_Lit"), NearFromId = Shader.PropertyToID("_NearFrom"), NearToId = Shader.PropertyToID("_NearTo");
 

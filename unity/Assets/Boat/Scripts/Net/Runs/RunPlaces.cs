@@ -43,7 +43,7 @@ public static class RunPlaces
         return true;
     }
 
-    public static float Ground(Vector3 p) => Islands.Instance != null ? Islands.Instance.HeightAt(new Vector2(p.x, p.z)) : -100f;
+    public static float Ground(Vector3 p) => GroundHere.HeightAt(p);
 
     public static Vector3 Uphill(Vector3 p)
     {

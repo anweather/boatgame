@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home island begun ahead (C158): as soon as the game's parts know one another, before Unity loads the scene, its plan and its making start on a worker for the seed every game opens on (Islands.FirstSeed), and with them the village's shapes and the sea lane to the nearest city, which the first look at the weather asks for; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks). The island the player wakes on is begun before it (CayAhead), and what lies out of sight waits until the player is let go (LowWork.InTheDark).
+// The home island begun ahead (C158): as soon as the game's parts know one another, before Unity loads the scene, its plan and its making start on a worker for the seed every game opens on (GroundHere.FirstSeed), and with them the village's shapes and the sea lane to the nearest city, which the first look at the weather asks for; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks). The island the player wakes on is begun before it (CayAhead), and what lies out of sight waits until the player is let go (LowWork.InTheDark).
 public static class HomeAhead
 {
     static readonly object gate = new();
@@ -18,14 +18,14 @@ public static class HomeAhead
         IslandsAsked.Begin();
         if (StartPlace.Away)
         {
-            LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
+            LowWork.Run(() => IslandPlan.Home(GroundHere.FirstSeed));
             return;
         }
         LowWork.InTheDark = Castaway.StartsWrecked;
-        cay.Begin(Islands.FirstSeed);
-        Begin(Islands.FirstSeed);
-        VillageHomes.Laid?.Ahead(Islands.FirstSeed);
-        if (!StartPlace.AnotherIsle) LowWork.First(() => HomeLane.Of(Islands.FirstSeed));
+        cay.Begin(GroundHere.FirstSeed);
+        Begin(GroundHere.FirstSeed);
+        VillageHomes.Laid?.Ahead(GroundHere.FirstSeed);
+        if (!StartPlace.AnotherIsle) LowWork.First(() => HomeLane.Of(GroundHere.FirstSeed));
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

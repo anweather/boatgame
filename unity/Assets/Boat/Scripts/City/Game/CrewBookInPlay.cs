@@ -29,7 +29,7 @@ public class CrewBookInPlay : MonoBehaviour
         instance = go.AddComponent<CrewBookInPlay>();
     }
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     void OnEnable()
     {
@@ -46,11 +46,11 @@ public class CrewBookInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CrewBookInPlay.Update");
-        if (Islands.Instance == null || !GameClock.Reached(next)) return;
+        if (GroundHere.Now == null || !GameClock.Reached(next)) return;
         next = GameClock.Next(LooksEvery);
         int seed = Seed;
         if (!Found(seed) || !KeepsIt) return;
-        if (AsksKept.Loaded != null) Load(AsksKept.Loaded, seed);
+        if (KeptText.Asks.Loaded != null) Load(KeptText.Asks.Loaded, seed);
         if (told != null) Follow(seed);
         if (Book.Asks == null)
         {
@@ -60,13 +60,13 @@ public class CrewBookInPlay : MonoBehaviour
         Tell();
     }
 
-    void Kept() => AsksKept.Text = () => Book.Asks != null ? AsksSaved.Write(Book.Asks) : "";
+    void Kept() => KeptText.Asks.Text = () => Book.Asks != null ? AsksSaved.Write(Book.Asks) : "";
 
     void Load(string saved, int seed)
     {
         var read = Book.Read(saved, seed, sea, out var asks);
         Book.Asks = asks;
-        if (read is AsksSaved.Read.Read or AsksSaved.Read.Empty) AsksKept.Loaded = null;
+        if (read is AsksSaved.Read.Read or AsksSaved.Read.Empty) KeptText.Asks.Loaded = null;
         Kept();
         Debug.Log($"BOOK loaded ({read}): {Book.PiecesPaid} of the ship's pieces paid for");
     }

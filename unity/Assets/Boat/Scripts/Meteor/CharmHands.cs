@@ -38,7 +38,7 @@ public class CharmHands : MonoBehaviour
 
     public static ICharm Held(int hand) => held[hand];
 
-    public static bool HandFree(ILandCrew s, int hand) => held[hand] == null && !s.Holds(hand) && !(LooseThings.Instance != null && LooseThings.Instance.InHand(hand) != null);
+    public static bool HandFree(ILandCrew s, int hand) => held[hand] == null && !s.Holds(hand) && LooseThings.InMyHand(hand) == null;
 
     public static void Hold(int hand, ICharm charm) => held[hand] = charm;
 
@@ -208,7 +208,7 @@ public class CharmHands : MonoBehaviour
             Home = CharmShelf.Make("Charm shelf at home", null, foot, front, null, village.seed);
             Debug.Log($"CHARM the shelf at home stands at {foot}");
         }
-        var ship = OwnRafts.Instance != null ? OwnRafts.Instance.ship : null;
+        var ship = OwnRafts.TheShip;
         if (Cabin == null && ship != null)
         {
             var (foot, front) = CharmShelfPlan.Cabin(ShipPlan.MainDeck, ShipPlan.CabinEnd - ShipPlan.Wall);

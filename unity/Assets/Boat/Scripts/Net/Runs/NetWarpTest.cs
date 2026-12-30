@@ -13,7 +13,7 @@ public class NetWarpTest : NetRun
     {
         using var cost = Cost.Of("NetWarpTest.Update");
         if (Net == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.MaySkip)
         {
             if (warpStep == 0) { warpStep = 1; testAt = GameClock.Time; }
             else if (warpStep == 1 && GameClock.Time - testAt > 8f)

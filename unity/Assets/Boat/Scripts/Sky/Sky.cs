@@ -226,13 +226,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean, aloftMean;
 
-    public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
-    public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
-    public static float RimStrength = CloudRim.Strength(CommandLine.Given);
-    public static float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
-    public static float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
-    public static float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
-    public static float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
+    public static readonly float DeepStrength = SkyDeep.Strength(CommandLine.Given);
+    public static readonly float GoldStrength = CloudGold.Strength(CommandLine.Given);
+    public static readonly float RimStrength = CloudRim.Strength(CommandLine.Given);
+    public static readonly float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
+    public static readonly float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
+    public static readonly float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
+    public static readonly float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();

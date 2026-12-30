@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class StormOverHome
 {
     public const string Flag = "-storm-over-home";
-    public static bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag);
 
     public const float StrikesAt = 14.3f, LeastSigns = 1.5f, SmallFrom = 1.9f, SmallFire = 0.4f, MendsFor = 25f, GrowsFor = 240f, MendedFire = 0.3f, OutBefore = 20f, UnderTheHillShare = 0.12f;
 

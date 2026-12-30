@@ -6,7 +6,7 @@ public static class CityNights
 {
     public const string WarmWindows = "warm-windows", OwnFlag = "-town-nights";
 
-    public static bool OwnNights = CommandLine.Has(OwnFlag);
+    public static readonly bool OwnNights = CommandLine.Has(OwnFlag);
 
     public static readonly Color HomeLamp = new(1f, 0.68f, 0.36f);
 

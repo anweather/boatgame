@@ -2,7 +2,7 @@
 public static class HurryAshore
 {
     public const string Asked = "-hurry-ashore";
-    public static bool On = CommandLine.Has(Asked);
+    public static readonly bool On = CommandLine.Has(Asked);
 
     public static bool Waits(bool ashore, bool seated, bool inWater, bool down) => ashore && seated && !inWater && !down;
 

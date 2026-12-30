@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class PulledUp
 {
     public const string Flag = "-pulled-up";
-    public static bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag);
 
     public enum Lies : byte { Free, Heaved, Up, Taken }
 

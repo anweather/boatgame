@@ -119,7 +119,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         var view = Camera.main;
         if (s == null || view == null || Hand < 0) return;
         var eyes = view.transform;
-        if (s.Shock.HandsOpen || s.Holds(Hand) || (LooseThings.Instance != null && LooseThings.Instance.InHand(Hand) != null))
+        if (s.Shock.HandsOpen || s.Holds(Hand) || LooseThings.InMyHand(Hand) != null)
         {
             LetGo(s);
             return;

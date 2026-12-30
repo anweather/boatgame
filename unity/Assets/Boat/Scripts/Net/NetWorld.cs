@@ -330,16 +330,16 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     }
 
     [Rpc(SendTo.NotServer)]
-    public void SongTextRpc(string text) => SongKept.Told?.Invoke(text);
+    public void SongTextRpc(string text) => KeptText.Song.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void NewHomeTextRpc(string text) => NewHomeKept.Told?.Invoke(text);
+    public void NewHomeTextRpc(string text) => KeptText.NewHomeDeeds.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void AboardTextRpc(string text) => AboardKept.Told?.Invoke(text);
+    public void AboardTextRpc(string text) => KeptText.Aboard.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
+    public void RuinTextRpc(string text) => KeptText.Ruin.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void WingsTextRpc(string text) => WingHeld.Told?.Invoke(text);

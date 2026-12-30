@@ -50,11 +50,11 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float MouseTurn => mouseLook * Settings.Mouse;
 
     public readonly Handle[] Holding = new Handle[2];
-    Component ILandCrew.Deck => boat;
+    Component IHere.Deck => boat;
     bool ILandCrew.CanBoard => CouldBoard != null;
     Transform ILandCrew.LookedAt => LookingAt != null ? LookingAt.transform : null;
-    bool[] ILandCrew.Laden => Laden;
-    bool ILandCrew.Holds(int hand) => Holding[hand] != null || CarriedElse.Now.In(hand);
+    bool[] IHere.Laden => Laden;
+    bool IHere.Holds(int hand) => Holding[hand] != null || CarriedElse.Now.In(hand);
 
     public Vector3 Palm(int hand, out Vector3 facing)
     {
@@ -63,7 +63,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         var shown = arms != null ? arms.Hand(hand) : null;
         return shown != null ? shown.position : transform.position;
     }
-    void ILandCrew.BoardAt(Component deck, Vector3 where) => Board(deck as Boat, where);
+    void IHere.BoardAt(Component deck, Vector3 where) => Board(deck as Boat, where);
 
     public float ArmsReach => reach;
 

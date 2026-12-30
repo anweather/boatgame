@@ -41,7 +41,7 @@ public class StormArrival : MonoBehaviour
         Application.runInBackground = true;
         var sb = new StringBuilder();
         float from = GameClock.Time;
-        while ((Castaway.Instance == null || !Castaway.Instance.CanSkip || Sailor.Mine == null || Village.Instance == null || !theSky.Here) && GameClock.Time - from < 120f) yield return null;
+        while ((!Castaway.MaySkip || Sailor.Mine == null || Village.Instance == null || !theSky.Here) && GameClock.Time - from < 120f) yield return null;
         yield return Wait(4f);
         Castaway.Instance.SkipToVillage();
         yield return Wait(3f);
@@ -70,7 +70,7 @@ public class StormArrival : MonoBehaviour
         Pace.Use(q);
         sb.AppendLine(StormArrivalLog.Begins(storms[0].arrives, q.weatherStart, begin, lead));
         var log = new StormArrivalLog();
-        FramePhases.Install();
+        FramePhases.Now.Install();
         long[] since = new long[64];
         Cost.DearestSince(ref since, 0, double.MaxValue, false);
         int gc = System.GC.CollectionCount(0);
@@ -89,7 +89,7 @@ public class StormArrival : MonoBehaviour
             string dearest = Cost.DearestSince(ref since, 3, 1.0, ms > LongFrameMs);
             var h = theSky.WeatherHere;
             if (!log.Frame(ms, now, h.cirrus >= 0.4f, h.high >= 0.4f, h.mid >= 0.4f, h.storm >= 0.5f)) continue;
-            log.Long(StormArrivalLog.LongFrame(now - begin, ms, collected, dearest, FramePhases.Said.Replace(' ', ',') + FramePhases.Marked));
+            log.Long(StormArrivalLog.LongFrame(now - begin, ms, collected, dearest, FramePhases.Now.Said.Replace(' ', ',') + FramePhases.Now.Marked));
         }
         log.Report(sb, begin, lead);
         End(sb);
@@ -108,14 +108,14 @@ public class StormArrival : MonoBehaviour
             if (ms <= slowest) continue;
             slowest = ms;
             slowestAt = GameClock.Time - settleFrom;
-            dearestThen = dearest.Replace(' ', ',') + FramePhases.Said.Replace(' ', ',') + FramePhases.Marked;
+            dearestThen = dearest.Replace(' ', ',') + FramePhases.Now.Said.Replace(' ', ',') + FramePhases.Now.Marked;
         }
         sb.AppendLine(StormArrivalLog.Settled(what, slowest, slowestAt, dearestThen));
     }
 
     IEnumerator Deed(StringBuilder sb)
     {
-        FramePhases.Install();
+        FramePhases.Now.Install();
         long[] since = new long[64];
         Cost.DearestSince(ref since, 0, double.MaxValue, false);
         var dock = IslandPlan.Home(Village.Instance.seed).DockHead;

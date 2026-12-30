@@ -16,11 +16,11 @@ const wavesMost = flag('--waves', 0.2);
 const leg = flag('--leg', 2700);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const points = [
-  ['the village', 'Castaway.CrossingFrom(seed)'],
-  ['a quarter over', 'UnityEngine.Vector3.Lerp(Castaway.CrossingFrom(seed), Castaway.ForestLanding(seed), 0.25f)'],
-  ['the middle', 'UnityEngine.Vector3.Lerp(Castaway.CrossingFrom(seed), Castaway.ForestLanding(seed), 0.5f)'],
-  ['three quarters over', 'UnityEngine.Vector3.Lerp(Castaway.CrossingFrom(seed), Castaway.ForestLanding(seed), 0.75f)'],
-  ['off the forest landing', 'Castaway.ForestOff(seed)'],
+  ['the village', 'CastawayPlaces.CrossingFrom(seed)'],
+  ['a quarter over', 'UnityEngine.Vector3.Lerp(CastawayPlaces.CrossingFrom(seed), CastawayPlaces.ForestLanding(seed), 0.25f)'],
+  ['the middle', 'UnityEngine.Vector3.Lerp(CastawayPlaces.CrossingFrom(seed), CastawayPlaces.ForestLanding(seed), 0.5f)'],
+  ['three quarters over', 'UnityEngine.Vector3.Lerp(CastawayPlaces.CrossingFrom(seed), CastawayPlaces.ForestLanding(seed), 0.75f)'],
+  ['off the forest landing', 'CastawayPlaces.ForestOff(seed)'],
 ];
 
 const pre = 'var s = Sailor.Mine; var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var seed = Village.Instance.seed; Boat Canoe() => (Boat)CanoeYard.Instance.LaunchNow();';
@@ -48,7 +48,7 @@ try {
   const w0 = Number(await ev('return GameClock.World.ToString("R", inv);'));
   for (const [i, [name, at]] of points.entries()) {
     await ev(`var by = ${w0 + (leg * i) / (points.length - 1)} - GameClock.World; if (by > 0) GameClock.MoveAhead(by); return 1;`);
-    await ev(`var r = Canoe(); var a = ${at}; var b = Castaway.ForestLanding(seed); var way = b - a; way.y = 0f; var q = r.Afloat.Floating(SeaInScene.Handed, a); c.Place(r, q, UnityEngine.Quaternion.LookRotation(way.normalized, up)); r.Afloat.LayOnSeaAgain(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.row = 0f; return 1;`);
+    await ev(`var r = Canoe(); var a = ${at}; var b = CastawayPlaces.ForestLanding(seed); var way = b - a; way.y = 0f; var q = r.Afloat.Floating(SeaInScene.Handed, a); c.Place(r, q, UnityEngine.Quaternion.LookRotation(way.normalized, up)); r.Afloat.LayOnSeaAgain(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.row = 0f; return 1;`);
     await wait(4000);
     const off = Number(await ev(`var a = ${at}; var q = Canoe().transform.position; return UnityEngine.Vector2.Distance(new UnityEngine.Vector2(a.x, a.z), new UnityEngine.Vector2(q.x, q.z)).ToString("0.0", inv);`));
     if (!(off < 30)) check(false, `${name}: the canoe is ${off} m from where it was laid`);

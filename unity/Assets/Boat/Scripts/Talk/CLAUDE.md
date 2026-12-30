@@ -145,7 +145,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   writes `PeopleLines.cs` and `CityVoice.says` from them. A line is `tags: words` (`SpokenLine`): `dawn work noon evening night day`, `dry calm wind storm fog rain after`, `hello bye`,
   `often` (the three everybody knows), `once` (ever), `+hut` (only when the crew has, within 3 evenings; `since`, for good), `>blue-mat` (gives the crew a word to carry), and in a
   city `child old` or a job. A name is `{Nel}`, by the person's place in the village, since the seed names them. `OwnWords.Pick` chooses (its head says how), a talk has at most
-  `TalkSettings.ownLines` (2), and `TalkKind.Own` sends the line's number. `SpokenBook` remembers (in the save, `SaveGame.spoken`, by `Faces/WordsKept`); `CrewWatched` turns what
+  `TalkSettings.ownLines` (2), and `TalkKind.Own` sends the line's number. `SpokenBook` remembers (in the save, `SaveGame.spoken`, by `Faces/KeptText.Words`); `CrewWatched` turns what
   is seen of the crew into deeds. `TalkTown.cast` says whose lines a town's people have. A new deed goes in `CrewWatched.Deeds` first; one a village must have seen for itself also in `seenThere`. Tests: `OwnWordsTests`; to read them all:
   `dotnet run --project core/Islands -c Release -- spoken-book` (`docs/design/studies/their-own-words/book.html`).
 - **`TalkWords`**: numbers and coins as words, a frame's `{slots}` filled, sentences begun with a capital and counted.

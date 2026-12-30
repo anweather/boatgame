@@ -47,13 +47,7 @@ public class NetFarTest : NetRun
     {
         GameClock.MoveWorldTo(Target);
         var at = StormPlace;
-        if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(raft, at, Quaternion.identity);
-        else
-        {
-            at.y = theSea.Here ? theSea.Level + 0.3f : 0.3f;
-            raft.transform.SetPositionAndRotation(at, Quaternion.identity);
-            if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, Quaternion.identity);
-        }
+        raft.Afloat.LayAt(at, Quaternion.identity);
         Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
     }
 

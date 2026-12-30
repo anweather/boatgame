@@ -118,7 +118,7 @@ public sealed class BenchRun
     IEnumerator Settled(BenchView v)
     {
         float until = GameClock.RealSeconds + settle;
-        while (GameClock.RealSeconds < until || (Islands.Instance != null && !Islands.Instance.Ready && GameClock.RealSeconds < until + IslandsWithin)) yield return null;
+        while (GameClock.RealSeconds < until || (GroundHere.Now != null && !GroundHere.Now.Ready && GameClock.RealSeconds < until + IslandsWithin)) yield return null;
         if (v.city > 0f) yield return CityDrawn(v, until + BenchViews.CitySettleMost);
         if (v.sail)
             for (var before = sail.Before(v); before.MoveNext();) yield return before.Current;
@@ -130,7 +130,7 @@ public sealed class BenchRun
         bool near = v.city < BenchViews.CityShownWithin;
         while (GameClock.RealSeconds < most)
         {
-            bool ready = Islands.Instance == null || Islands.Instance.Ready;
+            bool ready = GroundHere.Now == null || GroundHere.Now.Ready;
             bool drawn = near ? CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere : !skylined || v.city >= CitySkyline.From || FarShapes.HasBeside(city);
             if (ready && drawn) break;
             yield return null;

@@ -17,7 +17,7 @@ public class FrameWatch : MonoBehaviour
         var go = new GameObject("Frame watch");
         DontDestroyOnLoad(go);
         go.AddComponent<FrameWatch>();
-        FramePhases.Install();
+        FramePhases.Now.Install();
         float asked = CommandLine.Strength(CommandLine.Given, Flag, 0f);
         if (asked > 0f && asked < 1f) slowFrom = asked;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME WATCH every frame over {0:0.0##} s said", slowFrom));
@@ -29,9 +29,9 @@ public class FrameWatch : MonoBehaviour
         int now = System.GC.CollectionCount(0);
         int gc = now - collections;
         collections = now;
-        double seconds = FramePhases.Ms / 1000.0;
+        double seconds = FramePhases.Now.Ms / 1000.0;
         if (seconds <= slowFrom) return;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME SLOW {0:0.00#} {1}{2} world={3:0.00} gc={4} making={5}",
-            seconds, FramePhases.Said, FramePhases.Marked, GameClock.World, gc, IslandPlan.Making));
+            seconds, FramePhases.Now.Said, FramePhases.Now.Marked, GameClock.World, gc, IslandPlan.Making));
     }
 }

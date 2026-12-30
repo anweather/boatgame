@@ -61,7 +61,7 @@ public sealed class WindowLamps : MonoBehaviour
 
     float FarthestOut()
     {
-        float far = LandCrew.Mine != null ? (LandCrew.Mine.transform.position - lamp.transform.position).magnitude : 0f;
+        float far = Crews.Here != null ? (Crews.Here.transform.position - lamp.transform.position).magnitude : 0f;
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned) far = Mathf.Max(far, (c.Feet - lamp.transform.position).magnitude);
         return far;

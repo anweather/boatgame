@@ -5,7 +5,7 @@ using UnityEngine;
 public static class BeachFire
 {
     public const string Asked = "-beach-fire";
-    public static bool On = CommandLine.Has(Asked);
+    public static readonly bool On = CommandLine.Has(Asked);
 
     public const int Pieces = 3, MostPieces = 6;
     public const float LaidWithin = 1f, RubsFor = 20f, RubsAt = 0.3f, CoolsIn = 5f, PieceBurns = 600f;
