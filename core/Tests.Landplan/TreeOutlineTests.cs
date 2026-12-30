@@ -68,6 +68,14 @@ public class TreeOutlineTests
     }
 
     [Test]
+    public void UncutItIsTheWholeCard()
+    {
+        Assert.That(TreeOutline.Uncut.Length, Is.EqualTo(TreeOutline.Spans * TreeOutline.Levels));
+        for (int span = 0; span < TreeOutline.Spans; span++)
+            foreach (float y in new[] { -1f, -0.37f, 0.5f, 1f }) Assert.That(Reach(TreeOutline.Uncut, span, y), Is.EqualTo(1f));
+    }
+
+    [Test]
     public void SlopesAreLeftOutOnlyPastTheShadeInCorners()
     {
         string root = Root(), asset = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "unity/Assets/Settings/PC_Renderer.asset")), shader = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "unity/Assets/Boat/Scripts/Look/Shaders/TreePicture.shader"));

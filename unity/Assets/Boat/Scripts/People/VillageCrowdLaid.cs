@@ -7,6 +7,9 @@ public sealed class VillageCrowdLaid
 {
     const int Whole = 0, Light = 1;
 
+    public const string WholeFlag = "-people-shade-whole";
+    static readonly bool AllWhole = CommandLine.Has(WholeFlag);
+
     sealed class Build
     {
         public CrowdBake bake;
@@ -91,7 +94,7 @@ public sealed class VillageCrowdLaid
         else
         {
             bool less = Less(i, b, metres);
-            Put(b, i, n, hat, less ? 1 : 0, true, shades, !less && metres >= CrowdCost.Near ? Light : Whole);
+            Put(b, i, n, hat, less ? 1 : 0, true, shades, !less && !AllWhole && metres >= CrowdCost.Near ? Light : Whole);
         }
     }
 

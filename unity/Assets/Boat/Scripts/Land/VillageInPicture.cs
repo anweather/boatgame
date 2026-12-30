@@ -19,6 +19,8 @@ public sealed class VillageInPicture : MonoBehaviour
     bool laid;
 
     public const float FirstWithin = 40f;
+    public const string WholeFlag = "-village-whole";
+    static readonly bool Whole = CommandLine.Has(WholeFlag);
 
     public static VillageInPicture Make(GameObject village, IReadOnlyList<Renderer> whole, System.Func<bool> readByOthers)
     {
@@ -52,7 +54,7 @@ public sealed class VillageInPicture : MonoBehaviour
             if (r != null) InARing(r.GetComponent<MeshFilter>().sharedMesh, System.Array.IndexOf(drawn, r));
             yield return null;
         }
-        ringed = boxed != null && TrisOnTheCard.Works;
+        ringed = !Whole && boxed != null && TrisOnTheCard.Works;
         if (!DepthFirst.Pays) yield break;
         List<(IReadOnlyList<Vector3>, IReadOnlyList<int>)> once = new(), both = new();
         for (int k = 0; k < drawn.Length; k++)

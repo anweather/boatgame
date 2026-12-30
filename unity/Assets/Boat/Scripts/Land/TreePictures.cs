@@ -11,6 +11,9 @@ public static class TreePictures
 
     public static readonly bool Off = CommandLine.Has(OffFlag);
 
+    public const string WholeFlag = "-tree-cards-whole";
+    static readonly bool Whole = CommandLine.Has(WholeFlag);
+
     static readonly int ColourId = Shader.PropertyToID("_TreeColour"), ShapeId = Shader.PropertyToID("_TreeShape"), OpenId = Shader.PropertyToID("_TreeOpen"), MiddleId = Shader.PropertyToID("_TreeMiddle"), SizeId = Shader.PropertyToID("_TreeSize"), ShapedId = Shader.PropertyToID("_TreeShaped"), TonesId = Shader.PropertyToID("_TreeTones"), OutlineId = Shader.PropertyToID("_TreeOutline"),
         ViewId = Shader.PropertyToID("_TakenView"), SheetId = Shader.PropertyToID("_CutSheet"), AloneId = Shader.PropertyToID("_CutAloneFrom");
 
@@ -101,7 +104,7 @@ public static class TreePictures
 
     static Vector4[] Outlined(Vector3[] corners, float middle, float wide, float high)
     {
-        var levels = TreeOutline.Of(corners, middle, wide, high);
+        var levels = Whole ? TreeOutline.Uncut : TreeOutline.Of(corners, middle, wide, high);
         var packed = new Vector4[levels.Length / 2];
         for (int k = 0; k < packed.Length; k++) packed[k] = new Vector4(levels[2 * k].x, levels[2 * k].y, levels[2 * k + 1].x, levels[2 * k + 1].y);
         return packed;

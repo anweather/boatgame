@@ -233,7 +233,7 @@ assembly Boat.Crossing    Scripts/Crossing/     crossing +Boat.KitDrawn +Boat.Ma
 assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
 assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Net         Scripts/Net/          net +Unity.Netcode.Runtime +Unity.Networking.Transport +Unity.Services.Core +Unity.Services.Authentication +Unity.Services.Multiplayer +Unity.Services.Vivox +Unity.Collections +Unity.InputSystem
-assembly Boat.Measure     Scripts/Measure/      measure +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Measure     Scripts/Measure/      measure +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.NetRuns     Scripts/Net/Runs/     +* +Unity.Netcode.Runtime +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
 assembly Assembly-CSharp  -                     +*
 assembly Boat.Editor      Editor/               editor +Unity.Netcode.Runtime +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime

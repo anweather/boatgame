@@ -17,6 +17,16 @@ public static class TreeOutline
         return all;
     }
 
+    public static Vector2[] Uncut
+    {
+        get
+        {
+            var all = new Vector2[Spans * Levels];
+            for (int k = 0; k < all.Length; k++) all[k] = new Vector2(1f, 2f * (k % Levels) / (Levels - 1f) - 1f);
+            return all;
+        }
+    }
+
     static float[] Rings(IReadOnlyList<Vector3> verts, float middle, float high, float tall)
     {
         var rings = new float[Bands];
