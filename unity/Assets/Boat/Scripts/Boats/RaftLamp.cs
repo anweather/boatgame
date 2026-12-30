@@ -104,6 +104,7 @@ public sealed class RaftLamp : MonoBehaviour
         float shade = mine && LampLight.Shadowed(Settings.Detail) ? LampLight.ShadowAt(away) : 0f;
         light.shadows = shade > 0f ? LightShadows.Soft : LightShadows.None;
         light.shadowStrength = shade;
+        if (shade > 0f) FireShadow.Name(light);
         if (mine)
         {
             if (away < SeaLamp.Seen && LampLight.Shadowed(Settings.Detail)) SeaLamp.Hold(light.transform.position, light.intensity);

@@ -34,10 +34,11 @@ Shader "Boat/Tree Picture"
         SAMPLER(sampler_TreeShape);
         TEXTURE2D(_TreeOpen);
         StructuredBuffer<float4x4> _Trees;
-        float4 _TreeMiddle, _TreeSize;
+        float4 _TreeMiddle, _TreeSize, _TreeOutline[9];
         float _TreeShaped, _TreeTones;
 
         static const float TreeSides = 12.0, TreeHeights = 4.0, TreeStep = 0.52359878, TreeTurns = 0.1, TreeBroad = 3.0, TreeBroadEdge = 0.0625, TreeBright = 1.09;
+        static const float TreeSoftEdge = 3.0, TreeSlopesTo = 110.0;
         static const float4 TreeUps = float4(0.0, 0.38397244, 0.78539816, 1.36135682);
 
         void TreeWays(float side, float up, out float3 toEye, out float3 right, out float3 over)
@@ -65,6 +66,14 @@ Shader "Boat/Tree Picture"
             nointerpolation half3 tint : TEXCOORD6;
         };
 
+        float2 TreeCorner(float3 corner, float row, float fine)
+        {
+            int level = (int)(corner.y + 0.5);
+            float4 two = _TreeOutline[(int)row * 3 + level / 2];
+            float2 at = (level & 1) != 0 ? two.zw : two.xy;
+            return float2(corner.x * min(1.0, at.x + TreeSoftEdge * exp2(ceil(fine)) / _TreeSize.w), at.y);
+        }
+
         TreeCard TreeCardAt(float3 corner, uint id)
         {
             TreeCard o = (TreeCard)0;
@@ -82,14 +91,15 @@ Shader "Boat/Tree Picture"
             float3 toEye, right, over;
             TreeWays(side, up, toEye, right, over);
             float2 half2 = TreeHalf(up);
-            o.at = _TreeMiddle.xyz + right * (corner.x * half2.x) + over * (corner.y * half2.y);
+            float metres = distance(_WorldSpaceCameraPos, foot), dots = 2.0 * half2.y * sqrt(size2.y) * abs(UNITY_MATRIX_P._m11) * 0.5 * _ScreenParams.y / max(metres, 1.0);
+            o.fine = float2(clamp(log2(_TreeSize.w / max(dots, 1.0)) + _TreeMiddle.w, 0.0, 4.0), _TreeShaped * clamp(1.5 * dots / _TreeSize.w, 1.0, 4.0));
+            float2 held = TreeCorner(corner, row, o.fine.x);
+            o.at = _TreeMiddle.xyz + right * (held.x * half2.x) + over * (held.y * half2.y);
             if (StandInGone(o.band)) o.at = float3(0.0, 0.0, 0.0);
             o.eye = eye;
             o.between = float4(floor(side), frac(side), row, saturate((up - TreeUps[(int)row]) / (TreeUps[(int)row + 1] - TreeUps[(int)row])));
             float3 world = mul(place, float4(o.at, 1.0)).xyz;
             o.positionCS = BentClip(world);
-            float metres = distance(_WorldSpaceCameraPos, foot), dots = 2.0 * half2.y * sqrt(size2.y) * abs(UNITY_MATRIX_P._m11) * 0.5 * _ScreenParams.y / max(metres, 1.0);
-            o.fine = float2(clamp(log2(_TreeSize.w / max(dots, 1.0)) + _TreeMiddle.w, 0.0, 4.0), _TreeShaped * clamp(1.5 * dots / _TreeSize.w, 1.0, 4.0));
             o.id = id;
             o.tint = TreeBright * lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453))
                 * lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.9, 1.0, 1.08), half3(1.14, 1.0, 0.84), frac(sin(dot(foot.xz, float2(39.3467, 11.135))) * 24634.6345)), _TreeTones);
@@ -109,7 +119,7 @@ Shader "Boat/Tree Picture"
             float3 n, at;
         };
 
-        TreeSeen TreeLooked(TreeCard c)
+        TreeSeen TreeLooked(TreeCard c, bool shaded)
         {
             float3 ray = normalize(c.at - c.eye), q = c.at - _TreeMiddle.xyz;
             float lod = c.fine.x, edge = 0.5 * exp2(lod) / _TreeSize.w;
@@ -141,7 +151,9 @@ Shader "Boat/Tree Picture"
                 if (any(abs(at) > 1.0)) continue;
                 float2 uv = TreeSheetAt(side, row, at, edge);
                 half4 rgba = SAMPLE_TEXTURE2D_LOD(_TreeColour, sampler_TreeColour, uv, lod);
+                if (rgba.a <= 0.0) continue;
                 colour += rgba * w;
+                if (!shaded) continue;
                 float finer = max(lod, 1.0), covered = max(SAMPLE_TEXTURE2D_LOD(_TreeColour, sampler_TreeColour, uv, finer).a, 0.02);
                 n += (w * rgba.a) * (SAMPLE_TEXTURE2D_LOD(_TreeShape, sampler_TreeShape, uv, finer - 1.0).xyz * 2.0 / covered - 1.0);
                 open += (w * rgba.a) * saturate(SAMPLE_TEXTURE2D_LOD(_TreeOpen, sampler_TreeShape, uv, finer - 1.0).r / covered);
@@ -183,7 +195,7 @@ Shader "Boat/Tree Picture"
             half4 Frag(TreeCard input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                TreeSeen s = TreeLooked(input);
+                TreeSeen s = TreeLooked(input, true);
                 half cover = s.cover;
                 if (_AlphaToMaskAvailable < 0.5) cover = cover >= 0.5 ? 1.0 : 0.0;
                 clip(cover - 0.004);
@@ -217,7 +229,7 @@ Shader "Boat/Tree Picture"
             half4 Frag(TreeCard input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                clip(TreeLooked(input).cover - 0.5);
+                clip(TreeLooked(input, false).cover - 0.5);
                 return 0;
             }
             ENDHLSL
@@ -241,7 +253,7 @@ Shader "Boat/Tree Picture"
             half4 Frag(TreeCard input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                TreeSeen s = TreeLooked(input);
+                TreeSeen s = TreeLooked(input, input.positionCS.w < TreeSlopesTo);
                 clip(s.cover - 0.5);
                 return half4(s.n, 0.0);
             }

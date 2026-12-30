@@ -641,7 +641,7 @@ public class VillagePeople : MonoBehaviour
     void Baked(int i, LivePerson who, bool hat, bool low, bool sleeps)
     {
         shownBaked++;
-        drawn.Person(i, now[i], hat, !sleeps && metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades), metres[i]);
+        drawn.Person(i, now[i], hat, metres[i], !sleeps && metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades));
         if (now[i].act.thing == PersonThing.None || metres[i] >= ThingsTo) return;
         if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(who.frame);
         drawn.Things(now[i], made.acting.Lay(pose, now[i].act, now[i].actTime, now[i].seat));

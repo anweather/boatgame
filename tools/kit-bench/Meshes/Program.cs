@@ -462,15 +462,27 @@ public static class Program
                 var shade = new ShadeCells(things[0].mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices, k.triangles, k.look.EndsWith(KitMesh.Indoors))).ToList());
                 var from = shaded.Seen(shaded.ask.eye);
                 int before = indexAt;
+                SunStretches met = null;
+                int stretch = 0;
+                if (Environment.GetEnvironmentVariable("BENCH_SHADE_SUN") is { Length: > 0 } way)
+                {
+                    var f = Array.ConvertAll(way.Split(','), w => float.Parse(w, System.Globalization.CultureInfo.InvariantCulture));
+                    stretch = (int)f[3];
+                    met = new SunStretches(shade.cells, hour => Quaternion.AngleAxis((hour - 6.5f - stretch) * 15f + 7.5f / (SunStretches.WaysOf(stretch) - 1), new Vector3(0f, 0.26f, 0.97f)) * new Vector3(f[0], f[1], f[2]));
+                    met.Make(stretch);
+                }
                 foreach (bool sheets in new[] { false, true })
                 {
                     int first = indexAt;
-                    foreach (var cell in shade.cells)
+                    for (int c = 0; c < shade.cells.Count; c++)
                     {
-                        var shape = cell.shapes[ShadeCells.LevelAt(cell.Away(from), 0)];
+                        var cell = shade.cells[c];
+                        int level = ShadeCells.LevelAt(cell.Away(from), 0);
+                        var shape = cell.shapes[level];
                         for (int i = 0; i < shape.at.Length; i++)
                             foreach (float f in new[] { shape.at[i].x, shape.at[i].y, shape.at[i].z, shape.ways[i].x, shape.ways[i].y, shape.ways[i].z, 0f, 0f }) vertices.Write(f);
                         var own = sheets ? shape.sheets : shape.tris;
+                        if (met != null) own = own.Where((_, t) => SunStretches.Has(met.Kept(stretch, shade.cells.Count, level, c, sheets).only, t / 3)).ToArray();
                         foreach (int i in own) triangles.Write(i + vertexAt);
                         vertexAt += shape.at.Length;
                         indexAt += own.Length;

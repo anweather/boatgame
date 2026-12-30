@@ -1,0 +1,19 @@
+{
+ "brief": 602,
+ "branch": "perf/home-and-bay",
+ "ready": true,
+ "page": null,
+ "look": ["home-at-12.jpg", "home-at-9.jpg", "home-at-17.jpg"],
+ "wrong": [
+  "nothing of it has been seen in Unity, and no frame was timed",
+  "whether home reaches 120 is open: what can be counted does not explain its 16 to 17 ms",
+  "the sea, the dearest thing in the castle's bay, is as dear as before, and the bay's fall from 187 to 113 frames is not explained",
+  "in the first minute or so, until the sun's path is worked out, the village still throws all of its shade"
+ ],
+ "next": [
+  "the PC's five minutes at the end of README.md: first whether the card or a thread of the processor is the slow one at home",
+  "the fire's own shadows in the evening by the same rule: 1,495 thousand triangles each frame today",
+  "home's grass: 7.6 to 8.7 million dots worked out for under one million shown"
+ ],
+ "ask": null
+}

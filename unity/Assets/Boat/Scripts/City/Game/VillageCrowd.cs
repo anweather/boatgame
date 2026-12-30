@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows. What hands hold is one draw a kind of thing. Past CityFolk.MiddleTo a build that has a lighter figure (CrowdPacked.lighter, LighterFolk) is drawn as that, and past CrowdCost.Baked as the lightest in its own clothes; one that has none, as the cities' own plain shape.
+// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows; past those a person's shade is thrown by a third of their triangles, the mesh's second part (602, CrowdMesh.shade). What hands hold is one draw a kind of thing. Past CityFolk.MiddleTo a build that has a lighter figure (CrowdPacked.lighter, LighterFolk) is drawn as that, and past CrowdCost.Baked as the lightest in its own clothes; one that has none, as the cities' own plain shape.
 public sealed class VillageCrowd : System.IDisposable
 {
     static readonly int nowId = Shader.PropertyToID("_CrowdNow"), wasId = Shader.PropertyToID("_CrowdWas"), whoId = Shader.PropertyToID("_CrowdWho");
@@ -15,7 +15,7 @@ public sealed class VillageCrowd : System.IDisposable
         public Material look;
         public Texture2D frames, colours;
         public int wear;
-        public readonly Batch seen = new(), shadeless = new(), shadows = new(), less = new(), lessShadeless = new(), afar = new();
+        public readonly Batch seen = new(), shadeless = new(), shadows = new(), farther = new(), less = new(), lessShadeless = new(), afar = new();
         public Mesh[] lighter = new Mesh[0];
 
         public void Clear()
@@ -23,6 +23,7 @@ public sealed class VillageCrowd : System.IDisposable
             seen.Clear();
             shadeless.Clear();
             shadows.Clear();
+            farther.Clear();
             less.Clear();
             lessShadeless.Clear();
             afar.Clear();
@@ -35,6 +36,7 @@ public sealed class VillageCrowd : System.IDisposable
                 yield return seen;
                 yield return shadeless;
                 yield return shadows;
+                yield return farther;
                 yield return less;
                 yield return lessShadeless;
                 yield return afar;
@@ -138,7 +140,9 @@ public sealed class VillageCrowd : System.IDisposable
         var m = new Mesh { name = p.mesh.name + " in the crowd", vertices = p.mesh.points, normals = p.mesh.normals, uv = p.painted };
         m.SetUVs(3, p.bones);
         m.SetUVs(4, p.seated);
-        m.triangles = p.mesh.triangles;
+        m.subMeshCount = 2;
+        m.SetTriangles(p.mesh.triangles, 0);
+        m.SetTriangles(p.mesh.shade, 1);
         m.bounds = new Bounds(Vector3.up, Vector3.one * 3f);
         m.UploadMeshData(true);
         return m;
@@ -175,12 +179,12 @@ public sealed class VillageCrowd : System.IDisposable
         return true;
     }
 
-    public void Person(int i, LiveNow n, bool hat, bool shades = true, float metres = 0f)
+    public void Person(int i, LiveNow n, bool hat, float metres, bool shades = true)
     {
         var b = builds[people[i].row.model];
         if (metres > CrowdCost.Baked && b.lighter.Length > 1) Put(i, n, hat, b.afar);
         else if (Less(i, b, metres)) Put(i, n, hat, shades ? b.less : b.lessShadeless);
-        else Put(i, n, hat, shades ? b.seen : b.shadeless);
+        else Put(i, n, hat, !shades ? b.shadeless : metres < CrowdCost.Near ? b.seen : b.farther);
     }
 
     public void Shadow(int i, LiveNow n, bool hat) => Put(i, n, hat, builds[people[i].row.model].shadows);
@@ -266,6 +270,8 @@ public sealed class VillageCrowd : System.IDisposable
             Draw(b, b.mesh, b.seen, layer, ShadowCastingMode.On);
             Draw(b, b.mesh, b.shadeless, layer, ShadowCastingMode.Off);
             Draw(b, b.mesh, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
+            Draw(b, b.mesh, b.farther, layer, ShadowCastingMode.Off);
+            Draw(b, b.mesh, b.farther, layer, ShadowCastingMode.ShadowsOnly, 1);
             if (b.lighter.Length < 2) continue;
             Draw(b, b.lighter[0], b.less, layer, ShadowCastingMode.On);
             Draw(b, b.lighter[0], b.lessShadeless, layer, ShadowCastingMode.Off);
@@ -286,13 +292,13 @@ public sealed class VillageCrowd : System.IDisposable
         Graphics.RenderMeshInstanced(rp, mesh, part, at);
     }
 
-    static void Draw(Build b, Mesh mesh, Batch all, int layer, ShadowCastingMode shadows)
+    static void Draw(Build b, Mesh mesh, Batch all, int layer, ShadowCastingMode shadows, int part = 0)
     {
         if (all.at.Count == 0) return;
         all.block.SetVectorArray(nowId, Room(all.now, b.wear));
         all.block.SetVectorArray(wasId, Room(all.was, b.wear));
         all.block.SetVectorArray(whoId, Room(all.who, b.wear));
-        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, mesh, 0, all.at);
+        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, mesh, part, all.at);
     }
 
     static List<Vector4> Room(List<Vector4> of, int most)

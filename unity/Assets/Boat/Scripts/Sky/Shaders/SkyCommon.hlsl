@@ -1227,6 +1227,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             {
                 near = NearLeft;
                 shareLit = lightLeast;
+                float clearTill = ClearTill(p, o, d, t, air, landAlong);
+                bool reckoned = clearTill > t;
                 [loop] while (true)
                 {
                     t += stride;
@@ -1234,8 +1236,16 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                     if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                     ds = inFarBand ? farStride : StepAt(t, scale);
                     stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                    LandAlongAt(t, landAlong);
-                    if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                    if (CastKnown && air.asked && t > castTill) break;
+                    [branch] if (reckoned)
+                    {
+                        if (t > clearTill) break;
+                    }
+                    else
+                    {
+                        LandAlongAt(t, landAlong);
+                        if (!StillClear(AlongRay(o, d, camera, t), air)) break;
+                    }
                     i++;
                 }
             }

@@ -293,7 +293,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     countedShader(run, t, join(build, 'spv'), o.count);
     seq.countedPass = o.count;
   }
-  if (o.tally) countedShader(run, t, join(build, 'spv'), grassPass(o), undefined, true);
+  if (o.tally) countedShader(run, t, join(build, 'spv'), grassPass(o), undefined, { left: true, marked: true });
   const texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
   seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'nearest', data: new Float32Array(4) });

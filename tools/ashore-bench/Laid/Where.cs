@@ -12,6 +12,30 @@ public sealed partial class Where
     readonly List<Stand> stands;
     readonly List<Batch> ground = new(), farGround = new(), village = new(), villagePlain = new();
     ShadeCells shade;
+    SunStretches stretches;
+    public Vector3 toSun = Vector3.up;
+
+    int Stretch()
+    {
+        if (stretches == null) return -1;
+        for (int k = stretches.Of(toSun); k < 0; k = stretches.Of(toSun))
+        {
+            int next = stretches.Next(toSun);
+            if (next < 0) return -1;
+            stretches.Make(next);
+        }
+        return stretches.Of(toSun);
+    }
+
+    static int[] Taken(int[] tris, (uint[] only, int triangles) kept)
+    {
+        if (kept.only == null) return tris;
+        var left = new List<int>(kept.triangles * 3);
+        for (int t = 0; t < tris.Length; t += 3)
+            if (SunStretches.Has(kept.only, t / 3)) left.AddRange(new[] { tris[t], tris[t + 1], tris[t + 2] });
+        return left.ToArray();
+    }
+
     readonly Dictionary<CliffKey, (Batch rock, Batch turf)> cliffs = new();
 
     static string Folder
@@ -199,6 +223,8 @@ public sealed partial class Where
         var clock = System.Diagnostics.Stopwatch.StartNew();
         shade = new ShadeCells(near.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices.Select(v => v - c).ToArray(), k.triangles.ToArray(), k.look.EndsWith(KitMesh.Indoors))).ToList());
         Console.WriteLine($"what throws the village's shade made in {clock.Elapsed.TotalSeconds:0.0} s: {shade.cells.Count} squares, at each level {string.Join(", ", Enumerable.Range(0, 3).Select(l => shade.cells.Sum(q => q.shapes[l].Triangles)))}");
+        if (!CommandLine.Has("-shade-all-day")) stretches = new SunStretches(shade.cells, hour => Sky.SunDirection(hour, Warmth.Latitude(plan.centre.y)));
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "--sun-meets") is var m and > 0) SunMeetsSaid.Said(shade, Environment.GetCommandLineArgs()[m + 1], Warmth.Latitude(plan.centre.y));
         Lay(far, "the made village, far", villagePlain);
         Lay(tree, "the made village, far", villagePlain);
     }
@@ -253,17 +279,22 @@ public sealed partial class Where
         float fromFire = (new Vector3(plan.village.x - plan.centre.x, 0f, plan.village.y - plan.centre.y) - eye).magnitude;
         all.AddRange(fromFire < VillageLevels.WholeTo ? village : villagePlain);
         if (!Before && shade != null && fromFire < VillageLevels.WholeTo)
-            foreach (var cell in shade.cells)
+        {
+            int stretch = Stretch();
+            for (int c = 0; c < shade.cells.Count; c++)
             {
+                var cell = shade.cells[c];
                 int l = ShadeCells.LevelAt(cell.Away(eye), 0);
-                foreach (var tris in new[] { cell.shapes[l].tris, cell.shapes[l].sheets })
+                foreach (bool sheet in new[] { false, true })
                 {
+                    var tris = Taken(sheet ? cell.shapes[l].sheets : cell.shapes[l].tris, stretches == null ? default : stretches.Kept(stretch, shade.cells.Count, l, c, sheet));
                     if (tris.Length == 0) continue;
                     var one = new Batch { part = "the made village's shade " + l, corners = cell.shapes[l].at, tris = tris, lo = cell.lo, hi = cell.hi, casts = true, shadowOnly = true };
                     if (l < ShadeCells.OwnShapes) all.Add(one);
-                    else Join("the made village's shade, joined" + (tris == cell.shapes[l].sheets ? ", sheets" : ""), ShadeCells.JoinedSquare, one);
+                    else Join("the made village's shade, joined" + (sheet ? ", sheets" : ""), ShadeCells.JoinedSquare, one);
                 }
             }
+        }
         Joined(all, true);
         Grass(all, eye);
         foreach (var b in all) b.hidden = b.part != "grass" && !b.part.EndsWith("joined") && Hid(b.lo, b.hi);
@@ -362,9 +393,11 @@ public sealed partial class Where
         {
             if (asked != null && !asked.Contains(name)) continue;
             clock.Restart();
-            var view = new Counted(eye, at, 60f, Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y)));
+            where.toSun = Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y));
+            var view = new Counted(eye, at, 60f, where.toSun);
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
+            if (args.Contains("--in-runs")) RunsSaid.Said(where.village, new Vector3(where.plan.village.x - where.plan.centre.x, 0f, where.plan.village.y - where.plan.centre.y), eye, at - eye);
             if (args.Contains("--painted")) Painted.Said(where.village, eye, at, 60f);
             else Table(parts);
             where.Sunk(eye, at - eye);

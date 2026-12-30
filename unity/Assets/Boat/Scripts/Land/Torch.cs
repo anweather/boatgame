@@ -46,6 +46,7 @@ public class Torch : MonoBehaviour
         t.glow.range = 22f * Mathf.Sqrt(Torches.Size);
         t.glow.shadows = LightShadows.None;
         t.glow.enabled = false;
+        FireShadow.Name(t.glow);
         t.flames = fire.AddComponent<ParticleSystem>();
         t.flames.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         t.flames.useAutoRandomSeed = false;

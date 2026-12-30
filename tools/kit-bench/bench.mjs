@@ -87,7 +87,7 @@ export function compiled(t) {
   const occlusion = join(here, 'occlusion.hlsl');
   dxc(occlusion, 'vs', 'BenchWhole', 'whole.vert.spv');
   dxc(occlusion, 'vs', 'LitPassVertex', 'facing.vert.spv');
-  for (const [name, entry] of [['facing', 'BenchFacing'], ['open', 'Open'], ['smooth', 'Smooth']]) dxc(occlusion, 'ps', entry, `${name}.frag.spv`);
+  for (const [name, entry] of [['facing', 'BenchFacing'], ['open', 'Open'], ['smooth', 'Smooth'], ['urpopen', 'UrpOpen'], ['urpblur', 'UrpBlur'], ['urplast', 'UrpLast']]) dxc(occlusion, 'ps', entry, `${name}.frag.spv`);
   const water = join(here, 'water.hlsl');
   for (const [name, entry] of [['sky', 'BenchSky'], ['water', 'BenchWater'], ['bloom', 'BenchBloom']]) dxc(water, 'ps', entry, `${name}.frag.spv`);
   const rain = join(here, 'rain.hlsl');
@@ -102,7 +102,7 @@ export function compiled(t) {
   writeFileSync(rocks, ['_MAIN_LIGHT_SHADOWS', '_ROCK_PEAK'].map((w) => `#define ${w}\n`).join('') + rock.text);
   for (const [stage, entry, name] of [['vs', rock.vertex, 'rock.vert.spv'], ['ps', rock.fragment, 'rock.frag.spv']])
     run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[join(here, '../ashore-bench/include'), land, join(here, '../sky-bench/include')].flatMap((i) => ['-I', i]), rocks, '-Fo', join(out, name)], t.env);
-  for (const name of ['rock', 'flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'kitlamp', 'darkkit', 'darktone', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  for (const name of ['rock', 'flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'kitlamp', 'darkkit', 'darktone', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'urpopen', 'urpblur', 'urplast', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   reflects.cutshadow.ubos = JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).ubos;
   reflects.cutshadow.types = { ...reflects.cutshadow.types, ...JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).types };
@@ -128,7 +128,7 @@ const KeptScenes = 24;
 const switches = (process.env.BENCH_SWITCHES ?? '').split(' ').filter(Boolean);
 
 function keptScene(t, dll, folder, asked) {
-  const name = createHash('sha1').update(JSON.stringify([asked, process.env.BENCH_ROCK_OVER, process.env.BENCH_WING, process.env.BENCH_CLOTHES, process.env.BENCH_SHOWER, process.env.BENCH_SHOWER_ENDS, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
+  const name = createHash('sha1').update(JSON.stringify([asked, process.env.BENCH_ROCK_OVER, process.env.BENCH_WING, process.env.BENCH_SHADE_SUN, process.env.BENCH_CLOTHES, process.env.BENCH_SHOWER, process.env.BENCH_SHOWER_ENDS, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
   if (!existsSync(join(kept, 'whole'))) {
     const making = `${kept}-${process.pid}`;
     run(t.dotnet, [dll, making, ...asked], t.env);
@@ -529,6 +529,15 @@ function drawn(o, folder) {
       [...all, ...(kit.scene?.rock ? casters[i] : [])].filter((s) => !s.cut).forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
       seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: [`open${size}`], images: { _BenchFacings: `facing${size}` } });
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
+      const urp = { full: 1, half: 0.5 }[process.env.BENCH_OCCLUSION];
+      if (urp) {
+        const given = (down = 0) => ({ globals: { ...eye, _BenchUrp: [urp, down, 1 / w, 1 / h] } }), small = ['urpa', 'urpb'].map((name) => `${name}${size}`);
+        for (const name of small) seq.target(name, Math.ceil(w * urp), Math.ceil(h * urp));
+        seq.step('whole.vert.spv', 'urpopen', reflects.urpopen, { ...given(), outputs: [small[0]], images: { _BenchFacings: `facing${size}` } });
+        seq.step('whole.vert.spv', 'urpblur', reflects.urpblur, { ...given(0), outputs: [small[1]], images: { _BenchOpen: small[0] } });
+        seq.step('whole.vert.spv', 'urpblur', reflects.urpblur, { ...given(1), outputs: [small[0]], images: { _BenchOpen: small[1] } });
+        seq.step('whole.vert.spv', 'urplast', reflects.urplast, { ...given(), outputs: [`smooth${size}`], images: { _BenchOpen: small[0] } });
+      }
     }
     const behind = [...light.behind.map(linear), 1], water = { _BenchFlip: [1, o.asked?.in ? 1 : 0, o.lamps ? 1 : 0, o.ripple ?? 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeepest: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const rainRead = wetNow ? { _KitRainRoof: 'rainroof', _KitWetGround: 'wetground' } : {};

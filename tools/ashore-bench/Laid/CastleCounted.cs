@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class CastleCounted
 {
-    static (string name, Vector3 eye, float yaw, float pitch) Place(string asked, CastlePlan plan)
+    public static (string name, Vector3 eye, float yaw, float pitch) Place(string asked, CastlePlan plan)
     {
         float High(Vector2 p) => plan.ground.High(p) + 1.7f;
         switch (asked)

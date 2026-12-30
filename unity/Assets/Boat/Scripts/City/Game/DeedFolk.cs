@@ -116,7 +116,7 @@ public sealed class DeedFolk<T>
         if (n.looks is { } looks) n.looks = looks + middle;
         float far = (n.at - eye).magnitude;
         if (Whole(i, n, mayBeWhole && far < WholeTo, laid, hat)) drawn.Shadow(i, n, hat);
-        else drawn.Person(i, n, hat);
+        else drawn.Person(i, n, hat, far);
         if (far > SolidFolk.Near || !stands) return;
         solid.Add(n.at);
         faces.Add(new FaceNear { at = n.at + Vector3.up * made.people[i].frame.EyeHeight, turn = n.turn, size = 1f, who = i });
