@@ -23,37 +23,21 @@ public sealed class KeptDoors
 
     public void Keep(Vector2 city, int doorway, bool open, int under)
     {
-        var k = new Kept { city = city, doorway = doorway, open = open, under = under };
-        for (int i = 0; i < kept.Count; i++)
-            if (kept[i].doorway == doorway && SameCity(kept[i].city, city))
-            {
-                kept[i] = k;
-                return;
-            }
-        kept.Add(k);
+        kept.RemoveAll(k => k.doorway == doorway && SameCity(k.city, city));
+        kept.Add(new Kept { city = city, doorway = doorway, open = open, under = under });
     }
 
     public bool Holds(Vector2 city, int doorway, out bool open)
     {
-        foreach (var k in kept)
-            if (k.doorway == doorway && SameCity(k.city, city))
-            {
-                open = k.open;
-                return true;
-            }
-        open = false;
-        return false;
+        int i = kept.FindIndex(k => k.doorway == doorway && SameCity(k.city, city));
+        open = i >= 0 && kept[i].open;
+        return i >= 0;
     }
 
     public List<Kept> Take(Vector2 city)
     {
-        var taken = new List<Kept>();
-        for (int i = 0; i < kept.Count; i++)
-            if (SameCity(kept[i].city, city))
-            {
-                taken.Add(kept[i]);
-                kept.RemoveAt(i--);
-            }
+        var taken = kept.FindAll(k => SameCity(k.city, city));
+        kept.RemoveAll(k => SameCity(k.city, city));
         return taken;
     }
 
