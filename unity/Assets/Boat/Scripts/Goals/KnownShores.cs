@@ -21,6 +21,7 @@ public sealed class ThingMet
 
     public int thing, stage, laid;
     public bool bare, birds = true;
+    public float large = 1f;
     public long from, to;
     public Vector2 at;
     public float turn;

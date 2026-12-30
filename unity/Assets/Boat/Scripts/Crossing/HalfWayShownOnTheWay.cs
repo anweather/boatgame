@@ -20,17 +20,18 @@ public sealed partial class HalfWayShown
             }
             gone.Remove(key);
             Show(s, knows, eye, away);
-            if (s.whole != null) SeaDangers.Put(s, new SeaDangers.Danger(SeaDangers.Kind.Rock, Flat(s.root.position), RockReach, double.PositiveInfinity));
+            if (s.whole != null) SeaDangers.Put(s, new SeaDangers.Danger(SeaDangers.Kind.Rock, Flat(s.root.position), SeaOnTheWay.RockHalf * m.large + RockMargin, double.PositiveInfinity));
         }
     }
 
     const int LaidFrom = 100;
-    const float RockReach = HalfWayShapes.RockLong + 6f;
+    const float RockMargin = 5f;
 
     Shown Laid(ThingMet m, SomebodyKnows knows)
     {
-        var s = new Shown { of = m, own = SeaLaidNear.OwnOf(m.laid), root = new GameObject("On the way: " + HalfWay.Things[m.thing]).transform };
+        var s = new Shown { of = m, own = LaidLook.OwnOf(m.laid), root = new GameObject("On the way: " + HalfWay.Things[m.thing]).transform };
         s.root.SetParent(transform, false);
+        s.root.localScale = Vector3.one * m.large;
         var made = knows.OnTheWay.ShapesOf(m);
         if (made.whole != null) s.whole = KitDrawn.Draw(s.root, "The whole", made.whole, true);
         for (int k = 0; made.down != null && k < SealsAt.Count; k++)

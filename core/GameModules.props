@@ -3286,6 +3286,7 @@
     <GameModuleFile Include="$(Game)Crossing/HeardShapes.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/HeardStar.cs"                                Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/KnownIsles.cs"                               Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/LaidLook.cs"                                 Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SeaBirds.cs"                                 Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SeaLaid.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />

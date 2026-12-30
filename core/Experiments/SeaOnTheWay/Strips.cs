@@ -52,6 +52,17 @@ public sealed class Strip
         return most;
     }
 
+    public double LongestNothingNearByDay(bool sits)
+    {
+        double longest = 0.0, last = 0.0;
+        for (int k = 0; k < near.Length; k++)
+        {
+            if (near[k] || !SeaSeen.Day(p.way[k].hour)) last = Clock(k, sits);
+            else longest = Math.Max(longest, Clock(k, sits) - last);
+        }
+        return longest;
+    }
+
     public string Bar(double each)
     {
         int long_ = (int)Math.Ceiling(Minutes(true) / each);
@@ -65,7 +76,7 @@ public sealed class Strip
 
 public sealed class SeaSeen
 {
-    public const float BirdsSeen = 1200f, GullsSeen = 1500f, Heard = 220f, Abeam = 420f, ShipSeen = LaneMeetings.Meets, LandNear = 1500f, Eye = 2.5f;
+    public const float BirdsSeen = 750f, GullsSeen = 1100f, Heard = 220f, Abeam = 420f, ShipSeen = LaneMeetings.Meets, LandNear = 1500f, Eye = 2.5f;
 
     readonly int world;
     readonly PaceSettings pace;
@@ -94,13 +105,14 @@ public sealed class SeaSeen
 
     static string Choice(SeaOnTheWay.Laid l) => l.order switch { LaidOrder.Gate => "between them or round?", LaidOrder.Row => "which side of the row?", LaidOrder.Seals => "close by, or leave them?", LaidOrder.Shoal => "up to them and fish?", _ => "stop and dive, or not?" };
 
-    static bool Day(float hour) => hour is >= 5.6f and < 18.7f;
+    public static bool Day(float hour) => hour is >= 5.6f and < 18.7f;
 
     public Strip Of(PassageSailed p, bool ordered)
     {
         var s = new Strip { p = p, near = new bool[p.way.Count] };
         long from = isles.isles.OrderBy(i => KnownIsles.FromShore(i, p.from)).First().key;
         Weather(s);
+        LandAhead(s);
         Shores(s, from);
         Whales(s);
         Ships(s);
@@ -129,6 +141,19 @@ public sealed class SeaSeen
         s.met.Add(new Met(first, sign, (byEar ? "heard in the dark: " : "comes into sight: ") + what, choice));
         for (int k = first; k <= closest; k++) s.near[k] = true;
         if (closest - first > 6 && least < Abeam) s.met.Add(new Met(closest, sign, $"abeam, {least:0} m off: {what}", ""));
+    }
+
+    static void LandAhead(Strip s)
+    {
+        var way = s.p.way;
+        bool was = false;
+        for (int k = 0; k + 1 < way.Count; k++)
+        {
+            bool land = way[k].signs != Hurry.Why.Storm && way[k + 1].hurried - way[k].hurried > 0.9 * (way[k + 1].plain - way[k].plain);
+            if (land) s.near[k] = true;
+            if (land && !was && World.Distance(way[k].at, s.p.to) > LandNear) s.met.Add(new Met(k, "I", "land or a shoal close ahead", "which way round?"));
+            was = land;
+        }
     }
 
     static void Weather(Strip s)
@@ -245,7 +270,7 @@ public static class Strips
                         var w = x.after.p.way;
                         Console.WriteLine($"  {x.after.p.world}-{x.after.p.crew} {x.after.p.number} {(x.after.p.Homeward ? "home" : "out")}: {N(x.after.LongestNothingNear(sits))} from {World.Distance(w[0].at, w[f].at):0} to {World.Distance(w[0].at, w[t].at):0} m of {World.Distance(x.after.p.from, x.after.p.to):0}, {w[f].hour:0.0} to {w[t].hour:0.0} o'clock, {w[f].speed:0.0} m/s");
                     }
-                Console.WriteLine($"{name,-4} {(sits ? "seated" : "afoot ")} {some.Count} passages; nothing near, longest: before middle {N(Middle(some.Select(x => x.before.LongestNothingNear(sits))))} worst {N(some.Max(x => x.before.LongestNothingNear(sits)))}, after {N(Middle(some.Select(x => x.after.LongestNothingNear(sits))))} worst {N(some.Max(x => x.after.LongestNothingNear(sits)))}; nothing new: before {N(Middle(some.Select(x => x.before.LongestNothingNew(sits))))} worst {N(some.Max(x => x.before.LongestNothingNew(sits)))}, after {N(Middle(some.Select(x => x.after.LongestNothingNew(sits))))} worst {N(some.Max(x => x.after.LongestNothingNew(sits)))}; over 3 near: before {some.Count(x => x.before.LongestNothingNear(sits) > 3.0)} after {some.Count(x => x.after.LongestNothingNear(sits) > 3.0)}; choices a passage: before {N(some.Average(x => x.before.met.Count(m => m.choice.Length > 0)))} after {N(some.Average(x => x.after.met.Count(m => m.choice.Length > 0)))}");
+                Console.WriteLine($"{name,-4} {(sits ? "seated" : "afoot ")} {some.Count} passages; nothing near, longest: before middle {N(Middle(some.Select(x => x.before.LongestNothingNear(sits))))} worst {N(some.Max(x => x.before.LongestNothingNear(sits)))}, after {N(Middle(some.Select(x => x.after.LongestNothingNear(sits))))} worst {N(some.Max(x => x.after.LongestNothingNear(sits)))}; nothing new: before {N(Middle(some.Select(x => x.before.LongestNothingNew(sits))))} worst {N(some.Max(x => x.before.LongestNothingNew(sits)))}, after {N(Middle(some.Select(x => x.after.LongestNothingNew(sits))))} worst {N(some.Max(x => x.after.LongestNothingNew(sits)))}; over 3 near: before {some.Count(x => x.before.LongestNothingNear(sits) > 3.0)} after {some.Count(x => x.after.LongestNothingNear(sits) > 3.0)}, by day alone before {some.Count(x => x.before.LongestNothingNearByDay(sits) > 3.0)} after {some.Count(x => x.after.LongestNothingNearByDay(sits) > 3.0)} worst {N(some.Max(x => x.after.LongestNothingNearByDay(sits)))}; choices a passage: before {N(some.Average(x => x.before.met.Count(m => m.choice.Length > 0)))} after {N(some.Average(x => x.after.met.Count(m => m.choice.Length > 0)))}");
             }
     }
 

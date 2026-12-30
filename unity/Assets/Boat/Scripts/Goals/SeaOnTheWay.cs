@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The order in which the open sea is filled (-sea-on-the-way), a sum of the seed and the shores: which ways a raft's crew takes (home to every shore in one hop, and each shore to its three nearest), and along each a line of places from one shore's waters to the other's, one about every OftenEvery metres on home's ways and OtherEvery on the rest, so that as one is passed the next is soon seen; the middle stays free for what lies half way (HalfWay). At each stands one of five orders of things the game has: seals on a rock beside the way; a gate, two rocks to go between or round; a row of rocks that shuts one side; gulls over a shoal, up the wind and where the fish gather most; a mast, whose hatch somebody has emptied. The way home is not the way out: a crew sets out in the morning and comes home at dusk, so what can be heard, seals or a mast, stands at home's end, and most rocks elsewhere are bare; a row reaches down the wind and to the lee, open to who runs before it, a hook for who beats against it. Nothing lies in a shore's waters or on a ship's lane (free), nor by what another way has already laid. Nothing here is rolled, kept, sent or saved.
+// The order in which the open sea is filled (-sea-on-the-way), a sum of the seed and the shores: which ways a raft's crew takes (home to every shore in one hop, and each shore to its three nearest), and along each a line of places from one shore's waters to the other's, one about every OftenEvery metres on home's ways and OtherEvery on the rest, so that as one is passed the next is soon seen; the middle stays free for what lies half way (HalfWay). At each stands one of five orders of things the game has: seals on a rock beside the way; a gate, two rocks to go between or round; a row of rocks that shuts one side; a rock without seals is LeastLarge to MostLarge times theirs, for theirs hardly breaks the water; gulls over a shoal, up the wind and where the fish gather most; a mast, whose hatch somebody has emptied. The way home is not the way out: a crew sets out in the morning and comes home at dusk, so what can be heard, seals or a mast, stands at home's end, and most rocks elsewhere are bare; a row reaches down the wind and to the lee, open to who runs before it, a hook for who beats against it. Nothing lies in a shore's waters or on a ship's lane (free), nor by what another way has already laid. Nothing here is rolled, kept, sent or saved.
 public enum LaidThing { Seals, Rock, Gulls, Mast }
 
 public enum LaidOrder { Seals, Gate, Row, Shoal, Mast }
@@ -17,7 +17,7 @@ public struct LaidShore
 
 public static class SeaOnTheWay
 {
-    public const float Hop = 8000f, OftenEvery = 1450f, OtherEvery = 1900f, Clear = 450f, OffTheMiddle = 320f, Apart = 650f, GateHalf = 52f, RowFrom = 46f, RowOut = 60f, RowDown = 55f, Look = 50f;
+    public const float Hop = 8000f, OftenEvery = 1200f, OtherEvery = 1700f, Clear = 450f, OffTheMiddle = 320f, Apart = 450f, GateHalf = 40f, RowFrom = 40f, RowOut = 34f, RowDown = 36f, LeastLarge = 1.5f, MostLarge = 2.6f, RockHalf = 5.8f, Look = 50f;
     public const int Neighbours = 3, RowRocks = 3;
     const int Salt = 5690;
 
@@ -27,10 +27,10 @@ public static class SeaOnTheWay
         public readonly LaidThing what;
         public readonly LaidOrder order;
         public readonly Vector2 at;
-        public readonly float turn;
+        public readonly float turn, large;
         public readonly bool birds;
 
-        public Laid(int number, LaidThing what, LaidOrder order, Vector2 at, float turn, bool birds)
+        public Laid(int number, LaidThing what, LaidOrder order, Vector2 at, float turn, bool birds, float large)
         {
             this.number = number;
             this.what = what;
@@ -38,6 +38,7 @@ public static class SeaOnTheWay
             this.at = at;
             this.turn = turn;
             this.birds = birds;
+            this.large = large;
         }
     }
 
@@ -151,16 +152,16 @@ public static class SeaOnTheWay
         void Put(LaidThing what, Vector2 off, float turn, bool birds)
         {
             var there = World.Wrap(at + off);
-            if (waters.free(there)) all.Add(new Laid(all.Count + 1, what, order, there, Mathf.Repeat(turn, 360f), birds));
+            if (waters.free(there)) all.Add(new Laid(all.Count + 1, what, order, there, Mathf.Repeat(turn, 360f), birds, what == LaidThing.Rock ? Mathf.Lerp(LeastLarge, MostLarge, Seeded.Unit(seed, place, all.Count, Salt + 2)) : 1f));
         }
 
         switch (order)
         {
             case LaidOrder.Seals:
-                Put(LaidThing.Seals, -windward * (105f + 65f * own), 360f * own, true);
+                Put(LaidThing.Seals, -windward * (60f + 45f * own), 360f * own, true);
                 break;
             case LaidOrder.Mast:
-                Put(LaidThing.Mast, windward * (95f + 65f * own), 360f * own, true);
+                Put(LaidThing.Mast, windward * (60f + 50f * own), 360f * own, true);
                 break;
             case LaidOrder.Gate:
                 Put(first, -windward * GateHalf, square + 40f * own, true);
@@ -170,14 +171,15 @@ public static class SeaOnTheWay
                 for (int k = 0; k < RowRocks; k++) Put(k == 0 ? first : LaidThing.Rock, -windward * (RowFrom + RowOut * k) - up * (RowDown * k), square + 50f * own + 37f * k, k == 0);
                 break;
             case LaidOrder.Shoal:
-                var best = windward * 200f;
+                var best = windward * 150f;
                 float most = float.NegativeInfinity;
                 for (int k = 0; k < 4; k++)
                 {
-                    var off = windward * (170f + 70f * k) + along * (90f * (own - 0.5f));
-                    if (waters.fish(World.Wrap(at + off)) is var fish && fish > most + 0.02f) (most, best) = (fish, off);
+                    var off = windward * (120f + 70f * k) + along * (90f * (own - 0.5f));
+                    float fish = waters.fish(World.Wrap(at + off)) - (all.Exists(l => l.what == LaidThing.Gulls && World.Distance(l.at, World.Wrap(at + off)) < Apart) ? 10f : 0f);
+                    if (fish > most + 0.02f) (most, best) = (fish, off);
                 }
-                Put(LaidThing.Gulls, best, 0f, true);
+                if (most > -5f) Put(LaidThing.Gulls, best, 0f, true);
                 break;
         }
     }

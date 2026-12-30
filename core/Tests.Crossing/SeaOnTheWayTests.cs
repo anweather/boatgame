@@ -29,7 +29,7 @@ public class SeaOnTheWayTests
     {
         var (_, once) = Of(seed);
         var (_, again) = Laid(seed);
-        CollectionAssert.AreEqual(once.all.Select(l => (l.number, l.what, l.order, l.at, l.turn, l.birds)), again.all.Select(l => (l.number, l.what, l.order, l.at, l.turn, l.birds)));
+        CollectionAssert.AreEqual(once.all.Select(l => (l.number, l.what, l.order, l.at, l.turn, l.birds, l.large)), again.all.Select(l => (l.number, l.what, l.order, l.at, l.turn, l.birds, l.large)));
         Assert.Greater(once.all.Count, 300);
     }
 
@@ -118,7 +118,17 @@ public class SeaOnTheWayTests
     }
 
     [Test]
-    public void ABoatOnTheWayTouchesNothing() => Assert.IsTrue(OneWay(Vector2.right).All(l => Mathf.Abs(l.at.x) > 40f));
+    public void ABoatOnTheWayTouchesNothing() => Assert.IsTrue(OneWay(Vector2.right).All(l => Mathf.Abs(l.at.x) > SeaOnTheWay.RockHalf * l.large + 15f));
+
+    [Test]
+    public void NothingOnTheWayIsTakenAndARockIsBareOrHasItsSeals()
+    {
+        var things = Of(1).laid.all.Select(LaidLook.Of).ToList();
+        Assert.IsTrue(things.All(m => m.stage == ThingMet.Used && m.laid > 0));
+        Assert.IsTrue(things.Where(m => m.bare).All(m => HalfWay.Things[m.thing] == HalfWay.Seals));
+        CollectionAssert.AreEquivalent(new[] { HalfWay.Seals, HalfWay.Gulls, HalfWay.Mast }, things.Select(m => HalfWay.Things[m.thing]).Distinct());
+        CollectionAssert.AreEquivalent(new[] { 100, 116, 132, 148 }, things.Select(m => LaidLook.OwnOf(m.laid)).Distinct());
+    }
 
     [Test]
     public void SquaresFindOverTheSeamOfTheWorld()

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -7,7 +6,6 @@ using UnityEngine;
 public sealed class SeaLaidNear
 {
     public const float LooksEvery = 2f, ShownFrom = 1500f, LetGoPast = 1750f, SealsTo = 600f;
-    public const int Shapes = 4, OwnFrom = 100;
 
     public readonly struct Made
     {
@@ -39,16 +37,12 @@ public sealed class SeaLaidNear
         this.belts = belts;
     }
 
-    public static int ShapeOf(int number) => number % Shapes;
-
-    public static int OwnOf(int number) => OwnFrom + 16 * ShapeOf(number);
-
     public Made ShapesOf(ThingMet m)
     {
         lock (made) return made[KeyOf(m)];
     }
 
-    static int KeyOf(ThingMet m) => m.thing * Shapes + ShapeOf(m.laid) + (m.bare ? 1000 : 0);
+    static int KeyOf(ThingMet m) => m.thing * LaidLook.Shapes + LaidLook.ShapeOf(m.laid) + (m.bare ? 1000 : 0);
 
     public void Look(Vector2 at)
     {
@@ -72,30 +66,19 @@ public sealed class SeaLaidNear
         foreach (var l in found)
         {
             if (!laid.Stands(l)) continue;
-            if (!known.TryGetValue(l.number, out var m)) known[l.number] = m = Of(l);
+            if (!known.TryGetValue(l.number, out var m)) known[l.number] = m = LaidLook.Of(l);
             Make(m);
             things.Add(m);
         }
         return things;
     }
 
-    static ThingMet Of(SeaOnTheWay.Laid l) => new()
-    {
-        thing = Array.IndexOf(HalfWay.Things, l.what switch { LaidThing.Gulls => HalfWay.Gulls, LaidThing.Mast => HalfWay.Mast, _ => HalfWay.Seals }),
-        stage = ThingMet.Used,
-        laid = l.number,
-        bare = l.what == LaidThing.Rock,
-        birds = l.birds,
-        at = l.at,
-        turn = l.turn,
-    };
-
     void Make(ThingMet m)
     {
         int key = KeyOf(m);
         lock (made)
             if (made.ContainsKey(key)) return;
-        int own = isles.seed + OwnOf(m.laid);
+        int own = isles.seed + LaidLook.OwnOf(m.laid);
         string what = HalfWay.Things[m.thing];
         KitMesh whole = what == HalfWay.Seals ? KitMesh.Of(HalfWayShapes.Rock(own)) : what == HalfWay.Mast ? KitMesh.Of(HalfWayShapes.Wreck(own)) : null;
         KitMesh[] down = null, up = null;
