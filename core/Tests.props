@@ -32,6 +32,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/LowSunThinTests.cs" Project="light" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/FreshCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LandFirstTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/GravelStreamsTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LivingCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LivingLandTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LifeFirstOffTests.cs" Project="freshcity" />
@@ -54,6 +55,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityLivedInTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityWalkedTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TwoWorldsLandFirstTests.cs" Project="integration.islands" Why="two whole worlds (islandmaker) with the great cities laid by their recipes (freshcity, hulkcity), set side by side" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GravelStreamsSwitchTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FarNoiseTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/LeafLightTests.cs" Project="light" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Leaves/CutLeavesTests.cs" Project="leaves" />

@@ -1038,6 +1038,7 @@ IslandMaker/LandFirst/LevelledTiles.cs
 IslandMaker/LandFirst/ShipsAt.cs
 IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
+IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
@@ -1358,6 +1359,8 @@ LandPlan/Gorge/GorgeWading.cs
 LandPlan/Gorge/GorgeWater.cs
 LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
+LandPlan/GravelFine.cs
+LandPlan/GravelStreams.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
 LandPlan/GroundLayers.cs
@@ -1664,6 +1667,7 @@ MadeIslands/DoorFallWater.cs
 MadeIslands/Gullies.cs
 MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/MadeGroundStreams.cs
 MadeIslands/MadeGroundWorked.cs
 MadeIslands/PlannedSettlementGround.cs
 MadeIslands/RunOffAnswered.cs
