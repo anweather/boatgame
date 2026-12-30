@@ -108,9 +108,9 @@ public partial class LooseThings
         }
         if (state == LooseState.Stood)
         {
-            if (sh.slot == WallRests.Slot)
+            if (WallRests.Laid(sh.slot))
             {
-                OnTheWall(x, sh.at, sh.turn);
+                LaidJust(x, sh.slot, sh.at, sh.turn);
                 return;
             }
             Settle(x);
@@ -212,7 +212,7 @@ public partial class LooseThings
                 if (!LandFaces.Gone(raft)) TowBy(x, raft);
             }
             else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is ILandBoat on) PutAboard(x, on, s.at, s.turn);
-            else if (s.state == (int)LooseState.Stood && (x.StandsUp || s.slot == WallRests.Slot))
+            else if (s.state == (int)LooseState.Stood && (x.StandsUp || WallRests.Laid(s.slot)))
             {
                 Stand(x, s.slot, s.at, s.turn);
                 x.Moved = s.moved;

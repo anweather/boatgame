@@ -67,7 +67,7 @@ public static class Program
             var tried = new System.Collections.Generic.Dictionary<string, int>();
             var place = ShelfAtHome.Stands(plan, tried);
             var own = place is { } at ? plan.site.Local(new Vector2(at.foot.x, at.foot.z)) : default;
-            Console.WriteLine($"world {seed}: {(place is { } p ? $"{own.x:0.0} beside the way, {own.y:0.0} from the fire, turned {Mathf.DeltaAngle(plan.site.Facing, p.turn):0}" : "NOWHERE")}, dock {plan.site.Local(plan.site.dockFrom).y:0.0}; {string.Join(", ", tried.OrderByDescending(t => t.Value).Take(7).Select(t => $"{t.Key} {t.Value}"))}");
+            Console.WriteLine($"world {seed}: {(place is { } p ? $"{own.x:0.0} beside the way, {own.y:0.0} from the fire, turned {Mathf.DeltaAngle(plan.site.Facing, p.turn):0}, {p.turn:0} by the compass, {ShelfAtHome.LightByDay(plan, p):0.00} of the day in the sun" : "NOWHERE")}, dock {plan.site.Local(plan.site.dockFrom).y:0.0}; {string.Join(", ", tried.OrderByDescending(t => t.Value).Take(7).Select(t => $"{t.Key} {t.Value}"))}");
         }
     }
 

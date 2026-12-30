@@ -875,6 +875,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/UnicornTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/UnicornGroundTests.cs" Project="integration.islands" Why="the unicorn's ground (legend, legendshown) on a made island (islandmaker) planted, raised and let go (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShelfAtHomeTests.cs" Project="integration.islands" Why="the crew's wall (land) in the home village (islandmaker) on the home island (landplan) and what its people (talk, people) do before it, as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShelfInTheStormTests.cs" Project="integration.islands" Why="the crew's wall (land) in the great storm over the home village (islandmaker, climate) and at the new home (madeislands), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/PackRushTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurIsleTests.cs" Project="legend" />

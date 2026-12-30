@@ -232,3 +232,5 @@ IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which 
 City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
 City/Game/Animals/VillageBeastsEvening.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
 Talk/HowTimePasses.cs asks Talker.cs and SpokenLine.cs (not-yet.txt), which read a job out of a word with Enum.TryParse
+City/Game/ShelfStorm.cs asks the village after the great storm where there is room (HomeVillageAfter), which does not cross
+City/Game/ShelfAfterTheStorm.cs lays a day of the village after the great storm (HomeStormLife, HomeVillageAfter), which do not cross

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's wall at home as plain sums (-our-shelf, OurShelf), in its own frame: x along it, y up from its foot, z out of its front. Three boards, pegs over them, the two front posts a torch is stuck to, its ends where what is long leans, and the ground under the lowest board for what is thick and heavy. How a kind of thing rests there (WayOf, SizeOf), and where one goes that a hand lets go of while the eyes are on the wall (Goes): where they look, turned as the one who puts it stands, moved aside only as far as another thing there makes it; nowhere once Most things are on it or where they look is full. A thing put back by somebody else lies a little otherwise (PutBack).
+// The crew's wall at home as plain sums (-our-shelf, OurShelf), in its own frame: x along it, y up from its foot, z out of its front. Three boards, pegs over them, the two front posts a torch is stuck to, its ends where what is long leans, and the ground under the lowest board for what is thick and heavy. How a kind of thing rests there (WayOf, SizeOf), and where one goes that a hand lets go of while the eyes are on the wall (Goes): where they look, turned as the one who puts it stands, moved aside only as far as another thing there makes it; nowhere once Most things are on it or where they look is full. A thing put back by somebody else lies a little otherwise (PutBack). Two more numbers of the same kind (Laid): Lies, a thing lying just as the storm left it, in the wreck, on a limb or far off, and Saved, one that home's people took out of the wreck and keep by them until they hang it again.
 public enum ShelfWay { Lies, Stands, Hangs, HangsByItsRing, Burns, Leans, Under }
 
 public readonly struct ShelfRest
@@ -15,7 +15,7 @@ public readonly struct ShelfRest
 
 public static class WallRests
 {
-    public const int Slot = -7, Most = 40;
+    public const int Slot = -7, Lies = -8, Saved = -9, Most = 40;
     public const int Pegs = 12, LeansAnEnd = 4;
     public const float Long = 3.7f, Half = Long * 0.5f, Deep = 0.36f, Thick = 0.04f, PostsOut = 0.62f, PegsUp = 1.9f, PegOut = 0.11f, EavesUp = 2.2f, RidgeUp = 2.55f;
     public const float Between = 0.025f, MovesAside = 0.55f, TorchUp = 0.8f, TorchOut = 0.44f, Past = 0.5f;
@@ -32,6 +32,8 @@ public static class WallRests
         LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail or LooseKind.RackPoles or LooseKind.ShelterRoll or LooseKind.RaftMat or LooseKind.GuestsBundle or LooseKind.MarkStone => ShelfWay.Under,
         _ => LooseGrips.Axis(kind) == Vector3.forward ? ShelfWay.Lies : ShelfWay.Stands,
     };
+
+    public static bool Laid(int slot) => slot is Slot or Lies or Saved;
 
     public static bool Takes(LooseKind kind) => kind is not (LooseKind.Log or LooseKind.Mast or LooseKind.Timber or LooseKind.GuestsBundle);
 

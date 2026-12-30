@@ -47,6 +47,10 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool IsHome => GetType() == typeof(VillagePeople);
 
+    protected virtual bool HandsTheWall => IsHome && !NewHomeInPlay.AllHaveLeft;
+
+    protected static int WallStamp => ShelfKept.Now.book?.Invoke() is { } wall ? wall.Stamp : 0;
+
     protected virtual bool Weathers => true;
 
     protected virtual HomeStormDue DueNow(int world, int day, double now, PaceSettings pace, bool boatOut, HomeVillageRuin great) => VillageStormWatch.Due(world, day, now, pace, boatOut, great);
@@ -209,7 +213,7 @@ public class VillagePeople : MonoBehaviour
 
     protected IReadOnlyList<LiveNow> Everyone => now;
 
-    protected virtual int Stamp => IsHome && ShelfKept.Now.book?.Invoke() is { } wall ? wall.Stamp : 0;
+    protected virtual int Stamp => IsHome ? WallStamp : 0;
 
     protected virtual float Late(LiveVillage village, float t, int days) => t;
 
@@ -272,7 +276,7 @@ public class VillagePeople : MonoBehaviour
         Made Through(Made o)
         {
             o.greatStorm = great;
-            if (great != null && hours != null && o.alive is HomeVillageAlive ruinedHome) o.apart.Try("the day through the great storm", () => HomeStormLife.Lay(ruinedHome, great.morning, hours));
+            if (great != null && hours != null && o.alive is HomeVillageAlive ruinedHome) o.apart.Try("the day through the great storm", () => ShelfAfterTheStorm.Through(ruinedHome, great.morning, hours));
             return o;
         }
         double begun = GameClock.WorkerSeconds;
@@ -569,11 +573,11 @@ public class VillagePeople : MonoBehaviour
         }
         if (IsHome)
         {
-            if (OurShelf.On) ShelfKept.Now.hand = gone ? null : HandOf;
             Home = gone ? default : (made.alive, t);
             Says = made.talk == null || gone ? null : (who, words) => made.talk.Aside(who, words, t, eye);
         }
         if (!gone) Storms(world, day);
+        if (OurShelf.On && HandsTheWall) ShelfKept.Now.hand = HandOf;
         Here = (made.alive, t);
         if (!gone) made.sings?.Step(t);
         made.beasts?.Before();
@@ -601,7 +605,7 @@ public class VillagePeople : MonoBehaviour
         if (made.sings != null) n = made.sings.Now(p.index, n, t);
         n = Stands(p.index, n);
         if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
-        return n;
+        return n.seen && HandsTheWall ? ShelfVisits.Reaches(p.index, n) : n;
     }
 
     void Strikes(int person, in LiveNow n, Vector3 eye)

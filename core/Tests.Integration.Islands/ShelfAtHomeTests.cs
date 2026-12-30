@@ -53,6 +53,8 @@ public class ShelfAtHomeTests
         Assert.Less(own.y, plan.site.Local(plan.site.dockFrom).y);
         Assert.Greater(Vector2.Dot(at.Front, plan.site.Side) * -Mathf.Sign(own.x), 0.8f, "its front to whoever passes");
         Assert.Greater(at.foot.y, HomePosts.DryShod);
+        Assert.Less(Mathf.Abs(own.y - (plan.site.Local(plan.site.dockFrom).y + ShelfAtHome.FromTheFire) * 0.5f), 9f, "about the middle of the way");
+        Assert.Greater(ShelfAtHome.LightByDay(plan, at), 0.12f, "the sun is on its boards for a part of the day");
     }
 
     [Test]
@@ -116,7 +118,7 @@ public class ShelfAtHomeTests
     public void AFriendWhoIsToldTheBookHasTheSamePeopleThere()
     {
         var book = Begun(1, 300f);
-        book.errand = new ShelfErrand { thing = 120, who = HomeCast.Neth, day = 1, leaves = 200f, lies = Plan(1).site.At(1.5f, 30f) };
+        book.errands.Add(new ShelfErrand { thing = 120, who = HomeCast.Neth, day = 1, leaves = 200f, lies = Plan(1).site.At(1.5f, 30f), to = ShelfAtHome.Close(ShelfVisits.PlaceOf(Plan(1)).Value, 1), goesTurn = Quaternion.identity });
         Assert.AreEqual(Lived(Alive(1, 1, book)), Lived(Alive(1, 1, ShelfBook.Read(book.Text))));
         Assert.IsFalse(Stops(Alive(1, 1, book)).Any(s => s.stay.from < 200f), "not before anything hangs there");
     }
@@ -140,30 +142,35 @@ public class ShelfAtHomeTests
         public readonly List<(float t, ShelfHeld held, LooseKind kind)> hands = new();
         public readonly List<(float t, ShelfRest was, ShelfRest now)> back = new();
         public float t;
+        public int most;
+        readonly HashSet<(int, double)> seen = new();
         public double world = 5000.0;
 
         public void Live(int seed, int day, float from, float to, IReadOnlyList<Vector2> crew)
         {
             alive = Alive(seed, day, ShelfBook.Read(rules.book.Text));
-            int stamp = rules.book.Stamp, held = 0;
+            int stamp = rules.book.Stamp;
             for (t = alive.SecondsAt(from); t < alive.SecondsAt(to); t += 0.25f, world += 0.25)
             {
-                foreach (var deed in rules.Step(alive, world, t, there, id => lying.Exists(x => x.id == id) ? lying.Find(x => x.id == id) : null))
+                foreach (var deed in rules.Step(alive, alive.wallAt, world, t, there, id => lying.Exists(x => x.id == id) ? lying.Find(x => x.id == id) : null))
                 {
+                    var own = new ShelfRest(default, alive.wallAt.Value.Own(deed.at), Quaternion.Inverse(alive.wallAt.Value.Turn) * deed.turn);
                     int k = there.FindIndex(x => x.id == deed.id);
                     if (k >= 0)
                     {
-                        back.Add((t, there[k].rest, deed.rest));
-                        there[k] = new ShelfRules.Thing { id = deed.id, kind = there[k].kind, rest = deed.rest, from = there[k].from };
+                        back.Add((t, there[k].rest, own));
+                        there[k] = new ShelfRules.Thing { id = deed.id, kind = there[k].kind, rest = new ShelfRest(there[k].kind, own.at, own.turn), from = there[k].from };
                         continue;
                     }
                     var x = lying.Find(o => o.id == deed.id);
                     lying.Remove(x);
-                    x.rest = deed.rest;
+                    x.rest = new ShelfRest(x.kind, own.at, own.turn);
                     there.Add(x);
                 }
-                if (rules.book.held.thing != held && (held = rules.book.held.thing) != 0) hands.Add((t, rules.book.held, there.Find(x => x.id == held).kind));
-                if (crew != null) rules.Helps(alive, t, lying, crew);
+                foreach (var h in rules.book.held)
+                    if (seen.Add((h.thing, h.from))) hands.Add((t, h, there.Find(x => x.id == h.thing).kind));
+                most = Mathf.Max(most, rules.book.held.Count);
+                if (crew != null) rules.Helps(alive, alive.wallAt.Value, t, lying, crew);
                 if (rules.book.Stamp == stamp) continue;
                 stamp = rules.book.Stamp;
                 alive = Alive(seed, day, ShelfBook.Read(rules.book.Text));
@@ -203,7 +210,7 @@ public class ShelfAtHomeTests
         var lies = Plan(1).site.At(1.4f, 31f);
         wall.lying.Add(new ShelfRules.Thing { id = 131, kind = LooseKind.ShellString, rest = new ShelfRest(LooseKind.ShellString, new Vector3(lies.x, 1f, lies.y), Quaternion.identity), from = wall.rules.book.Took(new Vector2(8000f, 0f), "mangrove", 0, "me") });
         wall.Live(1, 1, 9f, 9.1f, new[] { lies });
-        Assert.IsTrue(wall.rules.book.errand.Any);
+        Assert.AreEqual(1, wall.rules.book.errands.Count);
         wall.lying.Clear();
         wall.Live(1, 1, 9.1f, 12f, null);
         Assert.IsEmpty(wall.there);
@@ -231,6 +238,7 @@ public class ShelfAtHomeTests
         Assert.GreaterOrEqual(wall.back.Count, wall.hands.Count - 1);
         Assert.IsTrue(wall.back.All(b => (b.now.at - b.was.at).magnitude < 0.45f));
         Assert.AreEqual(4, wall.there.Count, "and nothing is ever gone");
+        TestContext.Out?.WriteLine($"{wall.hands.Count} hands, {wall.most} at once at the most");
     }
 
     [Test]

@@ -61,9 +61,12 @@ public sealed class GrassShells
 
     public void Shaded(System.Action<MaterialPropertyBlock> more) { System.Array.ForEach(shells, more); System.Array.ForEach(few, more); }
 
+    public void KeptOff(KeptGround kept) => Kept(kept, plan.built == null || plan.cityGround != null ? 1f : 0f);
+
     void Kept(KeptGround kept, float ragged)
     {
         if (kept == null) return;
+        if (off != null) Object.Destroy(off);
         off = new Texture2D(kept.wide, kept.deep, TextureFormat.R8, false, true) { name = "Grass kept off", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
         off.LoadRawTextureData(kept.cells);
         off.Apply(false, true);

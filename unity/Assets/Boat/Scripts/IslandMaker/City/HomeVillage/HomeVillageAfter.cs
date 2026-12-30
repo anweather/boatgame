@@ -656,6 +656,7 @@ public sealed class HomeVillageAfter : VillageLayer
             float turn = Turn(s.turn), length = Mathf.Min(2.4f, s.lng);
             if (Lay("a board of the dock", OfTheVillage, false, ref at, ref turn, length, 0.16f, 6f, own)) fallen.Board(r, at, turn, length, 0.25f, own % 4 == 0 ? CityLooks.HomeGrey : CityLooks.Drift);
         }
+        foreach (var (at, turn) in line) wrack.Add((site.At(at.x, at.y), turn + site.Facing));
         if (line.Count == 0) return;
         var order = wrackOf.Select((h, k) => (h, roll: U(k, 8949))).OrderBy(x => x.roll).Select(x => x.h).ToList();
         for (int k = 0; k < wrackOf.Count; k++)
@@ -738,6 +739,23 @@ public sealed class HomeVillageAfter : VillageLayer
         way[0] = L(from);
         way[^1] = L(to);
         return way.ConvertAll(p => site.At(p.x, p.y));
+    }
+
+    readonly List<(Vector2 at, float turn)> wrack = new();
+
+    public IReadOnlyList<(Vector2 at, float turn)> SeasLine => wrack;
+
+    public Vector2? Room(Vector2 world, float turn, float length, float half, float within, int seed)
+    {
+        var at = L(world);
+        float way = turn - site.Facing;
+        return clear.Near(ref at, ref way, length, half, within, seed) ? site.At(at.x, at.y) : null;
+    }
+
+    public void LiesToo(Vector2 a, Vector2 b, float half)
+    {
+        clear.Take(L(a), L(b), half);
+        stops.Take(L(a), L(b), half);
     }
 
     public bool Walkable(Vector2 world, float body = 0.2f) => stops.Open(L(world), body);

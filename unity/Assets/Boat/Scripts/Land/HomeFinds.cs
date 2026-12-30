@@ -11,6 +11,8 @@ public static class HomeFinds
 
     public static bool Is(LooseKind kind) => kind is LooseKind.Hat or LooseKind.BrokenMast or LooseKind.ShoreStone;
 
+    public static bool OfWood(LooseKind kind) => kind == LooseKind.BrokenMast;
+
     public static float Lies(LooseKind kind) => kind switch { LooseKind.Hat => HatHigh * 0.5f, LooseKind.BrokenMast => MastThick * 0.5f, _ => StoneHigh * 0.5f };
 
     public static float Mass(LooseKind kind) => kind switch { LooseKind.Hat => HatMass, LooseKind.BrokenMast => MastMass, _ => StoneMass };

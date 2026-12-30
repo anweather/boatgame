@@ -75,7 +75,7 @@ public sealed class LooseInPlay : ILooseRule
         (t.a, t.b, t.slot) = (at - half, at + half, x.Slot);
         t.place = x.State is LooseState.Free or LooseState.Thrown or LooseState.Held ? ThingPlace.None : (ThingPlace)(int)x.State;
         (t.on, t.local, t.turn) = things.OnBoat(x);
-        if (x.OnTheWall is { } rest) t.turn = rest.turn;
+        if (x.State == LooseState.Stood && WallRests.Laid(x.Slot)) t.turn = LooseThings.RestsAt(x).turn;
     }
 
     public void Reads(LooseThings things, double now)

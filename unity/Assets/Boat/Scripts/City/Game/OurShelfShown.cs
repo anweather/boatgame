@@ -15,21 +15,33 @@ public sealed class OurShelfShown
     int print, laidOf;
     float still;
 
-    public OurShelfShown(Transform under) => this.under = under;
+    public OurShelfShown(Transform over)
+    {
+        under = new GameObject("What lies on the crew's wall").transform;
+        under.SetParent(over, false);
+    }
 
-    public void Look(LooseThings things, ShelfAtHome.Place at, int held)
+    public void Nothing()
+    {
+        if (print == 0) return;
+        print = 0;
+        Apart();
+    }
+
+    public void Look(LooseThings things, ShelfAtHome.Place at, HashSet<int> held)
     {
         int now = 17;
         own.Clear();
         foreach (var x in things.All)
         {
-            if (x == null || x.OnTheWall is not { } rest) continue;
-            now = unchecked(now * 31 + x.Id * 7 + rest.at.GetHashCode() * 3 + rest.turn.GetHashCode() + (x.Id == held ? 1 : 0) + x.Mark.GetHashCode());
-            if (x.Id != held && ShelfThings.Together(x.Kind)) own.Add(x);
+            if (x == null || x.OnTheWall is not { } rest || (rest.at - at.foot).sqrMagnitude > LooseThings.WallHolds * LooseThings.WallHolds) continue;
+            now = unchecked(now * 31 + x.Id * 7 + rest.at.GetHashCode() * 3 + rest.turn.GetHashCode() + (held.Contains(x.Id) ? 1 : 0) + x.Mark.GetHashCode());
+            if (!held.Contains(x.Id) && ShelfThings.Together(x.Kind)) own.Add(x);
         }
         if (now != print)
         {
             print = now;
+            under.SetPositionAndRotation(at.foot, at.Turn);
             still = GameClock.Time;
             Apart();
         }

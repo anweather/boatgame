@@ -79,7 +79,6 @@ public sealed class HomeVillageAlive : LiveVillage
 
     public MadeApart apart = new();
 
-    public ShelfAtHome.Place? wallAt;
     public float? wallFrom;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
@@ -182,7 +181,7 @@ public sealed class HomeVillageAlive : LiveVillage
                 folk?.Ready(one, door);
             });
         }
-        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>(), apart = apart, wallAt = shelf == null ? null : ShelfVisits.PlaceOf(plan), wallFrom = shelf?.LookedAtFrom(day) };
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>(), apart = apart, wallAt = shelf == null || shelf.down ? null : ShelfVisits.PlaceOf(plan), wallFrom = shelf?.LookedAtFrom(day) };
     }
 
     public static float Ground(HomeVillagePlan plan, Vector2 p)

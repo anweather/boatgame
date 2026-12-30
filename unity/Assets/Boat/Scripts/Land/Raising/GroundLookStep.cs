@@ -109,6 +109,25 @@ public sealed partial class GroundLookStep : RaisingStep
         island.owner.Keep(island, new IslandLods { group = lod, near = near, far = far, size = lod.size, sized = true, nearAsSeen = true, nearTo = SmallLevels.GroundNearTo(plan.half), farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
     }
 
+    public static void VillageAgain(RaisedIsland island, Made g, byte[] rgba, VillageGroundMap map)
+    {
+        var was = g.village;
+        g.village = RaisedIsland.Map("Village ground", map.width, map.height, TextureFormat.RGBA32);
+        g.village.SetPixelData(rgba, 0);
+        g.village.Apply(false, true);
+        island.Shading.SetTexture(VillageId, g.village);
+        var own = new MaterialPropertyBlock();
+        foreach (var parts in new[] { island.near, island.far })
+            foreach (var part in parts)
+            {
+                if (part == null) continue;
+                part.GetPropertyBlock(own);
+                own.SetTexture(VillageId, g.village);
+                part.SetPropertyBlock(own);
+            }
+        RaisedIsland.Destroy(was);
+    }
+
     public static void Shade(MaterialPropertyBlock block, Made g)
     {
         block.SetTexture(LayersId, g.layers);

@@ -691,6 +691,7 @@
     <GameModuleFile Include="$(Game)People/PersonMouth.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PersonMove.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PersonPose.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonReach.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PersonShape.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PersonThings.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonTurns.cs"                                Module="people" />
@@ -2613,6 +2614,7 @@
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/ShelfBook.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/ShelfKept.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/ShelfReach.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Shocked.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/ShrineShape.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SmokehousePlan.cs"                               Module="land" />
@@ -2963,6 +2965,11 @@
     <GameModuleFile Include="$(Game)City/Game/PrintSum.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ReadWhileNear.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShelfAtHome.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfAfterTheStorm.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfKeeps.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfStorm.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfWays.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfWear.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShelfRules.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShelfThings.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShelfVisits.cs"                             Module="city" />

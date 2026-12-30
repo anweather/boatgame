@@ -146,8 +146,12 @@ public class WallRestsTests
         book.Begins(5, 1f);
         book.rows.Add(new ShelfRow { thing = 131, kind = LooseKind.ShellString, from = TakenUpAt.Read(from.Text) });
         book.rows.Add(new ShelfRow { thing = 7, kind = LooseKind.Torch });
-        book.errand = new ShelfErrand { thing = 131, who = 14, day = 3, leaves = 500.25f, lies = new Vector2(3f, -4f) };
-        book.held = new ShelfHeld { thing = 131, who = 6, from = 9000.5, to = 9010.5, worn = true };
+        book.errands.Add(new ShelfErrand { thing = 131, who = 14, day = 3, leaves = 500.25f, lies = new Vector2(3f, -4f), to = new Vector2(1f, 2f), goesAt = new Vector3(1f, 2f, 3f), goesTurn = Quaternion.Euler(0f, 90f, 0f) });
+        book.errands.Add(new ShelfErrand { thing = 7, who = 3, day = 3, job = ShelfJob.SavesIt, leaves = 560f, goesTurn = Quaternion.identity });
+        book.down = true;
+        book.brought = 2;
+        book.held.Add(new ShelfHeld { thing = 131, who = 6, from = 9000.5, to = 9010.5, worn = true, at = new Vector3(5f, 1.5f, -6f), turn = Quaternion.Euler(10f, 20f, 30f), goesAt = new Vector3(5.1f, 1.5f, -6f), goesTurn = Quaternion.identity });
+        book.held.Add(new ShelfHeld { thing = 7, who = 2, from = 9002, to = 9012, turn = Quaternion.identity, goesTurn = Quaternion.identity });
         (book.asked, book.askedBy, book.askedDay) = (1, 14, 3);
         var read = ShelfBook.Read(book.Text);
         Assert.AreEqual(book.Text, read.Text);
@@ -155,10 +159,14 @@ public class WallRestsTests
         Assert.AreEqual("mangrove", read.Of(1).Value.from.land);
         Assert.AreEqual("a_player_of_two", read.Of(1).Value.from.who);
         Assert.IsFalse(read.rows[1].from.Known);
-        Assert.IsTrue(read.held.At(9001) && !read.held.At(9011));
+        Assert.IsTrue(read.held[0].At(9001) && !read.held[0].At(9011));
+        Assert.AreEqual((2, true, ShelfJob.SavesIt), (read.held.Count, read.down, read.errands[1].job));
+        Assert.AreEqual(7, read.HeldBy(2, 9003).Value.thing);
+        Assert.AreEqual(book.Stamp, read.Stamp);
         var saved = ShelfBook.Read(book.Saved);
         Assert.AreEqual(0, saved.rows.Count, "a save has each thing's own line for that");
-        Assert.AreEqual((book.next, book.sinceDay, book.asked), (saved.next, saved.sinceDay, saved.asked));
+        Assert.AreEqual((book.next, book.sinceDay, book.asked, 2), (saved.next, saved.sinceDay, saved.asked, saved.brought));
+        Assert.AreEqual(3, ShelfBook.Read("1 5 3 512.5 1 1 14 3 -1 -1").sinceDay, "a save from before the storm took walls");
         foreach (string bad in new[] { "x", "2 1 0 0 0 0 0 0 0 0", "1 2 3", book.Text + "|5", book.Text.Replace("131", "NaN") }) Assert.IsNull(ShelfBook.Read(bad), bad);
     }
 
@@ -187,5 +195,24 @@ public class WallRestsTests
         var at = HomeFinds.StoneAt(3, Vector2.zero, p => p.x * 0.1f);
         Assert.IsTrue(at is { } s && s.x * 0.1f > HomeFinds.StoneFromTheSea);
         Assert.IsNull(HomeFinds.StoneAt(3, Vector2.zero, _ => -1f));
+    }
+
+    [Test]
+    public void AHandTakesItWhereItRestsAndLetsGoWhereItGoes()
+    {
+        var h = new ShelfHeld { thing = 1, who = 1, from = 100, to = 112, at = new Vector3(0f, 1.8f, 0f), turn = Quaternion.identity, goesAt = new Vector3(0.1f, 1.8f, 0f), goesTurn = Quaternion.Euler(0f, 30f, 0f) };
+        Vector3 palm = new(0f, 1.2f, 0.7f), was = h.at;
+        for (double t = 100; t < 112; t += 0.02)
+        {
+            var (to, much) = ShelfReach.Hand(h, t);
+            var hand = Vector3.Lerp(palm, to, much);
+            var (at, _) = ShelfReach.Thing(h, t, hand, palm, 0f);
+            Assert.Less((at - was).magnitude, 0.09f, $"it jumps at {t:0.00}");
+            if (!ShelfReach.Free(h, t)) Assert.Less((at - hand).magnitude, 0.12f, $"it is in the hand at {t:0.00}");
+            was = at;
+        }
+        Assert.AreEqual(1f, ShelfReach.Hand(h, 100 + ShelfReach.Takes).much, 1e-3f);
+        Assert.AreEqual(0f, ShelfReach.Hand(h, 106).much, 1e-3f);
+        Assert.Less((was - h.goesAt).magnitude, 1e-3f);
     }
 }

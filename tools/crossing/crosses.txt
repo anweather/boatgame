@@ -364,6 +364,9 @@ City/Game/Peak/RopeShapes.cs
 City/Game/Peak/RopeSpeaks.cs
 City/Game/PotTold.cs
 City/Game/ShelfAtHome.cs
+City/Game/ShelfKeeps.cs
+City/Game/ShelfWays.cs
+City/Game/ShelfWear.cs
 City/Game/ShelfRules.cs
 City/Game/ShelfThings.cs
 City/Game/ShelfVisits.cs
@@ -1444,6 +1447,7 @@ Land/SandcastleAim.cs
 Land/SandcastleBook.cs
 Land/ShelfBook.cs
 Land/ShelfKept.cs
+Land/ShelfReach.cs
 Land/WallRests.cs
 Land/Shocked.cs
 Land/ShrineShape.cs
@@ -2054,6 +2058,7 @@ People/PersonHands.cs
 People/PersonKin.cs
 People/PersonMouth.cs
 People/PersonPose.cs
+People/PersonReach.cs
 People/PersonThings.cs
 People/PersonTurns.cs
 People/PersonWhole.cs

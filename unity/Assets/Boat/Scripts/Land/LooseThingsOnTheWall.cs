@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The loose things on the crew's wall at home (-our-shelf, WallRests): where one a hand lets go of while the eyes are on the wall is put (OnOurWall), how it rests there, in no way of its own but as every standing thing is told and saved (LooseState.Stood with the wall's number for its slot), and where it rests while somebody of home has it in the hand (RestsAt), so that a save or a friend has it on the wall. Where the wall stands is handed in by whoever lays it (ShelfKept, OurShelfInPlay); with none nothing here is asked.
+// The loose things on the crew's wall at home (-our-shelf, WallRests): where one a hand lets go of while the eyes are on the wall is put (OnOurWall), how it rests there, in no way of its own but as every standing thing is told and saved (LooseState.Stood with the wall's number for its slot), and where it rests while somebody of home has it in the hand (RestsAt), so that a save or a friend has it on the wall; and what the storm or home's people laid somewhere just so (WallRests.Laid), which is told and saved in the same way. Where the wall stands is handed in by whoever lays it (ShelfKept, OurShelfInPlay); with none nothing here is asked.
 public partial class LooseThings
 {
     [NonSerialized] public Func<Transform, float, (IGathered stone, Vector3 at)?> stonesLying;
 
-    public const float WallReach = 2f;
+    public const float WallReach = 2f, WallHolds = 5f;
 
     readonly List<ShelfRest> resting = new();
 
@@ -29,7 +29,7 @@ public partial class LooseThings
         resting.Clear();
         if (Wall is not { } wall) return resting;
         foreach (var x in All)
-            if (x != null && x != but && x.OnTheWall != null) resting.Add(OwnRest(x, wall));
+            if (x != null && x != but && x.OnTheWall is { } on && (on.at - wall.foot).sqrMagnitude < WallHolds * WallHolds) resting.Add(OwnRest(x, wall));
         return resting;
     }
 
@@ -42,14 +42,14 @@ public partial class LooseThings
         return new Put { goes = Goes.Stands, slot = WallRests.Slot, at = wall.foot + wall.turn * rest.at, turn = wall.turn * rest.turn };
     }
 
-    void OnTheWall(Loose x, Vector3 at, Quaternion turn)
+    void LaidJust(Loose x, int slot, Vector3 at, Quaternion turn)
     {
         OffBoat(x);
         x.State = LooseState.Stood;
         x.Moved = true;
-        x.Slot = WallRests.Slot;
+        x.Slot = slot;
         Settle(x);
-        x.OnTheWall = (at, turn);
+        x.OnTheWall = slot == WallRests.Slot ? (at, turn) : null;
         if (!x.Pinned) x.transform.SetPositionAndRotation(at, turn);
     }
 

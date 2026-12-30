@@ -17,6 +17,15 @@ public sealed class PersonPose
         Solve();
     }
 
+    Quaternion[] kept;
+
+    public Quaternion[] Kept()
+    {
+        kept ??= new Quaternion[turned.Length];
+        System.Array.Copy(turned, kept, kept.Length);
+        return kept;
+    }
+
     static readonly int[][] below = Below();
     bool turnedSince;
 

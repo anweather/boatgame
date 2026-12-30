@@ -497,9 +497,9 @@ public partial class LooseThings
     public void Stand(Loose x, int slot, Vector3 at, Quaternion turn)
     {
         if (x == null || x.State == LooseState.Used) return;
-        if (slot == WallRests.Slot && x.OneHanded)
+        if (WallRests.Laid(slot) && x.OneHanded)
         {
-            OnTheWall(x, at, turn);
+            LaidJust(x, slot, at, turn);
             return;
         }
         if (!x.StandsUp) return;
