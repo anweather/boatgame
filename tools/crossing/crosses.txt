@@ -1625,6 +1625,7 @@ Light/EveningLight.cs
 Light/GroundLamps.cs
 Light/LampHeld.cs
 Light/LeafLight.cs
+Light/WoodsAtDusk.cs
 Look/AshoreBody.cs
 Look/AshoreKind.cs
 Look/AshoreShapes.cs

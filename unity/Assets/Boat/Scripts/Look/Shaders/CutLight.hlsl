@@ -4,7 +4,7 @@
 #define BOAT_CUT_LIGHT
 
 static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6,
-    CutLeastSky = 0.32, CutLeastDusk = 0.75, CutDuskFrom = 0.3, CutLeastSun = 0.1, CutLitThrough = 0.5, CutSkyThrough = 0.6;
+    CutLeastSky = 0.32, CutDuskFrom = 0.3, CutLeastSun = 0.1, CutLitThrough = 0.5;
 
 #include "StandInShade.hlsl"
 
@@ -43,10 +43,10 @@ half3 CutLit(float3 p, float3 n, float3 view, half3 albedo, half open, half3 sun
     half face = saturate((toSun + CutWrap) / (1.0 + CutWrap));
     half through = saturate(0.35 - 0.65 * toSun) * CutThrough;
     half3 behind = half3(0.0, 0.0, 0.0);
-    float low = saturate(1.0 - toLight.y / CutDuskFrom), share = lerp(lerp(CutLeastSky, CutLeastDusk, low), 1.0, open);
+    float low = saturate(1.0 - toLight.y / CutDuskFrom), share = lerp(lerp(CutLeastSky, _LeafDusk.z, low), 1.0, open);
     [branch] if (LeafLit())
     {
-        share = LeafSkyShare(share);
+        share = share * _LeafDusk.x + _LeafDusk.y;
         through *= CutLitThrough;
         float3 toEye = LeafToEye(n, view);
         if (LeafSeen(view, toLight)) behind = LeafThrough(albedo, sun, SampleSH(-toEye), toEye, view, toLight, CutLets, open);
@@ -56,7 +56,7 @@ half3 CutLit(float3 p, float3 n, float3 view, half3 albedo, half open, half3 sun
     half3 glows = albedo * albedo / most;
     half3 sky = SampleSH(n) * share;
     return albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, positionCS) + FireLightOn(p, n, 0.5, _EffectTime))
-        + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open * low);
+        + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (_LeafDusk.w * open * low);
 }
 
 #endif

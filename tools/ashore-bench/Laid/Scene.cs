@@ -190,8 +190,10 @@ public static class Scene
         var grown = GrownGroundLook.Of(plan);
         Global("_GrownLook", grown.x, grown.y, grown.z, grown.w);
         Global("_MadeLook", plan.made != null ? 1f : 0f);
-        var leaf = LeafLight.Shown(view.leaf, view.sunUp);
+        var leaf = LeafLight.Shown(view.leaf, view.sunUp, WoodsAtDusk.On);
         Global("_LeafLight", leaf.x, leaf.y, leaf.z, leaf.w);
+        var dusk = LeafLight.Dusked(view.leaf, view.sunUp, WoodsAtDusk.On);
+        Global("_LeafDusk", dusk.x, dusk.y, dusk.z, dusk.w);
         var sway = SwayPlan.At(view.clock, view.wind);
         Global("_SwayBend", sway.Bend.x, sway.Bend.y, sway.Bend.z, 0f);
         Global("_SwayFlap", sway.Flap.x, sway.Flap.y, 0f, 0f);

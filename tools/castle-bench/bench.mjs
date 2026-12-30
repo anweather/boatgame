@@ -11,7 +11,7 @@ import { sampledCut } from '../lib/cut-leaf.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), scripts = process.env.CASTLE_BENCH_SCRIPTS ?? join(root, 'unity/Assets/Boat/Scripts'), build = process.env.CASTLE_BENCH_BUILD ?? join(here, 'build');
 const ShadowSize = 4096, ShadowTo = 60, FaceSize = 1280, Lamps = 6, LampReach = 7, LampLight = [1, 0.68, 0.36].map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * 1.6);
-const shown = 'CastleIsle/Shown/Shaders', leafWords = readFileSync(join(scripts, 'Look/Shaders/CutLeaf.shader'), 'utf8').includes('CUT_GARDEN') ? ['CUT_GARDEN'] : ['CUT_STOOD'];
+const shown = 'CastleIsle/Shown/Shaders', leafWords = process.env.CASTLE_BENCH_LEAVES ? [process.env.CASTLE_BENCH_LEAVES] : readFileSync(join(scripts, 'Look/Shaders/CutLeaf.shader'), 'utf8').includes('CUT_GARDEN') ? ['CUT_GARDEN'] : ['CUT_STOOD'];
 const passes = [
   ['built', `${shown}/CastleBuilt.shader`, 0, []], ['builtshadow', `${shown}/CastleBuilt.shader`, 1, []], ['trod', `${shown}/CastleGround.shader`, 0, []],
   ['cut', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', ...leafWords]], ['cutshadow', 'Look/Shaders/CutLeaf.shader', 1, leafWords], ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
@@ -83,7 +83,7 @@ export function draw(o) {
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const steady = {
-    _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _LeafLight: isle.leaf, _BenchFar: [0, 0, 0, 0],
+    _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _LeafLight: isle.leaf, _LeafDusk: isle.dusk, _BenchFar: [0, 0, 0, 0],
     _CutAloneFrom: 6, _AlphaToMaskAvailable: fine > 1 ? 1 : 0, _BenchFine: fine, _BenchSamples: fine > 1 ? 1 : 0, _EffectTime: 12, _CastleNight: dark(Number(o.hour)), _GardenNight: dark(Number(o.hour)), _GardenLamps: isle.lamps.flatMap((v) => [...v, 1]).concat(Array(512).fill(0)).slice(0, 512), ...o.sets,
   };
   const images = { _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _CutSheet: '_CutSheet', _BenchShadow: 'shadow' };

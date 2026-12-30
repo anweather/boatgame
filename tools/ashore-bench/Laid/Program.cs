@@ -19,6 +19,14 @@ public static class Program
         Scene.Whole = args.Contains("--whole");
         TreeLevels.Off = args.Contains("--was");
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
+        if (args[0] == "leaves-lit")
+        {
+            string Four(Vector4 v) => string.Format(CultureInfo.InvariantCulture, "[{0:R},{1:R},{2:R},{3:R}]", v.x, v.y, v.z, v.w);
+            float up = float.Parse(args[1], CultureInfo.InvariantCulture);
+            string Lit(bool woods) => $"{{\"_LeafLight\":{Four(LeafLight.Shown(1f, up, woods))},\"_LeafDusk\":{Four(LeafLight.Dusked(1f, up, woods))}}}";
+            Console.WriteLine($"{{\"today\":{Lit(false)},\"new\":{Lit(true)}}}");
+            return 0;
+        }
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {

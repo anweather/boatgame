@@ -82,6 +82,52 @@ public class LeafLightTests
     }
 
     [Test]
+    public void WoodsDarkenWithTheSkyOnlyWhereAsked()
+    {
+        Assert.That(WoodsAtDusk.Asked(new[] { "Boat.exe" }), Is.False);
+        Assert.That(WoodsAtDusk.Asked(new[] { "Boat.exe", "-all-new" }), Is.False);
+        Assert.That(WoodsAtDusk.Asked(new[] { "Boat.exe", "-woods-at-dusk" }), Is.True);
+    }
+
+    static float CutShare(Vector4 dusk, float low, float open) => Mathf.Lerp(Mathf.Lerp(LeafLight.CutLeastSky, dusk.z, low), 1f, open) * dusk.x + dusk.y;
+
+    static float LowAt(float degrees) => Mathf.Clamp01(1f - Up(degrees) / 0.3f);
+
+    [Test]
+    public void ByDayALeafIsLitToTheBitAsBefore()
+    {
+        foreach (float degrees in new[] { 18f, 29f, 45f, 75f })
+        {
+            Assert.That(LeafLight.Shown(1f, Up(degrees), true), Is.EqualTo(LeafLight.Shown(1f, Up(degrees))), $"the sun at {degrees}");
+            Vector4 today = LeafLight.Dusked(1f, Up(degrees)), asked = LeafLight.Dusked(1f, Up(degrees), true);
+            Assert.That(LowAt(degrees), Is.EqualTo(0f));
+            for (float open = 0f; open <= 1f; open += 0.125f) Assert.That(CutShare(asked, 0f, open), Is.EqualTo(CutShare(today, 0f, open)), $"the sun at {degrees}, open {open}");
+        }
+    }
+
+    [Test]
+    public void ACrownKeepsItsNoonShareOfTheSkyAllNight()
+    {
+        foreach (float degrees in new[] { 10f, 3f, 0f, -3f, -9f, -60f })
+        {
+            var dusk = LeafLight.Dusked(1f, Up(degrees), true);
+            for (float open = 0f; open <= 1f; open += 0.25f) Assert.That(CutShare(dusk, LowAt(degrees), open), Is.EqualTo(Mathf.Lerp(LeafLight.CutLeastSky, 1f, open)).Within(1e-6f), $"the sun at {degrees}, open {open}");
+            Assert.That(dusk.w, Is.EqualTo(0f), "no sky from behind a cut leaf");
+            Assert.That(LeafLight.Shown(1f, Up(degrees), true).y, Is.EqualTo(0f), "nor through any other");
+        }
+    }
+
+    [Test]
+    public void TheCutLeavesShaderKeepsTheseNumbers()
+    {
+        string shader = Script("Look/Shaders/CutLight.hlsl");
+        Assert.That(float.Parse(Regex.Match(shader, @"\bCutLeastSky = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(LeafLight.CutLeastSky));
+        Assert.That(float.Parse(Regex.Match(shader, @"\bCutDuskFrom = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(0.3f));
+        foreach (string number in new[] { "x", "y", "z", "w" }) Assert.That(shader, Does.Contain("_LeafDusk." + number));
+        foreach (string leaf in new[] { "Look/Shaders/CutLeaf.shader", "Look/Shaders/TreePicture.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader" }) Assert.That(Script(leaf), Does.Not.Match(@"#pragma \w+ [^\n]*DUSK"), leaf);
+    }
+
+    [Test]
     public void TheShadersNumbersAreThese()
     {
         string folder = TestContext.CurrentContext.TestDirectory;
