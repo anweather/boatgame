@@ -27,6 +27,7 @@ public partial class PauseMenu
         writing.Finish(WritingWaitedFor);
         var save = KeptSaves.Read(Store, SaveName, Format, name, out string said);
         if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
+        if (WashUp.Instance != null) WashUp.Instance.BreaksOff();
         Peers.Net.TakeBoatsBack();
         Show(false);
         if (said != null) Say(said);
