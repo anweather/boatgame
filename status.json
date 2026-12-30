@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T07:54:32-07:00",
+ "at": "2026-12-30T08:19:01-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "People run from the rain",
+   "line": "For next build",
+   "at": "2026-12-30T08:11:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/people-in-rain"
+  },
+  {
    "title": "Worn islands with brooks",
    "line": "For next build",
    "at": "2026-12-30T07:15:00-07:00",
@@ -148,12 +154,6 @@
    "line": "Try the page",
    "at": "2026-12-30T04:55:00-07:00",
    "url": "https://claude.ai/artifact/5AjznuBxhTYFzf1CeusHPv"
-  },
-  {
-   "title": "Rocks at sea with a face",
-   "line": "2nd round on",
-   "at": "2026-12-30T04:50:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea"
   }
  ]
 }
