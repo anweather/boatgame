@@ -3,7 +3,7 @@
 // handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The
 // wind moves a bough with all that hangs on it (one slow wave through the crown), then each spray by its own looseness, then shivers the leaves within it. CUT_STOOD draws many plants from a
 // buffer of their places as ForestTree.shader does; without it the pieces lie in the kit's own meshes. CUT_PALM is a palm's fronds, stood the same way: swept round its crown to leeward, moving
-// one after another round it, their combs shining under the sun. Off, nothing is drawn with it and nothing else asks for it.
+// one after another round it, their combs shining under the sun. CUT_GARDEN is CUT_STOOD lit as a tended garden is (GardenLight.hlsl). Off, nothing is drawn with it and nothing else asks for it.
 Shader "Boat/Cut Leaf"
 {
     Properties
@@ -21,7 +21,7 @@ Shader "Boat/Cut Leaf"
         #define _SHADOWS_SOFT 1
         #define AIR_LOOKS
         #define STAND_IN_FADES
-        #if defined(CUT_PALM)
+        #if defined(CUT_PALM) || defined(CUT_GARDEN)
         #define CUT_STOOD
         #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -166,7 +166,7 @@ Shader "Boat/Cut Leaf"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "../../Light/Shaders/FireLight.hlsl"
             #include "../../Light/Shaders/LeafLight.hlsl"
@@ -174,6 +174,9 @@ Shader "Boat/Cut Leaf"
             #define CUT_CROWNED
             #endif
             #include "CutLight.hlsl"
+            #if defined(CUT_GARDEN)
+            #include "GardenLight.hlsl"
+            #endif
 
             #if defined(CUT_PALM)
             static const float CutComb = 0.13;
@@ -188,6 +191,9 @@ Shader "Boat/Cut Leaf"
                 half3 tint : TEXCOORD3;
                 nointerpolation float2 band : TEXCOORD4;
                 half crown : TEXCOORD5;
+                #if defined(CUT_GARDEN)
+                half4 garden : TEXCOORD6;
+                #endif
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -203,6 +209,9 @@ Shader "Boat/Cut Leaf"
                 o.crown = 1.0;
                 #if defined(CUT_CROWNED)
                 o.crown = CutOwnShade(c.at, _Trees[id], _MainLightPosition.xyz);
+                #endif
+                #if defined(CUT_GARDEN)
+                o.garden = half4(GardenLamps(_Trees[id], c.at, c.n), input.cut.z);
                 #endif
                 return o;
             }
@@ -222,7 +231,11 @@ Shader "Boat/Cut Leaf"
                 half3 albedo = leaf.rgb * input.tint;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 sun = light.color * (light.shadowAttenuation * CloudShadow(p.xz) * GreatShadow(p) * input.crown);
+                #if defined(CUT_GARDEN)
+                half3 lit = GardenLit(n, view, albedo, open, sun, light.color * (CloudShadow(p.xz) * GreatShadow(p)), light.direction, input.garden.a, input.garden.rgb);
+                #else
                 half3 lit = CutLit(p, n, view, albedo, open, sun, light.direction, input.positionCS);
+                #endif
                 #if defined(CUT_PALM)
                 float3 between = normalize(light.direction + view);
                 half comb = saturate(dot(leaf.rgb, half3(1.6, 2.2, 0.5)) * 2.0);
@@ -245,7 +258,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
@@ -306,7 +319,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
 
             struct Varyings
             {
@@ -345,7 +358,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
 
             struct Varyings
             {

@@ -148,7 +148,7 @@ public static class CastleSmall
         for (int k = 0; k < Many; k++)
         {
             float a = k / (float)Many, b = (k + 1f) / Many, ya = Mathf.Lerp(low, top, a), yb = Mathf.Lerp(low, top, b), za = 0.12f * Mathf.Sin(a * 5f), zb = 0.12f * Mathf.Sin(b * 5f);
-            s.Placed(V(0.06f, ya, za), V(0.9f, ya, za * 1.7f), V(0.9f, yb, zb * 1.7f), V(0.06f, yb, zb), new CastleShape.Rect(0f, a, 1f, b - a), CastleStuff.Cloth, CastleColours.Banner, Vector3.back);
+            s.Hung(V(0.06f, ya, za), V(0.9f, ya, za * 1.7f), V(0.9f, yb, zb * 1.7f), V(0.06f, yb, zb), new CastleShape.Rect(0f, a, 1f, b - a), CastleStuff.Cloth, CastleColours.Banner);
         }
     }
 

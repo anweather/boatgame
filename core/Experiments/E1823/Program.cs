@@ -1,4 +1,4 @@
-// The castle island's maker (#1823). `e1823 above <folder>` draws it from above, before and after people; `e1823 lived unity/Assets/Resources` writes its people, deer, herons and koi as the game draws them; `e1823 page <folder>` writes what the page (tools/castle-page) draws and walks on.
+// The castle island's maker (#1823). `e1823 above <folder>` draws it from above, before and after people; `e1823 lived unity/Assets/Resources` writes its people, deer, herons and koi as the game draws them; `e1823 bench <folder> <the sun's height> <eyes>` what the bench draws (Bench.cs); `e1823 page <folder>` writes what the page (tools/castle-page) draws and walks on.
 using System;
 using System.IO;
 using System.Linq;
@@ -15,6 +15,7 @@ public static class Program
         if (args[0] == "page") Page(folder);
         if (args[0] == "sheet") Sheet(folder);
         if (args[0] == "lived") Lived(folder);
+        if (args[0] == "bench") Bench.Write(folder, float.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), args.Skip(3).ToArray());
         return 0;
     }
 

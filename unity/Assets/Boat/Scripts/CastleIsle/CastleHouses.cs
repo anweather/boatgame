@@ -90,7 +90,7 @@ public sealed class CastleHouses
             for (int k = 0; k < 5; k++)
             {
                 float x = Mathf.Lerp(-a + 0.15f, a - 0.15f, k / 5f), w = (a * 2f - 0.3f) / 5f - 0.03f;
-                s.Quad(V(x, top - 0.95f, -b - 0.1f), V(x + w, top - 0.95f, -b - 0.1f), V(x + w, top - 0.2f, -b - 0.02f), V(x, top - 0.2f, -b - 0.02f), CastleStuff.Plaster, cloth, Vector3.back);
+                s.Hung(V(x, top - 0.95f, -b - 0.1f), V(x + w, top - 0.95f, -b - 0.1f), V(x + w, top - 0.2f, -b - 0.02f), V(x, top - 0.2f, -b - 0.02f), new CastleShape.Rect(x, 0f, w, 0.75f), CastleStuff.Plaster, cloth);
             }
         }
         else
@@ -210,7 +210,7 @@ public sealed class CastleHouses
             for (int j = 0; j < 3; j++)
             {
                 float o = j % 2 == 0 ? 0f : 0.07f;
-                s.Quad(line[k] + V(o - 0.05f, -0.28f - j * 0.12f, -0.02f), line[k] + V(o + 0.05f, -0.28f - j * 0.12f, -0.02f), line[k] + V(o + 0.05f, -0.15f - j * 0.12f, -0.02f), line[k] + V(o - 0.05f, -0.15f - j * 0.12f, -0.02f), CastleStuff.Plaster, white, Vector3.back);
+                s.Hung(line[k] + V(o - 0.05f, -0.28f - j * 0.12f, -0.02f), line[k] + V(o + 0.05f, -0.28f - j * 0.12f, -0.02f), line[k] + V(o + 0.05f, -0.15f - j * 0.12f, -0.02f), line[k] + V(o - 0.05f, -0.15f - j * 0.12f, -0.02f), new CastleShape.Rect(o, 0f, 0.1f, 0.13f), CastleStuff.Plaster, white);
             }
     }
 

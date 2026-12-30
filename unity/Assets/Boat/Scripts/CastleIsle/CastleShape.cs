@@ -104,6 +104,14 @@ public sealed partial class CastleShape
         Tri(k, k + 2, k + 3);
     }
 
+    public const float ClothThick = 0.006f;
+
+    public void Hung(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rect cell, CastleStuff s, Color col)
+    {
+        var n = Vector3.Cross(c - a, d - b).normalized * (ClothThick * 0.5f);
+        foreach (int side in new[] { 1, -1 }) Placed(a + n * side, b + n * side, c + n * side, d + n * side, cell, s, col, n * side);
+    }
+
     public readonly struct Rect
     {
         public readonly float x, y, wide, high;

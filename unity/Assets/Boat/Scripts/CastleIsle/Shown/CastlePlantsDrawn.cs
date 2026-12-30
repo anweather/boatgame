@@ -3,10 +3,11 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The castle island's plants drawn by the game's own leaf shader (#1823): the cut leaves' material kept as a file, with the island's own sheet of pictures, painted and packed on a worker (IslandSprayPaint.CastleSheet), in its form for many plants from one buffer of places (CUT_STOOD); a mesh a kind, form and level, its places CastleStands' choice. Only the two near levels throw shade.
+// The castle island's plants drawn by the game's own leaf shader (#1823): the cut leaves' material kept as a file, with the island's own sheet of pictures, painted and packed on a worker (IslandSprayPaint.CastleSheet), in its form for a tended garden (CUT_GARDEN: many plants from one buffer of places, dark with the sky, warm by a lantern); a mesh a kind, form and level, its places CastleStands' choice. Only the two near levels throw shade.
 public sealed class CastlePlantsDrawn
 {
-    static readonly int SheetId = Shader.PropertyToID("_CutSheet"), AloneId = Shader.PropertyToID("_CutAloneFrom"), TreesId = Shader.PropertyToID("_Trees"), LineId = Shader.PropertyToID("_StandInLine");
+    static readonly int SheetId = Shader.PropertyToID("_CutSheet"), AloneId = Shader.PropertyToID("_CutAloneFrom"), TreesId = Shader.PropertyToID("_Trees"), LineId = Shader.PropertyToID("_StandInLine"), LampsId = Shader.PropertyToID("_GardenLamps"), NightId = Shader.PropertyToID("_GardenNight");
+    const string GardenWord = "CUT_GARDEN";
     public const float AloneFrom = 6f, NearDetail = 0.7f;
 
     sealed class Drawn
@@ -19,15 +20,18 @@ public sealed class CastlePlantsDrawn
     }
 
     readonly CastleStands stands;
+    readonly List<Vector3> lamps;
+    readonly Vector4[] lampsAt = new Vector4[CastleStands.LampsMost];
+    float night;
     readonly List<Drawn> all = new();
     readonly Task<byte[]> painting = LowWork.Run(() => BlockPacked.Packed(IslandSprayPaint.CastleSheet(), IslandSprayPaint.Wide, IslandSprayPaint.CastleHigh));
     Texture2D sheet;
     Material leaves;
     bool missing;
 
-    public CastlePlantsDrawn(CastleStands stands)
+    public CastlePlantsDrawn(CastleStands stands, List<Vector3> lamps)
     {
-        this.stands = stands;
+        (this.stands, this.lamps) = (stands, lamps);
         foreach (var kind in stands.kinds)
             for (int l = 0; l < kind.levels.Length; l++)
                 if (kind.levels[l].plant.tris.Count > 0) all.Add(new Drawn { level = kind.levels[l], shades = l < 2, block = new MaterialPropertyBlock() });
@@ -50,8 +54,15 @@ public sealed class CastlePlantsDrawn
         leaves = new Material(from) { name = "Leaves, the castle island", hideFlags = HideFlags.DontSave };
         leaves.SetTexture(SheetId, sheet);
         leaves.SetFloat(AloneId, AloneFrom);
-        leaves.EnableKeyword(CutLeavesDrawn.StoodWord);
+        leaves.EnableKeyword(GardenWord);
+        leaves.SetFloat(NightId, night);
         return true;
+    }
+
+    public void Darkens(float by)
+    {
+        night = by;
+        if (leaves != null) leaves.SetFloat(NightId, by);
     }
 
     static Mesh Made(CastleStands.Level l)
@@ -77,6 +88,8 @@ public sealed class CastlePlantsDrawn
             float up = Mathf.Tan(eye.fieldOfView * 0.5f * Mathf.Deg2Rad), corner = Mathf.Atan(up * Mathf.Sqrt(1f + eye.aspect * eye.aspect)) * Mathf.Rad2Deg;
             stands.Pick(at, ahead, corner, Mathf.Tan(31f * Mathf.Deg2Rad) / up, Settings.LowDetail ? NearDetail : 1f);
             foreach (var d in all) Upload(d, root);
+            for (int k = 0; k < Mathf.Min(lamps.Count, lampsAt.Length); k++) lampsAt[k] = lamps[k] + root;
+            leaves.SetVectorArray(LampsId, lampsAt);
         }
         var box = new Bounds((stands.low + stands.high) * 0.5f + root, stands.high - stands.low);
         foreach (var d in all)

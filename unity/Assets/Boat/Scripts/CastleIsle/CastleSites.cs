@@ -159,7 +159,7 @@ public static class CastleSites
         for (int k = 0; k < 6; k++)
         {
             float a = k / 6f, b = (k + 1f) / 6f, xa = 0.74f + 0.28f * Mathf.Sin(a * Mathf.PI), xb = 0.74f + 0.28f * Mathf.Sin(b * Mathf.PI);
-            s.Quad(V(xa, 1f + 2.9f * a, -1.2f), V(xa, 1f + 2.9f * a, 1.2f), V(xb, 1f + 2.9f * b, 1.2f), V(xb, 1f + 2.9f * b, -1.2f), CastleStuff.Plaster, CastleColours.Lime, Vector3.right);
+            s.Hung(V(xa, 1f + 2.9f * a, -1.2f), V(xa, 1f + 2.9f * a, 1.2f), V(xb, 1f + 2.9f * b, 1.2f), V(xb, 1f + 2.9f * b, -1.2f), new CastleShape.Rect(0f, 2.9f * a, 2.4f, 2.9f / 6f), CastleStuff.Plaster, CastleColours.Lime);
         }
     }
 

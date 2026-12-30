@@ -33,6 +33,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     {
         night = by;
         if (looks != null) looks.SetFloat(NightId, by);
+        plants?.Darkens(by);
     }
 
     Task<Worked> working;
@@ -63,7 +64,7 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
     static Worked Work(CastleSpared spared)
     {
         var isle = CastleIslesHanded.Whole;
-        return new Worked { pieces = new CastlePieces(isle), firm = CastleFirm.All(isle.Solids()), stands = new CastleStands(isle.woods), treads = new CastleTreads(isle, spared) };
+        return new Worked { pieces = new CastlePieces(isle), firm = CastleFirm.All(isle.Solids()), stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at)), treads = new CastleTreads(isle, spared) };
     }
 
     RaisedIsland Raised()
@@ -150,7 +151,8 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
             Wet(p, p.runs ? runs : still);
             yield return null;
         }
-        plants = new CastlePlantsDrawn(w.stands);
+        plants = new CastlePlantsDrawn(w.stands, Lamps);
+        plants.Darkens(night);
         yield return null;
         lively = CastleLively.Read();
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "CASTLE ISLE laid in {0:0.0} s: {1} firm, {2} pieces", GameClock.RealFrameTime - from, w.firm.Count, shown.Count));

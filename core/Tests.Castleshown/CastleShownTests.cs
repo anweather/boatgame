@@ -161,7 +161,7 @@ public class CastleShownTests
     [Test]
     public void PlantsComeInTheLeafShadersNumbersAndOnlyWhatIsSeenIsDrawn()
     {
-        var stands = new CastleStands(isle.woods);
+        var stands = new CastleStands(isle.woods, isle.lamps.ConvertAll(l => l.at));
         foreach (var kind in stands.kinds)
             foreach (var l in kind.levels)
                 for (int k = 0; k < l.cut.Length; k++)
@@ -191,6 +191,35 @@ public class CastleShownTests
         Assert.Greater(drawn, 800);
         Assert.AreEqual(0, behind, "nothing far behind the eye");
         Assert.Less(triangles, 330000f);
+    }
+
+    [Test]
+    public void APlantByALanternTakesItsLightAndBlossomAloneIsPetal()
+    {
+        var lamps = isle.lamps.ConvertAll(l => l.at);
+        Assert.LessOrEqual(lamps.Count, CastleStands.LampsMost);
+        var stands = new CastleStands(isle.woods, lamps);
+        int lit = stands.kinds.Sum(k => k.stands.Count(m => m.m32 > 0f)), all = stands.kinds.Sum(k => k.stands.Count);
+        Assert.That(lit, Is.InRange(100, all - 100));
+        var near = CastleStands.Lamplit(Matrix4x4.identity, new[] { new Vector3(9f, 0f, 0f), new Vector3(30f, 0f, 0f), new Vector3(2f, 0f, 0f) }, Vector3.zero);
+        Assert.AreEqual((3f, 1f), (near.m32, near.m33));
+        foreach (var kind in stands.kinds)
+            Assert.AreEqual(kind.tree is CastleTree.Cherry or CastleTree.CherryTall or CastleTree.OldCherry or CastleTree.WildCherry, kind.levels[0].cut.Any(c => c.z > 0f), $"{kind.tree}");
+    }
+
+    [Test]
+    public void EveryClothIsSeenFromBothSides()
+    {
+        int banners = 0;
+        foreach (var piece in new CastlePieces(isle).pieces)
+            foreach (var cloth in Enumerable.Range(0, piece.tris.Count / 3).Where(t => (int)piece.laid[piece.tris[t * 3]].z == (int)CastleStuff.Cloth && piece.name == "court" && piece.at[piece.tris[t * 3]].y > CastleIslePlan.CourtHigh + 0.8f).GroupBy(t => Mathf.RoundToInt(piece.at[piece.tris[t * 3]].x * 2f)))
+            {
+                var ways = cloth.Select(t => piece.up[piece.tris[t * 3]]).Where(u => Mathf.Abs(u.x) > 0.8f).ToArray();
+                if (ways.Length == 0) continue;
+                banners++;
+                Assert.IsTrue(ways.Any(u => u.x > 0f) && ways.Any(u => u.x < 0f), $"cloth of {piece.name} at {piece.at[piece.tris[cloth.First() * 3]]}");
+            }
+        Assert.Greater(banners, 2);
     }
 
     [Test]
