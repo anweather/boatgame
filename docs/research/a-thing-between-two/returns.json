@@ -1,0 +1,20 @@
+{
+ "brief": 537,
+ "branch": "feature/1782-a-thing-between-two",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/a-thing-between-two/one-answer.png", "docs/research/a-thing-between-two/places.png"],
+ "wrong": [
+  "Compiled, never seen in Unity, and no two people have tried it",
+  "Whoever loses a grab has the thing in the hand for as long as the line takes, then it is gone",
+  "The loose things (a torch, a coconut) still have their own way and cannot be handed over or thrown",
+  "On foot only: boarding, swimming or a knock lets go of everything",
+  "The lit beacon is not seen from the sea yet"
+ ],
+ "next": [
+  "The PC looks at it with -between-two on two machines",
+  "The loose things go through this rule, so anything held can be handed over and thrown",
+  "The beacon gets the village fire's glow and smoke, to steer home by"
+ ],
+ "ask": "Should anything held in one hand (a torch, a coconut, a fish) be handed over and thrown this way, or only what a challenge needs?"
+}
