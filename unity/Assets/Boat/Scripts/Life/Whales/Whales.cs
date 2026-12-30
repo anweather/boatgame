@@ -171,6 +171,8 @@ public class Whales : MonoBehaviour, IRemembersTime
 
     static WhaleVisit VisitOf(long group) => visits.TryGetValue(group, out var v) ? v : null;
 
+    public static void Unstruck() => struck.Forget();
+
     static double StruckAt(long group) => struck.At(group);
 
     readonly Dictionary<ISeaHull, (Vector3 at, double when, Vector2 going)> boats = new();

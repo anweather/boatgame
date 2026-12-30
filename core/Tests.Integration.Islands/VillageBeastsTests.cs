@@ -573,6 +573,24 @@ public class VillageBeastsTests
     }
 
     [Test]
+    public void AGoatLetLooseIsAtHerStakeAgainOnceASaveIsOpened()
+    {
+        var v = Made();
+        var goat = v.goats[1];
+        int k = v.all.IndexOf(goat);
+        float t = 8f * Hour;
+        var crew = new List<BeastCrew> { Crew(goat.day.At(t).at + new Vector3(1f, 0f, 0f)) };
+        Run(v, t, t + 1f, crew);
+        v.Told(k, 0, true, default, t + 1f);
+        Run(v, t + 1f, t + 2f, crew);
+        v.Told(k, 0, false, Flat(crew[0].feet), t + 2f);
+        Assert.IsTrue(v.Loose(goat, t + 10f));
+        v.EveningOpens(null, 0.0);
+        Assert.IsFalse(v.Loose(goat, t + 10f));
+        CollectionAssert.IsEmpty(v.fetches);
+    }
+
+    [Test]
     public void TheAnimalsAtHomeLiveOnForAFriendWhoStaysWhileTheHostSails()
     {
         var v = Made();

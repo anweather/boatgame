@@ -447,6 +447,7 @@ public class OwnRafts : MonoBehaviour
             }
         }
         ship.Afloat.LayAt(at, turned);
+        SplitMasts.Show(ship.Step?.Sails, SplitMasts.Of(ship.Step?.Sails), 0);
         for (int m = 0; m < ship.MastCount; m++)
         {
             if (m < save.shipSets.Count) ship.SailOf(m).set = save.shipSets[m];
