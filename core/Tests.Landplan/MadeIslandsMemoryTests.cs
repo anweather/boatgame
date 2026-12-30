@@ -12,13 +12,7 @@ public class MadeIslandsMemoryTests
 
     static readonly Vector2 Gorge = new(29635f, 260f), ArriveWay = new(0.6f, -0.8f), PassSide = new(0.8f, 0.6f);
 
-    static double Settled()
-    {
-        System.GC.Collect();
-        System.GC.WaitForPendingFinalizers();
-        System.GC.Collect();
-        return System.GC.GetTotalMemory(true) / 1048576.0;
-    }
+    static double Settled() => HeapLives.Bytes() / 1048576.0;
 
     const float LastStretch = 10000f, Step = 250f;
 
