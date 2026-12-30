@@ -84,7 +84,7 @@ With a friend, five minutes more: hand the coal over, carry the mast by its two 
 | Lint | no errors |
 | Unity's compiler, with no Unity | all 81 assemblies, for the Editor, Windows and the Mac |
 | Shaders | `Land`, `Grass`, `Sea`, `CloudPass`, `Whale`, `DeepBellWater`, `CutLeaf`, `IceDrift` for Windows and the Mac |
-| The older Windows compiler | `Whale`, `Beast`, `Grass`, `DeepBellWater`: taken. **The sky's, the clouds' and `BrokenCliff` are not through it:** two hours were not enough. The second reading changed what they include, so the first build is their test |
+| The older compiler, the one Unity uses, for Windows and the Mac | `Whale`, `Beast`, `Grass`, `DeepBellWater`, `CloudPass`, `Sky`, `SkyTable`, `CloudsBefore`, `PeakCap`, `BrokenCliff`: all taken, 545 forms of the last six alone. `Land` and `Sea` were asked on their own branches; `Land`, `CutLeaf` and `IceDrift` not again after the last commit on them |
 
 **Red before and red now,** so nothing to bisect:
 - `FilledGroundLookTests`, one dot of the bone city's ground, and `TheRowStandsUnderAWall...(90210)`: the same place and the same number on `develop`.
