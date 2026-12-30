@@ -400,6 +400,7 @@ City/Game/TownDoorsHeld.cs
 City/Game/Towns/TownDay.cs
 City/Game/Towns/TownTold.cs
 City/Game/VillageLaying.cs
+City/Game/WhoseEvening.cs
 City/Game/WordsLaid.cs
 City/Game/WordsRoom.cs
 City/Game/YardTold.cs

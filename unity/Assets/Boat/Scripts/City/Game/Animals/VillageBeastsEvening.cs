@@ -18,6 +18,7 @@ public sealed partial class VillageBeasts
     public HensOut HensOut => evening;
     public IReadOnlyList<Beast> OutHens => outHens;
     public int Owner { get; private set; } = -1;
+    public System.Func<int, float, double, bool> mayOpen;
     public float TiedUp { get; private set; } = float.PositiveInfinity;
 
     void Evening()
@@ -75,8 +76,9 @@ public sealed partial class VillageBeasts
             var people = OutCrew(with);
             float sky = alive.HourAt(t);
             double dawn = world + (24f * hour - t) + Clock(HensOut.Daybreak);
+            bool opens = !Wet(sky) && (evening.Going || mayOpen == null || mayOpen(alive.day, sky, world));
             for (long k = System.Math.Max(was + 1, tick - 7); k <= tick; k++)
-                told |= evening.Step(k == tick ? world : k * (double)HensOut.Tick, alive.day, sky, !Wet(sky), dawn, people, lights);
+                told |= evening.Step(k == tick ? world : k * (double)HensOut.Tick, alive.day, sky, opens, dawn, people, lights);
         }
         Mends(world, t);
         return told;

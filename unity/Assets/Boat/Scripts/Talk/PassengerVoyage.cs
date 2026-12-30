@@ -4,7 +4,7 @@ using UnityEngine;
 // Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the two comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. A hand raised or held out to them, and not to somebody else, takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls or lurches, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, but for a sight, which may come SightsSooner; one that comes before that is pointed at and not a word said. No line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up when she is thrown, with nobody by them whose hands are free, falls in, takes hold of her as she goes by, and is hauled in by a hand held out or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores; and when home's whole village sails away, whoever is visiting is with their own.
 public sealed partial class PassengerVoyage
 {
-    public const float AsksWithin = 22f, HandWithin = 9f, ByThem = 1.6f, MeansThem = 35f, CallsFrom = 60f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, StepsAboard = 1.6f;
+    public const float AsksWithin = 22f, HandWithin = 9f, ByThem = 1.6f, MeansThem = 35f, CallsFrom = 60f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, AsksUntil = 19f, StepsAboard = 1.6f;
     public const float FirstAfter = 45f, QuietFrom = 165f, QuietTo = 225f, SightsSooner = 65f, ArmAfter = 45f, Shortly = 20f, Closest = 60f, Aside = 105f, Notices = 7f, NoticedAfter = 1.5f, PointsFor = 9f;
     public const float RoughFull = 16f, RoughOver = 9f, RockedOver = 90f, HoldsFrom = 0.5f, HoldsTo = 0.4f, SickFrom = 0.43f, SickTo = 0.33f, CalmUnder = 0.36f, CalmFor = 20f, StandsFor = 70f, WetFrom = 0.25f;
     public const float LurchesAt = 18f, HoldsFor = 7f, Grabs = 0.8f, ThrownBy = 28f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, ClimbsAfter = 14f, Swims = 0.9f;
@@ -146,7 +146,7 @@ public sealed partial class PassengerVoyage
             Does(PassengerDoes.Sits, s.world);
             return true;
         }
-        if (!s.raft || s.atShore != one.shore || s.storm || s.world - one.since > one.takes + AsksFor) return GoesBack(who, one, s);
+        if (!s.raft || s.atShore != one.shore || s.storm || s.world - one.since > one.takes + AsksFor || s.hour >= AsksUntil) return GoesBack(who, one, s);
         if (asks ? asked || quiet > 0f : quiet >= AsksAgain) return false;
         if (Nearest(s, at, AsksWithin, c => !c.swims) is not { } to) return false;
         if (!asks) return SaysTheirAsk(who, one, to.id, s.world);

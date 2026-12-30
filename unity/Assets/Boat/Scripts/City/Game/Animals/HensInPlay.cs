@@ -19,6 +19,7 @@ public sealed class HensInPlay
         this.home = home;
         HensKept.Now.Becomes(Shared.Me, Shared.Keeper);
         home.EveningTold(HensKept.Now.said);
+        home.mayOpen = (day, hour, world) => WhoseEvening.May(EveningOf.Hens, day, hour, world);
         Shared.Hens.told = hears = text => told = text;
     }
 

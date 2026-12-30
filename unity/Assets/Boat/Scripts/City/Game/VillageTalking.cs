@@ -18,9 +18,11 @@ public sealed class VillageTalking
         this.alive = alive;
         this.book = book;
         shown = new TalkShown(alive, acting) { Asked = asked };
-        round = new TalkRound(alive.Folk) { book = book, asked = asked, saysHowTimePasses = FirstHour.On && alive.Number == LiveVillage.HomeNumber };
+        round = new TalkRound(alive.Folk) { book = book, asked = asked, saysHowTimePasses = SaysHow };
         stands = new TalkStand[alive.life.people.Count];
     }
+
+    bool SaysHow => FirstHour.On && alive.Number == LiveVillage.HomeNumber && !WhoseEvening.UnderWay;
 
     public IReadOnlyCollection<TalkSent> Open => open.Values;
 
@@ -37,6 +39,7 @@ public sealed class VillageTalking
 
     public void Sees(CrewSeen crew, double now)
     {
+        round.saysHowTimePasses = SaysHow;
         if (alive.Number == LiveVillage.NearNumber) crew.landedNear = crew.anyHome;
         CrewWatched.Step(book, crew, round.WhenAt(now).evening, alive.Folk.town.cast);
     }
