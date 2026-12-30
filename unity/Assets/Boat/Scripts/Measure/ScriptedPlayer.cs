@@ -16,6 +16,7 @@ public abstract class ScriptedPlayer : MonoBehaviour
     StreamWriter said;
     Vector3? gaze;
     int stuck, reached;
+    readonly PlaySaid told = new();
 
     protected abstract Vector3 Corner { get; }
 
@@ -116,7 +117,8 @@ public abstract class ScriptedPlayer : MonoBehaviour
                 Say(line.Substring(4));
                 break;
             default:
-                Say("what is " + line);
+                if (told.Deed(w, file, Say) is { } asked) yield return asked;
+                else Say("what is " + line);
                 break;
         }
     }

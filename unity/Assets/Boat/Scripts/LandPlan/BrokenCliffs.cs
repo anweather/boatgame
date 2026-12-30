@@ -158,7 +158,7 @@ public sealed class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool joined = false)
     {
         this.n = n;
         this.step = step;
@@ -202,6 +202,7 @@ public sealed class BrokenCliffs
                 if (hole[j * q + i]) holes++;
             }
         if (holes == 0) return;
+        if (joined) rim = new RareGrid(Rims(), 0f);
         if (from != null)
         {
             TakeBlocks(from);
@@ -217,6 +218,23 @@ public sealed class BrokenCliffs
         TellFilled(bare);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
     }
+
+    RareGrid rim;
+
+    float[] Rims()
+    {
+        int q = n - 1;
+        var all = new float[n * n];
+        for (int j = 1; j < q; j++)
+            for (int i = 1; i < q; i++)
+            {
+                int k = j * q + i, some = (hole[k] ? 1 : 0) + (hole[k - 1] ? 1 : 0) + (hole[k - q] ? 1 : 0) + (hole[k - q - 1] ? 1 : 0);
+                if (some > 0 && some < 4) all[j * n + i] = 1f;
+            }
+        return all;
+    }
+
+    internal float Rim(float x, float z) => rim == null ? 0f : Read(rim, x, z);
 
     bool[] bareTrees, hollowWays;
     int[] filled;
@@ -1307,7 +1325,7 @@ public sealed class BrokenCliffs
         }
 
         internal object keptHere;
-        int lastX = int.MinValue, lastZ, lastEdge, lastOther, lastCell, crestX = int.MinValue, crestZ;
+        int lastX = int.MinValue, lastZ, lastEdge, lastOther, lastCell, crestX = int.MinValue, crestZ, rimX = int.MinValue, rimZ;
         float crest;
 
         internal float CrestAt(BrokenCliffs of, int x, int z)
@@ -1315,6 +1333,15 @@ public sealed class BrokenCliffs
             if (x == crestX && z == crestZ) return crest;
             (crestX, crestZ) = (x, z);
             return crest = of.Crest(x / (float)Unit, z / (float)Unit);
+        }
+
+        float rimHere;
+
+        internal float RimAt(BrokenCliffs of, int x, int z)
+        {
+            if (x == rimX && z == rimZ) return rimHere;
+            (rimX, rimZ) = (x, z);
+            return rimHere = of.Rim(x / (float)Unit, z / (float)Unit);
         }
 
         readonly Drum[] combs = new Drum[256];
@@ -1584,6 +1611,8 @@ public sealed class BrokenCliffs
         float up = y / (float)Unit;
         if (up < heaped) return place.side = heaped < ground + 0.03f && up > heaped - 0.6f && up > ground - 0.6f ? RockSide.Ground : RockSide.Heap;
         if (up >= ground) return place.side = RockSide.Air;
+        float rims = seen.RimAt(this, x, z);
+        if (rims >= RimWhole) return place.side = RockSide.Ground;
         if (layers == null && cut == WallCut.Columns && !seen.broad)
         {
             place.drum = seen.DrumAt(this, x, y, z);
@@ -1592,13 +1621,13 @@ public sealed class BrokenCliffs
         int deep = seen.DeepAt(this, x, y, z, out int calm);
         if (deep >= (int)((CutsTo + Gully + 0.5f) * Unit)) return place.side = RockSide.Ground;
         if (spares.Firm(ground, up)) return place.side = RockSide.Ground;
-        if (layers != null) return place.side = Laid(ref place, x, y, z, ground, spares, seen) >= 0f ? RockSide.Wall : RockSide.Air;
+        if (layers != null) return place.side = Laid(ref place, x, y, z, ground, spares, seen) + rims * (CutsTo + Gully) >= 0f ? RockSide.Wall : RockSide.Air;
         float holds = spares.Holds(up, out float steadies);
         float tops = seen.CrestAt(this, x, z), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), sea = (y / (float)Unit - NotchAt) / NotchTall;
         float stays = holds * (0.85f * back + 0.4f) + CrestHeld * crested + SpireHeld * spire + 2f * steadies - back * (1f - Mathf.Clamp01(2f - 0.5f * step) * crested * 0.6f);
         deep += (int)((folds > 0f ? Mathf.Min(stays, 3f * holds + 4f * spire + 1.5f * crested - folds) : stays) * Unit);
         if (sea > -1f && sea < 1f) deep -= (int)(Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * spire) * (0.75f + 0.65f * Noise(x / (Unit * 19f), z / (Unit * 19f), 9)) * Unit);
-        deep += calm;
+        deep += calm + (int)(rims * (CutsTo + Gully) * Unit);
         if (deep >= (int)((CutsTo + Gully) * Unit)) return place.side = RockSide.Ground;
         ref var c = ref seen.CellAt(this, x, z, out int edge, out int other);
         long dx = x - c.x, dz = z - c.z;
@@ -1632,7 +1661,7 @@ public sealed class BrokenCliffs
         return place.side = Gone(place) ? RockSide.Air : RockSide.Wall;
     }
 
-    const float RimCut = 4f, NotchFromAfar = 0.15f, NotchWanders = 0.7f;
+    const float RimCut = 4f, RimWhole = 0.85f, NotchFromAfar = 0.15f, NotchWanders = 0.7f;
 
     float Laid(ref Place place, int x, int y, int z, float ground, in KeptHere spares, Seen seen)
     {
