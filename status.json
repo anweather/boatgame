@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T18:54:25-07:00",
+ "at": "2026-12-29T18:56:27-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 15,
+ "workers": 13,
  "ask": {
   "title": "How should people's words show?",
   "line": "Four ways to try",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Castle town in the real game",
+   "line": "Ready to walk",
+   "at": "2026-12-29T18:55:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1824"
+  },
+  {
+   "title": "Castle island, round two",
+   "line": "Built, untried",
+   "at": "2026-12-29T18:42:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1823"
+  },
   {
    "title": "Clear streams over gravel",
    "line": "Built, untried",
