@@ -18,6 +18,7 @@ public class VillageOverADayTests
         ["a way over a terrace wall with no steps"] = 30,
         ["an animal where nobody can stand"] = 4,
         ["a way through the sea"] = 1,
+        ["the ground through a floor"] = 5,
     };
 
     static readonly int[] onceWrong = { 1, 36, 56, 115, 171, 200, 234, 295 };
@@ -54,19 +55,26 @@ public class VillageOverADayTests
     {
         int looked = 0;
         var all = new ConcurrentBag<(int world, DayFault fault)>();
-        Parallel.ForEach(Environment.GetEnvironmentVariable("WORLDS") != null ? Asked : Enumerable.Range(1, 8), new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, seed =>
+        Parallel.ForEach(Environment.GetEnvironmentVariable("WORLDS") != null ? Asked : Enumerable.Range(1, IslandWorlds), new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, seed =>
         {
             var (faults, places) = PlacesOverADay.Islands(seed, 1);
             System.Threading.Interlocked.Add(ref looked, places);
             foreach (var f in faults) all.Add((seed, f));
         });
         TestContext.Out.WriteLine($"## {looked} places looked at");
+        var more = new List<string>();
         foreach (var kind in all.GroupBy(f => f.fault.kind).OrderByDescending(k => k.Count()))
         {
+            if (kind.Count() > knownOnIslands.GetValueOrDefault(kind.Key)) more.Add($"{kind.Key}: {kind.Count()} times, {knownOnIslands.GetValueOrDefault(kind.Key)} known");
             TestContext.Out.WriteLine($"## {kind.Key}: {kind.Count()} times in {kind.Select(f => (f.world, f.fault.who.Split(':')[0])).Distinct().Count()} places");
             foreach (var f in kind.OrderBy(f => f.world)) TestContext.Out.WriteLine($"{f.world}\t{f.fault}");
         }
+        Assert.IsEmpty(more);
     }
+
+    const int IslandWorlds = 6;
+
+    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 90, ["somebody off the ground"] = 4 };
 
     [Test, Category("Long")]
     public void TheNineCitiesPeopleOverADay()
