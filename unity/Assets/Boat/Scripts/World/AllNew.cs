@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-// Everything new in one game, the normal game of a player's build since D66 (Started): -not and a part's name leaves that one out, -nothing-new gives the game of before, which the tools that compare ask for; the Editor and the core's tests have the game of before unless -all-new is typed. The parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not leaves out several by name (-not beach talk), also one of the sky's and the sea's looks, on with no switch (AllLooks), and a switch typed with its own number keeps it.
+// Everything new in one game, the normal game of a player's build since D66 (Started): -not and a part's name leaves that one out, -nothing-new gives the game of before, which the tools that compare ask for; the Editor and the core's tests have the game of before unless -all-new is typed. The parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; A build made for the start files of a play build (ForPlay, tools/make/build.mjs --played) has no shader without AlwaysInPlay and the looks, so there no word typed takes one away. -not leaves out several by name (-not beach talk), also one of the sky's and the sea's looks, on with no switch (AllLooks), and a switch typed with its own number keeps it.
 public static class AllNew
 {
     public const string Flag = "-all-new", Without = "-not", Nothing = "-nothing-new";
@@ -12,6 +13,12 @@ public static class AllNew
     public const bool TheNormalGame = false;
 #endif
 
+#if BOAT_PLAYED
+    public const bool ForPlay = true;
+#else
+    public const bool ForPlay = false;
+#endif
+    public static readonly string[] AlwaysInPlay = { "low-haze", "many-stars", "dark-nights", "no-stripes", "clear-evening", "high-clouds" };
     const string WeatherPart = "village-weather";
 
     public static readonly NewPart[] Parts =
@@ -97,14 +104,13 @@ public static class AllNew
         return names;
     }
 
-    public static string[] Started(string[] typed, bool normal = TheNormalGame)
+    static bool SettledInPlay(string w) => AlwaysInPlay.Select(FlagOf).Concat(AllLooks.Every).Append(AllLooks.Flag).Contains(FlagOf(w));
+    public static string[] Started(string[] typed, bool normal = TheNormalGame, bool forPlay = ForPlay)
     {
+        if (forPlay) typed = typed.Where((w, i) => !SettledInPlay(w) && !(i > 0 && typed[i - 1].StartsWith("-") && SettledInPlay(typed[i - 1]) && w.Length > 0 && "0123456789.".IndexOf(w[0]) >= 0)).Concat(AlwaysInPlay.Select(FlagOf)).ToArray();
         bool nothing = Typed(typed, Nothing), all = Typed(typed, Flag);
         if (nothing ? !all : all || !normal) return Given(typed);
-        var words = new List<string>();
-        foreach (string w in typed) if (w != Flag) words.Add(w);
-        if (!nothing) words.Add(Flag);
-        return Given(words.ToArray());
+        return Given(typed.Where(w => w != Flag).Concat(nothing ? new string[0] : new[] { Flag }).ToArray());
     }
 
     public static string[] Given(string[] typed)

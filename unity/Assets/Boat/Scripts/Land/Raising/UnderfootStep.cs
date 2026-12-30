@@ -59,6 +59,7 @@ public sealed partial class UnderfootStep : RaisingStep
     public static void Lie(Material copy)
     {
         bool shows = UnderfootLook.Drawn(Settings.Detail);
+        if (!shows && !copy.IsKeywordEnabled(WordLeft)) StreamsShown.Off(copy);
         if (copy.IsKeywordEnabled(Word) == shows) return;
         if (shows) copy.EnableKeyword(Word);
         else copy.DisableKeyword(Word);

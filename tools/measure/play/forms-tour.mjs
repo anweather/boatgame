@@ -17,7 +17,7 @@ import { take } from '../../lib/lock.mjs';
 const usage = `node tools/measure/play/forms-tour.mjs [--only castle-town,cave] [--no-build] [--folder "<the start files>"]
     three hours or so on the PC (never timed), the build aside; then a table: how many forms each place added, and the lists kept in ${keptFolder}/${kinds.Windows}. Commit them and build again without --development
     --only: those starts again, joined with what this machine recorded before (${starts.map((s) => s.name).join(', ')})
-    --no-build: the build that is there, if it is a development build; else one is made first (node tools/make/build.mjs --development --mountain, the Editor open)
+    --no-build: the build that is there, if it is a development build; else one is made first (node tools/make/build.mjs --development --mountain --played, the Editor open)
     join     nothing started: what was recorded joined and kept again`;
 const args = process.argv.slice(2), after = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
 const strange = args.filter((a, i) => !['--only', '--no-build', '--folder', 'join'].includes(a) && !['--only', '--folder'].includes(args[i - 1]));
@@ -36,8 +36,8 @@ function run(script, more) {
 }
 
 function built() {
-  const ready = () => readStamp(here.folder)?.development && readStamp(here.folder)?.mountain;
-  if (!ready() && (args.includes('--no-build') || !run('tools/make/build.mjs', ['--development', '--mountain']) || !ready())) { console.log(`no development build with the mountain in ${here.folder}: node tools/make/build.mjs --development --mountain`); return false; }
+  const ready = () => readStamp(here.folder)?.development && readStamp(here.folder)?.mountain && readStamp(here.folder)?.played;
+  if (!ready() && (args.includes('--no-build') || !run('tools/make/build.mjs', ['--development', '--mountain', '--played', files]) || !ready())) { console.log(`no development build with the mountain in ${here.folder}: node tools/make/build.mjs --development --mountain --played`); return false; }
   return run('tools/make/three-cities.mjs', ['files', here.folder]);
 }
 
