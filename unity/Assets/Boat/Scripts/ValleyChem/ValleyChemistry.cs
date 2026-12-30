@@ -64,7 +64,7 @@ public sealed class ValleyChemistry
 
         public int H => cells.H;
 
-        public static Ahead Read(string rulesFolder, string isleFolder, uint seed = Seed) => new Ahead(ReadRules(rulesFolder), ValleyCells.Read(isleFolder, seed));
+        public static Ahead Read(string rulesFolder, string isleFolder, uint seed = Seed, IMadeGround stands = null) => new Ahead(ReadRules(rulesFolder), ValleyCells.Read(isleFolder, seed, stands));
 
         public ValleyChemistry MakeWhereItIsStepped(uint seed = Seed) => new ValleyChemistry(rules, cells, seed);
     }

@@ -95,7 +95,7 @@ public sealed partial class IslandPlanting
 
     public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
-        var rules = planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome);
+        var rules = planted.rules ?? (planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome));
         if (rules == null) return null;
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         planted.home?.Ready();

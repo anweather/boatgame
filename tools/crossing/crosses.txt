@@ -1638,6 +1638,8 @@ LandPlan/IslandSource.cs
 LandPlan/JoinedPieces.cs
 LandPlan/KeptGround.cs
 LandPlan/LaidLand.cs
+LandPlan/LakeGrowth.cs
+LandPlan/LakeSheet.cs
 LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
 LandPlan/LayerPage.cs
@@ -1649,6 +1651,7 @@ LandPlan/LightSkin.cs
 LandPlan/LineRuns.cs
 LandPlan/LivingByStreams.cs
 LandPlan/LivingGround.cs
+LandPlan/LivingRule.cs
 LandPlan/LooseStones.cs
 LandPlan/MadeAhead.cs
 LandPlan/MilkyFall.cs
@@ -1675,6 +1678,7 @@ LandPlan/PlantRulesPines.cs
 LandPlan/PlantRulesShade.cs
 LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
+LandPlan/PlantRulesValley.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
 LandPlan/PooledRock.cs
@@ -1751,6 +1755,8 @@ LandPlan/WindSign.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
+LandPlan/Worn/OneGround.cs
+LandPlan/Worn/ValleyFloor.cs
 LandPlan/Worn/WornValley.cs
 LandPlan/Worn/WornValleySwitch.cs
 LandPlan/WornRock.cs
@@ -1883,6 +1889,7 @@ Look/IslandPlantShapesLeafedWarm.cs
 Look/IslandPlantShapesOhia.cs
 Look/IslandPlantShapesPetals.cs
 Look/IslandPlantShapesPines.cs
+Look/IslandPlantShapesRiver.cs
 Look/IslandPlantShapesSalt.cs
 Look/IslandPlantShapesStone.cs
 Look/IslandPlantShapesStrand.cs
@@ -1936,6 +1943,11 @@ MadeIslands/StemAir.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
 MadeIslands/ValleyIslePlaces.cs
+MadeIslands/ValleyLife.cs
+MadeIslands/ValleyLifeCover.cs
+MadeIslands/ValleyLifeStood.cs
+MadeIslands/ValleyLifeTracks.cs
+MadeIslands/ValleyPlanted.cs
 MadeIslands/WildWoods.cs
 MadeIslands/WornValleyCliffs.cs
 Materials/FloraKind.cs

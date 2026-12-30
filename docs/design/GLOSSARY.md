@@ -3640,6 +3640,10 @@ and the sailing word follows once in brackets.
 : Somebody on foot is held fast when for ten seconds of their own trying they have pushed four clearly different ways, jumped twice and not come half a metre. They are set free: the grey closes for a breath, as over the
   edge of the city above the clouds, and they stand on the last firm place, where they last walked freely, with what their hands held. A rope, a net or a cave's squeeze that holds one on purpose is not being held fast.
 
+**Old arm**, **apron**, **river's trees** (of the Valley Island, #1770)
+: An **old arm** is a bed the river has left: a damp winding hollow in the meadow where rushes and willows stand (`ValleyFloor.Arms`). An **apron** is the slope of what came down
+  a mountain, laid at its foot in lobes that run out onto the level (`ValleyFloor`). The **river's trees** are the alder and the willow, whose feet stand in the wet.
+
 **Sleeping hill**, its **back**, **tarn**, **holes**, a **blind valley**, the **bar** (brief 407, proposed)
 : A kind of island: a table of old limestone laid flat in thick beds, two to five kilometres wide and up to a thousand metres high, with great pale walls all round, a top that steps down toward a prow, and a lone tower before it. Rain takes the
   lime away in the cracks, so it is hollow: a **hole** is a round pit where the rock has fallen in, a **blind valley** one that runs down into a hole and no farther, and what sinks there comes out

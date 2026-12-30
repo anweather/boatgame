@@ -180,6 +180,11 @@ public static class Program
             SquaresAsked.Pieces(args[1]);
             return 0;
         }
+        if (args[0] == "valley-map")
+        {
+            ValleyMap.Run(args);
+            return 0;
+        }
         if (args[0] == "worn-wait")
         {
             WornWait.Say();

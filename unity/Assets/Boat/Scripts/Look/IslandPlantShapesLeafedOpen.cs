@@ -5,9 +5,9 @@ using static StrangePalette;
 // The open islands' trees with a drawn edge (#1709, IslandPlantShapesLeafed): the wide oak on its bent limbs, the hawthorn combed by the wind with may over it, and the flat-topped thorn tree of the dry scrub; and of the strange ones, the dry reef's fans of lace and the ash garden's rings of flowers and brush trees.
 public static partial class IslandPlantShapes
 {
-    static ForestShapes.Shape LeafedOak(int shape, Level level, LeafSheet sheet)
+    static ForestShapes.Shape LeafedOak(int shape, Level level, LeafSheet sheet, Color? dyed = null)
     {
-        var l = new LeafBrush(900 + shape * 37, sheet);
+        var l = new LeafBrush(900 + shape * 37, sheet) { dye = dyed ?? Color.white };
         var b = l.b;
         float lean = 0.4f + 0.4f * shape;
         Vector3 fork = V(lean * 0.3f, 2.6f, 0.2f), top = V(lean * 0.5f, 5.2f, 0.3f);

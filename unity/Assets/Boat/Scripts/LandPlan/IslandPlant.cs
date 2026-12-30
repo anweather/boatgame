@@ -162,6 +162,11 @@ public enum IslandPlant
     TeaBush,
     WallFern,
     Ohia,
+    Alder,
+    Willow,
+    Ash,
+    WaterLily,
+    MossBoulder,
 }
 
 public struct PlantedPiece

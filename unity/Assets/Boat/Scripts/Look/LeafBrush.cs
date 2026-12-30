@@ -6,7 +6,7 @@ public sealed class LeafBrush
 {
     public readonly PlantBrush b;
     public readonly LeafSheet sheet;
-    public Color tint = Color.white;
+    public Color tint = Color.white, dye = Color.white;
 
     public LeafBrush(int seed, LeafSheet sheet)
     {
@@ -24,7 +24,7 @@ public sealed class LeafBrush
 
     public int Corner(LeafPicture picture, Vector3 at, float u, float v, float loose, float beat, Vector3 n, float open)
     {
-        int k = b.Corner(at, n, tint, loose, 0.4f, beat);
+        int k = b.Corner(at, n, tint * dye, loose, 0.4f, beat);
         b.shape.cut.Add(IslandLeaves.Corner(sheet, picture, u, v, open, loose));
         return k;
     }

@@ -63,6 +63,7 @@ const passes = [
   ['riverthingsshadow', 'Land/Shaders/RiverThings.shader', 1, []],
   ['riverwater', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['riverfall', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_FALL']],
+  ['lakewater', 'Land/Shaders/LakeWater.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['runoff', 'Land/Shaders/RunOff.shader', 0, []],
   ['fallrock', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['fallbed', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_BED']],
@@ -276,7 +277,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
-  if (scene.river) for (const [name, layout] of [['water', '3,4,4,4'], ['falls', '3,4,4,4'], ['things', '3,3,4,4']]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
+  if (scene.river) for (const [name, layout] of [['water', '3,4,4,4'], ['falls', '3,4,4,4'], ['things', '3,3,4,4'], ...(scene.river.lake ? [['lake', '3,4']] : [])]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3,2');
@@ -429,7 +430,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     });
     if (scene.river && !e.far) {
       const wet = { ...eye, _RiverClock: o.clock, _GlintLess: scene.river.glintLess ?? 0, _SunDirection: [...sky.sun, 0] };
-      for (const [pass, name] of [['riverwater', 'water'], ['riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `river-${name}`, count: scene.river[name] } });
+      for (const [pass, name] of [['riverwater', 'water'], ...(scene.river.lake ? [['lakewater', 'lake']] : []), ['riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `river-${name}`, count: scene.river[name] } });
     }
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };

@@ -52,6 +52,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         g.wild?.Clear(plan.planted);
         g.planting = IslandPlanting.Kept(plan, island.heights, island.n, island.step, solid);
         BrokenCliffsStep.Seat(island, g.planting);
+        if (plan.planted.walls && rock is IslandCliffs walls) g.planting.pieces.AddRange(WallGrowth.On(walls.cliffs));
         if (JoinedRock.GorgeIn(rock) is { } gorge) GorgeGrowth.Grow(gorge, g.planting.pieces);
         g.wild?.Grown(g.planting.pieces, g.planting.Height);
         g.planting.pieces.TrimExcess();

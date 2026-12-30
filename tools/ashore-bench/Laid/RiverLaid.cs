@@ -89,6 +89,13 @@ public static class RiverLaid
             return t.Count;
         }
         int water = Water("water", false), falls = Water("falls", true);
+        int lake = 0;
+        if (island.Of<LakeSheetStep.Made>().sheet is { } sheet)
+        {
+            Bytes.Write(Path.Combine(folder, "river-lake.bin"), sheet.at.SelectMany((p, k) => new[] { p.x, p.y, p.z, sheet.water[k].x, sheet.water[k].y, sheet.water[k].z, sheet.water[k].w }).ToList());
+            Bytes.Write(Path.Combine(folder, "river-lake-tris.bin"), sheet.tris);
+            lake = sheet.tris.Count;
+        }
         var (c, tris) = (new List<float>(), new List<int>());
         void Add(RiverPieces.Piece p)
         {
@@ -114,6 +121,6 @@ public static class RiverLaid
         Bytes.Write(Path.Combine(folder, "river-things.bin"), c);
         Bytes.Write(Path.Combine(folder, "river-things-tris.bin"), tris);
         Console.WriteLine($"river: {g?.things.stones.Count ?? 0} stones, {g?.things.trunks.Count ?? 0} trunks and sticks, {g?.things.life.trout.Count ?? 0} that swim or creep; brooks: {brooks?.land.brooks.Count ?? 0}, {brooks?.land.brooks.Sum(b => b.Length) ?? 0:0} m, {brooks?.things.stones.Count ?? 0} stones, {brooks?.things.planks.Count ?? 0} planks, {brooks?.grown.Count ?? 0} plants; {tris.Count / 3} triangles of them, water {water / 3}, falls {falls / 3}");
-        return $"{{\"water\":{water},\"falls\":{falls},\"things\":{tris.Count},\"glintLess\":{(brooks != null && g == null ? BrookRaisingStep.GlintLess : 0f).ToString(CultureInfo.InvariantCulture)}}}";
+        return $"{{\"water\":{water},\"falls\":{falls},\"lake\":{lake},\"things\":{tris.Count},\"glintLess\":{(brooks != null && g == null ? BrookRaisingStep.GlintLess : 0f).ToString(CultureInfo.InvariantCulture)}}}";
     }
 }

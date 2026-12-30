@@ -4,11 +4,18 @@ using UnityEngine;
 // What the broken cliffs ask of the valley isle worn by the ages (#1770, -worn-valley): dark flows of basalt as the crag over the river's spring is, the river and its lakes, the tarn, the five places and whatever grows spared. Without that switch the isle is not answered for and keeps the file's smooth rock.
 public static class WornValleyCliffs
 {
-    public const float MainLeft = 36f, OtherLeft = 15f, Spared = 8f, WaterClear = 20f, SteepNear = 0.7f, Fades = 2.2f;
+    public const float MainLeft = 17f, OtherLeft = 15f, Spared = 8f, WaterClear = 20f, SteepNear = 0.7f, Fades = 2.2f;
+
+    public static readonly Color Ledges = new(0.40f, 0.50f, 0.27f);
 
     public static bool Is(IMadeGround made) => IsleFileGround.WornUnder(made) != null;
 
-    static bool Left(Vector2 at) => ValleyRiver.Away(at, true) < MainLeft || ValleyRiver.Away(at) < OtherLeft;
+    public static readonly Vector2 Crag = new(127f, 259f), CragHalf = new(66f, 34f);
+    public const float CragFront = 1f;
+
+    static bool BehindTheCrag(Vector2 at) => Mathf.Abs(at.x - Crag.x) < CragHalf.x && at.y > Crag.y + CragFront && at.y < Crag.y + CragHalf.y;
+
+    static bool Left(Vector2 at) => !BehindTheCrag(at) && (ValleyRiver.Away(at, true) < MainLeft || ValleyRiver.Away(at) < OtherLeft);
 
     public static CliffsAsked For(IslandPlan plan, List<Vector2> trees, List<Vector2> palms, float[] heights, int n, float step)
     {
@@ -28,6 +35,7 @@ public static class WornValleyCliffs
                 }
                 float steepest = Mathf.Max(Mathf.Abs(heights[k + 2] - heights[k - 2]), Mathf.Abs(heights[k + 2 * n] - heights[k - 2 * n])) / (4f * step);
                 if (steepest < SteepNear) continue;
+                if (BehindTheCrag(at)) continue;
                 if (away < OtherLeft + Spared || ValleyRiver.Away(at, true) < MainLeft + Spared || MadeLooks.Water(plan.made.GroundAt(at))) Round(at, heights[k], step * 0.75f, Fades, false);
             }
         bool Turfed(Vector2 at)
@@ -38,6 +46,6 @@ public static class WornValleyCliffs
         }
         foreach (var at in trees) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, false);
         foreach (var at in palms) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, true);
-        return new CliffsAsked { rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = plan.made.Look(MadeLook.High), leaves = at => Left(at) || Turfed(at) };
+        return new CliffsAsked { rock = RockKind.Basalt.name, page = LayerPage.BasaltFlows, wet = false, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
     }
 }

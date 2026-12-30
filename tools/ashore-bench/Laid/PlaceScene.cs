@@ -29,6 +29,7 @@ public static class PlaceScene
         }
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         double made = clock.Elapsed.TotalSeconds;
         var stands = Stands.Today(island).Where(s => s.name != "Weed").ToList();
         var river = island.Of<RiverRaisingStep.Made>().land;

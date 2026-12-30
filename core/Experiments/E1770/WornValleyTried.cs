@@ -6,6 +6,14 @@ using UnityEngine;
 
 public static class WornValleyTried
 {
+    public static void Keep(string folder)
+    {
+        var before = IsleFileGround.Read(folder).Eased(true);
+        var packed = WornKept.Pack(before, WornValley.Of(before, ValleyIsleDress.Of(before).places.Select(p => p.at).ToList()));
+        File.WriteAllBytes(Path.Combine(folder, WornKept.Name), packed);
+        Console.WriteLine($"{WornKept.Name}: {packed.Length / 1024} KB");
+    }
+
     public static void Run(string folder, string[] more)
     {
         var dress = ValleyIsleDress.Of(IsleFileGround.Read("unity/Assets/StreamingAssets/ValleyIsle").Eased(true));
