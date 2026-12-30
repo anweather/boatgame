@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T19:54:21-07:00",
+ "at": "2026-12-29T19:55:47-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 12,
  "ask": {
-  "title": "How should people's words show?",
-  "line": "Four ways to try",
-  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
+  "title": "Raise the valley floor?",
+  "line": "Up to 9 m, for the river",
+  "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA"
  },
  "log": [
+  {
+   "title": "A river to follow, round two",
+   "line": "Page updated",
+   "at": "2026-12-29T19:46:00-07:00",
+   "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA"
+  },
+  {
+   "title": "Throw and catch anything",
+   "line": "Built, untried",
+   "at": "2026-12-29T19:33:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1782"
+  },
   {
    "title": "Castle town in the real game",
    "line": "Ready to walk",
