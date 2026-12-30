@@ -52,6 +52,7 @@ public sealed class CityPlan
     public readonly List<(Vector2 at, Vector2 way, float half, float high, bool jaw)> bones = new();
 
     public CityAbove above;
+    public IslandRecipe sleeper;
 
     public float OffTheMarket(Vector2 p) => marketForm != null ? marketForm.Off(p) : (p - market).magnitude - marketRadius;
     public ShipsAt ships;

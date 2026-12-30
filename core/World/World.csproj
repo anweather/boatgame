@@ -53,6 +53,7 @@
     <Compile Include="$(Game)City/Look/GreatBones.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CapsAbove.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/GirthRopes.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/SleeperShown.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/BrinePans.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquareFlights.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/PavedStreetsPacked.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
@@ -539,6 +540,7 @@
     <Compile Include="$(Game)Look/IslandPlantShapesSalt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesGlass.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesOhia.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/IslandPlantShapesHide.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesCaps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesBone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapes.cs" Link="Game/%(Filename)%(Extension)" />

@@ -29,6 +29,7 @@ public sealed class FreshLife
         (plan.wornEdges, plan.boarded) = (!Boarded, Boarded);
         plan.rock = Recipe.ground.rock;
         (plan.floatingQuay, plan.lashed, plan.uncut) = (LashedGround.Ropes(Recipe), LashedGround.Ropes(Recipe), LashedGround.Of(Recipe));
+        if (plan.lashed && level.read.living.Any) plan.sleeper = level.read.land.shape.recipe;
         plan.hall = Recipe.market.hall;
         plan.pans.AddRange(plots.pans);
         if (plots.hard is { } hard) plan.hards.Add(new SquareOblong(hard.at, hard.front, hard.wide, hard.deep));

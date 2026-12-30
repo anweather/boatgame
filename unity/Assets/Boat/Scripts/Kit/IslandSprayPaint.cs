@@ -55,6 +55,9 @@ public static partial class IslandSprayPaint
             case LeafPicture.SeaLace: { var p = On(new Color(0.3f, 0.3f, 0.3f)); Lace(p); return p; }
             case LeafPicture.Pompom: { var p = On(OhiaDeep * 0.4f); Branch(p, OhiaDeep * 0.8f, Color.Lerp(OhiaDeep, OhiaLit, 0.55f), OhiaLit, OhiaBark, 34f, 15f, 1.7f, 0f); Pompoms(p); return p; }
             case LeafPicture.OhiaLeaf: { var p = On(OhiaDeep * 0.4f); Branch(p, OhiaDeep * 0.75f, Color.Lerp(OhiaDeep, OhiaLit, 0.5f), OhiaLit, OhiaBark, 34f, 15f, 1.7f, 0.1f); return p; }
+            case LeafPicture.ThicketLeaf: { var p = On(ThicketDeep * 0.4f); Branch(p, ThicketDeep * 0.8f, Color.Lerp(ThicketDeep, ThicketLit, 0.5f), ThicketLit, ThicketWood, 27f, 9.5f, 1.8f, 0.15f); return p; }
+            case LeafPicture.ThicketCore: { var p = On(ThicketDeep * 0.35f); Branch(p, ThicketDeep * 0.65f, Color.Lerp(ThicketDeep, ThicketLit, 0.2f), Color.Lerp(ThicketDeep, ThicketLit, 0.5f), ThicketWood * 0.8f, 26f, 10f, 1.7f, 0.1f); return p; }
+            case LeafPicture.ManeLock: { var p = On(HairDeep * 0.45f); Lock(p); return p; }
             case LeafPicture.Flower: { var p = On(new Color(0.6f, 0.6f, 0.6f)); Open(p); return p; }
             case LeafPicture.Climber: { var p = On(GiantDeep * 0.4f); Climber(p); return p; }
             case LeafPicture.Taro: { var p = On(TaroDeep * 0.45f); HeartLeaf(p); return p; }

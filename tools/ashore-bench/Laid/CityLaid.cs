@@ -63,6 +63,7 @@ public sealed class CityLaid
         Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");
         Console.WriteLine(CapsAbove.Lay(plan, blocks, ground));
         Console.WriteLine(GirthRopes.Lay(plan, blocks, ground).Said());
+        if (plan.sleeper != null) Console.WriteLine(SleeperShown.Lay(plan, blocks, ground).Said());
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
