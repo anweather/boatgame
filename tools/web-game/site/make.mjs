@@ -10,7 +10,7 @@ import { brotliCompress, constants, gzip } from 'node:zlib';
 import { code, foreign, Ours, Packed, Parts, rules, talk } from './cut.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out');
-const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), room = [join(here, '../room/room.js'), join(here, 'build/tools/web-game/room/room.js')].find((f) => existsSync(f));
+const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), room = ['..', 'build/tools/web-game'].map((d) => join(here, d, 'room/room.js')).find((f) => existsSync(f));
 export const print = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 10);
 const text = (folder, f) => readFileSync(join(folder, f), 'utf8'), named = (f, bytes) => f.replace(/(\.\w+)$/, `.${print(bytes)}$1`);
 
@@ -95,7 +95,7 @@ export async function make({ quick = false, whole = false, base = '/' } = {}) {
     return name;
   };
   for (const [f, bytes] of data()) at[f] = put(f, bytes);
-  const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, ...how) => real(typeof f === 'string' ? (at[f] ?? f) : f, ...how);\n`]]), { names, order } = laid(texts);
+  const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, how) => real(typeof f === 'string' ? (at[f] ?? f) : f, typeof f === 'string' && at[f] ? { priority: ['people/', 'the-cay/', 'raft', 'crossing', 'begins', 'places'].some((p) => f.startsWith(p) && !f.includes('later')) ? 'high' : 'low', ...how } : how);\n`]]), { names, order } = laid(texts);
   for (const n of order) files.set(names.get(n), texts.get(n));
   for (const f of readdirSync(pictures)) at[f] = put(f, readFileSync(join(pictures, f)));
   const css = (text(from, 'page.css') + text(page, 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\n]*who\.jpg[^\n]*\n/gm, '').replace(/url\(([\w-]+\.jpg)\)/g, (_, f) => `url(${at[f]})`), sheet = put('page.css', css);

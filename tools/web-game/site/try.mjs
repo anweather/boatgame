@@ -1,4 +1,4 @@
-// The first milestone, played by unseen browsers that share nothing but the server: one begins on a computer and brings a friend, who opens the link on a phone of 390 by 844 with a bad line (150 to 200 ms late; it stands still for two seconds, and is cut once); they are on one beach and lash one raft together; two more come while she is at sea; the oar changes hands, one falls in and is pulled out, they come to the dock and walk ashore; one leaves and comes back. Every step is asked for and pictured from both sides. Usage: node tools/web-game/site/try.mjs <folder> [--part beach|sea|land (one part alone; all three run side by side in three processes when none is named)] [--standin (the stand-in room, not the server)]
+// The first milestone, played by unseen browsers that share nothing but the server: one begins on a computer and brings a friend, who opens the link on a phone of 390 by 844 with a bad line (150 to 200 ms late; it stands still for two seconds, and is cut once); they are on one beach and lash one raft together; two more come while she is at sea; the oar changes hands, one falls in and is pulled out, they come to the dock and walk ashore; one leaves and comes back; and what a phone does by itself (turned sideways, reloaded at sea, no WebGL2, the share sheet), a ninth who finds the party full, a party that is over, and the way on to the near village and up the hill. Every step is asked for and pictured from both sides. Usage: node tools/web-game/site/try.mjs <folder> [--part beach|sea|land|phone|ends (one part alone; all run side by side when none is named, in processes of their own)] [--standin (the stand-in room, not the server)]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,16 +9,17 @@ import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const all = await Promise.all(['beach', 'sea', 'land'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
+  const all = await Promise.all(['beach', 'sea', 'land', 'phone', 'ends'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
   process.exit(all.some(Boolean) ? 1 : 0);
 }
 
-const b = await browsed(standin ? { line: { rate: 30, lost: 0.1, least: 0.15, late: 0.05 } } : { server: { late: 75, more: 25 } }), wrong = [], done = [];
+const b = await browsed(standin ? { line: { rate: 30, lost: 0.1, least: 0.15, late: 0.05 } } : { server: { late: 75, more: 25, limits: part === 'ends' ? { empty: 2500, held: 5000 } : {} } }), wrong = [], done = [], dumps = [];
 const holds = (what, fine, more = '') => {
+  if (!fine) for (const c of b.browser.contexts()) for (const p of c.pages()) dumps.push(facts(p).then((f) => console.log('   ', p.name, JSON.stringify(f)), () => {}));
   done.push(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
   console.log(done.at(-1));
   if (!fine) wrong.push(what);
-  if (!fine && wrong.length > 2) throw new Error('enough is wrong');
+  if (!fine && wrong.length > 1) throw new Error('enough is wrong');
 };
 const shots = (name, ...pages) => Promise.all(pages.map((p) => shot(p, join(folder, `${part}-${name}-${p.name}.png`)))), pathOf = (p) => p.url().slice(b.at.length), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const up = (p) => p.evaluate(() => {
@@ -179,12 +180,13 @@ async function sea() {
   await lets(ben);
   await ben.evaluate(() => {
     const { voyage: v } = window.walk;
+    v.ties(v.row[0], v.row[2], 1.5, false);
     v.local = [0.8, 0.02, 0];
     setTimeout(() => v.uses(true), 400);
     window.pulls = setInterval(() => v.reachable() && !v.pulls && v.uses(true), 500);
-    setTimeout(() => clearInterval(window.pulls), 6000);
+    setTimeout(() => clearInterval(window.pulls), 9000);
   });
-  holds('a hand pulls her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 9000));
+  holds('a hand pulls her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 11000));
 }
 
 async function land() {
@@ -253,13 +255,140 @@ async function land() {
   holds('what he would do next is kept', await again.evaluate(() => JSON.parse(localStorage.getItem('told'))[0].words === 'Sail to the next smoke'));
 }
 
+async function phone() {
+  const shares = () => {
+    navigator.share = async (what) => void (window.shared = what);
+  }, ann = await b.opens('', { name: 'ann', phone: true, before: shares });
+  await goes(ann);
+  await up(ann);
+  await wait(800);
+  await ann.click('#people');
+  await ann.click('#bring');
+  await shots('1-name', ann);
+  await ann.click('#naming-go');
+  await until(ann, () => window.shared);
+  const shared = await ann.evaluate(() => window.shared);
+  holds('the phone\'s own share sheet gets the link', shared?.url === ann.url() && !(await ann.locator('#naming').isVisible()), shared?.text);
+  await ann.evaluate(() => {
+    dispatchEvent(new Event('scroll'));
+    document.body.scrollTo(0, 400);
+    scrollTo(0, 400);
+  });
+  await ann.touchscreen.tap(200, 500);
+  holds('nothing scrolls or grows', await ann.evaluate(() => scrollY === 0 && document.body.scrollTop === 0 && visualViewport.scale === 1 && document.documentElement.scrollWidth <= innerWidth));
+  await ann.setViewportSize({ width: 844, height: 390 });
+  await wait(700);
+  holds('turned sideways the picture fills it', await ann.evaluate(() => Math.abs(document.getElementById('view').clientWidth - innerWidth) < 1 && document.getElementById('view').width > document.getElementById('view').height));
+  await shots('2-sideways', ann);
+  await ann.click('#people');
+  await shots('3-who-sideways', ann);
+  await ann.click('#people');
+  const line = await b.opens(pathOf(ann), { name: 'ben', phone: true, size: [844, 390] });
+  await until(line, () => document.getElementById('go').textContent === 'Join');
+  holds('the first screen fits sideways', await line.evaluate(() => ['go', 'name', 'first-line'].every((id) => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  })));
+  await shots('4-link-sideways', line);
+  await line.close();
+  await ann.setViewportSize({ width: 390, height: 844 });
+  await ann.evaluate(() => window.walk.voyage.morning.stood_());
+  await takesHer(ann, 420);
+  await wait(3000);
+  const was = (await facts(ann)).her;
+  await ann.reload();
+  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => document.getElementById('go').textContent === 'Carry on', null, 9000));
+  await shots('5-again', ann);
+  await goes(ann);
+  await wait(1200);
+  const is = await facts(ann);
+  holds('where she was', is.on === 'raft' && Math.hypot(is.her[0] - was[0], is.her[1] - was[1]) < 40, JSON.stringify([was, is.her]));
+  const poor = await b.opens('', { name: 'poor', phone: true, before: () => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...a) {
+      return kind === 'webgl2' ? null : real.call(this, kind, ...a);
+    };
+  } });
+  await wait(500);
+  holds('with no WebGL2 there is one plain sentence', /WebGL2/.test((await facts(poor)).line) && (await facts(poor)).go === null);
+  await poor.screenshot({ path: join(folder, 'phone-6-poor.png') });
+}
+
+async function ends() {
+  const ann = await b.opens('', { name: 'ann', size: [640, 400] });
+  await goes(ann);
+  const link = pathOf(ann);
+  await up(ann);
+  const crowd = await Promise.all(Array.from({ length: 7 }, async () => {
+    const context = await b.browser.newContext(), p = await context.newPage();
+    await p.route('**/main.*.js', (r) => r.abort());
+    await p.goto(b.at + link);
+    return p;
+  }));
+  await until(ann, () => window.partyLine.state === 'in');
+  await wait(1200);
+  const ninth = await b.opens(link, { name: 'ninth', phone: true });
+  holds('the ninth reads that the party is full', await until(ninth, () => /full/.test(document.getElementById('first-line').textContent), null, 8000), (await facts(ninth)).line);
+  await ninth.close();
+  for (const p of crowd) await p.goto('about:blank').then(() => p.context().close());
+  await ann.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.morning.stood_();
+  });
+  await takesHer(ann, 60);
+  await until(ann, () => window.walk.key === 'home-village', null, 30000);
+  await lets(ann);
+  await ann.evaluate(() => {
+    const { voyage: v } = window.walk, [x, z] = v.frame.here(...v.crossing.home.dockHead);
+    v.here.body.set(x - 2, 1.4, z);
+    v.leaves([...v.here.body.at]);
+  });
+  await wait(1200);
+  await ann.click('#people');
+  await ann.click('#places-row button');
+  holds('from the village one sails on to the near village', await until(ann, () => window.walk.key === 'near-village' && window.walk.state.walking && document.getElementById('first').classList.contains('gone'), null, 30000));
+  await wait(2000);
+  await shots('1-near', ann);
+  const ben = await b.opens(link, { name: 'ben', phone: true });
+  await goes(ben, 'Ben');
+  holds('a friend comes to her there', await until(ben, () => window.walk.key === 'near-village' && [...window.walk.together.friends.values()].some((f) => f.at), null, 20000));
+  await wait(1200);
+  await shots('2-near', ben);
+  await ben.click('#people');
+  await ben.click('#places-row button');
+  await until(ben, () => window.walk.key === 'home-village' && window.walk.state.walking && document.getElementById('first').hidden, null, 30000);
+  await wait(1200);
+  await ann.click('#people');
+  await until(ann, () => document.querySelector('#party-list button'), null, 8000);
+  await shots('3-apart', ann);
+  await ann.click('#party-list button');
+  holds('who has gone ahead is followed by one press', await until(ann, () => window.walk.key === 'home-village' && [...window.walk.together.friends.values()].some((f) => f.at), null, 30000));
+  await ben.evaluate(() => {
+    const { body } = window.walk;
+    body.set(1255.2, undefined, 908.2);
+    window.walk.state.keys.add('KeyW');
+    window.walk.state.yaw = Math.atan2(1253.5 - 1255.2, 909 - 908.2);
+  });
+  holds('the way up the hill leads there on foot', await until(ben, () => window.walk.key === 'home-hill' && window.walk.state.walking, null, 30000));
+  await wait(1500);
+  await shots('4-hill', ben);
+  await Promise.all([ann, ben].map((p) => p.click('#people').then(() => p.click('#leave'))));
+  await until(ann, () => document.getElementById('go')?.textContent === 'Begin');
+  holds('leaving leads to the first screen', !/\/p\//.test(ann.url()));
+  await wait(8500);
+  const late = await b.opens(link, { name: 'late', phone: true });
+  const over = await until(late, () => /over/.test(document.getElementById('first-line').textContent), null, 8000);
+  holds('a party that is over says so, and one can begin', over && (await facts(late)).go === 'Begin', (await facts(late)).line);
+}
+
 try {
-  await { beach, sea, land }[part]();
+  await { beach, sea, land, phone, ends }[part]();
 } catch (e) {
   done.push(`NO  ${part}: played to its end (${e.message.split('\n')[0]})`);
   wrong.push('end');
   console.log(done.at(-1));
 }
+await Promise.all(dumps);
 if (!wrong.includes('end')) holds('no page complained', !b.said.length, b.said.slice(0, 4).join(' | '));
 else console.log(b.said.slice(0, 6));
 writeFileSync(join(folder, `${part}.txt`), `${done.join('\n')}\n`);

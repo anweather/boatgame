@@ -11,7 +11,8 @@ await host.evaluate((h) => {
   v.boards(v.pose.out([0.3, 0.02, -1.3]), [0.3, 0.02, -1.3]);
   v.uses();
   v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
-  setInterval(() => new Function(`return (${h})`)()('home'), 50);
+  const steers = new Function(`return (${h})`)();
+  setInterval(() => steers('home'), 50);
 }, helm.toString());
 await host.waitForTimeout(1500);
 

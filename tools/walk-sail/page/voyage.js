@@ -108,6 +108,10 @@ export class Voyage {
     p.drawn.smokes = p.drawn.smokeLaid(p.town);
   }
 
+  bringsAfter() {
+    Promise.resolve(this.page.folks()).finally(() => this.here && this.brings());
+  }
+
   async brings() {
     if (this.bringing) return this.bringing;
     return (this.bringing = this.second().catch((e) => {
@@ -294,7 +298,7 @@ export class Voyage {
       this.touches(s.raft);
       this.words.push(s.her);
       this.fleet.delete(s.raft);
-      this.brings();
+      this.bringsAfter();
     }
     const { row, pose } = this, x = s.her[HerWord$.At] / 1000, z = s.her[HerWord$.At + 2] / 1000;
     if (Math.hypot(x - row[0], z - row[2]) > 5) return;
@@ -465,7 +469,7 @@ export class Voyage {
     const on = Deck$.BoardsAt(flat(local));
     if (!this.touched) this.touches();
     Object.assign(this, { on: 'raft', boarded: this.clock, climb: { from, u: 0 }, local: [on.x, Level, on.y], yawWas: null, how: Stands, works: false, leant: 0, held: 0, sea: null, told_: -9 });
-    this.brings();
+    this.bringsAfter();
   }
 
   walks(dt, vx, vz) {

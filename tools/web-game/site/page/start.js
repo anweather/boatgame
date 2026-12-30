@@ -106,8 +106,8 @@ function draws() {
   if (one.going) return;
   const joins = members.length > 0, line = one.full ? 'This party is full: eight can be in it.' : one.over ? 'That party is over. Begin one of your own.' : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
   if ($('first-line').textContent !== line) $('first-line').textContent = line;
-  $('go').hidden = !!one.full || (!!code && !joins && !saved && !one.heard && !one.looked);
-  $('go').textContent = joins ? 'Join' : saved ? 'Carry on' : 'Begin';
+  $('go').hidden = !one.full && (!!code && !joins && !saved && !one.heard && !one.looked);
+  $('go').textContent = one.full ? 'Try again' : joins ? 'Join' : saved ? 'Carry on' : 'Begin';
   shown('first-name', joins && !askedName());
 }
 
@@ -152,6 +152,7 @@ const beside = ([x, y, z, yaw]) => {
 
 async function goes() {
   if (one.going) return;
+  if (one.full) return location.reload();
   if ($('first-name').classList.contains('on')) takesName($('name').value);
   document.activeElement?.blur?.();
   one.going = true;
@@ -265,7 +266,7 @@ function listed() {
     return li;
   }));
   $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.length ? '' : 'Nobody else is here yet.';
-  const row = $('places-row'), at = walk.key, to = !one.village || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
+  const row = $('places-row'), at = walk.key, to = at === 'the-cay' || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
   row.replaceChildren(...to.map((k) => Object.assign(document.createElement('button'), { textContent: k === 'near-village' ? 'Sail on, a day and a night' : 'Back to the Home Village', onclick: () => travels(k) })));
 }
 

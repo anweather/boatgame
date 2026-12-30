@@ -226,7 +226,7 @@ async function sails(here, told = () => {}, skips = false) {
   if (voyage) return void voyage.takes(here);
   try {
     const { Voyage, Mate } = await import('./voyage.js');
-    voyage = await Voyage.begun({ state, together, canvas, small, touch, list: () => list, body: () => body, tall: () => innerHeight > innerWidth, peoples, settles, lands, hint: hints, been }, here, (s) => told(0.85 + s * 0.02), skips);
+    voyage = await Voyage.begun({ state, together, canvas, small, touch, list: () => list, body: () => body, tall: () => innerHeight > innerWidth, folks: () => people, peoples, settles, lands, hint: hints, been }, here, (s) => told(0.85 + s * 0.02), skips);
     together.makes = (folk, who) => (folk ? Object.assign(new Mate(folk, who), { voyage }) : { who, heard() {}, step: () => false });
     together.reads = (p) => voyage.reads(p);
     together.stay = (peers) => voyage.stay(peers);
@@ -351,7 +351,7 @@ function frame(now) {
   const stood = shownAt(), afloat = !!voyage?.on, low = afloat ? voyage.low : body.eyes(dt) + (state.seat = (state.seat ?? 0) + ((state.sat?.high ?? 0) - (state.seat ?? 0)) * (1 - Math.exp(-dt / body.numbers.posesIn)));
   if (state.wakes) state.low = 0.34;
   else if (state.rises) rising(dt);
-  else state.low = afloat ? state.low + (low - state.low) * (1 - Math.exp(-dt * 7)) : low;
+  else state.low = afloat ? state.low + (low - state.low) * (1 - Math.exp(-dt * 7)) : site && !state.held ? ducks(dt, stood, low) : low;
   const seen = afloat ? voyage.eye(dt, stood, state.low) : null, swum = diver && !afloat ? diver.eye(dt, state.yaw) : null, borne = drawn.crown && !state.held ? drawn.crown.carries(stood, now / 1000) : [0, 0, 0], back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, own = [stood[0] - Math.sin(turned) * back + borne[0], stood[1] + state.low + borne[1], stood[2] - Math.cos(turned) * back + borne[2]], eye = state.held?.eye ?? seen?.eye ?? swum ?? (state.tied?.body ? (state.tied.eyeAt = state.tied.eye(own, null, dt)) : own), way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   const wet = afloat || diver ? 0 : body.water - eye[1];
   $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
@@ -564,6 +564,15 @@ function rising(dt) {
   state.low = 0.34 + (0.8 - 0.34) * soft(r.u * 2.2) + (Eye - 0.8) * soft(r.u * 2.2 - 1.2);
   state.pitch += (0.02 - r.pitch) * (soft(r.u * 1.7) - soft(was * 1.7));
   if (r.u >= 1) state.rises = null;
+}
+
+function ducks(dt, [x, y, z], low) {
+  const stands = body.stands && !state.sat && !state.climb && !state.ladder && Rest$.Seated(body.own.pose) === false, s = Math.sin(state.yaw), c = Math.cos(state.yaw), bare = (d) => {
+    const at = [x, y + low - d, z];
+    return !solid.between([x, y + 1, z], at) && [[0.34, 0, 0], [0.28, 0.2, 0], [0.28, -0.2, 0], [0.26, 0, 0.17], [0.26, 0, -0.17]].every(([on, side, up]) => !solid.between(at, [x + s * on + c * side, at[1] + up, z + c * on - s * side]));
+  }, wants = stands ? ([0, 0.14, 0.28, 0.42, 0.54].find(bare) ?? state.ducks ?? 0) : 0;
+  state.ducks = (state.ducks ?? 0) + (wants - (state.ducks ?? 0)) * (1 - Math.exp(-dt * (wants > (state.ducks ?? 0) ? 16 : 4)));
+  return low - state.ducks;
 }
 
 function shownAt() {
@@ -814,7 +823,7 @@ async function start() {
   together.start();
 }
 
-window.walk = { state, together, marks, sits, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, marks, sits, ducks, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

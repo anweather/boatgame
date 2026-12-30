@@ -7,16 +7,16 @@ import { served } from './serve.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright');
 
-async function roomed({ late = 5, more = 10 } = {}) {
+async function roomed({ late = 5, more = 10, limits } = {}) {
   const found = [join(here, '..'), join(here, 'build/tools/web-game')].map((d) => join(d, 'server')).find((d) => existsSync(join(d, 'node_modules/ws')));
-  if (!found) throw new Error('no room server: put tools/web-game/server here (or its branch into build/) and run npm ci in it');
-  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), room = new RoomServer(), port = await room.opens(0), road = await laid(port, { late, more });
+  if (!found) throw new Error('no room server: put web-game/server here (or its branch into build/) and run npm ci in it');
+  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), room = new RoomServer({ limits }), port = await room.opens(0), road = await laid(port, { late, more });
   return { room, port, road };
 }
 
 export async function browsed({ line, folder, server = null } = {}) {
   const own = server ? await roomed(server) : null, site = await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
-  const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0 } = {}) => {
+  const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null } = {}) => {
     const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await page.addInitScript((s) => {
@@ -35,6 +35,7 @@ export async function browsed({ line, folder, server = null } = {}) {
         site = v;
       } });
     }, share);
+    if (before) await page.addInitScript(before);
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GL Driver Message|GPU stall/.test(m.text()) && said.push(`${name}: ${m.text()}`));
     page.on('pageerror', (e) => said.push(`${name}: ${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
     if (mbit) {
