@@ -7,13 +7,6 @@ public static class RiverBankShape
     public const int Columns = 40;
     static readonly float[] Near = { -0.35f, -0.05f, 0.1f, 0.24f, 0.38f, 0.5f, 0.6f, 0.7f, 0.78f, 0.86f, 0.93f }, Coarse = { -0.35f, 0.05f, 0.4f, 0.75f, 0.93f };
 
-    static float Hardness(float under, float along, int seed)
-    {
-        float wavy = under + 0.07f * RiverNoise.Along(seed + 1, along / 1.7f);
-        float layer = wavy < 0.2f ? 0.07f : wavy < 0.5f ? 0f : wavy < 0.74f ? 0.05f : wavy < 1.05f ? -0.07f : 0.03f;
-        return layer + 0.09f * RiverNoise.At(seed + 2, along / 0.8f, under / 0.45f) + 0.05f * RiverNoise.At(seed + 3, along / 0.33f, under / 0.2f) - 0.12f * RiverNoise.Ease(0.35f, 0.75f, RiverNoise.Along(seed + 4, along / 1.3f));
-    }
-
     public static void Into(RiverPieces.Piece piece, List<RiverBankColumn> face, int first, int last, int level, int seed)
     {
         var shares = level == 0 ? Near : Coarse;
@@ -29,7 +22,7 @@ public static class RiverBankShape
                 if (r < shares.Length)
                 {
                     h = r == 0 ? shares[0] : shares[r] * c.high;
-                    out_ = Hardness(c.high - h, c.along, seed) + (r == 0 ? 0.12f : 0f);
+                    out_ = RiverBanks.Hardness(c.high - h, c.along, seed) + (r == 0 ? 0.12f : 0f);
                 }
                 else
                 {

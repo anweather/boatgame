@@ -20,6 +20,7 @@ public sealed partial class RiverLand
     readonly int fillWide, fillDeep;
     readonly float[] fill;
     readonly Reaching reaches;
+    public readonly bool walled;
     public readonly Vector2 low, high;
     public Func<Vector2, float> seaward;
     public Func<Vector2, bool> sea;
@@ -33,6 +34,7 @@ public sealed partial class RiverLand
         this.courses = courses;
         this.stills = stills;
         this.worked = worked;
+        walled = courses.Exists(c => c.walled);
         low = Vector2.one * float.MaxValue;
         high = Vector2.one * float.MinValue;
         for (int c = 0; c < courses.Count; c++)
@@ -364,7 +366,7 @@ public sealed partial class RiverLand
             here.beyond = Mathf.Min(here.beyond, outside);
             if (h < here.ground) here.ground = h;
         }
-        if (outside < 2.5f && here.level < still.level) here.level = still.level;
+        if (outside < 2.5f && here.level < still.level && (outside <= 0f || here.level < -100f || !walled)) here.level = still.level;
         float ragged = 0.5f * RiverNoise.At(seed + 35, p.x / 3.3f, p.y / 3.3f) + 0.25f * RiverNoise.At(seed + 36, p.x / 1.1f, p.y / 1.1f), into = -outside;
         if (into > 0f)
         {

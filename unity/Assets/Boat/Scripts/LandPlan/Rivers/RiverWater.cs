@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class RiverWater
 {
-    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f, Wets = 20f;
+    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f, Wets = 20f, Steepest = 3.4f, FallsReach = 3.5f;
     public const int LakeEvery = 4;
 
     public sealed class Piece
@@ -85,6 +85,14 @@ public sealed class RiverWater
         return course < froth.Length && k < froth[course].Length ? froth[course][k] : 0f;
     }
 
+    bool ByAFall(Vector2 p)
+    {
+        foreach (var course in land.courses)
+            foreach (var fall in course.falls)
+                if ((fall.at - p).sqrMagnitude < (FallsReach + fall.half) * (FallsReach + fall.half)) return true;
+        return false;
+    }
+
     static float WetReach(in RiverHere h) => 2.9f + RiverGround.SandBeyond * h.sand;
 
     float Lee(Vector2 p, in RiverHere h)
@@ -152,7 +160,7 @@ public sealed class RiverWater
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
             if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
-            return most - least < Drop && most > SeaMost;
+            return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaMost;
         }
 
         bool Gentle(int i, int j)

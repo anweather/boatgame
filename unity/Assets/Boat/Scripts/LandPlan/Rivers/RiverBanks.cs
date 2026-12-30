@@ -19,7 +19,8 @@ public struct RiverRoot
 
 public sealed class RiverBanks
 {
-    public const float Every = 0.4f, Behind = 0.34f, Least = 0.55f, StoneLine = 0.62f;
+    public const float Every = 0.4f, Behind = 0.34f, Least = 0.55f, StoneLine = 0.62f, SlumpTells = 0.2f, StepFrom = 0.3f, StepTo = 0.95f;
+    public const int FaceSeed = 160;
 
     public readonly List<List<RiverBankColumn>> faces = new();
     public readonly List<RiverRoot> roots = new();
@@ -76,6 +77,13 @@ public sealed class RiverBanks
         return new Vector3(p.x, c.level + h, p.y);
     }
 
+    public static float Hardness(float under, float along, int seed)
+    {
+        float wavy = under + 0.07f * RiverNoise.Along(seed + 1, along / 1.7f);
+        float layer = wavy < 0.2f ? 0.07f : wavy < 0.5f ? 0f : wavy < 0.74f ? 0.05f : wavy < 1.05f ? -0.07f : 0.03f;
+        return layer + 0.09f * RiverNoise.At(seed + 2, along / 0.8f, under / 0.45f) + 0.05f * RiverNoise.At(seed + 3, along / 0.33f, under / 0.2f) - 0.12f * RiverNoise.Ease(0.35f, 0.75f, RiverNoise.Along(seed + 4, along / 1.3f));
+    }
+
     void Dressed(List<RiverBankColumn> face)
     {
         for (int k = 0; k < face.Count; k++)
@@ -104,7 +112,8 @@ public sealed class RiverBanks
 
     void Stone(in RiverBankColumn c, float h, float size, Vector3 beside, int salt)
     {
-        var at = On(c, h, 0.02f) + beside * ((U(salt, 4, 8) - 0.5f) * Every);
+        if (c.slump > SlumpTells && h > StepFrom && h < StepTo) return;
+        var at = On(c, h, Hardness(c.high - h, c.along, land.seed + FaceSeed) - 0.12f * size) + beside * ((U(salt, 4, 8) - 0.5f) * Every);
         stones.Add(new RiverLies { at = at, size = new Vector3(size, size * 0.72f, size * 0.85f), turn = U(salt, 5, 8), tip = 0.3f * (U(salt, 6, 8) - 0.5f), level = c.level, salt = 1500000 + salt });
     }
 

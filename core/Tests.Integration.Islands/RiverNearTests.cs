@@ -108,6 +108,53 @@ public class RiverNearTests
     }
 
     [Test]
+    public void AStoneInACutBankTouchesItsFace()
+    {
+        var things = new RiverThings(land, Color.black);
+        var face = new RiverPieces.Piece();
+        foreach (var f in things.banks.faces.Where(f => f.Count > 1)) RiverBankShape.Into(face, f, 0, f.Count - 1, 0, land.seed + RiverBanks.FaceSeed);
+        Assert.That(things.banks.stones.Count, Is.GreaterThan(40));
+        int loose = 0;
+        foreach (var s in things.banks.stones)
+        {
+            float least = float.MaxValue;
+            for (int k = 0; k < face.tris.Count; k += 3)
+            {
+                Vector3 a = face.at[face.tris[k]], b = face.at[face.tris[k + 1]], c = face.at[face.tris[k + 2]];
+                if ((a - s.at).sqrMagnitude > 4f) continue;
+                for (int o = 0; o < 28; o++)
+                {
+                    float u = o % 7 / 6f, v = o / 7 / 3f * (1f - u);
+                    least = Mathf.Min(least, (a + (b - a) * u + (c - a) * v - s.at).magnitude);
+                }
+            }
+            if (least > s.size.x * 0.5f + 0.03f) loose++;
+        }
+        TestContext.Out?.WriteLine($"{loose} of {things.banks.stones.Count} stones hang loose");
+        Assert.That(loose, Is.LessThanOrEqualTo(things.banks.stones.Count / 50));
+    }
+
+    [Test]
+    public void ThePondAtItsHeadSpillsAndDoesNotStandInTheAir()
+    {
+        var course = land.courses[0];
+        var pieces = RiverWater.Whole(land, new RiverThings(land, Color.black).stones);
+        foreach (var piece in pieces.Where(p => !p.falls))
+            for (int k = 0; k < piece.at.Count; k++)
+            {
+                var p = new Vector2(piece.at[k].x, piece.at[k].z);
+                if ((p - course.steps[0].at).magnitude > 14f || land.stills[0].Out(p) < 0f) continue;
+                Assert.That(piece.more[k].x, Is.LessThan(1.3f), $"{piece.more[k].x:0.0} m of water over the ground at {p}");
+            }
+        for (int k = 4; k < 40; k++)
+        {
+            var s = course.steps[k];
+            if (course.falls.Exists(f => Mathf.Abs(f.lip - k) < 10)) continue;
+            Assert.That(pieces.Exists(p => p.at.Exists(v => new Vector2(v.x - s.at.x, v.z - s.at.y).magnitude < 0.75f)), Is.True, $"water {k * 0.5f} m down from its head");
+        }
+    }
+
+    [Test]
     public void StoppedItHandsNothingOver()
     {
         river.Begin().Wait();
