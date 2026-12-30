@@ -6,6 +6,7 @@ import test from 'node:test';
 import { Body, Rows, Water } from './page/moves.js';
 import { Feelings, Kinds, Mood, familyOf } from './page/skin.js';
 import { less, long } from './page/turns.js';
+import { noBrowser } from '../lib/playwright-here.mjs';
 import { here, opened } from './picture.mjs';
 
 const said = JSON.parse(readFileSync(join(here, 'page/people/people.json'))), lines = JSON.parse(readFileSync(join(here, 'page/lines.json'))), Ten = said.builds.filter((b) => !b.ours);
@@ -77,7 +78,7 @@ test('thirty lines for ten people, two short sentences at most', () => {
   }
 });
 
-test('the page: somebody gone up to, a feeling, a word, the bell and the ideas, with no error', { timeout: 90000 }, async () => {
+test('the page: somebody gone up to, a feeling, a word, the bell and the ideas, with no error', { skip: noBrowser(), timeout: 90000 }, async () => {
   const s = await opened([400, 700], 'index.html#still', { phone: true });
   try {
     await s.page.waitForFunction(() => window.reef || !document.getElementById('trouble').hidden, null, { timeout: 60000 });
@@ -116,7 +117,7 @@ test('the page: somebody gone up to, a feeling, a word, the bell and the ideas, 
   }
 });
 
-test('every hum can be heard in a browser: two ears, some seconds, not silent and not too loud', { timeout: 60000 }, async () => {
+test('every hum can be heard in a browser: two ears, some seconds, not silent and not too loud', { skip: noBrowser(), timeout: 60000 }, async () => {
   const s = await opened([200, 200], 'hum.json');
   try {
     const heard = await s.page.evaluate(async () => {

@@ -189,6 +189,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its mesh first) and are all in `RaisedIsland.colliders` (`Islands.IsGround`). The valley isle: 4 tiles of 209,952
   triangles; baking them 182 ms against 211 for the whole, making them 4 ms on the main thread. A smaller island stays
   one collider on its ground, as before. `core/Tests.Landplan/GroundTilesTests`.
+- **What is solid is drawn dearest last.** The ground (`Land.shader`) is the dearest dot of an island and lies under everything, so its queue is `AlphaTest+20`: after the rocks, the grass, the leaves and the tree pictures, and a dot of ground that they hide is not worked out. What lies on the ground and blends with it comes after it (footprints `+30`, ground marks `+31`), and so does the hull's mask (`+35`), which asks what is before it. The grass draws its shells from the top one down (`GrassShells.Draw`) and its triangles nearest first (`GrassPlan`), for the same reason.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef. Its patterns and noise are read at the place on the island from its middle (`local`), not the world's, so
   they keep their precision far out at sea. It has a depth pass because the sea reads the camera's depth to see the

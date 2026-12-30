@@ -14,7 +14,7 @@ public sealed class FarSightsDrawn
         public Vector3[] at;
         public Vector4[] look;
         public Color[] colours;
-        public float next = float.MinValue;
+        public float next = float.MinValue, byStorm = 1f;
         public MaterialPropertyBlock block;
         public int seen;
     }
@@ -51,8 +51,6 @@ public sealed class FarSightsDrawn
         float day = FarSights.DayAt(FarFaces.HourAt?.Invoke(centre) ?? 12f);
         if (FarSights.Idle(sight, day)) return;
         if (left <= 0f) return;
-        if (FarFaces.StormAt != null) left *= FarSights.LeftByStorm(sight, FarFaces.StormAt(centre));
-        if (left <= 0f) return;
         var key = (island, sight.kind);
         var wind = WindOverLand.Now;
         float away = (centre - new Vector2(eye.x, eye.z)).magnitude, half = FarSights.Reaches(sight, wind) + new Vector2(sight.at.x, sight.at.z).magnitude, top = FarSights.Top(sight);
@@ -62,9 +60,12 @@ public sealed class FarSightsDrawn
         if (GameClock.Reached(s.next) || s.next > GameClock.Time + EverySeconds * 2f)
         {
             s.next = GameClock.Time + EverySeconds;
-            FarSights.At(sight, GameClock.World, wind, day, specks, (centre + new Vector2(sight.at.x, sight.at.z) - new Vector2(eye.x, eye.z)).magnitude);
-            Hand(s);
+            s.byStorm = FarFaces.StormAt != null ? FarSights.LeftByStorm(sight, FarFaces.StormAt(centre)) : 1f;
+            if (s.byStorm > 0f) FarSights.At(sight, GameClock.World, wind, day, specks, (centre + new Vector2(sight.at.x, sight.at.z) - new Vector2(eye.x, eye.z)).magnitude);
+            if (s.byStorm > 0f) Hand(s);
         }
+        left *= s.byStorm;
+        if (left <= 0f) return;
         s.block.SetFloat(LeftId, left);
         var at = new Vector3(centre.x, 0f, centre.y);
         SmokeLaid.Lay(s.block, new Vector4(sight.crown.x + centre.x, sight.crown.y + centre.y, sight.crown.z, sight.crown.w), at + sight.at, false);
