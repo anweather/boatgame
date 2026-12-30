@@ -4,8 +4,8 @@ using UnityEngine;
 public sealed class LayerFlows
 {
     public const int Many = 8, LooksUnder = 3, LooksOver = 4;
-    public const int WanderSalt = 517, FallenSalt = 518, ChunkSalt = 520;
-    public const float FallenWide = 29f, SoftShare = 0.45f, ChunkLeast = 1.5f, ChunkMore = 2.4f, ChunkKeeps = 0.5f, ChunkWide = 1.45f;
+    public const int WanderSalt = 517, FallenSalt = 518, ChunkSalt = 520, PierSalt = 521, PierMark = 1 << 24;
+    public const float FallenWide = 29f, SoftShare = 0.45f, ChunkLeast = 1.5f, ChunkMore = 2.4f, ChunkKeeps = 0.5f, LengthLeast = 7f, LengthMore = 9f, PierWide = 2.3f, PierTall = 5f, PierDeep = 2.2f, PierKeeps = 0.75f, BreaksFrom = 1.1f, BreaksBy = 1.9f, ChunkWide = 1.45f;
 
     public readonly float from, whole;
     public readonly float[] tall, under;

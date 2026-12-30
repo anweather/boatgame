@@ -9,7 +9,7 @@ using UnityEngine;
 
 public static class CleftsChoked
 {
-    const float From = -440f, To = 440f, Every = 0.5f, Jump = 1f, Leaves = 0.6f, Apart = 2f, Round = 1.5f;
+    const float From = -440f, To = 440f, Every = 0.5f, Jump = 1f, Leaves = 0.6f, Apart = 1f, Round = 0.7f;
     const int Rounds = 12;
 
     public static void Write(string assets)

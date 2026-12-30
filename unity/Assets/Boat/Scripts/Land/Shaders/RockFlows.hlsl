@@ -78,7 +78,8 @@ half3 LayerFlowTint(LayerHere here, LayerJoint cut, float3 p, float upright, flo
 
 float LayerFlowGrass(RockPage page, LayerHere here, float3 p, float3 n, float wander)
 {
-    return lerp(LayerGreen(page, here.edge, p.xz), 1.0, smoothstep(0.93, 0.985, n.y) * smoothstep(-0.2, 0.3, wander + 0.35));
+    float tufts = smoothstep(-0.25, 0.4, RockNoise(p / 1.1 + 29.0) + 0.7 * wander);
+    return tufts * lerp(LayerGreen(page, here.edge, p.xz), 1.0, smoothstep(0.93, 0.985, n.y) * smoothstep(-0.2, 0.3, wander + 0.35));
 }
 
 #endif

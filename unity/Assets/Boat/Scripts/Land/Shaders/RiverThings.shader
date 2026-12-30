@@ -242,7 +242,7 @@ Shader "Boat/River Things"
                     float cushion = smoothstep(0.62, 0.36, Noise(p * float3(3.3, 1.7, 3.3) + 4.0) * 0.7 + 0.3 * grit - 0.16 * n.y) * smoothstep(0.1, 0.6, spray);
                     [branch] if (i.tint.w > 0.35 && i.tint.w < 0.5)
                     {
-                        float hung = 0.5 * Noise(p * float3(1.1, 0.33, 1.1) + 4.0) + 0.28 * Noise(p * float3(4.6, 1.2, 4.6) + 9.0) + 0.22 * grit;
+                        float hung = 0.5 * Noise(p * float3(1.1, 0.33, 1.1) + 4.0) + 0.28 * Noise(p * float3(4.6, 1.2, 4.6) + 9.0) + 0.12 * grit + 0.05;
                         cushion = max(smoothstep(0.55, 0.38, hung - 0.12 * n.y + 0.1 * (1.0 - spray)) * smoothstep(0.05, 0.7, spray), smoothstep(0.75, 0.95, n.y) * smoothstep(0.62, 0.42, hung));
                     }
                     c = lerp(c, lerp(half3(0.03, 0.062, 0.012), half3(0.1, 0.17, 0.028), grit * grit + 0.3 * broad), 0.92 * cushion);

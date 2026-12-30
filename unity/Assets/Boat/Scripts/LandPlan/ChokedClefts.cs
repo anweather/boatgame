@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class ChokedClefts
 {
-    public const float Lies = 0.75f, RunsOut = 2.5f, Square = 8f;
+    public const float Lies = 1.5f, RunsOut = 0.7f, Square = 8f;
 
     public readonly Vector4[] all;
     readonly Dictionary<(int, int), List<Vector4>> near = new();

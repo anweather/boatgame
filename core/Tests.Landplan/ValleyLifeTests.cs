@@ -13,6 +13,7 @@ public class ValleyLifeTests
     static ValleyLife life;
     static ValleyIsleDress dress;
     static BrokenCliffs cliffs;
+    static RockWorked worked;
     static CliffsAsked asked;
 
     [OneTimeSetUp]
@@ -35,6 +36,7 @@ public class ValleyLifeTests
         });
         asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
         cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, asked.choked);
+        worked = cliffs.Worked();
     }
 
     [Test]
@@ -214,8 +216,8 @@ public class ValleyLifeTests
         var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, kept);
         Assert.That(read.hole, Is.EqualTo(cliffs.hole), Again);
         Assert.That(read.heap, Is.EqualTo(cliffs.heap), Again);
-        Assert.That(kept.fell, Is.EqualTo(cliffs.Worked().fell), Again);
-        Assert.That(kept.blocks, Is.EqualTo(cliffs.Worked().blocks), Again);
+        Assert.That(kept.fell, Is.EqualTo(worked.fell), Again);
+        Assert.That(kept.blocks, Is.EqualTo(worked.blocks), Again);
         var higher = (float[])cliffs.heights.Clone();
         higher[WornRockKept.Every * 100] += 1f;
         Assert.That(WornRockKept.Read(file, higher, asked.kept.Count), Is.Null);

@@ -4,7 +4,7 @@ using UnityEngine;
 // What stands by itself on the Valley Island (#1770, ValleyLife): a few great oaks alone in the meadow, the alders and willows of the river's banks and the lake's shore, each on its own dry foot of ground, and the ashes and thorns behind the crag at the valley's head, and the ferns in the steep ground beside each fall.
 public sealed partial class ValleyLife
 {
-    const float SlotLeast = 3f, SlotMost = 26f, UnderTheRim = 5.5f;
+    const float SlotLeast = 3f, SlotMost = 26f, UnderTheRim = 5.5f, BareTower = 12f;
 
     float Round(int c, Grows of, int reach)
     {
@@ -95,7 +95,7 @@ public sealed partial class ValleyLife
         if (off >= SlotMost) return;
         bool ash = U(salted, 74) < 0.55f, may = !ash && U(salted, 74) < 0.85f;
         var p = at + behind * (off + 3.5f * U(salted, 72) * U(salted, 78));
-        if (U(salted, 71) < 0.5f) return;
+        if (U(salted, 71) < 0.5f || Mathf.Abs(p.x - ValleyRiver.Tower) < ValleyRiver.TowerHalf + BareTower) return;
         float size = (0.75f + 0.5f * U(salted, 73)) * (ash ? 0.62f : 1.1f);
         grown.stood.Add(new LivingStood
         {

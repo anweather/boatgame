@@ -1679,7 +1679,7 @@ public sealed class BrokenCliffs
             place.here = layers.At(fx, up, fz);
             if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
             if (layers.Fell(ref place.here, place.joint)) place.joint = default;
-            if (!seen.broad && layers.Crumbles(place.here)) place.joint = layers.ChunkAt(place.here, fx, fz);
+            if (layers.Unlike) place.joint = seen.broad ? layers.PierAt(place.here, fx, fz) : layers.Crumbles(place.here) ? layers.ChunkAt(place.here, fx, fz) : place.joint;
         }
         return Front(place, fx, up, fz, ground, spares, seen);
     }
@@ -1705,9 +1705,9 @@ public sealed class BrokenCliffs
     {
         var here = place.here;
         float holds = spares.Holds(up, out float steadies), qx = fx, qz = fz;
-        if (place.joint.Any && layers.Whole && holds < 0.3f) (qx, qz) = layers.Crumbles(here) ? (fx + LayerFlows.ChunkKeeps * (place.joint.x - fx), fz + LayerFlows.ChunkKeeps * (place.joint.z - fz)) : (place.joint.x, place.joint.z);
+        if (place.joint.Any && layers.Whole && holds < 0.3f) (qx, qz) = Toward(place.joint, layers.Keeps(here, place.joint), fx, fz);
         float tops = Read(crest, qx, qz), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.85f * Mathf.Min(1f, spire)) * (1f - 0.5f * crested);
-        float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, layers.Upright(here) - here.up)));
+        float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, layers.Upright(here, place.joint, layers.Unlike && place.joint.Any ? Rises(place.joint.x, place.joint.z) : 0f))));
         int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(qx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(qz * Unit), out _);
         float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;
         float sea = (up - NotchAt - (layers.page.turfToTheRim ? NotchWanders * Noise(fx / 13f, fz / 13f, 14) : 0f)) / NotchTall;
@@ -1718,11 +1718,21 @@ public sealed class BrokenCliffs
         return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
     }
 
+    const float RisesOver = 5f;
+
+    float Rises(float x, float z)
+    {
+        float u = Drawn(x + RisesOver, z) - Drawn(x - RisesOver, z), v = Drawn(x, z + RisesOver) - Drawn(x, z - RisesOver);
+        return Mathf.Sqrt(u * u + v * v) / (2f * RisesOver);
+    }
+
+    static (float x, float z) Toward(in LayerJoint joint, float keeps, float x, float z) => keeps >= 1f ? (joint.x, joint.z) : (x + keeps * (joint.x - x), z + keeps * (joint.z - z));
+
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)
     {
         if (inside.here.layer != outside.here.layer) return new Vector3(-layers.dipEast, 1f, -layers.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
         if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return layers.JointWay(inside.joint, outside.joint, way);
-        if (inside.joint.Any && layers.Whole && !(layers.Crumbles(inside.here) && inside.joint.Same(outside.joint))) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
+        if (inside.joint.Any && layers.Whole && !(layers.Keeps(inside.here, inside.joint) < 1f && inside.joint.Same(outside.joint))) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
         const float E = 0.12f;
         var at = inside;
         var held = spares;
