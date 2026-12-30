@@ -10,7 +10,7 @@ public sealed class RiverWater
     public sealed class Piece
     {
         public readonly List<Vector3> at = new();
-        public readonly List<Vector4> run = new(), more = new(), way = new();
+        public readonly List<Vector4> run = new(), more = new(), way = new(), pool = new();
         public readonly List<int> tris = new();
         public bool falls;
     }
@@ -146,6 +146,7 @@ public sealed class RiverWater
             piece.run.Add(new Vector4(h.aside, h.along, Mathf.Clamp01(h.quick), h.still));
             piece.way.Add(new Vector4(h.way.x, h.way.y, h.level > h.ground ? water.Lee(p, h) : RiverNoise.Ease(WetReach(h) * 0.5f, WetReach(h) - 1.4f, h.beyond), water.Froth(h)));
             piece.more.Add(new Vector4(level - h.ground, h.coarse, h.sand, IslandWorld.Current.TornFalls ? TornFall.Boils(land.Churned(p)) : land.Churned(p)));
+            if (IslandWorld.Current.TornFalls) piece.pool.Add(piece.more[^1].w > 0f ? TornFall.PoolAt(land, p) : Vector4.zero);
             return index[k] = piece.at.Count - 1;
         }
 

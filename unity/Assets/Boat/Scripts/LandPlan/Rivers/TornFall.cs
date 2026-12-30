@@ -5,7 +5,7 @@ using UnityEngine;
 public static class TornFall
 {
     public const int Rows = 22, Before = 2, AcrossLeast = 14, AcrossMost = 140, CurtainsMost = 9, PuffsMost = 16;
-    public const float Water = 0f, Mist = 2f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.45f, Blends = 0.42f, Upstream = 0.45f;
+    public const float Water = 0f, Mist = 2f, Splash = 4f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.45f, Blends = 0.42f, Upstream = 0.45f;
 
     readonly struct Ledge
     {
@@ -63,6 +63,38 @@ public static class TornFall
             all[k] = new Ledge(fall.High * Mathf.Lerp(0.34f, 0.62f, (k + RiverNoise.Hash(seed, k, 81)) / all.Length), middle - wide, middle + wide, Mathf.Lerp(0.7f, 1.3f, RiverNoise.Hash(seed, k, 84)));
         }
         return all;
+    }
+
+    static float From(RiverFall fall, int seed) => fall.half + 0.37f * (seed & 63);
+
+    static float Thrown(RiverFall fall, Ledge[] ledges, int seed, float x, float t, float seconds, float hangs, ref float struck)
+    {
+        float time = seconds * t, down = fall.High * t * t;
+        float thrown = (Speed + 0.1f * RiverNoise.Along(seed + 51, x * 0.7f) + 0.05f * (hangs - 0.5f)) * time + 0.12f * t + 0.12f * RiverNoise.Along(seed + 52, x * 0.5f);
+        foreach (var ledge in ledges) thrown += ledge.Kicks(x, down, time - seconds * Mathf.Sqrt(ledge.down / fall.High), ref struck);
+        return thrown;
+    }
+
+    public static float Churns(RiverFall fall, Vector2 p) => Mathf.Clamp01(1.25f - (p - fall.at - fall.way * (0.95f + 0.12f * fall.High)).magnitude / (1.1f + fall.half * 1.15f + 0.25f * fall.High));
+
+    public static Vector4 PoolUnder(RiverFall fall, int seed, Vector2 p)
+    {
+        seed += fall.lip * 17;
+        var off = p - fall.at;
+        float x = off.y * fall.way.x - off.x * fall.way.y, struck = 0f;
+        return new Vector4(Vector2.Dot(off, fall.way) + 0.2f - Thrown(fall, LedgesOf(fall, seed), seed, x, 1f, Mathf.Sqrt(2f * fall.High / Gravity), 0.5f, ref struck), x + From(fall, seed), fall.half * 0.93f - Mathf.Abs(x), fall.High);
+    }
+
+    public static Vector4 PoolAt(RiverLand land, Vector2 p)
+    {
+        var under = default(RiverFall);
+        float most = 0f;
+        foreach (var fall in land.EveryFall)
+        {
+            float churns = Churns(fall, p);
+            if (churns > most) (under, most) = (fall, churns);
+        }
+        return most <= 0f ? Vector4.zero : PoolUnder(under, land.seed, p);
     }
 
     static readonly float[] Unlike = { 0.4f, 0.13f, 1.45f, 0.3f, 1.1f, 0.2f, 0.6f };
@@ -127,13 +159,12 @@ public static class TornFall
             {
                 float t = Mathf.Max(r, 0) / (float)Rows, u = a / (float)across * 2f - 1f, x = u * (body + beyond * (0.15f + 0.85f * Mathf.Sqrt(t)));
                 float time = seconds * t, down = fall.High * t * t, hangs = curtains.Hangs(x, t), thicker = (curtains.Hangs(x + 0.07f, t) - curtains.Hangs(x - 0.07f, t)) / 0.14f, struck = 0f, edge = body - Mathf.Abs(x);
-                float thrown = (Speed + 0.1f * RiverNoise.Along(seed + 51, x * 0.7f) + 0.05f * (hangs - 0.5f)) * time + 0.12f * t + 0.12f * RiverNoise.Along(seed + 52, x * 0.5f);
-                foreach (var ledge in ledges) thrown += ledge.Kicks(x, down, time - seconds * Mathf.Sqrt(ledge.down / fall.High), ref struck);
+                float thrown = Thrown(fall, ledges, seed, x, t, seconds, hangs, ref struck);
                 float back = r < 0 ? Upstream * -r / Before : 0f, thin = Mathf.Clamp01(1f - (body - Mathf.Abs(u) * (body + beyond * 0.15f)) / 0.5f), shallow = 0.07f * thin * thin * (1f - t);
                 var p = fall.at - fall.way * (0.2f + back) + side * x + fall.way * thrown;
                 piece.at.Add(new Vector3(p.x, fall.top + 0.035f - shallow - (fall.High + 0.08f) * t * t, p.y));
                 piece.run.Add(new Vector4(hangs, time - back / Speed, thicker, Water + peat));
-                piece.more.Add(new Vector4(x + fall.half + 0.37f * (seed & 63), down, edge, struck));
+                piece.more.Add(new Vector4(x + From(fall, seed), down, edge, struck));
                 piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, fall.High * (1f - t * t)));
             }
         for (int r = 0; r < Rows + Before; r++)
@@ -142,8 +173,28 @@ public static class TornFall
                 int k = r * (across + 1) + a, under = k + across + 1;
                 piece.tris.AddRange(new[] { k, under, k + 1, k + 1, under, under + 1 });
             }
+        Splashes(piece, fall, seed, side, seconds, power, peat, body, across, ledges, curtains);
         Puffs(piece, fall, seed, side, seconds, power, peat);
         return piece;
+    }
+
+    public static float SplashesTo(RiverFall fall) => Mathf.Min(0.2f + 0.05f * fall.High, 0.7f);
+
+    static void Splashes(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float peat, float body, int across, Ledge[] ledges, Curtains curtains)
+    {
+        float high = SplashesTo(fall), struck = 0f;
+        int from = piece.at.Count;
+        for (int a = 0; a <= across; a++)
+            for (int up = 0; up < 2; up++)
+            {
+                float x = (a / (float)across * 2f - 1f) * (body + 0.15f);
+                var p = fall.at + side * x + fall.way * (Thrown(fall, ledges, seed, x, 1f, seconds, 0.5f, ref struck) - 0.12f + 0.4f * high * up);
+                piece.at.Add(new Vector3(p.x, fall.foot - 0.03f + high * up, p.y));
+                piece.run.Add(new Vector4(curtains.Hangs(x, 1f), seconds, high * up, Splash + peat));
+                piece.more.Add(new Vector4(x + From(fall, seed), fall.High, body - Mathf.Abs(x), high));
+                piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, 0f));
+            }
+        for (int k = from; k < from + 2 * across; k += 2) piece.tris.AddRange(new[] { k, k + 2, k + 1, k + 1, k + 2, k + 3 });
     }
 
     static void Puffs(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float peat)

@@ -86,6 +86,16 @@ function pool(fall) {
   }, [3, 4, 4, 4]);
 }
 
+function tornPool(fall) {
+  const wide = Math.max(fall.half * 3, 12), deep = Math.max(24, fall.high * 2.5), n = fall.lands.length - 1;
+  const lands = (x) => { const k = Math.min(n - 0.001, Math.max(0, (x / fall.across + 1) * 0.5 * n)), i = Math.floor(k); return fall.lands[i] + (fall.lands[i + 1] - fall.lands[i]) * (k - i); };
+  return grid(150, 150, (u, v) => {
+    const x = (u * 2 - 1) * wide, z = -2.4 + v * v * deep + v * 3, off = Math.hypot(x, z - 0.95 - 0.12 * fall.high), churn = Math.min(1, Math.max(0, 1.25 - off / (1.1 + fall.half * 1.15 + 0.25 * fall.high))) ** 2.5, foot = lands(-x);
+    const carried = 0.6 * ease(foot + 9 + fall.high * 0.4, foot + 2, z) * ease(foot, foot + 3, z) * ease(fall.half + 3, fall.half, Math.abs(x));
+    return [x, 0, z, -x, z, 0.12 * (1 - v), 0.55, 1.3, 0.5, 0, churn, 0, 1, 0, carried, z - foot, fall.from - x, fall.half * 0.93 - Math.abs(x), fall.high];
+  }, [3, 4, 4, 4, 4]);
+}
+
 const ground = (fall) => grid(60, 60, (u, v) => { const wide = 120, x = (u * 2 - 1) * wide, z = v * 200 - 4, r = Math.max(Math.abs(x) - fall.half * 2.2 - 4, z - Math.max(24, fall.high * 2.3)); return [x, r > 0 ? Math.min(0.09 * r, 6) + 0.3 * soft(x * 0.6, z * 0.6) - 0.2 : -1.2 + 0.4 * soft(x, z), z, 0, 1, 0, r > 0 ? 0 : 1, ease(1, 5, r)]; }, [3, 3, 2]);
 
 const made = { programs: {}, scenes: {}, falls: {}, pictures: {} };
@@ -93,6 +103,7 @@ const made = { programs: {}, scenes: {}, falls: {}, pictures: {} };
 async function readied(name) {
   const r = rounds[name];
   made.programs[name] ??= program(name, fallLooks(r.fall));
+  if (r.pool) made.programs[`${name} pool`] ??= program(`${name} pool`, poolLooks(r.pool));
   for (const n of Object.keys(falls)) {
     if (made.falls[name + n]) continue;
     const all = await ungz(r[n]), corners = new Uint32Array(all.buffer, 0, 1)[0];
@@ -171,9 +182,12 @@ function draws() {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
-  if (!state.bare) shows(made.programs.pool, scene.pool);
+  gl.bindTexture(gl.TEXTURE_2D, made.pictures[state.round] ?? null);
+  if (!state.bare) {
+    if (rounds[state.round].pool) shows(made.programs[`${state.round} pool`], (scene.torn ??= tornPool(f)));
+    else shows(made.programs.pool, scene.pool);
+  }
   if (!state.dry) {
-    gl.bindTexture(gl.TEXTURE_2D, made.pictures[state.round] ?? null);
     shows(made.programs[state.round], made.falls[state.round + state.fall]);
   }
   gl.disable(gl.BLEND);

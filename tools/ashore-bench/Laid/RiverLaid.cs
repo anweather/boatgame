@@ -74,8 +74,15 @@ public static class RiverLaid
         var (v, t) = (new List<float>(), new List<int>());
         foreach (var p in sheets.Where(p => p.falls == falls))
         {
-            int from = v.Count / 15;
-            for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
+            bool pools = !falls && IslandWorld.Current.TornFalls;
+            int from = v.Count / (pools ? 19 : 15);
+            for (int k = 0; k < p.at.Count; k++)
+            {
+                v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
+                if (!pools) continue;
+                var pool = p.pool.Count > 0 ? p.pool[k] : Vector4.zero;
+                v.AddRange(new[] { pool.x, pool.y, pool.z, pool.w });
+            }
             t.AddRange(p.tris.Select(x => x + from));
         }
         Bytes.Write(Path.Combine(folder, $"river-{name}.bin"), v);

@@ -8,6 +8,24 @@ SAMPLER(sampler_TornPicture);
 static const float TornWhole = 24.0, TornPlain = 37.0, TornLeast = 0.012, TornLives = 0.42, TornSpeed = 1.25, TornSmall = 1.53, TornPull = 0.8;
 static const float2x2 TornTurned = float2x2(0.55, 0.27, -0.27, 0.55);
 
+float TornCell(float high) { return 0.42 + 0.4 * sqrt(high * 0.2039); }
+
+float3 TornStrand(float x, float wide, float since, float own)
+{
+    float cell = floor(x / wide), h = frac(cell * 0.7548777 + own), g = frac(cell * 0.5698403 + own * 1.7), from = _RiverClock - since;
+    float thick = min((0.09 + 0.3 * g * g + 0.03 * sin(from * 11.0 + 30.0 * g)) * (1.0 + 0.25 * since), 0.42), room = 0.47 - thick;
+    float sways = (sin(from * (7.0 + 3.0 * h) + 40.0 * g) + 0.6 * sin(from * (17.0 + 6.0 * g) + 40.0 * h)) * (0.05 + 0.13 * since);
+    return float3((x / wide - cell - 0.5 - clamp((h - 0.5) * 0.3 + sways, -room, room)) / thick, thick * wide, h);
+}
+
+#ifdef _RIVER_TORN
+float TornBulges(float4 run, float4 more, float4 way)
+{
+    float cell = TornCell(way.w + more.y), since = max(run.y, 0.0);
+    float3 one = TornStrand(more.x, cell, since, 0.13), two = TornStrand(more.x + 0.37 * cell, cell * 0.71, since, 0.61);
+    return max(one.y * saturate(1.0 - one.x * one.x), two.y * saturate(1.0 - two.x * two.x)) * saturate(since * 4.0) * (0.4 + 0.5 * min(run.x, 1.2));
+}
+
 float TornNear(float3 p) { return smoothstep(TornPlain, TornWhole, distance(p, _WorldSpaceCameraPos)); }
 
 float3 TornPuff(float3 centre, float4 run, float4 way, out float age)
@@ -34,20 +52,26 @@ float TornPath(float since)
     return TornSpeed * since + 4.905 * q * q;
 }
 
-float TornCell(float high) { return 0.42 + 0.4 * sqrt(high * 0.2039); }
-
-float3 TornStrand(float x, float wide, float since, float own)
+half4 TornSplash(Varyings i, half3 sky, half3 sunlight)
 {
-    float cell = floor(x / wide), h = frac(cell * 0.7548777 + own), g = frac(cell * 0.5698403 + own * 1.7), from = _RiverClock - since;
-    float thick = min((0.09 + 0.3 * g * g + 0.03 * sin(from * 11.0 + 30.0 * g)) * (1.0 + 0.25 * since), 0.42), room = 0.47 - thick;
-    float sways = (sin(from * (7.0 + 3.0 * h) + 40.0 * g) + 0.6 * sin(from * (17.0 + 6.0 * g) + 40.0 * h)) * (0.05 + 0.13 * since);
-    return float3((x / wide - cell - 0.5 - clamp((h - 0.5) * 0.3 + sways, -room, room)) / thick, thick * wide, h);
+    float x = i.more.x, up = i.run.z, high = i.more.w, cell = TornCell(i.more.y);
+    float3 one = TornStrand(x, cell, i.run.y, 0.13), two = TornStrand(x + 0.37 * cell, cell * 0.71, i.run.y, 0.61);
+    float under = max(saturate(1.25 - 0.4 * one.x * one.x), saturate(1.25 - 0.4 * two.x * two.x) * 0.9) * smoothstep(0.0, 0.35, i.run.x) * smoothstep(-0.15, 0.05, i.more.z);
+    float share = up / high, amount = under * (1.0 - share) * (1.25 - 0.5 * share);
+    [branch] if (amount < 0.03) return 0.0;
+    float thrown = sqrt(19.62 * high), lives = thrown / 9.81, turn = _RiverClock / lives + x * 0.37, first = frac(turn), second = frac(turn + 0.5), a = first * lives, b = second * lives;
+    float2 from = frac(float2(floor(turn), floor(turn + 0.5) + 0.37) * 0.7548777);
+    half4 dropsA = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.x, (up - thrown * a + 4.905 * a * a) * 1.1)), dropsB = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.y, (up - thrown * b + 4.905 * b * b) * 1.1));
+    float shareA = 1.0 - abs(2.0 * first - 1.0), lumps = max(dropsA.r * saturate(shareA * 1.6), dropsB.r * saturate(1.6 - shareA * 1.6));
+    float covers = smoothstep(1.0 - amount, 1.12 - 0.8 * amount, lumps) * lerp(0.95, 0.7, share);
+    return half4((0.55 + 0.5 * lumps) * half3(0.96, 0.95, 0.92) * (sky * 0.85 + sunlight * 0.4) * covers, covers);
 }
 
 half4 TornWater(Varyings i)
 {
     half3 sky = i.sky.rgb;
     Light light = GetMainLight();
+    [branch] if (i.run.w > 3.5) return TornSplash(i, sky, light.color * GetMainLight(TransformWorldToShadowCoord(i.world)).shadowAttenuation);
     [branch] if (i.run.w > 1.5) return TornMist(i, sky, light.color);
     float since = i.run.y, x = i.more.x, down = i.more.y, edge = i.more.z, peat = i.run.w, foot = i.froth.y;
     [branch] if (edge < -0.6) return 0.0;
@@ -55,7 +79,7 @@ half4 TornWater(Varyings i)
     float2 stirs = float2((slow.r - 0.5) * 2.4, (slow.g - 0.23) * 5.0);
     float broad = max(fwidth(x), fwidth(down)), low = saturate(down * 0.16), high = foot + down, cell = TornCell(high), great = saturate((high - 5.0) * 0.16);
     x += stirs.x * (0.03 + 0.13 * low);
-    float hung = max(i.run.x * (1.0 + 0.3 * stirs.x * low) + clamp(i.run.z, -2.5, 2.5) * stirs.y * (0.05 + 0.4 * low), 0.0) * smoothstep(-0.25, 0.3, edge + 0.2 * stirs.x);
+    float hung = max(i.run.x * (1.0 + 0.3 * stirs.x * low) + clamp(i.run.z, -2.5, 2.5) * stirs.y * (0.1 + 0.55 * low), 0.0) * smoothstep(-0.25, 0.3, edge + 0.2 * stirs.x);
     [branch] if (hung < 0.02 && down > 0.7) return 0.0;
     float3 one = TornStrand(x, cell, since, 0.13), two = TornStrand(x + 0.37 * cell, cell * 0.71, since, 0.61);
     float swells = 1.0 / (0.55 + 0.5 * min(hung, 1.4));
@@ -96,7 +120,7 @@ half4 TornWater(Varyings i)
     float2 leans = big.ba * 1.1 + small_.ba * 0.9 * fine;
     float3 n = normalize(float3(i.place.z, 0.3, i.place.w) + side * (bulge - leans.x) + float3(0.0, leans.y, 0.0));
     half3 tint = lerp(half3(0.95, 0.94, 0.9), lerp(half3(0.95, 0.85, 0.6), half3(1.06, 0.78, 0.34), saturate(hung - 0.35 + 0.4 * stirs.x)), peat);
-    float lit = lerp(0.28 + 0.85 * lumps, 0.95, single) * (1.0 - 0.45 * crossed);
+    float lit = lerp(0.28 + 0.85 * lumps, 0.95, single) * (1.0 - 0.45 * crossed) * lerp(1.0, 0.5 + 0.62 * rope, saturate(hung * 1.4 - 0.6));
     half3 white = lit * tint * (sky * (0.55 + 0.45 * n.y) + sunlight * (0.05 + 0.5 * saturate(0.2 + 0.8 * dot(n, sun))));
     float through = max(dot(view, sun), 0.0);
     white += tint * sunlight * (through * through * through * through * (0.9 - 0.45 * rope));
@@ -113,5 +137,7 @@ half4 TornWater(Varyings i)
     }
     return half4(c * a_, a_);
 }
+
+#endif
 
 #endif

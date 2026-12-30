@@ -38,7 +38,9 @@ function made(old) {
 
 function keeps(folder, old) {
   mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, 'fall.glsl'), drawn([old ? '_RIVER_FALL' : '_RIVER_TORN'], old ? ['_RIVER_TORN'] : ['_RIVER_FALL']));
+  writeFileSync(join(folder, 'fall.glsl'), drawn([old ? '_RIVER_FALL' : '_RIVER_TORN'], old ? ['_RIVER_TORN', '_RIVER_POOL'] : ['_RIVER_FALL', '_RIVER_POOL']));
+  const pooled = readFileSync(join(shaders, 'RiverWater.shader'), 'utf8').includes('_RIVER_POOL');
+  if (!old && pooled) writeFileSync(join(folder, 'pool.glsl'), drawn(['_RIVER_POOL'], ['_RIVER_FALL', '_RIVER_TORN']));
   const now = join(build, 'now');
   for (const n of Names) {
     const v = readFileSync(join(now, `${n}.bin`)), t = readFileSync(join(now, `${n}-tris.bin`)), short = Uint16Array.from(new Int32Array(t.buffer, t.byteOffset, t.length / 4));
@@ -62,7 +64,7 @@ export function make() {
   if (name) cpSync(join(build, 'round-now'), join(here, 'rounds', name), { recursive: true });
   const order = JSON.parse(readFileSync(join(here, 'rounds/order.json'), 'utf8')), rounds = Object.fromEntries(order.filter((r) => existsSync(join(here, 'rounds', r.name))).map((r) => [r.name, { ...kept(join(here, 'rounds', r.name)), said: r.said }]));
   if (args.includes('--with-now')) rounds.now = { ...kept(join(build, 'round-now')), said: 'now' };
-  const water = drawn([], ['_RIVER_FALL', '_RIVER_TORN']), page = (f) => readFileSync(join(here, 'page', f), 'utf8');
+  const water = drawn([], ['_RIVER_FALL', '_RIVER_TORN', '_RIVER_POOL']), page = (f) => readFileSync(join(here, 'page', f), 'utf8');
   const photos = JSON.parse(page('photographs.json')).map((p) => ({ ...p, data: readFileSync(join(here, 'page', p.file)).toString('base64') }));
   const text = page('index.html').replace('/*css*/', () => page('page.css')).replace('/*data*/', () => `const rounds = ${JSON.stringify(rounds)}, waterShader = ${JSON.stringify(water)}, photographs = ${JSON.stringify(photos)}, made_on = ${JSON.stringify(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))};`.replaceAll('</', '<\\/')).replace('/*looks*/', () => page('looks.js')).replace('/*main*/', () => page('main.js'));
   writeFileSync(join(out, 'falling-water.html'), text);
