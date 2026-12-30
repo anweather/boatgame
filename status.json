@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T10:54:22-07:00",
+ "at": "2026-12-30T10:55:51-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,11 +78,17 @@
  },
  "workers": 11,
  "ask": {
-  "title": "How should villagers talk?",
-  "line": "Pick one of four",
-  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
+  "title": "Is this the valley's rock?",
+  "line": "I say yes",
+  "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-mix/docs/research/looks/valley-rock-mix"
  },
  "log": [
+  {
+   "title": "Valley rock: best of two",
+   "line": "Your word, please",
+   "at": "2026-12-30T10:43:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-mix/docs/research/looks/valley-rock-mix"
+  },
   {
    "title": "Rocks stand on broad feet",
    "line": "For next build",
@@ -148,12 +154,6 @@
    "line": "PC to time it",
    "at": "2026-12-30T06:37:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/four-slow-places"
-  },
-  {
-   "title": "Sea arch, gulls, a fisher",
-   "line": "For next build",
-   "at": "2026-12-30T06:37:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea-second"
   }
  ]
 }
