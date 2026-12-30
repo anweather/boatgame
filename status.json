@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T00:50:26-07:00",
+ "at": "2026-12-30T00:55:52-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -96,6 +96,18 @@
    "url": "https://github.com/anweather/boatgame/commits/develop"
   },
   {
+   "title": "Rivers and brooks as one",
+   "line": "Built, untried",
+   "at": "2026-12-30T00:33:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1756"
+  },
+  {
+   "title": "Real people in the cities",
+   "line": "Built, untried",
+   "at": "2026-12-30T00:26:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/people-close"
+  },
+  {
    "title": "Castle island, second pass",
    "line": "Built, untried",
    "at": "2026-12-30T00:04:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Pictures sent",
    "at": "2026-12-29T22:15:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1756"
-  },
-  {
-   "title": "Valley mountains, worn",
-   "line": "Built, untried",
-   "at": "2026-12-29T21:57:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1770"
-  },
-  {
-   "title": "Eight pieces made one",
-   "line": "To the Mac",
-   "at": "2026-12-29T21:41:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/evening-29-december"
   }
  ]
 }
