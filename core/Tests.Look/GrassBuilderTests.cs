@@ -35,6 +35,30 @@ public class GrassBuilderTests
     }
 
     [Test]
+    public void ThePatchIsLaidNearestFirstAndNoneIsLost()
+    {
+        var plan = IslandPlan.Home(1);
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        var colors = new Color32[n * n];
+        for (int k = 0; k < n * n; k++) heights[k] = 5f;
+        var eye = plan.village + new Vector2(30f, 25f);
+        float reach = GrassPlan.Reach;
+        var patch = GrassPlan.Near(plan, heights, colors, n, step, eye, reach);
+        var met = new System.Collections.Generic.HashSet<(int, int, int)>();
+        float ring = (reach + 2f * step) / 64f, before = 0f;
+        for (int t = 0; t < patch.tris.Length; t += 3)
+        {
+            var middle = (patch.verts[patch.tris[t]] + patch.verts[patch.tris[t + 1]] + patch.verts[patch.tris[t + 2]]) / 3f;
+            float away = (new Vector2(middle.x, middle.z) - (eye - plan.centre)).magnitude;
+            Assert.Greater(away, before - ring * 1.01f, "one far off is laid before one near by");
+            before = Mathf.Max(before, away);
+            Assert.IsTrue(met.Add((patch.tris[t], patch.tris[t + 1], patch.tris[t + 2])));
+        }
+        Assert.Greater(met.Count, 300);
+    }
+
+    [Test]
     public void OnlyGroundWhereNoBladeCanGrowIsLeftOut()
     {
         var plan = IslandPlan.Home(1);

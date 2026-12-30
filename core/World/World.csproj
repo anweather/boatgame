@@ -398,6 +398,8 @@
     <Compile Include="$(Game)LandPlan/HomePlanted.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeGardens.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/HedgeGates.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/HedgeRuns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WalkedRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WoodVoices.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IWildWood.cs" Link="Game/%(Filename)%(Extension)" />
@@ -716,6 +718,7 @@
     <Compile Include="$(Game)Sky/SkyParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SkyInPicture.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudsLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/CloudsSpread.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SlowPictures.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EdgeSmoothing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/PictureRungs.cs" Link="Game/%(Filename)%(Extension)" />

@@ -8,7 +8,7 @@ public partial class Sky
 
     public const float Told = 1.7308f, SunLowest = 0.05f, SkyDepthInFog = 3f, ShapeOfLook = 1.5f, CatchUp = 0.5f, WallLow = -4f, WallHigh = 80f, WallBright = 0.72f, WallHazed = 0.5f, GlowReach = 2.5f, GlowWide = 0.08f, GlowLeast = 3f;
     public const float ComingEvery = 1f;
-    const int WallWays = 32, WallWaysAFrame = 2, WallPoints = WallWays * FogWallLook.Between;
+    const int WallWays = 32, WallWaysAFrame = 2, WallWaysASecond = 60, WallPoints = WallWays * FogWallLook.Between;
     static readonly float[] WallSteps = { 80f, 160f, 250f, 350f, 470f, 600f, 750f, 900f, 1050f, 1200f, 1500f, 1900f, 2400f, 3000f, 3700f, Fog.BankSeenFrom };
 
     public Fog.Amounts BankHere { get; private set; }
@@ -78,6 +78,7 @@ public partial class Sky
     readonly float[] wallFar = new float[WallWays], wallThick = new float[WallWays], wallFarShown = new float[WallWays], wallThickShown = new float[WallWays];
     readonly float[] wallHigh = new float[WallWays], wallRagged = new float[WallWays], wallSeen = new float[WallWays], wallReach = new float[WallWays];
     int wallNext;
+    float wallOwed;
     bool wallAny, fogComing;
     float nextComing;
 
@@ -130,7 +131,8 @@ public partial class Sky
         {
             var pace = Pace.Settings;
             double now = Pace.WeatherNow;
-            for (int n = 0; n < WallWaysAFrame; n++, wallNext = (wallNext + 1) % WallWays)
+            wallOwed = Mathf.Min(WallWaysAFrame, wallOwed + (GameClock.FramesFixed ? WallWaysAFrame : GameClock.FrameTookSeconds * WallWaysASecond));
+            for (; wallOwed >= 1f; wallOwed--, wallNext = (wallNext + 1) % WallWays)
                 Sample(wallNext, at, now, pace);
         }
         else

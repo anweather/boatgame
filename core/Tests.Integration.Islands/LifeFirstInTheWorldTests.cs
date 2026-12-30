@@ -80,6 +80,58 @@ public sealed class LifeFirstInTheWorldTests
     }
 
     [Test]
+    public void ItsHedgesStopAWalkerAndLeaveTheWaysOpen()
+    {
+        var planted = new PlantedIsland();
+        IslandPlantsHanded.Living(planted, now.shape.lived, now.plan);
+        var thorns = IslandPlanting.Stands(planted, now.shape.lived.stood).Where(s => s.Hedge).Select(s => new PlantedPiece { kind = s.kind, hedge = true, at = new Vector3(s.at.x, now.shape.Height(s.at) - s.sunk, s.at.y), size = s.size, stem = s.stem }).ToList();
+        var hedges = HedgeRuns.Of(thorns);
+        float clear = HedgeRuns.Half + SolidTrunks.Room;
+        var ways = now.plan.streets.Select(s => (s.name, line: s.way.points.Select(p => new Vector2(p.x, p.z)).ToList())).Concat(now.shape.lived.tracks.Select(t => ("a track", t.line))).ToList();
+        int shut = ways.Sum(w => Enumerable.Range(1, w.line.Count - 1).Sum(k => Enumerable.Range(0, 20).Count(i => hedges.Off(Vector2.Lerp(w.line[k - 1], w.line[k], i / 20f)) < clear)));
+        var (lost, size) = ShutIn(hedges, clear, ways.SelectMany(w => w.line).ToList());
+        var apart = hedges.runs.GroupBy(r => Mathf.RoundToInt((r.b - r.a).magnitude * 5f) / 5f).OrderBy(g => g.Key).Select(g => $"{g.Key:0.0} m {g.Count()}");
+        TestContext.Out?.WriteLine($"{thorns.Count} thorns, {hedges.runs.Count} runs: {string.Join(", ", apart)}; {shut} places of the ways shut; {lost.Count} rounds nobody comes into: {string.Join(" ", lost.Select(l => $"{l.at.x:0},{l.at.y:0} {l.cells * size * size:0} m2"))}");
+        Assert.That(shut, Is.Zero);
+        Assert.That(lost.Where(l => l.cells * size * size > 30f), Is.Empty);
+    }
+
+    static (System.Collections.Generic.List<(Vector2 at, int cells)> lost, float size) ShutIn(HedgeRuns hedges, float clear, System.Collections.Generic.List<Vector2> from)
+    {
+        const float size = 0.4f, round = 6f;
+        var least = hedges.runs.Aggregate(hedges.runs[0].a, (a, r) => Vector2.Min(a, Vector2.Min(r.a, r.b))) - Vector2.one * round;
+        var most = hedges.runs.Aggregate(hedges.runs[0].a, (a, r) => Vector2.Max(a, Vector2.Max(r.a, r.b))) + Vector2.one * round;
+        int wide = Mathf.CeilToInt((most.x - least.x) / size), high = Mathf.CeilToInt((most.y - least.y) / size);
+        var been = new bool[wide * high];
+        for (int c = 0; c < been.Length; c++) been[c] = hedges.Off(least + new Vector2(c % wide, c / wide) * size) < clear;
+        int Fill(int start)
+        {
+            var next = new System.Collections.Generic.Stack<int>();
+            next.Push(start);
+            been[start] = true;
+            int cells = 0;
+            while (next.Count > 0)
+            {
+                int c = next.Pop();
+                cells++;
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int x = c % wide + dx, y = c / wide + dy, to = y * wide + x;
+                    if (x < 0 || y < 0 || x >= wide || y >= high || been[to]) continue;
+                    been[to] = true;
+                    next.Push(to);
+                }
+            }
+            return cells;
+        }
+        Fill(0);
+        var lost = new System.Collections.Generic.List<(Vector2, int)>();
+        for (int c = 0; c < been.Length; c++)
+            if (!been[c]) lost.Add((least + new Vector2(c % wide, c / wide) * size, Fill(c)));
+        return (lost, size);
+    }
+
+    [Test]
     public void TheWallsDrawNoMoreThanTheyDid()
     {
         int before = Dearest(was), after = Dearest(now);

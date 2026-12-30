@@ -7,7 +7,7 @@ Shader "Boat/Hull Mask"
 {
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "Queue" = "Geometry+5" "RenderPipeline" = "UniversalPipeline" }
+        Tags { "RenderType" = "Opaque" "Queue" = "AlphaTest+35" "RenderPipeline" = "UniversalPipeline" }
 
         Pass
         {
