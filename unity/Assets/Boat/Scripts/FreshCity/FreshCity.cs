@@ -16,7 +16,7 @@ public sealed class FreshCity
 
     public FreshCity(IslandShape shape, Vector2 weatherFrom, int seed, CityRecipe recipe, bool lifeFirst)
     {
-        shape.recipe.folded = recipe.land.body && lifeFirst;
+        shape.recipe.Fold(lifeFirst);
         land = new FreshLand(shape, weatherFrom, recipe);
         read = new LandRead(land, lifeFirst);
         districts = new Districts(read);

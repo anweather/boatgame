@@ -131,7 +131,7 @@ public static class SleepingBody
 
     public static Vector2[] BackOn(IslandRecipe asked) => Array.ConvertAll(Array.FindAll(Spine, b => b.x > Brow.x), b => OnTheIsland(asked, b));
 
-    public static float Height(IslandRecipe asked, Vector2 p) => Mathf.Max(-asked.deep, Hide(OnTheBody(asked, p), asked.folded) * High(asked));
+    public static float Height(IslandRecipe asked, Vector2 p) => Mathf.Max(-asked.deep, Hide(OnTheBody(asked, p), asked.Folded) * High(asked));
 
     public static float Inland(IslandRecipe asked, Vector2 p) => shores.Value.At(OnTheBody(asked, p)) * Long(asked);
 
@@ -173,7 +173,7 @@ public static class SleepingBody
         float patch = 0.5f + 0.5f * TestGround.Noise(b.x / 5.5f, b.y / 5.5f, 8536), fine = 0.5f + 0.5f * TestGround.Noise(b.x / 1.3f, b.y / 1.3f, 8534);
         float warm = EasedShare.Smooth((Warmth(asked, p) - WarmFrom) / WarmOver);
         var hide = Color.Lerp(Color.Lerp(Deep, Pale, 0.65f * patch + 0.35f * fine), Warm, 0.4f * warm);
-        return asked.folded ? SleepingFolds.Weathered(hide, b) : Color.Lerp(hide, Crease, Drawn(b));
+        return asked.Folded ? SleepingFolds.Weathered(hide, b) : Color.Lerp(hide, Crease, Drawn(b));
     }
 
     static float Drawn(Vector2 b)

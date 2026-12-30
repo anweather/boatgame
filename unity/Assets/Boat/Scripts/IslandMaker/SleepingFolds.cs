@@ -2,10 +2,10 @@ using System;
 using UnityEngine;
 using static SleepingBody;
 
-// The folds of the ground on the body that sleeps (#1794, brief 570), metres deep and wide and shaped in the height alone, so that the sun and what grows in them draw them and nothing else does. They were laid out from one place, the palm of its hand (Palm), and stretched from there over the land: from the palm they lie together as a brow, a shut lid, a long mouth and a cheek, and from the sea they are a raised beach, a ledge and gullies like any headland's. A body has them when its island had its life before its city (IslandRecipe.folded); without it the ground is what it was.
+// The folds of the ground on the body that sleeps (#1794, brief 570), metres deep and wide and shaped in the height alone, so that the sun and what grows in them draw them and nothing else does. They were laid out from one place, the palm of its hand (Palm), and stretched from there over the land: from the palm they lie together as a brow, a shut lid, a long mouth and a cheek, and from the sea they are a raised beach, a ledge and gullies like any headland's. A body has them when its island had its life before its city (IslandRecipe.Folded); without it the ground is what it was.
 public static class SleepingFolds
 {
-    public static readonly Vector2 Palm = new(289f, 144f), SeenFromThePalm = new(118f, 240f);
+    public static readonly Vector2 Palm = new(289f, 144f), SeenFromThePalm = new(118f, 240f), HeadTo = new(158f, 254f);
 
     public readonly struct Fold
     {
@@ -48,13 +48,13 @@ public static class SleepingFolds
         new(-3f, 2.6f, new(145f, 236f), new(152f, 235f), new(160f, 237f), new(169f, 242.5f)),
         new(-4.8f, 3f, new(48f, 230.5f), new(62f, 229f), new(80f, 228f), new(100f, 226.6f), new(118f, 223.8f), new(130f, 223.2f), new(138f, 224.4f), new(144f, 227.4f)),
         new(-2.2f, 2.2f, new(146f, 228.6f), new(149.5f, 226.6f), new(151.5f, 223.8f)),
-        new(-3f, 2.8f, new(170f, 226f), new(176f, 244f), new(180f, 264f), new(181f, 286f), new(180f, 312f), new(176f, 340f)),
-        new(-2.6f, 2.5f, new(183f, 224f), new(189f, 242f), new(193f, 262f), new(194f, 278f)),
-        new(-2.4f, 2.4f, new(159f, 226f), new(164f, 242f), new(168f, 262f)),
-        new(-2f, 2.4f, new(306f, 192f), new(303f, 210f), new(306f, 226f), new(314f, 238f)),
-        new(-2.2f, 2.6f, new(404f, 214f), new(399f, 236f), new(402f, 254f), new(412f, 268f)),
-        new(-1.6f, 2.2f, new(478f, 224f), new(488f, 240f), new(502f, 258f), new(520f, 274f)),
-        new(-1.4f, 2.2f, new(490f, 204f), new(504f, 216f), new(522f, 226f), new(544f, 230f)),
+        new(-3f, 2.8f, new(170f, 226f), new(175f, 242f), new(177f, 254f)),
+        new(-2.6f, 2.5f, new(183f, 224f), new(188f, 240f), new(190f, 250f)),
+        new(-2.4f, 2.4f, new(159f, 226f), new(163f, 240f), new(165f, 250f)),
+        new(-0.9f, 2.4f, new(306f, 192f), new(303f, 210f), new(306f, 226f), new(314f, 238f)),
+        new(-1f, 2.6f, new(404f, 214f), new(399f, 236f), new(402f, 254f), new(412f, 268f)),
+        new(-0.8f, 2.2f, new(478f, 224f), new(488f, 240f), new(502f, 258f), new(520f, 274f)),
+        new(-0.7f, 2.2f, new(490f, 204f), new(504f, 216f), new(522f, 226f), new(544f, 230f)),
     };
 
     static readonly Swell Hood = new(131f, 240f, 13f, 4.4f, 4.6f);
@@ -83,9 +83,11 @@ public static class SleepingFolds
 
     static float Rim(Vector2 b) => b.x > ManeFrom ? 0f : Ridge(Lines[0].line, new Vector2(b.x, b.y - RimOver), RimHalf);
 
+    public static bool OnTheHead(IslandRecipe asked, Vector2 p) => asked.Folded && OnTheBody(asked, p) is var b && b.x < HeadTo.x && b.y < HeadTo.y;
+
     public static bool Holds(IslandRecipe asked, Vector2 p)
     {
-        if (!asked.folded) return false;
+        if (!asked.Folded) return false;
         var b = OnTheBody(asked, p);
         float broken = TestGround.Noise(b.x / 6f, b.y / 6f, 8541);
         return b.x < ManeFrom ? Rim(b) > 0.5f + 0.25f * broken : At(b) + 1.1f * broken < -HoldsFrom;
@@ -95,7 +97,7 @@ public static class SleepingFolds
 
     public static bool KeptLow(IslandRecipe asked, Vector2 p)
     {
-        if (!asked.folded) return false;
+        if (!asked.Folded) return false;
         Vector2 off = OnTheBody(asked, p) - Palm, way = (SeenFromThePalm - Palm).normalized;
         float along = Vector2.Dot(off, way), aside = Mathf.Abs(off.x * way.y - off.y * way.x);
         return off.magnitude < LowRound || along > 0f && along < LowOut && aside < LowRound * 0.6f + LowSpread * along;

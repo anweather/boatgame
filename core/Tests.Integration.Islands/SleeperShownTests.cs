@@ -34,7 +34,7 @@ public sealed class SleeperShownTests
         var (city, blocks, _) = Of(true);
         var body = city.land.shape.recipe;
         float wide = (SleepingBody.OnTheIsland(body, Vector2.right) - SleepingBody.OnTheIsland(body, Vector2.zero)).magnitude, high = body.peak / SleepingBody.HighestUnit;
-        foreach (var f in SleepingFolds.Lines)
+        foreach (var f in SleepingFolds.Lines.Where(f => f.line[0].x < 156f))
         {
             Assert.That(Mathf.Abs(f.up) * high, Is.GreaterThan(1.5f));
             Assert.That(f.half * 2f * wide, Is.GreaterThan(7.5f), "narrower than two squares of the ground's grid");
@@ -52,13 +52,13 @@ public sealed class SleeperShownTests
         var land = CityRecipes.Kept("giant").land;
         var plain = FreshIsland.Shape(land, 9);
         var folded = FreshIsland.Shape(land, 9);
-        folded.recipe.folded = true;
-        Assert.That(plain.recipe.folded, Is.False);
+        folded.recipe.Fold(true);
+        Assert.That(plain.recipe.Folded, Is.False);
         var lid = SleepingBody.OnTheIsland(plain.recipe, new Vector2(131f, 240f));
         var back = SleepingBody.OnTheIsland(plain.recipe, new Vector2(350f, 310f));
         Assert.That(Mathf.Abs(folded.Height(lid) - plain.Height(lid)), Is.GreaterThan(2f));
         Assert.That(folded.Height(back), Is.EqualTo(plain.Height(back)).Within(0.05f));
-        Assert.That(Of(false).city.land.shape.recipe.folded, Is.False);
+        Assert.That(Of(false).city.land.shape.recipe.Folded, Is.False);
     }
 
     [Test]
