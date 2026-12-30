@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T04:56:20-07:00",
+ "at": "2026-12-30T05:20:19-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Quicker second visits",
+   "line": "Built, untried",
+   "at": "2026-12-30T05:12:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/kept-on-disk"
+  },
+  {
+   "title": "Valley: beach, river, meadow",
+   "line": "Rock goes on",
+   "at": "2026-12-30T04:59:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-last-tenth"
+  },
+  {
    "title": "Lamps for the last boat",
    "line": "Try the page",
    "at": "2026-12-30T04:55:00-07:00",
@@ -138,22 +150,10 @@
    "url": "https://github.com/anweather/boatgame/tree/stack/clean-modules"
   },
   {
-   "title": "The river valley, whole",
-   "line": "Built, untried",
-   "at": "2026-12-30T01:59:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1770"
-  },
-  {
    "title": "Woods darken at dusk",
    "line": "Built, untried",
    "at": "2026-12-30T01:48:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/woods-at-dusk"
-  },
-  {
-   "title": "Islands stand sooner",
-   "line": "Built, untried",
-   "at": "2026-12-30T01:47:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/stands-sooner"
   }
  ]
 }
