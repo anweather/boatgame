@@ -765,6 +765,7 @@
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/ShelfTalk.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/ThreeHours.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownCall.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                   Module="talk" />
@@ -2541,6 +2542,7 @@
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/HeapShared.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/HomeFar.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/HomeFinds.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/HomePlaceRecipes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/HutInside.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                      Module="land" />
@@ -2554,6 +2556,7 @@
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseSizes.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/OurShelf.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Pails.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/PartInHands.cs"                                  Module="land" />
@@ -2608,6 +2611,9 @@
     <GameModuleFile Include="$(Game)Land/SandShelter.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SandcastleAim.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                               Module="land" />
+    <GameModuleFile Include="$(Game)Land/ShelfBook.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/ShelfKept.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/ShelfWall.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Shocked.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/ShrineShape.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SmokehousePlan.cs"                               Module="land" />
@@ -2956,6 +2962,11 @@
     <GameModuleFile Include="$(Game)City/Game/PotTold.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PrintSum.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ReadWhileNear.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfAtHome.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfRules.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfThings.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfVisits.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ShelfWords.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShoreLine.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SingersAlive.cs"                            Module="city" />

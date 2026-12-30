@@ -82,6 +82,7 @@ public static class Program
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         var found = PlaceList.Find(key);
         if (TrailsToViews.On && found != null) TrailScene.LayTheSail(found);
+        if (WallScene.Asked != null && key == HomeVillageMade.Key) WallScene.Builds(found);
         return found;
     }
 
@@ -215,6 +216,7 @@ public static class Program
             ask.rope.things.AddRange(laid.things);
             ask.rope.people.AddRange(laid.people);
         }
+        if (WallScene.Asked != null && key == HomeVillageMade.Key) (ask.rope ??= new RopePictured.Drawn()).things.AddRange(WallScene.Things());
         ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);

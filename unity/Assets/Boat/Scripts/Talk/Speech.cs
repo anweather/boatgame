@@ -33,6 +33,9 @@ public enum TalkKind
     Wonders,
     Settles,
     Knows,
+    AsksOfTheWall,
+    WrongOfTheWall,
+    WondersAtTheWall,
 }
 
 public enum TalkSign
@@ -176,6 +179,9 @@ public static class Speech
     public static TalkLine Settles(Person p, int number, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Settles, KnownHere.Two.Answer, number, now, s);
 
     public static TalkLine Knows(Person p, int thing, double now, TalkSettings s) => OfASentAsk(p, TalkKind.Knows, KnownHere.Two.Found, thing, now, s);
+
+    public static TalkLine OfTheWall(Person p, TalkKind kind, int about, double now, TalkSettings s) =>
+        OfASentAsk(p, kind, kind switch { TalkKind.AsksOfTheWall => KnownHere.Wall.Question, TalkKind.WrongOfTheWall => KnownHere.Wall.Mistaken, _ => KnownHere.Wall.Lacking }, about, now, s);
 
     static TalkLine OfASentAsk(Person p, TalkKind kind, System.Func<int, string> words, int place, double now, TalkSettings s) => words?.Invoke(place) is { } said ? new TalkLine { kind = kind, who = p, moment = s.Moment(now), about = place, words = said } : null;
 

@@ -35,6 +35,16 @@ public class VillagePeople : MonoBehaviour
 
     public static System.Action<int, string> Says { get; private set; }
 
+    ShelfKept.InHand? HandOf(int person)
+    {
+        if (person < 0 || person >= now.Count || !now[person].seen) return null;
+        var n = now[person];
+        var ahead = Quaternion.Euler(0f, n.turn, 0f);
+        bool whole = bodiesNear.TryGetValue(person, out var body) && wasWhole.Contains(person);
+        var one = made.alive.life.people[person];
+        return new ShelfKept.InHand(whole ? body.Palm.at : n.at + Vector3.up * VillageTalking.HandUp + ahead * Vector3.forward * VillageTalking.HandAhead, n.at + Vector3.up * one.frame.height * 0.96f, n.turn);
+    }
+
     protected virtual bool IsHome => GetType() == typeof(VillagePeople);
 
     protected virtual bool Weathers => true;
@@ -199,7 +209,7 @@ public class VillagePeople : MonoBehaviour
 
     protected IReadOnlyList<LiveNow> Everyone => now;
 
-    protected virtual int Stamp => 0;
+    protected virtual int Stamp => IsHome && ShelfKept.Now.book?.Invoke() is { } wall ? wall.Stamp : 0;
 
     protected virtual float Late(LiveVillage village, float t, int days) => t;
 
@@ -559,6 +569,7 @@ public class VillagePeople : MonoBehaviour
         }
         if (IsHome)
         {
+            if (OurShelf.On) ShelfKept.Now.hand = gone ? null : HandOf;
             Home = gone ? default : (made.alive, t);
             Says = made.talk == null || gone ? null : (who, words) => made.talk.Aside(who, words, t, eye);
         }

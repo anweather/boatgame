@@ -169,6 +169,7 @@ public class SaveGameTests
                 if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
                 if (version >= 38) l.Add("gotAt", GotAt + i);
                 if (version >= 46) l.Add("wet", i == 1);
+                if (version >= 52) l.Add("takenUp", TakenUp);
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -237,6 +238,7 @@ public class SaveGameTests
         if (version >= 49) n.Add("bridges", TheBridges);
         if (version >= 50) n.Add("seaLion", TheSeaLion);
         if (version >= 51) n.Add("hens", TheHens);
+        if (version >= 52) n.Add("wall", TheWall);
         return Text(n);
     }
 
@@ -299,7 +301,7 @@ public class SaveGameTests
         if (version >= 6)
         {
             for (int i = 0; i < LooseKinds.Length; i++)
-                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0, wet = version >= 46 && i == 1 });
+                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0, wet = version >= 46 && i == 1, takenUp = version >= 52 ? TakenUp : "" });
             e.pulls.Add(new FlaxPull { island = Island, stand = 3, at = PulledAt });
         }
         if (version >= 7)
@@ -404,6 +406,7 @@ public class SaveGameTests
         if (version >= 49) e.bridges = TheBridges;
         if (version >= 50) e.seaLion = TheSeaLion;
         if (version >= 51) e.hens = TheHens;
+        if (version >= 52) e.wall = TheWall;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -479,7 +482,7 @@ public class SaveGameTests
     const string TheNewHome = "rising1;0;-1;5000:-1;6200.25:4,7400:1";
 
     const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
-    const string TheHens = "1 2 0 1 1000.5 1240.1", TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
+    const string TheWall = "1 9 2 40.5 1 0 -1 -1 -1 -1", TakenUp = "3 1 9000 -40 mangrove me", TheHens = "1 2 0 1 1000.5 1240.1", TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
@@ -492,11 +495,15 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion|hens)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion|hens|wall|takenUp)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         StringAssert.DoesNotContain("wings", plain);
         StringAssert.DoesNotContain("between", plain);
         StringAssert.DoesNotContain("seaLion", plain);
         StringAssert.DoesNotContain("hens", plain);
+        StringAssert.DoesNotContain("wall", plain);
+        StringAssert.DoesNotContain("takenUp", Json.Write(new SaveGame { world = 5.0, loose = { new LooseSaved { kind = 13 } } }));
+        Assert.AreEqual(TheWall, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, wall = TheWall }), Json, out _).wall);
+        Assert.AreEqual(TakenUp, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, loose = { new LooseSaved { kind = 13, takenUp = TakenUp } } }), Json, out _).loose[0].takenUp);
         Assert.AreEqual(TheHens, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, hens = TheHens }), Json, out _).hens);
         Assert.AreEqual(TheSeaLion, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, seaLion = TheSeaLion }), Json, out _).seaLion);
         Assert.AreEqual(TheWings, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, wings = TheWings }), Json, out _).wings);

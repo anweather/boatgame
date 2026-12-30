@@ -21,7 +21,7 @@ public class Loose : MonoBehaviour
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp || IsBlueKite || IsSaltCake || IsMark || IsPail;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp || IsBlueKite || IsSaltCake || IsMark || IsPail || IsHomeFind;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind is LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail;
     public bool IsFound => FoundThings.Is(Kind);
@@ -41,6 +41,10 @@ public class Loose : MonoBehaviour
     public bool IsLamp => Kind == LooseKind.Lamp;
     public bool IsBlueKite => Kind == LooseKind.BlueKite;
     public bool IsSaltCake => Kind == LooseKind.SaltCake;
+    public bool IsHomeFind => HomeFinds.Is(Kind);
+    public float Mark { get; set; }
+    public string From { get; set; } = "";
+    public (Vector3 at, Quaternion turn)? OnTheWall { get; set; }
     public bool IsMarkPole => Kind == LooseKind.MarkPole;
     public bool IsMarkStone => Kind == LooseKind.MarkStone;
     public bool IsMark => IsMarkPole || IsMarkStone;

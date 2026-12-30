@@ -855,6 +855,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillagePlainPartsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/BeachFireTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/EmberPotTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/ShelfWallTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/SeaLionTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/SeaLionRocksTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/RoostCircleTests.cs" Project="life" />
@@ -873,6 +874,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legendshown/TracksShownTests.cs" Project="legendshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/UnicornTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/UnicornGroundTests.cs" Project="integration.islands" Why="the unicorn's ground (legend, legendshown) on a made island (islandmaker) planted, raised and let go (land)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShelfAtHomeTests.cs" Project="integration.islands" Why="the crew's wall (land) in the home village (islandmaker) on the home island (landplan) and what its people (talk, people) do before it, as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/PackRushTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurIsleTests.cs" Project="legend" />
@@ -1338,6 +1340,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BrooksTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StreamsOnOrdinaryIslandsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StemIsleTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ShelfTalkTests.cs" Project="islandmaker" />
   </ItemGroup>
 
   <ItemGroup>

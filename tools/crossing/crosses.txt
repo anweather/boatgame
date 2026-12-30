@@ -363,6 +363,11 @@ City/Game/Peak/RopeLines.cs
 City/Game/Peak/RopeShapes.cs
 City/Game/Peak/RopeSpeaks.cs
 City/Game/PotTold.cs
+City/Game/ShelfAtHome.cs
+City/Game/ShelfRules.cs
+City/Game/ShelfThings.cs
+City/Game/ShelfVisits.cs
+City/Game/ShelfWords.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
@@ -1401,6 +1406,7 @@ Land/FoundThings.cs
 Land/GamePostPlan.cs
 Land/Haul.cs
 Land/HeapShared.cs
+Land/HomeFinds.cs
 Land/HomePlaceRecipes.cs
 Land/HutInside.cs
 Land/HutPlan.cs
@@ -1414,6 +1420,7 @@ Land/LidLampShape.cs
 Land/LooseGrips.cs
 Land/LooseSizes.cs
 Land/Moulds.cs
+Land/OurShelf.cs
 Land/Pails.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
@@ -1435,6 +1442,9 @@ Land/SandPatchPlan.cs
 Land/SandShelter.cs
 Land/SandcastleAim.cs
 Land/SandcastleBook.cs
+Land/ShelfBook.cs
+Land/ShelfKept.cs
+Land/ShelfWall.cs
 Land/Shocked.cs
 Land/ShrineShape.cs
 Land/SmokehousePlan.cs
@@ -2340,6 +2350,7 @@ Talk/Needs.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
+Talk/ShelfTalk.cs
 Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs

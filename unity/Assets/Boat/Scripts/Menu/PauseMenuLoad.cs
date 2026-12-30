@@ -157,6 +157,7 @@ public partial class PauseMenu
         Shared.Between.loaded = save.between;
         SeaLionKept.Now.loaded = save.seaLion;
         HensKept.Now.loaded = save.hens;
+        ShelfKept.Now.loaded = save.wall;
         FairPlace.Opened();
         ShoresKept.Loaded = save.shores;
         FarTownsKept.Loaded = save.farTowns;

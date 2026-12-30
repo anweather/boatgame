@@ -34,6 +34,7 @@ public static class LooseSizes
         LooseKind.Bucket or LooseKind.Basket or LooseKind.Egg => Pails.Length(kind),
         LooseKind.MarkPole => LeadingMarks.PoleLong,
         LooseKind.MarkStone => LeadingMarks.StoneWide,
+        _ when HomeFinds.Is(kind) => HomeFinds.Length(kind),
         _ when FoundThings.Is(kind) => FoundThings.Size(kind).length,
         _ => Flax.BundleLength,
     };
@@ -55,6 +56,9 @@ public static class LooseSizes
         LooseKind.SaltCake => (0f, CarriedParts.SaltHigh * 0.5f),
         LooseKind.Bucket or LooseKind.Basket => (Pails.Lies(kind) * 2f, Pails.Length(kind) * 0.5f),
         LooseKind.Egg => (0f, Pails.EggWide * 0.5f),
+        LooseKind.Hat => (HomeFinds.HatHigh, HomeFinds.HatWide * 0.48f),
+        LooseKind.BrokenMast => (HomeFinds.MastLong, HomeFinds.MastThick * 0.5f),
+        LooseKind.ShoreStone => (HomeFinds.StoneLong * 0.6f, HomeFinds.StoneHigh * 0.5f),
         LooseKind.MarkPole => (LeadingMarks.PoleLong, LeadingMarks.PoleThick * 0.5f),
         LooseKind.MarkStone => (LeadingMarks.StoneHigh * 0.5f, LeadingMarks.StoneWide * 0.4f),
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => (FoundThings.Size(kind).length * 0.8f, FoundThings.Size(kind).thick * 0.5f),
