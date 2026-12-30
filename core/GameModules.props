@@ -592,6 +592,7 @@
     <GameModuleFile Include="$(Game)Goals/Untold.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageGift.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                                Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/WhyThere.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardQuote.cs"                                   Module="goals" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/WayCost.cs"                 Module="people" />
@@ -1901,12 +1902,15 @@
     <GameModuleFile Include="$(Game)Legend/Shown/Plain/TreadSquare.cs"                    Module="legendshown" />
     <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                               Module="citykind" />
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                       Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartAsked.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartCanvas.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartCloth.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartCoast.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartCrew.cs"                                   Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartCrewSaved.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartFarSigns.cs"                               Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartInPlay.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartIslands.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartJoined.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLeads.cs"                                  Module="chart" />
@@ -1914,6 +1918,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartLines.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLostMarks.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartNames.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartOutline.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartRim.cs"                                    Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartRoom.cs"                                   Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                                  Module="chart" />
@@ -1923,12 +1928,14 @@
     <GameModuleFile Include="$(Game)Chart/ChartWhirl.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/KnownInSight.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/SheetBox.cs"                                    Module="chart" />
+    <GameModuleFile Include="$(Game)Asks/AskMarks.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/BroughtPlaces.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/BroughtThings.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/ChartTells.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CoinsLaid.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewBook.cs"                                     Module="asks" />
@@ -1947,8 +1954,12 @@
     <GameModuleFile Include="$(Game)Asks/Parcels.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/PurseThings.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/RaftEarned.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/SendsOut.cs"                                     Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/SentOut.cs"                                      Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/SentSea.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ShipCity.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/SlipPay.cs"                                      Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/TokenPlace.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradeDeed.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradePlaces.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradeThings.cs"                                  Module="asks" />

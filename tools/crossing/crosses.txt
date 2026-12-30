@@ -6,6 +6,7 @@ Air/GreatShadowNumbers.cs
 Air/LowHaze.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
+Asks/AskMarks.cs
 Asks/AskToken.cs
 Asks/BroughtPlaces.cs
 Asks/BroughtThings.cs
@@ -26,8 +27,10 @@ Asks/NextShore.cs
 Asks/OpenHand.cs
 Asks/Parcels.cs
 Asks/RaftEarned.cs
+Asks/SendsOut.cs
 Asks/ShipCity.cs
 Asks/SlipPay.cs
+Asks/TokenPlace.cs
 Asks/TradePlaces.cs
 Asks/VillageAsks.cs
 Between/BetweenSaid.cs
@@ -139,15 +142,18 @@ Chances/ChanceMoment.cs
 Chances/ChancesInPlay.cs
 Chances/FreakWaves.cs
 Chances/HeldGlow.cs
+Chart/ChartAsked.cs
 Chart/ChartCanvas.cs
 Chart/ChartCloth.cs
 Chart/ChartFarSigns.cs
+Chart/ChartInPlay.cs
 Chart/ChartIslands.cs
 Chart/ChartLeads.cs
 Chart/ChartLettering.cs
 Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
 Chart/ChartNames.cs
+Chart/ChartOutline.cs
 Chart/ChartRim.cs
 Chart/ChartRoom.cs
 Chart/ChartSettings.cs
@@ -464,6 +470,7 @@ Goals/Trader.cs
 Goals/Untold.cs
 Goals/VillageGift.cs
 Goals/VillageWorks.cs
+Goals/WhyThere.cs
 Goals/YardQuote.cs
 HulkCity/HulkBerths.cs
 HulkCity/HulkCity.cs

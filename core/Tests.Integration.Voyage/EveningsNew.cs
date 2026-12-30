@@ -13,6 +13,7 @@ public sealed class EveningsNew
 
     readonly Dictionary<(NewKind, string), double> first = new();
     readonly List<Vector2> crossed = new();
+    readonly List<(double at, double seconds, bool known)> marked = new();
     readonly SortedDictionary<int, double> sailed = new(), again = new();
     readonly Dictionary<(Vector2Int, Vector2Int), bool> ways = new();
     public int crossedAgain, inAnotherLight, inAnotherWind;
@@ -25,6 +26,10 @@ public sealed class EveningsNew
     public double? When(NewKind kind, string what) => first.TryGetValue((kind, what), out double at) ? at : null;
 
     public int Count(NewKind kind, int half) => first.Count(f => f.Key.Item1 == kind && (int)(f.Value / HalfHour) == half);
+
+    public double SailedIn(double from, double to) => marked.Where(m => m.at > from && m.at <= to).Sum(m => m.seconds);
+
+    public double AgainIn(double from, double to) => marked.Where(m => m.known && m.at > from && m.at <= to).Sum(m => m.seconds);
 
     public double Sailed(int half) => sailed.GetValueOrDefault(half) / 60.0;
 
@@ -43,6 +48,7 @@ public sealed class EveningsNew
             int half = (int)((left + seconds * (k + 0.5) / marks) / HalfHour);
             sailed[half] = sailed.GetValueOrDefault(half) + seconds / marks;
             if (known) again[half] = again.GetValueOrDefault(half) + seconds / marks;
+            marked.Add((left + seconds * (k + 0.5) / marks, seconds / marks, known));
             crossed.Add(at);
         }
     }

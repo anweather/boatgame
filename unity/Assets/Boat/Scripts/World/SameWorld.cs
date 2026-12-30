@@ -29,6 +29,7 @@ public static class SameWorld
         new("city-houses-whole", "seven cities' houses in their own shape"),
         new("home-planted", "home's own woods"),
         new("trade", "the asks and the stall"),
+        new("asks-that-send", "the asks to go and see an island"),
         new("near-isle", "the near isle and its village"),
         new("near-village-made", "the near village made again"), new("valley-coast", "the valley isle's bays and capes"),
         new("island-homes", "the farms and villages on the other islands"),

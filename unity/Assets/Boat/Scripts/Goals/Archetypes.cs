@@ -182,12 +182,17 @@ public sealed class FerryAsk : Archetype
 
 public sealed class FindAsk : Archetype
 {
-    public override string Id => "find";
+    public const string Kind = "find";
+    public override string Id => Kind;
 
     public override Ask Make(AskSeed s, IAskWorld w)
     {
         int it = Elsewhere(s, w, 1, p => !w.Sighted(p));
-        if (it < 0) return null;
+        return it < 0 ? null : Of(s, w, it);
+    }
+
+    public Ask Of(AskSeed s, IAskWorld w, int it)
+    {
         var a = New(s, "The birds fly home that way at dusk. Find where they go.", Trip(s, w, s.place, it) * 2);
         a.steps.Add(S(DeedKind.Sighted, AskStep.AnyThing, it, 1));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
@@ -199,14 +204,20 @@ public sealed class FindAsk : Archetype
 
 public sealed class ChartAsk : Archetype
 {
-    public override string Id => "chart";
+    public const string Kind = "chart";
+    public const int Half = 50, Whole = 100;
+    public override string Id => Kind;
 
     public override Ask Make(AskSeed s, IAskWorld w)
     {
         int it = Elsewhere(s, w, 1, p => w.Sighted(p) && !w.Charted(p));
         if (it < 0) return null;
-        int share = s.U(2) < 0.5f ? 50 : 100;
-        var a = New(s, share == 100 ? "Draw me all of its shore, every cove." : "Draw me its shore, enough to find the landing.", Trip(s, w, s.place, it) + share);
+        return Of(s, w, it, s.U(2) < 0.5f ? Half : Whole);
+    }
+
+    public Ask Of(AskSeed s, IAskWorld w, int it, int share)
+    {
+        var a = New(s, share == Whole ? "Draw me all of its shore, every cove." : "Draw me its shore, enough to find the landing.", Trip(s, w, s.place, it) + share);
         a.steps.Add(S(DeedKind.Charted, AskStep.AnyThing, it, share));
         a.steps.Add(S(DeedKind.Gave, "chart", s.place, 1));
         a.reward.unlock = $"chart copies of {it}";

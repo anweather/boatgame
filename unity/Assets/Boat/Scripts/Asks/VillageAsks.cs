@@ -61,19 +61,26 @@ public sealed class VillageAsks
         if (crew.still && place == HomeSea.Home) return true;
         if (crew.eachToAnotherShore)
         {
-            terms.sends = shore => shore == HomeSea.Home || place == HomeSea.Home && shore == crew.shore.today;
+            terms.sends = shore => shore == HomeSea.Home || place == HomeSea.Home && shore == crew.shore.today && !(Sending is { } sends && sends.OnlyToSee);
             terms.mostOf["catch"] = crew.jobs == 0 ? FirstFish : MostFish;
             terms.ways = shore => place == HomeSea.Home ? crew.shore.Ways(shore) : 1;
             terms.stock = good => place == HomeSea.Home && !crew.shore.Asked(good) ? int.MaxValue : 0;
         }
         board.AddRange(Laid());
+        if (Sending is { } sending) board.AddRange(sending.Laid(day, Covers));
         return true;
     }
+
+    SendsOut Sending => place == HomeSea.Home && crew.eachToAnotherShore && crew.jobs > 0 ? crew.sending : null;
 
     List<Ask> Laid()
     {
         var laid = AskBoard.For(crew.worldSeed, place, day, crew.sea, AskBoard.Slots, crew.pace, terms);
-        foreach (var a in laid) HungAsk.GivingIsAll(a);
+        foreach (var a in laid)
+        {
+            HungAsk.GivingIsAll(a);
+            Sending?.Names(a);
+        }
         return laid;
     }
 
@@ -118,9 +125,9 @@ public sealed class VillageAsks
 
     bool NewWay => crew.eachToAnotherShore && place == HomeSea.Home && crew.shore.today != NextShore.None && crew.shore.Ways(crew.shore.today) > 1;
 
-    bool FromTheReserve(Ask ask) => crew.eachToAnotherShore && place == HomeSea.Home && crew.shore.OverTheWater(ask.steps[ask.steps.Count - 1].what);
+    bool FromTheReserve(Ask ask) => crew.eachToAnotherShore && place == HomeSea.Home && (SendsOut.Is(ask) || crew.shore.OverTheWater(ask.steps[ask.steps.Count - 1].what));
 
-    bool MustHave(Ask ask) => Parcels.Is(ask) || ask.archetype == FetchAsk.Kind && Village.Stock(ask.steps[ask.steps.Count - 1].what) == 0;
+    bool MustHave(Ask ask) => Parcels.Is(ask) || SendsOut.Is(ask) || ask.archetype == FetchAsk.Kind && Village.Stock(ask.steps[ask.steps.Count - 1].what) == 0;
 
     public int Owing
     {

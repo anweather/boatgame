@@ -46,6 +46,7 @@ public sealed partial class PlayedVoyage
         if (yard.city == null) Fault("no city of this world builds ships");
         places = PlayedSea.PlacesOf(seed);
         near = HomeSea.Of(places);
+        LaysTheFarSea();
         nuts = Coconuts.Lying(sea.home, seed).Count;
         folk = new Folk(TalkTowns.Home(sea.home));
         Begins("the raft");

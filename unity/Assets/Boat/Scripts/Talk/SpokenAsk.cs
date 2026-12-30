@@ -55,7 +55,7 @@ public sealed class SpokenAsk
             case "ferry":
                 return $"me taken across to {To(s1) ?? "the next island"}";
             case "find":
-                return $"where the birds go at dusk found, out past {Where(town, s0.where, a)}";
+                return "where the birds go at dusk found";
             case "chart":
                 return s0.need >= 100 ? $"the shore of {Where(town, s0.where, a)} drawn, every cove" : $"the shore of {Where(town, s0.where, a)} drawn as far as its landing";
             case "catch":
