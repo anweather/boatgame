@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T12:31:19-07:00",
+ "at": "2026-12-30T12:55:20-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Waterfalls tear into threads",
+   "line": "Build after next",
+   "at": "2026-12-30T12:55:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/cliff-feet/docs/research/looks/cliff-feet"
+  },
+  {
    "title": "A small web game begins",
    "line": "Join by a link",
    "at": "2026-12-30T12:31:00-07:00",
@@ -148,12 +154,6 @@
    "line": "For next build",
    "at": "2026-12-30T09:24:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/bugfix/two-friends-hunt"
-  },
-  {
-   "title": "Valley rock starts over",
-   "line": "No columns",
-   "at": "2026-12-30T08:34:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock"
   }
  ]
 }
