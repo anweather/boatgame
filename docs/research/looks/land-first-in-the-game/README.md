@@ -70,7 +70,7 @@ Each picture is the same eye twice in the game: left before, right after. They a
 - [The bone city's market](mended/bone-market1.jpg): hides, bone and floor are painted.
 - [The giant's tree](mended/giant-great-house.jpg) has leaves and no balls; [its lamps](mended/giant-evening-market1.jpg) are warm.
 - [The ship city's sky](mended/hulks-quay.jpg): smoke, no balls.
-- [The mushroom city's caps from afar](mended/caps-quay-end.jpg): half of every far cap was missing.
+- The mushroom city's caps from afar (its picture was not kept): half of every far cap was missing.
 
 ## The build the user got, 28 December in the evening
 

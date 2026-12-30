@@ -1,10 +1,11 @@
 // The lamp's page, two tabs of it in the stand-in room with a line that holds each message up by as much as a tenth of a second: every wink arrives, each as long as it was made to a tenth of a second, and the round begins with a point of light and no errors. Run: node --test tools/lamp-page/page.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { noBrowser } from '../lib/playwright-here.mjs';
 import { opened } from '../walk-page/look.mjs';
 import { made } from './make.mjs';
 
-test('a friend sees every wink as long as it was', { timeout: 60000 }, async () => {
+test('a friend sees every wink as long as it was', { skip: noBrowser(), timeout: 60000 }, async () => {
   const { pages, said, close } = await opened(made(), '', { size: [320, 180], tabs: 2, standin: { rate: 30, lost: 0.1, late: 0.1 } }), long = [0.3, 0.4, 0.3, 0.4, 1.2, 0.5, 0.15, 0.3, 0.7];
   try {
     for (const p of pages) {

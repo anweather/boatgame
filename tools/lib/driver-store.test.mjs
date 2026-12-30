@@ -43,8 +43,10 @@ test('with an older one aside nothing is begun, and it is put back by hand besid
   assert.equal(restoreLeft(kept), 'none is aside');
 });
 
+const fell = 'throw new Error("fell")', toldToStop = 'process.on("SIGTERM", () => process.exit(130)); process.kill(process.pid, "SIGTERM"); setTimeout(() => {}, 5000)', windowsStopsWithoutAWord = process.platform === 'win32';
+
 test('a tool that falls over or is told to stop puts it back', (t) => {
-  for (const end of ['throw new Error("fell")', 'process.on("SIGTERM", () => process.exit(130)); process.kill(process.pid, "SIGTERM"); setTimeout(() => {}, 5000)']) {
+  for (const end of windowsStopsWithoutAWord ? [fell] : [fell, toldToStop]) {
     const kept = made(t), code = `import { driverStore } from ${JSON.stringify(new URL('./driver-store.mjs', import.meta.url).href)}; driverStore(${JSON.stringify(kept)}).empty(); ${end}`;
     assert.notEqual(spawnSync(process.execPath, ['--input-type=module', '-e', code]).status, 0);
     assert.equal(lies(kept), 'the player\'s');
