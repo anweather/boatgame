@@ -6,7 +6,7 @@ using static PersonThings;
 public static class ThingsInTown
 {
     public const int Most = 60;
-    const float Lifted = 0.05f, StaffTall = 1.55f, HayRakeLong = 1.5f, TeethLong = 0.085f;
+    const float Lifted = 0.05f, StaffTall = 1.55f, HayRakeLong = 1.5f, TeethLong = 0.085f, PaddleTall = 1.62f;
 
     public static bool HasAFoot(PersonThing t) => t is PersonThing.Rake or PersonThing.Crook or PersonThing.Staff or PersonThing.LampStaff or PersonThing.Paddle;
 
@@ -76,7 +76,8 @@ public static class ThingsInTown
         if (a.hands == HandJob.Staff)
         {
             var palm = PersonThings.Palm(p, 1, 0.018f);
-            return (new Vector3(palm.x, a.posture == Posture.Go ? Lifted : 0f, palm.z), Quaternion.identity);
+            float foot = a.posture == Posture.Go ? Lifted : 0f;
+            return t == PersonThing.Paddle ? (new Vector3(palm.x, foot + PaddleTall * k, palm.z), PersonTurns.About(Vector3.right, Mathf.PI)) : (new Vector3(palm.x, foot, palm.z), Quaternion.identity);
         }
         if (a.hands == HandJob.Pail) return (PersonThings.Palm(p, 1, 0.012f), t == PersonThing.Tool ? PersonThings.InFist(p, 1) : Quaternion.identity);
         if (a.move == "CarryOnShoulder")

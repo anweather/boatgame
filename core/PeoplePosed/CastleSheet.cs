@@ -13,8 +13,9 @@ public static class CastleSheet
         (CastleRole.Man, "sweeping"), (CastleRole.Woman, "talking, standing"), (CastleRole.Child, "hailing, standing"), (CastleRole.Smith, "hammering"), (CastleRole.Woman, CastleFolk.Walking), (CastleRole.Noble, "listening, standing"),
     };
 
-    public static int Write(string folder, string to)
+    public static int Write(string folder, string to, string how = "near")
     {
+        var lighter = new LighterFolk(File.ReadAllBytes(Path.Combine(CityFolkPosed.Root, "unity", "Assets", "Resources", LighterFolk.File + ".bytes")));
         var rows = new PeopleRows(File.ReadAllText(Path.Combine(folder, "people.txt")), "");
         var frames = PersonFrame.Read(File.ReadAllText(Path.Combine(folder, "bodies.txt")));
         var acting = new PersonActing(Program.Moves());
@@ -24,7 +25,7 @@ public static class CastleSheet
             var (role, act) = twelve[i];
             var (row, hat) = CastleCast.Row(rows, new CastlePerson { role = role, act = act }, i * 3 + 1);
             var person = rows.All[row];
-            var shape = new PersonShape(person.model, File.ReadAllBytes(Path.Combine(folder, "Near", person.model + ".bytes")));
+            var shape = how == "less" ? lighter.Of(person.model).Value.less : new PersonShape(person.model, File.ReadAllBytes(Path.Combine(folder, how == "far" ? "Far" : "Near", person.model + ".bytes")));
             var a = PersonActs.Of(act);
             var pose = acting.Lay(new PersonPose(frames[person.model]), a, a.once ? 0.5f * acting.SecondsOf(a) : 0.2f * i);
             var moved = (Vector3[])shape.points.Clone();
@@ -32,7 +33,7 @@ public static class CastleSheet
             var laid = shape.Laid(pose, moved);
             var normals = shape.CornerNormals(laid);
             var colours = rows.Squares(person, shape);
-            var foot = new Vector3((i % 6 - 2.5f) * 0.95f + (i / 6) * 0.45f - 0.22f, i / 6 * 0.42f + 0.015f, i / 6 * 1.15f);
+            var foot = new Vector3((i % 6 - 2.5f) * 0.95f + (i / 6) * 0.45f - 0.22f, i / 6 * 0.42f + (how == "far" ? 0.015f : lighter.SoleOf(person.model)), i / 6 * 1.15f);
             var by = Quaternion.LookRotation(new Vector3(0.35f * Mathf.Sin(i * 2.4f), 0f, -1f));
             for (int c = 0; c < shape.corners.Length; c++)
                 if (hat || shape.parts[c / 3] is not (PersonPiece.Hat or PersonPiece.Band)) corners.Add((foot + by * laid[shape.corners[c]], by * normals[c], colours[shape.squares[c / 3]]));

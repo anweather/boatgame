@@ -34,7 +34,7 @@ public sealed class TownDressed : MonoBehaviour
             one.drawn = CityFolkDrawn.Kept(city, true);
         }
         if (one.parts.ContainsKey(part)) return one;
-        one.parts[part] = (part.transform.parent != null ? part.transform.parent : part.transform, standing);
+        one.parts[part] = (part is TownFolkShown && part.transform.parent != null ? part.transform.parent : part.transform, standing);
         one.changed++;
         return one;
     }

@@ -70,9 +70,37 @@ public static class CitySheet
         }
     }
 
+    const string Faces = "face";
+    const float FaceEvery = 0.12f;
+
+    static int Talking(CityWardrobe w, int moment, string to)
+    {
+        const double began = 39.0;
+        var listens = new FolkFace(61);
+        int shut = Enumerable.Range(0, 1200).First(i => listens.Step(began + i / 60.0, false).x > 0.9f && i > 60);
+        double world = began + shut / 60.0 + (moment - 3) * FaceEvery;
+        var two = new[] { (w.builds.FindIndex(b => b.age == PersonAge.Grown), 1), (w.builds.FindLastIndex(b => b.age == PersonAge.Grown), 3) }.Select((c, i) => new FolkAsked { who = 60 + i, at = new Vector3(i * 0.62f - 0.31f, 0f, 0f), heading = new Vector2(i == 0 ? 0.3f : -0.3f, -1f), tall = 1.7f, age = PersonAge.Grown, stance = CityStance.Standing, keeps = true, act = PersonActs.Of(i == 0 ? "talking, standing" : "listening, standing"), cut = new FolkCut(c.Item1, c.Item2) }).ToList();
+        var now = new List<FolkNow>();
+        new CityFolk(w).Now(two, world, new Vector3(0f, 1.6f, 9f), now);
+        var posed = new CityFolkPosed(w);
+        var corners = new List<(Vector3 at, Vector3 way, Color32 colour)>();
+        foreach (var f in now)
+        {
+            var face = new FolkFace(f.who);
+            var last = Vector3.zero;
+            for (int i = 0; began + i / 60.0 <= world + 1e-6; i++) last = face.Step(began + i / 60.0, f.now.act.speaks);
+            posed.Lay(f, FolkLevel.Near, (a, n, c) => corners.Add((a, n, c)), last + new Vector3(1e-6f, 0f, 0f));
+            Console.WriteLine($"  {w.builds[f.build].outfit}: lids {last.x:0.00}, open {last.y:0.00}, round {last.z:0.00}");
+        }
+        Kept(to, corners);
+        Console.WriteLine($"{w.city} face: {corners.Count / 3} triangles, {corners.Count / 6} each");
+        return 0;
+    }
+
     public static int Write(string city, string how, string to)
     {
         var w = new CityWardrobe(File.ReadAllBytes(CityFolkPosed.Kept(city)));
+        if (how.StartsWith(Faces)) return Talking(w, int.Parse(how.Substring(Faces.Length)), to);
         var asked = Twelve(w);
         var corners = new List<(Vector3 at, Vector3 way, Color32 colour)>();
         int counted;

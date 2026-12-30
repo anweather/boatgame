@@ -50,9 +50,11 @@ public static class TownDress
         _ => walks ? CityStance.Walking : CityStance.Standing,
     };
 
-    public static FolkAsked Asked(PlacePerson p, MadePlace place, bool walks, int who)
+    public static FolkAsked Asked(PlacePerson p, MadePlace place, bool walks, int who) => Asked(p, place.wears, walks, who);
+
+    public static FolkAsked Asked(PlacePerson p, Func<PlacePerson, (string outfit, string act)> wears, bool walks, int who)
     {
-        var (outfit, act) = place.wears != null ? place.wears(p) : default;
+        var (outfit, act) = wears != null ? wears(p) : default;
         bool seated = act != null && !walks ? PersonActs.Of(act).Seated : p.pose is PlacePose.Sit or PlacePose.Swing or PlacePose.Mend, standsWith = !walks && p.pose is PlacePose.Carry or PlacePose.Sack or PlacePose.Pole;
         float down = seated ? Seat : p.pose == PlacePose.Swim ? Treads * p.tall / PlacePerson.Grown : 0f, a = p.turn * Mathf.Deg2Rad;
         return new FolkAsked
@@ -63,6 +65,8 @@ public static class TownDress
     }
 
     static Color32? Tone(Color? cloth) => cloth is { } c ? (Color32)c : null;
+
+    public static float Tall(bool child, int number) => child ? Mathf.Lerp(0.98f, 1.25f, Seeded.Unit(number, 5669)) : Mathf.Lerp(1.58f, 1.8f, Seeded.Unit(number, 5669));
 
     public static PersonAct Spoken(bool givesAHand) => givesAHand ? offers : talks;
 

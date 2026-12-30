@@ -228,4 +228,68 @@ public class PeopleAliveTests
         Assert.Greater(first.Count(f => f.stand != WorkStand.None), 20);
         Assert.IsTrue(Now(w, all.ConvertAll(p => { p.cramped = true; return p; }), default).All(f => f.stand == WorkStand.None));
     }
+
+    static string Assets => Path.Combine(PeopleFiles.Shipped(), "..", "..");
+
+    static LighterFolk Lighter => new(File.ReadAllBytes(Path.Combine(Assets, "Resources", LighterFolk.File + ".bytes")));
+
+    static IEnumerable<(string name, string far, string whole, PersonFrame frame)> InVillagesAndTheCastle()
+    {
+        string castle = Path.Combine(Assets, "Resources", "CastleFolk");
+        foreach (var (far, whole, bodies) in new[] { (PeopleFiles.Shipped("Crowd"), PeopleFiles.Shipped("Whole"), PeopleFiles.Shipped("bodies.txt")), (Path.Combine(castle, "Far"), Path.Combine(castle, "Near"), Path.Combine(castle, "bodies.txt")) })
+        {
+            var frames = PersonFrame.Read(File.ReadAllText(bodies));
+            foreach (string path in Directory.GetFiles(far, "*.bytes")) yield return (Path.GetFileNameWithoutExtension(path), path, Path.Combine(whole, Path.GetFileName(path)), frames[Path.GetFileNameWithoutExtension(path)]);
+        }
+    }
+
+    [Test]
+    public void AVillagerAndTheCastlesPeopleHaveALightFigureInTheirOwnColours()
+    {
+        var lighter = Lighter;
+        foreach (var (name, far, _, _) in InVillagesAndTheCastle())
+        {
+            var two = lighter.Of(name);
+            Assert.IsNotNull(two, name + ": pack again with peopleposed less");
+            Assert.LessOrEqual(two.Value.less.Triangles, CityWardrobe.Less, name);
+            Assert.LessOrEqual(two.Value.afar.Triangles, 48, name);
+            var own = new PersonShape(name, File.ReadAllBytes(far));
+            Assert.Greater(own.Triangles, 3 * two.Value.less.Triangles, name);
+            foreach (var part in new[] { PersonPiece.Skin, PersonPiece.Upper }) Assert.IsTrue(two.Value.less.parts.Contains(part) || !own.parts.Contains(part), name + " lost its " + part);
+        }
+    }
+
+    [Test]
+    public void TheirBootsStandOnTheGround()
+    {
+        var lighter = Lighter;
+        var moves = Of("chalk").moves;
+        foreach (var (name, _, whole, frame) in InVillagesAndTheCastle())
+        {
+            var shape = new PersonShape(name, File.ReadAllBytes(whole));
+            var acting = new PersonActing(moves);
+            var pose = new PersonPose(frame);
+            acting.Lay(pose, PersonActs.Of("listening, standing"), 0f);
+            Assert.That(shape.Laid(pose, shape.points).Min(p => p.y) + lighter.SoleOf(name), Is.InRange(-0.008f, 0.012f), name);
+        }
+    }
+
+    [Test]
+    public void TheLighterFiguresShareThePictureOfColours()
+    {
+        var lighter = Lighter;
+        var rows = new PeopleRows(File.ReadAllText(PeopleFiles.Shipped("people.txt")), "");
+        var some = rows.All.Take(12).ToList();
+        foreach (string model in some.Select(p => p.model).Distinct())
+        {
+            var shape = PeopleFiles.Shape(model);
+            var two = lighter.Of(model).Value;
+            var packed = new CrowdPacked(shape, rows, some, true, two.less, two.afar);
+            Assert.AreEqual(shape.painted.Count + two.less.painted.Count + two.afar.painted.Count, packed.wide);
+            Assert.AreEqual(packed.wide * packed.high, packed.colours.Length);
+            Assert.IsTrue(packed.lighter.All(l => l.painted.All(uv => uv.x is > 0f and < 1f)));
+            int v = 0, square = (int)(packed.lighter[0].painted[v].x * packed.wide);
+            Assert.AreEqual(rows.Squares(some[packed.wearers[0]], two.less)[packed.lighter[0].mesh.squares[v]], packed.colours[square]);
+        }
+    }
 }

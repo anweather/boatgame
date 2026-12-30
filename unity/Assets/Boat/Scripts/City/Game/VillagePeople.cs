@@ -168,7 +168,8 @@ public class VillagePeople : MonoBehaviour
     {
         string people = rows.text, pictures = parts.text;
         (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
-        return Task.Run(() => new PeopleRead(people, pictures, m, c, w));
+        byte[] lighter = CityWardrobe.On && Resources.Load<TextAsset>(LighterFolk.File) is { } kept ? kept.bytes : null;
+        return Task.Run(() => new PeopleRead(people, pictures, m, c, w, lighter));
     }
 
     static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonMoves moves, IEnumerable<PersonAct> acts)
@@ -298,7 +299,7 @@ public class VillagePeople : MonoBehaviour
     static Made Packed(bool undrawn, bool wet, Made o)
     {
         var people = o.alive.life.people;
-        if (undrawn) o.packed = CrowdPacked.All(o.files.far, o.rows, people.ConvertAll(p => p.row), wet);
+        if (undrawn) o.packed = CrowdPacked.All(o.files.far, o.rows, people.ConvertAll(p => p.row), wet, o.files.lighter);
         foreach (var p in people)
             if (!VillagerMeshes.Has(p.row.model)) VillagerMeshes.Pack(o.files.Whole(p.row.model), p.frame);
         return o;
@@ -584,6 +585,12 @@ public class VillagePeople : MonoBehaviour
         global::Living.Laid(living);
     }
 
+    LiveNow OnTheirSoles(LivePerson p, LiveNow n)
+    {
+        if (n.seen && made.files.lighter is { } lighter && n.act.posture is Posture.Stand or Posture.Go or Posture.Own) n.at += Vector3.up * lighter.SoleOf(p.row.model);
+        return n;
+    }
+
     LiveNow NowOf(LivePerson p, float t, Vector3 eye)
     {
         var n = made.talk != null ? made.talk.Now(p.index, t, eye) : made.alive.life.Now(p, made.sings != null ? made.sings.shown.Own(p.index, t) : t);
@@ -604,7 +611,7 @@ public class VillagePeople : MonoBehaviour
     void Baked(int i, LivePerson who, bool hat, bool low, bool sleeps)
     {
         shownBaked++;
-        drawn.Person(i, now[i], hat, !sleeps && metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades));
+        drawn.Person(i, now[i], hat, !sleeps && metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades), metres[i]);
         if (now[i].act.thing == PersonThing.None || metres[i] >= ThingsTo) return;
         if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(who.frame);
         drawn.Things(now[i], made.acting.Lay(pose, now[i].act, now[i].actTime, now[i].seat));
@@ -639,7 +646,7 @@ public class VillagePeople : MonoBehaviour
         abed.Clear();
         foreach (var p in people)
         {
-            var n = May(p.index, t, eye) ? NowOf(p, t, eye) : default;
+            var n = May(p.index, t, eye) ? OnTheirSoles(p, NowOf(p, t, eye)) : default;
             Sees(p.index, n);
             (made.herd as VillageBeasts)?.Seen(p.index, ref n, t);
             made.beasts?.Sees(n);

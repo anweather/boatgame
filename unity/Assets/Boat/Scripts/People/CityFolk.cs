@@ -109,7 +109,7 @@ public sealed class CityFolk
         return new FolkNow
         {
             who = p.who, build = s.outfit.build, look = s.outfit.look, size = size, stand = stand,
-            cloaked = !roofed && weather.Cloaked(p.who), hooded = hooded, hat = !hooded && !(s.outfit.bare && !build.loaded) && CityActs.HasHat(build, act),
+            cloaked = !roofed && weather.Cloaked(p.who), hooded = hooded, hat = !hooded && act.posture != Posture.Lying && !(s.outfit.bare && !build.loaded) && CityActs.HasHat(build, act),
             now = new LiveNow { seen = true, at = feet + (p.tipped is { } leant ? leant * Vector3.up : Vector3.up) * (build.sole * size), turn = turn, tipped = p.tipped ?? default, act = act, actTime = time, was = s.was, wasTime = s.wasTime, share = share, seat = seat, wasSeat = seat, walks = goes, pace = p.pace, speaks = act.speaks, looks = goes || act.atWork ? null : Toward(p, way, eye) },
         };
     }

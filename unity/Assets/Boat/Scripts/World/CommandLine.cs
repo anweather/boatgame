@@ -76,7 +76,7 @@ public static class CommandLine
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
-        new("-city-clothes", "people", "off: the great cities' people are plain figures in one cloth (on: each in the clothes of their city and trade, with what they carry)", "#562"),
+        new("-city-clothes", "people", "off: the people of the cities, the kept towns, the slip and the ship's lines are plain figures (on: each in the clothes of their place and trade, at real work, cloaked in the rain; the villages' and the castle's lighter afar)", "#562"),
         new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning at the end of the way in"),
         new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
