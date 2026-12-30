@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh) the material that has the ground's own word on, the rest the one without. An island with gravel along its streams (GravelFine) hands its map to the shaders while the eye is near, and the cells a stream runs through and its grass wear materials with the streams' word on.
+// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh, which needs the mesh's main-memory copy: without it Unity falls, so InRuns says so as an error and leaves the mesh as it is, #1801) the material that has the ground's own word on, the rest the one without. An island with gravel along its streams (GravelFine) hands its map to the shaders while the eye is near, and the cells a stream runs through and its grass wear materials with the streams' word on.
 public sealed partial class UnderfootStep : RaisingStep
 {
     public sealed partial class Made
@@ -90,8 +90,15 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static readonly List<SubMeshDescriptor> cut = new();
 
-    public static void InRuns(Mesh mesh, IReadOnlyList<UnderfootCells.Run> runs)
+    public const string LetGoAlready = "Error UNDERFOOT a mesh of ground whose main-memory copy was let go is not cut again:";
+
+    public static bool InRuns(Mesh mesh, IReadOnlyList<UnderfootCells.Run> runs)
     {
+        if (!mesh.isReadable)
+        {
+            Debug.LogError($"{LetGoAlready} {mesh.name}");
+            return false;
+        }
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
         var bounds = mesh.bounds;
         int corners = mesh.vertexCount;
@@ -99,6 +106,7 @@ public sealed partial class UnderfootStep : RaisingStep
         foreach (var run in runs) cut.Add(new SubMeshDescriptor(run.first, run.count, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners });
         mesh.SetSubMeshes(cut, quick);
         mesh.bounds = bounds;
+        return true;
     }
 
     static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land)
@@ -106,8 +114,8 @@ public sealed partial class UnderfootStep : RaisingStep
         if (!p.cells.Look(eye, shows, wet)) return;
         looks.Clear();
         foreach (var run in p.cells.Runs) looks.Add(!run.near ? land : run.streams ? StreamsShown.On(NearOf(land)) : NearOf(land));
-        InRuns(p.mesh, p.cells.Runs);
-        p.drawn.SetSharedMaterials(looks);
+        if (InRuns(p.mesh, p.cells.Runs)) p.drawn.SetSharedMaterials(looks);
+        else p.cells = null;
     }
 
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
