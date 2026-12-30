@@ -667,6 +667,7 @@ export class Voyage {
   }
 
   uses(pressed = false) {
+    if (pressed && !this.on) return this.stepsOn();
     if (this.on !== 'raft' || this.climb) return false;
     if (this.pulls) return true;
     if (this.reachable()) return this.pullsOut(), true;
@@ -686,6 +687,23 @@ export class Voyage {
     if (other) this.says(touch ? 'You have the rope: <b>right thumb</b> up lets the sail out, down hauls it in.<br>Two quick taps let go.' : 'You have the rope: <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 9);
     else this.says(touch ? '<b>Left thumb</b> pushes the oar, side to side.<br><b>Right thumb</b> has the rope: up lets the sail out, down hauls it in.<br>Two quick taps let go.' : '<b>A</b> and <b>D</b> push the oar. <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 11, 'hands');
     return true;
+  }
+
+  stepsOn() {
+    if (!this.pose || !this.morning?.whole || this.mates().length >= Most) return false;
+    const { at } = this.page.body(), local = this.pose.in(at), on = Deck$.Kept(flat(local));
+    if (Math.hypot(on.x - local[0], on.y - local[2]) > Deck$.TiedReach || Math.abs(local[1]) > 2.4) return false;
+    this.boards([...at], local);
+    return true;
+  }
+
+  wavesTo(x, y) {
+    const near = [...this.page.together.friends.values()].some((f) => {
+      const [a, b] = f.at ? [this.shownAt([f.at[0], f.at[1] + 1.6, f.at[2]]), this.shownAt(f.at)] : [];
+      return f.at && b[1] - a[1] > 8 && Math.abs(x - a[0]) < Math.max(26, (b[1] - a[1]) * 0.22) && y > a[1] - 20 && y < b[1] + 14;
+    });
+    if (near) this.page.state.waves++;
+    return near;
   }
 
   ashore() {
@@ -771,6 +789,8 @@ export class Voyage {
   }
 
   tapped(x, y, at) {
+    if (!this.on && !this.morning?.carries && this.wavesTo(x, y)) return true;
+    if (!this.on) return this.morning?.asked(), false;
     if (this.on !== 'raft') return false;
     const was = this.tapAt ?? -1e9;
     this.tapAt = at;
@@ -822,7 +842,11 @@ export class Voyage {
   }
 
   onScreen(p) {
-    const { seen } = this.here.drawn, [a, b, c] = this.pose.out(p), w = seen[3] * a + seen[7] * b + seen[11] * c + seen[15];
+    return this.shownAt(this.pose.out(p));
+  }
+
+  shownAt([a, b, c]) {
+    const { seen } = this.here.drawn, w = seen[3] * a + seen[7] * b + seen[11] * c + seen[15];
     return w < 0.05 ? [1e9, 1e9] : [((seen[0] * a + seen[4] * b + seen[8] * c + seen[12]) / w * 0.5 + 0.5) * innerWidth, (0.5 - ((seen[1] * a + seen[5] * b + seen[9] * c + seen[13]) / w) * 0.5) * innerHeight];
   }
 

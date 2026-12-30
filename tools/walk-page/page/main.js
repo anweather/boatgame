@@ -656,8 +656,9 @@ function turnBy(dx, dy, k) {
   state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch - dy * k));
 }
 
+const writes = (e) => !!e.target.closest?.('input:not([type=range], [type=checkbox]), textarea');
 addEventListener('keydown', (e) => {
-  if (!state.walking) return;
+  if (!state.walking || writes(e)) return;
   if (e.code === 'Space' && !e.repeat) jumped = true;
   if (e.code === 'KeyF' && !e.repeat) waves();
   if (e.code === 'KeyC' && !e.repeat) sitsDown();
@@ -673,6 +674,7 @@ $('breath').addEventListener('change', (e) => {
   e.target.blur();
 });
 
+const walksFrom = (x, y) => x < innerWidth / 2 && (innerHeight <= innerWidth || y > innerHeight / 2);
 const fingers = {
   all: new Map(),
   pair: null,
@@ -705,7 +707,7 @@ canvas.addEventListener('pointerdown', (e) => {
       try {
         canvas.requestPointerLock?.()?.catch?.(() => {});
       } catch {}
-  } else if (fingers.down(e) && e.clientX < innerWidth / 2 && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+  } else if (fingers.down(e) && walksFrom(e.clientX, e.clientY) && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
   else if (!state.look) state.look = { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 0 };
   try {
     canvas.setPointerCapture(e.pointerId);

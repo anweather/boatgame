@@ -5,7 +5,7 @@ import { atHour, dayOf, hourOf } from './day.js';
 import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, StrokeLong = 2.4;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Answers = 5, StrokeLong = 2.4;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5];
 const RowSigns = [{ mark: 'oars', ways: 'side up' }, { mark: 'eye', ways: 'side' }];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -224,7 +224,7 @@ export class Morning {
       return 'hand';
     }
     if (this.hand) {
-      if (!this.touch || state.stick || (Mended && t.x >= innerWidth / 2)) return null;
+      if (!this.touch || state.stick || (Mended && !this.walksFrom(t.x, t.y))) return null;
       state.stick = { id: t.id, x0: t.x, y0: t.y, x: t.x, y: t.y };
       return 'hand';
     }
@@ -232,6 +232,20 @@ export class Morning {
     this.hand = { id: t.id, at, x: t.x, y: t.y };
     this.closes = true;
     return taken;
+  }
+
+  walksFrom(x, y) {
+    return x < innerWidth / 2 && (!this.voyage.page.tall() || y > innerHeight / 2);
+  }
+
+  asked() {
+    if (this.whole || !this.afoot || this.carries || !this.up) return;
+    this.answers = this.gone + Answers;
+  }
+
+  next() {
+    const { beach } = this, kind = beach.raft.LogsAllIn ? 2 : 1, eye = this.here().drawn.basis.eye, far = (x) => Math.hypot(x.at.x - eye[0], x.at.z - eye[2]);
+    return beach.things.map((x, i) => ({ x, i })).filter(({ x }) => x.kind === kind && !x.laid && !x.held).sort((a, b) => far(a.x) - far(b.x))[0] ?? null;
   }
 
   onTheLog(at) {
@@ -267,7 +281,7 @@ export class Morning {
       l.far = Math.max(l.far, Math.hypot(x - l.x, y - l.y));
       if (l.far < 14) return true;
       this.letting = null;
-      if (l.x < innerWidth / 2) this.state.stick = { id, x0: l.x, y0: l.y, x, y };
+      if (this.walksFrom(l.x, l.y)) this.state.stick = { id, x0: l.x, y0: l.y, x, y };
       else this.state.look = { id, x, y, far: 99, from: 0 };
       return true;
     }
@@ -411,6 +425,15 @@ export class Morning {
       const eye = this.here().drawn.basis.eye, q = beach.said.slice(i * 9, i * 9 + 3);
       if (beach.said[i * 9 + 7] === 0 && i !== beach.looked && Math.hypot(...q.map((v, k) => v - eye[k])) < SeenFrom) gaps.push(this.screen(q));
     });
+    const next = Mended && !down && !this.carries ? this.next() : null, wanted = next && this.screen([next.x.at.x, next.x.at.y + 0.2, next.x.at.z], true);
+    if (wanted && beach.looked < 0) {
+      if (this.answers > this.gone) this.ring.on(this.kept(wanted), this.touch ? 'finger' : 'mouse');
+      else if (wanted[0] > 0 && wanted[0] < innerWidth) gaps.push(wanted);
+    }
+    if (Mended && this.carries && !beach.lays) {
+      const { site: [sx, sz] } = this.told;
+      this.ring.on(this.kept(this.screen([sx, 0.6, sz], true)), this.touch ? 'puts' : 'plus');
+    }
     this.ring.gaps(gaps);
     if (Mended && !down) this.keepsOut();
   }
@@ -435,7 +458,7 @@ export class Morning {
     if (voyage.works) watched.did('oar');
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
     this.signAt = null;
-    if (this.afoot && !this.home && !this.met) return void this.ring.on(this.boardsAt(), 'steps');
+    if (this.afoot && !this.home && !this.met) return void this.ring.on((this.signAt = this.boardsAt()), 'steps');
     const waits = voyage.castsAt ? voyage.ashore()[0] : null;
     if (waits) return void this.ring.on(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended) && this.kept(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended)), 'hand');
     const calls = voyage.pulls ? null : voyage.calling(), over = calls && this.screen([calls.at[0], calls.at[1] + 1.75, calls.at[2]], Mended);
