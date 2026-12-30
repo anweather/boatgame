@@ -9,7 +9,7 @@ import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
-import { countedShader, saidOf, talliedOf, tallySaid } from './counting.mjs';
+import { countedShader, saidOf, wholeOf, talliedOf, tallySaid } from './counting.mjs';
 import { Lit, lightSaid, litText } from './lit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -162,7 +162,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.layers ? ['--layers'] : []), ...(o.feet ? ['-cliff-feet'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.layers ? ['--layers'] : []), ...(o.feet ? ['-cliff-feet'] : []), ...(o.torn ? ['-torn-falls'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (process.env.BENCH_FEET_COUNT === '1') console.log(told.split('\n').filter((l) => /^(feet|foot|surf|fall)/.test(l)).join('\n'));
   if (String(o.key).startsWith('dirt') || o.beasts || o.gorge || o.city || o.paving || String(o.key).startsWith('hulks')) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
@@ -478,7 +478,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     });
     if (scene.river && !e.far) {
       const wet = { ...eye, _RiverClock: o.clock, unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _GlintLess: scene.river.glintLess ?? 0, _SunDirection: [...sky.sun, 0] };
-      for (const [pass, name] of [['riverwater', 'water'], ...(scene.river.lake ? [['lakewater', 'lake']] : []), [o.feet ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `river-${name}`, count: scene.river[name] } });
+      for (const [pass, name] of [['riverwater', 'water'], ...(scene.river.lake ? [['lakewater', 'lake']] : []), [o.torn ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: !o.count, over: !!o.count, wipe: o.count === pass ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `river-${name}`, count: scene.river[name] } });
     }
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };
@@ -505,7 +505,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (o.light) return scene.eyes.map((e) => ({ eye: e.name, light: lightSaid(seq.read(`${e.shown}.f32`), harmonics) }));
   if (o.count) return scene.eyes.map((e) => {
     const px = seq.read(`${e.shown}.f32`);
-    return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8) };
+    return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8), whole: wholeOf(px) };
   });
   return scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
@@ -529,9 +529,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.exit(0);
     }
     if (what !== 'draw') throw new Error('usage, from the repository\'s root: node tools/ashore-bench/bench.mjs draw <seed> <island key> <folder> [--eyes landing,in100,wood,top,far] [--plants] and more: tools/ashore-bench/README.md');
-    const r = draw(options(args));
+    const o = options(args), r = draw(o);
     for (const p of r.pictures) if (p.light) console.log(`ashore-bench: light at ${p.eye}: ${JSON.stringify(p.light)}`);
-    else if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})`);
+    else if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})${String(o.count).startsWith('river') ? `; laid over each other, ${p.whole.sums.toFixed(1)} sums and ${p.whole.reads.toFixed(2)} reads for every dot of the picture, ${(p.whole.share * 100).toFixed(1)}% of it` : ''}`);
     else if (process.argv.includes('--played')) console.log(saidPlayed(p));
     else console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}, ${p.draws} draws, ${(p.dots / 1000).toFixed(0)}k dots at 1080 lines: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
     for (const p of r.pictures) if (p.tally) console.log(tallySaid(p.eye, p.tally));

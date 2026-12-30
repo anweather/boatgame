@@ -1,6 +1,6 @@
 // A river's water (#1756, RiverWater.cs), clear over stones where it is shallow, green and dark in the pools, blue over a spring's white sand; rippled
 // along its own flow, humped and broken white where it runs quick over stones, boiling under a fall; mirroring the sky and the dark banks at a low
-// look. _RIVER_FALL is the sheet a fall leaves the lip in; _RIVER_TORN the same fall torn into ropes, with its mist (TornFall.hlsl, -cliff-feet).
+// look. _RIVER_FALL is the sheet a fall leaves the lip in; _RIVER_TORN the same fall torn into ropes, with its mist (TornFall.hlsl, -torn-falls).
 Shader "Boat/River Water"
 {
     SubShader
@@ -26,7 +26,11 @@ Shader "Boat/River Water"
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float4 way : TEXCOORD2; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float4 place : TEXCOORD3; float2 froth : TEXCOORD4; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float4 place : TEXCOORD3; float2 froth : TEXCOORD4;
+                #ifdef _RIVER_TORN
+                half3 cloud : TEXCOORD5; half3 clear : TEXCOORD6; half4 sky : TEXCOORD7;
+                #endif
+            };
 
             float _RiverClock, _GlintLess;
             float4 _SunDirection;
@@ -110,6 +114,11 @@ Shader "Boat/River Water"
                 #endif
                 o.place = float4(v.positionOS.xz, v.way.xy);
                 o.froth = v.way.zw;
+                #ifdef _RIVER_TORN
+                o.sky = half4(SampleSH(half3(0, 1, 0)), TornNear(o.world));
+                o.cloud = (half3)PeakClouded(0.0, o.world);
+                o.clear = (half3)PeakClouded(1.0, o.world) - o.cloud;
+                #endif
                 return o;
             }
 
@@ -141,6 +150,11 @@ Shader "Boat/River Water"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                #if defined(_RIVER_TORN)
+                half4 fallen = TornWater(i);
+                [branch] if (fallen.a < 0.004) return 0.0;
+                return half4((half3)AiredByAt(i.cloud + i.clear * i.clear * fallen.rgb / fallen.a, i.world), fallen.a);
+                #else
                 float3 off = i.world - _WorldSpaceCameraPos;
                 float far = length(off);
                 float3 view = off / max(far, 1e-3), sun = normalize(_SunDirection.xyz);
@@ -150,11 +164,7 @@ Shader "Boat/River Water"
                 float lit = light.shadowAttenuation, t = _RiverClock;
                 half3 sky = SampleSH(half3(0, 1, 0)), day = sky + light.color * lit * 0.55;
                 half3 foam = half3(0.8, 0.84, 0.84) * (sky * 0.9 + light.color * lit * 0.5);
-                #if defined(_RIVER_TORN)
-                half4 fallen = TornWater(i, view, sun, sky, light.color * lit);
-                half3 c = fallen.rgb;
-                float a = fallen.a;
-                #elif defined(_RIVER_FALL)
+                #if defined(_RIVER_FALL)
                 float wide = i.more.x, down = i.more.y, edge = i.more.z, rag = i.more.w;
                 float drops = down - t * (2.2 + 1.1 * down);
                 float sway = wide + 0.05 * Noise(float2(wide * 3.0, drops * 0.7)) * down;
@@ -288,6 +298,7 @@ Shader "Boat/River Water"
                 half3 cloud = (half3)PeakClouded(0.0, i.world), clear = (half3)PeakClouded(1.0, i.world) - cloud;
                 half3 seen = (half3)AiredByAt(cloud + clear * clear * c / max(a, 1e-3), i.world);
                 return half4(seen, a);
+                #endif
             }
             ENDHLSL
         }

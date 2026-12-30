@@ -16,7 +16,7 @@ test('each piece has a switch of the game that changes the world for nobody', ()
   const lines = world('CommandLine.cs'), same = world('SameWorld.cs'), host = same.slice(0, same.indexOf('TheHosts'));
   for (const [, flag] of pieces) {
     assert.ok(lines.includes(`new("${flag}"`), flag);
-    assert.ok(same.includes(`"${flag.slice(1)}"`) && !host.includes(`"${flag.slice(1)}"`), flag);
+    assert.ok((same.includes(`"${flag.slice(1)}"`) || lines.includes(`new("${flag}", "measure"`)) && !host.includes(`"${flag.slice(1)}"`), flag);
   }
 });
 

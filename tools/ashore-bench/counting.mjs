@@ -83,6 +83,16 @@ export function countedShader(run, t, folder, name, from = `${name}.frag.spv`, h
   run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(folder, `${name}-counted.${stage}.spv`)], t.env);
 }
 
+export function wholeOf(px) {
+  let sums = 0, reads = 0, dots = 0;
+  for (let at = 0; at < px.length; at += 4) {
+    sums += px[at];
+    reads += px[at + 1];
+    if (px[at] > 0) dots++;
+  }
+  return { share: dots / (px.length / 4), sums: sums / (px.length / 4), reads: reads / (px.length / 4) };
+}
+
 const Fewest = 16;
 
 export function saidOf(px, width, group = 1) {

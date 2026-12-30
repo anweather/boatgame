@@ -503,6 +503,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverWater.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/StreamsFromAfar.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/TornFall.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/TornFallsSwitch.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/ValleyRiver.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />
