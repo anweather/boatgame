@@ -130,7 +130,8 @@ The rest of what is new is on in a build without a word. `-no-island-cache` leav
 
 ```
 dotnet build tools/ashore-bench/Laid/Laid.csproj -c Release
-D="dotnet tools/ashore-bench/Laid/bin/Release/net8.0/ashorelaid.dll"; S="-all-new -land-first -life-first -river-to-follow -gravel-streams -old-land"
+LAID=...   # the folder "dotnet build -c Release tools/ashore-bench/Laid" says it wrote to
+D="dotnet $LAID/ashorelaid.dll"; S="-all-new -land-first -life-first -river-to-follow -gravel-streams -old-land"
 $D stand-steps 1 537460770,537591856,537591872,537329712 $S     # each step, twice; `taskset -c 0` before it for one core
 $D stand-play 1 537591872 come $S                               # the wait in play's own order, and what stood before it
 $D stand-print 1 537591872 --played $S                          # a sum over all of it: the same lines from two builds are the same island
