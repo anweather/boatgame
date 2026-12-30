@@ -1960,7 +1960,6 @@ Sky/StartingWind.cs
 Sky/StormAloft.cs
 Sky/StormOnTheSea.cs
 Sky/StormsAfar.cs
-Sky/StormsAtHome.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/SunsetBlue.cs
