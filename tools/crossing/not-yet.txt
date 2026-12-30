@@ -543,6 +543,7 @@ People/PersonLife.cs
 People/WayGround.cs
 Play/BodyPose.cs
 Play/ChartSheetPlan.cs
+Play/FormList.cs
 Play/FramePhases.cs
 Play/HurryWatch.cs
 Play/LongestFrame.cs

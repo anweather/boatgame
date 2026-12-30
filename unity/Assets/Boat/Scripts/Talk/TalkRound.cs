@@ -249,16 +249,14 @@ public sealed class TalkRound : IRemembersTime
 
     string[] keys;
 
-    public bool NeverTalked
+    public bool NeverTalked => book != null && !EverTalked();
+
+    bool EverTalked()
     {
-        get
-        {
-            if (book == null) return false;
-            keys ??= folk.people.ConvertAll(OwnWords.KeyOf).ToArray();
-            for (int i = 0; i < keys.Length; i++)
-                if (folk.people[i].age != AgeBand.Child && book.DaysTalked(keys[i]) > 0) return false;
-            return true;
-        }
+        keys ??= folk.people.ConvertAll(OwnWords.KeyOf).ToArray();
+        for (int i = 0; i < keys.Length; i++)
+            if (folk.people[i].age != AgeBand.Child && book.DaysTalked(keys[i]) > 0) return true;
+        return false;
     }
 
     void MeetsFirst(IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)

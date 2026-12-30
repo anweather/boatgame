@@ -54,8 +54,10 @@ tools/castle-page/build/
 # the castle bench's runs (tools/castle-bench)
 tools/castle-bench/build/
 
+
 # the weigher of a start
 tools/start-weight/build/
+**/start-weight/obj/
 tools/start-weight/[bo]*/
 
 # written for a build and taken away after it (Editor/BuiltFromKept)

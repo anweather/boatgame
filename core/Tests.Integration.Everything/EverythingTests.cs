@@ -15,6 +15,17 @@ public class EverythingTests
     static string Scripts => Path.Combine(EverythingOn.Root(), "unity/Assets/Boat/Scripts");
 
     [Test]
+    public void TheTourOfTheShadersFormsMeetsEveryPeoplesCity()
+    {
+        var world = EverythingOn.Tell(new IslandWorld());
+        var placed = IslandLayout.All(1, world.HandMade(1));
+        var sites = WorldSites.Make(1, placed);
+        var stood = placed.Where(p => sites.GrantOf(p) == SiteGrant.City).Select(p => sites.ThemeOf(p.key).id);
+        var alone = Regex.Matches(Regex.Match(File.ReadAllText(Path.Combine(EverythingOn.Root(), "tools/lib/firstmet.mjs")), @"sceneCities = \[([^\]]*)\]").Value, @"'(\w+):").Select(m => m.Groups[1].Value);
+        Assert.That(stood.Concat(alone), Is.EquivalentTo(CityThemes.All.Select(t => t.id)), "the first world's by the way round it (CitiesTried), the others in scenes of their own (tools/lib/forms-tour.mjs)");
+    }
+
+    [Test]
     public void TheCastlesStandClearOfEachOtherAndOfEveryOtherIsland()
     {
         var bad = new List<string>();

@@ -258,6 +258,7 @@ CastleTown/CastleWard.cs
 CastleTown/CastleWeight.cs
 CastleTown/CastleWindlass.cs
 CastleTown/InWorld/CastleAtRest.cs
+CastleTown/InWorld/CastleFacesKept.cs
 CastleTown/InWorld/CastleIsleLand.cs
 CastleTown/InWorld/CastleLooks.cs
 CastleTown/InWorld/CastlePaving.cs
@@ -517,6 +518,7 @@ Fire/HearthFlames.cs
 Fire/SmokeOrder.cs
 Frame/FrameTurn.cs
 Frame/HandedOver.cs
+Frame/LeavesWhenDone.cs
 Frame/SeenFrame.cs
 Frame/ShadeThrown.cs
 Frame/SmallLevels.cs
@@ -1398,6 +1400,7 @@ Kit/KitSheet.cs
 Kit/KitShell.cs
 Kit/KitSolid.cs
 Kit/KitWetLooks.cs
+Kit/PaintedMeans.cs
 Kit/RainyTowns.cs
 Kit/RigShapes.cs
 Kit/RockPaint.cs
@@ -1782,6 +1785,7 @@ LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SkinCorner.cs
+LandPlan/SolidSquares.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
@@ -2206,6 +2210,7 @@ Play/TwoHandsOn.cs
 Play/ViewClear.cs
 Play/ViewTilt.cs
 Play/Voyage.cs
+Play/WarmOrder.cs
 Play/WarmPace.cs
 Save/ChafeSaved.cs
 Save/CrewToCome.cs

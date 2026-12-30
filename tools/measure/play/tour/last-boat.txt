@@ -1,0 +1,13 @@
+hour 17.5
+at d:0,-14
+head 261 0
+wait 20
+head 81 0
+wait 5
+hour 19.5
+at d:0,-14
+head 261 0
+wait 90
+head 330 0
+wait 10
+say done

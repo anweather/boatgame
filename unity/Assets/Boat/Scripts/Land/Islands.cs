@@ -50,8 +50,27 @@ public partial class Islands : MonoBehaviour, IGroundHere
 
     public void DropAll()
     {
+        leaving.All();
         foreach (var b in built.Values) Drop(b);
         built.Clear();
+    }
+
+    readonly LeavesWhenDone<RaisedIsland> leaving = new(InHand, OutOfSight, Drop);
+
+    static bool InHand(RaisedIsland b)
+    {
+        if (b.baking is { IsCompleted: false }) return true;
+        foreach (var bake in b.bakes)
+            if (!bake.IsCompleted) return true;
+        foreach (var s in RaisingStep.ByRaise)
+            if (s.InHand(b)) return true;
+        return false;
+    }
+
+    static void OutOfSight(RaisedIsland b)
+    {
+        b.letGo = true;
+        if (b.root != null) b.root.SetActive(false);
     }
 
     void OnEnable()
@@ -72,8 +91,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
             Instance = null;
             IslandPlan.FocusSeed = IslandPlan.AnySeed;
         }
-        foreach (var b in built.Values) Drop(b);
-        built.Clear();
+        DropAll();
     }
 
     void OnValidate()
@@ -95,8 +113,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
             askedAt.Clear();
             nearBy.Clear();
             outlineAsked.Clear();
-            foreach (var b in built.Values) Drop(b);
-            built.Clear();
+            DropAll();
         }
         Look(!Application.isPlaying || GameClock.Scripted);
         GoOnRaising();
@@ -348,6 +365,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
                 }
                 long key = Key(plan);
                 if (built.ContainsKey(key)) continue;
+                leaving.AtOnce(key);
                 built[key] = HomeAhead.Take(plan, seed) ?? new RaisedIsland(plan, seed);
             }
         }
@@ -376,9 +394,12 @@ public partial class Islands : MonoBehaviour, IGroundHere
         }
         foreach (long key in gone)
         {
-            Drop(built[key]);
+            var b = built[key];
             built.Remove(key);
+            if (atOnce) Drop(b);
+            else leaving.Go(key, b);
         }
+        leaving.Look();
         foreach (var s in RaisingStep.ByRaise) s.Looked(this, eyes[0]);
     }
 

@@ -252,6 +252,7 @@ public sealed partial class TownInWorld : MonoBehaviour
     {
         using var cost = Cost.Of("TownInWorld.Update");
         veil.Step(Arriving);
+        if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = veil.Dark >= 1f;
         Edge();
         var eye = Camera.main;
         if (eye == null) return;

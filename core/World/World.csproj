@@ -37,6 +37,7 @@
     <Compile Include="$(Game)CastleTown/InWorld/CastleLooks.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastlePieces.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleAtRest.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleFacesKept.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleRoomLight.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastlePaving.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleFar.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
@@ -103,6 +104,7 @@
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/LeavesWhenDone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TriedAgain.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
@@ -453,6 +455,7 @@
     <Compile Include="$(Game)LandPlan/LooseParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ShadeCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SquaresBoxed.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/SolidSquares.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ShadeSquares.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PictureEnds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FineGround.cs" Link="Game/%(Filename)%(Extension)" />
@@ -755,6 +758,8 @@
     <Compile Include="$(Game)Play/LongestFrame.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ShaderForm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/WarmPace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/WarmOrder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/FormList.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/DriverTexts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/StopLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ArmsAndLegs.cs" Link="Game/%(Filename)%(Extension)" />

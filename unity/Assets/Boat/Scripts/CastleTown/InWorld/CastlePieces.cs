@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. What moves (CastleTurning) is cut apart, each about its own middle, and so is what stands in a room (CastleRoom), with what is there only by day or only by candle by itself. Plain arrays, made on a worker.
+// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. Its faces are kept once and small (CastleFacesKept), and a square is cut at a fineness when it is to be hung (Cut), not all the town at all of them (582). What moves (CastleTurning) is cut apart, each about its own middle, and so is what stands in a room (CastleRoom), with what is there only by day or only by candle by itself. Plain arrays, made on a worker.
 public sealed class CastlePieces
 {
     public const float Wide = 40f;
@@ -23,9 +23,10 @@ public sealed class CastlePieces
         public readonly int x, z;
         public Vector3 low = Vector3.one * 1e9f, high = Vector3.one * -1e9f;
         public readonly List<Skin>[] skins = new List<Skin>[Levels];
-        public readonly List<Vector3> solid = new();
-        public readonly List<int> solidTris = new();
         internal readonly Dictionary<(string, int), Skin>[] byLook = new Dictionary<(string, int), Skin>[Levels];
+        internal CastleFacesKept faces;
+
+        public bool Solid { get; internal set; }
 
         public Square(int x, int z)
         {
@@ -91,11 +92,60 @@ public sealed class CastlePieces
         LowWork.For(0, order.Count, k =>
         {
             var (square, its) = order[k];
-            var many = new Dictionary<(string, int), int>();
-            foreach (int i in its)
-                if (((int)faces[i].seen & (int)CastleSeen.Mid) != 0 && CastleLooks.SeenWell(faces[i].stuff)) many[Key(faces[i])] = many.GetValueOrDefault(Key(faces[i])) + 1;
-            foreach (int i in its) Lay(square, faces[i], looks, many);
+            square.faces = new CastleFacesKept(faces, its);
+            foreach (var f in square.faces.All())
+            {
+                Reach(square, f);
+                square.Solid |= IsSolid(f);
+            }
         });
+    }
+
+    public long Kept
+    {
+        get
+        {
+            long sum = 0;
+            foreach (var s in squares) sum += s.faces.Bytes;
+            return sum;
+        }
+    }
+
+    public List<Skin> Cut(Square of, int level)
+    {
+        var cut = new Square(of.x, of.z);
+        var many = level == Mid ? Many(of) : none;
+        foreach (var f in of.faces.All()) Lay(cut, f, looks, many, level);
+        return cut.skins[level];
+    }
+
+    Dictionary<(string, int), int> Many(Square of)
+    {
+        var many = new Dictionary<(string, int), int>();
+        foreach (var f in of.faces.All())
+            if ((f.seen & CastleSeen.Mid) != 0 && CastleLooks.SeenWell(f.stuff)) many[Key(f)] = many.GetValueOrDefault(Key(f)) + 1;
+        return many;
+    }
+
+    public static Skin Together(IReadOnlyList<Skin> skins)
+    {
+        var one = new Skin();
+        foreach (var skin in skins)
+        {
+            int first = one.at.Count;
+            one.at.AddRange(skin.at);
+            one.ways.AddRange(skin.ways);
+            foreach (int t in skin.tris) one.tris.Add(first + t);
+        }
+        return one;
+    }
+
+    public static (List<Vector3> at, List<int> tris) SolidOf(Square of)
+    {
+        List<Vector3> at = new();
+        List<int> tris = new();
+        foreach (var f in of.faces.All()) Stand(at, tris, f);
+        return (at, tris);
     }
 
     public CastlePieces(IReadOnlyList<CastleFace> faces, CastlePlan plan, bool lit = false) : this(faces, Apart(faces.Count, plan))
@@ -158,26 +208,39 @@ public sealed class CastlePieces
         Lay(into, f, roomLooks, none);
     }
 
-    static void Lay(Square s, in CastleFace f, CastleLooks looks, Dictionary<(string, int), int> many)
+    static void Reach(Square s, in CastleFace f)
     {
-        foreach (var p in new[] { f.a, f.b, f.c, f.d }) (s.low, s.high) = (Vector3.Min(s.low, p), Vector3.Max(s.high, p));
+        (s.low, s.high) = (Vector3.Min(Vector3.Min(s.low, f.a), Vector3.Min(f.b, f.c)), Vector3.Max(Vector3.Max(s.high, f.a), Vector3.Max(f.b, f.c)));
+        (s.low, s.high) = (Vector3.Min(s.low, f.d), Vector3.Max(s.high, f.d));
+    }
+
+    static void Lay(Square s, in CastleFace f, CastleLooks looks, Dictionary<(string, int), int> many, int only = -1)
+    {
+        Reach(s, f);
+        if (only >= 0 && ((int)f.seen >> only & 1) == 0) return;
         string look = CastleLooks.Of(f.stuff);
         var colour = CastleLooks.Worn(f);
         bool painted = look != CastleLooks.Plain;
         for (int level = 0; level < Levels; level++)
         {
-            if (((int)f.seen >> level & 1) == 0) continue;
+            if (((int)f.seen >> level & 1) == 0 || only >= 0 && level != only) continue;
             bool own = painted && (level is Near or Hand || CastleLooks.AtEveryDistance(look) || level == Mid && many.GetValueOrDefault((look, looks.ToneOf(look, colour))) >= FewestInMid);
             var skin = SkinOf(s, level, own ? look : null, own ? looks.ToneOf(look, colour) : 0);
             Put(skin, f, own ? KitGrain.StuffOf(look) : null, CastleLooks.Size(f.stuff), new Vector2((looks.InPalette(colour) + 0.5f) / CastleLooks.Palette, 0.5f));
         }
-        if (!f.solid || (f.seen & CastleWeight.Solid) == 0) return;
-        int first = s.solid.Count;
-        s.solid.Add(f.a);
-        s.solid.Add(f.b);
-        s.solid.Add(f.c);
-        if (!f.triangle) s.solid.Add(f.d);
-        Wound(s.solidTris, first, f);
+    }
+
+    static bool IsSolid(in CastleFace f) => f.solid && (f.seen & CastleWeight.Solid) != 0;
+
+    static void Stand(List<Vector3> at, List<int> tris, in CastleFace f)
+    {
+        if (!IsSolid(f)) return;
+        int first = at.Count;
+        at.Add(f.a);
+        at.Add(f.b);
+        at.Add(f.c);
+        if (!f.triangle) at.Add(f.d);
+        Wound(tris, first, f);
     }
 
     static Skin SkinOf(Square s, int level, string look, int tone)

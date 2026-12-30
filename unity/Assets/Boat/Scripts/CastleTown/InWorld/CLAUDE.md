@@ -21,4 +21,5 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 - **Shaders:** none of its own: every material is the library's or a copy of one with another colour.
 - **Prove a change:** `core/Tests.Castleinworld`, `node tools/check/unity-compile.mjs`; the look only in Unity.
 - **Gotchas:** the town is made on a worker (some 10 s); `Unlaid` keeps the start waiting until it stands. What moves (sails, wheel, bridge leaves, chains, windlasses, arrows) is cut out of the squares and hung by itself (`CastlePieces.moving`, posed by `CastlePosed`). Horses, cows, pigs and cats are still shapes that stand; sheep, dogs and hens are `../Lived/`'s.
+- **What it keeps (brief 582):** `CastleFacesKept`, each face once and small; a square is cut from it when it is to be hung. A near square throws its shade as one shape, laid as depth first too (`../../Land/DepthFirst`). The log: `CASTLE laid ... MB of faces kept`.
 - **Doc:** `docs/research/looks/the-castle-town/README.md`.

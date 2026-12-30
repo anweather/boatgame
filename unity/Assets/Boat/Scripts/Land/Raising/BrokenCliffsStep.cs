@@ -706,6 +706,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         return rock.InHole(local.x, local.z) ? rock.TopAt(local.x, local.z, local.y) : null;
     }
 
+    public override bool InHand(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        foreach (var making in g.making.Values)
+            if (making.baking is { IsCompleted: false }) return true;
+        foreach (var shown in g.shown.Values)
+            if (shown.baking is { IsCompleted: false }) return true;
+        return false;
+    }
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();

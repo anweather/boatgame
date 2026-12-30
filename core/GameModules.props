@@ -77,6 +77,7 @@
     <GameModuleFile Include="$(Game)Frame/DrawsByKind.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/FrameTurn.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/HandedOver.cs"                                  Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/LeavesWhenDone.cs"                              Module="frame" />
     <GameModuleFile Include="$(Game)Frame/MadeApart.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/SeenFrame.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/ShadeThrown.cs"                                 Module="frame" />
@@ -517,6 +518,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinCorner.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SolidSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
@@ -880,6 +882,7 @@
     <GameModuleFile Include="$(Game)Kit/KitThin.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitTogether.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitWetLooks.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/PaintedMeans.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PaintingFile.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PaintingPacked.cs"                                Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                     Module="kit" />
@@ -2131,6 +2134,7 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleWeight.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWindlass.cs"                         Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleAtRest.cs"                   Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFacesKept.cs"                Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />
@@ -3177,6 +3181,7 @@
     <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/FormList.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/FramePhases.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/Grasp.cs"                                        Module="player" />
@@ -3234,6 +3239,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewTilt.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
+    <GameModuleFile Include="$(Game)Play/WarmOrder.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/WarmPace.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)CastleTown/Lived/CastleAlive.cs"                      Module="castlelived" />
     <GameModuleFile Include="$(Game)CastleTown/Lived/CastleCast.cs"                       Module="castlelived" />

@@ -272,6 +272,8 @@ public sealed partial class UnderfootStep : RaisingStep
         g.block.SetFloat(FootLightId, 1f);
     }
 
+    public override bool InHand(RaisedIsland island) => island.Of<Made>().laying is { IsCompleted: false };
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();

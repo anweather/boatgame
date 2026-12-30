@@ -1,4 +1,4 @@
-// A place's whole set of pictures taken again with one command, so every round of a study looks from the same places: reads a list of views (JSON: size, lights by name, views each with its place's key, eye, at, fov, its light or several, and any of a scene's other words) and has the bench draw each, three at a time once the first has built it, as <name>.jpg in the folder (<name>-<light>.jpg for a view in several lights). Usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1].
+// A place's whole set of pictures taken again with one command, so every round of a study looks from the same places: reads a list of views (JSON: size, lights by name, views each with its place's key, eye, at, fov, its light or several, and any of a scene's other words) and has the bench draw each, three at a time once the first has built it, as <name>.jpg in the folder (<name>-<light>.jpg for a view in several lights). Usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--png] (kept without loss, to hold two versions together dot by dot).
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,6 +35,7 @@ async function main() {
     return i < 0 ? undefined : args.splice(i, 2)[1];
   };
   if (args.includes('--shade-light')) more.push(...args.splice(args.indexOf('--shade-light'), 1));
+  const lossless = args.includes('--png') && args.splice(args.indexOf('--png'), 1).length > 0;
   if (args.includes('--thin')) more.push(...args.splice(args.indexOf('--thin'), 1));
   for (const word of ['--trodden', '--underfoot', '--cut-leaves']) if (args.includes(word)) more.push(...args.splice(args.indexOf(word), 1));
   const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), flames = taken('flames'), [list, folder] = args;
@@ -51,7 +52,7 @@ async function main() {
     const began = Date.now();
     try {
       await run('node', [join(here, 'bench.mjs'), 'scene', s.key, s.name, work, ...s.args, ...more]);
-      const jpg = join(folder, `${s.name}.jpg`);
+      const jpg = join(folder, `${s.name}.${lossless ? 'png' : 'jpg'}`);
       await run('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=88, optimize=True)', join(work, `${s.key}-${s.name}-given.png`.replace(/[^a-z0-9.]+/gi, '-').replace(/\.(?!png$)/g, '-').toLowerCase()), jpg]);
       console.log(`scenes: ${jpg}, ${((Date.now() - began) / 1000).toFixed(0)} s`);
     } catch (e) {

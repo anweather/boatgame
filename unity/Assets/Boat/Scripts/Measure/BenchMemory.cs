@@ -34,6 +34,11 @@ public static class BenchMemory
         var sb = new StringBuilder();
         sb.AppendLine($"== {view}");
         sb.AppendLine(string.Format(inv, "unity: total allocated {0:0} MB, reserved {1:0} MB, mono used {2:0} MB, mono heap {3:0} MB, graphics driver {4:0} MB", Profiler.GetTotalAllocatedMemoryLong() / MB, Profiler.GetTotalReservedMemoryLong() / MB, Profiler.GetMonoUsedSizeLong() / MB, Profiler.GetMonoHeapSizeLong() / MB, Profiler.GetAllocatedMemoryForGraphicsDriver() / MB));
+        double used = Profiler.GetMonoUsedSizeLong() / MB;
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
+        System.GC.Collect();
+        sb.AppendLine(string.Format(inv, "the C# heap once collected: {0:0} MB held, {1:0} MB of what was used was waiting to be collected", Profiler.GetMonoUsedSizeLong() / MB, used - Profiler.GetMonoUsedSizeLong() / MB));
         sb.AppendLine("counters (MB): " + string.Join(", ", recorders.Where(x => x.r.Valid).Select(x => (x.name, v: x.r.LastValue)).Where(x => x.v > 0).OrderByDescending(x => x.v).Select(x => string.Format(inv, "{0} {1:0.0}", x.name, x.v / MB))));
         foreach (var x in recorders) x.r.Dispose();
         Kinds(sb);

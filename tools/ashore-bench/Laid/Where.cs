@@ -312,6 +312,10 @@ public sealed partial class Where
             OfTheBench(plan, height, "beach-walk", new Vector3(155.8f, 3f, 290.3f), 358f, -10f, 12f),
             OfTheBench(plan, height, "beach-down", new Vector3(156.6f, 2.6f, 300.2f), 60f, -45f, 12f),
             Night("village-night", village - out2 * 9f, height(village - out2 * 9f), 1.6f, out2, 4f),
+            Turned("village-day", village - out2 * 9f, height(village - out2 * 9f), out2, 0f),
+            Turned("village-day-left", village, height(village), out2, -90f),
+            Turned("village-day-right", village, height(village), out2, 90f),
+            Turned("village-day-back", village, height(village), out2, 180f),
             Night("dock-night", dock + out2 * 10f, 0f, 2.5f, -out2, 2f),
         };
     }
@@ -320,6 +324,12 @@ public sealed partial class Where
     {
         var eye = new Vector3(stood.x, Mathf.Max(0f, ground) + up, stood.y);
         return (name, eye, eye + Quaternion.Euler(-pitch, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 0f) * Vector3.forward * 100f, 21f);
+    }
+
+    static (string name, Vector3 eye, Vector3 at, float hour) Turned(string name, Vector2 stood, float ground, Vector2 way, float turn)
+    {
+        var (_, eye, at, _) = Night(name, stood, ground, 1.65f, way, 0f);
+        return (name, eye, eye + Quaternion.Euler(0f, turn, 0f) * (at - eye), 10.5f);
     }
 
     static (string name, Vector3 eye, Vector3 at, float hour) OfTheBench(IslandPlan plan, Func<Vector2, float> height, string name, Vector3 at, float yaw, float pitch, float hour)
@@ -355,7 +365,8 @@ public sealed partial class Where
             var view = new Counted(eye, at, 60f, Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y)));
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
-            Table(parts);
+            if (args.Contains("--painted")) Painted.Said(where.village, eye, at, 60f);
+            else Table(parts);
             where.Sunk(eye, at - eye);
         }
     }

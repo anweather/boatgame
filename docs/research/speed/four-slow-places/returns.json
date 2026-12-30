@@ -1,0 +1,19 @@
+{
+ "brief": 582,
+ "branch": "perf/four-slow-places",
+ "ready": true,
+ "page": null,
+ "look": ["how-often-a-dot-is-worked-out.jpg", "home-by-the-fire-at-noon.jpg", "home-by-the-dock-in-a-low-sun.jpg"],
+ "wrong": [
+  "nothing of it has been seen in Unity, and no frame was timed: whether home reaches 120 is open",
+  "which piece made the castle slower between 29 and 30 December is not proved; the dark places are the first suspect",
+  "the castle's bay is hardly helped",
+  "the 3.3 s stop in the cave is not explained; likely the graphics driver meeting new shaders"
+ ],
+ "next": [
+  "the PC's five minutes at the end of README.md: home, the castle, and home without -dark-places",
+  "a recording of the shaders' forms on the PC, with the river, the castle and the cave in it",
+  "if the dark places are guilty: another form of the houses' shader for standing beside a dark place and not in one"
+ ],
+ "ask": null
+}

@@ -23,6 +23,7 @@ node tools/measure/play/forms.mjs put-back                     the driver's kept
 const args = process.argv.slice(2), what = args[0], has = (f) => args.includes(f);
 const rounds = Number(has('--rounds') ? args[args.indexOf('--rounds') + 1] : what === 'start' ? 3 : 1);
 if (!['record', 'join', 'stops', 'start', 'put-back'].includes(what) || !(rounds >= 1)) { console.log(usage); process.exit(1); }
+if (['record', 'join'].includes(what) && process.platform === 'win32') { console.log('on the PC (Direct3D 11) Unity keeps no pipeline states, and the forms are recorded by their names: node tools/measure/play/forms-tour.mjs'); process.exit(1); }
 if (has('--fresh') && process.platform !== 'darwin') { console.log(usage); process.exit(1); }
 const kept = () => driverStoreOf(bundleId(readFileSync(path.join(root, 'unity/ProjectSettings/ProjectSettings.asset'), 'utf8')));
 if (what === 'put-back') { console.log(restoreLeft(kept())); process.exit(0); }

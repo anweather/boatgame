@@ -23,6 +23,10 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         public Transform on;
         public readonly Transform[] levels = new Transform[CastlePieces.Levels];
         public readonly int[] skins = new int[CastlePieces.Levels];
+        public readonly bool[] whole = new bool[CastlePieces.Levels];
+        public readonly Task<List<CastlePieces.Skin>>[] cutting = new Task<List<CastlePieces.Skin>>[CastlePieces.Levels];
+        public Task<CastlePieces.Skin> joining;
+        public Task<(List<Vector3>, List<int>)> standing;
         public Mesh solid;
         public Task cooked;
         public bool stands;
@@ -237,27 +241,57 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         }
         if (!whole || Ready) return;
         Ready = true;
-        Debug.Log($"CASTLE laid on its isle: {hung.Count} squares, {drawn.Materials} materials");
+        Debug.Log($"CASTLE laid on its isle: {hung.Count} squares, {drawn.Materials} materials, {pieces.Kept / 1048576} MB of faces kept");
     }
 
     bool Late() => (GameClock.RealSeconds - hangsFrom) * 1000.0 > HungMsAFrame;
 
-    static bool IsHung(Hung h, int level) => h.levels[level] != null && h.skins[level] == h.square.skins[level].Count;
+    static bool IsHung(Hung h, int level) => h.whole[level];
 
     void Level(Hung h, int level, System.Func<bool> late)
     {
+        if (h.whole[level]) return;
         if (h.levels[level] == null)
         {
             h.levels[level] = new GameObject("Fineness " + level).transform;
             h.levels[level].SetParent(h.on, false);
             h.levels[level].gameObject.SetActive(false);
         }
-        var skins = h.square.skins[level];
+        var from = pieces;
+        h.cutting[level] ??= LowWork.First(() => from.Cut(h.square, level));
+        if (!Come(h.cutting[level], out var skins)) return;
+        bool shades = level is not (CastlePieces.Hand or CastlePieces.Sky), together = level == CastlePieces.Near;
         while (h.skins[level] < skins.Count)
         {
-            drawn.Hung(h.levels[level], skins[h.skins[level]++], level is not (CastlePieces.Hand or CastlePieces.Sky));
+            var skin = skins[h.skins[level]++];
+            drawn.Hung(h.levels[level], skin, shades && !(together && drawn.Hides(skin)));
             if (late()) return;
         }
+        if (together && !Joined(h, skins)) return;
+        h.whole[level] = true;
+        h.cutting[level] = null;
+    }
+
+    bool Joined(Hung h, List<CastlePieces.Skin> skins)
+    {
+        if (h.joining == null)
+        {
+            var hiding = skins.FindAll(drawn.Hides);
+            h.joining = LowWork.First(() => CastlePieces.Together(hiding));
+        }
+        if (!Come(h.joining, out var all)) return false;
+        if (all.tris.Count > 0) drawn.Together(h.levels[CastlePieces.Near], all, true);
+        h.joining = null;
+        return true;
+    }
+
+    static bool Come<T>(Task<T> asked, out T made) where T : new()
+    {
+        made = default;
+        if (!asked.IsCompleted) return false;
+        if (asked.IsFaulted) Debug.LogException(asked.Exception);
+        made = asked.IsFaulted ? new T() : asked.Result;
+        return true;
     }
 
     void Show(Hung h)
@@ -278,18 +312,24 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         Destroy(h.levels[level].gameObject);
         h.levels[level] = null;
         h.skins[level] = 0;
+        h.whole[level] = false;
+        h.cutting[level] = null;
+        if (level == CastlePieces.Near) h.joining = null;
     }
 
     void Stand(Hung h)
     {
-        if (h.square.solidTris.Count == 0)
+        if (!h.square.Solid)
         {
             h.stands = true;
             return;
         }
         if (h.cooked == null)
         {
-            h.solid = drawn.Solid(h.square);
+            h.standing ??= LowWork.First(() => CastlePieces.SolidOf(h.square));
+            if (!h.standing.IsCompleted) return;
+            h.solid = drawn.Solid(h.standing.IsFaulted ? (new List<Vector3>(), new List<int>()) : h.standing.Result);
+            h.standing = null;
             var id = h.solid.GetEntityId();
             h.cooked = LowWork.Run(() => Physics.BakeMesh(id, false));
             return;

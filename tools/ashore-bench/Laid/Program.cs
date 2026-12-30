@@ -52,6 +52,8 @@ public static class Program
             Where.Cay(int.Parse(args[1]));
             return 0;
         }
+        if (args[0] == "castle-held") return CastleHeld.Said();
+        if (args[0] == "castle-counted") return CastleCounted.Said(args.Length > 1 ? args[1] : "market,hall,bay");
         if (args[0] == "where-beach")
         {
             foreach (string key in args[2].Split(',')) Where.Beach(int.Parse(args[1]), int.Parse(key));
