@@ -13,6 +13,7 @@ public sealed partial class CastleHomes
     readonly CastlePlan plan;
     readonly CastleMason m;
     readonly CastleThings things;
+    readonly CastleFolk folk;
     CastlePlan.Plot plot;
 
     public CastleHomes(CastlePlan plan, CastleMason mason)
@@ -20,6 +21,7 @@ public sealed partial class CastleHomes
         this.plan = plan;
         m = mason;
         things = new CastleThings(plan, mason);
+        folk = new CastleFolk(plan, 5000);
     }
 
     public void Lay()

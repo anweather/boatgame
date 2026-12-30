@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What stands in the lord's halls and rooms (#1824): hearths, tables, benches, beds, chests, hangings and lamps, plain and few, off every way through.
+// What stands in the lord's halls and rooms (#1824): hearths, tables, benches, beds, hangings and lamps, off every way through; what each great room is for is CastleHouseGreat's.
 public sealed partial class CastleHouse
 {
     static readonly Color32[] Cloths = { new(132, 34, 34, 255), new(36, 58, 104, 255), new(52, 84, 58, 255), new(150, 112, 46, 255) };
@@ -14,9 +14,8 @@ public sealed partial class CastleHouse
             Lamp(26.2f, y + 3.4f, s * (Hall - 0.1f), s);
             Lamp(18.8f, y + 3.4f, s * (Hall - 0.1f), s);
         }
-        Hearth(15f, y, 21.4f);
-        if ((storey + quarter) % 2 == 0) TableAndBenches(15f, y, 13.6f);
-        else Bed(11f, y, 20f, Cloths[(storey * 2 + quarter) % 4]);
+        Hearth(12f, y, 21.4f);
+        Great(storey, quarter, y);
         if ((storey + quarter) % 3 != 0) Bed(35.4f, y, 11f, Cloths[(storey + quarter + 1) % 4]);
         else TableAndBenches(31f, y, 16f);
         TableAndBenches(16f, y, 32f);

@@ -14,9 +14,14 @@ public sealed partial class CastleHouse
     readonly CastleMason m;
     readonly CastleMason.Frame middle;
 
-    public CastleHouse(CastleMason mason)
+    readonly CastlePlan plan;
+    readonly CastleFolk folk;
+
+    public CastleHouse(CastleMason mason, CastlePlan plan)
     {
         m = mason;
+        this.plan = plan;
+        folk = new CastleFolk(plan, 7000);
         middle = m.Held;
     }
 
@@ -128,7 +133,7 @@ public sealed partial class CastleHouse
         Vector2 wellX = V(Octagon, Hall + Inner * 0.5f);
         Within(true);
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Wide);
-        m.Wall(V(Half - Outer, wellX.y), wellX, y, h, Inner, new[] { Door(8f, 1.7f), Door(19f, 1.7f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Left);
+        m.Wall(V(Half - Outer, wellX.y), wellX, y, h, Inner, HasSlit(storey, quarter) ? new[] { Door(8f, 1.7f), new CastleHole(Half - Outer - SlitAt, 0.5f, 1.28f, 0.3f, CastleHoleFill.Open), Door(19f, 1.7f) } : new[] { Door(8f, 1.7f), Door(19f, 1.7f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Left);
         m.Use(CastleStuff.Plaster, Plaster, CastleSeen.Wide);
         m.Wall(V(Hall + Inner * 0.5f, Octagon), V(Hall + Inner * 0.5f, Half - Outer), y, h, Inner, new[] { Door(4f, 1.7f), Door(15f, 1.7f) }, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Right);
         m.Use(CastleStuff.Ashlar, Stone, CastleSeen.Wide);

@@ -205,6 +205,28 @@ public sealed partial class CastleHomes
         Lantern(w * 0.42f, high - 1f, d - 2.6f);
         Lantern(w - 2.6f, high - 1f, -back + 3.4f);
         m.indoors = false;
+        InnFolk(w, back, d);
+    }
+
+    const float Seat = 0.45f - CastleFolk.SeatsAt, Chair = 0.46f - CastleFolk.SeatsAt;
+
+    void InnFolk(float w, float back, float d)
+    {
+        const string room = "the inn";
+        folk.Within(m, room, new Vector3(w - 2.4f, 0f, -back + 1.95f), 0f, CastleRole.Smith, "hands on the hips, standing", 6f, 23.4f);
+        folk.Within(m, room, new Vector3(w * 0.05f + 1.1f, 0f, -back + 2.7f), 200f, CastleRole.Woman, "stirring a pot", 6f, 22.5f);
+        void Sits(float x, float z, int side, float along, CastleRole role, string act, float from, float to) => folk.Within(m, room, new Vector3(x + along, Seat, z + side * 0.72f), side > 0 ? 180f : 0f, role, act + ", on a seat", from, to);
+        float a = -w * 0.45f, b = w * 0.42f, c = -w * 0.5f, za = d - 2.2f, zb = d - 2.6f, zc = -back + 3.4f;
+        Sits(a, za, 1, -0.6f, CastleRole.Man, "talking", 11f, 22.6f);
+        Sits(a, za, -1, -0.4f, CastleRole.Man, "drinking", 11.2f, 22.4f);
+        Sits(a, za, 1, 0.5f, CastleRole.Old, "chin in hand", 10f, 21.8f);
+        Sits(a, za, -1, 0.55f, CastleRole.Man, "nodding", 16.5f, 23f);
+        Sits(b, zb, -1, 0.1f, CastleRole.Man, "eating", 12f, 21f);
+        Sits(b, zb, 1, -0.4f, CastleRole.Woman, "talking", 16.8f, 22f);
+        Sits(b, zb, 1, 0.45f, CastleRole.Man, "clapping", 17.2f, 23.2f);
+        Sits(c, zc, 1, 0.2f, CastleRole.Man, "drinking", 17.5f, 23.3f);
+        Sits(c, zc, -1, -0.5f, CastleRole.Man, "hands on the knees", 17f, 22.9f);
+        folk.Within(m, room, new Vector3(w * 0.05f - 0.9f, 0f, -back + 2.35f), 180f, CastleRole.Old, "warming the hands, standing", 9f, 21f);
     }
 
     void BakeRoom(float w, float back, float d, float high)
@@ -218,6 +240,8 @@ public sealed partial class CastleHomes
         foreach (var (x, z) in new[] { (w - 0.9f, -back + 0.95f), (w - 1.5f, -back + 0.9f), (w - 0.95f, -back + 1.6f) }) m.Loft(new[] { new Vector3(x, 0.02f, z), new Vector3(x, 0.3f, z), new Vector3(x, 0.62f, z), new Vector3(x, 0.78f, z) }, new[] { new Vector2(0.26f, 0.22f), new Vector2(0.3f, 0.26f), new Vector2(0.24f, 0.2f), new Vector2(0.08f, 0.07f) }, 8);
         Lantern(0f, high - 1f, d - 1.8f);
         m.indoors = false;
+        folk.Within(m, "the bakery", new Vector3(-w * 0.3f, 0f, -back + 3.02f), 0f, CastleRole.Smith, "packing a basket, standing", 3.6f, 18f);
+        folk.Within(m, "the bakery", new Vector3(w * 0.42f, 0f, -back + 2.6f), -120f, CastleRole.Child, "listening, standing", 5f, 11f);
     }
 
     void NobleRoom(float w, float z0, float z1, float high)
@@ -261,6 +285,9 @@ public sealed partial class CastleHomes
         foreach (float x in new[] { 0.3f, 1.2f }) m.Box(w * 0.2f + x - 0.04f, w * 0.2f + x + 0.04f, 0f, 0.635f, z0 + Thick, z0 + Thick + 0.615f, CastleMason.Side.Under);
         Lantern(-w * 0.12f, high - 1f, z1 - 2.6f);
         m.indoors = false;
+        folk.Within(m, "a noble house", new Vector3(-w * 0.45f + 1.9f, Chair, z0 + 2.3f), -90f, CastleRole.Noble, "hands in the lap, on a seat", 9f, 22f);
+        folk.Within(m, "a noble house", new Vector3(w * 0.35f - 0.5f, Seat, mid + 0.72f), 180f, CastleRole.Noble, "chin in hand, on a seat", 10f, 21f);
+        folk.Within(m, "a noble house", new Vector3(w * 0.1f, 0f, z1 - 4.2f), 60f, CastleRole.Woman, "sweeping", 7f, 19f);
     }
 
     void SmithRoom(float x0, float x1, float z0, float z1, float high)
@@ -273,5 +300,7 @@ public sealed partial class CastleHomes
         Table((x0 + x1) * 0.5f + 1f, (z0 + z1) * 0.5f - 0.2f, 0.7f);
         Lantern((x0 + x1) * 0.5f, high - 1f, (z0 + z1) * 0.5f);
         m.indoors = false;
+        folk.Within(m, "the smithy", new Vector3(-0.9f, 0f, z1 + 2.62f), 180f, CastleRole.Smith, "hammering", 6.5f, 18.5f);
+        folk.Within(m, "the smithy", new Vector3(-1.2f, 0f, z1 + 1.1f), -75f, CastleRole.Groom, "hands on the hips, standing", 7f, 18f);
     }
 }

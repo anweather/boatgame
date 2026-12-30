@@ -17,7 +17,8 @@ public static class CastleInPlay
             return;
         }
         string text = recipe.text;
-        new CastleHanded(IslandWorld.Current, () => new CastlePlan(CastleRecipe.Of(text, Kind + ".json"))) { Told = Say }.HandIn();
+        int gates = CastleRecipe.Of(text, Kind + ".json").town.gates.Length + 1;
+        new CastleHanded(IslandWorld.Current, () => new CastlePlan(CastleRecipe.Of(text, Kind + ".json"))) { Told = Say, Gates = gates }.HandIn();
     }
 
     static void Say(CastleHanded.Isle isle) => Debug.Log(string.Format(CultureInfo.InvariantCulture, "CASTLE world {0}: the castle town at {1:0} {2:0}, {3:0} km from home", isle.world, isle.centre.x, isle.centre.y, World.Distance(isle.centre, World.HomeCentre) / 1000f));

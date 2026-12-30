@@ -19,6 +19,13 @@ static class Program
             case "page":
                 PagePacked.Write(new CastleTown(plan), args[1], PageMore.Of(plan), args.Length > 2 && args[2] == "quick");
                 return 0;
+            case "folk":
+                var whole = new CastleTown(plan);
+                var errands = new CastleErrands(plan, new CastleWalk(plan, whole.Faces, new UnityEngine.Vector2(478f, -22f)));
+                byte[] kept = CastleKept.Write(errands.Whole(Console.WriteLine), errands.Beasts());
+                File.WriteAllBytes(Path.Combine(args[1], CastleKept.File + ".bytes"), kept);
+                Console.WriteLine($"{kept.Length / 1024} KB");
+                return 0;
             case "weigh":
                 foreach (var g in new CastleTown(plan).Faces.Where(f => (f.seen & CastleSeen.Near) != 0 && (new UnityEngine.Vector2(f.a.x, f.a.z) - new UnityEngine.Vector2(150f, 0f)).magnitude < 80f).GroupBy(f => (f.stuff, f.seen, f.indoors)).OrderByDescending(g => g.Count()).Take(26)) Console.WriteLine($"{g.Key}: {g.Sum(f => f.triangle ? 1 : 2)}");
                 return 0;

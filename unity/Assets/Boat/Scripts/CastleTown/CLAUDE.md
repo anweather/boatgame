@@ -12,13 +12,17 @@ A lord's castle over the ocean, his road down to the ships, and the walled town 
 | 5 the shapes | `CastleTown` | runs them all into one `CastleMason` (faces of a `CastleStuff`), and fills the plan's lists: people, lamps, smokes, bushes, what turns |
 | the castle | `CastleHouse*`, `CastleWalls*`, `CastleGatehouse`, `CastleWard` | roof, towers, stair, rooms; both walls with hoardings and ivy; court, stables, range |
 | the town | `CastleHomes*`, `CastleFront`, `CastleGoods` | houses, shops, rooms, a face with its doors and their steps (`Threshold`), what is sold |
+| the great rooms | `CastleHouseGreat`, `CastleHouseUpper`, `CastleHouseFound` | what each of the sixteen is for and who is in it; the two things to find |
 | the docks | `CastleDocks`, `CastleShips` | quay, jetties, basin, water gate, cogs |
-| what lives | `CastleLife*`, `CastleFolk`, `CastleBeasts`, `CastleFields`, `CastleTrees`, `CastleThings` | people (told, not drawn), beasts, crops and mill, trees, small things |
+| what lives | `CastleLife*`, `CastleFolk`, `CastleBeasts`, `CastleFields`, `CastleTrees`, `CastleThings` | people (told, not drawn: `Lived/` and the page draw them), beasts, crops and mill, trees, small things |
 | the cliff | `CastleRock` | the land plan's broken cliffs laid on this island, by its own page of layers |
+| the ways | `CastleErrands`, `CastleKept` | each person's way from their door to their place, over the floors `CastleWalk` reached; kept in `Resources/CastleFolk/ways.bytes` |
+| what moves | `CastleBridges`, `CastlePosed` | the drawbridges' one state and its rule, its text for friends and the save; how a leaf, a chain, a windlass, a sail and an arrow stand at a moment |
 | the sums | `CastleWalk`, `CastleWeight` | what is reached on foot; what it costs to draw |
 
 - **Its frame:** x is east, z is north, y is up, metres; the cliff is west, the bay east. A `Vector2` is east and north.
-- **May reference:** `Boat.World`, `Boat.FreshCity` (the recipe's text), `Boat.LandPlan` (the broken cliffs). No scene, no Unity component, any thread. **Shaders:** none. **Its faces:** none; `InWorld/` (`Boat.CastleInWorld`) puts it into the game with `-castle-town`.
+- **May reference:** `Boat.World`, `Boat.FreshCity` (the recipe's text), `Boat.LandPlan` (the broken cliffs). No scene, no Unity component, any thread. **Shaders:** none. **Its faces:** none; `InWorld/` (`Boat.CastleInWorld`) puts it into the game with `-castle-town`, `Lived/` (`Boat.CastleLived`) lives in it.
 - **See it:** `node tools/castle-town/make.mjs`. **Prove a change:** `core/Tests.Castletown`.
 - **Gotcha:** laying the town fills the plan's lists afresh, so one plan is laid by one worker at a time.
+- **Gotcha:** after a change to who stands where or to a house, write the ways again (`dotnet core/Experiments/E1824/bin/Release/net8.0/e1824.dll folk unity/Assets/Resources/CastleFolk`), or a test says they are old.
 - **Doc:** `docs/research/looks/the-castle-town/README.md`.

@@ -83,7 +83,7 @@ static class PagePacked
         Part("trees", trees.ToArray(), null);
         foreach (var (name, bytes, told) in FolkTold.Parts(town.plan)) Part(name, bytes, told);
         foreach (var (name, bytes, told) in WoodTold.Parts()) Part(name, bytes, told);
-        File.WriteAllText(Path.Combine(folder, "town.json"), JsonSerializer.Serialize(new { plan = PlanTold.Told(town.plan), parts, more, turning = town.plan.turning.Select(t => new { at = new[] { t.at.x, t.at.y, t.at.z }, axis = new[] { t.axis.x, t.axis.y, t.axis.z }, t.pace, travel = new[] { t.travel.x, t.travel.y, t.travel.z }, t.every, t.phase }), smokes = town.plan.smokes.SelectMany(p => new[] { p.x, p.y, p.z }) }));
+        File.WriteAllText(Path.Combine(folder, "town.json"), JsonSerializer.Serialize(new { plan = PlanTold.Told(town.plan), parts, more, turning = town.plan.turning.Select(t => new { at = new[] { t.at.x, t.at.y, t.at.z }, axis = new[] { t.axis.x, t.axis.y, t.axis.z }, t.pace, part = (int)t.part, t.gate, t.swing, other = new[] { t.other.x, t.other.y, t.other.z }, travel = new[] { t.travel.x, t.travel.y, t.travel.z }, t.every, t.phase }), smokes = town.plan.smokes.SelectMany(p => new[] { p.x, p.y, p.z }) }));
         Console.WriteLine($"{town.Faces.Count} faces, {batches.Count} pieces, {bin.Position / 1e6:F1} MB");
     }
 

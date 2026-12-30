@@ -53,6 +53,7 @@ public sealed class CastleHanded : ISpiresStood
     public CastleHanded(IslandWorld world, Func<CastlePlan> planned) => (this.world, this.planned) = (world, planned);
 
     public Action<Isle> Told { get; set; }
+    public int Gates { get; set; }
 
     public Isle Of(int worldSeed)
     {

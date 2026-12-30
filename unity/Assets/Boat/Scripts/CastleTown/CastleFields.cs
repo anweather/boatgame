@@ -294,8 +294,14 @@ public sealed class CastleFields
     }
 }
 
+public enum CastlePart : byte { Turns, Flies, Leaf, Chain, Crank }
+
 public sealed class CastleTurning
 {
+    public CastlePart part;
+    public int gate = -1;
+    public float swing;
+    public Vector3 other;
     public Vector3 at, axis;
     public Vector3 travel;
     public float pace, every, phase;

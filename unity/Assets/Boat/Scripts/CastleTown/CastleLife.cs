@@ -185,7 +185,7 @@ public sealed partial class CastleLife
             folk.Doing(at, -90f, CastleRole.Archer, CastleFolk.Loosing);
             plan.folk[^1].phase = k * 0.31f;
             Vector3 from = new(at.x - 0.9f, ground + 1.45f, at.y), to = new(butt.x + 0.5f, ground + 1.3f + 0.2f * k - 0.2f, butt.y + 0.1f);
-            var arrow = new CastleTurning { at = from, axis = Vector3.up, travel = to - from, every = 6f, phase = k * 0.31f, first = m.faces.Count };
+            var arrow = new CastleTurning { part = CastlePart.Flies, at = from, axis = Vector3.up, travel = to - from, every = 6f, phase = k * 0.31f, first = m.faces.Count };
             m.Set(CastleMason.Flat);
             m.solid = false;
             m.Use(CastleStuff.Timber, new Color32(206, 180, 132, 255), CastleSeen.Close);
