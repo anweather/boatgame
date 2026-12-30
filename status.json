@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T18:56:27-07:00",
+ "at": "2026-12-29T19:54:21-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -76,7 +76,7 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 11,
  "ask": {
   "title": "How should people's words show?",
   "line": "Four ways to try",
