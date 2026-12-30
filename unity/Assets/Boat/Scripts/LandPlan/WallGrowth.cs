@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What finds a hold on a planted island's broken cliffs (#1770, PlantedIsland.walls): on every step level enough and wide enough, turf that hangs over its edge, ferns, and small trees; most of it in the gullies, where water and earth come together, and in the damp shade, little on the open noses of rock; and where a gully is deepest the wet runs down below it. Worked out from the rock as it stands, by place and seed.
+// What finds a hold on a planted island's broken cliffs (#1770, PlantedIsland.walls): on every step level enough and wide enough, turf, ferns, and small trees, and over the lips between them creepers and roots that hang; most of it in the gullies, where water and earth come together, and in the damp shade, little on the open noses of rock; and where a gully is deepest the wet runs down below it. Worked out from the rock as it stands, by place and seed.
 public static class WallGrowth
 {
-    public const float Square = 1.9f, Lowest = 5f, Beside = 0.45f, Level = 0.5f, Room = 1.5f, GullyWide = 13f, GullyDeep = 3.2f, OpenShare = 0.3f, TreeShare = 0.075f, TreesApart = 3.1f, WoodTo = 120f;
+    public const float Square = 1.9f, Lowest = 5f, Beside = 0.45f, Level = 0.5f, Room = 1.5f, GullyWide = 13f, GullyDeep = 3.2f, OpenShare = 0.45f, TreeShare = 0.09f, HangsFrom = 2.2f, HangsShare = 0.75f, TreesApart = 3.1f, WoodTo = 120f;
     const int Salt = 17700;
 
     public static List<PlantedPiece> On(BrokenCliffs of)
@@ -58,9 +58,16 @@ public static class WallGrowth
         int level = 0;
         for (int k = 0; k < 4; k++)
             if (Mathf.Abs(of.TopAt(x + (k == 0 ? Beside : k == 1 ? -Beside : 0f), z + (k == 2 ? Beside : k == 3 ? -Beside : 0f)) - up) < Level) level++;
-        if (level < 3) return null;
         float pick = U(3), size = 0.7f + 0.75f * U(4) * U(5), turn = Mathf.Atan2(down.x, down.y) * Mathf.Rad2Deg + 40f * (U(6) - 0.5f);
         PlantedPiece Piece(IslandPlant kind, int shapes, float big, float sunk, float stem = 0f, bool any = false) => new() { kind = kind, shape = (byte)(U(7) * (shapes - 0.01f)), at = new Vector3(x, up - sunk, z), size = big, high = big * (0.9f + 0.25f * U(8)), turn = any ? 360f * U(9) : turn, stem = stem * big, up = Vector3.up };
+        if (level < 3)
+        {
+            if (pick > HangsShare * (0.3f + 0.7f * gully) || up - of.TopAt(x + 1.3f * down.x, z + 1.3f * down.y) < HangsFrom) return null;
+            var hangs = Piece(pick < 0.2f ? IslandPlant.HangingRoots : IslandPlant.BankMoss, pick < 0.2f ? 1 : 2, 1.2f + 1.1f * U(4), 0.25f);
+            hangs.at += new Vector3(down.x, 0f, down.y) * 0.3f;
+            hangs.up = new Vector3(0.85f * down.x, 0.5f, 0.85f * down.y).normalized;
+            return hangs;
+        }
         float wood = TreeShare * (0.5f + 2.2f * gully) * PlantFields.Step(WoodTo, WoodTo * 0.6f, up);
         if (level == 4 && pick < wood) return pick < wood * 0.45f ? Piece(IslandPlant.Hawthorn, 2, 0.6f + 0.5f * U(4), 0.1f, 0.16f) : Piece(IslandPlant.Ash, 3, 0.28f + 0.26f * U(4), 0.12f, 0.4f, true);
         if (pick < 0.36f + 0.2f * gully) return Piece(IslandPlant.WallFern, 2, size, 0.06f);

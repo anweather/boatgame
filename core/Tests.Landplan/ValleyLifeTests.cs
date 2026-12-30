@@ -152,7 +152,7 @@ public class ValleyLifeTests
         TestContext.Out.WriteLine(string.Join(", ", on.GroupBy(p => p.kind).Select(g => $"{g.Key} {g.Count()}")));
         Assert.That(on.Count, Is.GreaterThan(1500));
         Assert.That(on.Count(p => p.stem > 0f), Is.GreaterThan(60));
-        foreach (var p in on.Where((_, k) => k % 7 == 0)) Assert.That(Mathf.Abs(cliffs.TopAt(p.at.x, p.at.z) - p.at.y), Is.LessThan(0.2f), $"{p.kind} in the air at {p.at}");
+        foreach (var p in on.Where((p, k) => k % 7 == 0 && p.up == Vector3.up)) Assert.That(Mathf.Abs(cliffs.TopAt(p.at.x, p.at.z) - p.at.y), Is.LessThan(0.2f), $"{p.kind} in the air at {p.at}");
         Assert.That(WallGrowth.On(cliffs).Select(p => p.at), Is.EqualTo(on.Select(p => p.at)));
     }
 
