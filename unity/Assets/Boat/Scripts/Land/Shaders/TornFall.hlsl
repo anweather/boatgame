@@ -46,9 +46,9 @@ half4 TornMist(Varyings i, half3 sky, half3 sunlight)
     return half4((dot(sky, half3(0.35, 0.45, 0.2)) * half3(1.1, 1.08, 1.02) + sunlight * 0.16) * a, a);
 }
 
-void TornLumps(float2 at, float2 off, float2 other, float share, float even, float dots, float fine, inout half4 big, inout half4 small_, inout float drops)
+void TornLumps(float2 at, float2 off, float2 other, float share, float even, float dots, float fine, float small, inout half4 big, inout half4 small_, inout float drops)
 {
-    half4 one = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, mul(at, TornTurned) + off, dots - 1.4);
+    half4 one = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, mul(at * small, TornTurned) + off, dots - 1.4 + 0.8 * (small - 1.0));
     big += (one - 0.5) * (share * even);
     float drop = one.g;
     [branch] if (fine > 0.0)
@@ -65,13 +65,14 @@ half4 TornSplash(Varyings i, half3 sky, half3 sunlight)
     float x = i.more.x, up = i.run.z, high = i.more.w, cell = TornCell(i.more.y);
     float3 one = TornStrand(x, cell, i.run.y, 0.13), two = TornStrand(x + 0.37 * cell, cell * 0.71, i.run.y, 0.61);
     float under = max(saturate(1.25 - 0.4 * one.x * one.x), saturate(1.25 - 0.4 * two.x * two.x) * 0.9) * smoothstep(0.0, 0.35, i.run.x) * smoothstep(-0.15, 0.05, i.more.z);
-    float share = up / high, amount = under * (1.0 - share) * (1.25 - 0.5 * share);
+    float share = up / high, amount = under * (1.0 - share) * (1.35 - 0.5 * share);
     [branch] if (amount < 0.03) return 0.0;
     float thrown = sqrt(19.62 * high), lives = thrown / 9.81, turn = _RiverClock / lives + x * 0.37, first = frac(turn), second = frac(turn + 0.5), a = first * lives, b = second * lives;
     float2 from = frac(float2(floor(turn), floor(turn + 0.5) + 0.37) * 0.7548777);
     half4 dropsA = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.x, (up - thrown * a + 4.905 * a * a) * 1.1)), dropsB = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.y, (up - thrown * b + 4.905 * b * b) * 1.1));
     float shareA = 1.0 - abs(2.0 * first - 1.0), lumps = max(dropsA.r * saturate(shareA * 1.6), dropsB.r * saturate(1.6 - shareA * 1.6));
-    float covers = smoothstep(1.0 - amount, 1.12 - 0.8 * amount, lumps) * lerp(0.95, 0.7, share);
+    float covers = smoothstep(1.0 - amount, 1.12 - 0.8 * amount, lumps) * lerp(0.95, 0.7, share), haze = under * (1.0 - share) * (1.0 - share) * saturate(up * 12.0) * (0.3 + 0.5 * lumps);
+    covers = 1.0 - (1.0 - covers) * (1.0 - 0.75 * haze);
     return half4((0.55 + 0.5 * lumps) * half3(0.96, 0.95, 0.92) * (sky * 0.85 + sunlight * 0.4) * covers, covers);
 }
 
@@ -95,7 +96,7 @@ half4 TornWater(Varyings i)
     two.x *= swells;
     float over = saturate(1.0 - one.x * one.x), under = saturate(1.0 - two.x * two.x), front = one.y * over - two.y * under, rope = max(over, under), halo = saturate(1.4 - 0.55 * min(abs(one.x), abs(two.x)));
     float bulged = front > 0.0 ? one.x : two.x, crossed = saturate(min(one.y * over, two.y * under) * 14.0) * saturate(1.0 - abs(front) * 30.0);
-    float torn = saturate(down * lerp(0.36, 0.75, great) + 0.35 * stirs.y - 0.05), roped = lerp(1.0, 0.36, great);
+    float torn = saturate(down * lerp(0.36, 0.75, great) + 0.35 * stirs.y - 0.05), roped = lerp(1.0, 0.36 - 0.24 * low, great);
     float film = hung * smoothstep(0.9, 0.0, down + 0.7 * stirs.y), amount = max(lerp(hung, 0.3 * hung + rope, roped), film);
     float tears = lerp(0.225, 1.25, torn), blur = 0.05 + 0.14 * torn + 0.2 * saturate(broad * 5.0), close_ = halo * saturate(hung * 1.5) * torn;
     amount -= lerp(0.42, 0.5, great) + 0.08 * torn;
@@ -106,13 +107,14 @@ half4 TornWater(Varyings i)
     float2 offA = frac(first * float2(0.7548777, 0.5698403)), offB = frac(second * float2(0.7548777, 0.5698403) + 0.37);
     float dots = log2(max(broad, 0.0001) * 256.0), fine = smoothstep(10.0, 6.0, distance(i.world, _WorldSpaceCameraPos)), drops = 0.0;
     half4 big = float4(0.0, 0.0, 0.0, 0.0), small_ = float4(0.0, 0.0, 0.0, 0.0);
-    [branch] if (wa > 0.0) TornLumps(float2(x, path.x), offA, offB, wa, even, dots, fine, big, small_, drops);
-    [branch] if (wb > 0.0) TornLumps(float2(x, path.y), offB, offA, wb, even, dots, fine, big, small_, drops);
+    [branch] if (wa > 0.0) TornLumps(float2(x, path.x), offA, offB, wa, even, dots, fine, 1.0 + 0.75 * great, big, small_, drops);
+    [branch] if (wb > 0.0) TornLumps(float2(x, path.y), offB, offA, wb, even, dots, fine, 1.0 + 0.75 * great, big, small_, drops);
     float lumps = 0.5 + big.r * 0.75 + small_.r * 0.5 * fine;
     float full = amount + (lumps - 0.5) * tears, cover = smoothstep(-blur, blur, full);
     float single = smoothstep(0.9 - 0.4 * close_, 0.97 - 0.28 * close_, drops) * saturate(close_ * 6.0 - 1.2);
-    float air = saturate(torn * 1.5 - 0.25 + 0.9 * (lumps - 0.5) + 0.5 * stirs.y + 0.35 * (hung - 0.6)), veil = 0.35 * saturate(hung) * torn * halo * lumps;
+    float air = saturate(torn * 1.5 - 0.25 + 0.9 * (lumps - 0.5) + 0.5 * stirs.y + 0.35 * (hung - 0.6)), veil = saturate(hung * 1.2) * torn * halo * halo * (0.2 + 0.35 * lumps + 0.25 * stirs.x);
     float body = cover * lerp(0.62, 0.72 + 0.27 * saturate(full * 4.0), air), a_ = max(1.0 - (1.0 - body) * (1.0 - veil), single * 0.9);
+    a_ *= saturate(foot * 5.0);
     [branch] if (a_ < TornLeast) return 0.0;
     float3 sun = normalize(_SunDirection.xyz), view = normalize(i.world - _WorldSpaceCameraPos), side = float3(i.place.w, 0.0, -i.place.z);
     half3 sunlight = light.color * GetMainLight(TransformWorldToShadowCoord(i.world)).shadowAttenuation;
@@ -120,7 +122,7 @@ half4 TornWater(Varyings i)
     float2 leans = big.ba * 1.1 + small_.ba * 0.9 * fine;
     float3 n = normalize(float3(i.place.z, 0.3, i.place.w) + side * (bulge - leans.x) + float3(0.0, leans.y, 0.0));
     half3 tint = lerp(half3(0.95, 0.94, 0.9), lerp(half3(0.95, 0.85, 0.6), half3(1.08, 0.74, 0.25), saturate(hung - 0.35 + 0.4 * stirs.x)), peat);
-    float lit = lerp(0.28 + 0.85 * lumps, 0.95, single) * (1.0 - 0.45 * crossed) * lerp(1.0, 0.5 + 0.62 * rope, saturate(hung * 1.4 - 0.6));
+    float lit = lerp(0.28 + 0.85 * lumps, 0.95, single) * (1.0 - 0.45 * crossed) * lerp(1.0, 0.55 + 0.55 * rope, saturate(hung * 1.4 - 0.6) * (1.0 - 0.55 * low * great));
     half3 white = lit * tint * (sky * (0.55 + 0.45 * n.y) + sunlight * (0.05 + 0.5 * saturate(0.2 + 0.8 * dot(n, sun))));
     float through = max(dot(view, sun), 0.0);
     through *= through;

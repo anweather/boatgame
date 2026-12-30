@@ -178,7 +178,7 @@ public static class TornFall
         return piece;
     }
 
-    public static float SplashesTo(RiverFall fall) => Mathf.Min(0.2f + 0.05f * fall.High, 0.7f);
+    public static float SplashesTo(RiverFall fall) => Mathf.Min(0.3f + 0.07f * fall.High, 1.1f);
 
     static void Splashes(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float peat, float body, int across, Ledge[] ledges, Curtains curtains)
     {
