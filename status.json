@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T12:55:20-07:00",
+ "at": "2026-12-30T13:21:49-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 14,
+ "workers": 13,
  "ask": {
   "title": "How should villagers talk?",
   "line": "Pick one of four",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "Grass at a quarter the cost",
+   "line": "Looks the same",
+   "at": "2026-12-30T13:22:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/grass/docs/research/speed/grass"
+  },
+  {
+   "title": "Home's shadows far lighter",
+   "line": "Looks the same",
+   "at": "2026-12-30T13:21:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/home-and-bay/docs/research/speed/home-and-bay"
+  },
+  {
+   "title": "A weaver sails with you",
+   "line": "In a later build",
+   "at": "2026-12-30T13:20:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along-second/docs/work/reviews/somebody-comes-along-second"
+  },
   {
    "title": "Waterfalls tear into threads",
    "line": "Build after next",
@@ -136,24 +154,6 @@
    "line": "For next build",
    "at": "2026-12-30T09:44:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/rocks-at-sea-third"
-  },
-  {
-   "title": "Fewer hitches in the castle",
-   "line": "PC to time it",
-   "at": "2026-12-30T09:39:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/no-litter"
-  },
-  {
-   "title": "A child sails with you",
-   "line": "Build after next",
-   "at": "2026-12-30T09:37:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along"
-  },
-  {
-   "title": "16 faults for two mended",
-   "line": "For next build",
-   "at": "2026-12-30T09:24:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/two-friends-hunt"
   }
  ]
 }
