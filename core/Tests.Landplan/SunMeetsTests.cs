@@ -56,6 +56,16 @@ public class SunMeetsTests
         Assert.AreEqual(2, SunMeets.First(Parts(Box(Vector3.zero, Vector3.one * small)), new[] { Vector3.up }).Sum(m => m.Count(x => x)));
     }
 
+    [Test]
+    public void AThinTwigHalfUnderABoardIsStillMet()
+    {
+        for (float across = 0f; across < SunMeets.Dot; across += SunMeets.Dot / 7f)
+        {
+            var parts = Parts(Box(new Vector3(0f, 1f, 0f), new Vector3(2f, 1.1f, 2f)), Box(new Vector3(1.65f, 0f, 1f + across), new Vector3(2.2f, 0.005f, 1.005f + across)));
+            Assert.AreEqual(2, Middles(parts, SunMeets.First(parts, new[] { Vector3.up })).Count(m => m.y < 1f), $"{across}");
+        }
+    }
+
     static Vector3 Sun(float hour) => new(-Mathf.Sin((hour - 12f) * 15f * Mathf.Deg2Rad), Mathf.Cos((hour - 12f) * 15f * Mathf.Deg2Rad), 0f);
 
     [Test]

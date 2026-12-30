@@ -1,4 +1,4 @@
-// Which triangles of what throws a shade the light meets first (602): a shadow's picture keeps at each of its dots only what the light meets first, so a face that never comes first, for a roof lies over it or it is a thing's far side, can be left out and no dot of the shadow changes. Looked for from every way the light comes in a stretch of its path, in a depth of Dot metres laid over all of it a strip at a time; a face too small to hold a dot is asked at its corners and its middle and kept in doubt, and one whose corners have no way they face (a leaf, ShadeCells) is met from both sides. A square of the place may be thrown whole while its neighbours are thrown light (ShadeCells), so what hides a face must be of its own square, or among what is thrown however far off (always). Plain, made on a worker.
+// Which triangles of what throws a shade the light meets first (602): a shadow's picture keeps at each of its dots only what the light meets first, so a face that never comes first, for a roof lies over it or it is a thing's far side, can be left out and no dot of the shadow changes. Looked for from every way the light comes in a stretch of its path, in a depth of Dot metres laid over all of it a strip at a time; a face too thin for the dots to tell is asked at its corners and all along its middle and kept in doubt, and one whose corners have no way they face (a leaf, ShadeCells) is met from both sides. A square of the place may be thrown whole while its neighbours are thrown light (ShadeCells), so what hides a face must be of its own square, or among what is thrown however far off (always). Plain, made on a worker.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -143,13 +143,34 @@ public static class SunMeets
         var (a, b, c) = of;
         float area = Mathf.Abs(Area(a, b, c));
         float lean = area < 1e-6f ? Lean : Mathf.Min(Lean, (Mathf.Abs((b.z - a.z) * (c.y - a.y) - (c.z - a.z) * (b.y - a.y)) + Mathf.Abs((c.z - a.z) * (b.x - a.x) - (b.z - a.z) * (c.x - a.x))) / area);
-        return Open((a + b + c) / 3f) || Open(a) || Open(b) || Open(c);
+        if (Open((a + b + c) / 3f) || Open(a) || Open(b) || Open(c)) return true;
+        var (from, to, off) = Longest(a, b, c);
+        float length = new Vector2(to.x - from.x, to.y - from.y).magnitude;
+        if (length < 1f || area > length * Thin) return false;
+        float beside = Mathf.Clamp01(((off.x - from.x) * (to.x - from.x) + (off.y - from.y) * (to.y - from.y)) / (length * length));
+        int asked = Mathf.Min(MostAsked, Mathf.CeilToInt(length));
+        for (int k = 0; k < asked; k++)
+        {
+            float along = (k + 0.5f) / asked;
+            var over = along < beside ? Vector3.Lerp(from, off, along / beside) : Vector3.Lerp(off, to, (along - beside) / Mathf.Max(1f - beside, 1e-6f));
+            if (Open((Vector3.Lerp(from, to, along) + over) * 0.5f)) return true;
+        }
+        return false;
 
         bool Open(Vector3 q)
         {
             int x = (int)q.x, y = (int)q.y - foot;
             return x >= 0 && x < wide && y >= 0 && y < StripDots && depth.Meets(y * wide + x, q.z + lean * Dot * 0.5f + Behind, square);
         }
+    }
+
+    const float Thin = 2f;
+    const int MostAsked = 256;
+
+    static (Vector3 from, Vector3 to, Vector3 off) Longest(Vector3 a, Vector3 b, Vector3 c)
+    {
+        float ab = (new Vector2(a.x, a.y) - new Vector2(b.x, b.y)).sqrMagnitude, bc = (new Vector2(b.x, b.y) - new Vector2(c.x, c.y)).sqrMagnitude, ca = (new Vector2(c.x, c.y) - new Vector2(a.x, a.y)).sqrMagnitude;
+        return ab >= bc && ab >= ca ? (a, b, c) : bc >= ca ? (b, c, a) : (c, a, b);
     }
 
     ref struct Rows
@@ -160,6 +181,7 @@ public static class SunMeets
         int y;
         public readonly float zx;
         public int from, to;
+        readonly bool few;
         public float z;
 
         public Rows((Vector3 a, Vector3 b, Vector3 c) of, int foot, int wide)
@@ -171,9 +193,13 @@ public static class SunMeets
             y = Math.Max(foot, (int)MathF.Ceiling(MathF.Min(a.y, MathF.Min(b.y, c.y)) - 0.5f)) - 1;
             last = per == 0f ? int.MinValue : Math.Min(foot + StripDots - 1, (int)MathF.Floor(MathF.Max(a.y, MathF.Max(b.y, c.y)) - 0.5f));
             zx = ((b.y - c.y) * (a.z - c.z) + (c.y - a.y) * (b.z - c.z)) * per;
+            var (one, two, _) = Longest(a, b, c);
+            few = Math.Abs(area) <= Thin * new Vector2(two.x - one.x, two.y - one.y).magnitude;
             from = to = 0;
             z = 0f;
         }
+
+        public bool Few => few;
 
         public bool Next()
         {
@@ -213,15 +239,13 @@ public static class SunMeets
     static bool Meets((Vector3, Vector3, Vector3) of, int foot, int wide, Depth depth, int square)
     {
         var rows = new Rows(of, foot, wide);
-        bool any = false;
         while (rows.Next())
         {
-            any = true;
             float z = rows.z + Behind;
             for (int at = rows.from; at <= rows.to; at++, z += rows.zx)
                 if (depth.Meets(at, z, square)) return true;
         }
-        return !any && Small(of, foot, wide, depth, square);
+        return rows.Few && Small(of, foot, wide, depth, square);
     }
 
     static float Area(in Vector3 a, in Vector3 b, in Vector3 c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
