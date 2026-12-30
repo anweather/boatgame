@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T15:19:12-07:00",
+ "at": "2026-12-30T15:44:57-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 14,
  "ask": {
   "title": "Run the phone speed test",
   "line": "One minute",
   "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
  },
  "log": [
+  {
+   "title": "Your new build is ready",
+   "line": "Play it now",
+   "at": "2026-12-30T15:46:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/stack/play-full-speed-2/docs/work/reviews/second-play-build/in-unity.md"
+  },
   {
    "title": "Faster evenings at home",
    "line": "In a later build",
@@ -148,12 +154,6 @@
    "line": "In a later build",
    "at": "2026-12-30T13:20:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along-second/docs/work/reviews/somebody-comes-along-second"
-  },
-  {
-   "title": "Waterfalls tear into threads",
-   "line": "Build after next",
-   "at": "2026-12-30T12:55:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/cliff-feet/docs/research/looks/cliff-feet"
   }
  ]
 }
