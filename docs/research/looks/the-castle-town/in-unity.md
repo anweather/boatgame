@@ -35,7 +35,7 @@ The dearest three take 6.2 to 6.5 ms of the main thread and 5.5 to 6.1 ms of the
 | the town never came up in a new game | its making waited for "out of sight" work, which waits for the town | made as first work |
 | the market a meadow, grass in every street | the grass did not know the paving | `CastlePaving.Bare` handed to the island as its kept ground: no grass, plant or loose stone; a test holds it |
 | stones, weed and driftwood on the quay | the storm's leavings are laid by the shore | kept off by the same map |
-| alleys paved in torn patches | the edges were asked every 2 m, an alley is narrower: 278 of 3063 places lay open | asked every metre at the edges: none open; a test holds it. 5% more triangles at the dearest place |
+| alleys paved in torn patches | the edges were asked every 2 m, an alley is narrower: 278 of 3063 places lay open | asked every metre at the edges: none open; a test holds it |
 | setts and rubble of giants, broken at every seam | one size for every stuff; each face's own slope turned its painting | a size a stuff, and paving painted by the island's own axes |
 | the castle blotched orange and blue with black joints | the painting of a rough tuff | pale squared courses |
 | tower roofs hanging in the air from the sea | the open galleries had no far shape | posts, parapet and ceiling at every distance |

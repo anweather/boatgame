@@ -76,21 +76,19 @@ public sealed class CastlePaving
     {
         const int side = Finer + 1;
         var parts = new Spot[side * side];
+        bool same = true;
         for (int k = 0; k < parts.Length; k++)
         {
             float u = k % side / (float)Finer, v = k / side / (float)Finer;
             Vector3 a = of.a.at, b = of.b.at, c = of.c.at, d = of.d.at, at = u + v <= 1f ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1f - u) + (b - d) * (1f - v);
             parts[k] = Asked(plan, new Vector2(at.x, at.z), at.y);
+            same &= parts[k].Top == Within(of, u, v).Top;
         }
-        return Uniform(parts) ? null : parts;
+        return same ? null : parts;
     }
 
-    static bool Uniform(Spot[] parts)
-    {
-        foreach (var p in parts)
-            if (p.Top != parts[0].Top) return false;
-        return true;
-    }
+    static Spot Within((Spot a, Spot b, Spot c, Spot d) of, float u, float v) =>
+        u + v <= 1f ? Spot.Between(of.a, Spot.Between(of.b, of.c, v / Mathf.Max(1e-6f, u + v)), u + v) : Spot.Between(of.d, Spot.Between(of.c, of.b, (1f - v) / (2f - u - v)), 2f - u - v);
 
     public static KeptGround Bare(CastlePlan plan)
     {
@@ -152,7 +150,9 @@ public sealed class CastlePaving
             for (int i = 0; i + by < CastleGround.Wide; i += by)
             {
                 var parts = cut?[j * CastleGround.Wide + i];
-                if (parts == null) Square(Corners(spots, i, j, by), seen, over);
+                var corners = Corners(spots, i, j, by);
+                if (seen == CastleSeen.Mid && Paved(corners) > 1) parts = null;
+                if (parts == null) Square(corners, seen, over);
                 for (int k = 0; parts != null && k < Finer * Finer; k++)
                 {
                     int first = k / Finer * (Finer + 1) + k % Finer;
@@ -160,6 +160,8 @@ public sealed class CastlePaving
                 }
             }
     }
+
+    static int Paved((Spot a, Spot b, Spot c, Spot d) of) => (of.a.Top != null ? 1 : 0) + (of.b.Top != null ? 1 : 0) + (of.c.Top != null ? 1 : 0) + (of.d.Top != null ? 1 : 0);
 
     void Square((Spot a, Spot b, Spot c, Spot d) of, CastleSeen seen, float over)
     {
