@@ -81,7 +81,7 @@ export class RoomServer {
     const party = this.parties.makes(now);
     if (!party) return this.counts('refusedParties'), answers(503);
     this.counts('made');
-    return answers(201, JSON.stringify({ code: party.code }));
+    return answers(201, JSON.stringify({ party: party.code }));
   }
 
   upgrades(request, socket, head) {

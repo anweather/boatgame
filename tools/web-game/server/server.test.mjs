@@ -28,7 +28,7 @@ async function begun(limits = {}, more = {}) {
     one.peer = one.of('hi')[0].peer;
     return one;
   };
-  return { server, said, at, port, makes, comes, sits, party: async () => (await (await makes()).json()).code, close: async () => (open.forEach((x) => x.s.terminate()), server.closes()) };
+  return { server, said, at, port, makes, comes, sits, party: async () => (await (await makes()).json()).party, close: async () => (open.forEach((x) => x.s.terminate()), server.closes()) };
 }
 
 async function until(f, ms = 6000) {

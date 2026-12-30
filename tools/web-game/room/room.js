@@ -244,7 +244,7 @@
     make: async () => {
       const r = await fetch(makeAt, { method: 'POST' });
       if (r.status !== 201) throw wrong(r.status === 403 ? 'not_permitted' : 'busy', `no party: ${r.status}`);
-      return (await r.json()).code;
+      return (await r.json()).party;
     },
   };
 })();

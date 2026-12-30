@@ -116,7 +116,7 @@ async function main() {
   };
   let server = await starts();
   const codes = [];
-  for (let i = 0; i < parties; i++) codes.push((await (await fetch(`http://127.0.0.1:${port}/party`, { method: 'POST', headers: { origin: Origin } })).json()).code);
+  for (let i = 0; i < parties; i++) codes.push((await (await fetch(`http://127.0.0.1:${port}/party`, { method: 'POST', headers: { origin: Origin } })).json()).party);
   const crowds = Array.from({ length: Crowds }, (_, i) => spawn(process.execPath, [here('trial.mjs'), '--crowd', JSON.stringify({ port, codes: codes.filter((_, k) => k % Crowds === i), rate, size, first: i * 10000 })], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] }));
   await Promise.all(crowds.map((c) => new Promise((r) => c.once('message', r))));
   await rest(2000);

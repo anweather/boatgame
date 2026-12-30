@@ -21,7 +21,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 
 ## What the site does with it (610)
 
-- `POST /party` answers 201 with `{"code":"K7QM4X"}`, or 429 or 503 when there are too many; `await window.partyLine.make()` is the same.
+- `POST /party` answers 201 with `{"party":"K7QM4X"}`, or 429 or 503 when there are too many; `await window.partyLine.make()` is the same.
 - `room.js` as an ordinary script once the code stands in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X`: then `/boat/room` and
   `/boat/party` are asked, and the front takes `/boat` off). Loaded with no code it gives no room and the page is whole alone.
 - `onPeers(h, ended)` and `onConnection(h, ended)`: `ended` is called once, for good, with `{ code: 'not_permitted', message }`, the
