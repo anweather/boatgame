@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T00:40:19-07:00",
+ "at": "2026-12-30T00:50:05-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Worn islands, in the game",
+   "line": "2nd round on",
+   "at": "2026-12-30T01:00:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1770"
+  },
+  {
    "title": "The Mac's big merge",
    "line": "In main version",
    "at": "2026-12-30T00:39:00-07:00",
@@ -148,12 +154,6 @@
    "line": "To the Mac",
    "at": "2026-12-29T21:41:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/evening-29-december"
-  },
-  {
-   "title": "Islands worn by millennia",
-   "line": "Built, untried",
-   "at": "2026-12-29T21:02:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1770"
   }
  ]
 }
