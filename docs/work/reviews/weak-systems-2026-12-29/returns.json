@@ -1,0 +1,27 @@
+{
+ "brief": 533,
+ "branch": "chore/1789-weak-systems-made-good",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/weak-systems-2026-12-29/README.md, the table of before and after",
+  "unity/Assets/Boat/Scripts/LandPlan/GroundHere.cs, the ground asked of a face and not of the islands",
+  "unity/Assets/Boat/Scripts/City/Game/SeaStarts.cs, four starts as rows of one table"
+ ],
+ "wrong": [
+  "All five modules are still under 5: land 1.5, city 2.4, boats 3.7, player 3.8, island maker 4.4",
+  "Nobody has seen the game since: the three fires, the plants, saving and loading and the starts at sea need one look on the PC",
+  "Frame times were not measured",
+  "The long test of the starts in many worlds did not finish here; the everyday ones pass",
+  "Boats got nothing newly testable",
+  "27 of the statics fell only by becoming readonly, the cheapest part of the gain"
+ ],
+ "next": [
+  "Loose things as a module of their own, then the castaway's start and the village: land's reaches from 267 to under 120",
+  "The city's four assemblies each a row in modules.txt, so that the score sees the walls that are there",
+  "The one-file module ship into boats",
+  "The curator's nod to the changed rows in modules.txt (no wing for the island maker) and bases.txt (faces at 1,660 lines)",
+  "Village.seed stays 1 in other worlds: look whether the own rafts and the storm's arrival go wrong there"
+ ],
+ "ask": null
+}
