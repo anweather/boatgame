@@ -74,6 +74,7 @@ Life/BirdStartle.cs since looks
 Life/FishingLine.cs lookedTo looks: at most one look is lost
 Life/Whales/WhalePose.cs world sum
 Life/Whales/WhaleVisit.cs world,begins,meets sum: let go of by Whales, which is told
+MadeIslands/MadeIslands.cs all,from own time: how long each stage of making an island took
 Meteor/IceCalvings.cs lookedAt looks
 Meteor/MastLightningInPlay.cs steppedAt looks
 Meteor/ScarWatch.cs seenTo looks

@@ -7,12 +7,16 @@ using UnityEngine;
 public sealed class Painted
 {
     public const int Wide = 2560, High = 1440;
-    const float Behind = 0.9998f;
+    const float Behind = 0.99999f;
+    const string LaidFirst = "after a laying of depth alone";
     static readonly (float x, float y)[] Samples = { (0.375f, 0.125f), (0.875f, 0.375f), (0.125f, 0.625f), (0.625f, 0.875f) };
 
     readonly Vector3 eye, right, up, ahead;
     readonly float along;
     readonly float[] depth = new float[Wide * High * 4];
+
+    readonly int[] owner = new int[Wide * High * 4];
+    int face;
 
     public long blocks, dots;
 
@@ -36,6 +40,7 @@ public sealed class Painted
         Span<Vector3> kept = stackalloc Vector3[4];
         for (int t = 0; t + 2 < tris.Count; t += 3)
         {
+            face++;
             Vector3 a = To(corners[tris[t]]), b = To(corners[tris[t + 1]]), c = To(corners[tris[t + 2]]);
             if (a.z <= SeenFrame.Near && b.z <= SeenFrame.Near && c.z <= SeenFrame.Near) continue;
             if (a.z > SeenFrame.Near && b.z > SeenFrame.Near && c.z > SeenFrame.Near)
@@ -85,6 +90,7 @@ public sealed class Painted
                         int at = ((py * Wide) + px) * 4 + s;
                         if (z < depth[at]) continue;
                         depth[at] = depthAlone ? z * Behind : z;
+                        owner[at] = depthAlone ? -1 : face;
                         dot = true;
                     }
                     if (!dot || depthAlone) continue;
@@ -106,11 +112,14 @@ public sealed class Painted
     public static void Said(IReadOnlyList<Batch> meshes, Vector3 eye, Vector3 at, float fov)
     {
         long covered = 0;
+        int[] was = null;
         void Row(string how, Action<Painted> lay)
         {
             var one = new Painted(eye, at, fov);
             lay(one);
             if (covered == 0) covered = one.Covered();
+            was ??= one.owner;
+            if (how == LaidFirst) Console.WriteLine($"the picture's samples painted by another triangle than before: {Differs(was, one.owner, one.face / 2)}");
             Console.WriteLine($"| {how} | {one.dots / 1000} | {one.dots / (double)covered:0.0} | {one.blocks * 4 / 1000} | {one.blocks * 4.0 / covered:0.0} |");
         }
         Console.WriteLine($"| the houses painted, thousand dots of {Wide * High / 1000} | dots | times | with their blocks | times |\n|---|---|---|---|---|");
@@ -119,12 +128,20 @@ public sealed class Painted
         var squares = meshes.SelectMany(m => BySquare(m, eye).Select(s => (s.away, m, s.tris))).ToList();
         Row("each mesh from the nearest of its squares", p => { foreach (var m in meshes) foreach (var s in BySquare(m, eye).OrderBy(s => s.away)) p.Lay(m.corners, s.tris); });
         Row("every square of every mesh, the nearest first", p => { foreach (var s in squares.OrderBy(s => s.away)) p.Lay(s.m.corners, s.tris); });
-        Row("after a laying of depth alone", p =>
+        Row(LaidFirst, p =>
         {
             foreach (var m in meshes) p.Lay(m.corners, m.tris, true);
             foreach (var m in meshes) p.Lay(m.corners, m.tris);
         });
         Console.WriteLine($"the houses cover {covered / 1000} thousand dots, {100.0 * covered / (Wide * High):0} in the hundred");
+    }
+
+    static long Differs(int[] was, int[] now, int laidBefore)
+    {
+        long many = 0;
+        for (int k = 0; k < was.Length; k++)
+            if (was[k] != (now[k] == 0 ? 0 : now[k] - laidBefore)) many++;
+        return many;
     }
 
     static IEnumerable<(float away, List<int> tris)> BySquare(Batch m, Vector3 eye)

@@ -1211,9 +1211,9 @@ IslandMaker/LandFirst/LevelledTiles.cs
 IslandMaker/LandFirst/ShipsAt.cs
 IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
+IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandFirst/WaterLeft.cs
-IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
@@ -1728,6 +1728,7 @@ LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SkinCorner.cs
+LandPlan/SolidSquares.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
@@ -2187,7 +2188,6 @@ Sky/CirrusGrid.cs
 Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
-Sky/NoStripes.cs
 Sky/ClothHung.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
@@ -2221,6 +2221,7 @@ Sky/MountainCloud.cs
 Sky/NightClouds.cs
 Sky/NightEye.cs
 Sky/NightStars.cs
+Sky/NoStripes.cs
 Sky/PaceKept.cs
 Sky/PictureGrows.cs
 Sky/PictureRungs.cs
