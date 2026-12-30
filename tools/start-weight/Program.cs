@@ -53,7 +53,7 @@ public static class Program
 #endif
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "island" && args[k] != "island").ToArray();
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "island" && args[k] != "island").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -89,6 +89,28 @@ public static class Program
                 Stand(key, into[0]);
             }
             if (walked) Walked(stood, null);
+            return 0;
+        }
+        if (args.Contains("castle"))
+        {
+            var town = new CastleHanded(world, () => new CastlePlan(CastleRecipe.Kept("castle")));
+            town.HandIn();
+            var isle = town.Of(seed);
+            var into = new List<IslandPlan>();
+            MadeIslands.Use(true);
+            (world.FocusSeed, world.Focus) = (seed, isle.centre);
+            do
+            {
+                Thread.Sleep(50);
+                into.Clear();
+                IslandPlan.Near(seed, isle.centre, 1500f, into);
+            } while (!into.Any(p => isle.Grounded(p.made) && !p.outline && !p.coarse));
+            Said("the castle town's island planned");
+            Stand("the castle town's island", into.First(p => isle.Grounded(p.made)));
+            var paved = isle.Paved;
+            var far = isle.Far;
+            Said("its paving and how it looks from far off");
+            if (walked) Walked(stood, new Dictionary<string, object> { ["the town's plan"] = isle.Plan, ["from far off"] = far, ["the paving"] = paved, ["the isle"] = isle });
             return 0;
         }
         Stand("the island one wakes on", world.Wreck(seed));
