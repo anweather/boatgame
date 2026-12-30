@@ -19,6 +19,12 @@ public static class Program
         Scene.Whole = args.Contains("--whole");
         TreeLevels.Off = args.Contains("--was");
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
+        if (args[0] == "stand-list") return StandWait.List(int.Parse(args[1]));
+        if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"));
+        if (args[0] == "stand-held") return StandWait.Left(int.Parse(args[1]), args[2].Split(','), args.Contains("--wait"));
+        if (args[0] == "stand-kept") return StandWait.Kept(int.Parse(args[1]), args[2].Split(','));
+        if (args[0] == "stand-play") return StandWait.Play(int.Parse(args[1]), int.Parse(args[2]), args[3] == "flown");
+        if (args[0] == "stand-steps") return StandWait.Steps(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {

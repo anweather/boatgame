@@ -138,6 +138,14 @@ public sealed class IslandWorld
 
     public Vector2 Focus { get; set; }
 
+    public Vector2 Going { get; set; }
+
+    public float Unmade { get; set; } = float.MaxValue;
+
+    public const int ThreadsForTwo = 6;
+
+    public static bool ForTwo => LowWork.Threads.Count >= ThreadsForTwo;
+
     public float FocusHeight { get; set; }
 
     public int FocusSeed

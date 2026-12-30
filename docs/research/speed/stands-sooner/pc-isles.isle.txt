@@ -1,0 +1,7 @@
+fair
+isle pines-small 22580 9742 150 60 0
+isle downs-large 17026 18448 1150 60 0
+isle pines-steep 29658 17732 700 60 0
+isle organ 30058 23543 1000 60 0
+isle chalk-city -11471 18858 900 60 0
+isle pines-small-again 22580 9742 150 60 0

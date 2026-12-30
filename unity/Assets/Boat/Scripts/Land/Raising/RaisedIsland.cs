@@ -12,6 +12,8 @@ public sealed partial class RaisedIsland
     public readonly HashSet<MeshCollider> colliders = new();
     public bool solid;
     public volatile bool letGo;
+    public readonly List<System.Threading.Tasks.Task> bakes = new();
+    public readonly HashSet<EntityId> baked = new();
     public int collided;
     public readonly List<Renderer> near = new(), far = new();
     MaterialPropertyBlock shading;

@@ -167,6 +167,7 @@ public sealed class IslandShape
         get
         {
             if (recipe.form != Landform.Valleys) return null;
+            if (System.Threading.Volatile.Read(ref valleys) is { } known) return known;
             lock (works) return valleys ??= new IslandValleys(recipe, p => Inland(p, out _));
         }
     }

@@ -1235,6 +1235,7 @@ Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
+Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RockFar.cs
 Land/RunningSand.cs
@@ -1506,6 +1507,7 @@ LandPlan/VillageGroundMap.cs
 LandPlan/WalkedRound.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
+LandPlan/WhoComesFirst.cs
 LandPlan/WindCushion.cs
 LandPlan/WindGrown.cs
 LandPlan/WindPruned.cs
