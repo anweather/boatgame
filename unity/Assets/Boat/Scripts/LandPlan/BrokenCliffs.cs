@@ -188,7 +188,7 @@ public sealed class BrokenCliffs
         heap = new float[n * n];
         fallen = new CliffFoot(this);
         under = new RareGrid(n * n, 0f);
-        scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
+        scars = new FreshScars(seed, layers is { Unlike: true } ? new List<FreshScars.Place>() : ScarPlaces(), OnTheFace);
         foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
         var near = Feet();
         crest = new RareGrid(Crests(near), 0f);
@@ -1677,7 +1677,7 @@ public sealed class BrokenCliffs
         else
         {
             place.here = layers.At(fx, up, fz);
-            if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
+            if ((place.here.Part == LayerPart.Stone || layers.Unlike && place.here.Part == LayerPart.Soft) && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
             if (layers.Fell(ref place.here, place.joint)) place.joint = default;
             if (layers.Unlike) place.joint = seen.broad ? layers.PierAt(place.here, fx, fz) : layers.Crumbles(place.here) ? layers.ChunkAt(place.here, fx, fz) : place.joint;
         }
@@ -1707,6 +1707,7 @@ public sealed class BrokenCliffs
         float holds = spares.Holds(up, out float steadies), qx = fx, qz = fz;
         if (place.joint.Any && layers.Whole && holds < 0.3f) (qx, qz) = Toward(place.joint, layers.Keeps(here, place.joint), fx, fz);
         float tops = Read(crest, qx, qz), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.85f * Mathf.Min(1f, spire)) * (1f - 0.5f * crested);
+        if (layers.Unlike) moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.45f * Mathf.Min(1f, spire)) * (1f - 0.3f * crested);
         float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, layers.Upright(here, place.joint, layers.Unlike && place.joint.Any ? Rises(place.joint.x, place.joint.z) : 0f))));
         int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(qx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(qz * Unit), out _);
         float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;

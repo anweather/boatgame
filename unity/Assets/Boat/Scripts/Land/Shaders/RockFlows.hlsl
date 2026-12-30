@@ -5,7 +5,7 @@
 #define BOAT_ROCK_FLOWS
 
 static const int LayerWanderSalt = 517, LayerFallenSalt = 518, LayerGreenSalt = 519;
-static const float LayerFallenWide = 29.0, LayerGreenWide = 34.0, LayerSoftShare = 0.45, LayerChunkLeast = 1.5, LayerChunkMore = 2.4, LayerChunkWide = 1.45;
+static const float LayerFallenWide = 29.0, LayerGreenWide = 34.0, LayerSoftShare = 0.45, LayerChunkLeast = 2.2, LayerChunkMore = 3.0, LayerChunkWide = 1.9;
 
 float LayerFlowTall(RockPage page, int k)
 {

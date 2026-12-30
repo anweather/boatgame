@@ -135,11 +135,13 @@ public sealed class StoneLayers
 
     public float Keeps(in LayerHere here, in LayerJoint joint) => joint.layer >= LayerFlows.PierMark ? LayerFlows.PierKeeps : Crumbles(here) ? LayerFlows.ChunkKeeps : 1f;
 
+    static float Brokenness(float x, float z) => 0.12f + 1.15f * Mathf.Clamp01(0.3f + 0.95f * Noise(x / LayerFlows.WholeWide, z / LayerFlows.WholeWide, LayerFlows.WholeSalt));
+
     float PierBack(int layer, float x, float z)
     {
         var pier = ColumnAt(layer, x, z, LayerFlows.PierWide);
         float set = Low(Hash(pier.i, pier.j, LayerFlows.PierSalt + 16 * layer));
-        return LayerFlows.PierDeep * set * set;
+        return LayerFlows.PierDeep * set * set * Brokenness(x, z);
     }
 
     float Lifts(in LayerHere here, in LayerJoint joint)
@@ -149,7 +151,7 @@ public sealed class StoneLayers
         return Mathf.Min(tall * Mathf.Floor(from / tall + 1f) - from, here.thick - here.up);
     }
 
-    public float Upright(in LayerHere here, in LayerJoint joint, float rises) => flows == null ? page.upright * here.thick - here.up : Mathf.Max(Mathf.Min(page.upright * here.thick, flows.uprightMost) - here.up, joint.Any ? Mathf.Clamp01((rises - LayerFlows.BreaksFrom) / LayerFlows.BreaksBy) * Lifts(here, joint) : 0f);
+    public float Upright(in LayerHere here, in LayerJoint joint, float rises) => flows == null ? page.upright * here.thick - here.up : Mathf.Max(Mathf.Min(page.upright * here.thick, flows.uprightMost) - here.up, joint.Any ? Mathf.Clamp01((rises - LayerFlows.BreaksFrom) / LayerFlows.BreaksBy) * (Crumbles(here) ? LayerFlows.CrumblesLess : 1f) * Lifts(here, joint) : 0f);
 
     float WideOf(int layer) => flows == null ? page.wide : page.wide * Mathf.Clamp(0.8f + flows.Tall(layer) / 60f, 0.85f, 1.4f);
 
@@ -370,13 +372,13 @@ public sealed class StoneLayers
         float nose = Noise(x / p.noseWide, z / p.noseWide, NoseSalt) + 0.45f * Noise(x / (0.41f * p.noseWide), z / (0.41f * p.noseWide), NoseSalt + 16);
         back += p.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + Gullied(x, z);
         if (p.proud > 0f) back += p.proud * High(Hash(here.layer, seed, ProudSalt));
-        if (flows != null) back += flows.fallenDeep * flows.FallenAt(here.layer, x, z) + PierBack(here.layer, x, z);
+        if (flows != null) back += flows.fallenDeep * flows.FallenAt(here.layer, x, z) + PierBack(here.layer, x, z) + (Crumbles(here) ? LayerFlows.CrumbledBack : 0f);
         if (joint.Cleft) back += CleftDeep(joint);
-        else if (joint.Any && joint.layer < LayerFlows.PierMark && (ThroughAll || here.up >= here.soft))
+        else if (joint.Any && joint.layer < LayerFlows.PierMark && (ThroughAll || flows != null || here.up >= here.soft))
         {
             uint h = Hash(joint.i, joint.j, ReliefSalt + 16 * joint.layer);
             float set = ThroughAll ? Mathf.Max(0f, Low(h) - Flush) / (1f - Flush) : Low(h);
-            back += p.relief * 1.6f * set * set;
+            back += p.relief * 1.6f * set * set * (flows == null ? 1f : Brokenness(x, z));
             if (High(h) < p.stubs && here.up > here.soft + (here.thick - here.soft) * (0.25f + 0.6f * ((h >> 24) / 256f))) back += 1.2f * p.wide;
         }
         float under = here.soft <= 0f ? 0f : Mathf.Clamp01(1f - (here.up - 0.5f * here.soft) / (0.65f * here.soft + 0.01f)), foot = 0.35f + 0.65f * Mathf.Clamp01(0.7f + Noise(x / 9f + 3f * here.layer, z / 9f, LedgeSalt + 16));

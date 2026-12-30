@@ -31,8 +31,8 @@ public sealed class LayerPage
     {
         name = "unlike flows", rock = "basalt", like = "Kilt Rock on Skye, the walls over Seydisfjord",
         thick = 13f, uneven = 0f, dip = 0.085f, dipEast = 0.96f, dipNorth = -0.28f, swell = 3.5f,
-        softLeast = 0.5f, softMost = 1.3f, softBack = 1.1f, turfToTheRim = true,
-        breaks = LayerBreak.Columns, wide = 1.5f, standing = 0.72f, relief = 0.9f, stubs = 0f,
+        softLeast = 0.5f, softMost = 1.3f, softBack = 0.6f, turfToTheRim = true,
+        breaks = LayerBreak.Columns, wide = 1.5f, standing = 0.82f, relief = 0.9f, stubs = 0f,
         upright = 0.5f, ledge = 1.9f, climbs = 0f, nose = 4.5f, noseWide = 31f, gully = 10.5f, gullyWide = 0.2f, worn = 0.8f, notch = 0.8f, proud = 1.6f,
         lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.34f, runs = 0.8f, threads = 1f, birds = 0f, plants = 1f,
         colour = new Vector3(0.172f, 0.152f, 0.126f), softColour = new Vector3(0.16f, 0.085f, 0.055f), own = 0.8f,
