@@ -13,6 +13,8 @@ public sealed class CastleRoomsShown
         public Transform on;
         public readonly Transform[] parts = new Transform[3];
         public int hung;
+        public System.Threading.Tasks.Task<CastlePieces.Skin> joining;
+        public bool laid;
         public float seenAt;
         public DarkPlace dark;
     }
@@ -75,13 +77,33 @@ public sealed class CastleRoomsShown
             }
             part++;
         }
+        if (!one.laid) LaidFirst(one);
+    }
+
+    void LaidFirst(One one)
+    {
+        if (!DepthFirst.Pays)
+        {
+            one.laid = true;
+            return;
+        }
+        if (one.joining == null)
+        {
+            var hiding = one.cut.always.skins[CastlePieces.Near].FindAll(drawn.Hides);
+            one.joining = LowWork.First(() => CastlePieces.Together(hiding));
+        }
+        if (!one.joining.IsCompleted) return;
+        one.laid = true;
+        if (one.joining.IsFaulted) Debug.LogException(one.joining.Exception);
+        else if (one.joining.Result.tris.Count > 0) drawn.Together(one.parts[0], one.joining.Result, false);
+        one.joining = null;
     }
 
     void Let(One one)
     {
         foreach (var filter in one.on.GetComponentsInChildren<MeshFilter>(true)) drawn.Drop(filter.sharedMesh);
         Object.Destroy(one.on.gameObject);
-        (one.on, one.hung) = (null, 0);
+        (one.on, one.hung, one.laid, one.joining) = (null, 0, false, null);
     }
 
     public void Drop()

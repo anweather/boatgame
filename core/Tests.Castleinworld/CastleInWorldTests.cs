@@ -16,7 +16,13 @@ public class CastleInWorldTests
         return made;
     });
 
-    static readonly Lazy<CastlePieces> pieces = new(() => new CastlePieces(town.Value.Faces));
+    static readonly Lazy<CastlePieces> pieces = new(() =>
+    {
+        var cut = new CastlePieces(town.Value.Faces);
+        foreach (var s in cut.squares)
+            for (int level = 0; level < CastlePieces.Levels; level++) s.skins[level].AddRange(cut.Cut(s, level));
+        return cut;
+    });
 
     static readonly Lazy<(CastleHanded.Isle isle, float[] high, int n, float step, float half, CastleShore rock)> raised = new(() =>
     {
@@ -161,7 +167,33 @@ public class CastleInWorldTests
         for (int k = 0; k < asked.Length; k++) Assert.That(pieces.Value.squares.Sum(s => s.Triangles(k)), Is.EqualTo(asked[k]), $"at fineness {k}");
         foreach (var w in pieces.Value.within) Assert.That(w.All.Sum(s => s.Triangles(CastlePieces.Near)), Is.EqualTo(within[w.room]), $"in room {w.room}");
         Assert.That(pieces.Value.within.Count, Is.EqualTo(plan.Value.rooms.Count));
-        Assert.That(pieces.Value.squares.Sum(s => s.solidTris.Count / 3), Is.EqualTo(solid));
+        Assert.That(pieces.Value.squares.Sum(s => CastlePieces.SolidOf(s).tris.Count / 3), Is.EqualTo(solid));
+    }
+
+    [Test]
+    public void AFaceIsKeptSmallAndComesBackToTheBit()
+    {
+        var faces = town.Value.Faces;
+        var its = Enumerable.Range(0, faces.Count).Where(k => k % 7 == 0).ToList();
+        var kept = new CastleFacesKept(faces, its);
+        int k = 0;
+        foreach (var f in kept.All())
+        {
+            var was = faces[its[k++]];
+            was.step = f.step;
+            if (!f.Equals(was)) Assert.Fail($"face {its[k - 1]} came back another");
+        }
+        Assert.That(k, Is.EqualTo(its.Count));
+        TestContext.Out.WriteLine($"{kept.Bytes / (float)k:0} bytes a face");
+        Assert.That(kept.Bytes / k, Is.LessThan(100));
+    }
+
+    [Test]
+    public void TogetherASquaresLooksAreTheSameTrianglesInOneShape()
+    {
+        var skins = pieces.Value.squares.OrderByDescending(s => s.Triangles(CastlePieces.Near)).First().skins[CastlePieces.Near];
+        var one = CastlePieces.Together(skins);
+        Assert.That(one.tris.Select(t => (one.at[t], one.ways[t])), Is.EqualTo(skins.SelectMany(s => s.tris.Select(t => (s.at[t], s.ways[t])))));
     }
 
     [Test]

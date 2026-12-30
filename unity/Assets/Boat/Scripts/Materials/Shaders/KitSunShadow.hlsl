@@ -1,4 +1,4 @@
-// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; that shadow is handed to URP's lighting before it lights (KitSunShadowFirst, LeafShadow.hlsl OwnSunShadow), which so takes no looks of its own; only a leaf the light comes through, which needs URP's shadow for that light, is lit by URP's and then put right by the difference (KitSunShadowMend); nothing is searched where the sun gives no light, a face is turned from it or the shadows have ended (#1647). Off where the pipeline has no soft shadows or casts them in screen space.
+// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; that shadow is handed to URP's lighting before it lights (KitSunShadowFirst, LeafShadow.hlsl OwnSunShadow), which so takes no looks of its own; only a leaf the light comes through, which needs URP's shadow for that light, is lit by URP's and then put right by the difference (KitSunShadowMend); nothing is searched where the sun gives no light, a face is turned from it, the shadows have ended (#1647) or a dark place lets none of it in (582). Off where the pipeline has no soft shadows or casts them in screen space.
 #ifndef BOAT_KIT_SUN_SHADOW_INCLUDED
 #define BOAT_KIT_SUN_SHADOW_INCLUDED
 
@@ -72,6 +72,13 @@ static half kitSunOurs = 1.0;
 void KitSunShadowFirst(InputData inputData, bool leaf)
 {
 #if defined(BOAT_KIT_SUN_SOFT)
+    #if defined(DARK_PLACES)
+    [branch] if (darkSunKept <= 0.0)
+    {
+        OwnSunShadow(0.0);
+        return;
+    }
+    #endif
     Light sun = GetMainLight();
 #ifdef _LIGHT_LAYERS
     [branch] if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return;
