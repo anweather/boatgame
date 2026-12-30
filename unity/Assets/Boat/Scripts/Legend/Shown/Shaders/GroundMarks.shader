@@ -9,7 +9,7 @@ Shader "Boat/Ground Marks"
 {
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "Queue" = "Geometry+51" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "RenderType" = "Transparent" "Queue" = "AlphaTest+31" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {

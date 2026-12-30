@@ -479,6 +479,10 @@ shows what changed.
 - **Another Editor beside it (T09):** `measure/bench.mjs` waits while any open Editor is in Play mode (it halved the
   numbers) and names each one left open (an idle Editor costs the sea views about 8%; `tools/lib/beside.mjs`).
   `swell-sea` is `fair-sea` over the swell the game draws (1.1 m, 177 m; the other views keep 0.6 m).
+- **No `-picture-grows` in a bench:** with it the game begins at two thirds of each side with no samples and grows
+  while it is played, so a run of one or two views times a smaller picture than it says (the log's `EDGES` line says
+  which). Without it a bench draws the whole picture with four samples, the dearest there is. A run cut short from
+  outside writes the views it had finished and no word of it: look that every view asked for is in the table.
 - **Judged on a build, not in the Editor:** `node tools/make/build.mjs`, then
   `node tools/measure/bench.mjs [width height] [out.csv] [more arguments for the game]`
   (default 2560 1440): the table of 39 views (`FrameMeter`,
