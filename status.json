@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T21:54:24-07:00",
+ "at": "2026-12-29T21:55:02-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Eight pieces made one",
+   "line": "To the Mac",
+   "at": "2026-12-29T21:41:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/evening-29-december"
+  },
+  {
    "title": "Islands worn by millennia",
    "line": "Built, untried",
    "at": "2026-12-29T21:02:00-07:00",
@@ -148,12 +154,6 @@
    "line": "A page to try",
    "at": "2026-12-29T16:42:00-07:00",
    "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA"
-  },
-  {
-   "title": "Castle town, second round",
-   "line": "A page to try",
-   "at": "2026-12-29T16:24:00-07:00",
-   "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV"
   }
  ]
 }
