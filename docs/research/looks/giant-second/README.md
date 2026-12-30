@@ -72,7 +72,13 @@ The steep road to the thorn was a sign of something worse. In all nine islands t
 
 ## Checked
 
-The long tests are still running; what they say comes with the READY commit.
+- **Switches off:** 20 home islands, 20 near isles and 20 great cities are what they were, to the bit (`RaisedTheSameTests`, long ones too). It caught two new fields in the city's plan on the way; they are gone.
+- **Whole projects green:** `Tests.Freshcity`, `Landplan`, `Look`, `Leaves`, `Kit`, `Citykind`, `Hulkcity`, `Materials`.
+- **`Tests.Islandmaker`:** 2,286 green, two red. The same two are red on `stack/life-and-gravel` without this work, run here to see: `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` and `TheRowStandsUnderAWallBesideTheWayWithOnePegFree(90210)`.
+- **`Tests.Integration.Islands`:** not run whole. Eleven classes that touch cities, plants and floors are green.
+- `Landplan`, `Look`, `Leaves`, `Kit`, `Citykind`, `Hulkcity`, `Islandmaker` and `Materials` ran before the last small changes to the giant's parts, which none of their tests ask about. The rest ran on the final code, but for five of the eleven classes and the two-worlds test.
+- New: `SleeperShownTests` (6), the cliff's road on three islands, and the weight of a city.
+- The lint ends "no errors"; `unity-compile.mjs` compiles all 79 assemblies.
 
 ## Again
 
