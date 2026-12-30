@@ -30,6 +30,7 @@ Shader "Boat/Sea Rock"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "../../Land/Shaders/BrokenRock.hlsl"
+        #include "RockLight.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
         float4 _RockOld, _RockDark, _RockPale, _RockSoft, _RockSea, _RockLamp;
@@ -156,8 +157,8 @@ Shader "Boat/Sea Rock"
 
             float Run(float3 p, float footprint)
             {
-                float threads = RockNoise(float3(p.x / 0.075, p.y / 0.6 + _EffectTime * EffectRate(1.1), p.z / 0.075));
-                float fine = RockNoise(float3(p.x / 0.03, p.y / 0.3 + _EffectTime * EffectRate(1.7), p.z / 0.03) + 7.0), wide = RockNoise(p / 0.6 + 21.0);
+                float threads = RockNoise(float3(p.x / 0.075, p.y / 1.7 + _EffectTime * EffectRate(1.1), p.z / 0.075));
+                float fine = RockNoise(float3(p.x / 0.03, p.y / 0.9 + _EffectTime * EffectRate(1.7), p.z / 0.03) + 7.0), wide = RockNoise(p / 0.6 + 21.0);
                 return smoothstep(0.28, 1.05, 0.7 * threads * RockSeen(0.075, footprint) + 0.4 * fine * RockSeen(0.03, footprint) + 0.6 * wide + 0.12);
             }
 
@@ -170,7 +171,8 @@ Shader "Boat/Sea Rock"
                 float above = p.y - _SeaLevel;
                 bool leaf = kind > 0.9, own = kind > 0.72 && !leaf, wood = kind > 0.6 && !leaf && !own, hide = kind > 0.45 && kind <= 0.6, stone = kind < 0.45;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz) * light.shadowAttenuation, through = 0.0;
+                float2 gets = RockLight(p.xz, light.direction.y);
+                float sunHere = gets.x * light.shadowAttenuation, through = 0.0;
                 Seen s;
                 s.bump = 0.0;
                 s.wet = 0.0;
@@ -209,8 +211,8 @@ Shader "Boat/Sea Rock"
                 }
                 float3 bent = normalize(n - (s.bump - n * dot(s.bump, n)));
                 float facing = saturate(dot(bent, light.direction)), over = saturate(dot(bent, -light.direction)) * through;
-                half3 sky = SampleSH(bent), lit = light.color * ((facing + over) * sunHere) + sky * lerp(0.45, 1.0, open) * saturate(0.8 + 0.25 * n.y);
-                lit += light.color * (0.07 * saturate(0.4 - n.y) * saturate(light.direction.y) * CloudShadow(p.xz));
+                half3 sky = SampleSH(bent) * gets.y, lit = light.color * ((facing + over) * sunHere) + sky * lerp(0.45, 1.0, open) * saturate(0.8 + 0.25 * n.y);
+                lit += light.color * (0.07 * saturate(0.4 - n.y) * saturate(light.direction.y) * gets.x);
                 float3 toLamp = _RockLamp.xyz - p;
                 float lampOff = max(dot(toLamp, toLamp), 0.02);
                 lit += half3(1.0, 0.55, 0.22) * (_RockLamp.w * saturate(0.25 + 0.75 * dot(bent, toLamp) / sqrt(lampOff)) / (0.25 + lampOff));
@@ -218,7 +220,7 @@ Shader "Boat/Sea Rock"
                 float graze = pow(1.0 - saturate(dot(bent, view)), 4.0), gleam = pow(saturate(dot(bent, normalize(light.direction + view))), 60.0) * sunHere * 0.5;
                 float rim = pow(1.0 - saturate(abs(dot(n, view))), hide || wood ? 2.2 : 3.5) * (stone ? 0.1 * s.wet : hide ? 0.85 : wood ? 0.7 : 0.0) * saturate(0.55 + 0.6 * n.y);
                 half3 behind = HazeToward(-view * 4000.0);
-                half3 colour = s.colour * lit + (light.color * gleam + SampleSH(reflect(-view, bent)) * (0.03 + (stone ? 0.13 : 0.3) * graze)) * s.wet * open + behind * rim;
+                half3 colour = s.colour * lit + (light.color * gleam + SampleSH(reflect(-view, bent)) * gets.y * (0.03 + (stone ? 0.13 : 0.3) * graze)) * s.wet * open + behind * rim;
                 [branch] if (_SeaUnder > 0.5) return half4(lerp(UnderWater(-view, _EffectTime), colour, AirSeenAt(p)), 1.0);
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
             }

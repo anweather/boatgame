@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-// The sheet the white water round a rock at sea is drawn on (Shaders/SeaRockFoam.shader), from the map of the rock's foot (SeaRockFoot): in three finenesses for how far off the eye is (Sheets), squares a stride apart wherever the stone is within the foam's reach, lying at rest, for the shader carries them on the sea's waves; and along the stone's edge at the water a fence of short pieces that stands up as a swell strikes, a corner's y 1 at its head and its red how far along the edge it stands. What the shaders are told of the sea at a rock (Tide): the height the waves stand at there, the height they lately reached and whether they fall.
+// The sheet the white water round a rock at sea is drawn on (Shaders/SeaRockFoam.shader), from the map of the rock's foot (SeaRockFoot): in three finenesses for how far off the eye is (Sheets), squares a stride apart wherever the stone is within the foam's reach, lying at rest, for the shader carries them on the sea's waves; and round the stone's edge at the water broad cards on which the spray bursts as a swell strikes (Bursts), all four corners of one at its foot, a corner's y 1 at its head, its red how far round the stone it stands, its green 1 on its right. What the shaders are told of the sea at a rock (Tide): the height the waves stand at there, the height they lately reached and whether they fall.
 public static class SeaRockFoam
 {
-    public const float Stride = 1.35f, LatelyFor = 7f, MiddleFrom = 90f, FarFrom = 380f;
-    public const int CornerBytes = 16, Levels = 3;
+    public const float Stride = 1.35f, LatelyFor = 7f, MiddleFrom = 90f, FarFrom = 380f, BurstsApart = 2.1f;
+    public const int CornerBytes = 16, Levels = 3, MostBursts = 24;
     static readonly float[] strides = { 1f, 2f, 3.2f };
 
     public static int LevelAt(float away) => away < MiddleFrom ? 0 : away < FarFrom ? 1 : 2;
@@ -32,9 +32,9 @@ public static class SeaRockFoam
         int n = Mathf.CeilToInt(2f * rock.planHalf / (Stride * strides[level]));
         float each = 2f * rock.planHalf / n;
         var place = new int[(n + 1) * (n + 1)];
-        int Put(Vector3 at, float along)
+        int Put(Vector3 at, float along, bool right = false)
         {
-            corners.Add(new Corner { at = at, look = new Color32((byte)(255f * Mathf.Clamp01(along)), 0, 0, 255) });
+            corners.Add(new Corner { at = at, look = new Color32((byte)(255f * Mathf.Clamp01(along)), (byte)(right ? 255 : 0), 0, 255) });
             return corners.Count;
         }
         int At(int i, int j)
@@ -51,11 +51,9 @@ public static class SeaRockFoam
                 int a = At(i, j), b = At(i + 1, j), c = At(i, j + 1), d = At(i + 1, j + 1);
                 tris.AddRange(new[] { a, c, b, b, c, d });
             }
-        foreach (var (p, q) in Edge(rock, level == 0 ? 2 : 3))
+        foreach (var (at, turn) in Bursts(rock, level))
         {
-            if (High(rock, 0.5f * (p.x + q.x), 0.5f * (p.y + q.y), 1) < (shelf ? 0.1f : 0.7f)) continue;
-            float Along(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.y) / 6.2831853f, 1f);
-            int a = Put(new Vector3(p.x, 0.001f, p.y), Along(p)) - 1, b = Put(new Vector3(q.x, 0.001f, q.y), Along(q)) - 1, c = Put(new Vector3(p.x, 1f, p.y), Along(p)) - 1, d = Put(new Vector3(q.x, 1f, q.y), Along(q)) - 1;
+            int a = Put(new Vector3(at.x, 0.001f, at.y), turn) - 1, b = Put(new Vector3(at.x, 0.001f, at.y), turn, true) - 1, c = Put(new Vector3(at.x, 1f, at.y), turn) - 1, d = Put(new Vector3(at.x, 1f, at.y), turn, true) - 1;
             tris.AddRange(new[] { a, c, b, b, c, d });
         }
         return (corners.ToArray(), tris.ToArray());
@@ -74,26 +72,18 @@ public static class SeaRockFoam
         return high;
     }
 
-    static IEnumerable<(Vector2, Vector2)> Edge(SeaRockFoot rock, int coarse)
+    public static List<(Vector2 at, float turn)> Bursts(SeaRockFoot rock, int level)
     {
-        int n = SeaRockFoot.PlanSide / coarse;
-        float each = 2f * rock.planHalf / n;
-        Vector2 P(int i, int j) => new((i + 0.5f) * each - rock.planHalf, (j + 0.5f) * each - rock.planHalf);
-        bool In(Vector2 p) => Off(rock, p.x, p.y) < 0.3f;
-        for (int k = 0; k < (n - 1) * (n - 1); k++)
+        int many = Mathf.Clamp(Mathf.RoundToInt(rock.wide * 6.2831853f / (BurstsApart * strides[level])), 5, MostBursts);
+        var all = new List<(Vector2, float)>(many);
+        for (int k = 0; k < many; k++)
         {
-            int i = k % (n - 1), j = k / (n - 1);
-            var met = Crossed(new[] { P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1) }, In);
-            for (int m = 0; m + 1 < met.Count; m += 2) yield return (met[m], met[m + 1]);
+            float turn = (k + 0.5f) / many, a = turn * 6.2831853f, off = rock.planHalf;
+            var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            while (off > 0f && Off(rock, way.x * off, way.y * off) > 0.25f) off -= 0.15f;
+            if (off > 0f) all.Add((way * off, turn));
         }
-    }
-
-    static List<Vector2> Crossed(Vector2[] corners, System.Func<Vector2, bool> inside)
-    {
-        var met = new List<Vector2>(4);
-        for (int k = 0; k < 4; k++)
-            if (inside(corners[k]) != inside(corners[(k + 1) % 4])) met.Add((corners[k] + corners[(k + 1) % 4]) * 0.5f);
-        return met;
+        return all;
     }
 
     public static Vector4 Tide(float now, float before, float lately, float seconds, float top)

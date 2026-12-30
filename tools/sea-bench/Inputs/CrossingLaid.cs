@@ -84,7 +84,7 @@ public sealed class CrossingLaid
         if (rock != null)
         {
             var (corners, tris) = SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away), rock.form == SeaRockForm.Shelf);
-            Floats(name + "foam-vertices.bin", corners.SelectMany(c => new[] { c.at.x, c.at.y, c.at.z, c.look.r / 255f, 0f, 0f, 1f }));
+            Floats(name + "foam-vertices.bin", corners.SelectMany(c => new[] { c.at.x, c.at.y, c.at.z, c.look.r / 255f, c.look.g / 255f, 0f, 1f }));
             Ints(name + "foam-triangles.bin", tris);
             Floats(name + "-plan.f32", rock.foot.plan.Select(b => b / 255f));
             white = tris.Length;

@@ -50,7 +50,7 @@ export function drawMoments(view, times, folder, fine, tag) {
   const facts = [];
   jobs.forEach((j, n) => {
     const sea = seas[n], crossing = read(j.into, 'crossing.json'), eye = sea.globals._WorldSpaceCameraPos;
-    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3), white: (crossing.rocks ?? []).map((r) => r.foam / 3) });
+    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3), white: (crossing.rocks ?? []).map((r) => r.foam / 3), swell: (crossing.rocks ?? []).map((r) => r.globals._RockTide[0]) });
     for (const name of ['solid', 'lit', 'graded', 'toned']) seq.target(`${name}${n}`, wide, high);
     seq.lines.push(`depth solidDeep${n} ${wide} ${high}`, `depth deep${n} ${wide} ${high}`);
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);

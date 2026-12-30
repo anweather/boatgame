@@ -6,9 +6,10 @@ public enum SeaRockForm { LeaningStack, BrokenTooth, Shelf, Arch, BushSlab, Need
 
 public sealed class SeaRockShape
 {
-    public readonly List<RockCut[]> stones = new(), cuts = new();
+    public const float FlareFrom = -0.4f, FallenRough = 0.12f;
+    public readonly List<RockCut[]> stones = new(), cuts = new(), fallen = new();
     public ArchHollow cave;
-    public float top, wide, bed = 1.3f, joint = 1.7f, relief = 0.5f, core = 0.55f;
+    public float top, wide, bed = 1.3f, joint = 1.7f, relief = 0.5f, core = 0.55f, flare, flareTo = 2.4f;
     public Vector3 bush;
     public bool bushy;
 
@@ -19,6 +20,18 @@ public sealed class SeaRockShape
         foreach (var stone in stones)
         {
             float most = Over(stone, p, out var side);
+            if (most < least) (least, n) = (most, side);
+        }
+        if (flare > 0f)
+        {
+            float up = Mathf.Clamp01((p.y - FlareFrom) / (flareTo - FlareFrom));
+            least -= flare * (1f - up);
+            n.y += up > 0f && up < 1f ? flare / (flareTo - FlareFrom) : 0f;
+            n = n.normalized;
+        }
+        foreach (var block in fallen)
+        {
+            float most = Over(block, p, out var side);
             if (most < least) (least, n) = (most, side);
         }
         foreach (var cut in cuts)
@@ -44,7 +57,14 @@ public sealed class SeaRockShape
         return under;
     }
 
-    public float Rough(Vector3 p) => cave == null ? 1f : Mathf.Lerp(ArchHollow.Smooth, 1f, Mathf.Clamp01(-cave.Inside(p, out _) / ArchHollow.SmoothFor));
+    public float Rough(Vector3 p)
+    {
+        foreach (var block in fallen)
+            if (Over(block, p, out _) < 0.25f) return FallenRough;
+        return Worn(p);
+    }
+
+    float Worn(Vector3 p) => cave == null ? 1f : Mathf.Lerp(ArchHollow.Smooth, 1f, Mathf.Clamp01(-cave.Inside(p, out _) / ArchHollow.SmoothFor));
 
     static float Over(RockCut[] stone, Vector3 p, out Vector3 n)
     {
@@ -62,7 +82,7 @@ public sealed class SeaRockShape
 public static class SeaRockForms
 {
     public const int Count = 13;
-    public const float Foot = -5.5f, ArchWide = 8.8f, ArchHigh = 7.7f;
+    public const float Foot = -5.5f, ArchWide = 8.8f, ArchHigh = 7.7f, Flare = 0.62f;
 
     static readonly (float least, float most)[] highs = { (7.5f, 12f), (4.5f, 7.5f), (0.75f, 1.15f), (11.2f, 13f), (2.4f, 3.6f), (5.5f, 9f), (3.4f, 5f), (4f, 6.5f), (2.4f, 3.8f), (6f, 9.5f), (3.2f, 5.2f), (3.6f, 5.6f), (2.1f, 2.8f) };
 
@@ -102,7 +122,26 @@ public static class SeaRockForms
 
         public void Cut(Vector3 foot, Vector3 head, Vector2 footHalf, Vector2 headHalf, int sides, Vector3 topWay, float turn, float ragged = 0.1f) => shape.cuts.Add(Block(foot, head, footHalf, headHalf, sides, turn, topWay, ragged));
 
-        public void Skirt(float x, float z, float turn, float up = -0.3f) => Stand(new Vector3(0f, Foot, 0f), new Vector3(0.3f, up, 0.2f), new Vector2(x * 1.35f, z * 1.35f), new Vector2(x, z), 7, new Vector3(0.07f, 1f, -0.05f), turn, 0.3f);
+        public void Fall(int many, float size)
+        {
+            for (int i = 0; i < many; i++)
+            {
+                float a = (i + 0.7f * U()) * 6.2831853f / many, half = size * Of(0.55f, 1.15f), off = 0f;
+                Vector3 way = new(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                while (off < 14f && shape.At(way * off, out _) < 0f) off += 0.1f;
+                Vector3 middle = way * (off + 0.25f * half) + Vector3.up * Of(-0.35f, 0.2f) * half;
+                var turned = Quaternion.Euler(Of(-28f, 28f), 360f * U(), Of(-28f, 28f));
+                var planes = new List<RockCut>();
+                foreach (var (side, far) in new[] { (Vector3.right, 1.1f), (Vector3.left, 0.95f), (Vector3.up, 0.72f), (Vector3.down, 0.9f), (Vector3.forward, 0.85f), (Vector3.back, 0.9f), (new Vector3(0.6f, 0.62f, 0.5f), 0.98f) })
+                {
+                    var n = turned * (side + 0.26f * new Vector3(U() - 0.5f, U() - 0.5f, U() - 0.5f)).normalized;
+                    planes.Add(RockCut.Through(n, middle + n * (far * half * Of(0.85f, 1.1f))));
+                }
+                shape.fallen.Add(planes.ToArray());
+            }
+        }
+
+        public void Skirt(float x, float z, float turn, float up = -0.3f) => Stand(new Vector3(0f, Foot, 0f), new Vector3(0.3f, up - 0.8f, 0.2f), new Vector2(x * 1.35f, z * 1.35f), new Vector2(x, z), 7, new Vector3(0.07f, 1f, -0.05f), turn, 0.3f);
     }
 
     public static SeaRockShape Of(SeaRockForm form, int seed)
@@ -113,7 +152,48 @@ public static class SeaRockForms
         var s = m.shape;
         s.top = h;
         Laid(form)(m, s, h, side);
+        if (form is SeaRockForm.Shelf or SeaRockForm.SealRock) return s;
+        s.flare = Flare;
+        s.flareTo = Mathf.Min(2.4f, 0.75f * h);
+        if (form == SeaRockForm.Arch) return s;
+        for (int k = 0; k < 3 && Lacking(s) is var lacks && lacks > 0f; k++) s.flare += lacks;
+        m.Fall(4 + (int)(2.99f * m.U()), Mathf.Lerp(0.8f, 1.15f, Mathf.Clamp01((h - 2f) / 6f)));
         return s;
+    }
+
+    static float Lacking(SeaRockShape s)
+    {
+        const float nearlyAll = 0.95f, felt = 0.62f, broken = 0.95f;
+        float from = Mathf.Min(1.5f, 0.4f * s.top), lacks = 0f;
+        float[] foot = { 99f, 99f, 99f, 99f }, over = new float[4];
+        for (float y = 0.1f; y < s.top; y += y < from ? 0.3f : 0.5f)
+        {
+            var wide = WideAt(s, y);
+            for (int k = 0; k < 4; k++)
+                if (y < from) foot[k] = Mathf.Min(foot[k], wide[k]);
+                else over[k] = Mathf.Max(over[k], wide[k]);
+        }
+        for (int k = 0; k < 4; k++) lacks = Mathf.Max(lacks, (over[k] * nearlyAll + broken - foot[k]) * 0.5f / felt);
+        return lacks;
+    }
+
+    static float[] WideAt(SeaRockShape s, float y)
+    {
+        const int across = 60;
+        float half = s.wide * 1.3f + 2f, each = 2f * half / across;
+        float[] least = { 99f, 99f, 99f, 99f }, most = { -99f, -99f, -99f, -99f };
+        for (int i = 0; i < across * across; i++)
+        {
+            float x = (i % across + 0.5f) * each - half, z = (i / across + 0.5f) * each - half;
+            if (s.At(new Vector3(x, y, z), out _) >= 0f) continue;
+            Reach(0, x);
+            Reach(1, z);
+            Reach(2, 0.7071f * (x + z));
+            Reach(3, 0.7071f * (x - z));
+        }
+        void Reach(int k, float at) => (least[k], most[k]) = (Mathf.Min(least[k], at), Mathf.Max(most[k], at));
+        for (int k = 0; k < 4; k++) most[k] = Mathf.Max(0f, most[k] - least[k]);
+        return most;
     }
 
     static System.Action<Mason, SeaRockShape, float, float> Laid(SeaRockForm form) => form switch
@@ -138,7 +218,7 @@ public static class SeaRockForms
         float w = h * 0.2f, lean = side * h * m.Of(0.2f, 0.27f);
         s.wide = h * 0.42f;
         m.Skirt(w * 1.9f, w * 1.7f, 0f, -0.1f);
-        m.Stand(new Vector3(0f, Foot, 0f), new Vector3(lean * 0.4f, h * 0.6f, 0f), new Vector2(w * 1.5f, w * 1.35f), new Vector2(w * 0.68f, w * 0.78f), 6, new Vector3(-side * 0.2f, 1f, 0f));
+        m.Stand(new Vector3(0f, Foot, 0f), new Vector3(lean * 0.4f, h * 0.6f, 0f), new Vector2(w * 1.95f, w * 1.8f), new Vector2(w * 0.68f, w * 0.78f), 6, new Vector3(-side * 0.2f, 1f, 0f));
         m.Stand(new Vector3(lean * 0.35f, h * 0.5f, 0f), new Vector3(lean * 1.5f, h, m.Of(-0.4f, 0.4f)), new Vector2(w * 0.7f, w * 0.75f), new Vector2(w * 1.15f, w * 0.95f), 5, new Vector3(-side * 0.5f, 1f, 0.12f));
         (s.bed, s.joint, s.relief, s.core) = (1.5f, 1.8f, 0.55f, 0.42f);
     }
@@ -148,7 +228,7 @@ public static class SeaRockForms
         float w = h * 0.36f;
         s.wide = h * 0.7f;
         m.Skirt(w * 1.6f, w * 1.5f, 0f);
-        m.Stand(new Vector3(0f, Foot, 0f), new Vector3(side * w * 0.35f, h, 0f), new Vector2(w * 1.35f, w * 1.15f), new Vector2(w * 0.3f, w * 0.42f), 6, new Vector3(-side * 1.1f, 1f, 0.2f));
+        m.Stand(new Vector3(0f, Foot, 0f), new Vector3(side * w * 0.35f, h, 0f), new Vector2(w * 1.42f, w * 1.26f), new Vector2(w * 0.3f, w * 0.42f), 6, new Vector3(-side * 1.1f, 1f, 0.2f));
         m.Stand(new Vector3(-side * w * 0.8f, Foot, w * 0.2f), new Vector3(-side * w * 0.95f, h * 0.48f, w * 0.2f), new Vector2(w * 0.9f, w * 0.95f), new Vector2(w * 0.42f, w * 0.6f), 5, new Vector3(-side * 0.5f, 1f, -0.3f));
         (s.bed, s.joint, s.relief) = (1.2f, 1.5f, 0.5f);
     }
@@ -200,11 +280,10 @@ public static class SeaRockForms
 
     static void Anvil(Mason m, SeaRockShape s, float h, float side)
     {
-        float w = h * 0.4f;
-        s.wide = h * 1.15f;
-        m.Skirt(w * 1.7f, w * 1.5f, 0f, -0.15f);
-        m.Stand(new Vector3(0f, Foot, 0f), new Vector3(side * 0.2f, h * 0.7f, 0f), new Vector2(w * 1.6f, w * 1.45f), new Vector2(w * 0.95f, w * 0.95f), 7, Vector3.up);
-        m.Stand(new Vector3(side * 0.2f, h * 0.36f, 0f), new Vector3(side * w * 0.4f, h, 0f), new Vector2(w * 0.95f, w * 0.95f), new Vector2(h * 0.95f, h * 0.7f), 7, new Vector3(-side * 0.1f, 1f, 0.05f), ragged: 0.22f);
+        s.wide = h * 1.2f;
+        m.Skirt(h * 0.95f, h * 0.8f, 0f, -0.15f);
+        m.Stand(new Vector3(-side * h * 0.06f, Foot, 0f), new Vector3(-side * h * 0.04f, h * 0.66f, 0f), new Vector2(h * 1.12f, h * 0.95f), new Vector2(h * 0.74f, h * 0.62f), 7, new Vector3(side * 0.1f, 1f, 0f));
+        m.Stand(new Vector3(side * h * 0.02f, h * 0.3f, 0f), new Vector3(side * h * 0.16f, h, 0f), new Vector2(h * 0.62f, h * 0.55f), new Vector2(h * 0.92f, h * 0.66f), 7, new Vector3(-side * 0.1f, 1f, 0.05f), ragged: 0.16f);
         (s.bed, s.joint, s.relief, s.core) = (1f, 1.9f, 0.36f, 0.3f);
     }
 
@@ -216,7 +295,7 @@ public static class SeaRockForms
         for (int k = 0; k < 4; k++)
         {
             float up = h * (1f - 0.24f * k - 0.07f * m.U()), x = side * w * (-1.35f + 1.05f * k);
-            m.Stand(new Vector3(x, Foot, 0f), new Vector3(x, up, m.Of(-0.3f, 0.3f)), new Vector2(w * 0.95f, w * 1.15f), new Vector2(w * 0.72f, w * 0.85f), 6, new Vector3(side * 0.12f, 1f, 0.08f), 0.5f, 0.1f);
+            m.Stand(new Vector3(x, Foot, 0f), new Vector3(x, up, m.Of(-0.3f, 0.3f)), new Vector2(w * 0.95f, w * 1.32f), new Vector2(w * 0.72f, w * 0.85f), 6, new Vector3(side * 0.12f, 1f, 0.08f), 0.5f, 0.1f);
         }
         (s.bed, s.joint, s.relief) = (1.1f, 1.3f, 0.34f);
     }
@@ -268,10 +347,10 @@ public static class SeaRockForms
         float w = h * 0.36f, up = 0f, x = 0f;
         s.wide = w * 2.4f;
         m.Skirt(w * 1.9f, w * 1.8f, 0f, -0.1f);
-        foreach (var (tall, low, high, over, tip) in new[] { (0.34f, 1.3f, 1.05f, 0f, 0.1f), (0.2f, 0.84f, 0.8f, 0.14f, -0.1f), (0.3f, 0.95f, 1.12f, -0.3f, 0.2f), (0.2f, 0.74f, 0.52f, 0.3f, -0.16f) })
+        foreach (var (tall, low, high, over, tip) in new[] { (0.34f, 1.72f, 1.2f, 0f, 0.1f), (0.2f, 0.84f, 0.8f, 0.14f, -0.1f), (0.3f, 0.95f, 1f, -0.3f, 0.2f), (0.2f, 0.74f, 0.52f, 0.3f, -0.16f) })
         {
             float next = x + side * over * w;
-            m.Stand(new Vector3(x, up > 0f ? up - 1.5f : Foot, m.Of(-0.2f, 0.2f)), new Vector3(next, up + tall * h, m.Of(-0.2f, 0.2f)), new Vector2(low * w * (up > 0f ? 1f : 1.2f), low * w), new Vector2(high * w, high * w * 0.9f), 7, new Vector3(side * tip, 1f, m.Of(-0.15f, 0.15f)), ragged: 0.2f);
+            m.Stand(new Vector3(x, up > 0f ? up - 1.5f : Foot, m.Of(-0.2f, 0.2f)), new Vector3(next, up + tall * h, m.Of(-0.2f, 0.2f)), new Vector2(low * w, low * w) * (up > 0f ? 1f : 1.2f), new Vector2(high * w, high * w * 0.84f), 7, new Vector3(side * tip, 1f, m.Of(-0.15f, 0.15f)), ragged: 0.2f);
             (up, x) = (up + tall * h, next);
         }
         s.top = up;

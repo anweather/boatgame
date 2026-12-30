@@ -33,7 +33,7 @@ const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).re
 }, 0);
 
 const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|props|targets)$/;
-const besideRocks = /^(?!SeaRock|SeaGull).*\.(shader|hlsl|compute|mjs)$/;
+const besideRocks = /^(?!SeaRock|SeaGull|RockLight).*\.(shader|hlsl|compute|mjs)$/;
 const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn'], ['tornlong', 'SeaFoam.compute', 'TornLongWaves']];
 
 const sprayKinds = { 'spray-round': ['-D', 'AIR_LOOKS=1'], 'spray-torn': ['-D', 'AIR_LOOKS=1', '-D', '_TORN=1'], 'spray-mist': ['-D', 'AIR_LOOKS=1', '-D', '_MIST=1'] };
@@ -56,7 +56,7 @@ function passCompiled(dxc, reflect, out, [name, file, module, more = []]) {
 const oneAtATimeDrawn = ['UNITY_VERTEX_INPUT_INSTANCE_ID=', 'UNITY_SETUP_INSTANCE_ID(x)=', 'UNITY_INSTANCING_BUFFER_START(x)=', 'UNITY_INSTANCING_BUFFER_END(x)=', 'UNITY_DEFINE_INSTANCED_PROP(t,n)=t n;', 'UNITY_ACCESS_INSTANCED_PROP(b,n)=n'].flatMap((d) => ['-D', d]);
 
 function rocksCompiled(t, out) {
-  const stamp = join(out, 'rocks-reflects.json'), files = ['SeaRock.shader', 'SeaRockFoam.shader', 'SeaGull.shader'].map((f) => join(scripts, 'Crossing/Shaders', f));
+  const stamp = join(out, 'rocks-reflects.json'), files = ['SeaRock.shader', 'SeaRockFoam.shader', 'SeaGull.shader', 'RockLight.hlsl'].map((f) => join(scripts, 'Crossing/Shaders', f));
   if (existsSync(stamp) && statSync(stamp).mtimeMs > Math.max(...[...files, join(out, 'reflects.json')].map((f) => statSync(f).mtimeMs))) return JSON.parse(readFileSync(stamp, 'utf8'));
   const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more), reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
   const reflects = [['rock', 'SeaRock.shader', 'Crossing'], ['rockfoam', 'SeaRockFoam.shader', 'Crossing'], ['gull', 'SeaGull.shader', 'Crossing', oneAtATimeDrawn]].reduce((all, one) => ({ ...all, ...passCompiled(dxc, reflect, out, one) }), {});
