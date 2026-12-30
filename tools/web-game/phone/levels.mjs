@@ -22,7 +22,7 @@ await Promise.all([only.slice(0, 2), only.slice(2)].filter((l) => l.length).map(
       window.walk.state.walking = false;
     }, p);
     for (const [i, level] of Levels.entries()) {
-      await page.evaluate((level) => {
+      const drew = await page.evaluate((level) => {
         const { drawn, solid } = window.walk, { canvas, measure } = drawn;
         measure.holds(level);
         Object.assign(canvas, { width: Math.round(innerWidth * level.side), height: Math.round(innerHeight * level.side) });
@@ -31,7 +31,9 @@ await Promise.all([only.slice(0, 2), only.slice(2)].filter((l) => l.length).map(
           drawn.fill(window.last.eye, 3000, solid);
           drawn.frame(window.last);
         }
+        return [canvas.width, canvas.height, Math.round(drawn.counted.triangles), drawn.counted.draws];
       }, level);
+      console.log(`${p} ${level.side} dots, ${level.load} of 4: ${drew[0]} x ${drew[1]}, ${drew[2].toLocaleString('en')} triangles, ${drew[3]} draws`);
       await page.screenshot({ path: join(folder, `${p}-${i}.png`) });
     }
     await page.evaluate(() => {

@@ -17,7 +17,7 @@ export const Phones = {
 
 export function plays({ dots, base, script, hertz, hot = 0, eased = 0.35 }, seconds = 600, small = true) {
   let seed = 5, now = 0, heat = 0, spare = 0;
-  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647, m = new Measure(small, 3), beat = 1000 / hertz, out = [], changes = [];
+  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647, m = new Measure(small, small ? 3 : 1), beat = 1000 / hertz, out = [], changes = [];
   while (now < seconds * 1000) {
     now += beat * Math.max(1, Math.ceil(spare / beat - 0.02));
     spare = 0;
@@ -65,7 +65,11 @@ test('it begins low, and is down within a second and a half', () => {
   assert.ok(m.dots < 1.3, `${m.dots}`);
 });
 
-test('a computer begins at the whole picture', () => assert.equal(new Measure(false, 1).dots, 1));
+test('a computer begins at the whole picture, and a weak one goes down to about half of it', () => {
+  assert.equal(new Measure(false, 1).dots, 1);
+  const { m } = plays({ dots: 40, base: 3, script: 3, hertz: 60 }, 60, false);
+  assert.ok(m.dots < 0.65 && m.rate === 60, m.says());
+});
 
 test('a page left alone and come back to is not a slow one', () => {
   const m = new Measure(true, 3), was = m.dots;

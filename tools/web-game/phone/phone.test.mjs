@@ -1,4 +1,4 @@
-// What phones do not all have, asked of this branch's page in a browser at the four places: no shader leans on a coarser number than highp, on more pictures, numbers or ways between corner and dot than the least WebGL2 promises, no extension is needed, nothing goes wrong on the card, it all lies under 250 MB at the finest measure, and a card taken away comes back with everything. And the speed test's one line is as it is told. Needs the made page (node tools/walk-sail/make.mjs).
+// What phones do not all have, asked of this branch's page in a browser at the four places: no shader leans on a coarser number than highp, on more pictures, numbers or ways between corner and dot than the least WebGL2 promises, no extension is needed, nothing goes wrong on the card, and it all lies under 250 MB at the finest measure (a card taken away: lost.mjs). And the speed test's one line is as it is told. Needs the made page (node tools/walk-sail/make.mjs).
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';

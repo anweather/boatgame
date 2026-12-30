@@ -1,13 +1,14 @@
-// Takes the card away from the page in the middle of play, at each of the four places, as a phone does when one looks at something else, gives it back, and holds the picture after against the picture before, of the very same moment: everything must be there again. Usage: node tools/web-game/phone/lost.mjs <folder> [--only sea]
+// Takes the card away from the page in the middle of play, at each of the four places, as a phone does when one looks at something else, gives it back, and holds the picture after against the picture before, of the very same moment: everything must be there again. The smoke and the grass are laid by chance, anew each time, so they are left out of both pictures; --all keeps them. Usage: node tools/web-game/phone/lost.mjs <folder> [--only sea]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Places, laid, opened } from './lib.mjs';
 
-const args = process.argv.slice(2), only = args.includes('--only') ? args.splice(args.indexOf('--only'), 2)[1].split(',') : Places, [folder] = args;
+const args = process.argv.slice(2), all = args.includes('--all') && args.splice(args.indexOf('--all'), 1), only = args.includes('--only') ? args.splice(args.indexOf('--only'), 2)[1].split(',') : Places, [folder] = args;
 mkdirSync(folder, { recursive: true });
 const { page, said, close } = await opened({ folder: laid(), still: true, share: 1 });
 await page.addStyleTag({ content: 'body > *:not(#view){display:none!important}' });
+if (!all) await page.evaluate(() => void (window.books.hidden = new Set(['smoke', 'grass'])));
 for (const p of only) {
   await page.evaluate(async (p) => {
     window.share = 0.15;

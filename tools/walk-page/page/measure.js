@@ -25,7 +25,7 @@ export class Measure {
   }
 
   get low() {
-    return this.last ? 0.7 : 0.95;
+    return this.small ? (this.last ? 0.7 : 0.95) : 0.55 * this.top;
   }
 
   get top() {
