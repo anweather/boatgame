@@ -1,0 +1,132 @@
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Nothing here is written down anywhere.
+import { createHash, randomInt } from 'node:crypto';
+
+export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
+export const isCode = (v) => typeof v === 'string' && v.length === CodeLong && [...v].every((c) => Signs.includes(c));
+export const isKey = (v) => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
+export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
+export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
+export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
+
+export class Parties {
+  constructor({ limits, now, tell, ends }) {
+    Object.assign(this, { limits, began: now, tell, ends, all: new Map() });
+  }
+
+  makes(now) {
+    if (this.all.size >= this.limits.parties) return null;
+    let code = newCode();
+    while (this.all.has(code)) code = newCode();
+    return this.opens(code, now);
+  }
+
+  opens(code, now) {
+    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now };
+    this.all.set(code, party);
+    return party;
+  }
+
+  mayStillStand(code, now) {
+    return this.all.has(code) || (now - this.began < this.limits.empty && this.all.size < this.limits.parties);
+  }
+
+  sits(code, key, line, keeps, now) {
+    const party = this.all.get(code) ?? (this.mayStillStand(code, now) ? this.opens(code, now) : null);
+    if (!party) return { why: 'gone' };
+    const peer = peerOf(code, key);
+    let seat = party.seats.get(peer);
+    if (!seat && party.seats.size >= this.limits.seats) return { why: 'full' };
+    if (!seat) party.seats.set(peer, (seat = { peer, party, line: null, rooms: new Map(), heard: now, silent: false }));
+    const before = seat.line;
+    Object.assign(seat, { line, heard: now });
+    if (before && before !== line) this.ends(before, 'taken');
+    party.emptySince = null;
+    for (const room of [...seat.rooms.keys()]) if (!keeps.includes(room)) this.leaves(seat, room);
+    if (seat.silent) this.speaksAgain(seat);
+    return { seat };
+  }
+
+  others(seat, room, does) {
+    for (const o of seat.party.rooms.get(room) ?? []) if (o !== seat && o.line) does(o);
+  }
+
+  enters(seat, room, presence) {
+    if (!seat.rooms.has(room) && seat.rooms.size >= this.limits.rooms) return false;
+    const { rooms } = seat.party, there = rooms.get(room) ?? rooms.set(room, new Set()).get(room);
+    there.add(seat);
+    seat.rooms.set(room, presence);
+    const all = [...there].filter((o) => o !== seat && !o.silent).map((o) => `${JSON.stringify(o.peer)}:${o.rooms.get(room)}`);
+    this.tell(seat.line, `{"t":"all","r":"${room}","all":{${all.join(',')}}}`);
+    this.says(seat, room, presence);
+    return true;
+  }
+
+  says(seat, room, presence) {
+    if (!seat.rooms.has(room)) return false;
+    seat.rooms.set(room, presence);
+    if (seat.silent) return true;
+    this.others(seat, room, (o) => this.tell(o.line, null, seat, room));
+    return true;
+  }
+
+  wordOf(seat, room) {
+    return `{"t":"is","r":"${room}","p":"${seat.peer}","s":${seat.rooms.get(room)}}`;
+  }
+
+  leaves(seat, room) {
+    if (!seat.rooms.has(room)) return;
+    this.isGoneFrom(seat, room);
+    seat.rooms.delete(room);
+    const there = seat.party.rooms.get(room);
+    there.delete(seat);
+    if (!there.size) seat.party.rooms.delete(room);
+  }
+
+  isGoneFrom(seat, room) {
+    if (!seat.silent) this.others(seat, room, (o) => this.tell(o.line, `{"t":"left","r":"${room}","p":"${seat.peer}"}`));
+  }
+
+  hears(seat, now) {
+    seat.heard = now;
+    if (seat.silent) this.speaksAgain(seat);
+  }
+
+  fallsSilent(seat) {
+    for (const room of seat.rooms.keys()) this.isGoneFrom(seat, room);
+    seat.silent = true;
+  }
+
+  speaksAgain(seat) {
+    seat.silent = false;
+    for (const [room, presence] of seat.rooms) this.says(seat, room, presence);
+  }
+
+  dropped(seat, line) {
+    if (seat.line === line) seat.line = null;
+  }
+
+  goes(seat, line, now) {
+    if (seat.line !== line) return;
+    for (const room of [...seat.rooms.keys()]) this.leaves(seat, room);
+    seat.party.seats.delete(seat.peer);
+    if (!seat.party.seats.size) seat.party.emptySince = now;
+  }
+
+  looks(now) {
+    const { silent, held, empty } = this.limits;
+    for (const party of this.all.values()) {
+      for (const seat of party.seats.values()) {
+        const quiet = now - seat.heard;
+        if (quiet >= silent && !seat.silent) this.fallsSilent(seat);
+        if (quiet >= held && !seat.line) this.goes(seat, null, seat.heard);
+      }
+      if (party.emptySince !== null && now - party.emptySince >= empty) this.all.delete(party.code);
+    }
+  }
+
+  counts() {
+    let seats = 0, there = 0;
+    for (const p of this.all.values()) for (const s of p.seats.values()) (seats++, (there += s.line ? 1 : 0));
+    return { parties: this.all.size, seats, there };
+  }
+}

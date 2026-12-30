@@ -1,0 +1,7 @@
+*
+!package.json
+!package-lock.json
+!limits.mjs
+!parties.mjs
+!room-server.mjs
+!server.mjs
