@@ -14,12 +14,12 @@ public sealed partial class VillageBeasts
     void Grounds()
     {
         float Up(Vector2 p) => HomeVillageAlive.Ground(plan, p);
-        bool Closed(Vector2 p, bool low)
+        bool Closed(Vector2 p, float bare, bool low)
         {
             var l = plan.site.Local(p);
             float v = l.y - plan.site.Local(plan.site.dockFrom).y, half = v > plan.site.dockLength ? HomeVillageSite.HeadHalfWide : HomeVillageSite.DockWide * 0.5f;
             bool dock = v > -0.4f && v < plan.site.dockLength + HomeVillageSite.HeadLong - 0.25f && Mathf.Abs(l.x) < half - 0.22f;
-            if (!dock && (plan.Ground(p) < 0.35f || v > -0.6f && v < plan.site.dockLength + HomeVillageSite.HeadLong + 0.3f && Mathf.Abs(l.x) < half + 0.35f && plan.Ground(p) < HomeVillageSite.DeckUp - 0.12f)) return true;
+            if (!dock && (bare < 0.35f || v > -0.6f && v < plan.site.dockLength + HomeVillageSite.HeadLong + 0.3f && Mathf.Abs(l.x) < half + 0.35f && bare < HomeVillageSite.DeckUp - 0.12f)) return true;
             foreach (var h in plan.huts)
             {
                 if (h.form == HomeForm.Shed && h.Outside(p) < 0.1f) return true;
@@ -40,8 +40,7 @@ public sealed partial class VillageBeasts
         float farOut = Mathf.Max(58f, plan.site.Local(plan.site.dockFrom).y + plan.site.dockLength + HomeVillageSite.HeadLong + 1f);
         Vector2 a = At(-34f, -34f), b = At(-34f, farOut), c = At(34f, -34f), d = At(34f, farOut);
         Vector2 lo = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), hi = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
-        big = new YardGround(lo, hi, Up, p => Closed(p, false));
-        small = new YardGround(lo, hi, Up, p => Closed(p, true));
+        (big, small) = YardGround.OfOneGround(lo, hi, Up, plan.Ground, (p, bare) => HomeVillageAlive.Ground(plan, p, bare), Closed);
         foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan))
         {
             if (leaves.Contains(recipe.type)) continue;

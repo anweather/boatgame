@@ -260,6 +260,7 @@ public class CityScene : MonoBehaviour
         Blocks = sums.blocks;
         Squares = sums.squares;
         Underfoot = sums.underfoot;
+        sums.steps.Underfoot(Underfoot);
         Weeds = sums.weeds;
         Fronts = sums.fronts;
         Ships = sums.ships;

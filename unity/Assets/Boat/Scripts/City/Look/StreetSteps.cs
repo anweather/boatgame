@@ -16,6 +16,7 @@ public sealed class StreetSteps
     public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f, LandingEvery = 1.5f, Landing = 1.1f, LandingRise = 0.95f, WideOnEarth = 0.66f, WideLeast = 2.2f, RailHigh = 0.85f, PostThick = 0.13f, PostEvery = 2.6f;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
+    readonly List<(Vector3 low, Vector3 high, float half)> walked = new();
 
     public static StreetSteps Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> stands = null)
     {
@@ -31,6 +32,11 @@ public sealed class StreetSteps
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
         return laid;
+    }
+
+    public void Underfoot(CityUnderfoot under)
+    {
+        foreach (var (low, high, half) in walked) under.Add(new Vector2(low.x, low.z), new Vector2(high.x, high.z), half, low.y, high.y);
     }
 
     public void Ramps(CityPlan plan, System.Func<Vector2, float> ground)
@@ -134,6 +140,8 @@ public sealed class StreetSteps
             blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, rise, treads, wear, seed, onEarth), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads);
             steps += count;
+            float over = worn && !CityFloors.Flagged(plan, s) ? 0f : CityPaving.Above;
+            walked.Add((line[k - 1] + Vector3.up * over, line[k] + Vector3.up * over, wide * 0.5f));
             if (k == 1 && stands != null) Foot(blocks, kit, looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
         }
     }
@@ -157,6 +165,8 @@ public sealed class StreetSteps
         blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, count * each, Even(run, count), wear, seed + 7, false), new Vector3(from.x, top - (count + 1) * each - Over, from.y), CityBlocks.Facing(-up), false));
         blocks.held[blocks.kits.Count - 1] = Underfoot(wide, count * each, Even(run, count));
         footSteps += count;
+        Vector2 low = at - up * run;
+        walked.Add((new Vector3(low.x, top - drop, low.y), new Vector3(at.x, top - each, at.y), wide * 0.5f));
     }
 
     static float[] Even(float run, int count)

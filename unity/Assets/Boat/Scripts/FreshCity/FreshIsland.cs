@@ -13,6 +13,7 @@ public static class FreshIsland
         r.beachesInBays = true;
         if (land.face > 0f) (r.face, r.brow, r.foot) = (land.face, land.brow, land.foot);
         if (land.body) (r.body, r.stretch, r.rough) = (true, 1f, 0f);
+        r.Fold(LifeFirst.On);
         return IslandMaker.Fitted(r, out _);
     }
 }

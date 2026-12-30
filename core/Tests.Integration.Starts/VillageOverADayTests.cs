@@ -15,13 +15,10 @@ public class VillageOverADayTests
 
     static readonly Dictionary<string, int> known = new()
     {
-        ["a way over a terrace wall with no steps"] = 30,
-        ["an animal where nobody can stand"] = 4,
-        ["a way through the sea"] = 1,
-        ["the ground through a floor"] = 5,
+        ["a way over a terrace wall with no steps"] = 1,
     };
 
-    static readonly int[] onceWrong = { 1, 36, 56, 115, 171, 200, 234, 295 };
+    static readonly int[] onceWrong = { 1, 9, 36, 37, 56, 89, 115, 123, 171, 200, 234, 295 };
 
     [Test]
     public void TheWorldsThatWereWrongInEachWayStandWell() =>
@@ -72,9 +69,33 @@ public class VillageOverADayTests
         Assert.IsEmpty(more);
     }
 
-    const int IslandWorlds = 6;
+    [Test, Category("Long")]
+    public void TheNearVillageOnThreeHundredDays() => OthersOverADay(OtherVillagesOverADay.Near, 0);
 
-    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 90, ["somebody off the ground"] = 4 };
+    [Test, Category("Long")]
+    public void TheNewVillageOfThreeHundredCrews() => OthersOverADay(OtherVillagesOverADay.New, SailsHeldIntoAWallKnown);
+
+    static void OthersOverADay(Func<int, List<DayFault>> looked, int heldIntoAWall)
+    {
+        var all = new ConcurrentBag<(int world, DayFault fault)>();
+        Parallel.ForEach(Asked, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, number =>
+        {
+            foreach (var f in looked(number)) all.Add((number, f));
+        });
+        foreach (var kind in all.GroupBy(f => f.fault.kind).OrderByDescending(k => k.Count()))
+        {
+            TestContext.Out.WriteLine($"## {kind.Key}: {kind.Count()} times in {kind.Select(f => f.world).Distinct().Count()} of them");
+            foreach (var f in kind.OrderBy(f => f.world).Take(40)) TestContext.Out.WriteLine($"{f.world}\t{f.fault}");
+        }
+        Assert.LessOrEqual(all.Count(f => f.fault.kind == "a thing held into a wall"), heldIntoAWall);
+        Assert.IsEmpty(all.Select(f => f.fault.kind).Where(kind => kind != "a thing held into a wall").Distinct());
+    }
+
+    const int SailsHeldIntoAWallKnown = 5;
+
+    const int IslandWorlds = 40;
+
+    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 22, ["a way over a bank's face"] = 28, ["a way through a house"] = 7 };
 
     [Test, Category("Long")]
     public void TheNineCitiesPeopleOverADay()

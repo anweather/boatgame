@@ -208,8 +208,30 @@ public sealed class NearVillageAlive : LiveVillage
 
     LiveStay Way(Vector2 a, Vector2 b, float from, float pace, string going = "walking")
     {
-        var line = (b - a).magnitude < 5f ? new List<Vector2> { a, b } : HomeVillageWalks.Line(plan, a, b);
+        var line = (b - a).magnitude < 5f ? new List<Vector2> { a, b } : DryShod(HomeVillageWalks.Line(plan, a, b));
         return Along(line, from, pace, going, p => plan.Ground(p) + Lifted);
+    }
+
+    public const float DryFoot = 0.12f, WadesMost = 8f;
+
+    List<Vector2> DryShod(List<Vector2> line)
+    {
+        if (!line.Exists(p => plan.Ground(p) < DryFoot)) return line;
+        Vector2 first = line[0], last = line[line.Count - 1];
+        var dry = line.GetRange(1, line.Count - 2);
+        dry.RemoveAll(p => plan.Ground(p) < DryFoot);
+        dry.Insert(0, first);
+        if (Landward(first) is var a && a != first) dry.Insert(1, a);
+        if (Landward(last) is var b && b != last) dry.Add(b);
+        dry.Add(last);
+        return dry;
+    }
+
+    Vector2 Landward(Vector2 p)
+    {
+        for (float back = 0f; back <= WadesMost; back += 0.25f)
+            if (p - plan.site.toSea * back is var q && plan.Ground(q) >= DryFoot) return q;
+        return p;
     }
 
     LiveStay Along(IReadOnlyList<Vector2> line, float from, float pace, string going, System.Func<Vector2, float> high)

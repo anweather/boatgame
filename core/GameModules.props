@@ -1327,6 +1327,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/LandingKit.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/LandingUse.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/LitRoom.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearIsleFinds.cs"        Module="islandmaker" />
@@ -1833,6 +1835,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/SitePlanner.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Sites.cs"                                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingBody.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/SleepingFolds.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/HillCape.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/HillSigns.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/SleepingHill.cs"             Module="islandmaker" />
@@ -3056,6 +3059,7 @@
     <GameModuleFile Include="$(Game)City/Game/InTurns.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Landfall.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LandingWorkTold.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/BoatPalm.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/EveningWatch.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoat.cs"                       Module="city" />

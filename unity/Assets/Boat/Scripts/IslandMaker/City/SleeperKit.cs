@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What makes the ground under a lashed city what it is, as building kit recipes laid on a whole island (#1794, #1807): the great girths, ropes as thick as a man is wide that go over the whole body from water to water. The hand-made landing has the same at its own size (GiantLandingWorks); here each is as large as the island's body is (SleepingBody), in the island's own metres round a foot. Where they lie: City/Look/SleeperShown.
+// What stands on the ground under a lashed city, as building kit recipes laid on a whole island (#1794, #1807): the knobs down the far end of the back and the rock stacks it ends in (its folds are the ground's own, SleepingFolds); and the great girths, ropes as thick as a man is wide that go over the whole body from water to water. The hand-made landing has the same at its own size (GiantLandingWorks); here each is as large as the island's body is (SleepingBody), in the island's own metres round a foot. Where they lie: City/Look/SleeperShown.
 public sealed class SleeperKit
 {
     public const float GirthRound = 0.55f, GirthPart = 12f, Hold = 6f, Coarse = 0.5f, CoarseRope = 0.62f;
@@ -11,15 +11,26 @@ public sealed class SleeperKit
     readonly string city;
     readonly IslandRecipe body;
     readonly Func<Vector2, float> ground;
+    readonly bool mirrored;
+    public readonly float big;
 
     public SleeperKit(string city, IslandRecipe body, Func<Vector2, float> ground)
     {
         this.city = city;
         this.body = body;
         this.ground = ground;
+        big = (On(new Vector2(1f, 0f)) - On(Vector2.zero)).magnitude;
+        Vector2 a = On(new Vector2(1f, 0f)) - On(Vector2.zero), b = On(new Vector2(0f, 1f)) - On(Vector2.zero);
+        mirrored = a.x * b.y - a.y * b.x < 0f;
     }
 
     public Vector2 On(Vector2 b) => SleepingBody.OnTheIsland(body, b);
+
+    public Vector3 Stood(Vector2 b, float up = 0f)
+    {
+        var p = On(b);
+        return new Vector3(p.x, ground(p) + up, p.y);
+    }
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
 
@@ -29,6 +40,62 @@ public sealed class SleeperKit
         r.Shut("the skin of the ground itself: walked round or over");
         g = new Grown(r) { thrifty = true };
         return r;
+    }
+
+    static readonly (Vector2 at, Vector2 lean, float high, float wide, float thick, float turn)[] Stacks =
+    {
+        (new(466f, 118f), new(3.4f, -1f), 11.5f, 4.2f, 2.9f, 24f),
+        (new(455f, 114.5f), new(-2.2f, -1f), 7.2f, 3.9f, 3f, -14f),
+        (new(461.5f, 110f), new(0.4f, -0.3f), 2.4f, 3.4f, 2.6f, 60f),
+    };
+
+    public IEnumerable<(KitRecipe recipe, Vector3 foot)> FarStacks()
+    {
+        for (int k = 0; k < Stacks.Length; k++) yield return Stack(k);
+    }
+
+    (KitRecipe recipe, Vector3 foot) Stack(int number)
+    {
+        var (at, lean, high, wide, thick, turn) = Stacks[number];
+        var p = On(at);
+        var foot = new Vector3(p.x, Mathf.Min(ground(p), 0.5f) - 1.5f, p.y);
+        var r = Begun("a rock stack at the far point", 40 + number, out var g);
+        g.thrifty = false;
+        const int around = 20, rows = 24;
+        Vector2 long1 = (On(at + Turned(turn)) - p).normalized, across = new(-long1.y, long1.x), leant = On(at + lean) - p;
+        g.Sheet(around, rows, (i, j) =>
+        {
+            float up = j / (float)rows, a = Round * i / around, bed = Mathf.Floor(up * 7f + 0.35f * CapGrowth.Wave(a, number, 1, 2));
+            float ledge = 1f + 0.5f * (U((int)bed, number, 8921) - 0.5f), slim = (1f - 0.34f * up) * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(up, 14f))), rough = 1f + 0.13f * CapGrowth.Wave(a, number + 3, 2, 6);
+            float skirt = 1f + 0.55f * Mathf.Exp(-up * 9f), size = big * ledge * slim * rough * skirt;
+            var q = long1 * (Mathf.Cos(a) * wide * size) + across * (Mathf.Sin(a) * thick * size) + leant * Mathf.Pow(up, 1.35f);
+            float top = 1f + 0.07f * Mathf.Cos(a + number) * up;
+            return new Vector3(q.x, big * high * up * top + (j == 0 ? -2f : 0f), q.y);
+        }, (_, j) => j >= rows - 1 ? CityLooks.HidePale : j < 4 ? CityLooks.HideDark : CityLooks.Hide, true, mirrored);
+        return (r, foot);
+    }
+
+    static Vector2 Turned(float degrees) => new(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
+
+    public IEnumerable<(KitRecipe recipe, Vector3 foot, float reach)> Knobs()
+    {
+        var spine = SleepingBody.Spine;
+        for (int k = 144; k < spine.Length - 6; k += 4)
+        {
+            var foot = Stood(spine[k]);
+            var way = (On(spine[k + 1]) - On(spine[k - 1])).normalized;
+            var side = new Vector2(-way.y, way.x);
+            float size = big * Mathf.Lerp(2f, 1f, k / (float)spine.Length) * (0.8f + 0.5f * U(k, 1, 8901));
+            var r = Begun("a knob of the back", k, out var g);
+            for (int row = 0; row < 2; row++)
+                g.Sheet(12, 5, (i, j) =>
+                {
+                    float a = Round * i / 12f, up = j / 5f, reach = size * (1f - 0.5f * row) * (1f - Mathf.Pow(up, 1.8f) * 0.92f) * (1f + 0.08f * CapGrowth.Wave(a, k + row, 2, 5));
+                    var q = way * (Mathf.Cos(a) * reach * 1.25f + 0.5f * size * up * up) + side * (Mathf.Sin(a) * reach * 0.62f);
+                    return new Vector3(q.x, -0.8f + size * (0.75f + 0.35f * row) * up, q.y);
+                }, (_, j) => j < 2 ? CityLooks.Hide : j < 4 ? CityLooks.HidePale : CityLooks.Stone, true);
+            yield return (r, foot, size * 1.4f);
+        }
     }
 
     public List<Vector2> Girth(float along, float lean)
@@ -61,6 +128,17 @@ public sealed class SleeperKit
             gone += way.magnitude;
         }
         if (ends) GiantGrowth.Knot(g, path[^1] + Vector3.up * GirthRound, GirthRound * 1.5f, seed);
+        return r;
+    }
+
+    public KitRecipe Seat(Vector2 at, float turn)
+    {
+        var low = Under(ground, at, turn);
+        var r = Begun("a seat by the water", 60, out var g, Coarse);
+        const float half = 0.95f, high = 0.44f;
+        foreach (float x in new[] { -half + 0.2f, half - 0.2f }) CapGrowth.Boulder(g, new Vector3(x, low(x, 0f) + 0.12f, 0f), new Vector3(0.24f, 0.24f, 0.26f), 40f * x, 60, CityLooks.Stone);
+        for (int k = 0; k < 4; k++) GiantGrowth.Pole(g, new Vector3(-half, high, -0.17f + 0.115f * k), new Vector3(half, high + 0.02f, -0.17f + 0.115f * k), 0.06f, 60 + k);
+        foreach (float x in new[] { -0.6f, 0.62f }) GiantGrowth.Turns(g, new Vector3(x, high, 0f), Vector3.right, 0.24f, 3, 0.02f, x > 0f ? CityLooks.Dulse : null);
         return r;
     }
 

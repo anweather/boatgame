@@ -235,14 +235,6 @@ Chart/ChartCoast.cs asks an island's plan how high it stands, and the grown home
 Asks/SentOut.cs keeps a ChartTells, which reaches the grown home island's ground
 Asks/SentSea.cs asks the islands' plans how high they stand, and the grown home island reads its heights through List.CopyTo(float[])
 Talk/SaidOfTheBoard.cs stands on the place's Folk and what they say (Speech, TalkSent), which do not cross yet, as TalkRound it was taken out of
-CastleTown/CastleRock.cs lays the land plan's broken cliffs, whose code does not cross (BrokenCliffs, a ref handed back); a page is given the rock already laid
-CastleTown/InWorld/CastleFar.cs skins the cliff on every worker at once and hands on the land plan's broken rock, whose code does not cross
-CastleTown/InWorld/CastleHanded.cs hands that rock on and is an island of the islands' plan
-CastleTown/InWorld/CastleShore.cs is the land plan's broken cliffs under the island's own ground (BrokenCliffs, a ref handed back)
-CastleTown/CastleRecipe.cs finds a recipe's file on the disk and lays its values by their names (reflection, RecipeFields); a page is given the town already laid
-FreshCity/RecipeFields.cs lays a recipe's values on an object by their names (reflection), which the turner has not got
-FreshCity/RecipeMistake.cs is an exception of its own, which the turner has not got; only the recipes' readers throw it
-CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryWriter), which the turner has not got; a page is given the people already told
 CastleIsle/Shown/CastleIslesHanded.cs makes the isle once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
 City/Game/RainBegan.cs asks the weather itself (WeatherAhead, WeatherCells), whose kinds are found by reflection, which the turner has not got
 MadeIslands/CastleStandsIn.cs asks the island maker's layout and its sites for a free place (KindsApart, SpirePlaces.Free), which have not crossed
@@ -262,3 +254,11 @@ City/Game/SeaStarts.cs asks where the isles of spires, pools and stems stand (Sp
 IslandMaker/City/HomeVillage/HandedIn.cs holds whatever kind of plan it is handed (a generic with no kind given in the file itself); what uses it crosses
 Play/RestingPlacesKept.cs works the places out on a worker's thread (Task) so that nobody waits, and a page has one thread
 Boats/Seated/SeaFolk.cs reads the fisher's rows and joints by PeopleRows and PersonFrame, which read a colour with byte.Parse and a mark with Enum.Parse
+CastleTown/CastleRock.cs lays the land plan's broken cliffs, whose code does not cross (BrokenCliffs, a ref handed back); a page is given the rock already laid
+CastleTown/InWorld/CastleFar.cs skins the cliff on every worker at once and hands on the land plan's broken rock, whose code does not cross
+CastleTown/InWorld/CastleHanded.cs hands that rock on and is an island of the islands' plan
+CastleTown/InWorld/CastleShore.cs is the land plan's broken cliffs under the island's own ground (BrokenCliffs, a ref handed back)
+CastleTown/CastleRecipe.cs finds a recipe's file on the disk and lays its values by their names (reflection, RecipeFields); a page is given the town already laid
+FreshCity/RecipeFields.cs lays a recipe's values on an object by their names (reflection), which the turner has not got
+FreshCity/RecipeMistake.cs is an exception of its own, which the turner has not got; only the recipes' readers throw it
+CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryWriter), which the turner has not got; a page is given the people already told
