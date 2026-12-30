@@ -43,8 +43,19 @@ float RockGrain(float3 p, float footprint)
 
 float RockFine(float3 p, float footprint)
 {
+    #ifdef _ROCK_KNOT
+    float3 q = float3(0.36 * p.x + 0.48 * p.y - 0.8 * p.z, -0.8 * p.x + 0.6 * p.y, 0.48 * p.x + 0.64 * p.y + 0.6 * p.z);
+    return 0.6 * RockNoise(q / 0.031 + 11.0) * RockSeen(0.031, 2.0 * footprint) + 0.4 * RockNoise(q.yzx / 0.013 + 5.0) * RockSeen(0.013, 2.0 * footprint);
+    #else
     return 0.55 * RockNoise(p / 0.027 + 11.0) * RockSeen(0.027, footprint) + 0.45 * RockNoise(p / 0.009 + 5.0) * RockSeen(0.009, footprint);
+    #endif
 }
+
+#ifdef _ROCK_KNOT
+static const float RockFineBump = 0.6;
+#else
+static const float RockFineBump = 1.1;
+#endif
 
 float2 RockStones(float2 q)
 {
@@ -151,7 +162,11 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float close = RockSeen(0.09, footprint), fine = 0.0;
     [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
     float pits = smoothstep(0.1, 0.55, -fine);
+    #ifdef _ROCK_KNOT
+    c *= (1.0 + 0.42 * grain + 0.3 * fine) * (1.0 - 0.1 * pits);
+    #else
     c *= (1.0 + 0.42 * grain + 0.55 * fine) * (1.0 - 0.45 * pits);
+    #endif
 
     float above = p.y;
     float shaded = saturate(0.5 + 0.5 * dot(n, float3(0.36, 0.12, 0.92)));
@@ -165,6 +180,11 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     c = lerp(c, half3(0.105, 0.115, 0.045) * (1.0 + 0.5 * grain), RockGrows * (heap ? 0.45 : 0.62) * moss);
     float level = n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.45 * broad - 0.08 : 0.06 * damp);
     float grass = smoothstep(0.52, 0.74, level) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows;
+    #ifdef _ROCK_KNOT
+    float tufted = 0.6 * RockNoise(p / 0.83 + 23.0) * RockSeen(0.83, footprint) + 0.4 * RockNoise(p / 0.27 + 31.0) * RockSeen(0.27, footprint), near_ = RockSeen(0.27, footprint);
+    grass = lerp(grass, smoothstep(0.35, 1.1, level + 0.3 * tufted) * smoothstep(-0.35, 0.65, tufted + 0.7 * patch + 0.4 * broad) * smoothstep(4.5, 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows, near_);
+    turf = lerp(turf, turf * (0.8 + 0.35 * tufted) + half3(0.012, 0.008, 0.0), near_);
+    #endif
     c = lerp(c, turf, grass);
 
     float colony = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 - 0.95) * smoothstep(14.0, 24.0, above) * smoothstep(190.0, 120.0, above) * (heap ? 0.0 : 1.0) * RockGrows;
@@ -209,12 +229,15 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
     r.bump = rise / e * (heap ? 0.35 * lerp(1.0, 0.3, close) : 0.13 * lerp(1.0, 0.6, close)) + middle.bump;
     [branch] if (footprint < 0.027)
-        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 1.1;
+        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * RockFineBump;
     return r;
 }
 
 #ifdef _ROCK_LAYERS
 #include "RockLayers.hlsl"
+#endif
+#ifdef _ROCK_KNOT
+#include "RockKnot.hlsl"
 #endif
 
 #ifdef _ROCK_COLUMNS

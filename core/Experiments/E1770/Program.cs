@@ -12,6 +12,7 @@ public static class Program
     {
         string what = args[0], folder = args[1];
         Directory.CreateDirectory(folder);
+        if (args.Length > 2 && args[2] == "flows") ValleyRockSwitch.Now = ValleyRock.Flows;
         if (what == "dirt") Dirt.Run(folder, args[2..]);
         if (what == "city") DirtCity.Run(folder, args[2..]);
         if (what == "dirt-storm") DirtStorm.Run(folder);

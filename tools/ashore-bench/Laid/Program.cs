@@ -202,6 +202,7 @@ public static class Program
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
+        ValleyRockSwitch.Now = ValleyRockSwitch.In(args);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);

@@ -56,6 +56,7 @@ public sealed partial class ValleyLife : ILivingGround
         Banks();
         Crag();
         FallSides();
+        InTheCracks();
         LakeGrowth.Grow(river, grown.stood);
     }
 

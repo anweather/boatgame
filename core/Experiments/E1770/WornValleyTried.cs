@@ -34,7 +34,7 @@ public static class WornValleyTried
             for (int i = 0; i < n; i++) heights[j * n + i] = plan.made.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
         });
         var asked = WornValleyCliffs.For(plan, new(), new(), heights, n, step);
-        return (new BrokenCliffs(heights, n, step, plan.half, asked.seed, Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, choked ?? asked.choked), asked, plan);
+        return (new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(folder, "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, asked.closes, choked ?? asked.choked, asked.knot), asked, plan);
     }
 
     public static void Run(string folder, string[] more)

@@ -1,4 +1,4 @@
-// The clefts of the valley isle's mountains a player could drop into and not get out of (#1770), found every half metre as ValleyLifeTests finds them, and the fallen rock that fills each to where one steps out, written as MadeIslands/ValleyChokes.cs; filled, looked for again and filled again until none is left. dotnet run --project core/Experiments/E1770 -c Release -- worn-chokes unity/Assets
+// The clefts of the valley isle's mountains a player could drop into and not get out of (#1770), found every half metre as ValleyLifeTests finds them, and the fallen rock that fills each to where one steps out, written as MadeIslands/ValleyChokes.cs (with the word flows after it, ValleyChokesOfFlows.cs, for -valley-rock-flows); filled, looked for again and filled again until none is left. dotnet run --project core/Experiments/E1770 -c Release -- worn-chokes unity/Assets
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,7 +25,7 @@ public static class CleftsChoked
         }
         var told = new StringBuilder();
         for (int k = 0; k < all.Count; k++) told.Append(k % 8 == 0 ? "\n        " : " ").Append(string.Join(", ", new[] { all[k].x, all[k].y, all[k].z, all[k].w }.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture) + "f"))).Append(',');
-        string file = Path.Combine(assets, "Boat/Scripts/MadeIslands/ValleyChokes.cs"), was = File.ReadAllText(file);
+        string file = Path.Combine(assets, "Boat/Scripts/MadeIslands", ValleyRockSwitch.Now == ValleyRock.Flows ? "ValleyChokesOfFlows.cs" : "ValleyChokes.cs"), was = File.ReadAllText(file);
         int from = was.IndexOf('{', was.IndexOf("All =", StringComparison.Ordinal)) + 1, to = was.IndexOf("};", from, StringComparison.Ordinal);
         File.WriteAllText(file, was.Substring(0, from) + told + "\n    " + was.Substring(to));
     }

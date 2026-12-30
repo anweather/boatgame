@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the broken cliffs ask of the valley isle worn by the ages (#1770, -worn-valley): flows of basalt of very unlike thickness (LayerPage.UnlikeFlows), the river and its lakes, the tarn, the five places and whatever grows spared. Without that switch the isle is not answered for and keeps the file's smooth rock.
+// What the broken cliffs ask of the valley isle worn by the ages (#1770, -worn-valley): the older rock in great walls with columns pushed up through it over the spring (RockKnot), or either way before that (ValleyRockSwitch), the river and its lakes, the tarn, the five places and whatever grows spared. Without that switch the isle is not answered for and keeps the file's smooth rock.
 public static class WornValleyCliffs
 {
     public const float MainLeft = 17f, OtherLeft = 15f, Spared = 8f, WaterClear = 20f, SteepNear = 0.7f, StillShore = 1f, Fades = 2.2f;
@@ -12,6 +12,29 @@ public static class WornValleyCliffs
 
     public static readonly Vector2 Crag = new(127f, 259f), CragHalf = new(66f, 34f);
     public const float CragFront = -24f, CragSpring = 3.5f;
+
+    public static readonly Vector4 OverTheSpring = new(127f, 262f, 58f, 36f);
+
+    static readonly (Vector2 at, Vector2 way, float length, float high)[] Outcrops =
+    {
+        (new(94f, 209f), new(-1f, -0.4f), 8f, 1.7f), (new(80f, 196f), new(-0.3f, -1f), 7f, 1.5f), (new(112f, 187f), new(1f, 0.2f), 9f, 1.9f), (new(128f, 203f), new(1f, -0.3f), 7f, 1.4f), (new(86f, 178f), new(-0.6f, -1f), 8f, 1.6f),
+    };
+
+    public static void ByTheRiver(RiverLand land, Color cliff)
+    {
+        var rock = ValleyRockSwitch.Now;
+        if (rock == ValleyRock.Plain) return;
+        if (rock == ValleyRock.Mixed)
+            for (int k = 0; k < Outcrops.Length; k++) RiverCrags.Ledge(land, Outcrops[k].at, Outcrops[k].way, -Vector2.up, Outcrops[k].length, Outcrops[k].high, ValleyRiver.Seed + 90 + 7 * k);
+        var stone = CliffLook.Of(null, cliff, Ledges).old * Darker;
+        foreach (var wall in land.walls)
+        {
+            wall.columned = true;
+            if (rock == ValleyRock.Mixed) wall.stone = stone;
+        }
+    }
+
+    public const float Darker = 0.8f;
 
     static bool BehindTheCrag(Vector2 at) => Mathf.Abs(at.x - Crag.x) < CragHalf.x && at.y > Crag.y + CragFront && at.y < Crag.y + CragHalf.y && AwayFromTheSpring(at) > CragSpring;
 
@@ -52,8 +75,10 @@ public static class WornValleyCliffs
         }
         foreach (var at in trees) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, false);
         foreach (var at in palms) Round(at, plan.made.Shape(at, out _, out _, out _), CliffsKept.TreeRound, CliffsKept.TreeFades, true);
-        var choked = new Vector4[ValleyChokes.All.Length / 4];
-        for (int k = 0; k < choked.Length; k++) choked[k] = new Vector4(ValleyChokes.All[4 * k], ValleyChokes.All[4 * k + 1], ValleyChokes.All[4 * k + 2], ValleyChokes.All[4 * k + 3]);
-        return new CliffsAsked { choked = choked, workedFile = IsleFileGround.WornUnder(plan.made).rockFile, rock = RockKind.Basalt.name, page = LayerPage.UnlikeFlows, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
+        var rock = ValleyRockSwitch.Now;
+        var told = rock == ValleyRock.Flows ? ValleyChokesOfFlows.All : ValleyChokes.All;
+        var choked = new Vector4[told.Length / 4];
+        for (int k = 0; k < choked.Length; k++) choked[k] = new Vector4(told[4 * k], told[4 * k + 1], told[4 * k + 2], told[4 * k + 3]);
+        return new CliffsAsked { choked = choked, workedFile = rock == ValleyRock.Mixed ? IsleFileGround.WornUnder(plan.made).rockFile : null, rock = RockKind.Basalt.name, page = rock == ValleyRock.Flows ? LayerPage.UnlikeFlows : null, knot = rock == ValleyRock.Mixed ? new RockKnot(WornValley.Seed, OverTheSpring) : null, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
     }
 }

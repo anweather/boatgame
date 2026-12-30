@@ -1,85 +1,23 @@
-// A wall of rock by a river as the columns of the basalt behind it (#1770, RiverWall.columned): one lattice of upright columns over the whole land, so that two walls that meet share theirs; those within reach of the wall's line stand, the front ones broken off lower or stepping out, each broken across into drums, its edges worn round. Only what is open to the air is made: a side goes down to the head of the column beside it. RiverWallShape hands over the line, its tops and its feet.
+// A wall of rock by a river as the columns of the basalt behind it (#1770, RiverWall.columned): those RiverColumnsLaid says stand, each broken across into drums, its edges worn round, some leaning. Only what is open to the air is made: a side goes down to the head of the column beside it, or to the foot where that one leans another way. What has fallen before a fall is RiverColumnsFallen's. RiverWallShape hands over the line, its tops and its feet.
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class RiverColumns
 {
-    public const float Apart = 1.02f, Row = 0.866f, Strays = 0.75f, Behind = 2.7f, StandsOut = 0.9f, Front = 1.15f, Broken = 0.7f, Worn = 0.055f, DrumLeast = 0.6f, DrumMore = 1.9f, Seam = 0.03f, Under = 0.12f, Tips = 0.45f, LipWithin = 3.4f, LipBack = 0.8f, Spalls = 0.26f, Edge = 0.05f, Lip = 0.045f, Shut = 0.34f, Low = 0.55f;
-    const int Salt = 540, Corners = 24;
+    public const float Worn = 0.055f, DrumLeast = 0.6f, DrumMore = 1.9f, Seam = 0.03f, Under = 0.12f, Tips = 0.45f, Spalls = 0.26f, Edge = 0.05f, Lip = 0.045f, Shut = 0.34f, Low = 0.55f, FallenSpray = 0.45f;
+    const float Apart = RiverColumnsLaid.Apart;
+    const int Corners = 24;
 
-    struct Column
-    {
-        public Vector2 at;
-        public float top, foot, along;
-        public bool stands;
-    }
+    static float U(int i, int j, int what) => RiverColumnsLaid.U(i, j, what);
 
-    sealed class Lattice
-    {
-        public int i0, j0, wide, deep;
-        public Column[] all;
-
-        public Column At(int i, int j) => i < i0 || j < j0 || i >= i0 + wide || j >= j0 + deep ? new Column { at = Middle(i, j) } : all[(j - j0) * wide + i - i0];
-    }
-
-    static float U(int i, int j, int what) => RiverNoise.Hash(Salt + what, i, j);
-
-    static Vector2 Middle(int i, int j) => new((i + 0.5f * (j & 1) + Strays * (U(i, j, 0) - 0.5f)) * Apart, (j + Strays * (U(i, j, 1) - 0.5f)) * Row * Apart);
+    static Vector2 Middle(int i, int j) => RiverColumnsLaid.Middle(i, j);
 
     public static void Into(RiverPieces.Piece piece, RiverWallShape.Told told)
     {
-        var on = Standing(told);
-        for (int j = on.j0; j < on.j0 + on.deep; j++)
-            for (int i = on.i0; i < on.i0 + on.wide; i++)
-                if (on.At(i, j).stands) Stand(piece, told, on, i, j);
-    }
-
-    static Lattice Standing(RiverWallShape.Told t)
-    {
-        Vector2 lo = Vector2.one * 1e9f, hi = -lo;
-        foreach (var p in t.line) (lo, hi) = (Vector2.Min(lo, p), Vector2.Max(hi, p));
-        lo -= Vector2.one * (Behind + 1f);
-        hi += Vector2.one * (Behind + 1f);
-        var on = new Lattice { i0 = Mathf.FloorToInt(lo.x / Apart) - 1, j0 = Mathf.FloorToInt(lo.y / (Row * Apart)) - 1 };
-        (on.wide, on.deep) = (Mathf.CeilToInt(hi.x / Apart) + 1 - on.i0, Mathf.CeilToInt(hi.y / (Row * Apart)) + 1 - on.j0);
-        on.all = new Column[on.wide * on.deep];
-        GridRows.Each(on.deep, row =>
-        {
-            for (int k = 0; k < on.wide; k++) on.all[row * on.wide + k] = One(t, on.i0 + k, on.j0 + row);
-        });
-        return on;
-    }
-
-    static Column One(RiverWallShape.Told t, int i, int j)
-    {
-        var c = new Column { at = Middle(i, j) };
-        float best = float.MaxValue;
-        int near = 0;
-        for (int k = 0; k < t.line.Length; k++)
-        {
-            float d = (t.line[k] - c.at).sqrMagnitude;
-            if (d < best) (best, near) = (d, k);
-        }
-        var off = c.at - t.line[near];
-        float outside = Vector2.Dot(off, t.outs[near]), aside = Mathf.Abs(off.x * t.outs[near].y - off.y * t.outs[near].x);
-        c.along = near * t.every;
-        float front = StandsOut * RiverNoise.Along(t.wall.seed + 31, c.along / 3.1f) + 0.55f * (U(i, j, 2) - 0.5f);
-        if (t.tops[near] > t.lip + 0.8f && t.wall.sprayTo > 0f) front = Mathf.Max(front, BesideTheLip(t, near));
-        if (outside > front || outside < -Behind || aside > 0.75f * Apart) return c;
-        (c.top, c.foot) = (t.tops[near], t.feet[near]);
-        float ground = t.wall.under(c.at), tall = c.top - Mathf.Max(ground, c.foot), forward = 1f - (front - outside) / Front;
-        if (forward > 0f && U(i, j, 3) < Broken) c.top -= tall * (0.12f + 0.62f * U(i, j, 4) * U(i, j, 5)) * Mathf.Clamp01(0.4f + forward);
-        c.top += 0.4f * (U(i, j, 6) - 0.75f);
-        if (outside < -1.4f) c.top = Mathf.Min(c.top, ground + 0.25f * U(i, j, 7));
-        c.stands = c.top > ground + 0.02f && c.top > c.foot + 0.1f;
-        c.foot = Mathf.Min(c.foot, ground) - 0.4f;
-        return c;
-    }
-
-    static float BesideTheLip(RiverWallShape.Told t, int near)
-    {
-        Vector2 to = t.wall.sprayFrom - t.line[near], out_ = t.outs[near];
-        return (Vector2.Dot(to, out_) - LipBack) * RiverNoise.Ease(LipWithin, LipWithin * 0.5f, Mathf.Abs(to.x * out_.y - to.y * out_.x));
+        var on = RiverColumnsLaid.Of(told.on);
+        foreach (var (i, j) in on.Standing()) Stand(piece, told, on, i, j);
+        told.sprayKept = FallenSpray;
+        foreach (var lies in RiverColumnsLaid.Fallen(told.on)) RiverColumnsFallen.Into(piece, told, lies);
     }
 
     static List<(Vector2 at, int i, int j)> Cell(int i, int j)
@@ -110,7 +48,7 @@ public static class RiverColumns
         return next;
     }
 
-    static void Stand(RiverPieces.Piece piece, RiverWallShape.Told t, Lattice on, int i, int j)
+    static void Stand(RiverPieces.Piece piece, RiverWallShape.Told t, RiverColumnsLaid on, int i, int j)
     {
         var ring = Cell(i, j);
         var c = on.At(i, j);
@@ -121,7 +59,7 @@ public static class RiverColumns
         for (int k = 0; k < n; k++)
         {
             var beside = on.At(ring[k].i, ring[k].j);
-            lows[k] = beside.stands ? Mathf.Max(beside.top - Under, c.foot) : c.foot;
+            lows[k] = c.Shuts(beside) ? Mathf.Max(beside.top - Under, c.foot) : c.foot;
             var along = ring[(k + 1) % n].at - ring[k].at;
             var way = new Vector2(along.y, -along.x).normalized;
             ways[k] = Vector2.Dot(way, ring[k].at - c.at) < 0f ? -way : way;
@@ -138,12 +76,25 @@ public static class RiverColumns
             corner[k] = ring[k].at - turned[k] * (open ? Worn : 0f);
             shade[k] = open ? 1.12f : Shut;
         }
+        int first = piece.at.Count;
         Cap(piece, t, c, corner, turned, Head, tone);
         for (int k = 0; k < n; k++)
             if (lows[k] < c.top - Under) Side(piece, t, c, i, j, corner[k], corner[(k + 1) % n], turned[k], ways[k], turned[(k + 1) % n], (shade[k], shade[(k + 1) % n]), lows[k], Head, tone);
+        if (c.leans != Vector2.zero) Lean(piece, first, c);
     }
 
-    static void Cap(RiverPieces.Piece piece, RiverWallShape.Told t, in Column c, Vector2[] corner, Vector2[] turned, System.Func<Vector2, float> head, float tone)
+    static void Lean(RiverPieces.Piece piece, int first, in RiverColumn c)
+    {
+        for (int k = first; k < piece.at.Count; k++)
+        {
+            var (p, n) = (piece.at[k], piece.normal[k]);
+            var to = c.At(new Vector2(p.x, p.z), p.y);
+            piece.at[k] = new Vector3(to.x, p.y, to.y);
+            piece.normal[k] = new Vector3(n.x, n.y - c.leans.x * n.x - c.leans.y * n.z, n.z).normalized;
+        }
+    }
+
+    static void Cap(RiverPieces.Piece piece, RiverWallShape.Told t, in RiverColumn c, Vector2[] corner, Vector2[] turned, System.Func<Vector2, float> head, float tone)
     {
         int first = piece.at.Count, n = corner.Length;
         t.Corner(new Vector3(c.at.x, head(c.at) + 0.02f, c.at.y), Vector3.up, tone, RiverThings.Column);
@@ -183,7 +134,7 @@ public static class RiverColumns
         return rows;
     }
 
-    static void Side(RiverPieces.Piece piece, RiverWallShape.Told t, in Column c, int i, int j, Vector2 a, Vector2 b, Vector2 wayA, Vector2 way, Vector2 wayB, (float a, float b) shade, float low, System.Func<Vector2, float> head, float tone)
+    static void Side(RiverPieces.Piece piece, RiverWallShape.Told t, in RiverColumn c, int i, int j, Vector2 a, Vector2 b, Vector2 wayA, Vector2 way, Vector2 wayB, (float a, float b) shade, float low, System.Func<Vector2, float> head, float tone)
     {
         var rows = Rows(t, i, j, c.top, Mathf.Min(head(a), head(b)) - Lip, low);
         float wide = (b - a).magnitude, edge = Mathf.Min(Edge, 0.3f * wide);
@@ -207,7 +158,7 @@ public static class RiverColumns
             }
     }
 
-    static void Facing(RiverPieces.Piece piece, int a, int b, int c, Vector3 toward)
+    internal static void Facing(RiverPieces.Piece piece, int a, int b, int c, Vector3 toward)
     {
         if (Vector3.Dot(Vector3.Cross(piece.at[b] - piece.at[a], piece.at[c] - piece.at[a]), toward) < 0f) (b, c) = (c, b);
         piece.tris.Add(a);

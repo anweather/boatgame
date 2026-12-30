@@ -110,6 +110,22 @@ public sealed partial class ValleyLife
             for (int k = 0; fall.High > 1.2f && k < 900; k++) FallSide(fall, k);
     }
 
+    void InTheCracks()
+    {
+        foreach (var wall in river.walls)
+        {
+            if (!wall.columned || wall.crag) continue;
+            int k = 0;
+            foreach (var (at, faces) in RiverColumnsLaid.Of(RiverWallLine.Of(wall)).Ferns(wall))
+            {
+                int salted = 950001 + wall.seed * 211 + k++;
+                if (river.WaterNear(new Vector2(at.x, at.z), 0f, 0.1f)) continue;
+                float size = 0.75f + 0.6f * U(salted, 91);
+                grown.stood.Add(new LivingStood { kind = IslandPlant.WallFern, shape = (byte)(U(salted, 92) * 1.99f), at = new Vector2(at.x, at.z), size = size, high = size, turn = Mathf.Atan2(faces.x, faces.y) * Mathf.Rad2Deg, sunk = 0.03f, old = true, footed = true, foot = at.y });
+            }
+        }
+    }
+
     void FallSide(RiverFall fall, int k)
     {
         int salted = 800001 + fall.lip * 1009 + k;
@@ -126,7 +142,7 @@ public sealed partial class ValleyLife
     {
         var here = river.At(p);
         float up = here.ground - river.LevelBeside(p);
-        if (here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
+        if (river.OnColumns(p, RiverGrowth.OffColumns) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
         if (Mathf.Abs(river.At(p + Vector2.right).ground - river.At(p - Vector2.right).ground) > 1.3f || Mathf.Abs(river.At(p + Vector2.up).ground - river.At(p - Vector2.up).ground) > 1.3f) return;
         foreach (var t in grown.stood)
             if ((t.at - p).sqrMagnitude < (willow || t.kind != IslandPlant.Alder ? 42f : 7.8f)) return;
