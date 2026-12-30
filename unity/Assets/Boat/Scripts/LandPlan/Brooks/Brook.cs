@@ -173,6 +173,7 @@ public sealed class Brook
             {
                 float lies = Mathf.Min(held, wants[Mathf.Min(k + many * 3 / 4, s.Length - 1)]);
                 if (k > 0) Lets(ref s[k - 1], held - lies, RiverNoise.Hash(seed + 5, n, 2), RiverNoise.Hash(seed + 6, n, 3));
+                if (k > 1) (s[k - 2].tongueAt, s[k - 2].tongueHalf) = (s[k - 1].tongueAt, s[k - 1].tongueHalf * 1.25f);
                 Pool(s, k, till, lies);
                 held = lies;
             }

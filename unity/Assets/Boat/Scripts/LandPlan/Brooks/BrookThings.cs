@@ -52,15 +52,22 @@ public sealed class BrookThings
             var s = steps[k];
             if (s.drop < 0.08f || s.crossed) continue;
             int own = b * 1000003 + k * 17;
-            float size = Mathf.Clamp(0.22f + 0.75f * s.drop, 0.24f, 0.62f), reach = s.half + 0.3f + 0.25f * U(own, 1, 6);
+            float size = Mathf.Clamp(0.24f + 0.6f * s.drop, 0.26f, 0.55f), reach = s.half + 0.3f + 0.25f * U(own, 1, 6);
             for (float aside = -reach; aside < reach;)
             {
                 int salt = own + Mathf.RoundToInt(aside * 40f) + 60;
                 float one = size * Mathf.Lerp(0.6f, 1.3f, U(salt, 0, 7)), middle = aside + one * 0.45f;
-                if (Mathf.Abs(middle - s.tongueAt) > s.tongueHalf * 0.85f + one * 0.35f || one < 0.3f && U(salt, 1, 8) < 0.35f) Put(s.at + Left(s) * middle + s.way * (0.12f + (U(salt, 0, 8) - 0.5f) * 0.25f), one, salt, 0.3f);
-                aside += one * 0.85f;
+                if (Mathf.Abs(middle - s.tongueAt) > s.tongueHalf * 0.85f + one * 0.35f || one < 0.3f && U(salt, 1, 8) < 0.35f) Dam(s, middle, 0.1f + (U(salt, 0, 8) - 0.5f) * 0.16f, one, salt);
+                aside += one * 0.72f;
             }
         }
+    }
+
+    void Dam(in BrookStep s, float aside, float ahead, float size, int salt)
+    {
+        var p = s.at + Left(s) * aside + s.way * ahead;
+        float a = U(salt, 1, 1), b = U(salt, 2, 1), high = s.drop + 0.2f + 0.12f * a;
+        stones.Add(new RiverLies { at = new Vector3(p.x, s.level + 0.05f + 0.09f * b - high * 0.42f, p.y), size = new Vector3(size * (1.05f + 0.4f * a), high, size * (0.95f + 0.4f * b)), turn = U(salt, 4, 1), tip = (U(salt, 5, 1) - 0.5f) * 0.4f, level = s.level - s.drop, salt = salt });
     }
 
     void Edges(int b)
