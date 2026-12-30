@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. A big island's inside is its valleys' (D63, IslandValleys), its shore cut by bays and coves of a bay's own size, its beaches kept to the shore and its cliffs low. With the recipe's beachesInBays (I40) the beaches lie in the bays its shore already has and the cliffs on its points (IslandShore). Any thread, no scene.
-public sealed class IslandShape
+public sealed partial class IslandShape
 {
     public const float BeachRise = 0.055f, BeachTop = 0.35f, LandFloor = 0.25f, GapWidth = 28f, LakeBelow = 0.6f, BeachDeep = 34f, CliffDeep = 60f, ShoreShelf = 70f, OpenSlope = 0.15f;
 
@@ -124,7 +124,7 @@ public sealed class IslandShape
         float tx = p.x - ix, ty = p.y - iy;
         tx = tx * tx * (3f - 2f * tx);
         ty = ty * ty * (3f - 2f * ty);
-        float a = Seeded.Grain(seed, ix, iy) * 2f - 1f, b = Seeded.Grain(seed, ix + 1, iy) * 2f - 1f, c = Seeded.Grain(seed, ix, iy + 1) * 2f - 1f, d = Seeded.Grain(seed, ix + 1, iy + 1) * 2f - 1f;
+        Grains(seed, ix, iy, out float a, out float b, out float c, out float d);
         float low = a + (b - a) * tx, high = c + (d - c) * tx;
         return low + (high - low) * ty;
     }
@@ -133,7 +133,7 @@ public sealed class IslandShape
 
     Vector2 Local(Vector2 p)
     {
-        float c = Mathf.Cos(-recipe.turn), s = Mathf.Sin(-recipe.turn);
+        var (c, s) = Turned;
         var q = new Vector2(p.x * c - p.y * s, p.x * s + p.y * c);
         return recipe.form == Landform.Twins ? q : new Vector2(q.x / recipe.stretch, q.y);
     }
@@ -214,7 +214,9 @@ public sealed class IslandShape
 
     public float BeachAt(Vector2 p, bool grownWins) => grownWins ? grown.BeachAt(p - grownAt) : OwnBeachAt(p);
 
-    float OwnBeachAt(Vector2 p) => recipe.form == Landform.Valleys ? BeachOnBearing(Bearing(p)) * (1f - Edge(BeachesReach, BeachesReach * 2f, Inland(p, out _))) : NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
+    float OwnBeachAt(Vector2 p) => OwnBeachAt(p, recipe.form == Landform.Valleys ? Inland(p, out _) : 0f);
+
+    float OwnBeachAt(Vector2 p, float inland) => recipe.form == Landform.Valleys ? BeachOnBearing(Bearing(p)) * (1f - Edge(BeachesReach, BeachesReach * 2f, inland)) : NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
 
     public float BeachOnBearing(float bearing)
     {
@@ -567,6 +569,7 @@ public sealed class IslandShape
             inland = laid < 0f ? -SiteShore : SiteShore;
             return laid;
         }
+        if (!saysInland && FarAtSea(p, out inland)) return -recipe.deep;
         inland = Inland(p, out float size);
         if (worn != null && worn.Holds(p))
         {
@@ -583,7 +586,7 @@ public sealed class IslandShape
             float cliffDeep = low ? LowCliffDeep : head ? Mathf.Min(IslandRecipe.HeadlandDeep, size * IslandRecipe.HeadlandDeepOfSize) : Mathf.Min(CliffDeep, size * 0.35f);
             float beachShare = 1f - Edge(BeachDeep, BeachDeep * 2.5f, inland), cliffShare = 1f - Edge(cliffDeep * (head ? IslandRecipe.HeadlandLevel : 0.5f), cliffDeep, inland);
             float raised = Raised(p, inland, size), h = raised;
-            float beach = beachShare > 0f || cliffShare > 0f ? OwnBeachAt(p) : 0f;
+            float beach = beachShare > 0f || cliffShare > 0f ? OwnBeachAt(p, inland) : 0f;
             if (beachShare > 0f)
             {
                 float beachH = BeachTop + BeachRise * inland + Mathf.Max(0f, inland - BeachDeep) * 0.5f;

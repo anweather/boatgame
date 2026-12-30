@@ -38,10 +38,10 @@ public sealed class IslandCliffs : IBrokenRock
 
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)
     {
-        var skin = CliffPiece.Skin(cliffs, key, out int raw);
-        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, skin.at, skin.tris) : null;
+        var skin = CliffPiece.Skin(cliffs, key, out int raw, out var stood);
+        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, stood?.at ?? skin.at, stood?.tris ?? skin.tris) : null;
         var piece = CliffPiece.Made(cliffs, open, key, skin, raw);
-        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, skin.at, skin.tris);
+        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, stood?.at ?? skin.at, stood?.tris ?? skin.tris);
         return piece;
     }
 

@@ -14,7 +14,7 @@ public sealed class CliffSolid
 
     public static CliffSolid Made(BrokenCliffs of, CliffKey key)
     {
-        var (at, tris, _) = CliffPiece.Skin(of, key, out _);
+        var (at, tris) = CliffPiece.Underfoot(of, key);
         return Of(of, key, at, tris);
     }
 

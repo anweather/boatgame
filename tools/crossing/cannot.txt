@@ -104,6 +104,7 @@ City/Game/PlaceWords.cs lays the ship on her slip and the village on its shore b
 BoatPlan/CrewLooks.cs is kept as text with the host's own settings and asked by a second machine's joining, and a page has neither
 Save/StepsGuarded.cs catches the mistake of a work done a frame at a time as Unity's coroutines are, and a page has no coroutine and turns no try
 LandPlan/RimTurf.cs works on the skin of the broken cliffs (BrokenCliffs, CliffPiece), which have not crossed; it was part of CliffPiece
+LandPlan/CliffPieceWorn.cs half of CliffPiece, which works on the skin of the broken cliffs (BrokenCliffs, BrokenSkin), which have not crossed
 City/Game/PotAboard.cs asks where everybody sits and which deck is free to stand on (CarryPlan, DeckWays, ShipWalk), and the turner stops at the ship's own lists (KitShipDecks' sort)
 Play/DriverTexts.cs is the pack of texts for the Mac's own graphics driver, written and read packed (GZipStream) from a file; a page has neither that driver nor the file
 Frame/MadeApart.cs catches what one thing's making throws and writes why in words, and the turner turns no try and no exception

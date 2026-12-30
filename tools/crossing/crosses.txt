@@ -1257,6 +1257,7 @@ IslandMaker/IslandLayout.cs
 IslandMaker/IslandMark.cs
 IslandMaker/IslandPlantsSwitch.cs
 IslandMaker/IslandShape.cs
+IslandMaker/IslandShapeFar.cs
 IslandMaker/IslandShore.cs
 IslandMaker/IslandSizes.cs
 IslandMaker/IslandValleys.cs
@@ -1734,6 +1735,7 @@ LandPlan/LeadingLine.cs
 LandPlan/LeadingPlace.cs
 LandPlan/LeftFine.cs
 LandPlan/LightSkin.cs
+LandPlan/LightSkinLines.cs
 LandPlan/LineRuns.cs
 LandPlan/LivingByStreams.cs
 LandPlan/LivingGround.cs
@@ -1820,6 +1822,7 @@ LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SkinCorner.cs
+LandPlan/SkinSeams.cs
 LandPlan/SolidSquares.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs

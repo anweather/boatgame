@@ -1380,6 +1380,21 @@ public sealed partial class BrokenCliffs
         }
 
         float rimHere;
+        Standing standing = new() { x = int.MinValue };
+
+        internal ref Standing StandingAt(BrokenCliffs of, int x, int z, float fx, float fz)
+        {
+            if (x != standing.x || z != standing.z) standing = new Standing { x = x, z = z, jointed = Unjointed, slants = of.columns.Slants(fx, fz) };
+            return ref standing;
+        }
+
+        float readX = float.NaN, readZ, readCrest, readMuch;
+
+        internal void Reads(BrokenCliffs of, float x, float z, out float crest, out float much)
+        {
+            if (x != readX || z != readZ) (readX, readZ, readCrest, readMuch) = (x, z, of.Read(of.crest, x, z), of.Read(of.much, x, z));
+            (crest, much) = (readCrest, readMuch);
+        }
 
         internal float RimAt(BrokenCliffs of, int x, int z)
         {
@@ -1666,7 +1681,7 @@ public sealed partial class BrokenCliffs
         int deep = seen.DeepAt(this, x, y, z, out int calm);
         if (deep >= (int)((CutsTo + Gully + 0.5f) * Unit)) return place.side = RockSide.Ground;
         if (spares.Firm(ground, up)) return place.side = RockSide.Ground;
-        if (laid) return place.side = Laid(ref place, x, y, z, ground, spares, seen) + rims * (CutsTo + Gully) >= 0f ? RockSide.Wall : RockSide.Air;
+        if (laid) return place.side = Laid(ref place, x, y, z, ground, spares, seen, rims * (CutsTo + Gully)) ? RockSide.Wall : RockSide.Air;
         float holds = spares.Holds(up, out float steadies);
         float tops = seen.CrestAt(this, x, z), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), sea = (y / (float)Unit - NotchAt) / NotchTall;
         float stays = holds * (0.85f * back + 0.4f) + CrestHeld * crested + SpireHeld * spire + 2f * steadies - back * (1f - Mathf.Clamp01(2f - 0.5f * step) * crested * 0.6f);
@@ -1708,24 +1723,51 @@ public sealed partial class BrokenCliffs
 
     const float RimCut = 4f, RimWhole = 0.85f, NotchFromAfar = 0.15f, NotchWanders = 0.7f;
 
-    float Laid(ref Place place, int x, int y, int z, float ground, in KeptHere spares, Seen seen)
+    bool Laid(ref Place place, int x, int y, int z, float ground, in KeptHere spares, Seen seen, float rimmed)
     {
         float fx = x / (float)Unit, up = y / (float)Unit, fz = z / (float)Unit;
         place.layered = true;
+        ref var column = ref seen.StandingAt(this, x, z, fx, fz);
         if (columns.ThroughAll)
         {
-            place.joint = Buttress(fx, fz, seen);
-            place.here = columns.At(fx, up, fz, place.joint);
+            if (column.jointed != Jointed) (column.jointed, column.joint) = (Jointed, Buttress(fx, fz, seen));
+            place.joint = column.joint;
+            place.here = columns.At(up, column.slants, place.joint);
             if (seen.broad) place.here = place.here.Unsoftened;
         }
         else
         {
-            place.here = columns.At(fx, up, fz);
-            if ((place.here.Part == LayerPart.Stone || columns.Unlike && place.here.Part == LayerPart.Soft) && !(seen.broad && columns.page.breaks == LayerBreak.Columns)) place.joint = columns.JointAt(place.here, fx, fz);
-            if (columns.Fell(ref place.here, place.joint)) place.joint = default;
-            if (columns.Unlike) place.joint = seen.broad ? columns.PierAt(place.here, fx, fz) : columns.Crumbles(place.here) ? columns.ChunkAt(place.here, fx, fz) : place.joint;
+            if (columns.Unlike) return Unlike(ref place, fx, up, fz, ground, spares, seen) + rimmed >= 0f;
+            place.here = columns.At(up, column.slants);
+            if (place.here.Part == LayerPart.Stone && !(seen.broad && columns.page.breaks == LayerBreak.Columns))
+            {
+                if (column.jointed != place.here.layer) (column.jointed, column.joint) = (place.here.layer, columns.JointAt(place.here, fx, fz));
+                place.joint = column.joint;
+            }
         }
+        float bare = Unworn(place, fx, up, fz, ground, spares, seen, out var on), stands = bare + rimmed;
+        if (stands + on.moves * StoneLayers.StandsOut < -Surely) return false;
+        if (!columns.page.hollows && stands - on.moves * columns.StandsBackMost > Surely) return true;
+        return Worn(place, bare, on, fx, up, fz, ground, seen) + rimmed >= 0f;
+    }
+
+    float Unlike(ref Place place, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen)
+    {
+        place.here = columns.At(fx, up, fz);
+        if (place.here.Part is LayerPart.Stone or LayerPart.Soft && !(seen.broad && columns.page.breaks == LayerBreak.Columns)) place.joint = columns.JointAt(place.here, fx, fz);
+        if (columns.Fell(ref place.here, place.joint)) place.joint = default;
+        place.joint = seen.broad ? columns.PierAt(place.here, fx, fz) : columns.Crumbles(place.here) ? columns.ChunkAt(place.here, fx, fz) : place.joint;
         return Front(place, fx, up, fz, ground, spares, seen);
+    }
+
+    const float Surely = 0.01f;
+    const int Jointed = int.MaxValue, Unjointed = int.MinValue;
+
+    internal struct Standing
+    {
+        public int x, z, jointed;
+        public Vector3 slants;
+        public LayerJoint joint;
     }
 
     const float AcrossTheFace = 0.75f;
@@ -1745,20 +1787,34 @@ public sealed partial class BrokenCliffs
         return Mathf.Abs(across) < AcrossTheFace * 1024f;
     }
 
-    float Front(in Place place, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen)
+    struct Asking
+    {
+        public float qx, qz, holds, moves;
+    }
+
+    float Front(in Place place, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen) => Worn(place, Unworn(place, fx, up, fz, ground, spares, seen, out var on), on, fx, up, fz, ground, seen);
+
+    float Unworn(in Place place, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen, out Asking on)
     {
         var here = place.here;
         float holds = spares.Holds(up, out float steadies), qx = fx, qz = fz;
         if (place.joint.Any && columns.Whole && holds < 0.3f) (qx, qz) = Toward(place.joint, columns.Keeps(here, place.joint), fx, fz);
-        float tops = Read(crest, qx, qz), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.85f * Mathf.Min(1f, spire)) * (1f - 0.5f * crested);
-        if (columns.Unlike) moves = Read(much, qx, qz) * (1f - holds) * (1f - 0.45f * Mathf.Min(1f, spire)) * (1f - 0.3f * crested);
+        seen.Reads(this, qx, qz, out float tops, out float share);
+        float crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), moves = share * (1f - holds) * (1f - 0.85f * Mathf.Min(1f, spire)) * (1f - 0.5f * crested);
+        if (columns.Unlike) moves = share * (1f - holds) * (1f - 0.45f * Mathf.Min(1f, spire)) * (1f - 0.3f * crested);
+        on = new Asking { qx = qx, qz = qz, holds = holds, moves = moves };
         float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, columns.Upright(here, place.joint, columns.Unlike && place.joint.Any ? Rises(place.joint.x, place.joint.z) : 0f))));
         int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(qx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(qz * Unit), out _);
         float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;
         float sea = (up - NotchAt - (columns.page.turfToTheRim ? NotchWanders * Noise(fx / 13f, fz / 13f, 14) : 0f)) / NotchTall;
         if (sea > -1f && sea < 1f) front -= (seen.broad && columns.page.turfToTheRim ? NotchFromAfar : 1f) * columns.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
-        front -= moves * (columns.StandsBack(here, place.joint, qx, up, qz, 0f) + columns.Brow(fx, fz, ground - up));
-        if (!columns.page.hollows || front < 0f || holds > 0.05f || moves < 0.3f || ground - up < 1.5f) return front;
+        return front;
+    }
+
+    float Worn(in Place place, float front, in Asking on, float fx, float up, float fz, float ground, Seen seen)
+    {
+        front -= on.moves * (columns.StandsBack(place.here, place.joint, on.qx, up, on.qz, 0f) + columns.Brow(fx, fz, ground - up));
+        if (!columns.page.hollows || front < 0f || on.holds > 0.05f || on.moves < 0.3f || ground - up < 1.5f) return front;
         float open = columns.Hollow(fx, up, fz, seen.broad, out float round);
         return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
     }

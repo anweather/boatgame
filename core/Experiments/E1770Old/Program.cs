@@ -21,6 +21,10 @@ public static class Program
         if (args[0] == "shores") ShoresHeld.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
         if (args[0] == "steep") Steep.Said(args[1], int.Parse(args[2]), int.Parse(args[3]));
         if (args[0] == "drawn") Drawn.Said(int.Parse(args[1]), args[2] == "on", args.Skip(3).Select(int.Parse).ToArray());
+        if (args[0] == "weigh") RockWeighed.Said(int.Parse(args[1]), args[2] == "on", args.Skip(3).Select(int.Parse).ToArray());
+        if (args[0] == "afar") RockWeighed.Afar(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Select(a => float.Parse(a)).ToArray());
+        if (args[0] == "whole") RockWeighed.Whole(int.Parse(args[1]), int.Parse(args[2]));
+        if (args[0] == "stages") Raised.Said(int.Parse(args[1]), args[2] == "on", int.Parse(args[3]), args.Skip(4).Select(int.Parse).ToArray());
         if (args[0] == "asked") Drawn.Asked(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "home") HomeTried.Sheet(args[1]);
         if (args[0] == "bits") Bits.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args.Length > 4);

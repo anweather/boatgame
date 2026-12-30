@@ -1,0 +1,21 @@
+{
+ "brief": 593,
+ "branch": "perf/worn-land",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/speed/worn-land/rust-crag.jpg", "docs/research/speed/worn-land/change-over.jpg", "docs/research/speed/worn-land/jungle-crag.jpg"],
+ "wrong": [
+  "Not opened in Unity: triangles and seconds are counted, no frame is measured",
+  "The jungle still takes half as long again to raise as today's (13.5 s of the processor for 8.8)",
+  "Rust still draws twice today's rock from its top (109 thousand triangles for 64; it was 221)",
+  "Rubble at a crag's foot is plainer than it was from 40 to 60 m off",
+  "Hairs of a few centimetres along some seams, each with rock behind it; the test was changed to let those pass and hold only what one can see through",
+  "None of the small faults is mended: lakes no brook feeds, the great cone's valley, the great jungle island's view"
+ ],
+ "next": [
+  "The PC: frames from the view of rust 539033568 and half way up jungle 537591808, with and without -old-land -river-to-follow, on this branch and on feature/1770-old-land-third",
+  "Join with stack/faster-islands (no conflicts beyond those the old land already has) and time the jungle again",
+  "A seep of wet moss and rushes above a lake no brook feeds, by the plants' rules, for the brooks' rules refuse so short a line"
+ ],
+ "ask": null
+}
