@@ -89,10 +89,32 @@ public class HeldPlacesTests
     }
 
     [Test]
-    public void InShallowWaterOneNeitherSwimsNorJumps()
+    public void WhoeverWadesTooDeepToJumpHaulsOutAsASwimmerDoes()
     {
-        Assert.That(Of((x, z) => Pit(x, z, 1f), null, -0.1f).Places().Count, Is.EqualTo(1));
-        Assert.That(Of((x, z) => Pit(x, z, 1f), null, -0.7f).Places(), Is.Empty);
+        Assert.That(Of((x, z) => Pit(x, z, 1.5f), null, -0.7f).Places(), Is.Empty);
+        Assert.That(Of((x, z) => Pit(x, z, 3.2f), null, -2.4f).Places().Count, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void TheBodysOwnRuleSaysWhatItHaulsOutOnto()
+    {
+        var n = new BodyNumbers();
+        const float water = 0f, bed = -0.7f, afloat = -1.44f;
+        Assert.That(TownStride.OutOfIt(n, 0.7f, water, bed, false), Is.True, "waist deep, onto a deck");
+        Assert.That(TownStride.OutOfIt(n, -0.4f, water, bed, false), Is.False, "that is a step");
+        Assert.That(TownStride.OutOfIt(n, HeldPlaces.Hauls + 0.05f, water, bed, false), Is.False, "too high to wade out onto");
+        Assert.That(TownStride.OutOfIt(n, HeldPlaces.Hauls - 0.05f, water, afloat, true), Is.True, "swimming, onto a quay");
+        Assert.That(TownStride.OutOfIt(n, 0.1f, water, afloat, true), Is.False, "awash");
+    }
+
+    [Test]
+    public void ASwimmerStopsAtAWallAndNotAtALowEdge()
+    {
+        var n = new BodyNumbers();
+        Assert.That(OwnSwim.Stops(n, true, -4f, 0f), Is.True, "a quay whose top is over one's head: only the sea's bed is seen past its face");
+        Assert.That(OwnSwim.Stops(n, true, 1.2f, 0f), Is.False, "a low edge one gets out onto");
+        Assert.That(OwnSwim.Stops(n, true, -0.8f, 0f), Is.False, "a bank one can stand on");
+        Assert.That(OwnSwim.Stops(n, false, -4f, 0f), Is.False, "open water");
     }
 
     [Test]

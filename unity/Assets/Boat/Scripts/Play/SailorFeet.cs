@@ -139,12 +139,14 @@ public partial class Sailor
         step = CarriedElse.Now.Stepped(step, dt);
         if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
         if (UpALadder(move, step, dt)) return;
-        if (town && !Swimming)
+        bool inTheWater = Swimming ? town || Under <= 0.05f : !InAir && depth >= OwnWalk.TooDeep;
+        if (inTheWater && HaulsOutOfTheWater(heading, water, dt)) OwnWalk.Moves(Numbers, own, step, move, dt);
+        else if (town && !Swimming)
         {
             OwnWalk.Moves(Numbers, own, step, move, dt);
             if (TownStep(step, dt, water, depth)) return;
         }
-        else if (!(town && HaulsOutOfTheWater(heading, water, dt)) && OpenStep(move, step, dt, water, ground, depth, look, flow)) return;
+        else if (OpenStep(move, step, dt, water, ground, depth, look, flow)) return;
         OwnWalk.Gives(Numbers, own, dt);
         OwnSwim.Eases(Numbers, own, now != OwnSwim.Now.AsBefore, dt);
         transform.SetPositionAndRotation(town ? at + Vector3.up * Stride.Lift : at, Quaternion.Euler(0f, yaw, 0f));

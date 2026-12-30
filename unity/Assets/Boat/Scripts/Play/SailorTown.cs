@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The player's feet in a town (TownWalk): among close walls, doors, stairs one over another and ceilings the body is a slim upright capsule moved by Unity's character controller by TownStride's rules, so walls stop it and it slides along them, stairs and doorsteps are taken in stride, a ceiling or a tabletop is never climbed through, and a bridge or a floor holds it; and in the water by a quay, swimming against its edge hauls one up onto it.
+// The player's feet in a town (TownWalk): among close walls, doors, stairs one over another and ceilings the body is a slim upright capsule moved by Unity's character controller by TownStride's rules, so walls stop it and it slides along them, stairs and doorsteps are taken in stride, a ceiling or a tabletop is never climbed through, and a bridge or a floor holds it; and in the water by a quay or a deck, in a town or out of it, pushing against its edge hauls one up onto it, whether one swims or wades too deep to jump.
 public partial class Sailor
 {
     CharacterController townBody;
@@ -66,7 +66,7 @@ public partial class Sailor
     bool HaulsOutOfTheWater(Vector3 heading, float water, float dt)
     {
         var stood = at;
-        bool can = heading.sqrMagnitude >= 0.2f && TownStride.OntoIt(Numbers, TopAhead(heading, water + Numbers.haulsOutHigh, out stood), water) && RoomToStand(stood);
+        bool can = heading.sqrMagnitude >= 0.2f && TownStride.OutOfIt(Numbers, TopAhead(heading, water + Numbers.haulsOutHigh, out stood), water, at.y, Swimming) && RoomToStand(stood);
         if (!Stride.Hauls(can, dt)) return false;
         PutOnto(stood);
         return true;

@@ -2133,6 +2133,7 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleWard.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWeight.cs"                           Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWindlass.cs"                         Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleYardSteps.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class CastleHouse
 {
     const int Sides = 24;
-    const float Each = 360f / Sides, TowerIn = TowerOut - TowerThick, Belvedere = 5.6f, ConeHigh = 25.5f;
+    const float Each = 360f / Sides, TowerIn = TowerOut - TowerThick, Belvedere = 5.6f, ConeHigh = 25.5f, TowerCapped = TowerOut + 0.06f;
 
     void Tower(int storey, int quarter)
     {
@@ -13,7 +13,8 @@ public sealed partial class CastleHouse
         bool top = storey == Storeys;
         Within(!top);
         m.Use(top ? CastleStuff.Flags : CastleStuff.Boards, top ? new Color32(198, 188, 168, 255) : Oak, top ? CastleSeen.All : CastleSeen.Wide);
-        if (top || Open(storey, quarter)) m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y - Floor, y, Sides, 0f, true, storey > 0);
+        if (top) m.Drum(TowerAt, TowerAt, TowerCapped, TowerCapped, y - Floor, y, Sides, 0f, true, true);
+        else if (Open(storey, quarter)) m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y - Floor, y, Sides, 0f, true, storey > 0);
         else if (Open(storey - 1, quarter)) m.Drum(TowerAt, TowerAt, TowerOut - 0.2f, TowerOut - 0.2f, y - Floor, y, Sides, 0f, false, true);
         Within(false);
         if (top)

@@ -1,4 +1,4 @@
-// A wide piece of the world asked twice (brief 601): once whole in coarse columns, for basins, moats and the way out of the water, and once in fine columns a block at a time wherever something stands on its ground, each block lapping over the next by more than any cleft is wide.
+// A wide piece of the world asked twice (brief 601): once whole in coarse columns, for basins, moats and the way out of the water, and once in fine columns a block at a time wherever something stands on its ground, each block lapping over the next by more than any cleft is wide; a wide hollow the coarse look finds is looked at again in fine columns, whole, and only what holds there too is told.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,6 +33,9 @@ public sealed class HeldWide
                 Vector2 lo = new(x - Laps, z - Laps), hi = new(x + Block + Laps, z + Block + Laps);
                 if (bounds.Any(b => Meets(b, lo, hi))) some.Add((Vector2.Max(lo, asked.lo), Vector2.Min(hi, asked.hi)));
             }
+        bool Sees((Vector2 lo, Vector2 hi) b, Vector3 p) => p.x > b.lo.x + 1f && p.x < b.hi.x - 1f && p.z > b.lo.y + 1f && p.z < b.hi.y - 1f;
+        foreach (var h in whole.Places().Where(h => h.hi.x - h.lo.x > Laps || h.hi.z - h.lo.z > Laps || !some.Exists(b => Sees(b, h.at))))
+            some.Add((Vector2.Max(new Vector2(h.lo.x, h.lo.z) - Vector2.one * Laps, asked.lo), Vector2.Min(new Vector2(h.hi.x, h.hi.z) + Vector2.one * Laps, asked.hi)));
         blocks = some.Count;
         var found = new List<HeldPlaces.Held>();
         Parallel.ForEach(some, new ParallelOptions { MaxDegreeOfParallelism = AtOnce }, b =>
@@ -48,7 +51,7 @@ public sealed class HeldWide
                 through.AddRange(h.through);
             }
         });
-        foreach (var h in whole.Places().Where(h => h.hi.x - h.lo.x > Laps || h.hi.z - h.lo.z > Laps || !some.Exists(b => h.at.x > b.lo.x + 1f && h.at.x < b.hi.x - 1f && h.at.z > b.lo.y + 1f && h.at.z < b.hi.y - 1f)).Concat(found).OrderByDescending(h => h.area))
+        foreach (var h in found.OrderByDescending(h => h.area))
             if (!held.Exists(o => Meets(o, h))) held.Add(h);
     }
 

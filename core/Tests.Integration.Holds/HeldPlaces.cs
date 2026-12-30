@@ -7,7 +7,7 @@ using UnityEngine;
 
 public sealed class HeldPlaces
 {
-    public const float Jumps = 1.25f, TownJumps = 1f, Lifts = 0.42f, TownLifts = 0.36f, Head = 1.6f, TownHead = 1.7f, TooDeepToJump = 0.5f, Swims = 1.25f, HaulsTown = 1.9f, HaulsOpen = 1.4f, Steep = 0.3f, Slides = 0.03f, WallFrom = 0.5f, Afloat = 0.3f, Dry = -1000f, Open = 1e6f;
+    public const float Jumps = 1.25f, TownJumps = 1f, Head = 1.6f, TownHead = 1.7f, TooDeepToJump = 0.5f, Swims = 1.25f, Hauls = 1.9f, Steep = 0.3f, Slides = 0.03f, WallFrom = 0.5f, Afloat = 0.3f, Dry = -1000f, Open = 1e6f;
 
     public sealed class Solid
     {
@@ -67,7 +67,7 @@ public sealed class HeldPlaces
         public bool wet;
         public string by;
         public Vector3 lo, hi;
-        public (Vector3 from, Vector3 to)? enters;
+        public (Vector3 from, Vector3 to)? enters, lip;
         public List<Vector3> cells = new();
     }
 
@@ -174,7 +174,7 @@ public sealed class HeldPlaces
                 {
                     cellOf[k] = c;
                     swims[k] = water[c] - floor[k] > Swims && roof[k] > water[c] + Afloat;
-                    fits[k] = swims[k] || Fits(c, k);
+                    fits[k] = swims[k] || water[c] - floor[k] <= Swims && Fits(c, k);
                 }
         });
         foreach (var (foot, head) in asked.climbs)
@@ -215,7 +215,7 @@ public sealed class HeldPlaces
     {
         public static readonly ByHeight One = new();
 
-        public int Compare(Mark a, Mark b) => a.lo.CompareTo(b.lo);
+        public int Compare(Mark a, Mark b) => a.lo != b.lo ? a.lo.CompareTo(b.lo) : a.kind.CompareTo(b.kind);
     }
 
     List<int> Near(Vector3 p, float within, float by)
@@ -306,6 +306,8 @@ public sealed class HeldPlaces
         return m;
     }
 
+    Vector3 Spot(int k) => new(X(cellOf[k]), High(k), Z(cellOf[k]));
+
     float HeadOf(int c) => inTown[c] ? TownHead : Head;
 
     bool Fits(int c, int k)
@@ -331,15 +333,16 @@ public sealed class HeldPlaces
     float Rises(int k)
     {
         int c = cellOf[k];
-        if (swims[k]) return inTown[c] ? HaulsTown : HaulsOpen;
-        return water[c] - floor[k] > TooDeepToJump ? inTown[c] ? TownLifts : Lifts : inTown[c] ? TownJumps : Jumps;
+        if (swims[k]) return Hauls;
+        float deep = water[c] - floor[k];
+        return deep > TooDeepToJump ? deep + Hauls : inTown[c] ? TownJumps : Jumps;
     }
 
     bool Goes(int a, int b)
     {
         if (!fits[b]) return false;
         float from = High(a), to = High(b);
-        if (swims[a] && swims[b]) return to - from < HaulsOpen;
+        if (swims[a] && swims[b]) return to - from < Hauls;
         if (swims[b] && water[cellOf[b]] - from <= Swims + 0.5f) return true;
         if (to - from > Rises(a)) return false;
         return roof[b] >= Mathf.Max(from, to) + (swims[a] || swims[b] ? Afloat : HeadOf(cellOf[b]));
@@ -492,12 +495,12 @@ public sealed class HeldPlaces
             var some = new List<int> { s };
             seen[s] = true;
             float rim = float.MaxValue, drops = float.MaxValue;
-            (Vector3, Vector3)? enters = null;
+            (Vector3, Vector3)? enters = null, lip = null;
             void Enters(int a, int b)
             {
                 if (High(a) - High(b) >= drops) return;
                 drops = High(a) - High(b);
-                enters = (new Vector3(X(cellOf[a]), High(a), Z(cellOf[a])), new Vector3(X(cellOf[b]), High(b), Z(cellOf[b])));
+                enters = (Spot(a), Spot(b));
             }
             for (int at = 0; at < some.Count; at++)
             {
@@ -516,7 +519,7 @@ public sealed class HeldPlaces
                         }
                         else if (outOf[g] && Goes(g, some[at]))
                         {
-                            rim = Mathf.Min(rim, High(g) - High(some[at]));
+                            if (High(g) - High(some[at]) < rim) (rim, lip) = (High(g) - High(some[at]), (Spot(some[at]), Spot(g)));
                             if (into[g]) Enters(g, some[at]);
                         }
                 }
@@ -529,7 +532,7 @@ public sealed class HeldPlaces
                 }
             }
             if (some.Count < least || !Broad(some)) continue;
-            var h = new Held { enters = enters, area = some.Count * asked.cell * asked.cell, short_ = rim, wet = some.Count(k => swims[k] || water[cellOf[k]] > floor[k] + TooDeepToJump) * 2 > some.Count, lo = Vector3.one * Open, hi = Vector3.one * -Open };
+            var h = new Held { enters = enters, lip = lip, area = some.Count * asked.cell * asked.cell, short_ = rim, wet = some.Count(k => swims[k] || water[cellOf[k]] > floor[k] + TooDeepToJump) * 2 > some.Count, lo = Vector3.one * Open, hi = Vector3.one * -Open };
             foreach (int k in some)
             {
                 var p = new Vector3(X(cellOf[k]), High(k), Z(cellOf[k]));

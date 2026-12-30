@@ -52,6 +52,7 @@ public static class HeldTowns
             var ships = new ShipsLaid(LandFirst.By.Ships(plan), false);
             foreach (var b in ships.bodies) a.solids.Add(HeldIsland.Of("ship " + b.body.name, b.solid.Select(v => b.body.at + b.body.turn * v).ToList(), b.solidTriangles));
             ships.As(blocks, underfoot);
+            a.town = (x, z) => ships.Off(new Vector2(x, z)) < BesideShips;
             Country();
             blocks.DressPieces();
             Shells(a, blocks);
@@ -116,7 +117,7 @@ public static class HeldTowns
         }
     }
 
-    const float FillUnder = 0.5f, WallThick = 0.6f, WallUnder = 1.5f, DeckThick = 0.3f, CornerFrom = 0.03f, CornerLower = 0.012f;
+    const float BesideShips = 6f, FillUnder = 0.5f, WallThick = 0.6f, WallUnder = 1.5f, DeckThick = 0.3f, CornerFrom = 0.03f, CornerLower = 0.012f;
 
     static void Quays(HeldPlaces.Asked a, CityPlan plan, Func<Vector2, float> ground, float sea)
     {
@@ -163,6 +164,36 @@ public static class HeldTowns
                 Built("quay's corner", new Vector3(at.x, e.top - CornerLower, at.y), along, 2f * half * Mathf.Sin(turn), e.top - CornerLower - Mathf.Min(ground(at) - FillUnder, sea - WallUnder), 2f * half * Mathf.Cos(turn));
             }
         }
+    }
+
+    static void Solid(HeldPlaces.Asked a, IEnumerable<PlaceSolids.Box> boxes, Vector3 moved)
+    {
+        foreach (var b in boxes) HeldIsland.Box(a, b.what, b.middle + moved, b.size, b.turn);
+    }
+
+    public static HeldPlaces.Asked HomeVillage(int world, float cell)
+    {
+        var island = HeldIsland.Raised(IslandWorld.Current.Home(world), world);
+        var a = HeldIsland.Asked(island, $"world {world}, home's village", cell);
+        var plan = HomeVillageLaid.PlanOf(island.plan);
+        var moved = -new Vector3(island.plan.centre.x, 0f, island.plan.centre.y);
+        Solid(a, HomeVillageSolids.Of(plan), moved);
+        var shapes = HomeVillageShapes.Of(plan, null, false, false);
+        foreach (var mesh in new[] { shapes.stops, shapes.waitsAndStops })
+            foreach (var k in HomeVillageSolids.Stopping(mesh)) a.solids.Add(HeldIsland.Of(k.look, k.vertices.Select(v => v + moved).ToList(), k.triangles));
+        foreach (var l in shapes.ladders) a.climbs.Add((l.before + moved, l.past + moved));
+        var middle = plan.site.middle - island.plan.centre;
+        (a.lo, a.hi) = (middle - Vector2.one * 90f, middle + Vector2.one * 90f);
+        return a;
+    }
+
+    public static HeldPlaces.Asked NearVillage(int world, float cell)
+    {
+        var island = HeldIsland.Raised(IslandWorld.Current.NearIsle(world), world);
+        var a = HeldIsland.Asked(island, $"world {world}, the near village", cell);
+        var on = ((NearIsleLaid)island.plan.made).Plan;
+        Solid(a, PlaceSolids.Of(NearVillageMade.Settlement(on), (x, z) => on.Ground(new Vector2(x, z))), Vector3.zero);
+        return a;
     }
 
     static RaisedIsland Stood(int world, IMadeGround ground) => HeldIsland.Raised(IslandWorld.Current.Spires(world).First(p => ReferenceEquals(p.made, ground)), world);

@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up. The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -19,7 +19,7 @@ public static class Program
 
     static void Ask(string place, float cell)
     {
-        try { Console.WriteLine(HeldAsked.Said(HeldAsked.Of(place, cell))); }
+        try { Console.WriteLine(HeldAsked.Said(HeldThree.All.Contains(place) ? new HeldWide(HeldThree.Laid(place, cell), cell) : HeldAsked.Of(place, cell))); }
         catch (Exception e) { Console.WriteLine($"{place}: not laid, {e.Message}"); }
     }
 

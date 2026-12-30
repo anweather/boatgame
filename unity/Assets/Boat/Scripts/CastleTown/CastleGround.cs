@@ -169,11 +169,26 @@ public sealed class CastleGround
         return wall.Off(p);
     }
 
+    const float RampWide = 4.2f, RampSlope = 0.5f, RampLevel = 3f, RampClear = 9f, RampFromGate = 16f;
+
+    float Ramped(Vector2 p, CastleLine wall, float fromTheBank, float deep)
+    {
+        if (fromTheBank > RampWide) return 0f;
+        wall.Off(p, out float metres, out _);
+        int side = 0;
+        while (side + 2 < wall.along.Length && wall.along[side + 1] < metres) side++;
+        float run = deep / RampSlope, from = wall.along[side] + RampClear, to = wall.along[side + 1] - RampClear;
+        if (to - from < run + RampLevel || side % 2 != 0) return 0f;
+        foreach (var g in plan.gates)
+            if ((g.at - wall.At((from + to) * 0.5f)).magnitude < (to - from) * 0.5f + RampFromGate) return 0f;
+        return Mathf.Clamp01((metres - from) / run) * (metres < from + run + RampLevel ? 1f : 0f);
+    }
+
     float Ditched(Vector2 p, float h)
     {
         float castle = DitchOut(p, true), from = 0.3f;
         bool front = p.x > plan.holdRing[0].x - 40f;
-        if (castle > from && castle < recipe.castle.thick * 0.5f + 1.2f + recipe.castle.ditch && front) return Mathf.Min(h, recipe.castle.ground - recipe.castle.deep);
+        if (castle > from && castle < recipe.castle.thick * 0.5f + 1.2f + recipe.castle.ditch && front) return Mathf.Lerp(Mathf.Min(h, recipe.castle.ground - recipe.castle.deep), h, Ramped(p, plan.holdWall, recipe.castle.thick * 0.5f + 1.2f + recipe.castle.ditch - castle, recipe.castle.deep));
         if (castle >= 0f && castle < 22f && front) return h;
         float town = DitchOut(p, false), near = 0.3f, wide = recipe.town.thick * 0.5f + 0.9f + recipe.town.ditch;
         if (town < 0f || town > wide + 26f) return h;
@@ -185,7 +200,7 @@ public sealed class CastleGround
             if (town > near && town < near + wide) return recipe.town.water - 2.2f;
             return town <= near ? Mathf.Max(h, bank) : Mathf.Lerp(bank, h, Ease(near + wide + 5f, near + wide + 24f, town));
         }
-        return town > near && town < near + wide ? Mathf.Min(h, Asked(soft, at + (p - at).normalized * (near + wide * 0.6f)) - recipe.town.deep) : h;
+        return town > near && town < near + wide ? Mathf.Lerp(Mathf.Min(h, Asked(soft, at + (p - at).normalized * (near + wide * 0.6f)) - recipe.town.deep), h, Ramped(p, plan.townWall, near + wide - town, recipe.town.deep)) : h;
     }
 
     public const float StreamHalf = 1.9f;
