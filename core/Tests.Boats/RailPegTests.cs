@@ -16,6 +16,11 @@ public class RailPegTests
             for (float t = 0f; t <= 1f; t += 0.04f) yield return Vector3.Lerp(a, b, t);
         foreach (var (foot, high) in RailPegPlan.Posts(port, starboard))
             for (float y = 0f; y <= high; y += 0.05f) yield return foot + Vector3.up * y;
+        for (float t = 0f; t <= 1f; t += 0.05f)
+        {
+            yield return Vector3.Lerp(RailPegPlan.CordFoot, RailPegPlan.CordHook, t);
+            yield return RailPegPlan.CordHook + Quaternion.Euler(0f, 0f, 20f * Mathf.Sin(t * 40f)) * Vector3.down * (RailPegPlan.CordLong * t);
+        }
     }
 
     [Test]
@@ -154,6 +159,26 @@ public class RailPegTests
         var parts = RailParts.Of(true, true);
         foreach (var part in parts) Assert.That(part.size.x * part.size.y * part.size.z, Is.GreaterThan(0f));
         Assert.That(parts.Sum(p => p.Triangles), Is.LessThan(4000));
+    }
+
+    [Test]
+    public void TheShellLeansWithTheLongSwellAndHardlyWithTheChop()
+    {
+        float Leans(float period, float tipsBy)
+        {
+            var cord = new SwellCord();
+            float most = 0f;
+            for (int i = 0; i < 4000; i++)
+            {
+                float t = i * 0.01f, tip = tipsBy * Mathf.Sin(2f * Mathf.PI * t / period) * Mathf.Deg2Rad;
+                cord.Move(new Vector3(Mathf.Sin(tip), Mathf.Cos(tip), 0f), 0.01f);
+                if (t > 10f) most = Mathf.Max(most, Vector3.Angle(cord.hangs, Vector3.down));
+            }
+            return most;
+        }
+        Assert.That(Leans(8f, 5f), Is.LessThan(0.6f), "it hangs plumb while the deck tips slowly");
+        Assert.That(Leans(1.2f, 5f), Is.LessThan(6f), "and is not flung about by the chop");
+        Assert.AreEqual(Quaternion.identity, new SwellCord().Turn);
     }
 
     [Test]

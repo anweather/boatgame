@@ -41,6 +41,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     public float growth = 1.07f;
 
     public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
+    SeaStream stream;
     public readonly SeaCurrentWaters currents = new SeaCurrentWaters();
 
     public Vector3 SteadyFlow(Vector3 at)
@@ -329,6 +330,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Sky.Felt -= FeelWeather;
         Sky.Framed -= FollowWeather;
         if (Instance == this) Instance = null;
+        if (stream != null) SeaStream.None();
         SeaSampler.Release();
         if (detail != null)
         {
@@ -392,6 +394,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         FollowStorms(ViewCamera());
         using (Cost.Of("Sea.Follow")) Follow(ViewCamera());
         using (Cost.Of("Sea.Publish")) Publish();
+        if (SeaStream.On && ViewCamera() is { } looks) (stream ??= new SeaStream()).Show(seed, looks.transform.position);
     }
 
     void DrawnFor(ScriptableRenderContext context, Camera cam)

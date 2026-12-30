@@ -6,7 +6,7 @@ import { turned } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out');
 export const Asked = [
-  'WayPassage:new2,Way,Bearing,Wind,SkyHour,ToShore,home,start,isle,bearing,length,radius,top,reach,moon,lagoon,cloud,lived,currents,belts,seed,number,HomeRadius',
+  'WayPassage:new3,Way,Bearing,Wind,SkyHour,ToShore,home,start,isle,bearing,length,radius,top,reach,moon,lagoon,cloud,lived,currents,belts,seed,number,HomeRadius',
   'PassageSigns:At,OfHome,LandSeen,EyeHeight', 'PassageSigns+Settings:Usual', 'PassageSigns+Seen', 'PassageSigns+Home', 'WayRaft:Begin,Step,Speed', 'WayRaft+Settings:Usual', 'WayRaft+State', 'WayRaft+Hands',
   'WayTools:ShadowEnd,DayLine,ShadowOnBoard,BoardSettles,OffTheLine,Pin,Rim', 'NightStars:All,Plan,ToWorld,HomeLatitude,PoleStands', 'NightStars+Star:Shine', 'StarCompass:Groups,Tint', 'SeaBirds:Home', 'SeaCurrents:StreamShare,StreamWay', 'WindBelts:Across,Edge,width',
   'SkyFaces:FillPlan', 'WeatherSteering:Of', 'UnityEngine.Vector2:x,new2', 'UnityEngine.Vector3:x,new3',

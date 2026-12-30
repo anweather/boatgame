@@ -1181,6 +1181,7 @@ sea's own level, within 3 degrees from the helm). Take it out again the same way
 abeam up to 12, so it is set and read from one seat. `RailPegPlan` and `RailPegHeld` (`../BoatPlan/`) are the rule, `RailParts` the rail,
 `BoatRailPeg` (`boat.Gear.RailPeg`) lays them. Her runner keeps the cut, others ask (`NetBoat.AskRailPeg`) and are told a byte, a late friend too;
 saved as `railPegs`. Tests: `core/Tests.Boats/RailPegTests.cs`. A sheet may cross the rail at some trims: a rope over a pole.
+On the port rail a shell hangs on a cord (`RailPegPlan.CordHook`, swung by `SwellCord`): it hangs plumb while the deck tips under it, so the swell's long slow swing is seen on board.
 
 ## The autopilot peg (B253)
 

@@ -52,6 +52,7 @@ BoatPlan/RailPegPlan.cs
 BoatPlan/SailCloth.cs
 BoatPlan/Stowage.cs
 BoatPlan/StrainSign.cs
+BoatPlan/SwellCord.cs
 BoatPlan/Throwing.cs
 Boats/Anchor.cs
 Boats/AnchorSign.cs
@@ -1894,6 +1895,7 @@ Sea/SeaRings.cs
 Sea/SeaTextures.cs
 Sea/SprayFlecks.cs
 Sea/SprayTorn.cs
+Sea/StreamSigns.cs
 Sea/SurfPeriods.cs
 Sea/SurfShown.cs
 Sea/SwellBend.cs
@@ -1937,6 +1939,7 @@ Sky/GlowLook.cs
 Sky/HighClouds.cs
 Sky/KiteFlown.cs
 Sky/LandCloud.cs
+Sky/LandUnder.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/MountainCloud.cs

@@ -35,12 +35,15 @@
    Nothing is sent or saved: it is a sum of the seed and the clock. No city stands at those places yet; who raises one hands its place to `CitiesHeard.Of` and the signs follow. The words: `../Talk/CityHeardWords`.
    Tests: `HeardPlacedTests` here, `CitiesHeardTests` (Goals), `CityHeardWordsTests` (Islandmaker). The log: `HEARD ...`.
 
-## Finding the way (`Way/`, #129, brief 535; only on a page, nothing of it in play)
+## Finding the way (`Way/`, #129, briefs 535 and 536)
+
+What of it is in play, behind `-find-the-way`: the peg in the rail and the shell on its cord (`../Boats/CLAUDE.md`), the streams' signs (`../Sea/CLAUDE.md`), the green under a cloud and the taller swell (`../Sky/CLAUDE.md`). This folder is the page's and the trial's:
+
 
 - `WayPassage` is one passage from home to a low island 8 to 12 km off, `PassageSigns` what sea and sky say at a place and a moment of it (and
   what home says of itself), `WayTools` the sun board, `WayRaft` the raft whose bow wanders and the friend who holds it. Plain C#.
 - Seen and played: `node tools/way-page/make.mjs`, then `tools/way-page/out/finding-the-way.html`. Tried by scripted sailors:
-  `dotnet run -c Release --project core/Experiments/FindingTheWay`. Why each number is what it is: `docs/research/finding-the-way/README.md`.
+  `dotnet run -c Release --project core/Experiments/FindingTheWay`; in the game's own worlds, air and birds: `core/Experiments/WayInTheGame -- passages` (some five minutes). Why each number is what it is: `docs/research/finding-the-way/README.md`.
 - Tests: `core/Tests.Crossing/FindingTheWayTests.cs`.
 
 ## Gotchas

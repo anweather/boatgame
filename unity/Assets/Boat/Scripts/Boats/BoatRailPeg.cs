@@ -7,7 +7,8 @@ public sealed class BoatRailPeg
     readonly Boat boat;
     readonly RailPegHeld held = new();
     Handle peg;
-    Transform look, rail;
+    Transform look, rail, cord;
+    SwellCord swing;
     bool portRaised, starboardRaised;
 
     public BoatRailPeg(Boat boat) { this.boat = boat; }
@@ -25,6 +26,11 @@ public sealed class BoatRailPeg
         peg.carried = true;
         BoatLook.Round(peg.transform, "Rail peg", KitOr(KitLook.Pole), Vector3.zero, RailPegPlan.PegThick, RailPegPlan.PegLong, Quaternion.identity);
         BoatLook.Round(peg.transform, "Rail peg's head", KitOr(KitLook.Rope), new Vector3(0f, RailPegPlan.PegLong * 0.5f - 0.02f, 0f), RailPegPlan.PegThick * 1.9f, 0.04f, Quaternion.identity);
+        cord = new GameObject("Swell cord").transform;
+        cord.SetParent(look, false);
+        cord.localPosition = RailPegPlan.CordHook;
+        BoatLook.Round(cord, "Cord", KitOr(KitLook.Rope), Vector3.down * (RailPegPlan.CordLong * 0.5f), 0.01f, RailPegPlan.CordLong, Quaternion.identity);
+        BoatLook.Round(cord, "Shell", KitOr(KitLook.Shell), Vector3.down * RailPegPlan.CordLong, 0.075f, 0.06f, Quaternion.identity);
         DrawRail();
     }
 
@@ -52,7 +58,10 @@ public sealed class BoatRailPeg
 
     internal void Show()
     {
-        if (Laid) Place();
+        if (!Laid) return;
+        Place();
+        swing.Move(cord.position, GameClock.Step);
+        cord.rotation = swing.Turn;
     }
 
     public int UnderTheLook(Transform eye)

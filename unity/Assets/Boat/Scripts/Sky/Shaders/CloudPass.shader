@@ -490,5 +490,30 @@ Shader "Hidden/Boat/Cloud Pass"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "LandLit"
+            Blend DstColor Zero
+            ZTest LEqual
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment LandLit
+            #include "LandLit.hlsl"
+
+            TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
+            TEXTURE2D(_LandLitSeen); SAMPLER(sampler_LandLitSeen);
+
+            float4 LandLit(Varyings i, out float depth : SV_Depth) : SV_Target
+            {
+                depth = UNITY_RAW_FAR_CLIP_VALUE;
+                float3 d = ViewDirection(i.uv);
+                if (d.y < 0.002) discard;
+                float cloud = LandLitBelly(SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0));
+                if (cloud <= 0.01) discard;
+                return float4(lerp(1.0, LandLitTint(d, SAMPLE_TEXTURE2D_LOD(_LandLitSeen, sampler_LandLitSeen, i.uv, 0).g * 1000.0), cloud), 1.0);
+            }
+            ENDHLSL
+        }
     }
 }

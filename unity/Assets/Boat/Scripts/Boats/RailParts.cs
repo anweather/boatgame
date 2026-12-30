@@ -19,6 +19,8 @@ public static class RailParts
             list.Add(new BuiltParts.Part(BuiltParts.Kind.Post, KitLook.Pole, BuiltParts.Shape.Round, foot + Vector3.up * (high - tall * 0.5f), new Vector3(0.05f, 0.05f, tall), Quaternion.Euler(-90f, 0f, 0f), Owner));
             BuiltParts.Turns(list, foot + Vector3.up * high, Quaternion.identity, RailPegPlan.Thick + 0.012f, 2);
         }
+        var stick = RailPegPlan.CordHook - RailPegPlan.CordFoot;
+        list.Add(new BuiltParts.Part(BuiltParts.Kind.Post, KitLook.Pole, BuiltParts.Shape.Tapered, RailPegPlan.CordFoot + stick * 0.5f, new Vector3(RailPegPlan.CordStick, RailPegPlan.CordStick, stick.magnitude), Quaternion.LookRotation(stick), Owner));
         for (int cut = 1; cut <= RailPegPlan.Cuts; cut += DrawnEvery)
         {
             var at = RailPegPlan.At(cut, portRaised, starboardRaised);

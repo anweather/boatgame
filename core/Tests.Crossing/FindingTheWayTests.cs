@@ -7,6 +7,18 @@ public class FindingTheWayTests
     static readonly PassageSigns.Settings By = PassageSigns.Settings.Usual;
 
     [Test]
+    public void APassageBetweenTrueIslandsLiesBetweenThemInTheAirItIsGiven()
+    {
+        Vector2 from = new(World.East - 4000f, 2000f), to = new(World.West + 5000f, 3000f);
+        var p = new WayPassage(3, 1, new WayPassage.Between { from = from, fromRadius = 500f, to = to, radius = 400f, top = 30f, reach = 5000f, cloud = true, covered = t => t < 100f ? 1f : 0f, raised = t => 5000f - t });
+        Assert.That(p.length, Is.EqualTo(World.Distance(from, to)).Within(1f), "over the world's seam");
+        Assert.That(p.ToShore(p.start), Is.EqualTo(p.length - 500f - WayPassage.OffTheBeach - 400f).Within(1f));
+        Assert.AreEqual((1f, 0f, 4000f), (p.Overcast(0f), p.NorthBank(200f), p.ReachAt(1000f)));
+        Assert.IsTrue(p.cloud);
+        Assert.AreEqual(new WayPassage(3, 1).reach, new WayPassage(3, 1).ReachAt(1000f), "a made-up one keeps its air");
+    }
+
+    [Test]
     public void NoEyeAtHomeSeesTheIsland()
     {
         for (int seed = 1; seed <= 40; seed++)

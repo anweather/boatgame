@@ -430,7 +430,7 @@ public static class Program
         Four("_PeakCapAt", laid.at);
         Four("_PeakCapWay", laid.way);
         Four("_PeakCapReach", laid.reach);
-        LandUnder(atHome ? IslandPlan.Home(seed) : IslandPlan.Forest(seed));
+        GroundUnder(atHome ? IslandPlan.Home(seed) : IslandPlan.Forest(seed));
         Console.WriteLine($"skyinputs: the {(atHome ? "home" : "forest")} peak's cap over {c.over.x:0},{foot:0},{c.over.y:0}, the peak {(atHome ? home.GrownHighest : tall.TallHighest):0} m, amount {c.amount:0.00}, {laid.at.w:0} m downwind {c.downwind.x:0.00},{c.downwind.y:0.00}");
     }
 
@@ -465,7 +465,7 @@ public static class Program
         return s.at.y + 560f * shoulder - Mathf.Max(across - s.half * 7f, 0f) * 0.75f - (Mathf.Sqrt(along * along + 8100f) - 90f) * Mathf.Lerp(slope, 1.1f, shoulder) + crags * Mathf.Lerp(0.12f, 1f, shoulder) - 40f * shoulder;
     }
 
-    static void LandUnder(IslandPlan plan)
+    static void GroundUnder(IslandPlan plan)
     {
         float half = plan.half, step = 2f * half / (LandTexels - 1);
         var up = new float[LandTexels * LandTexels * 4];
@@ -483,9 +483,17 @@ public static class Program
     {
         float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour))
             * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(storm);
+        if (Environment.GetEnvironmentVariable("BENCH_FIND_THE_WAY") == "1")
+        {
+            day = LandUnder.ByNight(day, LandAndSeaBreeze.Stilled(storm));
+            Global("_LandLitHigh", LandUnder.FootHigh);
+        }
         var lands = new List<IslandSeen>();
         int islands = IslandsSeen.FocusSeed;
         if (!none && islands != IslandsSeen.AnySeed && day > 0f) IslandsSeen.Near(islands, at, Sky.LandCloudsGather + LandCloudsMargin, lands);
+        if (Environment.GetEnvironmentVariable("BENCH_FIND_THE_WAY") == "1" && !none && islands != IslandsSeen.AnySeed)
+            foreach (var p in IslandLayout.All(islands, IslandWorld.Current.HandMade(islands)))
+                if (World.Distance(p.centre, at) < Sky.LandCloudsGather) lands.Add(new IslandSeen(MadeIslands.Outline(p)));
         var over = new List<LandCloud>();
         LandCloud.Over(lands, over, LandCloudTops, LandCloudReach);
         var apart = new float[Math.Max(lands.Count, 1)];
@@ -494,11 +502,15 @@ public static class Program
         var share = new float[Sky.LandCloudsDrawn];
         int drawn = Sky.LandCloudsNearest(apart, lands.Count, nearest, share);
         var v = new float[Sky.LandCloudsDrawn * 4];
+        var u = new float[Sky.LandCloudsDrawn * 4];
         for (int k = 0; k < drawn; k++)
         {
             var laid = over[nearest[k]].Laid(lands[nearest[k]].centre, day * share[k]);
             (v[k * 4], v[k * 4 + 1], v[k * 4 + 2], v[k * 4 + 3]) = (laid.x, laid.y, laid.z, laid.w);
+            var under = LandUnder.Of(lands[nearest[k]], over[nearest[k]]);
+            (u[k * 4], u[k * 4 + 1], u[k * 4 + 2], u[k * 4 + 3]) = (under.x, under.y, under.z, under.w * share[k] * LandUnder.Lit(Sky.SunDirection(hour, Sky.DefaultLatitude).y));
         }
+        Global("_CloudLandUnder", u);
         Global("_CloudLand4", v);
     }
 

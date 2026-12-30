@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// One passage to find by sky and sea (#129, brief 535): from home's shore to a low island 8 to 12 km off that no eye on a raft's deck can see from there, fixed by the world's seed and the passage's number: where the island lies, how wide and high it is, whether a lagoon and a village are on it, the hour one casts off, the air, and when cloud hides the sun or the north. The belts, their streams, the sun, the stars and the swell are the game's own. Everything about one's hands is in WayTools, everything seen in PassageSigns.
+// One passage to find by sky and sea (#129, brief 535): from home's shore to a low island 8 to 12 km off that no eye on a raft's deck can see from there, fixed by the world's seed and the passage's number: where the island lies, how wide and high it is, whether a lagoon and a village are on it, the hour one casts off, the air, and when cloud hides the sun or the north. The belts, their streams, the sun, the stars and the swell are the game's own. A passage between two islands of a true world, in the cover its own weather gives, is made by the second way (brief 536). Everything about one's hands is in WayTools, everything seen in PassageSigns.
 public sealed class WayPassage
 {
     public const float Nearest = 8000f, Farthest = 12000f, LeastRadius = 250f, MostRadius = 750f, LeastTop = 9f, MostTop = 20f;
@@ -15,7 +15,17 @@ public sealed class WayPassage
     public readonly SeaCurrents currents;
     public readonly SwellBend.Island isleInSwell, homeInSwell;
 
-    public WayPassage(int seed, int number)
+    public sealed class Between
+    {
+        public Vector2 from, to;
+        public float fromRadius, radius, top, reach;
+        public bool lagoon, cloud, lived;
+        public System.Func<float, float> covered, raised;
+    }
+
+    readonly Between between;
+
+    public WayPassage(int seed, int number, Between between = null)
     {
         this.seed = seed;
         this.number = number;
@@ -32,10 +42,24 @@ public sealed class WayPassage
         clock = Mathf.Lerp(CastsOffFrom, CastsOffTo, Draw(8));
         moon = Draw(9);
         cloud = LandCloud.Stands(radius, top);
+        float homeRadius = HomeRadius;
+        if (between != null)
+        {
+            this.between = between;
+            home = between.from;
+            homeRadius = between.fromRadius;
+            var offset = World.Offset(home, between.to);
+            length = offset.magnitude;
+            bearing = Bearing(offset);
+            isle = home + offset;
+            start = home + offset / length * Mathf.Min(homeRadius + OffTheBeach, length);
+            (radius, top, reach) = (between.radius, between.top, between.reach);
+            (lagoon, cloud, lived) = (between.lagoon, between.cloud, between.lived);
+        }
         belts = new WindBelts(seed, WindBelts.WidthKm.byDefault, WindBelts.TradeLevel.byDefault, WindBelts.ReturnLevel.byDefault, WindBelts.Share.byDefault);
         currents = new SeaCurrents(belts, new (Vector2 centre, float radius)[0]);
         isleInSwell = Bends(isle, radius);
-        homeInSwell = Bends(home, HomeRadius);
+        homeInSwell = Bends(home, homeRadius);
     }
 
     public float Draw(int what) => Seeded.Unit(seed, number, what, Salt);
@@ -56,9 +80,11 @@ public sealed class WayPassage
 
     float Wave(float seconds, float period, int what) => Mathf.Sin((seconds / period + Draw(what)) * 2f * Mathf.PI);
 
-    public float Overcast(float seconds) => Mathf.Clamp01(0.42f + 0.33f * Wave(seconds, 1330f, 20) + 0.27f * Wave(seconds, 2170f, 21));
+    public float ReachAt(float seconds) => between != null ? between.raised(seconds) : reach;
 
-    public float NorthBank(float seconds) => Mathf.Clamp01(0.4f + 0.3f * Wave(seconds, 1610f, 22) + 0.3f * Wave(seconds, 910f, 23));
+    public float Overcast(float seconds) => between != null ? between.covered(seconds) : Mathf.Clamp01(0.42f + 0.33f * Wave(seconds, 1330f, 20) + 0.27f * Wave(seconds, 2170f, 21));
+
+    public float NorthBank(float seconds) => between != null ? between.covered(seconds) : Mathf.Clamp01(0.4f + 0.3f * Wave(seconds, 1610f, 22) + 0.3f * Wave(seconds, 910f, 23));
 
     public Vector2 Wind(Vector2 at, float seconds)
     {

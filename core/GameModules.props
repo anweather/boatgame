@@ -2021,6 +2021,7 @@
     <GameModuleFile Include="$(Game)Sky/KiteFlown.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandCloud.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/LandUnder.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
@@ -2119,6 +2120,7 @@
     <GameModuleFile Include="$(Game)Sea/SprayThrown.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SprayTorn.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/StormSwell.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/StreamSigns.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                     Module="sea" />
@@ -2256,6 +2258,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlanShapes.cs"                           Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Stowage.cs"                                  Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/StrainSign.cs"                               Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/SwellCord.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Throwing.cs"                                 Module="boatplan" />
     <GameModuleFile Include="$(Game)Land/AfterTheRain.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                    Module="land" />

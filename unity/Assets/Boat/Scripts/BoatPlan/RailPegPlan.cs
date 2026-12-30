@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The raft's rail and the peg set in it (#129, behind -find-the-way), as plain sums in her own frame: a low pole all round her with a cut every five centimetres, raised over a side that carries the rack or the shelter; which cut lies under what one looks at from where one stands, so that a star or the low sun stands over the peg while the bow is right; and the pegs of all boats as one line for the save. Cut 0 is no cut: the peg hangs in its loop by the helm or is in a hand.
+// The raft's rail and the peg set in it (#129, behind -find-the-way), as plain sums in her own frame: a low pole all round her with a cut every five centimetres, raised over a side that carries the rack or the shelter; which cut lies under what one looks at from where one stands, so that a star or the low sun stands over the peg while the bow is right; and the pegs of all boats as one line for the save. On the port rail a stick holds a shell on a cord, which hangs plumb while the deck tips under it, so the long slow swing of the swell is seen on board. Cut 0 is no cut: the peg hangs in its loop by the helm or is in a hand.
 public static class RailPegPlan
 {
     public const string Flag = "-find-the-way";
@@ -11,6 +11,9 @@ public static class RailPegPlan
     public const float Half = 1.12f, Bow = 1.465f, Stern = -1.88f, Low = 0.26f, Raised = 0.92f, RaisedTo = -0.34f, Apart = 0.05f, Thick = 0.042f;
     public const float PegLong = 0.34f, PegThick = 0.024f, PegOver = 0.09f, Under = 14f, Within = 3.7f;
     public const int InTheLoop = 0;
+
+    public const float CordLong = 0.55f, CordHigh = 1.02f, CordStick = 0.028f;
+    public static readonly Vector3 CordFoot = new(-Half, Low, 0.62f), CordHook = new(-Half - 0.1f, CordHigh, 0.7f);
 
     const float Side = Bow - Stern, End = 2f * Half, Round = 2f * (Side + End);
 

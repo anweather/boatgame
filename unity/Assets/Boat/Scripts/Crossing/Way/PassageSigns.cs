@@ -23,10 +23,12 @@ public static class PassageSigns
 
     static float Between(float v, float from, float to, float eases) => Mathf.Clamp01((v - from) / eases) * Mathf.Clamp01((to - v) / eases);
 
-    public static float LandSeen(WayPassage p, float night, Settings by)
+    public static float LandSeen(WayPassage p, float night, Settings by) => LandSeen(p, p.reach, night, by);
+
+    static float LandSeen(WayPassage p, float reach, float night, Settings by)
     {
         float light = Mathf.Lerp(1f, Mathf.Lerp(by.nightSees, by.moonSees, p.moon), night), tall = p.top / by.landHigh;
-        return Mathf.Min(Mathf.Min(p.reach, tall), 2f * p.radius / by.landWide) * light;
+        return Mathf.Min(Mathf.Min(reach, tall), 2f * p.radius / by.landWide) * light;
     }
 
     public static Seen At(WayPassage p, Vector2 at, float seconds, Settings by)
@@ -54,7 +56,7 @@ public static class PassageSigns
         var to = p.isle - at;
         s.isleWay = to.sqrMagnitude > 1f ? to.normalized : Vector2.up;
         s.landAway = p.ToShore(at);
-        s.land = Shows(s.landAway, LandSeen(p, s.night, by));
+        s.land = Shows(s.landAway, LandSeen(p, p.ReachAt(seconds), s.night, by));
         float day = Between(s.hour, CloudFrom, CloudTo, CloudEases), light = 1f - s.night;
         s.cloud = p.cloud ? day * Mathf.Lerp(CloudInTheDark, 1f, light) * Shows(s.landAway, by.cloudSeen) : 0f;
         s.green = p.lagoon ? light * Between(s.hour, 6.2f, GreenTo, 0.7f) * Shows(s.landAway, by.greenSeen) : 0f;
