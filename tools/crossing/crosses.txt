@@ -983,6 +983,7 @@ IslandMaker/City/SaltWorkhouses.cs
 IslandMaker/City/SaltYard.cs
 IslandMaker/City/SevenCitiesDress.cs
 IslandMaker/City/ShipBerth.cs
+IslandMaker/City/SleeperKit.cs
 IslandMaker/City/SquareForms.cs
 IslandMaker/City/StiltCraftTrades.cs
 IslandMaker/City/StiltFurniture.cs
@@ -1880,6 +1881,7 @@ Look/IslandPlantShapesDowns.cs
 Look/IslandPlantShapesGarden.cs
 Look/IslandPlantShapesGlass.cs
 Look/IslandPlantShapesGorge.cs
+Look/IslandPlantShapesHide.cs
 Look/IslandPlantShapesHome.cs
 Look/IslandPlantShapesHomeLow.cs
 Look/IslandPlantShapesLeafed.cs

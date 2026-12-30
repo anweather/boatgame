@@ -1067,6 +1067,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantWorkThings.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GirthRopeKit.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SleeperKit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BiomeGrounds.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BoneLandingGround.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/CapLandingDrawn.cs"          Module="islandmaker" />
@@ -2468,6 +2469,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedOpen.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesHide.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPetals.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesRiver.cs"                       Module="look" />
@@ -3038,6 +3040,7 @@
     <GameModuleFile Include="$(Game)City/Look/CityUnderfoot.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/EarthworksLaid.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Look/GirthRopes.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/SleeperShown.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/GreatBones.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitDoorstep.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />

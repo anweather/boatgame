@@ -34,5 +34,7 @@ test('a city is weighed as the game draws it where the bench says so, the plants
   const said = 'weighed as the game draws it, f1: 300.0 thousand: buildings 300.0\nweighed as the game draws it, worst of 9 street places: 700.0 thousand: buildings 700.0\nashore-bench: x-f1.png; triangles near 1, middle 2, far 3, 4 draws, 5k dots at 1080 lines: City 0.0/0.0/1663.1, Furniture 0 0.0/0.0/195.6, Palm 0.0/26.0/24.0';
   assert.match(weightOf(said).found, /750 the most \(worst of 9 street places\), 50 of them plants/);
   assert.equal(weightOf(said).wrong.length, 0);
+  const grouped = said.replace('Furniture 0 0.0/0.0/195.6', 'Furniture 0.0/0.0/195.6, Things 0.0/0.0/9.9, Houses 0.0/0.0/40.0');
+  assert.match(weightOf(grouped).found, /750 the most \(worst of 9 street places\), 50 of them plants/, 'furniture is in the city\'s own sum and is not counted twice');
   assert.equal(weightOf(said.replace('700.0 thousand', '870.0 thousand')).wrong.length, 1);
 });

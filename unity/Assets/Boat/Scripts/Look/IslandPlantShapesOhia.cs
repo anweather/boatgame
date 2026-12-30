@@ -68,7 +68,7 @@ public static partial class IslandPlantShapes
         l.tint = Color.white;
         for (int k = 0; k < OhiaHeads; k++)
         {
-            bool flowers = (k + shape) % (level == Level.Whole ? 4 : 2) != 0;
+            bool flowers = level == Level.Whole ? (k + shape) % 4 != 0 : level == Level.Low ? (k + shape) % 2 != 0 : (k + shape) % 4 == 0;
             var lit = LeafBrush.Both(LeafBrush.Under(fork + V(0f, high * 0.32f, 0f), V(high * 0.48f, high * 0.3f, high * 0.48f), 0.24f), LeafBrush.Under(at[k], size[k], 0.24f));
             l.Clump(flowers ? LeafPicture.Pompom : LeafPicture.OhiaLeaf, LeafPicture.OhiaLeaf, at[k], size[k], By(level, 20, 8, 2), high * By(level, 135, 205, 350) * 0.001f, level == Level.Whole, k * 1.3f, lit, 0.4f);
         }

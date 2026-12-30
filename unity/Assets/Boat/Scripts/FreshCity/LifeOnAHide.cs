@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What grows on the body that sleeps in the sea before its city (#1807). Nothing true grows so, but it rests on what settles on turtles and whales: barnacles where the water runs by, weed over the back in belts, thickest where nothing rubs, and the skin kept clean where it moves and breathes. So where the hide is warm with breath (Readied) it is bare; thickets root in the folds and out of the wind; the rest is weed, open where goats graze. Goats, left by the first boats, walk from the well of its breath along the back. The few great old things are thickets whose roots have grown through a fold. People tie their ropes round them and cut poles from the young ones.
+// What grows on the body that sleeps in the sea before its city (#1807). Nothing true grows so, but it rests on what settles on turtles and whales: barnacles where the water runs by, weed over the back in belts, thickest where nothing rubs, and the skin kept clean where it moves and breathes. Down the steep neck and behind the crown it hangs in locks as long as a boat (Reed here). So where the hide is warm with breath (Readied) it is bare; thickets root in the folds and out of the wind; the rest is weed, open where goats graze. Goats, left by the first boats, walk from the well of its breath along the back. The few great old things are thickets whose roots have grown through a fold. People tie their ropes round them and cut poles from the young ones.
 public sealed class LifeOnAHide : LandLife
 {
-    public const float WarmFrom = 0.63f, ThicketFrom = 0.53f, YoungFrom = 0.45f, FlankSlope = 0.7f, WellRound = 26f, ShoreHigh = 2.2f, BesideTheBack = 9f;
+    public const float WarmFrom = 0.63f, ThicketFrom = 0.53f, YoungFrom = 0.45f, FlankSlope = 0.7f, ManeSlope = 0.5f, WellRound = 26f, ShoreHigh = 2.2f, BesideTheBack = 9f;
 
     public override Grows WorksBy => Grows.Wood;
 
@@ -30,6 +30,8 @@ public sealed class LifeOnAHide : LandLife
 
     public override bool Marshes => false;
 
+    public override bool ReedFloods => false;
+
     public override float SteepestTrack => 0.5f;
 
     public override float SaltKills => 2f;
@@ -47,8 +49,9 @@ public sealed class LifeOnAHide : LandLife
     public override Grows Best(LivingLand l, int c)
     {
         if (l.own.v[c] > WarmFrom) return Grows.Bare;
-        if (l.read.slope.v[c] > FlankSlope) return Grows.Bare;
         var p = l.Land.At(c);
+        if (l.read.slope.v[c] > ManeSlope && SleepingBody.OnTheMane(l.read.land.shape.recipe, p)) return Grows.Reed;
+        if (l.read.slope.v[c] > FlankSlope) return Grows.Bare;
         float thicket = GrownLand.Drift(l.Seed + 3, p, 46f) * 0.6f + 0.2f + Mathf.Clamp01(-l.read.ridge.v[c] / 6f) * 0.2f + l.read.shelter.v[c] * 0.22f - l.herds.v[c] * 0.16f - l.salt.v[c] * 0.1f;
         return thicket > ThicketFrom ? Grows.Wood : thicket > YoungFrom ? Grows.Scrub : Grows.Meadow;
     }
@@ -71,7 +74,7 @@ public sealed class LifeOnAHide : LandLife
         of("high on the back, where nothing ever rubbed it off", p => read.ridge[p] > 1.5f ? 0.6f + Mathf.Min(0.5f, read.ridge[p] / 10f) : 0f);
     }
 
-    public override GreatTree Great(Vector2 at, float size, string why) => new() { kind = IslandPlant.BackThicket, shapes = 2, at = at, size = size * 1.7f, crown = 2f * size, stem = 0.45f * size, why = why };
+    public override GreatTree Great(Vector2 at, float size, string why) => new() { kind = IslandPlant.OldThicket, shapes = 2, at = at, size = size * 0.9f, crown = 2f * size, stem = 0.45f * size, why = why };
 
     public override HauntRow Drinks(LivingLand l)
     {

@@ -172,6 +172,7 @@ City/Look/SquareFlights.cs asks the city's own kit what its steps are made of, a
 City/Look/BrinePans.cs asks the city's own kit what its brine looks like, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/GreatBones.cs asks the city's own kit what its great ribs are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/GirthRopes.cs lays its ropes among the buildings of a city (CityBlocks), which ask the kits' catalog, whose statics wait for each other (KitBuildings), as GreatBones
+City/Look/SleeperShown.cs lays the giant's own parts among the buildings of a city (CityBlocks), as GirthRopes
 City/Look/SquareEdges.cs asks the city's own kit what its edge stones are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsMesh.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsEnds.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
