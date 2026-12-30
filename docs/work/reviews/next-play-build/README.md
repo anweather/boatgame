@@ -80,7 +80,7 @@ Friends start the same file. The four new rows are on the menu's Debug page.
 
 ## What is not right, worst first
 
-1. **Nobody has seen it.** The rows, the two new starts and the marks under the new rule for hands are compiled and worked out, not run.
+1. **Seen in Unity on 30 December:** `in-unity.md` beside this file has what was seen, mended and left open; where the two differ, it holds.
 2. **What it costs a frame with everything on is not known.** Each piece was timed alone or not at all: streams, brooks, worn slopes with trees on them, the castle town's market, its rooms with `-dark-places`.
 3. **The first start is longer,** and only parts of it could be timed here (above).
 4. The sea lion, throwing, the brooks, the worn valley and the castle's rooms have never run in Unity, on their own branches either.

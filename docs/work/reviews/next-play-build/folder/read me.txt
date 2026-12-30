@@ -16,17 +16,21 @@ it, so nothing here touches the saved game you already have.
                               where you stopped.
   2 The castle town           Aboard the ship in the bay, 300 m off the quay,
                               in the morning.
-  3 The castle island         Aboard the ship before the red gate in the sea.
+  3 The castle island         Aboard the ship before the red gate in the sea,
+                              in the morning.
   4 The Valley Island river   Aboard the ship before the river's mouth.
   5 The city above the clouds
   6 The city in the cave
   7 The city under the sea
 
-2 to 7 begin afresh each time. 5, 6 and 7 are there only if their city's files
-were laid beside the game.
+2 to 7 begin afresh each time.
 
-The first start is the slow one: islands are being made and kept for next time.
-Give it a few minutes before you think it has frozen.
+HOW LONG IT TAKES, on this PC: about a minute from the click until you see the
+world, a minute and a half the very first time. The window is plain grey for up
+to 45 seconds first; that is as it should be. The castle town stands in view
+after about a minute and a half. The city above the clouds stays black, with
+its name on it, for about two minutes, and then the basket rises. The city in
+the cave takes a minute and a half.
 
 From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
@@ -87,15 +91,19 @@ TEN THINGS WORTH TRYING, THE MOST FUN FIRST
 
 WHAT IS NOT RIGHT YET
 
-  - This build was put together without anybody seeing it. Each part was looked
-    at by itself, some only in pictures. Expect something odd in the first
-    minutes, and tell us what you were doing.
-  - Nobody has thrown anything in the real game yet. A thing may jump as it
-    leaves the hand, or sink into the ground where it lands.
-  - The sea lion has never been seen in the real game either.
-  - It may run slower than before, most of all beside a stream, in the castle
-    town's market and in its rooms.
-  - Now and then the picture stops for a tenth of a second near the castles.
+  - All seven were started and looked at, and nobody has played them for long.
+    Expect something odd, and tell us what you were doing.
+  - Pictures a second on this PC at 2560x1440, where 120 is what we want: home
+    in the middle of the village 55, home's hill 134; the castle town's bay
+    113, quay 144, market 78, great hall 66; the castle island from 121 at the
+    red gates to 209 in the village. The village at home is the slowest place.
+  - Now and then the picture stops for a tenth of a second. In the first minute
+    or two it can stop for up to three seconds, most of all in 4 and 6.
+  - By a script, once: the pole for leading a boat in was picked up and
+    planted, and the white stone picked up and thrown. Two people throwing to each other has not
+    been tried yet, nor have two copies of this build played together.
+  - The sea lion has not been seen in the real game yet, and nobody has looked
+    at the great cities' new clothes in it.
   - The castle town's horses, cows, pigs and cats stand still, and people's
     faces are coarse from close by.
   - The Valley Island's far side is nearly all bare rock, and fire there may
