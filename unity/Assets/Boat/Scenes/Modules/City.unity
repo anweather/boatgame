@@ -2804,9 +2804,6 @@ MonoBehaviour:
   push: 0.035
   foamLife: 7
   burstLife: 1.2
-  trailFrom: 0.3
-  trailFull: 1.5
-  trailWhite: 0.4
 --- !u!114 &4915436364342004
 MonoBehaviour:
   m_ObjectHideFlags: 0
