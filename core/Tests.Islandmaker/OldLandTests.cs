@@ -127,6 +127,24 @@ public class OldLandTests
     }
 
     [Test]
+    public void TheBrokenCliffsSpareTheTrailUpWornLand()
+    {
+        var r = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Find(p => p.key == 537460770).recipe;
+        Assert.IsNull(CliffsKept.TrailOver(IslandGrowth.For(IslandMaker.Fitted(r, out _), null, 1, Vector2.up), null), "today's land is not changed by it");
+        (r.Years, r.Granted) = (OldLandKind.YearsOf(r), SiteGrant.None);
+        var ground = IslandGrowth.GroundOf(Old(r));
+        var trail = CliffsKept.TrailOver(IslandGrowth.For(ground.shape, null, 1, Vector2.up, ground), null);
+        float step = 2f;
+        var kept = CliffsKept.Of(ground, ground, null, new(), null, null, Mathf.CeilToInt(2f * ground.reach / step) + 1, step, trail);
+        for (int k = 1; k < trail.Count; k++)
+            for (float t = 0f; t <= 1f; t += 0.1f)
+            {
+                var q = Vector3.Lerp(trail[k - 1], trail[k], t);
+                Assert.IsTrue(kept.Exists(x => new Vector2(x.x - q.x, x.z - q.z).magnitude <= x.whole), $"nothing keeps the cliffs off the trail at {q}");
+            }
+    }
+
+    [Test]
     public void AGorgeKeepsItsFallsItsBridgeAndTheGroundRoundIt()
     {
         var r = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Find(p => p.key == 537722816).recipe;
