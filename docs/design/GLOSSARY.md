@@ -197,7 +197,13 @@ and the sailing word follows once in brackets.
   own in its `voice.json`): a hand that takes it takes the ask, walking off with it not taken refuses it, and given back
   with the ask done it is paid. On home's board (#1554, `AskToken`) it is a wooden slat that shows the thing wanted, a
   **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
-  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
+  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left. One that sends a crew to an island (#1568) shows the island's
+  shore as the crew's chart has it, with a notch for each quarter to be drawn; one to an island nobody has seen, a bird flying from home.
+
+**Sent out to see**, **by the way home** and the **question**
+: What home's board asks a crew to look at and not to bring (#1568, `SendsOut`): a shore to draw, an island to find, done by holding the chart up at the board. An island **by the way
+  home** is a second one to sail past, so that a voyage goes out by one and home by another. The **question** (`WhyThere`) is why somebody wants to know of that island and no other,
+  put by the sign it shows over the sea or the kind of land it is (`Wonder`), another one for a kind of land the crew has stood on before; only going there answers it. While the ask is in hand its **mark** is on the chart in red.
 
 **Giving mat**
 : The woven mat before the ask board (#1560): what a taken ask wants, let go on it, is given: a notch fills on its token, and it is the
@@ -2644,6 +2650,14 @@ and the sailing word follows once in brackets.
 : Where a bird spends the night on its island, in trees or on open ground by
   its kind. Flying to it at dusk, a bird shows the way to land (D14).
 
+**Rail mark** (in the game behind `-find-the-way`, brief 536)
+: A peg set in a cut in the raft's rail, from the helm's own place, under whatever is steady while the bow is right: the low sun, the
+  **pole star**, home astern. Kept under it, the bow stays right; it says nothing once that thing is gone. Not the **notch** of the
+  **sun board**, which keeps for days.
+
+**Swell cord** (in the game behind `-find-the-way`, brief 536)
+: A shell on a short cord at the raft's port rail. It hangs plumb while the deck tips under it, so the swell's long slow swing is seen on board.
+
 **Rudder** and **steering oar**
 : What steers a moving boat: a blade in the water at the back, turned by the
   tiller. Blade and tiller turn on one post, so the blade's back edge swings
@@ -3187,6 +3201,12 @@ and the sailing word follows once in brackets.
   thrown thing does) on a 60 m line; struck into something, the line is a stiff damped spring between the bow and
   the harpoon, pulling both, so a big thing tows the ship and she heels toward it. The other hand closed again
   cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
+
+**A thing between two** (`-between-two`, off), its **keeper**, **handing over**, **catching**
+: A thing two players may both have their hands on (#1782, `Between/`): taken out of a friend's hand at arm's length by a hand that closes on it, thrown
+  by the hand that holds it (held longer than a tap, farther the longer, as a charm is) and caught by an open hand that closes as it comes; a long one
+  is carried by an end each. The keeper is the machine that answers who has it. The first two are the **hot coal** (from a fire to the cold **beacon**, a
+  cone of poles that burns once it is there) and the **long mast** (through a grove to its two **crutches**; a palm knocked drops a nut).
 
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the

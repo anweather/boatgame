@@ -24,8 +24,7 @@ public sealed class NewHomeShown : MonoBehaviour
     bool swaps;
     Transform all;
     HomeVillageLamps lamps;
-    Light fireLight;
-    ParticleSystem flames, licks;
+    GatheringFire burning;
     Vector3 fireAt = Vector3.positiveInfinity;
     NewHomePeople people;
 
@@ -202,62 +201,24 @@ public sealed class NewHomeShown : MonoBehaviour
         if (home == null || home.FlameMaterial == null || !burns) return;
         var fire = play.Rising.SmokeOverTheCamp ? plan.camp.fire : plan.village.site.middle;
         var at = transform.position + new Vector3(fire.x, plan.village.Ground(fire) + 0.25f, fire.y);
-        if (fireLight == null || (at - fireAt).sqrMagnitude > 1f)
+        if (burning == null || (at - fireAt).sqrMagnitude > 1f)
         {
-            Out();
-            (fireLight, flames, licks) = home.GatheringFire(transform, at, FireSize);
+            burning?.Out();
+            burning = new GatheringFire(home, transform, at, FireSize, 7);
             fireAt = at;
         }
         var wakes = play.Rising.Fire;
         bool lit = home.Lit || play.Rising.SmokeOverTheCamp;
-        fireLight.enabled = lit;
-        if (wakes.step != FireStep.Whole || grew < 1f) Grows(wakes);
-        lit &= wakes.flame > 0f;
-        foreach (var ps in new[] { flames, licks })
-        {
-            if (ps == null || lit == ps.isEmitting) continue;
-            if (lit) ps.Play();
-            else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
-        bool seen = all.gameObject.activeSelf, held = FireHeld.By(this, seen, Camera.main is { } eye ? (eye.transform.position - fireLight.transform.position).magnitude : 0f);
-        if (!fireLight.enabled || !seen)
-        {
-            if (held) FireLights.Drop(FireLights.VillageFire);
-            return;
-        }
-        var how = BonfireLight.WholeGathering;
-        fireLight.intensity = FireSize * how.bright * wakes.Light * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 7);
-        if (!held) return;
-        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize * Mathf.Max(0.05f, wakes.burns)), fireLight.color, FireSize * how.bright * wakes.Light, how.wide);
-        FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+        burning.Burns(lit, lit && wakes.flame > 0f);
+        if (wakes.step != FireStep.Whole || grew < 1f) burning.Grows(grew = wakes.step == FireStep.Whole ? 1f : Mathf.Max(0.05f, wakes.flame / FirstFire.High));
+        burning.Shines(all.gameObject.activeSelf, wakes.Light, Mathf.Max(0.05f, wakes.burns));
     }
 
     float grew = 1f;
 
-    void Grows(FireTold fire)
-    {
-        grew = fire.step == FireStep.Whole ? 1f : Mathf.Max(0.05f, fire.flame / FirstFire.High);
-        foreach (var ps in new[] { flames, licks })
-        {
-            if (ps == null) continue;
-            var main = ps.main;
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-            ps.transform.localScale = Vector3.one * grew;
-        }
-    }
-
-    void Out()
-    {
-        if (fireLight != null) Destroy(fireLight.gameObject);
-        if (flames != null) Destroy(flames.gameObject);
-        if (licks != null) Destroy(licks.gameObject);
-        fireLight = null;
-        flames = licks = null;
-    }
-
     void OnDestroy()
     {
-        FireHeld.By(this, false);
+        burning?.LetsGo();
         foreach (var d in drawn.Values) Free(d.root);
         foreach (var d in ready) Free(d.root);
     }

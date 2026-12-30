@@ -28,7 +28,7 @@ public sealed class SongInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!SongPieces.InPlay || Instance != null || Islands.Instance == null) return;
+        if (!SongPieces.InPlay || Instance != null || GroundHere.Now == null) return;
         Instance = new GameObject("The old song").AddComponent<SongInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(SongRows, true, add =>
@@ -48,13 +48,13 @@ public sealed class SongInPlay : MonoBehaviour
 
     void Awake()
     {
-        SongKept.Text = () => Told?.story.Text() ?? "";
-        SongKept.Told += Arrived;
+        KeptText.Song.Text = () => Told?.story.Text() ?? "";
+        KeptText.Song.Told += Arrived;
     }
 
     void OnDestroy()
     {
-        SongKept.Told -= Arrived;
+        KeptText.Song.Told -= Arrived;
         if (Instance == this) Instance = null;
     }
 
@@ -65,10 +65,10 @@ public sealed class SongInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("SongInPlay.Update");
-        if (Islands.Instance == null) return;
-        if (Seed != Islands.Instance.seed || Cities == null && finding == null)
+        if (GroundHere.Now == null) return;
+        if (Seed != GroundHere.Now.Seed || Cities == null && finding == null)
         {
-            Seed = Islands.Instance.seed;
+            Seed = GroundHere.Now.Seed;
             int seed = Seed;
             Cities = null;
             Keeping = null;
@@ -83,10 +83,8 @@ public sealed class SongInPlay : MonoBehaviour
             else Begins(null);
         }
         if (Cities == null) return;
-        if (SongKept.Loaded != null)
+        if (KeptText.Song.Take(out string loaded))
         {
-            string loaded = SongKept.Loaded;
-            SongKept.Loaded = null;
             Begins(loaded);
         }
         if (GameClock.Reached(nextSingers))
@@ -122,7 +120,7 @@ public sealed class SongInPlay : MonoBehaviour
             changed = true;
             Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
         }
-        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.BeginAfterAny(Islands.Instance != null ? Islands.Instance.seed : 1, Pace.Settings, Told.story.StormGivenAt));
+        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.BeginAfterAny(GroundHere.Seed, Pace.Settings, Told.story.StormGivenAt));
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;
         nextTell = GameClock.Next(TellsEvery);

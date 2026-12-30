@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The gull at the stall as one machine shows it (#1564, GullTax): its day's visit read from the clock and the seed, the fish it has chosen as it stoops, its cry as it comes over and as it leaves, and the bird itself made again each frame it is about.
-public sealed class TradeGull
+public sealed class TradeGull : IRemembersTime
 {
     Transform drawn;
     int day = -1;
@@ -12,6 +12,10 @@ public sealed class TradeGull
     public int Thing { get; private set; } = -1;
     public bool Takes { get; private set; }
     public bool Decided { get; private set; }
+
+    public TradeGull() => WentBack.Tells(this);
+
+    public void ClockWentBack(double was, double now) => (day, nowFrom) = (-1, double.NaN);
 
     public void Now(double world) => nowFrom = world;
 

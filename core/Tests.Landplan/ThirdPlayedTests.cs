@@ -419,4 +419,18 @@ public class ThirdPlayedTests
         Assert.That(k.Read(text + " 1") || k.Read("2" + text.Substring(1)) || k.Read("") || k.Read(text.Replace(" ", " x")), Is.False);
         Assert.That(text.Length, Is.LessThan(250));
     }
+
+    [Test]
+    public void TheThirdNoteGoesOnFromWhereItWas()
+    {
+        var kept = new ThirdKeeping(5000.0, 1, false);
+        kept.clock = 5000.0 + 20.0;
+        kept.all[ThirdKeeping.Net].Goes(ThirdState.Full, 5000.0 + 25.0);
+        float since = kept.Since(ThirdKeeping.Net);
+        kept.ClockWentBack(5000.0 + 20.0, 4000.0);
+        Assert.AreEqual(since, kept.Since(ThirdKeeping.Net), 1e-3f);
+        Assert.IsFalse(kept.all[ThirdKeeping.Net].Turned(4000.0 + 4.0));
+        Assert.IsTrue(kept.all[ThirdKeeping.Net].Turned(4000.0 + 6.0));
+        Assert.AreEqual(double.MaxValue, kept.all[ThirdKeeping.Child].turns, "one that waits for nothing still waits for nothing");
+    }
 }

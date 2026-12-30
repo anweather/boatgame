@@ -3,5 +3,5 @@ public static class RainyTowns
 {
     public const string Flag = "-towns-in-the-rain";
 
-    public static bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag);
 }

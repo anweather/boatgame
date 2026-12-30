@@ -150,7 +150,7 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
   let goes = NaN;
   let nightHour = 0;
   for (const [n, name] of (reflect ? [[1, 'day'], [2, 'dusk'], [3, 'night']] : [[1, 'day'], [2, 'dusk'], [3, 'night'], [4, 'day']])) {
-    const next = await r('return Castaway.GlassNames[Castaway.Instance.GlassNext];');
+    const next = await r('return CastawayPlaces.GlassNames[Castaway.Instance.GlassNext];');
     await r(`var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) helm.Aboard(true); Castaway.Instance.SkipToGlass(); return 1;`);
     const from = Number(await r('return GameClock.World.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);'));
     await editor.until(`return GameClock.World >= ${(from + settle).toFixed(1)};`, { seconds: settle * 3 + 60, every: 250 });

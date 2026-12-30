@@ -226,13 +226,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean, aloftMean;
 
-    public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
-    public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
-    public static float RimStrength = CloudRim.Strength(CommandLine.Given);
-    public static float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
-    public static float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
-    public static float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
-    public static float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
+    public static readonly float DeepStrength = SkyDeep.Strength(CommandLine.Given);
+    public static readonly float GoldStrength = CloudGold.Strength(CommandLine.Given);
+    public static readonly float RimStrength = CloudRim.Strength(CommandLine.Given);
+    public static readonly float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
+    public static readonly float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
+    public static readonly float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
+    public static readonly float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -949,6 +949,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         int islands = IslandsSeen.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
+        if (LandLitPass.On) landDay = LandUnder.ByNight(landDay, LandAndSeaBreeze.Stilled(Here.storm));
         if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) {
             IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
             if (Mountain is { } mountain) lands.RemoveAll(land => (World.Of(land.centre) - MountainNear(mountain, World.Of(land.centre))).magnitude < mountain.shore);
@@ -975,9 +976,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
             if (k >= drawn)
             {
                 landClouds[k] = Vector4.zero;
+                if (LandLitPass.On) LandLitPass.Lay(k, Vector4.zero, 0f);
                 continue;
             }
             landClouds[k] = overLands[landNearest[k]].Laid(lands[landNearest[k]].centre, landDay * landShare[k]);
+            if (LandLitPass.On) LandLitPass.Lay(k, LandUnder.Of(lands[landNearest[k]], overLands[landNearest[k]]), landShare[k] * LandUnder.Lit(SunDirection(HourHere, Latitude).y));
         }
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }

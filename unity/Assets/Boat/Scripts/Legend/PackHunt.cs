@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The hunt as the machine that masters the place runs it (K44, D19): of the crew ashore the nearest the pack may go for is its prey until it is lost or knocked down; the hunt is stepped in even steps of its own, whatever the frames, and what the others need to draw it is told a few times a second and at every turn it takes. Who masters it is the lowest number of those near, as the sea's domains have it, so the host when it is there; a new master goes on from the last telling.
-public sealed class PackHunt
+public sealed class PackHunt : IRemembersTime
 {
     public const float Step = 0.05f, NearIsland = 260f;
 
@@ -21,7 +21,10 @@ public sealed class PackHunt
     {
         this.isle = isle;
         rush = new PackRush(isle.pack, isle.range.narrow, isle.range.settings);
+        WentBack.Tells(this);
     }
+
+    public void ClockWentBack(double was, double now) => stepped = told = double.MinValue;
 
     public PackDoing Doing => rush.Doing;
 

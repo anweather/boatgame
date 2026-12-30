@@ -34,14 +34,16 @@ public sealed class WindBelts
 
     public WindBelts(int seed) : this(seed, PaceSettings.Default) { }
 
-    public WindBelts(int seed, PaceSettings pace)
+    public WindBelts(int seed, PaceSettings pace) : this(seed, pace[WidthKm], pace[TradeLevel], pace[ReturnLevel], pace[Share]) { }
+
+    public WindBelts(int seed, float widthKm, float tradeLevel, float returnLevel, float share)
     {
         this.seed = seed;
-        bands = new WindBands(seed, pace[WidthKm]);
+        bands = new WindBands(seed, widthKm);
         (width, offset, phase, waves) = (bands.width, bands.offset, bands.phase, bands.waves);
-        tradeLevel = pace[TradeLevel];
-        returnLevel = pace[ReturnLevel];
-        share = tradeLevel > 0f || returnLevel > 0f ? pace[Share] : 0f;
+        this.tradeLevel = tradeLevel;
+        this.returnLevel = returnLevel;
+        this.share = tradeLevel > 0f || returnLevel > 0f ? share : 0f;
     }
 
     [System.ThreadStatic] static WindBelts last;

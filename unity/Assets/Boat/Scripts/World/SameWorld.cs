@@ -29,8 +29,9 @@ public static class SameWorld
         new("city-houses-whole", "seven cities' houses in their own shape"),
         new("home-planted", "home's own woods"),
         new("trade", "the asks and the stall"),
+        new("asks-that-send", "the asks to go and see an island"),
         new("near-isle", "the near isle and its village"),
-        new("near-village-made", "the near village made again"),
+        new("near-village-made", "the near village made again"), new("valley-coast", "the valley isle's bays and capes"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"),
@@ -53,6 +54,7 @@ public static class SameWorld
         new("village-weather", "the villages in all weathers"),
         new("song-in-pieces", "the old song's keepers", true),
         new("whales", "the whale half way"),
+        new("find-the-way", "the peg in the raft's rail and the streams' signs"),
         new("legends", "the giant bird and the glowing tracks"),
         new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
         new("dinosaurs", "the island of dinosaurs"),
@@ -88,6 +90,7 @@ public static class SameWorld
         new("chance-bag", "chances dealt in turn"),
         new("glow-held", "a rarer glow on the mast"),
         new("beach-fire", "fires on the beach"),
+        new("between-two", "the hot coal and the long mast at home"),
         new("fire-in-a-pot", "the village's fire in the crew's hands"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("a-lamp-with-a-lid", "the lamps with a lid"),
@@ -116,7 +119,7 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
-        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "after-the-rain", "foam-torn", "fog-drifts", "gravel-streams", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };

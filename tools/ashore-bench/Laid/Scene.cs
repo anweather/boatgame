@@ -112,6 +112,8 @@ public static class Scene
         Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
         Field("groundCount", stonesFrom.ToString());
         Field("nearCount", nearCount.ToString());
+        Field("streamCount", byStreams.ToString());
+        Field("streams", island.Of<UnderfootStep.Made>().gravel != null ? "true" : "false");
         Field("stonesCount", (tris.Count - stonesFrom).ToString());
         Field("rocks", rocks.ToString());
 
@@ -147,6 +149,21 @@ public static class Scene
             Global("_PathNearRect", path.Rect.x, path.Rect.y, path.Rect.z, path.Rect.w);
             Map("_PathKinds", PathNear.Kinds, PathEarthLook.Rows, PathEarthLook.Bytes(), 4, "nearest");
             Global("_PathFarLook", PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft);
+        }
+        if (island.Of<UnderfootStep.Made>().gravel is { } gravel)
+        {
+            Map("_StreamDots", GravelFine.Across * GravelFine.Side, gravel.rows * GravelFine.Side, gravel.dots, 4);
+            Map("_StreamTurf", GravelFine.Across * GravelFine.Side, gravel.rows * GravelFine.Side, gravel.turf, 4);
+            Map("_StreamAt", gravel.wide, gravel.wide, gravel.at, 4, "nearest");
+            var lines = new float[gravel.lines.Length * 2];
+            for (int k = 0; k < gravel.lines.Length; k++) lines[k / 2 * 4 + k % 2] = gravel.lines[k];
+            Bytes.Write(Path.Combine(folder, "_StreamLines.map"), lines);
+            maps.Add($"{{\"name\":\"_StreamLines\",\"width\":{GravelFine.Across * GravelFine.Side},\"height\":{gravel.rows * GravelFine.Side},\"filter\":\"nearest\"}}");
+            Global("_StreamRect", gravel.Rect.x, gravel.Rect.y, gravel.Rect.z, 0f);
+            Global("_StreamSize", gravel.Size.x, gravel.Size.y, gravel.Size.z, gravel.Size.w);
+            ((IStreamBanks)plan.made).Looks(out var pebbles, out _);
+            Plain("_StreamGravel", pebbles);
+            Console.WriteLine($"gravel along the streams: {gravel.squares} squares, {(gravel.dots.Length + gravel.at.Length + gravel.lines.Length * 4) / 1024} KB");
         }
         if (TroddenLook.Shown) Global("_TroddenWet", 0f, 0f, 0f, 1f);
         var village = island.Of<GroundLookStep.Made>().villageMap;
@@ -352,23 +369,28 @@ public static class Scene
 
     const float Feet = 0.55f;
 
+    static int byStreams;
+
     static int NearFirst(List<int> tris, RaisedIsland island, List<Vector3> eyes)
     {
         if (!UnderfootLook.On) return 0;
         if (Environment.GetEnvironmentVariable("BENCH_ALL_NEAR") == "1") return tris.Count;
         var all = tris.ToArray();
-        var cells = UnderfootCells.Sort(island.verts, all);
-        var near = new bool[all.Length / 3];
+        var skin = island.Of<GroundStep.Made>().skin;
+        var gravel = island.Of<UnderfootStep.Made>().gravel;
+        var cells = UnderfootCells.Sort(skin == null ? island.verts : island.verts.Concat(skin.verts).ToArray(), all, null, gravel == null ? null : gravel.Near);
+        var near = new int[all.Length / 3];
         foreach (var eye in eyes)
         {
             cells.Look(eye, true);
-            foreach (var run in cells.Runs.Where(r => r.near)) Array.Fill(near, true, run.first / 3, run.count / 3);
+            foreach (var run in cells.Runs.Where(r => r.near)) Array.Fill(near, run.streams ? 2 : 1, run.first / 3, run.count / 3);
         }
         var order = Enumerable.Range(0, near.Length).ToLookup(t => near[t]);
         tris.Clear();
-        tris.AddRange(order[true].Concat(order[false]).SelectMany(t => new[] { all[t * 3], all[t * 3 + 1], all[t * 3 + 2] }));
-        Console.WriteLine($"near the eye {order[true].Count()} of {near.Length} triangles of ground");
-        return order[true].Count() * 3;
+        tris.AddRange(order[2].Concat(order[1]).Concat(order[0]).SelectMany(t => new[] { all[t * 3], all[t * 3 + 1], all[t * 3 + 2] }));
+        Console.WriteLine($"near the eye {order[1].Count() + order[2].Count()} ({order[2].Count()} by a stream) of {near.Length} triangles of ground");
+        byStreams = order[2].Count() * 3;
+        return (order[1].Count() + order[2].Count()) * 3;
     }
 
     static (Vector3 eye, Vector3 at) Looked(Func<string, (Vector3 eye, Vector3 at)> eyes, string name, Func<Vector2, float> ground)

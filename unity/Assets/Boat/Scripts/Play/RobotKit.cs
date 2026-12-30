@@ -35,7 +35,7 @@ public class RobotKit : MonoBehaviour
 
     public PersonFrame FrameOf(string model) => (frames ??= bodies != null ? PersonFrame.Read(bodies.text) : new Dictionary<string, PersonFrame>()).TryGetValue(model, out var f) ? f : null;
 
-    public PersonRow PersonOf(int player) => Rows == null ? null : PlayerFigures.Of(Rows, Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, player);
+    public PersonRow PersonOf(int player) => Rows == null ? null : PlayerFigures.Of(Rows, GroundHere.Seed, player);
 
     public GameObject ModelOf(PersonRow p)
     {

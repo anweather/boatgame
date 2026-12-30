@@ -54,7 +54,7 @@ try {
   await editor.command('console clear');
   await ev('SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 2f; w.gusts = 0f; sea.weather = w; return 1;');
   await gameSeconds(5);
-  await ev('var at = raft.transform.position + raft.transform.right * (raft.design.beam + 1.2f); OwnRafts.Instance.Lay(mate, at, raft.transform.rotation); return 1;');
+  await ev('var at = raft.transform.position + raft.transform.right * (raft.design.beam + 1.2f); mate.Afloat.LayAt(at, raft.transform.rotation); return 1;');
   await gameSeconds(1);
   if (flag('--strength', null)) await ev(`raft.beamStrength = ${Number(flag('--strength', null))}f; return 1;`);
   const said = await ev('var a = BoatLashing.Lash(raft, mate); var b = BoatLashing.Lash(raft, mate); return a.said + " / " + b.said;');

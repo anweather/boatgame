@@ -31,11 +31,7 @@ public static class GameFolder
 
     public static bool Given
     {
-        get
-        {
-            Choose();
-            return given;
-        }
+        get { Choose(); return given; }
     }
 
     public static bool PlayersOwn => !Given && !Application.isEditor;

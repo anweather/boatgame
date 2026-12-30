@@ -51,6 +51,8 @@ public sealed class FreshLand
 
     public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;
 
+    public StreamRuns Runs => StreamRuns.Of(streams, hills.from);
+
     public static float Bed(StreamBed s, int k) => s.bed[k] / (float)WaterCuts.One;
 
     public static float Half(StreamBed s, int k) => s.half[k] / 256f;

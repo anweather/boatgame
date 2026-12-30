@@ -23,7 +23,7 @@ public sealed class KnownAgain
     public void Look(CityBook book, double day, float hour, Vector3 me)
     {
         if (stand.town == FarTown.Deep || !GameClock.Reached(next) || stand.Somebody(me, NearTo, hour) is not { } at) return;
-        if (CityVisits.Says(book, stand.town, day) is not { } line) return;
+        if (CityVisits.Says(book, stand.town, day, SentOut.On) is not { } line) return;
         if (!Shared.Keeper) Shared.Send.FarTownDid(CityBook.Word("said", stand.town, line.id));
         next = GameClock.Next(EveryFor);
         heard = line.words;

@@ -43,7 +43,7 @@ return string.Format(inv, "the raft tied to the ship's pier post at ({0:0.0}, {1
   await gameSeconds(2);
   console.log(await r(`var own = o.rafts.Length > 0 ? o.rafts[0] : null; if (own == null) return "no own raft";
 var way = raft.transform.forward; way.y = 0f; way.Normalize(); var side = UnityEngine.Vector3.Cross(UnityEngine.Vector3.up, way);
-o.Lay(own, raft.transform.position + side * (raft.design.beam + 0.6f), raft.transform.rotation); own.Rig.Fit(SailCloth.Woven); own.Sharing.ShowMast(true);
+own.Afloat.LayAt(raft.transform.position + side * (raft.design.beam + 0.6f), raft.transform.rotation); own.Rig.Fit(SailCloth.Woven); own.Sharing.ShowMast(true);
 own.Anchor.Restore(own.transform.position + way * 4f + UnityEngine.Vector3.down * 3f, 6f, true);
 var (done, said) = BoatLashing.Lash(raft, own); return "an own raft laid beside the raft, its woven sail, its anchor down; lashed: " + (done ? "yes" : "no (" + said + ")");`));
   await gameSeconds(2);

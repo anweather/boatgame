@@ -1,10 +1,13 @@
 using UnityEngine;
 
-// The far swell (H02), the weather's own swell from far off, by the seed and the weather's time, and a wave's way and number fitted round the world's wrap: sums the sky's weather and the sea both read, out of SeaWaves (R19) so the sky reaches no higher than itself.
+// The far swell (H02), the weather's own swell from far off, by the seed and the weather's time, and a wave's way and number fitted round the world's wrap: sums the sky's weather and the sea both read, out of SeaWaves (R19) so the sky reaches no higher than itself. With -find-the-way it stands a quarter taller (Taller), so that a raft's deck tells its side more plainly.
 public static class Swells
 {
     public const float SwellTurn = 40f, SwellWander = 18f, SwellWanderHours = 10f, SwellRipple = 4f, SwellRippleHours = 2.7f;
     public const float SwellHeight = 1.2f, SwellHeightWander = 0.1f, SwellHeightHours = 6.5f, SwellLength = 100f, SwellLengthWander = 10f, SwellLengthHours = 7.3f;
+
+    public const float TallerToFindTheWay = 1.25f;
+    public static readonly float Taller = CommandLine.Has(LandUnder.Flag) ? TallerToFindTheWay : 1f;
 
     public static (Vector2 toward, float height, float length) Far(int seed, double weather, float strength)
     {

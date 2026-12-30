@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The fresh scars of the islands raised now, and the stones that come down from them drawn (#1661): each a cliff stone's own shape in the rock's own material, pale as the scar it left, placed in the island's own metres; nothing is made until the first one falls. A block that has come to rest is solid, to stand on and to run a hull against, until the next one falls there.
+// The fresh scars of the islands raised now, and the stones that come down from them drawn (#1661): each a cliff stone's own shape in the rock's own material, pale as the scar it left, placed in the island's own metres; nothing is made until the first one falls. A block that has come to rest is solid, to stand on and to run a hull against, until the next one falls there: LainBlock says when it is laid again.
 public static class ScarStones
 {
     public readonly struct Raised
@@ -24,7 +24,7 @@ public static class ScarStones
         lying.Clear();
     }
 
-    static readonly Dictionary<(Vector3 island, int scar), MeshCollider> lying = new();
+    static readonly Dictionary<(Vector3 island, int scar), (MeshCollider solid, LainBlock lain)> lying = new();
     static readonly List<(Vector3 island, int scar)> gone = new();
 
     public static void KeepOnly(List<Raised> raised)
@@ -38,7 +38,7 @@ public static class ScarStones
         }
         foreach (var key in gone)
         {
-            if (lying[key] != null) Object.Destroy(lying[key].gameObject);
+            if (lying[key].solid != null) Object.Destroy(lying[key].solid.gameObject);
             lying.Remove(key);
         }
     }
@@ -46,14 +46,15 @@ public static class ScarStones
     static void Harden(in Raised on, in ScarFall fall, bool lies, in Matrix4x4 place)
     {
         var key = (on.middle, fall.scar.key);
-        if (!lying.TryGetValue(key, out var solid) || solid == null)
+        if (!lying.TryGetValue(key, out var known) || known.solid == null)
         {
             if (!lies) return;
-            lying[key] = solid = new GameObject("Fallen block, solid") { hideFlags = HideFlags.DontSave }.AddComponent<MeshCollider>();
-            solid.convex = true;
-            solid.enabled = false;
+            lying[key] = known = (new GameObject("Fallen block, solid") { hideFlags = HideFlags.DontSave }.AddComponent<MeshCollider>(), new LainBlock());
+            known.solid.convex = true;
+            known.solid.enabled = false;
         }
-        if (solid.enabled == lies) return;
+        if (!known.lain.Moves(fall, lies)) return;
+        var solid = known.solid;
         if (lies)
         {
             solid.sharedMesh = BrokenCliffsStep.StoneShape(fall.shape);
@@ -75,6 +76,12 @@ public static class ScarStones
             if (g.rock == null || g.rockLook == null || g.rock.Scars.Count == 0) continue;
             into.Add(new Raised(island.root.transform.position, g.rock, g.rockLook));
         }
+    }
+
+    public static void LetGo(Material rockLook)
+    {
+        if (rockLook == null || !looks.Remove(rockLook, out var look)) return;
+        RaisedIsland.Destroy(look);
     }
 
     static Mesh Shape(int k)

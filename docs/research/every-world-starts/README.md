@@ -46,6 +46,9 @@ the dog in 8 10 11 12 15 21 25 26 29 35 41 44 49 50 59 62 63 70 71 72 79 83 94 9
 
 The last mends (the shed in worlds 78 and 91, the net rack in 112 and 124, the coconuts where fewer than twelve lay) came after the run of all 200; the seven worlds that had failed (78, 91, 99, 101, 112, 124, 130) were made again after them, the others were not.
 The islands take a quarter of an hour for five worlds and the cities four minutes, so the long tests make two worlds of each unless `WORLDS` says more.
+The whole long form takes 18 minutes on four cores (30 December 2026), silent for up to seven of them. Before that day it did not end: the first day's asks are asked of the one islands' world the process shares, which keeps 16 seeds,
+and with over a hundred worlds under way at once each threw the others' islands out. No more are under way now than half of what it keeps.
+With `WORLDS=1-30` the islands and the cities are made for all thirty, which is some three quarters of an hour by itself.
 
 ## What is left
 

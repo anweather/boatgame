@@ -37,7 +37,7 @@ public struct ViewWeather
     public static ViewWeather StormOverhead => new()
     {
         wind = 5.4f,
-        sky = Castaway.StormSky,
+        sky = CastawayPlaces.StormSky,
         stormKm = 0f,
         stormSize = 1f,
         windToward = new Vector2(-0.6f, -0.8f),

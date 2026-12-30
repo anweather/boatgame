@@ -71,4 +71,28 @@ public class NightSingersTests
 
     [Test]
     public void ItIsHigherInAWarmEveningThanBeforeDawn() => Assert.Greater(NightSingers.Hz(7, 3, NightSingers.Warmth(19f)), NightSingers.Hz(7, 3, NightSingers.Warmth(4f)) + 200f);
+
+    [Test]
+    public void TheCricketsNearBySingAgain()
+    {
+        static int Near(NightSingers singers, double from)
+        {
+            int n = 0;
+            for (int at = 0; at < 400; at++)
+            {
+                var ear = new Vector3(5f, 0f, 5f);
+                var into = new List<LivedBed>();
+                singers.Hear(1, ear, from + at, 22f, 1f, into);
+                if (at > 15) n += into.Count(b => (b.at - ear).magnitude < NightSingers.HushWithin);
+            }
+            return n;
+        }
+        var used = new NightSingers();
+        used.Hear(1, new Vector3(900f, 0f, 0f), 5000.0, 22f, 1f, new());
+        used.Hear(1, new Vector3(5f, 0f, 5f), 5000.0 + 0.1, 22f, 1f, new());
+        used.ClockWentBack(5000.0, 4000.0);
+        int near = Near(used, 4000.0);
+        Assert.Greater(near, 0);
+        Assert.AreEqual(Near(new NightSingers(), 4000.0), near);
+    }
 }

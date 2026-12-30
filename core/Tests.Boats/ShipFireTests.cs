@@ -134,7 +134,7 @@ public class ShipFireTests
         {
             bool fighting = fighters > 0 && s >= from;
             if (held >= 0 && s < heldSteps && !fighting) harm.fire.HoldFlame(held);
-            harm.Step(rain, sun, wind, 0f, sea, 0f);
+            harm.Step(new PatchAir(rain, sun, Vector3.right * wind), 0f, sea, 0f);
             float t = harm.Seconds;
             if (float.IsNaN(fate.firstSmoke) && harm.FirstSmoke >= 0.0) fate.firstSmoke = (float)harm.FirstSmoke;
             if (set.BurningCount > 0 && float.IsNaN(fate.firstFlame))

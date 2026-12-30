@@ -9,16 +9,14 @@ public static class HomeVillageMade
     public const string Key = "home-village";
     public const int SailHouse = -1;
 
-    static HomeVillagePlan plan;
-    static Func<HomeVillagePlan> from;
-    static ITestGround ground;
+    static readonly HandedIn<HomeVillagePlan> laid = new("the home village has been handed no plan: HomeIslandGround.Fill first");
 
     public static readonly MadePlace[] Places =
     {
-        new(Key, () => Settlement(Plan), () => ground, new PlaceKit(HomeVillageKit.Kinds, HomeVillageKit.Make, Said, b => new[] { b.household.name })) { trodden = () => HomeVillageTrodden.Of(Plan), ready = () => ground != null, people = () => Plan.huts.Sum(h => h.household.People), folk = Folk, glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true), new(CityLooks.HomeFire, 10f * FlamePaint.Burns, burns: true) } },
+        new(Key, () => Settlement(Plan), () => laid.Ground, new PlaceKit(HomeVillageKit.Kinds, HomeVillageKit.Make, Said, b => new[] { b.household.name })) { trodden = () => HomeVillageTrodden.Of(Plan), ready = () => laid.Ground != null, people = () => Plan.huts.Sum(h => h.household.People), folk = Folk, glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true), new(CityLooks.HomeFire, 10f * FlamePaint.Burns, burns: true) } },
     };
 
-    public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the home village has been handed no plan: HomeIslandGround.Fill first");
+    public static HomeVillagePlan Plan => laid.Value;
 
     static HomeStorm storm = HomeStorm.Calm;
     [ThreadStatic] static HomeStorm here;
@@ -43,12 +41,7 @@ public static class HomeVillageMade
         }
     }
 
-    public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn)
-    {
-        from = laid;
-        ground = drawn;
-        plan = null;
-    }
+    public static void Hand(Func<HomeVillagePlan> plan, ITestGround drawn) => laid.Hand(plan, drawn);
 
     public static List<SettlementBuilding> Buildings(HomeVillagePlan p)
     {

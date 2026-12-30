@@ -59,17 +59,17 @@ public static class SeaFacesFilled
 
     sealed class CrewFace : ISeaCrew
     {
-        public ISwimmer Mine => Sailor.Mine;
+        public ISwimmer Mine => Sailor.Mine != null ? Sailor.Mine : null;
         public IReadOnlyList<ISwimmer> All => Every<Sailor>.All;
         public bool DrawsFromBehind(Camera camera) => ThirdPersonView.Draws(camera);
     }
 
     sealed class IslandsFace : ISeaIslands, IFarIslands
     {
-        public bool Here => global::Islands.Instance != null;
-        public int Seed => global::Islands.Instance.seed;
+        public bool Here => GroundHere.Now != null;
+        public int Seed => GroundHere.Now.Seed;
         public SurfBed BedAt(Vector2 at) => global::Islands.Instance.BedAt(at);
-        public bool ShowsNear(IslandSeen plan) => global::Islands.Instance != null && global::Islands.Instance.ShowsNear((IslandPlan)plan.plan);
+        public bool ShowsNear(IslandSeen plan) => GroundHere.Now != null && GroundHere.Now.ShowsNear((IslandPlan)plan.plan);
     }
 
     sealed class SeaFace : ISkySea

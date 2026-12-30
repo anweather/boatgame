@@ -43,6 +43,7 @@ public class TownKeptTests
             town.Write(file);
             Assert.Less(new FileInfo(file).Length, Most, key);
             var again = TownKept.Read(file, () => 0.0);
+            TestContext.Out?.WriteLine($"{key}: {new FileInfo(file).Length / 1e6:0.0} MB");
             Assert.IsNull(TownKeepTool.Differs(town, again), key);
             Assert.IsTrue(walked.landed, $"the raft can come to no stand in {key}");
             var (tried, wrong) = walked.counted["door"];
@@ -91,7 +92,7 @@ public class TownKeptTests
         w.Grid(new[] { 5, 6, 900, -3, 0, 7 }, 3);
         var packed = w.Packed();
         Assert.Less(packed.Length, skin.vertices.Count * 9);
-        var read = new TownPacked.Read(packed, 0, packed.Length);
+        var read = new TownPacked.Read(packed, 0);
         Assert.AreEqual(-70000, read.Int());
         read.Shape(out var corners, out var normals, out var uvs, out var triangles);
         Assert.IsNull(uvs);
@@ -101,6 +102,40 @@ public class TownKeptTests
             Assert.Less((normals[triangles[t]] - skin.normals[skin.triangles[t]].normalized).magnitude, 0.012f);
         }
         CollectionAssert.AreEqual(new[] { 5, 6, 900, -3, 0, 7 }, read.Grid(3, 2));
+    }
+
+    [Test]
+    public void ARoundPaintedShapeIsReadAgainTheSame()
+    {
+        const int across = 24, along = 16;
+        var corners = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var triangles = new List<int>();
+        for (int j = 0; j <= along; j++)
+            for (int i = 0; i <= across; i++)
+            {
+                float a = i * Mathf.PI * 2f / across;
+                corners.Add(new Vector3(Mathf.Cos(a) * 1.7f, j * 0.21f, Mathf.Sin(a) * 1.7f));
+                normals.Add(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+                uvs.Add(new Vector2(i * 0.37f - 3f, j * 0.21f));
+                if (i == across || j == along) continue;
+                int k = j * (across + 1) + i;
+                triangles.AddRange(new[] { k, k + across + 1, k + 1, k + 1, k + across + 1, k + across + 2 });
+            }
+        var w = new TownPacked();
+        w.Shape(corners, normals, uvs, triangles);
+        var packed = w.Packed();
+        TestContext.Out?.WriteLine($"a round wall of {corners.Count} corners in {packed.Length} bytes");
+        new TownPacked.Read(packed, 0).Shape(out var c, out var n, out var u, out var t);
+        Assert.AreEqual(triangles.Count, t.Length);
+        for (int k = 0; k < t.Length; k++)
+        {
+            Assert.Less((c[t[k]] - corners[triangles[k]]).magnitude, 0.001f);
+            Assert.Less((n[t[k]] - normals[triangles[k]]).magnitude, 0.012f);
+            Assert.Less((u[t[k]] - uvs[triangles[k]]).magnitude, 0.0003f);
+        }
+        Assert.Less(packed.Length, corners.Count * 2, "under two bytes a corner, its place, its normal and its paint");
     }
 
     [Test]

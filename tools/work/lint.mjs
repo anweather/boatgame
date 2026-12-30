@@ -14,6 +14,7 @@ import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.m
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
 import { BasesFile, baseFindings } from './rules/bases.mjs';
+import { ClockBackFile, clockBackFindings } from './rules/clockback.mjs';
 import { unityTimeFindings } from './rules/unitytime.mjs';
 import { PipelineFile, pipelineFindings } from './rules/pipeline.mjs';
 import { switchFindings, ListFile as switchesListFile } from './rules/switches.mjs';
@@ -123,6 +124,8 @@ Rules:
                files of its list, each with its reason, under a limit of lines; in the base a type that only one or two modules
                use fails, in the faces a field that keeps what was not handed in; the error says where such a thing goes
                (tools/work/rules/bases.mjs, #1788); an error on any line, old or new
+  clock back   a part that remembers a moment of the world's clock and is not told when an earlier save moves it back
+               (tools/work/rules/clockback.mjs, tools/work/clock-back.txt); an error on any line, old or new
   branch       a retired development line (tools/lib/branches.mjs's retiredBranches) named outside the history
                (docs/work/RULINGS.md, docs/design/studies/; tools/work/rules/branchnames.mjs, T137, D54): name develop; an
                error on any line, old or new, in any file git holds or would add
@@ -428,6 +431,9 @@ function main() {
   const bases = baseFindings(new Map([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))), readMap(readOr('tools/work/modules.txt')), readOr(BasesFile));
   errors.push(...bases.errors);
   console.log(`what stands under many modules (tools/work/rules/bases.mjs, #1788): ${bases.counts.map((c) => `${c.module} ${c.files} files, ${c.lines} lines of at most ${c.most}`).join('; ')}; ${bases.errors.length} error(s)`);
+  const clockBack = clockBackFindings(new Map([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))), readOr(ClockBackFile));
+  errors.push(...clockBack.errors);
+  console.log(`who remembers a moment when the clock goes back (tools/work/rules/clockback.mjs): ${clockBack.told} are told, ${clockBack.listed} listed with a reason in ${ClockBackFile}, ${clockBack.errors.length} error(s)`);
   const shareRows = coreShares(root, { staged, reader });
   const shareKept = readCoreShares(readFileSync(join(root, coreShareFile), 'utf8'));
   const shareFound = coreShareFindings(shareRows, shareKept);

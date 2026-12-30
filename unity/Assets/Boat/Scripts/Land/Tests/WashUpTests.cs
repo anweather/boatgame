@@ -66,7 +66,7 @@ public class WashUpTests
     [Test]
     public void ShallowsNearTheVillageAndNoneAtTheStorm()
     {
-        var storm = new Vector2(Castaway.StormAt.x, Castaway.StormAt.z);
+        var storm = new Vector2(CastawayPlaces.StormAt.x, CastawayPlaces.StormAt.z);
         Assert.IsFalse(WashUp.ShallowsNear(1, storm));
         Assert.IsTrue(WashUp.ShallowsNear(1, IslandPlan.Home(1).DockHead));
     }
@@ -74,7 +74,7 @@ public class WashUpTests
     [Test]
     public void FromTheStormTheNearestBeachIsAMetreAboveTheSea()
     {
-        var storm = new Vector2(Castaway.StormAt.x, Castaway.StormAt.z);
+        var storm = new Vector2(CastawayPlaces.StormAt.x, CastawayPlaces.StormAt.z);
         var shores = WashUp.Shores(1, storm);
         Assert.Greater(shores.Count, 0);
         var first = shores[0];

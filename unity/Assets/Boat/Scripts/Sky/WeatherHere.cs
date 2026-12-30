@@ -64,7 +64,7 @@ public static class WeatherHere
 
     public static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather, PaceSettings pace)
     {
-        w = Swells.WithFar(w, seed, weather, pace[Storms.SwellStrength]);
+        w = Swells.WithFar(w, seed, weather, pace[Storms.SwellStrength] * Swells.Taller);
         w.windStrength = FeltStrength(wind, h, calm);
         w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
         w.still = calm;

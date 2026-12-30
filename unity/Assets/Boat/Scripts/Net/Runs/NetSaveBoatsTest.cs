@@ -89,7 +89,7 @@ public class NetSaveBoatsTest : NetSteps
         OwnRafts.Instance.LayShip();
         if (own != null)
         {
-            OwnRafts.Instance.Lay(own, Village.Instance.DockHead + Vector3.Cross(Vector3.up, way) * 25f + way * 10f, Quaternion.LookRotation(way, Vector3.up));
+            own.Afloat.LayAt(Village.Instance.DockHead + Vector3.Cross(Vector3.up, way) * 25f + way * 10f, Quaternion.LookRotation(way, Vector3.up));
             own.Rig.Fit(SailCloth.Woven);
             own.Sharing.ShowMast(true);
             own.Anchor.Restore(own.transform.position + way * 4f + Vector3.down * 3f, 6f, true);

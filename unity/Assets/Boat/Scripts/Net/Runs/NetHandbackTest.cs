@@ -170,7 +170,7 @@ public class NetHandbackTest : NetRun
         var turn = Quaternion.Euler(0f, Course, 0f);
         RunBoats.LayAwake(ship, at, turn);
         RunBoats.LayAwake(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
-        berth.Lay(own, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
+        own.Afloat.LayAt(ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
         s.Board(ship, Aboard(ship, -1f));
         Next(Step.Harming, string.Format(CultureInfo.InvariantCulture, "the host lays the ship at ({0:0}, {1:0}) heading {2:0}, the raft alongside and the own raft ahead, and boards her", at.x, at.z, Course));
     }

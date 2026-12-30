@@ -23,7 +23,6 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="people" />
     <BoatModule Include="islandmaker" Why="the near isle and its two leading marks, sailed in by (NearIsleMarksTests)" />
-    <BoatModule Include="wing" />
     <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

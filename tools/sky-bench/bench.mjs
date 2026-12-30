@@ -126,6 +126,8 @@ export function compile(t, into = build, { defines = [], count = false, more = [
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(into, 'camera.vert.spv'));
   dxc(join(here, 'over.hlsl'), 'ps', 'BenchOver', join(into, 'over.frag.spv'));
+  dxc(join(here, 'landlit.hlsl'), 'ps', 'BenchLandLit', join(into, 'landlit.frag.spv'));
+  reflects.landlit = JSON.parse(run(t.cross, [join(into, 'landlit.frag.spv'), '--reflect'], t.env));
   reflects.over = JSON.parse(run(t.cross, [join(into, 'over.frag.spv'), '--reflect'], t.env));
   dxc(join(here, 'watch.hlsl'), 'ps', 'BenchWatch', join(into, 'watch.frag.spv'));
   reflects.watch = JSON.parse(run(t.cross, [join(into, 'watch.frag.spv'), '--reflect'], t.env));
@@ -165,7 +167,7 @@ export function hostBuilt(t) {
 
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
-export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLEAR_EVENING', 'BENCH_HIGH_CLOUDS'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
+export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLEAR_EVENING', 'BENCH_HIGH_CLOUDS', 'BENCH_FIND_THE_WAY'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
 
 export function inputs(t, view) {
   const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}${process.env.SKY_BENCH_SADDLE ? `-saddle${process.env.SKY_BENCH_SADDLE.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${process.env.SKY_BENCH_FAIR ? `-f${process.env.SKY_BENCH_FAIR}` : ''}` + nightSaid();
@@ -472,6 +474,13 @@ export function cloudsLaidOver(seq, reflects, { g, clouds }, cam, width, height,
   return 'laid';
 }
 
+export function landLaidOver(seq, reflects, { g, clouds }, cam, width, height, under) {
+  if (!clouds._CloudsTex || !(g({})._LandLitHigh?.[0] > 0)) return under;
+  seq.target('landlit', width, height);
+  seq.pass('landlit', reflects.landlit, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['landlit'], images: { _BenchSky: under, _BenchClouds: clouds._CloudsTex, _BenchSeen: 'raysTraced' } });
+  return 'landlit';
+}
+
 export function capLaidOver(seq, reflects, g, cam, width, height, under) {
   if (!(g({})._CloudFluff?.[0] > 0) || !g({})._PeakCap || !reflects.cap) return under;
   seq.target('cap', width, height);
@@ -551,7 +560,7 @@ function drawn(args) {
   report.moved = moved;
   const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, frames - moved.holds - Math.max(film, of('moving'), 1), 60, frames) : undefined;
   const toned = (made, camNow, into) => {
-    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height));
+    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, landLaidOver(seq, reflects, made, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height)));
     seq.target(into, width, height);
     seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: made.g({}), outputs: [into], images: { _BlitTexture: seen } });
     seq.lines.push(`save ${into} ${into}.f32`);

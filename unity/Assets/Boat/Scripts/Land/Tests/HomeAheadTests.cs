@@ -6,9 +6,9 @@ public class HomeAheadTests
     [Test]
     public void TheHomeBegunAheadIsTakenForItsOwnPlanOnce()
     {
-        var making = HomeAhead.Begin(Islands.FirstSeed);
-        var plan = IslandPlan.Home(Islands.FirstSeed);
-        var b = HomeAhead.Take(plan, Islands.FirstSeed);
+        var making = HomeAhead.Begin(GroundHere.FirstSeed);
+        var plan = IslandPlan.Home(GroundHere.FirstSeed);
+        var b = HomeAhead.Take(plan, GroundHere.FirstSeed);
         Assert.IsNotNull(b);
         Assert.AreSame(plan, b.plan);
         Assert.AreSame(making, b.making);
@@ -16,18 +16,18 @@ public class HomeAheadTests
         Assert.IsFalse(b.making.IsFaulted, b.making.Exception?.ToString());
         Assert.IsNotNull(b.heights);
         Assert.Greater(b.n, 0);
-        Assert.IsNull(HomeAhead.Take(plan, Islands.FirstSeed), "taken once");
+        Assert.IsNull(HomeAhead.Take(plan, GroundHere.FirstSeed), "taken once");
     }
 
     [Test]
     public void ALookOnAnotherSeedDropsIt()
     {
-        var making = HomeAhead.Begin(Islands.FirstSeed);
+        var making = HomeAhead.Begin(GroundHere.FirstSeed);
         try
         {
-            int other = Islands.FirstSeed + 1;
+            int other = GroundHere.FirstSeed + 1;
             Assert.IsNull(HomeAhead.Take(IslandPlan.Home(other), other));
-            Assert.IsNull(HomeAhead.Take(IslandPlan.Home(Islands.FirstSeed), Islands.FirstSeed), "dropped");
+            Assert.IsNull(HomeAhead.Take(IslandPlan.Home(GroundHere.FirstSeed), GroundHere.FirstSeed), "dropped");
         }
         finally
         {
@@ -39,13 +39,13 @@ public class HomeAheadTests
     public void OtherOptionsDropIt()
     {
         var was = IslandWorld.Current.Options;
-        var making = HomeAhead.Begin(Islands.FirstSeed);
+        var making = HomeAhead.Begin(GroundHere.FirstSeed);
         try
         {
             IslandWorld.Current.Options = was.WithRocksHidden(!was.rocksHidden);
-            Assert.IsNull(HomeAhead.Take(IslandPlan.Home(Islands.FirstSeed), Islands.FirstSeed));
+            Assert.IsNull(HomeAhead.Take(IslandPlan.Home(GroundHere.FirstSeed), GroundHere.FirstSeed));
             IslandWorld.Current.Options = was;
-            Assert.IsNull(HomeAhead.Take(IslandPlan.Home(Islands.FirstSeed), Islands.FirstSeed), "dropped");
+            Assert.IsNull(HomeAhead.Take(IslandPlan.Home(GroundHere.FirstSeed), GroundHere.FirstSeed), "dropped");
         }
         finally
         {
@@ -57,11 +57,11 @@ public class HomeAheadTests
     [Test]
     public void APlanOfAnotherIslandLeavesItWaiting()
     {
-        var making = HomeAhead.Begin(Islands.FirstSeed);
+        var making = HomeAhead.Begin(GroundHere.FirstSeed);
         try
         {
-            Assert.IsNull(HomeAhead.Take(IslandPlan.Wreck(Islands.FirstSeed), Islands.FirstSeed));
-            Assert.IsNotNull(HomeAhead.Take(IslandPlan.Home(Islands.FirstSeed), Islands.FirstSeed), "still there for the home");
+            Assert.IsNull(HomeAhead.Take(IslandPlan.Wreck(GroundHere.FirstSeed), GroundHere.FirstSeed));
+            Assert.IsNotNull(HomeAhead.Take(IslandPlan.Home(GroundHere.FirstSeed), GroundHere.FirstSeed), "still there for the home");
         }
         finally
         {

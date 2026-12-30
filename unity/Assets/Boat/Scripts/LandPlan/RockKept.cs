@@ -44,9 +44,6 @@ public static class RockKept
         set => System.Threading.Volatile.Write(ref at, new Places(Folder, value));
     }
 
-    public static int Refused;
-    public static string LastRefusal;
-
     public struct Print
     {
         ulong a, b;
@@ -103,9 +100,8 @@ public static class RockKept
             if (r.ReadInt32() != Magic) throw new InvalidDataException(path + " ends short");
             return true;
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            Refuse(e);
             if (own) LetGo(path);
             return false;
         }
@@ -142,10 +138,9 @@ public static class RockKept
             else File.Move(part, path);
             LetTheOldestGo(at);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             LetGo(part);
-            Refuse(e);
         }
     }
 
@@ -161,13 +156,7 @@ public static class RockKept
     static void LetGo(string path)
     {
         try { File.Delete(path); }
-        catch (Exception e) { Refuse(e); }
-    }
-
-    static void Refuse(Exception e)
-    {
-        System.Threading.Interlocked.Increment(ref Refused);
-        LastRefusal = e.Message;
+        catch (Exception) { }
     }
 
     public static void Put<T>(this BinaryWriter w, T[] all) where T : unmanaged

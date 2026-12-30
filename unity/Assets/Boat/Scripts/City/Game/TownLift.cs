@@ -84,7 +84,7 @@ public sealed class TownLift : MonoBehaviour
         return at;
     }
 
-    public void Take(ILandCrew s)
+    public void Take(IHere s)
     {
         gone = 0f;
         since = 0f;
@@ -117,7 +117,7 @@ public sealed class TownLift : MonoBehaviour
         gone = Mathf.Min(PlaceLift.Lasts, gone + GameClock.Step);
         Stand();
         Physics.SyncTransforms();
-        if (LandCrew.Mine is { } s && lift.Holds(s.transform.position - was)) s.Carried(basket.position - was);
+        if (Crews.Here is { } s && lift.Holds(s.transform.position - was)) s.Carried(basket.position - was);
     }
 
     void OnDestroy()

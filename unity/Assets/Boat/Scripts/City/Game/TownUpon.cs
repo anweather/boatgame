@@ -160,7 +160,7 @@ public sealed class TownUpon : MonoBehaviour
         foreach (var u in all) if (u.laid != null) u.laid.At(hour);
     }
 
-    public static void Edge(ILandCrew s)
+    public static void Edge(IHere s)
     {
         foreach (var u in all)
         {

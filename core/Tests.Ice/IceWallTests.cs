@@ -215,4 +215,14 @@ public class IceWallTests
         Assert.That(Warmth.WallLine, Is.EqualTo(IceWall.Line));
         Assert.That(Warmth.FromWall(IceWall.Line), Is.EqualTo(0f));
     }
+
+    [Test]
+    public void TheWaterMirrorsItOnlyForAnEyeOverIt()
+    {
+        Vector2 Before(float away) => new(0f, IceWall.Line - away);
+        Assert.That(IceWall.Mirrored(Before(3000f), 2f), Is.True);
+        Assert.That(IceWall.Mirrored(Before(3000f), 0f), Is.False);
+        Assert.That(IceWall.Mirrored(Before(3000f), -1.5f), Is.False, "a diver sees the wall and no mirror, whose place on the water would be the eye itself");
+        Assert.That(IceWall.OverHorizon(Before(3000f), -1.5f), Is.True);
+    }
 }

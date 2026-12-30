@@ -34,7 +34,7 @@ public sealed partial class RopeInPlay
                 if (Crews.Alive(c) && !c.IsOwner && c.Who == whose) return c.Palm(0, out _) - Corner;
             return null;
         }
-        return LandCrew.Mine is { } s ? s.Palm(0, out _) - Corner : null;
+        return Crews.Here is { } s ? s.Palm(0, out _) - Corner : null;
     }
 
     void Lines(float dt, bool near)

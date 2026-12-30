@@ -48,7 +48,7 @@ public sealed class HulkCitiesFirst : ILandFirst
             if (p.wrong.Count > 0) refused.Add($"{p.name}: {p.wrong[0]}{(p.wrong.Count > 1 ? $" and {p.wrong.Count - 1} more" : "")}");
         if (refused.Count > 0) return null;
         var read = new LandRead(city.land);
-        var ground = new FirstGround { land = city.land.worn, streams = new StreamCells(read.toStream, read.overStream) };
+        var ground = new FirstGround { land = city.land.worn, streams = new StreamCells(read.toStream, read.overStream) { runs = city.land.Runs } };
         var plan = HulkTold.Of(city, order);
         var on = new IslandShape(shape.recipe) { worn = ground, beds = new StreetBeds() };
         if (plan.slip != null)

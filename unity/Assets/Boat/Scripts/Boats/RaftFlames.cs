@@ -23,7 +23,7 @@ public sealed class RaftFlames
     {
         root = new GameObject("Raft fires").transform;
         root.SetParent(parent, false);
-        flames = FireParticles.Puffs(root, "Raft flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost, 0.1f, Salt);
+        flames = FireParticles.Puffs(root, "Raft flames", FireOption.For(Village.FlameLook, "ship"), FlamesMost, 0.1f, Salt);
         FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
         FireOption.Masses(flames);
         smoke = FireParticles.Puffs(root, "Raft smoke", FireLooks.Smoke != null ? new Material(FireLooks.Smoke) { hideFlags = HideFlags.DontSave } : null, 300, 2.4f, Salt);

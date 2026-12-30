@@ -42,7 +42,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         Debug.Log("SHORES somebody always knows one, and something lies half way");
         MenuRows.Place(HalfWayRows, true, add =>
         {
-            if (Instance == null || Castaway.Instance == null || !Castaway.Instance.CanSkip || Instance.NextThing() is not { } thing) return;
+            if (Instance == null || !Castaway.MaySkip || Instance.NextThing() is not { } thing) return;
             add($"Sail to what lies half way: {HalfWay.Things[thing.thing]}", () => Instance.SailTo(thing));
         });
     }
@@ -66,7 +66,7 @@ public sealed class SomebodyKnows : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        ShoresKept.Text = book.Text;
+        KeptText.Shores.Text = book.Text;
         Shared.ShoresTold = text =>
         {
             if (!Shared.Keeper) book.Take(text);
@@ -81,13 +81,14 @@ public sealed class SomebodyKnows : MonoBehaviour
             book.Changed();
         };
         KnownHere.Whose = Whose;
+        KnownHere.Board.Signs = key => Isles?.SignsOf(key);
     }
 
     void OnDestroy()
     {
         if (Instance != this) return;
         Instance = null;
-        ShoresKept.Text = null;
+        KeptText.Shores.Text = null;
         Shared.ShoresTold = null;
         Shared.ShoreDone = null;
         KnownHere.Reset();
@@ -101,7 +102,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         return canoe is { stage: ThingMet.Done } && World.Distance(world, World.HomeCentre) < 900f ? RumasCanoe : null;
     }
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     void Update()
     {
@@ -117,10 +118,9 @@ public sealed class SomebodyKnows : MonoBehaviour
             return;
         }
         if (!Shared.Keeper) return;
-        if (ShoresKept.Loaded != null)
+        if (KeptText.Shores.Take(out string loaded))
         {
-            var read = book.Take(ShoresKept.Loaded);
-            ShoresKept.Loaded = null;
+            var read = book.Take(loaded);
             if (read is KnownShores.ReadAs.Newer or KnownShores.ReadAs.WillNotRead) Debug.Log($"SAVE the shores told would not read ({read}): forgotten");
         }
         if (GameClock.Reached(nextLook))
@@ -195,10 +195,10 @@ public sealed class SomebodyKnows : MonoBehaviour
         var given = book.Given();
         var boat = CrewChart.Slowest();
         float hour = theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f, reach = boat == AskBoat.Ship ? ShipReach : RaftReach;
-        bool whales = WhalesSwitch.On;
+        bool whales = WhalesSwitch.On, anotherLand = KnownHere.Board.tellsOfAnotherLand;
         asking = LowWork.Run(() =>
         {
-            var told = isles.Next(isle, been, boat, reach, hour, TalkSettings.Default);
+            var told = isles.Next(isle, been, boat, reach, hour, TalkSettings.Default, anotherLand);
             if (told == null) return (null, null, Vector2.zero, 0f);
             var (thing, at, turn) = isles.Way(told, given, whales);
             return (told, thing, at, turn);

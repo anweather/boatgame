@@ -4,7 +4,7 @@ using UnityEngine;
 // How wet a village is at a moment of the world's clock (-village-weather), for its ground, its thatch and its drips: the rain that has fallen on it walked forward in whole steps from the weather where it stands (WetWeather), with the air as the game's own weather has it there. Whoever comes late works out what everybody sees; plain, so a worker makes it.
 public sealed class VillageWet
 {
-    public const float TroddenHolds = 1.45f, WindFull = 8f, StartsAfter = 3600f;
+    public const float TroddenHolds = 1.45f, StartsAfter = 3600f;
 
     readonly int seed;
     readonly Vector2 at;
@@ -26,7 +26,7 @@ public sealed class VillageWet
         float hour = TalkSettings.Default.HourAt(world, at);
         var here = TalkTowns.Here(seed, at, world, hour, pace, systems);
         float day = Mathf.Clamp01(Mathf.Sin((hour - 6f) / 12f * Mathf.PI));
-        return new WetWeather.Air(here.rain, day * (1f - Mathf.Clamp01(here.sky.overcast)), Mathf.Clamp01(here.ownWind.magnitude / WindFull));
+        return new WetWeather.Air(here.rain, day * (1f - Mathf.Clamp01(here.sky.overcast)), here.ownWind);
     }
 
     static float Drying(float sun, float wind) => PatchRules.Default.Drying(sun, wind);

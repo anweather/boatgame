@@ -11,7 +11,7 @@ using UnityEngine;
 // storm is (a sign), and comes from its bolt's bearing (HeardFrom), the far ones from a broad piece of sky. The thunder is made from numbers (ThunderSound): a rumble for any strike, a crack on top
 // for a near one. A lightning charm's bolt (X24) is called here too (Call): its own path from its
 // cloud to what it struck, its three strokes, its flash and its thunder by the same rule.
-public class Lightning : MonoBehaviour
+public class Lightning : MonoBehaviour, IRemembersTime
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -84,8 +84,17 @@ public class Lightning : MonoBehaviour
     readonly Vector4[] hearts = new Vector4[StormAloft.Hearts];
     static readonly Color Tint = new(0.72f, 0.82f, 1f);
 
+    public void ClockWentBack(double was, double now)
+    {
+        comingTill = double.NegativeInfinity;
+        coming.Clear();
+        called.Clear();
+        seen.Clear();
+    }
+
     void OnEnable()
     {
+        WentBack.Tells(this);
         if (Application.isPlaying)
         {
             Sounds.Ready(ThunderRumble);

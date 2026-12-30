@@ -46,14 +46,10 @@ public class Meteors : MonoBehaviour
         readAhead = System.Threading.Tasks.Task.Run(() =>
         {
             var read = Warmed(Read(folder));
-            var (meteor, meteorLeft) = Compiled(typeof(Meteors).Assembly);
-            var (strike, strikeLeft) = Compiled(typeof(WaveGroup).Assembly);
-            Debug.Log($"METEOR rules read and {meteor + strike} methods of the casts compiled ahead, off the main thread ({meteorLeft + strikeLeft} left to compile at their first call)");
+            Debug.Log("METEOR rules read and one cast of each kind played through, off the main thread");
             return read;
         });
     }
-
-    public static (int ready, int left) Compiled(System.Reflection.Assembly assembly) => MeteorRules.Compiled(assembly);
 
     public static (StrikeSpell spell, StrikeRules rules) Read(string folder) => MeteorRules.Read(folder);
 

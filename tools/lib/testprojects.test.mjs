@@ -70,8 +70,8 @@ test('the module projects T141 narrowed hold only their own module and what the 
   const beyond = Object.fromEntries(extras(base).map((e) => [e.module, e.extra.map((m) => m.module).sort()]));
   assert.deepEqual(beyond.patches, []);
   assert.deepEqual(beyond.save, []);
-  assert.deepEqual(beyond.landplan, ['citykindfaces', 'fire', 'islandmaker', 'kit', 'light', 'materials', 'wing']);
-  assert.deepEqual(beyond.sky, ['chances', 'citykindfaces', 'editor', 'fire', 'frame', 'islandmaker', 'kit', 'landplan', 'leaves', 'materials', 'paths', 'planfaces', 'save', 'sea', 'wing']);
+  assert.deepEqual(beyond.landplan, ['citykindfaces', 'fire', 'islandmaker', 'kit', 'light', 'materials']);
+  assert.deepEqual(beyond.sky, ['chances', 'citykindfaces', 'editor', 'fire', 'frame', 'islandmaker', 'kit', 'landplan', 'leaves', 'materials', 'paths', 'planfaces', 'save', 'sea']);
 });
 
 test('a module a project stands in for (R40) is not compiled nor followed, and its row says Why', () => {

@@ -50,6 +50,9 @@ public sealed class BoatGear
     Transform hatchCover;
     Vector3 hatchShut, hatchOpen;
 
+    BoatRailPeg railPeg;
+    public BoatRailPeg RailPeg => railPeg ??= new BoatRailPeg(boat);
+
     public bool Battened => boat.Bilge != null && boat.Bilge.Battened;
 
     internal void AskBatten()
@@ -166,7 +169,11 @@ public sealed class BoatGear
         if (tillerVisual != null) tillerVisual.localRotation = Quaternion.Euler(0f, -boat.Rudder.angle, 0f);
     }
 
-    internal void ShowPainter() => lines.ShowPainter();
+    internal void ShowPainter()
+    {
+        lines.ShowPainter();
+        RailPeg.Show();
+    }
 
     internal void ShowAnchor() => lines.ShowAnchor();
 

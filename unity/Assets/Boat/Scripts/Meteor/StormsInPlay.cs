@@ -36,9 +36,13 @@ public static class StormsInPlay
         return way;
     }
 
-    public sealed class Drifts<T>
+    public sealed class Drifts<T> : IRemembersTime
     {
         readonly Dictionary<T, Queue<(double t, Vector3 at)>> track = new();
+
+        public Drifts() => WentBack.Tells(this);
+
+        public void ClockWentBack(double was, double now) => track.Clear();
 
         public void Keep(T boat, double now, Vector3 at)
         {

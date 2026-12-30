@@ -145,9 +145,10 @@ public static class Voices
         if (voice == null) return;
         Loops.Remove(voice);
         asleep.Remove(voice);
+        bool itsOwn = LoopsHeld.Gave(voice);
         LoopsHeld.Leaves(voice);
         if (voice.source == null) return;
-        Dropped(voice.source.clip);
+        Dropped(voice.source.clip, itsOwn);
         Object.Destroy(voice.source.gameObject);
     }
 
@@ -156,13 +157,12 @@ public static class Voices
         var clip = voice.source.clip;
         voice.source.Stop();
         voice.source.clip = null;
-        if (endless.ContainsKey(clip)) Dropped(clip);
-        else Object.Destroy(clip);
+        Dropped(clip, true);
     }
 
-    static void Dropped(AudioClip clip)
+    static void Dropped(AudioClip clip, bool itsOwn)
     {
-        if (clip is null || !endless.Remove(clip)) return;
+        if (clip is null || !(endless.Remove(clip) | itsOwn)) return;
         data.Remove(clip);
         if (clip != null) Object.Destroy(clip);
     }
@@ -280,7 +280,7 @@ public static class Voices
                 if (sleep.Asleep && sleep.For > LetsGoAfter && LoopsHeld.LetsGo(v))
                 {
                     v.source.clip = null;
-                    Dropped(clip);
+                    Dropped(clip, true);
                 }
                 continue;
             }

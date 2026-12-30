@@ -68,7 +68,7 @@ public sealed class TownChair : MonoBehaviour
         Hang(chair.At(GameClock.World));
         if (!was.Moves && !hung.Moves) return;
         Physics.SyncTransforms();
-        if (LandCrew.Mine is not { } s || s.Aboard) return;
+        if (Crews.Here is not { } s || s.Aboard) return;
         var feet = s.transform.position - transform.position;
         if (chair.Holds(was, feet)) s.Carried(PlaceChair.Borne(was, hung, feet));
     }

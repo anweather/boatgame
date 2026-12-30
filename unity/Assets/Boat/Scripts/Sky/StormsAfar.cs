@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km (90 by day, when a white top is seen farther), the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from. A thundercloud that grows of itself in the weather's air (WeatherCells.Cell, the one a new world begins with far off among them) is one of them. The last of the few fades as another comes to look as large (KeepsItsPlace), so none is there in one picture and gone in the next as one flies. The great storm that ruins the village (RuiningStorm) is one of them too and never left out for want of room, for its towers over the sea are a sign it gives; from afar it stands larger with -storm-on-the-sea, and is down to its true width before it is near (RuinWide); as its wall comes near it leaves the sky to the storm in rings the weather's map has of it.
+// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km (90 by day, when a white top is seen farther), the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has, and the number its lumps and shoulders are made from, which is its own and not its place's in this list, or it would turn as another came nearer), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from. A thundercloud that grows of itself in the weather's air (WeatherCells.Cell, the one a new world begins with far off among them) is one of them. The last of the few fades as another comes to look as large (KeepsItsPlace), so none is there in one picture and gone in the next as one flies. The great storm that ruins the village (RuiningStorm) is one of them too and never left out for want of room, for its towers over the sea are a sign it gives; from afar it stands larger with -storm-on-the-sea, and is down to its true width before it is near (RuinWide); as its wall comes near it leaves the sky to the storm in rings the weather's map has of it.
 public static class StormsAfar
 {
     public const int Most = 6;
@@ -41,7 +41,7 @@ public static class StormsAfar
 
     public static float SizeOf(float radius) => Mathf.Sqrt(Mathf.InverseLerp(Storms.LeastRadius, Storms.MostRadius, radius));
 
-    public static Storms.Disc OfCell(WeatherCells.Cell cell) => new() { at = cell.at, size = SizeOf(cell.radius * CellCore), towers = cell.fate ? cell.intensity : 0f, storm = cell.storm * cell.intensity };
+    public static Storms.Disc OfCell(WeatherCells.Cell cell) => new() { at = cell.at, size = SizeOf(cell.radius * CellCore), towers = cell.fate ? cell.intensity : 0f, storm = cell.storm * cell.intensity, key = cell.key };
 
     static void NearestFirst(Vector2 eye, Vector4[] storms, Vector4[] life, int count)
     {
@@ -51,7 +51,9 @@ public static class StormsAfar
 
     public static float Stands(Storms.Disc disc) => Mathf.Max(disc.storm, Storms.Tower(disc.size) ? disc.towers : 0f);
 
-    public static Vector4 Life(Storms.Disc disc) => new(Mathf.Max(disc.towers, disc.storm), disc.storm, Mathf.Clamp01(Mathf.Max(2f * disc.storm, 2f * disc.towers - 1f)), 0f);
+    public static Vector4 Life(Storms.Disc disc) => new(Mathf.Max(disc.towers, disc.storm), disc.storm, Mathf.Clamp01(Mathf.Max(2f * disc.storm, 2f * disc.towers - 1f)), Seeded.Unit(disc.key, FormSalt));
+
+    const int FormSalt = 538;
 
     public static float RuinWide(float away) => Mathf.Lerp(1f, RuinWider, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(RuinTrueWithin, RuinWiderFrom, away)));
 

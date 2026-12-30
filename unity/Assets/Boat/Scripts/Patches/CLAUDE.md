@@ -67,7 +67,8 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 
 ## Wet from the sea and the rain, dried by sun and wind (X13)
 
-- **`PatchWeather(set)`**, on the host, one a thing: `Step(rain, sun, wind)` is one patches step. Rain (0 to 1) wets
+- **`PatchWeather(set)`**, on the host, one a thing: `Step(air)` is one patches step in a `PatchAir`: the rain and the sun from 0 to 1, the wind as the sea's own
+  vector in m/s, never a share (#1721). Rain (0 to 1) wets
   the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, or every one over them burnt through or broken: B466; which
   patches cover which is worked out once, and `Reshelter`, at the start of each step and of the fire's rain, looks again only
   at the patches that cover another, 7,931 of the ship's 15,708, and counts what still covers each; a load that makes them
@@ -91,7 +92,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 
 ## What starts a fire and what puts it out (X14)
 
-- **`PatchFire(weather)`**, on the host; `Step(rain, sun, wind)` in place of the weather's. Starters, each by the
+- **`PatchFire(weather)`**, on the host; `Step(air)` in place of the weather's. Starters, each by the
   file's numbers: `HoldFlame(i)` each step a torch or lantern is held to patch `i` (`torchHeat` a second);
   `DropLantern(at)` (`lanternHeat` at once over `lanternReach`, its oil burning `lanternBurns` s at `lanternPool`);
   `Strike(at)` (`strikeHeat` over `strikeReach`: B290 calls it where the bolt lands, the masthead); the cooking fire,

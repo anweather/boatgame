@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The settlements visited and the names learned on the chart (H10): huts for a village and more within a ring for a city, and each name lettered in strokes under its place, left out where it would fall over another or the border.
-internal static class ChartLettering
+public static class ChartLettering
 {
     static readonly Dictionary<char, string> Letters = new()
     {
@@ -34,7 +34,7 @@ internal static class ChartLettering
         ['Z'] = "00400646",
     };
 
-    public static void Places(Chart chart, ChartCanvas cv, System.Func<float, float> PX, System.Func<float, float> PY, List<SheetBox> boxes)
+    internal static void Places(Chart chart, ChartCanvas cv, System.Func<float, float> PX, System.Func<float, float> PY, List<SheetBox> boxes)
     {
         int g = cv.look.glyph;
         foreach (var p in chart.visited.Values)
@@ -58,7 +58,7 @@ internal static class ChartLettering
         }
     }
 
-    public static void Names(Chart chart, ChartCanvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, Dictionary<long, float> grown)
+    internal static void Names(Chart chart, ChartCanvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, Dictionary<long, float> grown)
     {
         var taken = new List<SheetBox>();
         int size = cv.look.letter;
@@ -76,6 +76,21 @@ internal static class ChartLettering
             float below = Mathf.Max(island.width * 0.5f * grown[island.key] / mpp, 3f) + size * 0.6f;
             Label(cv, chart.NameOf(island).ToUpperInvariant(), PX(island.x), PY(island.y) + below, size, taken, false);
         }
+    }
+
+    public const float LetterWide = 5.2f, LetterHigh = 6f;
+
+    public static List<(Vector2 from, Vector2 to)> StrokesOf(string text)
+    {
+        var all = new List<(Vector2, Vector2)>();
+        for (int c = 0; c < text.Length; c++)
+        {
+            if (!Letters.TryGetValue(char.ToUpperInvariant(text[c]), out var strokes)) continue;
+            Vector2 At(string stroke, int k) => new(c * LetterWide + stroke[k] - '0', LetterHigh - stroke[k + 1] + '0');
+            foreach (var stroke in strokes.Split(' '))
+                for (int k = 2; k + 1 < stroke.Length; k += 2) all.Add((At(stroke, k - 2), At(stroke, k)));
+        }
+        return all;
     }
 
     static void Label(ChartCanvas cv, string text, float x, float y, int size, List<SheetBox> taken, bool red)

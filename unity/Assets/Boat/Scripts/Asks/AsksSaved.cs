@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the yard and the village's gift; version 5 the coins aboard the trade ship between home and the ship's city, the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up. Version 6 adds the board of every other village that is open (its day; its asks are written as home's are, each known by its giver) and at which board a thing lies given; a text without it has that village's board laid anew.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the yard and the village's gift; version 5 the coins aboard the trade ship between home and the ship's city, the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up. Version 6 adds the board of every other village that is open (its day; its asks are written as home's are, each known by its giver) and at which board a thing lies given; a text without it has that village's board laid anew. An ask that names the place it sends the crew to has that place, and what is wondered about it, last on its line, and an older reader passes it by.
 public static class AsksSaved
 {
     public const int Version = 6;
@@ -85,6 +85,7 @@ public static class AsksSaved
             if (asks.raft.steps[k] != RaftHeld.No) Line(sb, "raft").And(k).And((int)asks.raft.steps[k]).Append(k == RaftEarned.Lamp && asks.raft.lampFound ? Found : "").Append('\n');
         if (asks.shore.today != NextShore.None) Line(sb, "shore").And(asks.shore.today).Append('\n');
         foreach (var s in asks.shore.sent) Line(sb, "sent").And(s.Key).And(s.Value).Append('\n');
+        foreach (var q in asks.questions) Line(sb, "question").And(q.Key).And(Word(q.Value)).Append('\n');
         foreach (var l in asks.raft.landings) Line(sb, "landed").And(l.Key).And(l.Value).Append('\n');
         if (toAFriend)
             foreach (var s in asks.stalls)
@@ -128,7 +129,9 @@ public static class AsksSaved
     {
         Line(sb, "ask").And(kept).And(Word(a.id)).And(Word(a.archetype)).And(a.giver).And((int)a.state).And(D(a.offered)).And(D(a.until))
             .And(a.inOrder ? 1 : 0).And(a.onDelivery ? 1 : 0).And(a.reward.coins).And(a.reward.standing).And(a.standingGot).And(a.standingThere)
-            .And(Word(asks.TakerOf(a))).And(Word(a.by)).And(Word(a.reward.unlock)).And(Word(a.words)).And(D(a.lasts)).Append('\n');
+            .And(Word(asks.TakerOf(a))).And(Word(a.by)).And(Word(a.reward.unlock)).And(Word(a.words)).And(D(a.lasts));
+        if (a.sends != Ask.Nowhere) sb.And(a.sends).And(Word(a.wonder));
+        sb.Append('\n');
         foreach (var s in a.steps) Line(sb, "step").And((int)s.kind).And(Word(s.what)).And(s.where).And(s.need).And(s.done).Append('\n');
         foreach (var g in a.reward.goods) Line(sb, "pays").And(g.Value).And(Word(g.Key)).Append('\n');
     }
@@ -226,6 +229,9 @@ public static class AsksSaved
                     case "sent":
                         asks.shore.sent[I(w[1])] = I(w[2]);
                         break;
+                    case "question":
+                        asks.questions[I(w[1])] = Unword(w[2]);
+                        break;
                     case "landed":
                         asks.raft.landings[I(w[1])] = I(w[2]);
                         break;
@@ -302,6 +308,8 @@ public static class AsksSaved
         ask.reward.standing = I(w[11]);
         ask.reward.unlock = Unword(w[16]);
         if (w.Length > 18) ask.lasts = D(w[18]);
+        if (w.Length > 19) ask.sends = I(w[19]);
+        if (w.Length > 20) ask.wonder = Unword(w[20]);
         return ask;
     }
 }
