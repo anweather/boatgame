@@ -1,7 +1,7 @@
 {
     "name": "Boat.Menu",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Climate", "Boat.Faces", "Boat.Chances", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Sea", "Boat.Ice", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Player", "Boat.Patches", "Boat.Chart", "Boat.IslandMaker", "Boat.City", "Boat.CityScene", "Boat.BoatPlan", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Boat.Wing", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Climate", "Boat.Faces", "Boat.Chances", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Sea", "Boat.Ice", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Player", "Boat.Patches", "Boat.Chart", "Boat.IslandMaker", "Boat.City", "Boat.CityScene", "Boat.BoatPlan", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Boat.Wing", "Boat.Doors", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

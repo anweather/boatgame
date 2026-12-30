@@ -1,4 +1,4 @@
-// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the first spare no one owns alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. The ship is laid at her mooring off the dock's head (LayShip, the Debug page's "A ship by the dock"; B282): a pile in water deep enough under her keel at the lowest sea wherever she swings on a rope from it (OwnRaftPlan.ShipMooring), made when she is first laid; one reaches her from the dock by swimming out and climbing her side. A save names the pile as TiedToHerMooring; a ship loaded tied with no one aboard rests on the water where she was saved (Boat.Settle) until someone boards her or casts her off, as a raft at the berth does. For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, and the dock post it is tied to (B226).
+// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the raft of whoever struck it, from wherever it was left with nobody aboard, or, for one who has none, the first spare no one owns, never another's (OwnRaftBook.BroughtTo), alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. The ship is laid at her mooring off the dock's head (LayShip, the Debug page's "A ship by the dock"; B282): a pile in water deep enough under her keel at the lowest sea wherever she swings on a rope from it (OwnRaftPlan.ShipMooring), made when she is first laid; one reaches her from the dock by swimming out and climbing her side. A save names the pile as TiedToHerMooring; a ship loaded tied with no one aboard rests on the water where she was saved (Boat.Settle) until someone boards her or casts her off, as a raft at the berth does. For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, whom the host tells everybody (NetWorld), and the dock post it is tied to (B226).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -253,23 +253,32 @@ public class OwnRafts : MonoBehaviour
         return null;
     }
 
-    public Boat Strike()
+    public static string KeyOf(int player)
+    {
+        foreach (var o in Crews.Shared)
+            if (Crews.Alive(o) && o.IsSpawned && o.Who == player) return o.Key;
+        return player == Shared.Me ? MyKey : null;
+    }
+
+    static bool LeftAlone(Boat raft) => raft != null && !raft.Stowed && raft.Crew.Count == 0 && raft.LashedTo == null && raft.Lashing.Lashed.Count == 0 && BoatRope.RopedTo(raft) == null;
+
+    public Boat Strike(string who)
     {
         if (AtBerth() != null) return null;
-        int i = -1;
-        for (int k = 0; k < rafts.Length && i < 0; k++)
-            if (rafts[k] != null && rafts[k].Stowed && !rafts[k].remote && Book.OwnerOf(k) == null) i = k;
+        int i = Book.BroughtTo(who, k => rafts[k] != null && rafts[k].Stowed && !rafts[k].remote, k => LeftAlone(rafts[k]));
         if (i < 0)
         {
-            Debug.Log("OWN RAFT none left to bring to the berth");
+            Debug.Log(Book.Of(who) >= 0 ? $"OWN RAFT {Book.Of(who) + 1} of {who} has somebody aboard or is made fast to another boat: not brought" : "OWN RAFT none left to bring to the berth");
             return null;
         }
         var raft = rafts[i];
         if (!Berth(raft, out var at, out var turned, out var post)) return null;
+        if (raft.remote) Peers.Net.TakeBoatBack(raft.transform);
+        if (raft.remote) return null;
         raft.Afloat.LayAt(at, turned);
         if (post != null) raft.Afloat.ShowTie(post, (post.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude + 0.3f);
         raft.Afloat.Settle();
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} brought to the berth at ({1:0.0}, {2:0.0}), tied to post {3}", i + 1, at.x, at.z, post != null ? post.Index : -1));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} brought to the berth at ({1:0.0}, {2:0.0}), tied to post {3}, for {4}", i + 1, at.x, at.z, post != null ? post.Index : -1, who));
         return raft;
     }
 

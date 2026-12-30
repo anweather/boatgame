@@ -62,6 +62,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<int> canoeHave = new();
     readonly NetworkVariable<double> canoeLogsAt = new(double.NaN);
     readonly NetworkVariable<double> canoeLumpsAt = new(double.NaN);
+    readonly NetworkVariable<Unity.Collections.FixedString512Bytes> raftOwners = new();
+    Unity.Collections.FixedString512Bytes raftOwnersHeard;
+    readonly ToldOnce raftOwnersTold = new();
 
     NetworkList<ForceNetworkSerializeByMemcpy<LooseShared>> loose;
     NetworkList<ForceNetworkSerializeByMemcpy<FlaxPull>> pulls;
@@ -165,6 +168,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void HensText(string text) => HensTextRpc(text);
     public void AlongText(string text) => AlongTextRpc(text);
     public void LastBoatText(string text) => LastBoatTextRpc(text);
+    public void AshoreText(string text) => AshoreTextRpc(TextPacked.Pack(text));
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -200,10 +204,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void TradeDeedRpc(string deed, RpcParams rpc = default) => Shared.TradeAsked?.Invoke((int)rpc.Receive.SenderClientId, deed);
 
     [Rpc(SendTo.Server)]
-    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorAsked(city, doorway, open, under);
+    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => CityDoorsTold.Asked(city, doorway, open, under);
 
     [Rpc(SendTo.NotServer)]
-    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorShown(city, doorway, open, under);
+    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => CityDoorsTold.Kept.Shown(city, doorway, open, under);
 
     [Rpc(SendTo.Server)]
     public void StrikeRpc(double stamp, RpcParams rpc = default)
@@ -326,6 +330,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void LastBoatTextRpc(string text) => Shared.LateBoat.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void AshoreTextRpc(byte[] told) => AnimalsAtHand.AsTold(TextPacked.Open(told));
 
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
@@ -589,6 +596,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
         islandsTold.Joined();
+        raftOwnersTold.Joined();
+        if (!IsServer) CityDoorsTold.Kept.AnotherWorld();
+        if (!IsServer) AnimalsAtHand.AsTold("");
         if (!IsServer) StartCoroutine(JoiningPlanned());
         if (!IsServer) IceAskRpc();
     }
@@ -656,6 +666,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.Server)]
     void IceAskRpc(RpcParams rpc = default)
     {
+        AshoreText(AnimalsAtHand.Kept);
         string text = IceBreaks.Text();
         Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
         string bergs = Icebergs.Afloat();
@@ -723,6 +734,19 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         SharePulls();
     }
 
+    void ShareRaftOwners()
+    {
+        if (OwnRafts.Instance == null) return;
+        Unity.Collections.FixedString512Bytes now = OwnRafts.Instance.Book.Text;
+        if (!raftOwners.Value.Equals(now)) raftOwners.Value = now;
+    }
+
+    void FollowRaftOwners()
+    {
+        if (OwnRafts.Instance == null || raftOwners.Value.Length == 0 || !raftOwnersTold.New(!raftOwners.Value.Equals(raftOwnersHeard))) return;
+        OwnRafts.Instance.Book.Hears((raftOwnersHeard = raftOwners.Value).ToString());
+    }
+
     void SharePulls()
     {
         bool pulled = pulls.Count == Flax.Pulls.Count;
@@ -754,7 +778,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
-        Shared.TellKeptAgain();
+        CityDoorsTold.TellKeptAgain();
         var sky = theSky.InScene;
         var sea = theSea.InScene;
         var cast = Castaway.Instance;
@@ -776,6 +800,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             }
             ShareLoose();
             ShareHeaps();
+            ShareRaftOwners();
             var loom = Loom.Instance;
             if (loom != null)
             {
@@ -834,6 +859,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         FollowLoose();
+        FollowRaftOwners();
         if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps.Count, heapAt);
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);

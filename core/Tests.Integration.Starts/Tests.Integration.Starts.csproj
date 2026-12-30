@@ -25,5 +25,6 @@
     <BoatModule Include="wing" />
     <BoatModule Include="dark" />
     <BoatModule Include="games" />
+    <BoatModule Include="doors" />
   </ItemGroup>
 </Project>

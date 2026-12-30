@@ -1,12 +1,16 @@
 using UnityEngine;
 
-// The old dog brings back what was thrown (#1782, -between-two): when he lies about and something small comes to rest near him, he gets up, goes to it, takes it in his mouth, carries it to whoever threw it, and stands there with it until a hand has taken it or he is tired of waiting; then he lays it down and goes back to where he lay. Whoever keeps the things puts it in his mouth and takes it out; here is only his walk and where his mouth is. The machine of whoever threw it says so to all with its moment (Thrown), for each machine sees a thing roll out a little otherwise, and one whose player is far off does not see it at all: then one dog went and the other lay.
+// The old dog brings back what was thrown (#1782, -between-two): when he lies about and something small comes to rest near him, he gets up, goes to it, takes it in his mouth, carries it to whoever threw it, and stands there with it until a hand has taken it or he is tired of waiting; then he lays it down and goes back to where he lay. Whoever keeps the things puts it in his mouth and takes it out; here is only his walk and where his mouth is. The machine of whoever threw it says so to all with its moment (Thrown), for each machine sees a thing roll out a little otherwise, and one whose player is far off does not see it at all: then one dog went and the other lay. While he is under way the host tells it again with the moment it began (FetchNow), so whoever joins in the middle of it sees him where he is; one he was on in one's own world is over in a friend's.
 public sealed partial class VillageBeasts
 {
     public const float FetchesWithin = 26f, PicksUp = 1.6f, WaitsWith = 14f, TrotsAt = 1.5f, MouthAhead = 0.52f, MouthHigh = 0.44f;
     const string ToIt = "something was thrown", Back = "bringing it back";
 
+    public const float SameThrow = 1f;
+
     float picked, tired;
+    Thrown thrown;
+    BeastDay fetching;
 
     public readonly struct Thrown
     {
@@ -28,9 +32,17 @@ public sealed partial class VillageBeasts
 
     public bool Fetches(in Thrown one, float t)
     {
-        if (!Fetches(one.at, one.thrower, t)) return false;
-        Fetching = one.thing;
+        if (fetching != null && dog.errand == fetching && thrown.thing == one.thing && Mathf.Abs(dog.errandFrom - t) < SameThrow || !Fetches(one.at, one.thrower, t)) return false;
+        (Fetching, thrown, fetching) = (one.thing, one, dog.errand);
         return true;
+    }
+
+    public (Thrown one, float from)? FetchNow(float t) => fetching != null && dog.errand == fetching && dog.Away(t) ? (thrown, dog.errandFrom) : null;
+
+    void FetchesNoMore()
+    {
+        if (fetching != null && dog.errand == fetching) dog.errand = null;
+        fetching = null;
     }
 
     public bool Fetches(Vector2 at, Vector2 thrower, float t)

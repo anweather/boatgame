@@ -17,6 +17,7 @@
 #   dark     the dark places (-dark-places): the light laid once into a cave, a hold or a shut room, the eye that opens to it, lamps in hands, the sun's beam; using only world and the air's shaders
 #   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
 #            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
+#   doors    a city's and a town's doors as friends tell each other of them (brief 603, out of the faces, which were full): what is kept while nobody holds that city's doors here, and forgotten in another world; using world and faces
 #   between  a thing two players may both hold, hand over and throw to each other (#1782): its rule, who keeps it, what is asked and told; knowing nothing of what it is used for
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
@@ -102,6 +103,7 @@ module chances  uses world
 module frame    uses world
 module faces    uses world
 module wing     uses world
+module doors    uses world faces
 module between  uses world
 module dark     uses world air
 module chemistry uses
@@ -145,13 +147,13 @@ module life     uses world faces frame chances leaves climate landplan sky air f
 module boats    uses world faces people frame chances light fire climate landplan save sky air far sea ice look land patches boatplan materials kit dark
 module ship     uses world faces landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world faces chances climate landplan save sky air far sea ice look land boats patches strike boatplan materials
-module city     uses world faces frame light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches games wing dark
+module city     uses world faces frame light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches games wing dark doors
 module player   uses world faces frame chances climate people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces wing
 module castlelived uses world faces people talk look sky land city castletown castleinworld
 module trade    uses world faces people landplan goals asks sky land islandmaker boats talk city materials kit
 module sound    uses world faces goals climate landplan sky air far sea land life boats ship player patches boatplan wing
-module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu wing
-module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan wing
+module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu wing doors
+module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan wing doors
 module measure  uses *
 module betweenshown uses world faces fire landplan sea land kit between
 module crossing uses world faces frame landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
@@ -172,6 +174,7 @@ assembly Boat.Chances      Scripts/Chances/       chances
 assembly Boat.Frame        Scripts/Frame/         frame
 assembly Boat.Faces        Scripts/Faces/         faces
 assembly Boat.Wing         Scripts/Wing/          wing
+assembly Boat.Doors        Scripts/Doors/         doors
 assembly Boat.Between      Scripts/Between/       between
 assembly Boat.Dark         Scripts/Dark/          dark
 assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
@@ -351,6 +354,7 @@ Scripts/Leaves/                    leaves
 Scripts/Light/                     light
 Scripts/Fire/                      fire
 Scripts/Wing/                      wing
+Scripts/Doors/                     doors
 Scripts/Between/                   between
 Scripts/Dark/                      dark
 Scripts/Climate/                   climate

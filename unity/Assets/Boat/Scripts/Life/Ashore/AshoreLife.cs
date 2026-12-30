@@ -93,6 +93,24 @@ public sealed class AshoreLife : IRemembersTime
         return null;
     }
 
+    public void Anew(IEnumerable<AshoreTold> told)
+    {
+        held.Clear();
+        foreach (var h in herds)
+            if (h is WalkingHerd geese) geese.eggs = geese.laid;
+        foreach (var one in told) Told(one);
+    }
+
+    public void Becomes(int was, int now, AshoreTrack crew)
+    {
+        (was, now) = (AshoreTrack.Seat(was), AshoreTrack.Seat(now));
+        if (was == now) return;
+        foreach (var by in held)
+            if (by.who == was) by.who = now;
+            else if (by.Holds) by.LetGo(crew.Newest / (double)AshoreTrack.PerSecond, crew.At(crew.Newest, by.who, out var at) ? at : herds[by.herd].home);
+        crew.Becomes(was, now);
+    }
+
     public const float NestWithin = 1.3f;
 
     public void LetGoOfTheGone(in AshoreNow now, AshoreTrack crew)

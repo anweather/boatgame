@@ -590,6 +590,35 @@ public class VillageBeastsTests
         CollectionAssert.IsEmpty(v.fetches);
     }
 
+    [TestCase(3f)]
+    [TestCase(12f)]
+    [TestCase(20f)]
+    public void WhoJoinsInTheMiddleOfAFetchSeesTheDogWhereEverybodySeesHim(float into)
+    {
+        VillageBeasts host = Made(), late = Made();
+        float t0 = 9f * Hour, now = t0 + into;
+        var lies = Flat(host.dogLies);
+        Assert.IsNull(host.FetchNow(t0));
+        Assert.IsTrue(host.Fetches(new VillageBeasts.Thrown(137, lies - plan.site.toSea * 6f, lies - plan.site.toSea * 13f), t0));
+        Assert.IsTrue(late.Fetches(new VillageBeasts.Thrown(9, lies - plan.site.toSea * 4f, lies - plan.site.toSea * 9f), t0 - 5f), "one in the friend's own world");
+        late.Becomes(0, 1, now, 0.0);
+        Assert.IsNull(late.FetchNow(now), "is over in the host's");
+        var (one, from) = host.FetchNow(now).Value;
+        var heard = new VillageBeasts.Thrown(one.thing, one.at, one.East, one.North);
+        Assert.IsTrue(late.Fetches(heard, from + 0.01f));
+        Assert.IsFalse(late.Fetches(heard, from - 0.02f), "told again, nothing changes");
+        Assert.IsFalse(host.Fetches(heard, from - 0.02f), "nor for the host, who hears it too");
+        Assert.AreEqual(137, late.Fetching);
+        int carried = 0;
+        for (float t = now; t < t0 + 120f; t += 0.1f)
+        {
+            Assert.Less((Pose(host, host.dog, t).at - Pose(late, late.dog, t).at).magnitude, 0.05f, $"{t - t0:0.0} s on");
+            if (host.HasInHisMouth(t) is { } && late.HasInHisMouth(t) is { }) carried++;
+        }
+        Assert.Greater(carried, 100);
+        Assert.IsNull(host.FetchNow(host.dog.errandTo + 1f), "and told no more once he is back");
+    }
+
     [Test]
     public void TheAnimalsAtHomeLiveOnForAFriendWhoStaysWhileTheHostSails()
     {

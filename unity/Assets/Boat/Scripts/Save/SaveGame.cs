@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 53;
+    public const int Version = 54;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";

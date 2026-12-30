@@ -808,7 +808,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   `Door: bar` when barred) and stays shut; from inside a locked door opens, so nobody is shut in. Proposed lock rules,
   C62's (`Talk/CityDoors`), unchanged.
 - **Two players:** the host decides. A crew member's push goes to it (`Shared.Send.Door`, `NetWorld.DoorRpc`) and every
-  other machine is told (`DoorSwung`, through `Shared.Doors`, the world's port); the people's day is the same on every
+  other machine is told (`DoorSwung`, through `CityDoorsTold.Held`, the world's port); the people's day is the same on every
   machine from the seed and the shared clock. `CITY DOORS` every 10 s of world time: the doorways' states and a hash.
 - **Furnished rooms, drawn only where seen** (the owner, on C64: "cull stuff that's obscured by the edges of a
   doorway"): each piece of each walled room is its own mesh, in the indoor shade of its distance from the nearest
@@ -892,7 +892,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   city is let go: `CityScene.LetGo` destroys every mesh made under it (`CityWeighed.LetGo`; the engine's primitives
   kept), then its object goes with its streets, buildings, signs, furniture, lamps, smoke, people (`CityPeople` destroys
   its meshes and materials and ends the crowd: `ICityPeople.End`; a crowd still being made for a city let go is never
-  shown), doors and rooms (`IndoorLight.None`, `Shared.Doors` cleared). One city at a time.
+  shown), doors and rooms (`IndoorLight.None`, `CityDoorsTold.Held` cleared). One city at a time.
 - **Drawn with its island (F44):** the city is drawn only once it is laid and only while its island itself is shown
   (`CitiesInWorld.DrawnAsItsIsland`: every renderer under the city but the smoke's kept from drawing,
   `forceRenderingOff`, as `Islands` hides an island's own parts; looked again whenever its hierarchy grows while
@@ -1044,8 +1044,8 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   at the quay is the host's: `CityBoats.LayRaft` lays it on the host alone and ends with the boat's jump, so a joiner's
   copy snaps with it (B423, `CityBoatsTests`).
   **Since C80** a push names its city too (`CityScene.Centre`, `Shared.Send.Door(city, ...)`): a machine whose doors
-  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`Faces/KeptDoors`, plain:
-  the last swing of a doorway by its city, `KeptDoorsTests`; `Shared.DoorsKept`, `Shared.DoorAsked`, `DoorShown`), the
+  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`Doors/KeptDoors`, plain:
+  the last swing of a doorway by its city, `KeptDoorsTests`; `CityDoorsTold.Kept`, `CityDoorsTold.Asked`, `Kept.Shown`), the
   host tells the other machines as it would, and once that city's doors are made there it takes them
   (`CityIndoorsShown.TakeKept`, `CITY DOOR n open, as swung while ...`), so a joiner's push reaches a host who is
   elsewhere and holds until the day next changes that door, as any hand's swing. `make/net.mjs <folder> 620 local
@@ -1055,7 +1055,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   Since B453 the host tells every swing its laid city holds again every 5 s (`CityIndoorsShown.SwungToldAgainEvery`,
   taken quietly where it changes nothing, `CityIndoors.HeldAs`), so one who joins late, or lays the city again after
   sailing off, has the host's held doors within seconds; and a machine that lets its city go keeps its swings by the city
-  in `Shared.DoorsKept` and takes them back when it lays it again. `make/net.mjs <folder> 260 local citylate`
+  in `CityDoorsTold.Kept` and takes them back when it lays it again. `make/net.mjs <folder> 260 local citylate`
   (`Net/Runs/NetCityLateTest`, the city's own scene): the host pushes five home doors alone, the joiner joins 2 minutes
   later, and the two machines' `CITY DOORS` hashes must agree from 6 s after the joiner's doors are made
   (`reports.doorsAgreeFrom`); `... 700 local cityawayjoiner` is cityaway with the joiner carried off instead

@@ -309,6 +309,7 @@ public sealed class BeastsDrawn
         told.RemoveAll(one => one.deed == Loosed);
         if (!Shared.Keeper || !Shared.Together || !GameClock.Reached(nextLoose)) return;
         nextLoose = GameClock.Next(TellsEvery);
+        if (home.FetchNow(t) is { } fetch) Say(fetch.one, world - (t - fetch.from));
         foreach (var one in home.LooseNow(t)) Shared.Send.AnimalHand(Place, Mathf.RoundToInt(one.faces * Mathf.Rad2Deg), one.which, Loosed, false, Shared.Me, one.at, world - (t - one.t));
     }
 

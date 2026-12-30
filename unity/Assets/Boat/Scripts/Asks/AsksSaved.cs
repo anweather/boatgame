@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the yard and the village's gift; version 5 the coins aboard the trade ship between home and the ship's city, the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up. Version 6 adds the board of every other village that is open (its day; its asks are written as home's are, each known by its giver) and at which board a thing lies given; a text without it has that village's board laid anew. An ask that names the place it sends the crew to has that place, and what is wondered about it, last on its line, and an older reader passes it by.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so (but a yard in another city than this world's is this world's yard, with all that was paid there and how its people think of the crew, and in a world with no yard it alone is passed by), and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the yard and the village's gift; version 5 the coins aboard the trade ship between home and the ship's city, the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up. Version 6 adds the board of every other village that is open (its day; its asks are written as home's are, each known by its giver) and at which board a thing lies given; a text without it has that village's board laid anew. An ask that names the place it sends the crew to has that place, and what is wondered about it, last on its line, and an older reader passes it by.
 public static class AsksSaved
 {
     public const int Version = 6;
@@ -148,6 +148,9 @@ public static class AsksSaved
             if (I(head[1]) > Version) return Read.Newer;
             Hoard open = null;
             Ask ask = null;
+            Shipyard yardsHere = asks.yard, yard = yardsHere;
+            int yardWas = YardIn(lines);
+            int Now(string place) => yardsHere != null && I(place) == yardWas ? yardsHere.city : I(place);
             for (int n = 1; n < lines.Length; n++)
             {
                 if (lines[n].Length == 0) continue;
@@ -160,13 +163,15 @@ public static class AsksSaved
                         break;
                     case "place":
                         if (I(w[1]) == NearStall.Place) asks.OpenNear();
-                        var s = asks.economy.At(I(w[1])) ?? throw new FormatException(lines[n]);
+                        var s = asks.economy.At(Now(w[1])) ?? (I(w[1]) == yardWas ? new Settlement(yardWas, SettlementKind.City, 1, null, null) : throw new FormatException(lines[n]));
                         s.hungryDays = I(w[3]);
                         s.lastHungryDay = I(w[4]);
                         open = Opened(s.chest, I(w[2]));
                         break;
                     case "trader":
-                        asks.economy.traders.Find(t => t.a == I(w[1]) && t.b == I(w[2])).strongbox.coins = I(w[3]);
+                        var trader = asks.economy.traders.Find(t => t.a == Now(w[1]) && t.b == Now(w[2]));
+                        if (trader != null) trader.strongbox.coins = I(w[3]);
+                        else if (asks.yard != null || I(w[1]) != yardWas && I(w[2]) != yardWas) throw new FormatException(lines[n]);
                         break;
                     case "purse":
                         open = Opened(asks.Purse(Unword(w[1])), I(w[2]));
@@ -191,15 +196,15 @@ public static class AsksSaved
                         asks.Vouched();
                         break;
                     case "yard":
-                        if (asks.yard == null || asks.yard.city != I(w[1])) throw new FormatException(lines[n]);
-                        asks.yard.launched = I(w[2]);
-                        open = asks.yard.slip;
+                        yard ??= new Shipyard(yardWas);
+                        yard.launched = I(w[2]);
+                        open = yard.slip;
                         break;
                     case "owed":
-                        asks.yard.owed = I(w[1]);
+                        yard.owed = I(w[1]);
                         break;
                     case "piece":
-                        asks.yard.paidAt.Add(D(w[1]));
+                        yard.paidAt.Add(D(w[1]));
                         break;
                     case "bench":
                         asks.bench.Show(I(w[1]), w[2] == "1");
@@ -253,7 +258,7 @@ public static class AsksSaved
                         open.Add(Unword(w[2]), I(w[1]));
                         break;
                     case "standing":
-                        asks.journal.standings[I(w[1])] = I(w[2]);
+                        asks.journal.standings[Now(w[1])] = I(w[2]);
                         break;
                     case "ask":
                         ask = AskOf(w);
@@ -278,6 +283,13 @@ public static class AsksSaved
             return Read.WillNotRead;
         }
         return Read.Read;
+    }
+
+    static int YardIn(string[] lines)
+    {
+        foreach (string line in lines)
+            if (line.StartsWith("yard ", StringComparison.Ordinal)) return I(line.Split(' ')[1]);
+        return int.MinValue;
     }
 
     static Hoard Opened(Hoard hoard, int coins)

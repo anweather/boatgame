@@ -128,7 +128,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CostTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/StandInsTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/SmallLevelsTests.cs" Project="frame" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Faces/KeptDoorsTests.cs" Project="faces" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Doors/KeptDoorsTests.cs" Project="doors" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Doors/AnotherWorldsDoorsTests.cs" Project="doors" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/UnityMathTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HomePlaceTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/WarmthTests.cs" Project="climate" />
@@ -432,6 +433,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LastBoatTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island and its reef (landplan) and its people (talk, people), as the city's game side joins them (city), with the night that waits (sky)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WhoseEveningTests.cs" Project="integration.islands" Why="the hens and the last boat of the home village (city) on the home island (landplan, islandmaker) and who sails along on the raft (talk), evening after evening" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DaysAfterTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) and its people and animals (talk, people, look), as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/EveningOfTwoWorldsTests.cs" Project="integration.islands" Why="an evening between two whole worlds: the village's animals and people (city, talk), the board (asks), the chart, the rafts (boatplan), the islands' animals (life), what two may both hold (between) and a city's doors (doors)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LateFriendTests.cs" Project="integration.islands" Why="everything a host tells a friend as a text, of every module at once: shores and far towns (goals), the new home (islandmaker), the wings (wing), hens and what villages said (city, talk), the sea lion (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HensOutTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) and its people and animals (talk, people, look), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeBorneTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />

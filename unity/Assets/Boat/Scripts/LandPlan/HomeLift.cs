@@ -23,6 +23,10 @@ public sealed class HomeLift
 
     public static Vector3? OutOf(Vector3 at, float ground, float under = Under) => at.y < ground - under ? new Vector3(at.x, ground + Clear, at.z) : null;
 
+    public const float CaveHigh = 60f;
+
+    public static bool InACave(bool withinOnesPlan, bool roofUnderTheGround, bool floorAtAll) => withinOnesPlan || roofUnderTheGround && floorAtAll;
+
     public bool OnKeptGround(Vector2 xz) => grown != null && grown.KeptBy(xz) != null;
 
     public static float GroundOf(IslandPlan plan, Vector2 xz) => plan.Covers(xz) ? plan.Height(xz) : float.NegativeInfinity;

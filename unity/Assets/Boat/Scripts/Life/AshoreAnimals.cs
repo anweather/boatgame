@@ -3,8 +3,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The animals ashore in play (#246, -animals-ashore): the life of each planted island near the eye made on a worker once it stands (AshoreLife), then each frame stepped, posed and written as one mesh on a worker and drawn the frame it is done, one draw an island and its shadow. The main thread hands over the moment and where the crew is, puts the finished corners up and hears the few deeds a hand does.
-public class AshoreAnimals : MonoBehaviour
+// The animals ashore in play (#246, -animals-ashore): the life of each planted island near the eye made on a worker once it stands (AshoreLife), then each frame stepped, posed and written as one mesh on a worker and drawn the frame it is done, one draw an island and its shadow. What hands did is kept by the island for one that comes to stand here later and for a friend who joins (AshoreKept). The main thread hands over the moment and where the crew is, puts the finished corners up and hears the few deeds a hand does.
+public partial class AshoreAnimals : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -31,6 +31,8 @@ public class AshoreAnimals : MonoBehaviour
         public float storm, coming;
         public long comingAt = long.MinValue;
         public readonly List<AshoreTold> told = new();
+        public bool anew;
+        public int me = Shared.Me;
         public readonly List<HeardThing> heard = new();
         public double heardTo = double.MaxValue;
     }
@@ -176,6 +178,7 @@ public class AshoreAnimals : MonoBehaviour
                 }
                 isle.life = isle.making.Result;
                 if (isle.life == null) continue;
+                isle.anew = true;
                 Debug.Log(Said(isle));
             }
             if (isle.drawing == null || isle.drawing.IsCompleted)
@@ -275,6 +278,7 @@ public class AshoreAnimals : MonoBehaviour
         long tick = AshoreTrack.TickOf(clock);
         bool ticks = tick != isle.crew.Newest;
         if (ticks) isle.crew.Begin(tick);
+        IAmAnother(isle);
         System.Array.Clear(isle.life.hands, 0, AshoreTrack.MostCrew);
         bool any = false;
         foreach (var mate in Crews.Shared)
@@ -285,8 +289,7 @@ public class AshoreAnimals : MonoBehaviour
         }
         if (!any && Crews.Here is { } here) Crew(isle, tick, ticks, 0, here.transform.position, eye, cam.transform.eulerAngles.y, centre);
         var life = isle.life;
-        foreach (var told in isle.told) life.Told(told);
-        isle.told.Clear();
+        IsTold(isle);
         var wind = theSky.Here && theSky.InScene != null ? theSky.InScene.WindHere : Vector2.zero;
         var now = new AshoreNow { clock = clock, hour = theSky.Here ? SlowSun.Now.ClockHour(theSky.HourAt(clock, centre)) : 12f, hourSeconds = Pace.HourSeconds, held = Colony.hourStandsStill, storm = isle.storm, coming = isle.coming, wind = wind, food = FoodOn(isle) };
         life.LetGoOfTheGone(now, isle.crew);
@@ -364,11 +367,6 @@ public class AshoreAnimals : MonoBehaviour
     }
 
     public bool Near(long island) => isles.ContainsKey(island);
-
-    public static void Heard(AshoreTold told)
-    {
-        if (Instance != null && Instance.isles.TryGetValue(told.island, out var isle)) isle.told.Add(told);
-    }
 
     public string Report()
     {

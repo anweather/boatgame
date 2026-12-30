@@ -100,6 +100,7 @@ Scripts/Light/                   shared
 Scripts/Fire/                    shared
 Scripts/Wing/                    shared
 Scripts/Dark/                    shared
+Scripts/Doors/                   middle
 Scripts/Climate/                 shared
 Scripts/Frame/SmallLevels.cs     middle
 Scripts/Frame/SmallStandIns.cs   middle
@@ -306,7 +307,6 @@ Scripts/World/World.cs           shared
 Scripts/Light/IndoorLight.cs     middle
 Scripts/Light/LowSunLight.cs     middle
 Scripts/Light/EveningLight.cs    middle
-Scripts/Faces/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
 Scripts/Air/Shaders/Air.hlsl                 far

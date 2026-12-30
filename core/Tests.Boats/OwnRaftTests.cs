@@ -122,6 +122,50 @@ public class OwnRaftTests
     }
 
     [Test]
+    public void TheBellBringsTheRaftOfWhoeverRingsItAndNeverAnothers()
+    {
+        const string host = "player 11", friend = "player 22", third = "player 33";
+        var book = new OwnRaftBook(3);
+        book.Set(0, host);
+        book.Set(1, friend);
+        var stowed = new[] { false, false, true };
+        var left = new[] { true, true, false };
+        int Rings(string who) => book.BroughtTo(who, i => stowed[i], i => left[i]);
+        Assert.AreEqual((0, 1, 2), (Rings(host), Rings(friend), Rings(third)), "each their own, and who has none the one that is nobody's");
+        left[1] = false;
+        Assert.AreEqual(-1, Rings(friend), "somebody is aboard it: not brought, and no other instead");
+        stowed[0] = true;
+        book.Set(2, third);
+        Assert.AreEqual((0, -1, -1), (Rings(host), Rings("player 44"), Rings(null)), "one of the host's lies stowed: nobody else gets it");
+    }
+
+    [Test]
+    public void WhoseRaftIsWhoseIsTheHostsForAFriendWhoComesLateAndStaysWhenTheHostIsGone()
+    {
+        const string host = "player 11", friend = "player 22";
+        OwnRaftBook hosts = new(5), friends = new(5);
+        hosts.Set(0, host);
+        friends.Set(0, friend);
+        friends.Set(3, "player 77");
+        string own = friends.Text;
+        friends.Hears(hosts.Text);
+        Assert.AreEqual((host, -1, -1), (friends.OwnerOf(0), friends.Of(friend), friends.Of("player 77")), "the host's list, and nothing of one's own world's");
+        hosts.Set(1, friend);
+        friends.Hears(hosts.Text);
+        Assert.AreEqual((0, 1), (friends.Of(host), friends.Of(friend)));
+        Assert.AreEqual(1, friends.BroughtTo(friend, _ => true, _ => true), "the host gone, the bell brings the friend's");
+        Assert.AreEqual(2, friends.BroughtTo("player 33", _ => true, _ => true), "and the host's to nobody");
+        Assert.AreEqual(hosts.Text, friends.Text);
+        friends.Hears(own);
+        Assert.IsNull(friends.OwnerOf(1));
+        Assert.AreEqual((0, "player 77"), (friends.Of(friend), friends.OwnerOf(3)), "one's own again");
+        hosts.Clear();
+        Assert.Greater(hosts.Text.Length, 0, "a list with nobody on it is told too");
+        friends.Hears(hosts.Text);
+        Assert.AreEqual(-1, friends.Of(friend));
+    }
+
+    [Test]
     public void AskedForARaftTheStowedOnesGoFirst()
     {
         var book = new OwnRaftBook(3);

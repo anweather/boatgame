@@ -172,6 +172,8 @@ public partial class PauseMenu
         LastBoatKept.Now.loaded = save.lastBoat;
         PassengersKept.Now.loaded = save.along;
         Whales.Unstruck();
+        CityDoorsTold.Kept.AnotherWorld();
+        AshoreAnimals.AnotherSave();
         TrailedLines.AllIn();
         FairPlace.Opened();
         KeptText.Shores.Loaded = save.shores;

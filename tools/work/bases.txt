@@ -47,10 +47,9 @@ faces PictureDrawn.cs handed:Share the share of the screen the picture is drawn 
 # answered by the network (who plays together, and what is told to friends)
 faces HostRules.cs handed:fromHost what the host decides for all
 faces IslandsSent.cs the host's islands packed for a friend
-faces KeptDoors.cs city doors swung while no city is laid here
 faces Peers.cs handed:net,Session the session, and the menu's ways to host and join
 faces PlacesSeen.cs what a place is like, told to the host
-faces Shared.cs handed:session,Doors,AnimalSaid,TalkSaid,AsksTold,TradeAsked,WhaleTurnedTold,WhaleStruckTold,ShoresTold,ShoreDone,ClothAsked,SailAsked,IslandsHere,IslandsFollow,LeapTogether,ChairTold,FarTownsTold,FarTownHeard,ChairAsked,RopeTold,RopeAsked,BasketTold,BasketAsked,Rides the shared world as the game sees it
+faces Shared.cs handed:session,AnimalSaid,TalkSaid,AsksTold,TradeAsked,WhaleTurnedTold,WhaleStruckTold,ShoresTold,ShoreDone,ClothAsked,SailAsked,IslandsHere,IslandsFollow,LeapTogether,ChairTold,FarTownsTold,FarTownHeard,ChairAsked,RopeTold,RopeAsked,BasketTold,BasketAsked,Rides the shared world as the game sees it
 faces SharedRoles.cs who this machine plays as
 # answered by the player (who is here, where they walk, sit and look)
 faces ClimbLine.cs a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in

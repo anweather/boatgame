@@ -138,6 +138,8 @@ public sealed class TownDoorsHeld
         return fallen;
     }
 
+    public void Forgets() => swung.Clear();
+
     public IEnumerable<(int door, bool open, int under)> Swung()
     {
         foreach (var s in swung) yield return (s.Key, s.Value.open, s.Value.under);

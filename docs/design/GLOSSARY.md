@@ -2421,7 +2421,8 @@ and the sailing word follows once in brackets.
 **Own raft** (a raft of one's own)
 : A raft for a second player (B182, B215, `OwnRafts`). Two lie moored at the village dock, built and rigged, tied
   one behind the other along its far side from the canoe's yard: a player walks aboard one, unties its mooring rope and sails it as any raft, and cast off
-  by a player who has none it becomes theirs, kept in a save with them. The debug panel's "a raft of my own" still
+  by a player who has none it becomes theirs, kept in a save with them. The dock's bell brings the raft of whoever rings it,
+  from wherever it was left, and never another player's; for one who has none it brings one that is nobody's. The debug panel's "a raft of my own" still
   lays one beside the player who presses it (the third spare first) and brings the same one back when pressed again.
   Three spares in the scene, one a player. A moored raft nobody is aboard rests on the water (riding the waves
   without working its hull) until someone boards it, unties it or strikes it.
