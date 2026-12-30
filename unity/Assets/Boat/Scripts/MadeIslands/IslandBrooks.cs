@@ -1,11 +1,12 @@
 // The small streams of the ordinary islands as brooks (#1819, -gravel-streams): each line the island maker let water run down is asked for the lowest line of the ground beside it (BrookFlow, BrookLines), given the width of what drains into it (Brook), and the island's ground wrapped in a BrookGround. An island made land first keeps its own streams, a worn gorge (-worn-gorges) its own water, and a line that a river already runs along (IslandRivers) is left to it. Where somebody lives, in a city, on worked ground and by a landing the brook runs under the ground; where no brook can lie the old stream's stain is turf.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public static class IslandBrooks
 {
-    public const float FromARiver = 14f, Hints = 2f, AWay = 0.35f, FromALanding = 7f;
+    public const float FromARiver = 14f, Hints = 2f, AWay = 0.35f, FromALanding = 7f, RunningWater = 5000f;
 
     public static BrookGround Of(IslandShape shape, IMadeGround ground, MadeGround maker, int n, float step, float half, PlantedIsland planted = null, Func<Vector2, bool> built = null, BrookFlow flow = null)
     {
@@ -25,7 +26,20 @@ public static class IslandBrooks
         var brooks = new List<Brook>();
         int seed = shape.recipe.seed * 31 + 1819;
         foreach (var line in BrookLines.Along(hints, flow, Height)) brooks.AddRange(Brook.Of(seed + brooks.Count * 101, line, of));
+        LongestFirst(brooks, RunningWater - (river?.courses.Sum(c => c.Length) ?? 0f));
         return new BrookGround(ground, new BrookLand(seed, brooks, Height) { biome = shape.recipe.biome.id }, maker);
+    }
+
+    public static void LongestFirst(List<Brook> brooks, float most)
+    {
+        var kept = new HashSet<Brook>();
+        foreach (var brook in brooks.OrderByDescending(b => b.Length).ThenBy(b => b.seed))
+        {
+            if (most < brook.Length) break;
+            most -= brook.Length;
+            kept.Add(brook);
+        }
+        brooks.RemoveAll(b => !kept.Contains(b));
     }
 
     public static BrookFlow FlowOf(MadeGround maker, int n, float step, float half)

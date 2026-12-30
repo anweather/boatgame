@@ -1,32 +1,25 @@
 {
- "brief": 542,
- "branch": "feature/1756-a-river-to-follow",
+ "brief": 551,
+ "branch": "feature/1756-one-kind-of-stream",
  "ready": true,
- "page": {
-  "name": "river-to-follow",
-  "slug": "3befae36-1c2d-4fc7-8853-dad6b4bf9895",
-  "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA",
-  "version": "1798597232-2580",
-  "make": "node tools/river-page/make.mjs",
-  "says": "Walk up the Valley Island's river or a stream on an ordinary pine island, with their sounds, or be led up either."
- },
+ "page": null,
  "look": [
-  "6-fall.jpg",
-  "2-cut-bank-in-the-gap.jpg",
-  "10-pine-island-stream.jpg"
+  "22-a-gorge-today-and-with-the-switch.jpg",
+  "20-a-brook-over-the-beach.jpg",
+  "21-a-jungle-brook-joined.jpg"
  ],
  "wrong": [
-  "Never opened in Unity: not seen or heard in the game, no frame measured.",
-  "The wait grows by about 1.7 s for each kilometre of river: 3 to 8 s on islands with three long ones, and 1.3 to 2.5 s on the Valley Island, where 2 was allowed.",
-  "149 of the 1,616 rivers in twenty worlds cannot be walked to their head, and 56 have a bank heaped over 3 m.",
-  "The steep rock beside the steps stands in smooth columns.",
-  "On the strange islands nothing grows or lives at the rivers; from afar an island still shows its old streams.",
-  "The page is 28 MB."
+  "Not opened in Unity since these mends: the first cut bank's shaders do two fifths (bank) and three tenths (water) fewer sums for the same picture, but whether that is over 120 frames is not measured.",
+  "No cause of the silence was found in the code; one fault that could silence a river is mended, and the game now logs RIVER HEARD when a voice starts.",
+  "A brook does not fall over a cliff: it goes under stones at the top and comes out at the foot, so an island in steps still has one brook a step (island 537460720 of world 1 has ten, where it had fifteen).",
+  "The wait is 0.04 to 0.46 s more on nine of ten islands, and 0.42 to 0.56 s on the biggest.",
+  "The edge of the thin water on a beach is cornered close by.",
+  "Three of 1,337 rivers in twenty worlds have a place one cannot pass that is no sight, and two have a bank heaped over 3 m (3.4 at most)."
  ],
  "next": [
-  "Open it on the PC with -river-to-follow: the valley and the pine island of world 1 (538116144); listen, and measure the frame and the wait.",
-  "Choose how much river an island may have, or lay it in parts as one comes near.",
-  "Brief 540 can take the stream's end over wet sand from RiverWater and RiverWater.shader."
+  "On the PC with -river-to-follow: frames at the Valley Island's first cut bank, RIVER HEARD in the log, the beach on 537067472 of world 2, the gorge on 537460770 of world 1; and tools/walk-code/turner.test.mjs.",
+  "Let a brook fall over a cliff, as the river does.",
+  "Then the switch can be on for all, once the valley's own change (worker 558's) is settled."
  ],
- "ask": "To give the river a slope, the Valley Island's valley floor is raised by up to 9 m near it, the lake stands higher, and the rock at its head becomes a crag right across the valley. Is that change to the 5e game's valley all right?"
+ "ask": null
 }
