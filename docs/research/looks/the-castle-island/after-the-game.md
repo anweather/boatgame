@@ -22,8 +22,8 @@ In the pictures of dusk (18.25) and of the low way, both halves are the bench un
 
 - `node tools/castle-bench/others-alike.mjs` puts the same questions to this branch and to the commit where it left develop, on one machine: the eight sheets of leaves, where every island stands in two worlds, six made islands with their
   ground, plants, rocks and what lies underfoot, a far shape with its rock. **All 37 parts are the same to the bit.**
-- The project's own kept prints of the islands agree too (`IslandWorldTests`). They had gone red on this branch, unnoticed: the print counts every field of a plan, and an empty one was added. It is now passed over while empty, as the
-  other later fields are.
+- The project's own kept prints agree too: twenty worlds' plans (`IslandSeedsTests`, `IslandWorldTests`) and their near isles as raised (`RaisedTheSameTests`). They had gone red on this branch, unnoticed: a print counts every field of a plan,
+  and the branch had added an empty one. It is now passed over while empty, as the other later fields are.
 - The leaf shader's other three forms compile to the same bytes as before; `tools/castle-bench/alike.test.mjs` keeps the garden's lines out of them.
 
 ## What is not right, worst first
@@ -38,9 +38,11 @@ In the pictures of dusk (18.25) and of the low way, both halves are the bench un
 
 ## What was run
 
-- Every plain test project but the great islands' one: being run
-- `Tests.Integration.Islands`: being run
-- One test is red and was red before this branch, on this Linux machine: `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` (one place at (-25, 26)), the same at the commit where the branch began.
+- Every plain test project of the core, a project or a few classes at a time: over ten thousand tests, green but for the two below. The long tests of the islands' kept prints were run too (twenty worlds of plans, twenty of near isles), the other long ones were not.
+- Two tests are red and were red before this branch, on this Linux machine, with the same numbers at the commit where it began: `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` (one place at (-25, 26)) and
+  `TheRowStandsUnderAWallBesideTheWayWithOnePegFree(90210)` (20 cm). They may be green on the PC.
+- The tools' tests: one red, not this branch's (the kite page's weather). Three were this island's and are mended: the file of its people had no licence row (they are shaped on MakeHuman's body, CC0), and the bench had no door in `tools/see.mjs`.
+- The leaf shader also through the older compiler Unity uses, with Windows' and the Mac's words: all 80 forms.
 - The page was made again here for its own test (all green), but not put up: there the steps stand without the earth behind them, as only the game draws that.
 
 ## What comes next
