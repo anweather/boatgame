@@ -38,6 +38,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/speed/stands-sooner/` | An island that stands sooner (brief 561): who waited for whom, each step before and after, what is kept, what stayed in memory, what the PC is to time |
 | `research/speed/memory-at-start/` | What a start keeps in plain memory (brief 567): who holds it, what was let go, why the 17 GB are most likely the driver's, what the PC is to read |
 | `research/speed/kept-on-disk/` | What an island keeps on the disk (brief 572): a second visit in half the time and what each part costs in MB, what is handed over on the game's own thread, the moor's beach and its grass |
+| `research/speed/grass/` | The grass near the eye for a quarter of its sums (brief 605): what each layer cost, the ways tried, the same picture by day and night, five minutes for the PC |
 | `research/speed/four-slow-places/` | The four places under 120 frames (brief 582): home's village, the castle's market, hall and bay counted, what was mended with the same picture, what memory is left, the long stops, and five minutes for the PC |
 | `research/looks/city-of-hulks/` | The city of old ships planned from the water it lies in (#1794, brief 509): its sheet, eight pairs beside today's, how it rides the swell, what the game's world would need to take it |
 | `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |

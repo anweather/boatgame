@@ -17,6 +17,7 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `storm0` | 10 | the storm a new world begins with |
 | `swim` | 12 | a current |
 | `four-slow-home.isle` | its own | home's village, one of the four places that were under 120 frames (`docs/research/speed/four-slow-places/`): frames, the card's time and a picture of each eye |
+| `grass.isle` | its own | the grass in home's village, wood and hill and on a moor, for `../grass-both.mjs` (`docs/research/speed/grass/`) |
 | `faster-islands.isle`, `faster-moor.isle` | its own | how long three islands take to stand, a first time and again, and the frames at the moor's beach and in home's village, for two builds side by side (`docs/research/speed/faster-islands/`) |
 | `band` | 9 | the tan band in the sea off the first island |
 | `afar2` | 12 | home from 2.7 to 1.2 km, from two sides |
