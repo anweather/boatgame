@@ -213,7 +213,8 @@ public class ValleyLifeTests
         Assert.That(kept, Is.Not.Null, Again);
         var read = new BrokenCliffs(cliffs.heights, cliffs.n, cliffs.step, cliffs.half, cliffs.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, kept);
         Assert.That(read.hole, Is.EqualTo(cliffs.hole), Again);
-        Assert.That(read.heap, Is.EqualTo(cliffs.heap), Again);
+        for (int k = 0; k < cliffs.heights.Length; k++)
+            if (read.HeapAt(k) != cliffs.HeapAt(k)) Assert.Fail(Again);
         Assert.That(kept.fell, Is.EqualTo(cliffs.Worked().fell), Again);
         Assert.That(kept.blocks, Is.EqualTo(cliffs.Worked().blocks), Again);
         var higher = (float[])cliffs.heights.Clone();

@@ -10,7 +10,8 @@ LOOK AT THESE THREE FIRST
 
   1. THE VALLEY ISLAND (start 4). It was a lawn between bare walls. Now there
      are groves, reeds and deer tracks on its floor, green ledges on its walls,
-     a blue lake and a soft beach. Walk up the river from the beach.
+     a blue lake and a soft beach. Walk up the river from the beach. The look
+     of its rock is not final: we are still working on it.
   2. THE FIRST EVENING AT HOME (start 1, better with a friend). Once it is dark,
      stay near the boatbuilders' hut and listen. We say no more. It works alone
      too.
@@ -29,7 +30,8 @@ it, so nothing here touches the saved game you already have.
                               where you stopped.
   2 The castle town           Aboard the ship in the bay, 300 m off the quay,
                               in the morning.
-  3 The castle island         Aboard the ship before the red gate in the sea.
+  3 The castle island         Aboard the ship before the red gate in the sea,
+                              in the morning.
   4 The Valley Island river   Aboard the ship before the river's mouth.
   5 The city above the clouds
   6 The city in the cave
@@ -38,8 +40,11 @@ it, so nothing here touches the saved game you already have.
 2 to 7 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
-The first start is the slow one: islands are being made and kept for next time.
-Give it a few minutes before you think it has frozen.
+HOW LONG IT TAKES: the first build took about a minute from the click until you
+saw the world, and a minute and a half the very first time. The window is plain
+grey for up to 45 seconds first; that is as it should be. The city above the
+clouds stays black, with its name on it, for about two minutes. We hope this one
+is a little faster. Its very first start makes all the rock anew.
 
 From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
@@ -78,6 +83,10 @@ WHAT IS NEW SINCE THE FIRST PLAY BUILD
   - Ten things that went wrong between two friends are mended. A coconut you
     throw on a far hill lands on the hill, and one dog fetches it, not two.
   - The castle town's walls are stone again. Some were bright pink.
+  - On the Valley Island you no longer get stuck between the rocks, and the
+    boulder that hung over the fall is gone.
+  - In the new cities the squares lie flat and the bridges carry their paving
+    from bank to bank.
 
 
 STILL WORTH TRYING FROM THE FIRST ONE
@@ -102,13 +111,16 @@ STILL WORTH TRYING FROM THE FIRST ONE
 
 WHAT IS NOT RIGHT YET
 
-  - Nobody has seen this build either. Each part was looked at by itself, most
-    of them only in pictures. Expect something odd in the first minutes, and
-    tell us what you were doing.
-  - It may run slower than the first one, most of all in the Valley Island's
-    meadow, in a jungle with high cliffs, and in a market with many people.
-  - Behind the crag on the Valley Island is a dark gap a metre or two wide. You
-    could get stuck in it.
+  - The first build was started and looked at. What is new in this one was
+    looked at piece by piece, most of it only in pictures. Expect something odd
+    in the first minutes, and tell us what you were doing.
+  - Pictures a second in the first build, on the PC here at 2560x1440, where 120
+    is what we want: home in the middle of the village 55, the castle town's
+    market 78, its great hall 66, most other places over 110. This one may be
+    slower in the Valley Island's meadow, in a jungle with high cliffs, and in a
+    market with many people.
+  - In the first minute or two the picture can stop for up to three seconds,
+    most of all in 4 and 6.
   - The rocks at sea all look much alike, low and dark. Better ones are coming.
   - By night, on your feet, you can still go eight minutes at sea without
     seeing anything.

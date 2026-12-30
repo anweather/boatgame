@@ -1,8 +1,8 @@
 # The second play build, on one branch
 
-Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (e45761499: the first play build with what the PC mended in it). **No Unity was here: nobody has seen this build.**
+Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
-**In short.** All that was judged yes by then is in, nothing had to be left out: thirteen branches. Everything can be switched on in one world, as before, and each start file of the first build has its three new switches. The pieces got in each other's way in places a player would have met; those are mended here.
+**In short.** All that was judged yes by then is in, nothing had to be left out: thirteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has its three new switches. The pieces got in each other's way in places a player would have met; those are mended here.
 
 ## What is in
 
@@ -14,6 +14,8 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 | Woods and meadows darken at dusk | `look/woods-at-dusk` | **`-woods-at-dusk`**, new in the start files |
 | No stripes in the clouds | `bugfix/no-stripes-in-the-clouds` | `-no-stripes`; its last commit was in the first build already |
 | The Valley Island as one place | `feature/1770-valley-whole` | `-river-to-follow -worn-valley` |
+| Its last tenth: nobody stuck, no boulder over the fall. **The rock's look is not final** (585) | `feature/1770-valley-last-tenth` | the same |
+| The new cities' ground looks right | `develop` | `-land-first` |
 | The giant's city, **without the face and the tail** | `feature/1794-giant-second` | `-land-first -life-first` |
 | The first evening for two | `feature/first-evening-for-two` | **`-first-evening`**, new |
 | The sea on the way | `feature/the-sea-on-the-way` | **`-sea-on-the-way`**, new |
@@ -23,7 +25,7 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 
 **One line of numbers for all: the save is 51, the network 22.** Both are held by a test. The kept rock on the disk is version 3, so the first start makes it anew.
 
-Not in: 557's third round (now 580), 573's valley, 575's rocks and 570's headland, for none was judged by then.
+Not in: 580's worn land, 575's rocks and 570's headland, not judged by then; `perf/kept-on-disk`, by the curator's word; VILLAGE_HERE
 
 ## What clashed, and what was done
 
@@ -33,6 +35,7 @@ Not in: 557's third round (now 580), 573's valley, 575's rocks and 570's headlan
 | **The Valley Island's rock would have been another at the second start.** Read from its file, it no longer knew it was not worn land, and was cut by worn land's rule | valley, worn land | the file says it; a test in each |
 | **Worn islands would have lost their streams.** The second round lays none until somebody says that streams are rivers to follow | worn land, rivers | `-river-to-follow` says so. How they look together nobody has seen: 580 goes on from there |
 | Holes at the foot of worn cliffs were mended twice, in two ways | the PC, worn land | **both are kept.** Over 31 worn islands of world 1 the worn land's own mend left 224 chinks and one of 4.2 m, both together 193 and none over 1.3 m. The PC's alone left two of the first eight open, one by 5.1 m |
+| **The Valley Island would have worked its rock out at every first start** and thrown away the file it is handed with the game: the joined rock is written another way | the valley's last tenth, worn land, first mend | the file is made anew (`worn-rock`), and a test reads it |
 | The scree of the Valley Island had its flowers back, for the rule that thins them had gone with the settled dirt | valley, clear streams | the rule is back, for the valley alone; no city's island changes |
 | The ship is put to sea by two lists now | cleaner modules, first build | the older islands by the cleaner list, castles, valley and worn land by the first build's. No row is there twice |
 | A message to friends (the hens) and no new number for it | first evening | network 22, the same number the two friends' branch had taken |
@@ -72,7 +75,7 @@ PROVED_HERE
 2. **No frame was timed.** The Valley Island's meadow (0.24 million triangles within 300 m where it was under 0.05), jungle and rust islands (378 and 312 thousand triangles of rock from the highest place, today 223 and 69) and a market full of dressed people (up to 2.6 times today's triangles) are the ones to doubt. Each was counted alone, never together.
 3. **Rivers on worn land's new valleys** are laid by a rule each branch tested by itself. Together they were raised, never pictured. 580 has that for its task, with the steps in the valley floors, the grey sheets on the turf and the log step in the view.
 4. The giant's headland is bare from the sea till 570 is in, and the goats and lines between the houses are not solid.
-5. A dark cleft 1 to 2 m wide behind the crag of the Valley Island: somebody could get stuck. 573 has shut it on its own branch, not judged yet.
+5. The Valley Island's rock is dark basalt in steps, as every player gets it by default, where most earlier pictures showed it brown and broken: the user is to say which. Without `-cliffs-in-layers` 57 places can still trap somebody.
 6. The rocks at sea look alike (575), and by night one still goes up to 8 minutes on one's feet with nothing near.
 7. The first evening may be too short for slow people (576).
 8. The first start makes every island's kept rock anew, once, also on a PC that has played the first build.
@@ -81,5 +84,5 @@ PROVED_HERE
 ## What comes next
 
 1. The PC: the scene, the build, the ten minutes above, then the user.
-2. 580 (worn land with its rivers), 573 (the valley's last tenth), 575 (rocks with faces), 570 (the headland as land) on top, each when judged. 570 and 573 change files this build changed too: the giant's `SleeperShown` and `SleeperKit`, the valley's `BrokenCliffs`, where the places opened under the rock have one list now (`opened`), not two.
+2. 580 (worn land with its rivers), 585 (the valley's rock), 575 (rocks with faces), 570 (the headland as land) on top, each when judged. 570 will clash in the giant's `SleeperShown` and `SleeperKit`. Whoever changes the valley's ground, its river or the cliffs' rules makes `rock.bin` again.
 3. Two limits of the lint were raised by the merge: `World/` to 2510 lines, `Faces/` to 1700 (it had 1750 on the first play build, 1660 on the Mac's round 31).
