@@ -199,6 +199,11 @@ public sealed class VillageTalk
             var (person, to, kind) = hands.Told.Dequeue();
             round.Tells(person, to, kind);
         }
+        while (hands.OfTheBoard.Count > 0)
+        {
+            var (to, kind, place) = hands.OfTheBoard.Dequeue();
+            round.SaysOfTheBoard(to, kind, place, now);
+        }
         foreach (var s in talking.Decide(now, t, hearers))
         {
             arrived.Enqueue(s);

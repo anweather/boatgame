@@ -38,7 +38,7 @@ public class PatchFireTests
         for (int s = 0; s < 4 * 600; s++)
         {
             if (starter == "a torch held to it") fire.HoldFlame(mid);
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
             if (set.CountOf(set.Caught) > 0) return (float)set.Seconds;
         }
         return float.PositiveInfinity;
@@ -75,7 +75,7 @@ public class PatchFireTests
         var (set, fire, deck) = Deck(Wetness.Soaked);
         int mid = deck.At(6, 6);
         int coated = fire.SpillPitch(set.PlaceOf(mid), true);
-        fire.Step(0f, 0f, 0f);
+        fire.Step(new PatchAir(0f, 0f, Vector3.zero));
         Assert.IsTrue(set.Burning(mid));
         fire.weather.Bucket(set.PlaceOf(mid));
         bool afterOne = set.Burning(mid);
@@ -95,7 +95,7 @@ public class PatchFireTests
         float smoke = float.NaN, glow = float.NaN, flame = float.NaN;
         for (int s = 0; s < 4 * 60 && float.IsNaN(flame); s++)
         {
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
             float t = (float)set.Seconds;
             var sign = fire.SignOf(next);
             if (float.IsNaN(smoke) && sign == PatchFire.Sign.Smoke) smoke = t;
@@ -111,7 +111,7 @@ public class PatchFireTests
         float outAt = float.PositiveInfinity;
         for (int s = 0; s < 4 * 120; s++)
         {
-            rf.Step(1f, 0f, 0f);
+            rf.Step(new PatchAir(1f, 0f, Vector3.right * 0f));
             if (!rained.Burning(p))
             {
                 outAt = (float)rained.Seconds;
@@ -136,7 +136,7 @@ public class PatchFireTests
         int every = Mathf.RoundToInt(BucketEvery / set.StepSeconds);
         for (int s = 1; s <= 4 * 600; s++)
         {
-            fire.Step(0f, 0.5f, 4f);
+            fire.Step(new PatchAir(0f, 0.5f, Vector3.right * 4f));
             if (set.BurningCount == 0) return (false, (float)set.Seconds, set.CountOf(set.Caught), buckets);
             if (set.BurningCount > 400) return (true, (float)set.Seconds, set.CountOf(set.Caught), buckets);
             if (s % every != 0) continue;
@@ -185,12 +185,12 @@ public class PatchFireTests
         Assert.IsTrue(hearth.Lit);
         Assert.IsTrue(fire.Roll(spill + 1f), "spilt past it");
         Assert.IsTrue(hearth.Spilt);
-        fire.Step(0f, 0f, 0f);
+        fire.Step(new PatchAir(0f, 0f, Vector3.zero));
         int smoking = set.CountOf(set.Smokes);
         float alight = float.NaN;
         for (int s = 0; s < Mathf.RoundToInt(set.Rules[PatchRule.CookBurns] / set.StepSeconds) && float.IsNaN(alight); s++)
         {
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
             if (set.CountOf(set.Caught) > 0) alight = (float)set.Seconds;
         }
         TestContext.Out?.WriteLine($"the cooking fire left burning on the lower deck spills past a roll of {spill:0} degrees: {smoking} patches smoking at once, the first alight at {alight:0} s");
@@ -225,11 +225,11 @@ public class PatchFireTests
         var set = BoatPatches.Ship();
         var fire = new PatchFire(new PatchWeather(set));
         if (rain)
-            for (int s = 0; s < 4 * 900; s++) fire.Step(1f, 0f, 20f);
+            for (int s = 0; s < 4 * 900; s++) fire.Step(new PatchAir(1f, 0f, Vector3.right * 20f));
         var mast = Named(set, ShipPlan.MainMast.name);
         int top = Enumerable.Range(mast.first, mast.Count).OrderByDescending(i => set.PlaceOf(i).y).First();
         fire.Strike(set.PlaceOf(top));
-        for (int s = 0; s < 4 * 300; s++) fire.Step(rain ? 1f : 0f, 0f, 20f);
+        for (int s = 0; s < 4 * 300; s++) fire.Step(new PatchAir(rain ? 1f : 0f, 0f, Vector3.right * 20f));
         var by = new Dictionary<string, (int, int)>();
         foreach (var sk in set.Skins)
         {

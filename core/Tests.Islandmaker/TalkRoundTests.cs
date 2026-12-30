@@ -72,6 +72,20 @@ public class TalkRoundTests
     }
 
     [Test]
+    public void AnEarlierSaveOpenedInTheSameEveningFindsThemTalkingAsEver()
+    {
+        Stand(4, 0f, 3f);
+        now = 1000.0;
+        var before = Run(12.0, Me());
+        round.ClockWentBack(now, now - 600.0);
+        now -= 600.0;
+        var back = Run(12.0, Me());
+        Assert.AreEqual(1, back.Count(s => s.kind == TalkSent.Ends), "the talk of the evening that is no more is over");
+        Assert.AreEqual(4, Opened(back));
+        CollectionAssert.AreEqual(before.Where(s => s.IsLine).Select(s => s.kind), back.Where(s => s.IsLine).Select(s => s.kind), "and they say what they said then");
+    }
+
+    [Test]
     public void NoLineBeginsBeforeTheOneBeforeItIsOut()
     {
         Stand(4, 0f, 3f);
@@ -253,6 +267,41 @@ public class TalkRoundTests
             Assert.AreEqual("Two hands right of where the sun goes down. You will see a cloud that does not move.", there.words);
             Run(8.0, Me(up: false));
             Assert.IsEmpty(Run(30.0, Me()).Where(s => s.kind == (int)TalkKind.Shore), "not the same shore twice from one mouth");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void WhoeverStandsNearestSaysWhatTheBoardAsksAtOnceAndWhatTheySayToTheChart()
+    {
+        KnownHere.Board.Question = place => $"What is on {place}?";
+        KnownHere.Board.Answer = place => place == 9 ? "Goats." : null;
+        try
+        {
+            Stand(4, 0f, 7f);
+            Stand(5, 0f, 9f);
+            Run(1.0, Me(up: false));
+            round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
+            round.SaysOfTheBoard(0, TalkKind.Answered, 9, now);
+            var said = Run(8.0, Me(up: false)).Where(s => s.kind is (int)TalkKind.Sent or (int)TalkKind.Answered).ToList();
+            CollectionAssert.AreEqual(new[] { (4, "What is on 9?"), (4, "Goats.") }, said.Select(s => (s.person, s.Said(folk, Vector2.zero, S).words)));
+            round.SaysOfTheBoard(0, TalkKind.Answered, 3, now);
+            Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Answered), "with nothing to say nobody says anything");
+            Stand(4, 0f, 40f);
+            Stand(5, 0f, 40f);
+            round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
+            Run(SaidOfTheBoard.WaitsFor + 1.0, Me(up: false));
+            Stand(4, 0f, 4f);
+            Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Sent), "too late to be said");
+            Stand(4, 0f, 40f);
+            round.SaysOfTheBoard(0, TalkKind.Sent, 9, now);
+            round.ClockWentBack(now, now - 5.0);
+            now -= 5.0;
+            Stand(4, 0f, 4f);
+            Assert.IsEmpty(Run(5.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Sent), "asked for in an evening that is no more");
         }
         finally
         {

@@ -32,6 +32,11 @@ public static class FarScene
     public static (Vector3, Vector3) Eye(string name, IslandPlan plan, Func<string, (Vector3, Vector3)> others)
     {
         name = Bare(name);
+        if (name.StartsWith("at", StringComparison.Ordinal) && name.Contains('>'))
+        {
+            var ends = Array.ConvertAll(name.Substring(2).Split('>'), end => Array.ConvertAll(end.Split(':'), x => float.Parse(x, CultureInfo.InvariantCulture)));
+            return (new Vector3(ends[0][0], ends[0][1], ends[0][2]), new Vector3(ends[1][0], ends[1][1], ends[1][2]));
+        }
         if (name.StartsWith("mid", StringComparison.Ordinal) && name.Length > 3 && char.IsDigit(name[3])) return MidEye(name, plan);
         if (!name.StartsWith("off", StringComparison.Ordinal)) return others(name);
         var said = name.Substring(3).Split(':');

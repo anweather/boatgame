@@ -81,6 +81,7 @@ public sealed class SomebodyKnows : MonoBehaviour
             book.Changed();
         };
         KnownHere.Whose = Whose;
+        KnownHere.Board.Signs = key => Isles?.SignsOf(key);
     }
 
     void OnDestroy()
@@ -195,10 +196,10 @@ public sealed class SomebodyKnows : MonoBehaviour
         var given = book.Given();
         var boat = CrewChart.Slowest();
         float hour = theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f, reach = boat == AskBoat.Ship ? ShipReach : RaftReach;
-        bool whales = WhalesSwitch.On;
+        bool whales = WhalesSwitch.On, anotherLand = KnownHere.Board.tellsOfAnotherLand;
         asking = LowWork.Run(() =>
         {
-            var told = isles.Next(isle, been, boat, reach, hour, TalkSettings.Default);
+            var told = isles.Next(isle, been, boat, reach, hour, TalkSettings.Default, anotherLand);
             if (told == null) return (null, null, Vector2.zero, 0f);
             var (thing, at, turn) = isles.Way(told, given, whales);
             return (told, thing, at, turn);

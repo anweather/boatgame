@@ -6,6 +6,8 @@ public static class VillagePatchesPlan
 {
     public const float ThatchGoneAt = 0.5f, PanelCharredAt = 0.35f, CharOut = 0.12f, ScorchUp = 0.012f, ScorchedShare = 1.35f;
 
+    public static float Drying(float sun, float wind) => PatchRules.Default.Drying(sun, wind);
+
     public static bool RoofGone(Patches set, Patches.Skin thatch) => thatch != null && set.CountOf(i => set.BurntShare(i) >= 1f, thatch) >= thatch.Count * ThatchGoneAt;
 
     public static int Scorches(Patches set)

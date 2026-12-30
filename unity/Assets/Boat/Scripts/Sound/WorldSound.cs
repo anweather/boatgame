@@ -30,6 +30,7 @@ public class WorldSound : MonoBehaviour
     System.Threading.Tasks.Task<float[]>[] woodMade;
     AudioClip fireShared;
     readonly SandHeard sand = new();
+    readonly RiverSound river = new();
     readonly List<Colony> colonies = new();
     readonly List<IslandPlan> islands = new();
     readonly Dictionary<long, long> cried = new();
@@ -95,6 +96,7 @@ public class WorldSound : MonoBehaviour
         }
         falls = stream = surfRun = rookery = null;
         sand.Forget();
+        river.Forget();
         rookeryMade = null;
         if (surf != null)
         {
@@ -114,6 +116,7 @@ public class WorldSound : MonoBehaviour
         Fires();
         if (!NewSounds.Ears) Surfing(ear);
         Falls(ear);
+        river.Hear(ear, transform);
         Birds(ear);
         Rookery(ear);
         if (!NewSounds.Ears) Wood(ear);

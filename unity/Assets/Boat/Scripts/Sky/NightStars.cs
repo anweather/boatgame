@@ -36,6 +36,8 @@ public static class NightStars
 
     public const float HomeLatitude = Warmth.HomeLatitude, DegreesAnHour = 360f / Warmth.HoursADay;
 
+    public static float PoleStands(float northSouth) => Warmth.Latitude(northSouth);
+
     public static float Turned(float localHour) => Mathf.Repeat(localHour * DegreesAnHour, 360f);
 
     public static Quaternion Tipped(float latitude) => Quaternion.FromToRotation(Pole(HomeLatitude), Pole(latitude));

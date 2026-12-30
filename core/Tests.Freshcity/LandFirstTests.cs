@@ -147,6 +147,44 @@ public sealed class LandFirstTests
     }
 
     [Test]
+    public void NoCityIsPlannedToChooseAnIslandHandedOut()
+    {
+        var kept = new HashSet<string>(File.ReadAllLines(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt")).Select(l => l.Split(' ')[0]));
+        var counted = new Counted(new LandFirstCities(Kinds.Select(k => (k + ".json", File.ReadAllText(Path.Combine(Folder(), k + ".json")))), File.ReadAllText(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept()));
+        LandFirst.By = counted;
+        foreach (int world in new[] { 1, 12, 26 })
+        {
+            IslandWorld.Use(new IslandWorld());
+            WorldSites.Make(world, IslandLayout.All(world, IslandWorld.Current.HandMade(world)));
+        }
+        Assert.That(counted.laid, Is.Zero, $"{kept.Count} choices handed out; after a change of the land: dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26");
+    }
+
+    sealed class Counted : ILandFirst
+    {
+        readonly ILandFirst by;
+        public int laid;
+
+        public Counted(ILandFirst by) => this.by = by;
+
+        public string Shipped => by.Shipped;
+
+        public string WordsOf(CityTheme theme) => by.WordsOf(theme);
+
+        public string PrintOf(CityTheme theme) => by.PrintOf(theme);
+
+        public IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn) => by.Island(theme, worldSeed, key, turn);
+
+        public LaidFirst Lay(IslandShape shape, CityOrder order)
+        {
+            System.Threading.Interlocked.Increment(ref laid);
+            return by.Lay(shape, order);
+        }
+
+        public ShipsMade Ships(CityPlan plan) => by.Ships(plan);
+    }
+
+    [Test]
     public void TheCityNearestHomeIsChalkAndTheOthersKeepTodaysPlanner()
     {
         LandFirst.By = Cities(true);

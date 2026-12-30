@@ -181,6 +181,7 @@ public sealed partial class Writer
 
     void Function(string head, IMethodSymbol m, string end)
     {
+        if (m.ToDisplayString() == Reached.Finder) into.Append($"{head}() {{ return [{string.Join(", ", InOrder(reached.found).Select(t => $"new {TypeName(t)}(){(Reached.Begins(t) is { } own ? $".{MethodName(own)}()" : "")}"))}]; }}\n");
         if (!reached.bodies.TryGetValue(m, out var body)) return;
         if (Loose(m))
         {

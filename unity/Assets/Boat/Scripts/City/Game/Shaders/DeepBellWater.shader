@@ -52,7 +52,7 @@ Shader "Boat/Deep Bell Water"
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 v = normalize(input.at - _WorldSpaceCameraPos), lamp = _DeepLampHere.rgb;
-                float2 leans = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, input.at.xz / 9.0 + _EffectTime * EffectTurns(0.02), 1.0).xy * 0.1;
+                float2 leans = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, input.at.xz / 9.0 + _EffectTime * EffectRate(0.02), 1.0).xy * 0.1;
                 float3 n = normalize(float3(-leans.x, 1.0, -leans.y));
                 float3 day = SampleSH(half3(0.0, 1.0, 0.0)) * DeepLeft(_SeaLevel - input.at.y) * max(_DeepSkyHere, 0.45);
                 float threads = pow(saturate(UnderNets(input.at.xz * 1.5 + leans, _EffectTime) * 0.32), 2.2), rim = length(input.round);

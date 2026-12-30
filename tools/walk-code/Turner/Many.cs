@@ -34,6 +34,18 @@ public sealed partial class Writer
         return all.Length == 0 || all.Contains(null) ? null : string.Join(" && ", all);
     }
 
+    static string KeyParts(ITypeSymbol t, string k)
+    {
+        if (InPair(t) && t is not INamedTypeSymbol { IsTupleType: true } || t.SpecialType is SpecialType.System_Single or SpecialType.System_Double) return k;
+        if (t is INamedTypeSymbol { IsTupleType: true } pair) return pair.TupleElements.Select((e, n) => KeyParts(e.Type, $"{k}[{n}]")).ToArray() is var each && each.Contains(null) ? null : $"[{string.Join(", ", each)}]";
+        if (!t.IsValueType || !Reached.Ours(t)) return null;
+        var parts = t.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic && !f.IsConst).ToArray();
+        var asks = t.GetMembers("Equals").OfType<IMethodSymbol>().FirstOrDefault(m => Same(m.Parameters[0].Type, t))?.DeclaringSyntaxReferences[0].GetSyntax().DescendantTokens().Select(w => w.ValueText).ToHashSet();
+        if (parts.Length == 0 || parts.Any(f => f.AssociatedSymbol != null) || asks != null && !asks.Contains("this") && parts.Any(f => !asks.Contains(f.Name))) return null;
+        var all = parts.Select(f => KeyParts(f.Type, $"{k}.{f.Name}")).ToArray();
+        return all.Contains(null) ? null : $"[{string.Join(", ", all)}]";
+    }
+
     static string Keyer(ITypeSymbol of)
     {
         if (KeyFine(of)) return "";
@@ -42,8 +54,8 @@ public sealed partial class Writer
             var parts = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic).ToArray();
             return parts.Length > 0 && parts.All(f => f.AssociatedSymbol == null && InPair(f.Type)) ? $"(k) => $together([{string.Join(", ", parts.Select(f => "k." + f.Name))}])" : null;
         }
-        if (of is not INamedTypeSymbol { IsTupleType: true } pair) return null;
-        return pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String) ? "JSON.stringify" : InPair(pair) ? "$together" : null;
+        if (of is not INamedTypeSymbol { IsTupleType: true } pair) return of is INamedTypeSymbol { IsGenericType: false } && KeyParts(of, "k") is { } told ? $"(k) => $together({told})" : null;
+        return pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String) ? "JSON.stringify" : InPair(pair) ? "$together" : KeyParts(pair, "k") is { } each ? $"(k) => $together({each})" : null;
     }
 
     string Shared(string row, ITypeSymbol of) => Plain(of) ? row : $"{row}.map($copy)";

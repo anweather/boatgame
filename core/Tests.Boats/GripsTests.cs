@@ -81,4 +81,54 @@ public class GripsTests
         Assert.Greater(nearest, 0.08f, "drawn to the chest, not through it");
         Assert.AreEqual(arm, Grips.AtRest(Grip.Tiller, arm), "only at an oar");
     }
+
+    const float HandsLength = 0.08f;
+
+    static float HandOffTheRope(bool followed)
+    {
+        const float arm = 0.53f, swings = 1.6f, ticks = 1f / 60f, late = 0.1f, smooths = 0.07f;
+        var tail = new Vector3(0f, 0.2f, 0f);
+        Vector3 Boom(float t) => new(Mathf.Clamp((t - 0.5f) * swings, 0f, 1.6f), 1.6f, 0.3f);
+        var own = new System.Collections.Generic.List<Vector3>();
+        var shoulder = new Vector3(0f, 1.3f, -0.1f);
+        for (float t = 0f; t < 2.5f; t += ticks)
+        {
+            shoulder += Grips.Followed(shoulder, Grips.Nearest(tail, Boom(t), shoulder), arm);
+            own.Add(shoulder);
+        }
+        int behind = Mathf.RoundToInt(late / ticks);
+        var shown = own[0];
+        float worst = 0f;
+        for (int k = 0; k < own.Count; k++)
+        {
+            shown = Vector3.Lerp(shown, own[Mathf.Max(0, k - behind)], 1f - Mathf.Exp(-ticks / smooths));
+            var drawn = shown;
+            var rope = Grips.Nearest(tail, Boom(k * ticks), drawn);
+            if (followed) drawn += Grips.Followed(drawn, rope, arm);
+            var hand = drawn + Vector3.ClampMagnitude(Grips.Nearest(tail, Boom(k * ticks), drawn) - drawn, arm);
+            worst = Mathf.Max(worst, (Grips.Nearest(tail, Boom(k * ticks), hand) - hand).magnitude);
+        }
+        return worst;
+    }
+
+    [Test]
+    public void AFriendsBodyDrawnLateStepsAfterTheSheetAsTheBoomSwingsOver()
+    {
+        float before = HandOffTheRope(false), after = HandOffTheRope(true);
+        TestContext.Out?.WriteLine($"the boom swings over at 1.6 m a second and the friend is drawn a tenth of a second late: the hand is {before:0.00} m off the sheet at most as the body is sent, {after:0.00} m as it steps after its grip");
+        Assert.Greater(before, HandsLength, "the fault, seen first");
+        Assert.Less(after, 0.02f);
+    }
+
+    [Test]
+    public void ABodyFollowsAGripNoFartherThanItMustAndNotAtAllWithinReach()
+    {
+        var shoulder = new Vector3(0f, 1.3f, 0f);
+        Assert.AreEqual(Vector3.zero, Grips.Followed(shoulder, new Vector3(0.3f, 1f, 0.2f), 0.53f));
+        var hand = new Vector3(0.6f, 1f, 0f);
+        var step = Grips.Followed(shoulder, hand, 0.53f);
+        Assert.AreEqual(0f, step.y);
+        Assert.AreEqual(0.53f, (hand - shoulder - step).magnitude, 1e-4f, "just within the arm's reach");
+        Assert.AreEqual(Grips.MostFollowed, Grips.Followed(shoulder, new Vector3(3f, 1f, 0f), 0.53f).magnitude, 1e-4f, "a rope torn away is let be");
+    }
 }

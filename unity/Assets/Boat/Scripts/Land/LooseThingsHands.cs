@@ -131,6 +131,25 @@ public partial class LooseThings
         return fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
     }
 
+    Loose PartLooked(ILandCrew s, Transform eye)
+    {
+        int n = Physics.SphereCastNonAlloc(eye.position, PartInHands.TakenWithin, eye.forward, hits, s.ArmsReach + PartInHands.TakenPastReach, ~0, QueryTriggerInteraction.Ignore);
+        float nearest = float.MaxValue;
+        Loose looked = null;
+        for (int h = 0; h < n; h++)
+        {
+            if (hits[h].rigidbody == null || hits[h].distance >= nearest) continue;
+            foreach (var x in All)
+                if (x != null && x.Part && x.Body == hits[h].rigidbody && x.State == LooseState.Free)
+                {
+                    nearest = hits[h].distance;
+                    looked = x;
+                    s.LooseAt = hits[h].distance > 0f ? hits[h].point : x.transform.position;
+                }
+        }
+        return looked;
+    }
+
     void PartHands(ILandCrew s, Camera cam, bool keeper)
     {
         var cast = Castaway.Instance;
@@ -144,20 +163,7 @@ public partial class LooseThings
         }
         if (afoot && cam != null && part == null && mine[0] == null && mine[1] == null)
         {
-            int n = Physics.SphereCastNonAlloc(cam.transform.position, PartInHands.TakenWithin, cam.transform.forward, hits, s.ArmsReach + PartInHands.TakenPastReach, ~0, QueryTriggerInteraction.Ignore);
-            float nearest = float.MaxValue;
-            Loose looked = null;
-            for (int h = 0; h < n; h++)
-            {
-                if (hits[h].rigidbody == null || hits[h].distance >= nearest) continue;
-                foreach (var x in All)
-                    if (x != null && x.Part && x.Body == hits[h].rigidbody && x.State == LooseState.Free)
-                    {
-                        nearest = hits[h].distance;
-                        looked = x;
-                        s.LooseAt = hits[h].distance > 0f ? hits[h].point : x.transform.position;
-                    }
-            }
+            var looked = PartLooked(s, cam.transform);
             if (looked != null && s.HandClosed)
             {
                 TakeLocally(looked, -1);
@@ -197,7 +203,7 @@ public partial class LooseThings
         }
     }
 
-    enum Goes { Falls, Aboard, Hangs, Fits, Stands, Stamps, Shelves }
+    enum Goes { Falls, Aboard, Hangs, Fits, Stands, Stamps, Shelves, Lays }
 
     struct Put
     {
@@ -227,7 +233,7 @@ public partial class LooseThings
             return new Put { goes = Goes.Aboard, boat = pole, local = hook, turn = Quaternion.identity, at = pole.transform.TransformPoint(hook) };
         if (x.IsTorch && TorchPlaceLooked(s, eye) is >= 0 and var stand)
             return new Put { goes = Goes.Stands, slot = stand, at = Torches.PlaceAt(stand), turn = Torches.PlaceTurn(stand) };
-        if (x.IsLidLamp && MastForALamp(s, eye) is { } lampMast) return HungOn(lampMast);
+        if (LampHangs(s, eye, x) is { } hung) return hung;
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
         {
@@ -264,8 +270,8 @@ public partial class LooseThings
             float yaw = turn.eulerAngles.y;
             return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
         }
-        if ((x.IsTorch || x.IsLidLamp) && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
-            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * StandsOver(x), turn = x.IsTorch ? Torches.Upright(eye.eulerAngles.y) : flat };
+        if (x.StandsUp && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
+            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (x.IsMark ? MarkStands(x) : StandsOver(x)), turn = x.IsTorch ? Torches.Upright(eye.eulerAngles.y) : x.IsMarkPole ? LeadingMarks.Upright(eye.eulerAngles.y) : flat };
         return new Put { goes = Goes.Falls, at = toss };
     }
 
@@ -331,7 +337,7 @@ public partial class LooseThings
         return best;
     }
 
-    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : x.IsLamp ? FirstLamp.High * 0.4f : Flax.BundleThick * 0.45f;
+    static float StandsOver(Loose x) => x.IsPail ? Pails.Lies(x.Kind) + 0.01f : x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : x.IsLamp ? FirstLamp.High * 0.4f : x.IsMark ? Lies(x) : Flax.BundleThick * 0.45f;
 
     static Put HungOn(ILandBoat b)
     {
@@ -448,31 +454,23 @@ public partial class LooseThings
         {
             if (!s.Closed(h) || mine[h] != null || s.Holds(h)) continue;
             if (target != null) TakeInHand(target, h);
-            else if (tree != null)
-            {
-                if (keeper)
-                {
-                    var x = Gather(tree.Island, tree.Index, at, Me, h);
-                    if (x != null)
-                    {
-                        x.Taken = GameClock.Time;
-                        mine[h] = x;
-                    }
-                }
-                else Shared.Send.Resin(tree.Island, tree.Index, h, at);
-            }
-            else if (keeper)
-            {
-                var x = Pull(stand.Island, stand.Index, Me, h);
-                if (x != null)
-                {
-                    x.Taken = GameClock.Time;
-                    mine[h] = x;
-                }
-            }
-            else Shared.Send.Pull(stand.Island, stand.Index, h);
+            else Gathers(stand, tree, at, h, keeper);
             break;
         }
+    }
+
+    void Gathers(FlaxStand stand, IGathered tree, Vector3 at, int h, bool keeper)
+    {
+        if (!keeper)
+        {
+            if (tree != null) Shared.Send.Resin(tree.Island, tree.Index, h, at);
+            else Shared.Send.Pull(stand.Island, stand.Index, h);
+            return;
+        }
+        var x = tree != null ? Gather(tree.Island, tree.Index, at, Me, h) : Pull(stand.Island, stand.Index, Me, h);
+        if (x == null) return;
+        x.Taken = GameClock.Time;
+        mine[h] = x;
     }
 
     void LetGo(int h, Put put, bool keeper)
@@ -482,13 +480,7 @@ public partial class LooseThings
         x.LetGoAt = GameClock.Time;
         if (keeper)
         {
-            if (put.goes == Goes.Hangs) Hang(x);
-            else if (put.goes == Goes.Stamps) Stamp(x, put.slot, put.at, put.local, put.yaw);
-            else if (put.goes == Goes.Stands) Stand(x, put.slot, put.at, put.turn);
-            else if (put.goes == Goes.Shelves) Shelve(x, put.slot);
-            else if (put.goes == Goes.Fits) Fit(x, put.boat);
-            else if (put.goes == Goes.Aboard) PutAboard(x, put.boat, put.local, put.turn);
-            else DropAt(x, put.at, x.transform.rotation, Vector3.zero);
+            PutBy(x, put);
             return;
         }
         if (put.goes == Goes.Hangs)
@@ -532,6 +524,18 @@ public partial class LooseThings
         }
     }
 
+    void PutBy(Loose x, Put put)
+    {
+        if (put.goes == Goes.Hangs) Hang(x);
+        else if (put.goes == Goes.Stamps) Stamp(x, put.slot, put.at, put.local, put.yaw);
+        else if (put.goes == Goes.Stands) Stand(x, put.slot, put.at, put.turn);
+        else if (put.goes == Goes.Shelves) Shelve(x, put.slot);
+        else if (put.goes == Goes.Fits) Fit(x, put.boat);
+        else if (put.goes == Goes.Aboard) PutAboard(x, put.boat, put.local, put.turn);
+        else if (put.goes == Goes.Lays) Castaway.Instance.LayPart(x);
+        else DropAt(x, put.at, x.transform.rotation, Vector3.zero);
+    }
+
     public void Stamp(Loose x, int heap, Vector3 top, Vector3 beside, float yaw)
     {
         if (x == null || !x.IsMould || x.State == LooseState.Used) return;
@@ -556,7 +560,7 @@ public partial class LooseThings
         float bestOff = TakeWithin;
         foreach (var x in All)
         {
-            if (x == null || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood)) continue;
+            if (x == null || x.Pinned || !x.OneHanded || !(x.State == LooseState.Free || x.State == LooseState.Aboard || x.State == LooseState.Hung || x.State == LooseState.Stood)) continue;
             var half = x.transform.forward * (x.Length * 0.5f);
             if (Toward(eye, x.transform.position - half, x.transform.position + half, s.ArmsReach + 1f, out var point, out float off) && off < bestOff)
             {

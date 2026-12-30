@@ -43,11 +43,11 @@ public sealed class BoatFire
 
     public float BilgeLevel => BoatSoak.BilgeLevel(bilge);
 
-    public void Step(float rain, float sun, float wind, float heelDegrees, System.Func<Vector3, float> seaAt, float spray = -1f)
+    public void Step(in PatchAir air, float heelDegrees, System.Func<Vector3, float> seaAt, float spray = -1f)
     {
         fire.Roll(heelDegrees);
         soak.Soak(seaAt, BilgeLevel, spray);
-        fire.Step(rain, sun, wind);
+        fire.Step(air);
         harm.Watch();
         harm.Harm(bilge, seaAt);
     }

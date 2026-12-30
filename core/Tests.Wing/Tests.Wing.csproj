@@ -15,7 +15,7 @@
     <BoatModule Include="dark" Why="city's HollowKept.cs uses LaidCorner.cs" />
     <BoatModule Include="paths" Why="city's HomeVillageLaid.cs uses WornPath.cs" />
     <BoatModule Include="landplan" Why="city's DeepEyes.cs uses DeepRock.cs" />
-    <BoatModule Include="patches" Why="city's VillageWet.cs uses PatchRules.cs" />
+    <BoatModule Include="patches" Why="land's VillagePatchesPlan.cs uses PatchRules.cs" />
     <BoatModule Include="materials" Why="city's VillageWet.cs uses WetWeather.cs" />
     <BoatModule Include="goals" Why="city's CrewToldAtHome.cs uses SongStory.cs" />
     <BoatModule Include="people" Why="city's ArmWalks.cs uses WayGround.cs" />

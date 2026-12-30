@@ -219,14 +219,15 @@ public sealed class NewHomeShown : MonoBehaviour
             if (lit) ps.Play();
             else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        Village.FireHeldElsewhere = all.gameObject.activeSelf;
-        if (!fireLight.enabled || !Village.FireHeldElsewhere)
+        bool seen = all.gameObject.activeSelf, held = FireHeld.By(this, seen, Camera.main is { } eye ? (eye.transform.position - fireLight.transform.position).magnitude : 0f);
+        if (!fireLight.enabled || !seen)
         {
-            if (Village.FireHeldElsewhere) FireLights.Drop(FireLights.VillageFire);
+            if (held) FireLights.Drop(FireLights.VillageFire);
             return;
         }
         var how = BonfireLight.WholeGathering;
         fireLight.intensity = FireSize * how.bright * wakes.Light * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 7);
+        if (!held) return;
         FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize * Mathf.Max(0.05f, wakes.burns)), fireLight.color, FireSize * how.bright * wakes.Light, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
     }
@@ -256,7 +257,7 @@ public sealed class NewHomeShown : MonoBehaviour
 
     void OnDestroy()
     {
-        Village.FireHeldElsewhere = false;
+        FireHeld.By(this, false);
         foreach (var d in drawn.Values) Free(d.root);
         foreach (var d in ready) Free(d.root);
     }

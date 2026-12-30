@@ -399,6 +399,23 @@ public class AshoreLifeTests
         Assert.AreEqual(1, late.held.Count);
     }
 
+    [TestCase(AshoreKind.Crab, AshoreDeed.Lifted)]
+    [TestCase(AshoreKind.Goat, AshoreDeed.Led)]
+    [TestCase(AshoreKind.Goose, AshoreDeed.Egg)]
+    public void WhatWasTakenLaterIsNotHeldWhenAnEarlierSaveIsOpened(AshoreKind kind, AshoreDeed deed)
+    {
+        var (life, h) = Find<AshoreHerd>(kind);
+        int herd = life.herds.IndexOf(h), k = kind == AshoreKind.Goat ? ((WalkingHerd)h).roped : 0, eggs = (h as WalkingHerd)?.eggs ?? 0;
+        double start = 24 * Hour * 10 + 10 * Hour;
+        Assert.IsTrue(life.Told(new AshoreTold { herd = herd, which = k, deed = deed, take = true, clock = start }));
+        life.Step(At(start - 1), new AshoreTrack());
+        Assert.AreEqual(1, life.held.Count, "a friend's clock may be a little behind");
+        life.ClockWentBack(start - 1, start - 300);
+        life.Step(At(start - 300), new AshoreTrack());
+        Assert.IsEmpty(life.held);
+        Assert.AreEqual(eggs, (h as WalkingHerd)?.eggs ?? 0);
+    }
+
     [TestCase(0)]
     [TestCase(3)]
     [TestCase(9)]

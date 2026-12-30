@@ -234,6 +234,7 @@ public sealed class BeastsDrawn
     {
         var things = LooseThings.Instance;
         if (things == null) return;
+        Fetches(things, t);
         fish.RemoveWhere(f => f == null || f.State != LooseState.Free);
         foreach (var x in things.All)
         {
@@ -250,6 +251,19 @@ public sealed class BeastsDrawn
             var lies = x.transform.position;
             if ((new Vector2(lies.x, lies.z) - gone).magnitude < 0.5f) things.Remove(x);
         }
+    }
+
+    int fetched;
+
+    void Fetches(LooseThings things, float t)
+    {
+        if (things.Rule == null) return;
+        if (things.CameToRest is { thing: var thrown, thrower: var by })
+        {
+            things.CameToRest = null;
+            if (thrown != null && home.Fetches(new Vector2(thrown.transform.position.x, thrown.transform.position.z), new Vector2(by.x, by.z), t)) fetched = thrown.Id;
+        }
+        things.InAMouth = home.HasInHisMouth(t) is { } mouth ? (fetched, mouth) : null;
     }
 
     void Voices(float t, Vector3 eye)

@@ -34,7 +34,8 @@ StreamHere StreamAt(float2 q, float pixel)
     [branch] if (slot.a < 0.5) return here;
     here.dots = floor(slot.xy * 255.0 + 0.5) * (StreamDots + 2.0) + 1.0 + (on - tile) * StreamDots;
     float4 there = SAMPLE_TEXTURE2D_LOD(_StreamDots, sampler_LinearClamp, here.dots * _StreamSize.zw, 0);
-    float slow = StreamNoise(q * 0.43 + 11.0) - 0.5, middle = StreamNoise(q * 1.3 + 47.0) - 0.5, quick = (StreamNoise(q * 4.1 + 5.0) - 0.5) * saturate(1.5 - pixel * 4.0);
+    float slow = StreamNoise(q * 0.43 + 11.0) - 0.5, middle = StreamNoise(q * 1.3 + 47.0) - 0.5, quick = 0.0, close = saturate(1.5 - pixel * 4.0);
+    [branch] if (close > 0.0) quick = (StreamNoise(q * 4.1 + 5.0) - 0.5) * close;
     here.ragged = float2(slow * 0.55 + middle * 0.35 + quick * 0.25, slow * 0.5 + middle * 0.42 + quick * 0.2);
     here.gravel = there.r;
     here.within = (there.g - 0.5) * 2.0 * StreamBank + here.ragged.y;

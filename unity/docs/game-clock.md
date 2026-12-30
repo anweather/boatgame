@@ -32,6 +32,20 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - The weather runs on its own time made from `World` (`Pace.Weather`,
   `weather-and-storms.md`).
 
+## When it goes back (`WentBack`, `Scripts/World/GameDay.cs`)
+
+Opening an earlier save in the same sitting moves `World` back while the scene stays, and so does following a host whose world is
+earlier. Whatever then remembers "not before such a second" waits for a second that is minutes or hours off: a villager says
+nothing, a lamp's winks are not seen, thunder is silent.
+
+- **The one rule:** a part that remembers a moment of `World` is an `IRemembersTime`, says `WentBack.Tells(this)` once as it is made (it is held
+  weakly: nothing to take back), and in `ClockWentBack(was, now)` forgets the moment or moves it back by as much.
+- **When it is told:** at once, from `MoveWorldTo` and `AskAhead`, before the load puts back anything of the save; whatever else moved the time, as the
+  next frame begins (`Run`). Only for more than a second back. One that throws is logged and keeps nobody else from being told.
+- It comes on the main thread. A part a worker is stepping just then only notes it (`AshoreLife`, `Dinosaurs`) and lets go at its next step.
+- `node tools/work/lint.mjs` (rule `clock back`) fails a new field that keeps a moment and is not told; one that needs none has its reason in
+  `tools/work/clock-back.txt`. It reads a file at a time: a moment handed on under another name to another file is not seen.
+
 ## The slow sun (`SlowSun`, `-slow-sun`, on since D66)
 
 - `World` always runs evenly. What may linger is the **sky's hour**: within 7.5 degrees of the horizon, over and under, the sun

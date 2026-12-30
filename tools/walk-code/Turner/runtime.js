@@ -15,6 +15,9 @@ const $char = String.fromCharCode;
 const $chars = (s) => { const a = new Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const $text = (a) => { let s = ''; for (const c of a) s += String.fromCharCode(c); return s; };
 const $code = (s, i) => (i >= 0 && i < s.length ? s.charCodeAt(i) : $throw('IndexOutOfRangeException'));
+const $bitsAs = new DataView(new ArrayBuffer(4));
+const $bitsOf = (v) => ($bitsAs.setFloat32(0, v), $bitsAs.getInt32(0));
+const $ofBits = (n) => ($bitsAs.setInt32(0, n), $bitsAs.getFloat32(0));
 const $letter = (c) => (c < 128 ? (c >= 65 && c <= 90) || (c >= 97 && c <= 122) : /\p{L}/u.test(String.fromCharCode(c)));
 const $lowerOne = (c) => { const l = String.fromCharCode(c).toLowerCase(); return l.length === 1 ? l.charCodeAt(0) : c; };
 const $lower = (s) => (/^[\0-\x7f]*$/.test(s) ? s.toLowerCase() : $text($chars(s).map($lowerOne)));
@@ -204,6 +207,7 @@ class $Weak {
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.held.set(k, v); }
   delete(k) { return this.held.delete(k ?? $throw('ArgumentNullException')); }
 }
+const $target = (weak, box) => (box.v = weak.deref() ?? null) !== null;
 const $ordinal = (a, b) => (a === b || (a == null && b == null) ? 0 : a == null ? -1 : b == null ? 1 : a < b ? -1 : 1);
 const $list = (a) => (Array.isArray(a) ? a : a.$sorted ? a.$sorted() : [...$each(a)]);
 const $most = (a, by, way = 1) => { if (!a.length) $throw('InvalidOperationException'); let most = by(a[0]); for (let i = 1; i < a.length; i++) { const v = by(a[i]); if ($less(v, most) * way > 0) most = v; } return most; };

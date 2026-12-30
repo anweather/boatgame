@@ -1172,6 +1172,17 @@ stairs are as they were. Her sailing is unchanged (the crew's weight is still ta
   dived through her into the sea. `node tools/measure/boats/ship-jumps.mjs`: ten places on her decks and one at her rail;
   3 of 10 left her before, 0 after. `tools/views/near/ship-faults-views.txt` pictures each fault.
 
+## The rail and its peg (`-find-the-way`, off; #129)
+
+A low rail round the raft with a cut every 5 cm and one peg in a loop by the helm (`Grip.RailPeg`, a handle carried as the bucket is). Taken
+in a hand, the cut under what one looks at wears the ring (`Sailor.CutAt`); let go, and the peg stands in it (`RailPegPlan.UnderTheLook`: by the
+sea's own level, within 3 degrees from the helm). Take it out again the same way. No button (D7). With `-raft-made` the rail is raised to
+0.92 m over a side that carries the rack or the shelter (`RaftMadeShown.Carries`). A head moved 10 cm sees a peg ahead 3.5 degrees off and one
+abeam up to 12, so it is set and read from one seat. `RailPegPlan` and `RailPegHeld` (`../BoatPlan/`) are the rule, `RailParts` the rail,
+`BoatRailPeg` (`boat.Gear.RailPeg`) lays them. Her runner keeps the cut, others ask (`NetBoat.AskRailPeg`) and are told a byte, a late friend too;
+saved as `railPegs`. Tests: `core/Tests.Boats/RailPegTests.cs`. A sheet may cross the rail at some trims: a rope over a pole.
+On the port rail a shell hangs on a cord (`RailPegPlan.CordHook`, swung by `SwellCord`): it hangs plumb while the deck tips under it, so the swell's long slow swing is seen on board.
+
 ## The autopilot peg (B253)
 
 A peg on the stern by the tiller on every boat with a sail (`Grip.Peg`, a handle: look at it and close a hand, D7).

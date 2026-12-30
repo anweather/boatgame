@@ -86,7 +86,7 @@ public class IceWallDrawn : MonoBehaviour
             shown.enabled = rises;
             brashShown.enabled = rises;
             if (mistShown != null) mistShown.enabled = IceWall.MistOverHorizon(at, eye);
-            if (reflectShown != null) reflectShown.enabled = rises && (!Settings.LowDetail || IceWall.Line - at.y < LowMirroredTo);
+            if (reflectShown != null) reflectShown.enabled = IceWall.Mirrored(at, eye) && (!Settings.LowDetail || IceWall.Line - at.y < LowMirroredTo);
             if (surgeShown != null) surgeShown.enabled = rises;
         }
         if (!near) return;

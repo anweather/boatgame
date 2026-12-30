@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // What goes into a place's talks (TalkRound) and what comes out: where one of its people stands and how they are (TalkStand), and what one line, one beginning or one end of a talk comes to as a few numbers (TalkSent), from which every machine makes the same words.
@@ -10,6 +11,13 @@ public struct TalkStand
     public int part;
     public bool handsBusy;
     public bool byFire;
+
+    public float Nearest(IReadOnlyList<Hearer> hearers)
+    {
+        float least = float.PositiveInfinity;
+        foreach (var h in hearers) least = Mathf.Min(least, TalkSettings.Apart(at, high, h.at, h.high));
+        return least;
+    }
 }
 
 public readonly struct TalkSent
@@ -58,6 +66,8 @@ public readonly struct TalkSent
             case TalkKind.Done: return Speech.Paid(p, at, s);
             case TalkKind.Own: return Speech.Own(p, about, at, s);
             case TalkKind.Shore: return KnownHere.Numbered?.Invoke(about) is { } told ? Speech.Shore(p, told, at, s) : Speech.Unknown(p, at, s);
+            case TalkKind.Sent: return Speech.Sent(p, about, at, s);
+            case TalkKind.Answered: return Speech.Answered(p, about, at, s);
             case TalkKind.Echo: return Speech.Echo(p, at, s);
             case TalkKind.Whose: return KnownHere.Own(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
             case TalkKind.First: return Speech.First(p, about, at, s);

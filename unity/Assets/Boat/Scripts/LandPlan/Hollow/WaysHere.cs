@@ -1,4 +1,4 @@
-// The two ways' water and air for whoever asks the sea and the wind (CavesHere), where the hall stands in the world: the river's height with the small waves its white water throws up, its current and the draught, given in the world's own directions; the pools and the lake stand still. A hull's corner may lie a hand inside the rock and still floats, so a river reaches a little past its walls. Handed the shapes the game collides with, it is also where one walks as in a cave (DarkWalk).
+// The two ways' water and air for whoever asks the sea and the wind (CavesHere), where the hall stands in the world: the river's height with the small waves its white water throws up, its current and the draught, given in the world's own directions; the pools and the lake stand still. A hull's corner may lie a hand inside the rock and still floats, so a river reaches a little past its walls. Handed the shapes the game collides with, it is also where one walks as in a cave (DarkWalk): not outside the rock before the sea cave and the cove where the sea lies at their door, for there is the world's own ground and water, and the cave's shapes know of neither.
 using System;
 using UnityEngine;
 
@@ -29,8 +29,14 @@ public sealed class WaysHere : ICaveHere
     {
         if (shape == null || !Holds(at)) return false;
         var p = In(at);
-        return p.x < LedgeFrom || p.x < LakeFrom && p.y < LowerThan;
+        return !(OpensOnTheSea && BeforeTheRock(p)) && (p.x < LedgeFrom || p.x < LakeFrom && p.y < LowerThan);
     }
+
+    public const float RockFrom = -13f, CoveRockFrom = -124.5f, CoveNorth = -40f, AtTheSea = 1f;
+
+    public static bool BeforeTheRock(Vector3 p) => p.x < RockFrom && p.z > CoveNorth || p.x < CoveRockFrom;
+
+    public bool OpensOnTheSea => Mathf.Abs(middle.y + ways.whole.WaterAt(-30f, -1f, 0f)) < AtTheSea;
 
     public bool Water(Vector3 at, out float level, out Vector3 flow)
     {

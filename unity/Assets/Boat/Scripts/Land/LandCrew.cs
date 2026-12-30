@@ -33,4 +33,6 @@ public interface ILandCrew : IHere
 public static class LandCrew
 {
     public static ILandCrew Mine => Crews.Here as ILandCrew;
+
+    public static LooseThings Things => LooseThings.Instance;
 }

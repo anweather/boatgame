@@ -82,8 +82,9 @@ public sealed class PatchWeather
 
     public int Covers => roofUnder.Length;
 
-    public void Step(float rain, float sun, float wind)
+    public void Step(in PatchAir air)
     {
+        float rain = air.rain;
         var r = set.Rules;
         Reshelter();
         if (rain > 0f)
@@ -112,7 +113,7 @@ public sealed class PatchWeather
             System.Array.Clear(rainMs, 0, rainMs.Length);
             anyRain = false;
         }
-        set.Step(rain > 0f ? 0f : r.Drying(sun, wind));
+        set.Step(rain > 0f ? 0f : r.Drying(air.sun, air.wind));
     }
 
     public int SoakUnder(System.Func<Vector3, float> waterAt, float spray = -1f, bool[] reached = null)

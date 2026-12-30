@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The near village's twelve in the sailing world (#1571, D61; NearVillageAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), wherever the isle stands: laid with the village and let go with it. The boats afloat are looked at once a second; one that comes in by the gap brings Maru down to the landing. With -talk they talk as home's do (VillageTalk, #1724), and Maru speaks first, once a visit; without it Maru tells the crew once a visit of the shore the village knows (KnownHere), as anybody there who stands does to a raised hand. The machine that decides has them wherever one of the crew is by the isle, though its own player is far off and sees nobody of them (NearIsleInWorld). A thing somebody left far off, carried up to the one it was for (Finds.To), is taken from the hand by the machine that keeps the world and counted on the shared list of pulls; every machine that sees it counted has them say their line to it, so all hear the same one.
-public sealed class NearPeople : VillagePeople
+public sealed class NearPeople : VillagePeople, IRemembersTime
 {
     public const float BoatsEvery = 1f;
 
@@ -109,9 +109,15 @@ public sealed class NearPeople : VillagePeople
 
     static int WhoFor(FindRow row) => System.Array.FindIndex(NearVillageFolk.People, p => p.name == row.to);
 
+    public void ClockWentBack(double was, double now) => heardTo = double.NaN;
+
     void Brought(NearVillageAlive alive, float t)
     {
-        if (double.IsNaN(heardTo)) heardTo = GameClock.World;
+        if (double.IsNaN(heardTo))
+        {
+            heardTo = GameClock.World;
+            WentBack.Tells(this);
+        }
         var things = LooseThings.Instance;
         if (LooseThings.Keeper && things != null && !alive.TellsAt(t))
             foreach (var x in things.All)

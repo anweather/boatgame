@@ -1,0 +1,24 @@
+{
+ "brief": 547,
+ "branch": "feature/1782-every-loose-thing",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/a-thing-between-two/thrown.png",
+  "docs/research/a-thing-between-two/one-answer.png",
+  "docs/research/a-thing-between-two/places.png"
+ ],
+ "wrong": [
+  "Compiled, never seen in Unity; the layer between the rule and Unity's bodies has not been run at all",
+  "The old way of the loose things is still in the code, because the game with the switch off needs it",
+  "With the switch on everything carried stays in the open hand, which changes all carrying",
+  "The thrower sees a caught thing lie for about a quarter of a second before hearing of the catch",
+  "What lies in the basket stays behind when it is carried off; no villager catches, only the old dog fetches"
+ ],
+ "next": [
+  "The PC looks at it with -between-two on two machines, and once without the switch",
+  "Two friends throw a coconut for ten minutes",
+  "If it is liked: on for all, and the old messages and hands taken out as the write-up lists"
+ ],
+ "ask": "Should everything carried stay in the hand until a tap lets it go, as here, or only as long as the button is held, as today?"
+}

@@ -46,6 +46,21 @@ public class SameWorldTests
         Assert.AreNotEqual(World("-town", "bone"), World("-town", "salt"), "another town is another world");
     }
 
+    [Test]
+    public void SquaresWithOtherStallsAndOtherPeopleAreAnotherWorld() => StringAssert.Contains("squares", SameWorld.Differs(World("-squares-lived-in"), World()) ?? "nothing differs");
+
+    [TestCase("-sleeping-hill", "near", "")]
+    [TestCase("-sleeping-hill", "near", "beach")]
+    [TestCase("-town-storm", "8@200:0.5", "3@90:1")]
+    [TestCase("-three-cities", "near", "far")]
+    public void AWordThatPutsAThingElsewhereIsComparedAndComesWithTheHostsWorld(string flag, string hosts, string mine)
+    {
+        string host = World(flag, hosts), own = mine.Length > 0 ? World(flag, mine) : World(flag);
+        StringAssert.Contains("(" + hosts + ")", SameWorld.Differs(host, own) ?? "nothing differs");
+        var like = SameWorld.Told(SameWorld.Refusal(host, own)).hosts;
+        Assert.AreEqual(host, SameWorld.Of(AllNew.Given(SameWorld.StartedLike(new[] { "Boat.exe", flag, mine }, like, "BCD678", false).Prepend("Boat.exe").ToArray())));
+    }
+
     [TestCase(new[] { "-all-new" }, "-all-new")]
     [TestCase(new[] { "-all-new", "-not", "talk", "animals-ashore" }, "-all-new -not talk animals-ashore")]
     [TestCase(new[] { "-all-new", "-not", "village-weather" }, "-all-new -not village-weather")]

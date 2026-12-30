@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The host (or a lone player) keeps the crew's one CrewAsks: it steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. Every village with a board has its own (CrewAsks.AsksOf, the stand's place); a parcel taken off one is put in the hand that took it, laid on the other's mat it is given, laid back on its own it is given back, and who sent it or gets it is told to the talk (ParcelKin, VillageHands.ComesTo). The other village's stand is there on this machine too when only a friend is by it (NearIsleInWorld.Laid): where its ground is not raised, a thing let go lies on the plan's own height (LooseThings.HeldOffGround). The one text of it all (AsksSaved) goes to the crew when it changes and every ResendsEvery for one who joins, and is the save's field asks (AsksKept). Every machine draws from that text: tokens, ribbons, coins, what was given, the fallen coins. TRADE lines in the log, each with every coin there is.
+// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The host (or a lone player) keeps the crew's one CrewAsks: it steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. Every village with a board has its own (CrewAsks.AsksOf, the stand's place); a parcel taken off one is put in the hand that took it, laid on the other's mat it is given, laid back on its own it is given back, and who sent it or gets it is told to the talk (ParcelKin, VillageHands.ComesTo). The other village's stand is there on this machine too when only a friend is by it (NearIsleInWorld.Laid): where its ground is not raised, a thing let go lies on the plan's own height (LooseThings.HeldOffGround). The one text of it all (AsksSaved) goes to the crew when it changes and every ResendsEvery for one who joins, and is the save's field asks (AsksKept). Every machine draws from that text: tokens, ribbons, coins, what was given, the fallen coins. With -asks-that-send a chart held up before a board does the asks that wait for it (SentOut), and whoever stands nearest says what they wonder as such a token is taken and what they say as the chart is held up. TRADE lines in the log, each with every coin there is.
 public sealed class TradeInPlay : MonoBehaviour
 {
     public const float MatEvery = 0.2f, StillFor = 0.5f, SendsEvery = 0.4f, ResendsEvery = 8f, ShownTo = 70f, KeeperWatches = 7f, SpeaksEvery = 10f, PileRound = 0.22f, PeopledWithin = 140f, CaughtUnder = 0.12f;
@@ -23,6 +23,7 @@ public sealed class TradeInPlay : MonoBehaviour
     readonly Dictionary<int, (int place, double at)> ashoreAt = new();
     readonly System.Text.StringBuilder written = new();
     readonly TradeGull gull = new();
+    readonly SeaSentOver sentOver = new();
     Task<List<AskPlace>> places;
     HomeSea sea;
     IslandPlan home;
@@ -81,6 +82,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        SentOut.Here.Forget();
         purses = gameObject.AddComponent<HandsAndPurses>();
         LooseThings.Others = (eye, reach) => Mathf.Min(purses.OffOf(eye, reach), hands.OffOf(eye, reach));
         VillageHands.Home.Asked = person => Asks?.hands.Of(person);
@@ -88,6 +90,9 @@ public sealed class TradeInPlay : MonoBehaviour
         LooseThings.CameAshore = WashedUp;
         VillagePeople.Watches = Watches;
         VillageTalk.Also = Knows;
+        KnownHere.Board.tellsOfAnotherLand = SentOut.On;
+        KnownHere.Board.Question = place => SentOut.Question(Asks, place);
+        KnownHere.Board.Answer = place => SentOut.Answer(Asks, place);
         Shared.AsksTold += Told;
         Shared.TradeAsked += Asked;
         AsksKept.Text = () => Asks != null ? AsksSaved.Write(Asks) : "";
@@ -105,6 +110,7 @@ public sealed class TradeInPlay : MonoBehaviour
         LooseThings.CameAshore = null;
         VillagePeople.Watches = null;
         VillageTalk.Also = null;
+        KnownHere.Board.Question = KnownHere.Board.Answer = null;
         AsksKept.Text = null;
         CrewBook.Here.Asks = null;
     }
@@ -149,11 +155,13 @@ public sealed class TradeInPlay : MonoBehaviour
             Palms();
             if (look) LookAtTheMats(now);
             if (look) LookAtTheHands(now);
+            if (look && SentOut.On) LookAtTheCharts(now);
             if (second) Crew(now);
             if (second) Wets();
         }
+        if (second && SentOut.On) sentOver.Look(Seed, home, Asks, now);
         TheGull(now);
-        if (purses.Step(prices, out var deed) || hands.Step(purses.all, purses.AtHip, out deed))
+        if (purses.Step(prices, out var deed) || hands.Step(purses.all, purses.AtHip || BehindTheChart(), out deed))
         {
             if (Shared.Crew) Shared.Send.TradeDeed(deed.Pack());
             else DoHere(deed, Shared.Me, OwnRafts.MyKey);
@@ -283,6 +291,7 @@ public sealed class TradeInPlay : MonoBehaviour
         asks.givesTheRaft = RaftSteps.On;
         asks.eachToAnotherShore = true;
         asks.shore.Told = () => KnownHere.From?.Invoke(World.HomeCentre) is { } told ? sea.PlaceAt(told.toward) : NextShore.None;
+        SentOut.Here.Sets(asks);
         if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());
     }
 
@@ -294,6 +303,8 @@ public sealed class TradeInPlay : MonoBehaviour
         stillSince.Clear();
         heldNow.Clear();
         letGoAt.Clear();
+        spokenTo.Clear();
+        nextSpeaks = watchedUntil = 0.0;
         allFishKnown = false;
         Log($"loaded ({read})", 0);
     }
@@ -371,6 +382,7 @@ public sealed class TradeInPlay : MonoBehaviour
             things.HandTo(who, deed.hand, carried, at);
             ParcelGoes(did.ask, CrewWatched.Sent, at);
         }
+        if (did.ask is { state: AskState.Taken } sent && SendsOut.Is(sent)) VillageHands.Of(ParcelKin.VillageOf(deed.place)).SaysOfTheBoard(who, TalkKind.Sent, sent.sends);
         if (did.ask is { state: AskState.Failed }) ParcelGoes(did.ask, CrewWatched.ParcelLost, at);
         foreach (int id in did.gone) things.Remove(things.Find(id));
         if (did.handed != null && stand?.board is { } board && TradeGoods.KindOf(did.handed) is { } gift)
@@ -468,6 +480,32 @@ public sealed class TradeInPlay : MonoBehaviour
                 if (nearest >= 0 && hand != null) VillageHands.Home.Tell(person, nearest, TalkKind.Yes);
             }
         }
+    }
+
+    bool chartUp;
+
+    bool BehindTheChart()
+    {
+        if (!SentOut.On) return false;
+        bool was = chartUp;
+        chartUp = false;
+        foreach (var (who, _) in SentOut.Here.Held) chartUp |= who == Shared.Me;
+        return was || chartUp;
+    }
+
+    void LookAtTheCharts(double now)
+    {
+        foreach (var (who, feet) in SentOut.Here.Held)
+            foreach (var (place, stand) in stands)
+            {
+                if (stand.board is not { } board) continue;
+                foreach (var ask in SentOut.Here.Shows(Asks, place, new Vector2(feet.x - board.at.x, feet.z - board.at.z).magnitude, now))
+                {
+                    Sounds.Once("Peg: knock", board.Point(TradePlaces.Dish), 0.35f, 1.1f, 1.5f, 20f);
+                    Log($"the chart held up does {ask}", 0, KeyOf(who) ?? "");
+                    VillageHands.Of(ParcelKin.VillageOf(place)).SaysOfTheBoard(who, TalkKind.Answered, ask.sends);
+                }
+            }
     }
 
     void SeeWhatIsLetGo(LooseThings things)
@@ -748,12 +786,12 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             var village = Asks.AsksOf(place);
             var hanging = village != null ? village.Hanging() : new List<Ask>();
-            tokens = hanging.ConvertAll(a => new AskToken(a, now));
+            tokens = hanging.ConvertAll(a => Asks.Token(a, now));
             for (int k = 0; k < hanging.Count && k < TradePlaces.Pegs; k++)
             {
                 var a = hanging[k];
                 if (a.state == AskState.Done) done += a.reward.coins;
-                key.AppendFormat(Inv, "t{0},{1},{2},{3},{4:0.0};", a.id, (int)a.state, tokens[k].given, Asks.TakerOf(a), tokens[k].timeLeft * 20f);
+                key.AppendFormat(Inv, "t{0},{1},{2},{3},{4:0.0};", a.id, (int)a.state, tokens[k].given, Asks.TakerOf(a) + tokens[k].PlaceDrawn, tokens[k].timeLeft * 20f);
                 hands.all.Add(new TradeHands.On(board.Point(TradePlaces.TokenMiddle(k)), TradePlaces.ReachesToken, new TradeDeed(TradeAct.Token, place, a.id, 0, 0, 0, 0)));
             }
             key.Append("d").Append(done).Append("g").Append(village != null ? village.given.Count : 0);

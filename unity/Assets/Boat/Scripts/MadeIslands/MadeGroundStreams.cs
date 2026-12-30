@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a made island says of its streams for the gravel along them (#1819, -gravel-streams): how broad the gravel lies, a bar inside a bend and a hand's breadth outside it, no two reaches alike; where a stream comes out on the beach and is left as it is drawn today; which ground gives way to gravel. With the switch off, or on an island whose streams were not kept (StreamRuns), it says nothing.
-public sealed partial class MadeGround : IStreamBanks
+// What a made island says of its streams for the gravel along them (#1819, -gravel-streams): how broad the gravel lies, a bar inside a bend and a hand's breadth outside it, no two reaches alike; where a stream comes out on the beach, or crosses a lake, and is left as it is drawn today; which ground gives way to gravel. The lines are those kept with an island made land first, and no others: an ordinary island's streams are brooks (IslandBrooks). With the switch off, or on an island with no stream, it says nothing.
+public sealed partial class MadeGround : IStreamBanks, IDryGround
 {
     public const float ShoreEnds = 14f, ShoreOver = 0.5f, HeadGrows = 24f, Narrowest = 0.5f, Broadest = 3f, InsideABend = 1.5f, OutsideABend = 0.75f, QuickFrom = 0.04f, QuickTo = 0.2f;
 
@@ -11,6 +11,8 @@ public sealed partial class MadeGround : IStreamBanks
     HashSet<(int, int)> beside;
 
     public bool Graveled => gravel && shape.Runs != null;
+
+    public MadeLook DryAt(Vector2 local) => UnderAt(local, out _) is not MadeLook.River and var look ? look : LookOf(shape.WithNoStream(local));
 
     public IReadOnlyList<StreamStation> Stations => Graveled ? Lines : null;
 
@@ -88,8 +90,24 @@ public sealed partial class MadeGround : IStreamBanks
             for (int k = from; k < to; k++) made[k] = Station(runs, s, from, k, k > from ? made[k - 1] : default);
             while (dry < to && !OnTheShore(runs, dry, from, to)) dry++;
             for (int k = from; k < to; k++) made[k].inland = dry == to ? 1f : Mathf.Clamp01((dry - 1 - k) * 2f / ShoreEnds);
+            StopsAtLakes(made, from, to);
         }
         return made;
+    }
+
+    public const int ScrapStations = 12;
+
+    void StopsAtLakes(StreamStation[] made, int from, int to)
+    {
+        int dry = from;
+        for (int k = from; k < to; k++)
+        {
+            if (UnderAt(made[k].at, out _) != MadeLook.Lake) continue;
+            made[k].inland = 0f;
+            if (dry > from && k - dry < ScrapStations)
+                for (int o = dry; o < k; o++) made[o].inland = 0f;
+            dry = k + 1;
+        }
     }
 
     static Vector2 At(StreamRuns runs, int k) => new(runs.x[k], runs.z[k]);
@@ -121,7 +139,7 @@ public sealed partial class MadeGround : IStreamBanks
 
     static bool Gives(MadeLook look) => look is MadeLook.Low or MadeLook.Mid or MadeLook.High or MadeLook.River;
 
-    public float Open(Vector2 local)
+    public float OpenToGravel(Vector2 local)
     {
         float open = 0f;
         for (int k = 0; k < 4; k++)

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>asks-that-send-you-out</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Tests.Integration.Voyage/SeaInPlay.cs;../../Tests.Integration.Voyage/PlayedVoyage*.cs;../../Tests.Integration.Voyage/PlayedSea.cs;../../Tests.Integration.Voyage/PlayedEvenings.cs;../../Tests.Integration.Voyage/PlayedSentOut.cs;../../Tests.Integration.Voyage/EveningsNew.cs" Exclude="../../Tests.Integration.Voyage/*Tests.cs" Link="Played/%(Filename)%(Extension)" />
+    <Compile Include="../../Islands/KitRaster.cs;../../Islands/Png.cs;../../Islands/WholeWay.cs;../../Islands/Voyage/ThreeVisits.cs" Link="Tools/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

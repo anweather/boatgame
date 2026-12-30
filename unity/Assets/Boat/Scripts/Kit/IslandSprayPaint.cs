@@ -82,13 +82,13 @@ public static partial class IslandSprayPaint
         return n / (float)(size * size);
     }
 
-    static Color[][] Smaller(Color[] whole)
+    static Color[][] Smaller(Color[] whole, int tall = High)
     {
         var all = new Color[Mips][];
         all[0] = whole;
         for (int m = 1; m < Mips; m++)
         {
-            int wide = Wide >> m, high = High >> m, before = wide * 2;
+            int wide = Wide >> m, high = tall >> m, before = wide * 2;
             var from = all[m - 1];
             var into = all[m] = new Color[wide * high];
             Parallel.For(0, high, y =>
@@ -106,7 +106,7 @@ public static partial class IslandSprayPaint
                 }
             });
         }
-        Parallel.For(0, IslandLeaves.Cells, k =>
+        Parallel.For(0, tall / T * CutLeaves.Across, k =>
         {
             int column = k % CutLeaves.Across, row = k / CutLeaves.Across;
             float share = Inside(whole, Wide, T, column, row, 1f);

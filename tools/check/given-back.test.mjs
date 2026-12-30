@@ -16,6 +16,6 @@ test('an event listened to is let go by the same hand', () => {
   assert.deepEqual(how('Shared.Said += Heard;\nShared.Said -= Heard;\nvoid Heard() { }'), ['given back']);
 });
 test('nothing of the three far cities is left behind', () => {
-  const ours = ['Game/Hollow', 'Game/Deep', 'Game/Peak', 'Game/FarTowns', 'Game/TownInWorld.cs', 'Game/TownUpon.cs', 'Game/TownHandsInWorld.cs', 'Game/WingsDrawn.cs', 'Game/WingWhite.cs', 'Game/TownLift.cs', 'Game/TownChair.cs', 'Scene/TownLaid.cs', 'Scene/TownDrawn.cs', 'Scene/TownFolkShown.cs', 'Scene/TownGrass.cs'];
+  const ours = ['Game/Hollow', 'Game/Deep', 'Game/Peak', 'Game/FarTowns', 'Game/TownInWorld.cs', 'Game/TownInWorldArrives.cs', 'Game/TownHandsShared.cs', 'Game/TownUpon.cs', 'Game/TownHandsInWorld.cs', 'Game/WingsDrawn.cs', 'Game/WingWhite.cs', 'Game/TownLift.cs', 'Game/TownChair.cs', 'Scene/TownLaid.cs', 'Scene/TownDrawn.cs', 'Scene/TownFolkShown.cs', 'Scene/TownGrass.cs'];
   assert.deepEqual(look(ours.map((f) => join(game, f))).filter((m) => m.how === 'none').map((m) => `${m.file}:${m.line} ${m.what}`), []);
 });

@@ -232,6 +232,7 @@ public sealed class HomeStormShown : MonoBehaviour
     public void GoneAgain()
     {
         foreach (var stand in PalmStand.Live) stand.Fell(null);
+        SolidTrunks.StandAgain("Palm");
         foreach (var (solid, _) in ofHouses)
             if (solid != null) solid.enabled = true;
         if (deck != null && deckWas != null) deck.sharedMesh = deckWas;

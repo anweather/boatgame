@@ -1,0 +1,33 @@
+{
+ "brief": 535,
+ "branch": "feature/129-finding-the-way",
+ "ready": true,
+ "page": {
+  "name": "finding-the-way",
+  "slug": "a5166d58-4e5e-4b7e-9700-72be993b89f1",
+  "url": "https://claude.ai/artifact/MPNZsawTJz3tSqiyNSC1qi",
+  "version": "1798584171-946c",
+  "make": "node tools/way-page/make.mjs",
+  "says": "Stand on a raft with no compass and find a low island out of sight by sun, star, swell, foam, birds and a cloud that stays, alone or with a friend"
+ },
+ "look": [
+  "docs/research/finding-the-way/4-dusk-off-home.jpg",
+  "docs/research/finding-the-way/2-day-the-line-of-foam.jpg",
+  "docs/research/finding-the-way/10-a-sheet-at-the-end.jpg"
+ ],
+ "wrong": [
+  "No person has played it, and no two friends; two runs of the model, one taught and one not, both found all three islands, so playing does not yet show that learning helps",
+  "Well inside a stream nothing shows which way it runs",
+  "The swell's side was unreadable to both players; its crests are drawn plainer since, untried",
+  "The page's haze hides the island until 1.1 to 2.3 km; in the game's common air many islands show from 10 km",
+  "The raft's speed does not depend on the wind, and the clouds over sun and star are the page's own"
+ ],
+ "next": [
+  "The user and a friend play three passages",
+  "In Unity first: a peg in the rail, and the island's cloud with its green",
+  "The streams' signs (#784), then birds that fly out to about 3.5 km",
+  "The knotted cord kept for the ship's long passages; the compass (#130) late",
+  "tools/kite-page can no longer be made from develop (the turner refuses the weather settings' reflection)"
+ ],
+ "ask": "Should finding the way matter between the first islands, which then must lie low or in haze, or only on the ship's long passages?"
+}

@@ -12,7 +12,7 @@ public struct ThirdOne
 
 public enum ThirdState { Asks, Laughs, Hushed, Hauls, Full, Filled, Kept, Asleep }
 
-public sealed partial class ThirdKeeping
+public sealed partial class ThirdKeeping : IRemembersTime
 {
     public const int Child = 0, Net = 1, Alone = 2, Three = 3, Nobody = -1, Format = 1, Wells = 4;
     public const float Ahead = 0.35f, SeenTo = 28f, Laughs = 3.8f, FullFor = 14f, NetDown = 7f, HushAfter = 5f, Judges = 0.5f, SungFor = 0.16f, SingsWithin = 9f, AskAgain = 1.2f, OpensAfter = 2f;
@@ -27,6 +27,8 @@ public sealed partial class ThirdKeeping
         public ThirdState state, next;
         public double began, turns = double.MaxValue;
         public int day;
+
+        public void Moves(double by) => (began, turns) = (began + by, Waits ? turns + by : turns);
 
         public void Goes(ThirdState to, double at) => (next, turns) = (to, at);
 
@@ -64,6 +66,15 @@ public sealed partial class ThirdKeeping
     {
         this.clock = clock;
         for (int i = 0; i < Three; i++) Fresh(i, day, night);
+        WentBack.Tells(this);
+    }
+
+    public void ClockWentBack(double was, double now)
+    {
+        clock = now;
+        townIn = 0.0;
+        foreach (var one in all) one.Moves(now - was);
+        changed = true;
     }
 
     public static float? TownSince(float hour, float hourSeconds)

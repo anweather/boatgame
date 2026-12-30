@@ -40,7 +40,7 @@ public sealed class DryCargo : BurningThing
             if (now[i].y <= sea) set.Wet(i, Wetness.Soaked);
             else if (now[i].y <= sea + air.spray) set.Wet(i, Wetness.Soaked);
         }
-        fire.Step(air.rain, air.sun, air.Dries);
+        fire.Step(air.OnPatches);
     }
 }
 
@@ -61,7 +61,7 @@ public readonly struct RaftAir
         spray = SprayAt(wind.magnitude);
     }
 
-    public float Dries => wind.magnitude;
+    public PatchAir OnPatches => new(rain, sun, wind);
 
     public static float SprayAt(float wind) => Mathf.Lerp(SprayCalm, SprayHigh, Mathf.InverseLerp(SprayFrom, SprayFull, wind));
 }

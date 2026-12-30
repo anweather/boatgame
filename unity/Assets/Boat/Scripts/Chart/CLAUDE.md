@@ -44,6 +44,9 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   chart. A name not learned but needed (the whole chart unlocked) is `ChartNames`' (from the seed and the place).
   `NameOf(island)` and `NameOf(place)` give what is written. The drawing's letters are A to Z; other characters are
   left as a gap.
+- **Leading marks** (#1782, `-leading-marks`; `leads`, `ChartLeads`): `Leads(standing, eyes, within)`, asked by `CrewChart` once a second,
+  puts a pair on when somebody of the crew is within 250 m of it while both stand and takes it off when somebody is there and it stands
+  no more. Saved as `lead <near x> <near y> <far x> <far y>`, a line an older game passes over, so `Version` stays 3.
 - **The sea sailed over**: cells of `seaCell` metres within `seaSeenMetres` of every look and mark.
 - **The tracks** (#1665, `ChartTrack`): a line for each boat (`Sailed(where, boat, kind)`, by her name, a lashed craft by
   its root's) and one for each person aboard none (`Afoot(where, who)`, by their `CrewKeys` key), a point every

@@ -84,6 +84,8 @@ public static class KitGrain
         Are(GrainPaint.Timber, CityLooks.RedPost, CityLooks.BareGrey, CityLooks.BareWarm, CityLooks.BarePale);
         Are(GrainPaint.Plaster, CityLooks.ShellLime, CityLooks.LimeFresh, CityLooks.LimeRose, CityLooks.LimeWeld, CityLooks.LimeWoad);
         Are(TownStuffPaint.SaltCourses, CityLooks.SaltCourse, CityLooks.SaltRose, CityLooks.SaltGrey);
+        Are(TownStuffPaint.DressedCourses, CityLooks.DressedCourse);
+        Are(TownStuffPaint.RoughCourses, CityLooks.RoughCourse);
         Are(TownStuffPaint.SaltPlaster, CityLooks.SaltPlastered);
         Are(TownStuffPaint.TarredStrakes, CityLooks.TarBlack, CityLooks.TarBrown);
         Are(TownStuffPaint.PatchedSail, CityLooks.SailPatched, CityLooks.SailRed);
@@ -176,10 +178,8 @@ public static class KitGrain
     static Vector3[] Facings()
     {
         var all = new List<Vector3>();
-        for (int x = -1; x <= 1; x++)
-            for (int y = -1; y <= 1; y++)
-                for (int z = -1; z <= 1; z++)
-                    if (x != 0 || y != 0 || z != 0) all.Add(new Vector3(x, y, z).normalized);
+        for (int k = 0; k < 27; k++)
+            if (k != 13) all.Add(new Vector3(k / 9 - 1, k / 3 % 3 - 1, k % 3 - 1).normalized);
         return all.ToArray();
     }
 

@@ -222,6 +222,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   sand behind. `Eased` (`IsleFileBeaches.cs`), taken as the isle is handed in and as its chemistry reads it, makes that line
   sand and lets the sand out at about one in fifteen above the water and below, in an eighth of the file's height unit; the file
   itself is never changed. `IsleFileBeachesTests`.
+  **Its coast (#1720, `-valley-coast`, off):** the file's isle is nearly a square with three straight sides. `Shored`
+  (`IsleFileCoast.cs`), taken before `Eased`, gives it bays, capes and rounded corners by moving where a cell is read from; the
+  valley, the five circles its places stand in, its two streams and the landing are the file's own, cell for cell. `dotnet run
+  --project core/Islands -c Release -- valley <png> 960 -valley-coast` draws it. `IsleFileCoastTests`.
   **Its place (I22, D55):** fixed from home, the same in every world: `IslandPlan.ValleyCentre`, 12,250 m at 315 degrees
   from the home island's middle (`World.HomeCentre`, not the dock head, so no seed moves it), (-8,662, 8,962). The plan
   is `IslandPlan.MakeValley(seed, ground)`: a `High` plan whose `made` is the file's ground and `half` the file's square
@@ -1263,6 +1267,12 @@ six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-v
 
 How a game begins (the start, the starting wind, the gust, the skip points,
 washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
+
+## Hills shaped by thousands of years of water (#1770, `-old-land`, off)
+
+- An ordinary island's hills are worn once by the long ages (`LandPlan/Erosion`) before anything is laid on them; what is laid, the near shape and the far one all follow. How, and the numbers to turn: `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, "Old land".
+- Two players must both have it or neither (`SameWorld`); an old save's islands are other islands under it.
+- Pictures of ten kinds, the counts and what is weak: `docs/research/looks/old-land/README.md`.
 
 ## Trails that lead to a view (D35, D36, `-trails-to-views`, on since D66)
 

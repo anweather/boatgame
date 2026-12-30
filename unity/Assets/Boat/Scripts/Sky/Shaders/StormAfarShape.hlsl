@@ -28,7 +28,7 @@ AfarStorm AfarStormOf(int k)
     s.top = _CloudBase + StormTall(k) * lerp(1.0, 0.94, s.full);
     s.iced = _StormAfarLife[k].z;
     s.rains = _StormAfarLife[k].y;
-    s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);
+    s.slice = _StormAfarLife[k].w;
     s.pixel = 15.0;
     s.marched = StormMarchedShare(k);
     s.tall = s.top - _CloudBase;

@@ -43,7 +43,7 @@ public sealed class AimRing
 
     void Follow(Sailor s, Camera cam, float dt)
     {
-        Vector3? thing = s.TieAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
+        Vector3? thing = s.TieAt ?? s.CutAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
         bool can = thing.HasValue || s.CouldBoard != null;
         var oar = can ? null : OarWanted(s);
         if (can)

@@ -12,6 +12,7 @@ public sealed partial class PlayedVoyage
     public readonly EveningsNew news = new();
     public readonly List<(double at, string what)> trips = new();
     public readonly SortedDictionary<string, double> bought = new(StringComparer.Ordinal);
+    public readonly List<(double at, int coins)> paidAt = new();
     public double toldAt = double.NaN, reached = double.NaN;
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<(IslandWorld, int), Lazy<KnownIsles>> isles = new();
@@ -43,6 +44,7 @@ public sealed partial class PlayedVoyage
         book.Begun(seed, near);
         Asks.givesTheRaft = true;
         offers?.Invoke(Asks);
+        SetsTheBoard();
         Asks.shore.Told = ToldPlace;
         Asks.Advance(world);
         Hands("looking about", pace.looksAbout);
@@ -70,7 +72,7 @@ public sealed partial class PlayedVoyage
     void HearsOf(KnownIsles.Isle isle)
     {
         if (shores.From(isle.key) is { } known && !walked.Contains(known.to)) return;
-        if (Isles.Next(isle, walked, AskBoat.Raft, SomebodyTold, Hour, TalkSettings.Default) is not { } next) return;
+        if (Isles.Next(isle, walked, AskBoat.Raft, SomebodyTold, Hour, TalkSettings.Default, sendsOut) is not { } next) return;
         shores.Hears(next);
         if (Isles.Way(next, shores.Given(), true) is { thing: { } thing } way) shores.Lays(next, Array.IndexOf(HalfWay.Things, thing), way.at, way.turn);
     }
@@ -159,6 +161,7 @@ public sealed partial class PlayedVoyage
         bool first = Asks.jobs == 0;
         var paid = Do(a.archetype == "hand" ? TradeAct.Hand : TradeAct.Token, at, a.id);
         if (!paid.done) Fault($"a job done and never paid: {a.archetype} {step.need} {step.what}, {a.state}");
+        paidAt.Add((played, Held - before));
         if (paid.handed != null) Asks.raft.Fit(RaftEarned.Mat);
         if (first && Asks.eachToAnotherShore) IsTold("whoever stands near");
         Say($"paid {Held - before} for {step.need} {step.what} at {(at == Near ? "the near village" : "home")}{(a.archetype == "hand" ? ", from " + a.by : "")}; {Held} held, home can spare {Asks.Unpromised}");
@@ -200,7 +203,7 @@ public sealed partial class PlayedVoyage
 
     List<Ask> Far => Open(HomeSea.Home).Concat(FromHands).Where(a => !AtHome(Wanted(a).what)).ToList();
 
-    int WhereTo(Ask a) => Parcels.Is(a) ? Near : (Told(Wanted(a).what) ?? PlaceOf(Wanted(a).what))?.key ?? -1;
+    int WhereTo(Ask a) => Parcels.Is(a) ? Near : a.sends != Ask.Nowhere ? a.sends : (Told(Wanted(a).what) ?? PlaceOf(Wanted(a).what))?.key ?? -1;
 
     (int to, List<Ask> asks) BestTrip
     {
@@ -212,32 +215,44 @@ public sealed partial class PlayedVoyage
         }
     }
 
-    (int to, List<Ask> asks) ByShore => Far.Select(a => (a, to: WhereTo(a))).Where(x => x.to >= 0).GroupBy(x => x.to).Select(g => (g.Key, asks: g.Select(x => x.a).ToList())).OrderByDescending(g => g.asks.Sum(a => a.reward.coins)).ThenBy(g => g.Key).FirstOrDefault();
+    (int to, List<Ask> asks) ByShore => Far.Select(a => (a, to: WhereTo(a))).Where(x => x.to >= 0).GroupBy(x => x.to).Select(g => (g.Key, asks: g.Select(x => x.a).ToList())).OrderBy(g => g.asks.All(a => a.archetype == FindAsk.Kind) ? 1 : 0).ThenByDescending(g => g.asks.Sum(a => a.reward.coins)).ThenBy(g => g.Key).FirstOrDefault();
 
     bool Trip()
     {
         var trip = BestTrip;
         if (trip.asks == null) return false;
-        if (shores.From(HomeIsle.key) is { } t && heardOf.Contains(t.number) && !walked.Contains(t.to) && Asks.raft.Has(RaftEarned.Rack) && ToldPlace() != trip.to && trips.Count > 0 && !trips[^1].what.StartsWith("told") && ToAToldShore()) return true;
+        if (shores.From(HomeIsle.key) is { } t && heardOf.Contains(t.number) && !walked.Contains(t.to) && Asks.raft.Has(RaftEarned.Rack) && ToldPlace() != trip.to && !Far.Exists(a => a.sends != Ask.Nowhere && a.sends == ToldPlace()) && trips.Count > 0 && !trips[^1].what.StartsWith("told") && ToAToldShore()) return true;
         var asks = trip.asks;
+        if (!asks.Exists(a => a.archetype == FindAsk.Kind)) asks.AddRange(ByTheWay(trip.to).Concat(LookedForFromTheTop));
         asks.RemoveAll(a => !Take(a, HomeSea.Home));
         if (asks.Count == 0) return false;
         if (!asks.Exists(Parcels.Is)) trip.to = WhereTo(asks[0]);
+        if (asks.Count == 1 && asks.Find(a => a.archetype == FindAsk.Kind) is { } find)
+        {
+            LooksFor(find);
+            ShowsTheChart(asks);
+            return true;
+        }
         bool told = ToldPlace() == trip.to;
         Goes(trip.to, string.Join(" and ", asks.Select(a => $"{Wanted(a).need} {Wanted(a).what}")));
         if (told && double.IsNaN(reached)) reached = played;
         if (trip.to == Near) AtTheNearIsle(asks);
         else Gathers(asks);
-        if (told) ToTheView(NameOf(trip.to));
-        ComesHome(trip.to);
-        foreach (var a in asks.Where(a => a.state == AskState.Taken)) Give(a, HomeSea.Home);
+        if (told || WantsTheTop(asks, trip.to))
+        {
+            ToTheView(NameOf(trip.to));
+            ChartsTheView(IsleOf(trip.to));
+        }
+        ComesHomeBy(trip.to, asks.Find(a => a.archetype == ChartAsk.Kind && a.sends != trip.to));
+        ShowsTheChart(asks);
+        foreach (var a in asks.Where(a => a.state == AskState.Taken && !SendsOut.Is(a))) Give(a, HomeSea.Home);
         ParcelsHome();
         return true;
     }
 
     void Gathers(List<Ask> asks)
     {
-        foreach (var a in asks.Where(a => !Parcels.Is(a) && a.state == AskState.Taken))
+        foreach (var a in asks.Where(a => !Parcels.Is(a) && !SendsOut.Is(a) && a.state == AskState.Taken))
         {
             Shared("cutting and carrying", Wanted(a).need * (Cuts + Carries));
             Meets(NewKind.Deed, "gathering " + Wanted(a).what);
@@ -321,6 +336,7 @@ public sealed partial class PlayedVoyage
         lastAtHome = "";
         walked.Add(isle);
         Asks.shore.Been(near.PlaceAt(Isles.Of(isle).centre));
+        ChartsALanding(isle);
         Meets(NewKind.Place, name);
         HearsOf(HomeIsle);
         HearsOf(Isles.Of(isle));
@@ -332,6 +348,7 @@ public sealed partial class PlayedVoyage
         double left = played, began = world;
         var thing = shores.Told.Where(t => t.to == towards && t.thing >= 0).Select(t => shores.Thing(t.thing)).FirstOrDefault(m => m is { stage: ThingMet.Lies } && Off(m.at, from, to) < 1500f);
         Sails(new[] { from, to }, AskBoat.Raft, why);
+        Charts(from, to);
         news.Sails(from, to, left + CastsOff * pace.hands, played - left - CastsOff * pace.hands);
         float middle = weather.HourAt(began + (world - began) * 0.5, 0f, World.HomeCentre);
         news.Crossing(from, to, middle is < 5.8f or > 18.5f, mostWind);
@@ -374,6 +391,7 @@ public sealed partial class PlayedVoyage
         if (double.IsNaN(reached)) reached = played;
         Lands(t.to, name);
         ToTheView(name);
+        ChartsTheView(t.to);
         Crosses(isle.centre, Dock, HomeIsle.key, "home");
         return true;
     }

@@ -267,14 +267,14 @@ public sealed class IslandGrowth
 
     static bool Land(IslandGround g) => g == IslandGround.Low || g == IslandGround.Mid || g == IslandGround.High;
 
-    public bool Wooded(IslandGround g, float slope, float rock) => biome.canopy > 0f && (g == IslandGround.Low || g == IslandGround.Mid) && slope < SteepestTree && rock < MostRock;
+    public bool Wooded(IslandGround g, float slope, float rock) => biome.canopy > 0f && (g == IslandGround.Low || g == IslandGround.Mid) && slope < Mathf.Max(SteepestTree, shape.CliffFrom) && rock < MostRock;
 
     bool WoodedAt(Vector2 p, IslandGround g, float slope, float rock)
     {
         var h = shape.hinterland;
         if (h == null) return Wooded(g, slope, rock);
         var use = h.UseNear(p);
-        if (use == HinterlandUse.Woods) return canopyTall > 0f && Land(g) && slope < SteepestTree && rock < MostRock;
+        if (use == HinterlandUse.Woods) return canopyTall > 0f && Land(g) && slope < Mathf.Max(SteepestTree, shape.CliffFrom) && rock < MostRock;
         return use == HinterlandUse.Wild && Wooded(g, slope, rock);
     }
 
@@ -441,7 +441,7 @@ public sealed class IslandGrowth
                 AddLow(t, shoreKind, p, at, ci, cj);
                 return;
             }
-            if (!Land(at.g) || at.slope > SteepestUnder || at.rock > MostRock || at.h < 0.9f) return;
+            if (!Land(at.g) || at.slope > Mathf.Max(SteepestUnder, shape.CliffFrom) || at.rock > MostRock || at.h < 0.9f) return;
             bool wooded = WoodedAt(p, at.g, at.slope, at.rock);
             float underChance = under < 0 ? 0f : wooded ? ForestUnder : scrub ? ScrubUnder : OpenUnder;
             float groundChance = low < 0 ? 0f : wooded ? ForestGround : OpenGround;

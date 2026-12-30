@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>castleshown</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="castleshown;castleisle;islandmaker;world;landplan" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" Why="landplan uses TrueSize.cs" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" Why="islandmaker uses it" />
+    <BoatModule Include="fire" Why="islandmaker uses it" />
+    <BoatModule Include="climate" Why="islandmaker uses it" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="materials" Why="a stuff wears a look of KitPalette.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="wing" Why="islandmaker uses it" />
+    <BoatModule Include="dark" Why="landplan uses LaidLight.cs" />
+  </ItemGroup>
+</Project>

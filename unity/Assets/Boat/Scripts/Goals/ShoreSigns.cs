@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// The sign each kind of shore gives a crew at sea, as somebody may promise it (Talk's Tales) and as it is drawn (Boat.Crossing): what it looks like, the hours it shows, how many kilometres off it is seen, and the words for it. A kind's signs are its biome's own (Biome.signs); a smell or a taste in the water has no row, for nobody may promise what cannot be seen. After them stands what the land itself looks like from the deck, which every shore has by day. Promised gives the first that shows both at the hour it is told and at some hour of the way a crew leaving now has it in sight, so no green glow is promised at noon and no bird at dawn; else the first that shows by day on that way; and where the whole way would be dark, the same with a word to wait for the light. Smoke is promised only where somebody lives.
+// The sign each kind of shore gives a crew at sea, as somebody may promise it (Talk's Tales) and as it is drawn (Boat.Crossing): what it looks like, the hours it shows, how many kilometres off it is seen, and the words for it. A kind's signs are its biome's own (Biome.signs); a smell or a taste in the water has no row, for nobody may promise what cannot be seen. After them stands what the land itself looks like from the deck, which every shore has by day. Promised gives the first that shows both at the hour it is told and at some hour of the way a crew leaving now has it in sight, so no green glow is promised at noon and no bird at dawn; else the first that shows by day on that way; and where the whole way would be dark, the same with a word to wait for the light. Smoke is promised only where somebody lives. AnotherLandWithin is how many kilometres farther than the nearest an island may lie and be told of or asked for before it, being a kind of land the crew has not stood on (-asks-that-send).
 public enum ShoreLook { Land, Smoke, Cloud, Dust, Birds, Plume, Steam, Glow, Glints, Spouts }
 
 public sealed class ShoreSign
@@ -30,6 +30,7 @@ public sealed class ShoreSign
 
 public static class ShoreSigns
 {
+    public const float AnotherLandWithin = 1.5f;
     public const float DayFrom = 6f, DayTo = 18.5f, LandKm = 4f, Close = 1f, Noon = 12f;
     public const string Lived = "smoke from farm chimneys", Isle = " isle";
 
@@ -93,6 +94,16 @@ public static class ShoreSigns
         foreach (var s in All) all[s.sign] = s;
         return all;
     }
+
+    public static ShoreSign Named(string signOrLand)
+    {
+        if (Of(signOrLand) is { } sign) return sign;
+        foreach (var (_, land) in lands)
+            if (land.seen == signOrLand) return land;
+        return null;
+    }
+
+    public static int NumberOf(ShoreSign land) => Math.Max(0, Array.FindIndex(lands, l => l.seen == land));
 
     public static ShoreSign Of(string sign) => sign != null && bySign.TryGetValue(sign, out var s) ? s : null;
 

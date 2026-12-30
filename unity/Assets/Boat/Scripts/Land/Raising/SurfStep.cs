@@ -4,12 +4,15 @@ using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+// What the sea is told of an island's ground (B06, B53; ShoreField): its bed and its shore's way as two maps for the sea's shader and as numbers for what floats, and which island's are shown. By a stream with gravel (GravelFine.OverTheSea, -gravel-streams) the shader's map alone says the ground is over the sea and the sea ends (ShoreField.EndsAt, SeaNear.hlsl), so it gives way to the stream.
 public sealed class SurfStep : RaisingStep
 {
     public sealed class Made
     {
         public Unity.Mathematics.float4[] shore, shoreWays;
-        public Texture2D map, mapToCome, ways;
+        public List<(int at, float high)> streams;
+        public byte[] floor;
+        public Texture2D map, mapToCome, ways, lies;
         public Vector4 mapRect;
         public SurfBed bed;
     }
@@ -47,12 +50,17 @@ public sealed class SurfStep : RaisingStep
         drawn.shown.Gone();
         Shader.SetGlobalVector(BedRectId, Vector4.zero);
         SurfDrawn.Shown(0f);
+        SurfDrawn.Floor(null);
     }
 
     public override void Make(RaisedIsland island)
     {
         var g = island.Of<Made>();
         (g.shore, g.shoreWays) = ShoreField.Make(BrokenCliffsStep.Shoals(island), island.n, island.step, island.plan.reefAt > 0f || island.plan.laid is { Reefed: true });
+        g.streams = GravelFine.OverTheSea(island.plan.made, island.heights, island.n, island.step, island.plan.half);
+        g.floor = SeaFloorLies.Of(island.plan.made as ILeftByWater, island.heights, island.n, island.step, island.plan.half);
+        if (g.floor != null)
+            for (int k = 0; k < g.shoreWays.Length; k++) g.shoreWays[k].w = SeaFloorLies.Near(g.floor, island.n, k) ? 1f : 0f;
     }
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
@@ -62,9 +70,15 @@ public sealed class SurfStep : RaisingStep
         int n = island.n;
         var turn = InParts.Turn();
         g.mapToCome = RaisedIsland.Map("Sea bed", n, n, TextureFormat.RGBAFloat);
-        foreach (var _ in InParts.Filled(g.mapToCome, g.shore, turn)) yield return null;
+        foreach (var _ in InParts.Filled(g.mapToCome, Seen(g), turn)) yield return null;
         g.ways = RaisedIsland.Map("Sea shore's way", n, n, TextureFormat.RGBAFloat);
         foreach (var _ in InParts.Filled(g.ways, g.shoreWays, turn)) yield return null;
+        if (g.floor != null)
+        {
+            g.lies = RaisedIsland.Map("What lies on the sea's floor", n, n, TextureFormat.RG16);
+            foreach (var _ in InParts.Filled(g.lies, g.floor, turn)) yield return null;
+            g.floor = null;
+        }
         g.bed.cells = new NativeArray<Unity.Mathematics.float4>(g.shore.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
         foreach (var _ in InParts.Copied(g.bed.cells, g.shore, turn)) yield return null;
         g.bed.ways = new NativeArray<Unity.Mathematics.float4>(g.shoreWays.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
@@ -77,6 +91,15 @@ public sealed class SurfStep : RaisingStep
         g.bed.present = true;
         g.map = g.mapToCome;
         g.shore = g.shoreWays = null;
+        g.streams = null;
+    }
+
+    static Unity.Mathematics.float4[] Seen(Made g)
+    {
+        if (g.streams.Count == 0) return g.shore;
+        var seen = (Unity.Mathematics.float4[])g.shore.Clone();
+        foreach (var (at, high) in g.streams) ShoreField.EndsAt(seen, at, high);
+        return seen;
     }
 
     public override void Looked(Islands islands, Vector2 eye)
@@ -94,10 +117,12 @@ public sealed class SurfStep : RaisingStep
             drawn.shown.Gone();
             Shader.SetGlobalVector(BedRectId, Vector4.zero);
             SurfDrawn.Shown(0f);
+            SurfDrawn.Floor(null);
         }
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.mapToCome);
         RaisedIsland.Destroy(g.ways);
+        RaisedIsland.Destroy(g.lies);
         if (g.bed.cells.IsCreated) g.bed.cells.Dispose();
         if (g.bed.ways.IsCreated) g.bed.ways.Dispose();
         g.bed = default;
@@ -134,6 +159,7 @@ public sealed class SurfStep : RaisingStep
         {
             Shader.SetGlobalVector(BedRectId, Vector4.zero);
             SurfDrawn.Shown(0f);
+            SurfDrawn.Floor(null);
             return;
         }
         var g = drawn.island.Of<Made>();
@@ -141,6 +167,7 @@ public sealed class SurfStep : RaisingStep
         Shader.SetGlobalTexture(ShoreWayId, g.ways);
         Shader.SetGlobalVector(BedRectId, g.mapRect);
         SurfDrawn.Shown(drawn.shown.Share);
+        SurfDrawn.Floor(g.lies);
     }
 
     static void BedFor(Islands islands, Vector2 at)
@@ -164,11 +191,13 @@ public sealed class SurfStep : RaisingStep
             Shader.SetGlobalTexture(ShoreWayId, nearest.ways);
             Shader.SetGlobalVector(BedRectId, nearest.mapRect);
             SurfDrawn.Shown(1f);
+            SurfDrawn.Floor(nearest.lies);
         }
         else
         {
             Shader.SetGlobalVector(BedRectId, Vector4.zero);
             SurfDrawn.Shown(0f);
+            SurfDrawn.Floor(null);
         }
     }
 

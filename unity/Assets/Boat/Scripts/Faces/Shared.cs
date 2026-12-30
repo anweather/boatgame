@@ -79,7 +79,12 @@ public interface ISharedWorld
     void BasketHand(int basket, int hands);
     void DeepBellSaid(float[] told);
     void DeepBellPulled();
+    void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with);
     void PlaceText(string key, string text);
+    void Between(float[] said);
+    void BridgesText(string text);
+    void BridgeHand(int gate, int hands);
+    void SeaLionText(string text);
 }
 
 public interface ISharedDoors
@@ -159,10 +164,15 @@ public sealed class Alone : ISharedWorld
     public void ClothTaken(string player) { }
     public void SailTaken(int mast) { }
     public void PlaceText(string key, string text) { }
+    public void Between(float[] said) { }
+    public void BridgesText(string text) { }
+    public void BridgeHand(int gate, int hands) { }
+    public void SeaLionText(string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }
     public void DeepBellPulled() { }
+    public void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with) { }
     public void ChairText(string text) { }
     public void FarTownsText(string text) { }
     public void FarTownDid(string word) { }
@@ -258,6 +268,10 @@ public static class Shared
     public static System.Action<int, int> RopeAsked;
     public static readonly ThirdSaid Third = new();
     public static readonly DeepBellSaid DeepBell = new();
+    public static readonly BetweenHeard Between = new();
+    public static readonly BridgesSaid Bridges = new();
+    public static readonly TownSaid Town = new();
+    public static readonly SeaLionTold SeaLion = new();
     public static System.Action<float[]> BasketTold;
     public static System.Action<int, int, int> BasketAsked;
     public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;

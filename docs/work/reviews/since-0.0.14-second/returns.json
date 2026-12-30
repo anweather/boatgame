@@ -1,0 +1,24 @@
+{
+  "brief": 538,
+  "branch": "review/since-0.0.14-second",
+  "ready": true,
+  "page": null,
+  "look": [
+    "No pictures were possible here. First look in Unity: an ordinary island's beach and broken cliff, which now show driftwood, weed, fallen palms and bushes",
+    "a storm far off with a second one in sight, sailing so that the other comes nearer",
+    "the sea before the cave's mouth with -city-in-the-cave, swimming in and out"
+  ],
+  "wrong": [
+    "rocks go speckled black close to the eye far from home, for everybody; Land.shader belongs to another branch, the mend is written in the report",
+    "all heaped clouds swap their bumps in one frame each 18.5 hours of the weather's time; Sky.cs belongs to another branch, one number to change",
+    "five parts that remember a time still wait after an earlier save is opened, and a falling meteor or iceberg hangs; other branches hold them",
+    "nothing was seen in Unity, and the older Windows shader compiler was not run"
+  ],
+  "next": [
+    "put the two lines for Land.shader and Sky.cs in once their branches are in",
+    "look at the planted islands' beaches and what they cost a frame",
+    "run the shaders touched through the older compiler on Windows",
+    "turn the walking page's clouds again on a machine with dxc"
+  ],
+  "ask": "The driftwood, weed, fallen palms and cliff bushes that ordinary islands were meant to have are drawn now. Do you want them on every one?"
+}

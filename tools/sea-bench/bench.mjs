@@ -153,11 +153,13 @@ function runOffOver(seq, reflects, g, v, span) {
   seq.step('runoff.vert.spv', 'runoff', reflects['runoff-frag'].ubos?.length ? reflects['runoff-frag'] : reflects['runoff-vert'], { globals, outputs: ['lit'], depth: 'deep', draw: { mesh: 'runoff', count: said.count }, mix: true });
 }
 
+const overDirt = process.argv.includes('--over-dirt');
+
 export function seaProgram(t, out, keyword, shore = false, high = false, met = stormSea, hull = false, walls = false) {
-  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${walls ? '-walls' : ''}${fansGiven ? '-fans' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
+  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${walls ? '-walls' : ''}${fansGiven ? '-fans' : ''}${overDirt ? '-dirt' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
-  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met || fansGiven ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(walls ? ['-D', 'SEA_WALLS=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
+  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met || fansGiven || overDirt ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(walls ? ['-D', 'SEA_WALLS=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
   writeFileSync(src, drawnWide(pass.text));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
@@ -351,6 +353,7 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
   if (ownBed) {
     picture('_SeaBed', land.bed, 1, 'bed.f32');
     picture('_SeaShoreWay', land.bed, 1, 'ways.f32');
+    if (land.lies && overDirt) picture('_SeaFloorLies', land.bed, 1, 'lies.f32');
   }
   const near = [eye[0] + forward[0] * ShadowNear * 0.7, eye[1], eye[2] + forward[2] * ShadowNear * 0.7];
   const maps = {
@@ -590,7 +593,7 @@ export function draw(v) {
     }
     const before = new Set(seq.missing), there = v.far ? carriedFar(g, v.far, (eye) => ({ _WorldSpaceCameraPos: eye, ...lookOf(cam, eye, wide, high), ...eyeGlobals(cam, eye, wide, high) })) : g;
     seq.unset.clear();
-    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore || v.landShades), sea.globals._SeaFromHigh?.[0] > 0, stormSea || g._SeaChalkMilk?.[3] > 0, v.craft?.boat === 'ship', Boolean(land?.globals?._SeaWallsAt));
+    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore || v.landShades), sea.globals._SeaFromHigh?.[0] > 0, stormSea || g._SeaChalkMilk?.[3] > 0 || g._SeaStreamRun?.[3] > 0, v.craft?.boat === 'ship', Boolean(land?.globals?._SeaWallsAt));
     if (v.count) {
       seq.countedSea = v.count === 'sea' ? drawnBy.name : v.count;
       countedShader(run, t, spv, seq.countedSea);
@@ -763,7 +766,7 @@ export function options(args) {
     more['storm-sea'] = '1';
     if (rest.includes('--storm-sea')) rest.splice(rest.indexOf('--storm-sea'), 1);
   }
-  if (rest[0] === '--many-stars') rest.shift();
+  for (const word of ['--many-stars', '--over-dirt']) if (rest.includes(word)) rest.splice(rest.indexOf(word), 1);
   if (rest.length) throw new Error(`no option ${rest[0]}`);
   return v;
 }

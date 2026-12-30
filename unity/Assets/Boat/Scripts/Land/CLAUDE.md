@@ -495,6 +495,9 @@ loom, woven sail.
 
 ### Loose things (B09)
 
+**With `-between-two` who has a thing is one rule's (`../Between/Shown/CLAUDE.md`, `LooseThingsByRule`):** handed over, thrown, caught. This then keeps only the
+places, and the asks and the shared list below are not used; a save is written and read as below either way.
+
 `LooseThings` (on the Castaway object, ticked by `Castaway.Update`) keeps
 every `Loose`. Each is drawn to a line set by its size (F51: `SmallLevels.LineOf`, 150 m a metre of its longest
 side, 30 to 600 m: a mould 40 to 50 m, a torch 120 m, a rolled sail 240 m, a log or timber 600 m) and dither
@@ -567,6 +570,20 @@ under the hand, else it falls from where the look goes (at most `TossedTo`,
 Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 `DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`). Saved (version 6:
 `SaveGame.loose`, `SaveGame.pulls`; held things as lying where they are).
+
+### Leading marks (#1782, `-leading-marks`, off; compiled, not seen in Unity)
+
+- Two loose things: `LooseKind.MarkPole`, 3.6 m with a red top, and `LooseKind.MarkStone`, white (`LooseThingsMarks`, numbers in
+  `LeadingMarks`). One a hand; the pole is carried upright so that who calls from the sea sees its top. Let go looking at dry ground
+  no steeper than a torch takes, each stands (`LooseState.Stood`, slot -1, `StandRpc`); taken up again as a torch is. Saved and
+  shared as every loose thing; a save with no mark in it leaves home's as they are made.
+- A lidded lamp or a torch let go looking at a standing pole's hook (1.9 m up) hangs there; taking the pole up drops it.
+- Home's old pair (ids 1020, 1021) and one that lies 7 m from its stone (1022, 1023): `LeadingPlace.Behind` the gap in the reef,
+  clear of the village's houses (`LeadingMarks.AtHome`, `Houses`). No line fits, none stands (world 17 of the first 20).
+- The rule for in line is `LandPlan/LeadingLine` (`Apart`, `InLine`, `Steer`, `Carry`, `Pairs`, `Known`); on the chart: `../Chart/CLAUDE.md`.
+- `SmallStandIns` draws them to 1,300 and 900 m, past where the eye makes them out (`LeadingMarks.MadeOut`).
+- Tools: `dotnet run --project core/Islands -c Release -- reef-gaps`, `reef-runs [worlds]`, `home-marks`, `marks-picture <folder> [seed]`;
+  the write-up: `docs/research/marks-to-plant/README.md`.
 
 ### Flax (`Flax`)
 
@@ -996,4 +1013,8 @@ the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 b
 - **Soft flames** (#1709, `-soft-flames`, on in `-all-new`): the huts' hearths, not the gathering fire, drawn by `VillageSoftFires.cs` from `Fire/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off. A fire's look of one's own is `FireOption.CopyOf`: `new Material(...)` loses the baked pictures, which are no property of `Flame.shader`, and the fire is an orange rectangle. Its smoke is lit by the hearth alone (`_Glow`), not by the sky over the hut.
 - **The ground near the eye** (#1709, `-ground-underfoot`, on in `-all-new`): `Look/Shaders/Underfoot.hlsl` (one set of sums: a height, and from it the stuff, the normal, the shade, the edges; nothing past 42 m) under the word `GROUND_UNDERFOOT` in `Land.shader`, `Grass.shader` and the towns' `TestGround.shader`; what each kind's floor is made of is `Look/UnderfootFloor.cs`, eight numbers and four colours, no map. The loose things (`Look/UnderfootBits.cs`, laid by the seed round the eye) are raised by `Raising/UnderfootStep`. Low detail has none of it. A new kind of island needs a line in `UnderfootFloor.Of`.
   The land takes it a cell at a time from a material (`LAND_UNDERFOOT`, `UnderfootStep`, `Look/UnderfootCells.cs`), but for the bed and the low bare sand (`Look/UnderfootBare.cs`); a new mesh of ground says so by `UnderfootStep.Ground`, a copy of the land's material by `UnderfootStep.Lie`.
+- **Gravel by the streams** (#1819, `-gravel-streams`, off): only on an island made land first, with which its lines are kept (`IslandMaker/LandFirst/StreamRuns`); every other island has **brooks** (`BrookMade`, `BrookBed`, `Raising/BrookStep`, the rules in `../LandPlan/Brooks/`). Told by `MadeIslands/MadeGroundStreams`, read by the metre in `LandPlan/GravelFine`, handed over by `UnderfootStep` and `Look/StreamsShown`, drawn by `Look/Shaders/StreamBanks.hlsl` and `Shaders/StreamWater.hlsl` in the cells a stream runs through alone (`GRAVEL_STREAMS`). It moves no height; the sea is told to end where such a bed dips below it (`GravelFine.OverTheSea`, `SurfStep`). One island's map is held at a time, the nearest's. `docs/research/looks/dirt-in-the-game/README.md`.
+  The land takes it a cell at a time from a material (`LAND_UNDERFOOT`, `UnderfootStep`, `Look/UnderfootCells.cs`), but for the bed and the low bare sand (`Look/UnderfootBare.cs`); a new mesh of ground says so by `UnderfootStep.Ground`, a copy of the land's material by `UnderfootStep.Lie`. An island whose dirt stays (`-dirt-stays`, #1819) wears `LAND_LEFT` there instead: the same, and `Shaders/WaterLeft.hlsl`, gravel and mud by the shares in `over.xy` where no way lies.
+- **A river** (#1756, `-river-to-follow`, off): the island stands without it; then `RiverNear` has the workers make it by squares of 48 m, the nearest first (`RiverMade`, `RiverPieces`, `RiverStoneShape`), and lets go what is far behind; `Raising/RiverStep` takes a square up, bakes the middle fineness to stand on, and draws it: the water by
+  `Shaders/RiverWater.shader` (`_RIVER_FALL` for a fall's sheet), stones, wood and rock by `Shaders/RiverThings.shader` at three finenesses. The rules are `../LandPlan/Rivers/`. Not yet seen in Unity.
 - **Gravel by the streams** (#1819, `-gravel-streams`, off): the lines are kept with the island (`IslandMaker/LandFirst/StreamRuns`), told by `MadeIslands/MadeGroundStreams`, read by the metre in `LandPlan/GravelFine`, handed over by `UnderfootStep` and `Look/StreamsShown`, drawn by `Look/Shaders/StreamBanks.hlsl` and `Shaders/StreamWater.hlsl` in the cells a stream runs through alone (`GRAVEL_STREAMS`). It moves no height. Each ground has its own stones (`MadeGround.StreamStone`: black on a volcano, pale by the bones). With `-life-first`, with this switch or without, nothing takes root in a bed (`MadeGround.InABed`, `LandPlan/LivingByStreams`). `docs/research/looks/dirt-in-the-game/README.md`, `docs/work/reviews/life-and-gravel/README.md`.

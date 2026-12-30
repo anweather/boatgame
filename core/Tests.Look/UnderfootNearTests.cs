@@ -44,7 +44,7 @@ public class UnderfootNearTests
     public void TheGroundTakesTheWordFromItsMaterialAndNoGlobalOne()
     {
         string land = Script("Land/Shaders/Land.shader");
-        Assert.That(land, Does.Match(@"#pragma multi_compile_local_fragment _ LAND_UNDERFOOT\r?\n"));
+        Assert.That(land, Does.Match(@"#pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT\r?\n"));
         Assert.That(land, Does.Not.Match(@"#pragma \w+ [^\n]*GROUND_UNDERFOOT"));
         Assert.That(Script("Land/Raising/UnderfootStep.cs"), Does.Contain("\"LAND_UNDERFOOT\""));
     }
@@ -58,5 +58,15 @@ public class UnderfootNearTests
         Assert.That(land, Does.Match(@"bool floorStrewn = \(_FloorOpen\.y > 0\.0 && p\.y - _SeaLevel > MudFrom\) \|\| \(_FloorOpen\.z > 0\.0 && p\.y - _SeaLevel > RubbleFrom\);"));
         Assert.That(land, Does.Match(@"bool bareSandHere = [^;]*!floorStrewn"));
         Assert.That(land, Does.Match(@"bool floorOnSand = [^;]*\|\| floorStrewn;"));
+    }
+
+    [Test]
+    public void OfTwoIslandsWithStreamsTheNearerDrawsThem()
+    {
+        Assert.IsTrue(UnderfootNear.StreamsTake(100f, false, false, 0f));
+        Assert.IsFalse(UnderfootNear.StreamsTake(100f, false, true, 105f));
+        Assert.IsTrue(UnderfootNear.StreamsTake(100f, false, true, 120f));
+        Assert.IsTrue(UnderfootNear.StreamsTake(200f, true, true, 200f));
+        Assert.IsFalse(UnderfootNear.StreamsTake(400f, true, true, 400f));
     }
 }

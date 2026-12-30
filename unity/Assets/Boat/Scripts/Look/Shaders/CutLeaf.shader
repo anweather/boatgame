@@ -3,7 +3,7 @@
 // handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The
 // wind moves a bough with all that hangs on it (one slow wave through the crown), then each spray by its own looseness, then shivers the leaves within it. CUT_STOOD draws many plants from a
 // buffer of their places as ForestTree.shader does; without it the pieces lie in the kit's own meshes. CUT_PALM is a palm's fronds, stood the same way: swept round its crown to leeward, moving
-// one after another round it, their combs shining under the sun. Off, nothing is drawn with it and nothing else asks for it.
+// one after another round it, their combs shining under the sun. CUT_GARDEN is CUT_STOOD lit as a tended garden is (GardenLight.hlsl). Off, nothing is drawn with it and nothing else asks for it.
 Shader "Boat/Cut Leaf"
 {
     Properties
@@ -21,7 +21,7 @@ Shader "Boat/Cut Leaf"
         #define _SHADOWS_SOFT 1
         #define AIR_LOOKS
         #define STAND_IN_FADES
-        #if defined(CUT_PALM)
+        #if defined(CUT_PALM) || defined(CUT_GARDEN)
         #define CUT_STOOD
         #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -133,9 +133,9 @@ Shader "Boat/Cut Leaf"
             return floor(uv.x * 4.0) + 4.0 * floor(uv.y * 2.0) >= _CutAloneFrom;
         }
 
-        half CutEdge(half a, float2 uv, float3 at, float3 view)
+        half CutEdge(half a, float2 uv, float3 fromEye, float3 view)
         {
-            float3 flat = cross(ddx(at), ddy(at));
+            float3 flat = cross(ddx(fromEye), ddy(fromEye));
             float facing = abs(dot(flat, view)) * rsqrt(max(dot(flat, flat), 1e-20));
             return CutAlone(uv) ? a : a - 0.5 * (1.0 - smoothstep(0.2, 0.52, facing));
         }
@@ -145,9 +145,9 @@ Shader "Boat/Cut Leaf"
             return saturate((a - 0.5) / max(fwidth(a), 0.0001) + 0.5);
         }
 
-        void CutHardSeen(float2 uv, float3 at)
+        void CutHardSeen(float2 uv, float3 fromEye)
         {
-            clip(CutEdge(SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv).a, uv, at, normalize(_WorldSpaceCameraPos - at)) - 0.5);
+            clip(CutEdge(SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv).a, uv, fromEye, -normalize(fromEye)) - 0.5);
         }
 
         void CutHard(float2 uv)
@@ -166,7 +166,7 @@ Shader "Boat/Cut Leaf"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "../../Light/Shaders/FireLight.hlsl"
             #include "../../Light/Shaders/LeafLight.hlsl"
@@ -174,6 +174,9 @@ Shader "Boat/Cut Leaf"
             #define CUT_CROWNED
             #endif
             #include "CutLight.hlsl"
+            #if defined(CUT_GARDEN)
+            #include "GardenLight.hlsl"
+            #endif
 
             #if defined(CUT_PALM)
             static const float CutComb = 0.13;
@@ -188,6 +191,10 @@ Shader "Boat/Cut Leaf"
                 half3 tint : TEXCOORD3;
                 nointerpolation float2 band : TEXCOORD4;
                 half crown : TEXCOORD5;
+                float3 fromEye : TEXCOORD6;
+                #if defined(CUT_GARDEN)
+                half4 garden : TEXCOORD7;
+                #endif
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -195,6 +202,7 @@ Shader "Boat/Cut Leaf"
                 CutCorner c = CutPlaced(input, id);
                 Varyings o;
                 o.positionWS = c.at;
+                o.fromEye = c.at - _WorldSpaceCameraPos;
                 o.positionCS = BentClip(c.at);
                 o.normalWS = c.n;
                 o.cut = float4(c.uv, c.open, c.loose);
@@ -203,6 +211,9 @@ Shader "Boat/Cut Leaf"
                 o.crown = 1.0;
                 #if defined(CUT_CROWNED)
                 o.crown = CutOwnShade(c.at, _Trees[id], _MainLightPosition.xyz);
+                #endif
+                #if defined(CUT_GARDEN)
+                o.garden = half4(GardenLamps(_Trees[id], c.at, c.n), input.cut.z);
                 #endif
                 return o;
             }
@@ -214,7 +225,7 @@ Shader "Boat/Cut Leaf"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float2 uv = CutShivered(input.cut.xy, input.cut.w);
                 half4 leaf = SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv);
-                half a = CutEdge(leaf.a, uv, p, view), cover = CutCover(a);
+                half a = CutEdge(leaf.a, uv, input.fromEye, view), cover = CutCover(a);
                 if (_AlphaToMaskAvailable < 0.5) cover = a >= 0.5 ? 1.0 : 0.0;
                 clip(cover - 0.004);
                 float3 n = normalize(input.normalWS);
@@ -222,7 +233,11 @@ Shader "Boat/Cut Leaf"
                 half3 albedo = leaf.rgb * input.tint;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 sun = light.color * (light.shadowAttenuation * CloudShadow(p.xz) * GreatShadow(p) * input.crown);
+                #if defined(CUT_GARDEN)
+                half3 lit = GardenLit(n, view, albedo, open, sun, light.color * (CloudShadow(p.xz) * GreatShadow(p)), light.direction, input.garden.a, input.garden.rgb);
+                #else
                 half3 lit = CutLit(p, n, view, albedo, open, sun, light.direction, input.positionCS);
+                #endif
                 #if defined(CUT_PALM)
                 float3 between = normalize(light.direction + view);
                 half comb = saturate(dot(leaf.rgb, half3(1.6, 2.2, 0.5)) * 2.0);
@@ -245,7 +260,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
@@ -306,14 +321,14 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 nointerpolation float2 band : TEXCOORD1;
-                float3 at : TEXCOORD2;
+                float3 fromEye : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -323,14 +338,14 @@ Shader "Boat/Cut Leaf"
                 o.positionCS = BentClip(c.at);
                 o.uv = c.uv;
                 o.band = c.band;
-                o.at = c.at;
+                o.fromEye = c.at - _WorldSpaceCameraPos;
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                CutHardSeen(input.uv, input.at);
+                CutHardSeen(input.uv, input.fromEye);
                 return 0;
             }
             ENDHLSL
@@ -345,7 +360,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
 
             struct Varyings
             {
@@ -353,7 +368,7 @@ Shader "Boat/Cut Leaf"
                 float3 normalWS : TEXCOORD0;
                 float2 uv : TEXCOORD1;
                 nointerpolation float2 band : TEXCOORD2;
-                float3 at : TEXCOORD3;
+                float3 fromEye : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -364,14 +379,14 @@ Shader "Boat/Cut Leaf"
                 o.normalWS = c.n;
                 o.uv = c.uv;
                 o.band = c.band;
-                o.at = c.at;
+                o.fromEye = c.at - _WorldSpaceCameraPos;
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                CutHardSeen(input.uv, input.at);
+                CutHardSeen(input.uv, input.fromEye);
                 return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL
