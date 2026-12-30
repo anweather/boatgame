@@ -37,7 +37,7 @@ half3 CutLamps(float3 p, float3 n, float4 positionCS)
     return sum;
 }
 
-half3 CutLit(float3 p, float3 n, float3 view, half3 albedo, half open, half3 sun, float3 toLight, float4 positionCS)
+half3 CutLitBy(float3 p, float3 n, float3 view, half3 albedo, half open, half3 sun, float3 toLight, float4 positionCS, bool fires)
 {
     float toSun = dot(n, toLight), toward = saturate(-dot(view, toLight));
     half face = saturate((toSun + CutWrap) / (1.0 + CutWrap));
@@ -54,9 +54,15 @@ half3 CutLit(float3 p, float3 n, float3 view, half3 albedo, half open, half3 sun
     else through += toward * toward * toward * CutToward;
     half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
     half3 glows = albedo * albedo / most;
-    half3 sky = SampleSH(n) * share;
-    return albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, positionCS) + FireLightOn(p, n, 0.5, _EffectTime))
+    half3 sky = SampleSH(n) * share, burns = half3(0.0, 0.0, 0.0);
+    [branch] if (fires) burns = FireLightOn(p, n, 0.5, _EffectTime);
+    return albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, positionCS) + burns)
         + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open * low);
+}
+
+half3 CutLit(float3 p, float3 n, float3 view, half3 albedo, half open, half3 sun, float3 toLight, float4 positionCS)
+{
+    return CutLitBy(p, n, view, albedo, open, sun, toLight, positionCS, true);
 }
 
 #endif
