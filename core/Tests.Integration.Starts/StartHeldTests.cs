@@ -11,16 +11,18 @@ public class StartHeldTests
 {
     const float MostOfTheCay = 20f, MostOfHome = 310f, MostLeftBehind = 75f;
 
-    static float Kept()
+    static float Kept() => HeapLives.Bytes() / 1e6f;
+
+    [Test]
+    public void SmallThingsAreWeighedOnce()
     {
-        for (int k = 0; k < 3; k++)
-        {
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-        }
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true);
-        var heap = GC.GetGCMemoryInfo(GCKind.FullBlocking);
-        return (heap.HeapSizeBytes - heap.FragmentedBytes) / 1e6f;
+        const int things = 50000, each = 1000;
+        long before = HeapLives.Bytes();
+        var small = new byte[things][];
+        for (int k = 0; k < things; k++) small[k] = new byte[each];
+        long held = HeapLives.Bytes() - before;
+        GC.KeepAlive(small);
+        Assert.That(held, Is.EqualTo((long)things * each).Within(10).Percent);
     }
 
     static RaisedIsland Made(IslandPlan plan)

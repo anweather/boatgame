@@ -172,7 +172,7 @@ public class BigIslandTests
     [Test, Category("Long")]
     public void TheVastestIslandIsHeldInItsShare()
     {
-        long from = GC.GetTotalMemory(true), with = WithTheVastest(out int trunks), without = GC.GetTotalMemory(true);
+        long from = HeapLives.Bytes(), with = WithTheVastest(out int trunks), without = HeapLives.Bytes();
         float held = (with - without) / 1e6f;
         TestContext.Out?.WriteLine($"{held:0} MB held, {trunks} trunks; {(without - from) / 1e6f:0} MB stay with the {Environment.ProcessorCount} threads that made it");
         Assert.Greater(held, 50f);
@@ -184,7 +184,7 @@ public class BigIslandTests
     {
         var island = Made(Plan(Vastest), true, _ => true);
         trunks = island.Of<IslandPlantsStep.Made>().tall.Count;
-        long with = GC.GetTotalMemory(true);
+        long with = HeapLives.Bytes();
         GC.KeepAlive(island);
         MadeIslands.Stop();
         IslandWorld.Use(new IslandWorld());
