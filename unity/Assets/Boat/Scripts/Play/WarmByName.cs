@@ -89,7 +89,8 @@ public sealed class WarmByName : MonoBehaviour
 
     bool Opens()
     {
-        (shutFrom, shut) = (GameClock.RealSeconds, !GameClock.Scripted && !WakesInTheDark);
+        (shutFrom, shut) = (GameClock.RealSeconds, !GameClock.Scripted && !GameClock.FramesFixed && !WakesInTheDark);
+        useGUILayout = false;
         return true;
     }
 

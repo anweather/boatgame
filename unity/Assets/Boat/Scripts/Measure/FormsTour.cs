@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The places of the tour that records the shaders' forms (tools/measure/play/forms-tour.mjs), as words any scripted player takes (ScriptedPlayer): place <name> says that what is drawn from here on is that place's (FormsRecorded), round <seconds> looks once about, level, up and down; isles <seconds> stands on the island nearest home of every kind there is, off its shore, on its shore and inland; river <seconds> goes up the valley isle's river from the sea to its spring; castle-isle <seconds> goes to every place of the island with the Japanese castle. Whatever cannot be reached says NOT, and the tour goes on.
+// The places of the tour that records the shaders' forms (tools/measure/play/forms-tour.mjs), as words any scripted player takes (ScriptedPlayer): place <name> says that what is drawn from here on is that place's (FormsRecorded), round <seconds> looks once about, level, up and down; isles <seconds> stands on the island nearest home of every kind there is and on the dinosaurs', off its shore, on its shore and inland; river <seconds> goes up the valley isle's river from the sea to its spring; castle-isle <seconds> goes to every place of the island with the Japanese castle. Whatever cannot be reached says NOT, and the tour goes on.
 public static class FormsTour
 {
     const float StandsWithin = 150f, Settles = 3f, High = 60f, Afoot = 1.7f, OverTheSea = 2.5f, Off = 250f, ShoreStep = 8f, Aside = 7f;
+
+    const string Wild = "dinosaurs";
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -72,9 +74,10 @@ public static class FormsTour
         int seed = Islands.Instance.seed;
         var nearest = new SortedDictionary<string, PlacedIsland>(System.StringComparer.Ordinal);
         var home = World.HomeCentre;
-        foreach (var p in IslandHomes.World(seed).placed)
+        var (placed, sites) = IslandHomes.World(seed);
+        foreach (var p in placed)
         {
-            string kind = p.recipe.biome.id;
+            string kind = sites.GrantOf(p) == SiteGrant.Wild ? Wild : p.recipe.biome.id;
             if (!nearest.TryGetValue(kind, out var had) || (p.centre - home).sqrMagnitude < (had.centre - home).sqrMagnitude) nearest[kind] = p;
         }
         foreach (var (kind, p) in nearest)

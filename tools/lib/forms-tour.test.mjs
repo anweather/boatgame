@@ -4,7 +4,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { root } from './machine.mjs';
-import { argsOf, counted, kept, starts, switchesOf, told } from './forms-tour.mjs';
+import { addedByName, argsOf, counted, kept, starts, switchesOf, told, trimmed } from './forms-tour.mjs';
+import { crossed, never, rare, where } from './forms-where.mjs';
 
 const read = (f) => readFileSync(path.join(root, f), 'utf8'), known = read('unity/Assets/Boat/Scripts/World/CommandLine.cs');
 const folder = path.join(root, 'docs/work/reviews/next-play-build/folder'), fileOf = (n) => readFileSync(path.join(folder, readdirSync(folder).find((f) => f.startsWith(`${n} `))), 'utf8');
@@ -40,8 +41,8 @@ test('a start file gives its switches without its save and its log', () => {
 const places = [
   { start: 'home', name: '01-home', text: list(['Land', 40], ['Sea', 2]) },
   { start: 'home', name: '02-night', text: list(['Glow', 1]) },
-  { start: 'castle', name: '01-castle', text: list(['Land', 38], ['Sea', 2]) },
-  { start: 'castle', name: '02-hall', text: list(['Sea', 2]) },
+  { start: 'castle-town', name: '01-castle', text: list(['Land', 38], ['Sea', 2]) },
+  { start: 'castle-town', name: '02-hall', text: list(['Sea', 2]) },
   { start: 'cave', name: '01-cave', text: list(['Land', 41], ['Water', 900]) },
 ];
 
@@ -50,7 +51,40 @@ test('a form is counted where it is first drawn, and a place that adds none is l
   assert.deepEqual(rows.map((r) => [r.name, r.drawn, r.added, r.ms, r.dear]), [['home', 2, 2, 42, 1], ['night', 1, 1, 1, 0], ['castle', 2, 0, 0, 0], ['hall', 1, 0, 0, 0], ['cave', 2, 1, 900, 1]]);
   assert.deepEqual(kept(rows).map((k) => k.file), ['01-home.forms.txt', '02-night.forms.txt', '03-castle.forms.txt', '04-cave.forms.txt']);
   const said = told(rows).join('\n');
-  assert.match(said, /\| hall \| castle \| 0 \(adds nothing: left out\)/);
+  assert.match(said, /\| hall \| castle-town \| 0 \(adds nothing: left out\)/);
   assert.match(said, /4 forms, 943 ms of the driver's in all; 2 of them over 5 ms, 940 ms/);
   assert.match(said, /a start at home: 942 ms behind the dark/);
+  assert.match(said, /a start at castle: 940 ms behind the dark/, 'its own two and the cave\'s dear one');
+  assert.doesNotMatch(said, /a start at hall/);
+});
+
+test('each shader of the game has its place on the tour, is put on the lists by name, or is in no build', () => {
+  const shaders = readdirSync(path.join(root, 'unity/Assets/Boat'), { recursive: true }).filter((f) => f.endsWith('.shader') && !/[\\/](Tests|Editor)[\\/]/.test(f)).map((f) => /^\s*Shader\s+"([^"]+)"/m.exec(read(`unity/Assets/Boat/${f}`))[1]);
+  const told = [...Object.keys(where), ...Object.keys(rare), ...Object.keys(never)];
+  assert.deepEqual(shaders.filter((s) => !told.includes(s)), [], 'where is it drawn? tools/lib/forms-where.mjs');
+  assert.deepEqual(told.filter((s) => !shaders.includes(s)), []);
+  assert.equal(new Set(told).size, told.length);
+  for (const [s, at] of Object.entries(where)) assert.ok(starts.some((r) => r.name === at), `${s}: ${at}`);
+});
+
+const form = (shader, pass, on, ms = 7) => ({ shader, pass, on, key: `${shader} | ${pass} | ${on.join(' ') || '-'}`, ms });
+
+test('what the weather turns is turned over each form its pass can have it in, and the giant bird comes over what stands', () => {
+  const declared = { Land: new Set(['SAND_RUNS', 'LOW_HAZE']), Kit: new Set(['KIT_WET', 'KIT_CUT', '_LIGHT_COOKIES']), Trace: new Set(['SKY_FLASH', 'SKY_RAYS']) };
+  const more = crossed([form('Land', 'LIT', ['LOW_HAZE']), form('Kit', 'LIT', ['KIT_CUT']), form('Trace', 'T', []), form('Strange', 'LIT', ['SAND_RUNS'])], (s) => declared[s] ?? null);
+  assert.deepEqual(more.map((f) => f.key).sort(), ['Kit | LIT | KIT_CUT _LIGHT_COOKIES', 'Kit | LIT | KIT_WET', 'Kit | LIT | KIT_WET _LIGHT_COOKIES', 'Kit | LIT | _LIGHT_COOKIES', 'Kit | LIT | -', 'Land | LIT | LOW_HAZE SAND_RUNS', 'Trace | T | SKY_FLASH', 'Trace | T | SKY_FLASH SKY_RAYS', 'Trace | T | SKY_RAYS'].sort());
+  assert.ok(more.every((f) => f.ms === 7), 'as dear as the form it was made of');
+});
+
+test('the lists by name are lists as the game reads them', () => {
+  const rows = counted(places), v = (pass, on) => ({ pass, on, declared: ['LOW_HAZE'], profile: 'ps_6_0' });
+  const [turned, seldom] = addedByName(rows, { declaredBy: (s) => (s === 'Boat/Land' ? new Set(['SAND_RUNS']) : null), variantsOf: () => [v('pass 1', ['LOW_HAZE']), v('pass 1', []), v('Meta', ['LOW_HAZE'])] }, ['Boat/Whale']);
+  assert.match(turned.text, /^# WindowsPlayer-Direct3D11, the-weathers-turns: .*\n# card a\nBoat\/Land \| LIT \| SAND_RUNS \| kept \| 40\.00\n$/);
+  assert.match(seldom.text, /\nBoat\/Whale \| <UNNAMED PASS 0> \| LOW_HAZE \| kept \| 0\.00\n$/);
+  assert.deepEqual(counted([...places, turned, seldom]).slice(-2).map((r) => r.added), [1, 1]);
+});
+
+test('a word its pass does not know makes no form of its own', () => {
+  const text = '# WindowsPlayer-Direct3D11, x: y\nLand | LIT | A SHADOW | kept | 3.00\nLand | LIT | A | kept | 2.00\nUrp | LIT | SHADOW | kept | 1.00\n';
+  assert.equal(trimmed(text, (s) => (s === 'Land' ? new Set(['A']) : null)), '# WindowsPlayer-Direct3D11, x: y\nLand | LIT | A | kept | 5.00\nUrp | LIT | SHADOW | kept | 1.00\n');
 });

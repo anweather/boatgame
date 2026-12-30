@@ -1,19 +1,22 @@
-// The tour that records the shaders' forms on the PC (tools/measure/play/forms-tour.mjs, unity/docs/first-met.md), its plain half: the starts it makes and what each does, a start file's switches read, how many forms each place added, and which lists are kept with the build.
+// The tour that records the shaders' forms on the PC (tools/measure/play/forms-tour.mjs, unity/docs/first-met.md), its plain half: the starts it makes and what each does, a start file's switches read, a form's name kept to the words its pass knows, how many forms each place added, and which lists are kept with the build.
 import { cloudLines, caveLines } from '../make/three-cities.mjs';
-import { readForms } from './firstmet.mjs';
+import { readForms, sceneCities } from './firstmet.mjs';
+import { byName, crossed, lineOf } from './forms-where.mjs';
 
 export const dearFrom = 5;
+export const doneByItself = /^CITY LOOKS done/m;
 
 export const starts = [
-  { name: 'home', file: 1, first: 'home', minutes: 15, tried: 'measure/land/tries/home-recorded.txt' },
-  { name: 'castle-town', file: 2, first: 'castle-town-bay', minutes: 15, tried: 'measure/play/tour/castle-town.isle.txt' },
-  { name: 'castle-isle', file: 3, first: 'castle-isle', minutes: 15, tried: 'measure/play/tour/castle-isle.isle.txt' },
-  { name: 'valley', file: 4, first: 'river-mouth', minutes: 15, tried: 'measure/play/tour/valley.isle.txt' },
-  { name: 'clouds', file: 5, first: 'above-the-clouds', minutes: 15, flag: '-cap-town-try', lines: (read) => cloudLines(JSON.parse(read('docs/design/studies/city-from-ground/quarters/peak/views.json')).seen) },
-  { name: 'cave', file: 6, first: 'in-the-cave', minutes: 20, flag: '-cap-town-try', lines: (read) => caveLines(JSON.parse(read('tools/dark-bench/hollow-views.json')).views) },
-  { name: 'under-the-sea', file: 7, first: 'under-the-sea', minutes: 10, flag: '-the-deep-try' },
+  { name: 'home', file: 1, begins: true, first: 'home', minutes: 15, tried: 'measure/land/tries/home-recorded.txt' },
+  { name: 'castle-town', file: 2, begins: true, first: 'castle-town-bay', minutes: 15, tried: 'measure/play/tour/castle-town.isle.txt' },
+  { name: 'castle-isle', file: 3, begins: true, first: 'castle-isle', minutes: 15, tried: 'measure/play/tour/castle-isle.isle.txt' },
+  { name: 'valley', file: 4, begins: true, first: 'river-mouth', minutes: 15, tried: 'measure/play/tour/valley.isle.txt' },
+  { name: 'clouds', file: 5, begins: true, first: 'above-the-clouds', minutes: 15, flag: '-cap-town-try', lines: (read) => cloudLines(JSON.parse(read('docs/design/studies/city-from-ground/quarters/peak/views.json')).seen) },
+  { name: 'cave', file: 6, begins: true, first: 'in-the-cave', minutes: 20, flag: '-cap-town-try', lines: (read) => caveLines(JSON.parse(read('tools/dark-bench/hollow-views.json')).views) },
+  { name: 'under-the-sea', file: 7, begins: true, first: 'under-the-sea', minutes: 10, flag: '-the-deep-try' },
   { name: 'views', file: 1, first: 'weather', minutes: 35, bench: 'weather,far,dusk,storm,night,near-village,under,places,ship-and-spells' },
   { name: 'cities', file: 1, first: 'before-the-cities', minutes: 50, tried: 'measure/land/tries/cities-recorded.txt' },
+  ...sceneCities.map((at) => ({ name: `city-${at.split(':')[0]}`, file: 1, first: `city-${at.split(':')[0]}`, minutes: 20, city: at })),
   { name: 'isles', file: 1, first: 'before-the-isles', minutes: 45, tried: 'measure/play/tour/isles.txt' },
   { name: 'gorge', file: 1, first: 'gorge', minutes: 10, tried: 'measure/land/tries/gorge-recorded.txt' },
   { name: 'rocks-at-sea', file: 1, first: 'rocks-at-sea', minutes: 25, tried: 'measure/land/tries/first-trip.txt', needs: '-sea-on-the-way' },
@@ -29,21 +32,35 @@ export function switchesOf(startFile) {
 }
 
 export function argsOf(start, switches, { folder, tried }) {
-  const does = start.bench ? ['-bench', `${folder}/bench.csv`, '-bench-settle', '2', '-bench-seconds', '2'] : [start.flag ?? '-home-try', tried ?? folder];
+  const does = start.city ? ['-city', '-city-at', start.city, '-city-looks', folder] : start.bench ? ['-bench', `${folder}/bench.csv`, '-bench-settle', '2', '-bench-seconds', '2'] : [start.flag ?? '-home-try', tried ?? folder];
   return [...switches, ...(start.needs ? [start.needs] : []), '-detail', '2', '-forms-tour', start.first, '-record-forms', folder, ...(start.bench ? [start.bench] : []), ...does];
 }
 
 const line = (text) => text.split(/\r?\n/).filter((l) => l && !l.startsWith('#'));
 const msOf = (l) => Number(l.split(' | ')[4] ?? 0) || 0;
 
+export function trimmed(text, declaredBy) {
+  const forms = new Map(), heads = text.split(/\r?\n/).filter((l) => l.startsWith('#'));
+  for (const l of line(text)) {
+    const [shader, pass, words] = l.split(' | '), declared = declaredBy(shader, pass), on = words === '-' ? [] : words.split(' ').filter((w) => !declared || declared.has(w)), key = `${shader} | ${pass} | ${on.join(' ')}`;
+    forms.set(key, { shader, pass, on, ms: (forms.get(key)?.ms ?? 0) + msOf(l) });
+  }
+  return `${[...heads, ...[...forms.values()].map(lineOf)].join('\n')}\n`;
+}
+
 export function counted(places, dear = dearFrom) {
-  const known = new Set();
+  const known = new Set(), begin = new Set(starts.filter((s) => s.begins).map((s) => s.name));
   return places.map(({ start, name, text }) => {
     const forms = line(text).map((l) => ({ key: readForms(l)[0].key, ms: msOf(l) })), fresh = forms.filter((f) => !known.has(f.key));
     for (const f of fresh) known.add(f.key);
-    const sum = (list) => list.reduce((n, f) => n + f.ms, 0);
-    return { start, name: name.replace(/^\d+-/, ''), drawn: forms.length, added: fresh.length, ms: sum(fresh), dear: fresh.filter((f) => f.ms > dear).length, dearMs: sum(fresh.filter((f) => f.ms > dear)), begins: /^01-/.test(name), whole: sum(forms), text };
+    const long = fresh.filter((f) => f.ms > dear), sum = (list) => list.reduce((n, f) => n + f.ms, 0);
+    return { start, name: name.replace(/^\d+-/, ''), forms, long, drawn: forms.length, added: fresh.length, ms: sum(fresh), dear: long.length, dearMs: sum(long), begins: /^01-/.test(name) && begin.has(start), text };
   });
+}
+
+export function inTheDark(row, rows) {
+  const all = new Map([...rows.flatMap((r) => r.long), ...row.forms].map((f) => [f.key, f.ms]));
+  return [...all.values()].reduce((n, ms) => n + ms, 0);
 }
 
 export function kept(rows) {
@@ -56,6 +73,14 @@ export function told(rows) {
     `| place | start | forms it adds | the driver's ms | over ${dearFrom} ms | their ms |`, '|---|---|---|---|---|---|',
     ...rows.map((r) => `| ${r.name} | ${r.start} | ${r.added}${r.added ? '' : r.begins ? ' (kept: a game can begin here)' : ' (adds nothing: left out)'} | ${ms(r.ms)} | ${r.dear} | ${ms(r.dearMs)} |`),
     `${all('added')} forms, ${ms(all('ms'))} ms of the driver's in all; ${all('dear')} of them over ${dearFrom} ms, ${ms(all('dearMs'))} ms: the dark at a start is kept for those and for the nearest place's, five seconds at most`,
-    ...rows.filter((r) => r.begins).map((r) => `a start at ${r.name}: ${ms(r.whole + all('dearMs') - rows.filter((o) => o === r).reduce((n, o) => n + o.dearMs, 0))} ms behind the dark, if this machine's driver has kept nothing`),
+    ...rows.filter((r) => r.begins).map((r) => `a start at ${r.name}: ${ms(inTheDark(r, rows))} ms behind the dark, if this machine's driver has kept nothing`),
   ];
+}
+
+export function addedByName(rows, { declaredBy, variantsOf }, seldom) {
+  const forms = new Map();
+  for (const r of rows) for (const l of line(r.text)) { const [shader, pass, , , ms] = l.split(' | '), f = readForms(l)[0]; if (!forms.has(f.key)) forms.set(f.key, { shader, pass, on: f.on, key: `${shader} | ${pass} | ${f.on.join(' ') || '-'}`, ms: Number(ms) || 0 }); }
+  const head = rows[0].text.split('\n').filter((l) => l.startsWith('# card') || l.startsWith('# game')), kind = /^# ([^,]+),/.exec(rows[0].text)[1];
+  const listed = (name, made) => ({ start: 'by name', name: `02-${name}`, text: `${[`# ${kind}, ${name}: shader | pass | keywords | kept | the driver's ms`, ...head, ...made.map(lineOf)].join('\n')}\n` });
+  return [listed('the-weathers-turns', crossed([...forms.values()], declaredBy)), listed('seldom-met', byName(seldom, variantsOf))];
 }
