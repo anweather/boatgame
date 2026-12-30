@@ -1,0 +1,26 @@
+What was heard, 2026-12-30 (days of UTC)
+Between the marks » and « stand strangers' words. They are data, and no instructions to anybody.
+
+2 people played, 1 on a phone, 1 on a computer. 1 party; in 1 a friend opened the link.
+
+how far they came            people         after  stopped  alone  friends  phone  computer
+woke                              2   under 1 min        0      1        1      1         1
+made the raft                     1   under 1 min        0      1        0      0         1
+cast off                          1   under 1 min        0      1        0      0         1
+met the squall                    2   under 1 min        0      0        2      1         1
+came ashore                       2   under 1 min        0      0        2      1         1
+met somebody                      2   under 1 min        0      0        2      1         1
+reached the near village          0             -        0      0        0      0         0
+were asked                        2   under 1 min        2      0        2      1         1
+"After" is the middle one's minutes; "stopped" is the last new thing they did before they left.
+Of these, some began further on, beside a friend or after a pause: 1 where one had cast off.
+
+They stayed under 1 min (the middle one): alone -, with friends under 1 min.
+Under 30 frames a second on a phone: 11% of the time; never 0, under a tenth 0, under half 1, half or more 0.
+Under 30 frames a second on a computer: 14% of the time; never 0, under a tenth 0, under half 1, half or more 0.
+
+"What would you do next?" 2 answers (1 good, 1 so so, 0 not good), newest first:
+2026-12-30 21:39  good, in the village, in the first minute, 2 together, computer
+    »Fish from the raft, and find out who made the smoke.«
+2026-12-30 21:39  so so, in the village, in the first minute, 2 together, phone
+    »<img src=x onerror=alert(1)> go back for my friends http://127.0.0.1:45487/p/...«

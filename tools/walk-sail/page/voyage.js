@@ -145,7 +145,7 @@ export class Voyage {
     this.worker.postMessage({ ground: { key, frame: { at: f.at, side: f.side, ahead: f.ahead, middle: f.middle }, grids: town.grids.map((g) => ({ x: g.x, z: g.z, step: g.step, wide: g.wide, deep: g.deep, heights: g.heights })) } });
     if (key === 'home-village') await this.stands(p);
     await this.sees();
-    page.peoples(p).then((came) => Object.assign(p, came));
+    page.peoples(p).then((came) => p.life ?? Object.assign(p, came));
     town.follows?.().then((bytes) => bytes && drawn.comes(bytes)).catch((e) => console.error(e));
     drawn.paintedFrom(key).catch((e) => console.error(e));
   }

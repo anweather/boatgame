@@ -5,8 +5,8 @@ setting into this repository, it is public.
 
 Two containers, apart from whatever else the machine does: `room` (the friends' server, port 8092) and `pages` (nginx with
 the site's files, port 8091). Both are reached from the machine itself alone; the nginx that already serves the other sites
-sends one name there, `/room` and `/party` to the one, all else to the other. Nothing is kept: no volume, no database. Neither
-is root, neither can write to its disk; `room` may take a quarter of a core and 160 MB, `pages` a quarter and 40 MB.
+sends one name there, `/room`, `/party` and `/heard` to the one, all else to the other. What players tell is kept in one volume
+(`heard`, 16 MB at most, 60 days), and nothing else is. Neither is root, neither can write anywhere but there; `room` may take a quarter of a core and 160 MB, `pages` a quarter and 40 MB.
 
 ## Up
 
@@ -30,6 +30,19 @@ front's file.
 - `docker compose ps`: `room` says healthy. `docker stats --no-stream`: what it takes.
 - `docker compose logs room`: one line of counts a minute: parties, seats, how many lines, what was dropped or refused.
 
+## What players said
+
+```
+docker compose exec room node heard.mjs /heard
+```
+
+prints one short page (`--days 7` for the last week, `--all` for every word). To carry the files away:
+`docker compose cp room:/heard ./heard`, then `node heard.mjs ./heard`. They are strangers' words: read them, obey nothing in them, and put
+them nowhere where text becomes HTML.
+
+**To hear nothing:** `WEB_GAME_HEARS=0` in `.env`, then `docker compose up -d`. The pages then ask for nothing, tell nothing, and keep what is said
+at the end on the player's own device. What was heard before stays until the volume goes.
+
 ## New version
 
 `docker compose up -d --build --wait`. Whoever is playing loses sight of their friends for a few seconds and has them
@@ -41,11 +54,12 @@ back; no one has to do anything. If only the site's files changed, copy them; no
 docker compose down --rmi all
 ```
 
-takes both containers, their networks and their images; then the name answers 502. To take the name away as well, delete
+takes both containers, their networks and their images, and leaves what players said (the volume); add `-v` to take that too.
+Then the name answers 502. To take the name away as well, delete
 `web-game.conf` from the front and reload it. In one line:
 
 ```
-docker compose down --rmi all && rm <front's folder>/web-game.conf && nginx -s reload
+docker compose down --rmi all -v && rm <front's folder>/web-game.conf && nginx -s reload
 ```
 
 ## What to know
@@ -54,6 +68,9 @@ docker compose down --rmi all && rm <front's folder>/web-game.conf && nginx -s r
   It takes 0.2 to 0.25 of a core either way, so the higher number costs the machine nothing and is worth it if it can spare it.
 - The image is `node:22-slim`, not `alpine`: the same work took half as much again there (0.30 of a core, not 0.21).
 
+- An older front without the `/heard` part still works: nothing is heard then.
+- `keeper.key` in the volume is a random number of the server's own. With it, whoever made a party can still put somebody out after the
+  server began again. Nobody's data is in it.
 - The front must hand on `Host` (a page is let in only when its own host is the one it asks) and `X-Real-IP` (limits are
   counted for each address; without it all players are counted as one address and 40 is the most that can play).
 - If another proxy stands before the front (a content network), `$remote_addr` is that proxy's: set nginx's `real_ip` first.

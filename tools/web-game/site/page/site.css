@@ -39,6 +39,7 @@ button, input, textarea { font: inherit; }
 #party-list em { display: block; font-style: normal; font-size: 14px; line-height: 1.2; color: #bdb3a6; }
 #party-list button { padding: 8px 12px; border-radius: 6px; background: #ffffff1c; font-size: 15px; }
 #party-line { font-size: 15px; color: #d8cebf; }
+#bring:disabled { opacity: 0.4; }
 #party-line:empty { display: none; }
 #places-row:empty { display: none; }
 .row button { min-height: 44px; border-radius: 7px; }

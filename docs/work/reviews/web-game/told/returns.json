@@ -1,0 +1,10 @@
+{
+  "brief": 617,
+  "branch": "feature/web-game-told",
+  "ready": true,
+  "page": null,
+  "look": ["the-question.jpg", "put-out.jpg", "heard.txt"],
+  "wrong": ["no person and no real phone has tried it", "the page says where the words go, and nothing of the counting", "if the link is opened again, the one put out can come back from another browser", "only the window that made the party can put somebody out", "the hand that pulls a friend out of the water still fails in 610's play-through, as before"],
+  "next": ["two real phones on the user's server", "merge after 609 and 610, both of which are in this branch"],
+  "ask": "Should the first screen also say that the game counts how far people come, without knowing who they are?"
+}

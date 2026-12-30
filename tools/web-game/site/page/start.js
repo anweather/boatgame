@@ -311,8 +311,8 @@ function listed() {
   const drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut]);
   if (drawn === one.drawn) return;
   one.drawn = drawn;
-  $('door-row').hidden = !makes;
-  $('door').textContent = shut ? 'Open the link again' : 'Shut the link';
+  $('door').hidden = !makes;
+  $('door').textContent = shut ? 'Open the link' : 'Shut the link';
   $('bring').disabled = shut;
   list.replaceChildren(...[own, ...one.members].map((m) => {
     const li = document.createElement('li'), dot = document.createElement('i'), said = document.createElement('span'), where = document.createElement('em');
