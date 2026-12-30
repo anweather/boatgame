@@ -52,13 +52,12 @@ half4 TornWater(Varyings i)
     [branch] if (fine > 0.0) threads = (TornNoise(float2(x * 8.3, let * 4.2)) - 0.5) * fine;
     [branch] if (fine > 0.0) beads = (TornNoise(float2(x * 25.0 + threads * 2.5, let * 9.0)) - 0.5) * fine;
     [branch] if (finest > 0.0) drops = (TornNoise(float2(x * 63.0 + beads * 2.0, let * 21.0)) - 0.5) * finest;
-    float lands = smoothstep(0.55, 0.0, i.run.z + 0.5 * threads);
-    float field = hangs * 0.86 + 0.28 * lands + fallen * (sways * 0.45 + threads * 0.75 + beads * (0.55 + 0.35 * low) + drops * 0.6) - 0.12 * struck;
+    float field = hangs * 0.86 + fallen * (sways * 0.45 + threads * 0.75 + beads * (0.55 + 0.35 * low) + drops * 0.6) - 0.12 * struck;
     float gap = lerp(-0.6, lerp(0.5, 0.42, power), fallen), body = smoothstep(gap, gap + lerp(0.6, 0.42, fallen), field);
-    float torn = edge + 0.18 * lands + fallen * (threads * 0.35 + beads * 0.3), sides = smoothstep(-0.06, 0.16, torn);
+    float torn = edge + fallen * (threads * 0.35 + beads * 0.3), sides = smoothstep(-0.06, 0.16, torn);
     float loose = smoothstep(0.2, 0.32, drops + 0.3 * threads) * smoothstep(0.1, 0.7, down) * (1.0 - body * sides) * smoothstep(-0.3, -0.05, edge) * 0.8;
-    float white = saturate(fallen * (0.12 + 1.05 * smoothstep(gap + 0.04, gap + 0.5, field)) + 0.4 * struck * body + 0.3 * lands * body);
-    float veil = lerp(0.36, 0.08 + 0.12 * low + 0.22 * struck, fallen), over = saturate(i.run.y * 3.0 + 1.1) * smoothstep(-0.06, 0.34, i.run.z + 0.7 * threads + 0.5 * beads - 0.05);
+    float white = saturate(fallen * (0.12 + 1.05 * smoothstep(gap + 0.04, gap + 0.5, field)) + 0.4 * struck * body);
+    float veil = lerp(0.36, 0.08 + 0.12 * low + 0.22 * struck, fallen), over = saturate(i.run.y * 3.0 + 1.1);
     float a = saturate(sides * max(veil, body * lerp(0.42, 0.94, white)) + loose) * over;
     [branch] if (a < TornLeast) return 0.0;
     float3 sun = normalize(_SunDirection.xyz), view = normalize(i.world - _WorldSpaceCameraPos);

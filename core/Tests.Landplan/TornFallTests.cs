@@ -46,14 +46,14 @@ public sealed class TornFallTests
     static float[] HangsAt(RiverWater.Piece p, float share)
     {
         float last = p.run.Where(r => r.w == TornFall.Water).Max(r => r.y);
-        return p.run.Where(r => r.w == TornFall.Water && Mathf.Abs(r.y - share * last) < 0.001f * last).Select(r => r.x).ToArray();
+        return p.run.Where(r => r.w == TornFall.Water && Mathf.Abs(r.y - share * last) < 0.001f * last).OrderBy(r => r.z).Select(r => r.x).ToArray();
     }
 
     static List<int> WidthsOf(float[] row)
     {
         var widths = new List<int> { 0 };
         foreach (float hangs in row)
-            if (hangs > 0.5f) widths[^1]++;
+            if (hangs > 0.42f) widths[^1]++;
             else if (widths[^1] > 0) widths.Add(0);
         return widths.Where(w => w > 0).ToList();
     }
@@ -77,7 +77,7 @@ public sealed class TornFallTests
             Assert.That(HangsAt(p, 0f), Is.All.GreaterThan(0.99f), "a gap at the lip");
             var widths = WidthsOf(HangsAt(p, 1f));
             Assert.That(widths.Count, Is.InRange(2, 14));
-            gaps += HangsAt(p, 1f).Count(h => h < 0.5f);
+            gaps += HangsAt(p, 1f).Count(h => h < 0.42f);
             if (widths.Max() >= 2 * widths.Min()) unlike++;
         }
         Assert.That(unlike, Is.GreaterThan(14));
@@ -95,7 +95,7 @@ public sealed class TornFallTests
             Vector2 A = Flat(t[0]), B = Flat(t[1]), C = Flat(t[2]);
             Assert.That((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x), Is.LessThan(0f), "the sheet folds over itself");
         }
-        Vector2 Flat(int k) => new(p.more[k].x, p.run[k].y);
+        Vector2 Flat(int k) => new(p.run[k].z, p.run[k].y);
     }
 
     [Test]
