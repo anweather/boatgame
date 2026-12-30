@@ -9,8 +9,8 @@ public sealed class RiverStill
 
     public string name;
     public Kind kind;
-    public Vector2 at, half;
-    public float level, deep, shelf, ragged;
+    public Vector2 at, half, lip, falls;
+    public float level, deep, shelf, ragged, brim;
     public int seed;
 
     public float Out(Vector2 p)
@@ -19,6 +19,13 @@ public sealed class RiverStill
         float u = d.x / half.x, v = d.y / half.y, r = Mathf.Sqrt(u * u + v * v), least = Mathf.Min(half.x, half.y);
         float wide = r > 1e-4f ? d.magnitude / r : least;
         return (r - 1f) * wide + ragged * (RiverNoise.At(seed, p.x / (least * 0.42f), p.y / (least * 0.42f)) + 0.5f * RiverNoise.At(seed + 1, p.x / (least * 0.17f), p.y / (least * 0.17f)));
+    }
+
+    public bool Behind(Vector2 p)
+    {
+        if (kind != Kind.UnderAFall) return false;
+        var off = p - lip;
+        return Vector2.Dot(off, falls) < 0.1f && Mathf.Abs(off.x * falls.y - off.y * falls.x) < brim;
     }
 
     public float Deep(float outside)

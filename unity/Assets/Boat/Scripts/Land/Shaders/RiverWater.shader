@@ -251,7 +251,7 @@ Shader "Boat/River Water"
                 c *= shows;
                 a *= shows;
                 float brook = saturate(_GlintLess * 4.0), over = -deep, uneven = 0.09 * (Noise(q * 0.8) - 0.5) + 0.03 * (Noise(q * 3.7) - 0.5), up = over + uneven;
-                float soaked = smoothstep(lerp(0.12, 0.23, sandy), 0.0, up) * (1.0 - shows * (1.0 - 0.85 * brook * sandy));
+                float soaked = smoothstep(lerp(0.12, 0.23, sandy), 0.0, up) * (1.0 - shows * lerp(0.3, 0.15, brook * sandy));
                 float left = 0.0;
                 [branch] if (sandy > 0.35 && over > 0.06)
                 {

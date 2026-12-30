@@ -34,6 +34,12 @@ public sealed class RiverWhole
 
 public static class RiverLaid
 {
+    public static (Vector3, Vector3) Told(string name)
+    {
+        var both = name[1..].Split('>').Select(one => one.Split(':').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray()).Select(v => new Vector3(v[0], v[1], v[2])).ToArray();
+        return (both[0], both[1]);
+    }
+
     public static (Vector3, Vector3) Eye(string name, BrookLand land)
     {
         Vector3 At(string one)
