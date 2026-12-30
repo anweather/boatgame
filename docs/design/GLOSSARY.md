@@ -1889,6 +1889,10 @@ and the sailing word follows once in brackets.
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
 
+**Second shore**, a shore's **question** and **given back** (`-three-hours`; `docs/work/reviews/three-hours/`)
+: The second shore is the other one home tells of, by every second person (`ShoresHeard`). A shore's question is what somebody wonders about it when they tell of it (`WhyThere`); it is put again once the crew is home and answered a while later (`HomeAgain`).
+  Given back is a found thing in the hands of the one it was for, seen on a board by their door from then on (`NearKept`).
+
 **First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)
 : A first sign is the odd thing in home's waters that comes from a city nobody at home has seen: the **low star** (the fire on the mountain above the clouds, over the sea's edge until midnight),
   a fish with no eyes, a net mended with a knot nobody ties. The mark stands on the islands half way: a seat before a stone with a hole in it, and whoever looks through it looks at the city. On the way out a thing **goes by itself** to the city: a kite, a raft with nobody on it, a line of fish

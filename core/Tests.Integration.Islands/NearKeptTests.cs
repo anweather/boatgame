@@ -32,7 +32,7 @@ public class NearKeptTests
         {
             Assert.IsTrue(place.HasValue, f.ToString());
             var p = place.Value.at;
-            TestContext.Out?.WriteLine($"{f}: {(new Vector2(p.x, p.z) - home.DoorOut).magnitude:0.0} m from the door of {home.name}, at {made.plan.site.Local(new Vector2(p.x, p.z))}, turned {place.Value.turn:0}");
+            TestContext.Out?.WriteLine($"{f}: {(new Vector2(p.x, p.z) - home.DoorOut).magnitude:0.0} m from the door of {home.name}, at {made.plan.site.Local(new Vector2(p.x, p.z))}");
             Assert.LessOrEqual((new Vector2(p.x, p.z) - home.DoorOut).magnitude, NearKept.Farthest);
             Assert.Greater(p.y, 0.5f, "dry");
         }

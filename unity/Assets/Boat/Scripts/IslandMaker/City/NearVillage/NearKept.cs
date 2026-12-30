@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a crew has given back to whoever it was for on the near isle (Finds, FindSort.Give; -three-hours) and is seen there from then on: a board on two posts by that one's door (Beside: clear of the walls, the ways and the door itself), put up with the first thing, with as many of them side by side as were brought, Most at the most. How many is the count of what was given (FoundThings.Given), which every machine and every save has already, so nothing is sent or kept for it.
+// What a crew has given back to whoever it was for on the near isle (Finds, FindSort.Give; -three-hours) and is seen there from then on: a board on two posts by that one's door (Beside: clear of the walls and what leans on them, the ways and the door itself, its front the way the home's is), put up with the first thing, with as many of them side by side as were brought, Most at the most. How many is the count of what was given (FoundThings.Given), which every machine and every save has already, so nothing is sent or kept for it.
 public static class NearKept
 {
     public const int Most = 3;
     const int AWay = 24, Rounds = 20;
     const float Farther = 0.2f;
-    public const float Up = 0.92f, Long = 1.3f, Deep = 0.3f, Thick = 0.05f, OffTheDoor = 1.2f, Farthest = OffTheDoor + Farther * Rounds, OffAWall = 0.75f, OffAWay = 0.9f, Apart = 0.42f;
+    public const float Up = 0.92f, Long = 1.3f, Deep = 0.3f, Thick = 0.05f, OffTheDoor = 1.2f, Farthest = OffTheDoor + Farther * Rounds, OffAWall = 0.75f, OffAWay = 0.9f, Apart = 0.42f, OffTheHut = 1.45f;
 
     public static readonly Find[] Given = { Find.CarvedTern, Find.RopeFid, Find.ShellString, Find.CountCord };
 
@@ -37,19 +37,18 @@ public static class NearKept
         foreach (var b in solids)
             if (InAWall(b, at)) return false;
         foreach (var h in plan.huts)
-            if ((h.DoorOut - at).magnitude < OffTheDoor) return false;
+            if ((h.DoorOut - at).magnitude < OffTheDoor || h.Outside(at) < OffTheHut) return false;
         return true;
     }
 
     public static (Vector3 at, float turn)? Beside(HomeVillagePlan plan, IReadOnlyList<NearSolids.Box> solids, Find find)
     {
-        var door = HomeOf(plan, find).DoorOut;
+        var home = HomeOf(plan, find);
         for (int k = 0; k < Rounds * AWay; k++)
         {
-            var at = door + HomeVillageSite.Compass(360f / AWay * (k % AWay)) * (OffTheDoor + Farther * (k / AWay));
+            var at = home.DoorOut + HomeVillageSite.Compass(360f / AWay * (k % AWay)) * (OffTheDoor + Farther * (k / AWay));
             if (!Clear(plan, solids, at)) continue;
-            var toDoor = door - at;
-            return (new Vector3(at.x, plan.Ground(at), at.y), Mathf.Atan2(toDoor.x, toDoor.y) * Mathf.Rad2Deg);
+            return (new Vector3(at.x, plan.Ground(at), at.y), home.doorTo);
         }
         return null;
     }
