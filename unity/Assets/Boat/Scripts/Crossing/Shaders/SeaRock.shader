@@ -182,7 +182,7 @@ Shader "Boat/Sea Rock"
                     float ragged = 0.2 * RockNoise(input.local / 0.5 + 3.0) + 0.1 * RockNoise(input.local / float3(0.11, 0.3, 0.11) + 9.0) * RockSeen(0.11, footprint);
                     float soaked = 1.0 - smoothstep(0.0, 0.05 + footprint, above + ragged - 0.12 - _RockSea.y);
                     float runs = soaked * smoothstep(-0.1, 0.12, above - _RockSea.x) * saturate(_RockSea.z) * Run(input.local, footprint);
-                    s.colour = lerp(s.colour * (1.0 - 0.42 * soaked), half3(0.78, 0.83, 0.85), 0.6 * runs);
+                    s.colour = lerp(s.colour * (1.0 - 0.42 * soaked), half3(0.62, 0.68, 0.72), 0.6 * runs * smoothstep(0.55, 0.95, 1.0 - abs(n.y)));
                     s.wet = max(s.wet, soaked);
                 }
                 else if (hide)

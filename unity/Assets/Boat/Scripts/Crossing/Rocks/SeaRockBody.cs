@@ -87,7 +87,7 @@ public sealed class SeaRockBody : IRockBody
 
     public float Away(Vector3 p) => shape.At(p, out _);
 
-    public bool Solid(Vector3 p) => Over(p, In(p), out _) < 0f;
+    public bool Solid(Vector3 p) => Over(p, In(p), out _) < 0f && !shape.InACut(p);
 
     public Vector3 Slope(Vector3 p)
     {

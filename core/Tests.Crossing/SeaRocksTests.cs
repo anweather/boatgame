@@ -203,6 +203,27 @@ public class SeaRocksTests
     }
 
     [Test]
+    public void NoSliverStandsInTheSplitLoafsGap([Values(3, 14, 29, 41, 58, 77)] int seed)
+    {
+        var shape = SeaRockForms.Of(SeaRockForm.SplitLoaf, seed);
+        var aside = Vector3.right * 0.12f;
+        Assert.IsFalse(Of(SeaRockForm.SplitLoaf, seed).levels[0].corners.Any(c => c.at.y > 0.2f && shape.InACut(c.at - aside) && shape.InACut(c.at + aside)));
+    }
+
+    [Test]
+    public void SprayBurstsAllRoundTheStoneAtTheWater([ValueSource(nameof(Forms))] SeaRockForm form)
+    {
+        var foot = Of(form, 14).foot;
+        for (int level = 0; level < SeaRockFoam.Levels; level++)
+        {
+            var all = SeaRockFoam.Bursts(foot, level);
+            Assert.GreaterOrEqual(all.Count, form == SeaRockForm.Arch ? 3 : 5);
+            Assert.LessOrEqual(all.Count, SeaRockFoam.MostBursts);
+            foreach (var (at, _) in all) Assert.Less(SeaRockFoam.Off(foot, at.x, at.y), 0.6f, "at the stone's edge");
+        }
+    }
+
+    [Test]
     public void TheWhiteWaterIsLighterTheFartherOffItIs([ValueSource(nameof(Forms))] SeaRockForm form)
     {
         var sheets = SeaRockFoam.Sheets(Of(form, 14).foot, form == SeaRockForm.Shelf);

@@ -183,7 +183,7 @@ Shader "Boat/Sea Rock Foam"
                     float lines_ = FrothNoise(dragged + 1.3 * float2(broad, crumbs * 0.35), 0.95, pixel, 11.0), lost = smoothstep(0.12, 1.1, pixel);
                     froth = 0.5 + 2.1 * (0.27 * broad + 0.3 * torn + 0.25 * crumbs + 0.18 * specks - 0.5);
                     float off = plan.x + 1.9 * (broad - 0.5), stands = p.y - _SeaLevel - plan.y, over = plan.x <= 0.02 ? saturate(1.2 - stands / 0.8) * step(0.0, stands) : 0.0;
-                    float close = saturate(1.0 - off / reach), cover = close * (0.4 + 0.75 * strikes) * (0.45 + 0.65 * wash);
+                    float close = saturate(1.0 - off / reach), cover = close * (0.4 + 0.9 * strikes) * (0.45 + 0.65 * wash);
                     cover = force * max(max(cover, 0.72 * over * wash), trails * saturate(1.15 - off / 6.0) * (0.45 + 0.55 * wash));
                     [branch] if (shelf > 0.5)
                     {

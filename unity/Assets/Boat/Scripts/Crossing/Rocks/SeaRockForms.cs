@@ -43,6 +43,13 @@ public sealed class SeaRockShape
         return least;
     }
 
+    public bool InACut(Vector3 p)
+    {
+        foreach (var cut in cuts)
+            if (Over(cut, p, out _) < 0f) return true;
+        return false;
+    }
+
     public float UnderTheTop(Vector3 p)
     {
         float least = float.MaxValue, under = 0f;
@@ -163,8 +170,8 @@ public static class SeaRockForms
 
     static float Lacking(SeaRockShape s)
     {
-        const float nearlyAll = 0.95f, felt = 0.62f, broken = 0.95f;
-        float from = Mathf.Min(1.5f, 0.4f * s.top), lacks = 0f;
+        const float nearlyAll = 0.95f, felt = 0.62f;
+        float broken = 0.25f + 0.3f * s.bed, from = Mathf.Min(1.5f, 0.4f * s.top), lacks = 0f;
         float[] foot = { 99f, 99f, 99f, 99f }, over = new float[4];
         for (float y = 0.1f; y < s.top; y += y < from ? 0.3f : 0.5f)
         {
@@ -347,7 +354,7 @@ public static class SeaRockForms
         float w = h * 0.36f, up = 0f, x = 0f;
         s.wide = w * 2.4f;
         m.Skirt(w * 1.9f, w * 1.8f, 0f, -0.1f);
-        foreach (var (tall, low, high, over, tip) in new[] { (0.34f, 1.72f, 1.2f, 0f, 0.1f), (0.2f, 0.84f, 0.8f, 0.14f, -0.1f), (0.3f, 0.95f, 1f, -0.3f, 0.2f), (0.2f, 0.74f, 0.52f, 0.3f, -0.16f) })
+        foreach (var (tall, low, high, over, tip) in new[] { (0.34f, 2f, 1.2f, 0f, 0.1f), (0.2f, 0.84f, 0.8f, 0.14f, -0.1f), (0.3f, 0.95f, 1f, -0.3f, 0.2f), (0.2f, 0.74f, 0.52f, 0.3f, -0.16f) })
         {
             float next = x + side * over * w;
             m.Stand(new Vector3(x, up > 0f ? up - 1.5f : Foot, m.Of(-0.2f, 0.2f)), new Vector3(next, up + tall * h, m.Of(-0.2f, 0.2f)), new Vector2(low * w, low * w) * (up > 0f ? 1f : 1.2f), new Vector2(high * w, high * w * 0.84f), 7, new Vector3(side * tip, 1f, m.Of(-0.15f, 0.15f)), ragged: 0.2f);
