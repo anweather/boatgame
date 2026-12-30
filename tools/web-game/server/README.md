@@ -4,7 +4,7 @@ Carries who is where between the friends of one party and keeps nothing: no disk
 The page's side is [`../room/room.js`](../room/room.js). How to put it up and take it away: [`PUT-IT-UP.md`](PUT-IT-UP.md).
 
 ```
-cd tools/web-game/server && npm ci && node --test ../           # the tests, ten seconds
+cd tools/web-game/server && npm ci && cd .. && node --test       # the tests, ten seconds
 PORT=8090 node server.mjs                                       # here, for pages served at the very same host and port, or:
 ORIGINS=http://127.0.0.1:8160 node server.mjs                   # for pages served elsewhere
 node trial.mjs [answer.json] --seconds 60                       # a crowd: 50 parties of 4, bad lines, a flood, a new start
