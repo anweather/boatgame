@@ -13,9 +13,12 @@ public class SeaByNightTests
 
     static double Over => double.Parse(Regex.Match(Shader("SeaBlue.hlsl"), @"\bBlueNightOver = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
 
-    static double Kept(double light, double line, double night, double fewStars)
+    static bool HeldByItsShare => Shader("SeaBlue.hlsl").Contains("* min(1.0 / max(BlueNightOver * mirrored, 1e-2), 1.0);");
+
+    static double Kept(double light, double line, double night, double fewStars, double mirrored = 0.0)
     {
-        double starry = Math.Clamp(night, 0.0, 1.0) * Math.Clamp(2.0 * fewStars - 1.0, 0.0, 1.0), held = Math.Min(Over * line / light, 1.0);
+        double starry = Math.Clamp(night, 0.0, 1.0) * Math.Clamp(2.0 * fewStars - 1.0, 0.0, 1.0);
+        double held = Math.Min(Over * line * (HeldByItsShare ? Math.Min(1.0 / Math.Max(Over * mirrored, 1e-2), 1.0) : 1.0) / light, 1.0);
         return light * (1.0 + (held - 1.0) * starry);
     }
 
@@ -24,6 +27,16 @@ public class SeaByNightTests
     {
         Assert.That(Kept(0.081, 0.0147, 1.0, 1.0), Is.EqualTo(Over * 0.0147).Within(1e-9));
         Assert.That(Kept(0.01, 0.0147, 1.0, 1.0), Is.EqualTo(0.01).Within(1e-9), "a sky no brighter than its line is left as it is");
+    }
+
+    [Test]
+    public void ACalmNightsSeaMirrorsNoMoreThanItsSkyHoldsAtTheLine()
+    {
+        const double line = 0.0129, bright = 0.2;
+        foreach (double share in new[] { 0.35, 0.46, 0.7, 0.93 })
+            Assert.That(share * Kept(bright, line, 1.0, 1.0, share), Is.LessThanOrEqualTo(line * 1.0001), $"a sea that mirrors {share} of what is over it");
+        Assert.That(Kept(bright, line, 1.0, 1.0, 0.2), Is.EqualTo(Over * line).Within(1e-9), "water one looks down into is left as it was");
+        Assert.That(Shader("Sea.shader"), Does.Contain("sky, stormMet), p - _WorldSpaceCameraPos, mirrorShare), blue);"), "a storm in the water's mirror is held as the sky beside it");
     }
 
     [Test]

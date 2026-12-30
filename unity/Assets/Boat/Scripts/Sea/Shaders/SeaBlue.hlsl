@@ -41,7 +41,7 @@ static const float BlueShutFrom = 0.2, BlueShutUnlit = -0.08, BlueShutWhole = 0.
 
 float BlueShutUnder(half3 above, float sunY)
 {
-    float grey = 1.0 - smoothstep(BlueGreyAbove, BlueBlueAbove, above.b / max(above.r, 1e-3));
+    float grey = 1.0 - smoothstep(BlueGreyAbove, BlueBlueAbove, above.b / max(above.r * (1.0 + _SkyHere.w), 1e-3));
     float gloom = smoothstep(BlueShutFrom, BlueShutWhole, _SkyHere.x) * smoothstep(BlueShutUnlit, 0.0, sunY);
     float dimmed = smoothstep(BlueDimFrom, BlueDimWhole, 1.0 - _SunDim) * smoothstep(BlueSunLow, BlueSunHigh, sunY);
     return max(gloom, dimmed) * grey * (1.0 - saturate(_Night.x));
@@ -136,12 +136,12 @@ float BlueStarry()
     return saturate(_Night.x) * saturate(2.0 * _Night.y - 1.0);
 }
 
-half3 BlueByNight(half3 light, float3 toward)
+half3 BlueByNight(half3 light, float3 toward, float mirrored)
 {
     float starry = BlueStarry();
     [branch] if (starry > 0.0)
     {
-        float allowed = BlueNightOver * max(FarHazeWide(toward), 1e-4);
+        float allowed = BlueNightOver * max(FarHazeWide(toward), 1e-4) * min(1.0 / max(BlueNightOver * mirrored, 1e-2), 1.0);
         light *= lerp(1.0, min(allowed / max(dot(light, BlueLum), 1e-4), 1.0), starry);
     }
     return light;

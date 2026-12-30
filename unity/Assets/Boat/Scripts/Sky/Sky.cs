@@ -652,7 +652,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (hereLook.w > 0f && flash.x > 0f)
             fogColor = (fogColor.linear + new Color(flash.x, flash.y, flash.z) * (MurkFlash * hereLook.w)).gamma;
         ShowFog(dir, fogColor);
-        FarHazeNow(fogColor);
+        FarHazeNow(fogColor, EveningLight.ShadeCooled(sunUp));
         if (Application.isPlaying && sun != null)
         {
             sun.transform.rotation = Quaternion.LookRotation(-SunsDisc.Way(dir, DuskSteady));
@@ -765,11 +765,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
     const float GloomOvercast = 0.6f, GloomRainSheet = 0.8f, GloomStratus = 0.7f, WetDeckHazeFull = 0.3f;
     static readonly int HazeGreyId = Shader.PropertyToID("_HazeGrey"), SkyHereId = Shader.PropertyToID("_SkyHere");
 
-    void FarHazeNow(Color weatherGrey)
+    void FarHazeNow(Color weatherGrey, float shadeCooled)
     {
         var grey = Color.Lerp(weatherGrey, global::Air.Grey(weatherGrey), FogLook).linear;
         Shader.SetGlobalVector(HazeGreyId, new Vector4(grey.r, grey.g, grey.b, 1f));
-        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.Seen.rainSheet) / WetDeckHazeFull), Here.Seen.overcast, 0f));
+        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.Seen.rainSheet) / WetDeckHazeFull), Here.Seen.overcast, shadeCooled));
         if (!Far.IsDrawn) Far.Fill(horizonLight);
         var mean = Far.Mean;
         AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far).Lying(FogAloft.Of(FogDriftsStrength, FogAdded, horizonMean, aloftMean, Lid(Here.Seen)));
