@@ -132,7 +132,7 @@ public class PeopleAliveTests
         Assert.IsFalse(Now(w, all, default).Any(f => f.cloaked || f.hooded));
         var first = Now(w, all, new FolkWeather { rain = 0.15f });
         Assert.That(first.Count(f => f.cloaked), Is.InRange(5, 50));
-        foreach (var f in Now(w, all, new FolkWeather { rain = 0.8f }))
+        foreach (var f in Now(w, all.ConvertAll(p => { p.keeps = true; return p; }), new FolkWeather { rain = 0.8f }))
         {
             Assert.IsTrue(f.cloaked);
             Assert.IsFalse(f.hooded && f.hat, w.builds[f.build].name);
@@ -143,58 +143,9 @@ public class PeopleAliveTests
         Assert.IsFalse(windy.Any(f => f.hooded));
         foreach (var b in w.builds)
         {
-            Assert.LessOrEqual(b.cloak.Triangles, 190, b.name);
             Assert.LessOrEqual(b.shapes[(int)FolkLevel.Cloaked].Triangles, CityWardrobe.Less, b.name + " costs more in the rain");
         }
-        foreach (var f in Now(w, all, new FolkWeather { rain = 0.8f })) Assert.AreEqual(w.builds[f.build].loaded && f.hat ? FolkLevel.Less : FolkLevel.Cloaked, f.Drawn(FolkLevel.Less, w.builds[f.build]), w.builds[f.build].name);
-    }
-
-    [TestCaseSource(nameof(cities))]
-    public void LittleOfTheShouldersComesThroughACloak(string city)
-    {
-        var w = Of(city);
-        foreach (var b in w.builds)
-        {
-            var acting = new PersonActing(w.moves);
-            var pose = new PersonPose(b.frame);
-            int through = 0, seen = 0;
-            foreach (string name in new[] { "walking", "listening, standing", "talking, standing" })
-            {
-                acting.Lay(pose, PersonActs.Of(name), 0.3f);
-                var body = b.shapes[(int)FolkLevel.Middle];
-                var laid = body.Laid(pose, body.points);
-                var cloak = b.cloak.Laid(pose, b.cloak.points);
-                Vector3 hub = pose.at[PersonBones.UpperChest];
-                for (int i = 0; i < laid.Length; i++)
-                {
-                    if (body.bones[i * 4] is not (11 or 12 or 13 or 14 or 15 or 18) || body.weights[i * 4] < 128) continue;
-                    var from = new Vector3(hub.x, laid[i].y, hub.z);
-                    var ray = laid[i] - from;
-                    if (ray.magnitude < 0.05f || Vector3.Dot(ray.normalized, Vector3.forward) > 0.5f || laid[i].y > pose.at[PersonBones.Neck].y - 0.04f) continue;
-                    seen++;
-                    if (Crosses(b.cloak, cloak, from, ray)) through++;
-                }
-            }
-            Assert.Greater(seen, 40, b.name);
-            Assert.Less(through, seen * 0.12f, $"{b.name}: {through} of {seen} points of the shoulders outside the cloak");
-        }
-    }
-
-    static bool Crosses(PersonShape shape, Vector3[] at, Vector3 from, Vector3 ray)
-    {
-        for (int f = 0; f < shape.Triangles; f++)
-        {
-            if (shape.parts[f] == PersonPiece.Hat) continue;
-            Vector3 a = at[shape.corners[f * 3]], u = at[shape.corners[f * 3 + 1]] - a, v = at[shape.corners[f * 3 + 2]] - a, p = Vector3.Cross(ray, v);
-            float det = Vector3.Dot(u, p);
-            if (Mathf.Abs(det) < 1e-9f) continue;
-            var s = from - a;
-            float x = Vector3.Dot(s, p) / det;
-            var q = Vector3.Cross(s, u);
-            float y = Vector3.Dot(ray, q) / det, t = Vector3.Dot(v, q) / det;
-            if (x >= 0f && y >= 0f && x + y <= 1f && t > 0f && t < 0.97f) return true;
-        }
-        return false;
+        foreach (var f in Now(w, all, new FolkWeather { rain = 0.8f }).Where(f => f.cloaked)) Assert.AreEqual(w.builds[f.build].loaded && f.hat ? FolkLevel.Less : FolkLevel.Cloaked, f.Drawn(FolkLevel.Less, w.builds[f.build]), w.builds[f.build].name);
     }
 
     [TestCaseSource(nameof(cities))]

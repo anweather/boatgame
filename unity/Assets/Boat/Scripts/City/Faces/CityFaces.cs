@@ -64,6 +64,7 @@ public struct CityFigure
     public bool poor;
     public int skin, cloth;
     public bool onBench, cramped;
+    public bool under, dashes;
 }
 
 public interface ICityPeople
@@ -78,6 +79,8 @@ public interface ICityPeople
     float Hour { get; }
     int Day { get; }
     (float rain, float wind, float degrees) Weather { get; }
+    Vector2 Wind { get; }
+    void Covers(System.Func<List<(Vector2 at, Vector2 facing, int bay)>> found);
     IEnumerable<List<CityFigure>> StandingThrough(int day);
 }
 

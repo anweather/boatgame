@@ -84,15 +84,23 @@ public static class CityPacking
             w.Write(names.Length);
             foreach (string name in names)
             {
-                PersonShape Read(string folder) => Lively(new PersonShape(name, File.ReadAllBytes(Path.Combine(folder, name + ".bytes"))), frames[name]);
-                var middle = Read(own);
-                var whole = Faced(Read(near), new PersonShape(name, File.ReadAllBytes(Path.Combine(near, name + ".bytes"))));
+                PersonShape Read(string folder, bool close) => PersonFeet.Mend(Lively(new PersonShape(name, File.ReadAllBytes(Path.Combine(folder, name + ".bytes"))), frames[name]), frames[name], close);
+                var middle = Read(own, false);
+                var whole = Faced(Read(near, true), new PersonShape(name, File.ReadAllBytes(Path.Combine(near, name + ".bytes"))));
                 bool loaded = !new PersonShape(name, File.ReadAllBytes(Path.Combine(own, name + ".bytes"))).parts.Contains(PersonPiece.Hat);
                 var cloak = PersonCloak.Of(middle, frames[name], kept);
                 w.Write(name);
                 foreach (var s in new[] { whole, middle, PersonLess.Of(middle, CityWardrobe.Less), PersonLess.Afar(middle, frames[name], loaded), PersonLess.Of(PersonCloak.Over(middle, cloak, loaded, stuffs, Array.IndexOf(names, name)), CityWardrobe.Less) }) Bytes(s.Bytes());
                 w.Write(loaded);
                 Bytes(cloak.Bytes());
+                var clad = new CityWardrobe.Build { name = name, frame = frames[name], cloak = cloak };
+                clad.shapes[(int)FolkLevel.Middle] = middle;
+                foreach (var s in new[] { whole, middle })
+                {
+                    var under = CloakUnder.Hidden(clad, kept, s);
+                    Bytes(CloakUnder.Bits(CloakUnder.Hooded(clad, s, under)));
+                    Bytes(CloakUnder.Bits(under));
+                }
             }
         }
         return all.ToArray();

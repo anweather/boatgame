@@ -40,4 +40,27 @@ public sealed class CityCloaks
         byte Lit(byte v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * by), 0, 255);
         return new Color32(Lit(c.r), Lit(c.g), Lit(c.b), 255);
     }
+
+    public const int WetSteps = 5;
+
+    public Color32 Painted(int build, int look, int tone, int wet)
+    {
+        bool edge = tone == CloakSheet.Hem;
+        Color32 c = Of(build, look, edge);
+        float down = edge ? 0.75f : (float)tone / (CloakSheet.Tones - 1), soaked = (float)wet / (WetSteps - 1), runs = Mathf.Clamp01(soaked * 1.9f - down * 0.9f), by = Mathf.Lerp(1f - 0.05f * (tone % 2), 0.5f, runs);
+        float grey = (c.r + c.g + c.b) / 3f;
+        byte Lit(byte v) => (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(v, grey, -0.12f * runs) * by), 0, 255);
+        return new Color32(Lit(c.r), Lit(c.g), Lit(c.b), 255);
+    }
+
+    public Color32[] Picture(int build)
+    {
+        var all = new Color32[CloakSheet.Squares * CityWardrobe.Looks * WetSteps];
+        for (int look = 0; look < CityWardrobe.Looks; look++)
+            for (int wet = 0; wet < WetSteps; wet++)
+                for (int tone = 0; tone < CloakSheet.Squares; tone++) all[(look * WetSteps + wet) * CloakSheet.Squares + tone] = Painted(build, look, tone, wet);
+        return all;
+    }
+
+    public static int RowOf(int look, float wet) => look * WetSteps + Mathf.Clamp(Mathf.RoundToInt(wet * (WetSteps - 1)), 0, WetSteps - 1);
 }

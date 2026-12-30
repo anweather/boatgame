@@ -45,6 +45,7 @@ Shader "Boat/Crowd Person"
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         _QueueOffset("Queue offset", Float) = 0.0
         [NoScaleOffset] _CrowdBones("The acts by the frame", 2D) = "black" {}
+        [NoScaleOffset] _CrowdDrape("Where a cloak lies by the frame", 2D) = "black" {}
         _CrowdNeck("The neck in the arms-out stance", Vector) = (0,0,0,0)
     }
 
@@ -73,6 +74,7 @@ Shader "Boat/Crowd Person"
             #pragma vertex CrowdForwardVertex
             #pragma fragment CrowdForwardFragment
             #pragma shader_feature_local_vertex CROWD_FACE
+            #pragma shader_feature_local CROWD_CLOAK
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #pragma multi_compile_fragment _ DARK_PLACES
@@ -125,6 +127,9 @@ Shader "Boat/Crowd Person"
 
             void CrowdForwardFragment(
                 Varyings input
+                #ifdef CROWD_CLOAK
+                , FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC
+                #endif
                 , out half4 outColor : SV_Target0
             )
             {
@@ -136,6 +141,12 @@ Shader "Boat/Crowd Person"
 
                 SurfaceData surfaceData;
                 InitializeStandardLitSurfaceData(input.uv, surfaceData);
+                #ifdef CROWD_CLOAK
+                half outside = IS_FRONT_VFACE(face, 1.0, 0.0);
+                input.normalWS *= outside * 2.0 - 1.0;
+                surfaceData.albedo *= lerp(0.45, 1.0, outside);
+                surfaceData.occlusion *= lerp(0.35, 1.0, outside);
+                #endif
 
 
                 InputData inputData;
@@ -179,6 +190,7 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdShadowVertex
             #pragma fragment ShadowPassFragment
+            #pragma shader_feature_local_vertex CROWD_CLOAK
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
             #pragma multi_compile_instancing
@@ -213,6 +225,7 @@ Shader "Boat/Crowd Person"
             #pragma vertex CrowdDepthVertex
             #pragma fragment DepthOnlyFragment
             #pragma shader_feature_local_vertex CROWD_FACE
+            #pragma shader_feature_local_vertex CROWD_CLOAK
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
             #pragma multi_compile_instancing
@@ -244,6 +257,7 @@ Shader "Boat/Crowd Person"
             #pragma vertex CrowdDepthNormalsVertex
             #pragma fragment DepthNormalsFragment
             #pragma shader_feature_local_vertex CROWD_FACE
+            #pragma shader_feature_local_vertex CROWD_CLOAK
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A

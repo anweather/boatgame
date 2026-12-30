@@ -3,8 +3,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A great city's people in their own clothes (-city-clothes, #562): the city's wardrobe read and packed on a worker (CityWardrobe, CityPacked) and handed to the card a piece a frame, then each frame everybody the city shows (CityPeople) at their act (CityFolk) as one of four figures by how near they are, one draw an outfit and figure however many wear it (Boat/Crowd Person), and what they hold one draw a kind of thing. Whoever comes, goes or changes to the farthest figure is drawn in a part of the screen's dither, in a look of its own that nobody else pays for (Resources/Crowd person fading). The nearest throw the shade of the figure after theirs, and their faces blink and talk in a look of their own (Crowd person talking, FolkFace). A cloak is a mesh of its own over whoever has put one on, made when the first drop falls; what is worked at stands before whoever works (WorkStands). Whoever knows where everybody stands through a day has no two of one cut side by side (Cut, FolkCut). A city with no wardrobe is drawn as before.
-public sealed class CityFolkDrawn
+// A great city's people in their own clothes (-city-clothes, #562): the city's wardrobe read and packed on a worker (CityWardrobe, CityPacked) and handed to the card a piece a frame, then each frame everybody the city shows (CityPeople) at their act (CityFolk) as one of four figures by how near they are, one draw an outfit and figure however many wear it (Boat/Crowd Person), and what they hold one draw a kind of thing. Whoever comes, goes or changes to the farthest figure is drawn in a part of the screen's dither, in a look of its own that nobody else pays for (Resources/Crowd person fading). The nearest throw the shade of the figure after theirs, and their faces blink and talk in a look of their own (Crowd person talking, FolkFace). Their cloaks: CityCloaksDrawn.cs; what is worked at stands before whoever works (WorkStands). Whoever knows where everybody stands through a day has no two of one cut side by side (Cut, FolkCut). A city with no wardrobe is drawn as before.
+public sealed partial class CityFolkDrawn
 {
     public const string Look = "Crowd person", Fading = "Crowd person fading", Talking = "Crowd person talking";
     public const float Over = 0.015f, ThingsTo = 45f;
@@ -32,12 +32,16 @@ public sealed class CityFolkDrawn
     {
         public CityPacked.Outfit packed;
         public readonly Mesh[] meshes = new Mesh[CityWardrobe.Levels];
-        public Mesh cloak;
+        public readonly Mesh[] cloakMeshes = new Mesh[2];
+        public CloakBake drape;
         public Material look, fading, talking, cloakLook, cloakFading;
-        public Texture2D colours, frames, cloakColours;
+        public Texture2D colours, frames, cloakColours, cloakRows;
         public bool ready;
-        public readonly Batch cloaks = new(), cloaksFading = new();
-        public readonly Batch[] seen = Batches(), fades = Batches(), shades = Batches();
+        public readonly Batch[] seen = Batches(), fades = Batches(), shades = Batches(), hooded = Batches(), cloaked = Batches(), cloaks = Batches(), cloaksFading = Batches();
+
+        public readonly Batch[][] all;
+
+        public Outfit() => all = new[] { seen, fades, shades, hooded, cloaked, cloaks, cloaksFading };
 
         static Batch[] Batches()
         {
@@ -56,6 +60,7 @@ public sealed class CityFolkDrawn
     Dictionary<int, FolkCut> cuts;
     int cutFor = int.MinValue;
     public FolkWeather weather;
+    public Vector3 wind;
     public bool shades = true;
     readonly List<FolkAsked> asked = new();
     readonly List<FolkNow> now = new();
@@ -124,7 +129,7 @@ public sealed class CityFolkDrawn
             }
             var packed = making.Result;
             outfits = System.Array.ConvertAll(packed.outfits, o => new Outfit { packed = o });
-            folk = new CityFolk(packed.wardrobe);
+            folk = new CityFolk(packed.wardrobe) { cloakReady = Draped };
             thingLook = StandInLooks.Paletted(KitDrawn.Paint(KitLook.Cloth), thingColours = Pictured("The colours of things", PersonThings.Colours, PersonThings.Colours.Length, 1), "What the city's people hold");
             thingLook.enableInstancing = true;
             thingLook.SetFloat("_Smoothness", PersonPart.VillagersGloss);
@@ -142,6 +147,11 @@ public sealed class CityFolkDrawn
         {
             var m = o.meshes[l] = Meshed(p.build.name + " " + (FolkLevel)l, p.meshes[l], p.painted[l], p.bones[l], p.seated[l]);
             for (int k = 0; l == (int)FolkLevel.Near && k < p.faces.Length; k++) m.SetUVs(5 + k, p.faces[k]);
+            if (l < p.under.Length)
+            {
+                m.subMeshCount = 1 + p.under[l].Length;
+                for (int k = 0; k < p.under[l].Length; k++) m.SetTriangles(p.under[l][k], 1 + k, false);
+            }
             m.UploadMeshData(true);
         }
         o.frames = new Texture2D(p.bake.Width, p.bake.rows, TextureFormat.RGBAHalf, false, true) { name = p.build.name + " acts", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
@@ -195,17 +205,9 @@ public sealed class CityFolkDrawn
         folk.weather = weather;
         near = middle = less = far = draws = triangles = 0;
         foreach (var o in outfits)
-            for (int l = 0; l < CityWardrobe.Levels; l++)
-            {
-                o.seen[l].Clear();
-                o.fades[l].Clear();
-                o.shades[l].Clear();
-            }
-        foreach (var o in outfits)
-        {
-            o.cloaks.Clear();
-            o.cloaksFading.Clear();
-        }
+            foreach (var all in o.all)
+                foreach (var b in all) b.Clear();
+        if (weather.rain > 0f || weather.wind > FolkWeather.Wraps || weather.cold > FolkWeather.Wraps) Drapes();
         foreach (var t in things.Values) t.at.Clear();
         foreach (var t in stands.Values) t.at.Clear();
         folk.Now(asked, world, eye, now);
@@ -224,19 +226,15 @@ public sealed class CityFolkDrawn
                 Many(o, o.meshes[l], o.fades[l], o.fading, ShadowCastingMode.Off, layer);
                 Many(o, o.meshes[l], o.shades[l], o.look, ShadowCastingMode.ShadowsOnly, layer);
             }
-        foreach (var o in outfits)
-        {
-            Many(o, o.cloak, o.cloaks, o.cloakLook, ShadowCastingMode.On, layer);
-            Many(o, o.cloak, o.cloaksFading, o.cloakFading, ShadowCastingMode.Off, layer);
-        }
+        Cloaks(world, layer);
         foreach (var (mesh, at) in things.Values) Many(mesh, at, ShadowCastingMode.Off, layer);
         foreach (var (mesh, at) in stands.Values) Many(mesh, at, ShadowCastingMode.On, layer);
     }
 
-    void Count(Mesh mesh, int many)
+    void Count(Mesh mesh, int many, int part = 0)
     {
         draws++;
-        triangles += (int)mesh.GetIndexCount(0) / 3 * many;
+        triangles += (int)mesh.GetIndexCount(part) / 3 * many;
     }
 
     void Many(Mesh mesh, List<Matrix4x4> at, ShadowCastingMode shadows, int layer)
@@ -247,16 +245,16 @@ public sealed class CityFolkDrawn
         Count(mesh, at.Count);
     }
 
-    void Many(Outfit o, Mesh mesh, Batch all, Material look, ShadowCastingMode shadows, int layer)
+    void Many(Outfit o, Mesh mesh, Batch all, Material look, ShadowCastingMode shadows, int layer, int part = 0)
     {
         if (all.at.Count == 0 || shadows == ShadowCastingMode.ShadowsOnly && !shades) return;
         if (!shades) shadows = ShadowCastingMode.Off;
         all.block.SetVectorArray(nowId, Room(all.now));
         all.block.SetVectorArray(wasId, Room(all.was));
         all.block.SetVectorArray(whoId, Room(all.who));
-        if (look == o.talking) all.block.SetVectorArray(faceId, Room(all.face));
-        Graphics.RenderMeshInstanced(new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, mesh, 0, all.at);
-        if (shadows != ShadowCastingMode.ShadowsOnly) Count(mesh, all.at.Count);
+        if (look == o.talking || look == o.cloakLook || look == o.cloakFading) all.block.SetVectorArray(faceId, Room(all.face));
+        Graphics.RenderMeshInstanced(new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, mesh, part, all.at);
+        if (shadows != ShadowCastingMode.ShadowsOnly) Count(mesh, all.at.Count, part);
     }
 
     static List<Vector4> Room(List<Vector4> of)
@@ -284,17 +282,18 @@ public sealed class CityFolkDrawn
             if (!faces.TryGetValue(f.who, out var own)) faces[f.who] = own = new FolkFace(f.who);
             face = own.Step(world, f.now.act.speaks, f.now.act.look == FaceShape.Blink);
         }
-        if (CityPeople.Drawn(whole)) Lay(o, f, (int)f.Drawn(close, o.packed.build), whole, face);
-        if (CityPeople.Drawn(whole) && f.cloaked && close != FolkLevel.Less) Cloak(o, f, whole);
+        bool clothed = f.cloaked && close != FolkLevel.Less;
+        if (CityPeople.Drawn(whole)) Lay(o, f, (int)f.Drawn(close, o.packed.build), whole, face, clothed && f.donned >= 1f && whole == CityPeople.Full ? f.hooded ? o.hooded : o.cloaked : null);
+        if (CityPeople.Drawn(whole) && clothed) Clad(o, f, (int)close, whole);
         if (CityPeople.Drawn(plain)) Lay(o, f, (int)FolkLevel.Far, plain);
         if (!CityPeople.Drawn(whole) || band.metres > ThingsTo) return;
         if (f.stand != WorkStand.None) Stand(o, f);
         for (int other = 0; other < 2; other++) Hold(o, f, other, close == FolkLevel.Less, lamps, band.metres);
     }
 
-    static void Lay(Outfit o, in FolkNow f, int level, int band, Vector3 face = default)
+    static void Lay(Outfit o, in FolkNow f, int level, int band, Vector3 face = default, Batch[] under = null)
     {
-        Lay(o, band == CityPeople.Full ? o.seen[level] : o.fades[level], f, band, f.Top((FolkLevel)level, o.packed.build), face);
+        Lay(o, under != null ? under[level] : band == CityPeople.Full ? o.seen[level] : o.fades[level], f, band, f.Top((FolkLevel)level, o.packed.build), face);
         if (level == (int)FolkLevel.Near && band == CityPeople.Full) Lay(o, o.shades[(int)FolkLevel.Middle], f, band, f.hat);
     }
 
@@ -306,22 +305,6 @@ public sealed class CityFolkDrawn
         to.was.Add(new Vector4(one.was.from, one.was.to, one.was.share, one.seatUp));
         to.who.Add(new Vector4(CityPacked.RowOf(f.look), one.headTurn, one.hat ? 1f : 0f, band));
         to.face.Add(face);
-    }
-
-    static void Cloak(Outfit o, in FolkNow f, int band)
-    {
-        if (o.cloak == null) Cut(o);
-        Lay(o, band == CityPeople.Full ? o.cloaks : o.cloaksFading, f, band, f.hooded);
-    }
-
-    static void Cut(Outfit o)
-    {
-        var p = o.packed;
-        o.cloak = Meshed(p.build.name + " cloak", p.cloak, p.cloakPainted, p.cloakBones, p.cloakSeated);
-        o.cloak.UploadMeshData(true);
-        o.cloakColours = Pictured(p.build.name + " cloak's colours", p.cloakColours, p.CloakWide, CityWardrobe.Looks);
-        o.cloakLook = Wears(Look, o, o.cloakColours);
-        o.cloakFading = Faded(o, o.cloakColours);
     }
 
     void Stand(Outfit o, in FolkNow f)
@@ -372,7 +355,7 @@ public sealed class CityFolkDrawn
         {
             if (!o.ready) continue;
             foreach (var m in o.meshes) Object.Destroy(m);
-            foreach (var x in new Object[] { o.look, o.fading, o.talking, o.colours, o.frames, o.cloak, o.cloakLook, o.cloakFading, o.cloakColours })
+            foreach (var x in new Object[] { o.look, o.fading, o.talking, o.colours, o.frames, o.cloakMeshes[0], o.cloakMeshes[1], o.cloakLook, o.cloakFading, o.cloakColours, o.cloakRows })
                 if (x != null) Object.Destroy(x);
         }
         outfits = null;

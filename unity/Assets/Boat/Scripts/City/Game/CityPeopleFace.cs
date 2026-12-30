@@ -30,6 +30,40 @@ public sealed class CityPeopleFace : ICityPeople
     static DaySky SkyOf(int? seed, Vector2 at, int day) => seed is { } own ? TalkTowns.SkyOf(own, at, day, new TalkSettings()) : null;
 
     public (float rain, float wind, float degrees) Weather => CityWardrobe.On ? weather.At(centre) : default;
+    public Vector2 Wind => weather.Wind;
+
+    readonly RainSpell spell = new();
+    System.Func<List<(Vector2 at, Vector2 facing, int bay)>> covers;
+    List<(Vector2 at, Vector2 facing, int bay)> dry;
+    Task settling;
+    volatile UnderCover under;
+    bool looked;
+
+    public void Covers(System.Func<List<(Vector2 at, Vector2 facing, int bay)>> found) => covers = found;
+
+    void Showers(double world)
+    {
+        if (!CityWardrobe.On || covers == null) return;
+        bool began = spell.Look(world, Weather.rain, !looked);
+        looked = true;
+        if (!began || settling is { IsCompleted: false }) return;
+        var (c, over, from, mine) = (crowd, sky, spell.from, generation);
+        settling = Task.Run(() =>
+        {
+            dry ??= covers();
+            var settled = UnderCover.Settle(c, dry, from, (p, w) => c.Of(p, DayAt(w), HourAt(w), over));
+            if (mine == generation) under = settled;
+        });
+        settling.ContinueWith(t => { if (t.Exception != null) said = "the rain failed: " + t.Exception.InnerException?.Message; });
+    }
+
+    CityFigure Rained(CrowdFigure f, double world)
+    {
+        var stage = under?.Now(ref f, world, spell.until) ?? RainStage.None;
+        var one = Figure(crowd, f);
+        (one.under, one.dashes) = (stage == RainStage.Waits, stage == RainStage.Runs);
+        return one;
+    }
 
     public IEnumerable<List<CityFigure>> StandingThrough(int day)
     {
@@ -107,6 +141,8 @@ public sealed class CityPeopleFace : ICityPeople
         dayMaking = null;
         crowd = null;
         dayReady = int.MinValue;
+        (under, dry, covers, looked) = (null, null, null, false);
+        spell.from = double.NaN;
         seen.Clear();
         last.Clear();
         said = "not made";
@@ -170,7 +206,8 @@ public sealed class CityPeopleFace : ICityPeople
         }
         Hand(day, HourAt(world));
         crowd.Seen(day, HourAt(world), eye, reach, seen, sky, null, most);
-        foreach (var f in seen) into.Add(Figure(crowd, f));
+        Showers(world);
+        foreach (var f in seen) into.Add(Rained(f, world));
         last.Clear();
         last.AddRange(into);
         return into.Count;
@@ -182,7 +219,7 @@ public sealed class CityPeopleFace : ICityPeople
         if (!Ready || who < 0 || who >= crowd.folk.people.Count || !DayFor(world, out int day)) return false;
         var f = crowd.Of(crowd.folk.people[who], day, HourAt(world), sky);
         if (!f.Shown) return false;
-        figure = Figure(crowd, f);
+        figure = Rained(f, world);
         return true;
     }
 

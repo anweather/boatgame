@@ -9,7 +9,13 @@ public static class CityFolkDressed
 {
     public const string Flag = "-city-clothes", RainFlag = "-city-rains";
     public static bool Rains => CommandLine.Has(RainFlag);
-    static FolkWeather Weather => Rains ? new FolkWeather { rain = 0.8f } : default;
+    static float? Asked(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? float.Parse(v, System.Globalization.CultureInfo.InvariantCulture) : null;
+    public static readonly float? Shower = Asked("BENCH_SHOWER"), ShowerEnds = Asked("BENCH_SHOWER_ENDS");
+    const float Comes = 14f, Heavy = 0.7f;
+
+    public static float RainAt(float since) => since < 0f || since > ShowerEnds ? 0f : Mathf.Lerp(0.07f, Heavy, since / Comes);
+
+    static FolkWeather Weather => Shower is { } since ? new FolkWeather { rain = RainAt(since) } : Rains ? new FolkWeather { rain = 0.8f } : default;
 
     public static Dictionary<int, FolkCut> Cut(string kit, IEnumerable<List<FolkAsked>> moments) => Of(kit) is { } posed ? FolkCut.Handed(posed.wardrobe, moments) : null;
 
@@ -30,7 +36,7 @@ public static class CityFolkDressed
         return posed;
     }
 
-    public static Stand Stood(string name, List<FolkAsked> all, string kit, KitPeople looks, double world, List<Vector3> eyes, List<Vector3> lamps)
+    public static Stand Stood(string name, List<FolkAsked> all, string kit, KitPeople looks, double world, List<Vector3> eyes, List<Vector3> lamps, Func<double, List<FolkAsked>> moments = null)
     {
         var s = new ForestShapes.Shape();
         void Corner(Vector3 at, Vector3 way, Color32 colour)
@@ -52,7 +58,19 @@ public static class CityFolkDressed
                 foreach (var (who, level) in Levels(all, eye))
                     levels[who] = levels.TryGetValue(who, out var was) && was < level ? was : level;
             var now = new List<FolkNow>();
-            new CityFolk(posed.wardrobe) { weather = Weather }.Now(all, world, eyes.OrderBy(e => all.Count == 0 ? 0f : all.Min(p => (p.at - e).magnitude)).First(), now);
+            var folk = new CityFolk(posed.wardrobe);
+            if (moments != null && Shower is { } since)
+            {
+                const double step = 0.1;
+                for (double back = Mathf.Min(150f, since + 3f); back > step * 0.5; back -= step)
+                {
+                    folk.weather = new FolkWeather { rain = RainAt((float)(since - back)) };
+                    folk.Now(moments(world - back), world - back, eyes[0], now);
+                }
+            }
+            folk.weather = Weather;
+            folk.Now(all, world, eyes.OrderBy(e => all.Count == 0 ? 0f : all.Min(p => (p.at - e).magnitude)).First(), now);
+            (posed.wind, posed.clock) = (new Vector3(0.22f, 0f, 0.12f), world);
             foreach (var f in now) posed.Lay(f, levels[f.who], Corner, levels[f.who] == FolkLevel.Near ? Face(f, world) : default);
         }
         else

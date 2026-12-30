@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as five figures, whole for close by, the crowd's own, one of Less triangles for across a square, one of a few for farther off, and one of Less triangles with its rain cloak on; how each is built, with the cloak they put on in the rain; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
+// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as five figures, whole for close by, the crowd's own, one of Less triangles for across a square, one of a few for farther off, and one of Less triangles with its rain cloak on; how each is built, with the cloak they put on in the rain and which faces of the two nearest figures still show under it, its hood up or down; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
 public enum FolkLevel { Near, Middle, Less, Far, Cloaked }
 
 public sealed class CityWardrobe
@@ -36,6 +36,11 @@ public sealed class CityWardrobe
         public bool loaded, broad, hatted;
         public float sole;
         public PersonShape cloak;
+        public readonly int[][][] shows = new int[2][][];
+
+        public int[] Shows(int level, bool hood) => shows[level][hood ? 0 : 1];
+
+        public static int[] Read(byte[] hidden, int faces) => Enumerable.Range(0, faces).Where(f => (hidden[f / 8] >> f % 8 & 1) == 0).ToArray();
         public readonly PersonShape[] shapes = new PersonShape[Levels];
         public readonly PersonRow[] looks = new PersonRow[Looks];
     }
@@ -64,6 +69,7 @@ public sealed class CityWardrobe
             for (int l = 0; l < Levels; l++) b.shapes[l] = new PersonShape(b.name, r.ReadBytes(r.ReadInt32()));
             b.loaded = r.ReadBoolean();
             b.cloak = new PersonShape(b.name + " cloak", r.ReadBytes(r.ReadInt32()));
+            for (int l = 0; l < b.shows.Length; l++) b.shows[l] = new[] { Build.Read(r.ReadBytes(r.ReadInt32()), b.shapes[l].Triangles), Build.Read(r.ReadBytes(r.ReadInt32()), b.shapes[l].Triangles) };
             b.hatted = b.shapes[(int)FolkLevel.Middle].parts.Contains(PersonPiece.Hat);
             b.broad = !b.loaded && Broad(b.shapes[(int)FolkLevel.Middle]);
             b.sole = -b.shapes[(int)FolkLevel.Near].points.Min(p => p.y);

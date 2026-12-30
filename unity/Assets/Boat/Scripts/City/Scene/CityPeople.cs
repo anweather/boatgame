@@ -92,6 +92,7 @@ public class CityPeople : MonoBehaviour
         var plan = city.Plan;
         above = AboveFigures.Of(plan);
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
+        if (CityWardrobe.On && city.Blocks != null) CityFaces.People?.Covers(() => RainCover.Of(city.Blocks, city.Furniture?.tiles.Values, city.Squares, city.GroundLocal));
         Materials(KitBuildings.People(plan?.theme?.kit));
         if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
         farMesh = PeopleShapes.Far("Person far");
@@ -206,6 +207,7 @@ public class CityPeople : MonoBehaviour
         {
             var (rain, wind, degrees) = people.Weather;
             dressed.weather = new FolkWeather { rain = rain, wind = FolkWeather.Blows(wind), cold = FolkWeather.Chills(degrees) };
+            dressed.wind = FolkWeather.OnCloth(people.Wind);
             int day = people.Day;
             dressed.Cut(day, () => Stood(people.StandingThrough(day)));
             dressed.Begin();
@@ -292,7 +294,7 @@ public class CityPeople : MonoBehaviour
         foreach (var all in moments) yield return all.ConvertAll(f => Asked(f, new Vector3(f.at.x, 0f, f.at.y)));
     }
 
-    static FolkAsked Asked(CityFigure f, Vector3 at) => new() { who = f.who, at = at, heading = f.heading, pace = f.pace, tall = f.tall, age = f.age switch { CityAge.Child => PersonAge.Child, CityAge.Old => PersonAge.Old, _ => PersonAge.Grown }, stance = (CityStance)(int)f.pose, trade = f.trade, thing = f.thing, bench = f.onBench, poor = f.poor, cramped = f.cramped };
+    static FolkAsked Asked(CityFigure f, Vector3 at) => new() { who = f.who, at = at, heading = f.heading, pace = f.pace, tall = f.tall, age = f.age switch { CityAge.Child => PersonAge.Child, CityAge.Old => PersonAge.Old, _ => PersonAge.Grown }, stance = (CityStance)(int)f.pose, trade = f.trade, thing = f.thing, bench = f.onBench, poor = f.poor, cramped = f.cramped, under = f.under, dashes = f.dashes };
 
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {

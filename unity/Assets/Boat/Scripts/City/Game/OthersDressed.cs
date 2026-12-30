@@ -18,6 +18,7 @@ public static class OthersDressed
     {
         ShipLook.HandsDrawn.by = On ? AtTheLines : null;
         TownDressed.Weather.felt = at => HollowInWorld.Instance != null && HollowInWorld.Within(at) ? default : weather.Felt(at);
+        TownDressed.Weather.wind = () => weather.Wind;
     }
 
     static float Tall(int who) => Mathf.Lerp(1.58f, 1.8f, Seeded.Unit(who, 5668));

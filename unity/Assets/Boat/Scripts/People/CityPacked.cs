@@ -1,7 +1,7 @@
 using System.Linq;
 using UnityEngine;
 
-// A great city's people packed for the card (#562), plain sums made on a worker: for each outfit its four figures (FolkLevel) as the crowd's meshes, one small picture of colours for all four, a row a look (CityWardrobe.Looks), the frames of all its acts and where the things in its hands go; the nearest figure's face shapes a point (FolkFace); and its cloak as a mesh of its own, a row a look of its own colours.
+// A great city's people packed for the card (#562), plain sums made on a worker: for each outfit its four figures (FolkLevel) as the crowd's meshes, one small picture of colours for all four, a row a look (CityWardrobe.Looks), the frames of all its acts and where the things in its hands go; the nearest figure's face shapes a point (FolkFace); and of the two nearest figures what of them still shows under a cloak, with its hood up and without (Build.shows), the cloak itself being cloth (CloakBake) in a small picture of its own, a row a look and how wet it is.
 public sealed class CityPacked
 {
     public sealed class Outfit
@@ -15,10 +15,8 @@ public sealed class CityPacked
         public int wide;
         public Color32[] colours, cloakColours;
         public Vector4[][] faces;
-        public CrowdMesh cloak;
-        public Vector2[] cloakPainted;
-        public Vector4[] cloakBones, cloakSeated;
-        public int CloakWide => build.cloak.painted.Count;
+        public readonly int[][][] under = new int[2][][];
+        public int number;
     }
 
     public readonly CityWardrobe wardrobe;
@@ -50,11 +48,13 @@ public sealed class CityPacked
             for (int k = 0; k < CityWardrobe.Looks; k++) wardrobe.rows.Squares(b.looks[k], b.shapes[l]).CopyTo(o.colours, k * o.wide + from);
         }
         o.faces = FolkFace.Shapes.Select(face => o.meshes[(int)FolkLevel.Near].Moves(b.shapes[(int)FolkLevel.Near], face)).ToArray();
-        o.cloak = new CrowdMesh(b.cloak);
-        (o.cloakPainted, o.cloakBones, o.cloakSeated) = Laid(o.cloak, 0, o.CloakWide);
-        o.cloakColours = CloakColours(wardrobe, b);
+        o.number = wardrobe.builds.IndexOf(b);
+        o.cloakColours = wardrobe.cloaks.Picture(o.number);
+        for (int l = 0; l < o.under.Length; l++) o.under[l] = new[] { Under(o.meshes[l], b.Shows(l, true)), Under(o.meshes[l], b.Shows(l, false)) };
         return o;
     }
+
+    static int[] Under(CrowdMesh mesh, int[] faces) => faces.SelectMany(f => new[] { mesh.triangles[f * 3], mesh.triangles[f * 3 + 1], mesh.triangles[f * 3 + 2] }).ToArray();
 
     static (Vector2[] painted, Vector4[] bones, Vector4[] seated) Laid(CrowdMesh mesh, int from, int wide)
     {
@@ -68,14 +68,5 @@ public sealed class CityPacked
             seated[v] = new Vector4(mesh.seated[v].x, mesh.seated[v].y, mesh.seated[v].z, 0f);
         }
         return (uv, bones, seated);
-    }
-
-    public static Color32[] CloakColours(CityWardrobe w, CityWardrobe.Build b)
-    {
-        int wide = b.cloak.painted.Count;
-        var all = new Color32[wide * CityWardrobe.Looks];
-        for (int k = 0; k < CityWardrobe.Looks; k++)
-            for (int i = 0; i < wide; i++) all[k * wide + i] = w.cloaks.Of(w.builds.IndexOf(b), k, b.cloak.painted[i].part == PersonPiece.Lower);
-        return all;
     }
 }

@@ -10,6 +10,7 @@ public sealed class TownDressed : MonoBehaviour
     public sealed class Air
     {
         public System.Func<Vector3, FolkWeather> felt;
+        public System.Func<Vector2> wind;
     }
 
     public static readonly Air Weather = new();
@@ -106,6 +107,7 @@ public sealed class TownDressed : MonoBehaviour
         }
         var from = eye.transform.position;
         drawn.weather = Weather.felt?.Invoke(from) ?? default;
+        drawn.wind = FolkWeather.OnCloth(Weather.wind?.Invoke() ?? Vector2.zero);
         drawn.Begin();
         taken.Clear();
         bool shaded = false;

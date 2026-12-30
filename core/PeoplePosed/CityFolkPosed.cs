@@ -9,7 +9,9 @@ public sealed class CityFolkPosed
 {
     public readonly CityWardrobe wardrobe;
     readonly CrowdMesh[][] meshes;
-    readonly CrowdMesh[] cloaks;
+    readonly CloakBake[] cloaks;
+    public Vector3 wind;
+    public double clock;
     readonly CrowdBake[] bakes;
     readonly ThingsBaked[] things;
     readonly Dictionary<(int, int, int), Color32[]> colours = new();
@@ -30,7 +32,7 @@ public sealed class CityFolkPosed
     public CityFolkPosed(CityWardrobe wardrobe, bool towns = false)
     {
         var acts = (towns ? CityActs.All.Concat(CityActs.InTowns) : CityActs.All).ToArray();
-        cloaks = wardrobe.builds.Select(b => new CrowdMesh(b.cloak)).ToArray();
+        cloaks = new CloakBake[wardrobe.builds.Count];
         this.wardrobe = wardrobe;
         int n = wardrobe.builds.Count;
         (meshes, bakes, things) = (new CrowdMesh[n][], new CrowdBake[n], new ThingsBaked[n]);
@@ -53,8 +55,11 @@ public sealed class CityFolkPosed
         var mesh = meshes[f.build][(int)level];
         if (!colours.TryGetValue((f.build, (int)level, f.look), out var painted)) colours[(f.build, (int)level, f.look)] = painted = wardrobe.rows.Squares(build.looks[f.look], build.shapes[(int)level]);
         var (at, by, size) = (f.now.at, f.now.Turned, f.size);
-        Worn(f, mesh, f.Top(level, build), painted, corner, level == FolkLevel.Near ? face : default, build.shapes[(int)level]);
-        if (f.cloaked && level is FolkLevel.Near or FolkLevel.Middle) Worn(f, cloaks[f.build], f.hooded, CityPacked.CloakColours(wardrobe, build).Skip(f.look * build.cloak.painted.Count).ToArray(), corner, default, null);
+        bool clothed = f.cloaked && level is FolkLevel.Near or FolkLevel.Middle && CloakBake.Wears(f.now.act);
+        int[] kept = null;
+        if (clothed && f.donned >= 1f) kept = build.Shows((int)level, f.hooded);
+        Worn(f, mesh, f.Top(level, build), painted, corner, level == FolkLevel.Near ? face : default, build.shapes[(int)level], kept);
+        if (clothed) Cloaked(f, level, corner);
         var bake = bakes[f.build];
         if (level == FolkLevel.Far) return;
         for (int other = 0; other < 2; other++)
@@ -75,7 +80,7 @@ public sealed class CityFolkPosed
         held += worked.Triangles;
     }
 
-    void Worn(in FolkNow f, CrowdMesh mesh, bool top, Color32[] painted, Action<Vector3, Vector3, Color32> corner, Vector3 face, PersonShape faced)
+    void Worn(in FolkNow f, CrowdMesh mesh, bool top, Color32[] painted, Action<Vector3, Vector3, Color32> corner, Vector3 face, PersonShape faced, int[] kept)
     {
         var one = CrowdDrawn.Of(bakes[f.build], f.now, Vector3.up * wardrobe.builds[f.build].frame.EyeHeight, top);
         var moved = mesh;
@@ -96,7 +101,34 @@ public sealed class CityFolkPosed
             CrowdDrawn.Point(moved, bakes[f.build], one, v, out var p, out var n);
             laid[v] = (at + turn * (p * size), turn * n);
         }
-        foreach (int v in mesh.triangles) corner(laid[v].at, laid[v].way, painted[mesh.squares[v]]);
-        triangles += mesh.Triangles;
+        for (int n = 0; n < (kept?.Length ?? mesh.Triangles); n++)
+            for (int c = 0; c < 3; c++)
+            {
+                int v = mesh.triangles[(kept?[n] ?? n) * 3 + c];
+                corner(laid[v].at, laid[v].way, painted[mesh.squares[v]]);
+            }
+        triangles += kept?.Length ?? mesh.Triangles;
+    }
+
+    public CloakBake CloakOf(int build) => cloaks[build] ??= new CloakBake(wardrobe.builds[build], wardrobe.moves);
+
+    void Cloaked(in FolkNow f, FolkLevel level, Action<Vector3, Vector3, Color32> corner)
+    {
+        var bake = CloakOf(f.build);
+        bake.Add(f.now.act);
+        if (f.now.was != null && CloakBake.Wears(f.now.was)) bake.Add(f.now.was);
+        var sheet = level == FolkLevel.Near ? bake.near : bake.middle;
+        var one = CloakDrawn.Of(bake, bakes[f.build], f, wind, (float)clock, wardrobe.builds[f.build].frame.EyeHeight);
+        var laid = new Vector3[bake.Width];
+        for (int i = 0; i < laid.Length; i++) laid[i] = f.now.at + f.now.Turned * (CloakDrawn.Point(bake, one, i) * f.size);
+        var picture = wardrobe.cloaks.Picture(f.build);
+        for (int t = 0; t < sheet.triangles; t++)
+        {
+            if (t >= sheet.cloth && !f.hooded) break;
+            Vector3 a = laid[(int)sheet.corners[t * 3].x], b = laid[(int)sheet.corners[t * 3].y], c = laid[(int)sheet.corners[t * 3].z], way = Vector3.Cross(b - a, c - a).normalized;
+            var colour = picture[CityCloaks.RowOf(f.look, f.wet) * CloakSheet.Squares + (int)(sheet.square[t * 3].x * CloakSheet.Squares)];
+            foreach (var p in new[] { a, b, c }) corner(p, way, colour);
+            triangles++;
+        }
     }
 }

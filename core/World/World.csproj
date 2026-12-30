@@ -51,6 +51,7 @@
     <Compile Include="$(Game)IslandMaker/Squares/SquareRows.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquarePiece.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/CitySquareSites.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/RainCover.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquaresLaid.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquareWater.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/SquareCalls.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

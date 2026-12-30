@@ -3,6 +3,9 @@
 // before; _CrowdWas that one's two rows, their mix and how much higher the seat is; _CrowdWho the person's row of the colours, how far the head is turned and whether they
 // wear a hat. With CROWD_FADES (#562, a city's people coming and going) its last number is the part of a screen dither they are drawn in, from and to in sixteenths, as PersonFade.shader has it.
 // With CROWD_FACE (#566, the nearest few) each point also has how far it moves for the lids, for an open mouth and for a round one, and _CrowdFace how much of each (FolkFace).
+// With CROWD_CLOAK (#578) what is drawn is a cloak and its hood, not a body: a corner knows its own point and the other two of its face (bones), and a row of _CrowdDrape
+// is where every point lies at a moment (CloakBake: a square a point, its place and how freely it hangs, under nothing how much of it goes with the head). The face's way is
+// worked out from the three where they have come to; the wind (_CrowdWind, over the world, and the clock) takes what hangs. The same sums as CloakDrawn.cs.
 #ifndef BOAT_CROWD_PERSON
 #define BOAT_CROWD_PERSON
 
@@ -13,12 +16,16 @@
 
 TEXTURE2D(_CrowdBones);
 float4 _CrowdNeck;
+#ifdef CROWD_CLOAK
+TEXTURE2D(_CrowdDrape);
+float4 _CrowdWind;
+#endif
 
 UNITY_INSTANCING_BUFFER_START(CrowdPeople)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdNow)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdWas)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdWho)
-#ifdef CROWD_FACE
+#if defined(CROWD_FACE) || defined(CROWD_CLOAK)
     UNITY_DEFINE_INSTANCED_PROP(float4, _CrowdFace)
 #endif
 UNITY_INSTANCING_BUFFER_END(CrowdPeople)
@@ -99,8 +106,63 @@ void CrowdFades(float2 pixel)
 }
 #endif
 
+#ifdef CROWD_CLOAK
+#define CLOAK_TAKES 0.42
+#define CLOAK_FLUTTERS 0.05
+
+float4 CloakRows(float3 rows, int corner)
+{
+    return lerp(LOAD_TEXTURE2D(_CrowdDrape, int2(corner, (int)(rows.x + 0.5))), LOAD_TEXTURE2D(_CrowdDrape, int2(corner, (int)(rows.y + 0.5))), rows.z);
+}
+
+float3 CloakPoint(float corner, float4 now, float4 was, float headTurn, float4 neck, float3 wind, float strong)
+{
+    int at = (int)(corner + 0.5);
+    float4 p = CloakRows(now.xyz, at);
+    if (now.w < 1.0) p = lerp(CloakRows(was.xyz, at), p, now.w);
+    float3 place = p.xyz;
+    if (p.w < 0.0) place = neck.xyz + CrowdAbout(place - neck.xyz, headTurn * -p.w);
+    else if (strong > 0.0)
+    {
+        float3 way = wind / strong, outward = float3(place.x, 0.0, place.z) / max(1e-4, length(place.xz));
+        float lee = saturate(0.35 + 0.65 * dot(outward, way)), ripple = sin(neck.w * (4.0 + 3.0 * strong) - place.y * 6.0 + place.x * 5.0 + place.z * 4.0), hang = p.w * strong;
+        place += way * (hang * lee * CLOAK_TAKES) + (way * 0.6 + outward * 0.4) * (ripple * hang * CLOAK_FLUTTERS);
+        place.y += hang * lee * CLOAK_TAKES * 0.3 * strong;
+    }
+    return place;
+}
+
+void CloakStood(inout CrowdAttributes a, out float2 colour)
+{
+    float4 now = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdNow);
+    float4 was = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdWas);
+    float4 who = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdWho);
+    float4 neck = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdFace);
+    colour = float2(a.square.x, who.x);
+    if (a.square.y > 0.5 && who.z < 0.5)
+    {
+        a.positionOS = float4(0.0, 0.0, 0.0, 1.0);
+        a.normalOS = float3(0.0, 1.0, 0.0);
+        return;
+    }
+    float strong = length(_CrowdWind.xyz);
+    float3 wind = mul((float3x3)GetWorldToObjectMatrix(), _CrowdWind.xyz);
+    wind *= strong / max(1e-5, length(wind));
+    neck.w += _CrowdWind.w;
+    float3 own = CloakPoint(a.bones.x, now, was, who.y, neck, wind, strong);
+    float3 next = CloakPoint(a.bones.y, now, was, who.y, neck, wind, strong);
+    float3 last = CloakPoint(a.bones.z, now, was, who.y, neck, wind, strong);
+    float3 way = cross(next - own, last - own);
+    a.positionOS = float4(own.x, own.y + was.w, own.z, 1.0);
+    a.normalOS = way / max(1e-6, length(way));
+}
+#endif
+
 void CrowdStood(inout CrowdAttributes a, out float2 colour)
 {
+#ifdef CROWD_CLOAK
+    CloakStood(a, colour);
+#else
     float4 now = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdNow);
     float4 was = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdWas);
     float4 who = UNITY_ACCESS_INSTANCED_PROP(CrowdPeople, _CrowdWho);
@@ -127,6 +189,7 @@ void CrowdStood(inout CrowdAttributes a, out float2 colour)
     at.y += was.w;
     a.positionOS = float4(at, 1.0);
     a.normalOS = normalize(normal);
+#endif
 }
 
 #endif

@@ -97,9 +97,30 @@ public static class CitySheet
         return 0;
     }
 
+    static int Moments(CityWardrobe w, string how, string to)
+    {
+        var part = how.Split('=');
+        var act = PersonActs.Of(part[1]);
+        int many = 8, build = part.Length > 3 ? int.Parse(part[3]) : w.builds.FindIndex(b => b.age == PersonAge.Grown && !b.broad);
+        var b = w.builds[build];
+        float seconds = new PersonActing(w.moves).SecondsOf(act), wind = part.Length > 2 ? float.Parse(part[2], System.Globalization.CultureInfo.InvariantCulture) : 0f;
+        var posed = new CityFolkPosed(w) { wind = new Vector3(-0.8f, 0f, 0.6f) * wind };
+        var corners = new List<(Vector3 at, Vector3 way, Color32 colour)>();
+        for (int i = 0; i < many; i++)
+        {
+            float t = seconds * i / (act.once || act.hands == HandJob.Dons ? many - 1 : many);
+            posed.clock = 3.0 + i * 0.35;
+            posed.Lay(new FolkNow { who = 7, build = build, look = 1, size = 1.7f / b.frame.height, cloaked = true, hooded = act.hands != HandJob.Dons || t > 0.8f * HandsInRain.DonSeconds(act), donned = act.hands == HandJob.Dons ? 0f : 1f, wet = 0.6f, now = new LiveNow { seen = true, at = new Vector3((i % 4 - 1.5f) * 1.1f, i / 4 * 0.42f, i / 4 * 1.3f) + Vector3.up * (b.sole * 1.7f / b.frame.height), turn = 180f + (i / 4 == 0 ? 25f : -35f), act = act, actTime = t, share = 1f, seat = PersonActing.SeatHigh } }, FolkLevel.Near, (a, n, c) => corners.Add((a, n, c)));
+        }
+        Kept(to, corners);
+        Console.WriteLine($"{w.city} {act.name}: {posed.triangles} triangles, {posed.triangles / many} each");
+        return 0;
+    }
+
     public static int Write(string city, string how, string to)
     {
         var w = new CityWardrobe(File.ReadAllBytes(CityFolkPosed.Kept(city)));
+        if (how.StartsWith("act=")) return Moments(w, how, to);
         if (how.StartsWith(Faces)) return Talking(w, int.Parse(how.Substring(Faces.Length)), to);
         var asked = Twelve(w);
         var corners = new List<(Vector3 at, Vector3 way, Color32 colour)>();

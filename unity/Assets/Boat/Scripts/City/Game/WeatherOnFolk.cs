@@ -11,13 +11,16 @@ public sealed class WeatherOnFolk
     float lookedAt = float.NegativeInfinity;
     (float rain, float wind, float degrees) last = (0f, 0f, Mild);
 
+    public Vector2 Wind { get; private set; }
+
     public (float rain, float wind, float degrees) At(Vector2 place, float high = 0f)
     {
         if (!theSky.Here || GameClock.Time - lookedAt < LooksEvery) return last;
         lookedAt = GameClock.Time;
         var now = theSky.WeatherAt(place);
         float homeHour = Warmth.HomeHour, degrees = float.IsNaN(homeHour) ? Mild : Warmth.Air(place, homeHour, cloud: now.overcast);
-        return last = (Dry(high) ? 0f : Mathf.Max(now.Rain, now.rainSheet), WeatherCells.Wind(theSky.Seed, place, blows, out _, out _).magnitude, degrees - high * 0.01f * FallsAHundredMetres);
+        Wind = WeatherCells.Wind(theSky.Seed, place, blows, out _, out _);
+        return last = (Dry(high) ? 0f : Mathf.Max(now.Rain, now.rainSheet), Wind.magnitude, degrees - high * 0.01f * FallsAHundredMetres);
     }
 
     static bool Dry(float high) => high > theSky.CloudBase;
