@@ -364,6 +364,7 @@ public static class CommandLine
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
+        new("-skyline-stays", "far", "off: a great city's skyline goes with its island's far shape though the city is not laid yet (on: it stays until the city there is drawn whole)", "#1820"),
         new("-soft-flames", "world", "on (D66); -not soft-flames: the huts' hearths as before (the gathering fire stays as it is)"),
         new("-song", "sound", "on (D66); -not song: the old song and the great storm not heard (S08, #1628)"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),

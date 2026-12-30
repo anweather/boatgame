@@ -7,7 +7,7 @@ using UnityEngine;
 public class CitySailIn : MonoBehaviour
 {
     const string Flag = "-sail-in-measure", HurryFlag = "-sail-in-hurry";
-    const float Arrived = 30f, Longest = 1800f, SaysEvery = 20f, Tracks = 0.6f, ReadyWithin = 240f, PicturedAfter = 5f;
+    const float Arrived = 30f, Longest = 1800f, SaysEvery = 20f, Tracks = 0.6f, ReadyWithin = 480f, PicturedAfter = 5f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 

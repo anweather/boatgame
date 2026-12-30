@@ -261,6 +261,7 @@ City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
 City/Scene/LayingPace.cs
+City/Scene/SailInWait.cs
 City/Scene/TownCorner.cs
 City/Scene/TownHours.cs
 City/Scene/TownLeaves.cs
@@ -338,6 +339,7 @@ Faces/SungHere.cs
 Faces/TownHeard.cs
 Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
+Far/BesideStays.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarSightRules.cs
