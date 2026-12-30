@@ -64,8 +64,8 @@ WHAT IS NEW SINCE THE FIRST PLAY BUILD
 
   - The Valley Island is one place now: things grow where they would, the walls
     are green, the lake is blue. Fire burns on the ground you walk on.
-  - Older, softer hills on the ordinary islands, with crags, lakes in the
-    valleys, and bays with beaches between headlands. The island of the great
+  - Older, softer hills on the ordinary islands, with crags, brooks and lakes in
+    the valleys, and bays with beaches between headlands. The island of the great
     stone pillars stays as it was, because it was one of the best.
   - A first evening at home with something to do in the dark.
   - The open sea is less empty, in start 8 alone for now: rocks with a face
@@ -138,8 +138,8 @@ WHAT IS NOT RIGHT YET
   - On the first evening the night may be too short for you to finish. Nothing
     is lost if it is.
   - One great city's headland is plainer than it will be.
-  - On worn islands a flat grey sheet of rock may lie on the grass, a log step
-    may stand in the view, and valley floors may look like steps from above.
+  - On the ordinary islands about one valley in eight has no brook where you
+    would look for one, and log steps on steep grass hang a little above it.
   - The castle town's horses, cows, pigs and cats stand still.
   - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
     the next.

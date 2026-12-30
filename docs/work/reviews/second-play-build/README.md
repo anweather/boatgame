@@ -2,7 +2,7 @@
 
 Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
-**In short.** All that was judged yes by then is in, nothing had to be left out: eighteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
+**In short.** All that was judged yes by then is in, nothing had to be left out: nineteen branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
 
 ## What is in
 
@@ -25,11 +25,11 @@ Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-fu
 | Home's village stands well in every world | `bugfix/village-in-every-world` | none |
 | The people alive everywhere | `feature/people-alive` | `-city-clothes` |
 | Two friends in everything new | `bugfix/two-in-everything-new` | none |
-| Worn land's second round, **the island of stone pillars (`organ`) as today** | `feature/1770-old-land-second` | `-old-land` |
+| Worn land's second and third round: water in the worn valleys, no rice terraces, no grey sheets, **the island of stone pillars (`organ`) as today** | `feature/1770-old-land-second`, `feature/1770-old-land-third` | `-old-land` with `-river-to-follow` |
 
 **One line of numbers for all: the save is 51, the network 22.** Both are held by a test. A save with a question about a shore in it opens here; an older build forgets the shores told. The kept rock on the disk is version 3, so the first start makes it anew.
 
-Not in: 580's worn land and 570's headland, not judged by then; `perf/kept-on-disk` and `perf/four-slow-places`, by the curator's word
+Not in: 570's headland, not judged by then; `perf/kept-on-disk`, `perf/four-slow-places` and the last boat's second round, by the curator's word
 
 ## What clashed, and what was done
 
@@ -37,8 +37,9 @@ Not in: 580's worn land and 570's headland, not judged by then; `perf/kept-on-di
 |---|---|---|
 | **Rocks and masts could have stood in the Valley Island, in a castle's bay or in the spires.** The sea's order knew only the islands people tell of | sea on the way, everything laid by hand | it keeps off all that stands; a test holds it in worlds 1 to 3 with everything on |
 | **The Valley Island's rock would have been another at the second start.** Read from its file, it no longer knew it was not worn land, and was cut by worn land's rule | valley, worn land | the file says it; a test in each |
-| **Worn islands would have lost their streams.** The second round lays none until somebody says that streams are rivers to follow | worn land, rivers | `-river-to-follow` says so. How they look together nobody has seen: 580 goes on from there |
-| Holes at the foot of worn cliffs were mended twice, in two ways | the PC, worn land | **both are kept.** Over 31 worn islands of world 1 the worn land's own mend left 224 chinks and one of 4.2 m, both together 193 and none over 1.3 m. The PC's alone left two of the first eight open, one by 5.1 m |
+| **Worn islands would have lost their streams.** The second round lays none until somebody says that streams are rivers to follow | worn land, rivers | `-river-to-follow` says so, and the third round has the water laid for those valleys |
+| Holes at worn cliffs were mended twice, in two ways | the PC, worn land | the third round's word on it is taken: **opened at the top, filled at the foot.** Its test looks at every worn island of worlds 1 to 3 |
+| **The PC could not have taken this branch at all.** The third round had committed sixteen stray files at the root with colons in their names, which Windows cannot hold | worn land's third round | left out here. **They are still on `feature/1770-old-land-third`: take that land from this branch, not from that one** |
 | **The Valley Island would have worked its rock out at every first start** and thrown away the file it is handed with the game: the joined rock is written another way | the valley's last tenth, worn land, first mend | the file is made anew (`worn-rock`), and a test reads it |
 | The scree of the Valley Island had its flowers back, for the rule that thins them had gone with the settled dirt | valley, clear streams | the rule is back, for the valley alone; no city's island changes |
 | The ship is put to sea by two lists now | cleaner modules, first build | the older islands by the cleaner list, castles, valley and worn land by the first build's. No row is there twice |
@@ -60,7 +61,7 @@ Not in: 580's worn land and 570's headland, not judged by then; `perf/kept-on-di
 
 | Min | Start | Do | Right | Wrong |
 |---|---|---|---|---|
-| 1 | 1 | Wait till one can walk. Then Debug, "Sail to the nearest worn island", ashore, to the foot of a cliff | rock begins where the turf ends; a brook runs in the valley | the sea or the sky through the hill; grey sheets on the turf; a painted stripe for a stream |
+| 1 | 1 | Wait till one can walk. Then Debug, "Sail to the nearest worn island", ashore, to the foot of a cliff | rock begins where the turf ends; a brook runs in the valley, whose floor bends up into the hill | the sea or the sky through the hill; a trench in the lawn at a cliff's foot; grey sheets on the turf; a painted stripe for a stream |
 | 1 | 4 | Walk from the river's mouth into the meadow; read the frame there | groves, reeds, a frame near 120 | bare lawn (its rules did not come), or far under 120: it has five times the triangles it had |
 | 1 | 4 | The lake, then close the game, start 4 again and look at the same cliff | blue water; the same rock both times | a pink or black lake; another cliff, or a hole, the second time |
 | 1½ | 1 | Debug, sail to a great city; stand 3 m from somebody who talks | the mouth moves, they blink; from 13 m on nobody changes size | nobody near is drawn at all: the new form of the crowd's shader is not in the build |
@@ -79,8 +80,8 @@ PROVED_HERE
 ## What is not right, worst first
 
 1. **Nobody has seen it.** The start's rows, the valley, the hens, the people's faces, the worn hills' second form and the rocks at sea have never run together, most of them never in Unity.
-2. **No frame was timed.** The Valley Island's meadow (0.24 million triangles within 300 m where it was under 0.05), jungle and rust islands (378 and 312 thousand triangles of rock from the highest place, today 223 and 69) and a market full of dressed people (up to 2.6 times today's triangles) are the ones to doubt. Each was counted alone, never together.
-3. **Rivers on worn land's new valleys** are laid by a rule each branch tested by itself. Together they were raised, never pictured. 580 has that for its task, with the steps in the valley floors, the grey sheets on the turf and the log step in the view.
+2. **No frame was timed.** The Valley Island's meadow (0.24 million triangles within 300 m where it was under 0.05), jungle and rust islands (302 and 221 thousand triangles of rock from the highest place, today 208 and 64) and a market full of dressed people (up to 2.6 times today's triangles) are the ones to doubt. Each was counted alone, never together.
+3. **Worn land with its rivers** was pictured by its own branch, without the rest of this build round it. Its rust islands draw three and a half times today's rock from the highest place, one valley in eight has no water, and one deep valley on the great cone has a broken line at the foot of its wall.
 4. The giant's headland is bare from the sea till 570 is in, and the goats and lines between the houses are not solid.
 5. The Valley Island's rock is dark basalt in steps, as every player gets it by default, where most earlier pictures showed it brown and broken: the user is to say which. Without `-cliffs-in-layers` 57 places can still trap somebody.
 6. The rocks at sea narrow to a waist at the water. On one's feet one still goes up to 4.5 minutes with nothing near. The heaped water and the fisher's moving body are kinds of drawing Unity has not been asked for here before; start file 8 alone has them.
@@ -91,5 +92,5 @@ PROVED_HERE
 ## What comes next
 
 1. The PC: the scene, the build, the ten minutes above, then the user.
-2. 580 (worn land with its rivers), 585 (the valley's rock), 570 (the headland as land) on top, each when judged. 570 will clash in the giant's `SleeperShown` and `SleeperKit`. Whoever changes the valley's ground, its river or the cliffs' rules makes `rock.bin` again.
+2. 585 (the valley's rock) and 570 (the headland as land) on top, each when judged. 570 will clash in the giant's `SleeperShown` and `SleeperKit`. Whoever changes the valley's ground, its river or the cliffs' rules makes `rock.bin` again.
 3. Two limits of the lint were raised by the merge: `World/` to 2510 lines, `Faces/` to 1710 (it had 1750 on the first play build, 1660 on the Mac's round 31).
