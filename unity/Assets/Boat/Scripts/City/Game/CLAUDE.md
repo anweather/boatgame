@@ -132,7 +132,7 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   While it lasts the boatwrights' three hens are the rule's: their day and `Told` do not have them. Where they may land is `big.Free`: a place under a house can be reached by a hen and by nobody else.
 - **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `HensOutTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`; `first-hour <world> hens` (`core/Experiments/FirstHour`) plays seven kinds of crew.
 - **The last boat (`-last-boat`, off; `LastBoat/`, `docs/work/reviews/the-last-boat/`):** `LastBoat` the plain rule (what lamps he sees, the line, the reef), `LastBoatWater` the good way in, the reef and what hides a lamp (`BoatPalm`), `EveningWatch` whose evening it is, `LastBoatSaid` what is told and
-  saved, `LastBoatSigns` and `LastBoatVoice` his light, paddle and calls, `LastBoatHome` home that evening (Neth away, Zer's lamp and lantern, the walk home, his seat in the canoe), `LastBoatInPlay` the thin half, which also steps the night that waits
+  saved, `LastBoatSigns` and `LastBoatVoice` his light, paddle and calls, `LastBoatHome` home that evening (Neth away, or at the fire as ever while the evening is another's: `NotTonight`; Zer's lamp and lantern, the walk home, his seat in the canoe), `LastBoatInPlay` the thin half, which also steps the night that waits
   (`Sky/NightWaits`), the hens' too. Prove it: `core/Tests.Integration.Islands/LastBoatTests`, `core/Tests.Islandmaker/NightWaitsTests`, `DaysAfterTests` beside the first; `first-hour <world> boat`, `boats`, `slow`, `boat-seen`, `ways`, `after`; after changing the rule `node tools/last-boat-page/make.mjs`, whose test holds the page to it.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
@@ -147,7 +147,7 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   (gone two days, no mast, a storm) is written under its own name (`CrewWatched.At`). A third village: a `Folk`, a number and a voice, and no new class.
 - **The near village's people** are the talk's by `TalkTowns.Near`; they live `NearDays`, handed to the talk by `Folk.lived`, a reason a place from `docs/design/cities/near/voice.json` (`days.work`).
   Their island is raised only round this machine's eye, so when a friend is there and the host is not, the host makes the people alone (`NearIsleInWorld.Unseen`).
-- **A raft leaves with the two gleaners:** `KeepsTheClock`: they are never held back by a talk, and answer over the shoulder.
+- **A raft leaves with the two gleaners:** `KeepsTheClock`: they are never held back by a talk, and answer over the shoulder. Nor by a shower: whoever is over the water stays there, and is by the raft when it leaves (`VillageLaying.OverTheWater`).
 - **Who raises the first hand:** the nearest grown one with free hands within 6 m of a crew that has never talked (`TalkRound.MeetsFirst`, by the host; `Talker.hails`): their hand goes up, they say
   their own `first-wood` or `first-resin` line (`CrewLacks`, from the canoe yard; a greeting when nothing is lacking) and wait 6 s for a hand in answer. Once in a save: a grown one talked to is in
   the `SpokenBook`. A crew that raises its hand first hears the same line after the greeting. It wants `-talk` as well as `-people`.

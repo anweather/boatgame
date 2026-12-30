@@ -121,10 +121,11 @@ public sealed class LastBoatInPlay
             tick = now;
             Lit(world, t);
             float hour = home.alive.HourAt(t);
-            bool fair = !home.alive.WetAt(hour) && !HensKept.Now.said.Shown && WhoseEvening.May(EveningOf.Boat, home.alive.day, hour, world);
+            bool fair = home.MayBeLate(t) && !home.alive.WetAt(hour) && !HensKept.Now.said.Shown && WhoseEvening.May(EveningOf.Boat, home.alive.day, hour, world);
             if (home.rule.Step(world, home.alive.day, hour, fair, home.Dawn(world, t), Any(home.Near), lamps)) nextTell = 0f;
         }
         LastBoatKept.Now.said = home.rule.said;
+        home.NotTonight(world, t, WhoseEvening.OthersSince(home.alive.day, home.alive.HourAt(t), world));
         home.Step(world, t);
     }
 
