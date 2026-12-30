@@ -23,7 +23,7 @@ public partial class PauseMenu
 
     void LoadNow(string name)
     {
-        if (loading || !SavesHere) return;
+        if (loading || !SavesHere || InAFriendsNow) return;
         writing.Finish(WritingWaitedFor);
         var save = KeptSaves.Read(Store, SaveName, Format, name, out string said);
         if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
@@ -35,7 +35,7 @@ public partial class PauseMenu
         friendsWorld = false;
         Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
         halfBack = false;
-        StartCoroutine(StepsGuarded.Of(Loading(save), LoadFailed));
+        StartCoroutine(StepsGuarded.Of(Loading(save), LoadFailed, () => InAFriendsNow, LoadGivenUp));
     }
 
     static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
@@ -52,6 +52,16 @@ public partial class PauseMenu
         notice = SaveGame.CameBackInPart;
         Say(notice);
         Show(true);
+    }
+
+    void LoadGivenUp()
+    {
+        Debug.Log("SAVE no longer loading: in a friend's game by now");
+        if (CitiesInWorld.Instance is { } cities) cities.Waited = false;
+        crewToCome.Expect(null);
+        InAFriendsWorld();
+        if (ArrivingDark > 0f) StartCoroutine(Lifting());
+        LoadDone();
     }
 
     void LoadDone()
