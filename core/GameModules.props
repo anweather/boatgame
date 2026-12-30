@@ -464,6 +464,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockChunks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockClearance.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockColumns.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockCubes.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFade.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFalls.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockGround.cs"                               Module="landplan" />
@@ -510,6 +511,7 @@
     <GameModuleFile Include="$(Game)LandPlan/WallPiece.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallSets.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WhoComesFirst.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindCushion.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindGrown.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindPruned.cs"                               Module="landplan" />
@@ -2256,7 +2258,6 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesDowns.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGarden.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
-    <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesGorge.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
@@ -2264,6 +2265,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedFells.cs"                 Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedOpen.cs"                  Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs"                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesOhia.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPetals.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
@@ -2391,6 +2393,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/GroundOpeningsStepMade.cs"               Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundPoints.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/GroundStepMade.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/IslandMaking.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/IslandPlantsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/LandShownStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/MadeWhole.cs"                            Module="land" />

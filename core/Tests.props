@@ -147,6 +147,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BrokenCliffsRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/GorgeWornTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandRiversTests.cs" Project="integration.islands" Why="a made island (islandmaker, madeislands) with its streams made rivers (landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/StandsSoonerTests.cs" Project="integration.islands" Why="a made island (islandmaker, madeislands) brought and raised (land) as play does it" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RiverNearTests.cs" Project="integration.islands" Why="a made island (islandmaker, madeislands) whose river (landplan) is laid by squares as one comes near (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RiverWalkedByABodyTests.cs" Project="integration.islands" Why="the valley isle's river (landplan, land) walked by the player's own body (player)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BigIslandTests.cs" Project="integration.islands" Why="a big island raised (land) with its cliffs and woods, from the made islands (islandmaker, landplan)" />
@@ -161,6 +162,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HomeWalkTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestCliffsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BrokenCliffsTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WhoComesFirstTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundWholeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FreshScarTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffStreamTests.cs" Project="landplan" />

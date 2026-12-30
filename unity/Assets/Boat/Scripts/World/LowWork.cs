@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. As the game quits it Ends: every thread is woken and goes, one resting inside its work (Rest) too, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
+// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too, and what it asks for in turn (its own tasks, its loops' helpers) is First as well, also of work done AsFirst; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. As the game quits it Ends: every thread is woken and goes, one resting inside its work (Rest) too, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
 public sealed class LowWork : TaskScheduler
 {
     public static readonly LowWork Threads = new(System.Math.Max(3, System.Environment.ProcessorCount - 2));
@@ -25,16 +25,28 @@ public sealed class LowWork : TaskScheduler
         set => Threads.Darken(value);
     }
 
-    public static Task Run(System.Action work) => Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Threads);
+    [System.ThreadStatic] static bool onFirst;
 
-    public static Task<T> Run<T>(System.Func<T> work) => Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Threads);
+    static TaskScheduler Usual => onFirst ? first : Threads;
+
+    public static void AsFirst(System.Action work)
+    {
+        bool was = onFirst;
+        onFirst = true;
+        try { work(); }
+        finally { onFirst = was; }
+    }
+
+    public static Task Run(System.Action work) => Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Usual);
+
+    public static Task<T> Run<T>(System.Func<T> work) => Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Usual);
 
     public static void For(int from, int to, System.Action<int> body)
     {
         if (to <= from) return;
         var loop = new Loop(from, to, body);
         int helpers = System.Math.Min(Threads.Count, to - from - 1);
-        for (int h = 0; h < helpers; h++) Task.Factory.StartNew(loop.Help, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Threads);
+        for (int h = 0; h < helpers; h++) Task.Factory.StartNew(loop.Help, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Usual);
         loop.Take();
         loop.Finished.Wait();
         if (loop.failed != null) throw new System.AggregateException(loop.failed);
@@ -66,7 +78,7 @@ public sealed class LowWork : TaskScheduler
         {
             while (true)
             {
-                if (helping) Threads.DoFirst();
+                if (helping && !onFirst) Threads.DoFirst();
                 int i = Interlocked.Add(ref next, handful) - handful;
                 if (i >= count) return;
                 int till = System.Math.Min(i + handful, count);
@@ -91,11 +103,17 @@ public sealed class LowWork : TaskScheduler
 
         public override int MaximumConcurrencyLevel => of.Count;
 
-        public void Do(Task task) => TryExecuteTask(task);
+        public bool Do(Task task)
+        {
+            bool was = onFirst;
+            onFirst = at == 0;
+            try { return TryExecuteTask(task); }
+            finally { onFirst = was; }
+        }
 
         protected override void QueueTask(Task task) => of.Queue(at, this, task);
 
-        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => TryExecuteTask(task);
+        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => Do(task);
 
         protected override IEnumerable<Task> GetScheduledTasks() => of.Queued(at);
     }
@@ -120,6 +138,10 @@ public sealed class LowWork : TaskScheduler
 
     public int Count => threads.Length;
 
+    public const int EnoughForTwo = 6;
+
+    public bool ForTwo => Count >= EnoughForTwo;
+
     public static bool OnOne => onOne;
 
     public override int MaximumConcurrencyLevel => threads.Length;
@@ -138,7 +160,15 @@ public sealed class LowWork : TaskScheduler
     void Do(Lane lane, Task task)
     {
         if (lane != null) lane.Do(task);
-        else TryExecuteTask(task);
+        else Usually(task);
+    }
+
+    bool Usually(Task task)
+    {
+        bool was = onFirst;
+        onFirst = false;
+        try { return TryExecuteTask(task); }
+        finally { onFirst = was; }
     }
 
     bool Next(out Lane lane, out Task task)
@@ -217,7 +247,7 @@ public sealed class LowWork : TaskScheduler
 
     protected override void QueueTask(Task task) => Queue(1, null, task);
 
-    protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => TryExecuteTask(task);
+    protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => onFirst ? TryExecuteTask(task) : Usually(task);
 
     protected override IEnumerable<Task> GetScheduledTasks() => Queued(1);
 }

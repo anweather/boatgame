@@ -57,6 +57,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static string Folder;
 
     public override int MakeOrder => 1;
+    public override bool MadeBeside(RaisedIsland island) => true;
     public override int RaiseOrder => 4;
 
     public static void Under(RaisedIsland island)
@@ -254,13 +255,21 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         int q = island.n - 1;
         float step = island.step, half = island.plan.half;
         var bare = island.Of<Made>().noGrass ??= new bool[q * q];
-        if (!island.Of<Made>().read) LowWork.For(0, q, j =>
+        int wide = 2 * q + 1;
+        var known = island.Of<Made>().read ? null : new byte[wide * wide];
+        bool Changed(int a, int b)
+        {
+            ref byte here = ref known[b * wide + a];
+            if (here == 0) here = rock.Changed(a * 0.5f * step - half, b * 0.5f * step - half) ? (byte)2 : (byte)1;
+            return here == 2;
+        }
+        if (known != null) LowWork.For(0, q, j =>
         {
             for (int i = 0; i < q; i++)
             {
                 if (!rock.Hole(i, j)) continue;
                 bool any = false;
-                for (int c = 0; c < 9 && !any; c++) any = rock.Changed((i + 0.5f * (c % 3)) * step - half, (j + 0.5f * (c / 3)) * step - half);
+                for (int c = 0; c < 9 && !any; c++) any = Changed(2 * i + c % 3, 2 * j + c / 3);
                 bare[j * q + i] = any;
             }
         });
@@ -339,6 +348,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.cores = System.Array.ConvertAll(g.kept, k => k.core);
         g.feet = new List<(CliffKey, CliffSolid)>(rock.Standing()).ToArray();
         g.bare = NoGrass(island);
+        (rock as IslandCliffs)?.cliffs.ForgetColumns();
         foreach (var p in g.kept) g.stream.Standing(p.key);
         g.reading = null;
         var asked = g.asked;

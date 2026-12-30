@@ -142,6 +142,10 @@ public sealed class IslandWorld
 
     public Vector2 Focus { get; set; }
 
+    public Vector2 Going { get; set; }
+
+    public float Unmade { get; set; } = float.MaxValue;
+
     public float FocusHeight { get; set; }
 
     public int FocusSeed

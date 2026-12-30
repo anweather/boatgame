@@ -9,7 +9,7 @@ public static class ViewTrails
 {
     public const float ShortestPath = 45f, LeastClimb = 8f, GapHalf = 5f, GapWidens = 0.05f, GapLongest = 230f, SeatClear = 4.5f, HiddenShare = 0.45f, SeatBack = 1.6f, SitsAt = 1.25f;
     public const float IsleTall = 0.3f, IsleWide = 1.2f, IsleFarthest = 14000f, HomesFarthest = 14000f, LampLeast = 1.2f, RaftNearest = 110f, RaftFarthest = 520f, RaftShallow = -0.15f, RaftDeep = -2.2f, RaftClear = 7f, CanoeNearest = 80f, CanoeFarthest = 300f, CanoeLow = 0.5f, CanoeHigh = 1.8f, CanoeHull = 1.3f, CanoeLong = TrailPieces.CanoeLong, FromAPath = 45f, BrowLeast = 0.7f;
-    public const int Salt = 9200, RaftBearings = 48, HomesLookedAt = 5;
+    public const int Salt = 9200, RaftBearings = 48, HomesLookedAt = 5, HomesAtOnce = 4;
     public static readonly Vector2 CairnBehind = new(-2.6f, 1.6f);
     public static readonly float[] Brow = { 0f, 13f, 26f, 39f, 52f, 65f };
     public static readonly float[] WayIn = { 60f, 300f, 900f, 2000f };
@@ -66,17 +66,17 @@ public static class ViewTrails
         }
     }
 
-    public static ViewTrail Of(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, LitHomes> homesOf, Func<Vector2, bool> taken)
+    public static ViewTrail Of(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, LitHomes> homesOf, Func<Vector2, bool> taken, Action<List<PlacedIsland>> ahead = null)
     {
         if (!Asks(worldSeed, placed, sites).TryGetValue(p.key, out var asks)) return null;
         bool homesFirst = asks is TrailGoal.Homes;
         var other = Near(worldSeed, p.key, asks);
         foreach (var goal in homesFirst ? new[] { TrailGoal.Homes, TrailGoal.Isle, other } : new[] { TrailGoal.Isle, asks })
-            if (With(goal, worldSeed, p, sites, placed, shape, growth, homesOf, taken) is { } t) return t;
+            if (With(goal, worldSeed, p, sites, placed, shape, growth, homesOf, taken, null, ahead) is { } t) return t;
         return null;
     }
 
-    public static ViewTrail With(TrailGoal goal, int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, LitHomes> homesOf, Func<Vector2, bool> taken, Action<string> why = null)
+    public static ViewTrail With(TrailGoal goal, int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, Func<PlacedIsland, LitHomes> homesOf, Func<Vector2, bool> taken, Action<string> why = null, Action<List<PlacedIsland>> ahead = null)
     {
         var trail = growth.trail;
         float climbs = trail.points.Count > 1 ? trail.eye.y - Views.Eye - trail.points[0].y : 0f;
@@ -143,6 +143,15 @@ public static class ViewTrails
             return t.seenFrom <= HiddenShare;
         }
 
+        int Ahead(List<PlacedIsland> others, int from)
+        {
+            var asked = new List<PlacedIsland>();
+            for (; from < others.Count && asked.Count < HomesAtOnce; from++)
+                if (MayShowHomes(g, sites, p, others[from], eye)) asked.Add(others[from]);
+            ahead(asked);
+            return from;
+        }
+
         bool found = false;
         int looked = 0;
         if (goal == TrailGoal.Raft)
@@ -166,7 +175,10 @@ public static class ViewTrails
                 }
         }
         else
-            foreach (var o in placed.Where(o => o.key != p.key && World.Distance(o.centre, p.centre) < IsleFarthest).OrderBy(o => World.Distance(o.centre, p.centre)))
+        {
+            var others = placed.Where(o => o.key != p.key && World.Distance(o.centre, p.centre) < IsleFarthest).OrderBy(o => World.Distance(o.centre, p.centre)).ToList();
+            int known = 0;
+            foreach (var o in others)
             {
                 var isle = FarIsle.Of(o, sites);
                 var by = goal == TrailGoal.Isle ? Giveaways.Skyline : Giveaways.Smoke;
@@ -174,7 +186,9 @@ public static class ViewTrails
                 float away = off.magnitude, tall = Outlook.TallInTheEye(eye.y, isle.top * by.ofTheTop + by.over, away), wide = 2f * Mathf.Atan2(isle.reach, away) * Mathf.Rad2Deg;
                 if (goal == TrailGoal.Homes)
                 {
-                    if (looked >= HomesLookedAt || away > HomesFarthest || tall < Giveaways.Smoke.leastTall || !Clears(g, eye, off) || homesOf(o) is not { } homes) continue;
+                    if (looked >= HomesLookedAt || away > HomesFarthest || tall < Giveaways.Smoke.leastTall || !Clears(g, eye, off)) continue;
+                    if (ahead != null && others.IndexOf(o) >= known) known = Ahead(others, others.IndexOf(o));
+                    if (homesOf(o) is not { } homes) continue;
                     looked++;
                     for (int k = 0; k < homes.lamps.Length; k++)
                     {
@@ -192,10 +206,19 @@ public static class ViewTrails
                 found = true;
                 break;
             }
+        }
         if (!found) return null;
         if (TrailFinds.Deal(worldSeed, placed, sites).TryGetValue(p.key, out var had)) t.find = TrailFinds.For(goal, had);
         Lay(t, g, trail, worldSeed, p.key);
         return taken != null && (taken(t.seat) || taken(t.stop) || taken(t.start)) ? null : t;
+    }
+
+    static bool MayShowHomes(Ground g, WorldSites sites, PlacedIsland p, PlacedIsland o, Vector3 eye)
+    {
+        var isle = FarIsle.Of(o, sites);
+        var off = World.Offset(p.centre, o.centre);
+        float away = off.magnitude;
+        return away <= HomesFarthest && Outlook.TallInTheEye(eye.y, isle.top * Giveaways.Smoke.ofTheTop + Giveaways.Smoke.over, away) >= Giveaways.Smoke.leastTall && Clears(g, eye, off);
     }
 
     static bool Clears(Ground g, Vector3 eye, Vector2 off)
@@ -309,9 +332,9 @@ public static class ViewTrails
         foreach (var f in t.felled) yield return f;
     }
 
-    public static ViewTrail Give(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, IslandPlan plan, Func<PlacedIsland, LitHomes> homesOf)
+    public static ViewTrail Give(int worldSeed, PlacedIsland p, WorldSites sites, List<PlacedIsland> placed, IslandShape shape, IslandGrowth growth, IslandPlan plan, Func<PlacedIsland, LitHomes> homesOf, Action<List<PlacedIsland>> ahead = null)
     {
-        var t = Of(worldSeed, p, sites, placed, shape, growth, homesOf, plan.bare);
+        var t = Of(worldSeed, p, sites, placed, shape, growth, homesOf, plan.bare, ahead);
         if (t == null) return null;
         foreach (var (at, reach) in Kept(t)) plan.planted.rounds.Add(new PlantedIsland.Round { at = at, reach = reach });
         var way = IslandShape.Compass(t.faces);

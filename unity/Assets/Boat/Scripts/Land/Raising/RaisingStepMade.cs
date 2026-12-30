@@ -6,6 +6,7 @@ public abstract partial class RaisingStep
 {
     public virtual int MakeOrder => 0;
     public virtual bool MadeFromThePlanAlone => false;
+    public virtual bool MadeBeside(RaisedIsland island) => false;
     public virtual int RaiseOrder => 0;
     public virtual int DrawRound => 0;
     public virtual bool Taken => true;
@@ -16,6 +17,7 @@ public abstract partial class RaisingStep
     public string Colliding => collide ??= GetType().Name + ".Collide";
 
     public virtual void Make(RaisedIsland island) { }
+    public virtual void TakeBack(RaisedIsland island) { }
     public virtual bool HidesNear(RaisedIsland island, float away) => false;
     public virtual bool Busy(RaisedIsland island) => false;
 
