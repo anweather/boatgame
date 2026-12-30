@@ -113,7 +113,27 @@ public sealed class LivingAsked
         }
         near.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : trees.IndexOf(a.tree).CompareTo(trees.IndexOf(b.tree)));
         if (near.Count == 0 && InATown(d) && living?.life.Spares != null && Spared(d) is { } spared) near.Add((0f, spared));
+        if (near.Count == 0 && !InATown(d) && living is { Washed: true } && Tallest(d) is { } tallest) near.Add((0f, tallest));
         return near.ConvertAll(n => n.tree);
+    }
+
+    public const float TallestSize = 1.7f, TallestOff = 85f, TallestFlat = 0.12f;
+
+    GreatTree Tallest(Districts d)
+    {
+        var land = living.Land;
+        int best = -1;
+        float most = 0f;
+        for (int c = 0; c < living.grows.Length; c++)
+        {
+            if (living.grows[c] != Grows.Wood || d.fromMarket.v[c] >= WalkToIt || d.read.slope.v[c] > TallestFlat) continue;
+            float worth = 1f + living.WoodWorth(c) - d.fromMarket.v[c] / WalkToIt;
+            if (worth > most && BearsASquare(d, land.At(c), TallestOff) && !living.Fresh(land.At(c))) (most, best) = (worth, c);
+        }
+        if (best < 0) return null;
+        var tallest = living.life.Great(land.At(best), TallestSize, "the tallest of the wood the city was cut from, spared by those who cut it");
+        living.trees.Add(tallest);
+        return tallest;
     }
 
     GreatTree Spared(Districts d)

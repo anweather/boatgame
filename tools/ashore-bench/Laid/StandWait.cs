@@ -27,7 +27,7 @@ public static partial class StandWait
         var all = source.PlacedIn(seed);
         Console.WriteLine($"the world laid in {Now - from:0.00} s, {all.Count} islands");
         foreach (var p in all.OrderBy(p => World.Distance(p.centre, World.HomeCentre)))
-            Console.WriteLine($"{p.key}\t{p.recipe.biome.id}\t{source.GrantOf(seed, p)}\t{(source.CityAt(seed, p.centre, out string theme) != null ? theme : "")}\tradius {p.recipe.radius:0}\tpeak {p.recipe.peak:0}\t{World.Distance(p.centre, World.HomeCentre) / 1000f:0.0} km from home");
+            Console.WriteLine($"{p.key}\t{p.recipe.biome.id}\t{source.GrantOf(seed, p)}\t{(source.CityAt(seed, p.centre, out string theme) != null ? theme : "")}\tradius {p.recipe.radius:0}\tpeak {p.recipe.peak:0}\t{World.Distance(p.centre, World.HomeCentre) / 1000f:0.0} km from home\tits middle {p.centre.x:0} {p.centre.y:0}");
         return 0;
     }
 

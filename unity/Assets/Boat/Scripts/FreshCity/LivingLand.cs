@@ -124,6 +124,8 @@ public sealed class LivingLand
         return lies.Muddy > MarshMud && lies.mud > MarshDeep && land.v[c] > MarshHigh && read.slope.v[c] < MarshSlope && toSea.v[c] > MarshOffTheSurf && read.toStream.v[c] > 1f && (land.v[c] < StrandHigh || wet.v[c] > ReedWet) && GrownLand.Drift(seed + 7, p, MarshWide) > MarshOpens;
     }
 
+    public bool Washed => left != null;
+
     public bool Fresh(Vector2 p)
     {
         if (left == null) return false;
