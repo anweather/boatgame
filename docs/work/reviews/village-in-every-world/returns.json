@@ -1,0 +1,10 @@
+{
+ "brief": 574,
+ "branch": "bugfix/village-in-every-world",
+ "ready": true,
+ "page": null,
+ "look": ["two-villages-before-and-now.jpg"],
+ "wrong": ["in 23 of 300 worlds one or two people still go over a terrace's stone face for a step", "the ground stands in the walk-in hut in worlds 40, 123 and 280", "world 89: three people wade beside the dock; in 128, 173 and 180 the dog brushes the dock's step", "made islands: 85 walks over a bank's edge in 17 of 48 places, two benches off the ground", "nobody has seen it in the game"],
+ "next": ["Unity: world 200 at Net Lane, world 2 at the old couple's bench, world 37 in the walk-in hut", "the made islands' banks by home's rule", "merge chore/round-31-cloud-shaders into the Mac's round"],
+ "ask": "The cliff city of world 1 gets one landmark more, a one-line mend of today's planner, which #1794 says gets none: keep it, or allow that city 0.2?"
+}

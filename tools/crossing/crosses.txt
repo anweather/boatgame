@@ -347,6 +347,7 @@ City/Game/Hollow/WaysWater.cs
 City/Game/HomeCast.cs
 City/Game/HomePosts.cs
 City/Game/HomeStormGrips.cs
+City/Game/HomeTerraces.cs
 City/Game/HomeVillageHeard.cs
 City/Game/HomeVillageRoofs.cs
 City/Game/HomeVillageSolids.cs
@@ -868,6 +869,8 @@ IslandMaker/City/HomeVillage/HomeFallen.cs
 IslandMaker/City/HomeVillage/HomeGoodGround.cs
 IslandMaker/City/HomeVillage/HomeHouseholds.cs
 IslandMaker/City/HomeVillage/HomeInsides.cs
+IslandMaker/City/HomeVillage/HomeLived.cs
+IslandMaker/City/HomeVillage/HomeMats.cs
 IslandMaker/City/HomeVillage/HomeMorning.cs
 IslandMaker/City/HomeVillage/HomeParts.cs
 IslandMaker/City/HomeVillage/HomeRuinHeard.cs

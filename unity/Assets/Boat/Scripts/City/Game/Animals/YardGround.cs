@@ -10,6 +10,7 @@ public sealed class YardGround
     public readonly Vector2 low;
     public readonly int wide, deep;
     public readonly Func<Vector2, float> height;
+    public float ledge = Ledge, climbs = 1.3f;
     readonly bool[] shut;
     readonly float[] heights;
 
@@ -52,16 +53,55 @@ public sealed class YardGround
 
     public bool Free(Vector2 p) => At(p) is >= 0 and var k && !shut[k];
 
-    public bool Clear(Vector2 a, Vector2 b)
+    public bool Clear(Vector2 a, Vector2 b) => Clear(a, b, false);
+
+    bool Clear(Vector2 a, Vector2 b, bool roundCorners)
     {
+        if (roundCorners && ThroughAStep(a, b, Ledge)) return false;
         int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f))), was = -1;
         for (int k = 0; k <= n; k++)
         {
             int at = At(Vector2.Lerp(a, b, k / (float)n));
-            if (at < 0 || shut[at] || was >= 0 && Mathf.Abs(heights[at] - heights[was]) > Ledge) return false;
+            if (at < 0 || shut[at] || was >= 0 && Mathf.Abs(heights[at] - heights[was]) > ledge) return false;
             was = at;
         }
         return true;
+    }
+
+    public const float Hops = 0.6f;
+    const float Looks = 0.04f;
+
+    bool ByALedge(int at)
+    {
+        int x = at % wide, y = at / wide;
+        for (int k = 0; k < 8; k++)
+            if (x + Dx[k] is var i && y + Dy[k] is var j && i >= 0 && j >= 0 && i < wide && j < deep && Mathf.Abs(height(Of(j * wide + i)) - height(Of(at))) > Ledge) return true;
+        return false;
+    }
+
+    bool ThroughAStep(Vector2 a, Vector2 b, float most)
+    {
+        float from = height(a), to = height(b);
+        if (Mathf.Abs(to - from) > most && (b - a).magnitude <= Cell * 1.5f) return true;
+        int parts = Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f)), looks = Mathf.CeilToInt(Cell * 0.5f / Looks);
+        for (int k = 0; k < parts; k++)
+        {
+            if (At(Vector2.Lerp(a, b, k / (float)parts)) is var at && (at < 0 || !ByALedge(at))) continue;
+            for (int s = 0; s <= looks; s++)
+                if ((k + s / (float)looks) / parts is var share && Mathf.Abs(height(Vector2.Lerp(a, b, share)) - Mathf.Lerp(from, to, share)) > most) return true;
+        }
+        return false;
+    }
+
+    public bool ThroughAStep(List<Vector2> line, float most)
+    {
+        for (int k = 1; k < line.Count; k++)
+        {
+            int parts = Mathf.Max(1, Mathf.CeilToInt((line[k] - line[k - 1]).magnitude / Cell));
+            for (int p = 0; p < parts; p++)
+                if (ThroughAStep(Vector2.Lerp(line[k - 1], line[k], p / (float)parts), Vector2.Lerp(line[k - 1], line[k], (p + 1) / (float)parts), most)) return true;
+        }
+        return false;
     }
 
     public Vector3 On(Vector2 p) => new(p.x, height(p), p.y);
@@ -100,9 +140,15 @@ public sealed class YardGround
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1 }, Dy = { 0, 0, 1, -1, 1, -1, 1, -1 };
 
-    public List<Vector2> Way(Vector2 from, Vector2 to)
+    public List<Vector2> Way(Vector2 from, Vector2 to, float hops = Hops)
     {
-        if (Clear(from, to)) return new List<Vector2> { from, to };
+        var way = Way(from, to, false);
+        return way != null && ThroughAStep(way, hops) ? Way(from, to, true) ?? way : way;
+    }
+
+    List<Vector2> Way(Vector2 from, Vector2 to, bool roundCorners)
+    {
+        if (Clear(from, to, roundCorners)) return new List<Vector2> { from, to };
         int start = At(Nearest(from)), goal = At(Nearest(to));
         if (start < 0 || goal < 0 || shut[start] || shut[goal]) return null;
         var cost = new Dictionary<int, float> { [start] = 0f };
@@ -125,7 +171,8 @@ public sealed class YardGround
                 int o = y * wide + x;
                 if (shut[o] || done.Contains(o) || k > 3 && (shut[cy * wide + x] || shut[y * wide + cx])) continue;
                 float step = k > 3 ? Cell * 1.41421f : Cell, climb = Mathf.Abs(heights[o] - up);
-                if (climb > step * 1.3f || k > 3 && (Mathf.Abs(heights[cy * wide + x] - up) > Ledge || Mathf.Abs(heights[y * wide + cx] - up) > Ledge)) continue;
+                if (climb > step * climbs || k > 3 && (Mathf.Abs(heights[cy * wide + x] - up) > Ledge || Mathf.Abs(heights[y * wide + cx] - up) > Ledge)) continue;
+                if (roundCorners && ThroughAStep(Of(c), Of(o), Ledge)) continue;
                 float now = here + step + climb;
                 if (cost.TryGetValue(o, out float had) && had <= now) continue;
                 cost[o] = now;
@@ -139,10 +186,10 @@ public sealed class YardGround
         back.Add(Of(start));
         back.Add(from);
         back.Reverse();
-        return Pulled(back);
+        return Pulled(back, roundCorners);
     }
 
-    List<Vector2> Pulled(List<Vector2> line)
+    List<Vector2> Pulled(List<Vector2> line, bool roundCorners)
     {
         var kept = new List<Vector2> { line[0] };
         int at = 0;
@@ -150,7 +197,7 @@ public sealed class YardGround
         {
             int next = at + 1;
             for (int k = line.Count - 1; k > next; k--)
-                if (Clear(line[at], line[k]))
+                if (Clear(line[at], line[k], roundCorners))
                 {
                     next = k;
                     break;
@@ -158,10 +205,10 @@ public sealed class YardGround
             kept.Add(line[next]);
             at = next;
         }
-        return Rounded(kept);
+        return Rounded(kept, roundCorners);
     }
 
-    List<Vector2> Rounded(List<Vector2> line)
+    List<Vector2> Rounded(List<Vector2> line, bool roundCorners)
     {
         for (int round = 0; round < 2; round++)
         {
@@ -171,7 +218,7 @@ public sealed class YardGround
                 Vector2 a = line[k - 1], b = line[k], c = line[k + 1];
                 float off = Mathf.Min(0.6f, 0.3f * Mathf.Min((a - b).magnitude, (c - b).magnitude));
                 Vector2 before = b + (a - b).normalized * off, after = b + (c - b).normalized * off;
-                if (Clear(before, after))
+                if (Clear(before, after, roundCorners))
                 {
                     cut.Add(before);
                     cut.Add(after);
