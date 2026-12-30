@@ -179,7 +179,8 @@ public sealed partial class GroundStep : RaisingStep
         var bare = new GroundPoints(island, null);
         g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
-        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = GravelFine.On(plan.made, island.heights, n, step, plan.half)));
+        var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
+        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, streamed);
         if (plan.made != null) SkinLooked(g, plan.made);
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds, brokenHole = BrokenCliffsStep.Hole(island);

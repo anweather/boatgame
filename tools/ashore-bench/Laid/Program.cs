@@ -19,6 +19,7 @@ public static class Program
         Scene.Whole = args.Contains("--whole");
         TreeLevels.Off = args.Contains("--was");
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
+        if (args[0] == "streams") return StreamsSeen.Find(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {

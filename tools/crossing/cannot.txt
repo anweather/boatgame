@@ -202,3 +202,4 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+MadeIslands/HomesLandStreams.cs half of HomesLand, which lays the homes and cannot run there yet

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh) the material that has the ground's own word on, the rest the one without. An island with gravel along its streams (GravelFine) hands its map to the shaders while the eye is near, and the cells a stream runs through and its grass wear materials with the streams' word on.
+// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh) the material that has the ground's own word on, the rest the one without. An island with gravel along its streams (GravelFine) hands its map to the shaders while the eye is near and no island with streams is nearer (UnderfootNear.StreamsTake: they hold one map at a time), and then the cells a stream runs through and its grass wear materials with the streams' word on.
 public sealed partial class UnderfootStep : RaisingStep
 {
     public sealed partial class Made
@@ -15,7 +15,7 @@ public sealed partial class UnderfootStep : RaisingStep
         public GraphicsBuffer place;
         public Texture2D dots, at, lines, turf;
         public Vector4 rect, size;
-        public bool streams;
+        public bool streams, streamsLooked;
         public MaterialPropertyBlock block;
         public bool cut, solid, asked, wet;
         public Vector3 looked = Vector3.one * float.MaxValue;
@@ -68,12 +68,13 @@ public sealed partial class UnderfootStep : RaisingStep
     static void Look(RaisedIsland island, Made g, Vector3 eye, bool shows)
     {
         bool wet = TroddenLook.Shown && TroddenLook.Wet.x > 0f;
-        if (g.asked == shows && g.wet == wet && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
-        (g.asked, g.looked, g.wet) = (shows, eye, wet);
+        bool turned = g.streams != g.streamsLooked;
+        if (!turned && g.asked == shows && g.wet == wet && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
+        (g.asked, g.looked, g.wet, g.streamsLooked) = (shows, eye, wet, g.streams);
         var land = island.owner.material;
         g.pieces.RemoveAll(p => p.drawn == null && g.known.Remove(p.drawn));
         foreach (var p in g.pieces)
-            if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, wet, land);
+            if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, wet, land, g.streams, turned);
             else Whole(p, eye, shows, land);
     }
 
@@ -101,11 +102,11 @@ public sealed partial class UnderfootStep : RaisingStep
         mesh.bounds = bounds;
     }
 
-    static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land)
+    static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land, bool streams, bool turned)
     {
-        if (!p.cells.Look(eye, shows, wet)) return;
+        if (!p.cells.Look(eye, shows, wet) && !turned) return;
         looks.Clear();
-        foreach (var run in p.cells.Runs) looks.Add(!run.near ? land : run.streams ? StreamsShown.On(NearOf(land)) : NearOf(land));
+        foreach (var run in p.cells.Runs) looks.Add(!run.near ? land : run.streams && streams ? StreamsShown.On(NearOf(land)) : NearOf(land));
         InRuns(p.mesh, p.cells.Runs);
         p.drawn.SetSharedMaterials(looks);
     }
@@ -132,6 +133,7 @@ public sealed partial class UnderfootStep : RaisingStep
     sealed class StreamsHeld
     {
         public Made of;
+        public float away;
     }
 
     static void Streams(RaisedIsland island, Made g, Vector3 eye, bool shows)
@@ -139,9 +141,13 @@ public sealed partial class UnderfootStep : RaisingStep
         if (g.lines == null) return;
         var shown = island.owner.Kept<StreamsHeld>();
         var off = eye - island.root.transform.position;
-        float seen = island.plan.half + UnderfootNear.Till + UnderfootNear.StreamsFurther;
-        g.streams = shows && Mathf.Abs(off.x) < seen && Mathf.Abs(off.z) < seen;
-        if (!g.streams || shown.of == g) return;
+        float away = Mathf.Max(Mathf.Abs(off.x), Mathf.Abs(off.z)) - island.plan.half;
+        bool held = shown.of == g;
+        g.streams = shows && UnderfootNear.StreamsTake(away, held, shown.of != null, shown.away);
+        if (held && !g.streams) shown.of = null;
+        if (!g.streams) return;
+        shown.away = away;
+        if (held) return;
         shown.of = g;
         ((IStreamBanks)island.plan.made).Looks(out var gravel, out _);
         StreamsShown.Hand(g.dots, g.turf, g.at, g.lines, g.rect, g.size, gravel);

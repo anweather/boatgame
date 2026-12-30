@@ -5,8 +5,8 @@ using UnityEngine;
 // The gravel beds along an island's streams (#1819, -gravel-streams) read finer than the ground's own triangles: a metre between dots, in squares kept only where a stream runs. Each dot says how thick the gravel lies, how far inside the water it is (Bank metres either way, a half its edge), how quick the water runs and how far inland it is; and beside it what turf would grow there (its colour's root, its grain in the alpha) and how far down the stream and how far across, so ripples run with it. Where the ground as it is drawn drops from one facet to the next the water runs quick and breaks (Lips), so its edge is a lip of white water and not a crease. Drawn by Look/Shaders/StreamBanks.hlsl and StreamWater.hlsl; Cells are the ground's cells a stream comes near, which alone are drawn with them. OverTheSea is the ground's points under such a stream that lie no higher than the sea does, as high as the sea is to take them for, so that it does not show through the stream's bed as a wedge of its own where the last metres dip below it.
 public sealed class GravelFine
 {
-    public const int Dots = 16, Side = Dots + 2, Across = 16;
-    public const float Tile = 16f, Bank = 4f, Beside = 7.5f, Climbs = 0.35f;
+    public const int Dots = 16, Side = Dots + 2, Across = 16, MostSquares = 256 * Across;
+    public const float Tile = 16f, Bank = 4f, Beside = 7.5f, Climbs = 0.35f, WaterClimbs = 0.9f;
 
     public Vector2 corner;
     public int wide, rows, squares;
@@ -26,6 +26,7 @@ public sealed class GravelFine
         made.Spread();
         var where = new List<int>(made.runs.Keys);
         where.Sort();
+        if (where.Count > MostSquares) where.RemoveRange(MostSquares, where.Count - MostSquares);
         var laid = new (byte[] dots, byte[] turf, float[] lines)[where.Count];
         LowWork.For(0, where.Count, k => laid[k] = made.Square(where[k], banks, height));
         made.Packed(where, laid);
@@ -114,7 +115,7 @@ public sealed class GravelFine
         {
             StreamStation a = stations[k - 1], b = stations[k];
             Vector2 ab = b.at - a.at, off = p - a.at;
-            float t = Mathf.Clamp01(Vector2.Dot(off, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), half = Mathf.Lerp(a.half, b.half, t), away = (off - ab * t).magnitude, within = half - away;
+            float t = Mathf.Clamp01(Vector2.Dot(off, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), half = Mathf.Lerp(a.half, b.half, t), away = (off - ab * t).magnitude, within = Mathf.Min(half - away, Mathf.Max(Mathf.Lerp(a.top, b.top, t) + WaterClimbs - height, -Bank));
             float side = ab.x * off.y - ab.y * off.x, broad = side < 0f ? Mathf.Lerp(a.right, b.right, t) : Mathf.Lerp(a.left, b.left, t), inland = Mathf.Lerp(a.inland, b.inland, t);
             float gravel = Mathf.Clamp01(1f + within / Mathf.Max(broad, 0.05f)) * Mathf.Clamp01(1f + (Mathf.Lerp(a.top, b.top, t) + Climbs - height) * 1.6f) * inland;
             if (within > 0f) gravel = Mathf.Max(gravel, inland);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A made island's ground with the farmstead, the hamlet or the small village its plan names laid on it and worked into it (IslandHomes, behind -island-homes, off): each laid by its rules (HomesMaker) on the very ground the game draws, the island's grid, so what stands there stands on what is walked. It is the island's own ground (IMadeGround) but for the pads and beds, cut and filled as the settlement's earthwork says and drawn in the fine skin (IWorkedLand), and its laid land (ILaidLand): the trodden yards, the worn ways, and where nothing wild grows; its wild palms are left as they grow. Made whole on the island maker's low worker, the same for every player by the world's seed. A place that finds no room, or whose doors cannot all be walked to, is left out and said (leftOut).
-public sealed class HomesLand : IMadeGround, ILaidLand, IWorkedLand
+public sealed partial class HomesLand : IMadeGround, ILaidLand, IWorkedLand
 {
     public static bool On = CommandLine.Has(IslandHomes.Asked);
 

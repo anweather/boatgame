@@ -1,23 +1,37 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a made island says of its streams for the gravel along them (#1819, -gravel-streams): how broad the gravel lies, a bar inside a bend and a hand's breadth outside it, no two reaches alike; where a stream comes out on the beach and is left as it is drawn today; which ground gives way to gravel. With the switch off, or on an island whose streams were not kept (StreamRuns), it says nothing.
+// What a made island says of its streams for the gravel along them (#1819, -gravel-streams): how broad the gravel lies, a bar inside a bend and a hand's breadth outside it, no two reaches alike; where a stream comes out on the beach, or crosses a lake, and is left as it is drawn today; which ground gives way to gravel. The lines are those kept with an island made land first, else those of its river works (StreamRuns.On). With the switch off, or on an island with no stream, it says nothing.
 public sealed partial class MadeGround : IStreamBanks
 {
     public const float ShoreEnds = 14f, ShoreOver = 0.5f, HeadGrows = 24f, Narrowest = 0.5f, Broadest = 3f, InsideABend = 1.5f, OutsideABend = 0.75f, QuickFrom = 0.04f, QuickTo = 0.2f;
 
     public bool gravel = GravelStreams.On;
     StreamStation[] stations;
+    StreamRuns lines;
+    bool asked;
     HashSet<(int, int)> beside;
 
-    public bool Graveled => gravel && shape.Runs != null;
+    public bool Graveled => gravel && Lines != null;
+
+    StreamRuns Lines
+    {
+        get
+        {
+            if (shape.Runs is { } kept) return kept;
+            if (System.Threading.Volatile.Read(ref asked)) return lines;
+            lines = StreamRuns.On(shape.rivers);
+            System.Threading.Volatile.Write(ref asked, true);
+            return lines;
+        }
+    }
 
     public IReadOnlyList<StreamStation> Stations
     {
         get
         {
             if (!Graveled) return null;
-            if (stations == null) System.Threading.Interlocked.CompareExchange(ref stations, Stationed(shape.Runs), null);
+            if (stations == null) System.Threading.Interlocked.CompareExchange(ref stations, Stationed(Lines), null);
             return stations;
         }
     }
@@ -48,8 +62,24 @@ public sealed partial class MadeGround : IStreamBanks
             for (int k = from; k < to; k++) made[k] = Station(runs, s, from, k, k > from ? made[k - 1] : default);
             while (dry < to && !OnTheShore(runs, dry, from, to)) dry++;
             for (int k = from; k < to; k++) made[k].inland = dry == to ? 1f : Mathf.Clamp01((dry - 1 - k) * 2f / ShoreEnds);
+            StopsAtLakes(made, from, to);
         }
         return made;
+    }
+
+    public const int ScrapStations = 12;
+
+    void StopsAtLakes(StreamStation[] made, int from, int to)
+    {
+        int dry = from;
+        for (int k = from; k < to; k++)
+        {
+            if (UnderAt(made[k].at, out _) != MadeLook.Lake) continue;
+            made[k].inland = 0f;
+            if (dry > from && k - dry < ScrapStations)
+                for (int o = dry; o < k; o++) made[o].inland = 0f;
+            dry = k + 1;
+        }
     }
 
     static Vector2 At(StreamRuns runs, int k) => new(runs.x[k], runs.z[k]);
