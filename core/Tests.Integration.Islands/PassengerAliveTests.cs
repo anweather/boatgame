@@ -271,7 +271,7 @@ public class PassengerAliveTests
         {
             told.hauledSince = 50.0 - since;
             var (left, right, _, _) = alive.HaulingHands(told, g, 50.0).Value;
-            var middle = Quaternion.Euler(0f, 90f, 0f) * (g.raft.Local((left + right) * 0.5f) - new Vector3(-PassengerSeats.HalfWide + HandsAboard.HaulsFromTheEdge, PassengerAlive.RaftHigh, -0.7f));
+            var middle = Quaternion.Euler(0f, 90f, 0f) * (g.raft.Local((left + right) * 0.5f) - new Vector3(-PassengerSeats.HalfWide + HandsAboard.HaulsFromTheEdge(since), PassengerAlive.RaftHigh, -0.7f));
             var has = HandsAboard.HaulsAt(since, 1f);
             TestContext.Out?.WriteLine($"{since:0.00}: the wrists {middle.y:0.00} up and {middle.z:0.00} ahead, {(left - right).magnitude * 0.5f:0.00} either side; the hands {has.y:0.00}, {has.z:0.00}, {has.x:0.00}");
             Assert.Less(new Vector2(middle.y - has.y, middle.z - has.z).magnitude, 0.12f, $"at {since:0.00}");

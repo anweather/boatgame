@@ -5,11 +5,13 @@ public static class HandsAboard
 {
     public const float OutToTheRudder = 0.29f, RudderHigh = 0.16f, RudderBack = -0.09f;
 
-    public const float HaulsFor = 2.2f, SwingHigh = 1.12f, SwingOut = 0.5f, ArmsApart = 0.66f, HaulsFromTheEdge = 0.87f, BendsOver = 0.72f;
+    public const float HaulsFor = 2.2f, SwingHigh = 1.12f, SwingOut = 0.5f, ArmsApart = 0.66f, BendsOver = 0.5f;
 
-    static readonly Vector3 HaulsFrom = new(0.08f, 0.17f, 0.72f), HaulsTo = new(0.08f, 0.14f, 0.4f);
+    static readonly Vector3 HaulsFrom = new(0.08f, 0.17f, 0.44f), HaulsTo = new(0.08f, 0.14f, 0.4f);
 
     public static float Hauls(float t) => PersonTurns.Soft((t - 0.45f) / 0.7f);
+
+    public static float HaulsFromTheEdge(float t) => Mathf.Lerp(0.59f, 0.87f, Hauls(t));
 
     public static Vector3 HaulsAt(float t, float share) => Vector3.Lerp(HaulsFrom, HaulsTo, Hauls(t)) * share;
 
@@ -109,8 +111,8 @@ public static class HandsAboard
                 for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(-Side(s) * HauledArm(t).x, HauledArm(t).y, HauledArm(t).z), new Vector3(-Side(s) * 0.1f, 0.5f, 0.86f), new Vector3(Side(s) * 0.4f, -0.8f, 0.3f), 0.75f, -1f, new Vector3(Side(s), -0.6f, 0f));
                 break;
             case HandJob.HaulsIn:
-                p.Turn(PersonBones.Spine, PersonTurns.About(Vector3.right, BendsOver * (1f - 0.3f * Hauls(t))));
-                p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.right, BendsOver * (0.8f - 0.4f * Hauls(t))));
+                p.Turn(PersonBones.Spine, PersonTurns.About(Vector3.right, BendsOver));
+                p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.right, BendsOver * 0.6f));
                 p.Turn(PersonBones.Head, PersonTurns.About(Vector3.right, -BendsOver));
                 p.Solve();
                 for (int s = 0; s < 2; s++)

@@ -61,7 +61,7 @@
      "mate": 20,
      "act": "hauling somebody in, kneeling",
      "time": 0.5,
-     "x": -0.33,
+     "x": -0.606,
      "z": -0.7,
      "turn": -90
     }
@@ -93,7 +93,7 @@
      "mate": 20,
      "act": "hauling somebody in, kneeling",
      "time": 0.95,
-     "x": -0.33,
+     "x": -0.386,
      "z": -0.7,
      "turn": -90
     }
