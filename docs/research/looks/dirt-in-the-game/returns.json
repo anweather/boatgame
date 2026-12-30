@@ -1,10 +1,10 @@
 {
- "brief": 540,
- "branch": "feature/1819-gravel-by-the-streams",
+ "brief": 546,
+ "branch": "feature/1819-gravel-for-every-island",
  "ready": true,
  "page": null,
- "look": ["05-below-the-town.jpg", "07-to-the-sea.jpg", "04-in-the-wood.jpg"],
- "wrong": ["the ground by a stream takes 12 to 79% more sums a dot, counted and not timed", "the water creases where the four metre ground drops", "past 300 m and at low detail it is still a blurred line", "seen on the bench alone, in still pictures, not in the game"],
- "next": ["build on the PC with -land-first -life-first -gravel-streams, walk along a stream and take the frame time with and without"],
+ "look": ["ordinary/07-moor.jpg", "ordinary/04-big-downs.jpg", "13-rocks-far-from-home.jpg"],
+ "wrong": ["seen on the benches alone, in still pictures, not in the game and not timed", "bushes and ferns stand in the water as they do today, and now one sees it", "the crease where the ground drops a facet is softer, not gone", "a stream stops at a lake as today, where the game's grass grows over the lake's surface", "past 300 m and at low detail it is still a blurred line"],
+ "next": ["build on the PC with -gravel-streams, walk down the stream of the jungle island 6 km from home (world 1) and take the frame time with and without", "keep plants out of the streams and grass off the lakes"],
  "ask": null
 }
