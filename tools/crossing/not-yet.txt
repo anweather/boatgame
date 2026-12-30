@@ -572,11 +572,9 @@ Sea/StormSwell.cs
 Sea/WakeWaves.cs
 Sea/Whirlpools.cs
 Sky/AfternoonStorms.cs
-Sky/Calm.cs
 Sky/CloudsChoice.cs
 Sky/CloudsLight.cs
 Sky/FairStart.cs
-Sky/Fog.cs
 Sky/ForestCap.cs
 Sky/GustFront.cs
 Sky/LandAndSeaBreeze.cs
@@ -587,7 +585,6 @@ Sky/RuiningStorm.cs
 Sky/Showers.cs
 Sky/StormLine.cs
 Sky/Storms.cs
-Sky/StormsAtHome.cs
 Sky/TableCloth.cs
 Sky/WeatherAhead.cs
 Sky/WeatherCells.cs

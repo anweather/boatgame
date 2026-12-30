@@ -9,6 +9,7 @@ public sealed partial class Writer
     static readonly Dictionary<string, string> heart = new()
     {
         ["SureTrig.Sin(float)"] = "$sin", ["SureTrig.Cos(float)"] = "$cos", ["SureTrig.SinCos(float)"] = "$sinCos",
+        ["Seeded.Storm(int, long, long, long, int)"] = "$storm", ["Seeded.Calm(int, long, long, long, int)"] = "$calm", ["Seeded.Fog(int, long, long, long, long, int)"] = "$fog",
     };
 
     static readonly Dictionary<string, string> parts = new() { ["SeaWaves.SampleSideBySide"] = "$sampleSideBySide" };
@@ -76,7 +77,7 @@ public sealed partial class Writer
         if (Reached.Queue(m)) return m.Name == "For" ? $"$turns({Given(i, i.Arguments, after)})" : m.Name == "Run" ? $"$ran({Given(i, i.Arguments, after)})" : Say(i, m.ToDisplayString());
         if (parts.TryGetValue(m.ToDisplayString().Split('(')[0], out var part)) return $"{part}({Expression(i.Instance)}, {string.Join(", ", i.Arguments.Select(a => a.Parameter.RefKind == RefKind.Ref ? Loan(a.Value) : Expression(a.Value)))})";
         if (NeverSaid(m)) return "null";
-        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({Expression(i.Arguments[0].Value)})";
+        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({Given(i, i.Arguments, after)})";
         if (!Reached.Ours(m)) return Known(i, m);
         if (i.Instance?.Type is ITypeParameterSymbol && !Plain(i.Instance.Type)) return Say(i, "a value of a generic asked by what it promises");
         string given = Given(i, i.Arguments, after);
@@ -101,6 +102,7 @@ public sealed partial class Writer
         else if (type == "System.Text.StringBuilder" && (given.Length == 0 || given.Length == 1 && c.Arguments[0].Parameter.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = $"new $Builder({(given.Length == 1 && c.Arguments[0].Parameter.Type.SpecialType == SpecialType.System_String ? given[0] : "")})";
         else if (type == "System.Collections.Generic.SortedSet<T>" && (given.Length == 0 && Ranks(((INamedTypeSymbol)c.Type).TypeArguments[0]) || given.Length == 1 && Ordinal(c.Arguments[0].Value) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String)) made0 = "new $Ranked()";
         else if (type == "System.Runtime.CompilerServices.ConditionalWeakTable<TKey, TValue>" && given.Length == 0) made0 = "new $Weak()";
+        else if (type == "System.Threading.ThreadLocal<T>" && c.Arguments.Length == 1 && c.Arguments[0].Parameter.Type.Name == "Func") made0 = $"new $Lazy({given[0]})";
         else if (type == "System.Lazy<T>" && c.Arguments.Length > 0 && c.Arguments[0].Parameter.Type.Name == "Func") made0 = $"new $Lazy({given[0]})";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 2 && Ordinal(c.Arguments[1].Value) && Whose(Plainly(c.Arguments[0].Value).Type) == "Dictionary" && ((INamedTypeSymbol)c.Type).TypeArguments is { } two && two[0].SpecialType == SpecialType.System_String) made0 = $"$tabled(new $Sorted(), {Expression(c.Arguments[0].Value)}, (e) => e.Key, (e) => {One("e.Value", two[1])})";
         else if (type == "System.Collections.Generic.KeyValuePair<TKey, TValue>" && given.Length == 2) made0 = $"{{ Key: {given[0]}, Value: {given[1]} }}";
@@ -141,7 +143,7 @@ public sealed partial class Writer
         "System.Collections.Generic.Queue<T>" => "Queue",
         "System.Collections.Generic.Stack<T>" => "Stack",
         "System.Text.StringBuilder" => "Builder",
-        "System.Lazy<T>" => "Lazy",
+        "System.Lazy<T>" or "System.Threading.ThreadLocal<T>" => "Lazy",
         "System.Runtime.CompilerServices.ConditionalWeakTable<TKey, TValue>" => "Weak",
         "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.KeyCollection" => "Collection",
         "System.ReadOnlySpan<T>" => "Span",
@@ -268,6 +270,7 @@ public sealed partial class Writer
             string key = Expression(i.Arguments[0].Value), box = Argument(i.Arguments[1], after);
             return After($"{at}.read({key}, {box}, {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[1], i.Syntax)})", after, m.ReturnType);
         }
+        if (whose == "Dictionary" && name == "TryRemove" && i.Arguments.Length == 2 && i.Arguments[1].Value is IDiscardOperation or IDeclarationExpressionOperation { Expression: IDiscardOperation }) return $"{at}.delete({Expression(i.Arguments[0].Value)})";
         if (whose is "Queue" or "Stack" && name is "TryDequeue" or "TryPop" or "TryPeek")
         {
             var after = new List<string>();
@@ -331,6 +334,7 @@ public sealed partial class Writer
             ("Dictionary", "ContainsKey", _) or ("HashSet" or "Ranked", "Contains", _) => $"{at}.has({by[0]})",
             ("Dictionary", "Add", _) => $"{at}.add({by[0]}, {by[1]})",
             ("Dictionary", "GetOrAdd", "other other") when m.Parameters[1].Type.Name == "Func" => $"$getOrAdd({at}, {by[0]}, {by[1]})",
+            ("Dictionary", "GetOrAdd", _) when m.OriginalDefinition.Parameters[1].Type is ITypeParameterSymbol => $"$orAdds({at}, {by[0]}, {by[1]})",
             ("List" or "Dictionary" or "HashSet", "TrimExcess", "") => "null",
             ("Dictionary", "TryAdd", _) => $"$tryAdd({at}, {by[0]}, {by[1]})",
             ("Weak", "GetValue", _) => $"{at}.makes({by[0]}, {by[1]})",

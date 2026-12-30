@@ -15,8 +15,9 @@ public sealed partial class Writer
     readonly StringBuilder into = new();
     readonly Stack<List<string>> temps = new();
     int temp;
+    readonly HashSet<ISymbol> handed;
 
-    public Writer(Reached reached, Refused refused) => (this.reached, this.refused, Row.Now) = (reached, refused, reached);
+    public Writer(Reached reached, Refused refused) => (this.reached, this.refused, Row.Now, handed) = (reached, refused, reached, reached.roots.Values.SelectMany(r => r).ToHashSet<ISymbol>(SymbolEqualityComparer.Default));
 
     static readonly HashSet<string> taken = new("let function delete export import with yield await var arguments eval typeof super debugger instanceof package implements extends of async enum void Math Map Set Array Number String Object Error Infinity NaN undefined window document".Split(' '));
 
@@ -80,7 +81,6 @@ public sealed partial class Writer
         foreach (var m in InOrder(reached.methods.Where(m => m.IsStatic))) Function("function " + MethodName(m), m, "");
         Statics();
         for (int i = 0; i < asked.Length; i++) Handed(asked[i], said[i].Contains(':') ? said[i].Split(':')[1].Split(',') : null);
-        var handed = new HashSet<ISymbol>(asked, SymbolEqualityComparer.Default);
         foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface && !handed.Contains(t)) Handed(t, null);
         if (!Shortly) into.Append($"export const $classes = {{ {string.Join(", ", classes.Select(TypeName))} }};\n");
         string text = string.Concat(named.Values) + into;
@@ -177,14 +177,17 @@ public sealed partial class Writer
 
     string Parameters(IEnumerable<IParameterSymbol> all) => string.Join(", ", all.Select(p => p.IsDiscard ? $"_${p.Ordinal}" : Local(p.Name)));
 
+    string Taken(IMethodSymbol m) => handed.Contains(m) ? string.Join(", ", m.Parameters.Select(p => $"{Parameters(new[] { p })}{(p.HasExplicitDefaultValue ? $" = {Constant(p.ExplicitDefaultValue, p.Type, p.DeclaringSyntaxReferences[0].GetSyntax())}" : "")}")) : Parameters(m.Parameters);
+
     string Copied(IEnumerable<IParameterSymbol> all) => string.Concat(all.Where(p => p.RefKind == RefKind.None && reached.changed.Contains(p) && !Plain(p.Type)).Select(p => $"{Local(p.Name)} = $copy({Local(p.Name)}); "));
 
     void Function(string head, IMethodSymbol m, string end)
     {
+        if (m.ToDisplayString() == Reached.Finder) into.Append($"{head}() {{ return [{string.Join(", ", reached.found.Select(t => $"new {TypeName(t)}(){(Reached.Begins(t) is { } own ? $".{MethodName(own)}()" : "")}"))}]; }}\n");
         if (!reached.bodies.TryGetValue(m, out var body)) return;
         if (Loose(m))
         {
-            into.Append($"{head}({Parameters(m.Parameters)}) {{ {Shim(m)}}}\n");
+            into.Append($"{head}({Taken(m)}) {{ {Shim(m)}}}\n");
             Written(head.StartsWith("function ") ? "function " + LooseName(m) : "  " + LooseName(m), m, end, body, true);
         }
         else Written(head, m, end, body, false);
@@ -194,7 +197,7 @@ public sealed partial class Writer
     {
         temp = 0;
         Spread(body);
-        string opens = "", given = loose ? LooseHead(m, out opens) : Parameters(m.Parameters);
+        string opens = "", given = loose ? LooseHead(m, out opens) : Taken(m);
         within = loose && Flat(m.ReturnType) != null ? m : null;
         temps.Push(new());
         string before = "", inside = "";
@@ -215,7 +218,7 @@ public sealed partial class Writer
         {
             string named = Parameters(m.Parameters), own = Temps(temps.Pop());
             if (m.ReturnType.OriginalDefinition.SpecialType != SpecialType.System_Collections_Generic_IEnumerable_T || m.Parameters.Any(p => p.RefKind != RefKind.None)) refused.Say(m, "a yield that hands back a walker");
-            into.Append($"{head}({named}) {{ return $seq((function* ({named}) {{ {Copied(m.Parameters)}{own}{inside}}}).bind({(m.IsStatic ? "null" : "this")}{(named == "" ? "" : ", " + named)})); }}\n");
+            into.Append($"{head}({given}) {{ return $seq((function* ({named}) {{ {Copied(m.Parameters)}{own}{inside}}}).bind({(m.IsStatic ? "null" : "this")}{(named == "" ? "" : ", " + named)})); }}\n");
             return;
         }
         into.Append($"{head}({given}) {{ {opens}{(loose ? "" : Copied(m.Parameters))}{Temps(temps.Pop())}{before}{inside}{end}}}\n");

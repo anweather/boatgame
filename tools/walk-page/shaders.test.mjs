@@ -1,4 +1,4 @@
-// Every shader of the pages drawn by hand (the walking page with the gorge, the crossing, the lamp's page) is whole: each word it names and each function it calls is there (tools/lib/glsl-names.mjs, on any machine), and a browser's own compiler takes it (left out, saying so, where there is no browser). It needs no made page: the page's files are laid side by side in a folder of their own, as make.mjs lays them. And the reader of the game's shaders (hlsl.mjs) follows what they include, by name, and reads a cast as Unity does.
+// Every shader of the pages drawn by hand (the walking page with the gorge, the crossing, the lamp's page) is whole: each word it names and each function it calls is there (tools/lib/glsl-names.mjs, on any machine), and a browser's own compiler takes it (left out, saying so, where there is no browser), each that can stand under water in its form for that too (but the gorge's, where nobody dives). It needs no made page: the page's files are laid side by side in a folder of their own, as make.mjs lays them. And the reader of the game's shaders (hlsl.mjs) follows what they include, by name, and reads a cast as Unity does.
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -24,9 +24,13 @@ for (const [page, folders] of Object.entries(Pages)) {
     if (!ends) continue;
     const own = await import(pathToFileURL(join(laid, file))), found = [...Object.entries(own), ...(own.shadersOf ? [false, true].flatMap((small) => Object.entries(own.shadersOf(small)).map(([n, s]) => [`${n}, ${small ? 'a phone' : 'a computer'}`, s])) : [])].filter(([, s]) => typeof s?.vert === 'string' && typeof s.frag === 'string');
     if (found.length < ends) bare.push(`${page}/${file} ends ${ends} shaders in gl_Position and hands out ${found.length}`);
-    for (const [name, s] of found) for (const half of ['vert', 'frag']) programs.push({ name: `${page}/${file} ${name} ${half}`, page: `${page}/${file} ${name}`, half, text: Head + s[half] });
+    for (const [name, s] of found) for (const half of ['vert', 'frag']) programs.push({ name: `${page}/${file} ${name} ${half}`, page: `${page}/${file} ${name}`, half, text: s[half].startsWith('#version') ? s[half] : Head + s[half] });
   }
 }
+
+const { beneath } = await import(pathToFileURL(join(work, 'walk/under.js'))), dry = new Map();
+for (const p of programs.filter((p) => p.page.startsWith('walk/') && !p.page.startsWith('walk/gorge.js') && p.text.startsWith(Head))) dry.set(p.page, { ...dry.get(p.page), [p.half]: p.text.slice(Head.length) });
+for (const [page, s] of dry) for (const [half, text] of Object.entries((s.frag.includes('hazedInAir') ? null : beneath(s)) ?? {})) programs.push({ name: `${page} under water ${half}`, page: `${page} under water`, half, text: Head + text });
 
 test('every shader of a page is handed out to be looked at', () => {
   assert.deepEqual(bare, []);
@@ -85,6 +89,12 @@ const files = { 'a.hlsl': '#ifdef DEEP\n#include "deep.hlsl"\n#elif defined(WIDE
   if (!(name in files)) throw new Error('no such file');
   return files[name];
 };
+
+test('a function under another name is asked for as the one it stands for', () => {
+  const named = (call) => `#define atan2 atan\nout vec4 seen;\nvoid main() { seen = vec4(${call}); }`;
+  assert.deepEqual(unknown(named('atan2(1.0, 2.0)')), []);
+  assert.deepEqual(unknown(named('atan2(1.0, 2.0, 3.0)')), ['atan() is called with 3 and takes 1 or 2']);
+});
 
 test('what a shader includes is brought by name, where its words ask for it, once', () => {
   const text = brought('a.hlsl', { has: ['WIDE'], hasNot: ['DEEP'], handed: ['Handed.hlsl'], reads });

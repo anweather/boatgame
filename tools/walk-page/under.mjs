@@ -32,6 +32,9 @@ const Swaps = [
 ];
 const spread = (t) => Swaps.reduce((s, [from, to]) => s.replace(from, to), t);
 
+const Shared = /^(?:float|vec[234]) (?:lerp|step_|dot_)\([^{]*\) \{ return [^{}]*; \}$/;
+const beside = (own, had) => { const there = new Set(had.split('\n')); return own.split('\n').filter((l) => !Shared.test(l) || !there.has(l)).join('\n'); };
+
 const bare = (text) => text.replace(/#ifndef \w+\n#define \w+\n/, '').replace(/#endif\s*$/, '');
 
 function functions(text, names) {
@@ -52,10 +55,11 @@ export function shaders() {
     do deep += small[k] === '{' ? 1 : small[k] === '}' ? -1 : 0; while (k++ < small.length && deep);
     return small.slice(open + 1, k - 1);
   };
+  const clear = spread(glsl(bare(read('UnderClear.hlsl'))));
   return {
-    clear: spread(glsl(bare(read('UnderClear.hlsl')))),
-    surface: spread(glsl(bare(read('UnderSurface.hlsl')))),
-    drops: spread(glsl(functions(line, ['UnderDropHash', 'UnderDrop']))),
+    clear,
+    surface: beside(spread(glsl(bare(read('UnderSurface.hlsl')))), clear),
+    drops: beside(spread(glsl(functions(line, ['UnderDropHash', 'UnderDrop']))), clear),
     spectrum: spread(glsl(`${functions(small, ['Hash', 'Gauss', 'Height'])}`)),
     spectrumOf: spread(glsl(inside('Spectrum'))),
     stepOf: spread(glsl(inside('Step'))),

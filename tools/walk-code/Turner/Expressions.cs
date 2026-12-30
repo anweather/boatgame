@@ -254,7 +254,7 @@ public sealed partial class Writer
             case IPropertyReferenceOperation p:
                 if (!Reached.Ours(p.Property)) return PutElsewhere(p, value);
                 if (Reached.Auto(p.Property)) return p.Property.IsStatic ? $"({StaticField(p.Property)} = {value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
-                if (p.Property.IsIndexer) return to.Parent is IAssignmentOperation or IIncrementOrDecrementOperation && to.Parent.Parent is IExpressionStatementOperation && p.Arguments.All(a => Simple(a.Value)) ? $"{Expression(p.Instance)}.{MethodName(p.Property.SetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))}, {value})" : Say(to, "an indexer of its own written to");
+                if (p.Property.IsIndexer) return to.Parent is IAssignmentOperation or IIncrementOrDecrementOperation && to.Parent.Parent is IExpressionStatementOperation && (to.Parent is ISimpleAssignmentOperation || p.Arguments.All(a => Simple(a.Value))) ? $"{Expression(p.Instance)}.{MethodName(p.Property.SetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))}, {value})" : Say(to, "an indexer of its own written to");
                 return p.Property.IsStatic ? $"{MethodName(p.Property.SetMethod)}({value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
             default: return Say(to, $"written to: {to.Kind}");
         }

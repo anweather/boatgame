@@ -101,6 +101,8 @@ export async function film(folder, name, { seconds = 6, beside = false, follow, 
   return encode(frames, path.join(folder, `${name}.mp4`), Math.max(1, Math.min(30, Math.round(shot / seconds))));
 }
 
+const LastWords = 5000;
+
 export function runTool(script, args = [], { timeoutSeconds = 1800 } = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(root, 'tools', script), ...args], { cwd: root, env: process.env, windowsHide: true });
@@ -108,7 +110,9 @@ export function runTool(script, args = [], { timeoutSeconds = 1800 } = {}) {
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
     const timer = setTimeout(() => { child.kill('SIGKILL'); out += `\n(stopped after ${timeoutSeconds} s)`; }, timeoutSeconds * 1000);
-    child.on('exit', (code) => { clearTimeout(timer); resolve({ code: code ?? 1, out }); });
+    const done = (code) => { clearTimeout(timer); resolve({ code: code ?? 1, out }); };
+    child.on('exit', (code) => setTimeout(done, LastWords, code).unref());
+    child.on('close', done);
   });
 }
 
