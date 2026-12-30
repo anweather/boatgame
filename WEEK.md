@@ -145,6 +145,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **29 December, evening: the user's yes** to raising the Valley Island's floor for the river (up to 9 m, higher lake, crag across the valley): "Yep! Do what we need to do here". The land of the valley may change where the river or the mountains need it; its plan (summits, village, ways) stays.
 - **29 December, 20:00.** The user looks forward to the river **from above in the real game**: the PC's next job after the castle island (build river-1), before the plants' draws.
 - **29 December, 20:30.** 546 judged **half**: rocks that go speckled far from home are mended (that commit goes to develop with round 31), the ordinary islands' streams **no** (a grey road over the hill). Started: 553 small brooks that lie in the ground.
+- **29 December, 20:45.** The Japanese castle island stands in Unity (`Builds/castle-island-1`, `-castle-isle`; 139 to 316 fps), judged **yes**, pictures sent to the user; its `-castle-start` is untried. Started: 554 its next round (dusk, banners, steps, sound). PC now: the river from above.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
