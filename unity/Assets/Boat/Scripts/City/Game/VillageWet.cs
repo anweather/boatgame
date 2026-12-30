@@ -29,7 +29,7 @@ public sealed class VillageWet
         return new WetWeather.Air(here.rain, day * (1f - Mathf.Clamp01(here.sky.overcast)), here.ownWind);
     }
 
-    static float Drying(float sun, float wind) => PatchRules.Default.Drying(sun, wind);
+    static float Drying(float sun, float wind) => VillagePatchesPlan.Drying(sun, wind);
 
     public WetWeather At(double world)
     {

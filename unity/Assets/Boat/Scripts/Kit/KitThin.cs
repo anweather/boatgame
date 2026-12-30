@@ -935,14 +935,16 @@ public sealed class KitThin
         foreach (var facing in p.facing)
             for (int i = 0; i < facing.Count; i++)
                 for (int k = 0; k < i; k++)
-                {
-                    var off = facing[i].uv - facing[k].uv;
-                    if (facing[i].painted == null || facing[i].painted != facing[k].painted || off.sqrMagnitude < 0.25f || Vector3.Dot(facing[i].way, facing[k].way) < 0.9f) continue;
-                    off = new Vector2(Mathf.Round(off.x), Mathf.Round(off.y));
-                    if ((facing[i].uv - facing[k].uv - off).magnitude > 2e-3f || off.x != 0f && off.y != 0f) continue;
-                    if (!by.Exists(o => (o - off).sqrMagnitude < 0.1f || (o + off).sqrMagnitude < 0.1f)) by.Add(off);
-                }
+                    if (Wrap(facing[i], facing[k]) is { } off && !by.Exists(o => (o - off).sqrMagnitude < 0.1f || (o + off).sqrMagnitude < 0.1f)) by.Add(off);
         return by;
+    }
+
+    static Vector2? Wrap(Facing a, Facing b)
+    {
+        var off = a.uv - b.uv;
+        if (a.painted == null || a.painted != b.painted || off.sqrMagnitude < 0.25f || Vector3.Dot(a.way, b.way) < 0.9f) return null;
+        off = new Vector2(Mathf.Round(off.x), Mathf.Round(off.y));
+        return (a.uv - b.uv - off).magnitude > 2e-3f || off.x != 0f && off.y != 0f ? null : off;
     }
 
     const float OwnWay = 0.6f;
