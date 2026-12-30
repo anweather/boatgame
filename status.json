@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T21:55:02-07:00",
+ "at": "2026-12-29T22:19:05-07:00",
  "days": [
   {
    "d": "2026-12-16",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "How should people's words show?",
   "line": "Four ways to try",
   "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
+  {
+   "title": "The river in the real game",
+   "line": "Pictures sent",
+   "at": "2026-12-29T22:15:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1756"
+  },
+  {
+   "title": "Valley mountains, worn",
+   "line": "Built, untried",
+   "at": "2026-12-29T21:57:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1770"
+  },
   {
    "title": "Eight pieces made one",
    "line": "To the Mac",
@@ -142,18 +154,6 @@
    "line": "Built, untried",
    "at": "2026-12-29T18:17:00-07:00",
    "url": "https://github.com/anweather/boatgame/issues/1782"
-  },
-  {
-   "title": "Marks to steer in by",
-   "line": "Built, untried",
-   "at": "2026-12-29T17:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1782"
-  },
-  {
-   "title": "A river to walk up",
-   "line": "A page to try",
-   "at": "2026-12-29T16:42:00-07:00",
-   "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA"
   }
  ]
 }
