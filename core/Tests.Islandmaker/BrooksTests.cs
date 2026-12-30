@@ -43,7 +43,7 @@ public sealed class BrooksTests
             {
                 var s = brook.steps[k];
                 if (k > 0) Assert.LessOrEqual(s.level, brook.steps[k - 1].level + 1e-4f);
-                Assert.Less(2f * s.half, 2.4f);
+                Assert.Less(2f * s.half, Mathf.Lerp(2.4f, 6.5f, s.sand));
                 float ground = now.land.before(s.at);
                 Assert.Less(s.level, Mathf.Max(ground, 0f) + 0.35f);
                 Assert.Less(ground - s.level, 2.2f);
@@ -73,6 +73,58 @@ public sealed class BrooksTests
                 }
             }
         Assert.Greater(cut, 200);
+    }
+
+    [TestCase(1, 537460720, 11)]
+    [TestCase(2, 537198560, 2)]
+    [TestCase(2, 536805488, 1)]
+    public void AStreamIsAFewLongBrooksAndNotManyShortOnes(int seed, int key, int most)
+    {
+        var (_, now) = Island(seed, key);
+        Assert.LessOrEqual(now.land.brooks.Count, most);
+        foreach (var brook in now.land.brooks) Assert.GreaterOrEqual(brook.Length, brook.goesUnder ? Brook.LeastLong - 1f : Brook.LeastToTheSea - 1f);
+    }
+
+    [Test]
+    public void BesideARiverTheOldPaintedStreamIsTurfToo()
+    {
+        var source = MadeIslands.Use(new IslandWorld());
+        (source.Only, source.brooked, source.rivered) = (537460770, true, true);
+        var placed = source.PlacedIn(1).First(p => p.key == 537460770);
+        var into = new List<IslandPlan>();
+        source.In(1, placed.i, placed.j, into);
+        var made = (BrookGround)into[0].made;
+        Assert.IsNotNull(RiverGround.In(made));
+        Assert.IsNotEmpty(made.land.brooks);
+        int painted = 0;
+        foreach (var s in made.land.brooks.SelectMany(b => b.steps))
+            for (float aside = -6f; aside <= 6f; aside += 1f)
+            {
+                var p = s.at + new Vector2(-s.way.y, s.way.x) * aside;
+                if (made.before.GroundAt(p) == MadeLook.River) painted++;
+                Assert.AreNotEqual(MadeLook.River, made.GroundAt(p));
+                Assert.AreNotEqual(MadeLook.River, made.UnderAt(p, out _));
+            }
+        Assert.Greater(painted, 200);
+    }
+
+    [Test]
+    public void OverABeachItSpreadsThinWithNoRaisedRim()
+    {
+        var (_, now) = Island(2, 537067472);
+        var sandy = now.land.brooks.SelectMany(b => b.steps).Where(s => s.sand > 0.95f).ToList();
+        Assert.Greater(sandy.Count, 100);
+        Assert.Greater(sandy.Average(s => 2f * s.half), 2.2f);
+        Assert.Less(sandy.Max(s => s.deep), 0.12f);
+        foreach (var s in sandy)
+            for (float aside = -4f; aside <= 4f; aside += 0.5f)
+            {
+                var p = s.at + new Vector2(-s.way.y, s.way.x) * aside;
+                if (now.land.Beside(p, out var here)) Assert.LessOrEqual(now.land.At(p).ground, Mathf.Max(now.land.before(p), here.level + 0.013f) + 0.1f);
+            }
+        var bed = new RiverPieces.Piece();
+        foreach (var brook in now.land.brooks) BrookBed.Into(bed, now.land, brook, 0, brook.steps.Length - 1, 1, Color.white);
+        Assert.IsTrue(bed.more.TrueForAll(m => m.w <= BrookLand.BareSand));
     }
 
     [Test]

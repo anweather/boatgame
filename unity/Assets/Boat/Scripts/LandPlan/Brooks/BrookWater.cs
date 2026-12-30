@@ -5,8 +5,9 @@ using UnityEngine;
 public static class BrookWater
 {
     public const int PieceSteps = 96, Falls = 5;
-    public const float Past = 0.16f;
-    static readonly float[] across = { -1f, -0.8f, -0.45f, 0f, 0.45f, 0.8f, 1f };
+    public const float Past = 0.16f, PastOnSand = 1.7f, Over = 0.035f, Folds = 0.9f;
+    static readonly float[] narrow = { -1f, -0.8f, -0.45f, 0f, 0.45f, 0.8f, 1f };
+    static readonly float[] wide = { -1f, -0.86f, -0.74f, -0.63f, -0.52f, -0.42f, -0.31f, -0.21f, -0.1f, 0f, 0.1f, 0.21f, 0.31f, 0.42f, 0.52f, 0.63f, 0.74f, 0.86f, 1f };
 
     public static List<RiverWater.Piece> Of(BrookLand land)
     {
@@ -19,15 +20,18 @@ public static class BrookWater
     static RiverWater.Piece Laid(BrookLand land, Brook brook, int from, int to)
     {
         var piece = new RiverWater.Piece();
+        var across = narrow;
+        for (int k = from; k <= to; k++)
+            if (brook.steps[k].sand > 0f) across = wide;
         float froth = 0f;
         for (int k = Mathf.Max(from - 12, 0); k < from; k++) froth = Mathf.Max(froth * 0.86f, brook.steps[k].drop > 0.05f ? 1f : 0f);
-        Row(piece, land, brook, from, froth);
+        Row(piece, land, brook, across, from, froth);
         for (int k = from; k < to; k++)
         {
             var s = brook.steps[k];
-            if (s.drop > 0.05f) Fall(piece, brook, k);
+            if (s.drop > 0.05f) Fall(piece, brook, across, k);
             froth = s.drop > 0.05f ? 1f : froth * 0.86f;
-            Row(piece, land, brook, k + 1, froth);
+            Row(piece, land, brook, across, k + 1, froth);
         }
         int rows = piece.at.Count / across.Length;
         for (int r = 0; r + 1 < rows; r++)
@@ -39,22 +43,37 @@ public static class BrookWater
         return piece;
     }
 
-    static void Row(RiverWater.Piece piece, BrookLand land, Brook brook, int k, float froth)
+    static float Bends(Brook brook, int k)
+    {
+        const int Beside = 8, Reach = 3;
+        float most = 0f;
+        for (int at = Mathf.Max(k - Beside, Reach); at <= Mathf.Min(k + Beside, brook.steps.Length - 1 - Reach); at++)
+        {
+            Vector2 a = brook.steps[at - Reach].way, b = brook.steps[at + Reach].way;
+            float turn = (a.x * b.y - a.y * b.x) / (2 * Reach * Brook.Every);
+            if (Mathf.Abs(turn) > Mathf.Abs(most)) most = turn;
+        }
+        return most;
+    }
+
+    static void Row(RiverWater.Piece piece, BrookLand land, Brook brook, float[] across, int k, float froth)
     {
         var s = brook.steps[k];
         var left = new Vector2(-s.way.y, s.way.x);
+        float bends = s.sand > 0f ? Bends(brook, k) : 0f;
         foreach (float a in across)
         {
-            float aside = a * (s.half + Past);
+            float reach = s.half + Mathf.Lerp(Past, PastOnSand, s.sand), aside = a * (a * bends * reach > Folds ? Folds / Mathf.Abs(bends) : reach);
             var p = s.at + left * aside;
-            piece.at.Add(new Vector3(p.x, s.level, p.y));
+            float deep = s.level - (BrookLand.OnBareSand(s) ? land.At(p).ground : land.Bed(s, aside));
+            piece.at.Add(new Vector3(p.x, s.level + (Mathf.Max(-deep, 0f) + Over) * s.sand, p.y));
             piece.run.Add(new Vector4(aside, k * Brook.Every, s.quick, s.still));
-            piece.more.Add(new Vector4(s.level - land.Bed(s, aside), 0.6f * (1f - s.sand), s.sand * 0.4f, s.churn * 0.8f * (1f - Mathf.Abs(a) * 0.5f)));
-            piece.way.Add(new Vector4(s.way.x, s.way.y, 0f, froth));
+            piece.more.Add(new Vector4(deep, 0.6f * (1f - s.sand), s.sand, s.churn * 0.8f * (1f - Mathf.Abs(a) * 0.5f)));
+            piece.way.Add(new Vector4(s.way.x, s.way.y, Mathf.Abs(a) == 1f ? s.sand : 0f, froth * (1f - s.sand)));
         }
     }
 
-    static void Fall(RiverWater.Piece piece, Brook brook, int k)
+    static void Fall(RiverWater.Piece piece, Brook brook, float[] across, int k)
     {
         BrookStep s = brook.steps[k], next = brook.steps[Mathf.Min(k + 1, brook.steps.Length - 1)];
         var left = new Vector2(-s.way.y, s.way.x);

@@ -238,6 +238,7 @@ public sealed partial class Writer
         if (whose == "string" && name == "Join" && i.Arguments.Length == 2 && m.Parameters[0].Type.SpecialType == SpecialType.System_String && Of(i.Arguments[1].Value)?.SpecialType == SpecialType.System_String) return $"$list({Expression(i.Arguments[1].Value)}).map((s) => s ?? '').join({Expression(i.Arguments[0].Value)} ?? '')";
         if (name == "ToString" && i.Instance?.Type is { IsValueType: true } && i.Arguments.Length > 0 && Everywhere(i.Arguments[^1].Value) && (i.Arguments.Length == 1 || i.Arguments.Length == 2 && i.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string }))
             return Written(i.Instance, i.Arguments.Length == 1 ? null : (string)i.Arguments[0].Value.ConstantValue.Value, i);
+        if (whose == "System.BitConverter" && name is "SingleToInt32Bits" or "Int32BitsToSingle") return $"{(name[0] == 'S' ? "$bitsOf" : "$ofBits")}({Expression(i.Arguments[0].Value)})";
         if (whose == "System.Environment" && name == "GetCommandLineArgs") return "['boat']";
         if (whose == "object" && name == "MemberwiseClone") return $"{Expression(i.Instance)}.$twin()";
         if (whose == "System.Threading.Volatile" && name is "Read" or "Write") return name == "Read" ? Value(i.Arguments[0].Value, null) : Twice(i.Arguments[0].Value) ? Assign(i.Arguments[0].Value, Value(i.Arguments[1].Value, null)) : "null";

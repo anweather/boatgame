@@ -354,11 +354,11 @@ public sealed partial class RiverLand
 
     void Stand(Vector2 p, RiverStill still, float top, ref RiverHere here)
     {
-        float far = StillRound(still);
-        if ((p - still.at).sqrMagnitude > far * far) return;
+        if ((p - still.at).sqrMagnitude > StillRound(still) * StillRound(still)) return;
         float outside = still.Out(p);
         if (outside > 22f) return;
         if (still.kind == RiverStill.Kind.UnderAFall && outside > 0f) here.stepped = Mathf.Max(here.stepped, RiverNoise.Ease(13f, 7f, outside));
+        if (still.Behind(p)) return;
         float h = outside < 0f ? still.level - still.Deep(outside) : RiverNoise.Least(top, still.level + still.Rise(outside), 0.3f);
         if (outside < 0f || h < here.ground)
         {

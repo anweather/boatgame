@@ -12,7 +12,7 @@ public struct BrookStep
 
 public sealed class Brook
 {
-    public const float Every = 0.25f, Narrowest = 0.5f, Widest = 1.55f, WholeArea = 160000f, DeepestCut = 0.95f, LeastLong = 9f, Perched = 0.22f, Steeply = 0.9f, ToASide = 3.5f, EasySlope = 0.03f, SeaLevel = 0.03f;
+    public const float Every = 0.25f, Narrowest = 0.5f, Widest = 1.55f, WholeArea = 160000f, DeepestCut = 0.95f, LeastLong = 30f, LeastToTheSea = 14f, Bridged = 12f, Perched = 0.22f, Steeply = 0.9f, ToASide = 3.5f, EasySlope = 0.03f, SeaLevel = 0.03f, Spreads = 3.4f, Sheet = 0.05f;
 
     public readonly int seed;
     public readonly BrookStep[] steps;
@@ -41,13 +41,13 @@ public sealed class Brook
         float held = float.MaxValue;
         for (int k = 0; k < steps.Length; k++)
         {
-            float cut = 0.12f + 0.2f * steps[k].half * (1f - 0.6f * steps[k].sand), wants = Mathf.Max(ground[k] - cut, SeaLevel);
+            float cut = Mathf.Lerp(0.12f + 0.2f * steps[k].half, Sheet, steps[k].sand), wants = Mathf.Max(ground[k] - cut, SeaLevel);
             held = Mathf.Min(held, wants);
             open[k] = ground[k] - held < DeepestCut && !land.shut(steps[k].at) && !IsPerched(steps, ground, k, land);
             if (!open[k]) held = Mathf.Min(wants, held + 0.02f);
             level[k] = held;
         }
-        return Parted(seed, steps, level, Lasting(open), steps.Length > 0 && ground[^1] > BrookFlow.Sea * 0.25f);
+        return Parted(seed, steps, level, Joined(Lasting(open), steps, land), steps.Length > 0 && ground[^1] > BrookFlow.Sea * 0.25f);
     }
 
     static BrookStep[] Stationed(int seed, List<BrookDot> line, Land land)
@@ -64,25 +64,27 @@ public sealed class Brook
             float swing = ends * (0.32f + 0.2f * half) * (RiverNoise.Along(seed + 1, along / (2.3f + 2f * half)) + 0.25f * RiverNoise.Along(seed + 2, along / 1.3f));
             steps[k] = new BrookStep { at = dots[k].at + new Vector2(-way.y, way.x) * swing, half = half * (1f + 0.26f * RiverNoise.Along(seed + 3, along / 1.7f) + 0.12f * RiverNoise.Along(seed + 7, along / 0.6f)) };
         }
-        Rounded(steps);
+        Rounded(steps, 10, false);
+        for (int k = 0; k < steps.Length; k++) steps[k].sand = land.sand(steps[k].at);
+        if (Array.Exists(steps, s => s.sand > 0f)) Rounded(steps, 160, true);
         for (int k = 0; k < steps.Length; k++)
         {
             steps[k].way = (steps[Mathf.Min(k + 4, steps.Length - 1)].at - steps[Mathf.Max(k - 4, 0)].at).normalized;
-            (steps[k].sand, steps[k].crossed) = (land.sand(steps[k].at), land.way(steps[k].at));
+            steps[k].crossed = land.way(steps[k].at);
         }
         return steps;
     }
 
-    static void Rounded(BrookStep[] steps)
+    static void Rounded(BrookStep[] steps, int rounds, bool onSand)
     {
-        const int Rounds = 10;
-        for (int round = 0; round < Rounds; round++)
+        for (int round = 0; round < rounds; round++)
         {
             var before = steps.Length > 0 ? steps[0].at : default;
             for (int k = 1; k < steps.Length - 1; k++)
             {
                 var here = steps[k].at;
-                steps[k].at = here * 0.5f + (before + steps[k + 1].at) * 0.25f;
+                float by = onSand ? 0.5f * steps[k].sand : 0.5f;
+                steps[k].at = here * (1f - by) + (before + steps[k + 1].at) * (0.5f * by);
                 before = here;
             }
         }
@@ -124,6 +126,25 @@ public sealed class Brook
         return to;
     }
 
+    static bool[] Joined(bool[] open, BrookStep[] steps, Land land)
+    {
+        for (int from = 1; from < open.Length;)
+        {
+            if (open[from])
+            {
+                from++;
+                continue;
+            }
+            int to = from;
+            bool shut = !open[from - 1];
+            for (; to < open.Length && !open[to]; to++) shut |= land.shut(steps[to].at);
+            bool joins = !shut && to < open.Length && (to - from) * Every <= Bridged;
+            for (int k = from; joins && k < to; k++) open[k] = true;
+            from = to;
+        }
+        return open;
+    }
+
     static List<Brook> Parted(int seed, BrookStep[] steps, float[] level, bool[] open, bool dry)
     {
         var all = new List<Brook>();
@@ -136,7 +157,8 @@ public sealed class Brook
             }
             int to = from;
             while (to < steps.Length && open[to]) to++;
-            if ((to - from) * Every >= LeastLong) all.Add(Made(seed + from * 7, steps, level, from, to, dry));
+            bool ends = to == steps.Length && !dry && level[from] > 0.3f;
+            if ((to - from) * Every >= (ends ? LeastToTheSea : LeastLong)) all.Add(Made(seed + from * 7, steps, level, from, to, dry));
             from = to;
         }
         return all;
@@ -154,7 +176,10 @@ public sealed class Brook
         {
             float begins = Mathf.Clamp01(k * Every / 2.5f), ends = goesUnder ? Mathf.Clamp01((s.Length - 1 - k) * Every / 1.5f) : 1f;
             s[k].half *= Mathf.Lerp(0.35f, 1f, begins * ends);
-            s[k].half *= 1f + 0.25f * s[k].sand;
+            s[k].half *= Mathf.Lerp(1f, Spreads, s[k].sand);
+            s[k].deep = Mathf.Lerp(s[k].deep, Sheet * 1.4f, s[k].sand);
+            s[k].quick *= 1f - 0.72f * s[k].sand;
+            s[k].still *= 1f - 0.7f * s[k].sand;
         }
         return new Brook(seed, s, true, goesUnder);
     }

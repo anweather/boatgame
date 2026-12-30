@@ -42,6 +42,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         return known.here;
     }
 
+    public bool Beside(Vector2 local) => !Away(local) && !Dry(local) && Here(local).near;
+
     bool Dry(Vector2 p) => !land.Reached(p);
 
     bool Away(Vector2 p) => p.x < low.x || p.y < low.y || p.x > high.x || p.y > high.y;
