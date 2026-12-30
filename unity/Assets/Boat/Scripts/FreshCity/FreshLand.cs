@@ -30,7 +30,7 @@ public sealed class FreshLand
         for (int c = 0; c < a.ground.Length; c++)
         {
             a.ground[c] = Mathf.RoundToInt(hills.v[c] * 100f) * 655;
-            a.holds[c] = inland.v[c] <= 0f ? 0 : Mathf.RoundToInt(IslandShape.Edge(HeldTo, WornFrom, inland.v[c]) * 256f);
+            a.holds[c] = inland.v[c] <= 0f || SleepingFolds.OnTheHead(shape.recipe, hills.At(c)) ? 0 : Mathf.RoundToInt(IslandShape.Edge(HeldTo, WornFrom, inland.v[c]) * 256f);
         }
         a.RainFrom(Mathf.RoundToInt(this.weatherFrom.x * 100f), Mathf.RoundToInt(this.weatherFrom.y * 100f));
         ages = new LongAges(a);
@@ -40,7 +40,7 @@ public sealed class FreshLand
         for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
         if (recipe.ground.by is LevelledBy.Boards or LevelledBy.Dikes) worn = BoardedGround.Over(bed, recipe.land);
-        whales = recipe.land.whales > 0 ? GreatWhale.Stranded(worn, shape, recipe.land.whales) : new();
+        whales = LandLife.Of(recipe.land.biome).WhalesFirst(worn, shape, recipe.land);
     }
 
     public FreshLand(FreshLand under, TownSite site, CityRecipe recipe)

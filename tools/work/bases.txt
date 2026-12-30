@@ -32,7 +32,7 @@ world Settings.cs what a player sets
 world Uneven.cs the hash as moments that come unevenly
 world World.cs the world's size and wrap
 
-base faces Faces/ lines 1660 handed
+base faces Faces/ lines 1700 handed
 # answered by life (whether a whale was struck, what sends the birds up)
 faces Frights.cs handed:told what sends an island's birds up, told to them
 faces GreatBacks.cs handed:Struck whether a harpoon struck a whale, asked of life
@@ -66,6 +66,7 @@ faces TownWalk.cs handed:Here,Ground,Ladders,Rests where one walks as in a town
 faces ViewSeats.cs handed:Near the seats at the views
 faces WordsUnder.cs handed:Wanted,frame,Name,Words,Much words said, written under the picture
 # answered by the save (texts kept by whoever has them, written by whoever saves)
+faces BridgesSaid.cs how the castle town's drawbridges stand, as text, for friends and the save
 faces KeepSoon.cs asking the keeper of the game to save soon
 faces KeptText.cs the texts the crew's world is kept in, for the save and for friends
 faces NewHomeKept.cs handed:Lands,Where who lands the new home's people, and where the village is now

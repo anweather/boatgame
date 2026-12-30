@@ -162,7 +162,9 @@ public class VillagePeople : MonoBehaviour
 
     static (Made stock, Task<PeopleRead> files) shared;
 
-    Task<PeopleRead> ReadOnce()
+    protected virtual Task<PeopleRead> Files() => shared.files ??= ReadOnce();
+
+    protected Task<PeopleRead> ReadOnce()
     {
         string people = rows.text, pictures = parts.text;
         (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
@@ -182,6 +184,20 @@ public class VillagePeople : MonoBehaviour
         for (int k = 0; k < made.Length; k++) all[models[k]] = made[k];
         return all;
     }
+
+    protected virtual bool KeepsAnimals => VillageAnimals.On;
+
+    protected virtual bool May(int person, float t, Vector3 eye) => true;
+
+    protected virtual void Sees(int person, in LiveNow n) { }
+
+    protected PersonPose PoseOf(int person, in LiveNow n)
+    {
+        if (!laid.TryGetValue(person, out var pose)) laid[person] = pose = new PersonPose(made.alive.life.people[person].frame);
+        return made.acting.Lay(pose, n.act, n.actTime, n.seat);
+    }
+
+    protected IReadOnlyList<LiveNow> Everyone => now;
 
     protected virtual int Stamp => 0;
 
@@ -227,13 +243,12 @@ public class VillagePeople : MonoBehaviour
         var was = made ?? (Shares ? shared.stock : null);
         bool own = made != null, first = was == null, undrawn = drawn == null, wet = GetsWet;
         string frames = own ? null : bodies.text;
-        if (first) shared.files ??= ReadOnce();
-        var files = shared.files;
+        var files = first ? Files() : null;
         int world = seed, stamp = Stamp;
         bool ways = makesWay && Weathers;
         Dawns(GameClock.World, Hour(GameClock.World));
         var sky = Weather?.Invoke(day);
-        bool talks = Talks, home = IsHome, keeps = VillageAnimals.On;
+        bool talks = Talks, home = IsHome, keeps = KeepsAnimals;
         var acts = Acts;
         var pace = Pace.Settings;
         var storm = due;
@@ -624,7 +639,8 @@ public class VillagePeople : MonoBehaviour
         abed.Clear();
         foreach (var p in people)
         {
-            var n = NowOf(p, t, eye);
+            var n = May(p.index, t, eye) ? NowOf(p, t, eye) : default;
+            Sees(p.index, n);
             (made.herd as VillageBeasts)?.Seen(p.index, ref n, t);
             made.beasts?.Sees(n);
             now.Add(n);

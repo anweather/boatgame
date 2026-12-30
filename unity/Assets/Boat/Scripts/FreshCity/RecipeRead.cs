@@ -6,13 +6,6 @@ using System.Linq;
 using System.Reflection;
 
 // Reads a city's recipe (#1794) from its file's text, plain JSON: what it says is laid over the defaults, and every mistake is told in plain words with its line and what may stand there instead, all of them at once. What a recipe names must be there: its theme, its buildings in that theme's kit, its districts, its places.
-public sealed class RecipeMistake : Exception
-{
-    public readonly IReadOnlyList<string> all;
-
-    public RecipeMistake(string file, IReadOnlyList<string> all) : base($"{file}: " + string.Join("\n" + file + ": ", all)) => this.all = all;
-}
-
 public static class RecipeRead
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

@@ -46,7 +46,7 @@ public sealed class LandRead
         ridge = h.Like();
         for (int c = 0; c < h.v.Length; c++) ridge.v[c] = h.v[c] > 0f ? h.v[c] - broad.v[c] : 0f;
         shelter = LandField.Of(h.wide, h.cell, h.from, Sheltered);
-        caps = land.recipe.land.caps > 0 ? GreatCap.Grown(this, land.recipe.land.caps) : new();
+        caps = LandLife.Of(land.recipe.land.biome).CapsFirst(this);
         toDeep = Deep();
         harbour = BestHarbour();
         living = new LivingAsked(lifeFirst ? new LivingLand(this) : null);

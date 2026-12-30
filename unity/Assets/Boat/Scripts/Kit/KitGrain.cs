@@ -84,6 +84,8 @@ public static class KitGrain
         Are(GrainPaint.Timber, CityLooks.RedPost, CityLooks.BareGrey, CityLooks.BareWarm, CityLooks.BarePale);
         Are(GrainPaint.Plaster, CityLooks.ShellLime, CityLooks.LimeFresh, CityLooks.LimeRose, CityLooks.LimeWeld, CityLooks.LimeWoad);
         Are(TownStuffPaint.SaltCourses, CityLooks.SaltCourse, CityLooks.SaltRose, CityLooks.SaltGrey);
+        Are(TownStuffPaint.DressedCourses, CityLooks.DressedCourse);
+        Are(TownStuffPaint.RoughCourses, CityLooks.RoughCourse);
         Are(TownStuffPaint.SaltPlaster, CityLooks.SaltPlastered);
         Are(TownStuffPaint.TarredStrakes, CityLooks.TarBlack, CityLooks.TarBrown);
         Are(TownStuffPaint.PatchedSail, CityLooks.SailPatched, CityLooks.SailRed);

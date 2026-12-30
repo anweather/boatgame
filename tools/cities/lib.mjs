@@ -24,6 +24,7 @@ export function asked(args) {
   o.size = value('size') ?? o.size;
   o.pictures = !flag('no-pictures');
   o.today = flag('today');
+  o.life = flag('life-first');
   [o.begin, o.theme, o.from] = [flag('new'), value('theme'), value('from')];
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
@@ -41,7 +42,7 @@ export function peopleOf(said, when) {
   return { name: `people ${when} stand free`, found, wrong };
 }
 
-const CityParts = /^(City|Ships|Walls|Plain|Block|People|Furniture \d+|Houses of .*|Things of .*)$/;
+const CityParts = /^(City|Ships|Walls|Plain|Block|People|Furniture( \d+)?|Houses( of .*)?|Things( of .*)?)$/;
 
 function asTheGameDraws(said) {
   const each = [...said.matchAll(/^weighed as the game draws it, (.+?): ([\d.]+) thousand: (.*)$/gm)].map((m) => ({ eye: m[1], thousand: Number(m[2]), by: m[3] }));

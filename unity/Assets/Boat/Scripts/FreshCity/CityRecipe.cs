@@ -22,6 +22,7 @@ public sealed class LandRecipe
     [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
     [Held("how many great caps stood on it before the people at the most", 0f, 500f)] public int caps;
     [Held("the seeds of islands known to take it in the game, tried in turn and no others; none named: all of the list", 0f, 1000000f)] public int[] stands = Array.Empty<int>();
+    [Held("the same with -life-first, whose plan is another; none named: as without", 0f, 1000000f)] public int[] standsAlive = Array.Empty<int>();
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
     [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 3f)] public float face;
     [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
@@ -106,6 +107,7 @@ public sealed class GreatRecipe
 
 public sealed class WayRecipe
 {
+    [Held("whether it is only laid where life came before the city")] public bool afterLife;
     [Held("the street's name")] public string name;
     [Held("the place it starts at")] public string from;
     [Held("the place it goes to")] public string to;
@@ -209,6 +211,7 @@ public sealed class TownRecipe
     [Held("the least from the city's nearest house, m", 40f, 400f)] public float apart = 90f;
     [Held("how much level ground it wants round it, m", 30f, 160f)] public float room = 70f;
     [Held("what stands where it came to be, a thing of its kit")] public string thing;
+    [Held("what growing thing its way out goes to, where life came before the city")] public Grows seeks = Grows.Nothing;
 }
 
 public sealed class HomeRecipe

@@ -9,7 +9,8 @@ public sealed class FreshWay
     public RoadRank rank;
     public CityStreetKind kind = CityStreetKind.Street;
     public float half;
-    public bool main, bridge, terrace, outward, stair, ring;
+    public float climbs;
+    public bool beaten, main, bridge, terrace, outward, stair, ring;
     public readonly WayLine line = new();
 
     public float Length
@@ -46,9 +47,8 @@ public sealed class FreshBridge
 
 public sealed class MainWays
 {
-    public const float Trodden = 0.55f, StreamDear = 26f, Every = 4f, BridgeOver = 1.6f;
+    public const float Trodden = 0.55f, StreamDear = 26f, Every = 4f, BridgeOver = 1.6f, DeepestCut = 8f, CutLeft = 3f;
     public const int TrodLeast = 5;
-    public const string Beaten = ", where the herds had trodden it";
 
     public readonly Districts districts;
     public readonly List<FreshWay> all = new();
@@ -67,14 +67,27 @@ public sealed class MainWays
         byAStem = ByAStem(d.read);
         foreach (var w in Recipe.ways)
         {
-            if ((w.from == "ford" || w.to == "ford") && !d.hasFord) continue;
+            if ((w.from == "ford" || w.to == "ford") && !d.hasFord || w.afterLife && !d.read.living.Any) continue;
             if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Within(d.market, 30f)) all[all.Count - 1].why = w.whyByMarket;
         }
-        if (d.read.living.SquareUnder(d) is { } old && Lay(LivingAsked.WayTo(old), d.market, LivingAsked.UnderIt(old, d.market))) under = old;
+        foreach (var old in d.read.living.ForASquare(d))
+        {
+            Vector2 from = d.read.living.WayFrom(d), to = LivingAsked.UnderIt(old, from);
+            if (!Walkable(from, to) || !Lay(d.read.living.WayTo(old), from, to)) continue;
+            under = old;
+            break;
+        }
         Bridges();
     }
 
     public readonly GreatTree under;
+
+    bool Walkable(Vector2 from, Vector2 to)
+    {
+        if (DikeGrid.Of(Recipe) || LashedGround.Of(Recipe)) return true;
+        var land = districts.read.land.worn;
+        return Walked(new WayRecipe(), land.CellOf(from), land.CellOf(to), out _) is { } cells && Steepest(cells) < LivingAsked.CartsClimb;
+    }
 
     static bool[] ByAStem(LandRead read)
     {
@@ -102,7 +115,7 @@ public sealed class MainWays
             if (w.OnAFoot(read.land.worn.At(b), 3f)) own += step * StreamDear;
         if (byAStem[b]) own += step * StreamDear;
         if (read.toStream.v[b] < 2f) own += step * StreamDear / 4f;
-        if (read.living.Any) own *= read.living.Through(read.land.worn.At(b), b) * (following && read.living.Trod(a) && read.living.Trod(b) ? LivingAsked.Followed : 1f);
+        if (read.living.Any) own *= read.living.Through(read.land.worn.At(b), b) * (following && read.living.Trod(a) && read.living.Trod(b) ? read.living.living.life.TrackFollowed : 1f);
         return trodden.v[b] > 0.5f && trodden.v[a] > 0.5f ? own * Trodden : own;
     }
 
@@ -110,7 +123,7 @@ public sealed class MainWays
 
     bool Lay(WayRecipe asked, Vector2 from, Vector2 to)
     {
-        if (DikeGrid.Of(Recipe)) return Straight(asked, DikeGrid.Path(districts, from, to));
+        if (DikeGrid.Of(Recipe)) return Straight(asked, asked.to == null ? DikeGrid.PathOff(districts, from, to) : DikeGrid.Path(districts, from, to));
         if (asked.by == WayBy.Spine && districts.whale != null) return Straight(asked, RibRows.Spine(districts));
         if (asked.by == WayBy.Spine && districts.body != null) return Straight(asked, districts.body.AlongTheBack(from, to));
         var h = districts.read.land.worn;
@@ -129,11 +142,30 @@ public sealed class MainWays
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
-        var way = new FreshWay { name = asked.name, why = asked.why + (beaten ? Beaten : ""), main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to is "fields" or "city" or "thing", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
-        foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
+        var way = new FreshWay { name = asked.name, beaten = beaten, why = asked.why + (beaten ? districts.read.living.living.life.Beaten : ""), main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to is "fields" or "city" or "thing", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
+        foreach (var p in FreshLines.Even(districts.read.living.Eased(line, 5, way.half), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
+        if (districts.read.living.Any && way.outward && !way.stair && Dug(way, Recipe.ground.cartGrade) > DeepestCut) (way.stair, way.climbs) = (true, Gentlest(way));
         all.Add(way);
         Trod(way);
         return true;
+    }
+
+    float Gentlest(FreshWay way)
+    {
+        float grade = Recipe.ground.cartGrade;
+        while (grade < Recipe.ground.stairGrade && Dug(way, grade) > CutLeft) grade += 0.05f;
+        return Mathf.Min(grade, Recipe.ground.stairGrade);
+    }
+
+    static float Dug(FreshWay way, float grade)
+    {
+        float along = 0f, dug = 0f;
+        for (int k = 1; k < way.line.Count; k++)
+        {
+            along += (way.Flat(k) - way.Flat(k - 1)).magnitude;
+            dug = Mathf.Max(dug, way.line[k].y - way.line[0].y - along * grade);
+        }
+        return dug;
     }
 
     List<int> Walked(WayRecipe asked, int start, int end, out float dear)
@@ -162,7 +194,7 @@ public sealed class MainWays
             cost += Cost(by[k - 1], by[k], Step(by[k - 1], by[k]));
             if (districts.read.living.Trod(by[k])) trod++;
         }
-        bool noWorse = cost < dear * LivingAsked.NoWorse && Steepest(by) < Steepest(plain) + LivingAsked.NoSteeper;
+        bool noWorse = cost < dear * districts.read.living.living.life.TrackNoWorse && Steepest(by) < Steepest(plain) + districts.read.living.living.life.TrackNoSteeper;
         return noWorse && trod > TrodLeast ? (by, true) : (plain, false);
     }
 

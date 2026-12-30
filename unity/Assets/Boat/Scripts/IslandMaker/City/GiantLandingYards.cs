@@ -10,7 +10,7 @@ public static class GiantLandingYards
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
 
-    static KitRecipe Recipe(string what, int seed) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed);
+    static KitRecipe Recipe(string what, int seed, float coarse) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed) { coarse = coarse };
 
     public static void Coil(Grown g, Vector3 at, float reach, string look = null) => g.Handled(reach < HandWords.CoilMost ? HandWords.Rope : null, () => SmallThings.Coil(g, at, reach, 4, 0.09f, look ?? CityLooks.GreatRope));
 
@@ -67,9 +67,9 @@ public static class GiantLandingYards
         CapGrowth.Boulder(g, new Vector3(x, y, z), new Vector3(0.17f, 0.08f, 0.16f), 40f * number, number, GiantGrowth.Barnacle);
     }
 
-    public static KitRecipe Curing(int seed, float half, Func<float, float, float> low)
+    public static KitRecipe Curing(int seed, float half, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a curing rack", seed);
+        var r = Recipe("a curing rack", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         float high = Mathf.Max(low(-half, 0f), low(half, 0f)) + 2f;
         foreach (float x in new[] { -half, half })
@@ -93,9 +93,9 @@ public static class GiantLandingYards
         return r;
     }
 
-    public static KitRecipe Drying(int seed, float half, Func<float, float, float> low, bool fish)
+    public static KitRecipe Drying(int seed, float half, Func<float, float, float> low, bool fish, float coarse = 0f)
     {
-        var r = Recipe(fish ? "a fish line" : "a weed line", seed);
+        var r = Recipe(fish ? "a fish line" : "a weed line", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         float high = Mathf.Max(low(-half, 0f), low(half, 0f)) + 2.05f;
         foreach (float x in new[] { -half, half }) Post(g, low, x, 0f, high + 0.25f, seed + (int)x, 0.06f);
@@ -111,9 +111,9 @@ public static class GiantLandingYards
         return r;
     }
 
-    public static KitRecipe Washing(int seed, float half, Func<float, float, float> low)
+    public static KitRecipe Washing(int seed, float half, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a washing line", seed);
+        var r = Recipe("a washing line", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         float high = Mathf.Max(low(-half, 0f), low(half, 0f)) + 2.1f;
         foreach (float x in new[] { -half, half }) Post(g, low, x, 0f, high + 0.2f, seed + (int)x, 0.055f);
@@ -137,9 +137,9 @@ public static class GiantLandingYards
         GiantGrowth.Turns(g, Vector3.up * high, Vector3.up, 0.075f, 4, 0.02f);
     }
 
-    public static KitRecipe Small(int what, int seed, Func<float, float, float> low)
+    public static KitRecipe Small(int what, int seed, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a yard thing", seed);
+        var r = Recipe("a yard thing", seed, coarse);
         var g = new Grown(r) { shown = GrownShown.Whole };
         switch (what)
         {
@@ -183,9 +183,9 @@ public static class GiantLandingYards
         return r;
     }
 
-    public static KitRecipe Hammock(int seed, Func<float, float, float> low)
+    public static KitRecipe Hammock(int seed, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a hammock", seed);
+        var r = Recipe("a hammock", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         foreach (float x in new[] { -1.5f, 1.5f }) Post(g, low, x, 0f, 1.75f, seed + (int)x, 0.07f);
         g.Leaf(12, 4, (i, j) =>
@@ -197,9 +197,9 @@ public static class GiantLandingYards
         return r;
     }
 
-    public static KitRecipe Goat(int seed, Func<float, float, float> low, bool lying)
+    public static KitRecipe Goat(int seed, Func<float, float, float> low, bool lying, float coarse = 0f)
     {
-        var r = Recipe("a back goat", seed);
+        var r = Recipe("a back goat", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         float up = low(0f, 0f) + (lying ? 0.28f : 0.62f);
         string coat = seed % 3 == 0 ? CityLooks.HidePale : seed % 3 == 1 ? CityLooks.Bleached : CityLooks.OldLog;
@@ -219,25 +219,25 @@ public static class GiantLandingYards
         return r;
     }
 
-    public static KitRecipe Hurdle(int seed, float length, Func<float, float, float> low)
+    public static KitRecipe Hurdle(int seed, float length, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a goat hurdle", seed);
+        var r = Recipe("a goat hurdle", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         foreach (float x in new[] { -length * 0.5f, length * 0.5f }) Post(g, low, x, 0f, low(x, 0f) + 1.2f, seed + (int)x);
         GiantGrowth.Woven(g, (u, v) => new Vector3((u - 0.5f) * length, Mathf.Lerp(low(-length * 0.5f, 0f), low(length * 0.5f, 0f), u) + 0.16f + 0.85f * v, 0f), 14, 8, 0.03f, CityLooks.OldWeed, WornThicket);
         return r;
     }
 
-    public static KitRecipe Drummed(int seed)
+    public static KitRecipe Drummed(int seed, float coarse = 0f)
     {
-        var r = Recipe("a turning drum", seed);
+        var r = Recipe("a turning drum", seed, coarse);
         GiantLandingCommons.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);
         return r;
     }
 
-    public static KitRecipe Swing(int seed, Func<float, float, float> low)
+    public static KitRecipe Swing(int seed, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a play thing: swing", seed);
+        var r = Recipe("a play thing: swing", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         Tripod(g, low, 1.5f, 3.3f, 1);
         foreach (float s in new[] { -0.28f, 0.28f }) CapGrowth.Rope(g, Vector3.up * 3.2f, new Vector3(s, 0.6f, 0.1f), 0f, 0.035f, 2, CityLooks.GreatRope);
@@ -246,9 +246,9 @@ public static class GiantLandingYards
         return r;
     }
 
-    public static KitRecipe Bouncing(int seed, Func<float, float, float> low)
+    public static KitRecipe Bouncing(int seed, Func<float, float, float> low, float coarse = 0f)
     {
-        var r = Recipe("a play thing: net", seed);
+        var r = Recipe("a play thing: net", seed, coarse);
         var g = new Grown(r) { thrifty = true };
         float high = 0f;
         foreach (float x in new[] { -1.9f, 1.9f }) foreach (float z in new[] { -1.6f, 1.6f }) high = Mathf.Max(high, low(x, z));

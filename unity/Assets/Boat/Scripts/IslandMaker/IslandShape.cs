@@ -703,7 +703,7 @@ public sealed class IslandShape
         return f < 0.35f ? IslandGround.Low : f < 0.7f ? IslandGround.Mid : IslandGround.High;
     }
 
-    public const float SandPerBeach = 3f, NoSand = -1f;
+    public const float SandPerBeach = 3f, NoSand = -1f, SandEnds = 0.9f;
 
     public bool OnAWay(Vector2 p)
     {
@@ -717,7 +717,7 @@ public sealed class IslandShape
         bool drawnOver = ground == IslandGround.Beach || (ground == IslandGround.Road && OnAWay(p));
         bool bare = ground == IslandGround.Cliff || ground == IslandGround.River || ground == IslandGround.Lake || (ground == IslandGround.Road && !drawnOver);
         bool sea = ground == IslandGround.Deep || ground == IslandGround.Shallows || ground == IslandGround.Reef;
-        sand = bare ? NoSand : sea ? 0.9f - h : Sand(p, h, beach);
+        sand = bare ? lived != null && ground == IslandGround.Cliff ? SandEnds - h : NoSand : sea ? SandEnds - h : Sand(p, h, beach);
         return drawnOver ? Inland(p, h, slope) : ground;
     }
 

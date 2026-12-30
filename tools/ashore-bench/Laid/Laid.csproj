@@ -30,6 +30,8 @@
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/BoneCobbles.cs" Link="BoneCobbles.cs" />
     <Compile Include="../../../core/Tests.Islandmaker/SquareFeet.cs" Link="SquareFeet.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/People/Shapes/PeopleShapes.cs" Link="PeopleShapes.cs" />
+    <Compile Include="../../../core/PeoplePosed/CityFolkPosed.cs" Link="CityFolkPosed.cs" />
+    <Compile Include="../../../core/PeoplePosed/PegsPosed.cs" Link="PegsPosed.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/People/PeoplePoses.cs" Link="PeoplePoses.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="PalmShape.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Look/BirdShape.cs" Link="BirdShape.cs" />

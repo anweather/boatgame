@@ -1,0 +1,19 @@
+{
+ "brief": 550,
+ "branch": "stack/life-and-gravel",
+ "ready": true,
+ "page": null,
+ "look": ["cone.jpg", "cliff.jpg", "chalk.jpg"],
+ "wrong": [
+  "nothing was seen or timed in Unity",
+  "on cliff islands 1 and 2 the road to the bent thorn is too steep for a cart, and on island 2 fifteen doors cannot be reached",
+  "a plot's colour fades into the next over 4 m; the path and hedge hide most of it",
+  "the giant's old thicket is dark blocks, and no gannets sit in the cliff's gaps",
+  "the mushroom and bone cities are still over the sheets' count of triangles in their dearest view"
+ ],
+ "next": [
+  "one start on the PC with -land-first -life-first -gravel-streams -island-plants: the volcano's stream and ohia with the frame, the bird cliff's road over the brow, the chalk's plots",
+  "a thicket of its own for the giant, gannets on the kept ledges"
+ ],
+ "ask": null
+}

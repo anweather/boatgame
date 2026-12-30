@@ -27,6 +27,7 @@ public static class Program
         }
         if (what == "map") Map(folder, int.Parse(args[2]));
         if (what == "near-life") Near.Say(int.Parse(args[2]), new Vector2(float.Parse(args[3]), float.Parse(args[4])), args.Length > 5 ? new Vector2(float.Parse(args[5]), float.Parse(args[6])) : WorldSites.WeatherFrom(WorldSites.GameSeed));
+        if (what == "life-kind") LifeKind.Said(folder, args[2], args.Skip(3).Select(int.Parse));
         if (what == "life-pair")
             foreach (int s in args.Skip(2).Select(int.Parse)) LifePair.Write(Path.Combine(folder, s.ToString()), s);
         if (what == "living")

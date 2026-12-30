@@ -1,0 +1,19 @@
+{
+ "brief": 528,
+ "branch": "feature/1807-life-before-every-city",
+ "ready": true,
+ "page": null,
+ "look": ["stilt.jpg", "cone.jpg", "salt.jpg"],
+ "wrong": [
+  "nothing was opened in Unity; the mushroom and bone cities and the town Rootend draw more triangles in their dearest view than the sheets allow",
+  "the gaps the cliff city leaves for gannets show white stones and no birds, and broken wall ends beside some",
+  "the towns Crabwater and Whitepit have no place that lies where it does because of life",
+  "mushroom islands 9 and 21 and cliff island 7 have one such place, not three; the game's own islands all have three or more",
+  "the ohia is a stand-in plant, and the giant's old thicket looks thin"
+ ],
+ "next": [
+  "one start of each city on the PC with -land-first -life-first -island-plants, and its frame",
+  "gannets on the kept ledges, an ohia of its own"
+ ],
+ "ask": null
+}

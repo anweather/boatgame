@@ -42,7 +42,7 @@ public sealed class LandFirstCities : ILandFirst
     public IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn)
     {
         var recipe = byTheme[theme.id].recipe;
-        int[] known = recipe.land.stands;
+        int[] known = LifeFirst.Of(recipe) && recipe.land.standsAlive.Length > 0 ? recipe.land.standsAlive : recipe.land.stands;
         int seed = known.Length == 0 || worldSeed == WorldSites.GameSeed && turn == 0 ? SeedOf(recipe.seed, worldSeed, key, turn) : known[((int)(Seeded.Unit(worldSeed, key, 1794) * known.Length) + turn) % known.Length];
         return FreshIsland.Shape(recipe.land, seed).recipe;
     }

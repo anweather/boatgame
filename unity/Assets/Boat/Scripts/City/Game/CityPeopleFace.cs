@@ -48,6 +48,7 @@ public sealed class CityPeopleFace : ICityPeople
             SquaresTold.To(town, squares);
             if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
             var folk = new Folk(town);
+            LandingWorkTold.To(folk, plan, shape);
             var made = new CityCrowd(folk);
             made.Day(day);
             if (mine != generation) return;
@@ -162,7 +163,7 @@ public sealed class CityPeopleFace : ICityPeople
         float u = p.U(Salt), tall = age == CityAge.Child ? Mathf.Lerp(0.95f, 1.35f, u) : age == CityAge.Old ? Mathf.Lerp(1.5f, 1.72f, u) : Mathf.Lerp(1.55f, 1.84f, u);
         return new CityFigure
         {
-            who = p.index, at = f.at, heading = f.heading, pace = f.pace, pose = (CityPose)(int)f.pose, thing = f.thing, age = age, tall = tall,
+            who = p.index, trade = p.trade, poor = p.home != null && p.home.poor, at = f.at, heading = f.heading, pace = f.pace, pose = (CityPose)(int)f.pose, thing = f.thing, age = age, tall = tall,
             broad = Mathf.Lerp(0.85f, 1.2f, p.U(Salt + 1)), phase = p.U(Salt + 2), skin = p.U(Salt + 3) < 0.5f ? 0 : 1, cloth = p.U(Salt + 4) < 0.5f ? 0 : 1,
             onBench = f.pose == CrowdPose.Sitting && OnABench(f.at),
         };

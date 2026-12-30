@@ -161,6 +161,9 @@ public enum IslandPlant
     Seat,
     TeaBush,
     WallFern,
+    Ohia,
+    OldThicket,
+    ManeWeed,
 }
 
 public struct PlantedPiece

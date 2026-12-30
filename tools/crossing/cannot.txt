@@ -60,6 +60,8 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 LandPlan/FirstLamp.cs hangs the lamp over the made cay's ground (IslandPlan.Height), which reads the grown home's heights through Span<float>
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
+People/CityPacked.cs packs on several workers at once (LowWork) what CrowdBake turns into halves with BitConverter, and a page has one thread
+People/CityWardrobe.cs reads a city's people out of their packed file with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 Sky/WeatherThen.cs asks the weather of WeatherAhead.cs (not-yet.txt), whose calms and fogs several workers work out at once through ConcurrentDictionary, and a page has one thread
 Sound/TownSounds.cs reads a town's list out of its file as nameless pairs (PlainJson), and the page's own reader hands it the list already read
@@ -163,6 +165,7 @@ City/Look/SquareFlights.cs asks the city's own kit what its steps are made of, a
 City/Look/BrinePans.cs asks the city's own kit what its brine looks like, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/GreatBones.cs asks the city's own kit what its great ribs are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/GirthRopes.cs lays its ropes among the buildings of a city (CityBlocks), which ask the kits' catalog, whose statics wait for each other (KitBuildings), as GreatBones
+City/Look/SleeperShown.cs lays the giant's own parts among the buildings of a city (CityBlocks), as GirthRopes
 City/Look/SquareEdges.cs asks the city's own kit what its edge stones are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsMesh.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsEnds.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
@@ -214,3 +217,11 @@ Talk/SaidOfTheBoard.cs stands on the place's Folk and what they say (Speech, Tal
 City/Game/SeaStarts.cs asks where the isles of spires, pools and stems stand (SpireIslesHanded, PoolIslesHanded, StemIslesHanded), made once behind a lock for many workers, and a page has one thread
 IslandMaker/City/HomeVillage/HandedIn.cs holds whatever kind of plan it is handed (a generic with no kind given in the file itself); what uses it crosses
 Play/RestingPlacesKept.cs works the places out on a worker's thread (Task) so that nobody waits, and a page has one thread
+CastleTown/CastleRock.cs lays the land plan's broken cliffs, whose code does not cross (BrokenCliffs, a ref handed back); a page is given the rock already laid
+CastleTown/InWorld/CastleFar.cs skins the cliff on every worker at once and hands on the land plan's broken rock, whose code does not cross
+CastleTown/InWorld/CastleHanded.cs hands that rock on and is an island of the islands' plan
+CastleTown/InWorld/CastleShore.cs is the land plan's broken cliffs under the island's own ground (BrokenCliffs, a ref handed back)
+CastleTown/CastleRecipe.cs finds a recipe's file on the disk and lays its values by their names (reflection, RecipeFields); a page is given the town already laid
+FreshCity/RecipeFields.cs lays a recipe's values on an object by their names (reflection), which the turner has not got
+FreshCity/RecipeMistake.cs is an exception of its own, which the turner has not got; only the recipes' readers throw it
+CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryWriter), which the turner has not got; a page is given the people already told

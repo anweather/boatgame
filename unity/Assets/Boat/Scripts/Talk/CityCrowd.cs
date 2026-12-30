@@ -39,7 +39,7 @@ public sealed class CrowdSettings
     public float benchSeatMetres = 0.55f, benchMetres = 30f, indexMetres = 32f, bucketHours = 0.25f, indexPadMetres = 4f;
     public float swayDegrees = 35f, swaySeconds = 9f, worldPad = 60f, shiftMetres = 3f, shiftShare = 0.15f, strollGive = 1.1f, borrowShare = 0.5f, leastStayHours = 0.02f;
     public bool oldAtTheirCraft;
-    public System.Func<Person, DayPart, CrowdPost?> posted;
+    public System.Func<Person, DayPart, CrowdPost?> posted, worksAt;
     public int nearest = 300, mostSearch = 200000, indexSamples = 6;
 
     public static readonly CrowdSettings Default = new();
@@ -736,7 +736,7 @@ public sealed class CityCrowd
         var piece = new Piece { from = WalkedTime.Clock(part.from), to = WalkedTime.Clock(part.to), pose = PoseOf(p, part), part = part };
         if (piece.pose == CrowdPose.Crafting) piece.thing = folk.settings.CraftOf(p.job)?.thing;
         bool atTheInn = part.doing == Doing.Gather && part.outside && part.spot != null && part.spot.kind == TalkSpotKind.Inn;
-        if (s.posted?.Invoke(p, part) is { } post)
+        if ((s.posted?.Invoke(p, part) ?? s.worksAt?.Invoke(p, part)) is { } post)
         {
             piece.pose = post.pose;
             piece.thing = null;

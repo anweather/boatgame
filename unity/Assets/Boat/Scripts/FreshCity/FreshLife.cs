@@ -146,7 +146,7 @@ public sealed class FreshLife
     void Places()
     {
         foreach (var c in level.courts)
-            plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, form = Stood(c.form), front = c.form != null ? c.form.Across : Vector2.up, width = c.radius * 2f, depth = c.radius * 2f, top = AsStood(c.at, c.y), whole = true, use = c.kind == "market" ? null : c.kind == Levelled.UnderATree ? CityPlaces.Yard : CityPlaces.Sarsen });
+            plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, form = Stood(c.form), front = c.form != null ? c.form.Across : Vector2.up, width = c.radius * 2f, depth = c.radius * 2f, top = level.FarOff(c) ? float.NegativeInfinity : AsStood(c.at, c.y), whole = true, use = c.kind == "market" ? null : c.kind == Levelled.UnderATree ? CityPlaces.Yard : CityPlaces.Sarsen });
         foreach (var c in plots.streets.corners)
             if (SideStreets.Square(c)) plan.areas.Add(new CityArea { kind = CityPlaces.Kind, name = $"{c.ways[0].name} corner", at = c.at, radius = SideStreets.CornerRound, width = SideStreets.CornerRound * 2f, depth = SideStreets.CornerRound * 2f, top = AsStood(c.at, c.y), whole = true, use = c.reason == "well" ? CityPlaces.Well : CityPlaces.Yard });
     }
@@ -395,6 +395,6 @@ public sealed class FreshLife
             shape.beds.Ran(r);
         }
         plan.wall = CityTowns.Without(plan, towns, () => CityWalls.Lay(shape, plan));
-        shape.fields.AddRange(districts.FieldPatches(shape.recipe.seed));
+        shape.fields.AddRange(districts.FieldsRound(plan, shape.recipe.seed));
     }
 }

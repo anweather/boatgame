@@ -105,7 +105,11 @@ public sealed class Grown
     public Quaternion turn = Quaternion.identity;
     public Func<int, int, Vector2> painted;
 
-    public Grown(KitRecipe r) => this.r = r;
+    public Grown(KitRecipe r)
+    {
+        this.r = r;
+        Coarser = r.coarse;
+    }
 
     public Vector3 Placed(Vector3 p) => at + turn * p;
 
@@ -144,6 +148,26 @@ public sealed class Grown
         shown = GrownShown.Always;
     }
 
+    const int FewFaces = 9;
+
+    float Coarser { get; set; }
+
+    static int Less(int parts, float share, int least) => Mathf.Min(parts, Mathf.Max(least, Mathf.RoundToInt(parts * share)));
+
+    void Coarsened(int across, int along, Func<int, int, Vector3> point, Func<int, int, string> look, bool closed, bool turned, Func<int, int, bool> open)
+    {
+        float share = Coarser;
+        int a = Less(across, share, closed ? 4 : 2), b = Less(along, share, 2);
+        int I(int i) => i * across / a;
+        int J(int j) => j * along / b;
+        var whole = painted;
+        Coarser = 0f;
+        if (whole != null) painted = (i, j) => whole(I(i), J(j));
+        Sheet(a, b, (i, j) => point(I(i), J(j)), (i, j) => look(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), Mathf.Min(along - 1, (J(j) + J(j + 1)) / 2)), closed, turned, open == null ? null : (i, j) => open(I(i), J(j)));
+        painted = whole;
+        Coarser = share;
+    }
+
     public void Sheet(int across, int along, Func<int, int, Vector3> point, Func<int, int, string> look, bool closed = false, bool turned = false, Func<int, int, bool> open = null)
     {
         if (thrifty && !within && shown == GrownShown.Always)
@@ -158,6 +182,11 @@ public sealed class Grown
                 if (Seen(Enumerable.Range(0, 9).Select(k => point(across * (k % 3) / (closed ? 3 : 2), along * (k / 3) / 2)))) Sheet(a, b, (i, j) => point(I(i), J(j)), (i, j) => look(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2), closed, turned, open == null ? null : (i, j) => open(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2));
                 painted = whole;
             });
+            return;
+        }
+        if (Coarser > 0f && across * along > FewFaces)
+        {
+            Coarsened(across, along, point, look, closed, turned, open);
             return;
         }
         bool ring = closed && painted == null;
@@ -267,6 +296,15 @@ public sealed class Grown
                 float thick = Mathf.Max(round(0f), round(0.5f));
                 if (thick >= 0.03f && Seen(path)) Tube(Enumerable.Range(0, far + 1).Select(k => path[k * last / far]).ToArray(), round, thick > 0.3f ? 5 : 3, (i, _) => look(i * sides / 5, last / 2), null, false);
             });
+            return;
+        }
+        if (Coarser > 0f)
+        {
+            float share = Coarser;
+            int last = path.Count - 1, parts = Less(last, share, 1);
+            Coarser = 0f;
+            Tube(Enumerable.Range(0, parts + 1).Select(k => path[k * last / parts]).ToArray(), round, Less(sides, share, 4), look, swell, capped);
+            Coarser = share;
             return;
         }
         int n = path.Count;

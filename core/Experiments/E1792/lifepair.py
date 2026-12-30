@@ -40,7 +40,7 @@ def one(name,title,mid):
         x,y=P(t['at']);r=t['crown']*K*.8;d.ellipse([x-r,y-r,x+r,y+r],outline='#fff36a',width=4);d.ellipse([x-5,y-5,x+5,y+5],fill='#0c5a18',outline='#fff36a')
     if L:
         for kd,x,y in L['stood']:
-            x,y=P((x,y));r,col={'Hawthorn':(2.2,'#3f6b2a'),'ShelfStump':(2.4,'#c98f55'),'Oak':(4.5,'#2f7a2f')}[kd];d.ellipse([x-r,y-r,x+r,y+r],fill=col)
+            x,y=P((x,y));r,col={'Hawthorn':(2.2,'#3f6b2a'),'ShelfStump':(2.4,'#c98f55'),'Oak':(4.5,'#2f7a2f'),'CinderStones':(2.2,'#222'),'KelpHeap':(2.2,'#5a4a1c'),'BreathingRoots':(1.8,'#7a6a50'),'SmallCaps':(1.6,'#a0402a')}.get(kd,(4,'#2f7a2f'));d.ellipse([x-r,y-r,x+r,y+r],fill=col)
     for w in l['ways']:
         if w['main']:
             q=w['line'][len(w['line'])//2];x,y=P(q);d.text((x,y),w['name'],font=font(16),fill='#111',stroke_width=3,stroke_fill='#fffbe8',anchor='mm')
@@ -49,7 +49,7 @@ def one(name,title,mid):
         for x,y,on,sq in M['trees']:
             a,b=P((x,y));r=21;col='#e01010' if on else '#18c030';d.ellipse([a-r,b-r,a+r,b+r],outline=col,width=6)
             if on:d.line([a-r,b-r,a+r,b+r],fill=col,width=6);d.line([a-r,b+r,a+r,b-r],fill=col,width=6)
-            if sq:d.text((a+r+6,b),'square under the oak',font=font(19),fill='#0a5a14',stroke_width=3,stroke_fill='#fffbe8',anchor='lm')
+            if sq:d.text((a+r+6,b),'square at the old one',font=font(19),fill='#0a5a14',stroke_width=3,stroke_fill='#fffbe8',anchor='lm')
         wet=lambda a,b:(h[np.ix_(np.clip(((y1-np.arange(a,b)/K-fy)/cell).astype(int),0,n-1),np.clip(((np.arange(470)/K+x0-fx)/cell).astype(int),0,n-1))]<=0).mean()
         y=36 if wet(36,186)>wet(S-150,S) else S-150
         d.rectangle([0,y,470,y+150],fill='#fffbe8')

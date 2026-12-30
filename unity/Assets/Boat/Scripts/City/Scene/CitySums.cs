@@ -102,6 +102,8 @@ public sealed class CitySums
         Took(Signs);
     }
 
+    SleeperShown.Laid sleeper;
+
     void Furnish()
     {
         furniture = new CityFurniture();
@@ -192,6 +194,7 @@ public sealed class CitySums
         SquareFlights.Lay(plan, blocks, underfoot);
         if (shape != null) SquareEdges.Lay(plan, blocks, shape.beds.runs, ground);
         GirthRopes.Lay(plan, blocks, ground);
+        sleeper = SleeperShown.Lay(plan, blocks, shape, ground);
         boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
         steps.Ramps(plan, ground);
         Took(Earthworks);
@@ -223,7 +226,7 @@ public sealed class CitySums
         signsLeftOut = CitySigns.SignsLeftOut;
         Took(Signs);
         Begin();
-        furniture = new CityFurniture { squares = squares };
+        furniture = new CityFurniture { squares = squares, flames = sleeper.flames };
         furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         sides = StreetSides.Lay(plan, blocks, underfoot, ground, sea);
         furniture.Beside(plan, sides);
