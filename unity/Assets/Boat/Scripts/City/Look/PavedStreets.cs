@@ -28,7 +28,7 @@ public sealed partial class PavedStreets
     sealed class Piece
     {
         public int order;
-        public bool square, kerbed, bridge;
+        public bool square, kerbed, bridge, slabbed;
         public float half, top = float.NegativeInfinity;
         public Vector2[] line, way;
         public float[] along, level;
@@ -114,6 +114,7 @@ public sealed partial class PavedStreets
         LowWork.For(0, blocks.Count, i => blocks[i].sets = Sets(blocks[i]));
         foreach (var b in blocks)
         {
+            if (b.piece.slabbed) continue;
             Grid(b.sets);
             foreach (var ends in RunOut(b)) Grid(ends);
             if (b.kerb == null) drawnOn[b.piece] = b;
@@ -164,7 +165,7 @@ public sealed partial class PavedStreets
     void Square(CityArea a)
     {
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
-        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, shelf = a.shelf ?? a.form?.Shelf(), form = a.form, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
+        var p = new Piece { square = true, slabbed = SquareFlights.Floors(a), kerbed = true, half = a.radius, top = a.top, shelf = a.shelf ?? a.form?.Shelf(), form = a.form, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
         all.Add(p);
         Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0, 0));
     }

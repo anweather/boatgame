@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The walls of a fresh city's ground that nothing else stood (#1794): where the banks are laid (FreshBanks) and a step people dug is still too steep for grass, because a street, a house or another wall leaves a bank no room, the step is gathered into one upright face and a wall holds it, along the step as far as it is steep. Living rock is left bare.
+// The walls of a fresh city's ground that nothing else stood (#1794): where the banks are laid (FreshBanks) and a step people dug is still too steep for grass, because a street, a house or another wall leaves a bank no room, the step is gathered into one upright face and a wall holds it, along the step as far as it is steep and no farther from a street, a house or a square than people walk (Among): the hill above, dug or not, is the hill's own. Living rock is left bare.
 public sealed class LastWalls
 {
-    public const float Steep = 1.45f, Eases = 0.6f, Uphill = 1.25f, Downhill = 1.5f, WallHolds = 1.3f, OffAWall = 1f, Joins = 2.4f, HouseClear = 0.3f, SquareClear = 0.5f, Least = 1.35f, Shows = 0.75f, Walk = 0.5f, Fine = 0.25f, Dry = 1.7f, Dug = 0.05f, Tallest = SteppedWalls.Highest;
+    public const float Steep = 1.45f, Eases = 0.6f, Uphill = 1.25f, Downhill = 1.5f, WallHolds = 1.3f, OffAWall = 1f, Joins = 2.4f, HouseClear = 0.3f, SquareClear = 0.5f, Least = 1.35f, Shows = 0.75f, Walk = 0.5f, Fine = 0.25f, Dry = 1.7f, Dug = 0.05f, Among = 3f, Tallest = SteppedWalls.Highest;
+    public const string Name = "the last wall";
     public const int Longest = 160, Shortest = 7, Alone = 9, Evened = 4, Beyond = 2;
 
     readonly Levelled level;
@@ -27,7 +28,7 @@ public sealed class LastWalls
 
     static Vector2 Rise(LandField of, Vector2 p) => new(of[p + Vector2.right * Walk] - of[p - Vector2.right * Walk], of[p + Vector2.up * Walk] - of[p - Vector2.up * Walk]);
 
-    bool Asks(Vector2 p) => ground.Holds(p + Vector2.one * 4f) && ground.Holds(p - Vector2.one * 4f) && ground[p] > Dry && Up(p).magnitude is var by && by > Steep && by > Rise(level.before, p).magnitude * 1.1f && !level.InAWall(p, WallHolds) && Clear(p);
+    bool Asks(Vector2 p) => ground.Holds(p + Vector2.one * 4f) && ground.Holds(p - Vector2.one * 4f) && ground[p] > Dry && Up(p).magnitude is var by && by > Steep && by > Rise(level.before, p).magnitude * 1.1f && !level.InAWall(p, WallHolds) && Clear(p) && WhereTheyLive(p);
 
     bool Clear(Vector2 p)
     {
@@ -36,6 +37,8 @@ public sealed class LastWalls
             if ((h.mid - p).sqrMagnitude < 900f && h.Off(p) < HouseClear) return false;
         return !level.courts.Exists(c => c.Off(p) < SquareClear) && !level.corners.Exists(c => c.Off(p) < SquareClear);
     }
+
+    bool WhereTheyLive(Vector2 p) => level.ways.Exists(w => w.Within(p, w.half + Among)) || level.courts.Exists(c => c.Reaches(p, Among)) || level.corners.Exists(c => c.Reaches(p, Among)) || houses.Exists(h => (h.mid - p).sqrMagnitude < 2500f && h.Off(p) < Among);
 
     float Eased(Vector2 p, Vector2 way, float most)
     {
@@ -56,7 +59,7 @@ public sealed class LastWalls
                 var up = Up(p).normalized;
                 p = Steepest(p + new Vector2(up.y, -up.x) * (hand * Walk));
                 if (!Clear(p) || !ground.Holds(p + Vector2.one * 4f) || !ground.Holds(p - Vector2.one * 4f) || ground[p] < Dry || line.Exists(q => (q - p).sqrMagnitude < Walk * Walk * 0.25f)) break;
-                past = Up(p).magnitude > Steep && !level.InAWall(p, WallHolds) ? 0 : past + 1;
+                past = Up(p).magnitude > Steep && !level.InAWall(p, WallHolds) && WhereTheyLive(p) ? 0 : past + 1;
                 if (hand > 0) line.Add(p);
                 else line.Insert(0, p);
             }
@@ -91,7 +94,7 @@ public sealed class LastWalls
             Even(feet);
             for (int k = 1; k < n - 1; k++) mids[k] = (mids[k - 1] + mids[k] * 2f + mids[k + 1]) * 0.25f;
         }
-        var run = new EarthRun { name = "the last wall", street = false, face = false };
+        var run = new EarthRun { name = Name, street = false, face = false };
         float held = 0f;
         for (int k = 0; k < n; k++)
         {

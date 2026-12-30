@@ -52,7 +52,7 @@ public sealed class CityLaid
         today.DoorPaths(plan, blocks, ground);
         var buildings = blocks.StopPaving();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, ground, buildings, today.paths));
-        Console.WriteLine($"{StreetBridges.Lay(plan, blocks, underfoot, ground)} bridges");
+        Console.WriteLine($"{StreetBridges.Lay(plan, blocks, underfoot, ground, paved)} bridges");
         works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks, underfoot.At);

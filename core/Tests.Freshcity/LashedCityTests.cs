@@ -87,6 +87,36 @@ public class LashedCityTests
     }
 
     [Test]
+    public void TheSandEndsWhereTheBeachDoesOnASteepFlank()
+    {
+        const float Grid = 4f;
+        var ground = new MadeGround(City.land.shape, Body.radius * 1.2f, Grid);
+        int points = (int)(Body.radius * 2.2f / Grid), met = 0;
+        float highest = 0f;
+        for (int j = 0; j < points; j++)
+            for (int i = 0; i < points; i++)
+            {
+                var p = new Vector2(i, j) * Grid - Vector2.one * (points / 2 * Grid);
+                foreach (var way in new[] { Vector2.right, Vector2.up, Vector2.one })
+                {
+                    var (dry, wet) = (Edge(ground, p), Edge(ground, p + way * Grid));
+                    if (dry.sand > wet.sand) (dry, wet) = (wet, dry);
+                    if (dry.sand >= 0f || wet.sand <= 0f || wet.high > 0f) continue;
+                    met++;
+                    highest = Mathf.Max(highest, Mathf.Lerp(wet.high, dry.high, wet.sand / (wet.sand - dry.sand)));
+                }
+            }
+        Assert.That(met, Is.GreaterThan(200), "places where the sand ends over the sea");
+        Assert.That(highest, Is.LessThan(IslandShape.BeachBelow), "the sand's highest tooth, in metres");
+    }
+
+    static (float sand, float high) Edge(MadeGround ground, Vector2 p)
+    {
+        MadeLooks.Drawn(ground, p, out _, out var over);
+        return (over.w - MadeLooks.SandShown, ground.Shape(p, out _, out _, out _));
+    }
+
+    [Test]
     public void OnlyThisCityIsLashedAndItsShipsLieAtAFloatingYard()
     {
         Assert.That(LashedGround.Of(CityRecipes.Kept("chalk")), Is.False);
