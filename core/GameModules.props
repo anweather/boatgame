@@ -2074,6 +2074,7 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleWallsWorn.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWard.cs"                             Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleWeight.cs"                           Module="castletown" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleWindlass.cs"                         Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />
@@ -2681,6 +2682,7 @@
     <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionBed.cs"                           Module="life" />
     <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionDays.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionKept.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionLandings.cs"                      Module="life" />
     <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionMoves.cs"                         Module="life" />
     <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionOars.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionRocks.cs"                         Module="life" />
@@ -2991,6 +2993,7 @@
     <GameModuleFile Include="$(Game)City/Game/Towns/TownTalking.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Towns/TownTold.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageDay.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/DayAsked.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageFog.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageLaying.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageRain.cs"                             Module="city" />
@@ -3287,6 +3290,7 @@
     <GameModuleFile Include="$(Game)Between/Shown/Plain/CoalByHand.cs"                    Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/HandsAt.cs"                       Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/HomeSites.cs"                     Module="betweenshown" />
+    <GameModuleFile Include="$(Game)Between/Shown/Plain/LandBetween.cs"                   Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/LooseWays.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/MastByTwo.cs"                     Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/OneMind.cs"                       Module="betweenshown" />

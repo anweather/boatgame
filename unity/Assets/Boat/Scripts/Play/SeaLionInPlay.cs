@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The sea lion on a crew's oars in play (#1782, -sea-lion, off): the machine that keeps the world lets one come where SeaLionDays says so and the raft lies left on the sand, lays her two oars under it, hands SeaLionRule who is where and how loud and what landed near, and tells what it does; every machine draws it from that (SeaLionDrawn), keeps the oar it lies on out of reach, takes the oars off the raft's pins while they lie about, and lays its own player down when it is shoved.
+// The sea lion on a crew's oars in play (#1782, -sea-lion, off): the machine that keeps the world lets one come where SeaLionDays says so and the raft lies left on the sand, lays her two oars under it, hands SeaLionRule who is where and how loud and what landed near, also when it has gone far off itself and left a friend there, and tells what it does; every machine draws it from that (SeaLionDrawn), keeps the oar it lies on out of reach, takes the oars off the raft's pins while they lie about, and lays its own player down when it is shoved.
 public sealed class SeaLionInPlay : MonoBehaviour
 {
     public const float LooksEvery = 1f, TellsAgainEvery = 3f, StillFor = 10f, DownFor = 1.8f, ShovedBy = 3.4f, OnSandFrom = -0.35f, MovedBy = 3f;
@@ -14,7 +14,7 @@ public sealed class SeaLionInPlay : MonoBehaviour
     readonly List<SeaLionHears> crew = new();
     readonly List<SeaLionThing> landed = new();
     readonly Dictionary<int, Vector3> was = new();
-    readonly HashSet<int> flying = new();
+    readonly SeaLionLandings landings = new();
     readonly bool[] lay = new bool[2];
     bool left;
     Boat raft;
@@ -92,11 +92,12 @@ public sealed class SeaLionInPlay : MonoBehaviour
             nextLook = GameClock.Next(LooksEvery);
             Looks(clock);
         }
-        if (rule.said.Here && animals.LionsOn(rule.said.island, out var ground, out var centre))
+        if (rule.said.Here)
         {
-            rule.height = ground.Height;
+            bool raised = On(rule.said.island, out var ground, out var centre);
+            rule.height = raised ? ground.Height : null;
             Hears(centre);
-            if (rule.Step(clock, crew, landed, left)) landed.Clear();
+            if (rule.Step(clock, crew, landed, left && raised)) landed.Clear();
             if (rule.laid) LaysTheOars();
             if (rule.ate >= 0 && things.Find(rule.ate) is { } fish) things.Remove(fish);
         }
@@ -106,6 +107,13 @@ public sealed class SeaLionInPlay : MonoBehaviour
         sent = text;
         nextTell = GameClock.Next(TellsAgainEvery);
         Shared.Send.SeaLionText(text);
+    }
+
+    bool On(long island, out AshoreGround ground, out Vector2 centre)
+    {
+        if (animals.LionsOn(island, out ground, out centre)) return true;
+        centre = SeaLionSaid.CentreOf(island);
+        return false;
     }
 
     void Looks(double clock)
@@ -158,10 +166,9 @@ public sealed class SeaLionInPlay : MonoBehaviour
         if (!any && Sailor.Mine is { } me) One(0, Shared.Me, me.Feet, centre, dt, me.HandRaised, !me.Knocked.Down && !me.Swimming, me.Aboard);
         foreach (var x in things.All)
         {
-            if (x == null || !x.OneHanded || x.State != LooseState.Free || SeaLionOars.Is(x.Id)) continue;
+            if (x == null || !x.OneHanded || SeaLionOars.Is(x.Id)) continue;
             float pace = x.Body != null && !x.Body.isKinematic ? x.Body.linearVelocity.magnitude : 0f;
-            if (pace > 2f) flying.Add(x.Id);
-            else if (pace < 0.8f && (flying.Remove(x.Id) || x.IsFish)) landed.Add(new SeaLionThing { id = x.Id, at = new Vector2(x.transform.position.x, x.transform.position.z) - centre, fish = x.IsFish });
+            if (landings.Lands(x.Id, x.State == LooseState.Thrown, x.State == LooseState.Free, pace, x.IsFish)) landed.Add(new SeaLionThing { id = x.Id, at = new Vector2(x.transform.position.x, x.transform.position.z) - centre, fish = x.IsFish });
         }
     }
 
@@ -200,7 +207,8 @@ public sealed class SeaLionInPlay : MonoBehaviour
     {
         if (raft == null) return;
         var centre = Vector2.zero;
-        bool here = rule.said.Ashore && animals.LionsOn(rule.said.island, out _, out centre);
+        bool here = rule.said.Ashore;
+        if (here) On(rule.said.island, out _, out centre);
         for (int side = -1; side <= 1; side += 2)
         {
             int k = side < 0 ? 0 : 1;

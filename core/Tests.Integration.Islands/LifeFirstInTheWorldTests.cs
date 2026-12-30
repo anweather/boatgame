@@ -46,6 +46,19 @@ public sealed class LifeFirstInTheWorldTests
     }
 
     [Test]
+    public void ACityKeptWithItsStreetsLaidOneWayIsNotReadBackByAGameThatLaysThemAnother()
+    {
+        object given = Given.GetValue(null);
+        string Key(params string[] words)
+        {
+            Given.SetValue(null, words);
+            return IslandsKept.KeyOf(1, 7, now.shape.recipe, SiteGrant.City, new CityOrder { theme = now.plan.theme, name = now.plan.name });
+        }
+        try { Assert.That(Key(CityFloors.Flag), Is.Not.EqualTo(Key()), "both start files of one folder read the same kept city, and a friend walks a few centimetres over the paving or in it"); }
+        finally { Given.SetValue(null, given); }
+    }
+
+    [Test]
     public void ItsFloorItsSignsAndItsPeopleStandAsWell()
     {
         var floors = new FloorsRead(now.plan, now.shape);

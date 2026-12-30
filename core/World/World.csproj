@@ -128,6 +128,7 @@
     <Compile Include="$(Game)Between/Shown/BetweenSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/HomeSites.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/HandsAt.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Between/Shown/Plain/LandBetween.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/OneMind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/ThrowingPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Between/Shown/Plain/LooseWays.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1198,6 +1199,7 @@
     <Compile Include="$(Game)Life/Ashore/AshoreSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SeaLion/SeaLionOars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SeaLion/SeaLionKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionLandings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SeaLion/SeaLionRule.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SeaLion/SeaLionBed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SeaLion/SeaLionDays.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1600,6 +1602,7 @@
     <Compile Include="$(Game)City/Game/VillageRain.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/VillageFog.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/VillageDay.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/DayAsked.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageRoofs.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkWeather.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/WordsLaid.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

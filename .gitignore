@@ -53,3 +53,6 @@ tools/castle-page/build/
 
 # the castle bench's runs (tools/castle-bench)
 tools/castle-bench/build/
+
+# written for a build and taken away after it (Editor/BuiltFromKept)
+unity/Assets/StreamingAssets/built-from.txt*

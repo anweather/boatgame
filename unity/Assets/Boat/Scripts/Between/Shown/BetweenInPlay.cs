@@ -92,14 +92,13 @@ public sealed class BetweenInPlay : MonoBehaviour
         }
         var (s, there) = looking.Result;
         throws = there;
-        ground.plan = IslandPlan.Home(WashUp.Seed);
         if (s.coal) coal = new CoalByHand(things, s.fire, s.beacon);
         if (s.grove) mast = new MastByTwo(things, s.mast + Vector3.up * MastByTwo.Mast.lies, s.along, s.palms, s.nuts, s.crutches);
         hands.May = May;
         hands.Goes = (x, h) => LandCrew.Things is { } world ? loose.Goes(world, x, h) : null;
         seen = gameObject.AddComponent<LooseSeen>();
         seen.Lays(throws);
-        does = new LooseDoes(things, loose, seen, coal, throws, ground.plan.Height);
+        does = new LooseDoes(things, loose, seen, coal, throws, IslandPlan.Home(WashUp.Seed).Height);
         drawn = gameObject.AddComponent<BetweenDrawn>();
         drawn.Lays(s, coal, mast);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "BETWEEN coal {0} from {1} to {2}; mast {3} from {4} to {5}, {6} palms", s.coal, s.fire, s.beacon, s.grove, s.mast, s.crutches, s.palms.Count));

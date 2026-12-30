@@ -78,6 +78,19 @@ public class VillageWeatherTests
     }
 
     [Test]
+    public void AFriendWhoJoinsWithAnotherWeatherLaysTheDayAgainByTheHosts()
+    {
+        PaceSettings mine = PaceSettings.Default, hosts = PaceSettings.Default;
+        hosts.weatherStart += 4000.0;
+        var asked = new DayAsked(Day, 0, mine);
+        Assert.That(asked.Is(Day, 0, mine), Is.True, "it is laid once");
+        Assert.That(asked.Is(Day, 0, hosts), Is.False, "the day stands by the friend's own weather");
+        Assert.That(asked.Is(Day, 1, mine) || asked.Is(Day + 1, 0, mine), Is.False);
+        float[] Rains(PaceSettings pace) => Enumerable.Range(0, 12).SelectMany(day => VillageSky.Of(1, World.HomeCentre, day, TalkSettings.Default, pace).rain.Select(r => r.from + day * 10000f)).ToArray();
+        Assert.That(Rains(mine), Is.Not.EqualTo(Rains(hosts)), "the two weathers rain at the same moments, and nothing would have been seen");
+    }
+
+    [Test]
     public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 2", "homes 5")] string which, [Values(false, true)] bool rains)
     {
         var v = Village(which);

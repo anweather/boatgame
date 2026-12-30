@@ -1,7 +1,7 @@
 using System.Globalization;
 using UnityEngine;
 
-// What a sea lion on a beach is doing (#1782), as the machine that keeps the world says it and every other hears it: what, since when on the world's clock, from where to where and how fast, after whom, how far it was reared then. Where it is at any moment is a sum of these alone (At), so a friend, one who comes late and a save all have the same animal; its text is what is sent and kept. Places are metres from the island's middle.
+// What a sea lion on a beach is doing (#1782), as the machine that keeps the world says it and every other hears it: what, since when on the world's clock, from where to where and how fast, after whom, how far it was reared then. Where it is at any moment is a sum of these alone (At), so a friend, one who comes late and a save all have the same animal; its text is what is sent and kept. Places are metres from the island's middle, which the island's own number says (CentreOf), so a host who has sailed away still knows where on the sea they are.
 public enum SeaLionDoes { Away, Watches, Comes, Sleeps, Wakes, Chases, Shoves, Blows, Returns, Sniffs, Eats, Leaves }
 
 public struct SeaLionSaid
@@ -18,6 +18,8 @@ public struct SeaLionSaid
 
     public bool Here => does != SeaLionDoes.Away;
     public bool Ashore => does is not (SeaLionDoes.Away or SeaLionDoes.Watches);
+
+    public static Vector2 CentreOf(long island) => new((int)(island >> 32), unchecked((int)island));
 
     float Along(double clock) => Mathf.Min((float)System.Math.Max(0.0, clock - since) * pace, (to - from).magnitude);
 

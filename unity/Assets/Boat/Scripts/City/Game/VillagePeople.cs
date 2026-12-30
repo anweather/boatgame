@@ -51,7 +51,7 @@ public class VillagePeople : MonoBehaviour
         public PersonActing acting;
         public IReadOnlyDictionary<string, PersonFrame> frames;
         public PeopleRows rows => files.rows;
-        public int day, stamp;
+        public int day;
         public string took;
         public StormOverHome greatStorm;
         public List<LivePost> stools;
@@ -80,6 +80,7 @@ public class VillagePeople : MonoBehaviour
 
     Made made;
     Task<Made> making;
+    DayAsked laidFor;
     VillageCrowd drawn;
     readonly Dictionary<int, VillagerShown> bodiesNear = new();
     readonly List<LiveNow> now = new();
@@ -251,6 +252,7 @@ public class VillagePeople : MonoBehaviour
         bool talks = Talks, home = IsHome, keeps = KeepsAnimals;
         var acts = Acts;
         var pace = Pace.Settings;
+        laidFor = new DayAsked(day, stamp, pace);
         var storm = due;
         bool weather = VillageDay.On && Weathers;
         var place = World.Of(own ? made.alive.middle : Middle);
@@ -282,9 +284,9 @@ public class VillagePeople : MonoBehaviour
             {
                 var known = own ? was.frames : PersonFrame.Read(frames);
                 var again = Living(world, was.rows, known, day, sky, names, storm);
-                return Packed(undrawn, wet, Through(Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, frames = known, acting = new PersonActing(was.files.moves), bakes = Baked(own || acts == null ? was.bakes : new(), again, was.files.moves, acts), day = day, stamp = stamp }))));
+                return Packed(undrawn, wet, Through(Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, frames = known, acting = new PersonActing(was.files.moves), bakes = Baked(own || acts == null ? was.bakes : new(), again, was.files.moves, acts), day = day }))));
             }
-            var o = new Made { files = files.Result, frames = PersonFrame.Read(frames), bakes = new(), day = day, stamp = stamp, greatStorm = great };
+            var o = new Made { files = files.Result, frames = PersonFrame.Read(frames), bakes = new(), day = day, greatStorm = great };
             o.acting = new PersonActing(o.files.moves);
             o.alive = Living(world, o.rows, o.frames, day, sky, names, storm);
             double alive = GameClock.WorkerSeconds;
@@ -501,7 +503,7 @@ public class VillagePeople : MonoBehaviour
         using var cost = Cost.Of("VillagePeople.Update");
         double world = GameClock.World;
         int day = Day(world);
-        if (making == null && (made == null || made.day != day || made.stamp != Stamp || made.greatStorm != StormHere)) Begin(day);
+        if (making == null && (made == null || !laidFor.Is(day, Stamp, Pace.Settings) || made.greatStorm != StormHere)) Begin(day);
         if (making is { IsCompleted: true })
         {
             if (making.Exception != null)

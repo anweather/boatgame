@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The castle town's drawbridges in the sailing world (#1824): what they do the rule says (CastleBridges). One looks at the windlass's bars inside a gate and holds them with the hands; while they are held they turn, the leaf rises or comes down on its chains, and let go it stays. The machine that keeps the world decides and tells the others; a hand counts as nothing while somebody of the crew or of the town stands on the leaf, asked where the hand is, for only there the town stands. The state is in the save (Shared.Bridges). The leaf is solid as it lies or stands.
+// The castle town's drawbridges in the sailing world (#1824): what they do the rule says (CastleBridges). One looks at the windlass's bars inside a gate and holds them with the hands; while they are held they turn, the leaf rises or comes down on its chains, and let go it stays. The machine that keeps the world decides and tells the others; a hand waits while somebody of the crew or of the town stands on the leaf, asked where the hand is, for only there the town stands (CastleWindlass). The state is in the save (Shared.Bridges). The leaf is solid as it lies or stands.
 public sealed class CastleBridgesInPlay : MonoBehaviour
 {
-    public const float LooksAtIt = 0.8f, Reaches = 1.9f, HoldsFor = 600f, TellsMoving = 0.12f, TellsRest = 5f, SaysEvery = 0.5f, ClicksEvery = 0.05f, LeafThick = 0.22f, LeafHalf = 2.15f;
+    public const float LooksAtIt = 0.8f, Reaches = 1.9f, HoldsFor = 600f, ClicksEvery = 0.05f, LeafThick = 0.22f, LeafHalf = 2.15f;
 
     sealed class Gate
     {
@@ -17,13 +17,13 @@ public sealed class CastleBridgesInPlay : MonoBehaviour
         public bool moved;
     }
 
-    readonly Dictionary<int, (int gate, int hands, double at)> asked = new();
+    readonly CastleWindlass crew = new();
     CastleBridges rule;
     Gate[] gates;
     Transform laidOn;
     int[] hands;
     int mine = -1, held, saidGate = -1, saidHands;
-    float nextTell, nextSay;
+    float nextSay;
     bool pointed;
     string arrived;
 
@@ -40,7 +40,7 @@ public sealed class CastleBridgesInPlay : MonoBehaviour
         hands = new int[rule.all.Length];
         Shared.Bridges.text = () => rule.Text(false);
         Shared.Bridges.told = text => arrived = text;
-        Shared.Bridges.asked = (who, gate, many) => asked[who] = (gate, Mathf.Clamp(many, 0, 2), GameClock.RealSeconds);
+        Shared.Bridges.asked = (who, gate, many) => crew.Hears(who, gate, many, GameClock.RealSeconds);
     }
 
     void OnDestroy()
@@ -145,9 +145,9 @@ public sealed class CastleBridgesInPlay : MonoBehaviour
         if (s != null && gates != null && held > was && mine >= 0) s.Touch(gates[mine].crank.on, gates[mine].crank.on.InverseTransformPoint(Grip(gates[mine])), HoldsFor);
         if (s != null && gates != null && was > 0 && held == 0 && before >= 0) s.Touch(gates[before].crank.on, Vector3.zero, 0f);
         if (!Shared.Crew) return;
-        int counts = held > 0 && !Somebody(mine) ? held : 0;
-        if (mine == saidGate && counts == saidHands && !(counts > 0 && GameClock.Reached(nextSay))) return;
-        (saidGate, saidHands, nextSay) = (mine, counts, GameClock.Next(SaysEvery));
+        int counts = CastleWindlass.Says(held, held > 0 && Somebody(mine));
+        if (mine == saidGate && counts == saidHands && !(counts != 0 && GameClock.Reached(nextSay))) return;
+        (saidGate, saidHands, nextSay) = (mine, counts, GameClock.Next((float)CastleWindlass.SaysEvery));
         Shared.Send.BridgeHand(mine, counts);
     }
 
@@ -181,12 +181,9 @@ public sealed class CastleBridgesInPlay : MonoBehaviour
         System.Array.Clear(hands, 0, hands.Length);
         if (mine >= 0) hands[mine] += held;
         double now = GameClock.RealSeconds;
-        foreach (var (gate, many, at) in asked.Values)
-            if (gate >= 0 && gate < hands.Length && now - at < SaysEvery * 4f) hands[gate] += many;
-        int version = rule.Version;
-        rule.Step(GameClock.World, GameClock.Step, hands, Somebody);
-        if (!Shared.Together || version == rule.Version && !GameClock.Reached(nextTell)) return;
-        nextTell = GameClock.Next(rule.Busy ? TellsMoving : TellsRest);
+        crew.Into(hands, now);
+        rule.Step(GameClock.World, GameClock.Step, hands, g => Somebody(g) || crew.Waits(g, now));
+        if (!Shared.Together || !rule.ToTell(now)) return;
         Shared.Send.BridgesText(rule.Text());
     }
 
