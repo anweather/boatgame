@@ -102,8 +102,18 @@ async function beach() {
   await shots('6-whole', ann, ben);
   await takesHer(ann);
   await until(ben, () => window.walk.voyage.touched, null, 8000);
+  await wait(4000);
+  await ben.evaluate(() => {
+    const { state, voyage: v, body } = window.walk;
+    Object.assign(state, { yaw: Math.atan2(v.pose.at[0] - body.at[0], v.pose.at[2] - body.at[2]), pitch: -0.1 });
+  });
+  await looks(ann, Math.PI * 0.8, -0.1);
+  await wait(700);
+  await shots('7-waits', ann, ben);
+  holds('she has the oar, and the raft waits for him', await ann.evaluate(() => window.walk.voyage.works && window.walk.voyage.tied && window.walk.voyage.castsAt > 0));
   await ben.evaluate(() => window.walk.voyage.boards(window.walk.voyage.pose.out([-0.4, 0.02, 0.3]), [-0.4, 0.02, 0.3]));
   holds('both are on one raft', await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000) && await until(ben, () => window.walk.voyage.mates().length === 1));
+  holds('and leaves as he steps on', await until(ann, () => !window.walk.voyage.tied && window.walk.voyage.sheeted, null, 5000));
   await looks(ann, 0.1, -0.1);
   await looks(ben, Math.PI, -0.2);
   await wait(1500);

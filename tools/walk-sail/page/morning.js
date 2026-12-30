@@ -435,6 +435,9 @@ export class Morning {
     if (voyage.works) watched.did('oar');
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
     this.signAt = null;
+    if (this.afoot && !this.home && !this.met) return void this.ring.on(this.boardsAt(), 'steps');
+    const waits = voyage.castsAt ? voyage.ashore()[0] : null;
+    if (waits) return void this.ring.on(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended) && this.kept(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended)), 'hand');
     const calls = voyage.pulls ? null : voyage.calling(), over = calls && this.screen([calls.at[0], calls.at[1] + 1.75, calls.at[2]], Mended);
     if (over) {
       this.signAt = this.kept(over);
@@ -445,6 +448,13 @@ export class Morning {
     const row_ = this.mastless, spots = row_ ? Oars : [Grip], middle = [innerWidth / 2, innerHeight / 2], near = spots.map((p) => this.screen(pose.out(p), Mended)).filter(Boolean).sort((a, b) => Math.hypot(a[0] - middle[0], a[1] - middle[1]) - Math.hypot(b[0] - middle[0], b[1] - middle[1]))[0];
     this.signAt = near && Mended ? this.kept(near) : near;
     this.ring.on(this.signAt, row_ ? 'oars' : 'tiller');
+  }
+
+  boardsAt() {
+    const { voyage: { pose } } = this, [x, , z] = pose.in(this.body.at), far = Math.hypot(x, z);
+    if (far > 40) return null;
+    const at = this.screen(pose.out([Math.max(-0.9, Math.min(0.9, x)), 0.2, Math.max(-1.6, Math.min(1.6, z))]), Mended);
+    return at && this.kept(at);
   }
 
   turnsToHer(dt) {
@@ -465,7 +475,7 @@ export class Morning {
 
   kept([x, y]) {
     const rim = 46;
-    return [Math.max(rim, Math.min(innerWidth - rim, x)), Math.max(rim, Math.min(innerHeight - rim, y))];
+    return [Math.max(rim, Math.min(innerWidth - rim, x)), Math.max(rim + 38, Math.min(innerHeight - rim, y))];
   }
 
   takes() {

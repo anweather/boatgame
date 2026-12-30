@@ -13,7 +13,7 @@ import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands } from 
 import { Morning } from './morning.js';
 import { Crew$, Deck$, HerWord$, Which$ } from './crew.js';
 
-const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, HoldsOut = 6, PullsFor = 8, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, HoldsOut = 6, PullsFor = 8, WaitsFor = 45, WaitsNear = 60, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -52,7 +52,7 @@ export class Voyage {
   constructor(page) {
     Object.assign(this, {
       page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(), heard: new Heard(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
-      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, holdsOut: 0, pullsTill: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
+      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, holdsOut: 0, pullsTill: 0, castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
   }
@@ -260,6 +260,7 @@ export class Voyage {
     this.fleets(dt);
     this.counts();
     if (this.seeks) this.finds();
+    this.waitsForThem();
     if (this.on === 'raft' && this.clock - this.boarded < 4 && this.mates().length >= Most) this.falls(1, 0);
     this.morning?.step(this.real);
   }
@@ -677,8 +678,8 @@ export class Voyage {
     if (this.crew.Hands() >= 2) return this.says('Somebody has the oar, and somebody the rope.', 4), true;
     const other = this.crew.Hands() === 1;
     Object.assign(this, { works: true, how: AtTheOar, told_: -9 });
-    if (this.tied) this.worker.postMessage({ castOff: true });
-    this.sheeted = this.sailed = !this.morning?.mastless;
+    if (this.tied && this.ashore().length) Object.assign(this, { castsAt: this.clock + WaitsFor, beckonsAt: 0, sheeted: false });
+    else this.casts();
     this.coached = this.clock + 14;
     Object.assign(this.page.state, { yaw: this.pose.yaw, pitch: 0.02, stick: null });
     const { touch } = this.page;
@@ -687,9 +688,27 @@ export class Voyage {
     return true;
   }
 
+  ashore() {
+    return this.pose ? [...this.page.together.friends.values()].filter((f) => f.said && !f.said.on && f.at && Math.hypot(f.at[0] - this.pose.at[0], f.at[2] - this.pose.at[2]) < WaitsNear) : [];
+  }
+
+  casts() {
+    this.castsAt = 0;
+    if (this.tied) this.worker.postMessage({ castOff: true });
+    this.sheeted = this.sailed = !this.morning?.mastless;
+  }
+
+  waitsForThem() {
+    if (!this.castsAt) return;
+    if (this.clock > this.castsAt || !this.ashore().length) return this.casts();
+    if (this.clock < this.beckonsAt) return;
+    this.beckonsAt = this.clock + Beckons;
+    this.page.state.waves++;
+  }
+
   stops() {
     if (!this.works) return;
-    Object.assign(this, { works: false, how: Stands, told_: -9 });
+    Object.assign(this, { castsAt: 0, works: false, how: Stands, told_: -9 });
     this.thumbs.oar = this.thumbs.sheet = null;
   }
 
