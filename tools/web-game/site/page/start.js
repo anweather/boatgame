@@ -1,11 +1,13 @@
-// The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), and the question at the end of the crossing. The picture of the place comes in behind the first screen and waits for the tap.
+// The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), the question at the end of the crossing, and what is told of a visit to whoever makes the game (told.js, went.js). The picture of the place comes in behind the first screen and waits for the tap.
 import './files.js';
 import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
-import { told } from './told.js';
+import { hearing, leaves as tellsOf, told } from './told.js';
+import { stagesIn, Went } from './went.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, AsksAfter = 45, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
-const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map() };
+const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null };
+const Ended = { full: 'This party is full: eight can be in it.', gone: 'That party is over. Begin one of your own.', shut: 'This link is shut. You can begin a party of your own.', out: 'You were put out of this party. You can begin one of your own.' };
 
 function stored(store, name, value) {
   try {
@@ -14,6 +16,17 @@ function stored(store, name, value) {
     else store.setItem(name, value);
   } catch {}
   return null;
+}
+
+function outOf(code) {
+  const all = (stored(localStorage, 'out') ?? '').split(' ').filter(Boolean);
+  if (code && !all.includes(code)) stored(localStorage, 'out', [...all, code].slice(-20).join(' '));
+  return all;
+}
+
+function isOver(why) {
+  Object.assign(one, { why, over: true, looked: true, code: null });
+  history.replaceState(null, '', base);
 }
 
 const ownWord = wordFor([]), named = () => cleaned(stored(localStorage, 'name')) || ownWord, askedName = () => stored(localStorage, 'name') !== null;
@@ -49,6 +62,7 @@ async function connects() {
       window.partyLine = { party: one.code, socket: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, make: `${base}party` };
       await comes(root.dataset.room);
       window.partyLine?.onState?.(lines);
+      window.partyLine?.onDoor?.(() => one.inside && listed());
     }
     one.room = await window.claude.use('room');
     if (!one.room) return false;
@@ -64,15 +78,27 @@ async function connects() {
 
 function refused(e) {
   one.room = null;
-  one.full = /full/.test(e?.message);
-  one.over = /gone|refused/.test(e?.message);
+  const why = { full: 'full', gone: 'gone', refused: 'gone', shut: 'shut', out: 'out' }[e?.message];
+  one.full = why === 'full';
   one.looked = true;
   one.members = [];
-  if (one.over) one.code = null;
+  if (why === 'out' && one.code) {
+    outOf(one.code);
+    if (one.inside || one.going) return putAway();
+  }
   if (one.inside) return news('The others cannot be reached any more. You can bring them again.');
-  if (one.over) history.replaceState(null, '', base);
+  if (why && !one.full) isOver(why);
   aims();
   draws();
+}
+
+function putAway() {
+  if (one.isAway) return;
+  one.isAway = true;
+  tells();
+  one.inside = false;
+  stored(sessionStorage, 'was', null);
+  location.reload();
 }
 
 function lines(state) {
@@ -93,7 +119,7 @@ function hears(peers) {
       else news(`${m.name} is here.`);
       one.left.delete(m.peer);
     }
-    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) one.left.set(m.peer, setTimeout(() => (one.left.delete(m.peer), news(`${m.name} has gone.`)), 8000));
+    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) one.left.set(m.peer, setTimeout(() => (one.left.delete(m.peer), one.sent.has(m.peer) || news(`${m.name} has gone.`)), 8000));
   }
   if (!one.inside) aims();
   draws();
@@ -104,7 +130,7 @@ function draws() {
   if (one.inside) return void listed();
   const { members, code } = one, saved = kept();
   if (one.going) return;
-  const joins = members.length > 0, line = one.full ? 'This party is full: eight can be in it.' : one.over ? 'That party is over. Begin one of your own.' : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
+  const joins = members.length > 0, line = one.full ? Ended.full : one.over ? Ended[one.why] : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
   if ($('first-line').textContent !== line) $('first-line').textContent = line;
   $('go').hidden = !one.full && (!!code && !joins && !saved && !one.heard && !one.looked);
   $('go').textContent = one.full ? 'Try again' : joins ? 'Join' : saved ? 'Carry on' : 'Begin';
@@ -156,6 +182,8 @@ async function goes() {
   if ($('first-name').classList.contains('on')) takesName($('name').value);
   document.activeElement?.blur?.();
   one.going = true;
+  one.again = kept()?.went ?? null;
+  if (root.dataset.room) hearing(base).then((v) => (one.hears = v));
   wakeful();
   if (!one.code && root.dataset.room) await Promise.race([begins(), wait(1500)]);
   $('go').disabled = true;
@@ -216,7 +244,32 @@ function enters() {
   setTimeout(() => ($('first').hidden = true), 800);
   says();
   setInterval(says, 300);
+  setTimeout(() => setInterval(watches, 500), 1000);
   draws();
+}
+
+function watches() {
+  if (!one.hears || !one.inside) return;
+  if (!one.went) {
+    one.went = new Went({ phone: touch, kept: one.again });
+    const frame = (now) => {
+      requestAnimationFrame(frame);
+      if (window.walk.state.walking && !document.hidden) one.went.frame(now);
+      else one.went.rests();
+    };
+    requestAnimationFrame(frame);
+  }
+  if (window.walk.state.walking) one.went.sees(stagesIn(window.walk), one.members.length > 0);
+}
+
+function tells() {
+  const message = one.went?.tells();
+  if (message) tellsOf(message, base);
+}
+
+function away() {
+  tells();
+  keeps();
 }
 
 async function begins() {
@@ -244,7 +297,7 @@ function keeps() {
   const { key, voyage, body, state } = window.walk;
   if (!one.inside || !state.walking || !body) return;
   const row = voyage?.row, on = voyage?.on === 'raft', { morning } = voyage ?? {};
-  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null }));
+  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null }));
 }
 
 function counts() {
@@ -254,7 +307,13 @@ function counts() {
 }
 
 function listed() {
-  const { walk } = window, own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks;
+  const { walk } = window, own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks, line = window.partyLine, makes = !!one.room && !!line?.makes, shut = !!one.room && !!line?.shut;
+  const drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut]);
+  if (drawn === one.drawn) return;
+  one.drawn = drawn;
+  $('door-row').hidden = !makes;
+  $('door').textContent = shut ? 'Open the link again' : 'Shut the link';
+  $('bring').disabled = shut;
   list.replaceChildren(...[own, ...one.members].map((m) => {
     const li = document.createElement('li'), dot = document.createElement('i'), said = document.createElement('span'), where = document.createElement('em');
     dot.style.setProperty('--mark', marks[m.who]);
@@ -263,11 +322,25 @@ function listed() {
     said.append(where);
     li.append(dot, said);
     if (m !== own && KeyOf[m.at] !== walk.key && !(m.at === 'sea' && walk.voyage?.on)) li.append(Object.assign(document.createElement('button'), { textContent: 'Go to them', onclick: () => follows(m) }));
+    if (m !== own && makes) li.append(Object.assign(document.createElement('button'), { textContent: one.asksOut === m.peer ? 'Yes, put out' : 'Put out', onclick: () => putsOut(m) }));
     return li;
   }));
-  $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.length ? '' : 'Nobody else is here yet.';
+  $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.some((m) => m.peer === one.asksOut) ? `Put ${one.members.find((m) => m.peer === one.asksOut).name} out? They cannot come back by this link, and it is shut for others too.` : shut ? 'The link is shut: nobody new can come by it.' : one.members.length ? '' : 'Nobody else is here yet.';
   const row = $('places-row'), at = walk.key, to = at === 'the-cay' || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
   row.replaceChildren(...to.map((k) => Object.assign(document.createElement('button'), { textContent: k === 'near-village' ? 'Sail on, a day and a night' : 'Back to the Home Village', onclick: () => travels(k) })));
+}
+
+function putsOut(m) {
+  if (one.asksOut !== m.peer) one.asksOut = m.peer;
+  else {
+    one.asksOut = '';
+    if (!window.partyLine.putsOut(m.peer)) news('The line is lost just now. Try again in a moment.');
+    else {
+      one.sent.add(m.peer);
+      news(`${m.name} is put out, and the link is shut.`);
+    }
+  }
+  listed();
 }
 
 async function travels(key, friend = null) {
@@ -346,7 +419,10 @@ function asks(now = false) {
   if (!now && performance.now() - one.village < AsksAfter * 1000 && !window.walk.voyage?.morning?.done) return;
   if (!now && (stored(sessionStorage, 'asked') || $('party').classList.contains('on') || $('naming').classList.contains('on'))) return;
   one.asked = true;
+  if (!now) one.went?.reaches('asked');
   stored(sessionStorage, 'asked', '1');
+  $('ask-note').textContent = one.hears ? 'This goes to the person who makes the game.' : 'It is kept on this device and goes nowhere.';
+  $('ask-send').textContent = one.hears ? 'Send it' : 'Keep it';
   shown('party', false);
   shown('ask', true);
 }
@@ -359,11 +435,18 @@ function lists() {
     b.addEventListener('click', () => [...$('faces').children].forEach((o) => o.setAttribute('aria-pressed', String(o === b))));
     $('faces').append(b);
   }
-  $('ask').addEventListener('submit', (e) => {
+  $('ask').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const face = [...$('faces').children].find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('aria-label') ?? null, words = $('ask-words').value.trim();
-    if (face || words) news(told({ face, words, minutes: Math.round((performance.now() - one.began) / 6000) / 10, party: one.members.length + 1 }) ? 'Kept, on this device. Thank you.' : 'This device keeps nothing, so it could not be kept.');
+    const face = [...$('faces').children].find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('aria-label') ?? null, words = $('ask-words').value.trim(), { hears, went } = one;
+    if (face || words) {
+      $('ask-send').disabled = true;
+      const kept = await told({ face, words, where: whereOf(window.walk.key, window.walk.voyage?.on), after: went?.at, minutes: went?.minutes ?? Math.floor((performance.now() - one.began) / 60000), people: one.members.length + 1, phone: touch }, hears ? base : null);
+      $('ask-send').disabled = false;
+      if (!kept && hears) return void ($('ask-note').textContent = 'That did not arrive. Try again in a minute.');
+      news(hears ? 'It is sent. Thank you.' : kept ? 'Kept, on this device. Thank you.' : 'This device keeps nothing, so it could not be kept.');
+    }
     $('ask-words').value = '';
+    for (const b of $('faces').children) b.setAttribute('aria-pressed', 'false');
     document.activeElement?.blur?.();
     shown('ask', false);
   });
@@ -399,7 +482,7 @@ function phoned() {
   }, true);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      keeps();
+      away();
       for (const s of sounds) if (s.state === 'running') s.suspend().catch(() => {});
       window.walk?.state.keys.clear();
       return;
@@ -407,7 +490,7 @@ function phoned() {
     hearsAgain();
     if (one.going) wakeful();
   });
-  addEventListener('pagehide', keeps);
+  addEventListener('pagehide', away);
 }
 
 async function loads() {
@@ -444,6 +527,7 @@ $('go').addEventListener('click', goes);
 $('name').addEventListener('keydown', (e) => e.key === 'Enter' && goes());
 $('people').addEventListener('click', () => {
   if (document.pointerLockElement) document.exitPointerLock();
+  one.asksOut = '';
   listed();
   shown('panel', false);
   shown('ask', false);
@@ -460,7 +544,9 @@ $('naming').addEventListener('submit', (e) => {
 });
 $('naming-shut').addEventListener('click', () => shown('naming', false));
 $('leave').addEventListener('click', leaves);
+$('door').addEventListener('click', () => window.partyLine.shuts(!window.partyLine.shut) || news('The line is lost just now. Try again in a moment.'));
 setInterval(() => window.walkSite.company(), 500);
+if (one.code && outOf().includes(one.code)) isOver('out');
 if (lacks()) plain('This phone or browser cannot draw the game: it needs WebGL2. A newer one can.');
 else {
   one.main = loads();

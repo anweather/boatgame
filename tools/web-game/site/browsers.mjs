@@ -7,10 +7,10 @@ import { served } from './serve.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright');
 
-async function roomed({ late = 5, more = 10, limits } = {}) {
+async function roomed({ late = 5, more = 10, limits, heard = null } = {}) {
   const found = [join(here, '..'), join(here, 'build/tools/web-game')].map((d) => join(d, 'server')).find((d) => existsSync(join(d, 'node_modules/ws')));
   if (!found) throw new Error('no room server: put web-game/server here (or its branch into build/) and run npm ci in it');
-  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), room = new RoomServer({ limits }), port = await room.opens(0), road = await laid(port, { late, more });
+  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), room = new RoomServer({ limits, heard }), port = await room.opens(0), road = await laid(port, { late, more });
   return { room, port, road };
 }
 
