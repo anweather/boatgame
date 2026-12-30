@@ -57,11 +57,11 @@ public sealed class RockMassesTests
             for (int side = 0; side < 2; side++)
             {
                 var way = side == 0 ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 0f, 1f);
-                var was = masses.At(p.x, p.y, p.z, false);
+                var was = masses.At(p.x, p.y, p.z, new MassesKept());
                 for (float along = 0.25f; along < 8f; along += 0.25f)
                 {
                     var q = p + way * along;
-                    var now = masses.At(q.x, q.y, q.z, false);
+                    var now = masses.At(q.x, q.y, q.z, new MassesKept());
                     if (now.Same(was))
                     {
                         was = now;
@@ -87,7 +87,7 @@ public sealed class RockMassesTests
         for (float x = 0f; x < 260f; x += 1.3f)
             for (float y = 0f; y < 70f; y += 1.3f)
             {
-                var m = masses.At(x, y, 40f, false);
+                var m = masses.At(x, y, 40f, new MassesKept());
                 var key = (m.great.own, m.split ? m.lesser.own : 0u);
                 many[key] = many.TryGetValue(key, out int n) ? n + 1 : 1;
             }
@@ -100,12 +100,14 @@ public sealed class RockMassesTests
     public void NoFrontStandsFartherBackThanThereIsRock(string page)
     {
         var masses = Of(page).masses;
+        var kept = new MassesKept();
         foreach (var p in Places())
         {
-            var at = masses.At(p.x, p.y, p.z, false);
+            var at = masses.At(p.x, p.y, p.z, new MassesKept());
             Assert.That(masses.StandsBack(at), Is.InRange(0f, StoneLayers.Farthest));
             Assert.That(masses.Over(at), Is.InRange(0f, 1.6f * Mathf.Max(masses.Great.y, 20f)));
-            Assert.That(masses.At(p.x, p.y, p.z, false).Same(at), Is.True);
+            Assert.That(masses.At(p.x, p.y, p.z, kept).Same(at), Is.True);
+            Assert.That(masses.StandsBack(masses.At(p.x, p.y, p.z, kept)), Is.EqualTo(masses.StandsBack(at)));
         }
     }
 

@@ -170,10 +170,24 @@ public sealed class StoneLayers
         return new LayerHere(lower, up, to - from, here.soft, tall, tall);
     }
 
-    LayerHere Lying(float level)
+    internal LayerHere Lying(float level, ref (bool known, float from, float to, LayerHere here) last)
+    {
+        if (!last.known || level < last.from || level >= last.to)
+        {
+            var here = Lying(level, out float from, out float to);
+            last = (true, from, to, here);
+            return here;
+        }
+        var bed = last.here;
+        return new LayerHere(bed.layer, level - last.from, bed.thick, bed.soft, bed.stone, bed.top);
+    }
+
+    LayerHere Lying(float level) => Lying(level, out _, out _);
+
+    LayerHere Lying(float level, out float from, out float to)
     {
         int k = Mathf.FloorToInt(level / thick);
-        float from = Edge(k), to = Edge(k + 1);
+        (from, to) = (Edge(k), Edge(k + 1));
         if (level < from) (k, from, to) = (k - 1, Edge(k - 1), from);
         else if (level >= to) (k, from, to) = (k + 1, to, Edge(k + 2));
         float tall = to - from, soft = Mathf.Min(SoftMost * tall, (page.softLeast + (page.softMost - page.softLeast) * High(Hash(k, seed, EdgeSalt))) * size);
@@ -351,7 +365,7 @@ public sealed class StoneLayers
 
     public float Brow(float x, float z, float under)
     {
-        if (page.brow <= 0f) return 0f;
+        if (page.brow <= 0f || under >= page.brow + 0.01f) return 0f;
         float tall = page.brow * Mathf.Clamp01(0.45f + 0.6f * Noise(x / 26f, z / 26f, ProudSalt + 1) + 0.35f * Noise(x / 7f, z / 7f, ProudSalt + 2)) + 0.01f, near = Mathf.Clamp01(1f - under / tall);
         return BrowBack * tall / page.brow * near * near;
     }

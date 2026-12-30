@@ -105,7 +105,7 @@ public sealed class LayerPage
         breaks = LayerBreak.Masses, wide = 15f, standing = 1f, nose = 4.5f, noseWide = 33f, gully = 5f, gullyWide = 0.16f, notch = 0.9f, brow = 3f,
         stripes = 0.16f, runs = 0.85f, threads = 1f, birds = 0f, plants = 1.5f,
         colour = new Vector3(0.118f, 0.108f, 0.096f), softColour = new Vector3(0.13f, 0.075f, 0.05f), own = 0.8f,
-        masses = new RockMasses { wide = 25f, deep = 21f, tall = 14f, lean = 0.42f, leanAside = -0.36f, lesser = 0.31f, split = 0.46f, unlike = 0.55f, stands = 4.4f, standsLess = 1.1f, turned = 0.24f, tipped = 0.3f, upright = 0.75f },
+        masses = new RockMasses { wide = 25f, deep = 21f, tall = 14f, lean = 0.42f, leanAside = -0.36f, lesser = 0.31f, split = 0.46f, unlike = 0.55f, slack = 2.4f, stands = 4.4f, standsLess = 1.1f, turned = 0.24f, tipped = 0.3f, upright = 0.75f },
     };
 
     public static readonly LayerPage SandstoneBeds = new()
@@ -116,7 +116,7 @@ public sealed class LayerPage
         breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 4f, noseWide = 29f, gully = 4f, gullyWide = 0.14f, notch = 1f,
         lineWide = 1f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.6f,
         colour = new Vector3(0.36f, 0.215f, 0.125f), softColour = new Vector3(0.2f, 0.115f, 0.07f), own = 0.85f,
-        masses = new RockMasses { bedded = true, wide = 24f, deep = 19f, tall = 21f, lean = 0.3f, leanAside = -0.34f, lesser = 0.5f, split = 1f, unlike = 0.4f, stands = 3f, standsLess = 1.9f, turned = 0.13f, tipped = 0.1f, upright = 0.85f },
+        masses = new RockMasses { bedded = true, wide = 24f, deep = 19f, tall = 21f, lean = 0.3f, leanAside = -0.34f, lesser = 0.5f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 3f, standsLess = 1.9f, turned = 0.13f, tipped = 0.1f, upright = 0.85f },
     };
 
     public static readonly LayerPage GraniteLumps = new()
@@ -146,7 +146,7 @@ public sealed class LayerPage
         breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 5f, noseWide = 26f, gully = 6f, gullyWide = 0.2f, notch = 0.5f, brow = 3f,
         stripes = 0.12f, runs = 0.7f, threads = 0f, birds = 0.2f, plants = 0.8f,
         colour = new Vector3(0.2f, 0.165f, 0.13f), softColour = new Vector3(0.24f, 0.13f, 0.065f), own = 0.8f,
-        masses = new RockMasses { wide = 19f, deep = 17f, tall = 24f, lean = 0.36f, leanAside = -0.5f, lesser = 0.36f, split = 0.36f, unlike = 0.55f, stands = 4f, standsLess = 1.1f, slack = 2.4f, turned = 0.26f, tipped = 0.2f, upright = 0.6f },
+        masses = new RockMasses { wide = 19f, deep = 17f, tall = 24f, lean = 0.36f, leanAside = -0.5f, lesser = 0.36f, split = 0.36f, unlike = 0.55f, stands = 4f, standsLess = 1.1f, slack = 2.8f, turned = 0.26f, tipped = 0.2f, upright = 0.6f },
     };
 
     public static readonly LayerPage GeodeMasses = new()

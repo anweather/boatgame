@@ -1,4 +1,4 @@
-// Rock broken as rock breaks, no columns (-no-columns, 618; LayerPage.masses): a wall is a few great masses parted by cracks that lean, two ways against each other and never upright, over beds tilted one way; some masses are split again into lesser blocks and some are whole, so the gaps are very unlike; each mass stands back by its own measure and its face is turned and tipped by its own, so one hangs and its neighbour leans; the top of each is a ledge. A mass is the place nearest one of the seeds strewn in the cracks' own slanting frame, some seeds stronger than others. Sums of whole-number hashes, + - x / and square roots alone (StoneLayers.Hash), so every machine has the same rock; Shaders/RockMasses.hlsl counts by the same functions (RockMassesTests). Metres round the island's middle, height over the sea.
+// Rock broken as rock breaks, no columns (-no-columns, 618; LayerPage.masses): a wall is a few great masses parted by cracks that lean, two ways against each other and never upright, over beds tilted one way; some masses are split again into lesser blocks and some are whole, so the gaps are very unlike; each mass stands back by its own measure and its face is turned and tipped by its own, so one hangs and its neighbour leans; the top of each is a ledge. A mass is the place nearest one of the seeds strewn in the cracks' own slanting frame, some seeds stronger than others. Sums of whole-number hashes, + - x / and square roots alone (StoneLayers.Hash), so every machine has the same rock; Shaders/RockMasses.hlsl counts by the same functions (RockMassesTests). Whoever asks keeps the masses last met (MassesKept, one a thread), for the next place asked lies in the same ones; what is kept is told by the mass alone, never by the place asked, so the order of asking changes nothing. Metres round the island's middle, height over the sea.
 using UnityEngine;
 
 public sealed class RockMasses
@@ -19,8 +19,9 @@ public struct MassHere
 {
     public int i, j, k;
     public uint own;
-    public Vector3 at, beside;
-    public float edge;
+    public Vector3 at;
+    public float edge, back, aside, across, tips, nose;
+    public bool split;
 
     public bool Same(in MassHere o) => own == o.own && i == o.i && j == o.j && k == o.k;
 }
@@ -49,7 +50,11 @@ public sealed class SplitRock
         (this.layers, whole, page, seed) = (layers, layers.page, layers.page.masses, layers.seed);
     }
 
-    Vector3 Frame(float x, float y, float z) => new(East * x + North * z + page.lean * y, layers.Level(x, y, z), East * z - North * x + page.leanAside * y);
+    Vector3 Frame(float x, float y, float z, MassesKept kept)
+    {
+        if (!kept.known || kept.x != x || kept.z != z) (kept.known, kept.x, kept.z, kept.lies) = (true, x, z, layers.Level(x, 0f, z));
+        return new Vector3(East * x + North * z + page.lean * y, y + kept.lies, East * z - North * x + page.leanAside * y);
+    }
 
     public Vector3 Across(Vector3 way, Vector3 size)
     {
@@ -60,71 +65,103 @@ public sealed class SplitRock
     public Vector3 Great => new(page.wide, page.tall, page.deep);
     public Vector3 Lesser => Great * page.lesser;
 
-    MassHere Nearest(Vector3 f, Vector3 size, int salt, bool strict)
+    void Fill(MassesKept.Square into, int k, int i0, int j0, Vector3 size, int salt, bool strict)
     {
-        float up = f.y / size.y, best = 99f, next = 99f, unlike = strict ? 0.4f * page.unlike : page.unlike;
-        int low = Mathf.FloorToInt(strict ? up : up - 0.5f), high = strict ? low : low + 1;
-        var found = new MassHere();
+        (into.k, into.i, into.j, into.known) = (k, i0, j0, true);
+        for (int c = 0; c < 4; c++)
+        {
+            int i = i0 + (c & 1), j = j0 + (c >> 1);
+            uint h = StoneLayers.Hash(i, j, salt + 1024 * k);
+            float strays = (h >> 20 & 1023u) / 1024f - 0.5f;
+            into.of[c] = new MassHere { i = i, j = j, k = k, own = h };
+            into.at[c] = new Vector3(i + 0.5f + RockMasses.Strays * ((h & 1023u) / 1024f - 0.5f), strict ? 0.9f * strays : k + 0.5f + RockMasses.StraysUp * strays, j + 0.5f + RockMasses.Strays * ((h >> 10 & 1023u) / 1024f - 0.5f));
+            into.strong[c] = (strict ? 0.4f * page.unlike : page.unlike) * ((h * 0x9E3779B1u) >> 24) / 256f;
+            into.faced[c] = false;
+        }
+    }
+
+    void Faces(ref MassHere mass, float u, float v, bool great)
+    {
+        uint h = StoneLayers.Hash((int)(mass.own >> 4), seed, RockMasses.FaceSalt);
+        float set = StoneLayers.Low(h);
+        mass.aside = page.turned * (2f * StoneLayers.High(h) - 1f);
+        mass.across = page.turned * (2f * StoneLayers.Low(h * 0x9E3779B1u) - 1f);
+        mass.tips = page.tipped * (1.7f * StoneLayers.High(h * 0x9E3779B1u) - 0.6f);
+        mass.back = (great ? page.stands : page.standsLess) * (1.5f * set * set + 0.15f);
+        if (!great) return;
+        mass.split = page.split > 0f && (page.bedded || StoneLayers.Low(StoneLayers.Hash((int)(mass.own >> 8), seed, RockMasses.SplitSalt)) < page.split);
+        float nose = StoneLayers.Noise(u / whole.noseWide, v / whole.noseWide, StoneLayers.NoseSalt) + 0.45f * StoneLayers.Noise(u / (0.41f * whole.noseWide), v / (0.41f * whole.noseWide), StoneLayers.NoseSalt + 16);
+        mass.nose = whole.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + layers.Gullied(u, v);
+    }
+
+    MassHere Nearest(Vector3 f, Vector3 size, int salt, bool strict, bool great, MassesKept.Level kept)
+    {
+        float up = f.y / size.y, u0 = f.x / size.x, v0 = f.z / size.z, best = 99f, next = 99f, bestU = 0f, bestV = 0f;
+        int low = Mathf.FloorToInt(strict ? up : up - 0.5f), high = strict ? low : low + 1, pick = 0;
+        MassesKept.Square from = null;
         Vector3 off = default, other = default;
         for (int k = low; k <= high; k++)
         {
-            uint row = StoneLayers.Hash(k, seed, salt + 16 * RockMasses.RowSalt);
-            float u = f.x / size.x + StoneLayers.Low(row), v = f.z / size.z + StoneLayers.High(row);
+            ref var row = ref kept.rows[k & 1];
+            if (!row.known || row.k != k)
+            {
+                uint h = StoneLayers.Hash(k, seed, salt + 16 * RockMasses.RowSalt);
+                row = (true, k, StoneLayers.Low(h), StoneLayers.High(h));
+            }
+            float u = u0 + row.u, v = v0 + row.v;
             int i0 = Mathf.FloorToInt(u - 0.5f), j0 = Mathf.FloorToInt(v - 0.5f);
+            var square = kept.squares[(k & 1) * 4 + (i0 & 1) * 2 + (j0 & 1)];
+            if (!square.known || square.k != k || square.i != i0 || square.j != j0) Fill(square, k, i0, j0, size, salt, strict);
             for (int c = 0; c < 4; c++)
             {
-                int i = i0 + (c & 1), j = j0 + (c >> 1);
-                uint h = StoneLayers.Hash(i, j, salt + 1024 * k);
-                float a = i + 0.5f + RockMasses.Strays * ((h & 1023u) / 1024f - 0.5f) - u, b = j + 0.5f + RockMasses.Strays * ((h >> 10 & 1023u) / 1024f - 0.5f) - v, t = strict ? (0.9f * ((h >> 20 & 1023u) / 1024f - 0.5f)) * (up - k - 0.5f) : k + 0.5f + RockMasses.StraysUp * ((h >> 20 & 1023u) / 1024f - 0.5f) - up;
-                float d = a * a + b * b + (strict ? t : t * t) - unlike * ((h * 0x9E3779B1u) >> 24) / 256f;
+                var at = square.at[c];
+                float a = at.x - u, b = at.z - v, t = strict ? at.y * (up - k - 0.5f) : at.y - up, d = a * a + b * b + (strict ? t : t * t) - square.strong[c];
                 if (d < best)
                 {
                     (next, other) = (best, off);
                     (best, off) = (d, new Vector3(a, t, b));
-                    (found.i, found.j, found.k, found.own) = (i, j, k, h);
+                    (from, pick, bestU, bestV) = (square, c, row.u, row.v);
                 }
                 else if (d < next) (next, other) = (d, new Vector3(a, t, b));
             }
         }
+        if (!from.faced[pick])
+        {
+            Faces(ref from.of[pick], (from.at[pick].x - bestU) * size.x, (from.at[pick].z - bestV) * size.z, great);
+            from.faced[pick] = true;
+        }
+        var found = from.of[pick];
         found.at = off;
-        found.beside = other - off;
-        found.edge = 0.5f * (next - best) / Mathf.Max(Across(found.beside, size).magnitude, 1e-4f);
+        if (page.round > 0f) found.edge = 0.5f * (next - best) / Mathf.Max(Across(other - off, size).magnitude, 1e-4f);
         if (strict) found.at.y = low + 0.5f - up;
         return found;
     }
 
-    public RockSplit At(float x, float y, float z, bool broad)
+    public RockSplit At(float x, float y, float z, MassesKept kept)
     {
-        var f = Frame(x, y, z);
-        var of = new RockSplit { frame = f, great = Nearest(f, broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false) };
-        of.split = !broad && page.split > 0f && (page.bedded || StoneLayers.Low(StoneLayers.Hash((int)(of.great.own >> 8), seed, RockMasses.SplitSalt)) < page.split);
+        var f = Frame(x, y, z, kept);
+        bool broad = kept.broad;
+        var of = new RockSplit { frame = f, great = Nearest(f, broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false, true, kept.great) };
+        of.split = !broad && of.great.split;
         if (page.bedded)
         {
-            of.bed = layers.At(x, y, z);
+            of.bed = layers.Lying(f.y, ref kept.bed);
             of.frame.y = (of.bed.layer + of.bed.up / of.bed.thick) * Lesser.y;
         }
-        if (of.split) of.lesser = Nearest(of.frame, Lesser, RockMasses.LesserSalt, page.bedded);
+        if (of.split) of.lesser = Nearest(of.frame, Lesser, RockMasses.LesserSalt, page.bedded, false, kept.lesser);
         return of;
     }
 
+    public float MiddleOver(float x, float y, float z, MassesKept kept) => Nearest(Frame(x, y, z, kept), kept.broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false, true, kept.great).at.y * page.tall;
+
     public float Over(in RockSplit of) => page.upright * (of.split ? Mathf.Max(0f, of.lesser.at.y + 0.5f) * (page.bedded ? of.bed.thick : Lesser.y) : Mathf.Max(0f, of.great.at.y + 0.5f) * page.tall);
 
-    float Face(in MassHere mass, Vector3 size, float stands)
-    {
-        uint h = StoneLayers.Hash((int)(mass.own >> 4), seed, RockMasses.FaceSalt);
-        float set = StoneLayers.Low(h), u = -mass.at.x * size.x, w = -mass.at.y * size.y, v = -mass.at.z * size.z;
-        float aside = page.turned * (2f * StoneLayers.High(h) - 1f), across = page.turned * (2f * StoneLayers.Low(h * 0x9E3779B1u) - 1f), tips = page.tipped * (1.7f * StoneLayers.High(h * 0x9E3779B1u) - 0.6f);
-        return stands * (1.5f * set * set + 0.15f) + aside * u + across * v + tips * w;
-    }
+    static float Face(in MassHere mass, Vector3 size) => Mathf.Max(0f, mass.back - mass.aside * mass.at.x * size.x - mass.across * mass.at.z * size.z - mass.tips * mass.at.y * size.y);
 
     public float StandsBack(in RockSplit of)
     {
-        float u = of.frame.x + of.great.at.x * page.wide, v = of.frame.z + of.great.at.z * page.deep;
-        float nose = StoneLayers.Noise(u / whole.noseWide, v / whole.noseWide, StoneLayers.NoseSalt) + 0.45f * StoneLayers.Noise(u / (0.41f * whole.noseWide), v / (0.41f * whole.noseWide), StoneLayers.NoseSalt + 16);
-        float back = whole.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + layers.Gullied(u, v);
-        (u, v) = (of.frame.x, of.frame.z);
-        back += Mathf.Max(0f, Face(of.great, Great, page.stands));
-        if (of.split) back += Mathf.Max(0f, Face(of.lesser, Lesser, page.standsLess));
+        float u = of.frame.x, v = of.frame.z, back = of.great.nose + Face(of.great, Great);
+        if (of.split) back += Face(of.lesser, Lesser);
         if (page.bedded && of.bed.soft > 0f)
         {
             float under = Mathf.Clamp01(1.4f - of.bed.up / of.bed.soft);
@@ -160,4 +197,31 @@ public sealed class SplitRock
         if (page.bedded) of.bed = of.bed.Higher(by.y);
         return of;
     }
+}
+
+public sealed class MassesKept
+{
+    internal sealed class Square
+    {
+        public int k, i, j;
+        public bool known;
+        public readonly MassHere[] of = new MassHere[4];
+        public readonly Vector3[] at = new Vector3[4];
+        public readonly float[] strong = new float[4];
+        public readonly bool[] faced = new bool[4];
+    }
+
+    internal sealed class Level
+    {
+        public readonly (bool known, int k, float u, float v)[] rows = new (bool, int, float, float)[2];
+        public readonly Square[] squares = { new(), new(), new(), new(), new(), new(), new(), new() };
+    }
+
+    internal readonly Level great = new(), lesser = new();
+    internal (bool known, float from, float to, LayerHere here) bed;
+    internal bool known;
+    internal float x, z, lies;
+    public readonly bool broad;
+
+    public MassesKept(bool broad = false) => this.broad = broad;
 }
