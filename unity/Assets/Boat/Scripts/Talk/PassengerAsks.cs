@@ -100,7 +100,7 @@ public sealed partial class PassengerVoyage
 
     bool GoesAboard(int who, PassengerOne one, PassengerSeen s)
     {
-        told.voyage++;
+        if (one.shore != PassengerShores.Told) told.voyage++;
         Aboard();
         (told.seat, told.boat, told.railed) = (s.seat, s.boat, s.railed);
         one.takes = s.toTheRaft / PassengerPaces.Walks(who) + StepsAboard;

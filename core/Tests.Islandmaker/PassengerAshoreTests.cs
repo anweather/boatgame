@@ -148,8 +148,10 @@ public class PassengerAshoreTests
         Assert.AreEqual(PassengerIs.Aboard, sea.Weaver.at);
         sea.AtSea();
         sea.Passes(30.0);
+        sea.Passes(1500.0);
         sea.LiesAtHome();
         sea.Passes(90.0);
+        CollectionAssert.AllItemsAreUnique(sea.heard.Select(h => h.line), "there and back nothing is said twice");
         Assert.AreEqual((PassengerIs.Home, PassengerShores.Home), (sea.Weaver.at, sea.Weaver.shore));
         Assert.AreEqual(want.glad ? PassengerSays.MetGlad : PassengerSays.MetNot, sea.Line(2).when);
         Assert.AreEqual(want.after.words, sea.Line().words);

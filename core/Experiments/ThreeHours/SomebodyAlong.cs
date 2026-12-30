@@ -98,7 +98,7 @@ public sealed partial class Walk
         {
             int who = passenger.told.OnTheirWay;
             bool waits = who >= 0 && passenger.told.all[who].at == PassengerIs.Asks;
-            if (k > 3 && who < 0 || who >= 0 && passenger.told.all[who].at == PassengerIs.Aboard) return;
+            if (k > 3 && who < 0 && PassengerVoyage.Next(passenger.told, seen) < 0 || who >= 0 && passenger.told.all[who].at == PassengerIs.Aboard) return;
             Stands(from, shore, waits && (alwaysYes || bound == passenger.told.Toward(who)) && world - passenger.told.all[who].since > passenger.told.all[who].takes + 4f);
             passenger.Step(seen);
             if (k == 0 && passenger.told.OnTheirWay is var early and >= 0 && passenger.told.all[early] is { Bundle: true, at: PassengerIs.Asks } stood) stood.since = world - stood.takes;

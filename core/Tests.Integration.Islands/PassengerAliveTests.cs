@@ -395,6 +395,28 @@ public class PassengerAliveTests
     }
 
     [Test]
+    public void UpTheGangwayTheyComeToTheirPlaceOnTheShipWithNoJump()
+    {
+        var g = AtSea(Quaternion.Euler(0f, 90f, 0f));
+        (g.raft.at, g.railed, g.villages[PassengerShores.Home]) = (new Vector3(100f, 2.9f, 200f), true, home);
+        g.asks[PassengerShores.Home] = new Vector3(80f, 1f, 210f);
+        g.gangway = new[] { new Vector3(83f, 1f, 210f), new Vector3(92f, 2f, 208f), g.raft.World(new Vector3(-3.3f, -0.1f, ShipPlan.GangwayPort)) };
+        var told = Doing(PassengerWords.NetMender, PassengerDoes.Sits);
+        var one = told.all[PassengerWords.NetMender];
+        (told.railed, told.seat, one.at, one.since) = (true, PassengerSeats.OnTheShip[0], PassengerIs.Boards, 0.0);
+        one.takes = PassengerWays.ToTheSeat(g, PassengerShores.Home, told.seat) / PassengerPaces.Walks(PassengerWords.NetMender) + PassengerVoyage.StepsAboard;
+        var was = g.asks[PassengerShores.Home];
+        for (double world = 0.0; world < one.takes; world += 0.1)
+        {
+            var n = alive.Now(PassengerWords.NetMender, told, g, world);
+            StringAssert.StartsWith("walking", n.act.name);
+            Assert.Less((n.at - was).magnitude, 0.2f, $"at {world:0.0}");
+            was = n.at;
+        }
+        Assert.Less((g.raft.Local(was) - new Vector3(told.seat.x, ShipPlan.MainDeck, told.seat.y)).magnitude, 0.2f);
+    }
+
+    [Test]
     public void AHandRaisedToWhoeverAsksIsTheirsUntilItIsLetDown()
     {
         var hands = new HandsMeant { asks = new Vector2(0f, 5f) };

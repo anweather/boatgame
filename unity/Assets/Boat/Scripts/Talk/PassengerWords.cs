@@ -178,9 +178,9 @@ public static class PassengerWords
     static void TheWeaversAtSea()
     {
         Add(Weaver, PassengerSays.Boards, "Who tied this one? It holds, but it is not happy.", "I sit where I can see the water. It changes, and nobody writes it down.");
-        Add(Weaver, PassengerSays.Rock, "There is a rock, and they will tell you it is grey. Look at it. Grey!", "That stone has a green hem. The sea sewed it on.", "Something dark stands there. It is not black, it is very deep brown.");
-        Add(Weaver, PassengerSays.Seals, "That stone is wearing something. ...It looked at me.", "Seals. I would give a good deal for that coat, and so would they.");
-        Add(Weaver, PassengerSays.Gulls, "All those birds, and one thread between them. See how they turn?", "White birds. From below they are blue. Look.");
+        Add(Weaver, PassengerSays.Rock, "There is a rock, and they will tell you it is grey. Look at it. Grey!", "That stone has a green hem. The sea sewed it on.", "Something dark stands there. It is not black, it is very deep brown.", "Another stone. It sits there as if somebody were about to weave it.");
+        Add(Weaver, PassengerSays.Seals, "That stone is wearing something. ...It looked at me.", "Seals. I would give a good deal for that coat, and so would they.", "The old one on top has my mother's way of not looking.");
+        Add(Weaver, PassengerSays.Gulls, "All those birds, and one thread between them. See how they turn?", "White birds. From below they are blue. Look.", "They are at it again, over there. Nobody ever tells them it is enough.");
         Add(Weaver, PassengerSays.Mast, "Somebody's mast. The rope on it has gone the best colour, and nobody has it.", "A mast by itself. I should not like to know the rest.");
         Add(Weaver, PassengerSays.Isle, "Land, there. From here it is blue, and when one gets there it is not.", "An island. It has an edge like torn cloth.");
         Add(Weaver, PassengerSays.Sail, "A sail. Badly dyed, and it goes well all the same.", "Look at that seam. One can see it from here.");
@@ -188,7 +188,7 @@ public static class PassengerWords
         Add(Weaver, PassengerSays.Shore, "There it is. Nobody told me it would have that colour.", "That is it. Say nothing, I want to see it get bigger.");
         Add(Weaver, PassengerSays.ShoreAgain, "I can see our smoke. It is violet. I never knew.");
         Add(Weaver, PassengerSays.Rain, "Now everything has the one colour. It is restful.", "Let it rain. My cloth has been through worse, and I made it.");
-        Add(Weaver, PassengerSays.Night, "At night there is only one thread left, and that is the wake.", "I know it is dark. I am looking at which dark.", "My mother is telling them where I am, and getting it wrong.");
+        Add(Weaver, PassengerSays.Night, "At night there is only one thread left, and that is the wake.", "I know it is dark. I am looking at which dark.", "My mother is telling them where I am, and getting it wrong.", "One star fell in. Did you hear it? I did not either.");
         Add(Weaver, PassengerSays.Swell, "I am green, am I not? Which one?", "Talk about something dry.");
         Add(Weaver, PassengerSays.Beside, "Sit close. Two threads hold where one goes.", "Yes, there. It is only until the sea has finished.");
         Add(Weaver, PassengerSays.Other, "Your friend looks where they are going. You look at your friend. It works.", "Do not turn round. Your friend is humming, and does not know it.");
@@ -201,6 +201,6 @@ public static class PassengerWords
         Add(Weaver, PassengerSays.Climbed, "I got a leg over. It was not beautiful.");
         Add(Weaver, PassengerSays.Over, "I have a rope! Everybody take a rope!");
         Add(Weaver, PassengerSays.Righted, "So that is her other side. She should have it dyed.");
-        Add(Weaver, PassengerSays.Own, "Everybody says the sea is blue. I have stopped going to supper with them.", "My father could not sit still. My mother can. I got one leg of each.", "I have been at that loom since I was nine. It has never once gone anywhere.", "If I had a boat I would only look over the side of it.");
+        Add(Weaver, PassengerSays.Own, "Everybody says the sea is blue. I have stopped going to supper with them.", "My father could not sit still. My mother can. I got one leg of each.", "I have been at that loom since I was nine. It has never once gone anywhere.", "If I had a boat I would only look over the side of it.", "I dreamt once that the loom was a boat. It sank, and the cloth came out lovely.", "Somebody ought to weave this. Not me. It would never keep still.", "What is that colour, there, where the wave bends? I have eleven words, and it is none of them.");
     }
 }
