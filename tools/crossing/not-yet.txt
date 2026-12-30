@@ -406,6 +406,7 @@ Land/Raising/WaterfallStepMade.cs
 Land/Strewn.cs
 Land/WashUpPlan.cs
 LandPlan/BrokenCliffs.cs
+LandPlan/BrokenCliffsChoked.cs
 LandPlan/BrokenCliffsOpened.cs
 LandPlan/BrokenSkin.cs
 LandPlan/CaveMesh.cs

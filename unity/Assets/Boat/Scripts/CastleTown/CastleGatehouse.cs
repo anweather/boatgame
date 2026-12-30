@@ -3,7 +3,7 @@ using UnityEngine;
 // A gate of the castle town (#1824): two round towers before a vaulted passage, a portcullis drawn up in its slot, a drawbridge on chains over the ditch, and the windlass that works it. The wall's walk crosses behind the towers. The bridge is laid down; it, its chains and the windlass's bars are told as what moves (CastleTurning), and how far it is drawn up is the page's or the game's to say (CastleBridges).
 public sealed class CastleGatehouse
 {
-    public const float HalfBody = 5.4f, PassHalf = 2.2f, PassHigh = 5.4f, Depth = 7f, TowerR = 3.7f;
+    public const float HalfBody = 5.4f, PassHalf = 2.2f, PassHigh = 5.4f, Depth = 7f, TowerR = 3.7f, Shoulder = 3.4f, ShoulderLong = 3f, ShoulderLower = 0.3f;
     public const float UpAt = 88f;
 
     static readonly Color32 Stone = new(158, 149, 131, 255), Dressed = new(188, 178, 157, 255), Roof = new(84, 84, 92, 255), Oak = new(104, 76, 50, 255), Black = new(38, 36, 34, 255);
@@ -47,6 +47,8 @@ public sealed class CastleGatehouse
         for (int s = -1; s <= 1; s += 2) m.Box(s < 0 ? -HalfBody : PassHalf, s < 0 ? -PassHalf : HalfBody, low, spring, back, face, open | CastleMason.Side.Top);
         m.Use(CastleStuff.Flags, Dressed, CastleSeen.Wide);
         m.Box(-PassHalf, PassHalf, low, Sill, back - 0.5f, face, open);
+        m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
+        for (int s = -1; s <= 1; s += 2) m.Box(s < 0 ? -Shoulder : PassHalf, s < 0 ? -PassHalf : Shoulder, low, Sill - ShoulderLower, face - 0.1f, face + ShoulderLong, open);
         for (int k = 0; k < 8; k++)
         {
             Vector2 a = On(k, 0f), b = On(k + 1, 0f);

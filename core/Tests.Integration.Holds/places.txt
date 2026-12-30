@@ -1,0 +1,26 @@
+# The places NoPlaceHoldsTests asks, <world>/<place> as HeldAsked reads them, one a line; a new kind of place is added here and must hold nobody.
+1/home
+1/home-village
+1/cay
+1/valley
+1/near
+1/castle
+1/castle-isle
+1/sea-rocks
+1/chalk
+1/cliff
+1/cone
+1/giant
+1/hulks
+3/bone
+3/caps
+5/stilt
+5/hulks
+8/grid
+1/538115952
+1/536018800
+1/539426768
+2/538247136
+2/537198560
+3/539426800
+3/535756944

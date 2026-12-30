@@ -259,6 +259,7 @@ CastleTown/CastleWeight.cs
 CastleTown/CastleWindlass.cs
 CastleTown/InWorld/CastleAtRest.cs
 CastleTown/InWorld/CastleFacesKept.cs
+CastleTown/CastleYardSteps.cs
 CastleTown/InWorld/CastleIsleLand.cs
 CastleTown/InWorld/CastleLooks.cs
 CastleTown/InWorld/CastlePaving.cs
@@ -1558,6 +1559,7 @@ LandPlan/CaveWalk.cs
 LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
 LandPlan/ChokedClefts.cs
+LandPlan/ChokedPockets.cs
 LandPlan/RockKnot.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
@@ -1711,6 +1713,7 @@ LandPlan/Hollow/RiverRun.cs
 LandPlan/Hollow/WaysHeard.cs
 LandPlan/Hollow/WaysHere.cs
 LandPlan/Hollow/WornPassage.cs
+LandPlan/HollowsChoked.cs
 LandPlan/HomeCave.cs
 LandPlan/HomeFall.cs
 LandPlan/HomeFallShape.cs

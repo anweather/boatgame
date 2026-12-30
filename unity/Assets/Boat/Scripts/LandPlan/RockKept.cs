@@ -8,10 +8,10 @@ using System.Runtime.InteropServices;
 public sealed class RockWorked
 {
     public bool[] bare, hollow, left;
-    public int[] filled, opened, fallen;
+    public int[] filled, opened, fallen, pockets;
     public bool shut;
     public UnityEngine.Vector4[] choked;
-    public float[] fills;
+    public float[] fills, stone;
     public int[] fellAt;
     public uint[] fell;
     public int[] blockAt;
@@ -21,7 +21,7 @@ public sealed class RockWorked
 
 public static class RockKept
 {
-    public const int Version = 4;
+    public const int Version = 5;
     public const long MostBytes = 512L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
@@ -277,12 +277,14 @@ public static class RockKept
         w.Put(rock.fallen);
         w.Write(rock.shut);
         w.Put(rock.choked);
+        w.Put(rock.pockets);
+        w.Put(rock.stone);
     }
 
     public static RockWorked TakeWorked(this BinaryReader r) => Taken(r) is { filled: not null, fills: not null } whole ? whole : throw new InvalidDataException("a rock with parts missing");
 
     static RockWorked Taken(BinaryReader r) => new()
     {
-        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(), choked = r.Take<UnityEngine.Vector4>(),
+        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(), choked = r.Take<UnityEngine.Vector4>(), pockets = r.Take<int>(), stone = r.Take<float>(),
     };
 }

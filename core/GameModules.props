@@ -175,6 +175,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
@@ -195,6 +196,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CayPlan.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaySwitch.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ChokedClefts.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ChokedPockets.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBirds.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBlocks.cs"                              Module="landplan" />
@@ -379,6 +381,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Hollow/WaysHeard.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/WaysHere.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/WornPassage.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HollowsChoked.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeFall.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeFallShape.cs"                            Module="landplan" />
@@ -2193,6 +2196,7 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleWindlass.cs"                         Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleAtRest.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFacesKept.cs"                Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/CastleYardSteps.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />

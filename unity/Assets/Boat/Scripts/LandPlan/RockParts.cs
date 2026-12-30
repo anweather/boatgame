@@ -20,6 +20,7 @@ public static class RockParts
             (rock.bare, rock.hollow, rock.filled, rock.fills) = (r.Take<bool>(), r.Take<bool>(), r.Take<int>(), r.Take<float>());
             (listed, bare) = (r.Take<int>(), r.Take<bool>());
             (rock.left, rock.opened, rock.fallen, rock.shut, rock.choked) = (r.Take<bool>(), r.Take<int>(), r.Take<int>(), r.ReadBoolean(), r.Take<Vector4>());
+            (rock.pockets, rock.stone) = (r.Take<int>(), r.Take<float>());
         });
         (asked, worked, chunks, noGrass) = (forIt, rock, listed, bare);
         return read && rock.filled != null && rock.fills != null;
@@ -90,6 +91,8 @@ public static class RockParts
             w.Put(worked.fallen);
             w.Write(worked.shut);
             w.Put(worked.choked);
+            w.Put(worked.pockets);
+            w.Put(worked.stone);
         });
         land.Keep(Blocks, w =>
         {

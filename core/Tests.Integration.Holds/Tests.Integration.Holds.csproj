@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.holds</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <Compile Include="$(Game)City/Scene/QuayBacks.cs;$(Game)City/Look/CityFarmsteads.cs;$(Game)City/Look/CityHamlets.cs;$(Game)City/Look/CityVillages.cs;$(Game)City/Look/CityFieldWalls.cs;$(Game)City/Look/CityFronts.cs;$(Game)City/Look/CityWaysClear.cs;$(Game)City/Look/CityTaken.cs;$(Game)City/Look/CityPieces.cs;$(Game)City/Look/CityOpenGround.cs;$(Game)City/Look/CityStreetSides.cs;$(Game)City/Look/CityPlants.cs;$(Game)City/Look/CityStairs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="HeldPlaces.cs;HeldWide.cs;HeldIsland.cs;HeldTowns.cs;HeldSea.cs;HeldAsked.cs;PlayedStart.cs" />
+    <BoatModule Include="castleinworld;castletown;castleshown;castleisle;crossing;freshcity;hulkcity;city;world;landplan;islandmaker;materials;kit" />
+    <BoatModule Include="doors;citykindfaces;citykind;frame;paths;climate;fire;light;leaves;faces;dark;goals;chances;sky;look;land;talk;chart;far;sea;air;boatplan;patches;planfaces;people;save;boats;player;asks;games;ice;wing;life" Why="the whole game's places, laid as the start file lays them, use every module that lays something" />
+  </ItemGroup>
+</Project>
