@@ -38,7 +38,7 @@
 ## The asks that send a crew out (#1569, `-asks-that-send`, off)
 
 - **`SeaSentOver`** reads the sea on a low worker (it waits for `-somebody-knows` to know who lives where; without that switch no ask has a question) and once a second feeds the chart to the asks (the host) and the marks to the sheet (everybody).
-- **The chart held up** (`LookAtTheCharts`, five times a second on the host): anybody's, within 3 m of a board on the flat, does every ask there that waits for it. It is taken up at the lectern in the village or by the ship's wheel; the pay is a hand on the token after.
+- **The chart held up** (`LookAtTheCharts`, five times a second on the host): anybody's, within 3 m of a board on the flat, does every ask there that waits for it. It is taken up at the lectern in the village or by the ship's wheel; the pay is a hand on the token after. While one's own chart is up, and in the frame it is put away, one's hands are on no token (`BehindTheChart`): the same press would give the ask back.
 - **Who speaks:** the grown one nearest, within 12 m, says the question as the token is taken and the answer as the chart is up (`VillageHands.SaysOfTheBoard`, `TalkRound.SaysOfTheBoard`; the words from the asks' own text on every machine). Needs `-talk`.
 - **A save made with it on** opens with it off: such a token hangs by its ribbon with a plain picture and is given back by a hand.
 

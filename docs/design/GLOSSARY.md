@@ -203,7 +203,7 @@ and the sailing word follows once in brackets.
 **Sent out to see**, **by the way home** and the **question**
 : What home's board asks a crew to look at and not to bring (#1568, `SendsOut`): a shore to draw, an island to find, done by holding the chart up at the board. An island **by the way
   home** is a second one to sail past, so that a voyage goes out by one and home by another. The **question** (`WhyThere`) is why somebody wants to know of that island and no other,
-  put by the sign it shows over the sea; only going there answers it. While the ask is in hand its **mark** is on the chart in red.
+  put by the sign it shows over the sea or the kind of land it is (`Wonder`), another one for a kind of land the crew has stood on before; only going there answers it. While the ask is in hand its **mark** is on the chart in red.
 
 **Giving mat**
 : The woven mat before the ask board (#1560): what a taken ask wants, let go on it, is given: a notch fills on its token, and it is the

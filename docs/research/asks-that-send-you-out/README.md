@@ -1,17 +1,101 @@
 # Asks that send you out to sea
 
-**The question** (#1568, and the rules of #1569): why sail to that island and not another?
+**The question** (#1568, #1569): why sail to that island and not another?
 
-**The answer.** The board now asks for an island's shore, drawn. Built as it was written, that paid more and made the hour no better. Two mends did:
-**out by one island and home by another**, and **a question that only going there answers**: "One cloud sits on that island and never leaves it. What is
-holding it there?" In the hour, a crew sails 12 minutes over water it knows, not 15, and goes 12 minutes at most with nothing new, not 16.
+**The answer.** Home's board asks for an island's shore, drawn. You go **out by one island and home by another**, and somebody has **a question that only going there answers**: "Those trees have their feet in the sea. What are they looking for?"
 
-**Played by a program, on the game's own rules, wind and islands. Nobody has seen it in Unity.** It is off until play sets it.
+**Second round (brief 543):** it is wired into the game behind `-asks-that-send`, off. The board no longer sends you to the same kind of land twice while another kind lies about as near, and forty more questions are written.
+**Nobody has seen any of it in Unity.** It compiles as Unity compiles it, and the rules are tested, with two players, a late friend and a save.
 
 ![The tokens as large as a screen shows them from a metre, doubled; a world a row](tokens.png)
 
-From three metres: [tokens-3m.png](tokens-3m.png). The red marks on the chart: [world 2](chart-world-2.png), [world 4](chart-world-4.png).
-What each board on the sheet says: [boards.md](boards.md).
+From three metres: [tokens-3m.png](tokens-3m.png). The red marks on the chart: [world 2](chart-world-2.png), [world 4](chart-world-4.png). What each board on the sheet says: [boards.md](boards.md). Every question: [questions.md](questions.md).
+
+## Another kind of land
+
+Of two islands nobody was sent to, a kind of land you have not stood on comes first if it lies at most 1.5 km farther. The shore people tell you of keeps to the same rule. When there is no other kind so near, there is a question for the second one: "More trees in the water. Do they know about the others?"
+
+Two friends played by a program, 2.6 hours on each of ten worlds. The hour is the one after their first voyage.
+
+| | Worlds 1 to 5: before | after | Worlds 6 to 10: before | after |
+|---|---|---|---|---|
+| islands landed on, first voyage aside, that were a kind stood on before (whole evening) | **6 of 11** | **1 of 11** | **4 of 10** | **1 of 11** |
+| how far off a voyage went, km | 6.1 | 6.0 | 7.0 | 7.0 |
+| minutes under sail in the hour | 36 | 31 | 40 | 40 |
+| of them over water they knew | 12 | 13 | 14 | 14 |
+| longest with nothing new, minutes | 12 | 14 | 16 | 16 |
+| new sights | 5.4 | 4.8 | 4.0 | 4.4 |
+| bronze | 427 | 441 | 419 | 419 |
+
+**Voyages did not get longer.** On worlds 1 to 5 the hour lost a little elsewhere: two minutes more with nothing new, and fewer sights. "Before" is the first round's rules, played again; they gave the first round's numbers.
+
+My first try sent worlds 6 and 8 out 10 and 12 km, because an island with another way home won at any distance. Now it wins only within the same 1.5 km.
+
+## In the game: ten things for the PC's builder to look at
+
+Start with `-asks-that-send` in a normal build (or with `-all-new` in the Editor). Do one job at home first; the asks hang from the next day's board on.
+
+1. The log says "TRADE the sea the board sends crews out over is read". It took 12 to 19 seconds on a worker here. Does the board still stand as early as without it?
+2. The board: do the island's shore, the cloud or smoke over it and the bird read from 3 m in the game's own light?
+3. Take a shore's token. Somebody within 12 m asks its question. Is it one person, once, and soon enough?
+4. Take up the chart in the village: is the red mark there within a few seconds, and on a friend's chart too?
+5. Sail round the island. Do the token's notches fill, a quarter each?
+6. Hold the chart up before the board (3 m). The dish has the coins, and somebody says the answer.
+7. Put the chart away while looking at a token: it must not give the token back. Then close a hand on it to be paid.
+8. A friend who joins with a token in hand: the same tokens, mark and ribbon?
+9. Save half way round, load: the shore already drawn still counts, and it can be paid.
+10. The frame: the lines `SeaSentOver.Look`, `TradeInPlay.Update` and `ChartSheet.Update`, with and without the switch.
+
+## The questions
+
+Forty new ones, 49 in all, each with its answer. At most two sentences, in the villagers' way of talking; a test holds that, and keeps out what home never says and every word about where the story goes.
+
+- Most are about the kinds of land a raft reaches from home: green downs, palms, red thorn, pines, jungle, mangroves, bird mountains, smoking cones.
+- Each is about something the island maker gives every island of that kind: the sand's colour, what grows, what the rock is like. I checked them against its tables, not by looking at the islands.
+- An island keeps its question until it is answered. If the rest of its shore is asked for later, there is another. (The played log had somebody ask the same thing twice.)
+- I shortened six of the first round's lines to two sentences.
+
+## One far town asks for another
+
+The rules carry it, without a board: nobody up there has coins or tokens, but they talk to a crew that comes again. The city in the cave wonders about the one above the clouds, to a crew that has never been up there:
+"They live over the rain, up on the roof. So what do they wash in? We argue it." After you have been: "In the cloud? By hand? Then that's why their blue runs. We'd guessed at tears."
+
+Only with the switch. **Not the other way round:** the city above the clouds asking for the cave would tell where the river through the mountain ends. Under the sea nobody speaks.
+
+## What is not right
+
+- **Nobody has seen it in Unity**, and no two people have played it.
+- **The second voyage is nearly always to the forest island.** It lies 6 km off in every world and is the only pine wood near: 8 of 10 worlds go there second. One crew sees it once, but two crews would tell the same evening.
+- **You cannot look at the chart on the raft.** It lies in the village and by the ship's wheel only, so the red mark is seen before and after a raft's voyage, not on the way, as #1569's film wants.
+- **Whoever stands nearest speaks**, so a man may say "I should have asked a mother", and the grower may talk of nets.
+- **The far town's question has nothing to give for the answer**, no mark and no gift.
+- The program's friends pick what pays most and take every token on their way.
+- When the ship comes was not measured, as in the first round.
+
+## What comes next
+
+1. The PC's builder: the ten things above, then #1569's film.
+2. A chart one can hold on the raft.
+3. Something small in the cave city for whoever brings the answer.
+4. The hour of the ship's launch with it on.
+
+**For the user:** should a crew be able to look at its chart on the raft? Without that the red mark is only seen on land.
+
+## Proved
+
+- `SentOutTests`: two machines from the texts the game sends; either friend takes, shows and is paid; a late friend; a save; a save opened with the switch off; the sea read late.
+- `SendsOutTests`, `WhyThereTests`, `KnownIslesTests`, `TalkRoundTests`, `CityVisitsTests`, `FirstEveningsTests` (a pair sent out). All of `Tests.Asks` (287) and `Tests.Goals` (261) pass.
+- A look at the chart and the asks takes 0.003 ms, the board's tokens 0.05 ms; the board drawn anew 3.0 ms, 2.2 without the asks that send. In the core, not in Unity.
+- Two players whose switches differ are told so, as for the trade (`SameWorld`).
+- `node tools/check/unity-compile.mjs`: all 79 assemblies. The lint: no errors.
+
+Again: `dotnet run --project core/Experiments/AsksThatSendYouOut -c Release -- evenings <folder> 2.6 [plain]` (five minutes for ten worlds), `sheets <folder>`, `questions <file>`, or `lands <worlds>`.
+
+---
+
+# The first round (brief 530)
+
+Judged yes: out by one island and home by another, and a question only going there answers. Its evenings were told before the rule about kinds of land, so the "again" in them is what the second round mends.
 
 ## What was no longer so, and what I changed
 
@@ -26,7 +110,7 @@ What each board on the sheet says: [boards.md](boards.md).
 | the board picks an island by the day's draw | since then all that is asked in a day lies on one shore (`NextShore`) | the shore to draw is that one |
 | the island under the thing's picture | the token has no room below, for the coins | beside it |
 
-## The hour, before and after
+## The hour, without the asks and with them
 
 Two friends on worlds 1 to 5, the hour from when they are home from their first voyage. Before that they build, cross and carry the first parcel whatever the board says.
 
@@ -115,32 +199,3 @@ Told from the program's logs. The crew's feelings are mine; what happened is the
    Its way is paid only for what it is longer. A shore with such a neighbour comes first. An island nobody has drawn is asked for its shore and nothing else; what grows there comes later.
 2. **It was the same job every time, for nobody's sake.** Each shore now comes with a question about the sign it really shows (cloud, smoke, birds, dust, or what its land is like), drawn over it on the token, and an
    answer when the chart is held up. None is used twice in a world; when none is left, none is made up. The bird's island can be seen from the top of the one you were sent to, so that climb has something to look for.
-
-## What is not right
-
-- **Two islands of one kind are still two of one kind.** Worlds 1, 2 and 5 send a crew to the same sort of island twice in the hour. The board does not know kinds.
-- **The first voyage of worlds 4 and 5 has no ring:** no undrawn island lies near enough to come home by.
-- **The questions are only words and a picture.** Nothing on the island itself was made for them.
-- **When the ship comes was not measured.** A tenth more pay in this hour may bring her sooner.
-- The program's friends pick what pays most and always take every token that lies on their way.
-- The tokens are drawn by the core's plain painter, not the game's light. A half-drawn island can look like a bitten biscuit, which is how the chart has it too.
-
-## What comes next (#1569, with Unity)
-
-1. `TradeInPlay`: the sea out to 20 km and `CrewAsks.sending` set after every load; tokens by `CrewAsks.Token`.
-2. `CrewChart.Feed` calls `ChartTells.Feed`; its landing, `Landed`; each held chart, `HeldUp` with its distance from the board.
-3. `ChartSheet` draws `AskMarks.Of`, and draws again when an ask is taken or paid.
-4. Whoever stands nearest the board says the question when the token is taken, and the answer when the chart is up.
-5. The talk's `SpokenAsk` still says "where the birds go, out past such an island", which would give a find's island away: it must not name it.
-6. Then the film, two players, and the frame's cost, as #1569 says.
-
-**For the user:** may the board, for the sake of variety, pass over a nearer island because it is of the same kind as the last? It would send crews a little farther sooner.
-
-## Proved
-
-- `SendsOutTests` (30 days, seeds 1 to 5): every ask names an island that is there and can be done; one a day at most past 8 km; the same twice; each kind done from board to purse; a load half way; the marks; the questions.
-- `FirstEveningsTests`: a pair sent out on world 5, no fault. With it off, every older test of the boards passes unchanged, but the one of #228's `ChartShown`, whose rule `ChartTells.HeldUp` replaces: a chart counts as often as it is held, not once a holding.
-- A look at the chart and all the asks under 0.02 ms, a board's tokens under 1 ms.
-- `node tools/check/unity-compile.mjs`: all 79 assemblies.
-
-Again: `dotnet run --project core/Experiments/AsksThatSendYouOut -c Release -- evenings <folder> 2.6 [plain]`, or `sheets <folder>`. Three to four minutes each.

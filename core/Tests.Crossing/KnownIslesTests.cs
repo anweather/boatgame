@@ -53,6 +53,31 @@ public class KnownIslesTests
     }
 
     [Test]
+    public void AKindOfLandNotWalkedOnIsToldOfFirstWhileItLiesLittleFarther([NUnit.Framework.Range(1, 6)] int seed)
+    {
+        var isles = new KnownIsles(seed, PaceSettings.Default);
+        var home = isles.isles[0];
+        var walked = new HashSet<long> { home.key, isles.isles[1].key };
+        int turned = 0;
+        for (int k = 0; k < 8; k++)
+        {
+            float Km(ShoreTold t) => Mathf.Max(0f, World.Distance(home.centre, isles.Of(t.to).centre) - isles.Of(t.to).half) / 1000f;
+            var stoodOn = walked.Select(key => isles.Of(key).biome).ToHashSet();
+            var nearest = isles.Next(home, walked, AskBoat.Raft, SomebodyReaches, 10f, S);
+            var told = isles.Next(home, walked, AskBoat.Raft, SomebodyReaches, 10f, S, true);
+            if (nearest == null) break;
+            Assert.LessOrEqual(Km(told), Km(nearest) + ShoreSigns.AnotherLandWithin + 0.001f);
+            if (told.to != nearest.to)
+            {
+                turned++;
+                Assert.IsTrue(stoodOn.Contains(nearest.biome) && !stoodOn.Contains(told.biome));
+            }
+            walked.Add(told.to);
+        }
+        TestContext.Out?.WriteLine($"world {seed}: another land {turned} times");
+    }
+
+    [Test]
     public void TwoMachinesHaveTheSameWordsAndTheSameThingInTheSamePlace()
     {
         KnownShores a = new(), b = new(), later = new();

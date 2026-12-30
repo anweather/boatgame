@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
 
-// What is known where somebody lives, for whoever speaks there (#1567, Tales): the shore the people round a place tell the crew of (From, by a place in the world), the same by its number, for the machine that is only told the number, what the board's ask to go and see an island asks and what is said once the crew's chart is held up to it, by the island's place (Board's Question and Answer, the trade's; #1569), and what an island shows over the sea, by its key on the chart (Signs), and whether two at the fire may be overheard of it on an evening (Overheard, Overhears); and which of the village's gifts lies on the board at home, for whoever lives at a place and has heard (Cloth, its number, NoCloth for none), and the one nobody by the home fire has said why of (WhyUnsaid, SaysWhy; filled by the village's gift in play). Handed in by whoever keeps the crew's book (Boat.Crossing, behind -somebody-knows); with nobody there nobody knows anything, and the people talk as they did.
+// What is known where somebody lives, for whoever speaks there (#1567, Tales): the shore the people round a place tell the crew of (From, by a place in the world), the same by its number, for the machine that is only told the number, what the board's ask to go and see an island asks and what is said once the crew's chart is held up to it, by the island's place (Board's Question and Answer, the trade's; #1569), and what an island shows over the sea, by its key on the chart (Signs), whether a shore is told of before a nearer one when it is a kind of land the crew has not stood on, as the board then asks for it (tellsOfAnotherLand), and whether two at the fire may be overheard of it on an evening (Overheard, Overhears); and which of the village's gifts lies on the board at home, for whoever lives at a place and has heard (Cloth, its number, NoCloth for none), and the one nobody by the home fire has said why of (WhyUnsaid, SaysWhy; filled by the village's gift in play). Handed in by whoever keeps the crew's book (Boat.Crossing, behind -somebody-knows); with nobody there nobody knows anything, and the people talk as they did.
 public sealed class BoardsShores
 {
     public Func<int, string> Question, Answer;
     public Func<long, System.Collections.Generic.IReadOnlyList<ShoreSign>> Signs;
+    public bool tellsOfAnotherLand;
 }
 
 public static class KnownHere
@@ -32,6 +33,7 @@ public static class KnownHere
         Board.Question = null;
         Board.Answer = null;
         Board.Signs = null;
+        Board.tellsOfAnotherLand = false;
         Overheard = null;
         Overhears = null;
         Whose = null;

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 
-// The island an ask sends a crew to as its token shows it (#1568, SendsOut.Shows): which way it lies from home, its shore as the crew's chart has it (none when the chart has not got it), its name if somebody has told them it, and the sign it shows over the sea, when the ask is a question about that.
+// The island an ask sends a crew to as its token shows it (#1568, SendsOut.Shows): which way it lies from home, its shore as the crew's chart has it (none when the chart has not got it), its name if somebody has told them it, and what shows over it at sea, when that is what they wonder about (Land when it is not).
 public sealed class TokenPlace
 {
     public readonly float bearing;
     public readonly List<CoastStroke> outline;
     public readonly string name;
-    public readonly ShoreSign sign;
+    public readonly ShoreLook look;
 
     public string Drawn
     {
@@ -19,9 +19,9 @@ public sealed class TokenPlace
         }
     }
 
-    public TokenPlace(float bearing, List<CoastStroke> outline, string name, ShoreSign sign)
+    public TokenPlace(float bearing, List<CoastStroke> outline, string name, ShoreLook look)
     {
-        this.sign = sign;
+        this.look = look;
         this.bearing = bearing;
         this.outline = outline;
         this.name = name;

@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 
-// What somebody in a far town says to a crew that comes again (D67, brief 417), drafts for the user: rows with the visit they wait for and what must be so by the crew's book and the day; the first that holds and was never said is said, AVisit of them a visit, each once in a world. Who has come five times is known by their step. What is asked is said as a thing one lacks, never as a task. Under the sea nobody speaks: as many small lamps as one has come times (LampsMost at most) swim round the bell.
+// What somebody in a far town says to a crew that comes again (D67, brief 417), drafts for the user: rows with the visit they wait for and what must be so by the crew's book and the day; the first that holds and was never said is said, AVisit of them a visit, each once in a world. Who has come five times is known by their step. What is asked is said as a thing one lacks, never as a task. A question about another far town (ofAnother, #1568, only with -asks-that-send) is put to a crew that has not been there, and what they say to it once it has: the city in the cave wonders about the one above the clouds. The other way round it is not asked, for that would tell where the way through the mountain comes out. Under the sea nobody speaks: as many small lamps as one has come times (LampsMost at most) swim round the bell.
 public sealed class VisitLine
 {
     public string id, words;
     public FarTown town;
     public int from = 1;
+    public bool ofAnother;
     public Func<CityBook, double, bool> holds;
 }
 
@@ -22,6 +23,12 @@ public static class CityVisits
     static VisitLine P(string id, int from, Func<CityBook, double, bool> holds, string words) => new() { town = FarTown.Peak, id = id, from = from, holds = holds, words = words };
 
     static VisitLine H(string id, int from, Func<CityBook, double, bool> holds, string words) => new() { town = FarTown.Hollow, id = id, from = from, holds = holds, words = words };
+
+    static VisitLine Another(VisitLine line)
+    {
+        line.ofAnother = true;
+        return line;
+    }
 
     public static readonly VisitLine[] All =
     {
@@ -39,6 +46,8 @@ public static class CityVisits
         P("hooks", 2, (b, _) => Lacks(b, FarTown.Peak, Brought.Fish), "Eight hooks. I dust them. Breathe first."),
 
         H("five", 5, (_, _) => true, "Five knots on my cord for you. Sit, that chair's been yours since the third."),
+        Another(H("washed", 1, (b, _) => b.Of(FarTown.Hollow).said.Contains("wash") && b.Of(FarTown.Peak).visits > 0, "In the cloud? By hand? Then that's why their blue runs. We'd guessed at tears.")),
+        Another(H("wash", 2, (b, _) => b.Of(FarTown.Peak).visits == 0, "They live over the rain, up on the roof. So what do they wash in? We argue it.")),
         H("chair", 2, (b, _) => b.Of(FarTown.Hollow).deeds.Contains("chair"), "You carried him out into the Light. He says you walk like a boat."),
         H("long", 2, (b, _) => b.Of(FarTown.Hollow).awayDays >= LongAwayDays, "We counted the lamps every night, and yours was always the one missing."),
         H("step", 2, (_, _) => true, "I heard you on the quay. The left foot is heavier."),
@@ -53,18 +62,18 @@ public static class CityVisits
         H("board", 2, (b, _) => Lacks(b, FarTown.Hollow, Brought.Timber), "That table was a ship, and it's all the ship we have. Sit. It's only soup."),
     };
 
-    public static VisitLine Next(CityBook book, FarTown town, double day)
+    public static VisitLine Next(CityBook book, FarTown town, double day, bool ofAnother = false)
     {
         var t = book.Of(town);
         if (t.spoken >= AVisit) return null;
         foreach (var l in All)
-            if (l.town == town && t.visits >= l.from && !t.said.Contains(l.id) && l.holds(book, day)) return l;
+            if (l.town == town && (ofAnother || !l.ofAnother) && t.visits >= l.from && !t.said.Contains(l.id) && l.holds(book, day)) return l;
         return null;
     }
 
-    public static VisitLine Says(CityBook book, FarTown town, double day)
+    public static VisitLine Says(CityBook book, FarTown town, double day, bool ofAnother = false)
     {
-        var l = Next(book, town, day);
+        var l = Next(book, town, day, ofAnother);
         if (l != null) book.Says(town, l.id);
         return l;
     }

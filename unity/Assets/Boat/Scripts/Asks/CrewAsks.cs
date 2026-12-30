@@ -225,6 +225,7 @@ public sealed class CrewAsks
     public int Collect(Ask ask, string player, int at = HomeSea.Home)
     {
         int paid = ask == null || ask.state != AskState.Done ? -1 : economy.Claim(journal, ask, at, Purse(player));
+        if (paid >= 0) sending?.Paid(ask);
         if (paid >= 0) shore.Paid(jobs++ == 0);
         if (paid >= 0) KeepSoon.Ask("a job paid");
         return paid;

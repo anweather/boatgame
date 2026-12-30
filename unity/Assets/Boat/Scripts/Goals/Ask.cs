@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// An ask (D25): what someone wants done, made of steps that each count one kind of deed (what, where, how many), taken in order or in any order, by a time or not (a race's runs for `lasts` seconds from when it is taken, #1641; a feast's to a moment fixed when it is hung), and what it pays, and who gives it (`by`, a person of the place: every ask comes from someone, K32), and, where the board names one, the place it sends the crew to (`sends`, #1568) and the sign over the sea it asks about (`sign`, WhyThere). "Bring me ten bundles of flax" is one step, Gave flax x10 at the asker's island; "take this parcel to the forest island" is Got parcel here, then Gave parcel there.
+// An ask (D25): what someone wants done, made of steps that each count one kind of deed (what, where, how many), taken in order or in any order, by a time or not (a race's runs for `lasts` seconds from when it is taken, #1641; a feast's to a moment fixed when it is hung), and what it pays, and who gives it (`by`, a person of the place: every ask comes from someone, K32), and, where the board names one, the place it sends the crew to (`sends`, #1568) and what is wondered about it (`wonder`, WhyThere). "Bring me ten bundles of flax" is one step, Gave flax x10 at the asker's island; "take this parcel to the forest island" is Got parcel here, then Gave parcel there.
 public enum AskState
 {
     Offered,
@@ -38,7 +38,7 @@ public sealed class Reward
 
 public sealed class Ask
 {
-    public string id, archetype, words, by, sign;
+    public string id, archetype, words, by, wonder;
     public const int Nowhere = -1;
 
     public int giver, standingGot, standingThere, sends = Nowhere;

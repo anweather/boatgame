@@ -17,8 +17,7 @@ public static class CommandLine
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue, float bare = 1f)
     {
         if (System.Array.IndexOf(args, flag) is not (>= 0 and var at)) return off;
-        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return bare;
-        return System.Math.Min(System.Math.Max(0f, s), most);
+        return at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s) ? bare : System.Math.Min(System.Math.Max(0f, s), most);
     }
 
     public static readonly CommandSwitch[] Switches =

@@ -404,6 +404,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/StormAtHomeLifeTests.cs" Project="integration.islands" Why="the home village (islandmaker) and its people (city, people, talk) through the hour before a storm and the hours after, on the home island (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PeopleInTheWindTests.cs" Project="integration.islands" Why="a sailor on foot (player) in the great storm's wind (sky) on the home island and its ruined village (landplan, islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/WhyThereTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonLifeTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/ShadowNeckTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/LivePauseTests.cs" Project="people" />

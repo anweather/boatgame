@@ -134,10 +134,10 @@ public sealed class AskToken
 
     void ShoreAsked(Vector3 middle)
     {
-        bool sky = place.sign != null && place.sign.look != ShoreLook.Land;
+        bool sky = place.look != ShoreLook.Land;
         float round = ClothHigh * (sky ? place.name == null ? 0.31f : 0.22f : place.name == null ? 0.42f : 0.31f);
         Shore(middle + At(0f, sky ? -ClothHigh * (place.name == null ? 0.17f : 0.09f) : 0f, 0f), round, ClothHigh * (sky ? 0.32f : 0.4f), ClothWide);
-        if (sky) OverIt(middle + At(0f, ClothHigh * 0.32f, 0f), place.sign.look);
+        if (sky) OverIt(middle + At(0f, ClothHigh * 0.32f, 0f), place.look);
     }
 
     void OverIt(Vector3 middle, ShoreLook look)

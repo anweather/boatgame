@@ -90,6 +90,7 @@ public sealed class TradeInPlay : MonoBehaviour
         LooseThings.CameAshore = WashedUp;
         VillagePeople.Watches = Watches;
         VillageTalk.Also = Knows;
+        KnownHere.Board.tellsOfAnotherLand = SentOut.On;
         KnownHere.Board.Question = place => SentOut.Question(Asks, place);
         KnownHere.Board.Answer = place => SentOut.Answer(Asks, place);
         Shared.AsksTold += Told;
@@ -160,7 +161,7 @@ public sealed class TradeInPlay : MonoBehaviour
         }
         if (second && SentOut.On) sentOver.Look(Seed, home, Asks, now);
         TheGull(now);
-        if (purses.Step(prices, out var deed) || hands.Step(purses.all, purses.AtHip, out deed))
+        if (purses.Step(prices, out var deed) || hands.Step(purses.all, purses.AtHip || BehindTheChart(), out deed))
         {
             if (Shared.Crew) Shared.Send.TradeDeed(deed.Pack());
             else DoHere(deed, Shared.Me, OwnRafts.MyKey);
@@ -476,6 +477,17 @@ public sealed class TradeInPlay : MonoBehaviour
                 if (nearest >= 0 && hand != null) VillageHands.Home.Tell(person, nearest, TalkKind.Yes);
             }
         }
+    }
+
+    bool chartUp;
+
+    bool BehindTheChart()
+    {
+        if (!SentOut.On) return false;
+        bool was = chartUp;
+        chartUp = false;
+        foreach (var (who, _) in SentOut.Here.Held) chartUp |= who == Shared.Me;
+        return was || chartUp;
     }
 
     void LookAtTheCharts(double now)

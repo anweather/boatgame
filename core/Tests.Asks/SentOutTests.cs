@@ -125,7 +125,7 @@ public class SentOutTests
         Assert.AreSame(shore, host.sent.Shows(host.asks, Home, ChartTells.ShownWithin, At(day, 6)).Single());
         Assert.IsEmpty(host.sent.Shows(host.asks, Home, 1f, At(day, 6)), "once");
         friend.Hears(host);
-        Assert.AreEqual(WhyThere.Answer(Cloud), SentOut.Answer(friend.asks, shore.sends));
+        Assert.AreEqual(WhyThere.Of(shore.wonder).answer, SentOut.Answer(friend.asks, shore.sends));
         int had = host.asks.Purse(Bo).coins;
         Assert.IsTrue(TradeRound.Do(host.asks, deed, Bo, At(day, 7)).done, "either hand is paid");
         Assert.AreEqual(had + shore.reward.coins, host.asks.Purse(Bo).coins);

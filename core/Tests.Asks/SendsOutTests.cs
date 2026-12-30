@@ -315,48 +315,106 @@ public class SendsOutTests
     public void EachShoreIsAskedForWithAQuestionNotAskedBeforeAndNoneIsMadeUp()
     {
         var all = ShoreSigns.All;
-        IReadOnlyList<ShoreSign> Signs(long island) => new[] { all[0], all[1], all[4], ShoreSigns.LandOf("downs") };
+        IReadOnlyList<ShoreSign> Signs(long island) => new[] { all[0], all[1], ShoreSigns.LandOf("moor") };
         var said = new Dictionary<int, List<string>>();
         foreach (var (crew, there) in ShoresAsked(c => c.asks.sending.Signs = Signs))
         {
             int seed = crew.chart.worldSeed;
             if (!said.TryGetValue(seed, out var asked)) said[seed] = asked = new List<string>();
-            if (there.sign == null)
+            foreach (var a in crew.asks.board.Where(a => a.wonder != null))
             {
-                Assert.AreEqual(4, asked.Count, "a question while there is one left");
+                CollectionAssert.DoesNotContain(asked, a.wonder);
+                asked.Add(a.wonder);
+            }
+            if (there.wonder == null)
+            {
+                Assert.GreaterOrEqual(asked.Count, 4, "a question while there is one left");
                 Assert.IsNull(crew.asks.sending.Answer(there));
+                StringAssert.DoesNotContain("?", there.words);
                 continue;
             }
-            foreach (var a in crew.asks.board.Where(a => a.sign != null))
-            {
-                CollectionAssert.DoesNotContain(asked, a.sign);
-                asked.Add(a.sign);
-            }
-            var sign = ShoreSigns.Named(there.sign);
-            StringAssert.StartsWith(WhyThere.Question(sign), there.words);
-            Assert.AreEqual(WhyThere.Answer(sign), crew.asks.sending.Answer(there));
-            Assert.AreEqual(sign, crew.asks.sending.Shows(there).sign);
+            var wonder = WhyThere.Of(there.wonder);
+            StringAssert.StartsWith(wonder.question, there.words);
+            Assert.AreEqual(wonder.answer, crew.asks.sending.Answer(there));
+            Assert.AreEqual(wonder.look, crew.asks.sending.Shows(there).look);
             AsksSaved.Parse(AsksSaved.Write(crew.asks), seed, crew.sea, out var back);
             CollectionAssert.AreEqual(crew.asks.questions, back.questions);
-            Assert.AreEqual((there.sign, there.words), (back.Find(there.id).sign, back.Find(there.id).words));
+            Assert.AreEqual((there.wonder, there.words), (back.Find(there.id).wonder, back.Find(there.id).words));
         }
         Assert.IsTrue(said.Values.All(a => a.Count > 0));
     }
 
     [Test]
-    public void EverySignHasAQuestionAnAnswerAndAPicture()
+    public void AnIslandKeepsItsQuestionUntilItIsAnsweredAndHasAnotherForTheRestOfItsShore()
     {
-        foreach (var sign in ShoreSigns.All.Append(ShoreSigns.LandOf("jungle")))
+        var crew = new Crew(1);
+        var again = new CrewAsks(1, crew.sea) { eachToAnotherShore = true, jobs = 1 };
+        var sends = new SendsOut(again, crew.sea, ChartCoast.Of) { Signs = _ => new[] { ShoreSigns.LandOf("pines") } };
+        int place = crew.sea.Near(Home, 9).First(p => sends.Undrawn(p));
+        again.shore.today = place;
+        string First() => sends.Laid(1, _ => true).Find(a => a.sends == place).wonder;
+        string one = First();
+        Assert.AreEqual(one, First(), "it keeps its question");
+        sends.Paid(new Ask { sends = place, wonder = one });
+        string other = First();
+        Assert.AreNotEqual(one, other);
+        Assert.IsNotNull(WhyThere.Of(other));
+        Assert.AreEqual(other, First());
+    }
+
+    [Test]
+    public void AKindOfLandNobodyStoodOnComesFirstWhileItLiesLittleFartherAndNoOneIsSentFarForIt()
+    {
+        int another = 0, same = 0;
+        for (int seed = 1; seed <= HomeBoardTests.Seeds; seed++)
         {
-            Assert.IsNotEmpty(WhyThere.Question(sign));
-            Assert.IsNotEmpty(WhyThere.Answer(sign));
+            var crew = new Crew(seed);
+            var lands = new Dictionary<long, string>();
+            int nth = 0;
+            foreach (int place in crew.sea.Near(Home, int.MaxValue)) lands[crew.sea.Place(place).Value.island] = nth++ % 3 == 2 ? "pines" : "downs";
+            crew.asks.sending.Signs = island => lands.TryGetValue(island, out var land) ? new[] { ShoreSigns.LandOf(land) } : null;
+            var stood = new HashSet<string>();
+            string Land(int place) => lands[crew.sea.Place(place).Value.island];
+            void Lands(int today)
+            {
+                bool May(int p) => p != today && !crew.sea.Peopled(p) && !crew.asks.shore.sent.ContainsKey(p) && crew.asks.sending.Undrawn(p) && crew.asks.sending.MaySendTo(p, NextShore.None);
+                float km = crew.sea.KmBetween(Home, today);
+                if (stood.Contains(Land(today)))
+                {
+                    same++;
+                    Assert.IsFalse(crew.sea.Near(Home, int.MaxValue).Any(p => May(p) && !stood.Contains(Land(p)) && crew.sea.KmBetween(Home, p) <= km), $"seed {seed} day {crew.day}: another land was as near");
+                }
+                else if (stood.Count > 0) another++;
+                stood.Add(Land(today));
+                crew.chart.Landed(crew.sea.Place(today).Value.at);
+            }
+            var sentTo = new HashSet<int> { NextShore.None, AskPlaces.Near };
+            for (int day = 1; day <= Days; day++)
+            {
+                crew.Turns(day);
+                if (sentTo.Add(crew.asks.shore.today)) Lands(crew.asks.shore.today);
+                foreach (var a in Out(crew.asks))
+                    if (SendsOut.Is(a)) crew.Sees(a);
+                    else crew.Brings(a);
+                crew.GivesItsCoinsBack();
+            }
+        }
+        TestContext.Out?.WriteLine($"another land {another} times, the same {same}");
+        Assert.Greater(another, 2);
+    }
+
+    [Test]
+    public void EverySignAskedAboutHasItsPictureOnTheToken()
+    {
+        foreach (var look in WhyThere.All.Select(w => w.look).Distinct())
+        {
             var ask = new Ask { id = "a", archetype = ChartAsk.Kind };
             ask.steps.Add(new AskStep { kind = DeedKind.Charted, need = ChartAsk.Whole });
             var outline = new List<CoastStroke> { new(Vector2.up, Vector2.right, Charted.Aloft) };
-            var plain = new AskToken(ask, 0.0, new TokenPlace(0f, outline, null, null));
-            var token = new AskToken(ask, 0.0, new TokenPlace(0f, outline, "Verevai", sign));
-            Assert.Greater(token.parts.Count, plain.parts.Count);
-            Assert.IsTrue(token.parts.All(p => Mathf.Abs(p.at.x) < AskToken.Wide * 0.7f && p.at.y < 0.02f), sign.sign);
+            var named = new AskToken(ask, 0.0, new TokenPlace(0f, outline, "Verevai", ShoreLook.Land));
+            var token = new AskToken(ask, 0.0, new TokenPlace(0f, outline, "Verevai", look));
+            if (look != ShoreLook.Land) Assert.Greater(token.parts.Count, named.parts.Count, look.ToString());
+            Assert.IsTrue(token.parts.All(p => Mathf.Abs(p.at.x) < AskToken.Wide * 0.7f && p.at.y < 0.02f), look.ToString());
         }
     }
 

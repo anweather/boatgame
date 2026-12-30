@@ -72,7 +72,7 @@ public sealed partial class PlayedVoyage
     void HearsOf(KnownIsles.Isle isle)
     {
         if (shores.From(isle.key) is { } known && !walked.Contains(known.to)) return;
-        if (Isles.Next(isle, walked, AskBoat.Raft, SomebodyTold, Hour, TalkSettings.Default) is not { } next) return;
+        if (Isles.Next(isle, walked, AskBoat.Raft, SomebodyTold, Hour, TalkSettings.Default, sendsOut) is not { } next) return;
         shores.Hears(next);
         if (Isles.Way(next, shores.Given(), true) is { thing: { } thing } way) shores.Lays(next, Array.IndexOf(HalfWay.Things, thing), way.at, way.turn);
     }
