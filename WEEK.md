@@ -181,6 +181,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **30 December, 11:05.** 596 `feature/1770-valley-rock-mix` judged **yes** (mountains without layers, columns at the crag, the fall and the river): the user is asked for the last word; for the third build. It mends an island that failed on the game's second start: 577 is told to take that mend at once. Started: 603 whose raft is whose, what 592 left.
 - **30 December, 11:00.** The graphics card is free since 10:58: the PC builder does its four jobs (home's 55 frames a second first), then the second play build.
 - **30 December, 11:10.** **The user says no to the valley's rock mix** ("too much vertical symmetry, it doesn't look real"): the columns go everywhere in that valley. Started: 604 the same rock broken as rock breaks, from photographs. The third build has the rock without layers until then.
+- **30 December, 11:25.** Mac: round 31 is built and core-tested, one long test newly red (a villager 0.7 m from their place as the crossing takes them, limit 0.6; traced until 12:00, then an issue). `stack/faster-islands` is joined on top as round 32; the slow checks run once for both.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
