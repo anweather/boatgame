@@ -401,6 +401,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NewHomeRisesTests.cs" Project="integration.islands" Why="the new home laid on the drawn island (islandmaker), its people (people, city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NewHomeLivesTests.cs" Project="integration.islands" Why="what comes to the new home after the last roof (islandmaker), its people among it (people, city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearIsleMadeTests.cs" Project="integration.islands" Why="the near village (islandmaker) as the city's game side makes it (city) on the near isle (landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearKeptTests.cs" Project="integration.islands" Why="what was given back in the near village (islandmaker) beside the walls the city's game side makes (city) on the near isle (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageLaidTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageOtherWorldsTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home islands (landplan) of other worlds as the city's game side lays it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeLivedTests.cs" Project="integration.islands" Why="the places the starting village's houses keep off (islandmaker) are its people's own (city)" />
@@ -1276,6 +1277,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/SeaBirdsTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/TrueSizeTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/KnownIslesTests.cs" Project="crossing" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/ShoresHeardTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/ShoreSignCardsTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/FindingTheWayTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/HeardPlacedTests.cs" Project="crossing" />

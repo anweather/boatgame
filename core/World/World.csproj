@@ -1266,6 +1266,7 @@
     <Compile Include="$(Game)Crossing/HeardPlaced.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SeaBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/KnownIsles.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/ShoresHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/LaidLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SeaLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SealsAt.cs" Link="Game/%(Filename)%(Extension)" />

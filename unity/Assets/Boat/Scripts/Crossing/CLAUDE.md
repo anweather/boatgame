@@ -40,6 +40,9 @@
    (`SeaDangers.Kind.Rock`), so a hurry stops before it as before land. Never ask `WhaleRoads.Nearest` of a whole world: each place takes seconds the first time (`SeaLaid.Stands` asks of what is near).
    Tests: `SeaOnTheWayTests`; the count of every passage: `core/Experiments/SeaOnTheWay`.
 
+8. **Two shores and their questions** (`-three-hours`, off; `docs/work/reviews/three-hours/`): `ShoresHeard` (plain) works out who is told of next, on a worker, and writes it into the book; the second shore is kept under `KnownShores.OtherOf(home)`, a question under its shore's number
+   (`KnownShores.Asked`, only then is the text version 2). The words are `KnownHere.Two`'s, said by `../Talk/TalkRound` and `../Talk/HomeAgain`; what is given back is drawn by `../City/Game/NearKeptShown`. Tests: `ShoresHeardTests`, `TalkRoundTests`, `NearKeptTests`; the walk: `core/Experiments/ThreeHours`.
+
 ## Finding the way (`Way/`, #129, briefs 535 and 536)
 
 What of it is in play, behind `-find-the-way`: the peg in the rail and the shell on its cord (`../Boats/CLAUDE.md`), the streams' signs (`../Sea/CLAUDE.md`), the green under a cloud and the taller swell (`../Sky/CLAUDE.md`). This folder is the page's and the trial's:

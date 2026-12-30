@@ -60,6 +60,13 @@ public class TalkTests
         yield return Speech.Sent(p, 7, now, S);
         yield return Speech.Answered(p, 7, now, S);
         KnownHere.Board.Question = KnownHere.Board.Answer = null;
+        KnownHere.Two.Question = _ => "That one is so green it is nearly black. Is there any ground under it?";
+        KnownHere.Two.Answer = _ => "Ground, and ferns as tall as a house.";
+        KnownHere.Two.Found = _ => "The red one last. I have seen that done across the water.";
+        yield return Speech.Wonders(p, 7, now, S);
+        yield return Speech.Settles(p, 7, now, S);
+        yield return Speech.Knows(p, 9, now, S);
+        KnownHere.Two.Question = KnownHere.Two.Answer = KnownHere.Two.Found = null;
         yield return Speech.Whose(p, "That is Ruma's.", now, S);
         yield return Speech.Cloth(p, 1, now, S);
         yield return Speech.Why(p, 1, now, S);

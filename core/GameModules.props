@@ -794,6 +794,8 @@
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                       Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/HomeAgain.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/ThreeHours.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownCall.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                                   Module="talk" />
@@ -1285,6 +1287,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearIsleFinds.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearIsleTrail.cs"        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearKept.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearSolids.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearTern.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearVillageFolk.cs"      Module="islandmaker" />
@@ -3366,6 +3369,7 @@
     <GameModuleFile Include="$(Game)Crossing/SeaLaid.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/ShoreSignCards.cs"                           Module="crossing" />
+    <GameModuleFile Include="$(Game)Crossing/ShoresHeard.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/PassageSigns.cs"                         Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/WayPassage.cs"                           Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/Way/WayRaft.cs"                              Module="crossing" />

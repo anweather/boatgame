@@ -9,11 +9,28 @@ public sealed class BoardsShores
     public bool tellsOfAnotherLand;
 }
 
+public sealed class TwoShores
+{
+    public Func<Vector2, ShoreTold> Other;
+    public Func<int, string> Question, Answer, Found;
+    public Func<Vector2, int> ToAnswer;
+    public Action<int> Answers;
+
+    public void Forget()
+    {
+        Other = null;
+        Question = Answer = Found = null;
+        ToAnswer = null;
+        Answers = null;
+    }
+}
+
 public static class KnownHere
 {
     public const int Neighbour = 128;
 
     public static readonly BoardsShores Board = new();
+    public static readonly TwoShores Two = new();
 
     public static Func<Vector2, ShoreTold> From;
     public static Func<int, ShoreTold> Numbered;
@@ -30,6 +47,7 @@ public static class KnownHere
     {
         From = null;
         Numbered = null;
+        Two.Forget();
         Board.Question = null;
         Board.Answer = null;
         Board.Signs = null;

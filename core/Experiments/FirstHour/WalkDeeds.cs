@@ -10,6 +10,8 @@ public sealed partial class Walk
     const string Ann = "ann";
 
     CrewAsks asks;
+    public Action lives, atTheVillage;
+    public Action<KnownIsles.Isle> hears;
     HomeSea near;
     List<Vector3> nuts;
     int taken, laid = 1000;
@@ -128,7 +130,7 @@ public sealed partial class Walk
         walked.Add(Chart.KeyOf(cay.centre));
         walked.Add(HomeIsle.key);
         HearsOf(HomeIsle);
-        KnownHere.From = p => isles.Nearest(World.Wrap(p), 900f) is { } isle ? shores.From(isle.key) : null;
+        KnownHere.From = p => World.Distance(p, home.centre) < 200f ? shores.From(HomeIsle.key) : isles.Nearest(World.Wrap(p), 900f) is { } isle ? shores.From(isle.key) : null;
         KnownHere.Numbered = shores.Numbered;
         KnownHere.Overheard = () => shores.Overheard;
         KnownHere.Overhears = evening => shores.Overheard = evening;
@@ -144,6 +146,11 @@ public sealed partial class Walk
 
     void HearsOf(KnownIsles.Isle isle)
     {
+        if (hears != null)
+        {
+            hears(isle);
+            return;
+        }
         if (shores.From(isle.key) is { } known && !walked.Contains(known.to)) return;
         if (isles.Next(isle, walked, AskBoat.Raft, SomebodyTold, SkyHour, TalkSettings.Default) is not { } next) return;
         shores.Hears(next);
@@ -166,6 +173,11 @@ public sealed partial class Walk
         while (!Over)
         {
             double was = played;
+            if (lives != null)
+            {
+                lives();
+                continue;
+            }
             LaysTheHands();
             Goes(board);
             if (Meets(Kind.Sees, "the board with its tokens")) Passes(Reads);
@@ -461,5 +473,6 @@ public sealed partial class Walk
         var back = asks.AsksOf(AskPlaces.Near).board.Find(a => a.state == AskState.Offered && Parcels.Is(a));
         if (back != null && Do(TradeAct.Token, AskPlaces.Near, back.id).done) Meets(Kind.Given, "a parcel for somebody at home");
         foreach (var a in brought.Where(a => !Parcels.Is(a))) Gathers(Wanted(a));
+        atTheVillage?.Invoke();
     }
 }

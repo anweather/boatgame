@@ -100,12 +100,14 @@ public class EverythingTests
         Assert.That(CommandLine.Switches.Select(s => s.name), Is.Unique);
     }
 
+    static readonly string[] HomeAlone = { "-first-hour", "-three-hours" };
+
     [Test]
     public void EveryStartFileHasTheSameLandAsTheWholeGame()
     {
         var whole = EverythingOn.WordsOf(EverythingOn.Whole);
         foreach (string file in EverythingOn.Files)
-            Assert.That(whole.Where(w => w != "-first-hour" && !EverythingOn.WordsOf(file).Contains(w)), Is.Empty, file);
+            Assert.That(whole.Except(HomeAlone).Where(w => !EverythingOn.WordsOf(file).Contains(w)), Is.Empty, file);
     }
 
     [Test]
