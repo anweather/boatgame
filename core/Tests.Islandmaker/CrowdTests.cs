@@ -296,6 +296,40 @@ public class CrowdTests
     }
 
     [Test]
+    public void InTheRainFewerAreOutAndWhoeverWalksHurriesWithoutAJump()
+    {
+        var c = Crowd(Little());
+        var rain = DaySky.Fair();
+        for (int h = 9; h < 17; h++) rain.signs[h] = TalkSign.Rain;
+        float second = (float)(24.0 / c.folk.settings.daySeconds);
+        int fair = 0, wet = 0;
+        List<float> paces = new(), dry = new();
+        var before = c.Everyone(Day, 9f, rain);
+        for (float h = 9f + second; h < 18f; h += second)
+        {
+            var now = c.Everyone(Day, h, rain);
+            var fine = c.Everyone(Day, h);
+            fair += fine.Count(f => f.Shown);
+            dry.AddRange(fine.Where(f => f.Shown && f.pose is CrowdPose.Walking or CrowdPose.Carrying).Select(f => f.pace));
+            wet += now.Count(f => f.Shown);
+            for (int k = 0; k < now.Count; k++)
+            {
+                if (now[k].Shown && now[k].pose is CrowdPose.Walking or CrowdPose.Carrying && h < 16.9f)
+                {
+                    paces.Add(now[k].pace);
+                }
+                if (before[k].Shown && now[k].Shown) Assert.LessOrEqual((now[k].at - before[k].at).magnitude, Mathf.Max(before[k].pace, now[k].pace) + 0.05f, $"{now[k].who.name} jumps at {h}");
+            }
+            before = now;
+        }
+        TestContext.Out?.WriteLine($"out on a fair day {fair}, in the rain {wet}; walking at {paces.Average():0.00} m/s, {dry.Average():0.00} on a fair day");
+        Assert.Less(wet, fair * 0.96f);
+        Assert.Greater(paces.Average(), dry.Average() * 1.15f);
+        Assert.AreSame(c.Day(Day, rain), c.Day(Day, rain), "one sky's day is looked up, not made");
+        Assert.AreSame(c.folk.Day(c.folk.people[0], Day, rain), c.folk.Day(c.folk.people[0], Day, rain));
+    }
+
+    [Test]
     public void TheInnDrawsItsEveningFromFartherAndItsCompanyStaysToTheEveningsEnd()
     {
         var t = WithAnInn();

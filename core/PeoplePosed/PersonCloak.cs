@@ -6,7 +6,7 @@ using UnityEngine;
 public static class PersonCloak
 {
     const int Round = 10, HoodRound = 8;
-    const float Gap = 0.03f, HoodGap = 0.024f, Easy = 0.86f, Hem = 0.93f, NeckRound = 0.085f, OpenTop = 0.12f, OpenHem = 0.8f, ArmsLift = 0.55f, FaceHalf = 0.95f;
+    const float Gap = 0.03f, HoodGap = 0.026f, Bulges = 1.09f, Easy = 0.86f, Hem = 0.93f, NeckRound = 0.085f, OpenTop = 0.12f, OpenHem = 0.8f, ArmsLift = 0.55f, FaceHalf = 0.95f;
     static readonly float[] downs = { 0f, 0.14f, 0.36f, 0.66f, 0.93f, 1f };
 
     static readonly (string act, float at)[] moved = { ("walking", 0f), ("walking", 0.25f), ("walking", 0.5f), ("walking", 0.75f), ("talking, standing", 0.3f), ("talking, standing", 0.7f), ("hands on the hips, standing", 0f), ("carrying a basket", 0.3f), ("nodding, standing", 0.5f), ("sweeping", 0.2f), ("sweeping", 0.7f) };
@@ -111,7 +111,7 @@ public static class PersonCloak
                     float near = Vector3.Dot(d.normalized, way);
                     if (near > 0.86f) most = Mathf.Max(most, d.magnitude * near);
                 }
-                return most + HoodGap;
+                return most * Bulges + HoodGap;
             }
             foreach (float up in ups)
                 for (int i = 0; i <= HoodRound; i++)
@@ -139,6 +139,27 @@ public static class PersonCloak
                 parts.Add(PersonPiece.Hat);
             }
         }
+    }
+
+    public static PersonShape Over(PersonShape body, PersonShape cloak, bool loaded, CityCloaks stuffs, int build)
+    {
+        bool broad = !loaded && CityWardrobe.Broad(body);
+        bool Kept(int f)
+        {
+            if (body.parts[f] is PersonPiece.Hat or PersonPiece.Band) return broad;
+            var way = Vector3.Cross(body.points[body.corners[f * 3 + 1]] - body.points[body.corners[f * 3]], body.points[body.corners[f * 3 + 2]] - body.points[body.corners[f * 3]]).normalized;
+            return way.z > 0.35f || Enumerable.Range(f * 3, 3).Any(k => body.bones[body.corners[k] * 4] is not (>= PersonBones.Chest and <= PersonBones.UpperChest or 13 or 14 or 15 or 18));
+        }
+        var mine = Enumerable.Range(0, body.Triangles).Where(Kept).ToArray();
+        var over = Enumerable.Range(0, cloak.Triangles).Where(f => !broad || cloak.parts[f] != PersonPiece.Hat).ToArray();
+        int points = body.points.Length, planes = body.planes.Max() + 1;
+        var seated = new Vector3[points + cloak.points.Length];
+        body.Moved(seated, PersonShape.Seated, 1f);
+        return new PersonShape(body.name, body.points.Concat(cloak.points).ToArray(), body.bones.Concat(cloak.bones).ToArray(), body.weights.Concat(cloak.weights).ToArray(),
+            mine.SelectMany(f => Enumerable.Range(f * 3, 3).Select(k => body.corners[k])).Concat(over.SelectMany(f => Enumerable.Range(f * 3, 3).Select(k => cloak.corners[k] + points))).ToArray(),
+            mine.Select(f => body.planes[f]).Concat(over.Select(f => cloak.planes[f] + planes)).ToArray(),
+            mine.Select(f => body.colours[f]).Concat(over.Select(f => stuffs.Of(build, 0, cloak.parts[f] == PersonPiece.Lower))).ToArray(),
+            mine.Select(f => body.parts[f]).Concat(over.Select(f => cloak.parts[f] == PersonPiece.Hat ? PersonPiece.Hat : PersonPiece.Rest)).ToArray(), seated);
     }
 
     static float Way(int i, float down) => Mathf.Lerp(Mathf.Lerp(OpenTop, OpenHem, down), 2f * Mathf.PI - Mathf.Lerp(OpenTop, OpenHem, down), (float)i / Round);

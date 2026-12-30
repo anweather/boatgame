@@ -141,7 +141,12 @@ public class PeopleAliveTests
         var windy = Now(w, all, new FolkWeather { wind = 0.7f });
         Assert.That(windy.Count(f => f.cloaked), Is.InRange(10, 55));
         Assert.IsFalse(windy.Any(f => f.hooded));
-        foreach (var b in w.builds) Assert.LessOrEqual(b.cloak.Triangles, 190, b.name);
+        foreach (var b in w.builds)
+        {
+            Assert.LessOrEqual(b.cloak.Triangles, 190, b.name);
+            Assert.LessOrEqual(b.shapes[(int)FolkLevel.Cloaked].Triangles, CityWardrobe.Less, b.name + " costs more in the rain");
+        }
+        foreach (var f in Now(w, all, new FolkWeather { rain = 0.8f })) Assert.AreEqual(w.builds[f.build].loaded && f.hat ? FolkLevel.Less : FolkLevel.Cloaked, f.Drawn(FolkLevel.Less, w.builds[f.build]), w.builds[f.build].name);
     }
 
     [TestCaseSource(nameof(cities))]

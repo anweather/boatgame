@@ -21,6 +21,7 @@ public sealed class CityPeopleFace : ICityPeople
     public int Day => dayReady;
 
     volatile DaySky sky;
+    public DaySky SkyNow => sky;
     readonly WeatherOnFolk weather = new();
     const float WorksAhead = 0.8f, FirstOut = 6f, LastOut = 21f, HoursApart = 0.5f;
 

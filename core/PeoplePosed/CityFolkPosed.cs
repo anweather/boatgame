@@ -49,11 +49,12 @@ public sealed class CityFolkPosed
     public void Lay(in FolkNow f, FolkLevel level, Action<Vector3, Vector3, Color32> corner, Vector3 face = default)
     {
         var build = wardrobe.builds[f.build];
+        level = f.Drawn(level, build);
         var mesh = meshes[f.build][(int)level];
         if (!colours.TryGetValue((f.build, (int)level, f.look), out var painted)) colours[(f.build, (int)level, f.look)] = painted = wardrobe.rows.Squares(build.looks[f.look], build.shapes[(int)level]);
         var (at, by, size) = (f.now.at, f.now.Turned, f.size);
-        Worn(f, mesh, f.hat, painted, corner, level == FolkLevel.Near ? face : default, build.shapes[(int)level]);
-        if (f.cloaked && level != FolkLevel.Far) Worn(f, cloaks[f.build], f.hooded, CityPacked.CloakColours(wardrobe, build).Skip(f.look * build.cloak.painted.Count).ToArray(), corner, default, null);
+        Worn(f, mesh, f.Top(level, build), painted, corner, level == FolkLevel.Near ? face : default, build.shapes[(int)level]);
+        if (f.cloaked && level is FolkLevel.Near or FolkLevel.Middle) Worn(f, cloaks[f.build], f.hooded, CityPacked.CloakColours(wardrobe, build).Skip(f.look * build.cloak.painted.Count).ToArray(), corner, default, null);
         var bake = bakes[f.build];
         if (level == FolkLevel.Far) return;
         for (int other = 0; other < 2; other++)
@@ -61,7 +62,7 @@ public sealed class CityFolkPosed
             if (!things[f.build].Has(f.now.act, other)) continue;
             var (on, turn) = things[f.build].At(f.now.act, other, f.now.actTime);
             var thing = ThingsBaked.Thing(f.now.act, other);
-            var shape = level == FolkLevel.Less ? ThingsInTown.Far(thing) : PersonThings.Of(thing);
+            var shape = level is FolkLevel.Less or FolkLevel.Cloaked ? ThingsInTown.Far(thing) : PersonThings.Of(thing);
             float lift = f.now.act.Seated ? f.now.seat - PersonActing.SeatHigh : 0f, share = build.frame.share;
             for (int i = 0; i < shape.points.Count; i++) corner(at + by * ((on + Vector3.up * lift + turn * shape.points[i] * share) * size), by * (turn * shape.normals[i]), shape.colours[i]);
             triangles += shape.Triangles;

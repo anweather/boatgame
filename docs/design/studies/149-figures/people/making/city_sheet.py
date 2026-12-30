@@ -10,7 +10,7 @@ DLL = os.path.join(HERE, '../../../../../../core/PeoplePosed/bin/Release/net8.0/
 CASTLE = os.path.join(HERE, '../../../../../../unity/Assets/Resources/CastleFolk')
 SIZE = (1800, 760)
 NAMES = dict(salt='The white grid', bone='The bone city', rookery='The cliff city of the birds', hulks='The city of lashed hulks', chalk='The chalk city', cone='The terraced cone', giant="The giant's back", stilt='The stilt city', cap='The town in the caps', castle='The castle town', peak='The city above the clouds', hollow='The town in the cave', fjord='The fjord town', home='Home', **{'fjord-town': 'The fjord town', 'peak-hanging': 'The city above the clouds, the hanging side', 'peak-crown': 'The city above the clouds, the crown', 'salt-quarter': 'The salt quarter', 'chalk-quarter': 'The chalk quarter', 'bone-landing': 'The bone landing', 'cone-landing': 'The cone landing', 'giant-landing': "The giant's landing", 'cap-landing': 'The landing in the caps'})
-SAYS = dict(today='today', now='new', middle='new, as drawn from 5 to 13 m', less='new, as drawn from 13 to 45 m', far='new, as drawn past 45 m', rain='new, in the rain', wind='new, in wind and cold', work='new, at their work', rainwork='new, at their work in the rain')
+SAYS = dict(today='today', now='new', middle='new, as drawn from 5 to 13 m', less='new, as drawn from 13 to 45 m', far='new, as drawn past 45 m', rain='new, in the rain', wind='new, in wind and cold', work='new, at their work', rainwork='new, at their work in the rain', rainless='new, in the rain, as drawn from 13 to 45 m')
 
 
 def read(path):

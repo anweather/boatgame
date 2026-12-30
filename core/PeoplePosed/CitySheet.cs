@@ -47,7 +47,7 @@ public static class CitySheet
         return all;
     }
 
-    static FolkWeather Weather(string how) => how switch { "rain" or "rainwork" => new FolkWeather { rain = 0.8f }, "wind" => new FolkWeather { wind = 0.8f, cold = 0.6f }, _ => default };
+    static FolkWeather Weather(string how) => how switch { "rain" or "rainwork" or "rainless" => new FolkWeather { rain = 0.8f }, "wind" => new FolkWeather { wind = 0.8f, cold = 0.6f }, _ => default };
 
     static List<FolkAsked> Working(List<FolkAsked> all) => all.Select(p =>
     {
@@ -115,7 +115,7 @@ public static class CitySheet
             var posed = new CityFolkPosed(w);
             var now = new List<FolkNow>();
             new CityFolk(w) { weather = Weather(how) }.Now(asked, 3.0, new Vector3(0f, 1.6f, -3f), now);
-            foreach (var f in now) posed.Lay(f, how switch { "less" => FolkLevel.Less, "far" => FolkLevel.Far, "middle" => FolkLevel.Middle, _ => FolkLevel.Near }, (a, n, c) => corners.Add((a, n, c)));
+            foreach (var f in now) posed.Lay(f, how switch { "less" or "rainless" => FolkLevel.Less, "far" => FolkLevel.Far, "middle" => FolkLevel.Middle, _ => FolkLevel.Near }, (a, n, c) => corners.Add((a, n, c)));
             counted = posed.triangles;
             foreach (var f in now) Console.WriteLine($"  {w.builds[f.build].outfit} look {f.look}: {f.now.act.name}");
         }

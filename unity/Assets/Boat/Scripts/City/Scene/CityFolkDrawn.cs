@@ -220,7 +220,7 @@ public sealed class CityFolkDrawn
         foreach (var o in outfits)
             for (int l = 0; l < CityWardrobe.Levels; l++)
             {
-                Many(o, o.meshes[l], o.seen[l], l == (int)FolkLevel.Near ? o.talking : o.look, l == (int)FolkLevel.Middle || l == (int)FolkLevel.Less ? ShadowCastingMode.On : ShadowCastingMode.Off, layer);
+                Many(o, o.meshes[l], o.seen[l], l == (int)FolkLevel.Near ? o.talking : o.look, l is (int)FolkLevel.Middle or (int)FolkLevel.Less or (int)FolkLevel.Cloaked ? ShadowCastingMode.On : ShadowCastingMode.Off, layer);
                 Many(o, o.meshes[l], o.fades[l], o.fading, ShadowCastingMode.Off, layer);
                 Many(o, o.meshes[l], o.shades[l], o.look, ShadowCastingMode.ShadowsOnly, layer);
             }
@@ -284,8 +284,8 @@ public sealed class CityFolkDrawn
             if (!faces.TryGetValue(f.who, out var own)) faces[f.who] = own = new FolkFace(f.who);
             face = own.Step(world, f.now.act.speaks, f.now.act.look == FaceShape.Blink);
         }
-        if (CityPeople.Drawn(whole)) Lay(o, f, (int)close, whole, face);
-        if (CityPeople.Drawn(whole) && f.cloaked && level != FolkLevel.Far) Cloak(o, f, whole);
+        if (CityPeople.Drawn(whole)) Lay(o, f, (int)f.Drawn(close, o.packed.build), whole, face);
+        if (CityPeople.Drawn(whole) && f.cloaked && close != FolkLevel.Less) Cloak(o, f, whole);
         if (CityPeople.Drawn(plain)) Lay(o, f, (int)FolkLevel.Far, plain);
         if (!CityPeople.Drawn(whole) || band.metres > ThingsTo) return;
         if (f.stand != WorkStand.None) Stand(o, f);
@@ -294,7 +294,7 @@ public sealed class CityFolkDrawn
 
     static void Lay(Outfit o, in FolkNow f, int level, int band, Vector3 face = default)
     {
-        Lay(o, band == CityPeople.Full ? o.seen[level] : o.fades[level], f, band, f.hat, face);
+        Lay(o, band == CityPeople.Full ? o.seen[level] : o.fades[level], f, band, f.Top((FolkLevel)level, o.packed.build), face);
         if (level == (int)FolkLevel.Near && band == CityPeople.Full) Lay(o, o.shades[(int)FolkLevel.Middle], f, band, f.hat);
     }
 

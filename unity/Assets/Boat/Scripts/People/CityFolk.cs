@@ -27,6 +27,10 @@ public struct FolkNow
     public bool hat, cloaked, hooded;
     public WorkStand stand;
     public LiveNow now;
+
+    public readonly FolkLevel Drawn(FolkLevel level, CityWardrobe.Build b) => level == FolkLevel.Less && cloaked && !(b.loaded && hat) ? FolkLevel.Cloaked : level;
+
+    public readonly bool Top(FolkLevel level, CityWardrobe.Build b) => level == FolkLevel.Cloaked && !b.broad ? hooded : hat;
 }
 
 public sealed class CityFolk

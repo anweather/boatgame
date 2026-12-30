@@ -6,15 +6,15 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as four figures, whole for close by, the crowd's own, one of Less triangles for across a square and one of a few for farther off; how each is built, with the cloak they put on in the rain; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
-public enum FolkLevel { Near, Middle, Less, Far }
+// One great city's people as the game keeps them (#562), read whole from one small file (Resources/CityFolk/<city>): its outfits (People/Cities), each as five figures, whole for close by, the crowd's own, one of Less triangles for across a square, one of a few for farther off, and one of Less triangles with its rain cloak on; how each is built, with the cloak they put on in the rain; and the moves they need. Made by core/PeoplePosed (`city-kept`, CityPacking), never by hand. Of each outfit there are Looks people, in other skins, hair and shades of the same cloth, the first Better of them in good cloth and the rest in cloth that is worn and faded.
+public enum FolkLevel { Near, Middle, Less, Far, Cloaked }
 
 public sealed class CityWardrobe
 {
     public const string Flag = "-city-clothes", Folder = "CityFolk";
     public static bool On { get; } = CommandLine.Has(Flag);
 
-    public const int Levels = 4, Looks = 8, Better = 5, Less = 430;
+    public const int Levels = 5, Looks = 8, Better = 5, Less = 430;
     const float Worn = 0.9f;
 
     static readonly (string theme, string own)[] named = { ("cliff", "rookery"), ("caps", "cap") };
@@ -75,7 +75,7 @@ public sealed class CityWardrobe
 
     const float BroadHat = 0.19f;
 
-    static bool Broad(PersonShape s)
+    public static bool Broad(PersonShape s)
     {
         var hat = Enumerable.Range(0, s.corners.Length).Where(c => s.parts[c / 3] == PersonPiece.Hat).Select(c => s.points[s.corners[c]]).ToArray();
         return hat.Length > 0 && (hat.Max(p => p.x) - hat.Min(p => p.x)) * 0.5f > BroadHat;

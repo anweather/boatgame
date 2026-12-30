@@ -108,7 +108,7 @@ public static class CityFolkDressed
             posed.triangles = 0;
             foreach (var f in now) posed.Lay(f, levels[f.who], Nothing);
             var held = now.Where(f => levels[f.who] != FolkLevel.Far).SelectMany(f => new[] { (f.now.act.thing, levels[f.who] == FolkLevel.Less), (f.now.act.other, levels[f.who] == FolkLevel.Less) }).Where(t => t.Item1 is not (PersonThing.None or PersonThing.Net)).Distinct().Count();
-            int draws = now.Select(f => (f.build, levels[f.who])).Distinct().Count() + held + now.Where(f => f.cloaked && levels[f.who] != FolkLevel.Far).Select(f => f.build).Distinct().Count() + now.Where(f => levels[f.who] != FolkLevel.Far && f.stand != WorkStand.None).Select(f => f.stand).Distinct().Count();
+            int draws = now.Select(f => (f.build, levels[f.who])).Distinct().Count() + held + now.Where(f => f.cloaked && levels[f.who] is FolkLevel.Near or FolkLevel.Middle).Select(f => f.build).Distinct().Count() + now.Where(f => levels[f.who] != FolkLevel.Far && f.stand != WorkStand.None).Select(f => f.stand).Distinct().Count();
             Console.WriteLine($"{name} from {eye.x:0},{eye.z:0}: {some.Count} drawn ({string.Join(", ", levels.Values.GroupBy(l => l).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}"))}); today {today} triangles in {todayDraws} draws, dressed {posed.triangles} in {draws}");
         }
     }
