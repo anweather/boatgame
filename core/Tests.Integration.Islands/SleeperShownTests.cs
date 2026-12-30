@@ -95,7 +95,7 @@ public sealed class SleeperShownTests
             Assert.That(sand, Is.EqualTo(IslandShape.SandEnds - h).Within(1e-4f));
         }
         Of(false).city.land.shape.Under(Vector2.zero, 5f, 3f, 0f, IslandGround.Cliff, out float was);
-        Assert.That(was, Is.EqualTo(IslandShape.NoSand));
+        Assert.That(was, Is.EqualTo(IslandShape.SandEnds - 5f).Within(1e-4f));
     }
 
     [Test]

@@ -354,8 +354,8 @@ public sealed class FreshLife
     public float Ground(Vector2 p)
     {
         if (Boarded) return level.read.land.bed[p];
-        foreach (var t in towns)
-            if (t.Moved(p)) return t.Ground(p);
+        for (int k = towns.Count - 1; k >= 0; k--)
+            if (towns[k].Moved(p)) return towns[k].Ground(p);
         if (!level.ground.Holds(p)) return DikeGrid.Of(Recipe) ? level.read.land.bed[p] : level.read.land.worn[p];
         float h = level.ground[p];
         var off = p - plan.quay;

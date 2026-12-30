@@ -26,6 +26,8 @@ public static class Program
         if (args[0] == "stream") Stream(args[1].Split(':'));
         if (args[0] == "squares") Squares(args[1].Split(':'));
         if (args[0] == "ground") Ground(args[1].Split(':'));
+        if (args[0] == "walk") Walk(args.Skip(1).Select(int.Parse));
+        if (args[0] == "day") Day(args.Skip(1).Select(int.Parse));
         if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
 
@@ -104,6 +106,26 @@ public static class Program
         LandFirstStands.HandIn();
         var s = new LandFirstStands(at[0], int.Parse(at[1]));
         Console.WriteLine($"{at[0]}: {new GroundRead(s.plan, s.shape).Said()}");
+    }
+
+    static void AsPlayed()
+    {
+        typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new[] { "Boat", "-land-first", LifeFirst.Flag, CityFloors.Flag, PavedStreets.Flag, SquaresLaid.Flag, "-gravel-streams", "-island-plants" });
+        LandFirstStands.HandIn();
+    }
+
+    static void Walk(IEnumerable<int> worlds)
+    {
+        AsPlayed();
+        foreach (int world in worlds)
+            foreach (var read in WayRead.Of(world)) Console.WriteLine(read.Rows());
+    }
+
+    static void Day(IEnumerable<int> worlds)
+    {
+        AsPlayed();
+        foreach (int world in worlds)
+            foreach (var read in FolkOverADay.Of(world)) Console.WriteLine(read.Said());
     }
 
     static void Where(int from, int to)

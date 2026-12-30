@@ -1979,6 +1979,7 @@
     <GameModuleFile Include="$(Game)FreshCity/LivingTold.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MarketStood.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/MeetingHeights.cs"                          Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PierLamps.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeFields.cs"                            Module="freshcity" />
@@ -1988,6 +1989,7 @@
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/StairLandings.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemRows.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemsAbove.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SteppedWalls.cs"                            Module="freshcity" />

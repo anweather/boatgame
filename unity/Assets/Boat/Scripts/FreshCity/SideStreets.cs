@@ -45,6 +45,8 @@ public sealed class SideStreets
         Corners();
         Reasons();
         Squared();
+        StairLandings.All(level);
+        MeetingHeights.All(level, level.ways);
         level.Again();
     }
 
