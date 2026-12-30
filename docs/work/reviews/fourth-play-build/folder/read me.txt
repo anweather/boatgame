@@ -1,6 +1,6 @@
-THE THIRD PLAY BUILD, 31 DECEMBER
+THE FOURTH PLAY BUILD, 31 DECEMBER
 
-Everything of the first two, and what was finished since.
+Everything of the first three, and what was finished since.
 
 THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
 the C key), all of you, and the sea goes by in minutes.
@@ -8,15 +8,17 @@ the C key), all of you, and the sea goes by in minutes.
 
 LOOK AT THESE THREE FIRST
 
-  1. THE EVENINGS AT HOME (start 9 with a friend, or start 1). Every one of the
-     first evenings has something of its own now. Be on the beach or by the fire
-     once it is dark, with a lamp, and listen. We say no more. About 15 minutes
-     for the first evening, 20 for the second.
-  2. SOMEBODY SAILS WITH YOU (start 1). Land at the village over the water by
-     day and stay on its beach for a moment. If somebody asks you something,
-     raise your hand towards them. About 30 minutes, there and back.
-  3. THE VALLEY ISLAND'S ROCK (start 4). Calm mountains, and dark columns by the
-     waterfall and over the spring. Walk up the river from the beach. About 20
+  1. HOME, BY DAY AND BY THE FIRE (start 1). Walk about in the middle of the
+     village and turn round. It should run much more smoothly than it did, and
+     nothing should be missing for it: no person, no plant, no shadow. 5
+     minutes.
+  2. THE CREW'S OWN WALL (start 1). By the way from the dock to the fire stands
+     a low roof with boards and pegs, bare. Bring something small from another
+     shore and let go of it while you look at a board or a peg. Then see what
+     home's people do about it, that day and by the fire in the evening. 30
+     minutes.
+  3. THE VALLEY ISLAND (start 4). Its rock breaks as rock breaks now, and the
+     water falls in drops and threads. Walk up the river from the beach. 20
      minutes.
 
 
@@ -64,34 +66,46 @@ turned away and told why. If your friend started another number than you, the
 game says so and has a button to start again like yours. "for two
 people.txt" has twenty minutes to play together, step by step.
 
-A SAVED GAME OF AN EARLIER BUILD opens here, also one of the two play builds and
-one of the game as it was given out (0.0.14). The hills and the shores have
+A SAVED GAME OF AN EARLIER BUILD opens here, also one of the three play builds
+and one of the game as it was given out (0.0.14). The hills and the shores have
 changed since, so a new game is the better way to see what is new. An earlier
 build will not open a game saved here, and says so.
 
 
-WHAT IS NEW SINCE THE SECOND PLAY BUILD
+WHAT IS NEW SINCE THE THIRD PLAY BUILD
 
-  - The second evening at home has something to do in the dark too, for two or
-    alone. Nothing happens twice in one evening, and an evening somebody comes
-    home with you is theirs.
-  - A child of the village over the water, and later somebody old from home, may
-    ask to come along on the raft. They point at what lies ahead, want the
-    rudder, hold on when it blows, and run up the beach at the other end.
-  - The Valley Island has its rock: we took the best of two.
-  - Fewer small stops while you walk about, most of all in the castle town and at
-    home.
-  - An island you have been to stands there sooner when you come back. An
-    island is seen whole or not at all; it no longer grows before your eyes.
-  - Home's houses, the castle's great hall and the rock of the ordinary islands
-    should run faster.
-  - At the foot of a cliff lie whole fallen blocks in soil and grass, where
-    there were hard green and grey splinters. Where a river falls the water
-    tears into ropes and drops, and the rock shows between.
+  - Home's village should be faster: its grass, its shadows by day, by the moon
+    and by the fire, and its people are drawn with far less work. The castle
+    town's market, bay and far woods too.
+  - The crew has a wall of its own at home. What you put there stays, also in
+    the saved game. Old Neth hangs up the first thing for you.
+  - The weaver at home may ask to come along, for something they want from a
+    shore you were told of. Raise a hand to say yes, as with the others. They go
+    ashore when you do, and sit by the boat until you are back.
+  - Whoever comes along is helped aboard and out of the water by hand. They may
+    sail on a raft of your own now, and on the ship.
+  - What belongs to whom is right for two friends: whose raft it is, a city's
+    doors, an egg somebody took, the dog in the middle of a fetch. Ring the bell
+    and your own raft comes, not a second one.
+  - Far fewer places where you get in between rocks and cannot get out.
+  - The Valley Island's rock is broken blocks and ledges. The dark columns of
+    the third build are gone, and so are the fallen blocks in green heaps.
+  - Falling water breaks into lumps, threads and drops.
+
+NEW IN THE THIRD, IF YOU HAVE NOT PLAYED THAT ONE
+
+  - The evenings at home (start 9 with a friend, or start 1). Every one of the
+    first evenings has something of its own. Be on the beach or by the fire once
+    it is dark, with a lamp, and listen. About 15 minutes for the first evening,
+    20 for the second.
+  - Somebody sails with you (start 1). Land at the village over the water by day
+    and stay on its beach for a moment. If somebody asks you something, raise
+    your hand towards them. About 30 minutes, there and back.
   - Villages have their supper together outside, round a fire with a pot. Sit
     down with them. When it rains they run for a roof, stand there and talk.
-  - At home, in the villages and in the great cities nearly nobody walks up a
-    steep bank, stands in the water or sits on a bench in the air any more.
+  - An island is seen whole or not at all, and stands there sooner when you come
+    back to it.
+
 
 STILL WORTH TRYING FROM THE FIRST TWO
 
@@ -122,14 +136,19 @@ WHAT IS NOT RIGHT YET
     something odd in the first minutes, and tell us what you were doing.
   - Pictures a second in the first build, on the PC here at 2560x1440, where
     120 is what we want: home in the middle of the village 55, the castle
-    town's market 78, its great hall 66, most other places over 110. We hope
-    for more now, and have not measured it. Home's village is slow because of
-    its grass, which is being worked on.
+    town's market 78, its great hall 66, most other places over 110. We have
+    counted that the PC now has much less to do in all of these, and we have not
+    measured what that gives.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
-  - Whoever comes along sails on the crew's first raft alone, not on the ship, a
-    canoe or a raft a friend built.
-  - They stand still in the water with their arms out, and nobody embraces yet.
+  - Whoever comes along may stand in an odd place when they step ashore on
+    cliffs or among mangroves, and nobody embraces yet when they are home again.
+  - Behind the Valley Island's falls the river's gravel stands upright like a
+    wall where there should be rock, and a grey patch of mist hangs before one
+    of the stones.
+  - Ring the bell and your raft is at the berth at once. It does not sail there.
+  - You can still get stuck between rocks in a few places, most of all in the
+    sea cliff below the castle town. Tell us where, please.
   - In start 8 you can still go four or five minutes at sea without seeing
     anything. In the other starts the open sea is as empty as it was.
   - On the ordinary islands about one valley in eight has no brook where you
@@ -147,15 +166,15 @@ number you started.
 
 SIX QUESTIONS, FOR AFTERWARDS
 
-  1. The first evening at home: when did you notice that something was going on,
-     and what did you do first?
-  2. The second evening: how did you find out what to do, and was the waiting
-     exciting or long?
-  3. Somebody asked to come along: did you understand that it was a question? Did
-     you say yes?
-  4. With somebody aboard: was it good company, or too much talk, or too little?
-     What do you remember them saying?
-  5. The Valley Island's rock: does it look like a real place? Which spot did you
-     like best, and which least?
+  1. Home, in the middle of the village: does it run smoothly now? Where does it
+     still stutter, and is anything missing or odd in the grass or the shadows?
+  2. The wall at home: did you find out by yourself what it is for? What did you
+     put there, and did you want to bring more?
+  3. What home's people did with your things: did you notice, and was it funny,
+     nice, or in the way?
+  4. Somebody asked to come along: did you understand that it was a question?
+     Was it good company, or too much talk, or too little?
+  5. The Valley Island's rock and water: does it look like a real place? Which
+     spot did you like best, and which least?
   6. When you stopped: what would you have done next, and would you have wanted
      a friend there?
