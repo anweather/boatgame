@@ -2179,11 +2179,13 @@ Sea/WindTurned.cs
 Sky/AboveTheClouds.cs
 Sky/Afterglow.cs
 Sky/BoltShape.cs
+Sky/Calm.cs
 Sky/CirrusCombed.cs
 Sky/CirrusGrid.cs
 Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
+Sky/NoStripes.cs
 Sky/ClothHung.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
@@ -2200,6 +2202,7 @@ Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs
 Sky/FlashSeen.cs
+Sky/Fog.cs
 Sky/FogAloft.cs
 Sky/FogDrifts.cs
 Sky/FogWallLook.cs
@@ -2242,6 +2245,7 @@ Sky/SunsDisc.cs
 Sky/SunsetBlue.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
+Sky/TomorrowsKite.cs
 Sky/ToneCurve.cs
 Sky/WindRound.cs
 Sky/WindShadow.cs

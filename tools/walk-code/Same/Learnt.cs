@@ -516,6 +516,42 @@ public static class Learnt
     static readonly System.Collections.Concurrent.ConcurrentDictionary<Spell, Lazy<float>> spelling = new();
     static int spelt;
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Dials, string> dialled = new();
+    static readonly System.Threading.ThreadLocal<List<int>> own = new(() => new List<int> { 3 });
+
+    readonly struct Slot
+    {
+        public int At { get; }
+
+        public Slot(int at) => At = at;
+    }
+
+    struct Dialled
+    {
+        public Dials dials;
+
+        public float this[Slot s]
+        {
+            get => dials[s.At];
+            set => dials[s.At] = value;
+        }
+    }
+
+    static void Threaded(List<float> all)
+    {
+        own.Value.Add(4);
+        all.Add(own.Value.Count);
+        var one = new Dialled();
+        one[new Slot(1)] = 6f;
+        var two = one;
+        two[new Slot(0)] = -0f;
+        all.Add(one[new Slot(1)] + two[new Slot(0)] * 10f);
+        all.Add(dialled.GetOrAdd(one.dials, "one").Length + dialled.GetOrAdd(two.dials, "another").Length * 10f);
+        two[new Slot(0)] = float.PositiveInfinity;
+        all.Add(dialled.GetOrAdd(two.dials, "another").Length + dialled.Count * 10f);
+        for (int i = 0; i < 40; i++) all.Add(Seeded.Storm(i, long.MaxValue / (i + 1), long.MinValue / (i + 3), 9007199254740993L * i, int.MaxValue - i));
+    }
+
     static float SpeltOf(int seed, long at, Dials dials)
     {
         var key = new Spell(seed, at, dials);
@@ -582,6 +618,7 @@ public static class Learnt
         Shared(all);
         AtOnce(all);
         Weathered(all);
+        Threaded(all);
         all.Add(Named(high: 5f));
         all.Add(Named(high: 5f, wide: begun));
         for (int k = 0; k < Enum.GetValues(typeof(Kind)).Length; k++) all.Add(Of(null, (Kind)k, k + 1.5f));

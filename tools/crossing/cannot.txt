@@ -63,7 +63,7 @@ City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), an
 People/CityPacked.cs packs on several workers at once (LowWork) what CrowdBake turns into halves with BitConverter, and a page has one thread
 People/CityWardrobe.cs reads a city's people out of their packed file with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
-Sky/WeatherThen.cs asks the weather of WeatherAhead.cs (not-yet.txt), whose calms and fogs several workers work out at once through ConcurrentDictionary, and a page has one thread
+Sky/WeatherThen.cs asks object.Equals of two things of any kind, which the turner does not know; the weather it asks (WeatherAhead.cs, not-yet.txt) also writes words to a format
 Sound/TownSounds.cs reads a town's list out of its file as nameless pairs (PlainJson), and the page's own reader hands it the list already read
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
 City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
@@ -134,7 +134,6 @@ IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on whic
 IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know
 IslandMaker/City/Grounds/PeakSeats.cs asks the stair for its bed (PeakStair), which keeps the way it finds until it is asked again (Lazy)
 Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
-Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
 Wing/WingKeeping.cs tells the crew's wings as text by Wing/WingText.cs, whose numbers are written by the invariant culture, which a page has none of
 Wing/WingText.cs writes and reads its numbers by the invariant culture, which a page has none of
 IslandMaker/City/PeakStairRock.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over

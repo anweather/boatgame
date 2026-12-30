@@ -199,3 +199,14 @@ void main() {
   vec3 c = clamp(texture(toned, uv).rgb, 0.0, 1.0);
   made = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), share);
 }`;
+
+export const shadersOf = () => ({
+  layer: { vert: Plain, frag: Layer },
+  far: { vert: Plain, frag: Far },
+  coming: { vert: Plain, frag: Coming },
+  shown: { vert: Plain, frag: Shown },
+  behind: { vert: Behind, frag: Shown },
+  veil: { vert: Veiling, frag: Veil },
+});
+
+export const turnedWith = (frag) => ({ vert: frag.includes('vec3 in_var_TEXCOORD0') ? Curved : Plain, frag });

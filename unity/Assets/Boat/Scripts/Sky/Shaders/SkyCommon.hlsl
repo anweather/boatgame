@@ -1187,7 +1187,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         {
             bool follows = castTill > 0.0 && t < castTill + CastShareEvery;
             float asksFrom = follows ? castTill : t;
+#ifdef SKY_NO_STRIPES
+            castTill = follows ? castTill + CastShareEvery : max(t - CastShareEvery * jitter, 1.0);
+#else
             castTill = follows ? castTill + CastShareEvery : t;
+#endif
             castFrom = castTo;
             stormsFrom = stormsTo;
             roundFrom = roundTo;

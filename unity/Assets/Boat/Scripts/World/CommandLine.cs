@@ -304,7 +304,7 @@ public static class CommandLine
         new("-no-rocks", "land", "off"),
         new("-no-shrine", "land", "off"),
         new("-no-skyline", "city", "off"),
-        new("-no-small-standins", "world", "off"),
+        new("-no-small-standins", "world", "off"), new("-no-stripes", "sky", "off: faint level streaks can stand in far heaps under a big cloud's foot (on: each look at the clouds asks the weather map at places of its own, so nothing falls on the same rows)", "#1795"),
         new("-no-tree-standins", "look", "off"),
         new("-no-tree-pictures", "land", "off: a far tree is a picture of its near one; on: the old far shapes"),
         new("-trees-held", "land", "unset; near: every tree drawn at its near level however far, none: no tree at all, to hold the pictures against"),
