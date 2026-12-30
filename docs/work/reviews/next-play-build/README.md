@@ -2,7 +2,7 @@
 
 Brief 559, 30 December 2026, branch `stack/play-full-speed`, from `stack/evening-29-december` (1d9299472). `stack/clean-modules` did not say READY for its own brief yet, so it is **not** in here.
 
-**In short.** All ten pieces are in, none left out. Everything can be switched on in one world, and each new place has a start of its own and a row to sail to it. The pieces did get in
+**In short.** All ten pieces are in, none left out, each at its newest push, and `develop` with the Mac's round 30. Everything can be switched on in one world, and each new place has a start of its own and a row to sail to it. The pieces did get in
 each other's way, in ways a player would have met; those are mended here. **No Unity was here: nobody has seen this build.**
 
 ## What clashed, and what was done
@@ -13,6 +13,7 @@ each other's way, in ways a player would have met; those are mended here. **No U
 | **"Between two" or "Sail to the castle island" missing from the Debug page.** Both rows had number 169, and the page keeps one row a number | throwing, castle island | a number each, and a test that no two rows share one |
 | **Stream gravel speckled black far from home,** the fault the evening's stack had just mended in stone | river, evening's stack | measured from the eye, as the stone beside it |
 | The signs a stream gives at sea and the sea's floor at a river had one number (2048), so one would have switched the other on and off | finding the way, river | a number each |
+| **Gravel on dry ground beside its own stream** at the ship yards of the chalk and the cliff city: round 30 leads the stream round the yard, and the gravel kept to the old line | clear streams, develop's round 30 | the gravel goes round with the water: 29 and 19 stretches moved, all on the water now |
 | The castle town kept clear of a place where the castle island does not always stand | both castles | it asks where the island truly stands |
 | Two friends, one with `-gravel-streams` and one without, were let in together. Its brooks lie in notches in the ground now, so they would walk on different land | brooks | both must have it |
 | After an earlier save was opened, the hoop's bell could stay silent | throwing | it rings |

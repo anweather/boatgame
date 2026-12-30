@@ -86,6 +86,28 @@ public sealed class CityGroundTests
         if (read.comes) Assert.That(read.reaches, read.Said());
     }
 
+    [Test]
+    public void TheGravelsLineGoesRoundTheShipYardWithItsStream([Values("chalk", "cliff", "bone", "caps")] string kind)
+    {
+        var s = new LandFirstStands(kind, kind is "bone" ? 26 : kind is "caps" ? 12 : 1);
+        var yard = new SquareOblong(s.plan.shipyard.at, s.plan.shipyard.front, s.plan.shipyard.width, s.plan.shipyard.depth);
+        StreamRuns before = s.shape.worn.streams.runs, after = s.shape.Runs;
+        int moved = 0, wet = 0, under = 0, dryBefore = 0;
+        for (int k = 0; k < after.Many; k++)
+        {
+            Vector2 old = new(before.x[k], before.z[k]), at = new(after.x[k], after.z[k]);
+            if (yard.Off(at) < -0.5f && s.shape.worn.Height(at) > 0.05f) under++;
+            if ((old - at).sqrMagnitude < 0.01f) continue;
+            moved++;
+            if (!s.shape.worn.Wet(old) && s.shape.worn.Height(old) > 0.05f) dryBefore++;
+            if (s.shape.worn.Wet(at) || s.shape.worn.Height(at) < 0.05f) wet++;
+        }
+        TestContext.Out.WriteLine($"{kind}: {moved} stations of a stream moved, {dryBefore} of them lay on dry ground, {wet} lie on the water now");
+        Assert.That(under, Is.Zero);
+        Assert.That(wet, Is.GreaterThanOrEqualTo(moved * 0.85f));
+        if (kind is "chalk" or "cliff") Assert.That(moved, Is.GreaterThan(10));
+    }
+
     [TestCaseSource(nameof(Nine))]
     public void OnlyALivingBackIsNeverBrokenRock(string kind, int world)
     {

@@ -28,7 +28,7 @@ public sealed class IslandShape
     public GrownLand lived;
     public StreamRuns runs;
 
-    public StreamRuns Runs => worn?.streams?.runs ?? runs;
+    public StreamRuns Runs => worn?.streams?.runs is { } lines ? worn.round?.Led(lines) ?? lines : runs;
 
     public WaterLeft left;
 
