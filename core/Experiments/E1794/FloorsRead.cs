@@ -15,7 +15,7 @@ public sealed class FloorsRead
     public readonly CityBlocks blocks;
     public int asked, bare, twice, corners, bridges;
     public readonly List<(Vector2 at, float apart, string where)> fallen = new();
-    public readonly List<(Vector2 at, float apart, string where)> through = new(), sills = new();
+    public readonly List<(Vector2 at, float apart, string where)> through = new(), sills = new(), raised = new();
     public readonly List<(Vector2 at, float apart, string where)> cornerAt = new();
     public readonly List<(Vector2 at, float apart, string where)> bareAt = new(), twiceAt = new();
     readonly Dictionary<(int, int), List<(Vector3 a, Vector3 b, Vector3 c)>> faces = new();
@@ -73,6 +73,18 @@ public sealed class FloorsRead
                 }
             Sill(s, 0, 1, underfoot);
             Sill(s, s.way.points.Count - 1, s.way.points.Count - 2, underfoot);
+        }
+        Raised();
+    }
+
+    void Raised()
+    {
+        for (int k = 0; k < blocks.kits.Count; k++)
+        {
+            var kit = blocks.kits[k];
+            if (kit.recipe.type != StreetBridges.Name) continue;
+            foreach (var (centre, _, _) in blocks.held[k])
+                if (!kit.recipe.near.Exists(s => (s.at - centre).magnitude < 0.005f)) raised.Add((new Vector2(kit.corner.x, kit.corner.z), kit.recipe.near.Min(s => (s.at - centre).magnitude), kit.recipe.type));
         }
     }
 
@@ -198,7 +210,7 @@ public sealed class FloorsRead
         }
     }
 
-    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)}); {bridges} bridges, {fallen.Count} spots of them down in the water ({Worst(fallen)}), {through.Count} with the slab through the flags ({Worst(through)}), {sills.Count} steps at their ends ({Worst(sills)})";
+    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)}); {bridges} bridges, {fallen.Count} spots of them down in the water ({Worst(fallen)}), {through.Count} with the slab through the flags ({Worst(through)}), {sills.Count} steps at their ends ({Worst(sills)}), {raised.Count} stones drawn where their solids are not ({Worst(raised)})";
 
     static string Worst(List<(Vector2 at, float apart, string where)> of) => string.Join("; ", of.GroupBy(o => o.where).OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Key} {g.Count()}, up to {g.Max(o => o.apart):0.00} m at {g.OrderByDescending(o => o.apart).First().at}"));
 }

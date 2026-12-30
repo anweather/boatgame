@@ -71,6 +71,7 @@ public sealed class CityGroundTests
         Assert.That(read.fallen, Is.Empty, read.Said());
         Assert.That(read.through, Is.Empty, read.Said());
         Assert.That(read.sills, Is.Empty, read.Said());
+        Assert.That(read.raised, Is.Empty, read.Said());
     }
 
     [Test]
@@ -82,6 +83,7 @@ public sealed class CityGroundTests
         Assert.That(read.bridges, Is.EqualTo(2), "bridges");
         Assert.That(read.through, Is.Empty, read.Said());
         Assert.That(read.sills, Is.Empty, read.Said());
+        Assert.That(read.raised, Is.Empty, read.Said());
     }
 
     [Test]

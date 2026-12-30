@@ -35,7 +35,7 @@ public static class StreetBridges
         readonly List<(Vector3, Vector3, Quaternion)> solid = new();
         static readonly Quaternion Turned = Quaternion.Euler(0f, 180f, 0f), Back = Quaternion.Inverse(Turned);
 
-        Vector3 From => way.points[0];
+        readonly Vector3 from;
 
         public Bridge(CityPlan plan, CityStreet street, CityUnderfoot underfoot, System.Func<Vector2, float> ground, PavedStreets paved)
         {
@@ -45,7 +45,11 @@ public static class StreetBridges
             var looks = kit?.earthwork ?? EarthworkLooks.Plain;
             (slab, pier) = (looks.step ?? looks.coping, looks.face ?? looks.stone);
             broad = (way.halfWidth + Ledge) * 2f;
-            made = new KitRecipe(kit?.id, Name, BuildingRole.Street, true, broad, (way.points[^1] - From).magnitude, Mathf.RoundToInt(From.x * 7f + From.z)) { Bones = BoneForm.Plain, dressed = true };
+            Vector3 first = way.points[0], last = way.points[^1];
+            float lowest = first.y;
+            foreach (var p in way.points) lowest = Mathf.Min(lowest, Mathf.Min(p.y, ground(Flat(p))));
+            from = new Vector3(first.x, lowest - Sunk - Thick - KitRecipe.Settles * 2f, first.z);
+            made = new KitRecipe(kit?.id, Name, BuildingRole.Street, true, broad, (last - first).magnitude, Mathf.RoundToInt(first.x * 7f + first.z)) { Bones = BoneForm.Plain, dressed = true };
             made.Begin(KitPart.Footing, slab);
         }
 
@@ -63,7 +67,7 @@ public static class StreetBridges
                 if (k < pts.Count - 1) Pier(last, Flat(pts[k] - pts[k - 1]));
             }
             made.Shut("a bridge of slabs: walked over");
-            blocks.kits.Add(new CityBlocks.Laid(made, From, Turned, false));
+            blocks.kits.Add(new CityBlocks.Laid(made, from, Turned, false));
             if (solid.Count > 0) blocks.held[blocks.kits.Count - 1] = solid;
         }
 
@@ -151,6 +155,6 @@ public static class StreetBridges
             Slab(new Vector3(foot.x, ground(foot) + SillFoot, foot.y), end);
         }
 
-        Vector3 Own(Vector3 p) => Back * (p - From);
+        Vector3 Own(Vector3 p) => Back * (p - from);
     }
 }

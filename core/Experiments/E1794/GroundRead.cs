@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class GroundRead
 {
-    public const float Every = 0.5f, GrassKeeps = 1.45f, WallHolds = 1.7f, UnderAHouse = 0.4f, NearAPlace = 7f, Beach = 1.7f, Along = 0.87f, Stands = 0.25f, Trench = 0.5f, Told = 0.05f, Lonely = 10f;
+    public const float Every = 0.5f, GrassKeeps = 1.45f, WallHolds = 1.7f, UnderAHouse = 0.4f, NearAPlace = 7f, Beach = 1.7f, Along = 0.87f, Stands = 0.25f, Trench = 0.5f, Told = 0.05f, Lonely = 6f;
 
     public readonly List<(Vector2 at, float high, int cells)> bareSteps = new();
     public readonly List<(string wall, Vector2 at, float by)> buried = new(), hollow = new(), lonely = new();
