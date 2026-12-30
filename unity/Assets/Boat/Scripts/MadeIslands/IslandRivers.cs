@@ -69,7 +69,9 @@ public static class IslandRivers
                 line.why = line.least != Left.No ? line.least : taken.Count >= MostLines || taken.Count > 0 && all + Long(line.way) > MostOfAll ? Left.Enough : Left.No;
                 if (line.why != Left.No) break;
                 line.course = new RiverCourse("stream " + (taken.Count + 1), seed * 31 + 1756 + 100 * taken.Count, Held(RiverRules.Down(line.way, height, line.come), height)) { plain = true, walled = true, finely = taken.Count == 0 };
-                if (!Begins(line, Perched(line.course, height))) break;
+                if (Begins(line, Perched(line.course, height))) continue;
+                if (line.course.steps[0].level < LeastDrop) line.least = line.why = Left.Flat;
+                break;
             }
             if (line.why != Left.No) continue;
             all += Long(line.way);
