@@ -27,3 +27,12 @@ If one of them costs you more than an hour, leave it out and say so: READY by 12
 ## 30 December, 07:00: rocks at sea, second round
 
 `origin/feature/rocks-at-sea-second` is a yes; two lists conflict (`docs/README.md`, `cannot.txt`). Take it in, and give it a start file of its own (`-sea-on-the-way -dark-nights` on top of the whole game's switches), not file 1: nobody has seen it in Unity. `perf/four-slow-places` stays out of this build until the PC has timed it.
+
+## 30 December, 07:35: the hunt's mends, and worn land's third round
+
+In this order; READY by 12:00 stays first, so stop where the time ends and say where.
+
+1. `origin/bugfix/full-speed-hunt` (READY 07:11): all of it, it stands on your branch and does not conflict.
+2. `origin/feature/1770-old-land-third` (READY 07:15): the rice terraces and grey sheets go, brooks run in the worn valleys. A clear yes. Seven files conflict, five of them code (`BrokenCliffsStepMade`, `BrokenCliffs`, `IslandWorld`, `MadeIslands`, the tests): read its report's "The two mends for the holes": opened at the top, filled at the foot. If that is more than an hour, take only its mend of `FineGround.AskedOnce` (an island now and then fails to be raised with `-river-to-follow`): **that one must be in.**
+
+The last boat's second round stays out of this build.
