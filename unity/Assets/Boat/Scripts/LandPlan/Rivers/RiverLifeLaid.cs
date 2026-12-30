@@ -19,6 +19,14 @@ public static class RiverLifeLaid
     {
         var life = new RiverLife();
         if (land.clad == RiverClad.Bare) return life;
+        if (RiverStrange.Is(land.clad))
+        {
+            RiverStrange.Lives(land, things, life);
+            if (land.clad != RiverClad.Caps) return life;
+            foreach (var still in land.stills)
+                if (still.kind == RiverStill.Kind.Lake) Shore(land, still, life);
+            return life;
+        }
         for (int c = 0; c < land.courses.Count; c++)
         {
             var course = land.courses[c];

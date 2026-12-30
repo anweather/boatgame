@@ -27,20 +27,58 @@ public static class RiverWait
                 }
                 Console.WriteLine(FormattableString.Invariant($"{(river ? "with the river" : "without")}: {clock.Elapsed.TotalSeconds:0.00} s in all, {read:0.00} read and dressed; {string.Join(", ", steps.OrderByDescending(s => s.seconds).Take(7).Select(s => $"{s.name} {s.seconds:0.00}"))}"));
                 if (!river || round == 0) continue;
-                var g = island.Of<RiverRaisingStep.Made>();
-                Console.WriteLine($"the bed and banks {island.Of<GroundStep.Made>().skin.tris.Length / 3} triangles; the water {g.river.water.pieces.Sum(p => p.tris.Count) / 3} in {g.river.water.pieces.Count} pieces; stones, wood and rock {string.Join(", ", g.river.laid.Select(l => l.Sum(p => p.tris.Count) / 3))} at the three finenesses; {g.river.grown.Count} plants");
+                var g = RiverWhole.Of(island);
+                Console.WriteLine($"the bed and banks {island.Of<GroundStep.Made>().skin.tris.Length / 3} triangles; the water {g.all.water.Sum(p => p.tris.Count) / 3} in {g.all.water.Count} pieces; stones, wood and rock {string.Join(", ", g.all.laid.Select(l => l.Sum(p => p.tris.Count) / 3))} at the three finenesses; {g.all.grown.Count} plants");
             }
     }
 
-    public static void Ordinary(int seed, IEnumerable<int> keys)
+    public static void Held(int seed, IEnumerable<int> keys)
+    {
+        foreach (int key in keys)
+        {
+            var source = MadeIslands.Use();
+            (source.Only, source.rivered) = (key, true);
+            var placed = source.PlacedIn(seed).First(p => p.key == key);
+            var into = new List<IslandPlan>();
+            source.In(seed, placed.i, placed.j, into);
+            if (into[0].made is not RiverGround ground) continue;
+            var river = new RiverNear(ground.land, UnityEngine.Color.black);
+            var clock = Stopwatch.StartNew();
+            var made = river.Begin().Result;
+            double first = clock.Elapsed.TotalSeconds;
+            var all = made.Whole();
+            var steps = ground.land.courses[0].steps;
+            var eye = new UnityEngine.Vector3(steps[steps.Length / 2].at.x, 2f, steps[steps.Length / 2].at.y);
+            clock.Restart();
+            long held = 0, most = 0;
+            double near = 0;
+            for (int quiet = 0; quiet < 3;)
+            {
+                river.Look(eye);
+                System.Threading.SpinWait.SpinUntil(() => river.Working == 0);
+                quiet++;
+                while (river.Take(out var laid))
+                {
+                    int tris = (laid.things?.tris.Count ?? laid.water.tris.Count) / 3;
+                    (held, most, quiet) = (held + tris, Math.Max(most, tris), 0);
+                    if (laid.key.kind == RiverKey.Solid) near = clock.Elapsed.TotalSeconds;
+                }
+            }
+            long whole = all.laid.Sum(l => l.Sum(p => (long)p.tris.Count)) / 3 + all.water.Sum(p => (long)p.tris.Count) / 3;
+            Console.WriteLine(FormattableString.Invariant($"{seed} {key}: the whole river {whole / 1000} thousand triangles, held half way up it {held / 1000}, the largest square {most / 1000.0:0.0}; known {first:0.00} s after the island stands, all to stand on within 194 m by {first + near:0.00}, all else by {first + clock.Elapsed.TotalSeconds:0.00}"));
+        }
+    }
+
+    public static void Ordinary(int seed, IEnumerable<int> keys, int rounds = 2)
     {
         UnderfootLook.On = CutLeaves.On = IslandPlantsSwitch.On = true;
         foreach (int key in keys)
         {
-            var took = new Dictionary<bool, double>();
+            var least = new Dictionary<(bool, string), double>();
             string more = "";
-            foreach (bool river in new[] { false, true, false, true })
+            for (int round = 0; round < rounds * 2; round++)
             {
+                bool river = round % 2 == 1;
                 IslandWorld.Use(new IslandWorld());
                 var source = MadeIslands.Use();
                 source.Only = key;
@@ -48,16 +86,25 @@ public static class RiverWait
                 var placed = source.PlacedIn(seed).First(p => p.key == key);
                 source.SettledOf(seed, placed);
                 GC.Collect();
-                var clock = Stopwatch.StartNew();
+                double all = 0;
+                void Took(string name, Action work)
+                {
+                    var clock = Stopwatch.StartNew();
+                    work();
+                    double seconds = clock.Elapsed.TotalSeconds;
+                    all += seconds;
+                    Least(name, seconds);
+                }
+                void Least(string name, double seconds) => least[(river, name)] = least.TryGetValue((river, name), out double was) ? Math.Min(was, seconds) : seconds;
                 var into = new List<IslandPlan>();
-                source.In(seed, placed.i, placed.j, into);
+                Took("plan", () => source.In(seed, placed.i, placed.j, into));
                 var island = new RaisedIsland(into[0], seed);
-                foreach (var step in RaisingStep.ByMake) step.Make(island);
-                double seconds = clock.Elapsed.TotalSeconds;
-                took[river] = took.TryGetValue(river, out double was) ? Math.Min(was, seconds) : seconds;
-                if (river && into[0].made is RiverGround ground) more = $"{ground.land.courses.Sum(c => c.Length):0} m of river, {island.Of<RiverRaisingStep.Made>().river.laid.Sum(l => l.Sum(p => (long)p.tris.Count) / 3) / 1000} thousand triangles of stones, wood and banks";
+                foreach (var step in RaisingStep.ByMake) Took(step.GetType().Name, () => step.Make(island));
+                Least("all", all);
+                if (river && into[0].made is RiverGround ground) more = $"{ground.land.courses.Sum(c => c.Length):0} m of river";
             }
-            Console.WriteLine(FormattableString.Invariant($"{seed} {key}: {took[false]:0.00} s without, {took[true]:0.00} with, {took[true] - took[false]:0.00} more; {more}"));
+            var steps = least.Keys.Where(k => k.Item1 && k.Item2 != "all").Select(k => (k.Item2, least[k] - least.GetValueOrDefault((false, k.Item2)))).OrderByDescending(s => s.Item2).Take(6);
+            Console.WriteLine(FormattableString.Invariant($"{seed} {key}: {least[(false, "all")]:0.00} s without, {least[(true, "all")]:0.00} with, {least[(true, "all")] - least[(false, "all")]:0.00} more; {more}; {string.Join(", ", steps.Select(s => FormattableString.Invariant($"{s.Item1} {s.Item2:0.00}")))}"));
         }
     }
 }

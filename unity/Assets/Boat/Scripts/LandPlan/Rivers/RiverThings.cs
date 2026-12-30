@@ -169,9 +169,15 @@ public sealed class RiverThings
         }
     }
 
+    public static float Away(Vector2 corner, Vector3 eye)
+    {
+        float half = Square * 0.5f, x = Mathf.Max(Mathf.Abs(eye.x - corner.x - half) - half, 0f), z = Mathf.Max(Mathf.Abs(eye.z - corner.y - half) - half, 0f);
+        return Mathf.Sqrt(x * x + z * z);
+    }
+
     public static int LevelAt(Vector2 corner, Vector3 eye)
     {
-        float half = Square * 0.5f, x = Mathf.Max(Mathf.Abs(eye.x - corner.x - half) - half, 0f), z = Mathf.Max(Mathf.Abs(eye.z - corner.y - half) - half, 0f), away = Mathf.Sqrt(x * x + z * z);
+        float away = Away(corner, eye);
         return away < NearTo ? 0 : away < MiddleTo ? 1 : away < FarTo ? 2 : -1;
     }
 

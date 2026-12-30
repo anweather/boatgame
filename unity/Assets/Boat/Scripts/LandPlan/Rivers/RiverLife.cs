@@ -9,8 +9,11 @@ public struct RiverBeast
     public bool wings, gone;
 }
 
+public enum RiverBody { Trout, Newt, Beetle, Shrimp }
+
 public sealed class RiverTrout
 {
+    public RiverBody body;
     public Vector3 home, up;
     public Vector3 hides;
     public float own, fright, size;
@@ -32,7 +35,7 @@ public sealed class RiverBird
 
 public sealed class RiverLife
 {
-    public const float TroutMinds = 3.6f, TroutBack = 0.07f, FisherMinds = 13f, FisherFast = 11f, FisherDives = 1.7f, FisherWaits = 17f, HeronMinds = 21f, HeronFast = 6.5f, HeronOver = 7f, FrogMinds = 2.6f, FrogJumps = 0.55f, FrogBack = 26f, CroakHush = 7f, CroakEvery = 26f, SeenTo = 90f, Unseen = 170f, HomesFrom = 50f;
+    public const float TroutMinds = 3.6f, SmallMinds = 1.9f, Wanders = 0.34f, TroutBack = 0.07f, FisherMinds = 13f, FisherFast = 11f, FisherDives = 1.7f, FisherWaits = 17f, HeronMinds = 21f, HeronFast = 6.5f, HeronOver = 7f, FrogMinds = 2.6f, FrogJumps = 0.55f, FrogBack = 26f, CroakHush = 7f, CroakEvery = 26f, SeenTo = 90f, Unseen = 170f, HomesFrom = 50f;
 
     public readonly List<RiverTrout> trout = new();
     public readonly List<RiverFrog> frogs = new();
@@ -57,7 +60,8 @@ public sealed class RiverLife
         clock += seconds;
         foreach (var t in trout)
         {
-            bool near = Away(t.home, walker) < TroutMinds || Away(t.hides, walker) < TroutMinds * 0.6f;
+            float minds = t.body == RiverBody.Trout ? TroutMinds : SmallMinds;
+            bool near = Away(t.home, walker) < minds || Away(t.hides, walker) < minds * 0.6f;
             t.fright = near ? Mathf.Min(t.fright + seconds * 5f, 1f) : Mathf.Max(t.fright - seconds * TroutBack, 0f);
         }
         croaker = -1;
@@ -136,11 +140,25 @@ public sealed class RiverLife
     public RiverBeast Trout(int k)
     {
         var t = trout[k];
+        if (t.body is RiverBody.Beetle or RiverBody.Newt) return Creeps(t);
         float s = clock * 1.1f + t.own * 40f, darts = Eased(t.fright);
         var side = new Vector3(-t.up.z, 0f, t.up.x);
         var holds = t.home + side * (0.16f * Mathf.Sin(s * 0.37f)) + t.up * (0.12f * Mathf.Sin(s * 0.23f + 1f));
         var way = (t.hides - t.home).normalized;
         return new RiverBeast { at = Vector3.Lerp(holds, t.hides, darts), ahead = t.fright > 0.02f && t.fright < 0.98f ? way : t.up, beat = Mathf.Sin(s * (6f + 14f * (t.fright > 0f && t.fright < 1f ? 1f : 0f))), size = t.size };
+    }
+
+    RiverBeast Creeps(RiverTrout t)
+    {
+        float s = clock * (t.body == RiverBody.Beetle ? 0.16f : 0.07f) + t.own * 9f, legs = Mathf.Sin(clock * (t.fright > 0f && t.fright < 1f ? 34f : 9f));
+        int leg = (int)s;
+        Vector3 Stop(int k) => t.home + new Vector3(RiverNoise.Hash((int)(t.own * 9999f), k, 1) - 0.5f, 0f, RiverNoise.Hash((int)(t.own * 9999f), k, 2) - 0.5f) * Wanders;
+        Vector3 from = Stop(leg), to = Stop(leg + 1), way = to - from;
+        float on = Mathf.Clamp01((s - leg) * 2.2f);
+        var at = Vector3.Lerp(Vector3.Lerp(from, to, on), t.hides, Eased(t.fright));
+        bool goes = t.fright > 0.02f || on < 1f;
+        var ahead = t.fright > 0.02f ? Flat(t.hides - at) : Flat(way);
+        return new RiverBeast { at = at, ahead = ahead.sqrMagnitude > 1e-6f ? ahead.normalized : t.up, beat = goes ? legs : 0f, size = t.size, gone = t.fright > 0.97f };
     }
 
     public RiverBeast Fisher()

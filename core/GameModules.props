@@ -430,12 +430,15 @@
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverGround.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverGrowth.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverHeard.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverJudge.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverLand.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverLife.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverLifeLaid.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverNoise.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverReached.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverRules.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverStill.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverStrange.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverThings.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverWading.cs"                       Module="landplan" />
@@ -2371,8 +2374,10 @@
     <GameModuleFile Include="$(Game)Land/RiverBankShape.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverLifeShape.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverMade.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/RiverNear.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverPieces.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverStoneShape.cs"                              Module="land" />
+    <GameModuleFile Include="$(Game)Land/RiverStrangeShape.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/RockFar.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/RunningSand.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                    Module="land" />

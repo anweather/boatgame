@@ -43,16 +43,32 @@ public sealed class MudRunnels
 
     Vector2 Middle(int c) => corner + new Vector2(places[c].x + 0.5f, places[c].y + 0.5f);
 
+    bool[] MuddyAtAll(Func<Vector2, float> mud, int n, int coarse)
+    {
+        var muddy = new bool[n * n];
+        GridRows.Each(n, row =>
+        {
+            for (int k = row * n; k < (row + 1) * n; k++) muddy[k] = MostMud(mud, k % n * coarse, row * coarse) > Open;
+        });
+        return muddy;
+    }
+
+    float MostMud(Func<Vector2, float> mud, int x, int y)
+    {
+        float most = 0f;
+        for (int o = 0; o < 5; o++) most = Mathf.Max(most, mud(corner + new Vector2(x + (o == 4 ? 2 : o % 2 * 4), y + (o == 4 ? 2 : o / 2 * 4))));
+        return most;
+    }
+
     void Muddy(Func<Vector2, float> mud, Func<Vector2, float> height, int seed)
     {
         const int Coarse = 4;
         int n = wide * Cells / Coarse;
+        var muddy = MuddyAtAll(mud, n, Coarse);
         for (int k = 0; k < n * n; k++)
         {
+            if (!muddy[k]) continue;
             int x = k % n * Coarse, y = k / n * Coarse;
-            float most = 0f;
-            for (int o = 0; o < 5; o++) most = Mathf.Max(most, mud(corner + new Vector2(x + (o == 4 ? 2 : o % 2 * 4), y + (o == 4 ? 2 : o / 2 * 4))));
-            if (most <= Open) continue;
             for (int o = 0; o < Coarse * Coarse; o++)
             {
                 (int x, int y) at = (x + o % Coarse, y + o / Coarse);

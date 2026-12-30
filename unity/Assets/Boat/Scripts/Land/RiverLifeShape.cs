@@ -18,7 +18,7 @@ public struct RiverRound
     }
 }
 
-public static class RiverLifeShape
+public static partial class RiverLifeShape
 {
     public const float Living = 3f, TroutLong = 1f, FisherSize = 1.45f, HeronSize = 1.1f, FrogSize = 1.35f;
     const int Around = 8;
@@ -179,7 +179,7 @@ public static class RiverLifeShape
     public static void Seen(RiverPieces.Piece piece, RiverLife life, Vector3 eye)
     {
         for (int k = 0; k < life.trout.Count; k++)
-            if ((life.trout[k].home - eye).sqrMagnitude < 34f * 34f) Trout(piece, life.Trout(k));
+            if ((life.trout[k].home - eye).sqrMagnitude < (life.trout[k].body == RiverBody.Trout ? 34f * 34f : 16f * 16f)) Small(piece, life.trout[k], life.Trout(k));
         for (int k = 0; k < life.frogs.Count; k++)
             if ((life.frogs[k].sits - eye).sqrMagnitude < 26f * 26f && life.Frog(k) is { gone: false } frog) Frog(piece, frog);
         var fisher = life.Fisher();

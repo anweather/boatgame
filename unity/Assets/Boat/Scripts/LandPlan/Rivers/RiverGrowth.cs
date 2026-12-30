@@ -10,6 +10,7 @@ public static class RiverGrowth
     {
         var into = new List<PlantedPiece>();
         if (land.clad == RiverClad.Bare) return into;
+        if (RiverStrange.Is(land.clad)) return RiverStrange.Grow(land, things);
         var trees = land.clad == RiverClad.North ? Trees(land, things) : new List<PlantedPiece>();
         into.AddRange(trees);
         var known = new HashSet<long>();

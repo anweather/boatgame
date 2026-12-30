@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class RiverLand
 {
-    public const float Reach = 26f, Cell = 6f, FillCell = 8f, Bar = 0.6f, OverTheSea = 0.05f;
+    public const float Reach = 26f, Cell = 6f, Marked = Reach + 2f * Cell, FillCell = 8f, Bar = 0.6f, OverTheSea = 0.05f, WallFrom = 6f, WallBegins = 1f, WallStands = 7f;
     const int EveryStation = 3;
 
     public readonly int seed;
@@ -19,10 +19,12 @@ public sealed partial class RiverLand
     readonly Vector2 fillFrom;
     readonly int fillWide, fillDeep;
     readonly float[] fill;
+    readonly Reaching reaches;
     public readonly Vector2 low, high;
     public Func<Vector2, float> seaward;
     public Func<Vector2, bool> sea;
     public RiverClad clad;
+    public string biome;
 
     public RiverLand(int seed, Func<Vector2, float> before, List<RiverCourse> courses, List<RiverStill> stills, List<RiverSource> more = null, Func<Vector2, float, float> worked = null)
     {
@@ -41,11 +43,12 @@ public sealed partial class RiverLand
                 Indexed(at, (c, k));
             }
         foreach (var still in stills) (low, high) = (Vector2.Min(low, still.at - still.half), Vector2.Max(high, still.at + still.half));
+        reaches = new Reaching(this);
         sources = Sources(more);
-        float reaches = 40f;
-        foreach (var s in sources) reaches = Mathf.Max(reaches, Mathf.Min((s.high + 1f) / s.slope, 260f));
-        fillFrom = low - Vector2.one * reaches;
-        var size = high + Vector2.one * reaches - fillFrom;
+        float slopes = 40f;
+        foreach (var s in sources) slopes = Mathf.Max(slopes, Mathf.Min((s.high + 1f) / s.slope, 260f));
+        fillFrom = low - Vector2.one * slopes;
+        var size = high + Vector2.one * slopes - fillFrom;
         (fillWide, fillDeep) = ((int)(size.x / FillCell) + 2, (int)(size.y / FillCell) + 2);
         fill = new float[fillWide * fillDeep];
         GridRows.Each(fillDeep, j =>
@@ -273,6 +276,7 @@ public sealed partial class RiverLand
     public RiverHere At(Vector2 p)
     {
         var here = new RiverHere { ground = Base(p), level = -1000f, beyond = 100f };
+        if (!Reached(p)) return here;
         float top = here.ground;
         if (index.TryGetValue(Key(Down(p.x / Cell), Down(p.y / Cell)), out var beside))
             for (int c = 0; c < courses.Count; c++)
@@ -315,7 +319,9 @@ public sealed partial class RiverLand
             here.bare = 1f;
             return;
         }
-        float rise = Rise(place, beyond, out float bar), bank = s.level + rise + grit * Mathf.Clamp01(1f - beyond * 0.4f), h = RiverNoise.Least(top, bank, 0.35f);
+        float rise = Rise(place, beyond, out float bar), bank = s.level + rise + grit * Mathf.Clamp01(1f - beyond * 0.4f);
+        if (courses[place.course].walled && top - WallFrom > bank) bank = Walled(bank, top, beyond + grit, ref here);
+        float h = RiverNoise.Least(top, bank, 0.35f);
         if (here.level < s.level && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f + RiverGround.SandBeyond * s.sand)) here.level = s.level;
         if (beyond < 3f && here.way == Vector2.zero) (here.way, here.quick) = (s.way, s.quick);
         here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(16f, 25f, beyond)));
@@ -329,9 +335,16 @@ public sealed partial class RiverLand
         here.bare = Mathf.Max(here.bare, Mathf.Max(here.gravel, here.sand));
     }
 
+    static float Walled(float bank, float top, float beyond, ref RiverHere here)
+    {
+        float wall = Mathf.Lerp(bank, top - WallFrom, RiverNoise.Ease(WallBegins, WallStands, beyond));
+        here.face = Mathf.Max(here.face, RiverNoise.Ease(0.02f, 0.45f, wall - bank));
+        return wall;
+    }
+
     void Stand(Vector2 p, RiverStill still, float top, ref RiverHere here)
     {
-        float far = Mathf.Max(still.half.x, still.half.y) + 24f;
+        float far = StillRound(still);
         if ((p - still.at).sqrMagnitude > far * far) return;
         float outside = still.Out(p);
         if (outside > 22f) return;
