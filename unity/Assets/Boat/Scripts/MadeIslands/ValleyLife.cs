@@ -207,15 +207,18 @@ public sealed partial class ValleyLife : ILivingGround
         for (int pass = 0; pass < 2; pass++)
         {
             var was = (Grows[])grows.Clone();
-            for (int c = land.wide + 1; c < was.Length - land.wide - 1; c++)
-            {
-                if (was[c] is not (Grows.Meadow or Grows.Scrub or Grows.Wood)) continue;
-                System.Array.Clear(many, 0, many.Length);
-                for (int k = 0; k < 9; k++) many[(int)was[c + (k / 3 - 1) * land.wide + k % 3 - 1]]++;
-                for (var g = Grows.Meadow; g <= Grows.Wood; g++)
-                    if (many[(int)g] >= 5) grows[c] = g;
-            }
+            for (int c = land.wide + 1; c < was.Length - land.wide - 1; c++) grows[c] = MostRound(was, c, many);
         }
+    }
+
+    Grows MostRound(Grows[] was, int c, int[] many)
+    {
+        if (was[c] is not (Grows.Meadow or Grows.Scrub or Grows.Wood)) return was[c];
+        System.Array.Clear(many, 0, many.Length);
+        for (int k = 0; k < 9; k++) many[(int)was[c + (k / 3 - 1) * land.wide + k % 3 - 1]]++;
+        for (var g = Grows.Meadow; g <= Grows.Wood; g++)
+            if (many[(int)g] >= 5) return g;
+        return was[c];
     }
 
     public LivingHere At(Vector2 p)

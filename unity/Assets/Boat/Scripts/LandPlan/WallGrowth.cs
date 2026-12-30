@@ -21,9 +21,7 @@ public static class WallGrowth
         var all = new List<PlantedPiece>();
         var trees = new Dictionary<(int, int), Vector2>();
         foreach (var row in rows)
-            if (row != null)
-                foreach (var piece in row)
-                    if (piece.stem <= 0f || Alone(trees, piece.Local)) all.Add(piece);
+            if (row != null) all.AddRange(row.FindAll(p => p.stem <= 0f || Alone(trees, p.Local)));
         return all;
     }
 

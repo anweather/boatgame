@@ -86,21 +86,20 @@ public sealed class ValleyFloor
     {
         var far = new float[wide * wide];
         Array.Fill(far, 1e6f);
-        var origin = At(0);
-        void Round(Vector2 at, float reach, Func<Vector2, float> away)
-        {
-            int i0 = Mathf.Max(0, Mathf.FloorToInt((at.x - reach - origin.x) / step)), i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((at.x + reach - origin.x) / step)), j0 = Mathf.Max(0, Mathf.FloorToInt((origin.y - at.y - reach) / step)), j1 = Mathf.Min(wide - 1, Mathf.CeilToInt((origin.y - at.y + reach) / step));
-            for (int j = j0; j <= j1; j++)
-                for (int i = i0; i <= i1; i++) far[j * wide + i] = Mathf.Min(far[j * wide + i], away(At(j * wide + i)));
-        }
         foreach (var course in river.courses)
-            for (int k = 0; k < course.steps.Length; k += 4)
-            {
-                var s = course.steps[k];
-                Round(s.at, RiverAll + s.half, p => (p - s.at).magnitude - s.half);
-            }
-        foreach (var still in river.stills) Round(still.at, RiverAll + Mathf.Max(still.half.x, still.half.y), still.Out);
+            for (int k = 0; k < course.steps.Length; k += 4) Nearer(far, course.steps[k]);
+        foreach (var still in river.stills) Nearer(far, still.at, RiverAll + Mathf.Max(still.half.x, still.half.y), still.Out);
         return far;
+    }
+
+    void Nearer(float[] far, RiverStep s) => Nearer(far, s.at, RiverAll + s.half, p => (p - s.at).magnitude - s.half);
+
+    void Nearer(float[] far, Vector2 at, float reach, Func<Vector2, float> away)
+    {
+        var origin = At(0);
+        int i0 = Mathf.Max(0, Mathf.FloorToInt((at.x - reach - origin.x) / step)), i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((at.x + reach - origin.x) / step)), j0 = Mathf.Max(0, Mathf.FloorToInt((origin.y - at.y - reach) / step)), j1 = Mathf.Min(wide - 1, Mathf.CeilToInt((origin.y - at.y + reach) / step));
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++) far[j * wide + i] = Mathf.Min(far[j * wide + i], away(At(j * wide + i)));
     }
 
     public static float Arms(Vector2 p) => Mathf.Abs(RiverNoise.At(Seed, p.x / ArmLong + 0.2f * p.y / ArmLong, 0.62f * p.y / ArmLong) + 0.3f * RiverNoise.At(Seed + 1, p.x / 31f, p.y / 31f));
@@ -116,6 +115,13 @@ public sealed class ValleyFloor
         return share * (terrace + swell * (1f - 0.6f * out_) + ApronHigh * lobe * out_ * out_);
     }
 
+    float Between(float[] of, int col, int row)
+    {
+        int c = row / Every * wide + col / Every;
+        float u = col % Every / (float)Every, v = row % Every / (float)Every;
+        return Mathf.Lerp(Mathf.Lerp(of[c], of[c + 1], u), Mathf.Lerp(of[c + wide], of[c + wide + 1], u), v);
+    }
+
     IsleFileGround Laid()
     {
         var metres = before.Metres();
@@ -124,13 +130,11 @@ public sealed class ValleyFloor
         {
             for (int col = 0; col < (wide - 1) * Every; col++)
             {
-                int i = col / Every, j = row / Every, c = j * wide + i, k = (row + fromNorth) * before.w + col + fromWest;
-                float u = (col - i * Every) / (float)Every, v = (row - j * Every) / (float)Every;
-                float Mid(float[] of) => Mathf.Lerp(Mathf.Lerp(of[c], of[c + 1], u), Mathf.Lerp(of[c + wide], of[c + wide + 1], u), v);
-                float up = Mid(raised);
+                int k = (row + fromNorth) * before.w + col + fromWest;
+                float up = Between(raised, col, row);
                 if (up <= 0f || (MadeLook)before.Looks[k] is MadeLook.Lake or MadeLook.River or MadeLook.Sea or MadeLook.Beach) continue;
                 moved[k] = true;
-                metres[k] = Mathf.Lerp(metres[k], Mathf.Max(Mid(base_), metres[k]) + up, RiverNoise.Ease(0f, 0.4f, up));
+                metres[k] = Mathf.Lerp(metres[k], Mathf.Max(Between(base_, col, row), metres[k]) + up, RiverNoise.Ease(0f, 0.4f, up));
             }
         });
         return before.Reshaped(metres, moved, (byte[])before.Looks.Clone());
