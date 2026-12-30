@@ -2,7 +2,7 @@
 
 Brief 577, 30 December 2026, branch `stack/play-full-speed-2`, on `stack/play-full-speed` (9c665269f: the first play build as the PC built and saw it) with `develop` (2fe52305d) in it. **No Unity was here: nobody has seen this build.**
 
-**In short.** All that was judged yes by then is in, nothing had to be left out: twenty-two branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
+**In short.** All that was judged yes is in, nothing had to be left out: twenty-two branches and `develop`. Everything can be switched on in one world, as before, and each start file of the first build has the new switches; the rocks at sea have a file of their own, number 8. The pieces got in each other's way in places a player would have met; those are mended here.
 
 ## What is in
 
@@ -77,22 +77,25 @@ If time is left: one market with and without `-city-clothes`, dry and through a 
 
 ## Proved
 
-**Not fully after each merge, as the brief asked, but on the whole.** After each merge: the Unity compile, the lint, and the tests nearest to it. The whole everyday run went over the joined build before the last three branches (people in rain, two friends' second hunt, rocks' third round), and over most of it again after them.
+**Not fully after each merge, as the brief asked, but on the whole.** After each merge: the Unity compile, the lint, and the tests nearest to it. The whole everyday run went over the joined build before the last three branches (people in rain, two friends' second hunt, rocks' third round), and all but the two biggest and the new cities again after them.
 
 | | Result |
 |---|---|
-| Unity compile without Unity, all 87 assemblies, on the last state | right |
+| Unity compile without Unity, all 87 assemblies, and the full lint, on the last state | right |
 | Shaders for Windows and Mac: 41 named ones over the night, and each one a branch touched | right |
-| Lint, on the last state | no errors |
-| Every everyday project but the two rows below | green |
-| The joined islands (`Tests.Integration.Islands`) | green but **four tests of the cities' ground**, below |
-| `StormSwellTests.ItCostsLittle` | red here by a hair: 20.7 ms of 20 allowed. Its code is the same as in the first play build; this machine is slow. The PC is to run it |
-| Every worn island of worlds 1 to 3, on the last land: can one look in under the turf? | 269 islands with cliffs, **none open** |
+| Every small and middle test project, with all merged | green |
+| The island maker, in six parts, with people in rain in it | 2,309 green, none red. One part of six ended early here for want of memory, twice, at 419 tests, so its last few were not seen |
+| The new cities, in three parts | green; one part ended early in the same way at 83 tests. The whole project was green after `develop` came in |
+| The islands' plan (`Tests.Landplan`) | green with all merged; the valley's and the cliffs' 54 again after the last mend |
+| The joined islands (`Tests.Integration.Islands`) | green before the last three but **four tests of the cities' ground**, below; 83 of hens, goats, late friends, rivers and the giant green after the last mend |
+| Every worn island of worlds 1 to 3: can one look in under the turf? | 269 islands with cliffs, **none open** |
 | The Valley Island at its first, second and third start, and from a hurt file | the same rock each time |
 | Everything on in one world, and every start file's switches | green |
 | Tools' own tests | 1,340 green; the one red (the page maker's project) is mended and green since. 314 skip themselves here |
 
 **The four red ones,** traced branch by branch: bare steps by streams in the cone's city (world 1) and the grid's (world 8) were red on the first play build too, with 755 and 104 where 600 and 16 are allowed. With `develop` in, the cone's are 1,004, 329 of them in one bank up to 25.7 m high at (-428, -699), and Forge Road there goes 32 cm over a hump (two tests). I kept `develop`: without it seven cities' ground is worse.
+
+`StormSwellTests.ItCostsLittle` was over its 20 ms by 0.1 to 0.7 twice while this machine was busy, and under it the last time.
 
 **Not run:** the other slow tests (every world's start, the village over a day, every island seed, all 60 raised islands to the bit), for want of time and memory. World 1's nearest island was checked to the bit and is the same. Nothing was timed, for nothing here has a graphics card.
 
