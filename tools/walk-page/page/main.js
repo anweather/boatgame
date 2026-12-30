@@ -699,7 +699,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (taken) taken === 'hand' || fingers.down(e);
   else if (!mouse && state.tied?.thumb(e.clientX, true)) (state.thumbs ??= new Map()).set(e.pointerId, state.tied.thumb(e.clientX, false)), (e.clientX < innerWidth / 2 ? (state.stick ??= { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }) : (state.look ??= { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 99 }));
   else if (mouse) {
-    if (voyage?.on === 'raft' && (document.pointerLockElement || voyage.pointsAt(e.clientX, e.clientY))) voyage.uses();
+    if (voyage?.on === 'raft' && (document.pointerLockElement || voyage.calling() || voyage.pointsAt(e.clientX, e.clientY))) voyage.uses();
     state.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
     if (!document.pointerLockElement)
       try {

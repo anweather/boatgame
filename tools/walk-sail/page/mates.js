@@ -8,10 +8,10 @@ export const Rooms = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing'
 const Sea = 1.25, Low = 0.26, Far = 2e7, Points = 2.8;
 const whole = (v, hi, lo = 0) => Number.isInteger(v) && v >= lo && v <= hi, row = (a, n, hi) => Array.isArray(a) && a.length === n && a.every((v) => whole(v, hi, -hi));
 
-export const said = ({ on, local, yaw, pitch, how, works, sheet, lean, sea }) => {
+export const said = ({ on, local, yaw, pitch, how, works, sheet, lean, sea, by = null }) => {
   const round = (v, k) => Math.round(v * k);
-  if (on === 'raft') return { aboard: [round(local[0], 100), round(local[2], 100), round(yaw, 1000), round(pitch, 1000), how, works ? 1 : 0, sheet < 0 ? -1 : round(sheet, 10), round(lean, 100)], swims: null, at: null };
-  return { swims: [round(sea[0], 100), round(sea[1], 100), round(yaw, 1000), round(pitch, 1000)], aboard: null, at: null };
+  if (on === 'raft') return { aboard: [round(local[0], 100), round(local[2], 100), round(yaw, 1000), round(pitch, 1000), how, works ? 1 : 0, sheet < 0 ? -1 : round(sheet, 10), round(lean, 100)], swims: null, by: null, at: null };
+  return { by: by && [round(by.x, 100), round(by.y, 100)], swims: [round(sea[0], 100), round(sea[1], 100), round(yaw, 1000), round(pitch, 1000)], aboard: null, at: null };
 };
 
 export function believedAtSea(p) {
@@ -26,7 +26,8 @@ export function believedAtSea(p) {
   }
   if (person && row(p.swims, 4, Far)) {
     const [x, z, yaw, pitch] = p.swims;
-    return Object.assign(out, person, { on: 'sea', frame: 'sea', at: [x / 100, 0, z / 100], yaw: yaw / 1000, pitch: Math.max(-1.6, Math.min(1.6, pitch / 1000)), doing: 'swim' });
+    const by = out.raft && row(p.by, 2, 2500) ? p.by : null;
+    return Object.assign(out, person, { on: 'sea', frame: by ? `beside ${out.raft}` : 'sea', at: by ? [by[0] / 100, 0, by[1] / 100] : [x / 100, 0, z / 100], yaw: yaw / 1000, pitch: Math.max(-1.6, Math.min(1.6, pitch / 1000)), doing: 'swim' });
   }
   return out;
 }
@@ -71,11 +72,13 @@ export class Mate extends Friend {
       yaw += pose.yaw;
       const c = Math.cos(pose.yaw), n = Math.sin(pose.yaw);
       [gone[0], gone[2]] = [gone[0] * c + gone[2] * n, gone[2] * c - gone[0] * n];
-    } else if (this.frame === 'sea') {
+    } else if (this.frame !== 'land') {
       if (!v) return false;
-      const [x, z] = v.frame.here(m.at[0], m.at[2]);
-      at = [x, v.heightFor(this, m.at[0], m.at[2]) - Sea, z];
-      const [a, b] = v.frame.way(gone[0], gone[2]), [p, q] = v.frame.way(Math.sin(yaw), Math.cos(yaw));
+      const her = this.frame === 'sea' ? null : v.poseOf(s.raft);
+      if (this.frame !== 'sea' && !her) return false;
+      const [x, , z] = her ? her.out([m.at[0], 0, m.at[2]]) : [v.frame.here(m.at[0], m.at[2])[0], 0, v.frame.here(m.at[0], m.at[2])[1]];
+      at = [x, v.heightFor(this, ...v.frame.world(x, z)) - Sea, z];
+      const l = her?.axes, [a, b] = her ? [gone[0] * l[0][0] + gone[2] * l[2][0], gone[0] * l[0][2] + gone[2] * l[2][2]] : v.frame.way(gone[0], gone[2]), [p, q] = v.frame.way(Math.sin(yaw), Math.cos(yaw));
       [gone[0], gone[2]] = [a, b];
       yaw = Math.atan2(p, q);
     }

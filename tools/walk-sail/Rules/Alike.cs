@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class Alike
 {
     public const int Kept = 320;
-    public const float Leak = 0.004f, Hurries = 0.8f, MostHurry = 0.12f, MostAshore = 0.5f, Eases = 2.6f, TooFar = 8f, Pushes = 0.16f, Bobs = 0.07f, Yaws = 0.8f;
+    public const float Leak = 0.004f, Hurries = 0.8f, MostHurry = 0.12f, MostAshore = 0.5f, FarBehind = 0.4f, MostFarBehind = 1f, Eases = 2.6f, TooFar = 8f, Pushes = 0.16f, Bobs = 0.07f, Yaws = 0.8f;
     public const double Leaps = 6.0;
 
     struct Was
@@ -72,8 +72,8 @@ public sealed class Alike
     {
         if (!knows) return seconds;
         ahead -= Leak * seconds;
-        double behind = now + ahead - sea, most = ashore ? MostAshore : MostHurry;
-        return seconds * (1.0 + System.Math.Max(-most, System.Math.Min(most, behind * Hurries)));
+        double behind = now + ahead - sea, most = ashore ? MostAshore : MostHurry, hurries = behind > FarBehind ? MostFarBehind : most;
+        return seconds * (1.0 + System.Math.Max(-most, System.Math.Min(hurries, behind * Hurries)));
     }
 
     public void Takes(Afloat she, int[] word)

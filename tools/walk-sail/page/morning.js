@@ -205,6 +205,7 @@ export class Morning {
     if (!this.up || state.rises) return null;
     const at = document.pointerLockElement ? [innerWidth / 2, innerHeight / 2] : [t.x, t.y], taken = this.touch ? 'hand' : null;
     if (this.rows && this.touch) {
+      if (this.signAt && Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) < 44) return this.voyage.uses(true) ? 'hand' : null;
       if (this.risesAt && Math.hypot(at[0] - this.risesAt[0], at[1] - this.risesAt[1]) < 44) return this.lets(), 'hand';
       const side = t.x < innerWidth / 2 ? 'oar' : 'sheet';
       if (!this.pulls?.[side]) this.pulls = { ...this.pulls, [side]: { ...t, x0: t.x, y0: t.y, far: 0 } };
@@ -434,6 +435,11 @@ export class Morning {
     if (voyage.works) watched.did('oar');
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
     this.signAt = null;
+    const calls = voyage.pulls ? null : voyage.calling(), over = calls && this.screen([calls.at[0], calls.at[1] + 1.75, calls.at[2]], Mended);
+    if (over) {
+      this.signAt = this.kept(over);
+      return void this.ring.on(this.signAt, voyage.holdsOut > voyage.clock ? null : 'hand');
+    }
     if (this.rows && this.risesAt) return void this.ring.on(this.risesAt, 'rises');
     if (!this.aboard || voyage.works || this.rows || voyage.climb) return void this.ring.on(null);
     const row_ = this.mastless, spots = row_ ? Oars : [Grip], middle = [innerWidth / 2, innerHeight / 2], near = spots.map((p) => this.screen(pose.out(p), Mended)).filter(Boolean).sort((a, b) => Math.hypot(a[0] - middle[0], a[1] - middle[1]) - Math.hypot(b[0] - middle[0], b[1] - middle[1]))[0];

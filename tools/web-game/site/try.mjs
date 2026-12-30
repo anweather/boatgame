@@ -183,7 +183,7 @@ async function sea() {
     v.ties(v.row[0], v.row[2], 1.5, false);
     v.local = [0.8, 0.02, 0];
     setTimeout(() => v.uses(true), 400);
-    window.pulls = setInterval(() => v.reachable() && !v.pulls && v.uses(true), 500);
+    window.pulls = setInterval(() => v.calling() && !v.pulls && !(v.holdsOut > v.clock) && v.uses(true), 500);
     setTimeout(() => clearInterval(window.pulls), 9000);
   });
   holds('a hand pulls her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 11000));
@@ -218,10 +218,17 @@ async function land() {
   await shots('2-rowed', ann, ben);
   const is = (await facts(ann)).her;
   holds('the friend rows her, whoever has the word', Math.hypot(is[0] - was[0], is[1] - was[1]) > 3, `${Math.hypot(is[0] - was[0], is[1] - was[1]).toFixed(1)} m in 7 s`);
-  await ben.evaluate(() => {
-    clearInterval(window.steering);
-    window.walk.voyage.morning.lets();
+  await ann.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.falls(-1, 0);
   });
+  await until(ben, () => window.walk.voyage.swimmers().length > 0, null, 5000);
+  await ben.evaluate(() => (clearInterval(window.steering), (window.walk.voyage.morning.pulls = null)));
+  await ben.touchscreen.tap(195, 380);
+  await wait(300);
+  await shots('2-reaches', ann, ben);
+  holds('she falls in while he rows, and one tap on the picture gets her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 5000));
+  await ben.evaluate(() => window.walk.voyage.morning.lets());
   await lets(ann);
   for (const p of [ann, ben]) await p.evaluate(() => {
     const { voyage: v } = window.walk, { body, key } = v.here, [x, z] = v.frame.here(...v.crossing.home.dockHead);

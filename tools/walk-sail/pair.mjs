@@ -126,7 +126,7 @@ async function main() {
       window.reaches = setInterval(() => {
         const f = [...window.walk.together.friends.values()][0], at = v.feet(), to = f?.at ?? v.pose.out([4, 0, 0]);
         Object.assign(window.walk.state, { yaw: Math.atan2(to[0] - at[0], to[2] - at[2]), pitch: v.on === 'raft' && f?.said?.on === 'sea' ? -0.5 : -0.15 });
-        if (v.reachable() && window.mayReach) v.uses(), (window.mayReach = false);
+        if (v.calling() && window.mayReach) v.uses(), (window.mayReach = false);
       }, 60);
     });
     await pause(5000);
