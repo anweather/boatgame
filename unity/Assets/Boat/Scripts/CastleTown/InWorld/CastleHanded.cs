@@ -71,6 +71,7 @@ public sealed class CastleHanded : ISpiresStood
     {
         var all = new List<Vector2>();
         if (KindsApart.Asked != NewKinds.None) all.AddRange(KindsApart.Of(seed, KindsApart.Asked, KindsApart.HillLines).Stood);
+        if (CastleIsleSwitch.On && CastleStandsIn.Of(world, seed) is { } isle) all.Add(isle.centre);
         if (world.SpiresFrom is SpireIslesHanded spires) all.AddRange(spires.Of(seed).Select(o => o.place.centre));
         if (world.PoolsFrom is PoolIslesHanded pools) all.AddRange(pools.Of(seed).Select(o => o.place.centre));
         if (world.Beside<CutIslesHanded>() is { } cuts) all.AddRange(cuts.Of(seed).Select(o => o.place.centre));

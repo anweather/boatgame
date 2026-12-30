@@ -3,7 +3,7 @@ using UnityEngine;
 // The ship put to sea before the castle island's red sea gate (#1823): the Debug page's row "Sail to the castle island", there only with -castle-isle; -castle-start opens the game so. The gate stands ahead, on the line to the mountain's shrine.
 public sealed class SailToTheCastle : SailToAnIsland
 {
-    public const int Rows = 169;
+    public const int Rows = 170;
 
     protected override bool Starts => CastleIsleSwitch.Starts;
     protected override string Told => "SAIL TO THE CASTLE";

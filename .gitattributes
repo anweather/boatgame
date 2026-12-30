@@ -2,3 +2,6 @@
 *.bin binary
 *.bytes binary
 *.fbx binary
+
+# start files for Windows, double-clicked there
+docs/work/reviews/next-play-build/folder/*.cmd text eol=crlf
