@@ -360,9 +360,10 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     normal = normalize(cross(dz, dx));
 }
 
-float3 SeaLongSlope(float2 x0, float shortest)
+float3 SeaLongSlope(float2 x0, float shortest, out float steepness)
 {
     float3 slopeAndBend = 0;
+    float steep = 0.0;
     float low = SeaLeeWaves(x0 + _SeaOrigin.xy);
     float other = SeaSeamOther(x0 + _SeaOrigin.xy);
     for (int i = 0; i < _SeaWaveCount; i++)
@@ -379,7 +380,9 @@ float3 SeaLongSlope(float2 x0, float shortest)
         }
         slopeAndBend.xy += A.xy * a * A.z * c;
         slopeAndBend.z += a * A.z * A.z;
+        steep += a * A.z * a * A.z;
     }
+    steepness = sqrt(0.5 * steep);
     return slopeAndBend * SeaRough(x0 + _SeaOrigin.xy);
 }
 
