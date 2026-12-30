@@ -29,7 +29,7 @@ export class Heard {
   }
 
   step({ felt, speed, shakes, slam, aboard, near: by = 1, now }) {
-    if (!this.on || this.on.state === 'suspended') return void this.on?.resume?.();
+    if (!this.on || this.on.state !== 'running') return void this.on?.resume?.()?.catch?.(() => {});
     const comes = this.coming ?? 0, t = this.on.currentTime, soft = (p, v) => p.setTargetAtTime(v, t, 0.12), near = aboard ? 1 : 0.35 * by;
     soft(this.wind.g.gain, Math.min(0.5, felt * 0.032) * (aboard ? 1 : 0.2 + 0.4 * by) + 0.45 * comes);
     soft(this.wind.f.frequency, 300 + felt * 34 + 60 * Math.sin(now * 0.7) + 500 * comes);

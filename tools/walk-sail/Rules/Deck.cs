@@ -4,7 +4,7 @@ using UnityEngine;
 public static class Deck
 {
     public const float HalfWide = 1.02f, HalfLong = 1.82f, MastZ = 1.4f, MastRound = 0.24f, SeatX = 0.6f, SeatZ = -1.42f, MateX = -0.62f, BeamX = 0.95f, BeamZ = 1.12f;
-    public const float SeatNear = 1.9f, Edge = 0.8f, Reach = 0.85f, Swims = 1.5f, Carried = 1.3f, Rope = 7f, RopeWide = 1.15f, RopeHauls = 0.9f, Climbs = 1.6f, Pulls = 0.7f, PullReach = 2.1f, PullStands = 1.6f, Washed = 140f, Elbow = 0.5f;
+    public const float SeatNear = 1.9f, Edge = 0.8f, Reach = 0.85f, Swims = 1.5f, Carried = 1.3f, Rope = 7f, RopeWide = 1.15f, RopeHauls = 0.9f, Climbs = 1.6f, CallsFor = 4f, Pulls = 0.7f, PullReach = 2.1f, PullStands = 1.6f, Washed = 140f, Elbow = 0.5f;
 
     public static bool NearTheOar(Vector2 at) => (at - new Vector2(SeatX, SeatZ)).magnitude < SeatNear || (at - new Vector2(MateX, SeatZ)).magnitude < SeatNear;
 
@@ -75,6 +75,8 @@ public static class Deck
     public static bool AtTheStern(Vector2 at) => at.y > -HalfLong - 0.35f;
 
     public static bool CanPull(Vector2 helper, Vector2 swimmer) => (helper - swimmer).magnitude < PullReach && Gap(swimmer) < PullStands;
+
+    public static bool CallsForAHand(Vector2 swimmer) => Gap(swimmer) < CallsFor;
 
     public static bool WashesUp(Vector2 at) => Gap(at) > Washed;
 

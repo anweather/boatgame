@@ -105,20 +105,30 @@ export class Motion {
   }
 }
 
+function figureOf(folk, who) {
+  const w = Who[who], build = folk.plain ? 0 : w.build, wears = folk.builds[build].wears.map((c) => c);
+  wears[0] = w.skin;
+  wears[1] = w.hair;
+  wears[5] = wears[6] = w.look;
+  if (wears[2]) wears[2] = w.look;
+  return new Figure(folk, build, wears);
+}
+
 export class Friend {
   constructor(folk, who) {
-    const w = Who[who], wears = folk.builds[w.build].wears.map((c) => c);
-    wears[0] = w.skin;
-    wears[1] = w.hair;
-    wears[5] = wears[6] = w.look;
-    if (wears[2]) wears[2] = w.look;
     this.who = who;
-    this.figure = new Figure(folk, w.build, wears);
+    this.figure = figureOf(folk, who);
     this.motion = new Motion();
     this.pace = 0;
     this.phase = 0;
     this.waves = null;
     this.stood = 0;
+  }
+
+  becomes(folk) {
+    const was = this.figure, is = (this.figure = figureOf(folk, this.who)), named = (i) => folk.act[was.folk.acts[i].name].i;
+    for (const k of ['at', 'yaw', 'headYaw', 'headPitch', 'time', 'wasTime', 'share', 'seat', 'wasSeat', 'overTime', 'overShare', 'floats', 'deck', 'reaches', 'sheets']) is[k] = was[k];
+    Object.assign(is, { now: named(was.now), was: named(was.was), over: was.over < 0 ? -1 : named(was.over) });
   }
 
   heard(state, now) {

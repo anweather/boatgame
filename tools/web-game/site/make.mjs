@@ -1,4 +1,4 @@
-// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)]
+// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)]
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -7,22 +7,24 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip } from 'node:zlib';
+import { plainOf } from './plainfolk.mjs';
 import { code, foreign, Ours, Packed, Parts, rules, talk } from './cut.mjs';
 
-export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out');
+export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), alone = join(here, 'out-speed'), Tried = ['the-cay', 'home-village'];
 const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), room = ['..', 'build/tools/web-game'].map((d) => join(here, d, 'room/room.js')).find((f) => existsSync(f));
 export const print = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 10);
 const text = (folder, f) => readFileSync(join(folder, f), 'utf8'), named = (f, bytes) => f.replace(/(\.\w+)$/, `.${print(bytes)}$1`);
 
-export function placesOf(all) {
-  const places = all.places.filter((p) => Ours.places[p.key]).map(({ leg, tale, picture, ...p }) => ({ ...p, ...Ours.places[p.key], joins: p.joins?.filter((j) => Ours.places[j.to]) }));
+export function placesOf(all, only = Object.keys(Ours.places)) {
+  const places = all.places.filter((p) => only.includes(p.key)).map(({ leg, tale, picture, ...p }) => ({ ...p, ...Ours.places[p.key], joins: p.joins?.filter((j) => only.includes(j.to)) }));
   return { title: 'A boat game, still being made', said: '', people: all.people, places };
 }
 
-function data() {
-  const all = placesOf(JSON.parse(text(from, 'places.json'))), files = new Map([['places.json', JSON.stringify(all)]]), take = (f, change = (v) => v) => files.set(f, change(readFileSync(join(from, f))));
+function data(only) {
+  const all = placesOf(JSON.parse(text(from, 'places.json')), only), files = new Map([['places.json', JSON.stringify(all)]]), take = (f, change = (v) => v) => files.set(f, change(readFileSync(join(from, f))));
   for (const f of ['crossing.json', 'raft.json', 'begins.json', 'letters-home.json']) take(f);
   for (let i = 0; i < all.people; i++) take(`people/${i}.json`);
+  files.set('people/plain.json', plainOf(Array.from({ length: all.people }, (_, i) => text(from, `people/${i}.json`))));
   for (const own of new Set(all.places.flatMap((p) => (p.folk ? [p.folk] : [])))) for (const f of readdirSync(join(from, 'people', own))) take(`people/${own}/${f}`);
   for (const { key } of all.places) {
     for (const f of readdirSync(join(from, key))) take(`${key}/${f}`);
@@ -34,13 +36,13 @@ function data() {
 
 const Named = /(from |import |import\()'\.\/([\w-]+)\.js'|new URL\('(?:\.\/)?([\w-]+)\.js', import\.meta\.url\)/g;
 
-function scripts(first) {
+function scripts(first, entry) {
   const texts = new Map(first), seen = (name) => {
     if (texts.has(name)) return;
     const own = existsSync(join(page, `${name}.js`)), all = text(own ? page : from, `${name}.js`);
     texts.set(name, own ? all.replace(/^(\/\/[^\n]*\n)+/, '') : ['sails', 'crew', 'begins', 'rules'].includes(name) ? rules(all) : code(all));
   };
-  seen('start');
+  seen(entry);
   for (const [name] of texts) {
     const led = texts.get(name).replace(Named, (all, how, a, b) => (Parts.includes(a) ? all.replace(`./${a}.js`, './without.js') : all));
     texts.set(name, led);
@@ -72,7 +74,12 @@ export function soonest(texts, name, met = new Set()) {
   return met;
 }
 
-async function packed(files, quick) {
+function aloneOf(html) {
+  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base)="[^"]*"/g, '').replace(/<(section|form) id="(party|ask|naming)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a) id="first-(name|fast)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
+  return without.replace(/<title>[^<]*<\/title>/, '<title>How fast is this phone?</title>').replace(/<h1>[\s\S]*?<\/h1>/, '<h1>How fast is <br>this phone?</h1>');
+}
+
+async function packed(files, quick, out) {
   const br = promisify(brotliCompress), gz = promisify(gzip), todo = [...files].filter(([f]) => /\.(js|css|html|json)$/.test(f)), sizes = {};
   await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
     for (let one; (one = todo.pop()); ) {
@@ -85,39 +92,40 @@ async function packed(files, quick) {
   return sizes;
 }
 
-export async function make({ quick = false, whole = false, base = '/' } = {}) {
+export async function make({ quick = false, whole = false, base = '/', speed = false } = {}) {
   if (!/^\/([\w.-]+\/)*$/.test(base)) throw new Error('--base begins and ends with a stroke: / or /boat/');
   if (whole || !existsSync(join(from, 'sails.js'))) execFileSync('node', [join(sail, 'make.mjs')], { stdio: 'inherit' });
   else execFileSync('node', [join(sail, 'make.mjs'), '--files'], { stdio: 'inherit' });
-  const files = new Map(), at = {}, put = (f, bytes) => {
+  const files = new Map(), at = {}, entry = speed ? 'alone' : 'start', to = speed ? alone : out, put = (f, bytes) => {
     const name = named(f, bytes);
     files.set(name, bytes);
     return name;
   };
-  for (const [f, bytes] of data()) at[f] = put(f, bytes);
-  const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, how) => real(typeof f === 'string' ? (at[f] ?? f) : f, typeof f === 'string' && at[f] ? { priority: ['people/', 'the-cay/', 'raft', 'crossing', 'begins', 'places'].some((p) => f.startsWith(p) && !f.includes('later')) ? 'high' : 'low', ...how } : how);\n`]]), { names, order } = laid(texts);
+  for (const [f, bytes] of data(speed ? Tried : undefined)) at[f] = put(f, bytes);
+  const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, how) => real(typeof f === 'string' ? (at[f] ?? f) : f, typeof f === 'string' && at[f] ? { priority: ['people/', 'the-cay/', 'raft', 'crossing', 'begins', 'places'].some((p) => f.startsWith(p) && !f.includes('later')) ? 'high' : 'low', ...how } : how);\n`]], entry), { names, order } = laid(texts);
   for (const n of order) files.set(names.get(n), texts.get(n));
   for (const f of readdirSync(pictures)) at[f] = put(f, readFileSync(join(pictures, f)));
   const css = (text(from, 'page.css') + text(page, 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\n]*who\.jpg[^\n]*\n/gm, '').replace(/url\(([\w-]+\.jpg)\)/g, (_, f) => `url(${at[f]})`), sheet = put('page.css', css);
-  const its = room ? put('room.js', readFileSync(room)) : '', early = soonest(texts, 'start'), later = [...soonest(texts, 'main'), ...soonest(texts, 'voyage')].filter((n) => !early.has(n));
+  const its = room && !speed ? put('room.js', readFileSync(room)) : '', early = soonest(texts, entry), later = [...soonest(texts, 'main'), ...soonest(texts, 'voyage')].filter((n) => !early.has(n));
   const links = [...early].map((n) => `<link rel="modulepreload" href="${names.get(n)}">`).concat([...new Set(later)].map((n) => `<link rel="modulepreload" href="${names.get(n)}" fetchpriority="low">`)).join('\n');
-  files.set('index.html', text(page, 'index.html').replaceAll('{base}', base).replace('{room}', its).replace('{preloads}', links).replace('href="page.css"', `href="${sheet}"`).replace('src="start.js"', `src="${names.get('start')}"`));
+  const html = text(page, 'index.html');
+  files.set('index.html', (speed ? aloneOf(html) : html).replaceAll('{base}', base).replace('{room}', its).replace('{preloads}', links).replace('href="page.css"', `href="${sheet}"`).replace('src="start.js"', `src="${names.get(entry)}"`));
   for (const [f, bytes] of files) {
     if (!/\.(js|css|html|json)$/.test(f) || Packed.test(String(bytes))) continue;
     const word = foreign(String(bytes));
     if (word) throw new Error(`${f} still says "${word}"`);
   }
-  rmSync(out, { recursive: true, force: true });
+  rmSync(to, { recursive: true, force: true });
   for (const [f, bytes] of files) {
-    mkdirSync(dirname(join(out, f)), { recursive: true });
-    writeFileSync(join(out, f), bytes);
+    mkdirSync(dirname(join(to, f)), { recursive: true });
+    writeFileSync(join(to, f), bytes);
   }
-  const sizes = await packed(files, quick);
+  const sizes = speed ? {} : await packed(files, quick, to);
   return { files: [...files.keys()], sizes, texts, names };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), { files, sizes } = await make({ quick: args.includes('--quick'), whole: args.includes('--whole'), base: args.includes('--base') ? args[args.indexOf('--base') + 1] : '/' });
-  const sum = (want) => (files.filter(want).reduce((n, f) => n + (sizes[f] ?? statSync(join(out, f)).size), 0) / 1e6).toFixed(2);
-  console.log(`out/: ${files.length} files, ${sum(() => true)} MB as sent; the code ${sum((f) => extname(f) === '.js')}, the cay ${sum((f) => f.startsWith('the-cay/'))}, the home village ${sum((f) => f.startsWith('home-village/'))}, the hill ${sum((f) => f.startsWith('home-hill/'))}, the near village ${sum((f) => f.startsWith('near-village/'))}, the people ${sum((f) => f.startsWith('people/'))}`);
+  const args = process.argv.slice(2), { files, sizes } = await make({ quick: args.includes('--quick'), whole: args.includes('--whole'), speed: args.includes('--speed'), base: args.includes('--base') ? args[args.indexOf('--base') + 1] : '/' }), to = args.includes('--speed') ? alone : out;
+  const sum = (want) => (files.filter(want).reduce((n, f) => n + (sizes[f] ?? statSync(join(to, f)).size), 0) / 1e6).toFixed(2);
+  console.log(`${to.slice(here.length + 1)}/: ${files.length} files, ${sum(() => true)} MB as sent; the code ${sum((f) => extname(f) === '.js')}, the cay ${sum((f) => f.startsWith('the-cay/'))}, the home village ${sum((f) => f.startsWith('home-village/'))}, the hill ${sum((f) => f.startsWith('home-hill/'))}, the near village ${sum((f) => f.startsWith('near-village/'))}, the people ${sum((f) => f.startsWith('people/'))}`);
 }

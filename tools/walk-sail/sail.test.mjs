@@ -62,6 +62,9 @@ test('one gets on from beside her, out of the water by one\'s own arms or a frie
   assert.ok(Deck$.ClimbsOut(held + 0.3));
   assert.ok(Deck$.CanPull(by(0.9, 0), by(2.2, 0.5)), 'a hand reaches further');
   assert.ok(!Deck$.CanPull(by(-0.9, 0), by(2.2, 0.5)), 'but not across her');
+  assert.ok(Deck$.CallsForAHand(by(1.5, -4.5)) && !Deck$.CanPull(by(0.8, 0), by(1.5, -4.5)), 'somebody a little astern is waited for');
+  assert.ok(!Deck$.CallsForAHand(by(1.5, -9)), 'somebody far off is sailed to');
+  assert.ok(!Deck$.CanPull(by(Deck$.SeatX, Deck$.SeatZ), by(-1.5, 0)), 'from the oar no hand reaches the other side, so a hand held out must not take the oar');
   assert.ok(Deck$.HoldsTheRope(by(0.5, -6)) && !Deck$.HoldsTheRope(by(3, -6)) && !Deck$.HoldsTheRope(by(0, -12)));
 });
 

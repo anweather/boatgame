@@ -2,9 +2,11 @@
 import './files.js';
 import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
 import { told } from './told.js';
+import { fast, lacks, Lacks, measures } from './fast.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, AsksAfter = 45, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const Ended = { gone: 'That party is over. Begin one of your own.', refused: 'This link leads to nobody. Ask for it again, or begin one of your own.' };
 const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map() };
 
 function stored(store, name, value) {
@@ -31,12 +33,6 @@ function plain(line) {
   shown('first-share', false);
 }
 
-const lacks = () => {
-  const gl = document.createElement('canvas').getContext('webgl2'), fine = !!gl && typeof DecompressionStream === 'function' && typeof WebAssembly === 'object';
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return !fine;
-};
-
 function comes(src) {
   return new Promise((yes, no) => document.head.append(Object.assign(document.createElement('script'), { src, onload: yes, onerror: () => no(new Error('the room did not come')) })));
 }
@@ -50,6 +46,7 @@ async function connects() {
       await comes(root.dataset.room);
       window.partyLine?.onState?.(lines);
     }
+    if (window.partyLine && window.partyLine.party === null) throw new Error('refused');
     one.room = await window.claude.use('room');
     if (!one.room) return false;
     one.room.onPeers(({ peers }) => hears(peers), (e) => refused(e));
@@ -65,11 +62,11 @@ async function connects() {
 function refused(e) {
   one.room = null;
   one.full = /full/.test(e?.message);
-  one.over = /gone|refused/.test(e?.message);
+  one.over = /gone|refused/.exec(e?.message)?.[0] ?? null;
   one.looked = true;
   one.members = [];
   if (one.over) one.code = null;
-  if (one.inside) return news('The others cannot be reached any more. You can bring them again.');
+  if (one.inside) return void news(one.over === 'gone' ? 'This party is over. You can bring your friends again.' : 'The others cannot be reached any more. You can bring them again.'), draws();
   if (one.over) history.replaceState(null, '', base);
   aims();
   draws();
@@ -104,7 +101,7 @@ function draws() {
   if (one.inside) return void listed();
   const { members, code } = one, saved = kept();
   if (one.going) return;
-  const joins = members.length > 0, line = one.full ? 'This party is full: eight can be in it.' : one.over ? 'That party is over. Begin one of your own.' : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
+  const joins = members.length > 0, line = one.full ? 'This party is full: eight can be in it.' : one.over ? Ended[one.over] : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
   if ($('first-line').textContent !== line) $('first-line').textContent = line;
   $('go').hidden = !one.full && (!!code && !joins && !saved && !one.heard && !one.looked);
   $('go').textContent = one.full ? 'Try again' : joins ? 'Join' : saved ? 'Carry on' : 'Begin';
@@ -422,6 +419,7 @@ async function loads() {
 window.walkSite = {
   begins(api) {
     one.api = api;
+    if (fast) return void one.opened();
     if (one.room) window.walk.together.start();
     aims();
     one.opened();
@@ -461,8 +459,22 @@ $('naming').addEventListener('submit', (e) => {
 $('naming-shut').addEventListener('click', () => shown('naming', false));
 $('leave').addEventListener('click', leaves);
 setInterval(() => window.walkSite.company(), 500);
-if (lacks()) plain('This phone or browser cannot draw the game: it needs WebGL2. A newer one can.');
-else {
+$('first-fast').addEventListener('click', (e) => {
+  e.preventDefault();
+  history.replaceState(null, '', `${base}#speed`);
+  location.reload();
+});
+if (lacks()) plain(Lacks);
+else if (fast) {
+  document.body.classList.add('fast');
+  plain('This phone is being tried. It takes a minute and a half.');
+  loads().then(() => measures(one.api, () => location.assign(base))).catch((e) => {
+    console.error(e);
+    plain('That did not work. Load the page again.');
+  });
+  addEventListener('hashchange', () => location.reload());
+} else {
+  addEventListener('hashchange', () => location.hash === '#speed' && location.reload());
   one.main = loads();
   one.main.catch((e) => {
     console.error(e);

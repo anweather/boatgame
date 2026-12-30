@@ -15,6 +15,7 @@ export class Folk {
     this.act = Object.fromEntries(said.acts.map((a, i) => [a.name, Object.assign(a, { i })]));
     this.wide = this.bones * 3 + 4;
     this.builds.forEach((b) => this.open(b));
+    if (this.plain) for (const { levels } of this.builds) while (levels.length < 3) levels.push(levels.at(-1));
   }
 
   static async opened(texts) {
@@ -33,6 +34,12 @@ export class Folk {
       if (!r.ok) throw new Error(`the people did not come: ${r.status}`);
       return r.json();
     }));
+  }
+
+  static async plainOne() {
+    const r = await fetch('people/plain.json');
+    if (!r.ok) throw new Error(`the plain figure did not come: ${r.status}`);
+    return Folk.opened([await r.json()]);
   }
 
   static async fetched(count) {

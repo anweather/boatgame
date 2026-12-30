@@ -1,4 +1,4 @@
-// What the phone tools share: the made page of the crossing opened as a phone of 390 by 844 opens it, with the books of hooks.js kept from the first call, each program known by its shader's name, and the four places of the speed test to stand in. The page is tools/walk-sail/out with this branch's own files laid over it, and the few lines of lines.patch that main.js and voyage.js need.
+// What the phone tools share: the made page of the crossing opened as a phone of 390 by 844 opens it, with the books of hooks.js kept from the first call, each program known by its shader's name, and the four places of the speed test to stand in. The page is tools/walk-sail/out with this branch's own files laid over it.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { served } from '../../walk-sail/see.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../..'), Phone = [390, 844], Places = ['cay', 'sea', 'dock', 'fire'];
-const made = join(root, 'tools/walk-sail/out'), own = ['tools/walk-page/page', 'tools/walk-sail/page'], patch = join(here, 'lines.patch');
+const made = join(root, 'tools/walk-sail/out'), own = ['tools/walk-page/page', 'tools/walk-sail/page'];
 
 export function laid({ from = null, to = join(here, 'out') } = {}) {
   if (!existsSync(join(made, 'the-cay'))) throw new Error('make the page first: node tools/walk-sail/make.mjs');
@@ -20,7 +20,6 @@ export function laid({ from = null, to = join(here, 'out') } = {}) {
   mkdirSync(work, { recursive: true });
   if (from) execFileSync('sh', ['-c', `git archive ${from} ${own.join(' ')} | tar x -C "${work}"`], { cwd: root });
   else for (const f of own) cpSync(join(root, f), join(work, f), { recursive: true });
-  if (!from && existsSync(patch)) execFileSync('git', ['apply', '--directory', work.slice(root.length + 1), patch], { cwd: root });
   for (const folder of own) for (const f of readdirSync(join(work, folder))) if (/\.(js|html)$/.test(f)) cpSync(join(work, folder, f), join(to, f));
   if (from) cpSync(join(root, own[0], 'speed.js'), join(to, 'speed.js'));
   const css = [join(work, own[0], 'page.css'), join(work, own[1], 'sail.css'), join(work, own[1], 'morning.css')].map((f) => readFileSync(f, 'utf8')).join('');

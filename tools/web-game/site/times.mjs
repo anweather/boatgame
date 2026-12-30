@@ -1,4 +1,4 @@
-// How long until one can move, on a phone of 390 by 844 with nothing kept from before, over 10 Mbit a second (40 ms each way) and over 3 (80 ms): from the address to the button, and from a tap made at once to walking (Begin), and for a friend to standing on the raft that is at sea (Join); beside it what came over the line. A second visit, with all kept, last. Usage: node tools/web-game/site/times.mjs [--of 10,3]
+// How long until one can move, on a phone of 390 by 844 with nothing kept from before, over 10 Mbit a second (40 ms each way) and over 3 (80 ms): from the address to the button, and from a tap made at once to walking (Begin), and for a friend to standing on the raft that is at sea (Join), to seeing the others there as plain figures and then as themselves; beside it what came over the line. A second visit, with all kept, last. Usage: node tools/web-game/site/times.mjs [--of 10,3]
 import { helm } from '../../walk-sail/see.mjs';
 import { blind, browsed, facts, goes, ready, until } from './browsers.mjs';
 
@@ -30,7 +30,9 @@ for (const mbit of lines) for (const [what, path] of [['Begin', ''], ['Join', ho
   const moves = since(), sent = bytes;
   await until(page, () => window.walk.together.friends.size === 0 || [...window.walk.together.friends.values()].some((f) => f.figure), null, 60000);
   const seen = since(), { on } = await facts(page);
-  found.push(`${what} at ${mbit} Mbit/s: the button after ${button.toFixed(1)} s, ${what === 'Begin' ? 'one can move' : on === 'raft' ? 'aboard' : `NOT aboard (${on})`} after ${moves.toFixed(1)} s, ${(sent / 1e6).toFixed(2)} MB${what === 'Join' ? `; the others are seen after ${seen.toFixed(1)} s` : ''}`);
+  await until(page, () => [...window.walk.together.friends.values()].every((f) => f.figure && !f.figure.folk.plain), null, 60000);
+  const whole = since();
+  found.push(`${what} at ${mbit} Mbit/s: the button after ${button.toFixed(1)} s, ${what === 'Begin' ? 'one can move' : on === 'raft' ? 'aboard' : `NOT aboard (${on})`} after ${moves.toFixed(1)} s, ${(sent / 1e6).toFixed(2)} MB${what === 'Join' ? `; the others are seen after ${seen.toFixed(1)} s, with their own bodies after ${whole.toFixed(1)} s` : ''}`);
   console.log(found.at(-1));
   if (what === 'Begin' && mbit === lines.at(-1)) {
     await page.goto('about:blank');

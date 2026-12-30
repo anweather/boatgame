@@ -22,7 +22,7 @@ const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: nul
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
-let diver = null, slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null, turn = 0;
+let diver = null, slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null, turn = 0, plain = null;
 const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -136,7 +136,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     const here = { key: place.key, place, town, drawn, solid, body };
     if (Crossing[place.key] && (voyage || place.key === 'the-cay' || site || place.key === setsOut)) await sails(here, told, skips);
     if (own !== turn) return false;
-    if (site && voyage) together.enter(place.key, town, null, Crossing[place.key]);
+    if (site && voyage) together.enter(place.key, town, plain, Crossing[place.key]);
     people ??= Folk.fetched(state.people).catch(() => null);
     people.then(() => town.follows?.()).then((bytes) => {
       if (!bytes || drawn.town !== town) return;
@@ -171,6 +171,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     $('hour').max = state.nights || town.facts.hours.after ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
+    drawn.measure.begins();
     state.walking = true;
     state.ready = performance.now() - began;
     state.bytes = place.bytes;
@@ -205,9 +206,23 @@ function lived(here, came) {
   here.drawn.peopled(folk);
   slides = new Slides();
   voyage?.lived(here.key, came);
-  if (site) for (const [k, f] of together.friends) if (!f.figure) together.friends.delete(k);
+  if (site) dressed(folk);
   together.enter(here.key, here.town, folk, Crossing[here.key]);
   if (here.town.facts.peak?.rope) ties(here);
+}
+
+function dressed(as) {
+  for (const [k, f] of together.friends) {
+    if (!f.figure) together.friends.delete(k);
+    else if (f.figure.folk.plain && !as.plain) f.becomes(as);
+  }
+}
+
+async function standsIn() {
+  plain = await Folk.plainOne();
+  if (folk || !together.wants) return;
+  together.wants[2] = together.folk = plain;
+  dressed(plain);
 }
 
 async function ties({ town, drawn: on, solid }) {
@@ -227,7 +242,10 @@ async function sails(here, told = () => {}, skips = false) {
   try {
     const { Voyage, Mate } = await import('./voyage.js');
     voyage = await Voyage.begun({ state, together, canvas, small, touch, list: () => list, body: () => body, tall: () => innerHeight > innerWidth, folks: () => people, peoples, settles, lands, hint: hints, been }, here, (s) => told(0.85 + s * 0.02), skips);
-    together.makes = (folk, who) => (folk ? Object.assign(new Mate(folk, who), { voyage }) : { who, heard() {}, step: () => false });
+    together.makes = (folk, who) => {
+      if (folk?.plain && !drawn.crowd) drawn.peopled(folk);
+      return folk ? Object.assign(new Mate(folk, who), { voyage }) : { who, heard() {}, step: () => false };
+    };
     together.reads = (p) => voyage.reads(p);
     together.stay = (peers) => voyage.stay(peers);
     together.told = (peer, said, now, fresh) => fresh && voyage.heardOf(peer, said, now);
@@ -245,6 +263,7 @@ together.sees = () => {
 
 function settles(p) {
   ({ key, drawn, solid, body } = p);
+  if (site && !drawn.crowd && (folk ?? plain)) drawn.peopled(folk ?? plain);
   finds.take(p.town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
   state.joins = joined(p.place);
   if (p.folk) lived(p, p);
@@ -294,7 +313,7 @@ function goesOn(join) {
 }
 
 function sized() {
-  const most = small ? 1.5 : 2, k = Math.min(devicePixelRatio || 1, most) * (state.share ?? 1), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k);
+  const k = drawn.measure.dots * (state.share ?? 1), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k);
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
 }
 
@@ -328,6 +347,8 @@ let last = 0, jumped = false, rested = false, last_ = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!state.walking) return void (last = now);
+  if (!drawn.measure.due(now)) return;
+  const from = performance.now();
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
   sized();
@@ -376,16 +397,8 @@ function frame(now) {
   frames.push(now);
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;
-  if (frames.length > 80 && !state.held) {
-    if (rate < 38 && (state.share ?? 1) > 0.55) {
-      state.share = (state.share ?? 1) * 0.88;
-      frames = [];
-    } else if (rate > 57 && (state.share ?? 1) < 1) {
-      state.share = Math.min(1, (state.share ?? 1) * 1.05);
-      frames = [];
-    }
-  }
-  if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${drawn.timer.own.toFixed(1)} ms to ask for it, ${drawn.timer.card === null ? 'the card says no time' : `${drawn.timer.card.toFixed(1)} ms on the card`}, ${canvas.width} x ${canvas.height}\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
+  if (!state.held) drawn.measure.took(now, performance.now() - from, state.left);
+  if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${drawn.timer.own.toFixed(1)} ms to ask for it, ${drawn.timer.card === null ? 'the card says no time' : `${drawn.timer.card.toFixed(1)} ms on the card`}, ${canvas.width} x ${canvas.height} (${drawn.measure.says()})\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
 }
 
 function dives(dt, now, eye, way) {
@@ -731,7 +744,6 @@ const lifted = (e) => {
 addEventListener('pointerup', lifted);
 addEventListener('pointercancel', lifted);
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-canvas.addEventListener('webglcontextlost', () => location.reload());
 
 $('button').addEventListener('click', () => {
   if (document.pointerLockElement) document.exitPointerLock();
@@ -778,6 +790,7 @@ $('others').addEventListener('click', choose);
 $('again').addEventListener('click', choose);
 
 async function start() {
+  if (site) standsIn().catch((e) => console.warn(e.message));
   const r = await fetch('places.json'), said = await r.json();
   list = said.places;
   state.people = said.people ?? 0;

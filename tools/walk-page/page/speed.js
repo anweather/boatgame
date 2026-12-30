@@ -1,6 +1,6 @@
 // The speed test anybody can run: an address that ends in #speed walks and sails by itself through the four places (the cay, the sea with the village coming in, the dock, the fire at dusk), fifteen seconds each, and then shows one short line to copy: frames a second at each, the size drawn, the card's name, what was sent. Nothing leaves the page. The counting tools of tools/web-game/phone stand in the very same places.
 const Settles = 3, Lasts = 12, Fire = [1286.3, 866.8], Off = 130, Deck = [0.3, 0.02, -1.3];
-export const Places = ['cay', 'sea', 'dock', 'fire'];
+export const Places = ['cay', 'sea', 'dock', 'fire'], Shown = { cay: 'On the beach', sea: 'At sea', dock: 'On the dock', fire: 'By the fire' };
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000)), around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 async function until(test, seconds) {
@@ -112,7 +112,7 @@ export const cardOf = (gl) => {
   return String(gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 };
 
-const asked = globalThis.location?.hash ?? '';
+const asked = globalThis.window?.walkSite ? '' : (globalThis.location?.hash ?? '');
 if (asked.endsWith('#speed') && !asked.includes(',')) history.replaceState(null, '', '#the-cay,crossing,speed');
 if (asked.endsWith('speed')) addEventListener('load', () => runs().catch(console.error));
 
@@ -128,6 +128,13 @@ function shows(line) {
   copy.style.cssText = 'font:inherit;padding:10px 16px;background:#2b241b;color:#f4ead6;border:0;border-radius:8px';
   copy.addEventListener('click', () => navigator.clipboard?.writeText(line).then(() => (copy.textContent = 'Copied'), () => getSelection().selectAllChildren(said)));
   box.append(said, copy);
+  return box;
+}
+
+function tells(place, k) {
+  const said = document.getElementById('speed-at') ?? document.body.appendChild(Object.assign(document.createElement('p'), { id: 'speed-at' }));
+  said.style.cssText = 'position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));z-index:98;margin:0;text-align:center;color:#fff;text-shadow:0 1px 4px #000c;font:17px/1.4 Georgia,serif;pointer-events:none';
+  said.textContent = `${Shown[place]}: ${k + 1} of ${Places.length}. It goes by itself.`;
 }
 
 export async function runs(seconds = Lasts, settles = Settles) {
@@ -141,7 +148,8 @@ export async function runs(seconds = Lasts, settles = Settles) {
     if (on) requestAnimationFrame(each);
   };
   requestAnimationFrame(each);
-  for (const p of Places) {
+  for (const [k, p] of Places.entries()) {
+    tells(p, k);
     await through.goes(p);
     await wait(settles);
     took.length = 0;
@@ -149,8 +157,8 @@ export async function runs(seconds = Lasts, settles = Settles) {
     rates[p] = rateOf(took);
   }
   on = false;
+  document.getElementById('speed-at').remove();
   walk.state.keys.clear();
   const { drawn } = walk, sent = performance.getEntriesByType('resource').reduce((n, r) => n + (r.encodedBodySize || r.decodedBodySize || 0), 0), line = lineOf({ rates, size: [drawn.canvas.width, drawn.canvas.height], screen: [innerWidth, innerHeight].map((v) => Math.round(v * devicePixelRatio)), card: cardOf(drawn.gl), sent, measure: drawn.measure?.says() });
-  shows(line);
-  return line;
+  return { line, box: shows(line) };
 }

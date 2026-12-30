@@ -197,7 +197,7 @@ function listens() {
   });
   const wakes = () => {
     context ??= new (window.AudioContext ?? window.webkitAudioContext)();
-    if (context.state === 'suspended' && !document.hidden) context.resume();
+    if (context.state !== 'running' && !document.hidden) context.resume().catch(() => {});
   };
   for (const e of ['click', 'keydown', 'pointerup']) addEventListener(e, wakes, true);
   document.addEventListener('visibilitychange', () => context && (document.hidden ? context.suspend() : context.resume()));

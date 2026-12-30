@@ -99,7 +99,7 @@ At each place: frames a second, then those of the slowest twentieth. Nothing lea
 
 ## For 610: a few lines
 
-`git apply tools/web-game/phone/lines.patch` changes `main.js` (the size and the pace come from the measure, a lost card no longer loads the page again) and one line each of `sound.js` and `heard.js`.
+(Laid in since, on `stack/web-game`; `lines.patch` is gone.) The lines change `main.js` (the size and the pace come from the measure, a lost card no longer loads the page again) and one line each of `sound.js` and `heard.js`.
 Without them the page works as before, but keeps its old size. All that is told above of the measure, a lost card and `#speed` was tried with them in.
 `#speed` needs the cay and the crossing to open by `#the-cay,crossing`; if the site's first screen changes that, `page/speed.js` must be told.
 
@@ -113,7 +113,7 @@ Without them the page works as before, but keeps its old size. All that is told 
 
 ## The tools
 
-After `node tools/walk-sail/make.mjs`, from the repository's root; about half a minute each. They lay `lines.patch` in by themselves.
+After `node tools/walk-sail/make.mjs`, from the repository's root; about half a minute each.
 
 ```sh
 node tools/web-game/phone/count.mjs                     # point 1 (--was <commit>: that commit's page); needs glslang-tools, spirv-tools, spirv-cross
