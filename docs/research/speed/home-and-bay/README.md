@@ -8,7 +8,7 @@
 
 1. **Home's village throws its shade with 223 thousand triangles by day and not 1,027.** The brief asked for under 350. What went is what the sun never meets first, so the shadow on the ground stays the same.
 2. **Four more things in home's frame cost less, with the same picture:** the houses are handed over by the stretch that is in the picture, the shade in corners is worked out at half size, people further than 11 m throw their shade with a third of their triangles, and the clouds stop asking how clear the air is where it cannot be clear.
-3. **The bay is helped less.** The clouds do 15% fewer sums there and the shade in corners about 70% fewer. The sea is the dearest thing in that picture, and I did not cure it.
+3. **The bay is helped in three places:** the clouds do 15% fewer sums, the far wood 25% fewer, and the shade in corners about 70% fewer. The sea is the dearest thing in that picture, and I did not cure it.
 4. **I cannot say whether home reaches 120.** By the PC's own rate, the sums I can count explain 4 to 7 of the bay's 8.8 ms, but not home's 16 to 17. Something at home costs time that no count shows. The PC's line with the main thread, the render thread and the card says where to look, and it is the first thing to read.
 
 ## 1. Home's shadow
@@ -63,6 +63,7 @@ Sums for each dot of the whole 2560x1440 picture:
 |---|---|---|---|
 | **the sea** | 1,470 | 1,470 | 43% of the picture at 3,422 sums and 34 reads a dot; near and far cost about the same |
 | **the clouds** | 1,164 | 983 | 1 dot in 16 is worked out, at 18,489 sums before and 15,615 now |
+| **the far wood** | 871 | 649 | some 9,000 trees, each a flat picture, laid twice; reads 17 before and 10 now for each dot of the screen |
 | **the shade in corners** | up to 700 | up to 207 | read from its code: 25 reads before, 10 now, only where something is near |
 | the sky and haze | 397 | 397 | |
 | the foam's map | 240 | 240 | 1,024 a side, 837 sums each |
@@ -73,7 +74,7 @@ Sums for each dot of the whole 2560x1440 picture:
 - **The clouds are the same picture:** four skies before and after (the bay, home, evening, grey), and not one dot differs. Under a cloudier sky the gain is 3% and not 15%.
 - **The sea is not cured.** Its dearest part is the mirror of near things (556 sums, 18 of the 34 reads); the rest is spread thin. Skipping the mirror where nothing stands above the shore saves about a third of that part, some 0.1 ms by the PC's rate. I did not think that worth a new pass that can go wrong.
 - **The castle's far form** is 179 thousand triangles, drawn twice, for 4% of the picture. It throws no shadow there.
-- **The wood** is 4,669 far pines with 383 thousand triangles. At 1920x1080 it works out 1.5 million dots to show 0.17 million. This is the best thing left in the bay.
+- **The far wood was hidden from the older counts.** A tree beyond some 100 m is a picture on a flat card, and every dot of the card was worked out, mostly empty ones. Now the card is cut to the tree's outline, an empty dot stops early, and the slopes only the shade in corners reads are left out past its reach. The game's own shader drew the bay's trees both ways: 2 to 85 dots of 3.7 million differ for each kind, and up to 215 from 400 m up. The market gains too: 680 sums a dot to 465. Hawthorn and oak came out empty in this bench, so for them only a test says that the outline holds the tree.
 - **The fall from 187 to 113 frames between 29 and 30 December is still not explained.** The new switches I could count add about 1%.
 
 ## 3. Home by day, pass by pass
@@ -88,7 +89,7 @@ From the code and by count, 2560x1440, before this work unless it says "now". Tr
 | houses painted | full, 4 samples | 515 triangles; 4.1 dots at 1,451 sums, 18 reads (counted at night) | **160 to 414 triangles now**; dots by brief 582 |
 | ground | the same | 16% of the picture at 1,651 sums, 4 reads | no |
 | grass | the same | 7.6 to 8.7 dots worked out for 0.7 to 0.9 shown | no |
-| palms and plants | the same | 128 triangles; 0.4 dots for 0.01 shown | no |
+| palms and plants | the same | 128 triangles; 0.4 dots for 0.01 shown, looking to the dock | **far trees cheaper now**, as at the bay; not counted at home |
 | clouds | 1 dot in 16 | nothing behind land and walls already | **3 to 15% fewer sums now** |
 | sky and haze | full | 397 sums a dot of the bay's picture | no |
 | small waves | 256 a side, three | small | no |
@@ -105,7 +106,7 @@ From the code and by count, 2560x1440, before this work unless it says "now". Tr
 |---|---|
 | 1. The fire's own shadows by the same rule as the sun's (evening and night) | most of 1,495 thousand triangles each frame |
 | 2. Grass: fewer layers where the camera looks along it | up to a few million dots each frame at home; needs an eye on the picture |
-| 3. The castle's far wood laid front to back, or as one shape far off | about 1.3 million dots at the bay at 1920x1080 |
+| 3. The castle's far wood, a group of trees on one card far off | up to some 500 of the 649 sums a dot at the bay |
 | 4. The palms' and path stones' shade by the same rule | up to some 150 of the 615 thousand left; palms sway, so theirs is harder |
 | 5. The foam's map every other frame, or not at all inland | up to 240 sums a dot |
 | 6. The sea's mirror only where something stands | about 0.1 ms at the bay |
@@ -114,10 +115,10 @@ No person, flame or plant was taken away.
 
 ## What is right, what is not, what comes next
 
-**Right:** all 87 assemblies compile. The changed cloud shaders pass Unity's compiler. The tests of what was touched pass, with new ones for the shade, the stretches and the people. I did not run the whole set. The lint ends "no errors".
+**Right:** all 87 assemblies compile. The changed shaders of the clouds and the far trees pass Unity's compiler. The tests of what was touched pass, with new ones for the shade, the stretches, the people and the trees' outline. I did not run the whole set. The lint ends "no errors".
 
 **Not right, worst first**
-1. Never seen in Unity. Watch for holes in shadows, and for walls that vanish at the picture's edge when one turns.
+1. Never seen in Unity. Watch for holes in shadows, for walls that vanish at the picture's edge when one turns, and for far trees with a side cut off.
 2. Whether home reaches 120 is open, and what costs most of its time is not found.
 3. The bay's dearest thing, the sea, is as dear as before, and its fall of 29 to 30 December is not explained.
 4. The sun's path is worked out at steps. Between two of them at most 88 dots in a million of the shadow map are wrong, at the hours I tried.
@@ -138,4 +139,4 @@ Build first. `SW` is the start file's switches: `-land-first -life-first -gravel
 
 - A before for all of it at once is brief 582's build: add `--build <its Boat.exe>` to 1 and 4.
 - **Look in the log of 1 for** `SHADE of the village: what the sun meets first is known for its whole path`. If it comes after the `FPS` line, the number may be of the old shade.
-- By eye, two minutes in the village: turn on the spot, watch the ground under the big tree, and stand there from 17:30 while the fire's own shadows come on.
+- By eye, one minute in the village: turn on the spot, watch the ground under the big tree, look at the hills' far trees, and stand there from 17:30 while the fire's own shadows come on.
