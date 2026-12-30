@@ -75,17 +75,18 @@ public sealed class CityGroundTests
         Assert.That(read.sags, Is.Empty, read.Said());
     }
 
-    [Test]
-    public void AnEarthRoadsBridgeLeansDownToTheGroundAsItIsDrawn()
+    [TestCase("chalk", 1, 2), TestCase("cone", 1, 2), TestCase("bone", 26, 1)]
+    public void ABridgeMeetsTheGroundAsItIsDrawn(string kind, int world, int bridges)
     {
-        var s = new LandFirstStands("cone", 1);
+        var s = new LandFirstStands(kind, world);
         var read = new FloorsRead(s.plan, s.shape, true);
         TestContext.Out.WriteLine(read.Said());
-        Assert.That(read.bridges, Is.EqualTo(2), "bridges");
+        Assert.That(read.bridges, Is.EqualTo(bridges), "bridges");
         Assert.That(read.through, Is.Empty, read.Said());
         Assert.That(read.sills, Is.Empty, read.Said());
         Assert.That(read.raised, Is.Empty, read.Said());
         Assert.That(read.sags, Is.Empty, read.Said());
+        Assert.That(read.drowned, Is.Empty, read.Said());
     }
 
     [Test]

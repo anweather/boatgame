@@ -155,6 +155,8 @@ public sealed partial class PavedStreets
         return sets;
     }
 
+    const float Lifts = 0.2f;
+
     const float TuckedFrom = 0.06f, TuckedBy = 0.3f;
     const int TuckedOver = 2;
 
@@ -186,6 +188,7 @@ public sealed partial class PavedStreets
             var over = Above(p, q, p.along[k]);
             float apart = over.piece == null ? 9f : Topped(over, q) + Over - y;
             if (Mathf.Abs(apart) < Passes) y += apart * Mathf.Clamp01(1f + over.edge / Mouths);
+            if (p.bridge) y = Mathf.Max(y, Mathf.Min(Clear(q), own + Lifts) + Over);
         }
         return Put(p, q, p.along[k], y, b.from + new Vector2(Mathf.Lerp(t, Mathf.Sign(t) * (p.half + (foot ? 0.1f : 0.02f)), tucked), p.along[k]), side);
     }
