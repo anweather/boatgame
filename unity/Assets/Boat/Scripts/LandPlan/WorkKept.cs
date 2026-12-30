@@ -87,6 +87,10 @@ public static class WorkKept
             all = waiting.ToArray();
             waiting.Clear();
         }
-        foreach (var write in all) write();
+        foreach (var write in all)
+        {
+            try { write(); }
+            catch (Exception e) { RockKept.Refuse(e); }
+        }
     }
 }

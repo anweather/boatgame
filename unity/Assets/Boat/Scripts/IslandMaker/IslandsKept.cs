@@ -202,7 +202,7 @@ public static class IslandsKept
 
     static void Keep(string path, string print, IslandShape shape, IslandSites sites)
     {
-        string temp = path + "." + Guid.NewGuid().ToString("N") + ".part";
+        string temp = path + "." + Guid.NewGuid().ToString("N") + RockKept.HalfWritten;
         try
         {
             var bytes = Bytes(print, shape, sites);
@@ -215,22 +215,13 @@ public static class IslandsKept
             File.WriteAllBytes(temp, bytes);
             if (File.Exists(path)) File.Delete(temp);
             else File.Move(temp, path);
-            LetTheOldestGo(dir, MostBytes);
+            RockKept.LetTheOldestGo(dir, Extension, MostBytes);
         }
         catch (Exception e)
         {
             LetGo(temp);
             Refuse(e.Message);
         }
-    }
-
-    public static void LetTheOldestGo(string at, long most)
-    {
-        var all = new List<FileInfo>(new DirectoryInfo(at).GetFiles("*" + Extension));
-        all.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
-        long held = 0;
-        foreach (var f in all)
-            if ((held += f.Length) > most) f.Delete();
     }
 
     static void Prune(string root, string kept)

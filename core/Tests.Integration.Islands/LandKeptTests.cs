@@ -165,7 +165,7 @@ public class LandKeptTests
         foreach (var (name, day) in new[] { ("a", 1), ("b", 2), ("c", 3) }) File.SetLastWriteTime(Of(name), old.AddDays(day));
         RockKept.Now = () => old.AddDays(9);
         Assert.That(RockKept.Bytes("a").Length, Is.EqualTo(100));
-        RockKept.LetTheOldestGo(folder, 250);
+        RockKept.LetTheOldestGo(folder, RockKept.Extension, 250);
         Assert.That(File.Exists(Of("a")), Is.True, "visited last");
         Assert.That(File.Exists(Of("b")), Is.False);
         Assert.That(File.Exists(Of("c")), Is.True);

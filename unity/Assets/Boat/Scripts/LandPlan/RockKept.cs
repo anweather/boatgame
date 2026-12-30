@@ -187,7 +187,7 @@ public static class RockKept
     static void Placed(string print, bool anew, Action<Stream> write)
     {
         if (Folder is not { } at) return;
-        string path = Path.Combine(at, print + Extension), part = path + "." + Guid.NewGuid().ToString("N") + ".part";
+        string path = Path.Combine(at, print + Extension), part = path + "." + Guid.NewGuid().ToString("N") + HalfWritten;
         try
         {
             Directory.CreateDirectory(at);
@@ -195,7 +195,7 @@ public static class RockKept
             if (anew && File.Exists(path)) File.Delete(path);
             if (File.Exists(path)) File.Delete(part);
             else File.Move(part, path);
-            LetTheOldestGo(at);
+            LetTheOldestGo(at, Extension, MostBytes);
         }
         catch (Exception e)
         {
@@ -204,19 +204,33 @@ public static class RockKept
         }
     }
 
-    internal static void LetTheOldestGo(string at, long most = MostBytes)
+    public const string HalfWritten = ".part";
+    public static readonly TimeSpan HalfWrittenFor = TimeSpan.FromDays(1);
+
+    public static void LetTheOldestGo(string at, string extension, long most)
     {
-        var all = new List<FileInfo>(new DirectoryInfo(at).GetFiles("*" + Extension));
-        all.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+        var all = new List<(string path, DateTime seen, long bytes)>();
+        foreach (var f in new DirectoryInfo(at).GetFiles("*" + extension))
+            if (Weighed(f) is { } one) all.Add(one);
+        all.Sort((a, b) => b.seen.CompareTo(a.seen));
         long held = 0;
-        foreach (var f in all)
-            if ((held += f.Length) > most) f.Delete();
+        foreach (var (path, _, bytes) in all)
+            if ((held += bytes) > most) LetGo(path);
+        if (all.Count == 0) return;
+        foreach (var f in new DirectoryInfo(at).GetFiles("*" + HalfWritten))
+            if (Weighed(f) is { } half && all[0].seen - half.seen > HalfWrittenFor) LetGo(half.path);
+    }
+
+    static (string path, DateTime seen, long bytes)? Weighed(FileInfo f)
+    {
+        try { return (f.FullName, f.LastWriteTimeUtc, f.Length); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
     static void LetGo(string path)
     {
         try { File.Delete(path); }
-        catch (Exception e) { Refuse(e); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     internal static void Refuse(Exception e)

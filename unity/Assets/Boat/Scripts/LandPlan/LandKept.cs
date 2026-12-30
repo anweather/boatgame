@@ -122,6 +122,16 @@ public sealed class LandKept : ILandKept
         return parts;
     }
 
+    static byte[] PackedOrNone(Action<BinaryWriter> write)
+    {
+        try { return Packed(write); }
+        catch (Exception e)
+        {
+            RockKept.Refuse(e);
+            return null;
+        }
+    }
+
     static byte[] Packed(Action<BinaryWriter> write)
     {
         var into = new MemoryStream();
@@ -139,7 +149,7 @@ public sealed class LandKept : ILandKept
             fresh.Clear();
         }
         var made = new byte[now.Length][];
-        LowWork.For(0, now.Length, k => made[k] = Packed(now[k].write));
+        LowWork.For(0, now.Length, k => made[k] = PackedOrNone(now[k].write));
         lock (gate)
         {
             Open();
@@ -150,7 +160,7 @@ public sealed class LandKept : ILandKept
             if (parts != null)
                 foreach (var (part, (at, count, sum)) in parts)
                     if (!Array.Exists(now, n => n.part == part)) Put(w, part, file, at, count, sum);
-            for (int k = 0; k < now.Length; k++) Put(w, now[k].part, made[k], 0, made[k].Length, RockKept.SumOf(made[k], 0, made[k].Length));
+            for (int k = 0; k < now.Length; k++) if (made[k] != null) Put(w, now[k].part, made[k], 0, made[k].Length, RockKept.SumOf(made[k], 0, made[k].Length));
             RockKept.WriteBytes(print, into.ToArray());
             LetGo();
         }

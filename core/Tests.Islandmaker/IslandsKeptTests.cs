@@ -285,7 +285,7 @@ public class IslandsKeptTests
                 File.WriteAllBytes(file, new byte[100]);
                 File.SetLastWriteTimeUtc(file, new DateTime(2026, 1, day));
             }
-            IslandsKept.LetTheOldestGo(at, 250);
+            RockKept.LetTheOldestGo(at, IslandsKept.Extension, 250);
             Assert.That(Array.ConvertAll(Directory.GetFiles(at), Path.GetFileNameWithoutExtension), Is.EquivalentTo(new[] { "b", "c" }));
         }
         finally { Directory.Delete(at, true); }
