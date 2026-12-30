@@ -285,6 +285,7 @@ public class Castaway : MonoBehaviour
         if (!Begun) return;
         GustStrikes = strikes;
         GustPlace = place;
+        GustDue = double.IsNaN(strikes);
     }
 
     void TellsOfTheGust(float dock)
