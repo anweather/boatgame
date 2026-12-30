@@ -44,6 +44,11 @@ public static class Program
             Where.Cay(int.Parse(args[1]));
             return 0;
         }
+        if (args[0] == "where-beach")
+        {
+            foreach (string key in args[2].Split(',')) Where.Beach(int.Parse(args[1]), int.Parse(key));
+            return 0;
+        }
         if (args[0] == "where")
         {
             Where.Said(int.Parse(args[1]), args);

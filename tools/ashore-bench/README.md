@@ -27,8 +27,10 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
+- `ashorelaid.dll where-beach <seed> <key>,<key> [-all-new ...]` (brief 561): the same on a made island's beach, two metres in from its landing, with the lines a scripted player follows there (`home-try.mjs`).
 - `draw <seed> forest <folder>`: the forest island, its eyes as `x:z:up>x:z:up`. `ashorelaid.dll forest-trees <seed> "<x:z:up>><x:z:up>" [hour]`: the triangles of its trees handed over for the picture and for each of the sun's squares of shadow, as before #1647's mend and now.
 - `--count land` (with `--underfoot`, `landfoot`; or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.
+  The grass's eight layers are added together, none hiding another.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
 - `--far <east>,<north>` draws the same scene with it and the eye carried so many metres off (`docs/research/far-from-the-middle/`); beasts and gorges stay at home.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
