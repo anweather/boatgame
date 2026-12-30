@@ -91,9 +91,10 @@ public sealed class RiverHeard
         lock (told) told[island] = (river, centre);
     }
 
-    public static void Forget(long island)
+    public static void Forget(long island, RiverHeard river)
     {
-        lock (told) told.Remove(island);
+        lock (told)
+            if (told.TryGetValue(island, out var now) && now.river == river) told.Remove(island);
     }
 
     public static RiverLife LifeAwake(out Vector3 centre)

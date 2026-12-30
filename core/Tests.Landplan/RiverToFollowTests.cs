@@ -289,4 +289,28 @@ public class RiverToFollowTests
         TestContext.Out?.WriteLine($"{ratios.Count} places on the sand, 16 m in: {ratios[ratios.Count / 2]:0.00} of the height it had");
         Assert.That(ratios[ratios.Count / 2], Is.LessThan(0.7f));
     }
+
+    [Test]
+    public void ARiverRaisedAnewIsStillHeardWhenTheOldOneIsLetGo()
+    {
+        const long Key = 1756;
+        var (old, now) = (new RiverHeard(Land(), null), new RiverHeard(Land(), null));
+        var centre = new Vector3(5000f, 0f, -300f);
+        RiverHeard.Tell(Key, old, centre);
+        RiverHeard.Tell(Key, now, centre);
+        RiverHeard.Forget(Key, old);
+        Assert.That(RiverHeard.Any, Is.True);
+        var course = Land().courses[0];
+        foreach (float along in new[] { 60f, course.Length * 0.3f, course.Length * 0.5f, course.Length * 0.8f })
+        {
+            var s = course.At(along);
+            var ear = new Vector3(s.at.x - s.way.y * (s.half + 1.5f), s.level + 1.7f, s.at.y + s.way.x * (s.half + 1.5f)) + centre;
+            float most = 0f;
+            for (int kind = 0; kind < RiverHeard.Kinds; kind++) most = Mathf.Max(most, RiverHeard.Hear(ear, kind).loud);
+            TestContext.Out?.WriteLine($"{along:0} m down: {most:0.00}");
+            Assert.That(most, Is.GreaterThan(0.08f), $"{along:0} m down the river");
+        }
+        RiverHeard.Forget(Key, now);
+        Assert.That(RiverHeard.Any, Is.False);
+    }
 }

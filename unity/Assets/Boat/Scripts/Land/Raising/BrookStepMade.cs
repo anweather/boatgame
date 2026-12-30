@@ -9,6 +9,7 @@ public sealed partial class BrookRaisingStep : RaisingStep
     public sealed partial class Made
     {
         public BrookLand land;
+        public RiverHeard heard;
         public System.Func<Laid> make;
     }
 
@@ -29,7 +30,8 @@ public sealed partial class BrookRaisingStep : RaisingStep
         g.land = ground.land;
         var (rock, turf, centre) = (ground.Look(MadeLook.Cliff), ground.Look(MadeLook.Low), island.Centre);
         g.make = () => LaidAt(ground.land, rock, turf, centre);
-        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island) ^ HeardApart, BrookHeard.Of(ground.land), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
+        g.heard = BrookHeard.Of(ground.land);
+        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island) ^ HeardApart, g.heard, new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
     }
 
     static Laid LaidAt(BrookLand land, Color rock, Color turf, Vector3 centre)
