@@ -76,6 +76,13 @@ public sealed class SeaLionRule
         leashed = alone = 0f;
     }
 
+    public void Opens(string text, double clock)
+    {
+        Gone(clock);
+        said = SeaLionSaid.Read(text, out var kept) ? kept : default;
+        said.thing = -1;
+    }
+
     public bool Clear(Vector2 oar, double clock) => !said.Ashore || (said.At(clock) - oar).magnitude > Under;
 
     public void Lifted(int who, bool last)
