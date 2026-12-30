@@ -207,6 +207,7 @@ public sealed class TradeInPlay : MonoBehaviour
         if (at == BoardAt.Nowhere) return;
         if (at == BoardAt.OldVillage)
         {
+            sea.MovesBack();
             StandsAtHome();
             return;
         }
