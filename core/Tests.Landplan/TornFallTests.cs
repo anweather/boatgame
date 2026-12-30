@@ -1,4 +1,4 @@
-// A river's fall torn (-cliff-feet, 597): every thread leaves the lip and only ever falls, quicker further down and never back into the rock; a great fall has more ropes and mist than a thin one; the same made twice; and the pool under a fall is one whole sheet, no coarse square beside the fine ones the boil lifts, for the slit between them was a dark sliver in the foam.
+// A river's fall torn (-torn-falls, 597, 612): every thread leaves the lip and only ever falls, quicker further down and never back into the rock; a great fall has more ropes and mist than a thin one; the same made twice; and the pool under a fall is one whole sheet, no coarse square beside the fine ones the boil lifts, for the slit between them was a dark sliver in the foam.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,6 +6,15 @@ using UnityEngine;
 public sealed class TornFallTests
 {
     static RiverFall Fall(float half, float high) => new() { lip = 12, at = new Vector2(3f, 4f), way = new Vector2(0.6f, 0.8f), top = 10f + high, foot = 10f, half = half };
+
+    [Test]
+    public void TheFallsHaveASwitchOfTheirOwn()
+    {
+        Assert.That(TornFallsSwitch.OnIn(null), Is.False);
+        Assert.That(TornFallsSwitch.OnIn(new[] { "Boat.exe", CliffFeetSwitch.Asked }), Is.False);
+        Assert.That(TornFallsSwitch.OnIn(new[] { "Boat.exe", TornFallsSwitch.Asked }), Is.True);
+        Assert.That(CliffFeetSwitch.OnIn(new[] { "Boat.exe", TornFallsSwitch.Asked }), Is.False);
+    }
 
     [TestCase(0.5f, 1.2f)]
     [TestCase(1.6f, 5.2f)]

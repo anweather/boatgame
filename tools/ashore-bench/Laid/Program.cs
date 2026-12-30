@@ -204,6 +204,7 @@ public static class Program
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
         IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
+        IslandWorld.Current.TornFalls = args.Contains(TornFallsSwitch.Asked);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);

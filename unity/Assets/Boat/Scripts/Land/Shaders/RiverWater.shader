@@ -1,6 +1,6 @@
 // A river's water (#1756, RiverWater.cs), clear over stones where it is shallow, green and dark in the pools, blue over a spring's white sand; rippled
 // along its own flow, humped and broken white where it runs quick over stones, boiling under a fall; mirroring the sky and the dark banks at a low
-// look. _RIVER_FALL is the sheet a fall leaves the lip in; _RIVER_TORN the same fall torn into ropes, with its mist (TornFall.hlsl, -cliff-feet).
+// look. _RIVER_FALL is the sheet a fall leaves the lip in; _RIVER_TORN the same fall torn into ropes, with its mist (TornFall.hlsl, -torn-falls).
 Shader "Boat/River Water"
 {
     SubShader

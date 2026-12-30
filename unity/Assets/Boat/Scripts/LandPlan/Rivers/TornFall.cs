@@ -1,4 +1,4 @@
-// The water of a river's fall (-cliff-feet, 597) as it tears: a veil that bends over the lip and hangs near the rock, ropes thrown a little farther than it in front, each corner knowing the seconds a drop has fallen to it, both kicked out and opened where a ledge of the rock breaks them, and the puffs of mist over the place it strikes. A great fall has many ropes and much mist, a thin one two or three and hardly any. Read by TornFall.hlsl. Plain sums, the same on every machine.
+// The water of a river's fall (-torn-falls, 597, 612) as it tears: a veil that bends over the lip and hangs near the rock, ropes thrown a little farther than it in front, each corner knowing the seconds a drop has fallen to it, both kicked out and opened where a ledge of the rock breaks them, and the puffs of mist over the place it strikes. A great fall has many ropes and much mist, a thin one two or three and hardly any. Read by TornFall.hlsl. Plain sums, the same on every machine.
 using UnityEngine;
 
 public static class TornFall

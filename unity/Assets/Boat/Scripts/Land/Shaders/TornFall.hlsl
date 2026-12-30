@@ -1,4 +1,4 @@
-// A river's fall torn (-cliff-feet, 597; its shapes are LandPlan/Rivers/TornFall's), for RiverWater.shader with _RIVER_TORN: glass bent over the lip, then threads that open gaps where the rock shows, each thread moving with the drops themselves, so the pattern stretches as they quicken; white and scattered below a ledge; drops loose in the gaps low down; lit by the sky and the sun, lit through with the sun behind it; and soft puffs of mist turned to the eye, rising from where it strikes. A great fall keeps its body longer than a thin one.
+// A river's fall torn (-torn-falls, 597, 612; its shapes are LandPlan/Rivers/TornFall's), for RiverWater.shader with _RIVER_TORN: glass bent over the lip, then threads that open gaps where the rock shows, each thread moving with the drops themselves, so the pattern stretches as they quicken; white and scattered below a ledge; drops loose in the gaps low down; lit by the sky and the sun, lit through with the sun behind it; and soft puffs of mist turned to the eye, rising from where it strikes. A great fall keeps its body longer than a thin one.
 #ifndef BOAT_TORN_FALL
 #define BOAT_TORN_FALL
 

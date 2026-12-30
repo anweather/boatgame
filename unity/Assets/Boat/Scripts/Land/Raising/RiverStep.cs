@@ -47,7 +47,7 @@ public sealed partial class RiverRaisingStep
         if (water != null) return;
         water = Resources.Load<Material>("River water");
         falls = Resources.Load<Material>("River fall");
-        if (IslandWorld.Current.CliffFeet && falls != null)
+        if (IslandWorld.Current.TornFalls && falls != null)
         {
             falls = new Material(falls) { hideFlags = HideFlags.DontSave };
             falls.DisableKeyword("_RIVER_FALL");
