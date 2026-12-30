@@ -26,7 +26,8 @@ StreamFlow StreamFlows(StreamHere here, float2 q, float pixel, float clock)
     float2 ahead;
     float even;
     float2 on = StreamLine(here.dots, ahead, even);
-    f.still = float2(on.y, on.x);
+    f.still = even > 0.5 ? float2(on.y, on.x) : q;
+    ahead = even > 0.5 ? ahead : float2(0.0, 1.0);
     float rests = Noise(on.rr * 0.11 + 5.0);
     f.quick = saturate(here.quick * lerp(0.45, 1.3, rests));
     float pool = (1.0 - f.quick) * smoothstep(0.35, 0.75, Noise(float2(on.r * 0.16, 9.0)));
@@ -36,7 +37,7 @@ StreamFlow StreamFlows(StreamHere here, float2 q, float pixel, float clock)
     f.share = abs(first * 2.0 - 1.0);
     f.moved = f.still - float2(0.0, gone * first);
     f.movedNext = f.still - float2(0.0, gone * second) + 31.7;
-    f.seen = saturate(1.35 - pixel * 3.2) * even;
+    f.seen = saturate(1.35 - pixel * 3.2) * abs(even * 2.0 - 1.0);
     float step_ = 0.04 + pixel * 0.5, rough = lerp(0.1, 0.17, f.quick);
     f.high = StreamSwelled(f.moved, f.movedNext, f.share);
     float2 aside = float2(step_, 0.0), onward = float2(0.0, step_);

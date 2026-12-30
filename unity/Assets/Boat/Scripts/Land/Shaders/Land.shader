@@ -524,6 +524,9 @@ Shader "Boat/Land"
                 bool floorStrewn = (_FloorOpen.y > 0.0 && p.y - _SeaLevel > MudFrom) || (_FloorOpen.z > 0.0 && p.y - _SeaLevel > RubbleFrom);
                 bool bareSandHere = _MadeLook <= 0.0 && !floorStrewn && _TroddenWet.x <= 0.0 && input.color.b <= 0.0 && pathHere.mapped <= 0.0 && !any(village > 0.004)
                     && GroundGreen(p.y, 1.0, rough, patchy) <= 0.0 && GroundBare(input.color.g, leastUpright, rough, p.y) <= 0.0;
+                #if defined(GRAVEL_STREAMS)
+                bareSandHere = bareSandHere || streamShare > 0.995;
+                #endif
                 [branch] if (floorAway < FloorTo && stone < 0.5 && _PathStonesHere < 0.5 && !bareSandHere)
                 {
                     float turns = Noise(qm * 2.1 + 5.0) * 0.1;
@@ -619,6 +622,14 @@ Shader "Boat/Land"
                 }
 
                 bool turfed = input.made.a > 1.0;
+                #if defined(GRAVEL_STREAMS)
+                [branch] if (streamShare > 0.995)
+                {
+                    turfed = false;
+                    green = 0.0;
+                    input.made.a = 1.0;
+                }
+                #endif
                 GroundLayer layer = (GroundLayer)0;
                 float litter = 0.0;
                 [branch] if (green > 0.0 || turfed || _Wet > 0.0)
@@ -837,7 +848,7 @@ Shader "Boat/Land"
                 [branch] if (streamCover > 0.004)
                 {
                     [branch] if (stream.water > 0.0) streamFlow = StreamFlows(stream, qm, streamPixel, _EffectTime);
-                    half3 bed = StreamBed(qm + streamFlow.lean * streamFlow.deep * 0.8, stream, streamFlow.quick, streamPixel, streamLean);
+                    half3 bed = StreamBed(qm + streamFlow.lean * streamFlow.deep * 0.4, stream, streamFlow.quick, streamPixel, streamLean);
                     float turfs = StreamTufts(qm, stream, streamPixel);
                     streamCover *= 1.0 - turfs;
                     color = lerp(color, bed, streamCover);
