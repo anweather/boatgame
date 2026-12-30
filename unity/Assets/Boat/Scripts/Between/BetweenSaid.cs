@@ -185,7 +185,7 @@ public static class BetweenSaid
         foreach (var x in things)
         {
             if (x.kind.rolls) continue;
-            bool atHome = !x.Held && !x.flies && x.stays == x.homeStays && x.a == x.homeA && x.b == x.homeB || x.Sunk;
+            bool atHome = !x.Held && !x.flies && x.stays == x.homeStays && x.a == x.homeA && x.b == x.homeB && x.mark == x.kind.fresh || x.Sunk;
             if (atHome) continue;
             said.Add(string.Join(" ", x.id.ToString(CultureInfo.InvariantCulture), x.stays ? "1" : "0", Said(x.mark), Said(x.a.x), Said(x.a.y), Said(x.a.z), Said(x.b.x), Said(x.b.y), Said(x.b.z)));
         }
