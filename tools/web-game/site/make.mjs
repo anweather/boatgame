@@ -10,7 +10,7 @@ import { brotliCompress, constants, gzip } from 'node:zlib';
 import { code, foreign, Ours, Packed, Parts, rules, talk } from './cut.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out');
-const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), room = join(here, '../room/room.js');
+const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), room = [join(here, '../room/room.js'), join(here, 'build/tools/web-game/room/room.js')].find((f) => existsSync(f));
 export const print = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 10);
 const text = (folder, f) => readFileSync(join(folder, f), 'utf8'), named = (f, bytes) => f.replace(/(\.\w+)$/, `.${print(bytes)}$1`);
 
@@ -99,7 +99,7 @@ export async function make({ quick = false, whole = false, base = '/' } = {}) {
   for (const n of order) files.set(names.get(n), texts.get(n));
   for (const f of readdirSync(pictures)) at[f] = put(f, readFileSync(join(pictures, f)));
   const css = (text(from, 'page.css') + text(page, 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\n]*who\.jpg[^\n]*\n/gm, '').replace(/url\(([\w-]+\.jpg)\)/g, (_, f) => `url(${at[f]})`), sheet = put('page.css', css);
-  const its = existsSync(room) ? put('room.js', readFileSync(room)) : '', early = soonest(texts, 'start'), later = [...soonest(texts, 'main'), ...soonest(texts, 'voyage')].filter((n) => !early.has(n));
+  const its = room ? put('room.js', readFileSync(room)) : '', early = soonest(texts, 'start'), later = [...soonest(texts, 'main'), ...soonest(texts, 'voyage')].filter((n) => !early.has(n));
   const links = [...early].map((n) => `<link rel="modulepreload" href="${names.get(n)}">`).concat([...new Set(later)].map((n) => `<link rel="modulepreload" href="${names.get(n)}" fetchpriority="low">`)).join('\n');
   files.set('index.html', text(page, 'index.html').replaceAll('{base}', base).replace('{room}', its).replace('{preloads}', links).replace('href="page.css"', `href="${sheet}"`).replace('src="start.js"', `src="${names.get('start')}"`));
   for (const [f, bytes] of files) {

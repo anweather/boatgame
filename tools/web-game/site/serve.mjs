@@ -1,7 +1,8 @@
-// Serves the made site (out/) on this machine alone, as the server it is meant for would: a party's address gives the first screen, files that carry their print may be kept for ever, all sent packed. With no room client in the site (tools/web-game/room is another's) a stand-in carries the party between any two browsers here: the walk's own (walk-page/standin/room.js) over a wire of this server's. Usage: node tools/web-game/site/serve.mjs [port, 8170] [--bad (late, and one message in ten lost)] [--alone (no room at all)]
+// Serves the made site (out/) on this machine alone, as the server it is meant for would: a party's address gives the first screen, files that carry their print may be kept for ever, all sent packed. With no room client in the site (tools/web-game/room is another's) a stand-in carries the party between any two browsers here: the walk's own (walk-page/standin/room.js) over a wire of this server's. Usage: node tools/web-game/site/serve.mjs [port, 8170] [--bad (late, and one message in ten lost)] [--alone (no room at all)] [--server <port> (the web game's room server that listens there: tools/web-game/server; the site must hold its room.js)]
 import { randomInt } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
+import { connect } from 'node:net';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,10 +27,11 @@ window.BroadcastChannel = class {
 };
 `;
 
-export function served(folder = join(here, 'out'), port = 0, line = { rate: 30 }) {
+export function served(folder = join(here, 'out'), port = 0, line = { rate: 30 }, server = 0, road = server) {
   const rooms = new Map(), site = createServer((q, r) => {
     const url = new URL(q.url, 'http://x'), path = decodeURIComponent(url.pathname);
-    if (path === '/party' && q.method === 'POST') return void r.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ code: Array.from({ length: 6 }, () => Signs[randomInt(Signs.length)]).join('') }));
+    if (path === '/party' && server) return void q.pipe(request({ host: '127.0.0.1', port: server, path: q.url, method: q.method, headers: q.headers }, (a) => a.pipe(r.writeHead(a.statusCode, a.headers))).on('error', () => r.writeHead(502).end()));
+    if (path === '/party' && q.method === 'POST') return void r.writeHead(201, { 'content-type': 'application/json' }).end(JSON.stringify({ party: Array.from({ length: 6 }, () => Signs[randomInt(Signs.length)]).join('') }));
     if (path.endsWith('/wire')) {
       const name = url.searchParams.get('room'), from = url.searchParams.get('from'), all = rooms.get(name) ?? rooms.set(name, new Map()).get(name);
       if (q.method === 'POST') {
@@ -48,14 +50,22 @@ export function served(folder = join(here, 'out'), port = 0, line = { rate: 30 }
     const file = join(folder, path === '/' || /^\/p\/[A-Za-z0-9]{6}$/.test(path) ? 'index.html' : path);
     if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) return void r.writeHead(404).end();
     const html = file.endsWith('index.html'), head = { 'content-type': kinds[extname(file)] ?? 'application/octet-stream', 'cache-control': html ? 'no-cache' : 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding', 'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; base-uri 'self'; frame-ancestors 'none'" };
-    if (html) return void r.writeHead(200, head).end(readFileSync(file, 'utf8').replace('data-room=""', line ? 'data-room="standin.js"' : 'data-room=""'));
+    if (html) return void r.writeHead(200, head).end(readFileSync(file, 'utf8').replace(/data-room="[^"]*"/, (own) => (server ? own : line ? 'data-room="standin.js"' : 'data-room=""')));
     const how = ['br', 'gzip'].find((h) => new RegExp(`\\b${h}\\b`).test(q.headers['accept-encoding'] ?? '') && existsSync(`${file}.${h === 'br' ? 'br' : 'gz'}`));
     r.writeHead(200, how ? { ...head, 'content-encoding': how } : head).end(readFileSync(how ? `${file}.${how === 'br' ? 'br' : 'gz'}` : file));
+  });
+  site.on('upgrade', (q, near, head) => {
+    const far = connect(road, '127.0.0.1', () => {
+      far.write(`${q.method} ${q.url} HTTP/1.1\r\n${Array.from({ length: q.rawHeaders.length / 2 }, (_, i) => `${q.rawHeaders[i * 2]}: ${q.rawHeaders[i * 2 + 1]}`).join('\r\n')}\r\n\r\n`);
+      far.write(head);
+      far.pipe(near).pipe(far);
+    });
+    for (const s of [near, far]) s.setNoDelay(true).on('error', () => {}).on('close', () => (near.destroy(), far.destroy()));
   });
   return new Promise((r) => site.listen(port, '127.0.0.1', () => r({ at: `http://127.0.0.1:${site.address().port}/`, close: () => (site.closeAllConnections(), site.close()) })));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  console.log((await served(undefined, Number(args.find((a) => /^\d+$/.test(a)) ?? 8170), args.includes('--alone') ? null : args.includes('--bad') ? Bad : { rate: 30 })).at);
+  console.log((await served(undefined, Number(args.find((a, i) => /^\d+$/.test(a) && args[i - 1] !== '--server') ?? 8170), args.includes('--alone') ? null : args.includes('--bad') ? Bad : { rate: 30 }, args.includes('--server') ? Number(args[args.indexOf('--server') + 1]) : 0)).at);
 }

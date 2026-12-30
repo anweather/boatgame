@@ -302,7 +302,7 @@ export class Voyage {
     if (spot) this.boards(pose.out([spot[0], Level, spot[1]]), [spot[0], Level, spot[1]]);
     else {
       const [a, , b] = pose.out([0.3, 0, -Deck$.HalfLong - 3]);
-      Object.assign(this, { on: 'sea', sea: this.frame.world(a, b), goes: [row[7], row[9]], held: 0, told_: -9 });
+      Object.assign(this, { on: 'sea', sea: this.frame.world(a, b), goes: [row[7], row[9]], held: 0, told_: -9, towed: this.clock + 4 });
       this.crowded();
     }
     Object.assign(this, { climb: null, yawWas: null });
@@ -554,6 +554,11 @@ export class Voyage {
     const { pose, here } = this, goes = (this.goes = this.goes.map((g) => g * Math.exp(-dt / Deck$.Carried))), pace = Math.hypot(vx, vz) || 1, [wx, wz] = this.frame.wayOut((vx / pace) * Deck$.Swims * Math.min(1, pace), (vz / pace) * Deck$.Swims * Math.min(1, pace));
     this.sea = [this.sea[0] + (wx + goes[0] + this.row[10] * 0.012) * dt, this.sea[1] + (wz + goes[1] + this.row[12] * 0.012) * dt];
     const [x, z] = this.frame.here(...this.sea), local = pose.in([x, pose.at[1], z]), way = pose.in([x + vx, pose.at[1], z + vz]), toward = (vx || vz) && Deck$.Boards(flat(local), { x: way[0] - local[0], y: way[2] - local[2] }, 0.5);
+    if (this.clock < (this.towed ?? 0)) {
+      const [a, , b] = pose.out([0.3, 0, -Deck$.HalfLong - 2.6]);
+      this.sea = this.frame.world(a, b);
+      return;
+    }
     const inside = Math.abs(local[0]) < Deck$.HalfWide + 0.2 && Math.abs(local[2]) < Deck$.HalfLong + 0.2;
     if (inside) {
       const side = Deck$.HalfWide + 0.22 - Math.abs(local[0]) < Deck$.HalfLong + 0.22 - Math.abs(local[2]) ? [Math.sign(local[0] || 1) * (Deck$.HalfWide + 0.22), local[2]] : [local[0], Math.sign(local[2] || 1) * (Deck$.HalfLong + 0.22)], out = pose.out([side[0], 0, side[1]]);

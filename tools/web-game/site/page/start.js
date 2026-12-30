@@ -5,7 +5,7 @@ import { told } from './told.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, AsksAfter = 45, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
-const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, saves: null };
+const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map() };
 
 function stored(store, name, value) {
   try {
@@ -45,7 +45,11 @@ async function connects() {
   if (one.room) return true;
   if (!one.code || !root.dataset.room) return false;
   try {
-    if (!window.claude?.use) await comes(root.dataset.room);
+    if (!window.claude?.use) {
+      window.partyLine = { party: one.code, socket: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, make: `${base}party` };
+      await comes(root.dataset.room);
+      window.partyLine?.onState?.(lines);
+    }
     one.room = await window.claude.use('room');
     if (!one.room) return false;
     one.room.onPeers(({ peers }) => hears(peers), (e) => refused(e));
@@ -60,19 +64,36 @@ async function connects() {
 
 function refused(e) {
   one.room = null;
-  one.full = /full|too_many|limit/.test(`${e?.code} ${e?.message}`);
-  if (!one.inside) draws();
-  else news('The others cannot be reached just now.');
+  one.full = /full/.test(e?.message);
+  one.over = /gone|refused/.test(e?.message);
+  one.looked = true;
+  one.members = [];
+  if (one.over) one.code = null;
+  if (one.inside) return news('The others cannot be reached any more. You can bring them again.');
+  if (one.over) history.replaceState(null, '', base);
+  aims();
+  draws();
+}
+
+function lines(state) {
+  if (one.inside && state === 'away') one.awaySaid = setTimeout(() => news('The line to your friends is lost. It is being tried again.'), 2500);
+  if (state !== 'in') return;
+  clearTimeout(one.awaySaid);
+  one.said = null;
 }
 
 function hears(peers) {
   const was = one.members;
   one.me = String(peers.find((p) => p.sameTab)?.peer ?? one.me);
   one.members = membersOf(peers);
-  one.heard = true;
+  one.heard ||= one.members.length > 0;
   if (one.inside) {
-    for (const m of one.members) if (!was.some((o) => o.peer === m.peer)) news(`${m.name} is here.`);
-    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) news(`${m.name} has gone.`);
+    for (const m of one.members) if (!was.some((o) => o.peer === m.peer)) {
+      if (one.left.has(m.peer)) clearTimeout(one.left.get(m.peer));
+      else news(`${m.name} is here.`);
+      one.left.delete(m.peer);
+    }
+    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) one.left.set(m.peer, setTimeout(() => (one.left.delete(m.peer), news(`${m.name} has gone.`)), 8000));
   }
   if (!one.inside) aims();
   draws();
@@ -83,7 +104,7 @@ function draws() {
   if (one.inside) return void listed();
   const { members, code } = one, saved = kept();
   if (one.going) return;
-  const joins = members.length > 0, line = one.full ? 'This party is full: eight can be in it.' : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
+  const joins = members.length > 0, line = one.full ? 'This party is full: eight can be in it.' : one.over ? 'That party is over. Begin one of your own.' : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
   if ($('first-line').textContent !== line) $('first-line').textContent = line;
   $('go').hidden = !!one.full || (!!code && !joins && !saved && !one.heard && !one.looked);
   $('go').textContent = joins ? 'Join' : saved ? 'Carry on' : 'Begin';
@@ -153,11 +174,13 @@ async function goes() {
     one.inside = true;
     one.began = performance.now();
     window.walk.together.start();
-    if (aim.sea && friend) {
+    const now = besideWhom(one.members), sails = now?.at === 'sea' && aim.key === 'the-cay';
+    if ((aim.sea && friend) || sails) {
       const found = await Promise.race([window.walk.voyage.joins(), wait(Tries).then(() => null)]);
       if (!found) news('They are out of reach. Your own raft is here.');
       else await wait(250);
-    } else if (friend?.spot && friend.at !== 'beach') beside(one.members.find((m) => m.peer === friend.peer)?.spot ?? friend.spot);
+    } else if (now && KeyOf[now.at] !== aim.key) return void (await travels(KeyOf[now.at], now), enters());
+    else if (now?.spot && now.at !== 'beach') beside(now.spot);
     else if (saved) await carriesOn(saved);
     enters();
   } catch (e) {
@@ -191,7 +214,7 @@ function enters() {
   $('first').classList.add('gone');
   setTimeout(() => ($('first').hidden = true), 800);
   says();
-  setInterval(says, 1500);
+  setInterval(says, 300);
   draws();
 }
 
@@ -207,11 +230,11 @@ async function begins() {
 }
 
 function says() {
-  if (!one.inside || !window.walk.state.walking) return;
+  if (!one.inside || !window.walk.state.walking || (performance.now() - one.saidAt < 1500 && one.saidOf === whereOf(window.walk.key, window.walk.voyage?.on))) return;
   const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
   if (key === 'home-village' && !voyage?.on) one.village ||= performance.now();
   if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place }).catch(() => {});
-  one.said = told_;
+  Object.assign(one, { said: told_, saidAt: performance.now(), saidOf: at });
   asks();
   keeps();
 }

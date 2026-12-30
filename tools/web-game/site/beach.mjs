@@ -3,13 +3,14 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browsed, goes } from './browsers.mjs';
+import { blind, browsed, goes } from './browsers.mjs';
 
 const args = process.argv.slice(2), to = args[0] === '--look' ? args[1] : join(dirname(fileURLToPath(import.meta.url)), 'pictures'), b = await browsed({ line: null });
 mkdirSync(to, { recursive: true });
 await Promise.all([['wide', [1600, 900], [156.4, 3.1, 180.6], [160.4, 1.9, 192], 52], ['tall', [900, 1600], [157.8, 3.3, 179.6], [160.2, 2.5, 192], 62]].map(async ([name, size, eye, at, fov]) => {
   const page = await b.opens('', { name, size, share: 1 });
   await goes(page);
+  await blind(page, false);
   await page.evaluate(([eye, at, fov]) => {
     const { walk } = window, d = at.map((v, i) => v - eye[i]), l = Math.hypot(...d), m = walk.voyage.morning;
     Object.assign(walk.state, { wakes: null, rises: null, held: { eye, way: d.map((v) => v / l), fov } });
