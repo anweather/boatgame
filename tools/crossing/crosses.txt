@@ -1537,6 +1537,8 @@ LandPlan/WindSign.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
+LandPlan/Worn/WornValley.cs
+LandPlan/Worn/WornValleySwitch.cs
 LandPlan/WornRock.cs
 Leaves/CutLeaves.cs
 Leaves/CutPieces.cs
@@ -1707,6 +1709,7 @@ MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
 MadeIslands/ValleyIslePlaces.cs
 MadeIslands/WildWoods.cs
+MadeIslands/WornValleyCliffs.cs
 Materials/FloraKind.cs
 Materials/FrondColours.cs
 Materials/IslandPlantPalette.cs

@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class PlaceScene
 {
-    public static bool River;
+    public static bool River, Worn;
 
     const float PaintedFine = 0.012f, PaintedReach = 14f, PaintedByAway = 0.004f;
 
@@ -56,7 +56,7 @@ public static class PlaceScene
 
     public static IslandPlan Valley(int seed)
     {
-        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle", River);
+        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle", River, Worn);
         return IslandWorld.Current.Valley(seed);
     }
 

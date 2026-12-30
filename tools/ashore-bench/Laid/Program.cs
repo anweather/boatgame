@@ -173,6 +173,7 @@ public static class Program
         }
         GorgeSwitch.On = args.Contains("--gorge");
         PlaceScene.River = args.Contains("--river");
+        PlaceScene.Worn = args.Contains("--worn");
         GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();

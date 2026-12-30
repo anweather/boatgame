@@ -5,7 +5,7 @@ public sealed class AgesAsked
 {
     public const int FirstSoil = WaterCuts.One, LeastLand = WaterCuts.One / 2, LiesTo = 16, HardStands = 370, SoftStands = 235, Bed = 15 * WaterCuts.One, Across = 110;
 
-    public int seed, wide, cell, levels = 4, years = 25000, soft = 60000, soil = 150000, slack = 200, creep = 5200, wanders = 3000, uneven = 230;
+    public int seed, wide, cell, levels = 4, years = 25000, soft = 60000, soil = 150000, slack = 200, creep = 5200, wanders = 3000, uneven = 230, hardStands = HardStands, softStands = SoftStands, bedThick = Bed;
     public int[] ground, holds, rain, strand;
     public bool dirtStays;
     public int fromEast = 1, fromNorth;
@@ -25,9 +25,9 @@ public sealed class AgesAsked
     public double SoftnessAt(int height, int east, int north, out int stands)
     {
         double tilted = (double)height + east * 9.0 * TiltEast + north * 9.0 * TiltNorth + 4000.0 * WaterCuts.One;
-        int bed = (int)Math.Floor(tilted / Bed);
+        int bed = (int)Math.Floor(tilted / bedThick);
         bool hard = Seeded.Unit(seed, bed, 1770) < 0.34f;
-        stands = hard ? HardStands : SoftStands;
+        stands = hard ? hardStands : softStands;
         double here = Math.Floor(soft * (256.0 - uneven + 2.0 * uneven * Patch(east, north)) / 256.0);
         return hard ? Math.Floor(here * 0.35) : here;
     }
