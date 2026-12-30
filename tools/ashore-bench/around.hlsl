@@ -1,4 +1,4 @@
-// What stands round the island in the ashore bench: the sky as the sky bench drew it (five faces round the eye) and a plain sea, a stand-in for the game's: the sky mirrored in small ripples over sand seen through the water by its depth.
+// What stands round the island in the ashore bench: the sky as the sky bench drew it (five faces round the eye) and a plain sea, a stand-in for the game's: the sky mirrored in small ripples over sand seen through the water by its depth, ended where the game's own sea is told of ground (SurfStep). Its foam is a guess: judge no white by it.
 #define AIR_LOOKS
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -25,6 +25,7 @@ struct Seen
     float4 positionCS : SV_POSITION;
     float3 at : TEXCOORD0;
     float deep : TEXCOORD1;
+    float3 bed : TEXCOORD2;
 };
 
 Seen SkyVert(uint corner : SV_VertexID)
@@ -34,16 +35,18 @@ Seen SkyVert(uint corner : SV_VertexID)
     o.positionCS = float4(p, 0.0, 1.0);
     o.at = _BenchForward.xyz + _BenchRight.xyz * p.x - _BenchUp.xyz * p.y;
     o.deep = 0.0;
+    o.bed = 0.0;
     return o;
 }
 
 float4 SkyFrag(Seen i) : SV_Target { return float4(SkyToward(normalize(i.at)), 1.0); }
 
-Seen SeaVert(float3 p : POSITION, float deep : TEXCOORD0)
+Seen SeaVert(float3 p : POSITION, float deep : TEXCOORD0, float3 bed : TEXCOORD1)
 {
     Seen o;
     o.at = TransformObjectToWorld(p);
     o.deep = deep;
+    o.bed = bed;
     o.positionCS = TransformWorldToHClip(WorldBent(o.at));
     return o;
 }
@@ -58,6 +61,7 @@ float SeaNoise(float2 p)
 
 float4 SeaFrag(Seen i) : SV_Target
 {
+    clip(i.deep);
     float3 toward = i.at - _WorldSpaceCameraPos;
     float far = length(toward);
     toward /= far;
@@ -68,11 +72,11 @@ float4 SeaFrag(Seen i) : SV_Target
     float mirrored = 0.02 + 0.98 * pow(1.0 - saturate(dot(n, -toward)), 5.0);
     float3 up = reflect(toward, n);
     up.y = abs(up.y) + 0.02;
-    float3 deepBlue = float3(0.012, 0.06, 0.085), sand = float3(0.42, 0.38, 0.25);
+    float3 deepBlue = float3(0.012, 0.06, 0.085), sand = i.bed;
     float down = max(i.deep, 0.0) * (1.0 + 0.4 / max(-toward.y, 0.12));
     float past = GreatShadow(i.at);
     float3 under = lerp(deepBlue, sand * exp(-down * float3(0.75, 0.16, 0.12)), exp(-down * 0.16)) * (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb);
-    float foam = smoothstep(0.32, 0.02, i.deep + (SeaNoise(q * 1.1) - 0.5) * 0.3) * smoothstep(0.35, 0.6, SeaNoise(q * 3.0 + 9.0) * 0.6 + SeaNoise(q * 0.6) * 0.4);
+    float foam = 0.5 * smoothstep(0.32, 0.02, i.deep + (SeaNoise(q * 1.1) - 0.5) * 0.3) * smoothstep(0.35, 0.6, SeaNoise(q * 3.0 + 9.0) * 0.6 + SeaNoise(q * 0.6) * 0.4);
     float3 c = lerp(under, SkyToward(normalize(up)), min(mirrored, 0.75));
     c += _BenchSunLight.rgb * past * pow(saturate(dot(normalize(up), _BenchSunWay.xyz)), 400.0) * 2.0;
     c = lerp(c, (_BenchSunLight.rgb * past * _BenchSunWay.y + _BenchSkyMean.rgb) * 0.7, foam * 0.8);

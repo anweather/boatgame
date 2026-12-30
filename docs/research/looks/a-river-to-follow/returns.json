@@ -1,0 +1,32 @@
+{
+ "brief": 542,
+ "branch": "feature/1756-a-river-to-follow",
+ "ready": true,
+ "page": {
+  "name": "river-to-follow",
+  "slug": "3befae36-1c2d-4fc7-8853-dad6b4bf9895",
+  "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA",
+  "version": "1798597232-2580",
+  "make": "node tools/river-page/make.mjs",
+  "says": "Walk up the Valley Island's river or a stream on an ordinary pine island, with their sounds, or be led up either."
+ },
+ "look": [
+  "6-fall.jpg",
+  "2-cut-bank-in-the-gap.jpg",
+  "10-pine-island-stream.jpg"
+ ],
+ "wrong": [
+  "Never opened in Unity: not seen or heard in the game, no frame measured.",
+  "The wait grows by about 1.7 s for each kilometre of river: 3 to 8 s on islands with three long ones, and 1.3 to 2.5 s on the Valley Island, where 2 was allowed.",
+  "149 of the 1,616 rivers in twenty worlds cannot be walked to their head, and 56 have a bank heaped over 3 m.",
+  "The steep rock beside the steps stands in smooth columns.",
+  "On the strange islands nothing grows or lives at the rivers; from afar an island still shows its old streams.",
+  "The page is 28 MB."
+ ],
+ "next": [
+  "Open it on the PC with -river-to-follow: the valley and the pine island of world 1 (538116144); listen, and measure the frame and the wait.",
+  "Choose how much river an island may have, or lay it in parts as one comes near.",
+  "Brief 540 can take the stream's end over wet sand from RiverWater and RiverWater.shader."
+ ],
+ "ask": "To give the river a slope, the Valley Island's valley floor is raised by up to 9 m near it, the lake stands higher, and the rock at its head becomes a crag right across the valley. Is that change to the 5e game's valley all right?"
+}

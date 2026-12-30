@@ -80,6 +80,12 @@ and the sailing word follows once in brackets.
 : The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds.
   A storm works by the same rule, in minutes and in the soil only (`StormGround`).
 
+**What the water left**
+: The **boulders**, **gravel**, **mud** and **sand** that the long ages carried off and laid down again (`DirtLaid`, #1819, behind `-dirt-stays`, off):
+  boulders below steep ground, gravel in **fans** where a valley opens and before a stream's mouth, mud on flats and where land shuts the water in,
+  sand (what the streams ground small, brought back by the waves) on the rest of the shore. The part the sea takes for good is gone to **deep water**.
+  Mud is drained by **runnels**, thin where they begin, joining and widening to the water (`MudRunnels`).
+
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
@@ -2635,6 +2641,10 @@ and the sailing word follows once in brackets.
 : A wave raised by the **wave charm** (X23): a **wave group** 9 m from trough to crest at its focus, where it was aimed
   (up to 300 m off), rising on an arc 174 m beyond the focus and running in to stand up there about 40 s after the
   cast as a wall (its face a tenth of its length, a cliff of water), its top breaking, then running out past it toward the caster, lower and fading. It dies in the shallows.
+
+**Brook**
+: A small stream on an island (#1819): half a metre to two wide in a notch it has cut, by the ground that drains
+  into it, with small falls, pools and stones, half hidden by what grows at its edge. A **river** is wider and followed.
 
 **River**
 : Water from an island's high ground to the sea, its bed cut a little into the ground (D35); where it falls, a

@@ -94,6 +94,7 @@ public sealed partial class GroundLookStep : RaisingStep
             island.ground.SetPropertyBlock(made);
             foreach (var square in island.Of<GroundStep.Made>().squareParts) square.SetPropertyBlock(made);
             island.Of<GroundStep.Made>().farPart.SetPropertyBlock(made);
+            if (island.Of<GroundStep.Made>().finePart is { } fine) fine.SetPropertyBlock(made);
             var rocks = island.Of<RocksStep.Made>();
             foreach (var piece in rocks.near) piece.SetPropertyBlock(made);
             if (rocks.farPart != null) rocks.farPart.SetPropertyBlock(made);

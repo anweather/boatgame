@@ -8,7 +8,7 @@ public static class GravelStreams
 
     public static readonly bool On = Asked(CommandLine.Given);
 
-    public static bool Asked(string[] args) => args != null && System.Array.IndexOf(args, Flag) >= 0;
+    public static bool Asked(string[] args) => RiverSwitch.OnIn(args) || args != null && System.Array.IndexOf(args, Flag) >= 0;
 }
 
 public struct StreamStation
@@ -24,7 +24,7 @@ public interface IStreamBanks
 
     IReadOnlyList<StreamStation> Stations { get; }
 
-    float Open(Vector2 local);
+    float OpenToGravel(Vector2 local);
 
     float InlandAt(Vector2 local);
 

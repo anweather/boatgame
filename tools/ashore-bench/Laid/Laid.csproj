@@ -10,9 +10,10 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <Optimize>true</Optimize>
     <ServerGarbageCollector>false</ServerGarbageCollector>
-    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../core/Experiments/E1770/Asked.cs" Link="Asked.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityApproach.cs" Link="CityApproach.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityFarmsteads.cs" Link="CityFarmsteads.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityFieldWalls.cs" Link="CityFieldWalls.cs" />
@@ -34,6 +35,9 @@
     <Compile Include="../../../unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="PalmShape.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Look/BirdShape.cs" Link="BirdShape.cs" />
     <Compile Include="../../../core/Experiments/E1792/Maps.cs" Link="Maps.cs" />
+    <Compile Include="../../../core/Experiments/E1280/Mathematics.cs" Link="Mathematics.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/ShoreField.cs" Link="ShoreField.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/Surf.cs" Link="Surf.cs" />
     <ProjectReference Include="../../../core/World/World.csproj" />
   </ItemGroup>
 </Project>

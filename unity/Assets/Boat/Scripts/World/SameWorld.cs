@@ -46,6 +46,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
+        new("river-to-follow", "the valley isle's river and its beaches"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -74,6 +75,7 @@ public static class SameWorld
         new("land-first", "the great cities made land first, and their islands"),
         new("castle-town", "the castle town and its island"),
         new("life-first", "what grew on a city's island before its city"),
+        new("dirt-stays", "what the water carried off the great cities' islands, on land and in the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("paved-streets", "the ground of the great cities' streets"), new("squares-lived-in", "the great cities' squares and who is there"),
@@ -131,7 +133,6 @@ public static class SameWorld
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
-
     public static readonly string[] ToolOwners = { "measure", "net" };
 
     public const string MadeIslands = "-made-islands";

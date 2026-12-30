@@ -129,12 +129,12 @@ public sealed class UnderfootCells
 
     bool Streamed(int k) => k >= streams && k < rain;
 
-    public bool Look(Vector3 eye, bool shows, bool wet = false)
+    public bool Look(Vector3 eye, bool shows, bool wet = false, float further = 0f)
     {
         bool changed = false;
         for (int k = 0; k < near.Length; k++)
         {
-            bool now = shows && (wet || k < rain) && UnderfootNear.At(UnderfootNear.Away(eye, lo[k], hi[k]) - (Streamed(k) ? UnderfootNear.StreamsFurther : 0f), near[k]);
+            bool now = shows && (wet || k < rain) && UnderfootNear.At(UnderfootNear.Away(eye, lo[k], hi[k]), near[k], Mathf.Max(further, Streamed(k) ? UnderfootNear.StreamsFurther : 0f));
             changed |= now != near[k];
             near[k] = now;
         }
