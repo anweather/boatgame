@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T09:56:58-07:00",
+ "at": "2026-12-30T09:57:40-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,9 +78,9 @@
  },
  "workers": 11,
  "ask": {
-  "title": "Can our PC use the card?",
-  "line": "Halo holds it",
-  "url": "https://claude.ai/code/session_01NtvYAvuEaTHndkFr2b7n3x"
+  "title": "How should villagers talk?",
+  "line": "Pick one of four",
+  "url": "https://claude.ai/artifact/9ATnE5ymAbBT1gLhwG2fXs"
  },
  "log": [
   {
