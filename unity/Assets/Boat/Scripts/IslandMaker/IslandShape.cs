@@ -717,9 +717,11 @@ public sealed class IslandShape
         bool drawnOver = ground == IslandGround.Beach || (ground == IslandGround.Road && OnAWay(p));
         bool bare = ground == IslandGround.Cliff || ground == IslandGround.River || ground == IslandGround.Lake || (ground == IslandGround.Road && !drawnOver);
         bool sea = ground == IslandGround.Deep || ground == IslandGround.Shallows || ground == IslandGround.Reef;
-        sand = bare ? NoSand : sea ? 0.9f - h : Sand(p, h, beach);
+        sand = bare ? SandOnBare(ground, h) : sea ? 0.9f - h : Sand(p, h, beach);
         return drawnOver ? Inland(p, h, slope) : ground;
     }
+
+    float SandOnBare(IslandGround ground, float h) => ground == IslandGround.Cliff && SleepingBody.Is(recipe) ? Mathf.Min(NoSand, 0.9f - h) : NoSand;
 
     public float Sand(Vector2 p, float h, float beach)
     {
