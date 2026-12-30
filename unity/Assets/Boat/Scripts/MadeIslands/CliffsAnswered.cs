@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the broken cliffs ask of an island (#1660, LandPlan/CliffsHanded), answered for the made islands and the grown home as the game and the Editor load: its rock by its biome, its seed, what must be spared (CliffsKept) and its cliffs' and turf's colours. The forest island has cut cliffs of its own and the valley isle its own ground, so they are not answered for, but for the valley isle worn by the ages (WornValleyCliffs).
+// What the broken cliffs ask of an island (#1660, LandPlan/CliffsHanded), answered for the made islands and the grown home as the game and the Editor load: its rock by its biome, its seed, what must be spared (CliffsKept) and its cliffs' and turf's colours. The forest island has cut cliffs of its own and the valley isle its own ground, so they are not answered for, but for the valley isle worn by the ages (WornValleyCliffs); nor is a city roped to a living back (CityPlan.lashed), whose steep side is hide and not stone (#1794).
 public static class CliffsAnswered
 {
     public const int HomeRockSeed = 1660;
@@ -23,6 +23,7 @@ public static class CliffsAnswered
         if (HomesLand.Under(plan.made) is not { } ground || SeaFace.Is(ground.shape.recipe)) return null;
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
+        if (sites?.city is { lashed: true }) return null;
         var biome = ground.shape.recipe.biome;
         var trail = ground.shape.recipe.Years > 0 ? CliffsKept.TrailOver(IslandGrowth.For(ground.shape, sites, worldSeed, GroundLayers.WeatherFrom(worldSeed), ground, PrevailingWind.From(worldSeed, plan.centre)), sites) : null;
         var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step, trail));

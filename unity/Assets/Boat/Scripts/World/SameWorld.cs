@@ -103,7 +103,7 @@ public static class SameWorld
         new("somebody-knows", "the shores people tell of, and what lies half way"),
         new("three-cities", "where the three cities nobody has seen stand", true),
         new("hear-of-the-cities", "the first signs of the three far cities"),
-        new("hand-first", "somebody who raises a hand first"),
+        new("hand-first", "somebody who raises a hand first"), new("first-hour", "what home says and shows in the first hour"),
         new("sit-together", "time that runs by when all sit"),
         new("leading-marks", "the marks one carries and plants"),
         new("left-safe", "lost rafts found on the shore"),
@@ -120,10 +120,10 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "city-clothes", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
-        "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
+        "no-small-standins", "no-stripes", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =

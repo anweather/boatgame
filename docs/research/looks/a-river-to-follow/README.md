@@ -1,72 +1,94 @@
-# A river to follow (#1756, briefs 531 and 542)
+# One kind of stream (#1756, #1819; briefs 531, 542, 551)
 
-The Valley Island's river from a spring under a crag to a mouth behind a sand spit, and now, by the same rules and the same switch, rivers on
-the ordinary islands. Behind `-river-to-follow`, off. Every picture here is the bench's (the game's own shaders) or the page's;
-what was seen in the game itself is under "In the game".
+With `-river-to-follow` every island's running water is of one kind: its longest streams are rivers one can follow, from a mouth to a spring,
+and its small ones are brooks, with the same stones, the same water and the same wet edge. One switch brings both; off, every island is what it
+was. The pictures are the bench's (the game's own shaders and its own laying); what Unity showed is under "In the game". No page this round.
 
-**Walk it:** the page *A river to follow* (`node tools/river-page/make.mjs` makes it): the valley's river, and a stream on a pine island beside it.
-"Sound on" lets one hear them.
+**Look first at** `22-a-gorge-today-and-with-the-switch.jpg`: the same place today and with the switch.
 
 | Picture | What one meets |
 |---|---|
-| `1-lagoon-and-wet-sand.jpg` | slack water behind the spit: wet sand, ripple marks, a tide line |
-| `2-cut-bank-in-the-gap.jpg` | a cut bank: turf over the edge, roots, a line of stones, sand, old gravel |
-| `3-bend-with-birches.jpg`, `4-riffle.jpg`, `5-trunk-across.jpg` | the meadow |
-| `6-fall.jpg` | the fall, its rock running on into the hillside |
-| `7-steps.jpg`, `8-spring.jpg` | the climb, and the spring under the crag |
-| `9-` to `12-pine-island-*.jpg` | an ordinary island of world 1 (538116144): its falls, its stream, a bar, its mouth |
-| `13-who-lives-there.jpg` | heron, kingfisher, frog, trout (the page) |
+| `22-a-gorge-today-and-with-the-switch.jpg` | a gorge on a pine island: today's painted water left, the brook right |
+| `20-a-brook-over-the-beach.jpg` | a brook spread thin over wet sand, and the same from above |
+| `21-a-jungle-brook-joined.jpg` | a jungle brook where it used to break off |
+| `14-from-above-before-after-and-close.jpg` | from the air: the old blue lines, the new ones, and one close by |
+| `15-` to `17-` | the mushroom wood, the red island with its beetles, the geode with its shrimps |
+| `18-under-a-wall-of-rock.jpg`, `19-pine-island-spring.jpg` | a river under a rock wall; the spring without its dark scraps |
+| `1-` to `8-` | the Valley Island, mouth to spring (last round) |
+| `9-` to `13-` | the pine island 538116144, and who lives at the water (last round) |
 
-## What was asked, and how it stands
+## What Unity showed, and what became of it
 
-1. **The fall:** its rock runs 15 to 23 m into the slope to both sides, broken into ledges and fallen blocks, with a gap to climb through; moss,
-   ferns and a dark wet band in the spray; the pool heaves and boils.
-2. **The cut banks** have layers, hanging roots, a line of stones, turf over the edge and slumped turves: 944 m of them. At the steps the brown
-   earth is rock and grass now. What had made it brown was the fine ground, which paints every steep place as earth.
-3. **Lagoon and beach:** a wet edge that dries upward, ripple marks above and under the water, a tide line; gravel goes over into sand in patches.
-4. **White water** is bubbles close by; foam gathers behind each stone and trails off, and quick water sends threads into the pool below.
-5. **The crag** closes the valley from hillside to hillside.
-6. **Sound:** riffle, fall, slack water and spring each have their own, made from numbers as the game's are. A bank or a hill between dulls them,
-   so quick water is heard before it is seen. Checked by measure only: nobody has listened yet.
-7. **Alive:** trout that dart, a kingfisher that dives and flies on ahead of the walker, a heron that lifts off, frogs that croak and jump in;
-   heron and deer tracks. All new and small: the game had only a frog, and none for this island.
+1. **114 frames a second at the first cut bank.** The cost was in the two shaders, not in how much is drawn. Counted at that very view, a dot of
+   the bank now takes 2,941 sums where it took 4,960, and a dot of water 4,511 where it took 6,390: two in five and three in ten fewer. The
+   picture is the same and not a stone or plant is gone. Sums are not frames: **only the PC can say whether it is over 120 now.**
+2. **From the mouth to the spring** a body like the game's walks it, both ways, with no jump: 669 m up in 3.5 minutes. A test holds it
+   (`RiverWalkedByABodyTests`). A trunk lay in the way; its thin end lies on the gravel now, low enough to step over.
+3. **Sound.** Nothing in the code makes the river silent: its voices are made in under a second, and a test hears them at four places. One fault
+   that could silence it is mended (an island raised a second time forgot its river). The game now writes `RIVER HEARD` in its log when a voice
+   starts, so the PC can tell a silent river from a check that listened wrongly.
+4. **Stones in the air, dark scraps:** the stones sit in the bank's face now, some 35 of 1,750 loose where 140 were; the scraps are gone.
+5. **The water at eye height** is clear with the PC's change: every stone of the bed can be seen. It was too clear: from the bank a knee-deep
+   reach read as dry gravel. The bed under water is darker now, as wet stones are.
 
-The walk is as it was: 703 m, 7.7 minutes, nothing to climb.
+## The brooks
 
-## Rivers for every island: twenty worlds
+- **Joined:** a gap of up to 12 m is bridged, and a scrap under 30 m is left out unless it reaches the sea. The jungle island that had seven has
+  two, the longer 675 m. Island 537460720 of world 1, the worst, had fifteen and has ten: it stands in steps with rock walls of 30 to 80 m
+  between, and each step has its own.
+- **Over a beach** it is two to four metres wide and a hand's breadth deep, parted by bars, on sand that dries away from it. The raised rims are gone.
+- **Beside a river** the old painted stream still showed as bare pale ground wherever a brook had taken its place. It is turf now, with a test.
 
-`IslandRivers` hands each island's three longest streams (2.6 km at most, unless the first alone is longer) to `RiverRules`. Every stream of worlds
-1 to 20 was given them, on every island over 90 m that is no great city's:
+## The wait
 
-| Over 20 worlds | |
-|---|---|
-| lines of water looked at | 5,139 |
-| made rivers | 1,616, on 760 islands |
-| of these, a walk from the sea (or the river it joins) to the head | **1,467, nine in ten**, on 728 islands: 52 to 96 a world |
-| the walk | half of them over 7.7 minutes; 1,018 of five minutes or more; the longest 46 |
-| left as they were | 1,910 past the island's share, 479 too short, 402 over a cliff with too little below it, 388 gorges, 191 too flat, 94 through a place people live, 59 along the edge of a drop |
+Seconds more until one stands on the island, rivers and brooks together, the better of two runs on this container (world 1):
 
-A stream that comes over a cliff is made a river from the cliff's foot on, where enough is left below it.
+| Island | without | more | river | brook |
+|---|---|---|---|---|
+| 537198432 | 4.4 | 0.42 to 0.56 | 3.3 km | 1.5 km |
+| 537198736 | 2.8 | 0.46 | 3.3 km | 1.3 km |
+| 539164688 | 4.6 | 0.40 | 2.9 km | 2.0 km |
+| 534314976 | 3.1 | 0.36 | 1.5 km | 2.3 km |
+| 537984912 | 2.6 | 0.30 | 3.1 km | 1.3 km |
+| 537722912 | 2.5 | 0.28 | 3.2 km | 1.0 km |
+| 538116144 | 1.1 | 0.24 | 1.3 km | none |
+| 539295696 | 1.6 | 0.18 | 3.0 km | none |
+| 537460770 | 0.8 | 0.09 | 0.2 km | 0.3 km |
+| 537460720 | 0.7 | 0.04 | none | 0.6 km |
 
-**The wait** (15 islands picked at random in three worlds, the better of two runs each, on this container): about 1.7 s more for each kilometre of
-river. Under 600 m, 0.2 to 0.8 s; an island with some 3 km, 3 to 8 s. The valley isle: 1.3 and 2.5 s more in two runs, where the brief for the first
-round allowed 2.
+Last round it was 3 to 5.5 s for the long rivers and up to 2.5 s for the brooks. The Valley Island takes about 0.3 s more. Water, stones and
+beds are laid as one comes near and no longer count in the wait. To stay near the half second an island has 5 km of running water at most, its
+shortest brooks left out first; where one was left out there is turf.
 
-**What breaks**
+## Twenty worlds
 
-- 149 rivers cannot be walked to their head: somewhere the way is too steep or the water too deep. Most are on the moor, the jungle and the pine
-  islands. Each was tried within 16 m of the water only, so some may have a way farther off. 58 cut more than 15 m deep into a ridge.
-- 32 let more than one bank in fifty stand lower than the water
-- 56 have a bank heaped more than 3 m high, the worst 16 m, where a stream runs beside lower ground.
-- On the strange islands (fungus, rust, glass and the like) a river has water, stones and banks, but nothing grows or lives at it.
-- The far view of an island still shows its old streams, and a great city's island keeps its old ones.
-- With `-worn-gorges` the gorge keeps its own water; both switches at once were not tried.
+Every stream of worlds 1 to 20, on every island over 90 m that is no great city's, counted with this very code:
 
-## The one water
+| | last round | now |
+|---|---|---|
+| made rivers | 1,616 | 1,337, on 658 islands |
+| walked from the mouth to the head | 1,467 | **1,287** (96 in a hundred) |
+| a fall one cannot climb stands in the way | not told apart | 32 |
+| steps too steep, by a wall of rock | not told apart | 8 |
+| other places one cannot pass | 149 in all | 10, seven of them in the deep water at the lower end itself |
+| a bank heaped over 3 m | 56 | 2 (3.1 and 3.4 m) |
+| more than one bank in fifty lower than the water | 32 | 0 |
+| cut deeper than 15 m | 58 | 0 |
 
-`RiverWater` (the sheet) and `RiverWater.shader` are the one place for a stream's water. Brief 540 can take both by handing in a `RiverLand`: the
-stream on the pine island runs over wet sand into the waves with them (`12-pine-island-mouth.jpg`), which is what 540 is asked to mend. Its branch
-was not there yet, so nothing of it is in here.
+Fewer are made because 689 streams lie where nothing would live and 170 would have broken one of these rules; those stay brooks or go. The last
+round's "149" was in part a fault of the measure, which began some walks in deep water.
+
+**What an unwalkable river ends in:** the 32 end below a fall 2.4 to 4.6 m high, which is a sight to
+come to, so they stay. The 8 end in white steps under a rock wall, a small gorge: a sight too. The 10 are no sight; seven only begin in deep
+water and are walked from the beach beside it, three are real faults, on the moor (two) and the red island.
+
+**Moved, started lower or left out:** a bank that would be heaped is taken off its ridge; a stream over a cliff begins at the cliff's foot; a
+stream that ran the whole way at the height of the sea is no river. A river under rock keeps its wall of rock and a ledge to walk on.
+
+**The strange islands:** the mushroom wood has mushrooms at the water and newts in it, the red island beetles on the bank, the geode shrimps in the
+slack pools. Where nothing would live (glass, salt, whale bones, dry reef, the giant, ice, ash) there is no river.
+
+**From afar** an island shows its new rivers and brooks and not the old blue lines, to where the near ones take over.
 
 ## In the game (the PC, 29 December 2026)
 
@@ -81,12 +103,12 @@ Opened in a Windows build in world 538116144, seen from above and at eye height 
 
 ## The worst faults now
 
-1. **At the first cut bank** (place 2) it runs at 114 frames a second in a build at 2560x1440, under the line of 120, and some stones hang out of
-   the bank in the air. Dark three-cornered scraps lie round the pine island's spring. See "In the game" below.
-2. **The wait on islands with long rivers.**
-3. **The steep rock beside the steps** stands in smooth columns, and the page's ground is plainer than the game's.
-4. The jagged cliff behind the spit is the isle file's own. The tide does not move the mouth. Each player sees their own birds and fish.
-5. The page is 28 MB; its first load takes a while.
+1. **Not opened in Unity since these mends:** the frame at the cut bank, the sound and the beach are the bench's word.
+2. **A brook over a cliff** goes under stones at the top and comes out at the foot; it does not fall. On stepped islands that is most brooks.
+3. **The edge of the thin water on a beach is cornered** close by: the sand is drawn in half metres.
+4. The bank just behind a fall is a slab of gravel a hand wide at each side of the water.
+5. The steep rock beside the steps stands in smooth columns. The tide does not move a mouth. Each player sees their own birds and fish, and bed
+   and bank are solid only round one's own feet and not round a friend far off.
 
 ## What it changes on the isle
 
@@ -107,16 +129,20 @@ By search, in words: no photograph was looked at, so the pictures are judged aga
   <https://www.riversedgewest.org/sites/default/files/resource-center-documents/Riparian_Planting_Zones_Intermountain_West.pdf>.
 - Not found, so made by judgement: how far apart log jams lie, which plants take a gravel bar, where ferns stand.
 
-This round looked nothing up: the banks' layers, the foam and the animals' ways are by judgement.
+Last round and this one looked nothing up: banks, foam, animals, and the brook on the beach are by judgement.
 
 ## Checked
 
-`RiverToFollowTests` (16), `IslandRiversTests` (6), `RiverRecipesTests` (3), the fine ground's and the isle file's; `RaisedTheSame` with its long
-ones (60): with the switch off every island, home and city is what it was, to the bit. All assemblies and both river shaders compile as Unity
-compiles them (D3D11 and Metal); the page's ten programs draw on Windows' Direct3D 11; lint, "no errors".
+Passed: `BrooksTests` and the streams on ordinary islands (20), `RiverToFollowTests` with the fine ground's, the gravel's and the isle file's (35),
+`IslandRiversTests`, `RiverNearTests` and home's fine ground (26), `RiverWalkedByABodyTests` (2), the runnels' and what water left (27), and
+`RaisedTheSameTests` with its long ones (60): with the switch off every island, home and city is what it was, to the bit. All 79 assemblies and
+both shaders compile as Unity compiles them; the whole lint, "no errors". `tools/walk-code/turner.test.mjs` fails one of its four on this
+container, with and without this branch (`ConcurrentDictionary` in `Learnt.cs`), so the two calls taught to the turner here are not yet held
+against .NET: the PC should run it.
 
 ## Next
 
-1. The PC: `-river-to-follow`, walk the valley's river and the pine island's (world 1), listen, measure the frame at the fall and the wait.
-2. Then choose how much river an island may have: two lines and 1.5 km would about halve the longest wait.
-3. Lay a long river in parts as one comes near it, as the broken cliffs are.
+1. The PC, with `-river-to-follow`: frames at the first cut bank (world 1, the Valley Island), the log's `RIVER HEARD`, the beach on 537067472 of
+   world 2, the gorge on 537460770 of world 1.
+2. A brook that falls over a cliff, as the river does.
+3. The Valley Island's floor, ledges and lake are worker 558's; nothing of them is touched here.

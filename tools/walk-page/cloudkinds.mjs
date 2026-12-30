@@ -56,7 +56,7 @@ export const Lighter = {
   'SkyTufts.hlsl': (t) => swap(swap(t, '    [unroll] for (int r = -1; r <= 1; r++)\n    {\n', '    [loop] for (int near = 0; near < 9; near++)\n    {\n        int r = near / 3 - 1, c = near % 3 - 1;\n'), '        [unroll] for (int c = -1; c <= 1; c++)\n', ''),
   'SkyCommon.hlsl': (t) => [
     [', decks[6];', ';'],
-    ['    [unroll] for (int j = 0; j < 6; j++) decks[j] = DeckAcross(_WorldSpaceCameraPos.xz + way * (1500.0 * exp2(j)), max(j - DeckFineSamples + 1, 1));\n    [unroll] for (int k', '    [loop] for (int k'],
+    [`    [unroll] for (int j = 0; j < 6; j++)\n    {\n        decks[j] = DeckAcross(_WorldSpaceCameraPos.xz + way * (1500.0 * exp2(j)), max(j - DeckFineSamples + 1, 1));\n        thickest = max(thickest, decks[j]);\n    }\n    [branch] if (thickest <= 0.0) return 0.0;\n    [unroll] for (int k`, '    [loop] for (int k'],
     ['float here = decks[k];', 'float here = DeckAcross(_WorldSpaceCameraPos.xz + way * t, max(k - DeckFineSamples + 1, 1));'],
   ].reduce((all, [from, to]) => swap(all, from, to), t),
 };
@@ -67,36 +67,48 @@ const NoPlain = {
   'SkyCommon.hlsl': (t) => t.replace(/^ *PlainHere = (?:true|false);\n/gm, ''),
 };
 const ThinOnly = (body) => body.replace(/return ([^;]+);/g, 'return ($1) * float4(1.0, 1.0, 0.0, 0.0);');
-const NoRainSheet = { 'SkyCommon.hlsl': (t) => ['float4 Region2(float2 xz)', 'float4 Region2Soft(float2 xz)'].reduce((all, head) => bodyOf(all, head, ThinOnly), t) };
+const NoRainSheet = { 'SkyCommon.hlsl': (t) => ['float4 Region2(float2 xz)', 'float4 Region2Soft(float2 xz, float mip = 0.0)'].reduce((all, head) => bodyOf(all, head, ThinOnly), t) };
 const NoStorm = {
   'SkyCommon.hlsl': (t) => {
     const damp = ['float4 Region(float2 xz)', 'float4 RegionAt(float2 xz, float mip)'].reduce((all, head) => bodyOf(all, head, OnlyDamp), t);
-    return ['float4 Region2(float2 xz)', 'float4 Region2Soft(float2 xz)'].reduce((all, head) => bodyOf(all, head, () => '    return 0.0;'), damp);
+    return ['float4 Region2(float2 xz)', 'float4 Region2Soft(float2 xz, float mip = 0.0)'].reduce((all, head) => bodyOf(all, head, () => '    return 0.0;'), damp);
   },
   'PlainHeaps.hlsl': (t) => bodyOf(t, 'bool LandCloudNear(float2 xz)', () => '    return false;'),
 };
 const Seen = 'return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;', Floor = 'return saturate(_CloudSea) * smoothstep(_CloudBase, _CloudBase + FloorEyeRise, _WorldSpaceCameraPos.y);';
-const Gathers = {
-  'SkyCommon.hlsl': (t) => swap(swap(t, 'float4 Clouds(float3 d, float3 sun, float2 pixel', 'static CloudsGathered GatheredOnRay;\n\nfloat4 Clouds(float3 d, float3 sun, float2 pixel'), '    return CloudsEnded(g, r, start, deckSeen);', '    GatheredOnRay = g;\n    return 0.0;'),
-};
+const March = 'float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)', Marching = '    [loop] for (int i = 0; i < MarchTurns; i++)\n    {\n', Marched = '\n        t += ds;\n    }\n';
+const Met = { light: 'light', rim: 'rimSeen', transmit: 'transmit', far: 'weighted', high: 'high', weight: 'weight', cast: 'castSeen', floor: 'floorKept', storm: 'stormSeen' };
+const Gathered = `struct CloudsGathered { float3 light, rim; float transmit, far, high, weight, cast, floor, storm; };\nstatic CloudsGathered GatheredOnRay;\n\n`;
+const halved = (made) => ({
+  'SkyCommon.hlsl': (t) => bodyOf(swap(t, March, `${Gathered}${March}`), March, (body) => {
+    const from = body.search(/^    \[loop\] for \(int i = 0; i < MarchTurns; i/m), till = body.indexOf(Marched, from);
+    if (from < 0 || till < 0) throw new Error('the clouds\' march no longer has one loop along the ray');
+    return made(body.slice(0, from), body.slice(from, till + Marched.length), body.slice(till + Marched.length));
+  }),
+});
+const Gathers = halved((before, along) => `${before}${along}${Object.entries(Met).map(([part, own]) => `    GatheredOnRay.${part} = ${own};\n`).join('')}    return 0.0;`);
+const EndsOnly = halved((before, _, after) => `${before}${Object.entries(Met).map(([part, own]) => `    ${own} = GatheredOnRay.${part};\n`).join('')}${after}`);
 const Kept = `    int asked = 0;
     float3 p = 0.0, castSpot = 0.0, toFlash = 0.0;
-    float stride = 0.0, local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
-    bool farHeap = false, plain = false;
+    float stride = 0.0, reckoned = 0.0, shadeEnough = AnyHeight, local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
+    bool farHeap = false, plain = false, dark = false;
     int flashes = 0;
     TowardLight toward = (TowardLight)0;
 `;
 function inOneLoop(text) {
-  const from = text.indexOf('    [loop] for (int i = 0; i < 220; i++)\n'), till = text.indexOf('    CastKnown = false;\n', from), loop = text.slice(from, till);
+  const start = text.indexOf(`${March}\n{`), from = text.indexOf(Marching, start), ends = text.indexOf(Marched, from), till = ends + Marched.length, loop = text.slice(from, till);
   const locals = loop.indexOf('        float local = 0.0, storm = 0.0, dens'), look = loop.indexOf('            bool onRay = asked == 0', locals), met = loop.indexOf('            dens = met;', look), lit = loop.indexOf('        [branch] if (!shown) continue;\n', met);
-  if ([from, till, locals, look, met, lit].includes(-1)) throw new Error('the clouds\' march is no longer the one that is turned into one loop');
+  if ([start, from, ends, locals, look, met, lit].includes(-1)) throw new Error('the clouds\' march is no longer the one that is turned into one loop');
   const strides = [
-    ['    [loop] for (int i = 0; i < 220; i++)\n    {\n', `${Kept}    [loop] for (int i = 0; i < 220; i += asked == 0 ? 1 : 0)\n    {\n    [branch] if (asked == 0)\n    {\n`],
+    [Marching, `${Kept}    [loop] for (int i = 0; i < MarchTurns; i += asked == 0 ? 1 : 0)\n    {\n    [branch] if (asked == 0)\n    {\n`],
     ['        float stride = ', '        stride = '], ['        float3 p = ', '        p = '], ['        bool plain = ', '        plain = '],
   ].reduce((all, [a, b]) => swap(all, a, b), loop.slice(0, locals));
-  const asks = swap(loop.slice(look, met), '                continue;\n            }\n', '                asked++;\n                if (asked <= toward.samples + flashes) continue;\n            }\n            else\n            {\n');
+  const asks = [
+    ['if (toward.depth * _CloudDensity >= shadeEnough) break;', 'dark = toward.depth * _CloudDensity >= shadeEnough;'],
+    ['                continue;\n            }\n', '                asked++;\n                if (!dark && asked <= toward.samples + flashes) continue;\n            }\n            else\n            {\n'],
+  ].reduce((all, [a, b]) => swap(all, a, b), loop.slice(look, met));
   const onRay = swap(loop.slice(met, lit).replaceAll('                break;\n', '                continue;\n'), '            shown = true;\n', '').trimEnd().replace(/\}$/, '');
-  return `${text.slice(0, from)}${strides}        flashDepth = 0.0;\n        flashes = 0;\n    }\n    {\n${asks}${onRay}            asked = 1;\n            continue;\n            }\n    }\n        asked = 0;\n${loop.slice(lit).replace('        [branch] if (!shown) continue;\n', '')}${text.slice(till)}`;
+  return `${text.slice(0, from)}${strides}        flashDepth = 0.0;\n        flashes = 0;\n        dark = false;\n    }\n    {\n${asks}${onRay}            asked = 1;\n            continue;\n            }\n    }\n        asked = 0;\n${loop.slice(lit).replace('        [branch] if (!shown) continue;\n', '')}${text.slice(till)}`;
 }
 const EachStorm = '[loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)', TheOneStorm = '[unroll] for (int k = 0; k < 1; k++)';
 const OneStorm = { 'StormAloft.hlsl': (t) => swap(t, EachStorm, TheOneStorm).replaceAll(EachStorm, TheOneStorm) };
@@ -114,7 +126,7 @@ const Standing = {
 
 export function kindWritten(scripts, into, light, { sky, place } = {}) {
   const held = heldIn(light, sky), found = new Set(), folders = ['Sky/Shaders', 'Air/Shaders', 'World/Shaders'].filter((f) => existsSync(join(scripts, f)));
-  const aloft = partsOf({ sky, place }).length > 0, cuts = [Lighter, NoPlain, ...(sky ? [sky === 'storm' && !aloft ? NoRainSheet : NoStorm] : []), ...((sky === 'whole' && place) || aloft ? [NoHeaps] : []), ...(aloft ? [OneStorm] : []), ...(place ? [Standing[place], OneLoop, Gathers] : [])];
+  const aloft = partsOf({ sky, place }).length > 0, cuts = [Lighter, NoPlain, ...(sky ? [sky === 'storm' && !aloft ? NoRainSheet : NoStorm] : []), ...((sky === 'whole' && place) || aloft ? [NoHeaps] : []), ...(aloft ? [OneStorm] : []), ...(place ? [Standing[place], OneLoop, Gathers] : sky ? [EndsOnly] : [])];
   for (const folder of folders) {
     cpSync(join(scripts, folder), join(into, folder), { recursive: true, filter: (f) => !f.endsWith('.meta') });
     for (const f of readdirSync(join(into, folder)).filter((n) => /\.(hlsl|shader)$/.test(n))) {

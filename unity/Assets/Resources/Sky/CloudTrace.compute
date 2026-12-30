@@ -7,6 +7,7 @@
 #pragma multi_compile SKY_ALL SKY_MIXED
 #pragma multi_compile _ SKY_FLASH
 #pragma multi_compile _ SKY_CLEAR_EVENING
+#pragma multi_compile _ SKY_NO_STRIPES
 
 #include "Assets/Boat/Scripts/Sky/Shaders/SkyCommon.hlsl"
 #include "Assets/Boat/Scripts/Sky/Shaders/CloudTraced.hlsl"

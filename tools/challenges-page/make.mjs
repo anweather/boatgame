@@ -1,4 +1,4 @@
-// Makes the page "Challenges for two" (brief 527, #1782) as one file: the C# of core/Experiments/ChallengesForTwo turned to JavaScript by tools/walk-code, with page/. Usage: node tools/challenges-page/make.mjs <index.html to write>
+// Makes the page "Challenges for two" (brief 527, #1782) as one file: the C# of core/Experiments/ChallengesForTwo turned to JavaScript by tools/walk-code, with page/. Usage: node tools/challenges-page/make.mjs [index.html to write]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,7 +29,7 @@ export function whole(turned = rules()) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const to = resolve(process.argv[2]), text = whole();
+  const to = resolve(process.argv[2] ?? join(root, 'unity/Builds/seen/challenges/index.html')), text = whole();
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, text);
   console.log(`challenges for two: ${(text.length / 1024).toFixed(0)} KB, ${to}`);

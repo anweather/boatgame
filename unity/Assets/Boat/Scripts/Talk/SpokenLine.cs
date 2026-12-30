@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 
 // One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good) and what it has not ("-found-lamp"), whether it is said once ever, whether it is one everybody knows they say, whether it is the first thing asked of a stranger who comes to one of a town's edges (stranger: at no other time), and a word it gives the crew to carry (">blue-mat"). A line tagged first-wood or first-resin is the first thing said to a crew that has never talked and still lacks that for a canoe (CrewLacks), and is said at no other time; a line tagged with a good ("?resin*2") is what they lack and how many, one tagged paid what they say as they pay for it, both said of a job from their own hand only. A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
-public enum CrewLacks { Nothing, Wood, Resin }
+public enum CrewLacks { Nothing, Wood, Resin, Mast, Sitting, Night }
 
 public enum SpokenPart { Dawn, Work, Noon, Evening, Night }
 
 public sealed class SpokenLine
 {
-    public const string Any = "any", Day = "day", Dry = "dry", After = "after", Hello = "hello", Bye = "bye", Stranger = "stranger", Once = "once", Often = "often", Since = "since", Old = "old", Child = "child", Paid = "paid", FirstWood = "first-wood", FirstResin = "first-resin";
+    public const string Any = "any", Day = "day", Dry = "dry", After = "after", Hello = "hello", Bye = "bye", Stranger = "stranger", Once = "once", Often = "often", Since = "since", Old = "old", Child = "child", Paid = "paid", FirstWood = "first-wood", FirstMast = "first-mast", FirstSea = "first-sea", FirstNight = "first-night", FirstResin = "first-resin";
 
     public int index;
     public string words;
@@ -59,6 +59,9 @@ public sealed class SpokenLine
                 case Child: child = true; break;
                 case FirstWood: first = CrewLacks.Wood; break;
                 case FirstResin: first = CrewLacks.Resin; break;
+                case FirstMast: first = CrewLacks.Mast; break;
+                case FirstSea: first = CrewLacks.Sitting; break;
+                case FirstNight: first = CrewLacks.Night; break;
                 case After: after = true; break;
                 case Paid: paid = true; break;
                 case Dry: signs.Add(TalkSign.Fair); signs.Add(TalkSign.Calm); break;

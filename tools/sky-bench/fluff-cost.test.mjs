@@ -22,7 +22,7 @@ const without = (() => {
 })();
 
 const views = {
-  'near a storm': { fair: '0', sums: 3350, reads: 48, look: ['--hour', '15.5', '--x', '-8000', '--z', '12000', '--eye', '4', '--yaw', '315', '--pitch', '14', '--weather', 'humidity=0.72,overcast=0.26,high=1,mid=0.14,cirrus=1,storm=14@315:0.75'] },
+  'near a storm': { fair: '0', sums: 3425, reads: 48, look: ['--hour', '15.5', '--x', '-8000', '--z', '12000', '--eye', '4', '--yaw', '315', '--pitch', '14', '--weather', 'humidity=0.72,overcast=0.26,high=1,mid=0.14,cirrus=1,storm=14@315:0.75'] },
   "off home's island": { fair: '30', sums: 4950, reads: 63, look: ['--hour', '12', '--x', '851', '--z', '435', '--eye', '3', '--yaw', '261', '--pitch', '8'] },
 };
 

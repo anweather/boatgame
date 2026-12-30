@@ -1098,7 +1098,7 @@ for(;(aS<bv.at.length);(aS=(aS + 1|0))){(aH=($3=$at(bv.room,aS).given,((aH>$3)?a
 }return aH;
 }
 }
-Stand(bu,N,o){let $1,$2;{let bv;if(((N==null)||(N.length===0))){this.stand.delete(bu);
+Stand(bu,N,o=null){let $1,$2;{let bv;if(((N==null)||(N.length===0))){this.stand.delete(bu);
 return;
 }
 if(!($2=this.stand.read(bu,($1={v:null}),null),(bv=$1.v),$2)){this.stand.set(bu,(bv=new _t()));
@@ -1107,7 +1107,7 @@ if(!($2=this.stand.read(bu,($1={v:null}),null),(bv=$1.v),$2)){this.stand.set(bu,
 if((bv.room.length<N.length)){(bv.room=$sized(bv.room,N.length,()=>new _s(),true));
 }}
 }
-Step(N,ay,e,bw,bx){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{if((this.stand.size===0)){return ay;
+Step(N,ay,e=0.01666666753590107,bw=1.600000023841858,bx=null){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{if((this.stand.size===0)){return ay;
 }let by=new _15().$new(ay.x,ay.z).magnitude;
 let bz=((this.stepped&&(by>9.999999747378752E-06))&&(new _15().$new($f(N.x - this.before.x),$f(N.z - this.before.z)).magnitude<$f(0.30000001192092896*new _15().$new(this.wished.x,this.wished.z).magnitude)));
 let bA=null;
@@ -1233,7 +1233,7 @@ if((bS>$f(aH + 9.999999747378752E-05))){($5=[aa,bS],(bQ=$5[0]),(aH=$5[1]));
 return bQ;
 }
 }
-$new(bT,bU){{(this.moves=bT);
+$new(bT,bU=null){{(this.moves=bT);
 (this.numbers=(bU??new _1()));
 }
 return this;}
@@ -1900,7 +1900,7 @@ if(((t.pose===3)||t.onEdge)){(t.yaw=($1=t.bodyYaw,$f($1 + _5l(_5p($1,t.yaw),(-12
 }(t.pitch=_5l($f(t.pitch - eb.y),(-80),((t.pose===3)?40:85)));
 }
 }
-function _2n(di,t,af,ec,az,e,ed){let $1,$2;{let aG=$f(1 - $f(Math.exp($f($f((-e)*ed)/ di.posesIn))));
+function _2n(di,t,af,ec,az,e,ed=1){let $1,$2;{let aG=$f(1 - $f(Math.exp($f($f((-e)*ed)/ di.posesIn))));
 (t.restLowered=$f(af - _3g(t.pose,ec,af)));
 (t.lowered=($1=t.lowered,$f($1 + $f($f($f(t.restLowered + az)- $1)*_5n(aG)))));
 (t.backBy=($2=t.backBy,$f($2 + $f($f(((t.pose===3)?0.36000001430511475:0)- $2)*_5n(aG)))));
@@ -2012,7 +2012,7 @@ return bO;
 function _31(di,t,e){{if((di.landingDips>0)){_1i($lends(t,'dip',true),$lends(t,'dipSpeed',true),e);
 }}
 }
-function _32(di,t,ay,cs,dW,et,eu,dP,e,ev){{if((!eu&&(ev||_3w(t.swimming,t.inAir,dW,et,ay,t.at.y,di.scrambleUp)))){(t.at=cs.$copy());
+function _32(di,t,ay,cs,dW,et,eu,dP,e,ev=false){{if((!eu&&(ev||_3w(t.swimming,t.inAir,dW,et,ay,t.at.y,di.scrambleUp)))){(t.at=cs.$copy());
 }else{(et=dW);
 }_35(di,t,ay,dP,e);
 return et;
@@ -2245,7 +2245,7 @@ function _4j(fz){{return $f(4 + $f($f(8 - 4)*_5n($f($f(fz - 15)/ 15))));
 function _4k(fA){{return((fA&8)!==0);
 }
 }
-function _4l(fB,bi,fC,fD){{return(((fB|(bi?8:0))|(fC?16:0))|(fD?32:0));
+function _4l(fB,bi,fC,fD=false){{return(((fB|(bi?8:0))|(fC?16:0))|(fD?32:0));
 }
 }
 function _4m(fA){{return((fA&32)!==0);
@@ -2514,7 +2514,7 @@ if((gn===0)){(gn=24);
 return 0;
 }
 }
-function _5f(fY,aS,gc,bI,aa,v,gm){let $1,$2;{let t=$at(fY.sounds,aS);
+function _5f(fY,aS,gc,bI,aa,v,gm=1){let $1,$2;{let t=$at(fY.sounds,aS);
 let gt=[];
 let cr=BigInt((Math.imul(aS,97)+ gc|0));
 let aU=(($1=t.paths)==null?null:$at($1,gc));

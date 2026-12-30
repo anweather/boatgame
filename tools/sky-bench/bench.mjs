@@ -97,6 +97,8 @@ export const widths = (stage) => (process.env.SKY_BENCH_HALF === '1' ? ['-enable
 
 export const drawnWide = (text) => (process.env.SKY_BENCH_HALF === '1' ? text.replace(/\bhalf4(?= \w+\([^)]*\) : SV_Target)/g, 'float4') : text);
 
+const traceAlone = ['SKY_NO_STRIPES'];
+
 export const asUnityReads = ['-HV', '2018'];
 
 export function compile(t, into = build, { defines = [], count = false, more = [] } = {}) {
@@ -109,7 +111,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     writeFileSync(join(counting, 'SkyCommon.hlsl'), (count === 'ends' ? endedMarch : countedMarch)(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
     writeFileSync(join(counting, 'CloudTraced.hlsl'), (count === 'ends' ? endedTrace : countedTrace)(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
   }
-  const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
+  const given = [...defines.filter((d) => !traceAlone.includes(d)).flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
     run(t.dxc, [...more, ...asUnityReads, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
@@ -118,7 +120,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
     writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name.startsWith('cap') ? capInPixels(p.text) : p.text));
-    const own = parts.flatMap((d) => ['-D', `${d}=1`]);
+    const own = [...parts, ...defines.filter((d) => traceAlone.includes(d) && name.startsWith('trace'))].flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name.startsWith('cap')) writeFileSync(src, capOnScreen(p.text));
     if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
@@ -181,7 +183,6 @@ export function plainBuilt(t) {
   return dll;
 }
 
-const fieldsRead = ['_CloudWilds', '_CloudFields', '_CloudWander', '_CloudWarp', '_CloudPush', '_StarTable'];
 const nothing = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear' };
 const blackOf = (image) => (image.type === 'texture3D' ? 'black3d' : image.type === 'texture2DArray' ? 'blackslices' : 'black');
 
@@ -203,6 +204,7 @@ export class Sequence {
     this.missing = new Set();
     this.files = 0;
     this.sizes = new Map();
+    this.ways = new Map();
     this.counts = new Set();
     this.counted = null;
     mkdirSync(folder, { recursive: true });
@@ -212,6 +214,7 @@ export class Sequence {
     const file = `${name.replace(/^_/, '')}.f32`;
     if (tex.data) writeFileSync(join(this.folder, file), Buffer.from(tex.data.buffer, tex.data.byteOffset, tex.data.byteLength));
     else laid(tex.path, join(this.folder, file));
+    this.ways.set(name, `${tex.wrap} ${tex.filter === 'aniso' ? 'linear slanted' : tex.filter}`);
     this.lines.push(`tex ${name} ${tex.dims} ${tex.width} ${tex.height} ${tex.depth} ${tex.mips} ${tex.channels} ${tex.wrap} ${tex.filter} ${file}`);
   }
 
@@ -238,18 +241,11 @@ export class Sequence {
       writeFileSync(join(this.folder, pushFile), push);
     }
     this.lines.push(`pass ${vert} ${program}.frag.spv ${block.binding} ubo${n}.bin ${pushFile} ${outputs.join(',')}`);
-    const foot = reflect.separate_samplers?.find((s) => s.name === 'sampler_CloudFoot');
-    if (foot && !reflect.separate_images.some((i) => i.name === '_CloudFoot')) this.lines.push(`sampler ${foot.binding} repeat linear`);
+    const samplers = reflect.separate_samplers ?? [], own = (image) => samplers.find((s) => s.name === `sampler${image.name}`);
+    for (const s of samplers.filter((s) => !reflect.separate_images.some((i) => own(i) === s))) this.lines.push(`sampler ${s.binding} ${this.ways.get(s.name.slice('sampler'.length)) ?? 'clamp linear'}`);
     for (const image of reflect.separate_images) {
-      if (fieldsRead.includes(image.name)) {
-        if (!this.known.has(image.name)) this.missing.add(image.name);
-        this.lines.push(`image ${image.binding} ${this.known.has(image.name) ? image.name : 'black'}`);
-        continue;
-      }
-      const sampler = (reflect.separate_samplers ?? []).find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers?.[0];
-      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null);
+      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null), sampler = own(image), seen = name ?? blackOf(image);
       if (!name) this.missing.add(image.name);
-      const seen = name ?? blackOf(image);
       this.lines.push(sampler ? `bind ${image.binding} ${sampler.binding} ${seen}` : `image ${image.binding} ${seen}`);
     }
     if (this.counted?.has(program)) this.countedToo(program, outputs, from);

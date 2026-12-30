@@ -60,12 +60,15 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 LandPlan/FirstLamp.cs hangs the lamp over the made cay's ground (IslandPlan.Height), which reads the grown home's heights through Span<float>
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
+People/CityPacked.cs packs on several workers at once (LowWork) what CrowdBake turns into halves with BitConverter, and a page has one thread
+People/CityWardrobe.cs reads a city's people out of their packed file with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
-Sky/WeatherThen.cs asks the weather of WeatherAhead.cs (not-yet.txt), whose calms and fogs several workers work out at once through ConcurrentDictionary, and a page has one thread
+Sky/WeatherThen.cs asks object.Equals of two things of any kind, which the turner does not know; the weather it asks (WeatherAhead.cs, not-yet.txt) also writes words to a format
 Sound/TownSounds.cs reads a town's list out of its file as nameless pairs (PlainJson), and the page's own reader hands it the list already read
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
 City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
 City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
+City/Game/HomeFirstLanding.cs lays into those people's day by the same ways, as HomeEvenings does
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
 LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
@@ -132,7 +135,6 @@ IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on whic
 IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know
 IslandMaker/City/Grounds/PeakSeats.cs asks the stair for its bed (PeakStair), which keeps the way it finds until it is asked again (Lazy)
 Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
-Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
 Wing/WingKeeping.cs tells the crew's wings as text by Wing/WingText.cs, whose numbers are written by the invariant culture, which a page has none of
 Wing/WingText.cs writes and reads its numbers by the invariant culture, which a page has none of
 IslandMaker/City/PeakStairRock.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
@@ -190,6 +192,7 @@ HulkCity/HulkPromises.cs tells what it found in words with numbers written to a 
 HulkCity/HulkRecipe.cs finds a recipe's file on the disk and its ships among the hulk landing's; a page is given the pack already laid
 HulkCity/HulkRecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got
 FreshCity/LandFirstCities.cs asks the island maker for an island that fits, whose check keeps what it knows in a WeakReference (IslandCheck), and tells its own code apart by its assembly's mark
+FreshCity/SunkSquares.cs asks which floors a city's kit has (CityFloors), and the kits do not run there yet
 IslandMaker/LandFirst/ChoicesKept.cs keeps its choices in files beside the kept islands, by the mark of the code's assemblies (IslandsKept)
 IslandMaker/LandFirst/FirstIslands.cs plans several cities at once on every worker (LowWork), and a page has one thread
 IslandMaker/LandFirst/FittedOut.cs asks the city's theme for its yard and its open ground's uses, and the turner falls over the bone kit's statics, which wait for each other
@@ -197,6 +200,7 @@ IslandMaker/LandFirst/RoundTheCity.cs goes through the island maker's own steps,
 IslandMaker/City/CapCityShops.cs takes its rooms' pieces and its signs from the cap kit, and the kits' catalog (KitBuildings) holds statics that wait for each other
 IslandMaker/City/CityLanterns.cs asks the city's own kit which of its looks burn, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/CapsAbove.cs asks the city's own kit for its stems, bridges and rooms, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/StreetBridges.cs builds in the stones of a city's kit (CityThemes.KitOf), and the kits do not run there yet
 IslandMaker/City/CapCityQueen.cs is a part of CapLandingKit (not-yet.txt), whose works lead on to the country's homes (CountryCaps), on which the turner stops when they are turned together
 City/Scene/CitySigns.cs asks a whole CityPlan and its kind, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
 City/Scene/ShipSigns.cs is asked of a whole CityPlan of ships, whose ships (HulkBodies) a page cannot make
@@ -228,3 +232,4 @@ Land/RiverNear.cs has its squares made on workers, asked and handed over while t
 IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, whose memory of the last island is a WeakReference the turner has not
 IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which asks IslandCheck, whose memory of the last island is a WeakReference the turner has not
 City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
+Talk/HowTimePasses.cs asks Talker.cs and SpokenLine.cs (not-yet.txt), which read a job out of a word with Enum.TryParse

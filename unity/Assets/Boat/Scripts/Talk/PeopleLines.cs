@@ -51,6 +51,9 @@ public static class PeopleLines
                 "?fish: one fish, and no story with it",
                 "?torch: a torch to weed by",
                 "paid: That grew on taro, all of it mine. Go and eat.",
+                "first-mast: There is a mast standing in the sand where the dock begins. Take it, nobody planted it.",
+                "first-sea: Sit down out there, all of you, and the water goes by faster. So I am told.",
+                "first-night: Nothing grows quicker for being watched. Lie down by the fire, and it is morning.",
             },
             new[]
             {
@@ -94,6 +97,9 @@ public static class PeopleLines
                 "?flax: one bundle of flax, the hat has lost its strap",
                 "?torch: a torch, something moved up there",
                 "paid: Out of my own purse. I did not drop one.",
+                "first-mast: I saw yours go, from the top! There is a new mast in the sand, where the dock begins.",
+                "first-sea: Far, is it? Sit down, all of you, and the far comes to you.",
+                "first-night: From the top at night I see nothing at all. Lie down by the fire, and it is morning.",
             },
             new[]
             {
@@ -135,6 +141,9 @@ public static class PeopleLines
                 "?fish*2: two fish, the pot is mostly water",
                 "?coconut*2: two coconuts {19} has not touched",
                 "paid: My own coins, and a bowl. The bowl is not a question.",
+                "first-mast: No mast, and thin. One stands in the sand where the dock begins, so take it, then eat.",
+                "first-sea: Sit down on that raft, all of you, and the sea goes by. It is the same with soup.",
+                "first-night: Not at night, and not hungry. Lie down by my fire, and it is morning.",
             },
             new[]
             {
@@ -249,6 +258,9 @@ public static class PeopleLines
                 "+parcel: From my sister? She ties a thing as if it might leave.",
                 "+parcel-wet: Salt, and now salt water. It will dry, and she never needs to know.",
                 "+parcel-lost: Then the sea has it, and it has not got you. I can make another.",
+                "first-mast: No sail, and I am not looking. A mast with one stands in the sand where the dock begins.",
+                "first-sea: It is a long seam, that water. Sit down to it, all of you, and it runs through your hands.",
+                "first-night: Nobody sews in the dark, or sails. Lie down by the fire, and it is morning.",
             },
             new[]
             {
@@ -291,6 +303,9 @@ public static class PeopleLines
                 "?coconut: one coconut, a young one, like me",
                 "?flax: one bundle of flax, if your arms are not too tired",
                 "paid: Mine, and counted. You were almost quick.",
+                "first-mast: No mast, how tidy. They keep a new one in the sand where the dock begins.",
+                "first-sea: You stand the whole way, how strong. We sit down, all of us, and are there sooner.",
+                "first-night: Out at night, how brave. We lie down by the fire, and then it is morning.",
             },
             new[]
             {
@@ -339,6 +354,9 @@ public static class PeopleLines
                 "+parcel: That is his knot. Forty years, and he still ties it backward.",
                 "+parcel-wet: Wet, is it? So was everything I ever had that was any good.",
                 "+parcel-lost: The sea took one of mine once, this big. Sit, I will tell you how it got away.",
+                "first-mast: It had mine too, and it was this big. A new mast is in the sand where the dock begins.",
+                "first-sea: I stood the whole way once, and it took a year. Sit down, all of you, and it is short.",
+                "first-night: I sailed at night once, and never found it. Lie down by the fire until it is morning.",
             },
             new[]
             {
@@ -378,6 +396,9 @@ public static class PeopleLines
                 "?coconut*2: two coconuts, shouting is dry work",
                 "?flax: one bundle of flax, the line broke on one this big",
                 "paid: There! And {9} need not hear how much.",
+                "first-mast: Ha, it got you too! There is a new mast in the sand, right where the dock begins.",
+                "first-sea: Sit down, the whole crew! Standing never made a sea any shorter.",
+                "first-night: In the dark, not even me! Lie down by the fire, it is morning before you know.",
             },
             new[]
             {
@@ -421,6 +442,9 @@ public static class PeopleLines
                 "?flax*2: two bundles of flax, he tore it again",
                 "?torch: a torch, I count them in at dusk",
                 "paid: I counted it twice. It is right.",
+                "first-mast: I count your arms, and no mast. There is one in the sand where the dock begins.",
+                "first-sea: Sit down out there, every one of you, and stay so. It goes quicker, and nobody falls in.",
+                "first-night: Nobody goes out in the dark, I count them. Lie down by the fire, and it is morning.",
             },
             new[]
             {
@@ -575,6 +599,9 @@ public static class PeopleLines
                 "+parcel: From him? He has put flax in it, and a line of my own song!",
                 "+parcel-wet: It drips in time, listen. That is better than dry.",
                 "+parcel-lost: Gone? Then there is a verse in it, and you are in the verse.",
+                "first-mast: Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins.",
+                "first-sea: For far water: sit down, sit down, all of you. It goes by before the chorus.",
+                "first-night: Songs of sailing at night end early. Lie down by the fire, and sing when it is morning.",
             },
             new[]
             {
@@ -616,6 +643,9 @@ public static class PeopleLines
                 "?coconut*2: two coconuts, and not a word to anybody",
                 "?flax: one bundle of flax, for a very small net",
                 "paid: Thank you. I was only hungry, and you saw nothing.",
+                "first-mast: It takes everybody's first mast. There is a new one in the sand, where the dock begins.",
+                "first-sea: Slowly is fine, but sit down, all of you. Then the sea goes by like a nap.",
+                "first-night: It will still be there. Lie down by the fire, and it is morning.",
             },
             new[]
             {
@@ -658,6 +688,9 @@ public static class PeopleLines
                 "?resin*2: two lumps of resin, I found a seam",
                 "?torch: a torch, I want to see what I did",
                 "paid: No complaint. From my purse, not the yard's.",
+                "first-mast: No, that stump is finished. The new mast is in the sand where the dock begins.",
+                "first-sea: No, do not stand there. Sit down, all of you, and the far shore comes sooner.",
+                "first-night: No, not in the dark. Lie down by the fire, and ask me when it is morning.",
             },
             new[]
             {
@@ -697,6 +730,9 @@ public static class PeopleLines
                 "?resin: one lump of resin, soon",
                 "?coconut*2: two coconuts, he forgets to eat",
                 "paid: You came sooner than soon. Mine, not his.",
+                "first-mast: Eight feet of mast, my feet, gone. The new one stands in the sand where the dock begins.",
+                "first-sea: I have measured it, and standing it is twice as far. Sit down, all of you.",
+                "first-night: Soon. Lie down by the fire, and soon is morning.",
             },
             new[]
             {
@@ -771,6 +807,9 @@ public static class PeopleLines
                 "?torch: a torch by the bench, to see who is who, or was",
                 "?coconut: one coconut for {19}, who knows which",
                 "paid: I had it in my hand a moment... there.",
+                "first-mast: You had a mast when... no. There is one in the sand, where the dock begins.",
+                "first-sea: You sit down, all of you, and you close... and then you are there.",
+                "first-night: At night one lies down by the fire. And then it is... it is morning.",
             },
             new[]
             {
@@ -817,6 +856,9 @@ public static class PeopleLines
                 "?coconut*2: two coconuts, I have the grater out",
                 "?torch: a torch, he will not find his bed",
                 "paid: Count it. I did, and I cheat.",
+                "first-mast: He means the new mast. It stands in the sand where the dock begins, sail and all.",
+                "first-sea: Sit down for the long part, all of you. That is no cheating, that is how it is done.",
+                "first-night: Go when you can see what you hit. Lie down by the fire, and it is morning.",
             },
             new[]
             {
@@ -861,6 +903,9 @@ public static class PeopleLines
                 "+parcel: Crabs, I can hear them. Stand back from it.",
                 "+parcel-wet: Wet is how we like it. It came out of the sea in the first place.",
                 "+parcel-lost: The sea gave it, and the sea has it back. You came home, that will do.",
+                "first-mast: The sea keeps what it takes. There is a new mast in the sand, where the dock begins.",
+                "first-sea: I walk to work, so I know far. Sit down, all of you, and let the sea do the walking.",
+                "first-night: At night I leave that reef alone. Lie down by the fire until it is morning.",
             },
             new[]
             {
@@ -898,6 +943,9 @@ public static class PeopleLines
                 "once: I buy the children's things myself, at a good price. Do not tell {22}.",
                 "once: I feed him, all right? He has one leg, it is a very small tax.",
                 "+roofs: The last is best. They know.",
+                "first-mast: I sell all of it, but the mast is a present! It stands in the sand where the dock begins.",
+                "first-sea: For far water I have advice, and it costs nothing. Sit down, all of you, and it goes by.",
+                "first-night: Shut, all of it, the sea too. Lie down by the fire, and we open when it is morning.",
             },
             new[]
             {
@@ -1219,7 +1267,6 @@ public static class PeopleLines
                 "any: I grew up on the other reef, at home. This one has better crabs.",
                 "any: A sail comes up like a tooth, first one and then the rest. I like the first.",
                 "any: When the high cloud looks combed, there is weather the day after.",
-                "any: A tree on a cape leans away from the wind it knows best. On a still day, ask the tree.",
                 "any: Home is straight off this beach, through the gap and on. I look that way while I work.",
                 "any: {10} walks behind me on the reef. He says it is to carry the pots.",
                 "often: Slide the foot.",

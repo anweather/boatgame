@@ -9,7 +9,8 @@ ring round one's own head](flash-and-shadow.jpg); [in the walking page, from the
 `node tools/walk-page/clouds.mjs` turns the shaders (dxc to SPIR-V, spirv-cross to WebGL2; 2 s) and writes what they read (about 1.5 min). Text replacement, as `hlsl.mjs` does for the gorge, does not reach
 a march of 70 KB. `clouds.test.mjs` fails when a sky shader has changed since. 3.8 MB, 29 files.
 
-From above the game's quick march (`CloudsTogether.hlsl`) does not run (it leaves out all that lies under the horizon), so the page uses the light march a step at a time, 56 steps that count at most.
+The page uses the light march, 56 steps that count at most. The game's march is one long function (the one cut in halves was taken out again: Unity's compiler gave up on it), so `cloudkinds.mjs` cuts it for the page:
+one half gathers along the ray, the other ends from what was gathered, both from the same text. A cut whose place is gone stops the tool and names the line.
 
 ## What a frame costs
 

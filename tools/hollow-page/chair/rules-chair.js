@@ -352,7 +352,7 @@ return ((H < P) && ((H < 0.5) || ($f($f($f($f(Math.sin(L)) * $f(U - y)) + $f($f(
 function HollowSun_DayMark(ap, av) { { return HollowSun_Spot(0, ap, av).z;
 }
 }
-function HollowSun_Lit(aw, ax, av) { let $1, $2; { let o = HollowSun_Toward(ax, av);
+function HollowSun_Lit(aw, ax, av = (-10)) { let $1, $2; { let o = HollowSun_Toward(ax, av);
 let aj = $f($f(150 - aw.y) / o.y);
 let af = Vector3_op_Addition(aw, Vector3_op_Multiply_Vector3_Single(o, aj));
 let B = ($1 = new Vector2().$new($f(af.x - HollowSun_Mouth.x), $f(af.z - HollowSun_Mouth.z)), $f(Math.sqrt($f($f($1.x * $1.x) + $f($1.y * $1.y)))));
@@ -363,11 +363,11 @@ return $f(Mathf_Clamp01($f($f($f(6 + ay) - B) / $f(2 * ay))) * Mathf_Clamp01($f(
 function HollowSun_Open(ax) { { return Mathf_Clamp01($f($f(20 - Math.abs(ax)) / 2.5));
 }
 }
-function HollowSun_Spot(ax, ap, av) { { let o = HollowSun_Toward(ax, av);
+function HollowSun_Spot(ax, ap, av = (-10)) { { let o = HollowSun_Toward(ax, av);
 return Vector3_op_Subtraction(HollowSun_Mouth, Vector3_op_Multiply_Vector3_Single(o, $f($f(150 - ap) / o.y)));
 }
 }
-function HollowSun_Toward(ax, av) { { let az = $f($f(ax * 0.25) * 0.01745329238474369);
+function HollowSun_Toward(ax, av = (-10)) { { let az = $f($f(ax * 0.25) * 0.01745329238474369);
 let a = $f(av * 0.01745329238474369);
 let aA = 0.5235987901687622;
 return new Vector3().$new_Single_Single_Single($f((-$f(Math.cos(a))) * $f(Math.sin(az))), $f($f($f(Math.sin(aA)) * $f(Math.sin(a))) + $f($f($f(Math.cos(aA)) * $f(Math.cos(a))) * $f(Math.cos(az)))), $f($f($f(Math.cos(aA)) * $f(Math.sin(a))) - $f($f($f(Math.sin(aA)) * $f(Math.cos(a))) * $f(Math.cos(az)))));
