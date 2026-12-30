@@ -13,7 +13,6 @@ public sealed class PassengerScene
     public Vector3[] asks = new Vector3[PassengerShores.Many];
     public Vector3[] gangway;
     public Vector3 looksAt;
-    public Vector3? hauls;
     public System.Func<Vector2, Vector2> inScene = p => p;
 }
 

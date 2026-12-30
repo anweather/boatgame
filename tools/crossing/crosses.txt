@@ -331,6 +331,7 @@ City/Game/FarLampsLaid.cs
 City/Game/FarTowns/HandsOpened.cs
 City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
+City/Game/HaulOver.cs
 City/Game/Hollow/CavePatterns.cs
 City/Game/Hollow/CityOpened.cs
 City/Game/Hollow/HollowFooting.cs
@@ -1384,6 +1385,7 @@ Kit/WreckPaint.cs
 Kit/WreckParts.cs
 Land/AfterTheRain.cs
 Land/BeachFire.cs
+Land/BentDown.cs
 Land/BrookBed.cs
 Land/BrookMade.cs
 Land/BuildingPatches.cs

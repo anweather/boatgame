@@ -5,7 +5,7 @@ using UnityEngine;
 // Somebody of the two villages along on the crew's raft, a friend's own or the ship, whichever lies there with somebody of the crew by her (Lying; not the canoe), in the sailing world (-somebody-comes, off: without it nothing here is made, loaded, told or drawn; it needs -people and the made village). The machine that decides looks five times a second at the raft, the crew's places and hands, the weather over her and what lies about (SeaSights), and PassengerVoyage makes of it what is told; that goes to the others as it changes and every few seconds besides, and is saved (PassengersKept). PassengerShown draws them on every machine. The shores home has told of come from the same face, and where they step ashore on one is searched for in the ground round her as she lies (PassengerFindsAWay). Their weight is the raft's where they sit, and while the child has the rudder alone it works her as her peg does, on whichever machine moves her. The Debug page puts each of the three aboard, wherever the raft is.
 public sealed partial class PassengerInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, SameLand = 450f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, GrownWeighs = 62f, SitsHigh = 0.35f, ShipWithin = 110f, PierWithin = 230f, ToldWithin = 320f, AshoreWithin = 90f, Same = 2f, PalmsWithin = 1.9f;
+    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, SameLand = 450f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, GrownWeighs = 62f, SitsHigh = 0.35f, ShipWithin = 110f, PierWithin = 230f, ToldWithin = 320f, AshoreWithin = 90f, Same = 2f;
     public const int Rows = 718;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -46,11 +46,16 @@ public sealed partial class PassengerInPlay : MonoBehaviour
         });
     }
 
-    void Awake() => Shared.Along.told = Hears;
+    void Awake()
+    {
+        Shared.Along.told = Hears;
+        BentDown.Of = Bends;
+    }
 
     void OnDestroy()
     {
         if (Shared.Along.told == Hears) Shared.Along.told = null;
+        if (BentDown.Of == Bends) BentDown.Of = null;
         if (weighed != null) weighed.Passengers.Clear();
     }
 
@@ -135,7 +140,6 @@ public sealed partial class PassengerInPlay : MonoBehaviour
         ToldLand();
         int asker = Told.OnTheirWay;
         PassengersKept.Now.hands.asks = asker >= 0 && Told.all[asker].at == PassengerIs.Asks ? Flat(scene.asks[Told.all[asker].shore]) : null;
-        scene.hauls = Told.hauledBy != PassengerTold.Nobody ? Palms(Told.hauledBy) : null;
     }
 
     static Vector3? Tiller(Boat boat)

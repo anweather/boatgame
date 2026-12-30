@@ -5,13 +5,21 @@ public static class HandsAboard
 {
     public const float OutToTheRudder = 0.29f, RudderHigh = 0.16f, RudderBack = -0.09f;
 
-    public const float HaulsFor = 2.2f, SwingHigh = 1.12f, SwingOut = 0.5f, ArmsApart = 0.66f;
+    public const float HaulsFor = 2.2f, SwingHigh = 1.12f, SwingOut = 0.5f, ArmsApart = 0.66f, HaulsFromTheEdge = 0.87f, BendsOver = 0.72f;
 
-    static readonly Vector3 HaulsFrom = new(0.1f, 0.06f, 0.6f), HaulsTo = new(0.12f, 0.62f, 0.36f);
+    static readonly Vector3 HaulsFrom = new(0.08f, 0.17f, 0.72f), HaulsTo = new(0.08f, 0.14f, 0.4f);
 
-    public static float Hauls(float t) => PersonTurns.Soft((t - 0.35f) / (HaulsFor - 0.6f));
+    public static float Hauls(float t) => PersonTurns.Soft((t - 0.45f) / 0.7f);
 
     public static Vector3 HaulsAt(float t, float share) => Vector3.Lerp(HaulsFrom, HaulsTo, Hauls(t)) * share;
+
+    public const float RisesFrom = 0.3f, RisesFor = 0.75f;
+
+    static readonly Vector3 armsUp = new(0.04f, 0.38f, 0.34f), armsAhead = new(0.05f, 0.47f, 0.13f);
+
+    public static float Rises(float t) => PersonTurns.Soft((t - RisesFrom) / RisesFor);
+
+    public static Vector3 HauledArm(float t) => Vector3.Lerp(armsUp, armsAhead, Rises(t));
 
     static void Legs(PersonPose p, float k, float bent, float swing, float apart)
     {
@@ -98,9 +106,13 @@ public static class HandsAboard
                 break;
             case HandJob.Hauled:
                 Legs(p, k, 0.16f, turn * 2f, 0.06f);
-                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(-Side(s) * 0.04f, 0.24f, 0.44f), new Vector3(-Side(s) * 0.1f, 0.5f, 0.86f), new Vector3(Side(s) * 0.4f, -0.8f, 0.3f), 0.75f, -1f, new Vector3(Side(s), -0.6f, 0f));
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, p.at[PersonBones.UpperArm(s)] + V(-Side(s) * HauledArm(t).x, HauledArm(t).y, HauledArm(t).z), new Vector3(-Side(s) * 0.1f, 0.5f, 0.86f), new Vector3(Side(s) * 0.4f, -0.8f, 0.3f), 0.75f, -1f, new Vector3(Side(s), -0.6f, 0f));
                 break;
             case HandJob.HaulsIn:
+                p.Turn(PersonBones.Spine, PersonTurns.About(Vector3.right, BendsOver * (1f - 0.3f * Hauls(t))));
+                p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.right, BendsOver * (0.8f - 0.4f * Hauls(t))));
+                p.Turn(PersonBones.Head, PersonTurns.About(Vector3.right, -BendsOver));
+                p.Solve();
                 for (int s = 0; s < 2; s++)
                 {
                     var at = HaulsAt(t, k);

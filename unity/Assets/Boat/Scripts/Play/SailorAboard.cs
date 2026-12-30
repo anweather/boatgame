@@ -114,6 +114,9 @@ public partial class Sailor
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;
         var turn = LooksAboard(seated);
+        var bent = BentDown.Asked(Shared.Me);
+        var bows = BentDown.Moves(eyes, bent);
+        eyes += bows;
         view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
         view.fieldOfView = AboardSums.Widened(view.fieldOfView, restFov, root.Body.linearVelocity, widenBy, dt);
 
@@ -140,6 +143,11 @@ public partial class Sailor
                 at[i] = on;
                 loose[i] = true;
             }
+            else if (bent is { } low)
+            {
+                at[i] = Vector3.Lerp(AboardSums.EmptyHand(eyes, turn, i), low.Hand(i), low.share);
+                loose[i] = true;
+            }
             else at[i] = AboardSums.EmptyHand(eyes, turn, i);
         }
         if (sheet) boat.Rig.SheetThroughTheHand();
@@ -156,8 +164,9 @@ public partial class Sailor
             robot.DeckFloor = FloorHere(boat.design);
             for (int i = 0; i < 2; i++)
                 if (Holding[i] != null) robot.GraspsHandle(i, Holding[i], body * Vector3.right);
-                else if (looseAboard[i]) robot.GraspsLoose(i, LooseThings.Me, TakesFrom(i, eyes, body), at[i]);
-            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - EyesAboard + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
+                else if (looseAboard[i] && bent == null) robot.GraspsLoose(i, LooseThings.Me, TakesFrom(i, eyes, body), at[i]);
+            robot.BendsTo(bent?.share ?? 0f);
+            robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - EyesAboard + lowered - bows.y, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
         }
     }
 

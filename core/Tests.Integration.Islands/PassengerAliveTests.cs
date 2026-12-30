@@ -259,6 +259,74 @@ public class PassengerAliveTests
 
     static Vector3 HandOf(PersonFrame frame, LiveNow n, int side) => n.at + n.Turned * PoseOf(frame, n).at[PersonBones.Hand(side)];
 
+    const float PersonTurnsIn = 0.5f;
+
+    [Test]
+    public void AVillagerWhoHaulsHasTheirHandsWhereTheChildsWristsAre()
+    {
+        var told = Doing(PassengerWords.Keo, PassengerDoes.HoldsOn);
+        (told.all[PassengerWords.Keo].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(-0.7f, -0.7f));
+        var g = AtSea(Quaternion.identity);
+        for (float since = 0.5f; since < HaulOver.HeldTo; since += 0.15f)
+        {
+            told.hauledSince = 50.0 - since;
+            var (left, right, _, _) = alive.HaulingHands(told, g, 50.0).Value;
+            var middle = Quaternion.Euler(0f, 90f, 0f) * (g.raft.Local((left + right) * 0.5f) - new Vector3(-PassengerSeats.HalfWide + HandsAboard.HaulsFromTheEdge, PassengerAlive.RaftHigh, -0.7f));
+            var has = HandsAboard.HaulsAt(since, 1f);
+            TestContext.Out?.WriteLine($"{since:0.00}: the wrists {middle.y:0.00} up and {middle.z:0.00} ahead, {(left - right).magnitude * 0.5f:0.00} either side; the hands {has.y:0.00}, {has.z:0.00}, {has.x:0.00}");
+            Assert.Less(new Vector2(middle.y - has.y, middle.z - has.z).magnitude, 0.12f, $"at {since:0.00}");
+        }
+    }
+
+    static Vector3[] Hanging(PersonFrame of, LiveNow n) => PoseOf(of, n) is var pose ? new[] { BodyMark.Chest, BodyMark.Belly }.Select(m => n.at + n.Turned * pose.MarkAt(m, 1)).Append(n.at + n.Turned * ((pose.at[PersonBones.Shin(0)] + pose.at[PersonBones.Shin(1)]) * 0.5f)).ToArray() : null;
+
+    [Test]
+    public void HauledInTheySlideOverTheLogAndHangFreeOfItNowhere([Values(PassengerWords.Keo, PassengerWords.NetMender, PassengerWords.Weaver)] int who)
+    {
+        var told = Doing(who, PassengerDoes.HoldsOn);
+        (told.all[who].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(-0.7f, -0.7f));
+        var g = AtSea(Quaternion.identity);
+        var frame = alive.life.people[who].frame;
+        for (float since = HandsAboard.RisesFrom + HandsAboard.RisesFor; since <= HaulOver.SitsFrom; since += 0.05f)
+        {
+            told.hauledSince = 50.0 - since;
+            var line = Hanging(frame, alive.Now(who, told, g, 50.0)).Select(g.raft.Local).ToList();
+            float least = float.PositiveInfinity;
+            for (int k = 1; k < line.Count; k++)
+                for (int j = 0; j <= 10; j++)
+                {
+                    var p = Vector3.Lerp(line[k - 1], line[k], j / 10f);
+                    if (Mathf.Abs(p.x + PassengerSeats.HalfWide) < 0.08f) least = Mathf.Min(least, p.y - PassengerAlive.RaftHigh);
+                }
+            if (line.TrueForAll(p => p.x > -PassengerSeats.HalfWide)) continue;
+            Assert.That(least, Is.InRange(-0.09f, 0.16f), $"on the log at {since:0.00}: {string.Join(" ", line)}");
+        }
+    }
+
+    [Test]
+    public void WhoeverHaulsIsBentDownToThemWithTheEyesOverTheWaterAndUpAgain([Values(-0.9f, -0.2f, 0.3f)] float stands)
+    {
+        var told = Doing(PassengerWords.Keo, PassengerDoes.HoldsOn);
+        (told.all[PassengerWords.Keo].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(stands, -0.4f));
+        var g = AtSea(Quaternion.Euler(4f, 30f, -3f));
+        var eyes = g.raft.World(new Vector3(stands, 1f, -0.4f));
+        var last = Vector3.zero;
+        for (float since = 0.02f; since < PassengerVoyage.HaulsFor; since += 0.02f)
+        {
+            told.hauledSince = 50.0 - since;
+            var held = alive.HaulingHands(told, g, 50.0);
+            var moves = held is { } h ? BentDown.Moves(eyes, new BentDown.Bend(h.left, h.right, h.inboard, h.share)) : Vector3.zero;
+            Assert.Less((moves - last).magnitude, 0.13f, $"no lurch at {since:0.00}");
+            last = moves;
+            if (since < 0.5f || since > 1.0f) continue;
+            var (left, right, _, _) = held.Value;
+            Assert.Less(moves.y, -0.1f, "down to the water");
+            Assert.Less((eyes + moves - Vector3.up * 0.22f - (left + right) * 0.5f).magnitude, 0.75f, $"an arm reaches at {since:0.00}");
+        }
+        Assert.Less(last.magnitude, 0.05f, "and up again");
+        Assert.AreEqual(Vector3.zero, BentDown.Moves(eyes, null));
+    }
+
     [Test]
     public void HauledInTheirArmsAreInTheHandsThatHaulAndTheyEndOnHerLogs()
     {
@@ -274,17 +342,18 @@ public class PassengerAliveTests
             Assert.IsTrue(n.seen);
             if (was != Vector3.zero) Assert.Less((n.at - was).magnitude, 0.35f, $"at {since:0.0}");
             was = n.at;
-            float u = HandsAboard.Hauls(since);
-            if (since < 0.6f || u > 0.7f) continue;
-            var at = HandsAboard.HaulsAt(since, 1f);
-            var hands = g.raft.World(PassengerAlive.HaulerAt(told, -0.7f) + Quaternion.Euler(0f, 90f, 0f) * new Vector3(0f, at.y, -at.z));
-            var arms = (HandOf(child, n, 0) + HandOf(child, n, 1)) * 0.5f;
-            Assert.Less((arms - hands).magnitude, 0.22f, $"at {since:0.0}: {arms - hands}");
+            var held = alive.HaulingHands(told, g, 50.0).Value;
+            if (since > PersonTurnsIn && since < HaulOver.HeldTo) Assert.Greater(held.share, 0.95f, $"held at {since:0.0}");
+            if (since < 0.7f || since > HaulOver.HeldTo) continue;
+            foreach (int hand in new[] { 0, 1 })
+            {
+                var arm = HandOf(child, n, hand);
+                Assert.Less(Mathf.Min((arm - held.left).magnitude, (arm - held.right).magnitude), 0.16f, $"hand {hand} at {since:0.0}: {arm} between {held.left} and {held.right}");
+            }
         }
         var up = g.raft.Local(was);
         Assert.AreEqual(PassengerAlive.RaftHigh, up.y, 0.05f);
         Assert.Less(Mathf.Abs(up.x), PassengerSeats.HalfWide);
-        Assert.AreEqual(PassengerVoyage.HaulsFor, HandsAboard.HaulsFor);
     }
 
     static (LiveNow kin, LiveNow came) Met(int who, float since)

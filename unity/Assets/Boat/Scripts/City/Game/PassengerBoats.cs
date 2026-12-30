@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which boat somebody comes along on, and where she lies (PassengerInPlay): the crew's raft, a friend's own or the ship, whichever lies at a village's shore with somebody of the crew nearest her, a raised hand before all others, and once they are aboard the one they are on; the ship's gangway while it is down; the shore told of that she lies at ; the palms of whoever hauls somebody in; and what of the crew's is meant for somebody over the water.
+// Which boat somebody comes along on, and where she lies (PassengerInPlay): the crew's raft, a friend's own or the ship, whichever lies at a village's shore with somebody of the crew nearest her, a raised hand before all others, and once they are aboard the one they are on; the ship's gangway while it is down; the shore told of that she lies at ; whoever hauls somebody in, bent down to them (BentDown); and what of the crew's is meant for somebody over the water.
 public sealed partial class PassengerInPlay
 {
     Vector3[] UpThePier(HomeVillageAlive home)
@@ -30,15 +30,10 @@ public sealed partial class PassengerInPlay
 
     static Vector3 OnTheGround(Vector2 at) => new(at.x, Ground(at), at.y);
 
-    Vector3? Palms(int who)
+    BentDown.Bend? Bends(int who)
     {
-        Vector3? held = null;
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && c.Who == who && !c.IsOwner) held = c.BothHeldOut ? (c.Palm(0, out _) + c.Palm(1, out _)) * 0.5f : c.HandHeldOut ? c.Palm(1, out _) : null;
-        if (who == Shared.Me && Crews.Here is { HandHeldOut: true } me && Camera.main is { } eye) held = eye.transform.position + eye.transform.forward * me.ArmsReach - Vector3.up * 0.25f;
-        if (held is not { } palms || raft == null) return null;
-        var on = raft.transform.InverseTransformPoint(palms);
-        return Mathf.Abs(on.x) < PassengerSeats.HalfWide + PalmsWithin && Mathf.Abs(on.z) < PassengerSeats.HalfLong + PalmsWithin && on.y > -0.2f ? palms : null;
+        if (shown == null || Told.hauledBy != who || shown.HaulingHands(GameClock.World) is not { } at) return null;
+        return new BentDown.Bend(at.left, at.right, at.inboard, at.share);
     }
 
     static bool Takes(Boat b) => b != null && !b.Stowed && b.LashedTo == null && (b.IsTheRaft || b.ownRaft || b == CityBoats.Ship);

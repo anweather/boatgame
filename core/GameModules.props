@@ -2603,6 +2603,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RiverStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/RoomAshore.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/BentDown.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RunningSandStepMade.cs"                  Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StemAirStepMade.cs"                      Module="land" />
@@ -2965,6 +2966,7 @@
     <GameModuleFile Include="$(Game)City/Game/PassengerPlaces.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerSwims.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerWays.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HaulOver.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerSteps.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengersKept.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/PeakTold.cs"                           Module="city" />

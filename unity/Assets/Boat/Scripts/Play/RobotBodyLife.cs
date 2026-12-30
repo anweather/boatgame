@@ -22,6 +22,7 @@ public partial class RobotBody
     LowGrip.Build build;
     float posedPitch, spent, wet, loudNow, down, sunFor, crestFor, crestWas, nextLook;
     Vector3 crestAt;
+    float bends;
     bool headFirstNow;
 
     const float Alive = 60f, NearBy = 12f, InSight = 25f, Dries = 90f, CrestFar = 14f, CrestLeast = 1.8f, CrestGreat = 3.2f, PullLeast = 0.12f, PullFull = 0.5f, SunLow = 15f, SunWithin = 35f, SunAfter = 3f, PointFar = 12f, LooksEvery = 0.2f;
@@ -193,6 +194,8 @@ public partial class RobotBody
         }
     }
 
+    public void BendsTo(float share) => bends = share;
+
     void GetDown()
     {
         if (laying == null) return;
@@ -209,6 +212,7 @@ public partial class RobotBody
             sway += h.Sway();
             oars++;
         }
+        if (bends > 0f && oars == 0) gripHigh = Mathf.Min(gripHigh, Mathf.Lerp(LowGrip.NoneAbove, LowGrip.AllBelow, bends));
         down = LowGrip.Eased(down, float.IsInfinity(gripHigh) ? 0f : LowGrip.Share(gripHigh), GameClock.Step);
         if (down <= 0f) return;
         if (oars > 0) sway /= oars;

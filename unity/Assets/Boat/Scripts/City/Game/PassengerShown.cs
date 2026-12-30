@@ -79,6 +79,8 @@ public sealed class PassengerShown : VillagePeople
         return n;
     }
 
+    public (Vector3 left, Vector3 right, Vector3 inboard, float share)? HaulingHands(double world) => alive?.HaulingHands(now.Told, now.scene, world);
+
     protected override void MouthIs(int person, Vector3 at) => mouths[person] = at;
 
     static bool OfTheOther(PassengerSays when) => when is PassengerSays.Other or PassengerSays.OtherRowed or PassengerSays.OtherSteered or PassengerSays.OtherSwam or PassengerSays.OtherSat;

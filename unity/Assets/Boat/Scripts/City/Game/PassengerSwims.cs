@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Those who sail along in the water and up a boat's side (PassengerAlive): swimming with the head out and the legs behind, holding her side, drawn up over the edge by the two hands that have their arms, and on the way onto the ship or off her.
+// Those who sail along in the water and up a boat's side (PassengerAlive): swimming with the head out and the legs behind, holding her side, drawn up over her outermost log by the two hands that have their arms (HaulOver), and on the way onto the ship or off her.
 public sealed partial class PassengerAlive
 {
     LiveNow OnTheShipsWay(int who, PassengerTold told, PassengerScene g, Vector3[] way, float gone, float pace, float since)
@@ -51,7 +51,7 @@ public sealed partial class PassengerAlive
     {
         float side = told.seat.x < 0f ? -1f : 1f, held = PassengerSeats.WideOf(told.railed) + Held - PassengerSeats.HalfWide, tall = Tall(who);
         var beside = new Vector3(side * held, 0f, told.holdsHer ? HoldsAt : Mathf.Clamp(told.seat.y, HoldsAt, -HoldsAt));
-        if (told.hauledBy != PassengerTold.Nobody && !told.railed) return Hauled(who, told, g, beside, (float)(world - told.hauledSince));
+        if (told.hauledBy != PassengerTold.Nobody && !told.railed) return Hauled(who, told, g, (float)(world - told.hauledSince));
         var hold = g.raft.at + Quaternion.Euler(0f, g.raft.Heading, 0f) * beside;
         if (!told.holdsHer)
         {
@@ -68,29 +68,36 @@ public sealed partial class PassengerAlive
         return new LiveNow { seen = true, share = 1f, act = PersonActs.Of("holding her side, standing"), actTime = (float)(world % 1000.0), at = hold, turn = Turn(g.raft.at - hold - Quaternion.Euler(0f, g.raft.Heading, 0f) * Vector3.forward * -beside.z), seat = PersonActing.SeatHigh, wet = true, mood = FaceShape.Laugh, feels = 0.8f, looks = g.raft.at + Vector3.up };
     }
 
-    public const float HoldsAt = -0.9f, HaulersKnees = 0.42f, ArmsUp = 0.8f, ArmsOut = 0.5f;
+    public const float HoldsAt = -0.9f;
 
     static float Side(PassengerTold told) => told.seat.x < 0f ? -1f : 1f;
 
-    public static Vector3 HaulerAt(PassengerTold told, float along) => new(Side(told) * (PassengerSeats.HalfWide - HaulersKnees), RaftHigh, along);
-
-    LiveNow Hauled(int who, PassengerTold told, PassengerScene g, Vector3 beside, float since)
+    static (Vector3 feet, Quaternion turned) Hauled(PassengerTold told, PassengerScene g, float tall, float since)
     {
-        float side = Side(told), u = HandsAboard.Hauls(since), tall = Tall(who), along = Mathf.Lerp(beside.z, Mathf.Clamp(told.hauledTo.y, HoldsAt, -HoldsAt), PersonTurns.Soft(since / 0.6f)), tilt = Mathf.Lerp(12f, 48f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)));
-        var inboard = Quaternion.Euler(0f, side < 0f ? 90f : -90f, 0f);
-        var hands = HandsAboard.HaulsAt(since, 1f);
-        var hauler = HaulerAt(told, along);
-        var theirs = g.hauls is { } palms ? g.raft.Local(palms) : hauler + inboard * new Vector3(0f, hands.y, -hands.z);
-        var turned = inboard * Quaternion.Euler(tilt, 0f, 0f);
-        var feet = theirs - turned * new Vector3(0f, ArmsUp * tall, ArmsOut * tall * 0.62f);
-        var from = g.raft.Local(g.raft.at + Quaternion.Euler(0f, g.raft.Heading, 0f) * beside + Vector3.up * (g.sea - g.raft.at.y - tall * Neck));
-        from.z = along;
-        var over = OnHer(told.seat, false);
-        var at = Vector3.Lerp(from, feet, PersonTurns.Soft(since / 0.5f));
-        at = Vector3.Lerp(at, over, PersonTurns.Soft((since - 1.3f) / 0.9f));
-        var n = new LiveNow { seen = true, share = 1f, act = PersonActs.Of("hauled in, standing"), actTime = since, at = g.raft.World(at), turn = g.raft.Heading + (side < 0f ? 90f : -90f), seat = PersonActing.SeatHigh, wet = true, mood = FaceShape.Laugh, feels = 0.9f };
-        n.tipped = g.raft.turn * inboard * Quaternion.Euler(tilt * (1f - PersonTurns.Soft((since - 1.3f) / 0.9f)), 0f, 0f);
+        float side = Side(told), along = Mathf.Lerp(told.holdsHer ? HoldsAt : told.seat.y, Mathf.Clamp(told.hauledTo.y, HoldsAt, -HoldsAt), PersonTurns.Soft(since / 0.6f));
+        var hanging = g.raft.Local(g.raft.at + Quaternion.Euler(0f, g.raft.Heading, 0f) * new Vector3(side * Held, 0f, HoldsAt) + Vector3.up * (g.sea - g.raft.at.y - tall * Neck));
+        hanging.z = along;
+        return HaulOver.At(since, hanging, side, PassengerSeats.HalfWide, along, OnHer(told.seat, false), tall);
+    }
+
+    LiveNow Hauled(int who, PassengerTold told, PassengerScene g, float since)
+    {
+        var (feet, turned) = Hauled(told, g, Tall(who), since);
+        var n = new LiveNow { seen = true, share = 1f, act = PersonActs.Of("hauled in, standing"), actTime = since, at = g.raft.World(feet), turn = g.raft.Heading + (Side(told) < 0f ? 90f : -90f), seat = PersonActing.SeatHigh, wet = true, mood = FaceShape.Laugh, feels = 0.9f, tipped = g.raft.turn * turned };
         if (since < Changes) (n.was, n.wasTime, n.wasSeat, n.share) = (PersonActs.Of("holding her side, standing"), since, n.seat, since / Changes);
         return n;
+    }
+
+    public (Vector3 left, Vector3 right, Vector3 inboard, float share)? HaulingHands(PassengerTold told, PassengerScene g, double world)
+    {
+        int who = told.Along;
+        if (who < 0 || told.railed || !g.raft.there || told.hauledBy == PassengerTold.Nobody || told.all[who].at != PassengerIs.InTheWater) return null;
+        float since = (float)(world - told.hauledSince), side = Side(told);
+        var (feet, turned) = Hauled(told, g, Tall(who), since);
+        var frame = life.people[who].frame;
+        Vector3 Hand(int i) => g.raft.World(HaulOver.Wrist(frame, feet, turned, i, since));
+        var (a, b) = (Hand(0), Hand(1));
+        bool swapped = Vector3.Dot(b - a, g.raft.turn * new Vector3(0f, 0f, side)) < 0f;
+        return (swapped ? b : a, swapped ? a : b, g.raft.turn * new Vector3(-side, 0f, 0f), HaulOver.Held(since));
     }
 }

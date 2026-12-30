@@ -7,7 +7,7 @@ public sealed partial class PassengerVoyage
     public const float AsksWithin = 22f, HandWithin = 9f, ByThem = 1.6f, MeansThem = 35f, CallsFrom = 60f, CallsFromAShip = 220f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, StandsAsideAfter = 16f, StepsAboard = 1.6f;
     public const float FirstAfter = 45f, QuietFrom = 165f, QuietTo = 225f, SightsSooner = 65f, ArmAfter = 45f, Shortly = 20f, Closest = 60f, Aside = 105f, Notices = 7f, NoticedAfter = 1.5f, PointsFor = 9f;
     public const float RoughFull = 16f, RoughOver = 9f, RockedOver = 90f, HoldsFrom = 0.5f, HoldsTo = 0.4f, SickFrom = 0.43f, SickTo = 0.33f, CalmUnder = 0.36f, CalmFor = 20f, StandsFor = 70f, WetFrom = 0.25f;
-    public const float LurchesAt = 18f, HoldsFor = 7f, Grabs = 0.8f, ThrownBy = 28f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, ClimbsAfter = 14f, Swims = 0.9f, HaulsFor = 2.2f;
+    public const float LurchesAt = 18f, HoldsFor = 7f, Grabs = 0.8f, ThrownBy = 28f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, HandsWithin = 2f, ClimbsAfter = 14f, Swims = 0.9f, HaulsFor = 2.2f;
     public const float RudderFor = 80f, RudderAgain = 240f, SteersWithin = 40f, SatFor = 180f, LeftBeyond = 350f, LeftFor = 240f, SlowUnder = 0.6f, LandsAfter = 1.5f, ChildsHand = 0.6f, TurnedBackAfter = 40f;
 
     public readonly PassengerTold told;

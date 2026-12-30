@@ -1,0 +1,135 @@
+{
+ "base": {
+  "waves": [
+   [
+    20,
+    9,
+    0.05,
+    0.4
+   ],
+   [
+    55,
+    4.3,
+    0.02,
+    1.9
+   ],
+   [
+    350,
+    2.6,
+    0.012,
+    3.1
+   ],
+   [
+    80,
+    23,
+    0.09,
+    0.8
+   ]
+  ],
+  "raft": {
+   "steps": 0,
+   "days": 6,
+   "boom": 74,
+   "fill": 0.75
+  },
+  "isle": 28
+ },
+ "views": {
+  "hands-reach-down": {
+   "eye": [
+    -3.0,
+    1.15,
+    1.1
+   ],
+   "at": [
+    -1.0,
+    0.3,
+    -0.7
+   ],
+   "fov": 42,
+   "light": "noon",
+   "along": [
+    {
+     "who": 0,
+     "does": "HoldsOn",
+     "since": 5,
+     "swims": true,
+     "hauled": 0.5,
+     "haulerZ": -0.7
+    },
+    {
+     "mate": 20,
+     "act": "hauling somebody in, kneeling",
+     "time": 0.5,
+     "x": -0.33,
+     "z": -0.7,
+     "turn": -90
+    }
+   ]
+  },
+  "up-over-the-log": {
+   "eye": [
+    -3.0,
+    1.15,
+    1.1
+   ],
+   "at": [
+    -1.0,
+    0.3,
+    -0.7
+   ],
+   "fov": 42,
+   "light": "noon",
+   "along": [
+    {
+     "who": 0,
+     "does": "HoldsOn",
+     "since": 5,
+     "swims": true,
+     "hauled": 0.95,
+     "haulerZ": -0.7
+    },
+    {
+     "mate": 20,
+     "act": "hauling somebody in, kneeling",
+     "time": 0.95,
+     "x": -0.33,
+     "z": -0.7,
+     "turn": -90
+    }
+   ]
+  },
+  "slides-over-the-log": {
+   "eye": [
+    -3.0,
+    1.15,
+    1.1
+   ],
+   "at": [
+    -1.0,
+    0.3,
+    -0.7
+   ],
+   "fov": 42,
+   "light": "noon",
+   "along": [
+    {
+     "who": 0,
+     "does": "HoldsOn",
+     "since": 5,
+     "swims": true,
+     "hauled": 1.35,
+     "haulerZ": -0.7
+    },
+    {
+     "mate": 20,
+     "act": "hauling somebody in, kneeling",
+     "time": 1.35,
+     "x": -0.33,
+     "z": -0.7,
+     "turn": -90
+    }
+   ]
+  }
+ }
+}
