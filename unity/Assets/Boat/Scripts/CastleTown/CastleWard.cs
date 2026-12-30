@@ -368,6 +368,20 @@ public sealed class CastleWard
             m.Wall(a, b, y + 1.2f, y + 1.95f, 0.5f);
             m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
             m.Wall(a, b, y + 1.95f, y + 2.08f, 0.64f);
+            if (k % 3 == 1) Buttress((a + b) * 0.5f, CastleLine.Left((p - q).normalized), y);
+        }
+    }
+
+    void Buttress(Vector2 at, Vector2 out_, float y)
+    {
+        if (out_.x > 0f) out_ = -out_;
+        for (int k = 0; k < 3; k++)
+        {
+            float far = 0.62f + 0.36f * k, top = y + 0.75f - 0.95f * k;
+            m.Use(CastleStuff.Rubble, Stone, CastleSeen.Wide);
+            m.Wall(at + out_ * 0.2f, at + out_ * far, y - 4f, top, 0.8f);
+            m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
+            m.Wall(at + out_ * 0.2f, at + out_ * (far + 0.07f), top, top + 0.14f, 0.94f);
         }
     }
 

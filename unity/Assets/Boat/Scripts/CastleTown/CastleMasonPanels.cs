@@ -48,7 +48,7 @@ public sealed partial class CastleMason
         var made = new Color(own.r / 255f * light * (1f + warm), own.g / 255f * light, own.b / 255f * light * (1f - warm), 1f);
         float up = p.y - foot, moss = Mathf.Clamp01(1.25f - up / (2.2f + 3f * broad)) * 0.55f;
         made = Color.Lerp(made, Mossed, moss);
-        if (foot < 0.6f) made = Color.Lerp(made, Weed, Mathf.Clamp01(1.4f - p.y / WeedTo) * 0.85f);
+        if (foot < 0.6f) made = Color.Lerp(made, Weed, Mathf.Clamp01(1.15f + 0.75f * (small - 0.5f) + 0.8f * (broad - 0.5f) - p.y / WeedTo) * 0.8f);
         return made;
     }
 }

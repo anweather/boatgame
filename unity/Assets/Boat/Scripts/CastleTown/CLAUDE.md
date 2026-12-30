@@ -16,6 +16,7 @@ A lord's castle over the ocean, his road down to the ships, and the walled town 
 | the docks | `CastleDocks`, `CastleShips` | quay, jetties, basin, water gate, cogs |
 | what lives | `CastleLife*`, `CastleFolk`, `CastleBeasts`, `CastleFields`, `CastleTrees`, `CastleThings` | people (told, not drawn: `Lived/` and the page draw them), beasts, crops and mill, trees, small things |
 | the cliff | `CastleRock` | the land plan's broken cliffs laid on this island, by its own page of layers |
+| walls afar and behind | `CastleMasonPanels`, `CastleBacks`, `CastleLimes` | a great wall in weathered panels for the far distance; what stands on the alleys' blank walls; the avenue's pollarded limes |
 | the ways | `CastleErrands`, `CastleKept` | each person's way from their door to their place, over the floors `CastleWalk` reached; kept in `Resources/CastleFolk/ways.bytes` |
 | what moves | `CastleBridges`, `CastlePosed` | the drawbridges' one state and its rule, its text for friends and the save; how a leaf, a chain, a windlass, a sail and an arrow stand at a moment |
 | the sums | `CastleWalk`, `CastleWeight` | what is reached on foot; what it costs to draw |

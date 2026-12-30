@@ -6,7 +6,7 @@ made, shots, grown, out = sys.argv[1:5]
 subprocess.run([sys.executable, __file__.replace('sheet.py', 'plan.py'), made, '--paint'], check=True)
 P, T = json.load(open(f'{made}/plan.json')), json.load(open(f'{made}/table.json')); W, G = 3200, 24
 font = lambda size, bold='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{bold}.ttf', size)
-pictures = sorted(glob.glob(f'{shots}/*.jpg'))[:17]; keep = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13]; steps = sorted(glob.glob(f'{grown}/*.jpg'))
+pictures = sorted(glob.glob(f'{shots}/*.jpg'))[:26]; keep = [0, 1, 2, 4, 6, 7, 8, 10, 13, 15, 19, 24]; steps = sorted(glob.glob(f'{grown}/*.jpg'))
 plan = Image.open(f'{made}/plan.png').convert('RGB'); pw = 2050; plan = plan.resize((pw, plan.height * pw // plan.width), Image.LANCZOS)
 cell = (W - G * 5) // 4; high = cell * 9 // 16; sw = (W - G * 7) // 6; sh = sw * 9 // 16
 top = 150 + max(plan.height, 1170) + G; img = Image.new('RGB', (W, top + sh + 130 + 3 * (high + 58) + G), (247, 245, 239)); d = ImageDraw.Draw(img); ink = (38, 34, 30)
