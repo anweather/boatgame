@@ -1929,6 +1929,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WornValleyCliffs.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)FreshCity/AboveWalked.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Aslant.cs"                                  Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/BoardedGround.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/BoatHard.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityPromises.cs"                            Module="freshcity" />

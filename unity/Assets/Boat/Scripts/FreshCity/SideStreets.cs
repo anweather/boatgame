@@ -45,8 +45,7 @@ public sealed class SideStreets
         Corners();
         Reasons();
         Squared();
-        StairLandings.All(level);
-        MeetingHeights.All(level, level.ways);
+        MeetingHeights.WithLandings(level);
         level.Again();
     }
 
@@ -129,6 +128,7 @@ public sealed class SideStreets
                     var way = new Vector2(on.x * Mathf.Cos(a) - on.y * Mathf.Sin(a), on.x * Mathf.Sin(a) + on.y * Mathf.Cos(a));
                     if (!Hit(w, end, way, EndSees, out var at, out float high, out var other)) continue;
                     float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, level.Recipe.ground.rock ? far - other.half - PastTheEdge : far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
+                    if (climbs <= Steepest && cost < least) cost += Aslant.Apart(other, at, high, end, w.line[k].y, Mathf.Min(w.half, LaneHalf)) * Aslant.Costs;
                     if (climbs > Steepest || cost >= least || !Clear(end, at, w, other)) continue;
                     (least, to, y) = (cost, at, high);
                 }

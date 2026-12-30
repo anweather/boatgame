@@ -4,7 +4,7 @@ using UnityEngine;
 // The landings of a fresh city's climbing ways (#1794, brief 606): where a street or a lane comes to one from the side, the climbing way lies level for as far as the other is broad, and climbs a little more between two such places; else one side of the street that comes would end against a step. Where that is more than who goes there can take the way climbs through as before.
 public static class StairLandings
 {
-    public const float Tilts = 0.12f, Spare = 0.3f, Comes = 1f, Aslant = 0.8f, StairEvens = 0.14f, CartEvens = 0.05f, NearAnEnd = 0.5f, SameHeight = 0.3f, Between = 0.7f, Narrowest = 0.3f, OtherHeight = 1.5f;
+    public const float Tilts = 0.12f, Spare = 0.3f, Comes = 1f, Aslant = 0.8f, StairEvens = 0.14f, CartEvens = 0.05f, NearAnEnd = 0.5f, SameHeight = 0.3f, Between = 0.7f, Narrowest = 0.3f, OtherHeight = 1.5f, ByAStreet = 3f, StepLeast = 0.5f;
 
     public static void All(Levelled level)
     {
@@ -12,6 +12,8 @@ public static class StairLandings
         foreach (var w in level.ways)
             if (Joins(level, w) is { Count: > 0 } joins) Lie(w, joins);
     }
+
+    public static bool OnALedge(Levelled level, Vector2 at) => level.ways.Exists(w => w.Within(at, w.half + ByAStreet) && w.Nearest(at, out float y) >= 0f && Mathf.Abs(y - level.ground[at]) < StepLeast) || level.CourtAt(at, ByAStreet) != null;
 
     static List<(float from, float to, float y)> Joins(Levelled level, FreshWay w)
     {

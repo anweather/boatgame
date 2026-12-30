@@ -14,6 +14,12 @@ public static class MeetingHeights
         public Held(float at, float by) => (this.at, this.by) = (at, by);
     }
 
+    public static void WithLandings(Levelled level)
+    {
+        StairLandings.All(level);
+        All(level, level.ways);
+    }
+
     public static void All(Levelled level, IEnumerable<FreshWay> ways)
     {
         if (level.OnBoards || LashedGround.Of(level.Recipe)) return;

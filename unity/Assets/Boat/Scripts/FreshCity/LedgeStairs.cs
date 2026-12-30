@@ -13,10 +13,12 @@ public static class LedgeStairs
         public readonly Vector3 a, b;
         public readonly FreshWay from, to;
 
-        public Pair(Vector3 a, Vector3 b, FreshWay from, FreshWay to)
+        public Pair(Vector3 a, Vector3 b, FreshWay from, FreshWay to, float half)
         {
             (this.a, this.b, this.from, this.to) = (a, b, from, to);
-            cost = Far(a, b) + Mathf.Abs(a.y - b.y) * RisesCost;
+            var way = (Flat(b) - Flat(a)).normalized;
+            float clear = Far(a, b) - Aslant.Over(from, Flat(a), way, half) - Aslant.Over(to, Flat(b), way, half);
+            cost = Far(a, b) + Mathf.Abs(a.y - b.y) * RisesCost + Mathf.Max(0f, Mathf.Abs(a.y - b.y) - Mathf.Max(0f, clear) * Aslant.Steepest) * Aslant.Costs;
         }
     }
 
@@ -31,19 +33,19 @@ public static class LedgeStairs
         var pairs = new List<Pair>();
         foreach (var w in from)
             foreach (var o in to)
-                if (o != w) Joined(pairs, w, o, may);
+                if (o != w) Joined(pairs, w, o, may, streets.level.Recipe.streets.laneHalf);
         pairs.Sort((p, q) => p.cost != q.cost ? p.cost.CompareTo(q.cost) : p.a.x != q.a.x ? p.a.x.CompareTo(q.a.x) : p.b.x.CompareTo(q.b.x));
         foreach (var p in pairs)
             if (streets.Clear(Flat(p.a), Flat(p.b), p.from, p.to)) return streets.Lane(Flat(p.a), p.a.y, Flat(p.b), p.b.y, "a stair cut slantwise from ledge to ledge");
         return null;
     }
 
-    static void Joined(List<Pair> pairs, FreshWay from, FreshWay to, System.Func<Vector2, bool> may)
+    static void Joined(List<Pair> pairs, FreshWay from, FreshWay to, System.Func<Vector2, bool> may, float half)
     {
         float streets = from.half + to.half + SideStreets.PastTheEdge * 2f;
         foreach (var a in from.line.Points)
             foreach (var b in to.line.Points)
-                if (Climbs(a, b, streets) && (may == null || may((Flat(a) + Flat(b)) * 0.5f))) pairs.Add(new Pair(a, b, from, to));
+                if (Climbs(a, b, streets) && (may == null || may((Flat(a) + Flat(b)) * 0.5f))) pairs.Add(new Pair(a, b, from, to, half));
     }
 
     public static void Climb(SideStreets streets)

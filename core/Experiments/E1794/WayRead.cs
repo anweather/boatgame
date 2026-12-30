@@ -7,7 +7,7 @@ using UnityEngine;
 
 public sealed class WayRead
 {
-    public const float Every = 0.1f, StepMost = 0.25f, SlopeOver = 0.5f, ClimbsMost = 55f, GapHalf = 1f, HumpHalf = 2f, OnePlace = 3f, PastABridge = 0.6f, BankLeast = 1f, UnderAHouse = 0.15f, Inside = 0.5f;
+    public const float Every = 0.1f, StepMost = 0.25f, SlopeOver = 0.5f, ClimbsMost = 55f, GapHalf = 1f, HumpHalf = 2f, OnePlace = 3f, PastABridge = 0.6f, BankLeast = 1f, UnderAHouse = 0.15f, Inside = 0.5f, ClimbsAt = 0.36f, ToAStreet = 9f, StreetsFloor = 3f;
     public const int BankCells = 4;
     const string QuaysEdge = "the quay's edge";
     static readonly float[] Lines = { 0f, -0.6f, 0.6f }, Middle = { 0f };
@@ -24,6 +24,7 @@ public sealed class WayRead
     public readonly string name;
     public readonly List<Fault> faults = new();
     public float metres;
+    public int doors;
     readonly CityPlan plan;
     readonly FloorAsLaid floor;
 
@@ -36,6 +37,7 @@ public sealed class WayRead
         if (plan.ships == null && CityPaving.QuayLine(plan) is var (from, to)) Walked("the pier", new List<Vector2> { from, to }, CityPaving.QuayWide * 0.5f);
         foreach (var e in plan.waterfront.Where(e => e.kind == CityEdgeKind.Quay && e.line.Count > 1)) Walked(QuaysEdge, e.line, e.half);
         foreach (var s in plan.streets.Where(s => s.kind == CityStreetKind.Bridge && s.way.points.Count > 1)) Ends(s);
+        if (plan.ships == null && !plan.uncut) Doors();
         if (shape.worn == null) return;
         if (!plan.rock)
             foreach (var (at, high, cells) in new GroundRead(plan, shape).bareSteps.Where(b => b.cells >= BankCells && b.high > BankLeast)) faults.Add(new Fault("bare bank", $"{cells} spots", at, high));
@@ -105,6 +107,37 @@ public sealed class WayRead
         }
     }
 
+    void Doors()
+    {
+        foreach (var p in plan.plots.Where(p => !p.type.floating && !p.Open))
+        {
+            var door = p.Door;
+            float least = ToAStreet, worst = 0f;
+            var to = door;
+            foreach (var s in plan.streets)
+                for (int k = 1; k < s.way.points.Count; k++)
+                {
+                    Vector3 a = s.way.points[k - 1], b = s.way.points[k];
+                    Vector2 from = new(a.x, a.z), along = new(b.x - a.x, b.z - a.z);
+                    float t = Mathf.Clamp01(Vector2.Dot(door - from, along) / Mathf.Max(1e-6f, along.sqrMagnitude)), off = (from + along * t - door).magnitude;
+                    if (off >= least || Mathf.Abs(Mathf.Lerp(a.y, b.y, t) - p.floor) > StreetsFloor) continue;
+                    (least, to) = (off, from + along * t);
+                }
+            var at = door;
+            float was = p.floor;
+            float far = Mathf.Max(0.01f, (to - door).magnitude);
+            for (float gone = 0f; gone <= far; gone += Every)
+            {
+                var q = Vector2.Lerp(door, to, gone / far);
+                float foot = floor.WalkedAt(q);
+                if (Mathf.Abs(foot - was) > worst) (worst, at) = (Mathf.Abs(foot - was), q);
+                was = foot;
+            }
+            doors++;
+            if (worst > ClimbsAt) faults.Add(new Fault("door over a drop", p.type.name, at, worst));
+        }
+    }
+
     void Houses(IslandShape shape)
     {
         foreach (var p in plan.plots.Where(p => !p.type.floating && p.type.role != BuildingRole.Shipyard))
@@ -121,7 +154,7 @@ public sealed class WayRead
         }
     }
 
-    public string Rows() => string.Join("\n", new[] { $"city\t{name}\t{plan.name}\t{metres.ToString("0", CultureInfo.InvariantCulture)}\t{plan.streets.Count(s => s.kind == CityStreetKind.Bridge)}" }.Concat(faults.OrderBy(f => f.kind).ThenByDescending(f => f.by).Select(f => FormattableString.Invariant($"{f.kind}\t{name}\t{f.where}\t{f.by:0.00}\t{f.at.x:0.0}:{f.at.y:0.0}"))));
+    public string Rows() => string.Join("\n", new[] { $"city\t{name}\t{plan.name}\t{metres.ToString("0", CultureInfo.InvariantCulture)}\t{plan.streets.Count(s => s.kind == CityStreetKind.Bridge)}\t{doors}" }.Concat(faults.OrderBy(f => f.kind).ThenByDescending(f => f.by).Select(f => FormattableString.Invariant($"{f.kind}\t{name}\t{f.where}\t{f.by:0.00}\t{f.at.x:0.0}:{f.at.y:0.0}"))));
 
     public static IEnumerable<WayRead> Of(int world)
     {

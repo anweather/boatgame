@@ -51,7 +51,13 @@ public sealed class FloorAsLaid
         return laid;
     }
 
-    bool OnThePier(Vector2 p) => plan.ships == null && CityPaving.QuayLine(plan) is var (from, to) && FreshLines.Off(p, from, to) < CityPaving.QuayWide * 0.5f;
+    bool OnThePier(Vector2 p)
+    {
+        if (plan.ships != null) return false;
+        var (from, to) = CityPaving.QuayLine(plan);
+        Vector2 way = (to - from).normalized, off = p - from;
+        return Vector2.Dot(off, way) is var along && along >= 0f && along <= (to - from).magnitude + 0.05f && Mathf.Abs(off.x * way.y - off.y * way.x) < CityPaving.QuayWide * 0.5f;
+    }
 
     public float FootAt(Vector2 p)
     {

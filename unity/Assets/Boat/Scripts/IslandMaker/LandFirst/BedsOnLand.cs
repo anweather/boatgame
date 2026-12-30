@@ -8,7 +8,7 @@ public static class BedsOnLand
 
     public static StreetBeds Of(StreetBeds whole, FirstGround ground)
     {
-        var kept = new StreetBeds { byTheMetre = whole.byTheMetre };
+        var kept = new StreetBeds { byTheMetre = whole.byTheMetre, planned = whole.planned };
         foreach (var bed in whole.All)
         {
             var stretch = new List<Vector3>();

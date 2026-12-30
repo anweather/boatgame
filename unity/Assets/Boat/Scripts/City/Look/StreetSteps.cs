@@ -7,6 +7,7 @@ public sealed class StreetSteps
     public const string Name = "street steps";
     public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f, Hangs = 0.12f, RampMost = 14f, RampTurns = 0.9995f, RampLaps = 0.15f;
     public const int SeedFrom = 492;
+    const float QuayAge = 0.5f;
 
     public int steps, flights;
     bool worn;
@@ -31,7 +32,29 @@ public sealed class StreetSteps
         if (laid.worn) looks = looks.OnEarth();
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
+        if (laid.stands != null && (plan.wornEdges || plan.boarded)) laid.OffTheQuay(blocks, city?.id, looks);
         return laid;
+    }
+
+    void OffTheQuay(CityBlocks blocks, string kit, EarthworkLooks looks)
+    {
+        var (from, to) = CityPaving.QuayLine(plan);
+        var bare = stands;
+        if (plan.boarded) stands = p => Mathf.Max(bare(p), BoardsAt(p));
+        var up = (to - from).normalized;
+        float top = CityPaving.QuayDeck(0f);
+        Vector2 at = from, side = new(up.y, -up.x);
+        while ((to - at).magnitude > CityPaving.QuayWide && stands(at - up * FootLooks) > top) at += up * FootLooks;
+        Foot(blocks, kit, looks, new EarthworkWear(QuayAge, 1f), at, up, side, CityPaving.QuayWide, top, SeedFrom);
+        stands = bare;
+    }
+
+    float BoardsAt(Vector2 p)
+    {
+        float most = float.NegativeInfinity;
+        foreach (var s in plan.streets)
+            if (s.way.points.Count > 1 && s.way.Nearest(p, out float y) <= s.way.halfWidth) most = Mathf.Max(most, y);
+        return most;
     }
 
     public void Underfoot(CityUnderfoot under)

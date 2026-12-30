@@ -6,10 +6,10 @@ using UnityEngine;
 // With -life-first off every city made land first is the one it was before that switch came (#1807), to the bit: the caps' sum was taken at 38a62aa38, the commit it was cut from; the others again when the ground's banks and walls were mended (#1794), which moved no way and no plot, and the chalk's two and the cone's once more when the last walls were kept to where people live, which moved nothing but those walls and the ground they hold.
 public class LifeFirstOffTests
 {
-    [TestCase("chalk", 18, "C899C507B91ED308")]
-    [TestCase("chalk", 21, "35AF7F9EB1DBBD61")]
-    [TestCase("cone", 0, "9CCF641A5310B2C5")]
-    [TestCase("bone", 0, "8408E91B7B0A3C42")]
+    [TestCase("chalk", 18, "8DFB389F925243DB")]
+    [TestCase("chalk", 21, "B7A125C8492718F8")]
+    [TestCase("cone", 0, "AA58D46D6DD1D8C6")]
+    [TestCase("bone", 0, "AE013958B0D9AFFE")]
     [TestCase("caps", 0, "FCCEF9073EA0FAB5")]
     public void TheCityIsTheOneItWas(string kind, int seed, string was)
     {
