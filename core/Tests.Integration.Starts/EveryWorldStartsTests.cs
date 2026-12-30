@@ -52,7 +52,6 @@ public class EveryWorldStartsTests
     static readonly Dictionary<int, (string fault, string why)> known = new()
     {
         [89] = ("is in the sea", "the shore path runs beside the dock, 30 m long there, and is nearer a fisher's place on it than the dock's own way: they wade to it"),
-        [126] = ("the goat behind the old couple's", "she cuts the corner of the old couple's terrace, where its wall is thinner than a square of the ground she reads"),
     };
 
     static IEnumerable<string> Standing(StartedWorld w) => VillageFaults.WhereTheyStand(w.Alive(Day, DaySky.Fair())).Where(f => !known.TryGetValue(w.seed, out var k) || !f.Contains(k.fault));
@@ -69,23 +68,9 @@ public class EveryWorldStartsTests
     [Test, Category("Long")]
     public void TheRestOfAStartIsLaidInTwoHundredWorlds() => EachIsWhole(Every, LaidFaults.Of);
 
-    static string PrintOf(StartedWorld w)
-    {
-        var alive = w.Alive(Day, DaySky.Fair());
-        var beasts = new VillageBeasts(alive);
-        var all = new System.Text.StringBuilder();
-        void Stay(float from, float to, UnityEngine.Vector3 at) => all.Append(FormattableString.Invariant($"{from:R} {to:R} {at.x:R} {at.y:R} {at.z:R};"));
-        foreach (var p in alive.life.people)
-            foreach (var s in p.stays) Stay(s.from, s.to, s.Walks ? s.path[^1] : s.post.at);
-        foreach (var b in beasts.all)
-            foreach (var s in b.day.stays) Stay(s.from, s.to, s.Last);
-        foreach (var n in Coconuts.Lying(w.home, w.seed)) Stay(0f, 0f, n);
-        return all.ToString();
-    }
-
     static IEnumerable<string> Friends(StartedWorld w)
     {
-        if (PrintOf(w) != PrintOf(w.Friend())) yield return "a friend who joins has other people, animals or coconuts";
+        if (VillagePrint.People(w, Day) != VillagePrint.People(w.Friend(), Day)) yield return "a friend who joins has other people, animals or coconuts";
     }
 
     [Test]

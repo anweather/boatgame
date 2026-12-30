@@ -63,8 +63,8 @@ public static class HomeGuests
             if (!x.inside && !x.under && (x.at - p).magnitude < Mathf.Max(x.half.x, x.half.y) + r * 0.7f) return false;
         foreach (var w in plan.ways)
             if (w.Distance(p) < w.wide * 0.5f + (byTheFire ? 0.2f : r * 0.6f)) return false;
-        foreach (var (at, round) in made)
-            if ((plan.site.At(at.x, at.y) - p).magnitude < round + r) return false;
+        foreach (var (drawn, round) in made)
+            if ((drawn == HomeVillageWorks.OldBench ? HomeLived.Bench(plan) : drawn) is var at && (plan.site.At(at.x, at.y) - p).magnitude < round + r) return false;
         foreach (var h in HomePosts.All)
             if (!h.ring && (HomePosts.At(plan, h) - p).magnitude < (byTheFire ? SitsApart : r + 0.4f)) return false;
         foreach (var (at, round) in taken)

@@ -1526,6 +1526,7 @@
     <Compile Include="$(Game)City/Game/SlipWords.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CapCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomePosts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomeTerraces.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeNights.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Nights.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaFlood.cs" Link="Game/Sea/%(Filename)%(Extension)" />

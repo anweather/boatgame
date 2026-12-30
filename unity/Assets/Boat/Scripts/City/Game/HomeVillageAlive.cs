@@ -268,14 +268,15 @@ public sealed class HomeVillageAlive : LiveVillage
         return cut;
     }
 
-    public static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
+    public static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace, bool straight = false)
     {
-        var (path, along) = Laid(plan, way);
+        var (path, along) = Laid(plan, way, false, straight);
         return new LiveStay { from = from, to = from + Mathf.Max(0.5f, along[along.Length - 1] / pace), path = path, along = along };
     }
 
-    public static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way, bool dryShod = false)
+    public static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way, bool dryShod = false, bool straight = false)
     {
+        if (!straight) way = HomeTerraces.Round(plan, way);
         var path = new List<Vector3>();
         void Step(Vector2 p) => path.Add(On(plan, dryShod ? OnTheBoards(plan, p) : p));
         for (int i = 0; i < way.Count; i++)

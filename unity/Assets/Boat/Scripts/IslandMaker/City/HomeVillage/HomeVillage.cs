@@ -138,6 +138,15 @@ public static class HomeVillage
         h.onTheRound = (h.at - plan.site.middle).magnitude + Mathf.Max(h.wide, h.deep) * 0.5f < plan.site.round - 0.5f;
     }
 
+    const float ThroughTheFloor = 0.02f;
+
+    static float GroundWithin(HomeVillageSite site, HomeHut h)
+    {
+        float high = float.MinValue;
+        foreach (var p in h.Footprint(0.25f)) high = Mathf.Max(high, site.Ground(p));
+        return high;
+    }
+
     static void Pads(HomeVillagePlan plan)
     {
         var site = plan.site;
@@ -145,6 +154,13 @@ public static class HomeVillage
         foreach (var h in plan.huts)
         {
             Measure(plan, h, site.Ground);
+            if (h.kept && plan.layout.made && GroundWithin(site, h) > site.level + HomeVillageSite.HutFloorUp + ThroughTheFloor)
+            {
+                float across = 2f * (h.Radius + Apron);
+                var cut = new EarthPad(h.at, across, across, h.doorTo, site.level, 1f);
+                plan.pads.Add(new HomePad { name = h.name, hut = h.index, pad = cut });
+                earth.Add(cut);
+            }
             if (h.kept || h.form == HomeForm.Shed) { h.raise = HomeRaise.Footing; continue; }
             bool low = h.groundLow < LowGround || h.groundHigh - h.groundLow > 0.6f && h.walls == HomeWalls.Woven;
             if ((low || plan.layout.handed) && h.walls == HomeWalls.Woven) { h.raise = HomeRaise.Stilts; continue; }
