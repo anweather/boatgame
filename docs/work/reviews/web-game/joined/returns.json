@@ -1,0 +1,19 @@
+{
+ "brief": 616,
+ "branch": "stack/web-game",
+ "ready": true,
+ "page": null,
+ "look": ["plain-then-whole.jpg", "speed-alone.jpg", "first-screen.jpg"],
+ "wrong": [
+  "No real phone and no person has tried it",
+  "A phone that locks itself during the speed test spoils it; a private page may refuse to keep it awake",
+  "The hand with the mast gone was changed but not played",
+  "The plain figure is a grown man, so somebody small changes size when their own body comes"
+ ],
+ "next": [
+  "The made files are on pages/web-game: site/, server/, run.mjs, and speed/ for the private page",
+  "The line of the speed test from the user's own phone, then from four or five others",
+  "Two real phones on one raft, one of them not on the same wifi"
+ ],
+ "ask": "Would you press Begin in the speed test on your own phone and send the one line it shows?"
+}
