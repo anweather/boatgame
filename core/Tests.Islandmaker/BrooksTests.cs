@@ -86,6 +86,29 @@ public sealed class BrooksTests
     }
 
     [Test]
+    public void BesideARiverTheOldPaintedStreamIsTurfToo()
+    {
+        var source = MadeIslands.Use(new IslandWorld());
+        (source.Only, source.brooked, source.rivered) = (537460770, true, true);
+        var placed = source.PlacedIn(1).First(p => p.key == 537460770);
+        var into = new List<IslandPlan>();
+        source.In(1, placed.i, placed.j, into);
+        var made = (BrookGround)into[0].made;
+        Assert.IsNotNull(RiverGround.In(made));
+        Assert.IsNotEmpty(made.land.brooks);
+        int painted = 0;
+        foreach (var s in made.land.brooks.SelectMany(b => b.steps))
+            for (float aside = -6f; aside <= 6f; aside += 1f)
+            {
+                var p = s.at + new Vector2(-s.way.y, s.way.x) * aside;
+                if (made.before.GroundAt(p) == MadeLook.River) painted++;
+                Assert.AreNotEqual(MadeLook.River, made.GroundAt(p));
+                Assert.AreNotEqual(MadeLook.River, made.UnderAt(p, out _));
+            }
+        Assert.Greater(painted, 200);
+    }
+
+    [Test]
     public void OverABeachItSpreadsThinWithNoRaisedRim()
     {
         var (_, now) = Island(2, 537067472);

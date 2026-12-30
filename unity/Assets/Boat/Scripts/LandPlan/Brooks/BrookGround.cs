@@ -47,6 +47,8 @@ public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         return all == 0 ? 0f : sand / (float)all;
     }
 
+    bool Dries(Vector2 local) => left == null || before is RiverGround river && !river.Beside(local);
+
     MadeLook Dry(Vector2 local, out float sand)
     {
         float share = Sandy(before, local);
@@ -57,10 +59,10 @@ public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     public MadeLook UnderAt(Vector2 local, out float sand)
     {
         var look = before.UnderAt(local, out sand);
-        return look == MadeLook.River && left == null ? Dry(local, out sand) : look;
+        return look == MadeLook.River && Dries(local) ? Dry(local, out sand) : look;
     }
 
-    public MadeLook GroundAt(Vector2 local) => before.GroundAt(local) is var look && look == MadeLook.River && left == null ? Dry(local, out _) : look;
+    public MadeLook GroundAt(Vector2 local) => before.GroundAt(local) is var look && look == MadeLook.River && Dries(local) ? Dry(local, out _) : look;
 
     public Vector3 WayAt(Vector2 local) => before.WayAt(local);
 
