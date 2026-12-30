@@ -1,4 +1,4 @@
-// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Nothing here is written down anywhere.
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Nothing here is written down anywhere.
 import { createHash, randomInt } from 'node:crypto';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
@@ -65,8 +65,7 @@ export class Parties {
     if (!seat.rooms.has(room)) return false;
     seat.rooms.set(room, presence);
     if (seat.silent) return true;
-    const word = this.wordOf(seat, room);
-    this.others(seat, room, (o) => this.tell(o.line, word, seat, room));
+    this.others(seat, room, (o) => this.tell(o.line, null, seat, room));
     return true;
   }
 

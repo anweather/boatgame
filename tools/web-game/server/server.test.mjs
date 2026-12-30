@@ -17,7 +17,7 @@ async function begun(limits = {}, more = {}) {
     one.closed = new Promise((r) => s.on('close', (code) => r(code)));
     s.on('error', () => {});
     s.on('unexpected-response', (_, r) => (done({ refused: r.statusCode }), s.terminate()));
-    s.on('message', (d) => words.push(JSON.parse(d)));
+    s.on('message', (d) => words.push(...[JSON.parse(d)].flat()));
     s.on('open', () => (open.push(one), done(one)));
   });
   const sits = async (party, n, room = 'town') => {
@@ -28,7 +28,7 @@ async function begun(limits = {}, more = {}) {
     one.peer = one.of('hi')[0].peer;
     return one;
   };
-  return { server, said, at, port, makes, comes, sits, party: async () => (await (await makes()).json()).party, close: async () => (open.forEach((x) => x.s.terminate()), server.closes()) };
+  return { server, said, at, port, makes, comes, sits, party: async () => (await (await makes()).json()).code, close: async () => (open.forEach((x) => x.s.terminate()), server.closes()) };
 }
 
 async function until(f, ms = 6000) {

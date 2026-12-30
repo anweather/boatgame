@@ -5,13 +5,19 @@ export function laid(to, { late = 0, more = 0, stops = null, cuts = null } = {})
   const roads = new Set();
   let still = 0;
   const carries = (from, into) => {
-    let due = 0;
+    const waits = [];
+    let timer = null;
+    const goes = () => {
+      timer = null;
+      while (waits.length && Math.max(waits[0].due, still) <= Date.now()) {
+        const { data } = waits.shift();
+        if (!into.destroyed) into.write(data);
+      }
+      if (waits.length) timer = setTimeout(goes, Math.max(1, Math.max(waits[0].due, still) - Date.now()));
+    };
     from.on('data', (data) => {
-      due = Math.max(due, still, Date.now() + late + Math.random() * more);
-      setTimeout(() => {
-        const go = () => (Date.now() < still ? setTimeout(go, still - Date.now()) : into.destroyed || into.write(data));
-        go();
-      }, due - Date.now());
+      waits.push({ data, due: Date.now() + late + Math.random() * more });
+      timer ??= setTimeout(goes, Math.max(0, waits[0].due - Date.now()));
     });
   };
   const site = createServer((near) => {

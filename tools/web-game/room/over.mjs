@@ -13,10 +13,10 @@ function badly() {
     set onmessage(h) {
       let due = 0;
       super.onmessage = h && ((e) => {
-        const state = e.data.startsWith('{"t":"is"');
-        if (state && (bad.stopped || Math.random() < (bad.lost ?? 0))) return;
+        const all = [JSON.parse(e.data)].flat(), words = all.filter((w) => w.t !== 'is' || !(bad.stopped || Math.random() < (bad.lost ?? 0))), data = JSON.stringify(words);
+        if (!words.length) return;
         due = Math.max(due, performance.now() + ((bad.least ?? 0) + Math.random() * (bad.late ?? 0)) * 1000);
-        setTimeout(() => h(e), due - performance.now());
+        setTimeout(() => h({ data }), due - performance.now());
       });
     }
   };

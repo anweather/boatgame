@@ -7,7 +7,7 @@ import { isCode, isRoom, newCode, Parties, peerOf, Signs } from './parties.mjs';
 const Second = 1000, Hour = 3600 * Second, key = (n) => n.toString(16).padStart(32, '0');
 
 function begun(limits = {}, now = 0) {
-  const told = [], ended = [], parties = new Parties({ limits: { ...Limits, ...limits }, now, tell: (line, word) => told.push([line, JSON.parse(word)]), ends: (line, why) => ended.push([line, why]) });
+  const told = [], ended = [], parties = new Parties({ limits: { ...Limits, ...limits }, now, tell: (line, word, seat, room) => told.push([line, JSON.parse(word ?? parties.wordOf(seat, room))]), ends: (line, why) => ended.push([line, why]) });
   const heard = (line) => told.splice(0).filter(([l]) => l === line).map(([, w]) => w);
   return { parties, told, ended, heard };
 }

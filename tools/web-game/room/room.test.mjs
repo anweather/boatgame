@@ -226,7 +226,7 @@ describe('the room', { concurrency: 6 }, () => {
   test('without a code in the address there is no room; with one it is read, small letters too', o, async () => {
     assert.equal(await paged('ours').window.claude.use('room'), null);
     assert.equal(paged('ours').window.partyLine.state, 'alone');
-    for (const [pathname, party] of [['/p/K7QM4X', 'K7QM4X'], ['/p/k7qm4x/', 'K7QM4X'], ['/p/K7QM4O', null], ['/p/', null], ['/walk', null]]) assert.equal(paged('ours', { location: { pathname } }).window.partyLine.party, party, pathname);
+    for (const [pathname, party] of [['/p/K7QM4X', 'K7QM4X'], ['/p/k7qm4x/', 'K7QM4X'], ['/boat/p/K7QM4X', 'K7QM4X'], ['/p/K7QM4O', null], ['/p/', null], ['/walk', null]]) assert.equal(paged('ours', { location: { pathname } }).window.partyLine.party, party, pathname);
   });
 
   test('the made page may hold it: none of the words its test looks for', () => assert.ok(!/standin\b|BroadcastChannel/.test(readFileSync(new URL('room.js', import.meta.url), 'utf8'))));

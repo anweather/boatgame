@@ -30,7 +30,7 @@ class Line {
 export class RoomServer {
   constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now() } = {}) {
     const all = { ...Limits, ...limits };
-    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, lines: new Set(), addresses: new Addresses(all.perAddress), counted: {} });
+    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), counted: {} });
     this.parties = new Parties({ limits: all, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why) });
     this.sockets = new WebSocketServer({ noServer: true, maxPayload: all.message, perMessageDeflate: false, clientTracking: false });
     this.http = createServer({ maxHeaderSize: 8192, headersTimeout: 5000, requestTimeout: 5000, keepAliveTimeout: 5000, connectionsCheckingInterval: 2000 }, (q, r) => this.asked(q, r));
@@ -48,6 +48,7 @@ export class RoomServer {
   async closes() {
     clearInterval(this.looking);
     clearInterval(this.counting);
+    clearTimeout(this.paying);
     this.http.close();
     for (const l of this.lines) l.socket.close(1012);
     for (let i = 0; i < 20 && this.lines.size; i++) await new Promise((r) => setTimeout(r, 25));
@@ -80,7 +81,7 @@ export class RoomServer {
     const party = this.parties.makes(now);
     if (!party) return this.counts('refusedParties'), answers(503);
     this.counts('made');
-    return answers(201, JSON.stringify({ party: party.code }));
+    return answers(201, JSON.stringify({ code: party.code }));
   }
 
   upgrades(request, socket, head) {
@@ -107,6 +108,7 @@ export class RoomServer {
     socket.on('error', () => this.counts('broken'));
     socket.on('close', (code) => {
       this.lines.delete(line);
+      this.owing.delete(line);
       address.open--;
       clearTimeout(line.timer);
       line.waits.clear();
@@ -140,6 +142,7 @@ export class RoomServer {
     if (line.done) return;
     this.isThere(line);
     this.counts('heard');
+    this.counts('bytes', data.length);
     let word = null;
     try {
       word = binary ? null : JSON.parse(data.toString());
@@ -221,21 +224,32 @@ export class RoomServer {
 
   tell(line, word, seat = null, room = '') {
     if (!line || line.done) return;
-    const { bufferedAmount } = line.socket;
-    if (bufferedAmount > this.limits.drowned) return this.counts('drowned'), line.socket.terminate();
-    if (seat && bufferedAmount > this.limits.waiting) return void line.owed.set(`${room} ${seat.peer}`, { seat, room });
+    if (seat) return this.owes(line, seat, room);
+    if (line.socket.bufferedAmount > this.limits.drowned) return this.counts('drowned'), line.socket.terminate();
     this.counts('told');
     line.socket.send(word);
   }
 
-  pays(line) {
-    const owed = [...line.owed.values()];
-    line.owed.clear();
-    for (const { seat, room } of owed) if (seat.rooms.has(room) && !seat.silent) this.tell(line, this.parties.wordOf(seat, room), seat, room);
+  owes(line, seat, room) {
+    line.owed.set(`${room} ${seat.peer}`, { seat, room });
+    this.owing.add(line);
+    this.paying ??= setTimeout(() => this.pays(), this.limits.gathers);
+  }
+
+  pays() {
+    this.paying = null;
+    for (const line of this.owing) {
+      if (line.socket.bufferedAmount > this.limits.waiting) continue;
+      this.owing.delete(line);
+      const words = [...line.owed.values()].filter(({ seat, room }) => seat.rooms.has(room) && !seat.silent).map(({ seat, room }) => this.parties.wordOf(seat, room));
+      line.owed.clear();
+      if (words.length) this.tell(line, words.length > 1 ? `[${words.join(',')}]` : words[0]);
+    }
+    if (this.owing.size) this.paying = setTimeout(() => this.pays(), this.limits.gathers);
   }
 
   looks() {
-    const now = this.clock(), { hello, beat, quiet, dead, waiting } = this.limits;
+    const now = this.clock(), { hello, beat, quiet, dead } = this.limits;
     for (const line of this.lines) {
       const still = now - line.heard;
       if (still >= dead || (!line.seat && now - line.came >= hello)) {
@@ -251,7 +265,6 @@ export class RoomServer {
         line.beaten = now;
         this.tell(line, '{"t":"beat"}');
       }
-      if (line.owed.size && line.socket.bufferedAmount <= waiting) this.pays(line);
     }
     this.parties.looks(now);
     this.addresses.forgets(now);

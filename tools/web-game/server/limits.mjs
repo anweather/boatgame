@@ -7,7 +7,7 @@ export const Limits = {
   states: { most: 30, each: 30 }, bytes: { most: 80000, each: 40000 }, asks: { most: 12, each: 2 }, excess: { most: 300, each: 10 },
   perAddress: { connections: 40, comes: { most: 60, each: 1 }, makes: { most: 20, each: 20 / 3600 } }, missCosts: 20, floodCosts: 20,
   hello: 5 * second, beat: 15 * second, quiet: 2 * second, silent: 4.5 * second, dead: 15 * second,
-  waiting: 16 * 1024, drowned: 512 * 1024, look: 250,
+  gathers: 30, waiting: 16 * 1024, drowned: 512 * 1024, look: 250,
 };
 
 export class Bucket {

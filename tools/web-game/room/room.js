@@ -1,8 +1,8 @@
-// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make() }. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused'.
+// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make() }. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused'.
 (() => {
   const Gap = 40, Quiet = 4000, Patience = 4000, Behind = 8192, Most = 4096, Lobby = 'lobby';
-  const given = window.partyLine ?? {}, signs = /^[34679CDFHJKMNPQRTVWXY]{6}$/, found = (given.party ?? /\/p\/([^/]+)\/?$/.exec(location.pathname)?.[1] ?? '').toUpperCase();
-  const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/room`, makeAt = given.make ?? '/party';
+  const given = window.partyLine ?? {}, signs = /^[34679CDFHJKMNPQRTVWXY]{6}$/, [, base = '/', written = ''] = /^(.*\/)p\/([^/]+)\/?$/.exec(location.pathname) ?? [], found = (given.party ?? written).toUpperCase();
+  const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, makeAt = given.make ?? `${base}party`;
   const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone' }, wrong = (code, text) => Object.assign(new Error(text), { code });
   const rooms = new Map(), dirty = new Set(), hearsState = new Set();
   let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false;
@@ -88,6 +88,7 @@
   const hears = (word) => {
     heard = performance.now();
     asked = 0;
+    if (Array.isArray(word)) return word.forEach(hears);
     if (word.t === 'hi') {
       peer = word.peer;
       tries = 0;
@@ -243,7 +244,7 @@
     make: async () => {
       const r = await fetch(makeAt, { method: 'POST' });
       if (r.status !== 201) throw wrong(r.status === 403 ? 'not_permitted' : 'busy', `no party: ${r.status}`);
-      return (await r.json()).party;
+      return (await r.json()).code;
     },
   };
 })();
