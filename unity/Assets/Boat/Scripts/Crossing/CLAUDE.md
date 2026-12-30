@@ -6,7 +6,7 @@
   (`../Goals/`: `ShoreSigns`, `HalfWay`, `KnownShores`), not the whales (`../Life/Whales/`).
 - **Faces:** it fills `KnownHere` (the talk's), `ViewSeats`, `ShoresKept`, `Shared.ShoresTold` and `ShoreDone` (the world's). Named by none.
   **May reference:** its `.asmdef`, held to `tools/work/modules.txt` by the lint.
-- **Shaders:** `Shaders/ShoreSign.shader`, `SeaRock.shader`, `SeaRockFoam.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
+- **Shaders:** `Shaders/ShoreSign.shader`, `SeaRock.shader`, `SeaRockFoam.shader`, `SeaGull.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
   `KnownShoresTests`), the words' in `core/Tests.Islandmaker/` (`TalesTests`, `TalkRoundTests`), the arm's in `HomesAliveTests`. **Scene part:**
   `Editor/CrossingPart.cs`, an object that holds the signs' shader: the scene must be laid again once.
 - **Prove a change:** `dotnet test core/Tests.Crossing`, the lint, `node tools/check/unity-compile.mjs --shaders ShoreSign`, and the pictures:
@@ -41,8 +41,13 @@
    **The rocks** (`Rocks/`; `docs/research/looks/rocks-at-sea/`): `SeaRockOf` says which stands at a place (its form, its sea's stone, its name), `SeaRockForms` the thirteen outlines as flat-sided stones, `SeaStones` the one stone of a sea,
    `SeaRockBody` breaks them in beds and joints for the cliffs' `RockSkin`, `SeaRockMade` makes three finenesses, `SeaRockFoot` the map of the foot, `SeaRockFoam` the white water's sheet, `SeaRockDrawn` draws them (`Resources/Sea rock.mat`, `Sea rock foam.mat`).
    The sheet's corners are carried by `SeaDisplace`, so it lies on the drawn sea: `_RockLies` is measured from the sea's own object, not the scene. A thinner neck than twice `shape.core` breaks through: `NoneLosesItsHeadToABrokenNeck` holds it.
-   Seals, masts and fishers wear the rocks' shader (`SeaThings`), for the sky's light along their edge. `FisherAtNight`: out from dusk to dawn, answers a raised hand. A tall rock's name is said with the way (`KnownHere.Board.Passes`).
-   Pictures: `tools/sea-bench/crossing.mjs`, `laid: "sea:x:z:turn:form:stone:seed"`, `sealsea:`, `mastsea:`, `fisher:`. Tests: `SeaRocksTests`.
+   The arch is one mass with an `ArchHollow` cut through it, smooth near the hollow; every form's top metre or so belongs to one bed (`SeaRockBody`, `LidDeep`), or thin slabs lie on it like lids. Close by the stone has the cliffs' own middle size (`RockMiddle.hlsl`).
+   **The shelf's sign** (`_RockTide.w`, form `Shelf` alone): the swell heaps up over it and breaks, the water beside it is pale, nine gulls stand on it (`SeaBirds.Standing`) and go up as a boat comes. The sheet has three finenesses (`SeaRockFoam.Sheets`) and sums only waves its corners can carry
+   (`Carried` in the shader); count them with `sea-on-the-way white <world>`.
+   **The gulls** of rocks and masts are `GullShape` by `Resources/Sea gull.mat` (instancing kept in the file), when the switch is on; else the plain ones of `BirdShape`.
+   Seals, masts and boats wear the rocks' shader (`SeaThings`), for the sky's light along their edge. **The fisher** (`FisherAtNight` the rule, `FisherDrawn` in the game, `../Boats/Seated/` the body): one of the game's people, out from dusk to dawn, turns to a crew within 70 m, answers a raised hand
+   or a voice (`Shared.SeaLion.loud`, the one place a voice's loudness is handed on). Their file `Resources/Sea fisher.bytes` is made again after a change to `Assets/Boat/People`: `sea-on-the-way fisher <the repository>`. A tall rock's name is said with the way (`KnownHere.Board.Passes`).
+   Pictures: `tools/sea-bench/crossing.mjs`, `laid: "sea:x:z:turn:form:stone:seed"`, `sealsea:`, `mastsea:`, `fisher:...:seed:seconds since hailed`; the second round's list: `docs/research/looks/rocks-at-sea/second/views.mjs`. Tests: `SeaRocksTests`.
    Tests: `SeaOnTheWayTests`; the count of every passage: `core/Experiments/SeaOnTheWay`.
 
 ## Finding the way (`Way/`, #129, briefs 535 and 536)

@@ -39,6 +39,12 @@ public static class FisherPacked
         };
         foreach (string move in new[] { "Stand", "Hark" }) parts[SeaFolk.MoveMark + move] = File.ReadAllBytes(Path.Combine(people, "Moves", move + ".bytes"));
         File.WriteAllBytes(into, Packed(parts));
+        var folk = new SeaFolk(File.ReadAllBytes(into));
+        foreach (bool near in new[] { true, false })
+        {
+            var body = new FisherBody(folk, 7, near);
+            Console.WriteLine($"a body {(near ? "near" : "far")}: {body.tris.Length / 3} triangles, {body.Corners} corners");
+        }
         Console.WriteLine($"{into}: {new FileInfo(into).Length} bytes, {new SeaFolk(File.ReadAllBytes(into)).rows.All.Count} people");
     }
 }

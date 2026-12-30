@@ -1,90 +1,68 @@
-# Rocks at sea worth steering for, and a light by night
+# Rocks at sea, second round, and a real fisher
 
-Brief 575, 30 December 2026, branch `feature/rocks-at-sea`, on `feature/the-sea-on-the-way`. Everything is behind `-sea-on-the-way`, off. **No Unity was here.** The pictures are the sea bench's, with the game's own shaders;
-nobody has seen a rock in the game, and no frame is measured.
+Brief 583, 30 December 2026, branch `feature/rocks-at-sea-second`, on `feature/rocks-at-sea`. Everything is behind `-sea-on-the-way`, off. The first round's report is [first-round.md](first-round.md).
+**No Unity was here.** The pictures are the sea bench's, with the game's own shaders; nobody has seen this in the game, and no frame is measured.
 
-**In short.** The dark lids are gone. A rock is now one of twelve forms in broken stone, and all the rocks of one sea are of one stone. White water rises and falls round each foot, and its surf is heard from about 560 m. By night a
-fisher lies at anchor with a lamp and answers a raised hand. A crew on its feet now has **4.5 minutes at worst** with nothing near, where it had 8.0.
+**In short.** The arch is one mass of rock the sea has cut through. Close by, the stone has cracks and grain and no lids on top. The low shelf now shows from 190 m: the swell heaps up over it and breaks white, and gulls stand on it.
+The fisher is one of the game's people, turns to a crew that comes near, and answers a voice as well as a raised hand.
 
-- Beside the last round: [noon](1-rocks-noon.jpg), [dusk](2-rocks-dusk.jpg), [night](3-rocks-night.jpg); seals, mast and fisher at [dusk](4-seals-mast-fisher-dusk.jpg) and by [night](5-seals-mast-fisher-night.jpg).
-- [The arch](6-the-arch.jpg), [all twelve outlines](7-twelve-outlines.jpg), [six seconds of swell at the foot](8-the-swell-at-the-foot.jpg), [the rounds](9-rounds.jpg).
-- Every passage, minute by minute: [world 1](strips/world-1.txt), [2](strips/world-2.txt), [3](strips/world-3.txt).
+## Before beside after
 
-## 1. The rocks
+Each picture is 1920x1080, two side by side.
 
 | | |
 |---|---|
-| Forms | leaning stack, broken tooth, shelf, arch, slab with a bush, needles, anvil, stair, split loaf, fin, saddle, pile; and a lower, smoother one for seals |
-| Height | about 1 m (the shelf) to 12 m (the stack). The four tall forms are rare |
-| Stone | chalk, red sandstone, basalt or granite, one for waters some 15 km across, fixed by the seed |
-| How it is broken | in beds and cracks by the cliffs' own skin code (`RockSkin`), not `BrokenCliffs` itself, which needs an island's height map and can make no arch |
-| At the water | a black line, pale barnacles, mussels, hanging weed; wet up to where the last swell stood, with white threads running off |
-| White water | a sheet carried by the same waves the sea is drawn with; it stands up where a swell strikes and covers the shelf as the swell runs over |
-| The arch | 8.4 m wide and 6.6 m high as laid out; a test holds a clear way 5.2 m wide and 5.6 m high through it |
+| The arch | [30 m, noon](second/1-arch-30-noon.jpg), [110 m, noon](second/2-arch-110-noon.jpg), [30 m, dusk](second/3-arch-30-dusk.jpg), [110 m, dusk](second/4-arch-110-dusk.jpg) |
+| Four rocks, their stone some 10 m off | [sandstone](second/5-tooth-sandstone.jpg), [granite](second/6-loaf-granite.jpg), [basalt](second/7-anvil-basalt.jpg), [chalk](second/8-stair-chalk.jpg) |
+| The shelf | [190 m](second/9-shelf-190.jpg), [60 m](second/10-shelf-60.jpg), [60 m by night](second/11-shelf-60-night.jpg), [190 m through the swell and in a near calm](second/16-shelf-through-the-swell.jpg) |
+| The fisher at 15 m | [by day](second/12-fisher-day.jpg), [by night](second/13-fisher-night.jpg), [answering a hail](second/14-fisher-answers.jpg) |
+| The birds | [over a rock at 30 m](second/15-birds.jpg) |
 
-Every rock has its own seed, so no two are the same, and the same one stands on the same way each time.
+The pictures at 110 m, of the shelf and of the fisher are through a lens of 36 degrees; the others, and the shelf through the swell, are at the game's 60. The fisher by day is for the eye only: in the game the boat is out from dusk to dawn.
 
-**Names.** The tall ones have one: the Old Woman, the Two Sisters, the Stone Sail, the Door with No House. Whoever tells a crew the way to a shore adds one sentence: "Keep the Two Sisters on your left hand." Of the nine shores nearest
-home, 2, 5 and 4 have such a rock on the way in worlds 1 to 3. Nothing is written on the screen.
+## What was asked, and what came of it
 
-## 2. By night
+1. **The arch.** Thick shoulders, a round underside, one leg at least 1.4 times as wide as the other, and beds that run from leg to roof. It is 11 to 13 m high, 9.6 to 11.5 before. The clear way of 5.2 by 5.6 m is kept and its test passes. **No photograph was looked at:** Wikimedia Commons refused both searches as too busy, so I shaped it from what I know of sea arches. I would have looked for free pictures of natural sea arches in bedded sandstone.
+2. **Close by.** The top metre or so of a rock now belongs to one bed, so no thin slab lies on it. The stone has the good cliffs' own cracks, chips and fine grain. The wet edge is sharper, and the notch at the water is shallower.
+3. **The shelf's sign.** The swell heaps up to about a metre and a half and breaks, spray stands to 2.7 m, the water beside it is pale, and nine gulls stand on it. They fly up as a boat comes within 46 to 24 m, and come back. By night the broken water glows blue, and its surf is heard as before.
+4. **The fisher.** The game's own fisher figure, three people by the seed, in a straw hat, with a line over the side and a lamp on a staff. The head and chest turn to a crew within 70 m. A hail is a raised hand within 170 m, a voice within 70 m or a shout within 140 m. The answer is a call, and the staff lifted twice.
+5. **The birds.** The white darts were the bench's stand-ins, not the game's. The game drew a plain bird of 26 flat triangles, also poor close by, so I made a gull: a round body, arched wings with black tips, a lean into its turns, and legs to stand on. The bench now draws that same gull. The gulls over a shoal of fish wear it too.
+6. **The white water.** Counted for an average rock at wind 2.6, as waves summed for all its corners:
 
-| | Heard or seen from | |
-|---|---|---|
-| Surf on a rock | about 560 m by day, 650 m by night | worked out against the game's own sea sounds, not listened to |
-| A bird on its rock | about 480 m | one rock in each group |
-| The surf's blue glow | clear at 110 m | the sea's own light |
-| A fisher's lamp | to 2,600 m, full from 1,900 m | out from dusk to dawn. A raised hand within 170 m gets a call and the lamp lifted twice |
+| Distance | Before | Now | Height of the waves left out |
+|---|---|---|---|
+| 30 m | 38,000 | 31,000 | 2 cm |
+| 110 m | 38,000 | 9,000 | 2 cm |
+| 190 m | 38,000 | 7,000 | 4 cm |
+| 400 m | 38,000 | 2,000 | 9 cm |
+| 800 m | 38,000 | 1,000 | 18 cm |
 
-**The fire on a shore** I did not make: the game has it. With `-dark-nights`, home's great lamp is seen from 5.8 km. It is counted apart below.
+Each wave costs less too, for the slopes are no longer worked out. Close by little is saved.
 
-Minutes with nothing near, the longest stretch of each of the same 59 passages:
+## Cost
 
-| On one's feet | middle one | worst | over three minutes | over five |
-|---|---|---|---|---|
-| Before any order | 7.8 | 20.5 | 55 | |
-| Last round | 4.3 | 8.0 | 43 | |
-| Now, by what is heard alone | 3.5 | 7.8 | 36 | 13 |
-| **Now, with the fishers' lamps** | **1.8** | **4.5** | **16** | **0** |
-| And with home's great lamp | 1.5 | 4.5 | 14 | 0 |
+- The fullest place within 1,500 m: 21, 17 and 25 draws in worlds 1 to 3 (21, 17 and 22 last round), 8,300, 9,100 and 22,600 triangles (10,900, 11,900 and 18,800). World 3 has a fisher there. Birds, shadows and the sea are not counted.
+- The fisher is 7,500 triangles within 60 m and 1,900 past it. A moment takes 1.2 ms near and 0.3 ms far, on a worker, measured here in .NET; Unity's Mono will be slower. The game's thread only hands the corners to the card.
+- The stone's new detail costs more a pixel close by. **It is not counted.**
+- `Resources/Sea fisher.bytes` adds 350 KB to the build.
 
-- Seated, the worst is 1.3 minutes (2.0 last round).
-- **Part of this is a change in what I count.** A rock counts by night from 560 m, because its surf is now heard; last round only seals and masts did, from 220 m. A tall rock counts by day from 1,300 m, others from 750 m as before. A lamp counts from 1,900 m.
-- The longest stretches left are by day, in the first kilometre out from a shore.
+## Checked
 
-## 3. Seals and masts at dusk
+All 223 tests of the crossing (120 of them the rocks'), 134 of the people, 358 of the sounds, 615 of the boats, two of the island maker's that read the people's files (its other village and crowd tests ran out of time and are not judged), the lint, all 87 assemblies and the three shaders for Windows and Mac. Not tried: Unity's older shader compiler. One tools test (`doc-paths`) fails on five old links, on the last round's branch too.
 
-They take the light of the sky behind them along their edge, and seals lie on a rock high enough that their heads stand over the horizon. At 110 m two seals can be told; at 400 m only that something lies there. The mast's part over the
-horizon is as it was, for it was dark on light already.
+Two repairs on the way: the test projects' own check failed 172 times on the last round's branch because of one shared name, and passes now; the people's figures and moves are read in a way that also runs in the browser.
 
-## 4. Cost
+## Not right, worst first
 
-The fullest place of the order, within 1,500 m. This is counted from the shapes, without shadows, birds or the sea. I had no build to set it beside the fullest place of the whole game.
+1. Nobody has seen it in Unity. The heaped water and the fisher's moving body are new kinds of drawing there.
+2. Close by, the spray on the shelf can stand up as a thin single jet.
+3. The voice was tried by its rule alone, never with a microphone. The level that counts as speaking (0.12) is a guess.
+4. The rocks still narrow to a waist at the water, most of all the anvil and the tooth.
+5. The fisher is a man in all three variants, for the game has only that fisher figure. The mouth does not move with the call.
+6. The first round's sounds are still judged by numbers only.
 
-| World | Things | Draws before | after | Triangles before | after |
-|---|---|---|---|---|---|
-| 1 | 14 | 56 | 21 | 14,448 | 10,864 |
-| 2 | 15 | 36 | 17 | 12,648 | 11,870 |
-| 3 | 18 | 39 | 22 | 13,702 | 18,818 |
+## Next
 
-- A rock is 2 draws: 1,400 to 5,800 triangles close by, 80 to 560 far off, and 730 to 2,500 for its white water, drawn to 900 m.
-- Making one takes about 0.1 s on a worker, and it is kept only while near. Off, nothing is made or drawn.
-- The white water's shader works out the sea's waves at each of its corners. **That is the first thing to measure.**
+The PC sails past an arch and a shelf with `-sea-on-the-way -dark-nights`, hails the fisher by voice, and measures a frame 10 m from a rock and beside the fisher.
 
-## 5. Right, not right, next
-
-**Right:** the rocks' 79 test cases, the lint, all 87 assemblies and both shaders, by Unity's older compiler too.
-
-**Not right, worst first:**
-
-1. Nobody has seen it in Unity. The white water may sink under the sea's mesh or stand off it where the bench does not show it.
-2. **The shelf has no outline.** At 190 m it is a thread of white, at 400 m nothing. It is a danger one hears first.
-3. The fisher is a plain figure of the building kit, not one of the game's people. From a boat's length off it will look poor.
-4. A hail is a raised hand; a voice does nothing.
-5. Close by, some thin slabs lie on a rock's top like lids, and the stone is soft to look at under 30 m.
-6. The sounds are judged by numbers only.
-7. The first time a way is told, the rock's name may be missing, for it is still being looked up.
-
-**Next:** the PC sails past an arch and a shelf with `-sea-on-the-way -dark-nights`, looks at the white water from the deck and measures a frame there. Then one of the game's people for the fisher.
-
-To draw again: `tools/sea-bench/crossing.mjs`; to count: `core/Experiments/SeaOnTheWay` (`strips`, `cost`).
+To draw again: `node second/views.mjs > views.json`, then `tools/sea-bench/crossing.mjs views.json <folder>`. To count: `core/Experiments/SeaOnTheWay`, `white 1` and `cost`.

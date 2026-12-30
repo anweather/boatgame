@@ -197,6 +197,7 @@ Shader "Boat/Sea Rock Foam"
                     }
                     fresh = saturate(close * (0.22 + wash * wash * (0.4 + 0.9 * strikes)) + max(runs * 0.7, 0.4 * thin));
                 }
+                fresh *= _RockTide.w > 0.5 ? 0.22 + 0.5 * smoothstep(0.46, 0.74, torn) : 1.0;
                 clip(alpha + pale - 0.01);
                 Light light = GetMainLight();
                 half3 sky = SampleSH(float3(0.0, 1.0, 0.0));

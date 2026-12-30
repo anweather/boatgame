@@ -67,13 +67,40 @@ public static class SeaCost
                 var of = SeaRockOf.Of(world, l);
                 var rock = new SeaRockMade(of.form, of.stone, of.own);
                 (draws, tris) = (draws + 1, tris + rock.levels[SeaRockMade.LevelAt(away, rock.top)].tris.Length / 3);
-                if (away < FoamTo) (draws, tris) = (draws + 1, tris + SeaRockFoam.Sheet(rock.foot).tris.Length / 3);
+                if (away < FoamTo) (draws, tris) = (draws + 1, tris + SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away), of.form == SeaRockForm.Shelf).tris.Length / 3);
             }
             if (l.what == LaidThing.Seals && away < SealsTo) (draws, tris) = (draws + 5, tris + 1800);
             if (l.what == LaidThing.Mast) (draws, tris) = (draws + 11, tris + 1862);
-            if (l.what == LaidThing.Fisher) (draws, tris) = (draws + 2, tris + 2574);
+            if (l.what == LaidThing.Fisher) (draws, tris) = (draws + 3, tris + SeaThings.Fisher(7).tris.Length / 3 + 1900);
         }
         return (draws, tris);
+    }
+
+    public static void White(int seed)
+    {
+        foreach (float wind in new[] { 1.6f, 2.6f, 4f })
+        {
+            var weather = SeaWeather.OfWind(wind);
+            var waves = new SeaWaves();
+            waves.Bank(seed);
+            var energy = new float[SeaWaves.BankSize];
+            waves.WindSea(weather, energy);
+            waves.Set(energy, weather);
+            Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
+            SeaPublished.Waves(waves, a, b, seam);
+            foreach (float away in new[] { 30f, 110f, 190f, 400f, 800f })
+            {
+                float shortest = Mathf.Clamp(0.03f * away, 3f, 24f);
+                int summed = a.Take(waves.drawn).Count(w => w.z < 2f * Mathf.PI / shortest), was = 0, now = 0, forms = 0;
+                float left = 100f * Mathf.Sqrt(a.Take(waves.drawn).Where(w => w.z >= 2f * Mathf.PI / shortest).Sum(w => w.w * w.w * 0.5f));
+                foreach (SeaRockForm form in Enum.GetValues(typeof(SeaRockForm)))
+                {
+                    var foot = new SeaRockMade(form, SeaStone.Granite, seed).foot;
+                    (was, now, forms) = (was + SeaRockFoam.Sheet(foot).corners.Length, now + SeaRockFoam.Sheet(foot, SeaRockFoam.LevelAt(away), form == SeaRockForm.Shelf).corners.Length, forms + 1);
+                }
+                Console.WriteLine($"wind {wind:0.0}, {away:0} m: a corner summed {waves.drawn} waves, now {summed}; a rock's corners {was / forms}, now {now / forms}; waves summed a rock {was / forms * waves.drawn / 1000}k, now {now / forms * summed / 1000}k; what is left out stands {left:0.0} cm in all");
+            }
+        }
     }
 
     public static void Make(int many)

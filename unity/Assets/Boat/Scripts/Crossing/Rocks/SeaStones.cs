@@ -30,7 +30,7 @@ public static class SeaStones
 
     static readonly SeaStoneKind[] kinds =
     {
-        new(0.7f, 1.05f, 0.85f, 0.16f, 0.05f, new Vector3(0.52f, 0.5f, 0.43f), new Vector3(0.2f, 0.19f, 0.14f), new Vector3(0.78f, 0.76f, 0.69f), new Vector3(0.36f, 0.33f, 0.24f)),
+        new(0.7f, 1.05f, 0.85f, 0.16f, 0.05f, new Vector3(0.56f, 0.54f, 0.47f), new Vector3(0.32f, 0.3f, 0.24f), new Vector3(0.78f, 0.76f, 0.69f), new Vector3(0.36f, 0.33f, 0.24f)),
         new(1.15f, 1.1f, 1f, 0.3f, 0.1f, new Vector3(0.34f, 0.165f, 0.09f), new Vector3(0.12f, 0.065f, 0.045f), new Vector3(0.55f, 0.35f, 0.21f), new Vector3(0.24f, 0.085f, 0.045f)),
         new(0.95f, 0.75f, 1.1f, 0.12f, 0.2f, new Vector3(0.12f, 0.108f, 0.098f), new Vector3(0.04f, 0.038f, 0.037f), new Vector3(0.27f, 0.25f, 0.22f), new Vector3(0.15f, 0.085f, 0.055f)),
         new(1.7f, 1.35f, 0.7f, 0f, 0.28f, new Vector3(0.36f, 0.3f, 0.265f), new Vector3(0.12f, 0.11f, 0.105f), new Vector3(0.6f, 0.5f, 0.44f), new Vector3(0.36f, 0.3f, 0.265f)),

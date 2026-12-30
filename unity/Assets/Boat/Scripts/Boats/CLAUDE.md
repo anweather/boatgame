@@ -26,6 +26,11 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
 - **Gotchas:** the boats set the physics step by `GameClock.PhysicsStep` (the analyzers refuse Unity's `Time` here); code
   above that casts an `ILandBoat` back to `Boat` (`PauseMenu`, `NetSaveBoatsTest`) is fine, the boats never cast up.
 
+## Somebody seated in a dugout (`Seated/`, brief 583)
+
+- `FisherBody` lays one of the game's people (`SeaFolk`, from `Resources/Sea fisher.bytes`) on a dugout's thwart with a line over the side and a staff with a lamp, by the villages' acts, as corners in the boat's metres; `SeatedNow` is what they do at a moment. Plain sums, laid on a worker.
+  `../Crossing/` says when and draws it (the fisher at anchor, `-sea-on-the-way`). It is here and not there because this module already uses the people. Tests: `SeaRocksTests` (`core/Tests.Crossing`).
+
 ## The crew's face (R10, D22)
 
 The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `Hurry`, `Rest`, `ThirdPerson`,

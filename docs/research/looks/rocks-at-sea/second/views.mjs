@@ -17,6 +17,9 @@ const all = [
   view('shelf-60-night', night, near, shelf(60)),
   view('fisher-15-day', noon, near, 'fisher:0:15:120:0:0:7'),
   view('fisher-15-night', night, near, 'fisher:0:15:120:0:0:7'),
+  view('fisher-15-answers', night, near, 'fisher:0:15:120:0:0:7:1.85'),
+  { ...view('shelf-190-swell', noon, wide, shelf(190)), film: { from: 0, to: 6.4, every: 1.6 } },
+  { ...view('shelf-190-calm', { ...noon }, wide, shelf(190)), weather: 'wind=1', film: { from: 0, to: 3.2, every: 1.6 } },
   view('birds-30-noon', noon, wide, 'sea:0:30:0:8:3:14'),
 ];
 process.stdout.write(`${JSON.stringify(all, null, 1)}\n`);

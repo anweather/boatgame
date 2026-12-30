@@ -5,7 +5,7 @@ using UnityEngine;
 // The sheet the white water round a rock at sea is drawn on (Shaders/SeaRockFoam.shader), from the map of the rock's foot (SeaRockFoot): in three finenesses for how far off the eye is (Sheets), squares a stride apart wherever the stone is within the foam's reach, lying at rest, for the shader carries them on the sea's waves; and along the stone's edge at the water a fence of short pieces that stands up as a swell strikes, a corner's y 1 at its head and its red how far along the edge it stands. What the shaders are told of the sea at a rock (Tide): the height the waves stand at there, the height they lately reached and whether they fall.
 public static class SeaRockFoam
 {
-    public const float Stride = 1.35f, LatelyFor = 7f, MiddleFrom = 150f, FarFrom = 380f;
+    public const float Stride = 1.35f, LatelyFor = 7f, MiddleFrom = 90f, FarFrom = 380f;
     public const int CornerBytes = 16, Levels = 3;
     static readonly float[] strides = { 1f, 2f, 3.2f };
 
