@@ -1074,6 +1074,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundStones.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundTended.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HeapMarket.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HandedIn.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeAfar.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeBroken.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeClear.cs"            Module="islandmaker" />
@@ -1407,7 +1408,6 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/ForestVillagePlan.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/GiantLanding.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/GiantTown.cs"               Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HandedIn.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HulkLanding.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HulkTown.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillage.cs"         Module="islandmaker" />
