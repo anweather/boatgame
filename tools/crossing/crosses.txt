@@ -338,6 +338,7 @@ Faces/SungHere.cs
 Faces/TownHeard.cs
 Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
+Far/BesideStays.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarSightRules.cs
