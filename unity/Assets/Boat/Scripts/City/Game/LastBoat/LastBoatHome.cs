@@ -54,7 +54,17 @@ public sealed class LastBoatHome
         var moved = plan.site.middle - HomeVillageLaid.Site(island).middle;
         var houses = plan.huts.ConvertAll(h => (h.at - moved, Mathf.Max(h.wide, h.deep) * 0.6f));
         if (LeadingMarks.AtHome(island, houses) is not { } place) return null;
-        return new LastBoatWater(new LeadingLine(place.line.near + moved, place.line.far + moved), g.gap + moved, p => island.Height(p - moved), p => plan.huts.Exists(h => h.Outside(p) < 0f));
+        return new LastBoatWater(new LeadingLine(place.line.near + moved, place.line.far + moved), g.gap + moved, p => island.Height(p - moved), p => plan.huts.Exists(h => h.Outside(p) < 0f), PalmsBy(island, place.line.near, moved));
+    }
+
+    public const float PalmsWithin = 130f;
+
+    static List<BoatPalm> PalmsBy(IslandPlan island, Vector2 near, Vector2 moved)
+    {
+        var palms = new List<BoatPalm>();
+        foreach (var p in PalmGroves.Place(island, island.seed))
+            if ((island.centre + p.Foot - near).magnitude < PalmsWithin) palms.Add(new BoatPalm(island.centre + p.Foot + moved, p.LeanWay * p.lean, p.at.y, p.height, p.crown));
+        return palms;
     }
 
     Vector2? ShowsFrom(Vector2 side)

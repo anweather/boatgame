@@ -349,6 +349,7 @@ City/Game/HomeVillageRoofs.cs
 City/Game/HomeVillageSolids.cs
 City/Game/HomesTalk.cs
 City/Game/InTurns.cs
+City/Game/LastBoat/BoatPalm.cs
 City/Game/LastBoat/EveningWatch.cs
 City/Game/LastBoat/LastBoat.cs
 City/Game/LastBoat/LastBoatKept.cs

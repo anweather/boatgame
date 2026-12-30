@@ -38,7 +38,7 @@ for (const shore of [0, 1, 2]) test(`shore ${shore + 1}: one lamp keeps him wait
   await page.evaluate(() => Object.assign(lastBoat.lamps[1], { x: 17, y: -26 }));
   assert.notEqual(await goes(120), 'Ashore');
   assert.equal(await page.evaluate(() => lastBoat.rule.said.helped), false);
-  await page.evaluate(() => Object.assign(lastBoat.lamps[1], { x: 0, y: -26 }));
+  await page.evaluate(() => Object.assign(lastBoat.lamps[1], lastBoat.open()));
   assert.equal(await goes(300), 'Ashore');
   assert.deepEqual(wrong, []);
 });

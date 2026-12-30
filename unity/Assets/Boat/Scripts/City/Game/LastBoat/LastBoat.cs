@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The last boat, as a plain rule with no chance in it (-last-boat; docs/work/reviews/the-last-boat): an old man lies outside the reef in the dark and sees nothing of the shore but lamps. One lamp tells him where home is and not where the gap is, so he holds his own light up and waits. Two, one behind and above the other, are a line: he paddles sideways until they stand one over the other for him, and then comes in along it, for as long as they stand so. Where that line leads onto the reef he hears it break, waves his light, backs out and will not take that line again; a line too far to the side for him he takes for no better; where it leads through the gap he is home, and past the reef he needs no lamp. Nobody need: at daybreak he sees the gap and comes in by himself. A lamp the village carries about to show him (shows) counts only while the crew has no pair of its own, and steadies him without bringing him in, for it does not stay. Stepped by the machine that keeps the world; what he does is said by LastBoatSaid, how it looks and sounds by LastBoatSigns.
+// The last boat, as a plain rule with no chance in it (-last-boat; docs/work/reviews/the-last-boat): an old man lies outside the reef in the dark and sees nothing of the shore but lamps. One lamp tells him where home is and not where the gap is, so he holds his own light up and waits, and lets the stream carry him slowly along the reef and back, for a palm may stand before a second lamp from where he lies. Two, one behind and above the other, are a line: he paddles sideways until they stand one over the other for him, and then comes in along it, for as long as they stand so; where a palm or a brow hides one of the two for some boat's lengths he holds his course (BehindATree), but a lamp taken away sends him back. Where that line leads onto the reef he hears it break, waves his light, backs out and will not take that line again; a line too far to the side for him he takes for no better; where it leads through the gap he is home, and past the reef he needs no lamp. Nobody need: at daybreak he sees the gap and comes in by himself. A lamp the village carries about to show him (shows) counts only while the crew has no pair of its own, and steadies him without bringing him in, for it does not stay. Stepped by the machine that keeps the world; what he does is said by LastBoatSaid, how it looks and sounds by LastBoatSigns.
 public struct BoatLamp
 {
     public Vector2 at;
@@ -12,7 +12,7 @@ public struct BoatLamp
 public sealed class LastBoat
 {
     public const float Tick = 0.25f, From = 19.6f, Latest = 22f, Daybreak = 5.4f, NoticesWithin = 90f, NearFor = 3f, FirstDay = 1f;
-    public const float SeenTo = 450f, BehindBy = 6f, AboveBy = 0.08f, WidestApart = 40f, HasIt = 0.35f, Loses = 1.6f, Sure = 1.5f, Unsure = 2.5f;
+    public const float SeenTo = 450f, BehindBy = 6f, AboveBy = 0.08f, WidestApart = 40f, HasIt = 0.35f, Loses = 1.6f, Sure = 1.5f, Unsure = 2.5f, BehindATree = 12f, Glimpsed = 4f, Carried = 0.5f, CarriedAfter = 8f;
     public const float Sideways = 0.9f, Paddles = 1.3f, Backing = 0.9f, Drifts = 0.3f, DriftsTo = 12f, FarthestAside = 60f, BeginsAside = 34f, Moved = 1f;
     public const float Ahead = 12f, HearsItBreak = 9f, WavesFor = 4f, ShakesFor = 3f, AnotherLine = 2.5f, StepsOut = 5f;
 
@@ -29,6 +29,7 @@ public sealed class LastBoat
     public bool OnlyShown { get; private set; }
     public LeadingLine Pair { get; private set; }
     public int LampsSeen { get; private set; }
+    public bool UnderWayByThem => said.does is BoatDoes.Comes or BoatDoes.Breaks or BoatDoes.Backs || said.does == BoatDoes.Seeks && HasAPair && !OnlyShown;
 
     public static bool Due(LastBoatSaid said, int day) => day >= FirstDay && (said.evening == LastEvening.Not || said.evening == LastEvening.Over && !said.helped && day > said.day + 1);
 
@@ -135,7 +136,7 @@ public sealed class LastBoat
         switch (said.does)
         {
             case BoatDoes.Comes:
-                return AlongTheLine(clock, at);
+                return AlongTheLine(clock, at, lamps);
             case BoatDoes.Breaks:
                 if (clock - said.doing < WavesFor) return false;
                 BacksOut(clock, at);
@@ -162,7 +163,7 @@ public sealed class LastBoat
             oneFor += Tick;
             blindFor = LampsSeen == 0 ? blindFor + Tick : 0f;
             if (blindFor > 0f) return blindFor >= Unsure && Drifting(clock, at);
-            return (oneFor >= Sure || said.does == BoatDoes.Lost) && Holding(clock, at, lamps);
+            return (oneFor >= (said.does == BoatDoes.Seeks ? Glimpsed : Sure) || said.does == BoatDoes.Lost) && Holding(clock, at, lamps);
         }
         blindFor = oneFor = 0f;
         var row = LastBoatWater.OnRow(Pair, water, water.outside);
@@ -201,7 +202,12 @@ public sealed class LastBoat
 
     bool Holding(double clock, Vector2 at, IReadOnlyList<BoatLamp> lamps)
     {
-        if (said.does == BoatDoes.One) return false;
+        if (said.does == BoatDoes.One)
+        {
+            if (clock - said.doing < CarriedAfter || said.pace > 0f && !said.Arrived(clock)) return false;
+            Goes(water.Place(water.outside, water.Aside(at) > 0f ? -BeginsAside : BeginsAside), Carried, clock, said.Facing(clock));
+            return true;
+        }
         Stops(clock, NearestSeen(at, lamps));
         Does(BoatDoes.One, clock);
         return true;
@@ -216,17 +222,25 @@ public sealed class LastBoat
         return true;
     }
 
-    bool AlongTheLine(double clock, Vector2 at)
+    static bool Stands(Vector2 at, IReadOnlyList<BoatLamp> lamps)
+    {
+        for (int i = 0; i < lamps.Count; i++)
+            if (!lamps[i].shows && (lamps[i].at - at).magnitude < HasIt) return true;
+        return false;
+    }
+
+    bool AlongTheLine(double clock, Vector2 at, IReadOnlyList<BoatLamp> lamps)
     {
         if (water.Inside(at)) return IsInside(clock, true);
-        bool lost = !HasAPair || OnlyShown || Mathf.Abs(Apart) > Loses;
+        bool unseen = !HasAPair || OnlyShown, lost = unseen || Mathf.Abs(Apart) > Loses, hidden = unseen && LampsSeen > 0 && Stands(Pair.near, lamps) && Stands(Pair.far, lamps);
         unsureFor = lost ? unsureFor + Tick : 0f;
-        if (unsureFor >= Unsure)
+        if (unsureFor >= (hidden ? BehindATree : Unsure))
         {
             unsureFor = 0f;
             BacksOut(clock, at);
             return true;
         }
+        if (hidden) return said.Arrived(clock) && OnAlongIt(clock, at);
         if (lost) return false;
         bool strays = Mathf.Abs(Apart) > HasIt && clock - said.leg > 1.0;
         return (strays || said.Arrived(clock)) && OnAlongIt(clock, at);

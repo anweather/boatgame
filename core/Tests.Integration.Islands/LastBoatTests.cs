@@ -291,5 +291,64 @@ public class LastBoatTests
     }
 
     [Test]
+    public void ATrunkAndTheHeartOfACrownHideALampAndTheRestDoesNot()
+    {
+        var eye = new Vector2(0f, 120f);
+        var palm = new BoatPalm(new Vector2(0f, -20f), new Vector2(0f, 0f), 2f, 8f, 3f);
+        bool Hides(float x, float y, float high) => palm.Hides(new Vector2(x, y), high, eye, 0.9f);
+        Assert.IsTrue(Hides(0f, -30f, 4f), "right behind the trunk");
+        Assert.IsFalse(Hides(1.2f, -30f, 4f), "a step to the side");
+        Assert.IsFalse(Hides(0f, -10f, 4f), "before it");
+        Assert.IsTrue(Hides(0.8f, -26f, 10.4f), "behind the crown");
+        Assert.IsFalse(Hides(3.2f, -26f, 10.4f), "between the tips of the fronds");
+        Assert.IsFalse(Hides(0.8f, -26f, 6f), "under the crown");
+        var leaning = new BoatPalm(new Vector2(0f, -20f), new Vector2(4f, 0f), 2f, 8f, 3f);
+        Assert.IsFalse(leaning.Hides(new Vector2(0f, -20.5f), 6f, eye, 0.9f), "it leans out of the way");
+        Assert.IsTrue(leaning.Hides(new Vector2(3f, -21f), 6.08f, eye, 0.9f), "and into another");
+    }
+
+    [Test]
+    public void WhereATreeHidesOneOfTheTwoForALittleHeHoldsHisCourseAndALampBehindItIsNoLamp()
+    {
+        LastBoat Past(params BoatPalm[] palms) => new(new LastBoatWater(new LeadingLine(Vector2.zero, new Vector2(0f, -50f)), new Vector2(0f, 80f), Bay, null, palms));
+        var before = new Night(Past(new BoatPalm(new Vector2(0f, -30f), Vector2.zero, 3f, 6f, 2.5f)));
+        before.Goes(5f);
+        before.Goes(120f, low, behind);
+        Assert.AreEqual(BoatDoes.One, before.Said.does, "he sees one");
+        before.Goes(240f, low, Lamp(0f, -24f));
+        Assert.IsTrue(before.Said.helped, "until it stands before the tree");
+        bool hides = false;
+        var half = new Night(new LastBoat(new LastBoatWater(new LeadingLine(Vector2.zero, new Vector2(0f, -50f)), new Vector2(0f, 80f), Bay, p => hides && p.y < -25f)));
+        half.Goes(5f);
+        while (half.Said.does != BoatDoes.Comes) half.Goes(1f, low, behind);
+        half.Goes(4f, low, behind);
+        float from = half.rule.water.Seaward(half.At);
+        hides = true;
+        half.Goes(9f, low, behind);
+        Assert.AreEqual(1, half.rule.LampsSeen);
+        Assert.Less(half.rule.water.Seaward(half.At), from - 8f, "on the course he had");
+        hides = false;
+        half.Goes(200f, low, behind);
+        Assert.AreEqual((true, 1), (half.Said.helped, half.Said.tries));
+    }
+
+    [Test]
+    public void InTwentyWorldsNoPalmShutsTheGoodWay()
+    {
+        var shut = Enumerable.Range(1, 20).AsParallel().Select(w =>
+        {
+            var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(w));
+            if (LastBoatHome.WaterOf(plan) is not { } water) return w == 17 ? null : $"{w}: no good way in";
+            var eyes = Enumerable.Range(0, 30).Select(k => water.Place(water.outside - 2f * k, 0f)).ToList();
+            bool Whole(Vector2 lamp, float up) => eyes.All(eye => water.Sees(eye, lamp, water.height(lamp) + up));
+            var side = new Vector2(water.home.Seaward.y, -water.home.Seaward.x);
+            if (!Whole(water.home.near + side * LastBoatHome.LampBeside, LastBoatHome.StakeHigh)) return $"{w}: her lamp";
+            int places = Enumerable.Range(0, 75).Select(k => water.home.At(-18f - 2f * (k / 5)) + side * ((k % 5 - 2) * 0.5f)).Count(p => water.height(p) > 0.8f && !plan.huts.Exists(h => h.Outside(p) < 0.6f) && Whole(p, BoatCrew.StandsHigh));
+            return places >= 15 ? null : $"{w}: {places} places for a second lamp";
+        }).Where(s => s != null).ToList();
+        Assert.IsEmpty(shut, string.Join("; ", shut));
+    }
+
+    [Test]
     public void WhereNoGoodWayRunsHeIsNotLate() => Assert.IsNull(LastBoatHome.WaterOf(HomeVillageLaid.PlanOf(IslandPlan.Home(17))));
 }

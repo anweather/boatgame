@@ -1557,6 +1557,7 @@
     <Compile Include="$(Game)City/Game/LastBoat/LastBoatSigns.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/LastBoat/LastBoatSwitch.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/LastBoat/LastBoatVoice.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/BoatPalm.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/LastBoat/EveningWatch.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/LastBoat/LastBoatWater.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/HensKept.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />

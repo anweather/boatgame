@@ -7,7 +7,7 @@ import { turner } from '../walk-code/make.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), kept = join(root, 'docs/work/reviews/the-last-boat/play.html');
 export const Worlds = [2, 3, 6];
-export const Asked = ['LastBoat:new1,Step,Waits,said,water,Apart,HasAPair,Tick', 'LastBoatWater:new4,Place,Seaward,Aside,reef,outside,landing,Sees,Inside', 'LastBoatSaid:At,Facing,Arrived,evening,does,helped,since,doing,Out', 'LastBoatSigns:Swing,Lifted,Bright,Strokes,Calls', 'LastBoatVoice:Notes', 'LeadingLine:new2', 'UnityEngine.Vector2:x,y,new2', 'BoatLamp:at,high,shows', 'HumNote:at,seconds,pitch,loud'];
+export const Asked = ['LastBoat:new1,Step,Waits,said,water,Apart,HasAPair,Tick', 'LastBoatWater:new5,Place,Seaward,Aside,reef,outside,landing,Sees,Inside', 'LastBoatSaid:At,Facing,Arrived,evening,does,helped,since,doing,Out', 'LastBoatSigns:Swing,Lifted,Bright,Strokes,Calls', 'LastBoatVoice:Notes', 'BoatPalm:new5', 'LeadingLine:new2', 'UnityEngine.Vector2:x,y,new2', 'BoatLamp:at,high,shows', 'HumNote:at,seconds,pitch,loud'];
 const build = join(here, 'build');
 
 export function rules(to) {

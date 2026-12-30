@@ -145,6 +145,7 @@ public sealed class LastBoatInPlay
         var sky = SkyInScene.Handed.InScene;
         if (sky == null || !sky.dayByClock) return;
         bool hens = beasts?.HensOut is { Going: true } out_ && Any(f => (f - out_.foot).magnitude < HensWithin), boat = home != null && home.rule.said.Out && Any(home.Near), going = hens || boat;
+        if (boat && home.rule.UnderWayByThem) night.Stirred();
         float hour = sky.HourAt(GameClock.World);
         float held = night.Step(seconds, hour, going, Pace.Settings.DaySeconds, seconds > GameClock.Step * NightWaits.HurriedFrom);
         if (held != 0f)

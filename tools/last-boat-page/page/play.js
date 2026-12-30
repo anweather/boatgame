@@ -19,7 +19,7 @@ const housed = (p) => shore.huts.some((h) => !outside(h, p));
 
 function begins(which) {
   shore = Shores[which];
-  water = LastBoatWater$.make(LeadingLine$.make(V(0, 0), V(...shore.far)), V(...shore.gap), height, housed);
+  water = LastBoatWater$.make(LeadingLine$.make(V(0, 0), V(...shore.far)), V(...shore.gap), height, housed, shore.palms.map((p) => BoatPalm$.make(V(...p.foot), V(...p.leans), p.ground, p.high, p.crown)));
   rule = LastBoat$.make(water);
   lamps = [{ x: shore.lamp[0], y: shore.lamp[1], up: Stake, hers: true }, { x: 5, y: -6, up: Ground }];
   me = { x: 2.4, y: -7, turn: 0, tip: -0.02 };
@@ -161,12 +161,14 @@ function ground() {
   };
   for (let v = 0; v < shore.deep - 1; v++) for (let u = 0; u < shore.wide - 1; u++) { const y = shore.back + v * n; if (y < shore.gap[1] - 26) quad(shore.left + u * n, y, n); }
   for (const h of shore.huts) all.push({ hut: h, d: Math.hypot(h.at[0] - eye.x, h.at[1] - eye.y) - 1.5 });
+  for (const p of shore.palms) if ((p.foot[0] - eye.x) * sn + (p.foot[1] - eye.y) * cs > -4) all.push({ palm: p, d: Math.hypot(p.foot[0] - eye.x, p.foot[1] - eye.y) });
   for (const l of lamps) if (l !== carries) all.push({ lamp: l, d: Math.hypot(l.x - eye.x, l.y - eye.y) - 0.6 });
   all.push({ her: true, d: Math.hypot(shown.x - eye.x, shown.y - eye.y) - 0.6 });
   if (rule.said.does === 8) all.push({ boat: true, d: Math.hypot(water.landing.x - eye.x, water.landing.y - eye.y) - 1 });
   all.sort((a, b) => b.d - a.d);
   for (const q of all) {
     if (q.hut) { house(q.hut); continue; }
+    if (q.palm) { palm(q.palm); continue; }
     if (q.lamp) { stands(q.lamp); continue; }
     if (q.her) { her(); continue; }
     if (q.boat) { boat(); continue; }
@@ -183,6 +185,15 @@ function house(h) {
     poly([at(...a, -0.4), at(...b, -0.4), at(...b, 1.7), at(...a, 1.7)], c);
     if (a[1] === 1 && b[1] === 1) poly([at(-0.16, 1.01, 0), at(0.16, 1.01, 0), at(0.16, 1.01, 1.5), at(-0.16, 1.01, 1.5)], '#5b3516');
     poly([at(a[0] * 1.15, a[1] * 1.15, 1.6), at(b[0] * 1.15, b[1] * 1.15, 1.6), at(b[0] * 0.25, b[1] * 0.25, 3.7), at(a[0] * 0.25, a[1] * 0.25, 3.7)], roof);
+  }
+}
+const bends = (p, up) => [p.foot[0] + p.leans[0] * (1 - (1 - up) ** 2), p.foot[1] + p.leans[1] * (1 - (1 - up) ** 2), p.ground + p.high * up];
+function palm(p) {
+  const much = light(p.foot[0], p.foot[1], p.ground + 1) * 0.55, bark = lands(17, 17, 20, much), leaf = lands(11, 17, 18, much * 0.5), top = bends(p, 1), thick = 2 * (0.08 + 0.027 * p.high), turned = hash(p.foot[0], p.foot[1]) * 6.3;
+  for (let k = 0; k < 6; k++) bar(bends(p, k / 6), bends(p, (k + 1) / 6), thick * (1 - k / 12), bark);
+  for (let k = 0; k < 13; k++) {
+    const a = turned + k * 0.4833 * (1 + 0.05 * (k % 3)), up = 0.24 - 0.17 * (k % 3), at = (s) => [top[0] + Math.sin(a) * p.crown * s, top[1] + Math.cos(a) * p.crown * s, top[2] + p.crown * (up * s * 2 - 0.75 * s * s)], x = Math.cos(a), y = -Math.sin(a), wide = p.crown * 0.13;
+    for (let i = 0; i < 4; i++) { const s = i / 4, t = (i + 1) / 4, b = at(s), c = at(t), w = wide * (1 - s * 0.8), v = wide * (1 - t * 0.8); poly([[b[0] - x * w, b[1] - y * w, b[2] - w], b, c, [c[0] - x * v, c[1] - y * v, c[2] - v]], leaf); poly([[b[0] + x * w, b[1] + y * w, b[2] - w], b, c, [c[0] + x * v, c[1] + y * v, c[2] - v]], leaf); }
   }
 }
 function glow(x, y, z, metres, strong = 1) {
@@ -250,6 +261,8 @@ function above() {
     for (const t of shore.huts) { const [ax, ay] = across(t), q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, f]) => [px(t.at[0] + ax * a * t.wide / 2 + t.front[0] * f * t.deep / 2), py(t.at[1] + ay * a * t.wide / 2 + t.front[1] * f * t.deep / 2)]); o.fillStyle = '#120f12'; o.beginPath(); q.forEach((p, i) => i ? o.lineTo(...p) : o.moveTo(...p)); o.fill(); }
   }
   m.drawImage(shore.drawn, 0, 0);
+  m.fillStyle = 'rgba(16,30,20,.8)';
+  for (const p of shore.palms) { m.beginPath(); m.arc(px(p.foot[0] + p.leans[0]), py(p.foot[1] + p.leans[1]), p.crown * 0.6 * k, 0, 7); m.fill(); }
   const all = lit(), at = rule.said.At(world);
   if (rule.HasAPair) {
     const near = rule.Pair.near, far = rule.Pair.far, l = Math.hypot(near.x - far.x, near.y - far.y), on = 220 / l;
@@ -366,5 +379,6 @@ for (const b of document.querySelectorAll('button[data-world]')) b.addEventListe
 for (const b of document.querySelectorAll('button')) b.addEventListener('click', () => b.blur());
 begins(0);
 const passes = (seconds) => { for (const until = world + seconds; world < until;) { world += Tick; while (stepped + Tick <= world) steps(); } draws(); return Does[rule.said.does]; };
-window.lastBoat = { goes, passes, draws, begins, get rule() { return rule; }, get lamps() { return lamps; }, get me() { return me; }, does: () => Does[rule.said.does], get world() { return world; } };
+const clear = () => { const x = lamps[0].x; return { x, y: [-26, -30, -34, -22, -18, -14].find((y) => [0, 15, 30, 45].every((on) => water.Sees(water.Place(water.outside - on, x), V(x, y), height({ x, y }) + Ground))) }; };
+window.lastBoat = { open: clear, goes, passes, draws, begins, get rule() { return rule; }, get lamps() { return lamps; }, get me() { return me; }, does: () => Does[rule.said.does], get world() { return world; } };
 requestAnimationFrame(frame);

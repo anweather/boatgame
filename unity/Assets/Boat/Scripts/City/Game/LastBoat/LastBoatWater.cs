@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// The water the last boat comes home over (-last-boat), as plain sums: the good way in (home, a LeadingLine from the open sea through the gap to the low lamp's place), how far out along it the reef and his waiting place lie, where it breaks for a canoe, where he goes ashore, and whether a lamp is hidden from him by the ground or a house (its glow stands a little over the flame, so a brow just before it does not hide it). The ground's height and the houses are asked; nothing else is known of the island.
+// The water the last boat comes home over (-last-boat), as plain sums: the good way in (home, a LeadingLine from the open sea through the gap to the low lamp's place), how far out along it the reef and his waiting place lie, where it breaks for a canoe, where he goes ashore, and whether a lamp is hidden from him by the ground, a house or a palm (BoatPalm; its glow stands a little over the flame, so a brow just before it does not hide it). The ground's height and the houses are asked, the palms given; nothing else is known of the island.
 public sealed class LastBoatWater
 {
     public const float Eye = 0.9f, Breaks = 0.95f, Aground = 0.35f, OutBeyond = 45f, InsideBy = 14f, SightStep = 2f, SightFrom = 1.5f, RoofHigh = 3.4f, Glow = 0.9f;
@@ -9,13 +10,15 @@ public sealed class LastBoatWater
     public readonly float reef, outside;
     public readonly Vector2 landing;
     public readonly System.Func<Vector2, float> height;
+    public readonly IReadOnlyList<BoatPalm> palms;
     readonly System.Func<Vector2, bool> housed;
 
-    public LastBoatWater(LeadingLine home, Vector2 gap, System.Func<Vector2, float> height, System.Func<Vector2, bool> housed = null)
+    public LastBoatWater(LeadingLine home, Vector2 gap, System.Func<Vector2, float> height, System.Func<Vector2, bool> housed = null, IReadOnlyList<BoatPalm> palms = null)
     {
         this.home = home;
         this.height = height;
         this.housed = housed;
+        this.palms = palms;
         reef = Seaward(gap);
         outside = reef + OutBeyond;
         landing = home.near;
@@ -68,6 +71,8 @@ public sealed class LastBoatWater
             if (ground > ray) return false;
             if (housed != null && ground > 0f && ray < ground + RoofHigh && housed(p)) return false;
         }
+        for (int k = 0; palms != null && k < palms.Count; k++)
+            if (palms[k].Hides(lamp, lampHigh, eye, Eye)) return false;
         return true;
     }
 }

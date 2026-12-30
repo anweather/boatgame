@@ -1,4 +1,4 @@
-// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <world> boats` a line a world for the first twenty; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without, under the slow sun as the game has it.
+// The last boat's evening (-last-boat) played by every kind of crew (BoatCrew): `first-hour <world> boat` says how each went and tells three of them from moment to moment; `first-hour <first> boats <last>` a line a world; `first-hour <first> boat-seen <last>` how much of the good way in a lamp is seen from, with the palms and without; `first-hour <world> boat-at <kind> <words of the moment> <seconds after> <file>` writes one moment for the kit bench; `first-hour <world> boat-shore` the shore, the reef and the houses as numbers for the page to try the rule on (tools/last-boat-page); `first-hour <world> slow` plays the hens and the boat by people two, three and four times as slow, with the night that waits and without, under the slow sun as the game has it.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -41,7 +41,7 @@ public static class BoatEvenings
     static string Line(BoatCrew c)
     {
         var gaps = c.moments.Zip(c.moments.Skip(1), (a, b) => b - a).DefaultIfEmpty(0.0).Max();
-        return FormattableString.Invariant($"{(double.IsNaN(c.Ended) ? "not in" : $"in after {(c.Ended - c.Began) / 60.0:0.0} min")}{(c.Helped ? "" : ", by daylight")}, {c.Noes} times to the reef, {c.Turned} turned back, longest quiet {gaps:0} s, {c.Letters} letters, the night waited {c.night.Waited / 60f:0.0} min");
+        return FormattableString.Invariant($"{(double.IsNaN(c.Ended) ? "not in" : $"in after {(c.Ended - c.Began) / 60.0:0.0} min")}{(c.Helped ? "" : ", by daylight")}, {c.Noes} times to the reef, {c.Turned} turned back, longest quiet {gaps:0} s, {c.Letters} letters, the night waited {-c.night.Behind * c.Home.alive.secondsAnHour / 60f:0.0} min");
     }
 
     public static IEnumerable<string> Of(int seed)
@@ -59,12 +59,26 @@ public static class BoatEvenings
         }
     }
 
-    public static IEnumerable<string> Worlds() => Enumerable.Range(1, 20).AsParallel().AsOrdered().Select(w =>
+    public static IEnumerable<string> Worlds(int from = 1, int to = 20) => Enumerable.Range(from, to - from + 1).AsParallel().AsOrdered().Select(w =>
     {
         if (Played(w, BoatKind.Two) is not { } two) return $"{w,2} no good way in";
         var one = Played(w, BoatKind.Alone);
         var h = two.Home;
         return FormattableString.Invariant($"{w,2} reef {h.water.reef:0} m, lamp from the fire {(h.lampAt - h.alive.middle).magnitude:0} m, she shows {(h.showsAt is { } s ? $"{(s - h.lampAt).magnitude:0} m behind" : "nothing")}; two: {Line(two)}; alone: {Line(one)}");
+    });
+
+    public static IEnumerable<string> Seen(int from, int to) => Enumerable.Range(from, to - from + 1).AsParallel().AsOrdered().Select(w =>
+    {
+        var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(w));
+        if (LastBoatHome.WaterOf(plan) is not { } water) return $"{w,3} no good way in";
+        var bare = new LastBoatWater(water.home, water.Place(water.reef, 0f), water.height, p => plan.huts.Exists(h => h.Outside(p) < 0f));
+        var low = water.home.near + new Vector2(water.home.Seaward.y, -water.home.Seaward.x) * LastBoatHome.LampBeside;
+        var row = Enumerable.Range(0, (int)((LastBoatWater.OutBeyond + LastBoatWater.InsideBy) / 2f) + 1).Select(k => of(k)).ToList();
+        Vector2 of(int k) => water.Place(water.outside - 2f * k, 0f);
+        int Seen(LastBoatWater by, Vector2 lamp, float up) => row.Count(eye => by.Sees(eye, lamp, by.height(lamp) + up));
+        var places = Enumerable.Range(0, 75).Select(k => water.home.At(-18f - 2f * (k / 5)) + new Vector2(water.home.Seaward.y, -water.home.Seaward.x) * (k % 5 - 2) * 0.5f).Where(p => water.height(p) > 0.8f && !plan.huts.Exists(h => h.Outside(p) < 0.6f)).ToList();
+        string Whole(LastBoatWater by) => $"{places.Count(p => by.Sees(row[0], p, by.height(p) + BoatCrew.StandsHigh))} from where he waits, {places.Count(p => Seen(by, p, BoatCrew.StandsHigh) == row.Count)} all the way";
+        return FormattableString.Invariant($"{w,3} {water.palms.Count,3} palms near; her lamp {Seen(bare, low, LastBoatHome.StakeHigh)} and with palms {Seen(water, low, LastBoatHome.StakeHigh)} of {row.Count}; of {places.Count} places for a second lamp {Whole(bare)}; with palms {Whole(water)}");
     });
 
     public static IEnumerable<string> At(int seed, BoatKind kind, string moment, float after, string file)
@@ -122,6 +136,7 @@ public static class BoatEvenings
             var front = In(h.at + h.Front) - In(h.at);
             return $"{{\"at\":{P(In(h.at))},\"front\":{P(front)},\"wide\":{N(h.wide)},\"deep\":{N(h.deep)}}}";
         });
-        return $"{{\"world\":{seed},\"step\":{N(ShoreStep)},\"wide\":{wide},\"deep\":{deep},\"left\":{N(-ShoreWide)},\"back\":{N(-ShoreBack)},\"far\":{P(In(water.home.far))},\"gap\":[0,{N(water.reef)}],\"lamp\":{P(In(home.lampAt))},\"stands\":{P(In(home.stands))},\"shows\":{(home.showsAt is { } s ? P(In(s)) : "null")},\"fire\":{P(In(plan.site.middle))},\"huts\":[{string.Join(",", huts)}],\"heights\":[{string.Join(",", heights)}]}}";
+        var palms = water.palms.Where(p => In(p.foot) is var at && Mathf.Abs(at.x) < ShoreWide && at.y > -ShoreBack).Select(p => $"{{\"foot\":{P(In(p.foot))},\"leans\":{P(In(p.foot + p.leans) - In(p.foot))},\"ground\":{N(p.ground)},\"high\":{N(p.high)},\"crown\":{N(p.crown)}}}");
+        return $"{{\"world\":{seed},\"step\":{N(ShoreStep)},\"wide\":{wide},\"deep\":{deep},\"left\":{N(-ShoreWide)},\"back\":{N(-ShoreBack)},\"far\":{P(In(water.home.far))},\"gap\":[0,{N(water.reef)}],\"lamp\":{P(In(home.lampAt))},\"stands\":{P(In(home.stands))},\"shows\":{(home.showsAt is { } s ? P(In(s)) : "null")},\"fire\":{P(In(plan.site.middle))},\"huts\":[{string.Join(",", huts)}],\"palms\":[{string.Join(",", palms)}],\"heights\":[{string.Join(",", heights)}]}}";
     }
 }

@@ -2930,6 +2930,7 @@
     <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatSigns.cs"                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatSwitch.cs"                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatVoice.cs"                  Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LastBoat/BoatPalm.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/EveningWatch.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LastBoat/LastBoatWater.cs"                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LiveVillage.cs"                             Module="city" />

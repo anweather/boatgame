@@ -1,4 +1,4 @@
-// Scripted people who bring the last boat in (-last-boat, LastBoat), a quarter of a second at a time: they know only what they see. One takes the crew's lamp up the slope behind the old woman's, where they think the gap is (wrong by some metres), stands it down and looks; when he calls no they shift it to the other side of where his light stopped, and never quite enough. Kinds: Two, one at the low lamp who says left or right; Clumsy, who guess worse and fetch the lamp away while he is coming; Wanders, one of whom goes off; Late, one of whom comes in the middle; Alone, who runs down to look each time; Beach, who only waves a lamp by the water; Idle, who sit by the fire. Slow makes every walk and every wondering longer. What was told is read back by a friend's copy each step. How long they wonder and look on is a guess.
+// Scripted people who bring the last boat in (-last-boat, LastBoat), a quarter of a second at a time: they know only what they see, and stand a lamp where they see his light from. One takes the crew's lamp up the slope behind the old woman's, where they think the gap is (wrong by some metres), stands it down and looks; when he calls no they shift it to the other side of where his light stopped, and never quite enough. Kinds: Two, one at the low lamp who says left or right; Clumsy, who guess worse and fetch the lamp away while he is coming; Wanders, one of whom goes off; Late, one of whom comes in the middle; Alone, who runs down to look each time; Beach, who only waves a lamp by the water; Idle, who sit by the fire. Slow makes every walk and every wondering longer. What was told is read back by a friend's copy each step. How long they wonder and look on is a guess.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,7 +7,7 @@ public enum BoatKind { Two, Clumsy, Wanders, Late, Alone, Beach, Idle }
 
 public sealed class BoatCrew
 {
-    public const float Walks = 2.4f, Wonders = 18f, Talks = 4f, RunsDown = 7f, FirstWrong = 12f, WorseWrong = 24f, Corrects = 0.75f, ComesAt = 90f, HeldHigh = 1.1f, StandsHigh = 0.17f;
+    public const float Walks = 2.4f, Wonders = 18f, Talks = 4f, RunsDown = 7f, StepsAside = 5f, FirstWrong = 12f, WorseWrong = 24f, Corrects = 0.75f, ComesAt = 90f, HeldHigh = 1.1f, StandsHigh = 0.17f;
 
     readonly BoatKind kind;
     readonly float slow;
@@ -65,6 +65,7 @@ public sealed class BoatCrew
         if (kind != BoatKind.Idle) lamps.Add(new BoatLamp { at = Lamp, high = High(Lamp, carried) });
         bool told = rule.Step(now, day, home.alive.HourAt(t), fair, home.Dawn(now, t), home.Near(at), lamps);
         home.Step(now, t);
+        if (rule.UnderWayByThem) night.Stirred();
         if (told)
         {
             Friend = LastBoatSaid.Read(rule.said.Text) ?? throw new InvalidOperationException("what was told is not read: " + rule.said.Text);
@@ -107,9 +108,22 @@ public sealed class BoatCrew
         for (float b = metres; b > 10f; b -= 3f)
         {
             var p = home.lampAt - line.Seaward * b + side * aside;
-            if (!home.alive.plan.huts.Exists(h => h.Outside(p) < 0.6f) && home.water.height(p) > 0.8f) return p;
+            if (Stands(p)) return p;
         }
         return home.lampAt - line.Seaward * 10f + side * aside;
+    }
+
+    bool Stands(Vector2 p) => !home.alive.plan.huts.Exists(h => h.Outside(p) < 0.6f) && home.water.height(p) > 0.8f;
+
+    Vector2 InSight(Vector2 p)
+    {
+        var line = home.water.home;
+        var side = new Vector2(line.Seaward.y, -line.Seaward.x);
+        var his = home.rule.said.At(world);
+        for (float off = 0f; off <= StepsAside; off += 0.5f)
+            foreach (float s in new[] { 1f, -1f })
+                if (p + side * (s * off) is var q && Stands(q) && home.water.Sees(his, q, High(q, false))) return q;
+        return p;
     }
 
     float guess = float.NaN;
@@ -177,7 +191,7 @@ public sealed class BoatCrew
         if (carried && guesses > 0) { if (Goes(target)) Stands(); return; }
         if (!wants) return;
         if (guesses > 0 && !Goes(lamp)) return;
-        target = Behind(nothing ? guess : Guess(), nothing ? 22f + 6f * (guesses % 3) : 34f);
+        target = InSight(Behind(nothing ? guess : Guess(), nothing ? 22f + 6f * (guesses % 3) : 34f));
         guesses++;
         carried = true;
         bool two = kind is BoatKind.Two or BoatKind.Clumsy || kind == BoatKind.Wanders && into < 60.0 || kind == BoatKind.Late;
