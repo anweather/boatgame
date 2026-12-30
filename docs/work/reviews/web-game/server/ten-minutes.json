@@ -1,0 +1,49 @@
+{
+ "seconds": 600,
+ "parties": 50,
+ "friends": 200,
+ "rate": 10,
+ "size": 600,
+ "lateMs": {
+  "goodLines": {
+   "words": 2866427,
+   "half": 20.2,
+   "of100": 147,
+   "of1000": 184.8,
+   "worst": 383
+  },
+  "badLines": {
+   "words": 670497,
+   "half": 125.4,
+   "of100": 1731.7,
+   "of1000": 2089.2,
+   "worst": 2290.4
+  }
+ },
+ "ofOneCore": {
+  "half": 0.20199999999999999,
+  "worstFiveSeconds": 0.21600000000000003
+ },
+ "memoryMB": 84,
+ "mixed": 0,
+ "cameBackAsAnother": 0,
+ "sent": 1216801,
+ "falls": 1041,
+ "backAfterMs": {
+  "words": 442,
+  "half": 1278.8,
+  "of100": 3857.1,
+  "of1000": 4858.9,
+  "worst": 4858.9
+ },
+ "stillThere": 200,
+ "flood": {
+  "code": 4008,
+  "afterMs": 24,
+  "sent": 400
+ },
+ "serverAwayMs": 1756,
+ "serverLogLines": [
+  ""
+ ]
+}

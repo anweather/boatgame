@@ -1,0 +1,72 @@
+# The web game's room server
+
+Carries who is where between the friends of one party and keeps nothing: no disk, no accounts, no names. One package (`ws`).
+The page's side is [`../room/room.js`](../room/room.js). How to put it up and take it away: [`PUT-IT-UP.md`](PUT-IT-UP.md).
+
+```
+cd tools/web-game/server && npm ci && cd .. && node --test       # the tests, ten seconds
+PORT=8090 node server.mjs                                       # here, for pages served at the very same host and port, or:
+ORIGINS=http://127.0.0.1:8160 node server.mjs                   # for pages served elsewhere
+node trial.mjs [answer.json] --seconds 60                       # a crowd: 50 parties of 4, bad lines, a flood, a new start
+node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     # from the root: the page's own tests over the real room
+```
+
+| File | What |
+| --- | --- |
+| `limits.mjs` | every number, and the bucket they are counted with |
+| `parties.mjs` | the rules, with no socket: codes, seats, rooms, silence |
+| `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
+| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY |
+| `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
+
+## What the site does with it (610)
+
+- `POST /party` answers 201 with `{"party":"K7QM4X"}`, or 429 or 503 when there are too many; `await window.partyLine.make()` is the same.
+- `room.js` as an ordinary script once the code stands in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X`: then `/boat/room` and
+  `/boat/party` are asked, and the front takes `/boat` off). Loaded with no code it gives no room and the page is whole alone.
+- `onPeers(h, ended)` and `onConnection(h, ended)`: `ended` is called once, for good, with `{ code: 'not_permitted', message }`, the
+  message being `full`, `gone` or `refused`.
+- `window.partyLine.onState(h)`: `alone`, `coming`, `in`, `away` (it comes back by itself), and for good `full`, `gone`, `refused`.
+
+## How it goes
+
+- **A party** is six signs from `34679CDFHJKMNPQRTVWXY` (86 million), made by the server. It is gone an hour after the last has left.
+  Unknown codes are refused, but for a server's first hour: it cannot know then which parties stood before it began again.
+- **The same one again:** the page keeps a secret of 128 bits in its window's storage and shows it to the server alone. What
+  the others see is a hash of it and the party's code, so even a server that began again knows them as the same one.
+- **Beats:** every line gets one each 15 s. A line with nothing heard for 2 s is asked (a ping the browser answers by itself, also behind
+  other windows); after 4.5 s without a word the others are told; after 15 s it is closed; after 60 s the seat is free.
+  The page asks the server after 4 s without a word and takes the line for dead 4 s later, or 1.5 s after the phone wakes.
+- **Too much is dropped, then closed:** of what comes faster than allowed only the newest is kept and sent when its turn comes, so
+  the others always end with the truth; 300 dropped words close the line.
+- **Words are gathered:** what one person is owed waits up to 30 ms and goes as one message (alone or as a list). The sending is most of
+  what the server does.
+- **A slow reader** gets the newest of each friend when it has read what waits, not everything in between.
+
+## The limits, and what a player sees at each
+
+| What | How much | At it, the player sees |
+| --- | --- | --- |
+| people in a party | 8 | the ninth walks alone; the page may say the party is full |
+| a seat kept for who dropped | 60 s | back in one's place; later too, unless the party filled up |
+| a party after the last has left | 1 hour | an old link: alone; the page may say the party is over |
+| parties at once | 500 | no new party can be made: "try again later" |
+| lines at once | 1000 | friends do not appear; it goes on trying by itself |
+| what a page says of itself | 4 KB | nothing: the page's call is refused (it says about 0.3 KB) |
+| words a second, each | 30 (30 at once) | friends see them a little less smoothly |
+| bytes a second, each | 40 KB (80 at once) | the same |
+| other asks (rooms, beats), each | 2 (12 at once) | nothing |
+| words dropped before the line is closed | 300, filled by 10 a second | friends vanish, and are back after 10 s |
+| rooms at once, each | 6 | nothing: the page uses 2 |
+| lines from one address | 40 | friends do not appear; it goes on trying |
+| new lines from one address | 60, then 1 a second | the same |
+| new parties from one address | 20, then 20 an hour | "try again later" |
+| a wrong code; a flood | costs 20 new lines | three guesses, then one in 20 s |
+| no hello | 5 s | nothing |
+
+An address is an IPv4 address or the first half of an IPv6 one. Phones on one mobile network may share an address: 40 lines are five
+full parties; raise `perAddress.connections` if the log's `refusedLines` is not nought.
+
+What it cannot do: a program that is no browser can claim any origin, so the origin keeps out other sites' pages, not programs; the
+limits are for those. Whoever has the link is in. What friends say is passed on as it is, for each page to believe or not
+(`believed` in `friends.js`): the server only makes sure that it is an object, small enough and from somebody of the party.

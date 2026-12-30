@@ -1,0 +1,23 @@
+{
+ "brief": 609,
+ "branch": "feature/web-game-server",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/web-game/server/one.jpg",
+  "docs/work/reviews/web-game/server/two.jpg"
+ ],
+ "wrong": [
+  "never tried on a real phone or a real mobile network",
+  "610's step where a hand pulls a friend out of the water failed 4 times of 5 over this server; the page's own scene of it passes",
+  "for an hour after the server begins again a mistyped code opens an empty party",
+  "nobody can be put out of a party"
+ ],
+ "next": [
+  "610: why its hand in the water misses",
+  "610: words for an old link (gone)",
+  "611: a phone locked for a minute, wifi to mobile, with a friend aboard",
+  "trial.mjs on the server it is meant for, before friends are asked"
+ ],
+ "ask": null
+}
