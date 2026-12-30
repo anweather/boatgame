@@ -127,6 +127,7 @@ public static class RaftScene
         if (B("onSea")) eye.y += Height(eye.x, eye.z);
         Drops(others, eye, at, W, turn);
         Isle(others, F("isle", -1f));
+        if (B("beach")) RaftAlong.Sand(others, W);
         var plains = new List<(string look, PartsMesh.Piece piece)>();
         var sea = B("noSea") ? new PartsMesh.Piece() : Sea(eye, F("foam", 0.12f));
 

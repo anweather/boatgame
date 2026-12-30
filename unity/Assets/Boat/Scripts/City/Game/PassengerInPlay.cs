@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// Somebody of the two villages along on the crew's raft, in the sailing world (-somebody-comes, off: without it nothing here is made, loaded, told or drawn; it needs -people and the made village). The machine that decides looks five times a second at the raft, the crew's places and hands, the weather over her and what lies about (SeaSights), and PassengerVoyage makes of it what is told; that goes to the others as it changes and every few seconds besides, and is saved (PassengersKept). PassengerShown draws them on every machine. Their weight is the raft's where they sit, and while the child has the rudder alone it works her as her peg does, on whichever machine moves her. The Debug page puts each of the two aboard, wherever the raft is.
-public sealed class PassengerInPlay : MonoBehaviour
+// Somebody of the two villages along on the crew's raft, a friend's own or the ship, whichever lies there with somebody of the crew by her (Lying; not the canoe), in the sailing world (-somebody-comes, off: without it nothing here is made, loaded, told or drawn; it needs -people and the made village). The machine that decides looks five times a second at the raft, the crew's places and hands, the weather over her and what lies about (SeaSights), and PassengerVoyage makes of it what is told; that goes to the others as it changes and every few seconds besides, and is saved (PassengersKept). PassengerShown draws them on every machine. The shores home has told of come from the same face, and where they step ashore on one is found in the ground (PassengerWays.Landing) from where she lay when they left her. Their weight is the raft's where they sit, and while the child has the rudder alone it works her as her peg does, on whichever machine moves her. The Debug page puts each of the three aboard, wherever the raft is.
+public sealed partial class PassengerInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, SameLand = 450f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, SitsHigh = 0.35f;
+    public const float LooksEvery = 0.2f, TellsEvery = 3f, FindsEvery = 1f, ShoreWithin = 46f, SameLand = 450f, StormFrom = 0.12f, FoundWithin = 3.2f, Grounded = 0.9f, ChildWeighs = 23f, OldWeighs = 58f, GrownWeighs = 62f, SitsHigh = 0.35f, ShipWithin = 110f, PierWithin = 230f, ToldWithin = 320f, AshoreWithin = 90f, Same = 2f, PalmsWithin = 1.9f;
     public const int Rows = 718;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -18,7 +18,9 @@ public sealed class PassengerInPlay : MonoBehaviour
     PassengerVoyage rule;
     NearPeople near;
     PassengerShown shown;
-    Boat raft;
+    Boat raft, weighed;
+    (long goal, string want, Vector2 lay) landed;
+    bool lands;
     string arrived;
     float nextLook, nextTell, nextFind, lastReal, lastSpeed;
     double lastWorld;
@@ -39,6 +41,7 @@ public sealed class PassengerInPlay : MonoBehaviour
         {
             if (along == null || !Shared.Keeper || CityBoats.Raft == null) return;
             add("The child of the near village sits on the raft, bound for home", () => along.Puts(PassengerWords.Keo));
+            add("Home's weaver sits on the raft, bound for a shore home has told of", () => along.Puts(PassengerWords.Weaver));
             add("Home's old net-mender sits on the raft, bound for the near village", () => along.Puts(PassengerWords.NetMender));
         });
     }
@@ -48,7 +51,7 @@ public sealed class PassengerInPlay : MonoBehaviour
     void OnDestroy()
     {
         if (Shared.Along.told == Hears) Shared.Along.told = null;
-        if (raft != null) raft.Passengers.Clear();
+        if (weighed != null) weighed.Passengers.Clear();
     }
 
     void Hears(string text) => arrived = text;
@@ -61,9 +64,27 @@ public sealed class PassengerInPlay : MonoBehaviour
         (one.at, one.since, one.voyages) = (PassengerIs.Aboard, GameClock.World, 1);
         if (who != PassengerWords.Keo) told.all[PassengerWords.Keo].voyages = 1;
         told.seat = PassengerSeats.Free(Taken(CityBoats.Raft));
+        told.boat = CityBoats.Raft.name;
+        if (who == PassengerWords.Weaver && !Bound(told)) return;
         told.doesSince = GameClock.World;
         Begins(told);
         Debug.Log("ALONG set by the Debug page: " + PassengerWords.Names[who]);
+    }
+
+    bool Bound(PassengerTold told)
+    {
+        seen.told.Clear();
+        SeaSights.Here.told?.Invoke(seen.told);
+        int k = seen.told.FindIndex(x => !x.walked);
+        if (k < 0)
+        {
+            Debug.Log("ALONG nobody has told the crew of a shore yet");
+            return false;
+        }
+        var to = seen.told[k];
+        var wants = PassengerWants.Of(to.land);
+        (told.goal, told.goalAt, told.goalHalf, told.want) = (to.key, to.at, to.half, (wants.Count > 0 ? wants : PassengerWants.Of(PassengerWants.AnyLand))[0].name);
+        return true;
     }
 
     void Begins(PassengerTold told)
@@ -100,7 +121,8 @@ public sealed class PassengerInPlay : MonoBehaviour
 
     void Scene()
     {
-        raft = CityBoats.Raft;
+        raft = Lying();
+        scene.railed = raft != null && raft == CityBoats.Ship;
         scene.raft = raft != null ? new ShipNow { there = true, at = raft.transform.position, turn = raft.transform.rotation } : default;
         scene.sea = theSea.Here ? raft != null ? theSea.HeightAt(raft.transform.position) : theSea.Level : 0f;
         scene.inScene = World.InScene;
@@ -109,6 +131,11 @@ public sealed class PassengerInPlay : MonoBehaviour
         if (raft != null && Tiller(raft) is { } tiller) scene.rudder = raft.transform.InverseTransformPoint(tiller);
         if (scene.villages[PassengerShores.Home] is HomeVillageAlive home) scene.asks[PassengerShores.Home] = PassengerPlaces.AsksAt(PassengerShores.Home, home.plan, null, default);
         if (scene.villages[PassengerShores.Near] is NearVillageAlive isle) scene.asks[PassengerShores.Near] = PassengerPlaces.AsksAt(PassengerShores.Near, null, isle.Plan, isle.Isle);
+        scene.gangway = scene.railed && scene.villages[PassengerShores.Home] is HomeVillageAlive village ? UpThePier(village) : null;
+        ToldLand();
+        int asker = Told.OnTheirWay;
+        PassengersKept.Now.hands.asks = asker >= 0 && Told.all[asker].at == PassengerIs.Asks ? Flat(scene.asks[Told.all[asker].shore]) : null;
+        scene.hauls = Told.hauledBy != PassengerTold.Nobody ? Palms(Told.hauledBy) : null;
     }
 
     static Vector3? Tiller(Boat boat)
@@ -129,7 +156,7 @@ public sealed class PassengerInPlay : MonoBehaviour
             if (Crews.Alive(c)) taken.Add((Flat(c.Place), 0.3f));
         foreach (var x in boat.Cargo)
             if (x != null) taken.Add((Flat(boat.transform.InverseTransformPoint(x.transform.position)), 0.28f));
-        if (RaftSteps.On) taken.AddRange(PassengerSeats.OfTheRaftMade);
+        if (RaftSteps.On && boat.IsTheRaft) taken.AddRange(PassengerSeats.OfTheRaftMade);
         return taken;
     }
 
@@ -169,10 +196,14 @@ public sealed class PassengerInPlay : MonoBehaviour
         seen.world = world;
         seen.hour = RaftsHour(world);
         seen.day = (int)TalkSettings.Default.Day(world, World.HomeCentre);
-        seen.raft = raft != null;
+        (seen.raft, seen.railed, seen.boat) = (raft != null, scene.railed, raft != null ? raft.name : "");
+        seen.told.Clear();
+        SeaSights.Here.told?.Invoke(seen.told);
+        seen.carriesFor = CarriesFor();
         PutTheShores();
         if (raft != null) SeeTheRaft(passed);
         SeeTheCrew();
+        PutTheToldShore();
         seen.sights.Clear();
         if (raft != null) SeaSights.Here.near?.Invoke(seen.at, world, seen.sights);
         PassengerPlaces.Metres(seen, Told, scene);
@@ -182,17 +213,17 @@ public sealed class PassengerInPlay : MonoBehaviour
     {
         int seed = Islands.Instance.seed;
         var home = IslandPlan.Home(seed);
-        for (int k = 0; k < scene.asks.Length; k++)
+        for (int k = 0; k < PassengerShores.Told; k++)
             seen.asks[k] = scene.villages[k] != null ? World.Of(Flat(scene.asks[k])) : k == PassengerShores.Home ? home.DockHead : IslandPlan.NearIsle(seed)?.centre ?? home.DockHead;
         seen.atShore = PassengerShores.Nowhere;
         if (raft == null) return;
         var at = Flat(raft.transform.position);
         bool shallow = Islands.Instance.HeightAt(at) > (theSea.Here ? theSea.Level : 0f) - Grounded, meant = false;
-        for (int k = 0; k < scene.asks.Length; k++)
+        for (int k = 0; k < PassengerShores.Told; k++)
         {
             float far = scene.villages[k] != null ? (at - Flat(scene.asks[k])).magnitude : World.Distance(World.Of(at), seen.asks[k]);
             meant |= far < SameLand * 2f;
-            if (scene.villages[k] != null && far < (shallow ? SameLand : ShoreWithin)) seen.atShore = k;
+            if (scene.villages[k] != null && far < (scene.railed ? LiesWithin(raft) : shallow ? SameLand : ShoreWithin)) seen.atShore = k;
         }
         seen.otherLand = shallow && !meant;
     }
@@ -212,7 +243,7 @@ public sealed class PassengerInPlay : MonoBehaviour
         seen.rain = theSky.Here ? theSky.WeatherAt(at).Rain : 0f;
         seen.storm = theSky.Here && theSky.HasStorms && theSky.StormAt(at) > StormFrom;
         seen.seesTo = theSky.Here ? theSky.InScene.SeeHere : float.PositiveInfinity;
-        seen.seat = PassengerSeats.Free(Taken(raft));
+        seen.seat = scene.railed ? PassengerSeats.FreeOnTheShip(Taken(raft)) : PassengerSeats.Free(Taken(raft));
     }
 
     void SeeTheCrew()
@@ -253,12 +284,14 @@ public sealed class PassengerInPlay : MonoBehaviour
 
     void Weighs()
     {
-        if (raft == null) return;
+        if (weighed != null && weighed != CityBoats.Ship) weighed.Passengers.Clear();
+        weighed = raft;
+        if (raft == null || scene.railed) return;
         raft.Passengers.Clear();
         int who = Told.Along;
         if (who < 0 || Told.all[who].at != PassengerIs.Aboard) return;
         var on = Told.does is PassengerDoes.AtTheRudder or PassengerDoes.Steers ? PassengerSeats.ByTheRudder : Told.seat;
-        raft.Passengers.Add((who == PassengerWords.Keo ? ChildWeighs : OldWeighs, new Vector3(on.x, SitsHigh, on.y)));
+        raft.Passengers.Add((who switch { PassengerWords.Keo => ChildWeighs, PassengerWords.NetMender => OldWeighs, _ => GrownWeighs }, new Vector3(on.x, SitsHigh, on.y)));
     }
 
     void FixedUpdate()
@@ -266,7 +299,7 @@ public sealed class PassengerInPlay : MonoBehaviour
         using var cost = Cost.Of("PassengerInPlay.FixedUpdate");
         if (raft == null) return;
         int who = Told.Along;
-        bool has = who >= 0 && Told.all[who].at == PassengerIs.Aboard && Told.does == PassengerDoes.Steers && !raft.remote && !raft.Helm.Pegged;
+        bool has = who >= 0 && !scene.railed && Told.all[who].at == PassengerIs.Aboard && Told.does == PassengerDoes.Steers && !raft.remote && !raft.Helm.Pegged;
         foreach (var c in raft.Crew) has &= !(Crews.Alive(c) && c.HasTiller);
         if (!has)
         {

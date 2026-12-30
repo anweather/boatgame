@@ -1,10 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the machine that decides sees of the crew, the raft and the sea a few times a second, for whoever sails along (PassengerVoyage): plain numbers, so that a test or a program that walks a passage can hand over the same. Places on the raft are in her own frame (x to starboard, z to the bow), everything else in the world's metres. asks is where somebody stands who wants to come, at each of the two shores; atShore the one the raft lies at, near enough to step on or off, else Nowhere, and otherLand that she lies at a land nobody meant; lashed, that her rudder is. comesFrom, toTheRaft and toTheirs are the metres from where they were to that place, from there to her side, and from her to whoever they came for.
+// What the machine that decides sees of the crew, the raft and the sea a few times a second, for whoever sails along (PassengerVoyage): plain numbers, so that a test or a program that walks a passage can hand over the same. Places on the raft are in her own frame (x to starboard, z to the bow), everything else in the world's metres. asks is where somebody stands who wants to come, at each of the two shores; atShore the one the raft lies at, near enough to step on or off, else Nowhere, and otherLand that she lies at a land nobody meant; lashed, that her rudder is. comesFrom, toTheRaft and toTheirs are the metres from where they were to that place, from there to her side, and from her to whoever they came for, or on a shore told of to where they do what they came for (then asks has where they step ashore). told is every shore the crew has heard of that is neither village, with whether it has been walked, and toldHere the one she lies at; carriesFor the shore something of the crew's is meant for, that everybody knows of; railed, that the boat is the ship, with a rail round her and no rudder a child can reach.
 public static class PassengerShores
 {
-    public const int Home = 0, Near = 1, Nowhere = -1;
+    public const int Home = 0, Near = 1, Told = 2, Nowhere = -1, Many = 3;
+
+    public static long SightOf(long isle) => isle ^ long.MinValue;
+}
+
+public struct ShoreHeardOf
+{
+    public long key;
+    public string land;
+    public Vector2 at;
+    public float half;
+    public bool walked;
 }
 
 public struct PassengerCrew
@@ -19,13 +30,16 @@ public sealed class PassengerSeen
 {
     public double world;
     public float real, hour = 12f, heel, knock, rain, speed, heading, seesTo = float.PositiveInfinity, toTheRaft = 6f, toTheirs = 60f, comesFrom;
-    public int day, atShore = PassengerShores.Nowhere;
-    public bool raft, otherLand, storm, lashed;
+    public int day, atShore = PassengerShores.Nowhere, carriesFor = PassengerShores.Nowhere;
+    public long toldHere;
+    public string boat = "";
+    public bool raft, otherLand, storm, lashed, railed;
     public Vector2 at;
-    public readonly Vector2[] asks = new Vector2[2];
+    public readonly Vector2[] asks = new Vector2[PassengerShores.Many];
     public Vector2 seat;
     public readonly List<PassengerCrew> crew = new();
     public readonly List<SeaSight> sights = new();
+    public readonly List<ShoreHeardOf> told = new();
 
     public bool Dark => hour is < 5.6f or > 18.7f;
 }

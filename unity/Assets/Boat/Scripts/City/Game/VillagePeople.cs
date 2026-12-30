@@ -215,7 +215,20 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool Away => Elsewhere;
 
-    protected virtual IEnumerable<PersonAct> Acts => null;
+    protected virtual bool MeetsWhoSails => IsHome;
+
+    static readonly string[] meets = { "swinging a child round, standing", "holding each other by the arms, standing" };
+
+    protected virtual IEnumerable<PersonAct> Acts
+    {
+        get
+        {
+            if (!SomebodyComesSwitch.On || !MeetsWhoSails) return null;
+            var all = new List<PersonAct>(PersonActs.All);
+            foreach (string a in meets) all.Add(PersonActs.Of(a));
+            return all;
+        }
+    }
 
     protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far, Settings.LowDetail);
 
@@ -591,6 +604,7 @@ public class VillagePeople : MonoBehaviour
         if (made.sings != null) n = made.sings.Now(p.index, n, t);
         n = Stands(p.index, n);
         if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
+        if (n.seen && PassengersKept.Now.MetBy(made.alive, p.index) is { } met) n = met;
         if (n.seen && !n.walks && PassengersKept.Now.LooksAt(made.alive, p.index) is { } came) n.looks = came;
         return n;
     }

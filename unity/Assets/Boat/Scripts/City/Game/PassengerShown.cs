@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The two who sail along, drawn wherever they are when they are not at home (-somebody-comes; PassengerAlive, PassengerInPlay), as the villages' people are, with the home village's files of bodies and moves (VillagePeople.Like). What they say goes out from their mouth and is written beside it for whoever is near enough to read it; something of the one friend said to the other only that one can read. Whoever waits for them says their line from where they are, and looks at them while they meet.
+// Those who sail along, drawn wherever they are when they are not at home (-somebody-comes; PassengerAlive, PassengerInPlay), as the villages' people are, with the home village's files of bodies and moves (VillagePeople.Like). What they say goes out from their mouth and is written beside it for whoever is near enough to read it; something of the one friend said to the other only that one can read. Whoever waits for them says their line from where they are, and lifts them, takes them by the arms or looks at them while they meet; what is said at home of a shore comes from whoever is home again.
 public sealed class PassengerShown : VillagePeople
 {
     public const float ReadsTo = 24f, Late = 20f, LooksFor = 14f, KeepsUp = 3.2f;
 
-    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat" };
+    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat", "a bundle held, standing", "carrying a bundle, going", "swimming, standing", "holding her side, standing", "hauled in, standing", "holding each other by the arms, standing", "swung round, standing", "pulling a stalk, on the heels", "down the side, going", "arms round the knees, knees up" };
 
     readonly List<TalkShown.Spoken> words = new();
     readonly List<(TalkShown.Spoken, float)> read = new();
-    readonly Vector3?[] mouths = new Vector3?[4], stood = new Vector3?[PassengerWords.Many];
+    readonly Vector3?[] mouths = new Vector3?[PassengerWords.Many], stood = new Vector3?[PassengerWords.Many];
     PassengerInPlay now;
     PassengerAlive alive;
     WordsShown letters;
@@ -70,11 +70,12 @@ public sealed class PassengerShown : VillagePeople
         if (now == null || alive == null) return default;
         n = alive.Now(person, now.Told, now.scene, GameClock.World);
         var one = now.Told.all[person];
+        PassengersKept.Now.held[person] = alive.Meeting(person, now.Told, now.scene, (float)(GameClock.World - one.since))?.kin;
         if (n.seen && one.at == PassengerIs.Stays && stood[person] is { } was && (was - n.at).magnitude < 3f) n.at = Vector3.MoveTowards(was, n.at, KeepsUp * GameClock.Step);
         stood[person] = n.seen ? n.at : null;
         mouths[person] = n.seen ? alive.Mouth(person, n) : null;
         PassengersKept.Now.faces[person] = mouths[person];
-        PassengersKept.Now.meets[person] = one.at == PassengerIs.Stays && GameClock.World - one.since < LooksFor || one.at == PassengerIs.ComesAshore;
+        PassengersKept.Now.meets[person] = one.shore != PassengerShores.Told && (one.at == PassengerIs.Stays && GameClock.World - one.since < LooksFor || one.at == PassengerIs.ComesAshore);
         return n;
     }
 
@@ -89,23 +90,24 @@ public sealed class PassengerShown : VillagePeople
         foreach (var s in told.said)
         {
             if (s.number <= heard || GameClock.World - s.at > Late || PassengerWords.Named(s.line) is not { } line) continue;
-            bool theirs = line.when is PassengerSays.Met or PassengerSays.MetAgain;
+            bool theirs = line.when is PassengerSays.Met or PassengerSays.MetAgain or PassengerSays.MetGlad or PassengerSays.MetNot;
             int shore = theirs ? told.all[line.who].shore : PassengerTold.OwnShore(line.who), person = theirs ? PassengersKept.MeetsThem(line.who, shore) : PassengersKept.IndexOf(line.who), speaker = theirs ? PassengerWords.Many + line.who : line.who;
-            var who = theirs && now.scene.villages[shore]?.Folk is { } folk ? folk.people[person] : new Person { town = new TalkTown { seed = Islands.Instance.seed, place = 5880, voice = PassengerWords.Names[line.who] }, index = person, name = PassengerWords.Names[line.who], age = line.who == PassengerWords.Keo ? AgeBand.Child : AgeBand.Old };
+            var who = theirs && now.scene.villages[shore]?.Folk is { } folk ? folk.people[person] : new Person { town = new TalkTown { seed = Islands.Instance.seed, place = 5880, voice = PassengerWords.Names[line.who] }, index = person, name = PassengerWords.Names[line.who], age = line.who switch { PassengerWords.Keo => AgeBand.Child, PassengerWords.NetMender => AgeBand.Old, _ => AgeBand.Grown } };
             var said = new TalkLine { kind = TalkKind.Own, who = who, moment = 5880 + s.number, words = line.words };
             var beats = Murmur.Said(said);
             words.RemoveAll(w => w.person == speaker);
             words.Add(new TalkShown.Spoken { person = speaker, to = s.to, line = said, beats = beats, mouth = TalkHum.Mouthed(beats), from = Clock, seconds = Murmur.Seconds(beats), read = !OfTheOther(line.when) || s.to == Shared.Me });
-            Hums.Said(TalkHum.Of(said, theirs ? HumMouth.Of(5880 + person, false, false, shore == PassengerShores.Near) : HumMouth.Of(5880 + line.who, false, line.who == PassengerWords.Keo, line.who != PassengerWords.Keo)), () => MouthOf(speaker) ?? Vector3.down * 1000f);
+            Hums.Said(TalkHum.Of(said, theirs ? HumMouth.Of(5880 + person, false, false, shore == PassengerShores.Near) : HumMouth.Of(5880 + line.who, false, line.who == PassengerWords.Keo, line.who == PassengerWords.NetMender)), () => MouthOf(speaker) ?? Vector3.down * 1000f);
         }
         heard = Mathf.Max(heard, told.next);
     }
 
     Vector3? MouthOf(int speaker)
     {
-        if (speaker < PassengerWords.Many) return mouths[speaker];
-        int who = speaker - PassengerWords.Many, shore = now.Told.all[who].shore, person = PassengersKept.MeetsThem(who, shore);
-        if (now.scene.villages[shore] is not { } village) return null;
+        if (speaker < PassengerWords.Many && mouths[speaker] is { } own) return own;
+        bool theirs = speaker >= PassengerWords.Many;
+        int who = theirs ? speaker - PassengerWords.Many : speaker, shore = now.Told.all[who].shore, person = theirs ? PassengersKept.MeetsThem(who, shore) : PassengersKept.IndexOf(who);
+        if (shore == PassengerShores.Told || now.scene.villages[shore] is not { } village) return null;
         var one = village.life.people[person];
         var n = village.life.Now(one, now.scene.t[shore]);
         return n.seen ? village.life.Middle(one, n) : null;

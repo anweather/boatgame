@@ -15,7 +15,7 @@ public sealed partial class PassengerVoyage
             return After(Say(who, PassengerSays.Beside, Beside(s), s.world));
         }
         if (rough < HoldsTo) wasHeld = false;
-        if (s.otherLand && s.speed < SlowUnder && Fresh(who, PassengerSays.WrongShore)) return After(Say(who, PassengerSays.WrongShore, PassengerTold.Everybody, s.world));
+        if ((s.otherLand || who == PassengerWords.Weaver && s.atShore == PassengerShores.Near) && s.speed < SlowUnder && Fresh(who, PassengerSays.WrongShore)) return After(Say(who, PassengerSays.WrongShore, PassengerTold.Everybody, s.world));
         bool begun = SaidThisVoyage(who, PassengerSays.Boards);
         if (quiet <= 0f && !begun) return After(Say(who, PassengerSays.Boards, PassengerTold.Everybody, s.world));
         if (begun && !s.Dark && told.does is not (PassengerDoes.Sick or PassengerDoes.Sleeps) && PointsAtSomething(who, s)) return true;
@@ -51,7 +51,7 @@ public sealed partial class PassengerVoyage
         if (SaidThisVoyage(who, says)) return false;
         foreach (var x in s.sights)
         {
-            if (x.kind != SeaSightKind.Shore || x.key != told.Toward(who) || World.Distance(s.at, x.at) > Mathf.Min(x.seenFrom, s.seesTo)) continue;
+            if (!TheyLongFor(who, x) || World.Distance(s.at, x.at) > Mathf.Min(IsTheGoal(x) ? told.goalHalf + SeaSight.Palms : x.seenFrom, s.seesTo)) continue;
             Points(x, s.world);
             return After(Say(who, says, PassengerTold.Everybody, s.world));
         }
@@ -76,7 +76,7 @@ public sealed partial class PassengerVoyage
         foreach (var x in s.sights)
         {
             float far = World.Distance(s.at, x.at);
-            if (x.kind == SeaSightKind.Shore || pointed.Contains(x.key) || !speaks && shown.Contains(x.key) || far < Closest || far > Mathf.Min(x.seenFrom, s.seesTo)) continue;
+            if (x.kind == SeaSightKind.Shore || TheyLongFor(who, x) || pointed.Contains(x.key) || !speaks && shown.Contains(x.key) || far < Closest || far > Mathf.Min(x.seenFrom, s.seesTo)) continue;
             if (noticed.TryGetValue(x.key, out float looked) && looked > NoticedAfter || Mathf.Abs(Mathf.DeltaAngle(s.heading, Bearing(s.at, x.at))) > Aside || speaks && !Fresh(who, SaysOf(x.kind))) continue;
             float score = Rare(x.kind) + far / 10000f;
             if (score < least) (least, best) = (score, x);
@@ -101,7 +101,7 @@ public sealed partial class PassengerVoyage
 
     bool WantsTheRudder(int who, PassengerSeen s)
     {
-        if (who != PassengerWords.Keo || offered || calm < CalmFor) return false;
+        if (who != PassengerWords.Keo || s.railed || offered || calm < CalmFor) return false;
         foreach (var c in s.crew)
             if (c.steers) return offered = Say(who, PassengerSays.Rudder, c.id, s.world);
         return false;
@@ -148,7 +148,11 @@ public sealed partial class PassengerVoyage
 
     bool Say(int who, PassengerSays when, int to, double world)
     {
-        if (Next(who, when) is not { } line) return false;
+        return Next(who, when) is { } line && Say(line, to, world);
+    }
+
+    bool Say(PassengerLine line, int to, double world)
+    {
         told.Says(line, to, world);
         return true;
     }

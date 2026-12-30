@@ -104,7 +104,7 @@ public class PassengerVoyageTests
         Assert.AreNotEqual(sea.heard[0].said.line, sea.heard[2].said.line);
     }
 
-    [TestCase(20f, 1, true, false)]
+    [TestCase(22f, 1, true, false)]
     [TestCase(10f, 1, false, false)]
     [TestCase(10f, -1, true, false)]
     [TestCase(10f, 1, true, true)]
@@ -350,6 +350,9 @@ public class PassengerVoyageTests
         Assert.IsTrue(sea.Told.holdsHer, "the raft goes by and they have her");
         sea.Change(1, c => { c.handOut = true; c.at = sea.s.at; return c; });
         sea.Passes(1.0);
+        Assert.AreEqual((PassengerIs.InTheWater, 1), (sea.Keo.at, sea.Told.hauledBy), "two hands have hold of two arms");
+        sea.Change(1, c => { c.handOut = false; return c; });
+        sea.Passes(PassengerVoyage.HaulsFor);
         Assert.AreEqual(PassengerIs.Aboard, sea.Keo.at);
         Assert.AreEqual(PassengerSays.Hauled, sea.Said.Last());
     }
@@ -539,7 +542,7 @@ public class PassengerVoyageTests
         string text = sea.Told.Text();
         Assert.IsTrue(PassengerTold.TryRead(text, out var again));
         Assert.AreEqual(text, again.Text());
-        foreach (string bad in new[] { "along 9\n", "x", text.Replace("one 0", "one 7"), text.Replace("voyage 1", "voyage"), text + "what\n", "along 1\none 0 3 NaN 0 0 0 0 0 0" })
+        foreach (string bad in new[] { "along 9\n", "x", text.Replace("one 0", "one 7"), text.Replace("goal 0", "goal here"), text.Replace("voyage 1", "voyage"), text + "what\n", "along 1\none 0 3 NaN 0 0 0 0 0 0" })
         {
             Assert.IsFalse(PassengerTold.TryRead(bad, out var none), bad);
             Assert.AreEqual(PassengerTold.Fresh().Text(), none.Text());
@@ -607,8 +610,13 @@ public class PassengerVoyageTests
         var game = new[] { "press", "button", "marker", "player", "quest", "click", "level", "score", "passenger" };
         foreach (PassengerSays when in Enum.GetValues(typeof(PassengerSays)))
             for (int who = 0; who < PassengerWords.Many; who++)
-                if (who == PassengerWords.Keo || when is not (PassengerSays.Rudder or PassengerSays.Alone or PassengerSays.GivesBack or PassengerSays.StaysSteered))
-                    Assert.Greater(PassengerWords.Of(who, when).Count, 0, $"{PassengerWords.Names[who]} {when}");
+            {
+                bool childs = when is PassengerSays.Rudder or PassengerSays.Alone or PassengerSays.GivesBack or PassengerSays.StaysSteered;
+                bool visits = when is PassengerSays.Asks or PassengerSays.AsksHome or PassengerSays.Stays or PassengerSays.Met or PassengerSays.MetAgain;
+                bool wants = when is PassengerSays.ThisWillDo or PassengerSays.Waits or PassengerSays.CallsAfter or PassengerSays.WasLeft or PassengerSays.MetGlad or PassengerSays.MetNot;
+                if (when is PassengerSays.There or PassengerSays.After || childs && who != PassengerWords.Keo || visits && who == PassengerWords.Weaver || wants && who != PassengerWords.Weaver) continue;
+                Assert.Greater(PassengerWords.Of(who, when).Count, 0, $"{PassengerWords.Names[who]} {when}");
+            }
         foreach (var l in PassengerWords.All)
         {
             Assert.LessOrEqual(l.words.Length, 100, l.words);

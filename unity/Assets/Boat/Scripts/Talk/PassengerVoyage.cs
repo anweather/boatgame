@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the two comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. A hand raised or held out to them, and not to somebody else, takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls or lurches, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, but for a sight, which may come SightsSooner; one that comes before that is pointed at and not a word said. No line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up when she is thrown, with nobody by them whose hands are free, falls in, takes hold of her as she goes by, and is hauled in by a hand held out or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores; and when home's whole village sails away, whoever is visiting is with their own.
+// Somebody comes along (-somebody-comes, off; docs/work/reviews/somebody-comes-along): the rule, on the machine that decides, from what it sees (PassengerSeen) to what is told (PassengerTold). By day, when the raft lies at their shore and the crew stands by it, one of the three comes down and asks once, and once more, and goes back to their day if nobody lifts a hand; nobody is cross, and they ask again another day. In the evening whoever asks says only "in the morning", and at first light stands there with a bundle, asked by nobody (PassengerAshore). A hand raised or held out to them, and not to somebody else, takes them aboard. They sit where there is room, and all they do comes from what is there: they hold on when she rolls or lurches, get up when it is calm, are sick after a long swell, cold in rain and quiet at night; they point at what lies ahead before anybody of the crew has looked at it. One thing is said and then nothing for QuietFrom to QuietTo seconds, but for a sight, which may come SightsSooner; one that comes before that is pointed at and not a word said. No line twice in a voyage; only a fright, the shore they long for and a step ashore wait for nothing. The child's hand goes on the rudder beside the hand that is there, and has it alone when that hand lets go, until the sea gets up or a hand comes back. Whoever is up when she is thrown, with nobody by them whose hands are free, falls in, takes hold of her as she goes by, and is hauled in by a hand held out, which takes HaulsFor, or climbs up after ClimbsAfter: nobody is lost. If the raft is gone, or everybody has left her, they are ashore again at the nearer of the two shores; and when home's whole village sails away, whoever is visiting is with their own.
 public sealed partial class PassengerVoyage
 {
-    public const float AsksWithin = 22f, HandWithin = 9f, ByThem = 1.6f, MeansThem = 35f, CallsFrom = 60f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, StepsAboard = 1.6f;
+    public const float AsksWithin = 22f, HandWithin = 9f, ByThem = 1.6f, MeansThem = 35f, CallsFrom = 60f, CallsFromAShip = 220f, AsksFrom = 5.8f, AsksTo = 18.4f, AsksAgain = 40f, AsksFor = 150f, StandsAsideAfter = 16f, StepsAboard = 1.6f;
     public const float FirstAfter = 45f, QuietFrom = 165f, QuietTo = 225f, SightsSooner = 65f, ArmAfter = 45f, Shortly = 20f, Closest = 60f, Aside = 105f, Notices = 7f, NoticedAfter = 1.5f, PointsFor = 9f;
     public const float RoughFull = 16f, RoughOver = 9f, RockedOver = 90f, HoldsFrom = 0.5f, HoldsTo = 0.4f, SickFrom = 0.43f, SickTo = 0.33f, CalmUnder = 0.36f, CalmFor = 20f, StandsFor = 70f, WetFrom = 0.25f;
-    public const float LurchesAt = 18f, HoldsFor = 7f, Grabs = 0.8f, ThrownBy = 28f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, ClimbsAfter = 14f, Swims = 0.9f;
+    public const float LurchesAt = 18f, HoldsFor = 7f, Grabs = 0.8f, ThrownBy = 28f, KnockedBy = 1.3f, OverAt = 70f, RightAt = 45f, HeldWithin = 1.1f, ReachesHer = 0.9f, HauledWithin = 1.7f, ClimbsAfter = 14f, Swims = 0.9f, HaulsFor = 2.2f;
     public const float RudderFor = 80f, RudderAgain = 240f, SteersWithin = 40f, SatFor = 180f, LeftBeyond = 350f, LeftFor = 240f, SlowUnder = 0.6f, LandsAfter = 1.5f, ChildsHand = 0.6f, TurnedBackAfter = 40f;
 
     public readonly PassengerTold told;
@@ -17,7 +17,8 @@ public sealed partial class PassengerVoyage
     readonly Dictionary<int, float> sat = new();
     readonly HashSet<int> rowed = new(), steered = new(), swam = new();
     float quiet, still, calm, slow, left, rudder, rough, rocked;
-    bool caught, first, asks, asked, sees, offered, wasHeld;
+    bool evening, untold, caught, first, asks, asked, sees, offered, wasHeld;
+    double askedAt;
     int spokeOf = -1;
 
     public PassengerVoyage(PassengerTold told, int seed)
@@ -48,6 +49,21 @@ public sealed partial class PassengerVoyage
 
     public bool Step(PassengerSeen s)
     {
+        foreach (var x in s.told)
+            if (!Heard(x.key).HasValue) heardOf.Add(x);
+        bool did = SaysLate(s.world);
+        for (int i = 0; i < told.all.Length; i++)
+        {
+            var one = told.all[i];
+            if (one.at != PassengerIs.GoesHome || s.world - one.since < one.takes) continue;
+            Becomes(one, told.Rests(i), s.world);
+            did = true;
+        }
+        return Lives(s) | did;
+    }
+
+    bool Lives(PassengerSeen s)
+    {
         int who = told.OnTheirWay;
         if (who < 0) return Asks(s);
         var one = told.all[who];
@@ -57,6 +73,8 @@ public sealed partial class PassengerVoyage
             PassengerIs.Boards => Boards(who, one, s),
             PassengerIs.Aboard => Sails(who, one, s),
             PassengerIs.InTheWater => Hangs(who, one, s),
+            PassengerIs.Looks => LooksRound(who, one, s),
+            PassengerIs.WaitsByHer => WaitsByHer(who, one, s),
             _ => Runs(who, one, s),
         };
     }
@@ -78,7 +96,9 @@ public sealed partial class PassengerVoyage
         return best;
     }
 
-    static bool Meant(PassengerCrew c, Vector2 at) => (c.raised || c.handOut) && (World.Distance(c.at, at) < ByThem || Mathf.Abs(Mathf.DeltaAngle(c.looks, Bearing(c.at, at))) < MeansThem);
+    public static bool IsFor(Vector2 them, Vector2 from, float looks) => World.Distance(from, them) < HandWithin && (World.Distance(from, them) < ByThem || Mathf.Abs(Mathf.DeltaAngle(looks, Bearing(from, them))) < MeansThem);
+
+    static bool Meant(PassengerCrew c, Vector2 at) => (c.raised || c.handOut) && IsFor(at, c.at, c.looks);
 
     public bool TheVillageHasGone(double world)
     {
@@ -94,77 +114,6 @@ public sealed partial class PassengerVoyage
         return did;
     }
 
-    public static bool May(PassengerTold told, int who, PassengerSeen s)
-    {
-        var one = told.all[who];
-        if (one.shore != s.atShore || one.askedOn == s.day || one.cameOn == s.day) return false;
-        return one.at == PassengerIs.Stays || who == PassengerWords.Keo || told.all[PassengerWords.Keo].voyages > 0;
-    }
-
-    bool Asks(PassengerSeen s)
-    {
-        if (!s.raft || s.atShore == PassengerShores.Nowhere || s.toTheRaft > CallsFrom || s.hour < AsksFrom || s.hour > AsksTo || s.storm) return false;
-        int who = -1;
-        for (int i = 0; i < told.all.Length; i++)
-            if (May(told, i, s) && (who < 0 || told.all[i].voyages < told.all[who].voyages)) who = i;
-        if (who < 0 || Nearest(s, s.asks[s.atShore], AsksWithin, c => !c.aboard && !c.swims) is not { } to) return false;
-        var one = told.all[who];
-        one.askedOn = s.day;
-        one.takes = s.comesFrom / PassengerPaces.Runs(who);
-        (asks, asked, quiet) = (false, false, AsksAgain);
-        Becomes(one, PassengerIs.Asks, s.world);
-        return one.takes > 0f || SaysTheirAsk(who, one, to.id, s.world);
-    }
-
-    bool SaysTheirAsk(int who, PassengerOne one, int to, double world)
-    {
-        asks = true;
-        Say(who, told.Rests(who) == PassengerIs.Stays ? PassengerSays.AsksHome : PassengerSays.Asks, to, world);
-        return true;
-    }
-
-    bool GoesBack(int who, PassengerOne one, PassengerSeen s)
-    {
-        one.takes = s.comesFrom / PassengerPaces.Walks(who);
-        told.from = s.asks[one.shore];
-        Becomes(one, PassengerIs.ComesAshore, s.world);
-        return true;
-    }
-
-    bool Waits(int who, PassengerOne one, PassengerSeen s)
-    {
-        var at = s.asks[one.shore];
-        if (s.world - one.since >= one.takes) quiet -= s.real;
-        if (s.raft && s.atShore == one.shore && Nearest(s, at, HandWithin, c => Meant(c, at)) != null)
-        {
-            told.voyage++;
-            Aboard();
-            told.seat = s.seat;
-            one.takes = s.toTheRaft / PassengerPaces.Walks(who) + StepsAboard;
-            one.steered = false;
-            Becomes(one, PassengerIs.Boards, s.world);
-            Does(PassengerDoes.Sits, s.world);
-            return true;
-        }
-        if (!s.raft || s.atShore != one.shore || s.storm || s.world - one.since > one.takes + AsksFor) return GoesBack(who, one, s);
-        if (asks ? asked || quiet > 0f : quiet >= AsksAgain) return false;
-        if (Nearest(s, at, AsksWithin, c => !c.swims) is not { } to) return false;
-        if (!asks) return SaysTheirAsk(who, one, to.id, s.world);
-        asked = true;
-        return Say(who, PassengerSays.AsksOnce, to.id, s.world);
-    }
-
-    bool Boards(int who, PassengerOne one, PassengerSeen s)
-    {
-        if (s.world - one.since < one.takes)
-        {
-            return (!s.raft || s.atShore != one.shore) && GoesBack(who, one, s);
-        }
-        one.voyages++;
-        Becomes(one, PassengerIs.Aboard, s.world);
-        return true;
-    }
-
     bool Sails(int who, PassengerOne one, PassengerSeen s)
     {
         if (!s.raft || Left(s)) return AshoreAgain(who, one, s);
@@ -172,7 +121,7 @@ public sealed partial class PassengerVoyage
         Watches(s);
         if (s.heel > OverAt) return FallsIn(who, one, s, PassengerSays.Over);
         bool held = Beside(s) >= 0;
-        if (!held && Up(s.world) && (s.heel > ThrownBy || s.knock > KnockedBy)) return FallsIn(who, one, s, PassengerSays.Fell);
+        if (!held && !s.railed && Up(s.world) && (s.heel > ThrownBy || s.knock > KnockedBy)) return FallsIn(who, one, s, PassengerSays.Fell);
         if (Lands(who, one, s)) return true;
         bool did = Settles(who, one, s, held);
         return Speaks(who, one, s, held) | did;
@@ -192,11 +141,12 @@ public sealed partial class PassengerVoyage
 
     bool AshoreAgain(int who, PassengerOne one, PassengerSeen s)
     {
-        int nearer = World.Distance(s.at, s.asks[PassengerShores.Home]) <= World.Distance(s.at, s.asks[PassengerShores.Near]) ? PassengerShores.Home : PassengerShores.Near;
+        int nearer = who == PassengerWords.Weaver || World.Distance(s.at, s.asks[PassengerShores.Home]) <= World.Distance(s.at, s.asks[PassengerShores.Near]) ? PassengerShores.Home : PassengerShores.Near;
         if (nearer != one.shore) one.cameOn = s.day;
         one.shore = nearer;
         Becomes(one, told.Rests(who), s.world);
         Does(PassengerDoes.Sits, s.world);
+        told.hauledBy = PassengerTold.Nobody;
         return true;
     }
 
@@ -244,66 +194,38 @@ public sealed partial class PassengerVoyage
 
     public Vector2 Place => told.does is PassengerDoes.AtTheRudder or PassengerDoes.Steers ? PassengerSeats.ByTheRudder : told.seat;
 
-    bool FallsIn(int who, PassengerOne one, PassengerSeen s, PassengerSays says)
-    {
-        Becomes(one, PassengerIs.InTheWater, s.world);
-        Does(PassengerDoes.HoldsOn, s.world);
-        float side = Place.x < 0f ? -1f : 1f, a = s.heading * Mathf.Deg2Rad;
-        var over = new Vector2(side * (PassengerSeats.HalfWide + 0.5f), Place.y);
-        told.from = World.Wrap(s.at + new Vector2(over.x * Mathf.Cos(a) + over.y * Mathf.Sin(a), over.y * Mathf.Cos(a) - over.x * Mathf.Sin(a)));
-        told.holdsHer = says == PassengerSays.Over;
-        Say(who, says, PassengerTold.Everybody, s.world);
-        return true;
-    }
-
-    bool Hangs(int who, PassengerOne one, PassengerSeen s)
-    {
-        if (!s.raft || Left(s)) return AshoreAgain(who, one, s);
-        if (!told.holdsHer)
-        {
-            var off = World.Offset(told.from, s.at);
-            float gone = (float)(s.world - one.since) * Swims, far = off.magnitude - PassengerSeats.HalfLong;
-            if (far - gone > ReachesHer) return false;
-            told.holdsHer = true;
-            one.since = s.world;
-            return true;
-        }
-        if (s.heel > RightAt) return false;
-        bool hauled = false;
-        foreach (var c in s.crew) hauled |= (c.handOut || c.raised) && World.Distance(c.at, s.at) < PassengerSeats.HalfLong + HauledWithin;
-        if (!hauled && s.world - one.since < ClimbsAfter) return false;
-        bool over = told.said.Count > 0 && PassengerWords.Named(told.said[told.said.Count - 1].line)?.when == PassengerSays.Over;
-        Becomes(one, PassengerIs.Aboard, s.world);
-        Does(PassengerDoes.Sits, s.world);
-        told.holdsHer = false;
-        quiet = QuietFrom;
-        Say(who, over ? PassengerSays.Righted : hauled ? PassengerSays.Hauled : PassengerSays.Climbed, PassengerTold.Everybody, s.world);
-        return true;
-    }
-
     bool Lands(int who, PassengerOne one, PassengerSeen s)
     {
-        slow = s.atShore != PassengerShores.Nowhere && s.speed < SlowUnder ? slow + s.real : 0f;
-        bool there = s.atShore == told.Toward(who), back = s.atShore == one.shore && sees;
-        sees |= s.atShore == PassengerShores.Nowhere;
+        int toward = told.Toward(who);
+        bool there = toward == PassengerShores.Told ? s.toldHere != 0L && !s.Dark : s.atShore == toward, back = s.atShore == one.shore && one.shore != PassengerShores.Told && sees;
+        slow = (there || s.atShore != PassengerShores.Nowhere) && s.speed < SlowUnder ? slow + s.real : 0f;
+        sees |= s.atShore == PassengerShores.Nowhere && s.toldHere == 0L;
         if (!(there && slow > LandsAfter) && !(back && slow > TurnedBackAfter)) return false;
+        bool another = there && toward == PassengerShores.Told && !IsTheGoal(s.toldHere);
         if (there)
         {
-            one.shore = s.atShore;
+            one.shore = toward;
             one.cameOn = s.day;
         }
         told.from = s.at;
         one.takes = StepsAboard + s.toTheirs / PassengerPaces.Runs(who);
         Becomes(one, PassengerIs.ComesAshore, s.world);
-        Say(who, !there ? PassengerSays.NotToday : one.shore == PassengerTold.OwnShore(who) ? PassengerSays.LandsAgain : PassengerSays.Lands, PassengerTold.Everybody, s.world);
+        Say(who, !there ? PassengerSays.NotToday : another ? PassengerSays.ThisWillDo : one.shore == PassengerTold.OwnShore(who) ? PassengerSays.LandsAgain : PassengerSays.Lands, PassengerTold.Everybody, s.world);
         return true;
     }
 
     bool Runs(int who, PassengerOne one, PassengerSeen s)
     {
         if (s.world - one.since < one.takes) return false;
+        bool came = one.cameOn == s.day;
+        if (one.shore == PassengerShores.Told)
+        {
+            Becomes(one, PassengerIs.Looks, s.world);
+            asks = false;
+            return true;
+        }
         Becomes(one, told.Rests(who), s.world);
-        if (one.cameOn == s.day) Say(who, one.at == PassengerIs.Stays ? PassengerSays.Met : PassengerSays.MetAgain, PassengerTold.Everybody, s.world);
+        if (came) Meets(who, one, s.world);
         return true;
     }
 
@@ -354,7 +276,7 @@ public sealed partial class PassengerVoyage
             told.steersFor = to;
             return true;
         }
-        if (offered && child && has && calm > CalmFor && rudder <= 0f) return Does(PassengerDoes.AtTheRudder, s.world);
+        if (offered && !s.railed && child && has && calm > CalmFor && rudder <= 0f) return Does(PassengerDoes.AtTheRudder, s.world);
         if (now == PassengerDoes.Stands) return since > StandsFor && Does(PassengerDoes.Sits, s.world);
         if (now == PassengerDoes.Sits) return calm > CalmFor && since > StandsFor * (1f + U(1)) && Does(PassengerDoes.Stands, s.world);
         return Does(PassengerDoes.Sits, s.world);
@@ -382,7 +304,7 @@ public sealed partial class PassengerVoyage
 
 public static class PassengerPaces
 {
-    public static float Walks(int who) => who == PassengerWords.Keo ? 1.3f : 0.8f;
+    public static float Walks(int who) => who switch { PassengerWords.Keo => 1.3f, PassengerWords.Weaver => 1.15f, _ => 0.8f };
 
-    public static float Runs(int who) => who == PassengerWords.Keo ? 2.7f : 0.95f;
+    public static float Runs(int who) => who switch { PassengerWords.Keo => 2.7f, PassengerWords.Weaver => 1.35f, _ => 0.95f };
 }
