@@ -9,31 +9,32 @@ public class PlayerWatchTests
     public void AFramesPhasesAreTimedFromTheirMarks()
     {
         const long second = 1000;
-        FramePhases.FrameStarts(1000, second);
-        FramePhases.StepAt(1001);
-        FramePhases.StepAt(1002);
-        FramePhases.MarkAt(4, 1003);
-        FramePhases.FrameStarts(1010, second);
-        Assert.That(FramePhases.Ms, Is.EqualTo(10.0));
-        Assert.That(FramePhases.Steps, Is.EqualTo(2));
-        Assert.That(FramePhases.Phase(0), Is.EqualTo(1.0));
-        Assert.That(FramePhases.Phase(2), Is.EqualTo(2.0));
-        Assert.That(FramePhases.Phase(4), Is.EqualTo(7.0));
-        StringAssert.StartsWith("{before:10.0_steps:2_start:1.0_physics:2.0_update:7.0", FramePhases.Said);
+        var phases = new FramePhases();
+        phases.FrameStarts(1000, second);
+        phases.StepAt(1001);
+        phases.StepAt(1002);
+        phases.MarkAt(4, 1003);
+        phases.FrameStarts(1010, second);
+        Assert.That(phases.Ms, Is.EqualTo(10.0));
+        Assert.That(phases.Steps, Is.EqualTo(2));
+        Assert.That(phases.Phase(0), Is.EqualTo(1.0));
+        Assert.That(phases.Phase(2), Is.EqualTo(2.0));
+        Assert.That(phases.Phase(4), Is.EqualTo(7.0));
+        StringAssert.StartsWith("{before:10.0_steps:2_start:1.0_physics:2.0_update:7.0", phases.Said);
     }
 
     [Test]
     public void AStallIsCountedTwoFramesOn()
     {
-        FramePhases.StallMs = 5.0;
-        Assert.That(FramePhases.StallUntil(100, 1000), Is.EqualTo(105));
-        Assert.That(FramePhases.StallMs, Is.EqualTo(0.0));
-        FramePhases.FrameStarts(150, 1000);
-        FramePhases.StallCounts();
-        FramePhases.FrameStarts(200, 1000);
-        Assert.That(FramePhases.StepsAfterStall, Is.EqualTo(-1));
-        FramePhases.FrameStarts(204, 1000);
-        Assert.That(FramePhases.MsAfterStall, Is.EqualTo(4.0));
+        var phases = new FramePhases { StallMs = 5.0 };
+        Assert.That(phases.StallUntil(100, 1000), Is.EqualTo(105));
+        Assert.That(phases.StallMs, Is.EqualTo(0.0));
+        phases.FrameStarts(150, 1000);
+        phases.StallCounts();
+        phases.FrameStarts(200, 1000);
+        Assert.That(phases.StepsAfterStall, Is.EqualTo(-1));
+        phases.FrameStarts(204, 1000);
+        Assert.That(phases.MsAfterStall, Is.EqualTo(4.0));
     }
 
     [Test]

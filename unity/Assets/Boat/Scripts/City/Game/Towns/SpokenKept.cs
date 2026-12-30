@@ -8,13 +8,12 @@ public static class SpokenKept
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Forgotten() => Book = new SpokenBook();
 
-    public static void IsSaved() => WordsKept.Text = () => Book.Text();
+    public static void IsSaved() => KeptText.Words.Text = () => Book.Text();
 
     public static void TakeLoaded()
     {
-        if (WordsKept.Loaded == null) return;
-        var read = Book.Take(WordsKept.Loaded);
-        WordsKept.Loaded = null;
+        if (!KeptText.Words.Take(out string loaded)) return;
+        var read = Book.Take(loaded);
         if (read is SpokenBook.ReadAs.Newer or SpokenBook.ReadAs.WillNotRead) Debug.Log($"SAVE what was said would not read ({read}): forgotten");
     }
 }

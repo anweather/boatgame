@@ -9,7 +9,7 @@ A thing two players may both have their hands on: taken, handed over at arm's le
   do), `BetweenTwo` (all of them for a whole crew, on the machine that keeps them and on one that follows; where they go between the hands in `BetweenTwoMoves`), `BetweenOwed` (what is still to be said), `BetweenSaid` (sent and saved),
   `LongCarry` (a long thing's ends and the feet that go with them), `HandsBetween` (what one's own two hands mean).
 - **Faces:** none of its own. `Shown/` hands it the hands (`ILandCrew`), the crew (`Crews.Shared`) and the network (`Shared.Send.Between`,
-  `Shared.Between`), and says what is in whose hand by `CarriedElse`. **May reference:** nothing.
+  `Shared.Between`), its text to the save (`KeptText.Between`), and says what is in whose hand by `CarriedElse`. **May reference:** nothing.
 - **Shaders:** none. **Tests:** `core/Tests.Between/`: `HandsOverTests` (one machine), `HandsBetweenTests` (the buttons), `BadLineTests` (three
   machines on a made line: 150 to 250 ms, a quarter lost, some twice, some overtaking).
 - **Prove a change:** `dotnet test core/Tests.Between`, the lint, `node tools/check/unity-compile.mjs`.

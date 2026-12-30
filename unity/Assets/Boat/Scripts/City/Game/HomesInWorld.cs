@@ -201,7 +201,7 @@ public sealed class HomesInWorld : MonoBehaviour
             SmallPlaceSmokes.Over(isle.root.transform, hearths, isle.plan.centre);
         }
         if (!FarShapes.HasBeside(isle.plan.centre)) StandBeside(isle);
-        if (isle.raised != null && !StillRaised(raised, isle.raised)) Fell(isle);
+        if (isle.raised != null && isle.raised.root == null) Fell(isle);
         if (isle.raised != null) return;
         foreach (var b in raised.Raised)
         {
@@ -219,14 +219,6 @@ public sealed class HomesInWorld : MonoBehaviour
             }
             return;
         }
-    }
-
-    static bool StillRaised(Islands raised, RaisedIsland which)
-    {
-        if (which.root == null) return false;
-        foreach (var b in raised.Raised)
-            if (b == which) return true;
-        return false;
     }
 
     void Live(Isle isle, Vector2 eye)
@@ -252,7 +244,7 @@ public sealed class HomesInWorld : MonoBehaviour
                 people.laid = laid;
                 people.at = corner;
                 go.SetActive(true);
-                if (VillageDay.On) VillageWetShown.Begin(go.transform, Islands.Instance.seed, laid.middle + corner, (x, z) => laid.level(new Vector2(x, z) - corner), System.Array.Empty<(Vector3, float)>());
+                if (VillageDay.On) VillageWetShown.Begin(go.transform, GroundHere.Now.Seed, laid.middle + corner, (x, z) => laid.level(new Vector2(x, z) - corner), System.Array.Empty<(Vector3, float)>());
                 isle.people[laid] = people;
             }
         }

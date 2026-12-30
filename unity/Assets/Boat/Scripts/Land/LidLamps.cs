@@ -7,7 +7,7 @@ public sealed class LidLamps : MonoBehaviour
     public const int FirstId = 70, Places = 2;
     public const float FlameWithin = 0.8f;
 
-    public static readonly bool On = CommandLine.Has(Flag), Kept = On || FarTownsKept.Asked;
+    public static readonly bool On = CommandLine.Has(Flag), Kept = On || StartPlace.FarTowns;
     public static readonly Vector3 Carried = CarriedInSight.LidLamp;
 
     static readonly Vector3?[] places = new Vector3?[Places];

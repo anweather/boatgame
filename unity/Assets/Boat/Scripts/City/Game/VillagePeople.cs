@@ -105,7 +105,7 @@ public class VillagePeople : MonoBehaviour
         }
         makesWay = CommandLine.Has(PeopleMakeWay.Flag) || VillageDay.On;
         centre = Middle;
-        seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+        seed = GroundHere.Seed;
     }
 
     protected virtual void OnDestroy()

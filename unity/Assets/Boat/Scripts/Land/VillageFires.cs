@@ -18,14 +18,14 @@ public partial class Village
         fires.Add((light, ps, size));
     }
 
-    public (Light light, ParticleSystem flames, ParticleSystem licks) GatheringFire(Transform under, Vector3 at, float size)
+    internal (Light light, ParticleSystem[] burning) BurnsAs(Transform under, Vector3 at, float size)
     {
         var how = BonfireLight.WholeGathering;
         var (light, ps) = Flames("Fire", at, size, how.up, under);
         light.color = how.colour;
         light.range = how.reach * Mathf.Sqrt(size);
         FireShadow.Cast(light);
-        return (light, ps, FireOption.Licks(under, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 71)));
+        return (light, new[] { ps, FireOption.Licks(under, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 71)) });
     }
 
     Material wood0, bed;

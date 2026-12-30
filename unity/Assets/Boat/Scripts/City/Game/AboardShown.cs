@@ -164,7 +164,7 @@ public sealed class AboardShown : VillagePeople
         if (way != null && way.Length > 0) AboardHeard.Plank(told, way[way.Length - 1], ship.World(AboardAlive.Head(Now.Ground.gangwaySide)), from, world, heard);
         HeardHere.Play(heard, Vector3.zero, ear);
         AboardHeard.Asleep(told, from, world, heard);
-        if (CityBoats.Ship is { } hers && hers.Anchor != null && hers.Anchor.Holding) AboardHeard.Cable(AboardHeard.Bow, hers.Body.linearVelocity.magnitude, from, world, heard);
+        if (OwnRafts.TheShip is { } hers && hers.Anchor != null && hers.Anchor.Holding) AboardHeard.Cable(AboardHeard.Bow, hers.Body.linearVelocity.magnitude, from, world, heard);
         foreach (var h in heard)
         {
             var there = h;

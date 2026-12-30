@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The host (or a lone player) keeps the crew's one CrewAsks: it steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. Every village with a board has its own (CrewAsks.AsksOf, the stand's place); a parcel taken off one is put in the hand that took it, laid on the other's mat it is given, laid back on its own it is given back, and who sent it or gets it is told to the talk (ParcelKin, VillageHands.ComesTo). The other village's stand is there on this machine too when only a friend is by it (NearIsleInWorld.Laid): where its ground is not raised, a thing let go lies on the plan's own height (LooseThings.HeldOffGround). The one text of it all (AsksSaved) goes to the crew when it changes and every ResendsEvery for one who joins, and is the save's field asks (AsksKept). Every machine draws from that text: tokens, ribbons, coins, what was given, the fallen coins. With -asks-that-send a chart held up before a board does the asks that wait for it (SentOut), and whoever stands nearest says what they wonder as such a token is taken and what they say as the chart is held up. TRADE lines in the log, each with every coin there is.
+// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The host (or a lone player) keeps the crew's one CrewAsks: it steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. Every village with a board has its own (CrewAsks.AsksOf, the stand's place); a parcel taken off one is put in the hand that took it, laid on the other's mat it is given, laid back on its own it is given back, and who sent it or gets it is told to the talk (ParcelKin, VillageHands.ComesTo). The other village's stand is there on this machine too when only a friend is by it (NearIsleInWorld.Laid): where its ground is not raised, a thing let go lies on the plan's own height (LooseThings.HeldOffGround). The one text of it all (AsksSaved) goes to the crew when it changes and every ResendsEvery for one who joins, and is the save's field asks (KeptText.Asks). Every machine draws from that text: tokens, ribbons, coins, what was given, the fallen coins. With -asks-that-send a chart held up before a board does the asks that wait for it (SentOut), and whoever stands nearest says what they wonder as such a token is taken and what they say as the chart is held up. TRADE lines in the log, each with every coin there is.
 public sealed class TradeInPlay : MonoBehaviour
 {
     public const float MatEvery = 0.2f, StillFor = 0.5f, SendsEvery = 0.4f, ResendsEvery = 8f, ShownTo = 70f, KeeperWatches = 7f, SpeaksEvery = 10f, PileRound = 0.22f, PeopledWithin = 140f, CaughtUnder = 0.12f;
@@ -77,7 +77,7 @@ public sealed class TradeInPlay : MonoBehaviour
         go.AddComponent<TradeInPlay>();
     }
 
-    int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    int Seed => GroundHere.Seed;
 
     void Awake()
     {
@@ -95,7 +95,7 @@ public sealed class TradeInPlay : MonoBehaviour
         KnownHere.Board.Answer = place => SentOut.Answer(Asks, place);
         Shared.AsksTold += Told;
         Shared.TradeAsked += Asked;
-        AsksKept.Text = () => Asks != null ? AsksSaved.Write(Asks) : "";
+        KeptText.Asks.Text = () => Asks != null ? AsksSaved.Write(Asks) : "";
     }
 
     void OnDestroy()
@@ -111,7 +111,7 @@ public sealed class TradeInPlay : MonoBehaviour
         VillagePeople.Watches = null;
         VillageTalk.Also = null;
         KnownHere.Board.Question = KnownHere.Board.Answer = null;
-        AsksKept.Text = null;
+        KeptText.Asks.Text = null;
         CrewBook.Here.Asks = null;
     }
 
@@ -133,8 +133,8 @@ public sealed class TradeInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TradeInPlay.Update");
-        if (Islands.Instance == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
-        if (AsksKept.Loaded != null) Load(AsksKept.Loaded);
+        if (GroundHere.Now == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
+        if (KeptText.Asks.Loaded != null) Load(KeptText.Asks.Loaded);
         if (told != null) Follow();
         if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));
         if (Asks == null) return;
@@ -297,7 +297,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Load(string saved)
     {
-        AsksKept.Loaded = null;
+        KeptText.Asks.Loaded = null;
         var read = CrewBook.Here.Read(saved, Seed, sea, out var asks);
         Take(asks);
         stillSince.Clear();

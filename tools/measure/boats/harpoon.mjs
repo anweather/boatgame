@@ -29,7 +29,7 @@ try {
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && OwnRafts.Instance != null && Islands.Instance.Ready && Sailor.Mine != null && UnityEngine.GameObject.Find("Log raft") != null' });
   await ev('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; SkyInScene.Handed.InScene.SetHour(10f); OwnRafts.Instance.LayShip(); return 1;');
   await editor.frames(60);
-  await ev(`ship.row = 0f; ship.Afloat.MakeFast(null, 0f); raft.Afloat.MakeFast(null, 0f); var from = Castaway.CrossingFrom(Islands.Instance.seed); var to = Castaway.ForestOff(Islands.Instance.seed); var face = to - from; face.y = 0f;
+  await ev(`ship.row = 0f; ship.Afloat.MakeFast(null, 0f); raft.Afloat.MakeFast(null, 0f); var from = CastawayPlaces.CrossingFrom(Islands.Instance.seed); var to = CastawayPlaces.ForestOff(Islands.Instance.seed); var face = to - from; face.y = 0f;
     var at = new UnityEngine.Vector3(from.x, 0f, from.z) + face.normalized * 400f; var turn = UnityEngine.Quaternion.LookRotation(face);
     ship.Body.isKinematic = true; ship.Body.position = at; ship.Body.rotation = turn; ship.transform.SetPositionAndRotation(at, turn);
     var r = ship.transform.TransformPoint(new UnityEngine.Vector3(35f, 0f, 14f)); r.y = 0f; raft.Afloat.Stir(); raft.Body.isKinematic = true; raft.Body.position = r; raft.Body.rotation = turn; raft.transform.SetPositionAndRotation(r, turn);

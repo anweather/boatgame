@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class HillsSeen : IHides
 {
     public const string OffFlag = "-no-hills-hide";
-    public static bool Off = CommandLine.Has(OffFlag);
+    public static readonly bool Off = CommandLine.Has(OffFlag);
     public const float HandsOver = 0.12f;
 
     public readonly HillGround near, far;

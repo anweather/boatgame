@@ -131,7 +131,7 @@ try {
 
   await ev(`Torches.RainOutSeconds = ${rainOut}f; var away = Ground(v.Hearth + Flat(v.DockHead - v.Hearth).normalized * 8f); s.Strand(away, 0f); s.TestLookAndHold(() => null); return 1;`);
   await settle();
-  const rainFrom = Number(await ev('SkyInScene.Handed.InScene.force = Castaway.StormSky; return string.Format(inv, "{0:0.000}", GameClock.Time);'));
+  const rainFrom = Number(await ev('SkyInScene.Handed.InScene.force = CastawayPlaces.StormSky; return string.Format(inv, "{0:0.000}", GameClock.Time);'));
   await ev('s.TestLookAndHold(() => s.transform.position + s.transform.forward * 4f + up * 0.4f); return 1;');
   const flames = [];
   let rainShot = false;

@@ -40,10 +40,9 @@ public sealed class Reached
     {
         var kind = ((INamedTypeSymbol)m.ReturnType).TypeArguments[0];
         bool Is(INamedTypeSymbol t) => t != null && (Same(t, kind) || Is(t.BaseType));
-        foreach (var t in Every(all.Assembly.GlobalNamespace).Where(t => t.TypeKind == TypeKind.Class && !t.IsAbstract && Is(t) && t.InstanceConstructors.Any(c => c.Parameters.Length == 0 && c.DeclaredAccessibility == Accessibility.Public)))
+        foreach (var t in Every(all.Assembly.GlobalNamespace).Where(t => t.TypeKind == TypeKind.Class && !t.IsAbstract && Is(t) && t.InstanceConstructors.Any(c => c.Parameters.Length == 0 && c.DeclaredAccessibility == Accessibility.Public)).OrderBy(t => t.ToDisplayString(), StringComparer.Ordinal))
         {
             Add(t);
-            if (Begins(t) is { } own) Add(own);
             found.Add(t);
         }
     }
@@ -277,11 +276,7 @@ public sealed class Reached
                 if (m.RefKind == RefKind.Ref || m.RefKind == RefKind.RefReadOnly && !Writer.Lent(m.ReturnType)) { refused.Say(m, "a ref handed back"); return; }
                 methods.Add(m);
                 if (m.ReturnType.IsValueType) Holds(m.ReturnType);
-                if (m.ToDisplayString() == Finder)
-                {
-                    Finds(m);
-                    break;
-                }
+                if (m.ToDisplayString() == Finder) { Finds(m); break; }
                 Read(m, m.DeclaringSyntaxReferences[0].GetSyntax());
                 break;
         }

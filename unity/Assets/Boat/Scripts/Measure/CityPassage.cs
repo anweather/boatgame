@@ -35,7 +35,7 @@ public class CityPassage : MonoBehaviour
         MeasuredEnd.Quit();
     }
 
-    static bool Started => Sailor.Mine != null && Castaway.Instance != null && Islands.Instance != null && Village.Instance != null && Hurrying.Instance != null && SeaInScene.Handed.Here;
+    static bool Started => Sailor.Mine != null && Castaway.Instance != null && GroundHere.Now != null && Village.Instance != null && Hurrying.Instance != null && SeaInScene.Handed.Here;
 
     IEnumerator Passage(System.Action<string> failed)
     {
@@ -50,7 +50,7 @@ public class CityPassage : MonoBehaviour
         }
         if (!cast.Begun) cast.Begin();
         while (GameClock.Time < wait && !cast.CanSkip) yield return null;
-        int seed = Islands.Instance.seed, nth = SwitchValue.Whole(ToFlag, out int asked) ? asked : 1;
+        int seed = GroundHere.Now.Seed, nth = SwitchValue.Whole(ToFlag, out int asked) ? asked : 1;
         if (!new NearestCity().Nth(seed, World.HomeCentre, nth, out var nearest) || made.CityAt(seed, nearest, out string theme) is not { } placed)
         {
             failed("no great city " + nth + " on seed " + seed);
@@ -63,12 +63,12 @@ public class CityPassage : MonoBehaviour
         if (CommandLine.Has(ShipFlag) && OwnRafts.Instance != null)
         {
             for (var boards = BoardTheShip(cast); boards.MoveNext();) yield return boards.Current;
-            boat = CitiesInWorld.Aboard(LandCrew.Mine);
+            boat = CitiesInWorld.Aboard(Crews.Here);
         }
         bool rate = CommandLine.Has(RateFlag), film = CommandLine.Has(FilmFlag);
         CitiesInWorld.Jump(cast, boat, rate || film ? from + toCity.normalized * RateOut : from, Quaternion.LookRotation(toCity.normalized), true);
         yield return MeasurerWait.Real(3f);
-        boat = CitiesInWorld.Aboard(LandCrew.Mine);
+        boat = CitiesInWorld.Aboard(Crews.Here);
         if (boat == null)
         {
             failed("not aboard after the jump");
@@ -93,7 +93,7 @@ public class CityPassage : MonoBehaviour
         cast.SkipToRaft();
         OwnRafts.Instance.ShipForMe();
         float boarded = GameClock.Time + BoardsWithin;
-        while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != OwnRafts.Instance.ship) yield return null;
+        while (GameClock.Time < boarded && CitiesInWorld.Aboard(Crews.Here) != OwnRafts.Instance.ship) yield return null;
     }
 
     static Autopilot Pilot(Boat boat)

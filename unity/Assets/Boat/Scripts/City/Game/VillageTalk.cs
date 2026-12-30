@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// A village's people talking in the sailing world (#1567, #1724, behind -talk; VillageTalking, WordsShown), one of these for each village whose people are about, home's and the second one's alike: the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that, with which village it is of; every machine shows its own village's from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the one book of what was said (SpokenBook, in the save through WordsKept) and tells it what this village can see of the crew (CrewWatched): that they were gone two days, that the raft came in with no mast, that the ship is afloat; what came to one of them or went from them (VillageHands.Came); the great storm over home, seen from the other village's beach; what it still lacks for a canoe (CrewLacks, home's alone to say), which the first of them to meet a crew that has never talked says, their own hand raised first; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (VillageHands.SpeaksUp: a stall's keeper at what is laid before them, whoever comes down to meet a boat), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). What somebody asks from their own hand they say here and hold out (VillageHands, #1567); the board's asks are the board's.
+// A village's people talking in the sailing world (#1567, #1724, behind -talk; VillageTalking, WordsShown), one of these for each village whose people are about, home's and the second one's alike: the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that, with which village it is of; every machine shows its own village's from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the one book of what was said (SpokenBook, in the save through KeptText.Words) and tells it what this village can see of the crew (CrewWatched): that they were gone two days, that the raft came in with no mast, that the ship is afloat; what came to one of them or went from them (VillageHands.Came); the great storm over home, seen from the other village's beach; what it still lacks for a canoe (CrewLacks, home's alone to say), which the first of them to meet a crew that has never talked says, their own hand raised first; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (VillageHands.SpeaksUp: a stall's keeper at what is laid before them, whoever comes down to meet a boat), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). What somebody asks from their own hand they say here and hold out (VillageHands, #1567); the board's asks are the board's.
 public sealed class VillageTalk
 {
     public const string Flag = "-talk";
@@ -237,11 +237,11 @@ public sealed class VillageTalk
             hasABoat = true,
             noMast = !AtHome && raftHome && !whole,
             hasASail = anyHome ? whole || !raftHome : whole && !raftHome,
-            shipAfloat = CityBoats.Ship is { Stowed: false },
-            sailsWithNoArrow = CityBoats.Ship is { Stowed: false } && CommandLine.Has("-no-arrow-at-sea"),
+            shipAfloat = OwnRafts.TheShip is { Stowed: false },
+            sailsWithNoArrow = OwnRafts.TheShip is { Stowed: false } && CommandLine.Has("-no-arrow-at-sea"),
         };
         alive.Tells(t, ref seen);
-        seen = CrewToldAtHome.Also(seen, CrewBook.Here, OwnRafts.Instance != null ? OwnRafts.Instance.Story : null, SongInPlay.Instance != null ? SongInPlay.Instance.Told?.story : null, (int)TalkSettings.Default.Day(GameClock.World, World.HomeCentre));
+        seen = CrewToldAtHome.Also(seen, CrewBook.Here, OwnRafts.TheStory, SongInPlay.Instance != null ? SongInPlay.Instance.Told?.story : null, (int)TalkSettings.Default.Day(GameClock.World, World.HomeCentre));
         return Also != null ? Also(seen) : seen;
     }
 

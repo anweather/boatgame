@@ -64,10 +64,10 @@ public sealed class Legends : MonoBehaviour
 
     static int Crowd(IslandPlan island)
     {
-        if (IslandPlan.Source is not MadeIslands source || Islands.Instance == null) return 1;
+        if (IslandPlan.Source is not MadeIslands source || GroundHere.Now == null) return 1;
         if (crowded == null || crowdedFrom != source)
         {
-            crowded = LegendIsle.BirdMountains(source.PlacedIn(Islands.Instance.seed));
+            crowded = LegendIsle.BirdMountains(source.PlacedIn(GroundHere.Now.Seed));
             crowdedFrom = source;
         }
         return crowded.Contains(island.seed) ? LegendSettings.Default.birdsCrowd : 1;
@@ -181,7 +181,7 @@ public sealed class Legends : MonoBehaviour
             h.passing = null;
             h.track = null;
             h.askedEver = false;
-            Make(h, source, Islands.Instance.seed, ((MadeGround)h.plan.made).shape);
+            Make(h, source, GroundHere.Now.Seed, ((MadeGround)h.plan.made).shape);
             return false;
         }
         if ((h.asking == null || h.asking.IsCompleted) && (!h.askedEver || now >= h.askAgain || now < h.askAgain - AskEvery * 2.0))

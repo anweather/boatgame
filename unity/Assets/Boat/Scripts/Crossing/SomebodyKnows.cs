@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's book of shores in play (-somebody-knows; KnownShores), kept by the machine that keeps the world and sent whole to every other as it changes and every ResendsEvery seconds, so one who joins later has it too; in the save through ShoresKept. As anybody of the crew comes within Lands of an island's shore, that island's people, or the seat at its view, are given the nearest shore the crew's chart does not say it has walked (KnownIsles, on a low worker), and half way to it one of six things is laid (HalfWay). It answers the talk (KnownHere). It marks a thing met when somebody of the crew is within Meets of it, and does what a hand does to one (Does): the cask opened, the hatch reached, a fish taken, the canoe taken in tow and brought home, where they know whose it is.
+// The crew's book of shores in play (-somebody-knows; KnownShores), kept by the machine that keeps the world and sent whole to every other as it changes and every ResendsEvery seconds, so one who joins later has it too; in the save through KeptText.Shores. As anybody of the crew comes within Lands of an island's shore, that island's people, or the seat at its view, are given the nearest shore the crew's chart does not say it has walked (KnownIsles, on a low worker), and half way to it one of six things is laid (HalfWay). It answers the talk (KnownHere). It marks a thing met when somebody of the crew is within Meets of it, and does what a hand does to one (Does): the cask opened, the hatch reached, a fish taken, the canoe taken in tow and brought home, where they know whose it is.
 public sealed class SomebodyKnows : MonoBehaviour
 {
     public const float LooksEvery = 1f, SendsEvery = 10f, Lands = 700f, Meets = 130f, WhaleMeets = 1500f, HomeWithin = 90f, RaftReach = 25f, ShipReach = 60f, SeesFrom = 12000f;
@@ -42,7 +42,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         Debug.Log("SHORES somebody always knows one, and something lies half way");
         MenuRows.Place(HalfWayRows, true, add =>
         {
-            if (Instance == null || Castaway.Instance == null || !Castaway.Instance.CanSkip || Instance.NextThing() is not { } thing) return;
+            if (Instance == null || !Castaway.MaySkip || Instance.NextThing() is not { } thing) return;
             add($"Sail to what lies half way: {HalfWay.Things[thing.thing]}", () => Instance.SailTo(thing));
         });
     }
@@ -66,7 +66,7 @@ public sealed class SomebodyKnows : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        ShoresKept.Text = book.Text;
+        KeptText.Shores.Text = book.Text;
         Shared.ShoresTold = text =>
         {
             if (!Shared.Keeper) book.Take(text);
@@ -88,7 +88,7 @@ public sealed class SomebodyKnows : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        ShoresKept.Text = null;
+        KeptText.Shores.Text = null;
         Shared.ShoresTold = null;
         Shared.ShoreDone = null;
         KnownHere.Reset();
@@ -102,7 +102,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         return canoe is { stage: ThingMet.Done } && World.Distance(world, World.HomeCentre) < 900f ? RumasCanoe : null;
     }
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     void Update()
     {
@@ -118,10 +118,9 @@ public sealed class SomebodyKnows : MonoBehaviour
             return;
         }
         if (!Shared.Keeper) return;
-        if (ShoresKept.Loaded != null)
+        if (KeptText.Shores.Take(out string loaded))
         {
-            var read = book.Take(ShoresKept.Loaded);
-            ShoresKept.Loaded = null;
+            var read = book.Take(loaded);
             if (read is KnownShores.ReadAs.Newer or KnownShores.ReadAs.WillNotRead) Debug.Log($"SAVE the shores told would not read ({read}): forgotten");
         }
         if (GameClock.Reached(nextLook))

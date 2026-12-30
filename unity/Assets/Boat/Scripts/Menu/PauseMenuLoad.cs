@@ -38,7 +38,7 @@ public partial class PauseMenu
     }
 
     static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
-        at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
+        at.onShip && OwnRafts.ShipAfloat is { } ship ? ship : at.ownRaft >= 0 ? OwnRafts.LaidNow(at.ownRaft) : BoatOf(at.boat) ?? raft;
 
     bool halfBack;
 
@@ -72,9 +72,9 @@ public partial class PauseMenu
 
     static void LoadBoats(SaveGame save)
     {
-        if (save.canoeLaid && CanoeYard.Instance != null && OwnRafts.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
+        if (save.canoeLaid && CanoeYard.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
         {
-            OwnRafts.Instance.Lay(canoe.Root, save.canoeAt, save.canoeTurn);
+            canoe.Root.Afloat.LayAt(save.canoeAt, save.canoeTurn);
             if (save.CanoeKeptWhole)
             {
                 canoe.Afloat.Flood(save.canoeWater);
@@ -105,7 +105,7 @@ public partial class PauseMenu
     public static (Vector3 at, Quaternion turned) OnTheSeaNow(Boat raft, Vector3 at, Quaternion turned)
     {
         var sea = SeaInScene.Handed;
-        var islands = Islands.Instance;
+        var islands = GroundHere.Now;
         if (!sea.Here || CavesHere.Awaited(at)) return (at, turned);
         float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
@@ -115,10 +115,10 @@ public partial class PauseMenu
 
     static void LiftOntoTheHome(SaveGame save)
     {
-        if (Islands.Instance == null) return;
-        var old = OldWorld.For(save.version, Islands.Instance.seed, IslandWorld.Current);
+        if (GroundHere.Now == null) return;
+        var old = OldWorld.For(save.version, GroundHere.Now.Seed, IslandWorld.Current);
         if (old != null) Debug.Log("SAVE from before the forest island moved: " + save.Lifted(old.Person, old.Afloat) + " places carried over");
-        var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
+        var lift = HomeLift.For(GroundHere.Now.Seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
         Debug.Log("SAVE made on the smaller home island: " + moved + " places lifted onto the ground");
@@ -147,18 +147,18 @@ public partial class PauseMenu
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
         HandsLearnt.Mine.Take(save.HandsKnown);
-        WordsKept.Loaded = save.spoken;
-        AsksKept.Loaded = save.asks;
-        SongKept.Loaded = save.song;
-        NewHomeKept.Loaded = save.newHome;
-        AboardKept.Loaded = save.carried;
-        RuinKept.Loaded = save.ruin;
+        KeptText.Words.Loaded = save.spoken;
+        KeptText.Asks.Loaded = save.asks;
+        KeptText.Song.Loaded = save.song;
+        KeptText.NewHomeDeeds.Loaded = save.newHome;
+        KeptText.Aboard.Loaded = save.carried;
+        KeptText.Ruin.Loaded = save.ruin;
         WingHeld.Loaded = save.wings;
-        Shared.Between.loaded = save.between;
+        KeptText.Between.Loaded = save.between;
         SeaLionKept.Now.loaded = save.seaLion;
         FairPlace.Opened();
-        ShoresKept.Loaded = save.shores;
-        FarTownsKept.Loaded = save.farTowns;
+        KeptText.Shores.Loaded = save.shores;
+        KeptText.FarTowns.Loaded = save.farTowns;
         Shared.Bridges.loaded = save.bridges;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
@@ -180,25 +180,17 @@ public partial class PauseMenu
                 raft.Gear.TakeInAnchors();
                 raft.Afloat.Jumped();
             }
-            raft.Sharing.ShowMast(save.mastBroken);
-            raft.Rig.Fit((SailCloth)save.raftCloth);
-            raft.Gear.Spare(!save.spareGone);
-            if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
-            if (raft.Rudder != null) raft.Rudder.set = raft.Rudder.angle = save.rudder;
-            if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
-            raft.Afloat.Flood(save.raftWater);
-            raft.Afloat.ShowTie(save.tiedTo == OwnRafts.TiedToHerMooring ? null : OwnRafts.PostNumbered(save.tiedTo), save.tieLength);
-            raft.OnSand.LayAsSaved(save.raftSand, save.raftAt, save.raftTurn);
+            RaftSaved.FitsOut(save, raft);
         }
-        if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         foreach (var why in PatchThings.Load(name => save.PatchesOf(name) is { } p ? new PatchThings.Saved(p.thing, p.state, p.dials) : null)) Debug.Log("SAVE patches read as new, " + why);
         Debug.Log($"SAVE patches read for {PatchThings.All.Count} things");
-        if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
-        if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
-        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt == SaveGame.NoTime ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt == SaveGame.NoTime ? double.NaN : save.canoeLumpsAt);
-        if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts, save.BoatsSaved);
-        if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
-        if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
+        VillageSaved.From(save);
+        if (OwnRafts.Instance is { } rafts)
+        {
+            rafts.Load(save.ownRafts, save.BoatsSaved);
+            rafts.LoadShip(save);
+            if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && rafts.ShipMooring != null) raft.Afloat.ShowTie(rafts.ShipMooring, save.tieLength);
+        }
         LoadBoats(save);
         BoatRailPeg.Load(save.railPegs);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved);
@@ -207,8 +199,8 @@ public partial class PauseMenu
         var s = Sailor.Mine;
         if (s != null)
         {
-            var own = OwnRafts.Instance != null ? OwnRafts.Instance.Laid(save.aboardOwn) : null;
-            var ship = OwnRafts.Instance != null && save.aboardShip && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : null;
+            var own = OwnRafts.LaidNow(save.aboardOwn);
+            var ship = save.aboardShip ? OwnRafts.ShipAfloat : null;
             if (ship != null) { s.Strand(ship.transform.position, save.yaw); s.Board(ship, ship.transform.TransformPoint(save.feet), save.yaw); }
             else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet), save.yaw); }
             else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet), save.yaw); }

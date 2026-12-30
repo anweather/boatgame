@@ -4,15 +4,11 @@ using UnityEngine;
 // The island flora's new kinds in the scene (F60): ShoreFlora's and GardenFlora's plants in squares of the island, drawn many at a time with Boat/Forest Tree from a buffer of their places as PlantStand's are, each kind and shape in a whole level near and a plain one further, cross-fading over TreeLevels.FadeSeconds: shrubs whole within ShrubWholeTo and plain to ShrubFarTo, casting no shadow; trees whole within TreeWholeTo and plain to TreeFarTo, with shadows; the plants standing are listed for the views to find (Standing); each kind's hue range and leaf undersides from the flora palette, its leaves flicked over in a strong wind.
 public sealed partial class FloraStand
 {
-    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
+    static readonly int TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
     sealed class Level
     {
         public Mesh mesh;
-        public readonly List<Matrix4x4> drawn = new();
-        public GraphicsBuffer buffer;
-        public MaterialPropertyBlock block;
-        public bool fades;
-        public Bounds box;
+        public readonly StoodPlaces stood = new();
     }
 
     sealed class Slot
@@ -161,8 +157,8 @@ public sealed partial class FloraStand
             stale = false;
             foreach (var s in slots)
             {
-                s.whole.drawn.Clear();
-                s.plain.drawn.Clear();
+                s.whole.stood.places.Clear();
+                s.plain.stood.places.Clear();
             }
             for (int i = 0; i < patches.Count; i++)
             {
@@ -172,8 +168,8 @@ public sealed partial class FloraStand
                     var list = patches[i].slots[k];
                     if (list.Count == 0) continue;
                     int t = IsTree(slots[k].kind) ? 1 : 0;
-                    TreeLevels.Add(slots[k].whole.drawn, list, TreeLevels.Form.Whole, shownBy[i][t], wholeBy[i][t]);
-                    TreeLevels.Add(slots[k].plain.drawn, list, TreeLevels.Form.Plain, shownBy[i][t], wholeBy[i][t]);
+                    TreeLevels.Add(slots[k].whole.stood.places, list, TreeLevels.Form.Whole, shownBy[i][t], wholeBy[i][t]);
+                    TreeLevels.Add(slots[k].plain.stood.places, list, TreeLevels.Form.Plain, shownBy[i][t], wholeBy[i][t]);
                 }
             }
         }
@@ -186,24 +182,10 @@ public sealed partial class FloraStand
 
     void Drawn(Slot slot, Level level, bool upload)
     {
-        var list = level.drawn;
-        if (list.Count == 0) return;
-        if (level.buffer == null || level.buffer.count < list.Count)
-        {
-            level.buffer?.Release();
-            level.buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
-            upload = true;
-        }
-        ForestStand.DrawnBytes += list.Count * 64L;
-        if (upload)
-        {
-            level.buffer.SetData(list);
-            level.fades = TreeLevels.AnyFades(list);
-            level.box = CutLeavesStood.Box(list, level.mesh);
-            ForestStand.UploadedBytes += list.Count * 64L;
-        }
-        var block = level.block ??= new MaterialPropertyBlock();
-        block.SetBuffer(TreesId, level.buffer);
+        var stood = level.stood;
+        if (stood.places.Count == 0) return;
+        stood.Sent(upload, level.mesh);
+        var block = stood.Block;
         block.SetVector(TintId, FloraPalette.ShaderTint(slot.kind));
         block.SetFloat(UndersidesId, 1f);
         block.SetFloat(LitAlikeId, 1f);
@@ -211,9 +193,9 @@ public sealed partial class FloraStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
         var shadows = slot.shades && IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(StandInFades.Of(material, level.fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shadows == UnityEngine.Rendering.ShadowCastingMode.On ? level.box : extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, stood.Fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shadows == UnityEngine.Rendering.ShadowCastingMode.On ? stood.Box : extent, matProps = block };
         var (_, _, whole, plain) = shapes[SlotOf(slot.kind, slot.shape)];
-        CutLeavesStood.Draw("flora", rp, level.mesh, level == slot.whole ? whole : plain, list.Count);
+        CutLeavesStood.Draw("flora", rp, level.mesh, level == slot.whole ? whole : plain, stood.places.Count);
     }
 
     public void Release()
@@ -221,9 +203,8 @@ public sealed partial class FloraStand
         Standing.Remove(this);
         foreach (var s in slots)
         {
-            s.whole.buffer?.Release();
-            s.plain.buffer?.Release();
-            s.whole.buffer = s.plain.buffer = null;
+            s.whole.stood.Release();
+            s.plain.stood.Release();
         }
     }
 }

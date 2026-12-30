@@ -25,7 +25,7 @@ public class LooseManyTest : MonoBehaviour
         using var cost = Cost.Of("LooseManyTest.Update");
         var things = LooseThings.Instance;
         var village = Village.Instance;
-        if (things == null || village == null || Islands.Instance == null || !Islands.Instance.Ready || GameClock.Time < 10f) return;
+        if (things == null || village == null || GroundHere.Now == null || !GroundHere.Now.Ready || GameClock.Time < 10f) return;
         if (laidAt < 0f)
         {
             var home = IslandPlan.Home(village.seed);

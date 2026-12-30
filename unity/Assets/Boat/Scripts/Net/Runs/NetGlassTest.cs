@@ -14,7 +14,7 @@ public class NetGlassTest : NetRun
     {
         using var cost = Cost.Of("NetGlassTest.Update");
         if (Net == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip && glassStep < 6)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.MaySkip && glassStep < 6)
         {
             if (glassStep == 0) { glassStep = 1; testAt = GameClock.Time + 6f; }
             else if (GameClock.Time >= testAt)

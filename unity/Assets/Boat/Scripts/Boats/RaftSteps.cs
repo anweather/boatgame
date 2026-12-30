@@ -34,7 +34,7 @@ public static class RaftSteps
 {
     public const string Flag = "-raft-made";
 
-    public static bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag);
 
     public const float SideIn = 0.69f, SideOut = 1.35f, SideAft = -1.92f, SideFore = -0.34f, ShelfHigh = 0.34f, CargoHigh = 0.88f;
     public const float EavesHigh = 1.24f, CrownHigh = 1.62f, HutIn = 0.56f, HutOut = 1.45f, HutAft = -1.98f, HutFore = -0.27f;

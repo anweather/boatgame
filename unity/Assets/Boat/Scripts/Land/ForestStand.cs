@@ -17,12 +17,9 @@ public sealed partial class ForestStand
     int[] nearestFirst = new int[0];
     readonly List<Patch> patches = new();
     readonly Material material;
-    readonly List<Matrix4x4>[] near = Lists(), far = Lists();
+    readonly StoodPlaces[] near = StoodPlaces.Many(Slots), far = StoodPlaces.Many(Slots);
     readonly Plane[] planes = new Plane[6];
     readonly BoxesSeen looked = new();
-    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Slots * 2];
-    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Slots * 2];
-    readonly bool[] fades = new bool[Slots * 2];
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     readonly ShadeSquares shade;
@@ -223,8 +220,8 @@ public sealed partial class ForestStand
     {
         for (int k = 0; k < Slots; k++)
         {
-            near[k].Clear();
-            far[k].Clear();
+            near[k].places.Clear();
+            far[k].places.Clear();
         }
         NearestFirst();
         foreach (int i in nearestFirst)
@@ -236,8 +233,8 @@ public sealed partial class ForestStand
                 if (GatherPictured(i, k, p.kinds[k])) continue;
                 var kind = KindOf(k);
                 float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
-                TreeLevels.Add(near[k], p.kinds[k], TreeLevels.Form.Whole, shown, w);
-                TreeLevels.Add(far[k], p.kinds[k], TreeLevels.Form.Plain, shown, w);
+                TreeLevels.Add(near[k].places, p.kinds[k], TreeLevels.Form.Whole, shown, w);
+                TreeLevels.Add(far[k].places, p.kinds[k], TreeLevels.Form.Plain, shown, w);
             }
         }
     }
@@ -294,48 +291,30 @@ public sealed partial class ForestStand
     float[] whole = new float[0], low = new float[0], shrub = new float[0];
     bool stale = true;
 
-    public static long DrawnBytes, UploadedBytes;
-
-    void Drawn(int slot, Mesh mesh, List<Matrix4x4> list, bool upload)
+    void Drawn(int slot, Mesh mesh, StoodPlaces stood, bool upload)
     {
-        if (list.Count == 0) return;
-        var buffer = buffers[slot];
-        if (buffer == null || buffer.count < list.Count)
-        {
-            buffer?.Release();
-            buffer = buffers[slot] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
-            upload = true;
-        }
-        DrawnBytes += list.Count * 64L;
-        if (upload)
-        {
-            buffer.SetData(list);
-            fades[slot] = TreeLevels.AnyFades(list);
-            UploadedBytes += list.Count * 64L;
-        }
-        var block = blocks[slot] ??= new MaterialPropertyBlock();
-        block.SetBuffer(TreesId, buffer);
+        int count = stood.places.Count;
+        if (count == 0) return;
+        stood.Sent(upload);
+        var block = stood.Block;
         block.SetFloat(LitAlikeId, slot < Slots ? 0f : 1f);
         LeafGrowthShown.Put(block, shapes.whole[slot % Slots], LeafGrowth.Of(KindOf(slot % Slots)));
-        var rp = new RenderParams(StandInFades.Of(material, fades[slot] || pictures[slot % Slots] != null)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
-        if (DrawnPictured(slot, rp, list.Count)) return;
+        var rp = new RenderParams(StandInFades.Of(material, stood.Fades || pictures[slot % Slots] != null)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+        if (DrawnPictured(slot, rp, count)) return;
         if (leaves != null && slot < Slots)
         {
-            CutLeavesStood.Draw("forest", rp, mesh, shapes.leafed[slot], leaves, list.Count);
+            CutLeavesStood.Draw("forest", rp, mesh, shapes.leafed[slot], leaves, count);
             return;
         }
-        DrawsTold.Tell("forest", rp, mesh, 0, list.Count);
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        DrawsTold.Tell("forest", rp, mesh, 0, count);
+        Graphics.RenderMeshPrimitives(rp, mesh, 0, count);
     }
 
     public void Release()
     {
         foreach (var (places, _) in thrown.Values) places.Release();
         thrown.Clear();
-        for (int i = 0; i < buffers.Length; i++)
-        {
-            buffers[i]?.Release();
-            buffers[i] = null;
-        }
+        foreach (var stood in near) stood.Release();
+        foreach (var stood in far) stood.Release();
     }
 }

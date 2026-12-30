@@ -160,7 +160,7 @@ public sealed class TourLegs
         Clear();
         c.SkipToSea();
         SailWithTheTiller();
-        yield return Leg("5 the open sea before the wind", c.WindToward(Castaway.StormAt), 45f);
+        yield return Leg("5 the open sea before the wind", c.WindToward(CastawayPlaces.StormAt), 45f);
     }
 
     IEnumerator StormHoldingOn()

@@ -33,7 +33,7 @@ var start = raft.Afloat.Floating(SeaInScene.Handed, far);
 raft.Body.position = start; raft.transform.SetPositionAndRotation(start, rot); raft.Body.rotation = rot; raft.Afloat.Jumped();
 if (lashed && mate.LashedTo == null) {
   var side = start + rot * UnityEngine.Vector3.right * (raft.design.beam + 1.2f);
-  OwnRafts.Instance.Lay(mate, mate.Afloat.Floating(SeaInScene.Handed, side), rot);
+  mate.Afloat.LayAt(mate.Afloat.Floating(SeaInScene.Handed, side), rot);
   var a = BoatLashing.Lash(raft, mate); var b2 = BoatLashing.Lash(raft, mate);
 }
 var leadLocal = lashed ? raft.transform.InverseTransformPoint(mate.transform.position) : UnityEngine.Vector3.zero;

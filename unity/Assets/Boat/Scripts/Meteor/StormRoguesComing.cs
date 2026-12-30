@@ -89,7 +89,7 @@ public class StormRoguesComing : MonoBehaviour
                 toPeaks.Add(StormRogues.SecondsToPeak(seaThere));
                 track.Keep(b, now, b.transform.position);
             }
-        int seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+        int seed = GroundHere.Seed;
         var book = ChancesInPlay.Of(seed, now);
         var hit = ChancesInPlay.Freaks.Step(book, crewedNames, strengths, toPeaks, now, out var fate);
         if (hit == null) return;

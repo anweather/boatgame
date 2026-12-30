@@ -435,7 +435,6 @@ Dark/LaidLight.cs
 Dark/LaidSum.cs
 Dark/RayTree.cs
 Dark/SunBeam.cs
-Faces/AboardKept.cs
 Faces/BridgesSaid.cs
 Faces/CavesHere.cs
 Faces/ClimbLine.cs
@@ -449,6 +448,7 @@ Faces/Hums.cs
 Faces/IslandsSent.cs
 Faces/KeepSoon.cs
 Faces/KeptDoors.cs
+Faces/KeptText.cs
 Faces/LaddersLaid.cs
 Faces/LandOverhead.cs
 Faces/LaneFaces.cs
@@ -463,13 +463,11 @@ Faces/SeatsLaid.cs
 Faces/SharedRoles.cs
 Faces/ShutIn.cs
 Faces/Sleepers.cs
-Faces/SongKept.cs
 Faces/Sounds.cs
 Faces/SungHere.cs
 Faces/TownHeard.cs
 Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
-Faces/WordsKept.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarSightRules.cs
@@ -1211,9 +1209,9 @@ IslandMaker/LandFirst/LevelledTiles.cs
 IslandMaker/LandFirst/ShipsAt.cs
 IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
+IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandFirst/WaterLeft.cs
-IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
@@ -1574,6 +1572,7 @@ LandPlan/GravelFine.cs
 LandPlan/GravelStreams.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
+LandPlan/GroundHere.cs
 LandPlan/GroundLayers.cs
 LandPlan/GroundPalette.cs
 LandPlan/GroundPatch.cs

@@ -387,7 +387,7 @@ public sealed class SingersShown : VillagePeople
         }
     }
 
-    static ILandBoat Shipped() => CityBoats.Ship is { Stowed: false } ship ? ship : CityBoats.Raft;
+    static ILandBoat Shipped() => OwnRafts.TheShip is { Stowed: false } ship ? ship : CityBoats.Raft;
 
     protected override void Gone()
     {

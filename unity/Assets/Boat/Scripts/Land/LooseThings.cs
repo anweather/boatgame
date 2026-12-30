@@ -27,6 +27,7 @@ public partial class LooseThings : MonoBehaviour
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
     public Loose InHand(int hand) => mine[hand];
+    public static Loose InMyHand(int hand) => Instance != null ? Instance.mine[hand] : null;
     public Loose HeldPart => mine[0] != null && mine[0].Part ? mine[0] : null;
     public Loose Hauling => hauling;
     public bool Landed(int id) => landed.Contains(id);

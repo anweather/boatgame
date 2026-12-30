@@ -2,7 +2,7 @@
 
 The nine cities are planned in the core (`../IslandMaker/CLAUDE.md`: `CityLayouts.Lay` makes `IslandSites.city`, a
 `CityPlan`; C35 to C37). This folder draws one in play. The `city` module uses `world landplan paths save sky air far sea look land
-islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
+islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `Crews.Here`, the face the player fills for everybody, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
 
 ## Its own scene first (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first")
 
@@ -17,7 +17,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   `IslandPlan.SourceAlone`: no home, wreck or forest island either) on its seed: the city of bone on seed 13 (`Seed`,
   `Theme`; the core's `CityPlanTests` use it), Mawas. The island maker makes only what lies near the view, so the raft
   and the player are put `OffshoreOff` (150 m) past the island's reach first; once its plan is made the raft is laid
-  alongside the quay's end and the player stood at the quay's middle facing the city (through `LandCrew`), so
+  alongside the quay's end and the player stood at the quay's middle facing the city (through `Crews.Here`), so
   the island is raised round them; then the city is laid (its sums on a worker and its meshes made a few a frame, C78,
   C79: "In the sailing world", "Laid with no long frame"), and the player stood on the quay again.
 - **The ground (`CityPaving`, plain; `CityGround` draws it):** every street a ribbon a few centimetres over the

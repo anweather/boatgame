@@ -44,7 +44,7 @@ public partial class PauseMenu
             double from = GameClock.WorkerSeconds;
             string chart = CrewChart.TextNow();
             double drawn = GameClock.WorkerSeconds;
-            var save = Gathered(AsksKept.Saved, chart);
+            var save = Gathered(KeptText.Asks.Saved, chart);
             double gathered = GameClock.WorkerSeconds;
             var patches = StillOfEveryThing();
             double all = GameClock.WorkerSeconds;
@@ -67,7 +67,7 @@ public partial class PauseMenu
         rehearsed = true;
         try
         {
-            _ = Gathered(AsksKept.Saved, CrewChart.TextNow());
+            _ = Gathered(KeptText.Asks.Saved, CrewChart.TextNow());
             _ = StillOfEveryThing();
         }
         catch (System.Exception e) { Debug.LogWarning("KEPT could not be rehearsed: " + e.Message); }
@@ -97,7 +97,7 @@ public partial class PauseMenu
             overboardFar = wash != null && wash.Adrift > 0f || AMateIsAdrift(),
             underWater = me.Diving,
             freakWaveComing = ChancesInPlay.Book is { IsWaiting: true } book && book.Waiting.Kind == ChanceKind.BigSea,
-            landRaised = Islands.Instance != null && !Islands.Instance.Standing,
+            landRaised = GroundHere.Now != null && !GroundHere.Now.Standing,
             waveOver = theSea.Here ? theSea.InScene.BreakingAt(at) : 0f,
             squall = sky != null ? WeatherCells.Squall(World.Of(theSky.PlaceHere), sky.Systems) : 0f,
             sinceGust = sky != null ? GameClock.World - sky.gustStrikes : double.NaN,

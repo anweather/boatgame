@@ -3,7 +3,7 @@ using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The ship put to sea before one of the rarer islands: a row of the Debug page, and a switch that opens the game so. Who sails where is each kind's own (SailUnderTheStem, SailToTheCastle): it says where the ship is laid and how she lies, found on a worker.
+// The ship put to sea before one of the rarer islands: a row of the Debug page, and a switch that opens the game so. Who sails where is each kind's own (SailToTheCastle, SailToTheValley); the older ones are SailTo's: it says where the ship is laid and how she lies, found on a worker.
 public abstract class SailToAnIsland : MonoBehaviour
 {
     public const float WaitsFor = 180f, BoardsWithin = 10f;
@@ -56,7 +56,7 @@ public abstract class SailToAnIsland : MonoBehaviour
             berth.ShipForMe();
             float boarded = GameClock.Time + BoardsWithin;
             while (GameClock.Time < boarded && CitiesInWorld.Aboard(LandCrew.Mine) != berth.ship) yield return null;
-            int seed = IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed;
+            int seed = GroundHere.Seed;
             var asked = LowWork.Run(() => Lies(seed));
             while (!asked.IsCompleted) yield return null;
             if (asked.Result is not { } lies) Debug.LogError($"{Told}: no island found a free place in world {seed}");

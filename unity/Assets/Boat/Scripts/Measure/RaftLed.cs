@@ -48,12 +48,12 @@ public sealed class RaftLed
         CitiesInWorld.Jump(Castaway.Instance, null, at, Quaternion.Euler(0f, yaw, 0f), true);
         yield return GameClock.WaitReal(3f);
         yield return PassageCrew.Sit();
-        say(CitiesInWorld.Aboard(LandCrew.Mine) != null ? line : "NOT aboard: " + line);
+        say(CitiesInWorld.Aboard(Crews.Here) != null ? line : "NOT aboard: " + line);
     }
 
     static IEnumerator Led(Vector2 to, float speed, string line, System.Action<string> say)
     {
-        if (CitiesInWorld.Aboard(LandCrew.Mine) is not { } boat)
+        if (CitiesInWorld.Aboard(Crews.Here) is not { } boat)
         {
             say("NOT aboard: " + line);
             yield break;

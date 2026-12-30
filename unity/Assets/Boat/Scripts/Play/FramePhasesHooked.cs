@@ -5,11 +5,11 @@ using Unity.Profiling;
 using Unity.Profiling.LowLevel.Unsafe;
 
 // The frame phases' hooks in Unity's player loop and the engine's own markers watched (T83, T81): each phase marked on the game's clock's ticks, the sums in FramePhases.cs.
-public static partial class FramePhases
+public sealed partial class FramePhases
 {
-    static bool installed;
+    bool installed;
 
-    static void Stall()
+    void Stall()
     {
         Mark(4);
         if (StallMs <= 0.0) return;
@@ -19,9 +19,9 @@ public static partial class FramePhases
     }
 
     static readonly string[] Watched = { "Present", "WaitFor", "Shader", "PipelineState", "Upload", "CreateGPUProgram", "AwakeFromLoad", "GC.Collect", "Readback", "Flush", "Fence", "Residen" };
-    static readonly System.Collections.Generic.List<(string name, ProfilerRecorder recorder)> markers = new();
+    readonly System.Collections.Generic.List<(string name, ProfilerRecorder recorder)> markers = new();
 
-    static void WatchMarkers()
+    void WatchMarkers()
     {
         if (!UnityEngine.Debug.isDebugBuild) return;
         var all = new System.Collections.Generic.List<ProfilerRecorderHandle>();
@@ -36,7 +36,7 @@ public static partial class FramePhases
         UnityEngine.Debug.Log($"FRAME PHASES watching {markers.Count} markers: {string.Join(", ", markers.ConvertAll(m => m.name))}");
     }
 
-    public static string Marked
+    public string Marked
     {
         get
         {
@@ -53,7 +53,7 @@ public static partial class FramePhases
         }
     }
 
-    public static void Install(bool forTheLongestAlone = false)
+    public void Install(bool forTheLongestAlone = false)
     {
         if (!forTheLongestAlone && !measured)
         {
@@ -110,9 +110,9 @@ public static partial class FramePhases
         }
     }
 
-    static void Mark(int phase) => MarkAt(phase, GameClock.Ticks);
+    void Mark(int phase) => MarkAt(phase, GameClock.Ticks);
 
-    static void Step() => StepAt(GameClock.Ticks);
+    void Step() => StepAt(GameClock.Ticks);
 
-    static void StartOfFrame() => FrameStarts(GameClock.Ticks, GameClock.TicksASecond);
+    void StartOfFrame() => FrameStarts(GameClock.Ticks, GameClock.TicksASecond);
 }

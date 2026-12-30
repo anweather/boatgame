@@ -13,10 +13,10 @@ public class GlassSkipTests
         foreach (int seed in new[] { 1, 2, 3 })
             foreach (double world in new[] { 0.0, 5000.0, 40000.0 })
             {
-                Assert.IsTrue(Castaway.GlassPlace(seed, world, pace, out var at), $"seed {seed} at {world} s: no place found");
-                IslandPlan.Near(seed, at, Castaway.GlassFromLand, near);
+                Assert.IsTrue(CastawayPlaces.GlassPlace(seed, world, pace, out var at), $"seed {seed} at {world} s: no place found");
+                IslandPlan.Near(seed, at, CastawayPlaces.GlassFromLand, near);
                 Assert.AreEqual(0, near.Count, $"seed {seed} at {world} s: land within 4 km of {at}");
-                double onset = WeatherKinds.Next(Calm.Weather, seed, at, world, -Castaway.GlassInto, pace, Castaway.GlassLooks);
+                double onset = WeatherKinds.Next(Calm.Weather, seed, at, world, -CastawayPlaces.GlassInto, pace, CastawayPlaces.GlassLooks);
                 Assert.IsFalse(double.IsNaN(onset), $"seed {seed} at {world} s: no calm at {at}");
             }
     }
@@ -25,9 +25,9 @@ public class GlassSkipTests
     public void TheHoursAreDayDuskAndNight()
     {
         float Sun(float hour) => Mathf.Asin(Sky.SunDirection(hour, Sky.DefaultLatitude).y) * Mathf.Rad2Deg;
-        Assert.Greater(Sun(Castaway.GlassHours[0]), 30f);
-        Assert.That(Sun(Castaway.GlassHours[1]), Is.InRange(0f, 6f));
-        Assert.Less(Sun(Castaway.GlassHours[2]), -18f);
-        CollectionAssert.AreEqual(new[] { "day", "dusk", "night" }, Castaway.GlassNames);
+        Assert.Greater(Sun(CastawayPlaces.GlassHours[0]), 30f);
+        Assert.That(Sun(CastawayPlaces.GlassHours[1]), Is.InRange(0f, 6f));
+        Assert.Less(Sun(CastawayPlaces.GlassHours[2]), -18f);
+        CollectionAssert.AreEqual(new[] { "day", "dusk", "night" }, CastawayPlaces.GlassNames);
     }
 }

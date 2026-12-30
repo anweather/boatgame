@@ -22,6 +22,19 @@ public interface IHere
     int PurseHand { get; set; }
     bool PurseReach { get; set; }
     bool Hips(out Vector3 at, out Quaternion facing);
+    Vector3 Palm(int hand, out Vector3 facing);
+    bool Holds(int hand);
+    bool Down(int hand);
+    bool Closed(int hand);
+    bool[] Laden { get; }
+    int Carrying { get; set; }
+    bool Sits { get; }
+    bool Crouches { get; }
+    Component Deck { get; }
+    float Yaw { get; }
+    void Strand(Vector3 where, float facing);
+    void BoardAt(Component deck, Vector3 where);
+    void Carried(Vector3 by);
 }
 
 public interface IShared

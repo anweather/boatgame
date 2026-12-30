@@ -28,7 +28,7 @@ public static class CityWalkAsked
     static IEnumerator OnceItsIslandIsDressed(CityScene city)
     {
         float until = GameClock.Time + DressedWithin;
-        while (GameClock.Time < until && Islands.Instance != null && !Islands.Instance.Ready) yield return null;
+        while (GameClock.Time < until && GroundHere.Now != null && !GroundHere.Now.Ready) yield return null;
         if (CityWalk.Current == null) Measured(city);
     }
 

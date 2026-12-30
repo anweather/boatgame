@@ -24,7 +24,7 @@ public partial class PauseMenu
         var cities = CitiesInWorld.Instance;
         if (!save.SeedKept || cities == null) yield break;
         double began = GameClock.WorkerSeconds;
-        if (Islands.Instance != null && Islands.Instance.seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
+        if (GroundHere.Now != null && GroundHere.Now.Seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
         if (!save.cityLaid || !cities.enabled) yield break;
         Arriving = CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey) ?? "";
         ArrivingDark = 1f;
