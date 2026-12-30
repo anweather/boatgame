@@ -257,6 +257,7 @@ CastleTown/CastleWallsWorn.cs
 CastleTown/CastleWard.cs
 CastleTown/CastleWeight.cs
 CastleTown/CastleWindlass.cs
+CastleTown/CastleYardSteps.cs
 CastleTown/InWorld/CastleIsleLand.cs
 CastleTown/InWorld/CastleLooks.cs
 CastleTown/InWorld/CastlePaving.cs
