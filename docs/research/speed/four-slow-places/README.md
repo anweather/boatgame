@@ -101,7 +101,7 @@ Build first. `SW` is the start file's switches: `-land-first -life-first -gravel
 | | Command | Before | Look at |
 |---|---|---|---|
 | 1 | `node tools/measure/land/home-try.mjs tools/measure/land/tries/four-slow-home.isle.txt out/home -- SW` | 55 | `FPS village`, and the card's ms on that line |
-| 2 | `node tools/measure/land/home-try.mjs tools/measure/land/tries/four-slow-castle.isle.txt out/castle -- SW` | market 78, after dark 103, hall 66, bay 113 | the four `FPS` lines and their pictures |
+| 2 | `node tools/measure/land/home-try.mjs four-slow-castle.isle.txt out/castle -- SW` (the file is among the tries of the play build's branch alone, as the castle is) | market 78, after dark 103, hall 66, bay 113 | the four `FPS` lines and their pictures |
 | 3 | 1 again, `SW` without `-dark-places` | | if the card falls by much more than a tenth, the dark places are guilty |
 
 - If 2 says the town "does NOT stand near", take its place from the log's line `CASTLE world 1: the castle town at ...` and write it in the file's second line.

@@ -13,7 +13,7 @@ public sealed partial class IslandPlanting
             return laid;
         }
         if (planted.over is { } over) return Seated(Lay(planted, over, Heights(over, n, step, plan.half), n, step, plan.half, solid));
-        if (planted.bySquares && RulesOf(planted) is { } rules) return Begun(planted, rules, plan.made, heights, n, step, plan.half, solid).BySquares(rules, seat, land);
+        if (planted.bySquares && RulesOf(planted) is { } rules) return Begun(planted, plan.made, heights, n, step, plan.half, solid).BySquares(rules, seat, land);
         if (!WorkKept.On || planted.living != null) return Seated(Lay(planted, plan.made, heights, n, step, plan.half, solid));
         planted.home?.Ready();
         string print = PrintOf(plan, n, solid);

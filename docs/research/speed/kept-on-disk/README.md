@@ -120,7 +120,8 @@ node tools/make/island-files.mjs --build <folder> --islands
 ## Measured with
 
 ```
-D="dotnet tools/ashore-bench/Laid/bin/Release/net8.0/ashorelaid.dll"; S="-all-new -land-first -life-first -river-to-follow -gravel-streams -old-land"
+LAID=...   # the folder "dotnet build -c Release tools/ashore-bench/Laid" says it wrote to
+D="dotnet $LAID/ashorelaid.dll"; S="-all-new -land-first -life-first -river-to-follow -gravel-streams -old-land"
 $D stand-again 1 537460770,537591856 --steps $S     # made, then read back twice
 $D stand-print 1 537460770,537591856 --kept $S      # its lines are those without --kept
 $D stand-disk 1 24 --every 3 $S                     # what islands weigh

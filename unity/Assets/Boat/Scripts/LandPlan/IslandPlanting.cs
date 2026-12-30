@@ -55,7 +55,7 @@ public sealed partial class IslandPlanting
     public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
         if (RulesOf(planted) is not { } rules) return null;
-        var g = Begun(planted, rules, made, heights, n, step, half, solid);
+        var g = Begun(planted, made, heights, n, step, half, solid);
         if (planted.bySquares) return g.BySquares(rules, null, LandKept.None);
         if (g.blown != null) g.roof = new WindRoof(half);
         bool shaded = false;
@@ -76,7 +76,7 @@ public sealed partial class IslandPlanting
         return g;
     }
 
-    static IslandPlanting Begun(PlantedIsland planted, PlantRule[] rules, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid)
+    static IslandPlanting Begun(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid)
     {
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         planted.home?.Ready();

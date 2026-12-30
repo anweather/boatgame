@@ -51,6 +51,5 @@ tools/cities/build/
 
 # the weigher of a start
 tools/start-weight/build/
-tools/start-weight/bin/
-tools/start-weight/obj/
+**/start-weight/bin/
 **/start-weight/obj/
