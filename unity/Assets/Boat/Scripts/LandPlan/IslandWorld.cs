@@ -396,6 +396,13 @@ public sealed class IslandWorld
         return avoid;
     }
 
+    public List<Vector3> Stood(int worldSeed)
+    {
+        var all = HandMade(worldSeed);
+        foreach (var p in Spires(worldSeed)) all.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        return all;
+    }
+
     public IslandPlan For(int worldSeed, int i, int j)
     {
         long round = World.Rounds(i, 0.0, IslandPlan.Square, World.SquaresAround);

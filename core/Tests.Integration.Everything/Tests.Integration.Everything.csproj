@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Include="EverythingOn.cs" />
     <BoatModule Include="castleinworld;castletown;castleshown;castleisle;freshcity;hulkcity;world;landplan;islandmaker;materials;kit" />
-    <BoatModule Include="citykindfaces;frame;paths;climate;fire;light;leaves;faces;wing;dark" Why="the islands' plan and the island maker everything here is handed to use them" />
+    <BoatModule Include="citykindfaces;frame;paths;climate;fire;light;leaves;faces;dark" Why="the islands' plan and the island maker everything here is handed to use them" />
+    <BoatModule Include="crossing;goals;chances;sky;life;look;land;talk;chart;far;sea;air;boatplan;patches;planfaces" Why="what lies on the ways over the sea (crossing) keeps clear of the castles, the valley and the spires, and what the tale of a shore is told by" />
   </ItemGroup>
 </Project>

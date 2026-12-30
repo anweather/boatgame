@@ -53,6 +53,24 @@ public sealed class CrossingLaid
         Lay(p, n, _ => colour, t.Concat(t.Reverse()), v => from + b.at + way * (v * span), way);
     }
 
+    void Laid(int seed, string[] w, Vector3 from, float ahead, double world)
+    {
+        float N(int k) => float.Parse(w[k], CultureInfo.InvariantCulture);
+        int own = seed + (int)N(4);
+        var spot = from + Quaternion.Euler(0f, ahead, 0f) * new Vector3(N(1), 0f, N(2));
+        float metres = (spot - from).magnitude;
+        var turn = Quaternion.Euler(0f, ahead + N(3), 0f);
+        if (w[0] is "rock" or "seals") Recipe(HalfWayShapes.Rock(own), spot, turn, N(6));
+        if (w[0] == "seals")
+            foreach (var (at, way, lifts, kind) in SealsAt.OnTheRock(own, metres, world)) Recipe(HalfWayShapes.Seal(kind, lifts), spot + turn * at, turn * way);
+        if (w[0] == "mast") Recipe(HalfWayShapes.Wreck(own), spot, turn);
+        var pale = new Color(0.86f, 0.87f, 0.88f);
+        if (w[0] == "gulls")
+            for (int b = 0; b < SeaBirds.Workers; b++) Bird(SeaBirds.Working(own, b, world), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), pale, b, world);
+        else if (N(5) > 0f)
+            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(own, b, world, w[0] == "mast" ? 4f : 0f), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), pale, b, world);
+    }
+
     public CrossingLaid(int seed, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov, Func<Vector2, float> sea, Func<string, string, string> given)
     {
         float Number(string name, float otherwise) => float.Parse(given(name, otherwise.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
@@ -69,6 +87,7 @@ public sealed class CrossingLaid
             return Quaternion.LookRotation(along.normalized, Vector3.Cross(along, across).normalized);
         }
         foreach (string isle in given("isles", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Isle(seed, isle, new Vector2(eye.x, eye.z));
+        foreach (string one in given("crossing-laid", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Laid(seed, one.Split(':'), new Vector3(eye.x, 0f, eye.z), bearing * Mathf.Rad2Deg, world);
         string what = given("crossing", "");
         if (what.StartsWith("heard:")) Heard(what[6..], spot, turned, eye, wind, world, hour, pixels, fov, Number("crossing-km", 108f), seed, Level);
         else if (ShoreSigns.Of(what) is { } sign) Sign(seed, sign, spot, new Vector3(eye.x, 0f, eye.z), wind, world, hour, pixels, fov);

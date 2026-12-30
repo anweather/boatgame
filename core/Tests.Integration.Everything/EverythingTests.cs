@@ -47,6 +47,20 @@ public class EverythingTests
     }
 
     [Test]
+    public void NoRockOnTheWayLiesInAPlaceNobodyTellsOf([Values(1, 2, 3)] int seed)
+    {
+        IslandWorld.Use(EverythingOn.Tell(new IslandWorld { OldLand = true }));
+        var isles = new KnownIsles(seed, PaceSettings.Default);
+        var untold = SeaLaid.Untold(isles);
+        Assert.That(untold, Has.Count.GreaterThanOrEqualTo(3));
+        var laid = SeaLaid.Of(isles, isles.Lanes(), WindBelts.For(seed, PaceSettings.Default), _ => float.PositiveInfinity);
+        Assert.That(laid.all, Has.Count.GreaterThan(300));
+        foreach (var l in laid.all)
+            foreach (var u in untold)
+                Assert.That(World.Distance(l.at, new Vector2(u.x, u.y)) - u.z, Is.GreaterThan(SeaOnTheWay.Clear - 400f), $"{l.what} at {l.at}, by the place at {u}");
+    }
+
+    [Test]
     public void NoTwoRowsOfTheDebugPageHaveOneNumber()
     {
         var rows = new Dictionary<int, string>();

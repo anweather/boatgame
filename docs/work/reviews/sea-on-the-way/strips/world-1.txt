@@ -1,0 +1,847 @@
+World 1. One sign is a quarter of a minute for a crew that sits. . nothing near, - something near ahead, H half way to a shore told of, S a shore's sign, I an island close by, B a whale, T a trade ship, W weather coming, w the wind, l dawn or dusk; with the new order: R rocks, L seals, G gulls over a shoal, M a mast.
+
+## alone
+
+1. minute 18, out, 7.4 km, 06.6 to 12.5 o'clock: 9.0 min seated, 44 on one's feet
+   before I---.wSw.S.Bl-.....w.BSwww-SS--wBlww  nothing near for 2.0 seated, 8 afoot
+   after  I---.wSwRS-BlR.....w.BlRwR-SSL-wBlww  nothing near for 1.8 seated, 7 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     1.4   2.0   the wind turns or changes: level 2.4 from 179
+     1.6   3.0   one cloud that will not leave the hill
+     1.9   4.0   the wind turns or changes: level 2.1 from 22
+     2.2   5.5 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     2.4   6.3   dark birds going home low, one behind the other (where they go)
+     2.9   8.3   a whale blows -> follow her?
+     3.0   8.7   dusk
+     3.5  10.5 + abeam, 40 m off: a row of rocks, seals on the last
+     4.8  16.0   the wind turns or changes: level 1.6 from 157
+     5.3  17.8 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.3  18.0   comes into sight: gulls over a shoal -> go to it?
+     5.4  18.3   a whale blows -> follow her?
+     5.5  18.8   palm heads, before there is any ground under them (where they go)
+     5.5  18.8   dawn
+     5.8  20.0   the wind turns or changes: level 3.0 from 174
+     5.9  20.3 + comes into sight: two rocks -> between them or round?
+     6.2  22.0   the wind turns or changes: level 1.9 from 330
+     6.5  24.0   the wind turns or changes: level 1.1 from 210
+     6.5  24.2 + abeam, 42 m off: two rocks
+     6.8  26.7 + comes into sight: seals on a rock -> close by, or leave them?
+     6.9  27.2   weather coming -> through it, round it, or back?
+     7.0  28.2   an island's back comes up (pines)
+     7.1  28.8   dusk
+     7.1  28.8   a whale blows -> follow her?
+     7.2  29.7   an island's back comes up (downs)
+     7.3  30.5 + abeam, 89 m off: seals on a rock
+     7.9  35.0   the wind turns or changes: level 0.5 from 162
+     8.0  36.0   the wind turns or changes: level 2.5 from 353
+     8.2  38.0 + comes into sight: a row of rocks -> which side of the row?
+     8.2  38.0   a whale blows -> follow her?
+     8.4  39.0   an island's back comes up (downs)
+     8.4  39.0   dawn
+     8.6  41.0   the wind turns or changes: level 1.1 from 277
+     8.8  42.5   weather coming -> through it, round it, or back?
+     9.0  44.0   the wind turns or changes: level 0.3 from 87
+
+2. minute 36, home, 7.4 km, 06.2 to 10.9 o'clock: 9.2 min seated, 44 on one's feet
+   before .BS-lSw.wlwB-w--l--Iw---w-l-------w--  nothing near for 0.9 seated, 7 afoot
+   after  RBS-lSL.wSwB-wG-R--IR---w-S-------w--  nothing near for 0.6 seated, 5 afoot
+     0.0   0.3 + comes into sight: a row of rocks -> which side of the row?
+     0.3   2.3   a whale blows -> follow her?
+     0.5   4.0   the wind turns or changes: level 1.2 from 353
+     0.6   5.0 + abeam, 40 m off: a row of rocks
+     0.6   5.0   the wind turns or changes: level 0.3 from 175
+     0.7   5.3   one cloud that will not leave the hill
+     1.0   8.3 + comes into sight: seals on a rock -> close by, or leave them?
+     1.1   9.0   the wind turns or changes: level 1.8 from 139
+     1.2   9.5   dusk
+     1.3  10.0   an island's back comes up (jungle)
+     1.6  13.0   the wind turns or changes: level 1.1 from 234
+     1.7  13.5 + abeam, 89 m off: seals on a rock
+     2.1  17.0   the wind turns or changes: level 2.5 from 316
+     2.3  18.2   weather coming -> through it, round it, or back?
+     2.3  18.5   a whale blows -> follow her?
+     2.3  18.5   a whale blows -> follow her?
+     2.3  18.5 + comes into sight: two rocks -> between them or round?
+     2.5  19.5   palm heads, before there is any ground under them (where they go)
+     2.5  19.5   dawn
+     2.5  19.5   palm heads, before there is any ground under them
+     2.6  20.3 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.7  20.8   an island's back comes up (jungle)
+     2.7  21.0   the wind turns or changes: level 0.9 from 307
+     2.8  22.0   the wind turns or changes: level 1.2 from 197
+     2.9  22.2   a whale blows -> follow her?
+     3.3  25.0   the wind turns or changes: level 0.0 from 180
+     3.6  26.8 + abeam, 120 m off: gulls over a shoal
+     4.2  29.3   dusk
+     4.2  29.3 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     5.0  32.5   an island close by (palms) -> stop there? which side?
+     5.1  33.0   the wind turns or changes: level 1.2 from 244
+     5.2  33.5 + abeam, 40 m off: a row of rocks, seals on the last
+     6.1  37.0   the wind turns or changes: level 3.0 from 197
+     6.7  39.3   an island's back comes up (jungle)
+     6.7  39.3   dawn
+     6.7  39.3   an island's back comes up (jungle)
+     8.7  43.0   the wind turns or changes: level 3.2 from 296
+
+3. minute 53, out, 6.0 km, 19.0 to 08.3 o'clock: 9.1 min seated, 30 on one's feet
+   before I-.w...w.SS.WSw-wl..-w-T-w-lw------S-  nothing near for 2.8 seated, 11 afoot
+   after  I-.w..MwLSL.WSG-wl-G-w-T-w-lw------S-  nothing near for 1.2 seated, 4 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.9   2.0   the wind turns or changes: level 1.0 from 258
+     1.5   4.7 + heard in the dark: a mast standing out of the water -> stop and dive, or not?
+     1.9   6.2   the wind turns or changes: level 3.3 from 292
+     2.1   7.2 + comes into sight: seals on a rock -> close by, or leave them?
+     2.4   8.2   dawn
+     2.4   8.2   palm heads, before there is any ground under them
+     2.6   8.8   a dark green mountain with its top wet (where they go)
+     2.6   9.2 + abeam, 69 m off: seals on a rock
+     3.1  11.2   weather coming -> through it, round it, or back?
+     3.5  12.5   one cloud that will not leave the hill
+     3.6  13.2   the wind turns or changes: level 0.2 from 160
+     3.7  14.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.1  16.2   the wind turns or changes: level 0.8 from 264
+     4.5  18.0   dusk
+     5.0  20.0 + abeam, 330 m off: gulls over a shoal
+     5.3  21.2   the wind turns or changes: level 0.3 from 192
+     5.8  23.5   a trade ship under way -> hail her? keep clear?
+     6.3  25.2   the wind turns or changes: level 2.4 from 103
+     6.8  27.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     6.9  27.8   dawn
+     7.0  28.2   the wind turns or changes: level 2.7 from 349
+     8.8  30.0   an island's back comes up (pines)
+
+4. minute 67, home, 6.0 km, 15.0 to 08.5 o'clock: 11.0 min seated, 36 on one's feet
+   before I---..Tw--w--WwBS-ww---wIS-w---w--l.---------  nothing near for 0.8 seated, 3 afoot
+   after  I--R--TR--w--WwBl-ww--LwIS-w-MMw--l.---------  nothing near for 0.0 seated, 0 afoot
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.8   0.7 + comes into sight: two rocks -> between them or round?
+     1.6   3.2   dusk
+     1.7   3.5   a trade ship under way -> hail her? keep clear?
+     1.9   4.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     1.9   4.0   the wind turns or changes: level 2.2 from 263
+     2.0   4.5 + abeam, 41 m off: two rocks
+     2.6   7.0   the wind turns or changes: level 0.5 from 194
+     3.4  10.0   weather coming -> through it, round it, or back?
+     3.6  11.0 + abeam, 330 m off: gulls over a shoal
+     3.6  11.0   the wind turns or changes: level 1.1 from 117
+     3.9  12.3   a whale blows -> follow her?
+     4.1  12.8   a whale blows -> follow her?
+     4.2  13.3   palm heads, before there is any ground under them (where they go)
+     4.2  13.3   palm heads, before there is any ground under them
+     4.2  13.3   dawn
+     4.5  15.0   the wind turns or changes: level 0.0 from 122
+     4.9  17.0   the wind turns or changes: level 0.0 from 180
+     5.5  20.7 + comes into sight: seals on a rock -> close by, or leave them?
+     6.0  23.0   the wind turns or changes: level 1.5 from 127
+     6.1  23.5   dusk
+     6.1  23.7   an island close by (palms) -> stop there? which side?
+     6.4  24.7 + abeam, 66 m off: seals on a rock
+     6.5  25.2   dark birds going home low, one behind the other
+     6.5  25.2   smoke, thin and straight, and bent at the top
+     6.9  27.0   the wind turns or changes: level 1.2 from 245
+     7.4  28.8 + heard in the dark: a mast standing out of the water -> stop and dive, or not?
+     7.7  30.0 + abeam, 109 m off: a mast standing out of the water
+     7.9  31.0   the wind turns or changes: level 3.4 from 289
+     8.6  33.7   an island's back comes up (jungle)
+     8.6  33.7   dawn
+
+5. minute 79, out, 7.4 km, 11.2 to 17.7 o'clock: 8.7 min seated, 45 on one's feet
+   before I--WwS--l..w...w.Bl-S-w-l-..wBS-ww-  nothing near for 2.3 seated, 9 afoot
+   after  I--WwS--R--wR..w.BlGSRw-lL-LwBS-ww-  nothing near for 1.0 seated, 4 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.9   1.0   the wind turns or changes: level 0.9 from 170
+     1.0   1.5   weather coming -> through it, round it, or back?
+     1.1   2.0   the wind turns or changes: level 0.9 from 321
+     1.4   3.2   dark birds going home low, one behind the other (where they go)
+     2.0   5.7   dusk
+     2.2   6.3 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     2.9   9.0   the wind turns or changes: level 0.0 from 180
+     3.2  10.5 + abeam, 40 m off: a row of rocks, seals on the last
+     3.9  13.0   the wind turns or changes: level 1.4 from 184
+     4.3  14.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.3  14.7   a whale blows -> follow her?
+     4.5  15.7   dawn
+     4.8  17.0 + abeam, 120 m off: gulls over a shoal
+     5.1  18.2   palm heads, before there is any ground under them (where they go)
+     5.4  19.8 + comes into sight: two rocks -> between them or round?
+     5.6  21.0   the wind turns or changes: level 0.2 from 281
+     5.7  22.0   the wind turns or changes: level 0.3 from 218
+     6.0  23.8   a whale blows -> follow her?
+     6.0  24.0   a whale blows -> follow her?
+     6.0  24.0 + abeam, 40 m off: two rocks
+     6.2  25.7   dusk
+     6.3  26.5 + comes into sight: seals on a rock -> close by, or leave them?
+     6.9  30.8 + abeam, 90 m off: seals on a rock
+     7.2  33.0   the wind turns or changes: level 2.7 from 319
+     7.4  34.8 + comes into sight: a row of rocks -> which side of the row?
+     7.4  34.8   a whale blows -> follow her?
+     7.5  35.8   an island's back comes up (downs)
+     7.5  35.8   an island's back comes up (pines)
+     7.5  35.8   dawn
+     7.5  36.0   an island's back comes up (downs)
+     8.1  40.7 + abeam, 40 m off: a row of rocks
+     8.2  41.0   the wind turns or changes: level 1.0 from 171
+     8.4  43.0   the wind turns or changes: level 1.7 from 87
+
+6. minute 95, home, 7.4 km, 06.2 to 11.0 o'clock: 9.2 min seated, 44 on one's feet
+   before .BS-lSw.wSSBw--wl--wI--w--l-------w--  nothing near for 1.0 seated, 7 afoot
+   after  RBS-lSL.wSSBw-Gwl--wIR-w--S-------w--  nothing near for 0.6 seated, 5 afoot
+     0.0   0.3 + comes into sight: a row of rocks -> which side of the row?
+     0.3   2.2   a whale blows -> follow her?
+     0.5   4.0   the wind turns or changes: level 1.2 from 172
+     0.6   4.7 + abeam, 41 m off: a row of rocks
+     0.6   4.8   one cloud that will not leave the hill
+     1.1   8.5 + comes into sight: seals on a rock -> close by, or leave them?
+     1.2   9.5   dusk
+     1.3  10.3   an island's back comes up (jungle)
+     1.5  12.0   the wind turns or changes: level 1.1 from 231
+     1.7  13.7 + abeam, 89 m off: seals on a rock
+     2.0  16.0   the wind turns or changes: level 2.6 from 318
+     2.3  18.0   the wind turns or changes: level 0.7 from 306
+     2.3  18.3   a whale blows -> follow her?
+     2.3  18.3   a whale blows -> follow her?
+     2.3  18.3 + comes into sight: two rocks -> between them or round?
+     2.5  19.3   palm heads, before there is any ground under them
+     2.5  19.3   dawn
+     2.5  19.3   palm heads, before there is any ground under them (where they go)
+     2.6  20.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.7  21.0   weather coming -> through it, round it, or back?
+     2.7  21.2   an island's back comes up (jungle)
+     2.8  22.0   the wind turns or changes: level 1.1 from 195
+     2.9  22.3   a whale blows -> follow her?
+     3.1  24.0   the wind turns or changes: level 0.1 from 292
+     3.7  27.0 + abeam, 120 m off: gulls over a shoal
+     3.9  28.0   the wind turns or changes: level 0.0 from 180
+     4.2  29.3 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     4.2  29.3   dusk
+     4.9  32.0   the wind turns or changes: level 1.5 from 238
+     5.0  32.7   an island close by (palms) -> stop there? which side?
+     5.3  33.7 + abeam, 41 m off: a row of rocks, seals on the last
+     5.9  36.0   the wind turns or changes: level 3.4 from 181
+     6.7  39.3   an island's back comes up (jungle)
+     6.7  39.3   dawn
+     6.7  39.3   an island's back comes up (jungle)
+     8.7  43.0   the wind turns or changes: level 3.1 from 295
+
+7. minute 106, out, 6.0 km, 13.7 to 01.0 o'clock: 9.6 min seated, 29 on one's feet
+   before I-S..l..w...w.BS--ww---lT-w---w--------  nothing near for 3.3 seated, 13 afoot
+   after  I-S--l-Mw...w.Bl-Gww-GRlTRw---w--------  nothing near for 1.2 seated, 5 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.6   1.0 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     0.7   1.5   dark birds going home low, one behind the other
+     1.3   3.8   dusk
+     1.9   6.0 + abeam, 109 m off: a mast standing out of the water
+     2.1   7.0   the wind turns or changes: level 1.1 from 238
+     3.1  10.8 + heard in the dark: seals on a rock -> close by, or leave them?
+     3.1  11.0   the wind turns or changes: level 3.4 from 282
+     3.6  12.8   a whale blows -> follow her?
+     3.6  12.8   a whale blows -> follow her?
+     3.6  12.8   a whale blows -> follow her?
+     3.8  13.8   a dark green mountain with its top wet (where they go)
+     3.8  13.8   dawn
+     4.3  16.2 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.5  17.0   the wind turns or changes: level 2.6 from 111
+     4.9  19.0   the wind turns or changes: level 2.0 from 266
+     5.4  21.2 + abeam, 330 m off: gulls over a shoal
+     5.5  21.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.6  22.2 + comes into sight: two rocks -> between them or round?
+     6.0  23.5   dusk
+     6.1  24.2   a trade ship under way -> hail her? keep clear?
+     6.4  25.0 + abeam, 45 m off: two rocks
+     6.6  26.0   the wind turns or changes: level 2.1 from 196
+     7.6  27.0   the wind turns or changes: level 0.9 from 296
+
+8. minute 120, home, 6.0 km, 06.5 to 04.9 o'clock: 10.8 min seated, 37 on one's feet
+   before I-----.ww..SwB-.w..wl-W-I-S-l---w--------w--  nothing near for 1.5 seated, 8 afoot
+   after  I--R---ww--SWG-.w..wlLW-ILM-l--Mw--------w--  nothing near for 1.5 seated, 8 afoot
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   a trade ship under way -> hail her? keep clear?
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.8   0.7 + comes into sight: two rocks -> between them or round?
+     1.8   3.2   one cloud that will not leave the hill
+     1.8   3.2   weather coming -> through it, round it, or back?
+     1.9   3.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     1.9   3.8 + abeam, 40 m off: two rocks
+     2.0   4.0   the wind turns or changes: level 2.6 from 100
+     2.2   5.0   the wind turns or changes: level 2.1 from 262
+     2.8   7.2   palm heads, before there is any ground under them
+     3.2   8.8   dusk
+     3.2   9.0   the wind turns or changes: level 0.0 from 265
+     3.2   9.0   weather coming -> through it, round it, or back?
+     3.3   9.2   palm heads, before there is any ground under them (where they go)
+     3.4   9.5   a whale blows -> follow her?
+     3.5  10.0 + abeam, 330 m off: gulls over a shoal
+     4.2  13.0   the wind turns or changes: level 0.0 from 209
+     5.0  17.0   the wind turns or changes: level 3.0 from 274
+     5.1  18.0   a whale blows -> follow her?
+     5.2  19.0   dawn
+     5.4  20.5 + comes into sight: seals on a rock -> close by, or leave them?
+     5.5  21.2   weather coming -> through it, round it, or back?
+     6.2  25.0   the wind turns or changes: level 0.1 from 152
+     6.2  25.3   an island close by (palms) -> stop there? which side?
+     6.5  26.3 + abeam, 66 m off: seals on a rock
+     6.6  26.8   dark birds going home low, one behind the other
+     6.6  26.8   smoke, thin and straight, and bent at the top
+     6.7  27.5 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     7.2  29.2   dusk
+     7.8  31.7 + abeam, 109 m off: a mast standing out of the water
+     8.1  33.0   the wind turns or changes: level 1.4 from 240
+    10.5  37.0   the wind turns or changes: level 3.1 from 294
+
+9. minute 133, out, 6.0 km, 06.6 to 22.8 o'clock: 9.5 min seated, 32 on one's feet
+   before I..Sw..SSl..w.WBl----w---lT-w-------w--  nothing near for 3.5 seated, 14 afoot
+   after  IM-Sw--SSl..w.WBl---GwR--lG-w-------w--  nothing near for 1.2 seated, 6 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.4   0.7 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     1.0   3.0 + abeam, 109 m off: a mast standing out of the water
+     1.0   3.0   one cloud that will not leave the hill
+     1.1   3.7 + comes into sight: seals on a rock -> close by, or leave them?
+     1.2   4.0   the wind turns or changes: level 1.1 from 152
+     1.8   6.2   dark birds going home low, one behind the other
+     2.1   7.7   a dark green mountain with its top wet (where they go)
+     2.3   8.2 + abeam, 66 m off: seals on a rock
+     2.3   8.5   dusk
+     3.1  12.0   the wind turns or changes: level 1.3 from 245
+     3.5  14.5   weather coming -> through it, round it, or back?
+     4.0  17.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.0  17.5   a whale blows -> follow her?
+     4.1  18.0   the wind turns or changes: level 1.0 from 118
+     4.2  18.5   dawn
+     5.2  23.2 + abeam, 330 m off: gulls over a shoal
+     5.3  23.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.4  24.0   the wind turns or changes: level 0.8 from 263
+     5.5  24.7 + comes into sight: two rocks -> between them or round?
+     6.5  28.3 + abeam, 41 m off: two rocks
+     6.5  28.3   dusk
+     6.5  28.7   a trade ship under way -> hail her? keep clear?
+     6.7  29.3 + comes into sight: gulls over a shoal -> up to them and fish?
+     7.1  30.0   the wind turns or changes: level 2.1 from 197
+     9.2  32.0   the wind turns or changes: level 1.0 from 294
+
+10. minute 148, home, 6.0 km, 06.5 to 06.6 o'clock: 11.9 min seated, 41 on one's feet
+   before I----I-SWwW--l...w...wBS--W--lS------w---l------  nothing near for 2.4 seated, 10 afoot
+   after  I--R-I-SWGW--l---wG..wBl--W--LS---M--w---S------  nothing near for 1.1 seated, 5 afoot
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   a trade ship under way -> hail her? keep clear?
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.8   0.7 + comes into sight: two rocks -> between them or round?
+     1.4   1.7   land or a shoal close ahead -> which way round?
+     2.0   3.2   one cloud that will not leave the hill
+     2.2   4.2   weather coming -> through it, round it, or back?
+     2.5   5.0   the wind turns or changes: level 2.2 from 262
+     2.5   5.2 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.6   5.5 + abeam, 41 m off: two rocks
+     2.7   6.2   weather coming -> through it, round it, or back?
+     3.4   8.8   dusk
+     4.5  13.0   the wind turns or changes: level 0.8 from 222
+     4.5  13.3 + abeam, 330 m off: gulls over a shoal
+     5.4  17.0   the wind turns or changes: level 2.4 from 111
+     5.6  18.0   the wind turns or changes: level 3.0 from 277
+     5.6  18.0   a whale blows -> follow her?
+     5.6  18.0   a whale blows -> follow her?
+     5.8  19.0   palm heads, before there is any ground under them
+     5.8  19.0   palm heads, before there is any ground under them (where they go)
+     5.8  19.0   dawn
+     6.6  24.8 + comes into sight: seals on a rock -> close by, or leave them?
+     6.6  25.0   the wind turns or changes: level 0.5 from 160
+     6.7  25.2   weather coming -> through it, round it, or back?
+     7.3  28.3   an island close by (palms) -> stop there? which side?
+     7.4  29.2   dusk
+     7.5  29.3 + abeam, 67 m off: seals on a rock
+     7.6  30.0   dark birds going home low, one behind the other
+     7.6  30.0   smoke, thin and straight, and bent at the top
+     8.6  33.8 + heard in the dark: a mast standing out of the water -> stop and dive, or not?
+     9.4  37.0   the wind turns or changes: level 2.2 from 287
+    10.4  39.2   dawn
+    10.4  39.2   an island's back comes up (jungle)
+
+11. minute 161, out, 6.3 km, 08.9 to 06.0 o'clock: 10.3 min seated, 37 on one's feet
+   before I--Sw..Swl..w...w.HS-w..l-w---w-----w----l  nothing near for 4.0 seated, 16 afoot
+   after  I--Sw.RSwl-Rw...w.HS-w-GlRw--Rw-----w----l  nothing near for 1.6 seated, 7 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     1.0   1.5   one cloud that will not leave the hill
+     1.1   2.0   the wind turns or changes: level 0.7 from 150
+     1.6   4.0 + comes into sight: seals on a rock -> close by, or leave them?
+     1.7   4.5 + comes into sight: two rocks, seals on one -> between them or round?
+     1.8   4.7   dark birds going home low, one behind the other
+     2.1   6.0   the wind turns or changes: level 1.8 from 171
+     2.4   7.2   dusk
+     3.0   9.5 + abeam, 40 m off: two rocks, seals on one
+     3.1  10.0   the wind turns or changes: level 0.8 from 234
+     4.1  14.0   the wind turns or changes: level 2.7 from 336
+     4.6  16.0   the wind turns or changes: level 2.4 from 186
+     4.6  16.2   comes into sight: seals on a rock -> go to it?
+     4.8  17.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.8  17.2   dawn
+     4.8  17.2   a black edge, toothed like a comb
+     4.8  17.2   a dark green mountain with its top wet (where they go)
+     5.5  22.0   the wind turns or changes: level 0.5 from 288
+     5.9  24.8 + abeam, 120 m off: gulls over a shoal
+     6.2  27.2   dusk
+     6.4  28.3 + comes into sight: two rocks -> between them or round?
+     6.7  30.0   the wind turns or changes: level 0.8 from 223
+     7.4  32.8 + abeam, 41 m off: two rocks
+     7.7  34.0   the wind turns or changes: level 3.0 from 162
+     9.2  36.0   the wind turns or changes: level 2.6 from 95
+    10.3  37.2   dawn
+
+12. minute 174, home, 6.3 km, 08.0 to 20.7 o'clock: 15.3 min seated, 30 on one's feet
+   before I---SwS..Bww.WwBw----w---------------w-------------wl---------  nothing near for 1.5 seated, 6 afoot
+   after  IR--SwSG-BwwGWwRw----w-----R---------w-----R---L---wl---------  nothing near for 0.3 seated, 2 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.4   0.3 + comes into sight: two rocks -> between them or round?
+     1.2   2.0   the wind turns or changes: level 3.1 from 161
+     1.2   2.0   one cloud that will not leave the hill
+     1.5   3.0 + abeam, 40 m off: two rocks
+     1.5   3.0   the wind turns or changes: level 0.9 from 292
+     1.7   3.8   palm heads, before there is any ground under them (where they go)
+     1.9   4.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.4   6.5   a whale blows -> follow her?
+     2.6   7.7   dusk
+     2.7   9.0   the wind turns or changes: level 1.3 from 347
+     3.0  11.0   the wind turns or changes: level 0.9 from 202
+     3.0  11.5 + abeam, 120 m off: gulls over a shoal
+     3.3  13.5   weather coming -> through it, round it, or back?
+     3.5  15.0   the wind turns or changes: level 2.4 from 181
+     3.9  16.7   a whale blows -> follow her?
+     3.9  16.7 + comes into sight: a row of rocks -> which side of the row?
+     4.1  17.7   palm heads, before there is any ground under them
+     4.1  17.7   dawn
+     4.2  18.0 + abeam, 43 m off: a row of rocks
+     4.2  18.0   the wind turns or changes: level 2.6 from 339
+     5.3  19.0   the wind turns or changes: level 1.5 from 358
+     6.9  20.7 + comes into sight: two rocks, seals on one -> between them or round?
+     9.3  23.0   the wind turns or changes: level 2.4 from 141
+    10.8  24.5 + abeam, 41 m off: two rocks, seals on one
+    11.9  25.7 + comes into sight: seals on a rock -> close by, or leave them?
+    12.9  27.0   smoke, thin and straight, and bent at the top
+    12.9  27.0   dark birds going home low, one behind the other
+    12.9  27.0   an island close by (palms) -> stop there? which side?
+    12.9  27.0   the wind turns or changes: level 3.9 from 140
+    13.0  27.7   dusk
+
+## two
+
+1. minute 16, out, 7.4 km, 06.3 to 12.6 o'clock: 9.0 min seated, 45 on one's feet
+   before I---.w.Sw.B-l--.....wHl-w-wWS--wBSwW-  nothing near for 1.9 seated, 8 afoot
+   after  I---.w.SR-B-lG------wHSRwRwWSL-wBSwW-  nothing near for 1.1 seated, 4 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     1.4   2.0   the wind turns or changes: level 2.4 from 179
+     1.8   3.7   one cloud that will not leave the hill
+     2.1   5.0   the wind turns or changes: level 2.1 from 22
+     2.1   5.0 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     2.6   6.8   dark birds going home low, one behind the other (where they go)
+     2.7   7.5   a whale blows -> follow her?
+     3.2   9.3   dusk
+     3.3   9.8 + abeam, 41 m off: a row of rocks, seals on the last
+     3.5  10.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.1  17.0   the wind turns or changes: level 1.6 from 157
+     5.3  17.8 + abeam, 120 m off: gulls over a shoal
+     5.4  18.3   comes into sight: gulls over a shoal -> go to it?
+     5.6  19.3   dawn
+     5.6  19.3   palm heads, before there is any ground under them (where they go)
+     5.9  20.5 + comes into sight: two rocks -> between them or round?
+     6.2  22.0   the wind turns or changes: level 1.9 from 330
+     6.5  24.7 + abeam, 41 m off: two rocks
+     6.5  25.0   the wind turns or changes: level 1.1 from 210
+     6.9  27.5 + comes into sight: seals on a rock -> close by, or leave them?
+     6.9  27.8   weather coming -> through it, round it, or back?
+     7.0  28.8   an island's back comes up (pines)
+     7.0  28.8   a whale blows -> follow her?
+     7.1  29.5   dusk
+     7.2  30.3   an island's back comes up (downs)
+     7.3  31.2 + abeam, 89 m off: seals on a rock
+     7.8  35.0   the wind turns or changes: level 0.5 from 162
+     8.0  37.0   the wind turns or changes: level 2.5 from 353
+     8.2  38.5 + comes into sight: a row of rocks -> which side of the row?
+     8.2  38.5   a whale blows -> follow her?
+     8.4  39.5   dawn
+     8.4  39.5   an island's back comes up (downs)
+     8.7  42.0   the wind turns or changes: level 1.1 from 277
+     8.8  43.2   weather coming -> through it, round it, or back?
+
+2. minute 32, home, 7.4 km, 20.4 to 05.7 o'clock: 9.6 min seated, 46 on one's feet
+   before .WwlSSS-lSw.wWw--w---Il-Sw---w-------w-  nothing near for 1.0 seated, 7 afoot
+   after  .WwlSSLRlBR.wGwG-w---Rl-Sw---w-------w-  nothing near for 0.7 seated, 6 afoot
+     0.4   3.3   weather coming -> through it, round it, or back?
+     0.5   4.0   the wind turns or changes: level 1.1 from 353
+     0.8   6.2   smoke, thin and straight, and bent at the top (where they go)
+     0.8   6.3   a whale blows -> follow her?
+     0.9   7.3   dawn
+     1.0   8.3 + comes into sight: seals on a rock -> close by, or leave them?
+     1.1   9.0   the wind turns or changes: level 1.2 from 307
+     1.2   9.8   an island's back comes up (jungle)
+     1.5  11.7   one cloud that will not leave the hill
+     1.5  12.0   the wind turns or changes: level 0.4 from 198
+     1.6  12.5   palm heads, before there is any ground under them (where they go)
+     1.6  12.8 + abeam, 89 m off: seals on a rock
+     1.9  15.3 + comes into sight: two rocks -> between them or round?
+     2.0  16.0   the wind turns or changes: level 1.8 from 174
+     2.1  16.5   a whale blows -> follow her?
+     2.2  17.3   dusk
+     2.3  18.3   palm heads, before there is any ground under them
+     2.3  18.3   a whale blows -> follow her?
+     2.5  20.0   the wind turns or changes: level 1.3 from 235
+     2.5  20.3 + abeam, 40 m off: two rocks
+     3.2  25.0   the wind turns or changes: level 3.1 from 180
+     3.3  26.0   weather coming -> through it, round it, or back?
+     3.4  26.3 + comes into sight: gulls over a shoal -> up to them and fish?
+     3.5  27.3   an island's back comes up (jungle)
+     3.5  27.3   dawn
+     3.5  27.5   a whale blows -> follow her?
+     3.6  28.0   the wind turns or changes: level 1.7 from 184
+     3.8  29.0 + abeam, 120 m off: gulls over a shoal
+     4.4  32.0 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     4.4  32.0   the wind turns or changes: level 0.0 from 180
+     5.3  35.3   an island close by (palms) -> stop there? which side?
+     5.5  36.2 + abeam, 42 m off: a row of rocks, seals on the last
+     5.7  37.2   dusk
+     6.1  38.7   an island's back comes up (jungle)
+     6.2  39.0   an island's back comes up (jungle)
+     6.4  40.0   the wind turns or changes: level 1.2 from 245
+     7.4  44.0   the wind turns or changes: level 3.0 from 197
+     9.3  46.0   the wind turns or changes: level 3.1 from 295
+
+3. minute 50, out, 6.0 km, 16.5 to 05.6 o'clock: 9.3 min seated, 31 on one's feet
+   before I-.l..w...w..S..Ww---l---T--w-w-------  nothing near for 3.7 seated, 15 afoot
+   after  I-Ml--wM..wL.S..Gw---lR--TR-w-w-------  nothing near for 1.0 seated, 4 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.6   1.0 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     0.9   2.2   dusk
+     1.6   5.0   the wind turns or changes: level 1.0 from 258
+     1.8   5.8 + abeam, 109 m off: a mast standing out of the water
+     2.6   9.0   the wind turns or changes: level 3.4 from 287
+     2.8   9.8 + heard in the dark: seals on a rock -> close by, or leave them?
+     3.4  12.0   dawn
+     3.4  12.0   a dark green mountain with its top wet (where they go)
+     4.0  15.0   weather coming -> through it, round it, or back?
+     4.1  15.2 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.3  16.0   the wind turns or changes: level 2.8 from 102
+     4.4  17.0   weather coming -> through it, round it, or back?
+     4.4  17.0   the wind turns or changes: level 0.8 from 264
+     5.3  21.0 + abeam, 330 m off: gulls over a shoal
+     5.5  21.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.5  21.8   dusk
+     5.7  22.5 + comes into sight: two rocks -> between them or round?
+     6.3  25.0   the wind turns or changes: level 0.3 from 192
+     6.5  25.7   a trade ship under way -> hail her? keep clear?
+     6.7  26.7 + abeam, 40 m off: two rocks
+     7.0  28.0   the wind turns or changes: level 0.9 from 295
+     7.5  29.0   the wind turns or changes: level 2.7 from 349
+
+4. minute 63, home, 6.0 km, 08.6 to 05.5 o'clock: 11.0 min seated, 36 on one's feet
+   before T----Sw....l.Tw.W-wBSw---I-wl--w------w------  nothing near for 2.2 seated, 8 afoot
+   after  I-R--SwR---l-TwGW-wBlw-L-ILwl--w------w------  nothing near for 0.2 seated, 1 afoot
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   a trade ship under way -> hail her? keep clear?
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.6   0.5 + comes into sight: two rocks -> between them or round?
+     1.4   1.7   one cloud that will not leave the hill
+     1.7   3.0   the wind turns or changes: level 2.1 from 261
+     1.9   3.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.0   4.0 + abeam, 40 m off: two rocks
+     2.8   7.3   dusk
+     3.3   9.3   a trade ship under way -> hail her? keep clear?
+     3.7  11.0   the wind turns or changes: level 0.7 from 209
+     3.9  11.7 + abeam, 330 m off: gulls over a shoal
+     4.1  12.7   weather coming -> through it, round it, or back?
+     4.7  15.0   the wind turns or changes: level 1.1 from 117
+     5.0  16.5   a whale blows -> follow her?
+     5.0  16.5   a whale blows -> follow her?
+     5.0  16.5   a whale blows -> follow her?
+     5.1  17.0   the wind turns or changes: level 1.5 from 273
+     5.2  17.5   palm heads, before there is any ground under them
+     5.2  17.5   palm heads, before there is any ground under them (where they go)
+     5.2  17.5   dawn
+     5.4  19.0   the wind turns or changes: level 0.0 from 180
+     5.8  21.7 + comes into sight: seals on a rock -> close by, or leave them?
+     6.4  24.7   an island close by (palms) -> stop there? which side?
+     6.7  25.8 + abeam, 66 m off: seals on a rock
+     6.8  26.3   smoke, thin and straight, and bent at the top
+     6.8  26.3   dark birds going home low, one behind the other
+     7.0  27.0 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     7.0  27.0   the wind turns or changes: level 1.5 from 127
+     7.1  27.7   dusk
+     7.9  30.7 + abeam, 110 m off: a mast standing out of the water
+     8.0  31.0   the wind turns or changes: level 1.2 from 245
+     9.7  35.0   the wind turns or changes: level 3.1 from 294
+
+5. minute 76, out, 7.4 km, 06.3 to 09.2 o'clock: 8.1 min seated, 43 on one's feet
+   before I--.w.SW-S-l...w..w.w.BwSl---wlw-  nothing near for 2.7 seated, 14 afoot
+   after  I--.w.RW-SRl---w-GwRw-BLSl---wSw-  nothing near for 1.0 seated, 4 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     1.1   2.0   the wind turns or changes: level 3.1 from 196
+     1.5   3.7   one cloud that will not leave the hill
+     1.7   4.3 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     1.9   5.0   the wind turns or changes: level 0.9 from 321
+     1.9   5.2   weather coming -> through it, round it, or back?
+     2.4   7.0   dark birds going home low, one behind the other (where they go)
+     2.7   8.3 + abeam, 41 m off: a row of rocks, seals on the last
+     2.8   8.8 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.9   9.3   dusk
+     3.9  13.0   the wind turns or changes: level 0.0 from 180
+     4.3  15.0 + abeam, 121 m off: gulls over a shoal
+     4.7  17.0   the wind turns or changes: level 1.4 from 184
+     5.0  18.5 + comes into sight: two rocks -> between them or round?
+     5.2  19.5   palm heads, before there is any ground under them (where they go)
+     5.2  19.5   dawn
+     5.2  20.0   the wind turns or changes: level 0.7 from 309
+     5.6  22.5 + abeam, 40 m off: two rocks
+     5.6  22.8   a whale blows -> follow her?
+     5.9  25.0   the wind turns or changes: level 0.3 from 218
+     5.9  25.2 + comes into sight: seals on a rock -> close by, or leave them?
+     6.1  26.5   an island's back comes up (pines)
+     6.3  28.3   an island's back comes up (downs)
+     6.4  29.3 + abeam, 89 m off: seals on a rock
+     6.4  29.5   dusk
+     7.4  37.0   the wind turns or changes: level 2.7 from 353
+     7.6  38.5   a whale blows -> follow her?
+     7.7  39.5   dawn
+     7.7  39.5   an island's back comes up (downs)
+     7.8  40.0   the wind turns or changes: level 1.6 from 277
+
+6. minute 90, home, 7.4 km, 17.6 to 20.4 o'clock: 9.7 min seated, 44 on one's feet
+   before BwW-wS-SBSw-w-W-wBlIW--SS---l----------  nothing near for 0.4 seated, 3 afoot
+   after  BwW-wLRSBSw-wGW-wRlIR--SS---l----------  nothing near for 0.1 seated, 1 afoot
+     0.0   0.3 + comes into sight: a row of rocks -> which side of the row?
+     0.1   1.2   dusk
+     0.2   1.3   a whale blows -> follow her?
+     0.4   3.0   the wind turns or changes: level 1.9 from 172
+     0.5   4.0   the wind turns or changes: level 0.5 from 168
+     0.5   4.3 + abeam, 41 m off: a row of rocks
+     0.7   5.7   weather coming -> through it, round it, or back?
+     1.0   8.0   the wind turns or changes: level 1.2 from 353
+     1.1   9.0   the wind turns or changes: level 1.3 from 307
+     1.3  10.2 + comes into sight: seals on a rock -> close by, or leave them?
+     1.3  10.2   a whale blows -> follow her?
+     1.4  11.2   dawn
+     1.4  11.2   an island's back comes up (jungle)
+     1.4  11.3   palm heads, before there is any ground under them (where they go)
+     1.4  11.5 + abeam, 89 m off: seals on a rock
+     1.7  13.5 + comes into sight: two rocks -> between them or round?
+     1.9  15.3   one cloud that will not leave the hill
+     2.0  15.7   palm heads, before there is any ground under them
+     2.0  16.0   the wind turns or changes: level 1.2 from 208
+     2.2  17.5 + abeam, 40 m off: two rocks
+     2.2  17.7   a whale blows -> follow her?
+     2.3  18.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.4  19.3   an island's back comes up (jungle)
+     2.6  21.0   dusk
+     2.6  21.0   the wind turns or changes: level 0.8 from 317
+     3.2  24.0   the wind turns or changes: level 1.2 from 232
+     3.4  25.2 + abeam, 120 m off: gulls over a shoal
+     3.7  26.7   weather coming -> through it, round it, or back?
+     4.0  28.2   the wind turns or changes: level 1.5 from 183
+     4.5  30.0   a whale blows -> follow her?
+     4.5  30.0 + comes into sight: a row of rocks, seals on the last -> which side of the row?
+     4.7  31.0   dawn
+     4.9  31.8   an island close by (palms) -> stop there? which side?
+     5.1  32.7   weather coming -> through it, round it, or back?
+     5.2  32.8 + abeam, 42 m off: a row of rocks, seals on the last
+     5.9  35.8   an island's back comes up (jungle)
+     6.0  36.2   the wind turns or changes: level 0.1 from 305
+     6.1  36.3   an island's back comes up (jungle)
+     7.0  40.2   the wind turns or changes: level 0.0 from 180
+     7.2  40.8   dusk
+
+7. minute 103, out, 6.0 km, 06.3 to 20.8 o'clock: 8.8 min seated, 32 on one's feet
+   before I...Sw-S-l-.w..wl----w---T----------  nothing near for 1.3 seated, 7 afoot
+   after  IM-MSw-SLl-.w..wl---GwR-RT----------  nothing near for 1.2 seated, 7 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.4   0.7 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     1.0   3.0 + abeam, 109 m off: a mast standing out of the water
+     1.1   3.7 + comes into sight: seals on a rock -> close by, or leave them?
+     1.1   3.7   one cloud that will not leave the hill
+     1.4   4.5   a whale blows -> follow her?
+     1.4   4.7   weather coming -> through it, round it, or back?
+     1.4   4.7   a whale blows -> follow her?
+     1.5   5.0   the wind turns or changes: level 1.1 from 138
+     1.9   6.8   a dark green mountain with its top wet (where they go)
+     2.1   7.3 + abeam, 67 m off: seals on a rock
+     2.5   9.2   dusk
+     3.2  13.0   the wind turns or changes: level 1.3 from 246
+     3.8  17.0   the wind turns or changes: level 2.5 from 111
+     4.0  18.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.0  18.0   a whale blows -> follow her?
+     4.0  18.0   a whale blows -> follow her?
+     4.2  19.0   dawn
+     5.1  23.7 + abeam, 330 m off: gulls over a shoal
+     5.3  24.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.4  25.0   the wind turns or changes: level 2.0 from 266
+     5.6  25.5 + comes into sight: two rocks -> between them or round?
+     6.2  28.2 + abeam, 44 m off: two rocks
+     6.4  28.8   dusk
+     6.4  29.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     6.4  29.0   the wind turns or changes: level 2.1 from 196
+     6.5  29.2   a trade ship under way -> hail her? keep clear?
+
+8. minute 116, home, 6.0 km, 06.3 to 03.9 o'clock: 10.8 min seated, 37 on one's feet
+   before I------ww-.SwlB.w..wBlW-I-S--l--w--------w--  nothing near for 1.4 seated, 8 afoot
+   after  I--R---ww--SwGB.w..wBLW-ILM--l-Mw--------w--  nothing near for 1.4 seated, 8 afoot
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   a trade ship under way -> hail her? keep clear?
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.8   0.7 + comes into sight: two rocks -> between them or round?
+     1.9   3.7 + comes into sight: gulls over a shoal -> up to them and fish?
+     1.9   3.7   weather coming -> through it, round it, or back?
+     1.9   3.8 + abeam, 40 m off: two rocks
+     1.9   3.8   one cloud that will not leave the hill
+     2.0   4.0   the wind turns or changes: level 2.6 from 100
+     2.2   5.0   the wind turns or changes: level 2.1 from 262
+     2.8   7.2   palm heads, before there is any ground under them
+     3.2   9.0   weather coming -> through it, round it, or back?
+     3.2   9.0   the wind turns or changes: level 0.0 from 265
+     3.3   9.2   palm heads, before there is any ground under them (where they go)
+     3.3   9.3   a whale blows -> follow her?
+     3.4   9.5   dusk
+     3.5  10.0 + abeam, 330 m off: gulls over a shoal
+     3.5  10.2   a whale blows -> follow her?
+     4.2  13.0   the wind turns or changes: level 0.0 from 209
+     5.0  17.0   the wind turns or changes: level 3.0 from 274
+     5.2  18.7   a whale blows -> follow her?
+     5.3  19.7   dawn
+     5.4  20.5 + comes into sight: seals on a rock -> close by, or leave them?
+     5.6  21.7   weather coming -> through it, round it, or back?
+     6.2  25.0   the wind turns or changes: level 0.1 from 152
+     6.2  25.3   an island close by (palms) -> stop there? which side?
+     6.5  26.3 + abeam, 66 m off: seals on a rock
+     6.6  26.8   smoke, thin and straight, and bent at the top
+     6.7  27.3   dark birds going home low, one behind the other
+     6.7  27.5 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     7.3  29.8   dusk
+     7.8  31.7 + abeam, 109 m off: a mast standing out of the water
+     8.1  33.0   the wind turns or changes: level 1.4 from 240
+    10.5  37.0   the wind turns or changes: level 3.1 from 294
+
+9. minute 129, out, 6.0 km, 06.3 to 20.3 o'clock: 8.9 min seated, 31 on one's feet
+   before I...Sw.S.l..w.Wwl-----w---T---------  nothing near for 3.5 seated, 15 afoot
+   after  IM-MLw-SLl..w.Wwl--GGRw--RT---------  nothing near for 1.5 seated, 8 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.4   0.7 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     1.0   3.0 + abeam, 109 m off: a mast standing out of the water
+     1.1   3.5   one cloud that will not leave the hill
+     1.1   3.7 + comes into sight: seals on a rock -> close by, or leave them?
+     1.5   5.0   the wind turns or changes: level 1.2 from 139
+     1.9   6.8   a dark green mountain with its top wet (where they go)
+     2.1   7.3 + abeam, 66 m off: seals on a rock
+     2.5   9.2   dusk
+     3.2  13.0   the wind turns or changes: level 1.3 from 245
+     3.5  15.2   weather coming -> through it, round it, or back?
+     3.8  17.0   the wind turns or changes: level 1.0 from 118
+     4.0  18.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.0  18.0   a whale blows -> follow her?
+     4.2  19.0   dawn
+     4.9  22.2 + abeam, 330 m off: gulls over a shoal
+     5.1  22.8 + comes into sight: gulls over a shoal -> up to them and fish?
+     5.3  23.8 + comes into sight: two rocks -> between them or round?
+     5.6  25.0   the wind turns or changes: level 1.6 from 259
+     6.3  27.7 + abeam, 40 m off: two rocks
+     6.5  28.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     6.6  28.8   dusk
+     6.6  29.0   the wind turns or changes: level 2.1 from 197
+     6.7  29.2   a trade ship under way -> hail her? keep clear?
+
+10. minute 143, home, 6.0 km, 06.3 to 06.4 o'clock: 11.9 min seated, 41 on one's feet
+   before I----I--Sw.W--S..w...wBl--W--IS------w------l---  nothing near for 2.4 seated, 10 afoot
+   after  I--R-I--SGRW--S--wG..wBS--W--LSM---M-w------S---  nothing near for 1.2 seated, 5 afoot
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   a trade ship under way -> hail her? keep clear?
+     0.0   0.0 + comes into sight: gulls over a shoal -> up to them and fish?
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.8   0.7 + comes into sight: two rocks -> between them or round?
+     1.4   1.7   land or a shoal close ahead -> which way round?
+     2.2   3.8   one cloud that will not leave the hill
+     2.5   5.0   the wind turns or changes: level 2.2 from 262
+     2.5   5.2 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.6   5.5 + abeam, 41 m off: two rocks
+     2.9   6.7   weather coming -> through it, round it, or back?
+     3.6   9.5   dusk
+     3.7  10.2   palm heads, before there is any ground under them
+     4.5  13.0   the wind turns or changes: level 0.8 from 222
+     4.5  13.3 + abeam, 330 m off: gulls over a shoal
+     5.4  17.0   the wind turns or changes: level 2.4 from 111
+     5.6  18.0   the wind turns or changes: level 3.0 from 277
+     5.7  18.7   a whale blows -> follow her?
+     5.7  18.7   a whale blows -> follow her?
+     5.9  19.7   dawn
+     5.9  19.7   palm heads, before there is any ground under them (where they go)
+     6.6  24.8 + comes into sight: seals on a rock -> close by, or leave them?
+     6.6  25.0   the wind turns or changes: level 0.5 from 160
+     6.7  25.7   weather coming -> through it, round it, or back?
+     7.3  28.3   an island close by (palms) -> stop there? which side?
+     7.5  29.3 + abeam, 67 m off: seals on a rock
+     7.6  29.7   dusk
+     7.6  30.0   smoke, thin and straight, and bent at the top
+     7.6  30.0   dark birds going home low, one behind the other
+     7.8  30.7 + comes into sight: a mast standing out of the water -> stop and dive, or not?
+     8.8  34.8 + abeam, 110 m off: a mast standing out of the water
+     9.4  37.0   the wind turns or changes: level 2.2 from 287
+    11.1  39.8   dawn
+    11.1  39.8   an island's back comes up (jungle)
+
+11. minute 156, out, 6.3 km, 08.0 to 05.9 o'clock: 10.4 min seated, 37 on one's feet
+   before I--.Sw....S..w...wHS-.w.-l-w---w----w-----  nothing near for 4.1 seated, 16 afoot
+   after  I--.SLR---R..w...wHl--wG-R-w-R-w----w-----  nothing near for 1.9 seated, 8 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     1.1   2.0   one cloud that will not leave the hill
+     1.4   3.0   the wind turns or changes: level 1.0 from 184
+     1.4   3.2 + comes into sight: seals on a rock -> close by, or leave them?
+     1.5   3.7 + comes into sight: two rocks, seals on one -> between them or round?
+     2.5   7.7   dusk
+     2.7   8.3   a black edge, toothed like a comb
+     2.7   8.5 + abeam, 41 m off: two rocks, seals on one
+     3.4  11.0   the wind turns or changes: level 0.9 from 232
+     4.3  15.0   the wind turns or changes: level 2.7 from 336
+     4.6  16.0   the wind turns or changes: level 2.4 from 186
+     4.7  16.7   comes into sight: seals on a rock -> go to it?
+     4.8  17.2 + comes into sight: gulls over a shoal -> up to them and fish?
+     4.9  17.7   a dark green mountain with its top wet (where they go)
+     4.9  17.7   dawn
+     5.6  23.0   the wind turns or changes: level 0.5 from 288
+     5.9  25.2 + abeam, 120 m off: gulls over a shoal
+     6.3  27.8   dusk
+     6.4  28.7 + comes into sight: two rocks -> between them or round?
+     6.9  31.0   the wind turns or changes: level 0.8 from 223
+     7.5  33.2 + abeam, 41 m off: two rocks
+     7.9  35.0   the wind turns or changes: level 3.0 from 162
+     9.0  36.0   the wind turns or changes: level 2.6 from 95
+
+12. minute 169, home, 6.3 km, 07.3 to 20.0 o'clock: 15.6 min seated, 30 on one's feet
+   before I---wwS..Bww.Ww-S--B-w---------------w--------------Sl---------  nothing near for 1.6 seated, 6 afoot
+   after  IR--wwSG-BwwGWwRl--B-w-----R---------w-----R---L----Sl---------  nothing near for 0.3 seated, 2 afoot
+     0.0   0.0   land or a shoal close ahead -> which way round?
+     0.4   0.3 + comes into sight: two rocks -> between them or round?
+     1.2   2.0   the wind turns or changes: level 3.1 from 161
+     1.4   2.5   one cloud that will not leave the hill
+     1.5   3.0 + abeam, 40 m off: two rocks
+     1.5   3.0   the wind turns or changes: level 0.9 from 292
+     1.7   3.8   palm heads, before there is any ground under them (where they go)
+     1.9   4.5 + comes into sight: gulls over a shoal -> up to them and fish?
+     2.4   6.7   a whale blows -> follow her?
+     2.6   8.2   dusk
+     2.7   9.0   the wind turns or changes: level 1.3 from 347
+     3.0  11.0   the wind turns or changes: level 0.9 from 202
+     3.0  11.5 + abeam, 120 m off: gulls over a shoal
+     3.4  13.8   weather coming -> through it, round it, or back?
+     3.5  15.0   the wind turns or changes: level 2.4 from 181
+     3.9  17.0 + comes into sight: a row of rocks -> which side of the row?
+     4.2  18.0   the wind turns or changes: level 2.6 from 339
+     4.2  18.0   palm heads, before there is any ground under them
+     4.2  18.0   dawn
+     4.8  18.5   a whale blows -> follow her?
+     5.3  19.0   the wind turns or changes: level 1.5 from 358
+     6.9  20.7 + comes into sight: two rocks, seals on one -> between them or round?
+     9.3  23.0   the wind turns or changes: level 2.4 from 141
+    10.8  24.5 + abeam, 41 m off: two rocks, seals on one
+    11.9  25.7 + comes into sight: seals on a rock -> close by, or leave them?
+    13.1  27.0   smoke, thin and straight, and bent at the top
+    13.1  27.0   the wind turns or changes: level 3.9 from 140
+    13.1  27.0   an island close by (palms) -> stop there? which side?
+    13.1  27.0   dark birds going home low, one behind the other
+    13.4  28.0   dusk

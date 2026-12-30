@@ -423,6 +423,7 @@ Crossing/GoesByItself.cs
 Crossing/HalfWayShapes.cs
 Crossing/HeardShapes.cs
 Crossing/HeardStar.cs
+Crossing/LaidLook.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
 Crossing/ShoreSignCards.cs
@@ -602,6 +603,8 @@ Goals/Provisions.cs
 Goals/QuaySong.cs
 Goals/RaftThings.cs
 Goals/RuinBegins.cs
+Goals/SeaOnTheWay.cs
+Goals/SeaSquares.cs
 Goals/SeaTook.cs
 Goals/Settlement.cs
 Goals/ShipFull.cs

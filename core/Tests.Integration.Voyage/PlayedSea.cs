@@ -97,9 +97,9 @@ public sealed class PlayedSea
         return signs[key] = HurryWatch.Signs(seed, new Vector2(key.Item1, key.Item2) * 1000f, key.Item3 * 60.0, pace, 0f);
     }
 
-    public Passage.Sailed Sail(IEnumerable<Vector2> way, AskBoat boat, double from, PaceSettings pace)
+    public Passage.Sailed Sail(IEnumerable<Vector2> way, AskBoat boat, double from, PaceSettings pace, Action<Passage.Moment> each = null)
     {
-        var p = new Passage { seed = seed, ground = Ground };
+        var p = new Passage { seed = seed, ground = Ground, each = each };
         p.way.AddRange(way);
         return p.Sail(boat.ToString(), boat == AskBoat.Ship ? Ship : Raft, (at, t) => Wind(at, t, pace), (at, t) => Signs(at, t, pace), pace, from);
     }

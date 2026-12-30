@@ -4,7 +4,7 @@ using UnityEngine;
 // The sea's dangers at a place that come and go (R46): what lies on the water for a while and is not the seed's own (a cast iceberg, a rogue wave), each put by what made it under its own key with where it is, how far it reaches and the world's time it lasts until, put again as it moves and taken away when it is gone; anything may read those near a place (Near), the hurry's look among them (HurryDangers). Each play session begins with none (Reset).
 public static class SeaDangers
 {
-    public enum Kind { Ice, Wave }
+    public enum Kind { Ice, Wave, Rock }
 
     public readonly struct Danger
     {

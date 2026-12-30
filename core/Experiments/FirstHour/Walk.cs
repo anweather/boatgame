@@ -12,7 +12,9 @@ public readonly record struct Moment(double played, float hour, Kind kind, strin
 
 public sealed partial class Walk
 {
-    public const float Afoot = 3.2f, Laden = 0.65f, Tick = 0.5f, Hour = 3600f, Beside = 1.6f;
+    public const float Afoot = 3.2f, Laden = 0.65f, Tick = 0.5f, Beside = 1.6f;
+
+    public static float Hour = 3600f;
 
     public readonly int seed, players;
     public readonly bool mended;

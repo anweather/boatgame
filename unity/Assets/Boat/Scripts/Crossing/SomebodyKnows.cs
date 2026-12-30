@@ -16,6 +16,7 @@ public sealed class SomebodyKnows : MonoBehaviour
 
     public readonly KnownShores book = new();
     public KnownIsles Isles { get; private set; }
+    public SeaLaidNear OnTheWay { get; private set; }
 
     Task<KnownIsles> laying;
     Task<(ShoreTold told, string thing, Vector2 at, float turn)> asking;
@@ -115,6 +116,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         if (Isles.seed != Seed)
         {
             Isles = null;
+            OnTheWay = null;
             return;
         }
         if (!Shared.Keeper) return;
@@ -151,6 +153,7 @@ public sealed class SomebodyKnows : MonoBehaviour
             return;
         }
         Isles = laying.Result;
+        OnTheWay = SeaOnTheWaySwitch.On ? new SeaLaidNear(Isles, WindBelts.For(Isles.seed, Pace.Settings)) : null;
         laying = null;
     }
 
