@@ -68,6 +68,7 @@ public class OldLandTests
                 Assert.AreEqual(h > 0f, worn > 0f, $"{was.recipe.Line()} at {p}");
                 if (inland <= 0f) Assert.AreEqual(h, worn, $"{was.recipe.Line()} at {p}");
                 if (inland <= 0f || lake || laked || inland > OldLand.ShoreHeld - 6f && (inland > OldLand.SandHeld - 6f || was.BeachAt(p) < 1f)) continue;
+                if (h > IslandShape.LandFloor && !lake) Assert.GreaterOrEqual(worn, Mathf.Min(h, OldLand.Dry) - 1e-4f, "green ground was worn down to sand");
                 held++;
                 if (Mathf.Abs(h - worn) > 0.05f) moved++;
             }
@@ -105,7 +106,7 @@ public class OldLandTests
         Assert.AreEqual(Kept, sum, "every worn island is another: say so, and keep the new sum");
     }
 
-    const uint Kept = 2105567783;
+    const uint Kept = 1404107808;
 
     [Test]
     public void TheYoungTheLowAndTheStrangeKeepTheirHills()
@@ -114,6 +115,50 @@ public class OldLandTests
         Assert.IsNull(new IslandShape(Recipe("jungle", Landform.Dome, 1, 300f, 100f, false)).Old);
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("cone", Landform.Caldera, 1, 300f, 200f)));
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("palms", Landform.Dome, 1, 30f, 15f)));
+    }
+
+    [Test]
+    public void ARustTablelandStandsAsItDoesToday() => Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("rust", Landform.Mesa, 1, 300f, 90f)));
+
+    const int Looked = 60;
+
+    [Test]
+    public void NoLakeSpillsOverAGorgesWall()
+    {
+        int both = 0;
+        foreach (var placed in IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Where(p => p.recipe.form != Landform.Valleys).Take(Looked))
+        {
+            var r = placed.recipe;
+            r.Granted = SiteGrant.None;
+            r.Aged();
+            if (!r.aged) continue;
+            r.brooks = true;
+            var shape = Old(r);
+            IslandMaker.Settle(shape, SiteGrant.None);
+            if (shape.gorge == null || shape.Water.lakes.Count == 0) continue;
+            both++;
+            foreach (var river in shape.rivers.Where(x => x.plan != shape.gorge)) Assert.IsFalse(OldStreams.Plunges(river.plan), placed.key.ToString());
+        }
+        Assert.Greater(both, 0, "no island of these holds a lake and a gorge any more: look at more");
+    }
+
+    [Test]
+    public void TheBrokenCliffsSpareTheTrailUpWornLand()
+    {
+        var r = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Find(p => p.key == 537460770).recipe;
+        Assert.IsNull(CliffsKept.TrailOver(IslandGrowth.For(IslandMaker.Fitted(r, out _), null, 1, Vector2.up), null), "today's land is not changed by it");
+        r.Granted = SiteGrant.None;
+        r.Aged();
+        var ground = IslandGrowth.GroundOf(Old(r));
+        var trail = CliffsKept.TrailOver(IslandGrowth.For(ground.shape, null, 1, Vector2.up, ground), null);
+        float step = 2f;
+        var kept = CliffsKept.Of(ground, ground, null, new(), null, null, Mathf.CeilToInt(2f * ground.reach / step) + 1, step, trail);
+        for (int k = 1; k < trail.Count; k++)
+            for (float t = 0f; t <= 1f; t += 0.1f)
+            {
+                var q = Vector3.Lerp(trail[k - 1], trail[k], t);
+                Assert.IsTrue(kept.Exists(x => new Vector2(x.x - q.x, x.z - q.z).magnitude <= x.whole), $"nothing keeps the cliffs off the trail at {q}");
+            }
     }
 
     [Test]
@@ -214,6 +259,11 @@ public class OldLandTests
         foreach (var s in Worn.Value)
         {
             var tors = s.Old.Tors().ToList();
+            if (TurfHolds.On(s.recipe))
+            {
+                Assert.IsEmpty(tors, s.recipe.Line());
+                continue;
+            }
             Assert.GreaterOrEqual(tors.Count, 2, s.recipe.Line());
             foreach (var t in tors)
             {
@@ -229,6 +279,47 @@ public class OldLandTests
                 Assert.Greater(steepest, 0.5f, s.recipe.Line());
             }
         }
+    }
+
+    [Test]
+    public void ALowPalmIslandIsGreenToItsTopWithNoRockInItsGrass()
+    {
+        const float Step = 4f, Inland = 60f;
+        var r = IslandRecipe.Of(Biomes.Find("palms"), 5, IslandScale.Large);
+        (r.form, r.radius, r.peak, r.stretch) = (Landform.Dome, 420f, 70f, 1.1f);
+        r.Aged();
+        var shape = Old(r);
+        for (float y = -500f; y < 500f; y += Step)
+            for (float x = -500f; x < 500f; x += Step)
+            {
+                var p = new Vector2(x, y);
+                if (shape.Inland(p, out _) < Inland) continue;
+                float h = shape.Natural(p), dx = shape.Natural(p + Vector2.right * Step) - h, dy = shape.Natural(p + Vector2.up * Step) - h;
+                Assert.Less(Mathf.Sqrt(dx * dx + dy * dy) / Step, BrokenCliffs.Steep, $"steep enough for broken rock at {p}");
+            }
+    }
+
+    [Test]
+    public void WornLandLaysNoStreamOfItsOwnButWhereStreamsAreRiversToFollow()
+    {
+        int with = 0, lines = 0;
+        foreach (var placed in IslandLayout.All(1, IslandWorld.Current.HandMade(1)).Where(p => p.recipe.form == Landform.Dome && p.recipe.wetness > OldLand.LakesWet && p.recipe.peak > 40f).Take(4))
+            foreach (bool brooks in new[] { false, true })
+            {
+                var r = placed.recipe.Copied();
+                r.Granted = SiteGrant.None;
+                r.Aged();
+                if (!r.aged) continue;
+                r.brooks = brooks;
+                var shape = Old(r);
+                IslandMaker.Settle(shape, SiteGrant.None);
+                int own = shape.rivers.Count(x => x.plan != shape.gorge);
+                if (brooks) with += own;
+                else Assert.LessOrEqual(own, 1, $"{placed.key} has streams nobody can follow");
+                lines += shape.Old.streams.Count;
+            }
+        Assert.Greater(with, 3);
+        Assert.Greater(lines, with, "the lines are handed on whether or not a stream is drawn");
     }
 
     [Test]

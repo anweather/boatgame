@@ -77,9 +77,15 @@ public sealed class JoinedRock : IBrokenRock
     static CliffPiece.Part Together(CliffPiece.Part a, CliffPiece.Part b)
     {
         var corners = new List<CliffPiece.Corner>(a.corners);
-        var tris = new List<int>(a.tris);
-        foreach (int t in b.tris) tris.Add(a.corners.Length + t);
         corners.AddRange(b.corners);
+        var tris = new List<int>(a.tris.Length + b.tris.Length);
+        Add(0, a.curtain, 0, b.curtain);
+        Add(a.curtain, a.tris.Length, b.curtain, b.tris.Length);
+        void Add(int from, int to, int first, int last)
+        {
+            for (int k = from; k < to; k++) tris.Add(a.tris[k]);
+            for (int k = first; k < last; k++) tris.Add(a.corners.Length + b.tris[k]);
+        }
         return new CliffPiece.Part { corners = corners.ToArray(), tris = tris.ToArray(), curtain = a.curtain + b.curtain };
     }
 
@@ -104,11 +110,12 @@ public sealed class JoinedRock : IBrokenRock
 
     sealed class Both : RockChunks
     {
-        readonly RockChunks one;
+        readonly RockChunks one, worn;
 
         public Both(RockChunks one, RockChunks other)
         {
             this.one = one;
+            worn = other is CliffChunks { worn: true } ? other : one;
             for (int level = 0; level < CliffKey.Levels; level++)
             {
                 var keys = new HashSet<CliffKey>(one.At(level));
@@ -121,7 +128,7 @@ public sealed class JoinedRock : IBrokenRock
         public override bool Solids => true;
         public override CliffKey Over(CliffKey key) => key.Coarser;
         public override float Away(CliffKey key, Vector3 eye) => key.Away(eye);
-        public override float Within(CliffKey key) => one.Within(key);
-        public override float Till(CliffKey key) => one.Till(key);
+        public override float Within(CliffKey key) => Mathf.Min(one.Within(key), worn.Within(key));
+        public override float Till(CliffKey key) => Mathf.Min(one.Till(key), worn.Till(key));
     }
 }

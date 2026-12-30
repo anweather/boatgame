@@ -22,7 +22,7 @@ public sealed class OldTors
         int at = 0;
         for (int c = 0; c < h.Length; c++)
             if (h[c] > top) (top, at) = (h[c], c);
-        if (top < LowestHill) return;
+        if (top < LowestHill || tallest <= 0.0) return;
         int ring = Math.Max(2, (int)Math.Floor(Ring * 4.0 / cell + 0.5));
         var found = new List<(double good, int c)>();
         for (int j = ring + 1; j < wide - ring - 1; j++)

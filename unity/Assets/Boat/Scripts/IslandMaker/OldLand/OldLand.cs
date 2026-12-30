@@ -8,7 +8,8 @@ public sealed class OldLand
     public const int Finest = 1024, Widest = 305, WidestGreat = 337, Look = 24;
     public const double SandHeld = 38.0, SandWorn = 78.0, ShoreHeld = 16.0, ShoreWorn = 40.0, StreamFrom = 9000.0, CapFrom = 0.72, GorgeHeld = 42.0, GorgeFree = 150.0;
     public const int AboveFalls = 4;
-    public const double Metre = 65500.0, LowFrom = 1.7, LowRise = 0.017, LowMost = 260.0, LowOver = 1.2, LowDips = 0.12;
+    public const float Dry = IslandShape.BeachBelow + 0.2f;
+    public const double Metre = 65500.0, LowFrom = 2.9, LowRise = 0.017, LowMost = 260.0, LowOver = 1.2, LowDips = 0.12;
     public const float LakesWet = 0.5f, LakesPeak = 25f;
 
     public readonly List<OldLakes.Lake> lakes = new();
@@ -70,8 +71,10 @@ public sealed class OldLand
         if (Holds(recipe)) lakes = new OldLakes(worn, asked.holds, wide, each / 256.0, beds, recipe.seed).lakes;
         if (!whole)
             for (int c = 0; c < worn.Length; c++) worn[c] = today[c] / Metre + (worn[c] - today[c] / Metre) * Math.Min(256, asked.holds[c] * 3) / 256.0;
+        bool turfed = TurfHolds.On(recipe);
+        if (turfed) TurfHolds.Lay(worn, asked.holds, wide, each / 256.0, whole ? TurfHolds.OverAGreatShore : 0.0);
         worn = new OldOutlets(worn, wide, each / 256.0, lakes).stands;
-        tors = new OldTors(worn, asked.holds, wide, each / 256.0, recipe.seed, whole, lakes, OldLandKind.Of(recipe.biome).tors).tors.ToArray();
+        tors = new OldTors(worn, asked.holds, wide, each / 256.0, recipe.seed, whole, lakes, turfed ? 0.0 : OldLandKind.Of(recipe.biome).tors).tors.ToArray();
         seed = recipe.seed;
         torAt = new byte[wide * wide];
         for (int t = 0; t < tors.Length; t++) Mark(t);

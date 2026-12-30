@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 public sealed class RockWorked
 {
     public bool[] bare, hollow;
-    public int[] filled;
+    public int[] filled, opened;
     public float[] fills;
     public int[] fellAt;
     public uint[] fell;
@@ -18,7 +18,7 @@ public sealed class RockWorked
 
 public static class RockKept
 {
-    public const int Version = 1;
+    public const int Version = 2;
     public const long MostBytes = 200L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
@@ -201,10 +201,11 @@ public static class RockKept
         w.Put(rock.fell);
         w.Put(rock.blockAt);
         w.Put(rock.blocks);
+        w.Put(rock.opened);
     }
 
     public static RockWorked TakeWorked(this BinaryReader r) => new()
     {
-        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(),
+        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), opened = r.Take<int>(),
     };
 }

@@ -186,11 +186,13 @@ public static class IslandMaker
         var emptied = new HashSet<HillLake>();
         if (wants) River(shape, site, flood, emptied);
         if (shape.gorge != null) SitePlanner.ClearTheGorge(shape, plan, site);
-        if (shape.Water == null) return;
+        if (shape.Water == null || shape.Old != null && !shape.recipe.brooks) return;
         foreach (var lake in shape.Water.lakes)
         {
             if (emptied.Contains(lake)) continue;
-            var stream = new RiverWork(Gorge.Stream(shape, lake, flood, emptied));
+            var spill = Gorge.Stream(shape, lake, flood, emptied);
+            if (shape.Old != null && OldStreams.Plunges(spill)) continue;
+            var stream = new RiverWork(spill);
             shape.rivers.Add(stream);
             if (!IslandCheck.Fit(shape)) shape.rivers.Remove(stream);
         }

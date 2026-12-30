@@ -1060,6 +1060,7 @@ IslandMaker/OldLand/OldShore.cs
 IslandMaker/OldLand/OldTors.cs
 IslandMaker/OldLand/PlainHills.cs
 IslandMaker/OldLand/PlainSums.cs
+IslandMaker/OldLand/TurfHolds.cs
 IslandMaker/OldLand/ValleyFloors.cs
 IslandMaker/OldLand/YoungGullies.cs
 IslandMaker/Places/KeepPlace.cs

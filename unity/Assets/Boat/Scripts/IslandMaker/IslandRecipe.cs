@@ -48,6 +48,7 @@ public sealed class IslandRecipe
     public int Years { get; set; }
     public float coast { get; set; }
     public bool aged { get; set; }
+    public bool brooks { get; set; }
     public SiteGrant Granted { get; set; }
     [System.NonSerialized] OldLand old;
     [System.NonSerialized] YoungLand first;
@@ -79,11 +80,12 @@ public sealed class IslandRecipe
         Years = OldLandKind.YearsOf(this);
         coast = Years > 0 && form != Landform.Valleys ? OldLandKind.Of(biome).coast : 0f;
         aged = Years > 0;
+        brooks = aged && IslandWorld.Current.RiversToFollow;
     }
 
     public void NeverAged()
     {
-        aged = false;
+        aged = brooks = false;
         Years = 0;
         coast = 0f;
     }

@@ -104,7 +104,7 @@ public struct KeptHere
     }
 }
 
-public sealed class BrokenCliffs
+public sealed partial class BrokenCliffs
 {
     public const int Unit = WallPiece.Unit;
     public const float Steep = 1.43f, Joins = 1.1f, Gentle = 0.85f, Least = 6f, Under = -4f, CutsTo = 12f, Lattice = 4f, Far = 17f, Sunk = 0.06f, Gully = 4f, HeldDown = 16f, HeldFades = 4f, HeldSpread = 0.2f, HeldOver = 1f, CalmMost = 5.5f, OwnMost = 1.6f, CrestWide = 11f, CrestHeld = 1.5f, SpireWide = 5f, SpireHeld = 7f, Notch = 1.7f, NotchAt = 0.7f, NotchTall = 1.6f, Rounds = 0.95f, NoHeap = -1e6f, RisesIn = 0.32f, PitLeft = 0.5f, PitMost = 8f, PitHigh = 12f, KeptWide = 16f, FanWide = 14f, LooseLies = 0.52f, Stands = 0.78f;
@@ -115,7 +115,8 @@ public sealed class BrokenCliffs
     public readonly float step, half;
     public readonly float[] heights;
     public readonly bool[] hole;
-    public readonly int holes;
+    public readonly bool shut;
+    public int holes;
     public readonly float[] heap;
     readonly RareGrid crest, brow;
     RareGrid reach;
@@ -158,9 +159,10 @@ public sealed class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, bool shut = false)
     {
         this.n = n;
+        this.shut = shut;
         this.step = step;
         this.half = half;
         this.seed = seed;
@@ -194,6 +196,30 @@ public sealed class BrokenCliffs
         if (page != null && page.GrowsItsOwn) brow = new RareGrid(near, 99f);
         foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
+        OpenNear(near, q);
+        if (holes == 0) return;
+        if (from != null)
+        {
+            TakeBlocks(from);
+            if (keeps != null) Again(keeps, from.bare, from.hollow);
+            for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
+            if (from.opened != null) Open(from.opened);
+            Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
+            return;
+        }
+        FathomAll();
+        if (shut) OpenWhereCut();
+        if (keeps != null) SeeToKept(keeps);
+        if (shut) OpenWhereCut();
+        var bare = (float[])heap.Clone();
+        FillPits();
+        TellFilled(bare);
+        Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
+        if (shut) OpenWhereFallen();
+    }
+
+    void OpenNear(float[] near, int q)
+    {
         for (int j = 0; j < q; j++)
             for (int i = 0; i < q; i++)
             {
@@ -201,21 +227,6 @@ public sealed class BrokenCliffs
                 hole[j * q + i] = Mathf.Min(Mathf.Min(near[k], near[k + 1]), Mathf.Min(near[k + n], near[k + n + 1])) < 1f || Heaped(k) || Heaped(k + 1) || Heaped(k + n) || Heaped(k + n + 1) || fallen.Over(i * step - half, j * step - half, step);
                 if (hole[j * q + i]) holes++;
             }
-        if (holes == 0) return;
-        if (from != null)
-        {
-            TakeBlocks(from);
-            if (keeps != null) Again(keeps, from.bare, from.hollow);
-            for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
-            Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
-            return;
-        }
-        FathomAll();
-        if (keeps != null) SeeToKept(keeps);
-        var bare = (float[])heap.Clone();
-        FillPits();
-        TellFilled(bare);
-        Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
     }
 
     bool[] bareTrees, hollowWays;
@@ -224,7 +235,7 @@ public sealed class BrokenCliffs
 
     public RockWorked Worked()
     {
-        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills };
+        var all = new RockWorked { bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, opened = opened.ToArray() };
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
@@ -426,13 +437,16 @@ public sealed class BrokenCliffs
         a = far ? Point(i + 1, j + 1) : Point(i, j);
     }
 
+    const float WornJoins = 1.28f, WornLeast = 9f;
+
     void FindSteep()
     {
         int q = n - 1;
+        float joins = shut ? WornJoins : Joins;
         for (int k = 0; k < q * q; k++)
         {
             float rise = Rise(k), high = Mathf.Max(Mathf.Max(heights[k / q * n + k % q], heights[k / q * n + k % q + 1]), Mathf.Max(heights[(k / q + 1) * n + k % q], heights[(k / q + 1) * n + k % q + 1]));
-            steep[2 * k] = steep[2 * k + 1] = rise > Joins * Joins && high > Under;
+            steep[2 * k] = steep[2 * k + 1] = rise > joins * joins && high > Under;
         }
         var seen = new bool[q * q];
         var far = new float[q * q];
@@ -458,7 +472,7 @@ public sealed class BrokenCliffs
                         line.Add(o);
                     }
             }
-            bool stays = hi - Mathf.Max(lo, Under) >= Least && steepest > Steep * Steep;
+            bool stays = hi - Mathf.Max(lo, Under) >= (shut ? WornLeast : Least) && steepest > Steep * Steep;
             int around = Mathf.CeilToInt(20f / step);
             foreach (int k in line)
             {

@@ -89,7 +89,7 @@ public sealed class OldOutlets
             double at = stands[deep];
             for (int o = from[deep]; o >= 0 && stands[o] > at - Falls * cell; o = from[o])
             {
-                at = Math.Max(0.3, at - Falls * cell);
+                at = Math.Max(OldLand.Dry, at - Falls * cell);
                 Notch(o, at);
             }
         }

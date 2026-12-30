@@ -19,9 +19,15 @@ public static class Program
         if (args[0] == "walk") Walks.Said(int.Parse(args[1]), int.Parse(args[2]), args[3] == "on", args.Length > 4 ? int.Parse(args[4]) : 9);
         if (args[0] == "landing") LandingAsked.Said(int.Parse(args[1]), int.Parse(args[2]), float.Parse(args[3]));
         if (args[0] == "shores") ShoresHeld.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]));
+        if (args[0] == "steep") Steep.Said(args[1], int.Parse(args[2]), int.Parse(args[3]));
+        if (args[0] == "drawn") Drawn.Said(int.Parse(args[1]), args[2] == "on", args.Skip(3).Select(int.Parse).ToArray());
         if (args[0] == "home") HomeTried.Sheet(args[1]);
         if (args[0] == "bits") Bits.Said(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args.Length > 4);
         if (args[0] == "cost") Bits.Cost(args.Skip(1).ToArray());
+        if (args[0] == "near") Tried.Near(int.Parse(args[1]));
+        if (args[0] == "try") Tried.Eyes(int.Parse(args[1]), args.Skip(2).Select(int.Parse).ToArray());
+        if (args[0] == "leave") Tried.Leaving(int.Parse(args[1]), args.Skip(2).Select(int.Parse).ToArray());
+        if (args[0] == "gowalk") Tried.Walk(int.Parse(args[1]), args[2] == "on", args.Skip(3).Select(int.Parse).ToArray());
         if (args[0] == "homes") HomesAsked.Said(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "count") Counted.Run(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args[4] == "on", args.Length > 5);
     }

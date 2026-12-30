@@ -4,6 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <Compile Include="../Islands/PiecesWhole.cs;../Islands/EdgesWhole.cs" LinkBase="Tools" />
     <Compile Include="$(Game)City/Look/CityApproach.cs" Link="Tools/CityApproach.cs" />
     <Compile Include="../Experiments/E1794/LandFirstStands.cs;../Experiments/E1794/FloorsRead.cs;../Experiments/E1794/FolkRead.cs;../Experiments/E1794/SightsRead.cs" Link="Tools/%(Filename)%(Extension)" />
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />

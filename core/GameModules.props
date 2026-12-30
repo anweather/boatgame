@@ -165,6 +165,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkinRim.cs"                            Module="landplan" />
@@ -1635,6 +1636,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldTors.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/PlainHills.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/PlainSums.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/TurfHolds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/ValleyFloors.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/YoungGullies.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/OldLand/YoungLand.cs"                     Module="islandmaker" />
