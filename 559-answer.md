@@ -15,3 +15,5 @@ Two people's worlds must be alike: say in read me.txt that friends start the sam
 (00:42) Round 30 is on develop (f20eb8431: the crew's recording, the stutter's mend, the new cities' ground, the marks). Merge `origin/develop` into the play build too.
 
 (00:57) Two more, judged yes: `origin/feature/people-close` (`-city-clothes`, into every start file: the people of the nine cities dressed, with faces) and `origin/feature/1756-one-kind-of-stream`'s READY push of 00:33. The PC is building since 00:55: merge both, compile, push, and say READY FOR THE PC again; it takes them with its second build.
+
+(01:25) Two more, judged yes, for the PC's third build or its second if it has not begun: `origin/feature/the-first-hour` (`-first-hour`, **on in start file 1**: it cuts 40 empty minutes at sea; its six questions go at the end of read me.txt, without its findings) and `origin/bugfix/no-stripes-in-the-clouds` (`-no-stripes`, on in every start file). In read me.txt, among the first lines: sit down (Rest, C), all of you, and the sea goes by in minutes. After these two nothing more is added: end your tests and say READY to judge.
