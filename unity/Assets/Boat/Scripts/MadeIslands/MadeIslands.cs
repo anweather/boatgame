@@ -47,6 +47,25 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
 
     static float[] Kept(float[] all) => System.Array.TrueForAll(all, f => f == 0f) ? none : all;
 
+    float[] seaHeights = none, seaSands = none;
+    byte[] seaGrounds;
+
+    static float[] OneIfAlike(float[] all, ref float[] one)
+    {
+        if (all[0] == 0f || !System.Array.TrueForAll(all, f => f == all[0])) return all;
+        var known = one;
+        return known[0] == all[0] ? known : one = all;
+    }
+
+    static byte[] OneIfAlike(byte[] all, ref byte[] one)
+    {
+        const int Half = Tile * Tile;
+        for (int k = 0; k < Half; k++)
+            if (all[k] != all[0] || all[Half + k] != all[Half]) return all;
+        var known = one;
+        return known != null && known[0] == all[0] && known[Half] == all[Half] ? known : one = all;
+    }
+
     public MadeGround(IslandShape shape, float half, float cell)
     {
         this.shape = shape;
@@ -406,7 +425,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
                 }
                 kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], drawn, out sand[y * Tile + x]);
             }
-        (made.corals, made.rocks, made.sands, made.grounds) = (Kept(made.corals), Kept(made.rocks), Kept(sand), kinds);
+        (made.heights, made.corals, made.rocks, made.sands, made.grounds) = (OneIfAlike(made.heights, ref seaHeights), Kept(made.corals), Kept(made.rocks), OneIfAlike(Kept(sand), ref seaSands), OneIfAlike(kinds, ref seaGrounds));
         if (System.Threading.Interlocked.CompareExchange(ref tiles[tj * wide + ti], made, null) is { } raced) return raced;
         System.Threading.Interlocked.Increment(ref tilesMade);
         return made;

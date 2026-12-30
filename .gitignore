@@ -53,3 +53,8 @@ tools/castle-page/build/
 
 # the castle bench's runs (tools/castle-bench)
 tools/castle-bench/build/
+
+# the weigher of a start
+tools/start-weight/build/
+tools/start-weight/bin/
+tools/start-weight/obj/

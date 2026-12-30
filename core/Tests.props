@@ -642,6 +642,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/FreeOfThePlanTests.cs" Project="integration.free" Why="the far view, the sky and the sea built and run on their faces without the islands' plan (world, air, far, sky, sea; R40)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/EverythingTests.cs" Project="integration.everything" Why="the play build's whole game: castles, valley, worn land and cities made land first in one world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/EveryWorldStartsTests.cs" Project="integration.starts" Why="everything made at a start, world after world, with every new part on as a player has it (islands, village, people, animals, boats, asks)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/StartHeldTests.cs" Project="integration.starts" Why="what a start makes weighed with every new part on as a player has it (the island one wakes on and home, raised: land, landplan, islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/PlayedVoyageTests.cs" Project="integration.voyage" Why="the whole voyage played by the rules of the asks, the yard, the song, the storm, the crossing and the new home (asks, goals, boats, city, sky, islandmaker) over the world's own seas" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/FirstEveningsTests.cs" Project="integration.voyage" Why="the first evenings played by the rules of the asks, the shores told of and the seas (asks, goals, talk, crossing, city, islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/MidnightAshoreTests.cs" Project="integration.voyage" Why="the night the whole village comes ashore, stepped over midnight by the voyage's own people, frames and new home (city, islandmaker)" />
@@ -871,6 +872,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdFlightTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonySharedSumsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyHushTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyKnownTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FrightsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/AshoreLifeTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyCrowdTests.cs" Project="life" />

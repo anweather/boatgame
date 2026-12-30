@@ -49,7 +49,7 @@ public sealed partial class RocksStep : RaisingStep
         if (rocks.rocks.Count == 0) yield break;
         var material = island.owner.material;
         g.cut ??= CutOf(rocks);
-        g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris, rocks.looks, null, rocks.lichens);
+        g.mesh = RaisedIsland.SolidMesh("Rocks, solid", rocks.verts, rocks.tris);
         g.part = new GameObject("Rocks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.part.transform.SetParent(island.root.transform, false);
         var shown = island.Of<LandShownStep.Made>();

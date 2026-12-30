@@ -40,18 +40,37 @@ public sealed partial class Colony
         List<Colony> made;
         lock (known)
         {
-            if (!known.TryGetValue(key, out made))
+            if (known.TryGetValue(key, out made)) asked.Remove(key);
+            else
             {
-                if (known.Count > 400) known.Clear();
                 made = new List<Colony>();
                 Make(island, made);
+                if (known.Count >= MostKnown) LetTheLongestUnaskedGo();
                 known[key] = made;
             }
+            asked.Add(key);
         }
         into.AddRange(made);
     }
 
+    public const int MostKnown = 64;
+
     static readonly Dictionary<(int, float, float), List<Colony>> known = new();
+    static readonly List<(int, float, float)> asked = new();
+
+    public static int KnownNow
+    {
+        get
+        {
+            lock (known) return known.Count;
+        }
+    }
+
+    static void LetTheLongestUnaskedGo()
+    {
+        known.Remove(asked[0]);
+        asked.RemoveAt(0);
+    }
 
     public static List<Vector2> RoostsOf(IslandPlan island)
     {
@@ -78,7 +97,11 @@ public sealed partial class Colony
 
     public static void Forget()
     {
-        lock (known) known.Clear();
+        lock (known)
+        {
+            known.Clear();
+            asked.Clear();
+        }
     }
 
     public static void Make(IslandPlan island, List<Colony> into)

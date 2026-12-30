@@ -172,7 +172,10 @@ public sealed class IslandWorld
 
     public void MakingBegins() => Interlocked.Increment(ref making);
 
-    public void MakingEnds() => Interlocked.Decrement(ref making);
+    public void MakingEnds()
+    {
+        if (Interlocked.Decrement(ref making) == 0) CliffHold.LetRestingGo();
+    }
 
     public int SeedsHeld
     {

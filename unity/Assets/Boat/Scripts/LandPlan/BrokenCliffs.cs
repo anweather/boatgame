@@ -116,11 +116,13 @@ public sealed class BrokenCliffs
     public readonly float[] heights;
     public readonly bool[] hole;
     public readonly int holes;
-    public readonly float[] heap;
+    float[] heaping;
+    RareGrid heaps;
     readonly RareGrid crest, brow;
     RareGrid reach;
     readonly Dictionary<long, List<KeptRound>> kept = new();
-    readonly Dictionary<long, List<Sparing>> sparing = new();
+    readonly Dictionary<long, List<int>> sparing = new();
+    readonly List<Sparing> spared = new();
     readonly float back, folds;
     public readonly FreshScars scars;
     readonly WallCut cut;
@@ -161,8 +163,7 @@ public sealed class BrokenCliffs
     public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool joined = false)
     {
         (this.n, this.step, this.half, this.seed) = (n, step, half, seed);
-        back = 0.3f + 0.5f * step;
-        folds = Mathf.Max(0f, step - 2f) * 0.6f;
+        (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
         this.pieces = pieces;
         cut = pieces.Length > 0 ? pieces[0].cut : WallCut.Blocks;
         weather = weatherFrom;
@@ -181,7 +182,7 @@ public sealed class BrokenCliffs
             foreach (var r in keeps)
                 if (!Left(r)) Keep(On(r));
         }
-        heap = new float[n * n];
+        heaping = new float[n * n];
         fallen = new CliffFoot(this);
         under = new RareGrid(n * n, 0f);
         scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
@@ -198,22 +199,24 @@ public sealed class BrokenCliffs
                 hole[j * q + i] = Mathf.Min(Mathf.Min(near[k], near[k + 1]), Mathf.Min(near[k + n], near[k + n + 1])) < 1f || Heaped(k) || Heaped(k + 1) || Heaped(k + n) || Heaped(k + n + 1) || fallen.Over(i * step - half, j * step - half, step);
                 if (hole[j * q + i]) holes++;
             }
+        if (holes == 0) HeapsKept();
         if (holes == 0) return;
         if (joined) rim = new RareGrid(Rims(), 0f);
         if (from != null)
         {
             TakeBlocks(from);
             if (keeps != null) Again(keeps, from.bare, from.hollow);
-            for (int k = 0; k < from.filled.Length; k++) heap[from.filled[k]] = from.fills[k];
+            HeapsKept(from);
             Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
             columns = new RockCubes(this);
             return;
         }
         FathomAll();
         if (keeps != null) SeeToKept(keeps);
-        var bare = (float[])heap.Clone();
+        var bare = (float[])heaping.Clone();
         FillPits();
         TellFilled(bare);
+        HeapsKept();
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
         columns = new RockCubes(this);
     }
@@ -234,6 +237,15 @@ public sealed class BrokenCliffs
     }
 
     internal float Rim(float x, float z) => rim == null ? 0f : Read(rim, x, z);
+
+    public float HeapAt(int k) => heaps != null ? heaps[k] : heaping[k];
+
+    void HeapsKept(RockWorked from = null)
+    {
+        for (int k = 0; from != null && k < from.filled.Length; k++) heaping[from.filled[k]] = from.fills[k];
+        heaps = new RareGrid(heaping, NoHeap);
+        heaping = null;
+    }
 
     volatile RockCubes columns;
 
@@ -295,10 +307,10 @@ public sealed class BrokenCliffs
     void TellFilled(float[] before)
     {
         var at = new List<int>();
-        for (int k = 0; k < heap.Length; k++)
-            if (heap[k] != before[k]) at.Add(k);
+        for (int k = 0; k < heaping.Length; k++)
+            if (heaping[k] != before[k]) at.Add(k);
         filled = at.ToArray();
-        fills = Array.ConvertAll(filled, k => heap[k]);
+        fills = Array.ConvertAll(filled, k => heaping[k]);
     }
 
     const float TreePlate = 9f, WayPlate = 80f, PlateOver = 0.5f;
@@ -336,6 +348,7 @@ public sealed class BrokenCliffs
     {
         kept.Clear();
         sparing.Clear();
+        spared.Clear();
         for (int k = 0; k < keeps.Count; k++)
             if (!gone[k] && !Left(keeps[k])) Keep(On(keeps[k], propped != null && propped[k]));
     }
@@ -397,8 +410,8 @@ public sealed class BrokenCliffs
                 {
                     int o = k + (c / 3 - 1) * n + c % 3 - 1;
                     if (tops[o] < level[k] - PitLeft && o != k) continue;
-                    if (heap[o] <= NoHeap) filled.Add(o);
-                    heap[o] = Mathf.Max(heap[o], level[k] - PitLeft);
+                    if (heaping[o] <= NoHeap) filled.Add(o);
+                    heaping[o] = Mathf.Max(heaping[o], level[k] - PitLeft);
                 }
             }
         Spill(filled);
@@ -414,13 +427,13 @@ public sealed class BrokenCliffs
                 for (int c = 0; c < 9; c++)
                 {
                     int o = k + (c / 3 - 1) * n + c % 3 - 1;
-                    if (o < 0 || o >= heap.Length || heap[o] > NoHeap) continue;
-                    float lies = Mathf.Min(heights[o] - 0.6f, heap[k] - 1.3f * step);
+                    if (o < 0 || o >= heaping.Length || heaping[o] > NoHeap) continue;
+                    float lies = Mathf.Min(heights[o] - 0.6f, heaping[k] - 1.3f * step);
                     if (!to.TryGetValue(o, out float had)) next.Add(o);
                     else if (had >= lies) continue;
                     to[o] = lies;
                 }
-            foreach (int o in next) heap[o] = to[o];
+            foreach (int o in next) heaping[o] = to[o];
             from = next;
         }
     }
@@ -437,7 +450,7 @@ public sealed class BrokenCliffs
 
     public bool Columned => layers != null ? layers.page.breaks == LayerBreak.Columns : cut == WallCut.Columns;
 
-    bool Heaped(int k) => heap[k] > heights[k] + 0.02f;
+    bool Heaped(int k) => HeapAt(k) > heights[k] + 0.02f;
 
     public Vector3 Point(int i, int j) => new(i * step - half, heights[j * n + i], j * step - half);
 
@@ -591,17 +604,18 @@ public sealed class BrokenCliffs
         long home = Key(Mathf.FloorToInt(r.x / KeptWide), 1, Mathf.FloorToInt(r.z / KeptWide));
         if (!kept.TryGetValue(home, out var beside)) kept[home] = beside = new List<KeptRound>();
         beside.Add(r);
-        var sparingIt = new Sparing(r);
+        int sparingIt = spared.Count;
+        spared.Add(new Sparing(r));
         for (int j = Mathf.FloorToInt((r.z - Reached(r)) / KeptWide); j <= Mathf.FloorToInt((r.z + Reached(r)) / KeptWide); j++)
             for (int i = Mathf.FloorToInt((r.x - Reached(r)) / KeptWide); i <= Mathf.FloorToInt((r.x + Reached(r)) / KeptWide); i++)
             {
                 long key = Key(i, 0, j);
-                if (!sparing.TryGetValue(key, out var some)) sparing[key] = some = new List<Sparing>();
+                if (!sparing.TryGetValue(key, out var some)) sparing[key] = some = new List<int>();
                 some.Add(sparingIt);
             }
     }
 
-    List<Sparing> KeptBy(long key) => sparing.TryGetValue(key, out var some) ? some : null;
+    List<int> KeptBy(long key) => sparing.TryGetValue(key, out var some) ? some : null;
 
     public KeptHere Spare(float x, float z) => Spare(x, z, KeptBy(Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide))));
 
@@ -609,16 +623,17 @@ public sealed class BrokenCliffs
     {
         long key = Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide));
         if (key != seen.keptKey) (seen.keptKey, seen.keptHere) = (key, KeptBy(key));
-        return Spare(x, z, (List<Sparing>)seen.keptHere);
+        return Spare(x, z, (List<int>)seen.keptHere);
     }
 
-    KeptHere Spare(float x, float z, List<Sparing> some)
+    KeptHere Spare(float x, float z, List<int> some)
     {
         var here = new KeptHere();
         if (some == null) return here;
         Ledge(x, z, out float lx, out float lz);
-        foreach (var r in some)
+        foreach (int one in some)
         {
+            var r = spared[one];
             float dx = x - r.x, dz = z - r.z, d = dx * dx + dz * dz, ex = lx - r.x, ez = lz - r.z, e = ex * ex + ez * ez;
             if (d >= r.reach && e >= r.reach) continue;
             float off = Mathf.Sqrt(d) - r.whole;
@@ -646,7 +661,7 @@ public sealed class BrokenCliffs
         for (int k = 0; k < near.Length; k++)
         {
             near[k] = nearest[k] = 99f;
-            heap[k] = NoHeap;
+            heaping[k] = NoHeap;
         }
         for (int quad = 0; quad < q * q; quad++)
         {
@@ -950,7 +965,7 @@ public sealed class BrokenCliffs
         v -= j;
         float floor = LaidBetween(under[k], under[k + 1], under[k + n], under[k + n + 1], u, v);
         if (floor <= NoHeap) floor = FloorAtTheEdge(i, j, u, v);
-        return Mathf.Max(LaidBetween(heap[k], heap[k + 1], heap[k + n], heap[k + n + 1], u, v), floor);
+        return Mathf.Max(LaidBetween(HeapAt(k), HeapAt(k + 1), HeapAt(k + n), HeapAt(k + n + 1), u, v), floor);
     }
 
     public static float LaidBetween(float a, float b, float c, float d, float u, float v) => Mathf.Min(u + v <= 1f ? a : d, Mathf.Min(b, c)) <= NoHeap ? NoHeap : IslandPlan.Between(a, b, c, d, u, v);
