@@ -58,6 +58,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   company and looks at it; `--film <frames>` takes ten a second, `--crew walk|run|creep` walks the eye in after 1.5 s.
   `--animals parade:Goat:6:1.4+Deer:10:2.4` lines up a kind's poses (metres off, metres apart), one kind a frame of `--film`.
   `ashorelaid.dll life <seed>:<key> ...`: who lives there, who is met at the landing, and what a frame costs.
+  `--animals lion` (#1782): the raft on the landing's sand and the sea lion on her oars, by the game's own rule; an eye is a moment, metres, degrees and height: `asleep5@215,risen4@25,chasing6@200,shoved4.6@80,wades6@140,watches10@180@1.4` (also `scratch`, `yawn`, `blowing`, `home`, `sniffs`, `eats`). `--animals lifelion`: the island's life with its sea lions.
 - `--beasts` (K44, #1634): dinosaurs. `--beasts walk:26:90+raptor-look:2:150` parades one body an eye (what, metres off, degrees turned; `walk`, `browse`,
   `drink`, `lie`, `walkcalf`, `raptor-stand`, `-walk`, `-rush`, `-low`, `-lie`, `-look`; the eye `stage` is open ground), `--look ahead:aside:up` where
   each eye looks. `--beasts life --plants` on their island (seed 1: 537722720): `--look` places each eye: `beast:<herd>:<member, -1 the

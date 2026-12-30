@@ -245,6 +245,24 @@ public class SeaLionTests
     }
 
     [Test]
+    public void ItKeepsToTheBeachAndDoesNotClimbTheHill()
+    {
+        var lion = Asleep();
+        lion.height = Beach;
+        double clock = lion.said.since + 1.0;
+        float highest = 0f;
+        bool chased = false;
+        for (int i = 0; i < 400 && lion.said.Here; i++)
+        {
+            lion.Step(clock += 0.1, new List<SeaLionHears> { new() { who = 0, at = new Vector2(lion.said.At(clock).x, 30f), loud = 9f, able = true }, new() { who = 1, at = Laid.bed + new Vector2(1f, 9f), loud = 4f, able = true } }, null);
+            highest = Mathf.Max(highest, Beach(lion.said.At(clock)));
+            chased |= lion.said.does == SeaLionDoes.Chases;
+        }
+        Assert.IsTrue(chased);
+        Assert.LessOrEqual(highest, SeaLionRule.KeepsBelow + 0.05f);
+    }
+
+    [Test]
     public void ItFollowsTheLoudest()
     {
         var lion = Asleep();

@@ -3523,6 +3523,9 @@ and the sailing word follows once in brackets.
 - **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
+- **Sea lion:** a bull and his company lie at the water's edge of about half the islands with a shore (#1782, `-sea-lion`, off by default); on its
+  **days**, told by a head in the water off the landing, one comes to a raft left on the sand and lies on her two oars. It **minds** noise and
+  nearness and follows the loudest; it **blows** when it is out of breath.
 - **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
 - **Village animals:** the ones people keep (#99, `-village-animals`, off by default): at home the old yellow dog, hens and a cock, two
   goats on ropes, the growers' pig and nobody's cat; on the farms of the nine peoples one kind each.

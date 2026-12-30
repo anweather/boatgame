@@ -16,6 +16,7 @@ public sealed class SeaLionInPlay : MonoBehaviour
     readonly Dictionary<int, Vector3> was = new();
     readonly HashSet<int> flying = new();
     readonly bool[] lay = new bool[2];
+    bool left;
     Boat raft;
     AshoreAnimals animals;
     LooseThings things;
@@ -91,10 +92,11 @@ public sealed class SeaLionInPlay : MonoBehaviour
             nextLook = GameClock.Next(LooksEvery);
             Looks(clock);
         }
-        if (rule.said.Here && animals.LionsOn(rule.said.island, out _, out var centre))
+        if (rule.said.Here && animals.LionsOn(rule.said.island, out var ground, out var centre))
         {
+            rule.height = ground.Height;
             Hears(centre);
-            if (rule.Step(clock, crew, landed, raft != null && still >= StillFor)) landed.Clear();
+            if (rule.Step(clock, crew, landed, left)) landed.Clear();
             if (rule.laid) LaysTheOars();
             if (rule.ate >= 0 && things.Find(rule.ate) is { } fish) things.Remove(fish);
         }
@@ -111,8 +113,12 @@ public sealed class SeaLionInPlay : MonoBehaviour
         var at = raft != null ? raft.transform.position : Vector3.zero;
         still = raft != null && (at - raftWas).magnitude < 0.15f ? still + LooksEvery : 0f;
         raftWas = at;
+        left = false;
+        bool near = animals.LionsNear(at, out long island, out var ground, out var centre) && raft != null;
+        var here = new Vector2(at.x, at.z) - centre;
+        if (near) left = still >= StillFor && (raft.OnSand.LiesUp || ground.Height(here) > OnSandFrom);
         if (rule.said.does is not (SeaLionDoes.Away or SeaLionDoes.Watches)) return;
-        if (raft == null || !animals.LionsNear(at, out long island, out var ground, out var centre))
+        if (!near)
         {
             if (rule.said.Here) rule.Gone(clock);
             return;
@@ -126,14 +132,11 @@ public sealed class SeaLionInPlay : MonoBehaviour
             if (rule.said.Here) rule.Gone(clock);
             return;
         }
-        var here = new Vector2(at.x, at.z) - centre;
-        bool lies = still >= StillFor && (raft.OnSand.LiesUp || ground.Height(here) > OnSandFrom);
-        var by = lies ? here : ground.landing;
+        var by = left ? here : ground.landing;
         if (rule.said.Here && (rule.said.raft - by).magnitude < MovedBy) return;
         if (SeaLionBed.Lay(ground.Height, ground.Clear, by, raft.design.length * 0.5f) is not { } laid) return;
         rule.Watches(island, day, laid, clock);
-        if (!lies) still = 0f;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "SEA LION watches {0} from ({1:0}, {2:0}) on day {3}", lies ? "the raft" : "the landing", laid.watch.x, laid.watch.y, day));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "SEA LION watches {0} from ({1:0}, {2:0}) on day {3}", left ? "the raft" : "the landing", laid.watch.x, laid.watch.y, day));
     }
 
     bool OarsAbout() => things.Find(SeaLionOars.PortId) != null || things.Find(SeaLionOars.StarboardId) != null;

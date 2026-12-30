@@ -22,6 +22,7 @@ public sealed class SeaLionRule
     public const float Tick = 0.1f, HearsTo = 13f, Close = 2.3f, Most = 3f, WakesAt = 0.9f, Fades = 0.6f, Above = 0.5f;
     public const float Rises = 1.3f, Quick = 4.6f, Breath = 10f, Leash = 11f, BlowsFor = 4.5f, HomePace = 1.1f, SniffPace = 2.2f, SeaPace = 1.7f, ComesPace = 1.3f;
     public const float ShovesAt = 1.4f, ShoveTakes = 0.9f, SniffsFor = 3.2f, EatsFor = 5f, NoticesTo = 9f, Under = 2.2f, Stays = 240f, RousedCosts = 35f, LastRest = 20f;
+    public const float KeepsBelow = 2.4f;
     public const int Enough = 6, MostCrew = 8;
     public const float LeftAlone = 30f, ShyOf = 15f, AloneFor = 20f;
 
@@ -30,6 +31,8 @@ public sealed class SeaLionRule
     public float breath = Breath;
     public int shoved = -1, ate = -1;
     public bool laid;
+
+    public System.Func<Vector2, float> height;
 
     readonly List<int> known = new();
     double stepped = double.NaN, waryAt;
@@ -280,6 +283,18 @@ public sealed class SeaLionRule
 
     void Leaves(double clock) => Says(SeaLionDoes.Leaves, clock, said.sea, SeaPace);
 
+    Vector2 OnTheBeach(Vector2 at, Vector2 to)
+    {
+        if (height == null) return to;
+        float far = (to - at).magnitude, from = height(at);
+        for (float d = 0.5f; d < far; d += 0.5f)
+        {
+            float h = height(at + (to - at) * (d / far));
+            if (h > KeepsBelow && h > from) return at + (to - at) * ((d - 0.5f) / far);
+        }
+        return to;
+    }
+
     void Chases(double clock, IReadOnlyList<SeaLionHears> crew, int who)
     {
         if (who < 0 || !Where(crew, who, out var c) || !c.able || minds[who] < 0.2f)
@@ -299,11 +314,9 @@ public sealed class SeaLionRule
                 return;
             }
         var off = to - said.bed;
-        if (off.magnitude > Leash)
-        {
-            to = said.bed + off.normalized * Leash;
-            leashed += (to - at).magnitude < 0.6f ? Tick : 0f;
-        }
+        if (off.magnitude > Leash) to = said.bed + off.normalized * Leash;
+        to = OnTheBeach(at, to);
+        if ((to - c.at).magnitude > 0.1f && (to - at).magnitude < 0.6f) leashed += Tick;
         if (breath <= 0f || leashed > 0.8f || c.high && far < ShovesAt + 0.4f)
         {
             Stands(SeaLionDoes.Blows, clock, who);

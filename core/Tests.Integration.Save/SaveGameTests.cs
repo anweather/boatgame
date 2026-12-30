@@ -230,7 +230,7 @@ public class SaveGameTests
         if (version >= 45) n.Add("farTowns", BroughtThere);
         if (version >= 45) n.Add("raftSand", LiesUp);
         if (version >= 46) n.Add("firstDayWaits", true);
-        if (version >= 47) n.Add("wings", TheWings);
+        if (version >= 47) n.Add("wings", TheWings).Add("seaLion", TheSeaLion);
         return Text(n);
     }
 
@@ -393,6 +393,7 @@ public class SaveGameTests
         if (version >= 45) e.raftSand = e.ownRafts[0].sand = LiesUp;
         if (version >= 46) e.firstDayWaits = true;
         if (version >= 47) e.wings = TheWings;
+        if (version >= 47) e.seaLion = TheSeaLion;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -468,7 +469,7 @@ public class SaveGameTests
     const string TheNewHome = "rising1;0;-1;5000:-1;6200.25:4,7400:1";
 
     const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
-    const string TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0";
+    const string TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
@@ -481,8 +482,10 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|ruin|wings)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|ruin|wings|seaLion)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         StringAssert.DoesNotContain("wings", plain);
+        StringAssert.DoesNotContain("seaLion", plain);
+        Assert.AreEqual(TheSeaLion, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, seaLion = TheSeaLion }), Json, out _).seaLion);
         Assert.AreEqual(TheWings, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, wings = TheWings }), Json, out _).wings);
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
         Assert.AreEqual(plain, Json.Write(SaveGame.Parse(plain, Json, out _)));

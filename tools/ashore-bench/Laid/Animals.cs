@@ -20,15 +20,16 @@ public sealed class Animals
     Vector3 from, target;
     int which = -1;
     readonly bool parade;
+    readonly SeaLionLaid lion;
     int paraded;
 
-    public static AshoreLife Life(IslandPlan plan, RaisedIsland island, int seed)
+    public static AshoreLife Life(IslandPlan plan, RaisedIsland island, int seed, bool seaLions = false)
     {
         var g = island.Of<IslandPlantsStep.Made>();
         var ground = new AshoreGround(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, plan.radius, g.tall, g.solid);
         var others = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).Select(p => p.centre).Where(c => (c - plan.centre).magnitude > 1f).OrderBy(c => (c - plan.centre).magnitude);
         var fish = Shoal.Of(plan).Where(s => s.kind == FishKind.Bait).Select(s => new Vector2(s.home.x, s.home.z) - plan.centre).OrderBy(p => (p - ground.landing).magnitude).Select(p => (Vector2?)p).FirstOrDefault();
-        return new AshoreLife(ground, HourSeconds, Tall, others.First() - plan.centre, fish);
+        return new AshoreLife(ground, HourSeconds, Tall, others.First() - plan.centre, fish, seaLions);
     }
 
     static readonly Dictionary<int, float> talls = new();
@@ -45,7 +46,8 @@ public sealed class Animals
         this.view = view;
         this.eyes = eyes;
         parade = view.animals.StartsWith("parade", StringComparison.Ordinal);
-        life = Life(plan, island, seed);
+        life = Life(plan, island, seed, view.animals.Contains("lion"));
+        if (view.animals.StartsWith("lion", StringComparison.Ordinal)) lion = new SeaLionLaid(life, eyes);
         Console.WriteLine("ashore: " + string.Join(", ", life.herds.Select(h => $"{h.count} {h.kind} at {h.home.x:0},{h.home.y:0}")) + $"; landing {life.ground.landing}, fresh water {life.ground.fresh.Count} cells, radius {life.ground.radius}");
     }
 
@@ -57,6 +59,7 @@ public sealed class Animals
 
     public (Vector3, Vector3) Eye(string name, int frame)
     {
+        if (lion != null) return lion.Eye(name);
         double clock = view.clock + frame / Frames;
         if (frame == 0) Begin(name, clock);
         now = At(clock);
@@ -207,6 +210,11 @@ public sealed class Animals
     {
         body.Clear();
         if (parade) Parade(eye, at);
+        else if (lion != null)
+        {
+            lion.Put(body, eye);
+            said = lion.Said;
+        }
         else
         {
             var seen = life.Draw(body, eye, (at - eye).normalized, 0.5f, now, crew);

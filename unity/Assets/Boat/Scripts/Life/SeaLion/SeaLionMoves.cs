@@ -70,7 +70,8 @@ public static class SeaLionMoves
             pose.stride += part * 1.1f;
             pose.rest *= 1f - pose.paw;
             pose.fore = Mathf.Max(pose.fore, 0.5f * pose.paw);
-            pose.look = 0.75f * pose.paw;
+            pose.look = 0.9f * pose.paw;
+            pose.roll = -0.16f * pose.paw;
         }
         else if (which < 0.72f)
         {

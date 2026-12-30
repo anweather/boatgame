@@ -40,7 +40,7 @@ public static class HeardHere
         new(Ferns, "Beast", 0.5f, 5f, 60f, 8),
         new(SealBreath, "Ashore", 0.62f, 9f, 90f, 3),
         new(SealMoan, "Ashore", 0.62f, 22f, 420f, 4),
-        new(SeaLionBark, "Ashore", 0.8f, 20f, 520f, 5),
+        new(SeaLionBark, "Ashore", 0.85f, 24f, 560f, 5),
         new(Canoe, "Afloat", 0.72f, 13f, 230f, 6),
         new(CaskBumps, "Afloat", 0.55f, 4f, 45f, 6),
         new(CaskRolls, "Afloat", 0.34f, 3f, 40f, 3),

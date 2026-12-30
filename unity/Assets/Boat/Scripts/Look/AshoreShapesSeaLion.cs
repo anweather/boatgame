@@ -15,7 +15,7 @@ public static partial class AshoreShapes
         float go = Mathf.Clamp01(p.go), gallop = Mathf.Clamp01(p.go - 1f), wave = p.stride * Mathf.PI * 2f, sea = Mathf.Clamp01(p.hind), asleep = Mathf.Clamp01(p.rest) * (1f - go) * (1f - sea);
         float up = Mathf.Clamp01(Mathf.Max(p.fore, 0.55f * go)) * (1f - asleep), reach = Mathf.Clamp01(p.heard), breathe = 1f + (0.012f + 0.012f * asleep) * Mathf.Sin(p.beat), scratch = Mathf.Clamp01(p.paw) * (1f - go) * (1f - sea);
         float bound = gallop * (1f - sea);
-        Color dry = Color.Lerp(C(0.062f, 0.037f, 0.022f), C(0.33f, 0.215f, 0.12f), p.tint), low = Color.Lerp(C(0.05f, 0.03f, 0.019f), C(0.27f, 0.165f, 0.088f), p.tint), black = C(0.017f, 0.014f, 0.0125f);
+        Color dry = Color.Lerp(C(0.088f, 0.053f, 0.03f), C(0.36f, 0.215f, 0.12f), p.tint), low = Color.Lerp(C(0.034f, 0.021f, 0.014f), C(0.2f, 0.115f, 0.06f), p.tint), black = C(0.017f, 0.014f, 0.0125f);
         float wet = Mathf.Max(sea, Mathf.Clamp01(p.climb));
         Color back = Color.Lerp(dry, dry * 0.36f, wet), belly = Color.Lerp(low, low * 0.36f, wet), brow = Color.Lerp(back, C(0.42f, 0.3f, 0.18f) * Mathf.Lerp(1f, 0.55f, wet), p.tint < 0.45f ? 0.55f : 0.1f), snout = Color.Lerp(back, C(0.25f, 0.17f, 0.1f), 0.3f * (1f - wet));
         var root = b.frame;
@@ -127,8 +127,9 @@ public static partial class AshoreShapes
             if (scratch > 0f && s > 0)
             {
                 float rub = 0.05f * Mathf.Sin(wave * 6f);
-                ankle = Vector3.Lerp(ankle, V(0.36f, 0.4f, 0.24f), scratch);
-                toes = Vector3.Lerp(toes, V(0.3f, Mathf.Max(neck.y, 0.45f) * 0.86f + rub, neck.z - 0.42f + rub), scratch);
+                from = Vector3.Lerp(from, V(0.17f, 0.26f, 0f), scratch);
+                ankle = Vector3.Lerp(ankle, V(0.6f, 0.52f, 0.5f), scratch);
+                toes = Vector3.Lerp(toes, V(0.3f, Mathf.Max(neck.y, 0.45f) + 0.24f + rub, neck.z - 0.02f + rub), scratch);
             }
             LionBlade(b, from, ankle, toes, Vector3.Lerp(V(0f, 0f, 1f), V(1f, 0f, 0f), 1f - under * 0.6f), 0.1f, 0.07f, 0.095f, back, black, fine);
         }

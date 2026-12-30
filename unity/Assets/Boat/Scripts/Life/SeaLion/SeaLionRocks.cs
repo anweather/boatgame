@@ -31,7 +31,7 @@ public sealed class SeaLionRocks : AshoreHerd
             float h = g.Height(p);
             if (h < 0.45f || h > 2.6f || g.Slope(p) > 0.5f || g.Clear(p) < 1.1f) return 0f;
             float d = g.ToSea(p, g.Seaward(p), 40f, -0.9f);
-            return d < 24f ? 3f + (g.Sand(p) ? 0f : 1.2f) - 0.05f * d - 0.6f * Mathf.Max(0f, g.Clear(p) - 3f) * 0.2f - 0.006f * (p - about).magnitude : 0f;
+            return d < 24f ? 3f + (Turf(g, p) ? 0f : 1.4f) - 0.05f * d - 0.25f * Mathf.Min(g.Clear(p), 6f) - 0.006f * (p - about).magnitude : 0f;
         }
         if (!g.Best(1782 + salt, about, from, to, Suits, out var home, 700)) return null;
         var h = new SeaLionRocks(g, salt, 4 + (int)(Seeded.Unit(g.seed, salt, 1783) * 3.99f), home);
@@ -40,12 +40,15 @@ public sealed class SeaLionRocks : AshoreHerd
         for (int k = 0; k < h.count; k++)
         {
             var p = home + (k == 0 ? Vector2.zero : side * ((k % 2 == 0 ? 1f : -1f) * (2.6f + 1.9f * ((k - 1) / 2)) + 0.7f * (h.U(k, 1) - 0.5f)) + down * ((h.U(k, 2) - 0.6f) * 2.6f));
+            for (int t = 0; t < 30 && Turf(g, p) && g.Height(p) > 0.5f; t++) p += down * 0.4f;
             for (int t = 0; t < 20 && g.Height(p) < 0.35f; t++) p -= down * 0.4f;
             h.rests[k] = p;
             h.sea[k] = p + down * (g.ToSea(p, down, 45f, -1.3f) + 4f + 6f * h.U(k, 3));
         }
         return h;
     }
+
+    static bool Turf(AshoreGround g, Vector2 p) => g.made.GroundAt(p) is MadeLook.Low or MadeLook.Mid or MadeLook.High;
 
     float Away(int k, double clock, in AshoreNow now)
     {
