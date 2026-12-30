@@ -80,8 +80,7 @@ public sealed class FormsRecorded : MonoBehaviour
     {
         heard.Clear();
         said.Take(heard);
-        var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-        var list = new FormList($"{++places:00}-{place}") { kind = WarmAhead.Kind, card = SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsDeviceVersion, game = Application.version + " " + Application.buildGUID, placed = Camera.main != null, world = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, x = eye.x, z = eye.z };
+        var list = new FormList($"{++places:00}-{place}") { kind = WarmAhead.Kind, card = SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsDeviceVersion, game = Application.version + " " + Application.buildGUID, placed = Islands.Instance != null, world = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, x = IslandPlan.Focus.x, z = IslandPlan.Focus.y };
         int strange = 0;
         double all = 0.0;
         foreach (var f in ListedForm.Of(heard, FormsHeard.Ms))

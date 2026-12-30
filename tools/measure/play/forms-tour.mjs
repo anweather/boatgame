@@ -42,7 +42,7 @@ function built() {
 }
 
 async function played(args, log, minutes) {
-  const game = startGame(args, { saves: 'forms-tour' }), until = Date.now() + minutes * 60000;
+  const game = startGame(playing(normalGame, args), { saves: 'forms-tour' }), until = Date.now() + minutes * 60000;
   let asked = false;
   while (game.exitCode === null && game.signalCode === null && Date.now() < until) {
     await new Promise((r) => setTimeout(r, 1000));
@@ -61,7 +61,7 @@ async function recorded(start) {
   const startFile = readdirSync(files).find((f) => f.startsWith(`${start.file} `) && f.endsWith('.cmd')), tried = start.tried || start.lines ? path.join(folder, start.tried ? path.basename(start.tried) : 'eyes.txt') : null;
   if (!startFile) { console.log(`${start.name}: NOT recorded, no start file ${start.file} in ${files}`); return false; }
   if (tried) writeFileSync(tried, start.tried ? read(`tools/${start.tried}`) : `${start.lines(read).join('\n')}\n`);
-  const code = await played(playing(normalGame, ['-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0', '-not', 'warm-ahead', ...argsOf(start, switchesOf(readFileSync(path.join(files, startFile), 'utf8')), { folder, tried }), '-logFile', log]), log, start.minutes);
+  const code = await played(['-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0', '-not', 'warm-ahead', ...argsOf(start, switchesOf(readFileSync(path.join(files, startFile), 'utf8')), { folder, tried }), '-logFile', log], log, start.minutes);
   const text = existsSync(log) ? readFileSync(log, 'utf8') : '', said = readdirSync(folder).filter((f) => f.endsWith('said.txt')).map((f) => readFileSync(path.join(folder, f), 'utf8')).join('\n');
   for (const l of new Set([...text.split(/\r?\n/).filter((l) => /^FORMS /.test(l)), ...said.split('\n').filter((l) => /: NOT /.test(l))])) console.log(`    ${l}`);
   const whole = (code === 0 || start.city) && /^FORMS recorded/m.test(text);

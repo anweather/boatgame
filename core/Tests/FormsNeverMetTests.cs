@@ -115,4 +115,27 @@ public class FormsNeverMetTests
         Assert.That(File.ReadAllText(asks[0]), Does.Not.Match("_ROCK_(COLUMNS|LAYERS|GORGE|PEAK|STEM|POOLS)|STAND_IN_FADES"));
         Assert.That(Files("*.cs").Where(f => f.text.Contains('"' + FormsNeverMet.Paved)).Select(f => f.name), Is.Empty);
     }
+
+    [Test]
+    public void TheSkyIsLaidRoundAMountainsCoastOnlyWhileNoCloudGoesRoundIt()
+    {
+        var over = Mixes(new[] { new string[0], new[] { "SKY_ALL" } }, OnOrOff(FormsNeverMet.Mountain), OnOrOff(FormsNeverMet.Coast));
+        Assert.That(over, Has.Length.EqualTo(8));
+        Assert.That(Kept(over), Has.Length.EqualTo(6));
+        string clouds = Files("CloudFeature.cs").Single().text, sky = Files("SkyMountain.cs").Single().text;
+        Assert.That(clouds, Does.Contain("bool round = theSky.InScene.RoundAMountain;").And.Contain("over.coast = theSky.InScene is { mountainStands: true } && !round;"));
+        Assert.That(Regex.Matches(clouds + sky, @"GlobalKeyword\.Create\(SkyParts\.Coast\)|SetKeyword\(Coast, d\.coast\)"), Has.Count.EqualTo(2), "one place turns it");
+        Assert.That(sky, Does.Contain("if (round) Shader.EnableKeyword(CloudsBeforeLand.Keyword);"));
+    }
+
+    [TestCase("CutLeaf", "ShadowCaster", "CUT_PALM")]
+    [TestCase("CutLeaf", "DepthOnly", "CUT_PALM")]
+    [TestCase("CutLeaf", "DepthNormals", "CUT_PALM")]
+    [TestCase("Spray", "Spray", "_MIST _CLOUD _TORN")]
+    public void AWordIsAskedForOnlyWhereTheDrawnDotDependsOnIt(string shader, string pass, string dots)
+    {
+        string text = Files(shader + ".shader").Single().text, own = Regex.Split(text, @"Name """ + pass + @"""")[1].Split("ENDHLSL")[0];
+        Assert.That(Regex.Match(own, @"#pragma multi_compile_local_fragment _ (.*)").Groups[1].Value.Trim(), Is.EqualTo(dots), "compiled with the others and without, the program was the same to the byte (docs/research/speed/first-seen)");
+        Assert.That(own, Does.Not.Match(@"#pragma multi_compile_local _ "));
+    }
 }
