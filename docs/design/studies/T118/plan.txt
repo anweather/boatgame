@@ -48,6 +48,8 @@ assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +B
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands
+assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
+assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands
 assembly Boat.Trade      Scripts/Asks/Drawn/   trade
 assembly Boat.Meteor      Scripts/Meteor/       meteor
 assembly Boat.Player      Scripts/Play/         player planfaces

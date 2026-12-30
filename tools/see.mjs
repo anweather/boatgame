@@ -21,6 +21,7 @@ const Net = { has: () => { try { return !!dotnet(); } catch { return false; } },
 const Made = 'the look of the built game, two players, its frame time; the page is made into a folder, and is opened there, served';
 const studies = [
   ['black-river', 'tools/black-river-page/make.mjs', 'the black river on the raft, on a page', Made],
+  ['castle-isle', 'tools/castle-page/make.mjs', 'the island with the Japanese castle to walk on, on a page', Made],
   ['cave', 'tools/cave-page/see.mjs', 'pictures of a body in a cave: crawled, climbed and let down by a rope, on its test ground', 'a cave of the game\'s: this is a hall made to try every passage in', true],
   ['cut-isle', 'tools/cut-page/make.mjs', 'the island cut in two, on a page', Made],
   ['dark', 'tools/dark-bench/hollow.mjs', 'the city in the cave from its eyes, by the game\'s own rock, kit and beam', 'anything moving; its kept file is made first (tools/dark-bench/README.md)'],

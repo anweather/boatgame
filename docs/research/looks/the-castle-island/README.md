@@ -71,8 +71,10 @@ Besides: [the planters in the rice](planters.jpg), [the castle's gate and its gu
 - `tools/work/modules.txt` is yours and this branch changes it: a module `castleshown` with its assembly and folder rows. Please confirm or change them.
 - **`Scripts/World/` was at its limit of 2,500 lines,** so the rows of the two new switches share the line of `-spire-isles` in `CommandLine.cs`, and one shares a line in `SameWorld.cs`. A higher limit would let each have its own.
 - "Sail under an island on a stem" and "Sail to the castle island" are now one piece of code (`City/Game/SailToAnIsland.cs`) with a small half each. The stem's row and switch do what they did; it was compiled, not run.
-- **Two of the tools' tests are red on this branch,** as in the first round: a named doc and a named tool path are not there, `tools/walk-page/windows.mjs` among them, which is on `feature/walk-page-third`.
-CORE
+- **Seven of the tools' tests are red on this branch.** Five were red before this round, run again on its first commit's parent to be sure (the walking page's clouds, shaders and under-water rules, the turner's, the kite page's);
+  two are the ones asking that every named doc and tool path is there, as in the first round (`tools/walk-page/windows.mjs`, which is on `feature/walk-page-third`, is one).
+- **The core's plain tests pass, all 55 projects** (the long ones were not run). `Tests.Integration.Islands` ran out of memory as one run on 16 GB; it passed in sixteen groups of seven classes.
+
 Where it is: `unity/Assets/Boat/Scripts/CastleIsle/` (its `CLAUDE.md` says the order) and its `Shown/`, `core/Tests.Castleisle/`, `core/Tests.Castleshown/`, `core/Experiments/E1823/` (packs the page), `tools/castle-page/`.
 
 ## The first round (brief 523), and the worst three of each pass
