@@ -9,7 +9,8 @@ public static class ValleyTool
     {
         string png = args.Length > 1 ? args[1] : "valley-isle-plan.png";
         int px = args.Length > 2 ? int.Parse(args[2]) : 960;
-        var plain = IsleFileGround.Read(Path.Combine("unity", "Assets", "StreamingAssets", "ValleyIsle"));
+        var file = IsleFileGround.Read(Path.Combine("unity", "Assets", "StreamingAssets", "ValleyIsle"));
+        var plain = Array.IndexOf(args, IsleFileGround.CoastFlag) >= 0 ? file.Shored() : file;
         var dress = ValleyIsleDress.Of(plain);
         var ground = dress.Ground;
         Console.WriteLine($"biome {dress.biome.id} ({dress.biome.name}): warmth {ValleyIsleDress.Warmth:0.00}, wetness {ValleyIsleDress.IsleWetness:0.00}, strangeness {ValleyIsleDress.Strangeness:0.00}; nature {dress.nature.plants.Count} plants, {dress.nature.stones.Count} stones, {dress.nature.animals.Count} animals");

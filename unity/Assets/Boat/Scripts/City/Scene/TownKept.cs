@@ -7,7 +7,7 @@ using UnityEngine;
 // Any place of the list kept whole in a file for play (-town), so the game works nothing of it out again: its ground and isle (TownLand), its light (TownLamps), its cells of shapes and what a body meets (TownCell), its people by the hour (TownPerson), what hands can do in it (TownHands, TownHandsKept), where a player begins and the raft lies (TownStart); written as parts that are read apart on the workers, each packed small (TownPacked), every look once by name and then by number. The core's `town-keep <place> <file>` writes it.
 public sealed class TownKept
 {
-    public const int Format = 2, Hours = 3;
+    public const int Format = 3, Hours = 3;
     const string Says = "boat town";
     const int Head = 0, Heights = 1, Colours = 2, Turf = 3, Far = 4, FarColours = 5, Stones = 6, Grows = 7, Lamps = 8, Folk = 9, Hands = 10, Cells = 11, PerCell = TownCellKept.Splits;
 
@@ -131,7 +131,7 @@ public sealed class TownKept
         var said = new List<string>();
         void Took(string what) { lock (said) said.Add(FormattableString.Invariant($"{what} {clock() - began:0.00}")); }
         var (all, from, long_) = TownFile.Parts(file, Says, Format);
-        TownPacked.Read Open(int part) => new(all, from[part], long_[part]);
+        TownPacked.Read Open(int part) => new(all, from[part]);
         Took("file");
         var h = Open(Head);
         var kept = new TownKept { key = TownWords.Word(h) };

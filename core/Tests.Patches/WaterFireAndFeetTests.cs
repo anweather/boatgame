@@ -65,7 +65,7 @@ public class WaterFireAndFeetTests
         while (!set.Burning(0) && set.Seconds < 120.0)
         {
             fire.HoldFlame(0);
-            fire.Step(0f, 0f, 0f);
+            fire.Step(new PatchAir(0f, 0f, Vector3.zero));
         }
         Assert.That(set.Seconds, Is.InRange(15.0, 30.0));
     }
@@ -98,7 +98,7 @@ public class WaterFireAndFeetTests
         set.AddGrid("shelf", PatchMaterial.Plank, new Vector3(0f, 0.5f, 0f), Vector3.right * Size, Vector3.forward * Size, 4, 2);
         set.Finish();
         var weather = new PatchWeather(set);
-        for (int s = 0; s < 4 * 130; s++) weather.Step(1f, 0f, 0f);
+        for (int s = 0; s < 4 * 130; s++) weather.Step(new PatchAir(1f, 0f, Vector3.zero));
         Assert.AreEqual(Wetness.Dry, set.WetnessOf(deck.At(1, 0)), "half a metre under the shelf");
         Assert.AreEqual(Wetness.Damp, set.WetnessOf(deck.At(1, 3)), "beside it, open to the sky");
     }

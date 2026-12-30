@@ -374,6 +374,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IsleFileBeaches.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IsleFileCoast.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IsleFileGround.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/JoinedPieces.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/KeptGround.cs"                               Module="landplan" />
@@ -495,6 +496,7 @@
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyRest.cs"                             Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyWind.cs"                             Module="valleychem" />
+    <GameModuleFile Include="$(Game)Patches/PatchAir.cs"                                  Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchChanges.cs"                              Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchDials.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchFire.cs"                                 Module="patches" />
@@ -1090,6 +1092,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeClear.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeFallen.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeFlameTree.cs"        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeGoodGround.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeHouseholds.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeMorning.cs"          Module="islandmaker" />

@@ -194,7 +194,7 @@ public class PatchesShown : MonoBehaviour
         using var cost = Cost.Of("PatchesShown.Step");
         owed += GameClock.Step;
         float step = Set.StepSeconds;
-        var (rain, sun, wind) = WeatherHere();
+        var air = AirHere();
         if (theSea.Here && GameClock.Reached(nextSoak))
         {
             nextSoak = GameClock.Next(SoaksEvery);
@@ -209,12 +209,12 @@ public class PatchesShown : MonoBehaviour
         {
             owed -= step;
             using var fireStep = Cost.Of("PatchesShown.FireStep");
-            Fire.Step(rain, sun, wind);
+            Fire.Step(air);
         }
         if (owed > step * 8f) owed = 0f;
     }
 
-    (float rain, float sun, float wind) WeatherHere()
+    PatchAir AirHere()
     {
         var at = transform.position;
         float rain = 0f, sun = 0f;
@@ -224,7 +224,7 @@ public class PatchesShown : MonoBehaviour
             rain = Mathf.Max(l.Rain, l.rainSheet);
             sun = theSky.Hour > 6f && theSky.Hour < 18f ? Mathf.Clamp01(theSky.SunThroughHere) : 0f;
         }
-        return (rain, sun, theSea.Here ? Mathf.Clamp01(theSea.WindAt(at).magnitude / 8f) : 0f);
+        return new PatchAir(rain, sun, theSea.Here ? theSea.WindAt(at) : Vector3.zero);
     }
 
     void SoakHer()

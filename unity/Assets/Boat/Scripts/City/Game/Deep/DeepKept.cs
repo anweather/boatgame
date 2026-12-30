@@ -7,7 +7,7 @@ using UnityEngine;
 // The city under the sea kept whole in one file for play (-the-deep, brief 361), as any town of the list is (TownKept, TownPacked): its pieces lit once, what grows and lies there, the table of sight, the water's own light and the solid a body swims against, so that the game works none of it out again. Written by the core's deep-keep, read on the workers.
 public sealed class DeepKept
 {
-    public const int Format = 1, Solids = 8;
+    public const int Format = 2, Solids = 8;
     const string Says = "boat deep";
     const int Head = 0, Air = 1, ToAir = 2, Sight = 3, Homes = 4, Folk = 5, Rock = 6, Things = Rock + Solids;
 
@@ -196,7 +196,7 @@ public sealed class DeepKept
             int at = (int)r.BaseStream.Position;
             for (int i = 0; i < long_.Length; at += long_[i++]) from[i] = at;
         }
-        TownPacked.Read Open(int part) => new(all, from[part], long_[part]);
+        TownPacked.Read Open(int part) => new(all, from[part]);
         var kept = new DeepKept();
         kept.ReadHead(Open(Head), out int shapes);
         double head = clock();

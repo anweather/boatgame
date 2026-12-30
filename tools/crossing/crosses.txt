@@ -705,6 +705,7 @@ IslandMaker/City/HomeVillage/HomeAfar.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeClear.cs
 IslandMaker/City/HomeVillage/HomeFallen.cs
+IslandMaker/City/HomeVillage/HomeGoodGround.cs
 IslandMaker/City/HomeVillage/HomeHouseholds.cs
 IslandMaker/City/HomeVillage/HomeInsides.cs
 IslandMaker/City/HomeVillage/HomeMorning.cs
@@ -1754,6 +1755,7 @@ Net/HostClockFollow.cs
 Net/JoinWait.cs
 Net/NetNumber.cs
 Net/TalkPacked.cs
+Patches/PatchAir.cs
 Patches/PatchChanges.cs
 Patches/PatchFire.cs
 Patches/PatchGrip.cs

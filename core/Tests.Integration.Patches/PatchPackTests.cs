@@ -104,7 +104,7 @@ public class PatchPackTests
         for (int s = 1; s <= 4 * 20; s++)
         {
             run.fire.HoldFlame(lit);
-            run.fire.Step(0f, 0.8f, 4f);
+            run.fire.Step(new PatchAir(0f, 0.8f, Vector3.right * 4f));
             run.Send();
         }
         Assert.AreEqual(host.Hash(), run.guest.Hash(), "the guest has the host's patches before the join");
@@ -116,7 +116,7 @@ public class PatchPackTests
         for (int s = 1; s <= 4 * 30; s++)
         {
             run.fire.HoldFlame(lit);
-            run.fire.Step(0f, 0.8f, 4f);
+            run.fire.Step(new PatchAir(0f, 0.8f, Vector3.right * 4f));
             run.Send();
         }
         Assert.Greater(host.BurningCount, 0, "a fire burns");
@@ -179,7 +179,7 @@ public class PatchPackTests
             if (s == 4 * 30) host.Rules = host.Rules.With(PatchRule.FirePace, 1.5f);
             if (s == 4 * 45) host.SetDials(main, PatchDials.Flammable(1.25f));
             if (s == 4 * 60) run.Join();
-            run.fire.Step(s > 4 * 90 && s < 4 * 100 ? 0.5f : 0f, 0.8f, 4f);
+            run.fire.Step(new PatchAir(s > 4 * 90 && s < 4 * 100 ? 0.5f : 0f, 0.8f, Vector3.right * 4f));
             run.Send();
             if (s % 4 == 0)
             {

@@ -128,13 +128,13 @@ public class AboardAndInHarmTests
         var step = new BoatStep(d, d.sailArea, BoatFireTests.WaterOf(d), new List<ICrew>(), new PlainBody { mass = d.mass }, _ => 0f, _ => -100f, _ => Vector3.zero);
         var fire = new BoatFire(d, set, step.Bilge, step.Sails);
         var hearth = fire.fire.LightCookingFire(set.PlaceOf(0));
-        fire.Step(0f, 0f, 0f, 10f, _ => -50f);
+        fire.Step(new PatchAir(0f, 0f, Vector3.zero), 10f, _ => -50f);
         Assert.IsFalse(hearth.Spilt);
         Assert.AreEqual(0, set.CountOf(i => set.WetnessOf(i) != Wetness.Dry), "high and dry");
         Assert.Less(fire.FirstSmoke, 0.0);
-        fire.Step(0f, 0f, 0f, 30f, _ => -50f);
+        fire.Step(new PatchAir(0f, 0f, Vector3.zero), 30f, _ => -50f);
         Assert.IsTrue(hearth.Spilt);
-        fire.Step(0f, 0f, 0f, 0f, _ => 5f);
+        fire.Step(new PatchAir(0f, 0f, Vector3.zero), 0f, _ => 5f);
         Assert.AreEqual(set.Count, set.CountOf(i => set.WetnessOf(i) == Wetness.Soaked), "a sea over all of her");
     }
 
