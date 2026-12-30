@@ -99,7 +99,10 @@ public sealed class FineGround
         var known = new Dictionary<int, Color>();
         return k =>
         {
-            if (!known.TryGetValue(k, out var colour)) known[k] = colour = of(k);
+            lock (known)
+                if (known.TryGetValue(k, out var was)) return was;
+            var colour = of(k);
+            lock (known) known[k] = colour;
             return colour;
         };
     }

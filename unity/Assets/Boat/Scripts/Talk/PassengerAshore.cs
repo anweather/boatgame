@@ -89,7 +89,7 @@ public sealed partial class PassengerVoyage
             if (told.Want is { } want) return Say(want.there, PassengerTold.Everybody, s.world);
         }
         if (since < LooksFor) return false;
-        one.takes = s.toTheirs / PassengerPaces.Walks(who);
+        one.takes = told.on?.Lasts(PassengerPaces.Walks(who)) ?? s.toTheirs / PassengerPaces.Walks(who);
         (asks, gone) = (false, 0f);
         Becomes(one, PassengerIs.WaitsByHer, s.world);
         return true;

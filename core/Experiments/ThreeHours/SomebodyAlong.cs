@@ -21,6 +21,13 @@ public sealed partial class Walk
     readonly PassengerSeen seen = new();
     int heardOfThem;
 
+    public (HomeVillageAlive home, NearVillageAlive near) BothVillages()
+    {
+        Village();
+        var isle = IslandPlan.NearIsle(seed);
+        return (alive, new NearVillageAlive(new NearIsleLaid().Plan, isle.centre, rows, frames, 50f, 1));
+    }
+
     void LivesAlong()
     {
         var laid = SeaLaid.Of(isles, isles.Lanes(), WindBelts.For(seed, pace), _ => float.PositiveInfinity);

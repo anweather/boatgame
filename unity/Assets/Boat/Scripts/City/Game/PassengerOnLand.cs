@@ -42,12 +42,21 @@ public sealed partial class PassengerAlive
         return n;
     }
 
+    (ShoreWay on, ShoreWay back) turned;
+
+    ShoreWay BackTo(ShoreWay on)
+    {
+        if (turned.on != on) turned = (on, on.Back());
+        return turned.back;
+    }
+
     LiveNow WaitsByHer(int who, PassengerTold told, PassengerScene g, double world, float since)
     {
         var one = told.all[who];
         var by = g.asks[PassengerShores.Told];
         if (since < one.takes)
         {
+            if (told.on != null) return OnTheWay(who, g, g.villages[PassengerShores.Told], BackTo(told.on), since, PassengerPaces.Walks(who), "walking");
             var way = Way(who, told, g, g.looksAt, g.villages[PassengerShores.Told], by);
             float all = DeckWays.Length(way);
             return Goes(who, way, all * since / one.takes, "walking", all / one.takes);

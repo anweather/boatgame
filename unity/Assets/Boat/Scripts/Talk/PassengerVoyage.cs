@@ -201,6 +201,8 @@ public sealed partial class PassengerVoyage
         slow = (there || s.atShore != PassengerShores.Nowhere) && s.speed < SlowUnder ? slow + s.real : 0f;
         sees |= s.atShore == PassengerShores.Nowhere && s.toldHere == 0L;
         if (!(there && slow > LandsAfter) && !(back && slow > TurnedBackAfter)) return false;
+        if (s.looking) return false;
+        if (s.no != ShoreNo.None) return StaysAboard(who, s);
         bool another = there && toward == PassengerShores.Told && !IsTheGoal(s.toldHere);
         if (there)
         {
@@ -208,11 +210,15 @@ public sealed partial class PassengerVoyage
             one.cameOn = s.day;
         }
         told.from = s.at;
-        one.takes = StepsAboard + s.toTheirs / PassengerPaces.Runs(who);
+        (told.way, told.on) = (s.way, one.shore == PassengerShores.Told ? s.on?[(int)(told.Want?.kind ?? WantKind.See)] : null);
+        float pace = PassengerPaces.Runs(who);
+        one.takes = StepsAboard + s.toTheirs / pace + (told.way?.Lasts(pace) ?? 0f) + (told.on?.Lasts(pace) ?? 0f);
         Becomes(one, PassengerIs.ComesAshore, s.world);
         Say(who, !there ? PassengerSays.NotToday : another ? PassengerSays.ThisWillDo : one.shore == PassengerTold.OwnShore(who) ? PassengerSays.LandsAgain : PassengerSays.Lands, PassengerTold.Everybody, s.world);
         return true;
     }
+
+    bool StaysAboard(int who, PassengerSeen s) => Once(who, s.no switch { ShoreNo.Far => PassengerSays.TooFar, ShoreNo.Grown => PassengerSays.GrownShut, _ => PassengerSays.TooSteep }, s.world);
 
     bool Runs(int who, PassengerOne one, PassengerSeen s)
     {

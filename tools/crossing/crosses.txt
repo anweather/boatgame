@@ -361,6 +361,7 @@ City/Game/PassengerAlive.cs
 City/Game/PassengerMeets.cs
 City/Game/PassengerOnLand.cs
 City/Game/PassengerPlaces.cs
+City/Game/PassengerSteps.cs
 City/Game/PassengerSwims.cs
 City/Game/PassengerWays.cs
 City/Game/PassengersKept.cs
@@ -2360,8 +2361,10 @@ Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
 Talk/SeaSight.cs
+Talk/ShoreWay.cs
 Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs
+Talk/StepsAshore.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs
 Talk/TalkTown.cs

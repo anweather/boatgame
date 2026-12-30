@@ -25,17 +25,37 @@ public static class PassengerPlaces
         }
         int shore = s.atShore;
         if (shore == PassengerShores.Nowhere || g.villages[shore] == null) return;
-        s.toTheRaft = PassengerWays.ToTheSeat(g, shore, s.seat);
+        s.toTheRaft = s.toHer != null ? PassengerWays.OnHer(g, s.seat) : PassengerWays.ToTheSeat(g, shore, s.seat);
         int who = told.OnTheirWay;
         if (who < 0) who = PassengerVoyage.Next(told, s);
         if (who < 0) return;
         var one = told.all[who];
         if (one.shore == shore && !one.Along || one.at == PassengerIs.Boards) s.comesFrom = PassengerAlive.Metres(g.villages[shore], PassengerAlive.DayPlace(g, told, who), g.asks[shore]);
-        if (one.at == PassengerIs.Aboard) s.toTheirs = PassengerWays.ToThem(g, shore, told.seat, shore == PassengerTold.OwnShore(who) ? PassengerAlive.OwnPlace(g, who) : PassengerAlive.WhoWaits(g, who, shore));
+        if (one.at == PassengerIs.Aboard) s.toTheirs = ToThem(s, g, shore, told.seat, shore == PassengerTold.OwnShore(who) ? PassengerAlive.OwnPlace(g, who) : PassengerAlive.WhoWaits(g, who, shore));
+    }
+
+    public static void Known(PassengerSeen s, StepsAshore found, bool toHer, System.Func<Vector2, Vector2> world)
+    {
+        if (toHer)
+        {
+            (s.toHer, s.noWayToHer) = (found.Up?.Back().Moved(world), found.Up == null);
+            return;
+        }
+        (s.way, s.no) = (found.Up?.Moved(world), found.Why);
+        if (found.Up != null) s.on = System.Array.ConvertAll(found.on, w => w.Moved(world));
+    }
+
+    static float ToThem(PassengerSeen s, PassengerScene g, int shore, Vector2 seat, Vector3 theirs)
+    {
+        if (s.way == null) return PassengerWays.ToThem(g, shore, seat, theirs);
+        var stepsOff = g.inScene(s.way.To);
+        return PassengerWays.OnHer(g, seat) + PassengerAlive.Metres(g.villages[shore], new Vector3(stepsOff.x, g.villages[shore].High(stepsOff), stepsOff.y), theirs);
     }
 
     static void OnToldLand(PassengerSeen s, PassengerTold told, PassengerScene g)
     {
+        (s.toTheRaft, s.toTheirs) = (PassengerWays.OnHer(g, s.seat), PassengerWays.OnHer(g, told.seat));
+        if (s.way != null || s.toHer != null || told.on != null) return;
         var land = g.villages[PassengerShores.Told];
         if (land == null) return;
         s.toTheRaft = PassengerWays.ToTheSeat(g, PassengerShores.Told, s.seat);

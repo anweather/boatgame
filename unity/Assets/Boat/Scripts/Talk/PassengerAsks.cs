@@ -100,10 +100,13 @@ public sealed partial class PassengerVoyage
 
     bool GoesAboard(int who, PassengerOne one, PassengerSeen s)
     {
+        if (s.looking) return false;
+        if (s.noWayToHer) return Once(who, PassengerSays.NoWayToHer, s.world);
         if (one.shore != PassengerShores.Told) told.voyage++;
         Aboard();
         (told.seat, told.boat, told.railed) = (s.seat, s.boat, s.railed);
-        one.takes = s.toTheRaft / PassengerPaces.Walks(who) + StepsAboard;
+        told.way = s.toHer;
+        one.takes = (told.way?.Lasts(PassengerPaces.Walks(who)) ?? 0f) + s.toTheRaft / PassengerPaces.Walks(who) + StepsAboard;
         one.steered = false;
         Becomes(one, PassengerIs.Boards, s.world);
         Does(PassengerDoes.Sits, s.world);

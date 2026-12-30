@@ -179,6 +179,8 @@ public partial class Islands : MonoBehaviour
 
     RaisedIsland Under(Vector2 xz) => IslandPlan.GroundUnder(built.Values, b => b.plan, xz);
 
+    public RaisedIsland At(Vector2 xz) => Under(xz) is { Stands: true } island ? island : null;
+
     public float HeightAt(Vector2 xz) => Under(xz)?.plan.Standing(xz) ?? -100f;
 
     public Renderer GroundPartAt(Vector2 xz) => Under(xz)?.ground;

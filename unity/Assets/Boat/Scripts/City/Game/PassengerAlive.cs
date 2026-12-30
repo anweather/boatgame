@@ -163,6 +163,7 @@ public sealed partial class PassengerAlive : LiveVillage
     LiveNow GetsAboard(int who, PassengerTold told, PassengerScene g, float since)
     {
         var one = told.all[who];
+        if (told.way != null) return DownAndAboard(who, told, g, since);
         if (told.railed) return OntoTheShip(who, told, g, since);
         var from = g.asks[one.shore];
         var local = g.raft.Local(from);
@@ -244,6 +245,7 @@ public sealed partial class PassengerAlive : LiveVillage
     LiveNow GoesUp(int who, PassengerTold told, PassengerScene g, double world, float since)
     {
         var one = told.all[who];
+        if (told.way != null) return OffHerAndUp(who, told, g, since);
         var village = g.villages[one.shore];
         var off = told.railed && g.raft.there ? PassengerWays.OffTheShip(g, told.seat) : null;
         float onHer = off != null ? DeckWays.Length(off) : 0f;

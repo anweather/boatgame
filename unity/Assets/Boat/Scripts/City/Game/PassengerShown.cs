@@ -92,7 +92,7 @@ public sealed class PassengerShown : VillagePeople
             if (s.number <= heard || GameClock.World - s.at > Late || PassengerWords.Named(s.line) is not { } line) continue;
             bool theirs = line.when is PassengerSays.Met or PassengerSays.MetAgain or PassengerSays.MetGlad or PassengerSays.MetNot;
             int shore = theirs ? told.all[line.who].shore : PassengerTold.OwnShore(line.who), person = theirs ? PassengersKept.MeetsThem(line.who, shore) : PassengersKept.IndexOf(line.who), speaker = theirs ? PassengerWords.Many + line.who : line.who;
-            var who = theirs && now.scene.villages[shore]?.Folk is { } folk ? folk.people[person] : new Person { town = new TalkTown { seed = Islands.Instance.seed, place = 5880, voice = PassengerWords.Names[line.who] }, index = person, name = PassengerWords.Names[line.who], age = line.who switch { PassengerWords.Keo => AgeBand.Child, PassengerWords.NetMender => AgeBand.Old, _ => AgeBand.Grown } };
+            var who = theirs && now.scene.villages[shore]?.Folk is { } folk ? folk.people[person] : new Person { town = new TalkTown { seed = PassengerInPlay.Isles.seed, place = 5880, voice = PassengerWords.Names[line.who] }, index = person, name = PassengerWords.Names[line.who], age = line.who switch { PassengerWords.Keo => AgeBand.Child, PassengerWords.NetMender => AgeBand.Old, _ => AgeBand.Grown } };
             var said = new TalkLine { kind = TalkKind.Own, who = who, moment = 5880 + s.number, words = line.words };
             var beats = Murmur.Said(said);
             words.RemoveAll(w => w.person == speaker);

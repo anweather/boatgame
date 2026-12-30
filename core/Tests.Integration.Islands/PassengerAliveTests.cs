@@ -348,10 +348,24 @@ public class PassengerAliveTests
             (g.railed, told.railed) = (railed, railed);
             (told.goal, told.goalAt, told.want) = (7, new Vector2(500f, 200f), PassengerWants.All.First(w => w.kind == kind).name);
             if (railed) told.seat = PassengerSeats.OnTheShip[1];
-            Assert.IsTrue(PassengerWays.Landing(Ground, new Vector2(g.raft.at.x, g.raft.at.z), told.goalAt, kind, out var lands, out var does));
             g.villages[PassengerShores.Told] = new BareShore(Ground);
-            g.asks[PassengerShores.Told] = new Vector3(lands.x, Ground(lands), lands.y);
-            g.looksAt = new Vector3(does.x, Ground(does), does.y);
+        }
+
+        public void Finds(PassengerSeen s)
+        {
+            if (told.on != null)
+            {
+                g.asks[PassengerShores.Told] = new Vector3(told.on.From.x, Ground(told.on.From), told.on.From.y);
+                g.looksAt = new Vector3(told.on.To.x, Ground(told.on.To), told.on.To.y);
+            }
+            bool toHer = told.all[PassengerWords.Weaver].at == PassengerIs.WaitsByHer;
+            if (toHer ? s.toHer != null : s.way != null) return;
+            var heading = g.raft.turn * Vector3.forward;
+            var foot = g.railed ? PassengerWays.FootOfHerSide(g, told.seat) : g.raft.at;
+            var steps = new StepsAshore(Ground, _ => 4f, g.sea, 1.6f, new Vector2(foot.x, foot.z), g.railed);
+            float wide = g.railed ? 0.1f : PassengerSeats.HalfWide, long_ = g.railed ? 0.1f : PassengerSeats.HalfLong;
+            Assert.IsTrue(steps.Find(new Vector2(heading.x, heading.z).normalized, wide, long_, PassengerAlive.RaftHigh, Vector2.right, toHer ? told.on.From : null));
+            PassengerPlaces.Known(s, steps, toHer, p => p);
         }
     }
 
@@ -378,15 +392,16 @@ public class PassengerAliveTests
             s.crew.Clear();
             bool aboard = told.all[2].at == PassengerIs.WaitsByHer && s.world - told.all[2].since > told.all[2].takes + 10f || told.all[2].at == PassengerIs.Boards;
             s.crew.Add(new PassengerCrew { id = 0, aboard = aboard, at = s.at });
+            shore.Finds(s);
             PassengerPlaces.Metres(s, told, g);
-            var before = told.all[2].at;
             rule.Step(s);
+            shore.Finds(s);
             been.Add(told.all[2].at);
             var n = alone.Now(PassengerWords.Weaver, told, g, s.world);
             Assert.IsTrue(n.seen, $"{told.all[2].at}");
             var middle = n.at + n.Turned * Vector3.up * 0.8f;
             swam |= n.act.name.StartsWith("swimming");
-            if (was is { } w && s.world - told.all[2].since > 0.2f) Assert.Less((middle - w).magnitude, 0.9f, $"{told.all[2].at} {n.act.name} at {s.world - told.all[2].since:0.0}");
+            if (was is { } w && s.world - told.all[2].since > 0.2f) Assert.Less((middle - w).magnitude, 0.3f, $"{told.all[2].at} {n.act.name} at {s.world - told.all[2].since:0.0}");
             was = middle;
         }
         CollectionAssert.IsSubsetOf(new[] { PassengerIs.ComesAshore, PassengerIs.Looks, PassengerIs.WaitsByHer, PassengerIs.Boards, PassengerIs.Aboard }, been);
