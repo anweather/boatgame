@@ -65,6 +65,22 @@ public class TheWholeVoyageTests
     }
 
     [Test]
+    public void WhoStandsOnAHighFloorStepsDownFromItAndIsNotDroppedToTheGround()
+    {
+        const int who = HomeCast.Rar;
+        var ground = new CarryGround { beach = new Vector3[CarryPlan.Everybody], beachTurn = new float[CarryPlan.Everybody], down = new Vector3[CarryPlan.Everybody][], height = _ => 1f };
+        ground.beach[who] = new Vector3(20f, 1f, 0f);
+        ground.down[who] = new[] { new Vector3(0f, 1.7f, 0f), ground.beach[who] };
+        var told = new PeopleCarried();
+        told.GoDown(100.0, 0);
+        var alive = new AboardAlive(files.rows, files.frames, null, 2);
+        float At(double later) => alive.Now(who, told, default, ground, 100.0 + later, 12f).at.y;
+        Assert.AreEqual(1.7f, At(0.0), 0.01f);
+        for (double t = 0.1; t < 6.0; t += 0.1) Assert.That(At(t - 0.1) - At(t), Is.InRange(0f, 0.15f), $"{t:0.0} s after the first step");
+        Assert.AreEqual(1f, At(6.0), 0.01f);
+    }
+
+    [Test]
     public void NobodyEverTellsOfTheEveningDoor()
     {
         var isles = new KnownIsles(1, PaceSettings.Default);
