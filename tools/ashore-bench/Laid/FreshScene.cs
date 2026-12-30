@@ -87,7 +87,7 @@ public static class FreshScene
         var island = new RaisedIsland(plan, seed);
         foreach (var make in RaisingStep.ByMake) make.Make(island);
         MadeWhole.Fill(island);
-        if (ground.Graveled)
+        if (ground.Graveled && ground.Stations.Count > 0)
             for (int k = 0; k < 2; k++)
             {
                 double began = clock.Elapsed.TotalSeconds;

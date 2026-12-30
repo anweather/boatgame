@@ -19,7 +19,7 @@ You need: a kit (its houses, squares and people) that exists, a machine set up a
 
 ## What grew there first
 
-`-life-first` (#1807): add `--life-first` to `make-city.mjs`. A recipe on one of the eight grounds there are gets its growth, old trees and tracks from that ground's table (`FreshCity/LandLife.cs` and the files `Life*.cs` beside it); a new ground needs a table of its own, its plants (`LandPlan/PlantRulesLivingKinds.cs`) and its tones (`IslandMaker/IslandGroundCoversLiving.cs`). `dotnet run --project core/Experiments/E1792 -c Release -- life-kind <folder> <kind>` says which places lie where they do because of it: three at the least. A city that is tight on its islands may name others for this switch, `land.standsAlive`, from `stands <kind> 40 -life-first`.
+`-life-first` (#1807): add `--life-first` to `make-city.mjs`. A recipe on one of the eight grounds there are gets its growth, old trees and tracks from that ground's table (`FreshCity/LandLife.cs` and the files `Life*.cs` beside it); a new ground needs a table of its own, its plants (`LandPlan/PlantRulesLivingKinds.cs`) and its tones (`IslandMaker/IslandGroundCoversLiving.cs`). `dotnet run --project core/Experiments/E1792 -c Release -- life-kind <folder> <kind>` says which places lie where they do because of it: three at the least. A city that is tight on its islands may name others for this switch, `land.standsAlive`, from `stands <kind> 40 -life-first`. A town's recipe says what grows where its way out goes with `"seeks": "wood"` in its `town`, and names a way laid only with this switch with `"afterLife": true`; every town should have two places that lie where they do because of what grew (`LifeAndGravelTests`).
 
 ## A town of a city
 

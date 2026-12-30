@@ -96,7 +96,7 @@ In `Tests.Islandmaker` two are red, as they were before this round: the bone cit
 ## Again
 
 ```sh
-dotnet run --project core/Experiments/E1792 -c Release -- life-kind <folder> <city>[+dirt] [seed ...]
+dotnet run --project core/Experiments/E1792 -c Release -- life-kind <folder> <city> [seed ...]
 python3 core/Experiments/E1792/lifepair.py <folder>/<city>-<seed> plan.jpg 330 marked
 python3 core/Experiments/E1792/living.py <folder>/<city>-<seed>/was land.jpg
 BENCH_GAME_WIND=1 node tools/cities/make-city.mjs <city> --life-first [--town <word>]
