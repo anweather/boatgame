@@ -29,6 +29,7 @@ public static class IslandMaker
             next.strangeness = recipe.strangeness;
             next.beachesInBays = recipe.beachesInBays;
             (next.face, next.brow, next.foot, next.body) = (recipe.face, recipe.brow, recipe.foot, recipe.body);
+            if (recipe.Years > 0) next.Years = OldLandKind.YearsOf(next);
             recipe = next;
         }
         recipe.cliffs = 0f;
@@ -118,6 +119,7 @@ public static class IslandMaker
         if (shape.worn == null)
         {
             Rivers(shape, plan);
+            OldStreams.Lay(shape, plan);
             Streams(shape, shape.Valleys, Vector2.zero, _ => true);
         }
         Farmland(shape, plan);

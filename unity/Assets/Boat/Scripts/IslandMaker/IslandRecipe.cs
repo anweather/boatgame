@@ -45,6 +45,16 @@ public sealed class IslandRecipe
     public float face, brow, foot;
     public bool body;
     public float bays = 1f;
+    public int Years { get; set; }
+    [System.NonSerialized] OldLand old;
+
+    public OldLand Old()
+    {
+        if (Years == 0) return null;
+        lock (this) return old ??= new OldLand(this);
+    }
+
+    public void LetOldGo() => old = null;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -187,7 +197,20 @@ public sealed class IslandRecipe
         return r;
     }
 
-    public IslandRecipe Copied() => (IslandRecipe)MemberwiseClone();
+    public IslandRecipe Copied()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.old = null;
+        return r;
+    }
+
+    public IslandRecipe Young()
+    {
+        if (Years == 0) return this;
+        var r = Copied();
+        r.Years = 0;
+        return r;
+    }
 
     public IslandRecipe WithBeachesInBays()
     {

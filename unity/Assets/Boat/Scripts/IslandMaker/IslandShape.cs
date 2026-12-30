@@ -17,6 +17,7 @@ public sealed class IslandShape
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
     IslandValleys valleys;
+    OldLand old;
     public CityKeep keep;
     public SiteGround site;
     public Hinterland hinterland;
@@ -168,6 +169,15 @@ public sealed class IslandShape
         {
             if (recipe.form != Landform.Valleys) return null;
             lock (works) return valleys ??= new IslandValleys(recipe, p => Inland(p, out _));
+        }
+    }
+
+    public OldLand Old
+    {
+        get
+        {
+            if (recipe.Years == 0) return null;
+            lock (works) return old ??= recipe.Old();
         }
     }
 
@@ -556,6 +566,7 @@ public sealed class IslandShape
                 float cliffH = (low ? Mathf.Min(LowCliff, raised * LowCliffTimes) : Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f)) * Edge(0f, 5f, inland);
                 h = Mathf.Lerp(h, Mathf.Max(h, cliffH), OwnCliffAt(p, beach) * cliffShare);
             }
+            if (recipe.Years > 0 && h > LandFloor) h = Mathf.Max(h + (old ?? Old).By(p), LandFloor);
             if (h < LandFloor)
             {
                 lake = inland > 30f && h < LandFloor - LakeBelow;
@@ -601,7 +612,7 @@ public sealed class IslandShape
         return GroundOnLand(p, h, Mathf.Sqrt(gx * gx + gz * gz) / (2f * step), hinterlandWays);
     }
 
-    public IslandGround GroundOnLand(Vector2 p, float h, float slope, bool hinterlandWays) => LandAt(p, h, slope, slope <= CliffSlope && h < BeachBelow ? BeachAt(p) : 0f, hinterlandWays);
+    public IslandGround GroundOnLand(Vector2 p, float h, float slope, bool hinterlandWays) => LandAt(p, h, slope, slope <= CliffFrom && h < BeachBelow ? BeachAt(p) : 0f, hinterlandWays);
 
     public bool OnACliff(Vector2 p, float step = 2f)
     {
@@ -609,7 +620,7 @@ public sealed class IslandShape
         if (lake || (h < 0f && inland <= 0f)) return false;
         float gx = Height(p + new Vector2(step, 0f)) - Height(p - new Vector2(step, 0f));
         float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
-        return Mathf.Sqrt(gx * gx + gz * gz) / (2f * step) > CliffSlope;
+        return Mathf.Sqrt(gx * gx + gz * gz) / (2f * step) > CliffFrom;
     }
 
     public void TakeWorks(IslandShape from)
@@ -648,7 +659,11 @@ public sealed class IslandShape
 
     public const float BankLooksBehind = 60f, BankStep = 2f;
 
-    public const float CliffSlope = 0.9f;
+    public const float CliffSlope = 0.9f, GreenSlope = 1.25f;
+
+    public bool Clothed => recipe.Years > 0 && OldLandKind.Of(recipe.biome).green;
+
+    public float CliffFrom => Clothed ? GreenSlope : CliffSlope;
 
     public bool StreetsLaid => banks.Count > 0 || beds.Count > 0 || keep != null || hinterland != null;
 
@@ -671,7 +686,7 @@ public sealed class IslandShape
 
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
-        if (slope > CliffSlope) return IslandGround.Cliff;
+        if (slope > CliffFrom) return IslandGround.Cliff;
         if (site != null && site.Wet(p) || givenWet != null && givenWet(p) || worn != null && worn.Wet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;

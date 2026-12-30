@@ -202,3 +202,4 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, whose memory of the last island is a WeakReference the turner has not

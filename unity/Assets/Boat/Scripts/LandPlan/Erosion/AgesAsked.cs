@@ -1,11 +1,15 @@
 using System;
 
-// What the long ages are asked (#1770): an island's ground on a square grid, how much of it may be worn, where the rain falls, for how many years, and how hard its rock is. A cell is in 256ths of a metre, a height in WaterCuts.One to a metre, shares in 256ths. Its rock lies in tilted beds, one hard in three, as lava and ash do.
+// What the long ages are asked (#1770): an island's ground on a square grid, how much of it may be worn, where the rain falls, for how many years, and how hard its rock is. A cell is in 256ths of a metre, a height in WaterCuts.One to a metre, shares in 256ths. Its rock lies in tilted beds, one hard in three, as lava and ash do, or level where the land says so. Where widens is over nought a stream with widensFrom square metres of ground above it eats at its sides too, so its valley has a floor and its head opens to a bowl. How much higher than its hills are today the land stood when it was young (stoodOver, a share) is for whoever fills the ground.
 public sealed class AgesAsked
 {
     public const int FirstSoil = WaterCuts.One, LeastLand = WaterCuts.One / 2, LiesTo = 16, HardStands = 370, SoftStands = 235, Bed = 15 * WaterCuts.One, Across = 110;
 
     public int seed, wide, cell, levels = 4, years = 25000, soft = 60000, soil = 150000, slack = 200, creep = 5200, wanders = 3000, uneven = 230;
+    public int hardStands = HardStands, softStands = SoftStands, bed = Bed, widens, widensFrom = 20000;
+    public double hardCuts = 0.35, stoodOver;
+    public float hardShare = 0.34f;
+    public bool level;
     public int[] ground, holds, rain;
     static readonly int[] Steps = { 24, 14, 9, 6 }, Share = { 48, 26, 18, 8 };
 
@@ -22,12 +26,12 @@ public sealed class AgesAsked
 
     public double SoftnessAt(int height, int east, int north, out int stands)
     {
-        double tilted = (double)height + east * 9.0 * TiltEast + north * 9.0 * TiltNorth + 4000.0 * WaterCuts.One;
-        int bed = (int)Math.Floor(tilted / Bed);
-        bool hard = Seeded.Unit(seed, bed, 1770) < 0.34f;
-        stands = hard ? HardStands : SoftStands;
+        double tilted = (double)height + (level ? 0.0 : east * 9.0 * TiltEast + north * 9.0 * TiltNorth) + 4000.0 * WaterCuts.One;
+        int lies = (int)Math.Floor(tilted / bed);
+        bool hard = Seeded.Unit(seed, lies, 1770) < hardShare;
+        stands = hard ? hardStands : softStands;
         double here = Math.Floor(soft * (256.0 - uneven + 2.0 * uneven * Patch(east, north)) / 256.0);
-        return hard ? Math.Floor(here * 0.35) : here;
+        return hard ? Math.Floor(here * hardCuts) : here;
     }
 
     public void RainFrom(int east, int north)

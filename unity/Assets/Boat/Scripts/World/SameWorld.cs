@@ -33,8 +33,8 @@ public static class SameWorld
         new("near-village-made", "the near village made again"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
-        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"),
-        new("animals-ashore", "the animals"),
+        new("old-land", "the other islands' hills worn by thousands of years of water"),
+        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"),
         new("broken-cliffs", "the broken cliffs"),
         new("cliffs-in-layers", "the cliffs in the layers of their own rock"),
         new("evening-door-rock", "the Evening Door"),
@@ -133,7 +133,6 @@ public static class SameWorld
     public const string MadeIslands = "-made-islands";
     public const int MostSaid = 600, NamesSaid = 3;
     const string Joins = "\n#", Nothing = "nothing";
-
     public static int PlacesOf(string flag, string owner = null)
     {
         string name = flag.StartsWith("-") ? flag.Substring(1) : flag;

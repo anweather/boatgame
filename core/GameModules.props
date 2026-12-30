@@ -1624,6 +1624,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeClearing.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeRules.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/NewHomeSearch.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLand.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldLandKind.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/OldStreams.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/PlainHills.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/OldLand/PlainSums.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/KeepPlace.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/MillPlace.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/MillSails.cs"                      Module="islandmaker" />
