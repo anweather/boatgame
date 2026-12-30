@@ -58,6 +58,51 @@ Shader "Boat/River Things"
                 return o;
             }
 
+            float2 Cobbles(float2 q, float share)
+            {
+                float2 base = floor(q);
+                float on = 0.0, own = 0.0;
+                for (int k = 0; k < 9; k++)
+                {
+                    float2 c = base + float2(k % 3 - 1, k / 3 - 1);
+                    float a = Hash(float3(c, 1.7)), b = Hash(float3(c, 5.3));
+                    float2 d = q - c - 0.5 - 0.5 * (float2(a, b) - 0.5);
+                    float here = Hash(float3(c, 9.1)) < share ? smoothstep(0.5, 0.36, length(d * float2(0.95, 1.4)) / (0.62 + 0.55 * b)) : 0.0;
+                    own = here > on ? a : own;
+                    on = max(on, here);
+                }
+                return float2(on, own);
+            }
+
+            half3 Bank(float along, float under, float slump, float over, float3 p, float3 n, float middling, float fine, float lip)
+            {
+                float wavy = under + 0.11 * (Noise(float3(along * 0.42, 3.0, 1.0)) - 0.5) + 0.05 * (Noise(float3(along * 1.9, under * 2.0, 7.0)) - 0.5);
+                float broad = Noise(p * 1.9), grit = lerp(0.5, Noise(p * 31.0), middling), clod = lerp(0.5, Noise(p * 9.0), middling), crumb = lerp(0.5, Noise(p * 88.0), fine);
+                half3 mould = half3(0.045, 0.032, 0.021), loam = half3(0.125, 0.084, 0.05), sand = half3(0.27, 0.205, 0.125);
+                half3 old = half3(0.15, 0.125, 0.095), clay = half3(0.15, 0.135, 0.115);
+                half3 c = lerp(mould, loam, smoothstep(0.13, 0.3, wavy + 0.1 * (clod - 0.5)));
+                c = lerp(c, old, smoothstep(0.52, 0.58, wavy));
+                float laminae = 0.5 + 0.5 * sin(wavy * 74.0 + 5.0 * broad);
+                c = lerp(c, sand * (0.82 + 0.3 * laminae * middling) * (0.85 + 0.3 * broad), smoothstep(0.74, 0.79, wavy));
+                c = lerp(c, old, smoothstep(1.02, 1.08, wavy));
+                c = lerp(c, clay * (0.85 + 0.2 * laminae), smoothstep(1.52, 1.62, wavy));
+                float stony = max(smoothstep(0.52, 0.58, wavy) * smoothstep(0.78, 0.73, wavy), smoothstep(1.03, 1.12, wavy) * smoothstep(1.6, 1.5, wavy)), few = 0.12;
+                float2 s = Cobbles(float2(along, under) * float2(9.5, 11.0), lerp(few, 0.86, stony));
+                float2 t = Cobbles(float2(along, under) * float2(24.0, 27.0) + 40.0, lerp(few, 0.7, stony));
+                half3 pebble = lerp(half3(0.17, 0.16, 0.145), half3(0.42, 0.37, 0.29), t.y), cobble = lerp(half3(0.15, 0.145, 0.135), half3(0.39, 0.345, 0.27), s.y);
+                c *= (0.62 + 0.45 * grit + 0.32 * clod) * (0.8 + 0.4 * crumb);
+                c = lerp(c, pebble * (0.75 + 0.4 * grit), t.x * middling);
+                c = lerp(c, cobble * (0.75 + 0.4 * grit), s.x * saturate(middling * 2.0));
+                float threads = smoothstep(0.75, 0.9, Noise(float3(along * 34.0 + 3.0 * clod, under * 2.6, 2.0))) * smoothstep(0.6, 0.1, wavy) * middling;
+                c = lerp(c, half3(0.2, 0.15, 0.1), 0.7 * threads);
+                float hem = 0.06 + 0.1 * (Noise(float3(along * 13.0, 1.0, 4.0)) - 0.3);
+                float turf = saturate(lip * smoothstep(0.02, -0.02, under - hem) + smoothstep(0.62, 0.8, n.y + 0.18 * (clod - 0.5)) * smoothstep(0.08, 0.2, over));
+                half3 green = lerp(half3(0.05, 0.085, 0.017), half3(0.15, 0.19, 0.045), 0.6 * grit + 0.4 * broad);
+                c = lerp(c, green * (0.7 + 0.5 * crumb), turf);
+                float damp = smoothstep(0.42, 0.05, over + 0.22 * (broad - 0.5));
+                return c * lerp(1.0, 0.5, damp * (1.0 - 0.5 * turf));
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normal), p = i.place, off = i.world - _WorldSpaceCameraPos, view = off / max(length(off), 1e-3);
@@ -72,7 +117,18 @@ Shader "Boat/River Things"
                 }
                 half3 c;
                 float gloss = 0.0;
-                if (i.tint.w < 0.5)
+                if (i.tint.w > 2.5)
+                {
+                    c = i.tint.rgb * (0.86 + 0.28 * grit);
+                    gloss = i.more.y;
+                }
+                else if (i.tint.w > 1.5)
+                {
+                    c = Bank(i.tint.x, i.tint.y, i.tint.z, over, p, n, middling, fine, i.more.z);
+                    n = normalize(n + (float3(Noise(p * 13.0 + 0.7), Noise(p * 13.0 + 5.1), Noise(p * 13.0 + 9.7)) - 0.5) * (0.7 * middling));
+                    gloss = 0.35 * smoothstep(0.12, 0.0, over);
+                }
+                else if (i.tint.w < 0.5)
                 {
                     float fleck = lerp(0.5, Noise(p * 95.0), fine), vein = smoothstep(0.06, 0.0, abs(Noise(p * 1.9 + i.more.w * 40.0) - 0.5)) * step(0.6, i.more.y);
                     float great = saturate((i.more.z - 0.55) * 2.5);
@@ -82,6 +138,10 @@ Shader "Boat/River Things"
                     c = lerp(c, lerp(half3(0.05, 0.085, 0.018), half3(0.11, 0.15, 0.03), grit), 0.9 * moss);
                     float lichen = smoothstep(0.66, 0.72, Noise(p * 6.1 + 9.0)) * smoothstep(0.35, 0.8, over) * (1.0 - moss);
                     c = lerp(c, half3(0.42, 0.43, 0.36), 0.5 * lichen * middling);
+                    float spray = i.tint.w > 0.1 ? saturate(i.more.z - 1.4) : 0.0;
+                    float cushion = smoothstep(0.62, 0.36, Noise(p * float3(3.3, 1.7, 3.3) + 4.0) * 0.7 + 0.3 * grit - 0.16 * n.y) * smoothstep(0.1, 0.6, spray);
+                    c = lerp(c, lerp(half3(0.03, 0.062, 0.012), half3(0.1, 0.17, 0.028), grit * grit + 0.3 * broad), 0.92 * cushion);
+                    wet = max(wet, saturate(spray * 1.7 - 0.55 + 0.4 * (broad - 0.5)) * (1.0 - 0.75 * cushion));
                     c *= lerp(1.0, lerp(half3(0.42, 0.42, 0.40), half3(0.46, 0.45, 0.33), smoothstep(0.0, -0.3, over)), wet);
                     n = normalize(n + (float3(Noise(p * 23.0 + 0.7), Noise(p * 23.0 + 5.1), Noise(p * 23.0 + 9.7)) - 0.5) * (0.3 * middling * dry));
                     gloss = 0.5 * wet * smoothstep(-0.02, 0.01, over);

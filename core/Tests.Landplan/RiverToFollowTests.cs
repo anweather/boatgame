@@ -155,6 +155,97 @@ public class RiverToFollowTests
     }
 
     [Test]
+    public void AFallsRockRunsOnIntoTheHillside()
+    {
+        var fall = Main.falls.OrderByDescending(f => f.High).First();
+        var wall = Land().walls.Where(w => w.sprayTo > 0f).OrderBy(w => (w.sprayFrom - fall.at).sqrMagnitude).First();
+        foreach (var end in new[] { wall.line[0], wall.line[^1] })
+        {
+            Assert.That((end - fall.at).magnitude, Is.GreaterThan(12f), "it runs on past the pool");
+            Assert.That(wall.top(end), Is.LessThan(Land().At(end).ground + 0.3f), "and ends in the ground, not in the air");
+        }
+        float stood = wall.line.Count(p => wall.top(p) > wall.footAt(p) + 1.6f) / (float)wall.line.Count;
+        Assert.That(stood, Is.InRange(0.5f, 0.95f), "with a way through it");
+    }
+
+    [Test]
+    public void ACutBankHasItsLayersBeforeTheGround()
+    {
+        var banks = Things().banks;
+        var columns = banks.faces.SelectMany(f => f).Where(c => c.lined > 0.9f && c.slump < 0.1f).ToList();
+        TestContext.Out?.WriteLine($"{banks.faces.Count} faces, {banks.faces.Sum(f => f.Count) * RiverBanks.Every:0} m of them, {banks.roots.Count} roots, {banks.stones.Count} stones, {banks.turves.Count} turves");
+        Assert.That(columns.Count, Is.GreaterThan(100));
+        Assert.That(banks.roots.Count, Is.GreaterThan(200));
+        int before = columns.Count(c =>
+        {
+            float h = c.high * 0.5f;
+            var p = RiverBanks.On(c, h, -0.05f);
+            return Land().At(new Vector2(p.x, p.z)).ground < c.level + h;
+        });
+        Assert.That(before / (float)columns.Count, Is.GreaterThan(0.97f), "the ground stays behind the face");
+    }
+
+    [Test]
+    public void TheSandIsWetPastTheWatersEdge()
+    {
+        var water = new RiverWater(Land(), Things().stones);
+        int wet = 0;
+        foreach (var piece in water.pieces.Where(p => !p.falls))
+            for (int k = 0; k < piece.at.Count; k++)
+            {
+                float over = -piece.more[k].x;
+                if (over < 0.05f || over > RiverWater.WetTo || piece.more[k].z < 0.8f) continue;
+                Assert.That(piece.at[k].y, Is.EqualTo(Land().At(new Vector2(piece.at[k].x, piece.at[k].z)).ground + RiverWater.Over).Within(0.01f));
+                wet++;
+            }
+        Assert.That(wet, Is.GreaterThan(300));
+        Assert.That(water.pieces.Where(p => !p.falls).SelectMany(p => p.at.Select((at, k) => (deep: p.more[k].x, lee: p.way[k].z))).Count(c => c.deep > 0f && c.lee > 0.5f), Is.GreaterThan(100), "foam behind the stones");
+    }
+
+    [Test]
+    public void QuickWaterIsHeardBeforeItIsSeen()
+    {
+        var heard = new RiverHeard(Land(), null);
+        var walk = RiverWalk.Of(Land(), Things(), ValleyRiver.Mouth, ValleyRiver.End);
+        bool hidden = false;
+        int before = 0;
+        var most = new float[RiverHeard.Kinds];
+        for (int k = 0; k < walk.way.Count; k += 6)
+        {
+            var ear = walk.way[k] + Vector3.up * 1.65f;
+            for (int kind = 0; kind < RiverHeard.Kinds; kind++) most[kind] = Mathf.Max(most[kind], heard.From(ear, kind).loud);
+            var riffle = heard.From(ear, RiverHeard.Riffle);
+            if (hidden && riffle.open > 0.9f) before++;
+            hidden = riffle.loud > 0.03f && (riffle.open < 0.5f || hidden && riffle.open < 0.9f);
+        }
+        TestContext.Out?.WriteLine($"{before} riffles come into sight that were heard before; loudest riffle {most[0]:0.00}, fall {most[1]:0.00}, slack {most[2]:0.00}, spring {most[3]:0.00}");
+        Assert.That(before, Is.GreaterThan(1));
+        Assert.That(most.Min(), Is.GreaterThan(0.08f));
+    }
+
+    [Test]
+    public void WhatLivesThereMindsWhoComes()
+    {
+        var life = RiverLifeLaid.Of(Land(), Things());
+        TestContext.Out?.WriteLine($"{life.trout.Count} trout, {life.frogs.Count} frogs, {life.perches.Count} perches, {life.stands.Count} stands; {Things().tracks.Count} tracks");
+        var far = new Vector3(110f, 12f, 120f);
+        for (int k = 0; k < 20; k++) life.Step(0.1f, far + Vector3.right * 40f);
+        var perch = life.perches[life.fisher.on];
+        Assert.That(life.Fisher().wings || life.fisher.dives > 0f, Is.EqualTo(life.fisher.dives > 0f));
+        life.Step(0.1f, perch + new Vector3(3f, 0f, 0f));
+        Assert.That(life.fisher.aloft, Is.True);
+        for (int k = 0; k < 200; k++) life.Step(0.1f, perch);
+        Assert.That((life.perches[life.fisher.on] - perch).magnitude, Is.GreaterThan(RiverLife.FisherMinds), "it has flown on");
+        var trout = life.trout[0];
+        for (int k = 0; k < 10; k++) life.Step(0.05f, trout.home);
+        Assert.That((life.Trout(0).at - trout.hides).magnitude, Is.LessThan(0.05f));
+        life.Step(0.1f, life.frogs[0].sits);
+        life.Step(1f, life.frogs[0].sits);
+        Assert.That(life.Frog(0).gone, Is.True);
+        foreach (var t in life.trout) Assert.That(Land().At(new Vector2(t.home.x, t.home.z)).level, Is.GreaterThan(t.home.y), "a trout is under water");
+    }
+
+    [Test]
     public void TheSameRiverEveryTime()
     {
         static ulong Print(RiverLand land)

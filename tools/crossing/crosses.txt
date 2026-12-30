@@ -1233,6 +1233,8 @@ Land/Raising/GroundPoints.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverPieces.cs
 Land/RiverStoneShape.cs
+Land/RiverLifeShape.cs
+Land/RiverBankShape.cs
 Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs
@@ -1474,6 +1476,11 @@ LandPlan/Rivers/RiverGrowth.cs
 LandPlan/Rivers/RiverLand.cs
 LandPlan/Rivers/RiverNoise.cs
 LandPlan/Rivers/RiverRules.cs
+LandPlan/Rivers/RiverLifeLaid.cs
+LandPlan/Rivers/RiverLife.cs
+LandPlan/Rivers/RiverHeard.cs
+LandPlan/Rivers/RiverBanks.cs
+LandPlan/Rivers/RiverCrags.cs
 LandPlan/Rivers/RiverStill.cs
 LandPlan/Rivers/RiverSwitch.cs
 LandPlan/Rivers/RiverThings.cs
@@ -2068,6 +2075,7 @@ Sound/WhichPlays.cs
 Sound/WindByShape.cs
 Sound/WoodRecipes.cs
 Sound/WorldRecipes.cs
+Sound/RiverRecipes.cs
 Sound/YardRecipes.cs
 Strike/LightningStrike.cs
 Strike/StrikeTargets.cs

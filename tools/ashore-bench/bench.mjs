@@ -265,7 +265,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
-  if (scene.river) for (const [name, layout] of [['water', '3,4,4,2'], ['falls', '3,4,4,2'], ['things', '3,3,4,4']]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
+  if (scene.river) for (const [name, layout] of [['water', '3,4,4,4'], ['falls', '3,4,4,4'], ['things', '3,3,4,4']]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3,2');

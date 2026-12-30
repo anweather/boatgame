@@ -110,6 +110,11 @@ public static class Program
             FreshMeasured.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "river-sounds")
+        {
+            RiverPage.WriteSounds(args[1]);
+            return 0;
+        }
         if (args[0] == "river-page")
         {
             RiverPage.Write(args[1]);

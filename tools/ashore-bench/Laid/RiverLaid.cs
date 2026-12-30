@@ -33,8 +33,8 @@ public static class RiverLaid
             var (v, t) = (new List<float>(), new List<int>());
             foreach (var p in g.river.water.pieces.Where(p => p.falls == falls))
             {
-                int from = v.Count / 13;
-                for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y });
+                int from = v.Count / 15;
+                for (int k = 0; k < p.at.Count; k++) v.AddRange(new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w });
                 t.AddRange(p.tris.Select(x => x + from));
             }
             Bytes.Write(Path.Combine(folder, $"river-{name}.bin"), v);

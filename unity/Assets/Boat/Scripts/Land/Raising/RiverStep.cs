@@ -26,6 +26,8 @@ public sealed partial class RiverRaisingStep
     }
 
     RaisedIsland near;
+    readonly RiverPieces.Piece living = new();
+    Mesh livingMesh;
     int rivers;
     Material water, falls, things;
 
@@ -128,6 +130,33 @@ public sealed partial class RiverRaisingStep
             var off = me.transform.position - island.root.transform.position;
             if (Mathf.Abs(off.x) < island.plan.half && Mathf.Abs(off.z) < island.plan.half) near = island;
         }
+        if (near != null) Lives(near, me.transform.position - near.root.transform.position);
+    }
+
+    void Lives(RaisedIsland island, Vector3 walker)
+    {
+        var life = island.Of<Made>().life;
+        life.Step(Mathf.Min(GameClock.Step, 0.1f), walker);
+        if (life.croaker >= 0)
+        {
+            var root = island.root.transform.position;
+            float own = life.frogs[life.croaker].own;
+            HeardHere.Play(new HeardThing { name = HeardHere.Frog, at = life.frogs[life.croaker].sits + root, loud = 0.5f + 0.4f * own, pitch = 0.9f + 0.25f * own }, walker + root);
+        }
+        living.Empty();
+        RiverLifeShape.Seen(living, life, walker);
+        if (living.tris.Count == 0) return;
+        if (livingMesh == null)
+        {
+            livingMesh = Empty("River life", 0);
+            livingMesh.MarkDynamic();
+        }
+        livingMesh.Clear();
+        livingMesh.SetVertices(living.at);
+        livingMesh.SetNormals(living.normal);
+        livingMesh.SetUVs(0, living.tint);
+        livingMesh.SetUVs(1, living.more);
+        livingMesh.SetTriangles(living.tris, 0);
     }
 
     public static bool Water(Vector3 at, out float level, out Vector3 flow) => WhenAsked.step.WaterNear(at, out level, out flow);
@@ -151,6 +180,7 @@ public sealed partial class RiverRaisingStep
         var m = island.root.transform.localToWorldMatrix;
         for (int k = 0; k < g.waters.Length; k++)
             if (g.waters[k].bounds.SqrDistance(from) < WaterWithin * WaterWithin) Graphics.DrawMesh(g.waters[k], m, g.falling[k] ? falls : water, 0, eye, 0, null, false, true);
+        if (island == near && living.tris.Count > 0) Graphics.DrawMesh(livingMesh, m, things, 0, eye, 0, null, true, true);
         for (int level = 0; level < g.lying.Length; level++)
             for (int k = 0; k < g.lying[level].Length; k++)
             {
@@ -168,9 +198,10 @@ public sealed partial class RiverRaisingStep
     {
         var g = island.Of<Made>();
         if (near == island) near = null;
+        g.life = null;
         if (g.land == null) return;
         if (g.waters != null) rivers--;
-        foreach (var fall in g.land.EveryFall) GorgeHeard.Forget(KeyOf(island, fall));
+        RiverHeard.Forget(GorgeRaisingStep.KeyOf(island));
         SolidTrunks.Drop(g.land, IslandPlantsStep.SolidIslandTrees);
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>()) stand.Release();
         g.stands = null;

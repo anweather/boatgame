@@ -10,6 +10,15 @@ public static class RiverPieces
         public readonly List<Vector3> at = new(), normal = new();
         public readonly List<Vector4> tint = new(), more = new();
         public readonly List<int> tris = new();
+
+        public void Empty()
+        {
+            at.Clear();
+            normal.Clear();
+            tint.Clear();
+            more.Clear();
+            tris.Clear();
+        }
     }
 
     public static List<Piece> Made(RiverThings of, int level)
@@ -30,6 +39,20 @@ public static class RiverPieces
             RiverStoneShape.Into(At(s.at), s, cut, of.rock);
         }
         foreach (var wall in of.land.walls) RiverStoneShape.Into(At(new Vector3(wall.line[wall.line.Count / 2].x, 0f, wall.line[wall.line.Count / 2].y)), wall, of.rock, level);
+        foreach (var face in of.banks.faces)
+            for (int k = 0; k + 1 < face.Count; k += RiverBankShape.Columns)
+            {
+                int last = Mathf.Min(k + RiverBankShape.Columns, face.Count - 1);
+                RiverBankShape.Into(At(new Vector3(face[(k + last) / 2].at.x, 0f, face[(k + last) / 2].at.y)), face, k, last, level, of.land.seed + 160);
+            }
+        foreach (var s in of.banks.turves)
+            if (level < 2) RiverBankShape.Turf(At(s.at), s, level == 0 ? 2 : 1);
+        if (level == 0)
+        {
+            foreach (var s in of.banks.stones) RiverStoneShape.Into(At(s.at), s, s.size.x > 0.2f ? 1 : 0, of.rock);
+            foreach (var root in of.banks.roots) RiverBankShape.Into(At(root.from), root);
+            foreach (var track in of.tracks) RiverLifeShape.Into(At(new Vector3(track.at.x, 0f, track.at.y)), track, of.land);
+        }
         foreach (var t in of.trunks)
             if (level == 0 || t.thick > (level == 1 ? 0.07f : 0.25f)) RiverStoneShape.Into(At((t.from + t.to) * 0.5f), t, level);
         return new List<Piece>(by.Values);

@@ -7,5 +7,6 @@ nav { position: fixed; left: 0; right: 0; top: 0; padding: 10px 12px; display: f
 button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: rgb(20 38 33 / .72); color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 button:hover, button[aria-current] { background: #e2dcc0; color: #18302a; }
 button:focus-visible { outline: 3px solid #f3c95b; outline-offset: 2px; }
-#led { position: fixed; right: 12px; bottom: 44px; background: #f3c95b; color: #1c2f28; }
+#does { position: fixed; right: 12px; bottom: 44px; display: flex; gap: 6px; }
+#led { background: #f3c95b; color: #1c2f28; }
 #foot { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 14px; background: rgb(20 38 33 / .6); font-size: 14px; }

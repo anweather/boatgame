@@ -88,9 +88,12 @@ public static class RiverGrowth
             if (pick < 0.42f + 0.3f * clump) Put(IslandPlant.SwordGrass, 3, 0.42f + 0.3f * grown, 1f);
             return;
         }
-        if (fall > 0.4f && beyond < 5.5f || shade > 0.25f && up < 3f)
+        float spray = 0f;
+        foreach (var wall in land.walls)
+            if (wall.sprayTo > 0f) spray = Mathf.Max(spray, RiverNoise.Ease(wall.sprayTo * 1.5f, wall.sprayTo * 0.6f, (wall.sprayFrom - p).magnitude));
+        if (fall > 0.4f && beyond < 5.5f || shade > 0.25f && up < 3f || spray > 0.1f)
         {
-            float lush = fall > 0.4f ? 0.6f * RiverNoise.Ease(5.5f, 1.5f, beyond) : 0.3f * shade;
+            float lush = Mathf.Max(0.8f * spray, fall > 0.4f ? 0.6f * RiverNoise.Ease(5.5f, 1.5f, beyond) : 0.3f * shade);
             if (pick < lush * Mathf.Clamp01(0.55f + 1.3f * clump)) Put(IslandPlant.WoodFern, 3, 0.65f + 0.6f * grown, 1f);
             else if (pick > 0.95f) Put(IslandPlant.Foxglove, 2, 0.75f + 0.4f * grown, 1f);
             else if (shade > 0.35f && pick > 0.45f && drift > 0f) Put(IslandPlant.Bluebell, 2, 0.8f + 0.4f * grown, 1f);

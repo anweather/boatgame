@@ -66,8 +66,8 @@ async function begin() {
   $('river').remove();
   const part = (name, Kind = Uint8Array) => new Kind(all, told[name].from, told[name].bytes / Kind.BYTES_PER_ELEMENT);
   const mesh = (name, parts, each) => ({ a: layout(kept(gl.ARRAY_BUFFER, part(name)), kept(gl.ELEMENT_ARRAY_BUFFER, part(`${name}Tris`)), parts, each), n: told[`${name}Tris`].count });
-  const F = gl.FLOAT, B = gl.BYTE, U = gl.UNSIGNED_BYTE, H = gl.HALF_FLOAT, W = [[3, F, false], [4, F, false], [4, F, false], [2, F, false]];
-  const ground = mesh('ground', [[3, F, false], [4, B, true], [4, U, true], [4, U, true]], 24), things = mesh('things', [[3, F, false], [4, B, true], [4, H, false], [4, H, false]], 32), water = mesh('water', W, 52), falls = mesh('falls', W, 52);
+  const F = gl.FLOAT, B = gl.BYTE, U = gl.UNSIGNED_BYTE, H = gl.HALF_FLOAT, W = [[3, F, false], [4, F, false], [4, F, false], [4, F, false]];
+  const ground = mesh('ground', [[3, F, false], [4, B, true], [4, U, true], [4, U, true]], 24), things = mesh('things', [[3, F, false], [4, B, true], [4, F, false], [4, H, false]], 40), water = mesh('water', W, 60), falls = mesh('falls', W, 60);
   const sheets = await Promise.all([...document.querySelectorAll('.leaves')].map(leaves)), feet = part('feet', Int16Array), wet = part('wet', Int16Array), turf = part('turf');
   const plants = told.plants.map((plant, k) => {
     const places = part(`plant${k}p`, Float32Array), levels = plant.levels.map((l, n) => {
@@ -92,7 +92,7 @@ async function begin() {
   gl.vertexAttribDivisor(1, 1);
   gl.bindVertexArray(null);
   const made = Object.fromEntries(Object.entries(looks).filter(([k]) => k !== 'water').map(([k, l]) => [k, program(k, l.vert, l.frag)]));
-  made.water = program('water', looks.water.vert, looks.water.frag(paint.water));
+  made.water = program.water = program('water', looks.water.vert, looks.water.frag(paint.water));
   made.falls = program('falls', looks.water.vert, looks.water.frag(paint.falls));
   const empty = gl.createVertexArray(), shade = gl.createTexture(), shadeTo = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, shade);
@@ -212,6 +212,7 @@ async function begin() {
       else if (k === 'eye' || k === 'shadeAt') gl.uniform3fv(where, values[k]);
       else if (k === 'clock') gl.uniform1f(where, state.clock);
       else if (k === 'cut') gl.uniform1f(where, cut ? 1 : 0);
+      else if (k === 'boils') gl.uniform1f(where, made === program.water ? 1 : 0);
       else if (k === 'shade') gl.uniform1i(where, 1);
       else if (k === 'leaves') gl.uniform1i(where, 0);
     }
@@ -254,6 +255,13 @@ async function begin() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
+  const life = living(told.life, on.bind(null, feet)), ear = hearing(told.heard, (p) => on(feet, p.x, p.y) + (inside(p.x, p.y) && turf[Math.round((p.y - f.low[1]) / f.step) * f.wide + Math.round((p.x - f.low[0]) / f.step)] > 128 ? 1 : 0));
+  $('heard').onclick = () => {
+    const now = ear.turn();
+    $('heard').textContent = now ? 'Sound off' : 'Sound on';
+    $('heard').setAttribute('aria-pressed', String(now));
+  };
+
   let last = 0, shadeFrom = null, plantFrom = null;
   function draw(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -282,6 +290,10 @@ async function begin() {
       gl.bindVertexArray(m.a);
       gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
     }
+    life.step(dt, state.at);
+    ear.step(state, eye, life);
+    use(made.things);
+    life.draw(eye);
     growing(made.plants, 2, false);
     use(made.blades);
     gl.bindVertexArray(grass.a);
@@ -294,11 +306,14 @@ async function begin() {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     use(made.sea);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(-1, -8);
     for (const [name, m] of [['water', water], ['falls', falls]]) {
       use(made[name]);
       gl.bindVertexArray(m.a);
       gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
     }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true);
     state.drawn++;
     if (!document.hidden) requestAnimationFrame(draw);
@@ -306,7 +321,7 @@ async function begin() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
   $('wait').remove();
   stand(told.places[Number(location.hash.match(/^#place-(\d+)$/)?.[1] ?? 7)] ?? told.places[7]);
-  window.river = { state, stand, told, step, on: (x, z) => on(feet, x, z) };
+  window.river = { life, ear, state, stand, told, step, on: (x, z) => on(feet, x, z) };
   requestAnimationFrame(draw);
 }
 if (!gl) $('wait').textContent = 'This browser cannot draw the river (it has no WebGL 2)';

@@ -87,7 +87,7 @@ public sealed partial class RiverLand
                 if (s.sand > 0.4f && s.level < 1f) continue;
                 float steep = 0f;
                 for (int o = -8; o <= 8; o++) steep = Mathf.Max(steep, c.steps[Mathf.Clamp(k + o * 6, 0, c.steps.Length - 1)].steep);
-                all.Add(new RiverSource { at = s.at, high = s.level + Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(s.half - 0.8f)), slope = Mathf.Lerp(0.055f * Mathf.Clamp(2.4f / s.half, 1f, 3f), 0.8f, c.plain ? 1f : RiverNoise.Ease(0.08f, 0.15f, steep)) });
+                all.Add(new RiverSource { at = s.at, high = s.level + Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(s.half - 0.8f)), slope = Mathf.Lerp(0.055f * Mathf.Clamp(2.4f / s.half, 1f, 3f), 0.5f, c.plain ? 1f : RiverNoise.Ease(0.08f, 0.15f, steep)) });
             }
         if (more != null) all.AddRange(more);
         return all;
@@ -186,25 +186,38 @@ public sealed partial class RiverLand
         bar = 0f;
         if (outer > 0f)
         {
-            float torn = 0.45f * RiverNoise.Along(seed + 23 + p.course, p.along / 2.3f) + 0.3f * RiverNoise.Along(seed + 24 + p.course, p.along / 0.9f), e = Mathf.Max(beyond - 0.35f + torn * 0.6f, 0f), slump = Slumped(p.course, p.along);
+            float torn = Torn(p.course, p.along), e = Mathf.Max(beyond - 0.35f + torn * 0.6f, 0f), slump = Slumped(p.course, p.along);
+            e = Mathf.Max(e - RiverBanks.Behind * Lined(p), 0f);
             float sheer = e * 2.6f, fallen = Mathf.Min(e * 1.5f, 0.5f) + Mathf.Max(e - 1.9f, 0f) * 2.2f - 0.12f * RiverNoise.Ease(0.5f, 1.2f, e) * (1f - RiverNoise.Ease(1.4f, 1.9f, e));
-            cut = LaidBack(Mathf.Lerp(sheer, fallen, slump), 1.75f + 0.55f * RiverNoise.Along(seed + 25 + p.course, p.along / 6.1f));
+            cut = LaidBack(Mathf.Lerp(sheer, fallen, slump), Stands(p.course, p.along));
         }
         else
         {
             float wide = 1.6f + 1.7f * s.half * sharp;
             bar = sharp * (1f - RiverNoise.Ease(wide * 0.8f, wide * 1.35f, beyond));
             float focus = s.half * 5.2f / Mathf.Max(Mathf.Abs(s.bend), 0.05f);
-            cut = beyond * 0.1f + 0.06f * RiverNoise.Wave(beyond / 3.1f) * Mathf.Clamp01(beyond) + Mathf.Max(beyond - wide, 0f) * 0.45f + Mathf.Max(beyond + s.half - focus * 0.6f, 0f) * 1.1f;
+            cut = beyond * 0.1f + 0.06f * RiverNoise.Wave(beyond / 3.1f) * Mathf.Clamp01(beyond) + Mathf.Max(beyond - wide, 0f) * 0.45f + Mathf.Max(beyond + s.half - focus * 0.6f, 0f) * 0.4f;
         }
         float rise = Mathf.Lerp(plain, cut, sharp);
-        rise = Mathf.Lerp(rise, beyond * 0.5f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * 0.85f;
+        rise = Mathf.Lerp(rise, Mathf.Min(beyond, 1.1f) * 0.55f + Mathf.Max(beyond - 1.1f, 0f) * 0.17f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * Mathf.Lerp(0.4f, 0.12f, s.fall);
         return Mathf.Lerp(rise, beyond * 0.06f + Dune(p.along, beyond) + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
+    }
+
+    public float Torn(int course, float along) => 0.45f * RiverNoise.Along(seed + 23 + course, along / 2.3f) + 0.3f * RiverNoise.Along(seed + 24 + course, along / 0.9f);
+
+    public float Stands(int course, float along) => 1.75f + 0.55f * RiverNoise.Along(seed + 25 + course, along / 6.1f);
+
+    public float Lined(in RiverSpot p)
+    {
+        var s = p.step;
+        float ends = Mathf.Min(p.along, courses[p.course].Length - p.along);
+        foreach (var fall in courses[p.course].falls) ends = Mathf.Min(ends, Mathf.Abs(p.along - fall.lip * RiverCourse.Every) - 5f);
+        return RiverNoise.Ease(0.3f, 0.62f, Mathf.Abs(s.bend)) * (1f - RiverNoise.Ease(0.1f, 0.4f, s.fall)) * (1f - RiverNoise.Ease(0.05f, 0.3f, s.sand)) * RiverNoise.Ease(1.2f, 1.9f, s.half) * RiverNoise.Ease(2f, 6f, ends);
     }
 
     static float LaidBack(float rise, float stands) => RiverNoise.Least(rise, stands + Mathf.Max(rise - stands, 0f) * 0.24f, 0.4f);
 
-    float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.1f * RiverNoise.At(seed + 40, p.x / 3.7f, p.y / 3.7f) + 0.06f * RiverNoise.At(seed + 41, p.x / 1.1f, p.y / 1.1f));
+    float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.3f * RiverNoise.At(seed + 40, p.x / 4.3f, p.y / 4.3f) + 0.22f * RiverNoise.At(seed + 41, p.x / 1.3f, p.y / 1.3f) + 0.14f * RiverNoise.At(seed + 42, p.x / 0.6f, p.y / 0.6f));
 
     float Dune(float place, float beyond) => RiverNoise.Ease(4f, 9f, beyond) * (0.45f + 0.45f * RiverNoise.At(seed + 38, place / 5.3f, beyond / 4.1f) + 0.2f * RiverNoise.At(seed + 39, place / 1.9f, beyond / 1.7f));
 
@@ -217,10 +230,18 @@ public sealed partial class RiverLand
         return false;
     }
 
-    public bool WaterNear(Vector2 p)
+    public float Rocky(Vector2 p, in RiverHere here)
+    {
+        if (here.stepped < 0.05f || here.Deep > 0f) return here.face;
+        const float Off = 0.8f;
+        float east = At(p + new Vector2(Off, 0f)).ground - here.ground, north = At(p + new Vector2(0f, Off)).ground - here.ground, steep = Mathf.Sqrt(east * east + north * north) / Off;
+        return Mathf.Max(here.face, here.stepped * (1f - here.gravel) * RiverNoise.Ease(0.46f, 0.66f, steep + 0.12f * RiverNoise.At(seed + 43, p.x / 2.9f, p.y / 2.9f)));
+    }
+
+    public bool WaterNear(Vector2 p, float sandy = 0f)
     {
         for (int c = 0; c < courses.Count; c++)
-            if (Beside(p, c, out var place) && Mathf.Abs(place.aside) < place.step.half + 3f) return true;
+            if (Beside(p, c, out var place) && Mathf.Abs(place.aside) < place.step.half + 3f + sandy * place.step.sand) return true;
         foreach (var still in stills)
             if (still.Out(p) < 3f) return true;
         return false;
@@ -250,7 +271,7 @@ public sealed partial class RiverLand
 
     public RiverHere At(Vector2 p)
     {
-        var here = new RiverHere { ground = Base(p), level = -1000f };
+        var here = new RiverHere { ground = Base(p), level = -1000f, beyond = 100f };
         float top = here.ground;
         if (index.TryGetValue(Key(Down(p.x / Cell), Down(p.y / Cell)), out var beside))
             for (int c = 0; c < courses.Count; c++)
@@ -266,6 +287,7 @@ public sealed partial class RiverLand
         float ends = Mathf.Min(place.along, courses[place.course].Length - place.along);
         if (ends <= 0.01f && beyond > -s.half * 0.2f && past > s.half) return;
         here.near = true;
+        here.beyond = Mathf.Min(here.beyond, beyond);
         if (here.along == 0f || beyond < 0.4f) (here.along, here.aside) = (place.along + place.course * 977f, place.aside);
         float falls = Falls(place, out float lip);
         if (falls > 0f && beyond > 0.25f && beyond < 6f)
@@ -293,9 +315,10 @@ public sealed partial class RiverLand
             return;
         }
         float rise = Rise(place, beyond, out float bar), bank = s.level + rise + grit * Mathf.Clamp01(1f - beyond * 0.4f), h = RiverNoise.Least(top, bank, 0.35f);
-        if (here.level < s.level && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f)) here.level = s.level;
+        if (here.level < s.level && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f + RiverGround.SandBeyond * s.sand)) here.level = s.level;
         if (beyond < 3f && here.way == Vector2.zero) (here.way, here.quick) = (s.way, s.quick);
         here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(16f, 25f, beyond)));
+        if (beyond < 20f) here.stepped = Mathf.Max(here.stepped, RiverNoise.Ease(0.4f, 0.8f, s.fall) * RiverNoise.Ease(20f, 13f, beyond));
         if (h >= here.ground) return;
         here.ground = h;
         float over = h - s.level, ragged = 0.18f * RiverNoise.At(seed + 33, p.x / 2.7f, p.y / 2.7f) + 0.1f * RiverNoise.At(seed + 34, p.x / 0.9f, p.y / 0.9f);
@@ -315,6 +338,7 @@ public sealed partial class RiverLand
         if (outside < 0f || h < here.ground)
         {
             here.near = true;
+            here.beyond = Mathf.Min(here.beyond, outside);
             if (h < here.ground) here.ground = h;
         }
         if (outside < 2.5f && here.level < still.level) here.level = still.level;
@@ -343,6 +367,7 @@ public sealed partial class RiverLand
         else
         {
             here.gravel = Mathf.Max(here.gravel, shore);
+            if (outside > 0.9f && h < top - 0.3f) here.face = Mathf.Max(here.face, RiverNoise.Ease(0.9f, 2f, outside));
             here.coarse = Mathf.Max(here.coarse, shore);
             here.bare = Mathf.Max(here.bare, shore);
         }

@@ -43,6 +43,8 @@ public static class RiverPage
         }
         void Ints(List<int> of) => of.ForEach(k => into.Write((uint)k));
 
+        void Even(float v, float parts) => into.Write(Mathf.Round(v * parts) / parts);
+
         var at = new List<(Vector3 p, Vector3 n, bool fine)>();
         var tris = new List<int>();
         var skin = island.Of<GroundStep.Made>().skin;
@@ -92,11 +94,11 @@ public static class RiverPage
                 var c = Mathf.Abs(p.x) < 1296f ? ground.Look(look == MadeLook.Sea ? MadeLook.Beach : look, q).linear : Color.black;
                 var open = ground.Open(q);
                 float rocky = look == MadeLook.Cliff ? 1f : 0f, steep = 1f - normal.y;
-                into.Write(p.x);
-                into.Write(p.y);
-                into.Write(p.z);
+                Even(p.x, 512f);
+                Even(p.y, 512f);
+                Even(p.z, 512f);
                 foreach (float v in new[] { normal.x, normal.y, normal.z, 0f }) into.Write(Signed(v));
-                foreach (float v in new[] { Mathf.Sqrt(c.r), Mathf.Sqrt(c.g), Mathf.Sqrt(c.b), Mathf.Max(rocky, here.face) }) into.Write(Byte(v));
+                foreach (float v in new[] { Mathf.Sqrt(c.r), Mathf.Sqrt(c.g), Mathf.Sqrt(c.b), Mathf.Max(rocky, land.Rocky(q, here)) }) into.Write(Byte(v));
                 foreach (float v in new[] { open.x * 0.5f, open.y, Mathf.Clamp01(sand / 8f), fine ? 1f : 0f }) into.Write(Byte(v));
             }
         }, $",\"count\":{at.Count}");
@@ -117,7 +119,7 @@ public static class RiverPage
             {
                 foreach (var p in pieces)
                     for (int k = 0; k < p.at.Count; k++)
-                        foreach (float v in new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y % 977f, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y }) into.Write(v);
+                        foreach (float v in new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y % 977f, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w }) Even(v, 512f);
             }, $",\"count\":{from}");
             Part(falls ? "fallsTris" : "waterTris", () => Ints(order), $",\"count\":{order.Count}");
         }
@@ -135,11 +137,12 @@ public static class RiverPage
             foreach (var p in lying)
                 for (int k = 0; k < p.at.Count; k++)
                 {
-                    into.Write(p.at[k].x);
-                    into.Write(p.at[k].y);
-                    into.Write(p.at[k].z);
+                    Even(p.at[k].x, 512f);
+                    Even(p.at[k].y, 512f);
+                    Even(p.at[k].z, 512f);
                     foreach (float v in new[] { p.normal[k].x, p.normal[k].y, p.normal[k].z, 0f }) into.Write(Signed(v));
-                    foreach (float v in new[] { p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w }) into.Write(BitConverter.HalfToUInt16Bits((Half)v));
+                    foreach (float v in new[] { p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w }) Even(v, 512f);
+                    foreach (float v in new[] { p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w }) into.Write(BitConverter.HalfToUInt16Bits((Half)v));
                 }
         }, $",\"count\":{began}");
         Part("thingsTris", () => Ints(lies), $",\"count\":{lies.Count}");
@@ -173,13 +176,13 @@ public static class RiverPage
                     {
                         for (int k = 0; k < s.verts.Count; k++)
                         {
-                            into.Write(s.verts[k].x);
-                            into.Write(s.verts[k].y);
-                            into.Write(s.verts[k].z);
+                            Even(s.verts[k].x, 2048f);
+                            Even(s.verts[k].y, 2048f);
+                            Even(s.verts[k].z, 2048f);
                             foreach (float v in new[] { s.normals[k].x, s.normals[k].y, s.normals[k].z, 0f }) into.Write(Signed(v));
                             foreach (float v in new[] { Mathf.Sqrt(Mathf.Clamp01(s.colors[k].r)), Mathf.Sqrt(Mathf.Clamp01(s.colors[k].g)), Mathf.Sqrt(Mathf.Clamp01(s.colors[k].b)), k < s.sway.Count ? Mathf.Clamp01(s.sway[k].x) : 0f }) into.Write(Byte(v));
-                            into.Write(second[k].x);
-                            into.Write(second[k].y);
+                            Even(second[k].x, 4096f);
+                            Even(second[k].y, 4096f);
                         }
                     });
                     Part($"{name}t{l}", () => Ints(s.tris));
@@ -188,7 +191,7 @@ public static class RiverPage
                 Part($"{name}p", () =>
                 {
                     foreach (var m in places)
-                        foreach (float v in new[] { m.m00, m.m10, m.m20, m.m01, m.m11, m.m21, m.m02, m.m12, m.m22, m.m03 - plan.centre.x, m.m13, m.m23 - plan.centre.y }) into.Write(v);
+                        foreach (float v in new[] { m.m00, m.m10, m.m20, m.m01, m.m11, m.m21, m.m02, m.m12, m.m22, m.m03 - plan.centre.x, m.m13, m.m23 - plan.centre.y }) Even(v, 1024f);
                 });
                 var to = IslandPlantShapes.LevelsOf(kind);
                 grown.Add(FormattableString.Invariant($"{{\"kind\":\"{kind}\",\"count\":{places.Count},\"sheet\":{picture},\"levels\":[{string.Join(",", levels)}],\"whole\":{to.whole},\"far\":{to.far},\"shadow\":{(to.shadow ? "true" : "false")}}}"));
@@ -229,7 +232,6 @@ public static class RiverPage
         Part("turf", () => into.Write(turf));
 
         var walk = RiverWalk.Of(land, g.river.things, ValleyRiver.Mouth, ValleyRiver.End);
-        string V(Vector3 v) => FormattableString.Invariant($"[{v.x:0.00},{v.y:0.00},{v.z:0.00}]");
         json.Append(",\"way\":[").Append(string.Join(",", walk.way.Select(V))).Append(']');
         json.Append(FormattableString.Invariant($",\"walked\":{{\"metres\":{walk.length:0},\"minutes\":{walk.seconds / 60f:0.0}}}"));
         var stood = new List<string>();
@@ -239,9 +241,44 @@ public static class RiverPage
             stood.Add($"{{\"name\":\"{name}\",\"eye\":{V(e)},\"at\":{V(to)}}}");
         }
         json.Append(",\"places\":[").Append(string.Join(",", stood)).Append(']');
+        json.Append(Lives(g.river.things.life)).Append(Sounds(new RiverHeard(land, null)));
         json.Append(",\"plants\":[").Append(string.Join(",", grown)).Append("]}");
         File.WriteAllText(Path.Combine(folder, "river.json"), json.ToString());
         Console.WriteLine($"{at.Count} corners of ground, {tris.Count / 3} triangles; {lies.Count / 3} of stones and wood; {grown.Count} plants; {into.BaseStream.Length / 1048576f:0.0} MB");
+    }
+
+    static string V(Vector3 v) => FormattableString.Invariant($"[{v.x:0.00},{v.y:0.00},{v.z:0.00}]");
+
+    static string All<T>(IEnumerable<T> of, Func<T, string> said) => "[" + string.Join(",", of.Select(said)) + "]";
+
+    static string Lives(RiverLife life) => FormattableString.Invariant($",\"life\":{{\"trout\":{All(life.trout, t => FormattableString.Invariant($"[{V(t.home)},{V(t.hides)},{V(t.up)},{t.own:0.000},{t.size:0.000}]"))},\"frogs\":{All(life.frogs, f => FormattableString.Invariant($"[{V(f.sits)},{V(f.dives)},{f.own:0.000}]"))},\"perches\":{All(life.perches, V)},\"pools\":{All(life.pools, V)},\"stands\":{All(life.stands, V)}}}");
+
+    static string Sounds(RiverHeard heard) => ",\"heard\":" + All(heard.points, kind => All(kind, p => FormattableString.Invariant($"[{V(p.at)},{p.strength:0.000}]")));
+
+    public static void WriteSounds(string folder)
+    {
+        void Wave(string name, float[] samples)
+        {
+            using var to = new BinaryWriter(File.Create(Path.Combine(folder, name + ".wav")));
+            to.Write(Encoding.ASCII.GetBytes("RIFF"));
+            to.Write(36 + samples.Length * 2);
+            to.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
+            to.Write(16);
+            to.Write((short)1);
+            to.Write((short)1);
+            to.Write(Noise.Rate);
+            to.Write(Noise.Rate * 2);
+            to.Write((short)2);
+            to.Write((short)16);
+            to.Write(Encoding.ASCII.GetBytes("data"));
+            to.Write(samples.Length * 2);
+            foreach (float s in samples) to.Write((short)Mathf.RoundToInt(Mathf.Clamp(s, -1f, 1f) * 32767f));
+        }
+        Directory.CreateDirectory(folder);
+        System.Threading.Tasks.Parallel.For(0, RiverHeard.Kinds, k => Wave($"loop{k}", RiverRecipes.Of(k).Looped()));
+        Wave("whistle", RiverRecipes.Whistle.Once());
+        Wave("plop", RiverRecipes.Plop.Once());
+        for (int k = 0; k < 4; k++) Wave($"frog{k}", HereRecipes.TakesOf(HeardHere.Frog)[k].Once());
     }
 
     static readonly (string, string)[] Places =

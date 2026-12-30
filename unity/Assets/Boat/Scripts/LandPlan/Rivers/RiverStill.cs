@@ -27,15 +27,16 @@ public sealed class RiverStill
         return into * shelf + Mathf.Max(deep - all * shelf, 0f) * RiverNoise.Ease(0.12f, 0.95f, into / all);
     }
 
-    public float Rise(float outside) => kind == Kind.Lake ? outside * 0.09f + Mathf.Max(outside - 5f, 0f) * 0.25f : kind == Kind.Spring ? outside * 0.22f + Mathf.Max(outside - 2.5f, 0f) * 0.5f : Mathf.Min(outside, 0.5f) * 0.5f + Mathf.Max(outside - 0.5f, 0f) * 3.2f;
+    public float Rise(float outside) => kind == Kind.Lake ? outside * 0.09f + Mathf.Max(outside - 5f, 0f) * 0.25f : kind == Kind.Spring ? outside * 0.22f + Mathf.Max(outside - 2.5f, 0f) * 0.5f : Mathf.Min(outside, 1.9f) * 0.28f + Mathf.Max(outside - 1.9f, 0f) * 3.2f;
 }
 
 public sealed class RiverWall
 {
     public readonly List<Vector2> line = new();
     public float foot, blocks = 1f, leans = 1f, hollowWide = 0.1f, hollowHigh = 0.1f, hollowDeep;
-    public Func<Vector2, float> top, under;
-    public Vector2 hollow;
+    public Func<Vector2, float> top, under, footAt;
+    public Vector2 hollow, sprayFrom;
+    public float sprayTo;
     public int seed;
 }
 
@@ -54,7 +55,7 @@ public struct RiverSpot
 
 public struct RiverHere
 {
-    public float ground, level, gravel, coarse, mud, sand, quick, still, bare, along, aside, face;
+    public float ground, level, gravel, coarse, mud, sand, quick, still, bare, along, aside, face, beyond, stepped;
     public Vector2 way;
     public bool near;
 

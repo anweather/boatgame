@@ -7,7 +7,7 @@ public struct RiverLies
     public Vector3 at, size;
     public float turn, tip, level;
     public int salt;
-    public bool stepping;
+    public bool stepping, broken;
 }
 
 public struct RiverTrunk
@@ -21,11 +21,14 @@ public struct RiverTrunk
 public sealed class RiverThings
 {
     public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f;
-    public const float Stone = 0f, Wall = 0.25f, Wood = 1f;
+    public const float Stone = 0f, Wall = 0.25f, Wood = 1f, Earth = 2f;
 
     public readonly List<RiverLies> stones = new();
     public readonly List<RiverTrunk> trunks = new();
     public readonly List<Vector3> kept = new();
+    public readonly RiverBanks banks;
+    public readonly RiverLife life;
+    public readonly List<RiverTrack> tracks;
     public readonly RiverLand land;
     public readonly Color rock;
 
@@ -33,6 +36,7 @@ public sealed class RiverThings
     {
         this.land = land;
         this.rock = rock;
+        banks = new RiverBanks(land);
         for (int c = 0; c < land.courses.Count; c++) Bed(c);
         for (int c = 0; c < land.courses.Count; c++)
         {
@@ -42,18 +46,21 @@ public sealed class RiverThings
             Fallen(c);
         }
         Round();
+        Broken();
         Stranded();
+        life = RiverLifeLaid.Of(land, this);
+        tracks = RiverLifeLaid.Tracks(land, life);
     }
 
     float U(int a, int b, int what) => RiverNoise.Hash(land.seed + 60 + what, a, b);
 
-    void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f)
+    void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f, bool broken = false)
     {
         var here = land.At(p);
         float a = U(salt, 1, 1), b = U(salt, 2, 1), sunk = stepping ? 0f : Mathf.Lerp(0.18f, 0.42f, U(salt, 3, 1));
         var wide = new Vector3(size * (1f + 0.35f * a), size * (stepping ? 0.75f : 0.55f + 0.25f * b), size * (0.8f + 0.25f * b));
         float y = stepping ? here.level + raised - wide.y * 0.42f : here.ground + wide.y * (0.5f - sunk);
-        stones.Add(new RiverLies { at = new Vector3(p.x, y, p.y), size = wide, turn = U(salt, 4, 1), tip = stepping ? 0f : (U(salt, 5, 1) - 0.5f) * 0.5f, level = Mathf.Min(here.level > -100f ? here.level : land.LevelBeside(p), here.ground + 1.3f), salt = salt, stepping = stepping });
+        stones.Add(new RiverLies { at = new Vector3(p.x, y, p.y), size = wide, turn = U(salt, 4, 1), tip = stepping ? 0f : (U(salt, 5, 1) - 0.5f) * 0.5f, level = Mathf.Min(here.level > -100f ? here.level : land.LevelBeside(p), here.ground + 1.3f), salt = salt, stepping = stepping, broken = broken });
     }
 
     void Bed(int course)
@@ -187,6 +194,45 @@ public sealed class RiverThings
                 }
             }
         }
+    }
+
+    void Broken()
+    {
+        for (int w = 0; w < land.walls.Count; w++)
+        {
+            float gone = 0f;
+            for (int k = 1; k < land.walls[w].line.Count; k++)
+            {
+                gone += (land.walls[w].line[k] - land.walls[w].line[k - 1]).magnitude;
+                Strewn(w, k, gone);
+            }
+        }
+    }
+
+    void Strewn(int w, int k, float gone)
+    {
+        var wall = land.walls[w];
+        bool great = wall.blocks > 0.6f;
+        Vector2 a = wall.line[k - 1], along = wall.line[k] - a, faces = new Vector2(along.y, -along.x).normalized;
+        int many = great ? Mathf.CeilToInt(along.magnitude / 1.1f) : 2;
+        for (int n = 0; n < many; n++)
+        {
+            int salt = 1200000 + w * 40009 + k * 97 + n;
+            float u = U(salt, 0, 40), out_ = (great ? 1.5f : 0.4f) + (great ? 9f : 2.8f) * U(salt, 1, 40) * U(salt, 2, 40), clump = RiverNoise.Along(land.seed + 63 + w, gone / (great ? 9f : 2.6f));
+            var p = a + along * U(salt, 3, 40) + faces * out_;
+            float stands = wall.top(a) - land.At(p).ground;
+            if (U(salt, 4, 40) > 0.4f + 0.75f * clump || stands < 0.5f) continue;
+            var here = land.At(p);
+            if (here.Deep > 0.7f || here.level > -100f && here.quick > 0.5f && here.Deep > 0.1f || OnTheWay(p)) continue;
+            Put(p, Mathf.Min(Mathf.Lerp(great ? 0.35f : 0.28f, great ? 3.4f : 1.5f, u * u * u), stands * 0.8f), salt, broken: true);
+        }
+    }
+
+    bool OnTheWay(Vector2 p)
+    {
+        foreach (var still in land.stills)
+            if (still.kind == RiverStill.Kind.Spring && still.Out(p) < 3.5f) return true;
+        return false;
     }
 
     void Round()

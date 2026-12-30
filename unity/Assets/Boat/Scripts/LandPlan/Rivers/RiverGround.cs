@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock
 {
-    public const float FineEvery = 9f, FineBeyond = 5.5f, Off = 60f;
+    public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f;
     static readonly IReadOnlyList<Vector3> None = new List<Vector3>();
     static readonly Color Shingle = new(0.60f, 0.56f, 0.49f), Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
 
@@ -30,7 +30,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         var here = land.At(local);
         if (here.near) rock *= 1f - here.bare;
         if (here.ground - was > 1f) rock *= 0.2f;
-        rock = Mathf.Max(rock, here.face);
+        rock = Mathf.Max(rock, land.Rocky(local, here));
         return here.ground;
     }
 
@@ -135,7 +135,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
                 float turn = Turn(ahead), wide = 2f * middle.half;
                 var at = centre + (from.at + to.at) * 0.5f;
                 areas.Add(new FineArea(at, wide * 0.8f, ahead.magnitude, turn, false, every, true));
-                areas.Add(new FineArea(at, wide + 2f * (FineBeyond + 2.5f * Mathf.Abs(middle.bend)), ahead.magnitude + 5f, turn, true, every));
+                areas.Add(new FineArea(at, wide + 2f * (FineBeyond + 2.5f * Mathf.Abs(middle.bend) + SandBeyond * middle.sand), ahead.magnitude + 5f, turn, true, every));
             }
         }
         foreach (var still in land.stills)

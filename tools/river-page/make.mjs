@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { brought, glsl } from '../walk-page/hlsl.mjs';
+import { turned } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), build = join(here, 'build'), out = join(here, 'out');
 const shaders = join(root, 'unity/Assets/Boat/Scripts/Land/Shaders'), page = (name) => readFileSync(join(here, 'page', name), 'utf8');
@@ -32,7 +33,24 @@ function made() {
   const dll = join(root, 'tools/ashore-bench/build/laid/ashorelaid.dll'), run = (...a) => execFileSync('dotnet', a, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
   run('build', join(root, 'tools/ashore-bench/Laid'), '-c', 'Release', '-o', dirname(dll), '-v', 'q', '--nologo', '-clp:ErrorsOnly');
   console.log(String(run(dll, 'river-page', build)).trim());
+  const heard = join(build, 'sounds');
+  run(dll, 'river-sounds', heard);
+  for (const f of readdirSync(heard).filter((f) => f.endsWith('.wav'))) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(heard, f), '-c:a', 'libmp3lame', '-b:a', '48k', join(heard, f.replace('wav', 'mp3'))]);
   for (const f of readdirSync(build).filter((f) => f.endsWith('.rgba'))) execFileSync('python3', ['-c', Pressed, join(build, f), join(build, f.replace('rgba', 'webp'))]);
+}
+
+const Lived = ['RiverLife:new0,Step,trout,frogs,perches,pools,stands,calls,splashes,croaker,heardAt', 'RiverTrout:new0,home,hides,up,own,size', 'RiverFrog:new0,sits,dives,own', 'RiverLifeShape:Seen', 'RiverPieces+Piece:new0,Empty,at,normal,tint,more,tris', 'RiverHeard:new1,From,points', 'RiverSounding:at,strength'];
+const Handled = ['RiverLife$', 'RiverTrout$', 'RiverFrog$', 'RiverLifeShape$', 'RiverPieces_Piece$', 'RiverHeard$', 'RiverSounding$', 'Vector3$'];
+
+function lived() {
+  const kept = join(build, 'lived.js');
+  if (!process.argv.includes('--page') || !existsSync(kept)) writeFileSync(kept, turned(Lived, join(build, 'lived-whole.js'), Handled));
+  return `const game = (() => {\n${readFileSync(kept, 'utf8').replace(/^export /gm, '')}\nreturn { ${Handled.join(', ')} };\n})();`;
+}
+
+function sounds() {
+  const from = join(build, 'sounds');
+  return `const sounds = ${JSON.stringify(Object.fromEntries(readdirSync(from).filter((f) => f.endsWith('.mp3')).map((f) => [f.slice(0, -4), readFileSync(join(from, f)).toString('base64')])))};`;
 }
 
 export function make() {
@@ -41,7 +59,7 @@ export function make() {
   const said = { water: drawn('RiverWater.shader', [], ['_RIVER_FALL']), falls: drawn('RiverWater.shader', ['_RIVER_FALL'], []), things: drawn('RiverThings.shader', [], []) };
   const text = page('index.html')
     .replace('/*css*/', () => page('page.css'))
-    .replace('/*looks*/', () => `const paint = ${JSON.stringify(said)};\n${page('looks.js')}`)
+    .replace('/*looks*/', () => `const paint = ${JSON.stringify(said)};\n${lived()}\n${sounds()}\n${page('looks.js')}\n${page('alive.js')}`)
     .replace('/*main*/', () => page('main.js'))
     .replace('{told}', () => readFileSync(join(build, 'river.json'), 'utf8'))
     .replace('{river}', () => gzipSync(readFileSync(join(build, 'river.bin')), { level: 9 }).toString('base64'))

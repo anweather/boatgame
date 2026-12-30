@@ -1,12 +1,13 @@
 using UnityEngine;
 
-// A river made to be followed (#1756, -river-to-follow), the half the core holds: all it is drawn by (RiverMade) made on a worker, its plants put with the leaves of their kinds, its falls told to the ear; raising, drawing and standing in it is RiverStep.cs.
+// A river made to be followed (#1756, -river-to-follow), the half the core holds: all it is drawn by (RiverMade) made on a worker, its plants put with the leaves of their kinds, its water told to the ear; raising, drawing and standing in it is RiverStep.cs.
 public sealed partial class RiverRaisingStep : RaisingStep
 {
     public sealed partial class Made
     {
         public RiverLand land;
         public RiverMade river;
+        public RiverLife life;
         public IslandPlantStand.Laid[] stood;
     }
 
@@ -20,8 +21,9 @@ public sealed partial class RiverRaisingStep : RaisingStep
         var g = island.Of<Made>();
         g.land = ground.land;
         g.river = new RiverMade(ground.land, ground.Look(MadeLook.Cliff));
+        g.life = g.river.things.life;
         g.stood = new[] { Stood(false, "downs"), Stood(true, "pines") };
-        foreach (var fall in ground.land.EveryFall) GorgeHeard.Tell(KeyOf(island, fall), new Vector3(fall.at.x + island.plan.centre.x, fall.foot, fall.at.y + island.plan.centre.y));
+        RiverHeard.Tell(GorgeRaisingStep.KeyOf(island), new RiverHeard(ground.land, g.river.things.life), new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
 
         IslandPlantStand.Laid Stood(bool birches, string biome)
         {
@@ -31,6 +33,4 @@ public sealed partial class RiverRaisingStep : RaisingStep
             return IslandPlantStand.Lay(pieces, island.Centre, sheet);
         }
     }
-
-    static long KeyOf(RaisedIsland island, RiverFall fall) => GorgeRaisingStep.KeyOf(island) + 1 + Mathf.RoundToInt(fall.top * 100f);
 }

@@ -56,33 +56,50 @@ public static class ValleyRiver
             more.Add(new RiverSource { at = rim, high = LakeLevel + 0.75f, slope = 0.03f });
         }
         var land = new RiverLand(Seed, before, courses, stills, more, Worked) { seaward = Seaward, sea = sea };
-        var rock = new RiverWall { foot = RockFoot - 3f, top = p => RockTop(p) + 3.2f * RiverNoise.At(Seed + 46, p.x / 13f, p.y / 13f) + 1.6f * RiverNoise.At(Seed + 47, p.x / 4.1f, p.y / 4.1f), hollow = Spring + new Vector2(0f, 14f), hollowWide = 6.5f, hollowHigh = 11f, hollowDeep = 5f, seed = Seed + 50 };
-        foreach (var (e, n) in new[] { (-1f, 1f), (-1f, 0.2f), (-1f, -0.55f), (-0.86f, -0.92f), (-0.5f, -1.02f), (-0.1f, -0.92f), (0.3f, -1.0f), (0.75f, -1.03f), (0.97f, -0.8f), (1.02f, -0.3f), (1f, 0.4f), (1f, 1f) }) rock.line.Add(RockAt + new Vector2(e * RockHalf.x, n * RockHalf.y));
+        var rock = new RiverWall { foot = RockFoot - 3f, hollow = Spring + new Vector2(0f, 14f), hollowWide = 6.5f, hollowHigh = 11f, hollowDeep = 5f, seed = Seed + 50 };
+        foreach (var (e, n) in RockFront) rock.line.Add(RockAt + new Vector2(e * RockHalf.x, n * RockHalf.y));
+        rock.top = p =>
+        {
+            float e = Mathf.Abs(p.x - RockAt.x) / RockHalf.x, own = RockTop(p) + 3.2f * RiverNoise.At(Seed + 46, p.x / 13f, p.y / 13f) + 1.6f * RiverNoise.At(Seed + 47, p.x / 4.1f, p.y / 4.1f);
+            return Mathf.Max(own, land.Base(p + new Vector2(0f, 3f)) + 0.5f) - 6f * RiverNoise.Ease(0.98f, 1.08f, e);
+        };
         land.walls.Add(rock);
         foreach (var course in courses) RiverRules.WithFalls(land, course);
         rock.under = p => land.At(p).ground;
+        (rock.sprayFrom, rock.sprayTo) = (rock.hollow, 9f);
+        foreach (var (at, way, length, high) in new[] { (new Vector2(86f, 236f), Vector2.right, 9f, 1.6f), (new Vector2(160f, 236f), Vector2.right, 10f, 1.8f), (new Vector2(146f, 230f), Vector2.right, 6f, 1.1f), (new Vector2(72f, 238f), Vector2.right, 8f, 2f), (new Vector2(174f, 240f), Vector2.right, 8f, 1.7f) }) RiverCrags.Ledge(land, at, way, -Vector2.up, length, high, Seed + 60 + (int)at.x);
         return land;
     }
 
     static float RockTop(Vector2 p)
     {
-        float u = Mathf.Clamp01(Mathf.Abs(p.x - RockAt.x + 4f) / (RockHalf.x + 6f));
-        return RockFoot + RockHigh * (1f - 0.55f * u * u * u);
+        float u = Mathf.Clamp01(Mathf.Abs(p.x - RockAt.x + 4f) / RockHalf.x), broken = RiverNoise.Hash(Seed + 48, Mathf.FloorToInt((p.x + 3f * RiverNoise.Along(Seed + 49, p.y / 7f)) / 8.5f), 3);
+        return RockFoot + RockHigh * (1f - 0.62f * u * u - 0.2f * broken * RiverNoise.Ease(0.15f, 0.6f, u));
+    }
+
+    static readonly (float e, float n)[] RockFront = { (-1.08f, 0.35f), (-0.94f, 0f), (-0.8f, -0.5f), (-0.66f, -0.6f), (-0.55f, -0.98f), (-0.3f, -1.04f), (-0.06f, -0.92f), (0.18f, -1.0f), (0.42f, -1.06f), (0.56f, -0.78f), (0.7f, -0.7f), (0.82f, -0.25f), (0.96f, 0f), (1.08f, 0.4f) };
+
+    static float Front(float e)
+    {
+        int k = 1;
+        while (k < RockFront.Length - 1 && RockFront[k].e < e) k++;
+        var (a, b) = (RockFront[k - 1], RockFront[k]);
+        return Mathf.Lerp(a.n, b.n, Mathf.Clamp01((e - a.e) / (b.e - a.e)));
     }
 
     static float Seaward(Vector2 p) => p.y < -330f || p.x > 420f ? 0f : RiverNoise.Ease(SeawardFrom - 22f, SeawardFrom + 4f, p.x - p.y);
 
-    static readonly Vector2 RockAt = new(127f, 259f), RockHalf = new(35f, 19f);
+    static readonly Vector2 RockAt = new(127f, 259f), RockHalf = new(58f, 19f);
     public const float RockFoot = 41f, RockHigh = 35f;
 
     static float Worked(Vector2 p, float was)
     {
         var d = p - RockAt;
         if (p.x > 142f && p.x < 172f && p.y > 208f && p.y < 244f) was = Mathf.Lerp(was, Mathf.Min(was, 39.5f + (p.y - 212f) * 0.12f + Mathf.Max(p.x - 162f, 0f) * 0.9f), RiverNoise.Ease(142f, 147f, p.x) * RiverNoise.Ease(208f, 213f, p.y) * RiverNoise.Ease(172f, 166f, p.x));
-        float qx = Mathf.Abs(d.x) - RockHalf.x, qy = Mathf.Abs(d.y) - RockHalf.y;
-        if (qx > 12f || qy > 12f) return was;
-        float outside = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f), up = RiverNoise.Ease(-3.5f, -10f, outside);
-        float around = RockFoot + 3.5f * RiverNoise.Ease(-6f, 14f, d.y), rolls = 1.2f * RiverNoise.At(Seed + 41, p.x / 9f, p.y / 9f);
-        return Mathf.Lerp(was, Mathf.Lerp(Mathf.Min(was, around + 0.8f), RockTop(p) - 1.5f + rolls, up), RiverNoise.Ease(11f, 5f, outside));
+        float e = Mathf.Abs(d.x) / RockHalf.x, outside = Front(d.x / RockHalf.x) * RockHalf.y - d.y;
+        if (e > 1.12f || outside > 12f || d.y > 90f) return was;
+        float foot = Mathf.Min(was, RockFoot + 0.8f), rolls = 1.2f * RiverNoise.At(Seed + 41, p.x / 9f, p.y / 9f), top = Mathf.Max(was, RockTop(p) - 1.5f + rolls - Mathf.Max(-outside - 8f, 0f) * 0.4f);
+        if (e < 0.65f && d.y < 21f) top = RockTop(p) - 1.5f + rolls;
+        return Mathf.Lerp(was, Mathf.Lerp(foot, top, RiverNoise.Ease(3.5f, 10f, -outside - 6.5f * RiverNoise.Ease(9f, 4f, (p - Spring - new Vector2(0f, 14f)).magnitude))), RiverNoise.Ease(1.1f, 0.88f, e) * RiverNoise.Ease(11f, 5f, outside));
     }
 }

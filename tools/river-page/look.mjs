@@ -11,7 +11,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 page.on('console', (m) => m.type() === 'error' && wrong.push(m.text()));
 page.on('pageerror', (e) => wrong.push(String(e)));
 await page.goto(`file://${resolve(here, 'out/river-to-follow.html')}`);
-await page.waitForFunction(() => window.river?.state.drawn > 1 || document.querySelector('#wait')?.textContent.includes('not'), null, { timeout: 90000 });
+await page.waitForFunction(() => window.river?.state?.drawn > 1 || document.querySelector('#wait')?.textContent.includes('not'), null, { timeout: 90000 });
 const places = await page.evaluate(() => window.river?.told.places.length ?? 0), which = /^[\d,]+$/.test(asked) ? asked.split(',').map(Number) : Array.from({ length: places }, (_, k) => k);
 for (const k of which) {
   await page.evaluate((n) => { window.river.stand(window.river.told.places[n]); window.river.state.drawn = 0; }, k);

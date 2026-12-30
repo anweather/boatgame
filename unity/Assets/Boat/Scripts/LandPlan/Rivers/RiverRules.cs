@@ -56,6 +56,7 @@ public static class RiverRules
             var pool = new RiverStill { name = "under a fall", kind = RiverStill.Kind.UnderAFall, at = fall.at + fall.way * (Round(fall) * 0.72f), half = Vector2.one * Round(fall), level = fall.foot, deep = 0.55f + 0.36f * fall.High, shelf = 0.55f, ragged = 0.35f, seed = course.seed + 5 * k + 2 };
             land.stills.Add(pool);
             land.walls.Add(Horseshoe(land, fall, pool, course.seed + 70 + k * 20));
+            RiverCrags.Ledges(land, fall, course.seed + 77 + k * 20);
         }
     }
 
@@ -68,17 +69,21 @@ public static class RiverRules
         var left = new Vector2(-fall.way.y, fall.way.x);
         for (int k = 0; k <= Parts; k++)
         {
-            float turn = (0.5f - k / (float)Parts) * 0.68f;
+            float turn = (0.5f - k / (float)Parts) * 0.58f;
             var way = left * -RiverNoise.Wave(turn) - fall.way * RiverNoise.Wave(turn + 0.25f);
             wall.line.Add(pool.at + way.normalized * (pool.half.x + 0.55f));
         }
+        var wings = RiverCrags.Wings(land, fall, wall, seed);
         wall.top = p =>
         {
             var off = p - fall.at;
-            float aside = Mathf.Abs(off.x * left.x + off.y * left.y), behind = land.At(p + (p - pool.at).normalized * 2.4f).ground;
+            float aside = Mathf.Abs(off.x * left.x + off.y * left.y), behind = Mathf.Min(land.At(p + (p - pool.at).normalized * 3.7f).ground, fall.top + 1.1f);
+            if (wings.On(p, out float ledge)) return ledge;
             return Mathf.Lerp(fall.top - 0.16f, Mathf.Max(behind + 0.12f, fall.foot + 0.2f), RiverNoise.Ease(fall.half * 0.75f, fall.half + 0.9f, aside));
         };
+        wall.footAt = p => wings.On(p, out _) ? land.At(p + wings.Facing(p) * 1.4f).ground - 0.9f : wall.foot;
         wall.under = p => land.At(p).ground;
+        (wall.sprayFrom, wall.sprayTo) = (fall.at + fall.way, 2.5f + 1.7f * fall.High);
         return wall;
     }
 }

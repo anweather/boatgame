@@ -105,8 +105,18 @@ void main() {
   float side = noise(vec2((p.x + p.z) * 0.35, p.y * 0.12)) * 0.6 + noise(vec2((p.x - p.z) * 1.3, p.y * 0.5)) * 0.4;
   vec3 rock = vec3(0.19, 0.18, 0.155) * (0.5 + 0.95 * side);
   float cliff = max(rocky * smoothstep(0.12, 0.42, steep + 0.25 * (side - 0.5)), smoothstep(0.42, 0.56, steep) * (1.0 - kind.w));
+  if (close > 0.0 && cliff > 0.0) {
+    vec2 face = vec2((p.x + p.z) * 0.7, p.y);
+    float bed = noise(vec2(face.x * 0.5, face.y * 2.3 + 0.9 * noise(face * 0.7))), chips = noise(vec2(face.x * 2.1, face.y * 6.0)) * 0.5 + noise(vec2(p.x - p.z, p.y) * 17.0) * 0.5, crack = smoothstep(0.0, 0.05, abs(noise(vec2(face.x * 1.3, face.y * 2.9) + 7.0) - 0.5));
+    rock = mix(rock, rock * (0.62 + 0.7 * bed) * (0.55 + 0.9 * chips) * mix(0.55, 1.0, crack), close);
+    rock = mix(rock, vec3(0.06, 0.1, 0.02) * (0.6 + 0.8 * chips), close * 0.75 * smoothstep(0.45, 0.7, noise(p.xz * 0.8 + p.y) + 0.35 * N.y - 0.2) * kind.w);
+  }
   c = mix(c, rock, cliff);
   vec3 sand = vec3(0.56, 0.46, 0.29) * (0.88 + 0.12 * grain + 0.12 * broad);
+  float reach = p.y + 0.22 * (noise(p.xz * 0.13) - 0.5) + 0.07 * (noise(p.xz * 0.9) - 0.5), wrack = smoothstep(0.05, 0.0, abs(reach - 0.62)) + 0.4 * smoothstep(0.03, 0.0, abs(reach - 0.42));
+  sand *= mix(1.0, 0.52, smoothstep(0.34, 0.12, reach));
+  sand *= 1.0 + 0.1 * close * (noise(vec2(dot(p.xz, vec2(0.8, 0.6)) * 9.0 + 3.0 * noise(p.xz * 0.6), dot(p.xz, vec2(-0.6, 0.8)) * 0.8)) - 0.5) * 2.0;
+  sand = mix(sand, vec3(0.1, 0.075, 0.04), clamp(wrack, 0.0, 1.0) * smoothstep(0.42, 0.66, noise(p.xz * 5.0) * 0.6 + noise(p.xz * 17.0) * 0.4 + 0.25 * (1.0 - close)) * 0.8);
   c = mix(c, sand, sandy * (1.0 - cliff));
   float ragged = (noise(p.xz * 1.3) - 0.5) * 0.45 + (noise(p.xz * 4.7) - 0.5) * 0.25;
   float gravel = smoothstep(0.28, 0.5, kind.x * 2.0 + ragged * step(0.02, kind.x)) * (1.0 - sandy), mud = smoothstep(0.35, 0.6, kind.y + ragged * step(0.02, kind.y)) * (1.0 - gravel * 0.7);
@@ -170,12 +180,14 @@ void main() {
 }`,
   },
   water: {
-    vert: `layout(location=0) in vec3 at; layout(location=1) in vec4 run; layout(location=2) in vec4 more; layout(location=3) in vec2 way;
-uniform mat4 seen; out vec3 p; out vec4 run_; out vec4 more_; out vec2 way_;
-void main() { p = at; run_ = run; more_ = more; way_ = way; gl_Position = seen * vec4(at, 1.0); }`,
+    vert: `layout(location=0) in vec3 at; layout(location=1) in vec4 run; layout(location=2) in vec4 more; layout(location=3) in vec4 way;
+uniform mat4 seen; uniform float clock; uniform float boils; out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_;
+float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
+void main() { p = at; if (boils > 0.5) p.y += clamp(more.x * 4.0, 0.0, 1.0) * more.w * more.w * (0.17 * noise(p.xz * 0.9 + clock * vec2(1.1, -0.7)) + 0.12 * noise(p.xz * 1.89 - clock * 1.7) - 0.08); run_ = run; more_ = more; way_ = way; gl_Position = seen * vec4(p, 1.0); }`,
     frag: (own) => `${Light_}${Handed}\n${own}
-in vec3 p; in vec4 run_; in vec4 more_; in vec2 way_; out vec4 colour;
-void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_); vec4 c = Frag(i); colour = vec4(toned(c.rgb), c.a); }`,
+in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; out vec4 colour;
+void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw; vec4 c = Frag(i); colour = vec4(toned(c.rgb), c.a); }`,
   },
   sea: {
     vert: `uniform mat4 seen; uniform vec3 eye; out vec3 p; void main() { vec2 q = vec2(float(gl_VertexID % 2) * 2.0 - 1.0, float(gl_VertexID / 2) * 2.0 - 1.0) * 5000.0; p = vec3(q.x + eye.x, 0.0, q.y + eye.z); gl_Position = seen * vec4(p, 1.0); }`,

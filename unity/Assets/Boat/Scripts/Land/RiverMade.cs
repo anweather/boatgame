@@ -15,8 +15,8 @@ public sealed class RiverMade
     public RiverMade(RiverLand land, Color rock)
     {
         this.land = land;
-        var pouring = LowWork.Run(() => new RiverWater(land));
         things = new RiverThings(land, rock);
+        var pouring = LowWork.Run(() => new RiverWater(land, things.stones));
         var growing = LowWork.Run(() => RiverGrowth.Grow(land, things));
         LowWork.For(0, Finenesses, k => laid[k] = RiverPieces.Made(things, k));
         (grown, water) = (growing.Result, pouring.Result);
