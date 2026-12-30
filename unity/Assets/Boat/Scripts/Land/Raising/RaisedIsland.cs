@@ -26,6 +26,14 @@ public sealed partial class RaisedIsland
     public int WorkDone => madeSteps.Count + raisedSteps + collided;
     public static int WorkInAll => RaisingStep.ByMake.Length + 2 * RaisingStep.ByRaise.Length;
 
+    public static Mesh SolidMesh(string name, Vector3[] verts, int[] tris)
+    {
+        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        mesh.SetVertices(verts);
+        Indexed(mesh, tris);
+        return mesh;
+    }
+
     public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null, Vector4[] lichens = null)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
@@ -35,12 +43,17 @@ public sealed partial class RaisedIsland
         if (looks != null) mesh.SetUVs(1, looks);
         if (overs != null) mesh.SetUVs(2, overs);
         if (lichens != null) mesh.SetUVs(3, lichens);
+        Indexed(mesh, tris);
+        return mesh;
+    }
+
+    static void Indexed(Mesh mesh, int[] tris)
+    {
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
         mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
         mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick | MeshUpdateFlags.DontRecalculateBounds);
         mesh.subMeshCount = 1;
         mesh.SetSubMesh(0, new SubMeshDescriptor(0, tris.Length, MeshTopology.Triangles), quick);
-        return mesh;
     }
 
     public static MeshRenderer Part(Transform parent, string name, Mesh mesh, Material material)
