@@ -1196,6 +1196,7 @@ IslandMaker/IslandLayout.cs
 IslandMaker/IslandMark.cs
 IslandMaker/IslandPlantsSwitch.cs
 IslandMaker/IslandShape.cs
+IslandMaker/IslandShapeFar.cs
 IslandMaker/IslandShore.cs
 IslandMaker/IslandSizes.cs
 IslandMaker/IslandValleys.cs

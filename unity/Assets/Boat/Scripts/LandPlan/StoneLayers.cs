@@ -94,15 +94,21 @@ public sealed class StoneLayers
 
     public float Level(float x, float y, float z) => y - dipEast * x - dipNorth * z - page.swell * Noise(x / SwellWide, z / SwellWide, SwellSalt + 16 * seed);
 
+    public Vector3 Slants(float x, float z) => new(dipEast * x, dipNorth * z, page.swell * Noise(x / SwellWide, z / SwellWide, SwellSalt + 16 * seed));
+
+    public LayerHere At(float y, in Vector3 slants) => Lying(y - slants.x - slants.y - slants.z);
+
     float Edge(int k) => (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
 
     public LayerHere At(float x, float y, float z) => Lying(Level(x, y, z));
 
-    public LayerHere At(float x, float y, float z, in LayerJoint joint)
+    public LayerHere At(float x, float y, float z, in LayerJoint joint) => At(y, Slants(x, z), joint);
+
+    public LayerHere At(float y, in Vector3 slants, in LayerJoint joint)
     {
-        if (page.steps <= 0f || joint.Cleft) return At(x, y, z);
+        if (page.steps <= 0f || joint.Cleft) return At(y, slants);
         uint own = Hash(joint.i, joint.j, StepSalt);
-        var here = Lying(Level(x, y, z) + page.steps * thick * (Low(own) - 0.5f));
+        var here = Lying(y - slants.x - slants.y - slants.z + page.steps * thick * (Low(own) - 0.5f));
         int pair = here.layer >> 1, lower = 2 * pair;
         if (High(Hash((int)(own >> 24), pair, StepSalt)) >= TwiceHigh) return here;
         float from = Edge(lower), to = Edge(lower + 2), up = here.up + (here.layer == lower ? 0f : Edge(lower + 1) - from), tall = to - from + 1f;
@@ -295,7 +301,9 @@ public sealed class StoneLayers
         return BrowBack * tall / page.brow * near * near;
     }
 
-    public const float GullyApart = 41f, Farthest = 12f;
+    public const float GullyApart = 41f, Farthest = 12f, StandsOut = 0.5f;
+
+    public float StandsBackMost => Farthest + (page.brow > 0f ? BrowBack * (1f + 0.02f / page.brow) : 0f);
 
     public float GullyAt(float x, float z) => Noise(x / GullyApart, z / GullyApart, GullySalt + 16 * seed);
 
