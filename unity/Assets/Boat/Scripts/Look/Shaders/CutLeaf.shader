@@ -133,9 +133,9 @@ Shader "Boat/Cut Leaf"
             return floor(uv.x * 4.0) + 4.0 * floor(uv.y * 2.0) >= _CutAloneFrom;
         }
 
-        half CutEdge(half a, float2 uv, float3 at, float3 view)
+        half CutEdge(half a, float2 uv, float3 fromEye, float3 view)
         {
-            float3 flat = cross(ddx(at), ddy(at));
+            float3 flat = cross(ddx(fromEye), ddy(fromEye));
             float facing = abs(dot(flat, view)) * rsqrt(max(dot(flat, flat), 1e-20));
             return CutAlone(uv) ? a : a - 0.5 * (1.0 - smoothstep(0.2, 0.52, facing));
         }
@@ -145,9 +145,9 @@ Shader "Boat/Cut Leaf"
             return saturate((a - 0.5) / max(fwidth(a), 0.0001) + 0.5);
         }
 
-        void CutHardSeen(float2 uv, float3 at)
+        void CutHardSeen(float2 uv, float3 fromEye)
         {
-            clip(CutEdge(SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv).a, uv, at, normalize(_WorldSpaceCameraPos - at)) - 0.5);
+            clip(CutEdge(SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv).a, uv, fromEye, -normalize(fromEye)) - 0.5);
         }
 
         void CutHard(float2 uv)
@@ -188,6 +188,7 @@ Shader "Boat/Cut Leaf"
                 half3 tint : TEXCOORD3;
                 nointerpolation float2 band : TEXCOORD4;
                 half crown : TEXCOORD5;
+                float3 fromEye : TEXCOORD6;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -195,6 +196,7 @@ Shader "Boat/Cut Leaf"
                 CutCorner c = CutPlaced(input, id);
                 Varyings o;
                 o.positionWS = c.at;
+                o.fromEye = c.at - _WorldSpaceCameraPos;
                 o.positionCS = BentClip(c.at);
                 o.normalWS = c.n;
                 o.cut = float4(c.uv, c.open, c.loose);
@@ -214,7 +216,7 @@ Shader "Boat/Cut Leaf"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float2 uv = CutShivered(input.cut.xy, input.cut.w);
                 half4 leaf = SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv);
-                half a = CutEdge(leaf.a, uv, p, view), cover = CutCover(a);
+                half a = CutEdge(leaf.a, uv, input.fromEye, view), cover = CutCover(a);
                 if (_AlphaToMaskAvailable < 0.5) cover = a >= 0.5 ? 1.0 : 0.0;
                 clip(cover - 0.004);
                 float3 n = normalize(input.normalWS);
@@ -313,7 +315,7 @@ Shader "Boat/Cut Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 nointerpolation float2 band : TEXCOORD1;
-                float3 at : TEXCOORD2;
+                float3 fromEye : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -323,14 +325,14 @@ Shader "Boat/Cut Leaf"
                 o.positionCS = BentClip(c.at);
                 o.uv = c.uv;
                 o.band = c.band;
-                o.at = c.at;
+                o.fromEye = c.at - _WorldSpaceCameraPos;
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                CutHardSeen(input.uv, input.at);
+                CutHardSeen(input.uv, input.fromEye);
                 return 0;
             }
             ENDHLSL
@@ -353,7 +355,7 @@ Shader "Boat/Cut Leaf"
                 float3 normalWS : TEXCOORD0;
                 float2 uv : TEXCOORD1;
                 nointerpolation float2 band : TEXCOORD2;
-                float3 at : TEXCOORD3;
+                float3 fromEye : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -364,14 +366,14 @@ Shader "Boat/Cut Leaf"
                 o.normalWS = c.n;
                 o.uv = c.uv;
                 o.band = c.band;
-                o.at = c.at;
+                o.fromEye = c.at - _WorldSpaceCameraPos;
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                CutHardSeen(input.uv, input.at);
+                CutHardSeen(input.uv, input.fromEye);
                 return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL

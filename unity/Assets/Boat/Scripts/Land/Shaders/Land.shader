@@ -265,19 +265,20 @@ Shader "Boat/Land"
             return Noise(p.zy + 3.0) * w.x + Noise(p.xz + 11.0) * w.y + Noise(p.xy + 23.0) * w.z;
         }
 
-        half3 StoneWorn(half3 rock, float3 p, inout float3 n)
+        half3 StoneWorn(half3 rock, float3 p, float3 fromEye, inout float3 n)
         {
             float3 w = n * n * n * n;
             w /= w.x + w.y + w.z;
-            float broad = StoneNoise(p * 0.9, w), middle = StoneNoise(p * 3.7, w), near = saturate(1.6 - 60.0 * length(fwidth(p)));
+            float broad = StoneNoise(p * 0.9, w), middle = StoneNoise(p * 3.7, w), near = saturate(1.6 - 60.0 * length(fwidth(fromEye)));
             float fine = lerp(0.5, StoneNoise(p * 24.0, w), near), crack = abs(StoneNoise(p * 1.9 + 7.0, w) - 0.5);
             rock *= (0.62 + 0.5 * broad + 0.3 * middle) * (0.8 + 0.4 * fine);
             rock = lerp(rock, rock * half3(1.16, 0.98, 0.76), smoothstep(0.45, 0.75, broad * 0.6 + middle * 0.4));
             rock *= 1.0 - 0.4 * smoothstep(0.03, 0.008, crack) * smoothstep(0.4, 0.6, middle);
             float high = 0.16 * StoneNoise(p * 2.3, w) + 0.05 * StoneNoise(p * 7.0, w) * near;
-            float3 across = ddx(p), up = ddy(p), r1 = cross(up, n), r2 = cross(n, across);
+            float3 across = ddx(fromEye), up = ddy(fromEye), r1 = cross(up, n), r2 = cross(n, across);
             float area = dot(across, r1);
-            n = normalize(abs(area) * n - sign(area) * (ddx(high) * r1 + ddy(high) * r2));
+            float3 bent = abs(area) * n - sign(area) * (ddx(high) * r1 + ddy(high) * r2);
+            n = area != 0.0 ? normalize(bent) : n;
             return rock;
         }
 
@@ -516,7 +517,7 @@ Shader "Boat/Land"
                     patchy = Noise(q * 0.06);
                 }
                 #if defined(GROUND_UNDERFOOT)
-                float floorPixel = max(length(ddx(p)), length(ddy(p))) * 0.7;
+                float floorPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
                 FloorSums floorSums = (FloorSums)0;
                 float floorAway = length(input.fromEye);
                 float2 floorAt = qm;
@@ -691,7 +692,7 @@ Shader "Boat/Land"
                 }
                 float hillside = (1.0 - stone) * (1.0 - water) * smoothstep(1.6, 3.2, p.y) * step(upright, HillFrom);
                 [branch] if (hillside > 0.0 && !allBeach) color = HillWorn(color, q, p.y, n, upright, hillside);
-                [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
+                [branch] if (stone > 0.5) color = StoneWorn(color, float3(qm.x, p.y, qm.y), input.fromEye, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
                 [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
                     p.y)), smoothstep(1.7, 2.6, p.y));
@@ -874,7 +875,7 @@ Shader "Boat/Land"
                 half3 cellGlow = half3(0.0, 0.0, 0.0);
                 float cellSheen = 0.0;
                 half4 cellsHere = ValleyCellsAt(p.xz);
-                float cellPixel = max(fwidth(p.x), fwidth(p.z));
+                float cellPixel = max(fwidth(input.fromEye.x), fwidth(input.fromEye.z));
                 float leadStep = fwidth(ValleyCellsLead(cellsHere));
                 [branch] if (any(cellsHere > 0.0))
                 {

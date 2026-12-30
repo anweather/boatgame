@@ -83,6 +83,7 @@ Shader "Boat/IceDrift"
                 float3 normalWS : TEXCOORD0;
                 float3 trueWS : TEXCOORD1;
                 float4 piece : TEXCOORD2;
+                float3 fromEye : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -91,6 +92,7 @@ Shader "Boat/IceDrift"
                 float sunk;
                 float3 w = IceDrifted(TransformObjectToWorld(input.positionOS.xyz), input.middle, input.look, input.sink, input.ride.x, sunk);
                 o.trueWS = w;
+                o.fromEye = w - _WorldSpaceCameraPos;
                 o.positionCS = TransformWorldToHClip(EarthBent(w));
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.piece = float4(input.look.x, input.look.y, sunk * (0.6 * input.look.x + 1.5) - IceRideOf(input.ride.x), input.ride.y);
@@ -162,7 +164,7 @@ Shader "Boat/IceDrift"
                 float size = input.piece.x, kind = floor(input.piece.y * 0.5), shade = frac(input.piece.y * 0.5) * 2.0;
                 float y = p.y - ICE_SEA_LEVEL + input.piece.z;
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                float3 flat = normalize(cross(ddy(p), ddx(p)));
+                float3 flat = normalize(cross(ddy(input.fromEye), ddx(input.fromEye)));
                 if (dot(flat, view) < 0.0) flat = -flat;
                 float3 smooth = normalize(input.normalWS);
                 float faceted = kind < 0.5 ? 0.3 : kind > 2.5 && kind < 3.5 ? 0.4 : kind > 3.5 ? 0.55 : 0.5;
