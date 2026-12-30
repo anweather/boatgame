@@ -36,7 +36,7 @@ public struct ShipNow
 
 public sealed class AboardAlive : LiveVillage
 {
-    public const float Clear = 0.58f, StepsAside = 2.4f, MostAside = 0.75f, SeenComing = 0.55f, ActsFrom = 9f, ActsMore = 6f, Changes = 0.6f, HipHigh = 0.17f, Afloat = 0.74f, InWater = 0.62f, AlongTheLine = 0.8f, PortInboard = 2.55f, LadderOut = 0.42f, Points = 11f, LooksAfter = 1.6f, BowlFrom = 11.9f, BowlHolds = 7f, BowlPasses = 1.6f, BackUp = 0.98f, BackBehind = 0.33f, Mounts = 1.6f, TurnsRound = 1.2f, StaysWet = 600f, SleepFrom = 21.5f, StaysAwake = 0.2f;
+    public const float Clear = 0.58f, StepsAside = 2.4f, MostAside = 0.75f, SeenComing = 0.55f, ActsFrom = 9f, ActsMore = 6f, Changes = 0.6f, HipHigh = 0.17f, Afloat = 0.74f, InWater = 0.62f, StepsDownIn = 2f, AlongTheLine = 0.8f, PortInboard = 2.55f, LadderOut = 0.42f, Points = 11f, LooksAfter = 1.6f, BowlFrom = 11.9f, BowlHolds = 7f, BowlPasses = 1.6f, BackUp = 0.98f, BackBehind = 0.33f, Mounts = 1.6f, TurnsRound = 1.2f, StaysWet = 600f, SleepFrom = 21.5f, StaysAwake = 0.2f;
 
     static readonly string[] waits = { "arms round the knees", "leaning back" }, waitsOld = { "hands in the lap", "chin in hand", "hands on the knees" }, ashore = { "listening", "shading the eyes", "hands on the hips", "listening" }, onSand = { "arms round the knees", "leaning back" };
 
@@ -186,9 +186,11 @@ public sealed class AboardAlive : LiveVillage
         var way = g.down[who];
         float pace = PeopleCarried.Pace(who), gone = Mathf.Max(0f, (float)(world - c.Of(who).at) * pace);
         var at = DeckWays.Along(way, gone, out _);
-        at.y = g.height(new Vector2(at.x, at.z)) is > -50f and var ground ? ground : at.y;
+        if (g.height(new Vector2(at.x, at.z)) is > -50f and var ground) at.y = ground + StoodOver(way[0], g) * (1f - PersonTurns.Soft(gone / StepsDownIn));
         return Walk(who, at, DeckWays.Heads(way, gone, 0.7f), gone, Going(who, c), pace);
     }
+
+    static float StoodOver(Vector3 from, CarryGround g) => g.height(new Vector2(from.x, from.z)) is > -50f and var ground ? from.y - ground : 0f;
 
     LiveNow WaitsAshore(int who, PeopleCarried c, CarryGround g, double world)
     {
