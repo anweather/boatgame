@@ -6,3 +6,6 @@ Judged yes since the brief was written; take them in after the six, in this orde
 9. `origin/stack/three-cities-on-today`: the cave's first sight, shared goods and bells, the rope saved. Start files for the city above the clouds, in the cave and under the sea too, if they start there.
 The brooks are in `feature/1756-one-kind-of-stream` (merged there at 22:47).
 Two people's worlds must be alike: say in read me.txt that friends start the same file.
+
+10. (23:25) `origin/feature/1782-the-sea-lion` (`-sea-lion`, with `-animals-ashore`), judged yes. **It and the three cities (9) both raise the network's number to 17**, each for messages of its own: together it must be 18, and no two messages may share a number.
+`origin/feature/1770-old-land` and `origin/feature/1756-one-kind-of-stream` have newer pushes since the brief (23:05, 23:07): take the newest.
