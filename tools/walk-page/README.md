@@ -241,7 +241,7 @@ those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept
 `page/clouds.js` is the game's own sky and clouds, marched live; how it is made and what it costs: `docs/research/looks/clouds-in-the-browser/README.md`.
 
 ```sh
-node tools/walk-page/clouds.mjs            # after a sky shader changes (`shaders` alone: 2 s); needs what the sky bench needs
+node tools/walk-page/clouds.mjs            # after a shader the clouds read changes (followed by its `#include` lines; the test says when; `shaders` alone: 3 s, the light 2 min); needs what the sky bench needs
 node --test tools/walk-page/clouds.test.mjs
 node tools/walk-page/cloud-page.mjs look out-folder "sunset=hour=17.5,weather=whole,yaw=262"   # pictures of the platform's page; make lays it, publish puts it on pages/clouds
 ```

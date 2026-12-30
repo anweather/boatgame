@@ -11,7 +11,7 @@ import { Named, kindWritten, kindsOf, partsOf } from './cloudkinds.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), scripts = join(root, 'unity/Assets/Boat/Scripts'), sky = join(scripts, 'Sky/Shaders'), bench = join(root, 'tools/sky-bench');
 export const kept = join(here, 'page/clouds');
-const Read = [sky, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(scripts, 'Light/Shaders'), join(bench, 'include')];
+const included = join(bench, 'include');
 
 export const Programs = [
   ...kindsOf().map((kind) => [kind.name, 'cloudpasses.shader', 1, partsOf(kind), kind]),
@@ -37,13 +37,29 @@ export const Moons = { full: 0.02, none: 0.5 };
 const Seed = 1, World = 1000, Eye = 2250, Place = [60000, 0];
 export const Hours = [...new Set([...Array.from({ length: 97 }, (_, i) => i / 4), ...[5, 17].flatMap((h) => Array.from({ length: 41 }, (_, i) => h + i * 0.05))].map((h) => Math.round(h * 100) / 100))].filter((h) => h < 24).sort((a, b) => a - b);
 
-const filesUnder = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? filesUnder(join(folder, f.name)) : /\.(hlsl|shader)$/.test(f.name) ? [join(folder, f.name)] : [])).sort();
+const asText = (file) => readFileSync(file, 'utf8');
+const shaderText = (folder, file, read = asText) => (file === 'cloudpasses.shader' ? read(join(folder, 'CloudPass.shader')).replace(/HLSLPROGRAM[\s\S]*?ENDHLSL/g, '') + read(join(here, file)) : read(join(folder, file)));
+const Included = /^[ \t]*#[ \t]*include[ \t]+["<]([^">]+)[">]/gm;
 
-export function sources() {
-  const sum = createHash('sha256').update(JSON.stringify(Programs));
-  sum.update(readFileSync(join(here, 'cloudkinds.mjs')));
-  sum.update(readFileSync(join(here, 'cloudpasses.shader')));
-  for (const f of Read.flatMap(filesUnder)) sum.update(f.slice(root.length)).update(readFileSync(f));
+function follow(text, from, read, found) {
+  for (const [, name] of text.matchAll(Included)) {
+    const file = [from, included, sky].map((folder) => join(folder, name)).find((f) => existsSync(f));
+    if (!file) throw new Error(`no file ${name}, asked for from ${from}`);
+    if (found.has(file)) continue;
+    found.set(file, read(file));
+    follow(found.get(file), dirname(file), read, found);
+  }
+  return found;
+}
+
+export function sources(read = asText) {
+  const sum = createHash('sha256').update(JSON.stringify(Programs)).update(read(join(here, 'cloudkinds.mjs'))), found = new Map();
+  for (const [name, file, index] of Programs) {
+    const { text } = passProgram(shaderText(sky, file, read), index);
+    sum.update(name).update(text);
+    follow(text, sky, read, found);
+  }
+  for (const [file, text] of [...found].sort(([a], [b]) => (a < b ? -1 : 1))) sum.update(file.slice(root.length).replaceAll('\\', '/')).update(text);
   return sum.digest('hex').slice(0, 24);
 }
 
@@ -73,8 +89,6 @@ export function shortened(text) {
     .replace(/ ?([=+\-*/<>?:,(){};&|]) ?(?!\n)/g, (w, c) => ('+-'.includes(c) ? w : c))
     .replace(/;\n/g, ';').replace(/\{\n/g, '{').replace(/\n\}/g, '}').replace(/\}\n(?!#)/g, '}');
 }
-
-const shaderText = (folder, file) => (file === 'cloudpasses.shader' ? readFileSync(join(folder, 'CloudPass.shader'), 'utf8').replace(/HLSLPROGRAM[\s\S]*?ENDHLSL/g, '') + readFileSync(join(here, file), 'utf8') : readFileSync(join(folder, file), 'utf8'));
 
 async function sideBySide(commands, env) {
   const left = [...commands];
