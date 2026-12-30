@@ -89,6 +89,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
 | `work/reviews/stack-of-the-evening/` | Eight branches of 29 December tried as one before the one build (brief 545): what got in what's way and how it was mended, one start line, a walk of fifteen minutes |
+| `work/reviews/two-in-everything-new/` | Two friends in everything built since 26 December (brief 571): thing by thing what both see alike, ten mends, and twenty minutes for two people to try |
 | `research/marks-to-plant/` | Leading marks a crew carries and plants (#1782, brief 539): what is built behind `-leading-marks`, how many reefs lie near home, how wide their gaps are, whether a raft that misses the line touches |
 | `research/challenges-for-two/` | Fifteen small challenges for two friends built and played by script (#1782, brief 527): the seven kept, where each stands and what it gives, why the eight went, thirty ideas; tried on a page (`tools/challenges-page/`) |
 | `research/the-sea-lion/` | The sea lion that lies on a raft's oars, in the game behind `-sea-lion` (#1782, brief 548): what a crew meets, its pictures at noon and dusk beside real ones, what is not tried |

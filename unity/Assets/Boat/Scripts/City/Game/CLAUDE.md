@@ -116,7 +116,7 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   keeper of the loose things when it is eaten (`Eaten`).
 - **The signs:** hens under a house (`RainSoon`), goats down by day (`WindSoon`), the dog at the dock's end (`SailsWatched`). They must stay true: nothing else
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
-- **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
+- **Sent:** what he is to fetch (`Fetching`: the thing, where it lies, who threw it from where), a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
   Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
 - **In every world** (#1784; `docs/research/every-world-starts/`): the village was drawn on world 1's shore. A place on the dock is `HomePosts.AlongTheDock`, a person's is `HomePosts.At(plan, post)` (up the beach
   when it is under water), a building in the sea is moved (`HomeVillage.Ashore`), and what goes with it asks `HomePosts.MovedBy`: never `site.At(u, v)` alone near the shore. Any animal may be null: what cannot be made is left out alone

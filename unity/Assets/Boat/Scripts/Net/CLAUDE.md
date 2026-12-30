@@ -114,6 +114,7 @@ GameObjects, one player hosting.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`BoatAfloat.SetUpBody`).
 
+- **What a build was made from** is said after the number (`NetVersion.KeptIn`, a file `Editor/BuiltFromKept` writes into the build from git's names for the scripts and kept files): another copy of the same version has other land and is refused in words. The Editor says nothing and is let in.
 - **The network's own number** (`NetNumber.Speaks`): sent and compared beside the version, since two builds of one version can say different things. A changed RPC,
   `NetworkVariable` or `NetworkList` fails `NetVersionTests` until the number is raised. Leave Netcode's `ProtocolVersion` alone: it refuses before a word can be said.
 - **When the line breaks one is player 0, which was the host:** whoever keeps things by a player's number calls its `Becomes(was, now)` as `Shared.Me` changes (`WingKeeping`, `RopeKeeping`, `ChairKeeping`).

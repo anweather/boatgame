@@ -50,16 +50,7 @@ public sealed class CastleBridgesInPlay : MonoBehaviour
         LetsGo(Me);
     }
 
-    public IReadOnlyList<CastleAlive.Shut> ShutToday(double world, float seconds)
-    {
-        var all = new List<CastleAlive.Shut>();
-        foreach (var s in rule.Shuts())
-        {
-            float to = double.IsPositiveInfinity(s.to) ? float.PositiveInfinity : seconds + (float)(s.to - world);
-            if (to > 0f) all.Add(new CastleAlive.Shut(s.gate, seconds + (float)(s.from - world), Mathf.Min(to, 1e6f)));
-        }
-        return all;
-    }
+    public IReadOnlyList<CastleAlive.Shut> ShutToday(double world, float seconds) => CastleGates.ShutToday(rule.Shuts(), world, seconds);
 
     void Update()
     {
