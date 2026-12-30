@@ -1,0 +1,141 @@
+THE SECOND PLAY BUILD, 30 DECEMBER
+
+Everything of the first one, and what was finished in the night after it.
+
+THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
+the C key), all of you, and the sea goes by in minutes.
+
+
+LOOK AT THESE THREE FIRST
+
+  1. THE VALLEY ISLAND (start 4). It was a lawn between bare walls. Now there
+     are groves, reeds and deer tracks on its floor, green ledges on its walls,
+     a blue lake and a soft beach. Walk up the river from the beach.
+  2. THE FIRST EVENING AT HOME (start 1, better with a friend). Once it is dark,
+     stay near the boatbuilders' hut and listen. We say no more. It works alone
+     too.
+  3. THE HILLS OF THE ORDINARY ISLANDS (start 1, then Esc, Debug, "Sail to the
+     nearest worn island"). Climb to the view. There are crags at the top,
+     bays below and a path worth walking.
+
+
+HOW TO START
+
+Double-click one of these. Each keeps its own saved game in a folder beside
+it, so nothing here touches the saved game you already have.
+
+  1 The whole game            From the beginning, on the small island, with
+                              everything on. Start it again and it goes on
+                              where you stopped.
+  2 The castle town           Aboard the ship in the bay, 300 m off the quay,
+                              in the morning.
+  3 The castle island         Aboard the ship before the red gate in the sea.
+  4 The Valley Island river   Aboard the ship before the river's mouth.
+  5 The city above the clouds
+  6 The city in the cave
+  7 The city under the sea
+
+2 to 7 begin afresh each time. 5, 6 and 7 are there only if their city's files
+were laid beside the game.
+
+The first start is the slow one: islands are being made and kept for next time.
+Give it a few minutes before you think it has frozen.
+
+From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
+to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
+island". You need this for the castle island, which lies 72 km from home.
+
+WITH A FRIEND: both need this very build, the same copy. If your friend started
+another number than you, the game says so and has a button to start again like
+yours. "for two people.txt" has twenty minutes to play together, step by step.
+
+A SAVED GAME OF THE FIRST PLAY BUILD: the hills and the shores have changed
+since. Begin a new game here rather than carry the old one over.
+
+
+WHAT IS NEW SINCE THE FIRST PLAY BUILD
+
+  - The Valley Island is one place now: things grow where they would, the walls
+    are green, the lake is blue. Fire burns on the ground you walk on.
+  - Older, softer hills on the ordinary islands, with crags, lakes in the
+    valleys, and bays with beaches between headlands. The island of the great
+    stone pillars stays as it was, because it was one of the best.
+  - A first evening at home with something to do in the dark.
+  - The open sea is less empty: rocks, seals, gulls where the fish are, and now
+    and then a mast standing out of the water. They are always in the same
+    place, so you can learn your way by them.
+  - The people in the towns that still looked like pegs are people now: above
+    the clouds, in the cave, round the ships. The nearest blink, and move their
+    mouths when they talk. They have something under their hammers, and put
+    cloaks on in the rain.
+  - Woods and meadows get dark with the sky in the evening. They used to stay
+    green under a violet sky.
+  - One of the great cities has much more in it: old thickets with ropes and
+    lamps tied to them, washing between the houses, a gate at the quay. The road
+    over the bird cliff lies on the land and no longer in a trench.
+  - An island you come near stands there sooner, and the game takes less memory
+    as it starts.
+  - Ten things that went wrong between two friends are mended. A coconut you
+    throw on a far hill lands on the hill, and one dog fetches it, not two.
+  - The castle town's walls are stone again. Some were bright pink.
+
+
+STILL WORTH TRYING FROM THE FIRST ONE
+
+  1. Throw a coconut to a friend, and back. Close an empty hand to catch.
+     Hold the button longer to throw farther, tap it to put the thing down.
+     Alone: Debug, "Between two: to where things are thrown", and try the hoop.
+  2. Castle town: land at the quay, walk up through the market to the castle,
+     and look at the bookcases in the library closely.
+  3. Castle town: stand inside a gate, take hold of the bars and turn them.
+     The drawbridge goes up. See who has to wait.
+  4. Castle island: from the landing up through the village to the top floor of
+     the castle. Then stay for the lanterns at dusk.
+  5. Leave the raft on the sand of another island and walk off. On some days
+     you come back to a sea lion asleep on your oars. One of you runs, the
+     other takes an oar.
+  6. Home: carry the glowing coal to the cold beacon, handing it to each other
+     before it burns. Debug, "Between two: to the coal", puts you there.
+  7. Home: carry the pole with the red top along the beach, plant it, plant the
+     white stone in front of it, and sail in with one over the other.
+
+
+WHAT IS NOT RIGHT YET
+
+  - Nobody has seen this build either. Each part was looked at by itself, most
+    of them only in pictures. Expect something odd in the first minutes, and
+    tell us what you were doing.
+  - It may run slower than the first one, most of all in the Valley Island's
+    meadow, in a jungle with high cliffs, and in a market with many people.
+  - Behind the crag on the Valley Island is a dark gap a metre or two wide. You
+    could get stuck in it.
+  - The rocks at sea all look much alike, low and dark. Better ones are coming.
+  - By night, on your feet, you can still go eight minutes at sea without
+    seeing anything.
+  - On the first evening the night may be too short for you to finish. Nothing
+    is lost if it is.
+  - One great city's headland is plainer than it will be.
+  - On worn islands a flat grey sheet of rock may lie on the grass, a log step
+    may stand in the view, and valley floors may look like steps from above.
+  - The castle town's horses, cows, pigs and cats stand still.
+  - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
+    the next.
+
+
+IF SOMETHING BREAKS
+
+Each folder "save ..." has a file walk.log in it. Send that, and say which
+number you started.
+
+
+SIX QUESTIONS, FOR AFTER YOUR FIRST HOUR IN THE WHOLE GAME (1)
+
+  1. On the beach: was there a moment when you did not know what to do next?
+  2. As the mast broke: did you think it was your fault?
+  3. On the dock: did anybody notice you, and what did you believe you were
+     meant to do?
+  4. When it got dark in the village: what did you do, and was it fun?
+  5. On the way to the other island: how long did it feel, and did you know
+     where you were going?
+  6. When you stopped: what would you have done next, and would you have wanted
+     a friend there?

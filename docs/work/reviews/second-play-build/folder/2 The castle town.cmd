@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+if not exist "save castle town" mkdir "save castle town"
+start "" "%~dp0Boat.exe" -new-game -start-hour 8.5 -castle-town-start -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clear-evening -no-stripes -woods-at-dusk -first-evening -sea-on-the-way -save-folder "%~dp0save castle town" -logFile "%~dp0save castle town\walk.log"
