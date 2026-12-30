@@ -6,3 +6,9 @@
 ## 30 December, 05:05: take in develop
 
 `develop` is now 2fe52305d: the new ground's looks (#1794, #1821), seen in all seven cities. Merge it into your branch. Tried just now against your push of 04:33: one conflict, in `core/Tests.Integration.Islands/CityGroundTests.cs`; keep both sides' tests. Run the city and island tests after it. The hour does not move: READY by 12:00.
+
+## 30 December, 05:30: the valley's last tenth, yes; the kept files, not yet
+
+- Take in `origin/feature/1770-valley-last-tenth` (READY 04:59): it closes the clefts in which a player was stuck and takes the boulder off the fall. Its rock's look is worked on again (585): do not wait for it. In the read me the Valley Island's line says the rock is not final.
+- Do **not** take `perf/kept-on-disk`: 586 joins it with the other speed pieces, for a later build.
+- `bugfix/village-in-every-world` (574) is not READY; if it is by 10:00, take it in.
