@@ -157,6 +157,7 @@ public partial class Sailor
         float nextGround = Ground(next, look, out _, out float nextCeiling);
         bool dived = Under > 0.05f;
         bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
+        walled |= Swimming && !dived && step.sqrMagnitude > 1e-8f && OwnSwim.Stops(Numbers, Walled(at + Vector3.up * standHeight, step, AfootRound), Ground(next + step.normalized * OwnSwim.PastTheFace, look), water);
         walled |= !Swimming && !dived && !GroundUnder.Fits(nextGround, at.y, nextCeiling, overHead);
         bool ontoIt = !walled && OwnWalk.LowThing(Numbers, own, step, ground, nextGround) && OwnWalk.Level(Numbers, ground, Ground(next + step.normalized * OwnWalk.FootLong, look));
         if (ontoIt) EaseTheView();

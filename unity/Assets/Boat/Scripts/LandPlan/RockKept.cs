@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 public sealed class RockWorked
 {
     public bool[] bare, hollow, left;
-    public int[] filled, opened, fallen;
+    public int[] filled, opened, fallen, choked;
     public bool shut;
-    public float[] fills;
+    public float[] fills, chokes;
     public int[] fellAt;
     public uint[] fell;
     public int[] blockAt;
@@ -19,7 +19,7 @@ public sealed class RockWorked
 
 public static class RockKept
 {
-    public const int Version = 3;
+    public const int Version = 4;
     public const long MostBytes = 200L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
@@ -195,10 +195,12 @@ public static class RockKept
         w.Put(rock.opened);
         w.Put(rock.fallen);
         w.Write(rock.shut);
+        w.Put(rock.choked);
+        w.Put(rock.chokes);
     }
 
     public static RockWorked TakeWorked(this BinaryReader r) => new()
     {
-        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(),
+        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(), choked = r.Take<int>(), chokes = r.Take<float>(),
     };
 }

@@ -90,6 +90,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
+- **Nobody is held by the rock** (brief 601): once worked out, `BrokenCliffs` walks its own metre cubes, every floor one over another (`BrokenCliffsChoked`, `HollowsChoked`), and
+  heaps fallen stone against the lowest lip of whatever one could drop into and not leave (`ChokedClefts`, kept with the rock: `RockKept` version 4). A cleft under a metre wide is finer than it
+  sees. After a change to the rock's rules: `dotnet run --project core/Experiments/NoPlaceHolds -c Release -- ask 1/home`, and the slow set `core/Tests.Integration.Holds`.
 - **The hole's edge shut** (#1770, on worn land): `BrokenCliffs` given `shut` opens squares as far as the rock is truly cut, fallen or let go (`BrokenCliffsOpened`), but at a cliff's foot holds the rock up to the ground instead (`FootRims`; opened there it is a trench in the lawn), paints what lies flush with the old ground as ground (`RimTurf.LieOnTheOldGround`), takes only real cliffs, and is drawn coarser from nearer (`CliffChunks.WornWithin`). **Gotcha:** a look straight down cannot see a bank left undrawn under the turf's edge:
   ask `core/Islands/EdgesWhole` (`WornGorgeWholeTests`). Today's land has such banks still.
 - **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is

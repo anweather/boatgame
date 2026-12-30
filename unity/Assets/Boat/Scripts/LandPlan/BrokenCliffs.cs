@@ -215,6 +215,8 @@ public sealed partial class BrokenCliffs
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
         if (shut) OpenWhereFallen();
         columns = new RockCubes(this);
+        ChokeClefts();
+        columns = new RockCubes(this);
     }
 
     void OpenNear(float[] near, int q)
@@ -253,6 +255,7 @@ public sealed partial class BrokenCliffs
         TakeBlocks(from);
         if (keeps != null) Again(keeps, from.bare, from.hollow);
         HeapsKept(from);
+        if (from.choked is { Length: > 0 }) chokes = new ChokedClefts(from.choked, from.chokes);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
         columns = new RockCubes(this);
     }
@@ -272,7 +275,7 @@ public sealed partial class BrokenCliffs
 
     public RockWorked Worked()
     {
-        var all = new RockWorked { shut = shut, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
+        var all = new RockWorked { shut = shut, choked = chokes?.at, chokes = chokes?.high, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
@@ -1043,7 +1046,7 @@ public sealed partial class BrokenCliffs
         return h + Mathf.Clamp01(over * 1.3f) * clear * on.up;
     }
 
-    float Heaped(float x, float z) => Mathf.Max(fallen.At(x, z), Laid(x, z));
+    float Heaped(float x, float z) => chokes == null ? Mathf.Max(fallen.At(x, z), Laid(x, z)) : Mathf.Max(chokes.At(x, z), Mathf.Max(fallen.At(x, z), Laid(x, z)));
 
     public bool Grown(float x, float z) => !scars.Heaped(x, z) && Noise(x / 31f, z / 31f, 8) + 0.35f * Noise(x / 7f, z / 7f, 10) > 0.05f;
 

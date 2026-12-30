@@ -1519,6 +1519,7 @@ LandPlan/CavePlan.cs
 LandPlan/CaveWalk.cs
 LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
+LandPlan/ChokedClefts.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
 LandPlan/CliffCollapse.cs
@@ -1669,6 +1670,7 @@ LandPlan/Hollow/RiverRun.cs
 LandPlan/Hollow/WaysHeard.cs
 LandPlan/Hollow/WaysHere.cs
 LandPlan/Hollow/WornPassage.cs
+LandPlan/HollowsChoked.cs
 LandPlan/HomeCave.cs
 LandPlan/HomeFall.cs
 LandPlan/HomeFallShape.cs
@@ -2264,7 +2266,6 @@ Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
 Sky/ClothHung.cs
-Sky/CloudsAtOnce.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
 Sky/CloudLid.cs
@@ -2274,6 +2275,7 @@ Sky/CloudPour.cs
 Sky/CloudRim.cs
 Sky/CloudSea.cs
 Sky/CloudWilds.cs
+Sky/CloudsAtOnce.cs
 Sky/CloudsBeforeLand.cs
 Sky/CloudsSpread.cs
 Sky/DarkNights.cs
