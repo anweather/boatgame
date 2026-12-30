@@ -27,6 +27,15 @@ public sealed partial class LandShownStep : RaisingStep
 
         public int Count => squares.Count;
 
+        public IEnumerable<Mesh> Shapes
+        {
+            get
+            {
+                foreach (var s in squares)
+                    foreach (var mesh in s.meshes) yield return mesh;
+            }
+        }
+
         public void Add(LandLevels of, MeshRenderer drawn, Mesh[] meshes, IJoinedDrawn joined = null, int[] pieces = null, bool castsFar = false)
         {
             squares.Add(new Square { of = of, drawn = drawn, filter = drawn.GetComponent<MeshFilter>(), meshes = meshes, joined = joined, pieces = pieces, casts = drawn.shadowCastingMode != ShadowCastingMode.Off, castsFar = castsFar });
@@ -99,6 +108,8 @@ public sealed partial class LandShownStep : RaisingStep
             if (island.shown && island.Of<Made>().hills?.near is { } ground && seen.All(ground, eye - island.Centre, reach)) return true;
         return false;
     }
+
+    public override IEnumerable<Mesh> DrawnApart(RaisedIsland island) => island.Of<Made>().Shapes;
 
     public override void Draw(RaisedIsland island, Camera eye)
     {

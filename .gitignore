@@ -48,3 +48,8 @@ tools/deep-bench/build/
 
 # made cities (tools/cities/make-city.mjs)
 tools/cities/build/
+
+# the weigher of a start
+tools/start-weight/build/
+tools/start-weight/bin/
+tools/start-weight/obj/

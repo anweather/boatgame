@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // The forest island's waterfall and stream (B151): the sheet of water leaving the step's lip and falling into its pool, the pool's still water with the white water where the fall strikes it, the stream's water in its bed from the spring to the cove, and the spray and mist thrown up from the pool, in which a low sun behind the eye makes a rainbow; all laid from the island's plan (TallLand), drawn on the world's clock.
@@ -6,6 +7,8 @@ public sealed partial class WaterfallStep : RaisingStep
     public sealed partial class Made
     {
         public Mesh sheet, pool, stream, mist;
+
+        public Mesh[] Every => new[] { sheet, pool, stream, mist, wall, wallFar, green, steps, bed };
     }
 
     static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind");
@@ -41,6 +44,8 @@ public sealed partial class WaterfallStep : RaisingStep
         g.mist = g.shape.mist.ToMesh("Waterfall mist");
     }
 
+    public override IEnumerable<Mesh> DrawnApart(RaisedIsland island) => island.Of<Made>().Every;
+
     public override void EveryFrame(Islands islands) => Shader.SetGlobalFloat(ClockId, (float)(GameClock.Now % 3600.0));
 
     public override void Draw(RaisedIsland island, Camera eye)
@@ -62,8 +67,7 @@ public sealed partial class WaterfallStep : RaisingStep
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist, g.wall, g.wallFar, g.green, g.steps, g.bed })
-            RaisedIsland.Destroy(mesh);
+        foreach (var mesh in g.Every) RaisedIsland.Destroy(mesh);
         g.sheet = g.pool = g.stream = g.mist = g.wall = g.wallFar = g.green = g.steps = g.bed = null;
     }
 }

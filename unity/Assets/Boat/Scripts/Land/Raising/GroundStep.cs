@@ -47,6 +47,7 @@ public sealed partial class GroundStep : RaisingStep
     {
         Pack(island, g);
         g.drawn = Drawn(island, g);
+        if (g.drawn != null) g.tris = null;
     }
 
     static void Pack(RaisedIsland island, Made g)
@@ -286,6 +287,7 @@ public sealed partial class GroundStep : RaisingStep
         island.verts = island.normals = null;
         island.colors = null;
         island.looks = island.overs = null;
+        g.bare = null;
         g.tris = null;
     }
 

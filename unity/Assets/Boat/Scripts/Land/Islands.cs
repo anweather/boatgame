@@ -600,13 +600,19 @@ public partial class Islands : MonoBehaviour
         foreach (var s in RaisingStep.ByRaise)
             foreach (var mesh in s.Solids(b))
                 if (mesh != null) solids.Add(mesh);
-        var letting = new MeshCopies.Letting(b.root.transform, solids);
+        var letting = new MeshCopies.Letting(b.root.transform, solids, DrawnApart(b));
         while (true)
         {
             letting.Step(LetGoMsAFrame);
             if (letting.Done) break;
             yield return null;
         }
+    }
+
+    static IEnumerable<Mesh> DrawnApart(RaisedIsland b)
+    {
+        foreach (var s in RaisingStep.ByRaise)
+            foreach (var mesh in s.DrawnApart(b)) yield return mesh;
     }
 
     public void Keep(RaisedIsland b, IslandLods l)
