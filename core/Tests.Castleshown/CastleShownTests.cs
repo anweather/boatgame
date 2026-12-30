@@ -71,7 +71,7 @@ public class CastleShownTests
     {
         var pieces = new CastlePieces(isle);
         TestContext.Out?.WriteLine($"{pieces.pieces.Count} pieces");
-        Assert.Less(pieces.pieces.Count, 80);
+        Assert.Less(pieces.pieces.Count, 120);
         Assert.AreEqual(isle.built.Sum(b => b.shape.tris.Count), pieces.pieces.Sum(p => p.tris.Count), "nothing lost");
         Assert.AreEqual(isle.waters.Sum(b => b.shape.tris.Count), pieces.waters.Sum(p => p.tris.Count));
         Assert.IsTrue(pieces.pieces.Any(p => p.solid));
@@ -110,8 +110,12 @@ public class CastleShownTests
         var treads = new CastleTreads(isle, new CastleSpared(isle));
         TestContext.Out?.WriteLine($"{treads.pieces.Count} pieces of trodden ground, {treads.pieces.Sum(p => p.tris.Count) / 3000} thousand triangles");
         Assert.Less(treads.pieces.Sum(p => p.tris.Count) / 3, 160000);
-        foreach (var p in treads.pieces)
-            for (int k = 0; k < p.at.Count; k += 50) Assert.AreEqual(isle.land.Height(new Vector2(p.at[k].x, p.at[k].z)) + CastleTreads.Over, p.at[k].y, 0.001f);
+        foreach (var p in treads.pieces.Where(p => !p.held))
+            for (int k = 0; k < p.at.Count; k += 50)
+            {
+                var at = new Vector2(p.at[k].x, p.at[k].z);
+                if (isle.land.waters.OffCrossing(at) > 10f) Assert.AreEqual(isle.land.Height(at) + CastleTreads.Over, p.at[k].y, 0.001f);
+            }
         var first = treads.pieces[0];
         for (int k = 0; k < 300; k += 3)
         {
@@ -220,6 +224,27 @@ public class CastleShownTests
                 Assert.IsTrue(ways.Any(u => u.x > 0f) && ways.Any(u => u.x < 0f), $"cloth of {piece.name} at {piece.at[piece.tris[cloth.First() * 3]]}");
             }
         Assert.Greater(banners, 2);
+    }
+
+    [Test]
+    public void NoLooseRockOfTheGamesReachesIntoAWay()
+    {
+        var world = new IslandWorld();
+        world.StandBeside(new CastleIslesHanded(world));
+        var plan = world.Spires(1).Single();
+        int n = IslandPlan.PointsOf(CastleIsleRock.Half, CastleLand.Step, out float step);
+        var heights = new float[n * n];
+        System.Threading.Tasks.Parallel.For(0, heights.Length, k => heights[k] = plan.made.Shape(new Vector2(k % n * step - CastleIsleRock.Half, k / n * step - CastleIsleRock.Half), out _, out _, out _));
+        var rocks = IslandRocks.Build(world.Options, plan, heights, n, step, new List<Vector2>(), Vector2.up);
+        var wrong = new List<string>();
+        for (int k = 0; k < rocks.verts.Length; k++)
+        {
+            var p = new Vector2(rocks.verts[k].x, rocks.verts[k].z);
+            foreach (var w in isle.land.plan.ways)
+                if (w.Off(p, out float at) is var off && off < w.half && rocks.verts[k].y > w.HighAt(at) - 0.05f) wrong.Add($"{w.name} at {at:0}: a rock's corner {off:0.0} m from its middle, {rocks.verts[k].y - w.HighAt(at):0.0} over it");
+        }
+        TestContext.Out?.WriteLine($"{rocks.rocks.Count} rocks");
+        Assert.IsEmpty(wrong, $"{wrong.Count}\n" + string.Join("\n", wrong.Take(12)));
     }
 
     [Test]

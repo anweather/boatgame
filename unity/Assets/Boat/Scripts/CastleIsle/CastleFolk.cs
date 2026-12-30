@@ -16,12 +16,14 @@ public sealed class CastleFolk
     public static readonly Color Indigo = C(0x2E4058), Faded = C(0x5C7488), Brown = C(0x6A5140), Buff = C(0xB9A477), Rust = C(0x8C4A32), White = C(0xE4DFD2), Red = C(0xA83224), Dark = C(0x2C2B2E), Moss = C(0x5F6B47), Plum = C(0x6D4456);
     public readonly List<One> all = new();
     readonly CastleIsleLand land;
+    readonly CastleSteps steps;
 
     static Color C(int hex) => new((hex >> 16) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f, 1f);
 
     public CastleFolk(CastleIsleLand land)
     {
         this.land = land;
+        steps = new CastleSteps(land);
         Planters();
         Ways();
         Holy();
@@ -70,16 +72,19 @@ public sealed class CastleFolk
         return found;
     }
 
+    const int Finer = 2;
+
     One Walk(string body, string act, string way, float from, float to, float aside, float pace, Color upper, Color lower, string hat = null, string holds = null)
     {
         var w = land.plan.Way(way);
-        int a = (int)(from * (w.at.Length - 1)), b = (int)(to * (w.at.Length - 1)), many = Mathf.Abs(b - a) / 2 + 1;
+        int a = (int)(from * (w.at.Length - 1)), b = (int)(to * (w.at.Length - 1)), many = Mathf.Abs(b - a) * Finer + 1;
         var line = new Vector3[many];
         for (int k = 0; k < many; k++)
         {
-            int at = a + (b > a ? 2 : -2) * k;
-            var p = w.Beside(at, aside);
-            line[k] = new Vector3(p.x, w.high[at] + 0.03f, p.y);
+            float at = a + (b > a ? 1f : -1f) * k / Finer;
+            int near = Mathf.Min((int)at, w.at.Length - 2);
+            var p = Vector2.Lerp(w.Beside(near, aside), w.Beside(near + 1, aside), at - near);
+            line[k] = new Vector3(p.x, steps.Under(w, at), p.y);
         }
         var one = Stand(body, act, new Vector2(line[0].x, line[0].z), line[0].y, 0f, upper, lower, hat, holds);
         (one.line, one.pace) = (line, pace);
@@ -138,7 +143,7 @@ public sealed class CastleFolk
         {
             int k = (int)(t * (w.at.Length - 1));
             var p = w.Beside(k, aside);
-            Stand(body, act, p, w.high[k] + 0.03f, Toward(p, w.at[k]) + turned, upper, lower, hat);
+            Stand(body, act, p, steps.Under(w, k), Toward(p, w.at[k]) + turned, upper, lower, hat);
         }
         Beside("cook", "beckoning, standing", 0.10f, w.half - 0.1f, 0.3f, White, Indigo, "band");
         Beside("woman", "talking, standing", 0.18f, -w.half + 0.5f, 0.9f, Plum, Dark);

@@ -282,7 +282,7 @@ public class CastleIsleTests
     {
         foreach (var (name, shape) in isle.built)
         {
-            if (name is "castle" or "castlefine" or "rooms" or "seagate" or "landing" or "rocks" or "bridges" or "hillsteps" or "steps" or "spouts" || name.Contains("terraces")) continue;
+            if (name is "castle" or "castlefine" or "rooms" or "seagate" or "landing" or "rocks" or "bridges" or "spouts" || name.StartsWith("steps") || name.StartsWith("farsteps") || name.Contains("terraces")) continue;
             float over = shape.at.Min(p => p.y - isle.land.Height(new Vector2(p.x, p.z)));
             Assert.Less(over, 0.05f, name);
         }
@@ -294,10 +294,33 @@ public class CastleIsleTests
         int all = 0;
         foreach (var (name, shape) in isle.built.Concat(isle.waters))
         {
-            if (!name.StartsWith("far")) all += shape.Triangles;
+            if (name.StartsWith("steps")) Assert.Less(shape.Triangles, 14000, name);
+            else if (!name.StartsWith("far")) all += shape.Triangles;
             foreach (var n in shape.up) Assert.AreEqual(1f, n.magnitude, 0.01f, name);
         }
         Assert.Less(all, 245000);
+    }
+
+    [Test]
+    public void EveryStepIsAHandHighWornInTheMiddleAndHasItsEarthBehindIt()
+    {
+        var steps = isle.steps.all;
+        TestContext.Out?.WriteLine($"{steps.Count} steps");
+        Assert.Greater(steps.Count, 300);
+        foreach (var s in steps)
+        {
+            float up = Mathf.Sign(s.till - s.station), before = s.way.HighAt(s.station - up * CastleSteps.Before) + CastleSteps.Over;
+            Assert.That(s.top - before, Is.InRange(0.08f, 0.24f), $"{s.way.name} at {s.station:0.0}");
+            Assert.Greater(s.way.HighAt(s.till), s.way.HighAt(s.station), "it climbs");
+            var held = CastleSteps.Held(s).ToArray();
+            foreach (var row in held)
+                for (int k = 1; k < 4; k++) Assert.Greater(row[k].at.y, s.way.HighAt(s.station + (s.till - s.station) * System.Array.IndexOf(held, row) / 3f) + 0.01f, "the earth lies over the way");
+        }
+        foreach (var w in isle.land.plan.ways)
+            for (float at = 3f; at < w.at.Length - 3f; at += 0.7f) Assert.That(isle.steps.Under(w, at) - w.HighAt(at), Is.InRange(0f, 0.25f), $"{w.name} at {at}");
+        var shape = new CastleShape();
+        isle.steps.Draw(_ => shape);
+        Assert.IsTrue(shape.stuff.TrueForAll(s => s == CastleStuff.Rock));
     }
 
     static float[] Told(CastleFolk folk) => folk.all.SelectMany(o => new[] { o.line?.Length ?? 1, o.pace, o.at.x, o.at.y, o.at.z, o.facing }.Concat((o.line ?? new[] { o.at }).SelectMany(p => new[] { p.x, p.y, p.z }))).ToArray();

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static CastleShape;
 
-// The castle island's small things (#1823), after the user's highroads.py and valley.py: stone lanterns, the arched red bridge and the flat one, stepping stones, lilies, the koi, banners, low garden walls, a bench, steps cut into a way. Each draws itself into the shape it is given, in that shape's frame.
+// The castle island's small things (#1823), after the user's highroads.py and valley.py: stone lanterns, the arched red bridge and the flat one, stepping stones, lilies, the koi, banners, low garden walls, a bench. Each draws itself into the shape it is given, in that shape's frame.
 public static class CastleSmall
 {
     public static void Lantern(CastleShape s, Vector3 foot, float degrees, List<(Vector3, float)> lamps)
@@ -188,24 +188,6 @@ public static class CastleSmall
                 s.Quad(V(-0.05f, high - 0.12f, e * 0.48f), V(w + 0.05f, high - 0.12f, e * 0.48f), V(w + 0.05f, high - 0.04f, e * 0.48f), V(-0.05f, high - 0.04f, e * 0.48f), CastleStuff.Edge, CastleColours.Slate, V(0f, 0f, e));
             }
             s.Box(-0.05f, w + 0.05f, high + 0.22f, high + 0.38f, -0.09f, 0.09f, CastleStuff.Ridge, CastleColours.Ridge, Sides.Lid, false);
-        }
-    }
-
-    public static void Steps(CastleShape s, CastleIsleWay w, System.Func<int, bool> barred)
-    {
-        for (int k = 2; k < w.at.Length - 2; k++)
-        {
-            float grade = (w.high[k + 1] - w.high[k - 1]) / (w.at[k + 1] - w.at[k - 1]).magnitude;
-            if (Mathf.Abs(grade) < 0.17f || barred(k)) continue;
-            int many = Mathf.Abs(grade) > 0.24f ? 2 : 1;
-            for (int j = 0; j < many; j++)
-            {
-                float at = k + j / (float)many;
-                Vector2 mid = Vector2.Lerp(w.at[k], w.at[k + 1], at - k), l = w.Left(k) * (w.half - 0.06f);
-                s.Frame(new Vector3(mid.x, w.HighAt(at) + 0.045f, mid.y), Mathf.Atan2(l.y, l.x) * Mathf.Rad2Deg);
-                float half = l.magnitude;
-                s.Box(-half, half, -0.26f, 0f, -0.11f, 0.11f, CastleStuff.Rock, CastleColours.Granite * (0.86f + 0.2f * Seeded.Unit(CastleIsleRock.Seed, k * 3 + j, 191)), Sides.Lid, false);
-            }
         }
     }
 }

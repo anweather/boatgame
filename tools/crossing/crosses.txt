@@ -147,6 +147,7 @@ CastleIsle/CastleShape.cs
 CastleIsle/CastleSites.cs
 CastleIsle/CastleSmall.cs
 CastleIsle/CastleSolid.cs
+CastleIsle/CastleSteps.cs
 CastleIsle/CastleStuff.cs
 CastleIsle/CastleWalker.cs
 CastleIsle/CastleWaters.cs

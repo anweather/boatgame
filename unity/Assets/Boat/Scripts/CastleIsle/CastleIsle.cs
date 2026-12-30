@@ -35,9 +35,9 @@ public sealed class CastleIsle : ICastleBuilt
 
     public const float FieldsNear = 62f;
 
-    public static float SeenFrom(string name) => name.StartsWith("farterraces") ? FieldsNear : 0f;
+    public static float SeenFrom(string name) => name.StartsWith("farterraces") ? FieldsNear : name.StartsWith("farsteps") ? CastleSteps.FineTo : 0f;
 
-    public static float SeenTo(string name) => name switch { "castlefine" => 48f, "spouts" => 80f, "rooms" => 70f, "hillsteps" => 120f, "steps" => 130f, "lanterns" => 130f, "tea" => 420f, "pond" => 420f, _ => name.StartsWith("terraces") ? FieldsNear : name.StartsWith("gates") ? 700f : 1e9f };
+    public static float SeenTo(string name) => name switch { "castlefine" => 48f, "spouts" => 80f, "rooms" => 70f, "lanterns" => 130f, "tea" => 420f, "pond" => 420f, _ => name.StartsWith("terraces") ? FieldsNear : name.StartsWith("steps") ? CastleSteps.FineTo : name.StartsWith("farsteps") ? CastleSteps.SeenTo : name.StartsWith("gates") ? 700f : 1e9f };
 
     public readonly List<(Vector3 at, float reach)> lamps = new();
 
@@ -49,11 +49,13 @@ public sealed class CastleIsle : ICastleBuilt
     }
 
     public CastleShape far;
+    public CastleSteps steps;
 
     void Settle()
     {
         var plan = land.plan;
         var houses = new CastleHouses(land, lamps);
+        steps = new CastleSteps(land);
         foreach (var p in plan.plots)
             if (p.retainer) houses.Retainer(Of($"retainers{p.seed % 2}"), p);
             else houses.Town(Of($"village{Mathf.FloorToInt((p.at.y + 230f) / 28f)}"), p);
@@ -61,14 +63,12 @@ public sealed class CastleIsle : ICastleBuilt
         built.Add(("seagate", CastleGates.Sea(land.Height(CastleIslePlan.SeaGate), Mathf.Atan2(toShrine.y, toShrine.x) * Mathf.Rad2Deg - 90f)));
         var gates = CastleGates.Tunnel(land, lamps, p => Crossed(p) || Joined(p, plan.Way("the high way"), 2.6f));
         for (int k = 0; k < gates.Count; k++) if (gates[k].at.Count > 0) built.Add(($"gates{k}", gates[k]));
-        foreach (var w in plan.ways)
-            if (w.name != "the ridge way" && w.name != "the mountain way") CastleSmall.Steps(Of("steps"), w, k => Crossed(w.at[k]) || Under(w, k));
-            else CastleSmall.Steps(Of("hillsteps"), w, k => Crossed(w.at[k]));
+        steps.Draw(Of);
         foreach (var c in land.waters.crossings)
         {
-            float a = Mathf.Max(0f, c.station - 3.5f), b = Mathf.Min(c.way.at.Length - 1f, c.station + 3.5f);
+            float a = Mathf.Max(0f, c.station - CastleWaters.DeckHalf), b = Mathf.Min(c.way.at.Length - 1f, c.station + CastleWaters.DeckHalf);
             Vector2 from = c.at + c.along * (a - c.station), to = c.at + c.along * (b - c.station);
-            CastleSmall.Planks(Of("bridges"), new Vector3(from.x, c.way.HighAt(a) + 0.02f, from.y), new Vector3(to.x, c.way.HighAt(b) + 0.02f, to.y), c.way.half + 0.1f);
+            CastleSmall.Planks(Of("bridges"), new Vector3(from.x, c.way.HighAt(a) + 0.02f, from.y), new Vector3(to.x, c.way.HighAt(b) + 0.02f, to.y), c.way.half + CastleWaters.DeckOver);
         }
         var toWest = CastleSites.Free(plan, "the shrine", new Vector2(-1f, 0.2f));
         houses.Shrine(Of("shrine"), CastleSites.Foot(plan, "the shrine", toWest, 8.2f), CastleSites.Faces(-toWest));
@@ -106,16 +106,6 @@ public sealed class CastleIsle : ICastleBuilt
         return all.ToArray();
     }
 
-    bool Under(CastleIsleWay w, int k)
-    {
-        foreach (var o in land.plan.ways)
-        {
-            if (o == w) return false;
-            if (o.Off(w.at[k], out _) < o.half + w.half + 0.3f) return true;
-        }
-        return false;
-    }
-
     bool Joined(Vector2 p, CastleIsleWay own, float room)
     {
         foreach (var w in land.plan.ways) if (w != own && w.Off(p, out _) < w.half + room) return true;
@@ -123,11 +113,7 @@ public sealed class CastleIsle : ICastleBuilt
         return false;
     }
 
-    public bool Crossed(Vector2 p)
-    {
-        foreach (var c in land.waters.crossings) if ((c.at - p).magnitude < 3.8f) return true;
-        return false;
-    }
+    public bool Crossed(Vector2 p) => land.waters.Crossed(p);
 
     public bool Taken(Vector2 p, float round)
     {

@@ -58,7 +58,8 @@ public static class Bench
 
     static void Ground(CastleIsle isle, Action<string, string, int, IEnumerable<float>, List<int>, Vector3, Vector3, float, float, bool> mesh)
     {
-        const int By = 128, Wide = CastleIsleLand.Wide;
+        const int By = 128;
+        int Wide = IslandPlan.PointsOf(CastleIsleRock.Half, CastleLand.Step, out float step);
         for (int j0 = 0; j0 + 1 < Wide; j0 += By)
             for (int i0 = 0; i0 + 1 < Wide; i0 += By)
             {
@@ -69,7 +70,7 @@ public static class Bench
                 for (int j = 0; j <= h; j++)
                     for (int i = 0; i <= w; i++)
                     {
-                        var p = CastleIsleLand.At(i0 + i, j0 + j);
+                        var p = new Vector2((i0 + i) * step - CastleIsleRock.Half, (j0 + j) * step - CastleIsleRock.Half);
                         var at = new Vector3(p.x, isle.land.Height(p), p.y);
                         var up = isle.land.Up(p);
                         var c = CastleLand.Painted(isle, p, up.y < 0.75f ? new Color(0.50f, 0.48f, 0.44f) : new Color(0.30f, 0.34f, 0.17f));

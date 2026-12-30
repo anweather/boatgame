@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class CastleSpared : IWildWood
 {
     public const string BiomeId = "bamboo";
-    public const float Beside = 0.35f, RockBeside = 5f, Every = 2f, RoundWhole = 1.9f, RoundFades = 2.2f, TreeWhole = 1.5f, TreeFades = 1f, PondRound = 1.2f, FieldRound = 1.4f, StreamRound = 0.6f, Islet = 8f;
+    public const float Beside = 0.35f, RockBeside = 5f, Every = 2f, RoundWhole = 1.9f, RoundFades = 2.2f, TreeWhole = 1.5f, TreeFades = 1f, PondRound = 1.2f, FieldRound = 1.4f, StreamRound = 0.6f, Islet = 8f, BridgeRound = 4.6f;
 
     readonly CastleIsle isle;
     readonly float[] off = new float[CastleIsleLand.Wide * CastleIsleLand.Wide];
@@ -37,7 +37,7 @@ public sealed class CastleSpared : IWildWood
     public float Trod(Vector2 p)
     {
         int i = Mathf.Clamp(Mathf.RoundToInt(p.x) + CastleIsleLand.Wide / 2, 0, CastleIsleLand.Wide - 1), j = Mathf.Clamp(Mathf.RoundToInt(p.y) + CastleIsleLand.Wide / 2, 0, CastleIsleLand.Wide - 1);
-        return isle.land.fields.Holds(p, 0f) || isle.Crossed(p) ? 99f : off[j * CastleIsleLand.Wide + i];
+        return isle.land.fields.Holds(p, 0f) ? 99f : Mathf.Min(off[j * CastleIsleLand.Wide + i], isle.land.waters.OffCrossing(p) - BridgeRound);
     }
 
     float Off(Vector2 p, int c)

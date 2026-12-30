@@ -142,6 +142,31 @@ public sealed class CastleWaters
         }
     }
 
+    public const float DeckHalf = 3.5f, DeckOver = 0.1f, Near = 3.8f;
+
+    public bool Crossed(Vector2 p)
+    {
+        foreach (var c in crossings) if ((c.at - p).magnitude < Near) return true;
+        return false;
+    }
+
+    public float OffCrossing(Vector2 p)
+    {
+        float near = 1e9f;
+        foreach (var c in crossings) near = Mathf.Min(near, (c.at - p).magnitude);
+        return near;
+    }
+
+    public bool OnDeck(Vector2 p, float over)
+    {
+        foreach (var c in crossings)
+        {
+            var d = p - c.at;
+            if (Mathf.Abs(Vector2.Dot(d, c.along)) < DeckHalf + over && Mathf.Abs(d.x * c.along.y - d.y * c.along.x) < c.way.half + DeckOver + over) return true;
+        }
+        return false;
+    }
+
     public void Cross()
     {
         foreach (var w in land.plan.ways)

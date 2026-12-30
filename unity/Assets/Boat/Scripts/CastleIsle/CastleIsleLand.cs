@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class CastleIsleLand
 {
     public const int Wide = 897;
+    public const float DeckClear = 0.14f;
     public readonly CastleIsleWorn worn;
     public readonly CastleIslePlan plan;
     public readonly CastleFields fields;
@@ -45,6 +46,7 @@ public sealed class CastleIsleLand
         waters = new CastleWaters(this);
         waters.Cross();
         Tread();
+        Decks();
         Gate();
         feet = new float[Wide * Wide];
         for (int c = 0; c < feet.Length; c++) feet[c] = fields.Feet(At(c % Wide, c / Wide), high[c]);
@@ -133,6 +135,18 @@ public sealed class CastleIsleLand
             walked[at] = off;
             to[at] = w.HighAt(s);
         }
+    }
+
+    void Decks()
+    {
+        foreach (var c in waters.crossings)
+            for (int n = 0; n < 169; n++)
+            {
+                int x = Mathf.RoundToInt(c.at.x) + n % 13 - 6 + Wide / 2, y = Mathf.RoundToInt(c.at.y) + n / 13 - 6 + Wide / 2;
+                var d = At(x, y) - c.at;
+                float along = Vector2.Dot(d, c.along);
+                if (Mathf.Abs(along) < CastleWaters.DeckHalf - 0.6f && Mathf.Abs(d.x * c.along.y - d.y * c.along.x) < c.way.half + 1f) high[y * Wide + x] = Mathf.Min(high[y * Wide + x], c.way.HighAt(c.station + along) - DeckClear);
+            }
     }
 
     bool Bridged(Vector2 p, CastleIsleWay w)
