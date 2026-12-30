@@ -2392,6 +2392,7 @@
     <GameModuleFile Include="$(Game)Look/AshoreShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/AshoreShapesBirds.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/AshoreShapesMarks.cs"                            Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreShapesSeaLion.cs"                          Module="look" />
     <GameModuleFile Include="$(Game)Look/AshoreShapesSmall.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/AshoreShapesYard.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/BeachSands.cs"                                   Module="look" />
@@ -2659,6 +2660,15 @@
     <GameModuleFile Include="$(Game)Life/RoostsHanded.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/SchoolGrid.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Schooling.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionBed.cs"                           Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionDays.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionKept.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionMoves.cs"                         Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionOars.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionRocks.cs"                         Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionRule.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionSaid.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/SeaLion/SeaLionSwitch.cs"                        Module="life" />
     <GameModuleFile Include="$(Game)Life/SharkPlace.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Shoal.cs"                                        Module="life" />
     <GameModuleFile Include="$(Game)Life/Whales/WhaleDrops.cs"                            Module="life" />

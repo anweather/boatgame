@@ -1807,6 +1807,15 @@ Life/LineFish.cs
 Life/ReefComesIn.cs
 Life/SchoolGrid.cs
 Life/Schooling.cs
+Life/SeaLion/SeaLionBed.cs
+Life/SeaLion/SeaLionDays.cs
+Life/SeaLion/SeaLionKept.cs
+Life/SeaLion/SeaLionMoves.cs
+Life/SeaLion/SeaLionOars.cs
+Life/SeaLion/SeaLionRocks.cs
+Life/SeaLion/SeaLionRule.cs
+Life/SeaLion/SeaLionSaid.cs
+Life/SeaLion/SeaLionSwitch.cs
 Life/SharkPlace.cs
 Life/Whales/WhaleFollowers.cs
 Life/Whales/WhaleRound.cs
@@ -1823,6 +1832,7 @@ Look/AshoreKind.cs
 Look/AshoreShapes.cs
 Look/AshoreShapesBirds.cs
 Look/AshoreShapesMarks.cs
+Look/AshoreShapesSeaLion.cs
 Look/AshoreShapesSmall.cs
 Look/AshoreShapesYard.cs
 Look/BeachSands.cs

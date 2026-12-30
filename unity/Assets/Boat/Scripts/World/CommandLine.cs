@@ -28,7 +28,7 @@ public static class CommandLine
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
         new("-all-looks", "world", "on (D65): every look of the sky and the sea at the strength it was judged at; -not all-looks: the sky and the sea of before"),
         new("-dinosaurs", "legend", "on (D66); -not dinosaurs: the island of dinosaurs is a jungle with nobody in it, and no tree there is stripped"),
-        new("-animals-ashore", "life", "on (D66); -not animals-ashore: nothing on an ordinary island moves but its leaves, the sea birds and the people"),
+        new("-animals-ashore", "life", "on (D66); -not animals-ashore: nothing on an ordinary island moves but its leaves, the sea birds and the people"), new("-sea-lion", "life", "off: no sea lions lie on the rocks and none lies down on a raft's oars (on, with -animals-ashore: on about half the islands with a shore; one comes to a raft left on the sand there on about every second day; #1782)"),
         new("-all-new", "world", "on (D66) in a player's build: each new part as if its switch had been typed (AllNew); -not and a name leaves one out; off in the Editor and in the core's tests"),
         new("-beach", "sea", "on (D66); -not beach: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
         new("-fire-in-a-pot", "land", "off: the villagers alone carry the village's fire over the sea, and the first fire on the new shore is whole at once; with -everybody-aboard and -new-home: the crew may hold it, breathe on it and hand it on, and the first fire takes its time", "#1744"),

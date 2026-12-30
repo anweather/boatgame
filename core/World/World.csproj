@@ -650,6 +650,7 @@
     <Compile Include="$(Game)Look/AshoreShapesBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/AshoreShapesSmall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/AshoreShapesMarks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreShapesSeaLion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/AshoreShapesYard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesHome.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesHomeLow.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1192,6 +1193,15 @@
     <Compile Include="$(Game)Life/Ashore/AshoreHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreLife.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreSwitch.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionOars.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionRule.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionBed.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionDays.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionMoves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionRocks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionSaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SeaLion/SeaLionSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/RoostsHanded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/ColonyCrowd.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/ColonyHush.cs" Link="Game/%(Filename)%(Extension)" />

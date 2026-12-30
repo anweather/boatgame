@@ -97,6 +97,27 @@ public static class HereRecipes
         return Noise.Ring(s, 0, 3, loud * (fold + 0.05f * m.White()));
     }, 2.7f);
 
+    static readonly SoundRecipe[] SeaLionBark = Four(HeardHere.SeaLionBark, 17821u, (ref Maker m) =>
+    {
+        var s = m.Bank(5 * Noise.Mode + 6);
+        const int b = 4 * Noise.Mode;
+        if (s[b] == 0f)
+        {
+            s[b] = 1f;
+            s[b + 1] = 0.27f + 0.07f * m.Unit();
+            s[b + 2] = 235f + 22f * m.White();
+            Noise.Tune(s, 0, 520f * (1f + 0.05f * m.White()), 0.0042f, 1f);
+            Noise.Tune(s, 1, 1020f * (1f + 0.05f * m.White()), 0.0032f, 0.8f);
+            Noise.Tune(s, 2, 1750f, 0.0021f, 0.4f);
+            Noise.Tune(s, 3, 2700f, 0.0014f, 0.16f);
+        }
+        float u = (m.t - 0.02f) / s[b + 1];
+        if (u < 0f || u > 1f) return Noise.Ring(s, 0, 4, 0f);
+        float hz = s[b + 2] * (0.8f + 0.5f * Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.55f))), rough = 1f + 0.55f * Mathf.Sin(Turn * hz * 0.5f * m.t) + 0.25f * Mathf.Sin(Turn * 47f * m.t);
+        float fold = Noise.Voiced(ref m, s, b + 3, hz, 0.05f, 0.1f), loud = S(0f, 0.09f, u) * (1f - S(0.5f, 1f, u));
+        return Noise.Ring(s, 0, 4, loud * rough * (fold + 0.22f * m.White()));
+    }, 0.7f);
+
     static readonly SoundRecipe[] Canoe = Four(HeardHere.Canoe, 7351u, (ref Maker m) =>
     {
         var s = m.Bank(Body + 8);
@@ -417,7 +438,7 @@ public static class HereRecipes
         }, 0.11f);
     }
 
-    public static readonly SoundRecipe[][] Takes = { Tread, Pool, Ferns, SealBreath, SealMoan, Canoe, CaskBumps, CaskRolls, Mast, RoofLifts, RoofTears, HouseFalls, Drips, Settles, Plank, Shallows, Asleep, Cable, Mallet, Coin, Coins, Frog };
+    public static readonly SoundRecipe[][] Takes = { Tread, Pool, Ferns, SealBreath, SealMoan, SeaLionBark, Canoe, CaskBumps, CaskRolls, Mast, RoofLifts, RoofTears, HouseFalls, Drips, Settles, Plank, Shallows, Asleep, Cable, Mallet, Coin, Coins, Frog };
 
     static readonly Dictionary<string, SoundRecipe[]> byName = Read();
 

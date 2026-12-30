@@ -98,6 +98,15 @@ Twelve kinds on the ten planted kinds of island (`Ashore/`, plain, in the core; 
   scene part must be built again once for its material (`Materials/Ashore.mat`), or a build has no shader for it.
 - **Seen without Unity:** `../../../../../tools/ashore-bench/README.md`, `--animals`; `ashorelaid.dll life <seed>:<key>` counts.
 
+## The sea lion on the oars (#1782, `-sea-lion`, off; wants `-animals-ashore`)
+
+`SeaLion/`, plain but for `SeaLionDrawn`; its body `../Look/AshoreShapesSeaLion.cs`, in play `../Play/SeaLionInPlay.cs`. What a crew meets, and what is not tried: `docs/research/the-sea-lion/`.
+
+- **One machine steps it:** the keeper's `SeaLionRule`, ten times a second of the world's clock; `SeaLionSaid` is what it says, sent, saved and drawn from. Where it is comes from `At(clock)`: never keep a place beside it.
+- **The oars are loose things** numbered `SeaLionOars.PortId` and `StarboardId`; while one exists it is off the raft's pins (`BoatRowing.Away`), and `Loose.Pinned` keeps a hand off the one it lies on.
+- **Those on the rocks** (`SeaLionRocks`) are a company like the others, added after them, so nothing else on an island changes.
+- Pictures: `--animals lion` (the raft's) and `--animals lifelion` with `see8-SeaLion` (the company) in the ashore bench.
+
 ## Fish
 
 The same way: `Shoal` (which schools and packs there are and where each one's

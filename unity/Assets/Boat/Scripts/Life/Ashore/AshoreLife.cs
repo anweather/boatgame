@@ -11,7 +11,7 @@ public sealed class AshoreLife : IRemembersTime
     public readonly List<AshoreHeld> held = new();
     public readonly Vector3?[] hands = new Vector3?[AshoreTrack.MostCrew];
 
-    public AshoreLife(AshoreGround ground, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish)
+    public AshoreLife(AshoreGround ground, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish, bool seaLions = false)
     {
         this.ground = ground;
         WentBack.Tells(this);
@@ -27,6 +27,13 @@ public sealed class AshoreLife : IRemembersTime
             if (made >= AshoreTable.Fewest(ground.radius)) break;
             if (!lives.Contains(m.kind) && ground.radius >= m.least && Settle(m.kind, hourSeconds, tall, toLand, toFish)) made++;
         }
+        if (seaLions && SeaLionRocks.Lives(ground)) SettleSeaLions();
+    }
+
+    void SettleSeaLions()
+    {
+        var rocks = SeaLionRocks.Make(ground, 0, ground.landing, 26f, 120f) ?? SeaLionRocks.Make(ground, 1, ground.landing, 18f, 260f);
+        if (rocks != null) herds.Add(rocks);
     }
 
     bool Settle(AshoreKind kind, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish)
