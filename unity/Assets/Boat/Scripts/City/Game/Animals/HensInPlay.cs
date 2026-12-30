@@ -87,7 +87,9 @@ public sealed class HensInPlay
             if (torch != null && torch.Burning) Shines(torch.Thing, torch.Head, world);
         foreach (var lamp in LidLamp.All)
             if (lamp != null && lamp.Shows) Shines(lamp.Thing, lamp.FlameAt, world);
-        if (LooseThings.Instance is { } things && things.Find(FirstLamp.Id) is { } camps && camps.State != LooseState.Used) Shines(camps, camps.transform.position, world);
+        if (LooseThings.Instance is not { } things) return;
+        foreach (var x in things.All)
+            if (x != null && x.IsLamp && x.State != LooseState.Used) Shines(x, x.transform.position, world);
     }
 
     void Shines(Loose thing, Vector3 at, double world)
