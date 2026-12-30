@@ -6,7 +6,7 @@ public sealed class LastWalls
 {
     public const float Steep = 1.45f, Eases = 0.6f, Uphill = 1.25f, Downhill = 1.5f, WallHolds = 1.3f, OffAWall = 1f, Joins = 2.4f, HouseClear = 0.3f, SquareClear = 0.5f, Least = 1.35f, Shows = 0.75f, Walk = 0.5f, Fine = 0.25f, Dry = 1.7f, Dug = 0.05f, Among = 3f, Tallest = SteppedWalls.Highest;
     public const string Name = "the last wall";
-    public const int Longest = 160, Shortest = 6, Alone = 8, Evened = 4, Beyond = 2;
+    public const int Longest = 160, Shortest = 5, Alone = 8, Evened = 4, Beyond = 2;
 
     readonly Levelled level;
     readonly LandField ground;

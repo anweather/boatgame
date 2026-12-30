@@ -30,8 +30,8 @@ public static class Aslant
         float far = (to - from).magnitude;
         if (far < 1f) return 0f;
         var way = (to - from) / far;
-        float most = 0f, over = Mathf.Min(far, Over(on, from, way, half));
-        for (float t = 1f; t <= over; t += 1f)
+        float most = 0f;
+        for (float t = 1f; t <= far - 1f; t += 1f)
             if (on.Nearest(from + way * t, out float under) < on.half + half) most = Mathf.Max(most, Mathf.Abs(Mathf.Lerp(y, yTo, t / far) - under));
         return most;
     }
