@@ -41,6 +41,53 @@ public class SeaRocksTests
         });
     }
 
+    static float WideAt(SeaRockBody body, float y, float toward)
+    {
+        float half = body.shape.wide * 1.7f + 3f, least = float.MaxValue, most = float.MinValue;
+        Vector3 along = new(Mathf.Cos(toward), 0f, Mathf.Sin(toward)), deep = new(-along.z, 0f, along.x);
+        for (float a = -half; a <= half; a += 0.12f)
+            for (float b = -half; b <= half; b += 0.35f)
+                if (body.Solid(along * a + deep * b + Vector3.up * y))
+                {
+                    (least, most) = (Mathf.Min(least, a), Mathf.Max(most, a));
+                    break;
+                }
+        return Mathf.Max(0f, most - least);
+    }
+
+    [Test]
+    public void TheSeaCutsANotchAndNotAStem([ValueSource(nameof(Forms))] SeaRockForm form, [Values(3, 14, 29, 41, 58, 77)] int seed)
+    {
+        var body = new SeaRockBody(form, (SeaStone)(seed % SeaStones.Count), seed);
+        body.shape.fallen.Clear();
+        System.Threading.Tasks.Parallel.For(0, 4, k =>
+        {
+            float toward = k * Mathf.PI / 4f, foot = float.MaxValue, over = 0f;
+            for (float y = 0f; y < Mathf.Min(1.5f, 0.4f * body.shape.top); y += 0.15f) foot = Mathf.Min(foot, WideAt(body, y, toward));
+            for (float y = Mathf.Min(1.5f, 0.4f * body.shape.top); y < body.shape.top; y += 0.4f) over = Mathf.Max(over, WideAt(body, y, toward));
+            Assert.GreaterOrEqual(foot, 0.9f * over, $"{form} {seed} seen from {45 * k} degrees");
+        });
+    }
+
+    [Test]
+    public void NoBoardFloatsBesideTheFoot([ValueSource(nameof(Forms))] SeaRockForm form, [Values(3, 14, 29)] int seed)
+    {
+        if (form is SeaRockForm.Shelf or SeaRockForm.SealRock) return;
+        var body = new SeaRockBody(form, (SeaStone)(seed % SeaStones.Count), seed);
+        float half = body.shape.wide * 1.7f + 3f;
+        int thin = 0, all = 0;
+        for (float x = -half; x <= half; x += 0.2f)
+            for (float z = -half; z <= half; z += 0.2f)
+            {
+                if (!body.Solid(new Vector3(x, 0.05f, z))) continue;
+                float low = 0.05f, high = 0.05f;
+                while (low > -0.6f && body.Solid(new Vector3(x, low, z))) low -= 0.05f;
+                while (high < 0.6f && body.Solid(new Vector3(x, high, z))) high += 0.05f;
+                (thin, all) = (thin + (high - low < 0.3f ? 1 : 0), all + 1);
+            }
+        Assert.Less(thin, 0.02f * all, "share of the stone at the water that is a thin board");
+    }
+
     static float[] Outline(SeaRockMade rock)
     {
         var tops = new float[24];
@@ -102,6 +149,7 @@ public class SeaRocksTests
         {
             var body = new SeaRockBody(form, stone, seed);
             int tops = 0, thin = 0;
+            body.shape.flare = 0f;
             for (int k = 0; k < 600; k++)
             {
                 var at = new Vector3((Seeded.Unit(seed, k, 1) - 0.5f) * 2f * body.shape.wide, body.shape.top + 1f, (Seeded.Unit(seed, k, 2) - 0.5f) * 2f * body.shape.wide);
@@ -152,6 +200,27 @@ public class SeaRocksTests
         Assert.Greater(lying.Count, 60);
         Assert.IsTrue(lying.All(c => Mathf.Abs(c.at.x) <= rock.foot.planHalf + 0.01f));
         if (form != SeaRockForm.Shelf) Assert.IsTrue(corners.Any(c => c.at.y == 1f), "a fence at the stone");
+    }
+
+    [Test]
+    public void NoSliverStandsInTheSplitLoafsGap([Values(3, 14, 29, 41, 58, 77)] int seed)
+    {
+        var shape = SeaRockForms.Of(SeaRockForm.SplitLoaf, seed);
+        var aside = Vector3.right * 0.12f;
+        Assert.IsFalse(Of(SeaRockForm.SplitLoaf, seed).levels[0].corners.Any(c => c.at.y > 0.2f && shape.InACut(c.at - aside) && shape.InACut(c.at + aside)));
+    }
+
+    [Test]
+    public void SprayBurstsAllRoundTheStoneAtTheWater([ValueSource(nameof(Forms))] SeaRockForm form)
+    {
+        var foot = Of(form, 14).foot;
+        for (int level = 0; level < SeaRockFoam.Levels; level++)
+        {
+            var all = SeaRockFoam.Bursts(foot, level);
+            Assert.GreaterOrEqual(all.Count, form == SeaRockForm.Arch ? 3 : 5);
+            Assert.LessOrEqual(all.Count, SeaRockFoam.MostBursts);
+            foreach (var (at, _) in all) Assert.Less(SeaRockFoam.Off(foot, at.x, at.y), 0.6f, "at the stone's edge");
+        }
     }
 
     [Test]

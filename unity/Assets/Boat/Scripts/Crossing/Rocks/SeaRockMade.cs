@@ -33,7 +33,7 @@ public sealed class SeaRockMade
         if (body.shape.bushy) root.y = foot.TopAt(root.x, root.z) - 0.12f;
         for (int k = 0; k < Levels; k++)
         {
-            light.Down(slack[k] * (k == 0 ? 1f : Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(top / 6f))));
+            light.Down(slack[k] * (k == 0 && body.shape.flare > 0f ? 1.35f : 1f) * (k == 0 ? 1f : Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(top / 6f))));
             var (at, tris) = light.Now();
             var made = new Making();
             Rock(made, at, tris);

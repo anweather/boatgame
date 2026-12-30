@@ -3,13 +3,16 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { run as ran } from '../sky-bench/bench.mjs';
 import { Steps, behindOf, compiled, seaPlainBuilt, material_, options, seaKeywordOf, seaProgram, smallWaves, spvOf, vec4Picture } from './bench.mjs';
 import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, shrunk } from './lib.mjs';
+import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
 import { bearing, inputs as skyInputs, lookOf, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
 
 const toneCurve = resolve(dirname(fileURLToPath(import.meta.url)), '../../unity/Assets/Boat/Scripts/Sky/ToneCurve.cs');
 const both = (a, b) => ({ ...b, ...Object.fromEntries(['separate_images', 'separate_samplers'].map((k) => [k, [...(b[k] ?? []), ...(a[k] ?? []).filter((x) => !(b[k] ?? []).some((y) => y.binding === x.binding))]])) });
+const counted = process.argv.includes('--count');
 const sides = { vertices: 1, triangles: 1 };
 
 function seen(view, fine) {
@@ -50,7 +53,7 @@ export function drawMoments(view, times, folder, fine, tag) {
   const facts = [];
   jobs.forEach((j, n) => {
     const sea = seas[n], crossing = read(j.into, 'crossing.json'), eye = sea.globals._WorldSpaceCameraPos;
-    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3), white: (crossing.rocks ?? []).map((r) => r.foam / 3) });
+    facts.push({ time: j.time, met: crossing.met / 3, share: crossing.signs.map((s) => s.share), rocks: (crossing.rocks ?? []).map((r) => r.count / 3), white: (crossing.rocks ?? []).map((r) => r.foam / 3), swell: (crossing.rocks ?? []).map((r) => r.globals._RockTide[0]) });
     for (const name of ['solid', 'lit', 'graded', 'toned']) seq.target(`${name}${n}`, wide, high);
     seq.lines.push(`depth solidDeep${n} ${wide} ${high}`, `depth deep${n} ${wide} ${high}`);
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
@@ -85,12 +88,21 @@ export function drawMoments(view, times, folder, fine, tag) {
       images: { ...lit, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `solid${n}`, _CameraDepthTexture: `solidDeep${n}` },
     });
     (crossing.rocks ?? []).forEach((r, k) => r.foam && seq.step('rockfoam.vert.spv', 'rockfoam', both(reflects.rockfoam, reflects.rockfoamSeen), { globals: { ...g, ...r.globals }, outputs: [`lit${n}`], images: { ...lit, _RockPlan: `plan${n}x${k}` }, depth: `deep${n}`, draw: { mesh: `rockfoam${n}x${k}`, count: r.foam }, mix: true }));
+    if (counted) for (const [name, said, reads, mesh] of [['rock', reflects.rockSeen, lit, 'count'], ['rockfoam', both(reflects.rockfoam, reflects.rockfoamSeen), { ...lit, _RockPlan: `plan${n}x0` }, 'foam']]) {
+      const r = crossing.rocks[0], foam = mesh === 'foam', deep = foam ? `deep${n}` : `countDeep${n}`;
+      countedShader(ran, t, spv, name);
+      seq.target(`${name}Counts${n}`, wide, high);
+      if (!foam) seq.lines.push(`depth ${deep} ${wide} ${high}`);
+      seq.step(`${name}.vert.spv`, `${name}-counted`, said, { globals: { ...g, ...r.globals }, outputs: [`${name}Counts${n}`], images: reads, depth: deep, draw: { mesh: `${name}${n}x0`, count: r[mesh] } });
+      seq.lines.push(`save ${name}Counts${n} ${name}Counts${n}.f32`);
+    }
     for (const s of crossing.signs) seq.step('sign.vert.spv', 'sign', reflects.signSeen, { globals: { ...g, ...s.globals }, outputs: [`lit${n}`], depth: `deep${n}`, draw: s.mesh === 'path' ? { mesh: `path${n}`, count: crossing.path } : { mesh: `sign${n}`, count: crossing.cards }, images: lit, mix: true });
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: [`toned${n}`], images: { _BlitTexture: `lit${n}` } });
     seq.lines.push(`save toned${n} toned${n}.f32`);
   });
   seq.run(t);
   const pictures = jobs.map((_, n) => png(v.width, v.height, linearToRgb(shrunk(seq.read(`toned${n}.f32`), wide, high, fine), v.width, v.height)));
+  if (counted) facts.forEach((f, n) => Object.assign(f, Object.fromEntries(['rock', 'rockfoam'].map((name) => [name, saidOf(seq.read(`${name}Counts${n}.f32`), wide)]))));
   rmSync(run, { recursive: true, force: true });
   return { pictures, facts, yaw: v.yaw };
 }
@@ -103,7 +115,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const view of list.filter((w) => !only.length || only.includes(w.name))) {
     const began = Date.now();
     if (!view.film) {
-      const { pictures, facts } = drawMoments(view, [0], folder, fine, `${view.name}`);
+      const { pictures, facts } = drawMoments(view, [view.time ?? 0], folder, fine, `${view.name}`);
       writeFileSync(join(folder, `${view.name}.png`), pictures[0]);
       console.log(`${view.name} in ${((Date.now() - began) / 1000).toFixed(0)} s ${JSON.stringify(facts[0])}`);
       continue;

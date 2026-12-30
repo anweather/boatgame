@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class SeaRockBody : IRockBody
 {
     const int Salt = 5760;
-    const float NotchAt = 0.75f, NotchDeep = 0.17f, NotchHigh = 0.8f, NotchPast = 0.15f, LidDeep = 1.1f, OwnTone = 0.45f, NotchHolds = 0.7f;
+    const float NotchDeep = 0.14f, NotchPast = 0.15f, HeldFrom = 0.5f, HeldTo = 1.5f, LidDeep = 1.1f, OwnTone = 0.45f, NotchHolds = 0.7f;
 
     public readonly SeaRockShape shape;
     public readonly SeaStoneKind stone;
@@ -13,7 +13,7 @@ public sealed class SeaRockBody : IRockBody
     readonly List<float> beds = new();
     readonly List<bool> softs = new();
     readonly Vector3 up, along, across;
-    readonly float joint, relief, notch, lid;
+    readonly float joint, relief, notch, lid, notchAt = 0.7f, notchHigh = 0.55f;
 
     public struct Block
     {
@@ -38,7 +38,8 @@ public sealed class SeaRockBody : IRockBody
         joint = shape.joint * this.stone.joint;
         relief = shape.relief * this.stone.relief;
         lid = LidDeep * shape.bed * this.stone.bed;
-        notch = form == SeaRockForm.Shelf ? 0f : NotchDeep;
+        if (form == SeaRockForm.Shelf) (notch, notchAt, notchHigh) = (0f, 0.75f, 0.8f);
+        else notch = NotchDeep;
         float v = SeaRockForms.Foot - 4f;
         for (int k = 0; v < shape.top + 5f; k++)
         {
@@ -78,22 +79,22 @@ public sealed class SeaRockBody : IRockBody
 
     float Over(Vector3 p, in Block b, out Vector3 n)
     {
-        float gone = (b.eaten + Vector3.Dot(p - b.middle, b.slant)) * shape.Rough(p), near = 1f - Mathf.Abs(p.y - NotchAt) / NotchHigh;
+        float gone = (b.eaten + Vector3.Dot(p - b.middle, b.slant)) * shape.Rough(p), near = 1f - Mathf.Abs(p.y - notchAt) / notchHigh;
+        gone *= 1f - NotchHolds * (notch > 0f ? Mathf.Clamp01((HeldTo - p.y) / (HeldTo - HeldFrom)) : Mathf.Max(0f, near));
         if (near <= 0f) return shape.At(p, out n) + Mathf.Min(gone, shape.core);
-        gone *= 1f - NotchHolds * near;
         return shape.At(p, out n) + Mathf.Min(Mathf.Min(gone, shape.core) + notch * near * near * (3f - 2f * near), shape.core + NotchPast);
     }
 
     public float Away(Vector3 p) => shape.At(p, out _);
 
-    public bool Solid(Vector3 p) => Over(p, In(p), out _) < 0f;
+    public bool Solid(Vector3 p) => Over(p, In(p), out _) < 0f && !shape.InACut(p);
 
     public Vector3 Slope(Vector3 p)
     {
         var b = In(p);
         Over(p, b, out var n);
-        float t = (p.y - NotchAt) / NotchHigh, near = 1f - Mathf.Abs(t);
-        if (near > 0f) n.y -= Mathf.Sign(t) * notch * 6f * near * (1f - near) / NotchHigh;
+        float t = (p.y - notchAt) / notchHigh, near = 1f - Mathf.Abs(t);
+        if (near > 0f) n.y -= Mathf.Sign(t) * notch * 6f * near * (1f - near) / notchHigh;
         return (n + b.slant).normalized;
     }
 
