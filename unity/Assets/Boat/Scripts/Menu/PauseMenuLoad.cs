@@ -210,7 +210,7 @@ public partial class PauseMenu
             else
             {
                 s.Strand(save.standing, save.yaw);
-                StartCoroutine(OnceTheLandStands(save.standing, save.yaw));
+                StartCoroutine(OnceTheLandStands(save.standing, save.yaw, save.version < SaveGame.Version));
             }
         }
         crewToCome.Expect(save.crew);
