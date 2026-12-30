@@ -94,6 +94,11 @@ public sealed partial class VillageBeasts
         evening?.Opens(said ?? new HensOutSaid(), clock);
     }
 
+    public void EveningWaits(double seconds)
+    {
+        if (evening != null && evening.Going) evening.said.until += seconds;
+    }
+
     public Vector3 PoleAt => outPole[outPole.Length - 1];
 
     public Vector2? FeetOf(int who)

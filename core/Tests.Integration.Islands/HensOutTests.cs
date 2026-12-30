@@ -181,12 +181,11 @@ public class HensOutTests
         var beasts = Beasts(seed);
         var alive = beasts.alive;
         var crew = new EveningCrew(beasts, kind, beasts.big.Nearest(alive.plan.site.middle + new Vector2(3f, -3f)));
-        float from = alive.SecondsAt(19.5f), left = 24f * alive.secondsAnHour - from - 0.5f;
-        crew.Plays(World0, from, left);
+        double world = crew.Plays(World0, alive.SecondsAt(19.5f), 24f * alive.secondsAnHour - 0.5f, false);
         if (!double.IsNaN(crew.Ended)) return crew;
         var next = Beasts(seed, 1);
         crew.Midnight(next);
-        crew.Plays(World0 + left + 0.5, 0f, next.alive.SecondsAt(6.6f));
+        crew.Plays(world + 0.5, 0f, next.alive.SecondsAt(6.6f), false);
         return crew;
     }
 

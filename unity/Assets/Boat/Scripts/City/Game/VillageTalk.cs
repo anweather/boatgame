@@ -192,6 +192,7 @@ public sealed class VillageTalk
             Stormed(now, round.WhenAt(now).evening);
         }
         else if (StormOverHome.On) talking.SeesTheStormOverHome(Pace.Settings, now);
+        if (AtHome && LastBoatKept.Now.said.TellsOf(round.WhenAt(now).evening)) Book.DoneFirst(CrewWatched.LastBoat, round.WhenAt(now).evening);
         if (LidLamps.On && alive.Number == LiveVillage.NearNumber) Book.DoneFirst(CrewWatched.Lids, round.WhenAt(now).evening);
         if (hearers.Count == 0 && talking.Open.Count == 0) return;
         var centre = World.Of(alive.middle);
@@ -199,7 +200,8 @@ public sealed class VillageTalk
         {
             nextSign = GameClock.Next(SignEvery);
             var pace = Pace.Settings;
-            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace));
+            float shift = NightWaits.PlansShift(SkyInScene.Handed.HourShift);
+            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace, shift));
         }
         if (reading is { IsCompletedSuccessfully: true })
         {

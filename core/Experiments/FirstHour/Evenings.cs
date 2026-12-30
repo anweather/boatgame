@@ -11,27 +11,33 @@ public static class Evenings
     public const int TheBenchs = 0;
     const double Clock0 = 50000.0;
 
+    public static string Repository()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People"))) d = d.Parent;
+        return d.FullName;
+    }
+
     public static HomeVillageAlive Village(int seed, int day = 0, DaySky sky = null)
     {
-        string people = Path.Combine(Walk.Repository(), "unity", "Assets", "Boat", "People");
+        string people = Path.Combine(Repository(), "unity", "Assets", "Boat", "People");
         var rows = new PeopleRows(File.ReadAllText(Path.Combine(people, "people.txt")), File.ReadAllText(Path.Combine(people, "parts.txt")));
         if (seed == TheBenchs) HomeIslandGround.Fill();
         var plan = seed == TheBenchs ? HomeVillageMade.Plan : HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
         return HomeVillageAlive.Of(plan, HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan), rows, PersonFrame.Read(File.ReadAllText(Path.Combine(people, "bodies.txt"))), day, sky ?? DaySky.Fair());
     }
 
-    public static EveningCrew Played(int seed, EveningKind kind, float hour = From)
+    public static EveningCrew Played(int seed, EveningKind kind, float hour = From, float slow = 1f, bool waits = false)
     {
         var alive = Village(seed);
         var beasts = new VillageBeasts(alive, true);
         if (beasts.HensOut == null) return null;
-        var crew = new EveningCrew(beasts, kind, beasts.big.Nearest(alive.plan.site.middle + new Vector2(3f, -3f)));
-        float left = 24f * alive.secondsAnHour - alive.SecondsAt(hour) - 0.5f;
-        crew.Plays(Clock0, alive.SecondsAt(hour), left);
+        var crew = new EveningCrew(beasts, kind, beasts.big.Nearest(alive.plan.site.middle + new Vector2(3f, -3f))) { slow = slow };
+        double world = crew.Plays(Clock0, alive.SecondsAt(hour), 24f * alive.secondsAnHour - 0.5f, waits);
         if (!double.IsNaN(crew.Ended)) return crew;
         var next = Village(seed, 1);
         crew.Midnight(new VillageBeasts(next, true));
-        crew.Plays(Clock0 + left + 0.5, 0f, next.SecondsAt(6.5f));
+        crew.Plays(world + 0.5, 0f, next.SecondsAt(6.5f), waits);
         return crew;
     }
 

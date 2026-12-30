@@ -716,7 +716,7 @@ public sealed class TradeInPlay : MonoBehaviour
         var things = LooseThings.Instance;
         if (!sky.Here || things == null) return;
         float hour = sky.HourAt(now, village.site.middle);
-        int day = (int)System.Math.Floor(Pace.Settings.ClockDays(now, sky.HourShift));
+        int day = (int)System.Math.Floor(Pace.Settings.ClockDays(now, sky.NightShift));
         gull.Step(Seed, day, hour, (float)(Pace.Settings.DaySeconds / 24.0), now, (gullsStall = stand.stall), transform, gullChooses ??= GullChooses);
         if (!gull.Takes || gull.Decided) return;
         bool took = gull.Thing >= 0 ? things.Find(gull.Thing) is { State: LooseState.Free } : Asks.Home.Stock(AskPlaces.FishGood) > 0;

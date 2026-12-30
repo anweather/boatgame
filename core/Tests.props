@@ -417,6 +417,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VillageNightTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeHeadRoomTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeFirstLandingTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) and its people's day (talk, people), as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LastBoatTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island and its reef (landplan) and its people (talk, people), as the city's game side joins them (city), with the night that waits (sky)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DaysAfterTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) and its people and animals (talk, people, look), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LateFriendTests.cs" Project="integration.islands" Why="everything a host tells a friend as a text, of every module at once: shores and far towns (goals), the new home (islandmaker), the wings (wing), hens and what villages said (city, talk), the sea lion (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HensOutTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) and its people and animals (talk, people, look), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeBorneTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
@@ -489,6 +491,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleReadTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleRowsTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/ActsHeardTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PaddlingTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonActsTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdBakeTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdLevelsTests.cs" Project="people" />
@@ -1149,6 +1152,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/WaterFireAndFeetTests.cs" Project="patches" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/PatchesSentTests.cs" Project="patches" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CrowdTests.cs" Project="islandmaker" Why="it uses CityPlanTests, CityThemesTests and TalkTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NightWaitsTests.cs" Project="islandmaker" Why="it stands beside FirstDayWaitsTests, whose hours it shares" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OrdinaryDayTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StallClothTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/UnderCoverTests.cs" Project="islandmaker" Why="it uses CrowdTests" />

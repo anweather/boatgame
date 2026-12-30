@@ -99,6 +99,7 @@
     <Compile Include="$(Game)Faces/FacesNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/SlowSun.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FirstDayWaits.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/NightWaits.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunsDisc.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1617,6 +1618,16 @@
     <Compile Include="$(Game)City/Game/Animals/FirstEvening.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/HensOut.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/HensOutSaid.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoat.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatHome.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatKept.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatSaid.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatSigns.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatSwitch.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatVoice.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/BoatPalm.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/EveningWatch.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LastBoat/LastBoatWater.cs" Link="Game/City/Game/LastBoat/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/HensKept.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/VillageBeastsEvening.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Animals/VillageBeastsFetch.cs" Link="Game/City/Game/Animals/%(Filename)%(Extension)" />

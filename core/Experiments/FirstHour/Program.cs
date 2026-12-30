@@ -22,6 +22,41 @@ public static class Program
             foreach (string line in Evenings.At(seed, Enum.Parse<EveningKind>(args[2]), args[3], float.Parse(args[4], System.Globalization.CultureInfo.InvariantCulture), args[5])) Console.WriteLine(line);
             return;
         }
+        if (args[1] is "boat" or "boats" or "slow")
+        {
+            foreach (string line in args[1] == "boat" ? BoatEvenings.Of(seed) : args[1] == "boats" ? BoatEvenings.Worlds(seed, args.Length > 2 ? int.Parse(args[2]) : 20) : BoatEvenings.Slow(seed)) Console.WriteLine(line);
+            return;
+        }
+        if (args[1] == "after")
+        {
+            foreach (string line in DaysAfter.Of(seed)) Console.WriteLine(line);
+            return;
+        }
+        if (args[1] == "boat-seen")
+        {
+            foreach (string line in BoatEvenings.Seen(seed, int.Parse(args[2]))) Console.WriteLine(line);
+            return;
+        }
+        if (args[1] == "ways")
+        {
+            foreach (string line in GoodWays.Of(seed, int.Parse(args[2]))) Console.WriteLine(line);
+            return;
+        }
+        if (args[1] == "boat-lamps")
+        {
+            Console.WriteLine(BoatEvenings.Lamps(seed, args[2]));
+            return;
+        }
+        if (args[1] == "boat-shore")
+        {
+            Console.WriteLine(BoatEvenings.Shore(seed));
+            return;
+        }
+        if (args[1] == "boat-at")
+        {
+            foreach (string line in BoatEvenings.At(seed, Enum.Parse<BoatKind>(args[2]), args[3], float.Parse(args[4], System.Globalization.CultureInfo.InvariantCulture), args[5])) Console.WriteLine(line);
+            return;
+        }
         if (args[1] == "hens")
         {
             foreach (string line in Evenings.Of(seed)) Console.WriteLine(line);

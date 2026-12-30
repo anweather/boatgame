@@ -245,6 +245,7 @@ IslandMaker/OldLand/OldStreams.cs asks IslandCheck for the shore's landings, who
 IslandMaker/OldLand/YoungLand.cs asks SitePlanner for an island's places, which asks IslandCheck, whose memory of the last island is a WeakReference the turner has not
 City/Game/Animals/VillageBeastsFetch.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
 City/Game/Animals/VillageBeastsEvening.cs is part of the village's animals, whose days hand float.IsNaN on (VillageBeastsDays), as VillageBeasts' other parts do
+City/Game/LastBoat/LastBoatHome.cs reads home's island and its village (GrownHome.cs: a list copied into an array), as the village's other files do; the rule it hands them to runs there (LastBoat)
 Talk/HowTimePasses.cs asks Talker.cs and SpokenLine.cs (not-yet.txt), which read a job out of a word with Enum.TryParse
 City/Game/SeaStarts.cs asks where the isles of spires, pools and stems stand (SpireIslesHanded, PoolIslesHanded, StemIslesHanded), made once behind a lock for many workers, and a page has one thread
 IslandMaker/City/HomeVillage/HandedIn.cs holds whatever kind of plan it is handed (a generic with no kind given in the file itself); what uses it crosses

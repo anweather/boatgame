@@ -51,18 +51,11 @@ public sealed partial class Walk
         return p;
     }
 
-    public static string Repository()
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People"))) d = d.Parent;
-        return d.FullName;
-    }
-
     public Walk(int seed, int players, bool sits, bool waits, bool mended, EveningKind? evening = null)
     {
         this.evening = evening;
         (this.seed, this.players, this.sits, this.sleeps, this.waits, this.mended) = (seed, players, sits, sits, waits, mended);
-        string people = Path.Combine(Repository(), "unity", "Assets", "Boat", "People");
+        string people = Path.Combine(Evenings.Repository(), "unity", "Assets", "Boat", "People");
         rows = new PeopleRows(File.ReadAllText(Path.Combine(people, "people.txt")), File.ReadAllText(Path.Combine(people, "parts.txt")));
         frames = PersonFrame.Read(File.ReadAllText(Path.Combine(people, "bodies.txt")));
         var moves = new PersonMoves();

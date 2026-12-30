@@ -44,6 +44,7 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
   `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
   An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
   The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
+  So are those of somebody in a canoe (`PaddlingHands`): `PaddleStroke` has the stroke as plain sums, which the hands, the paddle, the boat's answer and the dip's sound all read; `PaddlingTests`.
 ## The great cities' own people (`-city-clothes`, #562)
 
 - `CityWardrobe` reads one city's file; `CityActs.kits` is a row an outfit (its trades, what it carries, stands with and works at); `CityFolk` says where each is, turned to whom, and which of four figures by distance; `../City/Scene/CityFolkDrawn.cs` draws them with the crowd's shader.
