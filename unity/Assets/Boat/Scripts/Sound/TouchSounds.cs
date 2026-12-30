@@ -34,10 +34,15 @@ public static class TouchSounds
         return new HeldSamples(all);
     }
 
+    static readonly int[] mixed = new int[1];
+    static readonly System.Action<float[]> lays = Lays;
+
+    static void Lays(float[] clip) => System.Array.Copy(into, clip, Mathf.Min(mixed[0], clip.Length));
+
     public static void Play(string group, List<TouchLaid> laid, Vector3? at, float volume, float pitch = 1f, float near = 1.5f, float far = 30f)
     {
         if (laid.Count == 0 || volume <= 1e-4f || !Ready || OneShots.Unheard(group, at, volume, near, far)) return;
-        int n = TouchMixer.Mix(bank, laid, into);
-        OneShots.Play(group, n, clip => System.Array.Copy(into, clip, Mathf.Min(n, clip.Length)), at, volume, pitch, near, far);
+        mixed[0] = TouchMixer.Mix(bank, laid, into);
+        OneShots.Play(group, mixed[0], lays, at, volume, pitch, near, far);
     }
 }

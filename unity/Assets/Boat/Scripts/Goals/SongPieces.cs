@@ -46,18 +46,40 @@ public sealed class SongHeard
     readonly List<SongKeeper> keepers;
     readonly bool[] known = new bool[SongPieces.Lines];
     readonly SortedDictionary<int, int> aboard = new();
+    readonly List<int> placesAboard = new();
+    bool placesKnown;
 
     public SongHeard(List<SongKeeper> keepers) => this.keepers = keepers;
 
     public bool Knows(int line) => known[line];
 
-    public int Known => System.Array.FindAll(known, k => k).Length;
+    public int Known
+    {
+        get
+        {
+            int n = 0;
+            foreach (bool k in known) if (k) n++;
+            return n;
+        }
+    }
 
     public bool Whole => Known == SongPieces.Lines;
 
     public bool SaysWhereToSail => known[SongPieces.MorningLine] && known[SongPieces.StoneLine];
 
     public IReadOnlyDictionary<int, int> Aboard => aboard;
+
+    public List<int> PlacesAboard
+    {
+        get
+        {
+            if (placesKnown) return placesAboard;
+            placesAboard.Clear();
+            placesAboard.AddRange(aboard.Values);
+            placesKnown = true;
+            return placesAboard;
+        }
+    }
 
     bool Wants(SongKeeper k) => !known[k.line] && !aboard.ContainsKey(k.line);
 
@@ -72,6 +94,7 @@ public sealed class SongHeard
 
     public bool StaysBehind(int place)
     {
+        placesKnown = false;
         foreach (var a in aboard)
             if (a.Value == place) return aboard.Remove(a.Key);
         return false;
@@ -82,6 +105,7 @@ public sealed class SongHeard
         foreach (var k in keepers)
         {
             if (k.place != place || !Wants(k)) continue;
+            placesKnown = false;
             if (k.comesHome) aboard[k.line] = place;
             else known[k.line] = true;
             return k;
@@ -93,6 +117,7 @@ public sealed class SongHeard
     {
         var learned = new List<int>(aboard.Keys);
         foreach (int line in learned) known[line] = true;
+        placesKnown = false;
         aboard.Clear();
         return learned;
     }
@@ -136,7 +161,7 @@ public sealed class SongHeard
             var at = part.Split('@');
             if (!int.TryParse(at[0], out int line) || line < 0 || line >= SongPieces.Lines) continue;
             if (at.Length == 1) heard.known[line] = true;
-            else if (int.TryParse(at[1], out int place)) heard.aboard[line] = place;
+            else if (int.TryParse(at[1], out int place)) (heard.aboard[line], heard.placesKnown) = (place, false);
         }
         return heard;
     }

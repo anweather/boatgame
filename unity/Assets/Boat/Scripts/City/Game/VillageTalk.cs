@@ -94,15 +94,23 @@ public sealed class VillageTalk
         if (first != null && !first.Met && !(Shared.Keeper && !round.NeverTalked)) First(t);
         while (arrived.Count > 0) Hear(arrived.Dequeue(), now, t);
         Hums.TalksTo(this, talking.TalksWith(Shared.Me) >= 0);
-        foreach (var v in shown.Begun())
-        {
-            int who = v.person;
-            Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
-        }
-        words.Draw(shown.Words(Shared.Me, t, who => mouths.TryGetValue(who, out var says) && (says - eyes).magnitude < OverhearsAt), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
+        foreach (var v in shown.Begun()) Hummed(v, t);
+        if (!shown.AnybodySpeaks && words.Standing == 0) return;
+        eyesNow = eyes;
+        words.Draw(shown.Words(Shared.Me, t, overhears ??= who => mouths.TryGetValue(who, out var says) && (says - eyesNow).magnitude < OverhearsAt), t, mouthNow ??= who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
     }
 
     public const float OverhearsAt = 9f;
+
+    Vector3 eyesNow;
+    System.Func<int, bool> overhears;
+    System.Func<int, Vector3?> mouthNow;
+
+    void Hummed(TalkShown.Voiced v, float t)
+    {
+        int who = v.person;
+        Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
+    }
 
     public LiveNow Now(int person, float t, Vector3 eyes)
     {

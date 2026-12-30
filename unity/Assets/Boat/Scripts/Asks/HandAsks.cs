@@ -15,7 +15,19 @@ public sealed class HandAsks
 
     public HandAsks(CrewAsks asks) => this.asks = asks;
 
-    public static int PersonOf(Ask ask) => ask != null && ask.id.StartsWith(Head, StringComparison.Ordinal) && int.TryParse(ask.id.Substring(ask.id.LastIndexOf('/') + 1), out int person) ? person : -1;
+    public static int PersonOf(Ask ask) => ask != null && ask.id.StartsWith(Head, StringComparison.Ordinal) ? Number(ask.id, ask.id.LastIndexOf('/') + 1) : -1;
+
+    static int Number(string text, int from)
+    {
+        if (from >= text.Length) return -1;
+        int n = 0;
+        for (int i = from; i < text.Length; i++)
+        {
+            if (text[i] < '0' || text[i] > '9') return -1;
+            n = n * 10 + (text[i] - '0');
+        }
+        return n;
+    }
 
     public Hoard Purse(int person)
     {
@@ -27,7 +39,12 @@ public sealed class HandAsks
 
     public Ask Find(string id) => all.Find(a => a.id == id);
 
-    public Ask Of(int person) => all.Find(a => PersonOf(a) == person && Open(a));
+    public Ask Of(int person)
+    {
+        foreach (var a in all)
+            if (PersonOf(a) == person && Open(a)) return a;
+        return null;
+    }
 
     static bool Open(Ask a) => a.state is AskState.Offered or AskState.Taken or AskState.Done;
 

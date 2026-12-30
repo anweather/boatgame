@@ -124,6 +124,20 @@ public static class FireAcross
         return any;
     }
 
+    public static void Flames(BurningThing thing, List<Vector3> into, out float heatOut)
+    {
+        into.Clear();
+        heatOut = 0f;
+        var set = thing.set;
+        if (set.BurningCount == 0) return;
+        for (int i = 0; i < set.Count; i++)
+        {
+            if (!set.Burning(i)) continue;
+            into.Add(thing.now[i]);
+            heatOut = Mathf.Max(heatOut, set.SkinOf(i).material.heatOut);
+        }
+    }
+
     public static void Flames(Patches set, System.Func<int, Vector3> at, List<Vector3> into, out float heatOut)
     {
         into.Clear();

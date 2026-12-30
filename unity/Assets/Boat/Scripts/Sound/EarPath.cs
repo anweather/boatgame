@@ -47,6 +47,20 @@ public sealed class EarPath
         for (int i = 0; i < 4; i++) roundBack[i] = (int)(roundSeconds[i] * rate);
     }
 
+    public bool Fits(int rate, bool speakers) => this.rate == rate && this.speakers == speakers;
+
+    public void Forget()
+    {
+        System.Array.Clear(ring, 0, ring.Length);
+        System.Array.Clear(left, 0, left.Length);
+        System.Array.Clear(right, 0, right.Length);
+        foreach (var s in smears) System.Array.Clear(s, 0, s.Length);
+        for (int ear = 0; ear < 2; ear++) lag[ear] = shade[ear] = shadeIn[ear] = shadeOut[ear] = 0f;
+        point = wide = smear = behind = pointPole = widePole = leans = lowA = lowB = wideA = wideB = dark = room = 0f;
+        at = 0;
+        begun = false;
+    }
+
     public static float Lag(float off) => off <= 0f ? 0f : HeadRadius / Farness.SoundSpeed * (off + Mathf.Sin(off));
 
     public static float Shade(float fromEar) => Mathf.Lerp(NearestShade, 2f, 0.5f + 0.5f * Mathf.Cos(Mathf.Min(fromEar * 180f / 150f, Mathf.PI)));

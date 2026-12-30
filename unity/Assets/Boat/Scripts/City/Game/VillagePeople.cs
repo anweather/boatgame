@@ -219,7 +219,9 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual IEnumerable<PersonAct> Acts => null;
 
-    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far, Settings.LowDetail);
+    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => byDistance.Of(far, Settings.LowDetail);
+
+    readonly CrowdLevels byDistance = new();
 
     protected virtual void OnLaid(LiveVillage village) { }
 

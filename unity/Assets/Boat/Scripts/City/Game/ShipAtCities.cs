@@ -80,6 +80,9 @@ public class ShipAtCities : MonoBehaviour
         speaks = slip.position + Vector3.up * 1.6f;
     }
 
+    readonly List<(TalkShown.Spoken said, float shown)> told = new();
+    System.Func<int, Vector3?> speaksAt;
+
     void Says()
     {
         if (said == null || Camera.main == null) return;
@@ -92,7 +95,9 @@ public class ShipAtCities : MonoBehaviour
             return;
         }
         words ??= new WordsShown(WordsShown.Letters);
-        words.Draw(new[] { (said, shown) }, t, _ => speaks, eye.position, eye.forward);
+        told.Clear();
+        told.Add((said, shown));
+        words.Draw(told, t, speaksAt ??= _ => speaks, eye.position, eye.forward);
     }
 
     static void Call(CityScene city)

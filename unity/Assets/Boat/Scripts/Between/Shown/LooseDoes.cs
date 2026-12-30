@@ -16,6 +16,7 @@ public sealed class LooseDoes
     readonly ISea sea = SeaInScene.Handed;
     readonly Dictionary<int, Vector3> was = new();
     readonly Dictionary<int, float> level = new();
+    readonly Dictionary<int, (float high, double when)> seaAt = new();
     double hit = double.NegativeInfinity;
     float hitBy, hourWas = float.NaN;
     readonly List<(Loose egg, double at)> breaks = new();
@@ -125,9 +126,17 @@ public sealed class LooseDoes
     void Kept(SharedThing t, Loose x, float dt)
     {
         if (!sea.Here) return;
+        bool floats = x.State == LooseState.Free && !x.Body.isKinematic && x.OneHanded && x.Mass <= LightUnder && bed != null, rests = x.State == LooseState.Free && (x.Body.isKinematic || x.Body.IsSleeping());
+        var last = seaAt.TryGetValue(t.id, out var was) ? was : (high: 0f, when: double.NegativeInfinity);
+        if (!WhatItDoes.AsksTheSea(WhatItDoes.MayFill(x.Kind, x.Full), floats, rests, t.a.y, last.high, GameClock.Now - last.when))
+        {
+            level.Remove(t.id);
+            return;
+        }
         float high = sea.HeightAt(t.a);
+        seaAt[t.id] = (high, GameClock.Now);
         if (WhatItDoes.Fills(x.Kind, x.Full, t.a, high)) x.Full = 1f;
-        if (x.State != LooseState.Free || x.Body.isKinematic || !x.OneHanded || x.Mass > LightUnder || bed == null || t.a.y > high + 0.5f)
+        if (!floats || t.a.y > high + 0.5f)
         {
             level.Remove(t.id);
             return;

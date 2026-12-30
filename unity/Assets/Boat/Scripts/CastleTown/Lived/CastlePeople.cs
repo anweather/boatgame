@@ -116,14 +116,15 @@ public sealed class CastlePeople : VillagePeople
 
     readonly List<float> about = new();
     readonly List<CrowdLevel> levels = new();
+    readonly CrowdLevels byDistance = new();
 
     protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far)
     {
         about.Clear();
         levels.Clear();
-        foreach (float m in far)
-            if (m <= CrowdCost.Shown) about.Add(m);
-        var some = CrowdCost.Levels(about, Settings.LowDetail);
+        for (int k = 0; k < far.Count; k++)
+            if (far[k] <= CrowdCost.Shown) about.Add(far[k]);
+        var some = byDistance.Of(about, Settings.LowDetail);
         for (int k = 0, n = 0; k < far.Count; k++) levels.Add(far[k] <= CrowdCost.Shown ? some[n++] : CrowdLevel.None);
         return levels;
     }

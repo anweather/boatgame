@@ -528,6 +528,7 @@ public class CloudFeature : ScriptableRendererFeature
         class ReadData
         {
             public RTHandle line;
+            public System.Action<AsyncGPUReadbackRequest> done;
         }
 
         RTHandle line;
@@ -561,8 +562,8 @@ public class CloudFeature : ScriptableRendererFeature
                 builder.UseTexture(drawn, AccessFlags.Read);
                 builder.AllowPassCulling(false);
                 readDone ??= Read;
-                var done = readDone;
-                builder.SetRenderFunc((ReadData d, UnsafeGraphContext ctx) => CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd).RequestAsyncReadback(d.line.rt, done));
+                data.done = readDone;
+                builder.SetRenderFunc((ReadData d, UnsafeGraphContext ctx) => CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd).RequestAsyncReadback(d.line.rt, d.done));
             }
         }
 

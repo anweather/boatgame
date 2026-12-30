@@ -8,6 +8,7 @@ public sealed class HomeStormHands : MonoBehaviour
 
     HomeVillagePlan plan;
     LineRenderer rope;
+    readonly List<HomeStormGrips.Grip> grips = new();
     int held = -1;
     float since;
     bool pointed, wasClosed, thanked;
@@ -45,10 +46,11 @@ public sealed class HomeStormHands : MonoBehaviour
             return;
         }
         bool afoot = !me.Aboard && !me.Hanging && !me.Diving && !me.Swimming, closed = me.HandClosed;
-        var grips = HomeStormGrips.Of(plan, due.At(t));
+        HomeStormGrips.Of(plan, due.At(t), grips);
         if (held >= 0)
         {
-            int k = grips.FindIndex(g => g.Key == held);
+            int k = grips.Count - 1;
+            while (k >= 0 && grips[k].Key != held) k--;
             if (k < 0 || !closed || !afoot || (grips[k].at - me.transform.position).magnitude > HomeStormGrips.Slips + 1f) Dropped();
             else Holds(me, cam.transform, grips[k], t);
         }

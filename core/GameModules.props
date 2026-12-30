@@ -2913,6 +2913,7 @@
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/BoardStands.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/BoatsLeftAshore.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CameHome.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CanoeHands.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapFolkWay.cs"                              Module="city" />

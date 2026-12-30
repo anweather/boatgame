@@ -18,6 +18,16 @@ public sealed class VillageCrowd : System.IDisposable
         public readonly Batch seen = new(), shadeless = new(), shadows = new(), less = new(), lessShadeless = new(), afar = new();
         public Mesh[] lighter = new Mesh[0];
 
+        public void Clear()
+        {
+            seen.Clear();
+            shadeless.Clear();
+            shadows.Clear();
+            less.Clear();
+            lessShadeless.Clear();
+            afar.Clear();
+        }
+
         public IEnumerable<Batch> All
         {
             get
@@ -145,7 +155,7 @@ public sealed class VillageCrowd : System.IDisposable
     {
         foreach (var b in builds.Values)
         {
-            foreach (var batch in b.All) batch.Clear();
+            b.Clear();
         }
         foreach (var t in things.Values) t.at.Clear();
         plainAt.Clear();

@@ -3,8 +3,15 @@ public static class CrewKeys
 {
     public const string Player = "player ", Client = "client ", HostOfOld = "client 0";
 
+    static readonly System.Collections.Generic.Dictionary<int, string> players = new();
+
+    public static string OfPlayer(int lasting)
+    {
+        lock (players) return players.TryGetValue(lasting, out string known) ? known : players[lasting] = Player + lasting;
+    }
+
     public static string Of(int lasting, string signIn, ulong client) =>
-        lasting != 0 ? Player + lasting : !string.IsNullOrEmpty(signIn) ? signIn : Client + client;
+        lasting != 0 ? OfPlayer(lasting) : !string.IsNullOrEmpty(signIn) ? signIn : Client + client;
 
     public static bool Is(string saved, int lasting, string signIn, ulong client) =>
         !string.IsNullOrEmpty(saved) && (saved == Of(lasting, signIn, client) || !string.IsNullOrEmpty(signIn) && saved == signIn);

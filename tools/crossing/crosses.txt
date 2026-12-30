@@ -257,6 +257,7 @@ CastleTown/CastleWallsWorn.cs
 CastleTown/CastleWard.cs
 CastleTown/CastleWeight.cs
 CastleTown/CastleWindlass.cs
+CastleTown/InWorld/CastleAtRest.cs
 CastleTown/InWorld/CastleIsleLand.cs
 CastleTown/InWorld/CastleLooks.cs
 CastleTown/InWorld/CastlePaving.cs
@@ -310,6 +311,7 @@ City/Game/Animals/VillageAnimals.cs
 City/Game/Animals/YardGround.cs
 City/Game/AshoreWay.cs
 City/Game/BoardStands.cs
+City/Game/CameHome.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CarryPlan.cs
@@ -2253,7 +2255,6 @@ Sky/CirrusSmoke.cs
 Sky/CirrusWisps.cs
 Sky/ClearEvening.cs
 Sky/ClothHung.cs
-Sky/CloudsAtOnce.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
 Sky/CloudLid.cs
@@ -2263,6 +2264,7 @@ Sky/CloudPour.cs
 Sky/CloudRim.cs
 Sky/CloudSea.cs
 Sky/CloudWilds.cs
+Sky/CloudsAtOnce.cs
 Sky/CloudsBeforeLand.cs
 Sky/CloudsSpread.cs
 Sky/DarkNights.cs

@@ -463,8 +463,9 @@ public class SandPatch : MonoBehaviour
         }
         var isles = Islands.Instance;
         if (isles == null) return;
-        foreach (var b in boats)
+        for (int one = 0; one < boats.Count; one++)
         {
+            var b = boats[one];
             if (LandFaces.Gone(b) || !b.isActiveAndEnabled || b.design == null || b.Stowed) continue;
             var t = b.transform;
             var middle = new Vector2(t.position.x, t.position.z);

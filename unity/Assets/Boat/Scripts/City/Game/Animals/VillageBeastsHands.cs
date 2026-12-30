@@ -19,9 +19,14 @@ public sealed partial class VillageBeasts
     readonly Dictionary<int, Vector2[]> tracks = new();
     long tracked = TrackLong;
 
-    protected override bool Held(Beast b) => grips.Exists(g => g.beast == b);
+    protected override bool Held(Beast b) => HeldNow(b) != null;
 
-    Grip HeldNow(Beast b) => grips.Find(g => g.beast == b);
+    Grip HeldNow(Beast b)
+    {
+        foreach (var g in grips)
+            if (g.beast == b) return g;
+        return null;
+    }
 
     Vector3? Hand(int who)
     {
