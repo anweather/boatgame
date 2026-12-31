@@ -102,7 +102,11 @@ public sealed class JoinedRock : IBrokenRock, ILooksAgain, IGivesBack
         return new CliffSolid { key = a.key, at = at.ToArray(), tris = tris.ToArray(), stones = stones, lo = Vector3.Min(a.lo, b.lo), hi = Vector3.Max(a.hi, b.hi) };
     }
 
-    public bool WholeUnder(int i, int j) => !gorge.Hole(i, j) && cliffs is IGivesBack back && back.WholeUnder(i, j);
+    public float Off(int i, int j) => !gorge.Hole(i, j) && cliffs is IGivesBack back ? back.Off(i, j) : float.MaxValue;
+
+    public bool WholeAlong(Vector2 from, Vector2 to) => cliffs is IGivesBack back && back.WholeAlong(from, to);
+
+    public void CutBed(System.Func<Vector2, float, float> by) => (cliffs as IGivesBack)?.CutBed(by);
 
     public void GiveBack(IReadOnlyCollection<(int i, int j)> squares) => (cliffs as IGivesBack)?.GiveBack(squares);
 

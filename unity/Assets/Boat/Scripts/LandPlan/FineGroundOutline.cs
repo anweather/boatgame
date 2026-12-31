@@ -20,7 +20,7 @@ public static class SharedSide
 
 public sealed partial class FineGround
 {
-    int OfNeighbour(int i, int j) => i >= 0 && j >= 0 && i < n - 1 && j < n - 1 && Holds(i, j) ? Every(j * n + i) : k;
+    int OfNeighbour(int i, int j) => i >= 0 && j >= 0 && i < n - 1 && j < n - 1 && Holds(i, j) ? Every(j * n + i) : Left(i, j) ? 1 : k;
 
     void MeetsTheCoarser()
     {

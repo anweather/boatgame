@@ -62,7 +62,11 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
 
     public IReadOnlyList<FreshScar> Scars => cliffs.scars.all;
 
-    public bool WholeUnder(int i, int j) => cliffs.WholeUnder(i, j);
+    public float Off(int i, int j) => cliffs.Off(i, j);
+
+    public bool WholeAlong(Vector2 from, Vector2 to) => cliffs.WholeAlong(from, to);
+
+    public void CutBed(System.Func<Vector2, float, float> by) => cliffs.CutBed(by);
 
     public void GiveBack(IReadOnlyCollection<(int i, int j)> squares) => cliffs.GiveBack(squares);
 

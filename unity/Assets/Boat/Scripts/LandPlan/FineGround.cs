@@ -76,11 +76,11 @@ public sealed partial class FineGround
 
     public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth) => Of(areas, heights, k => coarse[k], n, step, half, centre, truth);
 
-    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth, System.Func<Vector2, float, Vector2> edges = null, HashSet<int> leaves = null)
+    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth, System.Func<Vector2, float, Vector2> edges = null, HashSet<int> leaves = null, System.Func<Vector2, float, float> sill = null)
     {
-        var g = new FineGround(n, step, half) { edges = edges };
+        var g = new FineGround(n, step, half) { edges = edges, leaves = leaves, sill = sill };
         if (areas == null || areas.Count == 0) return g;
-        g.TakeAll(areas, centre, leaves);
+        g.TakeAll(areas, centre);
         g.turfed = true;
         foreach (var a in areas) (g.turfed, g.alongBanks) = (g.turfed && a.grassy, g.alongBanks || a.alongBanks);
         g.Make(heights, coarse, centre, truth);
@@ -167,6 +167,7 @@ public sealed partial class FineGround
             var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
             float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
             if (a % k == 0 && b % k == 0) (local, drawn) = (new Vector2(-half + (i + a / k) * step, -half + (j + b / k) * step), heights[(j + b / k) * n + i + a / k]);
+            if (sill != null) drawn = BesideRock(local, drawn);
             var cc = Color.Lerp(Color.Lerp(shown[pa], shown[pb], u), Color.Lerp(shown[pc], shown[pd], u), vv);
             cn[id] = Vector3.Lerp(Vector3.Lerp(stands[pa], stands[pb], u), Vector3.Lerp(stands[pc], stands[pd], u), vv);
             float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));

@@ -29,8 +29,6 @@ public sealed partial class HomesLand : IMadeGround, ILaidLand, IWorkedLand, ISt
         public KeptGround bare;
         public Vector2[] road;
 
-        public bool Near(Vector2 p, float away) => p.x >= lo.x - away && p.y >= lo.y - away && p.x <= hi.x + away && p.y <= hi.y + away;
-
         public bool Holds(Vector2 p) => p.x >= lo.x && p.y >= lo.y && p.x <= hi.x && p.y <= hi.y;
     }
 
@@ -248,7 +246,10 @@ public sealed partial class HomesLand : IMadeGround, ILaidLand, IWorkedLand, ISt
         return false;
     }
 
-    public bool StreetWithin(Vector2 local, float away) => ground.StreetWithin(local, away) || worked.Exists(w => w.Near(local, away));
+    public bool StreetWithin(Vector2 local, float away) => ground.StreetWithin(local, away) || Floors.Exists(f => f.Outside(local) < away);
+
+    List<FineArea> floors;
+    List<FineArea> Floors => floors ??= Fine(Vector2.zero);
 
     public List<FineArea> Fine(Vector2 centre)
     {

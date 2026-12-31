@@ -1,25 +1,27 @@
-// A brook where it meets an island's cut rock (brief 694): over squares that are the rock's own (BrookSquares) its water lies on the rock as that was left, not where the old hillside was, and comes down over an edge in it by steps, each a small fall with its pool. Water never climbs, so before a sill it stands to the sill's height as far back as the ground lets it, and a hollow in the rock is a pool. Where neither will do it goes in under the stones and comes out below, as every brook does where it cannot lie. A brook that meets no such square is handed back as it was.
+// A brook where it meets an island's cut rock (brief 694): in squares that are the rock's own (BrookSquares) it keeps its bed where the old turf still lies there, and where the rock is cut away its water lies on the rock as that was left, and comes down over an edge in it by steps, each a small fall with its pool. Down a face higher than FallMost it goes unseen, among the stones where the ground begins to break off and out from those at its foot. Water never climbs: a low sill it has cut through, as deep as a brook cuts anywhere, before a higher one it stands as far back as the ground lets it, and a hollow in the rock is a pool. Where neither will do it goes in under the stones and comes out below, as every brook does where it cannot lie. A brook that meets no such square is handed back as it was.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class BrookOverRock
 {
-    public const float Lies = 0.04f, Brimful = 0.12f, PoolMost = 0.75f, StepLeast = 0.06f, StepMost = 0.2f, Beside = 0.6f, ShortestLeft = 8f, Stands = 0.25f, Uneven = 0.2f, Falls = 0.05f;
+    public const float Lies = 0.04f, CutAway = 0.3f, Brimful = 0.12f, PoolMost = 0.75f, StepLeast = 0.06f, StepMost = 0.2f, Beside = 0.6f, ShortestLeft = 8f, CutThrough = Brook.DeepestCut, Stands = 0.25f, Uneven = 0.2f, BankAway = 1.3f, FallMost = 6f, SteepAtTheLip = 1.2f, Falls = 0.05f;
 
-    public static BrookLand Settled(BrookLand land, Func<Vector2, bool> rocks, Func<Vector2, bool> near, Func<Vector2, float> top)
+    const int Lip = 4;
+
+    public static BrookLand Settled(BrookLand land, Func<Vector2, bool> rocks, Func<Vector2, float> top)
     {
         var brooks = new List<Brook>();
         bool any = false;
         foreach (var brook in land.brooks)
         {
-            var over = Array.ConvertAll(brook.steps, s => near(s.at));
+            var over = Array.ConvertAll(brook.steps, s => rocks(s.at) && top(s.at) < land.before(s.at) - CutAway);
+            any |= Array.Exists(brook.steps, s => rocks(s.at));
             if (Array.IndexOf(over, true) < 0)
             {
                 brooks.Add(brook);
                 continue;
             }
-            any = true;
             brooks.AddRange(Laid(brook, over, land.before, top));
         }
         return any ? new BrookLand(land.seed, brooks, p => rocks(p) ? top(p) : land.before(p), rocks) { biome = land.biome } : land;
@@ -35,20 +37,19 @@ public static class BrookOverRock
         {
             float high = over[k] ? LiesOn(steps[k], top) : ground(steps[k].at);
             wants[k] = over[k] ? Mathf.Max(high + Lies, Brook.SeaLevel) : steps[k].level;
-            most[k] = Mathf.Max(wants[k], high + (over[k] ? PoolMost : Brimful));
+            most[k] = Mathf.Max(wants[k], over[k] ? high + PoolMost : Mathf.Clamp(Banks(steps[k], ground), high + Brimful, high + PoolMost));
         }
         var parts = new List<Brook>();
-        var level = new float[n];
+        var least = new float[n];
         int to = n;
         for (int k = n - 1; k >= 0; k--)
         {
-            float held = k + 1 < to ? Mathf.Max(wants[k], level[k + 1]) : wants[k];
-            if (held > most[k])
-            {
-                Keep(k + 1, to);
-                (to, held) = (k + 1, wants[k]);
-            }
-            level[k] = held;
+            least[k] = k + 1 < to ? Mathf.Max(wants[k] - CutThrough, least[k + 1]) : wants[k] - CutThrough;
+            if (k + 1 == to || least[k] <= most[k] && wants[k] - wants[k + 1] <= FallMost) continue;
+            Keep(k + 1, to);
+            if (wants[k] - wants[k + 1] > FallMost)
+                while (k > Lip && wants[k - Lip] - wants[k] > SteepAtTheLip) k--;
+            (to, least[k]) = (k + 1, wants[k] - CutThrough);
         }
         Keep(0, to);
         parts.Reverse();
@@ -60,10 +61,16 @@ public static class BrookOverRock
             var some = new BrookStep[till - from];
             Array.Copy(steps, from, some, 0, some.Length);
             var lies = new float[some.Length];
-            Array.Copy(level, from, lies, 0, some.Length);
+            for (int k = 0; k < lies.Length; k++) lies[k] = k == 0 ? wants[from] : Mathf.Max(least[from + k], Mathf.Min(lies[k - 1], wants[from + k]));
             InSteps(brook.seed + from, some, lies, over, from, top);
             parts.Add(brook.Part(some, from > 0 || brook.fromUnder, till < n || brook.goesUnder));
         }
+    }
+
+    static float Banks(in BrookStep s, Func<Vector2, float> ground)
+    {
+        var side = new Vector2(-s.way.y, s.way.x) * (s.half + BankAway);
+        return Mathf.Min(ground(s.at + side), ground(s.at - side));
     }
 
     static float LiesOn(in BrookStep s, Func<Vector2, float> top)
@@ -96,9 +103,10 @@ public static class BrookOverRock
             }
             else if (k > 0) s[k - 1].drop = s[k - 1].tongueHalf = 0f;
             s[k].level = held;
-            if (rock) s[k].deep = Mathf.Clamp(held - top(s[k].at), Lies, PoolMost);
+            if (rock && held > top(s[k].at)) s[k].deep = Mathf.Clamp(held - top(s[k].at), Lies, PoolMost);
             s[k].still = 1f - s[k].quick;
         }
+        if (from + s.Length < over.Length) s[^1].drop = s[^1].tongueHalf = 0f;
     }
 
     static void Lets(ref BrookStep s, float falls, int seed, int k)

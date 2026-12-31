@@ -38,6 +38,7 @@ public sealed class BrookThings
     void Put(Vector2 p, float size, int salt, float sunk, float flat = 0.62f)
     {
         var here = land.At(p);
+        if (land.DownTheFace(p, here)) return;
         float a = U(salt, 1, 1), b = U(salt, 2, 1);
         var wide = new Vector3(size * (1f + 0.4f * a), size * flat * (0.8f + 0.4f * b), size * (0.8f + 0.3f * b));
         float level = here.near ? here.level : here.ground - 0.3f;

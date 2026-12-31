@@ -132,8 +132,8 @@ public sealed partial class BrokenSkin
             {
                 float px = (ox + x) * cell, pz = (oz + z) * cell;
                 int c = z * S + x;
-                ground[c] = of.Ground(px, pz);
-                heaped[c] = of.Heap(px, pz);
+                ground[c] = of.Ground(px, pz, cell >= 2f);
+                heaped[c] = of.Heap(px, pz, cell >= 2f);
                 spares[c] = of.Spare(px, pz);
             }
         var index = bench.index;

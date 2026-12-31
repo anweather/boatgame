@@ -23,7 +23,7 @@ public class BrookOverRockTests
 
     static Func<Vector2, float> Cut(float deep) => p => Rocks(p) ? Hill(p) - deep : Hill(p);
 
-    static BrookLand Settled(float deep, Func<Vector2, bool> rocks = null) => BrookOverRock.Settled(Made(), rocks ?? Rocks, rocks ?? Rocks, Cut(deep));
+    static BrookLand Settled(float deep, Func<Vector2, bool> rocks = null) => BrookOverRock.Settled(Made(), rocks ?? Rocks, Cut(deep));
 
     static IEnumerable<BrookStep> OnTheRock(BrookLand land) => land.brooks.SelectMany(b => b.steps).Where(s => Rocks(s.at));
 
@@ -31,10 +31,9 @@ public class BrookOverRockTests
     public void WhereNoRockIsItIsTheSameBrook()
     {
         var was = Made();
-        Assert.That(BrookOverRock.Settled(was, _ => false, _ => false, Hill), Is.SameAs(was));
+        Assert.That(BrookOverRock.Settled(was, _ => false, Hill), Is.SameAs(was));
     }
 
-    [TestCase(0f)]
     [TestCase(1f)]
     [TestCase(6f)]
     public void ItLiesOnTheRock(float deep)
@@ -47,14 +46,34 @@ public class BrookOverRockTests
     }
 
     [Test]
+    public void WhereTheTurfStillLiesItKeepsItsBed()
+    {
+        var land = Settled(0f);
+        Assert.That(land.brooks[0], Is.EqualTo(Made().brooks[0]).Using<Brook>((a, b) => a.steps.SequenceEqual(b.steps)));
+        foreach (var s in OnTheRock(land)) Assert.That(land.Notched(s.at, Hill(s.at)), Is.LessThan(s.level), "and the bed is cut into it");
+        Assert.That(land.Notched(new Vector2(25f, 3f), 5f), Is.EqualTo(5f), "but nowhere else");
+    }
+
+    [Test]
     public void OverAnEdgeItFalls()
     {
         var edge = Settled(2f).brooks.SelectMany(b => b.steps).Where(s => s.at.x > From - 1f && s.at.x < From + 1f).Max(s => s.drop);
         Assert.That(edge, Is.InRange(1.5f, 2.5f));
     }
 
+    [Test]
+    public void DownAHighFaceItGoesUnderTheStones()
+    {
+        var land = Settled(9f);
+        Assert.That(land.brooks.SelectMany(b => b.steps).Max(s => s.drop), Is.LessThan(BrookOverRock.FallMost));
+        Assert.That(land.brooks[0].goesUnder && land.brooks[1].fromUnder);
+        Assert.That(land.brooks[0].steps[^1].at.x, Is.EqualTo(From).Within(2f));
+        Assert.That(land.brooks[1].steps[0].at.x, Is.EqualTo(From).Within(2f));
+    }
+
     [TestCase(1f)]
     [TestCase(6f)]
+    [TestCase(9f)]
     public void ItNeverClimbsAndNoneIsLost(float deep)
     {
         var land = Settled(deep);

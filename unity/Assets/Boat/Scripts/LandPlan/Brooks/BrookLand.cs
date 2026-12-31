@@ -76,6 +76,20 @@ public sealed class BrookLand
         return here;
     }
 
+    const float CutIn = 0.12f, CutWider = 0.15f;
+
+    public float Notched(Vector2 p, float top)
+    {
+        if (!Beside(p, out var here)) return top;
+        var s = brooks[here.brook].steps[here.station];
+        here.beyond -= CutWider;
+        return Mathf.Min(top, here.beyond < 0f ? s.level - s.deep * Bowl(-here.beyond / s.half) - Under - CutIn : s.level + Rise(p, here.beyond, s.sand) - CutIn);
+    }
+
+    const float FarBelow = 1.2f;
+
+    public bool DownTheFace(Vector2 p, in BrookHere here) => OnRock(p) && here.near && Mathf.Abs(here.ground - here.level) > FarBelow;
+
     public bool OnRock(Vector2 p) => rocks != null && rocks(p);
 
     float Rise(Vector2 p, float beyond, float sand)

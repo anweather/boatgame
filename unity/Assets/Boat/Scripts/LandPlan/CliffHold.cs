@@ -96,10 +96,10 @@ public sealed partial class CliffHold
         for (int c = 0; c < tile.Length; c++)
         {
             int gx = x * Side + c % Side, gz = z * Side + c / Side;
-            float px = gx * cell, pz = gz * cell, ground = of.Ground(px, pz), top = ground;
+            float px = gx * cell, pz = gz * cell, ground = of.Ground(px, pz, cell >= 2f), top = ground;
             uint bits = 0u;
             float low = y * Side * cell;
-            float heap = of.Heap(px, pz);
+            float heap = of.Heap(px, pz, cell >= 2f);
             top = Mathf.Max(ground, heap);
             if (low < top)
             {

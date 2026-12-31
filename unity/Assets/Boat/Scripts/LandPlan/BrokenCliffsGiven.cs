@@ -1,27 +1,56 @@
-// The squares an island's broken cliffs give back to its ground (brief 694): one beside a brook under whose turf the rock is whole and has kept its old height everywhere needs no rock drawn in it, so the ground's own fine skin, which has the brook's bed in it, has it for itself.
+// The squares an island's broken cliffs give back to its ground (brief 694): beside a brook the ground's own fine skin, which has the brook's bed in it, has a square for itself wherever the rock in it stands about where the old turf does (Off) and the edge between it and the next square that stays the rock's is whole, on top but for what the skin can sink by there, and as deep as one could look in under it (WholeAlong). In the squares the rock keeps the brook has its bed cut into whatever lies on top (CutBed), turf or fallen stone, in every form fine enough to show it.
 using System.Collections.Generic;
 using UnityEngine;
 
 public interface IGivesBack
 {
-    bool WholeUnder(int i, int j);
+    float Off(int i, int j);
+    bool WholeAlong(Vector2 from, Vector2 to);
+    void CutBed(System.Func<Vector2, float, float> by);
     void GiveBack(IReadOnlyCollection<(int i, int j)> squares);
 }
 
 public sealed partial class BrokenCliffs
 {
-    const int GivenLooks = 6;
+    System.Func<Vector2, float, float> notch;
+
+    float Notched(float x, float z, float top) => notch == null || top <= NoHeap ? top : notch(new Vector2(x, z), top);
+
+    public void CutBed(System.Func<Vector2, float, float> by)
+    {
+        notch = by;
+        seenBy.Clear();
+        last = null;
+        cubes = new RockCubes(this);
+    }
+
+    const int GivenLooks = 6, GivenAlong = 12;
+    const float SinksBy = 0.8f;
     static readonly float[] GivenDepths = { 0.5f, 1f, 1.7f, 2.6f, 3.8f, 5.2f, 7f, 9f, 12f };
 
-    public bool WholeUnder(int i, int j)
+    public float Off(int i, int j)
     {
         var seen = MySeen();
-        for (int k = 0; k <= GivenLooks * GivenLooks + 2 * GivenLooks; k++)
+        float most = 0f;
+        for (int k = 0; k < GivenLooks * GivenLooks; k++)
         {
-            float x = (i + k % (GivenLooks + 1) / (float)GivenLooks) * step - half, z = (j + k / (GivenLooks + 1) / (float)GivenLooks) * step - half, ground = Drawn(x, z);
-            if (InHole(x, z) && Mathf.Abs(Top(x, z, seen) - ground) > ChangedBy) return false;
+            float x = (i + (k % GivenLooks + 0.5f) / GivenLooks) * step - half, z = (j + (k / GivenLooks + 0.5f) / GivenLooks) * step - half;
+            most = Mathf.Max(most, Mathf.Abs(Top(x, z, seen) - Drawn(x, z)));
+        }
+        return most;
+    }
+
+    public bool WholeAlong(Vector2 from, Vector2 to)
+    {
+        var seen = MySeen();
+        for (int k = 0; k <= GivenAlong; k++)
+        {
+            var p = Vector2.Lerp(from, to, k / (float)GivenAlong);
+            float ground = Drawn(p.x, p.y);
+            float top = InHole(p.x, p.y) ? Top(p.x, p.y, seen) : ground;
+            if (Mathf.Abs(top - ground) > SinksBy) return false;
             foreach (float deep in GivenDepths)
-                if (At(new Vector3(x, ground - deep, z), seen, out _) == RockSide.Air) return false;
+                if (At(new Vector3(p.x, Mathf.Min(top, ground) - deep, p.y), seen, out _) == RockSide.Air) return false;
         }
         return true;
     }
