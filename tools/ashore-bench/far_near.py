@@ -32,7 +32,7 @@ def main(near, far, neither, fov):
     a, b, none = (np.asarray(Image.open(p).convert('RGB')).astype(float) for p in (near, far, neither))
     on_a, on_b = (np.abs(x - none).max(-1) > 6 for x in (a, b))
     tall, wide = on_a.shape
-    sea = tall // 2
+    sea = next((y for y in range(tall // 4, tall) if on_a[y].mean() > 0.02 or on_b[y].mean() > 0.02), tall // 2)
     while sea < tall and (on_a[sea].mean() > 0.02 or on_b[sea].mean() > 0.02):
         sea += 1
     top_a, top_b = tops(on_a, sea), tops(on_b, sea)
@@ -49,6 +49,8 @@ def main(near, far, neither, fov):
                 y0, y1 = top + (sea - top) * j // UP, top + (sea - top) * (j + 1) // UP
                 pa.append(a[y0:y1, x])
                 pb.append(b[y0:y1, x])
+            if not pa:
+                continue
             pa, pb = np.concatenate(pa), np.concatenate(pb)
             if len(pa) < 60:
                 continue

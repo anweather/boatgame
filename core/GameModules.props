@@ -172,6 +172,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BeachPlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BehindHills.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BlownFalls.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BouldersAfar.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
@@ -399,6 +400,7 @@
     <GameModuleFile Include="$(Game)LandPlan/HomesPalms.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IBrokenRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ILandKept.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IRockAfar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IThinnedSquares.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IWildWood.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                             Module="landplan" />
@@ -477,6 +479,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWhite.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedCrowns.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantedHeaps.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedIsland.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PooledRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RareGrid.cs"                                 Module="landplan" />
@@ -2774,6 +2777,7 @@
     <GameModuleFile Include="$(Game)Land/RiverStoneShape.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverStrangeShape.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverWallShape.cs"                               Module="land" />
+    <GameModuleFile Include="$(Game)Land/RockAfar.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/RockFar.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/RoomAshore.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/RunningSand.cs"                                  Module="land" />

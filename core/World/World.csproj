@@ -1179,6 +1179,10 @@
     <Compile Include="$(Game)Land/PlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FloraStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantedCrowns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/PlantedHeaps.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IRockAfar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RockAfar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/BouldersAfar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/IslandPlantLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/IslandPlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PlantsTogether.cs" Link="Game/%(Filename)%(Extension)" />

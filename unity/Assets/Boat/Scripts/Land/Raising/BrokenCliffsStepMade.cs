@@ -147,11 +147,20 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
         bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && aslant == null;
         if (!feet && (page != null || aslant != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, before: island.plan.rockAfar?.Found?.Lent());
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);
         return new IslandCliffs(cliffs, chunks);
+    }
+
+    public static IRockAfar FromAfar(IslandPlan plan, int worldSeed)
+    {
+        if (!On || Folder == null || CliffsHanded.Of(plan, worldSeed, null, 0, 0f, null, null) is not { } asked) return null;
+        var page = CliffLayersSwitch.On ? asked.page : null;
+        var heights = BeachPlants.Heights(plan, out int n, out float step);
+        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), page: page, wet: asked.wet, shut: IslandWorld.Current.OldLand, fromAfar: true);
+        return cliffs.Any ? new RockAfar(cliffs, plan.half, CliffLook.Of(page, asked.cliff, asked.turf), asked.rock) : null;
     }
 
     public static List<ForestTrees.Tree> TreesNow(BrokenCliffs cliffs, List<ForestTrees.Tree> trees)

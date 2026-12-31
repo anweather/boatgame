@@ -120,9 +120,20 @@ public static class PlanFacesFilled
 
         public IslandSeen Original(IslandSeen island) => Seen(Of(island).Original);
         public float Height(IslandSeen island, Vector2 xz) => Of(island).Height(xz);
-        public float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore) => Of(island).Shape(xz, out coral, out rock, out ashore);
+        public float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore)
+        {
+            var plan = Of(island);
+            float ground = plan.Shape(xz, out coral, out rock, out ashore);
+            return Rock(plan) is { } broken ? ground + broken.Off(xz - plan.centre) : ground;
+        }
+
+        static IRockAfar Rock(IslandPlan plan) => plan.rockAfar?.Found;
+
+        public float RockShare(IslandSeen island, Vector2 local) => Rock(Of(island))?.Share(local) ?? 0f;
+
+        public Color RockFar(IslandSeen island, Vector2 local, Color ground) => Rock(Of(island))?.Over(local, ground) ?? ground;
         public IslandSeen Moved(IslandSeen island, Vector2 by) => Seen(Of(island).Moved(by));
-        public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle, IslandFar.StepFor(island));
+        public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle, IslandFar.StepFor(island), Rock(Of(island)) != null);
 
         public bool OwnGround(IslandSeen island) => Of(island).planted?.home != null;
 
@@ -180,15 +191,20 @@ public static class PlanFacesFilled
             return seen;
         }
 
+        const float GreatStone = 2.1f;
+
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed)
         {
             if (LowWork.InTheDark && !WoodsKnown(island)) return new List<IslandSeen.Palm>();
+            CliffsHanded.LookedAtFromAfar(Of(island), worldSeed);
             var palms = PalmGroves.Place(Of(island), worldSeed);
             HomePlanted.Thinned(Of(island), palms);
             var seen = new List<IslandSeen.Palm>(palms.Count);
             foreach (var p in palms) seen.Add(new IslandSeen.Palm { Crown = p.Crown, at = p.at, height = p.height, crown = p.crown });
             foreach (var t in HomePlanted.FarCrowns(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
-            foreach (var t in PlantedCrowns.Of(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.half, dip = t.deep, leaf = t.leaf, round = t.round });
+            var crowns = PlantedCrowns.Of(Of(island));
+            foreach (var s in BouldersAfar.Of(Of(island), crowns.ConvertAll(t => t.at))) seen.Add(new IslandSeen.Palm { Crown = new Vector2(s.heap.top.x, s.heap.top.z), at = new Vector3(s.heap.top.x, s.foot, s.heap.top.z), height = s.heap.top.y - s.foot, crown = s.heap.half, dip = s.heap.deep, leaf = s.colour, round = s.heap.half > GreatStone, stone = true, heaps = new[] { new IslandSeen.Heap(s.heap.top, s.heap.half, s.heap.deep) } });
+            foreach (var t in crowns) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.half, dip = t.deep, leaf = t.leaf, bark = t.bark, round = t.round, heaps = t.heaps == null ? null : System.Array.ConvertAll(t.heaps, h => new IslandSeen.Heap(h.top, h.half, h.deep)) });
             return seen;
         }
     }

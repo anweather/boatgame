@@ -274,3 +274,5 @@ CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryW
 Life/Ashore/AshoreKept.cs writes and reads its numbers by the invariant culture (as Wing/WingText.cs), which a page has none of
 City/Game/ShelfStorm.cs asks the village after the great storm where there is room (HomeVillageAfter), which does not cross
 City/Game/ShelfAfterTheStorm.cs lays a day of the village after the great storm (HomeStormLife, HomeVillageAfter), which do not cross
+Land/RockAfar.cs asks the broken cliffs where their rock stands, a row of points a worker (LowWork), and BrokenCliffs has not crossed
+LandPlan/BouldersAfar.cs lays the island's stones by its rocks' own rules (IslandRocks, RockLump), whose shapes come from System.Random, which the turner does not take

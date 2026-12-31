@@ -1,25 +1,33 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape, as wide and as deep as its leaves are (Spread), and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
+// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape, its leaves in heaps where the real tree has them (PlantedHeaps), none where the broken rock has no ground for it (IRockAfar), and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
 public static class PlantedCrowns
 {
     public const float High = 0.95f;
 
     public static Color Leaf(IslandPlant kind) => kind switch
     {
-        IslandPlant.RedPine => new Color(0.072f, 0.111f, 0.049f, 1f),
+        IslandPlant.RedPine => new Color(0.072f, 0.094f, 0.055f, 1f),
         IslandPlant.Birch => new Color(0.199f, 0.228f, 0.047f, 1f),
-        IslandPlant.Oak => new Color(0.129f, 0.171f, 0.042f, 1f),
+        IslandPlant.Oak => new Color(0.165f, 0.215f, 0.064f, 1f),
         IslandPlant.Ash => new Color(0.085f, 0.144f, 0.034f, 1f),
         IslandPlant.Alder => new Color(0.08f, 0.137f, 0.03f, 1f),
         IslandPlant.Willow => new Color(0.144f, 0.202f, 0.05f, 1f),
         IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.095f, 0.152f, 0.039f, 1f),
-        IslandPlant.StiltTree => new Color(0.096f, 0.140f, 0.043f, 1f),
-        IslandPlant.UmbrellaThorn => new Color(0.149f, 0.173f, 0.049f, 1f),
+        IslandPlant.StiltTree => new Color(0.17f, 0.232f, 0.085f, 1f),
+        IslandPlant.UmbrellaThorn => new Color(0.162f, 0.18f, 0.06f, 1f),
         IslandPlant.Ohia => new Color(0.112f, 0.132f, 0.046f, 1f),
         IslandPlant.OldThicket => new Color(0.085f, 0.1f, 0.036f, 1f),
         _ => default,
+    };
+
+    public static Color Bark(IslandPlant kind) => kind switch
+    {
+        IslandPlant.RedPine => new Color(0.22f, 0.095f, 0.045f, 1f),
+        IslandPlant.Birch => new Color(0.42f, 0.4f, 0.34f, 1f),
+        IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.17f, 0.125f, 0.08f, 1f),
+        _ => new Color(0.11f, 0.075f, 0.05f, 1f),
     };
 
     public static float Tall(IslandPlant kind, int shape) => Whole(kind, WindCushion.Own(kind, shape));
@@ -47,10 +55,11 @@ public static class PlantedCrowns
     {
         public readonly Vector2 at;
         public readonly float foot, high, half, deep;
-        public readonly Color leaf;
+        public readonly Color leaf, bark;
         public readonly bool round;
+        public readonly PlantedHeaps.Heap[] heaps;
 
-        public Crown(Vector2 at, float foot, float high, float half, float deep, Color leaf, bool round) => (this.at, this.foot, this.high, this.half, this.deep, this.leaf, this.round) = (at, foot, high, half, deep, leaf, round);
+        public Crown(Vector2 at, float foot, float high, float half, float deep, Color leaf, Color bark, bool round, PlantedHeaps.Heap[] heaps) => (this.at, this.foot, this.high, this.half, this.deep, this.leaf, this.bark, this.round, this.heaps) = (at, foot, high, half, deep, leaf, bark, round, heaps);
     }
 
     public static (float half, float deep) Spread(IslandPlant kind, int shape) => kind switch
@@ -69,7 +78,18 @@ public static class PlantedCrowns
         _ => default,
     };
 
+    public static int Heaps(IslandPlant kind) => kind == IslandPlant.Birch ? 1 : Round(kind) && kind is not (IslandPlant.UmbrellaThorn or IslandPlant.StiltTree) ? 3 : 2;
+
     public static bool Round(IslandPlant kind) => kind is not (IslandPlant.RedPine or IslandPlant.Birch or IslandPlant.Alder);
+
+    static PlantedHeaps.Heap[] HeapsOn(PlantedPiece p)
+    {
+        if (PlantedHeaps.Of(p.kind, WindCushion.Own(p.kind, p.shape)) is not { } own) return null;
+        var placed = WindPruned.Placed(p.at + Vector3.down * p.sunk, p.turn, p.up == default ? Vector3.up : p.up, p.size, p.high, p.blown, p.tilt);
+        var heaps = new PlantedHeaps.Heap[own.Length];
+        for (int k = 0; k < own.Length; k++) heaps[k] = new PlantedHeaps.Heap(placed.MultiplyPoint3x4(own[k].top), own[k].half * p.size, own[k].deep * p.high);
+        return heaps;
+    }
 
     public static List<Crown> Of(IslandPlan plan)
     {
@@ -81,10 +101,10 @@ public static class PlantedCrowns
         foreach (var p in laid.pieces)
         {
             var leaf = Leaf(p.kind);
-            if (leaf.a <= 0f) continue;
+            if (leaf.a <= 0f || plan.rockAfar?.Found?.Refuses(p.Local) == true) continue;
             float high = Tall(p.kind, p.shape) * p.high * High;
             var (half, deep) = Spread(p.kind, WindCushion.Own(p.kind, p.shape));
-            crowns.Add(new Crown(WindPruned.TopOver(p, high), p.at.y - p.sunk, high, half * p.size, deep * p.high, leaf, Round(p.kind)));
+            crowns.Add(new Crown(WindPruned.TopOver(p, high), p.at.y - p.sunk, high, half * p.size, deep * p.high, leaf, Bark(p.kind), Round(p.kind), HeapsOn(p)));
         }
         return crowns;
     }

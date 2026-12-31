@@ -1661,6 +1661,8 @@ LandPlan/FallsShape.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
 LandPlan/FarFinds.cs
+LandPlan/IRockAfar.cs
+LandPlan/PlantedHeaps.cs
 LandPlan/FineGround.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
