@@ -50,10 +50,12 @@ public class GroundWithoutGapsTests
         new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 5f, 31f, true, 2) },
         new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 24f, 31f, true, 2), new FineArea(Centre + new Vector2(9f, -3f), 12f, 8f, 70f, true) },
         new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 24f, 31f, true, 8), new FineArea(Centre + new Vector2(9f, -3f), 12f, 8f, 70f, true), new FineArea(Centre + new Vector2(-20f, 3f), 12f, 8f, 70f, true, 2) },
+        new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 14f, 31f, false, 1, true) },
+        new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 24f, 31f, true, 2, true), new FineArea(Centre + new Vector2(9f, -3f), 12f, 8f, 70f, true, 1, true) },
     };
 
     [Test]
-    public void TheFineSkinAndTheGridShareEveryCornerWhereTheyMeet([Values(0, 1, 2, 3)] int laid)
+    public void TheFineSkinAndTheGridShareEveryCornerWhereTheyMeet([Values(0, 1, 2, 3, 4, 5)] int laid)
     {
         var heights = Heights();
         var skin = Skin(heights, Laid[laid]);
@@ -62,7 +64,7 @@ public class GroundWithoutGapsTests
     }
 
     [Test]
-    public void TheSkinCoversItsSquaresOnceAndNoFaceOfItIsTurnedOver([Values(0, 1, 2, 3)] int laid)
+    public void TheSkinCoversItsSquaresOnceAndNoFaceOfItIsTurnedOver([Values(0, 1, 2, 3, 4, 5)] int laid)
     {
         var skin = Skin(Heights(), Laid[laid]);
         double covered = 0.0;

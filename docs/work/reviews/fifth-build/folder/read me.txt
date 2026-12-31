@@ -10,8 +10,10 @@ LOOK AT THESE THREE FIRST
 
   1. THE GREAT FALL (start 10). Aboard the ship off a moor, in the morning. Land
      and follow the path up the left bank of the brown river. It goes behind the
-     water and out on the other side. Look about while you are in there, and
-     come back with a lit torch if you like. 20 minutes.
+     water. On the far side it ends at a wall for now: come back the way you
+     went. Look about while you are in there, and come back with a lit torch if
+     you like. For up to a minute after the start the island is a smooth green
+     hill; wait for its cliffs before you land. 20 minutes.
   2. SOMEBODY ALONG, WITH ANY BOAT (start 9, which begins aboard the ship, or
      start 1 once you have her). Sail to the village over the water, anchor off
      it, go ashore, and wait on its beach to be asked. Raise a hand, go back
@@ -51,9 +53,9 @@ it, so nothing here touches the saved game you already have.
 2 to 10 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
-HOW LONG IT TAKES TO START: the first build took about a minute from the click
-until you saw the world, and a minute and a half the very first time. The
-window is plain grey for up to 45 seconds first; that is as it should be. The
+HOW LONG IT TAKES TO START: from the click until you can move, about 35 seconds
+the first time and about 20 after that, on the PC here. The fourth build took
+47. The window is plain grey first; that is as it should be. The
 city above the clouds stays black, with its name on it, for about two minutes.
 The first start of this build makes all the rock anew and is slower than the
 ones after, and so is the first start of 5, 6, 7 and 9.
@@ -163,20 +165,20 @@ STILL WORTH TRYING FROM THE FIRST TWO
 
 WHAT IS NOT RIGHT YET
 
-  - Behind the great fall the water covers most of the picture, and nobody has
-    measured how many pictures a second are left there. A fire you light there
-    burns for you alone: your friend does not see it, and it is not saved. The
-    page under the stone cannot be picked up.
+  - Behind the great fall you cannot climb out on the far side: the way ends at
+    a wall as high as a house. A fire you light there burns for you alone: your
+    friend does not see it, and it is not saved. The page under the stone cannot
+    be picked up.
   - The black cone's city still has steps too high for a street, up to a metre,
     where short lanes meet its great stair.
-  - What is new in this build was looked at piece by piece, most of it only in
-    pictures and by programs that walk and sail. Nobody has played it. Expect
+  - What is new in this build was looked at in pictures out of the game and by
+    programs that walk and sail. Nobody has played it. Expect
     something odd in the first minutes, and tell us what you were doing.
-  - Pictures a second in the fourth build, on the PC here at 2560x1440, where
-    120 is what we want: home in the middle of the village 133, the Valley
-    Island 132 to 146, the castle town 122 to 165, the castle island 153 and
-    more, other islands over 130. In the first two or three minutes after a
-    start it is slower, down to about 90. This build is not measured yet.
+  - Pictures a second in this build, on the PC here at 2560x1440, where 120 is
+    what we want: home in the middle of the village 136, the Valley Island 127
+    to 148, the castle town 121 to 159, the great fall 136 to 221 and behind
+    its water 166. In the first two or three minutes after a start it is
+    slower, down to about 80.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Behind the Valley Island's falls the river's gravel stands upright like a

@@ -110,4 +110,23 @@ public class SandPatchPlanTests
             Assert.That(p.rim, Is.InRange(0.3f, 3f));
         }
     }
+
+    [TestCase(-1.2f, 0.5f, 0.42f)]
+    [TestCase(-1.2f, 0.06f, 0.03f)]
+    [TestCase(-1.2f, 0.01f, 0.01f)]
+    [TestCase(-1.2f, -0.4f, -0.4f)]
+    [TestCase(0.47f, 0.5f, 0.47f)]
+    public void ABoatsFurrowIsAHandDeepAndNeverLetsTheSeaInUnderTheSand(float keel, float ground, float to)
+    {
+        Assert.That(SandPatchPlan.FurrowTo(keel, ground, 0f), Is.EqualTo(to).Within(1e-4f));
+    }
+
+    [Test]
+    public void ABoatLeavesNoFurrowUnderTheSeaOrARiver()
+    {
+        Assert.That(SandPatchPlan.FurrowSeen(0.5f, 0f, float.MinValue), Is.True);
+        Assert.That(SandPatchPlan.FurrowSeen(0.02f, 0f, float.MinValue), Is.False);
+        Assert.That(SandPatchPlan.FurrowSeen(0.2f, 0f, 0.35f), Is.False);
+        Assert.That(SandPatchPlan.FurrowSeen(-0.4f, 0f, float.MinValue), Is.False);
+    }
 }
