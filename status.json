@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T23:46:23-07:00",
+ "at": "2026-12-30T23:55:32-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "How is it on your iPhone?",
   "line": "Web game",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Eight people for the web game",
+   "line": "Who they are",
+   "at": "2026-12-30T23:45:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-people/docs/work/reviews/web-game/people"
+  },
+  {
+   "title": "Your ship takes visitors too",
+   "line": "In build five",
+   "at": "2026-12-30T23:40:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/any-boat-home/docs/work/reviews/any-boat-home"
+  },
+  {
+   "title": "Great waterfall: real rock",
+   "line": "Open the page",
+   "at": "2026-12-30T23:22:00-07:00",
+   "url": "https://claude.ai/artifact/JQSNeyfSqBJtdKaNeauvz4"
+  },
   {
    "title": "Web game is online",
    "line": "Try it on a phone",
@@ -136,24 +154,6 @@
    "line": "Open the page",
    "at": "2026-12-30T21:26:00-07:00",
    "url": "https://claude.ai/artifact/JQSNeyfSqBJtdKaNeauvz4"
-  },
-  {
-   "title": "Nine faults out of the build",
-   "line": "Found by reading",
-   "at": "2026-12-30T21:12:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/fourth-build-read/docs/work/reviews/fourth-build-read"
-  },
-  {
-   "title": "Cliff city's stairs mended",
-   "line": "Posts and a rope",
-   "at": "2026-12-30T21:04:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/city-ground-second/docs/work/reviews/city-ground-second"
-  },
-  {
-   "title": "Beach sand, no more stripes",
-   "line": "Real shingle too",
-   "at": "2026-12-30T20:47:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/landing-sand/docs/research/looks/landing-sand"
   }
  ]
 }
