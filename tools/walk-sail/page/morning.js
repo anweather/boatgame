@@ -1,8 +1,9 @@
 // The first ten minutes on the page, from waking to the hand raised on the dock, laid round the crossing (voyage.js calls it and knows nothing more of it): lying under the palm, the raft's parts in one's hands, the squall that takes the mast, the oars, and somebody at the dock. What a hand finds, what the frame takes, when the squall comes and who raises a hand are the game's own rules (begins.js, sails.js); here they are asked, drawn, heard and counted. #was leaves out the mends that the strangers brought, as the game is without them; #watched shows whoever watches what was done when.
 import { Beach$, Greeter$ } from './begins.js';
 import { BeachSeen } from './beachseen.js';
-import { atHour, dayOf, hourOf, turnedBy, Turning } from './day.js';
+import { atHour, dayOf, hourOf } from './day.js';
 import { Ring } from './ring.js';
+import { Turning, turnedBy } from './turning.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
 

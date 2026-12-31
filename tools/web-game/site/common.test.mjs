@@ -51,8 +51,8 @@ test('a first morning is shared with whoever lashes beside one, and not taken aw
 test('the first morning\u2019s light goes over into the clock\u2019s within a minute, and nobody sees it jump', async () => {
   const laid = mkdtempSync(join(tmpdir(), 'light-'));
   writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
-  for (const [d, f] of [['walk-sail', 'day.js'], ['walk-page', 'light.js']]) copyFileSync(fileURLToPath(new URL(`../../${d}/page/${f}`, import.meta.url)), join(laid, f));
-  const { atHour, dayOf, Turning, turnedBy } = await import(pathToFileURL(join(laid, 'day.js')).href), { hourAt: lightAt } = await import(pathToFileURL(join(laid, 'light.js')).href);
+  for (const [d, f] of [['walk-sail', 'day.js'], ['walk-sail', 'turning.js'], ['walk-page', 'light.js']]) copyFileSync(fileURLToPath(new URL(`../../${d}/page/${f}`, import.meta.url)), join(laid, f));
+  const { atHour, dayOf } = await import(pathToFileURL(join(laid, 'day.js')).href), { Turning, turnedBy } = await import(pathToFileURL(join(laid, 'turning.js')).href), { hourAt: lightAt } = await import(pathToFileURL(join(laid, 'light.js')).href);
   const hour = (sunHigh, sunFrom, bright) => ({ sunHigh, sunFrom, sunLight: [bright, bright, bright * 0.9], lit: 1 - bright, folk: 'some', sea: 'one' }), final = { noon: hour(58, 200, 1), low: hour(22, 262, 0.7), dusk: hour(3, 281, 0.1), after: [{ ...hour(-8, 290, 0), at: 2 }] }, facts = { hours: final };
   dayOf(facts);
   const t = atHour(11), places = [{ key: 'the-cay', facts, turn: 0 }, { key: 'home-village', facts: { hours: turnedBy(facts.hours, 170) }, turn: -170 }], was = places.map((p) => lightAt(p.facts.hours, t)), turning = new Turning(facts.hours, t, final), far = (a, b) => Math.max(...a.sun.map((v, i) => Math.abs(v - b.sun[i])), ...a.sunLight.map((v, i) => Math.abs(v - b.sunLight[i])));
