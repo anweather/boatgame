@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T08:56:18-07:00",
+ "at": "2026-12-31T09:00:33-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Web game: volcano is live",
+   "line": "Open for players",
+   "at": "2026-12-31T09:05:00-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/52973189377"
+  },
+  {
    "title": "Evening sea from high up",
    "line": "For build six",
    "at": "2026-12-31T08:42:00-07:00",
@@ -144,12 +150,6 @@
    "line": "Waits for you",
    "at": "2026-12-31T06:08:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/before-the-key"
-  },
-  {
-   "title": "Cities appear in seconds",
-   "line": "For build six",
-   "at": "2026-12-31T05:13:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/city-stands-sooner/docs/research/speed/city-stands-sooner"
   }
  ]
 }
