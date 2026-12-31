@@ -459,6 +459,7 @@ function asks(now = false) {
   if (!now && mast && ((since < AtLast ? mast.busy : mast.held) || (!mast.done && since < MastFor))) return;
   if (!now && performance.now() - one.village < AsksAfter * 1000 && !window.walk.voyage?.morning?.done) return;
   if (!now && window.walk.voyage?.minds && (window.walk.voyage.minds.busy || since < MindsFor)) return;
+  if (!now && window.walk.voyage?.handsFull) return;
   if (!now && (stored(sessionStorage, 'asked') || $('party').classList.contains('on') || $('naming').classList.contains('on'))) return;
   one.asked = true;
   if (!now) one.went?.reaches('asked');

@@ -22,7 +22,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, Beside_ = 1.5;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5;
 const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -512,10 +512,16 @@ export class Minds {
     if (at === 'home' && from === 'caps') this.grants((w) => w.kind === 'back');
   }
 
+  get isSeated() {
+    const { on, page } = this.voyage;
+    return !on && (!!page.state.sat || Rest$.Seated(page.body().own.pose));
+  }
+
   sits(dt) {
-    const { voyage: v } = this, down = !v.on && (!!v.page.state.sat || Rest$.Seated(v.page.body().own.pose)), one = down && this.nearest(3.8, true);
+    const down = this.isSeated, one = down && this.nearest(3.8, true);
     this.sat = one && one.id === this.satBy ? this.sat + dt : 0;
     this.satBy = one?.id;
+    if (this.visits && !down && this.clock > this.visits + SitsWithin) this.visits = 0;
     if (!one || this.sat < SitsFor || this.satFor.has(one.id)) return;
     this.satFor.add(one.id);
     if (!this.knows(one.id)) this.adds(one.id, 'met', '');
@@ -686,9 +692,14 @@ export class Minds {
     return one.friend?.figure.head ?? null;
   }
 
+  underWords(at, [, y]) {
+    return [at[0], Math.max(at[1], y + (y < innerHeight * WordsUnder ? WordsHigh : WordsLow))];
+  }
+
   draws() {
     const { voyage: v } = this, near = this.open(), head = near && this.head(near.one);
-    let at = head && v.shownAt([head[0], head[1] + (this.lines[0]?.one === near.one ? -0.55 : HeadHigh), head[2]]);
+    let at = head && v.shownAt([head[0], head[1] + (near.one.wordsTill > this.clock ? -0.55 : HeadHigh), head[2]]);
+    if (at && near.one.wordsTill > this.clock) at = this.underWords(at, v.shownAt(head));
     if (near?.out) at = this.edge(near.one) ?? at;
     if (at && at[0] < 1e8) {
       at = kept(at, 220);
@@ -849,6 +860,7 @@ export class Minds {
       return this.ends();
     }
     if (does === 'sit') {
+      this.visits = this.clock;
       if (!v.page.state.sat && !Rest$.Seated(v.page.body().own.pose)) document.getElementById('sit')?.click();
       return asked('sits', { together: true });
     }
@@ -1050,6 +1062,7 @@ export class Minds {
     own.speaksFor = lasts;
     if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');
     if (!v || far > 16) return;
+    own.wordsTill = now + Math.max(lasts, stays) + 1.5;
     if (talk && v.figure.head) talk.freely(v, text, 0.05, own.person.name, seen, stays);
     if (seen) this.lines = [{ one: own, text, till: now + Math.max(lasts, stays), plain: !talk }];
   }

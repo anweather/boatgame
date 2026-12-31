@@ -82,6 +82,17 @@ async function points() {
   await wait(400);
   await told('at the oar', 210, 370);
   holds('and she keeps the oar', await ann.evaluate(() => window.walk.voyage.works));
+  for (const p of [ann, ben]) await gone(p);
+  await wait(300);
+  await ben.evaluate(() => window.walk.voyage.pointsAlong(window.walk.voyage.pose.yaw + 2.2, 0.02));
+  await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own && m.on), null, 4000);
+  await wait(300);
+  await ann.touchscreen.tap(...(await ann.evaluate(() => [...window.walk.voyage.looks.all.values()].find((m) => !m.own).on)));
+  await wait(2800);
+  holds('at the oar a tap on his mark turns her all the way, and the view stays there', await ann.evaluate(() => {
+    const { looks: l, pose } = window.walk.voyage, m = [...l.all.values()].find((o) => !o.own);
+    return !!m && window.walk.voyage.works && Math.abs(Math.sin(window.walk.state.yaw - pose.yaw - 2.2)) < 0.25;
+  }));
   await lets(ann);
   for (const p of [ann, ben]) await gone(p);
   const [hx, hz] = await ann.evaluate(() => window.walk.voyage.frame.here(...window.walk.voyage.crossing.home.dockHead));

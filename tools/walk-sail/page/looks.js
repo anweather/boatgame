@@ -75,8 +75,7 @@ export class Looks {
   tapped(x, y) {
     const m = [...this.all.values()].find((o) => !o.own && o.on && Math.hypot(o.on[0] - x, o.on[1] - y) < 40);
     if (!m) return false;
-    m.turns = 1;
-    if (!m.seen) this.isSeen(m);
+    m.turns = 2.5;
     Object.assign(m, { till: this.clock + Answered, holds: true });
     return true;
   }
@@ -84,7 +83,8 @@ export class Looks {
   turnsTo(m, at) {
     const { voyage: v } = this, { state } = v.page;
     m.turns -= v.real;
-    if (state.look) return void (m.turns = 0);
+    const [x, , z] = v.on ? v.feet() : v.page.body().at;
+    if (state.look || Math.abs(around(Math.atan2(at[0] - x, at[2] - z) - state.yaw)) < 0.03) return void (m.turns = 0);
     v.facesBy(at[0], at[2], 6);
   }
 

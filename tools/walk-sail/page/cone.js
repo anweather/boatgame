@@ -11,7 +11,7 @@ import { Vaults } from './vaultlamps.js';
 import { Who } from './friends.js';
 
 export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Mouth = [457.7, 305.1], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
-const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Fountain = [[444.9, 321.2], [445.2, 317.6]], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80, Lies = 8, Sees = 3, Beckons = 24, Shop = 6.5, Root = 300.5;
+const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Fountain = [[444.9, 321.2], [445.2, 317.6]], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80, Lies = 8, Sees = 3, Beckons = 24, InSight = 0.8, Behind = 60, Shop = 6.5, Root = 300.5;
 const Lava = [0.075, 0.062, 0.058], Pale = [0.4, 0.37, 0.33], Wood = [0.26, 0.16, 0.09], Rope = [0.42, 0.33, 0.2], Iron = [0.1, 0.1, 0.11], Skin = [0.3, 0.17, 0.09], Hot = [1, 0.36, 0.07], Ruby = [0.75, 0.06, 0.03], Pumice = [0.52, 0.49, 0.45], Amber = [2.2, 1.15, 0.38];
 const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.7, ClimbsFor = 0.9;
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -186,6 +186,15 @@ export class Furnace extends LongMast {
     return at && berthed(at) ? { at, does: 'boards', mark: 'boards', up: 1.8 } : null;
   }
 
+  behind(w) {
+    const [x, z] = this.at, off = Math.atan2(w.at[0] - x, w.at[1] - z) - this.voyage.page.state.yaw;
+    return this.near(w) || Math.cos(off) > InSight ? 0 : Behind;
+  }
+
+  isOnTheWay({ does }) {
+    return this.walking > 0 && does === this.walksFor;
+  }
+
   get wants() {
     const raft = this.rafts;
     if (this.has === Pipe) return this.blows ? { at: Mouth, does: 'blown', mark: 'blows', up: 1.1 } : { at: Bellows, does: 'pumps', mark: 'pumps', up: 1.1 };
@@ -194,7 +203,7 @@ export class Furnace extends LongMast {
     if (this.has === Stone) return { at: this.aims(), does: 'throws', mark: 'throws', up: -1.2 };
     const { at } = this, waits = this.mates.some((m) => m.has === Pipe), pumped = this.mates.some((m) => m.pumps), all = [{ at: waits && !pumped ? Bellows : Pipes, does: waits && !pumped ? 'pumps' : 'takesPipe', mark: waits && !pumped ? 'pumps' : 'pipe', up: 1.05, shows: Shows }, { at: Heap, does: 'takesStone', mark: 'stone', up: 0.5, shows: Near }];
     if (raft) all.push({ at: Stand, does: 'takesLamp', mark: 'lamp', up: 1.1, shows: Near });
-    return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => w.far < (this.tried.has(w.does) ? 5 : w.shows)).sort((a, b) => a.far - b.far)[0] ?? null;
+    return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => this.isOnTheWay(w) || w.far < (this.tried.has(w.does) ? 5 : w.shows)).sort((a, b) => this.isOnTheWay(b) - this.isOnTheWay(a) || a.far + this.behind(a) - b.far - this.behind(b))[0] ?? null;
   }
 
   blown() {

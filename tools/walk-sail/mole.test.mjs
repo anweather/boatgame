@@ -8,9 +8,9 @@ import { brotliCompressSync, constants } from 'node:zlib';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), 'out'), skip = existsSync(join(out, 'cone-landing/0.json')) ? false : 'make the page first: node tools/walk-sail/make.mjs';
 
-async function landing() {
-  const [{ Body, Solid }, { opened }, { Mountain, Ports }] = await Promise.all(['body', 'town', 'ports'].map((f) => import(`./out/${f}.js`))), { parts } = JSON.parse(readFileSync(join(out, 'places.json'), 'utf8')).places.find((p) => p.key === Mountain), town = await opened(Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(join(out, Mountain, `${i}.json`), 'utf8')))), solid = new Solid(town), body = new Body(solid, town.facts.water);
-  body.minds = Ports[Mountain].minds;
+async function landing(key = 'cone-landing', minds = null) {
+  const [{ Body, Solid }, { opened }, { Mountain, Ports }] = await Promise.all(['body', 'town', 'ports'].map((f) => import(`./out/${f}.js`))), { parts } = JSON.parse(readFileSync(join(out, 'places.json'), 'utf8')).places.find((p) => p.key === key), town = await opened(Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(join(out, key, `${i}.json`), 'utf8')))), solid = new Solid(town), body = new Body(solid, town.facts.water);
+  body.minds = minds ?? Ports[key].minds;
   const walks = (x, z, dx, dz, jumps = false) => {
     for (let a = -8; a <= 8; a += 4) for (let b = -8; b <= 8; b += 4) for (const c of solid.near(x + a, z + b, 3)) if (!c.solid) solid.put(c, town.trodden(c));
     body.set(x, undefined, z);
@@ -18,7 +18,7 @@ async function landing() {
     for (let i = 0; i < 150; i++) body.step(1 / 30, (dx * 1.6) / 30, (dz * 1.6) / 30, jumps && i === 10);
     return body.at;
   };
-  return { town, walks, Port: Ports[Mountain] };
+  return { town, walks, Port: Ports[key] };
 }
 
 test('nobody walks off the mole or the quay, and a jump still goes over the edge', { skip }, async () => {
@@ -27,6 +27,14 @@ test('nobody walks off the mole or the quay, and a jump still goes over the edge
   assert.ok(walks(450, 262, 0, -1)[1] > 1.4, 'its head');
   for (const x of [428, 436, 470]) assert.ok(walks(x, 304, 0, -1)[1] > 1.9, `the quay at ${x}: ${walks(x, 304, 0, -1)}`);
   assert.ok(walks(452, 285, 1, 0, true)[1] < 0.5, 'a jump');
+});
+
+test('home\'s dock and the caps\' pier hold whoever walks to their edge too, and a jump goes over', { skip }, async () => {
+  const home = await landing('home-village', 0.9), caps = await landing('cap-landing'), side = [-0.155, 0.988];
+  for (const [x, z] of [[1328, 873.5], [1332, 874.1], [1336, 874.7], [1339, 875.2]]) for (const way of [-1, 1]) assert.ok(home.walks(x, z, side[0] * way, side[1] * way)[1] > 0.6, `the dock at ${x}, ${way}: ${home.walks(x, z, side[0] * way, side[1] * way)}`);
+  assert.ok(home.walks(1339, 875.2, 0.988, 0.155)[1] > 0.6, 'its head');
+  assert.ok(home.walks(1332, 874.1, ...side, true)[1] < 0.5, 'a jump');
+  for (const z of [104, 112, 120, 126]) for (const way of [-1, 1]) assert.ok(caps.walks(300, z, way, 0)[1] > 0.6, `the pier at ${z}, ${way}: ${caps.walks(300, z, way, 0)}`);
 });
 
 test('each glass shop has its five lamps, told once', { skip }, async () => {
