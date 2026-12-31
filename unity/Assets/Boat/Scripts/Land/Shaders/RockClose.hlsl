@@ -103,14 +103,36 @@ float RockCracked(float3 p, float3 n, float3 across, float apart, float own, flo
     return left > 0.0 ? (1.0 - smoothstep(wide * 0.5, wide + pixel, off)) * min(1.0, wide * 1.6 / (wide * 0.6 + pixel)) : 0.0;
 }
 
-LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel)
+#ifdef ROCK_WORN
+#include "WornEdge.hlsl"
+#endif
+
+LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel
+    #ifdef ROCK_WORN
+    , float4 edges, float2 code, float inner, float3 fromEye
+    #endif
+    )
 {
     LooseRock r;
-    float shape = floor(crust.z - 1.0), own = frac(crust.z), far = knows.y * RockEdgeReach;
+    float told = floor(crust.z - 1.0), round_ = floor(told * 0.25), shape = told - 4.0 * round_, own = frac(crust.z), far = knows.y * RockEdgeReach;
+    #ifdef ROCK_WORN
+    WornSeen worn = WornEdges(edges, code, inner, round_, p, faceN, fromEye, ddx(fromEye), ddy(fromEye));
+    clip(0.5 - worn.over);
+    p += fromEye * (worn.into / max(length(fromEye), 1e-3));
+    #endif
     RockGrit g = RockGritAt(p, pixel);
     float soft = shape < 0.5 ? 1.0 : shape < 1.5 ? 0.3 : 0.16;
+    #ifdef ROCK_WORN
+    float afar = smoothstep(WornWhole, WornTo, length(fromEye));
+    float knocked = 1.0 - smoothstep(0.012, 0.05, knows.y * RockEdgeReach + (g.middle.x - 0.5) * 0.09 + (g.small.x - 0.5) * 0.05);
+    float rubbed = worn.turned * worn.turned * (0.35 + 0.65 * g.small.x) * (1.0 - worn.bitten);
+    float3 m = normalize(lerp(faceN, n, max(soft, 0.8 * knocked * afar) * (1.0 - worn.turned)) + (worn.n - faceN) * (shape < 0.5 ? 0.5 : 1.0));
+    crust.xy *= 1.0 - 0.75 * worn.bitten - 0.3 * worn.turned;
+    knows.x = knows.x * (1.0 - 0.8 * worn.bitten) + worn.inner * saturate(knows.x * 3.0) * 0.4;
+    #else
     float knocked = 1.0 - smoothstep(0.012, 0.05, far + (g.middle.x - 0.5) * 0.09 + (g.small.x - 0.5) * 0.05);
     float3 m = normalize(lerp(faceN, n, max(soft, 0.8 * knocked)));
+    #endif
     float3 lean = g.broad.yzw * 0.1 + g.middle.yzw * 0.17 + g.small.yzw * 0.24 + g.fine.yzw * 0.22;
 
     rock *= lerp(half3(0.84, 0.85, 0.88), half3(1.2, 1.14, 1.05), frac(own * 7.7));
@@ -120,6 +142,9 @@ LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, 
     c *= 1.0 - (0.12 + 0.5 * holed) * smoothstep(0.27, 0.13, g.fine.x) + (0.75 - 0.5 * holed) * patchy * patchy * smoothstep(0.76, 0.86, g.specks);
     c = lerp(c, c * half3(1.2, 0.98, 0.74), 0.75 * smoothstep(0.5, 0.78, g.broad.x * 0.6 + g.middle.x * 0.25 + g.small.x * 0.15));
     c = lerp(c, dot(c, half3(0.3, 0.59, 0.11)) * half3(1.3, 1.28, 1.24), 0.55 * knocked * (0.4 + 0.6 * g.small.x));
+    #ifdef ROCK_WORN
+    c = lerp(c, lerp(c, dot(c, half3(0.3, 0.59, 0.11)), 0.3) * half3(1.42, 1.37, 1.3), max(0.75 * rubbed, 0.6 * worn.bitten));
+    #endif
     float beside = 0.0, crack = 0.0;
     [branch] if (far < RockEdgeReach && pixel < 0.02)
     {
@@ -141,6 +166,9 @@ LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, 
     c = lerp(c * (1.0 - 0.5 * edge), green, moss * 0.94);
     lean = lerp(lean, g.small.yzw * 0.4 + g.fine.yzw * 0.4, moss) - (g.middle.yzw * 0.45 + g.small.yzw * 0.3) * edge;
 
+    #ifdef ROCK_WORN
+    c *= 1.0 - 0.62 * worn.inner;
+    #endif
     float above = crust.w;
     r.wet = max((1.0 - dry) * smoothstep(0.4, 0.12, above + (g.middle.x - 0.5) * 0.3), smoothstep(0.85, 0.35, seaAbove + (g.middle.x - 0.5) * 0.4 + (g.broad.x - 0.5) * 0.3));
     c *= lerp(half3(1.0, 1.0, 1.0), half3(0.52, 0.52, 0.5), r.wet);

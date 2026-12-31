@@ -36,6 +36,7 @@ const CornerShade = { strength: 0.4, reach: 0.8 }, cornersShown = (o) => process
 const farOf = '\nfloat4 FarFrag(Varyings input) : SV_Target { return float4(distance(input.positionWS, _WorldSpaceCameraPos), 0.0, 0.0, 1.0); }\n';
 const passes = [
   ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['landworn', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'ROCK_WORN']],
   ['landfoot', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['landstream', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'GRAVEL_STREAMS']],
   ['landstreamwas', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
@@ -497,7 +498,9 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (byStreams && !e.far) seq.step(o.count === 'landstreamwas' ? o.count : 'landstream', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, count: byStreams } });
     if (nearGround > byStreams && !e.far) seq.step(scene.left ? 'landleft' : faced ? 'landfacedfoot' : 'landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: byStreams, count: nearGround - byStreams } });
     const landFrom = process.env.BENCH_ONLY_ROCKS === '1' ? scene.groundCount - scene.rocks * 3 : nearGround;
-    if (landFrom < scene.groundCount && !e.far) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: landFrom, count: scene.groundCount - landFrom } });
+    const rocksFrom = process.env.BENCH_PLAIN_EDGES === '1' ? scene.groundCount : scene.groundCount - scene.rocks * 3;
+    if (landFrom < rocksFrom && !e.far) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: landFrom, count: rocksFrom - landFrom } });
+    if (rocksFrom < scene.groundCount && !e.far) seq.step('landworn', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: rocksFrom, count: scene.groundCount - rocksFrom } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step(o.great ? 'riverhollowed' : o.torn ? 'riversprayed' : 'riverthings', reflects, { globals: { ...eye, _RiverClock: o.clock }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });

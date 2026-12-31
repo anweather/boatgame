@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 public class FormsAskedTests
 {
-    const string Cliff = FormsNeverMet.Cliff, Land = FormsNeverMet.Land, Many = FormsNeverMet.ManyInOneDraw, CitysFace = "LAND_FACED";
+    const string Cliff = FormsNeverMet.Cliff, Land = FormsNeverMet.Land, Many = FormsNeverMet.ManyInOneDraw, CitysFace = "LAND_FACED", WornRock = "ROCK_WORN";
 
     static readonly (string name, string file)[] Shaders =
     {
@@ -162,7 +162,7 @@ public class FormsAskedTests
     static IEnumerable<string[]> LandsWords(string[] args)
     {
         string haze = args.Contains(LowHaze.Flag) ? LowHaze.Keyword : "";
-        var grounds = new List<string[]> { new[] { "" } };
+        var grounds = new List<string[]> { new[] { "" }, new[] { WornRock } };
         foreach (string near in new[] { "LAND_UNDERFOOT", "LAND_LEFT" }) foreach (bool stream in Both) grounds.Add(new[] { near, stream ? FormsNeverMet.Streams : "" });
         if (args.Contains(CityRockSwitch.Asked)) grounds.AddRange(grounds.Select(g => g.Append(CitysFace).ToArray()).ToArray());
         foreach (bool runs in Both) foreach (bool live in Both) foreach (var ground in grounds) foreach (bool fades in Both)
@@ -230,7 +230,7 @@ public class FormsAskedTests
     [TestCase("Hidden/Boat/Cloud Pass", "Trace", 80, 16)]
     [TestCase("Hidden/Boat/Cloud Pass", "Line", 12, 4)]
     [TestCase("Boat/Sky", "the one pass", 60, 6)]
-    [TestCase(Land, "ForwardLit", 200, 100)]
+    [TestCase(Land, "ForwardLit", 240, 120)]
     [TestCase("Boat/Sea", "ForwardLit", 80, 24)]
     public void SoManyFormsOfADearPassAreCompiled(string shader, string pass, int plain, int played)
     {
