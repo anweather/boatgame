@@ -63,7 +63,7 @@ public class VillageMergedAgainTests
     {
         for (int k = 0; k < most; k++)
         {
-            if (shade == null || !laying.MoveNext()) return false;
+            if (shade == null || !laying.MoveNext() || shade.Ready) return false;
             Thread.Sleep(2);
         }
         return true;
