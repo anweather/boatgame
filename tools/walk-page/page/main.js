@@ -421,9 +421,10 @@ function dives(dt, now, eye, way) {
 
 function timeRuns(dt) {
   if (state.held) return;
-  const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, dusk = evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
+  const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, own = voyage?.ownsTheHour, dusk = own ? voyage.untilDusk : evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
   const more = sits.step(dt, { seated: (Rest$.Seated(body.own.pose) || !!state.sat) && !holds && !voyage?.minds?.visits, lies: !holds && body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: new Map([...together.friends].filter(([, f]) => !f.said?.own)), mark: dusk > 0 ? dusk : undefined });
   if (more <= 0 || holds) return;
+  if (own) return void voyage.sitsOut(more);
   if (evening) return evening.passes(more);
   state.want = Math.max(state.want, Math.min(1, state.want + more / (DayLasts * 0.25)));
   if (document.activeElement !== $('hour')) $('hour').value = slid(state.want);
@@ -457,6 +458,7 @@ function moved(dt) {
   const slows = voyage?.slows ?? 1;
   if (slows !== 1) [vx, vz, runs] = [vx * slows, vz * slows, false];
   if (sits.waits(!!(vx || vz), dt)) vx = vz = 0;
+  if (voyage?.gaze && !voyage.on) [vx, vz, runs] = voyage.gaze.halts(vx, vz, runs, dt);
   if (voyage?.on) return void voyage.moves(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body, state.high);
   if (state.wakes) {
     if (vx || vz || jumped) {
@@ -649,6 +651,7 @@ function waves() {
 together.hourSaid = (hour, before) => {
   if (!hour || !state.same || !state.walking || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
   if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!(before || (site && voyage && !voyage.morning)) || Math.abs(hour[0] - state.want) < 1e-4))) return;
+  if (voyage?.ownsTheHour && hour[1] === state.hourTurn) return void voyage.hearsTheHour(hour[0]);
   [state.want, state.hourTurn] = hour;
   $('hour').value = state.want;
 };
@@ -726,7 +729,11 @@ addEventListener('pointermove', (e) => {
   if (voyage?.drags(e.pointerId, e.clientX, e.clientY)) return;
   if (state.stick?.id === e.pointerId) Object.assign(state.stick, { x: e.clientX, y: e.clientY });
   if (state.look?.id !== e.pointerId) return;
-  turnBy(e.clientX - state.look.x, e.clientY - state.look.y, e.pointerType === 'mouse' ? 0.004 : 0.0062);
+  if (voyage?.gaze && e.pointerType !== 'mouse') {
+    state.rides = null;
+    voyage.gaze.turns(e.clientX - state.look.x, e.clientY - state.look.y, e.timeStamp - (state.look.moved ?? e.timeStamp - 16), e.clientX, (state.look.x0 ??= state.look.x));
+    state.look.moved = e.timeStamp;
+  } else turnBy(e.clientX - state.look.x, e.clientY - state.look.y, e.pointerType === 'mouse' ? 0.004 : 0.0062);
   state.look.far += Math.abs(e.clientX - state.look.x) + Math.abs(e.clientY - state.look.y);
   Object.assign(state.look, { x: e.clientX, y: e.clientY });
 });

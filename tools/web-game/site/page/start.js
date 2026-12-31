@@ -252,6 +252,7 @@ async function carriesOn(saved) {
   for (let i = 0; i < 40 && !window.walk.voyage?.pose; i++) await wait(50);
   const { voyage, state } = window.walk;
   state.waves = 0;
+  if (saved.day > voyage?.day.gone) voyage.day.begins(saved.day);
   if (saved.key !== 'the-cay' || !saved.on) {
     if (saved.key === 'the-cay' && saved.dawn) voyage?.morning?.hears({ me: 0, dawn: [saved.dawn[0], saved.dawn[1], -1] });
     Object.assign(state, { wakes: null, rises: null });
@@ -334,7 +335,7 @@ function keeps() {
   const { key, voyage, body, state } = window.walk;
   if (!one.inside || !state.walking || !body) return;
   const row = voyage?.row, on = voyage?.on === 'raft', { morning } = voyage ?? {};
-  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
+  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, day: voyage && !state.hourTurn ? Math.round(voyage.day.gone) : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
 }
 
 function counts() {

@@ -274,6 +274,7 @@ async function later() {
 }
 
 async function agreed(captain, other, long = 1500) {
+  await until(captain, () => window.walk.voyage.works || (window.walk.voyage.uses(true), false), null, 8000);
   const me = await captain.evaluate(() => window.walk.voyage.me);
   for (const p of [captain, other]) await p.evaluate(([me, long]) => {
     let since = performance.now();
@@ -285,6 +286,8 @@ async function agreed(captain, other, long = 1500) {
   }, [me, long]);
   for (let i = 0; i < 200 && !(await Promise.all([captain, other].map((p) => p.evaluate(() => window.agreedOn)))).every(Boolean); i++) await wait(100);
   for (const p of [captain, other]) await p.evaluate(() => clearInterval(window.agrees));
+  const all = await Promise.all([captain, other].map((p) => p.evaluate(() => window.agreedOn)));
+  if (!all.every(Boolean)) holds('both know who has the oar', false, JSON.stringify(all));
 }
 
 async function home() {
@@ -310,9 +313,12 @@ async function home() {
   await aboard(ann, 0.3);
   await until(ann, () => window.walk.voyage.on === 'raft' && !window.walk.voyage.climb, null, 5000);
   await ann.evaluate(() => window.walk.voyage.uses(true));
+  for (const p of [ann, ben]) await p.evaluate(() => window.walk.voyage.brings('home-village'));
+  for (const p of [ann, ben]) await until(p, () => window.walk.voyage.places['home-village']?.drawn, null, 40000);
   await agreed(ann, ben);
   await steers(ann, 0.01, Hill);
   await there(ann, ben);
+  holds('they are still on one raft', await until(ben, (raft) => window.walk.voyage.raft === raft, await ann.evaluate(() => window.walk.voyage.raft), 4000));
   await ann.evaluate(() => {
     const { voyage: v } = window.walk, { dockHead: h, seaWay: s } = v.crossing.home;
     v.worker.postMessage({ puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 81] });

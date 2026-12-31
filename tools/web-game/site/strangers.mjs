@@ -94,8 +94,8 @@ class Phone {
   takes(deed) {
     const { fingers } = this, moves = Object.entries(deed.move ?? {}), puts = (id, at, type) => async () => {
       if (at) fingers.set(id, at);
-      else fingers.delete(id);
-      await this.touches(type, [...fingers.keys()]);
+      await this.touches(type, at ? [...fingers.keys()] : [id]);
+      if (!at) fingers.delete(id);
     };
     this.up = (deed.up ?? []).map(String);
     this.todo = [];
@@ -137,8 +137,8 @@ class Phone {
 
   async sees() {
     for (const id of this.up.filter((i) => this.fingers.has(i))) {
+      await this.touches('touchEnd', [id]);
       this.fingers.delete(id);
-      await this.touches('touchEnd', [...this.fingers.keys()]);
     }
     this.up = [];
     await this.page.screenshot({ path: join(this.own, 'see.png'), timeout: 60000 });

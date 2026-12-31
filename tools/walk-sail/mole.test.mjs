@@ -37,6 +37,11 @@ test('home\'s dock and the caps\' pier hold whoever walks to their edge too, and
   for (const z of [104, 112, 120, 126]) for (const way of [-1, 1]) assert.ok(caps.walks(300, z, way, 0)[1] > 0.6, `the pier at ${z}, ${way}: ${caps.walks(300, z, way, 0)}`);
 });
 
+test('an edge over dry sand holds nobody: from the top of the trestles one walks down', { skip }, async () => {
+  const home = await landing('home-village', 0.9), way = [-0.78, 0.62], from = home.walks(1318.6, 875.8, 0, 0)[1], to = home.walks(1318.6, 875.8, ...way);
+  assert.ok(from > 2 && to[1] < from - 0.8, `${from} to ${to}`);
+});
+
 test('each glass shop has its five lamps, told once', { skip }, async () => {
   const { town, Port } = await landing(), lit = () => town.facts.rooms.filter((r) => r.small.length >= 5).length, was = lit();
   Port.lights(town);

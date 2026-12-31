@@ -24,7 +24,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5;
 const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -380,8 +380,14 @@ export class Minds {
     w.goes(post, 'hauling', 2.4, () => {}, { does: 'hauls', sign: true, quick: 0.9, faces: [Posts[0][0], 0, Posts[0][1]], next: () => w.goes(hook, 'standing easy', 1.6, () => {}, { does: 'late', quick: 1.25, faces: [Hook[0], 0, Hook[1]] }) });
   }
 
+  get keepsTheView() {
+    const { voyage: v } = this;
+    return !!v.page.state.look || v.ownWay || v.gaze?.with?.far < TalksWithin;
+  }
+
   looksAt(dt) {
     const { voyage: v } = this;
+    if (this.keepsTheView) this.turns_ = null;
     if (this.turns_ && (this.turns_.for -= dt) > 0 && !v.page.state.look) v.page.state.yaw += around(this.turns_.yaw - v.page.state.yaw) * (1 - Math.exp(-dt * 3));
     if (!v.on && this.place === 'caps' && v.ways?.thing?.hung) {
       const to = Math.atan2(Hook[0] - this.player[0], Hook[1] - this.player[2]);
@@ -714,7 +720,7 @@ export class Minds {
   turnsTo(dt) {
     const { look: l, voyage: v } = this, of = l && (l.at ?? this.hand), spot = of && (of.spot ?? of.at);
     if (l && this.clock < (l.from ?? 0)) return;
-    if (!l || (l.for -= dt) < 0 || v.page.state.look || !spot) return void (this.look = null);
+    if (!l || (l.for -= dt) < 0 || this.keepsTheView || !spot) return void (this.look = null);
     v.facesBy(spot[0], spot[2], 4);
     v.page.state.pitch += (-0.12 - v.page.state.pitch) * (1 - Math.exp(-dt * 3));
   }

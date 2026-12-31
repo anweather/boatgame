@@ -1,7 +1,7 @@
 // The first ten minutes on the page, from waking to the hand raised on the dock, laid round the crossing (voyage.js calls it and knows nothing more of it): lying under the palm, the raft's parts in one's hands, the squall that takes the mast, the oars, and somebody at the dock. What a hand finds, what the frame takes, when the squall comes and who raises a hand are the game's own rules (begins.js, sails.js); here they are asked, drawn, heard and counted. #was leaves out the mends that the strangers brought, as the game is without them; #watched shows whoever watches what was done when.
 import { Beach$, Greeter$ } from './begins.js';
 import { BeachSeen } from './beachseen.js';
-import { atHour, dayOf, hourOf } from './day.js';
+import { dayOf } from './day.js';
 import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
@@ -23,7 +23,7 @@ export class Morning {
 
   constructor(voyage, cay, told, joins) {
     const { crossing, worker, hers } = voyage;
-    Object.assign(this, { voyage, state: voyage.page.state, touch: voyage.page.touch, cay, told, raft: hers, ring: new Ring(), watched: new Watched(), hand: null, closes: false, whole: false, stands: null, broke: null, rows: false, greets: -1, met: null, walked: 0, gone: 0, up: false, wavesWas: voyage.page.state.waves });
+    Object.assign(this, { voyage, state: voyage.page.state, touch: voyage.page.touch, cay, told, raft: hers, ring: new Ring(), watched: new Watched(), hand: null, closes: false, whole: false, stands: null, broke: null, rows: false, greets: -1, met: null, walked: 0, up: false, wavesWas: voyage.page.state.waves });
     this.beach = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
     this.beach.groundAt = (x, z) => cay.town.heightAt(x, z);
     this.beach.mended = Mended;
@@ -95,6 +95,14 @@ export class Morning {
     return !this.done;
   }
 
+  get gone() {
+    return this.voyage.day.gone;
+  }
+
+  set gone(to) {
+    this.voyage.day.begins(to);
+  }
+
   get sees() {
     return Mended;
   }
@@ -146,7 +154,7 @@ export class Morning {
       }
       return;
     }
-    state.t = state.want = this.sunAt = atHour(hourOf(this.gone));
+    state.t = state.want = this.sunAt = this.voyage.day.at;
   }
 
   wakes(dt) {
@@ -300,8 +308,7 @@ export class Morning {
     }
     if (this.hand?.id !== id || !this.touch) return false;
     if (this.carries) {
-      this.state.yaw += (x - this.hand.x) * 0.0062;
-      this.state.pitch = Math.max(-1.45, Math.min(1.45, this.state.pitch - (y - this.hand.y) * 0.0062));
+      this.voyage.gaze.turns(x - this.hand.x, y - this.hand.y, 16, x, this.hand.x0 ?? x);
     } else if (!this.hand.raises && Math.hypot(x - this.hand.x0, y - this.hand.y0) > 14) {
       const { x0, y0 } = this.hand;
       this.hand = null;
@@ -367,7 +374,6 @@ export class Morning {
   step(dt) {
     const { voyage, watched } = this;
     if (!this.state.walking) return;
-    this.gone += dt;
     this.sun();
     if (voyage.touched && !this.whole) this.stood_();
     if (this.asks && voyage.on && (voyage.word || voyage.others.size)) {
