@@ -235,6 +235,9 @@ node tools/walk-page/alone.mjs peak-hanging <out> <new folder> --starts rope --p
 | `page/measure.js`, `page/speed.js` | how much a phone is given to draw, by the time its frames take; the speed test at an address ending in `#speed` (`docs/work/reviews/web-game/phone/README.md`; its tools: `tools/web-game/phone/`) |
 | `page/body.js` | the body that walks, against the triangles that are drawn |
 
+Heavy work is done in steps (`town.js` `laying`, `treading`, `cutting`; `body.js` `putting`; `people.js` `opening`): `draw.js` `fill` goes on with one piece for 5 ms a frame and
+takes it up again in the next; `atOnce` does the whole at once, for tests and for ground that is stood on already. What one walks against is taken from the bare triangles (`bare`), without normals or paint.
+
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
 those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept, and how far from a house), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.
 

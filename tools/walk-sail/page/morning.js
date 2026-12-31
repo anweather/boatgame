@@ -217,7 +217,7 @@ export class Morning {
       this.voyage.page.hint('You raise your hand', 1.6);
       return 'hand';
     }
-    if ((this.touch || ['mast', 'back', 'drift'].includes(this.signIs)) && Mended && this.signAt && Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) < (this.touch ? 44 : 60)) return this.signed() ? 'hand' : null;
+    if ((this.touch || ['mast', 'back', 'drift'].includes(this.signIs)) && Mended && this.signAt && [this.signAt, ...(this.stoodAt ?? []).filter((o) => o.is === this.signIs).map((o) => o.at)].some(([x, y]) => Math.hypot(at[0] - x, at[1] - y) < (this.touch ? 44 : 60))) return this.signed() ? 'hand' : null;
     if (this.whole || this.voyage.on) return null;
     if (this.touch && this.markAt && Math.hypot(at[0] - this.markAt.at[0], at[1] - this.markAt.at[1]) < 44) {
       this.trek = { ...this.markAt, for: Treks };
@@ -499,6 +499,8 @@ export class Morning {
     if (this.aboard) watched.did('aboard');
     if (voyage.works) watched.did('oar');
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
+    const now = performance.now();
+    this.stoodAt = [...(this.stoodAt ?? []).filter((o) => now - o.now < 500), ...(this.signAt ? [{ now, is: this.signIs, at: this.signAt }] : [])];
     this.signAt = this.signIs = null;
     const since = voyage.trip?.[0] ? voyage.trip[1] : -999, danger = this.aboard && !this.mastless && !voyage.sailDown && since > -Warns && since < Struck;
     this.warned = danger;

@@ -636,11 +636,12 @@ async function mast() {
   await shots('0-far', ann);
   await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.signAt)));
   holds('one tap on its mark, from afar, walks one there and takes an end', await until(ann, () => window.walk.voyage.mast.held, null, 21000));
-  await walks(ann);
-  await wait(3500);
+  await wait(900);
+  await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.restAt)));
+  await wait(2600);
   await shots('1-alone', ann);
   let from = Date.now();
-  holds('alone one drags it to its crutches', await until(ann, () => window.walk.voyage.mast.laid.length === 1, null, 50000), `${((Date.now() - from) / 1000 + 3.5).toFixed(0)} s for a brisk walker`);
+  holds('alone, with a tap on the sign of its crutches, one drags it there', await until(ann, () => window.walk.voyage.mast.laid.length === 1, null, 50000), `${((Date.now() - from) / 1000 + 3.5).toFixed(0)} s for a brisk walker`);
   await sets(ann, 1321.6, 876, -0.9);
   await wait(900);
   await shots('2-lies', ann);
