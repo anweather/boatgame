@@ -3,7 +3,7 @@ name: web game
 
 on:
   push:
-    branches: [develop, release/web-game]
+    branches: [develop, release/web-game, chore/web-game-pipeline-second]
     paths:
       - '.github/workflows/web-game.yml'
       - 'tools/web-game/**'
@@ -121,7 +121,7 @@ jobs:
   next:
     name: Tagged next
     needs: made
-    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/release/web-game') }}
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/release/web-game' || github.ref == 'refs/heads/chore/web-game-pipeline-second') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
