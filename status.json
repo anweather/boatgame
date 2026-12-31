@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T12:55:51-07:00",
+ "at": "2026-12-31T13:18:47-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
- "ask": {
-  "title": "Approve: web with saves",
-  "line": "When tests pass",
-  "url": "https://github.com/anweather/boatgame/actions/runs/53023731111"
- },
+ "workers": 13,
+ "ask": null,
  "log": [
+  {
+   "title": "Web game: saves are live",
+   "line": "Play it",
+   "at": "2026-12-31T13:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53023731111"
+  },
   {
    "title": "Web: Rar answers, no bald",
    "line": "Next web version",
@@ -114,12 +116,6 @@
    "url": "https://github.com/anweather/boatgame/tree/bugfix/new-rock-holds-nobody/docs/work/reviews/new-rock-holds-nobody"
   },
   {
-   "title": "Web game: save and load",
-   "line": "To approve",
-   "at": "2026-12-31T11:36:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-worlds/docs/work/reviews/web-game/worlds"
-  },
-  {
    "title": "Better rocks in the forest",
    "line": "For build six",
    "at": "2026-12-31T11:32:00-07:00",
@@ -142,12 +138,6 @@
    "line": "For build six",
    "at": "2026-12-31T11:11:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/bugfix/fifth-build-tests/docs/work/reviews/fifth-build-tests"
-  },
-  {
-   "title": "Web game: four places",
-   "line": "To approve",
-   "at": "2026-12-31T11:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/web-game-fourth/docs/work/reviews/web-game/fourth-version"
   },
   {
    "title": "Cliff city wall: streaks",
