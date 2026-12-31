@@ -12,7 +12,7 @@ node tools/web-game/site/serve.mjs                # http://127.0.0.1:8170/ with 
 node tools/web-game/site/serve.mjs --server 8090  # the same with the room server that listens there
 node --test tools/web-game/site/*.test.mjs        # no word of another place in any made file, unpacked too; what a party believes
 node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|hands|been|ends|squall|back|mast)
-node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the caps and back, and the lamp line, by two, one, and who comes later (--part sails|lands|back)
+node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the caps and back, and the lamp line, by two, one, and who comes later (--part sails|lands|back|village)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
 node tools/web-game/site/speeds.mjs <folder>      # the speed test to its end, in the site and alone, a minute and a half

@@ -128,6 +128,7 @@ class Phone {
       return !!w?.state.walking && !!w.voyage?.pose && document.getElementById('first').classList.contains('gone');
     };
     if (!(await this.page.evaluate(there))) return;
+    if (await this.page.evaluate(() => window.walk.key === 'home-village')) return void (this.stood = true);
     const first = this.name === '1', steps = async (n) => {
       for (let i = 0; i < n; i++) await this.step(false);
     };

@@ -1,4 +1,4 @@
-// The way to the town in the caps, played by unseen browsers on the real room server with a bad line: two leave home on one raft, the caps stand on the horizon, the town comes in while they sail and not before, they land and see each other there; one hauls the lamp line down and the other hangs a lantern, one alone hangs the next; a third comes by the link while they are there, and a fourth when nobody is there any more finds the lanterns. A picture of each step from each side. Usage: node tools/web-game/site/try-caps.mjs <folder> [--part sails | lands | back] (all at once with none; a minute and a half)
+// The way to the town in the caps, played by unseen browsers on the real room server with a bad line: two leave home on one raft, the caps stand on the horizon, the town comes in while they sail and not before, they land and see each other there; one hauls the lamp line down and the other hangs a lantern, one alone hangs the next; a third comes by the link while they are there, and a fourth when nobody is there any more finds the lanterns. A picture of each step from each side. Usage: node tools/web-game/site/try-caps.mjs <folder> [--part sails | lands | back | village] (all at once with none; a minute and a half)
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Caps = 'cap-landing', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const all = await Promise.all(['sails', 'lands', 'back'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r))));
+  const all = await Promise.all(['sails', 'lands', 'back', 'village'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r))));
   process.exit(all.some(Boolean) ? 1 : 0);
 }
 
@@ -181,6 +181,24 @@ async function lands() {
   await shots('5-dusk', ann, eve);
 }
 
+async function village() {
+  const ann = await b.opens('', { name: 'ann', size: [640, 400] });
+  await goes(ann);
+  await quiet(ann);
+  await aboard(ann, 0.3);
+  await steers(ann, 0.02);
+  await until(ann, () => window.walk.key === 'home-village', null, 30000);
+  await stands(ann, 1332, 875, 1339, 875);
+  await until(ann, () => window.walk.voyage.posts, null, 8000);
+  const ben = await b.opens(ann.url().slice(b.at.length), { name: 'ben', phone: true });
+  await until(ben, () => /in the village/.test(document.getElementById('first-line').textContent), null, 12000);
+  await goes(ben, 'Ben');
+  holds('who comes while a friend is in the village sees it, and the caps from there', await until(ben, () => !!window.walk.drawn.seen && window.walk.voyage.ways.seen, null, 12000), JSON.stringify(await facts(ben)).slice(0, 200));
+  await ben.evaluate(() => Object.assign(window.walk.state, { yaw: 1.8, pitch: 0 }));
+  await wait(800);
+  await shots('1', ben);
+}
+
 async function back() {
   const ann = await b.opens('', { name: 'ann', size: [640, 400] });
   await goes(ann);
@@ -240,7 +258,7 @@ async function back() {
 }
 
 try {
-  await { sails, lands, back }[part]();
+  await { sails, lands, back, village }[part]();
 } catch (e) {
   holds(`played to its end (${e.message.split('\n')[0]})`, false);
 }

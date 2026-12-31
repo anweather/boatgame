@@ -1049,7 +1049,9 @@ export class Voyage {
   }
 
   shownAt([a, b, c]) {
-    const { seen } = this.here.drawn, w = seen[3] * a + seen[7] * b + seen[11] * c + seen[15];
+    const { seen } = this.here.drawn;
+    if (!seen) return [1e9, 1e9];
+    const w = seen[3] * a + seen[7] * b + seen[11] * c + seen[15];
     return w < 0.05 ? [1e9, 1e9] : [((seen[0] * a + seen[4] * b + seen[8] * c + seen[12]) / w * 0.5 + 0.5) * innerWidth, (0.5 - ((seen[1] * a + seen[5] * b + seen[9] * c + seen[13]) / w) * 0.5) * innerHeight];
   }
 
