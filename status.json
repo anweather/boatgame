@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T03:55:16-07:00",
+ "at": "2026-12-31T04:18:47-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 10,
  "ask": {
   "title": "How is it on your iPhone?",
   "line": "Web game",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Web game: smoking mountain",
+   "line": "Second island",
+   "at": "2026-12-31T04:04:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-second-town/docs/work/reviews/web-game/second-town"
+  },
   {
    "title": "City of ships: less memory",
    "line": "39 MB, was 560",
@@ -148,12 +154,6 @@
    "line": "Looks real now",
    "at": "2026-12-31T00:05:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/no-columns-second/docs/research/looks/no-columns-second"
-  },
-  {
-   "title": "Far islands match near ones",
-   "line": "In build five",
-   "at": "2026-12-30T23:54:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/far-woods-match/docs/research/looks/far-woods-match"
   }
  ]
 }
