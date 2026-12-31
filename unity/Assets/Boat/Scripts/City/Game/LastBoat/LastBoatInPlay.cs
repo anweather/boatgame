@@ -16,6 +16,7 @@ public sealed class LastBoatInPlay
     LastBoatHome home;
     Transform canoe, stake, pole, hisLamp, herLamp;
     Light hisLight, herLight;
+    ParticleSystem hisGlow, herGlow;
     HumMouth mouth;
     string told;
     float nextTell;
@@ -197,11 +198,17 @@ public sealed class LastBoatInPlay
             var held = home.HisLamp(world, rides);
             Pole(home.PolesFoot(world, rides), held, lit);
             Lamp(ref hisLamp, ref hisLight, "His light", held, lit, LastBoatSigns.Bright(said, world));
+            Glows(ref hisGlow, held, lit, LastBoatSigns.Bright(said, world));
         }
-        else if (hisLamp != null) Lamp(ref hisLamp, ref hisLight, "His light", hisLamp.position, false, 0f);
+        else if (hisLamp != null)
+        {
+            Lamp(ref hisLamp, ref hisLight, "His light", hisLamp.position, false, 0f);
+            Glows(ref hisGlow, hisLamp.position, false, 0f);
+        }
         if (!stands && herLamp == null) return;
         var lamp = home.LampAt + Vector3.up * SkyFaces.SeaLevel;
         Lamp(ref herLamp, ref herLight, "The lamp on its stake", lamp, stands, 1f);
+        Glows(ref herGlow, lamp, stands, 1f);
         if (stake == null) stake = KitDrawn.Post(root, lamp - Vector3.up * (LastBoatHome.StakeHigh + 0.3f), lamp - Vector3.up * 0.08f, StakeThick, wood);
         if (stake.gameObject.activeSelf != stands) stake.gameObject.SetActive(stands);
     }
@@ -254,6 +261,24 @@ public sealed class LastBoatInPlay
         tint.SetColor(BaseId, LidLamp.Light);
         tint.SetColor(EmissionId, LidLamp.Light * (LidLamp.PaneGlows * bright));
         lamp.GetComponent<MeshRenderer>().SetPropertyBlock(tint);
+    }
+
+    void Glows(ref ParticleSystem glow, Vector3 at, bool lit, float bright)
+    {
+        if (glow == null)
+        {
+            if (!lit || FireLooks.Flame == null) return;
+            glow = LampGlow.Made(root, "Its glow", RaftLamp.Glowing, 1);
+            var main = glow.main;
+            main.startSize = RaftLamp.GlowWide;
+            main.startColor = RaftLamp.GlowColour;
+            glow.Emit(1);
+        }
+        var drawn = glow.GetComponent<ParticleSystemRenderer>();
+        drawn.enabled = lit;
+        if (!lit || Camera.main is not { } cam || SkyInScene.Handed.InScene is not { } sky) return;
+        glow.transform.position = at;
+        LampGlow.Afar(glow, drawn, cam.transform.position, at, sky, bright);
     }
 
     void Heard(double world)
