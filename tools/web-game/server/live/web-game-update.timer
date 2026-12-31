@@ -2,7 +2,7 @@
 Description=Asks each two minutes whether there is a new web game
 
 [Timer]
-OnBootSec=1min
+OnActiveSec=10s
 OnUnitInactiveSec=2min
 AccuracySec=10s
 

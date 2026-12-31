@@ -22,6 +22,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `heard.mjs` | reads it |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
 | `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS |
+| `pages.Dockerfile`, `live/` | the made site as an image; the install that keeps itself up to date |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
 
 ## What the site does with it (610)
@@ -34,6 +35,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 - `window.partyLine.onState(h)`: `alone`, `coming`, `in`, `away` (it comes back by itself), and for good `full`, `gone`, `refused`, `shut`, `out`.
 - `window.partyLine.makes` (this window made the party), `.shut`, `.putsOut(peer)`, `.shuts(true or false)`, `.onDoor(h)`.
 - `window.partyLine.leaves([who, who])` says who carried the long mast to its crutches (a figure's number 0 to 7, the second -1 if one was alone); `kept`, `onKept(h)`: what the party has left there, the newest ten. It lies as long as the party stands (an hour after the last has gone), in memory alone, one in eight seconds at the most.
+- `GET /version` answers `{"commit":"...","date":"..."}` (from WEB_GAME_COMMIT and WEB_GAME_DATE, which the image carries), or 404; from outside the site's own `/version` answers the same.
 - `GET /heard` answers `{"hears":true}` or `false`; `POST /heard` takes `{"t":"told",...}` (a face, words) and `{"t":"went",...}` (how far a visit came).
 
 ## How it goes
@@ -54,7 +56,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
   page remembers who is out and tells it to a server that began again. If the link is opened again, the one put out is still known in the
   same browser, but not in another one.
 - **What is told** is taken apart at once into sums of a day (`counts-<day>.json`): nothing says that two of them were the same person. Words are a
-  line each in `told-<day>.jsonl`: `at` to the minute, `face`, `words`, `where`, `after` (the last stage reached), `minutes`, `people`, `phone`.
+  line each in `told-<day>.jsonl`: `at` to the minute, `face`, `words`, `where`, `after` (the last stage reached), `minutes`, `people`, `phone`, `version`.
   A page tells only what is new since it last told, when it is put away, for a phone may never come back to say goodbye.
 - **A slow reader** gets the newest of each friend when it has read what waits, not everything in between.
 

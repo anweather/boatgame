@@ -278,7 +278,7 @@ try {
   road?.close();
   if (existsSync(home)) asks('docker', ['compose', 'down', '-v'], { cwd: home, env: { ...process.env, WEB_GAME_FROM: 'none' } });
   for (const c of ['web-game-proof-store', 'web-game-proof-front']) docker('rm', '-fv', c);
-  const kept = docker('image', 'ls', '--format', '{{.Repository}}:{{.Tag}}').split('\n').filter((i) => /^(web-game-kept-|boatgame-web-room|127\.0\.0\.1:)/.test(i));
+  const kept = docker('image', 'ls', '--format', '{{.Repository}}:{{.Tag}}').split('\n').filter((i) => /^(web-game-kept-|boatgame-web-room|127\.0\.0\.1:)/.test(i) && !i.endsWith(':<none>'));
   if (kept.length) docker('image', 'rm', '-f', ...kept);
   rmSync(folder, { recursive: true, force: true });
 }

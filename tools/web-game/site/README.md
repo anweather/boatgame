@@ -37,5 +37,6 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 
 **On a host:** serve `out/`; `/` and `/p/<six signs>` give `index.html`, never kept; every other file has its print in its name and may be kept for
 ever; `.br` and `.gz` lie beside it. `/party`, `/heard` and `/room` go to the room server. Under a folder: `make.mjs --base /boat/`.
+**Which version:** `make.mjs` puts the commit checked out (or `--commit`, `--date`) into `/version`, small under the closing question, and with what players say.
 **In the walk:** `main.js` asks for `window.walkSite`; without it the walking page is as it was.
 **The made files** go to the branch `pages/web-game` by `tools/web-game/pages/lay.mjs --commit "what is new"`.
