@@ -540,14 +540,18 @@ async function squall() {
   await wait(400);
   await shots('1-drifts', ben);
   await until(ben, () => window.walk.voyage.morning.signIs === 'drift', null, 40000);
-  await ben.touchscreen.tap(...(await signOf(ben)).at);
+  for (let i = 0; i < 4 && !(await ben.evaluate(() => window.walk.voyage.drift.of(window.walk.voyage.me))); i++) {
+    const { is, at } = await signOf(ben);
+    if (is === 'drift') await ben.touchscreen.tap(...at);
+    await wait(500);
+  }
   holds('and holds it', await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me)?.is === 2, null, 5000));
   holds('which the other sees', await until(ann, () => [...window.walk.voyage.drift.all.values()].some((o) => o.is === 2), null, 5000));
   await shots('2-held', ann, ben);
   await ben.touchscreen.tap(200, 200);
   holds('and throws it', await until(ben, () => !window.walk.voyage.drift.of(window.walk.voyage.me), null, 5000));
   await ben.touchscreen.tap(300, 330);
-  holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on'), null, 4000));
+  holds('a tap on nothing points, and the other sees where', await until(ann, () => !!document.querySelector('.looks.on'), null, 4000));
   await shots('3-points', ann, ben);
   await ann.evaluate((off) => {
     const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);

@@ -1,6 +1,7 @@
 // The view and the walk for thumbs (page/gaze.js): how far a drag turns, what the walking thumb steers, and that one stops before somebody, walks past if one means to, and is never turned against one's thumb.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { course } from './page/ahead.js';
 import { around, Gaze, reach, Stops } from './page/gaze.js';
 
 const someone = { id: 'loth', at: [0, 12], head: [0, 1.4, 12] };
@@ -88,4 +89,20 @@ test('one thumb alone steers, and brings a view left in the sky level', () => {
   assert.ok(w.state.yaw > 1 && w.state.yaw < 2, `${w.state.yaw}`);
   w.goes(4, 1);
   assert.ok(w.state.pitch < 0.35, `${w.state.pitch}`);
+});
+
+test('the view goes with the thumb, or the picture is pulled along by it, at the edge too', () => {
+  const state = { yaw: 0, pitch: 0, look: {} }, g = new Gaze(state, { wide: () => 390, follows: () => -1 });
+  g.turns(40, 10, 100, 375, 300);
+  assert.ok(state.yaw < 0 && state.pitch > 0);
+  const was = state.yaw;
+  g.step(0.5, { at: [0, 0, 0] });
+  assert.ok(state.yaw < was);
+});
+
+test('the dots before the bow bend the way the oar will turn her, and lie straight when it lies straight', () => {
+  const still = course(2.5, 0, 0), right = course(2.5, 0, 25), left = course(2.5, 0, -25);
+  assert.ok(still.every(([x]) => Math.abs(x) < 1e-6) && still.at(-1)[1] > 20);
+  assert.ok(right.at(-1)[0] > 4 && left.at(-1)[0] < -4);
+  assert.ok(course(0, 0, 25).at(-1)[1] > 5, 'a raft that lies still shows it too');
 });

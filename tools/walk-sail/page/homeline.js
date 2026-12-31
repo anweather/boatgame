@@ -1,4 +1,5 @@
 // The line beside home's dock where the glass from the Smoking Mountain hangs: whoever steps off the raft with a float aboard has it in the hand, the sign leads along the dock, and there it hangs in the colours of the two who blew it, for whoever comes by the same link. Before the first there is no line. What the party has hung is kept by its server (partyLine), as the long mast is.
+import { kept, rimmed } from './screen.js';
 import { Arms } from './arms.js';
 import { Glows, shapeOf } from './horizon.js';
 import { LongMast } from './longmast.js';
@@ -72,7 +73,7 @@ export class GlassLine extends LongMast {
       return;
     }
     const p = v.shownAt([this.hook[0], this.top - 0.5, this.hook[1]]), seen = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth;
-    this.signAt = seen ? [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 60, p[1]))] : [this.turnsRight(this.hook) ? innerWidth - 46 : 46, innerHeight / 2];
+    this.signAt = seen ? kept(p) : rimmed(this.turnsRight(this.hook), innerHeight / 2);
     this.showing = true;
     this.ring.on(this.signAt, 'hangs');
   }

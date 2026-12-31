@@ -1,4 +1,5 @@
 // What hands find at the landing of the Smoking Mountain (ports.js asks for this once somebody is on the way). The small furnace, the thing between two there: one works its bellows and another holds a pipe at its mouth, and the glass on it grows to a float in the colours of both, which is hung on the line by the steps and stays for whoever comes by the same link; one alone does both by turns. A heap of pumice on the mole: a stone, and thrown into the sea it floats. And red lamps at the mole's head: one carried back to the raft hangs from her mast and burns there on every sea after. What may be done is the rules' (SmallFurnace.cs).
+import { kept, rimmed } from './screen.js';
 import { Arms } from './arms.js';
 import { SmallFurnace$ } from './crew.js';
 import { dyeOf } from './dyes.js';
@@ -217,7 +218,7 @@ export class Furnace extends LongMast {
 
   offers(afoot) {
     const { voyage: v, also } = this, p = afoot && also && v.shownAt([also.at[0], also.up + 0.3, also.at[1]]), seen = p && p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth && p[1] > -60;
-    this.alsoAt = !p ? null : seen ? [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 60, p[1]))] : [this.turnsRight(also.at) ? innerWidth - 46 : 46, innerHeight / 2 + 76];
+    this.alsoAt = !p ? null : seen ? kept(p) : rimmed(this.turnsRight(also.at), innerHeight / 2 + 76);
     if (this.alsoAt && this.signAt && Math.hypot(this.alsoAt[0] - this.signAt[0], this.alsoAt[1] - this.signAt[1]) < 70) this.alsoAt[1] = this.signAt[1] + 76;
     this.ring.offers(this.alsoAt, also?.mark);
   }
@@ -230,14 +231,14 @@ export class Furnace extends LongMast {
       this.showing = false;
       return;
     }
-    const { at, does, mark, up } = wants, near = this.near(wants), p = does === 'throws' ? [innerWidth / 2, innerHeight * 0.62] : v.shownAt([at[0], this.high(...at) + up, at[1]]), side = this.turnsRight(at) ? innerWidth - 46 : 46;
+    const { at, does, mark, up } = wants, near = this.near(wants), p = does === 'throws' ? [innerWidth / 2, innerHeight * 0.62] : v.shownAt([at[0], this.high(...at) + up, at[1]]), right = this.turnsRight(at);
     const seen = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth && p[1] > -60;
     if (!seen && !near && !this.has && !(does === 'takesPipe' && !this.tried.has(does) && !this.hung.length && wants.far < Beckons)) {
       if (this.showing) this.ring.on(null);
       this.showing = false;
       return;
     }
-    this.signAt = seen ? [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 60, p[1]))] : near ? [innerWidth / 2, innerHeight * 0.6] : [side, innerHeight / 2];
+    this.signAt = seen ? kept(p) : near ? [innerWidth / 2, innerHeight * 0.6] : rimmed(right, innerHeight / 2);
     this.showing = true;
     this.ring.on(this.signAt, near && does.startsWith('takes') ? (v.page.touch ? 'finger' : 'mouse') : mark);
   }

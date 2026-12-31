@@ -1,4 +1,4 @@
-// The view and the walk for two thumbs, or for one: a slow drag aims and a quick one turns far, a thumb that has come to the picture's edge goes on turning; the walking thumb pushed aside steers as well as steps; whoever walks towards somebody has them brought to the middle, stops by themselves where one can talk, and walks past if the thumb stays; a view left in the sky or at one's feet comes level while one walks. A thumb on the view always wins, and what it turned away from is left alone for a while. It knows people only as spots with a head; voyage.js says who they are.
+// The view and the walk for two thumbs, or for one: a slow drag aims and a quick one turns far, a thumb that has come to the picture's edge goes on turning; the walking thumb pushed aside steers as well as steps; whoever walks towards somebody has them brought to the middle, stops by themselves where one can talk, and walks past if the thumb stays; a view left in the sky or at one's feet comes level while one walks. Whether the view goes with the thumb or the picture is pulled along by it is the player's to say (screen.js). A thumb on the view always wins, and what it turned away from is left alone for a while. It knows people only as spots with a head; voyage.js says who they are.
 export const Aims = 0.005, Flings = 0.012, Lifts = 0.0045, Edge = 30, Goes = 1.7, Steers = 1.6, Stops = 1.9, Seen = 16, Lets = 6, Pushes = 1.6, Level = 0.3;
 const Slow = 150, Quick = 700, Rests = 0.7, Turns = 0.85, Faces = 1.6, Slides = 40;
 export const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -9,15 +9,15 @@ export const cone = (far) => clamp(0.75 - far * 0.022, 0.38, 0.7);
 export const slowed = (far, runs) => clamp((far - Stops) / (runs ? 2.4 : 1), 0, 1);
 
 export class Gaze {
-  constructor(state, { people = () => [], wide = () => globalThis.innerWidth } = {}) {
-    Object.assign(this, { state, people, wide, clock: 0, looked: -9, speed: 0, left: new Map(), with: null, held: 0, faces: null, over: 0 });
+  constructor(state, { people = () => [], wide = () => globalThis.innerWidth, follows = () => 1 } = {}) {
+    Object.assign(this, { state, people, wide, follows, clock: 0, looked: -9, speed: 0, left: new Map(), with: null, held: 0, faces: null, over: 0 });
   }
 
   turns(dx, dy, ms, x = null, x0 = null) {
-    const { state } = this, speed = Math.hypot(dx, dy) / Math.max(4, ms) * 1000;
+    const { state } = this, speed = (Math.hypot(dx, dy) / Math.max(4, ms)) * 1000, way = this.follows();
     this.speed += (speed - this.speed) * (ms > 120 ? 1 : 0.5);
-    state.yaw += dx * reach(this.speed);
-    state.pitch = clamp(state.pitch - dy * Lifts, -1.45, 1.45);
+    state.yaw += dx * way * reach(this.speed);
+    state.pitch = clamp(state.pitch - dy * way * Lifts, -1.45, 1.45);
     this.over = x === null ? 0 : x > this.wide() - Edge && x - x0 > Slides ? 1 : x < Edge && x0 - x > Slides ? -1 : 0;
     if (dx || dy) this.looks();
   }
@@ -48,7 +48,7 @@ export class Gaze {
     this.clock += dt;
     const { state } = this, { stick, look } = state, walks = free && !!stick && stick.id >= 0, ahead = state.ahead ?? 0, aside = state.aside ?? 0;
     if (!look) this.over = 0;
-    if (look && this.over) state.yaw += this.over * Goes * dt, (this.looked = this.clock);
+    if (look && this.over) state.yaw += this.over * this.follows() * Goes * dt, (this.looked = this.clock);
     if (look || this.clock < this.looked + Rests) return void (this.with = free ? this.nearest(at) : null);
     if (walks && ahead > -0.1 && Math.abs(aside) > 0.25) {
       state.yaw += Math.sign(aside) * Steers * ((Math.abs(aside) - 0.25) / 0.75) * dt;
