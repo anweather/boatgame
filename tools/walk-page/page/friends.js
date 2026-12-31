@@ -314,7 +314,9 @@ export class Together {
       this.eveningSaid?.(state.evening);
       this.foundSaid?.(state.found);
     }
-    this.stay?.(new Set(peers.map((p) => p.peer)));
+    const own = [...this.friends].filter(([, f]) => f.said?.own).map(([k]) => k);
+    for (const k of own) seen.add(k);
+    this.stay?.(new Set([...peers.map((p) => p.peer), ...own]));
     const were = this.friends.size;
     for (const k of this.friends.keys()) if (!seen.has(k)) this.friends.delete(k);
     if (were !== this.friends.size || were !== this.count) {

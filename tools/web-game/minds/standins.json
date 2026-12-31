@@ -36,7 +36,7 @@
       "id": "sukir", "n": 16, "name": "Sukir", "place": "home", "tier": "scripted", "walks": true, "dislikes": [],
       "sheet": "Sukir, the boatwright at home, near fifty, shaves planks beside the long mast above the beach. Says no first and thinks afterwards. Exact, slow, proud of joints nobody sees; hopeless at thanking. Loth tells people soon, Sukir tells them no; between them a boat gets built. The next boat waits for its mast. Sukir's own mallet fell off the dock and floated away. Speaks in very few words, never says that a boat is good, because she would stop trying.",
       "wants": [
-        { "id": "mast", "kind": "raised", "place": "home", "why": "The next boat has no mast until it lies down there.", "shows": "point mast", "shown": "That. Down there. It is not a one man pole.", "asks": "On its crutches, by the dock. Then I can fit it.", "thanks": "Hm. That will hold. Do not tell it so.", "after": "Your mast. I have not found a fault yet. I am looking." },
+        { "id": "mast", "kind": "raised", "place": "home", "why": "The next boat has no mast until it lies down there.", "shows": "point mast", "shown": "That. Down there. It is too long for one.", "asks": "On its crutches, by the dock. Then I can fit it.", "thanks": "Hm. That will hold. Do not tell it so.", "after": "Your mast. I have not found a fault yet. I am looking." },
         { "id": "mallet", "kind": "sea", "thing": "driftwood", "place": "home", "why": "I have used a stone for three days. A stone!", "shows": "look dock", "shown": "My mallet went off the dock. It floats.", "asks": "If the sea has my mallet, take it off her.", "thanks": "My mallet. You went to sea for it?", "after": "The mallet floats. I do not test that twice." }
       ],
       "lines": {

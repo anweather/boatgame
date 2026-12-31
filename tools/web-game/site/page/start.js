@@ -300,7 +300,18 @@ async function begins() {
   }
 }
 
+function peopled() {
+  const { voyage } = window.walk;
+  if (one.peopled?.voyage === voyage) return;
+  one.peopled?.gone();
+  one.peopled = null;
+  if (!voyage?.here || /[?&]minds=0/.test(location.search)) return;
+  if (one.Minds) one.peopled = voyage.minds = new one.Minds(voyage);
+  else one.mindsCome ??= import('./minds.js').then((m) => (one.Minds = m.Minds)).catch(() => (one.mindsCome = null));
+}
+
 function says() {
+  if (one.inside) peopled();
   if (!one.inside || !window.walk.state.walking || (performance.now() - one.saidAt < 1500 && one.saidOf === whereOf(window.walk.key, window.walk.voyage?.on))) return;
   const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
   if (at !== 'beach') stored(localStorage, 'been', '1');
@@ -437,6 +448,7 @@ function asks(now = false) {
   const mast = window.walk.voyage?.mast, since = (performance.now() - one.village) / 1000;
   if (!now && mast && ((since < AtLast ? mast.busy : mast.held) || (!mast.done && since < MastFor))) return;
   if (!now && performance.now() - one.village < AsksAfter * 1000 && !window.walk.voyage?.morning?.done) return;
+  if (!now && window.walk.voyage?.minds?.busy) return;
   if (!now && (stored(sessionStorage, 'asked') || $('party').classList.contains('on') || $('naming').classList.contains('on'))) return;
   one.asked = true;
   if (!now) one.went?.reaches('asked');

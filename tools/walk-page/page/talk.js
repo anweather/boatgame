@@ -186,7 +186,7 @@ export function loudAt(far) {
   return far >= Hears ? 0 : Math.min(1, 1.7 / Math.max(far, 0.1)) * (1 - soft((far - 7) / (Hears - 7)));
 }
 
-export const dozes = (v) => v.kind === 'sit' && !v.child && unit(v.n, 77) < (v.old ? 0.45 : 0.2);
+export const dozes = (v) => !v.mind && v.kind === 'sit' && !v.child && unit(v.n, 77) < (v.old ? 0.45 : 0.2);
 
 class Voices {
   constructor() {
@@ -378,6 +378,7 @@ class Talking {
 
   waved() {
     const w = window.walk, eye = w.state.held?.eye ?? [w.body.at[0], w.body.at[1] + (w.state.low ?? 1.6), w.body.at[2]], v = meant(this.life.all, { eye, yaw: w.state.yaw, pitch: w.state.pitch, blocked: (a, b) => w.solid.between(a, b), talking: this.mine?.v });
+    if (v && !this.held(v) && window.walk.voyage?.minds?.waved(v)) return;
     if (!v || this.held(v) || !this.own(v)) return;
     document.getElementById('hint')?.classList.remove('on');
     if (v.rests > performance.now()) return this.nods(v);
@@ -464,12 +465,13 @@ class Talking {
     }, m);
   }
 
-  freely(v, text, wait = 0.2) {
+  freely(v, text, wait = 0.2, name = nameOf(v), seen = true) {
     this.makes(v, text, wait, (made) => {
+      if (!made.page) return;
       const lasts = lastsFor(text, made.seconds);
       this.words.says(v, made.page, lasts);
-      this.under = { text, name: nameOf(v), until: performance.now() + lasts * 1000, free: true };
-    }, { free: true });
+      this.under = { text, name, until: performance.now() + lasts * 1000, free: true };
+    }, seen ? { free: true } : null);
   }
 
   begins(v, seconds, way) {

@@ -51,6 +51,16 @@ export function mayDo(m, world) {
   return out;
 }
 
+export function after(m, { deed, with: thing }) {
+  const next = { ...m };
+  if (deed === 'come') next.comes = true;
+  if (deed === 'stay') next.comes = false;
+  if (deed === 'take') next.held = null;
+  if (deed === 'row') next.steers = thing === 'oar';
+  if (['sit', 'wait'].includes(deed) && m.what === 'asked back') next.steers = false;
+  return next;
+}
+
 export function defaultLabel({ do: does, with: thing }) {
   if (does === 'row' && thing === 'back') return 'I steer again.';
   const l = Beside[does];
@@ -92,6 +102,6 @@ export function passes(answer, m, world) {
   const say = cleaned(answer.say, 400);
   if (say && !fits(say)) return { why: Never.test(say) ? 'a word nobody here says' : 'too long' };
   if (deed === 'say' && !say) deed = 'nothing';
-  const offers = m.spoken ? threeOf(answer.offers, mayDo(m, world)) : [];
+  const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world)) : [];
   return { deed, with: thing, say, offers };
 }

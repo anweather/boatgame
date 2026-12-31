@@ -1,0 +1,411 @@
+// The second pair of hands for whoever plays alone: one person of the game's own who is, for all the rest of the page, a friend like any other. Each moment this says of them what a friend's page would say (where they stand, which end of the mast, whether they haul, steer, row, reach into the water), so that whatever needs two works as it does with two. What they set out to do is a job, begun by a deed and carried on here to its end; nothing here decides which.
+import { Mate } from './mates.js';
+import { Figure } from './people.js';
+import { Heap, Hook, Posts } from './caps.js';
+import { Deck$, LampLine$, LongMast$ } from './crew.js';
+import { Who } from './friends.js';
+import { around, flatFar, Walker } from './walker.js';
+
+export const Key = 'of the game', Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 } };
+const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, LandsFrom = 21, Docks = { home: { foot: [1324, 875], within: (x) => x > 1326 }, caps: { foot: [300, 123.5], within: (_, z) => z < 118 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
+
+export class Hand {
+  constructor(voyage, person, said, happens) {
+    Object.assign(this, { voyage, person, said, happens, me: 2 ** 31 - 1 - Math.floor(Math.random() * 1e6), n: person.n, i: -1, job: null, comes: false, on: null, local: [0, Level, 0], sits: true, waves: 0, told: -9, steers: false, rows: false, pulls: 0, points: null, looks: null, shy: false, lampHas: 0, home: 'home', key: 'home-village', walker: null });
+  }
+
+  get who() {
+    const own = this.voyage.page.state.who;
+    return own === 4 ? 6 : 4;
+  }
+
+  get friend() {
+    return this.voyage.page.together.friends.get(Key) ?? null;
+  }
+
+  get place() {
+    const p = this.voyage.places[this.key];
+    return p?.drawn && p.solid ? p : null;
+  }
+
+  get here() {
+    return !this.on && this.voyage.key === this.key;
+  }
+
+  get seat() {
+    return Seats[this.home] ?? Seats.home;
+  }
+
+  get spot() {
+    return this.on ? this.friend?.at : (this.walker?.at ?? null);
+  }
+
+  get player() {
+    const { voyage: v } = this;
+    return v.on ? v.feet() : v.page.body().at;
+  }
+
+  far() {
+    const at = this.spot;
+    return at && (this.on || this.here) ? flatFar(at, this.player) : Infinity;
+  }
+
+  busy() {
+    return !!this.job && this.job.does !== 'walk';
+  }
+
+  does(does, more = {}) {
+    this.lets();
+    this.job = { does, for: 0, ...more };
+    this.sits = false;
+  }
+
+  lets() {
+    Object.assign(this, { job: null, steers: false, rows: false, lampHas: 0 });
+  }
+
+  sit() {
+    this.lets();
+    this.sits = true;
+  }
+
+  pointsAt(yaw, seconds = 2.8) {
+    this.points = { yaw, n: (this.points?.n ?? 0) + 1, for: seconds };
+    this.looks = { yaw, for: seconds + 1 };
+  }
+
+  looksAlong(yaw, seconds = 4) {
+    this.looks = { yaw, for: seconds };
+  }
+
+  toward(at) {
+    const own = this.spot ?? [0, 0, 0];
+    return Math.atan2(at[0] - own[0], at.at(-1) - own.at(-1));
+  }
+
+  goesHome() {
+    this.lets();
+    Object.assign(this, { comes: false, on: null, walker: null, home: 'home', key: 'home-village', sits: true });
+  }
+
+  step(dt) {
+    const { voyage: v } = this;
+    if (this.away) return this.isGone();
+    if (this.on) this.aboard(dt);
+    else if (this.place && this.here) this.ashore(dt);
+    for (const k of ['points', 'looks']) if (this[k] && (this[k].for -= dt) < 0) this[k] = k === 'points' ? { ...this[k], for: 0 } : null;
+    if (this.job) this.job.for += dt;
+    if (!(this.on ? v.touched && v.pose : this.here && this.walker)) return this.isGone();
+    this.tells();
+  }
+
+  isGone() {
+    const { together } = this.voyage.page;
+    if (together.friends.has(Key)) {
+      together.friends.delete(Key);
+      this.voyage.others.delete(Key);
+    }
+    this.made = null;
+  }
+
+  ashore(dt) {
+    const { voyage: v, place } = this;
+    if (this.walker?.place !== place) {
+      const { at, yaw } = this.lands ?? this.seat;
+      this.walker = new Walker(place, [at[0], at.at(-1)], yaw);
+      this.lands = null;
+    }
+    const { walker: w, job } = this;
+    if (job && this[`${job.does}s_`]) return this[`${job.does}s_`](dt, job);
+    if (this.comes && (v.on !== 'sea')) return this.follows(dt);
+    if (!this.comes && !this.sits && !job) {
+      if (w.walks(this.seat.at, Pace, dt, 0.4)) this.sits = true;
+      return;
+    }
+    w.stands(dt);
+    if (this.looks) w.turns(this.looks.yaw, dt, 3);
+    else if (this.sits && this.far() > 6) w.turns(this.seat.yaw, dt, 1);
+  }
+
+  follows(dt) {
+    const { voyage: v, walker: w } = this;
+    if (v.on === 'raft') return this.goesAboard(dt);
+    this.toBoard = 0;
+    const at = this.player, far = flatFar(at, w.at);
+    if (far > 45 && !this.friend?.figure.inView) return this.catchesUp();
+    this.going = far > (this.going ? Beside + 0.3 : Follows);
+    if (this.going) {
+      this.sits = false;
+      const by = [w.at[0] - at[0], w.at[2] - at[2]], l = Math.hypot(...by) || 1;
+      return void w.walks([at[0] + (by[0] / l) * Beside * 0.8, at[2] + (by[1] / l) * Beside * 0.8], far > 6 ? Runs : Pace * 1.05, dt, 0.4);
+    }
+    w.stands(dt);
+    w.turns(this.looks?.yaw ?? this.toward(at), dt, 3);
+  }
+
+  catchesUp() {
+    const at = this.player, { yaw } = this.voyage.page.state;
+    this.walker.puts([at[0] - Math.sin(yaw) * 5, at[1] + 0.3, at[2] - Math.cos(yaw) * 5]);
+  }
+
+  goesAboard(dt) {
+    const { voyage: v, walker: w } = this, local = v.pose.in(w.at), on = [Math.max(-0.9, Math.min(0.9, local[0])), 0, Math.max(-1.6, Math.min(1.6, local[2]))], to = v.pose.out(on);
+    this.sits = false;
+    this.toBoard = (this.toBoard ?? 0) + dt;
+    const far = Math.hypot(v.row[0] - this.world(w.at)[0], v.row[2] - this.world(w.at)[1]);
+    if (flatFar(to, w.at) < Boards || (this.toBoard > 22 && far < 12)) return this.boards();
+    if (!v.tied && far > 26) {
+      this.comes = false;
+      return this.happens('left');
+    }
+    w.walks(this.via([to[0], to[2]]), flatFar(to, w.at) > 5 ? Runs : Pace, dt, 0.5);
+  }
+
+  world(at) {
+    return this.voyage.frames[this.key].world(at[0], at[2]);
+  }
+
+  boards() {
+    const { voyage: v } = this, [x, z] = Spots.find(([a, b]) => Math.hypot(a - v.local[0], b - v.local[2]) > 0.7) ?? Spots[0];
+    this.lets();
+    Object.assign(this, { on: 'raft', local: [x, Level, z], sits: false, yaw: 0, comes: true, toBoard: 0 });
+    this.happens('aboard');
+  }
+
+  stepsOff() {
+    const { voyage: v } = this, body = v.page.body(), at = v.pose.out(this.local), way = [body.at[0] - at[0], body.at[2] - at[2]], l = Math.hypot(...way) || 1;
+    this.lets();
+    const on = v.ledge(v.pose.out([Math.max(-1, Math.min(1, v.pose.in(body.at)[0])), Level, Math.max(-1.8, Math.min(1.8, v.pose.in(body.at)[2]))]), way[0] / l, way[1] / l) ?? this.stoodAt ?? body.at;
+    Object.assign(this, { on: null, key: v.key, home: v.minds.keyOf(v.key), lands: { at: [...on], yaw: Math.atan2(...way) }, walker: null, sits: false });
+    v.moors();
+  }
+
+  aboard(dt) {
+    const { voyage: v, job } = this;
+    if (!v.pose) return;
+    if (!v.on && v.page.body().stands) {
+      this.stoodAt ??= [...v.page.body().at];
+      this.leaves = (this.leaves ?? 0) + dt;
+      if (this.leaves > 0.9) {
+        this.leaves = 0;
+        this.stepsOff();
+        this.stoodAt = null;
+      }
+      return;
+    }
+    this.leaves = 0;
+    this.stoodAt = null;
+    const swims = v.on === 'sea' ? v.pose.in(v.feet()) : null;
+    if (swims && Deck$.StillHolds(xy([swims[0], swims[2]]))) return this.reachesFor(swims, dt);
+    if (this.pulls) {
+      this.pulls = 0;
+      if (v.on === 'raft') this.happens('pulled');
+      Object.assign(this, { job: this.resumes ?? null, resumes: null });
+    }
+    if (job?.does === 'steer') return this.steers_(dt, job);
+    if (job?.does === 'row') return this.rows_(dt, job);
+    this.catches();
+    for (const f of [v]) if (!v.works && Math.hypot(f.local[0] - this.local[0], f.local[2] - this.local[2]) < 0.5) this.local = [Math.max(-0.95, Math.min(0.95, this.local[0] - Math.sign(f.local[0] - this.local[0] || 1) * dt)), Level, this.local[2]];
+    this.yaw += around((this.looks ? this.looks.yaw - v.pose.yaw : this.minds_().talks ? this.towardPlayer() : this.sits ? 0.5 : 0) - this.yaw) * (1 - Math.exp(-dt * 3));
+  }
+
+  minds_() {
+    return this.voyage.minds;
+  }
+
+  towardPlayer() {
+    const { local } = this.voyage;
+    return Math.atan2(local[0] - this.local[0], local[2] - this.local[2]);
+  }
+
+  reachesFor(swims, dt) {
+    const { voyage: v } = this, to = Deck$.StepsTo(xy([this.local[0], this.local[2]]), xy([swims[0], swims[2]]), dt);
+    if (this.job) this.resumes = this.job;
+    this.lets();
+    Object.assign(this, { local: [to.x, Level, to.y], sits: false, pulls: v.me, yaw: Math.atan2(swims[0] - to.x, swims[2] - to.y) });
+  }
+
+  catches() {
+    const { drift } = this.voyage;
+    for (const o of drift.all.values()) if (o.is === 4 && o.v[3] === this.me && o.since > 0.9) {
+      drift.sets(o.k, 2, this.me);
+      this.happens('given', { k: o.k });
+    }
+  }
+
+  course() {
+    const { voyage: v } = this, to = this.job?.to ?? 'home', [a, b] = v.crossing.home.dockHead, [sx, sz] = v.crossing.home.seaWay, [x, z] = [v.row[0], v.row[2]];
+    if (to === 'home') {
+      const k = Math.hypot(x - a, z - b) > 60 ? 14 : 3.4;
+      return [a + sx * k, b + sz * k];
+    }
+    if (to === 'cay') return v.crossing.told.slice(10, 12);
+    const [c, d] = v.headOf('cap-landing'), [p, q] = v.frames['cap-landing'].wayOut(0, -1), k = Math.hypot(x - c, z - d) > 60 ? 10 : 3.4;
+    return [c + p * k, d + q * k];
+  }
+
+  steers_(dt, job) {
+    const { voyage: v } = this, seat = Deck$.SeatOf(true), k = 1 - Math.exp(-dt * 5);
+    if (v.works || v.climb || v.bare) return this.sit();
+    if (this.rowsOut(job)) return;
+    this.local = [this.local[0] + (seat.x - this.local[0]) * k, Level, this.local[2] + (seat.y - this.local[2]) * k];
+    this.yaw += around((this.looks ? this.looks.yaw - v.pose.yaw : 0) - this.yaw) * k;
+    if (!this.steers) {
+      this.steers = true;
+      if (v.tied) v.casts();
+      else v.sheeted = v.sailed = true;
+    }
+    const goal = this.course();
+    if (Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]) > LandsFrom && !(job.for > 8 && v.aground())) return;
+    if (!v.sailDown) v.hauls(true);
+    this.does('row', { to: job.to });
+  }
+
+  rowsOut(job) {
+    const { voyage: v } = this, [a, , b] = [v.row[0], 0, v.row[2]], from = [v.crossing.home.dockHead, v.headOf('cap-landing')].findIndex((h) => Math.hypot(a - h[0], b - h[1]) < (job.out ? 26 : 20)), goal = this.course(), q = v.row.subarray(3, 7), bow = Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1])), leaving = Math.hypot(goal[0] - a, goal[1] - b) > 60;
+    if (from >= 0 && leaving && (job.out || Math.abs(around(Math.atan2(goal[0] - a, goal[1] - b) - bow)) > 0.8)) {
+      job.out = true;
+      this.steers = false;
+      if (v.tied) v.casts();
+      if (!v.sailDown) v.hauls(true);
+      const way = from ? v.frames['cap-landing'].wayOut(0, -1) : v.crossing.home.seaWay;
+      this.rows = [1, Math.round(((Math.atan2(way[0], way[1]) * 180) / Math.PI) * 10), 100];
+      this.local = [this.local[0] * 0.9, Level, this.local[2] + (-0.45 - this.local[2]) * 0.1];
+      return true;
+    }
+    this.rows = false;
+    if (v.sailDown && !job.up) {
+      job.up = true;
+      v.hauls(false);
+    }
+    job.out = false;
+    return false;
+  }
+
+  steering(d) {
+    const [x, z] = this.course(), q = d.subarray(3, 7), going = Math.hypot(d[7], d[9]) > 0.6 ? Math.atan2(d[7], d[9]) : Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1])), off = (around(Math.atan2(x - d[0], z - d[2]) - going) * 180) / Math.PI, wants = Math.max(-30, Math.min(30, off * 0.9 - d[28] * 45)) - d[16], sheet = d[29] - d[17];
+    return { steer: Math.abs(wants) > 2 ? Math.sign(wants) * Math.min(1, Math.abs(wants) / 8) : 0, haul: Math.abs(sheet) > 4 ? Math.sign(sheet) : 0 };
+  }
+
+  rows_(dt, job) {
+    const { voyage: v } = this, k = 1 - Math.exp(-dt * 5), goal = this.course();
+    if (!v.bare && !v.sailDown && job.for > 4) return this.sit();
+    this.local = [this.local[0] * (1 - k), Level, this.local[2] + (-0.45 - this.local[2]) * k];
+    this.yaw += around(-this.yaw) * k;
+    const heading = (Math.atan2(goal[0] - v.row[0], goal[1] - v.row[2]) * 180) / Math.PI, close = Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]) < 3;
+    this.rows = !v.tied && !close ? [1, Math.round(heading * 10), 100] : false;
+    job.rests = (close || v.aground()) && job.for > 3 ? (job.rests ?? 0) + dt : 0;
+    if (job.rests > 1.5) this.sit(), v.moors(), this.happens('there');
+  }
+
+  via(to) {
+    const { at } = this.walker, d = Docks[this.voyage.minds.keyOf(this.key)], z = to.at(-1);
+    return d && d.within(to[0], z) && !d.within(at[0], at[2]) && flatFar(at, d.foot) > 1.6 ? d.foot : to;
+  }
+
+  walks_(dt, job) {
+    const { walker: w } = this;
+    if (!job.there) {
+      const to = this.via(job.at);
+      if ((w.walks(to, Pace, dt, to === job.at ? (job.near ?? 0.5) : 0.8) && to === job.at) || job.for > 40) Object.assign(job, { there: true, for: 0 });
+      return;
+    }
+    w.stands(dt);
+    w.turns(this.looks?.yaw ?? (job.looks && this.far() > 2.6 ? this.toward(job.looks) : job.faces && !job.looks ? this.toward(job.faces) : this.toward(this.player)), dt, 3);
+    if (job.for > (job.stays ?? 14)) this.job = null;
+  }
+
+  masts_(dt, job) {
+    const { voyage: v, walker: w } = this, { mast } = v;
+    if (!mast || (job.round ??= mast.round) !== mast.round) return void (this.job = null);
+    if (!job.holds) {
+      if (mast.end === job.end || !job.end) job.end = mast.end ? 3 - mast.end : (mast.free()?.e ?? 1) === 1 ? 2 : 1;
+      const at = mast.ends[job.end - 1];
+      if (w.walks(at, Runs * 0.8, dt, 0.75) || (job.for > 14 && flatFar(at, w.at) < 5)) Object.assign(job, { holds: true, for: 0 });
+      else if (job.for > 25) this.job = null;
+      return;
+    }
+    const other = mast.ends[2 - job.end];
+    if (mast.end === job.end) return void (this.job = null);
+    if (!mast.end) {
+      w.stands(dt);
+      w.turns(this.toward(other), dt);
+      if (job.for > HoldsFor * 2) this.job = null;
+      return;
+    }
+    job.for = 0;
+    const me = [w.at[0], w.at[2]], to = flat(LongMast$.Keeps(xy(me), xy(mast.at))), out = [to[0] - mast.at[0], to[1] - mast.at[1]], l = Math.hypot(...out) || 1, goal = [mast.at[0] + (out[0] / l) * Whole, mast.at[1] + (out[1] / l) * Whole], by = [goal[0] - me[0], goal[1] - me[1]], far = Math.hypot(...by), most = far > 1e-3 ? Math.min(1, (2.4 * dt) / far) : 0;
+    w.firm(goal[0], goal[1]);
+    w.body.step(dt, by[0] * most, by[1] * most, false);
+    if (flatFar(goal, w.at) > 1.3) w.puts([goal[0], undefined, goal[1]]);
+    w.turns(this.toward(mast.at), dt, 9);
+  }
+
+  lines_(dt, job) {
+    const { voyage: v, walker: w } = this, line = v.key === this.key ? v.ways?.thing : null;
+    if (!line || job.for > HaulsFor || (job.round ??= line.round) !== line.round) return void Object.assign(this, { job: null, lampHas: 0 });
+    if (line.hauls && !line.has) {
+      const to = this.lampHas ? Hook : Heap;
+      job.hauls = false;
+      if (!w.walks(to, Pace * 1.3, dt, 1.1)) return;
+      if (!this.lampHas) this.lampHas = 1;
+      else if (LampLine$.Hangs(xy([w.at[0], w.at[2]]), xy(Hook), line.down)) {
+        line.hangsFor(this.who, v.page.state.who);
+        line.sets({ hauls: 0 });
+        this.job = null;
+        this.lampHas = 0;
+      }
+      return;
+    }
+    const at = [Posts[0][0] - 0.75, Posts[0][1] - 0.55];
+    job.hauls = w.walks(at, Pace * 1.4, dt, 0.55) || LampLine$.Reaches(xy([w.at[0], w.at[2]]), xy(Posts[0]));
+    if (job.hauls) w.turns(this.toward([Posts[0][0], Posts[0][1]]), dt, 6);
+    if (job.hauls && line.has) job.for = Math.min(job.for, 15);
+  }
+
+  tells() {
+    const { voyage: v } = this, { together, state } = v.page, now = performance.now() / 1000;
+    if (!together.folk) return;
+    let f = this.friend;
+    if (!f || f !== this.made) {
+      f = this.made = Object.assign(new Mate(together.folk, this.who), { voyage: v, who: this.who, i: this.i, n: this.n, kind: 'stand', mind: this.person.id });
+      this.dresses(f);
+      together.friends.set(Key, f);
+      this.told = -9;
+    } else if (f.figure.wears !== this.dress || f.figure.folk !== together.folk) this.dresses(f);
+    if (now - this.told < Tells) return;
+    this.told = now;
+    const base = { s: now, who: this.who, waves: this.waves, high: 0.42, found: 0, hour: null, evening: null, sits: [0, 1, 0], me: this.me, own: true, stays: !this.comes, term: 0, her: null, dawn: null, mast: null, lamp: null, pulls: this.pulls, drift: null, furls: null, rows: this.rows || null, points: [this.points?.n ?? 0, 0, 0], pitch: 0 };
+    const said = this.on ? { ...base, on: 'raft', raft: v.raft, frame: `raft ${v.raft}`, at: [...this.local], yaw: this.yaw, how: this.steers || this.rows ? 1 : this.sits ? 2 : 0, works: this.steers, helps: true, sheet: -1, lean: 0, doing: this.sits || this.steers || this.rows ? 'seat' : 'walk', points: [this.points?.n ?? 0, Math.round(around((this.points?.yaw ?? 0) - v.pose.yaw) * 1000), 60] } : { ...base, on: null, raft: 0, frame: 'land', at: [...this.walker.at], yaw: this.walker.yaw, doing: this.sits ? 'sit' : 'walk', mast: this.job?.holds && v.mast ? [v.mast.round, this.job.end, v.mast.stamp, ...ends(v.mast.ends)] : null, lamp: this.job?.does === 'line' ? [this.lampHas, this.job.hauls ? 1 : 0] : null };
+    f.heard(said, now);
+    v.others.set(Key, { said, at: now });
+    this.gestures(f, said);
+  }
+
+  gestures(f, said) {
+    if (said.on || !this.points || f.pointedAt === this.points.n) return;
+    f.pointedAt = this.points.n;
+    this.over(f, 'pointing the way, standing');
+  }
+
+  over(f, name) {
+    const act = f.figure.folk.act[name];
+    if (act) Object.assign(f.figure, { over: act.i, overTime: 0 });
+  }
+
+  dresses(f) {
+    const { folk } = this.voyage.page.together, look = this.said, build = folk.builds.findIndex((b) => b.name === look.b), was = f.figure;
+    if (build < 0 || folk.plain) return void (this.dress = f.figure.wears);
+    const wears = look.w.map((c) => c);
+    wears[5] = wears[6] = this.band ?? look.w[5];
+    this.dress = wears;
+    f.figure = new Figure(folk, build, wears, { hat: !!look.hat, size: look.z ?? 1, face: look.f ?? null });
+    if (was) for (const k of ['at', 'yaw', 'headYaw', 'headPitch', 'time', 'seat', 'deck', 'reaches']) f.figure[k] = was[k];
+    Object.defineProperty(f, 'mark', { value: Who[this.who].mark, configurable: true });
+  }
+
+  wearsYours() {
+    this.band = Who[this.voyage.page.state.who].look;
+    if (this.made) this.dresses(this.made);
+  }
+}

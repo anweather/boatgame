@@ -1,4 +1,4 @@
-// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)]
+// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), the people with minds (../minds), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)]
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { opened, unzipped } from '../../walk-page/page/town.js';
 import { code, foreign, Ours, Packed, Parts, rules, talk } from './cut.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), alone = join(here, 'out-speed'), Tried = ['the-cay', 'home-village'];
-const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), room = ['..', 'build/tools/web-game'].map((d) => join(here, d, 'room/room.js')).find((f) => existsSync(f));
+const sail = join(here, '../../walk-sail'), from = join(sail, 'out'), page = join(here, 'page'), pictures = join(here, 'pictures'), minds = join(here, '../minds'), room = ['..', 'build/tools/web-game'].map((d) => join(here, d, 'room/room.js')).find((f) => existsSync(f));
 export const print = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 10);
 const text = (folder, f) => readFileSync(join(folder, f), 'utf8'), named = (f, bytes) => f.replace(/(\.\w+)$/, `.${print(bytes)}$1`);
 
@@ -44,12 +44,14 @@ async function data(only) {
   return files;
 }
 
+const castOf = () => `export const Said = ${JSON.stringify({ places: JSON.parse(text(minds, 'places.json')), people: JSON.parse(text(minds, 'standins.json')).people.map(({ sheet, ...p }) => p), story: JSON.parse(text(minds, 'story.json')) })};\n`;
+
 const Named = /(from |import |import\()'\.\/([\w-]+)\.js'|new URL\('(?:\.\/)?([\w-]+)\.js', import\.meta\.url\)/g;
 
 function scripts(first, entry) {
   const texts = new Map(first), seen = (name) => {
     if (texts.has(name)) return;
-    const own = existsSync(join(page, `${name}.js`)), all = text(own ? page : from, `${name}.js`);
+    const mine = [page, minds].find((d) => existsSync(join(d, `${name}.js`))), own = !!mine, all = text(mine ?? from, `${name}.js`);
     texts.set(name, own ? all.replace(/^(\/\/[^\n]*\n)+/, '') : ['sails', 'crew', 'begins', 'rules'].includes(name) ? rules(all) : code(all));
   };
   seen(entry);
@@ -85,7 +87,7 @@ export function soonest(texts, name, met = new Set()) {
 }
 
 function aloneOf(html) {
-  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base)="[^"]*"/g, '').replace(/<(section|form) id="(party|ask|naming)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a) id="first-(name|fast)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
+  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base)="[^"]*"/g, '').replace(/<(section|form) id="(party|ask|naming)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a|p) id="first-(name|fast|minds)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
   return without.replace(/<title>[^<]*<\/title>/, '<title>How fast is this phone?</title>').replace(/<h1>[\s\S]*?<\/h1>/, '<h1>How fast is <br>this phone?</h1>');
 }
 
@@ -112,7 +114,7 @@ export async function make({ quick = false, whole = false, base = '/', speed = f
     return name;
   };
   for (const [f, bytes] of await data(speed ? Tried : undefined)) at[f] = put(f, bytes);
-  const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, how) => real(typeof f === 'string' ? (at[f] ?? f) : f, typeof f === 'string' && at[f] ? { priority: ['people/', 'the-cay/', 'raft', 'crossing', 'begins', 'places'].some((p) => f.startsWith(p) && !f.includes('later')) ? 'high' : 'low', ...how } : how);\n`]], entry), { names, order } = laid(texts);
+  const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, how) => real(typeof f === 'string' ? (at[f] ?? f) : f, typeof f === 'string' && at[f] ? { priority: ['people/', 'the-cay/', 'raft', 'crossing', 'begins', 'places'].some((p) => f.startsWith(p) && !f.includes('later')) ? 'high' : 'low', ...how } : how);\n`], ...(speed ? [] : [['cast', castOf()]])], entry), { names, order } = laid(texts);
   for (const n of order) files.set(names.get(n), texts.get(n));
   for (const f of readdirSync(pictures)) at[f] = put(f, readFileSync(join(pictures, f)));
   const css = (text(from, 'page.css') + text(page, 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\n]*who\.jpg[^\n]*\n/gm, '').replace(/url\(([\w-]+\.jpg)\)/g, (_, f) => `url(${at[f]})`), sheet = put('page.css', css);

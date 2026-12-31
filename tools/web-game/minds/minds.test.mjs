@@ -130,7 +130,7 @@ test('what a page tells is believed in small words alone', () => {
 });
 
 test('no prompt says anything of the far places but that nobody here has reached them', () => {
-  for (const p of world.people.keys()) for (const line of stands(world, p, 'main').join('\n').split('\n').filter((l) => /castle|river|above the clouds/.test(l))) assert.match(line, /hearsay|Nobody here|nobody can sail/);
+  for (const p of world.people.keys()) for (const line of stands(world, p, 'main').join('\n').split('\n').filter((l) => /castle|river|over the clouds/.test(l))) assert.match(line, /hearsay|Nobody here|nobody can sail/);
 });
 
 test('who is spoken to rises, who comes aboard rises further, and a low purse takes all down', () => {

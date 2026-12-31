@@ -1,5 +1,5 @@
 // The scripted mind: rules and written lines alone, no network, the same answer for the same moment. The game is whole with it, and it stands behind every other mind: whatever comes late, wrong or not at all, this answers in its place. No browser, no server.
-import { dealt, mayDo } from './deeds.js';
+import { after, dealt, mayDo } from './deeds.js';
 
 const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut up|dumb|kill (you|yourself)|hate you|ugly)\b/i, Machine = /\b(are|r) (you|u|ya)\b.*\b(bot|robot|ai|a\.i\.|computer|machine|program|real|human|npc|chat ?gpt)\b|\bis this (an? )?(ai|bot|computer)\b/i;
 export const isRude = (text) => Rude.test(text), asksMachine = (text) => Machine.test(text);
@@ -15,7 +15,7 @@ export class Scripted {
   thinks(m) {
     const p = this.world.people.get(m.who), deals = m.deals ?? dealt(m, this.world), can = (deed, thing = '') => deals.some((d) => d.deed === deed && d.with === thing), does = (deed, thing = '', say = '') => (can(deed, thing) ? { deed, with: thing, say } : { deed: say ? 'say' : 'nothing', with: '', say }), n = m.count ?? 0, { lines: l } = p;
     const answer = this.answers(m, p, l, n, can, does);
-    return { ...answer, offers: m.spoken ? this.offers(m, p, can) : [] };
+    return { ...answer, offers: m.spoken ? this.offers(after(m, answer), p) : [] };
   }
 
   shows(want, does, say) {
@@ -76,7 +76,7 @@ export class Scripted {
     if (what === 'asked back') return does('sit', '', l.back);
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? (n % 2 ? l.lifts : l.mast) : '');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', n % 2 ? '' : (l.lifts ?? ''));
-    if (what === 'mast lies') return does('look', 'you', l.laid);
+    if (what === 'mast lies') return can('walk', 'raft') && m.is === 'crew' && !m.comes ? does('walk', 'raft', l.laid) : does('look', 'you', l.laid);
     if (what === 'swims') return does('wait', '');
     if (what === 'pulled') return does('look', 'you', l.pulls);
     if (what === 'aboard') return does('sit', '', picks(l.aboard, n));
@@ -93,7 +93,7 @@ export class Scripted {
     return does('nothing');
   }
 
-  offers(m, p, can) {
+  offers(m, p) {
     const said = new Set(m.topics ?? []), may = mayDo(m, this.world), says = Object.entries(p.offers).filter(([t]) => !said.has(t) && (t !== 'why' || m.want)).map(([t, say]) => ({ do: 'say', with: t, say }));
     const fitting = m.want && this.world.wantOf(p.id, m.want.id), order = (x) => (x.do === 'give' ? 0 : x.do === 'haul' ? 1 : fitting?.kind === 'taken' && x.do === 'come' ? 1 : fitting?.kind === 'company' && x.do === 'sit' ? 1 : x.do === 'row' ? 2 : x.do === 'come' ? 3 : x.do === 'sit' ? 4 : x.do === 'stay' ? 5 : 6), deed = may.filter((x) => x.do !== 'leave').sort((a, b) => order(a) - order(b))[0];
     return [...(says.length ? [says[0]] : []), ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
