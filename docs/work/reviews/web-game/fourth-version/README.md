@@ -12,7 +12,7 @@ No person and no real phone has tried it: everything below was programs.
 | Behind the third hut one can get stuck in a nook | **Much more than one nook.** Of 1,676 walks from all over the village to the mast, its crutches, the dock and Rar, led straight on as a tapped sign leads, 24% never arrived | A led walk that is held up stops, looks for a way round and takes it. Whoever is wedged is eased back a step or two first. Of 884 such walks, turning as a player turns, 15 (1.7%) do not arrive within a minute |
 | The sign for the mast past the picture's edge | It was the one sign that was not kept inside the picture | Looking all round in 48 steps with the mast in hand, it is always shown and always inside |
 
-The way round is `tools/walk-sail/page/wayround.js`, with `wayround.test.mjs`. It holds for a tapped sign ashore, for "to the raft" and for walking up to somebody. It costs nothing while the way is free, and at most some 3 ms a frame while it looks.
+The way round is `tools/walk-sail/page/wayround.js`, with `wayround.test.mjs`. It holds for a tapped sign ashore, for "to the raft", for walking up to somebody, and for Rar's own legs. It costs nothing while the way is free, and at most some 3 ms a frame while it looks.
 
 The scene for two says more than before: that both are still aboard with the mast gone, that she is seen beside the raft at once, and that the tap brings her **aboard** (before, finding the bottom herself counted too).
 
@@ -28,4 +28,3 @@ The scene for two says more than before: that both are still aboard with the mas
 ## What is not right
 
 1. **Whoever walks by hand** into a crack between a hut and its things still has to find the way out alone; in a few spots in my walks no step led out at all. Only a led walk is helped.
-2. Rar's own legs do not use the way round yet.
