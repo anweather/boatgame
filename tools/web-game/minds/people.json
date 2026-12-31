@@ -47,7 +47,7 @@
           "shown": "Over there they hang lights. I want to hang one.",
           "asks": "One lantern on that line. We need four hands.",
           "thanks": "There. Yours and mine. Do not ask whom for.",
-          "after": "Ours hangs over there. I look for it at night."
+          "after": "Ours hangs over there. I shall look for it at night."
         },
         {
           "id": "back",
@@ -119,7 +119,7 @@
         "sea": [
           {"say": "It rocks because fish are used to it."},
           {"if": "from home", "say": "Smoke over the village. They are cooking without us.", "deed": "look home"},
-          {"not": "steers", "say": "You steer well. I say it before I look."},
+          {"if": "you steer", "say": "You steer well. I say it before I look."},
           {"say": "Quiet, was that thunder or did somebody like it?"},
           {"if": "did light", "say": "It hung straight. I looked twice.", "deed": "look caps"},
           {"say": "I had a line for this water. It got wet."}
@@ -333,7 +333,7 @@
           "shown": "The caps are not far. He looks at them a lot.",
           "asks": "Take Rar over there. And bring him in by light.",
           "thanks": [{"if": "night", "say": "It is dark, and here he is. Good. ...It is dark."}, "There you both are. I was only looking at water."],
-          "after": "I slept, that night. Before he sang."
+          "after": "I was not worried. I was counting waves."
         }
       ],
       "topics": {

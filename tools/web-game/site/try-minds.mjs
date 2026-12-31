@@ -543,7 +543,15 @@ async function two() {
   await q.evaluate(() => window.walk.voyage.minds.chooses({ do: 'row', with: 'oar', say: 'You steer.' }));
   holds('the friend may ask him to steer, and he does', await until(p, () => ['steer', 'row'].includes(window.walk.voyage.minds.hand.job?.does), null, 6000) && await until(p, () => window.walk.voyage.minds.steers && window.walk.voyage.dockFar > 40, null, 70000), JSON.stringify(await hisAt(p)));
   holds('and the friend sees him at the oar', await until(q, () => window.walk.voyage.minds.hand.steers && window.walk.voyage.steersman, null, 5000), JSON.stringify(await hisAt(q)));
-  await step('2-ben-steered', q);
+  for (const [o, name] of [[p, 'ann'], [q, 'ben']]) {
+    await o.evaluate(() => {
+      const { voyage: v } = window.walk, at = v.minds.hand.spot, me = v.feet();
+      v.minds.ends();
+      Object.assign(v.page.state, { yaw: Math.atan2(at[0] - me[0], at[2] - me[2]), pitch: -0.2 });
+    });
+    await wait(500);
+    await step(`2-steers-${name}`, o);
+  }
   const far = await q.evaluate(() => window.walk.voyage.dockFar);
   await p.close();
   holds('who took him along closes the page, and he sails on', await until(q, () => window.walk.voyage.minds.hand.mine && window.walk.voyage.minds.hand.on === 'raft', null, 12000) && await until(q, (was) => window.walk.voyage.minds.steers && window.walk.voyage.dockFar > was + 15, far, 40000), JSON.stringify(await hisAt(q)));
@@ -574,6 +582,7 @@ async function again() {
 async function evening() {
   const p = await begins(), t0 = Date.now(), written = [], spokenBy = { rar: 'Rar', zer: 'Zer', kas: 'Kas', niloth: 'Niloth', widow: 'the widow', player: 'I' };
   await p.evaluate(() => {
+    sessionStorage.setItem('asked', '1');
     window.wrote = [];
     let did = '', on = null, key = '', lines = 0, has = '';
     window.writes = setInterval(() => {

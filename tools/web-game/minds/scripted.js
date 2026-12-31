@@ -11,7 +11,7 @@ const Small = [['sorry', /\b(sorry|excuse me|my fault|pardon)\b/i], ['thanks', /
 export function factsOf(m) {
   const out = new Set([`at ${m.place}`, m.hour, `wants ${m.want?.id}`, ...(m.near ?? []).map((t) => `near ${t}`), ...(m.knows ?? []).map((w) => `knows ${w}`), ...(m.granted ?? []).flatMap((g) => [`did ${g}`, `shown ${g}`]), ...(m.done ?? []).map((d) => `did ${d}`)]);
   for (const text of [...(m.said ?? []), ...(m.talk ?? []).map(([, t]) => t), ...(m.met ?? [])]) for (const word of text.toLowerCase().match(/[a-z]+/g) ?? []) out.add(`heard ${word}`);
-  for (const [is, word] of [[m.afloat, 'afloat'], [m.comes, 'comes'], [m.steers, 'steers'], [m.lit > 0, 'lit'], [m.laid > 0, 'laid'], [m.friends > 0, 'friend'], [m.afloat && m.to !== 'home', 'from home'], [m.hinted, `shown ${m.want?.id}`]]) if (is) out.add(word);
+  for (const [is, word] of [[m.afloat, 'afloat'], [m.comes, 'comes'], [m.yours, 'you steer'], [m.steers, 'steers'], [m.lit > 0, 'lit'], [m.laid > 0, 'laid'], [m.friends > 0, 'friend'], [m.afloat && m.to !== 'home', 'from home'], [m.hinted, `shown ${m.want?.id}`]]) if (is) out.add(word);
   return out;
 }
 
