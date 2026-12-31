@@ -98,13 +98,13 @@ Islands far off, not in the table above:
 
 The milliseconds come from the PC's own number for the grass (7.7 ms for 8,729 sums a dot), halved for doubt. The shadow's share is a guess.
 
-| Order | View | 5th build | I expect | If not |
+| Order | View | 5th build, by the PC | I expect | If not |
 |---|---|---|---|---|
 | 1 | `valley-cliff` | not measured so near | the largest gain, 0.5 to 1 ms | the cliff's branches do not pay on a real card |
-| 2 | `valley-mouth`, `-lake`, `-falls` | 132 to 146 | 5 to 20 frames more | read the main thread: the new squares are more draws |
+| 2 | `valley-mouth`, `-lake`, `-falls` | 127 to 148 | 5 to 20 frames more | read the main thread: the new squares are more draws |
 | 3 | `village-back` | not measured apart | 1 to 3 frames more | |
-| 4 | `village` | some 133 | the same, 0 to 3 more | something in the sixth that no count shows |
-| 5 | market, hall, bay | 122 to 160 | the same | the same |
+| 4 | `village` | 136 | the same, 0 to 3 more | something in the sixth that no count shows |
+| 5 | market, hall, bay | 121 to 159 | the same | the same |
 
 `SW` is the switches of start file 1. Build first.
 
@@ -113,6 +113,7 @@ node tools/measure/land/home-try.mjs tools/measure/land/tries/sixth-build.isle.t
 node tools/measure/land/home-try.mjs tools/measure/land/tries/four-slow-castle.isle.txt out/castle -- SW
 ```
 
+- **Wait three minutes after the start before any number is read.** The PC found the fifth build at 56 to 81 frames in that time.
 - Read the `FPS` lines and the three ms at each line's end. For a before, add `--build <the Boat.exe>` ahead of `--`.
 - **I could not try the valley's four places without the game.** If one stands in a rock, move it in the file.
 - **By eye in the valley:** walk along the river and look for gaps in the ground every 64 m, a shadow that stops at a straight line, or ground that vanishes at the picture's edge.
