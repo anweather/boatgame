@@ -13,6 +13,7 @@ public sealed class MovePlayer
     }
 
     readonly List<Playing> on = new();
+    readonly Stack<Playing> spare = new();
     readonly MoveNow one = new();
 
     public MoveNow Now { get; } = new();
@@ -29,12 +30,21 @@ public sealed class MovePlayer
 
     public void Play(PersonMove move, float fade = 0.35f, float from = 0f, float pace = 1f, float late = 0f)
     {
-        if (move != null) on.Add(new Playing { move = move, fade = on.Count == 0 ? 0f : fade, from = from, pace = pace, since = late });
+        if (move == null) return;
+        var next = spare.Count > 0 ? spare.Pop() : new Playing();
+        (next.move, next.fade, next.from, next.pace, next.since) = (move, on.Count == 0 ? 0f : fade, from, pace, late);
+        on.Add(next);
+    }
+
+    void Ended(int first)
+    {
+        for (int i = 0; i < first; i++) spare.Push(on[i]);
+        on.RemoveRange(0, first);
     }
 
     public void Only(PersonMove move, float at)
     {
-        on.Clear();
+        Ended(on.Count);
         Play(move, 0f, at);
         Step(0f);
     }
@@ -45,7 +55,7 @@ public sealed class MovePlayer
         for (int i = on.Count - 1; i > 0; i--)
             if (In(on[i]) >= 1f)
             {
-                on.RemoveRange(0, i);
+                Ended(i);
                 break;
             }
         for (int i = 0; i < on.Count; i++)

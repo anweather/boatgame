@@ -43,6 +43,18 @@ public class NearIsleMadeTests
     }
 
     [Test]
+    public void ItKeepsWhatIsDrawnAndNotWhatItWasMadeFrom()
+    {
+        Assert.IsTrue(made.town.shapes.All(l => l.Count == 0 && l.Capacity == 0), "the shapes its levels were laid from");
+        foreach (var k in made.town.groups.Concat(made.town.wider).SelectMany(g => g.levels.Append(g.alone)).Append(made.town.block).SelectMany(l => l))
+        {
+            Assert.Greater(k.Triangles, 0);
+            Assert.LessOrEqual(k.vertices.Capacity, k.vertices.Count * 10 / 9 + 1);
+            Assert.LessOrEqual(k.triangles.Capacity, k.triangles.Count * 10 / 9 + 1);
+        }
+    }
+
+    [Test]
     public void WhatIsSeenFromAfarIsReadFromItsFileAndIsTheSame()
     {
         var (folder, shipped) = (RockKept.Folder, RockKept.Shipped);

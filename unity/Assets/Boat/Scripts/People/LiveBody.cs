@@ -46,9 +46,11 @@ public sealed class LiveBody
 
     PersonAct Welcome(PersonAct a) => a.posture switch { Posture.Seat => PersonActs.Of("greeting, on a seat"), Posture.Floor => PersonActs.Of("greeting, on the ground"), Posture.Stand => PersonActs.Of("greeting, standing"), _ => null };
 
+    static readonly int[] bending = { PersonBones.Spine, PersonBones.Chest };
+
     void Bend(Vector2 by)
     {
-        foreach (int b in new[] { PersonBones.Spine, PersonBones.Chest }) pose.Turn(b, PersonTurns.About(Vector3.right, by.x * 0.5f) * PersonTurns.About(Vector3.forward, by.y * 0.5f));
+        foreach (int b in bending) pose.Turn(b, PersonTurns.About(Vector3.right, by.x * 0.5f) * PersonTurns.About(Vector3.forward, by.y * 0.5f));
         pose.Solve();
     }
 

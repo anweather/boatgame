@@ -33,6 +33,7 @@ public static class SheetEdgesSaid
                 var sheets = Sheets(land);
                 Console.WriteLine($"the valley's sheets: {sheets.Sum(p => p.tris.Count) / 3} triangles, laid in {best:0} ms");
                 said.Add(Line("valley", sheets, false));
+                Through(land, sheets);
             }
             else
             {
@@ -46,6 +47,8 @@ public static class SheetEdgesSaid
                 });
             }
             Console.WriteLine($"{world}: {said.Count} with water, {said.Count(s => s.mouth > 0f)} with a cut edge at a mouth or on sand, {said.Sum(s => s.mouth):0} m of it, {said.Sum(s => s.rest):0} m elsewhere; {clock.Elapsed.TotalSeconds:0} s");
+            Console.WriteLine($"  dry sand through the sheet in {through} of {asked} triangles on sand, at {withDry} rivers");
+            (through, asked, withDry) = (0, 0, 0);
             foreach (var s in said.OrderByDescending(s => s.mouth).Take(where ? 12 : 4)) Console.WriteLine("  " + s.line + (where ? "\n" + string.Join("\n", s.at.OrderByDescending(e => e.shown).Take(8).Select(e => $"      {e.Middle.x:0.0},{e.Middle.z:0.0} at {e.Middle.y:0.00}: shown {e.shown:0.00}, deep {e.deep:0.00}, sand {e.sand:0.0}")) : ""));
         }
         return 0;
@@ -61,10 +64,25 @@ public static class SheetEdgesSaid
         var maker = new MadeGround(shape, half, step);
         string name = $"{seed} {p.key} {p.recipe.biome.id}";
         var river = IslandRivers.Of(shape, sites, maker);
-        if (river != null) to.Add(Line(name + " river", Sheets(river.land), false));
+        if (river != null)
+        {
+            var sheets = Sheets(river.land);
+            to.Add(Line(name + " river", sheets, false));
+            Through(river.land, sheets);
+        }
         var brook = IslandBrooks.Of(shape, river != null ? river : maker, maker, n, step, half, null, null);
         if (brook != null) to.Add(Line(name + " brook", BrookWater.Of(brook.land), true));
         return to;
+    }
+
+    static int through, asked, withDry;
+
+    static void Through(RiverLand land, List<RiverWater.Piece> sheets)
+    {
+        var (dry, of) = SheetEdges.Through(land, sheets);
+        System.Threading.Interlocked.Add(ref through, dry);
+        System.Threading.Interlocked.Add(ref asked, of);
+        if (dry > 0) System.Threading.Interlocked.Increment(ref withDry);
     }
 
     static (float, float, string, List<SheetEdges.Edge>) Line(string name, List<RiverWater.Piece> pieces, bool brook)

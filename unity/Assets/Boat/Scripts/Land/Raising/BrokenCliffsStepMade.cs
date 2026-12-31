@@ -81,7 +81,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static System.Func<int, int, bool> Hole(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.rock == null && RockHanded.Of(island.plan) is { } brought) (g.rock, g.look) = (brought.rock(island.heights, island.n, island.step, island.plan.half), brought.look);
+        if (g.rock == null && RockHanded.Of(island.plan) is { } brought) (g.rock, g.look, g.gorgeLook) = (brought.rock(island.heights, island.n, island.step, island.plan.half), brought.look, brought.look);
         if (g.rock == null && GorgeSwitch.On && GorgeHanded.Of(island.plan, island.worldSeed) is { } gorge)
         {
             g.rock = new GorgeRock(gorge, island.heights, island.n, island.step, island.plan.half);
@@ -209,17 +209,24 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         if (island.Of<Made>().rock is not { } rock) return null;
         int q = island.n - 1;
-        float step = island.step, half = island.plan.half;
         var bare = island.Of<Made>().noGrass ??= new bool[q * q];
+        if (!island.Of<Made>().read) FindBare(rock, bare, q, island.step, island.plan.half);
+        return BareAt(bare, q);
+    }
+
+    static System.Func<int, int, bool> BareAt(bool[] bare, int q) => (i, j) => bare[j * q + i];
+
+    static void FindBare(IBrokenRock rock, bool[] bare, int q, float step, float half)
+    {
         int wide = 2 * q + 1;
-        var known = island.Of<Made>().read ? null : new byte[wide * wide];
+        var known = new byte[wide * wide];
         bool Changed(int a, int b)
         {
             ref byte here = ref known[b * wide + a];
             if (here == 0) here = rock.Changed(a * 0.5f * step - half, b * 0.5f * step - half) ? (byte)2 : (byte)1;
             return here == 2;
         }
-        if (known != null) LowWork.For(0, q, j =>
+        LowWork.For(0, q, j =>
         {
             for (int i = 0; i < q; i++)
             {
@@ -229,7 +236,6 @@ public sealed partial class BrokenCliffsStep : RaisingStep
                 bare[j * q + i] = any;
             }
         });
-        return (i, j) => bare[j * q + i];
     }
 
     public static void Seat(RaisedIsland island, PlantsStep.Made plants)

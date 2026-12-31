@@ -63,6 +63,8 @@ public sealed class FineGround
 
     public bool Any => cells.Count > 0;
 
+    public void LetEarthGo() => earth = worked = null;
+
     public int Every(int cell) => wider.TryGetValue(cell, out int every) ? every : 1;
 
     void Take(int cell, int every)

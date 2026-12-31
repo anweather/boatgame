@@ -54,6 +54,7 @@ public sealed partial class Colony
     }
 
     public const int MostKnown = 64;
+    public const float FarBehind = 15000f, WidestHalf = 3000f;
 
     static readonly Dictionary<(int, float, float), List<Colony>> known = new();
     static readonly List<(int, float, float)> asked = new();
@@ -63,6 +64,18 @@ public sealed partial class Colony
         get
         {
             lock (known) return known.Count;
+        }
+    }
+
+    static void LetFarBehindGo(Vector2 from, float asks)
+    {
+        float past = Mathf.Max(FarBehind, asks + WidestHalf);
+        lock (known)
+        {
+            if (asked.RemoveAll(key => World.Distance(new Vector2(key.Item2, key.Item3), from) > past) == 0) return;
+            var near = new HashSet<(int, float, float)>(asked);
+            foreach (var key in new List<(int, float, float)>(known.Keys))
+                if (!near.Contains(key)) known.Remove(key);
         }
     }
 
@@ -157,6 +170,7 @@ public sealed partial class Colony
         into.Clear();
         float furthest = 0f;
         foreach (var kind in BirdKind.All) furthest = Mathf.Max(furthest, kind.range);
+        LetFarBehindGo(xz, range + furthest);
         IslandPlan.Near(worldSeed, xz, range + furthest, islands);
         foreach (var island in islands)
         {

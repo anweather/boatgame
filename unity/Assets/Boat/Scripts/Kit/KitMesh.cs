@@ -24,6 +24,14 @@ public class KitMesh
 
         public int Triangles => triangles.Count / 3;
 
+        public void TrimExcess()
+        {
+            vertices.TrimExcess();
+            normals.TrimExcess();
+            uvs.TrimExcess();
+            triangles.TrimExcess();
+        }
+
         public bool Painted => uvs.Count > 0;
 
         public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;

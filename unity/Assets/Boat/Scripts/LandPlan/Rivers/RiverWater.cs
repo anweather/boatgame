@@ -202,7 +202,12 @@ public sealed class RiverWater
             return high - low < 0.2f;
         }
 
-        void Lay(int i, int j, int every) => Quad(piece, Corner(i, j), Corner(i + every, j), Corner(i, j + every), Corner(i + every, j + every));
+        void Lay(int i, int j, int every)
+        {
+            int a = Corner(i, j), b = Corner(i + every, j), c = Corner(i, j + every), d = Corner(i + every, j + every);
+            bool level = Mathf.Abs(At(i, j).ground - At(i + every, j + every).ground) < Mathf.Abs(At(i + every, j).ground - At(i, j + every).ground);
+            piece.tris.AddRange(level ? new[] { a, c, d, a, d, b } : new[] { a, c, b, b, c, d });
+        }
 
         bool Churns(int i, int j, int every)
         {

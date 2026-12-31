@@ -35,12 +35,18 @@ public sealed class CliffsLater
         var all = CliffsLaterKept.Read(print, keys);
         bool read = all != null;
         for (int k = 0; read && k < all.Length; k++) Volatile.Write(ref made[k], all[k]);
-        (rock as ILooksAgain)?.LookAgain();
-        if (!read)
+        var world = IslandWorld.Current;
+        world.MakingBegins();
+        try
         {
-            all = new BrokenCliffsStep.Handed[keys.Count];
-            LowWork.For(0, keys.Count, k => Make(k, all));
+            (rock as ILooksAgain)?.LookAgain();
+            if (!read)
+            {
+                all = new BrokenCliffsStep.Handed[keys.Count];
+                LowWork.For(0, keys.Count, k => Make(k, all));
+            }
         }
+        finally { world.MakingEnds(); }
         Afterwards?.Invoke();
         Afterwards = null;
         if (!read && !stopped) CliffsLaterKept.Keep(print, all);
