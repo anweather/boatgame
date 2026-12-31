@@ -199,6 +199,55 @@ public sealed class RockMassesTests
         });
     }
 
+    [TestCase(Birds)]
+    [TestCase(Pines)]
+    public void StoneLaidWhereRockHadFallenStays(string which)
+    {
+        var of = Laid(Isle(which).isle, true);
+        of.LookAgain();
+        var told = of.Worked();
+        var laid = new WedgedStones(told.wedged, told.wedges);
+        var heaps = new ChokedClefts(told.choked, told.chokes);
+        var hold = of.Hold(1f);
+        var seen = new BrokenCliffs.Seen();
+        int asked = 0, gone = 0;
+        void Ask(int x, int y, int z)
+        {
+            asked++;
+            if ((CliffHold.Column(hold.Rock(x >> 5, y >> 5, z >> 5, seen), (z & 31) * CliffHold.Side + (x & 31)) >> (y & 31) & 1u) == 0u) gone++;
+        }
+        for (int k = 0; 2 * k < told.wedged.Length; k++)
+            for (int y = Mathf.CeilToInt(told.wedges[2 * k]); y < told.wedges[2 * k + 1]; y++)
+                if (y < of.Drawn(told.wedged[2 * k], told.wedged[2 * k + 1]) && laid.Holds(told.wedged[2 * k], y, told.wedged[2 * k + 1])) Ask(told.wedged[2 * k], y, told.wedged[2 * k + 1]);
+        for (int k = 0; k < told.chokes.Length; k++)
+        {
+            int x = told.choked[2 * k], z = told.choked[2 * k + 1];
+            if (heaps.At(x, z) > ChokedClefts.None && told.chokes[k] < of.Ground(x, z)) Ask(x, Mathf.FloorToInt(told.chokes[k] - 0.6f), z);
+        }
+        TestContext.Out.WriteLine($"{which}: {asked} cubes of laid stone, {gone} gone");
+        Assert.That(asked, Is.GreaterThan(100));
+        Assert.That(gone, Is.Zero);
+    }
+
+    [Test]
+    public void TheSandstoneHasCavesAtTheSeaAndTheOthersNone()
+    {
+        foreach (var page in LayerPage.InMasses)
+        {
+            var masses = Of(page.name).masses;
+            float open = 0f, deepest = 0f;
+            foreach (var p in Places())
+            {
+                float here = masses.CaveOpen(p.x, p.z);
+                open += here > 0.3f ? 1f / 6000f : 0f;
+                deepest = Mathf.Max(deepest, masses.Cave(here, 0f));
+                Assert.That(masses.Cave(here, 20f), Is.Zero);
+            }
+            Assert.That(open, page.rock == "sandstone" ? Is.InRange(0.1f, 0.5f) : Is.Zero, page.name);
+            Assert.That(deepest, page.rock == "sandstone" ? Is.GreaterThan(5f) : Is.Zero, page.name);
+        }
+    }
+
     [TestCase(Cone)]
     [TestCase(Birds)]
     [TestCase(Pines)]

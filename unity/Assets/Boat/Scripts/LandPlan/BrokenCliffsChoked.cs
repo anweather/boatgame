@@ -51,7 +51,7 @@ public sealed partial class BrokenCliffs
         }
     }
 
-    const float SurelyJumps = 0.7f, SurelyFits = 2.5f;
+    const float SurelyJumps = 0.7f, SurelyJumpsLeaning = 0.4f, SurelyFits = 2.5f;
     const int DoubtLeast = 3;
 
     void ChokeClefts()
@@ -76,13 +76,14 @@ public sealed partial class BrokenCliffs
         var hollows = tiles.Choked();
         int x0 = tiles.x * CubeTiles.Side, z0 = tiles.z * CubeTiles.Side;
         Kept(hollows, hold, x0, z0, tiles.wide, tiles.deep);
-        doubted = () => Doubts(hollows, x0, z0, tiles.wide);
+        bool leaning = layers?.masses != null;
+        doubted = () => Doubts(hollows, x0, z0, tiles.wide, leaning);
     }
 
-    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across)
+    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across, bool leaning)
     {
         var looks = new List<Look>();
-        foreach (var (c, wide, deep) in hollows.Doubts(SurelyJumps, SurelyFits, DoubtLeast))
+        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast))
         {
             var lo = new Vector2(x0 + c % across, z0 + c / across);
             looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));
@@ -103,6 +104,7 @@ public sealed partial class BrokenCliffs
                 if (layers?.masses != null && Hollowed(hold, x0 + i, Mathf.FloorToInt(h), z0 + j, seen)) continue;
                 if (!said.TryGetValue(o, out float had) || had < h) said[o] = h;
             }
+        if (layers?.masses != null) LetPillarsGo(said, hold, x0, z0, wide, seen);
         if (said.Count == 0) return;
         var at = new int[2 * said.Count];
         var high = new float[said.Count];
@@ -112,6 +114,36 @@ public sealed partial class BrokenCliffs
         var changed = new HashSet<(int x, int z)>();
         for (int c = 0; c < high.Length; c++) changed.Add((at[2 * c] >> 5, at[2 * c + 1] >> 5));
         Changed(changed);
+    }
+
+    const int OpenSides = 2, OpenHigh = 2, PillarRounds = 12;
+
+    static void LetPillarsGo(SortedDictionary<int, float> said, CliffHold hold, int x0, int z0, int wide, Seen seen)
+    {
+        for (int round = 0; round < PillarRounds; round++)
+        {
+            var stands = new List<int>();
+            foreach (var (c, h) in said)
+                if (Bared(said, hold, c, h, x0, z0, wide, seen) > OpenHigh) stands.Add(c);
+            foreach (int c in stands) said.Remove(c);
+            if (stands.Count == 0) return;
+        }
+    }
+
+    static int Bared(SortedDictionary<int, float> said, CliffHold hold, int c, float h, int x0, int z0, int wide, Seen seen)
+    {
+        int x = x0 + c % wide, z = z0 + c / wide, bared = 0;
+        for (int y = Mathf.FloorToInt(h) - 1; y > h - 4 * ShelvesUnder && !InCubes(hold, x, y, z, seen); y--)
+        {
+            int open = 0;
+            for (int d = 0; d < 4; d++)
+            {
+                int i = d == 0 ? 1 : d == 1 ? -1 : 0, j = d == 2 ? 1 : d == 3 ? -1 : 0;
+                if (!InCubes(hold, x + i, y, z + j, seen) && !(said.TryGetValue(c + j * wide + i, out float beside) && beside > y)) open++;
+            }
+            if (open >= OpenSides) bared++;
+        }
+        return bared;
     }
 
     const int ShelvesUnder = 14;

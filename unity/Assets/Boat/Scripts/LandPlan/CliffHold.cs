@@ -297,11 +297,21 @@ public sealed partial class CliffHold
     uint NotPropped(uint lets, int gx, int gy, int gz)
     {
         float px = gx * cell, pz = gz * cell;
+        lets = NotLaidSince(lets, px, gy, pz);
+        if (lets == 0u) return lets;
         var spares = of.Spare(px, pz);
         if (!spares.Any) return lets;
         float ground = of.Drawn(px, pz);
         for (int k = 0; k < Side; k++)
             if ((lets >> k & 1u) != 0u && spares.Propped(ground, (gy + k) * cell)) lets &= ~(1u << k);
+        return lets;
+    }
+
+    uint NotLaidSince(uint lets, float x, int gy, float z)
+    {
+        if (!of.StonesLaid(x, z, out float under)) return lets;
+        for (int k = 0; k < Side; k++)
+            if ((lets >> k & 1u) != 0u && ((gy + k) * cell < under || of.Wedged(x, (gy + k) * cell, z))) lets &= ~(1u << k);
         return lets;
     }
 

@@ -222,7 +222,7 @@ public sealed partial class BrokenCliffs
         scars = new FreshScars(seed, layers is { Unlike: true } ? new List<FreshScars.Place>() : ScarPlaces(), OnTheFace);
         foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
         var near = Feet();
-        crest = new RareGrid(Crests(near), 0f);
+        crest = new RareGrid(layers?.masses != null ? NoLoneSpires(Crests(near)) : Crests(near), 0f);
         if (page != null && page.GrowsItsOwn) brow = new RareGrid(near, 99f);
         foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
@@ -888,6 +888,26 @@ public sealed partial class BrokenCliffs
                 if (near[k] > 1.5f || heights[k] < 2f) continue;
                 tops[k] = Mathf.Clamp01((Falls(k, wide) - 1.5f) / 5f) + Mathf.Clamp01((Falls(k, thin) - 1.5f) / 2.5f);
             }
+        return tops;
+    }
+
+    const int ThinnedTimes = 3;
+
+    float[] NoLoneSpires(float[] tops)
+    {
+        for (int pass = 0; pass < ThinnedTimes; pass++)
+        {
+            var before = (float[])tops.Clone();
+            for (int j = 1; j < n - 1; j++)
+                for (int i = 1; i < n - 1; i++)
+                {
+                    int k = j * n + i;
+                    if (before[k] <= 0f) continue;
+                    float beside = -before[k];
+                    for (int c = 0; c < 9; c++) beside += before[k + (c / 3 - 1) * n + c % 3 - 1];
+                    tops[k] = Mathf.Min(before[k], 0.5f * beside);
+                }
+        }
         return tops;
     }
 

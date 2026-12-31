@@ -20,7 +20,7 @@ public sealed class RockWorked
 
 public static class RockKept
 {
-    public const int Version = 7;
+    public const int Version = 8;
     public const long MostBytes = 200L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;

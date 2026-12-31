@@ -7,7 +7,7 @@ using UnityEngine;
 
 public sealed class GorgeLaid
 {
-    public static bool Dark;
+    public static bool Dark, Again;
 
     readonly string folder;
     readonly RaisedIsland island;
@@ -39,7 +39,12 @@ public sealed class GorgeLaid
 
     public bool Any => rock != null;
 
-    public static GorgeLaid Of(string folder, RaisedIsland island) => island.Of<BrokenCliffsStep.Made>().rock is { } rock ? new GorgeLaid(folder, island, rock) : null;
+    public static GorgeLaid Of(string folder, RaisedIsland island)
+    {
+        if (island.Of<BrokenCliffsStep.Made>().rock is not { } rock) return null;
+        if (Again) (rock as ILooksAgain)?.LookAgain();
+        return new GorgeLaid(folder, island, rock);
+    }
 
     public string Globals()
     {

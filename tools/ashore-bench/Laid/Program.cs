@@ -218,6 +218,7 @@ public static class Program
         PlaceScene.River = args.Contains("--river");
         PlaceScene.Worn = args.Contains("--worn");
         GorgeLaid.Dark = args.Contains("--dark");
+        GorgeLaid.Again = args.Contains("--again");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
