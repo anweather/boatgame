@@ -1,4 +1,4 @@
-// The ground as it is drawn has no corner on another triangle's edge (#1804): such a corner fits in the island's own metres and gapes in rows of black dots a hundred kilometres from the world's middle, where places are rounded. The fine skin, a cave mouth's patch and the far ground are each joined with the grid round them, and every edge must have two sides but at the grid's rim and round a hole that is meant.
+// The ground as it is drawn has no corner on another triangle's edge (#1804): such a corner fits in the island's own metres and gapes in rows of black dots a hundred kilometres from the world's middle, where places are rounded. The fine skin, a cave mouth's patch and the far ground are each joined with the grid round them, and every edge must have two sides but at the grid's rim and round a hole that is meant. The last two are banks of a stream, whose squares are split along the bank and not all one way: there the outline once left holes one fell through (671).
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -50,10 +50,12 @@ public class GroundWithoutGapsTests
         new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 5f, 31f, true, 2) },
         new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 24f, 31f, true, 2), new FineArea(Centre + new Vector2(9f, -3f), 12f, 8f, 70f, true) },
         new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 24f, 31f, true, 8), new FineArea(Centre + new Vector2(9f, -3f), 12f, 8f, 70f, true), new FineArea(Centre + new Vector2(-20f, 3f), 12f, 8f, 70f, true, 2) },
+        new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 9f, 31f, false, 1, true) },
+        new[] { new FineArea(Centre + new Vector2(5f, -7f), 60f, 24f, 31f, true, 2), new FineArea(Centre + new Vector2(9f, -3f), 40f, 6f, 70f, false, 1, true) },
     };
 
     [Test]
-    public void TheFineSkinAndTheGridShareEveryCornerWhereTheyMeet([Values(0, 1, 2, 3)] int laid)
+    public void TheFineSkinAndTheGridShareEveryCornerWhereTheyMeet([Values(0, 1, 2, 3, 4, 5)] int laid)
     {
         var heights = Heights();
         var skin = Skin(heights, Laid[laid]);
@@ -62,7 +64,7 @@ public class GroundWithoutGapsTests
     }
 
     [Test]
-    public void TheSkinCoversItsSquaresOnceAndNoFaceOfItIsTurnedOver([Values(0, 1, 2, 3)] int laid)
+    public void TheSkinCoversItsSquaresOnceAndNoFaceOfItIsTurnedOver([Values(0, 1, 2, 3, 4, 5)] int laid)
     {
         var skin = Skin(Heights(), Laid[laid]);
         double covered = 0.0;
