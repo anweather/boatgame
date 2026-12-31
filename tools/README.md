@@ -19,6 +19,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |
 | `castle-bench/` | the island with the Japanese castle by the game's own shaders without Unity (#1823), at the page's places and any hour: `castle-bench/README.md` |
 | `great-fall-page/` | the great fall one can walk behind, one file (634): `make.mjs`, `look.mjs` (pictures) |
+| `dam-page/` | the island with a dam and the lake behind it to walk in, one file (701): `make.mjs`, `look.mjs` (pictures), `windows.mjs`, its test |
 | `castle-page/` | the island with the Japanese castle to walk in, one file (#1823): `make.mjs`, `look.mjs` (pictures), `windows.mjs`, its test |
 | `last-boat-page/` | the page to try the last boat's rule on (`docs/work/reviews/the-last-boat/play.html`), one file: `make.mjs`, its test |
 | `cave-page/` | the test ground of a body in a cave, a page of its own on the branch `pages/body`: its rock, what a hand can hold there, and the game's rules of it (`docs/design/studies/a-body-in-a-cave/README.md`) |

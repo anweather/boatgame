@@ -25,6 +25,23 @@ public sealed class DamDrowned
         Round();
         Gardens();
         Dying();
+        Kerbs(land.ways[3], land.ways[4]);
+        Kerbs(land.ways[4], land.ways[3]);
+    }
+
+    void Kerbs(DamWay way, DamWay other)
+    {
+        for (int k = 1; k + 1 < way.at.Length; k++)
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if (U(0f, 1f) < 0.10f) continue;
+                Vector3 p = way.at[k], d = way.at[k + 1] - way.at[k - 1];
+                var at = new Vector2(p.x, p.z) + new Vector2(-d.z, d.x).normalized * (side * (way.half + 0.12f + U(-0.08f, 0.08f)));
+                if (other.From(at, out _) < other.half + 0.3f) continue;
+                float half = U(0.32f, 0.5f), high = U(0.02f, 0.15f);
+                houses.Frame(new Vector3(at.x, land.Height(at), at.y), Mathf.Atan2(d.z, d.x) * Mathf.Rad2Deg + U(-7f, 7f));
+                houses.Box(-half, half, -0.7f, high, -0.2f, U(0.14f, 0.26f), CastleIsleStuff.Block, Silted * U(0.7f, 1f), Sides.Lid, false);
+            }
     }
 
     float Low(Vector2 p, float r)
@@ -56,27 +73,36 @@ public sealed class DamDrowned
         if (wide > 5f) Jar(-door * (d - 0.8f), -w + 1.65f, U(0.6f, 0.9f));
         houses.Box(w - 1.7f, w - 0.65f, 0f, 0.38f, -0.7f, 0.7f, CastleIsleStuff.Block, c * 0.8f);
         if (!roofed) return;
-        float rise = deep * 0.42f, over = 0.28f;
+        Roof(w, d, high, deep * 0.42f, c);
+    }
+
+    void Roof(float w, float d, float high, float rise, Color c)
+    {
+        const int Rows = 4;
         for (int side = -1; side <= 1; side += 2)
         {
-            const int Rows = 4;
-            for (int r = 0; r < Rows; r++)
-                for (float at = -w - over; at < w + over - 0.05f;)
-                {
-                    float run = Mathf.Min(U(0.5f, 1.05f), w + over - at), t0 = r / (float)Rows, t1 = Mathf.Min(1f, (r + 1.3f) / Rows), z0 = side * Mathf.Lerp(d + over, 0f, t0), z1 = side * Mathf.Lerp(d + over, 0f, t1), y0 = high - 0.1f + (rise + 0.1f) * t0 + 0.09f, y1 = high - 0.1f + (rise + 0.1f) * t1 + 0.03f;
-                    if (U(0f, 1f) > 0.07f || r == 0)
-                    {
-                        var own = Slab * U(0.78f, 1.2f);
-                        Vector3 a = V(at + 0.012f, y0, z0), b = V(at + run - 0.012f, y0, z0), e = V(at + run - 0.012f, y1, z1), f = V(at + 0.012f, y1, z1), down = V(0f, -0.08f, 0f);
-                        houses.Quad(a, b, e, f, CastleIsleStuff.Block, own, V(0f, 1f, side * 0.6f));
-                        houses.Quad(a, b, b + down, a + down, CastleIsleStuff.Block, own * 0.6f, V(0f, 0f, side));
-                        houses.Quad(a + down, b + down, e + down, f + down, CastleIsleStuff.Block, own * 0.35f, V(0f, -1f, -side * 0.6f));
-                    }
-                    at += run;
-                }
+            for (int r = 0; r < Rows; r++) Row(w + 0.28f, d + 0.28f, high - 0.1f, rise + 0.1f, side, r / (float)Rows, Mathf.Min(1f, (r + 1.3f) / Rows));
             foreach (float x1 in new[] { -w + 0.01f, w - 0.01f }) houses.Triangle(V(x1, high, side * d), V(x1, high, 0f), V(x1, high + rise - 0.06f, 0f), CastleIsleStuff.Field, c * 0.95f, V(x1, 0f, 0f));
         }
         for (int k = 0; k < 4; k++) houses.Solid(-w, w, high + rise * k / 4f - 0.1f, high + rise * (k + 1f) / 4f, -d * (1f - k / 4f), d * (1f - k / 4f));
+    }
+
+    void Row(float w, float d, float high, float rise, int side, float t0, float t1)
+    {
+        float z0 = side * Mathf.Lerp(d, 0f, t0), z1 = side * Mathf.Lerp(d, 0f, t1), y0 = high + rise * t0 + 0.09f, y1 = high + rise * t1 + 0.03f;
+        for (float at = -w; at < w - 0.05f;)
+        {
+            float run = Mathf.Min(U(0.5f, 1.05f), w - at);
+            if (U(0f, 1f) > 0.07f || t0 == 0f)
+            {
+                var own = Slab * U(0.78f, 1.2f);
+                Vector3 a = V(at + 0.012f, y0, z0), b = V(at + run - 0.012f, y0, z0), e = V(at + run - 0.012f, y1, z1), f = V(at + 0.012f, y1, z1), down = V(0f, -0.08f, 0f);
+                houses.Quad(a, b, e, f, CastleIsleStuff.Block, own, V(0f, 1f, side * 0.6f));
+                houses.Quad(a, b, b + down, a + down, CastleIsleStuff.Block, own * 0.6f, V(0f, 0f, side));
+                houses.Quad(a + down, b + down, e + down, f + down, CastleIsleStuff.Block, own * 0.35f, V(0f, -1f, -side * 0.6f));
+            }
+            at += run;
+        }
     }
 
     void Jar(float z, float x, float tall)
@@ -189,15 +215,15 @@ public sealed class DamDrowned
             round[k] = thick * (1f - 0.80f * t) * (k == 0 ? 1.5f : 1f);
         }
         var c = Dead * U(0.72f, 1.05f);
-        trees.Tube(line, round, 7, CastleIsleStuff.Wood, c, true);
+        trees.Tube(line, round, 6, CastleIsleStuff.Wood, c, true);
         int boughs = (int)U(4f, 10f);
         for (int b = 0; b < boughs; b++)
         {
             float t = U(0.32f, 0.95f), a = b * 2.4f + U(-0.5f, 0.5f), far = high * U(0.10f, 0.30f) * (1.15f - 0.75f * t);
             Vector3 from = CastlePlant.On(line, t), mid = from + CastlePlant.Round(a) * (far * 0.55f) + V(0f, far * U(0.05f, 0.4f), 0f), tip = from + CastlePlant.Round(a + U(-0.4f, 0.4f)) * far + V(0f, far * U(0.2f, 0.9f), 0f);
             float r = thick * (1f - 0.8f * t) * 0.6f;
-            trees.Tube(new[] { from, mid, tip }, new[] { r, r * 0.6f, 0.012f }, 5, CastleIsleStuff.Wood, c * U(0.85f, 1.05f));
-            if (far > 1f) trees.Tube(new[] { mid, mid + CastlePlant.Round(a + 1.1f) * (far * 0.4f) + V(0f, far * 0.3f, 0f) }, new[] { r * 0.5f, 0.01f }, 4, CastleIsleStuff.Wood, c * 0.95f);
+            trees.Tube(new[] { from, mid, tip }, new[] { r, r * 0.6f, 0.012f }, 4, CastleIsleStuff.Wood, c * U(0.85f, 1.05f));
+            if (far > 1f) trees.Tube(new[] { mid, mid + CastlePlant.Round(a + 1.1f) * (far * 0.4f) + V(0f, far * 0.3f, 0f) }, new[] { r * 0.5f, 0.01f }, 3, CastleIsleStuff.Wood, c * 0.95f);
         }
         trees.Solid(-thick, thick, 0f, high * 0.8f, -thick, thick);
     }

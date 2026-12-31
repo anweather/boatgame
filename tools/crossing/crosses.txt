@@ -506,6 +506,7 @@ Crossing/Way/WayTools.cs
 DamIsle/DamBelow.cs
 DamIsle/DamBoats.cs
 DamIsle/DamBody.cs
+DamIsle/DamCrags.cs
 DamIsle/DamDrowned.cs
 DamIsle/DamGatehouse.cs
 DamIsle/DamIsle.cs
@@ -1278,6 +1279,7 @@ IslandMaker/CloudPeak/CloudPeakWay.cs
 IslandMaker/CloudPeak/LampRounds.cs
 IslandMaker/CloudPeak/PeakPitches.cs
 IslandMaker/CloudPeak/WayUpAir.cs
+IslandMaker/Dam/DamPlaces.cs
 IslandMaker/DinosaurSwitch.cs
 IslandMaker/EarthRuns.cs
 IslandMaker/Earthwork.cs

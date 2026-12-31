@@ -58,34 +58,36 @@ public sealed class DamWall
     void Face()
     {
         float y = 2.4f;
-        for (int course = 0; y < DamSite.CrestHigh - 0.45f; course++)
+        while (y < DamSite.CrestHigh - 0.45f)
         {
-            float tall = Mathf.Min(U(0.82f, 1.32f), DamSite.CrestHigh - 0.35f - y);
+            float tall = Mathf.Min(U(0.70f, 1.15f) + 0.45f * Mathf.Clamp01((16f - y) / 12f) * U(0f, 1f), DamSite.CrestHigh - 0.35f - y);
             if (tall < 0.6f) tall = DamSite.CrestHigh - 0.35f - y + 0.001f;
-            float next = DamSite.Face(y + tall), off = DamSite.Face(y), s = -DamSite.HalfLong - U(0f, 2f);
-            while (s < DamSite.HalfLong)
-            {
-                float wide = U(1.25f, 3.1f), mid = s + wide * 0.5f;
-                if (Mended(mid, y + tall * 0.5f)) wide = U(0.5f, 0.85f);
-                if (!Mended(mid, y + tall * 0.5f) && Mended(s + wide, y + tall * 0.5f)) wide = Mathf.Max(0.7f, wide * 0.5f);
-                mid = s + wide * 0.5f;
-                var front = DamSite.At(mid, off);
-                if (land.Height(front) < y + tall + 0.8f && !Spilled(mid, y + tall * 0.5f) && !Mouthed(mid, y + tall * 0.5f, -0.1f))
-                {
-                    if (Mended(mid, y + tall * 0.5f))
-                    {
-                        int rows = Mathf.Max(2, Mathf.RoundToInt(tall / 0.36f));
-                        for (int r = 0; r < rows; r++) Block(face, mid, wide, y + tall * r / rows, tall / rows, off + U(0f, 0.05f), off + 1.1f, Color.Lerp(Red, Pale, U(0f, 0.35f)) * U(0.82f, 1.08f), 0.02f);
-                    }
-                    else Block(face, mid, wide, y, tall, off - U(0f, 0.09f), next + 0.35f, Color.Lerp(Grey, Pale, U(0f, 1f)) * U(0.84f, 1.10f), U(0.03f, 0.07f));
-                    float wet = Wet(mid, y + tall);
-                    if (next - off > 0.2f) ledges.Add((new Vector3(front.x, y + tall, front.y) + Out(mid) * -((next - off) * 0.55f), wet, mid));
-                }
-                s += wide;
-            }
-            Firm(y - 0.4f, y + tall, off);
+            float s = -DamSite.HalfLong - U(0f, 2f);
+            while (s < DamSite.HalfLong) s += Laid(s, y, tall);
+            Firm(y - 0.4f, y + tall, DamSite.Face(y));
             y += tall;
         }
+    }
+
+    float Laid(float s, float y, float tall)
+    {
+        float wide = U(1.0f, 2.4f) + 1.5f * U(0f, 1f) * U(0f, 1f) + 0.5f * Mathf.Clamp01((14f - y) / 8f), half = y + tall * 0.5f, off = DamSite.Face(y), next = DamSite.Face(y + tall);
+        bool mended = Mended(s + wide * 0.5f, half);
+        if (mended) wide = U(0.5f, 0.85f);
+        else if (Mended(s + wide, half)) wide = Mathf.Max(0.7f, wide * 0.5f);
+        float mid = s + wide * 0.5f;
+        var front = DamSite.At(mid, off);
+        if (land.Height(front) >= y + tall + 0.8f || Spilled(mid, half) || Mouthed(mid, half, -0.1f)) return wide;
+        if (Mended(mid, half)) Patched(mid, wide, y, tall, off);
+        else Block(face, mid, wide, y, tall, off - U(0f, 0.09f), next + 0.35f, Color.Lerp(Grey, Pale, U(0f, 1f)) * U(0.84f, 1.10f), U(0.03f, 0.07f));
+        ledges.Add((new Vector3(front.x, y + tall, front.y) + Out(mid) * -((next - off) * 0.55f), Wet(mid, y + tall), mid));
+        return wide;
+    }
+
+    void Patched(float mid, float wide, float y, float tall, float off)
+    {
+        int rows = Mathf.Max(2, Mathf.RoundToInt(tall / 0.36f));
+        for (int r = 0; r < rows; r++) Block(face, mid, wide, y + tall * r / rows, tall / rows, off + U(0f, 0.05f), off + 1.1f, Color.Lerp(Red, Pale, U(0f, 0.35f)) * U(0.82f, 1.08f), 0.02f);
     }
 
     static Vector3 Out(float s) => new(-Mathf.Sin(s / DamSite.Bow), 0f, -Mathf.Cos(s / DamSite.Bow));
@@ -182,28 +184,26 @@ public sealed class DamWall
         while (s < DamSite.HalfLong + 3f)
         {
             float wide = U(1.1f, 2f), mid = s + wide * 0.5f, split = U(-0.6f, 0.6f);
-            if (Mathf.Abs(mid - DamSite.SpillAt) > DamSite.SpillHalf + wide * 0.4f)
-            {
-                Put(crest, mid);
-                float w = wide * 0.5f - 0.012f, y = DamSite.CrestHigh;
-                float lift = U(-0.02f, 0.02f);
-                crest.firm = false;
-                crest.Box(-w, w, y - 0.4f, y + lift, -DamSite.CrestHalf - 0.12f, split - 0.012f, CastleIsleStuff.Block, Color.Lerp(Grey, Pale, U(0.3f, 0.9f)) * U(0.86f, 1.02f), Sides.Lid);
-                crest.Box(-w, w, y - 0.4f, y - lift, split + 0.012f, DamSite.CrestHalf + 0.12f, CastleIsleStuff.Block, Color.Lerp(Grey, Pale, U(0.3f, 0.9f)) * U(0.86f, 1.02f), Sides.Lid);
-                crest.firm = true;
-                crest.Solid(-w - 0.05f, w + 0.05f, y - 0.8f, y, -DamSite.CrestHalf - 0.12f, DamSite.CrestHalf + 0.12f);
-                bool timber = mid > 10.5f && mid < 19.5f, stairs = mid > StairTop - 1.7f && mid < StairTop + 1.4f, house = Mathf.Abs(mid - DamSite.GateAt) < 3.4f, gone = Mathf.Abs(mid + 27f) < 1.6f;
-                if (Mathf.Abs(mid) < DamSite.HalfLong - 4f)
-                {
-                    if (!timber && !stairs && !gone) Kerb(-DamSite.CrestHalf - 0.05f, w, U(0.62f, 0.86f));
-                    if (!house) Kerb(DamSite.CrestHalf - 0.38f, w, U(0.60f, 0.84f));
-                }
-            }
+            if (Mathf.Abs(mid - DamSite.SpillAt) > DamSite.SpillHalf + wide * 0.4f) Slabs(mid, wide * 0.5f - 0.012f, split);
             s += wide;
         }
-        crest.firm = true;
         for (float t = 10.8f; t < 19.4f; t += 2.1f) Rail(t, t + 2.1f, -DamSite.CrestHalf + 0.12f);
         Bridge();
+    }
+
+    void Slabs(float mid, float w, float split)
+    {
+        Put(crest, mid);
+        float y = DamSite.CrestHigh, lift = U(-0.02f, 0.02f);
+        crest.firm = false;
+        crest.Box(-w, w, y - 0.4f, y + lift, -DamSite.CrestHalf - 0.12f, split - 0.012f, CastleIsleStuff.Block, Color.Lerp(Grey, Pale, U(0.3f, 0.9f)) * U(0.86f, 1.02f), Sides.Lid);
+        crest.Box(-w, w, y - 0.4f, y - lift, split + 0.012f, DamSite.CrestHalf + 0.12f, CastleIsleStuff.Block, Color.Lerp(Grey, Pale, U(0.3f, 0.9f)) * U(0.86f, 1.02f), Sides.Lid);
+        crest.firm = true;
+        crest.Solid(-w - 0.05f, w + 0.05f, y - 0.8f, y, -DamSite.CrestHalf - 0.12f, DamSite.CrestHalf + 0.12f);
+        if (Mathf.Abs(mid) >= DamSite.HalfLong - 4f) return;
+        bool timber = mid > 10.5f && mid < 19.5f, stairs = Mathf.Abs(mid - StairTop) < 1.1f + w, house = Mathf.Abs(mid - DamSite.GateAt) < 3.4f, gone = Mathf.Abs(mid + 27f) < 1.6f;
+        if (!timber && !stairs && !gone) Kerb(-DamSite.CrestHalf - 0.05f, w, U(0.69f, 0.76f));
+        if (!house) Kerb(DamSite.CrestHalf - 0.38f, w, U(0.68f, 0.75f));
     }
 
     void Kerb(float z, float w, float tall)
@@ -294,6 +294,7 @@ public sealed class DamWall
             face.Tube(new[] { V(-3.1f + U(-0.3f, 0.3f), y, off - 0.62f), V(3f + U(-0.3f, 0.3f), y + U(-0.12f, 0.12f), off - 0.55f) }, new[] { 0.19f, 0.16f }, 8, CastleIsleStuff.Wood, Beams * U(0.9f, 1.15f), true);
         }
         foreach (float x in new[] { -2.4f, -0.1f, 2.2f }) face.Tube(new[] { V(x, low - 1.2f, DamSite.Face(low - 1.2f) - 0.75f), V(x + 0.1f, low + 6.9f, DamSite.Face(low + 6.9f) - 0.9f) }, new[] { 0.21f, 0.17f }, 8, CastleIsleStuff.Wood, Beams * 0.92f, true);
+        for (int k = 0; k < 9; k++) face.Tube(new[] { V(-2.35f + k * 0.57f, low + 0.3f, DamSite.Face(low + 0.3f) - 0.34f), V(-2.35f + k * 0.57f + U(-0.05f, 0.05f), low + 6.0f + U(-0.3f, 0.3f), DamSite.Face(low + 6.0f) - 0.42f) }, new[] { 0.27f, 0.25f }, 5, CastleIsleStuff.Boards, Beams * U(0.8f, 1.15f), true);
         face.firm = true;
     }
 }

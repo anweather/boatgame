@@ -14,9 +14,9 @@ public sealed class DamLand
     {
         stream = new DamWay("stream", 3.4f, 0.55f, new Vector3(3f, 4.3f, -143f), new Vector3(2f, 4.1f, -160f), new Vector3(2f, 3.1f, -182f), new Vector3(7f, 1.6f, -210f), new Vector3(6f, -0.2f, -232f), new Vector3(4f, -2.2f, -268f));
         Vector3 West(float s, float y) => new(DamSite.At(s, 0f).x, y, DamSite.At(s, 0f).y);
-        ways.Add(new DamWay("beach", 1.5f, 0.9f, new Vector3(-13f, 1.1f, -236f), new Vector3(-14f, 2.6f, -216f), new Vector3(-13f, 4.3f, -190f), new Vector3(-12f, 5.8f, -166f), new Vector3(-9f, 6.5f, -146f), new Vector3(-6f, 6.8f, -134f)));
-        ways.Add(new DamWay("lookout", 1.2f, 2.3f, West(-32f, 32f), West(-36f, 32f), West(-39f, 32.4f), new Vector3(-54f, 37f, -109f), new Vector3(-64f, 42f, -88f), new Vector3(-70f, 47f, -62f), new Vector3(-73f, 51f, -36f), new Vector3(-70f, 53.5f, -10f)));
-        ways.Add(new DamWay("shore", 1.4f, 1.8f, West(31.5f, 32f), West(35.5f, 32f), West(39f, 32.3f), new Vector3(53f, 33.2f, -106f), new Vector3(62f, 33.4f, -84f), new Vector3(69f, 33.2f, -58f), new Vector3(72f, 33f, -34f), new Vector3(70f, 32.2f, -17f)));
+        ways.Add(new DamWay("beach", 0.85f, 0.9f, new Vector3(-13f, 1.1f, -236f), new Vector3(-14f, 2.6f, -216f), new Vector3(-13f, 4.3f, -190f), new Vector3(-12f, 5.8f, -166f), new Vector3(-9f, 6.5f, -146f), new Vector3(-6f, 6.8f, -134f)));
+        ways.Add(new DamWay("lookout", 0.9f, 2.3f, West(-32f, 32f), West(-36f, 32f), West(-39f, 32.4f), new Vector3(-54f, 37f, -109f), new Vector3(-64f, 42f, -88f), new Vector3(-70f, 47f, -62f), new Vector3(-73f, 51f, -36f), new Vector3(-70f, 53.5f, -10f)));
+        ways.Add(new DamWay("shore", 1.1f, 1.8f, West(31.5f, 32f), West(35.5f, 32f), West(39f, 32.3f), new Vector3(53f, 33.2f, -106f), new Vector3(62f, 33.4f, -84f), new Vector3(69f, 33.2f, -58f), new Vector3(72f, 33f, -34f), new Vector3(70f, 32.2f, -17f)));
         ways.Add(new DamWay("old road", 1.7f, 0.9f, new Vector3(70f, 32.2f, -17f), new Vector3(58f, 29f, -12f), new Vector3(42f, 25.8f, -3f), new Vector3(20f, 24.6f, 4f), new Vector3(-6f, 24.7f, 7f), new Vector3(-24f, 25.0f, 5f), new Vector3(-50f, 25.8f, 1f)));
         ways.Add(new DamWay("low road", 1.7f, 0.9f, new Vector3(-24f, 25.0f, 5f), new Vector3(-21f, 23.6f, -12f), new Vector3(-13f, 20.6f, -34f), new Vector3(-6f, 16.5f, -62f), new Vector3(-3f, 12.5f, -92f)));
         var bare = new float[Wide * Wide];

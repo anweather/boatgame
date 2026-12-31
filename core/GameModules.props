@@ -1793,6 +1793,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/LampRounds.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/PeakPitches.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/WayUpAir.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Dam/DamPlaces.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurSwitch.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EarthRuns.cs"                             Module="islandmaker" />

@@ -17,7 +17,7 @@ public sealed class DamIsle
     public DamIsle()
     {
         wall = new DamWall(land);
-        overflow = DamOverflow.Built(land);
+        overflow = new DamOverflow(land).shape;
         drowned = new DamDrowned(land);
         crags = new DamCrags(land);
         woods = new DamWoods(land, wall);

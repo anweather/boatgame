@@ -3,7 +3,7 @@ using System;
 // The lake as a store of water (701): what the spring brings in, what runs over the overflow and what the two mouths of the sluice let out, each second; so the water let out is the water that is gone. Nothing by chance, the same on every machine that takes the same steps. `opened` is the gate from shut (0) to up (1); `flood` how high the stream stands over its low water. The table is the lake's store by its level.
 public sealed class DamWater
 {
-    public const float Lowest = 12f, Each = 0.25f, Inflow = 24f, Sill = 28.9f, SpillWide = 9f, MouthsWide = 16.6f, MouthLow = 17f, MouthMiddle = 18.3f, Slack = 0.14f, FloodMost = 1.75f, FloodLags = 24f, TurnsAlone = 60f, TurnsTogether = 30f, KeepsUp = 24.2f, Tick = 0.1f;
+    public const float Lowest = 12f, Each = 0.25f, Inflow = 24f, Sill = 28.9f, SpillWide = 9f, MouthsWide = 16.6f, MouthMiddle = 18.3f, Slack = 0.14f, FloodMost = 1.75f, FloodLags = 24f, TurnsAlone = 60f, TurnsTogether = 30f, KeepsUp = 24.2f, Tick = 0.1f;
     readonly float[] stored;
     public float level, opened, flood, over, through, held, heldBack;
     public float gone, came;
