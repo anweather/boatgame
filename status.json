@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T11:54:28-07:00",
+ "at": "2026-12-31T11:56:52-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
-  "title": "Approve the web version",
-  "line": "4 places in one game",
-  "url": "https://github.com/anweather/boatgame/actions"
+  "title": "Approve: web with saves",
+  "line": "When tests pass",
+  "url": "https://github.com/anweather/boatgame/actions/workflows/web-game.yml"
  },
  "log": [
+  {
+   "title": "Web game: save and load",
+   "line": "To approve",
+   "at": "2026-12-31T11:36:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-worlds/docs/work/reviews/web-game/worlds"
+  },
+  {
+   "title": "Better rocks in the forest",
+   "line": "For build six",
+   "at": "2026-12-31T11:32:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/great-outcrops/docs/research/looks/great-outcrops"
+  },
+  {
+   "title": "Softer clouds at dusk",
+   "line": "For build six",
+   "at": "2026-12-31T11:31:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/clouds-at-low-sun/docs/research/looks/clouds-at-low-sun"
+  },
   {
    "title": "Sea line even and calm",
    "line": "For build six",
@@ -136,24 +154,6 @@
    "line": "Open for players",
    "at": "2026-12-31T09:05:00-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/52973189377"
-  },
-  {
-   "title": "Evening sea from high up",
-   "line": "For build six",
-   "at": "2026-12-31T08:42:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/sea-from-high-second/docs/research/looks/sea-from-high-second"
-  },
-  {
-   "title": "Grey sky at dawn mended",
-   "line": "For build six",
-   "at": "2026-12-31T08:26:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/deck-holes/docs/research/looks/deck-holes"
-  },
-  {
-   "title": "Web: White Salt City",
-   "line": "Third island",
-   "at": "2026-12-31T07:54:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-third-town/docs/work/reviews/web-game/third-town"
   }
  ]
 }
