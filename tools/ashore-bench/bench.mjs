@@ -55,6 +55,7 @@ const passes = [
   ['clifflayers', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_LAYERS']],
   ['cliffcalm', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_CALM']],
   ['cliffmasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES']],
+  ['gorgemasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GORGE_MASSES']],
   ['cliffflows', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS']],
   ['gorgeshadow', 'Land/Shaders/BrokenCliff.shader', 1, []],
   ['things', 'Land/Shaders/GorgeThings.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
@@ -410,7 +411,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step('riverthings', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step(pass(scene.gorge ? 'gorge' : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : scene.gorgeLook._RockLaid ? 'clifflayers' : 'cliff'), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
+      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : scene.gorgeLook._RockLaid ? 'clifflayers' : 'cliff'), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });

@@ -125,10 +125,10 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         float notched = step(0.01, here.soft) * smoothstep(here.soft + 0.5 * footprint, here.soft - 0.5 * footprint, here.up) * min(1.0, 1.3 * here.soft / footprint);
         c *= 1.0 - 0.5 * upright * smoothstep(0.05, 0.14, footprint) * notched;
     }
-    else if (massive) c = dot(stone.old, 0.333) * lerp(half3(1.14, 0.99, 0.86), half3(1.0, 1.0, 0.97), saturate(0.5 + 0.9 * patch)) * (1.0 + 0.2 * broad + 0.14 * patch);
+    else if (massive) c = dot(stone.old, 0.333) * lerp(half3(1.62, 1.22, 0.92), half3(1.32, 1.2, 1.02), saturate(0.5 + 0.9 * patch)) * (1.0 + 0.2 * broad + 0.14 * patch);
     else
     {
-        c = lerp(c, dot(c, 0.333) * lerp(half3(1.16, 1.0, 0.82), half3(0.94, 1.0, 1.07), hue), 0.5);
+        c = lerp(c, dot(c, 0.333) * (hollowed ? lerp(half3(0.72, 1.12, 1.0), half3(0.84, 1.1, 1.16), hue) : lerp(half3(1.3, 0.96, 0.7), half3(1.02, 1.0, 0.94), hue)), hollowed ? 0.85 : 0.7);
         float seam = LayerBeds(frame.y + 0.5 * patch, 3.3, 523).y;
         c *= 1.0 - 0.3 * upright * saturate(0.2 + 1.3 * patch + broad) * (1.0 - smoothstep(0.05, 0.05 + max(0.08, footprint), seam)) * saturate(0.24 / max(footprint, 0.05));
     }
@@ -146,6 +146,16 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     c = lerp(c, stone.dark, page.watered.x * 0.75 * wetted * (1.0 - fresh));
     [branch] if (!massive && !bedded) c = lerp(c, stone.rust * (1.0 + 0.3 * patch + 0.3 * grain), 0.55 * smoothstep(0.25, 0.75, RockNoise(p / float3(9.0, 3.0, 9.0) + 51.0) + 0.3 * grain) * (1.0 - fresh));
     c = lerp(c, stone.pale * (0.9 + 0.2 * patch), 0.94 * fresh);
+    [branch] if (!massive && !bedded && !hollowed)
+    {
+        float mossed = smoothstep(0.0, 0.5, RockNoise(p / float3(4.3, 7.0, 4.3) + 33.0) + 0.5 * broad + 0.35 * grain) * saturate(0.5 + 0.6 * n.y) * smoothstep(6.0, 13.0, above) * (1.0 - fresh);
+        c = lerp(c, half3(0.07, 0.088, 0.024) * (1.0 + 0.5 * grain), 0.6 * mossed * page.watered.x);
+    }
+    [branch] if (massive)
+    {
+        float specks = RockNoise(p / 0.055 + 13.0) * RockSeen(0.055, footprint);
+        c *= 1.0 + 0.45 * smoothstep(0.2, 0.7, specks) - 0.35 * smoothstep(0.25, 0.7, -specks);
+    }
     float fine = 0.0;
     [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
     c *= (1.0 + 0.36 * grain + 0.5 * fine) * (1.0 - 0.4 * smoothstep(0.1, 0.55, -fine));

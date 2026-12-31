@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `raft <world>/<place> ...` where a raft goes in and not out. The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `raft <world>/<place> ...` where a raft goes in and not out, `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -16,7 +16,15 @@ public static class Program
         if (args[0] == "look") Look(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "raft") foreach (string place in asked.Skip(1)) Raft(place);
+        if (args[0] == "ways") foreach (string place in asked.Skip(1)) Ways(place);
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
+    }
+
+    static void Ways(string place)
+    {
+        var w = place.Split('/');
+        int world = int.Parse(w[0]);
+        Console.WriteLine(new WaysWalked(HeldIsland.Raised(HeldAsked.Plan(world, w[1]), world)).Said(place));
     }
 
     static void Ask(string place, float cell)

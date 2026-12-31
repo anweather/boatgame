@@ -111,12 +111,12 @@ public sealed class LayerPage
     public static readonly LayerPage SandstoneBeds = new()
     {
         name = "sandstone beds", rock = "sandstone", like = "Grand View Point in Canyonlands, the cliffs of Kalbarri",
-        thick = 4.4f, uneven = 0.95f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
-        softLeast = 0.6f, softMost = 1.4f, softBack = 2.6f, softOneIn = 2.1f, brow = 5f,
+        thick = 2.9f, uneven = 0.95f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
+        softLeast = 0f, softMost = 0f, softBack = 0f, brow = 5f,
         breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 4f, noseWide = 29f, gully = 4f, gullyWide = 0.14f, notch = 1f,
         lineWide = 1f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.6f,
         colour = new Vector3(0.36f, 0.215f, 0.125f), softColour = new Vector3(0.2f, 0.115f, 0.07f), own = 0.85f,
-        masses = new RockMasses { bedded = true, wide = 24f, deep = 19f, tall = 21f, lean = 0.3f, leanAside = -0.34f, lesser = 0.5f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 3f, standsLess = 1.9f, turned = 0.13f, tipped = 0.1f, upright = 0.85f },
+        masses = new RockMasses { bedded = true, wide = 24f, deep = 19f, tall = 21f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 3f, standsLess = 0.55f, turned = 0.1f, tipped = 0.06f, eaten = 1.7f, caves = 11f, upright = 0.85f },
     };
 
     public static readonly LayerPage GraniteLumps = new()

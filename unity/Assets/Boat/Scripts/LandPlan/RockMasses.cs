@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class RockMasses
 {
-    public float wide, deep, tall, lean, leanAside, lesser, split, stands, standsLess, turned, tipped, upright, round, roundFrom, unlike, slack = 1.6f, broadly = 1f;
+    public float wide, deep, tall, lean, leanAside, lesser, split, stands, standsLess, turned, tipped, upright, round, roundFrom, unlike, slack = 1.6f, broadly = 1f, eaten, caves;
     public bool bedded;
 
     public Vector4 Sizes => new(wide, tall, deep, lesser);
@@ -221,6 +221,30 @@ public sealed class SplitRock
 
     static float Face(in MassHere mass, Vector3 size) => Mathf.Max(0f, mass.back - mass.aside * mass.at.x * size.x - mass.across * mass.at.z * size.z - mass.tips * mass.at.y * size.y);
 
+    const float HardShare = 0.45f, HollowWide = 13f, HollowFrom = 0.1f, HollowDeeper = 1.6f, Thinnest = 0.9f;
+
+    float Eaten(in LayerHere bed, float u, float v)
+    {
+        float soft = StoneLayers.High(StoneLayers.Hash(bed.layer, seed, StoneLayers.ProudSalt)), gives = Mathf.Max(0f, soft - HardShare) / (1f - HardShare) * Mathf.Clamp01((bed.thick - Thinnest) / Thinnest);
+        if (gives <= 0f) return 0f;
+        float along = StoneLayers.Noise(u / HollowWide + 5.3f * (bed.layer & 63), v / HollowWide, StoneLayers.ProudSalt), up = bed.up / bed.thick;
+        float scooped = 4f * up * (1f - up), hollow = Mathf.Clamp01((along - HollowFrom) * 2.2f);
+        return page.eaten * gives * (0.35f + 0.65f * scooped + HollowDeeper * hollow * scooped);
+    }
+
+    const float CaveWide = 27f, CaveFrom = 0.16f;
+
+    public float CaveOpen(float x, float z) => page.caves <= 0f ? 0f : Mathf.Clamp01((StoneLayers.Noise(x / CaveWide, z / CaveWide, StoneLayers.NotchSalt + 16 * seed) - CaveFrom) * 2.4f);
+
+    public float Cave(float open, float y)
+    {
+        if (open <= 0f || y > CaveTall || y < -CaveTall) return 0f;
+        float up = y / (CaveTall * (0.45f + 0.55f * open));
+        return page.caves * open * Mathf.Max(0f, 1f - up * up);
+    }
+
+    const float CaveTall = 14f;
+
     public float StandsBack(in RockSplit of)
     {
         float u = of.frame.x, v = of.frame.z, back = of.great.nose + Face(of.great, Great);
@@ -230,6 +254,7 @@ public sealed class SplitRock
             float under = Mathf.Clamp01(1.4f - of.bed.up / of.bed.soft);
             back += whole.softBack * under * under * (3f - 2f * under) * (0.55f + 0.45f * StoneLayers.Noise(u / 9f, v / 9f, StoneLayers.LedgeSalt + 16));
         }
+        if (page.eaten > 0f) back += Eaten(of.bed, u, v);
         if (page.round > 0f)
         {
             float near = Mathf.Clamp01(1f - of.great.edge / page.roundFrom), less = of.split ? Mathf.Clamp01(1f - of.lesser.edge / (0.6f * page.roundFrom)) : 0f;

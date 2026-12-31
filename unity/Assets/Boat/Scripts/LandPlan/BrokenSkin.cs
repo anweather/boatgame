@@ -178,7 +178,7 @@ public sealed partial class BrokenSkin
                     var met = OnTheRim(hits, count, corner, Meet(hits, slopes, count, corner, cell), out bool rim);
                     if (!rim && cell <= 1f)
                     {
-                        if (sum < 4 && !Soft) met -= Bitten(met, slopes, count);
+                        if (sum < 4 && !Soft) met -= Bitten(met, slopes, count) * (of.layers?.page.masses is { eaten: > 0f } ? BiteInBeds : 1f);
                         if (Bares(met, corner, stands, out var covers) && !Thick(ox + x, oy + y, oz + z, stands)) met = covers;
                     }
                     index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), side, rim, !about);
@@ -197,7 +197,7 @@ public sealed partial class BrokenSkin
 
     bool Soft => of.layers != null && of.layers.page.smoothScars;
 
-    const float BiteDeep = 0.42f, BiteWide = 1.15f, BiteFrom = 0f, Covered = 0.15f, SharpEdge = 0.6f;
+    const float BiteDeep = 0.42f, BiteInBeds = 0.3f, BiteWide = 1.15f, BiteFrom = 0f, Covered = 0.15f, SharpEdge = 0.6f;
 
     static Vector3 Bitten(Vector3 p, Span<Vector3> slopes, int count)
     {

@@ -100,6 +100,7 @@ public sealed partial class BrokenCliffs
                 int i = c % wide + d % 3 - 1, j = c / wide + d / 3 - 1, o = j * wide + i;
                 if (i < 0 || j < 0 || i >= wide || j >= deep) continue;
                 if (d != 4 && (hollows.heaped.ContainsKey(o) || !InCubes(hold, x0 + i, Mathf.FloorToInt(h), z0 + j, seen))) continue;
+                if (layers?.masses != null && Hollowed(hold, x0 + i, Mathf.FloorToInt(h), z0 + j, seen)) continue;
                 if (!said.TryGetValue(o, out float had) || had < h) said[o] = h;
             }
         if (said.Count == 0) return;
@@ -111,6 +112,17 @@ public sealed partial class BrokenCliffs
         var changed = new HashSet<(int x, int z)>();
         for (int c = 0; c < high.Length; c++) changed.Add((at[2 * c] >> 5, at[2 * c + 1] >> 5));
         Changed(changed);
+    }
+
+    const int ShelvesUnder = 14;
+
+    static bool Hollowed(CliffHold hold, int x, int y, int z, Seen seen)
+    {
+        int air = 0, down = 0;
+        while (down < ShelvesUnder && !InCubes(hold, x, y - down, z, seen)) down++;
+        for (; down < ShelvesUnder; down++)
+            if (!InCubes(hold, x, y - down, z, seen)) air++;
+        return air > 1;
     }
 
     static bool InCubes(CliffHold hold, int x, int y, int z, Seen seen) => (CliffHold.Column(hold.Rock(x >> 5, y >> 5, z >> 5, seen), (z & 31) * CliffHold.Side + (x & 31)) >> (y & 31) & 1u) != 0u;
