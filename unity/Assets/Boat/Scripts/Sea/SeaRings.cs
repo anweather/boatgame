@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sea's mesh as a plan (F05, D20, unity/docs/sea-and-waves.md "The sea reaches the horizon"): how far it reaches (past the horizon of an eye 500 m up on the world's shape, IWorldShape.Horizon, or as far as the clear air lets anything be seen on a flat world), and where its rows of vertices lie, fine near the eye and thinning with the distance from the eye in three dimensions (an eye high over the sea gets no fine middle: its height, kept in steps, is in the sum), then faster past Reach.SeaReach, where no wave is drawn. Its triangles are drawn ring by ring from the middle out (NearFirst), so whichever way one looks a near crest hides the water behind it before a card shades it. The mesh is flat; the drawing bends it (Air.hlsl's WorldBent).
+// The sea's mesh as a plan (F05, D20, unity/docs/sea-and-waves.md "The sea reaches the horizon"): how far it reaches (past the horizon of an eye 2 km up on the world's shape, IWorldShape.Horizon, or as far as the clear air lets anything be seen on a flat world), and where its rows of vertices lie, fine near the eye and thinning with the distance from the eye in three dimensions (an eye high over the sea gets no fine middle: its height, kept in steps, is in the sum), then faster past Reach.SeaReach, where no wave is drawn. Its triangles are drawn ring by ring from the middle out (NearFirst), so whichever way one looks a near crest hides the water behind it before a card shades it. The mesh is flat; the drawing bends it (Air.hlsl's WorldBent).
 public static class SeaRings
 {
-    public const float HighestEye = 500f, PastHorizon = 1.05f, FlatFarthest = 350000f, FarGrowth = 1.15f, FirstHeightStep = 64f, HeightSlack = 0.1f;
+    public const float HighestEye = 500f, FarthestEye = 2000f, PastHorizon = 1.05f, FlatFarthest = 350000f, FarGrowth = 1.2f, FirstHeightStep = 64f, HeightSlack = 0.1f;
 
     public static float ReachFor(IWorldShape shape)
     {
-        float horizon = shape.Horizon(HighestEye);
+        float horizon = shape.Horizon(FarthestEye);
         return Mathf.Max(Reach.SeaReach, float.IsInfinity(horizon) ? FlatFarthest : Mathf.Min(horizon * PastHorizon, FlatFarthest));
     }
 

@@ -151,8 +151,8 @@ Shader "Boat/Sea"
                 float4 blown : TEXCOORD6;
                 float4 weather : TEXCOORD7;
                 float4 calmed : TEXCOORD8;
-                nointerpolation float3 water : TEXCOORD10;
-                nointerpolation float3 skyUp : TEXCOORD11;
+                nointerpolation float4 water : TEXCOORD10;
+                nointerpolation float4 skyUp : TEXCOORD11;
                 #ifdef SEA_MET
                 float4 stormLit : TEXCOORD12;
                 float4 stormBlown : TEXCOORD13;
@@ -360,6 +360,7 @@ Shader "Boat/Sea"
             #include "SeaBlue.hlsl"
             #include "SeaStorm.hlsl"
             #include "SeaStream.hlsl"
+            #include "SeaLine.hlsl"
 
             float Bubbles(float2 at, float2 dx, float2 dy, float bigger)
             {
@@ -423,8 +424,9 @@ Shader "Boat/Sea"
                 o.blown = float4(blown.gust, blown.lee);
                 o.weather = float4(weathered.over, weathered.sunOver);
                 o.calmed = float4(blown.breeze, SeaCloudedAt(p.xz, toSun), o.positionCS.w, SeaRough(p.xz));
-                o.water = log2(_SeaSmallSize.xyz);
-                o.skyUp = SampleSH(half3(0, 1, 0));
+                float lineHair = SeaLineHair(toSun.y);
+                o.water = float4(log2(_SeaSmallSize.xyz), SeaLineAsks(HorizonDip(EyeOver(_SeaLevel)), lineHair));
+                o.skyUp = float4(SampleSH(half3(0, 1, 0)), lineHair);
                 #ifdef SEA_MET
                 StormSea met = StormAtCorner(p, toSun);
                 o.stormLit = float4(met.sunLeft, met.skyLeft, met.level, met.front);
@@ -472,7 +474,7 @@ Shader "Boat/Sea"
                     return half4(lerp(UnderWater(-toEye, _EffectTime), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _EffectTime) * 0.8, AirSeen(input.calmed.z)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0), nearWater = NearWaterShare(input.surf.z);
-                half3 skyUp = input.skyUp;
+                half3 skyUp = input.skyUp.rgb;
                 SeaBlown blown = SeaBlownHere(input.blown, input.calmed.x, input.farLook.w, input.surf.z, p.xz);
                 float squall = blown.breeze;
                 [branch] if (_SeaSquall.w > 0.0) squall = max(squall, Squall(p.xz));
@@ -542,7 +544,7 @@ Shader "Boat/Sea"
                     float4 s0 = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.x + _SeaSmallShiftA.xy);
                     float4 s1 = SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw);
                     float4 s2 = SAMPLE_TEXTURE2D(_SeaSmall2, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.z + _SeaSmallShiftB.xy);
-                    float3 left = saturate(1.0 - max(lod - input.water, 0.0) / _SeaSmallOctaves.xyz);
+                    float3 left = saturate(1.0 - max(lod - input.water.xyz, 0.0) / _SeaSmallOctaves.xyz);
                     seen = dot(left, _SeaSmallOctaves.xyz) / _SeaSmallOctaves.w;
                     float steep = sqrt(0.85 * whole);
                     slope = (s0.xy + s1.xy + s2.xy) * (steep * storm.calmed) + storm.stipple;
@@ -631,8 +633,10 @@ Shader "Boat/Sea"
                 float night = saturate(_Night.x);
                 float depth = input.surf.w;
                 float murk = max(_SeaMurk - 1.0, 0.0);
-                half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
-                half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
+                half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk;
+                absorbed.yz += half2(0.01, 0.04) * murk;
+                half2 murkLit = half2(0.006, 0.005) * murk;
+                half3 scattered = half3(0.0015, 0.003, 0.0055) + murkLit.xxy;
                 [branch] if (_SeaGlow.z * (1.0 - _Night.x) > 0.0) SeaStained(input.local.zw + _SeaOrigin.xy, absorbed, scattered);
                 #ifdef SEA_MET
                 half milk = 0.0;
@@ -1070,6 +1074,7 @@ Shader "Boat/Sea"
                 #else
                 half3 drawn = SeaAired(color, p, input.surf.z);
                 #endif
+                drawn = SeaMeetsTheSky(drawn, p, v.y, input.water.w, input.skyUp.w, screen);
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
             ENDHLSL

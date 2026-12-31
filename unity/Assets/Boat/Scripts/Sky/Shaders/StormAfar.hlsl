@@ -53,6 +53,7 @@ static const float DaySoftLow = 110.0, DaySoftIced = 90.0, DaySoftLeast = 20.0, 
     DayRainFoot = 0.85, DayBaseDark = 0.16, DayBaseTo = 0.62, DayCrease = 0.62;
 static const float DayAnvilOut = 0.85, DayAnvilLong = 1.3, DayAnvilThin = 0.9, DayDeckRain = 0.5;
 static const float3 DayFootSlate = float3(0.8, 0.95, 1.18);
+static const float LowFootLost = 3.2, LowFootLostFrom = 30000.0, LowFootLostWhole = 58000.0, LowFootLostHigh = 4000.0, LowFootEnds = 0.25, LowFootEndsGone = 1.0, LowFootEndsTo = 0.3;
 static const float DayRainSides = 0.15, DayRainRags = 0.45, DayRainWide = 1.2, DayPinch = 0.45, DayHeadsTill = 900.0, DayShoulders = 0.1, DayFullLeast = 0.3,
     DayLumps = 1.0, DayAnvilJoins = 2.2, DayShadeTop = 0.36, DayCorners = 800.0, DayUnderIce = 0.55, DayIce = 1.5, DayFootLostFrom = 48000.0, DayFootLost = 84000.0,
         DayFootLostBy = 1.1, DayUnderDeck = 200.0;
@@ -173,6 +174,7 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air, float deck)
     float2 ahead = d.xz / level;
     float day = AfarDay(sun);
     int steps = day > 0.0 ? DaySteps : AfarSteps;
+    float footSinks = (1.0 - day) * _SunDisc * (1.0 - saturate(_Night.x));
     [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
     {
         float2 off = _StormAfar[k].xy - _WorldSpaceCameraPos.xz;
@@ -190,7 +192,10 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air, float deck)
         float rise = saturate((high - _CloudBase) / (s.top - _CloudBase));
         float3 clear = exp(-lerp(AfarAirTakes, DayAirTakes, day) * (away / lerp(AfarAirAway, DayAirAway, day) * exp(-max(high, lerp(AfarAirLeast, DayAirLeast,
             day)) / lerp(AfarAirHigh, DayAirHigh, day)) + 0.08
-            + day * DayFootLostBy * smoothstep(DayFootLostFrom, DayFootLost, away) * exp(-max(high, 0.0) / 2500.0)));
+            + day * DayFootLostBy * smoothstep(DayFootLostFrom, DayFootLost, away) * exp(-max(high, 0.0) / 2500.0)
+            + footSinks * LowFootLost * smoothstep(LowFootLostFrom, LowFootLostWhole, away) * exp(-max(high, 0.0) / LowFootLostHigh)));
+        shown *= 1.0 - footSinks * (1.0 - smoothstep(0.0, LowFootEndsTo, rise)) * smoothstep(LowFootEnds, LowFootEndsGone, abs(across) / s.radius);
+        if (shown <= 0.0) continue;
         float back = saturate(dot(toward, sun.xz));
         float over = (climbs + dips) * away;
         float3 far = air * lerp(1.0, AfarAirDims, smoothstep(0.0, 0.35, rise) * back * low);
