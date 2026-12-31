@@ -540,7 +540,11 @@ async function squall() {
   await wait(400);
   await shots('1-drifts', ben);
   await until(ben, () => window.walk.voyage.morning.signIs === 'drift', null, 40000);
-  await ben.touchscreen.tap(...(await signOf(ben)).at);
+  for (let i = 0; i < 4 && !(await ben.evaluate(() => window.walk.voyage.drift.of(window.walk.voyage.me))); i++) {
+    const { is, at } = await signOf(ben);
+    if (is === 'drift') await ben.touchscreen.tap(...at);
+    await wait(500);
+  }
   holds('and holds it', await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me)?.is === 2, null, 5000));
   holds('which the other sees', await until(ann, () => [...window.walk.voyage.drift.all.values()].some((o) => o.is === 2), null, 5000));
   await shots('2-held', ann, ben);
