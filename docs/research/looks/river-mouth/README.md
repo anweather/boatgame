@@ -79,6 +79,7 @@ So the shader costs the same a dot; there is more river to draw, most from 10 m 
 `RiverMouthTests` and every river, brook, valley, isle file, gravel and torn fall test beside it (146), and `IslandMouthsTests`, `IslandRiversTests`, `RiverNearTests`, `RiverWalkedByABodyTests` with
 the brooks' (35) pass. `IslandMouthsTests` looks at one island in six of each world and forgives 2 m; the bench looks at all. `RaisedTheSameTests` (60) pass: with the switches off every island, home and city is what it was.
 The older compiler Unity uses takes the shader too. All 87 assemblies compile as Unity does it; the lint ends "no errors".
+The curator's commit 486653d99 is taken in, and its rule (a shader's word declared once in a pass) finds nothing here.
 `TornFall*` and the fall's part of `RiverWater.shader` are untouched.
 
 ## Next
