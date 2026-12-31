@@ -21,9 +21,20 @@ public static class HillHouses
     {
         var a = new Asked(r, house);
         if (!CityDressParts.Body(r, out var lo, out var hi)) return;
+        if (h.openBefore(r.type)) Tallest(r, out lo, out hi);
         if (a.role == BuildingRole.PoorHouse && U(a.house, 1) < 0.45f) Flue(r, h, new Vector3(Mathf.Lerp(lo.x, hi.x, U(a.house, 2) < 0.5f ? 0.22f : 0.78f), hi.y, Mathf.Lerp(lo.z, hi.z, 0.7f)), 1.1f);
         if (a.role == BuildingRole.House && CityDressParts.TopIn(r, lo, hi) < hi.y + TurfOver) Roof(r, h, a, lo, hi);
         if (a.role is BuildingRole.Store or BuildingRole.Shipyard or BuildingRole.Works && hi.y - lo.y > HighFrom || h.longWalled(r.type)) LongWalls(r, h, a, lo, hi);
+    }
+
+    static void Tallest(KitRecipe r, out Vector3 lo, out Vector3 hi)
+    {
+        (lo, hi) = (Vector3.zero, Vector3.zero);
+        foreach (var b in r.block)
+        {
+            b.Bounds(out var a, out var c);
+            if (c.y - a.y > hi.y - lo.y) (lo, hi) = (a, c);
+        }
     }
 
     static void Both(KitRecipe r, string look, Vector3 lo, Vector3 hi)
@@ -103,7 +114,7 @@ public static class HillHouses
 
     static void LongWalls(KitRecipe r, HillLooks h, Asked a, Vector3 lo, Vector3 hi)
     {
-        for (int side = 0; side < 3; side++)
+        for (int side = h.openBefore(r.type) ? 2 : 0; side < 3; side++)
         {
             bool alongZ = side < 2;
             float from = alongZ ? lo.z : lo.x, run = (alongZ ? hi.z : hi.x) - from, high = hi.y - lo.y;

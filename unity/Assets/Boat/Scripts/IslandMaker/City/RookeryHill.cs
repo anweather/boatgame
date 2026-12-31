@@ -10,7 +10,7 @@ public static class RookeryHill
     {
         cheek = CityLooks.LimedCream, walls = new[] { CityLooks.LimedCream, CityLooks.LimedGrey, CityLooks.LimedWhite }, cap = CityLooks.BasaltBlocks, worn = CityLooks.LedgeRock, tread = CityLooks.BasaltBlocks,
         pole = RookeryParts.Scrub, board = RookeryParts.Scrub, cloth = RookeryParts.White, rope = RookeryParts.Scrub,
-        thing = Thing, longWalled = type => type is "fishmonger" or "feather seller",
+        thing = Thing, longWalled = type => type is "fishmonger" or "feather seller" or "egg seller", openBefore = type => type is "egg seller",
     };
 
     public static KitRecipe Dressed(KitRecipe r, int street, int house)

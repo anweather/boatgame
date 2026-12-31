@@ -11,7 +11,7 @@ public sealed class HillLooks
     public static HillLooks Of(CityPlan plan) => On && plan?.theme != null && plan.rock ? CityThemes.KitOf(plan.theme)?.hill : null;
 
     public System.Func<HillThing, int, (KitRecipe piece, UnityEngine.Vector3 stops)> thing;
-    public System.Func<string, bool> longWalled = _ => false;
+    public System.Func<string, bool> longWalled = _ => false, openBefore = _ => false;
 }
 
 public enum HillThing { Hut, Rack, Frame, Sacks, Cistern, Nets, Boulders, Coils, Boat, BoatOver }
