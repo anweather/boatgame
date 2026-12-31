@@ -1,9 +1,9 @@
-# The web game's way from a merge to its players (653): made from source, tested, put into two images, played in hidden browsers against those very images, then tagged `next`; after the owner's tap (the environment web-game-live) the same images are tagged `live`, and the server fetches them by itself. Nothing here knows the server. To go back: in the older version's run, run its job Live again (its page says so), or run this by hand with an older commit. What each step does: tools/web-game/pipeline/README.md.
+# The web game's way from a merge to its players (653): made from source, tested, put into two images, played in hidden browsers against those very images, then tagged `next`; after the owner's tap (the environment web-game-live) the same images are tagged `live`, and the server fetches them by itself. Nothing here knows the server. To go back: in the older version's run, run its job Live again (the page of the newest live run links to it), or run this by hand with an older commit. What each step does: tools/web-game/pipeline/README.md.
 name: web game
 
 on:
   push:
-    branches: [develop, release/web-game, chore/web-game-pipeline-second]
+    branches: [develop, release/web-game]
     paths:
       - '.github/workflows/web-game.yml'
       - 'tools/web-game/**'
@@ -121,7 +121,7 @@ jobs:
   next:
     name: Tagged next
     needs: made
-    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/release/web-game' || github.ref == 'refs/heads/chore/web-game-pipeline-second') }}
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/release/web-game') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

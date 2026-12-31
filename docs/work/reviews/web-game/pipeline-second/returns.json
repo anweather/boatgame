@@ -1,0 +1,10 @@
+{
+ "brief": 658,
+ "branch": "chore/web-game-pipeline-second",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/web-game/pipeline-second/before-after.jpg"],
+ "wrong": ["The job Live, its tap and the way back on its page have never run: the environment web-game-live is not made", "Nothing has run on a real server or in GitHub's app", "A version that is sick only with what players really said still parts them for about a minute", "After a stutter of the one who sails, two friends are up to 2.6 s apart for some seconds, and a raft may leave a friend whose phone stuttered", "The scene mast failed once on GitHub for a reason that is only guessed"],
+ "next": ["Make the environment web-game-live and the two packages public", "One going live and one going back, from the phone", "Under eight minutes: tests beside the scenes, scenes on three machines", "The game: a friend on the shore counts as there for longer than 3.6 s"],
+ "ask": "Do eight minutes matter enough to play the scenes on three machines, or is about fifteen fine?"
+}

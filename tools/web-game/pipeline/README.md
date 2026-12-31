@@ -27,3 +27,14 @@ For a registry of one's own: `docker run -d -p 127.0.0.1:5000:5000 registry:2` a
 
 **Networks and browsers:** a Docker network that comes or goes cuts the lines of every browser on that machine (`ERR_NETWORK_CHANGED`), so `played.mjs` puts all its containers up first.
 **Two write rights:** both `next` and `live` may write packages, for each moves a tag; neither builds or tests anything, and no other job may write.
+
+## Going back, from a phone too
+
+1. In GitHub's app or a browser: the repository, *Actions*, *web game*, the run of the version you want back (the page of the newest live run links to it).
+2. Press its job *Live, after the owner's tap*.
+3. *Re-run job* (two arrows), and once more to be sure.
+4. *Review deployments*, tick, *Approve and deploy*.
+5. Within some three minutes the server has it. Nothing is built.
+
+GitHub lets a run be run again for 30 days. For an older one: *Run workflow* on the workflow's page, with the commit in the field, then the same tap; GitHub shows that button
+only once this workflow is on `develop`.
