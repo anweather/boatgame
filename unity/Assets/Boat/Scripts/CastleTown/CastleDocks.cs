@@ -8,6 +8,8 @@ public sealed class CastleDocks
 
     static readonly Color32 Stone = new(182, 172, 152, 255), Dressed = new(208, 198, 178, 255);
 
+    static readonly float[] seaSteps = { -88f, 68f };
+
     readonly CastlePlan plan;
     readonly CastleMason m;
     readonly CastleThings things;
@@ -54,6 +56,8 @@ public sealed class CastleDocks
         const int steps = 12;
         m.Use(CastleStuff.Ashlar, Dressed, CastleSeen.Close);
         for (int k = 0; k < steps; k++) m.Box(b[0] + 6f + k * 0.42f, b[0] + 6.42f + k * 0.42f, low, top - (k + 1f) * 0.2f, b[1] + 0.6f, b[1] + 2.6f, CastleMason.Side.Under);
+        foreach (float z in seaSteps)
+            for (int k = 0; k < steps; k++) m.Box(Front + 0.9f, Front + 2.7f, low, top - (k + 1f) * 0.2f, z + k * 0.42f, z + 0.42f + k * 0.42f, CastleMason.Side.Under);
         m.Use(CastleStuff.Timber, CastleThings.Oak, CastleSeen.Close);
         for (float z = -80f; z < 6f; z += 9.5f) m.Drum(Front - 0.4f, z, 0.2f, 0.24f, top - 0.2f, top + 0.8f, 8);
         for (float x = b[0] + 14f; x < Front - 4f; x += 9f) m.Drum(x, b[1] - 0.8f, 0.18f, 0.22f, top - 0.2f, top + 0.7f, 8);

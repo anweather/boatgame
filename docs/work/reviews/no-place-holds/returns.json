@@ -1,0 +1,25 @@
+{
+ "brief": 601,
+ "branch": "bugfix/no-place-holds",
+ "ready": true,
+ "page": null,
+ "look": [
+  "3-quay-and-yards.jpg",
+  "2-ditch-ramps.jpg",
+  "1-clefts-filled.jpg"
+ ],
+ "wrong": [
+  "nothing was seen, walked or timed in Unity",
+  "rock still holds in a few places, the largest 122 m2 on island 539426768 in world 1 and 109 m2 in the castle town's sea cliff",
+  "small holds are left in the volcano, bone, bird cliff, ship, chalk and mushroom cities and in the cave city, listed with their metres",
+  "about 270 worn islands, the cave ways' side pockets, the raft and the city under the sea were not asked by the program",
+  "doors too low and ladders that end short have no list of their own"
+ ],
+ "next": [
+  "on the PC: swim along the castle's quay and up its steps, walk up a ditch ramp, and try to haul out at any bank",
+  "fill the caves in the castle's sea cliff and the cracks finer than a metre",
+  "a step in each of the six rib houses and by the ship city's nooks",
+  "the cities kept in files into the check"
+ ],
+ "ask": null
+}

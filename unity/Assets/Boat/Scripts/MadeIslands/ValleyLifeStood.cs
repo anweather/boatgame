@@ -4,7 +4,7 @@ using UnityEngine;
 // What stands by itself on the Valley Island (#1770, ValleyLife): a few great oaks alone in the meadow, the alders and willows of the river's banks and the lake's shore, each on its own dry foot of ground, and the ashes and thorns behind the crag at the valley's head, and the ferns in the steep ground beside each fall.
 public sealed partial class ValleyLife
 {
-    const float SlotLeast = 3f, SlotMost = 26f, UnderTheRim = 5.5f;
+    const float SlotLeast = 3f, SlotMost = 26f, UnderTheRim = 5.5f, BareTower = 12f;
 
     float Round(int c, Grows of, int reach)
     {
@@ -95,7 +95,8 @@ public sealed partial class ValleyLife
         if (off >= SlotMost) return;
         bool ash = U(salted, 74) < 0.55f, may = !ash && U(salted, 74) < 0.85f;
         var p = at + behind * (off + 3.5f * U(salted, 72) * U(salted, 78));
-        if (U(salted, 71) < 0.5f) return;
+        if (U(salted, 71) < 0.5f || Mathf.Abs(p.x - ValleyRiver.Tower) < ValleyRiver.TowerHalf + BareTower) return;
+        if (under.rock == ValleyRock.Broken && p.x > BrokenCrag.BareFrom && p.x < BrokenCrag.BareTo) return;
         float size = (0.75f + 0.5f * U(salted, 73)) * (ash ? 0.62f : 1.1f);
         grown.stood.Add(new LivingStood
         {
@@ -108,6 +109,22 @@ public sealed partial class ValleyLife
     {
         foreach (var fall in river.EveryFall)
             for (int k = 0; fall.High > 1.2f && k < 900; k++) FallSide(fall, k);
+    }
+
+    void InTheCracks()
+    {
+        foreach (var wall in river.walls)
+        {
+            if (!wall.broken || wall.crag) continue;
+            int k = 0;
+            foreach (var (at, faces) in new RiverRock(RiverWallLine.Of(wall)).Ferns())
+            {
+                int salted = 950001 + wall.seed * 211 + k++;
+                if (river.WaterNear(new Vector2(at.x, at.z), 0f, 0.1f)) continue;
+                float size = 0.75f + 0.6f * U(salted, 91);
+                grown.stood.Add(new LivingStood { kind = IslandPlant.WallFern, shape = (byte)(U(salted, 92) * 1.99f), at = new Vector2(at.x, at.z), size = size, high = size, turn = Mathf.Atan2(faces.x, faces.y) * Mathf.Rad2Deg, sunk = 0.03f, old = true, footed = true, foot = at.y });
+            }
+        }
     }
 
     void FallSide(RiverFall fall, int k)
@@ -126,7 +143,7 @@ public sealed partial class ValleyLife
     {
         var here = river.At(p);
         float up = here.ground - river.LevelBeside(p);
-        if (here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
+        if (RiverRock.By(river.walls, p, RiverGrowth.OffRock) || here.bare > 0.2f || here.sand > 0.25f || up < over || up > 3.4f || here.Deep > -0.2f) return;
         if (Mathf.Abs(river.At(p + Vector2.right).ground - river.At(p - Vector2.right).ground) > 1.3f || Mathf.Abs(river.At(p + Vector2.up).ground - river.At(p - Vector2.up).ground) > 1.3f) return;
         foreach (var t in grown.stood)
             if ((t.at - p).sqrMagnitude < (willow || t.kind != IslandPlant.Alder ? 42f : 7.8f)) return;

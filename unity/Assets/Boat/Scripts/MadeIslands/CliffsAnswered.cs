@@ -32,6 +32,7 @@ public static class CliffsAnswered
         if (plan.spared != null) kept.AddRange(plan.spared());
         var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, kept);
         (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
+        asked.page = NoColumnsSwitch.PageFor(asked.page, asked.seed, CommandLine.Given);
         return asked;
     }
 

@@ -1,0 +1,24 @@
+{
+ "brief": 596,
+ "branch": "feature/1770-valley-rock-mix",
+ "ready": true,
+ "page": null,
+ "look": [
+  "3-at-the-fall.jpg",
+  "7-the-crag.jpg",
+  "1-from-the-lake.jpg"
+ ],
+ "wrong": [
+  "No frame rate, never seen in Unity; up to a quarter more draws of the cliffs than the third way, with fewer triangles",
+  "A dark pit with a ragged turf edge right of the crag (about 175 east, 235 north), also in the rock without layers",
+  "A square-edged hollow in the older rock left of the crag",
+  "The crag's columns are all upright",
+  "Unity's older compiler took the new form in one set of words only, at 60 and 64 s here where 60 is the limit"
+ ],
+ "next": [
+  "The user chooses the rock",
+  "The PC: the frame rate in the meadow and under the crag, a walk from the pool to the crag, and two starts in a row",
+  "The last round's branch probably fails on its second start with this valley; the mend is in BrokenCliffs.Take here"
+ ],
+ "ask": "Shall the mix be the valley's rock, so that the two older ways can go?"
+}

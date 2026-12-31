@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CliffFoot
 {
     public const int Wide = 32;
-    const float Bucket = 16f, Widest = 21f;
+    const float Bucket = 16f, Widest = 21f, CutOff = 16f, CutOffInMasses = 22f, SinksFrom = 2.5f, Sinks = 5f, EasesOver = 6f, EasedDown = 7f;
 
     readonly struct Cone
     {
@@ -77,7 +77,8 @@ public sealed class CliffFoot
 
     float High(float x, float z, List<Cone> some)
     {
-        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest;
+        bool eases = of.layers?.masses != null;
+        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest, risen = 0f;
         foreach (var c in some)
         {
             float dx = x - c.x, dz = z - c.z, d = dx * dx + dz * dz;
@@ -86,16 +87,19 @@ public sealed class CliffFoot
             float over = d < c.reach ? c.from + c.tall * (1f - d / c.reach) * (1f - 0.3f * d / c.reach) - ground : c.from - 0.9f * (d - c.reach) - ground;
             if (over > 0f) over *= Mathf.Clamp01((ground - c.from + 4f) * 0.5f);
             over -= 5f * Mathf.Max(0f, c.from - 3.5f - ground);
-            if (over > -16f) top = Mathf.Max(top, ground + over);
+            if (eases && over < -SinksFrom) over += Sinks * (over + SinksFrom);
+            if (over > (eases ? -CutOffInMasses : -CutOff)) top = Mathf.Max(top, ground + over);
             if (ground < c.from + c.tall || ground > c.from + 45f) continue;
-            float w = 1f / (4f + d * d);
+            float joins = eases ? Mathf.Clamp01((ground - c.from - c.tall) / EasesOver) * Mathf.Clamp01((c.from + 45f - ground) / EasesOver) * Mathf.Clamp01((Widest - d) / EasesOver) : 1f, w = 1f / (4f + d * d) * joins;
             sum += w * w * (c.from + c.tall);
             weight += w * w;
-            nearest = Mathf.Min(nearest, d);
+            nearest = Mathf.Min(nearest, d + Widest * (1f - joins));
+            risen = Mathf.Max(risen, joins);
         }
         if (weight > 0f)
         {
             float behind = sum / weight + BrokenCliffs.RisesIn * nearest - 1.5f * Mathf.Max(0f, nearest - 9f);
+            if (eases) behind -= EasedDown * (1f - risen);
             if (behind < ground - 1f) top = Mathf.Max(top, behind);
         }
         if (top <= ground) return top;

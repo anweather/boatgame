@@ -1,0 +1,74 @@
+// Broken rock that would hold a player is choked with fallen stone (brief 601, HollowsChoked): a pit gets a heap one can step out over and no more than that, a pocket under an overhang is found too, a gully however long is one hollow, what one can leave is left as it was, and a hollow nobody can see is filled whole.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+public class HollowsChokedTests
+{
+    const int Wide = 24;
+
+    static HollowsChoked Of(Func<int, int, (float floor, float roof)[]> column)
+    {
+        var first = new int[Wide * Wide + 1];
+        var free = new bool[Wide * Wide];
+        List<float> floor = new(), roof = new();
+        for (int c = 0; c < Wide * Wide; c++)
+        {
+            foreach (var (f, r) in column(c % Wide, c / Wide))
+            {
+                floor.Add(f);
+                roof.Add(r);
+            }
+            first[c + 1] = floor.Count;
+            free[c] = c % Wide == 0 || c / Wide == 0 || c % Wide == Wide - 1 || c / Wide == Wide - 1;
+        }
+        return new HollowsChoked(Wide, Wide, first, floor.ToArray(), roof.ToArray(), free);
+    }
+
+    static (float, float)[] Open(float floor) => new[] { (floor, float.MaxValue) };
+
+    static bool In(int x, int z, int x0, int x1, int z0, int z1) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+
+    [Test]
+    public void APitGetsAHeapOneStepsOutOverAndNoMore()
+    {
+        var of = Of((x, z) => Open(In(x, z, 8, 14, 8, 14) ? 0f : 4f));
+        Assert.That(of.left, Is.Zero);
+        Assert.That(of.heaped.Values.Max(), Is.InRange(3f, 4f));
+        Assert.That(of.heaped.Count, Is.LessThan(49), "the whole pit was filled");
+        foreach (int c in of.heaped.Keys) Assert.That(In(c % Wide, c / Wide, 8, 14, 8, 14), Is.True, "stone lies outside the pit");
+    }
+
+    [Test]
+    public void WhatOneCanLeaveIsLeftAsItWas()
+    {
+        Assert.That(Of((x, z) => Open(In(x, z, 8, 14, 8, 14) ? 3.2f : 4f)).heaped, Is.Empty, "a hollow of 0.8 m");
+        Assert.That(Of((x, z) => Open(In(x, z, 8, 14, 8, 14) ? 0f : In(x, z, 1, 7, 10, 11) ? (8 - x) * 0.6f : 4.2f)).heaped, Is.Empty, "a pit with a ramp");
+        Assert.That(Of((x, z) => Open(z > 12 ? 9f : 0f)).heaped, Is.Empty, "a cliff's foot");
+    }
+
+    [Test]
+    public void APocketUnderAnOverhangIsFoundToo()
+    {
+        var of = Of((x, z) => In(x, z, 8, 9, 8, 12) ? Open(0f) : In(x, z, 10, 14, 8, 12) ? new[] { (0f, 3f), (6f, float.MaxValue) } : Open(6f));
+        Assert.That(of.left, Is.Zero);
+        Assert.That(of.heaped.Count, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void AGullyIsOneHollowHoweverLong()
+    {
+        var of = Of((x, z) => Open(In(x, z, 2, 21, 10, 11) ? 1f : 5f));
+        Assert.That(of.left, Is.Zero);
+        Assert.That(of.heaped.Count, Is.LessThan(20), "one heap is enough");
+    }
+
+    [Test]
+    public void AHollowWithNoLipIsFilledWhole()
+    {
+        var of = Of((x, z) => In(x, z, 9, 12, 9, 12) ? new[] { (2f, 5f), (9f, float.MaxValue) } : Open(9f));
+        Assert.That(of.heaped.Count, Is.EqualTo(16));
+        Assert.That(of.heaped.Values.Min(), Is.GreaterThanOrEqualTo(5f));
+    }
+}

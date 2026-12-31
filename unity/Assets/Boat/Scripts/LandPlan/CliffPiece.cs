@@ -45,9 +45,9 @@ public sealed class CliffPiece
 
     public int Bytes => Corners * CornerBytes + Triangles * 6;
 
-    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw)
+    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw, bool[] only = null)
     {
-        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z);
+        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z, only: only);
         raw = skin.faces.Count;
         var tris = skin.tris.ToArray();
         var at = skin.at.ToArray();
@@ -59,7 +59,7 @@ public sealed class CliffPiece
             for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
         }
         var light = new LightSkin(at, tris, v => edge[v]);
-        light.Down(of.shut ? WornSlack[key.level] : Slack[key.level]);
+        light.Down((of.shut ? WornSlack[key.level] : Slack[key.level]) * (of.layers?.page.masses?.slack ?? 1f));
         var (some, own) = light.Now(out var from);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
@@ -101,6 +101,17 @@ public sealed class CliffPiece
         return (byte)(f.fresh ? 255 : f.scar ? Mathf.Min(4, f.young) * Aged : 0);
     }
 
+    const float SmallTurf = 60f;
+
+    static float FewTurfs(Vector3[] ways, bool[] turfs)
+    {
+        float turf = 0f, rock = 0f;
+        for (int f = 0; f < turfs.Length; f++)
+            if (turfs[f]) turf += 0.5f * ways[f].magnitude;
+            else rock += 0.5f * ways[f].magnitude;
+        return rock > turf ? turf : float.MaxValue;
+    }
+
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key) => Made(of, open, key, Skin(of, key, out int raw), raw);
 
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key, (Vector3[] at, int[] tris, StoneFace[] faces) skin, int raw)
@@ -119,6 +130,7 @@ public sealed class CliffPiece
             ways[f] = Way(at, tris, f);
             turfs[f] = Turfed(of, faces[f], ways[f].normalized);
         }
+        if (of.layers?.page.masses != null && FewTurfs(ways, turfs) < SmallTurf * key.Cell * key.Cell) System.Array.Clear(turfs, 0, turfs.Length);
         var round = new List<int>[at.Length];
         for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);
         var eye = new CliffOpen.Eye();

@@ -1,52 +1,16 @@
 // A cliff built as its rock was laid (#1660), the Evening Door's way (LavaFlows) made one rule for any island: layers one on the other, each of its own thickness, all dipping one way; in each a soft foot eaten back, the stone over it parted into columns, blocks or plates that stand whole or are gone, a worn top; each layer standing back from the one beneath. A page of numbers (LayerPage) says how for one kind of rock: basalt flows, chalk with flint lines, sandstone ledges. Sums of whole-number hashes, + - x / and square roots alone, so every machine has the same rock. Shaders/RockLayers.hlsl counts by the same functions (StoneLayersTests). Metres round the island's middle, height over the sea.
 using UnityEngine;
 
-public enum LayerBreak { Columns, Blocks, Plates, Buttresses }
-
-public enum LayerPart { Soft, Stone, Mass, Top }
-
-public readonly struct LayerHere
-{
-    public readonly int layer;
-    public readonly float up, thick, soft, stone, top;
-
-    public LayerHere(int layer, float up, float thick, float soft, float stone, float top)
-    {
-        this.layer = layer;
-        this.up = up;
-        this.thick = thick;
-        this.soft = soft;
-        this.stone = stone;
-        this.top = top;
-    }
-
-    public LayerPart Part => up < soft ? LayerPart.Soft : up < stone ? LayerPart.Stone : up < top ? LayerPart.Mass : LayerPart.Top;
-
-    public LayerHere Unsoftened => new(layer, up, thick, 0f, stone, top);
-
-    public LayerHere Higher(float by) => new(layer, up + by, thick, soft, stone, top);
-}
-
-public struct LayerJoint
-{
-    public int i, j, layer, made;
-    public float x, z;
-
-    public const int Stone = 1, CleftEast = 2, CleftNorth = 3;
-
-    public bool Any => made != 0;
-    public bool Cleft => made > Stone;
-    public bool Same(in LayerJoint o) => i == o.i && j == o.j && layer == o.layer && made == o.made;
-}
-
 public sealed class StoneLayers
 {
     public const float RowApart = 0.866f, Strays = 0.5f, LineStrays = 0.85f, SwellWide = 90f, East = 0.8f, North = 0.6f, BlockLong = 1.35f, SoftMost = 0.3f, TopShare = 0.16f;
-    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509, SoftSalt = 510, ProudSalt = 511, CleftSalt = 512, StepSalt = 513;
+    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509, SoftSalt = 510, ProudSalt = 511, CleftSalt = 512, StepSalt = 513, NotchSalt = 516;
     public const float Flush = 0.45f, BrowBack = 4.5f;
     public const float GeoShare = 0.17f, CleftShare = 0.38f, TwiceWide = 0.62f, TwiceHigh = 0.3f;
 
     public readonly LayerPage page;
+    readonly LayerFlows flows;
+    public readonly SplitRock masses;
     public readonly int seed;
     public readonly float thick, size, dipEast, dipNorth, threads;
 
@@ -54,11 +18,13 @@ public sealed class StoneLayers
     {
         threads = wet ? page.threads : 0f;
         this.page = page;
+        flows = page.flows;
         this.seed = seed & 0xfff;
         size = page.SizeFor(tall);
         thick = page.thick * size;
         dipEast = page.dip * page.dipEast;
         dipNorth = page.dip * page.dipNorth;
+        if (page.masses != null) masses = new SplitRock(this);
     }
 
     public Vector4 Laid => new(thick, page.uneven, dipEast, dipNorth);
@@ -96,7 +62,64 @@ public sealed class StoneLayers
 
     float Edge(int k) => (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
 
-    public LayerHere At(float x, float y, float z) => Lying(Level(x, y, z));
+    public LayerHere At(float x, float y, float z) => flows == null ? Lying(Level(x, y, z)) : Flowing(Level(x, y, z), x, z);
+
+    LayerHere Flowing(float level, float x, float z)
+    {
+        int k = flows.At(level, x, z, out float from, out float to);
+        float tall = Mathf.Max(to - from, 0.01f), soft = High(Hash(k, seed, SoftSalt)) < LayerFlows.SoftShare ? Mathf.Min(SoftMost * tall, (page.softLeast + (page.softMost - page.softLeast) * High(Hash(k, seed, EdgeSalt))) * size) : 0f;
+        float share = flows.Tall(k) < flows.columnsFrom ? 0f : Mathf.Clamp(page.standing + 0.5f * (Low(Hash(k, seed, EdgeSalt + 20)) - 0.5f), 0f, 0.95f);
+        return new LayerHere(k, level - from, tall, soft, soft + share * (tall - soft), tall - Mathf.Min(3.5f, TopShare * tall));
+    }
+
+    public bool Fell(ref LayerHere here, in LayerJoint joint)
+    {
+        if (flows == null || !joint.Any || flows.FallenAt(here.layer, joint.x, joint.z) <= 0.5f) return false;
+        here = new LayerHere(here.layer, here.up, here.thick, here.soft, here.soft, here.top);
+        return true;
+    }
+
+    public bool Unlike => flows != null;
+
+    public bool Crumbles(in LayerHere here) => flows != null && here.Part >= LayerPart.Mass;
+
+    static float Length(uint own, int layer, bool crumbles) => crumbles && layer >= LayerFlows.PierMark ? LayerFlows.PierTall : crumbles ? LayerFlows.ChunkLeast + LayerFlows.ChunkMore * Low(own) : LayerFlows.LengthLeast + LayerFlows.LengthMore * Low(own);
+
+    LayerJoint Broken(LayerJoint one, in LayerHere here, int mark)
+    {
+        uint own = Hash(one.i, one.j, LayerFlows.ChunkSalt + 16 * here.layer);
+        float tall = Length(own, mark, Crumbles(here));
+        one.layer = mark + 64 * here.layer + 1 + Mathf.FloorToInt((here.up + tall * High(own)) / tall);
+        return one;
+    }
+
+    public LayerJoint ChunkAt(in LayerHere here, float x, float z) => Broken(ColumnAt(here.layer, x, z, LayerFlows.ChunkWide), here, 0);
+
+    public LayerJoint PierAt(in LayerHere here, float x, float z) => Broken(ColumnAt(here.layer, x, z, LayerFlows.PierWide), here, 2 * LayerFlows.PierMark);
+
+    public float Keeps(in LayerHere here, in LayerJoint joint) => joint.layer >= LayerFlows.PierMark ? LayerFlows.PierKeeps : Crumbles(here) ? LayerFlows.ChunkKeeps : 1f;
+
+    static float Brokenness(float x, float z) => 0.12f + 1.15f * Mathf.Clamp01(0.3f + 0.95f * Noise(x / LayerFlows.WholeWide, z / LayerFlows.WholeWide, LayerFlows.WholeSalt));
+
+    float PierBack(int layer, float x, float z)
+    {
+        var pier = ColumnAt(layer, x, z, LayerFlows.PierWide);
+        float set = Low(Hash(pier.i, pier.j, LayerFlows.PierSalt + 16 * layer));
+        return LayerFlows.PierDeep * set * set * Brokenness(x, z);
+    }
+
+    float Lifts(in LayerHere here, in LayerJoint joint)
+    {
+        uint own = Hash(joint.i, joint.j, LayerFlows.ChunkSalt + 16 * here.layer);
+        float tall = Length(own, joint.layer, Crumbles(here)), from = here.up + tall * High(own);
+        return Mathf.Min(tall * Mathf.Floor(from / tall + 1f) - from, here.thick - here.up);
+    }
+
+    public float Upright(in LayerHere here, in LayerJoint joint, float rises) => flows == null ? page.upright * here.thick - here.up : Mathf.Max(Mathf.Min(page.upright * here.thick, flows.uprightMost) - here.up, joint.Any ? Mathf.Clamp01((rises - LayerFlows.BreaksFrom) / LayerFlows.BreaksBy) * (Crumbles(here) ? LayerFlows.CrumblesLess : 1f) * Lifts(here, joint) : 0f);
+
+    float WideOf(int layer) => flows == null ? page.wide : page.wide * Mathf.Clamp(0.8f + flows.Tall(layer) / 60f, 0.85f, 1.4f);
+
+    float ShiftOf(int layer) => flows == null ? 0f : 5.3f * (layer & 63);
 
     public LayerHere At(float x, float y, float z, in LayerJoint joint)
     {
@@ -109,10 +132,24 @@ public sealed class StoneLayers
         return new LayerHere(lower, up, to - from, here.soft, tall, tall);
     }
 
-    LayerHere Lying(float level)
+    internal LayerHere Lying(float level, ref (bool known, float from, float to, LayerHere here) last)
+    {
+        if (!last.known || level < last.from || level >= last.to)
+        {
+            var here = Lying(level, out float from, out float to);
+            last = (true, from, to, here);
+            return here;
+        }
+        var bed = last.here;
+        return new LayerHere(bed.layer, level - last.from, bed.thick, bed.soft, bed.stone, bed.top);
+    }
+
+    LayerHere Lying(float level) => Lying(level, out _, out _);
+
+    LayerHere Lying(float level, out float from, out float to)
     {
         int k = Mathf.FloorToInt(level / thick);
-        float from = Edge(k), to = Edge(k + 1);
+        (from, to) = (Edge(k), Edge(k + 1));
         if (level < from) (k, from, to) = (k - 1, Edge(k - 1), from);
         else if (level >= to) (k, from, to) = (k + 1, to, Edge(k + 2));
         float tall = to - from, soft = Mathf.Min(SoftMost * tall, (page.softLeast + (page.softMost - page.softLeast) * High(Hash(k, seed, EdgeSalt))) * size);
@@ -127,9 +164,9 @@ public sealed class StoneLayers
         return page.breaks == LayerBreak.Blocks ? BlockAt(here.layer, x, z) : ColumnAt(page.breaks == LayerBreak.Plates ? 0 : here.layer, x, z);
     }
 
-    LayerJoint ColumnAt(int layer, float x, float z)
+    LayerJoint ColumnAt(int layer, float x, float z, float wider = 1f)
     {
-        float wide = page.wide, u = x / wide, v = z / (wide * RowApart), best = 99f;
+        float wide = wider * WideOf(layer), shift = ShiftOf(layer), u = (x + shift) / wide, v = z / (wide * RowApart), best = 99f;
         int row = Mathf.FloorToInt(v + 0.5f);
         var found = new LayerJoint { layer = layer, made = 1 };
         for (int j = row - 1; j <= row + 1; j++)
@@ -141,7 +178,7 @@ public sealed class StoneLayers
                 float a = i + 0.5f * (j & 1) + Strays * (Low(h) - 0.5f), b = (j + Strays * (High(h) - 0.5f)) * RowApart, dx = a - u, dz = b - v * RowApart, d = dx * dx + dz * dz;
                 if (d >= best) continue;
                 best = d;
-                (found.i, found.j, found.x, found.z) = (i, j, a * wide, b * wide);
+                (found.i, found.j, found.x, found.z) = (i, j, a * wide - shift, b * wide);
             }
         }
         return found;
@@ -290,7 +327,7 @@ public sealed class StoneLayers
 
     public float Brow(float x, float z, float under)
     {
-        if (page.brow <= 0f) return 0f;
+        if (page.brow <= 0f || under >= page.brow + 0.01f) return 0f;
         float tall = page.brow * Mathf.Clamp01(0.45f + 0.6f * Noise(x / 26f, z / 26f, ProudSalt + 1) + 0.35f * Noise(x / 7f, z / 7f, ProudSalt + 2)) + 0.01f, near = Mathf.Clamp01(1f - under / tall);
         return BrowBack * tall / page.brow * near * near;
     }
@@ -309,16 +346,17 @@ public sealed class StoneLayers
     public float StandsBack(in LayerHere here, in LayerJoint joint, float x, float y, float z, float sea)
     {
         var p = page;
-        float own = 0.5f + 0.5f * Noise(x / 33f + 7f * here.layer, z / 33f, LedgeSalt), back = p.ledge * size * own * own * 1.6f + p.climbs * Mathf.Clamp(here.layer - Mathf.Floor(sea / thick), 0f, 6f);
+        float own = flows == null ? 0.5f + 0.5f * Noise(x / 33f + 7f * here.layer, z / 33f, LedgeSalt) : Mathf.Clamp01(0.15f + 0.95f * Noise(x / 41f + 7f * here.layer, z / 41f, LedgeSalt)), back = p.ledge * size * own * own * 1.6f + p.climbs * Mathf.Clamp(here.layer - Mathf.Floor(sea / thick), 0f, 6f);
         float nose = Noise(x / p.noseWide, z / p.noseWide, NoseSalt) + 0.45f * Noise(x / (0.41f * p.noseWide), z / (0.41f * p.noseWide), NoseSalt + 16);
         back += p.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + Gullied(x, z);
         if (p.proud > 0f) back += p.proud * High(Hash(here.layer, seed, ProudSalt));
+        if (flows != null) back += flows.fallenDeep * flows.FallenAt(here.layer, x, z) + PierBack(here.layer, x, z) + (Crumbles(here) ? LayerFlows.CrumbledBack : 0f);
         if (joint.Cleft) back += CleftDeep(joint);
-        else if (joint.Any && (ThroughAll || here.up >= here.soft))
+        else if (joint.Any && joint.layer < LayerFlows.PierMark && (ThroughAll || flows != null || here.up >= here.soft))
         {
             uint h = Hash(joint.i, joint.j, ReliefSalt + 16 * joint.layer);
             float set = ThroughAll ? Mathf.Max(0f, Low(h) - Flush) / (1f - Flush) : Low(h);
-            back += p.relief * 1.6f * set * set;
+            back += p.relief * 1.6f * set * set * (flows == null ? 1f : Brokenness(x, z));
             if (High(h) < p.stubs && here.up > here.soft + (here.thick - here.soft) * (0.25f + 0.6f * ((h >> 24) / 256f))) back += 1.2f * p.wide;
         }
         float under = here.soft <= 0f ? 0f : Mathf.Clamp01(1f - (here.up - 0.5f * here.soft) / (0.65f * here.soft + 0.01f)), foot = 0.35f + 0.65f * Mathf.Clamp01(0.7f + Noise(x / 9f + 3f * here.layer, z / 9f, LedgeSalt + 16));

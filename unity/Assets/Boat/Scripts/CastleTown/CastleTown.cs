@@ -28,6 +28,7 @@ public sealed class CastleTown
         new CastleDocks(plan, m).Lay();
         m.step = 3;
         new CastleHomes(plan, m).Lay();
+        new CastleYardSteps(plan, m).Lay();
         new CastleLife(plan, m).Lay();
         m.step = 0;
         m.Set(CastleMason.Flat);

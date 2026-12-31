@@ -219,6 +219,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffAirTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LavaFlowsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/StoneLayersTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockMassesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowChairTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ChairPlayedTests.cs" Project="landplan" />
@@ -370,6 +371,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RiverToFollowTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WornValleyTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyLifeTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockBrokenTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowsChokedTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WedgedStonesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyIsleDressTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyIslePlacesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyIsleTests.cs" Project="landplan" />
@@ -663,6 +667,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/EverythingTests.cs" Project="integration.everything" Why="the play build's whole game: castles, valley, worn land and cities made land first in one world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/SeaClearTests.cs" Project="integration.everything" Why="what lies half way over the sea against the castles, the valley and the spires, all in one world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/TwoMachinesTests.cs" Project="integration.everything" Why="two machines of the play build's whole game work their land out in other orders" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/HeldPlacesTests.cs" Project="integration.holds" Why="the program that asks every place, asked of made-up ones by the player's body (player)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/NoPlaceHoldsTests.cs" Project="integration.holds" Why="every kind of place of the whole game (landplan, islandmaker, city, castles) laid in one world and walked by the player's measures" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/VillageOverADayTests.cs" Project="integration.starts" Why="home's village looked at over a day in three hundred worlds, with every new part on as a player has it (islands, village, people, animals)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/EveryWorldStartsTests.cs" Project="integration.starts" Why="everything made at a start, world after world, with every new part on as a player has it (islands, village, people, animals, boats, asks)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/StartHeldTests.cs" Project="integration.starts" Why="what a start makes weighed with every new part on as a player has it (the island one wakes on and home, raised: land, landplan, islandmaker)" />

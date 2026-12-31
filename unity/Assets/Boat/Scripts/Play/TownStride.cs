@@ -77,6 +77,8 @@ public sealed class TownStride
 
     public static bool OntoIt(BodyNumbers n, float top, float water) => top > water + HaulLeast && top <= water + n.haulsOutHigh;
 
+    public static bool OutOfIt(BodyNumbers n, float top, float water, float feet, bool swims) => swims ? OntoIt(n, top, water) : top > feet + n.stepsOver && top <= water + n.haulsOutHigh;
+
     public static bool OntoLedge(BodyNumbers n, float top, float feet, float leaptFrom) => top > feet + n.stepUp && top <= leaptFrom + n.hoistsUp;
 
     public bool Hauls(bool can, float dt)

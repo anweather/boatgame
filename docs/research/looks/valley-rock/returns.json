@@ -1,0 +1,20 @@
+{
+  "brief": 585,
+  "branch": "feature/1770-valley-rock",
+  "ready": true,
+  "page": null,
+  "look": ["2-from-the-boat.jpg", "3-at-the-fall.jpg", "1-from-the-lake.jpg"],
+  "wrong": [
+    "No frame rate measured and never opened in Unity",
+    "From the lake and over the bends the right-hand peak is still a restless field of blocks",
+    "The ground at the cliffs' feet is hard-edged shards, as on every island",
+    "The fall's water looks like a flat sheet close by, and the new columns leave it narrower",
+    "At 5 m a few nicks and dark slots are left, and the red layer looks painted on"
+  ],
+  "next": [
+    "The user chooses the rock",
+    "The PC opens it, walks from the landing over the fall to the crag, and measures the frame rate in the meadow, on the beach and under the crag",
+    "If this one is chosen: the ground at the cliffs' feet for every island, and the fall's water close by"
+  ],
+  "ask": "Which rock should the Valley Island have: the new columned basalt (best near by and from the sea), or the brown broken rock without layers (calmer from far off)?"
+}

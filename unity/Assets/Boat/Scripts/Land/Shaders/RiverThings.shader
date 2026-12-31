@@ -164,6 +164,27 @@ Shader "Boat/River Things"
 
             float Hairline(float x, float wide) { return smoothstep(wide, 0.0, abs(frac(x) - 0.5)); }
 
+            half3 Broken(half3 stone, float tone, float3 p, float3 n, float broad, float grit, float middling, float fine, float far, inout float3 bump)
+            {
+                float3 lies = float3(0.17, 0.955, -0.11), one = float3(0.62, 0.5, 0.35), two = float3(-0.55, 0.42, 0.6);
+                p = float3(0.8 * p.x + 0.6 * p.z, p.y, 0.8 * p.z - 0.6 * p.x);
+                float wide = Noise(p * 0.55 + 5.0), patchy = Noise(p * 1.15 + 17.0);
+                float rough = Noise(p * float3(4.1, 7.0, 4.1) + 3.0), pit = Seen(p * 61.0, fine), upright = 1.0 - smoothstep(0.6, 0.9, abs(n.y));
+                float bed = dot(p, lies) * 1.35 + 0.5 * wide + 0.11 * rough + 3.0 * tone, own = Hash(float3(floor(bed), 3.0, 8.0));
+                float thin = bed * 5.3 + 0.7 * patchy, parted = Hairline(bed, 0.045) * smoothstep(0.35, 0.6, patchy);
+                float leaved = Hairline(thin, 0.13) * smoothstep(0.42, 0.7, Noise(p * float3(1.3, 3.0, 1.3) + 31.0)) * middling;
+                float left = Hairline(dot(p, one) * 0.62 + 0.35 * patchy + 0.5 * own, 0.018) * smoothstep(0.5, 0.62, Noise(p * 0.8 + 41.0));
+                float right = Hairline(dot(p, two) * 0.5 + 0.35 * wide, 0.016) * smoothstep(0.5, 0.62, Noise(p * 0.7 + 61.0)), aslant = max(left, right);
+                half3 c = stone * (0.9 + 0.75 * tone) * (0.78 + 0.34 * broad + 0.34 * (grit - 0.3)) * (0.88 + 0.26 * own) * lerp(1.0, 0.72 + 0.56 * pit, 0.7);
+                c = lerp(c, half3(0.21, 0.135, 0.075) * (0.7 + 0.5 * grit), 0.32 * smoothstep(0.55, 0.8, wide) * smoothstep(0.4, 0.7, broad));
+                float runs = Noise(p * float3(1.5, 0.16, 1.5) + 0.6 * rough + 5.0);
+                c *= 1.0 - 0.45 * smoothstep(0.52, 0.76, runs) * upright;
+                float crust = smoothstep(0.5, 0.72, 0.55 * Noise(p * 1.7 + 23.0) + 0.45 * Seen(p * 8.3 + 2.0, middling)) * (1.0 - 0.6 * smoothstep(0.52, 0.76, runs));
+                c = lerp(c, half3(0.245, 0.24, 0.205) * (0.7 + 0.6 * grit), 0.42 * crust);
+                bump = float3(0.8 * lies.x - 0.6 * lies.z, lies.y, 0.6 * lies.x + 0.8 * lies.z) * ((frac(bed) - 0.5) * 0.3 * far + (frac(thin) - 0.5) * 0.3 * leaved) * upright;
+                return c * (1.0 - upright * far * max(0.62 * parted, 0.4 * leaved)) * (1.0 - 0.68 * aslant * far);
+            }
+
             float3 Bedded(float3 p, float3 n, float tone, float middling, float far)
             {
                 float drift = Noise(p * float3(0.55, 0.2, 0.55)), rough = Noise(p * float3(1.9, 0.7, 1.9) + 3.0), broken = Noise(p * float3(1.3, 2.6, 1.3) + 11.0);
@@ -187,10 +208,11 @@ Shader "Boat/River Things"
                 {
                     float3 flat_ = cross(ddy(p), ddx(p));
                     flat_ *= dot(flat_, view) > 0.0 ? -1.0 : 1.0;
-                    n = normalize(lerp(n, flat_ / max(length(flat_), 1e-6), 0.72));
+                    n = normalize(lerp(n, flat_ / max(length(flat_), 1e-6), i.tint.w < 0.35 ? 0.72 : 0.0));
                 }
                 half3 c;
                 float gloss = 0.0;
+                float3 bump = 0.0;
                 if (i.tint.w > 3.5)
                 {
                     c = Brook(i.tint.rgb, over, i.more.w, p, n, middling, fine);
@@ -220,16 +242,28 @@ Shader "Boat/River Things"
                     c = lerp(c, half3(0.42, 0.43, 0.36), 0.5 * lichen * middling);
                     [branch] if (i.tint.w > 0.1 && i.more.z > 1.35)
                     {
-                        float3 beds = Bedded(p, n, i.more.y, middling, saturate(1.6 - footprint * 5.0));
-                        c *= (0.92 + 0.3 * beds.y + 0.4 * (beds.z - 0.5)) * (1.0 - beds.x);
+                        [branch] if (i.tint.w > 0.35) c = lerp(c, Broken(i.tint.rgb, i.more.y * 2.5, p, n, broad, grit, middling, fine, saturate(1.6 - footprint * 7.0), bump), 1.0 - 0.8 * moss);
+                        else
+                        {
+                            float3 beds = Bedded(p, n, i.more.y, middling, saturate(1.6 - footprint * 5.0));
+                            c *= (0.92 + 0.3 * beds.y + 0.4 * (beds.z - 0.5)) * (1.0 - beds.x);
+                        }
                     }
                     float spray = i.tint.w > 0.1 ? saturate(i.more.z - 1.4) : 0.0;
                     float cushion = smoothstep(0.62, 0.36, Noise(p * float3(3.3, 1.7, 3.3) + 4.0) * 0.7 + 0.3 * grit - 0.16 * n.y) * smoothstep(0.1, 0.6, spray);
+                    [branch] if (i.tint.w > 0.35 && i.tint.w < 0.5)
+                    {
+                        float3 q = float3(0.8 * p.x + 0.6 * p.z + 0.25 * p.y, p.y + 0.3 * p.x, 0.8 * p.z - 0.6 * p.x);
+                        float hung = 0.4 * Noise(q * float3(1.1, 0.45, 1.1) + 4.0) + 0.24 * Noise(q * float3(3.7, 1.7, 3.7) + 9.0) + 0.12 * grit + 0.05;
+                        hung += 0.14 * Seen(q * float3(9.1, 5.3, 9.1), middling);
+                        cushion = max(smoothstep(0.55, 0.38, hung - 0.12 * n.y + 0.1 * (1.0 - spray)) * smoothstep(0.05, 0.7, spray), smoothstep(0.75, 0.95, n.y) * smoothstep(0.62, 0.42, hung));
+                    }
                     c = lerp(c, lerp(half3(0.03, 0.062, 0.012), half3(0.1, 0.17, 0.028), grit * grit + 0.3 * broad), 0.92 * cushion);
                     wet = max(wet, saturate(spray * 1.7 - 0.55 + 0.4 * (broad - 0.5)) * (1.0 - 0.75 * cushion));
                     c *= lerp(1.0, lerp(half3(0.42, 0.42, 0.40), half3(0.46, 0.45, 0.33), smoothstep(0.0, -0.3, over)), wet);
                     n = Roughened(n, p * 23.0, 0.3 * middling * dry);
-                    gloss = 0.5 * wet * smoothstep(-0.02, 0.01, over);
+                    [branch] if (i.tint.w > 0.35 && i.tint.w < 0.5) n = Roughened(normalize(n + bump), p * 6.5, 0.6 * saturate(1.6 - footprint * 7.0));
+                    gloss = (i.tint.w > 0.35 ? 0.2 : 0.5) * wet * smoothstep(-0.02, 0.01, over);
                 }
                 else
                 {

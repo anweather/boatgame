@@ -4,7 +4,7 @@ using UnityEngine;
 // What finds a hold on a planted island's broken cliffs (#1770, PlantedIsland.walls): on every step level enough and wide enough, turf, ferns, and small trees, and over the lips between them creepers and roots that hang; most of it in the gullies, where water and earth come together, and in the damp shade, little on the open noses of rock; and where a gully is deepest the wet runs down below it. Worked out from the rock as it stands, by place and seed.
 public static class WallGrowth
 {
-    public const float Square = 1.9f, Lowest = 5f, Beside = 0.45f, Level = 0.5f, Room = 1.5f, GullyWide = 13f, GullyDeep = 3.2f, OpenShare = 0.45f, TreeShare = 0.09f, HangsFrom = 2.2f, HangsShare = 0.75f, TreesApart = 3.1f, WoodTo = 120f;
+    public const float Square = 1.9f, Lowest = 5f, Beside = 0.45f, Level = 0.5f, Room = 1.5f, GullyWide = 13f, GullyDeep = 3.2f, OpenShare = 0.45f, TreeShare = 0.09f, HangsFrom = 2.2f, HangsShare = 0.75f, RootsShare = 0.19f, TreesApart = 3.1f, WoodTo = 120f;
     const int Salt = 17700;
 
     public static List<PlantedPiece> On(BrokenCliffs of)
@@ -60,7 +60,7 @@ public static class WallGrowth
         PlantedPiece Piece(IslandPlant kind, int shapes, float big, float sunk, float stem = 0f, bool any = false) => new() { kind = kind, shape = (byte)(U(7) * (shapes - 0.01f)), at = new Vector3(x, up - sunk, z), size = big, high = big * (0.9f + 0.25f * U(8)), turn = any ? 360f * U(9) : turn, stem = stem * big, up = Vector3.up };
         if (level < 3)
         {
-            if (pick > HangsShare * (0.3f + 0.7f * gully) || up - of.TopAt(x + 1.3f * down.x, z + 1.3f * down.y) < HangsFrom) return null;
+            if (pick > (of.layers is { Unlike: true } ? RootsShare : HangsShare) * (0.3f + 0.7f * gully) || up - of.TopAt(x + 1.3f * down.x, z + 1.3f * down.y) < HangsFrom) return null;
             var hangs = Piece(pick < 0.2f ? IslandPlant.HangingRoots : IslandPlant.BankMoss, pick < 0.2f ? 1 : 2, 1.2f + 1.1f * U(4), 0.25f);
             hangs.at += new Vector3(down.x, 0f, down.y) * 0.3f;
             hangs.up = new Vector3(0.85f * down.x, 0.5f, 0.85f * down.y).normalized;

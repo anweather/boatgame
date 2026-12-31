@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class JoinedRock : IBrokenRock
+public sealed class JoinedRock : IBrokenRock, ILooksAgain
 {
     public readonly GorgeRock gorge;
     public readonly IBrokenRock cliffs;
@@ -19,6 +19,8 @@ public sealed class JoinedRock : IBrokenRock
     public static StoneLayers LayersIn(IBrokenRock rock) => ((rock as JoinedRock)?.cliffs ?? rock) is IslandCliffs island ? island.cliffs.layers : null;
 
     public RockChunks Chunks { get; }
+
+    public void LookAgain() => (cliffs as ILooksAgain)?.LookAgain();
 
     public LooseStones Stones => null;
 

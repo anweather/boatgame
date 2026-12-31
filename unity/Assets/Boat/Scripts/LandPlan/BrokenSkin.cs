@@ -91,13 +91,23 @@ public sealed partial class BrokenSkin
     readonly Dictionary<int, int> crossed = new();
     readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
 
-    const int S = Cells + 2;
+    public const int S = Cells + 2;
+
+    sealed class Bench
+    {
+        public readonly float[] ground = new float[S * S], heaped = new float[S * S];
+        public readonly KeptHere[] spares = new KeptHere[S * S];
+        public readonly bool[] solid = new bool[S * S * S], raw = new bool[W * W * W];
+        public readonly int[] index = new int[S * S * S];
+    }
+
+    [ThreadStatic] static Bench mine;
 
     public const float Slack = 0.035f;
 
-    public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true)
+    public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true, bool[] only = null)
     {
-        var skin = new BrokenSkin(of, cell);
+        var skin = new BrokenSkin(of, cell) { only = only };
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
         skin.LetGo();
         if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.Fixed(), Slack * (0.5f + 0.5f * cell));
@@ -105,14 +115,14 @@ public sealed partial class BrokenSkin
     }
 
     int originX, originZ;
+    bool[] only;
 
     void Make(int ox, int oy, int oz)
     {
         (originX, originZ) = (ox, oz);
-        ground = new float[S * S];
-        heaped = new float[S * S];
-        spares = new KeptHere[S * S];
-        solid = new bool[S * S * S];
+        var bench = mine ??= new Bench();
+        (ground, heaped, spares, solid) = (bench.ground, bench.heaped, bench.spares, bench.solid);
+        Array.Clear(solid, 0, solid.Length);
         if (!Stones(ox, oy, oz)) return;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
@@ -123,12 +133,17 @@ public sealed partial class BrokenSkin
                 heaped[c] = of.Heap(px, pz);
                 spares[c] = of.Spare(px, pz);
             }
-        var index = new int[S * S * S];
+        var index = bench.index;
         Span<Vector3> hits = stackalloc Vector3[12], slopes = stackalloc Vector3[12];
         for (int z = 0; z + 1 < S; z++)
             for (int x = 0; x + 1 < S; x++)
                 for (int y = 0; y + 1 < S; y++)
                 {
+                    if (only != null && !only[z * S + x])
+                    {
+                        index[(z * S + x) * S + y] = -1;
+                        continue;
+                    }
                     int me = (z * S + x) * S + y, sum = 0, stands = 0;
                     index[me] = -1;
                     for (int c = 0; c < 8; c++)
@@ -163,7 +178,7 @@ public sealed partial class BrokenSkin
                     var met = OnTheRim(hits, count, corner, Meet(hits, slopes, count, corner, cell), out bool rim);
                     if (!rim && cell <= 1f)
                     {
-                        if (sum < 4 && !Soft) met -= Bitten(met, slopes, count);
+                        if (sum < 4 && !Soft) met -= Bitten(met, slopes, count) * (of.layers?.page.masses is { eaten: > 0f } ? BiteInBeds : 1f);
                         if (Bares(met, corner, stands, out var covers) && !Thick(ox + x, oy + y, oz + z, stands)) met = covers;
                     }
                     index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), side, rim, !about);
@@ -182,7 +197,7 @@ public sealed partial class BrokenSkin
 
     bool Soft => of.layers != null && of.layers.page.smoothScars;
 
-    const float BiteDeep = 0.42f, BiteWide = 1.15f, BiteFrom = 0f, Covered = 0.15f, SharpEdge = 0.6f;
+    const float BiteDeep = 0.42f, BiteInBeds = 0.3f, BiteWide = 1.15f, BiteFrom = 0f, Covered = 0.15f, SharpEdge = 0.6f;
 
     static Vector3 Bitten(Vector3 p, Span<Vector3> slopes, int count)
     {
@@ -243,7 +258,8 @@ public sealed partial class BrokenSkin
 
     bool Stones(int ox, int oy, int oz)
     {
-        var raw = new bool[W * W * W];
+        var raw = mine.raw;
+        Array.Clear(raw, 0, raw.Length);
         if (!Raw(raw, ox, oy, oz)) return false;
         bool any = false;
         for (int z = 0; z < S; z++)
@@ -374,7 +390,7 @@ public sealed partial class BrokenSkin
         if (inside.layered)
         {
             var part = inside.here.Part;
-            face.soft = part == LayerPart.Soft;
+            face.soft = part == LayerPart.Soft && (of.layers.masses == null || inside.here.soft > 0f);
             face.column = part == LayerPart.Stone && of.Columned;
             face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep && !of.layers.page.turfToTheRim ? 7 : 0);
             face.scar = broke;
@@ -451,6 +467,7 @@ public sealed partial class BrokenSkin
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {
+        if (a.layered && b.layered && a.split.great.own != 0u) return !a.split.Same(b.split);
         if (a.layered && b.layered) return a.here.layer != b.here.layer || !a.joint.Same(b.joint);
         if (a.piece == null || b.piece == null) return false;
         if (a.drum.high > 0 && b.drum.high > 0) return !a.drum.OneColumn(b.drum) || a.drum.k != b.drum.k;

@@ -1,0 +1,2750 @@
+[
+ {
+  "kind": "bamboo",
+  "world": "1",
+  "key": "534314976",
+  "form": "Valleys",
+  "peak": 122,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 6,
+    "edges": 22,
+    "plumb": 19,
+    "steep": 19,
+    "aslant": 12,
+    "level": 69,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.61,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 39.99,
+    "edges": 74,
+    "plumb": 21,
+    "steep": 39,
+    "aslant": 55,
+    "level": 19,
+    "uneven": "1.83"
+   }
+  }
+ },
+ {
+  "kind": "birdmount",
+  "world": "1",
+  "key": "539164656",
+  "form": "Spires",
+  "peak": 216,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.73,
+    "edges": 117,
+    "plumb": 0,
+    "steep": 5,
+    "aslant": 15,
+    "level": 83,
+    "uneven": "1.08"
+   },
+   "cliff0:300": {
+    "pitch": 2.95,
+    "edges": 10,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 9,
+    "level": 91,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 76.41,
+    "edges": 124,
+    "plumb": 4,
+    "steep": 28,
+    "aslant": 57,
+    "level": 35,
+    "uneven": "1.24"
+   }
+  }
+ },
+ {
+  "kind": "cone",
+  "world": "1",
+  "key": "538509248",
+  "form": "Dome",
+  "peak": 241,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.06,
+    "edges": 39,
+    "plumb": 5,
+    "steep": 25,
+    "aslant": 54,
+    "level": 41,
+    "uneven": "1.50"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 5,
+    "plumb": 0,
+    "steep": 15,
+    "aslant": 30,
+    "level": 70,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 38.16,
+    "edges": 202,
+    "plumb": 5,
+    "steep": 22,
+    "aslant": 50,
+    "level": 40,
+    "uneven": "1.20"
+   }
+  }
+ },
+ {
+  "kind": "ashgarden",
+  "world": "1",
+  "key": "537853968",
+  "form": "Dome",
+  "peak": 77,
+  "eyes": {
+   "cliff0:80": {
+    "fault": "not drawn"
+   },
+   "cliff0:300": {
+    "pitch": 1.55,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 23.93,
+    "edges": 161,
+    "plumb": 4,
+    "steep": 12,
+    "aslant": 50,
+    "level": 43,
+    "uneven": "1.18"
+   }
+  }
+ },
+ {
+  "kind": "geode",
+  "world": "1",
+  "key": "535494768",
+  "form": "Valleys",
+  "peak": 196,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 12.46,
+    "edges": 86,
+    "plumb": 1,
+    "steep": 15,
+    "aslant": 49,
+    "level": 49,
+    "uneven": "1.16"
+   },
+   "cliff0:300": {
+    "pitch": 3.43,
+    "edges": 14,
+    "plumb": 0,
+    "steep": 19,
+    "aslant": 29,
+    "level": 71,
+    "uneven": "1.16"
+   },
+   "crag0:20": {
+    "pitch": 72.87,
+    "edges": 177,
+    "plumb": 14,
+    "steep": 51,
+    "aslant": 67,
+    "level": 11,
+    "uneven": "1.51"
+   }
+  }
+ },
+ {
+  "kind": "glowmoss",
+  "world": "1",
+  "key": "534839408",
+  "form": "Valleys",
+  "peak": 134,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 4.61,
+    "edges": 32,
+    "plumb": 3,
+    "steep": 5,
+    "aslant": 9,
+    "level": 88,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.25,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 40.13,
+    "edges": 118,
+    "plumb": 10,
+    "steep": 22,
+    "aslant": 59,
+    "level": 28,
+    "uneven": "1.18"
+   }
+  }
+ },
+ {
+  "kind": "jungle",
+  "world": "1",
+  "key": "537722720",
+  "form": "Mesa",
+  "peak": 310,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 20.74,
+    "edges": 213,
+    "plumb": 3,
+    "steep": 18,
+    "aslant": 55,
+    "level": 37,
+    "uneven": "1.32"
+   },
+   "cliff0:300": {
+    "pitch": 5.77,
+    "edges": 77,
+    "plumb": 2,
+    "steep": 27,
+    "aslant": 19,
+    "level": 61,
+    "uneven": "1.08"
+   },
+   "crag0:20": {
+    "pitch": 58.72,
+    "edges": 304,
+    "plumb": 1,
+    "steep": 18,
+    "aslant": 75,
+    "level": 23,
+    "uneven": "1.33"
+   }
+  }
+ },
+ {
+  "kind": "moor",
+  "world": "1",
+  "key": "538247280",
+  "form": "Valleys",
+  "peak": 163,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.23,
+    "edges": 118,
+    "plumb": 4,
+    "steep": 13,
+    "aslant": 32,
+    "level": 61,
+    "uneven": "1.10"
+   },
+   "cliff0:300": {
+    "pitch": 4.52,
+    "edges": 13,
+    "plumb": 0,
+    "steep": 24,
+    "aslant": 26,
+    "level": 67,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 50.86,
+    "edges": 172,
+    "plumb": 14,
+    "steep": 28,
+    "aslant": 63,
+    "level": 20,
+    "uneven": "1.60"
+   }
+  }
+ },
+ {
+  "kind": "organ",
+  "world": "1",
+  "key": "537591888",
+  "form": "Valleys",
+  "peak": 214,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.08,
+    "edges": 47,
+    "plumb": 2,
+    "steep": 16,
+    "aslant": 32,
+    "level": 61,
+    "uneven": "0.78"
+   },
+   "cliff0:300": {
+    "pitch": 2.76,
+    "edges": 4,
+    "plumb": 0,
+    "steep": 19,
+    "aslant": 19,
+    "level": 81,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 45.6,
+    "edges": 124,
+    "plumb": 3,
+    "steep": 17,
+    "aslant": 62,
+    "level": 28,
+    "uneven": "1.22"
+   }
+  }
+ },
+ {
+  "kind": "pines",
+  "world": "1",
+  "key": "537329776",
+  "form": "Dome",
+  "peak": 200,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.88,
+    "edges": 46,
+    "plumb": 2,
+    "steep": 60,
+    "aslant": 74,
+    "level": 12,
+    "uneven": "1.04"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 13,
+    "plumb": 0,
+    "steep": 54,
+    "aslant": 40,
+    "level": 34,
+    "uneven": "1.03"
+   },
+   "crag0:20": {
+    "pitch": 36.82,
+    "edges": 138,
+    "plumb": 4,
+    "steep": 40,
+    "aslant": 69,
+    "level": 19,
+    "uneven": "1.13"
+   }
+  }
+ },
+ {
+  "kind": "palms",
+  "world": "1",
+  "key": "537984912",
+  "form": "Valleys",
+  "peak": 107,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 15.24,
+    "edges": 78,
+    "plumb": 3,
+    "steep": 17,
+    "aslant": 50,
+    "level": 40,
+    "uneven": "1.46"
+   },
+   "cliff0:300": {
+    "pitch": 5.06,
+    "edges": 10,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 18,
+    "level": 82,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 57.61,
+    "edges": 124,
+    "plumb": 4,
+    "steep": 41,
+    "aslant": 74,
+    "level": 15,
+    "uneven": "1.35"
+   }
+  }
+ },
+ {
+  "kind": "rust",
+  "world": "1",
+  "key": "539164688",
+  "form": "Valleys",
+  "peak": 205,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 13.71,
+    "edges": 155,
+    "plumb": 1,
+    "steep": 5,
+    "aslant": 14,
+    "level": 85,
+    "uneven": "0.78"
+   },
+   "cliff0:300": {
+    "pitch": 3.79,
+    "edges": 30,
+    "plumb": 0,
+    "steep": 3,
+    "aslant": 14,
+    "level": 86,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 45.98,
+    "edges": 256,
+    "plumb": 8,
+    "steep": 21,
+    "aslant": 57,
+    "level": 28,
+    "uneven": "1.41"
+   }
+  }
+ },
+ {
+  "kind": "thorn",
+  "world": "1",
+  "key": "538378160",
+  "form": "Mesa",
+  "peak": 90,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10,
+    "edges": 117,
+    "plumb": 0,
+    "steep": 9,
+    "aslant": 20,
+    "level": 79,
+    "uneven": "1.29"
+   },
+   "cliff0:300": {
+    "pitch": 2.79,
+    "edges": 14,
+    "plumb": 0,
+    "steep": 6,
+    "aslant": 25,
+    "level": 75,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 47.73,
+    "edges": 187,
+    "plumb": 1,
+    "steep": 14,
+    "aslant": 71,
+    "level": 26,
+    "uneven": "1.26"
+   }
+  }
+ },
+ {
+  "kind": "ashgarden",
+  "world": "2",
+  "key": "535363472",
+  "form": "Dome",
+  "peak": 71,
+  "eyes": {
+   "cliff0:80": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "cliff0:300": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "crag0:20": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall  here"
+   }
+  }
+ },
+ {
+  "kind": "bamboo",
+  "world": "2",
+  "key": "537067396",
+  "form": "Ridge",
+  "peak": 29,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 1.37,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.37,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 7.58,
+    "edges": 18,
+    "plumb": 4,
+    "steep": 8,
+    "aslant": 38,
+    "level": 58,
+    "uneven": "-"
+   }
+  }
+ },
+ {
+  "kind": "geode",
+  "world": "2",
+  "key": "534839344",
+  "form": "Caldera",
+  "peak": 86,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.63,
+    "edges": 72,
+    "plumb": 0,
+    "steep": 6,
+    "aslant": 46,
+    "level": 53,
+    "uneven": "0.92"
+   },
+   "cliff0:300": {
+    "pitch": 2.59,
+    "edges": 18,
+    "plumb": 0,
+    "steep": 4,
+    "aslant": 18,
+    "level": 82,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 38.1,
+    "edges": 180,
+    "plumb": 3,
+    "steep": 24,
+    "aslant": 69,
+    "level": 25,
+    "uneven": "1.17"
+   }
+  }
+ },
+ {
+  "kind": "birdmount",
+  "world": "2",
+  "key": "537853856",
+  "form": "Spires",
+  "peak": 194,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.04,
+    "edges": 121,
+    "plumb": 1,
+    "steep": 8,
+    "aslant": 18,
+    "level": 80,
+    "uneven": "0.97"
+   },
+   "cliff0:300": {
+    "pitch": 2.7,
+    "edges": 6,
+    "plumb": 0,
+    "steep": 15,
+    "aslant": 31,
+    "level": 69,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 63.82,
+    "edges": 222,
+    "plumb": 1,
+    "steep": 8,
+    "aslant": 57,
+    "level": 40,
+    "uneven": "1.04"
+   }
+  }
+ },
+ {
+  "kind": "glowmoss",
+  "world": "2",
+  "key": "538640512",
+  "form": "Ridge",
+  "peak": 96,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.85,
+    "edges": 51,
+    "plumb": 5,
+    "steep": 29,
+    "aslant": 49,
+    "level": 36,
+    "uneven": "1.30"
+   },
+   "cliff0:300": {
+    "pitch": 2.7,
+    "edges": 7,
+    "plumb": 16,
+    "steep": 66,
+    "aslant": 11,
+    "level": 34,
+    "uneven": "1.37"
+   },
+   "crag0:20": {
+    "pitch": 36.75,
+    "edges": 219,
+    "plumb": 3,
+    "steep": 24,
+    "aslant": 65,
+    "level": 27,
+    "uneven": "1.58"
+   }
+  }
+ },
+ {
+  "kind": "cone",
+  "world": "2",
+  "key": "537985008",
+  "form": "Caldera",
+  "peak": 284,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 20.3,
+    "edges": 253,
+    "plumb": 2,
+    "steep": 13,
+    "aslant": 40,
+    "level": 52,
+    "uneven": "1.39"
+   },
+   "cliff0:300": {
+    "pitch": 5.74,
+    "edges": 155,
+    "plumb": 2,
+    "steep": 16,
+    "aslant": 39,
+    "level": 55,
+    "uneven": "1.52"
+   },
+   "crag0:20": {
+    "pitch": 72.62,
+    "edges": 113,
+    "plumb": 0,
+    "steep": 32,
+    "aslant": 78,
+    "level": 16,
+    "uneven": "1.24"
+   }
+  }
+ },
+ {
+  "kind": "moor",
+  "world": "2",
+  "key": "538378384",
+  "form": "Valleys",
+  "peak": 184,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 8.34,
+    "edges": 42,
+    "plumb": 0,
+    "steep": 10,
+    "aslant": 21,
+    "level": 77,
+    "uneven": "1.07"
+   },
+   "cliff0:300": {
+    "pitch": 2.24,
+    "edges": 6,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 46.16,
+    "edges": 152,
+    "plumb": 1,
+    "steep": 9,
+    "aslant": 65,
+    "level": 33,
+    "uneven": "1.01"
+   }
+  }
+ },
+ {
+  "kind": "organ",
+  "world": "2",
+  "key": "537591872",
+  "form": "Mesa",
+  "peak": 117,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.06,
+    "edges": 36,
+    "plumb": 13,
+    "steep": 67,
+    "aslant": 62,
+    "level": 13,
+    "uneven": "1.39"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 100,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 57.03,
+    "edges": 174,
+    "plumb": 2,
+    "steep": 33,
+    "aslant": 78,
+    "level": 15,
+    "uneven": "0.97"
+   }
+  }
+ },
+ {
+  "kind": "jungle",
+  "world": "2",
+  "key": "536674176",
+  "form": "Mesa",
+  "peak": 370,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.26,
+    "edges": 191,
+    "plumb": 1,
+    "steep": 18,
+    "aslant": 65,
+    "level": 33,
+    "uneven": "1.26"
+   },
+   "cliff0:300": {
+    "pitch": 4.49,
+    "edges": 92,
+    "plumb": 5,
+    "steep": 23,
+    "aslant": 40,
+    "level": 49,
+    "uneven": "1.11"
+   },
+   "crag0:20": {
+    "pitch": 75.89,
+    "edges": 159,
+    "plumb": 9,
+    "steep": 56,
+    "aslant": 70,
+    "level": 12,
+    "uneven": "1.48"
+   }
+  }
+ },
+ {
+  "kind": "palms",
+  "world": "2",
+  "key": "537198480",
+  "form": "Valleys",
+  "peak": 117,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 2.29,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.61,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 38.61,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   }
+  }
+ },
+ {
+  "kind": "rust",
+  "world": "2",
+  "key": "536018800",
+  "form": "Spires",
+  "peak": 84,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.58,
+    "edges": 46,
+    "plumb": 2,
+    "steep": 5,
+    "aslant": 14,
+    "level": 82,
+    "uneven": "1.13"
+   },
+   "cliff0:300": {
+    "pitch": 2.62,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 36.01,
+    "edges": 220,
+    "plumb": 13,
+    "steep": 31,
+    "aslant": 46,
+    "level": 36,
+    "uneven": "1.04"
+   }
+  }
+ },
+ {
+  "kind": "pines",
+  "world": "2",
+  "key": "537854016",
+  "form": "Twins",
+  "peak": 117,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.47,
+    "edges": 34,
+    "plumb": 16,
+    "steep": 41,
+    "aslant": 36,
+    "level": 30,
+    "uneven": "1.05"
+   },
+   "cliff0:300": {
+    "pitch": 3.07,
+    "edges": 11,
+    "plumb": 0,
+    "steep": 19,
+    "aslant": 27,
+    "level": 62,
+    "uneven": "1.21"
+   },
+   "crag0:20": {
+    "pitch": 63.69,
+    "edges": 109,
+    "plumb": 10,
+    "steep": 35,
+    "aslant": 67,
+    "level": 20,
+    "uneven": "1.08"
+   }
+  }
+ },
+ {
+  "kind": "thorn",
+  "world": "2",
+  "key": "535887744",
+  "form": "Valleys",
+  "peak": 110,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 7.39,
+    "edges": 46,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 9,
+    "level": 91,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.98,
+    "edges": 5,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 34.9,
+    "edges": 259,
+    "plumb": 0,
+    "steep": 4,
+    "aslant": 51,
+    "level": 47,
+    "uneven": "1.01"
+   }
+  }
+ },
+ {
+  "kind": "ashgarden",
+  "world": "3",
+  "key": "534839312",
+  "form": "Valleys",
+  "peak": 82,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 2.29,
+    "edges": 14,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.61,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 55.33,
+    "edges": 55,
+    "plumb": 0,
+    "steep": 18,
+    "aslant": 58,
+    "level": 37,
+    "uneven": "1.27"
+   }
+  }
+ },
+ {
+  "kind": "bamboo",
+  "world": "3",
+  "key": "534708224",
+  "form": "Valleys",
+  "peak": 111,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 3.36,
+    "edges": 26,
+    "plumb": 3,
+    "steep": 3,
+    "aslant": 0,
+    "level": 97,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.9,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 47.4,
+    "edges": 131,
+    "plumb": 7,
+    "steep": 17,
+    "aslant": 65,
+    "level": 24,
+    "uneven": "1.14"
+   }
+  }
+ },
+ {
+  "kind": "birdmount",
+  "world": "3",
+  "key": "538247184",
+  "form": "Dome",
+  "peak": 193,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.08,
+    "edges": 120,
+    "plumb": 1,
+    "steep": 3,
+    "aslant": 11,
+    "level": 87,
+    "uneven": "1.05"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 7,
+    "plumb": 0,
+    "steep": 38,
+    "aslant": 39,
+    "level": 49,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 37.74,
+    "edges": 396,
+    "plumb": 10,
+    "steep": 18,
+    "aslant": 58,
+    "level": 29,
+    "uneven": "1.49"
+   }
+  }
+ },
+ {
+  "kind": "geode",
+  "world": "3",
+  "key": "539033472",
+  "form": "Valleys",
+  "peak": 157,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 8.14,
+    "edges": 29,
+    "plumb": 7,
+    "steep": 11,
+    "aslant": 33,
+    "level": 56,
+    "uneven": "1.11"
+   },
+   "cliff0:300": {
+    "pitch": 2.22,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 31.86,
+    "edges": 213,
+    "plumb": 11,
+    "steep": 24,
+    "aslant": 48,
+    "level": 36,
+    "uneven": "1.27"
+   }
+  }
+ },
+ {
+  "kind": "glowmoss",
+  "world": "3",
+  "key": "539033696",
+  "form": "Ridge",
+  "peak": 58,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 6.4,
+    "edges": 23,
+    "plumb": 4,
+    "steep": 8,
+    "aslant": 26,
+    "level": 70,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.75,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 47.53,
+    "edges": 137,
+    "plumb": 6,
+    "steep": 16,
+    "aslant": 82,
+    "level": 10,
+    "uneven": "1.09"
+   }
+  }
+ },
+ {
+  "kind": "jungle",
+  "world": "3",
+  "key": "534970256",
+  "form": "Valleys",
+  "peak": 240,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 24.42,
+    "edges": 295,
+    "plumb": 4,
+    "steep": 12,
+    "aslant": 38,
+    "level": 55,
+    "uneven": "1.20"
+   },
+   "cliff0:300": {
+    "pitch": 6.9,
+    "edges": 118,
+    "plumb": 5,
+    "steep": 19,
+    "aslant": 48,
+    "level": 43,
+    "uneven": "1.16"
+   },
+   "crag0:20": {
+    "pitch": 61.62,
+    "edges": 327,
+    "plumb": 1,
+    "steep": 25,
+    "aslant": 82,
+    "level": 13,
+    "uneven": "1.13"
+   }
+  }
+ },
+ {
+  "kind": "moor",
+  "world": "3",
+  "key": "538509456",
+  "form": "Valleys",
+  "peak": 165,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 13.58,
+    "edges": 133,
+    "plumb": 3,
+    "steep": 10,
+    "aslant": 34,
+    "level": 62,
+    "uneven": "1.06"
+   },
+   "cliff0:300": {
+    "pitch": 3.75,
+    "edges": 40,
+    "plumb": 2,
+    "steep": 20,
+    "aslant": 38,
+    "level": 56,
+    "uneven": "1.26"
+   },
+   "crag0:20": {
+    "pitch": 53.8,
+    "edges": 217,
+    "plumb": 2,
+    "steep": 18,
+    "aslant": 77,
+    "level": 20,
+    "uneven": "1.02"
+   }
+  }
+ },
+ {
+  "kind": "organ",
+  "world": "3",
+  "key": "539295808",
+  "form": "Valleys",
+  "peak": 164,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 12.97,
+    "edges": 98,
+    "plumb": 1,
+    "steep": 18,
+    "aslant": 59,
+    "level": 38,
+    "uneven": "1.11"
+   },
+   "cliff0:300": {
+    "pitch": 3.51,
+    "edges": 15,
+    "plumb": 0,
+    "steep": 13,
+    "aslant": 59,
+    "level": 41,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 56.78,
+    "edges": 129,
+    "plumb": 2,
+    "steep": 18,
+    "aslant": 87,
+    "level": 8,
+    "uneven": "1.01"
+   }
+  }
+ },
+ {
+  "kind": "pines",
+  "world": "3",
+  "key": "536019024",
+  "form": "Twins",
+  "peak": 102,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 11.43,
+    "edges": 38,
+    "plumb": 9,
+    "steep": 66,
+    "aslant": 65,
+    "level": 17,
+    "uneven": "1.28"
+   },
+   "cliff0:300": {
+    "pitch": 3.14,
+    "edges": 5,
+    "plumb": 0,
+    "steep": 100,
+    "aslant": 100,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 40.83,
+    "edges": 119,
+    "plumb": 13,
+    "steep": 72,
+    "aslant": 61,
+    "level": 5,
+    "uneven": "0.95"
+   }
+  }
+ },
+ {
+  "kind": "palms",
+  "world": "3",
+  "key": "535101328",
+  "form": "Dome",
+  "peak": 75,
+  "eyes": {
+   "cliff0:80": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "cliff0:300": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "crag0:20": {
+    "pitch": 53.5,
+    "edges": 142,
+    "plumb": 7,
+    "steep": 25,
+    "aslant": 61,
+    "level": 28,
+    "uneven": "1.21"
+   }
+  }
+ },
+ {
+  "kind": "rust",
+  "world": "3",
+  "key": "539295696",
+  "form": "Valleys",
+  "peak": 219,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.04,
+    "edges": 226,
+    "plumb": 0,
+    "steep": 1,
+    "aslant": 8,
+    "level": 92,
+    "uneven": "1.32"
+   },
+   "cliff0:300": {
+    "pitch": 5.2,
+    "edges": 32,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 9,
+    "level": 91,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 58.1,
+    "edges": 287,
+    "plumb": 1,
+    "steep": 8,
+    "aslant": 76,
+    "level": 22,
+    "uneven": "0.81"
+   }
+  }
+ },
+ {
+  "kind": "thorn",
+  "world": "3",
+  "key": "536281024",
+  "form": "Mesa",
+  "peak": 28,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 1.86,
+    "edges": 14,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 5,
+    "level": 95,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.5,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 9.54,
+    "edges": 134,
+    "plumb": 0,
+    "steep": 2,
+    "aslant": 15,
+    "level": 85,
+    "uneven": "1.45"
+   }
+  }
+ },
+ {
+  "kind": "ashgarden",
+  "world": "4",
+  "key": "538902560",
+  "form": "Valleys",
+  "peak": 121,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 5.81,
+    "edges": 29,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 28,
+    "level": 72,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.58,
+    "edges": 4,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 38.49,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   }
+  }
+ },
+ {
+  "kind": "bamboo",
+  "world": "4",
+  "key": "538771344",
+  "form": "Valleys",
+  "peak": 131,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 15.93,
+    "edges": 105,
+    "plumb": 1,
+    "steep": 8,
+    "aslant": 32,
+    "level": 64,
+    "uneven": "1.06"
+   },
+   "cliff0:300": {
+    "pitch": 4.51,
+    "edges": 16,
+    "plumb": 0,
+    "steep": 6,
+    "aslant": 11,
+    "level": 89,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 55.87,
+    "edges": 262,
+    "plumb": 3,
+    "steep": 13,
+    "aslant": 64,
+    "level": 30,
+    "uneven": "1.31"
+   }
+  }
+ },
+ {
+  "kind": "cone",
+  "world": "3",
+  "key": "539295760",
+  "form": "Caldera",
+  "peak": 441,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 13.96,
+    "edges": 270,
+    "plumb": 1,
+    "steep": 17,
+    "aslant": 48,
+    "level": 48,
+    "uneven": "1.29"
+   },
+   "cliff0:300": {
+    "pitch": 3.79,
+    "edges": 151,
+    "plumb": 5,
+    "steep": 36,
+    "aslant": 49,
+    "level": 37,
+    "uneven": "1.10"
+   },
+   "crag0:20": {
+    "pitch": 78.27,
+    "edges": 237,
+    "plumb": 2,
+    "steep": 40,
+    "aslant": 84,
+    "level": 13,
+    "uneven": "1.13"
+   }
+  }
+ },
+ {
+  "kind": "birdmount",
+  "world": "4",
+  "key": "538771408",
+  "form": "Dome",
+  "peak": 164,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.08,
+    "edges": 133,
+    "plumb": 1,
+    "steep": 11,
+    "aslant": 16,
+    "level": 81,
+    "uneven": "1.10"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 16,
+    "plumb": 0,
+    "steep": 18,
+    "aslant": 29,
+    "level": 66,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 36.84,
+    "edges": 307,
+    "plumb": 2,
+    "steep": 20,
+    "aslant": 55,
+    "level": 39,
+    "uneven": "1.07"
+   }
+  }
+ },
+ {
+  "kind": "glowmoss",
+  "world": "4",
+  "key": "539426880",
+  "form": "Valleys",
+  "peak": 118,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 13.07,
+    "edges": 77,
+    "plumb": 3,
+    "steep": 6,
+    "aslant": 35,
+    "level": 61,
+    "uneven": "0.97"
+   },
+   "cliff0:300": {
+    "pitch": 4.2,
+    "edges": 14,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 5,
+    "level": 95,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 56.49,
+    "edges": 135,
+    "plumb": 1,
+    "steep": 18,
+    "aslant": 67,
+    "level": 26,
+    "uneven": "1.24"
+   }
+  }
+ },
+ {
+  "kind": "geode",
+  "world": "4",
+  "key": "534315040",
+  "form": "Valleys",
+  "peak": 182,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 18.96,
+    "edges": 129,
+    "plumb": 4,
+    "steep": 16,
+    "aslant": 46,
+    "level": 49,
+    "uneven": "1.05"
+   },
+   "cliff0:300": {
+    "pitch": 5.42,
+    "edges": 20,
+    "plumb": 0,
+    "steep": 4,
+    "aslant": 40,
+    "level": 60,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 65.1,
+    "edges": 255,
+    "plumb": 0,
+    "steep": 16,
+    "aslant": 78,
+    "level": 20,
+    "uneven": "0.95"
+   }
+  }
+ },
+ {
+  "kind": "jungle",
+  "world": "4",
+  "key": "536018896",
+  "form": "Dome",
+  "peak": 97,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.02,
+    "edges": 34,
+    "plumb": 17,
+    "steep": 37,
+    "aslant": 32,
+    "level": 39,
+    "uneven": "1.23"
+   },
+   "cliff0:300": {
+    "pitch": 2.7,
+    "edges": 5,
+    "plumb": 37,
+    "steep": 37,
+    "aslant": 0,
+    "level": 63,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 41.85,
+    "edges": 217,
+    "plumb": 12,
+    "steep": 23,
+    "aslant": 50,
+    "level": 32,
+    "uneven": "1.57"
+   }
+  }
+ },
+ {
+  "kind": "moor",
+  "world": "4",
+  "key": "539164784",
+  "form": "Mesa",
+  "peak": 120,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 11.56,
+    "edges": 67,
+    "plumb": 1,
+    "steep": 26,
+    "aslant": 42,
+    "level": 41,
+    "uneven": "1.46"
+   },
+   "cliff0:300": {
+    "pitch": 3.18,
+    "edges": 22,
+    "plumb": 10,
+    "steep": 27,
+    "aslant": 23,
+    "level": 59,
+    "uneven": "1.23"
+   },
+   "crag0:20": {
+    "pitch": 56.67,
+    "edges": 167,
+    "plumb": 1,
+    "steep": 21,
+    "aslant": 79,
+    "level": 16,
+    "uneven": "1.15"
+   }
+  }
+ },
+ {
+  "kind": "organ",
+  "world": "4",
+  "key": "535232608",
+  "form": "Valleys",
+  "peak": 229,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 19.36,
+    "edges": 171,
+    "plumb": 6,
+    "steep": 20,
+    "aslant": 44,
+    "level": 47,
+    "uneven": "1.02"
+   },
+   "cliff0:300": {
+    "pitch": 5.45,
+    "edges": 77,
+    "plumb": 0,
+    "steep": 13,
+    "aslant": 52,
+    "level": 47,
+    "uneven": "0.99"
+   },
+   "crag0:20": {
+    "pitch": 55.87,
+    "edges": 191,
+    "plumb": 8,
+    "steep": 28,
+    "aslant": 65,
+    "level": 22,
+    "uneven": "1.21"
+   }
+  }
+ },
+ {
+  "kind": "palms",
+  "world": "4",
+  "key": "539033520",
+  "form": "Valleys",
+  "peak": 80,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 2.86,
+    "edges": 12,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 5,
+    "level": 95,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.76,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 51.34,
+    "edges": 174,
+    "plumb": 7,
+    "steep": 29,
+    "aslant": 75,
+    "level": 15,
+    "uneven": "1.20"
+   }
+  }
+ },
+ {
+  "kind": "pines",
+  "world": "4",
+  "key": "539033648",
+  "form": "Twins",
+  "peak": 304,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.35,
+    "edges": 62,
+    "plumb": 4,
+    "steep": 64,
+    "aslant": 74,
+    "level": 13,
+    "uneven": "1.25"
+   },
+   "cliff0:300": {
+    "pitch": 2.84,
+    "edges": 24,
+    "plumb": 7,
+    "steep": 82,
+    "aslant": 82,
+    "level": 0,
+    "uneven": "0.95"
+   },
+   "crag0:20": {
+    "pitch": 74.11,
+    "edges": 184,
+    "plumb": 23,
+    "steep": 63,
+    "aslant": 54,
+    "level": 11,
+    "uneven": "1.01"
+   }
+  }
+ },
+ {
+  "kind": "rust",
+  "world": "4",
+  "key": "534446064",
+  "form": "Valleys",
+  "peak": 215,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.32,
+    "edges": 240,
+    "plumb": 1,
+    "steep": 2,
+    "aslant": 12,
+    "level": 86,
+    "uneven": "1.11"
+   },
+   "cliff0:300": {
+    "pitch": 4.54,
+    "edges": 70,
+    "plumb": 0,
+    "steep": 2,
+    "aslant": 26,
+    "level": 74,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 51.01,
+    "edges": 298,
+    "plumb": 3,
+    "steep": 21,
+    "aslant": 66,
+    "level": 24,
+    "uneven": "1.28"
+   }
+  }
+ },
+ {
+  "kind": "cone",
+  "world": "4",
+  "key": "538771488",
+  "form": "Caldera",
+  "peak": 349,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 20.74,
+    "edges": 317,
+    "plumb": 1,
+    "steep": 11,
+    "aslant": 45,
+    "level": 52,
+    "uneven": "1.36"
+   },
+   "cliff0:300": {
+    "pitch": 5.87,
+    "edges": 182,
+    "plumb": 1,
+    "steep": 9,
+    "aslant": 36,
+    "level": 62,
+    "uneven": "1.34"
+   },
+   "crag0:20": {
+    "pitch": 76.06,
+    "edges": 210,
+    "plumb": 3,
+    "steep": 38,
+    "aslant": 80,
+    "level": 15,
+    "uneven": "1.27"
+   }
+  }
+ },
+ {
+  "kind": "ashgarden",
+  "world": "5",
+  "key": "535756832",
+  "form": "Valleys",
+  "peak": 112,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.49,
+    "edges": 115,
+    "plumb": 3,
+    "steep": 6,
+    "aslant": 37,
+    "level": 59,
+    "uneven": "1.43"
+   },
+   "cliff0:300": {
+    "pitch": 4.6,
+    "edges": 24,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 13,
+    "level": 87,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 53.22,
+    "edges": 124,
+    "plumb": 14,
+    "steep": 28,
+    "aslant": 59,
+    "level": 22,
+    "uneven": "1.37"
+   }
+  }
+ },
+ {
+  "kind": "thorn",
+  "world": "4",
+  "key": "537329584",
+  "form": "Valleys",
+  "peak": 75,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 3.24,
+    "edges": 16,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 13,
+    "level": 87,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 0.86,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 33.46,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   }
+  }
+ },
+ {
+  "kind": "bamboo",
+  "world": "5",
+  "key": "536281088",
+  "form": "Valleys",
+  "peak": 121,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.95,
+    "edges": 66,
+    "plumb": 5,
+    "steep": 24,
+    "aslant": 33,
+    "level": 51,
+    "uneven": "1.03"
+   },
+   "cliff0:300": {
+    "pitch": 3.69,
+    "edges": 12,
+    "plumb": 7,
+    "steep": 7,
+    "aslant": 21,
+    "level": 72,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 47.49,
+    "edges": 125,
+    "plumb": 13,
+    "steep": 36,
+    "aslant": 54,
+    "level": 24,
+    "uneven": "1.29"
+   }
+  }
+ },
+ {
+  "kind": "birdmount",
+  "world": "5",
+  "key": "536281024",
+  "form": "Dome",
+  "peak": 133,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.95,
+    "edges": 64,
+    "plumb": 1,
+    "steep": 23,
+    "aslant": 17,
+    "level": 68,
+    "uneven": "1.34"
+   },
+   "cliff0:300": {
+    "pitch": 2.73,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 37.02,
+    "edges": 265,
+    "plumb": 5,
+    "steep": 18,
+    "aslant": 48,
+    "level": 40,
+    "uneven": "0.99"
+   }
+  }
+ },
+ {
+  "kind": "cone",
+  "world": "5",
+  "key": "538378128",
+  "form": "Dome",
+  "peak": 320,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 8.54,
+    "edges": 72,
+    "plumb": 0,
+    "steep": 3,
+    "aslant": 25,
+    "level": 75,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 3.28,
+    "edges": 54,
+    "plumb": 0,
+    "steep": 1,
+    "aslant": 28,
+    "level": 72,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 69.29,
+    "edges": 150,
+    "plumb": 18,
+    "steep": 48,
+    "aslant": 56,
+    "level": 19,
+    "uneven": "1.37"
+   }
+  }
+ },
+ {
+  "kind": "geode",
+  "world": "5",
+  "key": "536281168",
+  "form": "Caldera",
+  "peak": 48,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 4.42,
+    "edges": 21,
+    "plumb": 0,
+    "steep": 3,
+    "aslant": 35,
+    "level": 65,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.18,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 40.59,
+    "edges": 145,
+    "plumb": 1,
+    "steep": 13,
+    "aslant": 57,
+    "level": 38,
+    "uneven": "0.90"
+   }
+  }
+ },
+ {
+  "kind": "glowmoss",
+  "world": "5",
+  "key": "539426944",
+  "form": "Twins",
+  "peak": 64,
+  "eyes": {
+   "cliff0:80": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "cliff0:300": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "crag0:20": {
+    "pitch": 32.08,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   }
+  }
+ },
+ {
+  "kind": "moor",
+  "world": "5",
+  "key": "535887968",
+  "form": "Valleys",
+  "peak": 168,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.07,
+    "edges": 125,
+    "plumb": 6,
+    "steep": 17,
+    "aslant": 43,
+    "level": 43,
+    "uneven": "1.13"
+   },
+   "cliff0:300": {
+    "pitch": 4.47,
+    "edges": 23,
+    "plumb": 0,
+    "steep": 4,
+    "aslant": 14,
+    "level": 82,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 61.8,
+    "edges": 140,
+    "plumb": 5,
+    "steep": 25,
+    "aslant": 68,
+    "level": 21,
+    "uneven": "1.30"
+   }
+  }
+ },
+ {
+  "kind": "jungle",
+  "world": "5",
+  "key": "537460592",
+  "form": "Ridge",
+  "peak": 407,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.04,
+    "edges": 69,
+    "plumb": 9,
+    "steep": 42,
+    "aslant": 43,
+    "level": 36,
+    "uneven": "1.07"
+   },
+   "cliff0:300": {
+    "pitch": 2.7,
+    "edges": 9,
+    "plumb": 39,
+    "steep": 50,
+    "aslant": 0,
+    "level": 50,
+    "uneven": "1.35"
+   },
+   "crag0:20": {
+    "pitch": 70.85,
+    "edges": 200,
+    "plumb": 17,
+    "steep": 47,
+    "aslant": 57,
+    "level": 16,
+    "uneven": "1.23"
+   }
+  }
+ },
+ {
+  "kind": "organ",
+  "world": "5",
+  "key": "535887936",
+  "form": "Spires",
+  "peak": 161,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.06,
+    "edges": 43,
+    "plumb": 24,
+    "steep": 68,
+    "aslant": 54,
+    "level": 2,
+    "uneven": "1.62"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 100,
+    "aslant": 100,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 71.96,
+    "edges": 85,
+    "plumb": 5,
+    "steep": 28,
+    "aslant": 69,
+    "level": 22,
+    "uneven": "1.20"
+   }
+  }
+ },
+ {
+  "kind": "pines",
+  "world": "5",
+  "key": "536543344",
+  "form": "Ridge",
+  "peak": 271,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 8.9,
+    "edges": 65,
+    "plumb": 1,
+    "steep": 64,
+    "aslant": 83,
+    "level": 11,
+    "uneven": "1.02"
+   },
+   "cliff0:300": {
+    "pitch": 2.39,
+    "edges": 16,
+    "plumb": 6,
+    "steep": 68,
+    "aslant": 54,
+    "level": 27,
+    "uneven": "1.04"
+   },
+   "crag0:20": {
+    "pitch": 37.32,
+    "edges": 217,
+    "plumb": 5,
+    "steep": 27,
+    "aslant": 59,
+    "level": 29,
+    "uneven": "1.17"
+   }
+  }
+ },
+ {
+  "kind": "palms",
+  "world": "5",
+  "key": "535887760",
+  "form": "Valleys",
+  "peak": 119,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 6.64,
+    "edges": 42,
+    "plumb": 0,
+    "steep": 15,
+    "aslant": 46,
+    "level": 54,
+    "uneven": "1.51"
+   },
+   "cliff0:300": {
+    "pitch": 1.78,
+    "edges": 3,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 59.51,
+    "edges": 51,
+    "plumb": 7,
+    "steep": 56,
+    "aslant": 66,
+    "level": 8,
+    "uneven": "1.26"
+   }
+  }
+ },
+ {
+  "kind": "rust",
+  "world": "5",
+  "key": "538902400",
+  "form": "Ridge",
+  "peak": 70,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 7.5,
+    "edges": 60,
+    "plumb": 2,
+    "steep": 4,
+    "aslant": 6,
+    "level": 92,
+    "uneven": "1.17"
+   },
+   "cliff0:300": {
+    "pitch": 2.01,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 29.31,
+    "edges": 364,
+    "plumb": 1,
+    "steep": 5,
+    "aslant": 52,
+    "level": 45,
+    "uneven": "1.16"
+   }
+  }
+ },
+ {
+  "kind": "thorn",
+  "world": "5",
+  "key": "536281008",
+  "form": "Valleys",
+  "peak": 89,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 4.25,
+    "edges": 51,
+    "plumb": 0,
+    "steep": 1,
+    "aslant": 4,
+    "level": 96,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.14,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 19.16,
+    "edges": 132,
+    "plumb": 1,
+    "steep": 7,
+    "aslant": 34,
+    "level": 62,
+    "uneven": "1.35"
+   }
+  }
+ },
+ {
+  "kind": "ashgarden",
+  "world": "6",
+  "key": "535494672",
+  "form": "Dome",
+  "peak": 92,
+  "eyes": {
+   "cliff0:80": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "cliff0:300": {
+    "fault": "Unhandled exception. System.InvalidOperationException: no wall over the sea here"
+   },
+   "crag0:20": {
+    "pitch": 26.56,
+    "edges": 0,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 0,
+    "uneven": "-"
+   }
+  }
+ },
+ {
+  "kind": "bamboo",
+  "world": "6",
+  "key": "536018896",
+  "form": "Valleys",
+  "peak": 125,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 5.6,
+    "edges": 26,
+    "plumb": 0,
+    "steep": 5,
+    "aslant": 25,
+    "level": 72,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.5,
+    "edges": 1,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 51.08,
+    "edges": 166,
+    "plumb": 9,
+    "steep": 33,
+    "aslant": 73,
+    "level": 12,
+    "uneven": "0.98"
+   }
+  }
+ },
+ {
+  "kind": "birdmount",
+  "world": "6",
+  "key": "536281120",
+  "form": "Spires",
+  "peak": 177,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 10.07,
+    "edges": 128,
+    "plumb": 0,
+    "steep": 7,
+    "aslant": 18,
+    "level": 80,
+    "uneven": "1.17"
+   },
+   "cliff0:300": {
+    "pitch": 2.71,
+    "edges": 23,
+    "plumb": 0,
+    "steep": 13,
+    "aslant": 21,
+    "level": 79,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 69,
+    "edges": 50,
+    "plumb": 6,
+    "steep": 58,
+    "aslant": 69,
+    "level": 7,
+    "uneven": "1.11"
+   }
+  }
+ },
+ {
+  "kind": "geode",
+  "world": "6",
+  "key": "539295600",
+  "form": "Valleys",
+  "peak": 193,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 9.66,
+    "edges": 59,
+    "plumb": 0,
+    "steep": 1,
+    "aslant": 27,
+    "level": 73,
+    "uneven": "0.84"
+   },
+   "cliff0:300": {
+    "pitch": 2.65,
+    "edges": 8,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 10,
+    "level": 90,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 36.23,
+    "edges": 181,
+    "plumb": 15,
+    "steep": 29,
+    "aslant": 47,
+    "level": 35,
+    "uneven": "1.47"
+   }
+  }
+ },
+ {
+  "kind": "glowmoss",
+  "world": "6",
+  "key": "539295872",
+  "form": "Valleys",
+  "peak": 134,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 7.08,
+    "edges": 34,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.93,
+    "edges": 5,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 28.54,
+    "edges": 169,
+    "plumb": 6,
+    "steep": 14,
+    "aslant": 43,
+    "level": 48,
+    "uneven": "1.08"
+   }
+  }
+ },
+ {
+  "kind": "jungle",
+  "world": "6",
+  "key": "534314912",
+  "form": "Mesa",
+  "peak": 283,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 20.4,
+    "edges": 188,
+    "plumb": 5,
+    "steep": 20,
+    "aslant": 46,
+    "level": 44,
+    "uneven": "1.21"
+   },
+   "cliff0:300": {
+    "pitch": 5.66,
+    "edges": 53,
+    "plumb": 9,
+    "steep": 17,
+    "aslant": 24,
+    "level": 65,
+    "uneven": "0.94"
+   },
+   "crag0:20": {
+    "pitch": 71.19,
+    "edges": 264,
+    "plumb": 2,
+    "steep": 42,
+    "aslant": 80,
+    "level": 14,
+    "uneven": "1.45"
+   }
+  }
+ },
+ {
+  "kind": "moor",
+  "world": "6",
+  "key": "539426912",
+  "form": "Valleys",
+  "peak": 181,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 21.23,
+    "edges": 151,
+    "plumb": 7,
+    "steep": 20,
+    "aslant": 53,
+    "level": 37,
+    "uneven": "1.40"
+   },
+   "cliff0:300": {
+    "pitch": 6.02,
+    "edges": 52,
+    "plumb": 15,
+    "steep": 16,
+    "aslant": 23,
+    "level": 62,
+    "uneven": "1.25"
+   },
+   "crag0:20": {
+    "pitch": 72.13,
+    "edges": 133,
+    "plumb": 2,
+    "steep": 55,
+    "aslant": 77,
+    "level": 10,
+    "uneven": "1.15"
+   }
+  }
+ },
+ {
+  "kind": "organ",
+  "world": "6",
+  "key": "535363616",
+  "form": "Valleys",
+  "peak": 190,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 15.48,
+    "edges": 133,
+    "plumb": 2,
+    "steep": 36,
+    "aslant": 71,
+    "level": 19,
+    "uneven": "1.00"
+   },
+   "cliff0:300": {
+    "pitch": 4.3,
+    "edges": 48,
+    "plumb": 0,
+    "steep": 39,
+    "aslant": 61,
+    "level": 32,
+    "uneven": "1.07"
+   },
+   "crag0:20": {
+    "pitch": 63.7,
+    "edges": 167,
+    "plumb": 5,
+    "steep": 41,
+    "aslant": 77,
+    "level": 15,
+    "uneven": "1.32"
+   }
+  }
+ },
+ {
+  "kind": "palms",
+  "world": "6",
+  "key": "536936400",
+  "form": "Valleys",
+  "peak": 111,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 7.32,
+    "edges": 47,
+    "plumb": 0,
+    "steep": 5,
+    "aslant": 25,
+    "level": 72,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 2.24,
+    "edges": 5,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 0,
+    "level": 100,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 40.4,
+    "edges": 159,
+    "plumb": 2,
+    "steep": 11,
+    "aslant": 72,
+    "level": 25,
+    "uneven": "1.16"
+   }
+  }
+ },
+ {
+  "kind": "rust",
+  "world": "6",
+  "key": "539426672",
+  "form": "Valleys",
+  "peak": 190,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 8.25,
+    "edges": 64,
+    "plumb": 1,
+    "steep": 5,
+    "aslant": 6,
+    "level": 91,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 2.26,
+    "edges": 13,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 6,
+    "level": 94,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 62.53,
+    "edges": 246,
+    "plumb": 0,
+    "steep": 9,
+    "aslant": 68,
+    "level": 29,
+    "uneven": "1.05"
+   }
+  }
+ },
+ {
+  "kind": "pines",
+  "world": "6",
+  "key": "536412240",
+  "form": "Valleys",
+  "peak": 224,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 16.67,
+    "edges": 157,
+    "plumb": 6,
+    "steep": 44,
+    "aslant": 74,
+    "level": 14,
+    "uneven": "1.41"
+   },
+   "cliff0:300": {
+    "pitch": 4.73,
+    "edges": 52,
+    "plumb": 2,
+    "steep": 41,
+    "aslant": 75,
+    "level": 16,
+    "uneven": "1.43"
+   },
+   "crag0:20": {
+    "pitch": 68.57,
+    "edges": 93,
+    "plumb": 5,
+    "steep": 33,
+    "aslant": 78,
+    "level": 14,
+    "uneven": "1.28"
+   }
+  }
+ },
+ {
+  "kind": "thorn",
+  "world": "6",
+  "key": "536936368",
+  "form": "Valleys",
+  "peak": 101,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 5.5,
+    "edges": 42,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 4,
+    "level": 96,
+    "uneven": "-"
+   },
+   "cliff0:300": {
+    "pitch": 1.5,
+    "edges": 2,
+    "plumb": 0,
+    "steep": 0,
+    "aslant": 100,
+    "level": 0,
+    "uneven": "-"
+   },
+   "crag0:20": {
+    "pitch": 23.27,
+    "edges": 181,
+    "plumb": 0,
+    "steep": 7,
+    "aslant": 38,
+    "level": 58,
+    "uneven": "1.08"
+   }
+  }
+ },
+ {
+  "kind": "cone",
+  "world": "6",
+  "key": "536281136",
+  "form": "Caldera",
+  "peak": 452,
+  "eyes": {
+   "cliff0:80": {
+    "pitch": 23.46,
+    "edges": 319,
+    "plumb": 2,
+    "steep": 16,
+    "aslant": 51,
+    "level": 45,
+    "uneven": "1.45"
+   },
+   "cliff0:300": {
+    "pitch": 6.6,
+    "edges": 156,
+    "plumb": 2,
+    "steep": 19,
+    "aslant": 52,
+    "level": 41,
+    "uneven": "1.15"
+   },
+   "crag0:20": {
+    "pitch": 77.49,
+    "edges": 205,
+    "plumb": 1,
+    "steep": 37,
+    "aslant": 75,
+    "level": 21,
+    "uneven": "1.10"
+   }
+  }
+ }
+]

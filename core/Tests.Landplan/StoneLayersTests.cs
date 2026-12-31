@@ -33,7 +33,7 @@ public sealed class StoneLayersTests
             for (float y = -9.9f; y < Mathf.Max(120f, 6f * layers.thick); y += 0.1f)
             {
                 var here = layers.At(x, y, z);
-                Assert.That(here.layer, Is.InRange(was.layer, was.layer + 1));
+                Assert.That(here.layer, Is.InRange(was.layer, was.layer + (layers.page.flows == null ? 1 : 3)));
                 if (here.layer == was.layer) Assert.That(here.Part, Is.GreaterThanOrEqualTo(was.Part));
                 Assert.That(here.up, Is.InRange(-0.001f, here.thick + 0.001f));
                 thick.Add(here.thick);
@@ -42,8 +42,8 @@ public sealed class StoneLayersTests
         }
         float least = thick.Min(), most = thick.Max(), usual = layers.thick;
         TestContext.Out.WriteLine($"{page}: {least:0.0} to {most:0.0} m thick, {usual:0.0} as the page has it");
-        Assert.That(least, Is.GreaterThan(0.02f * usual));
-        Assert.That(most, Is.LessThan(2f * usual));
+        if (layers.page.flows == null) Assert.That(least, Is.GreaterThan(0.02f * usual));
+        Assert.That(most, Is.LessThan((layers.page.flows == null ? 2f : 4f) * usual));
         Assert.That(most, Is.GreaterThan(1.3f * least));
     }
 
@@ -230,6 +230,46 @@ public sealed class StoneLayersTests
     {
         float Of(string file, string what) => float.Parse(Named(Read(file), what), CultureInfo.InvariantCulture);
         Assert.That(Of("Land/Shaders/RockLayers.hlsl", "Layer" + name), Is.EqualTo(Of("LandPlan/StoneLayers.cs", name)));
+    }
+
+    [TestCase("WanderSalt")]
+    [TestCase("FallenSalt")]
+    [TestCase("FallenWide")]
+    [TestCase("SoftShare")]
+    [TestCase("ChunkLeast")]
+    [TestCase("ChunkMore")]
+    [TestCase("ChunkWide")]
+    public void TheShaderCountsUnlikeFlowsByTheSameNumbers(string name)
+    {
+        float Of(string from, string what) => float.Parse(Named(Read(from), what), CultureInfo.InvariantCulture);
+        Assert.That(Of("Land/Shaders/RockFlows.hlsl", "Layer" + name), Is.EqualTo(Of("LandPlan/LayerFlows.cs", name)));
+    }
+
+    [Test]
+    public void UnlikeFlowsAreAGreatWallAndThinOnesThatPinchOut()
+    {
+        var layers = Of("unlike flows");
+        var flows = layers.page.flows;
+        int great = Array.IndexOf(flows.tall, flows.tall.Max()), places = 0, pinched = 0;
+        var thickness = new List<float>();
+        foreach (var (x, z) in Places())
+        {
+            places++;
+            var met = new Dictionary<int, float>();
+            for (float level = flows.from; level < flows.from + flows.whole; level += 0.1f) met[flows.At(level, x, z, out float low, out float high)] = high - low;
+            if (met.TryGetValue(great, out float wall)) thickness.Add(wall);
+            if (Enumerable.Range(1, LayerFlows.Many - 2).Any(k => !met.ContainsKey(k))) pinched++;
+        }
+        TestContext.Out.WriteLine($"the great flow {thickness.Min():0} to {thickness.Max():0} m thick, some thin one gone at {pinched} of {places} places");
+        Assert.That(thickness, Has.Count.EqualTo(places));
+        Assert.That(thickness.Min(), Is.GreaterThan(25f));
+        Assert.That(pinched, Is.InRange(places / 8, 3 * places / 4));
+    }
+
+    [Test]
+    public void OnlyTheValleyIslesRockLiesInUnlikeFlows()
+    {
+        foreach (string biome in new[] { "jungle", "cone", "moor", "bamboo", "ashgarden", "glowmoss", "palms", "downs", "pines", "organ", "geode", "thorn" }) Assert.That(CliffsKept.PageOf(biome).flows, Is.Null, biome);
     }
 
     [Test]

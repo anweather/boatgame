@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The rock of the castle town's island as the island is raised, streamed and stood on (#1824): the ocean cliff (CastleRock) broken by the game's own rule on the land as it was before anybody came, for the moats' and the terraces' steep sides are the town's own walls and no cliffs.
-public sealed class CastleShore : IBrokenRock
+public sealed class CastleShore : IBrokenRock, ILooksAgain
 {
     readonly IslandCliffs cliffs;
     readonly float[] heights;
@@ -33,6 +33,8 @@ public sealed class CastleShore : IBrokenRock
     }
 
     public const float Brow = 16f, JoinedOver = 14f, WardOver = 60f;
+
+    public void LookAgain() => cliffs.LookAgain();
 
     public RockChunks Chunks => cliffs.Chunks;
     public CliffPiece Piece(CliffKey key, out CliffSolid solid) => cliffs.Piece(key, out solid);

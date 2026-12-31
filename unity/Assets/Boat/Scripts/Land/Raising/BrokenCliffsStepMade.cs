@@ -155,19 +155,18 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
     {
-        var page = CliffLayersSwitch.On ? asked.page : null;
-        if (page != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes);
-        if (!cliffs.Any) return null;
-        g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
-        return new IslandCliffs(cliffs);
+        var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
+        if (page != null || aslant != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant);
+        if (cliffs.Any) g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
+        return cliffs.Any ? new IslandCliffs(cliffs) : null;
     }
 
     static CliffsAsked AskedOf(BinaryReader r)
     {
         var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32(), lee = r.ReadSingle() };
-        var colours = r.Take<Color>();
-        (asked.cliff, asked.turf) = (colours[0], colours[1]);
+        if (r.Take<Color>() is { } colours) (asked.cliff, asked.turf) = (colours[0], colours[1]);
+        if (r.Take<Vector4>() is { } rounds) asked.aslant = new RockAslant(rounds);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
         return asked;
     }
@@ -199,6 +198,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         w.Write(asked.seed);
         w.Write(asked.lee);
         w.Put(new[] { asked.cliff, asked.turf });
+        w.Put(asked.aslant?.rounds);
         w.Put(asked.kept?.ToArray());
         w.Put(cliffs.Worked());
         w.Put(noGrass);

@@ -1,12 +1,18 @@
-// The Valley Island's river walked as the game's body walks (#1756), from its mouth to its spring and back, with no jump: over the ground as it is drawn and everything that is solid in the river (stones, trunks, rock and banks, as one stands on them), a way found within what the feet lift (OwnWalk), then walked by the body's own sums, a frame at a time.
+// The Valley Island's river walked as the game's body walks (#1756), from its mouth to its spring and back, with no jump: over the ground as it is drawn and everything that is solid in the river (stones, trunks, rock and banks, as one stands on them), a way found within what the feet lift (OwnWalk), then walked by the body's own sums, a frame at a time; and the same with the valley worn, its rock broken by the river (#1770).
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[TestFixture(false)]
+[TestFixture(true)]
 public class RiverWalkedByABodyTests
 {
+    readonly bool worn;
+
+    public RiverWalkedByABodyTests(bool worn) => this.worn = worn;
+
     const float Cell = 0.25f, Drawn = 0.5f, Within = 12f, ByTheWater = 4f, Strays = 2.5f, Climbs = 1.1f, Lifts = 0.4f, Swims = 1.3f;
 
     static readonly float[] Turns = { 0f, 0.6f, -0.6f, 1.2f, -1.2f };
@@ -24,7 +30,7 @@ public class RiverWalkedByABodyTests
         var folder = TestContext.CurrentContext.TestDirectory;
         while (!System.IO.Directory.Exists(System.IO.Path.Combine(folder, "unity/Assets/StreamingAssets/ValleyIsle"))) folder = System.IO.Path.GetDirectoryName(folder);
         var world = new IslandWorld();
-        ValleyIsleDress.HandIn(world, System.IO.Path.Combine(folder, "unity/Assets/StreamingAssets/ValleyIsle"), true);
+        ValleyIsleDress.HandIn(world, System.IO.Path.Combine(folder, "unity/Assets/StreamingAssets/ValleyIsle"), true, worn);
         var isle = RiverGround.In(world.ValleyGround);
         land = isle.land;
         var made = new RiverMade(land, Color.black);
