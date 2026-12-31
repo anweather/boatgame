@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed partial class RiverLand
 {
     public readonly List<RiverStrike> strikes = new();
+    public GreatFall great;
 
     public bool Reached(Vector2 p) => reaches.At(p);
 

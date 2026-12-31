@@ -55,6 +55,7 @@ public static class RiverRules
         for (int k = 0; k < course.falls.Count; k++)
         {
             var fall = course.falls[k];
+            if (fall.bent) continue;
             var pool = new RiverStill { name = "under a fall", kind = RiverStill.Kind.UnderAFall, lip = fall.at, falls = fall.way, brim = fall.half * 0.85f, at = fall.at + fall.way * (Round(fall) * 0.72f), half = Vector2.one * Round(fall), level = fall.foot, deep = 0.55f + 0.36f * fall.High, shelf = 0.55f, ragged = 0.35f, seed = course.seed + 5 * k + 2 };
             land.stills.Add(pool);
             var wall = Horseshoe(land, fall, pool, course.seed + 70 + k * 20, out var wings);

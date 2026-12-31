@@ -41,8 +41,18 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     {
         int slot = (int)(local.x * 7f) * 31 + (int)(local.y * 7f) & Lately - 1;
         var known = lately[slot];
-        if (known == null || known.at.x != local.x || known.at.y != local.y) lately[slot] = known = new Asked { at = local, here = land.At(local) };
+        if (known == null || known.at.x != local.x || known.at.y != local.y) lately[slot] = known = new Asked { at = local, here = UnderAll(local) };
         return known.here;
+    }
+
+    RiverHere UnderAll(Vector2 local)
+    {
+        var here = land.At(local);
+        if (land.great == null) return here;
+        float cut = land.great.Cut(local, here.ground);
+        if (cut >= here.ground) return here;
+        (here.ground, here.near, here.bare, here.face, here.gravel, here.mud) = (cut, true, 1f, 1f, 0f, 0f);
+        return here;
     }
 
     public bool Beside(Vector2 local) => !Away(local) && !Dry(local) && Here(local).near;
@@ -171,6 +181,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
                 areas.Add(new FineArea(at, wide + 2f * (FineBeyond + 2.5f * Mathf.Abs(middle.bend) + SandBeyond * middle.sand), ahead.magnitude + 5f, turn, true, every));
             }
         }
+        if (land.great is { } great)
+            foreach (var (at, wide, along, way) in great.Fine()) areas.Add(new FineArea(centre + at, wide, along, Turn(way), true));
         foreach (var still in land.stills)
         {
             if (still.kind == RiverStill.Kind.Lake)

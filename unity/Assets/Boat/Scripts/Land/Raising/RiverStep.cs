@@ -39,7 +39,7 @@ public sealed partial class RiverRaisingStep
     readonly RiverPieces.Piece living = new();
     Mesh livingMesh;
     int rivers;
-    Material water, falls, things;
+    Material water, falls, things, greatFall, greatThings, greatWater;
     static readonly int TornId = Shader.PropertyToID("_TornPicture");
     System.Threading.Tasks.Task<byte[]> tearing;
 
@@ -61,6 +61,17 @@ public sealed partial class RiverRaisingStep
             if (AtOnce) Torn();
         }
         things = Resources.Load<Material>("River things");
+        if (IslandWorld.Current.GreatFalls && IslandWorld.Current.TornFalls && falls != null && things != null)
+        {
+            greatFall = new Material(falls) { hideFlags = HideFlags.DontSave };
+            greatFall.DisableKeyword("_RIVER_TORN");
+            greatFall.EnableKeyword("_RIVER_GREAT");
+            greatWater = new Material(water) { hideFlags = HideFlags.DontSave };
+            greatWater.DisableKeyword("_RIVER_POOL");
+            greatWater.EnableKeyword("_RIVER_BROWN");
+            greatThings = new Material(things) { hideFlags = HideFlags.DontSave };
+            greatThings.EnableKeyword("_RIVER_HOLLOWED");
+        }
         if (!IslandWorld.Current.TornFalls || things == null) return;
         things = new Material(things) { hideFlags = HideFlags.DontSave };
         things.EnableKeyword("_RIVER_SPRAYED");
@@ -281,16 +292,17 @@ public sealed partial class RiverRaisingStep
         if (!g.up || water == null || !island.shown || island.root == null) return;
         var from = eye.transform.position - island.root.transform.position;
         var m = island.root.transform.localToWorldMatrix;
+        var (own, lying, runs) = g.land.great != null && greatFall != null ? (greatFall, greatThings, greatWater) : (falls, things, water);
         foreach (var key in g.waters)
         {
             var mesh = g.shown[key].mesh;
-            if (mesh.bounds.SqrDistance(from) < RiverNear.WaterWithin * RiverNear.WaterWithin) Graphics.DrawMesh(mesh, m, key.kind == RiverKey.Fall ? falls : water, 0, eye, 0, null, false, true);
+            if (mesh.bounds.SqrDistance(from) < RiverNear.WaterWithin * RiverNear.WaterWithin) Graphics.DrawMesh(mesh, m, key.kind == RiverKey.Fall ? own : runs, 0, eye, 0, null, false, true);
         }
         if (island == near && living.tris.Count > 0) Graphics.DrawMesh(livingMesh, m, things, 0, eye, 0, null, true, true);
         for (int lot = 0; g.river.Made is { } made && lot < made.lots.Count; lot++)
         {
             int level = g.river.Shown(lot, from);
-            if (level >= 0 && g.shown.TryGetValue(new RiverKey(level, lot), out var shown) && shown.mesh != null) Graphics.DrawMesh(shown.mesh, m, things, 0, eye, 0, null, level < 2, true);
+            if (level >= 0 && g.shown.TryGetValue(new RiverKey(level, lot), out var shown) && shown.mesh != null) Graphics.DrawMesh(shown.mesh, m, lying, 0, eye, 0, null, level < 2, true);
         }
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>())
         {

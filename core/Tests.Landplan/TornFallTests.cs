@@ -17,6 +17,15 @@ public sealed class TornFallTests
         Assert.That(CliffFeetSwitch.OnIn(new[] { "Boat.exe", TornFallsSwitch.Asked }), Is.False);
     }
 
+    [Test]
+    public void TheGreatFallIsAskedForByItsOwnWordAlone()
+    {
+        Assert.That(GreatFallSwitch.OnIn(null), Is.False);
+        Assert.That(GreatFallSwitch.OnIn(new[] { "Boat.exe", TornFallsSwitch.Asked, "-river-to-follow" }), Is.False);
+        Assert.That(GreatFallSwitch.OnIn(new[] { "Boat.exe", GreatFallSwitch.Asked }), Is.True);
+        Assert.That(TornFallsSwitch.OnIn(new[] { "Boat.exe", GreatFallSwitch.Asked }), Is.False);
+    }
+
     [TestCase(0.5f, 1.2f)]
     [TestCase(1.6f, 5.2f)]
     [TestCase(2.5f, 8f)]

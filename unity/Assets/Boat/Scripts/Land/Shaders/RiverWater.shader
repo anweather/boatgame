@@ -19,7 +19,13 @@ Shader "Boat/River Water"
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
-            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN _RIVER_POOL
+            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN _RIVER_GREAT _RIVER_POOL _RIVER_BROWN
+            #ifdef _RIVER_GREAT
+            #define _RIVER_TORN
+            #endif
+            #ifdef _RIVER_BROWN
+            #define _RIVER_POOL
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define PEAK_CLOUD
@@ -33,6 +39,9 @@ Shader "Boat/River Water"
             struct Varyings { float4 positionCS : SV_POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float4 place : TEXCOORD3; float2 froth : TEXCOORD4;
                 #ifdef _RIVER_TORN
                 half3 cloud : TEXCOORD5; half3 clear : TEXCOORD6; half4 sky : TEXCOORD7;
+                #endif
+                #ifdef _RIVER_GREAT
+                half4 shone : TEXCOORD8;
                 #endif
                 #ifdef _RIVER_POOL
                 float4 pool : TEXCOORD5;
@@ -94,6 +103,9 @@ Shader "Boat/River Water"
                 return saturate(film * (0.35 + 0.9 * thick) + smoothstep(0.45, 1.0, thick) * (0.55 + 0.45 * smoothstep(0.5, 0.1, small.x)));
             }
 
+            #ifdef _RIVER_GREAT
+            #include "TornGreat.hlsl"
+            #endif
             #if defined(_RIVER_TORN) || defined(_RIVER_POOL)
             #include "TornFall.hlsl"
             #endif
@@ -111,6 +123,9 @@ Shader "Boat/River Water"
                 #ifdef _RIVER_TORN
                 float age = 0.0;
                 [branch] if (v.run.w < 1.5) o.world += float3(v.way.x, 0.0, v.way.y) * TornBulges(v.run, v.more, v.way);
+                #ifdef _RIVER_GREAT
+                else if (v.run.w < 3.5 && v.way.w > GreatPlumeFrom) o.world = GreatPlume(o.world, v.run, v.way, age);
+                #endif
                 else if (v.run.w < 3.5) o.world = TornPuff(o.world, v.run, v.way, age);
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
@@ -126,6 +141,9 @@ Shader "Boat/River Water"
                 #endif
                 #ifdef _RIVER_TORN
                 o.sky = half4(SampleSH(half3(0, 1, 0)), TornNear(o.world));
+                #ifdef _RIVER_GREAT
+                o.shone = GreatShone(o.world);
+                #endif
                 o.cloud = (half3)PeakClouded(0.0, o.world);
                 o.clear = (half3)PeakClouded(1.0, o.world) - o.cloud;
                 #endif
@@ -211,8 +229,15 @@ Shader "Boat/River Water"
 
                 float down = max(-view.y, 0.18), through = max(deep, 0.0) * (1.0 + 0.55 * (1.0 / down - 1.0));
                 half3 pool = lerp(half3(0.034, 0.05, 0.024), half3(0.012, 0.03, 0.022), saturate(deep * 0.75)), blue = lerp(half3(0.09, 0.21, 0.2), half3(0.008, 0.075, 0.12), saturate(deep * 0.3));
+                #ifdef _RIVER_BROWN
+                pool = lerp(half3(0.105, 0.05, 0.014), half3(0.02, 0.01, 0.005), saturate(deep * 0.8));
+                blue = lerp(half3(0.16, 0.09, 0.035), half3(0.03, 0.022, 0.014), saturate(deep * 0.5));
+                #endif
                 half3 body = lerp(pool, blue, saturate(sandy * 1.2)) * day;
                 float above = smoothstep(10.0, 55.0, far), hides = 1.0 - exp(-through * lerp(1.05, 0.55, sandy) * (1.0 + 1.6 * above));
+                #ifdef _RIVER_BROWN
+                hides = 1.0 - (1.0 - hides) * exp(-through * 0.8);
+                #endif
                 hides = max(hides, 0.42 * above * smoothstep(0.0, 0.12, deep));
                 float bent = (h - 0.5) * 1.5 * middling * (1.0 - 0.6 * slack);
                 float wet = (0.5 + 0.55 * bent) * smoothstep(0.0, 0.05, deep) * (1.0 - 0.6 * sandy);
@@ -226,6 +251,9 @@ Shader "Boat/River Water"
                 float overBank = smoothstep(0.04, 0.42 - 0.24 * slack, bounced.y + 0.12 * (hump - 0.5));
                 overBank = max(overBank, slack * (0.5 + 0.25 * Noise(q * float2(0.05, 0.21) + _RiverClock * 0.02)));
                 half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 1.1, overBank);
+                #ifdef _RIVER_BROWN
+                mirrored *= half3(0.74, 0.67, 0.59);
+                #endif
                 float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick) * (1.0 - _GlintLess);
 
                 float lee = i.froth.x, carried = i.froth.y * saturate(1.0 - 0.75 * slack);

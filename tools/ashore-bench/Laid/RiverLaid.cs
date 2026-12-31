@@ -53,10 +53,23 @@ public static class RiverLaid
         return (At(both[0]), At(both[1]));
     }
 
-    public static bool Is(string name) => name[0] == 'r' && name.Length > 1 && char.IsDigit(name[1]);
+    public static bool Is(string name) => name[0] == 'w' && name.Length > 1 && (char.IsDigit(name[1]) || name[1] == '-') || name[0] == 'r' && name.Length > 1 && char.IsDigit(name[1]);
+
+    static (Vector3, Vector3) ByTheFall(string name, GreatFall great)
+    {
+        Vector3 At(string one)
+        {
+            var v = one.TrimStart('w').Split(':').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            var p = great.Out(new Vector2(v[0], v[1]));
+            return new Vector3(p.x, great.fall.foot + v[2], p.y);
+        }
+        var both = name.Split('>');
+        return (At(both[0]), At(both[1]));
+    }
 
     public static (Vector3, Vector3) Eye(string name, RiverLand land)
     {
+        if (name[0] == 'w') return ByTheFall(name, land.great);
         Vector3 At(string one)
         {
             var v = one.TrimStart('r').Split(':').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();

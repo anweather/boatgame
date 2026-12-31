@@ -116,7 +116,7 @@ public class WorldSound : MonoBehaviour
         Fires();
         if (!NewSounds.Ears) Surfing(ear);
         Falls(ear);
-        river.Hear(ear, transform);
+        river.Hear(ear, transform, theSea.InScene is { } around ? around.weather.Wind : default);
         Birds(ear);
         Rookery(ear);
         if (!NewSounds.Ears) Wood(ear);

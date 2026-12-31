@@ -7,7 +7,7 @@ public struct RiverLies
     public Vector3 at, size;
     public float turn, tip, level;
     public int salt;
-    public bool stepping, broken;
+    public bool stepping, broken, great;
 }
 
 public struct RiverTrunk
@@ -21,7 +21,7 @@ public struct RiverTrunk
 public sealed class RiverThings
 {
     public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f, TipLies = 0.2f, LipLeast = 0.3f, LipBefore = 3f, LipAfter = 1.2f;
-    public const float Stone = 0f, Wall = 0.25f, Rock = 0.45f, Wood = 1f, Earth = 2f;
+    public const float Stone = 0f, Wall = 0.25f, Great = 0.3f, Rock = 0.45f, Wood = 1f, Earth = 2f;
 
     public readonly List<RiverLies> stones = new();
     public readonly List<RiverTrunk> trunks = new();
@@ -48,13 +48,14 @@ public sealed class RiverThings
         Round();
         Broken();
         Stranded();
+        land.great?.Settles(this);
         life = RiverLifeLaid.Of(land, this);
         tracks = RiverLifeLaid.Tracks(land, life);
     }
 
     float U(int a, int b, int what) => RiverNoise.Hash(land.seed + 60 + what, a, b);
 
-    void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f, bool broken = false)
+    internal void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f, bool broken = false)
     {
         var here = land.At(p);
         if (!stepping && OverAFall(p, size)) return;
@@ -220,6 +221,7 @@ public sealed class RiverThings
     {
         for (int w = 0; w < land.walls.Count; w++)
         {
+            if (land.walls[w].great != null) continue;
             float gone = 0f;
             for (int k = 1; k < land.walls[w].line.Count; k++)
             {

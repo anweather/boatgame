@@ -16,6 +16,8 @@
 #define SAMPLE_TEXTURE2D(tex, smp, uv) tex.Sample(smp, uv)
 #define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
 #define SAMPLE_TEXTURE2D_BIAS(tex, smp, uv, bias) tex.SampleBias(smp, uv, bias)
+#define TEXTURE2D_X(name) TEXTURE2D(name)
+#define SAMPLE_TEXTURE2D_X_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
 #define SAMPLE_TEXTURE3D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
 #define LOAD_TEXTURE2D(tex, at) tex.Load(int3(at, 0))
 #define CBUFFER_START(name)
@@ -24,6 +26,7 @@
 #define UNITY_SETUP_INSTANCE_ID(input)
 
 SAMPLER(sampler_LinearClamp);
+float4 _ScaledScreenParams;
 SAMPLER(sampler_PointClamp);
 SAMPLER(sampler_LinearRepeat);
 

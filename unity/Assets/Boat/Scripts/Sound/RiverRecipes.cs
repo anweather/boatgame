@@ -3,7 +3,7 @@ using UnityEngine;
 // A river's four sounds made from numbers (#1756): the riffle, a quick bright chatter of many small drops over a band of noise that never holds still; the fall, a broad pour with a low beating where it strikes; the slack water, slow laps and now and then a glug under a stone; the spring, water welling up in soft rounds. Water with a middle made of noise (E1338): the drops are many and none rings. RiverHeard says which is heard and how loud.
 public static class RiverRecipes
 {
-    public static readonly SoundRecipe Riffle = Riffling(), Fall = Pouring(), Slack = Lapping(), Spring = Welling();
+    public static readonly SoundRecipe Riffle = Riffling(), Fall = Pouring(), Slack = Lapping(), Spring = Welling(), Roar = Roaring();
 
     public static readonly SoundRecipe Whistle = new("River: kingfisher", 0.42f, 1760u, (ref Maker m) =>
     {
@@ -21,7 +21,7 @@ public static class RiverRecipes
         return m.b * Mathf.Exp(-m.t * 26f) * 0.9f + Mathf.Sin(m.a * Mathf.PI * 2f) * Mathf.Exp(-m.t * 22f) * Mathf.Clamp01(m.t * 60f) * 0.45f;
     });
 
-    public static SoundRecipe Of(int kind) => kind == RiverHeard.Riffle ? Riffle : kind == RiverHeard.Fall ? Fall : kind == RiverHeard.Slack ? Slack : Spring;
+    public static SoundRecipe Of(int kind) => kind == RiverHeard.Riffle ? Riffle : kind == RiverHeard.Fall ? Fall : kind == RiverHeard.Slack ? Slack : kind == RiverHeard.Roar ? Roar : Spring;
 
     static SoundRecipe Riffling()
     {
@@ -55,6 +55,23 @@ public static class RiverRecipes
             float splashes = Noise.Bubbles(ref m, s, 0, 520f, 600f, 3800f, 0f, 2f, 4f);
             return (strikes * 1.5f * Mathf.Exp(0.35f * beat) + pour * 0.42f * Mathf.Exp(0.16f * churn) + middle * 0.45f + splashes * 0.07f) * Mathf.Exp(0.1f * swell);
         }, 0.21f);
+    }
+
+    static SoundRecipe Roaring()
+    {
+        Vector2 heaves = Noise.Slow(0.55f), beats = Noise.Slow(0.16f), swells = Noise.Slow(3.4f);
+        float deep = Noise.Pass(120f), low = Noise.Pass(330f), top = Noise.Pass(2600f), under = Noise.Pass(420f), body = Noise.Pass(820f), bodyUnder = Noise.Pass(160f);
+        return new("River: roar", 29f, 1762u, (ref Maker m) =>
+        {
+            const int x = Noise.BubbleBank;
+            var s = m.Bank(x + 14);
+            float heave = Noise.Wander(ref s[x], m.White(), heaves), beat = Noise.Wander(ref s[x + 1], m.White(), beats), swell = Noise.Wander(ref s[x + 2], m.White(), swells), n = m.White();
+            float shakes = Noise.Low(ref s[x + 4], Noise.Low(ref s[x + 3], n, deep), deep), strikes = Noise.Low(ref s[x + 6], Noise.Low(ref s[x + 5], n, low), low);
+            float pour = Noise.Low(ref s[x + 8], Noise.Low(ref s[x + 7], n, top), top) - Noise.Low(ref s[x + 9], n, under);
+            float middle = Noise.Low(ref s[x + 11], Noise.Low(ref s[x + 10], n, body), body) - Noise.Low(ref s[x + 12], n, bodyUnder);
+            float splashes = Noise.Bubbles(ref m, s, 0, 640f, 380f, 2400f, 0f, 2f, 4f);
+            return (shakes * 2.1f * Mathf.Exp(0.4f * beat) + strikes * 1.2f * Mathf.Exp(0.3f * heave) + middle * 0.6f + pour * 0.24f * Mathf.Exp(0.2f * heave) + splashes * 0.05f) * Mathf.Exp(0.12f * swell);
+        }, 0.22f);
     }
 
     static SoundRecipe Lapping()

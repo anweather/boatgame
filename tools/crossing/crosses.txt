@@ -1492,6 +1492,7 @@ Land/ForcedStorm.cs
 Land/ForestStandShapes.cs
 Land/FoundThings.cs
 Land/GamePostPlan.cs
+Land/GreatFallShape.cs
 Land/Haul.cs
 Land/HeapShared.cs
 Land/HomeFinds.cs
@@ -1807,6 +1808,10 @@ LandPlan/PlantRulesWhite.cs
 LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
+LandPlan/Rivers/GreatFall.cs
+LandPlan/Rivers/GreatFallRim.cs
+LandPlan/Rivers/GreatFallRock.cs
+LandPlan/Rivers/GreatFallSwitch.cs
 LandPlan/Rivers/RiverBanks.cs
 LandPlan/Rivers/RiverCourse.cs
 LandPlan/Rivers/RiverCrags.cs

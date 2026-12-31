@@ -146,6 +146,28 @@ public static class Program
             RiverWorlds.Streams(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "great-page")
+        {
+            RiverPage.Great = true;
+            RiverPage.Write(args[1], new[] { args[2], args[3], "0", "0" });
+            File.WriteAllBytes(Path.Combine(args[1], "torn.rgba"), TornPicture.Made());
+            return 0;
+        }
+        if (args[0] == "great-said")
+        {
+            GreatFallSeen.Said(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
+        if (args[0] == "great-map")
+        {
+            GreatFallSeen.Map(int.Parse(args[1]), int.Parse(args[2]), args[3], new Vector2(float.Parse(args[4], Inv), float.Parse(args[5], Inv)), float.Parse(args[6], Inv));
+            return 0;
+        }
+        if (args[0] == "great-where")
+        {
+            GreatFallSeen.Where(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
         if (args[0] == "river-across")
         {
             RiverWorlds.Mouth(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), float.Parse(args[4], Inv));
@@ -250,6 +272,7 @@ public static class Program
         PlaceScene.Rock = ValleyRockSwitch.In(args);
         IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
         IslandWorld.Current.TornFalls = args.Contains(TornFallsSwitch.Asked);
+        IslandWorld.Current.GreatFalls = args.Contains(GreatFallSwitch.Asked);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);

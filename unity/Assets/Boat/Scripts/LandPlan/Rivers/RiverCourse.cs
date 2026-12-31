@@ -30,8 +30,11 @@ public struct RiverFall
     public int lip;
     public Vector2 at, way;
     public float top, foot, half;
+    public bool bent;
 
     public float High => top - foot;
+
+    public float Bow(float across) => bent ? GreatFallRim.Bow(across) : 0f;
 }
 
 public sealed class RiverCourse

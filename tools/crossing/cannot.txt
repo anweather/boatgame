@@ -281,3 +281,4 @@ City/Game/PeopleReady.cs goes through a village's people on a worker, their talk
 Kit/KitComing.cs hands a thing to a worker and takes it back a mesh a picture (Task), and a page has no workers
 Asks/TradeShapes.cs lays its things by PartsMesh, whose sorted dictionary of pairs a page has none of
 Sound/MadeInTurn.cs takes back what workers made (Task), and a page has none
+MadeIslands/GreatFallSite.cs chooses among a world's settled islands (MadeIslands), which keep and read files (BinaryReader), as the islands' own source does
