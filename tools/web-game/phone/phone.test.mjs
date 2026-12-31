@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { lineOf, named, rateOf } from '../../walk-page/page/speed.js';
+import { browserOf, lineOf, named, rateOf } from '../../walk-page/page/speed.js';
 import { Places, laid, opened, root } from './lib.mjs';
 
 const skip = existsSync(join(root, 'tools/walk-sail/out/the-cay')) ? false : 'the page is not made', Most = 250e6;
@@ -44,6 +44,17 @@ test('it all lies under 250 MB at the finest measure', { skip }, async () => {
 
 test('the line says what was seen, in one row', () => {
   const rates = Object.fromEntries(Places.map((p) => [p, rateOf([...Array(95).fill(16.7), ...Array(5).fill(33.3)])]));
-  assert.equal(lineOf({ rates, size: [700, 1519], screen: [1170, 2532], card: 'ANGLE (Qualcomm, Adreno (TM) 619, OpenGL ES 3.2)', sent: 9.2e6, measure: '1.80 dots, 60, 4 of 4' }), 'Boat speed: cay 57/30, sea 57/30, dock 57/30, fire 57/30; 700x1519 of 1170x2532 (1.80 dots, 60, 4 of 4); Qualcomm Adreno (TM) 619; 9.2 MB');
+  assert.equal(lineOf({ rates, size: [700, 1519], screen: [1170, 2532], card: 'ANGLE (Qualcomm, Adreno (TM) 619, OpenGL ES 3.2)', sent: 9.2e6, measure: '1.80 dots, 60, 4 of 4', browser: 'Chrome 143' }), 'Boat speed: cay 57/30, sea 57/30, dock 57/30, fire 57/30; 700x1519 of 1170x2532 (1.80 dots, 60, 4 of 4); Qualcomm Adreno (TM) 619; Chrome 143; 9.2 MB');
   assert.equal(named('Apple GPU'), 'Apple GPU');
+  assert.equal(named('ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar'), 'NVIDIA NVIDIA GeForce GTX 980 or similar', 'Firefox says a cover name, and says so');
+  assert.equal(named('Apple M1, or similar'), 'Apple M1 or similar');
+  assert.match(named(`${'A card with a long name '.repeat(5)}, or similar`), /^.{40,48} or similar$/);
+});
+
+test('the speed line names the browser and its version', () => {
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)', phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  assert.deepEqual(
+    [`${mac} Chrome/143.0.0.0 Safari/537.36`, `${mac} Chrome/143.0.0.0 Safari/537.36 Edg/142.0.0.0`, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0', `${phone} Version/19.1 Mobile/15E148 Safari/604.1`, `${phone} CriOS/143.0.1 Mobile/15E148 Safari/604.1`, `${mac} SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36`, 'a kettle'].map(browserOf),
+    ['Chrome 143', 'Edge 142', 'Firefox 146', 'Safari 19.1', 'Chrome 143', 'Samsung 29', 'another browser']
+  );
 });

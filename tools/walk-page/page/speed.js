@@ -96,10 +96,22 @@ export class Through {
   }
 }
 
-export const named = (card) => card.replace(/^ANGLE \((.*)\)$/, '$1').replace(/\(0x[^)]*\)?|Direct3D.*|OpenGL ES.*|,? ?Unspecified Version/g, '').replace(/[^\w .()+-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+const Cover = /,? or similar$/i;
 
-export function lineOf({ rates, size, card, sent, screen, measure = '' }) {
-  return `Boat speed: ${Places.map((p) => `${p} ${rates[p].map((v) => Math.round(v)).join('/')}`).join(', ')}; ${size.join('x')} of ${screen.join('x')}${measure ? ` (${measure})` : ''}; ${named(card)}; ${(sent / 1e6).toFixed(1)} MB`;
+export const named = (card) => card.replace(Cover, '').replace(/^ANGLE \((.*)\)$/, '$1').replace(/\(0x[^)]*\)?|Direct3D.*|OpenGL ES.*|,? ?Unspecified Version/g, '').replace(/[^\w .()+-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48).trim() + (Cover.test(card) ? ' or similar' : '');
+
+const Browsers = [[/Edg(?:A|iOS)?\/(\d+)/, 'Edge'], [/OPR\/(\d+)/, 'Opera'], [/SamsungBrowser\/(\d+)/, 'Samsung'], [/(?:Firefox|FxiOS)\/(\d+)/, 'Firefox'], [/(?:Chrome|CriOS)\/(\d+)/, 'Chrome'], [/Version\/(\d+(?:\.\d+)?).*Safari/, 'Safari']];
+
+export function browserOf(agent) {
+  for (const [like, name] of Browsers) {
+    const is = like.exec(agent);
+    if (is) return `${name} ${is[1]}`;
+  }
+  return 'another browser';
+}
+
+export function lineOf({ rates, size, card, sent, screen, measure = '', browser }) {
+  return `Boat speed: ${Places.map((p) => `${p} ${rates[p].map((v) => Math.round(v)).join('/')}`).join(', ')}; ${size.join('x')} of ${screen.join('x')}${measure ? ` (${measure})` : ''}; ${named(card)}; ${browser}; ${(sent / 1e6).toFixed(1)} MB`;
 }
 
 export function rateOf(took) {
@@ -162,6 +174,6 @@ export async function runs(seconds = Lasts, settles = Settles) {
   on = false;
   document.getElementById('speed-at').remove();
   walk.state.keys.clear();
-  const { drawn } = walk, sent = performance.getEntriesByType('resource').reduce((n, r) => n + (r.encodedBodySize || r.decodedBodySize || 0), 0), line = lineOf({ rates, size: [drawn.canvas.width, drawn.canvas.height], screen: [innerWidth, innerHeight].map((v) => Math.round(v * devicePixelRatio)), card: cardOf(drawn.gl), sent, measure: drawn.measure?.says() });
+  const { drawn } = walk, sent = performance.getEntriesByType('resource').reduce((n, r) => n + (r.encodedBodySize || r.decodedBodySize || 0), 0), line = lineOf({ rates, size: [drawn.canvas.width, drawn.canvas.height], screen: [innerWidth, innerHeight].map((v) => Math.round(v * devicePixelRatio)), card: cardOf(drawn.gl), sent, measure: drawn.measure?.says(), browser: browserOf(navigator.userAgent) });
   return { line, box: shows(line) };
 }

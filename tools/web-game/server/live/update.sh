@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Brings the web game on this machine to the version that is tagged `live` in the registry. A new version is first tried beside the running one, in containers, a network and an empty volume of its own on ports nobody knows, and without the key for the people's minds; only when it is healthy there does it take the other's place, and if it is not healthy in that place either, the last good one is put back. Meant to be run each two minutes (web-game-update.timer); it asks the registry, nobody asks this machine. It writes one line to update.log when something has changed or gone wrong, or when its own files are not those the version was made with, and nothing else. What it remembers is in state/ (`good` and `sick`: the version kept, the one that failed; sick.log: what the failed one said; old: which files were last said to be old; trying: a trial has not been cleared away yet), the files of the version before in before/, for pages still open in a player's browser. It never touches .env or what players said (the volume `heard`). Usage: ./update.sh, or ./update.sh again (starts the good version again, after a change in .env)
+# Brings the web game on this machine to the version that is tagged `live` in the registry. A new version is first tried beside the running one, in containers, a network and an empty volume of its own on ports nobody knows, and without the key for the people's minds; only when it is healthy there does it take the other's place, and if it is not healthy in that place either, the last good one is put back. Meant to be run each two minutes (web-game-update.timer); it asks the registry, nobody asks this machine. It writes one line to update.log when something has changed or gone wrong, or when its own files are not those the version was made with, and nothing else. What it remembers is in state/ (`good` and `sick`: the version kept, the one that failed; sick.log: what the failed one said; old: which files were last said to be old; trying: a trial has not been cleared away yet; no-login: an empty Docker folder, so that no old login saved on this machine is sent along when the images are fetched, which need none), the files of the version before in before/, for pages still open in a player's browser. It never touches .env or what players said (the volume `heard`). Usage: ./update.sh, or ./update.sh again (starts the good version again, after a change in .env)
 set -u
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 umask 022
 unset WEB_GAME_ROOM_IMAGE WEB_GAME_PAGES_IMAGE
-mkdir -p state before
+mkdir -p state/no-login before
 exec 9> state/lock
 flock -n 9 || exit 0
 
@@ -34,6 +34,12 @@ remembers() { printf '%s\n' "$2" > "state/$1.new" && mv "state/$1.new" "state/$1
 id_of() { docker image inspect -f '{{.Id}}' "$1" 2> /dev/null; }
 
 commit_of() { docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$1" 2> /dev/null; }
+
+fetches() {
+  local host
+  host=${DOCKER_HOST:-$(docker context inspect -f '{{.Endpoints.docker.Host}}' 2> /dev/null)}
+  DOCKER_HOST=$host DOCKER_CONFIG=$PWD/state/no-login timeout -k 10 900 docker pull -q "$1" > /dev/null 2> state/refused 9>&-
+}
 
 runs() {
   local s c
@@ -143,7 +149,7 @@ room=$(grep -m 1 'web-game-room' <<< "$names")
 pages=$(grep -m 1 'web-game-pages' <<< "$names")
 
 for image in "$room" "$pages"; do
-  timeout -k 10 900 docker pull -q "$image" > /dev/null 2> state/refused 9>&- && continue
+  fetches "$image" && continue
   says_once 'the registry did not give the images; what runs stays'
   [ -z "$good" ] || runs "$good" || starts "$good"
   exit 1
