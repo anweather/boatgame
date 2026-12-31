@@ -36,6 +36,15 @@ public sealed class CastlePieces
 
         public float Away(Vector3 eye) => (new Vector3(Mathf.Clamp(eye.x, low.x, high.x), Mathf.Clamp(eye.y, low.y, high.y), Mathf.Clamp(eye.z, low.z, high.z)) - eye).magnitude;
 
+        public const float AllRound = 40f, BehindWaits = 400f;
+
+        public float Turn(Vector3 eye, Vector3 forward)
+        {
+            float away = Away(eye);
+            var to = (low + high) * 0.5f - eye;
+            return away > AllRound && to.x * forward.x + to.z * forward.z < 0f ? away + BehindWaits : away;
+        }
+
         public int Triangles(int level)
         {
             int sum = 0;

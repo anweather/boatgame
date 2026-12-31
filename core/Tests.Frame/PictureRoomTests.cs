@@ -72,4 +72,14 @@ public class PictureRoomTests
         var (untold, _) = Played(28.0, _ => 0.0, false, false);
         Assert.That(slow.Count, Is.LessThan(1.2 * untold.Count));
     }
+
+    [Test]
+    public void WhereNobodyTellsOfPicturesAnyMoreTheWholeBudgetIsThere()
+    {
+        var room = new PictureRoom();
+        Assert.That(room.Left(5.0, 0.0), Is.EqualTo(FrameShare.BudgetMs), "never told");
+        room.Starts(5.0, 5.0, 0.0);
+        Assert.That(room.Left(5.012, 0.0), Is.LessThan(0.0), "a picture that is long");
+        Assert.That(room.Left(7.0, 0.0), Is.EqualTo(FrameShare.BudgetMs), "forgotten");
+    }
 }

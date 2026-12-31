@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung square by square, the nearest first and a little each frame, each square at the fineness its distance asks for and solid to a body. Let go when the island is far behind.
+// The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung square by square, the nearest first and what is past some forty metres behind one last (Square.Turn), a little each frame, each square at the fineness its distance asks for and solid to a body. Let go when the island is far behind.
 public interface ICastleStands
 {
     CastleHanded.Isle Isle { get; }
@@ -30,7 +30,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         public Mesh solid;
         public Task cooked;
         public bool stands;
-        public float away;
+        public float away, turn;
     }
 
     Islands isles;
@@ -109,7 +109,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         }
         if (root == null) return;
         root.gameObject.SetActive(isles.ShowsNear(raised.plan));
-        Hang(eye - root.position);
+        Hang(eye - root.position, cam.transform.forward);
         Turn(eye - root.position);
         burns = CastleLooks.Burns(burns, byDay(), GameClock.Step);
         drawn.LampsBurn(burns);
@@ -224,17 +224,17 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         m.on.localScale = Vector3.one * at.size;
     }
 
-    void Hang(Vector3 eye)
+    void Hang(Vector3 eye, Vector3 forward)
     {
         if (rest.Rests(eye) || !FrameShare.Now.Begin("CastleTownInWorld.Hang", GameClock.Frame, GameClock.WorkerSeconds)) return;
-        Hangs(eye);
+        Hangs(eye, forward);
         FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
-    void Hangs(Vector3 eye)
+    void Hangs(Vector3 eye, Vector3 forward)
     {
-        foreach (var h in hung) h.away = h.square.Away(eye);
-        hung.Sort(static (a, b) => a.away.CompareTo(b.away));
+        foreach (var h in hung) (h.away, h.turn) = (h.square.Away(eye), h.square.Turn(eye, forward));
+        hung.Sort(static (a, b) => a.turn.CompareTo(b.turn));
         late ??= Late;
         rest.Begin(eye);
         bool whole = true;
