@@ -2,8 +2,8 @@
 
 Brief 613, 30 December 2026, branch `stack/play-full-speed-4`, on `stack/play-full-speed-3` as it was judged ready. **No Unity was here: nobody has seen this build, and no frame was timed.**
 
-**In short.** All twelve pieces the brief and its later notes name are in, each a merge of its own. Counted on the bench, home's village by day costs a quarter of the grass's sums and throws two fifths of its shade, with no person, flame or plant fewer. One command times each speed piece by itself from the one build.
-The PC has to lay the scene and record its shaders from this branch before it builds.
+**In short.** Nineteen pieces are in, each a merge of its own with its tests, and what refused the third build is mended. Counted on the bench, home's village by day costs a quarter of the grass's sums and throws two fifths of its shade, and the sea costs a third less, with no person, flame or plant fewer. One command times each speed piece by itself from the one build.
+**618 (rock without columns on every island) is left out:** its join was not clean. It clashes in the very rule that says what is stone, which the lighter rock and the second look have changed since.
 
 ## What is in
 
@@ -12,17 +12,24 @@ The PC has to lay the scene and record its shaders from this branch before it bu
 | The grass for a quarter of its sums | `perf/grass` (605) | `-no-grass-map` turns it off |
 | Home's shade, softer corners at half size, the castle's bay | `perf/home-and-bay` (602) | `-shade-all-day`, `-village-whole`, `-corners-whole`, `-people-shade-whole` turn it off |
 | Whose raft is whose; a city's doors, eggs, the dog, alike for two friends | `bugfix/whose-raft` (603), with the small module `Boat.Doors` | none |
-| The weaver comes along; hands in the water; a friend's raft and the ship take them too | `feature/somebody-comes-along-second` (599) | `-somebody-comes`, on already |
+| The weaver and the boatwright come along; hands in the water, your own too; ashore on any shore; what they bring goes from hand to hand | `feature/somebody-comes-along-second` (599), `-third` (615) | `-somebody-comes`, on already |
 | People in a fifth of their draws | `perf/people-draws` (607) | none |
-| No place that holds a player | `bugfix/no-place-holds` (601) | none |
+| No place that holds a player, and the second look at the rock once an island stands | `bugfix/no-place-holds` (601), `bugfix/no-place-holds-second` (619) | none |
 | The Valley Island's rock broken as rock breaks, in place of the mix | `feature/1770-valley-rock-broken` (604) | none: `-worn-valley` has it |
 | The crew's own wall at home, both rounds | `feature/the-shelf-at-home-second` (608) | **`-our-shelf`**, new in start files 1 and 9 |
 | The fire's and the moon's shade, the castle's far wood | `perf/fire-and-far-wood` (614) | `-shade-all-day` and `-tree-cards-whole` turn it off |
-| Water that falls in lumps, threads and drops | `look/falling-water` (620) | **`-torn-falls`**, in all nine start files |
+| Water that falls in ropes and drops, with foam where it lands | `look/falling-water` (620), and `-third` (631) in its place | **`-torn-falls`**, in all nine start files |
 | The great cities' ground: roads at one height where they meet, people by the stairs | `bugfix/city-ground` (606) | none |
+| The same sea for a third fewer sums | `perf/the-sea` (624) | none |
+| Rivers and brooks end in no sawtooth at the sea | `bugfix/river-mouth` (628) | none |
+| No picture waits for the plan of a fog or a calm | `perf/no-stops` (627) | none |
+| Fewer forms of the dear shaders: a build for its start files alone | `perf/fewer-forms` (621) | `build.mjs --played` |
+| Mends found by reading this branch | `bugfix/fourth-build-read` (633) | none |
+| The third build's own mends: shaders, the late boat's lamp | `stack/play-full-speed-3` again | none |
+| An island is seen once its leaves are painted; nobody is dropped as the crossing begins | two mends of `develop` (357eb0bec, 1cfeb7eed) | none |
 | The dry island's red stones, mended | from `look/cliff-feet-second` (612), nothing else of it | none |
 
-`-cliff-feet` is in no start file; its code stays, off. **One line of numbers for all: the save is 54, the network 26,** above every branch's own. The kept rock on the disk is version 5, so the first start makes it anew. The made islands kept on the disk are laid anew once too, for the cities' ground changed. Not in, because not judged by then: 615, 619, 621, 623, 627, 628.
+`-cliff-feet` is in no start file; its code stays, off. **One line of numbers for all: the save is 54, the network 26,** above every branch's own. The kept rock on the disk is version 6, so the first start makes it anew. The made islands kept on the disk are laid anew once too, for the cities' ground changed. Not in, because not judged by then: 623.
 
 ## Home's frame, counted again
 
@@ -39,11 +46,12 @@ Bench and counter, all switches of start file 1 on, eye in the middle of the vil
 | People at home of an evening | 143 draws, 321 thousand triangles | **26 draws, 261 thousand** |
 | People at a village's supper | 85 draws | 16 |
 | People in the castle's market | 170 draws, 306 thousand | 14 draws, 243 thousand |
+| The open sea at noon, each dot of water *(624's own count)* | 3,151 sums | 1,926 |
 | The fire's shade at 21 h | 1,037 thousand | **349 thousand** |
 | The moon's shade at 21 h | 1,469 thousand | **656 thousand** |
 
 **The dearest at home now is the ground close by:** it covers half the picture at 6,666 sums and 18 reads a dot, so about 3,270 sums and 9 reads for each dot of the whole picture, more than twice the grass. Then palms' leaves with 700 and trees with 600, each on what they cover.
-Whether home reaches 120 is open: 602 could not explain its 16 to 17 ms by what can be counted.
+The third build ran at 93 in the village after two minutes, 75 in the first two, with the card at 10.6 ms ([measured](../play-build-three/in-unity.md)). Set this one beside that.
 
 ![Home's village from the middle, by the test bench](home.jpg)
 
@@ -54,10 +62,14 @@ Whether home reaches 120 is open: 602 could not explain its 16 to 17 ms by what 
 | Grass growing on a stream's gravel, or the gravel asked at every blade | grass, streams | the map of what grows where knows the gravel. [Side by side](grass-by-a-stream.jpg): above with the map, below without |
 | Somebody asking to come along on the hens' or the late boat's evening | weaver, evenings | nobody asks after 19, nor on an evening that is another's |
 | Villagers past eleven metres drawn twice for their shade, or in their heavy clothes | people's draws, home's shade | the lighter shade is a second list of the one mesh |
-| A cleft filled in the rock and open in the island's file | no place that holds, sooner islands | the file has it too |
+| **Another rock the second time one comes to an island:** its file was written before the second look at the rock, and the stones of the first were missing far off | no place that holds (both rounds), sooner islands | what the second look finds is a part of the file, and a file without it is made anew. A test makes an island, reads it back and finds it the same |
 | The columns' paint on a rock that has no columns | valley's rock, cliffs' feet | gone, with the form for both together |
 | The valley's clefts filled by rule as well as by hand | no place that holds, valley's rock | by hand on the valley, by rule elsewhere |
 | Whoever comes home with the crew hangs nothing on the wall | shelf, weaver | they hang one up |
+| A friend's late boat, the sun after a waited night, islands made anew at every joining | two friends, evenings, sooner islands | 633's mends |
+| The rock beside a fall dry where the new water soaks it, for its painter was gone | falling water, valley's rock | the broken rock is soaked too |
+| Whoever comes home hangs nothing on the wall, for they are met first now | third round, shelf | they do. What they fetched lies by the loom as well |
+| A knot of hair in the air behind four heads this branch alone has | third round, villages | mended with its own tool |
 | **No build at all:** three shaders asked for one word twice in a pass, and Unity 6 refuses that. It came with the third build | the PC's third build | the third build's mend is in, one line for each, and the lint finds it now |
 | Torn falls only together with the ground that was judged no | falling water, cliffs' feet | a switch of its own |
 | `-tree-cards-whole` giving back half of the old far trees | far wood, home's shade | it gives back all |
@@ -68,7 +80,7 @@ Whether home reaches 120 is open: 602 could not explain its 16 to 17 ms by what 
 
 1. Lay the scene (`node tools/make/compile.mjs build`) and commit what it makes.
 2. **Record the shaders' forms from this branch,** when there is time for it: `node tools/measure/play/forms-tour.mjs`, about three hours, then commit the lists and build again. Without it the build is sound, and the first minutes still stop for up to three seconds. An older recording lacks the new grass, the falls and the people's one mesh.
-3. `node tools/make/build.mjs --mountain`. Copy the build to `unity/Builds/play-full-speed-4`.
+3. `node tools/make/build.mjs --mountain --played`: its sky, clouds, land, cliffs and sea for these nine start files alone, in a third of the forms. It stops if a start file asks for something else. Copy the build to `unity/Builds/play-full-speed-4`.
 4. Put everything in [`folder/`](folder/) beside `Boat.exe`: nine start files, `read me.txt`, `for two people.txt`.
 5. `node tools/make/three-cities.mjs files unity/Builds/play-full-speed-4`. **Make them anew from this branch, not an earlier copy:** the cities' ground is another since 606.
 
@@ -82,6 +94,8 @@ node tools/measure/land/speed-pieces.mjs out/pieces --build unity/Builds/play-fu
 - It runs with everything on, then without each of: grass map, shade by the hour, houses in the picture only, solid things first, corners at half size, people's lighter shade, far trees, plants in one call. Then without all of them, and with everything on again, to see how far two runs differ.
 - **No switch of their own:** the people's draws (`node tools/people-draws/pc.mjs out/people --before <the third build's Boat.exe>`), the clouds' fewer sums, the foam's map and the path's blocks. For these compare with the third build.
 
+**The stops, in one command:** `node tools/measure/play/stops.mjs out/stops --before <the third build's Boat.exe> --after unity/Builds/play-full-speed-4/Boat.exe` names every picture over 25 ms in the valley and the castle town.
+
 **Ten minutes to look at, the likeliest fault first:**
 
 | Min | Start | Do | Right | Wrong |
@@ -89,9 +103,10 @@ node tools/measure/land/speed-pieces.mjs out/pieces --build unity/Builds/play-fu
 | 2 | 1 | Middle of the village by day: turn round slowly, walk to the wood and back | grass as before, bare on paths and gravel; shade under every roof and palm | grass on paths, a line where the map ends, bare squares as one walks; a house with no shade, or shade that comes a second late (`-no-grass-map`, `-shade-all-day`) |
 | 1½ | 1 | The same at 21 h by the fire, and look away from it and back | shade of people and houses from the fire and from the moon | the fire's shade in the wrong direction, or gone: the two share new shadow layers |
 | 1 | 1 | Watch people from 5, 11 and 20 m, and at a supper | whole, dressed, in their own colours, each with a shade | somebody missing, twice, or in another's clothes |
-| 2 | 4 | From the beach up the river to the fall; close, start again, look at the same rock | broken blocks and ledges, no columns; water in lumps and drops; the same both times | a hole, pink rock, another rock the second time |
+| 2 | 4 | From the river's mouth up to the fall; close, start again, look at the same rock | no sawtooth at the sea; broken blocks and ledges, no columns; ropes of water, foam where they land; the same both times | **pink anywhere: a form was left out of the build**; a hole, another rock the second time |
+| ½ | 1 | The sea from the raft and from the masthead, noon and night | as before, only cheaper | a line across the water some way off, or far fewer frames up the mast: there it reads twice as much |
 | 1½ | 1 | Put a thing on the wall by the way from the dock; watch who comes | it lies where you looked, turned as you stood | it falls through, or pops as they are drawn together |
-| 1 | 1 | Ask the weaver along; fall in and be hauled out | a hand takes a hand | arms that miss, somebody in the air |
+| 1 | 1 | Ask the weaver along; land under a cliff; fall in and hold out both hands | they get ashore or say why not; your knees and hands go down to the water | somebody in the air, the camera in the raft |
 | ½ | 5 | Walk a road down to the water and off the pier | no step one cannot walk up, steps at the pier's end | a hump at a bridge, a bank with no wall, somebody on a stair in the air |
 | 1 | 9, two PCs | Both ring the bell, each with a raft of their own | each gets their own | a second raft, or the friend's |
 
@@ -103,15 +118,16 @@ The full run is still going; its result comes here.
 
 1. **Nobody has seen it, and nothing was timed.** The grass's ground map, the shade by the hour, the shadow layers and the people's one mesh have never run in Unity, alone or together.
 2. **The stops of up to three seconds stay** until the PC has made its recording from this branch.
-3. **Rock still holds a player in some places.** Of the 25 places asked, the castle town's sea cliff is the worst: 14 spots, the largest 39 m². Home has 8, high up and by its sea cliffs, where there were about 50; the largest is a pit of 21 m² and up to 5 m deep on the hill at (71, 132). 601 alone had 4: the rock of the branches together opens some again, and a second look cost three times the wait. All are in `core/Tests.Integration.Holds/left.txt`.
+3. **Rock still holds a player in a few places.** Of 36 places asked, 20 hold somebody. The largest are 13 m² by the black cone's city in world 4 and 12 m² under one tower of the castle town. Home in world 1 has one spot of 0.4 m². All are in `core/Tests.Integration.Holds/left.txt`.
 4. **Behind the Valley Island's falls river gravel stands upright,** where rock should be, seen through the gaps in the water. A grey patch of mist hangs before one stone. Both are in the picture below, both came with the branches.
-5. Two machines have not tried any of it: raft, bell, doors, eggs, dog, the wall, somebody helped out of the water.
-6. The bell moves a raft in one moment; a friend beside it sees it vanish.
-7. Where somebody who comes along steps ashore was tried on one even beach. On cliffs or among mangroves they may stand oddly or stay aboard.
-8. The storm's part of the wall needs `-storm-over-home`, which no start file has: nobody meets it in this build.
-9. The path's stones are more draws in the shade than before.
-10. In the great cities 229 steps over 25 cm are left on the roads of forty of them (1,079 before). The bird cliff cities still have drops of up to 9 m in their galleries, and in two places 606 made it worse: [its write-up](../city-ground/README.md).
-11. What the third build's list had and this one does not mend: [its write-up](../play-build-three/README.md), "What is not right".
+5. From the mast and from a hill the sea reads its pictures twice as often as before, for 43 to 46% fewer sums. Only the PC can say which counts for more.
+6. Two machines have not tried any of it: raft, bell, doors, eggs, dog, the wall, somebody helped out of the water.
+7. The bell moves a raft in one moment; a friend beside it sees it vanish.
+8. Where somebody who comes along steps ashore was tried on one even beach. On cliffs or among mangroves they may stand oddly or stay aboard.
+9. The storm's part of the wall needs `-storm-over-home`, which no start file has: nobody meets it in this build.
+10. The path's stones are more draws in the shade than before.
+11. In the great cities 229 steps over 25 cm are left on the roads of forty of them (1,079 before). The bird cliff cities still have drops of up to 9 m in their galleries, and in two places 606 made it worse: [its write-up](../city-ground/README.md).
+12. What the PC found walking the third build and this one does not mend: [its list](../play-build-three/in-unity.md), the castle hall that turns from grey to warm first.
 
 ![The Valley Island from this branch: two falls from 5 m, and the river](the-valley.jpg)
 
@@ -122,5 +138,5 @@ The full run is still going; its result comes here.
 - The PC: scene, recording, build, the ten minutes and the timing above.
 - The ground close by at home, the dearest thing there now, once the timing says the card is what is slow.
 - Rock behind the Valley Island's falls in place of the gravel.
-- 615, 619, 621, 623, 627 and 628 as they are judged.
+- 618, the rock without columns, joined with time and walked before anybody gets it; 623 as it is judged; then the whole of `develop`.
 - The user and a friend play it: the six questions in `read me.txt`.

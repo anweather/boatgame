@@ -74,16 +74,18 @@ build will not open a game saved here, and says so.
 
 WHAT IS NEW SINCE THE THIRD PLAY BUILD
 
-  - Home's village should be faster: its grass, its shadows by day, by the moon
-    and by the fire, and its people are drawn with far less work. The castle
-    town's market, bay and far woods too.
+  - The sea should be faster everywhere, and home's village most of all: its
+    grass, its shadows by day, by the moon and by the fire, and its people are
+    drawn with far less work. The castle town's market, bay and far woods too.
   - The crew has a wall of its own at home. What you put there stays, also in
     the saved game. Old Neth hangs up the first thing for you.
   - The weaver at home may ask to come along, for something they want from a
     shore you were told of. Raise a hand to say yes, as with the others. They go
-    ashore when you do, and sit by the boat until you are back.
-  - Whoever comes along is helped aboard and out of the water by hand. They may
-    sail on a raft of your own now, and on the ship.
+    ashore when you do, on nearly any shore, and sit by the boat until you are
+    back. What they bring home goes from hand to hand.
+  - Whoever comes along is helped aboard and out of the water by hand. Hold out
+    both hands and you go down to the water by yourself. They may sail on a
+    friend's raft now, and on the ship.
   - What belongs to whom is right for two friends: whose raft it is, a city's
     doors, an egg somebody took, the dog in the middle of a fetch. Ring the bell
     and your own raft comes, not a second one.
@@ -92,7 +94,8 @@ WHAT IS NEW SINCE THE THIRD PLAY BUILD
     the third build are gone, and so are the fallen blocks in green heaps.
   - The great cities' streets have far fewer steps and bumps, and people there
     walk by the stairs.
-  - Falling water breaks into lumps, threads and drops.
+  - Falling water hangs in ropes that break into drops, with foam where it
+    lands. Rivers and brooks no longer end in a sawtooth at the sea.
 
 NEW IN THE THIRD, IF YOU HAVE NOT PLAYED THAT ONE
 
@@ -136,21 +139,21 @@ WHAT IS NOT RIGHT YET
   - What is new in this build was looked at piece by piece, most of it only in
     pictures and by programs that walk and sail. Nobody has played it. Expect
     something odd in the first minutes, and tell us what you were doing.
-  - Pictures a second in the first build, on the PC here at 2560x1440, where
-    120 is what we want: home in the middle of the village 55, the castle
-    town's market 78, its great hall 66, most other places over 110. We have
-    counted that the PC now has much less to do in all of these, and we have not
-    measured what that gives.
+  - Pictures a second in the third build, on the PC here at 2560x1440, where 120
+    is what we want: home in the middle of the village 93, the Valley Island 87
+    to 154, the castle town 128 and more, other islands over 130. In the first
+    two minutes after a start all of it is slower. This build has much less to
+    do in the village and on the sea, and we have not measured what that gives.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
-  - Whoever comes along may stand in an odd place when they step ashore on
-    cliffs or among mangroves, and nobody embraces yet when they are home again.
   - Behind the Valley Island's falls the river's gravel stands upright like a
     wall where there should be rock, and a grey patch of mist hangs before one
     of the stones.
   - Ring the bell and your raft is at the berth at once. It does not sail there.
-  - You can still get stuck between rocks in a few places, most of all in the
-    sea cliff below the castle town. Tell us where, please.
+  - You can still get stuck between rocks in a few small places. Tell us where,
+    please.
+  - The castle town's great hall is grey for a minute and a half after a start,
+    then turns warm at once.
   - In start 8 you can still go four or five minutes at sea without seeing
     anything. In the other starts the open sea is as empty as it was.
   - On the ordinary islands about one valley in eight has no brook where you
