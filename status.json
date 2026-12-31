@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T07:55:45-07:00",
+ "at": "2026-12-31T08:19:15-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Web: White Salt City",
+   "line": "Third island",
+   "at": "2026-12-31T07:54:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-third-town/docs/work/reviews/web-game/third-town"
+  },
+  {
+   "title": "Boulders sit in the earth",
+   "line": "For build six",
+   "at": "2026-12-31T08:15:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/stone-meets-ground/docs/research/looks/stone-meets-ground"
+  },
+  {
    "title": "Web: five villagers talk",
    "line": "Next web version",
    "at": "2026-12-31T07:23:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Waits for you",
    "at": "2026-12-31T04:30:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/third-version"
-  },
-  {
-   "title": "Cliff city: real rock",
-   "line": "For build six",
-   "at": "2026-12-31T04:41:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/cliff-city-rock/docs/research/looks/cliff-city-rock"
-  },
-  {
-   "title": "No black dashes far away",
-   "line": "In build five",
-   "at": "2026-12-31T04:41:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5/docs/work/reviews/far-land-dashes"
   }
  ]
 }
