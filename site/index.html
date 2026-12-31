@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-room="room.ab33cf200e.js" data-base="/">
+<html lang="en" data-room="room.1dcb82ac73.js" data-base="/">
 <head>
 <meta charset="utf-8">
 <base href="/">
@@ -14,13 +14,14 @@
 <meta property="og:title" content="Come aboard">
 <meta property="og:description" content="A boat game, still being made. Open the link and you are on the raft.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="page.8aa53a4589.css">
-<link rel="modulepreload" href="start.d3b6ae75de.js">
+<link rel="stylesheet" href="page.52594335d9.css">
+<link rel="modulepreload" href="start.c2bd7d6f85.js">
 <link rel="modulepreload" href="files.ff138deaf8.js">
-<link rel="modulepreload" href="party.18de65f9bb.js">
-<link rel="modulepreload" href="told.e2dd8171a5.js">
+<link rel="modulepreload" href="party.72ec7a8095.js">
+<link rel="modulepreload" href="told.c0f61b7755.js">
+<link rel="modulepreload" href="went.119c564993.js">
 <link rel="modulepreload" href="fast.f65b82ad27.js">
-<link rel="modulepreload" href="main.b7735a2a02.js" fetchpriority="low">
+<link rel="modulepreload" href="main.206c0158ed.js" fetchpriority="low">
 <link rel="modulepreload" href="town.076fe97d24.js" fetchpriority="low">
 <link rel="modulepreload" href="flora.3613cb5712.js" fetchpriority="low">
 <link rel="modulepreload" href="gl.662d0aa103.js" fetchpriority="low">
@@ -50,20 +51,20 @@
 <link rel="modulepreload" href="wind.f5a972f73b.js" fetchpriority="low">
 <link rel="modulepreload" href="talk.4e94a42c3e.js" fetchpriority="low">
 <link rel="modulepreload" href="letters.fd147722cd.js" fetchpriority="low">
-<link rel="modulepreload" href="voyage.ff384033cb.js" fetchpriority="low">
+<link rel="modulepreload" href="voyage.11da8220cd.js" fetchpriority="low">
 <link rel="modulepreload" href="frames.3db9f09ee0.js" fetchpriority="low">
 <link rel="modulepreload" href="farisle.1f64af6716.js" fetchpriority="low">
 <link rel="modulepreload" href="water.5f733c3b5a.js" fetchpriority="low">
 <link rel="modulepreload" href="raft.7025536054.js" fetchpriority="low">
 <link rel="modulepreload" href="heard.472001d05c.js" fetchpriority="low">
 <link rel="modulepreload" href="thumbs.aef64c7517.js" fetchpriority="low">
-<link rel="modulepreload" href="mates.9b368c7e31.js" fetchpriority="low">
-<link rel="modulepreload" href="crew.148e3eebd3.js" fetchpriority="low">
-<link rel="modulepreload" href="morning.a259fc0d18.js" fetchpriority="low">
+<link rel="modulepreload" href="mates.6026bec366.js" fetchpriority="low">
+<link rel="modulepreload" href="crew.9c4c66bb45.js" fetchpriority="low">
+<link rel="modulepreload" href="morning.ca77182c3e.js" fetchpriority="low">
 <link rel="modulepreload" href="begins.68dcd413c9.js" fetchpriority="low">
 <link rel="modulepreload" href="beachseen.5c59e4a792.js" fetchpriority="low">
 <link rel="modulepreload" href="day.1da0d33ac7.js" fetchpriority="low">
-<link rel="modulepreload" href="ring.405b590f8f.js" fetchpriority="low">
+<link rel="modulepreload" href="ring.37dccc6c9e.js" fetchpriority="low">
 <link rel="modulepreload" href="watched.861df1d86e.js" fetchpriority="low">
 </head>
 <body>
@@ -95,15 +96,16 @@
 <section id="party" aria-label="Who is here">
 <ul id="party-list"></ul>
 <p id="party-line"></p>
-<div class="row"><button id="bring" class="main">Bring a friend</button></div>
+<div class="row"><button id="bring" class="main">Bring a friend</button><button id="door" hidden></button></div>
 <div class="row" id="places-row"></div>
 <div class="row"><button id="say">Say what you think</button><button id="leave">Leave</button></div>
 </section>
 <form id="ask">
 <p>What would you do next?</p>
-<textarea id="ask-words" rows="2" maxlength="600" aria-label="What would you do next?"></textarea>
+<textarea id="ask-words" rows="2" maxlength="300" aria-label="What would you do next?"></textarea>
 <div id="faces"></div>
-<div class="row"><button type="button" id="ask-later">Not now</button><button type="submit" class="main">Keep it</button></div>
+<p id="ask-note"></p>
+<div class="row"><button type="button" id="ask-later">Not now</button><button type="submit" class="main" id="ask-send">Keep it</button></div>
 </form>
 <form id="naming">
 <label for="naming-name">What shall they call you?</label>
@@ -119,6 +121,7 @@
 <label id="first-name" for="name"><span>What shall they call you?</span><input id="name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
 <button id="go" class="main" hidden></button>
 <div id="first-share"><i></i></div>
+<a id="first-been" href="#been" hidden>I have played before</a>
 <a id="first-fast" href="#speed">How fast is this phone?</a>
 </div>
 </main>
@@ -126,6 +129,6 @@
 <section id="trouble"><h2>That did not work</h2><p id="trouble-said"></p><button id="again">Try again</button></section>
 <pre id="debug"></pre>
 <noscript><p style="position:fixed;inset:0;padding:30vh 24px;background:#1c1a26;z-index:20">This is a game that runs in the page: it needs JavaScript.</p></noscript>
-<script type="module" src="start.d3b6ae75de.js"></script>
+<script type="module" src="start.c2bd7d6f85.js"></script>
 </body>
 </html>

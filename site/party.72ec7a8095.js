@@ -1,0 +1,49 @@
+export const Words = ['Tern', 'Heron', 'Cowrie', 'Limpet', 'Kelp', 'Flax', 'Taro', 'Reef', 'Palm', 'Sheet', 'Driftwood', 'Swell', 'Raft', 'Lamp', 'Gull', 'Rope'], NameLong = 12, Places = { beach: 'on the beach', sea: 'at sea', village: 'in the village', hill: 'on the hill behind the village', near: 'in the near village' };
+export const KeyOf = { beach: 'the-cay', sea: 'the-cay', village: 'home-village', hill: 'home-hill', near: 'near-village' }, Code = /^[A-Z0-9]{6}$/;
+
+export const cleaned = (name) => Array.from(String(name ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}<>]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, NameLong).join('').trim();
+export const codeIn = (path) => /\/p\/([A-Za-z0-9]{6})\/?$/.exec(path)?.[1].toUpperCase() ?? null;
+export const linkTo = (origin, base, code) => `${origin}${base}p/${code}`;
+
+export function wordFor(taken, luck = Math.random()) {
+  const free = Words.filter((w) => !taken.includes(w)), from = free.length ? free : Words;
+  return from[Math.floor(luck * from.length)];
+}
+
+const number = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e5;
+
+export function membersOf(peers) {
+  return peers.filter((p) => !p.sameTab && typeof p.presence?.at === 'string' && Object.hasOwn(Places, p.presence.at)).map(({ peer, presence: s }) => ({ peer, name: cleaned(s.name) || 'Somebody', who: Number.isInteger(s.who) && s.who >= 0 && s.who < 8 ? s.who : 0, at: s.at, spot: Array.isArray(s.spot) && s.spot.length === 4 && s.spot.every(number) ? s.spot : null }));
+}
+
+const joined = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+export function lineOf(members) {
+  if (!members.length) return '';
+  const best = besideWhom(members), there = members.filter((m) => m.at === best.at), names = there.slice(0, 3).map((m) => m.name), more = there.length - names.length;
+  return `${joined(more > 0 ? [...names, `${more} more`] : names)} ${there.length > 1 ? 'are' : 'is'} ${Places[best.at]}`;
+}
+
+export function besideWhom(members) {
+  const many = (at) => members.filter((m) => m.at === at).length;
+  return [...members].sort((a, b) => (b.at === 'sea') - (a.at === 'sea') || many(b.at) - many(a.at) || String(a.peer).localeCompare(String(b.peer)))[0] ?? null;
+}
+
+export function freeWho(members, own) {
+  const taken = new Set(members.map((m) => m.who));
+  for (let k = 0; k < 8; k++) if (!taken.has((own + k) % 8)) return (own + k) % 8;
+  return own;
+}
+
+export const whereOf = (key, on) => (on ? 'sea' : (Object.keys(KeyOf).find((k) => KeyOf[k] === key) ?? 'beach'));
+
+export async function madeCode(base) {
+  const r = await fetch(`${base}party`, { method: 'POST' });
+  if (!r.ok) throw new Error(`no party: ${r.status}`);
+  const { party, keeper } = await r.json();
+  if (!Code.test(party)) throw new Error('no party: no code');
+  try {
+    if (keeper) sessionStorage.setItem(`keeps ${party}`, JSON.stringify({ keeper }));
+  } catch {}
+  return party;
+}
