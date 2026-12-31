@@ -211,6 +211,17 @@ test('what is offered to them gets an answer, and not a shrug', () => {
   assert.deepEqual([caps.deed, caps.with], ['haul', 'line']);
 });
 
+test('whom somebody else has along or talks with goes with nobody new, says so, and is told so', () => {
+  const { lines } = world.people.get('rar'), said = [];
+  for (const words of ['Come with me', 'Will you come along?', 'sail with me', 'shall we go together?']) {
+    const m = at({ why: 'words', words, taken: true, said }), a = answers(m);
+    said.push(a.say);
+    assert.ok(a.deed !== 'come' && a.say && !lines.shrug.includes(a.say), `${words} -> ${a.deed} ${a.say}`);
+    assert.ok(!offered(a).some((o) => o.startsWith('come')));
+  }
+  assert.ok(lines.taken.includes(said[0]) && lines.taken.includes(said[1]), said.join(' '));
+});
+
 test('who does not go to sea says so and points at who would, and of several sentences the last one that asks is answered', () => {
   const a = answers(at({ who: 'niloth', near: ['rar', 'sea'], why: 'words', words: 'Will you come to sea with me? I want to go to the red caps.' }));
   assert.deepEqual([a.deed, a.with], ['point', 'rar']);

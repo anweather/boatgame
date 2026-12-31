@@ -1,12 +1,12 @@
 // The first ten minutes on the page, from waking to the hand raised on the dock, laid round the crossing (voyage.js calls it and knows nothing more of it): lying under the palm, the raft's parts in one's hands, the squall that takes the mast, the oars, and somebody at the dock. What a hand finds, what the frame takes, when the squall comes and who raises a hand are the game's own rules (begins.js, sails.js); here they are asked, drawn, heard and counted. #was leaves out the mends that the strangers brought, as the game is without them; #watched shows whoever watches what was done when.
 import { Beach$, Greeter$ } from './begins.js';
 import { BeachSeen } from './beachseen.js';
-import { atHour, dayOf, hourOf } from './day.js';
+import { atHour, dayOf, hourOf, turnedBy, Turning } from './day.js';
 import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Settled = 20000, Lamplit = 'salt-quarter', Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5], AtMast = [0, 1.15, 1.4];
 const RowSigns = [{ mark: 'oars', ways: 'side up' }, { mark: 'eye', ways: 'side' }];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -147,18 +147,24 @@ export class Morning {
     return (this.voyage.page.tall() ? 76 : 64) + this.voyage.wide;
   }
 
-  sun() {
+  sun(dt = 0) {
     const { state, voyage } = this;
+    if (this.turning) return void (this.turning = this.turning.step(dt, this.placesLit(true), state.want) ? this.turning : null);
     if (!this.light) return;
+    this.litAt ??= performance.now();
     if (this.sunAt !== undefined && Math.abs(state.want - this.sunAt) > 1e-3) {
       this.light = false;
-      for (const p of Object.values(voyage.places)) if (p.town) {
-        const turn = (((p.frame ?? voyage.frames[p.key]).turn - voyage.frames['the-cay'].turn) * 180) / Math.PI, turned = (h) => ({ ...h, sunFrom: h.sunFrom - turn });
-        p.town.facts.hours = Object.fromEntries(Object.entries(this.hoursWere).map(([k, h]) => [k, Array.isArray(h) ? h.map(turned) : turned(h)]));
-      }
-      return;
+      const slowly = !!globalThis.walkSite?.isCommon && performance.now() - this.litAt > Settled;
+      if (slowly) this.turning = new Turning(this.voyage.places['the-cay'].town.facts.hours, this.sunAt, this.hoursWere);
+      for (const { key, facts, turn } of this.placesLit(false)) if (!slowly || key === Lamplit) facts.hours = turnedBy(this.hoursWere, -turn);
+      return void (slowly && this.turning.step(0, this.placesLit(true), state.want));
     }
     state.t = state.want = this.sunAt = atHour(hourOf(this.gone));
+  }
+
+  placesLit(turning) {
+    const { voyage: v } = this;
+    return Object.values(v.places).filter((p) => p.town && !(turning && p.key === Lamplit)).map((p) => ({ key: p.key, facts: p.town.facts, turn: (((p.frame ?? v.frames[p.key]).turn - v.frames['the-cay'].turn) * 180) / Math.PI }));
   }
 
   wakes(dt) {
@@ -380,7 +386,7 @@ export class Morning {
     const { voyage, watched } = this;
     if (!this.state.walking) return;
     this.gone += dt;
-    this.sun();
+    this.sun(dt);
     if (voyage.touched && !this.whole) this.stood_();
     if (this.asks && voyage.on && (voyage.word || voyage.others.size)) {
       this.asks = false;

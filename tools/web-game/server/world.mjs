@@ -40,11 +40,11 @@ export function commonOf(v) {
 
 export function ownOf(v) {
   if (!isPlain(v) || !place(v.place)) return null;
-  const spot = numbers(v.spot, 4, 1e5), local = numbers(v.local, 2, 10);
+  const spot = numbers(v.spot, 4, 1e5), local = numbers(v.local, 2, 10), dry = Array.isArray(v.dry) && v.dry.length === 2 && place(v.dry[0]) && numbers(v.dry[1], 4, 1e5);
   if (!spot) return null;
   const birds = isPlain(v.birds) ? Object.fromEntries(Object.entries(v.birds).filter(([k, n]) => place(k) && whole(n, 31, 1)).slice(0, 8)) : {};
   return {
-    ...(dawnOf(v.dawn) ? { dawn: dawnOf(v.dawn) } : {}), place: v.place, on: v.on === 1 ? 1 : 0, spot, raft: whole(v.raft, 1e6, 0) ? v.raft : 0, ...(whole(v.who, Figures - 1, 0) ? { who: v.who } : {}), ...(local ? { local } : {}), ...(whole(v.holds, 5, 0) ? { holds: v.holds } : {}),
+    ...(dawnOf(v.dawn) ? { dawn: dawnOf(v.dawn) } : {}), place: v.place, on: v.on === 1 ? 1 : 0, spot, raft: whole(v.raft, 1e6, 0) ? v.raft : 0, ...(whole(v.who, Figures - 1, 0) ? { who: v.who } : {}), ...(local ? { local } : {}), ...(dry ? { dry: [v.dry[0], dry] } : {}), ...(whole(v.holds, 5, 0) ? { holds: v.holds } : {}),
     ...(Array.isArray(v.has) && v.has.length === 3 && place(v.has[0]) && whole(v.has[1], 9, 1) && whole(v.has[2], Figures - 1, -1) ? { has: [...v.has] } : {}), ...(pair(v.glass) ? { glass: v.glass } : {}), ...(v.knees === 1 ? { knees: 1 } : {}), ...(typeof v.with === 'string' && /^[a-z]{1,15}$/.test(v.with) ? { with: v.with } : {}), ...(Object.keys(birds).length ? { birds } : {}),
   };
 }

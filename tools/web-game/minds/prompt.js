@@ -71,6 +71,7 @@ export function now(m, world, tier) {
   for (const w of m.told ?? []) out.push(`You have been told ${world.words.get(w).is}.`);
   if (m.behind) out.push('A friend of the player still stands ashore: if you cast off now they are left behind.');
   if (m.friends) out.push(m.friends > 1 ? `${m.friends} other players are here.` : 'Another player is here too.');
+  if (m.taken && m.is === 'crew') out.push('Another player has you with them just now, or talks with you too: you cannot go along with this one before that is over. Say so if they ask.');
   if (m.said?.length) out.push(`Said by you lately, and not again: ${m.said.slice(-4).join(' ')}`);
   out.push(`They are ${m.feels ?? 'a stranger to you'}.`);
   if (m.remembers?.length) out.push(`You remember:\n${m.remembers.slice(-depth.rows).map((r) => `- ${r}`).join('\n')}`);

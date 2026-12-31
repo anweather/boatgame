@@ -83,7 +83,7 @@ export class Scripted {
 
   aboutOne(text, { p, facts, can, m }) {
     const place = this.placeIn(text), tells = Object.entries(p.topics).filter(([k, t]) => k !== 'who' && k !== 'why' && holds(t, facts)).find(([, t]) => new RegExp(`\\b(${t.hears})\\b`, 'i').test(text))?.[0], asks = Asks.test(text);
-    if (Come.test(text) && (can('come') || m.comes)) return 'come';
+    if (Come.test(text) && (can('come') || m.comes || m.taken)) return 'come';
     if (Stay.test(text)) return 'stay';
     if (place?.reach === 'told') return place.key;
     if (Offer.test(text) && !/^(who|what|where|why|how)\b/i.test(text)) return 'offered';
@@ -143,7 +143,7 @@ export class Scripted {
     }
     if (topic === 'hello') return want && !s.lately.includes(want.shown) ? this.shows(s, want, 'shown') : says(l.hello);
     if (topic === 'asks' && want) return this.shows(s, want, 'asks');
-    if (topic === 'come') return can('come') ? does('come', '', s.pick(l.comes).say) : m.comes ? says(l.offered) : says(l.no);
+    if (topic === 'come') return can('come') ? does('come', '', s.pick(l.comes).say) : m.comes ? says(l.offered) : says(m.taken && l.taken ? l.taken : l.no);
     if (topic === 'stay') return can('stay') ? does('stay', '', s.pick(l.stays).say) : says(l.typed.stay, 'look', 'you', false, true);
     if (this.world.people.has(topic) && topic !== p.id) return /\bwhere\b/i.test(m.words ?? '') && can('point', topic) ? says(l.sends, 'point', topic) : says(l.typed[`of ${topic}`], ...(can('point', topic) ? ['point', topic] : ['look', 'you']), false, true);
     if (this.world.places.has(topic)) return does('point', place.key, place.reach === 'told' ? place.told : place.key === m.place ? 'You are standing on it.' : (l.places?.[place.key] ?? place.way.split('. ')[0].replace(/\.?$/, '.')));

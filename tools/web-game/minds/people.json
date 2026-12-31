@@ -111,6 +111,7 @@
         "hello": ["You! I have a verse about you.", "There you are. I was at the second line."],
         "again": [{"if": "did verse", "say": "I kept your line warm."}, "Back again. So is the tide.", "Good, you. I had run out of rhymes."],
         "comes": ["Pull, and breathe. I am coming.", "Good. My legs were asleep, they had heard the verse."],
+        "taken": ["One at a time. Somebody else has my ear just now.", "Not yet. I am with somebody, and a verse is long."],
         "stays": ["I will be here. You will hear me.", "Go on, then. I keep her line dry."],
         "offered": [
           {"if": "at caps", "deed": "haul line", "say": "Together, yes. You hang, I haul."},

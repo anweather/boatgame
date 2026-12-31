@@ -1,4 +1,4 @@
-// Coming back into a kept world, and keeping it: what this page tells the server while one plays (where one stands and what is in the hand; and whoever has the raft, or is the first of those there, the raft, the hour, the morning, the long mast and the game's own people), and how all of it is laid again when somebody comes back: the raft where she lay unless a friend has her, the hour, the parts already lashed, and oneself on the very spot, or aboard if one was aboard.
+// Coming back into a kept world, and keeping it: what this page tells the server while one plays (where one stands and what is in the hand; and whoever has the raft, or is the first of those there, the raft, the hour, the morning, the long mast and the game's own people), and how all of it is laid again when somebody comes back: the raft where she lay unless a friend has her, the hour, the parts already lashed, and oneself where one last stood (stood.js).
 import { packed, unpacked } from './folk.js';
 import { portOf } from './ports.js';
 
@@ -18,7 +18,7 @@ export function wayBack(world) {
   const mine = world?.mine;
   if (!mine || !isPlace(mine.place)) return null;
   const raft = world.rafts.find((r) => r.id === mine.raft) ?? null;
-  if (mine.on && !raft) return { key: 'the-cay', spot: null, on: false, mine, raft: null };
+  if (mine.on && !raft) return { key: isPlace(mine.dry?.[0]) ? mine.dry[0] : 'the-cay', spot: isPlace(mine.dry?.[0]) ? mine.dry[1] : null, on: false, mine, raft: null };
   if (!mine.on) return { key: mine.place, spot: mine.spot, on: false, mine, raft: raft ?? null };
   const tied = (raft.her[19] & 2) > 0, port = Keys.map(portOf).findIndex((p) => p && far(p.head, atOf(raft)) < Lies);
   return { key: port >= 0 ? Keys[port] : tied ? mine.place : 'the-cay', spot: null, on: true, mine, raft };
@@ -27,12 +27,13 @@ export function wayBack(world) {
 export const isWhole = (world) => !world?.morning || world.morning[1] === 1;
 
 export class Comeback {
-  constructor(line) {
-    Object.assign(this, { line, world: null, ready: false, said: '', at: -1e9, past: false, gone: 0, raft: 0 });
+  constructor(line, stood) {
+    Object.assign(this, { line, stood, world: null, ready: false, said: '', at: -1e9, past: false, gone: 0, raft: 0 });
   }
 
   begins(world = null) {
     this.world = world;
+    this.stood.begins(world?.mine);
     Object.assign(this, { past: world?.morning?.[4] === 1, gone: world?.gone ?? 0, raft: world?.mine?.raft ?? 0 });
     setTimeout(() => (this.ready = true), Settles);
   }
@@ -125,10 +126,11 @@ export class Comeback {
   }
 
   own() {
-    const { voyage: v } = this, { state, body, key } = window.walk;
-    if (Inland.includes(key)) return state.wakes || !body.stands || body.swims ? null : { place: key, on: 0, spot: [...body.at, state.yaw].map((n) => Math.round(n * 100) / 100), raft: this.raft, who: state.who };
-    const aboard = v.on === 'raft' || (v.on === 'sea' && v.touched), thing = v.on ? null : v.thing, row = v.row, held = v.drift.of(v.me);
-    if (!row || v.on === 'sea' && !v.touched || state.wakes || (!v.on && (!body.stands || body.swims))) return null;
+    const { voyage: v } = this, { state, key } = window.walk, stood = this.stood.is;
+    if (!stood || state.wakes) return null;
+    if (Inland.includes(key)) return { raft: this.raft, ...stood, who: state.who };
+    const thing = v.on ? null : v.thing, held = v.drift.of(v.me);
+    if (!v.row) return null;
     const along = v.minds?.hands.find((h) => h.comes)?.person.id, glass = v.ways?.home?.has, birds = {};
     for (const k of Keys) {
       try {
@@ -139,7 +141,7 @@ export class Comeback {
     this.raft = v.touched ? v.raft : 0;
     return {
       ...(isCommon() ? { dawn: this.dawn() } : {}),
-      place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], 0] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, who: state.who, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
+      raft: this.raft, ...stood, who: state.who,
       ...(held?.is === 2 ? { holds: held.k } : {}), ...(thing?.sets && thing.has > 0 && !(key === 'cone-landing' && thing.has === Pipe) ? { has: [key, thing.has, thing.made ?? -1] } : {}), ...(glass ? { glass } : {}), ...(v.ways?.knees ? { knees: 1 } : {}), ...(along ? { with: along } : {}), birds,
     };
   }

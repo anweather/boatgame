@@ -1,5 +1,9 @@
-// What the common world's page says and decides, with no browser: who is there in words, a full one and the next, the hour that goes by the clock, which raft has room, and with whom one shares a first morning.
+// What the common world's page says and decides, with no browser: who is there in words, a full one and the next, the hour that goes by the clock, which raft has room, how the first morning's light goes over into the clock's, and with whom one shares a first morning.
 import assert from 'node:assert/strict';
+import { copyFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { hourAt, lineOf, roomyIn, Round, sharesMorning } from './page/common.js';
 
@@ -42,4 +46,27 @@ test('a first morning is shared with whoever lashes beside one, and not taken aw
   assert.equal(sharesMorning(s(), true, false), false);
   assert.equal(sharesMorning(s({ on: 'raft' }), true, true), true);
   assert.equal(sharesMorning(s({ dawn: null }), false, true), false);
+});
+
+test('the first morning\u2019s light goes over into the clock\u2019s within a minute, and nobody sees it jump', async () => {
+  const laid = mkdtempSync(join(tmpdir(), 'light-'));
+  writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
+  for (const [d, f] of [['walk-sail', 'day.js'], ['walk-page', 'light.js']]) copyFileSync(fileURLToPath(new URL(`../../${d}/page/${f}`, import.meta.url)), join(laid, f));
+  const { atHour, dayOf, Turning, turnedBy } = await import(pathToFileURL(join(laid, 'day.js')).href), { hourAt: lightAt } = await import(pathToFileURL(join(laid, 'light.js')).href);
+  const hour = (sunHigh, sunFrom, bright) => ({ sunHigh, sunFrom, sunLight: [bright, bright, bright * 0.9], lit: 1 - bright, folk: 'some', sea: 'one' }), final = { noon: hour(58, 200, 1), low: hour(22, 262, 0.7), dusk: hour(3, 281, 0.1), after: [{ ...hour(-8, 290, 0), at: 2 }] }, facts = { hours: final };
+  dayOf(facts);
+  const t = atHour(11), places = [{ key: 'the-cay', facts, turn: 0 }, { key: 'home-village', facts: { hours: turnedBy(facts.hours, 170) }, turn: -170 }], was = places.map((p) => lightAt(p.facts.hours, t)), turning = new Turning(facts.hours, t, final), far = (a, b) => Math.max(...a.sun.map((v, i) => Math.abs(v - b.sun[i])), ...a.sunLight.map((v, i) => Math.abs(v - b.sunLight[i])));
+  let on = turning.step(0, places, 0.4), last = places.map((p) => lightAt(p.facts.hours, t));
+  last.forEach((h, i) => assert.ok(far(h, was[i]) < 1e-6, 'it begins with the very light there was'));
+  last = places.map((p) => lightAt(p.facts.hours, 0.4));
+  last.forEach((h, i) => assert.ok(far(h, was[i]) < 1e-6, 'whatever hour the clock says'));
+  let steps = 0;
+  for (; on; steps++) {
+    on = turning.step(0.1, places, 0.4);
+    const now = places.map((p) => lightAt(p.facts.hours, 0.4));
+    now.forEach((h, i) => assert.ok(far(h, last[i]) < 0.01, `step ${steps}: ${far(h, last[i])}`));
+    last = now;
+  }
+  assert.ok(steps > 590 && steps < 610);
+  assert.ok(far(last[0], lightAt(final, 0.4)) < 1e-9 && far(last[1], lightAt(turnedBy(final, 170), 0.4)) < 1e-9, 'and ends with the clock\u2019s own');
 });
