@@ -163,7 +163,7 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear, slant;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false)
     {
         (this.n, this.step, this.half, this.seed, this.shut, this.feet) = (n, step, half, seed, from?.shut ?? shut, feet);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
@@ -198,6 +198,7 @@ public sealed partial class BrokenCliffs
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
         if (this.shut) rim = new RareGrid(FootRims(), 0f);
+        if (fromAfar && EnoughFromAfar()) return;
         if (from != null)
         {
             Take(from, keeps);
@@ -218,6 +219,13 @@ public sealed partial class BrokenCliffs
         cubes = new RockCubes(this);
         ChokePockets();
         LetNearGo();
+    }
+
+    bool EnoughFromAfar()
+    {
+        HeapsKept();
+        cubes = new RockCubes(this);
+        return true;
     }
 
     int openedFirst;
@@ -1931,6 +1939,17 @@ public sealed partial class BrokenCliffs
     }
 
     public float Top(float x, float z, Seen seen, float from = float.MaxValue) => Top(x, z, seen, from, true);
+
+    public float TopFromAfar(float x, float z, Seen seen)
+    {
+        const float Every = 1.5f, Deepest = 60f;
+        float ground = Ground(x, z), heaped = Heap(x, z), y = Mathf.Max(ground, heaped), least = y - Deepest;
+        var spares = Spare(x, z);
+        bool Rock(float at) => At(new Vector3(x, at, z), ground, heaped, spares, seen, out _) != RockSide.Air;
+        if (Rock(y - 0.02f)) return y;
+        while (y > least && !Rock(y)) y -= Every;
+        return Rock(y + Every * 0.5f) ? y + Every * 0.75f : y + Every * 0.25f;
+    }
 
     float Top(float x, float z, Seen seen, float from, bool held)
     {

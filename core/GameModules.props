@@ -176,6 +176,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BeachPlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BehindHills.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BlownFalls.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BouldersAfar.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
@@ -404,6 +405,7 @@
     <GameModuleFile Include="$(Game)LandPlan/HomesPalms.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IBrokenRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ILandKept.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IRockAfar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IThinnedSquares.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IWildWood.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                             Module="landplan" />
@@ -483,6 +485,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWhite.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedCrowns.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantedHeaps.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedIsland.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PooledRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RareGrid.cs"                                 Module="landplan" />
@@ -854,6 +857,8 @@
     <GameModuleFile Include="$(Game)Talk/OwnWords.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerAshore.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerAsks.cs"                                Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerByCanoe.cs"                             Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PassengerCanoe.cs"                               Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerInWater.cs"                             Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerPasses.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PassengerSeats.cs"                               Module="talk" />
@@ -2809,6 +2814,7 @@
     <GameModuleFile Include="$(Game)Land/RiverStoneShape.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverStrangeShape.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/RiverWallShape.cs"                               Module="land" />
+    <GameModuleFile Include="$(Game)Land/RockAfar.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/RockFar.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/RoomAshore.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/RunningSand.cs"                                  Module="land" />
@@ -3066,6 +3072,7 @@
     <GameModuleFile Include="$(Game)City/Game/BoardStands.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/BoatsLeftAshore.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CameHome.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CanoeFinds.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CanoeHands.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapFolkWay.cs"                              Module="city" />
@@ -3183,6 +3190,8 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Nights.cs"                                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerAlive.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PassengerDecks.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PassengerInCanoe.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerMeets.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerOnLand.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerPlaces.cs"                         Module="city" />

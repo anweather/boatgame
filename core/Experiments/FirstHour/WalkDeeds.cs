@@ -414,6 +414,8 @@ public sealed partial class Walk
 
     public readonly record struct Sailing(Vector2 from, Vector2 to, double played, bool sits, Passage.Sailed sailed, List<Passage.Moment> way, long isle, ThingMet thing);
 
+    public AskBoat sailsBy = AskBoat.Raft;
+
     public readonly List<Sailing> sailings = new();
 
     public KnownIsles Isles => isles;
@@ -426,7 +428,7 @@ public sealed partial class Walk
         where = "at sea";
         Meets(Kind.Does, "out on the open sea");
         var way = new List<Passage.Moment>();
-        var s = sea.Sail(new[] { from, to }, AskBoat.Raft, world, pace, way.Add);
+        var s = sea.Sail(new[] { from, to }, sailsBy, world, pace, way.Add);
         if (sails != null) sails(from, to, way, sits, () => Sailed(from, to, isle, sight, s, way));
         else Sailed(from, to, isle, sight, s, way);
     }

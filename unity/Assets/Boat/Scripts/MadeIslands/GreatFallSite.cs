@@ -43,6 +43,18 @@ public sealed class GreatFallSite
         return found;
     }
 
+    public static (Vector2 at, float bearing)? Before(MadeIslands source, int seed, float least)
+    {
+        if (!IslandWorld.Current.GreatFalls || !IslandWorld.Current.TornFalls || KeyOf(source, seed) is not (var key and not 0)) return null;
+        var p = source.PlacedIn(seed).Find(q => q.key == key);
+        var (shape, sites) = source.SettledOf(seed, p);
+        var great = Of(shape, sites, GroundOf(shape)).Laid(shape, shape.Height);
+        float High(Vector2 at) => shape.Height(at - p.centre);
+        foreach (var shore in new Vector2?[] { p.centre + great.way[0], p.centre + great.course.At(great.course.Length).at, OffAShore.ShoreToward(High, p.centre, p.centre + great.way[0], p.recipe.Reach) })
+            if (shore is { } s && OffAShore.Of(High, s, least) is { } lies) return lies;
+        return null;
+    }
+
     public static bool Is(MadeIslands source, int seed, PlacedIsland p) => IslandWorld.Current.GreatFalls && IslandWorld.Current.TornFalls && TornFall.Peat(p.recipe.biome.id) >= Peaty && p.recipe.radius > Smallest && KeyOf(source, seed) == p.key;
 
     public static MadeGround GroundOf(IslandShape shape)

@@ -8,7 +8,7 @@ import { addedByName, argsOf, counted, kept, starts, switchesOf, told, trimmed }
 import { crossed, never, rare, where } from './forms-where.mjs';
 
 const read = (f) => readFileSync(path.join(root, f), 'utf8'), known = read('unity/Assets/Boat/Scripts/World/CommandLine.cs');
-const folder = path.join(root, 'docs/work/reviews/fourth-play-build/folder'), fileOf = (n) => readFileSync(path.join(folder, readdirSync(folder).find((f) => f.startsWith(`${n} `))), 'utf8');
+const folder = path.join(root, 'docs/work/reviews/fifth-build/folder'), fileOf = (n) => readFileSync(path.join(folder, readdirSync(folder).find((f) => f.startsWith(`${n} `))), 'utf8');
 const list = (...forms) => `# WindowsPlayer-Direct3D11, x: y\n# card a\n${forms.map(([f, ms]) => `Boat/${f} | LIT | - | kept | ${ms}`).join('\n')}\n`;
 
 test('every start has its start file, its script and switches the game knows', () => {
@@ -20,7 +20,7 @@ test('every start has its start file, its script and switches the game knows', (
     assert.equal(words.filter((w) => w === '-record-forms').length, 1);
   }
   assert.equal(new Set(starts.map((s) => s.first)).size, starts.length);
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].filter((n) => !starts.some((s) => s.file === n)), []);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 10].filter((n) => !starts.some((s) => s.file === n)), []);
 });
 
 test('the scripts ask only for words a scripted player takes', () => {

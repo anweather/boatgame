@@ -289,3 +289,6 @@ Kit/KitComing.cs hands a thing to a worker and takes it back a mesh a picture (T
 Asks/TradeShapes.cs lays its things by PartsMesh, whose sorted dictionary of pairs a page has none of
 Sound/MadeInTurn.cs takes back what workers made (Task), and a page has none
 MadeIslands/GreatFallSite.cs chooses among a world's settled islands (MadeIslands), which keep and read files (BinaryReader), as the islands' own source does
+City/Game/PassengerDecks.cs is the half of PassengerWays that asks the ship's own decks (DeckWays, ShipWalk), whose whole hull and rooms the turner falls over and no page has; PassengerWays crosses and walks straight without it
+Land/RockAfar.cs asks the broken cliffs where their rock stands, a row of points a worker (LowWork), and BrokenCliffs has not crossed
+LandPlan/BouldersAfar.cs lays the island's stones by its rocks' own rules (IslandRocks, RockLump), whose shapes come from System.Random, which the turner does not take

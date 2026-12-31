@@ -419,6 +419,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/EveningDoorSeenTests.cs" Project="integration.islands" Why="the Evening Door (islandmaker, landplan) with the ship under its arch (boatplan), the highest sea (sea), the sun and the wind there (sky) and how far off it is seen (far, air)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadeIslandsReachTests.cs" Project="integration.islands" Why="a tall made island (islandmaker) wanted by the far view's reach (far) as far as its own peak stands over the horizon" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WoodsFromAfarTests.cs" Project="integration.islands" Why="the island maker's islands (madeislands) in their woods as the far view draws them (far)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FarWoodsMatchTests.cs" Project="integration.islands" Why="the island maker's islands (madeislands) in their woods as the far view draws them (far)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/OwnShapeFromAfarTests.cs" Project="integration.islands" Why="an island's own shape from afar (islandmaker) as the far view draws it (far)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadeIslandsOutlineSeenTests.cs" Project="integration.islands" Why="the made islands (islandmaker) seen from afar by their far shapes (far, ForestFar and Reach)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/GrownDressingTests.cs" Project="integration.islands" Why="what stands on the grown home (landplan), its shore and garden plants and groves' floor (look) and its strewn places (land), held to today's on the kept ground" />
@@ -483,6 +484,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CarryingTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) as bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SingersAliveTests.cs" Project="integration.islands" Why="the old song's singers (goals, talk) as bodies (people) on a quay and in the home village (islandmaker), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NoLitterAtHomeTests.cs" Project="integration.islands" Why="who came home with the song (goals), the home village's ropes in a storm (islandmaker) and the words in the air, as the city's game side asks them at every frame (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PassengerCanoeTests.cs" Project="integration.islands" Why="those who sail along (talk) and the two villages (islandmaker, city) as bodies (people) in a canoe out to the ship (boatplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PassengerOnTheShipTests.cs" Project="integration.islands" Why="those who sail along (talk) as bodies (people, city) on the ship (boatplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PassengerAliveTests.cs" Project="integration.islands" Why="the old song's singers (goals, talk) as bodies (people) on a quay and in the home village (islandmaker), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PassengerOnIslesTests.cs" Project="integration.islands" Why="those who sail along (talk) as bodies (people, city) on made islands (islandmaker) with their rocks and trees raised (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageMadeTests.cs" Project="integration.islands" Why="the home village as made (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
@@ -1227,6 +1230,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkAsLivedTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HandFirstTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkRoundTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PassengerByCanoeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PassengerAshoreTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StepsAshoreTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PassengerVoyageTests.cs" Project="islandmaker" />

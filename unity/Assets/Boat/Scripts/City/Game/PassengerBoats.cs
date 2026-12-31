@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which boat somebody comes along on, and where she lies (PassengerInPlay): the crew's raft, a friend's own or the ship, whichever lies at a village's shore with somebody of the crew nearest her, a raised hand before all others, and once they are aboard the one they are on; the ship's gangway while it is down; the shore told of that she lies at ; whoever hauls somebody in, bent down to them (BentDown); and what of the crew's is meant for somebody over the water.
+// Which boat somebody comes along on, and where she lies (PassengerInPlay): the crew's raft, a friend's own or the ship, whichever lies at a village's shore with somebody of the crew nearest her, a raised hand before all others, and once they are aboard the one they are on; the ship's gangway while it is down; the shore the crew has come to with no boat that can take anybody (TooSmallAt); who is out of bed; the shore told of that she lies at ; whoever hauls somebody in, bent down to them (BentDown); and what of the crew's is meant for somebody over the water.
 public sealed partial class PassengerInPlay
 {
     Vector3[] UpThePier(HomeVillageAlive home)
@@ -38,7 +38,7 @@ public sealed partial class PassengerInPlay
 
     static bool Takes(Boat b) => b != null && !b.Stowed && b.LashedTo == null && (b.IsTheRaft || b.ownRaft || b == OwnRafts.TheShip);
 
-    static float LiesWithin(Boat b) => b != OwnRafts.TheShip ? SameLand : b.Afloat.Alongside ? PierWithin : ShipWithin;
+    static float LiesWithin(Boat b) => b != OwnRafts.TheShip ? SameLand : b.Afloat.Alongside ? PassengerPlaces.PierWithin : PassengerPlaces.ShipWithin;
 
     Boat Lying()
     {
@@ -62,6 +62,33 @@ public sealed partial class PassengerInPlay
             if (far < least) (least, best) = (far, b);
         }
         return best != null ? best : CityBoats.Raft;
+    }
+
+    public const float NotFarOff = 900f, CameBy = 60f;
+
+    int TooSmallAt()
+    {
+        if (seen.atShore != PassengerShores.Nowhere) return PassengerShores.Nowhere;
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed || b.LashedTo != null || Takes(b)) continue;
+            var at = Flat(b.transform.position);
+            for (int k = 0; k < PassengerShores.Told; k++)
+                if (scene.villages[k] != null && (at - Flat(scene.asks[k])).magnitude < SameLand && FromTheCrew(at) < CameBy && !OneThatTakesLiesNear(k)) return k;
+        }
+        return PassengerShores.Nowhere;
+    }
+
+    bool OneThatTakesLiesNear(int shore)
+    {
+        foreach (var b in Every<Boat>.All)
+            if (Takes(b) && (Flat(b.transform.position) - Flat(scene.asks[shore])).magnitude < NotFarOff) return true;
+        return false;
+    }
+
+    void WhoIsUp()
+    {
+        for (int who = 0; who < PassengerWords.Many; who++) seen.up[who] = PassengerPlaces.IsUp(scene, Told, who);
     }
 
     static float FromTheCrew(Vector2 boat)

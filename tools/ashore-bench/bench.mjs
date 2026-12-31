@@ -429,7 +429,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     });
     if (!e.far) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
     if (scene.river && !e.far) seq.step('riverthingsshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: 'river-things', count: scene.river.things } });
-    const rocks = e.gorge ?? [];
+    const rocks = e.far ? [] : e.gorge ?? [];
     if (scene.gorge && !e.far) seq.step('thingsshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
       if (g.rock && !g.core) seq.step('gorgeshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: g.id, count: g.rock } });

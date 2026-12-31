@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The way between the boat and the land for whoever sails along, asked for by the machine that decides (PassengerInPlay; StepsAshore): once she lies still at a shore they may go ashore on, or somebody stands there to come aboard, the ground round her is searched on a worker, and again when she has shifted or turned; until it is known nobody goes, and then the rule tells it to all with the rest. What it asks is the raised island's own ground, rocks and trunks (RoomAshore) and the village's houses, or the ground alone where no island is raised.
+// The way between the boat and the land for whoever sails along, asked for by the machine that decides (PassengerInPlay; StepsAshore): once she lies still at a shore they may go ashore on, or somebody stands there to come aboard, the ground round her is searched on a worker, and again when she has shifted or turned; until it is known nobody goes, and then the rule tells it to all with the rest. What it asks is the raised island's own ground, rocks and trunks (RoomAshore) and the village's houses, or the ground alone where no island is raised. Where a ship lies too far off to swim to, the way of the village's canoe out to her is searched for next, and on the morning somebody goes home by it, its way over the water (CanoeFinds).
 public sealed partial class PassengerInPlay
 {
     public const float LiesStillUnder = 1f, Shifted = 0.8f, TurnedBy = 12f, StandsTall = 1.5f, ChildTall = 1.15f;
@@ -42,7 +42,7 @@ public sealed partial class PassengerInPlay
 
     void FindsAWay()
     {
-        (seen.way, seen.on, seen.toHer, seen.no, seen.noWayToHer, seen.looking) = (null, null, null, ShoreNo.None, false, false);
+        (seen.way, seen.on, seen.toHer, seen.no, seen.noWayToHer, seen.looking, seen.canoe) = (null, null, null, ShoreNo.None, false, false, null);
         if (WhatToAsk() is not { } now || scene.gangway != null) return;
         if (searching is { IsCompleted: true })
         {
@@ -57,6 +57,63 @@ public sealed partial class PassengerInPlay
         seen.looking = searching != null || !asked.Same(now);
         if (seen.looking || found == null) return;
         PassengerPlaces.Known(seen, found, now.to != null, World.Of);
+        if (found.Up != null || !now.ship || now.shore == PassengerShores.Told || Told.CanoeOf(now.who) != null) return;
+        if (paddled is not { } p || !p.asked.Same(now)) paddled = p = (now, PaddledFrom(now.shore, now.who, false));
+        seen.looking = !p.way.IsCompleted;
+        seen.canoe = p.way.IsCompletedSuccessfully ? p.way.Result : null;
+    }
+
+    (Asked asked, Task<PassengerCanoe> way)? paddled;
+    readonly (int day, Task<PassengerCanoe> way)[] goHome = new (int, Task<PassengerCanoe>)[PassengerWords.Many];
+
+    const float AsksAwayEvery = 5f;
+    float nextAway;
+
+    void FindsTheWayHome()
+    {
+        for (int who = 0; who < PassengerWords.Many; who++)
+        {
+            var one = Told.all[who];
+            (seen.away[who], seen.awaySoon[who]) = (null, false);
+            if (one.at != PassengerIs.Stays || one.canoeOn < 0 || seen.day < one.canoeOn || seen.hour < PassengerVoyage.CanoeFrom - 0.2f || scene.villages[one.shore] == null) continue;
+            if (goHome[who].way == null || goHome[who].day != seen.day || goHome[who].way.IsCompletedSuccessfully && goHome[who].way.Result == null && GameClock.Reached(nextAway)) goHome[who] = (seen.day, PaddledFrom(one.shore, who, true));
+            seen.away[who] = goHome[who].way.IsCompletedSuccessfully ? goHome[who].way.Result : null;
+            seen.awaySoon[who] = seen.away[who] == null;
+            if (GameClock.Reached(nextAway)) nextAway = GameClock.Next(AsksAwayEvery);
+        }
+    }
+
+    Task<PassengerCanoe> PaddledFrom(int shore, int who, bool far)
+    {
+        var village = scene.villages[shore];
+        var (plan, off) = village is NearVillageAlive near ? (near.Plan, near.Isle) : ((village as HomeVillageAlive)?.plan, Vector2.zero);
+        var canoe = plan != null ? CanoeFinds.Canoe(plan, shore) : null;
+        int paddler = canoe != null ? CanoeFinds.Paddler(village, shore, canoe.hut, PassengersKept.MeetsThem(who, shore), scene.t[shore]) : -1;
+        if (paddler < 0) return Task.FromResult<PassengerCanoe>(null);
+        var island = Isles.At(canoe.at + off);
+        var (kept, ship) = (roomOn, scene.raft);
+        float sea = theSea.Here ? theSea.Level : 0f, walk = CanoeFinds.Walk(village, paddler, canoe.at + off, scene.t[shore]);
+        System.Func<Vector2, Vector2> world = World.Of;
+        return Task.Run(() =>
+        {
+            var room = island == null ? null : kept.of == island ? kept.room : new RoomAshore(island);
+            var on = CanoeFinds.On(plan, shore, off, village.High, p => village.Walled(p) ? -1f : room?.At(p) ?? RoomAshore.Most, sea);
+            var way = far ? CanoeFinds.OverTheWater(on, canoe, shore, paddler, walk) : CanoeFinds.ToTheShip(on, canoe, shore, paddler, walk, ship);
+            for (int i = 0; way != null && i < way.points.Count; i++) way.points[i] = world(way.points[i]);
+            return way;
+        });
+    }
+
+    void CanoesLie()
+    {
+        Kept.rides.Clear();
+        for (int k = 0; k < Told.canoes.Length; k++)
+        {
+            Kept.paddles[k] = null;
+            if (shown == null || Told.canoes[k] is not { } c || c.Over(GameClock.World) || scene.villages[k] is not { } village || shown.Rides(c, village) is not { } rides) continue;
+            if (GameClock.World >= c.began) Kept.paddles[k] = (c.paddler, rides.paddler);
+            Kept.rides[c.name] = (rides.at, rides.turn);
+        }
     }
 
     void Searches(Asked now)
@@ -66,26 +123,17 @@ public sealed partial class PassengerInPlay
         var kept = roomOn;
         System.Func<Vector2, float> ground = village != null ? village.High : Ground;
         var inland = (now.shore == PassengerShores.Told ? World.InScene(LandOf(now.land)) : Flat(scene.asks[now.shore])) - now.at;
-        float sea = theSea.Here ? theSea.Level : 0f, turn = now.heading * Mathf.Deg2Rad;
-        var heading = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
-        var from = now.ship ? Flat(PassengerWays.FootOfHerSide(scene, now.to == null ? Told.seat : seen.seat)) : now.at;
+        float sea = theSea.Here ? theSea.Level : 0f, tall = now.who == PassengerWords.Keo ? ChildTall : StandsTall;
+        var seat = now.to == null ? PassengerSeats.PlaceOf(Told) : seen.seat;
+        var lies = new PassengerScene { railed = scene.railed, raft = scene.raft, gangway = scene.gangway, sea = scene.sea };
         searching = Task.Run(() =>
         {
             var room = island == null ? null : kept.of == island ? kept.room : new RoomAshore(island);
             if (room != null) roomOn = (island, room);
-            float Free(Vector2 p)
-            {
-                if (village != null && village.Walled(p)) return -1f;
-                float free = room?.At(p) ?? RoomAshore.Most;
-                return now.ship ? Mathf.Min(free, OffHerHull(p - now.at, heading)) : free;
-            }
-            var steps = new StepsAshore(ground, Free, sea, now.who == PassengerWords.Keo ? ChildTall : StandsTall, from, now.ship);
-            steps.Find(heading, now.ship ? 0.1f : PassengerSeats.HalfWide, now.ship ? 0.1f : PassengerSeats.HalfLong, PassengerAlive.RaftHigh, inland.normalized, now.to);
-            return steps;
+            float Free(Vector2 p) => village != null && village.Walled(p) ? -1f : room?.At(p) ?? RoomAshore.Most;
+            return PassengerWays.Searched(ground, Free, sea, tall, lies, seat, inland, now.to);
         });
     }
-
-    static float OffHerHull(Vector2 off, Vector2 heading) => Mathf.Max(Mathf.Abs(Vector2.Dot(off, new Vector2(heading.y, -heading.x))) - PassengerSeats.ShipHalfWide, Mathf.Abs(Vector2.Dot(off, heading)) - PassengerSeats.ShipHalfLong) + StepsAshore.Room * 0.5f;
 
     Vector2 LandOf(long key)
     {
