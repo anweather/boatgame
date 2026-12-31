@@ -120,4 +120,13 @@ public class SandPatchPlanTests
     {
         Assert.That(SandPatchPlan.FurrowTo(keel, ground, 0f), Is.EqualTo(to).Within(1e-4f));
     }
+
+    [Test]
+    public void ABoatLeavesNoFurrowUnderTheSeaOrARiver()
+    {
+        Assert.That(SandPatchPlan.FurrowSeen(0.5f, 0f, float.MinValue), Is.True);
+        Assert.That(SandPatchPlan.FurrowSeen(0.02f, 0f, float.MinValue), Is.False);
+        Assert.That(SandPatchPlan.FurrowSeen(0.2f, 0f, 0.35f), Is.False);
+        Assert.That(SandPatchPlan.FurrowSeen(-0.4f, 0f, float.MinValue), Is.False);
+    }
 }
