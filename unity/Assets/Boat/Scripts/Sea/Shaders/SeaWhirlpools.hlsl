@@ -61,7 +61,7 @@ float WhirlpoolFoam(float2 xz, float nearer, float2 warp, float tear, out float 
         float rim = 1.0 - smoothstep(0.55 * reach, reach, r);
         float inner = smoothstep(0.45 * POOL_CORE, 1.2 * POOL_CORE, r);
         float spiral = max(arms * 0.85, streaks * 0.45) * rim * inner * (0.45 + 0.55 * strength);
-        float churn = exp(-pow((r - 1.15 * POOL_CORE) / (0.45 * POOL_CORE), 2.0)) * strength;
+        float offTheRing = (r - 1.15 * POOL_CORE) / (0.45 * POOL_CORE), churn = exp(-offTheRing * offTheRing) * strength;
         if (max(spiral, churn) > max(spiralMost, churnMost))
         {
             float c = cos(spin * turning), s = sin(spin * turning);
