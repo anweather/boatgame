@@ -124,6 +124,7 @@ City/Game/Hollow/WaysKept.cs the two ways' file, written and read as HollowKept'
 Dark/LaidKept.cs unpacks laid light with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 Dark/DarkBoxKept.cs packs a room's light by LaidKept, that is by .NET's own DeflateStream, which a page has not
 LandPlan/SunStretchesKept.cs keeps what the sun meets first of a village in files (RockKept), which a page has not
+Land/Raising/CliffsLaterKept.cs keeps home's rock from near in files (RockKept), which a page has not
 LandPlan/LightKept.cs keeps a room's light in files (RockKept), which a page has not
 CastleTown/InWorld/CastleLightKept.cs reads the light of the rooms by LaidKept, that is by .NET's own DeflateStream, which a page has not
 City/Scene/TownFile.cs writes and reads a town's file on the disk, which a page has not

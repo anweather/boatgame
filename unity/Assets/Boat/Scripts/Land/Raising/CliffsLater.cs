@@ -31,15 +31,24 @@ public sealed class CliffsLater
 
     void All()
     {
+        string print = CliffsLaterKept.Print(plan, keys);
+        var all = CliffsLaterKept.Read(print, keys);
+        bool read = all != null;
+        for (int k = 0; read && k < all.Length; k++) Volatile.Write(ref made[k], all[k]);
         (rock as ILooksAgain)?.LookAgain();
-        LowWork.For(0, keys.Count, Make);
+        if (!read)
+        {
+            all = new BrokenCliffsStep.Handed[keys.Count];
+            LowWork.For(0, keys.Count, k => Make(k, all));
+        }
         Afterwards?.Invoke();
         Afterwards = null;
+        if (!read && !stopped) CliffsLaterKept.Keep(print, all);
     }
 
-    void Make(int k)
+    void Make(int k, BrokenCliffsStep.Handed[] all)
     {
-        if (!stopped) Volatile.Write(ref made[k], BrokenCliffsStep.Work(plan, rock, keys[k]));
+        if (!stopped) Volatile.Write(ref made[k], all[k] = BrokenCliffsStep.Work(plan, rock, keys[k]));
     }
 
     public bool Take(out BrokenCliffsStep.Handed one)
