@@ -432,9 +432,11 @@ public static class Program
         {
             p.turned[PersonBones.Head] = Pitch(5f + 1.5f * Mathf.Sin(w)) * p.turned[PersonBones.Head];
             p.Solve();
-            var chin = p.at[PersonBones.Head] + p.whole[PersonBones.Head] * new Vector3(0.03f, -0.035f, 0.125f) * k;
-            p.Arm(1, chin, new Vector3(0.35f, -1f, 0.2f), Quaternion.Euler(-62f, -60f, 0f));
-            p.Arm(0, p.at[PersonBones.UpperArm(1)] + new Vector3(-0.13f, -0.29f, 0.2f) * k, new Vector3(-0.7f, -0.8f, 0.1f), Quaternion.Euler(0f, 80f, 60f));
+            Quaternion Held(Vector3 along, Vector3 palm) => Quaternion.LookRotation(Vector3.Cross(along, -palm), -palm);
+            Vector3 chin = p.at[PersonBones.Head] + p.whole[PersonBones.Head] * new Vector3(0.02f, -0.02f, 0.085f) * k, up = new Vector3(-0.3f, 0.9f, 0.02f).normalized;
+            p.Arm(1, chin - up * 0.13f * k, new Vector3(0.35f, -1f, 0.05f), Held(up, new Vector3(-0.35f, 0.1f, -0.93f)));
+            var elbow = p.at[PersonBones.LowerArm(1)];
+            p.Arm(0, elbow + new Vector3(-0.12f, -0.05f, 0.05f) * k, new Vector3(-0.8f, -0.7f, 0f), Held(new Vector3(-1f, -0.1f, 0f), new Vector3(0f, -0.9f, 0.3f)));
             return;
         }
         p.turned[PersonBones.Spine] = Pitch(8f) * p.turned[PersonBones.Spine];

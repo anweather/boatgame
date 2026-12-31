@@ -1,0 +1,25 @@
+{
+ "brief": 693,
+ "branch": "bugfix/web-game-played",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/web-game/played-31-december/the-fire.jpg",
+  "docs/work/reviews/web-game/played-31-december/heads-players.jpg",
+  "docs/work/reviews/web-game/played-31-december/he-thinks.jpg"
+ ],
+ "wrong": [
+  "No real mind has been asked with the new words: there was no key here",
+  "The new way of making the places has not run on GitHub yet; it takes some four minutes more there",
+  "A second player can fall off the raft when the mast is gone (5 of 12 plays under load, 2 of 7 in the version before): older than this, cause not found",
+  "Only Rar's answers were judged; the other four people's 341 lines were read by nobody else",
+  "The sounds, the letters, the first screen's picture and the hand-written places of mast, bellows and saw can still grow old unseen"
+ ],
+ "next": [
+  "Join, run the workflow once, look at its time",
+  "On the live game ask Rar for a joke, then read /minds: typed should say as many answered as asked",
+  "Find why a friend falls off the raft once the mast is gone",
+  "A test for the sounds and the letters like the people's"
+ ],
+ "ask": null
+}
