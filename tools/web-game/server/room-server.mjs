@@ -6,7 +6,7 @@ import { Addresses, areaOf, Bucket, Limits, neighbourhood, widened } from './lim
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
 import { asksOf } from './asks.mjs';
 import { isCode, isDid, isKey, isLeft, isPeer, isRoom, keptOf, Parties } from './parties.mjs';
-import { cleaned, commonOf, crewOf, isPlain as plain, ownOf } from './world.mjs';
+import { cleaned, commonOf, crewOf, lies, isPlain as plain, ownOf } from './world.mjs';
 
 const Ends = { wrong: 4000, taken: 4001, full: 4003, gone: 4004, shut: 4005, out: 4006, flood: 4008, later: 1013 };
 const Words = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 429: 'Too Many Requests', 503: 'Service Unavailable' };
@@ -33,10 +33,10 @@ class Line {
 }
 
 export class RoomServer {
-  constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32), version = null, minds = null, owner = '', worlds = null, remembers = null, time = Date.now } = {}) {
+  constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32), version = null, minds = null, owner = '', worlds = null, commons = null, remembers = null, time = Date.now } = {}) {
     const all = { ...Limits, ...limits, perAddress: { ...Limits.perAddress, ...limits.perAddress } };
-    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, version, minds, owner, worlds, time, lent: new Map(), wrong: new Bucket(all.wrong, clock()), tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), areas: new Addresses(widened(all.perAddress, all.wider)), counted: {} });
-    this.parties = new Parties({ limits: all, time, remembers, isTaken: (code) => !!worlds?.has(code), believes: (row) => minds?.knows(row) ?? true, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
+    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, version, minds, owner, worlds, commons, time, lent: new Map(), wrong: new Bucket(all.wrong, clock()), tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), areas: new Addresses(widened(all.perAddress, all.wider)), counted: {} });
+    this.parties = new Parties({ limits: all, time, remembers, isTaken: (code) => !!worlds?.has(code) || !!commons?.has(code), common: (code) => commons?.numberOf(code) ?? 0, believes: (row) => minds?.knows(row) ?? true, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
     this.sockets = new WebSocketServer({ noServer: true, maxPayload: all.message, perMessageDeflate: false, clientTracking: false });
     this.http = createServer({ maxHeaderSize: 8192, headersTimeout: 5000, requestTimeout: 5000, keepAliveTimeout: 5000, connectionsCheckingInterval: 2000 }, (q, r) => this.asked(q, r));
     this.http.maxConnections = all.connections + 100;
@@ -114,7 +114,7 @@ export class RoomServer {
     if (!worlds?.on || !party.world.crew.length) return;
     if (!party.stored) {
       if (this.time() - party.world.made < this.limits.born || party.unkept) return;
-      if (worlds.full || !line || !this.mayTake('births', line.address.name, this.clock())) {
+      if (!party.common && (worlds.full || !line || !this.mayTake('births', line.address.name, this.clock()))) {
         party.unkept = true;
         this.counts('unkept');
         for (const s of party.seats.values()) if (s.line) this.tell(s.line, '{"t":"keeps","on":false}');
@@ -130,9 +130,25 @@ export class RoomServer {
       if (p.emptySince === null || p.laidAt === p.emptySince) continue;
       p.laidAt = p.emptySince;
       if (!p.stored) continue;
-      if (p.world.crew.length) this.stores(p, null, true);
+      if (p.world.crew.length || p.common) p.world.crew.length && this.stores(p, null, true);
       else this.worlds.removes(p.code);
     }
+  }
+
+  get welcomesAll() {
+    return !!this.commons && !!this.worlds?.on;
+  }
+
+  manyIn(code) {
+    return this.parties.all.get(code)?.seats.size ?? 0;
+  }
+
+  commonFor(been, not = '') {
+    const { commons } = this, code = commons.picks(been, (c) => this.manyIn(c), not);
+    if (code) return code;
+    const made = this.parties.makes(this.clock(), (c) => commons.adds(c));
+    if (made) this.counts('commons');
+    return made?.code ?? null;
   }
 
   async wakes(code, now) {
@@ -147,10 +163,19 @@ export class RoomServer {
 
   showsMinds(request, answers) {
     const shown = /^Bearer (.{1,200})$/.exec(request.headers.authorization ?? '')?.[1] ?? '', { misses } = this.addresses.of(this.addressOf(request), this.clock());
-    if (request.method !== 'GET') return answers(405);
+    if (!['GET', 'POST'].includes(request.method)) return answers(405);
     if (this.owner.length < 16 || !this.minds || !misses.takes(1, this.clock()) || !timingSafeEqual(digest(shown), digest(this.owner))) return answers(404);
     misses.has++;
+    if (request.method === 'POST') return this.begunAfresh(request, answers);
     return answers(200, JSON.stringify({ on: this.minds.on, ...this.minds.purse.says() }, null, 1));
+  }
+
+  async begunAfresh(request, answers) {
+    const body = await this.bodyOf(request);
+    if (body?.common !== 'fresh' || !this.welcomesAll) return answers(400);
+    const were = this.commons.all.length;
+    await this.commons.fresh();
+    return answers(200, JSON.stringify({ common: 'fresh', were }));
   }
 
   async listens(request, answers) {
@@ -271,6 +296,7 @@ export class RoomServer {
     if (!line.seat) return this.ends(line, 'wrong');
     if (word.t === 'ask') return this.tell(line, '{"t":"beat"}');
     if (word.t === 'bye') return this.leaves(line, now);
+    if (word.t === 'away' && isPeer(word.p) && line.seat.party.common) return void (this.parties.wants(line.seat, word.p, now) ? this.stores(line.seat.party, line) : this.excess(line, now));
     if (word.t === 'away' && isPeer(word.p)) return void (this.parties.putsOut(line.seat, word.p) ? (this.counts('sentOut'), this.stores(line.seat.party, line)) : this.excess(line, now));
     if (word.t === 'door' && typeof word.shut === 'boolean') return line.seat.makes ? (this.parties.shuts(line.seat.party, word.shut), this.stores(line.seat.party, line)) : this.excess(line, now);
     if (word.t === 'leave' && isLeft(word.v)) return void (this.parties.keeps(line.seat, word.v, now) ? this.stores(line.seat.party, line) : this.excess(line, now));
@@ -310,7 +336,7 @@ export class RoomServer {
     const answers = (a) => this.tell(line, JSON.stringify({ t: 'thought', n: word.n, a }));
     if (!this.minds?.on || !plain(word.p) || !line.thoughts.takes(1, now) || !line.address.thoughts.takes(1, now)) return answers(null);
     const { party } = line.seat;
-    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat }));
+    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: line.seat.crew?.id ?? line.seat.peer }));
   }
 
   leaves(line, now) {
@@ -344,7 +370,8 @@ export class RoomServer {
       if (line.done || !this.lines.has(line)) return;
       if (!fine) return this.ends(line, 'later');
     }
-    if (!this.parties.all.has(party) && this.parties.mayStillStand(party, now) && !this.mayTake('makes', line.address.name, now)) return this.ends(line, 'later');
+    if (!this.parties.all.has(party) && !this.commons?.has(party) && this.parties.mayStillStand(party, now) && !this.mayTake('makes', line.address.name, now)) return this.ends(line, 'later');
+    if (!this.parties.all.has(party) && this.commons?.has(party)) this.parties.opens(party, now);
     const { seat, why } = this.parties.sits(party, key, line, rooms, now, door, crew);
     if (why === 'gone') line.address.comes.has -= this.limits.missCosts;
     if (why) return this.ends(line, why);
@@ -352,9 +379,13 @@ export class RoomServer {
     this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, minds: !!this.minds?.on, did: seat.party.done, ...(({ all, ...rest }) => rest)(keptOf(seat.party)), ...(this.worlds?.on ? { keeps: true, world: this.worldFor(seat) } : {}) }));
   }
 
+  shared({ world: { common } }) {
+    return common ? { common, now: this.time(), most: this.limits.ofAll } : {};
+  }
+
   worldFor({ party, crew }) {
-    const { sea, name, played, made, rafts, hour, gone, morning, mast, folk } = party.world;
-    return { sea, name, made, played, kept: party.stored, rafts, hour, gone, morning, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn } : {}) };
+    const { world } = party, { sea, name, played, made, rafts, hour, common } = world, { mast, folk } = lies(world, this.time()), [gone, ...morning] = common ? (crew?.mine?.dawn ?? [0]) : [world.gone, ...(world.morning ?? [])];
+    return { ...this.shared(party), sea, name, made, played, kept: party.stored, rafts, hour, gone, morning: morning.length ? morning : null, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn } : {}) };
   }
 
   states(line, word, bytes, now) {

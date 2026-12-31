@@ -1,4 +1,4 @@
-// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on), kept, onKept(h), leaves(v) }. `kept` is what the party has left in the village, a row of two colours each. `did(row)`, `done`, `onDid(h)`: what each did with the people of the game, kept as long as the party; `minds` (a mind is behind them) and `thinks(p, ms)`: what one of them does now, or null. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. `joinsCrew(key)`: this browser is one of the crew of the party's world by a secret of its own, told in every greeting from then on; `world` is what the server keeps of that world (null while it keeps none), `keeps(part)` tells it more, `onUnkept(h)`: it could not be kept. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
+// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on), kept, onKept(h), leaves(v) }. `kept` is what the party has left in the village, a row of two colours each. `did(row)`, `done`, `onDid(h)`: what each did with the people of the game, kept as long as the party; `minds` (a mind is behind them) and `thinks(p, ms)`: what one of them does now, or null. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. `joinsCrew(key)`: this browser is one of the crew of the party's world by a secret of its own, told in every greeting from then on; `world` is what the server keeps of that world (null while it keeps none), `keeps(part)` tells it more, `onUnkept(h)`: it could not be kept. In a common world nobody is the maker: `wantsOut(peer)` says that one wants somebody out, `wanted`, `onWanted(h)`: of whom that is said, by how many, how many it takes, and whether by oneself. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
 (() => {
   const Gap = 40, Quiet = 4000, Patience = 4000, Behind = 8192, Most = 4096, Lobby = 'lobby';
   const given = window.partyLine ?? {}, signs = /^[34679CDFHJKMNPQRTVWXY]{6}$/, [, base = '/', written = ''] = /^(.*\/)p\/([^/]+)\/?$/.exec(location.pathname) ?? [], found = (given.party ?? written).toUpperCase();
@@ -6,7 +6,8 @@
   const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone', 4005: 'shut', 4006: 'out' }, wrong = (code, text) => Object.assign(new Error(text), { code });
   const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), hearsKept = new Set(), hearsDid = new Set(), thoughts = new Map(), Been = 64, Out = 32;
   let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], lit = [], lits = 0, glass = [], glasses = 0, hung = [], hungs = 0, salt = [], salts = 0, keptMany = 0, owed = null, minds = false, done = [], many = 0, crew = null, world = null, keepsWorlds = false;
-  const hearsWorld = new Set(), hearsUnkept = new Set();
+  const hearsWorld = new Set(), hearsUnkept = new Set(), hearsWanted = new Set();
+  let wanted = [];
 
   const turns = (next) => {
     if (state === next) return;
@@ -156,6 +157,10 @@
     }
     if (word.t === 'world') return worlds(word.world);
     if (word.t === 'keeps') return [...hearsUnkept].forEach((h) => h());
+    if (word.t === 'wanted') {
+      wanted = Array.isArray(word.all) ? word.all.filter((w) => Array.isArray(w) && w.length === 4) : [];
+      return [...hearsWanted].forEach((h) => h(wanted));
+    }
     if (word.t === 'door') return doors(word);
     if (word.t === 'kept') return finds(word);
     if (word.t === 'did') return finds_(word.all);
@@ -370,6 +375,11 @@
     }),
     keeps: (part) => state === 'in' && keepsWorlds && (says({ t: 'keep', ...part }), true),
     onUnkept: (h) => (hearsUnkept.add(h), () => hearsUnkept.delete(h)),
+    get wanted() {
+      return wanted;
+    },
+    onWanted: (h) => (hearsWanted.add(h), () => hearsWanted.delete(h)),
+    wantsOut: (p) => state === 'in' && !!world?.common && (says({ t: 'away', p }), true),
     putsOut: (p) => {
       if (!makes || state !== 'in') return false;
       remembers({ out: [...keeps.out.filter((o) => o !== p), p].slice(-Out), been: keeps.been.filter((o) => o !== p) });

@@ -125,7 +125,11 @@ test('the first screen says who is where, and one comes to the raft before anyth
 });
 
 test('nobody comes looking like somebody who is there', () => {
-  assert.equal(freeWho([{ who: 2 }, { who: 3 }], 2), 4);
+  assert.equal(freeWho([{ who: 2 }, { who: 3 }], 2), 0);
+  const all = [];
+  for (let i = 0; i < 16; i++) all.push({ who: freeWho(all, 2) });
+  assert.equal(new Set(all.map((m) => m.who)).size, 16);
+  assert.deepEqual(all.slice(12).map((m) => m.who), [4, 5, 6, 7]);
   assert.equal(freeWho([], 5), 5);
 });
 

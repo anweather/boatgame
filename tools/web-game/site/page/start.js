@@ -1,4 +1,4 @@
-// The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the worlds one has been in (worldlist.js) and the way back into one of them (comeback.js), the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), the question at the end of the crossing, and what is told of a visit to whoever makes the game (told.js, went.js). The picture of the place comes in behind the first screen and waits for the tap.
+// The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the common world everybody lands in (common.js), the worlds of one's own (worldlist.js) and the way back into one of them (comeback.js), the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), the question at the end of the crossing, and what is told of a visit to whoever makes the game (told.js, went.js). The picture of the place comes in behind the first screen and waits for the tap.
 import './files.js';
 import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
 import { isFoul } from './deeds.js';
@@ -6,13 +6,15 @@ import { asked, leaves as tellsOf, told } from './told.js';
 import { stagesIn, Went } from './went.js';
 import { fast, lacks, Lacks, measures } from './fast.js';
 import * as worlds from './worldlist.js';
+import { hourAt, lineOf as commonLine, roomyIn, sharesMorning, whoOf } from './common.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
 const Unpeopled = /[?&]minds=0/.test(location.search);
 const Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
-const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null, picked: null, fresh: false, world: null, back: null, keeps: null, open: null, sure: null, waits: !!root.dataset.room && worlds.listed().length > 0 };
-const Ended = { full: 'This party is full: eight can be in it.', gone: 'That world is over. Begin one of your own.', refused: 'This link leads nowhere. Ask for it again, or begin a world of your own.', shut: 'This link is shut. You can begin a world of your own.', out: 'You were put out of this world. You can begin one of your own.' };
+const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null, picked: null, fresh: false, world: null, back: null, keeps: null, open: null, sure: null, common: null, lands: false, straight: false, ahead: 0, unseen: new Set(), waits: !!root.dataset.room && worlds.listed().length > 0 };
+const Ended = { full: 'This world is full just now.', gone: 'That world is over. Begin one of your own.', refused: 'This link leads nowhere. Ask for it again, or begin a world of your own.', shut: 'This link is shut. You can begin a world of your own.', out: 'You were put out of this world. You can begin one of your own.' };
+const isCommonCode = (code) => !!code && ((one.bound === code && !!window.partyLine?.world?.common) || !!worlds.isKept(code)?.common || !!one.common?.codes?.includes(code)), company = () => one.members.filter((m) => !one.unseen.has(m.peer)), friendOf = () => (one.lands && !one.straight ? null : besideWhom(company()));
 
 function stored(store, name, value) {
   try {
@@ -64,13 +66,14 @@ async function connects() {
       await comes(root.dataset.room);
       window.partyLine?.onState?.(lines);
       window.partyLine?.onDoor?.(() => one.inside && listed());
+      window.partyLine?.onWanted?.(() => one.inside && listed());
       window.partyLine?.onUnkept?.(() => one.inside && news('There is no room to keep this world just now. It lasts as long as somebody is in it.', 7000));
     }
     if (window.partyLine && window.partyLine.party === null) throw new Error('refused');
     one.room = await window.claude.use('room');
     if (!one.room) return false;
     const own = worlds.isKept(one.code);
-    if (own) window.partyLine?.joinsCrew?.(own.key, Joins).then((w) => ((one.world = w), one.inside || aims()));
+    if (own) window.partyLine?.joinsCrew?.(own.key, Joins).then((w) => (worldCame(w), one.inside || aims()));
     one.room.onPeers(({ peers }) => hears(peers), (e) => refused(e));
     if (askedName()) await one.room.presence({ name: named() });
     if (one.api) window.walk.together.start();
@@ -81,12 +84,25 @@ async function connects() {
   }
 }
 
+function worldCame(w) {
+  one.world = w;
+  if (Number.isSafeInteger(w?.now)) one.ahead = w.now - Date.now();
+  document.body.classList.toggle('common', !!w?.common);
+}
+
+async function landsElsewhere() {
+  const found = await worlds.asks(base, { common: true, not: one.code });
+  if (found?.common?.codes.includes(one.code) && found.common.code !== one.code) return worlds.takes(found.common.code, null, Date.now(), true), goesElsewhere(found.common.code), true;
+  return false;
+}
+
 function refused(e) {
   one.room = null;
   const why = Object.hasOwn(Ended, e?.message) ? e.message : null;
   one.full = why === 'full';
   one.looked = true;
   one.members = [];
+  if (one.full && !one.inside) return void landsElsewhere().then((fine) => fine || (aims(), draws()));
   if (why === 'out' && one.code) {
     outOf(one.code);
     if (one.inside || one.going) return putAway();
@@ -125,10 +141,10 @@ function hears(peers) {
   if (one.inside) {
     for (const m of one.members) if (!was.some((o) => o.peer === m.peer)) {
       if (one.left.has(m.peer)) clearTimeout(one.left.get(m.peer));
-      else news(`${m.name} is here.`);
+      else if (!one.unseen.has(m.peer)) news(`${m.name} is here.`);
       one.left.delete(m.peer);
     }
-    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) one.left.set(m.peer, setTimeout(() => (one.left.delete(m.peer), one.sent.has(m.peer) || news(`${m.name} has gone.`)), 8000));
+    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) one.left.set(m.peer, setTimeout(() => (one.left.delete(m.peer), one.sent.has(m.peer) || one.unseen.has(m.peer) || news(`${m.name} has gone.`)), 8000));
   }
   if (!one.inside) aims();
   draws();
@@ -141,6 +157,8 @@ function draws() {
   if (one.going) return;
   if (one.waits) return void ($('go').hidden = true);
   drawsWorlds();
+  if (one.lands) return drawsCommon();
+  $('beside').hidden = true;
   if (one.picked) return;
   const joins = members.length > 0, line = one.full ? Ended.full : one.over ? Ended[one.why] : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
   if ($('first-line').textContent !== line) $('first-line').textContent = line;
@@ -159,8 +177,21 @@ function kept() {
   }
 }
 
+function drawsCommon() {
+  const { common, picked } = one, { there } = common, mine = picked?.told?.mine, who = whoOf(there, isFoul), best = besideWhom(there.filter((t) => t.here?.place).map((t, i) => ({ peer: i, at: whereOf(t.here.place, t.here.on === 1) }))), line = commonLine(common, isFoul);
+  if ($('first-line').textContent !== line) $('first-line').textContent = line;
+  $('go').hidden = false;
+  $('go').textContent = mine ? 'Go on' : 'Come in';
+  $('beside').hidden = !best || (!mine && best.at === 'beach');
+  $('beside').textContent = best ? (mine ? `Go to ${there.length > 1 ? 'them' : who.said}, ${Places[best.at]}` : `Straight to ${there.length > 1 ? 'them' : who.said}, ${Places[best.at]}`) : '';
+  $('picked').hidden = !mine;
+  $('fresh').hidden = false;
+  shown('first-name', !askedName());
+  $('first-been').hidden = !stored(localStorage, 'been') || !!mine;
+}
+
 function wayOf() {
-  if (one.fresh) return null;
+  if (one.fresh || one.straight) return null;
   const back = one.world && one.back?.wayBack(one.world);
   if (back) return back.on && one.members.some((m) => m.at === 'sea') ? { ...back, key: 'the-cay' } : back;
   const mine = !one.world && one.picked?.told?.mine;
@@ -171,7 +202,7 @@ function aims(again = false) {
   if (!one.api || one.going || one.inside || one.waits) return;
   const way = wayOf();
   if (way) return aimsBack(way, again);
-  const friend = besideWhom(one.members), saved = friend ? null : kept(), sea = friend?.at === 'sea' || saved?.on === true, key = friend ? KeyOf[friend.at] : (saved?.key ?? 'the-cay'), how = `${key} ${sea ? 'joins' : ''}`;
+  const friend = friendOf(), saved = friend ? null : kept(), sea = friend?.at === 'sea' || saved?.on === true, key = friend ? KeyOf[friend.at] : (saved?.key ?? 'the-cay'), how = `${key} ${sea ? 'joins' : ''}`;
   if (!friend && one.code && !one.heard && !one.looked) return;
   if (one.aim?.how === how && !again) return;
   const spot = friend?.spot ?? saved?.spot;
@@ -214,6 +245,12 @@ const beside = ([x, y, z, yaw], spots = [[1.3, 0.5], [1.3, -0.5], [1, 1], [1, -1
   return false;
 };
 
+async function asksCommon() {
+  const found = await worlds.asks(base, { common: true, not: outOf()[0] ?? '' });
+  one.common = found?.common ?? null;
+  return !!found;
+}
+
 async function asksServer() {
   const { hears, minds, worlds: keepsWorlds } = await asked(base);
   one.hears = hears;
@@ -224,6 +261,8 @@ async function asksServer() {
 async function goes() {
   if (one.going) return;
   if (one.full) return location.reload();
+  if (one.asking && !one.code && !one.fresh && !one.common) await holdsOn();
+  if (one.lands) one.picked = { ...worlds.takes(one.common.code, null, Date.now(), true), code: one.common.code };
   const { picked } = one;
   if ((picked && one.bound && one.bound !== picked.code) || (one.fresh && one.bound)) return goesElsewhere(picked?.code ?? '');
   if ($('first-name').classList.contains('on')) takesName($('name').value);
@@ -241,7 +280,7 @@ async function goes() {
   const enlists = one.code && !picked ? owns() : null;
   try {
     await one.main;
-    if (picked && one.aim && one.aim.way?.guess !== undefined) {
+    if (picked && one.aim && (one.aim.way?.guess !== undefined || one.straight)) {
       one.going = null;
       aims();
       one.going = true;
@@ -253,18 +292,21 @@ async function goes() {
       one.going = true;
     }
     await enlists;
-    const { aim } = one, friend = besideWhom(one.members), saved = friend ? null : kept();
+    if (one.world?.common) one.api.chosen(freeWho(one.members, one.world.mine?.who ?? window.walk.state.who));
+    const { aim } = one, friend = friendOf(), saved = friend ? null : kept();
     aim.lets();
     if (!(await aim.done)) throw new Error($('trouble-said').textContent || 'The place did not come.');
     one.inside = true;
     one.began = performance.now();
     window.walk.together.start();
-    const now = besideWhom(one.members), sails = now?.at === 'sea' && aim.key === 'the-cay';
+    const now = friendOf(), sails = now?.at === 'sea' && aim.key === 'the-cay';
+    if (one.world?.common && window.walk.voyage) window.walk.voyage.keptRafts = one.world.rafts.map((r) => r.id);
     one.keeps = one.back && window.partyLine?.keepsWorlds ? new one.back.Comeback(window.partyLine) : null;
     if (aim.way && one.world && one.keeps) await comesBack(aim.way);
     else if ((aim.sea && friend) || sails) {
       const found = await Promise.race([window.walk.voyage.joins(), wait(Tries).then(() => null)]);
-      if (!found) news('They are out of reach. Your own raft is here.');
+      one.straightAt = !!found;
+      if (!found) news(one.world?.common ? 'There is no room on their raft just now. Another is here.' : 'They are out of reach. Your own raft is here.');
       else await wait(250);
     } else if (now && KeyOf[now.at] !== aim.key) return void (await travels(KeyOf[now.at], now), one.keeps?.begins(one.world), enters());
     else if (now?.spot && now.at !== 'beach') beside(now.spot);
@@ -285,11 +327,17 @@ async function goes() {
 }
 
 async function owns() {
-  const { code } = one, own = worlds.takes(code);
+  const { code } = one, own = worlds.takes(code, null, Date.now(), isCommonCode(code));
   if (!own) return void (one.crowded = true);
   const line = window.partyLine;
-  if (line?.joinsCrew) one.world ??= await line.joinsCrew(own.key, 2500);
+  if (line?.joinsCrew) worldCame(one.world ?? (await line.joinsCrew(own.key, 2500)));
   if (worlds.listed().length === 1) adopts(code);
+}
+
+async function holdsOn() {
+  $('go').disabled = true;
+  await Promise.race([one.asking, wait(8000)]);
+  $('go').disabled = false;
 }
 
 function adopts(code) {
@@ -309,13 +357,14 @@ async function opens({ code }) {
   one.looked = true;
   if (!one.over && worlds.isKept(code)) worlds.takes(code);
   if (!one.over && !one.full && line?.state === 'in') return true;
+  if (one.full) return false;
   one.going = null;
   document.body.classList.remove('going');
   $('go').disabled = false;
   if (!one.over && !one.full) $('first-line').textContent = navigator.onLine === false ? 'There is no line to the net just now.' : 'Your world cannot be reached just now. It is still there: try again in a minute.';
   else if (one.over) {
     $('first-line').textContent = Ended[one.why];
-    Object.assign(one, { picked: null, world: null, over: false, why: null });
+    Object.assign(one, { picked: null, world: null, over: false, why: null, lands: false, common: null });
     freshens();
   }
   $('go').textContent = 'Go on';
@@ -333,7 +382,7 @@ async function comesBack(way) {
   if (how === 'late') news('They are out of reach. Your own raft is here.');
   if (how === 'ashore' && way.spot && !beside([...way.spot.slice(0, 3), way.spot[3]], [[0, 0]])) beside(way.spot);
   if (how === 'ashore' && way.spot) window.walk.state.yaw = way.spot[3];
-  const other = one.members.find((m) => m.at !== whereOf(window.walk.key, window.walk.voyage?.on));
+  const other = !one.world?.common && one.members.find((m) => m.at !== whereOf(window.walk.key, window.walk.voyage?.on));
   if (other) setTimeout(() => news(`${other.name} is ${other.at === 'sea' ? 'on the raft' : Places[other.at]}. The button above leads to them.`, 7000), 1500);
 }
 
@@ -456,6 +505,7 @@ function counts() {
 }
 
 function listed() {
+  if (one.world?.common) return listedOfAll();
   const { walk } = window, own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks, line = window.partyLine, makes = !!one.room && !!line?.makes, shut = !!one.room && !!line?.shut;
   const away = one.room ? worlds.awayOf(worlds.isKept(one.code), [named(), ...one.members.map((m) => m.name)], isFoul) : '', drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut, away]);
   if (drawn === one.drawn) return;
@@ -480,6 +530,48 @@ function listed() {
   $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.some((m) => m.peer === one.asksOut) ? `Put ${one.members.find((m) => m.peer === one.asksOut).name} out? They cannot come back by this link, and it is shut for others too.` : shut ? 'The link is shut: nobody new can come by it.' : away || (one.members.length ? '' : 'Nobody else is here yet.');
   const row = $('places-row'), at = walk.key, to = at === 'the-cay' || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
   row.replaceChildren(...to.map((k) => Object.assign(document.createElement('button'), { textContent: k === 'near-village' ? 'Sail on, a day and a night' : 'Back to the Home Village', onclick: () => travels(k) })));
+}
+
+function listedOfAll() {
+  const { walk } = window, line = window.partyLine, wanted = new Map((line?.wanted ?? []).map(([p, ...w]) => [p, w])), own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, one.asksOut, [...one.unseen], [...wanted]]), make = (tag, more) => Object.assign(document.createElement(tag), more);
+  if (drawn === one.drawn) return;
+  one.drawn = drawn;
+  $('world-name').hidden = $('phone').hidden = !one.room;
+  $('world-name').textContent = 'The world everybody comes to';
+  $('door').hidden = true;
+  $('bring').disabled = false;
+  $('party-list').replaceChildren(...[own, ...one.members].map((m) => {
+    const li = make('li', {}), dot = make('i', {}), said = make('span', { textContent: m.name }), hides = one.unseen.has(m.peer), [by = 0, of = 2, mine = 0] = wanted.get(m.peer) ?? [], where = make('em', { textContent: `${Places[m.at]}${hides ? ', not shown to you' : ''}${by ? `, ${by} of the ${of} it takes want them out` : ''}` });
+    dot.style.setProperty('--mark', one.marks[m.who]);
+    said.append(where);
+    li.append(dot, said);
+    li.classList.toggle('unseen', hides);
+    if (m === own) return li;
+    if (!hides && KeyOf[m.at] !== walk.key && !(m.at === 'sea' && walk.voyage?.on)) li.append(make('button', { textContent: 'Go to them', onclick: () => follows(m) }));
+    li.append(make('button', { className: 'more', textContent: '\u22ef', ariaLabel: `More about ${m.name}`, ariaExpanded: String(one.asksOut === m.peer), onclick: () => ((one.asksOut = one.asksOut === m.peer ? '' : m.peer), listed()) }));
+    if (one.asksOut !== m.peer) return li;
+    li.classList.add('sure');
+    li.append(make('button', { textContent: hides ? 'Show them again' : 'Do not show them to me', onclick: () => hidesFrom(m) }), ...(mine ? [] : [make('button', { textContent: 'They should be put out', onclick: () => wantsOut(m) })]), make('p', { textContent: mine ? 'You have said that they should be put out.' : 'Whoever has been here two minutes can say so. When enough do, two at the least, they are out for a day.' }));
+    return li;
+  }));
+  $('party-line').textContent = !one.room ? 'You are alone: the others cannot be reached just now.' : one.members.length ? '' : 'Nobody else is here just now. Whoever opens the game comes here too.';
+  const row = $('places-row'), at = walk.key, to = at === 'the-cay' || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
+  row.replaceChildren(...to.map((k) => make('button', { textContent: k === 'near-village' ? 'Sail on, a day and a night' : 'Back to the Home Village', onclick: () => travels(k) })));
+}
+
+function hidesFrom(m) {
+  if (!one.unseen.delete(m.peer)) one.unseen.add(m.peer);
+  window.walk.together.unseen = one.unseen;
+  if (one.unseen.has(m.peer)) window.walk.together.friends.delete(m.peer);
+  one.asksOut = '';
+  listed();
+}
+
+function wantsOut(m) {
+  one.asksOut = '';
+  if (performance.now() - one.began < 120e3) news('You have only just come yourself. In two minutes you can say so.');
+  else news(window.partyLine.wantsOut(m.peer) ? 'You have said so. It takes one more at the least.' : 'The line is lost just now. Try again in a moment.');
+  listed();
 }
 
 function putsOut(m) {
@@ -509,6 +601,7 @@ async function travels(key, friend = null) {
   if (fine && sea) await Promise.race([walk.voyage.joins(), wait(Tries)]);
   else if (fine && spot) beside(one.members.find((m) => m.peer === friend.peer)?.spot ?? spot);
   if (!fine) return;
+  if (one.world?.common && walk.voyage) walk.voyage.keptRafts = one.world.rafts.map((r) => r.id);
   shown('bar', true);
   $('first').classList.add('gone');
   setTimeout(() => ($('first').hidden = true), 800);
@@ -662,6 +755,15 @@ async function loads() {
 }
 
 window.walkSite = {
+  roomyIn,
+  sharesMorning,
+  get isCommon() {
+    return !!one.world?.common;
+  },
+  hour(voyage) {
+    const m = voyage?.morning;
+    return !one.world?.common || (m?.light && !m.done && !one.straightAt) ? null : hourAt(Date.now() + one.ahead);
+  },
   begins(api) {
     one.api = api;
     if (fast) return void one.opened();
@@ -684,9 +786,11 @@ const linesFor = (w) => worlds.linesOf(w, { isFoul });
 function toldOf(w) {
   const told = Object.assign(document.createElement('div'), { className: 'told' }), { here, who, when, mine } = linesFor(w), put = (tag, text, name = '') => text && told.append(Object.assign(document.createElement(tag), { textContent: text, className: name }));
   put('strong', worlds.nameOf(w, isFoul));
-  put('span', here, 'now');
-  put('span', who);
-  put('span', when);
+  if (!w.common) {
+    put('span', here, 'now');
+    put('span', who);
+    put('span', when);
+  }
   put('span', mine);
   return told;
 }
@@ -727,28 +831,27 @@ function doesOf(w) {
 
 function picks() {
   const all = worlds.listed(), own = one.code && all.find((w) => w.code === one.code);
+  one.lands = !!one.common && !one.code && !one.fresh && !!root.dataset.room;
+  if (one.lands) return { all: all.filter((w) => !w.common), picked: all.find((w) => w.code === one.common.code) ?? null };
   if (!root.dataset.room || one.fresh || !one.keepsWorlds || (one.code && !own)) return { all, picked: null };
   return { all, picked: own || all.find((w) => w.code === one.picked?.code) || all.find((w) => !w.gone) || all[0] || null };
 }
 
 function drawsWorlds() {
-  const { all, picked } = picks(), rest = picked ? all.filter((w) => w !== picked) : [], key = JSON.stringify([all, picked?.code, one.open, one.sure, one.full, one.over, all.map(linesFor)]);
+  const { all, picked } = picks(), rest = picked ? all.filter((w) => w !== picked) : [], key = JSON.stringify([all, one.lands, picked?.code, one.open, one.sure, one.full, one.over, all.map(linesFor)]);
   if (key === one.drawnWorlds) return;
   one.drawnWorlds = key;
   const moved = one.picked?.code !== picked?.code;
   one.picked = picked;
-  document.body.classList.toggle('kept', !!picked);
+  document.body.classList.toggle('kept', !!picked && !one.lands);
+  document.body.classList.toggle('lands', one.lands);
   for (const id of ['picked', 'fresh', 'worlds', 'worlds-note']) $(id).hidden = !picked;
   if (!picked) return;
   $('worlds-note').hidden = !!stored(localStorage, 'worlds said') && !one.saysNote;
   if (!$('worlds-note').hidden) (one.saysNote = true), stored(localStorage, 'worlds said', '1');
-  $('picked').replaceChildren(signed(picked), toldOf(picked), moreOf(picked), ...(one.open === picked.code ? [doesOf(picked)] : []));
-  $('worlds').replaceChildren(...rest.map((w) => {
-    const li = document.createElement('li'), opens = Object.assign(document.createElement('button'), { type: 'button', className: 'opens', disabled: !!w.gone, onclick: () => ((one.picked = w), goes()) });
-    opens.append(signed(w), toldOf(w), ...(w.gone ? [] : [Object.assign(document.createElement('em'), { textContent: 'Go on' })]));
-    li.append(opens, moreOf(w), ...(one.open === w.code ? [doesOf(w)] : []));
-    return li;
-  }));
+  if (one.lands && !picked) return void moreThanCommon(all, moved);
+  $('picked').replaceChildren(signed(picked), toldOf(picked), ...(picked.common ? [] : [moreOf(picked)]), ...(one.open === picked.code ? [doesOf(picked)] : []));
+  drawsRest(rest);
   $('go').hidden = !!picked.gone;
   $('go').textContent = one.full ? 'Try again' : 'Go on';
   if ($('first-line').textContent.startsWith('Looking')) $('first-line').textContent = '';
@@ -757,9 +860,26 @@ function drawsWorlds() {
   if (moved) aims();
 }
 
+function moreThanCommon(rest, moved) {
+  $('worlds').hidden = $('fresh').hidden = false;
+  drawsRest(rest);
+  if (moved) aims();
+}
+
+function drawsRest(rest) {
+  $('worlds').replaceChildren(...rest.map((w) => {
+    const li = document.createElement('li'), opens = Object.assign(document.createElement('button'), { type: 'button', className: 'opens', disabled: !!w.gone, onclick: () => (Object.assign(one, { picked: w, lands: false }), goes()) });
+    opens.append(signed(w), toldOf(w), ...(w.gone ? [] : [Object.assign(document.createElement('em'), { textContent: 'Go on' })]));
+    li.append(opens, moreOf(w), ...(one.open === w.code ? [doesOf(w)] : []));
+    return li;
+  }));
+}
+
 async function freshens() {
   if (!one.keepsWorlds || one.inside || one.going || document.hidden) return;
-  if (await worlds.asks(base)) draws();
+  const { common } = one, plainly = !one.code && !one.fresh;
+  if (plainly ? await asksCommon() : await worlds.asks(base)) draws();
+  if (plainly && !one.going && !!common !== !!one.common) aims(true);
 }
 
 async function lendsWord(w) {
@@ -787,13 +907,13 @@ function begun() {
   const goesTo = stored(sessionStorage, 'goes');
   stored(sessionStorage, 'goes', null);
   if (goesTo === 'new') return startsFresh();
-  if (goesTo && goesTo === one.code && worlds.isKept(goesTo)) goes();
+  if (goesTo && goesTo === one.code) goes();
 }
 
 function startsFresh() {
-  if (worlds.listed().length >= worlds.Most) return void ($('first-line').textContent = 'Twelve worlds are the most here. Take one off the list first.');
+  if (worlds.ownOf().length >= worlds.Most) return void ($('first-line').textContent = 'Twelve worlds are the most here. Take one off the list first.');
   if (one.bound) return goesElsewhere('');
-  Object.assign(one, { fresh: true, picked: null, code: null, world: null });
+  Object.assign(one, { fresh: true, lands: false, common: null, picked: null, code: null, world: null });
   for (const k of ['the-cay', 'home-village', 'cap-landing', 'cone-landing', 'salt-quarter']) stored(localStorage, `birds ${k}`, null);
   history.replaceState(null, '', base);
   drawsWorlds();
@@ -807,6 +927,10 @@ lists();
 counts();
 $('name').placeholder = $('naming-name').placeholder = ownWord;
 $('go').addEventListener('click', goes);
+$('beside').addEventListener('click', () => {
+  one.straight = true;
+  goes();
+});
 $('name').addEventListener('keydown', (e) => e.key === 'Enter' && goes());
 $('people').addEventListener('click', () => {
   if (document.pointerLockElement) document.exitPointerLock();
@@ -874,7 +998,7 @@ else if (fast) {
   addEventListener('hashchange', () => (location.hash === '#speed' || worlds.wordIn(location.hash)) && location.reload());
   const word = worlds.wordIn(location.hash);
   one.main = loads();
-  if (root.dataset.room) asksServer().then(() => (draws(), aims(), word ? bringsWorld(word) : freshens())).then(begun);
+  if (root.dataset.room) one.asking = asksServer().then(() => (draws(), aims(), word ? bringsWorld(word) : freshens())).then(begun);
   setInterval(freshens, Polls);
   one.main.catch((e) => {
     console.error(e);

@@ -12,7 +12,7 @@ export function unpacked(v) {
   return { is, term, age, s: s / 1000, place, home, raft, at: [x / 100, y / 100, z / 100], yaw: yaw / 1000, sits: !!sits, with: by, who, band, waves, pulls, job: Jobs[job] || null, to, hauls: !!hauls, lamp, strokes, ducks: !!ducks, steers: !!steers, rows: rows ? [1, way, hard] : null, points: [n, points / 1000], act: [act, name], mast: mast ? v.slice(32, 39) : null, saw: v.slice(39, 42) };
 }
 
-const isRow = (v) => Array.isArray(v) && v.length === Long && v.every(whole) && v[0] >= 0 && v[0] < Most && v[1] >= 0 && v[4] >= 0 && v[4] < 12 && v[5] >= 0 && v[5] < 12 && v[13] >= 0 && v[13] < 8 && v[14] >= -1 && v[14] < 8 && v[17] >= 0 && v[17] < Jobs.length && v[18] >= 0 && v[18] < 12 && v[30] >= 0 && v[30] < Gestures.length && (v[6] === 0 || (Math.abs(v[7]) < 250 && Math.abs(v[9]) < 300));
+const isRow = (v) => Array.isArray(v) && v.length === Long && v.every(whole) && v[0] >= 0 && v[0] < Most && v[1] >= 0 && v[4] >= 0 && v[4] < 12 && v[5] >= 0 && v[5] < 12 && v[13] >= 0 && v[13] < 8 && v[14] >= -1 && v[14] < 16 && v[17] >= 0 && v[17] < Jobs.length && v[18] >= 0 && v[18] < 12 && v[30] >= 0 && v[30] < Gestures.length && (v[6] === 0 || (Math.abs(v[7]) < 250 && Math.abs(v[9]) < 300));
 const isSaid = (v) => Array.isArray(v) && v.length === 6 && whole(v[0]) && id(v[1]) && id(v[2]) && id(v[3]) && whole(v[4]) && typeof v[5] === 'string' && v[5].length <= 90;
 const isAsked = (v) => Array.isArray(v) && v.length === 4 && whole(v[0]) && id(v[1]) && id(v[2]) && id(v[3]);
 

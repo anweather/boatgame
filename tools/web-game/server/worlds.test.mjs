@@ -124,17 +124,17 @@ test('a damaged file: the one before it is taken, the damaged one stays aside, a
   await last.ends();
 });
 
-const Next = { version: 2, least: 1 }, Other = { version: 2, least: 2 };
+const Next = { version: Version + 1, least: 1 }, Other = { version: Version + 1, least: Version + 1 };
 
 test('a newer version that adds something: gone back from, nothing is lost, and what it added is still there when it comes again', o, async () => {
-  const at = folder(), code = 'K7QM4X', world = { ...fresh(code, 5), crew: [{ id: crewOf(code, key(1)), name: 'Ann', kite: 3 }], kites: [1, 2], v: 2, gone: 30 };
+  const at = folder(), code = 'K7QM4X', world = { ...fresh(code, 5), crew: [{ id: crewOf(code, key(1)), name: 'Ann', kite: 3 }], kites: [1, 2], v: Version + 1, gone: 30 };
   writeFileSync(join(at, `${code}.json`), JSON.stringify(world));
   const back = await begun(at), ann = await back.comes(code, 1, 1);
   ann.says({ t: 'keep', own: own(), all: all({ gone: 900 }) });
   await until(() => laid(at, code).gone === 900);
   await back.ends();
   const now = laid(at, code);
-  assert.deepEqual([now.kites, now.crew[0].kite, now.v, now.least, now.crew[0].mine.place], [[1, 2], 3, 2, 1, 'home-village']);
+  assert.deepEqual([now.kites, now.crew[0].kite, now.v, now.least, now.crew[0].mine.place], [[1, 2], 3, Version + 1, 1, 'home-village']);
   const again = await new Worlds(at, { format: Next }).begins();
   assert.equal((await again.opens(code)).gone, 900);
   await again.ends();
@@ -149,13 +149,13 @@ test('a newer version whose worlds an older one may not open leaves it a copy; g
   late.says({ t: 'keep', own: own(), all: all({ gone: 700 }) });
   await until(() => laid(at, party).gone === 700);
   await newer.ends();
-  assert.deepEqual([laid(at, party).least, JSON.parse(readFileSync(join(at, `${party}.least1`), 'utf8')).gone], [2, 50]);
+  assert.deepEqual([laid(at, party).least, JSON.parse(readFileSync(join(at, `${party}.least1`), 'utf8')).gone], [Version + 1, 50]);
   const back = await begun(at), old = await back.comes(party, 1, 101);
   assert.equal(old.hi.world.gone, 50);
   old.says({ t: 'keep', own: own(), all: all({ gone: 60 }) });
   await until(() => laid(at, party).gone === 60);
   await back.ends();
-  assert.equal(JSON.parse(readFileSync(join(at, `${party}.least2`), 'utf8')).gone, 700);
+  assert.equal(JSON.parse(readFileSync(join(at, `${party}.least${Version + 1}`), 'utf8')).gone, 700);
 });
 
 test('the kept file of each format opens as it did', o, async () => {
@@ -293,7 +293,7 @@ test('strangers: nobody lists, guesses or opens a world that is not theirs, and 
   const text = JSON.stringify(laid(at, party));
   assert.ok(!text.includes(key(101)) && !text.includes(key(1)));
   assert.deepEqual(await one.lists([party, key(5)], ['CCCCCC', key(101)], [party, crewOf(party, key(101)).padEnd(32, '0')]), [null, null, null]);
-  for (const no of [{ t: 'worlds' }, { t: 'worlds', all: [['../../x', key(1)]] }, { t: 'worlds', all: Array(13).fill([party, key(101)]) }, { t: 'worlds', all: [[party]] }, { t: 'off', at: party }, { t: 'brings', word: '........' }, { t: 'all' }, []]) assert.equal((await one.posts(no)).status, 400, JSON.stringify(no));
+  for (const no of [{ t: 'worlds' }, { t: 'worlds', all: [['../../x', key(1)]] }, { t: 'worlds', all: Array(21).fill([party, key(101)]) }, { t: 'worlds', all: [[party]] }, { t: 'off', at: party }, { t: 'brings', word: '........' }, { t: 'all' }, []]) assert.equal((await one.posts(no)).status, 400, JSON.stringify(no));
   assert.equal((await fetch(`http://${one.host}/party`, { method: 'POST', headers: { origin: 'https://elsewhere.example' }, body: '{"t":"worlds","all":[]}' })).status, 403);
   assert.equal((await one.comes('CCCCCC', 1, 101)).hi !== null, true);
   one.server.parties.began = -1e9;

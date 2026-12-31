@@ -25,7 +25,7 @@ import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const WaitsForRaft = 12, SharesFor = 12, NearDock = 45, HerDock = 60, Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -414,15 +414,22 @@ export class Voyage {
     if (s.on) return s;
     if (s.place && s.place !== this.key) return { hidden: true, ...s };
     const b = believed(p, this.page.together.within);
-    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, salt: s.salt, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, white: s.white, knees: s.knees, pulls: 0, on: null, frame: 'land' }) : null;
+    return b ? Object.assign(b, { me: s.me, place: s.place, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, salt: s.salt, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, white: s.white, knees: s.knees, pulls: 0, on: null, frame: 'land' }) : null;
   }
 
-  joins() {
+  get site() {
+    return globalThis.walkSite?.isCommon ? globalThis.walkSite : null;
+  }
+
+  joins(raft = 0) {
+    this.wantsRaft = raft;
     return new Promise((found) => (this.seeks = found));
   }
 
   finds() {
-    const now = performance.now() / 1000, sailed = [...this.others.values()].filter((o) => o.said.her && now - o.at < 3), { said: s } = sailed.find((o) => [...this.others.values()].some((p) => p.said.on && p.said.raft === o.said.raft)) ?? {};
+    const now = performance.now() / 1000, sailed = [...this.others.values()].filter((o) => o.said.her && now - o.at < 3), { site } = this;
+    if (site && sailed.length && !site.roomyIn([...this.others.values()], this.wantsRaft)) return this.seeks(null), void (this.seeks = null);
+    const { said: s } = (site ? site.roomyIn([...this.others.values()].filter((o) => now - o.at < 3), this.wantsRaft) : null) ?? sailed.find((o) => [...this.others.values()].some((p) => p.said.on && p.said.raft === o.said.raft)) ?? {};
     if (!s) return;
     if (!this.touched || this.raft !== s.raft) {
       this.touches(s.raft);
@@ -596,16 +603,20 @@ export class Voyage {
     let near = null, nearest = 1e9;
     for (const [id, o] of this.fleet) if (far(o.at[0], o.at[2]) < nearest) [near, nearest] = [id, far(o.at[0], o.at[2])];
     const to = Which$.Of(!!this.on, this.touched, far(row[0], row[2]), near === null ? 1e9 : nearest);
+    if (to === Which$.Joins && this.site && this.morning?.quiet && !this.morning.whole) return;
+    this.waitsAt = this.site && !this.on && this.lacksRaft(at) ? (this.waitsAt ?? now) : null;
+    if (this.waitsAt !== null && now - this.waitsAt > WaitsForRaft) {
+      this.waitsAt = null;
+      this.letsGoOfHer();
+      this.lies(this.key);
+      this.page.hint('Another raft lies at the dock.', 5);
+    }
     if (to === Which$.Joins) {
       this.goesWith(near);
       this.brings();
     } else if (to === Which$.Fresh && this.key === 'the-cay' && (!this.looksAt(this.frame.world(...Berth)) || (this.alone = (this.alone ?? 0) + 1) > 1500)) {
       this.alone = 0;
-      this.touched = false;
-      this.raft = 0;
-      this.crew = Crew$.fresh();
-      this.crew.me = this.me;
-      this.sheeted = false;
+      this.letsGoOfHer();
       this.worker.postMessage({ puts: crossing.told.slice(10, 13) });
       this.ties(...this.frames['the-cay'].world(...Berth), 1.6, true);
     }
@@ -614,6 +625,17 @@ export class Voyage {
       if (s.raft !== this.raft || !s.her || now - when > 3 || !this.on || this.crew.captain !== this.me || s.me > this.me) continue;
       if (Which$.Another(Math.hypot(s.her[HerWord$.At] / 1000 - row[0], s.her[HerWord$.At + 2] / 1000 - row[2]))) this.numbered(this.free());
     }
+  }
+
+  letsGoOfHer() {
+    Object.assign(this, { touched: false, raft: 0, crew: Crew$.fresh(), sheeted: false });
+    this.crew.me = this.me;
+  }
+
+  lacksRaft(at) {
+    if (!at || !(portOf(this.key) || this.key === 'home-village')) return false;
+    const [x, z] = this.headOf(this.key), near = (a, b, far) => Math.hypot(a - x, b - z) < far;
+    return near(at[0], at[1], NearDock) && !near(this.row[0], this.row[2], HerDock) && ![...this.fleet.values()].some((o) => near(o.at[0], o.at[2], HerDock));
   }
 
   numbered(id) {
@@ -1531,7 +1553,7 @@ export class Voyage {
 
   heardOf(peer, state, now) {
     this.others.set(peer, { said: state, at: now });
-    if (state.dawn && this.morning?.quiet) this.morning.hears(state);
+    if (state.dawn && this.morning?.quiet && this.mornsWith(peer, state)) this.morning.hears(state);
     if (state.furls) this.hearsFurl(state);
     if (state.red && state.raft) this.ways?.red.add(state.raft);
     if (state.glass && state.raft) this.ways?.hearsCargo(state.raft, state.glass);
@@ -1541,6 +1563,13 @@ export class Voyage {
       this.wordWas = state.her[0];
       this.words.push(state.her);
     }
+  }
+
+  mornsWith(peer, state) {
+    if (!this.site) return true;
+    const known = (this.mornings ??= new Set()), whole = state.dawn[1] === (1 << this.morning.beach.things.length) - 1;
+    if (this.site.sharesMorning(state, whole && this.clock > SharesFor, known.has(peer) || state.raft === this.raft && this.touched)) known.add(peer);
+    return known.has(peer);
   }
 
   hearsFurl({ me, furls: [n, down] }) {

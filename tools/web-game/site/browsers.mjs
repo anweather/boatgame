@@ -7,11 +7,11 @@ import { served } from './serve.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright');
 
-async function roomed({ late = 5, more = 10, limits, heard = null, minds = null, worlds = null } = {}) {
+async function roomed({ late = 5, more = 10, limits, heard = null, minds = null, worlds = null, common = 0 } = {}) {
   const found = [join(here, '..'), join(here, 'build/tools/web-game')].map((d) => join(d, 'server')).find((d) => existsSync(join(d, 'node_modules/ws')));
   if (!found) throw new Error('no room server: put web-game/server here (or its branch into build/) and run npm ci in it');
-  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), { Worlds } = worlds ? await import(pathToFileURL(join(found, 'worlds.mjs')).href) : {}, { remembers } = await import(pathToFileURL(join(found, 'minds.mjs')).href), begins = async (at) => {
-    const kept = worlds ? await new Worlds(worlds, { room: { writes: 1000 } }).begins() : null, room = new RoomServer({ limits: { ...(worlds ? { born: 3000 } : {}), ...limits }, heard, minds, worlds: kept, remembers, secret: Buffer.alloc(32, 7) });
+  const [{ RoomServer }, { laid }, { Commons }] = await Promise.all(['room-server.mjs', 'badline.mjs', 'commons.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), { Worlds } = worlds ? await import(pathToFileURL(join(found, 'worlds.mjs')).href) : {}, { remembers } = await import(pathToFileURL(join(found, 'minds.mjs')).href), begins = async (at) => {
+    const kept = worlds ? await new Worlds(worlds, { room: { writes: 1000 } }).begins() : null, commons = common && kept ? await new Commons(kept, { seats: common }).begins() : null, room = new RoomServer({ commons, limits: { ...(worlds ? { born: 3000 } : {}), ...(common ? { ofAll: common } : {}), ...limits }, heard, minds, worlds: kept, remembers, secret: Buffer.alloc(32, 7) });
     return { room, kept, port: await room.opens(at) };
   }, own = await begins(0), road = await laid(own.port, { late, more });
   own.again = async () => {

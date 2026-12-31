@@ -10,6 +10,8 @@ async function until(f, ms = 4000) {
   return false;
 }
 
+const isCommon = () => !!globalThis.walkSite?.isCommon;
+
 export const isPlace = (key) => Keys.includes(key) || Inland.includes(key);
 
 export function wayBack(world) {
@@ -54,7 +56,7 @@ export class Comeback {
     const near = back.raft ?? [...world.rafts].sort((a, b) => b.at - a.at)[0], here = v.frame.world(...(back.spot ? [back.spot[0], back.spot[2]] : [body.at[0], body.at[2]]));
     if (friends) await until(() => v.others.size > 0, 1500);
     if (near && this.heardRaft(near.id)) {
-      if (back.on) return (await Promise.race([v.joins(), wait(12000).then(() => null)])) ?? 'late';
+      if (back.on) return (await Promise.race([v.joins(near.id), wait(12000).then(() => null)])) ?? 'late';
     } else if (near && (back.on || far(atOf(near), here) < Within)) {
       v.comesBack = true;
       v.lays(near);
@@ -107,6 +109,16 @@ export class Comeback {
     if (mast && v.key === 'home-village' && (await until(() => v.mast?.line && v.mast.round === mast[0], 8000)) && !v.mast.held && v.mast.stamp < mast[2]) Object.assign(v.mast, { stamp: mast[2], ends: [mast.slice(3, 5), mast.slice(5, 7)].map((e) => e.map((x) => x / 100 + 1000)) });
   }
 
+  first(among) {
+    const now = performance.now() / 1000;
+    return [...this.voyage.others.values()].every(({ said: s, at }) => s.own || !s.me || now - at > 4 || s.me > this.voyage.me || !among(s));
+  }
+
+  dawn() {
+    const { morning: m } = this.voyage;
+    return m && [Math.min(36000, whole(m.gone)), m.tells()[1], m.whole ? 1 : 0, m.done ? 1 : 0, m.lost ? 1 : 0, this.past ? 1 : 0];
+  }
+
   get leads() {
     const { voyage: v } = this, others = [...v.others.values()].filter((o) => !o.said.own && o.said.me && performance.now() / 1000 - o.at < 4);
     return (v.touched && v.crew.captain === v.me) || others.every((o) => o.said.me > v.me);
@@ -126,6 +138,7 @@ export class Comeback {
     }
     this.raft = v.touched ? v.raft : 0;
     return {
+      ...(isCommon() ? { dawn: this.dawn() } : {}),
       place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], 0] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, who: state.who, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
       ...(held?.is === 2 ? { holds: held.k } : {}), ...(thing?.sets && thing.has > 0 && !(key === 'cone-landing' && thing.has === Pipe) ? { has: [key, thing.has, thing.made ?? -1] } : {}), ...(glass ? { glass } : {}), ...(v.ways?.knees ? { knees: 1 } : {}), ...(along ? { with: along } : {}), birds,
     };
@@ -133,16 +146,29 @@ export class Comeback {
 
   common() {
     if (!this.voyage) return null;
-    const { voyage: v } = this, { state } = window.walk, { morning: m, ways, minds } = v, squall = v.trip, captain = v.touched && v.crew.captain === v.me && v.word;
+    const { voyage: v } = this, { state } = window.walk, { morning: m, ways } = v, squall = v.trip, captain = v.touched && v.crew.captain === v.me && v.word;
     this.past ||= !!m?.lost || (squall?.[0] > 0 && squall[1] > Past) || !!m?.after || !!m?.done;
     const out = captain ? { raft: { id: v.raft, her: Array.from(v.word), glass: ways?.cargo.get(v.raft)?.all ?? [], ...(ways?.red.has(v.raft) ? { red: 1 } : {}), ...(ways?.white.has(v.raft) ? { white: 1 } : {}) } } : {};
+    if (isCommon()) return this.shared(out);
     if (!this.leads) return captain ? out : null;
     if (m) Object.assign(out, { gone: (this.gone = Math.max(this.gone, Math.min(36000, whole(m.gone)))), morning: [m.tells()[1], m.whole ? 1 : 0, m.done ? 1 : 0, m.lost ? 1 : 0, this.past ? 1 : 0] });
     out.hour = [whole(Math.max(0, Math.min(2, state.want)) * 1000), state.hourTurn];
     if (v.mast && !v.on && v.key === 'home-village') out.mast = v.mast.tells().map((n, i) => (i === 1 ? 0 : n));
-    const own = minds?.hands.filter((h) => h.mine && h.ready) ?? [];
-    if (own.length) out.folk = own.map((h) => ({ s: h.state(), h })).map(({ s, h }) => ({ h: packed({ ...s, with: h.comes ? 1 : 0, mast: null, saw: null }), home: h.home, place: minds.placeAt(s.place), to: minds.placeAt(s.to) }));
+    const folk = this.folk();
+    if (folk) out.folk = folk;
     return out;
+  }
+
+  shared(out) {
+    const { voyage: v } = this, folk = this.folk();
+    if (v.mast && !v.on && v.key === 'home-village' && this.first((s) => s.place === v.key && !s.on)) out.mast = v.mast.tells().map((n, i) => (i === 1 ? 0 : n));
+    if (folk) out.folk = folk;
+    return Object.keys(out).length ? out : null;
+  }
+
+  folk() {
+    const { minds } = this.voyage, own = minds?.hands.filter((h) => h.mine && h.ready) ?? [];
+    return !own.length ? null : own.map((h) => ({ s: h.state(), h })).map(({ s, h }) => ({ h: packed({ ...s, with: h.comes ? 1 : 0, mast: null, saw: null }), home: h.home, place: minds.placeAt(s.place), to: minds.placeAt(s.to) }));
   }
 
   tells(name, now = false) {

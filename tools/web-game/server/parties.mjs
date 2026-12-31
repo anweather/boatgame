@@ -1,27 +1,28 @@
-// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here, and only in one's own figure: one that somebody else there goes by is refused). A party nobody ever came into makes room for a new one when there are too many. Each party plays a world (world.mjs): who comes with a secret of their own is one of its crew, whatever window they come in, and what the pages say of the raft, the hour and themselves is put into it; a party whose world is kept on the disk (worlds.mjs) leaves the memory a minute after the last one. Nothing is written down here.
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here, and only in one's own figure: one that somebody else there goes by is refused). A party nobody ever came into makes room for a new one when there are too many. Each party plays a world (world.mjs): who comes with a secret of their own is one of its crew, whatever window they come in, and what the pages say of the raft, the hour and themselves is put into it; a party whose world is kept on the disk (worlds.mjs) leaves the memory a minute after the last one. In a common world (`commons.mjs`: everybody lands there) nobody has made it and it is never shut: several of those who have been there a while must want somebody out (`wants`), and then it is for a day. Nothing is written down here.
 import { createHash, randomInt } from 'node:crypto';
-import { crewOf, fresh, hears as worldHears, Lefts, mate } from './world.mjs';
+import { crewOf, Figures, fresh, hears as worldHears, Lefts, mate } from './world.mjs';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
 export const isCode = (v) => typeof v === 'string' && v.length === CodeLong && [...v].every((c) => Signs.includes(c));
 export const isKey = (v) => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 export const isPeer = (v) => typeof v === 'string' && /^[0-9a-f]{20}$/.test(v);
 export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
-export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && [1, 2, 3, 4].includes(v[2]))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
-export const isDid = (v) => Array.isArray(v) && v.length === 4 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 8 && v.slice(1).every((s) => typeof s === 'string' && /^[a-z][a-z ]{0,15}$|^$/.test(s));
+export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && [1, 2, 3, 4].includes(v[2]))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < Figures) && v[0] >= 0;
+export const isDid = (v) => Array.isArray(v) && v.length === 4 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < Figures && v.slice(1).every((s) => typeof s === 'string' && /^[a-z][a-z ]{0,15}$|^$/.test(s));
 export const keptOf = ({ kept, keptMany, lit, litMany, glass, glassMany, hung, hungMany, salt, saltMany }) => ({ all: kept, many: keptMany, ...(litMany ? { lit, lits: litMany } : {}), ...(glassMany ? { glass, glasses: glassMany } : {}), ...(hungMany ? { hung, hungs: hungMany } : {}), ...(saltMany ? { salt, salts: saltMany } : {}) });
 export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
 export class Parties {
-  constructor({ limits, now, tell, ends, met = () => {}, believes = () => true, remembers = null, time = Date.now, isTaken = () => false }) {
-    Object.assign(this, { limits, began: now, tell, ends, met, believes, remembers, time, isTaken, all: new Map() });
+  constructor({ limits, now, tell, ends, met = () => {}, believes = () => true, remembers = null, time = Date.now, isTaken = () => false, common = () => 0 }) {
+    Object.assign(this, { limits, began: now, tell, ends, met, believes, remembers, time, isTaken, common, all: new Map() });
   }
 
-  makes(now) {
+  makes(now, named = () => {}) {
     if (this.all.size >= this.limits.parties && !this.makesRoom(now)) return null;
     let code = newCode();
     while (this.all.has(code) || this.isTaken(code)) code = newCode();
+    named(code);
     return this.opens(code, now);
   }
 
@@ -32,8 +33,9 @@ export class Parties {
   }
 
   opens(code, now, kept = null) {
-    const world = kept ?? fresh(code, this.time()), left = Object.fromEntries(Lefts.flatMap((k) => [[k, world.left[k]?.all ?? []], [`${k}Many`, world.left[k]?.many ?? 0]]));
-    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: world.shut, known: new Set(), out: new Set(), outCrew: new Set(world.out), ...left, done: world.done, world, stored: !!kept, didAt: -1e9, keptAt: -1e9 };
+    const number = this.common(code), world = kept ?? fresh(code, this.time(), number), left = Object.fromEntries(Lefts.flatMap((k) => [[k, world.left[k]?.all ?? []], [`${k}Many`, world.left[k]?.many ?? 0]]));
+    if (number) Object.assign(world, { common: number, shut: false, outTill: world.outTill ?? {}, mastAt: world.mastAt ?? 0, folkAt: world.folkAt ?? [] });
+    const party = { code, common: !!world.common, wanted: new Map(), seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: world.shut, known: new Set(), out: new Set(), outCrew: new Set(world.out), ...left, done: world.done, world, stored: !!kept, didAt: -1e9, keptAt: -1e9 };
     this.all.set(code, party);
     return party;
   }
@@ -42,20 +44,32 @@ export class Parties {
     return this.all.has(code) || (now - this.began < this.limits.empty && this.all.size < this.limits.parties);
   }
 
+  seatsOf(party) {
+    return party.common ? this.limits.ofAll : this.limits.seats;
+  }
+
+  forgives(party, own) {
+    if (!party.common || !party.outCrew.has(own) || (party.world.outTill[own] ?? 0) > this.time()) return;
+    party.outCrew.delete(own);
+    delete party.world.outTill[own];
+  }
+
   sits(code, key, line, keeps, now, door = null, secret = null) {
     const party = this.all.get(code) ?? (this.mayStillStand(code, now) ? this.opens(code, now) : null);
     if (!party) return { why: 'gone' };
     const peer = peerOf(code, key), own = secret && crewOf(code, secret), isCrew = !!own && party.world.crew.some((c) => c.id === own);
     let seat = party.seats.get(peer);
-    if (door) this.recalls(party, door);
+    this.forgives(party, own);
+    if (door && !party.common) this.recalls(party, door);
     else if (party.out.has(peer) || party.outCrew.has(own)) return { why: 'out' };
     else if (!seat && party.shut && !party.known.has(peer) && !isCrew) return { why: 'shut' };
     if (!seat && own) this.leavesTheirSeat(party, own);
-    if (!seat && party.seats.size >= this.limits.seats) return { why: 'full' };
-    if (!seat) party.seats.set(peer, (seat = { peer, party, line: null, rooms: new Map(), heard: now, silent: false, makes: false }));
+    if (!seat && party.seats.size >= this.seatsOf(party)) return { why: 'full' };
+    if (!seat) party.seats.set(peer, (seat = { peer, party, line: null, rooms: new Map(), heard: now, silent: false, makes: false, came: now }));
     this.knows(party, peer);
-    if (door) seat.makes = true;
+    if (door && !party.common) seat.makes = true;
     if (own) this.joinsCrew(seat, own);
+    if (party.common && party.wanted.size) this.saysWanted(party);
     const before = seat.line;
     Object.assign(seat, { line, heard: now });
     if (before && before !== line) this.ends(before, 'taken');
@@ -74,8 +88,10 @@ export class Parties {
     if (seat.crew || there(own)) return;
     seat.crew = mate(party.world, own, this.time(), there);
     if (!seat.crew) return;
-    seat.crew.makes ||= seat.makes;
-    seat.makes ||= seat.crew.makes;
+    if (!party.common) {
+      seat.crew.makes ||= seat.makes;
+      seat.makes ||= seat.crew.makes;
+    }
     Object.assign(seat.crew, { seen: this.time() });
     seat.sinceAt = this.time();
   }
@@ -132,6 +148,43 @@ export class Parties {
     return true;
   }
 
+  mayWant(seat, now) {
+    return !!seat.line && !seat.silent && now - seat.came >= this.limits.wants.been;
+  }
+
+  wantsOf(party, peer, now) {
+    const by = [...(party.wanted.get(peer) ?? [])].filter((s) => party.seats.get(s.peer) === s), others = [...party.seats.values()].filter((s) => s.peer !== peer && this.mayWant(s, now)).length;
+    return { by, of: Math.max(this.limits.wants.least, Math.ceil(others / 2)) };
+  }
+
+  wants(seat, peer, now) {
+    const { party } = seat, them = party.seats.get(peer);
+    if (!party.common || !them || them === seat || !this.mayWant(seat, now)) return false;
+    party.wanted.set(peer, new Set(this.wantsOf(party, peer, now).by).add(seat));
+    const { by, of } = this.wantsOf(party, peer, now);
+    if (by.length < of) return this.saysWanted(party), true;
+    const own = them.crew?.id;
+    party.wanted.delete(peer);
+    if (own) party.world.outTill[own] = this.time() + this.limits.wants.out;
+    if (own && party.outCrew.size >= this.limits.sentOut) party.outCrew.delete(party.outCrew.values().next().value);
+    if (own) party.outCrew.add(own), this.takesOff(party, own);
+    else party.out.add(peer);
+    const { line } = them;
+    this.goes(them, line, them.heard);
+    if (line) this.ends(line, 'out');
+    this.saysWanted(party);
+    return true;
+  }
+
+  saysWanted(party, now = this.newest(party)) {
+    for (const peer of party.wanted.keys()) if (!party.seats.has(peer)) party.wanted.delete(peer);
+    for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'wanted', all: [...party.wanted.keys()].filter((p) => p !== s.peer).map((p) => ((w) => [p, w.by.length, w.of, w.by.includes(s) ? 1 : 0])(this.wantsOf(party, p, now))) }));
+  }
+
+  newest(party) {
+    return Math.max(...[...party.seats.values()].map((s) => s.heard), 0);
+  }
+
   putsOut(seat, peer) {
     const { party } = seat;
     if (!seat.makes || !party.seats.has(peer) || !this.bars(party, peer)) return false;
@@ -140,6 +193,7 @@ export class Parties {
   }
 
   shuts(party, shut) {
+    if (party.common) return;
     party.shut = shut;
     for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'door', shut }));
   }
@@ -235,6 +289,7 @@ export class Parties {
     if (seat.line !== line) return;
     for (const room of [...seat.rooms.keys()]) this.leaves(seat, room);
     seat.party.seats.delete(seat.peer);
+    if (seat.party.wanted.size) this.saysWanted(seat.party);
     if (!seat.party.seats.size) seat.party.emptySince = now;
   }
 

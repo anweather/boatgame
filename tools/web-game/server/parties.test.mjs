@@ -94,7 +94,7 @@ test('what two leave in the village is told to all and found by who comes when t
   parties.goes(two, 'two', 300 * Second);
   const { party } = parties.sits(code, key(3), 'three', [], 400 * Second).seat;
   assert.deepEqual([party.kept.length, party.keptMany, party.kept.at(-1)], [Limits.kept, 14, [6, -1]]);
-  for (const no of [[1], [8, 0], [-1, 2], [0.5, 1], 'ab', null, [1, 2, 5]]) assert.equal(isLeft(no), false);
+  for (const no of [[1], [16, 0], [-1, 2], [0.5, 1], 'ab', null, [1, 2, 5]]) assert.equal(isLeft(no), false);
 });
 
 test('no more parties than may be, and no more rooms than one can be in', () => {
@@ -129,7 +129,7 @@ test('an address is one house: IPv4 whole, IPv6 by its first half; and it is for
 test('a lantern hung at the caps is kept beside the masts and apart from them, and who never hangs one is told nothing of it', () => {
   const told = [], parties = new Parties({ limits: Limits, now: 0, tell: (line, m) => told.push(JSON.parse(m)), ends: () => {} }), party = parties.makes(0), seat = parties.sits(party.code, 'a'.repeat(32), 'one', [], 0);
   const one = seat.seat ?? seat;
-  assert.ok(isLeft([2, -1, 1]) && isLeft([1, 2, 4]) && !isLeft([2, -1, 0]) && !isLeft([2, 9, 1]));
+  assert.ok(isLeft([2, -1, 1]) && isLeft([1, 2, 4]) && !isLeft([2, -1, 0]) && !isLeft([2, 16, 1]));
   parties.keeps(one, [3, 6], 20 * Second);
   assert.deepEqual(told.at(-1), { t: 'kept', all: [[3, 6]], many: 1 });
   parties.keeps(one, [2, -1, 1], 40 * Second);

@@ -6,7 +6,7 @@ import { Pose } from './frames.js';
 import { Ring } from './ring.js';
 
 export const Lies = [[1322.4, 854.4], [1326, 851.9]], Built = [1313.4, 882.6], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
-const Past = [1318.4, 869], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const Past = [1318.4, 869], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, Returns = 300, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 4e5) && v[0] >= 0 && v[1] >= 0 && v[1] <= 2 && v[2] >= 0;
@@ -83,6 +83,7 @@ export class LongMast {
   step(dt) {
     this.listens();
     this.hears();
+    this.returns(dt);
     this.goes(dt);
     const { state } = this.voyage.page, afoot = !this.voyage.on && this.place.body.stands !== undefined, mate = this.mates.find((m) => m.end !== this.end), other = this.end ? 2 - this.end : 0;
     if (this.held && (!afoot || this.place.body.swims)) this.lets();
@@ -104,6 +105,14 @@ export class LongMast {
     }
     this.cheers(dt);
     this.signs(afoot);
+  }
+
+  returns(dt) {
+    const lies = !this.held && !this.mates.length && !this.walking && this.ends.some((e, i) => far(e, Lies[i]) > 0.5);
+    this.left = lies && globalThis.walkSite?.isCommon && this.voyage.key === 'home-village' ? (this.left ?? 0) + dt : 0;
+    if (this.left < Returns) return;
+    Object.assign(this, { ends: Lies.map((e) => [...e]), stamp: this.stamp + 1, left: 0 });
+    this.voyage.told_ = -9;
   }
 
   goes(dt) {

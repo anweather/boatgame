@@ -45,7 +45,7 @@ export class Minds {
     return this.asking.size >= this.atOnce.all || [...this.asking.values()].filter((a) => a === address).length >= this.atOnce.address;
   }
 
-  async thought(p, { party, address, seat }) {
+  async thought(p, { party, address, seat, common, person: whoAsks }) {
     if (!this.door || this.asking.has(seat)) return null;
     const now = this.clock(), m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now);
     if (!m) return this.purse.count('unsound'), null;
@@ -54,7 +54,7 @@ export class Minds {
     if (!thinksNow(tier, { why: m.why, spoken: m.spoken })) return null;
     if (now < this.restsTill && this.restsTill - now <= RestsLong) return this.purse.count('rests'), null;
     if (this.isFull(address)) return this.purse.count('crowded'), null;
-    const stays = stands(this.world, m.who, tier), text = nowOf(m, this.world, tier), pays = this.purse.takes(mostOf(model, { stays, now: text, out }), { party, address });
+    const stays = stands(this.world, m.who, tier), text = nowOf(m, this.world, tier), pays = this.purse.takes(mostOf(model, { stays, now: text, out }), { party, address, common, person: whoAsks });
     if (!pays) return null;
     this.asking.set(seat, address);
     const began = performance.now(), within = m.spoken || m.why === 'happened' ? this.within : this.patient, stop = new AbortController(), late = setTimeout(() => stop.abort(new Error('late')), within);
