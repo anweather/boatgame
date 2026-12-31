@@ -539,6 +539,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockColumns.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CragBlocks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CragFeet.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GreatRocks.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCrag.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCubes.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFade.cs"                                 Module="landplan" />

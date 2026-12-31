@@ -1,28 +1,50 @@
-// Whether somebody who climbs about on a rock can be kept there (684): the ground and the rock's tops are laid on a small grid round it, and from outside one walks back into every place that a jump or a climb gets out of; what is not reached so keeps whoever drops in. CragBlocks piles a mass anew that does.
+// Whether somebody who climbs about on a rock can be kept there (684): the ground and the rock's tops are laid on a small grid round it, the same points of the ground whoever asks, and from outside one walks back into every place that a jump or a climb gets out of; what is not reached so keeps whoever drops in. CragBlocks piles a mass anew that does.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class CragFeet
 {
     public const float Cell = 0.12f, Jumps = 1f;
+    const int Coarse = 4;
 
-    readonly Vector2 from;
-    readonly int n;
-    readonly float[] top;
+    Vector2 from, middle;
+    int n, cells;
+    float[] top = System.Array.Empty<float>(), stood = System.Array.Empty<float>(), told = System.Array.Empty<float>();
+    int[] todo = System.Array.Empty<int>();
+    bool[] free = System.Array.Empty<bool>();
 
-    public CragFeet(Vector2 middle, float half, System.Func<Vector2, float> ground)
+    public CragFeet Round(Vector2 middle, float half, System.Func<Vector2, float> ground, float shifted = 0f)
     {
-        from = middle - new Vector2(half, half);
-        n = Mathf.CeilToInt(2f * half / Cell);
-        top = new float[n * n];
-        for (int k = 0; k < top.Length; k++) top[k] = ground(At(k));
+        this.middle = middle;
+        float Snapped(float v) => (Mathf.Floor((v - half) / Cell) + shifted) * Cell;
+        from = new Vector2(Snapped(middle.x), Snapped(middle.y));
+        n = Mathf.CeilToInt(2f * half / Cell) + 1;
+        cells = n * n;
+        if (top.Length < cells) (top, stood, todo, free) = (new float[cells], new float[cells], new int[cells], new bool[cells]);
+        int wide = (n - 1) / Coarse + 2;
+        if (told.Length < wide * wide) told = new float[wide * wide];
+        for (int k = 0; k < wide * wide; k++) told[k] = ground(At(k % wide * Coarse, k / wide * Coarse));
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                int a = j / Coarse * wide + i / Coarse;
+                float u = i % Coarse / (float)Coarse, v = j % Coarse / (float)Coarse;
+                top[j * n + i] = Mathf.Lerp(Mathf.Lerp(told[a], told[a + 1], u), Mathf.Lerp(told[a + wide], told[a + wide + 1], u), v);
+            }
+        return this;
     }
 
-    Vector2 At(int k) => from + new Vector2(k % n + 0.5f, k / n + 0.5f) * Cell;
+    public void Stands() => System.Array.Copy(top, stood, cells);
 
-    public void Laid(List<Vector3> verts, int first)
+    public void Again() => System.Array.Copy(stood, top, cells);
+
+    Vector2 At(int k) => At(k % n, k / n);
+
+    Vector2 At(int i, int j) => from + new Vector2(i + 0.5f, j + 0.5f) * Cell;
+
+    public void Laid(List<Vector3> verts, int first, int count)
     {
-        for (int t = first; t < verts.Count; t += 3) Laid(verts[t], verts[t + 1], verts[t + 2]);
+        for (int t = first; t < first + count; t += 3) Laid(verts[t], verts[t + 1], verts[t + 2]);
     }
 
     public void Laid(Vector3 a, Vector3 b, Vector3 c)
@@ -43,29 +65,28 @@ public sealed class CragFeet
 
     public int Keeps(float within, out Vector3 where)
     {
-        var free = new bool[n * n];
-        var todo = new Queue<int>();
-        for (int k = 0; k < top.Length; k++)
+        System.Array.Clear(free, 0, cells);
+        int asked = 0, known = 0;
+        for (int k = 0; k < cells; k++)
             if (k % n == 0 || k % n == n - 1 || k / n == 0 || k / n == n - 1)
             {
                 free[k] = true;
-                todo.Enqueue(k);
+                todo[known++] = k;
             }
-        while (todo.Count > 0)
+        while (asked < known)
         {
-            int k = todo.Dequeue(), i = k % n, j = k / n;
+            int k = todo[asked++], i = k % n, j = k / n;
             for (int w = 0; w < 4; w++)
             {
                 int a = i + (w == 0 ? 1 : w == 1 ? -1 : 0), b = j + (w == 2 ? 1 : w == 3 ? -1 : 0), o = b * n + a;
                 if (a < 0 || b < 0 || a >= n || b >= n || free[o] || top[k] - top[o] > Jumps) continue;
                 free[o] = true;
-                todo.Enqueue(o);
+                todo[known++] = o;
             }
         }
         where = default;
         int kept = 0;
-        var middle = from + new Vector2(n, n) * (0.5f * Cell);
-        for (int k = 0; k < top.Length; k++)
+        for (int k = 0; k < cells; k++)
             if (!free[k] && (At(k) - middle).magnitude < within && kept++ == 0) where = new Vector3(At(k).x, top[k], At(k).y);
         return kept;
     }

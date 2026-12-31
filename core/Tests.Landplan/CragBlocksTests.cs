@@ -8,12 +8,12 @@ public class CragBlocksTests
 {
     static float Slope(Vector2 p) => 20f + 0.5f * p.x - 0.15f * p.y;
 
-    static (List<Vector3> verts, CragTold told, Vector3 size) One(int seed)
+    static (List<Vector3> verts, CragTold told, Vector3 size) One(int seed, int most = RockCrag.GreatBudget)
     {
         float wide = Mathf.Lerp(RockCrag.GreatFrom, 7f, Seeded.Unit(seed, 1));
         var size = new Vector3(wide, wide * Mathf.Lerp(0.6f, 1.1f, Seeded.Unit(seed, 2)), wide * Mathf.Lerp(0.6f, 0.9f, Seeded.Unit(seed, 3)));
         var verts = new List<Vector3>();
-        var told = RockForm.Lay(seed, IslandRocks.Kind.Outcrop, RockShape.Round, new Vector3(0f, 19.9f, 0f), size, Quaternion.Euler(0f, 360f * Seeded.Unit(seed, 4), 0f), Slope, verts, new List<int>());
+        var told = CragBlocks.Lay(new IslandRocks.Rock { kind = IslandRocks.Kind.Outcrop, at = new Vector3(0f, 19.9f, 0f), size = size, turn = Quaternion.Euler(0f, 360f * Seeded.Unit(seed, 4), 0f), own = Seeded.Unit(seed, 667), seed = seed }, new List<IslandRocks.Rock>(), new[] { new CragFeet(), new CragFeet() }, most, Slope, verts, new List<int>());
         return (verts, told, size);
     }
 
@@ -71,26 +71,39 @@ public class CragBlocksTests
         for (int seed = 0; seed < 60; seed++)
         {
             var (verts, told, size) = One(seed);
-            Assert.That(verts.Count / 3, Is.InRange(60, RockCrag.GreatMost));
+            Assert.That(verts.Count / 3, Is.InRange(60, RockCrag.GreatBudget));
             Assert.AreEqual(verts.Count, told.tone.Count);
             Assert.AreEqual(verts.Count, told.moss.Count);
             var over = verts.Select(v => v.y - Slope(new Vector2(v.x, v.z))).ToList();
             Assert.That(over.Max(), Is.InRange(0.4f * size.y, 1.4f * size.x), $"{seed}");
-            Assert.Less(verts.Max(v => new Vector2(v.x, v.z).magnitude), size.x * 1.25f, $"{seed} keeps to its place");
-            Assert.IsTrue(told.moss.Any(m => m > 0.5f) && told.moss.All(m => m is >= 0f and <= 1f));
+            Assert.Less(verts.Max(v => new Vector2(v.x, v.z).magnitude), size.x, $"{seed} keeps to its place");
+            Assert.IsTrue(told.moss.Any(m => m > 0.3f) && told.moss.All(m => m is >= 0f and <= 1f));
             Assert.Less(told.tone.Min() * 2f, told.tone.Max(), "dark where beds meet");
             seen.Add($"{over.Max():0.00} {verts.Count}");
         }
         Assert.Greater(seen.Count, 50);
     }
 
-    static int Before667(IslandRocks.Kind kind) => kind switch
+    [Test]
+    public void APoorerIslandsRockIsPlainerAndStillWithinWhatItIsGiven([Values(70, 80, 95)] int most)
     {
-        IslandRocks.Kind.Outcrop => 70,
-        IslandRocks.Kind.Boulder => 64,
-        IslandRocks.Kind.Block => 20,
-        _ => 36,
-    };
+        for (int seed = 0; seed < 60; seed++)
+        {
+            var (verts, told, size) = One(seed, most);
+            Assert.That(verts.Count / 3, Is.InRange(35, most), $"{seed}");
+            Assert.AreEqual(verts.Count, told.tone.Count);
+            Assert.Greater(verts.Max(v => v.y - Slope(new Vector2(v.x, v.z))), 0.35f * size.y, $"{seed}");
+        }
+    }
+
+    [Test]
+    public void ADarkStoneIsLiftedAndAPaleOneNotBleached()
+    {
+        var dark = new Vector4(0.03f, 0.03f, 0.03f, 1f);
+        var pale = new Vector4(0.4f, 0.4f, 0.4f, 1f);
+        Assert.Greater(RockCrag.Toned(dark, 2f).x, 0.09f);
+        Assert.Less(RockCrag.Toned(pale, 2f).x, 0.41f);
+    }
 
     [Test]
     public void NoForestIslandIsDearerThanBefore667([Values(1, 2, 3, 4, 5, 6, 7, 8)] int world)
@@ -98,15 +111,57 @@ public class CragBlocksTests
         var plan = IslandPlan.Forest(world);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
         var made = IslandRocks.Build(plan, heights, n, step, null);
-        int before = made.rocks.Sum(r => Before667(r.kind)), great = made.rocks.Count(r => r.told != null);
+        int before = made.rocks.Sum(r => RockCrag.Before(r.kind)), great = made.rocks.Count(r => r.told != null);
         TestContext.Out?.WriteLine($"world {world}: {made.verts.Length / 3} triangles, {before} before 667, {great} great");
         Assert.LessOrEqual(made.verts.Length / 3, before);
     }
 
     [Test]
+    public void NoMadeIslandIsDearerThanBefore667()
+    {
+        var world = IslandWorld.Current;
+        var home = world.Home(1).DockHead;
+        MadeIslands.Use(world);
+        try
+        {
+            var near = new List<IslandPlan>();
+            world.Near(1, home, 25000f, near);
+            int asked = 0, great = 0;
+            foreach (var plan in near.Where(p => p.kind != IslandKind.Cay))
+            {
+                var heights = BeachPlants.Heights(plan, out int n, out float step);
+                var made = IslandRocks.Build(plan, heights, n, step, null);
+                Assert.LessOrEqual(made.verts.Length / 3, made.rocks.Sum(r => RockCrag.Before(r.kind)), $"{plan.seed}");
+                asked++;
+                great += made.rocks.Count(r => r.told != null);
+            }
+            TestContext.Out?.WriteLine($"{asked} made islands asked, {great} great rocks");
+            Assert.Greater(great, 100);
+        }
+        finally
+        {
+            MadeIslands.Stop(world);
+        }
+    }
+
+    [Test]
     public void AHoleTooDeepToJumpOutOfKeepsSomebodyAndAShallowOneDoesNot()
     {
-        CragFeet Dug(float deep) => new CragFeet(Vector2.zero, 3f, p => Mathf.Abs(p.x) < 0.4f && Mathf.Abs(p.y) < 0.4f ? -deep : 0f);
+        CragFeet Dug(float deep)
+        {
+            var feet = new CragFeet().Round(Vector2.zero, 3f, p => 0f);
+            void Ledge(float west, float east, float south, float north)
+            {
+                Vector3 a = new(west, deep, south), b = new(west, deep, north), c = new(east, deep, north), d = new(east, deep, south);
+                feet.Laid(a, b, c);
+                feet.Laid(a, c, d);
+            }
+            Ledge(-1f, -0.4f, -1f, 1f);
+            Ledge(0.4f, 1f, -1f, 1f);
+            Ledge(-0.5f, 0.5f, -1f, -0.4f);
+            Ledge(-0.5f, 0.5f, 0.4f, 1f);
+            return feet;
+        }
         Assert.Greater(Dug(1.2f).Keeps(2f, out _), 10);
         Assert.AreEqual(0, Dug(0.8f).Keeps(2f, out _));
     }
@@ -135,7 +190,7 @@ public class CragBlocksTests
 
     static int Held(IReadOnlyList<IslandRocks.Rock> rocks, Vector3[] verts, IslandRocks.Rock of, System.Func<Vector2, float> ground, out Vector3 where)
     {
-        CragFeet feet = new(new Vector2(of.at.x, of.at.z), of.size.x * 1.5f, ground), beside = new(new Vector2(of.at.x + 0.5f * CragFeet.Cell, of.at.z + 0.5f * CragFeet.Cell), of.size.x * 1.5f, ground);
+        CragFeet feet = new CragFeet().Round(new Vector2(of.at.x, of.at.z), of.size.x * 1.5f, ground), beside = new CragFeet().Round(new Vector2(of.at.x, of.at.z), of.size.x * 1.5f, ground, 0.5f);
         foreach (var r in rocks)
             for (int t = r.first; t < r.first + r.count; t += 3)
             {

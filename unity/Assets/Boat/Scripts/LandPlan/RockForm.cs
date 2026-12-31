@@ -24,7 +24,7 @@ public static class RockForm
         _ => 36,
     };
 
-    public static int Budget(IslandRocks.Kind kind, Vector3 size) => !RockCrag.Is(kind, size) ? Budget(kind) : kind == IslandRocks.Kind.Column ? RockCrag.StandingBudget : RockCrag.GreatMost;
+    public static int Budget(IslandRocks.Kind kind, Vector3 size) => !RockCrag.Is(kind, size) ? Budget(kind) : RockCrag.StandingBudget;
 
     static readonly float[][] Shares =
     {
@@ -55,19 +55,13 @@ public static class RockForm
         return RockShape.Round;
     }
 
-    public static CragTold Lay(int seed, IslandRocks.Kind kind, RockShape shape, Vector3 at, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    public static void Lay(int seed, IslandRocks.Kind kind, RockShape shape, Vector3 at, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
         var given = size;
         bool great = RockCrag.Is(kind, size);
         if (great) size = RockCrag.Drawn(kind, size);
         int thrown = 0;
         float R(float from, float to) => from + (to - from) * Seeded.Unit(seed, 667, ++thrown);
-        if (great && kind == IslandRocks.Kind.Outcrop)
-        {
-            var told = new CragTold();
-            CragBlocks.Lay(R, Seeded.Unit(seed, 667), at, size, turn, ground, RockCrag.GreatBudget, verts, tris, told);
-            return told;
-        }
         float x = size.x * 0.5f, z = size.z * 0.5f, high = size.y * Crown, deep = Mathf.Clamp(size.y * FootShare, FootLeast, FootMost);
         int budget = Budget(kind, given);
         bool small = budget < 60;
@@ -89,7 +83,6 @@ public static class RockForm
         if (shape == RockShape.Crumbled && kind != IslandRocks.Kind.Block && !great) Fallen(R, faces, at, size, ground, small ? 1 : 2);
         Welded(faces);
         Laid(faces, great ? RockCrag.StandingBulges : budget, size.x * NotFlat, R, verts, tris);
-        return null;
     }
 
     static void Welded(List<HewnFace> faces)

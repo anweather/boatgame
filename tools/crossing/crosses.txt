@@ -1706,6 +1706,7 @@ LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GravelFine.cs
 LandPlan/GravelStreams.cs
+LandPlan/GreatRocks.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
 LandPlan/GroundHere.cs

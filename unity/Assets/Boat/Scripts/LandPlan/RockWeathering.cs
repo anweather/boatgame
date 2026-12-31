@@ -17,14 +17,16 @@ public static class RockWeathering
         return normals;
     }
 
-    internal static Vector4[] Looks(IMadeGround ground, List<IslandRocks.Rock> rocks, int count)
+    internal static Vector4[] Looks(IslandPlan plan, List<IslandRocks.Rock> rocks, int count)
     {
+        if (plan.made == null && !rocks.Exists(r => r.told != null)) return null;
         var looks = new Vector4[count];
         foreach (var r in rocks)
         {
-            var c = ground.Stone(r.kind).linear;
+            if (plan.made == null && r.told == null) continue;
+            var c = (plan.made != null ? plan.made.Stone(r.kind) : GroundPalette.For(plan.kind).rock).linear;
             var look = new Vector4(c.r, c.g, c.b, 1f);
-            for (int k = 0; k < r.count; k++) looks[r.first + k] = r.told == null ? look : new Vector4(look.x * r.told.tone[k], look.y * r.told.tone[k], look.z * r.told.tone[k], 1f);
+            for (int k = 0; k < r.count; k++) looks[r.first + k] = r.told == null ? look : RockCrag.Toned(look, r.told.tone[k]);
         }
         return looks;
     }

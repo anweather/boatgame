@@ -9,8 +9,8 @@ public sealed class CragTold
 
 sealed class CragBlocks
 {
-    const int Tries = 16;
-    const float Lower = 0.8f, BedsDip = 0.16f, JointLeans = 0.22f, HangsMost = -0.07f, Sunk = 0.22f, Under = 0.12f, Inner = 0.5f, Overlaps = 0.22f, Hidden = 0.1f, Touches = 0.3f, Alike = 0.02f;
+    const int Tries = 16, Plainest = 6, Poor = 86, Poorest = 78;
+    const float Lower = 0.8f, BedsDip = 0.16f, JointLeans = 0.22f, HangsMost = -0.07f, Sunk = 0.22f, Under = 0.12f, Inner = 0.5f, Overlaps = 0.22f, Shoots = 1.2f, Around = 0.95f, OnTheLevel = 0.74f, Slopes = 0.3f, Hidden = -0.08f, Touches = 0.3f, Alike = 0.14f;
     const float Crease = 0.42f, Beneath = 0.36f, LedgeIs = 0.72f, Rim = 0.62f;
 
     sealed class Block
@@ -31,9 +31,11 @@ sealed class CragBlocks
     readonly System.Func<float, float, float> R;
     readonly System.Func<Vector2, float> ground;
     readonly Vector3 at, along, across, bed;
-    readonly float high, x, z, reachAlong, reachAcross;
+    readonly float x, z, high, reachAlong, reachAcross;
     readonly Quaternion back;
     readonly List<Block> blocks = new();
+    readonly List<(Vector3 from, Vector3 to)> moved = new();
+    int less;
 
     CragBlocks(System.Func<float, float, float> R, float own, Vector3 at, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground)
     {
@@ -45,6 +47,7 @@ sealed class CragBlocks
         bed = new Vector3(BedsDip * Mathf.Cos(t), 1f, BedsDip * Mathf.Sin(t)).normalized;
         float d = size.x * 0.5f;
         var down = new Vector3(G(-d, 0f) - G(d, 0f), 0f, G(0f, -d) - G(0f, d));
+        high *= Mathf.Lerp(OnTheLevel, 1f, down.magnitude / (2f * d * Slopes));
         if (down.magnitude < 0.02f * d) down = painted;
         bool first = Mathf.Abs(Vector3.Dot(painted, down)) > Mathf.Abs(Vector3.Dot(second, down));
         (along, across) = first ? (painted, second) : (second, painted);
@@ -61,22 +64,38 @@ sealed class CragBlocks
         return Mathf.Sqrt(x * x * flat.x * flat.x + z * z * flat.z * flat.z);
     }
 
-    public static void Lay(System.Func<float, float, float> R, float own, Vector3 at, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, int budget, List<Vector3> verts, List<int> tris, CragTold told)
+    public static bool Is(IslandRocks.Kind kind, Vector3 size) => kind == IslandRocks.Kind.Outcrop && size.x >= RockCrag.GreatFrom;
+
+    internal static CragTold Lay(IslandRocks.Rock of, List<IslandRocks.Rock> beside, CragFeet[] feet, int most, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
-        var crag = new CragBlocks(R, own, at, size, turn, ground);
-        int first = verts.Count;
-        bool Keeps(Vector2 middle)
+        int thrown = 0;
+        float R(float from, float to) => from + (to - from) * Seeded.Unit(of.seed, 667, ++thrown);
+        var crag = new CragBlocks(R, of.own, of.at, RockCrag.Drawn(of.kind, of.size), of.turn, ground);
+        var pile = (RockShape)Mathf.Min(3, Mathf.FloorToInt(4f * R(0f, 1f)));
+        var told = new CragTold();
+        int first = verts.Count, plainer = most < Poorest ? 4 : most < Poor ? 3 : 0;
+        var stood = new bool[2];
+        bool Keeps(int which)
         {
-            var feet = new CragFeet(middle, size.x * 1.5f, ground);
-            feet.Laid(verts, first);
-            return feet.Keeps(float.MaxValue, out _) > 0;
+            if (!stood[which])
+            {
+                feet[which].Round(new Vector2(of.at.x, of.at.z), of.size.x * Around, ground, 0.5f * which);
+                foreach (var r in beside) feet[which].Laid(verts, r.first, r.count);
+                feet[which].Stands();
+                stood[which] = true;
+            }
+            else feet[which].Again();
+            feet[which].Laid(verts, first, verts.Count - first);
+            return feet[which].Keeps(float.MaxValue, out _) > 0;
         }
         for (int tried = 1; ; tried++)
         {
             crag.blocks.Clear();
-            crag.Piled();
-            crag.Given(budget, verts, tris, told);
-            if (tried == Tries || !Keeps(new Vector2(at.x, at.z)) && !Keeps(new Vector2(at.x, at.z) + Vector2.one * (0.5f * CragFeet.Cell))) return;
+            crag.Piled(pile, plainer);
+            crag.Given(most, verts, tris, told);
+            bool dear = verts.Count - first > 3 * most;
+            if (dear ? plainer == Plainest && tried >= Tries : tried >= Tries || !Keeps(0) && !Keeps(1)) return told;
+            if (dear) plainer = Mathf.Min(plainer + 1, Plainest);
             verts.RemoveRange(first, verts.Count - first);
             tris.RemoveRange(first, tris.Count - first);
             told.tone.Clear();
@@ -84,41 +103,52 @@ sealed class CragBlocks
         }
     }
 
-    void Piled()
+    void Piled(RockShape pile, int plainer)
     {
         float parted = R(-0.3f, 0.3f), one = R(0.32f, 0.42f), two = R(0.66f, 0.8f), hangs = R(0.05f, 0.13f), open = 0.015f;
-        switch ((RockShape)Mathf.Min(3, Mathf.FloorToInt(4f * R(0f, 1f))))
+        bool few = plainer >= 3;
+        less = plainer switch { 2 or 5 => 1, 6 => 3, _ => 0 };
+        switch (pile)
         {
             case RockShape.Split:
-                Beds(-0.95f, 0.1f, -0.92f, parted - 0.04f, 0f, one, 0);
-                Beds(0.12f, 0.88f, -0.8f, parted - 0.02f, 0f, one * 1.1f, 1);
-                Beds(-0.88f, R(0.2f, 0.4f) + hangs, -0.96f, parted - 0.03f, one, 1f, 2);
-                Beds(-0.9f, 0.7f, parted + 0.03f, 0.94f, 0f, one * 1.2f, 1);
-                Beds(-0.96f, R(0.1f, 0.36f), parted + 0.05f, 0.86f, one * 1.2f, two, 1);
+                if (few) Beds(-0.95f, 0.8f, -0.92f, parted - 0.04f, 0f, one * 1.4f, 1);
+                else
+                {
+                    Beds(-0.95f, 0.1f, -0.92f, parted - 0.04f, 0f, one, 0);
+                    Beds(0.12f, 0.88f, -0.8f, parted - 0.02f, 0f, one * 1.1f, 1);
+                }
+                Beds(-0.88f, R(0.2f, 0.4f) + hangs, -0.96f, parted - 0.03f, few ? one * 1.4f : one, 1f, few ? 3 : 2);
+                Beds(-0.9f, 0.7f, parted + 0.03f, 0.94f, 0f, one * (few ? 1.6f : 1.2f), 1);
+                if (!few) Beds(-0.96f, R(0.1f, 0.36f), parted + 0.05f, 0.86f, one * 1.2f, two, 1);
                 break;
             case RockShape.Slabs:
-                Beds(-0.94f, 0.78f, -0.9f, parted + 0.1f, 0f, one * 0.8f, 1);
-                Beds(-0.9f, 0.5f, parted + 0.12f, 0.86f, 0f, one * 0.8f, 0);
+                if (few) Beds(-0.94f, 0.7f, -0.9f, 0.86f, 0f, one * 0.8f, 1);
+                else
+                {
+                    Beds(-0.94f, 0.78f, -0.9f, parted + 0.1f, 0f, one * 0.8f, 1);
+                    Beds(-0.9f, 0.5f, parted + 0.12f, 0.86f, 0f, one * 0.8f, 0);
+                }
                 Beds(-0.98f, 0.72f + hangs, -0.96f, parted - open, one * 0.8f, two * 0.86f, 1);
                 Beds(-0.9f, R(0.3f, 0.56f), parted + open, 0.97f, one * 0.8f, two * 0.86f, 1);
-                Beds(-0.92f, R(0f, 0.3f), -1f, R(0.15f, 0.45f), two * 0.86f, 1f, 1);
+                if (!few) Beds(-0.92f, R(0f, 0.3f), -1f, R(0.15f, 0.45f), two * 0.86f, 1f, 1);
                 break;
             case RockShape.Crumbled:
                 Beds(-0.92f, 0.78f, -0.94f, parted - open, 0f, one, 1);
                 Beds(-0.95f, 0.62f, parted + open, 0.92f, 0f, one, 1);
-                Beds(-0.96f, R(0.4f, 0.56f) + hangs, -1f, parted + 0.1f, one, two, 1);
+                Beds(-0.96f, R(0.4f, 0.56f) + hangs, -1f, parted + 0.1f, one, few ? 0.96f : two, 1);
+                if (few) break;
                 Beds(-0.9f, R(-0.1f, 0.2f), parted + 0.12f, 0.9f, one, two, 1);
                 Beds(-0.88f, R(0f, 0.3f), -0.96f, R(0.1f, 0.5f), two, 1f, 1);
                 break;
             default:
                 Beds(-0.94f, 0.84f, -0.94f, parted - open, 0f, one * 1.2f, 1);
                 Beds(-0.9f, 0.66f, parted + open, 0.92f, 0f, one * 1.2f, 1);
-                Beds(-0.92f, R(-0.1f, 0.1f), -1f, R(0.4f, 0.66f), one * 1.2f, 1f, 2);
-                Beds(R(-0.24f, -0.16f), R(0.5f, 0.6f) + hangs, -0.98f, R(0.1f, 0.4f), one * 1.2f, 0.84f, 1);
+                Beds(-0.92f, few ? R(0.1f, 0.4f) : R(-0.1f, 0.1f), -1f, R(0.4f, 0.66f), one * 1.2f, 1f, 2);
+                if (!few) Beds(R(-0.24f, -0.16f), R(0.5f, 0.6f) + hangs, -0.98f, R(0.1f, 0.4f), one * 1.2f, 0.84f, 1);
                 break;
         }
-        Slid(R(1.2f, 1.34f));
-        const int stones = 4;
+        if (plainer < 5) Slid(R(1.1f, 1.24f));
+        int stones = plainer switch { 0 => 4, 1 or 3 => 2, _ => 0 };
         for (int k = 0; k < stones; k++) Rubble(k, stones);
     }
 
@@ -145,18 +175,18 @@ sealed class CragBlocks
         Side(-along, (-from - R(0f, 0.06f)) * reachAlong, -from);
         Side(across, (right - (right > 0.6f ? R(0f, 0.08f) : 0f)) * reachAcross, right);
         Side(-across, (-left - (left < -0.6f ? R(0f, 0.08f) : 0f)) * reachAcross, -left);
-        var lid = (bed + new Vector3(R(-0.1f, 0.1f), 0f, R(-0.1f, 0.1f))).normalized;
+        var lid = (bed + new Vector3(R(-0.1f, 0.1f), 0f, R(-0.1f, 0.1f)) * (crown ? 2.2f : 1f)).normalized;
         Cut(b, lid, lid.y * top * high);
         if (low > 0f) Cut(b, -bed, -bed.y * (low * high - Under));
-        for (int k = 0; k < broken; k++)
+        for (int k = 0; k < broken - less; k++)
         {
             float side = k == 0 ? (Mathf.Abs(right) > Mathf.Abs(left) ? 1f : -1f) : (Mathf.Abs(right) > Mathf.Abs(left) ? -1f : 1f), end = k == 0 ? 1f : R(0f, 1f) < 0.5f ? 1f : -1f;
             var way = Flat(along) * end * R(0.6f, 1.1f) + Flat(across) * side * R(0.6f, 1.1f) + Vector3.up * R(0.25f, 0.8f);
             way = way.normalized;
             Cut(b, way, Furthest(b, way) - R(0.2f, 0.42f) * Mathf.Min(x, z));
         }
-        Edged(b, lid, Flat(along));
-        if (crown) Edged(b, lid, Flat(across));
+        Edged(b, lid, Flat(along), crown ? 1.8f : 1f);
+        if (crown) Edged(b, lid, Flat(across), 1.4f);
         Floored(b);
     }
 
@@ -177,24 +207,30 @@ sealed class CragBlocks
         return far;
     }
 
-    void Edged(Block b, Vector3 lid, Vector3 way)
+    void Edged(Block b, Vector3 lid, Vector3 way, float much)
     {
         var over = (lid + way * R(0.5f, 1.2f)).normalized;
-        Cut(b, over, Furthest(b, over) - R(0.12f, 0.4f));
+        Cut(b, over, Furthest(b, over) - R(0.12f, 0.4f) * much);
+    }
+
+    (Vector3 slope, float low) Floor()
+    {
+        float d = Mathf.Max(x, z) * 0.9f;
+        var slope = new Vector3(G(-d, 0f) - G(d, 0f), 2f * d, G(0f, -d) - G(0f, d)).normalized;
+        return (slope, slope.y * (0.25f * (G(-d, 0f) + G(d, 0f) + G(0f, -d) + G(0f, d)) - Sunk));
     }
 
     void Floored(Block b)
     {
-        float d = Mathf.Max(x, z) * 0.9f;
-        var slope = new Vector3(G(-d, 0f) - G(d, 0f), 2f * d, G(0f, -d) - G(0f, d)).normalized;
-        b.cut.By(-slope, -slope.y * (0.25f * (G(-d, 0f) + G(d, 0f) + G(0f, -d) + G(0f, d)) - Sunk));
+        var (slope, low) = Floor();
+        b.cut.By(-slope, -low);
         b.cut.faces.RemoveAll(f => Vector3.Dot(Out(f), slope) < -0.999f);
         foreach (var f in b.cut.faces)
             for (int k = 0; k < f.rim.Count; k++)
             {
                 var p = f.rim[k];
                 float g = G(p.x, p.z);
-                if (Vector3.Dot(slope, p) < slope.y * (0.25f * (G(-d, 0f) + G(d, 0f) + G(0f, -d) + G(0f, d)) - Sunk) + 0.02f) f.rim[k] = new Vector3(p.x, g - Sunk, p.z);
+                if (Vector3.Dot(slope, p) < low + 0.02f) f.rim[k] = new Vector3(p.x, g - Sunk, p.z);
             }
         Uneven(b, (b.lies ? 0.1f : 0.075f) * (b.lies ? 1f : Mathf.Min(x, z)));
         b.cut.faces.RemoveAll(f => f.rim.TrueForAll(p => p.y < G(p.x, p.z) - 0.02f));
@@ -203,15 +239,15 @@ sealed class CragBlocks
 
     void Uneven(Block b, float much)
     {
-        var moved = new List<(Vector3 from, Vector3 to)>();
+        moved.Clear();
         foreach (var f in b.cut.faces)
             for (int k = 0; k < f.rim.Count; k++)
             {
                 var p = f.rim[k];
-                int known = moved.FindIndex(m => (m.from - p).sqrMagnitude < Alike * Alike);
-                if (known < 0)
+                int known = 0;
+                while (known < moved.Count && (moved[known].from - p).sqrMagnitude >= Alike * Alike) known++;
+                if (known == moved.Count)
                 {
-                    known = moved.Count;
                     bool low = p.y < G(p.x, p.z);
                     moved.Add((p, low ? p : p + new Vector3(R(-much, much), R(-0.6f * much, 0.6f * much), R(-much, much))));
                 }
@@ -228,7 +264,7 @@ sealed class CragBlocks
         return sum.normalized;
     }
 
-    void Slid(float off) => Lying(Flat(along) * (off * reachAlong) + Flat(across) * (R(-0.55f, 0.55f) * reachAcross), R(0.26f, 0.34f) * reachAlong, R(0.3f, 0.44f) * reachAcross, R(0.2f, 0.3f) * high, R(0.25f, 0.5f), true);
+    void Slid(float off) => Lying(Flat(along) * (off * reachAlong) + Flat(across) * (R(-0.55f, 0.55f) * reachAcross), R(0.26f, 0.34f) * reachAlong, R(0.3f, 0.44f) * reachAcross, R(0.2f, 0.3f) * high, R(0.4f, 0.75f), true);
 
     void Rubble(int k, int of)
     {
@@ -249,12 +285,12 @@ sealed class CragBlocks
             Cut(b, way, Vector3.Dot(way, middle) + far);
         }
         Vector3 one = Flat(along), two = Flat(across);
-        if (great) Side(one + Vector3.up * R(0.15f, 0.5f), longer);
+        if (great) Side(one + Vector3.up * R(-0.1f, 0.3f), longer);
         Side(-one + Vector3.up * R(-0.1f, 0.4f), longer * R(0.8f, 1f));
         if (great)
         {
-            Side(two + one * R(-0.4f, 0.4f) + Vector3.up * R(0.1f, 0.5f), wider);
-            Side(-two + one * R(-0.4f, 0.4f) + Vector3.up * R(0.1f, 0.5f), wider);
+            Side(two + one * R(-0.4f, 0.4f) + Vector3.up * R(-0.1f, 0.25f), wider);
+            Side(-two + one * R(-0.4f, 0.4f) + Vector3.up * R(0.2f, 0.7f), wider);
         }
         else
         {
@@ -267,6 +303,13 @@ sealed class CragBlocks
             var corner = (one * R(-1f, 1f) + two + Vector3.up * R(0.4f, 1f)).normalized;
             var way = (over * corner).normalized;
             Cut(b, way, Furthest(b, way) - R(0.3f, 0.5f) * Mathf.Min(longer, wider));
+        }
+        var (slope, low) = Floor();
+        b.cut.By(-slope, -low);
+        foreach (var way in new[] { one, -one, two, -two })
+        {
+            float most = Vector3.Dot(way, where) + Mathf.Max(longer, wider);
+            if (Furthest(b, way) > most + Shoots * Mathf.Max(longer, wider)) Cut(b, way, most);
         }
         Floored(b);
     }

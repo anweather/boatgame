@@ -22,6 +22,7 @@ public class RockFormTests
                 for (int seed = 0; seed < 40; seed++)
                 {
                     var size = RockLump.SizeOf(kind, Seeded.Unit(seed, 1), Seeded.Unit(seed, 2), Seeded.Unit(seed, 3));
+                    if (CragBlocks.Is(kind, size)) continue;
                     var up = new Vector3(ground(Vector2.zero) - ground(Vector2.right), 1f, ground(Vector2.zero) - ground(Vector2.up)).normalized;
                     var turn = Quaternion.FromToRotation(Vector3.up, Vector3.Lerp(Vector3.up, up, RockLump.TiltOf(kind)).normalized) * Quaternion.Euler(0f, 360f * Seeded.Unit(seed, 4), 0f);
                     var verts = new List<Vector3>();
@@ -49,7 +50,6 @@ public class RockFormTests
                 var lowest = verts.OrderBy(v => v.y).First();
                 Assert.That(lowest.y - ground(new Vector2(lowest.x, lowest.z)), Is.InRange(-FootDeepest, -0.05f), $"{kind} {shape}");
                 Assert.That(over.Max(), Is.GreaterThan(RockCrag.Drawn(kind, size).y * 0.45f), $"{kind} {shape} stands out of the ground");
-                if (kind == IslandRocks.Kind.Outcrop && RockCrag.Is(kind, size)) continue;
                 foreach (var end in OpenEnds(verts)) Assert.Less(end.y - ground(new Vector2(end.x, end.z)), 0.001f, $"{kind} {shape} is open over the ground");
             }
     }
