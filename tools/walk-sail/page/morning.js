@@ -478,7 +478,7 @@ export class Morning {
     this.signAt = this.signIs = null;
     const since = voyage.trip?.[0] ? voyage.trip[1] : -999, danger = this.aboard && !this.mastless && !voyage.sailDown && since > -Warns && since < Struck;
     this.ring.warns(danger);
-    if (this.afoot && !this.home && !this.met) return void this.ring.on((this.signAt = this.boardsAt()), 'steps');
+    if ((this.afoot || voyage.on === 'sea') && !this.home && !this.met) return void this.ring.on((this.signAt = this.boardsAt()), 'steps');
     const waits = voyage.castsAt ? voyage.ashore()[0] : null;
     if (waits) return void this.ring.on(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended) && this.kept(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended)), 'hand');
     const calls = voyage.pulls ? null : voyage.calling(), over = calls && this.screen([calls.at[0], calls.at[1] + 1.75, calls.at[2]], Mended);
@@ -524,8 +524,8 @@ export class Morning {
   }
 
   boardsAt() {
-    const { voyage: { pose } } = this, [x, , z] = pose.in(this.body.at), far = Math.hypot(x, z);
-    if (far > 40) return null;
+    const { voyage: { pose } } = this, [x, , z] = pose.in(this.voyage.on ? this.voyage.feet() : this.body.at), far = Math.hypot(x, z);
+    if (far > 140) return null;
     const at = this.screen(pose.out([Math.max(-0.9, Math.min(0.9, x)), 0.2, Math.max(-1.6, Math.min(1.6, z))]), Mended);
     return at && this.kept(at);
   }

@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -121,8 +121,24 @@ class Phone {
     await this.page.screenshot({ path: join(this.own, `see-${String(this.n).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 55, timeout: 60000 });
   }
 
+  async stands() {
+    if (this.stood || !args.includes('--whole')) return;
+    this.stood = await this.page.evaluate((side) => {
+      const w = window.walk, m = w?.voyage?.morning;
+      if (!w?.state.walking || !m || !w.voyage.pose || !document.getElementById('first').classList.contains('gone')) return false;
+      Object.assign(w.state, { wakes: null, rises: null, low: 1.6 });
+      m.up = true;
+      m.stood_();
+      w.body.set(161.6 + side, undefined, 186.6 - side);
+      Object.assign(w.state, { high: w.body.at[1], yaw: Math.atan2(w.voyage.pose.at[0] - 161.6 - side, w.voyage.pose.at[2] - 186.6 + side), pitch: -0.12 });
+      return true;
+    }, this.name === '1' ? 0 : 1.2);
+    if (this.stood) await this.step(true), await this.step(true);
+  }
+
   async answers(trouble = '') {
     this.n++;
+    await this.stands();
     await this.sees();
     const is = await this.page.evaluate(() => {
       const w = window.walk, v = w?.voyage, on = (id) => document.getElementById(id)?.classList.contains('on');

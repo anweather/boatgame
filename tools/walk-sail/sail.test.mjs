@@ -200,6 +200,22 @@ test('the long mast is dragged by one, carried by two as far apart as it is long
   assert.equal(LongMast$.OnItsCrutches(P(8, 1), P(12, 1), P(0, 0)), false);
 });
 
+test('a page whose sea has run ahead of the one that sails her waits for it, in seconds', { skip }, async () => {
+  const file = join(build, 'ahead-tested.js');
+  rules(file);
+  const { Aboard$ } = await import(pathToFileURL(file)), make = () => Aboard$.make(Float32Array.from(crossing.told)), sails = make(), follows = make();
+  follows.she.boat.time += 5;
+  follows.Follows(true);
+  let apart = 5;
+  for (let i = 0; i < 9 * 20; i++) {
+    sails.Pass(0.05, i * 0.05);
+    if (i % 2) follows.Hears(sails.Word(), i * 0.05);
+    follows.Pass(0.05, i * 0.05);
+    apart = follows.she.boat.time - sails.she.boat.time;
+  }
+  assert.ok(Math.abs(apart) < 1, `after nine seconds it is still ${apart.toFixed(1)} s ahead`);
+});
+
 test('two pages have her alike over a line that is late, loses words and stops, and nobody sees the oar change hands', { skip }, () => {
   const at = (rows, from, to) => rows.filter((r) => r[0] >= from && r[0] < to), rows = two({ seconds: 66, stops: 30, swaps: 45 }), usual = judged(at(rows, 8, 30)), whole = judged(rows, 8);
   assert.ok(usual.apartWorst < 0.03 && usual.upWorst < 0.02 && usual.turnWorst < 1, JSON.stringify(usual));

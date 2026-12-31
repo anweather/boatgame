@@ -19,7 +19,7 @@ public sealed class Afloat
 
     public const float Step = CoreBody.PhysicsStep * 2f, SheetRate = 30f, Gathered = 0.14f, Lowers = 0.55f, Hoists = 0.35f;
     const int Disagrees = 20;
-    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, PostStiff = 22f, PostEase = 6f;
+    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, BowOff = 0.5f, PostStiff = 22f, PostEase = 6f;
 
     public readonly CoreBoat boat;
     public readonly SeaWaves waves = new SeaWaves();
@@ -269,7 +269,7 @@ public sealed class Afloat
             var rub = speed > 1e-4f ? along * (-Mathf.Min((shoves ? 0.1f : 1f) * GroundRub * up, share * speed / dt * 0.5f) / speed) : Vector3.zero;
             body.AddForceAtPosition(new Vector3(rub.x, up, rub.z), at);
         }
-        if (shoves && (aground || touching)) ShovesOff();
+        if (shoves && (aground || touching || Vector3.Dot(body.Forward, new Vector3(first.windToward.x, 0f, first.windToward.y).normalized) < BowOff)) ShovesOff();
     }
 
     void Posts()
