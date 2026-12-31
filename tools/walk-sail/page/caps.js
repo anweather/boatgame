@@ -8,7 +8,7 @@ import { halo } from './shaders.js';
 import { Who } from './friends.js';
 
 export const Posts = [[295.6, 137], [305, 137]], Hook = [300.3, 137], Heap = [303.6, 166], Most = 10;
-const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Amber = [0.95, 0.62, 0.2], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Lit = 0.45, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Amber = [0.95, 0.62, 0.2], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Fine = 6, Lit = 0.45, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2);
 
 export const dyeOf = (who) => {
@@ -259,8 +259,9 @@ export class LampLine extends LongMast {
       if (own && lights > 0) glows.push([x, y - 0.36, z, 0.5, ...own.map((v) => (0.3 + v) * 3 * lights)]);
       if (!close) return;
       put([x, y - 0.36 * k, z], [x, y - 0.1 * k, z], 0.115 * k, tint, 1);
-      for (const q of [-1, 1]) put([x + 0.07 * k * q, y - 0.05 * k, z], [x, y + 0.05 * k, z], 0.008 * k, Rope, 1);
-      for (const [a, c] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put([x + a * 0.112 * k, y - 0.37 * k, z + c * 0.112 * k], [x + a * 0.112 * k, y - 0.08 * k, z + c * 0.112 * k], 0.013 * k, Wood, 1);
+      const fine = Math.hypot(x - eye[0], z - eye[2]) < Fine;
+      if (fine) for (const q of [-1, 1]) put([x + 0.07 * k * q, y - 0.05 * k, z], [x, y + 0.05 * k, z], 0.008 * k, Rope, 1);
+      if (fine) for (const [a, c] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put([x + a * 0.112 * k, y - 0.37 * k, z + c * 0.112 * k], [x + a * 0.112 * k, y - 0.08 * k, z + c * 0.112 * k], 0.013 * k, Wood, 1);
       put([x, y - 0.12 * k, z], [x, y - 0.03 * k, z], 0.15 * k, Cap, 0.6);
       if (two >= 0) put([x, y - 0.46 * k, z], [x, y - 0.37 * k, z], 0.07 * k, dyeOf(two).map((v) => 0.1 + v * (0.55 + 0.6 * lights)), 1);
     };
