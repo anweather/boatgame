@@ -14,14 +14,59 @@ public sealed class SurfLine
         public float loud, share;
     }
 
+    public const int ProbesAFrame = 16;
+    const float FinerWithin = 200f;
+
     public readonly Point[] points = new Point[Parts];
-    int next;
+    int next, part, bearing;
+    float off, reach;
+    Vector2 from;
+
+    public bool Searching { get; private set; }
+
+    static Vector2 Way(int part, int bearing)
+    {
+        float turn = (part + (bearing + 0.5f) / BearingsEach) * 2f * Mathf.PI / Parts;
+        return new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
+    }
+
+    static float Next(float d) => d < FinerWithin ? SurfHeard.Step : SurfHeard.Step * 2f;
+
+    public void Search(Vector2 ear, float within, Func<Vector2, bool> breaks, int probes = ProbesAFrame)
+    {
+        if (!Searching)
+        {
+            (Searching, part, bearing, off, reach, from) = (true, next, 0, SurfHeard.Step, within, ear);
+            next = (next + 1) % Parts;
+        }
+        for (; probes > 0 && Searching; probes--)
+        {
+            var at = from + Way(part, bearing) * off;
+            if (breaks(at)) Ends(true, at);
+            else if (++bearing == BearingsEach)
+            {
+                bearing = 0;
+                off += Next(off);
+                if (off > reach) Ends(false, at);
+            }
+        }
+    }
+
+    void Ends(bool found, Vector2 at)
+    {
+        Searching = false;
+        Finds(part, found, at);
+    }
 
     public void Look(Vector2 ear, float within, Func<Vector2, bool> breaks)
     {
         int part = next;
         next = (next + 1) % Parts;
-        bool found = Nearest(ear, part, within, breaks, out var at);
+        Finds(part, Nearest(ear, part, within, breaks, out var at), at);
+    }
+
+    void Finds(int part, bool found, Vector2 at)
+    {
         ref var p = ref points[part];
         p.breaks = found;
         if (!found) return;
@@ -35,12 +80,11 @@ public sealed class SurfLine
         float best = float.MaxValue;
         for (int b = 0; b < BearingsEach; b++)
         {
-            float turn = (part + (b + 0.5f) / BearingsEach) * 2f * Mathf.PI / Parts;
-            var way = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
+            var way = Way(part, b);
             float step = SurfHeard.Step;
             for (float d = step; d <= within && d < best; d += step)
             {
-                step = d < 200f ? SurfHeard.Step : SurfHeard.Step * 2f;
+                step = Next(d);
                 if (!breaks(ear + way * d)) continue;
                 best = d;
                 found = ear + way * d;

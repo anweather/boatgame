@@ -234,6 +234,35 @@ public class EarPlaceTests
     }
 
     [Test]
+    public void TheSurfSoughtAFewProbesAFrameIsTheSameSurf()
+    {
+        int asked = 0, most = 0;
+        bool Breaks(Vector2 p)
+        {
+            asked++;
+            return p.y < -310f && p.y > -330f || (p - new Vector2(40f, 90f)).magnitude < 12f;
+        }
+        SurfLine whole = new(), sought = new();
+        for (int k = 0; k < SurfLine.Parts; k++)
+        {
+            whole.Look(Vector2.zero, 700f, Breaks);
+            do
+            {
+                asked = 0;
+                sought.Search(Vector2.zero, 700f, Breaks);
+                most = Mathf.Max(most, asked);
+            }
+            while (sought.Searching);
+        }
+        Assert.That(most, Is.EqualTo(SurfLine.ProbesAFrame));
+        for (int i = 0; i < SurfLine.Parts; i++)
+        {
+            Assert.That(sought.points[i].breaks, Is.EqualTo(whole.points[i].breaks));
+            Assert.That(sought.points[i].wanted, Is.EqualTo(whole.points[i].wanted));
+        }
+    }
+
+    [Test]
     public void TheWholeSurfIsAsLoudAsItsNearestPoint()
     {
         var line = new SurfLine();

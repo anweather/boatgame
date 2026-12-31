@@ -83,11 +83,15 @@ public class PlacesSound : MonoBehaviour
         var s = sea.Waves.SurfNow(sea.level);
         float far = SurfHeard.Far(s.hs), open = Surf.Height0(s.hs, sea.Rough(ear));
         isles.BedsNear(flat, far, beds);
-        if (GameClock.Reached(nextLook))
+        bool looks = GameClock.Reached(nextLook);
+        if (looks || line.Searching)
+        {
+            (breaksAt, breaksOpen) = (sea.level, open);
+            line.Search(flat, SurfHeard.Reach(s.hs), breaks ??= Breaks);
+        }
+        if (looks)
         {
             nextLook = GameClock.Next(SurfLine.LookEvery);
-            (breaksAt, breaksOpen) = (sea.level, open);
-            line.Look(flat, SurfHeard.Reach(s.hs), breaks ??= Breaks);
             sheltering = (sheltering + 1) % SurfLine.Parts;
             var from = line.points[sheltering].at;
             landBetween[sheltering] = Sounds.Shelter(ear, new Vector3(from.x, sea.level, from.y));
