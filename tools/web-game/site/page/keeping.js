@@ -1,0 +1,85 @@
+// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, and what a player asks of one whom another keeps. It knows nothing of what they want.
+import { packed, Told, unpacked } from './folk.js';
+
+export const Quiet = 3.6, Listens = 3, Apart = 1;
+export const beats = (a, b) => a.term - b.term || a.age - b.age || b.me - a.me;
+
+export function heirOf(state, all) {
+  const near = (o) => (state.raft ? (o.on === 'raft' && o.raft === state.raft ? 0 : 1) : o.on !== 'raft' && o.place === state.place ? 0 : 1);
+  return [...all].sort((a, b) => near(a) - near(b) || a.me - b.me)[0] ?? null;
+}
+
+export class Keeping {
+  constructor(voyage, hands, places) {
+    Object.assign(this, { voyage, hands, places, clock: 0, heardAs: new Map(), events: [], asks: null, n: 1 + Math.floor(Math.random() * 1e6), met: new Map(), onSaid: () => {}, onAsked: () => {} });
+  }
+
+  others() {
+    const now = performance.now() / 1000, out = [];
+    for (const [peer, { said: s, at }] of this.voyage.others) if (!s.own && s.me && now - at < Quiet) out.push({ peer, me: s.me, on: s.on ?? null, raft: s.raft ?? 0, place: s.place ?? null, folk: s.folk ?? null });
+    return out;
+  }
+
+  get own() {
+    const { voyage: v } = this;
+    return { me: v.me, on: v.on, raft: v.touched ? v.raft : 0, place: v.key };
+  }
+
+  step(dt) {
+    this.clock += dt;
+    const all = this.others(), here = [this.own, ...all];
+    this.met = new Map(all.filter((o) => o.folk?.m).map((o) => [o.folk.m, o]));
+    for (const h of this.hands) this.settles(h, dt, all, here);
+    for (const o of all) if (o.folk) this.hears(o);
+  }
+
+  settles(h, dt, all, here) {
+    const told = all.flatMap((o) => (o.folk?.h ?? []).filter((r) => r[0] === h.is).map((r) => ({ ...unpacked(r), me: o.me, by: o }))).sort((a, b) => beats(b, a))[0] ?? null;
+    if (h.mine) {
+      h.age += dt;
+      if (told && beats(told, { term: h.term, age: h.age, me: this.voyage.me }) > 0) h.isTold(told);
+      return;
+    }
+    if (told) {
+      h.isTold(told);
+      const gone = told.raft === 0 && told.with !== told.me && (told.by.on === 'raft' || told.by.place !== this.places(told.place));
+      this.left = gone && !this.voyage.on && this.voyage.key === this.places(told.place) ? (this.left ?? 0) + dt : 0;
+      if (this.left > Apart && heirOf({ ...told, place: this.places(told.place) }, here)?.me === this.voyage.me) h.keeps(told.term + 1, 0);
+      return;
+    }
+    if (h.heard) {
+      const { heard } = h;
+      if (heirOf({ ...heard, place: this.places(heard.place) }, here)?.me === this.voyage.me) h.keeps(heard.term + 1, heard.with && this.beside(h) ? this.voyage.me : 0);
+      return;
+    }
+    if (this.clock > (this.voyage.page.together.lobby.size || all.length ? Listens : 0)) h.keeps(1, 0);
+  }
+
+  beside(h) {
+    const { voyage: v } = this;
+    return h.on ? v.on === 'raft' && h.raft === v.raft : h.far() < 30;
+  }
+
+  tells(meets) {
+    const h = this.hands.filter((o) => o.mine && o.ready).map((o) => packed(o.state()));
+    return { h, ...(meets ? { m: meets } : {}), ...(this.events.length ? { e: this.events } : {}), ...(this.asks ? { o: this.asks } : {}) };
+  }
+
+  says(id, deed, thing, yaw, text) {
+    this.events = [...this.events, [++this.n, id, deed, thing, Math.round((yaw ?? 0) * 1000), text]].slice(-Told);
+    this.voyage.told_ = -9;
+  }
+
+  begs(id, deed, thing) {
+    this.asks = [++this.n, id, deed, thing];
+    this.voyage.told_ = -9;
+  }
+
+  hears({ me, folk }) {
+    const e = folk.e ?? [], was = this.heardAs.get(me);
+    this.heardAs.set(me, { said: Math.max(was?.said ?? 0, ...e.map((x) => x[0]), 0), asked: folk.o?.[0] ?? was?.asked ?? 0 });
+    if (!was) return;
+    for (const x of e) if (x[0] > was.said) this.onSaid(me, { id: x[1], deed: x[2], with: x[3], yaw: x[4] / 1000, say: x[5] });
+    if (folk.o && folk.o[0] !== was.asked) this.onAsked(me, { id: folk.o[1], deed: folk.o[2], with: folk.o[3] });
+  }
+}

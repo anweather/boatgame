@@ -7,7 +7,10 @@ const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).f
 const [{ World }, { passes }, { sound }, { Shape, now: nowOf, stands }, { asksMachine, isRude }, { Depth, thinksNow, tierOf }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js'].map(part));
 export const Within = 2400, Patient = 6000, Day = 86400e3;
 
-export const worldIn = () => new World({ places: read('places.json'), people: read('standins.json').people, story: read('story.json') });
+export function worldIn() {
+  const { people, words } = read('people.json');
+  return new World({ places: read('places.json'), people, words, story: read('story.json'), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
+}
 
 export class Minds {
   constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, patient = Patient }) {

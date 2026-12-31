@@ -40,6 +40,27 @@ export class Guest {
   }
 }
 
+export class Passing {
+  constructor(pose) {
+    Object.assign(this, { from: pose.out([-7, 0, -30]), over: pose.out([-0.4, 2.1, 0]), to: pose.out([6, 0, 34]), t: 0 });
+    this.from[1] = this.over[1] + 5;
+    this.to[1] = this.over[1] + 6;
+  }
+
+  step(dt) {
+    this.t += dt / 4.4;
+    return this.t < 1;
+  }
+
+  draw(gl, shape) {
+    if (!shape) return null;
+    const { from, over, to, t } = this, at = (u) => from.map((v, i) => v * (1 - u) ** 2 + (2 * over[i] - (v + to[i]) / 2) * 2 * u * (1 - u) + to[i] * u * u), here = at(t), next = at(Math.min(1, t + 0.02));
+    this.bird ??= new One(gl, shape);
+    this.bird.is = { at: here, turn: Math.atan2(next[0] - here[0], next[2] - here[2]), up: 0.5 + 0.4 * Math.sin(t * 40), roll: 0.25 * Math.sin(t * 5) };
+    return this.bird;
+  }
+}
+
 class One extends Terns {
   constructor(gl, shape) {
     super(gl, { birds: [{ at: [0, 0, 0], turn: 0 }], shape });

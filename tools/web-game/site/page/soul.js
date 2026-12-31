@@ -1,4 +1,5 @@
 // A villager with a mind: one of the people the town already has (walk-page's life.js), who turns to whoever comes to them, listens, speaks, points, sits up, walks over to a thing and works at it, and goes back to what they did. Nothing here decides what they do; the villager is given back as they were when it is over.
+import { Who } from './friends.js';
 import { flatFar, Walker } from './walker.js';
 
 const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15;
@@ -48,8 +49,8 @@ export class Soul {
     if (act) this.gesture = { i: act.i, t: 0, for: seconds ?? act.seconds };
   }
 
-  goes(at, works, seconds, then) {
-    this.job = { at, works, for: seconds, then, there: false, gone: 0 };
+  goes(at, works, seconds, then, more = {}) {
+    this.job = { at, works, for: seconds, then, there: false, gone: 0, ...more };
     this.walker ??= new Walker(this.place, [this.at[0], this.at[2]], this.v.figure.yaw);
   }
 
@@ -74,7 +75,10 @@ export class Soul {
     if (this.looks && (this.looks.for -= dt) < 0) this.looks = null;
     this.waves(dt);
     if (this.job && !this.minds) return this.works(dt);
-    if (!this.minds && this.speaksFor <= 0 && !this.looks) return this.back();
+    if (!this.minds && this.speaksFor <= 0 && !this.looks) {
+      if (this.walker && flatFar(this.at, this.was.stands) > 0.6) return void (this.job = { at: this.was.stands, there: false, gone: 0, home: true, quick: 1 });
+      return this.back();
+    }
     const seated = Postures[v.kind], aside = this.looks?.yaw ?? this.toward(player);
     if (!seated && v.kind !== 'stand' && v.kind !== 'keep') v.kind = 'stand';
     if (!seated) v.turn = aside;
@@ -111,6 +115,7 @@ export class Soul {
     if (j.faces) v.turn = this.toward(j.faces);
     this.puts(j.works);
     if (j.gone < j.for) return;
+    if (j.next) return j.next();
     this.job = { at: this.was.stands, there: false, gone: 0, home: true, quick: 1 };
   }
 
@@ -120,8 +125,8 @@ export class Soul {
     Object.assign(v, { stands: was.stands, kind: was.kind, turn: was.turn, p: was.p, beat: -1 });
   }
 
-  wearsYours(look) {
-    const { figure: f } = this.v, wears = f.wears.map((c) => c);
+  wearsYours(who) {
+    const { look } = Who[who], { figure: f } = this.v, wears = f.wears.map((c) => c);
     wears.even = f.wears.even;
     wears[5] = wears[6] = look;
     f.wears = wears;

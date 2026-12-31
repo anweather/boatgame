@@ -17,7 +17,7 @@ const saying = (a, used = { fresh: 700, read: 900, kept: 0, out: 90 }) => async 
 
 test('a good answer comes through with three things to do, and costs what its tokens cost', async () => {
   const m = minds(saying(Good)), a = await m.thinks(told(), who);
-  assert.deepEqual([a.deed, a.with, a.say, a.tier, a.offers.length], ['point', 'caps', 'Red caps. You see them?', 'simple', 3]);
+  assert.deepEqual([a.deed, a.with, a.say, a.tier, a.offers.length], ['point', 'caps', 'Red caps. You see them?', 'crew', 3]);
   assert.ok(Math.abs(m.purse.spent.day - priceOf('claude-haiku-5-5', { fresh: 700, read: 900, out: 90 })) < 1e-12);
   assert.equal(m.purse.says().calls, 1);
 });
@@ -31,7 +31,7 @@ test('what is wrong, late, broken or impossible lets the rules answer', async ()
   const m = minds(saying(Good));
   assert.equal(await m.thinks(told({ who: 'nobody' }), who), null);
   assert.equal(await m.thinks(told({ why: 'words', words: 'are you a bot?' }), who), null);
-  assert.equal(await m.thinks(told({ why: 'idle' }), who), null);
+  assert.equal(await m.thinks(told({ who: 'kas', why: 'idle' }), who), null);
   assert.equal(m.purse.says().calls, 0);
   assert.equal(await minds(null).thinks(told(), who), null);
 });

@@ -1,4 +1,4 @@
-// The people with minds, played by an unseen phone over the real room server: `talks` (the mark, the three things by the thumb, one's own words, a machine that says so, rudeness), `mast` (Rar takes the other end, Sukir comes and works at it, both remember), `crosses` (he comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while he hauls, and he hangs while one hauls), `comes` (whoever comes ashore and meets nobody is met; nobody is spoken to through the planks), `beached` (the raft lies on the beach and not at the dock: the way to her leads there, and he comes too), `mountain` (asked for the mountain he steers there instead of to the caps, lands her, and works the bellows while one blows a float of glass), `gift` (something hauled from the sea, handed over in the village), `two` (a second player comes and he steps back), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; two minutes)
+// The people with minds, played by unseen phones over the real room server: `talks` (the mark, the three things by the thumb, one's own words, what is offered gets an answer, a machine that says so, rudeness), `mast` (Kas takes the other end and stays by it), `crosses` (Rar comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while Rar hauls, and he hangs while one hauls), `word` (whose the amber lantern is, carried from the dock to the widow and back), `widow` (she tries alone, one holds the line, she sees to the lantern), `sea` (what Rar does on the crossing, and how seldom he speaks), `comes` (whoever comes ashore and meets nobody is met), `beached` (the raft lies on the beach and not at the dock), `mountain` (he steers there when told, and works the bellows), `gift` (something from the sea, handed over), `two` (a friend sees Rar where he is and what he does, may ask him too, and he goes on when either leaves), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; four minutes)
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ import { browsed, goes, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const left = ['crosses', 'beached', 'mountain', 'lamp', 'mast', 'talks', 'gift', 'two', 'mind', 'comes'], codes = [], one = async () => {
+  const left = ['crosses', 'two', 'mountain', 'word', 'lamp', 'beached', 'widow', 'mast', 'sea', 'talks', 'gift', 'mind', 'comes'], codes = [], one = async () => {
     for (let p; (p = left.shift()); ) codes.push(await new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r)));
   };
   await Promise.all([one(), one()]);
@@ -45,6 +45,7 @@ async function begins(at = 'home', name = 'ann') {
     v.worker.postMessage(c ? { leg: 1, castOff: true, puts: [...d.map((x, i) => x + (c[i] - x) * 0.93), (Math.atan2(c[0] - d[0], c[1] - d[1]) * 180) / Math.PI] } : { leg: 1, castOff: true, puts: [d[0] + s[0] * 5, d[1] + s[1] * 5, (Math.atan2(-s[0], -s[1]) * 180) / Math.PI] });
   }, at);
   holds('somebody with a mind is there', await until(p, (key) => window.walk.key === key && window.walk.life && window.walk.voyage.minds?.hand, at === 'caps' ? 'cap-landing' : 'home-village', 40000));
+  await p.evaluate(() => (window.walk.voyage.minds.soon = []));
   return p;
 }
 
@@ -69,7 +70,7 @@ async function talks() {
   await step('1-three', p);
   const three = await offers(p);
   holds('one is a deed and the last is the way out', three.length === 3 && three.at(-1)[0] === 'leave' && three.some(([d]) => !['say', 'leave'].includes(d)), three.map((o) => o[2]).join(' | '));
-  holds('he shows where he wants to go before he asks', (await last(p)).slice(4, 6).join(' ') === 'point caps', (await last(p))[6]);
+  holds('he begins with what he would like', /verse/.test((await last(p))[6]), (await last(p))[6]);
   await p.click('#offers button:nth-child(1)');
   await until(p, () => window.walk.voyage.minds.log.at(-1)[2] === 'said', null, 4000);
   holds('what one says is answered', (await last(p))[6].length > 0, (await last(p))[6]);
@@ -85,61 +86,189 @@ async function talks() {
   holds('asked, he says that a computer plays him', /computer plays me/.test(machine[6]), machine[6]);
   const castle = await says('can we sail to the castle?');
   holds('a far place is hearsay', /They say/.test(castle[6]), castle[6]);
-  await says('where is ratasen?');
-  await p.evaluate(() => window.walk.voyage.minds.ends());
+  const both = await says('shall we do it together?');
+  holds('what is offered to him gets its answer', /^Together/.test(both[6]) && both[4] === 'come', both[6]);
+  await says('where is zer?');
+  await p.evaluate(() => {
+    const { minds: m } = window.walk.voyage;
+    m.ends();
+    m.hand.with = 0;
+    m.hand.sit();
+  });
   await stands(p, 1312, 866, 1330, 860);
-  holds('whom he points out is marked from anywhere', await until(p, () => window.walk.voyage.minds.markFor?.id === 'ratasen', null, 3000));
+  holds('whom he points out is marked from anywhere', await until(p, () => window.walk.voyage.minds.markFor?.id === 'zer', null, 3000));
   await step('3-out', p);
-  await wait(300);
-  await stands(p, 1323.4, 872.6, 1320.9, 871.6);
-  await wait(700);
-  await taps(p);
+  await stands(p, 1338.2, 873.9, 1340.1, 872.9, -0.2);
+  await wait(900);
+  holds('the old woman at the dock\'s end has the same mark', await taps(p));
+  await step('4-zer', p);
   const rude = await says('you are stupid');
   holds('whoever is rude is left standing', rude[4] === 'walk' && rude[5] === 'away' && !(await offers(p)).length, rude[6]);
-  await wait(2500);
-  await step('3-away', p);
-  await stands(p, 1289.1, 877.2, 1287.8, 878.8);
+  await stands(p, 1331.9, 873.8, 1331.4, 875.2);
   await wait(900);
-  holds('the old cook has the same mark', await taps(p));
-  await step('4-cook', p);
+  await taps(p);
   await p.click('#offers button.deed');
-  holds('whoever sits with her long enough has given her what she wanted', await until(p, () => window.walk.voyage.minds.own.rows.some((r) => r[1] === 'ratasen' && r[2] === 'granted'), null, 20000), (await rows(p)).join(', '));
+  holds('whoever sits with Niloth long enough has given her what she wanted', await until(p, () => window.walk.voyage.minds.own.rows.some((r) => r[1] === 'niloth' && r[2] === 'granted'), null, 20000), (await rows(p)).join(', '));
   await wait(1500);
   await step('5-sat', p);
 }
 
+const carries = (p) => p.evaluate(() => {
+  const to = [[1318.2, 865], [1317, 879.6]], { voyage: v, state } = window.walk;
+  window.goes = setInterval(() => {
+    const [a, z] = v.mast.at;
+    if (v.mast.laid.length) return clearInterval(window.goes), state.keys.clear();
+    if (to.length > 1 && Math.hypot(to[0][0] - a, to[0][1] - z) < 0.8) to.shift();
+    state.yaw = Math.atan2(to[0][0] - a, to[0][1] - z);
+    state.keys.add('KeyW');
+  }, 50);
+});
+
 async function mast() {
   const p = await begins();
+  await stands(p, 1323.6, 855.6, 1324.6, 853.9, -0.2);
+  await wait(700);
+  await taps(p);
+  await step('0-kas', p);
+  holds('Kas points, and wants one to look there', (await last(p))[4] === 'point', (await last(p))[6]);
+  await p.evaluate(() => window.walk.voyage.minds.chooses({ do: 'look', with: 'caps', say: 'Look' }));
+  holds('whoever looks has done what he wished', await until(p, () => window.walk.voyage.minds.own.rows.some((r) => r[1] === 'kas' && r[3] === 'look'), null, 9000));
+  await p.evaluate(() => window.walk.voyage.minds.ends());
   await stands(p, 1321.8, 855.6, 1323.2, 854);
-  await wait(600);
+  await wait(400);
   await p.evaluate(() => window.walk.voyage.mast.takes(window.walk.voyage.mast.free().e));
-  holds('one drags the long mast alone, and Rar comes and takes the other end', await until(p, () => window.walk.voyage.mast.mates.length === 1, null, 15000), (await last(p)).slice(4).join(' '));
+  holds('one drags the long mast alone, and Kas takes the other end', await until(p, () => window.walk.voyage.mast.mates.length === 1 && window.walk.voyage.minds.kas.job?.holds, null, 15000), (await p.evaluate(() => window.walk.voyage.minds.log.filter((l) => l[0] === 'kas').at(-1).slice(4))).join(' '));
   await wait(800);
-  await step('0-both', p);
+  await step('1-both', p);
   const from = Date.now();
-  await p.evaluate(() => {
-    const to = [[1318.2, 865], [1317, 879.6]], { voyage: v, state } = window.walk;
-    window.goes = setInterval(() => {
-      const [a, z] = v.mast.at;
-      if (v.mast.laid.length) return clearInterval(window.goes), state.keys.clear();
-      if (to.length > 1 && Math.hypot(to[0][0] - a, to[0][1] - z) < 0.8) to.shift();
-      state.yaw = Math.atan2(to[0][0] - a, to[0][1] - z);
-      state.keys.add('KeyW');
-    }, 50);
-  });
+  await carries(p);
   holds('they lay it on its crutches', await until(p, () => window.walk.voyage.mast.laid.length === 1, null, 40000), `${((Date.now() - from) / 1000).toFixed(0)} s`);
-  holds('with a ribbon in his colour too', await p.evaluate(() => window.walk.voyage.mast.laid[0][1] === window.walk.voyage.minds.hand.who));
+  holds('with a ribbon in his colour too', await p.evaluate(() => window.walk.voyage.mast.laid[0][1] === window.walk.voyage.minds.kas.who));
   await stands(p, 1322.4, 875, 1317, 879.4, 0);
-  holds('Sukir comes down to it and works', await until(p, () => window.walk.voyage.minds.souls.get('sukir').job?.there, null, 45000), (await last(p))[6]);
-  await wait(900);
-  await step('1-sukir', p);
-  holds('Rar stays with one from then on', await until(p, () => window.walk.voyage.minds.hand.comes && window.walk.voyage.minds.hand.far() < 5, null, 15000), (await rows(p)).join(', '));
+  holds('and he says that it lies', await until(p, () => window.walk.voyage.minds.log.some((l) => l[0] === 'kas' && ['granted', 'mast lies'].includes(l[3])), null, 15000), (await rows(p)).join(', '));
+  await step('2-lies', p);
+  holds('then he goes back to where the next one lies', await until(p, () => window.walk.voyage.minds.kas.sits && window.walk.voyage.minds.kas.spot[2] < 857, null, 70000));
+}
+
+async function word() {
+  const p = await begins();
+  await stands(p, 1338.2, 873.9, 1340.1, 872.9, -0.2);
+  await wait(700);
   await p.evaluate(() => {
-    const { voyage: v, state } = window.walk, at = v.minds.hand.spot, me = v.minds.player;
-    state.yaw = Math.atan2(at[0] - me[0], at[2] - me[2]);
+    const { minds: m } = window.walk.voyage;
+    m.adds('zer', 'met', '');
+    m.adds('zer', 'granted', 'company');
   });
+  await taps(p);
+  const spoke = await last(p), first = await offers(p);
+  holds('Zer looks over at the caps and speaks of an amber one', spoke[5] === 'caps' && /amber/.test(spoke[6]), spoke[6]);
+  await step('0-zer', p);
+  await p.evaluate(() => window.walk.voyage.minds.chooses(window.walk.voyage.minds.beside.offers.find((o) => o.with === 'amber')));
+  holds('asked whose it was, she says so', await until(p, () => window.walk.voyage.minds.all.words().includes('zers'), null, 5000), `${first.map((o) => o[2]).join(' | ')}: ${(await last(p))[6]}`);
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk, d = v.crossing.home.dockHead, c = v.headOf('cap-landing');
+    v.minds.ends();
+    v.boards(v.pose.out([0.3, 0.02, 0.2]), [0.3, 0.02, 0.2]);
+    v.climb = null;
+    v.brings('cap-landing');
+    v.worker.postMessage({ leg: 1, castOff: true, puts: [...d.map((x, i) => x + (c[i] - x) * 0.93), (Math.atan2(c[0] - d[0], c[1] - d[1]) * 180) / Math.PI] });
+  });
+  holds('over at the caps', await until(p, () => window.walk.key === 'cap-landing' && window.walk.voyage.minds.widow, null, 40000));
+  await stands(p, 299, 136.6, 297.7, 138.7, 0.05);
+  holds('the widow has something to say to whoever lands', await until(p, () => window.walk.voyage.minds.log.some((l) => l[0] === 'widow' && l[3] === 'lands'), null, 15000), (await last(p))[6]);
+  await until(p, () => !window.walk.voyage.minds.widow.job, null, 25000);
+  await stands(p, 298.7, 136.8, 297.7, 138.7, 0.05);
+  await wait(400);
+  await taps(p);
+  const tell = (await offers(p)).find((o) => o[0] === 'tell');
+  holds('and there the word is one of the three things', tell?.[1] === 'zers', (await offers(p)).map((o) => o[2]).join(' | '));
+  await step('1-widow', p);
+  await p.evaluate(() => window.walk.voyage.minds.chooses(window.walk.voyage.minds.beside.offers.find((o) => o.do === 'tell')));
+  holds('told, she turns to the lantern and calls it by its name', await until(p, () => window.walk.voyage.minds.log.at(-1)[3] === 'told', null, 5000) && (await last(p))[5] === 'amber', (await last(p))[6]);
+  await wait(900);
+  await step('2-name', p);
+  await until(p, () => window.walk.voyage.minds.beside.offers?.some((o) => o.with === 'zer'), null, 5000);
+  await p.evaluate(() => window.walk.voyage.minds.chooses(window.walk.voyage.minds.beside.offers.find((o) => o.with === 'zer')));
+  holds('and gives a word for the way back', await until(p, () => window.walk.voyage.minds.all.words().includes('kept'), null, 5000), (await last(p))[6]);
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk, d = v.crossing.home.dockHead, s = v.crossing.home.seaWay;
+    v.minds.ends();
+    v.boards(v.pose.out([0.3, 0.02, 0.2]), [0.3, 0.02, 0.2]);
+    v.climb = null;
+    v.worker.postMessage({ leg: 4, castOff: true, puts: [d[0] + s[0] * 5, d[1] + s[1] * 5, (Math.atan2(-s[0], -s[1]) * 180) / Math.PI] });
+  });
+  await until(p, () => window.walk.key === 'home-village', null, 30000);
+  await stands(p, 1338.2, 873.9, 1340.1, 872.9, -0.2);
+  holds('Zer hears who has come', await until(p, () => window.walk.voyage.minds.log.at(-1)[3] === 'lands', null, 15000), (await last(p))[6]);
+  await wait(2500);
+  await taps(p);
+  await step('3-back', p);
+  await p.evaluate(() => window.walk.voyage.minds.chooses(window.walk.voyage.minds.beside.offers.find((o) => o.do === 'tell')));
+  holds('and hears who kept it', await until(p, () => window.walk.voyage.minds.log.at(-1)[3] === 'told', null, 5000), (await last(p))[6]);
+  holds('both have what they wished to know', ((all) => all.includes('widow granted name') && all.includes('zer granted amber'))(await rows(p)));
+}
+
+async function widow() {
+  const p = await begins('caps');
+  await p.evaluate(() => (window.walk.voyage.minds.triesAt = 0));
+  await stands(p, 300, 131.5, 299, 137, 0.12);
+  holds('she hauls the line down alone', await until(p, () => window.walk.voyage.minds.widow.job?.does === 'hauls' && window.walk.voyage.ways.thing.down > 0.6, null, 20000));
+  await step('0-hauls', p);
+  holds('lets go, and is too late', await until(p, () => window.walk.voyage.minds.widow.job?.does === 'late' && window.walk.voyage.minds.widow.job.there && window.walk.voyage.ways.thing.down < 0.45, null, 15000));
+  await until(p, () => !window.walk.voyage.minds.widow.job, null, 15000);
+  await stands(p, 298.7, 136.8, 297.7, 138.7, 0.05);
+  await wait(400);
+  await taps(p);
+  await p.click('#offers button.deed');
+  holds('asked to, one takes the post', await until(p, () => window.walk.voyage.ways.thing.hauls, null, 15000));
+  holds('and she sees to the old one', await until(p, () => window.walk.voyage.minds.widow.job?.does === 'tends' && window.walk.voyage.minds.widow.job.there, null, 15000));
+  await step('1-tends', p);
+  holds('it burns brighter from then on', await until(p, () => window.walk.voyage.ways.thing.tended, null, 15000), (await rows(p)).join(', '));
+  await p.evaluate(() => window.walk.voyage.ways.thing.lets());
+  await until(p, () => !window.walk.voyage.minds.widow.job && window.walk.voyage.ways.thing.down < 0.1, null, 20000);
+  await stands(p, 303, 164.4, 303.6, 166, -0.3);
+  await p.evaluate(() => window.walk.voyage.ways.thing.takes());
+  holds('whoever is alone with a lantern is not alone: she hauls', await until(p, () => window.walk.voyage.ways.thing.keeper?.hauls && window.walk.voyage.ways.thing.down > 0.9, null, 25000));
+  await stands(p, 300.7, 138.3, 298, 136.4, 0.05);
   await wait(500);
-  await step('2-rar-stays', p);
+  await step('2-for-one', p);
+  await p.evaluate(() => window.walk.voyage.ways.thing.hangs());
+  await stands(p, 301, 140, 297.7, 138.7, 0);
+  holds('and has a word for it', await until(p, () => window.walk.voyage.minds.log.some((l) => l[0] === 'widow' && l[3] === 'hung'), null, 50000), (await last(p))[6]);
+}
+
+async function sea() {
+  const p = await begins();
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.minds.adds('rar', 'met', '');
+    v.boards(v.pose.out([0.3, 0.02, 0.2]), [0.3, 0.02, 0.2]);
+    v.climb = null;
+    v.minds.hand.boards();
+    const d = v.crossing.home.dockHead, c = v.headOf('cap-landing');
+    v.worker.postMessage({ leg: 1, castOff: true, puts: [...d.map((x, i) => x + (c[i] - x) * 0.2), (Math.atan2(c[0] - d[0], c[1] - d[1]) * 180) / Math.PI] });
+    window.told = [];
+    window.did = new Set();
+    window.listens = setInterval(() => {
+      const { minds: m } = v, line = m.lines[0];
+      if (m.hand.did) window.did.add(m.hand.did);
+      if (line && window.told.at(-1)?.text !== line.text) window.told.push({ text: line.text, at: m.clock });
+    }, 60);
+  });
+  await wait(1500);
+  await p.evaluate(() => window.walk.voyage.uses(true));
+  await until(p, () => window.did.has('beats'), null, 40000);
+  await step('0-beats', p);
+  holds('a gull comes low and he ducks', await until(p, () => window.walk.voyage.minds.hand.ducks > 1 && window.walk.voyage.low_, null, 40000));
+  await wait(900);
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk, at = v.minds.hand.spot, me = v.feet();
+    v.page.state.yaw = Math.atan2(at[0] - me[0], at[2] - me[2]);
+  });
+  await step('1-ducks', p);
+  holds('he does several things and says none of them', await until(p, () => window.did.size > 3, null, 50000), (await p.evaluate(() => [...window.did])).join(', '));
+  const told = await p.evaluate(() => window.told), gaps = told.slice(1).map((t, i) => Math.round(t.at - told[i].at));
+  holds('at most a line each half minute', gaps.every((g) => g >= 29), told.map((t) => `${Math.round(t.at)}: ${t.text}`).join(' / '));
 }
 
 async function crosses() {
@@ -174,11 +303,11 @@ async function crosses() {
   holds('and lands her at the pier', await until(p, () => window.walk.key === 'cap-landing' && window.walk.voyage.minds.hand.job === null, null, 90000) && (await at()).caps < 12, JSON.stringify(await at()));
   await step('2-there', p);
   await stands(p, 299.8, 113, 300, 130);
-  holds('he steps ashore after one, and has what he wanted', await until(p, () => window.walk.voyage.minds.own.rows.some((r) => r[2] === 'granted' && r[3] === 'caps'), null, 20000), (await rows(p)).join(', '));
-  holds('he says so and wears one\'s colour', await until(p, () => window.walk.voyage.minds.log.at(-1)[3] === 'granted' && window.walk.voyage.minds.hand.band, null, 15000), (await last(p))[6]);
+  holds('he steps ashore after one, and has what he wanted: a place on one\'s raft', await until(p, () => window.walk.voyage.minds.own.rows.some((r) => r[1] === 'rar' && r[2] === 'sailed'), null, 20000) && (await rows(p)).includes('rar granted raft'), (await rows(p)).join(', '));
+  holds('he says so and wears one\'s colour', await until(p, () => window.walk.voyage.minds.log.some((l) => l[0] === 'rar' && l[3] === 'granted') && window.walk.voyage.minds.hand.band, null, 15000), (await p.evaluate(() => window.walk.voyage.minds.log.find((l) => l[0] === 'rar' && l[3] === 'granted')?.[6])));
   await wait(500);
   await step('3-ashore', p);
-  holds('and leads the way to the line where his brother\'s lantern hangs', await until(p, () => Math.hypot(window.walk.voyage.minds.hand.spot[0] - 300.3, window.walk.voyage.minds.hand.spot[2] - 137) < 4, null, 40000));
+  holds('and leads the way to the line where he would hang one', await until(p, () => Math.hypot(window.walk.voyage.minds.hand.spot[0] - 300.3, window.walk.voyage.minds.hand.spot[2] - 137) < 4, null, 40000));
 }
 
 async function lamp() {
@@ -315,16 +444,16 @@ async function gift() {
     const { voyage: v } = window.walk;
     v.drift.sets(1, 2, v.me);
   });
-  await stands(p, 1324.4, 848, 1323, 849.6);
+  await stands(p, 1331.9, 873.8, 1331.4, 875.2);
   await wait(900);
   holds('what the sea gave is still in one\'s hand ashore', await p.evaluate(() => window.walk.voyage.minds.held === 'driftwood'));
   await step('0-holds', p);
   await until(p, () => window.walk.voyage.minds.markFor, null, 5000);
   await p.touchscreen.tap(...(await p.evaluate(() => window.walk.voyage.minds.markFor.at)));
-  holds('Sukir takes it: it is his mallet', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[4] === 'take', null, 5000), (await last(p))[6]);
+  holds('Niloth takes it', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[4] === 'take', null, 5000), (await last(p))[6]);
   await wait(700);
   await step('1-takes', p);
-  holds('it is out of one\'s hand, and remembered', await p.evaluate(() => window.walk.voyage.minds.held === null) && (await rows(p)).includes('sukir gave driftwood'), (await rows(p)).join(', '));
+  holds('it is out of one\'s hand, and remembered', await p.evaluate(() => window.walk.voyage.minds.held === null) && (await rows(p)).includes('niloth gave driftwood'), (await rows(p)).join(', '));
 }
 
 async function comes() {
@@ -332,15 +461,19 @@ async function comes() {
   await stands(p, 1331.6, 876.9, 1332, 874.8, 0.3);
   await p.evaluate(() => (window.walk.voyage.here.body.at[1] = -1.2));
   await wait(1200);
-  holds('from under the dock nobody is to be spoken to', await p.evaluate(() => !window.walk.voyage.minds.markFor), await p.evaluate(() => `${window.walk.voyage.minds.markFor?.id ?? 'nobody'}, one is at ${window.walk.voyage.here.body.at.map((x) => x.toFixed(1))}`));
-  await stands(p, 1319, 862, 1323, 849.6);
-  holds('Sukir is marked from afar', await until(p, () => window.walk.voyage.minds.markFor?.away && window.walk.voyage.minds.markFor.id === 'sukir', null, 6000));
-  await step('2-afar', p);
+  holds('from under the dock nobody is to be spoken to', await p.evaluate(() => !window.walk.voyage.minds.markFor));
+  await stands(p, 1318, 862, 1324.6, 853.9);
+  holds('Kas is marked from afar', await until(p, () => window.walk.voyage.minds.markFor?.away && window.walk.voyage.minds.markFor.id === 'kas', null, 6000));
+  await step('0-afar', p);
   await p.touchscreen.tap(...(await p.evaluate(() => window.walk.voyage.minds.markFor.at)));
-  holds('and one tap walks one there and turns him', await until(p, () => window.walk.voyage.minds.meets?.id === 'sukir', null, 20000));
+  holds('and one tap walks one there and turns him', await until(p, () => window.walk.voyage.minds.meets?.id === 'kas', null, 20000));
   await wait(1500);
-  await step('3-there', p);
-  await p.evaluate(() => window.walk.voyage.minds.ends());
+  await step('1-there', p);
+  await p.evaluate(() => {
+    const { minds: m } = window.walk.voyage;
+    m.ends();
+    m.own.rows.length = m.all.rows.length = 0;
+  });
   await stands(p, 1311, 869, 1300, 868);
   holds('whoever has met nobody for a while is come up to', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[3] === 'comes', null, 40000), (await last(p))?.[6]);
   await p.evaluate(() => {
@@ -348,25 +481,64 @@ async function comes() {
     state.yaw = Math.atan2(at[0] - me[0], at[2] - me[2]);
   });
   await wait(900);
-  await step('0-comes', p);
+  await step('2-comes', p);
   holds('and can answer', await taps(p));
-  await wait(700);
-  await step('1-answers', p);
 }
 
+const hisAt = (p) => p.evaluate(() => {
+  const { hand: h } = window.walk.voyage.minds, f = h.friend;
+  return { at: f?.at?.map((x) => Math.round(x * 10) / 10) ?? null, on: h.on, mine: h.mine, sits: h.sits, does: h.job?.does ?? null, with: h.with, term: h.term, who: h.who, steers: h.steers };
+}), apart = (a, b) => (a.at && b.at ? Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) : 99);
+
 async function two() {
-  const p = await begins(), q = await b.opens(p.url().slice(b.at.length), { name: 'ben', phone: true, share: 0.4 });
+  const p = await begins();
   await stands(p, 1323.4, 872.6, 1320.9, 871.6);
-  await p.evaluate(() => (window.walk.voyage.minds.hand.comes = true));
-  await goes(q, 'Ben');
-  holds('a friend comes to the same village', await until(p, () => [...window.walk.together.friends].filter(([k]) => k !== 'of the game').length === 1, null, 20000));
-  holds('and he steps back', await until(p, () => !window.walk.voyage.minds.hand.comes && !window.walk.voyage.minds.alone, null, 5000), (await last(p))[6]);
+  await p.evaluate(() => {
+    const { minds: m } = window.walk.voyage;
+    m.adds('rar', 'met', '');
+    Object.assign(m.hand, { comes: true, sits: false });
+  });
+  await stands(p, 1326, 873.2, 1339, 875.2);
   await wait(1500);
-  await step('0-steps-back', p);
-  await p.evaluate(() => window.walk.voyage.minds.adds('niloth', 'met', ''));
-  holds('what one did is told to the other', await until(q, () => window.walk.voyage.minds?.all.rows.some((r) => r[1] === 'niloth'), null, 8000));
-  await q.close();
-  holds('when the friend has gone he is there again', await until(p, () => window.walk.voyage.minds.alone && !window.walk.voyage.minds.hand.away, null, 15000));
+  const q = await b.opens(p.url().slice(b.at.length), { name: 'ben', phone: true, share: 0.4 });
+  await goes(q, 'Ben');
+  await until(q, () => window.walk.key === 'home-village' && window.walk.life && window.walk.voyage?.minds?.hand?.heard, null, 40000);
+  await stands(q, 1328.4, 872.9, 1324, 872.8);
+  await wait(3500);
+  const [a, c] = [await hisAt(p), await hisAt(q)];
+  holds('a friend who comes finds Rar where he is, beside whom he goes with', a.mine && !c.mine && apart(a, c) < 1 && c.with === a.with, JSON.stringify([a, c]));
+  await step('0-ann', p);
+  await step('0-ben', q);
+  holds('and the ribbon he ties is one and the same', a.who === c.who);
+  await p.evaluate(() => window.walk.voyage.minds.begins('rar'));
+  holds('what he says to one the other hears', await until(q, () => window.walk.voyage.minds.lines[0]?.text && window.walk.voyage.minds.lines[0].one === window.walk.voyage.minds.hand, null, 6000), await q.evaluate(() => window.walk.voyage.minds.lines[0]?.text ?? ''));
+  await p.evaluate(() => window.walk.voyage.minds.ends());
+  const aboard = (o, x) => o.evaluate((x) => {
+    const { voyage: v } = window.walk;
+    if (!v.touched && v.fleet.size) v.goesWith([...v.fleet.keys()][0]);
+    v.boards(v.pose.out([x, 0.02, 0.2]), [x, 0.02, 0.2]);
+    v.climb = null;
+  }, x);
+  await aboard(p, 0.4);
+  await wait(1500);
+  await aboard(q, -0.4);
+  holds('he comes aboard, and both see him there', await until(p, () => window.walk.voyage.minds.hand.on === 'raft', null, 25000) && await until(q, () => window.walk.voyage.minds.hand.on === 'raft' && window.walk.voyage.minds.hand.friend?.at, null, 6000));
+  await wait(1500);
+  await q.evaluate(() => {
+    const { voyage: v } = window.walk, at = v.minds.hand.spot, me = v.feet();
+    v.page.state.yaw = Math.atan2(at[0] - me[0], at[2] - me[2]);
+  });
+  await step('1-ben-aboard', q);
+  await q.evaluate(() => window.walk.voyage.minds.begins('rar'));
+  await until(q, () => window.walk.voyage.minds.beside.offers, null, 5000);
+  await q.evaluate(() => window.walk.voyage.minds.chooses({ do: 'row', with: 'oar', say: 'You steer.' }));
+  holds('the friend may ask him to steer, and he does', await until(p, () => ['steer', 'row'].includes(window.walk.voyage.minds.hand.job?.does), null, 6000) && await until(p, () => window.walk.voyage.minds.steers && window.walk.voyage.dockFar > 40, null, 70000), JSON.stringify(await hisAt(p)));
+  holds('and the friend sees him at the oar', await until(q, () => window.walk.voyage.minds.hand.steers && window.walk.voyage.steersman, null, 5000), JSON.stringify(await hisAt(q)));
+  await step('2-ben-steered', q);
+  const far = await q.evaluate(() => window.walk.voyage.dockFar);
+  await p.close();
+  holds('who took him along closes the page, and he sails on', await until(q, () => window.walk.voyage.minds.hand.mine && window.walk.voyage.minds.hand.on === 'raft', null, 12000) && await until(q, (was) => window.walk.voyage.minds.steers && window.walk.voyage.dockFar > was + 15, far, 40000), JSON.stringify(await hisAt(q)));
+  await step('3-sails-on', q);
 }
 
 async function mind() {
@@ -407,7 +579,7 @@ async function mind() {
 }
 
 try {
-  await { talks, mast, crosses, beached, mountain, lamp, gift, two, mind, comes }[part]();
+  await { talks, mast, crosses, beached, mountain, lamp, word, widow, sea, gift, two, mind, comes }[part]();
 } catch (e) {
   holds('played to its end', false, e.message.split('\n')[0]);
 }
