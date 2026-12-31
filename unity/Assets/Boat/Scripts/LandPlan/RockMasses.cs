@@ -125,22 +125,10 @@ public sealed class SplitRock
     {
         int low = Mathf.FloorToInt(strict ? up : up - 0.5f), high = strict ? low : low + 1, many = 0;
         float down = 1e3f, on = 1e3f;
-        void Until(float at, float slope)
-        {
-            if (slope == 0f) return;
-            float by = at / slope;
-            if (by >= 0f) on = Mathf.Min(on, by);
-            else down = Mathf.Min(down, -by);
-        }
-        void Floors(float at, float slope)
-        {
-            float into = at - Mathf.Floor(at);
-            if (slope > 0f) (on, down) = (Mathf.Min(on, (1f - into) / slope), Mathf.Min(down, into / slope));
-            else if (slope < 0f) (on, down) = (Mathf.Min(on, -into / slope), Mathf.Min(down, -(1f - into) / slope));
-        }
-        Floors(strict ? up : up - 0.5f, rises.y);
+        SameFloor(strict ? up : up - 0.5f, rises.y, ref down, ref on);
         System.Span<float> far = stackalloc float[8], leans = stackalloc float[8];
         int best = -1, next = -1;
+        float least = float.MaxValue, second = float.MaxValue;
         for (int k = low; k <= high; k++)
         {
             ref var row = ref kept.rows[k & 1];
@@ -149,26 +137,27 @@ public sealed class SplitRock
                 uint h = StoneLayers.Hash(k, seed, salt + 16 * RockMasses.RowSalt);
                 row = (true, k, StoneLayers.Low(h), StoneLayers.High(h));
             }
-            float u = u0 + row.u, v = v0 + row.v;
-            Floors(u - 0.5f, rises.x);
-            Floors(v - 0.5f, rises.z);
+            float u = u0 + row.u, v = v0 + row.v, higher = up - k - 0.5f;
+            SameFloor(u - 0.5f, rises.x, ref down, ref on);
+            SameFloor(v - 0.5f, rises.z, ref down, ref on);
             int i0 = Mathf.FloorToInt(u - 0.5f), j0 = Mathf.FloorToInt(v - 0.5f);
             var square = kept.squares[(k & 1) * 4 + (i0 & 1) * 2 + (j0 & 1)];
             if (!square.known || square.k != k || square.i != i0 || square.j != j0) Fill(square, k, i0, j0, salt, strict);
             for (int c = 0; c < 4; c++, many++)
             {
-                var at = square.at[c];
-                float a = at.x - u, b = at.z - v, t = strict ? at.y * (up - k - 0.5f) : at.y - up;
-                far[many] = a * a + b * b + (strict ? t : t * t) - square.strong[c];
+                ref var at = ref square.at[c];
+                float a = at.x - u, b = at.z - v, t = strict ? at.y * higher : at.y - up, away = a * a + b * b + (strict ? t : t * t) - square.strong[c];
+                far[many] = away;
                 leans[many] = -2f * (a * rises.x + b * rises.z) + (strict ? at.y : -2f * t) * rises.y;
-                if (best < 0 || far[many] < far[best]) (next, best) = (best, many);
-                else if (next < 0 || far[many] < far[next]) next = many;
+                if (best < 0 || away < least) (next, second, best, least) = (best, least, many, away);
+                else if (next < 0 || away < second) (next, second) = (many, away);
             }
         }
+        float bestLeans = leans[best], nextLeans = leans[next];
         for (int c = 0; c < many; c++)
         {
-            if (c != best) Until(far[c] - far[best], leans[best] - leans[c]);
-            if (page.round > 0f && c != best && c != next) Until(far[c] - far[next], leans[next] - leans[c]);
+            if (c != best) Until(far[c] - least, bestLeans - leans[c], ref down, ref on);
+            if (page.round > 0f && c != best && c != next) Until(far[c] - second, nextLeans - leans[c], ref down, ref on);
         }
         ref var run = ref kept.run;
         (run.from, run.to, run.low) = (y - Mathf.Max(0f, down - Sure), y + Mathf.Max(0f, on - Sure), low);
@@ -176,6 +165,21 @@ public sealed class SplitRock
         if (run.square.faced[run.pick]) return;
         Faces(ref run.square.of[run.pick], (run.best.x - run.bestU) * size.x, (run.best.z - run.bestV) * size.z, great);
         run.square.faced[run.pick] = true;
+    }
+
+    static void Until(float at, float slope, ref float down, ref float on)
+    {
+        if (slope > 0f ? at >= on * slope : at >= -down * slope) return;
+        float by = at / slope;
+        if (by >= 0f) on = Mathf.Min(on, by);
+        else down = Mathf.Min(down, -by);
+    }
+
+    static void SameFloor(float at, float slope, ref float down, ref float on)
+    {
+        float into = at - Mathf.Floor(at);
+        if (slope > 0f) (on, down) = (Mathf.Min(on, (1f - into) / slope), Mathf.Min(down, into / slope));
+        else if (slope < 0f) (on, down) = (Mathf.Min(on, -into / slope), Mathf.Min(down, -(1f - into) / slope));
     }
 
     static void Found(MassesKept.Level kept, int best, int next, float u0, float v0)

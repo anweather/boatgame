@@ -105,6 +105,7 @@ public static class FarRockFiner
                 for (int c = 0; c < 3; c++) face.colour += Of(on.colors[faced[3 * f + c]]) * wide / 3f;
                 faces[key] = new Face { way = face.way + way, colour = face.colour, wide = face.wide + wide };
             }
+            int first = on.verts.Length;
             List<Vector3> verts = new(on.verts), normals = new(on.normals);
             List<Color> colors = new(on.colors);
             var laid = new Dictionary<(int, (uint, bool)), int>();
@@ -124,6 +125,7 @@ public static class FarRockFiner
                 faced[k] = corner;
             }
             (on.verts, on.normals, on.colors) = (verts.ToArray(), normals.ToArray(), colors.ToArray());
+            if (plan.RockEvened > 0f) FarRockEvened.Lay(on, faced, k => of[k] is { Item2: false }, first, plan.RockEvened);
             return faced;
         }
 

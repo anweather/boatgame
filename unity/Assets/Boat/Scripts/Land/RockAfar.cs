@@ -29,6 +29,10 @@ public sealed class RockAfar : IRockAfar
 
     public Color Ledge => turf;
 
+    public const float EvenedWhenRound = 13f;
+
+    public float Evened => parted is { Rounded: true } ? EvenedWhenRound : 0f;
+
     public System.Func<Vector3, uint> Masses()
     {
         var kept = new MassesKept();

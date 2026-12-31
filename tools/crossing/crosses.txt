@@ -544,6 +544,7 @@ Far/FarKeys.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
+Far/FarRockEvened.cs
 Far/FarRockFiner.cs
 Far/FarWoods.cs
 Far/FlatWorld.cs
