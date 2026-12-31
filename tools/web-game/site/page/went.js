@@ -6,7 +6,7 @@ export function stagesIn(walk) {
   const { key, voyage, body, life } = walk, { morning, on, row } = voyage ?? {}, told = voyage?.crossing?.told, there = new Set(), afoot = !!body?.stands && !body.swims && !on;
   if (morning?.whole) there.add('raft');
   if (on === 'raft' && row && told && Math.hypot(row[0] - told[10], row[2] - told[11]) > Off) there.add('raft').add('cast off');
-  if (on === 'raft' && morning?.mastless) there.add('squall');
+  if (on && morning?.mastless) there.add('squall');
   if (key === 'home-hill' || (key === 'home-village' && afoot && body.at[1] > 0.2)) there.add('ashore');
   if (morning?.met || (!on && life?.all?.some((v) => v.talk && v.last && Math.hypot(v.last[0] - body.at[0], v.last[2] - body.at[2]) < 6))) there.add('met');
   if (key === 'near-village') there.add('near');

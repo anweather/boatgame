@@ -60,6 +60,7 @@ async function toldPart() {
   const path = pathOf(ann), ben = await b.opens(path, { name: 'ben', phone: true, scale: 2 });
   holds('a friend comes aboard on a phone', await goes(ben, 'Benedict') && (await facts(ben)).on === 'raft');
   holds('the squall takes the mast', await until(ann, () => window.walk.voyage.morning.mastless, null, 45000) && await until(ben, () => window.walk.voyage.morning.mastless, null, 8000));
+  await ben.waitForTimeout(1500);
   for (const p of [ann, ben]) await until(p, () => window.walk.key === 'home-village' && window.walk.voyage.places['home-village']?.drawn, null, 30000);
   await wait(1200);
   for (const p of [ann, ben]) await p.evaluate(() => {

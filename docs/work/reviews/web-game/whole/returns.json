@@ -1,0 +1,20 @@
+{
+  "brief": 622,
+  "branch": "stack/web-game",
+  "ready": true,
+  "page": null,
+  "look": ["strangers.jpg", "what-is-new.jpg", "a-hand.jpg"],
+  "wrong": [
+    "No person and no real phone has tried it; the strangers were agents, with no sound and with time to think",
+    "All four strangers were puzzled by the oar, which stays where one leaves it; left as it is",
+    "The village gives two people nothing to do after the greeting",
+    "Nobody understood why the mast broke or saw its warning",
+    "Things hanging in the air by the huts and the pier were seen and not looked into"
+  ],
+  "next": [
+    "Two people with two real phones on one raft",
+    "A try of an oar that follows the thumb, beside today's",
+    "One small thing two can do together in the village"
+  ],
+  "ask": "Shall the oar follow the thumb on a phone, or stay where one leaves it, as in the game?"
+}

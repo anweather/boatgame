@@ -71,7 +71,7 @@ for (const [n, [what, off, stands, helper, sails]] of Tries.entries()) {
     const { voyage: v } = window.walk;
     return { gap: v.swimmers().map((f) => v.pose.in(f.at).map((q) => q.toFixed(1)).join()), at: v.local.map((x) => x.toFixed(1)).join(), pulls: v.pulls, speed: Math.hypot(v.row[7], v.row[9]).toFixed(1) };
   });
-  if (n === 1 || n === 8) wait(350).then(() => shot(h, join(folder, `${n + 1}-during-${h.name}.png`)));
+  if (n === 1 || n === 8) wait(550).then(() => shot(h, join(folder, `${n + 1}-during-${h.name}.png`)));
   const out = await until(s, () => window.walk.voyage.on === 'raft', null, 5000);
   rows.push(`${out ? 'yes' : 'NO '} ${n + 1}. ${what}${out ? ` (${((Date.now() - from) / 1000).toFixed(1)} s)` : ''} ${sees ? '' : 'never seen '}${JSON.stringify(await told)}`);
   console.log(rows.at(-1));

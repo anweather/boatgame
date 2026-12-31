@@ -490,7 +490,9 @@ export class Voyage {
       this.local = [to.x, Level, to.y];
       this.how = Stands;
       this.leant = 0;
-      page.state.yaw += around(Math.atan2(calls.at[0] - pose.at[0], calls.at[2] - pose.at[2]) - page.state.yaw) * (1 - Math.exp(-dt * 4));
+      const { state } = page, eases = 1 - Math.exp(-dt * 5), [ax, , az] = pose.out(this.local), dx = calls.at[0] - ax, dz = calls.at[2] - az;
+      state.yaw += around(Math.atan2(dx, dz) - state.yaw) * eases;
+      state.pitch += (Math.max(-0.75, Math.atan2(-1.2, Math.hypot(dx, dz))) - state.pitch) * eases;
       return;
     }
     if (this.works) {
@@ -706,7 +708,7 @@ export class Voyage {
   }
 
   ashore() {
-    return this.pose ? [...this.page.together.friends.values()].filter((f) => f.said && !f.said.on && f.at && Math.hypot(f.at[0] - this.pose.at[0], f.at[2] - this.pose.at[2]) < WaitsNear) : [];
+    return this.pose ? this.present().filter((f) => !f.said.on && Math.hypot(f.at[0] - this.pose.at[0], f.at[2] - this.pose.at[2]) < WaitsNear) : [];
   }
 
   casts() {
@@ -802,8 +804,12 @@ export class Voyage {
     return false;
   }
 
+  present() {
+    return [...this.page.together.friends].filter(([peer, f]) => f.at && f.said && performance.now() / 1000 - (this.others.get(peer)?.at ?? -1e9) < Crew$.Quiet).map(([, f]) => f);
+  }
+
   swimmers() {
-    return [...this.page.together.friends.values()].filter((f) => f.said?.on === 'sea' && f.at);
+    return this.present().filter((f) => f.said.on === 'sea');
   }
 
   calling() {
