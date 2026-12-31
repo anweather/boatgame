@@ -1,0 +1,27 @@
+{
+ "brief": 648,
+ "branch": "stack/play-full-speed-5",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/fifth-build/great-fall.jpg",
+  "docs/research/looks/great-fall-second/1-in-the-games-own-shaders.jpg",
+  "docs/work/reviews/any-boat-home/5-the-canoe-comes-out.jpg"
+ ],
+ "wrong": [
+  "Nobody has walked it in Unity and no frame was timed: most in doubt are the frames behind the great fall, a saved game's new start, and the river drawn in another order",
+  "World 5's cone city can hold a player in two slots between a wall and a house, where one was known: that test is red and left so",
+  "A fire lit behind the great fall is each player's own: not sent, not saved; the page there cannot be taken up",
+  "The islands' and the island maker's tests ran in parts, 1,282 of some 2,150 and 1,302 of some 3,000, none red; the long ones were mostly not run",
+  "The black cone keeps 66 steps too high for a street",
+  "The canoe takes two to three and a half minutes to come out to the ship"
+ ],
+ "next": [
+  "The PC: record the shaders' forms from this branch, build, then walk the start of a saved game, the great fall and the river's mouth, in that order",
+  "656: the rock without columns on top of this",
+  "The old fire told to the friend and kept in the save",
+  "The slots between walls and houses in the cone",
+  "The islands and the island maker whole, and the long tests, before a release"
+ ],
+ "ask": null
+}

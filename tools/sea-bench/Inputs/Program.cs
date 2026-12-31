@@ -107,7 +107,7 @@ public static class SeaInputs
             var scratch = new float[SeaWaves.BankSize];
             var pastSystems = new WeatherCells.Systems();
             var over = held.StormOver(seed, at2);
-            waves.Remembered(t => WeatherHere.Past(weather, t, seed, at2, 1f, held.Everywhere, over, pastSystems, pace, first), Math.Floor(world), energy, scratch);
+            waves.Remembered(t => WeatherHere.Past(weather, t, seed, at2, 1f, held.Everywhere, over, pastSystems, pace, first, 0f), Math.Floor(world), energy, scratch);
         }
         else waves.WindSea(weather, energy);
         waves.Set(energy, weather);
