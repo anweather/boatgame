@@ -40,7 +40,7 @@ A flight is 6 to 13 m long at most, then comes a bare landing of 3 to 5 m. A hai
 ![](5-the-pass-on-two-islands.jpg)
 
 - Its shape is read from a file of 1.4 MB. `node tools/ledges-page/keep.mjs` writes it anew in 20 seconds.
-- Wooded islands and moors are asked in the world's own order; the first two that fit have it. That takes 3 to 7 s once a world, on a worker.
+- Wooded islands and moors are asked in the world's own order; the first two that fit have it. That takes 3 to 8 s once a world, on a worker.
 - Worlds 1, 2 and 3 have two each, 43 to 102 km from home.
 - The rock is drawn as the island's own loose rock: grey on the moor, green in the jungle.
 
@@ -90,7 +90,7 @@ Counted, not timed. "Dearest" is all round the eye at the worst flight, so about
 
 - **One test fails, and failed before this branch:** `SplitAcrossTheCoresTests.PlacedSplitIsPlacedOnOneThread(False)`, "the rocks". It fails the same on `feature/ledges-pass`.
 - **Not run:** two players together, the other projects' tests.
-- The rest of the islands' tests: ISLANDS_TESTS
+- **The whole of the islands' tests did not end** in 25 minutes and says nothing more. The 82 of them that touch raised ground, planting, broken cliffs, kept files and big islands were run by themselves on the last code and passed.
 
 `look/great-fall-in-game` is merged in here, for its way out is one of the paths asked for.
 
