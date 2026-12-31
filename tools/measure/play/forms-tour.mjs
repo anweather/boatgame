@@ -25,7 +25,7 @@ const only = after('--only')?.split(',') ?? null;
 if (strange.length || only?.some((n) => !starts.some((s) => s.name === n))) { console.log(usage); process.exit(1); }
 if (process.platform !== 'win32') { console.log(`the tour is the PC's (Direct3D 11, where Unity keeps no pipeline states); the Mac's recording is node tools/measure/play/forms.mjs record\n${usage}`); process.exit(1); }
 
-const raw = path.join(root, 'unity', 'Builds', 'forms-tour'), files = path.resolve(after('--folder') ?? path.join(root, 'docs', 'work', 'reviews', 'sixth-build', 'folder'));
+const raw = path.join(root, 'unity', 'Builds', 'forms-tour'), files = path.resolve(after('--folder') ?? path.join(root, 'docs', 'work', 'reviews', 'seventh-build', 'folder'));
 const read = (f) => readFileSync(path.join(root, f), 'utf8'), switchesHere = read('unity/Assets/Boat/Scripts/World/CommandLine.cs');
 const standing = starts.filter((s) => !s.needs || switchesHere.includes(`new("${s.needs}"`)), missing = starts.filter((s) => !standing.includes(s));
 for (const s of missing) console.log(`${s.name}: not in this game yet (it has no ${s.needs})`);
