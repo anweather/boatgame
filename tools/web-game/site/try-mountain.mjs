@@ -1,4 +1,4 @@
-// The way to the Smoking Mountain, played by unseen browsers on the real room server with a bad line: from home's dock it stands on the horizon with its smoke, and a ship goes by at the edge of the sea; nothing of the town is asked for before somebody sails that way, and the caps are let go of when it is; two land, blow a float of glass together and hang it, one alone blows the next; a stone thrown in floats; a red lamp hangs from the raft's mast and is seen by both and by who comes after; and it is walked at dusk. A picture of each step. Usage: node tools/web-game/site/try-mountain.mjs <folder> [--part sails | fire | small | later] [--fine (drawn whole)] (all with none, two at once; two minutes)
+// The way to the Smoking Mountain, played by unseen browsers on the real room server with a bad line: from home's dock it stands on the horizon with its smoke, and a ship goes by at the edge of the sea; nothing of the town is asked for before somebody sails that way, and the caps are let go of when it is; two land, blow a float of glass together and hang it, one alone blows the next; a stone thrown in floats; a red lamp hangs from the raft's mast and is seen by both and by who comes after; and it is walked at dusk; a float goes aboard, is carried along home's dock and hung there, seen by both and by who comes later. A picture of each step. Usage: node tools/web-game/site/try-mountain.mjs <folder> [--part sails | fire | small | later | home] [--fine (drawn whole)] (all with none, two at once; two minutes)
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { aboard, lets, pair, quiet, stands, steers, taps, there, wait } from './asea.mjs';
 import { browsed, facts, goes, shot, until } from './browsers.mjs';
 
-const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Hill = 'cone-landing', Parts = ['sails', 'fire', 'small', 'later'];
+const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Hill = 'cone-landing', Parts = ['sails', 'fire', 'small', 'later', 'home'];
 mkdirSync(folder, { recursive: true });
 if (!part) {
   const left = [...Parts], bad = [];
@@ -236,8 +236,55 @@ async function later() {
   await shots('2-home', eve);
 }
 
+async function home() {
+  const [ann, ben] = await pair(b), line = (p) => p.evaluate(() => {
+    const h = window.walk.voyage.ways.home;
+    return h && { has: h.has, on: window.walk.voyage.on, raft: window.walk.voyage.pose.at.map(Math.round), cargo: [...window.walk.voyage.ways.cargo], id: window.walk.voyage.raft, feet: h.place.body.stands, hung: h.hung, sign: h.signAt, at: h.at, stands: h.stands };
+  }), cargo = (p) => p.evaluate(() => window.walk.voyage.ways.cargo.get(window.walk.voyage.raft)?.all ?? []);
+  await ann.evaluate(() => window.walk.voyage.uses(true));
+  await lands(ann, ben);
+  await stands(ann, 450, 262, 450, 256);
+  await until(ann, () => window.walk.voyage.thing?.stones && window.walk.life, null, 20000);
+  await ann.evaluate(() => window.walk.voyage.thing.sets({ has: 2, made: 5 }));
+  await until(ann, () => window.walk.voyage.thing.alsoAt, null, 5000);
+  await wait(500);
+  await shots('1-two-ways', ann);
+  const at = await ann.evaluate(() => window.walk.voyage.thing.alsoAt);
+  await ann.mouse.click(...at);
+  holds('a tap puts the glass aboard', await until(ann, () => window.walk.voyage.ways.cargo.size && !window.walk.voyage.thing.has, null, 9000), JSON.stringify(await cargo(ann)));
+  holds('and the friend sees it there', await until(ben, () => window.walk.voyage.ways.cargo.get(window.walk.voyage.raft)?.all.length === 1, null, 5000), JSON.stringify(await cargo(ben)));
+  await wait(1200);
+  await shots('2-aboard', ann, ben);
+  await aboard(ann, 0.3);
+  await until(ann, () => window.walk.voyage.on === 'raft' && !window.walk.voyage.climb, null, 5000);
+  await steers(ann, 0.01, Hill);
+  await there(ann, ben);
+  await lets(ann);
+  await wait(500);
+  await ann.evaluate(() => {
+    const { voyage: v } = window.walk, { dockHead: h, seaWay: s } = v.crossing.home;
+    v.worker.postMessage({ puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 81] });
+  });
+  await wait(700);
+  const [x, z] = await ann.evaluate(() => window.walk.voyage.frame.here(...window.walk.voyage.crossing.home.dockHead));
+  await stands(ann, x - 1, z, x - 9, z - 1);
+  holds('at home it is in the hand of whoever steps off', await until(ann, () => window.walk.voyage.ways.home?.has, null, 8000), JSON.stringify(await line(ann)));
+  await wait(600);
+  await shots('3-in-hand', ann, ben);
+  await ann.mouse.click(...(await line(ann)).sign);
+  holds('one tap walks along the dock and hangs it', await until(ann, () => window.walk.voyage.ways.home.hung.length === 1 && !window.walk.voyage.ways.home.has, null, 15000), JSON.stringify(await line(ann)));
+  holds('the friend sees it on the line', await until(ben, () => window.walk.voyage.ways.home?.hung.length === 1, null, 6000), JSON.stringify(await line(ben)));
+  holds('and no longer at the mast', !(await cargo(ann)).length && !(await cargo(ben)).length);
+  await stands(ben, x - 2, z, x - 9, z + 1.6);
+  await wait(1500);
+  await shots('4-hung', ann, ben);
+  const eve = await b.opens(ann.url().slice(b.at.length), { name: 'eve', phone: true });
+  await goes(eve, 'Eve');
+  holds('and whoever comes later finds it there', await until(eve, () => window.walk.voyage?.ways?.home?.hung.length === 1, null, 20000), JSON.stringify(await line(eve)));
+}
+
 try {
-  await { sails, fire, small, later }[part]();
+  await { sails, fire, small, later, home }[part]();
 } catch (e) {
   holds(`played to its end (${e.message.split('\n')[0]})`, false);
 }

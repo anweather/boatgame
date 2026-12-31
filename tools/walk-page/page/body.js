@@ -4,7 +4,7 @@ import { atOnce } from './town.js';
 import { at3 } from './words.js';
 
 export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, SwimFigure = 0.19;
-const Bin = 0.75, Part = 0.05, Steep = Math.tan((TownStride$.Slope * Math.PI) / 180), Dares = 2.2, Ahead = 0.24;
+const Bin = 0.75, Part = 0.05, Steep = Math.tan((TownStride$.Slope * Math.PI) / 180), Dares = 2.2, Ahead = 0.24, Edge = 0.45;
 
 export class Solid {
   constructor(town) {
@@ -173,6 +173,7 @@ export class Body {
     this.going = [0, 0];
     this.looks = 0;
     this.swam = false;
+    this.minds = 0;
     this.raft = this.aboard = this.grip = null;
     this.wish = { x: 0, y: 0 };
     this.own = BodyState$.fresh();
@@ -246,7 +247,7 @@ export class Body {
   }
 
   twin() {
-    const b = Object.assign(new Body(this.solid, this.water), { at: [...this.at], up: this.up, stands: this.stands, swims: this.swims, kept: this.kept, home: this.home, going: this.going, looks: this.looks, time: this.time, lifted: this.lifted });
+    const b = Object.assign(new Body(this.solid, this.water), { at: [...this.at], up: this.up, stands: this.stands, swims: this.swims, kept: this.kept, home: this.home, minds: this.minds, going: this.going, looks: this.looks, time: this.time, lifted: this.lifted });
     Object.assign(b.own, this.own, { at: at3(this.at) });
     return b;
   }
@@ -304,6 +305,11 @@ export class Body {
     return { x: px, z: pz, deep };
   }
 
+  drops(to, oy, over, sx, sz) {
+    const far = Math.hypot(sx, sz) || 1, floor = this.floor(to.x + (sx / far) * Edge, to.z + (sz / far) * Edge, oy + over);
+    return oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > this.minds;
+  }
+
   tried(x, z, over, sx, sz) {
     const [ox, oy, oz] = this.at, to = this.held(x, oy, z, over), away = Math.hypot(to.x - ox, to.z - oz);
     if (to.deep > 0.02 || away > Part * 2.4 || away * away > ((to.x - ox) * sx + (to.z - oz) * sz) * 1.3 + (sx * sx + sz * sz) * 0.06) return false;
@@ -311,6 +317,7 @@ export class Body {
     if (ground > oy + over || (away > 1e-4 && ground > floor - 0.02 && ground > oy + 0.02 && ground - this.ground(ox, oz) > Steep * away + 0.01)) return false;
     if (floor > oy && this.solid.under(to.x, to.z, floor + 1, floor + Tall) < Infinity && this.held(to.x, floor, to.z).deep > Math.max(0.02, this.held(ox, oy, oz).deep)) return false;
     if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;
+    if (this.minds && this.stands && this.drops(to, oy, over, sx, sz)) return false;
     if (floor > oy + 0.02 && (this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12) < Infinity || this.held(to.x, floor, to.z, over).deep > 0.02)) return false;
     this.at = [to.x, Math.max(floor, oy), to.z];
     return true;

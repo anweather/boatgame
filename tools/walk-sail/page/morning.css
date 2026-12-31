@@ -2,9 +2,9 @@
 #rings { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 #rings > * { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.15s; }
 #rings .on { opacity: 1; }
-#ring { width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 3px solid #fff0c7d9; box-shadow: 0 0 0 1.5px #0005, inset 0 0 0 1.5px #0004; display: grid; place-items: center; }
-#ring:has(svg) { width: 62px; height: 62px; margin: -31px; background: #1c1a2673; }
-#ring svg { width: 46px; height: 46px; }
+#ring, #offer { width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 3px solid #fff0c7d9; box-shadow: 0 0 0 1.5px #0005, inset 0 0 0 1.5px #0004; display: grid; place-items: center; }
+#ring:has(svg), #offer { width: 62px; height: 62px; margin: -31px; background: #1c1a2673; }
+#ring svg, #offer svg { width: 46px; height: 46px; }
 #rings svg { fill: none; stroke: #fff0c7; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 #rings svg .full { fill: #ffd27d; stroke: #ffd27d; }
 #rings svg .wide { stroke-width: 4; }
