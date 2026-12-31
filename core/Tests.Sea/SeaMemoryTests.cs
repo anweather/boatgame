@@ -8,6 +8,7 @@ public class SeaMemoryTests
     {
         public int asked;
         public double Ahead => 0.0;
+        public float Runs { get; set; } = 1f;
 
         public void Remember(long tick, float[] into)
         {
@@ -57,6 +58,32 @@ public class SeaMemoryTests
         Assert.That(memory.energy[0], Is.EqualTo(5.5f).Within(1e-5f));
         Assert.That(SeaMemory.Same(SeaWeather.Default, SeaWeather.Default), Is.True);
         Assert.That(SeaMemory.Same(SeaWeather.Default, SeaWeather.OfWind(4f)), Is.False);
+    }
+
+    [Test]
+    public void WhileAllSleepNoPictureRemembersTwiceAndAwakeTheSeaIsTheExactOneAgain()
+    {
+        var waves = new SeaWaves();
+        var pasts = new Pasts { Runs = 60f };
+        var memory = new SeaMemory();
+        double at = double.NaN;
+        int most = 0;
+        memory.Mix(waves, 1, SeaWeather.Default, true, 100.0, at, true, pasts);
+        for (int picture = 0; picture < 300; picture++)
+        {
+            double now = 102.0 + 2.0 * picture;
+            int before = pasts.asked;
+            memory.Mix(waves, 1, SeaWeather.Default, true, now, at, true, pasts);
+            most = Mathf.Max(most, pasts.asked - before);
+            Assert.That(memory.energy[0], Is.EqualTo((float)now).Within(1e-3f));
+        }
+        Assert.That(most, Is.EqualTo(1));
+        Assert.That(pasts.asked, Is.LessThan(45), "in 300 pictures");
+        pasts.Runs = 1f;
+        memory.Mix(waves, 1, SeaWeather.Default, true, 700.5, at, true, pasts);
+        var fresh = new SeaMemory();
+        fresh.Mix(waves, 1, SeaWeather.Default, true, 700.5, double.NaN, true, new Pasts());
+        Assert.That(memory.energy, Is.EqualTo(fresh.energy));
     }
 
     [Test]

@@ -22,8 +22,10 @@ public class NoStopsTests
             (this.every, this.workerTakes) = (every, workerTakes);
         }
 
-        public void Goes(Func<double, Vector2> way, double from, double seconds, double settles)
+        public void Goes(Func<double, Vector2> way, double from, double seconds, double settles, Func<double, double> worldAt = null)
         {
+            worldAt ??= real => real;
+            double went = worldAt(from);
             PlansAway.Hands = work => handed.Enqueue((now + workerTakes, work));
             try
             {
@@ -31,16 +33,22 @@ public class NoStopsTests
                 {
                     while (handed.Count > 0 && handed.Peek().at <= now) handed.Dequeue().work();
                     int looks = Fog.LooksOnThisThread + Calm.LooksOnThisThread, missed = PlansAway.Missed;
-                    double weather = pace.Weather(now);
+                    double world = worldAt(now), weather = pace.Weather(world);
+                    PlansAway.WorldWent(world - went, (float)every);
+                    went = world;
                     var at = way(now - from);
                     using (new PlansAway.Scope(true, false))
-                        read.Add((now, at, Fog.At(Seed, at, weather, pace), Fog.Coming(Seed, at, weather, pace, 0f), Calm.Regional(Seed, at, weather, pace)));
+                        read.Add((world, at, Fog.At(Seed, at, weather, pace), Fog.Coming(Seed, at, weather, pace, 0f), Calm.Regional(Seed, at, weather, pace)));
                     longest = Math.Max(longest, Fog.LooksOnThisThread + Calm.LooksOnThisThread - looks);
                     if (now - from >= settles) missedSince += PlansAway.Missed - missed;
                 }
                 while (handed.Count > 0) handed.Dequeue().work();
             }
-            finally { PlansAway.Hands = null; }
+            finally
+            {
+                PlansAway.Hands = null;
+                PlansAway.WorldWent(1.0, 1f);
+            }
         }
     }
 
@@ -83,6 +91,60 @@ public class NoStopsTests
             }
         TestContext.Out.WriteLine($"{where}: {foggy} foggy readings, {calm} in a calm, of {quick.read.Count + slow.read.Count}");
         Assert.That(foggy + calm, Is.GreaterThan(0), "a way with neither fog nor calm says nothing");
+    }
+
+    static double Slept(double real, double from)
+    {
+        double lying = real - from, rises = 3.0, most = PlansAway.RunsMost;
+        if (lying <= 0.0) return real;
+        return from + (lying < rises ? lying + (most - 1.0) * lying * lying / (2.0 * rises) : rises + (most - 1.0) * rises / 2.0 + most * (lying - rises));
+    }
+
+    [TestCase(0f)]
+    [TestCase(9f)]
+    public void WhileAllSleepTheWorkersAreAheadOnASlowMachineToo(float evening)
+    {
+        var at = IslandPlan.ValleyCentre + new Vector2(120f, 40f);
+        var quick = new Player(61f + evening, 1.0 / 60.0, 0.05);
+        var slow = new Player(62f + evening, 0.05, 4.0);
+        double liesDown = 9000.0 + evening * 60.0;
+        foreach (var player in new[] { quick, slow })
+        {
+            player.Goes(_ => at, liesDown - 12.0, 72.0, 10.0, real => Slept(real, liesDown));
+            Assert.That(player.longest, Is.Zero, "looks at the weather in the longest slice of the thread that draws");
+            Assert.That(player.missedSince, Is.Zero, "plans that were not whole when they were needed");
+        }
+        var truth = WorkedOutAtOnce(63f + evening);
+        int foggy = 0, calm = 0, read = 0;
+        foreach (var player in new[] { quick, slow })
+            foreach (var r in player.read)
+            {
+                if (r.now < liesDown - 2.0) continue;
+                double weather = truth.Weather(r.now);
+                var fog = Fog.At(Seed, r.at, weather, truth);
+                Assert.That((r.fog.fog, r.fog.haze, r.fog.ease, r.calm), Is.EqualTo((fog.fog, fog.haze, fog.ease, Calm.Regional(Seed, r.at, weather, truth))), $"at {r.now:0.0} s");
+                if (fog.ease > 0f) foggy++;
+                if (r.calm != 1f) calm++;
+                read++;
+            }
+        TestContext.Out.WriteLine($"{(slow.read[^1].now - liesDown) / 60.0:0} minutes of the world slept; {foggy} foggy readings, {calm} in a calm, of {read}");
+        Assert.That(foggy + calm, Is.GreaterThan(0), "a night with neither says nothing");
+    }
+
+    [Test]
+    public void AFriendWhoHearsTheHostsClockInJumpsStillCountsAsAsleepAndIsAwakeASecondAfter()
+    {
+        for (int picture = 0; picture < 120; picture++)
+        {
+            PlansAway.WorldWent(picture % 4 == 0 ? 2.0 : 0.0, 1f / 120f);
+            Assert.That(PlansAway.Runs, Is.GreaterThan(50f));
+        }
+        PlansAway.WorldWent(5000.0, 1f / 120f);
+        Assert.That(PlansAway.Runs, Is.GreaterThan(50f), "a leap is no pace");
+        for (int picture = 0; picture < 130; picture++) PlansAway.WorldWent(1.0 / 120.0, 1f / 120f);
+        Assert.That(PlansAway.Runs, Is.EqualTo(1f).Within(0.01f));
+        Assert.That(PlansAway.AheadSeconds, Is.EqualTo(PlansAway.AheadAtRest).Within(0.2f));
+        PlansAway.WorldWent(1.0, 1f);
     }
 
     [Test]

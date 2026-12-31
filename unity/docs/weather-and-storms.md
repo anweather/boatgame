@@ -465,13 +465,16 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   clock it is worked out in the frame, as before.
 - **No picture waits for a fog's or a calm's plan (627, `PlansAway`):** the thread that draws says so each frame (`Sky.Update` sets
   `PlansAway.Here`; the sea's memory, whose jobs it waits for, takes it along in `Sky.PastAt`). On it a plan never made is never made:
-  it goes to a worker, is counted (`Missed`) and taken as not there. Every asking hands over what will be asked within 120 s and
+  it goes to a worker, is counted (`Missed`) and taken as not there. Every asking hands over what will be asked within 180 s and
   600 m too, the fog's gates (`Open`) with it, so it is whole long before it says anything and two players read the same at the same moment; only
   after a leap is one missed, and the sky, the wall and the sea keep what they had and look again. A plan is asked for only while its bank
   could say anything (`Fog.Matters`), one or two a site where it was four. **A search ahead or an answer that is kept must be exact:** `using var exact =
   PlansAway.AtOnce()` (`WeatherKinds`, `RocIsland`, `TableCloth`), and belongs on a worker. **Who wants the storm, the rain or the cloud of another hour asks
   `WeatherAhead.LocalAt`**, which plans no fog and no calm; `WeatherAhead.At` does. The scripted clock and the Editor out of play work all out at once as before.
   `core/Tests.Sky/NoStopsTests` counts the looks at the weather on that thread: none.
+- **While all sleep (638):** the world runs up to 60 times as fast, so what is asked ahead grows with it (`PlansAway.WorldWent`, told each picture by `Sky`; 180 s at the
+  common pace, some 15 minutes at the fastest); the sky's gathering may land later (`WeatherGathered`), the sea works its memory out each 16 s of the world and not
+  twice a picture (`SeaMemory.TicksAsleep`), and the look for a storm's signs is a worker's (`CrewSeated`). `NoStopsTests.WhileAllSleep...` with workers that take 4 s.
 - **One weather for sky and sea (638, `HoursHad`):** a moment that is past had the afternoon storms, showers, fogs and calms of the hour's shift the sky had
   then, not of today's and not of none. `Sky.HoursHad` keeps the last four moves of the hour with the world's time of each (600 s, longer than the sea
   remembers); `Sky.PastAt` asks it, a move makes the sea work its memory out anew, the host's own goes to every friend (`NetWorld`) and into the save

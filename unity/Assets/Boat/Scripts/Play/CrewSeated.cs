@@ -12,6 +12,7 @@ public sealed class CrewSeated
     readonly List<Vector3> feet = new();
     readonly List<Vector2> places = new();
     bool stormSigns;
+    System.Threading.Tasks.Task<bool> asking;
     Voyage voyage = Voyage.None;
 
     public Hurry.Why Why { get; private set; }
@@ -85,8 +86,15 @@ public sealed class CrewSeated
     {
         if (!rule.Runs)
         {
+            asking = null;
             if (!passing.Held) stormSigns = false;
             return stormSigns;
+        }
+        if (asking is { IsCompleted: true })
+        {
+            if (asking.IsFaulted) Debug.LogException(asking.Exception);
+            else stormSigns = asking.Result;
+            asking = null;
         }
         double world = GameClock.World;
         if (!PassingTime.LooksNow(world - GameClock.Step, world)) return stormSigns;
@@ -97,7 +105,9 @@ public sealed class CrewSeated
             if (!places.Exists(p => World.Distance(p, at) < OnePlace)) places.Add(at);
         }
         int seed = GroundHere.Seed;
-        stormSigns = places.Exists(p => PassingTime.StormSigns(seed, p, world, Pace.Settings, theSky.Here ? theSky.HourShift : 0f));
+        if (asking is { IsCompleted: false }) return stormSigns;
+        var (asks, pace, shift) = (places.ToArray(), Pace.Settings, theSky.Here ? theSky.HourShift : 0f);
+        asking = LowWork.Run(() => System.Array.Exists(asks, p => PassingTime.StormSigns(seed, p, world, pace, shift)));
         return stormSigns;
     }
 }

@@ -38,8 +38,44 @@ public static class NoStopsProgram
         double minutes = args.Length > 1 ? double.Parse(args[1], CultureInfo.InvariantCulture) : 30.0;
         float shift = args.Length > 2 ? float.Parse(args[2], CultureInfo.InvariantCulture) : 0f;
         away = args.Length <= 3 || args[3] == "now";
+        if (args.Length > 0 && args[0] == "sleep") return Sleep();
         PlansAway.Hands = work => handed.Enqueue((now + 1.0, work));
         foreach (string place in args.Length > 0 ? new[] { args[0] } : new[] { "valley", "castle" }) Walk(place, minutes, shift);
+        return 0;
+    }
+
+    static int Sleep()
+    {
+        var pace = PaceSettings.Default;
+        var at = IslandPlan.ValleyCentre;
+        var past = new WeatherCells.Systems();
+        var waves = new SeaWaves();
+        waves.Bank(Seed);
+        float[] into = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
+        PlansAway.Hands = work => handed.Enqueue((now + 1.0, work));
+        away = true;
+        double plans = 0.0;
+        int made = 0;
+        for (now = 0.0; now < 30.0; now += 1.0 / 30.0)
+        {
+            double world = 9000.0 + now * PlansAway.RunsMost;
+            PlansAway.WorldWent(PlansAway.RunsMost / 30.0, 1f / 30f);
+            while (handed.Count > 0 && handed.Peek().at <= now)
+            {
+                var (_, work) = handed.Dequeue();
+                double from = Cost.SpentSince(Array.Empty<long>(), name => name == "a plan");
+                using (Cost.Of("a plan")) work();
+                plans += Cost.SpentSince(Array.Empty<long>(), name => name == "a plan") - from;
+                made++;
+            }
+            Asked("the sea remembers, two ticks a picture", () =>
+            {
+                for (int tick = 0; tick < 2; tick++) waves.Remembered(t => WeatherHere.Past(default, t, Seed, at, 1f, null, null, past, pace, default, 0f), world + tick, into, scratch);
+            });
+            Asked("fog here", () => { Fog.At(Seed, at, pace.Weather(world), pace); Fog.Coming(Seed, at, pace.Weather(world), pace, Fog.BankSeenFrom); });
+        }
+        foreach (var (who, all) in took) Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0,-40} mean {1:0.000} ms, most {2:0.0}", who, all.Average(), all.Max()));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "30 s asleep, {0} minutes of the world: {1} plans and gates by the workers, {2:0} ms of one core in all", PlansAway.RunsMost / 2f, made, plans));
         return 0;
     }
 

@@ -376,6 +376,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     double SeaMemory.IPasts.Ahead => GameClock.Ahead;
 
+    float SeaMemory.IPasts.Runs => PlansAway.Runs;
+
     bool rememberedWithout;
     int hoursMoved;
 

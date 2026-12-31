@@ -110,6 +110,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hadTill = Shift;
     }
 
+    double wentTo = double.NaN;
+
+    void FollowPace()
+    {
+        double world = GameClock.World;
+        if (Application.isPlaying && !double.IsNaN(wentTo)) PlansAway.WorldWent(world - wentTo, GameClock.FrameTookSeconds);
+        wentTo = world;
+    }
+
     void FollowHours()
     {
         if (!Application.isPlaying) return;
@@ -430,6 +439,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         using var cost = Cost.Of("Sky.Update");
         PlansAway.Here = pastsWait = PlansWait;
+        FollowPace();
         FollowHours();
         if (material == null) return;
         CloudsNotFromPass();

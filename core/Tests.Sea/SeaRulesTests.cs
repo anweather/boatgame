@@ -8,6 +8,7 @@ public class SeaRulesTests
     sealed class Ramp : SeaMemory.IPasts
     {
         public double Ahead { get; set; }
+        public float Runs => 1f;
 
         public void Remember(long tick, float[] into)
         {

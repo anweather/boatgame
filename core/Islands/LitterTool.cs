@@ -173,6 +173,7 @@ public static class LitterTool
     {
         public SeaWaves waves;
         public double Ahead => 0.0;
+        public float Runs { get; set; } = 1f;
         public void Remember(long tick, float[] into) => waves.WindSea(SeaWeather.OfWind(3f), into);
     }
 
