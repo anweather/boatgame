@@ -157,7 +157,7 @@ export class Lettering {
       return false;
     });
     const others = this.more ? [this.more] : [], now = performance.now(), taken = window.walk.voyage?.minds?.beside.taken();
-    const plates = [taken, ...['people', 'hint', 'news'].map((id) => document.getElementById(id)).filter((e) => e && (e.id === 'people' || e.classList.contains('on')) && e.textContent).map((e) => e.getBoundingClientRect())].filter((box) => box?.width);
+    const plates = [taken, ...['people', 'hint', 'news', 'ring', 'offer', 'meets'].map((id) => document.getElementById(id)).filter((e) => e && !e.classList.contains('waits') && (e.id === 'people' || e.classList.contains('on')) && (e.textContent || e.firstElementChild)).map((e) => e.getBoundingClientRect())].filter((box) => box?.width);
     let hold = plates.length > 0;
     this.boxes = [];
     for (const l of this.all) {
