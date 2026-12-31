@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T23:18:53-07:00",
+ "at": "2026-12-30T23:34:32-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,16 +78,16 @@
  },
  "workers": 11,
  "ask": {
-  "title": "Restart PC after the build?",
-  "line": "When it suits",
+  "title": "How is it on your iPhone?",
+  "line": "Web game",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
   {
-   "title": "Your new build is made",
-   "line": "Being checked",
-   "at": "2026-12-30T23:00:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-4"
+   "title": "Web game is online",
+   "line": "Try it on a phone",
+   "at": "2026-12-30T23:26:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-caps/docs/work/reviews/web-game/caps"
   },
   {
    "title": "Every fire's coals glow",
@@ -102,10 +102,10 @@
    "url": "https://github.com/anweather/boatgame/tree/stack/web-game-second/docs/work/reviews/web-game/second"
   },
   {
-   "title": "Web game on your server",
-   "line": "Not public yet",
-   "at": "2026-12-30T23:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-caps/docs/work/reviews/web-game/caps"
+   "title": "Your new build is made",
+   "line": "Being checked",
+   "at": "2026-12-30T23:00:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-4"
   },
   {
    "title": "Sand looks right up close",
