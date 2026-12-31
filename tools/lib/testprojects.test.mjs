@@ -116,3 +116,8 @@ test('the check run with an option it does not know fails, naming it, and checks
   assert.notEqual(r.status, 0);
   assert.match(`${r.stdout}${r.stderr}`, /--chek/);
 });
+
+test('every test project is in the solution, or a check that picks it beside another cannot start', () => {
+  const sln = ctx.now('core/Boat.Core.sln').replaceAll('\\', '/');
+  assert.deepEqual(ctx.tracked.filter((f) => isModuleProject(f) && !sln.includes(`"${f.slice('core/'.length)}"`)), []);
+});
