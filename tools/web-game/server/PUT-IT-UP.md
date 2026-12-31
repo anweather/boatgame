@@ -45,6 +45,22 @@ them nowhere where text becomes HTML.
 **To hear nothing:** `WEB_GAME_HEARS=0` in `.env`, then `docker compose up -d`. The pages then ask for nothing, tell nothing, and keep what is said
 at the end on the player's own device. What was heard before stays until the volume goes.
 
+## People with minds
+
+Rar, Sukir, Niloth and Ratasen go by rules and the game is whole with that; nothing is asked of anybody. To put a mind of Claude's behind them, in this folder:
+
+```
+echo "ANTHROPIC_API_KEY=<the key, of a workspace of its own with a spending limit>" >> .env && chmod 600 .env
+echo "WEB_GAME_MINDS_MONTH=10" >> .env                          # dollars a month at most (50 if not said)
+echo "WEB_GAME_MINDS_OWNER=$(openssl rand -hex 24)" >> .env     # your secret for looking at what it costs
+docker compose up -d --wait && docker compose logs room | grep '"minds":true'
+. ./.env; curl -s -H "Authorization: Bearer $WEB_GAME_MINDS_OWNER" http://127.0.0.1:8092/minds
+```
+
+The last line says what was spent today and this month, how often a mind was asked, how many answers were refused and why, how many came late, the slowest. The front hands `/minds` to nobody: it answers on the machine
+alone. **Off again:** `WEB_GAME_MINDS=0` in `.env` and `docker compose up -d`; players see no error, only simpler people. At a month's or a day's end of the money the same happens by itself, step by step.
+Set a spending limit at the company too: the purse here counts by the price list in `prices.json`, which somebody must change when the prices do. What players type to these people leaves the machine only while a key is set; it is written down nowhere here.
+
 ## New version
 
 `docker compose up -d --build --wait`. Whoever is playing loses sight of their friends for a few seconds and has them

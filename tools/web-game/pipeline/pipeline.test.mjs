@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Again, runOf, saysHowBack } from './back.mjs';
 import { isGuarded, Named } from './guarded.mjs';
+import { laysRoom } from '../pages/lay.mjs';
 import { printOf, wholeOf } from './images.mjs';
 import { frontOf, live, root, web } from './lib.mjs';
 
@@ -29,6 +30,16 @@ test('the same game made twice has one print, another has another', () => {
   };
   assert.equal(made('one'), made('two'));
   assert.notEqual(made('one'), made('one', 'rows()'));
+});
+
+test('whatever the room needs is laid for its image, let through and copied into it', () => {
+  const laid = mkdtempSync(join(tmpdir(), 'room-'));
+  laysRoom(laid);
+  const read = (f) => readFileSync(join(laid, f), 'utf8'), lets = read('.dockerignore').split('\n'), copied = [...read('Dockerfile').matchAll(/^COPY (.*) \S+$/gm)].flatMap(([, all]) => all.split(' ')), needs = new Set(['server.mjs']);
+  for (const f of needs) for (const [, other] of read(f).matchAll(/'\.\/([\w-]+\.(?:mjs|json))'/g)) needs.add(other);
+  assert.ok(['minds.mjs', 'purse.mjs', 'prices.json'].every((f) => needs.has(f)));
+  for (const f of [...needs, 'minds']) assert.ok(copied.includes(f) && lets.includes(`!${f}`) && existsSync(join(laid, f)), f);
+  assert.ok(existsSync(join(laid, 'minds/world.js')));
 });
 
 test('only an environment with somebody to ask is guarded', () => {

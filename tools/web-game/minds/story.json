@@ -1,0 +1,5 @@
+[
+  { "day": 1, "happened": "Sukir's mallet went off the dock and floated away. Sukir wants the long mast down by the dock today. Ratasen would rather it stayed where it lies.", "wants": { "sukir": "mast", "ratasen": "company" }, "against": ["sukir", "ratasen"], "missing": { "thing": "driftwood", "called": "mallet", "whose": "sukir", "where": "sea" } },
+  { "day": 2, "happened": "In the night one light more was counted over at the caps. Rar has been looking there since morning and has not touched the basket.", "wants": { "rar": "caps", "niloth": "light" }, "against": ["sukir", "ratasen"], "missing": { "thing": "driftwood", "called": "mallet", "whose": "sukir", "where": "sea" } },
+  { "day": 3, "happened": "The pot boiled over while Ratasen was telling somebody off. Coconuts have been seen drifting on the way to the caps. Niloth and Ratasen both want the first.", "wants": { "niloth": "sour", "ratasen": "soup", "sukir": "mallet" }, "against": ["niloth", "ratasen"], "missing": { "thing": "coconut", "called": "coconut", "whose": "ratasen", "where": "sea" } }
+]

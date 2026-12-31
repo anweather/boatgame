@@ -1,0 +1,6 @@
+{
+  "said": "dollars for a million tokens; `read` is what was kept from the last call, `kept` what is put aside for the next",
+  "claude-haiku-5-5": { "in": 0.1, "out": 0.5, "read": 0.01, "kept": 0.125 },
+  "claude-sonnet-5-5": { "in": 2, "out": 10, "read": 0.1, "kept": 2.5 },
+  "claude-opus-5-5": { "in": 4, "out": 20, "read": 0.2, "kept": 5 }
+}

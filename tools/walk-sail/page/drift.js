@@ -1,6 +1,8 @@
 // What the sea brings on the way, for whoever has no oar in their hands: coconuts and bits of driftwood that lie ahead of her, are hauled in by the rope as a friend is, held, thrown where one looks, caught by a friend one throws them to, and hauled in again. Whoever sails her lays them on her way; each thing is told as a row of whole numbers with a count of its changes, and the highest count is believed, so that everybody has them alike. No drawing here but which limbs a thing is made of.
 export const Afloat = 0, Roped = 1, Held = 2, Lies = 3, Flies = 4, Many = 6, Long = 7;
-export const Laid = [610, 545, 480, 420, 365, 315], Ahead = 34, Reach = 13, RopeFor = 1.5, FlyFor = 0.9, Speed = 11, Falls = 9.8;
+export const Gone = -9e7;
+export const nameOf = (k) => (k % 3 === 1 ? 'driftwood' : 'coconut');
+export const Laid = [610, 545, 480, 420, 365, 315], Ahead = 34, Reach = 13, RopeFor = 1.5, FlyFor = 0.9, Speed = 11, Falls = 9.8, Behind = 260;
 const Shell = [0.2, 0.13, 0.07], Husk = [0.13, 0.2, 0.05], Wood = [0.33, 0.27, 0.2], Rows = 2e9;
 const flatFar = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), whole = (v) => Number.isInteger(v) && Math.abs(v) <= Rows, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
 
@@ -41,7 +43,8 @@ export class Drift {
     const speed = Math.hypot(...going);
     if (speed < 0.7) return;
     Laid.forEach((from, k) => {
-      if (this.all.has(k) || far > from || far < from - 40) return;
+      const o = this.all.get(k);
+      if ((o && !(o.is === Afloat && flatFar(o.v.map((v) => v / 100), at) > Behind)) || far > from || far < from - 40) return;
       const side = (k % 2 ? -1 : 1) * (4.2 + (k * 1.7) % 3), [a, b] = going.map((v) => v / speed), spot = [at[0] + a * Ahead - b * side, at[1] + b * Ahead + a * side];
       if (sea(...spot)) this.sets(k, Afloat, spot[0] * 100, spot[1] * 100);
     });
@@ -63,6 +66,12 @@ export class Drift {
     const o = this.of(me);
     if (o?.is === Held) this.sets(o.k, Lies, x * 100, z * 100);
     else if (o) this.sets(o.k, Afloat, o.v[1], o.v[2]);
+  }
+
+  gives(me) {
+    const o = this.of(me);
+    if (o) this.sets(o.k, Afloat, Gone, Gone);
+    return o;
   }
 
   throws(me, x, z, friend = 0) {

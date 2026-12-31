@@ -1,11 +1,11 @@
-// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on), kept, onKept(h), leaves(v) }. `kept` is what the party has left in the village, a row of two colours each. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
+// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on), kept, onKept(h), leaves(v) }. `kept` is what the party has left in the village, a row of two colours each. `did(row)`, `done`, `onDid(h)`: what each did with the people of the game, kept as long as the party; `minds` (a mind is behind them) and `thinks(p, ms)`: what one of them does now, or null. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
 (() => {
   const Gap = 40, Quiet = 4000, Patience = 4000, Behind = 8192, Most = 4096, Lobby = 'lobby';
   const given = window.partyLine ?? {}, signs = /^[34679CDFHJKMNPQRTVWXY]{6}$/, [, base = '/', written = ''] = /^(.*\/)p\/([^/]+)\/?$/.exec(location.pathname) ?? [], found = (given.party ?? written).toUpperCase();
   const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, makeAt = given.make ?? `${base}party`;
   const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone', 4005: 'shut', 4006: 'out' }, wrong = (code, text) => Object.assign(new Error(text), { code });
-  const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), hearsKept = new Set(), Been = 64, Out = 32;
-  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], lit = [], lits = 0, keptMany = 0, owed = null;
+  const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), hearsKept = new Set(), hearsDid = new Set(), thoughts = new Map(), Been = 64, Out = 32;
+  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], lit = [], lits = 0, keptMany = 0, owed = null, minds = false, done = [], many = 0;
 
   const turns = (next) => {
     if (state === next) return;
@@ -54,6 +54,11 @@
     shut = word.shut === true;
     if (makes) remembers({ shut });
     for (const h of [...hearsDoor]) h({ makes, shut });
+  };
+  const finds_ = (all) => {
+    if (!Array.isArray(all)) return;
+    done = all;
+    for (const h of [...hearsDid]) h(done);
   };
   const fresh = () => {
     key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -125,7 +130,9 @@
       dirty.clear();
       makes = word.makes === true;
       doors(word);
+      minds = word.minds === true;
       finds(word.kept, word.many, word.lit, word.lits);
+      finds_(word.did);
       if (owed) says({ t: 'leave', v: owed });
       owed = null;
       for (const [name, r] of rooms) says({ t: 'in', r: name, s: r.mine });
@@ -133,6 +140,8 @@
     }
     if (word.t === 'door') return doors(word);
     if (word.t === 'kept') return finds(word.all, word.many, word.lit, word.lits);
+    if (word.t === 'did') return finds_(word.all);
+    if (word.t === 'thought') return thoughts.get(word.n)?.(word.a);
     if (word.t === 'all') sees(Object.keys(word.all));
     if (word.t === 'is') sees([word.p]);
     const r = rooms.get(word.r);
@@ -304,6 +313,24 @@
       else owed = v;
       return true;
     },
+    get minds() {
+      return minds && state === 'in';
+    },
+    thinks: (p, ms = 2500) => new Promise((answers) => {
+      if (!minds || state !== 'in') return answers(null);
+      const n = ++many, ends = (a) => {
+        clearTimeout(late);
+        thoughts.delete(n);
+        answers(a && typeof a === 'object' ? a : null);
+      }, late = setTimeout(ends, ms, null);
+      thoughts.set(n, ends);
+      says({ t: 'think', n, p });
+    }),
+    get done() {
+      return done;
+    },
+    did: (v) => (state === 'in' ? (says({ t: 'did', v }), true) : false),
+    onDid: (h) => (hearsDid.add(h), queueMicrotask(() => hearsDid.has(h) && h(done)), () => hearsDid.delete(h)),
     putsOut: (p) => {
       if (!makes || state !== 'in') return false;
       remembers({ out: [...keeps.out.filter((o) => o !== p), p].slice(-Out), been: keeps.been.filter((o) => o !== p) });

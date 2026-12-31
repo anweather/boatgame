@@ -1,0 +1,9 @@
+[
+  { "key": "home", "town": "home-village", "name": "home", "called": ["home", "the village"], "reach": "sails", "shape": "smoke over palms", "way": "The smoke shows it from far off.", "does": ["mast"], "lives": "Fishers, weavers, a boatwright and their children." },
+  { "key": "cay", "town": "the-cay", "name": "the cay", "called": ["cay", "little island"], "reach": "sails", "shape": "one low palm and white sand", "way": "Four minutes with the wind behind. Nobody lives there.", "does": [], "lives": "Nobody. The sea leaves things there, and people." },
+  { "key": "caps", "town": "cap-landing", "name": "the town under the red caps", "called": ["caps", "mushroom", "red"], "reach": "sails", "shape": "broad red caps on the horizon", "way": "Three minutes from the dock. The wind out of home blows for it, and turns at the pier for the way back.", "does": ["line"], "lives": "Lantern makers and mushroom gatherers. They sleep by day and hang lanterns at dusk." },
+  { "key": "near", "town": "near-village", "name": "the near village", "called": ["near village"], "reach": "far leg", "shape": "nothing of it shows from here", "way": "A day and a night at sea.", "does": [], "lives": "Fishers, like here." },
+  { "key": "castle", "name": "the castle island", "called": ["castle"], "reach": "told", "told": "They say a castle stands out there. Nobody here saw it." },
+  { "key": "river", "name": "the river", "called": ["river"], "reach": "told", "told": "They say there is a river wider than eyes. Nobody went." },
+  { "key": "clouds", "name": "the city over the clouds", "called": ["cloud", "clouds", "city"], "reach": "told", "told": "They say people live above the clouds. Nobody here met one." }
+]

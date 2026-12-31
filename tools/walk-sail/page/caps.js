@@ -223,13 +223,17 @@ export class LampLine extends LongMast {
   }
 
   hangs() {
-    const lit = [this.voyage.page.state.who, this.hauler?.f.said.who ?? -1, 1];
+    this.hangsFor(this.voyage.page.state.who, this.hauler?.f.said.who ?? -1);
+    this.sets({ has: 0, hauls: 0 });
+    return true;
+  }
+
+  hangsFor(who, hauler) {
+    const lit = [who, hauler, 1];
     globalThis.partyLine?.leaves?.(lit);
     Object.assign(this, { hung: [...this.hung, lit].slice(-Most), round: this.round + 1 });
-    this.sets({ has: 0, hauls: 0 });
     this.did();
     this.voyage.morning?.noise('goes in');
-    return true;
   }
 
   did() {

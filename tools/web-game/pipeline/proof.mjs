@@ -6,6 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { connect, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { laysRoom } from '../pages/lay.mjs';
 import { named, updaterOf } from './images.mjs';
 import { asks, commitOf, healthy, live, said, wait, web } from './lib.mjs';
 import { met, party } from './party.mjs';
@@ -144,6 +145,7 @@ const Quick = process.argv.includes('--quick'), steps = {
   async 'today\'s install by hand, and two players in it'() {
     docker('run', '-d', '--name', 'web-game-proof-store', '-p', `127.0.0.1:${store}:5000`, 'registry:2');
     cpSync(join(web, 'server'), old, { recursive: true, filter: (f) => !/node_modules|server\/live/.test(f) });
+    laysRoom(old);
     const site = join(folder, 'site');
     docker('create', '--name', 'web-game-proof-site', built.pages);
     docker('cp', 'web-game-proof-site:/site', site);

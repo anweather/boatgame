@@ -35,7 +35,7 @@ const up = (p) => p.evaluate(() => {
 });
 
 async function toldPart() {
-  const ann = await b.opens('', { name: 'ann', size: [640, 400], scale: 2 });
+  const ann = await b.opens('?minds=0', { name: 'ann', size: [640, 400], scale: 2 });
   await goes(ann);
   await up(ann);
   await wait(1800);
@@ -57,7 +57,7 @@ async function toldPart() {
     v.uses();
     v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
   });
-  const path = pathOf(ann), ben = await b.opens(path, { name: 'ben', phone: true, scale: 2 });
+  const path = pathOf(ann), ben = await b.opens(`${path}?minds=0`, { name: 'ben', phone: true, scale: 2 });
   holds('a friend comes aboard on a phone', await goes(ben, 'Benedict') && (await facts(ben)).on === 'raft');
   holds('the squall takes the mast', await until(ann, () => window.walk.voyage.morning.mastless, null, 45000) && await until(ben, () => window.walk.voyage.morning.mastless, null, 8000));
   await ben.waitForTimeout(1500);
@@ -80,6 +80,7 @@ async function toldPart() {
     const waves = setInterval(() => (v.morning.met ? clearInterval(waves) : v.morning.greets >= 0 && state.waves++), 900);
   });
   holds('they come ashore, wave, and somebody greets them', await until(ann, () => !!window.walk.voyage.morning.met, null, 15000) && await until(ben, () => !!window.walk.voyage.morning.met, null, 15000));
+  for (const p of [ann, ben]) await p.evaluate(() => (window.walk.voyage.mast.done = true));
   const asked = await Promise.all([ann, ben].map((p) => until(p, () => document.getElementById('ask').classList.contains('on'), null, 60000)));
   holds('the question is asked of both', asked.every(Boolean));
   holds('and says where the answer goes before it is sent', (await ben.evaluate(() => document.getElementById('ask-note').textContent)) === 'This goes to the person who makes the game. The game also counts how far people come, without a name.');

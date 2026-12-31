@@ -3210,6 +3210,13 @@ and the sailing word follows once in brackets.
   In the web game the **lamp line** (`tools/walk-sail/Rules/LampLine.cs`): a line over the shore of the town in the caps that one hauls down at its post and
   another hangs a dark lantern on; it lights as the line runs up, in the colours of both, and stays for whoever comes by the same link.
 
+**Mind**, its **moment**, its **door**, **tier** and **purse**; the **storyteller**
+: In the web game (#651, `tools/web-game/minds/`): what decides the next deed of one of the game's own people, and perhaps their line. The moment is all it is told, made by the game
+  from names it knows; it answers with one of the deeds that were dealt for that moment, or its answer is refused and the **rules** (the scripted mind) answer. The door is the one call behind which
+  a mind stands. Tiers: scripted (never asked), simple (when spoken to), crew (now and then too), main (with a plan over days). The purse is what may be spent on it. A **want** is a thing the
+  game can see happen and grant; whoever has been granted one wears a band in the player's colour. The storyteller sets a day's happenings, two people who want opposite things and one thing gone missing.
+  These deeds are what a person does, not the goals module's **deed**.
+
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and

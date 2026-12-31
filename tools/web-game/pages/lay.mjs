@@ -5,7 +5,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), web = resolve(here, '..'), root = resolve(web, '../..'), out = join(here, 'out'), onto = process.argv.indexOf('--on'), Name = onto > 0 ? process.argv[onto + 1] : 'pages/web-game', Branch = `refs/heads/${Name}`, Largest = 15e6;
-const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'hears.mjs', 'heard.mjs', 'room-server.mjs', 'server.mjs', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
+const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'hears.mjs', 'heard.mjs', 'room-server.mjs', 'server.mjs', 'minds.mjs', 'doors.mjs', 'purse.mjs', 'prices.json', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
+export const Minds = ['world.js', 'deeds.js', 'memory.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'places.json', 'standins.json', 'story.json'];
+
+export function laysRoom(to) {
+  for (const f of Server) cpSync(join(web, 'server', f), join(to, f));
+  for (const f of Minds) cpSync(join(web, 'minds', f), join(to, 'minds', f));
+}
 
 export function lay() {
   rmSync(out, { recursive: true, force: true });
@@ -18,7 +24,7 @@ export function lay() {
     }
     cpSync(join(web, from), join(out, to), { recursive: true });
   }
-  for (const f of Server) cpSync(join(web, 'server', f), join(out, 'server', f));
+  laysRoom(join(out, 'server'));
   cpSync(join(web, 'room/room.js'), join(out, 'server/room.js'));
   for (const f of ['run.mjs', 'README.md']) cpSync(join(here, f), join(out, f));
   const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => statSync(join(out, f)).isFile()), large = files.filter((f) => statSync(join(out, f)).size >= Largest);

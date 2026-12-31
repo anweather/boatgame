@@ -1,4 +1,4 @@
-// The web game on one port: the made site (site/) as nginx would serve it, and the room its friends meet in (server/), which keeps what players say and how far they come in the folder heard/ beside it (node server/heard.mjs heard prints it). Usage: node run.mjs [port, 8170] [--open (other devices on this network may come too; without it this machine alone)] [--deaf (nothing players say is kept)]. The first time it fetches the one package the room needs (npm ci in server/).
+// The web game on one port: the made site (site/) as nginx would serve it, and the room its friends meet in (server/), which keeps what players say and how far they come in the folder heard/ beside it (node server/heard.mjs heard prints it). Usage: node run.mjs [port, 8170] [--open (other devices on this network may come too; without it this machine alone)] [--deaf (nothing players say is kept)]. The people with minds go by rules; with ANTHROPIC_API_KEY in the surroundings a mind of Claude's stands behind them (MINDS_MONTH, MINDS_DAY: dollars at most, 50 and 4 if not said). The first time it fetches the two packages the room needs (npm ci in server/).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
@@ -20,16 +20,18 @@ function serves(request, response) {
 }
 
 const args = process.argv.slice(2), open = args.includes('--open'), asked = Number(args.find((a) => /^\d+$/.test(a)) ?? 8170);
-if (!existsSync(join(server, 'node_modules/ws'))) execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: server, stdio: 'inherit', shell: process.platform === 'win32' });
-const { RoomServer } = await import('./server/room-server.mjs'), { Hears, secretIn } = await import('./server/hears.mjs'), folder = args.includes('--deaf') ? '' : join(here, 'heard'), heard = folder ? new Hears(folder) : null, room = new RoomServer({ heard, secret: await secretIn(folder) });
+if (!['ws', '@anthropic-ai/sdk'].every((p) => existsSync(join(server, 'node_modules', p)))) execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: server, stdio: 'inherit', shell: process.platform === 'win32' });
+const { RoomServer } = await import('./server/room-server.mjs'), { Hears, secretIn } = await import('./server/hears.mjs'), { Minds } = await import('./server/minds.mjs'), { doorIn } = await import('./server/doors.mjs'), { Purse, limitsIn } = await import('./server/purse.mjs'), folder = args.includes('--deaf') ? '' : join(here, 'heard'), heard = folder ? new Hears(folder) : null, purse = new Purse({ limits: limitsIn(), folder: folder || null }), minds = new Minds({ door: await doorIn(), purse }), room = new RoomServer({ heard, secret: await secretIn(folder), minds, owner: process.env.MINDS_OWNER ?? '' });
+await purse.begins();
 await heard?.begins();
 room.http.removeAllListeners('request');
-room.http.on('request', (q, r) => (['/party', '/heard', '/healthz'].includes(q.url.split('?')[0]) ? room.asked(q, r) : serves(q, r)));
+room.http.on('request', (q, r) => (['/party', '/heard', '/healthz', '/minds'].includes(q.url.split('?')[0]) ? room.asked(q, r) : serves(q, r)));
 const port = await room.opens(asked, open ? '0.0.0.0' : '127.0.0.1');
 console.log(`http://127.0.0.1:${port}/`);
 if (open) for (const { address, family, internal } of Object.values(networkInterfaces()).flat()) if (family === 'IPv4' && !internal) console.log(`http://${address}:${port}/   (another device on this network)`);
 for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, async () => {
   await room.closes();
   await heard?.ends();
+  await purse.ends();
   process.exit(0);
 });

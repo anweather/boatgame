@@ -4,10 +4,10 @@ const second = 1000, minute = 60 * second, hour = 60 * minute;
 export const Limits = {
   seats: 8, held: minute, empty: hour, parties: 500, connections: 1000,
   message: 4096 + 256, presence: 4096, rooms: 6,
-  states: { most: 30, each: 30 }, bytes: { most: 80000, each: 40000 }, asks: { most: 12, each: 2 }, excess: { most: 300, each: 10 },
-  perAddress: { connections: 40, comes: { most: 60, each: 1 }, makes: { most: 20, each: 20 / 3600 }, tells: { most: 10, each: 10 / 3600 }, went: { most: 60, each: 0.1 } }, missCosts: 20, floodCosts: 20,
+  states: { most: 30, each: 30 }, bytes: { most: 80000, each: 40000 }, asks: { most: 12, each: 2 }, excess: { most: 300, each: 10 }, thoughts: { most: 8, each: 0.4 },
+  perAddress: { connections: 40, comes: { most: 60, each: 1 }, makes: { most: 20, each: 20 / 3600 }, tells: { most: 10, each: 10 / 3600 }, went: { most: 60, each: 0.1 }, misses: { most: 5, each: 1 / 60 } }, missCosts: 20, floodCosts: 20,
   hello: 5 * second, beat: 15 * second, quiet: 2 * second, silent: 4.5 * second, dead: 15 * second,
-  heard: 4096, told: { most: 100, each: 100 / 3600 }, went: { most: 600, each: 10 }, known: 64, sentOut: 32, kept: 10, keepsEach: 8 * second,
+  heard: 4096, told: { most: 100, each: 100 / 3600 }, went: { most: 600, each: 10 }, known: 64, sentOut: 32, kept: 10, keepsEach: 8 * second, done: 48, didEach: 0.4 * second,
   gathers: 30, waiting: 16 * 1024, drowned: 512 * 1024, look: 250,
 };
 
@@ -40,12 +40,12 @@ export class Addresses {
 
   of(address, now) {
     let a = this.all.get(address);
-    if (!a) this.all.set(address, (a = { open: 0, comes: new Bucket(this.limits.comes, now), makes: new Bucket(this.limits.makes, now), tells: new Bucket(this.limits.tells, now), went: new Bucket(this.limits.went, now) }));
+    if (!a) this.all.set(address, (a = { open: 0, comes: new Bucket(this.limits.comes, now), makes: new Bucket(this.limits.makes, now), tells: new Bucket(this.limits.tells, now), went: new Bucket(this.limits.went, now), misses: new Bucket(this.limits.misses, now), name: address }));
     return a;
   }
 
   forgets(now) {
-    for (const [k, a] of this.all) if (!a.open && ['comes', 'makes', 'tells', 'went'].every((b) => a[b].filled(now) >= a[b].most)) this.all.delete(k);
+    for (const [k, a] of this.all) if (!a.open && ['comes', 'makes', 'tells', 'went', 'misses'].every((b) => a[b].filled(now) >= a[b].most)) this.all.delete(k);
   }
 }
 

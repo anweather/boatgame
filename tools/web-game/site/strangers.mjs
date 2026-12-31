@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -17,8 +17,23 @@ if (/^[12]$/.test(args[1] ?? '')) {
   process.exit(0);
 }
 
+const alone = args.includes('--alone'), asked = new Map();
+async function mindsIn() {
+  if (!args.includes('--minds')) return null;
+  const [{ Minds }, { fromFolder }, { Purse }] = await Promise.all(['minds', 'doors', 'purse'].map((f) => import(`../server/${f}.mjs`))), minds = new Minds({ door: fromFolder(resolve(args[args.indexOf('--minds') + 1])), purse: new Purse({ limits: { party: 9, address: 99, day: 99 } }), within: 6e5, patient: 6e5 }), thinks = minds.thinks.bind(minds);
+  minds.thinks = async (p, who) => {
+    asked.set(who.party, null);
+    try {
+      return await thinks(p, who);
+    } finally {
+      asked.delete(who.party);
+    }
+  };
+  return minds;
+}
+
 const { served } = await import('./serve.mjs'), { RoomServer } = await import('../server/room-server.mjs'), { Hears } = await import('../server/hears.mjs'), { laid } = await import('../server/badline.mjs');
-const { chromium } = createRequire(import.meta.url)('playwright'), heard = new Hears(join(folder, 'heard')), room = new RoomServer({ heard }), port = await room.opens(0), road = await laid(port, { late: 40, more: 20 });
+const { chromium } = createRequire(import.meta.url)('playwright'), heard = new Hears(join(folder, 'heard')), room = new RoomServer({ heard, minds: await mindsIn() }), port = await room.opens(0), road = await laid(port, { late: 40, more: 20 });
 await heard.begins();
 const site = await served(args.includes('--site') ? resolve(args[args.indexOf('--site') + 1]) : undefined, 0, undefined, port, road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
@@ -98,7 +113,16 @@ class Phone {
     this.owes = this.todo.length * Step + Math.max(Step, Math.min(Most, Number(deed.ms) || 300));
   }
 
+  async waits() {
+    const code = /\/p\/(\w{6})/.exec(this.page.url())?.[1];
+    if (!asked.has(code)) return;
+    if (asked.get(code) === null) asked.set(code, this.played);
+    while (asked.has(code) && this.played - asked.get(code) >= 1000) await wait(100);
+    await wait(120);
+  }
+
   async step(seen = this.owes <= 2 * Step) {
+    await this.waits();
     const at = (what) => process.env.TRACE && console.log(this.name, this.played, what);
     at('todo');
     await this.todo.shift()?.();
@@ -135,14 +159,14 @@ class Phone {
       m.done = true;
       m.met = { v: null, t: 60 };
     });
-    if (first ? !two.page || !(await two.page.evaluate(inside)) : !one.stood) return;
+    if (!alone && (first ? !two.page || !(await two.page.evaluate(inside)) : !one.stood)) return;
     const steps = async (n) => {
-      for (let i = 0; i < n; i++) await Promise.all([this.step(false), first ? null : one.step(false)]);
+      for (let i = 0; i < n; i++) await Promise.all([this.step(false), first || alone ? null : one.step(false)]);
     };
-    for (let i = 0; !first && i < 40 && !(await this.page.evaluate(() => window.walk.voyage.touched || window.walk.voyage.fleet.size)); i++) await steps(4), await wait(100);
+    for (let i = 0; !first && !alone && i < 40 && !(await this.page.evaluate(() => window.walk.voyage.touched || window.walk.voyage.fleet.size)); i++) await steps(4), await wait(100);
     await this.page.evaluate((first) => {
       const { voyage: v } = window.walk, { crossing: { home: { dockHead: h, seaWay: s } } } = v;
-      if (!first && !v.touched) v.goesWith([...v.fleet.keys()][0]);
+      if (!first && !v.touched && v.fleet.size) v.goesWith([...v.fleet.keys()][0]);
       v.worker.postMessage({ noSquall: true });
       v.words.length = 0;
       v.worker.postMessage({ leg: 1, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] });
@@ -150,14 +174,15 @@ class Phone {
       v.climb = null;
     }, first);
     for (let i = 0; i < 60 && (await this.page.evaluate(() => window.walk.key !== 'home-village' || !window.walk.life || !window.walk.voyage.posts)); i++) await steps(10), await wait(200);
-    await this.page.evaluate((first) => {
+    await this.page.evaluate(([first, alone]) => {
+      if (alone) sessionStorage.setItem('asked', '1');
       const { voyage: v, state } = window.walk, [x, z] = v.frame.here(...v.crossing.home.dockHead), { body } = v.here;
       body.set(x - 3, undefined, z + (first ? 0.5 : -0.6));
       v.leaves([...body.at]);
       v.moors();
-      v.mast.done = true;
-      Object.assign(state, { high: body.at[1], yaw: Math.PI / 2, pitch: 0, climb: null });
-    }, first);
+      v.mast.done = !alone;
+      Object.assign(state, { high: body.at[1], yaw: alone ? -1.7 : Math.PI / 2, pitch: 0, climb: null });
+    }, [first, alone]);
     this.stood = true;
     await steps(4);
     await this.step(true);
@@ -185,7 +210,7 @@ class Phone {
     await this.sees();
     const is = await this.page.evaluate(() => {
       const w = window.walk, v = w?.voyage, on = (id) => document.getElementById(id)?.classList.contains('on');
-      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, down: v?.sailDown, oar: v?.row ? Math.round(v.row[16]) : null, off: v?.row && v.pose ? Math.round((((Math.atan2(v.crossing.home.dockHead[0] - v.row[0], v.crossing.home.dockHead[1] - v.row[2]) - Math.atan2(...v.frame.wayOut(Math.sin(v.pose.yaw), Math.cos(v.pose.yaw))) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 57.3) : null, far: v?.row ? Math.round(v.dockFar) : null, squall: v?.trip ? Math.round(v.trip[1]) : null, thing: v?.drift?.of(v.me)?.is ?? null, points: v?.pointed?.n ?? 0, waves: w?.state?.waves, mast: v?.mast ? [v.mast.end, v.mast.laid.length] : null, lamp: v?.thing?.hung ? [v.thing.has, v.thing.hauls, v.thing.hung.length] : null, caps: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('cap-landing').map((x, i) => x - v.row[i * 2]))) : null, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
+      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, down: v?.sailDown, oar: v?.row ? Math.round(v.row[16]) : null, off: v?.row && v.pose ? Math.round((((Math.atan2(v.crossing.home.dockHead[0] - v.row[0], v.crossing.home.dockHead[1] - v.row[2]) - Math.atan2(...v.frame.wayOut(Math.sin(v.pose.yaw), Math.cos(v.pose.yaw))) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 57.3) : null, far: v?.row ? Math.round(v.dockFar) : null, squall: v?.trip ? Math.round(v.trip[1]) : null, thing: v?.drift?.of(v.me)?.is ?? null, minds: v?.minds ? { with: v.minds.meets?.id ?? null, log: v.minds.log.splice(0), rows: v.minds.own.rows.map((r) => r.slice(1, 4).join(' ')), rar: v.minds.hand ? [v.minds.hand.on, v.minds.hand.comes, v.minds.hand.job?.does ?? null] : null } : null, points: v?.pointed?.n ?? 0, waves: w?.state?.waves, mast: v?.mast ? [v.mast.end, v.mast.laid.length] : null, lamp: v?.thing?.hung ? [v.thing.has, v.thing.hauls, v.thing.hung.length] : null, caps: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('cap-landing').map((x, i) => x - v.row[i * 2]))) : null, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
     }).catch(() => null);
     appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: this.name, n: this.n, played: this.played / 1000, deed: this.deed, is, errors: this.errors.splice(0) })}\n`);
     this.busy = false;
@@ -195,6 +220,7 @@ class Phone {
 
 const one = new Phone('1'), two = new Phone('2'), phones = [one, two], end = Date.now() + 120 * 60e3;
 await one.opens(`${site.at}${oar}`);
+if (alone) await two.opens(`${site.at}${oar}`);
 console.log('open');
 while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
   if (!two.page) {
@@ -217,12 +243,24 @@ while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
     }
   }
   const here = phones.filter((p) => p.page && !p.left);
+  if (alone && phones.every((p) => p.left)) break;
+  if (alone) {
+    for (const p of here) if (p.busy && !p.goes) p.goes = (async () => {
+      let trouble = '';
+      while (p.owes > 0) await p.step().catch((e) => ((p.owes = 0), (trouble = e.message.slice(0, 200))));
+      await p.answers(trouble);
+      p.goes = null;
+    })().catch((e) => console.log(p.name, e.message));
+    await wait(40);
+    continue;
+  }
   if (here.length && here.every((p) => p.busy)) {
     const wrong = await Promise.all(here.map((p) => p.step().then(() => '', (e) => ((p.owes = 0), e.message.slice(0, 200)))));
     for (const [i, p] of here.entries()) if (p.owes <= 0) await p.answers(wrong[i]);
   } else await wait(40);
   for (const p of phones) if (existsSync(join(p.own, 'left'))) p.left = true;
 }
+if (args.includes('--minds')) writeFileSync(join(resolve(args[args.indexOf('--minds') + 1]), 'over'), '');
 await browser.close();
 site.close();
 road.close();

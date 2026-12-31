@@ -7,7 +7,8 @@ import { fast, lacks, Lacks, measures } from './fast.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
-const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const Unpeopled = /[?&]minds=0/.test(location.search);
+const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null };
 const Ended = { full: 'This party is full: eight can be in it.', gone: 'That party is over. Begin one of your own.', refused: 'This link leads to nobody. Ask for it again, or begin one of your own.', shut: 'This link is shut. You can begin a party of your own.', out: 'You were put out of this party. You can begin one of your own.' };
 
@@ -300,7 +301,18 @@ async function begins() {
   }
 }
 
+function peopled() {
+  const { voyage } = window.walk;
+  if (one.peopled?.voyage === voyage) return;
+  one.peopled?.gone();
+  one.peopled = null;
+  if (!voyage?.here || Unpeopled) return;
+  if (one.Minds) one.peopled = voyage.minds = new one.Minds(voyage);
+  else one.mindsCome ??= import('./minds.js').then((m) => (one.Minds = m.Minds)).catch(() => (one.mindsCome = null));
+}
+
 function says() {
+  if (one.inside) peopled();
   if (!one.inside || !window.walk.state.walking || (performance.now() - one.saidAt < 1500 && one.saidOf === whereOf(window.walk.key, window.walk.voyage?.on))) return;
   const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
   if (at !== 'beach') stored(localStorage, 'been', '1');
@@ -437,6 +449,7 @@ function asks(now = false) {
   const mast = window.walk.voyage?.mast, since = (performance.now() - one.village) / 1000;
   if (!now && mast && ((since < AtLast ? mast.busy : mast.held) || (!mast.done && since < MastFor))) return;
   if (!now && performance.now() - one.village < AsksAfter * 1000 && !window.walk.voyage?.morning?.done) return;
+  if (!now && window.walk.voyage?.minds && (window.walk.voyage.minds.busy || since < MindsFor)) return;
   if (!now && (stored(sessionStorage, 'asked') || $('party').classList.contains('on') || $('naming').classList.contains('on'))) return;
   one.asked = true;
   if (!now) one.went?.reaches('asked');
