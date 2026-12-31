@@ -53,7 +53,8 @@ public static class Program
 #endif
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "island" && args[k] != "island").ToArray();
+        stands = args.Contains("stands");
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "stands" && a != "island" && args[k] != "island").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -73,6 +74,9 @@ public static class Program
             foreach (var step in RaisingStep.ByMake) step.Make(island);
             stood.Add((name, island));
             Said(name + $" made, {island.n} across");
+            if (!stands) return;
+            VoyageHeld.HandedOver(island);
+            Said(name + " once it stands");
         }
         if (args.Contains("voyage"))
         {
@@ -198,6 +202,7 @@ public static class Program
     }
 
     static int deep = 1;
+    static bool stands;
 
     static void Meshes(string name, RaisedIsland island)
     {
@@ -245,6 +250,7 @@ public static class Program
             foreach (var t in a.GetTypes().Where(t => !t.ContainsGenericParameters))
                 foreach (var f in t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(f => !f.IsLiteral && !f.FieldType.IsPrimitive && !f.IsDefined(typeof(ThreadStaticAttribute), false)))
                     Weighed(t.FullName + "." + f.Name, f.GetValue(null));
+        if (stands) return;
         foreach (var (name, island) in stood) Meshes(name, island);
     }
 }
