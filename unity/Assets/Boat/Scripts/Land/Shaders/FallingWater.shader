@@ -53,6 +53,7 @@ Shader "Boat/Falling Water"
                 float3 world = TransformObjectToWorld(v.positionOS.xyz), run = v.run;
                 o.along = v.along;
                 o.own = v.own;
+                o.own.y = FallingLeft(v.own.y);
             #if defined(_MIST)
                 world = FallingPuffed(world, run, o.along, o.own);
             #elif defined(_POOL)

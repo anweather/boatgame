@@ -164,6 +164,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void DeepBellPulled() => DeepBellPulledRpc();
     public void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with) => TownDidRpc(town, what, stamp, at, with);
     public void PlaceText(string key, string text) => PlaceTextRpc(key, text);
+    public void DamText(string text) => DamTextRpc(text);
+    public void DamHand(int way) => DamHandRpc(way);
     public void BridgesText(string text) => BridgesTextRpc(text);
     public void BridgeHand(int gate, int hands) => BridgeHandRpc(gate, hands);
     public void SeaLionText(string text) => SeaLionTextRpc(text);
@@ -342,6 +344,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
+
+    [Rpc(SendTo.NotServer)]
+    public void DamTextRpc(string text) => Shared.Dam.told?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void DamHandRpc(int way, RpcParams rpc = default) => Shared.Dam.asked?.Invoke((int)rpc.Receive.SenderClientId, way);
 
     [Rpc(SendTo.NotServer)]
     public void BridgesTextRpc(string text) => Shared.Bridges.told?.Invoke(text);

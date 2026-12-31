@@ -27,7 +27,7 @@ public sealed class KindsApart
 
     static readonly Dictionary<(int, NewKinds, float), KindsApart> made = new();
 
-    public static NewKinds Asked { get; } = (HillSwitch.On ? NewKinds.Hills : 0) | (SpireSwitch.On ? NewKinds.Spires : 0) | (StemSwitch.On ? NewKinds.Stems : 0) | (CutSwitch.On ? NewKinds.Cuts : 0) | (PoolSwitch.On ? NewKinds.Pools : 0) | (CastleIsleSwitch.On ? NewKinds.Castle : 0);
+    public static NewKinds Asked { get; } = (HillSwitch.On ? NewKinds.Hills : 0) | (SpireSwitch.On ? NewKinds.Spires : 0) | (StemSwitch.On ? NewKinds.Stems : 0) | (CutSwitch.On ? NewKinds.Cuts : 0) | (PoolSwitch.On ? NewKinds.Pools : 0) | (CastleIsleSwitch.On ? NewKinds.Castle : 0) | (DamSwitch.On ? NewKinds.Dam : 0);
 
     public static HillLine[] HillLines => HillSwitch.IsNear
         ? Array.ConvertAll(SleepingHillPlace.All, l => l.key == SleepingHillPlace.TheCitys ? SleepingHillPlace.NearHome : l)
@@ -123,7 +123,7 @@ public sealed class KindsApart
 
     void Dam()
     {
-        if (SpirePlaces.Free(DamPlaces.Asked(world), placed, sites, kept, at => World.Distance(at, World.HomeCentre) >= SightOfHome && stood.TrueForAll(s => World.Distance(at, s) >= DamPlaces.Apart)) is not { } at) return;
+        if (DamPlaces.Of(world, placed, sites, kept, stood) is not { } at) return;
         dam = at;
         Stands(at);
     }

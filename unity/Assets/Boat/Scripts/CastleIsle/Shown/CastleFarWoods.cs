@@ -17,13 +17,15 @@ public static class CastleFarWoods
         _ => null,
     };
 
-    public static FarRock With(FarRock castle, CastleIsleWoods woods)
+    public static FarRock With(FarRock castle, CastleIsleWoods woods) => With(castle, woods.all);
+
+    public static FarRock With(FarRock castle, IEnumerable<CastleIsleWoods.Stand> woods)
     {
         var at = new List<Vector3>(castle.at);
         var ways = new List<Vector3>(castle.ways);
         var colours = new List<Color>(castle.colours);
         var tris = new List<int>(castle.tris);
-        foreach (var s in woods.all)
+        foreach (var s in woods)
         {
             if (s.when == CastleIsleWoods.Before || Of(s.tree) is not { } c) continue;
             float high = CastlePlants.High(s.tree) * s.size, wide = CastlePlants.Wide(s.tree) * s.size * 0.5f * Wider, bright = 1f + 0.18f * s.tone;

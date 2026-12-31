@@ -11,7 +11,7 @@ public static class CliffsKept
     public static string RockOf(string biome) => biome switch
     {
         "downs" => "chalk",
-        "thorn" => "sandstone",
+        "thorn" or "dam" => "sandstone",
         "organ" => WallSets.Columns,
         "pines" => "granite",
         _ => "basalt",
@@ -20,7 +20,7 @@ public static class CliffsKept
     public static LayerPage PageOf(string biome) => biome switch
     {
         "downs" => LayerPage.ChalkWithFlints,
-        "thorn" or "birdmount" or "rust" => LayerPage.SandstoneLedges,
+        "thorn" or "birdmount" or "rust" or "dam" => LayerPage.SandstoneLedges,
         "pines" => LayerPage.JointedGranite,
         "organ" => LayerPage.OrganPipes,
         "geode" => LayerPage.GeodeCrust,

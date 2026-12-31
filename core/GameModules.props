@@ -91,6 +91,7 @@
     <GameModuleFile Include="$(Game)Faces/BridgesSaid.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/CavesHere.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/ClimbLine.cs"                                   Module="faces" />
+    <GameModuleFile Include="$(Game)Faces/DamSaid.cs"                                     Module="faces" />
     <GameModuleFile Include="$(Game)Faces/FacesNear.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/Frights.cs"                                     Module="faces" />
     <GameModuleFile Include="$(Game)Faces/GreatBacks.cs"                                  Module="faces" />
@@ -98,6 +99,7 @@
     <GameModuleFile Include="$(Game)Faces/HeardHere.cs"                                   Module="faces" />
     <GameModuleFile Include="$(Game)Faces/HillSwitch.cs"                                  Module="faces" />
     <GameModuleFile Include="$(Game)Faces/Hums.cs"                                        Module="faces" />
+    <GameModuleFile Include="$(Game)Faces/InlandWater.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/IslandsSent.cs"                                 Module="faces" />
     <GameModuleFile Include="$(Game)Faces/KeepSoon.cs"                                    Module="faces" />
     <GameModuleFile Include="$(Game)Faces/KeptText.cs"                                    Module="faces" />
@@ -1794,6 +1796,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/PeakPitches.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/WayUpAir.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Dam/DamPlaces.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Dam/DamSwitch.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurSwitch.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EarthRuns.cs"                             Module="islandmaker" />
@@ -2001,6 +2004,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/CutIsles/IChasm.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutIslesHanded.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CutWinds.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/DamStandsIn.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/DoorFallWater.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/EveningDoorHanded.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/GorgesAnswered.cs"                        Module="islandmaker" />
@@ -2177,18 +2181,23 @@
     <GameModuleFile Include="$(Game)DamIsle/DamBelow.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamBoats.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamBody.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamCover.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamCrags.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamDrowned.cs"                                Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamFaces.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamGatehouse.cs"                              Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamIsle.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamKept.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamLand.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamNoise.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamOverflow.cs"                               Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamSheets.cs"                                 Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamSite.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamSpill.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamWall.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamWater.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamWay.cs"                                    Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamWheel.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamWoods.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFarWoods.cs"                   Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFirm.cs"                       Module="castleshown" />
@@ -3530,6 +3539,7 @@
     <GameModuleFile Include="$(Game)Sound/CaveWays.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/CliffRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/ClipsRound.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/DamRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeepRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
@@ -3657,6 +3667,13 @@
     <GameModuleFile Include="$(Game)Between/Shown/Plain/OneMind.cs"                       Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/ThrowingPlace.cs"                 Module="betweenshown" />
     <GameModuleFile Include="$(Game)Between/Shown/Plain/WhatItDoes.cs"                    Module="betweenshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamFalls.cs"                            Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamGround.cs"                           Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamHorn.cs"                             Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamIsleFar.cs"                          Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamIsleGround.cs"                       Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamIslesHanded.cs"                      Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamSpared.cs"                           Module="damshown" />
     <GameModuleFile Include="$(Game)Crossing/AfloatHeard.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/BetweenShapes.cs"                            Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/GoesByItself.cs"                             Module="crossing" />

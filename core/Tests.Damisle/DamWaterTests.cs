@@ -5,6 +5,7 @@ using UnityEngine;
 
 public class DamWaterTests
 {
+    const float Day = 1200f;
     static DamIsle isle;
 
     [OneTimeSetUp]
@@ -52,20 +53,20 @@ public class DamWaterTests
     }
 
     [Test]
-    public void TheStreetComesUpInMinutesAndGoesUnderAgainInAnHour()
+    public void TheStreetIsDryInSixToEightMinutesAndTheLakeFullAgainWithinADay()
     {
         var w = Fresh();
         w.opened = 1f;
         float roofs = Until(w, () => w.level < 28.6f, 2000f), street = Until(w, () => w.level < 24.6f, 2000f) + roofs;
         TestContext.Out?.WriteLine($"roofs dry after {roofs / 60f:0.0} min, the street after {street / 60f:0.0}");
         Assert.That(roofs, Is.InRange(60f, 300f));
-        Assert.That(street, Is.InRange(360f, 960f));
+        Assert.That(street, Is.InRange(360f, 480f));
         Runs(w, 900f);
         Assert.That(w.level, Is.InRange(DamWater.KeepsUp - 0.1f, DamWater.KeepsUp + 0.4f), "it stays where the mouths can take no more than the spring brings");
         w.opened = 0f;
-        float back = Until(w, () => w.level > DamWater.Full() - 0.15f, 9000f);
-        TestContext.Out?.WriteLine($"full again after {back / 60f:0} min");
-        Assert.That(back, Is.InRange(2400f, 6600f));
+        float back = Until(w, () => w.level > DamWater.Full() - 0.05f, 9000f);
+        TestContext.Out?.WriteLine($"full again after {back / 60f:0.0} min");
+        Assert.That(back, Is.InRange(600f, Day));
     }
 
     [Test]

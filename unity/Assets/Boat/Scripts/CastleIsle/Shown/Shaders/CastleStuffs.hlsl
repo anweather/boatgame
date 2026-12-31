@@ -77,9 +77,55 @@ float3 CastleBlossom(float2 p, float3 ground, float3 ink) {
   float in1 = CastleStep(petal + 0.015, petal - 0.015, r) * CastleStep(0.055, 0.075, r) * CastleStep(0.0, 0.03, abs(sin(a * 2.5)) * r - 0.004), ring = CastleStep(0.015, 0.0, abs(r - 0.47) - 0.018);
   return lerp(ground, ink, max(in1, ring));
 }
+#if defined(DAM_STONE)
+float _DamLevel;
+
+float DamBand(float y, float at, float thick, float2 along)
+{
+  float edge = y - at + 0.9 * (CastleNoise(along) - 0.5) + 0.25 * (CastleNoise(along * 4.3 + 9.0) - 0.5);
+  return CastleStep(thick, 0.0, abs(edge));
+}
+
+void DamStone(float2 uv, float far, inout float3 c, inout float3 n, inout float shine, float3 p)
+{
+  float close = saturate(1.0 - far / 34.0), nearer = saturate(1.0 - far / 9.0), around = p.x + p.z * 0.35, wet = saturate((c.g / max(c.r, 1e-3) - 0.98) * 7.0);
+  float2 wall = float2(around, p.y), hung = float2(around * 1.3, p.y * 0.075), thin = float2(around * 4.7, p.y * 0.16);
+  float big = CastleCloudy(uv * 0.55 + 3.0), mid = CastleCloudy(uv * 2.1 + 17.0), grain = CastleNoise(uv * 31.0) * 0.6 + CastleNoise(uv * 77.0) * 0.4;
+  c *= 0.74 + 0.36 * big + 0.24 * mid;
+  c *= lerp(1.0, 0.74 + 0.52 * grain, close);
+  float pits = CastleStep(0.70, 0.84, CastleNoise(uv * 9.0 + 5.0)) * CastleStep(0.45, 0.65, CastleNoise(uv * 2.3));
+  c *= 1.0 - 0.42 * pits * close;
+  float white = 0.0, dark = 0.0;
+  for (int k = 0; k < 4; k++)
+  {
+    float at = 8.5 + 6.1 * float(k) + 2.4 * CastleGrain(float2(float(k), 7.0)), much = CastleStep(0.30, 0.62, CastleCloudy(float2(around * 0.09 + float(k) * 5.0, float(k))));
+    white = max(white, much * DamBand(p.y, at, 1.15, float2(around * 0.22, float(k) * 3.0)));
+    dark = max(dark, much * DamBand(p.y, at - 1.7, 1.5, float2(around * 0.17, float(k) * 7.0)));
+  }
+  float runs = CastleStep(0.52, 0.74, CastleCloudy(hung + 21.0)) * 0.7 + CastleStep(0.56, 0.80, CastleNoise(thin + 3.0)) * 0.45;
+  c = lerp(c, float3(0.42, 0.40, 0.34) * (0.7 + 0.5 * mid), saturate(white * (0.35 + 0.65 * mid)) * 0.55);
+  c *= lerp(float3(1.0, 1.0, 1.0), float3(0.52, 0.47, 0.42), saturate(dark * 0.55 + runs * 0.75) * 0.85);
+  c = lerp(c, c * float3(1.22, 0.92, 0.62), CastleStep(0.58, 0.80, CastleCloudy(wall * float2(0.33, 0.12) + 50.0)) * 0.6);
+  float grown = CastleStep(0.46, 0.70, CastleCloudy(uv * 1.1 + 40.0) + 0.45 * wet + 0.25 * n.y - 0.18);
+  c = lerp(c, lerp(float3(0.050, 0.066, 0.024), float3(0.115, 0.128, 0.048), mid) * (0.6 + 0.8 * grain), grown * saturate(wet * 1.3 + 0.55 * saturate(n.y) + 0.10));
+  float crust = CastleStep(0.62, 0.76, CastleNoise(uv * 5.1 + 2.0 * CastleNoise(uv * 1.7)) * 0.75 + 0.25 * grain) * (1.0 - wet);
+  c = lerp(c, float3(0.40, 0.405, 0.35) * (0.75 + 0.4 * grain), crust * 0.42 * close);
+  shine = 0.55 * wet;
+  float2 q = uv * 5.0, q2 = uv * 17.0;
+  n = CastleBumped(n, p, uv, (float2(CastleNoise(q) - CastleNoise(q + float2(0.35, 0.0)), CastleNoise(q) - CastleNoise(q + float2(0.0, 0.35))) * 1.3 +
+    float2(CastleNoise(q2) - CastleNoise(q2 + float2(0.4, 0.0)), CastleNoise(q2) - CastleNoise(q2 + float2(0.0, 0.4))) * 0.7 * nearer) * close);
+}
+#endif
+
 void CastleStuffed(int s, float2 uv, float far, inout float3 c, inout float3 n, inout float shine, inout float3 gives, inout float open, float3 p)
 {
   float close = clamp(1.0 - far / 40.0, 0.0, 1.0), nearer = clamp(1.0 - far / 14.0, 0.0, 1.0);
+#if defined(DAM_STONE)
+  if (s == 23) {
+    DamStone(uv, far, c, n, shine, p);
+    return;
+  }
+#endif
   if (s == 0) {
     c *= 0.88 + 0.14 * CastleCloudy(uv * float2(0.7, 0.35)) + 0.07 * close * (CastleNoise(uv * 21.0) - 0.5);
     float run1 = CastleStep(0.50, 0.78, CastleCloudy(float2(uv.x * 2.7, uv.y * 0.20) + 5.0)), thin = CastleStep(0.62, 0.9, CastleNoise(float2(uv.x * 9.0, uv.y * 0.35) + 31.0));

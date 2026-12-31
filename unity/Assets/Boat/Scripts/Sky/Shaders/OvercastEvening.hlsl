@@ -13,7 +13,8 @@ static const float EveningBarTill = 0.012, EveningDeckFrom = 0.055, EveningDeckF
 static const float EveningHolesTill = 0.6, EveningHolesShut = 0.8, EveningHolesLeft = 0.08, EveningEvenTone = 0.8, EveningHeldFrom = 0.75, EveningHeldWhole = 0.95,
     EveningEdgeHeld = 10.0, EveningFormHeld = 30.0, EveningFormShut = 1.2, EveningEdgeToward = 0.7;
 static const float EveningRoseFrom = 0.26, EveningRoseWhole = 0.02, EveningRoseLeaves = -0.03, EveningRoseGone = -0.1, EveningRoseLit = 0.4, EveningRoseFalls = 4.5;
-static const float EveningRollsWide = 14000.0, EveningRollsNarrow = 5200.0, EveningThinsFrom = 0.15, EveningThinsWhole = 0.5, EveningRollDark = 0.8, EveningRollPale = 1.25, EveningQuiet = 1.25, EveningDusk = 0.55;
+static const float EveningRollsWide = 14000.0, EveningRollsNarrow = 5200.0, EveningThinsFrom = 0.15, EveningThinsWhole = 0.5,
+    EveningRollDark = 0.8, EveningRollPale = 1.25, EveningQuiet = 1.25, EveningDusk = 0.55;
 static const float3 EveningPale = float3(0.15, 0.19, 0.24);
 static const float3 EveningSlate = float3(0.9, 0.93, 1.14), EveningRose = float3(1.0, 0.4, 0.42);
 
@@ -30,9 +31,12 @@ float4 OvercastAtEvening(float4 clouds, float3 d, float3 sun, out float quiet, o
     float bright = dot(_HorizonColor, Luminance709), lit = bright * EveningLit, form = dot(clouds.rgb, Luminance709);
     float setting = smoothstep(EveningRoseFrom, EveningRoseWhole, sun.y) * smoothstep(EveningRoseGone, EveningRoseLeaves, sun.y), toward = GlowToward(d, sun);
     float2 over = _WorldSpaceCameraPos.xz + d.xz / level * away + _CloudWind.xz + _CloudBy.xz;
-    float rolls = Noise2Lod(over / EveningRollsWide, 0.37, SheetLod(_CloudBase, d, EveningRollsWide / 64.0)) * 0.6 + Noise2Lod(over / EveningRollsNarrow, 0.71, SheetLod(_CloudBase, d, EveningRollsNarrow / 64.0)) * 0.4;
+    float rolls = Noise2Lod(over / EveningRollsWide, 0.37, SheetLod(_CloudBase, d, EveningRollsWide / 64.0)) * 0.6
+        + Noise2Lod(over / EveningRollsNarrow, 0.71, SheetLod(_CloudBase, d, EveningRollsNarrow / 64.0)) * 0.4;
     float thins = smoothstep(EveningThinsFrom, EveningThinsWhole, rolls);
-    float3 deck = EveningSlate * lit * lerp(1.1, EveningOverhead, saturate(d.y * 1.4)) + EveningRose * (bright * EveningRoseLit * setting * toward * toward * toward * exp(-EveningRoseFalls * d.y) * thins * thins) + DuskGrey * (EveningDusk * _Afterglow.x);
+    float3 deck = EveningSlate * lit * lerp(1.1, EveningOverhead, saturate(d.y * 1.4))
+        + EveningRose * (bright * EveningRoseLit * setting * toward * toward * toward * exp(-EveningRoseFalls * d.y) * thins * thins)
+        + DuskGrey * (EveningDusk * _Afterglow.x);
     float facing = toward * toward * toward * toward, held = smoothstep(EveningHeldFrom, EveningHeldWhole, whole) * (1.0 - EveningEdgeToward * facing);
     float shut = smoothstep(EveningHolesTill, EveningHolesShut, _SkyHere.z), covered = 1.0 - clouds.a, own = form / max(covered, 1e-3) / lit;
     float relief = own / (1.0 + own * own * lerp(EveningFormHeld, EveningFormShut, shut) * held);

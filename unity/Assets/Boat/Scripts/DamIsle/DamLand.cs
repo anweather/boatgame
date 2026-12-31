@@ -79,11 +79,17 @@ public sealed class DamLand
         return h + Thick * (to - f) * much * Mathf.Clamp01(broken * 2.4f - 0.35f);
     }
 
-    public static float Bare(Vector2 p)
+    public static float Inland(Vector2 p)
     {
         var from = p - new Vector2(0f, -5f);
         float round = Mathf.Atan2(from.x, from.y), turn = DamNoise.Of(3f + 2.2f * Mathf.Cos(round), 3f + 2.2f * Mathf.Sin(round), 1), turn2 = DamNoise.Of(9f + 5f * Mathf.Cos(round), 9f + 5f * Mathf.Sin(round), 2);
-        float inland = 236f + 46f * turn + 16f * turn2 + 10f * (DamNoise.Heaped(p, 34f, 5) - 0.5f) - from.magnitude, b = Lake(p), off = (b - 1f) * 80f;
+        return 236f + 46f * turn + 16f * turn2 + 10f * (DamNoise.Heaped(p, 34f, 5) - 0.5f) - from.magnitude;
+    }
+
+    public static float Bare(Vector2 p)
+    {
+        var from = p - new Vector2(0f, -5f);
+        float round = Mathf.Atan2(from.x, from.y), turn2 = DamNoise.Of(9f + 5f * Mathf.Cos(round), 9f + 5f * Mathf.Sin(round), 2), inland = Inland(p), b = Lake(p), off = (b - 1f) * 80f;
         float cliff = 5f + 25f * DamNoise.Of(20f + 3f * Mathf.Cos(round), 20f + 3f * Mathf.Sin(round), 6), outer = inland < 0f ? Mathf.Max(-22f, inland * 0.24f) : cliff * Step(0f, 9f, inland) + inland * 0.92f;
         float west = Step(-10f, -60f, p.x), slope = Mathf.Lerp(0.72f, 1.9f, west), inner = off < 0f ? 30f - 5.2f * Step(0f, -16f, off) - 13f * Step(-14f, -70f, off) : 30f + 3.4f * Step(0f, 7f, off) + Mathf.Max(0f, off - 5f) * slope;
         float cap = 70f + 58f * turn2 + 22f * (DamNoise.Heaped(p, 90f, 7) - 0.5f), h = Soft(Soft(inner, outer, 14f), cap, 20f);
