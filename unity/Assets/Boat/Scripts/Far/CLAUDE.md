@@ -23,8 +23,7 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   A far crown is as wide and as deep as its tree's leaves (`PlantedCrowns.Spread`, held to the plants by `IslandPlantShapesLeafedTests`), round but for pine, birch and alder.
   **A far tree is its near one (643):** its leaves in two or three heaps where the plant's own are (`LandPlan/PlantedHeaps.cs`, written by the ashore bench: `ashorelaid.dll far-heaps
   <file>`, held by `IslandPlantShapesLeafedTests`), light coming through them, its own bark; none where the broken rock has no ground for it, on a site or a way. An island about to be
-  raised (within 5 km) has its broken cliffs' own heights and stone in its far shape (`Land/RockAfar`, asked once an island by `RockAsked`; what it finds of the rock is lent to the
-  raising) and its great boulders (`LandPlan/BouldersAfar`). Prove it by `far-near.mjs --as-played`, `ashorelaid.dll far-woods` and `core/Tests.Integration.Islands/FarWoodsMatchTests`.
+  raised (within 5 km) has its broken cliffs' own heights and stone in its far shape (`Land/RockAfar`, asked once an island by `RockAsked`) and its great boulders (`LandPlan/BouldersAfar`). Prove it by `far-near.mjs --as-played`, `ashorelaid.dll far-woods` and `core/Tests.Integration.Islands/FarWoodsMatchTests`.
   Where the island itself comes inside its hand-over, its far shape goes out over it in 1.5 s (`FarGrown.Lingers`), at once where nobody looks.
 - **Sights (#1672, `-far-sights`, off):** the smoke of a village, a city or a smoking cone, where and as tall as the island
   maker's `LandSigns` says (handed over as `FarSmoke`), and the birds over a bird mountain: `FarSights`' specks (on

@@ -50,6 +50,18 @@ public static class FarWoodsSaid
                 Console.WriteLine($"{name}\t{what}\t{crowns.Count}\t{near.Count}\t{Matched(crowns, near)}\t{shape.tris.Length / 3}\t{shape.Packed().verts.Length}\t{laid:0.0}\t{stones:0.0}\t{made:0.0}");
                 if (where) foreach (var c in crowns) Console.WriteLine($"  {c.at.x:0.0} {c.at.y:0.0} {c.foot:0.0} {near.Any(p => (p - c.at).magnitude < 3f)}");
             }
+            double looked = Enumerable.Range(0, Rounds).Min(_ =>
+            {
+                var early = MadeIslands.CoarseOf(placed, source.SettledOf(seed, placed).shape);
+                early.rockAfar = new RockAsked();
+                var clock = Stopwatch.StartNew();
+                CliffsHanded.LookedAtFromAfar(early, seed);
+                return clock.Elapsed.TotalMilliseconds;
+            });
+            var making = Stopwatch.StartNew();
+            var stood = new RaisedIsland(source.WholeOf(seed, placed), seed);
+            foreach (var step in RaisingStep.ByMake) step.Make(stood);
+            Console.WriteLine($"{name}\tits broken rock looked at from afar, once: {looked:0} ms; the island itself made: {making.Elapsed.TotalMilliseconds:0} ms");
         }
     }
 

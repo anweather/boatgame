@@ -6,6 +6,7 @@ public sealed class CliffsAsked
 {
     public string rock;
     public LayerPage page;
+    public IMadeGround fine;
     public RockAslant aslant;
     public bool wet;
     public int seed;

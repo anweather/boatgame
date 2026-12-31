@@ -1,4 +1,4 @@
-// An island's far shape against the island it stands for (643): no more trees than the raised island has where the count can be known, and those where the island's are; no crown far taller than its tree; the broken rock's own heights from the start; the rock laid with what the far shape had already found is the rock laid without it, bit for bit; the great stones of a ridge there from afar.
+// An island's far shape against the island it stands for (643): no more trees than the raised island has where the count can be known, and those where the island's are; no crown far taller than its tree; the broken rock's own heights from the start; the great stones of a ridge there from afar.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -89,35 +89,12 @@ public class FarWoodsMatchTests
                 if (!rock.InHole(x, z)) continue;
                 float top = rock.TopAt(x, z), drawn = rock.Drawn(x, z);
                 smooth += Mathf.Abs(top - drawn);
-                known += Mathf.Abs(top - drawn - first.rockAfar.Found.Off(new Vector2(x, z)));
+                known += Mathf.Abs(top - first.rockAfar.Found.Stands(new Vector2(x, z), drawn));
                 asked++;
             }
         TestContext.Out?.WriteLine($"{key}: {asked} places in the broken rock; the old far shape {smooth / asked:0.00} m off, the new {known / asked:0.00} m");
         Assert.That(asked, Is.GreaterThan(50));
         Assert.That(known, Is.LessThan(MassesLeft * smooth));
-    }
-
-    [Test]
-    public void TheRockIsTheSameWithWhatTheFarShapeFound()
-    {
-        var (_, raised, _) = all[Jungle];
-        BrokenCliffs Laid(BrokenCliffs before) => new(raised.heights, raised.n, raised.step, raised.plan.half, 7, WallSets.Of(BrokenCliffsStep.Folder, RockKind.Basalt.name), page: LayerPage.BasaltFlows, before: before);
-        var early = new BrokenCliffs(raised.heights, raised.n, raised.step, raised.plan.half, 7, WallSets.Of(BrokenCliffsStep.Folder, RockKind.Basalt.name), page: LayerPage.BasaltFlows, fromAfar: true);
-        var seen = new BrokenCliffs.Seen();
-        for (float x = -raised.plan.half; x < raised.plan.half; x += 9f)
-            if (early.InHole(x, x)) early.TopFromAfar(x, x, seen);
-        BrokenCliffs a = Laid(null), b = Laid(early);
-        int asked = 0;
-        for (float z = -raised.plan.half; z < raised.plan.half; z += 5f)
-            for (float x = -raised.plan.half; x < raised.plan.half; x += 5f)
-            {
-                Assert.That(b.InHole(x, z), Is.EqualTo(a.InHole(x, z)));
-                if (!a.InHole(x, z)) continue;
-                Assert.That(b.TopAt(x, z), Is.EqualTo(a.TopAt(x, z)));
-                asked++;
-            }
-        Assert.That(asked, Is.GreaterThan(100));
-        Assert.That(b.GroundTaken(early), Is.True, "what it found is taken over");
     }
 
     [Test]

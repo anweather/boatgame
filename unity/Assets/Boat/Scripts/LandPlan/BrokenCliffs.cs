@@ -163,7 +163,7 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear, slant;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false, BrokenCliffs before = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false)
     {
         (this.n, this.step, this.half, this.seed, this.shut, this.feet) = (n, step, half, seed, from?.shut ?? shut, feet);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
@@ -179,7 +179,6 @@ public sealed partial class BrokenCliffs
         steep = new bool[q * q * 2];
         FindSteep(from != null ? from.left : left = Left(leaves));
         RoomForBlocks();
-        if (before != null && SameGround(before)) blocks = before.blocks;
         if (page != null) layers = new StoneLayers(page, seed, tallest, wet);
         this.aslant = layers == null ? aslant : null;
         if (keeps != null)
@@ -1143,10 +1142,6 @@ public sealed partial class BrokenCliffs
     Cell[][] cells;
     int blockX, blockY, blockZ, blocksX, blocksY, blocksZ, cellX, cellsX;
     readonly object[] gates = Array.ConvertAll(new object[Gates], _ => new object());
-
-    public bool GroundTaken(BrokenCliffs from) => blocks == from.blocks;
-
-    bool SameGround(BrokenCliffs o) => n == o.n && step == o.step && half == o.half && blocks.Length == o.blocks.Length && blockY == o.blockY && System.MemoryExtensions.SequenceEqual<bool>(steep, o.steep) && System.MemoryExtensions.SequenceEqual<float>(heights, o.heights);
 
     void RoomForBlocks()
     {

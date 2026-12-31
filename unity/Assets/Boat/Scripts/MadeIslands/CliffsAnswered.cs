@@ -21,7 +21,7 @@ public static class CliffsAnswered
         if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, trees, palms, heights, n, step));
         if (WornValleyCliffs.Is(plan.made)) return WornValleyCliffs.For(plan, trees, palms, heights, n, step);
         if (HomesLand.Under(plan.made) is not { } ground || SeaFace.Is(ground.shape.recipe)) return null;
-        if (heights == null) return FromAfar(ground.shape.recipe);
+        if (heights == null) return FromAfar(plan, ground.shape);
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
         if (sites?.city is { lashed: true }) return null;
@@ -34,7 +34,16 @@ public static class CliffsAnswered
         return OfItsOwnRock(ground.shape.recipe, kept);
     }
 
-    static CliffsAsked FromAfar(IslandRecipe r) => SleepingBody.Is(r) ? null : OfItsOwnRock(r, null);
+    static CliffsAsked FromAfar(IslandPlan plan, IslandShape shape)
+    {
+        if (SleepingBody.Is(shape.recipe)) return null;
+        var asked = OfItsOwnRock(shape.recipe, null);
+        plan.GridPoints(out float step);
+        var fine = new MadeGround(shape, plan.half, step);
+        fine.Warm();
+        asked.fine = fine;
+        return asked;
+    }
 
     static CliffsAsked OfItsOwnRock(IslandRecipe r, List<KeptRound> kept)
     {

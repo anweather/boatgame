@@ -3,11 +3,11 @@ using UnityEngine;
 
 public interface IRockAfar
 {
-    float Off(Vector2 local);
+    float Stands(Vector2 local, float ground);
     float Share(Vector2 local);
     Color Over(Vector2 local, Color ground);
     bool Refuses(Vector2 local);
-    BrokenCliffs Lent();
+    void LetGo();
 }
 
 public sealed class RockAsked

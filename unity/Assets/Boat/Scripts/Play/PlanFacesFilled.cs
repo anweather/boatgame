@@ -124,7 +124,7 @@ public static class PlanFacesFilled
         {
             var plan = Of(island);
             float ground = plan.Shape(xz, out coral, out rock, out ashore);
-            return Rock(plan) is { } broken ? ground + broken.Off(xz - plan.centre) : ground;
+            return Rock(plan) is { } broken ? broken.Stands(xz - plan.centre, ground) : ground;
         }
 
         static IRockAfar Rock(IslandPlan plan) => plan.rockAfar?.Found;

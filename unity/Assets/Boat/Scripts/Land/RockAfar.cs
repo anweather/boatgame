@@ -1,4 +1,4 @@
-// An island's broken cliffs as its far shape knows them before the island is raised (643): how much higher or lower the broken rock stands than the ground drawn, on the far shape's own lattice, so the stacks, the notches and the ledges are there from the start, no far tree stands where the rock has none, and the far cliffs wear the light their stone has. Only the rock's first laying is asked (BrokenCliffs, fromAfar); how far each place lies behind the face is kept for the island's own rock, which takes it over where the ground is the same (Lent).
+// An island's broken cliffs as its far shape knows them before the island is raised (643): how high the broken rock stands, on the far shape's own lattice, so the stacks, the notches and the ledges are there from the start, no far tree stands where the rock has none, and the far cliffs wear the light their stone has. Only the rock's first laying is asked (BrokenCliffs, fromAfar), and it is let go once the island lays its own.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,7 +7,7 @@ public sealed class RockAfar : IRockAfar
     public const int Points = 161;
     public const float RisesAsRock = 0.62f, RisesAsTurf = 0.3f, GrownOver = 0.12f;
 
-    readonly float[] off = new float[Points * Points], wall = new float[Points * Points], tops = new float[Points * Points];
+    readonly float[] share = new float[Points * Points], wall = new float[Points * Points], tops = new float[Points * Points];
     readonly bool[] broken = new bool[Points * Points];
     readonly float half, every;
     readonly Color stone, turf;
@@ -33,7 +33,7 @@ public sealed class RockAfar : IRockAfar
             int k = j * Points + i;
             broken[k] = cliffs.InHole(x, z);
             tops[k] = broken[k] ? cliffs.TopFromAfar(x, z, mine) : drawn;
-            off[k] = tops[k] - drawn;
+            share[k] = broken[k] ? 1f : 0f;
         }
     }
 
@@ -45,14 +45,9 @@ public sealed class RockAfar : IRockAfar
 
     static float LightOf(string rock) => rock == RockKind.Sandstone.name ? 0.62f : rock == RockKind.Granite.name ? 0.8f : rock == RockKind.Chalk.name ? 0.8f : 1.3f;
 
-    public BrokenCliffs Lent()
+    public void LetGo()
     {
-        lock (refused)
-        {
-            var lent = first;
-            first = null;
-            return lent;
-        }
+        lock (refused) first = null;
     }
 
     bool Cell(Vector2 local, out int k, out float u, out float v)
@@ -65,7 +60,7 @@ public sealed class RockAfar : IRockAfar
 
     float Between(float[] of, Vector2 local) => Cell(local, out int k, out float u, out float v) ? Mathf.Lerp(Mathf.Lerp(of[k], of[k + 1], u), Mathf.Lerp(of[k + Points], of[k + Points + 1], u), v) : 0f;
 
-    public float Off(Vector2 local) => Between(off, local);
+    public float Stands(Vector2 local, float ground) => Between(share, local) is > 0f and var rock ? Mathf.Lerp(ground, Between(tops, local), rock) : ground;
 
     public bool Broken(Vector2 local) => Cell(local, out int k, out _, out _) && (broken[k] || broken[k + 1] || broken[k + Points] || broken[k + Points + 1]);
 
@@ -75,7 +70,7 @@ public sealed class RockAfar : IRockAfar
         lock (refused)
         {
             if (refused.TryGetValue(local, out bool known)) return known;
-            float by = first is { } cliffs ? cliffs.InHole(local.x, local.y) ? cliffs.TopFromAfar(local.x, local.y, seen) - cliffs.Drawn(local.x, local.y) : 0f : Off(local);
+            float by = first is { } cliffs ? cliffs.InHole(local.x, local.y) ? cliffs.TopFromAfar(local.x, local.y, seen) - cliffs.Drawn(local.x, local.y) : 0f : Between(share, local);
             return refused[local] = Mathf.Abs(by) > BrokenCliffs.ChangedBy;
         }
     }

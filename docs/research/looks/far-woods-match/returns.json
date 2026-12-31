@@ -1,0 +1,24 @@
+{
+ "brief": 643,
+ "branch": "look/far-woods-match",
+ "ready": true,
+ "page": null,
+ "look": [
+  "pictures/jungle.jpg",
+  "pictures/jungle-change-over.mp4",
+  "pictures/thorn.jpg"
+ ],
+ "wrong": [
+  "not seen in Unity, frames not measured",
+  "the worker takes 0.05 to 0.2 s more, once for each island one comes near",
+  "by a low sun the slopes are still past 4 from one side on thorn (7.0), mangrove (6.5) and downs (4.9)",
+  "the jungle's outline is 2.1 dots off from one side, 1.5 asked",
+  "the first far shape has some trees too many until the footpath is known, under a second",
+  "past 5 km an island still has smooth cliffs and too many trees"
+ ],
+ "next": [
+  "the PC sails to the nearest worn island and from 6 km to 1.5 km, noon and low sun, with its frames",
+  "if a see-through treetop is still noticed, let the far trees go out one by one"
+ ],
+ "ask": null
+}

@@ -15,7 +15,7 @@ public static class PlantedCrowns
         IslandPlant.Alder => new Color(0.08f, 0.137f, 0.03f, 1f),
         IslandPlant.Willow => new Color(0.144f, 0.202f, 0.05f, 1f),
         IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.095f, 0.152f, 0.039f, 1f),
-        IslandPlant.StiltTree => new Color(0.17f, 0.232f, 0.085f, 1f),
+        IslandPlant.StiltTree => new Color(0.2f, 0.272f, 0.1f, 1f),
         IslandPlant.UmbrellaThorn => new Color(0.162f, 0.18f, 0.06f, 1f),
         IslandPlant.Ohia => new Color(0.112f, 0.132f, 0.046f, 1f),
         IslandPlant.OldThicket => new Color(0.085f, 0.1f, 0.036f, 1f),
