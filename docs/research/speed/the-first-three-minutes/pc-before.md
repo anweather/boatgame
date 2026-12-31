@@ -6,7 +6,7 @@
 
 1. **One stop of 4.0 to 4.4 s at 18 to 23 s**, at every start, behind the dark. The sky's cells and the birds' first look are in it.
 2. **A second and third stop of 0.6 to 1.3 s at 22 to 26 s where a start puts the ship to sea** (all but home): the boats' stand-ins, the sea's sound (1.2 s once), what the ears hear (0.9 s once), whales (0.4 s once).
-3. **Every two seconds, for ever, one frame of 35 ms**: `Birds.Look`, 26 ms at the river's mouth and about as much in the castle town. It does not end with the first minutes. At home and at the great fall it is not over 25 ms.
+3. **Every two seconds, for ever, one frame of 35 ms at the river's mouth**: `Birds.Look`, 26 ms at the river's mouth and 13 ms in the castle town. It does not end with the first minutes. At home and at the great fall it is not over 25 ms.
 4. **The island's own plants and grass while it is raised**: `Islands.Update`, up to 0.4 s in one frame at the great fall.
 5. **The castle town's people in minute 2**: 49 frames over 25 ms, 2.2 s together, most in `VillagePeople.Update` and `BeastsDrawn.Ask`.
 
