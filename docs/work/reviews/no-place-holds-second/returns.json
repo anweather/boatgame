@@ -1,0 +1,25 @@
+{
+ "brief": 619,
+ "branch": "bugfix/no-place-holds-second",
+ "ready": true,
+ "page": null,
+ "look": [
+  "1-rock-hollow.jpg",
+  "2-ship-nooks.jpg"
+ ],
+ "wrong": [
+  "nothing was seen, walked or timed in Unity; the pictures are bare shapes, not the game's look",
+  "12 m2 of cave under a wall tower of the castle town still holds, and small pits in the ground of the chalk, volcano and mushroom cities, the largest 4.6 m2",
+  "the second look at the castle's rock runs at every start, for that rock is kept in no file",
+  "of some 300 islands a world only four were asked in worlds 2 and 3, and -torn-falls was not asked",
+  "a hatch cover can poke a few centimetres through a ship's roof",
+  "WornGorgeWholeTests' read-back of a worn hill fails by 2 cm, as it did before brief 601"
+ ],
+ "next": [
+  "on the PC: climb out of a ship's nook by the hatch covers, and time how long a new island's near rock takes to come",
+  "find what digs the pits in the cities' ground and mend it by kind",
+  "close the crack at the foot of the castle's wall tower",
+  "keep the castle's rock in a file"
+ ],
+ "ask": null
+}

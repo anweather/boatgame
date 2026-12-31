@@ -7,7 +7,7 @@ public static class HulkSteps
 {
     const float Cell = 0.25f, Round = 2f, Sea = -30f, Rise = 0.85f, Within = 0.7f, CoverUnder = 0.3f;
     static readonly float[] Wides = { 0.75f, 0.55f };
-    const int Tries = 16, Nooks = 6;
+    const int Tries = 16;
 
     readonly struct Step
     {
@@ -24,13 +24,10 @@ public static class HulkSteps
     {
         if (body.kind != ShipBodyKind.Ship || corners.Length == 0) return false;
         var laid = new List<Step>();
-        for (int k = 0; k < Nooks; k++)
+        foreach (var nook in Held(body, corners, triangles, laid).Where(OpenAbove))
         {
-            var nook = Held(body, corners, triangles, laid).FirstOrDefault(h => OpenAbove(h) && !laid.Exists(s => Over(h, s)));
-            if (nook == null) break;
             var steps = Wides.SelectMany(w => Stairs(nook, w).Take(Tries)).Append(Cover(nook)).FirstOrDefault(s => !Held(body, corners, triangles, laid.Concat(s)).Exists(h => Meets(h, nook)));
-            if (steps == null) break;
-            laid.AddRange(steps);
+            if (steps != null) laid.AddRange(steps);
         }
         foreach (var s in laid) body.parts.Add(s.Part(body.parts.Count));
         return laid.Count > 0;
@@ -38,9 +35,18 @@ public static class HulkSteps
 
     static List<WalkedColumns.Held> Held(ShipBody body, Vector3[] corners, int[] triangles, IEnumerable<Step> steps)
     {
+        var all = new List<WalkedColumns.Held>();
+        foreach (float shifted in new[] { 0f, Cell * 0.5f })
+            foreach (var h in Held(body, corners, triangles, steps, shifted))
+                if (!all.Exists(o => Meets(o, h))) all.Add(h);
+        return all;
+    }
+
+    static List<WalkedColumns.Held> Held(ShipBody body, Vector3[] corners, int[] triangles, IEnumerable<Step> steps, float shifted)
+    {
         Vector3 lo = corners[0], hi = lo;
         foreach (var p in corners) (lo, hi) = (Vector3.Min(lo, p), Vector3.Max(hi, p));
-        var a = new WalkedColumns.Asked { cell = Cell, lo = new Vector2(lo.x - Round, lo.z - Round), hi = new Vector2(hi.x + Round, hi.z + Round), ground = (_, _) => Sea, water = (_, _) => -body.at.y, town = (_, _) => true, comesAnywhere = true };
+        var a = new WalkedColumns.Asked { cell = Cell, lo = new Vector2(lo.x - Round - shifted, lo.z - Round - shifted), hi = new Vector2(hi.x + Round, hi.z + Round), ground = (_, _) => Sea, water = (_, _) => -body.at.y, town = (_, _) => true, comesAnywhere = true };
         var ship = new WalkedColumns.Solid("ship");
         ship.Mesh(corners, triangles);
         a.solids.Add(ship);
@@ -54,8 +60,6 @@ public static class HulkSteps
     }
 
     static bool OpenAbove(WalkedColumns.Held h) => h.openAbove && h.lip != null;
-
-    static bool Over(WalkedColumns.Held h, Step s) => Quaternion.Inverse(s.turn) * (h.at - s.foot) is var at && Mathf.Abs(at.x) < s.wide * 0.5f && Mathf.Abs(at.z) < s.deep * 0.5f;
 
     static bool Meets(WalkedColumns.Held a, WalkedColumns.Held b) => a.lo.x <= b.hi.x && b.lo.x <= a.hi.x && a.lo.z <= b.hi.z && b.lo.z <= a.hi.z && a.lo.y <= b.hi.y + 1f && b.lo.y <= a.hi.y + 1f;
 

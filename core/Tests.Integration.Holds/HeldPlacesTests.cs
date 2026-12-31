@@ -173,4 +173,9 @@ public class HeldPlacesTests
         s.Mesh(new[] { new Vector3(3.2f, -5f, -4f), new Vector3(4f, 0f, -4f), new Vector3(4f, 0f, 4f), new Vector3(3.2f, -5f, 4f) }, new[] { 0, 1, 2, 0, 2, 3 });
         a.solids.Add(s);
     }).Places().Count, Is.EqualTo(held));
+
+    [TestCase(-0.2f, 1)]
+    [TestCase(-1f, 0)]
+    [TestCase(0.5f, 0)]
+    public void ARaftIsShutInOnlyBehindABarASwellLiftsHerOver(float bar, int pools) => Assert.That(new HeldRaft(Of((x, z) => Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) is var off && off > 8f && off < 10f ? bar : -4f, water: 0f)).held.Count, Is.EqualTo(pools));
 }
