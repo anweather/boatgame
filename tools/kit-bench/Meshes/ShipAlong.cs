@@ -34,8 +34,8 @@ public sealed class ShipAlong
             LaysAll();
             return;
         }
-        Sits(alive, g, PassengerWords.Keo, PassengerSeats.OnTheShip[2], moment is "rail" or "holds", moment == "holds");
-        Sits(alive, g, PassengerWords.NetMender, PassengerSeats.OnTheShip[1], moment == "holds", moment == "holds");
+        Sits(alive, g, PassengerWords.Keo, PassengerSeats.OnTheShip[1], moment is "rail" or "holds", moment == "holds");
+        Sits(alive, g, PassengerWords.NetMender, PassengerSeats.OnTheShip[0], moment == "holds", moment == "holds");
         LaysAll();
     }
 

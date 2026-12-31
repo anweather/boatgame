@@ -223,7 +223,7 @@ public sealed partial class PassengerAlive : LiveVillage
 
     LiveNow ByTheRail(int who, PassengerTold told, PassengerScene g, Vector3 at, double world, float since)
     {
-        float outboard = told.seat.x < 0f ? -90f : 90f;
+        const float outboard = 90f;
         return told.does switch
         {
             PassengerDoes.HoldsOn => One(who, at, outboard, "holding on", Posture.Stand, world, since),

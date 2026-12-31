@@ -69,19 +69,31 @@ public class PassengerOnTheShipTests
         }
     }
 
-    [Test]
-    public void EveryRailPlaceIsAnArmsLengthFromTheRail()
+    static PersonActing Acting()
     {
-        foreach (var p in PassengerSeats.AtTheRail)
-        {
-            float rail = HullPlan.HalfWidth(ShipPlan.Lines, p.y);
-            Assert.That(rail - Mathf.Abs(p.x), Is.InRange(0.36f, 0.52f), $"{p}: the rail is at {rail:0.00}");
-        }
-        foreach (var seat in PassengerSeats.OnTheShip)
-        {
-            Assert.Greater(PassengerSeats.RailOf(seat).x * seat.x, 0f, "on their own side");
-            Assert.IsTrue(PassengerSeats.AtTheRail.Contains(PassengerSeats.RailOf(seat)));
-        }
+        var moves = new PersonMoves();
+        foreach (var f in Directory.GetFiles(People("Moves"), "*.bytes")) moves.Add(Path.GetFileNameWithoutExtension(f), File.ReadAllBytes(f));
+        return new PersonActing(moves);
+    }
+
+    [Test]
+    public void AtTheRailTheirHandsLieOnIt([Values] bool holds)
+    {
+        var acting = Acting();
+        for (int who = 0; who < PassengerWords.Many; who++)
+            foreach (var seat in PassengerSeats.OnTheShip)
+            {
+                var told = PassengerTold.Fresh();
+                (told.all[who].at, told.railed, told.seat, told.atTheRail, told.walkedAt, told.does, told.doesSince) = (PassengerIs.Aboard, true, seat, true, 1.0, holds ? PassengerDoes.HoldsOn : PassengerDoes.Stands, 100.0);
+                var n = alive.Now(who, told, new PassengerScene { railed = true, raft = new ShipNow { there = true, turn = Quaternion.identity } }, 200.0);
+                var pose = acting.Lay(new PersonPose(alive.life.people[who].frame), n.act, n.actTime, n.seat);
+                for (int i = 0; i < 2; i++)
+                {
+                    var hand = n.at + n.Turned * pose.at[PersonBones.Hand(i)];
+                    Assert.AreEqual(ShipParts.Half(hand.z) - 0.05f, hand.x, 0.14f, $"{PassengerWords.Names[who]} from {seat}: hand {i} at {hand}, the rail's middle at {ShipParts.Half(hand.z) - 0.05f:0.00}");
+                    Assert.AreEqual(ShipParts.RailTop(hand.z), hand.y, 0.13f, $"{PassengerWords.Names[who]} from {seat}: hand {i} at {hand}, the rail {ShipParts.RailTop(hand.z):0.00} high");
+                }
+            }
     }
 
     static void IsWalked(Vector3[] way, string what)
@@ -164,9 +176,11 @@ public class PassengerOnTheShipTests
             }
             return told;
         }
-        Sailed(t => 8f + 2f * Mathf.Sin(t), out int steady);
-        Assert.AreEqual(0, steady, "she lies over eight degrees and hardly moves");
-        Sailed(t => 9f * Mathf.Sin(t), out int rolling);
-        Assert.Greater(rolling, 1800);
+        Sailed(t => 3f + 5f * 1.41f * Mathf.Sin(t), out int fresh);
+        Assert.Less(fresh, 480, "a fresh wind across her, as she was measured: she is sailed in it all day");
+        Sailed(t => 8f + 5.3f * 1.41f * Mathf.Sin(t), out int strong);
+        Assert.Less(strong, 480, "a strong one lays her over eight degrees, and she moves no more than before");
+        Sailed(t => 13f + 8.4f * 1.41f * Mathf.Sin(t), out int gale);
+        Assert.Greater(gale, 2200);
     }
 }

@@ -139,7 +139,7 @@ public sealed partial class Walk
 
     void FetchesThem(Vector2 at)
     {
-        for (int k = 0; k < 90 && !Over && passenger.told.OnTheirWay is var who and >= 0 && !(passenger.told.all[who].at == PassengerIs.Aboard && (Dark || k > 6 || passenger.told.Toward(who) != PassengerShores.Told)); k++)
+        for (int k = 0; k < (byShip ? 240 : 90) && !Over && passenger.told.OnTheirWay is var who and >= 0 && !(passenger.told.all[who].at == PassengerIs.Aboard && (Dark || k > 6 || passenger.told.Toward(who) != PassengerShores.Told)); k++)
         {
             Stands(at, PassengerShores.Nowhere, false, passenger.told.all[who].at is PassengerIs.WaitsByHer or PassengerIs.Boards);
             passenger.Step(seen);

@@ -5,7 +5,7 @@ using UnityEngine;
 // The way of a village's own canoe from where she lies on the beach to a ship's side or out of sight over the water (-somebody-comes; PassengerCanoe), found by the machine that decides: which of the village's canoes, who paddles her, down the sand past its houses, trees and dock to where she floats, and over water deep enough for her, straight or with one bend. Which canoe: the young fishers' at home, the salters' at the near village, each paddled by somebody grown of its own house who is up and is not the one somebody has come to see.
 public static class CanoeFinds
 {
-    public const float Floats = 0.45f, Deep = 0.32f, SandStep = 0.5f, SandTo = 70f, WaterStep = 2f, FarOff = 900f, OffHerSide = 1.15f, ByTheDock = 2.6f, Wide = 0.55f, Ambles = 1.15f, NoSteeper = 0.75f;
+    public const float Floats = 0.45f, Deep = 0.32f, SandStep = 0.5f, SandTo = 70f, WaterStep = 2f, FarOff = 900f, OffHerSide = 1.15f, ByTheDock = 2.6f, Wide = 0.55f, Ambles = 1.15f, NoSteeper = 0.75f, SandCosts = 2.5f, BendCosts = 20f;
 
     public static HomeShore Canoe(HomeVillagePlan plan, int shore)
     {
@@ -87,25 +87,28 @@ public static class CanoeFinds
 
     static List<Vector2> Best(Beach on, HomeShore canoe, IReadOnlyList<Vector2> ends)
     {
+        var from = canoe.at + on.off;
+        var floats = new List<Vector2>();
+        foreach (var wet in WhereSheFloats(on, canoe))
+            if (Wet(on, wet, wet, Wide)) floats.Add(wet);
+        float Sand(Vector2 wet) => (wet - from).magnitude * SandCosts;
         List<Vector2> best = null;
         float least = float.PositiveInfinity;
-        var from = canoe.at + on.off;
-        void Try(float cost, params Vector2[] way)
+        void Try(float cost, Vector2 last, Vector2 end, params Vector2[] way)
         {
-            if (cost >= least) return;
-            for (int i = 2; i < way.Length; i++)
-                if (!Wet(on, way[i - 1], way[i], Wide)) return;
-            (least, best) = (cost, new List<Vector2>(way));
+            if (cost >= least || !Wet(on, last, end, Wide)) return;
+            (least, best) = (cost, new List<Vector2>(way) { end });
         }
-        foreach (var wet in WhereSheFloats(on, canoe))
-        {
-            if (!Wet(on, wet, wet, Wide)) continue;
-            float sand = (wet - from).magnitude * 2.5f;
-            foreach (var end in ends) Try(sand + (end - wet).magnitude, from, wet, end);
-            if (best != null) continue;
+        foreach (var wet in floats)
+            foreach (var end in ends) Try(Sand(wet) + (end - wet).magnitude, wet, end, from, wet);
+        if (best != null) return best;
+        foreach (var wet in floats)
             foreach (var bend in Bends(on, wet))
-                foreach (var end in ends) Try(sand + (bend - wet).magnitude + (end - bend).magnitude + 20f, from, wet, bend, end);
-        }
+            {
+                float so = Sand(wet) + (bend - wet).magnitude + BendCosts;
+                if (so >= least || !Wet(on, wet, bend, Wide)) continue;
+                foreach (var end in ends) Try(so + (end - bend).magnitude, bend, end, from, wet, bend);
+            }
         return best;
     }
 

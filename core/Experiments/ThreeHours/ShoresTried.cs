@@ -165,6 +165,10 @@ public static class ShoresTried
         {
             var ask = new Vector2(asks.x, asks.z);
             var lies = new List<(string what, Vector2 at, Vector2 heading)>();
+            int shore = name == "home" ? PassengerShores.Home : PassengerShores.Near;
+            var own = CanoeFinds.Canoe(plan, shore);
+            var beach = CanoeFinds.On(plan, shore, shore == PassengerShores.Near ? isle.plan.centre : Vector2.zero, isle.High, isle.Room, 0f);
+            Console.WriteLine($"CANOE {seed} {name} home over the water: {(CanoeFinds.OverTheWater(beach, own, shore, 0, 60f) is { } far_ ? $"{far_.Sand:0} m of sand, {far_.Reaches:0} s till she is out of sight" : "NO WAY")}");
             if (name == "home")
             {
                 var site = plan.site;
@@ -186,7 +190,7 @@ public static class ShoresTried
                 float far = (at - ask).magnitude;
                 var off = OffTheShip(isle, at, heading, ask, -toSea, Tall, false);
                 var back = OffTheShip(isle, at, heading, ask, -toSea, Tall, true);
-                Console.WriteLine($"SHIP {seed} {name} {what}: {far:0} m from where one asks, {(far < PassengerPlaces.ShipWithin ? "lies there" : "TOO FAR to be there")}; ashore {(off.Up == null ? $"no: {off.Why}" : $"{off.Up.Lasts(1.1f):0} s {string.Join(" ", off.Up.points.Select(p => p.how).Distinct())}")}; aboard {(back.Up == null ? $"no: {back.Why}" : $"{back.Up.Lasts(1.1f):0} s")}");
+                Console.WriteLine($"SHIP {seed} {name} {what}: {far:0} m from where one asks, {(far < PassengerPlaces.ShipWithin ? "lies there" : "TOO FAR to be there")}; ashore {(off.Up == null ? $"no: {off.Why}" : $"{off.Up.Lasts(1.1f):0} s {string.Join(" ", off.Up.points.Select(p => p.how).Distinct())}")}; aboard {(back.Up == null ? $"no: {back.Why}" : $"{back.Up.Lasts(1.1f):0} s")}; by the canoe {(CanoeFinds.ToTheShip(beach, own, shore, 0, 60f, new ShipNow { there = true, at = new Vector3(at.x, -ShipPlan.Waterline, at.y), turn = Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y), Vector3.up) }) is { } c ? $"{c.Reaches:0} s" : "NO WAY")}");
             }
         }
     }

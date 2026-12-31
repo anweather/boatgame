@@ -121,6 +121,7 @@ public class PassengerCanoeTests
     sealed class Scene
     {
         public readonly PassengerAlive alive = new(rows, frames, 1);
+        readonly PassengerAlive friends = new(rows, frames, 1);
         public readonly PassengerScene g = new();
         public readonly PassengerSeen s = new() { day = 1, hour = Hour };
         public readonly PassengerVoyage rule;
@@ -153,7 +154,7 @@ public class PassengerCanoeTests
         {
             (g.railed, g.raft) = (true, Ship(shore, world));
             (s.raft, s.railed, s.atShore, s.seat, s.at) = (true, true, shore, PassengerSeats.OnTheShip[1], new Vector2(g.raft.at.x, g.raft.at.z));
-            (s.no, s.noWayToHer, s.canoe) = (ShoreNo.Far, true, Found(shore, world, who, false));
+            (s.boat, s.no, s.noWayToHer, s.canoe) = ("Ship", ShoreNo.Far, true, Found(shore, world, who, false));
         }
 
         void NoJump(ref Vector3? before, LiveNow n, bool may, float most, string what)
@@ -166,6 +167,19 @@ public class PassengerCanoeTests
             var middle = n.at + n.Turned * Vector3.up * 0.6f;
             if (before is { } w && !may) Assert.Less((middle - w).magnitude, most, $"{what} {One.at} {n.act.name} at {s.world - One.since:0.0}");
             before = middle;
+        }
+
+        void IsTheSameForAFriend(LiveNow rider)
+        {
+            Assert.IsTrue(PassengerTold.TryRead(rule.told.Text(false), out var told));
+            friends.sway.Step(g.raft.there ? g.raft.turn : Quaternion.identity, Tick);
+            var theirs = friends.Now(who, told, g, s.world);
+            Assert.AreEqual(rider.seen, theirs.seen, $"{One.at}");
+            if (rider.seen) Assert.Less((rider.at - theirs.at).magnitude, 0.12f, $"{One.at} {rider.act.name}: a friend has them elsewhere");
+            if (rule.told.canoes[shore] is not { } mine || told.canoes[shore] is not { } same) return;
+            var (a, b) = (alive.CanoeAt(mine, g, village, s.world), friends.CanoeAt(same, g, village, s.world));
+            Assert.Less((a.at - b.at).magnitude, 0.05f);
+            Assert.Less(Vector3.Angle(a.turn * Vector3.forward, b.turn * Vector3.forward), 0.5f);
         }
 
         public void Step()
@@ -181,6 +195,7 @@ public class PassengerCanoeTests
             NoJump(ref wasRider, rider, One.at is PassengerIs.Stays or PassengerIs.IsMet or PassengerIs.GoesHome || was != One.at && One.at is PassengerIs.Asks or PassengerIs.ByCanoe, 0.62f, "the rider");
             was = One.at;
             if (rider.seen) did.Add(rider.act.name);
+            if (Mathf.RoundToInt((float)s.world / Tick) % 10 == 0) IsTheSameForAFriend(rider);
             if (rule.told.canoes[shore] is not { } c || s.world < c.began || c.Over(s.world))
             {
                 wasPaddler = null;
