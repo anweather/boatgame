@@ -11,7 +11,7 @@ import { boxed, heaped, moved as laidAt, rod, Shapes } from './shapes.js';
 import { frond, stoodAt } from './whitebough.js';
 
 export const Slab = 1, Frond = 2, Bough = 3, Handful = 4;
-const Most = 10, Across = 5, Shows = 26, Near = 12, Aboard = 4.8, Seen = 85, Walks = 28, Cheers = 7, Flares = 2.4, Edge = [[195, 62, 286, 84.6], [236, 80, 245, 131]], High = 1.6, ClimbsFor = 0.9, Low = 0.6, EdgeStand = 62.9;
+const Most = 10, Across = 5, Shows = 26, Calls = 60, Near = 12, Aboard = 4.8, Seen = 85, Walks = 28, Cheers = 7, Flares = 2.4, Edge = [[195, 62, 286, 84.6], [236, 80, 245, 131]], High = 1.6, ClimbsFor = 0.9, Low = 0.6, EdgeStand = 62.9;
 const Hall = { x: 231, z: [63.6, 75.6], door: 69.8 };
 const Rose = [0.93, 0.55, 0.5], Deep = [0.82, 0.36, 0.33], Pale = [1, 0.98, 0.96], Palm = [0.36, 0.26, 0.16], Steel = [0.5, 0.52, 0.55], Stone = [0.8, 0.77, 0.72], Brine = [0.86, 0.45, 0.5], Iron = [0.1, 0.1, 0.11], Straw = [0.6, 0.46, 0.22], Ember = [1.8, 0.7, 0.16], Yellow = [3.4, 2.5, 0.3];
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), BlockHalf = [0.62, 0.45, 0.72], SlabHalf = [0.27, 0.22, 0.05];
@@ -19,6 +19,18 @@ const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[
 const oneFlame = (tint) => [rod([0, 0, 0], [0.1, 0.35, 0], 0.7, tint, { to: 1 }), rod([0.1, 0.35, 0], [-0.1, 0.7, 0.1], 1, tint, { to: 0.55 }), rod([-0.1, 0.7, 0.1], [0.15, 1, 0], 0.55, tint, { to: 0.03 })];
 const flameOf = (tint) => [[0, 0, 1], [1.1, 0.4, 0.7], [-0.9, 0.8, 0.6]].flatMap(([x, z, k]) => laidAt(oneFlame(tint), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, x, 0, z, 1]));
 const Slot = (i) => [Frame[0] + ((i % Across) - 2) * 0.72, 0.66 + Math.floor(i / Across) * 0.62, Frame[1]];
+
+const Stands = [[Tub, 1.15], [Block, 1.35], [Fire, 1], [Heap, 1.15]];
+export function pastThings([x, z], to) {
+  const by = [to[0] - x, to[1] - z], l = Math.hypot(...by) || 1, f = by.map((v) => v / l);
+  for (const [[a, b], wide] of Stands) {
+    const on = (a - x) * f[0] + (b - z) * f[1], off = (a - x) * f[1] - (b - z) * f[0];
+    if (on < 0 || on > l - 0.2 || Math.abs(off) >= wide || Math.hypot(to[0] - a, to[1] - b) < wide + 0.6) continue;
+    const s = off > 0 ? -1 : 1;
+    return [a + f[1] * s * (wide + 0.5) + f[0] * 0.3, b - f[0] * s * (wide + 0.5) + f[1] * 0.3];
+  }
+  return to;
+}
 
 export function wayTo([x, z], to) {
   const strip = z < Hall.z[0] && x < Hall.x, inHall = !strip && x < Hall.x && z < Hall.z[1], goal = to[0] < Hall.x && to[1] < Hall.z[0] ? 'strip' : 'quay';
@@ -211,7 +223,7 @@ export class Quay extends Furnace {
       if (there && wants.does === this.walksFor && !v.on && !v.ownWay) this[wants.does]?.();
       return;
     }
-    this.walksRound(dt, wayTo(this.at, wants.stands ?? wants.at));
+    this.walksRound(dt, pastThings(this.at, wayTo(this.at, wants.stands ?? wants.at)));
   }
 
   get rafts() {
@@ -229,11 +241,11 @@ export class Quay extends Furnace {
     if (this.has === Slab) return { at: [Frame[0], Frame[1] - 0.5], does: 'hangs', mark: 'hangs', up: 1.5 };
     if (this.has === Handful) return { at: Fire, does: 'throws', mark: 'throws', up: 1.4 };
     if (this.has === Frond) return this.dip ? null : { at: Tub, does: 'puts', mark: 'dips', up: 1.1 };
-    if (this.has === Bough) return raft ? { at: raft, stands: [inside(raft[0], 198, 284), EdgeStand], does: 'fastens', mark: 'hangs', up: 1.8 } : null;
+    if (this.has === Bough) return raft ? { at: raft, stands: [inside(raft[0], 198, 284), EdgeStand], does: 'fastens', mark: 'aboard', up: 1.8 } : null;
     const taken = this.mates.map((m) => m.end), free = [1, 2].filter((e) => !taken.includes(e)).map((e) => this.sawAt(e)).sort((a, b) => far(at, a.stands) - far(at, b.stands))[0], all = [{ at: Heap, does: 'takesSalt', mark: 'stone', up: 0.6, shows: Near }];
-    if (free) all.push({ ...free, shows: Shows, less: taken.some(Boolean) ? 20 : 0 });
+    if (free) all.push({ ...free, shows: taken.some(Boolean) ? Calls : Shows, less: taken.some(Boolean) ? 20 : 0 });
     if (raft && !this.mates.some((m) => m.has === Frond || m.has === Bough)) all.push({ at: Basket, stands: [Basket[0] + 1.1, Basket[1] + 1], does: 'takesFrond', mark: 'frond', up: 1.1, shows: Near });
-    return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => w.far < (this.tried.has(w.does) ? 5 : w.shows)).sort((a, b) => a.far - (a.less ?? 0) - b.far + (b.less ?? 0))[0] ?? null;
+    return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => w.far < (this.tried.has(w.does) && !w.less ? 5 : w.shows)).sort((a, b) => a.far - (a.less ?? 0) - b.far + (b.less ?? 0))[0] ?? null;
   }
 
   near({ at, does }) {
@@ -242,6 +254,15 @@ export class Quay extends Furnace {
     if (does === 'throws') return off < SaltSaw$.Throws;
     if (does === 'fastens') return off < Aboard;
     return SaltSaw$.Reaches(xy(this.at), xy(at));
+  }
+
+  signs(afoot) {
+    super.signs(afoot);
+    const { wants } = this;
+    if (!afoot || this.signAt || wants?.mark !== 'saws' || this.end || !this.mates.some((m) => m.end)) return;
+    this.signAt = [this.turnsRight(wants.at) ? innerWidth - 46 : 46, innerHeight * 0.58];
+    this.showing = true;
+    this.ring.on(this.signAt, 'saws');
   }
 
   walksToTheSaw() {

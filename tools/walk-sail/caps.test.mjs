@@ -235,14 +235,15 @@ test('the long saw: a slab is one beat for two, longer for one alone, and nobody
 });
 
 test('whoever is led about the quay goes in and out of the fish hall by its door, and never through a wall or over the edge', async () => {
-  const { wayTo } = await import('./out/salt.js');
-  for (const [from, to] of [[[205, 66], [239, 70]], [[215, 73], [234, 68]], [[218, 62.9], [240, 71]], [[234, 67], [212, 62.9]], [[226, 74], [215, 62.9]], [[248, 76], [234, 67]]]) {
+  const { pastThings, wayTo } = await import('./out/salt.js'), { Block, Fire, Tub } = await import('./out/saltspots.js');
+  for (const [from, to] of [[[205, 66], [239, 70]], [[215, 73], [234, 68]], [[218, 62.9], [240, 71]], [[234, 67], [212, 62.9]], [[226, 74], [215, 62.9]], [[248, 76], [232.4, 69]], [[234.8, 68], [229, 62.9]], [[247, 68.8], [229, 62.9]], [[236, 72], [247, 72]]]) {
     let at = [...from], long = 0;
     for (; Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.5 && long < 120; long += 0.2) {
-      const [x, z] = wayTo(at, to), l = Math.hypot(x - at[0], z - at[1]) || 1, on = [at[0] + ((x - at[0]) / l) * 0.2, at[1] + ((z - at[1]) / l) * 0.2];
+      const [x, z] = pastThings(at, wayTo(at, to)), l = Math.hypot(x - at[0], z - at[1]) || 1, on = [at[0] + ((x - at[0]) / l) * 0.2, at[1] + ((z - at[1]) / l) * 0.2];
       assert.ok(on[1] > 62.5 && on[1] < 84, `over the edge at ${on}`);
       assert.ok(!(at[0] < 230.6 && Math.sign(at[1] - 63.6) !== Math.sign(on[1] - 63.6)), `through the wall at ${on}`);
       assert.ok(!(at[0] < 230.6 && on[0] >= 230.6 && on[1] > 63.6 && Math.abs(on[1] - 69.8) > 1.2), `beside the door at ${on}`);
+      for (const [thing, wide] of [[Tub, 0.85], [Block, 0.95], [Fire, 0.7]]) assert.ok(Math.hypot(on[0] - thing[0], on[1] - thing[1]) > wide, `into what stands there at ${on}`);
       at = on;
     }
     assert.ok(long < 80, `${from} to ${to}: ${long} m`);

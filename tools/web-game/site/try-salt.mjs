@@ -109,6 +109,9 @@ async function saw() {
   await taps(ann);
   holds('a tap takes one end of the saw', await until(ann, () => window.walk.voyage.thing.end > 0, null, 9000), JSON.stringify(await thing(ann)));
   holds('and leaves the friend the other', await until(ben, () => window.walk.voyage.thing.mates.some((m) => m.end) && window.walk.voyage.thing.wants?.mark === 'saws', null, 5000), JSON.stringify(await thing(ben)));
+  await looks(ben, Math.PI);
+  holds('and calls him to it when he looks elsewhere', await until(ben, () => window.walk.voyage.thing.signAt, null, 3000));
+  await stands(ben, 243.6, 69.6, 241, 71.6);
   await taps(ben);
   holds('who takes it', await until(ben, () => window.walk.voyage.thing.end > 0, null, 9000) && (await thing(ann)).end + (await thing(ben)).end === 3);
   await until(ann, () => window.walk.voyage.thing.cut > 0.3, null, 9000);
