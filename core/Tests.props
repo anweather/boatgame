@@ -29,6 +29,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/HandsOverTests.cs" Project="between" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/BadLineTests.cs" Project="between" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/HandsBetweenTests.cs" Project="between" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MadeOnceTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PeakColoursTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CliffFaceMeanTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TurnsToStoneTests.cs" Project="islandmaker" />
@@ -1323,6 +1324,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)TestParallel.cs" Link="TestParallel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)LongSkipped.cs" Link="LongSkipped.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HeapLives.cs" Link="HeapLives.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WhatRan.cs" Link="WhatRan.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TestModule)' != ''">

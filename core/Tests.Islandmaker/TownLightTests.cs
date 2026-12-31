@@ -4,10 +4,23 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-[TestFixtureSource(nameof(Towns))]
+public class TownsOfTheKitTests
+{
+    public static readonly string[] Towns =
+    {
+        "fjord-town", "stilt-quarter", "stilt-quarter-low", "cap-landing", "hulk-landing", "hulk-landing-crest", "hulk-landing-trough", "giant-landing",
+        "rookery-landing", "cone-landing", "chalk-quarter", "chalk-quarter-1", "chalk-quarter-3", "chalk-quarter-4", "chalk-quarter-5", "salt-quarter",
+        "bone-landing", "peak-crown", "peak-hanging", "peak-foot", "peak-low-landing", "peak-high-landing",
+    };
+
+    [Test]
+    public void EveryTownMadeOfTheKitsOwnKindsIsInTheListLaidLight() =>
+        CollectionAssert.AreEqual(TestGroundVillages.Keys.Where(k => TestGroundVillages.Plan(k).buildings.Any(b => b.kit != null)), Towns);
+}
+
+[TestFixtureSource(typeof(TownsOfTheKitTests), nameof(TownsOfTheKitTests.Towns))]
 public class TownLightTests
 {
-    static readonly string[] Towns = TestGroundVillages.Keys.Where(k => TestGroundVillages.Plan(k).buildings.Any(b => b.kit != null)).ToArray();
     readonly string key;
     TownLight town;
 

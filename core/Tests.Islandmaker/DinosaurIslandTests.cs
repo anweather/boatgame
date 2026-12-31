@@ -8,7 +8,7 @@ public class DinosaurIslandTests
 {
     static (List<PlacedIsland> placed, WorldSites w) World1(int seed)
     {
-        var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
+        var placed = IslandLayout.All(seed, new IslandWorld(IslandWorld.Current.Options).HandMade(seed));
         return (placed, WorldSites.Make(seed, placed));
     }
 

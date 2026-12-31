@@ -35,6 +35,9 @@ public class IslandsKeptTests
         return h;
     }
 
+    [Test]
+    public void ACatalogEntrysSumIsTheSameInEveryProcess() => Assert.AreEqual(1389646701, KeptCatalogs.Shallow(new object()));
+
     [Test, Category("Long")]
     public void ACachedIslandAndCityAreTheMadeOnes()
     {

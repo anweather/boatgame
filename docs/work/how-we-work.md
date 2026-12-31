@@ -199,6 +199,12 @@ machine with .NET 8 or later and git but no Unity can work on them.
   test that reaches a file some other way is missed by a round, and by the pass record too, which goes by the same files:
   only `picked.mjs --all --long --fresh` runs it. A failure in the whole long set after the merge (the after-batch run, the
   nightly, `make/nightly.mjs`) is bisected over the batch.
+- **The slow checks by one command (#625):** `node tools/check/slow.mjs` in place of `picked.mjs <base> --long --run`: it runs the
+  long classes that can come out otherwise since they last passed on this machine, by the files each one ran, side by side on
+  all cores, and ends with one page of what is red. **Once a week `node tools/check/slow.mjs --week`,** which also runs all that has
+  not passed for seven days whatever changed: a reach the listing missed is found there. A test's list of cases (`TestCaseSource`,
+  `ValueSource`) only names them: what it works out is paid by every run of that project, whichever test was asked for
+  (two such lists cost every run of the island maker's tests over a minute).
 - **A city-plan change retakes the seeds it moves (B381, 2026-12-05):** `IslandSeedsTests` pins every seed's islands,
   and a chalk plan change moved seeds 4 and 9 over four merges (C107, C112, C114, C129) with nobody retaking them. A task
   that changes a city's plan runs the long seeds test (`IslandSeedsTests`) and, where a seed moved by its intent, retakes

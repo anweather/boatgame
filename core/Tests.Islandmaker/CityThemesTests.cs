@@ -30,7 +30,7 @@ public class CityThemesTests
         var kinds = new CityTheme[201];
         System.Threading.Tasks.Parallel.For(1, 201, seed =>
         {
-            var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
+            var placed = IslandLayout.All(seed, new IslandWorld(IslandWorld.Current.Options).HandMade(seed));
             var ws = WorldSites.Make(seed, placed);
             kinds[seed] = ws.ThemeOf(NearestHome(placed, ws));
         });
@@ -132,7 +132,8 @@ public class CityThemesTests
             var (placed, ws) = World1(seed);
             var names = placed.Select(p => ws.NameOf(p.key)).ToList();
             Assert.AreEqual(names.Count, names.Distinct().Count(), $"seed {seed}");
-            Assert.AreEqual(names, placed.Select(p => WorldSites.Make(seed, placed).NameOf(p.key)).ToList());
+            var again = WorldSites.Make(seed, placed);
+            Assert.AreEqual(names, placed.Select(p => again.NameOf(p.key)).ToList());
         }
     }
 
