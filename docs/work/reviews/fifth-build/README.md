@@ -86,13 +86,13 @@ With no Unity. **Pieces came in until 11:05, so each was tested as it came, and 
 | The shaders a merge touched: river, ground, kit, broken cliffs | compile for both machines, and the far islands' too. Unity's older compiler took both river shaders; the ground's did not end in its eight minutes, the far islands' was not asked |
 | Everything together, with the whole game's switches | 27 green, on the last code |
 | Whole and green: sky 829, sea 312, sound 363, plants and sand 253, player 849, asks 296, kit 349, land 365, cities laid land first 365, and world, network, save, menu, faces, far, frame, dark, light, ship, Editor | about 4,500 |
-| Persons 372, the save 104, the castle in the world 27, a saved game's start 11, everything together 27, on the last code | green |
+| Persons 372, the save 104, a saved game's start 11, far shapes 60, on the last code; the castle in the world 27, just before it | green |
 | The land | 1,017 green at first and four red, which were the list above: mended and green |
-| The cities and near islands of twenty worlds, made the same to the bit | 39 of 39 |
+| The cities and near islands of twenty worlds, made the same to the bit | 40 of 40, and the plans of all twenty, on the last code |
 | The islands | 1,282 green and none red in the wide run, of some 2,150; besides them every class a merge touches. `BrokenCliffsRaisedTests` never came to its end here: more than seven minutes |
 | The island maker | 1,302 green and none red, of some 3,000 |
 | The tools' tests | 341 green; one was red over two lines of `.gitignore`, mended |
-| Places that hold a player, asked again: home, its village, the near village, the Valley Island, the great fall's whole island, three cities on cliffs and cones | nobody but where it was known, and fewer: both cliff cities and two cones are off the list or smaller |
+| Places that hold a player, asked again: home, its village, the near village, the Valley Island, the great fall's whole island, seven cities on cliffs and cones | nobody but where it was known, and fewer: both cliff cities and one cone are off the list, two cones hold in fewer or smaller places. Asked before the last five merges |
 
 **Red and left so:** `NoPlaceHolds` for world 5's cone: 2.3 and 0.6 m², each a slot about a metre wide between a wall and a house, 1.6 m deep. One was known. Over all the cones asked there are four such places where there were six, and the largest is 2.4 m² where it was 13.4.
 
