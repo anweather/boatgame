@@ -1,0 +1,23 @@
+{
+ "brief": 627,
+ "branch": "perf/no-stops",
+ "ready": true,
+ "page": null,
+ "look": [
+  "README.md: the first table",
+  "README.md: the others of the kind, dearest first"
+ ],
+ "wrong": [
+  "nobody has walked it: no Unity was here and no picture was timed",
+  "after a jump, a load or a moved hour the sky and the sea may go without a calm or a fog for about a second, and two players may differ for that second",
+  "while all sleep the workers have two seconds instead of two minutes; not tried",
+  "the walk the PC's command follows was never tried on the ground",
+  "in the first seconds after the dark a far jump still measures its islands on the drawing thread"
+ ],
+ "next": [
+  "the PC: node tools/measure/play/stops.mjs out/stops --before <old Boat.exe> --after <new Boat.exe>",
+  "VillagePeople.Update as a village's day turns, with Unity at hand",
+  "the sea remembers the weather by the unmoved hour: the curator says whether to put it right"
+ ],
+ "ask": null
+}
