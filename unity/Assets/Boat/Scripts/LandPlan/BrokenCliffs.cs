@@ -217,6 +217,7 @@ public sealed partial class BrokenCliffs
         if (shut) OpenWhereFallen();
         cubes = new RockCubes(this);
         ChokePockets();
+        if (pockets != null) Hold(CliffKey.CellOf(CliffKey.Feet)).AsTheRockLiesNow();
         cubes = new RockCubes(this);
     }
 

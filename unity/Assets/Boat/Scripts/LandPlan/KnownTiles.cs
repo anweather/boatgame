@@ -16,6 +16,8 @@ public sealed class KnownTiles<T>
 
     public bool Has(int x, int y, int z, out T known) => all.TryGetValue(Key(x, y, z), out known);
 
+    public void Forget() => all.Clear();
+
     public T Put(int x, int y, int z, T made) => all[Key(x, y, z)] = made;
 
     public IEnumerable<((int x, int y, int z) at, T known)> All

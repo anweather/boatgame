@@ -220,6 +220,14 @@ public sealed class CliffHold
         settled = true;
     }
 
+    public void AsTheRockLiesNow()
+    {
+        rock.Forget();
+        footings.Forget();
+        foreach (var pass in after)
+            if (pass != fell) pass.Forget();
+    }
+
     static bool Beside(HashSet<(int, int, int)> moved, (int x, int y, int z) t)
     {
         for (int k = 0; k < 27; k++)
