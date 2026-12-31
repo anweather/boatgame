@@ -2569,6 +2569,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/LandingSand.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafBrush.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafedWood.cs"                                   Module="look" />
@@ -2585,6 +2586,7 @@
     <GameModuleFile Include="$(Game)Look/PlantRecipe.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/ReefShape.cs"                                    Module="look" />
+    <GameModuleFile Include="$(Game)Look/SandWaves.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/ShoreFlora.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />

@@ -20,6 +20,13 @@ public sealed partial class GroundLookStep : RaisingStep
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), WaysWornId = Shader.PropertyToID("_WaysWorn"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
+    readonly LandingSandShown landingSand = new();
+
+    public override void EveryFrame(Islands islands)
+    {
+        if (BeachLook.Shown > 0f) landingSand.Set();
+    }
+
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var turn = InParts.Turn();

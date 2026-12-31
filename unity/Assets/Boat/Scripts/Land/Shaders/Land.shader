@@ -553,7 +553,7 @@ Shader "Boat/Land"
                 #if defined(_SAND_OVERLAY)
                 softSand = SandPatchAt(p.xz).r;
                 #endif
-                float2 qStep = fwidth(q);
+                float2 beachAcross = ddx(q), beachDown = ddy(q), qStep = abs(beachAcross) + abs(beachDown);
                 float overSea = p.y - _SeaLevel, sandAbove = p.y - softSand - _SeaLevel, sandAboveStep = fwidth(sandAbove);
                 float deep = -overSea;
                 bool under = _SeaUnder > 0.5, clearWater = false;
@@ -968,7 +968,10 @@ Shader "Boat/Land"
                     [branch] if (_MadeLook > 0.0) bareSand = lerp(bareSand, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
                     float beachPixel = max(qStep.x, qStep.y), above = overSea;
                     float3 toSun = light.direction;
-                    BeachGround beach = BeachAt(bareSand, q, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
+                    BeachStep beachStep;
+                    beachStep.x = beachAcross;
+                    beachStep.y = beachDown;
+                    BeachGround beach = BeachAt(bareSand, q, beachStep, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
                     float beachShare = saturate(sandy + coral) * (clearWater ? 1.0 : saturate(_BeachLook.x));
                     #if defined(GROUND_UNDERFOOT)
                     beachShare *= 1.0 - floorSandy;

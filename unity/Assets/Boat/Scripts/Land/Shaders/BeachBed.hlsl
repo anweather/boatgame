@@ -30,16 +30,17 @@ float BeachGathered(float2 q, float deep, float2 toSun, float time)
     return lerp(1.0, nets, 0.62 * saturate(deep * 5.0) * exp(-deep / 7.0));
 }
 
-void BeachUnder(inout BeachGround g, float2 q, float deep, float2 fall, float reef, float pixel, float2 toSun, float time)
+void BeachUnder(inout BeachGround g, float2 q, BeachStep s, BeachWays ways, float deep, float reef, float pixel, float2 toSun, float time, float broad, float close)
 {
     float rippled = smoothstep(0.12, 0.4, deep) * smoothstep(9.0, 4.0, deep);
     [branch] if (rippled > 0.0)
     {
-        float2 rise;
-        float across = lerp(0.13, 0.34, saturate(deep / 2.5)), waver = 1.7 * Noise(q * 1.1 + 5.0) + 0.7 * Noise(q * 3.3);
-        float crest = BeachCrests(-deep, fall, across, waver, pixel, rise), kept = rippled * lerp(0.45, 1.0, Noise(q * 0.35 + 8.0));
-        g.rise += rise * 0.3 * kept;
-        g.color *= lerp(1.0, lerp(0.78, 1.1, crest), kept);
+        float wider = smoothstep(1.0, 1.9, deep), kept = rippled * lerp(0.35, 1.0, smoothstep(0.3, 0.6, 0.5 * broad + 0.5 * close));
+        float4 ribs = 0.0;
+        [branch] if (wider < 1.0) ribs += (1.0 - wider) * BeachRun(q, s, ways, LaidRipples, RipplesAcross * 1.3);
+        [branch] if (wider > 0.0) ribs += wider * BeachRun(q, s, ways, LaidRipples, RipplesAcross * 3.1);
+        g.rise += ribs.xy * kept;
+        g.color *= lerp(1.0, 0.7 + 0.56 * ribs.z, kept);
     }
     float grown = smoothstep(0.6, 1.4, deep) * smoothstep(8.0, 5.0, deep);
     [branch] if (grown > 0.0)

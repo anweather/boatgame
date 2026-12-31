@@ -64,6 +64,7 @@ public sealed class Biome
     public float darkTo { get; set; }
     public float darkShare { get; set; }
     public bool smokes { get; set; }
+    public bool stonyBeach { get; set; }
     public bool birdsWheel { get; set; }
     public GroundLook[] fields = System.Array.Empty<GroundLook>();
     public string[] growth = System.Array.Empty<string>();
