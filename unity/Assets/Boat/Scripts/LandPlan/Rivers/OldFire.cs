@@ -34,7 +34,7 @@ public sealed class OldFire
         Rings();
         Wood();
         Peats();
-        page = On(0.92f, -0.22f) + Vector3.up * 0.012f;
+        page = On(0.84f, 0.12f) + Vector3.up * 0.024f;
         Stone(page + new Vector3(outward.x, 0f, outward.y) * 0.03f + Vector3.up * 0.045f, 0.13f, 40);
     }
 

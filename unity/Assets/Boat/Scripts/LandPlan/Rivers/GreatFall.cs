@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class GreatFall
 {
-    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 4f, TurnsLeast = 3f, Scree = 1.35f, CloseTo = 32f, RockOffTheWay = 11f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f, SkinBack = 5f, ChannelBeside = 3f, HillsAhead = 26f, WallLeast = 7f, OpenLeast = 14f, OpensShort = 16f, FlankFrom = 13f, FlankWhole = 25f, Blends = 5f, StepHigh = 0.72f, StepLevel = 0.72f, OverTheSea = 1.2f, Scrambles = 0.78f, ClimbsLeast = 12f, ClimbsEasily = 0.6f, SteepensFrom = 15f, Steepens = 0.7f, BankWhole = 6f, BankTo = 11f, ButtsOut = 1.1f;
+    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 4f, TurnsLeast = 3f, Scree = 1.35f, CloseTo = 40f, RockOffTheWay = 11f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f, SkinBack = 5f, ChannelBeside = 3f, HillsAhead = 26f, WallLeast = 7f, OpenLeast = 14f, OpensShort = 16f, FlankFrom = 13f, FlankWhole = 25f, Blends = 5f, StepHigh = 0.72f, Turfed = 0.3f, OverTheSea = 1.2f, Scrambles = 0.78f, ClimbsLeast = 12f, ClimbsEasily = 0.6f, SteepensFrom = 15f, Steepens = 0.7f, BankWhole = 6f, BankTo = 11f, ButtsOut = 1.1f;
     const int WayFrom = 640;
 
     public readonly int seed;
@@ -69,7 +69,7 @@ public sealed partial class GreatFall
         for (int k = 1; k < rim.at.Count; k++) if (rim.at[k - 1].x < 0f && rim.at[k].x >= 0f) (shifts, Middle) = (84f - k * GreatFallRim.Every, k * GreatFallRim.Every);
         tops = new float[rim.at.Count];
         bases = new float[tops.Length];
-        for (int k = 0; k < tops.Length; k++) (tops[k], bases[k]) = (TopOf(rim.at[k]), course.At(fall.lip * RiverCourse.Every + Mathf.Max(rim.at[k].y, 9f)).level);
+        for (int k = 0; k < tops.Length; k++) (tops[k], bases[k]) = (TopOf(rim.at[k]) - Notched(k * GreatFallRim.Every, rim.at[k]), course.At(fall.lip * RiverCourse.Every + Mathf.Max(rim.at[k].y, 9f)).level);
         for (float along = Middle; along < rim.Long && cornerLeft != Vector2.zero; along += GreatFallRim.Every)
             if (turnsAt > rim.Long || (rim.Point(along) - cornerLeft).sqrMagnitude < (rim.Point(turnsAt) - cornerLeft).sqrMagnitude) turnsAt = along;
         slopes = new float[tops.Length];
@@ -100,6 +100,12 @@ public sealed partial class GreatFall
     {
         float aside = Mathf.Max(Mathf.Abs(local.x) - fall.half, 0f), beside = fall.top + 0.12f + 0.16f * Mathf.Min(aside, 6f);
         return Mathf.Lerp(beside, Mathf.Max(natural(Out(local)), fall.foot + 3f), RiverNoise.Ease(2f, 9f, aside));
+    }
+
+    float Notched(float along, Vector2 local)
+    {
+        float aside = RiverNoise.Ease(fall.half + 2.5f, fall.half + 6f, Mathf.Abs(local.x)), broad = RiverNoise.Along(seed + 141, along / 5.3f), fine = RiverNoise.Along(seed + 142, along / 1.9f);
+        return aside * (1.7f * RiverNoise.Ease(0.05f, 0.75f, broad) + 0.5f * RiverNoise.Ease(0.1f, 0.6f, fine));
     }
 
     static float On(float[] of, float along)

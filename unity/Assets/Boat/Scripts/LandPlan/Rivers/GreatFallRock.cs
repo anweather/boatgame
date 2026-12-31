@@ -4,8 +4,11 @@ using UnityEngine;
 
 public sealed class GreatFallRock
 {
-    public const float TopFrom = 9f, HardWide = 2.9f, HardHigh = 1.7f, SoftWide = 2.3f, SoftHigh = 0.85f, Tilts = 0.11f, Leans = 0.9f, Masters = 8.5f, Parts = 0.012f, FineTo = 0.6f, Brink = 0.3f, BrinkBack = 2.4f;
-    const int Rays = 14, SeenEvery = 4;
+    public const float TopFrom = 9f, HardWide = 2.9f, HardHigh = 1.7f, SoftWide = 2.3f, SoftHigh = 0.85f, Leans = 0.9f, Masters = 8.5f, Parts = 0.012f, FineTo = 0.6f, Brink = 0.3f, BrinkBack = 2.4f;
+    static readonly Vector2 Dips = new(0.17f, -0.1f);
+    const float TurfShare = 0.4f, Rows = 31f;
+    const float Together = 0.4f, Bays = 0.7f;
+    const int BedsTogether = 3, UnderTheTurf = 2, Rays = 14, SeenEvery = 4;
 
     public struct Place
     {
@@ -35,10 +38,12 @@ public sealed class GreatFallRock
         return line;
     }
 
+    static float Long(List<Vector2> line, int k) => (line[k] - line[k - 1]).magnitude * (k <= UnderTheTurf ? TurfShare : 1f);
+
     static float Length(List<Vector2> line)
     {
         float whole = 0f;
-        for (int k = 1; k < line.Count; k++) whole += (line[k] - line[k - 1]).magnitude;
+        for (int k = 1; k < line.Count; k++) whole += Long(line, k);
         return whole;
     }
 
@@ -50,8 +55,8 @@ public sealed class GreatFallRock
         for (int n = 0; n < many; n++)
         {
             float want = whole * n / (many - 1f);
-            while (at < line.Count - 1 && on + (line[at] - line[at - 1]).magnitude < want) on += (line[at] - line[at++ - 1]).magnitude;
-            to[n] = Vector2.Lerp(line[at - 1], line[at], Mathf.Clamp01((want - on) / Mathf.Max((line[at] - line[at - 1]).magnitude, 1e-5f)));
+            while (at < line.Count - 1 && on + Long(line, at) < want) on += Long(line, at++);
+            to[n] = Vector2.Lerp(line[at - 1], line[at], Mathf.Clamp01((want - on) / Mathf.Max(Long(line, at), 1e-5f)));
         }
         return to;
     }
@@ -107,9 +112,10 @@ public sealed class GreatFallRock
 
     int BedAt(float along, float y, float roof, out float h, out float within)
     {
-        h = y + Tilts * along + 0.3f * RiverNoise.Along(seed + 106, along / 7f) + 0.09f * RiverNoise.Along(seed + 107, along / 0.9f);
+        var at = of.rim.Point(along - of.shifts);
+        h = y + Dips.x * at.x + Dips.y * at.y + 0.3f * RiverNoise.Along(seed + 106, along / 7f) + 0.09f * RiverNoise.Along(seed + 107, along / 0.9f);
         bool hard = y > roof + 0.3f * RiverNoise.Along(seed + 108, along / 3.3f);
-        float beds = hard ? h / HardHigh + 0.38f * RiverNoise.Along(seed + 109, h / 3.1f + 40f) : h / SoftHigh + 1.05f * RiverNoise.Along(seed + 110, h / 2.9f + 40f);
+        float beds = hard ? h / HardHigh + 0.55f * RiverNoise.Along(seed + 109, h / 2.7f + 40f) : h / SoftHigh + 1.3f * RiverNoise.Along(seed + 110, h / 2.6f + 40f);
         int bed = Mathf.FloorToInt(beds);
         within = beds - bed;
         return hard ? bed : bed + SoftBeds;
@@ -118,7 +124,8 @@ public sealed class GreatFallRock
     int BlockAt(float along, float h, int bed, out float within, out float own)
     {
         bool hard = bed < SoftBeds / 2;
-        own = (hard ? HardWide : SoftWide) * Mathf.Lerp(0.5f, 2.9f, RiverNoise.Hash(seed + 111, bed, 1) * RiverNoise.Hash(seed + 125, bed, 1));
+        if (RiverNoise.Hash(seed + 129, bed / BedsTogether, 5) < Together) bed = bed / BedsTogether * BedsTogether;
+        own = (hard ? HardWide : SoftWide) * Mathf.Lerp(0.85f, 3.4f, RiverNoise.Hash(seed + 111, bed, 1) * RiverNoise.Hash(seed + 125, bed, 1));
         float slants = (hard ? Leans : 1.3f * Leans) * (RiverNoise.Hash(seed + 112, bed, 2) - 0.35f);
         float joints = (along + slants * h) / own + 7f * RiverNoise.Hash(seed + 113, bed, 3) + 0.1f * RiverNoise.Along(seed + 114, h / 1.1f);
         int joint = Mathf.FloorToInt(joints), master = Mathf.FloorToInt((along + 0.45f * h) / Masters + 0.12f * RiverNoise.Along(seed + 115, h / 1.7f));
@@ -135,6 +142,7 @@ public sealed class GreatFallRock
         float stands = (hard ? 0.6f : 0.5f) * (RiverNoise.Hash(seed + 126, rock.bed, 7) - 0.45f) + (hard ? 0.55f : 0.26f) * (RiverNoise.Hash(seed + 116, rock.block, rock.bed) - 0.45f), goes = RiverNoise.Hash(seed + 117, rock.block, rock.bed);
         if (goes < (hard ? 0.13f : 0.07f)) stands -= hard ? 0.95f : 0.45f;
         stands += 0.75f * RiverNoise.At(seed + 9, middle / 5.7f, level / 4.3f) + 0.35f * (RiverNoise.Hash(seed + 118, rock.block & 63, 4) - 0.5f);
+        stands += Bays * RiverNoise.Ease(of.fall.half + 1f, of.fall.half + 6f, Mathf.Abs(of.rim.Point(along - of.shifts).x)) * RiverNoise.At(seed + 130, along / 6.5f, y / 21f);
         stands += own * 0.24f * (RiverNoise.Hash(seed + 119, rock.block, rock.bed) - 0.5f) * (across - 0.5f) + high * 0.26f * (RiverNoise.Hash(seed + 120, rock.block, rock.bed) - 0.6f) * (up - 0.5f);
         stands += 0.07f * RiverNoise.At(seed + 121, along / 0.8f, y / 0.5f);
         (rock.stands, rock.tone) = (stands, RiverNoise.Hash(seed + 122, rock.block, rock.bed));
@@ -251,7 +259,7 @@ public sealed class GreatFallRock
 
     public Place[][] Skin(float every)
     {
-        int columns = Mathf.CeilToInt(of.rim.Long / every), many = Mathf.CeilToInt(36f / every);
+        int columns = Mathf.CeilToInt(of.rim.Long / every), many = Mathf.CeilToInt(Rows / every);
         var all = new Place[columns + 1][];
         LowWork.For(0, columns + 1, k => all[k] = Column(of.rim.Long * k / columns, many, of.rim.Long / columns));
         return all;

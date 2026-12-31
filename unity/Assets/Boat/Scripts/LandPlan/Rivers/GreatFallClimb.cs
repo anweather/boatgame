@@ -115,10 +115,14 @@ public sealed partial class GreatFall
     {
         float share = RiverNoise.Ease(0.9f, 1.8f, Risen(along));
         if (share <= 0f) return high;
-        int block = Mathf.FloorToInt(beyond / 1.15f + 0.3f * RiverNoise.Along(seed + 71, along / 1.3f));
-        float steps = high / StepHigh + 0.5f * (block & 1) + 0.35f * RiverNoise.Hash(seed + 73, block, 1) + 0.55f * RiverNoise.Along(seed + 72, high / 1.6f + block * 5f);
-        int step = Mathf.FloorToInt(steps);
-        float leans = 0.12f * (RiverNoise.Hash(seed + 74, block, step) - 0.5f);
-        return high + share * (StepHigh * (RiverNoise.Ease(StepLevel, 1f, steps - step) - (steps - step)) + leans);
+        float skewed = high + climbs * beyond * 0.75f * RiverNoise.Along(seed + 71, high / 2.1f) + 0.3f * (RiverNoise.Hash(seed + 73, Mathf.FloorToInt(beyond / 1.3f + 0.25f * RiverNoise.Along(seed + 77, high / 1.1f)), Mathf.FloorToInt(high / 1.7f)) - 0.5f);
+        float from = Base(Middle) - 3f;
+        int step = 0;
+        while (from + Rise(step) < skewed) from += Rise(step++);
+        float tall = Rise(step), on = (skewed - from) / tall, level = RiverNoise.Hash(seed + 76, step, 3);
+        if (RiverNoise.Hash(seed + 75, step, 2) < Turfed) return high;
+        return high + share * (tall * (RiverNoise.Ease(Mathf.Lerp(0.82f, 0.92f, level), 1f, on) * 0.9f + 0.1f * on - on));
     }
+
+    float Rise(int step) => Mathf.Lerp(0.32f, 0.92f, RiverNoise.Hash(seed + 74, step, 1));
 }

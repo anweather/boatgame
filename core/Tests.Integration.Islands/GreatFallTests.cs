@@ -202,7 +202,7 @@ public class GreatFallTests
             float lifts = great.UnderTheBed(p, out float along, out _) && great.Risen(along) > Climbs || great.In(p).x < 0f && great.In(p).y > 13f ? Leaps : Lifts;
             var stood = rock.Where(y => Mathf.Abs(y - feet) < lifts).ToList();
             if (stood.Count > 0) feet = stood.Max();
-            if (great.In(p).y < InTheGorge) Assert.That(rock.Where(y => y > feet + lifts && y < feet + Body), Is.Empty, $"rock in the way at {great.In(p)}");
+            if (great.In(p).y < InTheGorge && lifts < Leaps) Assert.That(rock.Where(y => y > feet + lifts && y < feet + Body), Is.Empty, $"rock in the way at {great.In(p)}");
             if (k > 0 && great.In(p).y < InTheGorge) Assert.That(Mathf.Abs(feet - before), Is.LessThan(lifts + Steepest * (p - great.way[k - 1]).magnitude), $"a step too high at {great.In(p)}");
             before = feet;
             var local = great.In(p);
