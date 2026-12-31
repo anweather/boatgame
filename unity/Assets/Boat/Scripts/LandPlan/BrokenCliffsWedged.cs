@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed partial class BrokenCliffs
 {
-    const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f;
+    const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f, GullyFrom = 150f, StairMost = 6f;
     const int LooksAgain = 10, WholeFrom = 3, Widest = 3;
     volatile WedgedStones wedged;
     WedgedStones found;
@@ -160,11 +160,12 @@ public sealed partial class BrokenCliffs
             foreach (var at in PostsBeside(p))
                 if (!lowest.TryGetValue(at, out float had) || p.y < had) lowest[at] = p.y;
         var over = h.lip is { } lip ? (at: lip.from, high: lip.to.y) : h.enters is { } enters ? (at: enters.to, high: enters.from.y) : (at: h.at, high: h.at.y + WholeRound);
+        bool gully = h.area > GullyFrom;
         foreach (var ((j, i), low) in lowest)
         {
             float dx = i - over.at.x, dz = j - over.at.z, to = over.high - UnderTheLip - StonesFall * Mathf.Max(0f, Mathf.Sqrt(dx * dx + dz * dz) - LieLevel);
-            if (whole) to = Mathf.Max(to, low + WholeRound);
-            if (to <= low + 0.1f) continue;
+            if (whole && !gully) to = Mathf.Max(to, low + WholeRound);
+            if (to <= low + 0.1f || gully && to > low + StairMost) continue;
             more.Wedge(i, j, low - UnderFloor, to);
             touched.Add((i >> 5, j >> 5));
         }
