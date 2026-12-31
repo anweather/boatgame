@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T05:20:07-07:00",
+ "at": "2026-12-31T06:19:17-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Boulders look like stone",
+   "line": "For build six",
+   "at": "2026-12-31T05:58:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/loose-rock-close/docs/research/looks/loose-rock-close"
+  },
+  {
+   "title": "Web server made safer",
+   "line": "Being tested",
+   "at": "2026-12-31T06:08:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/before-the-key"
+  },
+  {
    "title": "Cities appear in seconds",
    "line": "For build six",
    "at": "2026-12-31T05:13:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Works by rules",
    "at": "2026-12-31T02:14:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-minds/docs/work/reviews/web-game/minds"
-  },
-  {
-   "title": "Your fourth build is ready",
-   "line": "Play it",
-   "at": "2026-12-31T02:30:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-4-unity"
-  },
-  {
-   "title": "The game starts quicker",
-   "line": "One fifth of work",
-   "at": "2026-12-31T01:24:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/click-to-beach/docs/research/speed/from-click-to-beach"
   }
  ]
 }
