@@ -1,0 +1,24 @@
+{
+  "brief": 653,
+  "branch": "chore/web-game-pipeline",
+  "ready": true,
+  "page": null,
+  "look": [
+    "docs/work/reviews/web-game/pipeline/version.jpg",
+    "docs/work/reviews/web-game/pipeline/before-after.jpg"
+  ],
+  "wrong": [
+    "The workflow has not run on GitHub yet, and nothing has run on the real server",
+    "A sick version parts the players for about a minute before the last good one is back",
+    "Two jobs may write packages, not one: next and live each move a tag",
+    "The four places come made from pages/walk, not from source",
+    "206 of the walk's tests are left out where not all the towns are made, as before"
+  ],
+  "next": [
+    "Make the environment web-game-live with yourself as reviewer, then merge",
+    "After the first run make both packages public and tap",
+    "Move the server over with the five lines, keeping its .env and its volume",
+    "Try a new version beside the old one before the change"
+  ],
+  "ask": "Will you make the environment web-game-live, with yourself as required reviewer, before this is merged?"
+}
