@@ -6,7 +6,7 @@ public static class FarWoods
 {
     public const int Sides = 5, FewSides = 4;
     public const float FewUnder = 3f, PalmDip = 1.9f, Lean = 1.3f;
-    public const float StemsFrom = 5f, StemHalf = 0.65f, StemWide = 3f, Fuller = 1.16f, ShoulderWide = 0.8f, ShoulderDown = 0.3f, StemInto = 0.4f, IntoCrown = 0.4f, HeapFuller = 1.2f, HeapOver = 0.62f, PeakFuller = 1.45f, PeakAside = 0.2f, HeapTopLit = 1.22f, HeapRimLit = 0.8f, ShownUnder = 1.5f, StoneLean = 2.4f, GoesLast = 0.02f, GoesFirst = 0.75f, FrondsRise = 0.6f, FrondsHang = 1.5f;
+    public const float StemsFrom = 5f, StemHalf = 0.65f, StemStout = 26f, StemWide = 3f, Fuller = 1.16f, ShoulderWide = 0.8f, ShoulderDown = 0.3f, StemInto = 0.4f, IntoCrown = 0.4f, HeapFuller = 1.2f, HeapOver = 0.62f, PeakFuller = 1.45f, PeakAside = 0.2f, HeapTopLit = 1.22f, HeapRimLit = 0.8f, ShownUnder = 1.5f, StoneLean = 2.4f, GoesLast = 0.02f, GoesFirst = 0.75f, FrondsRise = 0.6f, FrondsHang = 1.5f;
     const int HeapSides = 3;
     public static readonly Color Bark = new(0.11f, 0.075f, 0.05f);
     public const float TopLit = 1.16f, RimLit = 0.86f, OwnTone = 0.16f, WallTone = 0.55f;
@@ -190,7 +190,7 @@ public static class FarWoods
                 for (int h = 0; h < t.heaps.Length; h++) Heap(made, t, t.heaps[h], t.round && (h == 0 || h < t.heaps.Length - 1));
             made.tree = -1;
             if (t.stone) continue;
-            if (t.heaps == null ? t.stem > StemsFrom : t.stem - Under(t) > ShownUnder) Stem(made, t.tip, t.heaps == null ? t.dip * StemInto : Under(t), t.stem, StemHalf, t.heaps == null || t.shut, t.bark.a > 0f ? t.bark : Bark);
+            if (t.heaps == null ? t.stem > StemsFrom : t.stem - Under(t) > ShownUnder) Stem(made, t.tip, t.heaps == null ? t.dip * StemInto : Under(t), t.stem, t.shut ? StemHalf * Mathf.Max(1f, t.stem / StemStout) : StemHalf, t.heaps == null || t.shut, t.bark.a > 0f ? t.bark : Bark);
         }
         made.goes = 0f;
         foreach (var r in roofs)

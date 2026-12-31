@@ -30,6 +30,7 @@ public static class Program
         if (args[0] == "stand-disk") return StandWait.Weighed(int.Parse(args[1]), int.Parse(args[2]), args.Contains("--every") ? int.Parse(args[Array.IndexOf(args, "--every") + 1]) : 1);
         if (args[0] == "stand-kept") return StandWait.Kept(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "stand-play") return StandWait.Play(int.Parse(args[1]), int.Parse(args[2]), args[3] == "flown");
+        if (args[0] == "flown-eyes") return FlownEyes.Said(int.Parse(args[1]), args[2], int.Parse(args[3]));
         if (args[0] == "flies-past") return StandWait.FliesPast(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 && args[3][0] != '-' ? float.Parse(args[3], Inv) : 360f, args.Length > 4 && args[4][0] != '-' ? float.Parse(args[4], Inv) : 15f);
         if (args[0] == "stand-steps") return StandWait.Steps(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "streams") return StreamsSeen.Find(int.Parse(args[1]), int.Parse(args[2]));

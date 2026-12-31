@@ -311,8 +311,10 @@
     <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FlowPast.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ForestHeaps.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestLaying.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestRock.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ForestStood.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FreshScar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/BridgeCrew.cs"                         Module="landplan" />
@@ -2615,8 +2617,6 @@
     <GameModuleFile Include="$(Game)Look/FloraPiece.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraSection.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraZones.cs"                                   Module="look" />
-    <GameModuleFile Include="$(Game)LandPlan/ForestHeaps.cs"                                  Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/ForestStood.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)Look/ForestLeafed.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/ForestShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FrondPlan.cs"                                    Module="look" />

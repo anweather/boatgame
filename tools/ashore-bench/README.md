@@ -119,6 +119,9 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 
 ## The far shape against the island
 
+`ashorelaid.dll flies-past <seed> <key, 0 the forest island> [<pace, 360>] [<seconds at home, 15>] -all-new` flies there from home in real time with the game's own workers and says which shape of each island was drawn from 12 km to its shore, and for how long nothing was (1762).
+`ashorelaid.dll flown-eyes <seed> <a .way of tools/views/flying> <how many>` prints the eyes of a flight over the forest island before it is raised, for `--eyes`, ten at a time. The forest island's cut sea cliffs and cave are not drawn here: only its far shape has its cliffs.
+
 `--as-played` draws both with the cliffs in broken layers and the old land, as a build has them; `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
 <key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
 unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.

@@ -29,10 +29,10 @@ public static class ForestHeaps
 
     public static Color Bark(ForestTrees.Kind kind) => kind switch
     {
-        ForestTrees.Kind.Pine => new Color(0.067f, 0.042f, 0.029f, 1f),
-        ForestTrees.Kind.Aspen => new Color(0.21f, 0.21f, 0.185f, 1f),
-        ForestTrees.Kind.Resin => new Color(0.046f, 0.036f, 0.025f, 1f),
-        _ => new Color(0.055f, 0.055f, 0.05f, 1f),
+        ForestTrees.Kind.Pine => new Color(0.042f, 0.026f, 0.017f, 1f),
+        ForestTrees.Kind.Aspen => new Color(0.15f, 0.15f, 0.13f, 1f),
+        ForestTrees.Kind.Resin => new Color(0.03f, 0.023f, 0.016f, 1f),
+        _ => new Color(0.03f, 0.028f, 0.023f, 1f),
     };
 
     public static PlantedHeaps.Heap[] On(ForestTrees.Tree t)
