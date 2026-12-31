@@ -1,7 +1,7 @@
 // The view and the walk under real thumbs, on an unseen phone at home: how many swipes turn one round; whoever pushes one thumb towards Loth from the beach, some way beside her, comes to stand before her and is offered a word; the walking thumb slid sideways turns one; a look away is not taken back; a view left in the sky comes level. Usage: node tools/web-game/site/try-view.mjs <folder> [--site <a made site kept aside, in place of out/>] [--part <anything: it has one>]
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { aboard, quiet, stands, steers, wait } from './asea.mjs';
+import { aboard, lets, quiet, stands, steers, wait } from './asea.mjs';
 import { browsed, goes, shot, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), [folder] = args, b = await browsed({ folder: args.includes('--site') ? args[args.indexOf('--site') + 1] : undefined, server: {} }), wrong = [], holds = (what, fine, more = '') => {
@@ -37,7 +37,8 @@ try {
   await aboard(p, 0.3);
   await steers(p, 0.02);
   await until(p, () => window.walk.key === 'home-village' && window.walk.life && window.walk.voyage.minds?.who('loth')?.here !== undefined, null, 40000);
-  await p.evaluate(() => (clearInterval(window.steering), (window.walk.voyage.minds.hold.triesAt = 1e9), window.walk.voyage.morning && Object.assign(window.walk.voyage.morning, { done: true, greets: -1, met: { v: null, t: 60 } })));
+  await lets(p);
+  await p.evaluate(() => ((window.walk.voyage.minds.hold.triesAt = 1e9), window.walk.voyage.morning && Object.assign(window.walk.voyage.morning, { done: true, greets: -1, met: { v: null, t: 60 } })));
   await begins();
   let turned = 0, n = 0;
   for (; n < 12 && turned < Math.PI * 0.95; n++) {
@@ -88,7 +89,7 @@ try {
   await p.evaluate(() => Object.assign(window.walk.voyage.minds, { sends: { id: 'loth', till: 1e9 }, goesTo: { id: 'loth', for: 45 } }));
   await wait(1500);
   const led = await is();
-  await swipes(2, [230, 480], [110, 0]);
+  await swipes(2, [230, 730], [110, 0]);
   await wait(700);
   const looks = await is();
   holds('while a sign leads one, one can look about and is still led', around(looks.yaw - led.yaw) > 0.4 && looks.far < led.far - 0.8, `${around(looks.yaw - led.yaw).toFixed(2)} aside, ${(led.far - looks.far).toFixed(1)} m nearer`);

@@ -664,6 +664,10 @@ export class Minds {
     return [...this.hands, ...[...this.souls.values()].filter((o) => o.here)];
   }
 
+  get standing() {
+    return this.people.filter((o) => !o.comes && !(o instanceof Hand && o.job));
+  }
+
   nearest(within = Near, any = false) {
     const { voyage: v } = this, at = this.player, { yaw } = v.page.state, all = [];
     for (const one of this.people) {

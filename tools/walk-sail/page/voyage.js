@@ -97,7 +97,7 @@ export class Voyage {
 
   whoStands() {
     const { minds } = this;
-    return (minds?.people ?? []).filter((o) => o.friend?.figure && !o.comes && !o.job && (o.at ?? o.spot) && minds.head(o) && !minds.walled(o)).map((o) => ({ id: o.person.id, at: [(o.at ?? o.spot)[0], (o.at ?? o.spot)[2]], head: minds.head(o) }));
+    return (minds?.standing ?? []).filter((o) => o.friend?.figure && (o.at ?? o.spot) && minds.head(o) && !minds.walled(o)).map((o) => ({ id: o.person.id, at: [(o.at ?? o.spot)[0], (o.at ?? o.spot)[2]], head: minds.head(o) }));
   }
 
   get gazesFreely() {
