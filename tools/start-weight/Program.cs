@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Threading;
 using UnityEngine;
 
-public static class Program
+public static partial class Program
 {
     const double MB = 1048576.0;
     static readonly Stopwatch clock = Stopwatch.StartNew();
@@ -54,7 +54,7 @@ public static class Program
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
         stands = args.Contains("stands");
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "stands" && a != "island" && args[k] != "island").ToArray();
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "city" && a != "ship" && a != "storm" && a != "stands" && a != "island" && args[k] != "island" && args[k] != "city").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -100,6 +100,21 @@ public static class Program
             if (walked) Walked(stood, null);
             return 0;
         }
+        if (args.Contains("city"))
+        {
+            City(world, seed, args.SkipWhile(a => a != "city").Skip(1).FirstOrDefault(a => a[0] != '-'), walked);
+            return 0;
+        }
+        if (args.Contains("ship"))
+        {
+            Ship(walked);
+            return 0;
+        }
+        if (args.Contains("storm"))
+        {
+            Storm(world, seed, walked);
+            return 0;
+        }
         if (args.Contains("near"))
         {
             var isle = world.NearIsle(seed);
@@ -130,6 +145,8 @@ public static class Program
             var paved = isle.Paved;
             var far = isle.Far;
             Said("its paving and how it looks from far off");
+            var held = TownHeld(isle);
+            if (walked) Walked(stood, held);
             if (walked) Walked(stood, new Dictionary<string, object> { ["the town's plan"] = isle.Plan, ["from far off"] = far, ["the paving"] = paved, ["the isle"] = isle });
             return 0;
         }
