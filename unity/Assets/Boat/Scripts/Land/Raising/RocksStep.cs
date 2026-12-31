@@ -75,10 +75,10 @@ public sealed partial class RocksStep : RaisingStep
         var joined = new JoinedDrawn<T>(JoinedSquare, layout);
         (g.joined, g.dropJoined) = (joined, joined.Drop);
         var cuts = g.cut;
-        var ahead = new MadeAhead<(Cut piece, T[] near, T[][] far)>(cuts.Count, SquaresAhead, k =>
+        var ahead = new MadeAhead<(Cut piece, NearRockCorner[] near, T[][] far)>(cuts.Count, SquaresAhead, k =>
         {
             var piece = WithLevels(cuts[k], rocks);
-            return (piece, cornersOf(piece.levels[0]), FarCorners(piece, cornersOf));
+            return (piece, NearRockCorner.Of(piece.levels[0]), FarCorners(piece, cornersOf));
         });
         while (!ahead.Done)
         {
@@ -101,10 +101,11 @@ public sealed partial class RocksStep : RaisingStep
                     pieces[l] = joined.Add(cut.square.lo, cut.square.hi, farther[l], level.tris);
                     continue;
                 }
-                meshes[l] = Laid("Rocks", l == 0 ? own : cornersOf(level), level.tris, layout);
+                meshes[l] = Laid("Rocks", l == 0 ? own : NearRockCorner.Of(level), level.tris, NearLayout);
             }
             var near = RaisedIsland.Part(g.part.transform, "Rocks " + (g.near.Count + 1), meshes[0], material);
             g.near.Add(near);
+            g.worn.Add((near, false));
             island.near.Add(near);
             shown.Add(cut.square, near, meshes, g.joined, pieces);
             cut.square.levels.Clear();
@@ -129,7 +130,8 @@ public sealed partial class RocksStep : RaisingStep
         }
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
         rocks.colors = rocks.farColors = null;
-        rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = null;
+        rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = rocks.edges = null;
+        (rocks.inner, rocks.turns) = (null, null);
         rocks.tris = rocks.farTris = null;
         g.cut = null;
     }

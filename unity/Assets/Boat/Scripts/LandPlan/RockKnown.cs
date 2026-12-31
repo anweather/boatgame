@@ -1,12 +1,13 @@
-// What a loose rock's shader is told corner by corner (667), in numbers its packed corner already has room for: how far the corner is from a broken edge (blue), how much moss may grow there (red), whether water stands at its foot (alpha), and in the lichen's third number which shape it has and a number of its own, 1 to 5; nought is no loose rock.
+// What a loose rock's shader is told corner by corner (667), in numbers its packed corner already has room for: how far the corner is from a broken edge (blue), how much moss may grow there (red), whether water stands at its foot (alpha), and in the lichen's third number which shape it has a number of its own and how round its edges are worn, 1 to 33; nought is no loose rock.
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class RockKnown
 {
+    public const int Shapes = 4;
     public const float EdgeReach = 0.5f, HardFrom = 26f, MossSunny = 0.18f, MossLow = 0.22f, MossHigh = 0.3f;
 
-    public static float Told(RockShape shape, float own) => 1f + (int)shape + 0.1f + 0.8f * own;
+    public static float Told(RockShape shape, float own, int round) => 1f + (int)shape + Shapes * round + 0.1f + 0.8f * own;
 
     public static float MossOfPlace(float h, bool seaUpwind, float shelter, float damp) => damp * Smooth(seaUpwind ? 4f : 2f, seaUpwind ? 9f : 4f, h) * Mathf.Lerp(0.6f, 1f, Smooth(0f, RockWeathering.LeeRise, shelter));
 

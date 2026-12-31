@@ -1551,6 +1551,7 @@ Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
+Land/Raising/NearRockCorner.cs
 Land/Raising/RockCorner.cs
 Land/Raising/SkinOffTheRock.cs
 Land/Raising/StepsSharedOut.cs
@@ -1898,6 +1899,8 @@ LandPlan/RockBreaking.cs
 LandPlan/RockClearance.cs
 LandPlan/RockColumns.cs
 LandPlan/RockCrag.cs
+LandPlan/RockEdges.cs
+LandPlan/RockEdgesOfOne.cs
 LandPlan/RockFalls.cs
 LandPlan/RockForm.cs
 LandPlan/RockGround.cs
