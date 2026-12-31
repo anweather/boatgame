@@ -105,7 +105,7 @@ public class VillageOverADayTests
 
     const int IslandWorlds = 40;
 
-    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 2, ["a way over a bank's face"] = 9, ["a way through a house"] = 3 };
+    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 2, ["a way over a bank's face"] = 7, ["a way through a house"] = 3 };
 
     [Test, Category("Long")]
     public void TheNineCitiesPeopleOverADay()
