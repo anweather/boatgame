@@ -1,11 +1,11 @@
-// A great outcrop and what stood as a basalt column, as one broken mass (676): leaning blocks of very unlike size, cut by the same two joints and one tilted bed, their tops snapped off aslant and stepping down to one side. How they are broken is the loose rock's own four ways (RockForm) at a greater size: worn into rounded backs, parted by one leaning cleft, lying in tilted beds, or crumbled into steps. No joint stands plumb and none is parallel to another block's, so no two sides mirror each other and no mass is a row of pipes.
+// What stood as a basalt column, as one broken mass (676), and the numbers a great outcrop shares with it (its own shape is CragBlocks', 684): leaning blocks of very unlike size, cut by the same two joints and one tilted bed, their tops snapped off aslant and stepping down to one side. How they are broken is the loose rock's own four ways (RockForm) at a greater size: worn into rounded backs, parted by one leaning cleft, lying in tilted beds, or crumbled into steps. No joint stands plumb and none is parallel to another block's, so no two sides mirror each other and no mass is a row of pipes.
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class RockCrag
 {
     public const float GreatFrom = 4.7f, StandsMost = 1.75f, FootWider = 1.55f, UndercutMost = -0.12f, LeansInMost = 0.4f, Bluntest = 0.1f, CornerOut = 1.2f, CornerLeft = 0.36f, Blunt = 0.16f, OutcropStands = 0.86f, LedgeFrom = 0.62f, LedgeWhole = 0.86f, LedgeMoss = 0.75f;
-    public const int GreatBudget = 84, GreatBulges = 66, StandingBudget = 44, StandingBulges = 38;
+    public const int GreatBudget = 118, GreatMost = 142, StandingBudget = 44, StandingBulges = 33;
 
     readonly struct Way
     {
@@ -37,21 +37,17 @@ public static class RockCrag
 
     public static float MossOnALedge(float place, Vector3 normal) => place * LedgeMoss * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LedgeFrom, LedgeWhole, normal.y));
 
-    internal static List<HewnFace> Faces(System.Func<float, float, float> R, IslandRocks.Kind kind, RockShape shape, float x, float z, float high)
+    public static float MossTold(float place, float told) => told * Mathf.Lerp(0.45f, 1f, place);
+
+    internal static List<HewnFace> Faces(System.Func<float, float, float> R, RockShape shape, float x, float z, float high)
     {
         var way = Of(shape);
         var mass = new Mass(R, way, x, z, high);
-        float down = mass.leans + R(-0.5f, 0.5f), aside = down + (R(0f, 1f) < 0.5f ? 1f : -1f) * R(1.3f, 1.9f);
+        float down = mass.leans + R(-0.5f, 0.5f);
+        _ = R(0f, 1f) + R(0f, 1f);
         Vector2 At(float a, float share) => new Vector2(Mathf.Cos(a) * x, Mathf.Sin(a) * z) * share;
-        if (kind == IslandRocks.Kind.Column)
-        {
-            mass.Block(At(down, -0.16f), 0.74f, 0.66f, way.tall, 1);
-            mass.Block(At(down, 0.42f), 0.56f, 0.6f, way.tall * way.step * R(0.55f, 0.85f), 0);
-            return mass.faces;
-        }
-        mass.Block(At(down, -0.18f), 0.72f, 0.78f, way.tall, 2);
-        mass.Block(At(down, 0.4f) + At(aside, 0.1f), 0.56f, 0.64f, way.tall * way.step * R(0.8f, 1.05f), 1);
-        mass.Block(At(aside, 0.46f) - At(down, 0.1f), 0.54f, 0.5f, way.tall * way.step * R(0.45f, 0.7f), 0);
+        mass.Block(At(down, -0.16f), 0.74f, 0.66f, way.tall, 1);
+        mass.Block(At(down, 0.42f), 0.56f, 0.6f, way.tall * way.step * R(0.55f, 0.85f), 0);
         return mass.faces;
     }
 

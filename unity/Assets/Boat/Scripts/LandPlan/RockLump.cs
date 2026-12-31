@@ -78,7 +78,7 @@ public static class RockLump
     {
         rock = default;
         float own = Seeded.Unit(seed, 667);
-        shape = RockForm.Fitting(shape, size, own);
+        shape = kind == IslandRocks.Kind.Outcrop && RockCrag.Is(kind, size) ? RockForm.Great(own) : RockForm.Fitting(shape, size, own);
         var rng = new System.Random(seed);
         var rows = RowsOf(FormOf(kind), rng);
         var crown = rows[rows.Length - 1];
@@ -112,8 +112,8 @@ public static class RockLump
 
         at.y -= size.y * deeper;
         int first = verts.Count;
-        RockForm.Lay(seed, kind, shape, at, size, turn, ground, verts, tris);
-        rock = new IslandRocks.Rock { kind = kind, at = at, size = size, turn = turn, shape = shape, own = own, first = first, count = verts.Count - first };
+        var told = RockForm.Lay(seed, kind, shape, at, size, turn, ground, verts, tris);
+        rock = new IslandRocks.Rock { kind = kind, at = at, size = size, turn = turn, shape = shape, own = own, told = told, first = first, count = verts.Count - first };
         return true;
     }
 

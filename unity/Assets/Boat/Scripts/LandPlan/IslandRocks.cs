@@ -22,6 +22,7 @@ public static class IslandRocks
         public Quaternion turn;
         public RockShape shape;
         public float own;
+        public CragTold told;
         public int first, count;
     }
 

@@ -24,7 +24,7 @@ public static class RockWeathering
         {
             var c = ground.Stone(r.kind).linear;
             var look = new Vector4(c.r, c.g, c.b, 1f);
-            for (int k = 0; k < r.count; k++) looks[r.first + k] = look;
+            for (int k = 0; k < r.count; k++) looks[r.first + k] = r.told == null ? look : new Vector4(look.x * r.told.tone[k], look.y * r.told.tone[k], look.z * r.told.tone[k], 1f);
         }
         return looks;
     }
@@ -123,7 +123,7 @@ public static class RockWeathering
             for (int k = r.first; k < r.first + r.count; k++)
             {
                 float moss = RockKnown.MossAt(made.moss[i], made.normals[k], made.lichens[k].w, r.size.y);
-                colors[k] = new Color(great ? Mathf.Max(moss, RockCrag.MossOnALedge(made.moss[i], made.normals[k])) : moss, bare, edges[k], dry);
+                colors[k] = new Color(r.told != null ? Mathf.Max(0.55f * moss, RockCrag.MossTold(made.moss[i], r.told.moss[k - r.first])) : great ? Mathf.Max(moss, RockCrag.MossOnALedge(made.moss[i], made.normals[k])) : moss, bare, edges[k], dry);
             }
         }
         return colors;
