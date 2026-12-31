@@ -32,7 +32,7 @@ public sealed class DamCover
 
     public float OffStream(Vector2 p) => stream[At(p)];
 
-    public static bool Basin(Vector2 p) => DamBody.InLake(p.x, p.y) && DamLand.Lake(p) < 1.35f;
+    public bool Basin(Vector2 p) => DamBody.InLake(p.x, p.y) && land.Height(p) < WashTo + 0.8f;
 
     public float Under(Vector2 p) => Basin(p) ? DamWater.Full() - land.Height(p) : -99f;
 

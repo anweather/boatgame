@@ -6,10 +6,10 @@ using UnityEngine;
 public sealed class DamSpared : IWildWood
 {
     public const string GrowsAs = "bamboo";
-    public const float Beside = 0.3f, RockBeside = 3.2f, Every = 2f, RoundWhole = 1.9f, RoundFades = 2.2f, TreeWhole = 1.2f, TreeFades = 1f, WallRound = 1.5f, StreamRound = 0.8f, HouseRound = 4f;
+    public const float Beside = 0.3f, RockBeside = 2.4f, IntoTheWall = 1.8f, Every = 2f, RoundWhole = 1.9f, RoundFades = 2.2f, TreeWhole = 1.2f, TreeFades = 1f, WallRound = 1.5f, StreamRound = 0.8f, HouseRound = 4f;
 
     readonly DamIsle isle;
-    readonly float[] off = new float[DamLand.Wide * DamLand.Wide];
+    readonly float[] off = new float[DamLand.Wide * DamLand.Wide], rock = new float[DamLand.Wide * DamLand.Wide];
     public readonly KeptGround bare;
 
     public DamSpared(DamIsle isle)
@@ -23,7 +23,9 @@ public sealed class DamSpared : IWildWood
             {
                 int c = j * DamLand.Wide + i;
                 var p = new Vector2(i - DamLand.Half, j - DamLand.Half);
-                off[c] = Off(p);
+                float trod = Trodden(p), stands = Mathf.Min(OffWall(p), OffOverflow(p));
+                off[c] = Mathf.Min(trod, stands - WallRound);
+                rock[c] = Mathf.Min(trod, stands + RockBeside + IntoTheWall);
                 bare.cells[(j + 2) * bare.wide + i + 2] = (byte)(255f * Mathf.Clamp01(0.5f - (Mathf.Min(off[c], isle.cover.Under(p) > -0.7f ? -1f : 99f) - Beside) * 0.5f));
             }
         });
@@ -49,7 +51,7 @@ public sealed class DamSpared : IWildWood
         return near;
     }
 
-    float Off(Vector2 p) => Mathf.Min(Mathf.Min(isle.cover.Way(p), isle.cover.OffStream(p) - StreamRound), Mathf.Min(Mathf.Min(OffWall(p) - WallRound, OffOverflow(p)), Mathf.Min(OffHouses(p), (p - DamSite.Pool).magnitude - 13f)));
+    float Trodden(Vector2 p) => Mathf.Min(Mathf.Min(isle.cover.Way(p), isle.cover.OffStream(p) - StreamRound), Mathf.Min(OffHouses(p), (p - DamSite.Pool).magnitude - 13f));
 
     public float Trod(Vector2 p) => isle.cover.Way(p);
 
@@ -60,7 +62,7 @@ public sealed class DamSpared : IWildWood
         int by = (int)Every;
         for (int j = 0; j < DamLand.Wide; j += by)
             for (int i = 0; i < DamLand.Wide; i += by)
-                if (off[j * DamLand.Wide + i] < RockBeside) Round(new Vector2(i - DamLand.Half, j - DamLand.Half), RoundWhole, RoundFades);
+                if (rock[j * DamLand.Wide + i] < RockBeside) Round(new Vector2(i - DamLand.Half, j - DamLand.Half), RoundWhole, RoundFades);
         foreach (var t in isle.woods.all)
             if (CastlePlants.High(t.tree) * t.size > 3f) Round(new Vector2(t.at.x, t.at.z), TreeWhole, TreeFades);
         return all;

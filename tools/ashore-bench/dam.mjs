@@ -10,7 +10,7 @@ export const damPasses = [
   ['damfalling', 'Land/Shaders/FallingWater.shader', 0, []], ['dammist', 'Land/Shaders/FallingWater.shader', 0, ['_MIST']],
 ];
 
-const Layouts = { built: '3,3,4,3', trod: '3,3,4,3', bed: '3,3,4,3', lake: '3,3,2,4', stream: '3,3,2,4', overflow: '3,3,2,4', falling: '3,3,4,4', mist: '3,3,4,4' };
+const Layouts = { built: '3,3,4,3', trod: '3,3,4,3', bed: '3,3,4,3', lake: '3,3,4,2', stream: '3,3,4,2', overflow: '3,3,4,2', falling: '3,3,4,4', mist: '3,3,4,4' };
 const off = (m, eye) => Math.hypot(...eye.map((v, i) => Math.max(m.low[i] - v, 0, v - m.high[i])));
 
 export class Dam {
@@ -47,9 +47,9 @@ export class Dam {
       for (const m of this.meshes) if (m.kind === kind) seq.step(pass, reflects, { ...onto, globals: all, draw: { mesh: m.file, count: m.count, cull: true } });
     for (const p of this.plants(seq, e)) seq.step('damcut', reflects, { ...onto, globals: this.leaves(eye, fine), images: { ...images, _CutSheet: '_DamSheet' }, places: p.places, draw: p.draw });
     this.taken(seq, reflects, eye);
-    const near = 0.08, wet = { ...all, unity_MatrixV: matrixV, _ScaledScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _ZBufferParams: [-1, 1, 0, 1 / near], _SunDirection: [...sun, 0] };
+    const near = 0.08, wet = { ...all, unity_MatrixV: matrixV, _ScaledScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _ZBufferParams: [-1, 1, 1 / near, 0], _SunDirection: [...sun, 0] };
     const seen = { ...images, _CameraOpaqueTexture: 'beyond', _CameraDepthTexture: 'beyonddeep' };
-    const lies = { lake: { _CastleRuns: 0, _CastleDrinks: this.drinks.lake, _CastleThere: 1, _BenchRaised: [0, this.level, 0, 0] }, stream: { _CastleRuns: 1, _CastleDrinks: this.drinks.stream, _CastleThere: 1, _BenchRaised: [0, this.flood, 0, 0] }, overflow: { _CastleRuns: 1, _CastleDrinks: [0.55, 0.32, 0.42, 0.38], _CastleThere: this.over, _BenchRaised: [0, 0, 0, 0] } };
+    const lies = { lake: { _CastleRuns: 0, _CastleReach: 0.6, _CastleDrinks: this.drinks.lake, _CastleThere: 1, _BenchRaised: [0, this.level, 0, 0] }, stream: { _CastleRuns: 1, _CastleReach: 0.3, _CastleDrinks: this.drinks.stream, _CastleThere: 1, _BenchRaised: [0, this.flood, 0, 0] }, overflow: { _CastleRuns: 1, _CastleReach: 0.15, _CastleDrinks: [0.55, 0.32, 0.42, 0.38], _CastleThere: this.over, _BenchRaised: [0, 0, 0, 0] } };
     for (const m of this.meshes) if (lies[m.kind] && (m.kind !== 'overflow' || this.over > 0.02)) seq.step('damwater', reflects, { ...onto, images: seen, globals: { ...wet, ...lies[m.kind] }, draw: { mesh: m.file, count: m.count } });
     for (const kind of ['falling', 'mist'])
       for (const m of this.meshes) if (m.kind === kind) seq.step(`dam${kind}`, reflects, { ...onto, images: seen, mix: true, globals: { ...wet, _FallsWind: [wind * 0.8, wind * 0.6, 0, clock], _FallsFacing: [...m.way, -50, 1 - m.seen] }, draw: { mesh: m.file, count: m.count } });

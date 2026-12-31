@@ -55,33 +55,105 @@ public sealed class DamWall
 
     static bool Mended(float s, float y) => new Vector2((s - 15f) / 6.5f, (y - 23.5f) / 3.6f).magnitude + 0.25f * (DamNoise.Of(s * 0.8f, y * 0.8f, 40) - 0.5f) < 1f;
 
+    readonly List<(float from, float to, float up)> proud = new(), next = new();
+
     void Face()
     {
         float y = 2.4f;
         while (y < DamSite.CrestHigh - 0.45f)
         {
-            float tall = Mathf.Min(U(0.70f, 1.15f) + 0.45f * Mathf.Clamp01((16f - y) / 12f) * U(0f, 1f), DamSite.CrestHigh - 0.35f - y);
+            float tall = Mathf.Min(U(0.62f, 1.12f) + 0.5f * Mathf.Clamp01((16f - y) / 12f) * U(0f, 1f), DamSite.CrestHigh - 0.35f - y);
             if (tall < 0.6f) tall = DamSite.CrestHigh - 0.35f - y + 0.001f;
+            bool last = y + tall > DamSite.CrestHigh - 0.5f;
             float s = -DamSite.HalfLong - U(0f, 2f);
-            while (s < DamSite.HalfLong) s += Laid(s, y, tall);
+            while (s < DamSite.HalfLong) s += Laid(s, y, tall, last);
             Firm(y - 0.4f, y + tall, DamSite.Face(y));
+            Core(y, y + tall, DamSite.Face(y) + 0.24f);
+            proud.Clear();
+            proud.AddRange(next);
+            next.Clear();
             y += tall;
         }
     }
 
-    float Laid(float s, float y, float tall)
+    void Core(float low, float high, float off)
     {
-        float wide = U(1.0f, 2.4f) + 1.5f * U(0f, 1f) * U(0f, 1f) + 0.5f * Mathf.Clamp01((14f - y) / 8f), half = y + tall * 0.5f, off = DamSite.Face(y), next = DamSite.Face(y + tall);
+        const float Each = 2.7f;
+        face.firm = false;
+        for (float s = -DamSite.HalfLong; s < DamSite.HalfLong; s += Each)
+        {
+            float mid = s + Each * 0.5f, half = (low + high) * 0.5f;
+            if (Spilled(mid, half) || Mouthed(mid, half, Each * 0.5f)) continue;
+            Put(face, mid);
+            face.Quad(V(-Each * 0.5f, low, off), V(Each * 0.5f, low, off), V(Each * 0.5f, high, off), V(-Each * 0.5f, high, off), CastleIsleStuff.Earth, Dark * 1.6f, Vector3.back);
+        }
+        face.firm = true;
+    }
+
+    float Long(float half) => U(0f, 1f) switch
+    {
+        < 0.26f => U(0.50f, 0.85f),
+        < 0.80f => U(1.0f, 1.9f),
+        _ => U(2.0f, 3.1f),
+    } + 0.4f * Mathf.Clamp01((14f - half) / 8f);
+
+    float Laid(float s, float y, float tall, bool last)
+    {
+        float half = y + tall * 0.5f, wide = Long(half), off = DamSite.Face(y), beyond = DamSite.Face(y + tall), from = y;
         bool mended = Mended(s + wide * 0.5f, half);
         if (mended) wide = U(0.5f, 0.85f);
         else if (Mended(s + wide, half)) wide = Mathf.Max(0.7f, wide * 0.5f);
-        float mid = s + wide * 0.5f;
+        foreach (var p in proud)
+            if (s >= p.from - 0.01f && s < p.to - 0.05f) (wide, from) = (p.to - s, y + p.up);
+            else if (p.from > s && p.from < s + wide) wide = p.from - s;
+        float mid = s + wide * 0.5f, high = y + tall;
         var front = DamSite.At(mid, off);
-        if (land.Height(front) >= y + tall + 0.8f || Spilled(mid, half) || Mouthed(mid, half, -0.1f)) return wide;
-        if (Mended(mid, half)) Patched(mid, wide, y, tall, off);
-        else Block(face, mid, wide, y, tall, off - U(0f, 0.09f), next + 0.35f, Color.Lerp(Grey, Pale, U(0f, 1f)) * U(0.84f, 1.10f), U(0.03f, 0.07f));
-        ledges.Add((new Vector3(front.x, y + tall, front.y) + Out(mid) * -((next - off) * 0.55f), Wet(mid, y + tall), mid));
+        if (land.Height(front) >= y + tall + 2.6f || Spilled(mid, half) || Mouthed(mid, half, -0.1f)) return wide;
+        if (Mended(mid, half)) Patched(mid, wide, from, high - from, off);
+        else
+        {
+            if (!last && from == y && wide is > 0.9f and < 2.2f && U(0f, 1f) < 0.17f)
+            {
+                float up = U(0.20f, 0.40f);
+                next.Add((s, s + wide, up));
+                high += up;
+            }
+            Stones(mid, wide, from, high - from, off, beyond + 0.35f);
+        }
+        ledges.Add((new Vector3(front.x, high, front.y) + Out(mid) * -((beyond - off) * 0.55f), Wet(mid, y + tall), mid));
         return wide;
+    }
+
+    Color Own() => Color.Lerp(Grey, Pale, U(0f, 1f)) * (U(0f, 1f) < 0.12f ? U(0.62f, 0.78f) : U(0.84f, 1.12f));
+
+    void Stones(float mid, float wide, float y, float tall, float front, float back)
+    {
+        float how = U(0f, 1f);
+        if (how < 0.13f && tall > 0.6f)
+        {
+            float cut = tall * U(0.36f, 0.62f), across = U(-0.22f, 0.22f) * wide;
+            Worn(mid, wide, y, cut, front, back);
+            Worn(mid - wide * 0.25f + across * 0.5f, wide * 0.5f + across, y + cut, tall - cut, front, back);
+            Worn(mid + wide * 0.25f + across * 0.5f, wide * 0.5f - across, y + cut, tall - cut, front, back);
+        }
+        else Worn(mid, wide, y, tall, front, back);
+    }
+
+    void Worn(float mid, float wide, float y, float tall, float front, float back)
+    {
+        chip = U(0f, 1f) < 0.22f ? (int)U(0f, 3.99f) : -1;
+        gone = U(0.07f, 0.20f) * Mathf.Min(1f, wide);
+        Block(face, mid, wide, y, tall, front - U(0f, 0.12f) + (U(0f, 1f) < 0.07f ? 0.12f : 0f), back, Own(), Mathf.Min(U(0.035f, 0.11f), tall * 0.2f));
+        chip = -1;
+    }
+
+    int chip = -1;
+    float gone;
+
+    Vector3 Chipped(int corner, Vector3 p, float side, float deeper)
+    {
+        if (corner != chip) return p;
+        return p + V(corner is 0 or 3 ? gone : -gone, corner < 2 ? gone * 0.6f : -gone * 0.6f, -side * gone * deeper);
     }
 
     void Patched(float mid, float wide, float y, float tall, float off)
@@ -119,7 +191,9 @@ public sealed class DamWall
         float z = front, z1 = front - side * round;
         Vector3 J() => V(U(-0.025f, 0.025f), U(-0.02f, 0.02f), U(-0.03f, 0.03f));
         Vector3 a = V(-w + round, y + round, z) + J(), b = V(w - round, y + round, z) + J(), d = V(w - round, y + tall - round, z) + J(), e = V(-w + round, y + tall - round, z) + J();
+        (a, b, d, e) = (Chipped(0, a, side, 0.25f), Chipped(1, b, side, 0.25f), Chipped(2, d, side, 0.25f), Chipped(3, e, side, 0.25f));
         Vector3 a1 = V(-w, y + 0.008f, z1), b1 = V(w, y + 0.008f, z1), d1 = V(w, y + tall - 0.008f, z1), e1 = V(-w, y + tall - 0.008f, z1), look = V(0f, 0f, side);
+        (a1, b1, d1, e1) = (Chipped(0, a1, side, 1f), Chipped(1, b1, side, 1f), Chipped(2, d1, side, 1f), Chipped(3, e1, side, 1f));
         to.Quad(a, b, d, e, stuff, own, look);
         to.Quad(e, d, d1, e1, stuff, own * 1.06f, look + Vector3.up);
         to.Quad(a, b, b1, a1, stuff, own * 0.72f, look + Vector3.down);

@@ -164,7 +164,7 @@ public class DamIsleTests
     [Test]
     public void AllOfItIsLightEnoughToStandFarOut()
     {
-        int built = isle.Built().Sum(b => b.shape.Triangles);
+        int built = isle.InGame().Sum(b => b.shape.Triangles);
         TestContext.Out?.WriteLine($"{built} triangles built, {isle.woods.all.Count} plants and stones, {isle.Solids().Count} firm things");
         Assert.That(built, Is.LessThan(90000));
     }

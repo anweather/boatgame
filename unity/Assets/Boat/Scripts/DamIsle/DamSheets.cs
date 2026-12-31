@@ -39,7 +39,7 @@ public static class DamSheets
             for (int k = 0; k < 25; k++)
             {
                 var p = new Vector2(i + k % 5 * 0.25f, j + k / 5 * 0.25f) * Cell;
-                bool inside = DamBody.InLake(p.x, p.y) && DamLand.Lake(p) < 1.5f;
+                bool inside = DamBody.InLake(p.x, p.y);
                 held |= inside;
                 wet |= inside && land.Height(p) < DamWater.Full() + Laps;
             }

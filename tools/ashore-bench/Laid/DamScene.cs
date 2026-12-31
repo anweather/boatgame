@@ -15,12 +15,20 @@ public static class DamScene
 
     public static readonly Dictionary<string, string> Places = new()
     {
-        ["foot"] = "@-11.5:7.5:-153>-3:20:-121", ["crest"] = "@-30:33.7:-124.4>10:30.5:-113", ["landing"] = "@66:34.6:-30>-20:24:14", ["street"] = "@-16:26.6:0.5>-46:26.2:7", ["boat"] = "@12:2.2:-330>1:24:-120",
-        ["wheel"] = "@3.4:33.65:-117.6>4.9:33.3:-113.8", ["stair"] = "@-20.5:25.5:-126.6>2:21:-125", ["overflow"] = "@7:9:-163>21:20:-126", ["lookout"] = "@-70:55.2:-10>10:26:-30", ["bed"] = "@8:26.4:-4>-30:24.6:14",
+        ["foot"] = "-13:-172:20:15", ["crest"] = "-26:-122.6:96:-6:32.2", ["landing"] = "67:-14:285:-7", ["street"] = "-17:5.5:262:3", ["boat"] = "@4:2.2:-390>2.6:36:-120", ["beach"] = "-8:-230:3:6",
+        ["wheel"] = "4.4:-117.9:4:-4:32.2", ["stair"] = "-14.5:-127.6:128:-16:24.6", ["overflow"] = "25.5:-122.4:200:-26:32.2", ["below"] = "@7:9:-163>21:20:-126", ["lookout"] = "-68:-9:68:-34", ["bed"] = "@8:26.4:-4>-30:24.6:14",
         ["rock"] = "@-13:4.7:-196>-36:14:-172", ["ways"] = "@-13.5:4.4:-203>-10:9:-150", ["offshore"] = "@10:3:-620>1:30:-120", ["above"] = "@10:150:-330>0:20:-60", ["jets"] = "@-13:14:-160>6:14:-134", ["shore"] = "@46:32.6:44>-24:28:0", ["spring"] = "@30:27.4:30>-24:26:10",
     };
 
-    static (Vector3, Vector3) Eye(string name) => RiverLaid.Told(Places.TryGetValue(name, out string at) ? at : name);
+    static (Vector3, Vector3) Eye(string name)
+    {
+        string told = Places.TryGetValue(name, out string at) ? at : name;
+        if (told[0] == '@') return RiverLaid.Told(told);
+        var n = told.Split(':').Select(x => float.Parse(x, Inv)).ToArray();
+        float floor = n.Length > 4 ? n[4] : DamIslesHanded.Whole.land.Height(new Vector2(n[0], n[1])), yaw = n[2] * Mathf.Deg2Rad, pitch = n[3] * Mathf.Deg2Rad;
+        var eye = new Vector3(n[0], floor + 1.62f, n[1]);
+        return (eye, eye + new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch)) * 10f);
+    }
 
     static void Kept<T>(string name, IEnumerable<T> all) where T : struct => File.WriteAllBytes(Path.Combine(folder, name), MemoryMarshal.AsBytes<T>(all.ToArray()).ToArray());
 
@@ -41,7 +49,7 @@ public static class DamScene
         Mesh("built", p.at.ConvertAll(v => origin + turn * v), p.up.ConvertAll(v => turn * v), k => new[] { p.colour[k].r, p.colour[k].g, p.colour[k].b, p.colour[k].a, p.laid[k].x, p.laid[k].y, p.laid[k].z }, p.tris);
     }
 
-    static void Sheet(string kind, DamSheets.Sheet s) => Mesh(kind, s.at, s.up, k => new[] { s.laid[k].x, s.laid[k].y, s.colour[k].r, s.colour[k].g, s.colour[k].b, s.colour[k].a }, s.tris);
+    static void Sheet(string kind, DamSheets.Sheet s) => Mesh(kind, s.at, s.up, k => new[] { s.colour[k].r, s.colour[k].g, s.colour[k].b, s.colour[k].a, s.laid[k].x, s.laid[k].y }, s.tris);
 
     static void Falling(string kind, DamFalls.Fall f, FallPiece p, float seen) =>
         Mesh(kind, p.corners.ConvertAll(c => c.at), p.corners.ConvertAll(c => c.run), k => new[] { p.corners[k].along, p.corners[k].own }.SelectMany(v => new[] { v.x, v.y, v.z, v.w }), p.tris, $",\"way\":[{N(f.way.x)},{N(f.way.y)}],\"seen\":{N(seen)}");

@@ -7,6 +7,7 @@ Shader "Boat/Castle Water"
     {
         _CastleRuns("Runs", Float) = 0
         _CastleDrinks("How much of each light a metre drinks, and how fast it hides what lies in it", Vector) = (0.55, 0.32, 0.42, 0.38)
+        _CastleReach("How long its mirror's first step is, in metres", Float) = 0.15
         _CastleThere("How much of it is there", Range(0.0, 1.0)) = 1
     }
     SubShader
@@ -38,7 +39,7 @@ Shader "Boat/Castle Water"
             #include "../../../World/Shaders/EffectClock.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            float _CastleRuns, _CastleThere;
+            float _CastleRuns, _CastleThere, _CastleReach;
             float4 _CastleDrinks;
             CBUFFER_END
             static const float _CastleNight = 0.0;
@@ -90,7 +91,7 @@ Shader "Boat/Castle Water"
 
             half4 Mirrored(float3 at, float3 way)
             {
-                float reach = 0.15, along = 0.05, last = 0.0;
+                float reach = _CastleReach, along = 0.05, last = 0.0;
                 [loop] for (int k = 0; k < MirrorSteps; k++)
                 {
                     along += reach;

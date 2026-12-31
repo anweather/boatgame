@@ -5,8 +5,8 @@ using UnityEngine.Rendering;
 // The dam's waters drawn (702): the lake one level sheet at the height it stands, the stream one that is lifted as it floods, the thin sheet on the overflow's steps, all three by the island waters' own shader (CastleWater), clear green and mirroring what stands round them; and the falling water, the overflow's strands and the sluice's jets, by the game's own (Falling water). What does not run is not drawn.
 public sealed class DamWatersShown
 {
-    public const float MistWithin = 420f, FallsWithin = 1200f, Least = 0.02f;
-    static readonly int RunsId = Shader.PropertyToID("_CastleRuns"), DrinksId = Shader.PropertyToID("_CastleDrinks"), ThereId = Shader.PropertyToID("_CastleThere"), WindId = Shader.PropertyToID("_FallsWind"), FacingId = Shader.PropertyToID("_FallsFacing");
+    public const float MistWithin = 420f, FallsWithin = 1200f, Least = 0.02f, LakeMirrors = 0.6f, StreamMirrors = 0.3f;
+    static readonly int RunsId = Shader.PropertyToID("_CastleRuns"), DrinksId = Shader.PropertyToID("_CastleDrinks"), ReachId = Shader.PropertyToID("_CastleReach"), ThereId = Shader.PropertyToID("_CastleThere"), WindId = Shader.PropertyToID("_FallsWind"), FacingId = Shader.PropertyToID("_FallsFacing");
 
     sealed class Drawn
     {
@@ -25,7 +25,9 @@ public sealed class DamWatersShown
     {
         this.root = root;
         still.SetVector(DrinksId, DamWatersLook.Lake);
+        still.SetFloat(ReachId, LakeMirrors);
         runs.SetFloat(RunsId, 1f);
+        runs.SetFloat(ReachId, StreamMirrors);
         runs.SetVector(DrinksId, DamWatersLook.Stream);
         over.SetFloat(RunsId, 1f);
         skim = over;

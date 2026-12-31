@@ -53,7 +53,7 @@ public class DamShownTests
             for (float x = -90f; x < 90f; x += 5f)
             {
                 var p = new Vector2(x, z);
-                if (DamCover.Basin(p) && DamSite.On(p).off > 3f && isle.land.Height(p) < DamWater.Full()) Assert.That(Covered(p), $"no water at {p}");
+                if (isle.cover.Basin(p) && DamSite.On(p).off > 3f && isle.land.Height(p) < DamWater.Full()) Assert.That(Covered(p), $"no water at {p}");
             }
         Assert.That(sheet.at.Min(v => DamSite.On(new Vector2(v.x, v.z)).off), Is.GreaterThan(0.5f), "none of it before the wall");
     }
