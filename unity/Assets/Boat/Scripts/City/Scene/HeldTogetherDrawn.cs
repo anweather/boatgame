@@ -34,10 +34,10 @@ public sealed class HeldTogetherDrawn
         {
             room = held.corners.Length;
             mesh.SetVertexBufferParams(room, Corner);
-            var one = new int[room];
-            for (int i = 0; i < room; i++) one[i] = i;
-            mesh.SetIndexBufferParams(room, IndexFormat.UInt32);
-            mesh.SetIndexBufferData(one, 0, 0, room, Quick);
+            var twice = new int[room * 2];
+            for (int i = 0; i < room; i++) twice[i] = twice[room + i] = i;
+            mesh.SetIndexBufferParams(twice.Length, IndexFormat.UInt32);
+            mesh.SetIndexBufferData(twice, 0, 0, twice.Length, Quick);
             mesh.subMeshCount = 2;
         }
         int first = wider ? 0 : held.DirtyFrom, to = wider ? held.Count : held.DirtyTo;
@@ -54,7 +54,7 @@ public sealed class HeldTogetherDrawn
 
     void Draw(int part, int from, int count, Material look, Bounds box, ShadowCastingMode shadows, int layer)
     {
-        mesh.SetSubMesh(part, new SubMeshDescriptor(from, count) { bounds = Here(box), firstVertex = from, vertexCount = count }, Quick);
+        mesh.SetSubMesh(part, new SubMeshDescriptor(part * room + from, count) { bounds = Here(box), firstVertex = from, vertexCount = count }, Quick);
         if (draws == 0) mesh.bounds = Here(box);
         else
         {

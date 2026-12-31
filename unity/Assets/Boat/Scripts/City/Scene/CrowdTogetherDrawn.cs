@@ -54,6 +54,7 @@ public sealed class CrowdTogetherDrawn
         if (crowd.Indices > indices) mesh.SetIndexBufferParams(indices = Mathf.Max(crowd.Indices, indices * 2), IndexFormat.UInt32);
         mesh.SetIndexBufferData(crowd.triangles, 0, 0, crowd.Indices, Quick);
         mesh.subMeshCount = CrowdTogether.Sets;
+        for (int set = 0; set < CrowdTogether.Sets; set++) mesh.SetSubMesh(set, new SubMeshDescriptor(0, 0), Quick);
     }
 
     void Corner(int slot)
