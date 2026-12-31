@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T11:00:03-07:00",
+ "at": "2026-12-31T11:01:36-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,27 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 12,
  "ask": null,
  "log": [
+  {
+   "title": "Cliff city wall: streaks",
+   "line": "For build six",
+   "at": "2026-12-31T10:57:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/cliff-city-rock-third/docs/research/looks/cliff-city-rock-third"
+  },
+  {
+   "title": "Web: point things out",
+   "line": "Two versions on",
+   "at": "2026-12-31T10:54:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-signs/docs/work/reviews/web-game/signs-and-words"
+  },
+  {
+   "title": "Valley drawn with less work",
+   "line": "For build six",
+   "at": "2026-12-31T10:31:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/sixth-build-frames/docs/research/speed/sixth-build-frames"
+  },
   {
    "title": "Web: three more villagers",
    "line": "Two versions on",
@@ -132,24 +150,6 @@
    "line": "Next web version",
    "at": "2026-12-31T07:35:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-second-town-second/docs/work/reviews/web-game/second-town-second"
-  },
-  {
-   "title": "Forest island from far away",
-   "line": "For build six",
-   "at": "2026-12-31T07:02:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/1762-flying-faults/docs/work/reviews/flying-faults"
-  },
-  {
-   "title": "Cliffs without organ pipes",
-   "line": "For build six",
-   "at": "2026-12-31T06:21:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/no-columns-on-five/docs/research/looks/no-columns-joined"
-  },
-  {
-   "title": "Evening sea from the mast",
-   "line": "For build six",
-   "at": "2026-12-31T06:52:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/sea-from-high/docs/research/looks/sea-from-high"
   }
  ]
 }
