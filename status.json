@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T06:19:17-07:00",
+ "at": "2026-12-31T06:27:33-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -80,7 +80,7 @@
  "ask": {
   "title": "Put the new web game live?",
   "line": "Tap to approve",
-  "url": "https://github.com/anweather/boatgame/actions/runs/52961771906"
+  "url": "https://github.com/anweather/boatgame/actions/runs/52971789234"
  },
  "log": [
   {
@@ -91,7 +91,7 @@
   },
   {
    "title": "Web server made safer",
-   "line": "Being tested",
+   "line": "Waits for you",
    "at": "2026-12-31T06:08:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/before-the-key"
   },
