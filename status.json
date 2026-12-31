@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T08:19:15-07:00",
+ "at": "2026-12-31T08:55:25-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "Put the new web game live?",
   "line": "Tap to approve",
   "url": "https://github.com/anweather/boatgame/actions/runs/52973189377"
  },
  "log": [
+  {
+   "title": "Evening sea from high up",
+   "line": "For build six",
+   "at": "2026-12-31T08:42:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/sea-from-high-second/docs/research/looks/sea-from-high-second"
+  },
+  {
+   "title": "Grey sky at dawn mended",
+   "line": "For build six",
+   "at": "2026-12-31T08:26:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/deck-holes/docs/research/looks/deck-holes"
+  },
   {
    "title": "Web: White Salt City",
    "line": "Third island",
@@ -142,18 +154,6 @@
    "line": "For build six",
    "at": "2026-12-31T05:13:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/city-stands-sooner/docs/research/speed/city-stands-sooner"
-  },
-  {
-   "title": "Build five put together",
-   "line": "PC makes it now",
-   "at": "2026-12-31T04:30:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5/docs/work/reviews/fifth-build"
-  },
-  {
-   "title": "Web game: Rar joins in",
-   "line": "Waits for you",
-   "at": "2026-12-31T04:30:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/third-version"
   }
  ]
 }
