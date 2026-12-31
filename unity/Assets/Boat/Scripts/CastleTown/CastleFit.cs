@@ -85,7 +85,9 @@ public sealed partial class CastleFit
 
     static readonly Color32 Outer = new(224, 58, 14, 255), Mid = new(250, 108, 28, 255), Heart = new(255, 196, 108, 255), Ember = new(206, 48, 12, 255);
 
-    public void Candle(float x, float y, float z, float tall = 0.16f, bool dish = true)
+    public const float WheelByDay = 0.2f;
+
+    public void Candle(float x, float y, float z, float tall = 0.16f, bool dish = true, float byDay = 0f)
     {
         Soft(() =>
         {
@@ -96,10 +98,11 @@ public sealed partial class CastleFit
             }
             Use(CastleStuff.Plaster, new Color32(234, 224, 198, 255));
             m.Drum(x, z, 0.015f, 0.014f, y + 0.02f, y + tall, 5);
-            m.Use(CastleStuff.Lamp, Heart, CastleSeen.Night);
+            m.Use(CastleStuff.Lamp, Heart, byDay > 0f ? CastleSeen.Room : CastleSeen.Night);
             m.Loft(new[] { P(x, y + tall + 0.005f, z), P(x, y + tall + 0.025f, z), P(x, y + tall + 0.07f, z) }, new[] { new Vector2(0.006f, 0.006f), new Vector2(0.012f, 0.012f), new Vector2(0.001f, 0.001f) }, 4, false);
         });
-        Burns(P(x, y + tall + 0.05f, z), 1f, false);
+        if (byDay > 0f) Burns(P(x, y + tall + 0.05f, z), byDay, true);
+        Burns(P(x, y + tall + 0.05f, z), 1f - byDay, false);
     }
 
     void Tongue(Vector3 foot, float wide, float tall, Color32 tint, int sides, float lean = 0f)
@@ -107,6 +110,9 @@ public sealed partial class CastleFit
         Use(CastleStuff.Lamp, tint);
         m.Loft(new[] { foot, foot + P(lean * 0.4f, tall * 0.32f, 0f), foot + P(lean * 0.2f, tall * 0.66f, 0f), foot + P(lean, tall, 0f) }, new[] { new Vector2(wide * 0.6f, wide * 0.6f), new Vector2(wide, wide), new Vector2(wide * 0.5f, wide * 0.5f), new Vector2(0.002f, 0.002f) }, sides, false);
     }
+
+    const int FlamesOfAFire = 5;
+    const float FireWide = 0.8f;
 
     public void Fire(float x, float y, float z, float half, float strong = 9f)
     {
@@ -127,7 +133,7 @@ public sealed partial class CastleFit
                 Tongue(foot, wide, tall * (k % 7 == 0 ? 0.55f : 1f), k % 7 == 0 ? Heart : k % 5 < 2 ? Mid : Outer, 5, lean);
             }
         });
-        Burns(P(x, y + half * 0.75f, z), strong, true);
+        for (int k = 0; k < FlamesOfAFire; k++) Burns(P(x + half * FireWide * (2f * k / (FlamesOfAFire - 1) - 1f), y + half * 0.75f, z), strong / FlamesOfAFire, true);
         plan.burning.Add(m.At(P(x, y + half * 0.75f, z)));
     }
 
@@ -154,7 +160,7 @@ public sealed partial class CastleFit
         for (int k = 0; k < many; k++)
         {
             Vector2 a = CastleMason.Round(r, k * 360f / many);
-            Candle(x + a.x, y + 0.04f, z + a.y);
+            Candle(x + a.x, y + 0.04f, z + a.y, byDay: WheelByDay);
         }
         plan.burning.Add(m.At(P(x, y - 0.15f, z)));
     }

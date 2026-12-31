@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands in the castle town's rooms, in the game (#1824): hung once one comes to where a room may be looked into, a skin or two a frame, shown only from there and let go when one has been away a while; the panes' light and the colours they throw only by day, the candles' flames only after it. With -dark-places each room gives its own light too (CastleRoomLight), its candles out by day.
+// What stands in the castle town's rooms, in the game (#1824): hung once one comes to where a room may be looked into, a skin or two a frame, shown only from there and let go when one has been away a while; the panes' light and the colours they throw only by day, the candles' flames only after it. With -dark-places each room gives its own light too, as it was laid beforehand (CastleLightKept), its candles out by day.
 public sealed class CastleRoomsShown
 {
     public const float KeptSeconds = 60f, HungMsAFrame = 1.5f;
@@ -23,7 +23,7 @@ public sealed class CastleRoomsShown
     readonly CastleDrawn drawn;
     readonly List<One> all = new();
 
-    public CastleRoomsShown(Transform root, CastlePieces pieces, IReadOnlyList<CastleRoom> rooms)
+    public CastleRoomsShown(Transform root, CastlePieces pieces, IReadOnlyList<CastleRoom> rooms, CastleLightKept light)
     {
         this.root = root;
         drawn = new CastleDrawn(pieces.roomLooks);
@@ -32,7 +32,7 @@ public sealed class CastleRoomsShown
             var one = new One { cut = cut, room = rooms[cut.room - 1] };
             all.Add(one);
             if (!one.room.laid || !DarkPlaces.On) continue;
-            one.dark = DarkPlaces.Give(one, () => CastleRoomLight.Lay(one.room, pieces.laidBy), p => p - root.position);
+            one.dark = DarkPlaces.Give(one, () => light?.Of(one.room)?.Box() ?? CastleRoomLight.Lay(one.room, pieces.laidBy), p => p - root.position);
         }
     }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -297,6 +298,83 @@ public class CastleInWorldTests
             Assert.That(room.flames.Count(f => !f.allDay), Is.GreaterThan(0));
             Assert.That(LaidLight.Bright(box.At(middle).Lamps), Is.GreaterThan(0.02f));
         }
+    }
+
+    static readonly Lazy<CastleLightKept> light = new(() =>
+    {
+        var at = new DirectoryInfo(AppContext.BaseDirectory);
+        while (at != null && !Directory.Exists(Path.Combine(at.FullName, "unity", "Assets"))) at = at.Parent;
+        return CastleLightKept.Read(File.ReadAllBytes(Path.Combine(at.FullName, "unity", "Assets", "Resources", CastleLightKept.Folder, CastleLightKept.File + ".bytes")));
+    });
+
+    static CastleRoom Built(string name) => town.Value.Faces.Count > 0 ? plan.Value.rooms.First(r => r.name == name) : null;
+
+    const string LayAnew = "lay it anew: dotnet run --project core/Experiments/E1824 -c Release -- light unity/Assets/Resources/CastleLight";
+
+    [Test]
+    public void TheLightKeptForItsRoomsWasLaidFromTheRoomsAsTheyAreBuilt()
+    {
+        var faces = town.Value.Faces;
+        var laid = plan.Value.rooms.Where(r => r.laid).ToList();
+        Assert.That(light.Value.Fits(plan.Value.rooms), LayAnew);
+        Assert.That(light.Value.Count, Is.EqualTo(laid.Count));
+        foreach (var r in laid) Assert.That(CastleLightKept.Off(light.Value.Of(r).mark, CastleLightKept.Mark(r, CastleRoomLight.LitBy(r, faces))), Is.LessThan(CastleLightKept.SameMark), $"{r.name}: {LayAnew}");
+    }
+
+    [Test]
+    public void AChangedRoomIsFoundByItsMark()
+    {
+        var room = Built("the smithy");
+        var its = CastleRoomLight.LitBy(room, town.Value.Faces);
+        var mark = CastleLightKept.Mark(room, its);
+        var one = its[its.Count / 2];
+        (one.a.x, one.b.x, one.c.x, one.d.x) = (one.a.x + 0.3f, one.b.x + 0.3f, one.c.x + 0.3f, one.d.x + 0.3f);
+        its[its.Count / 2] = one;
+        Assert.That(CastleLightKept.Off(mark, CastleLightKept.Mark(room, its)), Is.GreaterThan(CastleLightKept.SameMark));
+    }
+
+    [Test]
+    public void TheLightKeptIsWhatIsLaidAnew()
+    {
+        var room = Built("the smithy");
+        var kept = light.Value.Of(room).Box();
+        var anew = CastleRoomLight.Lay(room, town.Value.Faces);
+        Assert.That((kept.across, kept.up, kept.deep), Is.EqualTo((anew.across, anew.up, anew.deep)), LayAnew);
+        Assert.That(kept.Indoors, Is.EqualTo(anew.Indoors), LayAnew);
+        foreach (var groups in new float[][] { new[] { 1f, 1f, 0f }, new[] { 1f, 1f, 1f } })
+        {
+            kept.Sum(groups);
+            anew.Sum(groups);
+            double off = 0;
+            for (int i = 0; i < kept.Count; i++) off += Math.Abs(kept.light[i].r - anew.light[i].r) + Math.Abs(kept.light[i].a - anew.light[i].a);
+            Assert.That(off / kept.Count, Is.LessThan(3.0), LayAnew);
+        }
+    }
+
+    [Test]
+    public void NoWallOfTheGreatHallIsBlackByDayNorHasItsShadowAnEdge()
+    {
+        var room = Built("the great hall");
+        var box = light.Value.Of(room).Box();
+        Vector3 At(float x, float y, float z) => new(room.frame.origin.x + room.frame.across.x * x + room.frame.ahead.x * z, room.frame.origin.y + y, room.frame.origin.z + room.frame.across.y * x + room.frame.ahead.y * z);
+        float ByDay(Vector3 p)
+        {
+            var c = box.At(p);
+            return (c.firstGroup == CastleRoomLight.AllDay ? LaidLight.Bright(c.first) : 0f) + (c.secondGroup == CastleRoomLight.AllDay ? LaidLight.Bright(c.second) : 0f);
+        }
+        var wall = new List<float>();
+        float steepest = 1f;
+        for (float y = 2.9f; y < 7f; y += 0.5f)
+            for (float z = 0.5f; z < room.size.z - 0.4f; z += 0.5f)
+            {
+                float here = ByDay(At(room.size.x - 0.3f, y, z)), next = ByDay(At(room.size.x - 0.3f, y, z + 0.5f));
+                wall.Add(here);
+                steepest = Mathf.Max(steepest, Mathf.Max(here / next, next / here));
+            }
+        wall.Sort();
+        TestContext.Out.WriteLine($"the wall behind the lord's table by day: darkest {wall[0]:F3}, middle {wall[wall.Count / 2]:F3}, steepest step in half a metre {steepest:F2}");
+        Assert.That(wall[0], Is.GreaterThan(wall[wall.Count / 2] * 0.25f));
+        Assert.That(steepest, Is.LessThan(2.5f));
     }
 
     [Test]

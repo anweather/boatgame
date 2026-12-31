@@ -12,6 +12,7 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 | `CastleLooks` | each `CastleStuff` as a look of the kit whose painting the material library keeps, four tones a look; 256 colours for the rest |
 | `CastlePieces` | squares of 40 m, five finenesses (`Shown` says which at a distance), and what is solid. Plain arrays |
 | `CastleRoomLight`, `CastleRoomsShown` | the light laid into a room by the dark places' sums (also the page's); what stands in the rooms hung and shown only where one may look in, with `-dark-places` lit by it |
+| `CastleLightKept` | that light as it is shipped, for it is the same in every game: `Resources/CastleLight/rooms.bytes`, 1.1 MB for 14 rooms. **After any change to a room, its fires or `CastleRoomLight`:** `dotnet run --project core/Experiments/E1824 -c Release -- light unity/Assets/Resources/CastleLight` (half a minute); a test is red until then. In the game a file that does not fit is not used, and minutes of laying come back |
 | `CastleAtRest` | how far the eye may go before any square's fineness, solid or room could change: until then the squares are not looked at (`CastleAtRestTests`: the same answers as looking every time) |
 | `CastleFar` | one coarse shape for the far view, and the cliff's |
 | `CastleInPlay`, `CastleTownInWorld`, `CastleDrawn` | the hand-in, the component, meshes and materials |

@@ -5,10 +5,13 @@ using UnityEngine;
 // What stands in a far town by the crew's own hands, drawn (D67): CityMarks says what there is on a day, BroughtThings its shapes, BroughtPlaces where; laid anew only when one of them has changed, and the fires of it handed to the far lights as points (LidLampsFar.Others). It decides nothing.
 public sealed class BroughtShown
 {
-    public const float PointFrom = 40f, DeepSeenTo = 2500f, ClothTurn = 270f;
+    public const float PointFrom = 40f, DeepSeenTo = 2500f, ClothTurn = 270f, LampWide = 0.55f, OilWide = 1.1f;
+    static readonly Color Halo = new(1f, 0.74f, 0.4f, 0.8f);
 
     readonly FarStand stand;
     Transform root;
+    SmallGlow gate, oil;
+    Vector3 gateAt, oilAt;
     Transform swings;
     BlueCloth cloth;
     string shown;
@@ -40,6 +43,8 @@ public sealed class BroughtShown
         if (stand.town == FarTown.Deep) Deep(m, Put);
         root = KitDrawn.Draw(parent, "Brought by hand", mesh, true);
         root.SetPositionAndRotation(stand.town == FarTown.Deep ? ((DeepStand)stand).InTown(Vector3.zero) : stand.Foot, stand.Turn);
+        (gate, gateAt) = m.gateLamp && stand.town == FarTown.Hollow ? (new SmallGlow(root), stand.World(BroughtPlaces.GatePost(stand.UnderAHill) + BroughtThings.PostLamp)) : (null, default);
+        (oil, oilAt) = m.oilFire && stand.town == FarTown.Peak ? (new SmallGlow(root), stand.World(BroughtPlaces.Lip + BroughtThings.OilFlame)) : (null, default);
         if (newFish) Hangs(m.fish - 1);
         if (m.blueCloth) cloth = new BlueCloth(root, stand.World(BroughtPlaces.LipCloth), stand.Turn * Quaternion.Euler(0f, ClothTurn, 0f));
     }
@@ -59,6 +64,8 @@ public sealed class BroughtShown
 
     public void Moves(CityBook book, double day, Vector3 eye, int seed, float dt)
     {
+        gate?.Shows(gateAt, LampWide, Halo, 1f, PointFrom * 1.5f);
+        oil?.Shows(oilAt, OilWide, Halo, SmallGlow.InTheHour(), PointFrom * 1.5f);
         if (cloth != null)
         {
             cloth.Step(eye, seed, CityMarks.Of(book, stand.town, day).tears, dt);
@@ -123,7 +130,7 @@ public sealed class BroughtShown
     {
         cloth?.Fall();
         cloth = null;
-        swings = null;
+        (swings, gate, oil) = (null, null, null);
         if (root == null) return;
         foreach (var f in root.GetComponentsInChildren<MeshFilter>(true)) Object.Destroy(f.sharedMesh);
         Object.Destroy(root.gameObject);

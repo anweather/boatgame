@@ -6,9 +6,9 @@ public sealed class LidLamp : MonoBehaviour
 {
     public static readonly List<LidLamp> All = new();
 
-    public const float Reach = 11f, Lamp = 1.5f, GroundReach = 5f, GroundBright = 1.8f, PaneGlows = 2.4f;
+    public const float Reach = 11f, Lamp = 1.5f, GroundReach = 5f, GroundBright = 1.8f, PaneGlows = 2.4f, HaloWide = 0.45f;
     public static readonly Color Light = new(1f, 0.6f, 0.27f);
-    static readonly int EmissionId = Shader.PropertyToID("_EmissionColor"), BaseId = Shader.PropertyToID("_BaseColor");
+    static readonly Color Dull = new(0.42f, 0.3f, 0.18f), Horn = new(1f, 0.86f, 0.6f), Halo = new(1f, 0.74f, 0.4f, 0.7f);
 
     public Loose Thing { get; private set; }
     public float Flame { get; set; } = 1f;
@@ -21,7 +21,7 @@ public sealed class LidLamp : MonoBehaviour
     Transform hood;
     Light glow;
     MeshRenderer pane;
-    MaterialPropertyBlock tint;
+    SmallGlow halo;
     float open = 1f, shown = -1f;
     bool rests = true;
 
@@ -49,7 +49,7 @@ public sealed class LidLamp : MonoBehaviour
         lamp.glow.color = Light;
         lamp.glow.range = Reach;
         lamp.glow.shadows = LightShadows.None;
-        lamp.tint = new MaterialPropertyBlock();
+        lamp.halo = new SmallGlow(go.transform);
         return lamp;
     }
 
@@ -138,8 +138,7 @@ public sealed class LidLamp : MonoBehaviour
             hood.localPosition = LidLampShape.LidAt(open);
             shown = open;
         }
-        tint.SetColor(EmissionId, Light * (PaneGlows * bright));
-        tint.SetColor(BaseId, Color.Lerp(new Color(0.42f, 0.3f, 0.18f), new Color(1f, 0.86f, 0.6f) * PaneGlows, bright));
-        pane.SetPropertyBlock(tint);
+        KitGlows.Give(pane, Color.Lerp(Dull, Horn, bright), PaneGlows * bright);
+        halo.Shows(FlameAt, HaloWide, Halo, bright * SmallGlow.InTheHour(), LidLampsFar.From);
     }
 }

@@ -1,13 +1,28 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The light laid once into a room of the castle town (#1824) by the sums the game's dark places have (LaidLight, DarkBox): how much of the sky each spot sees through the room's windows, and its fires and candles with the shadows of what stands there, after two bounces, so its corners are as dark as they are. The fires burn all day (group 1), the candles from dusk (group 2). The game keeps it with -dark-places; the page and the pictures are lit by the very same box.
+// The light laid once into a room of the castle town (#1824) by the sums the game's dark places have (LaidLight, DarkBox): how much of the sky each spot sees through the room's windows, and its fires and candles with the shadows of what stands there, after two bounces, so its corners are as dark as they are. The fires burn all day (group 1), a fire as the few flames it is wide, so that what its hood hides from it goes dark over metres and not at an edge; so does a fifth of the light of a wheel of candles, which is seen to burn by day; the other candles from dusk (group 2). What the game shows was laid beforehand (CastleLightKept). The game keeps it with -dark-places; the page and the pictures are lit by the very same box.
 public static class CastleRoomLight
 {
     public const int AllDay = 1, FromDusk = 2;
     public const float Cell = 0.42f, Fine = 1.3f, Clear = 0.3f, CandleBright = 1.15f;
     public const int Most = 44000, Rays = 72;
     static readonly Vector3 Warm = new(1f, 0.56f, 0.23f);
+
+    public static List<CastleFace> LitBy(CastleRoom room, IReadOnlyList<CastleFace> faces)
+    {
+        var its = new List<CastleFace>();
+        foreach (var f in faces)
+            if (room.Lights(f)) its.Add(f);
+        return its;
+    }
+
+    public static (Vector3 low, Vector3 high) Bounds(CastleRoom room)
+    {
+        Vector3 grown = new(1.1f, 0.25f, 1.1f), low = room.low, high = room.high;
+        if (room.beside is { } more) (low, high) = (Vector3.Min(low, more.low), Vector3.Max(high, more.high));
+        return (low - grown, high + grown);
+    }
 
     public static DarkBox Lay(CastleRoom room, IReadOnlyList<CastleFace> faces)
     {
@@ -20,10 +35,8 @@ public static class CastleRoomLight
         var flames = new List<CastleFlame>(room.flames);
         if (room.beside != null) flames.AddRange(room.beside.flames);
         place.lamps = flames.ConvertAll(l => new LaidLamp { at = l.at, colour = Warm * (l.strong * CandleBright), clear = Clear, group = l.allDay ? AllDay : FromDusk }).ToArray();
-        Vector3 grown = new(1.1f, 0.25f, 1.1f);
-        Vector3 low = room.low, high = room.high;
-        if (room.beside is { } more) (low, high) = (Vector3.Min(low, more.low), Vector3.Max(high, more.high));
-        return new DarkBox(low - grown, high + grown, Cell, Most, new LaidLight(place), null, p => Within(room, p));
+        var (low, high) = Bounds(room);
+        return new DarkBox(low, high, Cell, Most, new LaidLight(place), null, p => Within(room, p));
     }
 
     static bool Within(CastleRoom room, Vector3 p)

@@ -55,7 +55,7 @@ public sealed class FoundLampLight : MonoBehaviour
         FireLights.Hold(FireLights.Lamp, transform.position, Reach, LampLight.Warm, bright, 1f, 0f);
         if (!DarkNights.Switched || Camera.main is not { } cam) return;
         var eye = cam.transform.position;
-        if (point != null) LampGlow.Afar(point, glow, eye, transform.position, sky.InScene);
+        if (point != null) RaftLamp.Afar(point, glow, eye, transform.position, sky.InScene);
         FireLights.Dazzle(LampLight.Dazzles(eye, cam.transform.forward, transform.position));
         if (LampLight.Shadowed(Settings.Detail) && (transform.position - eye).magnitude < SeaLamp.Seen) SeaLamp.Hold(transform.position, bright * InTheSea);
         else SeaLamp.Drop();
