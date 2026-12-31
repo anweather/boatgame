@@ -155,7 +155,7 @@ public class WhoseEveningTests
         var usual = Evenings.Village(seed, ThirdDay);
         Assert.AreEqual("fire", Neth(usual, 18.8f).stay.post.place);
         var home = Neths(seed, false);
-        Goes(home, EveningOf.Hens, 17.5f, 19.3f, 21f);
+        Goes(home, EveningOf.Hens, 17.5f, HensOut.From + 0.07f, 21f);
         for (float hour = 13f; hour < 23.9f; hour += 0.1f) Assert.Less((Neth(home.alive, hour).at - Neth(usual, hour).at).magnitude, 0.01f, $"at {hour:0.0} h");
     }
 

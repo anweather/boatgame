@@ -2033,8 +2033,8 @@
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
-    <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StairLandings.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemRows.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemsAbove.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SteppedWalls.cs"                            Module="freshcity" />
