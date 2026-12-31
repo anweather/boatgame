@@ -72,15 +72,19 @@ void main() {
   float through = clamp(dot(-m, sunWay), 0.0, 1.0);
   vec3 c = surfaced(own, 0.05, at, m, 0.95, vec3(0.0), 1.0) + own * sunLight * through * mix(0.42, 0.7, tell.z) * vec3(1.0, 0.93, 0.8);
   colour = toned(hazed(c, at));
+#ifdef LETS
+  colour.a = mix(1.0 - 0.82 * lets, 1.0, 0.25 * seam);
+#endif
 }`,
 };
+export const seenThrough = { vert: cloth.vert, frag: `#define LETS\nuniform float lets;\n${cloth.frag}` };
 
 const Reach = 6, RibbonHigh = 1.3, RibbonLong = 0.8, still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export class Raft {
   constructor(gl, told_, first = true) {
     if (first) again(gl, this);
-    Object.assign(this, { gl, told: told_, solid: linked(gl, program(gl, solid)), cloth: linked(gl, program(gl, cloth)), ropes: new Ropes(gl) });
+    Object.assign(this, { gl, told: told_, solid: linked(gl, program(gl, solid)), cloth: linked(gl, program(gl, cloth)), ropes: new Ropes(gl), through: {} });
     for (const part of ['still', 'helm', 'yard', 'pole']) this[part] = this.laid(told_[part]);
     const { across, up } = told_, tri = [], many = (across + 1) * (up + 1);
     for (let j = 0; j < up; j++) for (let i = 0; i < across; i++) {
@@ -184,7 +188,7 @@ export class Raft {
   }
 
   draw(all, counted) {
-    const { gl, solid: s, cloth: w, told: t, pose, clothBuffer } = this;
+    const { gl, solid: s, cloth: w, told: t, pose } = this;
     if (!pose) return;
     const { at } = pose;
     if (!within(all.seen, [at[0] - Reach, at[1] - 1.5, at[2] - Reach], [at[0] + Reach, at[1] + 6.5, at[2] + Reach])) return void this.ropes.draw(all, all.eye, this.lines(), counted);
@@ -201,6 +205,24 @@ export class Raft {
       counted.draws++;
       counted.triangles += part.count / 3;
     }
+    if (!(this.lets > 0)) this.drawsCloth(all, counted, w);
+    this.ropes.draw(all, all.eye, this.lines(), counted);
+  }
+
+  drawsAfter(all, counted) {
+    const { gl, pose } = this;
+    if (!pose) return;
+    this.through.kept ??= linked(gl, program(gl, seenThrough));
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.CULL_FACE);
+    told(gl, (gl.useProgram(this.through.kept.p), this.through.kept), { lets: this.lets });
+    this.drawsCloth(all, counted, this.through.kept);
+    gl.disable(gl.BLEND);
+  }
+
+  drawsCloth(all, counted, w) {
+    const { gl, told: t, clothBuffer } = this;
     gl.useProgram(w.p);
     told(gl, w, { ...all, body: this.body, sailTint: t.sail, flagTint: [0.5, 0.06, 0.035] });
     gl.bindVertexArray(this.clothVao);
@@ -210,6 +232,5 @@ export class Raft {
     gl.bindVertexArray(null);
     counted.draws++;
     counted.triangles += this.clothCount / 3;
-    this.ropes.draw(all, all.eye, this.lines(), counted);
   }
 }

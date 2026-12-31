@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] [--knows <who>:<what>:<thing>,... (what one has done with whom before, as rows of minds/memory.js: loth:heard:foot)] [--walks (with --home --alone: a trial of the view and the walk alone: first from the beach to Loth, 27 m off and behind one's shoulder; then, after the deed { "next": true }, from the raft at the dock's head to the dock's land end; walks.json in its own folder counts the seconds, how far the view was turned and how often it went astray)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }, or { "tomorrow": true }: the phone is put away, the server is ended and begun again, and a day later (for two together: when both have put theirs away) the plain address is opened on the same phone. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--sea (with --whole: both aboard on the first crossing, nobody at the oar, 560 m from home, the reef and the squall before them)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] [--knows <who>:<what>:<thing>,... (what one has done with whom before, as rows of minds/memory.js: loth:heard:foot)] [--walks (with --home --alone: a trial of the view and the walk alone: first from the beach to Loth, 27 m off and behind one's shoulder; then, after the deed { "next": true }, from the raft at the dock's head to the dock's land end; walks.json in its own folder counts the seconds, how far the view was turned and how often it went astray)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }, or { "tomorrow": true }: the phone is put away, the server is ended and begun again, and a day later (for two together: when both have put theirs away) the plain address is opened on the same phone. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -281,6 +281,29 @@ class Phone {
     await this.page.evaluate((rows) => rows.forEach(([who, what, thing = '']) => window.walk.voyage.minds?.adds(who, what, thing)), rows);
   }
 
+  async atSea() {
+    const steps = async (n) => {
+      for (let i = 0; i < n; i++) await Promise.all([one.step(false), this.step(false)]);
+    }, boards = (p, x) => p.page.evaluate((x) => {
+      const { voyage: v } = window.walk;
+      if (!v.touched && v.fleet.size) v.goesWith([...v.fleet.keys()][0]);
+      v.boards(v.pose.out([x, 0.02, -0.4]), [x, 0.02, -0.4]);
+      v.climb = null;
+    }, x);
+    await steps(6);
+    await boards(one, 0.4);
+    for (let i = 0; i < 40 && !(await this.page.evaluate(() => window.walk.voyage.touched || window.walk.voyage.fleet.size)); i++) await steps(4), await wait(100);
+    await boards(this, -0.4);
+    for (let i = 0; i < 40 && !(await one.page.evaluate(() => window.walk.voyage.mates().length)); i++) await steps(4), await wait(100);
+    await one.page.evaluate(() => {
+      const { voyage: v, state } = window.walk, home = v.crossing.home.dockHead, cay = v.crossing.told.slice(10, 12), l = Math.hypot(cay[0] - home[0], cay[1] - home[1]), at = home.map((x, i) => x + ((cay[i] - x) * 560) / l);
+      v.worker.postMessage({ castOff: true, puts: [...at, (Math.atan2(home[0] - at[0], home[1] - at[1]) * 180) / Math.PI] });
+      Object.assign(state, { yaw: v.pose.yaw, pitch: 0 });
+    });
+    await steps(20);
+    await one.page.evaluate(() => Object.assign(window.walk.state, { yaw: window.walk.voyage.pose.yaw, pitch: 0 }));
+  }
+
   async stands() {
     if (args.includes('--home')) return this.atHome();
     if (this.stood || !args.includes('--whole')) return;
@@ -294,6 +317,7 @@ class Phone {
       Object.assign(w.state, { high: w.body.at[1], yaw: Math.atan2(w.voyage.pose.at[0] - 161.6 - side, w.voyage.pose.at[2] - 186.6 + side), pitch: -0.12 });
       return true;
     }, this.name === '1' ? 0 : 1.2);
+    if (this.stood && args.includes('--sea') && this.name === '2') await this.atSea();
     if (this.stood) await this.step(true), await this.step(true);
   }
 

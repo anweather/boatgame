@@ -1,4 +1,5 @@
 // The open sea as the hull feels it: the very waves the rules float her on (their ways, lengths, heights and phases come from the worker each frame), summed at each corner of a round sheet that is fine at one's feet and coarse at the horizon, lower over a shoal as the hull's are, and turned to colour by the walk's own air. The wind is seen on it: where a gust is, the small ripples stand up and it goes dark.
+import { Breakers } from './breakers.js';
 import { again, linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
 
@@ -62,6 +63,22 @@ float squalled(vec2 p) {
   return smoothstep(-4.0, 15.0, up_) * (1.0 - smoothstep(squallWay.w - 26.0, squallWay.w, up_)) * (1.0 - smoothstep(squallWay.z * 0.35, squallWay.z, abs(across))) * min(squallAt.w, 1.0);
 }
 #endif
+#ifdef PUFFS
+uniform vec4 puff[4];
+float puffed(vec2 p) {
+  float most = 0.0;
+  for (int i = 0; i < 4; i++) most = max(most, puff[i].w * (1.0 - smoothstep(0.55, 1.0, length(p - puff[i].xy) / max(puff[i].z, 0.1))));
+  return most;
+}
+#endif
+#ifdef REEF
+uniform vec4 reef[12];
+float reefed(vec2 p) {
+  float rough = 3.4 * (noise(p * 0.3) - 0.5) + 1.8 * (noise(p * 1.1) - 0.5), most = 0.0;
+  for (int i = 0; i < 12; i++) most = max(most, reef[i].z <= 0.0 ? 0.0 : 1.0 - smoothstep(-2.2, 2.6, length(p - reef[i].xy) - reef[i].z + rough));
+  return most;
+}
+#endif
 in vec3 at;
 in vec2 wet, slope;
 in float torn, up, bed;
@@ -90,6 +107,10 @@ void main() {
   float dark = squalled(wet);
   paw = max(paw, dark * (0.8 + 0.5 * streaks));
 #endif
+#ifdef PUFFS
+  float gusts_ = puffed(wet);
+  paw = max(paw, gusts_ * (0.85 + 0.5 * streaks));
+#endif
   vec2 fine = wayOf(ripples(wet, wind, far, 0.55 + 1.15 * paw));
   vec2 lean = slope + fine;
   vec3 n = normalize(vec3(-lean.x, 1.0, -lean.y)), ray = to / far;
@@ -101,9 +122,17 @@ void main() {
   float sun = clamp(sunWay.y, 0.0, 1.0) * 0.6 + 0.25, through = pow(clamp(dot(ray, sunWay) * 0.5 + 0.5, 0.0, 1.0), 3.0) * clamp(up * 1.4 + 0.25, 0.0, 1.2);
   vec3 body = mix(shallow, deepest, 1.0 - exp(-2.3 * deep / clearTo)) * (sunLight * sun * 0.62 + low * 0.45);
   body += shallow * sunLight * through * 0.16;
+#ifdef REEF
+  float shoal = reefed(wet), coral = shoal > 0.0 ? noise(wet * 0.9) * 0.6 + noise(wet * 2.7) * 0.4 : 0.0;
+  body = mix(body, mix(vec3(0.42, 0.78, 0.62), vec3(0.3, 0.24, 0.13), smoothstep(0.5, 0.75, coral)) * (sunLight * sun * 0.62 + low * 0.45), 0.85 * shoal);
+  fresnel *= 1.0 - 0.6 * shoal;
+#endif
   vec3 c = mix(body, mirrored, fresnel);
 #ifdef SQUALL
   c *= 1.0 - 0.56 * dark * (0.75 + 0.5 * streaks);
+#endif
+#ifdef PUFFS
+  c *= 1.0 - 0.52 * gusts_ * (0.7 + 0.5 * streaks);
 #endif
   float glint = max(dot(normalize(vec3(flipped.x, max(flipped.y, 0.02), flipped.z)), sunWay), 0.0), tight = mix(900.0, 90.0, clamp(rough * 4.0, 0.0, 1.0));
   c += sunLight * (0.16 + 0.12 * tight / 300.0) * pow(glint, tight) * (0.6 + 0.8 * noise(wet * 2.7 + clock * 0.8));
@@ -126,13 +155,16 @@ void main() {
   float soft_ = clamp((far - 12.0) / 70.0, 0.0, 1.0);
   if (dark > 0.0) white = max(white, dark * mix(1.0, 0.3, soft_) * smoothstep(0.56 - 0.16 * soft_, 0.72 + 0.22 * soft_, fbm(vec2(dot(wet, vec2(-wind.y, wind.x)) * 0.5, dot(wet, wind) * 1.4 - clock * 1.6))));
 #endif
+#ifdef REEF
+  if (shoal > 0.0) white = max(white, shoal * smoothstep(0.52, 0.74, fbm(wet * vec2(0.34, 0.34) + wind * clock * 0.25) + 0.2 * sin(clock * 0.8 + dot(wet, wind) * 0.35)));
+#endif
   vec3 foam = vec3(0.84, 0.89, 0.9) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * (0.2 + 0.5 * clamp(sunWay.y, 0.0, 1.0)));
   c = mix(c, foam, clamp(white, 0.0, 1.0) * 0.85);
   colour = toned(hazed(c, at));
   colour.a = mix(0.62, 1.0, clamp(max(deep / 2.2, white), 0.0, 1.0));
 }`;
 
-export const fair = { vert, frag }, dark = { vert, frag: `#define SQUALL\n${frag}` };
+export const fair = { vert, frag }, dark = { vert, frag: `#define SQUALL\n${frag}` }, reefs = { vert, frag: `#define REEF\n#define PUFFS\n${frag}` }, gusty = { vert, frag: `#define PUFFS\n${frag}` };
 
 export class Water {
   constructor(gl, small) {
@@ -142,7 +174,7 @@ export class Water {
   }
 
   again() {
-    Object.assign(this, { sheets: [], s: linked(this.gl, program(this.gl, fair)), dark: null });
+    Object.assign(this, { sheets: [], s: linked(this.gl, program(this.gl, fair)), dark: null, reefy: null, puffy: null, breaks: null });
   }
 
   laid(fineness) {
@@ -178,7 +210,7 @@ export class Water {
   }
 
   told({ phases, gusts, wind, frame, pose, speed, now, share = 1 }) {
-    this.share = share;
+    Object.assign(this, { share, beats: now % 3600 });
     for (let i = 0; i < this.many; i++) this.wave[i * 4 + 3] = phases[i];
     const blows = Math.hypot(wind[0], wind[2]) || 1, stern = pose.out([0, 0, -2]), last = this.trail[0];
     if (!last || Math.hypot(last[0] - stern[0], last[1] - stern[2]) > 0.9) this.trail.unshift([stern[0], stern[2], now]);
@@ -194,19 +226,43 @@ export class Water {
     this.dark ??= program(this.gl, dark);
   }
 
+  readiesPuffs() {
+    this.puffy ??= program(this.gl, gusty);
+  }
+
+  readiesReef() {
+    this.reefy ??= program(this.gl, reefs);
+    this.breaks ??= new Breakers(this.gl);
+  }
+
+  shoalsIn(frame) {
+    return Float32Array.from({ length: 48 }, (_, i) => {
+      const shoal = this.reef[i >> 2];
+      return !shoal || i % 4 === 3 ? 0 : i % 4 === 2 ? shoal[2] : frame.here(shoal[0], shoal[1])[i % 4];
+    });
+  }
+
   crossed() {
     this.trail = [];
   }
 
   draw(all, counted) {
-    if (this.squall) this.readies();
+    const squalls = !!this.squall;
+    if (squalls) this.readies();
     if (this.squall && !this.dark.at) this.dark = linked(this.gl, this.dark);
-    const { gl, frame: f, squall } = this, s = squall ? this.dark : this.s, sea = [0.2, 0.74, 0.7, 0.016, 0.2, 0.33].map((c) => c ** 2.2);
+    if (this.reef && !squalls) this.readiesReef();
+    if (this.reef && !squalls && !this.reefy.at) this.reefy = linked(this.gl, this.reefy);
+    const puffs = squalls ? null : this.puffs;
+    if (puffs) this.readiesPuffs();
+    if (puffs && !this.reef && !this.puffy.at) this.puffy = linked(this.gl, this.puffy);
+    const { gl, frame: f, squall } = this, reef = squalls ? null : this.reef, s = squall ? this.dark : reef ? this.reefy : puffs ? this.puffy : this.s, sea = [0.2, 0.74, 0.7, 0.016, 0.2, 0.33].map((c) => c ** 2.2);
     if (!this.many || !f) return;
     gl.useProgram(s.p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.CULL_FACE);
+    if (reef || puffs) told(gl, s, { puff: Float32Array.from({ length: 16 }, (_, i) => puffs?.[i >> 2]?.[i % 4] ?? 0) });
+    if (reef) told(gl, s, { reef: Float32Array.from({ length: 48 }, (_, i) => (i % 4 < 3 ? (reef[i >> 2]?.[i % 4] ?? 0) : 0)) });
     if (squall) told(gl, s, { squallAt: squall.at, squallWay: squall.way });
     told(gl, s, { ...all, heights: this.diked ?? all.heights, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, wakeIn: this.wakeIn, fold: this.fold, gusty: this.share, share: this.share, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });
     const { vao, count } = this.laid(all.fineness ?? 1);
@@ -216,6 +272,8 @@ export class Water {
     gl.disable(gl.BLEND);
     counted.draws++;
     counted.triangles += count / 3;
+    if (this.reef && !squalls) this.breaks.draw(all, counted, this.shoalsIn(f), this.beats);
     this.veil?.draw(all, counted);
+    this.after?.drawsAfter(all, counted);
   }
 }

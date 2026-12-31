@@ -44,6 +44,11 @@ can take the oars, which is also how one goes back for a friend left ashore. Thi
 comes along and knows of the squall first (`page/guest.js`), and a tap on nothing points there and calls. In the village the long mast is
 carried to its crutches (`Rules/LongMast.cs`, `page/longmast.js`), and the party's server keeps who carried it.
 
+**Whoever sails along (brief 695):** `page/along.js` has the three places one touch apart (the bow, where one is set down; the mast; the sail's rope), how far the sail lets one's own
+eye through, letting the oar go, and asking the other to row. `page/reefs.js` lays a reef with one gap across every way out from home, drawn by the sea's `REEF` form and `page/breakers.js`; `page/puffs.js` lays the
+gusts, by the sea's clock alone (`PUFFS`). Both forms are used only while such a thing is near. What they do to her is `Rules/Afloat.cs`: `Tends` (two at the sail or the oars, or a gust: a push of `Lends`), `OverReefs`.
+A line that must be read on the first crossing too, where `says` is silent, goes by `tells_`.
+
 **On from home (briefs 639, 659 and 675, the web game alone):** the town in the caps and the Smoking Mountain lie 640 m from home's dock, 60 degrees apart (`Ports` in
 `page/ports.js`: a row a town). One wind out of home serves for them and for the cay, and draws round to the one she is nearest the bearing of (`Rules/Afloat.cs`, `Further`, `DrawsRound`). Their shapes on the horizon come
 when home is reached (`out/caps-far.json`, `out/cone-far.json`, made by `node tools/walk-sail/far.mjs` whenever the towns are laid; `page/horizon.js`, with the ship that is never reached), a town itself once she is on her way there, and the other

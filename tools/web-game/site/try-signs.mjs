@@ -75,6 +75,8 @@ async function points() {
     holds(`${what}: one rest is one mark, and the friend's stands on the same spot`, fine && far < 0.1 && (await by.evaluate(() => window.walk.voyage.pointed?.n ?? 0)) === before + 1, `${far.toFixed(2)} m apart`);
     return his;
   };
+  await until(ben, () => !window.walk.voyage.along || window.walk.voyage.along.place === 'bow', null, 8000);
+  await wait(600);
   const yaw = await ann.evaluate(() => window.walk.voyage.pose.yaw);
   await turned(ann, yaw + 0.7, 0.02);
   await turned(ben, yaw + 2.6, 0.02);
