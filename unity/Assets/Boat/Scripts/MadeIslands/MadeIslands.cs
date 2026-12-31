@@ -464,6 +464,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         public readonly Dictionary<int, (IslandShape shape, IslandSites sites)> settled = new();
         public readonly Dictionary<int, (IslandShape shape, IslandSites sites)> justSettled = new();
         public readonly Dictionary<int, IslandPlan> outlines = new();
+        public readonly System.Collections.Concurrent.ConcurrentDictionary<int, IslandPlan> outlinesAhead = new();
         public readonly Dictionary<int, IslandPlan> coarse = new();
         public readonly Dictionary<int, PlacedIsland> placed = new();
         public readonly Dictionary<int, LitHomes> lit = new();
@@ -619,7 +620,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
                     bool seen = World.Distance(p.centre, focus) - p.recipe.Reach <= SeenFrom(p) * SeenLetGoTimes && w.outlines.TryGetValue(key, out _);
                     bool own = seen && w.outlines[key].own != null;
                     if (!own) w.placed.Remove(key);
-                    if (!seen) w.outlines.Remove(key);
+                    if (!seen && w.outlines.Remove(key, out var gone)) w.outlinesAhead[key] = gone.own == null ? gone : gone.WithOwnShape(null);
                     else lock (waiting) waiting.Add((w, p, own ? Step.Coarse : Step.FromAfar));
                     System.Threading.Interlocked.Increment(ref letGo);
                     any = true;
@@ -732,9 +733,41 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             w.sites.LayWays(world.KeptAtSea(worldSeed));
             if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
+            if (background) OutlinesAhead(w, placed);
             return w;
         }
     }
+
+    const int OutlinesAtATime = 8;
+
+    void OutlinesAhead(Laid w, IReadOnlyList<PlacedIsland> placed)
+    {
+        var from = IslandPlan.Focus;
+        var nearest = new List<PlacedIsland>(placed);
+        nearest.Sort((a, b) => World.Distance(a.centre, from).CompareTo(World.Distance(b.centre, from)));
+        int next = 0;
+        void Some()
+        {
+            for (int k = 0; k < OutlinesAtATime && next < nearest.Count; k++, next++)
+            {
+                var p = nearest[next];
+                bool known;
+                lock (w) known = w.outlines.ContainsKey(p.key) || w.made.ContainsKey(p.key);
+                if (!known) w.outlinesAhead[p.key] = Outline(p);
+            }
+            if (next >= nearest.Count) OutlinesMade = true;
+            else if (ReferenceEquals(world.Source, this)) LowWork.OutOfSight(Some);
+        }
+        LowWork.OutOfSight(Some);
+    }
+
+    public bool OutlinesMade { get; private set; }
+
+    static IslandPlan OutlineOf(Laid w, PlacedIsland p) => w.outlinesAhead.TryRemove(p.key, out var made) ? made : Outline(p);
+
+    [System.ThreadStatic] static int outlinesHere;
+
+    public static int OutlinesOnThisThread => outlinesHere;
 
     public int Only { get; set; } = -1;
 
@@ -894,11 +927,11 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             {
                 bool waits;
                 lock (held) waits = preparing.Contains((w.seed, p.key));
-                if (waits) return w.outlines.TryGetValue(p.key, out var shown) ? shown : w.outlines[p.key] = Outline(p);
+                if (waits) return w.outlines.TryGetValue(p.key, out var shown) ? shown : w.outlines[p.key] = OutlineOf(w, p);
                 if (w.coarse.TryGetValue(p.key, out var rough)) return rough;
                 if (!w.outlines.TryGetValue(p.key, out var outline))
                 {
-                    w.outlines[p.key] = outline = Outline(p);
+                    w.outlines[p.key] = outline = OutlineOf(w, p);
                     Took(w.seed, p.key, 0);
                     Ask(w, p);
                 }
@@ -910,6 +943,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public static IslandPlan Outline(PlacedIsland p)
     {
+        outlinesHere++;
         var r = p.recipe;
         float peak = OutlinePeak(r);
         return new IslandPlan

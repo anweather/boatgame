@@ -266,7 +266,7 @@ public partial class AshoreAnimals : MonoBehaviour
         isle.comingAt = turn;
         var place = World.Of(isle.island.plan.centre);
         isle.storm = theSky.Here ? theSky.StormAt(isle.island.plan.centre) : 0f;
-        var ahead = WeatherAhead.At(GroundHere.Seed, place, turn * 5.0 + ComingLead, Pace.Settings, theSky.Here ? theSky.HourShift : 0f, theSky.Here ? theSky.Latitude : 15f, systems);
+        var ahead = WeatherAhead.LocalAt(GroundHere.Seed, place, turn * 5.0 + ComingLead, Pace.Settings, theSky.Here ? theSky.HourShift : 0f, systems);
         isle.coming = Mathf.Max(ahead.storm, isle.storm);
     }
 

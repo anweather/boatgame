@@ -32,7 +32,7 @@ public sealed partial class StemAirStep : RaisingStep
         double hour = pace.dayMinutes * 60.0 / 24.0;
         return BrimWet.Of(ago =>
         {
-            var then = WeatherAhead.At(seed, World.Of(place), now - ago * hour, pace, hourShift, latitude, systems).local;
+            var then = WeatherAhead.LocalAt(seed, World.Of(place), now - ago * hour, pace, hourShift, systems);
             return Mathf.Max(then.Rain, then.rainSheet);
         });
     }
