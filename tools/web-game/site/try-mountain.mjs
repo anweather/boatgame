@@ -271,6 +271,20 @@ async function later() {
   await shots('2-home', eve);
 }
 
+async function agreed(captain, other, long = 1500) {
+  const me = await captain.evaluate(() => window.walk.voyage.me);
+  for (const p of [captain, other]) await p.evaluate(([me, long]) => {
+    let since = performance.now();
+    window.agrees = setInterval(() => {
+      const { crew, mates } = window.walk.voyage;
+      if (crew.captain !== me || mates.call(window.walk.voyage).length !== 1) since = performance.now();
+      window.agreedOn = performance.now() - since > long;
+    }, 50);
+  }, [me, long]);
+  for (let i = 0; i < 200 && !(await Promise.all([captain, other].map((p) => p.evaluate(() => window.agreedOn)))).every(Boolean); i++) await wait(100);
+  for (const p of [captain, other]) await p.evaluate(() => clearInterval(window.agrees));
+}
+
 async function home() {
   const [ann, ben] = await pair(b), line = (p) => p.evaluate(() => {
     const h = window.walk.voyage.ways.home;
@@ -293,8 +307,7 @@ async function home() {
   await aboard(ann, 0.3);
   await until(ann, () => window.walk.voyage.on === 'raft' && !window.walk.voyage.climb, null, 5000);
   await ann.evaluate(() => window.walk.voyage.uses(true));
-  await until(ann, () => window.walk.voyage.crew.captain === window.walk.voyage.me && window.walk.voyage.mates().length === 1, null, 8000);
-  await until(ben, () => window.walk.voyage.crew.captain !== window.walk.voyage.me, null, 8000);
+  await agreed(ann, ben);
   await steers(ann, 0.01, Hill);
   await there(ann, ben);
   await ann.evaluate(() => {
