@@ -49,6 +49,13 @@ public class StairRoomsTests
     }
 
     [Test]
+    public void AStairIsLaidInShortStretchesSoThatNoneIsTakenForAHouseAndGivenWindows()
+    {
+        foreach (var s in Stairs)
+            for (int k = 1; k < s.line.Count; k++) Assert.That((s.Flat(k) - s.Flat(k - 1)).magnitude, Is.LessThan(StairRooms.Stretch * 1.6f), s.name);
+    }
+
+    [Test]
     public void NoGalleryIsCutOff() => Assert.That(City.streets.Pieces().Distinct().Count(), Is.EqualTo(1));
 
     [Test]

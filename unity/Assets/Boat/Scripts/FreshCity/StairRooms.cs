@@ -6,7 +6,7 @@ using UnityEngine;
 public static class StairRooms
 {
     public const int Tried = 6000;
-    public const float Grade = 0.66f, Steepest = 0.72f, Gap = 0.35f, SameHeight = 0.3f, Most = 60f, MostOfAll = 110f, RisesCost = 0.5f, DugCost = 1.5f, DugMost = 13f, BuiltMost = 8f, TurnsCost = 5f, Every = 1f, Landing = 1.2f, OntoAStair = 2.4f, Laps = 0.3f, Outside = 0.6f, Dogleg = 30f, Tread = 0.4f, AHouseCost = 0.6f, HouseSide = 1f;
+    public const float Grade = 0.66f, Steepest = 0.72f, Gap = 0.35f, SameHeight = 0.3f, Most = 60f, MostOfAll = 110f, RisesCost = 0.5f, DugCost = 1.5f, DugMost = 13f, BuiltMost = 8f, TurnsCost = 5f, Every = 1f, Landing = 1.2f, OntoAStair = 2.4f, Laps = 0.3f, Stretch = 3f, Outside = 0.6f, Dogleg = 30f, Tread = 0.4f, AHouseCost = 1.5f, HouseSide = 1f;
 
     sealed class Way
     {
@@ -35,9 +35,20 @@ public static class StairRooms
             if (way.cost > dearest) return null;
             if (may != null && !may((Flat(way.line[0]) + Flat(way.line[^1])) * 0.5f)) continue;
             if (tried++ > Tried) return null;
-            if (Free(streets, way, half)) return streets.Stair(way.line, "a stair in the rock beside the gallery");
+            if (Free(streets, way, half)) return streets.Stair(Stretched(way.line), "a stair in the rock beside the gallery");
         }
         return null;
+    }
+
+    static List<Vector3> Stretched(List<Vector3> line)
+    {
+        var laid = new List<Vector3> { line[0] };
+        for (int k = 1; k < line.Count; k++)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt((Flat(line[k]) - Flat(line[k - 1])).magnitude / Stretch));
+            for (int j = 1; j <= n; j++) laid.Add(Vector3.Lerp(line[k - 1], line[k], j / (float)n));
+        }
+        return laid;
     }
 
     static void Thought(List<Way> found, Levelled level, FreshWay from, FreshWay to, float half, System.Func<FreshWay, int, bool> leaves, float most)

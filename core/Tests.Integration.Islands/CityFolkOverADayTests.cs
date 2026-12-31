@@ -27,7 +27,7 @@ public sealed class CityFolkOverADayTests
         Given.SetValue(null, before);
     }
 
-    static readonly Dictionary<string, int> known = new() { ["in a building"] = 6, ["in the city's wall"] = 1, ["half over an edge"] = 4, ["lifted or dropped as they walk"] = 24 };
+    static readonly Dictionary<string, int> known = new() { ["in a building"] = 3, ["in the city's wall"] = 1, ["half over an edge"] = 4, ["lifted or dropped as they walk"] = 15 };
 
     [Test, Category("Long")]
     public void NobodyOfACityIsInTheWaterAndNoMoreThanAreKnownInAWallOrOverAnEdge([Range(1, 6)] int world)
