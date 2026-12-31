@@ -73,6 +73,7 @@ public sealed partial class Where
         Stands.Sheet = CutLeaves.On ? IslandLeaves.Of("downs") : null;
         var where = new Where(plan, island, Stands.Today(island).Where(s => s.name != "Weed").ToList());
         Vector3 On(Vector2 p) => new(p.x, Mathf.Max(BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p), 0f) + 1.7f, p.y);
+        Console.WriteLine($"the valley isle lies at {plan.centre.x:0.0} {plan.centre.y:0.0}");
         foreach (var v in InTheValley) One((v.name, On(v.at), On(v.toward), v.hour), where, Array.Empty<Batch>());
     }
 

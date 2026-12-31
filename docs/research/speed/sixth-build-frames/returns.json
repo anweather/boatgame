@@ -1,0 +1,22 @@
+{
+ "brief": 683,
+ "branch": "perf/sixth-build-frames",
+ "ready": true,
+ "page": null,
+ "look": [
+  "far-islands.jpg",
+  "same-picture.jpg"
+ ],
+ "wrong": [
+  "never seen in Unity and no frame was timed; the milliseconds are reckoned from the PC's number for the grass",
+  "far islands differ at single dots of their outline by more than 2 of 255 (376 of 3.7 million at most), and take some 40% more memory each",
+  "the cliff city's rock (662, 670) and other cities were not counted",
+  "the valley takes up to some 40 more draws for its ground in squares"
+ ],
+ "next": [
+  "the PC's two lines at the end of README.md, the valley's cliff first",
+  "if the card is still slow in the valley: the cliff's noise from a picture made once",
+  "if the game's own thread is slow: the castle town's draws"
+ ],
+ "ask": null
+}
