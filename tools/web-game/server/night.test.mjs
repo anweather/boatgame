@@ -121,7 +121,7 @@ test('the money: one address has eight thoughts at once, and one hour takes no m
   let now = Noon, open = 0, most = 0;
   const purse = await taken({ folder: folder(), clock: () => now, limits: { day: 1, party: 1e6, address: 1e6 } }), m = new Minds({ door: async () => {
     most = Math.max(most, ++open);
-    await rest(5);
+    await rest(200);
     open--;
     return { text: JSON.stringify(Good), used };
   }, purse, world });
