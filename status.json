@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T11:01:36-07:00",
+ "at": "2026-12-31T11:21:03-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -77,8 +77,30 @@
   "all": 294
  },
  "workers": 12,
- "ask": null,
+ "ask": {
+  "title": "Approve the web version",
+  "line": "4 places in one game",
+  "url": "https://github.com/anweather/boatgame/actions"
+ },
  "log": [
+  {
+   "title": "Sea line even and calm",
+   "line": "For build six",
+   "at": "2026-12-31T11:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/the-seas-line/docs/research/looks/the-seas-line"
+  },
+  {
+   "title": "Holes by rivers closed",
+   "line": "For build six",
+   "at": "2026-12-31T11:11:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/fifth-build-tests/docs/work/reviews/fifth-build-tests"
+  },
+  {
+   "title": "Web game: four places",
+   "line": "To approve",
+   "at": "2026-12-31T11:08:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/web-game-fourth/docs/work/reviews/web-game/fourth-version"
+  },
   {
    "title": "Cliff city wall: streaks",
    "line": "For build six",
@@ -132,24 +154,6 @@
    "line": "Third island",
    "at": "2026-12-31T07:54:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-third-town/docs/work/reviews/web-game/third-town"
-  },
-  {
-   "title": "Boulders sit in the earth",
-   "line": "For build six",
-   "at": "2026-12-31T08:15:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/stone-meets-ground/docs/research/looks/stone-meets-ground"
-  },
-  {
-   "title": "Web: five villagers talk",
-   "line": "Next web version",
-   "at": "2026-12-31T07:23:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-minds-second/docs/work/reviews/web-game/minds-second"
-  },
-  {
-   "title": "Web: volcano has sound",
-   "line": "Next web version",
-   "at": "2026-12-31T07:35:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-second-town-second/docs/work/reviews/web-game/second-town-second"
   }
  ]
 }
