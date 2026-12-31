@@ -7,7 +7,9 @@
 
 static const float EveningFrom = 0.36, EveningWhole = 0.14, EveningGone = -0.16, EveningLeaves = -0.07, EveningGreyFrom = 0.25, EveningGreyWhole = 0.5, EveningThereFrom = 0.12,
     EveningThereWhole = 0.36;
-static const float EveningBarTill = 0.012, EveningDeckFrom = 0.055, EveningDeckFar = 22000.0, EveningLit = 0.17, EveningGaps = 0.05, EveningOverhead = 0.75;
+static const float EveningBarTill = 0.012, EveningDeckFrom = 0.055, EveningDeckFar = 22000.0, EveningLit = 0.17, EveningOverhead = 0.75;
+static const float EveningHolesTill = 0.6, EveningHolesShut = 0.9, EveningHolesLeft = 0.45, EveningEvenTone = 0.8, EveningHeldFrom = 0.75, EveningHeldWhole = 0.95,
+    EveningEdgeHeld = 10.0, EveningFormHeld = 3.0, EveningEdgeToward = 0.7;
 static const float EveningRoseFrom = 0.13, EveningRoseWhole = 0.02, EveningRoseLeaves = -0.03, EveningRoseGone = -0.1, EveningRoseLit = 0.4, EveningRoseFalls = 4.5;
 static const float3 EveningSlate = float3(0.9, 0.93, 1.14), EveningRose = float3(1.0, 0.4, 0.42);
 
@@ -22,8 +24,11 @@ float4 OvercastAtEvening(float4 clouds, float3 d, float3 sun)
     float bright = dot(_HorizonColor, Luminance709), lit = bright * EveningLit, form = dot(clouds.rgb, Luminance709);
     float setting = smoothstep(EveningRoseFrom, EveningRoseWhole, sun.y) * smoothstep(EveningRoseGone, EveningRoseLeaves, sun.y), toward = GlowToward(d, sun);
     float3 deck = EveningSlate * lit * lerp(1.1, EveningOverhead, saturate(d.y * 1.4)) + EveningRose * (bright * EveningRoseLit * setting * toward * toward * toward * exp(-EveningRoseFalls * d.y));
-    deck *= 0.74 + 0.52 * form / (form + lit * 0.6);
-    float gaps = clouds.a * EveningGaps;
+    float facing = toward * toward * toward * toward, held = smoothstep(EveningHeldFrom, EveningHeldWhole, whole) * (1.0 - EveningEdgeToward * facing);
+    float covered = 1.0 - clouds.a, own = form / max(covered, 1e-3) / lit, relief = own / (1.0 + own * EveningFormHeld * held);
+    deck *= lerp(EveningEvenTone, 0.74 + 0.52 * relief / (relief + 0.6), smoothstep(0.0, lerp(0.01, 1.0, held), covered));
+    float gaps = clouds.a * lerp(1.0, EveningHolesLeft, smoothstep(EveningHolesTill, EveningHolesShut, _SkyHere.z));
+    clouds.rgb /= 1.0 + held * EveningEdgeHeld * max(own - 1.0, 0.0);
     return lerp(clouds, float4(deck * (1.0 - gaps), gaps), whole);
 }
 

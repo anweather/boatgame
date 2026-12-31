@@ -4,7 +4,7 @@
 TEXTURE2D(_CloudShadowTex);
 SAMPLER(sampler_CloudShadowTex);
 float4 _CloudShadowRect;
-float _CloudShadowHere;
+float _CloudShadowHere, _CloudShadowOver;
 
 float CloudShadowRead(float2 uv)
 {
@@ -29,7 +29,7 @@ float CloudShadow(float2 xz)
     float2 edge = min(uv, 1.0 - uv);
     float through = CloudShadowRead(uv);
     through = lerp(_CloudShadowHere, through, saturate(min(edge.x, edge.y) * 12.0));
-    return min(through / max(_CloudShadowHere, 0.1), 8.0);
+    return lerp(min(through / max(_CloudShadowHere, 0.1), 8.0), 1.0, _CloudShadowOver);
 }
 
 #endif
