@@ -167,6 +167,27 @@ public class PassengerAliveTests
     }
 
     [Test]
+    public void ToAnotherPlaceAboardTheyWalkAndDoNotJump()
+    {
+        var told = Doing(PassengerWords.Keo, PassengerDoes.Sits);
+        (told.leftAt, told.leftSince, told.seat) = (PassengerSeats.Rather, 100.0, new Vector2(-0.78f, 1.62f));
+        var g = AtSea(Quaternion.Euler(0f, 130f, 0f));
+        Vector3 On(double world) => g.raft.Local(alive.Now(PassengerWords.Keo, told, g, world).at);
+        var was = On(100.0);
+        Assert.Less((new Vector2(was.x, was.z) - told.leftAt).magnitude, 0.01f);
+        for (double t = 100.1; t < 106.0; t += 0.1)
+        {
+            var now = On(t);
+            Assert.Less((now - was).magnitude, 0.12f, $"{t}");
+            Assert.Less(Mathf.Abs(now.x), PassengerSeats.HalfWide);
+            was = now;
+        }
+        Assert.Less((new Vector2(was.x, was.z) - told.seat).magnitude, 0.01f);
+        Assert.IsTrue(alive.Now(PassengerWords.Keo, told, g, 101.5).walks);
+        Assert.IsFalse(alive.Now(PassengerWords.Keo, told, g, 105.0).walks);
+    }
+
+    [Test]
     public void TheirPlacesAreWhereTheRaftHasThem()
     {
         var d = BoatDesign.Raft;

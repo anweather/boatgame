@@ -38,6 +38,14 @@ public class FormsNeverMetTests
     static readonly string[][] House = Mixes(Fogs, Suns, OnOrOff(FormsNeverMet.Soft), OnOrOff(FormsNeverMet.NoSky), OnOrOff(FormsNeverMet.ManyInOneDraw), OnOrOff(Cookie));
 
     [Test]
+    public void NoThingInTheKitsPaintAsksForAGlowByTheWordEveryMaterialOfItHasSwitchedOff()
+    {
+        foreach (var (name, text) in Files("*.cs").Where(f => f.name is not ("MaterialLibrary" or "FormsNeverMetTests")))
+            Assert.That(text, Does.Not.Contain("\"_EmissionColor\""), $"{name}: a coal or a glass glows by KitGlows; _EMISSION is off, and in a build it is not there at all");
+        Assert.That(File.ReadAllText(Path.Combine(Boat, "Scripts/Materials/Shaders/KitPatches.hlsl")), Does.Contain("+ _KitGlow.z)"), "what KitGlows gives is read by the kit's shader");
+    }
+
+    [Test]
     public void AHousesFormsAreThreeSixteenthsOfTheirMixes()
     {
         Assert.That(House, Has.Length.EqualTo(96));

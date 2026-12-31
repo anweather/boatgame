@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Where those who sail along on the crew's raft are and what they do there (-somebody-comes; PassengerVoyage decides, every machine shows), as one short text, told to the others when it changes and written in the save. Each of the four: at home, asking by the raft, going aboard, aboard, in the water beside her, coming ashore, staying with whoever they wanted to see, or, on a shore told of, doing what they came for and then waiting by her; met by their own when they are home again, or on the way back to their day, when nobody lifted a hand, while another may already be asking. Of each besides: whether they have promised to be on the dock at first light, the hand that said yes to it, and whether they were once left on a shore. Of the voyage that is on: what the one aboard does and since when, what they point at, where they sit, which boat it is, the shore somebody wants to see and why (PassengerWants), who is hauling them in, where they went from or fell in, the way they go between her and the land and the one from where they wait to where they do what they came for (ShoreWay), where they steer to, and the last lines said, each by its name and to whom, and whether the weaver has something with them from the shore and what they have brought home before, by its want and the day. A line said on a voyage is kept with the number of that voyage, so that none is said twice in one and the longest unsaid comes first in the next. A save opened in mid-voyage begins again with nobody in the water and nobody half way up a beach (BeginsAgain).
+// Where those who sail along on the crew's raft are and what they do there (-somebody-comes; PassengerVoyage decides, every machine shows), as one short text, told to the others when it changes and written in the save. Each of the four: at home, asking by the raft, going aboard, aboard, in the water beside her, coming ashore, staying with whoever they wanted to see, or, on a shore told of, doing what they came for and then waiting by her; met by their own when they are home again, or on the way back to their day, when nobody lifted a hand, while another may already be asking. Of each besides: whether they have promised to be on the dock at first light, the hand that said yes to it, and whether they were once left on a shore. Of the voyage that is on: what the one aboard does and since when, what they point at, where they sit and which place aboard they last left for another, and when, which boat it is, the shore somebody wants to see and why (PassengerWants), who is hauling them in, where they went from or fell in, the way they go between her and the land and the one from where they wait to where they do what they came for (ShoreWay), where they steer to, and the last lines said, each by its name and to whom, and whether the weaver has something with them from the shore and what they have brought home before, by its want and the day. A line said on a voyage is kept with the number of that voyage, so that none is said twice in one and the longest unsaid comes first in the next. A save opened in mid-voyage begins again with nobody in the water and nobody half way up a beach (BeginsAgain).
 public enum PassengerIs { Home, Asks, Boards, Aboard, InTheWater, ComesAshore, Stays, Looks, WaitsByHer, GoesHome, IsMet }
 
 public enum PassengerDoes { Sits, Stands, HoldsOn, Sick, Cold, Sleeps, Points, AtTheRudder, Steers, LooksAlong, Trails, Sings, Naps }
@@ -34,7 +34,7 @@ public struct PassengerSaid
 public sealed class PassengerTold
 {
     public const string Head = "along";
-    public const int Version = 3, Everybody = -1, Kept = 4, Nobody = -1;
+    public const int Version = 4, Everybody = -1, Kept = 4, Nobody = -1;
 
     public readonly PassengerOne[] all = { new(), new(), new(), new() };
     public readonly List<PassengerSaid> said = new();
@@ -46,7 +46,9 @@ public sealed class PassengerTold
     public Vector2 sightAt, from;
     public float sightHigh, steersFor;
     public bool atTheMast;
-    public Vector2 seat;
+    public Vector2 seat, leftAt;
+    public double leftSince = Never;
+    public const double Never = -1e9;
     public bool holdsHer;
     public int voyage, next, hauledBy = Nobody;
     public double hauledSince;
@@ -137,6 +139,7 @@ public sealed class PassengerTold
             one.takes = 0f;
         }
         (does, doesSince, holdsHer, hauledBy) = (PassengerDoes.Sits, world, false, Nobody);
+        leftSince = Never;
     }
 
     public PassengerIs Rests(int who) => all[who].shore == OwnShore(who) ? PassengerIs.Home : all[who].shore == PassengerShores.Told ? PassengerIs.WaitsByHer : PassengerIs.Stays;
@@ -158,6 +161,7 @@ public sealed class PassengerTold
         on?.Write(sb, "on");
         if (hauledBy != Nobody) sb.Append("hauled ").Append(hauledBy).Append(' ').Append(N(hauledSince)).Append(' ').Append(N(hauledTo.x)).Append(' ').Append(N(hauledTo.y)).Append('\n');
         if (atTheMast) sb.Append("mast\n");
+        if (leftSince > Never) sb.Append("moved ").Append(N(leftAt.x)).Append(' ').Append(N(leftAt.y)).Append(' ').Append(N(leftSince)).Append('\n');
         if (brings) sb.Append("brings\n");
         foreach (var (what, day) in brought) sb.Append("brought ").Append(what).Append(' ').Append(day).Append('\n');
         if (boat.Length > 0) sb.Append("boat ").Append(railed ? 1 : 0).Append(' ').Append(boat).Append('\n');
@@ -206,6 +210,9 @@ public sealed class PassengerTold
                 return true;
             case "mast" when w.Length == 1:
                 atTheMast = true;
+                return true;
+            case "moved" when w.Length == 4:
+                (leftAt, leftSince) = (new Vector2(F(w[1]), F(w[2])), D(w[3]));
                 return true;
             case "brings" when w.Length == 1:
                 brings = true;

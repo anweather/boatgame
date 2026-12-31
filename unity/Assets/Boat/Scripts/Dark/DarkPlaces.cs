@@ -37,9 +37,10 @@ public sealed class DarkPlace
 
     public void Burns(int group, float much)
     {
-        if (Mathf.Abs(groups[group] - much) < 0.02f && much > 0f == groups[group] > 0f) return;
+        bool weighs = weights == null && Box != null;
+        if (weighs) weights = Box.Weights();
+        else if (Mathf.Abs(groups[group] - much) < 0.02f && much > 0f == groups[group] > 0f) return;
         groups[group] = much;
-        if (weights == null && Box != null) weights = Box.Weights();
         if (weights != null) groups[LaidSum.Everybodys] = DarkBox.Together(weights, groups);
         Changed++;
     }

@@ -17,7 +17,7 @@ public sealed class CastleDrawn
     public CastleDrawn(CastleLooks looks)
     {
         this.looks = looks;
-        glow.SetVector(GlowId, new Vector4(LampGlow, 0f, 0f, 0f));
+        glow.SetVector(GlowId, KitGlows.Of(LampGlow));
     }
 
     public int Materials => materials.Count + (plain != null ? 1 : 0);

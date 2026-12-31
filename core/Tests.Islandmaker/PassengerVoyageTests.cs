@@ -598,10 +598,46 @@ public class PassengerVoyageTests
             foreach (var (at, round) in taken.GetRange(0, many)) Assert.Greater((seat - at).magnitude, round + 0.15f, $"{many}: {seat} by {at}");
         }
         Assert.AreEqual(PassengerSeats.Free(taken), PassengerSeats.Free(taken, PassengerSeats.Free(taken)));
-        var home = PassengerSeats.OfTheRaftMade.Append((new Vector2(0f, -1.3f), 0.3f)).Append((new Vector2(0f, -0.2f), 0.3f)).ToList();
+        var home = PassengerSeats.OfTheRaftMade().Append((new Vector2(0f, -1.3f), 0.3f)).Append((new Vector2(0f, -0.2f), 0.3f)).ToList();
         var left = PassengerSeats.Free(home);
         Assert.IsFalse(PassengerSeats.InTheWay(left));
         foreach (var (at, round) in home) Assert.Greater((left - at).magnitude, round + 0.15f, $"{left} by {at}");
+    }
+
+    [Test]
+    public void HoweverSheIsBuiltTheyHideNeitherTheViewAftNorTheViewAhead()
+    {
+        for (int built = 0; built < 8; built++)
+            foreach (var crew in new[] { new Vector2[0], new[] { PassengerSeats.RowersEye }, new[] { new Vector2(0f, -1.3f) }, new[] { PassengerSeats.RowersEye, new Vector2(0f, -1.3f) } })
+            {
+                var taken = PassengerSeats.OfTheRaftMade((built & 1) != 0, (built & 2) != 0, (built & 4) != 0);
+                foreach (var c in crew) taken.Add((c, 0.3f));
+                var seat = PassengerSeats.Free(taken);
+                TestContext.Out.WriteLine($"built {built}, {crew.Length} aboard: {seat}");
+                Assert.IsTrue(PassengerSeats.Stays(seat, taken), $"built {built}, {crew.Length} aboard: {seat}");
+                Assert.Greater(Mathf.Abs(seat.x), 0.6f, "at her side");
+            }
+        Assert.IsTrue(PassengerSeats.InSight(new Vector2(-0.08f, -0.98f)), "where the third build sat them");
+    }
+
+    [Test]
+    public void WhenAShelterIsBuiltWhereTheySitTheyWalkToAnotherPlaceAndStayThere()
+    {
+        var sea = new Sea();
+        sea.Boards();
+        sea.Passes(5.0);
+        var before = sea.Told.seat;
+        sea.s.seat = PassengerSeats.Free(PassengerSeats.OfTheRaftMade());
+        Assert.Greater((sea.s.seat - before).magnitude, 1f);
+        sea.Passes(3.0);
+        Assert.AreEqual(sea.s.seat, sea.Told.seat);
+        Assert.AreEqual(before, sea.Told.leftAt);
+        double left = sea.Told.leftSince;
+        Assert.IsTrue(PassengerTold.TryRead(sea.Told.Text(), out var heard));
+        Assert.Less((sea.Told.leftAt - heard.leftAt).magnitude + (sea.Told.seat - heard.seat).magnitude, 0.01f);
+        Assert.AreEqual(left, heard.leftSince, 1e-3);
+        sea.Passes(30.0);
+        Assert.AreEqual(sea.s.seat, sea.Told.seat);
     }
 
     [Test]

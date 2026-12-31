@@ -197,6 +197,7 @@ public sealed partial class PassengerAlive : LiveVillage
     {
         float since = Mathf.Max(0f, (float)(world - told.doesSince)), outboard = told.seat.x < 0f ? -35f : 35f, first = (float)(world - told.all[who].since);
         var at = PlaceFor(told, g);
+        if (Moves(who, told, at, world) is { } moves) return WithHer(moves, g.raft);
         var rest = Old(who) ? Posture.Floor : Posture.KneesUp;
         LiveNow n = told.does switch
         {
@@ -230,6 +231,13 @@ public sealed partial class PassengerAlive : LiveVillage
         n = AboardAlive.Upright(n, first, SettlesFor);
         n.wet = told.does == PassengerDoes.Cold;
         return WithHer(n, g.raft);
+    }
+
+    LiveNow? Moves(int who, PassengerTold told, Vector3 to, double world)
+    {
+        var way = new[] { OnHer(told.leftAt, told.railed), to };
+        float gone = (float)(world - told.leftSince) * PassengerVoyage.MovesPace;
+        return gone < 0f || gone >= DeckWays.Length(way) ? null : Goes(who, way, gone, "walking", PassengerVoyage.MovesPace);
     }
 
     LiveNow Points(int who, PassengerTold told, PassengerScene g, Vector3 at, double world, float since, string act = "pointing out to sea", Posture? sits = null)
