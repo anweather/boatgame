@@ -92,7 +92,7 @@ public static class LandingSand
         for (int k = 0; k < Side * Side; k++)
         {
             float crest = 0.5f + 0.5f * crests[k], sharp = crest * MathF.Sqrt(crest), laddered = Eased((where[k] - 0.35f) / 0.9f), strong = 0.55f + 0.45f * Eased(0.5f + 0.6f * strength[k]);
-            sheet.high[k] = 0.0125f * strong * (sharp + 0.24f * laddered * (1f - 0.6f * sharp) * (0.5f + 0.5f * rungs[k])) + 0.00035f * grain[k];
+            sheet.high[k] = 0.0125f * strong * (sharp + 0.07f * laddered * (1f - 0.6f * sharp) * (0.5f + 0.5f * rungs[k])) + 0.00035f * grain[k];
             sheet.tone[k] = 0.5f + strong * (sharp - 0.45f);
             sheet.soon[k] = 0.5f + 0.5f * Held(0.9f * patches[k]);
         }
@@ -101,7 +101,7 @@ public static class LandingSand
 
     static float[] Swayed(float[] field, float[] aside, float[] along)
     {
-        const float Most = 0.015f * Side;
+        const float Most = 0.011f * Side;
         var swayed = new float[field.Length];
         for (int j = 0; j < Side; j++)
             for (int i = 0; i < Side; i++)
@@ -136,13 +136,13 @@ public static class LandingSand
     {
         var sheet = new Sheet(Dry);
         var draws = new SandDraws(21);
-        var broad = SandWaves.Noise(22, 4f, 14f);
+        var broad = SandWaves.Noise(22, 5f, 8f);
         var close = SandWaves.Noise(23, 14f, 60f);
         var grain = SandWaves.Noise(24, 90f, 300f);
-        for (int k = 0; k < Side * Side; k++) sheet.high[k] = 0.011f * broad[k] + 0.0022f * close[k];
-        for (int n = 0; n < 170; n++)
+        for (int k = 0; k < Side * Side; k++) sheet.high[k] = 0.008f * broad[k] + 0.0007f * close[k];
+        for (int n = 0; n < 300; n++)
         {
-            float x = draws.Between(0f, Across[Dry]), y = draws.Between(0f, Across[Dry]), wide = 0.045f + 0.11f * draws.Unit() * draws.Unit(), deep = wide * draws.Between(0.05f, 0.13f), turn = draws.Between(0f, 6.283f), slim = draws.Between(0.55f, 1f);
+            float x = draws.Between(0f, Across[Dry]), y = draws.Between(0f, Across[Dry]), wide = 0.07f + 0.13f * draws.Unit() * draws.Unit(), deep = wide * draws.Between(0.06f, 0.15f), turn = draws.Between(0f, 6.283f), slim = draws.Between(0.55f, 1f);
             float c = MathF.Cos(turn), s = MathF.Sin(turn);
             sheet.Each(x, y, wide * 2.2f, (k, a, b) =>
             {
@@ -153,7 +153,7 @@ public static class LandingSand
         for (int k = 0; k < Side * Side; k++)
         {
             sheet.tone[k] = 0.5f + 17f * sheet.high[k];
-            sheet.high[k] += 0.0005f * grain[k];
+            sheet.high[k] += 0.00016f * grain[k];
         }
         for (int n = 0; n < 900; n++)
         {
@@ -177,14 +177,14 @@ public static class LandingSand
         float all = Across[Strand];
         var tangled = SandWaves.Noise(32, 5f, 16f);
         Array.Fill(sheet.tone, 0.2f);
-        const int Things = 5200;
+        const int Things = 9000;
         for (int n = 0; n < Things; n++)
         {
             float soon = 0.02f + 0.98f * MathF.Pow((n + 1f) / Things, 1.15f), x = draws.Between(0f, all), y = draws.Between(0f, all), kind = draws.Unit();
             float lies = 0.2f * draws.Bell() + 0.55f * tangled[At(x, y, all)];
-            if (kind < 0.6f) Strip(sheet, x, y, draws.Between(-1f, 1f) * 1.2f + lies, 0.012f + 0.05f * draws.Unit(), draws.Between(0.0012f, 0.0034f), 9f * draws.Bell(), draws.Between(0.04f, 0.34f), soon);
-            else if (kind < 0.82f) Weed(sheet, ref draws, x, y, lies, soon);
-            else if (kind < 0.93f) Strip(sheet, x, y, 0.7f * draws.Bell() + lies, draws.Between(0.05f, 0.17f), draws.Between(0.0016f, 0.0045f), 0.8f * draws.Bell(), draws.Between(0.42f, 0.66f), soon);
+            if (kind < 0.84f) Strip(sheet, x, y, draws.Between(-1f, 1f) * 1.2f + lies, 0.004f + 0.034f * draws.Unit() * draws.Unit(), draws.Between(0.0009f, 0.0032f), 9f * draws.Bell(), draws.Between(0.04f, 0.34f), soon);
+            else if (kind < 0.91f) Weed(sheet, ref draws, x, y, lies, soon);
+            else if (kind < 0.96f) Strip(sheet, x, y, 0.7f * draws.Bell() + lies, draws.Between(0.05f, 0.17f), draws.Between(0.0016f, 0.0045f), 0.8f * draws.Bell(), draws.Between(0.42f, 0.66f), soon);
             else Shell(sheet, ref draws, x, y, soon);
         }
         for (int n = 0; n < 70; n++) Shell(sheet, ref draws, draws.Between(0f, all), draws.Between(0f, all), draws.Between(0.72f, 1f));
@@ -209,12 +209,12 @@ public static class LandingSand
 
     static void Weed(Sheet sheet, ref SandDraws draws, float x, float y, float lies, float soon)
     {
-        float turn = lies + 0.5f * draws.Bell(), tone = draws.Between(0.03f, 0.3f), longs = draws.Between(0.05f, 0.2f);
+        float turn = lies + 0.5f * draws.Bell(), tone = draws.Between(0.03f, 0.3f), longs = 0.03f + 0.15f * draws.Unit() * draws.Unit();
         int limbs = 2 + (int)(5f * draws.Unit());
         for (int l = 0; l < limbs; l++)
         {
             float off = longs * draws.Unit() * 0.7f, side = 0.8f * draws.Bell();
-            Strip(sheet, x + MathF.Cos(turn) * off, y + MathF.Sin(turn) * off, turn + side, longs * draws.Between(0.3f, 0.9f), draws.Between(0.0014f, 0.0046f), 12f * draws.Bell(), tone, soon);
+            Strip(sheet, x + MathF.Cos(turn) * off, y + MathF.Sin(turn) * off, turn + side, longs * draws.Between(0.3f, 0.9f), draws.Between(0.001f, 0.0034f), 12f * draws.Bell(), tone, soon);
             if (draws.Unit() < 0.4f) Dab(sheet, x + MathF.Cos(turn) * off, y + MathF.Sin(turn) * off, draws.Between(0.004f, 0.008f), tone * 0.8f, soon, 1f);
         }
     }
@@ -258,13 +258,13 @@ public static class LandingSand
             int threads = 12 + (int)(16f * draws.Unit());
             for (int t = 0; t < threads; t++) Thread(sheet, ref draws, sways, fine, ink, headX, headY, longs, spreads);
         }
-        for (int k = 0; k < ink.Length; k++) (sheet.high[k], sheet.tone[k], sheet.soon[k]) = (-0.0042f * ink[k], ink[k], ink[k]);
+        for (int k = 0; k < ink.Length; k++) (sheet.high[k], sheet.tone[k], sheet.soon[k]) = (-0.0017f * ink[k], ink[k], ink[k]);
         return sheet;
     }
 
     static void Thread(Sheet sheet, ref SandDraws draws, float[] sways, float[] fine, float[] ink, float headX, float headY, float longs, float spreads)
     {
-        float all = Across[Runnels], from = longs * 0.55f * draws.Unit() * draws.Unit(), to = longs * draws.Between(0.6f, 1f), own = draws.Bell(), drift = 0f, x = headX + 0.25f * spreads * own * from, wide = draws.Between(0.0022f, 0.0048f), step = sheet.texel * 0.7f;
+        float all = Across[Runnels], from = longs * 0.55f * draws.Unit() * draws.Unit(), to = longs * draws.Between(0.6f, 1f), own = draws.Bell(), drift = 0f, x = headX + 0.25f * spreads * own * from, wide = draws.Between(0.0025f, 0.0075f), step = sheet.texel * 0.7f;
         for (float past = from; past < to; past += step)
         {
             float y = headY + past, opened = Eased(past / longs * 1.4f), sway = sways[At(x + 10f * all, y, all)], near = fine[At(x + 10f * all + 0.05f * own, y, all)];

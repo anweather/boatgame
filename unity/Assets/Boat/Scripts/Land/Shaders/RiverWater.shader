@@ -29,6 +29,10 @@ Shader "Boat/River Water"
             struct Varyings { float4 positionCS : SV_POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float4 place : TEXCOORD3; float2 froth : TEXCOORD4; };
 
             float _RiverClock, _GlintLess;
+            TEXTURE2D_ARRAY(_LandingSand);
+            SAMPLER(sampler_LandingSand);
+            static const float BedAcross = 3.2, BedFrom = 0.5, BedWhole = 0.9;
+
             float4 _SunDirection;
 
             float Hash(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.y); }
@@ -77,14 +81,6 @@ Shader "Boat/River Water"
                 float2 big = Bubble(q * 7.0), small = Bubble(q * 19.0 + 5.0);
                 float film = smoothstep(0.34, 0.06, big.y) * 0.55 + smoothstep(0.4, 0.05, small.y) * 0.45;
                 return saturate(film * (0.35 + 0.9 * thick) + smoothstep(0.45, 1.0, thick) * (0.55 + 0.45 * smoothstep(0.5, 0.1, small.x)));
-            }
-
-            float Ribs(float2 q)
-            {
-                float2 along = q + 0.42 * float2(Noise(q * 0.55), Noise(q * 0.55 + 9.0));
-                float run = dot(along, float2(0.83, 0.56)) * 8.2 + 0.7 * Noise(q * 2.3);
-                float t = frac(run);
-                return smoothstep(0.0, 0.7, t) * smoothstep(1.0, 0.72, t);
             }
 
             #ifdef _RIVER_TORN
@@ -258,7 +254,10 @@ Shader "Boat/River Water"
                 c = lerp(c, foam, white * 0.92);
                 a = lerp(a, 1.0, white * 0.92);
                 float ribbed = 0.0;
-                [branch] if (sandy > 0.3 && deep < 0.9 && middling > 0.0) ribbed = (Ribs(q) - 0.45) * smoothstep(0.3, 0.7, sandy) * middling * (1.0 - quick);
+                float2 bedAt = still / BedAcross, bedStepX = ddx(bedAt), bedStepY = ddy(bedAt);
+                float ashore = smoothstep(BedFrom, BedWhole, i.world.y);
+                [branch] if (ashore > 0.0 && sandy > 0.3 && deep < 0.9 && middling > 0.0)
+                    ribbed = (SAMPLE_TEXTURE2D_ARRAY_GRAD(_LandingSand, sampler_LandingSand, bedAt, 0.0, bedStepX, bedStepY).z - 0.5) * smoothstep(0.3, 0.7, sandy) * middling * (1.0 - quick) * ashore;
                 float trough = ribbed * smoothstep(0.02, 0.1, deep) * exp(-deep * 2.6) * (1.0 - white);
                 a = saturate(a + 0.3 * max(-trough, 0.0));
                 c += day * half3(0.12, 0.1, 0.07) * max(trough, 0.0);

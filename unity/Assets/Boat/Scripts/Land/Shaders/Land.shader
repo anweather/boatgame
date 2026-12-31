@@ -978,8 +978,8 @@ Shader "Boat/Land"
                     #endif
                     color = lerp(color, SandGrain(beach.color, q, qStep) * (1.0 - palmShade.r), beachShare);
                     float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
-                    n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
-                    shine = lerp(shine, max(beach.film, beach.still), beachShare);
+                    n = normalize(lerp(n, beachN, beachShare));
+                    shine = lerp(shine, beach.film, beachShare);
                     beachStill = beachShare;
                     #ifdef SAND_RUNS
                     [branch] if (beach.dry > 0.0)

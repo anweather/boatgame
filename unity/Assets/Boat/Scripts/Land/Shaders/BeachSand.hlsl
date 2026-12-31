@@ -3,7 +3,7 @@
 // and turned the way the water runs there. Dry sand dented and strewn with bits; below the last high water smooth and firm, darkened and shining behind
 // the wash, with waves' ripples in patches where the beach is gentle, small gullies where water runs back and the thin scalloped lines each wave left;
 // weed, sticks and shells at the last high water (LandLook.HighWaterAt, where BeachPlants lays its wrack) and an older, thinner line above; crabs' holes
-// and a gull's prints near it; still pools; shingle where the island's beach is stones (_Sand.a 0); and under the water the ripples go on.
+// and a gull's prints near it; shingle where the island's beach is stones (_Sand.a 0); and under the water the ripples go on.
 #ifndef BOAT_BEACH_SAND
 #define BOAT_BEACH_SAND
 
@@ -12,15 +12,14 @@ TEXTURE2D_ARRAY(_LandingSand);
 SAMPLER(sampler_LandingSand);
 
 static const float LaidRipples = 0.0, LaidDry = 1.0, LaidStrand = 2.0, LaidRunnels = 3.0, LaidLife = 4.0, LaidShingle = 5.0, LaidLeanMost = 1.2;
-static const float RipplesAcross = 3.2, DryAcross = 3.7, StrandAcross = 2.1, RunnelsAcross = 3.4, LifeAcross = 4.6, ShingleAcross = 2.6;
-static const float WaterWays = 14.0, WaysStray = 2.6;
+static const float RipplesAcross = 3.2, DryAcross = 3.7, StrandAcross = 2.1, StrandAfar = 3.4, RunnelsAcross = 3.4, LifeAcross = 4.6, ShingleAcross = 2.6;
+static const float WaterWays = 36.0, WaysStray = 2.4;
 
 struct BeachGround
 {
     half3 color;
     float2 rise;
     float film;
-    float still;
     #ifdef SAND_RUNS
     float dry;
     #endif
@@ -66,7 +65,7 @@ float4 BeachLaid(float2 q, BeachStep s, float picture, float across)
 BeachWays BeachWaysAt(float2 fall, float stray)
 {
     BeachWays w;
-    float turn = atan2(-fall.y, -fall.x) * (WaterWays / 6.2831853) + (stray - 0.5) * WaysStray, first = floor(turn), next = smoothstep(0.34, 0.66, turn - first);
+    float turn = atan2(-fall.y, -fall.x) * (WaterWays / 6.2831853) + (stray - 0.5) * WaysStray, first = floor(turn), next = smoothstep(0.38, 0.62, turn - first);
     float2 turns = float2(first, first + 1.0) * (6.2831853 / WaterWays), c = cos(turns), s = sin(turns);
     float odd = fmod(first + 64.0, WaterWays), then = fmod(odd + 1.0, WaterWays);
     w.way[0] = float2(c.x, s.x);
@@ -132,23 +131,36 @@ void BeachStrand(inout BeachGround g, float2 q, BeachStep s, BeachWays w, float 
     [branch] if (above - line_ > BeachWrackReach * steep || above - line_ + 0.55 * BeachScallopsMost < -BeachWrackReach * steep) return;
     float away = (above - line_ + 0.55 * BeachScallops(q, 71.0 + 30.0 * age)) / steep;
     [branch] if (abs(away) > BeachWrackReach) return;
-    float left = smoothstep(0.12, 0.45, 0.5 * patch_ + 0.5 * close), wander = away + 0.7 * (close - 0.5), wide = lerp(0.16, 0.55, left * close);
-    float thick = amount * (exp(-wander * wander / (wide * wide)) * left * 0.95 + exp(-away * away / 0.5) * lerp(0.05, 0.22, patch_) * smoothstep(BeachWrackReach, 1.0, abs(away)));
+    float left = smoothstep(0.15 + 0.15 * age, 0.5 + 0.15 * age, 0.6 * patch_ + 0.4 * close), wander = away + 0.65 * (close - 0.5) + 1.5 * (patch_ - 0.5), wide = lerp(0.14, 0.52, left * (0.4 + close));
+    float thick = amount * (exp(-wander * wander / (wide * wide)) * left * lerp(0.45, 0.8, left) + exp(-away * away / 0.5) * lerp(0.12, 0.3, patch_) * smoothstep(BeachWrackReach, 1.0, abs(away)));
     [branch] if (thick < 0.004) return;
-    float4 kept = BeachRun(q, s, w, LaidStrand, StrandAcross);
-    float cast = BeachRun(q + toSun * 0.009, s, w, LaidStrand, StrandAcross).w, far = smoothstep(0.007, 0.04, pixel), mean = saturate(thick * (0.45 + 1.3 * kept.w));
-    float cover = lerp(smoothstep(0.0, 0.1, kept.w + thick - 1.0), mean, far), shade = lerp(smoothstep(0.0, 0.1, cast + thick - 1.0), mean, far);
+    float far = smoothstep(0.006, 0.018, pixel), cover = 0.0, shade = 0.0, tone = 0.2;
+    float2 lean = 0.0;
+    [branch] if (far < 1.0)
+    {
+        float4 kept = BeachRun(q, s, w, LaidStrand, StrandAcross);
+        cover = (1.0 - far) * smoothstep(0.0, 0.1, kept.w + thick - 1.0);
+        shade = (1.0 - far) * smoothstep(0.0, 0.1, BeachRun(q + toSun * 0.009, s, w, LaidStrand, StrandAcross).w + thick - 1.0);
+        tone = kept.z;
+        lean = kept.xy;
+    }
+    [branch] if (far > 0.0)
+    {
+        float4 kept = BeachRun(q, s, w, LaidStrand, StrandAcross * StrandAfar);
+        cover += far * lerp(smoothstep(0.0, 0.3, kept.w + thick - 0.9), 0.75 * thick, smoothstep(0.012, 0.08, pixel) * 0.75 + 0.2);
+        tone = lerp(tone, 0.2 + 0.4 * kept.z, far);
+    }
     g.color *= 1.0 - 0.5 * shade * (1.0 - cover);
-    g.color = lerp(g.color, StrandColour(kept.z, age) * lerp(1.0, 1.25, far), cover * lerp(1.0, 0.9, far));
-    g.rise = lerp(g.rise, kept.xy, cover * (1.0 - far));
+    g.color = lerp(g.color, StrandColour(tone, age), cover);
+    g.rise = lerp(g.rise, lean, cover * (1.0 - far));
 }
 
 BeachGround BeachShingle(BeachGround g, half3 stone, float2 q, BeachStep s, float above, float wet, float film, float patch_, float close)
 {
-    float finer = smoothstep(0.42, 0.58, close * 0.6 + patch_ * 0.4 + 0.25 * sin(above * 7.0));
+    float finer = smoothstep(0.3, 0.7, close * 0.6 + patch_ * 0.4 + 0.25 * sin(above * 7.0));
     float4 kept = 0.0;
     [branch] if (finer < 1.0) kept += (1.0 - finer) * BeachLaid(q, s, LaidShingle, ShingleAcross);
-    [branch] if (finer > 0.0) kept += finer * BeachLaid(q.yx + 0.7, s, LaidShingle, ShingleAcross * 0.42);
+    [branch] if (finer > 0.0) kept += finer * BeachLaid(q.yx + 0.7, s, LaidShingle, ShingleAcross * 0.62);
     float tint = frac(kept.z * 7.3);
     half3 own = stone * lerp(half3(0.82, 0.9, 1.0), half3(1.12, 0.98, 0.84), tint) * (0.55 + 0.85 * kept.z);
     own = lerp(own, dot(stone, half3(0.3, 0.59, 0.11)) * 1.5, smoothstep(0.93, 0.96, kept.z));
@@ -180,11 +192,10 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
     half3 soaked = lerp(sand, dot(sand, half3(0.3, 0.59, 0.11)).xxx, 0.3) * half3(0.5, 0.5, 0.52) * (0.9 + 0.16 * broad), drenched = soaked * lerp(1.0, 0.42, black);
     g.rise = 0.0;
     g.film = film;
-    g.still = 0.0;
     #ifdef SAND_RUNS
     g.dry = 0.0;
     #endif
-    BeachWays ways = BeachWaysAt(fall, 0.65 * close + 0.35 * broad);
+    BeachWays ways = BeachWaysAt(fall, 0.2 * close + 0.8 * broad);
     [branch] if (above < 0.0)
     {
         g.color = lerp(drenched * 1.1, g.color, smoothstep(0.0, 0.5, -above));
@@ -208,7 +219,7 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
     {
         float4 near = BeachLaid(q, s, LaidDry, DryAcross), wide = BeachLaid(q.yx + 1.7, s, LaidDry, DryAcross * 3.3);
         g.rise += dry * (0.75 * LaidLean(near.xy) + 0.42 * LaidLean(wide.yx));
-        g.color *= lerp(1.0, 0.74 + 0.26 * near.z + 0.26 * wide.z, dry);
+        g.color *= lerp(1.0, 0.88 + 0.12 * near.z + 0.1 * wide.z, dry);
         float bits = dry * smoothstep(0.62, 0.72, near.w - 0.35 * (1.0 - close));
         g.color = lerp(g.color, frac(near.w * 23.0) < 0.6 ? half3(0.72, 0.67, 0.58) : half3(0.15, 0.1, 0.06), 0.8 * bits);
     }
@@ -221,23 +232,21 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
         g.color = lerp(g.color, lerp(half3(0.62, 0.57, 0.48), half3(0.5, 0.48, 0.42), black), marks * lerp(0.55, 0.8, black));
         g.color *= 1.0 - 0.1 * beads * firm;
     }
-    float low = smoothstep(0.17, 0.09, steep) * firm, pool = 0.0, ran = saturate(1.6 * film);
-    [branch] if (low > 0.0 && abs(above - 0.2) < 0.07)
-        pool = low * smoothstep(0.55, 0.72, broad) * smoothstep(0.045, 0.02, abs(above - 0.2 - 0.05 * (close - 0.5)) + 0.02 * close);
-    float ribbed = low * (1.0 - ran) * smoothstep(0.58, 0.3, above) * smoothstep(0.26, 0.62, 0.62 * close + 0.38 * broad);
+    float low = smoothstep(0.17, 0.09, steep) * firm, ran = saturate(1.6 * film);
+    float ribbed = low * smoothstep(0.03, 0.008, pixel) * (1.0 - ran) * smoothstep(0.38, 0.2, above) * smoothstep(0.3, 0.75, 0.3 * close + 0.7 * broad);
     [branch] if (ribbed > 0.0)
     {
         float4 ribs = BeachRun(q, s, ways, LaidRipples, RipplesAcross);
-        g.rise += ribs.xy * ribbed;
-        g.color *= lerp(1.0, 0.72 + 0.5 * ribs.z, ribbed);
-        g.film = max(g.film, 0.5 * ribbed * wet * smoothstep(0.42, 0.2, ribs.z));
+        g.rise += ribs.xy * (ribbed * lerp(0.6, 0.45, wet));
+        g.color *= lerp(1.0, 0.8 + 0.36 * ribs.z, ribbed);
+        g.film = max(g.film, 0.15 * ribbed * wet * smoothstep(0.42, 0.2, ribs.z));
     }
-    float runs = firm * (1.0 - ran) * (1.0 - ribbed) * smoothstep(0.08, 0.12, steep) * smoothstep(0.05, 0.14, above) * smoothstep(0.62, 0.4, above) * smoothstep(0.5, 0.36, broad);
+    float runs = firm * (1.0 - ran) * (1.0 - ribbed) * smoothstep(0.08, 0.12, steep) * smoothstep(0.05, 0.14, above) * smoothstep(0.62, 0.4, above) * smoothstep(0.42, 0.28, broad);
     [branch] if (runs * seen > 0.0)
     {
         float4 gully = BeachRun(q, s, ways, LaidRunnels, RunnelsAcross);
         g.rise += gully.xy * runs;
-        g.color *= 1.0 - 0.17 * runs * gully.z;
+        g.color *= 1.0 - 0.24 * runs * gully.z;
     }
     float lived = seen * smoothstep(line_ - 0.62, line_ - 0.45, above) * smoothstep(line_ + 0.9, line_ + 0.4, above) * smoothstep(0.42, 0.58, close);
     [branch] if (lived > 0.0)
@@ -248,12 +257,6 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
     }
     BeachStrand(g, q, s, ways, above, max(steep, 0.03), line_, pixel, toSun, 1.0, 0.0, broad, close);
     BeachStrand(g, q, s, ways, above, max(steep, 0.03), line_ + 0.42, pixel, toSun, 0.5, 1.0, close, broad);
-    [branch] if (pool > 0.0)
-    {
-        g.color *= lerp(1.0, 0.8, pool);
-        g.rise *= 1.0 - pool;
-        g.still = pool;
-    }
     g.rise *= lerp(1.0, 0.12, max(wet * wet * (1.0 - ribbed), film)) * (1.0 - 0.8 * saturate(-pressed / 0.016));
     [branch] if (g.film > 0.0) g.film *= 0.6 + 0.4 * smoothstep(0.3, 0.7, close);
     g.color *= 1.0 - 0.42 * saturate(-pressed / 0.016) + 0.1 * saturate(pressed / 0.006);

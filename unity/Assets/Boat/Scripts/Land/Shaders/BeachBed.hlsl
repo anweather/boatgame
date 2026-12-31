@@ -32,7 +32,7 @@ float BeachGathered(float2 q, float deep, float2 toSun, float time)
 
 void BeachUnder(inout BeachGround g, float2 q, BeachStep s, BeachWays ways, float deep, float reef, float pixel, float2 toSun, float time, float broad, float close)
 {
-    float rippled = smoothstep(0.12, 0.4, deep) * smoothstep(9.0, 4.0, deep);
+    float rippled = smoothstep(-0.02, 0.1, deep) * smoothstep(9.0, 4.0, deep);
     [branch] if (rippled > 0.0)
     {
         float wider = smoothstep(1.0, 1.9, deep), kept = rippled * lerp(0.35, 1.0, smoothstep(0.3, 0.6, 0.5 * broad + 0.5 * close));

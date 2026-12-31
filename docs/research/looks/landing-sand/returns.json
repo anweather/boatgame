@@ -1,0 +1,10 @@
+{
+ "brief": 635,
+ "branch": "look/landing-sand",
+ "ready": true,
+ "page": null,
+ "look": ["1-the-dry-sand.jpg", "4-shingle.jpg", "5-the-river-mouth.jpg"],
+ "wrong": ["not seen in Unity, nor timed", "no -landing-sand switch: the new sand replaces the old, for a switch would double the land's shader forms", "strangers are split on the wet sand's ripples, and wet sand at a low sun is too dull", "the weed line goes from crisp pieces to a smear a few metres off", "33.5 MB of graphics memory for the picture"],
+ "next": ["walk the home island's beach, a pine island's shingle and the Valley Island's river mouth in a build", "a footprint that is not a stamped oval, and sand grains that are not squares at 0.5 m", "the low sky mirrored in wet sand"],
+ "ask": "May the new sand take the old one's place for everybody, or should it wait behind a switch that makes builds slower?"
+}
