@@ -510,7 +510,7 @@ export class Morning {
       return void this.ring.on(to ? this.kept(to) : null, 'puts');
     }
     if (this.rows && voyage.sailDown && since > -999 ? since > Past : this.rows && voyage.sailDown) {
-      const mast = this.idle > 1.2 && this.screen(pose.out(AtMast));
+      const mast = (this.idle > 1.2 || (since > Past && since < Past + 9)) && this.screen(pose.out(AtMast));
       if (mast) {
         Object.assign(this, { signIs: 'mast', signAt: this.kept(mast) });
         return void this.ring.on(this.signAt, 'hoists');

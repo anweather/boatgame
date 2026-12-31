@@ -11,7 +11,7 @@ const Marks = {
   hoists: '<path d="M-3 -11V9M-9 5H4M-8 6L3 8"/><path class="pushes" d="M9 7V-7M6 -4L9 -7L12 -4"/>',
   rests: '<path class="wide" d="M-12 -1L12 -1"/><path d="M-10 10L-4 -6M-4 10L-10 -6M4 10L10 -6M10 10L4 -6"/><path class="pushes" d="M0 -13V-5M-3 -8L0 -5L3 -8"/>',
   pole: '<path class="wide" d="M-10 5L10 -5"/><path d="M-9 9V3M9 -1V-9"/>',
-  points: '<path d="M-9 5C-9 1 -5 1 -2 1H9M9 1L5 -3M9 1L5 5M-9 5C-7 9 -2 9 1 6"/>',
+  points: '<path class="full" d="M-2 0V9.5A2 2 0 0 0 2 9.5V0Z"/><path d="M-2 1V-3H6V-7A5 5 0 0 0 1 -11H-3A4 4 0 0 0 -7 -7V-2A2 2 0 0 0 -3.5 -2V-4M2 0H6V-3"/>',
   oars: '<g class="strokes"><path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/></g>',
   rises: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
   steps: '<circle cx="0" cy="-8" r="2.6" class="full"/><path d="M0 -5V2M0 2L-3 8M0 2L3 8M-4 -1L0 -3L4 -1"/><path d="M-10 11H10"/>',
@@ -88,6 +88,6 @@ export class Ring {
 
   says(at, words) {
     if (words && this.words.textContent !== words) this.words.textContent = words;
-    this.put(this.words, words ? at : null);
+    this.put(this.words, words && at ? [Math.max(142, Math.min(innerWidth - 142, at[0])), Math.max(110, at[1])] : null);
   }
 }

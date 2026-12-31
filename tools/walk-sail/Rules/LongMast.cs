@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The long mast between two at home (GLOSSARY: a thing between two): a pole that lies at the edge of the grove and belongs on its two crutches by the dock. One alone takes an end and drags the other over the sand, slowly; two take an end each and walk, as far apart as it is long. On the ground, x and z.
+// The long mast between two at home (GLOSSARY: a thing between two): a pole that lies above the beach and belongs on its two crutches by the dock. One alone takes an end and drags the other over the sand, slowly; two take an end each and walk, as far apart as it is long. On the ground, x and z.
 public static class LongMast
 {
     public const float Long = 4.4f, Takes = 1.9f, Near = 2.3f, AlonePace = 0.55f, TwoPace = 1.05f, Gives = 0.95f, InHand = 0.7f, Beside = 0.26f;

@@ -57,7 +57,7 @@ export class Voyage {
 
   constructor(page) {
     Object.assign(this, {
-      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar)), heard: new Heard(), drift: new Drift(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
+      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin) => OarInHand$.Trails(oar, spin)), heard: new Heard(), drift: new Drift(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
       me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
@@ -376,7 +376,7 @@ export class Voyage {
   }
 
   leftBehind() {
-    return this.key !== 'the-cay' || this.tied || this.on !== 'raft' || !this.pose ? null : (this.present().filter((f) => f.said.on !== 'raft' && Math.hypot(f.at[0] - this.pose.at[0], f.at[2] - this.pose.at[2]) < LeftBehind)[0] ?? null);
+    return this.tied || this.on !== 'raft' || !this.pose ? null : (this.present().filter((f) => (f.said.on === 'sea' || (!f.said.on && this.key === 'the-cay')) && Math.hypot(f.at[0] - this.pose.at[0], f.at[2] - this.pose.at[2]) < LeftBehind)[0] ?? null);
   }
 
   turnsBack(f) {
@@ -585,7 +585,7 @@ export class Voyage {
 
   keepsOff(body) {
     if (this.on || !this.pose || !body.stands || (this.morning && !this.morning.whole)) return;
-    for (const pose of [this.pose, ...[...this.fleet.values()].map((o) => o.pose)]) {
+    for (const pose of [this.pose, ...(this.mast && this.key === 'home-village' ? [this.mast.raft().pose] : []), ...[...this.fleet.values()].map((o) => o.pose)]) {
       const [x, y, z] = pose.in(body.at), wide = Deck$.HalfWide + 0.18, long = Deck$.HalfLong + 0.18;
       if (Math.abs(x) >= wide || Math.abs(z) >= long || y > 0.3 || y < -1.5) continue;
       const to = pose.out(wide - Math.abs(x) < long - Math.abs(z) ? [(Math.sign(x) || 1) * wide, y, z] : [x, y, (Math.sign(z) || 1) * long]), dx = to[0] - body.at[0], dz = to[2] - body.at[2], most = Math.min(1, 0.06 / Math.hypot(dx, dz));
@@ -865,6 +865,10 @@ export class Voyage {
     Object.assign(this, { on: 'sea', sea: world, goes: [0, 0], held: 0, climb: null, yawWas: null, told_: -9 });
   }
 
+  get slows() {
+    return !this.on && this.key === 'home-village' && this.mast?.held ? this.mast.pace : 1;
+  }
+
   wavesTo(x, y) {
     const near = [...this.page.together.friends.values()].some((f) => {
       const [a, b] = f.at ? [this.shownAt([f.at[0], f.at[1] + 1.6, f.at[2]]), this.shownAt(f.at)] : [];
@@ -1061,7 +1065,7 @@ export class Voyage {
   }
 
   after(dt, now, eye, way) {
-    const { row, pose, water, here } = this, { oar, sheet } = this.mine, pushed = this.on === 'raft' && this.works ? this.thumbs.pushed(this.keys, row[16]) : { steer: 0, haul: 0 };
+    const { row, pose, water, here } = this, { oar, sheet } = this.mine, pushed = this.on === 'raft' && this.works ? this.thumbs.pushed(this.keys, row[16], row[28]) : { steer: 0, haul: 0 };
     if (!row || !here) return null;
     this.asks(Math.min(0.3, (now - (this.last ?? now)) / 1000), oar ? pushed.steer : 0, sheet ? pushed.haul : 0, performance.now() / 1000);
     this.last = now;
@@ -1092,7 +1096,7 @@ export class Voyage {
     }
     if (this.mast && this.key === 'home-village') {
       this.mast.hands();
-      also.push(this.mast.shaped(this.hers.gl, eye));
+      also.push(this.mast.shaped(this.hers.gl, eye), this.mast.raft().drawn);
     }
     const farOk = here.far && (this.key !== 'the-cay' || !here.drawn.vista || this.swaps(eye, way));
     if (farOk) also.push(here.far);

@@ -1,10 +1,11 @@
-// The long mast at home, for whoever has come over the sea (the game's own thing between two): it lies at the edge of the grove, and whoever takes an end drags it to its two crutches by the dock, alone or with a friend at the other end. There it stays with a ribbon round it in the colour of each who carried it, the next raft's mast, and whoever comes by the same link finds it there; another lies in the grove. What may be done is the rules' (LongMast.cs); who has which end is told by each page for itself, and where it lies by whoever had it last.
+// The long mast at home, for whoever has come over the sea (the game's own thing between two): it lies above the beach, and whoever takes an end drags it to its two crutches by the dock, alone or with a friend at the other end. There it stays with a ribbon round it in the colour of each who carried it, the next raft's mast, beside a raft that has none yet, and whoever comes by the same link finds it there; another lies where the first did. What may be done is the rules' (LongMast.cs); who has which end is told by each page for itself, and where it lies by whoever had it last.
 import { Arms } from './arms.js';
 import { LongMast$ } from './crew.js';
 import { Who } from './friends.js';
+import { Pose } from './frames.js';
 import { Ring } from './ring.js';
 
-export const Lies = [[1305.4, 849.6], [1309.2, 847.4]], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
+export const Lies = [[1322.4, 854.4], [1326, 851.9]], Built = [1313.4, 882.6], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
 const Shows = 34, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 20, Cheers = 7, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
@@ -38,6 +39,12 @@ export class LongMast {
     Object.assign(this, { round, ends: Lies.map((e) => [...e]), stamp: 0, end: 0 });
   }
 
+  raft() {
+    if (this.built) return this.built;
+    const [x, z] = Built, [lx, lz] = Lie, high = (a, b) => this.high(x + a, z + b), ahead = [lx, (high(lx, lz) - high(-lx, -lz)) / 2, lz], side = [lz, (high(lz, -lx) - high(-lz, lx)) / 2, -lx], unit = (v) => v.map((q) => q / Math.hypot(...v)), f = unit(ahead), r = unit(side), pose = Object.assign(Object.create(Pose.prototype), { at: [x, high(0, 0) + 0.28, z], axes: [r, unit([f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]), f] });
+    return (this.built = { pose, drawn: this.voyage.hers.unmasted(pose) });
+  }
+
   get at() {
     const { at } = this.place.body;
     return [at[0], at[2]];
@@ -48,7 +55,7 @@ export class LongMast {
   }
 
   get busy() {
-    return this.held || this.cheer > 0;
+    return this.held || this.cheer > 0 || this.walking > 0 || performance.now() - (this.letAt ?? -1e9) < 25000;
   }
 
   tells() {
@@ -80,11 +87,10 @@ export class LongMast {
     const { state } = this.voyage.page, afoot = !this.voyage.on && this.place.body.stands !== undefined, mate = this.mates.find((m) => m.end !== this.end), other = this.end ? 2 - this.end : 0;
     if (this.held && (!afoot || this.place.body.swims)) this.lets();
     if (this.held) {
-      const { body } = this.place, k = LongMast$.Pace(!mate);
-      if (this.was) {
-        const goes = this.at.map((v, i) => this.was[i] + (v - this.was[i]) * k), to = mate ? flat(LongMast$.Keeps(xy(goes), xy([mate.f.at[0], mate.f.at[2]]))) : goes;
-        body.at[0] = to[0];
-        body.at[2] = to[1];
+      this.pace = LongMast$.Pace(!mate);
+      if (mate) {
+        const to = flat(LongMast$.Keeps(xy(this.at), xy([mate.f.at[0], mate.f.at[2]]))), by = to.map((v, i) => v - this.at[i]), off = Math.hypot(...by), most = off > 0.01 ? Math.min(1, (3 * dt) / off) : 0;
+        if (most) this.place.body.move(by[0] * most, by[1] * most);
       }
       const hand = mate ? flat(LongMast$.HeldBy(xy(this.at), xy([mate.f.at[0], mate.f.at[2]]))) : this.handOf(this.at, state.yaw);
       this.ends[this.end - 1] = hand;
@@ -96,7 +102,6 @@ export class LongMast {
       this.ends[m.end - 1] = two ? flat(LongMast$.HeldBy(xy(theirs), xy([two.f.at[0], two.f.at[2]]))) : this.handOf(theirs, m.f.figure.yaw);
       if (!two) this.ends[2 - m.end] = flat(LongMast$.Drags(xy(this.ends[m.end - 1]), xy(this.ends[2 - m.end])));
     }
-    this.was = this.held ? this.at : null;
     this.cheers(dt);
     this.signs(afoot);
   }
@@ -116,7 +121,10 @@ export class LongMast {
       this.walking = 0;
       return;
     }
-    v.facesBy(...this.ends[free.e - 1]);
+    this.stuck = this.wasAt && far(this.wasAt, this.at) < 0.35 * dt ? (this.stuck ?? 0) + dt : Math.max(0, (this.stuck ?? 0) - dt * 0.4);
+    this.wasAt = this.at;
+    const [x, z] = this.ends[free.e - 1], [a, b] = this.at, aside = this.stuck > 0.4 ? 1.35 * (Math.floor(this.walking / 4) % 2 ? 1 : -1) : 0, on = Math.atan2(x - a, z - b) + aside;
+    v.facesBy(a + Math.sin(on) * 5, b + Math.cos(on) * 5);
     v.walksOn();
   }
 
@@ -131,11 +139,12 @@ export class LongMast {
     this.again();
     Object.assign(this, { waits: 0, cheer: Cheers, done: true });
     this.voyage.morning?.noise('goes in');
+    this.letAt = performance.now();
     this.voyage.told_ = -9;
   }
 
   takes(end) {
-    Object.assign(this, { end, was: null });
+    this.end = end;
     this.voyage.told_ = -9;
     this.voyage.morning?.noise('takes');
     return true;
@@ -143,7 +152,7 @@ export class LongMast {
 
   lets() {
     if (!this.held) return false;
-    Object.assign(this, { end: 0, was: null, stamp: this.stamp + 1, waits: 0 });
+    Object.assign(this, { end: 0, letAt: performance.now(), stamp: this.stamp + 1, waits: 0 });
     this.voyage.told_ = -9;
     this.voyage.morning?.noise('falls');
     return true;

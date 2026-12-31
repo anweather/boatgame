@@ -50,5 +50,6 @@ body.rowing #rings .strokes { animation: strokes 2.4s infinite ease-in-out; }
 @keyframes swings { 0%, 100% { transform: rotate(-30deg); } 50% { transform: rotate(30deg); } }
 #rings.warns #ring { border-color: #ffb35c; animation: warns 0.7s infinite alternate; }
 @keyframes warns { to { box-shadow: 0 0 0 9px #ffb35c55; } }
-#pointing { width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #1c1a2673; border: 2px solid var(--mark, #fff0c7); }
+#pointing { width: 50px; height: 50px; margin: -62px -25px 0; animation: nudges 0.8s infinite alternate ease-in-out; border-radius: 50%; background: #1c1a2673; border: 3px solid var(--mark, #fff0c7); }
+@keyframes nudges { to { margin-top: -50px; } }
 #pointing svg { width: 42px; height: 42px; }

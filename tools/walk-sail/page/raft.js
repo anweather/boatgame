@@ -156,6 +156,23 @@ export class Raft {
     return { sunHere: this.fallen ? [0, 1, 0] : [r, u, f].map((a) => a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]), cloth: [this.turn[0], this.turn[1], t.mast[2], 0], clothSize: [1.73, 0.4, 3.86, 0] };
   }
 
+  unmasted(pose) {
+    const body = pose.matrix(), looks_ = new Float32Array(48);
+    this.told.looks.forEach((l, i) => looks_.set(l, i * 3));
+    return { draw: (all, counted) => {
+      const { gl, solid: s, told: t, still: part } = this, { at } = pose;
+      if (!within(all.seen, [at[0] - 3, at[1] - 1, at[2] - 3], [at[0] + 3, at[1] + 1.5, at[2] + 3])) return;
+      gl.useProgram(s.p);
+      gl.disable(gl.CULL_FACE);
+      told(gl, s, { ...all, sunHere: [0, 1, 0], cloth: [1, 0, -1e4, 0], clothSize: [0.1, 0.1, 0.2, 0], body, own: still, looks_, sized: t.scale, even: 0 });
+      gl.bindVertexArray(part.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, part.count);
+      gl.bindVertexArray(null);
+      counted.draws++;
+      counted.triangles += part.count / 3;
+    } };
+  }
+
   another() {
     return Object.assign(Object.create(this), { data: new Float32Array(this.data.length), pose: null });
   }

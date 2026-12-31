@@ -450,6 +450,8 @@ together.foundSaid = (mask) => state.walking && noted(finds.together(mask), perf
 
 function moved(dt) {
   let [vx, vz, runs] = wish();
+  const slows = voyage?.slows ?? 1;
+  if (slows !== 1) [vx, vz, runs] = [vx * slows, vz * slows, false];
   if (sits.waits(!!(vx || vz), dt)) vx = vz = 0;
   if (voyage?.on) return void voyage.moves(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body, state.high);
   if (state.wakes) {
