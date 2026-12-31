@@ -3,7 +3,7 @@ using UnityEngine;
 // The pass through broken ledges as an island's own shaders are told it (704), plain sums: each corner of its rock turned to where it stands, with its stone's colour by its bed's tone and by how much sky it sees, moss where the damp lies, lichen where the sun comes, and its height over the ground, as the loose rocks are told (RockWeathering); and the carved boat's corners in the steps' own way of telling.
 public static class LedgesTold
 {
-    public const float SkyLeast = 0.3f, ToneLeast = 0.62f, ToneMost = 1.12f, Bare = 0.9f, Bright = 0.08f, LichenShare = 0.55f;
+    public const float SkyLeast = 0.85f, ToneLeast = 0.85f, ToneMost = 1.35f, Bare = 0.9f, Bright = 0.08f, LichenShare = 0.55f;
 
     public struct Corners
     {
@@ -19,7 +19,7 @@ public static class LedgesTold
     public static float Moss(Color told, Vector3 at, float up, float damp)
     {
         float lies = Mathf.Clamp01((up - 0.25f) * 1.5f), wavers = 0.5f + 0.5f * StepsSkin.Wavers(at.x * 0.9f, at.y * 1.3f, at.z * 0.9f);
-        return Mathf.Clamp01((0.35f * told.g + 0.75f * lies + 0.5f * wavers - 0.55f) * Mathf.Lerp(0.55f, 1.15f, damp)) * Mathf.Clamp01(told.a * 3f);
+        return Mathf.Clamp01((0.35f * told.g + 0.75f * lies + 0.6f * wavers - 0.42f) * Mathf.Lerp(0.55f, 1.15f, damp)) * Mathf.Clamp01(told.a * 3f);
     }
 
     public static Corners Rock(LedgesGround land, LedgesKept.Piece piece, Vector2 weather, float damp)

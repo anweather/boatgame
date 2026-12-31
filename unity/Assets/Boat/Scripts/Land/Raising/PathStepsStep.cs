@@ -139,7 +139,7 @@ public sealed partial class PathStepsStep : RaisingStep
                 }
             }
             s.earthPart.forceRenderingOff = !seen;
-            if (s.thingsPart != null) s.thingsPart.forceRenderingOff = !seen;
+            if (s.thingsPart != null) s.thingsPart.forceRenderingOff = !seen || away > ThingsTo;
         }
     }
 

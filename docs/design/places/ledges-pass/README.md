@@ -1,6 +1,8 @@
 # A pass through broken ledges, and steps of what lies there (brief 699)
 
-**Nobody has seen this in the game.** The rock, ground and steps come from plain C# the game can run. The page's light, colours, trees and ferns are the page's own. Nothing draws it in Unity yet.
+**Since 704 it is in the game, off (`-ledges-pass`): `docs/research/looks/steps-in-game/`.** What follows is the page.
+
+**Nobody had seen this in the game.** The rock, ground and steps come from plain C# the game can run. The page's light, colours, trees and ferns are the page's own. Nothing draws it in Unity yet.
 
 Walk it: "A pass through the ledges", https://claude.ai/artifact/WWwWkwE4PpE79soyKoTvYW (`node tools/ledges-page/make.mjs` makes the file).
 

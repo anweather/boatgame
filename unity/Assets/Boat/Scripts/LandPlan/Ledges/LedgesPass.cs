@@ -128,6 +128,12 @@ public sealed class LedgesPass
         return Mathf.Sqrt(best) * side;
     }
 
+    public float AlongAt(Vector2 at)
+    {
+        Beside(at, out float along);
+        return along;
+    }
+
     public float Off(Vector2 at)
     {
         float best = 1e9f;

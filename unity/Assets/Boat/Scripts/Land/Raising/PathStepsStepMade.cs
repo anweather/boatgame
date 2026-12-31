@@ -5,7 +5,7 @@ using UnityEngine;
 // The steps of what lies there on an island's own paths (704, -steps-of-what-lies), the half the core holds: every path of it that climbs is cut into flights (PathFlights), each made of what the ground round it gives (StepsPlace: how rocky, how sandy, how near the beach, what grows), laid on the island's own grid of heights, which stays as it was. Only the ground's fine skin is lowered under them, in the grid's cells they lie in, so nothing beside them moves. What is seen is made by StepsShapes in two forms, near and afar: the trodden earth in the land's own corners, the stone and wood in the steps' own. Raising it is PathStepsStep.cs.
 public sealed partial class PathStepsStep : RaisingStep
 {
-    public const float NearTo = 26f, SeenTo = 190f, FromWorked = 2.4f, FromShore = 1.1f, Reach = 3.4f, SquaredShare = 0.62f, WornEvery = 0.6f, WornBeside = 0.42f;
+    public const float NearTo = 22f, SeenTo = 190f, ThingsTo = 85f, FromWorked = 2.4f, FromShore = 1.1f, Reach = 3.4f, SquaredShare = 0.62f, WornEvery = 0.6f, WornBeside = 0.42f, LedgesLeaves = 2.2f;
     public static readonly float[] From = { NearTo };
 
     public sealed class Flight
@@ -16,7 +16,7 @@ public sealed partial class PathStepsStep : RaisingStep
         public StepsLaid laid;
         public Vector2 low, high;
         public float leaves;
-        public bool onRock;
+        public bool onRock, dug;
 
         public bool Near(Vector2 local, float past) => local.x > low.x - past && local.y > low.y - past && local.x < high.x + past && local.y < high.y + past;
     }
@@ -83,7 +83,7 @@ public sealed partial class PathStepsStep : RaisingStep
     {
         float most = 0f;
         foreach (var f in flights)
-            if (f.Near(local, 0f)) most = Mathf.Max(most, f.laid.Under(local));
+            if (!f.dug && f.Near(local, 0f)) most = Mathf.Max(most, f.laid.Under(local));
         return most;
     }
 
@@ -116,7 +116,7 @@ public sealed partial class PathStepsStep : RaisingStep
                 if (Of(island, flight, ground) is { } laid) g.flights.Add(laid);
         }
         if (RiverGround.In(plan.made)?.land.great is { } great)
-            for (int k = 0; k < great.Laid.Count; k++) g.flights.Add(Bounded(new Flight { of = great.Flights[k], onRock = true, stuff = StepStuff.Slabs, laid = great.Laid[k], leaves = 0.1f, place = new StepsPlace { ground = PathGround.Rock, bareRock = 1f, ledges = 1f, fromBeach = 100f } }));
+            for (int k = 0; k < great.Laid.Count; k++) g.flights.Add(Bounded(new Flight { of = great.Flights[k], onRock = true, dug = true, stuff = StepStuff.Slabs, laid = great.Laid[k], leaves = 0.1f, place = new StepsPlace { ground = PathGround.Rock, bareRock = 1f, ledges = 1f, fromBeach = 100f } }));
         if (ledges != null) g.flights.Add(OfTheLedges(plan, ledges));
         if (g.flights.Count == 0) return areas;
         areas ??= new List<FineArea>();
@@ -157,7 +157,7 @@ public sealed partial class PathStepsStep : RaisingStep
         var stuff = wood > 0.5f ? StepStuff.Squared : StepStuff.Slabs;
         var way = ledges.Way(plan.seed);
         var laid = new StepsLaid(way, ledges.Stands, stuff, 0.6f, 0.7f);
-        return Bounded(new Flight { of = new PathFlight { path = way, to = laid.length, climbs = laid.Rises(laid.length) - laid.Rises(0f), up = 1, middle = laid.Point(laid.length * 0.5f) }, onRock = true, stuff = stuff, laid = laid, leaves = Mathf.Clamp01(0.35f + wood), place = new StepsPlace { ground = PathGround.ForestFloor, wood = wood, ledges = 1f, fromBeach = 160f } });
+        return Bounded(new Flight { of = new PathFlight { path = way, to = laid.length, climbs = laid.Rises(laid.length) - laid.Rises(0f), up = 1, middle = laid.Point(laid.length * 0.5f) }, onRock = true, stuff = stuff, laid = laid, leaves = LedgesLeaves * Mathf.Clamp01(0.35f + wood), place = new StepsPlace { ground = PathGround.ForestFloor, wood = wood, ledges = 1f, fromBeach = 160f } });
     }
 
     static Flight Bounded(Flight f)

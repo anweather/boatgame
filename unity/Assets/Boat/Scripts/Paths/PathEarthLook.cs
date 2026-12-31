@@ -21,6 +21,7 @@ public static class PathEarthLook
         PathGround.DryGrass => new Kind { tint = new Vector3(1f, 0.96f, 0.88f), dust = 0.3f, cracks = 1f, rut = 0.7f, damp = 0f, stones = 0.8f },
         PathGround.Sand => new Kind { tint = new Vector3(1f, 0.97f, 0.9f), dust = 0.75f, cracks = 0f, rut = 0.4f, damp = 0f, stones = 0.15f, dustHue = SandDust },
         PathGround.ForestFloor => new Kind { tint = new Vector3(0.72f, 0.64f, 0.56f), dust = 0f, cracks = 0.15f, rut = 0.8f, damp = 0.7f, stones = 0.5f },
+        PathGround.Mould => new Kind { tint = new Vector3(0.3f, 0.33f, 0.4f), dust = 0f, cracks = 0f, rut = 0.4f, damp = 1f, stones = 0.45f },
         PathGround.Rock => new Kind { tint = new Vector3(0.86f, 0.87f, 0.9f), dust = 0.2f, cracks = 0.3f, rut = 0f, damp = 0f, stones = 1f },
         _ => new Kind { tint = Vector3.one, dust = 0f, cracks = 1f, rut = 1f, damp = 0f, stones = 1f },
     };

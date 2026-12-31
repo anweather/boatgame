@@ -129,7 +129,7 @@ Shader "Boat/Path Steps"
                 else
                 {
                     bool stone = kind > 0.4 && kind < 0.6;
-                    if (stone) c = Stone(i.tint.rgb, i.told.x, p, n, broad, grit, middling, fine, n);
+                    [branch] if (stone) c = Stone(i.tint.rgb, i.told.x, p, n, broad, grit, middling, fine, n);
                     else c = Wood(i.tint.rgb, i.told.x, i.grain, p, broad, grit, middling, fine, i.grain.x < -0.5 && kind < 0.4, n);
                     float trodden = saturate(0.62 * i.told.z + 0.5 * (Noise(p * 4.7 + 5.0) - 0.42)) * smoothstep(0.35, 0.8, level);
                     float rubbed = trodden + 0.42 * (1.0 - level) * smoothstep(0.35, 0.75, Noise(p * float3(3.0, 1.2, 3.0) + 31.0));

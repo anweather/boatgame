@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class LedgesGround : IMadeGround, IStoneWears, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
     public const int Maker = -69904;
-    public const float WayFine = 9f, WayFineEvery = 7f;
+    public const float WayFine = 9f, WayFineEvery = 7f, FloorWear = 1f, FloorFrom = 2f, FloorTo = 40f;
 
     public readonly IMadeGround before;
     public readonly LedgesPass pass;
@@ -79,7 +79,7 @@ public sealed class LedgesGround : IMadeGround, IStoneWears, IWorkedLand, IDarkF
 
     public WornPath Way(int seed)
     {
-        var way = new WornPath { wear = 1f, ground = PathGround.ForestFloor, seed = seed + 704, maker = Maker };
+        var way = new WornPath { wear = 1f, ground = PathGround.Mould, seed = seed + 704, maker = Maker };
         for (int k = 0; k < pass.path.line.Count; k++)
         {
             way.line.Add(spot.World(pass.path.line[k]));
@@ -88,7 +88,20 @@ public sealed class LedgesGround : IMadeGround, IStoneWears, IWorkedLand, IDarkF
         return way;
     }
 
-    public IReadOnlyList<WornPath> WornPaths(int seed) => new List<WornPath>(before.WornPaths(seed)) { Way(seed) };
+    public IReadOnlyList<WornPath> WornPaths(int seed) => new List<WornPath>(before.WornPaths(seed)) { Floor(seed), Way(seed) };
+
+    WornPath Floor(int seed)
+    {
+        var floor = new WornPath { wear = FloorWear, ground = PathGround.Mould, seed = seed + 705, maker = Maker };
+        foreach (var at in pass.path.line)
+        {
+            float along = pass.AlongAt(at);
+            if (along < FloorFrom || along > FloorTo) continue;
+            floor.line.Add(spot.World(at));
+            floor.halfWide.Add(PathNear.MostHalfWide);
+        }
+        return floor;
+    }
 
     public List<FineArea> Fine(Vector2 centre)
     {

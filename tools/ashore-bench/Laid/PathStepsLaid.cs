@@ -103,7 +103,9 @@ public static class PathStepsLaid
         {
             IslandWorld.Current.PathSteps = false;
             Raised(seed, place, plants, out _);
-            int before = Raised(seed, place, plants, out double without).Of<GroundStep.Made>().skin?.tris.Length / 3 ?? 0;
+            var bare = Raised(seed, place, plants, out double without);
+            int before = bare.Of<GroundStep.Made>().skin?.tris.Length / 3 ?? 0;
+            Seams(bare, bare.Of<PathStepsStep.Made>());
             IslandWorld.Current.PathSteps = true;
             var island = Raised(seed, place, plants, out double with);
             var g = island.Of<PathStepsStep.Made>();
@@ -113,17 +115,7 @@ public static class PathStepsLaid
             Console.WriteLine($"{seed} {place} {MadeIslands.Use().Only} {StepsPaint.BiomeOf(island.plan)}: {paths.Count} paths, {whole:0} m; {g.flights.Count} flights, {g.flights.Sum(f => f.laid.steps.Count)} steps, {g.flights.Sum(f => f.of.to - f.of.from):0} m, {string.Join(", ", g.flights.GroupBy(f => f.stuff).Select(k => $"{k.Count()} {k.Key}"))}");
             Console.WriteLine($"  triangles: near earth {Tris(p => p.earth[0])}, things {Tris(p => p.things[0])}; afar {Tris(p => p.earth[1])}, {Tris(p => p.things[1])}; fine skin {before} to {island.Of<GroundStep.Made>().skin?.tris.Length / 3 ?? 0}; ground made in {without:0.00} s, with steps {with:0.00} s");
             Seams(island, g);
-            if (Environment.GetEnvironmentVariable("STEPS_TOLD") is not null)
-            {
-                var f = g.flights[^1];
-                var things = StepsShapes.Things(f.laid, false, 0f);
-                foreach (var st in f.laid.steps.Take(12))
-                {
-                    var p = f.laid.Point(st.along);
-                    var near = things.verts.Where(v => (new Vector2(v.x, v.z) - p).magnitude < 0.5f).ToList();
-                    Console.WriteLine($"    {st.k} along {st.along:0.0} foot {st.foot:0.00} top {st.top:0.00} ground {f.laid.ground(p):0.00} island {island.plan.DrawnFine(island.plan.centre + p, out _, out _):0.00} grid {IslandRocks.GroundAt(island.heights, island.n, island.step, island.plan.half, p):0.00} things {(near.Count > 0 ? near.Max(v => v.y) : -1f):0.00} half {st.half:0.00} under {f.laid.Under(p):0.00}");
-                }
-            }
+            Dearest(g);
             foreach (var f in g.flights.OrderByDescending(f => f.of.climbs).Take(12))
             {
                 var laid = f.laid;
@@ -133,6 +125,29 @@ public static class PathStepsLaid
             }
         }
         return 0;
+    }
+
+    static void Dearest(PathStepsStep.Made g)
+    {
+        var (most, draws, shade, about) = (0, 0, 0, 0f);
+        foreach (var f in g.flights)
+        {
+            var at = new Vector3(f.of.middle.x, f.laid.ground(f.of.middle) + 1.65f, f.of.middle.y);
+            var (tris, drawn, throws) = (0, 0, 0);
+            foreach (var p in g.pieces)
+            {
+                float away = p.square.Away(at);
+                if (away > PathStepsStep.SeenTo) continue;
+                int level = p.square.At(away, 0);
+                bool whole = away < PathStepsStep.ThingsTo && p.things[level].tris.Length > 0;
+                tris += (p.earth[level].tris.Length + (whole ? p.things[level].tris.Length : 0)) / 3;
+                drawn += whole ? 2 : 1;
+                if (level == 0) throws += p.things[0].tris.Length / 3;
+            }
+            about += tris / (float)g.flights.Count;
+            if (tris > most) (most, draws, shade) = (tris, drawn, throws);
+        }
+        Console.WriteLine($"  drawn all round from where it is dearest: {most} triangles in {draws} draws, {shade} of them throw a shadow; {about:0} from the middle of a flight on the mean");
     }
 
     static void Seams(RaisedIsland island, PathStepsStep.Made g)

@@ -15,6 +15,32 @@ public class LedgesWalkTests
         return Path.Combine(at.FullName, "unity/Assets/StreamingAssets");
     }
 
+    [Test]
+    public void NobodyIsHeldAmongTheLedges()
+    {
+        var now = IslandWorld.Current;
+        (now.LedgesPasses, now.Assets) = (true, Assets());
+        try
+        {
+            const int World = 2;
+            int key = LedgesSites.In(MadeIslands.Use(now), World).Keys.First();
+            var raised = HeldIsland.Raised(HeldAsked.Plan(World, key.ToString()), World);
+            var land = LedgesGround.In(raised.plan.made);
+            var under = PathStepsStep.UnderOf(raised);
+            var asked = HeldIsland.Asked(raised, "the ledges", HeldAsked.Fine);
+            var middle = land.spot.World(new Vector2(4f, 17f));
+            (asked.lo, asked.hi, asked.edgeIsFree) = (middle - Vector2.one * 46f, middle + Vector2.one * 46f, true);
+            asked.ground = (x, z) => raised.plan.DrawnFine(raised.plan.centre + new Vector2(x, z), out _, out _) - under(new Vector2(x, z));
+            var held = new HeldPlaces(asked).Places();
+            foreach (var h in held) TestContext.Out?.WriteLine($"held at {land.spot.Local(new Vector2(h.at.x, h.at.z))}, {h.at.y - land.spot.level:0.0} m up, {h.area:0.00} square metres");
+            Assert.That(held, Is.Empty);
+        }
+        finally
+        {
+            now.LedgesPasses = false;
+        }
+    }
+
     [TestCase(1)]
     [TestCase(2)]
     public void ABodyGoesUpToTheSeatAndBack(int world)
