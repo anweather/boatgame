@@ -143,11 +143,12 @@ WHAT IS NOT RIGHT YET
   - What is new in this build was looked at piece by piece, most of it only in
     pictures and by programs that walk and sail. Nobody has played it. Expect
     something odd in the first minutes, and tell us what you were doing.
-  - Pictures a second in the third build, on the PC here at 2560x1440, where 120
-    is what we want: home in the middle of the village 93, the Valley Island 87
-    to 154, the castle town 128 and more, other islands over 130. In the first
-    two minutes after a start all of it is slower. This build has much less to
-    do in the village and on the sea, and we have not measured what that gives.
+  - Pictures a second in this build, on the PC here at 2560x1440, where 120 is
+    what we want: home in the middle of the village 133 (93 in the third), the
+    Valley Island 132 to 146, the castle town 122 to 165, the castle island 153
+    and more, other islands over 130. In the first two or three minutes after a
+    start it is slower, down to about 90.
+  - The castle town's lanterns shine white by day too.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Behind the Valley Island's falls the river's gravel stands upright like a
