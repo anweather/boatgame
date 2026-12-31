@@ -22,7 +22,7 @@ public static class IslandRocks
         public Quaternion turn;
         public RockShape shape;
         public float own;
-        public int first, count;
+        public int first, count, round;
         internal int seed;
         internal CragTold told;
     }
@@ -32,8 +32,8 @@ public static class IslandRocks
         public readonly List<Rock> rocks = new();
         public Vector3[] verts, normals, farVerts, farNormals;
         public Color[] colors, farColors;
-        public Vector4[] looks, farLooks, lichens, farLichens;
-        public float[] lichen, bright, moss;
+        public Vector4[] looks, farLooks, lichens, farLichens, edges;
+        public float[] lichen, bright, moss, inner;
         public int[] tris, farTris;
         public StoneFeet feet;
         internal readonly Dictionary<long, List<int>> near = new();
@@ -102,6 +102,7 @@ public static class IslandRocks
         MeetsTheGround(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
         made.normals = RockWeathering.WornNormals(made, faces);
         made.colors = RockWeathering.Colours(plan, made, faces);
+        (made.edges, made.inner) = RockEdges.Of(made, faces);
         Far(made);
         return made;
     }

@@ -310,7 +310,7 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SAND_RUNS
-            #pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT
+            #pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT ROCK_WORN
             #pragma multi_compile_local_fragment _ GRAVEL_STREAMS
             #if defined(LAND_UNDERFOOT) || defined(LAND_LEFT)
             #define GROUND_UNDERFOOT
@@ -370,7 +370,7 @@ Shader "Boat/Land"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.color = input.color;
                 o.made = input.made * _MadeLook;
-                o.over = input.over * _MadeLook;
+                o.over = input.over * (input.lichen.z > 0.5 ? 1.0 : _MadeLook);
                 o.lichen = any(input.lichen != input.over) ? input.lichen : 0.0;
                 GrassWindHere wind = GrassWindAt(o.local, o.positionWS.xz);
                 o.bend = wind.bend;
@@ -416,7 +416,11 @@ Shader "Boat/Land"
                 float3 n = normalize(input.normalWS);
                 float3 faceN = normalize(cross(ddy(input.fromEye), ddx(input.fromEye)));
                 faceN *= sign(dot(faceN, n) + 1e-4);
+                #if defined(ROCK_WORN)
+                const float stone = 1.0;
+                #else
                 float stone = step(0.5, input.lichen.z);
+                #endif
                 bool loose = stone > 0.5;
                 float2 rockKnows = input.color.rb;
                 input.color.rb = loose ? 0.0 : input.color.rb;
@@ -449,7 +453,11 @@ Shader "Boat/Land"
                 half4 village = half4(0.0, 0.0, 0.0, 0.0);
                 float2 villageAt = (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw;
                 [branch] if (stone < 0.5 && _VillageGroundRect.z > 0.0 && all(abs(villageAt - 0.5) < 0.5)) village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, villageAt, 0);
+                #if defined(ROCK_WORN)
+                PathHere pathHere = (PathHere)0;
+                #else
                 PathHere pathHere = PathAt(qm, _PathNearRect);
+                #endif
                 float upright = min(n.y, abs(faceN.y)), leastUpright = upright, rough = 0.5, patchy = 0.5;
                 #if defined(GROUND_UNDERFOOT)
                 leastUpright = min(upright, saturate(input.normalWS.y / max(length(input.normalWS), 1e-3) - 0.1));
@@ -655,7 +663,11 @@ Shader "Boat/Land"
                 {
                     half3 beneath = StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y);
                     float rockPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
-                    RockSeen rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
+                    RockSeen rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel
+                        #if defined(ROCK_WORN)
+                        , input.over, input.color.g, input.fromEye
+                        #endif
+                        );
                     color = rockHere.color;
                     n = rockHere.n;
                     rockWet = rockHere.wet;
@@ -1095,14 +1107,25 @@ Shader "Boat/Land"
             #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_local _ ROCK_WORN
 
             struct Deep
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
+                #if defined(ROCK_WORN)
+                float4 edges : TEXCOORD1;
+                float3 local : TEXCOORD2;
+                float3 fromEye : TEXCOORD3;
+                nointerpolation float kind : TEXCOORD4;
+                #endif
             };
 
-            Deep Vert(float4 positionOS : POSITION)
+            Deep Vert(float4 positionOS : POSITION
+                #if defined(ROCK_WORN)
+                , float4 edges : TEXCOORD2, float4 lichen : TEXCOORD3
+                #endif
+                )
             {
                 Deep o;
                 #if defined(_SAND_OVERLAY)
@@ -1112,6 +1135,12 @@ Shader "Boat/Land"
                 o.positionWS = TransformObjectToWorld(positionOS.xyz);
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
+                #if defined(ROCK_WORN)
+                o.edges = edges;
+                o.kind = lichen.z;
+                o.local = positionOS.xyz;
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
+                #endif
                 return o;
             }
 
@@ -1121,6 +1150,9 @@ Shader "Boat/Land"
                 LODFadeCrossFade(input.positionCS);
                 #endif
                 SandCut(input.positionWS);
+                #if defined(ROCK_WORN)
+                WornCut(input.edges, input.kind, input.local, input.fromEye);
+                #endif
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(input.positionWS.xz);
                 #endif
@@ -1141,15 +1173,26 @@ Shader "Boat/Land"
             #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_local _ ROCK_WORN
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
+                #if defined(ROCK_WORN)
+                float4 edges : TEXCOORD2;
+                float3 local : TEXCOORD3;
+                float3 fromEye : TEXCOORD4;
+                nointerpolation float kind : TEXCOORD5;
+                #endif
             };
 
-            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL
+                #if defined(ROCK_WORN)
+                , float4 edges : TEXCOORD2, float4 lichen : TEXCOORD3
+                #endif
+                )
             {
                 Varyings o;
                 #if defined(_SAND_OVERLAY)
@@ -1159,6 +1202,12 @@ Shader "Boat/Land"
                 o.normalWS = TransformObjectToWorldNormal(normalOS);
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
+                #if defined(ROCK_WORN)
+                o.edges = edges;
+                o.kind = lichen.z;
+                o.local = positionOS.xyz;
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
+                #endif
                 return o;
             }
 
@@ -1168,6 +1217,9 @@ Shader "Boat/Land"
                 LODFadeCrossFade(input.positionCS);
                 #endif
                 SandCut(input.positionWS);
+                #if defined(ROCK_WORN)
+                WornCut(input.edges, input.kind, input.local, input.fromEye);
+                #endif
                 float3 n = normalize(input.normalWS);
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(input.positionWS.xz);

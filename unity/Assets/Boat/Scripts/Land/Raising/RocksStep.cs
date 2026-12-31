@@ -91,11 +91,11 @@ public sealed partial class RocksStep : RaisingStep
                     pieces[l] = g.joined.Add(cut.square.lo, cut.square.hi, farther[l], level.tris);
                     continue;
                 }
-                meshes[l] = RaisedIsland.MakeMesh("Rocks", level.verts, level.normals, level.colors, level.tris, level.looks, null, level.lichens);
-                meshes[l].RecalculateBounds();
+                meshes[l] = Near(level);
             }
             var near = RaisedIsland.Part(g.part.transform, "Rocks " + (g.near.Count + 1), meshes[0], material);
             g.near.Add(near);
+            g.worn.Add((near, false));
             island.near.Add(near);
             shown.Add(cut.square, near, meshes, g.joined, pieces);
             cut.square.levels.Clear();
@@ -120,7 +120,8 @@ public sealed partial class RocksStep : RaisingStep
         }
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
         rocks.colors = rocks.farColors = null;
-        rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = null;
+        rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = rocks.edges = null;
+        rocks.inner = null;
         rocks.tris = rocks.farTris = null;
         g.cut = null;
     }

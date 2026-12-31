@@ -43,6 +43,8 @@ public static class RockWeathering
             float h = ground(at);
             bool seaUpwind = from != Vector2.zero && (ground(at + from * (ShoreLooks / 3f)) < 0f || ground(at + from * (ShoreLooks * 2f / 3f)) < 0f || ground(at + from * ShoreLooks) < 0f);
             float shelter = from == Vector2.zero ? 0f : Mathf.Max(ground(at + from * 6f), ground(at + from * 14f)) - h;
+            r.round = RockEdges.RoundTold(plan.made == null ? null : RockForm.WearOf(plan.made, r.kind), r.size.x, r.shape == RockShape.Round && !RockCrag.Is(r.kind, r.size));
+            made.rocks[k] = r;
             made.lichen[k] = LichenOfPlace(h, peak, seaUpwind, shelter);
             made.moss[k] = RockKnown.MossOfPlace(h, seaUpwind, shelter, RockKnown.DampOf(plan.made, at));
             made.bright[k] = BrightOfPlace(h, peak, seaUpwind, IslandRocks.U(plan, k, 41));
@@ -91,7 +93,7 @@ public static class RockWeathering
             var r = made.rocks[i];
             bool great = RockCrag.Is(r.kind, r.size);
             for (int k = 0; k < r.count; k++)
-                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from) * (great ? RockCrag.LichenIn(made.verts[r.first + k]) : 1f), made.bright[i], RockKnown.Told(r.shape, r.own), made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
+                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from) * (great ? RockCrag.LichenIn(made.verts[r.first + k]) : 1f), made.bright[i], RockKnown.Told(r.shape, r.own, r.round), made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
         }
         return lichens;
     }

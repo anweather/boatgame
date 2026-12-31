@@ -232,6 +232,8 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffTrees.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffsHanded.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CragBlocks.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CragFeet.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepAirward.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBell.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBreath.cs"                          Module="landplan" />
@@ -335,6 +337,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Gorge/RopeBridge.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GravelFine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GravelStreams.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GreatRocks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundFar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundHere.cs"                               Module="landplan" />
@@ -537,11 +540,10 @@
     <GameModuleFile Include="$(Game)LandPlan/RockChunks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockClearance.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockColumns.cs"                              Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/CragBlocks.cs"                               Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/CragFeet.cs"                                 Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/GreatRocks.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCrag.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCubes.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockEdges.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockEdgesOfOne.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFade.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFalls.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFeet.cs"                                 Module="landplan" />
@@ -2805,6 +2807,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/LandComing.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/LandShownStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/MadeWhole.cs"                            Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/NearRockCorner.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/OldShrineStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PalmsStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PathStonesStepMade.cs"                   Module="land" />

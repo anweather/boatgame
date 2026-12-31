@@ -106,7 +106,7 @@ public static class Scene
         }
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
-        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => (p.levels[At(p.square)].edges, p.levels[At(p.square)].inner)));
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
         Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
@@ -447,14 +447,16 @@ public static class Scene
         into.Add(lichen.x); into.Add(lichen.y); into.Add(lichen.z); into.Add(lichen.w);
     }
 
-    static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count)
+    static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count, IEnumerable<(Vector4[] edges, float[] inner)> edges = null)
     {
         count = 0;
         if (pieces == null) return;
+        var told = edges?.GetEnumerator();
         foreach (var p in pieces)
         {
+            var near = told != null && told.MoveNext() ? told.Current : default;
             int from = corners.Count / 22;
-            for (int k = 0; k < p.v.Length; k++) Corner(corners, p.v[k], p.n[k], p.c[k], p.looks != null ? p.looks[k] : Vector4.zero, Vector4.zero, p.lichens != null ? p.lichens[k] : Vector4.zero);
+            for (int k = 0; k < p.v.Length; k++) Corner(corners, p.v[k], p.n[k], near.inner != null ? new Color(p.c[k].r, near.inner[k], p.c[k].b, p.c[k].a) : p.c[k], p.looks != null ? p.looks[k] : Vector4.zero, near.edges != null ? near.edges[k] : new Vector4(RockEdges.Nothing, RockEdges.Nothing, RockEdges.Nothing, -RockEdges.CodeFrom), p.lichens != null ? p.lichens[k] : Vector4.zero);
             foreach (int t in p.tris) tris.Add(from + t);
             count += p.tris.Length / 3;
         }
