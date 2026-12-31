@@ -5,7 +5,8 @@ using UnityEngine;
 
 public sealed class GreatFall
 {
-    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 1.5f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 20f, ClimbsTo = 76f, Scree = 1.35f, CloseTo = 40f, OpenTo = 50f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, LeavesPast = 5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f;
+    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 20f, ClimbsTo = 76f, Scree = 1.35f, CloseTo = 40f, OpenTo = 50f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, LeavesPast = 5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f;
+    const int WayFrom = 640;
 
     public readonly int seed;
     public readonly RiverCourse course;
@@ -345,7 +346,7 @@ public sealed class GreatFall
 
     void Goes()
     {
-        int first = Mathf.Min(ends + 60, course.steps.Length - 24);
+        int first = Mathf.Min(fall.lip + WayFrom, course.steps.Length - 6);
         while (first > fall.lip + 78 && natural(Bank(first, 1f)) < DryLeast) first -= 6;
         for (int k = first; k > fall.lip + 72; k -= 6) way.Add(Bank(k, 1f));
         for (float along = joins; along > outAt - 1.5f; along -= 1f) way.Add(Out(rim.Point(along) + rim.Out(along) * (Foot(along) + LedgeWide * 0.52f)));

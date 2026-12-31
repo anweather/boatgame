@@ -16,7 +16,7 @@ public static class GreatFallShape
             for (int n = 0; n + 1 < across; n++)
             {
                 int k = c * across + n, over = k + across;
-                foreach (var (x, y, z) in new[] { (k, over, k + 1), (over, over + 1, k + 1) })
+                foreach (var (x, y, z) in (at[over] - at[k + 1]).sqrMagnitude <= (at[k] - at[over + 1]).sqrMagnitude ? new[] { (k, over, k + 1), (over, over + 1, k + 1) } : new[] { (k, over, over + 1), (k, over + 1, k + 1) })
                 {
                     var turned = Vector3.Cross(at[y] - at[x], at[z] - at[x]);
                     (normal[x], normal[y], normal[z]) = (normal[x] + turned, normal[y] + turned, normal[z] + turned);

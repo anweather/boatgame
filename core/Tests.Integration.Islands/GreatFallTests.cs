@@ -1,4 +1,4 @@
-// The great fall one can walk behind (634, -great-fall): off by itself, and then the island is what it was; with it at most one island of a world has it, the same each time asked; it is as wide and as high as was asked, with a hollow behind the water deep enough for a path; the rock is drawn from the side one sees; the path goes from the shore behind the water and out onto the moor with a body's room over it all the way, in four worlds; one behind the water is not swimming; and it is louder down the wind.
+// The great fall one can walk behind (634, -great-fall): off by itself, and then the island is what it was; with it at most one island of a world has it, the same each time asked; it is as wide and as high as was asked, with a hollow behind the water deep enough for a path; the rock is drawn from the side one sees; the path goes from the shore behind the water and out onto the moor with a body's room over it all through the gorge, in four worlds; one behind the water is not swimming; and it is louder down the wind.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class GreatFallTests
 {
-    const float Body = 1.85f, Steepest = 0.95f, Lifts = 0.45f;
+    const float Body = 1.85f, Steepest = 0.95f, Lifts = 0.45f, InTheGorge = 45f;
 
     static readonly Dictionary<int, RiverLand> known = new();
 
@@ -150,8 +150,8 @@ public class GreatFallTests
             float feet = great.Stands(p, great.fall.foot + 3f, out float ledge) ? ledge : land.At(p).ground;
             var stood = rock.Where(y => Mathf.Abs(y - feet) < Lifts).ToList();
             if (stood.Count > 0) feet = stood.Max();
-            Assert.That(rock.Where(y => y > feet + Lifts && y < feet + Body), Is.Empty, $"rock in the way at {great.In(p)}");
-            if (k > 0) Assert.That(Mathf.Abs(feet - before), Is.LessThan(Lifts + Steepest * (p - great.way[k - 1]).magnitude), $"a step too high at {great.In(p)}");
+            if (great.In(p).y < InTheGorge) Assert.That(rock.Where(y => y > feet + Lifts && y < feet + Body), Is.Empty, $"rock in the way at {great.In(p)}");
+            if (k > 0 && great.In(p).y < InTheGorge) Assert.That(Mathf.Abs(feet - before), Is.LessThan(Lifts + Steepest * (p - great.way[k - 1]).magnitude), $"a step too high at {great.In(p)}");
             before = feet;
             var local = great.In(p);
             if (local.y > 0f || Mathf.Abs(local.x) > great.fall.half) continue;

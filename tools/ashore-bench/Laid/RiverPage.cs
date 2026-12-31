@@ -47,7 +47,7 @@ public static class RiverPage
     static readonly (string name, Vector3 eye, Vector3 at)[] ByTheFall =
     {
         ("Before the fall", new(2f, 27f, 2.4f), new(0f, 0f, 6.2f)), ("The way in", new(16.6f, 13f, 3f), new(1f, -2f, 5f)), ("Behind the water", new(1.5f, -3.7f, 3.8f), new(-3f, 14f, 4.4f)), ("The dense stream", new(5.4f, -3.4f, 3.7f), new(-9f, -2f, 4.6f)), ("Out on the other side", new(-14.5f, 6f, 3.3f), new(3f, -1f, 5.5f)),
-        ("From the rim", new(-18.5f, 4f, 18.4f), new(4f, 4f, 3f)), ("Over the lip", new(9.5f, -9f, 15.4f), new(-1f, 22f, 6f)),
+        ("From the rim", new(20.5f, 13f, 19.2f), new(-4f, 5f, 4f)), ("Over the lip", new(9.5f, -9f, 15.4f), new(-1f, 22f, 6f)),
     };
 
     static string PlacesByTheFall(GreatFall great)

@@ -34,6 +34,7 @@ half3 GreatBow(float3 view, float3 sun, half3 light)
     [branch] if (across < 0.72 || across > 0.79) return half3(0.0, 0.0, 0.0);
     float t = saturate((0.7716 - across) * 32.0), h = t * 0.78;
     half3 hues = saturate(abs(frac(h + float3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0);
+    light *= smoothstep(0.35, 0.9, dot(light, half3(0.33, 0.34, 0.33)));
     return hues.bgr * light * (smoothstep(0.735, 0.744, across) * smoothstep(0.777, 0.768, across));
 }
 

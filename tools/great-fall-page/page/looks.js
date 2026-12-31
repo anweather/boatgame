@@ -133,6 +133,9 @@ void main() {
   float side = noise(vec2((p.x + p.z) * 0.35, p.y * 0.12)) * 0.6 + noise(vec2((p.x - p.z) * 1.3, p.y * 0.5)) * 0.4;
   vec3 rock = vec3(0.19, 0.18, 0.155) * (0.5 + 0.95 * side);
   rock *= 0.62 + 0.55 * noise(vec2((p.x + p.z) * 0.13, p.y * 1.7 + 1.5 * noise(p.xz * 0.11))) + 0.25 * noise(vec2((p.x - p.z) * 0.5, p.y * 5.3));
+  float slants = p.y + 0.06 * (p.x + p.z) + 0.9 * noise((p.xz + p.y) * 0.09), layer = floor(slants / 1.7 + 0.6 * noise(vec2((p.x - p.z) * 0.06, slants * 0.2))), within = fract(slants / 1.7 + 0.6 * noise(vec2((p.x - p.z) * 0.06, slants * 0.2)));
+  float block = (p.x - p.z) * (0.16 + 0.12 * hash(vec2(layer, 3.0))) + 0.35 * slants * (hash(vec2(layer, 9.0)) - 0.4) + 7.0 * hash(vec2(layer, 5.0));
+  rock *= (0.72 + 0.4 * hash(vec2(layer, 1.0)) + 0.14 * hash(vec2(layer, floor(block)))) * (1.0 - 0.5 * smoothstep(0.3, 0.0, within + 0.25 * (side - 0.5))) * (1.0 - 0.2 * smoothstep(0.05, 0.0, abs(fract(block + 0.4 * side) - 0.5)));
   float cliff = max(rocky * smoothstep(0.12, 0.42, steep + 0.25 * (side - 0.5)), smoothstep(0.42, 0.56, steep) * (1.0 - kind.w));
   if (close > 0.0 && cliff > 0.0) {
     vec2 face = vec2((p.x + p.z) * 0.7, p.y);
