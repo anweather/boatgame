@@ -8,7 +8,7 @@ setting into this repository, it is public.
 Two containers, apart from whatever else the machine does: `room` (the friends' server, port 8092) and `pages` (nginx with
 the site's files, port 8091). Both are reached from the machine itself alone; the nginx that already serves the other sites
 sends one name there, `/room`, `/party` and `/heard` to the one, all else to the other. What players tell is kept in one volume
-(`heard`, 16 MB at most, 60 days), and nothing else is. Neither is root, neither can write anywhere but there; `room` may take a quarter of a core and 160 MB, `pages` a quarter and 40 MB.
+(`heard`, 16 MB at most, 60 days), and the worlds they play in beside it (`/heard/worlds`, 500 MB at most, 90 days after each was last played). Neither is root, neither can write anywhere but there; `room` may take a quarter of a core and 160 MB, `pages` a quarter and 40 MB.
 
 ## Up
 

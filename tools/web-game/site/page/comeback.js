@@ -26,12 +26,12 @@ export const isWhole = (world) => !world?.morning || world.morning[1] === 1;
 
 export class Comeback {
   constructor(line) {
-    Object.assign(this, { line, world: null, ready: false, said: '', at: -1e9, past: false });
+    Object.assign(this, { line, world: null, ready: false, said: '', at: -1e9, past: false, gone: 0 });
   }
 
   begins(world = null) {
     this.world = world;
-    this.past = world?.morning?.[4] === 1;
+    Object.assign(this, { past: world?.morning?.[4] === 1, gone: world?.gone ?? 0 });
     setTimeout(() => (this.ready = true), Settles);
   }
 
@@ -118,7 +118,7 @@ export class Comeback {
       } catch {}
     }
     return {
-      place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], state.yaw] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
+      place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], state.yaw] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, who: state.who, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
       ...(held?.is === 2 ? { holds: held.k } : {}), ...(thing?.sets && thing.has > 0 && !(key === 'cone-landing' && thing.has === Pipe) ? { has: [key, thing.has, thing.made ?? -1] } : {}), ...(glass ? { glass } : {}), ...(v.ways?.knees ? { knees: 1 } : {}), birds,
     };
   }
@@ -128,7 +128,7 @@ export class Comeback {
     this.past ||= !!m?.lost || (squall?.[0] > 0 && squall[1] > Past) || !!m?.after || !!m?.done;
     const out = captain ? { raft: { id: v.raft, her: Array.from(v.word), glass: ways?.cargo.get(v.raft)?.all ?? [], ...(ways?.red.has(v.raft) ? { red: 1 } : {}), ...(ways?.white.has(v.raft) ? { white: 1 } : {}) } } : {};
     if (!this.leads) return captain ? out : null;
-    if (m) Object.assign(out, { gone: Math.min(36000, whole(m.gone)), morning: [m.tells()[1], m.whole ? 1 : 0, m.done ? 1 : 0, m.lost ? 1 : 0, this.past ? 1 : 0] });
+    if (m) Object.assign(out, { gone: (this.gone = Math.max(this.gone, Math.min(36000, whole(m.gone)))), morning: [m.tells()[1], m.whole ? 1 : 0, m.done ? 1 : 0, m.lost ? 1 : 0, this.past ? 1 : 0] });
     out.hour = [whole(Math.max(0, Math.min(2, state.want)) * 1000), state.hourTurn];
     if (v.mast && !v.on && v.key === 'home-village') out.mast = v.mast.tells().map((n, i) => (i === 1 ? 0 : n));
     const own = minds?.hands.filter((h) => h.mine && h.ready) ?? [];

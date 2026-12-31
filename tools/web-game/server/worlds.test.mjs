@@ -44,11 +44,11 @@ test('a world after the server began again: the raft, the hour, what was hung, w
   assert.deepEqual([ann.hi.keeps, ann.hi.world.crew, ann.hi.world.mine], [true, true, null]);
   ann.says({ t: 'leave', v: [3, 5] });
   ann.says({ t: 'did', v: [3, 'rar', 'carried', 'mast'] });
-  ann.says({ t: 'keep', name: 'Ann', own: own({ holds: 2 }), all: all() });
+  ann.says({ t: 'keep', name: 'Ann', own: own({ holds: 2, who: 6 }), all: all() });
   await until(() => laid(at, party)?.crew?.[0]?.mine);
   await one.ends();
   const two = await begun(at), back = await two.comes(party, 9, 101), { world } = back.hi;
-  assert.deepEqual([world.mine.spot, world.mine.holds, world.hour, world.gone, world.rafts[0].her], [[1320.5, 1.2, 871.25, 0.4], 2, [500, 0], 640, Her]);
+  assert.deepEqual([world.mine.spot, world.mine.holds, world.hour, world.gone, world.rafts[0].her, world.mine.who, laid(at, party).crew[0].who], [[1320.5, 1.2, 871.25, 0.4], 2, [500, 0], 640, Her, 6, 6]);
   assert.deepEqual([back.hi.kept, back.hi.many, world.rows[0].slice(0, 4), back.hi.did[0].slice(0, 4)], [[[3, 5]], 1, [3, 'rar', 'carried', 'mast'], [3, 'rar', 'carried', 'mast']]);
   await two.ends();
 });

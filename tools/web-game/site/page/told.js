@@ -3,7 +3,7 @@ const Kept = 'told', Most = 20, Long = 300;
 
 export async function asked(base) {
   try {
-    const r = await fetch(`${base}heard`, { cache: 'no-store' }), said = r.ok ? await r.json() : {};
+    const r = await fetch(`${base}heard`, { cache: 'no-store', signal: AbortSignal.timeout(6000) }), said = r.ok ? await r.json() : {};
     return { hears: said.hears === true, minds: said.minds === true, worlds: said.worlds === true };
   } catch {
     return { hears: false, minds: false, worlds: null };

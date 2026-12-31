@@ -41,6 +41,10 @@ export function takes(code, key = null, now = Date.now()) {
   return stored([one, ...all.filter((w) => w !== was)]).some?.((w) => w.code === code) ? one : null;
 }
 
+export function lasts(code) {
+  if (listed().some((w) => w.code === code && !w.lasted)) stored(listed().map((w) => (w.code === code ? { ...w, lasted: true } : w)));
+}
+
 export function forgets(code) {
   stored(listed().filter((w) => w.code !== code));
   try {
@@ -59,7 +63,7 @@ export async function asks(base) {
   const { said } = await posts(base, { t: 'worlds', all: all.map(({ code, key }) => [code, key]) }).catch(() => ({}));
   if (!Array.isArray(said?.all)) return false;
   const now = new Map(all.map((w, i) => [w.code, said.all[i]]));
-  stored(listed().map((w) => (!now.has(w.code) ? w : now.get(w.code) ? { ...w, told: now.get(w.code), gone: false } : { ...w, gone: true })));
+  stored(listed().filter((w) => !now.has(w.code) || now.get(w.code) || w.told || w.lasted).map((w) => (!now.has(w.code) ? w : now.get(w.code) ? { ...w, told: now.get(w.code), gone: false } : { ...w, gone: true })));
   return true;
 }
 

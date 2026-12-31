@@ -29,6 +29,20 @@ test('twelve at the most, each with a key of its own, the last played first, and
   assert.equal(list.listed().length, 1);
 });
 
+test('a world that never lasted is not mourned, one that did is', async () => {
+  kept.clear();
+  for (const i of [1, 2, 3]) list.takes(code(i));
+  list.lasts(code(2));
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ all: list.listed().map((w) => (w.code === code(3) ? told() : null)) }) });
+  assert.equal(await list.asks('/'), true);
+  assert.deepEqual(list.listed().map((w) => [w.code, !!w.gone]), [[code(3), false], [code(2), true]]);
+  globalThis.fetch = async () => {
+    throw new Error('no line');
+  };
+  assert.equal(await list.asks('/'), false);
+  assert.equal(list.listed().length, 2);
+});
+
 test('a memory that keeps nothing gives no list and no error', () => {
   const real = globalThis.localStorage, no = () => {
     throw new Error('no');

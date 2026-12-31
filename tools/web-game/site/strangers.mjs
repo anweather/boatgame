@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }, or { "tomorrow": true }: the phone is put away, the server is ended and begun again, and a day later (for two together: when both have put theirs away) the plain address is opened on the same phone. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -32,8 +32,12 @@ async function mindsIn() {
   return minds;
 }
 
-const { served } = await import('./serve.mjs'), { RoomServer } = await import('../server/room-server.mjs'), { Hears } = await import('../server/hears.mjs'), { laid } = await import('../server/badline.mjs');
-const { chromium } = createRequire(import.meta.url)('playwright'), heard = new Hears(join(folder, 'heard')), room = new RoomServer({ heard, minds: await mindsIn() }), port = await room.opens(0), road = await laid(port, { late: 40, more: 20 });
+const { served } = await import('./serve.mjs'), { RoomServer } = await import('../server/room-server.mjs'), { Hears } = await import('../server/hears.mjs'), { laid } = await import('../server/badline.mjs'), { Worlds } = await import('../server/worlds.mjs'), { remembers } = await import('../server/minds.mjs');
+const { chromium } = createRequire(import.meta.url)('playwright'), heard = new Hears(join(folder, 'heard')), own = { minds: await mindsIn(), days: 0 }, time = () => Date.now() + own.days * 86400e3, begins = async (at) => {
+  own.worlds = await new Worlds(join(folder, 'worlds'), { time, room: { writes: 1000 } }).begins();
+  own.room = new RoomServer({ heard, minds: own.minds, worlds: own.worlds, remembers, time, secret: Buffer.alloc(32, 7) });
+  return own.room.opens(at);
+}, port = await begins(0), road = await laid(port, { late: 40, more: 20 });
 await heard.begins();
 const site = await served(args.includes('--site') ? resolve(args[args.indexOf('--site') + 1]) : undefined, 0, undefined, port, road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
@@ -44,8 +48,9 @@ class Phone {
   }
 
   async opens(url) {
-    const context = await browser.newContext({ viewport: { width: Size[0], height: Size[1] }, hasTouch: true, isMobile: true }), page = await context.newPage();
-    await context.clock.install();
+    const fresh = !this.context, context = (this.context ??= await browser.newContext({ viewport: { width: Size[0], height: Size[1] }, hasTouch: true, isMobile: true }));
+    if (fresh) await context.clock.install();
+    const page = await context.newPage();
     await page.addInitScript(() => {
       const g = WebGL2RenderingContext.prototype, line = new MessageChannel(), turns = [];
       for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear']) {
@@ -85,6 +90,22 @@ class Phone {
     await page.evaluate(() => window.steps());
     await this.step(true);
     await this.sees();
+  }
+
+  async putAway() {
+    await this.page.evaluate(() => dispatchEvent(new Event('pagehide'))).catch(() => {});
+    await wait(300);
+    await this.page.close();
+    Object.assign(this, { page: null, away: true, stood: true });
+    this.fingers.clear();
+  }
+
+  async wakes() {
+    await this.context.clock.pauseAt(Date.now() + own.days * 86400e3);
+    await this.context.clock.resume();
+    this.away = false;
+    await this.opens(`${site.at}${oar}`);
+    await this.answers();
   }
 
   touches(type, ids) {
@@ -243,12 +264,22 @@ class Phone {
   }
 }
 
+async function tomorrow(all) {
+  for (const p of all) if (p.page) await p.putAway();
+  if (!alone && phones.some((p) => p.context && !p.away && !p.left)) return;
+  own.days++;
+  await own.room.closes();
+  await own.worlds.ends();
+  await begins(port);
+  for (const p of alone ? all : phones.filter((o) => o.away)) await p.wakes();
+}
+
 const one = new Phone('1'), two = new Phone('2'), phones = [one, two], end = Date.now() + 120 * 60e3;
 await one.opens(`${site.at}${oar}`);
 if (alone) await two.opens(`${site.at}${oar}`);
 console.log('open');
 while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
-  if (!two.page) {
+  if (!two.page && !two.context && one.page) {
     const sent = await one.page.evaluate(() => window.sharedLink?.url ?? null);
     if (sent) {
       appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: '1', sent, played: one.played / 1000 })}\n`);
@@ -262,6 +293,10 @@ while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
       p.deed = JSON.parse(readFileSync(file, 'utf8'));
       rmSync(file);
       p.busy = true;
+      if (p.deed.tomorrow) {
+        await tomorrow([p]);
+        continue;
+      }
       p.takes(p.deed);
     } catch (e) {
       await p.answers(e.message.slice(0, 200));
@@ -289,6 +324,7 @@ if (args.includes('--minds')) writeFileSync(join(resolve(args[args.indexOf('--mi
 await browser.close();
 site.close();
 road.close();
-await room.closes();
+await own.room.closes();
+await own.worlds.ends();
 await heard.ends();
 process.exit(0);

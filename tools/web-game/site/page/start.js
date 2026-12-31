@@ -10,7 +10,7 @@ import * as worlds from './worldlist.js';
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
 const Unpeopled = /[?&]minds=0/.test(location.search);
-const Polls = 10000, Joins = 9000, Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null, picked: null, fresh: false, world: null, back: null, keeps: null, open: null, sure: null, waits: !!root.dataset.room && worlds.listed().length > 0 };
 const Ended = { full: 'This party is full: eight can be in it.', gone: 'That world is over. Begin one of your own.', refused: 'This link leads nowhere. Ask for it again, or begin a world of your own.', shut: 'This link is shut. You can begin a world of your own.', out: 'You were put out of this world. You can begin one of your own.' };
 
@@ -194,7 +194,7 @@ function aimsAt(aim, near, skips) {
 function aimsBack(way, again) {
   const { key, on, spot, guess } = way, skips = key === 'the-cay' && (on || (guess ? one.picked.told.whole !== false : one.back.isWhole(one.world))) ? 'joins' : false, how = `${key} ${skips} back`;
   if (one.aim?.how === how && !again) return void (one.aim.way = way);
-  const near = !on && spot && key !== 'the-cay' ? nearTo(spot) : null, taken = one.world?.who ?? window.walk.state.who;
+  const near = !on && spot && key !== 'the-cay' ? nearTo(spot) : null, taken = one.world?.mine?.who ?? window.walk.state.who;
   one.api.chosen(freeWho(one.members, taken));
   aimsAt({ how, key, sea: on, way }, near, skips);
 }
@@ -433,7 +433,11 @@ function says() {
   keeps();
 }
 
-const tellsWorld = (now = false) => one.inside && one.keeps?.tells(named(), now);
+function tellsWorld(now = false) {
+  if (!one.inside) return;
+  one.keeps?.tells(named(), now);
+  if (one.keeps && performance.now() - one.began > Lasts) worlds.lasts(one.code);
+}
 
 function keeps() {
   const { key, voyage, body, state } = window.walk;

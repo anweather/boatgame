@@ -354,7 +354,7 @@ export class RoomServer {
 
   worldFor({ party, crew }) {
     const { sea, name, played, made, rafts, hour, gone, morning, mast, folk } = party.world;
-    return { sea, name, made, played, kept: party.stored, rafts, hour, gone, morning, mast, folk, ...(crew ? { crew: true, mine: crew.mine, who: crew.who, rows: crew.rows, worn: crew.worn } : {}) };
+    return { sea, name, made, played, kept: party.stored, rafts, hour, gone, morning, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn } : {}) };
   }
 
   states(line, word, bytes, now) {

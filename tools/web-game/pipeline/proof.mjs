@@ -1,4 +1,4 @@
-// Proves the server's updater (tools/web-game/server/live/update.sh) on this machine, with a registry in a container and no server: from today's hand-made install to the first live version, a new version tried beside the running one, one that is sick there and one that is sick only in the other's place, too little memory for two, files of the updater that are old, a line cut in the middle of the fetching, a machine that stops in the middle of the change, two tags of two versions, and the way back; with two players who must come back into their party each time, and what players said and .env untouched. The versions are made from the images of a commit, which images.mjs has built. Not for a machine where the web game runs. Usage: node tools/web-game/pipeline/proof.mjs [--commit <commit>] [--to <registry/owner> (as it was built)] [--browsers <folder> (two hidden browsers as players over one update, with pictures)] [--quick (a sick version is given ten seconds, not a minute)]
+// Proves the server's updater (tools/web-game/server/live/update.sh) on this machine, with a registry in a container and no server: from today's hand-made install to the first live version, a new version tried beside the running one, one that is sick there and one that is sick only in the other's place, too little memory for two, files of the updater that are old, a line cut in the middle of the fetching, a machine that stops in the middle of the change, two tags of two versions, and the way back; with two players who must come back into their party each time, their world kept through all of it, and what players said and .env untouched. The versions are made from the images of a commit, which images.mjs has built. Not for a machine where the web game runs. Usage: node tools/web-game/pipeline/proof.mjs [--commit <commit>] [--to <registry/owner> (as it was built)] [--browsers <folder> (two hidden browsers as players over one update, with pictures)] [--quick (a sick version is given ten seconds, not a minute)]
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
@@ -81,14 +81,18 @@ function updates({ meanwhile = null } = {}) {
 const versions = async () => Promise.all([room, pages].map((at) => fetch(`${at}/version`).then((r) => r.json()).then((v) => v.commit, () => null)));
 const runs = async (commit) => assert.deepEqual(await versions(), [commit, commit]);
 const told = () => docker('compose', '-p', 'boatgame-web', '--project-directory', home, '-f', join(home, 'compose.yaml'), 'exec', '-T', 'room', 'node', 'heard.mjs', '/heard');
-const inVolume = () => JSON.parse(docker('compose', '-p', 'boatgame-web', '--project-directory', home, '-f', join(home, 'compose.yaml'), 'exec', '-T', 'room', 'node', '-e', "const fs = require('fs'); console.log(JSON.stringify(Object.fromEntries(fs.readdirSync('/heard').filter((f) => !f.startsWith('counts-')).map((f) => [f, [fs.readFileSync('/heard/' + f, 'hex'), fs.statSync('/heard/' + f).ino, fs.statSync('/heard/' + f).mtimeMs]]))))")), volume = () => docker('volume', 'inspect', '-f', '{{.CreatedAt}} {{.Mountpoint}}', 'boatgame-web_heard'), envFile = () => [readFileSync(join(home, '.env'), 'utf8'), statSync(join(home, '.env')).ino, statSync(join(home, '.env')).mtimeMs];
+const inVolume = () => JSON.parse(docker('compose', '-p', 'boatgame-web', '--project-directory', home, '-f', join(home, 'compose.yaml'), 'exec', '-T', 'room', 'node', '-e', "const fs = require('fs'); console.log(JSON.stringify(Object.fromEntries(fs.readdirSync('/heard').filter((f) => !f.startsWith('counts-') && f !== 'worlds').map((f) => [f, [fs.readFileSync('/heard/' + f, 'hex'), fs.statSync('/heard/' + f).ino, fs.statSync('/heard/' + f).mtimeMs]]))))")), volume = () => docker('volume', 'inspect', '-f', '{{.CreatedAt}} {{.Mountpoint}}', 'boatgame-web_heard'), envFile = () => [readFileSync(join(home, '.env'), 'utf8'), statSync(join(home, '.env')).ino, statSync(join(home, '.env')).mtimeMs];
 const untouched = () => ({ volume: volume(), words: inVolume(), env: envFile() });
 const noTrialLeft = () => assert.deepEqual([docker('ps', '-aq', '--filter', 'label=com.docker.compose.project=boatgame-web-trial'), docker('volume', 'ls', '-q', '--filter', 'name=boatgame-web-trial'), docker('network', 'ls', '-q', '--filter', 'name=boatgame-web-trial'), existsSync(join(home, 'state/trying'))], ['', '', '', false], 'nothing of the trial is left');
-const holdsBack = async (what) => {
+const world = async () => {
+  const [a] = players, { all: [w] } = await (await fetch(`${room}/party`, { method: 'POST', headers: { origin: room }, body: JSON.stringify({ t: 'worlds', all: [[a.party, a.crew]] }) })).json();
+  return w && [w.gone, w.mine?.place, w.crew.map((c) => c.name)];
+}, holdsBack = async (what) => {
   const before = Date.now();
   assert.ok(await met(players, 20000), `${what}: the players are back in their party`);
   assert.ok(players.every((p) => !p.ended));
   assert.match(told(), /fish from the raft/);
+  assert.deepEqual(await world(), [640, 'home-village', ['Ben']], `${what}: their world is as it was`);
   noTrialLeft();
   if (kept) assert.deepEqual(untouched(), kept, `${what}: what players said, its volume and .env are as they were, to the byte`);
   assert.equal(readFileSync(join(home, '.env'), 'utf8'), readFileSync(join(folder, 'env'), 'utf8'));
@@ -158,6 +162,9 @@ const Quick = process.argv.includes('--quick'), steps = {
     players = await party(room);
     assert.ok(await met(players));
     assert.equal((await fetch(`${room}/heard`, { method: 'POST', headers: { origin: room }, body: JSON.stringify({ t: 'told', face: 'good', words: 'fish from the raft' }) })).status, 204);
+    for (let i = 0; i < 12; i++, await wait(2000)) for (const p of players) p.keeps(640);
+    await wait(6000);
+    assert.match(docker('compose', '-p', 'boatgame-web', '--project-directory', old, 'exec', '-T', 'room', 'ls', '/heard/worlds'), new RegExp(`${players[0].party}\\.json`));
     return docker('volume', 'ls', '--format', '{{.Name}}', '--filter', 'name=boatgame-web');
   },
   async 'the move to the first live version'() {

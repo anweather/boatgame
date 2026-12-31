@@ -1,6 +1,6 @@
 # The web game's room server
 
-Carries who is where between the friends of one party, and keeps nothing of it: no accounts, no names. With a key it also has a mind asked for the game's own people. If it is given a folder it also
+Carries who is where between the friends of one party, and keeps the world they play in (690): no accounts, and of what players type only names. With a key it also has a mind asked for the game's own people. If it is given a folder it also
 hears what players say of the game and how far they come, without who they are. Two packages: `ws`, and `@anthropic-ai/sdk`, which is loaded only where there is a key.
 The page's side is [`../room/room.js`](../room/room.js). How to put it up and take it away: [`PUT-IT-UP.md`](PUT-IT-UP.md).
 
@@ -20,8 +20,10 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `parties.mjs` | the rules, with no socket: codes, seats, rooms, silence |
 | `hears.mjs` | what is believed of what a page tells, and how it is kept |
 | `heard.mjs` | reads it |
+| `world.mjs`, `worlds.mjs` | what a kept world is and what is believed of a page; its file on the disk |
+| `asks.mjs` | what a browser asks of the worlds it has the keys of |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
-| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_OWNER |
+| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, WORLDS (`HEARD/worlds` if not said, 0: none are kept), and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_OWNER |
 | `minds.mjs`, `doors.mjs`, `purse.mjs`, `prices.json` | what a page of somebody seated asks about the game's own people (`think`), who answers it, what it may cost; the rules they go by are in [`../minds`](../minds/README.md) |
 | `pages.Dockerfile`, `live/` | the made site as an image; the install that keeps itself up to date |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
@@ -41,7 +43,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 
 ## How it goes
 
-- **A party** is six signs from `34679CDFHJKMNPQRTVWXY` (86 million), made by the server. It is gone an hour after the last has left.
+- **A party** is six signs from `34679CDFHJKMNPQRTVWXY` (86 million), made by the server. With no world kept it is gone an hour after the last has left.
   Unknown codes are refused, but for a server's first hour: it cannot know then which parties stood before it began again.
 - **The same one again:** the page keeps a secret of 128 bits in its window's storage and shows it to the server alone. What
   the others see is a hash of it and the party's code, so even a server that began again knows them as the same one.
@@ -63,13 +65,37 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
   What came late or got lost stays paid in full. Whoever reads the file counts the same: a server begun again, a second one on the same folder, a clock set back. A folder that cannot be written pays nothing. The hour's, a party's and an address's parts are in memory alone and begin anew with the server.
 - **A slow reader** gets the newest of each friend when it has read what waits, not everything in between.
 
+## Kept worlds (690)
+
+- **A file a world**, `/heard/worlds/<code>.json`, some 1 to 10 KB: written beside itself, pressed to the disk and then moved into its place, at most every 5 s while somebody plays, at once
+  when the last one leaves and at SIGTERM. A minute after the last one it is out of memory; of all worlds only code, size and day are held (20,000 of them: 15 MB).
+- **Born** after six seconds of play by somebody with a key. The list, the word for another phone and the rest go by `POST /party` with a body (`t`: `worlds`, `off`, `names`, `lends`, `brings`), so that no front has to be changed.
+- **Who is of the crew:** a page that says `crew` (a secret of 128 bits the browser made for this world) in its hello. The disk has only a hash of it. The same secret on a second phone is the same person; in two windows at once the second is a guest.
+- **What pages tell** (`keep`): each its own place, hand and figure; whoever has the raft, the raft; the first of those there, the hour, the morning, the long mast, Rar and Kas. What was hung and what was done with people the server knows already. `world.mjs` takes it all apart into numbers and known words.
+- **A damaged file** is put aside as `.sick`, and `.before` is taken (as it stood when it was last opened, or up to ten minutes ago); with neither, the link leads into a fresh world. It is counted (`worldFailed`, `lostWorlds`).
+- **Formats:** `v` is the format written, `least` the oldest that may open it. Add a field: raise `v` alone; an older server carries what it does not know along untouched. Change the meaning of one: raise `least` too; the newer server
+  then leaves `<code>.least<n>` for the older one, which plays that and puts the newer file aside. **With each new format add its file to `kept/`** (`world-<v>.json`); the test opens them all.
+- **Gone** 90 days after it was last played (found so twice, an hour apart, for a clock may be wrong), or when the last of the crew takes it off their list.
+
+| What | How much | At it, the player sees |
+| --- | --- | --- |
+| worlds in a browser | 12 | "Twelve worlds are the most here. Take one off the list first." A thirteenth by a friend's link is played and not listed |
+| bytes a world | 200 KB | nothing: of who was away longest only the wishes granted are kept |
+| all worlds together | 500 MB, 50,000 | "There is no room to keep this world just now. It lasts as long as somebody is in it." Those that are there go on |
+| the crew of a world | 32 | whoever was in it under five minutes, longest ago, makes room; if there is nobody such, the new one plays and is not kept |
+| rafts of a world | 4 | the one told longest ago is not kept |
+| new worlds from one address | 24, then 24 a day | as for no room |
+| asking for the list and the rest | 60, then one in 2 s | the list is a little old |
+| words for another phone | 10, then 10 an hour; good once, 10 minutes | "That did not work. Try again in a minute." |
+| wrong words | 5, then 1 a minute; 60 in all, then one in 2 s | "That word is not good any more." |
+
 ## The limits, and what a player sees at each
 
 | What | How much | At it, the player sees |
 | --- | --- | --- |
 | people in a party | 8 | the ninth walks alone; the page may say the party is full |
 | a seat kept for who dropped | 60 s | back in one's place; later too, unless the party filled up |
-| a party after the last has left | 1 hour | an old link: alone; the page may say the party is over |
+| a party that is not kept, after the last has left | 1 hour | an old link: alone; the page may say the party is over |
 | parties at once | 500 | no new party can be made: "try again later" |
 | lines at once | 1000 | friends do not appear; it goes on trying by itself |
 | what a page says of itself | 4 KB | nothing: the page's call is refused (it says about 0.3 KB) |

@@ -87,7 +87,7 @@ export class Parties {
       Object.assign(crew, { seen: now, played: crew.played + (gone > 0 && gone < 60e3 ? gone : 0) });
       seat.sinceAt = now;
       if (name) crew.name = name;
-      if (own) Object.assign(crew, { mine: own, who: seat.who ?? crew.who });
+      if (own) Object.assign(crew, { mine: own, who: own.who ?? crew.who });
     }
     worldHears(party.world, common ?? {}, now);
   }

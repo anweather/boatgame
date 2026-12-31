@@ -56,7 +56,18 @@ Keep the old folder until the new version has run for a day. The first time ther
 systemctl --user disable --now web-game-update.timer; cd ~/web-game && docker compose down && docker image ls -q --filter label=web-game.print | sort -u | xargs -r docker image rm -f; rm -r ~/web-game ~/.config/systemd/user/web-game-update.*
 ```
 
-What players said stays (the volume `boatgame-web_heard`); `docker volume rm boatgame-web_heard` takes that too.
+What players said **and their worlds** stay (the volume `boatgame-web_heard`); `docker volume rm boatgame-web_heard` takes both for good.
+
+## Players' worlds
+
+From 690 on they lie in the same volume, `/heard/worlds`, a small file each. Nothing is to be set up, and none of the four files has to be brought anew. A new version is tried with an empty folder of its own and never sees them; one that is gone back from loses none.
+A copy, while the game runs: `cd ~/web-game && docker compose cp room:/heard/worlds ./worlds-$(date +%F)`. Back again, of one world or all (tried in containers):
+
+```
+docker compose stop room && docker run --rm --user root -v boatgame-web_heard:/heard -v "$PWD/worlds-<day>":/from:ro "$(docker compose images -q room | head -1)" sh -c 'cp /from/* /heard/worlds/ && chown -R node:node /heard/worlds'; ./update.sh again
+```
+
+How many there are: `docker compose exec room sh -c 'ls /heard/worlds/*.json | wc -l'`.
 
 ## Looking at it
 

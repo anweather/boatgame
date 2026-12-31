@@ -41,7 +41,7 @@ export function ownOf(v) {
   if (!spot) return null;
   const birds = isPlain(v.birds) ? Object.fromEntries(Object.entries(v.birds).filter(([k, n]) => place(k) && whole(n, 31, 1)).slice(0, 8)) : {};
   return {
-    place: v.place, on: v.on === 1 ? 1 : 0, spot, raft: whole(v.raft, 1e6, 0) ? v.raft : 0, ...(local ? { local } : {}), ...(whole(v.holds, 5, 0) ? { holds: v.holds } : {}),
+    place: v.place, on: v.on === 1 ? 1 : 0, spot, raft: whole(v.raft, 1e6, 0) ? v.raft : 0, ...(whole(v.who, Figures - 1, 0) ? { who: v.who } : {}), ...(local ? { local } : {}), ...(whole(v.holds, 5, 0) ? { holds: v.holds } : {}),
     ...(Array.isArray(v.has) && v.has.length === 3 && place(v.has[0]) && whole(v.has[1], 9, 1) && whole(v.has[2], Figures - 1, -1) ? { has: [...v.has] } : {}), ...(pair(v.glass) ? { glass: v.glass } : {}), ...(v.knees === 1 ? { knees: 1 } : {}), ...(Object.keys(birds).length ? { birds } : {}),
   };
 }

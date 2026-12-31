@@ -16,6 +16,7 @@ node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the
 node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind, and evening, ten minutes, by its name alone)
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later, the glass hung at home (--part sails|fire|small|later|home)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
+node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
@@ -35,6 +36,8 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `page/start.js` | the first screen, joining, sending the link, who is here, the phone's ways, the question at the end |
 | `page/fast.js`, `page/alone.js` | the speed test: in the site at `#speed`, and as a page of its own |
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
+| `page/worldlist.js` | the worlds this browser has the keys of: the list, their names and signs, what is asked of the server |
+| `page/comeback.js` | what a page tells of its world while one plays, and how all of it is laid again |
 | `page/party.js` | codes, names, who is where, beside whom one wakes |
 | `page/minds.js`, `keeping.js`, `hand.js`, `soul.js`, `walker.js`, `beside.js` | the people with minds: what happens and whom it concerns; which page moves them when several play; Rar and Kas as pairs of hands more; the villagers; their legs; the mark and the three things by the thumb (`?minds=0` leaves them all out) |
 | `page/told.js` | `told()`: what somebody would do next, sent to the server if it hears, else kept on their own device |
