@@ -1,4 +1,4 @@
-// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here). Nothing here is written down anywhere.
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) and at the White Salt City (with a 3: who sawed a slab of salt, who had the other end) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here). Nothing here is written down anywhere.
 import { createHash, randomInt } from 'node:crypto';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
@@ -6,9 +6,9 @@ export const isCode = (v) => typeof v === 'string' && v.length === CodeLong && [
 export const isKey = (v) => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 export const isPeer = (v) => typeof v === 'string' && /^[0-9a-f]{20}$/.test(v);
 export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
-export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && (v[2] === 1 || v[2] === 2))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
+export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && [1, 2, 3].includes(v[2]))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
 export const isDid = (v) => Array.isArray(v) && v.length === 4 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 8 && v.slice(1).every((s) => typeof s === 'string' && /^[a-z][a-z ]{0,15}$|^$/.test(s));
-export const keptOf = ({ kept, keptMany, lit, litMany, glass, glassMany }) => ({ all: kept, many: keptMany, ...(litMany ? { lit, lits: litMany } : {}), ...(glassMany ? { glass, glasses: glassMany } : {}) });
+export const keptOf = ({ kept, keptMany, lit, litMany, glass, glassMany, salt, saltMany }) => ({ all: kept, many: keptMany, ...(litMany ? { lit, lits: litMany } : {}), ...(glassMany ? { glass, glasses: glassMany } : {}), ...(saltMany ? { salt, salts: saltMany } : {}) });
 export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
@@ -25,7 +25,7 @@ export class Parties {
   }
 
   opens(code, now) {
-    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set(), kept: [], keptMany: 0, lit: [], litMany: 0, glass: [], glassMany: 0, done: [], didAt: -1e9, keptAt: -1e9 };
+    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set(), kept: [], keptMany: 0, lit: [], litMany: 0, glass: [], glassMany: 0, salt: [], saltMany: 0, done: [], didAt: -1e9, keptAt: -1e9 };
     this.all.set(code, party);
     return party;
   }
@@ -96,7 +96,7 @@ export class Parties {
     const { party } = seat;
     if (now - party.keptAt < this.limits.keepsEach) return false;
     party.keptAt = now;
-    const [all, many] = { 1: ['lit', 'litMany'], 2: ['glass', 'glassMany'] }[who[2]] ?? ['kept', 'keptMany'];
+    const [all, many] = { 1: ['lit', 'litMany'], 2: ['glass', 'glassMany'], 3: ['salt', 'saltMany'] }[who[2]] ?? ['kept', 'keptMany'];
     party[many]++;
     party[all] = [...party[all], who.slice(0, 2)].slice(-this.limits.kept);
     for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'kept', ...keptOf(party) }));

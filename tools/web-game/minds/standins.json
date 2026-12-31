@@ -6,7 +6,8 @@
       "wants": [
         { "id": "caps", "kind": "taken", "place": "caps", "why": "My brother went there and hung a lantern. I never saw it.", "shows": "point caps", "shown": "Red caps. You see them?", "asks": "Take me over there. I pull my weight.", "thanks": "So that is what kept my brother.", "after": "You took me over. I still smell of mushrooms." },
         { "id": "lantern", "kind": "hung", "place": "caps", "why": "One beside my brother's. So that he sees somebody came.", "shows": "look line", "shown": "My brother's hangs up there somewhere.", "asks": "One more on that line. I haul, you hang.", "thanks": "There. Now he knows somebody came.", "after": "Our lantern hangs there. I think of it at night." },
-        { "id": "mountain", "kind": "taken", "place": "mountain", "why": "It smokes all day and nobody here asks it why.", "shows": "point mountain", "shown": "That one never stops smoking. You see it?", "asks": "The mountain next. You look, I pull.", "thanks": "Warm underfoot. I could sit here too.", "after": "I still have ash in the basket. It suits it." }
+        { "id": "mountain", "kind": "taken", "place": "mountain", "why": "It smokes all day and nobody here asks it why.", "shows": "point mountain", "shown": "That one never stops smoking. You see it?", "asks": "The mountain next. You look, I pull.", "thanks": "Warm underfoot. I could sit here too.", "after": "I still have ash in the basket. It suits it." },
+        { "id": "salt", "kind": "taken", "place": "salt", "why": "My brother made a verse on it. I want to see.", "shows": "point salt", "shown": "Those barges. White going in, empty going out.", "asks": "Let us go where the barges go.", "thanks": "White on white. He did not lie, for once.", "after": "I still taste that city. Everything needs less salt now." }
       ],
       "lines": {
         "hello": ["You! I have a verse about you.", "Mm. There you are."],
@@ -23,9 +24,10 @@
         "oar": "Give it here. Rest your arms.",
         "back": "Yours again.",
         "sea": ["My brother did this alone. Fool.", "Yes, it rocks. Fish like that.", "I could finish a basket out here. I will not."],
-        "nears": { "caps": "There. He never said how big they are.", "mountain": "It breathes. Nobody told me it breathes." },
-        "heads": { "caps": "The red caps, then.", "mountain": "The mountain, then. Mind your eyebrows.", "cay": "Back to the sand? Fine.", "home": "Home, then." },
-        "places": { "mountain": "The Smoking Mountain. Glass people. Point, and I go." },
+        "nears": { "caps": "There. He never said how big they are.", "mountain": "It breathes. Nobody told me it breathes.", "salt": "No hill, no smoke. It just gets white." },
+        "heads": { "caps": "The red caps, then.", "mountain": "The mountain, then. Mind your eyebrows.", "salt": "After the barges, then. Close your eyes a little.", "cay": "Back to the sand? Fine.", "home": "Home, then." },
+        "places": { "mountain": "The Smoking Mountain. Glass people. Point, and I go.", "salt": "My brother: where barges go in white, there is no night." },
+        "saw": ["You pull, I pull. Nobody pushes.", "Slow. The salt is older than us."],
         "bellows": ["You blow, I do the shoving.", "Keep the pipe in. I have the bellows."],
         "pulls": "Got you. Stop swallowing it.",
         "given": { "coconut": "For me? I will not say no twice.", "driftwood": "That is no log. That is Sukir's mallet!" },
@@ -38,7 +40,7 @@
         "shrug": ["Could be.", "Ask Ratasen. She has an answer for that."],
         "machine": "Yes. A computer plays me. The basket is all mine, though."
       },
-      "offers": { "verse": "What verse?", "who": "Who are you?", "why": "What is over there?", "mountain": "What smokes out there?", "missing": "Any news here?" }
+      "offers": { "verse": "What verse?", "who": "Who are you?", "why": "What is over there?", "mountain": "What smokes out there?", "salt": "Where do the barges go?", "missing": "Any news here?" }
     },
     {
       "id": "sukir", "about": "Sukir, the boatwright by the long mast, says no first", "n": 16, "name": "Sukir", "place": "home", "tier": "scripted", "walks": true, "dislikes": [],

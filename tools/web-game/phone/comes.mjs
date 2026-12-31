@@ -1,8 +1,8 @@
-// How long the picture stands still while a town comes in on the way there, on a phone of 390 by 844 with the processor slowed four times: she is put on her way from home, and every frame from the first file asked for until the town is whole and she is well into it is timed. Usage: node tools/web-game/phone/comes.mjs [cone-landing | cap-landing] [--was <commit>]
+// How long the picture stands still while a town comes in on the way there, on a phone of 390 by 844 with the processor slowed four times: she is put on her way from home, and every frame from the first file asked for until the town is whole and she is well into it is timed. Usage: node tools/web-game/phone/comes.mjs [cone-landing | cap-landing | salt-quarter] [--was <commit>]
 import { join } from 'node:path';
 import { here, laid, opened } from './lib.mjs';
 
-const args = process.argv.slice(2), key = args[0]?.includes('-landing') ? args[0] : 'cone-landing', was = args.includes('--was') ? args[args.indexOf('--was') + 1] : null, folder = laid(was ? { from: was, to: join(here, 'out-was') } : {});
+const args = process.argv.slice(2), key = args[0] && !args[0].startsWith('--') ? args[0] : 'cone-landing', was = args.includes('--was') ? args[args.indexOf('--was') + 1] : null, folder = laid(was ? { from: was, to: join(here, 'out-was') } : {});
 const { page, said, close } = await opened({ folder, share: 0.3, further: true, slow: 1 }), slows = await page.context().newCDPSession(page);
 await page.evaluate(() => window.through.goes('dock'));
 await page.waitForFunction(() => window.walk.voyage.ways?.seen, null, { timeout: 20000 });

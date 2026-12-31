@@ -48,6 +48,25 @@ export const shapeOf = ({ page: { canvas } }, fov) => {
   return [(t * canvas.height) / canvas.width, t];
 };
 
+export function lowered(seen, by) {
+  const m = Float32Array.from(seen);
+  for (let i = 0; i < 4; i++) m[12 + i] -= m[4 + i] * by;
+  return m;
+}
+
+export const Whole = 340, Hidden = 600;
+export const sinksBy = (low, far) => {
+  const u = Math.max(0, Math.min(1, (far - Whole) / (Hidden - Whole)));
+  return low * u * u * (3 - 2 * u);
+};
+
+function sunk(voyage, { low, head } = {}, drawn, eye) {
+  if (!low || !eye) return drawn;
+  const [x, z] = voyage.frame.world(eye[0], eye[2]), by = sinksBy(low, Math.hypot(x - head[0], z - head[1]));
+  if (by < 0.01) return drawn;
+  return { draw: (all, counted) => by < low && drawn.draw({ ...all, seen: lowered(all.seen, by), eye: [all.eye[0], all.eye[1] + by, all.eye[2]] }, counted) };
+}
+
 class Seen {
   constructor(voyage, key, { grain, from, at, tint, faces, lamps, tone, smoke = null }) {
     Object.assign(this, { voyage, own: voyage.frames[key], grain, from, lamps, tone, smoke, p: new Uint16Array(unpacked(at).buffer), c: unpacked(tint), f: new Uint16Array(unpacked(faces).buffer), all: new Map() });
@@ -97,8 +116,8 @@ function sails() {
 }
 
 export class Horizon {
-  constructor(voyage, towns) {
-    Object.assign(this, { voyage, towns: new Map(towns.map(({ key, told }) => [key, new Seen(voyage, key, told)])), shape: sails(), ship: null });
+  constructor(voyage, towns, lane = null) {
+    Object.assign(this, { voyage, towns: new Map(towns.map(({ key, told }) => [key, new Seen(voyage, key, told)])), shape: sails(), ship: null, lane, lies: new Map(towns.map(({ key, low, head }) => [key, { low, head }])) });
   }
 
   forgets(key) {
@@ -121,9 +140,9 @@ export class Horizon {
     return this.ship;
   }
 
-  in(key) {
-    const towns = [...this.towns].filter(([k]) => k !== key).map(([, t]) => t.in(key)), { isle, glows } = this.sailing(key), { voyage } = this;
-    return [...towns, { draw: (all, counted) => {
+  in(key, eye) {
+    const towns = [...this.towns].filter(([k]) => k !== key).map(([k, t]) => sunk(this.voyage, this.lies.get(k), t.in(key), eye)), { isle, glows } = this.sailing(key), { voyage } = this;
+    return [...towns, ...(this.lane?.in(key, eye) ?? []), { draw: (all, counted) => {
       isle.draw(all, counted);
       glows.draw(all, shapeOf(voyage, voyage.fov), all.lit - Lit, counted);
     } }];

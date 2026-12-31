@@ -1,11 +1,11 @@
 // What somebody remembers: rows of who did what with them, with what, and when, never a typed word; a dozen at most, and what is older worn down to one line. What they think of a player follows from the rows (regard), and nobody is ever shown a number. No browser, no server.
 import { Most } from './world.js';
 
-export const Whats = ['met', 'carried', 'hung', 'sailed', 'gave', 'sat', 'blew', 'pulled', 'left', 'rude', 'granted'], Hour = 3600e3, Day = 24 * Hour;
-const Worth = { met: 0, carried: 1, hung: 1, sailed: 1, gave: 1, sat: 1, blew: 1, pulled: 3, left: -2, rude: -3, granted: 3 };
+export const Whats = ['met', 'carried', 'hung', 'sailed', 'gave', 'sat', 'blew', 'sawed', 'pulled', 'left', 'rude', 'granted'], Hour = 3600e3, Day = 24 * Hour;
+const Worth = { met: 0, carried: 1, hung: 1, sailed: 1, gave: 1, sat: 1, blew: 1, sawed: 1, pulled: 3, left: -2, rude: -3, granted: 3 };
 const Told = {
   met: () => 'spoke with you for the first time', carried: () => 'carried the long mast down to the dock with you', hung: () => 'hung a lantern in the caps with you', sailed: (w, world) => `sailed with you to ${world.called(w)}`,
-  gave: (w, world) => `gave you ${world.called(w)}`, sat: () => 'sat with you a while', blew: () => 'blew a float of glass on the mountain with you', pulled: () => 'pulled you out of the water', left: (w, world) => `went off without you from ${world.called(w)}`, rude: () => 'was rude to you',
+  gave: (w, world) => `gave you ${world.called(w)}`, sat: () => 'sat with you a while', blew: () => 'blew a float of glass on the mountain with you', sawed: () => 'sawed a slab of salt in the white city with you', pulled: () => 'pulled you out of the water', left: (w, world) => `went off without you from ${world.called(w)}`, rude: () => 'was rude to you',
 };
 
 export const isRow = (v, world) => Array.isArray(v) && v.length === 5 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 8 && world.people.has(v[1]) && Whats.includes(v[2]) && typeof v[3] === 'string' && (v[2] === 'granted' ? !!world.wantOf(v[1], v[3]) : world.knows(v[3])) && Number.isSafeInteger(v[4]) && v[4] >= 0;

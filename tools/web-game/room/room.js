@@ -5,7 +5,7 @@
   const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, makeAt = given.make ?? `${base}party`;
   const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone', 4005: 'shut', 4006: 'out' }, wrong = (code, text) => Object.assign(new Error(text), { code });
   const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), hearsKept = new Set(), hearsDid = new Set(), thoughts = new Map(), Been = 64, Out = 32;
-  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], lit = [], lits = 0, glass = [], glasses = 0, keptMany = 0, owed = null, minds = false, done = [], many = 0;
+  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], lit = [], lits = 0, glass = [], glasses = 0, salt = [], salts = 0, keptMany = 0, owed = null, minds = false, done = [], many = 0;
 
   const turns = (next) => {
     if (state === next) return;
@@ -43,14 +43,15 @@
     if (more?.length) remembers({ been: [...keeps.been, ...more].slice(-Been) });
   };
   const pairs = (all) => all.filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8));
-  const finds = ({ all, kept: held, many, lit: lamps, lits: lamped, glass: floats, glasses: blown }) => {
+  const finds = ({ all, kept: held, many, lit: lamps, lits: lamped, glass: floats, glasses: blown, salt: slabs, salts: sawn }) => {
     all ??= held;
     if (!Array.isArray(all) || !Number.isInteger(many)) return;
     if (Array.isArray(lamps) && Number.isInteger(lamped)) [lit, lits] = [pairs(lamps), lamped];
     if (Array.isArray(floats) && Number.isInteger(blown)) [glass, glasses] = [pairs(floats), blown];
+    if (Array.isArray(slabs) && Number.isInteger(sawn)) [salt, salts] = [pairs(slabs), sawn];
     keptMany = many;
     kept = pairs(all);
-    for (const h of [...hearsKept]) h(kept, keptMany, lit, lits, glass, glasses);
+    for (const h of [...hearsKept]) h(kept, keptMany, lit, lits, glass, glasses, salt, salts);
   };
   const doors = (word) => {
     shut = word.shut === true;
@@ -308,7 +309,7 @@
     get kept() {
       return kept;
     },
-    onKept: (h) => (hearsKept.add(h), queueMicrotask(() => hearsKept.has(h) && h(kept, keptMany, lit, lits, glass, glasses)), () => hearsKept.delete(h)),
+    onKept: (h) => (hearsKept.add(h), queueMicrotask(() => hearsKept.has(h) && h(kept, keptMany, lit, lits, glass, glasses, salt, salts)), () => hearsKept.delete(h)),
     leaves: (v) => {
       if (!party || isFinal()) return false;
       if (state === 'in') says({ t: 'leave', v });

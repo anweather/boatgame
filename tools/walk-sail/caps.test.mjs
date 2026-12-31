@@ -1,13 +1,13 @@
-// The ways from home to the town in the caps and to the Smoking Mountain, by the page's own rules: it takes three to five minutes and the cay is still reached with the same wind; the wind then blows home; a caps' leg is believed over the line; the lamp line comes down while it is hauled, runs up slowly, and takes a lantern only while it is low; and the small furnace is one go for two and one or two for one alone.
+// The ways from home to the town in the caps, to the Smoking Mountain and to the White Salt City, by the page's own rules: it takes three to five minutes and the cay is still reached with the same wind; the wind then blows home; a caps' leg is believed over the line; the lamp line comes down while it is hauled, runs up slowly, and takes a lantern only while it is low; the small furnace is one go for two and one or two for one alone; the salt barges lead there and back and none is ever far; and the long saw takes a slab off in one beat for two, twice as long for one.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { Caps, frameOf, isFire, isLamp, Mountain, piles, Ports } from './page/ports.js';
+import { Caps, frameOf, isFire, isLamp, isSalt, Mountain, piles, Ports, Salt } from './page/ports.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out/sails.js'), skip = existsSync(made) ? false : 'make the page first: node tools/walk-sail/make.mjs', told = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), dock = told.home.dockHead, cay = told.told.slice(10, 12);
-const Head = Ports[Caps].head, Hill = Ports[Mountain].head, capsFrame = () => frameOf(Caps);
+const Head = Ports[Caps].head, Hill = Ports[Mountain].head, White = Ports[Salt].head, capsFrame = () => frameOf(Caps);
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a)), far = (a, [x, z]) => Math.hypot(a.said[0] - x, a.said[2] - z);
 
 async function out(from = dock, leg = 1) {
@@ -53,6 +53,12 @@ test('and to the Smoking Mountain whoever points her there, in as long, and home
   for (const s of [there, back]) assert.ok(s > 170 && s < 330, `${s} s`);
 });
 
+test('and straight out after the barges to the White Salt City, in as long, and home again', { skip }, async (t) => {
+  const there = sails(await out(), White, 600, 0, 24), back = sails(await out(White, 4), dock);
+  t.diagnostic(`to the salt city ${there.toFixed(0)} s, home from there ${back.toFixed(0)} s`);
+  for (const s of [there, back]) assert.ok(s > 170 && s < 330, `${s} s`);
+});
+
 test('whoever holds the oar a little over, as a thumb does, turns her to the mountain and is not turned back', { skip }, async (t) => {
   const a = await out(), bow = () => {
     const q = a.said.slice(3, 7);
@@ -72,7 +78,7 @@ test('whoever holds the oar a little over, as a thumb does, turns her to the mou
 });
 
 test('back from the caps the wind brings her to the mountain, with nobody steering for a while', { skip }, async (t) => {
-  const a = await out(dock, 4), s = sails(a, Hill, 330, 60, 30);
+  const a = await out(dock, 5), s = sails(a, Hill, 330, 60, 30);
   t.diagnostic(`${s.toFixed(0)} s`);
   assert.ok(s < 330, `${s} s`);
 });
@@ -94,13 +100,13 @@ test('whoever lets her run off for a minute and a half, or is blown past, is sti
 });
 
 test('the wind turns for home wherever she has come, and at home for the town she does not come from', { skip }, async () => {
-  for (const [from, leg, next] of [[Head, 1, 2], [Hill, 1, 3], [cay, 1, 0], [dock, 0, 1], [dock, 2, 4], [dock, 3, 1], [Hill, 4, 3], [Head, 4, 2]]) {
+  for (const [from, leg, next] of [[Head, 1, 2], [Hill, 1, 3], [cay, 1, 0], [White, 1, 4], [dock, 0, 1], [dock, 2, 5], [dock, 3, 6], [dock, 4, 1], [Hill, 5, 3], [Head, 5, 2], [White, 6, 4]]) {
     const a = await out(from, leg), { she } = a;
     a.Stands(0, false);
     she.TiedAt(she.boat.body.position.x, she.boat.body.position.z, 1, false);
     for (let i = 0; i < 60 * 30 && she.leg === leg; i++) a.Pass(1 / 30, i / 30);
     assert.equal(she.leg, next, `from leg ${leg}`);
-    const { x, y } = she.weather.windToward, to = next === 1 || next === 4 ? (next === 1 ? Head : Hill).map((v, i) => v - dock[i]) : [dock[0] - from[0], dock[1] - from[1]];
+    const { x, y } = she.weather.windToward, out_ = { 1: Head, 5: Hill, 6: White }[next], to = out_ ? out_.map((v, i) => v - dock[i]) : [dock[0] - from[0], dock[1] - from[1]];
     assert.ok((x * to[0] + y * to[1]) / Math.hypot(...to) / Math.hypot(x, y) > 0.9, `${x} ${y}`);
   }
 });
@@ -193,4 +199,50 @@ test('a float is one go for two at the small furnace and at most two for one alo
 
 test('nothing but six whole numbers in their bounds is believed of the furnace', () => {
   for (const [v, fine] of [[[0, 0, 0, 0, 0, 0], true], [[4, 12, 100, 3, 45000, -26000], true], [[5, 0, 0, 0, 0, 0], false], [[1, 0, 101, 0, 0, 0], false], [[1, 0, 0.5, 0, 0, 0], false], [[1, 0, 0], false], [null, false]]) assert.equal(isFire(v), fine);
+});
+
+test('a barge is never far from who looks for one, comes in white and goes out empty, and turns no corner faster than it goes', async () => {
+  const { bargesAt, laneOf } = await import('./out/saltlane.js'), lane = laneOf(dock, White), step = 1, turned = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  for (let s = 0; s < lane.round; s += step) {
+    const a = lane.at(s), b = lane.at(s + step), long = Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]), way = Math.atan2(b.at[0] - a.at[0], b.at[1] - a.at[1]);
+    assert.ok(long < step * 1.02 && long > step * 0.95, `${s}: ${long}`);
+    assert.ok(turned(way, a.yaw) < 0.06, `${s}: ${way} ${a.yaw}`);
+  }
+  for (let clock = 0; clock < 700; clock += 7) {
+    const all = bargesAt(lane, clock), off = all.map(({ at }) => Math.hypot(at[0] - dock[0], at[1] - dock[1]));
+    assert.ok(Math.min(...off) < 200, `${clock}: ${Math.min(...off)}`);
+    assert.ok(all.some((b) => b.loaded) && all.some((b) => !b.loaded));
+  }
+});
+
+test('the long saw: a slab is one beat for two, longer for one alone, and nobody pulls twice from one end', { skip }, async (t) => {
+  const { SaltSaw$: S } = await import('./out/crew.js'), dt = 1 / 30, takes = (two) => {
+    let blade = 1, cut = 0, time = 0, end = 1, to = 1, pushed = false, pulls = false;
+    for (; cut < 1 && time < 90; time += dt) {
+      blade = S.Goes(blade, to, dt, pushed);
+      if (blade !== to) continue;
+      if (pulls) [cut, pulls, end] = [S.Cut(cut), false, two ? 3 - end : end];
+      if (S.MayPull(blade, end)) [to, pushed, pulls] = [S.Side(end), false, true];
+      else if (S.Pushes(two, 0)) [to, pushed] = [-S.Side(end), true];
+    }
+    return time;
+  }, two = takes(true), one = takes(false);
+  t.diagnostic(`two ${two.toFixed(0)} s, one ${one.toFixed(0)} s`);
+  assert.ok(two > 6 && two < 12 && one > two * 2 && one < 30, `${two} ${one}`);
+  assert.ok(!S.MayPull(-1, 1) && S.MayPull(1, 1) && S.MayPull(-1, 2));
+  assert.ok(!S.Pushes(true, 1) && S.Pushes(true, 3));
+});
+
+test('nothing but six small numbers in their bounds is believed of the saw', () => {
+  for (const [v, fine] of [[[0, 0, 0, 0, 0, 0], true], [[4, 2, 90, 100, 7, 3], true], [[5, 0, 0, 0, 0, 0], false], [[0, 3, 0, 0, 0, 0], false], [[0, 0, 0, 101, 0, 0], false], [[0, 0, -1, 0, 0, 0], false], [[0, 0, 0.5, 0, 0, 0], false], [[0, 0], false], [null, false]]) assert.equal(isSalt(v), fine);
+});
+
+test('its light is the crossing\'s far off and its own at the quay, whiter at noon and pink at dusk, with the sun where the crossing has it', async () => {
+  const { lighted, nearly } = await import('./out/saltlight.js'), day = JSON.parse(readFileSync(join(here, 'kept/day.json'), 'utf8'));
+  assert.deepEqual([nearly(640), nearly(100)], [0, 1]);
+  assert.deepEqual(lighted(day, 0), day);
+  const { noon, dusk } = lighted(day, 1);
+  assert.equal(noon.sunHigh, day.noon.sunHigh);
+  assert.ok(Math.min(...noon.mean) > 2 * Math.max(...day.noon.mean), 'the shade is white too');
+  assert.ok(dusk.low[0] > dusk.low[2] && dusk.low[2] > dusk.low[1], 'pink');
 });

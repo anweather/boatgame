@@ -172,14 +172,14 @@ class Phone {
       v.worker.postMessage({ leg, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] });
       v.boards(v.pose.out([first ? 0.4 : -0.4, 0.02, 0]), [first ? 0.4 : -0.4, 0.02, 0]);
       v.climb = null;
-    }, [first, args.includes('--been') ? 4 : 1]);
+    }, [first, args.includes('--been') ? 5 : 1]);
     for (let i = 0; i < 60 && (await this.page.evaluate(() => window.walk.key !== 'home-village' || !window.walk.life || !window.walk.voyage.posts)); i++) await steps(10), await wait(200);
     if (args.includes('--off')) {
       await this.page.evaluate(() => {
         const { voyage: v } = window.walk, h = v.crossing.home.dockHead, m = v.headOf('cone-landing');
         v.mast.done = true;
         v.words.length = 0;
-        v.worker.postMessage({ leg: 4, castOff: true, puts: [...h.map((x, i) => x + (m[i] - x) * 0.55), 160] });
+        v.worker.postMessage({ leg: 5, castOff: true, puts: [...h.map((x, i) => x + (m[i] - x) * 0.55), 160] });
       });
       for (let i = 0; i < 80 && (await this.page.evaluate(() => window.walk.key !== 'cone-landing' || !window.walk.life)); i++) await steps(6), await wait(250);
       if (args.includes('--ashore')) await this.page.evaluate((first) => {

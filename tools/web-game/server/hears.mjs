@@ -3,7 +3,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { appendFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const Stages = ['woke', 'raft', 'cast off', 'squall', 'ashore', 'met', 'near', 'asked'], Faces = ['good', 'so so', 'not good'], Places = ['beach', 'sea', 'village', 'hill', 'near', 'caps', 'mountain'];
+export const Stages = ['woke', 'raft', 'cast off', 'squall', 'ashore', 'met', 'near', 'asked'], Faces = ['good', 'so so', 'not good'], Places = ['beach', 'sea', 'village', 'hill', 'near', 'caps', 'mountain', 'salt'];
 export const Kinds = ['phone alone', 'phone friends', 'computer alone', 'computer friends'], Shares = ['never', 'under a tenth', 'under half', 'half or more'];
 export const WordsLong = 300, MostMinutes = 60, MostSeconds = 6 * 3600, ToldFile = /^told-(\d{4}-\d\d-\d\d)\.jsonl$/, CountsFile = /^counts-(\d{4}-\d\d-\d\d)\.json$/;
 export const Room = { day: 256 * 1024, all: 16 * 1024 * 1024, days: 60, waits: 50, writes: 10000 };

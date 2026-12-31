@@ -174,3 +174,14 @@ test('the mountain is a place one can sail to: asked of it Rar points, told to h
   const rows = ['caps', 'lantern'].map((w) => [0, 'rar', 'granted', w, 5]);
   assert.deepEqual(rar({ rows, day: 3 }).want, { id: 'mountain', at: 'mountain' });
 });
+
+test('the salt city is a place one can sail to: asked of the barges Rar says the brother\'s verse and points, and there he takes the other end of the saw', () => {
+  const mind = new Scripted(world), rar = (more) => sound(told({ seen: ['caps', 'cay', 'mountain', 'salt'], ...more }), world, Now), asked = rar({ why: 'said', chose: { with: 'salt', say: 'Where do the barges go?' } }), a = mind.thinks(asked);
+  assert.deepEqual([a.deed, a.with], ['point', 'salt']);
+  assert.match(a.say, /brother/);
+  assert.deepEqual(mind.thinks(rar({ why: 'words', words: 'what are those barges?' })).with, 'salt');
+  const there = mind.thinks(rar({ comes: true, place: 'salt', near: ['saw', 'raft'], seen: ['home'], why: 'happened', what: 'has saw' }));
+  assert.deepEqual([there.deed, there.with], ['haul', 'saw']);
+  const rows = ['caps', 'lantern', 'mountain'].map((w) => [0, 'rar', 'granted', w, 5]);
+  assert.deepEqual(rar({ rows, day: 3 }).want, { id: 'salt', at: 'salt' });
+});

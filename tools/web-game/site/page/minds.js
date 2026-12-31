@@ -12,13 +12,14 @@ import { Who } from './friends.js';
 import { Hand, Key } from './hand.js';
 import { Heap, Hook } from './caps.js';
 import { Fire } from './furnacespots.js';
+import { Block } from './saltspots.js';
 import { Crutch } from './longmast.js';
 import { portOf } from './ports.js';
 import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 8, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, ComesAfter = 10, Berth = 13, MendsFrom = 9;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [238, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 8, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, ComesAfter = 10, Berth = 13, MendsFrom = 9;
 const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -178,7 +179,7 @@ export class Minds {
   }
 
   watches(dt) {
-    const { voyage: v, hand, seen: s } = this, mast = v.key === 'home-village' && !v.on ? v.mast : null, line = v.key === 'cap-landing' && !v.on ? v.ways?.thing : null, fire = v.key === 'cone-landing' && !v.on ? v.ways?.thing : null, rar = hand.person.id, near = hand.far() < 50 && hand.here && this.alone;
+    const { voyage: v, hand, seen: s } = this, mast = v.key === 'home-village' && !v.on ? v.mast : null, line = v.key === 'cap-landing' && !v.on ? v.ways?.thing : null, fire = v.key === 'cone-landing' && !v.on ? v.ways?.thing : null, saw = v.key === 'salt-quarter' && !v.on ? v.ways?.thing : null, rar = hand.person.id, near = hand.far() < 50 && hand.here && this.alone;
     if (this.leaving === 'raft' && !hand.on) this.leaving = null;
     if (!this.alone && this.leaving && !hand.friend?.figure.inView) hand.goesHome(), (this.leaving = null);
     if (mast) {
@@ -200,6 +201,11 @@ export class Minds {
       if (s.floats !== undefined && fire.round > s.floats && fire.cheer > 0 && s.fire && fire.hung.at(-1)?.[1] === hand.who) this.adds(rar, 'blew', 'glass');
       Object.assign(s, { pipe, floats: fire.round, fire: true });
     } else s.fire = false;
+    if (saw) {
+      if (saw.end && !s.saws && near && !hand.busy()) this.asks(rar, { why: 'happened', what: 'has saw' }, true);
+      if (s.slabs !== undefined && saw.round > s.slabs && saw.cheer > 0 && s.saw && saw.hung.at(-1)?.[1] === hand.who) this.adds(rar, 'sawed', 'slab');
+      Object.assign(s, { saws: saw.end, slabs: saw.round, saw: true });
+    } else s.saw = false;
     if (this.leads && this.clock > this.leads && !this.meets) {
       this.leads = 0;
       if (hand.here && line) this.walks(hand, 'line', true, hand.spot);
@@ -571,6 +577,11 @@ export class Minds {
       if (f?.stones && !f.has) Object.assign(f, { walking: 28, walksFor: 'takesPipe' });
       return asked('asked fire');
     }
+    if (does === 'haul' && thing === 'saw') {
+      const saw = v.ways?.thing;
+      if (saw?.saws && !saw.held) saw.walksToTheSaw();
+      return asked('asked saw');
+    }
     if (does === 'haul') {
       const l = v.ways?.thing;
       if (l && !l.has) Object.assign(l, { walking: 28, walksFor: 'takes' });
@@ -621,6 +632,7 @@ export class Minds {
     if (thing === 'line') return Hook;
     if (thing === 'lantern') return Heap;
     if (thing === 'fire') return Fire;
+    if (thing === 'saw') return Block;
     if (thing === 'raft') return this.atTheLanding ? Ways[this.place].at(-1) : [v.pose.at[0], v.pose.at[2]];
     if (thing === 'dock') return at(c.home.dockHead);
     if (thing === 'sea') return at([v.headOf(v.key)[0] + 200, c.home.dockHead[1] - 60]);
@@ -638,6 +650,7 @@ export class Minds {
     if (!afloat && place === 'home') put('mast', v.mast?.ends[0], 60), put('dock', this.spotOf('dock'), 90);
     if (!afloat && place === 'caps' && v.ways?.thing) put('line', Hook, 150);
     if (!afloat && place === 'mountain' && v.ways?.thing) put('fire', Fire, 90);
+    if (!afloat && place === 'salt' && v.ways?.thing) put('saw', Block, 90);
     if (v.pose) put('raft', [v.pose.at[0], v.pose.at[2]], 60);
     near.push('sea');
     if (!mine) near.push('seat');

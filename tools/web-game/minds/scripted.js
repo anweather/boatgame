@@ -83,6 +83,7 @@ export class Scripted {
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? (n % 2 ? l.lifts : l.mast) : '');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', n % 2 ? '' : (l.lifts ?? ''));
     if (what === 'asked fire' || what === 'has pipe') return does('haul', 'fire', picks(l.bellows, n));
+    if (what === 'asked saw' || what === 'has saw') return does('haul', 'saw', picks(l.saw, n));
     if (what === 'mast lies') return m.is === 'crew' && !m.comes ? does('come', '', l.laid) : does('look', 'you', l.laid);
     if (what === 'swims') return does('wait', '');
     if (what === 'pulled') return does('look', 'you', l.pulls);
