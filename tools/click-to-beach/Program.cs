@@ -106,7 +106,7 @@ public static class Program
 
         Took("the air's two tables", () => Atmosphere.Transmittance(6361f, 0.5f));
         Took("the sand one lands on", LandingSandKept.Levels);
-        Took("the forest's leaves painted", () => Painted(LeafSheet.Forest));
+        Took("the forest's leaves painted", () => MadeKept.Leaves(LeafSheet.Forest, typeof(IslandSprayPaint).Module, BlockPacked.Bytes(IslandSprayPaint.Wide, IslandSprayPaint.High, IslandSprayPaint.Mips), () => Painted(LeafSheet.Forest)));
         Took("the cut leaves of home painted (its file missing)", () => BlockPacked.Packed(SprayPaint.Sheet(0), SprayPaint.Wide, SprayPaint.High));
         Took("a kit's painting (its file missing)", () => PaintingPacked.Of(KitPaintings.All.First()));
 
@@ -120,6 +120,7 @@ public static class Program
         Took("the village's animals", () => new VillageBeasts(alive, true));
 
         Took("the loops of sound made from numbers", () => LowWork.For(0, Loops.Length, k => HeldSamples.Of(Truly.Evened(Loops[k].name, Loops[k].Looped()))));
+        Took("the longest of the loops, a mountain of birds, kept", () => LoopKept.Of(HereRecipes.Rookery));
         Took("a meteor's rules read and played once", () => MeteorRules.Warmed(MeteorRules.Read(Path.Combine(root, "unity/Assets/StreamingAssets/Chemistry"))));
         Took("home's lane to its city", () => HomeLane.Of(seed));
         MadeIslands.Use(true);

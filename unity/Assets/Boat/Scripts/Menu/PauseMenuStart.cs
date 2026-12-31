@@ -79,7 +79,7 @@ public partial class PauseMenu
     {
         bool there = SavedStart.Now != null;
         if (there) DarkUntilThere();
-        while (there && (Sailor.Mine == null || Castaway.Instance is { Waiting: true })) yield return null;
+        while (there && (Sailor.Mine == null || Castaway.Instance is not { Begun: true, Waiting: false })) yield return null;
         float waited = 0f;
         while (!there && waited < 60f && (waited < 1f || Sailor.Mine == null || GroundHere.Now != null && !GroundHere.Now.Standing))
         {

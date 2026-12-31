@@ -451,6 +451,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LooseParts.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseStones.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/MadeAhead.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/MadeKept.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/MilkyFall.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/MudRunnels.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/NearSquares.cs"                              Module="landplan" />
@@ -3473,6 +3474,7 @@
     <GameModuleFile Include="$(Game)Sound/LivingClips.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LivingDeeds.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LivingHeard.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/LoopKept.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Loudness.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/MadeInTurn.cs"                                  Module="sound" />

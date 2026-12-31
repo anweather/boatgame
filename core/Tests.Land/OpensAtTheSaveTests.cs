@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class OpensAtTheSaveTests
 {
-    static OpensAtTheSave At(Vector3 at, bool aboard = false) => new(new WhereOneWas(at, 0f, aboard));
+    static OpensAtTheSave At(Vector3 at, bool aboard = false) => new(at, 0f, aboard);
 
     static OpensAtTheSave.Under Under(float? land, bool solid = false, bool laid = true, bool known = true, bool cannot = false) => new() { known = known, land = land, solid = solid, laid = laid, cannot = cannot };
 
@@ -55,7 +55,7 @@ public class OpensAtTheSaveTests
     public void NobodyIsHeldForGood()
     {
         Assert.IsTrue(At(Ashore).There(Under(11f, cannot: true), 0.1f, 1f), "the load holds them there as it always did");
-        Assert.IsTrue(At(Ashore).There(Under(null, known: false), 0.1f, CrewToCome.OwnLandWaitedFor));
+        Assert.IsTrue(At(Ashore).There(Under(null, known: false), 0.1f, OpensAtTheSave.HeldFor));
     }
 
     [Test]

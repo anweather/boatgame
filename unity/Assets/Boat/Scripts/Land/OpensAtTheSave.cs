@@ -4,18 +4,22 @@ using UnityEngine;
 public sealed class OpensAtTheSave
 {
     public const string NewGame = "-new-game", StartedNew = "-started-new";
-    public const float DeepEnough = 6f, OverTheSea = 1f, SightFor = 2f, LaidFor = 20f, BoatsBed = 1.5f;
+    public const float DeepEnough = 6f, OverTheSea = 1f, SightFor = 2f, LaidFor = 20f, BoatsBed = 1.5f, HeldFor = 300f;
 
     static readonly string[] another = { NewGame, StartedNew, "-join-code", "-join-address" };
 
-    public readonly WhereOneWas was;
+    public readonly Vector3 at;
+    public readonly float yaw;
+    public readonly bool aboard, city;
     float unlaid;
 
-    public OpensAtTheSave(WhereOneWas was) => this.was = was;
+    public OpensAtTheSave(Vector3 at, float yaw, bool aboard, bool city = false) => (this.at, this.yaw, this.aboard, this.city) = (at, yaw, aboard, city);
+
+    public Vector2 Flat => new(at.x, at.z);
 
     public static bool Asked(string[] given, bool wrecked, bool away) => wrecked && !away && !System.Array.Exists(another, flag => System.Array.IndexOf(given, flag) >= 0);
 
-    public bool HomeBeside(Vector2 home, float builtWithin) => World.Distance(was.Flat, home) < builtWithin;
+    public bool HomeBeside(Vector2 home, float builtWithin) => World.Distance(Flat, home) < builtWithin;
 
     public struct Under
     {
@@ -23,11 +27,11 @@ public sealed class OpensAtTheSave
         public float? land;
     }
 
-    public bool NeedsLand(float? land) => land is { } high && (high > -DeepEnough || !was.aboard && was.at.y > OverTheSea);
+    public bool NeedsLand(float? land) => land is { } high && (high > -DeepEnough || !aboard && at.y > OverTheSea);
 
     public bool There(in Under under, float seconds, float held)
     {
-        if (held >= CrewToCome.OwnLandWaitedFor) return true;
+        if (held >= HeldFor) return true;
         if (!under.known) return false;
         if (!NeedsLand(under.land) || under.cannot) return true;
         if (!under.solid) return false;

@@ -21,12 +21,11 @@ public class OpenedWhereOneWasTests
         return near.Where(p => (p.centre - at).magnitude - p.half <= Reach.BuildWithin).OrderBy(p => WhoComesFirst.Rank(p.centre - at, p.half, Vector2.zero)).ToList();
     }
 
-    static (IslandPlan needs, List<IslandPlan> solid) LetIn(WhereOneWas was)
+    static (IslandPlan needs, List<IslandPlan> solid) LetIn(OpensAtTheSave saved)
     {
-        var saved = new OpensAtTheSave(was);
-        var raised = RaisedRound(was.Flat);
-        var under = IslandPlan.GroundUnder(raised, p => p, was.Flat);
-        float? land = under?.Height(was.Flat);
+        var raised = RaisedRound(saved.Flat);
+        var under = IslandPlan.GroundUnder(raised, p => p, saved.Flat);
+        float? land = under?.Height(saved.Flat);
         for (int made = 0; made <= raised.Count; made++)
         {
             var solid = raised.Take(made).ToList();
@@ -36,6 +35,9 @@ public class OpenedWhereOneWasTests
         return default;
     }
 
+    [Test]
+    public void TheSaveAndTheStartHoldOneForAsLong() => Assert.AreEqual(CrewToCome.OwnLandWaitedFor, OpensAtTheSave.HeldFor);
+
     [TestCase("home's village")]
     [TestCase("the island one wakes on")]
     [TestCase("the forest island")]
@@ -44,7 +46,7 @@ public class OpenedWhereOneWasTests
     {
         var plan = On(where, IslandWorld.Current);
         var at = where == "the forest island" ? plan.tall.landing : where == "the near village" ? plan.centre : plan.village;
-        var was = new WhereOneWas(new Vector3(at.x, plan.Height(at) + 0.1f, at.y), 0f, false);
+        var was = new OpensAtTheSave(new Vector3(at.x, plan.Height(at) + 0.1f, at.y), 0f, false);
         var (needs, solid) = LetIn(was);
         TestContext.Out?.WriteLine($"{where}: let in with {string.Join(", ", solid.Select(p => p.kind))} of {string.Join(", ", RaisedRound(was.Flat).Select(p => p.kind))}");
         Assert.AreSame(plan, needs);
@@ -57,7 +59,7 @@ public class OpenedWhereOneWasTests
         var home = IslandWorld.Current.Home(1);
         foreach (var at in new[] { home.DockHead + home.villageWay * 1500f, new Vector2(20000f, -9000f) })
         {
-            var (needs, solid) = LetIn(new WhereOneWas(new Vector3(at.x, 0.5f, at.y), 0f, true));
+            var (needs, solid) = LetIn(new OpensAtTheSave(new Vector3(at.x, 0.5f, at.y), 0f, true));
             Assert.IsNull(needs);
             Assert.AreEqual(0, solid.Count);
         }
@@ -67,6 +69,6 @@ public class OpenedWhereOneWasTests
     public void TiedToHomesDockTheDocksShoreIsWaitedFor()
     {
         var home = IslandWorld.Current.Home(1);
-        Assert.AreSame(home, LetIn(new WhereOneWas(new Vector3(home.DockHead.x, 0.5f, home.DockHead.y), 0f, true)).needs);
+        Assert.AreSame(home, LetIn(new OpensAtTheSave(new Vector3(home.DockHead.x, 0.5f, home.DockHead.y), 0f, true)).needs);
     }
 }

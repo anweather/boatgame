@@ -16,6 +16,7 @@ public static class HomeAhead
     static void BeforeTheScene()
     {
         IslandsAsked.Begin();
+        IslandLeavesDrawn.KeepsWith((sheet, paint) => MadeKept.Leaves(sheet, typeof(IslandSprayPaint).Module, BlockPacked.Bytes(IslandSprayPaint.Wide, IslandSprayPaint.High, IslandSprayPaint.Mips, false), paint));
         if (StartPlace.Away)
         {
             LowWork.Run(() => IslandPlan.Home(GroundHere.FirstSeed));
@@ -25,7 +26,7 @@ public static class HomeAhead
         if (SavedStart.Read() is { } saved)
         {
             home = saved.HomeBeside(World.HomeCentre, Reach.BuildWithin);
-            if (home) cay.Begin(GroundHere.FirstSeed, plan => plan.Covers(saved.was.Flat));
+            if (home) cay.Begin(GroundHere.FirstSeed, plan => plan.Covers(saved.Flat));
             else LowWork.Run(() => IslandPlan.Wreck(GroundHere.FirstSeed));
         }
         else cay.Begin(GroundHere.FirstSeed);

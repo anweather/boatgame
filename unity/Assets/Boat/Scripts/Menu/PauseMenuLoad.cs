@@ -147,14 +147,14 @@ public partial class PauseMenu
         LiftOntoTheHome(save);
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.UseOfAnotherWorld(pace);
-        var landing = new List<Vector2> { opened?.was.Flat ?? LeapPlanned.Flat(save.feet) };
+        var landing = new List<Vector2> { opened?.Flat ?? LeapPlanned.Flat(save.feet) };
         if (save.raftThere) landing.Add(LeapPlanned.Flat(save.raftAt));
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
         var (shift, behind) = NightWaits.Loaded(NightWaits.Wanted, FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits), save.nightWaits);
         var planning = LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, shift, HoursHad.Read(save.hoursHad));
         while (opened != null && !planning.Ready)
         {
-            if (Sailor.Mine is { } held) held.Strand(opened.was.at, opened.was.yaw);
+            if (Sailor.Mine is { } held) held.Strand(opened.at, opened.yaw);
             yield return null;
         }
         yield return LeapPlanned.Until(planning, "loading a save");

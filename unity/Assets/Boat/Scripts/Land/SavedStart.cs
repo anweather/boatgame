@@ -19,7 +19,7 @@ public static class SavedStart
                 Debug.Log("SAVE not opened where one was, " + why + ": the start goes the old way, the island one wakes on first and home, then the load");
                 return null;
             }
-            Now = new OpensAtTheSave(was);
+            Now = new OpensAtTheSave(was.at, was.yaw, was.aboard, was.city);
             StartPlace.Opens(was.Flat);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE opens where one was: ({0:0}, {1:0.0}, {2:0}), {3}{4}", was.at.x, was.at.y, was.at.z, was.aboard ? "aboard" : "on foot", was.city ? ", at a city" : ""));
         }

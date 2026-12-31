@@ -366,7 +366,7 @@ public class Castaway : MonoBehaviour
         BuildParts();
         Waiting = false;
         FrameShare.Now.InTheDark = false;
-        var under = saved?.was.Flat ?? new Vector2(Camp.x, Camp.z);
+        var under = saved?.Flat ?? new Vector2(Camp.x, Camp.z);
         for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _, onLand); waited += GameClock.FrameTookSeconds) yield return null;
         LowWork.InTheDark = false;
     }
@@ -405,16 +405,17 @@ public class Castaway : MonoBehaviour
     {
         var islands = Islands.Instance;
         if (islands == null) return true;
-        var xz = saved.was.Flat;
+        var xz = saved.Flat;
         float took = GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds;
         var (done, all) = islands.Work;
         Hold.Worked(done, all);
         Hold.SightFor = OpensAtTheSave.SightFor;
         var (known, under) = islands.Planned(xz);
-        if (!known) LowWork.InTheDark = false;
+        bool solid = islands.SolidAt(xz), laid = islands.LaidAt(xz);
+        if (!known || solid && !laid) LowWork.InTheDark = false;
         float? land = under?.Height(xz);
         onLand = saved.NeedsLand(land);
-        bool there = saved.There(new OpensAtTheSave.Under { known = known, land = land, solid = islands.SolidAt(xz), laid = islands.LaidAt(xz), cannot = islands.CannotBeMadeAt(xz) }, took, Hold.Seconds);
+        bool there = saved.There(new OpensAtTheSave.Under { known = known, land = land, solid = solid, laid = laid, cannot = islands.CannotBeMadeAt(xz) }, took, Hold.Seconds);
         bool standsIn = false, seen = there && islands.SeenFrom(xz, out standsIn, onLand);
         if (there && float.IsNaN(solidFrom)) solidFrom = GameClock.RealSeconds;
         if (Hold.Step(took, there, seen, standsIn, false)) return true;
@@ -424,7 +425,7 @@ public class Castaway : MonoBehaviour
 
     void Wakes(float facing, OpensAtTheSave saved)
     {
-        if (saved != null) LandCrew.Mine.Strand(saved.was.at, saved.was.yaw);
+        if (saved != null) LandCrew.Mine.Strand(saved.at, saved.yaw);
         else if (plan.cay != null) LandCrew.Mine.WakeLying(Camp, facing);
         else LandCrew.Mine.Strand(Camp, facing);
     }

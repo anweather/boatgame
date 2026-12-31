@@ -4,13 +4,13 @@ using UnityEngine;
 public static class ArrivingSaid
 {
     public const float Lifts = 1.5f, Quiet = 0.3f;
-    public const string IslandMade = "Your island is being made";
+    public const string IslandMade = "Your island is being made", IslandsMade = "The islands are being made.";
 
-    public static string At(WhereOneWas was, string city = null) => !string.IsNullOrEmpty(city) ? city : was == null ? "" : was.aboard ? StartHold.Making : IslandMade;
+    public static string At(bool? aboard, string city = null) => !string.IsNullOrEmpty(city) ? city : aboard is not { } afloat ? "" : afloat ? IslandsMade : IslandMade;
 
     public static float Dark(float lifting) => 1f - Mathf.Clamp01(lifting / Lifts);
 
     public static float Loud(float dark) => Mathf.Lerp(1f, Quiet, dark);
 
-    public static bool FootSays(StartHold hold) => hold.Line != StartHold.Making;
+    public static bool FootSays(string line) => line != null && line != IslandsMade;
 }

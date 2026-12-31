@@ -26,7 +26,7 @@ public partial class PauseMenu
         double began = GameClock.WorkerSeconds;
         if (GroundHere.Now != null && GroundHere.Now.Seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
         if (!save.cityLaid || !cities.enabled) yield break;
-        Arriving = ArrivingSaid.At(SavedStart.Now?.was, CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey));
+        Arriving = ArrivingSaid.At(SavedStart.Now?.aboard, CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey));
         ArrivingDark = 1f;
         Quieten();
         var s = Sailor.Mine;
@@ -45,9 +45,9 @@ public partial class PauseMenu
 
     void DarkUntilThere()
     {
-        Arriving = ArrivingSaid.At(SavedStart.Now.was);
+        Arriving = ArrivingSaid.At(SavedStart.Now.aboard);
         ArrivingDark = 1f;
-        if (SavedStart.Now.was.city && CitiesInWorld.Instance is { } cities) cities.Waited = true;
+        if (SavedStart.Now.city && CitiesInWorld.Instance is { } cities) cities.Waited = true;
         Quieten();
     }
 
@@ -120,7 +120,7 @@ public partial class PauseMenu
             GUI.color = new Color(1f, 1f, 1f, ArrivingDark);
             GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), Arriving, arrivingStyle);
         }
-        if (ArrivingDark >= 1f && Castaway.Instance is { Waiting: true } start) making.Foot(start.Hold, ArrivingSaid.FootSays(start.Hold));
+        if (ArrivingDark >= 1f && Castaway.Instance is { Waiting: true } start) making.Foot(start.Hold, ArrivingSaid.FootSays(start.Hold.Line));
         GUI.color = Color.white;
     }
 }
